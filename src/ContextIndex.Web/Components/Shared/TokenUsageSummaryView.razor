@@ -1,0 +1,70 @@
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.TokenAnalytics
+@inject IStringLocalizer<SharedResource> L
+@* The free token analytics summary of a period (administrators: the whole installation on Monitoring > Token analytics; every user: the own
+   usage on My usage): calls, tokens returned, the estimated tokens a client would have read without the index and the tokens saved, per day
+   and per channel. Built from counts only (no query, passage or file name). *@
+<div class="ci-stack" data-testid="@TestId" data-ui-id="@UiId">
+    <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="@(TestId + "-totals")" data-ui-id="@(UiId + ".kpis")">
+        <StatTile Label="@L["TokenAnalyticsCalls"]" Value="@MonitoringUi.Number(Summary.Totals.Calls)" Icon="@Icons.Activity"
+                  Hint="@L["TokenAnalyticsCallsHint", MonitoringUi.Number(Summary.Totals.Results)]" data-testid="@(TestId + "-calls")" />
+        <StatTile Label="@L["TokenAnalyticsReturned"]" Value="@MonitoringUi.Number(Summary.Totals.ReturnedTokens)" Icon="@Icons.Layers"
+                  Hint="@L["TokenAnalyticsReturnedHint", MonitoringUi.Number(Summary.Totals.EstimatedCalls), MonitoringUi.Number(Summary.Totals.Calls)]"
+                  data-testid="@(TestId + "-returned")" />
+        <StatTile Label="@L["TokenAnalyticsNaive"]" Value="@MonitoringUi.Number(Summary.Totals.NaiveTokens)" Icon="@Icons.FileText"
+                  Hint="@L["TokenAnalyticsNaiveHint", Summary.EstimationVersion]" data-testid="@(TestId + "-naive")" />
+        <StatTile Label="@L["TokenAnalyticsSaved"]" Value="@MonitoringUi.Number(Summary.Totals.SavedTokens)" Icon="@Icons.Sparkle"
+                  Hint="@L["TokenAnalyticsSavedHint", MonitoringUi.Percent(Summary.Totals.SavedPercent), MonitoringUi.Number(Summary.Totals.NaiveCalls)]"
+                  data-testid="@(TestId + "-saved")" />
+    </div>
+
+    <Section Title="@L["TokenAnalyticsPerDay"]" Level="3" data-ui-id="@(UiId + ".per-day")">
+        <LineChart Title="@L["TokenAnalyticsPerDay"]" ShowLegend="true" Height="180" EmptyText="@L["TokenAnalyticsNoCalls"]" TestId="@(TestId + "-days")"
+                   ValueFormat="v => MonitoringUi.Number((long)Math.Round(v))" MaxGap="TimeSpan.FromDays(1.5)" Resolution="@L["ResolutionDailyTotals"]"
+                   From="@Start(Summary.From)" To="@Start(Summary.To.AddDays(1))"
+                   Series="@([DaySeries(L["TokenAnalyticsReturned"], d => d.ReturnedTokens), DaySeries(L["TokenAnalyticsNaive"], d => d.NaiveTokens), DaySeries(L["TokenAnalyticsSaved"], d => d.SavedTokens)])" />
+    </Section>
+
+    <Section Title="@L["TokenAnalyticsByChannel"]" Level="3" Flush="true" data-testid="@(TestId + "-channels")" data-ui-id="@(UiId + ".by-channel")">
+        <DataTable Items="Summary.ByChannel" Caption="@L["TokenAnalyticsByChannel"]" Dense="true" MinWidth="520px">
+            <HeaderContent>
+                <SortHeader Title="@L["Channel"]" SortBy="c => c.Channel" />
+                <SortHeader Title="@L["TokenAnalyticsCalls"]" SortBy="c => c.Totals.Calls" Numeric="true" />
+                <SortHeader Title="@L["TokenAnalyticsReturned"]" SortBy="c => c.Totals.ReturnedTokens" Numeric="true" />
+                <SortHeader Title="@L["TokenAnalyticsNaive"]" SortBy="c => c.Totals.NaiveTokens" Numeric="true" />
+                <SortHeader Title="@L["TokenAnalyticsSaved"]" SortBy="c => c.Totals.SavedTokens" Numeric="true" />
+            </HeaderContent>
+            <RowTemplate>
+                <td>@ChannelLabel(context.Channel)</td>
+                <td class="ci-num">@MonitoringUi.Number(context.Totals.Calls)</td>
+                <td class="ci-num">@MonitoringUi.Number(context.Totals.ReturnedTokens)</td>
+                <td class="ci-num">@(context.Totals.NaiveCalls > 0 ? MonitoringUi.Number(context.Totals.NaiveTokens) : "–")</td>
+                <td class="ci-num">@(context.Totals.NaiveCalls > 0 ? MonitoringUi.Number(context.Totals.SavedTokens) : "–")</td>
+            </RowTemplate>
+            <EmptyContent><span class="ci-muted ci-small">@L["TokenAnalyticsNoCalls"]</span></EmptyContent>
+        </DataTable>
+    </Section>
+
+    <p class="ci-help ci-m0" data-testid="@(TestId + "-method")">@L["TokenAnalyticsMethodNote"]</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public TokenAnalyticsSummary Summary { get; set; } = default!;
+    [Parameter] public string TestId { get; set; } = "token-usage";
+    /// <summary>The feature catalog id of the view (its parts nest below it).</summary>
+    [Parameter] public string UiId { get; set; } = "monitoring.tokens.summary";
+
+    private static DateTimeOffset Start(DateOnly day) => new(day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+
+    private ChartSeries DaySeries(string name, Func<TokenAnalyticsDay, long> value) =>
+        new(name, Summary.ByDay.Select(d => new ChartPoint(Start(d.Day), value(d))).ToList());
+
+    private string ChannelLabel(string channel) => channel switch
+    {
+        "ui" => L["TokenChannelUi"],
+        "api" => L["TokenChannelApi"],
+        "mcp" => L["TokenChannelMcp"],
+        "chat" => L["TokenChannelChat"],
+        _ => channel,
+    };
+}

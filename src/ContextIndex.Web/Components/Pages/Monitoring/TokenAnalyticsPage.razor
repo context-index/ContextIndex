@@ -1,0 +1,252 @@
+@page "/monitoring/tokens"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.TokenAnalytics
+@* Token analytics of the whole installation (administrators, free core): how many searches, MCP tool calls, chat answers and API reads returned
+   context, the tokens they returned, the tokens a client would have read without the index and the tokens saved; filters, the CSV and JSON
+   export of the raw records or the daily totals, the deletion of a period, the collection state and its measured overhead. The records hold
+   counts only (no query, passage or file name). Exports and deletions are audited. *@
+
+<BrandedPageTitle>@L["NavTokenAnalytics"]</BrandedPageTitle>
+
+<div class="ci-page" data-testid="token-analytics-page" data-ui-id="monitoring.tokens">
+    <PageHeader Title="@L["NavTokenAnalytics"]" Subtitle="@L["TokenAnalyticsSubtitle"]" data-ui-id="monitoring.tokens.header">
+        <span style="display:contents" data-ui-id="monitoring.tokens.header.export">
+        <Menu AriaLabel="@L["TokenAnalyticsExport"]" Title="@L["TokenAnalyticsExport"]" TriggerClass="ci-btn ci-btn-secondary ci-btn-md" TestId="token-analytics-export">
+            <Trigger><Icon Path="@Icons.Download" Size="16" /> @L["TokenAnalyticsExport"]</Trigger>
+            <ChildContent>
+                <MenuItem Href="@ExportUrl("records", "csv")" Icon="@Icons.Table" Description="@L["TokenAnalyticsExportRecordsHint"]" download="" data-testid="token-analytics-export-records-csv">@L["TokenAnalyticsExportRecordsCsv"]</MenuItem>
+                <MenuItem Href="@ExportUrl("records", "json")" Icon="@Icons.FileText" Description="@L["TokenAnalyticsExportRecordsHint"]" download="" data-testid="token-analytics-export-records-json">@L["TokenAnalyticsExportRecordsJson"]</MenuItem>
+                <MenuItem Href="@ExportUrl("daily", "csv")" Icon="@Icons.Table" Description="@L["TokenAnalyticsExportDailyHint"]" download="" data-testid="token-analytics-export-daily-csv">@L["TokenAnalyticsExportDailyCsv"]</MenuItem>
+                <MenuItem Href="@ExportUrl("daily", "json")" Icon="@Icons.FileText" Description="@L["TokenAnalyticsExportDailyHint"]" download="" data-testid="token-analytics-export-daily-json">@L["TokenAnalyticsExportDailyJson"]</MenuItem>
+            </ChildContent>
+        </Menu>
+        </span>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Trash" OnClick="OpenDelete" data-testid="token-analytics-delete" data-ui-id="monitoring.tokens.header.delete">@L["Delete"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading" data-ui-id="monitoring.tokens.header.refresh">@L["Refresh"]</Button>
+    </PageHeader>
+
+    @if (summary is { Enabled: false })
+    {
+        <Callout Tone="Tone.Warning" Title="@L["TokenAnalyticsOffTitle"]" data-testid="token-analytics-off" data-ui-id="monitoring.tokens.collection-off">
+            <p class="ci-m0">@L["TokenAnalyticsOffText"]</p>
+            <div class="ci-cluster"><Button Href="/admin/settings" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Sliders">@L["TokenAnalyticsOpenSettings"]</Button></div>
+        </Callout>
+    }
+
+    <Card>
+        <form class="ci-analytics-filters" role="search" aria-label="@L["AnalyticsFilters"]" data-testid="token-analytics-filters" data-ui-id="monitoring.tokens.filters"
+              @onsubmit="LoadAsync" @onsubmit:preventDefault>
+            <div class="ci-analytics-range">
+                <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" Presets="RangePresets" MaxDays="3650" Now="Now" TimeZone="TimeZone" />
+            </div>
+            <Select TValue="string" Value="channel" ValueChanged="v => SetAsync(() => channel = v)" Label="@L["Channel"]" data-testid="token-analytics-channel">
+                <SelectOption Value="@((string?)null)">@L["TokenAnalyticsAllChannels"]</SelectOption>
+                <SelectOption Value="@("ui")">@L["TokenChannelUi"]</SelectOption>
+                <SelectOption Value="@("api")">@L["TokenChannelApi"]</SelectOption>
+                <SelectOption Value="@("mcp")">@L["TokenChannelMcp"]</SelectOption>
+                <SelectOption Value="@("chat")">@L["TokenChannelChat"]</SelectOption>
+            </Select>
+            <Select TValue="string" Value="clientKind" ValueChanged="v => SetAsync(() => clientKind = v)" Label="@L["TokenAnalyticsClientKind"]" data-testid="token-analytics-client-kind">
+                <SelectOption Value="@((string?)null)">@L["TokenAnalyticsAllClients"]</SelectOption>
+                @foreach (var kind in TokenClientKinds.All)
+                {
+                    <SelectOption Value="@kind">@ClientKindLabel(kind)</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="userId" ValueChanged="v => SetAsync(() => userId = v)" Label="@L["User"]" data-testid="token-analytics-user">
+                <SelectOption Value="@((string?)null)">@L["AllUsers"]</SelectOption>
+                @foreach (var user in directory.Users)
+                {
+                    <SelectOption Value="@user.Id">@directory.UserName(user.Id)</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="projectId" ValueChanged="v => SetAsync(() => projectId = v)" Label="@L["Project"]" data-testid="token-analytics-project">
+                <SelectOption Value="@((string?)null)">@L["AllProjects"]</SelectOption>
+                @foreach (var project in directory.Projects)
+                {
+                    <SelectOption Value="@project.Id">@project.Name</SelectOption>
+                }
+            </Select>
+        </form>
+    </Card>
+
+    @if (summary is null)
+    {
+        @if (loadError is not null)
+        {
+            <ErrorState Message="@loadError" OnRetry="LoadAsync" />
+        }
+        else
+        {
+            <Card data-testid="loading"><Skeleton Lines="6" /></Card>
+        }
+    }
+    else
+    {
+        <p class="ci-xs ci-muted" data-testid="token-analytics-period">@PeriodText</p>
+        <TokenUsageSummaryView Summary="summary" TestId="token-analytics" UiId="monitoring.tokens.summary" />
+
+        @if (summary.Overhead is { } overhead)
+        {
+            <Section Title="@L["TokenAnalyticsCollection"]" Description="@L["TokenAnalyticsCollectionHint"]" Level="3" data-testid="token-analytics-overhead"
+                     data-ui-id="monitoring.tokens.collection">
+                <div class="ci-grid ci-kpis" style="--ci-min:160px;--ci-gap:12px">
+                    <StatTile Label="@L["TokenAnalyticsRecorded"]" Value="@MonitoringUi.Number(overhead.Recorded)" Icon="@Icons.Activity" />
+                    <StatTile Label="@L["TokenAnalyticsWritten"]" Value="@MonitoringUi.Number(overhead.Written)" Icon="@Icons.Database"
+                              Hint="@L["TokenAnalyticsWrittenHint", MonitoringUi.Number(overhead.Batches), MonitoringUi.Number(overhead.Pending)]" />
+                    <StatTile Label="@L["TokenAnalyticsDropped"]" Value="@MonitoringUi.Number(overhead.Dropped)" Icon="@Icons.Warning" />
+                    <StatTile Label="@L["TokenAnalyticsPerCall"]" Value="@L["TokenAnalyticsMicroseconds", MonitoringUi.Number(overhead.RecordMicroseconds, "0.##")]" Icon="@Icons.Timer"
+                              Hint="@L["TokenAnalyticsPerCallHint"]" data-testid="token-analytics-per-call" />
+                    <StatTile Label="@L["TokenAnalyticsPerBatch"]" Value="@Durations.Milliseconds(L, overhead.BatchMilliseconds)" Icon="@Icons.Timer"
+                              Hint="@L["TokenAnalyticsPerBatchHint"]" />
+                </div>
+            </Section>
+        }
+
+        <Disclosure Summary="@L["TokenAnalyticsStoredTitle"]" TestId="token-analytics-stored" data-ui-id="monitoring.tokens.stored">
+            <div class="ci-stack ci-stack-sm">
+                <p class="ci-m0">@L["TokenAnalyticsStoredIntro"]</p>
+                <ul class="ci-m0">
+                    <li>@L["TokenAnalyticsStoredWhen"]</li>
+                    <li>@L["TokenAnalyticsStoredWho"]</li>
+                    <li>@L["TokenAnalyticsStoredWhat"]</li>
+                    <li>@L["TokenAnalyticsStoredCounts"]</li>
+                    <li>@L["TokenAnalyticsStoredNever"]</li>
+                    <li>@L["TokenAnalyticsStoredRetention", summary.RawRetentionDays]</li>
+                </ul>
+            </div>
+        </Disclosure>
+    }
+</div>
+
+<Dialog @bind-Open="deleteOpen" Title="@L["TokenAnalyticsDeleteTitle"]" Icon="@Icons.Trash" Tone="Tone.Warning" Size="DialogSize.Medium" TestId="token-analytics-delete-dialog">
+    <ChildContent>
+        <div class="ci-stack ci-stack-sm" data-ui-id="monitoring.tokens.delete-dialog">
+            <p class="ci-m0">@(deleteAll ? L["TokenAnalyticsDeleteAllText"] : L["TokenAnalyticsDeletePeriodText", TokenAnalyticsUi.Day(summary?.From ?? default), TokenAnalyticsUi.Day(summary?.To ?? default)])</p>
+            <Checkbox Label="@L["TokenAnalyticsDeleteAll"]" @bind-Value="deleteAll" data-testid="token-analytics-delete-all" />
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="() => deleteOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="DeleteAsync" Loading="deleting" Disabled="@(summary is null)" data-testid="token-analytics-delete-confirm">@L["Delete"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private const string DefaultRange = "30d";
+    private static readonly IReadOnlyList<string> RangePresets = ["7d", "30d", "90d", "1y"];
+    private TokenAnalyticsSummary? summary;
+    private AnalyticsDirectory directory = AnalyticsDirectory.Empty;
+    private TimeRangeSelection selection = new(DefaultRange);
+    private string? channel;
+    private string? clientKind;
+    private string? userId;
+    private string? projectId;
+    private bool loading;
+    private bool initialized;
+    private string? loadError;
+    private bool deleteOpen;
+    private bool deleteAll;
+    private bool deleting;
+
+    /// <summary>"Now" and the display time zone of the range picker (tests).</summary>
+    [Parameter] public DateTimeOffset? Now { get; set; }
+    [Parameter] public TimeZoneInfo? TimeZone { get; set; }
+
+    [SupplyParameterFromQuery(Name = "range")] public string? QueryRange { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? QueryFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? QueryTo { get; set; }
+
+    private TimeRangeSelection FromUrl() => TimeRangeSelection.FromQuery(QueryRange, QueryFrom, QueryTo, DefaultRange, RangePresets, 3650, Now);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shell.SetCrumbs(null);
+        await TryAsync(async () => directory = await QueryAdminAsync((sp, scope, ct) => AnalyticsDirectory.LoadAsync(sp, scope, ct)));
+        selection = FromUrl();
+        initialized = true;
+        await LoadAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!initialized) return;
+        var wanted = FromUrl();
+        if (wanted == selection) return;
+        selection = wanted;
+        await LoadAsync();
+    }
+
+    private async Task SelectRangeAsync(TimeRangeSelection value)
+    {
+        selection = value;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(value.QueryParameters), replace: true);
+        await LoadAsync();
+    }
+
+    private async Task SetAsync(Action apply)
+    {
+        apply();
+        await LoadAsync();
+    }
+
+    /// <summary>The service's query of the selection: a preset by name (a year is 365d), a custom range as its UTC days.</summary>
+    private TokenAnalyticsQuery Query => TokenAnalyticsUi.Query(selection, Now) with
+    {
+        Channel = channel, ClientKind = clientKind, UserId = userId, ProjectId = projectId,
+    };
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        loadError = null;
+        var query = Query;
+        var ok = await TryAsync(async () => summary = await QueryAdminAsync((sp, scope, ct) => sp.Get<TokenAnalyticsService>().SummaryAsync(scope, query, "ui", ct)));
+        if (!ok && summary is null) loadError = L["AnalyticsLoadFailed"];
+        loading = false;
+    }
+
+    private string PeriodText => summary is null ? "" : summary.OldestDay is { } oldest
+        ? L["TokenAnalyticsPeriod", TokenAnalyticsUi.Day(summary.From), TokenAnalyticsUi.Day(summary.To), TokenAnalyticsUi.Day(oldest), summary.RawRetentionDays]
+        : L["TokenAnalyticsPeriodEmpty", TokenAnalyticsUi.Day(summary.From), TokenAnalyticsUi.Day(summary.To)];
+
+    private string ExportUrl(string kind, string format)
+    {
+        var query = Query;
+        var parameters = new List<string> { "kind=" + kind, "format=" + format };
+        if (query.From is { } from && query.To is { } to)
+        {
+            parameters.Add("from=" + from.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            parameters.Add("to=" + to.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        }
+        else parameters.Add("range=" + (query.Range ?? DefaultRange));
+        foreach (var (name, value) in new[] { ("channel", channel), ("clientKind", clientKind), ("userId", userId), ("projectId", projectId) })
+            if (!string.IsNullOrWhiteSpace(value)) parameters.Add(name + "=" + Uri.EscapeDataString(value));
+        return "/api/v1/admin/token-analytics/export?" + string.Join("&", parameters);
+    }
+
+    private void OpenDelete()
+    {
+        deleteAll = false;
+        deleteOpen = true;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (summary is null) return;
+        deleting = true;
+        var (from, to) = deleteAll ? ((DateOnly?)null, (DateOnly?)null) : (summary.From, summary.To);
+        TokenAnalyticsDeletion? removed = null;
+        var ok = await TryAsync(async () =>
+            removed = await QueryAdminAsync((sp, scope, ct) => sp.Get<TokenAnalyticsService>().DeleteAsync(scope, from, to, ct)));
+        deleting = false;
+        if (!ok || removed is null) return;
+        deleteOpen = false;
+        Toast.Success(L["TokenAnalyticsDeleted", MonitoringUi.Number(removed.Records), MonitoringUi.Number(removed.DailyRows)]);
+        await LoadAsync();
+    }
+
+    private string ClientKindLabel(string kind) => TokenAnalyticsUi.ClientKindLabel(L, kind);
+}

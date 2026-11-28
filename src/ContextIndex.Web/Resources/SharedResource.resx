@@ -6867,4 +6867,77 @@
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>The licence of {0} is not a ContextIndex Cloud licence.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>The ContextIndex Cloud sent a licence that cannot be read.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>The licence from the ContextIndex Cloud is for {0}, not for {1}.</value></data>
+  <data name="NavTokenAnalytics" xml:space="preserve"><value>Token analytics</value></data>
+  <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>How much context the index returned to AI clients, and how many tokens they would have read without it. Counts only: no query, passage or file name is stored.</value></data>
+  <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Calls</value></data>
+  <data name="TokenAnalyticsCallsHint" xml:space="preserve"><value>Searches, MCP tool calls, chat answers and API reads that returned context ({0} results).</value></data>
+  <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Tokens returned</value></data>
+  <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Context the index returned. {0} of {1} calls are estimated (characters / 4).</value></data>
+  <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Without the index (estimate)</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>The whole files of the hits a client would have read instead (conservative estimate, method version {0}).</value></data>
+  <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Tokens saved (estimate)</value></data>
+  <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} of the estimate, compared on the {1} calls that have one.</value></data>
+  <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Tokens per day</value></data>
+  <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>No call returned context in this period.</value></data>
+  <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>By channel</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Tokens are counted on this server: chat answers with the token count of the chat model, everything else as characters / 4 (an estimate, because no tokenizer of your AI client's model is available offline). The estimate without the index counts the whole files the returned passages come from, each once; searching for them is not counted.</value></data>
+  <data name="TokenChannelUi" xml:space="preserve"><value>Web UI</value></data>
+  <data name="TokenChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="TokenChannelChat" xml:space="preserve"><value>AI chat</value></data>
+  <data name="TokenAnalyticsExport" xml:space="preserve"><value>Export</value></data>
+  <data name="TokenAnalyticsExportRecordsCsv" xml:space="preserve"><value>Raw records (CSV)</value></data>
+  <data name="TokenAnalyticsExportRecordsJson" xml:space="preserve"><value>Raw records (JSON)</value></data>
+  <data name="TokenAnalyticsExportRecordsHint" xml:space="preserve"><value>One row per call of the period and filters (audited).</value></data>
+  <data name="TokenAnalyticsExportDailyCsv" xml:space="preserve"><value>Daily totals (CSV)</value></data>
+  <data name="TokenAnalyticsExportDailyJson" xml:space="preserve"><value>Daily totals (JSON)</value></data>
+  <data name="TokenAnalyticsExportDailyHint" xml:space="preserve"><value>One row per day and combination of channel, operation, project, user and client (audited).</value></data>
+  <data name="TokenAnalyticsOffTitle" xml:space="preserve"><value>The collection is off</value></data>
+  <data name="TokenAnalyticsOffText" xml:space="preserve"><value>No new calls are recorded. The data collected before stays until you delete it.</value></data>
+  <data name="TokenAnalyticsOpenSettings" xml:space="preserve"><value>Open the settings</value></data>
+  <data name="TokenAnalyticsAllChannels" xml:space="preserve"><value>All channels</value></data>
+  <data name="TokenAnalyticsClientKind" xml:space="preserve"><value>Client</value></data>
+  <data name="TokenAnalyticsAllClients" xml:space="preserve"><value>All clients</value></data>
+  <data name="TokenClientApiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="TokenClientOAuth" xml:space="preserve"><value>OAuth client</value></data>
+  <data name="TokenClientMcp" xml:space="preserve"><value>MCP client (local)</value></data>
+  <data name="TokenClientUi" xml:space="preserve"><value>Web UI</value></data>
+  <data name="TokenClientChat" xml:space="preserve"><value>AI chat</value></data>
+  <data name="TokenClientSession" xml:space="preserve"><value>Browser session (API)</value></data>
+  <data name="TokenClientLocal" xml:space="preserve"><value>CLI (local)</value></data>
+  <data name="TokenClientAnonymous" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="TokenAnalyticsPeriod" xml:space="preserve"><value>From {0} to {1} (UTC days). Data since {2}; raw records are kept for {3} days, the daily totals until you delete them.</value></data>
+  <data name="TokenAnalyticsPeriodEmpty" xml:space="preserve"><value>From {0} to {1} (UTC days). Nothing was collected yet.</value></data>
+  <data name="TokenAnalyticsCollection" xml:space="preserve"><value>Collection</value></data>
+  <data name="TokenAnalyticsCollectionHint" xml:space="preserve"><value>Measured overhead since this server started. Calls are queued in memory and written in batches off the request path.</value></data>
+  <data name="TokenAnalyticsRecorded" xml:space="preserve"><value>Calls recorded</value></data>
+  <data name="TokenAnalyticsWritten" xml:space="preserve"><value>Records written</value></data>
+  <data name="TokenAnalyticsWrittenHint" xml:space="preserve"><value>In {0} batches; {1} waiting.</value></data>
+  <data name="TokenAnalyticsDropped" xml:space="preserve"><value>Records dropped</value></data>
+  <data name="TokenAnalyticsPerCall" xml:space="preserve"><value>Cost per call</value></data>
+  <data name="TokenAnalyticsMicroseconds" xml:space="preserve"><value>{0} µs</value></data>
+  <data name="TokenAnalyticsPerCallHint" xml:space="preserve"><value>Mean time a call spends on recording its counts.</value></data>
+  <data name="TokenAnalyticsPerBatch" xml:space="preserve"><value>Time per batch</value></data>
+  <data name="TokenAnalyticsPerBatchHint" xml:space="preserve"><value>Mean time of one database write (off the request path).</value></data>
+  <data name="TokenAnalyticsStoredTitle" xml:space="preserve"><value>What is stored</value></data>
+  <data name="TokenAnalyticsStoredIntro" xml:space="preserve"><value>One record per search, MCP tool call, chat answer and API call that returned context, with counts only:</value></data>
+  <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>When: the time and its UTC day.</value></data>
+  <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Who: the project id (when the call was about one project), the user id, the kind of client and its id (API key id, OAuth client id or the MCP client's name).</value></data>
+  <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>What: the channel and the operation (the search mode, the MCP tool name, the API route template or 'answer').</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Counts: the tokens returned and how they were counted, the estimated tokens without the index with its method and version, the number of results and the duration.</value></data>
+  <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Never: a query, a question, an answer, a passage, a file name or a path.</value></data>
+  <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Raw records are deleted after {0} days (Settings); their daily totals stay until an administrator deletes them.</value></data>
+  <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Delete token analytics</value></data>
+  <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Deletes the raw records and the daily totals from {0} to {1}. This cannot be undone.</value></data>
+  <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Deletes every raw record and every daily total collected since the installation. This cannot be undone.</value></data>
+  <data name="TokenAnalyticsDeleteAll" xml:space="preserve"><value>Delete everything, not only the selected period</value></data>
+  <data name="TokenAnalyticsDeleted" xml:space="preserve"><value>Deleted {0} records and {1} daily totals.</value></data>
+  <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Collect token analytics</value></data>
+  <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Counts per search, MCP tool call, chat answer and API read: tokens returned, the estimate without the index, results, duration, project, user and client. Never a query, passage or file name.</value></data>
+  <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Token analytics raw records (days)</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 days (default 90). The daily totals stay until you delete them.</value></data>
+  <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Open token analytics</value></data>
+  <data name="MyUsageTokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="MyUsageTokensHint" xml:space="preserve"><value>Your own searches, MCP tool calls, chat answers and API reads: the context they returned and the tokens you would have read without the index.</value></data>
+  <data name="MyUsageTokensOff" xml:space="preserve"><value>An administrator turned the token analytics off: no new calls are recorded.</value></data>
 </root>

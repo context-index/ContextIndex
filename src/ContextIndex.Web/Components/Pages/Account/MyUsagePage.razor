@@ -7,6 +7,7 @@
 @using ContextIndex.Modules.Monitoring
 @using ContextIndex.Modules.Monitoring.Analytics
 @using ContextIndex.Web.Components.Shared.Chat
+@using ContextIndex.Infrastructure.TokenAnalytics
 @* "My usage" for every signed-in user: the user's own AI chat usage (tokens, questions, speed, ratings, tool calls) and own MCP usage (tool calls
    through the user's API keys and OAuth clients). Only the caller's own data is ever loaded: the user id comes from the session, never from
    the page. *@
@@ -78,17 +79,36 @@
                 </div>
             }
         </TabPanel>
+        <TabPanel Key="@TokensTab" Title="@L["MyUsageTokens"]" Icon="@Icons.Layers">
+            @if (tokens is null)
+            {
+                <Card><Skeleton Lines="5" /></Card>
+            }
+            else
+            {
+                <div class="ci-stack" data-testid="my-token-usage" data-ui-id="account.usage.tokens">
+                    <p class="ci-help ci-m0">@L["MyUsageTokensHint"]</p>
+                    @if (!tokens.Enabled)
+                    {
+                        <Callout Tone="Tone.Info" Dense="true" data-testid="my-token-usage-off">@L["MyUsageTokensOff"]</Callout>
+                    }
+                    <TokenUsageSummaryView Summary="tokens" TestId="my-tokens" UiId="account.usage.tokens.summary" />
+                </div>
+            }
+        </TabPanel>
     </Tabs>
 </div>
 
 @code {
     private const string ChatTab = "chat";
     private const string McpTab = "mcp";
+    private const string TokensTab = "tokens";
     private const string DefaultRange = "30d";
     private string tab = ChatTab;
     private TimeRangeSelection selection = new(DefaultRange);
     private ChatUsageReport? chat;
     private McpAnalytics? mcp;
+    private TokenAnalyticsSummary? tokens;
     private Dictionary<string, string> keyNames = new(StringComparer.OrdinalIgnoreCase);
     private bool loading;
     private bool initialized;
@@ -158,6 +178,9 @@
                 await requests.FlushPendingAsync(ct);
                 return await requests.GetMcpAsync(new RequestQuery { Range = range, From = from, To = to, UserId = scope.UserId ?? "-", MaxGroups = 100 }, ct);
             });
+            // Tokens: the caller's own token analytics (always limited to the signed-in user).
+            var tokenQuery = TokenAnalyticsUi.Query(selection, Now) with { OwnOnly = true };
+            tokens = await QueryAsync((sp, scope, ct) => sp.Get<TokenAnalyticsService>().SummaryAsync(scope, tokenQuery, "ui", ct));
         });
         loading = false;
     }
