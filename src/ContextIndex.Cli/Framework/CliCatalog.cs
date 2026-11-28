@@ -22,6 +22,7 @@ public static class CliCatalog
         all.AddRange(MonitoringCommands.All());
         all.AddRange(SystemCommands.All());
         all.AddRange(PluginLicenseCommands.All());
+        all.AddRange(PluginDataCommands.All());
         all.AddRange(ExtensionPointCommands.All());
         all.AddRange(TopBarCommands.All());
         all.AddRange(CloudCommands.All());

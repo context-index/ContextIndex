@@ -604,6 +604,142 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ci_settings");
             });
 
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.Data.PluginDataCollection", b =>
+            {
+                b.Property<string>("PluginId")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Collection")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("TimeToLiveSeconds")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("UpdatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("PluginId", "Collection");
+
+                b.ToTable("ci_plugin_data_collections");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.Data.PluginDataQuota", b =>
+            {
+                b.Property<string>("PluginId")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("MaxBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("MaxEntries")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("UpdatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("UpdatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("PluginId");
+
+                b.ToTable("ci_plugin_data_quotas");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.Data.PluginDataRecord", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Collection")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ContentType")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("CreatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("ExpiresAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PluginId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ProjectId")
+                    .IsRequired()
+                    .HasMaxLength(63)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Sha256")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Size")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Tags")
+                    .IsRequired()
+                    .HasMaxLength(1100)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("TimeToLiveSeconds")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("UpdatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("UpdatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<byte[]>("Value")
+                    .IsRequired()
+                    .HasColumnType("BLOB");
+
+                b.Property<long>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpiresAt");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("PluginId", "ProjectId", "Collection", "Key")
+                    .IsUnique();
+
+                b.ToTable("ci_plugin_data");
+            });
+
         modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginApproval", b =>
             {
                 b.Property<Guid>("Id")

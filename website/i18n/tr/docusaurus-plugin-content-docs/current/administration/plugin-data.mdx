@@ -1,0 +1,150 @@
+---
+title: "Eklenti verileri"
+description: "Eklentilerin eklenti API 1.6 veri deposunda tuttukları: eklenti ve proje başına kayıtlar, kotalar, saklama, JSON Lines olarak dışa aktarma ve silme; yönetim sayfasından, REST API'den, CLI'dan ve MCP'den (salt okunur). Bir eklentinin lisansı sona erdikten sonra veriler okunabilir ve dışa aktarılabilir kalır; her değişiklik içerikle değil, boyut ve hash ile denetlenir."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Eklenti API **1.6** için geliştirilen eklentiler kendi verilerini ContextIndex'in **eklenti veri deposunda** tutar: bir ajanın notları, kural
+referansları, analiz sonuçları. Kayıtlar yönetim veritabanında (SQLite veya PostgreSQL) bulunur; bu yüzden onunla birlikte yedeklenir, geri
+yüklenir ve taşınır. Her kayıt **bir eklentiye** ve ya **eklentinin tamamına** ya da **bir projeye** aittir; bir eklenti başka bir
+eklentinin kayıtlarını asla görmez.
+
+**Geliştiriciler → Eklentiler** altında, <span class="ci-ui" data-key="PluginDataTitle">Eklenti verileri</span> bölümünden açın (adres
+`/admin/plugins#plugin-data`). Bölümü yalnızca yöneticiler görür.
+
+<Screenshot
+  name="plugins/data"
+  alt="Eklenti verileri bölümü: her eklenti için kotaya göre kullanımı, yazma durumu ve eylemleri içeren bir satır"
+  marks={[
+    {n: 1, region: 'usage'},
+    {n: 2, region: 'state'},
+    {n: 3, region: 'actions'},
+  ]}
+/>
+
+1. Kullanım: bir çubukla kotaya göre boyut (boyutun veya kayıt sayısının %80'inden itibaren turuncu, %95'inden itibaren kırmızı olur),
+   kayıt ve proje sayısı.
+2. <span class="ci-ui" data-key="PluginDataWritable">Yazılabilir</span> veya <span class="ci-ui" data-key="PluginDataReadOnly">Salt okunur</span>:
+   bkz. [Bir lisans sona erdikten sonra](#after-a-licence-ends).
+3. Eylemler: <span class="ci-ui" data-key="PluginDataProjects">Projeler</span>, <span class="ci-ui" data-key="PluginDataExport">Dışa aktar</span>,
+   <span class="ci-ui" data-key="PluginDataQuota">Kota</span> ve <span class="ci-ui" data-key="PluginDataDelete">Verileri sil</span>.
+
+Bölüm, veri depolayan, kendi kotası olan veya etkin olan her eklentiyi listeler. Artık kurulu olmayan bir eklenti, verisi olduğu sürece
+satırını korur: adında <span class="ci-ui" data-key="PluginDataNotActive">Etkin değil</span> görünür.
+
+## Proje başına veriler {#data-per-project}
+
+<span class="ci-ui" data-key="PluginDataProjects">Projeler</span>, eklentinin proje ve koleksiyon başına verilerini tablonun altında açar.
+
+<Screenshot
+  name="plugins/data-details"
+  alt="Bir eklentinin verileri: eklentinin tamamına ait kayıtlar, kayıtları, boyutu ve son yazmasıyla her proje ve saklama süreleriyle koleksiyonlar"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'collections'},
+  ]}
+/>
+
+1. İlk satır, <span class="ci-ui" data-key="PluginDataPluginWide">Eklentinin tamamı</span>, hiçbir projeye ait olmayan kayıtları içerir
+   (örneğin eklentinin kendi ayarları). Sonraki her satır, kayıtları, boyutu ve son yazmasıyla bir projedir; kendi dışa aktarma ve silme
+   eylemleri vardır.
+2. Eklentinin kullandığı koleksiyonlar, saklama süreleriyle: eklentinin koleksiyon için belirlediği bir yaşam süresi veya
+   <span class="ci-ui" data-key="PluginDataRetentionNone">Silinene kadar saklanır</span>.
+
+Bir proje silindiğinde, her eklentinin onun için depoladığı veriler de onunla birlikte silinir (sistem tarafından `plugin.data.purged`
+olarak denetlenir); böylece aynı kimliğe sahip yeni bir proje bu veriler olmadan başlar.
+
+## Kota {#quota}
+
+Her eklentinin bir kotası vardır: depolayabileceği en büyük boyut ve en fazla kayıt sayısı. Kendi kotası yoksa sunucunun varsayılanlarını
+kullanır (256 MB ve 100.000 kayıt). Bir değer en fazla 4 MB'dir; bir kota bu sınırı yükseltemez.
+
+<Screenshot
+  name="plugins/data-quota-dialog"
+  alt="Kota iletişim kutusu: sunucunun varsayılanları, Varsayılanları kullan, en büyük boyut ve en fazla kayıt sayısı"
+  marks={[
+    {n: 1, region: 'defaults'},
+    {n: 2, region: 'use-defaults'},
+    {n: 3, region: 'save'},
+  ]}
+/>
+
+1. Sunucunun varsayılanları.
+2. <span class="ci-ui" data-key="PluginDataQuotaUseDefaults">Varsayılanları kullan</span>: kapalıysa
+   <span class="ci-ui" data-key="PluginDataQuotaMegabytes">En büyük boyut</span> (1 ile 1.048.576 MB arası) ve
+   <span class="ci-ui" data-key="PluginDataQuotaEntries">En fazla kayıt sayısı</span> (1 ile 100.000.000 arası) alanları geçerlidir.
+3. <span class="ci-ui" data-key="Save">Kaydet</span> kotayı kaydeder; değişiklik eski → yeni olarak denetlenir (`plugin.data.quota-changed`).
+
+Depolanmış verilerden küçük bir kota verileri korur; eklentinin sonraki yazma işlemleri veriler yeniden sığana kadar reddedilir. Süresi
+dolmuş kayıtlar sayılmaz: depo bir yazmayı reddetmeden önce onları kaldırır.
+
+Varsayılanlar sunucu ayarlarıdır: `ContextIndex:Plugins:DataStore:DefaultQuotaMegabytes`, `DefaultMaxEntries`, `MaxValueKilobytes` ve
+`CleanupIntervalMinutes` (bkz. [yapılandırma başvurusu](./configuration-reference)).
+
+## Saklama {#retention}
+
+Bir eklenti kayıtların süresini doldurabilir: bir kaydı kendi yaşam süresinden sonra veya bir koleksiyonun her kaydını son yazmasından o
+kadar süre sonra. Süresi dolmuş kayıtlar eklenti için ve listelerden hemen kaybolur; temizleme onları saatte bir kaldırır
+(`CleanupIntervalMinutes`) ve eklenti başına bir denetim kaydı yazar (`plugin.data.expired`; sayı, boyut ve ilk anahtarlarla).
+
+## Bir lisans sona erdikten sonra {#after-a-licence-ends}
+
+Bir eklentinin lisansı kullanılamadığı sürece (süresi dolmuş, iptal edilmiş veya lisanslı bir eklenti tarafından
+henüz bildirilmemiş), verileri **salt okunurdur**: eklenti onları okuyabilir, ancak yazamaz, silemez veya bir saklama süresini
+değiştiremez. Veriler silinmez. Yöneticiler onları burada, REST API, CLI ve MCP üzerinden görüntülemeye, dışa aktarmaya ve silmeye devam
+edebilir. Lisans denetimi olmayan ücretsiz bir eklenti her zaman yazar.
+
+## Dışa aktarma {#export}
+
+<span class="ci-ui" data-key="PluginDataExport">Dışa aktar</span>, bir eklentinin verilerini (tamamını veya satırından bir projeninkini)
+**JSON Lines** olarak indirir: ilk satır bir başlıktır (`format` `contextindex.plugin-data`, `version` 1, eklenti, proje, zaman ve kayıt
+sayısı), sonraki her satır projesi, koleksiyonu, anahtarı, türü, ortam türü, etiketleri, sürümü, ETag değeri, boyutu, SHA-256 değeri,
+zamanları, onu kimin oluşturduğu ve en son kimin değiştirdiği ve değeriyle bir kayıttır: JSON değerleri `json` olarak, ikili değerler
+`base64` içinde Base64 olarak. Her dışa aktarma denetlenir (`plugin.data.exported`).
+
+## Silme {#delete}
+
+<span class="ci-ui" data-key="PluginDataDelete">Verileri sil</span>, onaydan sonra bir eklentinin tüm verilerini veya satırından bir
+projeninkini siler. Lisans ne derse desin ve eklenti kurulu olsun ya da olmasın çalışır. Geri alınamaz, bu yüzden önce verileri dışa
+aktarın. Her silme, kayıt sayısı ve boyutla denetlenir (`plugin.data.purged`).
+
+Eklenti API’sinin 1.7 sürümünden itibaren bir eklenti, okuduğu `ETag` değerini `IPluginDataStore.DeleteAsync` yöntemine geçirerek tek bir girdiyi
+silebilir. Veritabanı girdiyi yalnızca sürüm hâlâ eşleşiyorsa siler. Çağrı, silme başarılıysa `true`, girdi yoksa `false` döndürür. Farklı bir
+`ETag` değerine sahip bir girdi varsa çağrı `PluginDataConflictException` özel durumunu oluşturur. ETag değerlerini önbelleğe alan eklentiler,
+eklenti API’sinin 1.6 sürümünden yükseltme yaptıktan sonra girdileri yeniden okumalıdır.
+Bir girdi ile aynı anahtar altında onun yerine yazılan girdinin ETag değerleri farklıdır; bu nedenle silip yeniden oluşturmadan önce okunan bir ETag yeni girdiyle hiçbir zaman eşleşmez.
+
+## Denetim {#audit}
+
+Bir eklentinin her yazması ve her silmesi denetlenir: kim (eklentinin adına çalıştığı kullanıcı, yoksa eklentinin kendisi), eklenti, proje,
+koleksiyon, anahtar, sürüm eski → yeni ve değer eski → yeni olarak **tür, boyut ve SHA-256, içerik asla**, etiketler ve sona erme. Bir
+eklentinin verileri her şeyi içerebilir ve denetim günlüğünü tüm yöneticiler okur. Bkz. [Güvenlik ve denetim](./security-and-audit).
+
+## REST, CLI ve MCP {#rest-cli-and-mcp}
+
+| Görev | REST (yöneticiler) | CLI |
+|---|---|---|
+| Her eklentinin kullanımı | `GET /api/v1/admin/plugins/data` | `contextindex plugins data` |
+| Proje ve koleksiyon başına bir eklenti | `GET /api/v1/admin/plugins/data/{pluginId}` | `contextindex plugins data-show <plugin-id>` |
+| Kayıtlar (meta veriler, değerler asla) | `GET /api/v1/admin/plugins/data/{pluginId}/entries` | `contextindex plugins data-entries <plugin-id>` |
+| JSON Lines olarak dışa aktarma | `GET /api/v1/admin/plugins/data/{pluginId}/export` | `contextindex plugins data-export <plugin-id>` |
+| Silme | `DELETE /api/v1/admin/plugins/data/{pluginId}` | `contextindex plugins data-delete <plugin-id>` |
+| Kota | `PUT /api/v1/admin/plugins/data/{pluginId}/quota` | `contextindex plugins data-quota <plugin-id>` |
+
+`projectId` (REST) ve `--project` (CLI) kayıtları, dışa aktarmayı ve silmeyi bir projeyle sınırlar. Kayıt listesi ayrıca koleksiyona,
+anahtar önekine ve etikete göre, sayfalar halinde (`after`) filtreler.
+
+MCP üzerinden depo **salt okunurdur**: `list_plugin_data` eklenti başına kullanımı veya bir eklentinin kayıtlarını listeler,
+`export_plugin_data` kayıtları değerleriyle sayfalar halinde döndürür (çağrı başına yaklaşık bir megabayt değer; dışa aktarma olarak
+denetlenir). Yöneticiler her kaydı görür; diğer kullanıcılar yalnızca okuyabildikleri projelerin kayıtlarını görür, eklentinin tamamına ait
+kayıtları asla. MCP üzerinden hiçbir şey eklenti verisi yazmaz veya silmez.
+
+## İlgili sayfalar {#related-pages}
+
+- [Eklentiler](./plugins)
+- [Güvenlik ve denetim](./security-and-audit)

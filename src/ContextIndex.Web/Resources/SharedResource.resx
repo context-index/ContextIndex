@@ -6998,4 +6998,54 @@
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>The licence of {0} is not a ContextIndex Cloud licence.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>The ContextIndex Cloud sent a licence that cannot be read.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>The licence from the ContextIndex Cloud is for {0}, not for {1}.</value></data>
+  <data name="PluginDataTitle" xml:space="preserve"><value>Plugin data</value></data>
+  <data name="PluginDataDescription" xml:space="preserve"><value>What plugins keep in their data store: entries per plugin and project, the size against the quota, export and delete. After a plugin's licence ends, its data stays readable and exportable, and writes are refused.</value></data>
+  <data name="PluginDataEmpty" xml:space="preserve"><value>No plugin stores data yet.</value></data>
+  <data name="PluginDataUsage" xml:space="preserve"><value>Usage</value></data>
+  <data name="PluginDataUsageOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="PluginDataEntriesOf" xml:space="preserve"><value>Entries: {0} of {1}</value></data>
+  <data name="PluginDataProjectsCount" xml:space="preserve"><value>{0, plural, one {# project} other {# projects}}</value></data>
+  <data name="PluginDataQuota" xml:space="preserve"><value>Quota</value></data>
+  <data name="PluginDataQuotaValue" xml:space="preserve"><value>{0} · {1} entries at most</value></data>
+  <data name="PluginDataQuotaCustom" xml:space="preserve"><value>Set by an administrator</value></data>
+  <data name="PluginDataQuotaDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="PluginDataWrites" xml:space="preserve"><value>Writes</value></data>
+  <data name="PluginDataWritable" xml:space="preserve"><value>Writable</value></data>
+  <data name="PluginDataReadOnly" xml:space="preserve"><value>Read-only</value></data>
+  <data name="PluginDataReadOnlyHint" xml:space="preserve"><value>The licence is not usable: the data stays readable and exportable.</value></data>
+  <data name="PluginDataReadOnlyText" xml:space="preserve"><value>The plugin's licence is not usable, so its data is read-only: you can still view, export and delete it, but the plugin cannot write.</value></data>
+  <data name="PluginDataNotActive" xml:space="preserve"><value>Not active</value></data>
+  <data name="PluginDataProjects" xml:space="preserve"><value>Projects</value></data>
+  <data name="PluginDataProjectsNamed" xml:space="preserve"><value>Data of {0} per project</value></data>
+  <data name="PluginDataExport" xml:space="preserve"><value>Export</value></data>
+  <data name="PluginDataExportNamed" xml:space="preserve"><value>Export the data of {0}</value></data>
+  <data name="PluginDataExportProjectNamed" xml:space="preserve"><value>Export the data of project {0}</value></data>
+  <data name="PluginDataQuotaNamed" xml:space="preserve"><value>Change the quota of {0}</value></data>
+  <data name="PluginDataDelete" xml:space="preserve"><value>Delete data</value></data>
+  <data name="PluginDataDeleteNamed" xml:space="preserve"><value>Delete the data of {0}</value></data>
+  <data name="PluginDataDeleteProjectNamed" xml:space="preserve"><value>Delete the data of project {0}</value></data>
+  <data name="PluginDataDeleteTitle" xml:space="preserve"><value>Delete plugin data</value></data>
+  <data name="PluginDataDeleteConfirm" xml:space="preserve"><value>Delete all data of {0} ({1, plural, one {# entry} other {# entries}}, {2})? This cannot be undone, so export it first.</value></data>
+  <data name="PluginDataDeleteProjectConfirm" xml:space="preserve"><value>Delete the data that {0} stored for project {1} ({2, plural, one {# entry} other {# entries}}, {3})? This cannot be undone.</value></data>
+  <data name="PluginDataDeleted" xml:space="preserve"><value>{0, plural, one {Deleted # entry} other {Deleted # entries}} ({1}).</value></data>
+  <data name="PluginDataEntries" xml:space="preserve"><value>Entries</value></data>
+  <data name="PluginDataLastWrite" xml:space="preserve"><value>Last write</value></data>
+  <data name="PluginDataPluginWide" xml:space="preserve"><value>Whole plugin</value></data>
+  <data name="PluginDataProjectMissing" xml:space="preserve"><value>project deleted</value></data>
+  <data name="PluginDataCollections" xml:space="preserve"><value>Collections</value></data>
+  <data name="PluginDataRetention" xml:space="preserve"><value>Retention</value></data>
+  <data name="PluginDataRetentionNone" xml:space="preserve"><value>Kept until deleted</value></data>
+  <data name="PluginDataRetentionDays" xml:space="preserve"><value>{0, plural, one {# day} other {# days}}</value></data>
+  <data name="PluginDataRetentionHours" xml:space="preserve"><value>{0, plural, one {# hour} other {# hours}}</value></data>
+  <data name="PluginDataRetentionMinutes" xml:space="preserve"><value>{0, plural, one {# minute} other {# minutes}}</value></data>
+  <data name="PluginDataRetentionSeconds" xml:space="preserve"><value>{0, plural, one {# second} other {# seconds}}</value></data>
+  <data name="PluginDataQuotaTitle" xml:space="preserve"><value>Quota of {0}</value></data>
+  <data name="PluginDataQuotaText" xml:space="preserve"><value>The quota limits how much the plugin may store. A smaller quota keeps the stored data; further writes are refused until it fits.</value></data>
+  <data name="PluginDataQuotaDefaults" xml:space="preserve"><value>Defaults: {0} and {1} entries; one value at most {2}.</value></data>
+  <data name="PluginDataQuotaUseDefaults" xml:space="preserve"><value>Use the defaults</value></data>
+  <data name="PluginDataQuotaMegabytes" xml:space="preserve"><value>Largest size</value></data>
+  <data name="PluginDataQuotaEntries" xml:space="preserve"><value>Largest number of entries</value></data>
+  <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Quota saved.</value></data>
+  <data name="Tool_list_plugin_data" xml:space="preserve"><value>What plugins stored in their data store, per plugin or entry by entry (read-only).</value></data>
+  <data name="Tool_export_plugin_data" xml:space="preserve"><value>A plugin's stored entries with their values, in pages (read-only, audited).</value></data>
 </root>

@@ -6985,4 +6985,54 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>لا يقدّم {0} فترة تجريبية.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>الفترات التجريبية غير متاحة.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>لا يوجد اتصال بخدمة ContextIndex Cloud على {0}. يتطلب ذلك اتصالًا بالإنترنت: صِل هذا الخادم بالإنترنت وحاول مجددًا.</value></data>
+  <data name="PluginDataTitle" xml:space="preserve"><value>بيانات المكوّنات الإضافية</value></data>
+  <data name="PluginDataDescription" xml:space="preserve"><value>ما تحفظه المكوّنات الإضافية في مخزن بياناتها: الإدخالات لكل مكوّن إضافي ولكل مشروع، والحجم مقارنةً بالحصة، والتصدير والحذف. وعند انتهاء ترخيص مكوّن إضافي تبقى بياناته قابلة للقراءة والتصدير، وتُرفض عمليات الكتابة.</value></data>
+  <data name="PluginDataEmpty" xml:space="preserve"><value>لا يخزّن أي مكوّن إضافي بيانات بعد.</value></data>
+  <data name="PluginDataUsage" xml:space="preserve"><value>الاستخدام</value></data>
+  <data name="PluginDataUsageOf" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="PluginDataEntriesOf" xml:space="preserve"><value>الإدخالات: {0} من {1}</value></data>
+  <data name="PluginDataProjectsCount" xml:space="preserve"><value>{0, plural, zero {# مشروع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}</value></data>
+  <data name="PluginDataQuota" xml:space="preserve"><value>الحصة</value></data>
+  <data name="PluginDataQuotaValue" xml:space="preserve"><value>{0} · {1} إدخال على الأكثر</value></data>
+  <data name="PluginDataQuotaCustom" xml:space="preserve"><value>حدّدها مسؤول</value></data>
+  <data name="PluginDataQuotaDefault" xml:space="preserve"><value>الافتراضية</value></data>
+  <data name="PluginDataWrites" xml:space="preserve"><value>الكتابة</value></data>
+  <data name="PluginDataWritable" xml:space="preserve"><value>قابل للكتابة</value></data>
+  <data name="PluginDataReadOnly" xml:space="preserve"><value>للقراءة فقط</value></data>
+  <data name="PluginDataReadOnlyHint" xml:space="preserve"><value>الترخيص غير صالح للاستخدام: تبقى البيانات قابلة للقراءة والتصدير.</value></data>
+  <data name="PluginDataReadOnlyText" xml:space="preserve"><value>ترخيص المكوّن الإضافي غير صالح للاستخدام، لذا أصبحت بياناته للقراءة فقط: لا يزال بإمكانك عرضها وتصديرها وحذفها، لكن المكوّن الإضافي لا يستطيع الكتابة.</value></data>
+  <data name="PluginDataNotActive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="PluginDataProjects" xml:space="preserve"><value>المشاريع</value></data>
+  <data name="PluginDataProjectsNamed" xml:space="preserve"><value>بيانات {0} حسب المشروع</value></data>
+  <data name="PluginDataExport" xml:space="preserve"><value>تصدير</value></data>
+  <data name="PluginDataExportNamed" xml:space="preserve"><value>تصدير بيانات {0}</value></data>
+  <data name="PluginDataExportProjectNamed" xml:space="preserve"><value>تصدير بيانات المشروع {0}</value></data>
+  <data name="PluginDataQuotaNamed" xml:space="preserve"><value>تغيير حصة {0}</value></data>
+  <data name="PluginDataDelete" xml:space="preserve"><value>حذف البيانات</value></data>
+  <data name="PluginDataDeleteNamed" xml:space="preserve"><value>حذف بيانات {0}</value></data>
+  <data name="PluginDataDeleteProjectNamed" xml:space="preserve"><value>حذف بيانات المشروع {0}</value></data>
+  <data name="PluginDataDeleteTitle" xml:space="preserve"><value>حذف بيانات المكوّن الإضافي</value></data>
+  <data name="PluginDataDeleteConfirm" xml:space="preserve"><value>هل تريد حذف جميع بيانات {0} ({1, plural, zero {# إدخال} one {إدخال واحد} two {إدخالان} few {# إدخالات} many {# إدخالًا} other {# إدخال}}، {2})؟ لا يمكن التراجع عن ذلك، لذا صدّرها أولًا.</value></data>
+  <data name="PluginDataDeleteProjectConfirm" xml:space="preserve"><value>هل تريد حذف البيانات التي خزّنها {0} للمشروع {1} ({2, plural, zero {# إدخال} one {إدخال واحد} two {إدخالان} few {# إدخالات} many {# إدخالًا} other {# إدخال}}، {3})؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="PluginDataDeleted" xml:space="preserve"><value>{0, plural, zero {لم يُحذف أي إدخال} one {حُذف إدخال واحد} two {حُذف إدخالان} few {حُذفت # إدخالات} many {حُذف # إدخالًا} other {حُذف # إدخال}} ({1}).</value></data>
+  <data name="PluginDataEntries" xml:space="preserve"><value>الإدخالات</value></data>
+  <data name="PluginDataLastWrite" xml:space="preserve"><value>آخر كتابة</value></data>
+  <data name="PluginDataPluginWide" xml:space="preserve"><value>المكوّن الإضافي بأكمله</value></data>
+  <data name="PluginDataProjectMissing" xml:space="preserve"><value>حُذف المشروع</value></data>
+  <data name="PluginDataCollections" xml:space="preserve"><value>المجموعات</value></data>
+  <data name="PluginDataRetention" xml:space="preserve"><value>الاحتفاظ</value></data>
+  <data name="PluginDataRetentionNone" xml:space="preserve"><value>يُحتفظ بها حتى حذفها</value></data>
+  <data name="PluginDataRetentionDays" xml:space="preserve"><value>{0, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}</value></data>
+  <data name="PluginDataRetentionHours" xml:space="preserve"><value>{0, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}</value></data>
+  <data name="PluginDataRetentionMinutes" xml:space="preserve"><value>{0, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}</value></data>
+  <data name="PluginDataRetentionSeconds" xml:space="preserve"><value>{0, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}</value></data>
+  <data name="PluginDataQuotaTitle" xml:space="preserve"><value>حصة {0}</value></data>
+  <data name="PluginDataQuotaText" xml:space="preserve"><value>تحدّ الحصة من مقدار ما يمكن للمكوّن الإضافي تخزينه. والحصة الأصغر تُبقي البيانات المخزّنة؛ وتُرفض عمليات الكتابة اللاحقة حتى تتسع لها الحصة من جديد.</value></data>
+  <data name="PluginDataQuotaDefaults" xml:space="preserve"><value>القيم الافتراضية: {0} و{1} إدخال؛ وقيمة واحدة بحد أقصى {2}.</value></data>
+  <data name="PluginDataQuotaUseDefaults" xml:space="preserve"><value>استخدام القيم الافتراضية</value></data>
+  <data name="PluginDataQuotaMegabytes" xml:space="preserve"><value>الحجم الأقصى</value></data>
+  <data name="PluginDataQuotaEntries" xml:space="preserve"><value>الحد الأقصى لعدد الإدخالات</value></data>
+  <data name="PluginDataQuotaSaved" xml:space="preserve"><value>حُفظت الحصة.</value></data>
+  <data name="Tool_list_plugin_data" xml:space="preserve"><value>ما خزّنته المكوّنات الإضافية في مخزن بياناتها، لكل مكوّن إضافي أو إدخالًا تلو الآخر (للقراءة فقط).</value></data>
+  <data name="Tool_export_plugin_data" xml:space="preserve"><value>الإدخالات المخزّنة لمكوّن إضافي مع قيمها، على صفحات (للقراءة فقط، ويُسجَّل في سجل التدقيق).</value></data>
 </root>
