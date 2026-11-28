@@ -1,0 +1,91 @@
+using System.Globalization;
+using System.Security.Claims;
+using Bunit;
+using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Web.Components.Pages.Admin.Plugins;
+using ContextIndex.Web.Security;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Web.Tests;
+
+/// <summary>
+/// The "not compatible" dialog that Download, Install, Trial or Buy of an incompatible plugin opens: the reason with what to do, this
+/// ContextIndex's version, the version (or plugin API) the plugin requires and the matching version, in every language (Arabic right to left).
+/// </summary>
+public sealed class PluginIncompatibleUiTests : IAsyncDisposable
+{
+    private readonly BunitContext context = TestHost.Create();
+
+    private sealed class Anonymous : AuthenticationStateProvider
+    {
+        public override Task<AuthenticationState> GetAuthenticationStateAsync() => Task.FromResult(new AuthenticationState(new ClaimsPrincipal()));
+    }
+
+    private sealed class Resolver : IAccessScopeResolver
+    {
+        public Task<AccessScope> ResolveAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) => Task.FromResult(AccessScope.LocalAdministrator("ui"));
+    }
+
+    public PluginIncompatibleUiTests()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en");
+        context.Services.AddScoped(_ => new UiSession(new Anonymous(), new Resolver()));
+        context.Services.AddSingleton(new InteractiveOperationLimiter(new RateLimiting.Settings(10, TimeSpan.FromMinutes(1), 60, 10, 10, 4)));
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+
+    private IRenderedComponent<PluginIncompatibleDialog> Render(PluginCompatibilityInfo verdict) =>
+        context.Render<PluginIncompatibleDialog>(p => p.Add(c => c.Open, true).Add(c => c.PluginName, "Lines pack").Add(c => c.Compatibility, verdict));
+
+    [Fact]
+    public void The_dialog_names_both_versions_and_what_to_do()
+    {
+        var cut = Render(PluginCompatibility.FirstParty("2.1.0", matchingVersion: "2.0.0", hostVersion: "2.0.0"));
+        Assert.Equal("host-version-mismatch", Dom.One(cut, "[data-ui-id='admin.plugins.incompatible']").GetAttribute("data-code"));
+        Assert.Equal("This plugin is not compatible: your ContextIndex version is 2.0.0, the plugin requires version 2.1.0. Update ContextIndex to version 2.1.0, " +
+                     "or download version 2.0.0 of the plugin that matches this dashboard.", Dom.One(cut, "[data-testid=plugin-incompatible-message]").TextContent.Trim());
+        Assert.Equal("2.0.0", Dom.One(cut, "[data-testid=plugin-incompatible-host]").TextContent.Trim());
+        Assert.Equal("2.1.0", Dom.One(cut, "[data-testid=plugin-incompatible-required]").TextContent.Trim());
+        Assert.Equal("2.0.0", Dom.One(cut, "[data-testid=plugin-incompatible-matching]").TextContent.Trim());
+        Assert.Contains("Required ContextIndex version", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("Downloads stay blocked for this version.", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_third_party_plugin_shows_the_plugin_api_it_needs()
+    {
+        var cut = Render(PluginCompatibility.Evaluate(false, "1.0.0", "1.99", new Core.Plugins.PluginPlatformVerdict(true, [], true)));
+        Assert.Equal("1.99", Dom.One(cut, "[data-testid=plugin-incompatible-required]").TextContent.Trim());
+        Assert.Contains("Required plugin API", cut.Markup, StringComparison.Ordinal);
+        Assert.Empty(Dom.All(cut, "[data-testid=plugin-incompatible-matching]"));
+    }
+
+    [Theory]
+    [InlineData("ar")]
+    [InlineData("de")]
+    [InlineData("el")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("it")]
+    [InlineData("pt")]
+    [InlineData("tr")]
+    public void The_reason_is_shown_in_the_language_with_the_versions_unchanged(string code)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        var cut = Render(PluginCompatibility.FirstParty("1.9.0", hostVersion: "2.0.0-beta.1"));
+        var message = Dom.One(cut, "[data-testid=plugin-incompatible-message]").TextContent.Trim();
+        Assert.DoesNotContain("This plugin is not compatible", message, StringComparison.Ordinal);
+        Assert.Contains("2.0.0-beta.1", message, StringComparison.Ordinal);
+        Assert.Contains("1.9.0", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Your ContextIndex version", cut.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("stay blocked", cut.Markup, StringComparison.Ordinal);
+        // The versions are code: rtl.css keeps .ci-mono left to right on a right-to-left page.
+        Assert.Contains("ci-mono", Dom.One(cut, "[data-testid=plugin-incompatible-host]").ClassName, StringComparison.Ordinal);
+        if (code == "ar") Assert.Contains(message, c => c is >= '؀' and <= 'ۿ');
+    }
+}
