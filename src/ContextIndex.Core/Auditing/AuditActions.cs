@@ -316,6 +316,9 @@ public static partial class AuditActions
         new("cloud.purchase.cleared", "A purchase in progress was forgotten, or the shown licence key of a completed purchase was dismissed (the key masked)."),
         new("cloud.recovered", "The installation was linked again with a licence key and the checkout e-mail (old → new link; the key masked) and the account's licences installed, or the cloud refused it."),
         new("cloud.refund.requested", "A refund of a subscription was requested from the ContextIndex Cloud (old → new state: pending review or refunded; the window), the licence removed when refunded, or the cloud refused it."),
+        new("cloud.download.started", "A download session was created in the ContextIndex Cloud (artifact, kind, parts, bytes; the bytes charged to the quota and to download credit), or the cloud refused it (quota used up, not entitled, another version)."),
+        new("cloud.download.completed", "A download finished with every part verified with its SHA-256 (links renewed, file name), or it was interrupted (resumed later) or failed."),
+        new("cloud.download.cancelled", "A download was cancelled or removed from the list together with its files (old state)."),
         new("plugin.free-terms.accepted", "An administrator accepted the free-plugin terms (a free plugin that may become paid later) before installing it: the terms version and text, upload or catalog."),
 
         // Extension points (plugin API 1.3)

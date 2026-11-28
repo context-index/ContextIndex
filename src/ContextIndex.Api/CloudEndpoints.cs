@@ -110,6 +110,35 @@ public static class CloudEndpoints
             .WithSummary("Request a refund of the plugin's subscription (voluntary window of 3 days after the first payment; every request is reviewed).")
             .WithDescription("Normally the request is pending review and the plugin keeps working until the licence is revoked; with automatic refunds on, a request inside the window is refunded at once and the licence is removed.")
             .Produces<CloudSubscriptions>();
+        cloud.MapGet("/artifacts", async (HttpContext http, CloudService service, string pluginId, string? kind) =>
+                Results.Ok(await service.ListArtifactsAsync(await http.GetAccessScopeAsync(), pluginId, kind, http.RequestAborted)))
+            .WithSummary("The downloads of a plugin: its package of exactly this ContextIndex version, index bundles, models and other files.")
+            .WithDescription("kind: plugin-package, index-bundle, model or other (optional).")
+            .Produces<IReadOnlyList<CloudArtifact>>();
+        cloud.MapGet("/downloads/quota", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.GetQuotaAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The download quota of each subscription in this billing cycle and the account's download credit, with the credit packs to buy.")
+            .Produces<CloudQuotaInfo>();
+        cloud.MapGet("/downloads", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.ListDownloadsAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The downloads of this server with their progress (running, interrupted, completed, failed).")
+            .Produces<IReadOnlyList<CloudDownloadInfo>>();
+        cloud.MapPost("/downloads", async (HttpContext http, CloudService service, CloudDownloadRequest request) =>
+                Results.Ok(await service.StartDownloadAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("cloud.download.started")
+            .WithSummary("Start a download: the session is charged once (quota, then download credit); the parts are downloaded in the background and verified.")
+            .WithDescription("Parts resume with HTTP Range after an interruption or a restart; expired links are renewed without a new charge. A used-up quota answers 400 with the needed and the remaining bytes (see GET /api/v1/admin/cloud/downloads/quota for the credit packs).")
+            .Produces<CloudDownloadInfo>();
+        cloud.MapDelete("/downloads/{id}", async (HttpContext http, CloudService service, string id) =>
+                Results.Ok(await service.CancelDownloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .Audited("cloud.download.cancelled")
+            .WithSummary("Cancel a download or remove a finished one from the list; its files are deleted.")
+            .Produces<IReadOnlyList<CloudDownloadInfo>>();
+        cloud.MapPost("/downloads/{id}/install", async (HttpContext http, CloudService service, string id) =>
+                Results.Ok(await service.InstallDownloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .Audited("plugin.package.installed")
+            .WithSummary("Install a downloaded plugin package (the same signature, policy and licence checks as an upload).")
+            .Produces<ContextIndex.Infrastructure.Plugins.PluginInstallResult>();
         cloud.MapPost("/licenses/sync", async (HttpContext http, CloudService service) =>
                 Results.Ok(await service.SyncLicensesAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("cloud.licenses-synced")
@@ -141,6 +170,8 @@ public static class CloudEndpoints
             [new("recover", "Licence key and the e-mail used at checkout", new CloudRecoverRequest("CIK-0123-4567-89AB", "admin@example.org"))]);
         Documentation.ApiRequestExamples.Register(typeof(CloudRefundRequest),
             [new("reason", "With a reason for the reviewer", new CloudRefundRequest("The plugin does not support our GPU."))]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudDownloadRequest),
+            [new("package", "The plugin package of this version", new CloudDownloadRequest("art_contextindex.npu-acceleration", "contextindex.npu-acceleration"))]);
         Documentation.ApiRequestExamples.Register(typeof(CloudTrialRequest),
         [
             new("linked", "This installation is linked to an account", new CloudTrialRequest()),

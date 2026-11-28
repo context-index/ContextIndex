@@ -92,6 +92,23 @@ public static class CloudCommands
             c => new JsonObject { ["reason"] = c.Value("reason") }, [CliOption.Text("reason", "text", "Optional: why you ask for a refund (goes to the reviewer).")],
             confirm: c => $"Request a refund of the subscription of {c.Argument(0, "plugin id")}?",
             details: "The plugin keeps working until the licence is revoked. With automatic refunds on, a request inside the window is refunded at once and the licence is removed.");
+        yield return Get("cloud artifacts", "<plugin-id>", "The downloads of a plugin: its package of this ContextIndex version, index bundles, models and other files.",
+            "GET /api/v1/admin/cloud/artifacts", c => $"{Base}/artifacts?pluginId={E(c.Argument(0, "plugin id"))}" + (c.Value("kind") is { } kind ? "&kind=" + E(kind) : ""),
+            columns: ["id", "kind", "version", "sizeBytes"], options: [CliOption.Text("kind", "kind", "plugin-package, index-bundle, model or other.")]);
+        yield return Get("cloud quota", "", "The download quota of each subscription in this billing cycle, the download credit and the credit packs to buy.",
+            "GET /api/v1/admin/cloud/downloads/quota", _ => Base + "/downloads/quota",
+            details: "The quota of a billing cycle does not roll over; download credit does not expire. Buy credit packs in the browser (buyUrl).");
+        yield return Get("cloud downloads", "", "The downloads of the server with their progress.", "GET /api/v1/admin/cloud/downloads", _ => Base + "/downloads",
+            columns: ["id", "artifactId", "kind", "status", "receivedBytes", "totalBytes"]);
+        yield return Send("cloud download", "<artifact-id>", "Start a download; the server downloads and verifies the parts in the background.", "POST /api/v1/admin/cloud/downloads",
+            ["cloud.download.started"], _ => Base + "/downloads",
+            c => new JsonObject { ["artifactId"] = c.Argument(0, "artifact id"), ["pluginId"] = c.Value("plugin") },
+            [CliOption.Text("plugin", "plugin-id", "The plugin the download belongs to (shown in the list).")],
+            details: "The session is charged once (quota, then download credit). Parts resume with HTTP Range after an interruption; expired links are renewed without a new charge.");
+        yield return Send("cloud download-cancel", "<id>", "Cancel a download or remove a finished one from the list (its files are deleted).", "DELETE /api/v1/admin/cloud/downloads/{id}",
+            ["cloud.download.cancelled"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}");
+        yield return Send("cloud download-install", "<id>", "Install a downloaded plugin package (the same checks as an upload).", "POST /api/v1/admin/cloud/downloads/{id}/install",
+            ["plugin.package.installed"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}/install");
         yield return Send("cloud licenses-sync", "", "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.",
             "POST /api/v1/admin/cloud/licenses/sync", ["cloud.licenses-synced"], _ => Base + "/licenses/sync",
             columns: ["received", "installed", "renewed", "unchanged", "skipped", "failed"]);
