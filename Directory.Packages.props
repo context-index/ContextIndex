@@ -102,5 +102,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(AspNetCoreVersion)" />
     <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.65.1" />
+    <!-- Accessibility audit of the end-to-end tests (axe-core run through Playwright; MIT, axe-core itself MPL-2.0). Tests only, never shipped. -->
+    <PackageVersion Include="Deque.AxeCore.Playwright" Version="4.13.0" />
   </ItemGroup>
 </Project>
