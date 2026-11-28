@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Net.Http.Headers;
 
 namespace ContextIndex.Api;
 
@@ -39,6 +40,14 @@ public static class UiContributionEndpoints
                 Results.Ok(await ui.GetSettingsAsync(await http.GetAccessScopeAsync(), key, http.RequestAborted)))
             .WithSummary("A settings section of a plugin: its fields, options and stored values (your own, or the installation's for administrators).")
             .Produces<TopBarSettingsView>();
+        read.MapGet("/downloads/{token}", async (HttpContext http, IUiContributions ui, string token) =>
+                SendDownload(http, await ui.OpenDownloadAsync(await http.GetAccessScopeAsync(), token, http.RequestAborted)))
+            .Audited("ui-contribution.file-downloaded")
+            .WithSummary("Download the file a plugin's button generated (the link of the action's outcome).")
+            .WithDescription("The url of download in the outcome of POST /api/v1/ui-contributions/actions: valid for 5 minutes and only for the user who pressed " +
+                             "the button. Always an attachment (CSV, JSON, PDF, text or Excel; never shown inline), never cached. Every download is audited " +
+                             "with the plugin, the file name, its size and its SHA-256. 404 when the link is unknown, expired or another user's.")
+            .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream");
 
         var write = app.MapGroup("/api/v1/ui-contributions").RequireAuthorization(Policies.Write)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
@@ -75,5 +84,19 @@ public static class UiContributionEndpoints
             return http.Request.Headers.IfNoneMatch == etag ? Results.StatusCode(StatusCodes.Status304NotModified) : Results.Text(css, "text/css; charset=utf-8");
         }).AllowAnonymous().WithTags("System").ExcludeFromDescription();
         return app;
+    }
+
+    /// <summary>A plugin's file: always an attachment with its checked name and media type, never sniffed, never cached, in a sandbox.</summary>
+    private static IResult SendDownload(HttpContext http, UiDownloadFile file)
+    {
+        var headers = http.Response.Headers;
+        headers[HeaderNames.XContentTypeOptions] = "nosniff";
+        headers[HeaderNames.CacheControl] = "private, no-store";
+        headers[HeaderNames.ContentSecurityPolicy] = "default-src 'none'; sandbox";
+        var disposition = new ContentDispositionHeaderValue("attachment");
+        disposition.SetHttpFileName(file.FileName);
+        headers[HeaderNames.ContentDisposition] = disposition.ToString();
+        headers["X-Content-SHA256"] = file.Sha256;
+        return Results.Bytes(file.Content, file.MediaType);
     }
 }

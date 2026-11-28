@@ -19,6 +19,8 @@ public static class SubscriptionLocks
     public const string Mandatory = "mandatory";
     /// <summary>The channel is reserved for administrators.</summary>
     public const string ChannelNotAllowed = "channel-not-allowed";
+    /// <summary>A plugin's type while its plugin is not usable (licence, switched off, removed): kept, shown, not changeable.</summary>
+    public const string PluginUnavailable = "plugin-unavailable";
 }
 
 /// <summary>

@@ -6,7 +6,8 @@ namespace ContextIndex.Showcase.Docs;
 /// The plugin UI contribution points (extension point <c>ui-contributions</c>, plugin API 1.6) with the documentation stand-in
 /// <see cref="DocsUiPlugin"/> ("Example insights"): its card and section on the overview, its item in the top bar, its page with the sidebar
 /// entry, the error card of a failing contribution, its settings section on the Profile page, the theme switch with its theme and the
-/// administrators' list of contributions. The stand-in is offered to the host only during these captures.
+/// administrators' list of contributions, a generated download, the number and text fields of the settings and the plugin's notification
+/// type in the notification settings. The stand-in is offered to the host only during these captures.
 /// </summary>
 public sealed partial class DocsPartC
 {
@@ -54,6 +55,16 @@ public sealed partial class DocsPartC
                 { "top-bar", "[data-testid=plugin-top-bar-item]" },
             });
 
+            // A button that generates a file: the download starts at once, the link stays below the content for five minutes.
+            await page.Locator("[data-testid=plugin-action][data-ui-key=export-csv]").ClickAsync();
+            await page.Locator("[data-testid=plugin-download]").WaitForAsync();
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "plugin-ui/download", "[data-testid=plugin-contribution]", new Regions
+            {
+                { "button", "[data-testid=plugin-action][data-ui-key=export-csv]" },
+                { "link", "[data-testid=plugin-download]" },
+            });
+
             // A contribution whose plugin fails: the error card, the rest of the page works.
             await GotoAsync(page, "/operations");
             await page.Locator("[data-ui-id='operations.plugin-cards'] [data-testid=plugin-contribution-failed]").WaitForAsync();
@@ -71,8 +82,24 @@ public sealed partial class DocsPartC
             await DetailAsync(page, variant, "plugin-ui/settings", "[data-ui-id='account.profile.plugin-settings']", new Regions
             {
                 { "fields", "[data-testid=plugin-settings-field]" },
+                { "number", "[data-testid=plugin-settings-field][data-kind=number]" },
+                { "text", "[data-testid=plugin-settings-field][data-kind=text]" },
                 { "save", "[data-testid=plugin-settings-save]" },
             });
+
+            // The plugin's notification type in the user's notification settings and in the administrators' event type matrix.
+            await GotoAsync(page, "/account/notifications");
+            const string pluginRow = "[data-testid=myntf-row][data-type='plugins.example.insights.weekly-savings']";
+            await page.Locator(pluginRow).WaitForAsync();
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "plugin-ui/notification-type", pluginRow, pad: 8);
+            await GotoAsync(page, "/admin/notifications");
+            await page.Locator("[data-testid=ntf-email]").WaitForAsync();
+            await page.Locator("[role=tab]").Nth(1).ClickAsync();
+            const string adminRow = "[data-testid=ntf-type-row][data-type='plugins.example.insights.weekly-savings']";
+            await page.Locator(adminRow).WaitForAsync();
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "plugin-ui/notification-type-admin", adminRow, pad: 8);
 
             // The theme switch with the plugin's theme.
             await page.Locator("[data-testid=theme-switch]").ClickAsync();

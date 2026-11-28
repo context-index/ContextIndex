@@ -44,7 +44,7 @@ public sealed class WebhookManager(INotificationsDb db, INotificationSecretProte
         if (request.SecretHeaderValue is { Length: > 512 } || request.SigningKey is { Length: > 512 }) errors["secret"] = [ServiceMessages.NtfSecretTooLong];
         if (request.SecretHeaderValue is { } headerValue && headerValue.Any(c => char.IsControl(c))) errors["secretHeaderValue"] = [ServiceMessages.NtfHeaderValueInvalid];
         var types = (request.EventTypes ?? []).Distinct(StringComparer.Ordinal).ToList();
-        if (types.FirstOrDefault(t => NotificationCatalog.Find(t) is null) is { } unknown) errors["eventTypes"] = [ServiceMessages.Format(ServiceMessages.NtfUnknownType, unknown)];
+        if (types.FirstOrDefault(t => NotificationCatalog.Find(t) is null && !NotificationCatalog.IsPluginType(t)) is { } unknown) errors["eventTypes"] = [ServiceMessages.Format(ServiceMessages.NtfUnknownType, unknown)];
         Uri? uri = null;
         if (request.Url is not null || webhook is null)
         {

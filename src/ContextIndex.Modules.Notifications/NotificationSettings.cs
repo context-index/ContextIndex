@@ -189,7 +189,8 @@ public sealed class NotificationSettings
         Types = new Dictionary<string, TypePolicy>(Types ?? [], StringComparer.Ordinal);
         foreach (var (type, policy) in Types)
         {
-            if (NotificationCatalog.Find(type) is null) { Fail("types", ServiceMessages.Format(ServiceMessages.NtfUnknownType, type)); continue; }
+            // A plugin's type keeps its policy while the plugin is not usable (or not installed): its id only has to have the form of one.
+            if (NotificationCatalog.Find(type) is null && !NotificationCatalog.IsPluginType(type)) { Fail("types", ServiceMessages.Format(ServiceMessages.NtfUnknownType, type)); continue; }
             if (policy?.Channels is { } channels)
             {
                 if (channels.FirstOrDefault(c => !NotificationChannels.IsValid(c)) is { } unknown)

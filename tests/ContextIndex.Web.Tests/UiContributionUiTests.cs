@@ -84,19 +84,49 @@ public sealed class UiContributionUiTests : IAsyncDisposable
             ]) { Figure = new UiFigure("Saved", "1.2 M", "Saved tokens this week") }, Failing.Contains(view.Id)));
         }
 
+        /// <summary>The next action answers with a download link.</summary>
+        public UiDownloadLink? Download { get; set; }
+
+        /// <summary>The validation errors the next save throws (field key → message).</summary>
+        public Dictionary<string, string[]>? SaveErrors { get; set; }
+
+        /// <summary>Number and text fields after the choice.</summary>
+        public bool ScalarFields { get; set; }
+
+        public List<string?> Downloads { get; } = [];
+
         public Task<UiActionOutcome> InvokeAsync(AccessScope scope, UiActionRequest request, CancellationToken cancellationToken)
         {
             Actions.Add(request);
-            return Task.FromResult(new UiActionOutcome(request.Key, request.ActionId, true, "Refreshed."));
+            return Task.FromResult(new UiActionOutcome(request.Key, request.ActionId, true, Download is null ? "Refreshed." : null) { Download = Download });
+        }
+
+        public Task<UiDownloadFile> OpenDownloadAsync(AccessScope scope, string? token, CancellationToken cancellationToken)
+        {
+            Downloads.Add(token);
+            return Task.FromResult(new UiDownloadFile("example.insights/ui/insights", "export.csv", "text/csv", [1, 2, 3], "00"));
         }
 
         public Task<TopBarSettingsView> GetSettingsAsync(AccessScope scope, string key, CancellationToken cancellationToken) =>
             Task.FromResult(new TopBarSettingsView(key, "Insights preferences", new TopBarSettingsForm("Preferences", "How the insights are computed.",
-                [new TopBarSettingField("period", "Period", TopBarSettingKinds.Choice, [new("7d", "7 days"), new("30d", "30 days")], ["7d"])])));
+            [
+                new TopBarSettingField("period", "Period", TopBarSettingKinds.Choice, [new("7d", "7 days"), new("30d", "30 days")], ["7d"]),
+                .. ScalarFields
+                    ? new[]
+                    {
+                        new TopBarSettingField("budget", "Daily budget", TopBarSettingKinds.Number, [], ["250000"], "A warning appears above it.")
+                        {
+                            Min = 1000, Max = 10_000_000, Step = 1000, Unit = "tokens", Required = true,
+                        },
+                        new TopBarSettingField("title", "Report title", TopBarSettingKinds.Text, [], ["Insights"]) { MaxLength = 60 },
+                    }
+                    : [],
+            ])));
 
         public Task<TopBarSettingsView> SaveSettingsAsync(AccessScope scope, TopBarSettingsRequest request, CancellationToken cancellationToken)
         {
             Saved.Add(request);
+            if (SaveErrors is { } errors) throw new ContextIndex.Modules.Projects.ValidationException(errors);
             return GetSettingsAsync(scope, request.Key, cancellationToken);
         }
 
@@ -261,6 +291,113 @@ public sealed class UiContributionUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Single(ui.Visibility), TestHost.Wait);
         Assert.Equal(("example.insights/ui/token-savings", true), (ui.Visibility[0].Key, ui.Visibility[0].Hidden));
         cut.WaitForAssertion(() => One(cut, "[data-testid=ui-contribution-hidden]"), TestHost.Wait);
+    }
+
+    [Fact]
+    public void Number_and_text_fields_render_with_their_unit_range_and_length_and_save_the_typed_values()
+    {
+        ui.ScalarFields = true;
+        var cut = context.Render<PluginSettingsSlot>(p => p.Add(c => c.Scope, UiSettingsScopes.User).Add(c => c.UiId, "account.profile.plugin-settings"));
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-number]"), TestHost.Wait);
+        var number = One(cut, "[data-testid=plugin-settings-number]");
+        Assert.Equal(("number", "1000", "10000000", "1000", "250000", "ltr"),
+            (number.GetAttribute("type"), number.GetAttribute("min"), number.GetAttribute("max"), number.GetAttribute("step"), number.GetAttribute("value"), number.GetAttribute("dir")));
+        Assert.True(number.HasAttribute("required"));
+        Assert.Equal("tokens", One(cut, "[data-testid=plugin-settings-unit]").TextContent);
+        Assert.Equal("From 1,000 to 10,000,000", One(cut, "[data-testid=plugin-settings-range]").TextContent);
+        // The unit, the range and the help are the input's description (screen readers read them with the field).
+        var describedBy = number.GetAttribute("aria-describedby")!.Split(' ');
+        Assert.Equal(3, describedBy.Length);
+        Assert.Equal("tokens", One(cut, "#" + describedBy[0]).TextContent);
+        Assert.Equal("A warning appears above it.", One(cut, "#" + describedBy[2]).TextContent);
+        Assert.Equal(number.GetAttribute("id"), One(cut, "[data-kind=number] label").GetAttribute("for"));
+
+        var text = One(cut, "[data-testid=plugin-settings-text]");
+        Assert.Equal(("text", "60", "auto", "Insights"), (text.GetAttribute("type"), text.GetAttribute("maxlength"), text.GetAttribute("dir"), text.GetAttribute("value")));
+        Assert.Equal("Maximum length: 60", One(cut, "[data-testid=plugin-settings-length]").TextContent);
+
+        number.Change("500000");
+        text.Change("Weekly report");
+        One(cut, "[data-testid=plugin-settings-save]").Click();
+        cut.WaitForAssertion(() => Assert.Single(ui.Saved), TestHost.Wait);
+        Assert.Equal(["500000"], ui.Saved[0].Values!["budget"]);
+        Assert.Equal(["Weekly report"], ui.Saved[0].Values!["title"]);
+        Assert.Equal(["7d"], ui.Saved[0].Values!["period"]);
+    }
+
+    [Fact]
+    public void The_servers_validation_message_of_a_number_is_shown_at_the_field_and_linked_to_it()
+    {
+        ui.ScalarFields = true;
+        ui.SaveErrors = new Dictionary<string, string[]> { ["budget"] = ["The value must be at least 1000."] };
+        var cut = context.Render<PluginSettingsSlot>(p => p.Add(c => c.Scope, UiSettingsScopes.User).Add(c => c.UiId, "account.profile.plugin-settings"));
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-number]"), TestHost.Wait);
+        One(cut, "[data-testid=plugin-settings-number]").Change("5");
+        One(cut, "[data-testid=plugin-settings-save]").Click();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-error]"), TestHost.Wait);
+        var error = One(cut, "[data-testid=plugin-settings-error]");
+        Assert.Equal("The value must be at least 1000.", error.TextContent);
+        Assert.Equal("alert", error.GetAttribute("role"));
+        var input = One(cut, "[data-testid=plugin-settings-number]");
+        Assert.Equal("true", input.GetAttribute("aria-invalid"));
+        Assert.Contains(error.GetAttribute("id")!, input.GetAttribute("aria-describedby")!.Split(' '));
+        Assert.Contains("ci-control-invalid", input.ParentElement!.ClassList);
+    }
+
+    [Fact]
+    public void Number_fields_stay_left_to_right_with_arabic_texts_and_numbers_in_arabic()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ar");
+        ui.ScalarFields = true;
+        var cut = context.Render<PluginSettingsSlot>(p => p.Add(c => c.Scope, UiSettingsScopes.User).Add(c => c.UiId, "account.profile.plugin-settings"));
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-number]"), TestHost.Wait);
+        // The input takes invariant numbers left to right; the hint is Arabic, with the numbers in the user's format.
+        Assert.Equal(("ltr", "250000"), (One(cut, "[data-testid=plugin-settings-number]").GetAttribute("dir"), One(cut, "[data-testid=plugin-settings-number]").GetAttribute("value")));
+        var range = One(cut, "[data-testid=plugin-settings-range]").TextContent;
+        Assert.StartsWith("من ", range);
+        Assert.Contains(1000.ToString("#,0", CultureInfo.GetCultureInfo("ar")), range);
+        Assert.Equal("auto", One(cut, "[data-testid=plugin-settings-text]").GetAttribute("dir"));
+        Assert.DoesNotContain("Maximum length", cut.Markup);
+    }
+
+    [Fact]
+    public void A_button_that_generates_a_file_starts_the_download_and_keeps_the_link()
+    {
+        context.Renderer.SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", isInteractive: true));
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        ui.Download = new UiDownloadLink("/api/v1/ui-contributions/downloads/abc123", "token-usage.csv", "text/csv", 2048, new string('a', 64),
+            new DateTimeOffset(2026, 11, 28, 12, 5, 0, TimeSpan.Zero));
+        var cut = Slot(UiContributionKinds.Card);
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-action]"), TestHost.Wait);
+        One(cut, "[data-testid=plugin-action]").Click();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-download]"), TestHost.Wait);
+        var notice = One(cut, "[data-testid=plugin-download]");
+        Assert.Equal(("plugins.example.insights.token-savings.download", "status"), (notice.GetAttribute("data-ui-id"), notice.GetAttribute("role")));
+        var link = One(cut, "[data-testid=plugin-download-link]");
+        Assert.Equal(("http://localhost/api/v1/ui-contributions/downloads/abc123", "token-usage.csv"), (link.GetAttribute("href"), link.GetAttribute("download")));
+        Assert.Contains("Your file is ready.", notice.TextContent);
+        Assert.Contains("2", notice.TextContent);
+        cut.WaitForAssertion(() => Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.downloadUrl"
+            && Equals(i.Arguments[0], "http://localhost/api/v1/ui-contributions/downloads/abc123") && Equals(i.Arguments[1], "token-usage.csv")), TestHost.Wait);
+    }
+
+    [Fact]
+    public void The_download_notice_renders_right_to_left_with_the_file_name_isolated()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        context.Renderer.SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", isInteractive: true));
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        ui.Download = new UiDownloadLink("/api/v1/ui-contributions/downloads/xyz", "token-usage.csv", "text/csv", 10, new string('b', 64), DateTimeOffset.UtcNow.AddMinutes(5));
+        var cut = Slot(UiContributionKinds.Card);
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-action]"), TestHost.Wait);
+        One(cut, "[data-testid=plugin-action]").Click();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-download]"), TestHost.Wait);
+        var notice = One(cut, "[data-testid=plugin-download]");
+        Assert.Contains("ملفك جاهز.", notice.TextContent);
+        Assert.DoesNotContain("Your file is ready", notice.TextContent);
+        // The Latin file name is a bidi isolate inside the Arabic sentence.
+        Assert.Equal("token-usage.csv", One(cut, "[data-testid=plugin-download-link] bdi").TextContent);
     }
 
     [Fact]

@@ -97,12 +97,24 @@ public sealed class NotificationAdminService(
         };
     }
 
-    public static IReadOnlyList<NotificationTypeView> TypeViews(NotificationSettings settings, NotificationTypeAvailability? availability = null) => NotificationCatalog.Offered(availability).Select(t =>
+    public static IReadOnlyList<NotificationTypeView> TypeViews(NotificationSettings settings, NotificationTypeAvailability? availability = null)
     {
-        var policy = settings.TypePolicyFor(t);
-        return new NotificationTypeView(t.Id, t.Group, t.TypicalSeverity.ToId(), policy.AdministratorsOnly, t.AdministratorsOnly, policy.Mandatory,
-            NotificationChannels.All.Where(policy.DefaultChannels.Contains).ToList(), t.DefaultChannels, t.Scope);
-    }).ToList();
+        var states = (availability?.PluginTypes() ?? []).ToDictionary(t => t.Type.Id, StringComparer.Ordinal);
+        var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+        return NotificationCatalog.Offered(availability).Select(t =>
+        {
+            var policy = settings.TypePolicyFor(t);
+            var view = new NotificationTypeView(t.Id, t.Group, t.TypicalSeverity.ToId(), policy.AdministratorsOnly, t.AdministratorsOnly, policy.Mandatory,
+                NotificationChannels.All.Where(policy.DefaultChannels.Contains).ToList(), t.DefaultChannels, t.Scope);
+            if (t.PluginId is null || !states.TryGetValue(t.Id, out var state)) return view;
+            var (name, description) = t.TextFor(culture);
+            return view with
+            {
+                PluginId = t.PluginId, PluginName = t.PluginName, Name = name, Description = description, Available = state.Usable,
+                Unavailable = state.Usable ? null : state.Reason, UnavailableDetail = state.Usable ? null : state.Detail,
+            };
+        }).ToList();
+    }
 
     /// <summary>Saves the settings and, when given, the SMTP password and the bot token (null keeps them, empty removes them).</summary>
     public async Task<NotificationAdminView> SaveAsync(AccessScope scope, NotificationSettingsUpdate update, CancellationToken cancellationToken)
@@ -113,6 +125,14 @@ public sealed class NotificationAdminService(
         if (update.TelegramBotToken is { Length: > 0 }) settings.Telegram.BotUsername = null; // a new bot: asked again by the next test
         else if (settings.Telegram.BotUsername is null) settings.Telegram.BotUsername = previous.Telegram.BotUsername;
         settings.Validate();
+        // The policy of a plugin's type cannot change while its plugin is not usable (it applies again, unchanged, once the plugin is usable).
+        foreach (var state in (availability?.PluginTypes() ?? []).Where(t => !t.Usable))
+        {
+            var before = previous.Types.GetValueOrDefault(state.Type.Id);
+            var after = settings.Types.GetValueOrDefault(state.Type.Id);
+            if (!SamePolicy(before, after))
+                throw new ValidationException(new Dictionary<string, string[]> { ["types." + state.Type.Id] = [ServiceMessages.Format(ServiceMessages.NtfPluginTypeUnavailable, state.Type.Id)] });
+        }
         if (update.TelegramBotToken is { Length: > 0 } token && !TelegramText.IsBotToken(token.Trim()))
             throw new ValidationException(new Dictionary<string, string[]> { ["telegram.token"] = [ServiceMessages.NtfTelegramTokenInvalid] });
         if (update.SmtpPassword is { Length: > 512 })
@@ -126,6 +146,15 @@ public sealed class NotificationAdminService(
             await settingsStore.SetSecretAsync(NotificationSecrets.TelegramBotToken, update.TelegramBotToken, scope.DisplayName, scope.UserId, cancellationToken);
         await settingsStore.SaveAsync(settings, scope.DisplayName, scope.UserId, cancellationToken);
         return await GetAsync(scope, cancellationToken);
+    }
+
+    private static bool SamePolicy(TypePolicy? a, TypePolicy? b)
+    {
+        static bool Empty(TypePolicy? p) => p is null || (p.AdministratorsOnly is null && !p.Mandatory && p.Channels is null);
+        if (Empty(a) || Empty(b)) return Empty(a) && Empty(b);
+        return a!.AdministratorsOnly == b!.AdministratorsOnly && a.Mandatory == b.Mandatory
+               && (a.Channels ?? []).OrderBy(c => c, StringComparer.Ordinal).SequenceEqual((b.Channels ?? []).OrderBy(c => c, StringComparer.Ordinal), StringComparer.Ordinal)
+               && (a.Channels is null) == (b.Channels is null);
     }
 
     /// <summary>Sends a test e-mail with the saved settings to <paramref name="to"/> (default: the administrator's own address).</summary>

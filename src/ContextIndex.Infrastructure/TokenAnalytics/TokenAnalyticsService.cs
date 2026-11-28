@@ -160,26 +160,189 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
         return rows.Select(View).ToList();
     }
 
-    /// <summary>The daily totals of a filter: rollups for the rolled-up days, the raw records for the later ones.</summary>
+    /// <summary>
+    /// The daily totals of a filter: rollups for the rolled-up days, the raw records for the later ones. Oldest day first and within a day in
+    /// the ordinal order of the combination (<see cref="DailyKey"/>), at most the filter's limit after its cursor
+    /// (<see cref="TokenAnalyticsFilter.AfterCursor"/>); every row carries its own cursor. The order is the same for rollups and raw records,
+    /// so a page that ends on a day that is rolled up before the next page continues exactly after its last row.
+    /// </summary>
     public async Task<IReadOnlyList<TokenUsageDailyView>> ReadDailyAsync(TokenAnalyticsFilter filter, int maxRows, CancellationToken cancellationToken)
     {
         Check(filter);
+        var after = DailyCursor.Parse(filter.AfterCursor);
         var rolled = (await state.GetAsync<RollupState>(StateDocument, cancellationToken)).RolledUpThrough ?? int.MinValue;
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         var limit = Math.Clamp(filter.Limit, 1, maxRows);
-        var rollups = await Daily(db, filter).Where(d => d.Day <= rolled).OrderBy(d => d.Day).ThenBy(d => d.Id).Take(limit).ToListAsync(cancellationToken);
-        var result = rollups.Select(d => new TokenUsageDailyView(DateOnly.FromDayNumber(d.Day), d.Channel, d.Operation, NullIfEmpty(d.ProjectId), NullIfEmpty(d.UserId),
-            d.ClientKind, NullIfEmpty(d.ClientId), NullIfEmpty(d.ClientName), d.CountingMethod, d.Calls, d.ReturnedTokens, d.NaiveTokens, d.NaiveCalls,
-            d.NaiveReturnedTokens, d.Results, d.DurationMs)).ToList();
+        var floor = after?.Day ?? int.MinValue;
+        var result = new List<TokenUsageDaily>(Math.Min(limit, 1024));
+
+        // Rollups: whole days only (sorted here, so that the order within a day does not depend on the database's collation or row ids).
+        var dayCounts = await Daily(db, filter).Where(d => d.Day <= rolled && d.Day >= floor).GroupBy(d => d.Day)
+            .Select(g => new { Day = g.Key, Rows = g.Count() }).OrderBy(g => g.Day).ToListAsync(cancellationToken);
+        var days = new List<int>();
+        var budget = 0;
+        foreach (var day in dayCounts)
+        {
+            days.Add(day.Day);
+            budget += day.Rows;
+            if (budget >= limit + (after is not null && day.Day == after.Day ? day.Rows : 0)) break;
+        }
+        if (days.Count > 0)
+        {
+            var (first, last) = (days[0], days[^1]);
+            var rows = await Daily(db, filter).Where(d => d.Day >= first && d.Day <= last && d.Day <= rolled).ToListAsync(cancellationToken);
+            result.AddRange(Page(rows, after, limit));
+        }
+
+        // The days after the last rollup, computed from the raw records one day at a time.
         if (result.Count < limit)
         {
-            var fresh = await Aggregate(Records(db, filter).Where(r => r.Day > rolled)).Take(limit - result.Count).ToListAsync(cancellationToken);
-            result.AddRange(fresh.Select(d => new TokenUsageDailyView(DateOnly.FromDayNumber(d.Day), d.Channel, d.Operation, NullIfEmpty(d.ProjectId), NullIfEmpty(d.UserId),
-                d.ClientKind, NullIfEmpty(d.ClientId), NullIfEmpty(d.ClientName), d.CountingMethod, d.Calls, d.ReturnedTokens, d.NaiveTokens, d.NaiveCalls,
-                d.NaiveReturnedTokens, d.Results, d.DurationMs)));
+            var start = Math.Max(floor, rolled == int.MinValue ? int.MinValue : rolled + 1);
+            var freshDays = await Records(db, filter).Where(r => r.Day >= start).Select(r => r.Day).Distinct().OrderBy(d => d).ToListAsync(cancellationToken);
+            foreach (var day in freshDays)
+            {
+                var rows = await Aggregate(Records(db, filter).Where(r => r.Day == day)).ToListAsync(cancellationToken);
+                result.AddRange(Page(rows, after, limit - result.Count));
+                if (result.Count >= limit) break;
+            }
         }
-        return result;
+        return result.Select(d => new TokenUsageDailyView(DateOnly.FromDayNumber(d.Day), d.Channel, d.Operation, NullIfEmpty(d.ProjectId), NullIfEmpty(d.UserId),
+            d.ClientKind, NullIfEmpty(d.ClientId), NullIfEmpty(d.ClientName), d.CountingMethod, d.Calls, d.ReturnedTokens, d.NaiveTokens, d.NaiveCalls,
+            d.NaiveReturnedTokens, d.Results, d.DurationMs) { Cursor = DailyCursor.Of(d) }).ToList();
+    }
+
+    /// <summary>The rows after the cursor in the daily order, at most <paramref name="take"/>.</summary>
+    private static IEnumerable<TokenUsageDaily> Page(IEnumerable<TokenUsageDaily> rows, DailyCursor? after, int take) =>
+        rows.Select(r => (Row: r, Key: DailyCursor.Of(r.Day, DailyKey(r))))
+            .Where(r => after is null || DailyCursor.Compare(r.Key, after) > 0)
+            .OrderBy(r => r.Key, DailyCursor.Comparer)
+            .Take(Math.Max(0, take)).Select(r => r.Row);
+
+    /// <summary>The combination of a daily row (its identity within a day).</summary>
+    private static string[] DailyKey(TokenUsageDaily d) =>
+        [d.Channel ?? "", d.Operation ?? "", d.ProjectId ?? "", d.UserId ?? "", d.ClientKind ?? "", d.ClientId ?? "", d.ClientName ?? "", d.CountingMethod ?? ""];
+
+    /// <summary>
+    /// The position of a daily row: its day and combination, compared ordinally. Written as <c>d1.</c> followed by base64url JSON
+    /// (<c>[day, channel, operation, project, user, client kind, client id, client name, counting method]</c>).
+    /// </summary>
+    internal sealed record DailyCursor(int Day, string[] Key)
+    {
+        public static readonly IComparer<DailyCursor> Comparer = Comparer<DailyCursor>.Create(Compare);
+
+        public static DailyCursor Of(int day, string[] key) => new(day, key);
+
+        public static string Of(TokenUsageDaily d)
+        {
+            var json = JsonSerializer.SerializeToUtf8Bytes(new object[] { d.Day }.Concat(DailyKey(d)).ToArray());
+            return "d1." + Convert.ToBase64String(json).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        }
+
+        public static int Compare(DailyCursor? a, DailyCursor? b)
+        {
+            if (a is null || b is null) return a is null ? (b is null ? 0 : -1) : 1;
+            var day = a.Day.CompareTo(b.Day);
+            if (day != 0) return day;
+            for (var i = 0; i < Math.Min(a.Key.Length, b.Key.Length); i++)
+            {
+                var c = string.CompareOrdinal(a.Key[i], b.Key[i]);
+                if (c != 0) return c;
+            }
+            return a.Key.Length.CompareTo(b.Key.Length);
+        }
+
+        /// <summary>The cursor of a page, or null for the first page; anything else than a cursor of a row is refused.</summary>
+        public static DailyCursor? Parse(string? cursor)
+        {
+            if (string.IsNullOrWhiteSpace(cursor)) return null;
+            try
+            {
+                if (!cursor.StartsWith("d1.", StringComparison.Ordinal) || cursor.Length > 4096) throw new FormatException();
+                var text = cursor[3..].Replace('-', '+').Replace('_', '/');
+                text = text.PadRight(text.Length + (4 - text.Length % 4) % 4, '=');
+                using var document = JsonDocument.Parse(Convert.FromBase64String(text));
+                var items = document.RootElement.EnumerateArray().ToList();
+                if (items.Count != 9 || !items[0].TryGetInt32(out var day) || items.Skip(1).Any(i => i.ValueKind != JsonValueKind.String)) throw new FormatException();
+                return new DailyCursor(day, items.Skip(1).Select(i => i.GetString() ?? "").ToArray());
+            }
+            catch (Exception ex) when (ex is FormatException or JsonException or InvalidOperationException)
+            {
+                throw new ArgumentException("afterCursor is not a cursor of a daily row (use the cursor of the last row of the previous page).");
+            }
+        }
+    }
+
+    /// <summary>
+    /// The display names of ids of the token analytics for a viewer (the plugins' reader): projects the viewer can read; every user, API key
+    /// and OAuth client for administrators; otherwise the viewer's own name, own API keys and the OAuth clients the viewer authorized. Names
+    /// only (never key prefixes, hashes, secrets, e-mail addresses or redirect addresses).
+    /// </summary>
+    public async Task<TokenAnalyticsNames> ResolveNamesAsync(TokenNameQuery query, CancellationToken cancellationToken)
+    {
+        static List<string> Ids(IReadOnlyCollection<string>? ids) =>
+            (ids ?? []).Where(i => !string.IsNullOrWhiteSpace(i) && i.Length <= 200).Select(i => i.Trim()).Distinct(StringComparer.Ordinal).Take(TokenNameQuery.MaxIds).ToList();
+        if (string.IsNullOrWhiteSpace(query?.ViewerUserId)) return TokenAnalyticsNames.Empty;
+        using var services = scopes.CreateScope();
+        var viewer = await ViewerAsync(services.ServiceProvider, query.ViewerUserId.Trim(), cancellationToken);
+        if (viewer is null || !viewer.IsAuthenticated || string.IsNullOrEmpty(viewer.UserId)) return TokenAnalyticsNames.Empty;
+        var db = services.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var admin = viewer.IsAdministrator;
+
+        var projectIds = Ids(query.ProjectIds).Where(viewer.CanRead).ToList();
+        var projects = projectIds.Count == 0 ? new Dictionary<string, string>(StringComparer.Ordinal)
+            : (await db.Projects.AsNoTracking().Where(p => projectIds.Contains(p.Id)).Select(p => new { p.Id, p.Name }).ToListAsync(cancellationToken))
+                .ToDictionary(p => p.Id, p => string.IsNullOrWhiteSpace(p.Name) ? p.Id : p.Name, StringComparer.Ordinal);
+
+        var userIds = Ids(query.UserIds).Where(id => admin || id == viewer.UserId).ToList();
+        var users = userIds.Count == 0 ? new Dictionary<string, string>(StringComparer.Ordinal)
+            : (await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id)).Select(u => new { u.Id, u.DisplayName, u.UserName }).ToListAsync(cancellationToken))
+                .ToDictionary(u => u.Id, u => string.IsNullOrWhiteSpace(u.DisplayName) ? u.UserName ?? u.Id : u.DisplayName, StringComparer.Ordinal);
+
+        var keyIds = Ids(query.ApiKeyIds).Select(k => Guid.TryParse(k, out var g) ? g : Guid.Empty).Where(g => g != Guid.Empty).Distinct().ToList();
+        var keyRows = keyIds.Count == 0 ? []
+            : await db.ApiKeys.AsNoTracking().Where(k => keyIds.Contains(k.Id) && (admin || k.OwnerUserId == viewer.UserId))
+                .Select(k => new { k.Id, k.Name }).ToListAsync(cancellationToken);
+        var requestedKeys = Ids(query.ApiKeyIds);
+        var keys = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var requested in requestedKeys)
+            if (Guid.TryParse(requested, out var g) && keyRows.FirstOrDefault(k => k.Id == g) is { } row) keys[requested] = row.Name;
+
+        var clientIds = Ids(query.OAuthClientIds);
+        var clients = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (clientIds.Count > 0)
+        {
+            var applications = db.Set<OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication>().AsNoTracking()
+                .Where(a => a.ClientId != null && clientIds.Contains(a.ClientId));
+            if (!admin)
+            {
+                // Clients the viewer authorized (a consent or a token of his) only.
+                var userId = viewer.UserId;
+                var authorized = db.Set<OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreAuthorization>().AsNoTracking()
+                    .Where(z => z.Subject == userId && z.Application != null).Select(z => z.Application!.Id)
+                    .Concat(db.Set<OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreToken>().AsNoTracking()
+                        .Where(t => t.Subject == userId && t.Application != null).Select(t => t.Application!.Id));
+                applications = applications.Where(a => authorized.Contains(a.Id));
+            }
+            foreach (var app in await applications.Select(a => new { a.ClientId, a.DisplayName }).ToListAsync(cancellationToken))
+                clients[app.ClientId!] = string.IsNullOrWhiteSpace(app.DisplayName) ? app.ClientId! : app.DisplayName;
+        }
+        Count("token-analytics.reader.names-resolved");
+        return new TokenAnalyticsNames(Plain(projects), Plain(users), Plain(keys), Plain(clients));
+    }
+
+    private static Dictionary<string, string> Plain(Dictionary<string, string> names) =>
+        names.ToDictionary(n => n.Key, n => TopBarIndicatorService.Ellipsis(TopBarIndicatorService.Plain(n.Value), 200), StringComparer.Ordinal);
+
+    /// <summary>The access of a user as the host resolves it for a sign-in (null: unknown or disabled).</summary>
+    private static async Task<AccessScope?> ViewerAsync(IServiceProvider services, string userId, CancellationToken cancellationToken)
+    {
+        if (services.GetService<IAccessScopeResolver>() is not { } resolver) return null;
+        // A disabled account sees nothing (the resolver of a sign-in does not ask).
+        if (!await services.GetRequiredService<ContextIndexDbContext>().Users.AsNoTracking().AnyAsync(u => u.Id == userId && u.IsEnabled, cancellationToken)) return null;
+        var identity = new System.Security.Claims.ClaimsIdentity([new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, userId)], "plugin-names");
+        var scope = await resolver.ResolveAsync(new System.Security.Claims.ClaimsPrincipal(identity), cancellationToken);
+        return scope.IsAuthenticated && scope.UserId == userId ? scope : null;
     }
 
     /// <summary>The free summary of a period: totals, per day and per channel.</summary>
@@ -554,6 +717,9 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
 
         public Task<IReadOnlyList<TokenUsageDailyView>> ReadDailyAsync(TokenAnalyticsFilter filter, CancellationToken cancellationToken) =>
             service.ReadDailyAsync(filter, TokenAnalyticsFilter.MaxLimit, cancellationToken);
+
+        public Task<TokenAnalyticsNames> ResolveNamesAsync(TokenNameQuery query, CancellationToken cancellationToken) =>
+            service.ResolveNamesAsync(query, cancellationToken);
     }
 }
 

@@ -37,7 +37,22 @@ public sealed record UiRenderedContribution(UiContributionView Contribution, UiC
 public sealed record UiActionRequest(string Key, string ActionId, string? ProjectId = null);
 
 /// <summary>The outcome of an action.</summary>
-public sealed record UiActionOutcome(string Key, string ActionId, bool Succeeded, string? Message);
+public sealed record UiActionOutcome(string Key, string ActionId, bool Succeeded, string? Message)
+{
+    /// <summary>The file the action generated (plugin API 1.6), or null: download it from <see cref="UiDownloadLink.Url"/> within its lifetime.</summary>
+    public UiDownloadLink? Download { get; init; }
+}
+
+/// <summary>
+/// A short-lived download link of a file a plugin's action generated (<see cref="UiActionResult.Download"/>): bound to the user who pressed the
+/// button, valid until <see cref="ExpiresAt"/>, always served as an attachment.
+/// </summary>
+/// <param name="Url">The base-relative path (<c>/api/v1/ui-contributions/downloads/&lt;token&gt;</c>).</param>
+/// <param name="Sha256">The SHA-256 of the content (lower-case hex), also in the audit entries.</param>
+public sealed record UiDownloadLink(string Url, string FileName, string MediaType, long SizeBytes, string Sha256, DateTimeOffset ExpiresAt);
+
+/// <summary>A file of a download link, read for its user.</summary>
+public sealed record UiDownloadFile(string Key, string FileName, string MediaType, byte[] Content, string Sha256);
 
 /// <summary>An administrator hides or shows a contribution.</summary>
 public sealed record UiVisibilityRequest(string Key, bool Hidden);
@@ -68,6 +83,12 @@ public interface IUiContributions
 
     /// <summary>Runs an action of a visible contribution (audited <c>ui-contribution.action</c>; refused for read-only API keys).</summary>
     Task<UiActionOutcome> InvokeAsync(AccessScope scope, UiActionRequest request, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The file of a download link the caller received from an action (<see cref="UiActionOutcome.Download"/>; audited
+    /// <c>ui-contribution.file-downloaded</c>). NotFoundException when the token is unknown, expired or another user's.
+    /// </summary>
+    Task<UiDownloadFile> OpenDownloadAsync(AccessScope scope, string? token, CancellationToken cancellationToken);
 
     /// <summary>The form of a visible settings section with its stored values.</summary>
     Task<TopBarSettingsView> GetSettingsAsync(AccessScope scope, string key, CancellationToken cancellationToken);
