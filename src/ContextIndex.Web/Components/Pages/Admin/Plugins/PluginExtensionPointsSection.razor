@@ -1,108 +1,78 @@
-@inherits AppComponentBase
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@inherits PluginLiveComponent
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Infrastructure.Plugins
 
-@* The generic extension points of plugin API 1.3 (premium plugins): what each one does without a plugin, the contributions of the active
-   plugins with their licence, and the selection. Nothing changes until an administrator selects a contribution. *@
-<Section Flush="true" data-testid="plugin-extension-points" data-ui-id="admin.plugins.extension-points">
-    <TitleContent>@L["ExtensionPointsTitle"] <Badge>@points.Count(p => p.Effective.Count > 0)</Badge></TitleContent>
-    <ChildContent>
-        @* A flush section (the table touches the card's edges); the description and the warning keep the section padding. *@
-        <div class="ci-section-inset">
-            <p class="ci-help ci-m0">@L["ExtensionPointsHint"]</p>
-            @if (points.Any(p => p.Name == PluginExtensionPoints.McpTools && p.Effective.Count > 0))
+<div class="ci-stack" data-testid="plugin-extension-points" data-ui-id="admin.plugins.features.controls">
+    <Section Title="@L["PluginFeaturesHeading"]">
+        <p class="ci-help">@L["PluginFeaturesHint"]</p>
+        <div class="ci-feature-toolbar">
+            <TextField Id="plugin-feature-search" Label="@L["PluginFeaturesSearch"]" Placeholder="@L["PluginFeaturesSearch"]" HideLabel="true"
+                       Icon="@Icons.Search" Type="search" data-ci-search-target="true" Immediate="true" Value="@query" ValueChanged="Search" data-ui-id="admin.plugins.features.search" />
+            <Checkbox Switch="true" Label="@L["ExtensionPointTechnicalNames"]" Value="technical" ValueChanged="SetTechnicalAsync" data-ui-id="admin.plugins.features.technical" />
+        </div>
+        <div class="ci-cluster">
+            @foreach (var kind in Filters)
             {
-                <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="extension-mcp-warning">@L["ExtensionPointsMcpWarning"]</Callout>
+                <FilterChip Label="@L["PluginFeaturesFilter_" + kind]" Value="@points.Count(p => MatchesFilter(p, kind)).ToString()" Pressed="@(filter == kind)"
+                            OnClick="() => SetFilter(kind)" data-ui-id="admin.plugins.features.filter" data-ui-key="@kind" />
             }
         </div>
-        <DataTable Items="points" Caption="@L["ExtensionPointsTitle"]" MinWidth="760px">
-            <HeaderContent>
-                <th scope="col">@L["ExtensionPointColumn"]</th>
-                <th scope="col">@L["ExtensionPointInUse"]</th>
-                <th scope="col">@L["ExtensionPointSelection"]</th>
-            </HeaderContent>
-            <RowTemplate>
-                <td data-ui-id="admin.plugins.extension-points.point" data-ui-key="@context.Name">
-                    <span class="ci-cell-title">@L["ExtensionPoint_" + context.Name]</span>
-                    <div class="ci-cell-sub ci-mono">@context.Name</div>
-                </td>
-                <td>
-                    @if (context.Effective.Count == 0)
-                    {
-                        <Badge Variant="BadgeVariant.Outline">@L["ExtensionPointBuiltIn"]</Badge>
-                    }
-                    else
-                    {
-                        @foreach (var key in context.Effective)
-                        {
-                            <Badge Tone="Tone.Success">@(context.Contributions.FirstOrDefault(c => c.Key == key)?.DisplayName ?? key)</Badge>
-                        }
-                    }
-                    @foreach (var problem in context.Contributions.Where(c => !c.Usable && context.Selected.Contains(c.Key)))
-                    {
-                        <div class="ci-help" data-testid="extension-licence-problem">@L["ExtensionPointLicenceProblem", problem.DisplayName, problem.LicenseProblem ?? ""]</div>
-                    }
-                </td>
-                <td>
-                    @if (context.Contributions.Count == 0)
-                    {
-                        <span class="ci-muted ci-small">@L["ExtensionPointNoContributions"]</span>
-                    }
-                    else if (context.Cardinality == "single")
-                    {
-                        <Select TValue="string" Value="@(context.Selected.FirstOrDefault() ?? "")" ValueChanged="v => SelectAsync(context, string.IsNullOrEmpty(v) ? [] : [v])"
-                                Disabled="busy" Label="@L["ExtensionPointSelection"]" HideLabel="true" data-ui-id="admin.plugins.extension-points.select" data-ui-key="@context.Name">
-                            <SelectOption Value="@string.Empty">@L["ExtensionPointBuiltIn"]</SelectOption>
-                            @foreach (var contribution in context.Contributions)
-                            {
-                                <SelectOption Value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</SelectOption>
-                            }
-                        </Select>
-                    }
-                    else
-                    {
-                        <div class="ci-stack-sm">
-                            @foreach (var contribution in context.Contributions)
-                            {
-                                <Checkbox Switch="true" Value="@context.Selected.Contains(contribution.Key)" Disabled="busy"
-                                          ValueChanged="on => SelectAsync(context, Toggle(context.Selected, contribution.Key, on))"
-                                          Label="@($"{contribution.DisplayName} ({contribution.PluginName} {contribution.Version})")"
-                                          data-ui-id="admin.plugins.extension-points.toggle" data-ui-key="@contribution.Key" />
-                            }
-                        </div>
-                    }
-                </td>
-            </RowTemplate>
-        </DataTable>
-    </ChildContent>
-</Section>
-
-@code {
-    private IReadOnlyList<ExtensionPointInfo> points = [];
-    private bool busy;
-
-    /// <summary>Raised after a selection changed (the sections of the vector spaces and compositions reload).</summary>
-    [Parameter] public EventCallback OnChanged { get; set; }
-
-    protected override async Task OnInitializedAsync() => await LoadAsync();
-
-    private async Task LoadAsync() =>
-        await TryAsync(async () => points = await QueryAdminAsync((sp, scope, ct) => sp.Get<ExtensionPointHost>().DescribeAsync(scope, ct)));
-
-    private static IReadOnlyList<string> Toggle(IReadOnlyList<string> selected, string key, bool on) =>
-        on ? [.. selected.Where(k => k != key), key] : selected.Where(k => k != key).ToList();
-
-    private async Task SelectAsync(ExtensionPointInfo point, IReadOnlyList<string> keys)
+    </Section>
+    @if (saved is not null)
     {
-        if (point.Name == PluginExtensionPoints.McpTools && keys.Count > point.Selected.Count
-            && !await Confirm.AskAsync(L["ExtensionPoint_mcp-tools"], L["ExtensionPointsMcpConfirm"], L["ExtensionPointEnable"], L["Cancel"])) return;
-        busy = true;
-        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ExtensionPointHost>().SelectAsync(scope, point.Name, new ExtensionSelectionRequest(keys, null), ct)),
-                L["ExtensionPointSaved"]))
-        {
-            await LoadAsync();
-            await OnChanged.InvokeAsync();
-        }
-        busy = false;
+        <div class="ci-toast ci-toast-success" role="status" data-ui-id="admin.plugins.features.saved">
+            <span>@saved</span>
+            @if (undo is { } change)
+            {
+                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Disabled="busy" OnClick="() => ApplyAsync(change, true)" data-ui-id="admin.plugins.features.undo">@L["DarkModeDialogUndo"]</Button>
+            }
+        </div>
     }
-}
+    @if (!Visible.Any())
+    {
+        <div class="ci-cluster" role="status">
+            <span>@L["NoResults"]</span>
+            <Button Variant="ButtonVariant.Ghost" OnClick='() => { Search(""); SetFilter("all"); }' data-ui-id="admin.plugins.features.clear">@L["ClearFilters"]</Button>
+        </div>
+    }
+    @foreach (var group in Groups)
+    {
+        var cards = Visible.Where(p => group.Value.Contains(p.Name)).ToArray();
+        @if (cards.Length > 0)
+        {
+            <section class="ci-stack-sm" aria-labelledby="@("features-" + group.Key)" data-ui-id="admin.plugins.features.group" data-ui-key="@group.Key">
+                <h2 id="@("features-" + group.Key)">@L["ExtensionPointGroup_" + group.Key]</h2>
+                @if (group.Key == "hardware")
+                {
+                    <a class="ci-link" href="/admin/ai-models#hardware" @onclick='() => CountFeature("plugins.features.hardware.opened")' data-ui-id="admin.plugins.features.hardware-settings">@L["AccelerationTitle"]</a>
+                }
+                else if (group.Key == "search")
+                {
+                    <a class="ci-link" href="/projects?settings=vector-spaces" @onclick='() => CountFeature("plugins.features.vector-spaces.opened")' data-ui-id="admin.plugins.features.search-settings">@L["VectorSpacesTitle"]</a>
+                }
+
+                @foreach (var point in cards)
+                {
+                    <ExtensionPointCard @key="point.Name" Point="point" Focused="@(Focus == point.Name)" Technical="technical" Items="items"
+                                        OnApprove="OpenApproveAsync" OnLicence="OpenLicenceAsync" Busy="busy" OnVisibility="ChangedAsync" OnSelection="@(change => ApplyAsync(change))" />
+                }
+            </section>
+        }
+    }
+    <PluginApprovalDialog @ref="approval" OnChanged="@(_ => LoadAsync())" />
+    <Dialog Open="@(licence is not null)" OpenChanged="@(open => { if (!open) licence = null; })" Title="@L["PluginLicenseTitle"]">
+        <ChildContent>
+            @if (licence is { } plugin)
+            {
+                <div data-ui-id="admin.plugins.features.licence-dialog">
+                    <PluginLicensePanel PluginId="@licenceId" License="plugin.License" Pricing="plugin.Pricing" OnChanged="RefreshLicenceAsync" />
+                </div>
+            }
+        </ChildContent>
+    </Dialog>
+</div>

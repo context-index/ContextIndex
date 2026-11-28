@@ -76,6 +76,8 @@ public sealed record CloudStatus
     public bool SalesOpen { get; init; }
     public bool TrialsOpen { get; init; }
     public bool SignupOpen { get; init; }
+    /// <summary>The deployment: null or <c>production</c> for the production cloud, <c>staging</c> for the test deployment (test items, Stripe test mode).</summary>
+    public string? Deployment { get; init; }
     /// <summary><c>accounts</c> (passwordless accounts, device flow; the default) or <c>none</c>.</summary>
     public string? AccountMode { get; init; }
     public string? CatalogSource { get; init; }
