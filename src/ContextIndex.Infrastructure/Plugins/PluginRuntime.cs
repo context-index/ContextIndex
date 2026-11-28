@@ -574,6 +574,17 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
 
     internal void SetLicenseCheck(string sha256, string pluginId, Func<CancellationToken, Task<PluginLicenseStatus>> check) => licenseChecks[sha256] = (pluginId, check);
 
+    /// <summary>
+    /// Tests only: registers an active plugin without loaded code that checks its licence (a paid plugin, or a free one with a licence guard),
+    /// so the licence gates (<see cref="RequiresLicense"/>, <see cref="LicenseRefusal"/>) apply to it as to a loaded plugin.
+    /// </summary>
+    internal void RegisterLicensedPluginForTests(string sha256, string pluginId, bool free = false)
+    {
+        lock (sync)
+            entries[sha256] = new Entry { Sha256 = sha256, RelativePath = pluginId + "/" + pluginId + ".dll", State = PluginRuntimeState.Active, PluginId = pluginId, Free = free };
+        SetLicenseCheck(sha256, pluginId, _ => Task.FromResult(LicenseStatus(pluginId) ?? new PluginLicenseStatus(PluginLicenseStates.Missing, null, Clock.GetUtcNow())));
+    }
+
     /// <summary>The latest license status a plugin reported (null when it never reported one).</summary>
     public PluginLicenseStatus? LicenseStatus(string pluginId) => licenseStatuses.TryGetValue(pluginId, out var status) ? status : null;
 

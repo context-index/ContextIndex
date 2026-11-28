@@ -91,9 +91,17 @@ public sealed class PluginDataUiTests : IAsyncDisposable
         await Data.For(Other).PutAsync(PluginDataWrite.Json(new PluginDataKey("memory", "x"), "2"), Ct);
     }
 
-    private void ExpireLicence(string pluginId) =>
+    /// <summary>
+    /// The plugin is an active licensed plugin (it checks its licence; only those are gated) whose subscription ended. A plugin without a
+    /// licence check, or a free one, stays writable whatever it reported.
+    /// </summary>
+    private void ExpireLicence(string pluginId)
+    {
+        typeof(PluginRuntime).GetMethod("RegisterLicensedPluginForTests", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(runtime, ["sha-" + pluginId, pluginId, false]);
         typeof(PluginRuntime).GetMethod("RecordLicenseStatus", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(runtime, [pluginId, new PluginLicenseStatus(PluginLicenseStates.Expired, "Subscription ended.", DateTimeOffset.UtcNow)]);
+    }
 
     private static CancellationToken Ct => Xunit.TestContext.Current.CancellationToken;
 
