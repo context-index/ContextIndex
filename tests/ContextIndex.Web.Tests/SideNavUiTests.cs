@@ -105,6 +105,18 @@ public sealed class SideNavUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void Only_the_most_specific_entry_is_active_on_the_plugin_store_and_the_plugins_page()
+    {
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/admin/plugins/store?plugin=contextindex.dark-mode");
+        var cut = Render(administrator: true);
+        Assert.Equal(["/admin/plugins/store"], All(cut, "a.ci-nav-active").Select(a => a.GetAttribute("href")));
+        navigation.NavigateTo("/admin/plugins?tab=installed#plugin-catalog");
+        cut.Render();
+        Assert.Equal(["/admin/plugins"], All(cut, "a.ci-nav-active").Select(a => a.GetAttribute("href")));
+    }
+
+    [Fact]
     public void Api_docs_is_never_the_active_entry_and_the_other_entries_still_are()
     {
         var navigation = context.Services.GetRequiredService<NavigationManager>();
