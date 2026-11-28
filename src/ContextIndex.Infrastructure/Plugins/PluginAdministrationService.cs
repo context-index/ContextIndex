@@ -486,29 +486,8 @@ public sealed partial class PluginAdministrationService(
     /// Publisher signature of a package folder with a manifest: the <c>signature</c> file must cover exactly the files of the folder.
     /// Null for legacy packages without a manifest.
     /// </summary>
-    private async Task<PluginPackageVerificationInfo?> VerifyAsync(PluginPackage package, Func<string, ContextIndex.Plugins.Signing.TrustedPublisherKey?> lookup)
-    {
-        if (!package.HasManifestFile) return null;
-        var slash = package.RelativePath.LastIndexOf('/');
-        var prefix = slash < 0 ? "" : package.RelativePath[..(slash + 1)];
-        var files = new Dictionary<string, string>(StringComparer.Ordinal) { [package.RelativePath[prefix.Length..]] = package.Sha256 };
-        foreach (var file in package.Dependencies.Where(d => d.Path.StartsWith(prefix, StringComparison.Ordinal)))
-            files[file.Path[prefix.Length..]] = file.Sha256;
-        byte[]? signature = null;
-        if (files.Remove(ContextIndex.Plugins.Signing.PluginPackageArchive.SignatureFileName, out var signatureHash))
-        {
-            try
-            {
-                signature = await File.ReadAllBytesAsync(Path.Combine(runtime.PluginsDirectory, (prefix + ContextIndex.Plugins.Signing.PluginPackageArchive.SignatureFileName).Replace('/', Path.DirectorySeparatorChar)));
-                if (!string.Equals(PluginLoader.Hash(signature), signatureHash, StringComparison.Ordinal)) signature = [];
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                signature = [];
-            }
-        }
-        return PluginPackageVerificationInfo.From(ContextIndex.Plugins.Signing.PackageSigner.Verify(signature, files, package.Manifest?.Id, package.Manifest?.Version, lookup));
-    }
+    private Task<PluginPackageVerificationInfo?> VerifyAsync(PluginPackage package, Func<string, ContextIndex.Plugins.Signing.TrustedPublisherKey?> lookup) =>
+        Task.FromResult(PluginPackageSignatures.Verify(package, runtime.PluginsDirectory, lookup));
 
     private PluginInfo Build(PluginPackage package, PluginApprovalEvaluation evaluation, PluginRuntimeInfo? state, IReadOnlyList<PluginApproval> approvals)
     {

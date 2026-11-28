@@ -317,7 +317,9 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
                 loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, forwardingLogger,
                     TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)),
                     new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256, package.Manifest?.Permissions,
-                        package.Manifest?.UsageMeters));
+                        package.Manifest?.UsageMeters,
+                        // Usage meters by name only for packages signed with a first-party publisher key (the version lockstep's rule), never by id.
+                        new PluginCompatibility(Options).IsFirstParty(package, PluginsDirectory)));
             }
             catch (PluginLoadException ex)
             {
