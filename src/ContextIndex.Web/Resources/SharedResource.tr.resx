@@ -3441,6 +3441,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>Paylaşılan bellek</value></data>
   <data name="MonPower" xml:space="preserve"><value>Güç</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>Sıcaklık ve güç, sürücü bildirdiğinde görünür: sıcaklık Görev Yöneticisi'ndeki gibi, güç yalnızca üreticinin sürücü kitaplığıyla (NVIDIA: sürücüyle kurulur).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (Linux için Windows Alt Sistemi): bunlar Windows'un GPU'larıdır; Windows grafik sürücüsü (/dev/dxg) üzerinden erişilir.</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>İşletim sisteminin yönetici hakları olmadan sunduğu sensörler ve GPU sıcaklıkları.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>En sıcak sensör</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>Sıcaklık sensörü yok</value></data>
@@ -6512,6 +6513,9 @@
   <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Projesi artık yok (silme işlemi yarıda kaldı).</value></data>
   <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Projesi artık yok ve dosya zaten silinmiş; yalnızca kayıt kapatılır.</value></data>
   <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Bu kuruluma ait, hiçbir projenin kullanmadığı bir dosya.</value></data>
+  <data name="OrphanDeletionPending" xml:space="preserve"><value>Sonraki başlatmada silinir</value></data>
+  <data name="OrphanDeletionPendingHint" xml:space="preserve"><value>Kaldırılırken bir dosya hâlâ kullanımdaydı. İşaretlendi ve sunucu bir sonraki başlatıldığında silinecek.</value></data>
+  <data name="OrphansRemoveScheduled" xml:space="preserve"><value>Kaldırılan: {0}. Hâlâ kullanımda, sunucunun bir sonraki başlatılmasında silinecek: {1} ({2}).</value></data>
   <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Bu kuruluma ait, hiçbir projenin kullanmadığı bir PostgreSQL veritabanı.</value></data>
   <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Sahipsiz proje veritabanlarının temizlenmesi gerekiyor</value></data>
   <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Sahipsiz proje veritabanlarının temizlenmesi gerekiyor</value></data>
@@ -6525,6 +6529,7 @@
   <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Onaylamak için REMOVE yazın.</value></data>
   <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Kaldırmak için en az bir öğe seçin.</value></data>
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' bu kurulumun sahipsiz bir veritabanı değil (artık). Listeyi yenileyin.</value></data>
+  <data name="Svc_StorageCleanupScheduled" xml:space="preserve"><value>Hâlâ kullanımda: silinmek üzere işaretlendi, sunucunun bir sonraki başlatılmasında silinecek.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>PostgreSQL sunucusu sahipsiz proje veritabanları için denetlenemedi; sunucu günlüğüne bakın.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Bazı PostgreSQL proje veritabanları denetlenemedi; sunucu günlüğüne bakın.</value></data>
   <data name="ResLimTitle" xml:space="preserve"><value>Kaynak sınırları</value></data>

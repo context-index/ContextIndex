@@ -3441,6 +3441,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>الذاكرة المشتركة</value></data>
   <data name="MonPower" xml:space="preserve"><value>القدرة</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>تظهر درجة الحرارة والقدرة حيث يُبلغ عنهما برنامج التشغيل: درجة الحرارة كما في إدارة المهام، والقدرة فقط مع مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (نظام Windows الفرعي لـ Linux): وحدات معالجة الرسومات هذه تابعة لـ Windows، ويجري الوصول إليها عبر برنامج تشغيل الرسومات في Windows (/dev/dxg).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>المستشعرات التي يتيحها نظام التشغيل دون صلاحيات المسؤول، إضافة إلى درجات حرارة GPU.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>أكثر المستشعرات حرارة</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>لا توجد مستشعرات حرارة</value></data>
@@ -6512,6 +6513,9 @@
   <data name="OrphanRowWithoutProject" xml:space="preserve"><value>لم يعد مشروعها موجودًا (انقطعت عملية الحذف).</value></data>
   <data name="OrphanRowWithoutFile" xml:space="preserve"><value>لم يعد مشروعها موجودًا والملف محذوف بالفعل؛ لا يُغلق إلا السجل.</value></data>
   <data name="OrphanFileWithoutRow" xml:space="preserve"><value>ملف من هذا التثبيت لا يستخدمه أي مشروع.</value></data>
+  <data name="OrphanDeletionPending" xml:space="preserve"><value>يُحذف عند بدء التشغيل التالي</value></data>
+  <data name="OrphanDeletionPendingHint" xml:space="preserve"><value>كان أحد الملفات لا يزال قيد الاستخدام عند إزالته. وُضعت عليه علامة الحذف، وسيُحذف عند بدء تشغيل الخادم في المرة القادمة.</value></data>
+  <data name="OrphansRemoveScheduled" xml:space="preserve"><value>أُزيل: {0}. لا يزال قيد الاستخدام وسيُحذف عند بدء تشغيل الخادم في المرة القادمة: {1} ({2}).</value></data>
   <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>قاعدة بيانات PostgreSQL من هذا التثبيت لا يستخدمها أي مشروع.</value></data>
   <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>قواعد بيانات مشاريع متبقية تحتاج إلى تنظيف</value></data>
   <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>قواعد بيانات مشاريع متبقية تحتاج إلى تنظيف</value></data>
@@ -6525,6 +6529,7 @@
   <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>اكتب REMOVE للتأكيد.</value></data>
   <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>اختر عنصرًا واحدًا على الأقل لإزالته.</value></data>
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' ليست (أو لم تعد) قاعدة بيانات متبقية من هذا التثبيت. حدّث القائمة.</value></data>
+  <data name="Svc_StorageCleanupScheduled" xml:space="preserve"><value>لا يزال قيد الاستخدام: وُضعت عليه علامة الحذف، وسيُحذف عند بدء تشغيل الخادم في المرة القادمة.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>تعذّر فحص خادم PostgreSQL بحثًا عن قواعد بيانات مشاريع متبقية؛ راجع سجل الخادم.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>تعذّر فحص بعض قواعد بيانات المشاريع على PostgreSQL؛ راجع سجل الخادم.</value></data>
   <data name="ResLimTitle" xml:space="preserve"><value>حدود الموارد</value></data>

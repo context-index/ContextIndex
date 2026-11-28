@@ -3441,6 +3441,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>Gemeinsamer Speicher</value></data>
   <data name="MonPower" xml:space="preserve"><value>Leistung</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperatur und Leistung erscheinen, wo der Treiber sie meldet: die Temperatur wie im Task-Manager, die Leistung nur mit der Treiberbibliothek des Herstellers (NVIDIA: mit dem Treiber installiert).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (Windows-Subsystem für Linux): Das sind die GPUs von Windows, erreicht über den Grafiktreiber von Windows (/dev/dxg).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Sensoren, die das Betriebssystem ohne Administratorrechte bereitstellt, dazu die GPU-Temperaturen.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Heissester Sensor</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>Keine Temperatursensoren</value></data>
@@ -6512,6 +6513,9 @@
   <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Das Projekt existiert nicht mehr (die Löschung wurde unterbrochen).</value></data>
   <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Das Projekt existiert nicht mehr und die Datei ist schon weg; nur der Eintrag wird abgeschlossen.</value></data>
   <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Eine Datei dieser Installation, die kein Projekt verwendet.</value></data>
+  <data name="OrphanDeletionPending" xml:space="preserve"><value>Wird beim nächsten Start gelöscht</value></data>
+  <data name="OrphanDeletionPendingHint" xml:space="preserve"><value>Eine Datei war beim Entfernen noch in Verwendung. Sie ist markiert und wird beim nächsten Start des Servers gelöscht.</value></data>
+  <data name="OrphansRemoveScheduled" xml:space="preserve"><value>Entfernt: {0}. Noch in Verwendung, wird beim nächsten Start des Servers gelöscht: {1} ({2}).</value></data>
   <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Eine PostgreSQL-Datenbank dieser Installation, die kein Projekt verwendet.</value></data>
   <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Verwaiste Projektdatenbanken müssen bereinigt werden</value></data>
   <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Verwaiste Projektdatenbanken müssen bereinigt werden</value></data>
@@ -6525,6 +6529,7 @@
   <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Gib zur Bestätigung REMOVE ein.</value></data>
   <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Wähle mindestens einen Eintrag zum Entfernen aus.</value></data>
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' ist (nicht mehr) eine verwaiste Datenbank dieser Installation. Aktualisiere die Liste.</value></data>
+  <data name="Svc_StorageCleanupScheduled" xml:space="preserve"><value>Noch in Verwendung: zum Löschen markiert, wird beim nächsten Start des Servers gelöscht.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>Der PostgreSQL-Server konnte nicht auf verwaiste Projektdatenbanken geprüft werden; siehe Serverprotokoll.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Einige PostgreSQL-Projektdatenbanken konnten nicht geprüft werden; siehe Serverprotokoll.</value></data>
   <data name="ResLimTitle" xml:space="preserve"><value>Ressourcenlimits</value></data>

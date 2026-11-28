@@ -20,6 +20,12 @@ public sealed class DocsResourceProbe(IResourceProbe inner) : IResourceProbe
         new() { Name = @"D:\", Label = "Data", Format = "NTFS", TotalBytes = 931 * Gb, FreeBytes = 604 * Gb },
     ];
 
+    /// <summary>
+    /// The GPU environment the samples report while set (<c>wsl2</c>: the System monitor's WSL 2 note, captured on any machine); null: the real
+    /// sample's.
+    /// </summary>
+    public static volatile string? GpuEnvironment;
+
     /// <summary>Registers it in a documentation host, in place of the real probe.</summary>
     public static void Register(IServiceCollection services) =>
         services.AddSingleton<IResourceProbe>(sp => new DocsResourceProbe(new ResourceProbe(sp.GetRequiredService<MonitoringOptions>().SystemMonitor)));
@@ -39,6 +45,7 @@ public sealed class DocsResourceProbe(IResourceProbe inner) : IResourceProbe
             Volumes = Volumes,
             Disks = [Device(0, "0 C:"), Device(1, "1 D:")],
             Disk = snapshot.Disk is { } disk ? disk with { Volume = system.Name, TotalBytes = system.TotalBytes, FreeBytes = system.FreeBytes } : null,
+            GpuEnvironment = GpuEnvironment ?? snapshot.GpuEnvironment,
         };
     }
 

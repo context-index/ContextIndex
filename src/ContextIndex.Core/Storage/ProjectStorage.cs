@@ -161,7 +161,8 @@ public sealed record ProjectStorageRemoval(IReadOnlyList<RemovedProjectDatabase>
 
     /// <summary>"sqlite alpha-3f2a9c1b.db (5.8 GB), postgresql ci_alpha_0a1b2c3d4e" or "no dedicated database".</summary>
     public string Describe() => Databases.Count == 0 ? "no dedicated database"
-        : string.Join(", ", Databases.Select(d => $"{d.Provider} {d.Location}" + (d.SizeBytes is { } size ? $" ({FormatSize(size)})" : "")));
+        : string.Join(", ", Databases.Select(d => $"{d.Provider} {d.Location}" + (d.SizeBytes is { } size ? $" ({FormatSize(size)})" : "") +
+                                                  (d.DeletionPending ? " (still in use: deleted at the next start)" : "")));
 
     public static string FormatSize(long bytes) => bytes switch
     {
@@ -175,7 +176,8 @@ public sealed record ProjectStorageRemoval(IReadOnlyList<RemovedProjectDatabase>
 /// <param name="Provider">sqlite or postgresql.</param>
 /// <param name="Location">The file name or database name.</param>
 /// <param name="SizeBytes">The size before removal, when known.</param>
-public sealed record RemovedProjectDatabase(string Provider, string Location, long? SizeBytes);
+/// <param name="DeletionPending">The file was still in use: it is marked and deleted at the next start of the server.</param>
+public sealed record RemovedProjectDatabase(string Provider, string Location, long? SizeBytes, bool DeletionPending = false);
 
 public interface IProvisionedProjectStorage
 {

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Extensions;
@@ -10,6 +11,7 @@ using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.Npu;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Monitoring.SystemResources;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.ML.OnnxRuntime;
@@ -47,6 +49,8 @@ public sealed record ExecutionProviderReport(string? Key, string? Name, IReadOnl
     public string OnnxRuntimeVersion { get; init; } = "";
     /// <summary>windows, linux, macos or other.</summary>
     public string Platform { get; init; } = "other";
+    /// <summary>Where the host runs as far as the GPUs are concerned (<see cref="ExecutionEnvironments"/>: native, wsl2 or container).</summary>
+    public string Environment { get; init; } = ExecutionEnvironments.Native;
 }
 
 /// <summary>The administrators' per-device choice (document <c>extension-points.execution-providers.devices</c>).</summary>
@@ -76,7 +80,10 @@ public sealed record ExecutionProviderInstallRequestBody(string Key, string Comp
 /// provider), registers the packs' provider libraries with its own ONNX Runtime (one ONNX Runtime per process; shared with the NPU support),
 /// configures the ONNX Runtime sessions of GPU embedding models with the chosen pack, installs the packs' components on an administrator's
 /// request (audited) and chooses the native llama.cpp build of chat models. The built-in choice (DirectML on Windows, CoreML on macOS, the
-/// CPU; Vulkan or the CPU for chat) stays whenever there is no pack, it declines, fails or throws.
+/// CPU; Vulkan or the CPU for chat) stays whenever there is no pack, it declines, fails or throws. On Linux the host also lists the NVIDIA GPUs
+/// that only nvidia-smi, the NVIDIA kernel driver or WSL 2's driver library show (<see cref="LinuxGpuEnvironment"/>; WSL 2 has no DRM devices,
+/// so the Vulkan probe may list none) and tells the packs where it runs (<see cref="ExecutionProviderDetectionRequest.Environment"/>). A change of an
+/// offer's state (a provider that becomes unavailable, ready or failed) is audited as <c>execution-provider.offer-state-changed</c> (old → new, why).
 /// </summary>
 public sealed class ExecutionProviderHost
 {
@@ -94,7 +101,15 @@ public sealed class ExecutionProviderHost
     // Device id + '#' + provider → why the provider could not run the model there (this process; a pack update or install clears it).
     private readonly ConcurrentDictionary<string, string> sessionFailures = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, string> configuredBy = new(StringComparer.Ordinal);
+    // Pack key + device + provider → the offer state last seen in this process (audited when it changes).
+    private readonly ConcurrentDictionary<string, string> offerStates = new(StringComparer.Ordinal);
     private long version;
+
+    /// <summary>
+    /// Linux: the GPU environment and the NVIDIA GPUs found without the DRM inventory (null: this machine's, <see cref="LinuxGpuEnvironment.Current"/>;
+    /// tests replace it).
+    /// </summary>
+    public Func<LinuxGpuReport>? LinuxReport { get; init; }
 
     public ExecutionProviderHost(IExtensionPointResolver resolver, IEmbeddingGpuDetector detector, ILogger<ExecutionProviderHost> logger,
         ExtensionUsageMeter? meter = null, IServiceProvider? services = null)
@@ -125,25 +140,67 @@ public sealed class ExecutionProviderHost
     /// </summary>
     public IReadOnlyList<ExecutionDevice> Devices()
     {
+        List<ExecutionDevice> listed = [];
         try
         {
             if (services?.GetService<EmbeddingHardwareProbe>()?.Last is { } environment)
             {
                 var gpus = environment.SystemGpus.Count > 0 ? environment.SystemGpus : environment.Gpus;
-                var listed = gpus.Where(g => g.Backend != EmbeddingGpuBackend.CoreML && g.Backend != EmbeddingGpuBackend.Npu).Select(DeviceOf).ToList();
-                if (listed.Count > 0) return listed;
+                listed = gpus.Where(g => g.Backend != EmbeddingGpuBackend.CoreML && g.Backend != EmbeddingGpuBackend.Npu).Select(DeviceOf).ToList();
             }
-            return detector.Adapters().Where(a => !a.Software)
-                .Select(a => new ExecutionDevice("dxgi:" + a.Index, a.Name, Vendor(a.VendorId), a.Index, a.DedicatedVideoMemory, a.DedicatedVideoMemory < 512L << 20)
-                {
-                    VendorId = a.VendorId, DeviceId = a.DeviceId, Luid = a.Luid, DriverVersion = a.DriverVersion,
-                }).ToList();
+            if (listed.Count == 0)
+                listed = detector.Adapters().Where(a => !a.Software)
+                    .Select(a => new ExecutionDevice("dxgi:" + a.Index, a.Name, Vendor(a.VendorId), a.Index, a.DedicatedVideoMemory, a.DedicatedVideoMemory < 512L << 20)
+                    {
+                        VendorId = a.VendorId, DeviceId = a.DeviceId, Luid = a.Luid, DriverVersion = a.DriverVersion,
+                    }).ToList();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogDebug(ex, "Listing the GPUs for the execution provider packs failed");
-            return [];
         }
+        return WithLinuxNvidia(listed, Linux());
+    }
+
+    /// <summary>
+    /// Linux: the NVIDIA GPUs of <see cref="LinuxGpuEnvironment"/> (nvidia-smi, the kernel driver, WSL 2's driver library) when no listed device
+    /// is an NVIDIA GPU (WSL 2 has no DRM devices, the Vulkan probe may list none): <c>nvidia:&lt;uuid&gt;</c> (or <c>nvidia:&lt;index&gt;</c>).
+    /// </summary>
+    internal static List<ExecutionDevice> WithLinuxNvidia(List<ExecutionDevice> listed, LinuxGpuReport? report)
+    {
+        if (report is null || report.Nvidia.Count == 0 || listed.Any(d => d.VendorId == 0x10DE || string.Equals(d.Vendor, "NVIDIA", StringComparison.OrdinalIgnoreCase)))
+            return listed;
+        foreach (var gpu in report.Nvidia)
+            listed.Add(new ExecutionDevice("nvidia:" + (gpu.Uuid ?? gpu.Index.ToString(CultureInfo.InvariantCulture)), gpu.Name, "NVIDIA", -1, gpu.MemoryTotalBytes ?? 0, false)
+            {
+                VendorId = 0x10DE, DriverVersion = gpu.DriverVersion,
+            });
+        return listed;
+    }
+
+    /// <summary>The Linux GPU report (null elsewhere or when reading it failed).</summary>
+    private LinuxGpuReport? Linux()
+    {
+        if (LinuxReport is null && !OperatingSystem.IsLinux()) return null;
+        try { return LinuxReport?.Invoke() ?? LinuxGpuEnvironment.Current(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Reading the Linux GPU environment failed");
+            return null;
+        }
+    }
+
+    /// <summary>Where the host runs (<see cref="ExecutionEnvironments"/>).</summary>
+    public string HostEnvironment()
+    {
+        if (Linux() is { } report)
+            return report.Environment switch
+            {
+                GpuEnvironments.Wsl2 => ExecutionEnvironments.Wsl2,
+                GpuEnvironments.Container => ExecutionEnvironments.Container,
+                _ => ExecutionEnvironments.Native,
+            };
+        return System.Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true" ? ExecutionEnvironments.Container : ExecutionEnvironments.Native;
     }
 
     /// <summary>The device of an embedding GPU.</summary>
@@ -198,7 +255,7 @@ public sealed class ExecutionProviderHost
             devices, BuiltIn)
         {
             Packs = reports, Choices = choices, Installs = installs.Values.OrderByDescending(i => i.StartedAt).Take(20).ToList(),
-            OnnxRuntimeVersion = OrtVersion(), Platform = Platform,
+            OnnxRuntimeVersion = OrtVersion(), Platform = Platform, Environment = HostEnvironment(),
         };
     }
 
@@ -305,7 +362,7 @@ public sealed class ExecutionProviderHost
             }
             catch (PluginWorkRefusedException ex) { error = "The plugin refused: " + ex.Message; }
             catch (Exception ex) when (ex is not OutOfMemoryException) { error = Clip(ex.Message, 1000); }
-            detections.TryRemove(pack.Key, out _);
+            Forget(pack.Key);
             registrationFailures.Clear();
             sessionFailures.Clear();
             Interlocked.Increment(ref version);
@@ -569,15 +626,25 @@ public sealed class ExecutionProviderHost
                 (offer?.Detail ?? $"{provider} is not ready for this GPU") + ": the built-in provider is used until it is.");
     }
 
+    /// <summary>Forgets a pack's detections (in every language).</summary>
+    private void Forget(string packKey)
+    {
+        foreach (var key in detections.Keys.Where(k => k.StartsWith(packKey + "|", StringComparison.Ordinal)).ToList()) detections.TryRemove(key, out _);
+    }
+
     private ExecutionProviderDetection? Detect(ActiveExtension<IExecutionProviderPack> pack, IReadOnlyList<ExecutionDevice> devices, bool prepare, out string? failure)
     {
         failure = null;
         var now = DateTimeOffset.UtcNow;
-        if (detections.TryGetValue(pack.Key, out var cached) && now - cached.At < DetectionLifetime && (cached.Prepared || !prepare)) return cached.Detection;
+        // A pack may word its details in the reader's language (CurrentUICulture): one cached detection per language.
+        var cacheKey = pack.Key + "|" + CultureInfo.CurrentUICulture.Name;
+        if (detections.TryGetValue(cacheKey, out var cached) && now - cached.At < DetectionLifetime && (cached.Prepared || !prepare)) return cached.Detection;
         try
         {
-            var detection = pack.Extension.Detect(Request(pack, devices, prepare)) ?? ExecutionProviderDetection.None("The pack detected nothing.");
-            detections[pack.Key] = (now, prepare, detection);
+            var request = Request(pack, devices, prepare);
+            var detection = pack.Extension.Detect(request) ?? ExecutionProviderDetection.None("The pack detected nothing.");
+            detections[cacheKey] = (now, prepare, detection);
+            AuditOfferStates(pack.Key, detection, request.Environment);
             return detection;
         }
         catch (PluginWorkRefusedException ex)
@@ -600,8 +667,47 @@ public sealed class ExecutionProviderHost
             Platform = Platform, OsBuild = OperatingSystem.IsWindows() ? Environment.OSVersion.Version.Build : 0, DataDirectory = DataDirectory(pack.PluginId),
             PluginDirectory = PluginDirectory(pack.PluginId), ConfiguredLibraries = options?.Acceleration.ProviderLibraries ?? new Dictionary<string, string>(),
             Prepare = prepare, Container = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true",
-            DownloadsAllowed = options?.Acceleration.AllowDownloads ?? true,
+            DownloadsAllowed = options?.Acceleration.AllowDownloads ?? true, Environment = HostEnvironment(),
         };
+    }
+
+    /// <summary>
+    /// Audits each offer whose state changed since this process last saw it (<c>execution-provider.offer-state-changed</c>, actor system): the
+    /// first time only when the provider cannot be used (unavailable or failed, with the pack's reason), later every change (old → new).
+    /// </summary>
+    private void AuditOfferStates(string packKey, ExecutionProviderDetection detection, string environment)
+    {
+        var changes = new List<(string Target, string Details)>();
+        foreach (var offer in detection.Offers)
+        {
+            var key = packKey + "|" + offer.DeviceId + "|" + offer.Provider;
+            var old = offerStates.TryGetValue(key, out var seen) ? seen : null;
+            if (old == offer.State) continue;
+            offerStates[key] = offer.State;
+            if (old is null && offer.State is not (ExecutionProviderStates.Unavailable or ExecutionProviderStates.Failed)) continue;
+            changes.Add((Clip($"{packKey}#{offer.Provider} gpu {offer.DeviceId}", 512),
+                Clip((AuditChanges.Change("state", old ?? "unknown", offer.State) ?? "") + $"; environment {environment}"
+                     + (offer.Detail is { Length: > 0 } detail ? "; " + detail : ""), 1000)));
+        }
+        if (changes.Count == 0 || services is null) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = services.CreateScope();
+                if (scope.ServiceProvider.GetService<IAuditLog>() is not { } audit) return;
+                foreach (var (target, details) in changes)
+                    await audit.WriteAsync(new AuditEvent
+                    {
+                        Actor = "system", Channel = AuditChannels.System, Action = "execution-provider.offer-state-changed", Target = target, Details = details,
+                        Success = true,
+                    });
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogDebug(ex, "Auditing an acceleration offer's state failed");
+            }
+        });
     }
 
     /// <summary>The pack's folder in the data directory (<c>&lt;data&gt;/acceleration/&lt;plugin id&gt;</c>), created on demand.</summary>

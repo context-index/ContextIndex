@@ -51,6 +51,14 @@ public interface IDatabaseProviderModule
     /// <summary>The database file (SQLite), or null for server databases.</summary>
     string? DatabaseFile(string connectionString) => null;
 
+    /// <summary>
+    /// Closes the idle pooled connections of every database of this provider in this process (SQLite: every pooled file handle), so a
+    /// database file can be deleted; connections in use are closed when they are returned. No-op for server databases.
+    /// </summary>
+    void ReleasePooledConnections()
+    {
+    }
+
     /// <summary>Writes a transactionally consistent copy of the database to <paramref name="targetFile"/> (SQLite: VACUUM INTO).</summary>
     Task BackUpDatabaseAsync(string connectionString, string targetFile, CancellationToken cancellationToken) =>
         throw new NotSupportedException($"{DisplayName} databases cannot be backed up by ContextIndex.");
