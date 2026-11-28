@@ -117,7 +117,13 @@ public static class DependencyInjection
         services.AddHttpClient(Cloud.CloudClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
         services.AddScoped<Cloud.CloudService>();
+        // Part downloads of the cloud's download manager: presigned storage links (HTTPS, no redirects); the manager sets its own time limits.
+        services.AddSingleton<Cloud.CloudDownloadManager>();
+        services.AddHttpClient(Cloud.CloudDownloadManager.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
         if (host == ContextIndexHostKind.Web && options.Commerce.Enabled) services.AddHostedService<Cloud.CloudBackgroundService>();
+        // The notification type plugin.new (ContextIndex Cloud) is listed in the settings only with the release switch on.
+        services.AddSingleton(new ContextIndex.Modules.Notifications.NotificationTypeAvailability(options.Commerce.Enabled));
         services.AddSingleton<PluginLicenseMonitor>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
         services.AddScoped<PluginPackageInstaller>();

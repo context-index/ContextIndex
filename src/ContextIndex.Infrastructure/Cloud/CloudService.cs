@@ -29,7 +29,7 @@ namespace ContextIndex.Infrastructure.Cloud;
 /// (<c>cloud.*</c> feature keys: counts only). With the release switch off every call is refused (<see cref="CloudUnavailableException"/>) and
 /// no request is made.
 /// </summary>
-public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store, CloudClient client, CloudConnectivity connectivity, ContextIndexOptions options,
+public sealed partial class CloudService(ContextIndexDbContext db, CloudStateStore store, CloudClient client, CloudConnectivity connectivity, ContextIndexOptions options,
     InstanceIdentity identity, PluginLicenseService licenses, ILicenseAccountProvider accounts, IServiceProvider services, IAuditLog audit,
     ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null)
 {
@@ -83,7 +83,12 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
             Max(state.LastContactAt, connectivity.LastContact), state.LastFailureAt, state.LastError, state.LastLicenseSyncAt, state.LastLicenseSyncResult,
             linkingAvailable, true, status?.TrialsOpen == true, status?.SalesOpen == true, Settings.LicenseKeys.Any(k => !string.IsNullOrWhiteSpace(k)),
             state.Linked && store.Unprotect(state.ProtectedToken) is null,
-            state.FreeLicenses.Values.OrderBy(f => f.PluginId, StringComparer.Ordinal).Select(f => FreeInfo(f, now)).ToList());
+            state.FreeLicenses.Values.OrderBy(f => f.PluginId, StringComparer.Ordinal).Select(f => FreeInfo(f, now)).ToList(),
+            state.PendingPurchase is { } purchase ? PendingInfo(purchase) : null,
+            state.CompletedPurchase is { } done
+                ? new CloudCompletedPurchase(done.PluginId, done.PluginName, done.Edition, done.Seats, done.CompletedAt, store.Unprotect(done.ProtectedLicenceKey), done.Licenses)
+                : null,
+            await SuggestedEmailAsync(state, cancellationToken), status is null || (status.AccountMode != "none" && status.PurchaseNeedsAccount));
     }
 
     private static DateTimeOffset? Max(DateTimeOffset? a, DateTimeOffset? b) => a is null ? b : b is null ? a : a > b ? a : b;
@@ -396,7 +401,8 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
             var business = p.Audience == "business";
             var prices = (p.Prices ?? []).Where(x => x.Edition is { Length: > 0 }).Select(x => new CloudStorePrice(x.Edition!, x.Name, x.Interval, x.SeatType ?? "device",
                 Math.Max(1, x.Seats), Math.Max(1, x.MaxQuantity),
-                x.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(x.Currency ?? "chf").ToLowerInvariant()] = x.Amount }, x.SaleAmounts, x.SaleEndsAt))
+                x.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(x.Currency ?? "chf").ToLowerInvariant()] = x.Amount }, x.SaleAmounts, x.SaleEndsAt,
+                Clip(x.PlanId, 100)))
                 .Where(x => !(business && x.Edition == LicenseEditions.Professional)).ToList();
             return new CloudStoreItem(p.Id!, Clip(p.Name, 200)!, Clip(p.Version, 64) ?? "", Clip(p.Description, 2000), Clip(p.Publisher, 200), HttpsOrNull(p.Url),
                 HttpsOrNull(p.StoreUrl), p.Category == "ui" ? "ui" : "feature", business ? "business" : "all", p.Licensing == "device+users" ? "device+users" : "device", retired,
@@ -660,13 +666,9 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
             throw Failure(result, "cloud");
         }
         await RecordContactAsync(result, cancellationToken);
-        var seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
-        var items = new List<CloudLicenseSyncItem>();
-        foreach (var license in result.Value!.Licenses ?? [])
-            items.Add(await ApplyLicenseAsync(scope, license, seatEmail, cancellationToken));
-        var sync = new CloudLicenseSync(now, items.Count, items.Count(i => i.Outcome == "installed"), items.Count(i => i.Outcome == "renewed"),
-            items.Count(i => i.Outcome == "unchanged"), items.Count(i => i.Outcome == "skipped"), items.Count(i => i.Outcome == "failed"), items);
-        var summary = $"received {sync.Received}, installed {sync.Installed}, renewed {sync.Renewed}, unchanged {sync.Unchanged}, skipped {sync.Skipped}, failed {sync.Failed}";
+        var sync = await ApplyLicensesAsync(scope, state, result.Value!.Licenses ?? [], cancellationToken);
+        var items = sync.Items;
+        var summary = Summary(sync);
         await store.UpdateConnectionAsync(db, "system", s => s with { LastLicenseSyncAt = now, LastLicenseSyncResult = summary }, cancellationToken);
         Count("commerce.licenses.synced");
         if (sync.Installed > 0) Count("commerce.licenses.installed");
@@ -677,6 +679,20 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
                 $"{i.LicenseId} ({string.Join(", ", i.PluginIds)}): {i.Outcome}" + (i.Message is null ? "" : " - " + i.Message)))), cancellationToken);
         return sync;
     }
+
+    /// <summary>Installs (or renews) the given licences of the account and activates their seats; the counts per outcome.</summary>
+    private async Task<CloudLicenseSync> ApplyLicensesAsync(AccessScope scope, CloudConnectionState state, IEnumerable<CloudLicense> received, CancellationToken cancellationToken)
+    {
+        var seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
+        var items = new List<CloudLicenseSyncItem>();
+        foreach (var license in received.Take(200))
+            items.Add(await ApplyLicenseAsync(scope, license, seatEmail, cancellationToken));
+        return new CloudLicenseSync(Now, items.Count, items.Count(i => i.Outcome == "installed"), items.Count(i => i.Outcome == "renewed"),
+            items.Count(i => i.Outcome == "unchanged"), items.Count(i => i.Outcome == "skipped"), items.Count(i => i.Outcome == "failed"), items);
+    }
+
+    private static string Summary(CloudLicenseSync sync) =>
+        $"received {sync.Received}, installed {sync.Installed}, renewed {sync.Renewed}, unchanged {sync.Unchanged}, skipped {sync.Skipped}, failed {sync.Failed}";
 
     private async Task<CloudLicenseSyncItem> ApplyLicenseAsync(AccessScope scope, CloudLicense license, string seatEmail, CancellationToken cancellationToken)
     {
@@ -819,7 +835,9 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
                 logger.LogInformation("Fetching the licences of the ContextIndex Cloud account failed: {Message}", ex.Message);
             }
         }
-        return new CloudMaintenance(renewed, failed, synced, statusRefreshed);
+        if (state.Linked) await ResumeDownloadsAsync(cancellationToken);
+        var newPlugins = await AnnounceNewPluginsAsync(state, now, cancellationToken);
+        return new CloudMaintenance(renewed, failed, synced, statusRefreshed, newPlugins);
     }
 
     private async Task<bool> LicenseSyncDueAsync(CloudConnectionState state, DateTimeOffset now, CancellationToken cancellationToken)
@@ -872,6 +890,13 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
         foreach (var candidate in candidates.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!.Trim()).Distinct(StringComparer.OrdinalIgnoreCase))
             if ((await accounts.MatchSeatAsync(candidate, cancellationToken)).Matched) return candidate;
         throw ValidationException.For("licenseEmail", ServiceMessages.CloudSeatEmailMissing);
+    }
+
+    /// <summary>The e-mail Checkout is prefilled with: the licence e-mail, else the first enabled administrator's (null when there is none).</summary>
+    private async Task<string?> SuggestedEmailAsync(CloudConnectionState state, CancellationToken cancellationToken)
+    {
+        try { return await SeatEmailAsync(SystemScope, state, null, cancellationToken); }
+        catch (ValidationException) { return null; }
     }
 
     private async Task<string?> ScopeEmailAsync(AccessScope scope, CancellationToken cancellationToken) =>

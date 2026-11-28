@@ -53,6 +53,10 @@ public sealed record PluginLicenseInfo(
     string? HostState = null,
     string? HostMessage = null);
 
+/// <summary>Free device moves (hardware transfers and lost-device releases) of a seat, as the license service last reported them.</summary>
+/// <param name="Remaining">Moves left in the current period (the ContextIndex Cloud allows 2 per seat per 12 months).</param>
+public sealed record SeatTransferAllowance(int Remaining, DateTimeOffset? PeriodEndsAt, DateTimeOffset ReportedAt);
+
 /// <summary>Lifecycle states shown on the administration page beyond <see cref="PluginLicenseStates"/>.</summary>
 public static class PluginLicenseLifecycle
 {
@@ -671,7 +675,37 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
             $"seat {issued.Seat} active on this machine (certificate {issued.CertificateId}, online via {result.Host}, {result.Attempts} attempt(s))" +
             (superseded.Count > 0 ? $"; replaces {string.Join(", ", superseded)}" : "") +
             (result.Value!.TransfersRemaining is { } left ? $"; {left} hardware transfer(s) left in this period" : ""), cancellationToken);
+        if (result.Value.TransfersRemaining is { } remaining)
+            await RecordTransfersAsync(payload.Subscription, new SeatTransferAllowance(remaining, result.Value.TransferPeriodEndsAt, Now), cancellationToken);
         return info;
+    }
+
+    /// <summary>ci_settings key of the free device moves the license service reported per subscription (<see cref="SeatTransferAllowance"/>).</summary>
+    public const string TransfersKey = "plugin.license.transfers";
+
+    /// <summary>The free device moves the license service last reported, per subscription (informational; the service decides).</summary>
+    public async Task<IReadOnlyDictionary<string, SeatTransferAllowance>> GetTransfersAsync(CancellationToken cancellationToken)
+    {
+        var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == TransfersKey, cancellationToken);
+        if (row is null) return new Dictionary<string, SeatTransferAllowance>(StringComparer.Ordinal);
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, SeatTransferAllowance>>(row.Value, TransferJson)
+                   ?? new Dictionary<string, SeatTransferAllowance>(StringComparer.Ordinal);
+        }
+        catch (System.Text.Json.JsonException) { return new Dictionary<string, SeatTransferAllowance>(StringComparer.Ordinal); }
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions TransferJson = new(System.Text.Json.JsonSerializerDefaults.Web);
+
+    private async Task RecordTransfersAsync(string subscription, SeatTransferAllowance allowance, CancellationToken cancellationToken)
+    {
+        var all = new Dictionary<string, SeatTransferAllowance>(await GetTransfersAsync(cancellationToken), StringComparer.Ordinal) { [subscription] = allowance };
+        var text = System.Text.Json.JsonSerializer.Serialize(all.OrderByDescending(a => a.Value.ReportedAt).Take(200).ToDictionary(a => a.Key, a => a.Value), TransferJson);
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == TransfersKey, cancellationToken);
+        if (row is null) db.Settings.Add(new ContextIndex.Core.Settings.SettingEntry { Key = TransfersKey, Value = text, UpdatedBy = "system" });
+        else row.Value = text;
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>The message of a failed online activation (localized by the UI through <see cref="ServiceMessages"/>).</summary>

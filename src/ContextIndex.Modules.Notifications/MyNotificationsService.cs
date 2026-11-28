@@ -24,7 +24,8 @@ public sealed class MyNotificationsService(
     NotificationTestSender tester,
     TelegramVerification telegram,
     IAuditLog audit,
-    TimeProvider time)
+    TimeProvider time,
+    NotificationTypeAvailability? availability = null)
 {
     public static readonly IReadOnlyList<string> Languages = ["en", "de", "ar", "tr", "fr", "es", "it", "pt", "el"];
 
@@ -59,7 +60,7 @@ public sealed class MyNotificationsService(
                 _ => true,
             },
             settings.ChannelPolicyFor(channel).MinSeverity)).ToList();
-        var rows = NotificationCatalog.All
+        var rows = NotificationCatalog.Offered(availability)
             .Select(settings.TypePolicyFor)
             .Where(policy => SubscriptionResolver.CanSubscribe(policy, recipient))
             .Select(policy => new SubscriptionRow(policy.Type.Id, policy.Type.Group, policy.Type.TypicalSeverity.ToId(), policy.Type.Scope,

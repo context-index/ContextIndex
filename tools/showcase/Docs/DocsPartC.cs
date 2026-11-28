@@ -135,6 +135,15 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail(area, ex); }
             shots.Save();
         }
+        // The paid side of the ContextIndex Cloud (purchase, subscriptions, refunds, downloads): a host of its own (DocsPartC.CloudCommerce.cs;
+        // CONTEXTINDEX_DOCS_AREAS=cloud-commerce runs only this host).
+        if (Area("cloud-commerce") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var onlyVariants
+            && (onlyVariants is null || onlyVariants.Contains("cloud-commerce", StringComparison.Ordinal)))
+        {
+            try { await CaptureCloudCommerceAsync(browser); }
+            catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail("cloud-commerce", ex); }
+            shots.Save();
+        }
         if (failures.Count > 0)
         {
             log($"  {failures.Count} capture(s) failed:");

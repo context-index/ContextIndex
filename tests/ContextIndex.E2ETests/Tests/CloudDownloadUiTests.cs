@@ -1,0 +1,65 @@
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Tests.Shared;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>A cloud with a plugin that has an index bundle to download.</summary>
+public sealed class CloudDownloadServerFixture : CloudServerFixtureBase
+{
+    protected override void Configure(FakeCloud cloud)
+    {
+        cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 3));
+        cloud.Artifacts.Add(new FakeCloud.Artifact("art_bundle", "contextindex.npu-acceleration", "index-bundle", "2026.11",
+            System.Security.Cryptography.RandomNumberGenerator.GetBytes(3_000), 1_000));
+    }
+}
+
+/// <summary>
+/// The download manager in the browser: after linking, a store plugin lists its downloads, a download runs in the background (parts verified)
+/// and the list shows it as completed; the quota with the download-credit packs; the section renders right to left (Arabic) without sideways scrolling.
+/// </summary>
+public sealed class CloudDownloadUiTests(CloudDownloadServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<CloudDownloadServerFixture>(fixture, playwright), IClassFixture<CloudDownloadServerFixture>
+{
+    [Fact]
+    public async Task An_administrator_downloads_an_index_bundle_and_sees_the_quota()
+    {
+        await GotoAsync("/admin/plugins");
+        var cloud = Page.Locator("[data-ui-id='admin.plugins.cloud']");
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.link']").ClickAsync();
+        await Expect(cloud.GetByTestId("plugin-cloud-user-code")).ToHaveTextAsync("BCDF-GHJK");
+        Fixture.Cloud.ApproveLink();
+        await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Linked to", new() { Timeout = 15_000 });
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.refresh']").ClickAsync();
+
+        // The plugin's downloads: the bundle with its kind and size.
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.downloads'][data-ui-key='contextindex.npu-acceleration']").ClickAsync();
+        var dialog = Page.GetByTestId("plugin-cloud-artifacts-dialog");
+        var artifact = dialog.Locator("[data-ui-id='admin.plugins.cloud.artifacts.entry'][data-ui-key='art_bundle']");
+        await Expect(artifact).ToContainTextAsync("Index bundle");
+        await artifact.Locator("[data-ui-id='admin.plugins.cloud.artifacts.download']").ClickAsync();
+
+        // The download runs in the background and ends completed; the quota shows what was used and the credit packs.
+        var entry = cloud.Locator("[data-ui-id='admin.plugins.cloud.downloads.entry']").First;
+        await Expect(entry.GetByTestId("plugin-cloud-download-status")).ToHaveTextAsync("Completed", new() { Timeout = 20_000 });
+        await Expect(entry).ToContainTextAsync("part 3 of 3");
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.downloads.quota']").ClickAsync();
+        await Expect(cloud.GetByTestId("plugin-cloud-quota")).ToContainTextAsync("Download quota:");
+        await Expect(cloud.GetByTestId("plugin-cloud-topup")).ToContainTextAsync("CHF 5.00 · USD 5.50");
+        Assert.Equal(1, Fixture.Cloud.SessionsCreated);
+
+        // Right to left: no sideways scrolling, the entry is still there.
+        await SwitchLanguageAsync("ar");
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.downloads.entry']")).ToHaveCountAsync(1);
+        var overflow = await Page.EvaluateAsync<double>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
+        Assert.True(overflow <= 1, $"The page scrolls sideways by {overflow} px in Arabic.");
+        await SwitchLanguageAsync("en");
+
+        // Removing the finished download.
+        await entry.Locator("[data-ui-id='admin.plugins.cloud.downloads.remove']").ClickAsync();
+        await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.downloads.entry']")).ToHaveCountAsync(0);
+    }
+}

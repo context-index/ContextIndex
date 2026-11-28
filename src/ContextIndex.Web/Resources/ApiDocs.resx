@@ -1366,4 +1366,25 @@ server and answered with a generic **500**.</value></data>
   <data name="The_first_line_is_68e68b6a" xml:space="preserve"><value>The first line is the header (format contextindex.plugin-data, version 1, pluginId, projectId, exportedAt, entries); every further line is one entry with its metadata and its value: json for JSON values, base64 for binary values.</value></data>
   <data name="Works_whatever_the_plugin_0431056b" xml:space="preserve"><value>Works whatever the plugin's licence says and whether the plugin is installed. Returns the number of entries and bytes removed.</value></data>
   <data name="writable_is_false_while_d41f3b62" xml:space="preserve"><value>writable is false while the plugin's licence is not usable (readOnlyReason says why): the data stays readable, exportable and deletable.</value></data>
+  <data name="Business_with_three_device_f9a136dc" xml:space="preserve"><value>Business with three device seats, prefilled e-mail</value></data>
+  <data name="Buy_a_plugin_Business_e6cb46c5" xml:space="preserve"><value>Buy a plugin: Business (default) or Professional, seats, user seats, currency; returns the Stripe Checkout address to open in the browser.</value></data>
+  <data name="Cancel_a_download_or_e7133e84" xml:space="preserve"><value>Cancel a download or remove a finished one from the list; its files are deleted.</value></data>
+  <data name="Check_once_whether_the_62c7ebeb" xml:space="preserve"><value>Check once whether the purchase was paid (respects the cloud's interval); when it was, the licences are installed and the licence key is returned once.</value></data>
+  <data name="Forget_the_purchase_in_92058747" xml:space="preserve"><value>Forget the purchase in progress and dismiss the licence key of the last purchase.</value></data>
+  <data name="Install_a_downloaded_plugin_7f080846" xml:space="preserve"><value>Install a downloaded plugin package (the same signature, policy and licence checks as an upload).</value></data>
+  <data name="Licence_key_and_the_809b466c" xml:space="preserve"><value>Licence key and the e-mail used at checkout</value></data>
+  <data name="Link_this_installation_again_206bebac" xml:space="preserve"><value>Link this installation again with a licence key and the e-mail used at checkout, and install the account's licences.</value></data>
+  <data name="Normally_the_request_is_b5c69b0f" xml:space="preserve"><value>Normally the request is pending review and the plugin keeps working until the licence is revoked; with automatic refunds on, a request inside the window is refunded at once and the licence is removed.</value></data>
+  <data name="Parts_resume_with_HTTP_2be651e3" xml:space="preserve"><value>Parts resume with HTTP Range after an interruption or a restart; expired links are renewed without a new charge. A used-up quota answers 400 with the needed and the remaining bytes (see GET /api/v1/admin/cloud/downloads/quota for the credit packs).</value></data>
+  <data name="Professional_one_person_one_dda4939f" xml:space="preserve"><value>Professional (one person, one seat) in CHF</value></data>
+  <data name="Request_a_refund_of_240c0d3a" xml:space="preserve"><value>Request a refund of the plugin's subscription (voluntary window of 3 days after the first payment; every request is reviewed).</value></data>
+  <data name="Start_a_download_the_671f892e" xml:space="preserve"><value>Start a download: the session is charged once (quota, then download credit); the parts are downloaded in the background and verified.</value></data>
+  <data name="The_download_quota_of_49051db7" xml:space="preserve"><value>The download quota of each subscription in this billing cycle and the account's download credit, with the credit packs to buy.</value></data>
+  <data name="The_downloads_of_a_5bbf5a2b" xml:space="preserve"><value>The downloads of a plugin: its package of exactly this ContextIndex version, index bundles, models and other files.</value></data>
+  <data name="The_downloads_of_this_05eebccf" xml:space="preserve"><value>The downloads of this server with their progress (running, interrupted, completed, failed).</value></data>
+  <data name="The_paid_subscriptions_of_35859741" xml:space="preserve"><value>The paid subscriptions of this server: the licence with its grace period, the free device moves left and the refund window and state.</value></data>
+  <data name="The_plugin_package_of_13bc0d8e" xml:space="preserve"><value>The plugin package of this version</value></data>
+  <data name="With_a_reason_for_5f729c3b" xml:space="preserve"><value>With a reason for the reviewer</value></data>
+  <data name="email_is_the_licence_a697cef0" xml:space="preserve"><value>email is the licence e-mail Checkout is prefilled with; emailConfirmed must be true. In accounts mode the installation must be linked first. deviceAlreadyLicensed in the answer: this device already holds a seat of the plugin, the new seat is for another device. Then poll POST /api/v1/admin/cloud/purchase/poll.</value></data>
+  <data name="kind_plugin_package_index_6b9f8bea" xml:space="preserve"><value>kind: plugin-package, index-bundle, model or other (optional).</value></data>
 </root>

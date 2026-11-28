@@ -6286,6 +6286,9 @@
   <data name="NtfType_plugin_license_problem" xml:space="preserve"><value>Plugin license problem</value></data>
   <data name="NtfTitle_plugin_license_problem" xml:space="preserve"><value>License problem of {0}: {1}</value></data>
   <data name="NtfBody_plugin_license_problem" xml:space="preserve"><value>{2} Licensed functions may be disabled; existing data is kept.</value></data>
+  <data name="NtfType_plugin_new" xml:space="preserve"><value>New plugin in the store</value></data>
+  <data name="NtfTitle_plugin_new" xml:space="preserve"><value>New in the store: {0}</value></data>
+  <data name="NtfBody_plugin_new" xml:space="preserve"><value>{0} is now available in the ContextIndex Cloud store. {1}</value></data>
   <data name="PluginActivationInternetRequired" xml:space="preserve"><value>Installing and activating this plugin requires an internet connection for activation; reserved seats can only be claimed online.</value></data>
   <data name="PluginLicenseState_hardware-changed" xml:space="preserve"><value>Hardware changed</value></data>
   <data name="PluginSeatHardware" xml:space="preserve"><value>Hardware binding: {0} of the bound components must match · this machine: {1}</value></data>
@@ -7048,4 +7051,93 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Quota saved.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>What plugins stored in their data store, per plugin or entry by entry (read-only).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>A plugin's stored entries with their values, in pages (read-only, audited).</value></data>
+  <data name="CloudRecover" xml:space="preserve"><value>Recover with a licence key</value></data>
+  <data name="CloudRecoverTitle" xml:space="preserve"><value>Link again with a licence key</value></data>
+  <data name="CloudRecoverText" xml:space="preserve"><value>Reinstalled the server? Enter the licence key from the purchase (it is also on the receipts) and the e-mail used at checkout. The server is linked to that account again and its licences are installed.</value></data>
+  <data name="CloudLicenceKey" xml:space="preserve"><value>Licence key</value></data>
+  <data name="CloudCheckoutEmail" xml:space="preserve"><value>E-mail used at checkout</value></data>
+  <data name="CloudRecoveredToast" xml:space="preserve"><value>Linked again; {0} licence(s) installed.</value></data>
+  <data name="CloudBuy" xml:space="preserve"><value>Buy</value></data>
+  <data name="CloudBuyTitle" xml:space="preserve"><value>Buy {0}</value></data>
+  <data name="CloudEdition" xml:space="preserve"><value>Edition</value></data>
+  <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: for companies, with several device seats; the tax ID and the company name are entered at checkout.</value></data>
+  <data name="CloudEditionProfessionalText" xml:space="preserve"><value>Professional: for one person who works commercially, with one seat.</value></data>
+  <data name="CloudSeats" xml:space="preserve"><value>Device seats</value></data>
+  <data name="CloudUserSeats" xml:space="preserve"><value>Users</value></data>
+  <data name="CloudUserSeatsHint" xml:space="preserve"><value>{0} is licensed per device and per user: the number of people who use it.</value></data>
+  <data name="CloudCurrency" xml:space="preserve"><value>Currency</value></data>
+  <data name="CloudCurrencyCheckout" xml:space="preserve"><value>Chosen at checkout</value></data>
+  <data name="CloudPurchaseTotal" xml:space="preserve"><value>Total: {0}</value></data>
+  <data name="CloudPurchaseEmail" xml:space="preserve"><value>Licence e-mail</value></data>
+  <data name="CloudPurchaseEmailHint" xml:space="preserve"><value>Checkout is prefilled with this e-mail; the licence, the receipts and the invoices go to it.</value></data>
+  <data name="CloudPurchaseEmailConfirm" xml:space="preserve"><value>This is the e-mail of the licence</value></data>
+  <data name="CloudDeviceAlreadyLicensed" xml:space="preserve"><value>This device already has a licence for {0}: a new seat is for another device.</value></data>
+  <data name="CloudCheckout" xml:space="preserve"><value>Continue to checkout</value></data>
+  <data name="CloudPurchasePending" xml:space="preserve"><value>Waiting for the payment of {0} ({1}, {2} device seat(s)) until {3}. Complete it in the checkout; this page notices it within seconds.</value></data>
+  <data name="CloudOpenCheckout" xml:space="preserve"><value>Open checkout</value></data>
+  <data name="CloudPurchaseCompleted" xml:space="preserve"><value>{0} ({1}) was paid on {2}; the licences are installed.</value></data>
+  <data name="CloudLicenceKeyKeep" xml:space="preserve"><value>Keep this licence key: it links a reinstalled server again. It is also on the receipts and invoices.</value></data>
+  <data name="CloudPurchasePaidToast" xml:space="preserve"><value>{0} is paid; the licences are installed.</value></data>
+  <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>Paid plugins need a ContextIndex Cloud account: link this installation to an account first.</value></data>
+  <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>Purchases are not available.</value></data>
+  <data name="Svc_CloudNotForSale" xml:space="preserve"><value>{0} is not for sale.</value></data>
+  <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} has no {1} edition for sale; choose Business or Professional.</value></data>
+  <data name="Svc_CloudPurchaseSeats" xml:space="preserve"><value>Choose between 1 and {0} device seat(s).</value></data>
+  <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>{0} is licensed per device and per user: enter the number of users (1-{1}).</value></data>
+  <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>Choose CHF or USD, or leave the currency to the checkout.</value></data>
+  <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>Enter the e-mail of the licence and confirm it: Checkout is prefilled with it, and the licence and its receipts go to it.</value></data>
+  <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>No purchase is in progress.</value></data>
+  <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>The checkout ended without a payment; start the purchase again.</value></data>
+  <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Enter the licence key and the e-mail used at checkout.</value></data>
+  <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>No licence matches this key and e-mail address.</value></data>
+  <data name="CloudSubscriptionsTitle" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="CloudSubscriptionsHint" xml:space="preserve"><value>The paid licences of this server. A licence keeps working for {0} days of grace after its end while the renewal is fetched. Refunds are a goodwill offer within {1} days of the first payment.</value></data>
+  <data name="CloudSubscriptionSeats" xml:space="preserve"><value>{0} device seat(s)</value></data>
+  <data name="CloudSubscriptionUserSeats" xml:space="preserve"><value>{0} user seat(s)</value></data>
+  <data name="CloudSubscriptionUntil" xml:space="preserve"><value>Valid until {0}, with grace until {1}</value></data>
+  <data name="CloudSubscriptionInGrace" xml:space="preserve"><value>Grace period until {0}: the renewal has not arrived yet</value></data>
+  <data name="CloudFreeMoves" xml:space="preserve"><value>This device can be moved {0} more time(s) for free (period ends {1}).</value></data>
+  <data name="CloudRefund" xml:space="preserve"><value>Request a refund</value></data>
+  <data name="CloudRefundTitle" xml:space="preserve"><value>Request a refund for {0}</value></data>
+  <data name="CloudRefundText" xml:space="preserve"><value>Refunds are a goodwill offer within {0} days of the first payment: you waived the statutory withdrawal right at checkout. Every request is reviewed and answered by e-mail. The plugin keeps working until the licence is revoked.</value></data>
+  <data name="CloudRefundWindow" xml:space="preserve"><value>Refund window until {0}</value></data>
+  <data name="CloudRefundReason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="CloudRefundPending" xml:space="preserve"><value>Refund requested on {0}: being reviewed</value></data>
+  <data name="CloudRefundRefunded" xml:space="preserve"><value>Refunded on {0}</value></data>
+  <data name="CloudRefundSentToast" xml:space="preserve"><value>Your refund request is being reviewed; we answer by e-mail.</value></data>
+  <data name="CloudRefundDoneToast" xml:space="preserve"><value>Refunded; the licence of {0} was removed.</value></data>
+  <data name="Svc_CloudRefundNotPaid" xml:space="preserve"><value>{0} has no paid ContextIndex Cloud licence on this server to refund.</value></data>
+  <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>No refund is available for this subscription.</value></data>
+  <data name="Svc_CloudRefundAlreadyRequested" xml:space="preserve"><value>A refund was already requested for this subscription; the answer comes by e-mail.</value></data>
+  <data name="CloudDownloadsTitle" xml:space="preserve"><value>Downloads</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>This server downloads the packages, index bundles and models of the linked account directly from the storage, part by part, and verifies every part. An interrupted download resumes while the server is online. The quota of a billing cycle does not roll over; download credit does not expire.</value></data>
+  <data name="CloudQuotaCheck" xml:space="preserve"><value>Check the quota</value></data>
+  <data name="CloudQuotaLine" xml:space="preserve"><value>Download quota: {0} of {1} used in this billing cycle (until {2}); download credit left: {3}.</value></data>
+  <data name="CloudBuyCredit" xml:space="preserve"><value>Buy more download credit:</value></data>
+  <data name="CloudArtifactsTitle" xml:space="preserve"><value>Downloads of {0}</value></data>
+  <data name="CloudArtifactsNone" xml:space="preserve"><value>No downloads for this version.</value></data>
+  <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Plugin package</value></data>
+  <data name="CloudDownloadKind_index-bundle" xml:space="preserve"><value>Index bundle</value></data>
+  <data name="CloudDownloadKind_model" xml:space="preserve"><value>Model</value></data>
+  <data name="CloudDownloadKind_other" xml:space="preserve"><value>Other file</value></data>
+  <data name="CloudDownloadStatus_running" xml:space="preserve"><value>Downloading</value></data>
+  <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Interrupted: resumes while online</value></data>
+  <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} of {1} · part {2} of {3}</value></data>
+  <data name="CloudDownloadInstall" xml:space="preserve"><value>Install</value></data>
+  <data name="CloudDownloadInstalledToast" xml:space="preserve"><value>The plugin package was installed.</value></data>
+  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>Download of {0} started.</value></data>
+  <data name="Svc_CloudDownloadKindInvalid" xml:space="preserve"><value>The kind of download is plugin-package, index-bundle, model or other.</value></data>
+  <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>The ContextIndex Cloud does not know this download.</value></data>
+  <data name="Svc_CloudDownloadQuotaExceeded" xml:space="preserve"><value>The download quota is used up: {0} bytes are needed, {1} bytes are left. Buy more download credit (it does not expire) or wait for the next billing cycle ({2}).</value></data>
+  <data name="Svc_CloudDownloadNotEntitled" xml:space="preserve"><value>No licence of the linked account includes this download.</value></data>
+  <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>This download is for ContextIndex {0}, not for this version {1}.</value></data>
+  <data name="Svc_CloudDownloadSessionExpired" xml:space="preserve"><value>The download session expired (after 72 hours); start the download again (it is charged again).</value></data>
+  <data name="Svc_CloudDownloadChecksum" xml:space="preserve"><value>Part {0} of the download does not match its checksum, also after downloading it again.</value></data>
+  <data name="Svc_CloudDownloadInterrupted" xml:space="preserve"><value>The download was interrupted ({0}); it resumes with the next check while the server is online.</value></data>
+  <data name="Svc_CloudDownloadNotFound" xml:space="preserve"><value>There is no download {0}.</value></data>
+  <data name="Svc_CloudDownloadNotFinished" xml:space="preserve"><value>The download is not finished yet.</value></data>
+  <data name="Svc_CloudDownloadNotPackage" xml:space="preserve"><value>Only a downloaded plugin package can be installed.</value></data>
 </root>
