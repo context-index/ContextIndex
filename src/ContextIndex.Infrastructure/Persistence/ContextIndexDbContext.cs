@@ -48,6 +48,9 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<PluginPublisherKey> PluginPublisherKeys => Set<PluginPublisherKey>();
     public DbSet<PluginLicenseFile> PluginLicenses => Set<PluginLicenseFile>();
     public DbSet<PluginProtectedEntry> PluginProtectedValues => Set<PluginProtectedEntry>();
+    public DbSet<Plugins.Data.PluginDataRecord> PluginData => Set<Plugins.Data.PluginDataRecord>();
+    public DbSet<Plugins.Data.PluginDataQuota> PluginDataQuotas => Set<Plugins.Data.PluginDataQuota>();
+    public DbSet<Plugins.Data.PluginDataCollection> PluginDataCollections => Set<Plugins.Data.PluginDataCollection>();
     public DbSet<MetricSample> MetricSamples => Set<MetricSample>();
     public DbSet<RequestMetric> RequestMetrics => Set<RequestMetric>();
     public DbSet<MonitoringNotification> Notifications => Set<MonitoringNotification>();
@@ -631,6 +634,40 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(v => v.PluginId).HasMaxLength(100);
             e.Property(v => v.Key).HasMaxLength(64);
             e.Property(v => v.Value).IsRequired();
+        });
+        builder.Entity<Plugins.Data.PluginDataRecord>(e =>
+        {
+            e.ToTable("ci_plugin_data");
+            e.HasKey(d => d.Id);
+            e.Property(d => d.PluginId).HasMaxLength(100).IsRequired();
+            e.Property(d => d.ProjectId).HasMaxLength(63).IsRequired();
+            e.Property(d => d.Collection).HasMaxLength(64).IsRequired();
+            e.Property(d => d.Key).HasMaxLength(256).IsRequired();
+            e.Property(d => d.Kind).HasMaxLength(8).IsRequired();
+            e.Property(d => d.ContentType).HasMaxLength(100);
+            e.Property(d => d.Value).IsRequired();
+            e.Property(d => d.Sha256).HasMaxLength(64).IsRequired();
+            e.Property(d => d.Version).IsConcurrencyToken();
+            e.Property(d => d.Tags).HasMaxLength(1100).IsRequired();
+            e.Property(d => d.CreatedBy).HasMaxLength(256).IsRequired();
+            e.Property(d => d.UpdatedBy).HasMaxLength(256).IsRequired();
+            e.HasIndex(d => new { d.PluginId, d.ProjectId, d.Collection, d.Key }).IsUnique();
+            e.HasIndex(d => d.ProjectId);
+            e.HasIndex(d => d.ExpiresAt);
+        });
+        builder.Entity<Plugins.Data.PluginDataQuota>(e =>
+        {
+            e.ToTable("ci_plugin_data_quotas");
+            e.HasKey(q => q.PluginId);
+            e.Property(q => q.PluginId).HasMaxLength(100);
+            e.Property(q => q.UpdatedBy).HasMaxLength(256).IsRequired();
+        });
+        builder.Entity<Plugins.Data.PluginDataCollection>(e =>
+        {
+            e.ToTable("ci_plugin_data_collections");
+            e.HasKey(c => new { c.PluginId, c.Collection });
+            e.Property(c => c.PluginId).HasMaxLength(100);
+            e.Property(c => c.Collection).HasMaxLength(64);
         });
         UsageDbFunctionTranslations.Register(builder, IsSqlite);
     }

@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126221636_LargeFileLimits";
+    public override string LastMigrationId => "20261127231956_PluginDataStore";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -613,6 +613,144 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Key");
 
                 b.ToTable("ci_settings");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.Data.PluginDataCollection", b =>
+            {
+                b.Property<string>("PluginId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Collection")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<long>("TimeToLiveSeconds")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("PluginId", "Collection");
+
+                b.ToTable("ci_plugin_data_collections");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.Data.PluginDataQuota", b =>
+            {
+                b.Property<string>("PluginId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<long?>("MaxBytes")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("MaxEntries")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.HasKey("PluginId");
+
+                b.ToTable("ci_plugin_data_quotas");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.Data.PluginDataRecord", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Collection")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("ContentType")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<DateTimeOffset?>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Key")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)");
+
+                b.Property<string>("PluginId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("ProjectId")
+                    .IsRequired()
+                    .HasMaxLength(63)
+                    .HasColumnType("character varying(63)");
+
+                b.Property<string>("Sha256")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<long>("Size")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Tags")
+                    .IsRequired()
+                    .HasMaxLength(1100)
+                    .HasColumnType("character varying(1100)");
+
+                b.Property<long?>("TimeToLiveSeconds")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<byte[]>("Value")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<long>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpiresAt");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("PluginId", "ProjectId", "Collection", "Key")
+                    .IsUnique();
+
+                b.ToTable("ci_plugin_data");
             });
 
         modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginApproval", b =>

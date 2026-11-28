@@ -122,6 +122,10 @@ public static class DependencyInjection
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
         services.AddScoped<PluginPackageInstaller>();
         services.AddScoped<PluginAdministrationService>();
+        // The plugin data store (plugin API 1.6): entries per plugin and project, quota, retention cleanup, export and delete.
+        services.AddSingleton<Plugins.Data.PluginDataService>();
+        services.AddScoped<ContextIndex.Modules.Projects.IProjectDeletionParticipant, Plugins.Data.PluginDataProjectCleanup>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<Plugins.Data.PluginDataRetentionService>();
         // Generic extension points of plugin API 1.3: selections, licence gate and the core defaults.
         services.AddContextIndexExtensionPoints(host);
         if (host == ContextIndexHostKind.Web) services.AddHostedService<PluginAuditFlushService>();

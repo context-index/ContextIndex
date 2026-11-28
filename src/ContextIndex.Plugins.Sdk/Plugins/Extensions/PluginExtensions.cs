@@ -33,8 +33,15 @@ public static class PluginApiRevisions
     /// </summary>
     public const int Attachments = 5;
 
+    /// <summary>
+    /// 1.6: the plugin data store of the host services (<see cref="IPluginHost.DataStore"/>, <see cref="IPluginDataStore"/>): versioned entries per
+    /// plugin and per project with quota, retention, export and audit. It needs no capability; a plugin that uses it declares 1.6 (an older host
+    /// throws <see cref="NotSupportedException"/>). Other 1.6 contracts ship in the same revision.
+    /// </summary>
+    public const int DataStore = 6;
+
     /// <summary>The newest revision this SDK offers.</summary>
-    public const int Current = Attachments;
+    public const int Current = DataStore;
 }
 
 /// <summary>
