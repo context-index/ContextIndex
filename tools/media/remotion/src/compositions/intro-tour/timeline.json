@@ -1,0 +1,386 @@
+{
+  "fps": 30,
+  "overlap": 20,
+  "totalFrames": 3735,
+  "silent": false,
+  "scenes": [
+    {
+      "id": "opening",
+      "line": "open",
+      "from": 0,
+      "duration": 278,
+      "pace": 2.6,
+      "voice": [
+        30,
+        238
+      ],
+      "pauses": [
+        [
+          79,
+          96
+        ],
+        [
+          173,
+          182
+        ]
+      ]
+    },
+    {
+      "id": "projects",
+      "line": "projects",
+      "from": 258,
+      "duration": 493,
+      "pace": 2.6,
+      "voice": [
+        16,
+        467
+      ],
+      "pauses": [
+        [
+          65,
+          80
+        ],
+        [
+          150,
+          158
+        ],
+        [
+          198,
+          219
+        ],
+        [
+          242,
+          253
+        ],
+        [
+          314,
+          340
+        ],
+        [
+          418,
+          428
+        ]
+      ]
+    },
+    {
+      "id": "indexing",
+      "line": "indexing",
+      "from": 731,
+      "duration": 267,
+      "pace": 2.027,
+      "voice": [
+        16,
+        241
+      ],
+      "pauses": [
+        [
+          122,
+          145
+        ]
+      ]
+    },
+    {
+      "id": "overview",
+      "line": "overview",
+      "from": 978,
+      "duration": 249,
+      "pace": 1.864,
+      "voice": [
+        16,
+        223
+      ],
+      "pauses": [
+        [
+          87,
+          108
+        ],
+        [
+          139,
+          148
+        ],
+        [
+          175,
+          183
+        ]
+      ]
+    },
+    {
+      "id": "search",
+      "line": "search",
+      "from": 1207,
+      "duration": 409,
+      "pace": 2.6,
+      "voice": [
+        16,
+        382
+      ],
+      "pauses": [
+        [
+          113,
+          125
+        ],
+        [
+          188,
+          212
+        ],
+        [
+          294,
+          303
+        ]
+      ]
+    },
+    {
+      "id": "graph",
+      "line": "graph",
+      "from": 1596,
+      "duration": 469,
+      "pace": 2.6,
+      "voice": [
+        16,
+        443
+      ],
+      "pauses": [
+        [
+          51,
+          62
+        ],
+        [
+          128,
+          146
+        ],
+        [
+          237,
+          243
+        ],
+        [
+          272,
+          302
+        ],
+        [
+          364,
+          368
+        ],
+        [
+          408,
+          423
+        ]
+      ]
+    },
+    {
+      "id": "impact",
+      "line": "impact",
+      "from": 2045,
+      "duration": 270,
+      "pace": 2.26,
+      "voice": [
+        16,
+        243
+      ],
+      "pauses": [
+        [
+          55,
+          67
+        ],
+        [
+          139,
+          145
+        ],
+        [
+          195,
+          205
+        ]
+      ]
+    },
+    {
+      "id": "chat",
+      "line": "chat",
+      "from": 2295,
+      "duration": 263,
+      "pace": 1.564,
+      "voice": [
+        16,
+        237
+      ],
+      "pauses": [
+        [
+          100,
+          117
+        ]
+      ]
+    },
+    {
+      "id": "models",
+      "line": "models",
+      "from": 2538,
+      "duration": 288,
+      "pace": 2.218,
+      "voice": [
+        16,
+        262
+      ],
+      "pauses": [
+        [
+          62,
+          66
+        ],
+        [
+          138,
+          160
+        ],
+        [
+          211,
+          217
+        ]
+      ]
+    },
+    {
+      "id": "developers",
+      "line": "developers",
+      "from": 2806,
+      "duration": 501,
+      "pace": 2.6,
+      "voice": [
+        16,
+        475
+      ],
+      "pauses": [
+        [
+          82,
+          108
+        ],
+        [
+          169,
+          180
+        ],
+        [
+          222,
+          229
+        ],
+        [
+          256,
+          262
+        ],
+        [
+          321,
+          328
+        ],
+        [
+          412,
+          421
+        ]
+      ]
+    },
+    {
+      "id": "team",
+      "line": "team",
+      "from": 3287,
+      "duration": 269,
+      "pace": 2.045,
+      "voice": [
+        16,
+        248
+      ],
+      "pauses": [
+        [
+          46,
+          50
+        ],
+        [
+          183,
+          191
+        ]
+      ]
+    },
+    {
+      "id": "end",
+      "line": "close",
+      "from": 3536,
+      "duration": 199,
+      "pace": 2.6,
+      "voice": [
+        26,
+        121
+      ],
+      "pauses": [
+        [
+          58,
+          67
+        ]
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "open",
+      "text": "This is ContextIndex: a knowledge engine for your code and documentation, running entirely on your own machine.",
+      "start": 30,
+      "end": 238
+    },
+    {
+      "id": "projects",
+      "text": "Start by adding a project. Point it at folders or Git repositories, and choose what to index: source code, documentation and configuration. ContextIndex only reads your files. It never changes them.",
+      "start": 274,
+      "end": 725
+    },
+    {
+      "id": "indexing",
+      "text": "Indexing runs in the background, and you can follow every run live. After the first pass, only the files that changed are read again.",
+      "start": 747,
+      "end": 972
+    },
+    {
+      "id": "overview",
+      "text": "The overview shows all your projects at a glance: what is indexed, how fresh it is, and what needs your attention.",
+      "start": 994,
+      "end": 1201
+    },
+    {
+      "id": "search",
+      "text": "Hybrid search combines keywords and meaning in one ranking, with embeddings computed on your machine. Filter by project, kind or path, and every result points to its exact lines.",
+      "start": 1223,
+      "end": 1589
+    },
+    {
+      "id": "graph",
+      "text": "From the same sources, ContextIndex builds a knowledge graph: services, classes, endpoints and database tables, and how they connect. Every relationship carries a certainty, from verified in code to inferred.",
+      "start": 1612,
+      "end": 2039
+    },
+    {
+      "id": "impact",
+      "text": "Before you change something, impact analysis shows what may be affected, upstream and downstream, even across projects.",
+      "start": 2061,
+      "end": 2288
+    },
+    {
+      "id": "chat",
+      "text": "Switch on the AI chat to ask questions in plain language. A local model answers from your own index, and cites the files and lines it used.",
+      "start": 2311,
+      "end": 2532
+    },
+    {
+      "id": "models",
+      "text": "Chat models run locally, on your CPU or on your GPU. You choose which models to load, and nothing leaves your machine.",
+      "start": 2554,
+      "end": 2800
+    },
+    {
+      "id": "developers",
+      "text": "Your coding agent gets the same knowledge. Through the built-in MCP server, tools like Claude Code, VS Code and Cursor can search your index, and there's an HTTP API and a command-line tool as well.",
+      "start": 2822,
+      "end": 3281
+    },
+    {
+      "id": "team",
+      "text": "Use it on your own, or run a central server for your team, with sign-in, roles, project permissions, and an audit log of every change.",
+      "start": 3303,
+      "end": 3535
+    },
+    {
+      "id": "close",
+      "text": "ContextIndex. Source-available and self-hosted.",
+      "start": 3562,
+      "end": 3657
+    }
+  ]
+}
