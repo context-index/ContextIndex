@@ -87,9 +87,25 @@ public sealed record NotificationEvent
 
     public DateTimeOffset OccurredAt { get; init; } = DateTimeOffset.UtcNow;
 
+    /// <summary>
+    /// Title and body in other languages (plugin notifications, plugin API 1.6): culture → texts, used when no localized template exists
+    /// ("pt-PT" falls back to "pt", then to <see cref="Title"/> and <see cref="Body"/>).
+    /// </summary>
+    public IReadOnlyDictionary<string, NotificationText>? Translations { get; init; }
+
     /// <summary>The effective deduplication key.</summary>
     public string EffectiveDedupKey => DedupKey ?? $"{Type}|{ProjectId}|{UserId}";
+
+    /// <summary>The translated texts of a culture, or null.</summary>
+    public NotificationText? TranslationFor(string? culture)
+    {
+        if (Translations is not { Count: > 0 } texts || string.IsNullOrEmpty(culture)) return null;
+        return texts.TryGetValue(culture, out var exact) ? exact : texts.GetValueOrDefault(culture.Split('-')[0]);
+    }
 }
+
+/// <summary>A title (or name) and a body (or description) in one language.</summary>
+public sealed record NotificationText(string Title, string Body);
 
 /// <summary>
 /// Raises notification events. Publishing never throws: failures are logged, and events that cannot be stored (database

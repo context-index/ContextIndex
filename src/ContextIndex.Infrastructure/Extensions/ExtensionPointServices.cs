@@ -44,6 +44,8 @@ public static class ExtensionPointServices
         services.AddSingleton<ContextIndex.Core.Extensions.ITopBarIndicators>(sp => sp.GetRequiredService<TopBarIndicatorService>());
         services.AddSingleton<UiContributionService>();
         services.AddSingleton<ContextIndex.Core.Extensions.IUiContributions>(sp => sp.GetRequiredService<UiContributionService>());
+        services.AddSingleton<PluginNotificationTypeService>();
+        services.AddSingleton<ContextIndex.Modules.Notifications.IPluginNotificationTypeSource>(sp => sp.GetRequiredService<PluginNotificationTypeService>());
         services.AddHttpClient(PluginCatalogService.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         // Plugin packages from the catalog (release assets redirect to their storage; the package's SHA-256 from the signed catalog is verified).
@@ -57,6 +59,7 @@ public static class ExtensionPointServices
             services.AddHostedService(sp => sp.GetRequiredService<VectorSearchStartupService>());
             services.AddHostedService<SavingsMeterService>();
             services.AddHostedService<ExtensionUsageSnapshotService>();
+            services.AddHostedService<PluginNotificationTypeWatcher>();
         }
         // The token analytics records are written by every host that measures calls (the web host and the local stdio MCP server); only the
         // web host rolls them up and applies the retention.

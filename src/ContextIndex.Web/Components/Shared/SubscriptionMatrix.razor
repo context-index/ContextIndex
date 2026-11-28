@@ -2,7 +2,8 @@
 @inject IStringLocalizer<SharedResource> L
 @* The subscription matrix of My notifications: one row per event type the user may receive (grouped), one column per channel.
    Locked cells: "Required" (mandatory default channel, disabled checkbox) and "Not available to you" (channel reserved for
-   administrators, no checkbox). Pending changes override the stored value until saved. *@
+   administrators, no checkbox). A plugin's type while its plugin is not usable keeps its stored choices, disabled, with the reason
+   ("renew the licence"). Pending changes override the stored value until saved. *@
 <div class="ci-myntf">
 <div class="ci-myntf-scroll" data-testid="myntf-matrix-region" tabindex="0" role="region" aria-label="@L["NtfSubscriptions"]">
     <table class="ci-myntf-matrix" data-testid="myntf-matrix">
@@ -31,9 +32,25 @@
                 <tr class="ci-myntf-group"><th scope="rowgroup" colspan="@(1 + View.Channels.Count)">@NotificationUi.GroupName(L, group)</th></tr>
                 @foreach (var row in View.Types.Where(t => t.Group == group))
                 {
-                    var name = NotificationUi.TypeName(L, row.Type);
-                    <tr data-testid="myntf-row" data-type="@row.Type">
-                        <th scope="row">@name</th>
+                    var name = row.Name ?? NotificationUi.TypeName(L, row.Type);
+                    <tr data-testid="myntf-row" data-type="@row.Type" data-available="@(row.Available ? "true" : "false")" class="@(row.Available ? null : "ci-ntf-unavailable")">
+                        <th scope="row">
+                            <span>@name</span>
+                            @if (row.PluginId is not null)
+                            {
+                                <span class="ci-ntf-plugin ci-xs ci-muted" data-ui-id="account.notifications.subscriptions.plugin-type">@L["PluginContributedBy", row.PluginName ?? row.PluginId]</span>
+                                @if (!string.IsNullOrEmpty(row.Description))
+                                {
+                                    <span class="ci-ntf-plugin ci-xs ci-muted">@row.Description</span>
+                                }
+                            }
+                            @if (!row.Available)
+                            {
+                                <span class="ci-ntf-plugin-unavailable ci-xs" role="note" data-testid="myntf-unavailable" data-ui-id="account.notifications.subscriptions.plugin-type.unavailable">
+                                    <Icon Path="@Icons.Warning" Size="13" /> @NotificationUi.PluginUnavailableText(L, row.Unavailable, row.PluginName, row.UnavailableDetail)
+                                </span>
+                            }
+                        </th>
                         @foreach (var cell in row.Cells)
                         {
                             var key = (row.Type, cell.Channel);
@@ -45,7 +62,7 @@
                                 else
                                 {
                                     <Checkbox Value="@(Pending.TryGetValue(key, out var chosen) ? chosen : cell.Subscribed)" ValueChanged="v => OnChange.InvokeAsync((row.Type, cell.Channel, v))"
-                                              Disabled="@(cell.Lock == SubscriptionLocks.Mandatory)" HideLabel="true"
+                                              Disabled="@(cell.Lock is SubscriptionLocks.Mandatory or SubscriptionLocks.PluginUnavailable)" HideLabel="true"
                                               Label="@L["NtfSubscribeNamed", name, NotificationUi.ChannelName(L, cell.Channel)]"
                                               data-testid="@($"myntf-cell-{cell.Channel}")" />
                                     @if (cell.Lock == SubscriptionLocks.Mandatory)

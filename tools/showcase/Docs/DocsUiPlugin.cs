@@ -13,7 +13,7 @@ namespace ContextIndex.Showcase.Docs;
 /// shows ContextIndex without plugins. Everything around it (the selection, the checks, the rendering, the hide list, the theme style sheet)
 /// is the product's real code.
 /// </summary>
-public sealed class DocsUiPlugin : IUiContributionProvider
+public sealed class DocsUiPlugin : IUiContributionProvider, INotificationTypeProvider
 {
     public const string PluginId = "example.insights";
     public const string PluginName = "Example insights";
@@ -40,10 +40,10 @@ public sealed class DocsUiPlugin : IUiContributionProvider
         public IReadOnlyList<ActiveExtension<T>> ResolveAll<T>(string point) where T : class, IPluginExtension
         {
             var all = inner.ResolveAll<T>(point);
-            if (point != PluginExtensionPoints.UiContributions) return all;
+            if (point is not (PluginExtensionPoints.UiContributions or PluginExtensionPoints.NotificationTypes)) return all;
             if (Enabled && plugin is T extension)
                 all = [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(PluginId, plugin.Id), PluginId, PluginName, "1.0.0", extension)];
-            if (DocsDarkModePlugin.Enabled && darkMode is T dark)
+            if (point == PluginExtensionPoints.UiContributions && DocsDarkModePlugin.Enabled && darkMode is T dark)
                 all = [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(DocsDarkModePlugin.PluginId, darkMode.Id), DocsDarkModePlugin.PluginId,
                     DocsDarkModePlugin.PluginName, "1.0.0", dark)];
             return all;
@@ -102,17 +102,36 @@ public sealed class DocsUiPlugin : IUiContributionProvider
             new UiHeading("Per project") { Key = "projects-heading" },
             new UiTable("Tokens saved per project", ["Project", "Answers", "Tokens saved"],
                 [["advanced-calculator", "2,104", "781 k"], ["my-blog", "1,377", "419 k"]]) { Key = "projects" },
-            new UiButtons([new UiButton("refresh", "Refresh") { Primary = true }]) { Key = "actions" },
+            new UiButtons([new UiButton("refresh", "Refresh") { Primary = true }, new UiButton("export-csv", "Export CSV")]) { Key = "actions" },
         ])),
     };
 
-    public Task<UiActionResult> InvokeActionAsync(UiRequest request, string actionId, CancellationToken cancellationToken) =>
-        Task.FromResult(new UiActionResult("Refreshed."));
+    public Task<UiActionResult> InvokeActionAsync(UiRequest request, string actionId, CancellationToken cancellationToken) => Task.FromResult(actionId == "export-csv"
+        // A generated file: the host checks it and hands the user a short-lived download link (plugin API 1.6).
+        ? new UiActionResult("Your export is ready.")
+        {
+            Download = UiDownload.FromBytes("token-insights-example.csv", "text/csv",
+                System.Text.Encoding.UTF8.GetBytes("project,answers,tokens_saved\r\nadvanced-calculator,2104,781000\r\nmy-blog,1377,419000\r\n")),
+        }
+        : new UiActionResult("Refreshed."));
+
+    public IReadOnlyList<PluginNotificationType> GetNotificationTypes() =>
+    [
+        new("weekly-savings", "Weekly token savings", "A summary of the tokens the index saved last week (example values).")
+        {
+            Group = PluginNotificationGroups.Plugins, AdministratorsOnly = false, DefaultChannels = [PluginNotificationChannels.InApp],
+        },
+    ];
 
     public Task<TopBarSettingsForm> GetSettingsAsync(UiRequest request, CancellationToken cancellationToken) =>
         Task.FromResult(new TopBarSettingsForm("Token insights", "How the example plugin counts the savings.",
         [
             new TopBarSettingField("period", "Period", TopBarSettingKinds.Choice, [new("7d", "Last 7 days"), new("30d", "Last 30 days")], ["7d"]),
             new TopBarSettingField("show", "Show in the top bar", TopBarSettingKinds.Choice, [new("saved", "Tokens saved"), new("none", "Nothing")], ["saved"]),
+            new TopBarSettingField("budget", "Daily budget", TopBarSettingKinds.Number, [], ["250000"], "A warning appears above this value.")
+            {
+                Min = 1000, Max = 10_000_000, Step = 1000, Unit = "tokens",
+            },
+            new TopBarSettingField("report-title", "Report title", TopBarSettingKinds.Text, [], ["Token insights"]) { MaxLength = 60 },
         ]));
 }

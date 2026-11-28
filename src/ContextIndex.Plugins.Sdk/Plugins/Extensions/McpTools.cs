@@ -79,7 +79,18 @@ public sealed record McpCaller(string? UserId, string DisplayName, string Channe
 /// The request's services of the host. Host types (for example the project service) are resolved from the host's assemblies; every call
 /// through them is checked and audited like a call from the user interface.
 /// </param>
-public sealed record McpToolCall(string ToolName, JsonElement Arguments, McpCaller Caller, IServiceProvider Services);
+public sealed record McpToolCall(string ToolName, JsonElement Arguments, McpCaller Caller, IServiceProvider Services)
+{
+    /// <summary>
+    /// The stored values of the plugin's own settings sections (extension point <c>ui-contributions</c>, plugin API 1.6), read by the host for
+    /// this call: settings contribution id → field key → values, the installation's values (<see cref="UiSettingsScopes.Global"/>) and the
+    /// caller's own (<see cref="UiSettingsScopes.User"/>), exactly as <see cref="UiRequest.Settings"/> carries them. Empty: nothing stored (the
+    /// form's defaults apply), or the caller has no user. Only this plugin's settings, of every one of its ui-contributions providers (the first
+    /// provider wins a contribution id two of them use).
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>> Settings { get; init; } =
+        new Dictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>();
+}
 
 /// <summary>The result of a tool call.</summary>
 /// <param name="Text">The text returned to the client (JSON or prose).</param>

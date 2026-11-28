@@ -51,8 +51,25 @@ public static class NotificationUi
     {
         SubscriptionLocks.Mandatory => localizer["NtfLockMandatory"],
         SubscriptionLocks.ChannelNotAllowed => localizer["NtfLockChannel"],
+        SubscriptionLocks.PluginUnavailable => localizer["NtfLockPluginUnavailable"],
         _ => "",
     };
+
+    /// <summary>
+    /// Why a plugin's notification type is not available now, for the settings ("renew the licence", "switch it on", "install it again"),
+    /// with the plugin's name and the host's detail (the licence state).
+    /// </summary>
+    public static string PluginUnavailableText(IStringLocalizer localizer, string? reason, string? pluginName, string? detail) => reason switch
+    {
+        PluginNotificationUnavailable.Licence => localizer["NtfPluginUnavailableLicence", pluginName ?? ""],
+        PluginNotificationUnavailable.NotSelected => localizer["NtfPluginUnavailableNotSelected", pluginName ?? ""],
+        PluginNotificationUnavailable.NotInstalled => localizer["NtfPluginUnavailableNotInstalled", pluginName ?? ""],
+        _ => detail ?? "",
+    };
+
+    /// <summary>The name of a type: the plugin's own name for plugin types (in the request's language), else the resource.</summary>
+    public static string TypeName(IStringLocalizer localizer, NotificationTypeDefinition type) =>
+        type.PluginId is null ? TypeName(localizer, type.Id) : type.TextFor(System.Globalization.CultureInfo.CurrentUICulture.Name).Name;
 
     /// <summary>"HH:mm" of minutes after midnight.</summary>
     public static string Time(int? minutes) => minutes is { } m ? $"{m / 60:00}:{m % 60:00}" : "";

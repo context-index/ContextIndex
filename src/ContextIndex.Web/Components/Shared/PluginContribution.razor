@@ -1,11 +1,13 @@
 @inherits AppComponentBase
 @using ContextIndex.Core.Extensions
 @using ContextIndex.Core.Plugins
+@inject IJSRuntime JS
 @* One UI contribution of a plugin (a section, a card or the body of a plugin page): its content from the host (IUiContributions.RenderAsync,
    checked and shortened), framed like the page's own sections and cards with the plugin's name, and carrying the contribution's UI id. A
    plugin that fails, is too slow or answers with something invalid shows an error card here, never a broken page (the host logs and audits
    the fallback); an exception while rendering is caught by the error boundary the same way. A contribution that is no longer available
-   (licence ended, hidden) disappears. Buttons call the plugin's action (audited). *@
+   (licence ended, hidden) disappears. Buttons call the plugin's action (audited); a file the action generated is downloaded at once through a
+   short-lived link bound to the user, and the link stays below the content for a second try. *@
 @if (!gone)
 {
     <ErrorBoundary @ref="boundary">
@@ -50,6 +52,7 @@
     private UiRenderedContribution? rendered;
     private bool gone;
     private string? busy;
+    private UiDownloadLink? download;
     private string? loadedKey;
 
     private RenderFragment Body => __builder =>
@@ -65,8 +68,20 @@
         else
         {
             <PluginContent Content="rendered.Content" UiId="@Contribution.UiId" OnAction="RunAsync" Busy="@busy" />
+            @if (download is not null)
+            {
+                <div class="ci-plugin-download" role="status" data-testid="plugin-download" data-ui-id="@(Contribution.UiId + ".download")">
+                    <Icon Path="@Icons.Download" Size="16" StrokeWidth="2" Class="ci-plugin-download-icon" />
+                    <span>@L["PluginDownloadReady"]</span>
+                    <a href="@DownloadHref" download="@download.FileName" class="ci-plugin-download-link" data-testid="plugin-download-link"><bdi>@download.FileName</bdi></a>
+                    <span class="ci-xs ci-muted">@L["PluginDownloadDetail", Ui.Bytes(download.SizeBytes), Ui.Time(download.ExpiresAt)]</span>
+                </div>
+            }
         }
     };
+
+    /// <summary>The download link of the last action's file (base-relative, so that a path base is kept).</summary>
+    private string DownloadHref => download is null ? "" : Navigation.BaseUri + download.Url.TrimStart('/');
 
     private RenderFragment Failure => __builder =>
     {
@@ -114,9 +129,16 @@
         {
             var outcome = await QueryAsync((services, scope, ct) =>
                 services.GetRequiredService<IUiContributions>().InvokeAsync(scope, new UiActionRequest(Contribution.Key, button.Id, ProjectId), ct));
-            if (outcome.Succeeded) Toast.Success(outcome.Message ?? L["Saved"]);
-            else Toast.Error(outcome.Message ?? L["PluginContributionFailed"]);
+            if (outcome.Succeeded) Toast.Success(outcome.Message ?? (outcome.Download is null ? L["Saved"] : L["PluginDownloadReady"]));
+            else Toast.Error(outcome.Message is { } message ? L.Localize(message) : L["PluginContributionFailed"]);
+            download = outcome.Download;
             await LoadAsync();
+            // The browser saves the file at once; the link above stays for a second try (and for browsers that block it).
+            if (download is not null)
+            {
+                try { await JS.InvokeVoidAsync("ci.downloadUrl", DownloadHref, download.FileName); }
+                catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException) { }
+            }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
         {

@@ -17,3 +17,6 @@
 .ci-myntf ::deep .ci-myntf-lock { display: block; font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
 .ci-myntf ::deep .ci-myntf-na { color: var(--ci-text-dim); }
 .ci-myntf ::deep .ci-myntf-matrix td .ci-field { margin: 0; justify-content: center; }
+.ci-myntf ::deep .ci-ntf-plugin { display: block; font-weight: 400; }
+.ci-myntf ::deep .ci-ntf-plugin-unavailable { display: flex; align-items: center; gap: var(--ci-space-1); margin-block-start: var(--ci-space-1); font-weight: 400; color: var(--ci-warning-text); }
+.ci-myntf ::deep .ci-ntf-unavailable > th > span:first-child { color: var(--ci-text-muted); }

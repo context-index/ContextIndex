@@ -86,6 +86,79 @@ public sealed class NotificationUiTests : IAsyncDisposable
         Assert.True(All(cut, "[data-testid=myntf-row]")[1].QuerySelector("input[data-testid=myntf-cell-email]")!.HasAttribute("checked"));
     }
 
+    private static SubscriptionRow PluginRow(bool available) =>
+        new("plugins.acme.insights.weekly-savings", NotificationGroups.Plugins, "info", NotificationCatalog.ScopeSystem,
+        [
+            new SubscriptionCell(NotificationChannels.InApp, true, true, available ? null : SubscriptionLocks.PluginUnavailable),
+            new SubscriptionCell(NotificationChannels.Email, false, false, available ? null : SubscriptionLocks.PluginUnavailable),
+            new SubscriptionCell(NotificationChannels.Telegram, false, false, SubscriptionLocks.ChannelNotAllowed),
+            new SubscriptionCell(NotificationChannels.Webhook, false, false, SubscriptionLocks.ChannelNotAllowed),
+        ])
+        {
+            PluginId = "acme.insights", PluginName = "Acme insights", Name = "Weekly token savings", Description = "A summary every Monday.",
+            Available = available, Unavailable = available ? null : PluginNotificationUnavailable.Licence,
+            UnavailableDetail = available ? null : "The plugin's licence is expired.",
+        };
+
+    [Fact]
+    public void A_plugin_type_shows_its_name_and_plugin_and_while_unavailable_the_reason_with_the_stored_choices_disabled()
+    {
+        var usable = context.Render<SubscriptionMatrix>(p => p.Add(c => c.View, View() with { Types = [.. View().Types, PluginRow(true)] }));
+        var row = One(usable, "[data-testid=myntf-row][data-type='plugins.acme.insights.weekly-savings']");
+        Assert.Contains("Weekly token savings", row.TextContent, StringComparison.Ordinal);
+        Assert.Contains("From the plugin Acme insights", row.TextContent, StringComparison.Ordinal);
+        Assert.Equal("Plugins", All(usable, ".ci-myntf-group th").Last().TextContent.Trim());
+        Assert.False(row.QuerySelector("input[data-testid=myntf-cell-inapp]")!.HasAttribute("disabled"));
+        Assert.Empty(All(usable, "[data-testid=myntf-unavailable]"));
+
+        var expired = context.Render<SubscriptionMatrix>(p => p.Add(c => c.View, View() with { Types = [.. View().Types, PluginRow(false)] }));
+        row = One(expired, "[data-testid=myntf-row][data-type='plugins.acme.insights.weekly-savings']");
+        Assert.Equal("false", row.GetAttribute("data-available"));
+        var reason = One(expired, "[data-testid=myntf-unavailable]");
+        Assert.Contains("the licence of Acme insights does not allow it now", reason.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Renew the licence or start a trial", reason.TextContent, StringComparison.Ordinal);
+        // The stored choice is shown, but it cannot be changed.
+        var inApp = row.QuerySelector("input[data-testid=myntf-cell-inapp]")!;
+        Assert.True(inApp.HasAttribute("checked"));
+        Assert.True(inApp.HasAttribute("disabled"));
+        Assert.True(row.QuerySelector("input[data-testid=myntf-cell-email]")!.HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void An_unavailable_plugin_type_is_explained_in_arabic_right_to_left()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        var cut = context.Render<SubscriptionMatrix>(p => p.Add(c => c.View, View() with { Types = [PluginRow(false)] }));
+        var reason = One(cut, "[data-testid=myntf-unavailable]").TextContent;
+        Assert.Contains("غير متاح", reason, StringComparison.Ordinal);
+        Assert.Contains("Acme insights", reason, StringComparison.Ordinal);
+        Assert.DoesNotContain("Not available", cut.Markup, StringComparison.Ordinal);
+        Assert.Equal("المكوّنات الإضافية", One(cut, ".ci-myntf-group th").TextContent.Trim());
+        // The plugin's own name stays as the plugin wrote it.
+        Assert.Contains("Weekly token savings", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_type_matrix_disables_an_unavailable_plugin_type_and_names_the_reason()
+    {
+        var types = new List<NotificationTypeView>
+        {
+            new("plugins.acme.insights.weekly-savings", NotificationGroups.Plugins, "info", true, true, false, [NotificationChannels.InApp], [NotificationChannels.InApp],
+                NotificationCatalog.ScopeSystem)
+            {
+                PluginId = "acme.insights", PluginName = "Acme insights", Name = "Weekly token savings", Available = false,
+                Unavailable = PluginNotificationUnavailable.NotInstalled,
+            },
+        };
+        var rows = types.ToDictionary(t => t.Id, t => new NotificationTypeRow { AdministratorsOnly = true, Channels = [NotificationChannels.InApp] });
+        var cut = context.Render<NotificationTypeMatrix>(p => p.Add(c => c.Types, types).Add(c => c.Rows, rows));
+        var row = One(cut, "[data-testid=ntf-type-row]");
+        Assert.Contains("Weekly token savings", row.TextContent, StringComparison.Ordinal);
+        Assert.Contains("the plugin Acme insights is not installed", One(cut, "[data-testid=ntf-type-unavailable]").TextContent, StringComparison.Ordinal);
+        Assert.All(row.QuerySelectorAll("input"), input => Assert.True(input.HasAttribute("disabled")));
+        Assert.Single(All(cut, ".ci-ntf-group"));
+    }
+
     [Fact]
     public void The_subscription_matrix_is_localized()
     {
@@ -108,7 +181,8 @@ public sealed class NotificationUiTests : IAsyncDisposable
         var cut = context.Render<NotificationTypeMatrix>(p => p.Add(c => c.Types, types).Add(c => c.Rows, rows));
 
         Assert.Equal(NotificationCatalog.All.Count, All(cut, "[data-testid=ntf-type-row]").Count);
-        Assert.Equal(NotificationGroups.All.Count, All(cut, ".ci-ntf-group").Count);
+        // Every group with a type (the plugins' group only with a plugin type).
+        Assert.Equal(NotificationGroups.All.Count(g => NotificationCatalog.All.Any(t => t.Group == g)), All(cut, ".ci-ntf-group").Count);
         var cpu = One(cut, $"[data-testid=ntf-type-row][data-type='{NotificationEventTypes.CpuHigh}']");
         Assert.True(cpu.QuerySelector("input[data-testid=ntf-admin-only]")!.HasAttribute("checked"));
         Assert.True(cpu.QuerySelector("input[data-testid=ntf-default-inapp]")!.HasAttribute("checked"));

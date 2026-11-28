@@ -2,7 +2,8 @@
 @using ContextIndex.Core.Extensions
 @using ContextIndex.Core.Plugins
 @* One settings section of a plugin (PluginSettingsSlot): the plugin's form with the stored values; Save sends the chosen values (the host keeps
-   only values the form offers and audits the change). A plugin that fails shows an error card instead of the form. *@
+   only values the form allows - options, numbers in their range and step, texts within their length and pattern - and audits the change).
+   A plugin that fails shows an error card instead of the form. *@
 <ErrorBoundary @ref="boundary">
     <ChildContent>
         <Section Title="@Contribution.Title" Description="@(view?.Form.Description ?? L["PluginContributedBy", Contribution.PluginName])"
@@ -21,30 +22,10 @@
                     <div class="ci-stack">
                         @foreach (var field in view.Form.Fields.Where(Visible))
                         {
-                            <div class="ci-stack-sm" data-testid="plugin-settings-field" data-ui-id="@(Contribution.UiId + ".field")" data-ui-key="@field.Key">
-                                @if (field.Kind == TopBarSettingKinds.Choice)
-                                {
-                                    <RadioCards TValue="string" Label="@field.Label" Options="@ChoiceOptions(field)" Value="@First(field)" ValueChanged="v => SetChoice(field, v)" />
-                                }
-                                else
-                                {
-                                    <fieldset class="ci-fieldset">
-                                        <legend>@field.Label</legend>
-                                        @foreach (var option in field.Options)
-                                        {
-                                            <Checkbox Label="@option.Label" Description="@option.Detail" Value="@Checked(field, option.Value)"
-                                                      ValueChanged="v => Toggle(field, option.Value, v)" data-testid="plugin-settings-option" data-ui-key="@option.Value" />
-                                        }
-                                    </fieldset>
-                                }
-                                @if (!string.IsNullOrEmpty(field.Help))
-                                {
-                                    <p class="ci-m0 ci-xs ci-muted">@field.Help</p>
-                                }
-                                @if (ErrorFor(field.Key) is { } error)
-                                {
-                                    <p class="ci-m0 ci-small ci-error-text" role="alert">@error</p>
-                                }
+                            <div class="ci-stack-sm" data-testid="plugin-settings-field" data-ui-id="@(Contribution.UiId + ".field")" data-ui-key="@field.Key"
+                                 data-kind="@field.Kind">
+                                <PluginSettingField Field="field" Values="@draft.GetValueOrDefault(field.Key)" ValuesChanged="v => draft[field.Key] = [.. v]"
+                                                    Error="@ErrorFor(field.Key)" TestIdPrefix="plugin-settings" />
                             </div>
                         }
                         @if (view.Form.Fields.Count == 0)
@@ -100,25 +81,6 @@
 
     private bool Visible(TopBarSettingField field) =>
         field.ShownWhenField is not { } other || draft.GetValueOrDefault(other)?.FirstOrDefault() == field.ShownWhenValue;
-
-    private static IReadOnlyList<UiOption<string>> ChoiceOptions(TopBarSettingField field) =>
-        field.Options.Select(o => new UiOption<string>(o.Value, o.Label, o.Detail)).ToList();
-
-    private string? First(TopBarSettingField field) => draft.GetValueOrDefault(field.Key)?.FirstOrDefault();
-
-    private bool Checked(TopBarSettingField field, string value) => draft.GetValueOrDefault(field.Key)?.Contains(value) == true;
-
-    private void SetChoice(TopBarSettingField field, string? value)
-    {
-        if (value is not null) draft[field.Key] = [value];
-    }
-
-    private void Toggle(TopBarSettingField field, string value, bool on)
-    {
-        if (!draft.TryGetValue(field.Key, out var values)) draft[field.Key] = values = [];
-        values.Remove(value);
-        if (on) values.Add(value);
-    }
 
     private async Task SaveAsync()
     {

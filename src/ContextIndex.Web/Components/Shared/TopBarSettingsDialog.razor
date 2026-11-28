@@ -2,7 +2,7 @@
 @using ContextIndex.Core.Extensions
 @using ContextIndex.Core.Plugins
 @* The settings of a plugin's figures in the top bar (extension point top-bar-indicators), as the plugin's form describes them: choices (radio
-   cards) and multiple choices (check boxes), each user's own. Saving is validated against the form and audited (top-bar.settings-changed). *@
+   cards), multiple choices (check boxes), numbers and texts (PluginSettingField), each user's own. Saving is validated against the form and audited (top-bar.settings-changed). *@
 <Dialog Open="Open" OpenChanged="OnOpenChanged" Title="@(view?.Form.Title is { Length: > 0 } title ? title : view?.DisplayName ?? L["TopBarSettingsTitle"])"
         Description="@view?.Form.Description" Icon="@Icons.Chip" TestId="top-bar-settings">
     <ChildContent>
@@ -20,34 +20,9 @@
                 @foreach (var field in view.Form.Fields.Where(Visible))
                 {
                     <div class="ci-stack-sm" data-testid="top-bar-settings-field" data-ui-id="layout.top-bar.resource-indicator.contribution.settings.field"
-                         data-ui-key="@field.Key">
-                        @if (field.Kind == TopBarSettingKinds.Choice)
-                        {
-                            <RadioCards TValue="string" Label="@field.Label" Options="@ChoiceOptions(field)" Value="@First(field)" ValueChanged="v => SetChoice(field, v)" />
-                        }
-                        else
-                        {
-                            <fieldset class="ci-fieldset">
-                                <legend>@field.Label</legend>
-                                @if (field.Options.Count == 0)
-                                {
-                                    <p class="ci-m0 ci-small ci-muted" data-testid="top-bar-settings-no-options">@L["TopBarSettingsNoOptions"]</p>
-                                }
-                                @foreach (var option in field.Options)
-                                {
-                                    <Checkbox Label="@option.Label" Description="@option.Detail" Value="@Checked(field, option.Value)"
-                                              ValueChanged="v => Toggle(field, option.Value, v)" data-testid="top-bar-settings-option" data-ui-key="@option.Value" />
-                                }
-                            </fieldset>
-                        }
-                        @if (!string.IsNullOrEmpty(field.Help))
-                        {
-                            <p class="ci-m0 ci-xs ci-muted">@field.Help</p>
-                        }
-                        @if (ErrorFor(field.Key) is { } error)
-                        {
-                            <p class="ci-m0 ci-small ci-error-text" role="alert">@error</p>
-                        }
+                         data-ui-key="@field.Key" data-kind="@field.Kind">
+                        <PluginSettingField Field="field" Values="@draft.GetValueOrDefault(field.Key)" ValuesChanged="v => draft[field.Key] = [.. v]"
+                                            Error="@ErrorFor(field.Key)" TestIdPrefix="top-bar-settings" />
                     </div>
                 }
             }
@@ -105,25 +80,6 @@
 
     private bool Visible(TopBarSettingField field) =>
         field.ShownWhenField is not { } other || draft.GetValueOrDefault(other)?.FirstOrDefault() == field.ShownWhenValue;
-
-    private static IReadOnlyList<UiOption<string>> ChoiceOptions(TopBarSettingField field) =>
-        field.Options.Select(o => new UiOption<string>(o.Value, o.Label, o.Detail)).ToList();
-
-    private string? First(TopBarSettingField field) => draft.GetValueOrDefault(field.Key)?.FirstOrDefault();
-
-    private bool Checked(TopBarSettingField field, string value) => draft.GetValueOrDefault(field.Key)?.Contains(value) == true;
-
-    private void SetChoice(TopBarSettingField field, string? value)
-    {
-        if (value is not null) draft[field.Key] = [value];
-    }
-
-    private void Toggle(TopBarSettingField field, string value, bool on)
-    {
-        if (!draft.TryGetValue(field.Key, out var values)) draft[field.Key] = values = [];
-        values.Remove(value);
-        if (on) values.Add(value);
-    }
 
     private async Task OnOpenChanged(bool value)
     {

@@ -31,7 +31,13 @@ public static class UiContributionCommands
                 ["actionId"] = c.Argument(1, "action"),
                 ["projectId"] = c.Value("project"),
             }, [CliOption.Text("project", "id", "The project of a project section.")],
-            details: "Only the buttons the content offers now (contextindex ui-contributions show <key>).");
+            details: "Only the buttons the content offers now (contextindex ui-contributions show <key>). A button that generates a file answers with " +
+                     "download.url: save the file with contextindex ui-contributions download <url> within 5 minutes.");
+        yield return new CliCommand("ui-contributions download", "<link>", "Save the file a plugin's button generated (the download link of an action).",
+            CliModes.Remote, [Output], "GET /api/v1/ui-contributions/downloads/{token}", ["ui-contribution.file-downloaded"],
+            c => DownloadAsync(c, Base + "/downloads/" + Uri.EscapeDataString(Token(c.Argument(0, "link"))), "download"),
+            Details: "The link is download.url of 'ui-contributions action' (or only its last part). It works for 5 minutes and only for the user who " +
+                     "pressed the button. Audited with the plugin, the file name, its size and its SHA-256.");
         yield return Get("ui-contributions settings", "<key>", "A plugin's settings section: its fields, options and stored values.",
             "GET /api/v1/ui-contributions/settings", c => RemoteApi.Query(Base + "/settings", [("key", c.Argument(0, "key"))]));
         yield return Send("ui-contributions set", "<key>", "Change a plugin's settings section (only values its form offers).", "PUT /api/v1/ui-contributions/settings",
@@ -46,5 +52,14 @@ public static class UiContributionCommands
             ["ui-contribution.visibility-changed"], _ => Admin + "/hidden", c => new JsonObject { ["key"] = c.Argument(0, "key"), ["hidden"] = true });
         yield return Send("ui-contributions unhide", "<key>", "Show a hidden UI contribution again (administrators).", "PUT /api/v1/admin/ui-contributions/hidden",
             ["ui-contribution.visibility-changed"], _ => Admin + "/hidden", c => new JsonObject { ["key"] = c.Argument(0, "key"), ["hidden"] = false });
+    }
+
+    /// <summary>The token of a download link: the last part of the path (a whole URL, a path or the token itself).</summary>
+    internal static string Token(string link)
+    {
+        var path = link.Trim();
+        var query = path.IndexOfAny(['?', '#']);
+        if (query >= 0) path = path[..query];
+        return path.TrimEnd('/')[(path.TrimEnd('/').LastIndexOf('/') + 1)..];
     }
 }

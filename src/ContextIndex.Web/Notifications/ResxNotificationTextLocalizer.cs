@@ -19,8 +19,10 @@ public sealed class ResxNotificationTextLocalizer(IStringLocalizerFactory factor
     {
         // Arguments that are service messages (for example the reasons of a failed PostgreSQL connection check) are translated too.
         var args = notification.Arguments.Select(a => (object)LocalizeArgument(a)).ToArray();
-        return (Format(NotificationTextKeys.Title(notification.Type), args) ?? notification.Title,
-            Format(NotificationTextKeys.Body(notification.Type), args) ?? notification.Body);
+        // Plugin notifications bring their own translations (no resource templates).
+        var translated = notification.TranslationFor(CultureInfo.CurrentUICulture.Name);
+        return (Format(NotificationTextKeys.Title(notification.Type), args) ?? translated?.Title ?? notification.Title,
+            Format(NotificationTextKeys.Body(notification.Type), args) ?? (translated is { Body.Length: > 0 } ? translated.Body : notification.Body));
     });
 
     /// <summary>

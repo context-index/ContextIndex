@@ -7,6 +7,7 @@ using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Usage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -47,7 +48,11 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
     public static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(5);
     public static readonly TimeSpan AvailabilityLifetime = TimeSpan.FromSeconds(5);
 
+    /// <summary>The path of the download links (<c>/api/v1/ui-contributions/downloads/&lt;token&gt;</c>).</summary>
+    public const string DownloadPath = "/api/v1/ui-contributions/downloads/";
+
     private readonly TimeProvider clock = time ?? TimeProvider.System;
+    private readonly DownloadStore downloads = new();
     private readonly ConcurrentDictionary<string, (DateTimeOffset At, Availability Value)> availability = new(StringComparer.Ordinal);
 
     private sealed record Availability(bool Available, IReadOnlySet<string> Unavailable, string? Reason);
@@ -118,15 +123,162 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
             logger.LogWarning(ex, "Action {Action} of UI contribution {Key} failed", actionId, entry.View.Key);
             error = "The plugin's action failed.";
         }
+        // A file the action generated: checked (type, name, size), kept for a few minutes and handed out as a link bound to the user.
+        UiDownloadLink? link = null;
+        string? fileDetails = null;
+        if (error is null && result is { Failed: false, Download: { } download })
+        {
+            var (file, refused) = await ReadDownloadAsync(download, cancellationToken);
+            if (file is null)
+            {
+                error = refused;
+                usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.download-refused");
+            }
+            else
+            {
+                link = downloads.Issue(file with { Key = entry.View.Key }, scope.UserId ?? "", clock.GetUtcNow());
+                fileDetails = $"file: {file.FileName} ({file.MediaType}, {file.Content.Length.ToString(CultureInfo.InvariantCulture)} bytes, sha256 {file.Sha256})";
+                usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.download-issued");
+                usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.download-type." + DownloadTypeMeter(file.MediaType));
+            }
+        }
+        else if (result?.Download?.Stream is { } unused)
+        {
+            await unused.DisposeAsync();
+        }
         var succeeded = error is null && result is { Failed: false };
         var message = error ?? (result?.Message is { } m ? TopBarIndicatorService.Ellipsis(TopBarIndicatorService.Plain(m), 300) : null);
         var changes = (result?.Changes ?? []).Where(c => c is not null && !string.IsNullOrWhiteSpace(c.Field)).Take(20)
             .Select(c => AuditChanges.Change(Clip(c.Field, 80), Clip(c.Before ?? "", 200), Clip(c.After ?? "", 200))).Where(c => c is not null).ToList();
         await AuditAsync(scope, "ui-contribution.action", entry.View.Key, succeeded,
-            $"action: {actionId}" + (changes.Count > 0 ? "; " + string.Join("; ", changes) : "") + (error is null ? "" : "; " + error), cancellationToken);
+            $"action: {actionId}" + (changes.Count > 0 ? "; " + string.Join("; ", changes) : "") + (fileDetails is null ? "" : "; " + fileDetails)
+            + (error is null ? "" : "; " + error), cancellationToken);
         usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.action-invoked");
-        return new UiActionOutcome(entry.View.Key, actionId, succeeded, message);
+        return new UiActionOutcome(entry.View.Key, actionId, succeeded, message) { Download = succeeded ? link : null };
     }
+
+    public async Task<UiDownloadFile> OpenDownloadAsync(AccessScope scope, string? token, CancellationToken cancellationToken)
+    {
+        if (!scope.IsAuthenticated) throw new AccessDeniedException("Sign in to download the file.");
+        var file = downloads.Find(token, scope.UserId ?? "", clock.GetUtcNow());
+        if (file is null)
+        {
+            usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.download-expired");
+            throw new NotFoundException(ServiceMessages.PluginDownloadExpired);
+        }
+        var pluginId = file.Key.Split('/')[0];
+        await AuditAsync(scope, "ui-contribution.file-downloaded", file.Key, true,
+            $"plugin: {pluginId}; file: {file.FileName}; type: {file.MediaType}; size: {file.Content.Length.ToString(CultureInfo.InvariantCulture)} bytes; sha256: {file.Sha256}",
+            cancellationToken);
+        usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.download-fetched");
+        return file;
+    }
+
+    /// <summary>
+    /// The stored values of every settings section of a plugin (all its ui-contributions providers): contribution id → field → values, the
+    /// installation's and the user's own (the same shape as <see cref="UiRequest.Settings"/>; read for the plugin's MCP tools).
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>> PluginSettingsAsync(ExtensionStateStore store,
+        string pluginId, string? userId, CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>(StringComparer.Ordinal);
+        var document = await store.GetAsync<UiSettingsDocument>(SettingsDocument, cancellationToken);
+        void Add(Dictionary<string, Dictionary<string, List<string>>>? values, bool overwrite)
+        {
+            // Keys are <plugin id>/<extension id>/<contribution id>; ordinal order: the first provider wins a contribution id.
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var (key, fields) in (values ?? []).Where(v => v.Key.StartsWith(pluginId + "/", StringComparison.Ordinal)).OrderBy(v => v.Key, StringComparer.Ordinal))
+            {
+                var rest = key[(pluginId.Length + 1)..];
+                var slash = rest.LastIndexOf('/');
+                if (slash <= 0) continue;
+                var id = rest[(slash + 1)..];
+                if (!seen.Add(id) || (!overwrite && result.ContainsKey(id))) continue;
+                result[id] = fields.ToDictionary(f => f.Key, f => (IReadOnlyList<string>)f.Value.ToList(), StringComparer.Ordinal);
+            }
+        }
+        Add(document.Global, overwrite: false);
+        if (userId is { Length: > 0 }) Add(document.Users.GetValueOrDefault(userId), overwrite: true);
+        return result;
+    }
+
+    /// <summary>Reads and checks a file of an action: (file, null) or (null, the reason it is refused). Disposes the stream.</summary>
+    private static async Task<(UiDownloadFile? File, string? Refused)> ReadDownloadAsync(UiDownload download, CancellationToken cancellationToken)
+    {
+        await using var stream = download.Stream;
+        var mediaType = (download.MediaType ?? "").Split(';')[0].Trim().ToLowerInvariant();
+        if (!UiDownloads.MediaTypes.TryGetValue(mediaType, out var extensions))
+            return (null, ServiceMessages.Format(ServiceMessages.PluginDownloadTypeRefused, Clip(TopBarIndicatorService.Plain(mediaType.Length == 0 ? "?" : mediaType), 80)));
+        byte[] content;
+        if (download.Content is { } bytes)
+        {
+            if (bytes.Length > UiDownloads.MaxBytes) return (null, ServiceMessages.Format(ServiceMessages.PluginDownloadTooLarge, UiDownloads.MaxBytes / (1024 * 1024)));
+            content = bytes;
+        }
+        else if (stream is not null)
+        {
+            using var buffer = new MemoryStream();
+            var chunk = new byte[81920];
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(CallTimeout);
+            try
+            {
+                int read;
+                while ((read = await stream.ReadAsync(chunk, timeout.Token)) > 0)
+                {
+                    if (buffer.Length + read > UiDownloads.MaxBytes)
+                        return (null, ServiceMessages.Format(ServiceMessages.PluginDownloadTooLarge, UiDownloads.MaxBytes / (1024 * 1024)));
+                    buffer.Write(chunk, 0, read);
+                }
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return (null, $"The plugin did not deliver its file within {CallTimeout.TotalSeconds:0} s.");
+            }
+            catch (Exception ex) when (ex is IOException or NotSupportedException or ObjectDisposedException)
+            {
+                return (null, ServiceMessages.PluginDownloadEmpty);
+            }
+            content = buffer.ToArray();
+        }
+        else
+        {
+            return (null, ServiceMessages.PluginDownloadEmpty);
+        }
+        var name = SafeFileName(download.FileName, extensions);
+        return (new UiDownloadFile("", name, mediaType, content, Convert.ToHexStringLower(SHA256.HashData(content))), null);
+    }
+
+    /// <summary>
+    /// A file name a browser saves as it is: no folders, no characters Windows, macOS or Linux refuse, no control characters, at most
+    /// <see cref="UiDownloads.MaxFileName"/> characters, and an extension of its media type (added when missing or different).
+    /// </summary>
+    internal static string SafeFileName(string? fileName, IReadOnlyList<string> extensions)
+    {
+        var name = (fileName ?? "").Replace('\\', '/');
+        name = name[(name.LastIndexOf('/') + 1)..];
+        name = new string(name.Where(c => !char.IsControl(c) && c is not (':' or '*' or '?' or '"' or '<' or '>' or '|')).ToArray());
+        name = TopBarIndicatorService.Plain(name).Trim('.', ' ');
+        var extension = Path.GetExtension(name).ToLowerInvariant();
+        var known = extension.Length > 0 && extensions.Contains(extension);
+        var stem = known ? name[..^extension.Length] : name;
+        if (!known) extension = extensions[0];
+        stem = stem.Trim('.', ' ');
+        if (stem.Length == 0) stem = "download";
+        var room = UiDownloads.MaxFileName - extension.Length;
+        if (stem.Length > room) stem = stem[..room].TrimEnd('.', ' ');
+        return stem + extension;
+    }
+
+    private static string DownloadTypeMeter(string mediaType) => mediaType switch
+    {
+        "text/csv" => "csv",
+        "application/json" => "json",
+        "application/x-ndjson" => "ndjson",
+        "application/pdf" => "pdf",
+        "text/plain" => "text",
+        _ => "xlsx",
+    };
 
     public async Task<TopBarSettingsView> GetSettingsAsync(AccessScope scope, string key, CancellationToken cancellationToken)
     {
@@ -283,7 +435,7 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
         foreach (var provider in providers)
         {
             IReadOnlyList<UiContribution>? contributions;
-            try { contributions = provider.Extension.GetContributions(); }
+            try { contributions = provider.Extension.GetContributions(new UiContributionsRequest(Culture(), Rtl(), scope.UserId, scope.IsAuthenticated && scope.IsAdministrator)); }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 logger.LogDebug(ex, "UI contribution provider {Key} failed to list its contributions", provider.Key);
@@ -475,6 +627,49 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
     private static string Culture() => CultureInfo.CurrentUICulture.Name.Length > 0 ? CultureInfo.CurrentUICulture.Name : "en";
 
     private static bool Rtl() => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    /// <summary>
+    /// The files of actions until their links expire (<see cref="UiDownloads.Lifetime"/>): in memory only, at most 200 files and 100 MB (the
+    /// oldest go first), each bound to the user who pressed the button.
+    /// </summary>
+    private sealed class DownloadStore
+    {
+        private const long MaxTotalBytes = 100L * 1024 * 1024;
+        private const int MaxFiles = 200;
+        private readonly Dictionary<string, (UiDownloadFile File, string UserId, DateTimeOffset Expires)> files = new(StringComparer.Ordinal);
+        private readonly Lock gate = new();
+
+        public UiDownloadLink Issue(UiDownloadFile file, string userId, DateTimeOffset now)
+        {
+            var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+            var expires = now + UiDownloads.Lifetime;
+            lock (gate)
+            {
+                foreach (var old in files.Where(f => f.Value.Expires <= now).Select(f => f.Key).ToList()) files.Remove(old);
+                files[token] = (file, userId, expires);
+                while (files.Count > MaxFiles || files.Values.Sum(f => (long)f.File.Content.Length) > MaxTotalBytes)
+                    files.Remove(files.MinBy(f => f.Value.Expires).Key);
+            }
+            return new UiDownloadLink(DownloadPath + token, file.FileName, file.MediaType, file.Content.Length, file.Sha256, expires);
+        }
+
+        public UiDownloadFile? Find(string? token, string userId, DateTimeOffset now)
+        {
+            if (string.IsNullOrWhiteSpace(token) || token.Length > 100) return null;
+            var key = token.Trim();
+            lock (gate)
+            {
+                if (!files.TryGetValue(key, out var entry)) return null;
+                if (entry.Expires <= now)
+                {
+                    files.Remove(key);
+                    return null;
+                }
+                // Another user's link is answered like an unknown one.
+                return string.Equals(entry.UserId, userId, StringComparison.Ordinal) ? entry.File : null;
+            }
+        }
+    }
 
     // ------------------------------------------------------------------------------------------------------------------------------ checks
 

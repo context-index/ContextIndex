@@ -85,8 +85,9 @@ public static class NotificationMessages
 {
     public const string SettingsPath = "/account/notifications";
 
+    /// <param name="typeName">The name of a plugin's type in the delivery's language (the built-in types have resources).</param>
     public static NotificationMessage For(NotificationDelivery delivery, NotificationSettings settings, INotificationTextLocalizer localizer, string? configuredBaseUrl,
-        string? instanceName = null)
+        string? instanceName = null, string? typeName = null)
     {
         var culture = delivery.Culture;
         var severity = NotificationSeverities.Parse(delivery.Severity);
@@ -94,7 +95,7 @@ public static class NotificationMessages
         return new NotificationMessage
         {
             EventType = delivery.EventType,
-            TypeName = localizer.Text(culture, NotificationTextKeys.TypeName(delivery.EventType), delivery.EventType),
+            TypeName = typeName ?? localizer.Text(culture, NotificationTextKeys.TypeName(delivery.EventType), delivery.EventType),
             Severity = severity,
             SeverityName = localizer.Text(culture, NotificationTextKeys.Severity(severity), severity switch
             {

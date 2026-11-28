@@ -2,7 +2,21 @@ namespace ContextIndex.Modules.Notifications;
 
 /// <summary>An event type with its effective administrator policy (matrix row).</summary>
 public sealed record NotificationTypeView(string Id, string Group, string TypicalSeverity, bool AdministratorsOnly, bool AdministratorsOnlyByDefault,
-    bool Mandatory, IReadOnlyList<string> DefaultChannels, IReadOnlyList<string> CatalogDefaultChannels, string Scope);
+    bool Mandatory, IReadOnlyList<string> DefaultChannels, IReadOnlyList<string> CatalogDefaultChannels, string Scope)
+{
+    /// <summary>Plugin types (plugin API 1.6): the plugin, and the name and description in the request's language.</summary>
+    public string? PluginId { get; init; }
+    public string? PluginName { get; init; }
+    public string? Name { get; init; }
+    public string? Description { get; init; }
+
+    /// <summary>False for a plugin type whose plugin is not usable now: shown, but not delivered and not changeable until the plugin is usable again.</summary>
+    public bool Available { get; init; } = true;
+
+    /// <summary>Why it is not available (<see cref="PluginNotificationUnavailable"/>) and the English explanation.</summary>
+    public string? Unavailable { get; init; }
+    public string? UnavailableDetail { get; init; }
+}
 
 /// <summary>A webhook as the API shows it: never the URL (it often embeds a token) or a secret, only whether they are set.</summary>
 public sealed record WebhookView
@@ -108,7 +122,21 @@ public sealed record DeliveryPage(IReadOnlyList<DeliveryView> Items, long? NextB
 /// <summary>A cell of the user's subscription matrix.</summary>
 public sealed record SubscriptionCell(string Channel, bool Subscribed, bool Default, string? Lock);
 
-public sealed record SubscriptionRow(string Type, string Group, string TypicalSeverity, string Scope, IReadOnlyList<SubscriptionCell> Cells);
+public sealed record SubscriptionRow(string Type, string Group, string TypicalSeverity, string Scope, IReadOnlyList<SubscriptionCell> Cells)
+{
+    /// <summary>Plugin types (plugin API 1.6): the plugin, and the name and description in the request's language.</summary>
+    public string? PluginId { get; init; }
+    public string? PluginName { get; init; }
+    public string? Name { get; init; }
+    public string? Description { get; init; }
+
+    /// <summary>False for a plugin type whose plugin is not usable now: the stored choices are kept and shown, nothing is delivered, nothing can be switched on.</summary>
+    public bool Available { get; init; } = true;
+
+    /// <summary>Why it is not available (<see cref="PluginNotificationUnavailable"/>) and the English explanation.</summary>
+    public string? Unavailable { get; init; }
+    public string? UnavailableDetail { get; init; }
+}
 
 /// <summary>A channel as the user sees it.</summary>
 public sealed record MyChannelView(string Channel, bool Allowed, bool Configured, bool HasTarget, string MinSeverity);

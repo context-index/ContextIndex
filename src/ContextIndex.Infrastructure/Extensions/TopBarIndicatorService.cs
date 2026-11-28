@@ -4,6 +4,7 @@ using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Text;
 using ContextIndex.Core.Usage;
 using ContextIndex.Modules.Monitoring;
 using ContextIndex.Modules.Monitoring.SystemResources;
@@ -239,28 +240,67 @@ public sealed partial class TopBarIndicatorService(IExtensionPointResolver resol
         return list;
     }
 
-    /// <summary>The form with valid fields only (keys, kinds, options; shortened texts).</summary>
+    /// <summary>The form with valid fields only (keys, kinds, options, ranges, patterns; shortened texts).</summary>
     internal static TopBarSettingsForm Check(TopBarSettingsForm form)
     {
         var fields = new List<TopBarSettingField>();
         foreach (var field in form.Fields ?? [])
         {
             if (field is null || !FieldKey().IsMatch(field.Key ?? "") || fields.Any(f => f.Key == field.Key)) continue;
-            if (field.Kind is not (TopBarSettingKinds.Choice or TopBarSettingKinds.MultiSelect)) continue;
+            if (!TopBarSettingKinds.All.Contains(field.Kind ?? "")) continue;
+            var label = Ellipsis(Plain(field.Label ?? field.Key!), 120);
+            var help = field.Help is null ? null : Ellipsis(Plain(field.Help), 400);
+            if (field.Kind is TopBarSettingKinds.Number or TopBarSettingKinds.Text)
+            {
+                if (CheckScalar(field, label, help) is { } scalar) fields.Add(scalar);
+                if (fields.Count == MaxFields) break;
+                continue;
+            }
             var options = (field.Options ?? []).Where(o => o is not null && o.Value is { Length: > 0 and <= 100 } && !string.IsNullOrWhiteSpace(o.Label))
                 .DistinctBy(o => o.Value, StringComparer.Ordinal).Take(MaxOptions)
                 .Select(o => new TopBarSettingOption(o.Value, Ellipsis(Plain(o.Label), 120), o.Detail is null ? null : Ellipsis(Plain(o.Detail), 200))).ToList();
             if (field.Kind == TopBarSettingKinds.Choice && options.Count == 0) continue;
             var values = (field.Values ?? []).Where(v => options.Any(o => o.Value == v)).Distinct(StringComparer.Ordinal).ToList();
             if (field.Kind == TopBarSettingKinds.Choice) values = values.Count > 0 ? [values[0]] : [options[0].Value];
-            fields.Add(new TopBarSettingField(field.Key!, Ellipsis(Plain(field.Label ?? field.Key!), 120), field.Kind, options, values,
-                field.Help is null ? null : Ellipsis(Plain(field.Help), 400), field.ShownWhenField, field.ShownWhenValue));
+            fields.Add(new TopBarSettingField(field.Key!, label, field.Kind!, options, values, help, field.ShownWhenField, field.ShownWhenValue));
             if (fields.Count == MaxFields) break;
         }
         return new TopBarSettingsForm(Ellipsis(Plain(form.Title ?? ""), 120), form.Description is null ? null : Ellipsis(Plain(form.Description), 600), fields);
     }
 
-    /// <summary>Field key → messages for values the form does not offer.</summary>
+    /// <summary>A number or text field with sane limits and a valid current value (null: left out, e.g. an invalid pattern or range).</summary>
+    private static TopBarSettingField? CheckScalar(TopBarSettingField field, string label, string? help)
+    {
+        var shaped = new TopBarSettingField(field.Key!, label, field.Kind!, [], [], help, field.ShownWhenField, field.ShownWhenValue) { Required = field.Required };
+        if (field.Kind == TopBarSettingKinds.Number)
+        {
+            static double? Finite(double? v) => v is { } d && double.IsFinite(d) ? d : null;
+            var min = Finite(field.Min);
+            var max = Finite(field.Max);
+            var step = Finite(field.Step) is { } st && st > 0 ? st : (double?)null;
+            if (min is { } lo && max is { } hi && lo > hi) return null;
+            shaped = shaped with
+            {
+                Min = min, Max = max, Step = step,
+                Unit = string.IsNullOrWhiteSpace(field.Unit) ? null : Ellipsis(Plain(field.Unit), 24),
+            };
+        }
+        else
+        {
+            var pattern = string.IsNullOrWhiteSpace(field.Pattern) ? null : field.Pattern;
+            if (pattern is not null && (pattern.Length > TopBarSettingLimits.MaxPatternLength || FullMatch(pattern) is null)) return null;
+            shaped = shaped with
+            {
+                MaxLength = Math.Clamp(field.MaxLength ?? TopBarSettingLimits.DefaultTextLength, 1, TopBarSettingLimits.MaxTextLength), Pattern = pattern,
+            };
+        }
+        // The current value: the first one if it is valid, else none (the form shows an empty field).
+        var current = (field.Values ?? []).FirstOrDefault();
+        var normalized = current is null ? null : NormalizeScalar(shaped, current);
+        return shaped with { Values = normalized is { Length: > 0 } && ScalarError(shaped, normalized) is null ? [normalized] : [] };
+    }
+
+    /// <summary>Field key → messages for values the form does not allow (options, one value, range and step, length and pattern).</summary>
     internal static Dictionary<string, string[]> Validate(TopBarSettingsForm form, IReadOnlyDictionary<string, IReadOnlyList<string>> submitted)
     {
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
@@ -273,7 +313,12 @@ public sealed partial class TopBarIndicatorService(IExtensionPointResolver resol
                 continue;
             }
             var list = values ?? [];
-            if (list.Count > MaxOptions) errors[key] = [$"At most {MaxOptions} values."];
+            if (field.Kind is TopBarSettingKinds.Number or TopBarSettingKinds.Text)
+            {
+                if (list.Count > 1) errors[key] = [ServiceMessages.PluginSettingOneValue];
+                else if (ScalarError(field, NormalizeScalar(field, list.Count == 0 ? "" : list[0] ?? "")) is { } error) errors[key] = [error];
+            }
+            else if (list.Count > MaxOptions) errors[key] = [$"At most {MaxOptions} values."];
             else if (field.Kind == TopBarSettingKinds.Choice && list.Count != 1) errors[key] = ["Choose exactly one option."];
             else if (list.FirstOrDefault(v => field.Options.All(o => o.Value != v)) is { } unknown)
                 errors[key] = [$"'{Clip(unknown ?? "", 100)}' is not one of the options."];
@@ -281,16 +326,80 @@ public sealed partial class TopBarIndicatorService(IExtensionPointResolver resol
         return errors;
     }
 
-    internal static List<string> Normalize(TopBarSettingField field, IReadOnlyList<string> values) =>
+    /// <summary>The error of a number's or text's normalized value, or null (an empty value is allowed unless the field is required).</summary>
+    internal static string? ScalarError(TopBarSettingField field, string value)
+    {
+        if (value.Length == 0) return field.Required ? ServiceMessages.PluginSettingRequired : null;
+        if (field.Kind == TopBarSettingKinds.Number)
+        {
+            if (!TryNumber(value, out var number)) return ServiceMessages.PluginSettingNotANumber;
+            if (field.Min is { } min && number < min) return ServiceMessages.Format(ServiceMessages.PluginSettingMin, Invariant(min));
+            if (field.Max is { } max && number > max) return ServiceMessages.Format(ServiceMessages.PluginSettingMax, Invariant(max));
+            if (field.Step is { } step)
+            {
+                var origin = field.Min ?? 0;
+                var steps = (number - origin) / step;
+                if (Math.Abs(steps - Math.Round(steps)) > 1e-9 * Math.Max(1, Math.Abs(steps)))
+                    return ServiceMessages.Format(ServiceMessages.PluginSettingStep, Invariant(step), Invariant(origin));
+            }
+            return null;
+        }
+        var limit = field.MaxLength ?? TopBarSettingLimits.DefaultTextLength;
+        if (value.Length > limit) return ServiceMessages.Format(ServiceMessages.PluginSettingTooLong, limit);
+        if (field.Pattern is { } pattern)
+        {
+            try
+            {
+                if (FullMatch(pattern) is not { } regex || !regex.IsMatch(value)) return ServiceMessages.PluginSettingPattern;
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return ServiceMessages.PluginSettingPattern;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>A number as stored (invariant, shortest round-trip form) or a text without control characters and surrounding spaces.</summary>
+    internal static string NormalizeScalar(TopBarSettingField field, string value)
+    {
+        if (field.Kind == TopBarSettingKinds.Number)
+        {
+            var trimmed = value.Trim();
+            return TryNumber(trimmed, out var number) ? Invariant(number) : trimmed;
+        }
+        return new string(value.Where(c => !char.IsControl(c)).ToArray()).Trim();
+    }
+
+    private static bool TryNumber(string text, out double number) =>
+        double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out number) && double.IsFinite(number);
+
+    private static string Invariant(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+
+    /// <summary>The pattern anchored to the whole value with a time limit, or null when it does not compile.</summary>
+    private static Regex? FullMatch(string pattern)
+    {
+        try { return new Regex("^(?:" + pattern + ")$", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100)); }
+        catch (ArgumentException) { return null; }
+    }
+
+    internal static List<string> Normalize(TopBarSettingField field, IReadOnlyList<string> values)
+    {
+        if (field.Kind is TopBarSettingKinds.Number or TopBarSettingKinds.Text)
+            return values.Count > 0 && NormalizeScalar(field, values[0] ?? "") is { Length: > 0 } value ? [value] : [];
         // In the form's order (stable audit entries and stored documents).
-        field.Options.Select(o => o.Value).Where(v => values.Contains(v, StringComparer.Ordinal)).ToList();
+        return field.Options.Select(o => o.Value).Where(v => values.Contains(v, StringComparer.Ordinal)).ToList();
+    }
 
     /// <summary>
-    /// The values as the user reads them in the audit entry ("Label (value)"): one text for a choice ("old → new"), a list for a multiple choice
-    /// ("+added -removed").
+    /// The values as the user reads them in the audit entry ("Label (value)"): one text for a choice, a number (with its unit) or a text
+    /// ("old → new"), a list for a multiple choice ("+added -removed").
     /// </summary>
     internal static object Describe(TopBarSettingField field, List<string> values)
     {
+        if (field.Kind == TopBarSettingKinds.Number)
+            return values.Count == 0 ? "(not set)" : field.Unit is { } unit ? values[0] + " " + unit : values[0];
+        if (field.Kind == TopBarSettingKinds.Text) return values.Count == 0 ? "(not set)" : Ellipsis(values[0], 200);
         var texts = values.Select(v => field.Options.FirstOrDefault(o => o.Value == v) is { } option && option.Label != v ? $"{option.Label} ({v})" : v).ToList();
         return field.Kind == TopBarSettingKinds.Choice ? string.Join(", ", texts) : texts;
     }

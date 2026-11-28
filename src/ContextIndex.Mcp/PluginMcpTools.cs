@@ -117,9 +117,10 @@ public static class PluginMcpTools
                    caller.ApiKeyId is { } key ? "apikey:" + key : caller.ClientId is { } client ? "oauth:" + client : null)))
         {
             var input = JsonSerializer.SerializeToElement(arguments ?? new Dictionary<string, JsonElement>());
+            var settings = await StoredSettingsAsync(services, tool.Provider.PluginId, caller.UserId, cancellationToken);
             try
             {
-                outcome = await Task.Run(() => tool.Provider.Extension.InvokeAsync(new McpToolCall(name, input, caller, services), timeout.Token), timeout.Token)
+                outcome = await Task.Run(() => tool.Provider.Extension.InvokeAsync(new McpToolCall(name, input, caller, services) { Settings = settings }, timeout.Token), timeout.Token)
                           ?? McpToolOutcome.Failure("The tool returned nothing.");
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -139,6 +140,28 @@ public static class PluginMcpTools
             + (changes.Length > 0 ? "; " + changes : ""));
         usage?.Count(FeatureUsageKeys.Feature, "mcp.plugin-tool." + (tool.Definition.Effect == McpToolEffect.Read ? "read" : "write"));
         return new CallToolResult { IsError = outcome.IsError, Content = [new TextContentBlock { Text = outcome.Text ?? "" }] };
+    }
+
+    /// <summary>
+    /// The plugin's stored settings values (its ui-contributions settings sections: the installation's and the caller's own), as the host
+    /// passes them to its UI requests. Empty when nothing is stored or the store cannot be read (the tool then sees the form's defaults).
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>> StoredSettingsAsync(IServiceProvider services,
+        string pluginId, string? userId, CancellationToken cancellationToken)
+    {
+        if (services.GetService<ContextIndex.Infrastructure.Extensions.ExtensionStateStore>() is not { } store)
+            return new Dictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>();
+        try
+        {
+            var settings = await ContextIndex.Infrastructure.Extensions.UiContributionService.PluginSettingsAsync(store, pluginId, userId, cancellationToken);
+            if (settings.Count > 0) services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "mcp.plugin-tool.settings-read");
+            return settings;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            services.GetService<ILoggerFactory>()?.CreateLogger(typeof(PluginMcpTools)).LogDebug(ex, "The settings of plugin {Plugin} could not be read", pluginId);
+            return new Dictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>();
+        }
     }
 
     /// <summary>Read tools for every authenticated caller; write and destructive tools only with <see cref="McpToolScopes.Write"/>.</summary>
