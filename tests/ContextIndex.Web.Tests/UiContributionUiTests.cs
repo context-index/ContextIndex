@@ -178,7 +178,8 @@ public sealed class UiContributionUiTests : IAsyncDisposable
         ui.Gone.Add("gone");
         var cut = Slot(UiContributionKinds.Section);
         cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-content]"), TestHost.Wait);
-        Assert.Single(All(cut, "[data-testid=plugin-contribution]"));
+        // The gone contribution answers on its own (its render call runs in parallel with the others): wait until it has disappeared.
+        cut.WaitForAssertion(() => Assert.Single(All(cut, "[data-testid=plugin-contribution]")), TestHost.Wait);
         One(cut, "[data-testid=plugin-action]").Click();
         cut.WaitForAssertion(() => Assert.Single(ui.Actions), TestHost.Wait);
         Assert.Equal(("example.insights/ui/usage", "refresh"), (ui.Actions[0].Key, ui.Actions[0].ActionId));
