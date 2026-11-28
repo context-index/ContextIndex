@@ -100,6 +100,8 @@
             }
             <div class="ci-cluster ci-ai-catalog-filters" role="group" aria-label="@L["AiCatalogFilters"]">
                 <FilterChip Label="@L["AiFilterCanThink"]" Icon="@Icons.Lightbulb" Pressed="thinkingOnly" OnClick="() => thinkingOnly = !thinkingOnly" data-testid="ai-filter-thinking" />
+                <FilterChip Label="@L["AiFilterReadsImages"]" Icon="@Icons.Image" Pressed="visionOnly" OnClick="ToggleVisionFilter" Title="@L["AiFilterReadsImagesHint"]"
+                            data-testid="ai-filter-vision" data-ui-id="admin.ai-models.catalog.filter-reads-images" />
                 <span class="ci-help" role="status" data-testid="ai-catalog-count">@L["AiCatalogShown", VisibleCatalog.Count, overview.Catalog.Count]</span>
             </div>
             <div class="ci-ai-catalog">
@@ -136,7 +138,10 @@
                                     <StatusChip Kind="@(gpu.UsesGpu ? StatusKind.Success : StatusKind.Neutral)" Label="@GpuFitLabel(gpu)" Title="@gpu.Detail" data-testid="ai-gpu-fit" />
                                 }
                             </div>
-                            <ModelCapabilityBadges Reasoning="model.Reasoning" ReasoningSwitch="model.ReasoningSwitch" Tools="model.Tools" />
+                            <ModelCapabilityBadges Reasoning="model.Reasoning" ReasoningSwitch="model.ReasoningSwitch" Tools="model.Tools" ModelKey="@model.Id"
+                                                   Vision="@(installed is null ? model.Vision : installed.Vision)"
+                                                   VisionSource="@(installed is null ? ModelVision.OfCatalog(model).Source : installed.VisionSource)"
+                                                   VisionNeedsProjector="@ModelVision.NeedsProjector(model, installed)" />
                             <p class="ci-m0 ci-small ci-text-2">@model.Description</p>
                             <dl class="ci-ai-specs">
                                 <div><dt>@L["AiProvider"]</dt><dd>@model.Provider@(model.QuantizedBy is { } by ? $" · {L["AiQuantizedBy", by]}" : "")</dd></div>
@@ -224,7 +229,7 @@
             }
             else if (VisibleOther.Count == 0)
             {
-                <p class="ci-help" data-testid="ai-other-none-thinking">@L["AiNoThinkingModels"]</p>
+                <p class="ci-help" data-testid="ai-other-none-thinking">@(visionOnly && thinkingOnly ? L["AiNoMatchingModels"] : visionOnly ? L["AiNoVisionModels"] : L["AiNoThinkingModels"])</p>
             }
             else
             {
@@ -238,7 +243,9 @@
                             @model.DisplayName @if (settings.DefaultModel == model.Ref) { <Badge Tone="Tone.Accent">@L["AiIsDefault"]</Badge> } else if (settings.IsActive(model.Ref)) { <Badge Tone="Tone.Info">@L["AiActiveInChat"]</Badge> }
                             <ModelStateChip State="@StateOf(model.Ref)?.State" Running="@(StateOf(model.Ref)?.Running ?? 0)" Queued="@(StateOf(model.Ref)?.Queued ?? 0)" Compact="true" />
                         </td>
-                        <td>@{ var caps = CapabilitiesOf(model); }<ModelCapabilityBadges Reasoning="caps.Reasoning" ReasoningSwitch="caps.ReasoningSwitch" Tools="caps.Tools" /></td>
+                        <td>@{ var caps = CapabilitiesOf(model); }<ModelCapabilityBadges Reasoning="caps.Reasoning" ReasoningSwitch="caps.ReasoningSwitch" Tools="caps.Tools"
+                                                                                        Vision="model.Vision" VisionSource="@model.VisionSource" ModelKey="@model.Ref"
+                                                                                        VisionNeedsProjector="@(ChatModelCatalog.Find(model.CatalogId) is { } entry && ModelVision.NeedsProjector(entry, model))" /></td>
                         <td class="ci-mono">@model.FileName</td>
                         <td>@Ui.Bytes(model.SizeBytes)</td>
                         <td>@SourceLabel(model) @if (!model.Verified) { <Badge Tone="Tone.Warning">@L["AiUnverified"]</Badge> }</td>
@@ -781,11 +788,23 @@
     /// <summary>The "Can think" filter: only models that reason (catalog and installed).</summary>
     private bool thinkingOnly;
 
+    /// <summary>
+    /// The "Reads images" filter: catalog models that accept images according to the catalog (also those installed without their projector,
+    /// which say so), and installed models with their projector file.
+    /// </summary>
+    private bool visionOnly;
+
+    private void ToggleVisionFilter()
+    {
+        visionOnly = !visionOnly;
+        if (visionOnly) CountFeature("ai-models.filter-vision");
+    }
+
     private IReadOnlyList<ChatCatalogEntryView> VisibleCatalog =>
-        (overview?.Catalog ?? []).Where(c => !thinkingOnly || c.Model.Reasoning).ToList();
+        (overview?.Catalog ?? []).Where(c => (!thinkingOnly || c.Model.Reasoning) && (!visionOnly || c.Model.Vision == true || c.Installed?.Vision == true)).ToList();
 
     private IReadOnlyList<InstalledChatModel> VisibleOther =>
-        (overview?.OtherInstalled ?? []).Where(m => !thinkingOnly || CapabilitiesOf(m).Reasoning).ToList();
+        (overview?.OtherInstalled ?? []).Where(m => (!thinkingOnly || CapabilitiesOf(m).Reasoning) && (!visionOnly || m.Vision == true)).ToList();
 
     /// <summary>What an installed model can do: the catalog's flags, else inferred from its repository, file and name (like the runtime).</summary>
     private static ChatModelCapabilities CapabilitiesOf(InstalledChatModel model) =>

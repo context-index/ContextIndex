@@ -93,6 +93,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             Ref = m.Ref, DisplayName = m.DisplayName, Provider = ProviderName, Available = true,
             ContextLength = Catalog(m)?.ContextLength, ResourceWarning = ResourceWarning(m, settings),
             Reasoning = CapabilitiesOf(m).Reasoning, ReasoningSwitch = CapabilitiesOf(m).ReasoningSwitch, Tools = CapabilitiesOf(m).Tools,
+            // Images reach a local model only through its multimodal projector file (mmproj) next to the model file.
+            Vision = m.Vision, VisionSource = m.VisionSource,
             Message = m.Source == ChatModelSources.Manual && !m.Verified ? "Installed manually and not verified." : null,
         }).ToList();
         return Task.FromResult(models);

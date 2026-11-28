@@ -254,6 +254,12 @@ Die Auswahl zeigt das Modell der Unterhaltung mit einem farbigen Zustandspunkt, 
    class="ci-ui">Denkt immer</span>; kein Symbol: <span class="ci-ui">Denkt nicht Schritt für Schritt</span>) und <span class="ci-ui">Kann Projektdaten
    nutzen</span> für Modelle, die die Projekt-Tools selbst aufrufen.
 
+   Modelle, die Bilder lesen, zeigen das Bildsymbol; sein Tooltip sagt, woher die Angabe stammt, zum Beispiel <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Nimmt laut Ollama Bilder an (die Fähigkeiten des Modells).</span>
+   (siehe [Modelle, die Bilder lesen](./local-ai-models#models-that-read-images)).
+
+Liest mindestens ein Modell Bilder, zeigt <span class="ci-ui" data-key="ModelPickerFilterVision">Liest Bilder</span> oben in der Liste nur diese Modelle. Das gewählte Modell
+bleibt auf der Schaltfläche.
+
 Die Zustände werden alle 5 Sekunden aktualisiert, solange der Tab sichtbar ist. Die Auswahl lässt sich mit der Tastatur bedienen: <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>,
 <kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, Eingabe der Anfangsbuchstaben, <kbd>Enter</kbd> oder <kbd>Space</kbd> zum Auswählen,
 <kbd>Esc</kbd> zum Schliessen. Auf Mobiltelefonen öffnet sie sich als Auswahlfläche über die gesamte Breite.

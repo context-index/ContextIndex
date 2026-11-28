@@ -245,6 +245,12 @@ Le sélecteur affiche le modèle de la conversation avec un point d'état color�
    class="ci-ui">Réfléchit étape par étape - Réfléchir est activé</span>, <span class="ci-ui">Peut réfléchir étape par étape — Réfléchir est désactivé</span>, <span
    class="ci-ui">Réfléchit toujours</span> ; aucune icône : <span class="ci-ui">Ne réfléchit pas étape par étape</span>) et <span class="ci-ui">Peut utiliser les données du projet</span> pour les modèles qui appellent eux-mêmes les outils de projet.
 
+   Les modèles qui lisent les images affichent l’icône d’image ; son info-bulle indique d’où vient l’information, par exemple
+   <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Accepte des images d’après Ollama (les capacités du modèle).</span> (voir [Modèles qui lisent les images](./local-ai-models#models-that-read-images)).
+
+Lorsqu’au moins un modèle lit les images, <span class="ci-ui" data-key="ModelPickerFilterVision">Lit les images</span>, en haut de la liste, n’affiche que ces modèles. Le
+modèle que vous avez choisi reste sur le bouton.
+
 Les états sont actualisés toutes les 5 secondes tant que l'onglet est visible. Le sélecteur s'utilise au clavier : <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>,
 <kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, saisie des premières lettres, <kbd>Enter</kbd> ou <kbd>Space</kbd> pour choisir,
 <kbd>Esc</kbd> pour fermer. Sur téléphone, il s'ouvre dans un panneau qui occupe toute la largeur.

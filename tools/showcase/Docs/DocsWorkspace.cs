@@ -1225,6 +1225,33 @@ public sealed partial class DocsScenario
                 }, "[data-testid=chat-model-popover]"));
                 await page.Keyboard.PressAsync("Escape");
                 await page.WaitForTimeoutAsync(300);
+                // The picker filtered to models that read images: only when an activated model accepts images (a local model with its
+                // projector file next to it, or an endpoint model whose metadata says so); otherwise the filter is not offered and the
+                // screenshot is skipped (never staged: a model without that capability is not shown as one).
+                await TryShotAsync("chat/picker-vision", variant, async () =>
+                {
+                    await page.Locator("[data-testid=chat-model]").ClickAsync();
+                    await page.Locator("[data-testid=chat-model-popover]").WaitForAsync();
+                    try
+                    {
+                        var filter = page.Locator("[data-testid=chat-model-filter-vision]");
+                        if (await filter.CountAsync() == 0) throw new InvalidOperationException("No activated chat model reads images.");
+                        await filter.ClickAsync();
+                        await page.Locator("[data-testid=chat-model-option] [data-testid=model-capability-vision]").First.WaitForAsync();
+                        await page.WaitForTimeoutAsync(300);
+                        await shots.DetailAsync(page, variant, "chat/picker-vision", "[data-testid=chat-model-popover]", await PresentAsync(page, new Regions
+                        {
+                            { "filter", "[data-testid=chat-model-filter-vision]" },
+                            { "icon", "[data-testid=chat-model-option] [data-testid=model-capability-vision]" },
+                        }, "[data-testid=chat-model-popover]"));
+                        await filter.ClickAsync();
+                    }
+                    finally
+                    {
+                        await page.Keyboard.PressAsync("Escape");
+                        await page.WaitForTimeoutAsync(300);
+                    }
+                });
                 await page.Locator("[data-testid=chat-toggle-reasoning]").ClickAsync(new() { Force = true });
                 await page.Locator("[data-testid=chat-think-hint]").WaitForAsync();
                 await page.WaitForTimeoutAsync(300);

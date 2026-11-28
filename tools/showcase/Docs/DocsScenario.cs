@@ -601,6 +601,19 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                     { "compatibility", "[data-testid=ai-compatibility]" },
                     { "version", "[data-testid=ai-installed-version]" },
                 });
+                // The catalog filtered to models that read images: the filter chip, the counter and a card with "Reads images" (Gemma 3: the
+                // catalog says so; its tooltip names the source and the projector file). The filter is switched off again afterwards.
+                await page.Locator("[data-testid=ai-filter-vision]").ClickAsync();
+                const string visionEntry = "[data-testid=ai-catalog-entry]:has([data-capability=vision], [data-capability=vision-needs-projector])";
+                await page.Locator(visionEntry).First.WaitForAsync();
+                await SettleAsync(page);
+                await shots.DetailAsync(page, variant, "ai-models/catalog-vision", "[data-testid=ai-catalog]", new Regions
+                {
+                    { "filter", "[data-testid=ai-filter-vision]" },
+                    { "count", "[data-testid=ai-catalog-count]" },
+                    { "badge", $"{visionEntry} [data-ui-id='admin.ai-models.capabilities.vision']" },
+                });
+                await page.Locator("[data-testid=ai-filter-vision]").ClickAsync();
             });
 
             // The per-model editor, opened from "Change for this model".

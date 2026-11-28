@@ -3669,6 +3669,20 @@
   <data name="AiFilterCanThink" xml:space="preserve"><value>Puede pensar</value></data>
   <data name="AiCatalogShown" xml:space="preserve"><value>{0} de {1, plural, one {# modelo} other {# modelos}}</value></data>
   <data name="AiNoThinkingModels" xml:space="preserve"><value>Ninguno de estos modelos puede pensar.</value></data>
+  <data name="ModelReadsImages" xml:space="preserve"><value>Lee imágenes</value></data>
+  <data name="ModelReadsImagesHint" xml:space="preserve"><value>Acepta imágenes como entrada.</value></data>
+  <data name="ModelReadsImagesHint_projector" xml:space="preserve"><value>Acepta imágenes: su archivo de proyector multimodal (mmproj) está junto al archivo del modelo.</value></data>
+  <data name="ModelReadsImagesHint_catalog" xml:space="preserve"><value>Acepta imágenes según el catálogo de modelos, en cuanto su archivo de proyector multimodal (mmproj) esté junto al archivo del modelo.</value></data>
+  <data name="ModelReadsImagesHint_huggingface" xml:space="preserve"><value>Acepta imágenes según Hugging Face (etiqueta de pipeline, configuración del modelo o un archivo de proyector en el repositorio).</value></data>
+  <data name="ModelReadsImagesHint_ollama" xml:space="preserve"><value>Acepta imágenes según Ollama (las capacidades del modelo).</value></data>
+  <data name="ModelReadsImagesHint_endpoint" xml:space="preserve"><value>Acepta imágenes según la información del modelo que da el endpoint.</value></data>
+  <data name="ModelVisionNeedsProjector" xml:space="preserve"><value>Falta el proyector</value></data>
+  <data name="ModelVisionNeedsProjectorHint" xml:space="preserve"><value>Este modelo solo lee imágenes con su archivo de proyector multimodal (mmproj), que no está instalado: colóquelo junto al archivo del modelo, en la carpeta del modelo.</value></data>
+  <data name="AiFilterReadsImages" xml:space="preserve"><value>Lee imágenes</value></data>
+  <data name="AiFilterReadsImagesHint" xml:space="preserve"><value>Solo los modelos que aceptan imágenes: según el catálogo, o instalados con su archivo de proyector.</value></data>
+  <data name="AiNoVisionModels" xml:space="preserve"><value>Ninguno de estos modelos lee imágenes.</value></data>
+  <data name="AiNoMatchingModels" xml:space="preserve"><value>Ninguno de estos modelos coincide con los filtros.</value></data>
+  <data name="ModelPickerFilterVision" xml:space="preserve"><value>Lee imágenes</value></data>
   <data name="AiHfOpenSearch" xml:space="preserve"><value>Buscar un modelo en Hugging Face</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>Descargar {0} · {1}</value></data>
   <data name="AiHfNoGguf" xml:space="preserve"><value>No hay archivo GGUF — este repositorio no puede ejecutarse localmente.</value></data>

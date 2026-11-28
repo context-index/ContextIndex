@@ -35,6 +35,15 @@ public sealed record InstalledChatModel
     public DateTimeOffset? LicenseAcceptedAt { get; init; }
     public DateTimeOffset InstalledAt { get; init; }
     public string? Quantization { get; init; }
+    /// <summary>
+    /// The multimodal projector file (<c>mmproj</c>, a GGUF file next to the model file) that lets llama.cpp feed images to the model; null when
+    /// the folder has none.
+    /// </summary>
+    public string? ProjectorFileName { get; init; }
+    /// <summary>The model accepts images: its projector file is installed (<see cref="ModelVision.OfInstalled"/>).</summary>
+    public bool? Vision => ModelVision.OfInstalled(this).Accepts;
+    /// <summary>Where <see cref="Vision"/> comes from (<see cref="VisionSources.Projector"/>).</summary>
+    public string? VisionSource => ModelVision.OfInstalled(this).Source;
 
     public string Ref => "local:" + Id;
 }
