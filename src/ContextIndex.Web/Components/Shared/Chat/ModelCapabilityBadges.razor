@@ -1,7 +1,9 @@
 @inject IStringLocalizer<SharedResource> L
 @* What a chat model can do, as information badges (never interactive): "Can think (switchable)" for hybrid models such as Qwen3 (thinking with
-   "Think"), "Thinks" for models that always reason, "No reasoning" otherwise, and "Uses project tools" for function-calling models. Each badge
-   has a tooltip and the same explanation as visually hidden text for screen readers. *@
+   "Think"), "Thinks" for models that always reason, "No reasoning" otherwise, "Uses project tools" for function-calling models and "Reads
+   images" for models that accept images (only when a source says so: the projector file, the catalog, Hugging Face, Ollama or the endpoint;
+   the tooltip names it; unknown shows nothing). A catalog model that reads images but is installed without its projector file says "Projector
+   missing" instead. Each badge has a tooltip and the same explanation as visually hidden text for screen readers. *@
 <span class="ci-model-caps @Class" role="list" aria-label="@L["ModelCapabilities"]" data-testid="model-capabilities">
     @if (Reasoning)
     {
@@ -27,6 +29,24 @@
             </Badge>
         </span>
     }
+    @if (Vision == true)
+    {
+        <span role="listitem">
+            <Badge Tone="Tone.Success" Icon="@Icons.Image" Title="@VisionHint" data-testid="model-capability" data-capability="vision" data-vision-source="@VisionSource"
+                   data-ui-id="admin.ai-models.capabilities.vision" data-ui-key="@ModelKey">
+                @L["ModelReadsImages"]<span class="visually-hidden">: @VisionHint</span>
+            </Badge>
+        </span>
+    }
+    else if (VisionNeedsProjector)
+    {
+        <span role="listitem">
+            <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Image" Title="@L["ModelVisionNeedsProjectorHint"]" data-testid="model-capability"
+                   data-capability="vision-needs-projector" data-ui-id="admin.ai-models.capabilities.vision" data-ui-key="@ModelKey">
+                @L["ModelVisionNeedsProjector"]<span class="visually-hidden">: @L["ModelVisionNeedsProjectorHint"]</span>
+            </Badge>
+        </span>
+    }
 </span>
 
 @code {
@@ -36,6 +56,16 @@
     /// <summary>Only the reasoning badge (compact places such as the composer).</summary>
     [Parameter] public bool HideTools { get; set; }
     [Parameter] public string? Class { get; set; }
+    /// <summary>The model accepts images (true), does not (false) or nobody says (null): only true shows a badge.</summary>
+    [Parameter] public bool? Vision { get; set; }
+    /// <summary>Where <see cref="Vision"/> comes from (<see cref="ContextIndex.Modules.Chat.Models.VisionSources"/>), named in the tooltip.</summary>
+    [Parameter] public string? VisionSource { get; set; }
+    /// <summary>A catalog model that reads images, installed without its projector file ("Projector missing").</summary>
+    [Parameter] public bool VisionNeedsProjector { get; set; }
+    /// <summary>The model the badges belong to (<c>data-ui-key</c> of the repeated vision badge: a catalog id, model reference or repository).</summary>
+    [Parameter] public string? ModelKey { get; set; }
+
+    private string VisionHint => ModelPickerInfo.VisionLabel(L, VisionSource);
 
     private string ReasoningHint => ReasoningSwitch ? L["ModelCanThinkSwitchableHint"] : L["ModelThinksHint"];
 }

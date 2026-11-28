@@ -37,7 +37,8 @@
             {
                 <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
             }
-            <ModelCapabilityBadges Reasoning="Capabilities.Reasoning" ReasoningSwitch="Capabilities.ReasoningSwitch" Tools="Capabilities.Tools" />
+            <ModelCapabilityBadges Reasoning="Capabilities.Reasoning" ReasoningSwitch="Capabilities.ReasoningSwitch" Tools="Capabilities.Tools" Vision="Hit.Vision"
+                                   VisionSource="@Hit.VisionSource" ModelKey="@Hit.Id" />
         </div>
     </div>
     <dl class="ci-hf-specs" data-testid="ai-hf-specs">
