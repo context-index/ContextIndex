@@ -103,6 +103,7 @@ oder OAuth-Token); „Sitzung“ bedeutet eine angemeldete Browsersitzung. Detai
 | [Benachrichtigungsadministration](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Administratorsitzung | Kanäle, Webhooks, Zustellungen |
 | [Datenbankkonnektoren](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Administratorsitzung | Die PostgreSQL-Verbindung für Projektdatenbanken |
 | [Verwaltungsdatenbank](./http-api/reference/management-database) | `/api/v1/admin/database…` | Administratorsitzung | Die Datenbank für Benutzer, Einstellungen und Projekte |
+| [Plugins](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Lesen, Sitzung | Seiten, Abschnitte, Karten, Elemente der oberen Leiste, Einstellungen und Designs von Plugins: Inhalt, Schaltflächen und Einstellungen ([UI-Beitragspunkte](../developer-guide/ui-contributions.md)) |
 
 Die OAuth 2.1-Endpunkte (`/.well-known/…`, `/connect/authorize`, `/connect/token`, `/connect/revoke`, `/connect/register`) dienen MCP-Clients;
 diese sind unter [Remote-MCP über HTTP](../mcp/remote-mcp.md) beschrieben.

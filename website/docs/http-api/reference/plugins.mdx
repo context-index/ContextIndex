@@ -1,0 +1,536 @@
+---
+title: Plugins
+description: The Plugins endpoints of the ContextIndex HTTP API with parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The endpoints of the group *Plugins*. How to read this page: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/ui-contributions`](#get-ui-contributions) | The plugins' UI contributions the caller sees now (pages, sections, cards, top-bar items, settings sections, themes). | Read |
+| [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | The content of a page, section, card or top-bar item: headings, texts, figures, tables, bars, callouts, links and buttons. | Read |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | A settings section of a plugin: its fields, options and stored values (your own, or the installation's for administrators). | Read |
+| [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | Change a plugin's settings section (only values its form offers; fields left out keep their values). | Session |
+| [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | Download the file a plugin's button generated (the link of the action's outcome). | Read |
+| [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | Press a button of a contribution's content (only the buttons its content offers now). | Session |
+
+## `GET /api/v1/ui-contributions` {#get-ui-contributions}
+
+The plugins' UI contributions the caller sees now (pages, sections, cards, top-bar items, settings sections, themes).
+
+Empty without a selected, licensed ui-contributions plugin. Hidden, unavailable and other audiences' contributions are left out.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`UiContributionView`](#schema-uicontributionview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions"
+```
+
+## `GET /api/v1/ui-contributions/content` {#get-ui-contributions-content}
+
+The content of a page, section, card or top-bar item: headings, texts, figures, tables, bars, callouts, links and buttons.
+
+key is '&lt;plugin id>/&lt;extension id>/&lt;contribution id>'. failed is true when the plugin failed or was too slow (the UI shows an error card).
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `key` | query | string | yes |  | Entity key (key in /entities results, such as table:sales.orders) or an unambiguous entity name. |
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiRenderedContribution`](#schema-uirenderedcontribution) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/content?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
+
+A settings section of a plugin: its fields, options and stored values (your own, or the installation's for administrators).
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `key` | query | string | yes |  | Entity key (key in /entities results, such as table:sales.orders) or an unambiguous entity name. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings?key=table%3Asales.orders"
+```
+
+## `PUT /api/v1/ui-contributions/settings` {#put-ui-contributions-settings}
+
+Change a plugin's settings section (only values its form offers; fields left out keep their values).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`TopBarSettingsRequest`](#schema-topbarsettingsrequest) |
+
+Example (Show the default GPU):
+
+```json
+{
+  "key": "example.top-bar/gpu-usage",
+  "values": {
+    "show": [
+      "default"
+    ]
+  }
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"example.top-bar/gpu-usage","values":{"show":["default"]}}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings"
+```
+
+## `GET /api/v1/ui-contributions/downloads/{token}` {#get-ui-contributions-downloads-token}
+
+Download the file a plugin's button generated (the link of the action's outcome).
+
+The url of download in the outcome of POST /api/v1/ui-contributions/actions: valid for 5 minutes and only for the user who pressed the button. Always an attachment (CSV, JSON, PDF, text or Excel; never shown inline), never cached. Every download is audited with the plugin, the file name, its size and its SHA-256. 404 when the link is unknown, expired or another user's.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `token` | path | string | yes |  | One-time download token from the link a plugin button returned; bound to the user who pressed the button, valid for 5 minutes. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/downloads/dl_8f3c2a91b7e04d6a"
+```
+
+## `POST /api/v1/ui-contributions/actions` {#post-ui-contributions-actions}
+
+Press a button of a contribution's content (only the buttons its content offers now).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`UiActionRequest`](#schema-uiactionrequest) |
+
+Example (Press a button of a contribution):
+
+```json
+{
+  "key": "acme.analytics/insights/token-savings",
+  "actionId": "refresh"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiActionOutcome`](#schema-uiactionoutcome) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"acme.analytics/insights/token-savings","actionId":"refresh"}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/actions"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `TopBarSettingField` {#schema-topbarsettingfield}
+
+A settings field.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes | Stable key (lower-case letters, digits and '-'; at most 40 characters). |
+| `label` | string | yes |  |
+| `kind` | string | yes | TopBarSettingKinds. |
+| `options` | array of [`TopBarSettingOption`](#schema-topbarsettingoption) | yes | The options of a choice or multiple choice (empty for numbers and texts). |
+| `values` | array of string | yes | The current values (the stored ones, or the provider's default); numbers and texts have at most one. |
+| `help` | string, nullable | no |  |
+| `shownWhenField` | string, nullable | no | Show the field only while the choice field with this key has the value ShownWhenValue. |
+| `shownWhenValue` | string, nullable | no |  |
+| `min` | number (double), nullable | no | Numbers: the smallest value allowed (null: no lower bound). |
+| `max` | number (double), nullable | no | Numbers: the largest value allowed (null: no upper bound). |
+| `step` | number (double), nullable | no | Numbers: the step between allowed values, counted from the smallest value (or 0); e.g. 1 for whole numbers (null: any value). |
+| `unit` | string, nullable | no | Numbers: the unit shown after the input and read with it by screen readers ("tokens", "%", "MB"; at most 24 characters). |
+| `maxLength` | integer (int32), nullable | no | Texts: the longest value (1 to 2000 characters; default 200). |
+| `pattern` | string, nullable | no | Texts: a .NET regular expression the whole value must match, e.g. [A-Z]\{3\} (at most 200 characters; describe the format in the help). |
+| `required` | boolean | no | Numbers and texts: an empty value is refused. |
+
+### `TopBarSettingOption` {#schema-topbarsettingoption}
+
+An option of a field.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `value` | string | yes | What is stored (at most 100 characters). |
+| `label` | string | yes | What the user reads. |
+| `detail` | string, nullable | no | A second line (optional). |
+
+### `TopBarSettingsForm` {#schema-topbarsettingsform}
+
+The settings dialog of a provider.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `title` | string | yes |  |
+| `description` | string, nullable | yes |  |
+| `fields` | array of [`TopBarSettingField`](#schema-topbarsettingfield) | yes |  |
+
+### `TopBarSettingsRequest` {#schema-topbarsettingsrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `values` | map of string to array of string, nullable | yes |  |
+
+### `TopBarSettingsView` {#schema-topbarsettingsview}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `displayName` | string | yes |  |
+| `form` | [`TopBarSettingsForm`](#schema-topbarsettingsform) | yes |  |
+
+### `UiActionOutcome` {#schema-uiactionoutcome}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `actionId` | string | yes |  |
+| `succeeded` | boolean | yes |  |
+| `message` | string, nullable | yes |  |
+| `download` | [`UiDownloadLink`](#schema-uidownloadlink), nullable | no |  |
+
+### `UiActionRequest` {#schema-uiactionrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `actionId` | string | yes |  |
+| `projectId` | string, nullable | no |  |
+
+### `UiBar` {#schema-uibar}
+
+A bar: its label, its length (0-100) and the value shown next to it.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `label` | string | yes |  |
+| `percent` | number (double) | yes |  |
+| `value` | string, nullable | no |  |
+
+### `UiBlock` {#schema-uiblock}
+
+A block of content. The host renders each kind with its own component.
+
+Type: `UiBlockUiHeading` or `UiBlockUiText` or `UiBlockUiStats` or `UiBlockUiTable` or `UiBlockUiBars` or `UiBlockUiCallout` or `UiBlockUiLink` or `UiBlockUiButtons`.
+
+### `UiBlockUiBars` {#schema-uiblockuibars}
+
+Horizontal bars, e.g. a share per model (at most 50).
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, one of `bars` | no |  |
+| `items` | array of [`UiBar`](#schema-uibar) | yes |  |
+| `key` | string, nullable | no | Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key. |
+
+### `UiBlockUiButtons` {#schema-uiblockuibuttons}
+
+Buttons that call the provider's InvokeActionAsync (at most 6).
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, one of `buttons` | no |  |
+| `items` | array of [`UiButton`](#schema-uibutton) | yes |  |
+| `key` | string, nullable | no | Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key. |
+
+### `UiBlockUiCallout` {#schema-uiblockuicallout}
+
+A highlighted message (UiTones).
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, one of `callout` | no |  |
+| `tone` | string | yes |  |
+| `text` | string | yes |  |
+| `title` | string, nullable | no |  |
+| `key` | string, nullable | no | Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key. |
+
+### `UiBlockUiHeading` {#schema-uiblockuiheading}
+
+A sub-heading (at most 120 characters).
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, one of `heading` | no |  |
+| `text` | string | yes |  |
+| `key` | string, nullable | no | Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key. |
+
+### `UiBlockUiLink` {#schema-uiblockuilink}
+
+A link: a path of ContextIndex ("/projects", "/plugins/acme.analytics/savings") or an https address (opened in a new tab).
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, one of `link` | no |  |
+| `text` | string | yes |  |
+| `href` | string | yes |  |
+| `key` | string, nullable | no | Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key. |
+
+### `UiBlockUiStats` {#schema-uiblockuistats}
+
+A row of key figures (at most 8).
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, one of `stats` | no |  |
+| `items` | array of [`UiStat`](#schema-uistat) | yes |  |
+| `key` | string, nullable | no | Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key. |
+
+### `UiBlockUiTable` {#schema-uiblockuitable}
+
+A table of plain-text cells (at most 12 columns and 200 rows; missing cells are empty).
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, one of `table` | no |  |
+| `caption` | string | yes | The table's accessible name. |
+| `columns` | array of string | yes |  |
+| `rows` | array of array of string | yes |  |
+| `key` | string, nullable | no | Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key. |
+
+### `UiBlockUiText` {#schema-uiblockuitext}
+
+A paragraph (at most 2000 characters; line breaks are kept).
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, one of `text` | no |  |
+| `text` | string | yes |  |
+| `muted` | boolean | no | Shown in the secondary text colour. |
+| `key` | string, nullable | no | Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key. |
+
+### `UiButton` {#schema-uibutton}
+
+A button.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | The action id passed to the provider's InvokeActionAsync (lower-case letters, digits, '-'). |
+| `label` | string | yes | The button text. |
+| `primary` | boolean | no | The primary button of the block. |
+| `confirm` | string, nullable | no | A question the user confirms before the action runs (null: no confirmation). |
+
+### `UiContent` {#schema-uicontent}
+
+The content of a contribution: blocks in reading order.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `blocks` | array of [`UiBlock`](#schema-uiblock) | yes | At most 40 blocks. |
+| `figure` | [`UiFigure`](#schema-uifigure), nullable | no |  |
+
+### `UiContributionView` {#schema-uicontributionview}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `point` | string | yes |  |
+| `pluginId` | string | yes |  |
+| `pluginName` | string | yes |  |
+| `id` | string | yes |  |
+| `kind` | string | yes |  |
+| `title` | string | yes |  |
+| `description` | string, nullable | yes |  |
+| `slot` | string, nullable | yes |  |
+| `audience` | string | yes |  |
+| `icon` | string, nullable | yes |  |
+| `uiId` | string | yes |  |
+| `route` | string, nullable | yes |  |
+| `order` | integer (int32) | yes |  |
+| `hidden` | boolean | yes |  |
+| `available` | boolean | yes |  |
+| `problem` | string, nullable | yes |  |
+| `settingsScope` | string, nullable | no |  |
+| `themeId` | string, nullable | no |  |
+| `themeBase` | string, nullable | no |  |
+
+### `UiDownloadLink` {#schema-uidownloadlink}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `url` | string | yes |  |
+| `fileName` | string | yes |  |
+| `mediaType` | string | yes |  |
+| `sizeBytes` | integer (int64) | yes |  |
+| `sha256` | string | yes |  |
+| `expiresAt` | string (date-time) | yes |  |
+
+### `UiFigure` {#schema-uifigure}
+
+The figure of a top-bar item: "Label value" with a tooltip.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `label` | string | yes |  |
+| `value` | string | yes |  |
+| `detail` | string, nullable | no |  |
+| `tone` | string, nullable | no |  |
+
+### `UiRenderedContribution` {#schema-uirenderedcontribution}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `contribution` | [`UiContributionView`](#schema-uicontributionview) | yes |  |
+| `content` | [`UiContent`](#schema-uicontent) | yes |  |
+| `failed` | boolean | yes |  |
+
+### `UiStat` {#schema-uistat}
+
+A key figure: its label, its value and an optional hint.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `label` | string | yes |  |
+| `value` | string | yes |  |
+| `hint` | string, nullable | no |  |
+| `tone` | string, nullable | no |  |
+
+{/* END GENERATED API REFERENCE */}

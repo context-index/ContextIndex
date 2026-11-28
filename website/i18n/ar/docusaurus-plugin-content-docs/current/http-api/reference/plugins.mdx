@@ -1,0 +1,536 @@
+---
+title: المكوّنات الإضافية
+description: نقاط النهاية في المجموعة المكوّنات الإضافية من واجهة HTTP البرمجية لـ ContextIndex مع المعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+نقاط النهاية في المجموعة *المكوّنات الإضافية*. طريقة قراءة هذه الصفحة: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/ui-contributions`](#get-ui-contributions) | عناصر الواجهة من المكوّنات الإضافية التي يراها المستدعي الآن (صفحات وأقسام وبطاقات وعناصر في الشريط العلوي وأقسام إعدادات وسمات). | قراءة |
+| [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | محتوى صفحة أو قسم أو بطاقة أو عنصر في الشريط العلوي: عناوين ونصوص وأرقام وجداول وأشرطة وتنبيهات وروابط وأزرار. | قراءة |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | قسم إعدادات من مكوّن إضافي: حقوله وخياراته وقيمه المحفوظة (قيمك أنت، أو قيم التثبيت كله للمسؤولين). | قراءة |
+| [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | تغيير قسم إعدادات مكوّن إضافي (فقط القيم التي يعرضها نموذجه، وتحتفظ الحقول غير المذكورة بقيمها). | جلسة |
+| [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | تنزيل الملف الذي أنشأه زر في مكوّن إضافي (الرابط في نتيجة الإجراء). | قراءة |
+| [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | الضغط على زر في محتوى عنصر (فقط الأزرار التي يعرضها محتواه الآن). | جلسة |
+
+## `GET /api/v1/ui-contributions` {#get-ui-contributions}
+
+عناصر الواجهة من المكوّنات الإضافية التي يراها المستدعي الآن (صفحات وأقسام وبطاقات وعناصر في الشريط العلوي وأقسام إعدادات وسمات).
+
+فارغة إن لم يكن هناك مكوّن إضافي محدَّد ومرخَّص لنقطة ui-contributions. وتُستبعد العناصر المخفية وغير المتاحة وتلك المخصّصة لفئات أخرى.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`UiContributionView`](#schema-uicontributionview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions"
+```
+
+## `GET /api/v1/ui-contributions/content` {#get-ui-contributions-content}
+
+محتوى صفحة أو قسم أو بطاقة أو عنصر في الشريط العلوي: عناوين ونصوص وأرقام وجداول وأشرطة وتنبيهات وروابط وأزرار.
+
+المفتاح بصيغة '&lt;plugin id>/&lt;extension id>/&lt;contribution id>'. وتكون قيمة failed هي true عندما يتعطّل المكوّن الإضافي أو يتأخر كثيرًا (فتعرض الواجهة بطاقة خطأ).
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `key` | الاستعلام | سلسلة نصية | نعم |  | مفتاح الكيان (قيمة key في نتائج /entities، مثل table:sales.orders) أو اسم كيان غير ملتبس. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`UiRenderedContribution`](#schema-uirenderedcontribution) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/content?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
+
+قسم إعدادات من مكوّن إضافي: حقوله وخياراته وقيمه المحفوظة (قيمك أنت، أو قيم التثبيت كله للمسؤولين).
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `key` | الاستعلام | سلسلة نصية | نعم |  | مفتاح الكيان (قيمة key في نتائج /entities، مثل table:sales.orders) أو اسم كيان غير ملتبس. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings?key=table%3Asales.orders"
+```
+
+## `PUT /api/v1/ui-contributions/settings` {#put-ui-contributions-settings}
+
+تغيير قسم إعدادات مكوّن إضافي (فقط القيم التي يعرضها نموذجه، وتحتفظ الحقول غير المذكورة بقيمها).
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`TopBarSettingsRequest`](#schema-topbarsettingsrequest) |
+
+مثال (عرض وحدة GPU الافتراضية):
+
+```json
+{
+  "key": "example.top-bar/gpu-usage",
+  "values": {
+    "show": [
+      "default"
+    ]
+  }
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"example.top-bar/gpu-usage","values":{"show":["default"]}}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings"
+```
+
+## `GET /api/v1/ui-contributions/downloads/{token}` {#get-ui-contributions-downloads-token}
+
+تنزيل الملف الذي أنشأه زر في مكوّن إضافي (الرابط في نتيجة الإجراء).
+
+قيمة url في download ضمن نتيجة POST /api/v1/ui-contributions/actions: صالحة لمدة 5 دقائق وللمستخدم الذي ضغط الزر فقط. يُرسل دائمًا كمرفق (CSV أو JSON أو PDF أو نص أو Excel؛ لا يُعرض داخل الصفحة أبدًا) ولا يُخزَّن مؤقتًا. يُسجَّل كل تنزيل في سجل التدقيق مع المكوّن الإضافي واسم الملف وحجمه وقيمة SHA-256 الخاصة به. ‏404 عندما يكون الرابط غير معروف أو منتهي الصلاحية أو خاصًا بمستخدم آخر.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `token` | المسار | سلسلة نصية | نعم |  | رمز تنزيل لمرة واحدة من الرابط الذي أعاده زر إحدى الإضافات؛ مرتبط بالمستخدم الذي ضغط الزر، وصالح لمدة 5 دقائق. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/downloads/dl_8f3c2a91b7e04d6a"
+```
+
+## `POST /api/v1/ui-contributions/actions` {#post-ui-contributions-actions}
+
+الضغط على زر في محتوى عنصر (فقط الأزرار التي يعرضها محتواه الآن).
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`UiActionRequest`](#schema-uiactionrequest) |
+
+مثال (الضغط على زر في عنصر):
+
+```json
+{
+  "key": "acme.analytics/insights/token-savings",
+  "actionId": "refresh"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`UiActionOutcome`](#schema-uiactionoutcome) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"acme.analytics/insights/token-savings","actionId":"refresh"}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/actions"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `TopBarSettingField` {#schema-topbarsettingfield}
+
+حقل إعدادات.
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم | مفتاح ثابت (أحرف لاتينية صغيرة وأرقام و'-'؛ 40 حرفًا على الأكثر). |
+| `label` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم | TopBarSettingKinds. |
+| `options` | مصفوفة من [`TopBarSettingOption`](#schema-topbarsettingoption) | نعم | خيارات الاختيار الفردي أو المتعدد (فارغة للأرقام والنصوص). |
+| `values` | مصفوفة من السلاسل النصية | نعم | القيم الحالية (المحفوظة، أو القيمة الافتراضية للمزوّد)؛ للأرقام والنصوص قيمة واحدة على الأكثر. |
+| `help` | سلسلة نصية، يقبل null | لا |  |
+| `shownWhenField` | سلسلة نصية، يقبل null | لا | لا يُعرض الحقل إلا عندما تكون قيمة حقل الاختيار ذي هذا المفتاح هي ShownWhenValue. |
+| `shownWhenValue` | سلسلة نصية، يقبل null | لا |  |
+| `min` | عدد (double)، يقبل null | لا | الأرقام: أصغر قيمة مسموح بها (null: بلا حد أدنى). |
+| `max` | عدد (double)، يقبل null | لا | الأرقام: أكبر قيمة مسموح بها (null: بلا حد أعلى). |
+| `step` | عدد (double)، يقبل null | لا | الأرقام: الخطوة بين القيم المسموح بها، محسوبة من أصغر قيمة (أو 0)؛ مثل 1 للأعداد الصحيحة (null: أي قيمة). |
+| `unit` | سلسلة نصية، يقبل null | لا | الأرقام: الوحدة المعروضة بعد حقل الإدخال والتي تقرؤها قارئات الشاشة معه ("tokens" و"%" و"MB"؛ 24 حرفًا على الأكثر). |
+| `maxLength` | عدد صحيح (int32)، يقبل null | لا | النصوص: أطول قيمة (من 1 إلى 2000 حرف؛ الافتراضي 200). |
+| `pattern` | سلسلة نصية، يقبل null | لا | النصوص: تعبير نمطي من ‎.NET يجب أن تطابقه القيمة كاملة، مثل [A-Z]\{3\} (‏200 حرف على الأكثر؛ صِف الصيغة في نص المساعدة). |
+| `required` | قيمة منطقية | لا | الأرقام والنصوص: تُرفض القيمة الفارغة. |
+
+### `TopBarSettingOption` {#schema-topbarsettingoption}
+
+خيار من خيارات حقل.
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `value` | سلسلة نصية | نعم | ما يُخزَّن (100 حرف على الأكثر). |
+| `label` | سلسلة نصية | نعم | ما يقرؤه المستخدم. |
+| `detail` | سلسلة نصية، يقبل null | لا | سطر ثانٍ (اختياري). |
+
+### `TopBarSettingsForm` {#schema-topbarsettingsform}
+
+مربع حوار الإعدادات الخاص بمزوّد.
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `title` | سلسلة نصية | نعم |  |
+| `description` | سلسلة نصية، يقبل null | نعم |  |
+| `fields` | مصفوفة من [`TopBarSettingField`](#schema-topbarsettingfield) | نعم |  |
+
+### `TopBarSettingsRequest` {#schema-topbarsettingsrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `values` | خريطة من السلاسل النصية إلى قيم من النوع مصفوفة من السلاسل النصية، يقبل null | نعم |  |
+
+### `TopBarSettingsView` {#schema-topbarsettingsview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `displayName` | سلسلة نصية | نعم |  |
+| `form` | [`TopBarSettingsForm`](#schema-topbarsettingsform) | نعم |  |
+
+### `UiActionOutcome` {#schema-uiactionoutcome}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `actionId` | سلسلة نصية | نعم |  |
+| `succeeded` | قيمة منطقية | نعم |  |
+| `message` | سلسلة نصية، يقبل null | نعم |  |
+| `download` | [`UiDownloadLink`](#schema-uidownloadlink)، يقبل null | لا |  |
+
+### `UiActionRequest` {#schema-uiactionrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `actionId` | سلسلة نصية | نعم |  |
+| `projectId` | سلسلة نصية، يقبل null | لا |  |
+
+### `UiBar` {#schema-uibar}
+
+شريط: تسميته وطوله (0-100) والقيمة المعروضة بجانبه.
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `label` | سلسلة نصية | نعم |  |
+| `percent` | عدد (double) | نعم |  |
+| `value` | سلسلة نصية، يقبل null | لا |  |
+
+### `UiBlock` {#schema-uiblock}
+
+كتلة من المحتوى. يعرض المضيف كل نوع بمكوّن واجهة خاص به.
+
+النوع: `UiBlockUiHeading` أو `UiBlockUiText` أو `UiBlockUiStats` أو `UiBlockUiTable` أو `UiBlockUiBars` أو `UiBlockUiCallout` أو `UiBlockUiLink` أو `UiBlockUiButtons`.
+
+### `UiBlockUiBars` {#schema-uiblockuibars}
+
+أشرطة أفقية، مثل الحصة لكل نموذج (50 على الأكثر).
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، إحدى القيم `bars` | لا |  |
+| `items` | مصفوفة من [`UiBar`](#schema-uibar) | نعم |  |
+| `key` | سلسلة نصية، يقبل null | لا | مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح. |
+
+### `UiBlockUiButtons` {#schema-uiblockuibuttons}
+
+أزرار تستدعي الدالة InvokeActionAsync لدى المزوّد (6 على الأكثر).
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، إحدى القيم `buttons` | لا |  |
+| `items` | مصفوفة من [`UiButton`](#schema-uibutton) | نعم |  |
+| `key` | سلسلة نصية، يقبل null | لا | مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح. |
+
+### `UiBlockUiCallout` {#schema-uiblockuicallout}
+
+رسالة مميَّزة (UiTones).
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، إحدى القيم `callout` | لا |  |
+| `tone` | سلسلة نصية | نعم |  |
+| `text` | سلسلة نصية | نعم |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `key` | سلسلة نصية، يقبل null | لا | مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح. |
+
+### `UiBlockUiHeading` {#schema-uiblockuiheading}
+
+عنوان فرعي (120 حرفًا على الأكثر).
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، إحدى القيم `heading` | لا |  |
+| `text` | سلسلة نصية | نعم |  |
+| `key` | سلسلة نصية، يقبل null | لا | مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح. |
+
+### `UiBlockUiLink` {#schema-uiblockuilink}
+
+رابط: مسار داخل ContextIndex ("/projects"، "/plugins/acme.analytics/savings") أو عنوان https (يُفتح في علامة تبويب جديدة).
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، إحدى القيم `link` | لا |  |
+| `text` | سلسلة نصية | نعم |  |
+| `href` | سلسلة نصية | نعم |  |
+| `key` | سلسلة نصية، يقبل null | لا | مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح. |
+
+### `UiBlockUiStats` {#schema-uiblockuistats}
+
+صف من الأرقام الرئيسية (8 على الأكثر).
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، إحدى القيم `stats` | لا |  |
+| `items` | مصفوفة من [`UiStat`](#schema-uistat) | نعم |  |
+| `key` | سلسلة نصية، يقبل null | لا | مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح. |
+
+### `UiBlockUiTable` {#schema-uiblockuitable}
+
+جدول من خلايا نصية عادية (12 عمودًا و200 صف على الأكثر، والخلايا الناقصة فارغة).
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، إحدى القيم `table` | لا |  |
+| `caption` | سلسلة نصية | نعم | الاسم الذي تقرؤه التقنيات المساعدة للجدول. |
+| `columns` | مصفوفة من السلاسل النصية | نعم |  |
+| `rows` | مصفوفة من مصفوفة من السلاسل النصية | نعم |  |
+| `key` | سلسلة نصية، يقبل null | لا | مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح. |
+
+### `UiBlockUiText` {#schema-uiblockuitext}
+
+فقرة (2000 حرف على الأكثر، مع الإبقاء على فواصل الأسطر).
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، إحدى القيم `text` | لا |  |
+| `text` | سلسلة نصية | نعم |  |
+| `muted` | قيمة منطقية | لا | يُعرض بلون النص الثانوي. |
+| `key` | سلسلة نصية، يقبل null | لا | مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح. |
+
+### `UiButton` {#schema-uibutton}
+
+زر.
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم | معرّف الإجراء المُمرَّر إلى الدالة InvokeActionAsync لدى المزوّد (أحرف لاتينية صغيرة وأرقام و'-'). |
+| `label` | سلسلة نصية | نعم | نص الزر. |
+| `primary` | قيمة منطقية | لا | الزر الرئيسي في الكتلة. |
+| `confirm` | سلسلة نصية، يقبل null | لا | سؤال يؤكده المستخدم قبل تنفيذ الإجراء (null: بلا تأكيد). |
+
+### `UiContent` {#schema-uicontent}
+
+محتوى العنصر: كتل بترتيب القراءة.
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `blocks` | مصفوفة من [`UiBlock`](#schema-uiblock) | نعم | 40 كتلة على الأكثر. |
+| `figure` | [`UiFigure`](#schema-uifigure)، يقبل null | لا |  |
+
+### `UiContributionView` {#schema-uicontributionview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | سلسلة نصية | نعم |  |
+| `point` | سلسلة نصية | نعم |  |
+| `pluginId` | سلسلة نصية | نعم |  |
+| `pluginName` | سلسلة نصية | نعم |  |
+| `id` | سلسلة نصية | نعم |  |
+| `kind` | سلسلة نصية | نعم |  |
+| `title` | سلسلة نصية | نعم |  |
+| `description` | سلسلة نصية، يقبل null | نعم |  |
+| `slot` | سلسلة نصية، يقبل null | نعم |  |
+| `audience` | سلسلة نصية | نعم |  |
+| `icon` | سلسلة نصية، يقبل null | نعم |  |
+| `uiId` | سلسلة نصية | نعم |  |
+| `route` | سلسلة نصية، يقبل null | نعم |  |
+| `order` | عدد صحيح (int32) | نعم |  |
+| `hidden` | قيمة منطقية | نعم |  |
+| `available` | قيمة منطقية | نعم |  |
+| `problem` | سلسلة نصية، يقبل null | نعم |  |
+| `settingsScope` | سلسلة نصية، يقبل null | لا |  |
+| `themeId` | سلسلة نصية، يقبل null | لا |  |
+| `themeBase` | سلسلة نصية، يقبل null | لا |  |
+
+### `UiDownloadLink` {#schema-uidownloadlink}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `url` | سلسلة نصية | نعم |  |
+| `fileName` | سلسلة نصية | نعم |  |
+| `mediaType` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | نعم |  |
+| `sha256` | سلسلة نصية | نعم |  |
+| `expiresAt` | سلسلة نصية (date-time) | نعم |  |
+
+### `UiFigure` {#schema-uifigure}
+
+رقم عنصر في الشريط العلوي: "التسمية القيمة" مع تلميح.
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `label` | سلسلة نصية | نعم |  |
+| `value` | سلسلة نصية | نعم |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+| `tone` | سلسلة نصية، يقبل null | لا |  |
+
+### `UiRenderedContribution` {#schema-uirenderedcontribution}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `contribution` | [`UiContributionView`](#schema-uicontributionview) | نعم |  |
+| `content` | [`UiContent`](#schema-uicontent) | نعم |  |
+| `failed` | قيمة منطقية | نعم |  |
+
+### `UiStat` {#schema-uistat}
+
+رقم رئيسي: تسميته وقيمته وتلميح اختياري.
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `label` | سلسلة نصية | نعم |  |
+| `value` | سلسلة نصية | نعم |  |
+| `hint` | سلسلة نصية، يقبل null | لا |  |
+| `tone` | سلسلة نصية، يقبل null | لا |  |
+
+{/* END GENERATED API REFERENCE */}

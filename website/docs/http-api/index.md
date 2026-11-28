@@ -103,6 +103,7 @@ key or OAuth token); "Session" means a signed-in browser session. Details per ro
 | [Notification administration](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Administrator session | Channels, webhooks, deliveries |
 | [Database connectors](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Administrator session | The PostgreSQL connection for project databases |
 | [Management database](./http-api/reference/management-database) | `/api/v1/admin/database…` | Administrator session | The database of users, settings and projects |
+| [Plugins](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Read, Session | The pages, sections, cards, top-bar items, settings and themes of plugins: content, buttons and settings ([UI contribution points](../developer-guide/ui-contributions.md)) |
 
 The OAuth 2.1 endpoints (`/.well-known/…`, `/connect/authorize`, `/connect/token`, `/connect/revoke`, `/connect/register`) serve MCP
 clients; they are described in [Remote MCP over HTTP](../mcp/remote-mcp.md).
