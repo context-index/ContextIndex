@@ -27,6 +27,7 @@ public abstract class CloudServerFixtureBase : ServerFixture
         ConfigureServices = services =>
         {
             services.AddHttpClient(CloudClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Cloud);
+            services.AddHttpClient(CloudDownloadManager.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Cloud);
             services.AddHttpClient(LicenseServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Cloud);
         },
     };

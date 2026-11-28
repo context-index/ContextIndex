@@ -215,6 +215,66 @@
                     }
                 </div>
             }
+            @if (overview?.Linked == true)
+            {
+                <div class="ci-section-inset ci-stack" data-testid="plugin-cloud-downloads" data-ui-id="admin.plugins.cloud.downloads">
+                    <div class="ci-cluster">
+                        <h3 class="ci-m0">@L["CloudDownloadsTitle"] <Badge>@(downloads?.Count ?? 0)</Badge></h3>
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="CheckQuotaAsync" Disabled="busy"
+                                data-testid="plugin-cloud-quota-refresh" data-ui-id="admin.plugins.cloud.downloads.quota">@L["CloudQuotaCheck"]</Button>
+                    </div>
+                    <p class="ci-xs ci-muted ci-m0">@L["CloudDownloadsHint"]</p>
+                    @if (quota is { } q)
+                    {
+                        @foreach (var line in q.Quotas)
+                        {
+                            <p class="ci-small ci-m0" data-testid="plugin-cloud-quota">@L["CloudQuotaLine", Ui.Bytes(line.UsedBytes), Ui.Bytes(line.QuotaBytes), line.CycleEnd is { } end ? Ui.Date(end) : "–",
+                                Ui.Bytes(Math.Max(0, line.CreditBytes - line.CreditUsedBytes))]</p>
+                        }
+                        @if (q.TopUps.Count > 0)
+                        {
+                            <div class="ci-cluster" data-testid="plugin-cloud-topups" data-ui-id="admin.plugins.cloud.downloads.top-ups">
+                                <span class="ci-xs">@L["CloudBuyCredit"]</span>
+                                @foreach (var pack in q.TopUps.Where(t => t.BuyUrl is not null))
+                                {
+                                    <a href="@pack.BuyUrl" target="_blank" rel="noopener noreferrer" class="ci-xs" data-testid="plugin-cloud-topup">@(pack.Name ?? Ui.Bytes(pack.Bytes)) (@AmountsText(pack.Amounts))</a>
+                                }
+                            </div>
+                        }
+                    }
+                    @foreach (var d in downloads ?? [])
+                    {
+                        <div class="ci-stack ci-cloud-download" data-testid="plugin-cloud-download" data-ui-id="admin.plugins.cloud.downloads.entry" data-ui-key="@d.Id">
+                            <div class="ci-cluster">
+                                <span class="ci-cell-title">@(d.PluginId ?? d.ArtifactId)</span>
+                                <Badge Tone="Tone.Neutral">@L["CloudDownloadKind_" + d.Kind]</Badge>
+                                <Badge Tone="@(d.Status switch { "completed" => Tone.Success, "failed" => Tone.Error, "interrupted" => Tone.Warning, _ => Tone.Info })"
+                                       data-testid="plugin-cloud-download-status">@L["CloudDownloadStatus_" + d.Status]</Badge>
+                                <span class="ci-xs ci-muted">@L["CloudDownloadProgress", Ui.Bytes(d.ReceivedBytes), Ui.Bytes(d.TotalBytes), d.PartsDone, d.Parts]</span>
+                                @if (d.Kind == "plugin-package" && d.Status == "completed" && !d.Installed)
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => InstallDownloadAsync(d.Id)" Disabled="busy"
+                                            data-testid="plugin-cloud-download-install" data-ui-id="admin.plugins.cloud.downloads.install" data-ui-key="@d.Id">@L["CloudDownloadInstall"]</Button>
+                                }
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => CancelDownloadAsync(d.Id)" Disabled="busy"
+                                        data-testid="plugin-cloud-download-remove" data-ui-id="admin.plugins.cloud.downloads.remove" data-ui-key="@d.Id">@L[d.Status is "running" or "interrupted" ? "Cancel" : "Remove"]</Button>
+                            </div>
+                            @if (d.Status is "running" or "interrupted")
+                            {
+                                <ProgressBar Value="@(d.TotalBytes > 0 ? 100.0 * d.ReceivedBytes / d.TotalBytes : 0)" Size="ControlSize.Small" Label="@L["CloudDownloadsTitle"]" TestId="plugin-cloud-download-progress" />
+                            }
+                            @if (d.Error is { } downloadError)
+                            {
+                                <span class="ci-xs" data-testid="plugin-cloud-download-error">@downloadError</span>
+                            }
+                        </div>
+                    }
+                    @if (ErrorFor("download") is { } dlError)
+                    {
+                        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-download-error-callout">@dlError</Callout>
+                    }
+                </div>
+            }
             <div class="ci-section-inset ci-cluster" data-testid="plugin-cloud-store-head">
                 <h3 class="ci-m0">@L["CloudStoreTitle"] <Badge>@(store?.Plugins.Count ?? 0)</Badge></h3>
                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshStoreAsync" Disabled="busy"
@@ -274,6 +334,11 @@
                             @if (context.StoreUrl is { } storePage)
                             {
                                 <a href="@storePage" target="_blank" rel="noopener noreferrer">@L["PluginCatalogDetails"]</a>
+                            }
+                            @if (overview?.Linked == true)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Download" OnClick="() => OpenArtifactsAsync(context)" Disabled="busy"
+                                        data-testid="plugin-cloud-artifacts" data-ui-id="admin.plugins.cloud.store.downloads" data-ui-key="@context.Id">@L["CloudDownloadsTitle"]</Button>
                             }
                             @if (context.PersonalAvailable)
                             {
@@ -444,6 +509,34 @@
         </Footer>
     </Dialog>
 
+    <Dialog @bind-Open="artifactsOpen" Title="@L["CloudArtifactsTitle", artifactsItem?.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-cloud-artifacts-dialog">
+        <ChildContent>
+            <div class="ci-stack" data-ui-id="admin.plugins.cloud.artifacts.dialog">
+                @if (artifacts is { Count: 0 })
+                {
+                    <p class="ci-small ci-muted ci-m0">@L["CloudArtifactsNone"]</p>
+                }
+                @foreach (var a in artifacts ?? [])
+                {
+                    <div class="ci-cluster" data-testid="plugin-cloud-artifact" data-ui-id="admin.plugins.cloud.artifacts.entry" data-ui-key="@a.Id">
+                        <Badge Tone="Tone.Neutral">@L["CloudDownloadKind_" + a.Kind]</Badge>
+                        <span class="ci-mono ci-xs">@a.Version</span>
+                        <span class="ci-xs ci-muted">@Ui.Bytes(a.SizeBytes)</span>
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => StartDownloadAsync(a)" Disabled="busy"
+                                data-testid="plugin-cloud-artifact-download" data-ui-id="admin.plugins.cloud.artifacts.download" data-ui-key="@a.Id">@L["Download"]</Button>
+                    </div>
+                }
+                @foreach (var field in new[] { "download", "artifactId", "pluginId", "cloud" })
+                {
+                    @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-artifacts-error">@error</Callout> }
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => artifactsOpen = false" data-ui-id="admin.plugins.cloud.artifacts.close">@L["Close"]</Button>
+        </Footer>
+    </Dialog>
+
     <Dialog @bind-Open="recoverOpen" Title="@L["CloudRecoverTitle"]" Size="DialogSize.Medium" Icon="@Icons.Key" TestId="plugin-cloud-recover-dialog">
         <ChildContent>
             <div class="ci-stack" data-ui-id="admin.plugins.cloud.recover.dialog">
@@ -480,6 +573,11 @@
     private CloudSubscriptions? subscriptions;
     private CloudSubscriptionInfo? refundItem;
     private string? refundReason;
+    private IReadOnlyList<CloudDownloadInfo>? downloads;
+    private CloudQuotaInfo? quota;
+    private IReadOnlyList<CloudArtifact>? artifacts;
+    private CloudStoreItem? artifactsItem;
+    private bool artifactsOpen, downloadPolling;
 
     protected override async Task OnInitializedAsync()
     {
@@ -498,6 +596,7 @@
         licenseEmail = overview?.LicenseEmail;
         if (overview?.PendingLink is not null && !polling) _ = PollLoopAsync();
         if (overview?.PendingPurchase is not null && !purchasePolling) _ = PurchasePollLoopAsync();
+        if (overview?.Linked == true) await LoadDownloadsAsync();
     }
 
     private async Task CheckAsync()
@@ -778,6 +877,92 @@
         }
         busy = false;
     }
+
+    private Task CheckQuotaAsync() => LoadDownloadsAsync(withQuota: true);
+
+    /// <summary>The downloads of this server (local); <paramref name="withQuota"/> also asks the cloud for the quota and the credit packs.</summary>
+    private async Task LoadDownloadsAsync(bool withQuota = false)
+    {
+        await TryAsync(async () =>
+        {
+            downloads = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().ListDownloadsAsync(scope, ct));
+            if (withQuota) quota = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetQuotaAsync(scope, ct));
+        });
+        if (downloads?.Any(d => d.Status == "running") == true && !downloadPolling) _ = DownloadPollLoopAsync();
+    }
+
+    /// <summary>Refreshes the progress every two seconds while a download runs.</summary>
+    private async Task DownloadPollLoopAsync()
+    {
+        downloadPolling = true;
+        try
+        {
+            while (!disposed && downloads?.Any(d => d.Status == "running") == true)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2), Aborted);
+                if (disposed) break;
+                await InvokeAsync(async () =>
+                {
+                    await TryAsync(async () => downloads = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().ListDownloadsAsync(scope, ct)));
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            downloadPolling = false;
+        }
+    }
+
+    private async Task OpenArtifactsAsync(CloudStoreItem item)
+    {
+        FieldErrors.Clear();
+        artifactsItem = item;
+        artifacts = null;
+        artifactsOpen = true;
+        await TryAsync(async () => artifacts = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().ListArtifactsAsync(scope, item.Id, null, ct)));
+    }
+
+    private async Task StartDownloadAsync(CloudArtifact artifact)
+    {
+        busy = true;
+        FieldErrors.Clear();
+        var request = new CloudDownloadRequest(artifact.Id, artifact.PluginId);
+        if (await TryAsync(async () => await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().StartDownloadAsync(scope, request, ct))))
+        {
+            artifactsOpen = false;
+            Toast.Success(L["CloudDownloadStartedToast", artifactsItem?.Name ?? artifact.PluginId]);
+            await LoadDownloadsAsync(withQuota: true);
+        }
+        busy = false;
+    }
+
+    private async Task CancelDownloadAsync(string id)
+    {
+        busy = true;
+        FieldErrors.Clear();
+        await TryAsync(async () => downloads = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().CancelDownloadAsync(scope, id, ct)));
+        busy = false;
+    }
+
+    private async Task InstallDownloadAsync(string id)
+    {
+        busy = true;
+        FieldErrors.Clear();
+        if (await TryAsync(async () => await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().InstallDownloadAsync(scope, id, ct)), L["CloudDownloadInstalledToast"]))
+        {
+            await LoadDownloadsAsync();
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    private static string AmountsText(IReadOnlyDictionary<string, long> amounts) =>
+        string.Join(" · ", amounts.OrderBy(a => a.Key == "chf" ? 0 : a.Key == "usd" ? 1 : 2).ThenBy(a => a.Key, StringComparer.Ordinal)
+            .Select(a => $"{a.Key.ToUpperInvariant()} {(a.Value / 100m).ToString("0.00", CultureInfo.InvariantCulture)}"));
 
     private void OpenRecover()
     {

@@ -835,6 +835,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 logger.LogInformation("Fetching the licences of the ContextIndex Cloud account failed: {Message}", ex.Message);
             }
         }
+        if (state.Linked) await ResumeDownloadsAsync(cancellationToken);
         return new CloudMaintenance(renewed, failed, synced, statusRefreshed);
     }
 

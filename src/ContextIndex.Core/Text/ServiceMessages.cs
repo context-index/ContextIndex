@@ -606,6 +606,17 @@ public static class ServiceMessages
     public const string CloudRefundNotPaid = "{0} has no paid ContextIndex Cloud licence on this server to refund.";
     public const string CloudRefundUnavailable = "No refund is available for this subscription.";
     public const string CloudRefundAlreadyRequested = "A refund was already requested for this subscription; the answer comes by e-mail.";
+    public const string CloudDownloadKindInvalid = "The kind of download is plugin-package, index-bundle, model or other.";
+    public const string CloudDownloadUnknown = "The ContextIndex Cloud does not know this download.";
+    public const string CloudDownloadQuotaExceeded = "The download quota is used up: {0} bytes are needed, {1} bytes are left. Buy more download credit (it does not expire) or wait for the next billing cycle ({2}).";
+    public const string CloudDownloadNotEntitled = "No licence of the linked account includes this download.";
+    public const string CloudDownloadVersionMismatch = "This download is for ContextIndex {0}, not for this version {1}.";
+    public const string CloudDownloadSessionExpired = "The download session expired (after 72 hours); start the download again (it is charged again).";
+    public const string CloudDownloadChecksum = "Part {0} of the download does not match its checksum, also after downloading it again.";
+    public const string CloudDownloadInterrupted = "The download was interrupted ({0}); it resumes with the next check while the server is online.";
+    public const string CloudDownloadNotFound = "There is no download {0}.";
+    public const string CloudDownloadNotFinished = "The download is not finished yet.";
+    public const string CloudDownloadNotPackage = "Only a downloaded plugin package can be installed.";
 
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);

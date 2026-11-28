@@ -1,0 +1,471 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
+using ContextIndex.Core.Text;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Modules.Projects;
+using ContextIndex.Plugins.Signing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Infrastructure.Cloud;
+
+/// <summary>
+/// Runs the downloads of the ContextIndex Cloud in the background (one task per download, each in its own service scope) and keeps their
+/// progress in memory. The state that survives a restart (session, parts, which parts are verified) is in <c>ci_settings</c>
+/// (<see cref="CloudStateStore.DownloadsKey"/>); an interrupted download is resumed by the next maintenance pass with HTTP Range.
+/// </summary>
+public sealed class CloudDownloadManager(IServiceScopeFactory scopes, ILogger<CloudDownloadManager> logger)
+{
+    /// <summary>Named HTTP client of the part downloads (presigned storage links; no redirects, the manager sets its own time limits).</summary>
+    public const string HttpClientName = "contextindex-cloud-downloads";
+
+    private readonly ConcurrentDictionary<string, (Task Task, CancellationTokenSource Stop)> running = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, long> progress = new(StringComparer.Ordinal);
+
+    /// <summary>True while the download runs in this process.</summary>
+    public bool IsRunning(string id) => running.TryGetValue(id, out var r) && !r.Task.IsCompleted;
+
+    /// <summary>Bytes of the part in progress (verified parts are counted from the stored state).</summary>
+    public long InProgressBytes(string id) => progress.GetValueOrDefault(id);
+
+    internal void Report(string id, long bytes) => progress[id] = bytes;
+
+    /// <summary>Starts (or resumes) the download unless it already runs.</summary>
+    public Task Run(string id)
+    {
+        lock (running)
+        {
+            if (running.TryGetValue(id, out var current) && !current.Task.IsCompleted) return current.Task;
+            var stop = new CancellationTokenSource();
+            var task = Task.Run(async () =>
+            {
+                try
+                {
+                    await using var scope = scopes.CreateAsyncScope();
+                    await scope.ServiceProvider.GetRequiredService<CloudService>().RunDownloadAsync(id, stop.Token);
+                }
+                catch (OperationCanceledException) when (stop.IsCancellationRequested)
+                {
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    logger.LogWarning(ex, "The ContextIndex Cloud download {Id} stopped", id);
+                }
+                finally
+                {
+                    progress.TryRemove(id, out _);
+                }
+            });
+            running[id] = (task, stop);
+            return task;
+        }
+    }
+
+    /// <summary>Stops the download in this process (its state and files are handled by the caller) and waits briefly for it.</summary>
+    public async Task StopAsync(string id)
+    {
+        if (!running.TryRemove(id, out var r)) return;
+        await r.Stop.CancelAsync();
+        try { await r.Task.WaitAsync(TimeSpan.FromSeconds(10)); }
+        catch (Exception ex) when (ex is TimeoutException or OperationCanceledException) { }
+    }
+}
+
+/// <summary>
+/// The download manager (contract §11): the downloads of the linked account (plugin packages of exactly this version, index bundles, models and
+/// other files), sessions with an <c>Idempotency-Key</c> and <c>ContextIndex-Version</c> (charged once against the subscription's quota of the
+/// billing cycle, then against download credit), parts downloaded directly from storage with HTTP Range (resume after an interruption or a
+/// restart) and verified with their SHA-256, expired links renewed (never charged again), the quota and the download-credit packs.
+/// Audited: <c>cloud.download.started</c>, <c>cloud.download.completed</c> (system), <c>cloud.download.cancelled</c>; installing a
+/// downloaded plugin package is the package installer's (<c>plugin.package.installed</c>).
+/// </summary>
+public sealed partial class CloudService
+{
+    /// <summary>Attempts per part (a broken connection resumes with HTTP Range; a checksum mismatch downloads the part again).</summary>
+    public const int PartAttempts = 3;
+
+    private static readonly string[] ArtifactKinds = ["plugin-package", "index-bundle", "model", "other"];
+
+    private string DownloadsDirectory => Path.Combine(services.GetRequiredService<IDataPaths>().DataDirectory, "downloads", "cloud");
+
+    private CloudDownloadManager Downloads => services.GetRequiredService<CloudDownloadManager>();
+
+    /// <summary>The downloads of a plugin for exactly this ContextIndex version (<c>GET /api/v1/artifacts</c>).</summary>
+    public async Task<IReadOnlyList<CloudArtifact>> ListArtifactsAsync(AccessScope scope, string pluginId, string? kind, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        EnsureEnabled();
+        if (kind is not null && !ArtifactKinds.Contains(kind, StringComparer.Ordinal)) throw ValidationException.For("kind", ServiceMessages.CloudDownloadKindInvalid);
+        var state = await store.ReadConnectionAsync(db, cancellationToken);
+        var token = store.Unprotect(state.ProtectedToken);
+        var query = $"api/v1/artifacts?pluginId={Uri.EscapeDataString(pluginId)}&hostVersion={Uri.EscapeDataString(CloudClient.HostVersion)}" +
+                    (kind is null ? "" : "&kind=" + Uri.EscapeDataString(kind));
+        var result = await client.GetAsync<CloudArtifactsWire>(query, token, cancellationToken, versioned: true);
+        await RecordContactAsync(result, cancellationToken);
+        if (!result.Succeeded) throw Failure(result, "pluginId");
+        Count("commerce.download.artifacts-listed");
+        return (result.Value!.Artifacts ?? []).Where(a => a.Id is { Length: > 0 and <= 100 }).Take(50)
+            .Select(a => new CloudArtifact(a.Id, pluginId, ArtifactKinds.Contains(a.Kind ?? "", StringComparer.Ordinal) ? a.Kind! : "other", Clip(a.Version, 64), Math.Max(0, a.TotalBytes),
+                Clip(a.Os, 40), Clip(a.Arch, 40), Clip(a.ReleaseNotes, 2000), a.PublishedAt)).ToList();
+    }
+
+    /// <summary>The download quota of each subscription and the account's download credit, with the credit packs (<c>GET /api/v1/downloads/quota</c>).</summary>
+    public async Task<CloudQuotaInfo> GetQuotaAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        EnsureEnabled();
+        var state = await store.ReadConnectionAsync(db, cancellationToken);
+        var result = await client.GetAsync<CloudQuotasWire>("api/v1/downloads/quota", Token(state, "downloads"), cancellationToken);
+        await RecordContactAsync(result, cancellationToken);
+        if (!result.Succeeded) throw Failure(result, "download");
+        Count("commerce.download.quota-viewed");
+        return new CloudQuotaInfo(
+            (result.Value!.Quotas ?? []).Take(100).Select(q => new CloudQuota(Clip(q.SubscriptionId, 100), q.CycleStart, q.CycleEnd, q.QuotaBytes, q.UsedBytes, q.CreditBytes, q.CreditUsedBytes)).ToList(),
+            TopUps(result.Value.TopUps));
+    }
+
+    private static List<CloudTopUp> TopUps(IEnumerable<CloudTopUpWire>? packs) =>
+        (packs ?? []).Take(20).Select(t => new CloudTopUp(Clip(t.PlanId, 100), Clip(t.Name, 200), t.Bytes,
+            t.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(t.Currency ?? "chf").ToLowerInvariant()] = t.Amount }, HttpsOrNull(t.BuyUrl))).ToList();
+
+    /// <summary>The downloads of this server (newest first) with their progress.</summary>
+    public async Task<IReadOnlyList<CloudDownloadInfo>> ListDownloadsAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        EnsureEnabled();
+        var state = await store.ReadDownloadsAsync(db, cancellationToken);
+        return state.Downloads.Values.OrderByDescending(d => d.StartedAt).Select(DownloadInfo).ToList();
+    }
+
+    private CloudDownloadInfo DownloadInfo(CloudDownloadState d)
+    {
+        var done = d.Parts.Where(p => p.Done).Sum(p => p.Size);
+        var active = Downloads.IsRunning(d.Id);
+        var status = d.Status == "running" && !active ? "interrupted" : d.Status;
+        var partial = active ? Downloads.InProgressBytes(d.Id) : d.Status is "completed" or "cancelled" ? 0 : PartialBytes(d);
+        return new CloudDownloadInfo(d.Id, d.ArtifactId, d.PluginId, d.Kind, d.Version, status, d.TotalBytes,
+            d.Status == "completed" ? d.TotalBytes : Math.Min(d.TotalBytes, done + partial), d.Parts.Count, d.Parts.Count(p => p.Done), d.LinksRenewed,
+            d.ChargedCycleBytes, d.ChargedCreditBytes, d.StartedAt, d.StartedBy, d.CompletedAt, d.Error, d.FileName, d.Installed);
+    }
+
+    /// <summary>Bytes of the unfinished parts already on disk (an interrupted download resumes from there).</summary>
+    private long PartialBytes(CloudDownloadState d)
+    {
+        long total = 0;
+        foreach (var part in d.Parts.Where(p => !p.Done))
+        {
+            var file = new FileInfo(Path.Combine(DownloadsDirectory, d.Id, $"part-{part.Index:D5}"));
+            if (file.Exists) total += Math.Min(file.Length, part.Size);
+        }
+        return total;
+    }
+
+    /// <summary>
+    /// Starts a download: creates the session (charged once: the quota of the billing cycle, then download credit; a retry with the same
+    /// key is the same session) and downloads its parts in the background. Refusals: quota used up (with the credit packs), not entitled,
+    /// another ContextIndex version. Audited (<c>cloud.download.started</c>).
+    /// </summary>
+    public async Task<CloudDownloadInfo> StartDownloadAsync(AccessScope scope, CloudDownloadRequest request, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        EnsureEnabled();
+        var artifactId = string.IsNullOrWhiteSpace(request.ArtifactId) ? null : request.ArtifactId.Trim();
+        if (artifactId is null || artifactId.Length > 100) throw ValidationException.For("artifactId", ServiceMessages.CloudDownloadUnknown);
+        var state = await store.ReadConnectionAsync(db, cancellationToken);
+        var token = Token(state, "downloads");
+        var existing = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.Values
+            .FirstOrDefault(d => d.ArtifactId == artifactId && d.Status == "running");
+        if (existing is not null)
+        {
+            _ = Downloads.Run(existing.Id);
+            return DownloadInfo(existing);
+        }
+        var id = "dl_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
+        var result = await client.PostAsync<CloudDownloadSessionWire>("api/v1/downloads/sessions", new { artifactId }, token, cancellationToken, idempotencyKey: id, versioned: true);
+        await RecordContactAsync(result, cancellationToken);
+        var pluginId = string.IsNullOrWhiteSpace(request.PluginId) ? null : Clip(request.PluginId, 100);
+        if (!result.Succeeded || result.Value is not { SessionId.Length: > 0, Parts.Count: > 0 } session)
+        {
+            var code = result.Problem?.Code;
+            Count(code == CloudErrors.QuotaExceeded ? "commerce.download.quota-exceeded" : "commerce.download.refused");
+            await AuditAsync(scope, "cloud.download.started", artifactId, false, $"download of {artifactId}" + (pluginId is null ? "" : $" ({pluginId})") + $": no session; {result.Code}" +
+                                                                                 Detail(result), cancellationToken);
+            throw DownloadFailure(result);
+        }
+        var parts = session.Parts.OrderBy(p => p.Index).Take(10_000).Select(p => new CloudDownloadPartState
+        {
+            Index = p.Index, Size = Math.Max(0, p.Size), Sha256 = (p.Sha256 ?? "").ToLowerInvariant(),
+            ProtectedUrl = HttpsOrNullLong(p.Url) is { } url ? store.Protect(url) : null, UrlExpiresAt = p.ExpiresAt,
+        }).ToList();
+        var kind = (await ArtifactKindAsync(pluginId, artifactId, cancellationToken)) ?? "other";
+        var download = new CloudDownloadState
+        {
+            Id = id, ArtifactId = artifactId, PluginId = pluginId, Kind = kind, SessionId = Clip(session.SessionId, 100)!, SessionExpiresAt = session.ExpiresAt,
+            TotalBytes = parts.Sum(p => p.Size), ChargedCycleBytes = session.Charged?.CycleBytes ?? 0, ChargedCreditBytes = session.Charged?.CreditBytes ?? 0, Parts = parts,
+            StartedAt = Now, StartedBy = scope.DisplayName,
+        };
+        await store.UpdateDownloadAsync(db, id, _ => download, cancellationToken);
+        Count("commerce.download.started");
+        Count("commerce.download.started." + kind);
+        await AuditAsync(scope, "cloud.download.started", artifactId, true,
+            $"no download → session {download.SessionId} for {artifactId} ({kind}{(pluginId is null ? "" : ", " + pluginId)}): {parts.Count} part(s), {download.TotalBytes} bytes; charged " +
+            $"{download.ChargedCycleBytes} bytes of the quota and {download.ChargedCreditBytes} bytes of download credit; ContextIndex {CloudClient.HostVersion}", cancellationToken);
+        _ = Downloads.Run(id);
+        return DownloadInfo(download);
+    }
+
+    private async Task<string?> ArtifactKindAsync(string? pluginId, string artifactId, CancellationToken cancellationToken)
+    {
+        var catalog = await store.ReadCatalogAsync(db, cancellationToken);
+        if (catalog.Plugins.Any(p => p.Package?.ArtifactId == artifactId)) return "plugin-package";
+        if (pluginId is null) return null;
+        try
+        {
+            var list = await ListArtifactsAsync(SystemScope, pluginId, null, cancellationToken);
+            return list.FirstOrDefault(a => a.Id == artifactId)?.Kind;
+        }
+        catch (ValidationException) { return null; }
+    }
+
+    private Exception DownloadFailure<T>(CloudResult<T> result)
+    {
+        var problem = result.Problem;
+        return problem?.Code switch
+        {
+            CloudErrors.QuotaExceeded => ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadQuotaExceeded, problem.Number("neededBytes") ?? 0,
+                Math.Max(0, (problem.Number("quotaBytes") ?? 0) - (problem.Number("usedBytes") ?? 0)) + (problem.Number("creditBytes") ?? 0),
+                problem.Text("cycleEnd") is { } end && DateTimeOffset.TryParse(end, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var at)
+                    ? at.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "-")),
+            CloudErrors.NotEntitled => ValidationException.For("download", ServiceMessages.CloudDownloadNotEntitled),
+            CloudErrors.VersionMismatch => ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadVersionMismatch,
+                Clip(problem.Text("packageVersion"), 64) ?? "?", CloudClient.HostVersion)),
+            CloudErrors.ArtifactUnknown => ValidationException.For("artifactId", ServiceMessages.CloudDownloadUnknown),
+            CloudErrors.SessionExpired => ValidationException.For("download", ServiceMessages.CloudDownloadSessionExpired),
+            _ when result.Outcome == CloudOutcome.Succeeded => ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudInvalidAnswer, result.Host)),
+            _ => Failure(result, "download"),
+        };
+    }
+
+    /// <summary>Cancels a download (or removes a finished one from the list) and deletes its files. Audited (<c>cloud.download.cancelled</c>).</summary>
+    public async Task<IReadOnlyList<CloudDownloadInfo>> CancelDownloadAsync(AccessScope scope, string id, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        EnsureEnabled();
+        var current = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id)
+                      ?? throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadNotFound, Clip(id, 100) ?? ""));
+        await Downloads.StopAsync(id);
+        DeleteFiles(id);
+        await store.UpdateDownloadAsync(db, id, _ => null, cancellationToken);
+        Count("commerce.download.cancelled");
+        await AuditAsync(scope, "cloud.download.cancelled", current.ArtifactId, true,
+            $"download {id} of {current.ArtifactId} ({current.Kind}): {current.Status}, {current.Parts.Count(p => p.Done)} of {current.Parts.Count} part(s) → removed with its files" +
+            (current.Status == "completed" ? "" : "; the session's links can be renewed for 72 hours, a new download is charged again"), cancellationToken);
+        return await ListDownloadsAsync(scope, cancellationToken);
+    }
+
+    /// <summary>Installs a downloaded plugin package with the package installer (signature, policy and licence checks as for an upload).</summary>
+    public async Task<PluginInstallResult> InstallDownloadAsync(AccessScope scope, string id, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        EnsureEnabled();
+        var current = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id)
+                      ?? throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadNotFound, Clip(id, 100) ?? ""));
+        if (current.Kind != "plugin-package") throw ValidationException.For("download", ServiceMessages.CloudDownloadNotPackage);
+        if (current.Status != "completed" || current.FileName is null || !File.Exists(Path.Combine(DownloadsDirectory, id, current.FileName)))
+            throw ValidationException.For("download", ServiceMessages.CloudDownloadNotFinished);
+        await using var file = File.OpenRead(Path.Combine(DownloadsDirectory, id, current.FileName));
+        var result = await services.GetRequiredService<PluginPackageInstaller>().InstallAsync(scope, file, current.FileName, false, cancellationToken, source: "cloud");
+        await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Installed = true }, cancellationToken);
+        Count("commerce.download.installed");
+        return result;
+    }
+
+    /// <summary>The worker of one download (called by <see cref="CloudDownloadManager"/> in its own scope): parts with Range and SHA-256, link renewal.</summary>
+    internal async Task RunDownloadAsync(string id, CancellationToken cancellationToken)
+    {
+        var download = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id);
+        if (download is null || download.Status is not ("running" or "interrupted")) return;
+        if (download.Status != "running") download = await store.UpdateDownloadAsync(db, id, d => d! with { Status = "running", Error = null }, cancellationToken);
+        var folder = Path.Combine(DownloadsDirectory, id);
+        Directory.CreateDirectory(folder);
+        var renewedBefore = download!.LinksRenewed;
+        try
+        {
+            foreach (var part in download.Parts.Where(p => !p.Done).ToList())
+            {
+                await DownloadPartAsync(id, part.Index, folder, cancellationToken);
+            }
+            download = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id) ?? download;
+            var fileName = Safe(download.ArtifactId) + (download.Kind == "plugin-package" ? PluginPackageArchive.FileExtension : ".bin");
+            await AssembleAsync(folder, download.Parts, Path.Combine(folder, fileName), cancellationToken);
+            await store.UpdateDownloadAsync(db, id, d => d! with { Status = "completed", CompletedAt = Now, FileName = fileName, Error = null }, cancellationToken);
+            Count("commerce.download.completed");
+            await AuditAsync(SystemScope, "cloud.download.completed", download.ArtifactId, true,
+                $"download {id} of {download.ArtifactId} ({download.Kind}): running → completed; {download.Parts.Count} part(s), {download.TotalBytes} bytes, every part verified with its SHA-256; " +
+                $"links renewed {download.LinksRenewed - renewedBefore} time(s) (not charged again); saved as {fileName}", cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is ValidationException or IOException or HttpRequestException or CryptographicException or InvalidDataException or UnauthorizedAccessException)
+        {
+            var message = ex is ValidationException v ? string.Join(" ", v.Errors.SelectMany(e => e.Value)) : ServiceMessages.Format(ServiceMessages.CloudDownloadInterrupted, Clip(ex.Message, 200) ?? "");
+            // A broken connection leaves the download interrupted (the next check resumes it with HTTP Range); refusals and checksum errors fail it.
+            var interrupted = ex is IOException or HttpRequestException;
+            await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Status = interrupted ? "interrupted" : "failed", Error = message }, CancellationToken.None);
+            Count(interrupted ? "commerce.download.interrupted" : "commerce.download.failed");
+            await AuditAsync(SystemScope, "cloud.download.completed", download.ArtifactId, false,
+                $"download {id} of {download.ArtifactId}: running → {(interrupted ? "interrupted (resumed by the next check)" : "failed")}; {message}", CancellationToken.None);
+        }
+    }
+
+    private async Task DownloadPartAsync(string id, int index, string folder, CancellationToken cancellationToken)
+    {
+        var path = Path.Combine(folder, $"part-{index:D5}");
+        var renewed = false;
+        for (var attempt = 1; ; attempt++)
+        {
+            if (attempt > PartAttempts * 3) throw ValidationException.For("download", ServiceMessages.CloudDownloadSessionExpired);
+            var download = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id)
+                           ?? throw new OperationCanceledException("The download was removed.");
+            var part = download.Parts.Single(p => p.Index == index);
+            var url = store.Unprotect(part.ProtectedUrl);
+            if (url is null || part.UrlExpiresAt is { } expires && expires <= Now)
+            {
+                await RenewLinksAsync(download, cancellationToken);
+                renewed = true;
+                continue;
+            }
+            var outcome = await FetchAsync(id, url, path, part.Size, cancellationToken);
+            if (outcome == HttpStatusCode.RequestedRangeNotSatisfiable) continue;
+            if (outcome is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized or HttpStatusCode.Gone or HttpStatusCode.NotFound)
+            {
+                // The link expired (presigned links live minutes): fresh links of the same session, never charged again.
+                if (renewed && attempt >= PartAttempts) throw ValidationException.For("download", ServiceMessages.CloudDownloadSessionExpired);
+                await RenewLinksAsync(download, cancellationToken);
+                renewed = true;
+                continue;
+            }
+            if (outcome != HttpStatusCode.OK) throw new HttpRequestException($"The storage answered {(int)outcome} for part {index}.");
+            await using (var stream = File.OpenRead(path))
+            {
+                var hash = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, cancellationToken));
+                if (stream.Length == part.Size && string.Equals(hash, part.Sha256, StringComparison.Ordinal))
+                {
+                    await store.UpdateDownloadAsync(db, id, d => d! with { Parts = d.Parts.Select(p => p.Index == index ? p with { Done = true } : p).ToList() }, cancellationToken);
+                    Downloads.Report(id, 0);
+                    return;
+                }
+            }
+            File.Delete(path);
+            Count("commerce.download.checksum-mismatch");
+            if (attempt >= PartAttempts) throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadChecksum, index));
+        }
+    }
+
+    /// <summary>Downloads one part to <paramref name="path"/>, resuming what is there with HTTP Range; returns the HTTP status (OK when the part is complete).</summary>
+    private async Task<HttpStatusCode> FetchAsync(string id, string url, string path, long size, CancellationToken cancellationToken)
+    {
+        var have = File.Exists(path) ? new FileInfo(path).Length : 0;
+        if (have > size) { File.Delete(path); have = 0; }
+        if (have == size && size > 0) return HttpStatusCode.OK;
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(TimeSpan.FromHours(2));
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("ContextIndex", CloudClient.HostVersion));
+        if (have > 0) request.Headers.Range = new RangeHeaderValue(have, null);
+        var http = services.GetRequiredService<IHttpClientFactory>().CreateClient(CloudDownloadManager.HttpClientName);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
+        if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable) { File.Delete(path); return HttpStatusCode.RequestedRangeNotSatisfiable; }
+        if (response.StatusCode is not (HttpStatusCode.OK or HttpStatusCode.PartialContent)) return response.StatusCode;
+        var append = response.StatusCode == HttpStatusCode.PartialContent && have > 0;
+        if (!append) have = 0;
+        await using var target = new FileStream(path, append ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+        await using var source = await response.Content.ReadAsStreamAsync(limit.Token);
+        var buffer = new byte[81920];
+        int read;
+        while ((read = await source.ReadAsync(buffer, limit.Token)) > 0)
+        {
+            if (have + read > size) throw new InvalidDataException("The storage sent more bytes than the part has.");
+            await target.WriteAsync(buffer.AsMemory(0, read), limit.Token);
+            have += read;
+            Downloads.Report(id, have);
+        }
+        return have == size ? HttpStatusCode.OK : throw new IOException($"The connection ended after {have} of {size} bytes.");
+    }
+
+    /// <summary>Fresh links of the session (<c>POST /api/v1/downloads/sessions/{id}/links</c>; never charged again; 410 after 72 hours).</summary>
+    private async Task RenewLinksAsync(CloudDownloadState download, CancellationToken cancellationToken)
+    {
+        var state = await store.ReadConnectionAsync(db, cancellationToken);
+        var pending = download.Parts.Where(p => !p.Done).Select(p => p.Index).ToArray();
+        var result = await client.PostAsync<CloudDownloadSessionWire>($"api/v1/downloads/sessions/{Uri.EscapeDataString(download.SessionId)}/links", new { parts = pending },
+            Token(state, "downloads"), cancellationToken, versioned: true);
+        await RecordContactAsync(result, cancellationToken);
+        if (!result.Succeeded || result.Value?.Parts is not { } parts)
+        {
+            if (result.Outcome == CloudOutcome.Unreachable) throw new HttpRequestException(FailureMessage(result));
+            throw DownloadFailure(result);
+        }
+        var fresh = parts.ToDictionary(p => p.Index);
+        await store.UpdateDownloadAsync(db, download.Id, d => d! with
+        {
+            LinksRenewed = d.LinksRenewed + 1,
+            Parts = d.Parts.Select(p => fresh.TryGetValue(p.Index, out var f) && HttpsOrNullLong(f.Url) is { } url
+                ? p with { ProtectedUrl = store.Protect(url), UrlExpiresAt = f.ExpiresAt } : p).ToList(),
+        }, cancellationToken);
+        Count("commerce.download.links-renewed");
+    }
+
+    private static async Task AssembleAsync(string folder, IReadOnlyList<CloudDownloadPartState> parts, string target, CancellationToken cancellationToken)
+    {
+        var temp = target + ".partial";
+        await using (var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+        {
+            foreach (var part in parts.OrderBy(p => p.Index))
+            {
+                await using var input = File.OpenRead(Path.Combine(folder, $"part-{part.Index:D5}"));
+                await input.CopyToAsync(output, cancellationToken);
+            }
+        }
+        File.Move(temp, target, overwrite: true);
+        foreach (var part in parts) File.Delete(Path.Combine(folder, $"part-{part.Index:D5}"));
+    }
+
+    private void DeleteFiles(string id)
+    {
+        var folder = Path.Combine(DownloadsDirectory, id);
+        try
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogInformation("The files of the download {Id} could not be deleted: {Message}", id, ex.Message);
+        }
+    }
+
+    /// <summary>Resumes interrupted downloads (maintenance pass: connectivity may be back).</summary>
+    private async Task<int> ResumeDownloadsAsync(CancellationToken cancellationToken)
+    {
+        var state = await store.ReadDownloadsAsync(db, cancellationToken);
+        var resumed = 0;
+        foreach (var d in state.Downloads.Values.Where(d => d.Status is "running" or "interrupted" && !Downloads.IsRunning(d.Id)))
+        {
+            _ = Downloads.Run(d.Id);
+            resumed++;
+        }
+        if (resumed > 0) Count("commerce.download.resumed");
+        return resumed;
+    }
+
+    /// <summary>An HTTPS address (presigned links are long): null otherwise.</summary>
+    private static string? HttpsOrNullLong(string? url) =>
+        url is { Length: <= 4000 } && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? url : null;
+}

@@ -107,6 +107,32 @@ public sealed class FakeCloud : HttpMessageHandler
 
     private string? lastLicenceKey;
 
+    // ------------------------------------------------------------------------------------------------ downloads (contract §11)
+
+    public const string StorageOrigin = "https://storage.example.test";
+
+    /// <summary>A private artifact: its content is split into parts of <see cref="PartSize"/> bytes.</summary>
+    public sealed record Artifact(string Id, string PluginId, string Kind, string Version, byte[] Content, int PartSize);
+
+    private sealed record DownloadSession(string Id, string Key, string ArtifactId, DateTimeOffset CreatedAt);
+
+    public List<Artifact> Artifacts { get; } = [];
+    public long QuotaBytes { get; set; } = 10_000_000;
+    public long UsedBytes { get; set; }
+    public long CreditBytes { get; set; }
+    /// <summary>How long a presigned part link is valid.</summary>
+    public TimeSpan LinkLifetime { get; set; } = TimeSpan.FromMinutes(10);
+    /// <summary>The next part download breaks after this many bytes (a dropped connection; -1: never).</summary>
+    public int BreakNextPartAfter { get; set; } = -1;
+    /// <summary>The first download of every part answers 403 (an expired presigned link): the client renews the links.</summary>
+    public bool RefuseFirstLinkUse { get; set; }
+    /// <summary>Sessions created (charged) and links renewed.</summary>
+    public int SessionsCreated { get; private set; }
+    public int LinksRenewed { get; private set; }
+    public List<string> RangeRequests { get; } = [];
+    private readonly Dictionary<string, DownloadSession> sessions = new(StringComparer.Ordinal);
+    private readonly HashSet<string> usedLinks = new(StringComparer.Ordinal);
+
     /// <summary>The owner turned automatic refunds on: a request inside the window is refunded at once (200 refunded).</summary>
     public bool AutomaticRefunds { get; set; }
     /// <summary>Refund requests per subscription id.</summary>
@@ -158,6 +184,7 @@ public sealed class FakeCloud : HttpMessageHandler
         lock (gate) Calls.Add(new Call(request.Method.Method, uri.AbsolutePath, uri.Query, headers, body));
         if (Offline) throw new HttpRequestException("No such host is known. (cloud.example.test:443)");
         if (uri.Scheme != Uri.UriSchemeHttps) return Problem(400, "request-invalid", "HTTPS only.");
+        if (uri.Host == new Uri(StorageOrigin).Host) lock (gate) return Storage(uri, request.Headers.Range);
         var path = uri.AbsolutePath;
         var method = request.Method.Method;
         var authorized = headers.TryGetValue("Authorization", out var auth) && auth == "Bearer " + Token;
@@ -190,6 +217,23 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("POST", "/api/v1/purchases") => PurchaseStart(body, authorized),
                 ("POST", "/api/v1/purchases/token") => PurchaseToken(body),
                 ("POST", "/api/v1/instances/recover") => Recover(body),
+                ("GET", "/api/v1/artifacts") => Json(new
+                {
+                    artifacts = Artifacts.Where(a => a.PluginId == Query(uri.Query, "pluginId") && (a.Kind != "plugin-package" || a.Version == Query(uri.Query, "hostVersion"))
+                                                     && (Query(uri.Query, "kind") is not { } k || a.Kind == k))
+                        .Select(a => new { id = a.Id, version = a.Version, kind = a.Kind, access = "licensed", total_bytes = (long)a.Content.Length, os = (string?)null, arch = (string?)null,
+                            release_notes = "Notes.", published_at = CatalogGeneratedAt }),
+                }),
+                ("GET", "/api/v1/downloads/quota") => authorized
+                    ? Json(new
+                    {
+                        quotas = new[] { new { subscriptionId = "SUB-1", cycleStart = Now.AddDays(-10), cycleEnd = Now.AddDays(20), quotaBytes = QuotaBytes, usedBytes = UsedBytes, creditBytes = CreditBytes, creditUsedBytes = 0L } },
+                        topUps = TopUps(),
+                    })
+                    : Problem(401, "unauthorized", "An instance token is required."),
+                ("POST", "/api/v1/downloads/sessions") => authorized ? StartSession(body, headers) : Problem(401, "unauthorized", "An instance token is required."),
+                ("POST", _) when path.StartsWith("/api/v1/downloads/sessions/", StringComparison.Ordinal) && path.EndsWith("/links", StringComparison.Ordinal) =>
+                    authorized ? RenewLinks(path.Split('/')[5]) : Problem(401, "unauthorized", "An instance token is required."),
                 ("POST", "/api/v1/refunds") => authorized ? Refund(body) : Problem(401, "unauthorized", "An instance token is required."),
                 ("POST", "/license/v1/activations") => Activate(body, headers),
                 ("POST", "/license/v1/deactivations") => Deactivate(body),
@@ -252,6 +296,104 @@ public sealed class FakeCloud : HttpMessageHandler
         if (!LicenceKeys.TryGetValue(key, out var owner) || !string.Equals(owner, email, StringComparison.OrdinalIgnoreCase))
             return Problem(404, "licence-key-unknown", "No licence matches this key and e-mail address.");
         return Json(new { access_token = Token, token_type = "Bearer", instance = new { id = "ins_123", name = json["instanceName"]?.GetValue<string>() }, licenses = LicensesJson() }, 201);
+    }
+
+    private static string? Query(string query, string name) =>
+        query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=', 2)).Where(p => p[0] == name)
+            .Select(p => Uri.UnescapeDataString(p.Length > 1 ? p[1] : "")).FirstOrDefault();
+
+    private object[] TopUps() =>
+        [new { planId = "topup_10gb", name = "10 GB download credit", bytes = 10_000_000_000L, amount = 500L, currency = "chf",
+               amounts = new Dictionary<string, long> { ["chf"] = 500, ["usd"] = 550 }, buyUrl = Origin + "/buy/topup_10gb" }];
+
+    private HttpResponseMessage StartSession(byte[] body, IReadOnlyDictionary<string, string> headers)
+    {
+        var key = headers.GetValueOrDefault("Idempotency-Key") ?? "";
+        if (key.Length < 8) return Problem(400, "request-invalid", "Idempotency-Key is required.");
+        if (headers.GetValueOrDefault("ContextIndex-Version") is not { } version) return Problem(400, "host-version-required", "The host version is required.");
+        var artifactId = JsonNode.Parse(body)?["artifactId"]?.GetValue<string>();
+        var artifact = Artifacts.FirstOrDefault(a => a.Id == artifactId);
+        if (artifact is null) return Problem(404, "artifact-unknown", "Unknown download.");
+        if (artifact.Kind == "plugin-package" && artifact.Version != version)
+            return Problem(409, "version-mismatch", "Another version.", new { packageVersion = artifact.Version, hostVersion = version });
+        if (sessions.Values.FirstOrDefault(x => x.Key == key) is { } same) return SessionAnswer(same, artifact, 200, 0, 0);
+        var size = (long)artifact.Content.Length;
+        var fromQuota = Math.Min(size, Math.Max(0, QuotaBytes - UsedBytes));
+        var fromCredit = size - fromQuota;
+        if (fromCredit > CreditBytes)
+            return Problem(402, "quota-exceeded", "The download quota is used up.", new
+            {
+                kind = artifact.Kind, quotaBytes = QuotaBytes, usedBytes = UsedBytes, creditBytes = CreditBytes, neededBytes = size, cycleEnd = Now.AddDays(20), topUps = TopUps(),
+            });
+        UsedBytes += fromQuota;
+        CreditBytes -= fromCredit;
+        SessionsCreated++;
+        var session = new DownloadSession("dls_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), key, artifact.Id, Now);
+        sessions[session.Id] = session;
+        return SessionAnswer(session, artifact, 201, fromQuota, fromCredit);
+    }
+
+    private HttpResponseMessage RenewLinks(string sessionId)
+    {
+        if (!sessions.TryGetValue(sessionId, out var session)) return Problem(404, "not-found", "Unknown session.");
+        if (Now - session.CreatedAt > TimeSpan.FromHours(72)) return Problem(410, "session-expired", "The session expired.");
+        LinksRenewed++;
+        return SessionAnswer(session, Artifacts.Single(a => a.Id == session.ArtifactId), 200, 0, 0);
+    }
+
+    private HttpResponseMessage SessionAnswer(DownloadSession session, Artifact artifact, int status, long cycle, long credit)
+    {
+        var expires = Now + LinkLifetime;
+        var parts = Parts(artifact).Select((p, i) => new
+        {
+            index = i, size = (long)p.Length, sha256 = Convert.ToHexStringLower(SHA256.HashData(p)),
+            url = $"{StorageOrigin}/s/{session.Id}/{i}?exp={expires.ToUnixTimeSeconds()}&sig={Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6))}", expiresAt = expires,
+        }).ToList();
+        return Json(new
+        {
+            sessionId = session.Id, artifactId = artifact.Id, authorizedBytes = (long)artifact.Content.Length, charged = new { cycleBytes = cycle, creditBytes = credit },
+            expiresAt = session.CreatedAt.AddHours(72), parts,
+        }, status);
+    }
+
+    private static List<byte[]> Parts(Artifact artifact) =>
+        Enumerable.Range(0, (artifact.Content.Length + artifact.PartSize - 1) / artifact.PartSize)
+            .Select(i => artifact.Content.Skip(i * artifact.PartSize).Take(artifact.PartSize).ToArray()).ToList();
+
+    private HttpResponseMessage Storage(Uri uri, RangeHeaderValue? range)
+    {
+        var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length != 3 || !sessions.TryGetValue(segments[1], out var session)) return new HttpResponseMessage(HttpStatusCode.NotFound);
+        if (long.TryParse(Query(uri.Query, "exp"), out var exp) && DateTimeOffset.FromUnixTimeSeconds(exp) < Now) return new HttpResponseMessage(HttpStatusCode.Forbidden);
+        if (RefuseFirstLinkUse && usedLinks.Add(segments[1] + "/" + segments[2])) return new HttpResponseMessage(HttpStatusCode.Forbidden);
+        var part = Parts(Artifacts.Single(a => a.Id == session.ArtifactId))[int.Parse(segments[2], System.Globalization.CultureInfo.InvariantCulture)];
+        var from = range?.Ranges.FirstOrDefault()?.From ?? 0;
+        if (range is not null) RangeRequests.Add($"{segments[2]}:{from}-");
+        if (from >= part.Length) return new HttpResponseMessage(HttpStatusCode.RequestedRangeNotSatisfiable);
+        var bytes = part[(int)from..];
+        Stream stream = new MemoryStream(bytes);
+        if (BreakNextPartAfter >= 0)
+        {
+            stream = new BreakingStream(bytes, BreakNextPartAfter);
+            BreakNextPartAfter = -1;
+        }
+        return new HttpResponseMessage(range is null ? HttpStatusCode.OK : HttpStatusCode.PartialContent) { Content = new StreamContent(stream) };
+    }
+
+    /// <summary>A response body that drops the connection after some bytes.</summary>
+    private sealed class BreakingStream(byte[] data, int breakAfter) : MemoryStream(data)
+    {
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (Position >= breakAfter) throw new IOException("The connection was reset.");
+            return base.Read(buffer, offset, (int)Math.Min(count, breakAfter - Position));
+        }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (Position >= breakAfter) throw new IOException("The connection was reset.");
+            return base.ReadAsync(buffer[..(int)Math.Min(buffer.Length, breakAfter - Position)], cancellationToken);
+        }
     }
 
     private HttpResponseMessage Refund(byte[] body)

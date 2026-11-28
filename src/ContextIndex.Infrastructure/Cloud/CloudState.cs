@@ -173,6 +173,34 @@ public sealed class CloudStateStore(IServiceProvider services)
         return updated;
     }
 
+    public const string DownloadsKey = "cloud.downloads";
+    private static readonly SemaphoreSlim DownloadsGate = new(1, 1);
+
+    public Task<CloudDownloadsState> ReadDownloadsAsync(ContextIndexDbContext db, CancellationToken cancellationToken) =>
+        ReadAsync<CloudDownloadsState>(db, DownloadsKey, cancellationToken);
+
+    /// <summary>Changes one download (serialized: several downloads run at once); null from <paramref name="change"/> removes it.</summary>
+    public async Task<CloudDownloadState?> UpdateDownloadAsync(ContextIndexDbContext db, string id, Func<CloudDownloadState?, CloudDownloadState?> change, CancellationToken cancellationToken)
+    {
+        await DownloadsGate.WaitAsync(cancellationToken);
+        try
+        {
+            var state = await ReadDownloadsAsync(db, cancellationToken);
+            var updated = change(state.Downloads.GetValueOrDefault(id));
+            var all = new Dictionary<string, CloudDownloadState>(state.Downloads, StringComparer.Ordinal);
+            if (updated is null) all.Remove(id);
+            else all[id] = updated;
+            // Keep the newest 50 downloads.
+            var kept = all.Values.OrderByDescending(d => d.StartedAt).Take(50).ToDictionary(d => d.Id, StringComparer.Ordinal);
+            await WriteAsync(db, DownloadsKey, new CloudDownloadsState { Downloads = kept }, "system", cancellationToken);
+            return updated;
+        }
+        finally
+        {
+            DownloadsGate.Release();
+        }
+    }
+
     public Task<CloudCatalogState> ReadCatalogAsync(ContextIndexDbContext db, CancellationToken cancellationToken) =>
         ReadAsync<CloudCatalogState>(db, CatalogKey, cancellationToken);
 
