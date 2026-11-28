@@ -54,3 +54,39 @@ public sealed class PluginProtectedEntry
     public string Value { get; set; } = "";
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
+
+/// <summary>
+/// An administrator's decision on one declared permission of a plugin (table <c>ci_plugin_permission_grants</c>), by plugin id, so that it
+/// carries over to updates. A granted network permission records the scheme:port pairs it was granted for (<see cref="Scope"/>): an update
+/// that asks for more is pending again. The history of the decisions is in the audit log.
+/// </summary>
+public sealed class PluginPermissionGrant
+{
+    public string PluginId { get; set; } = "";
+    /// <summary><c>network:&lt;host&gt;</c>, <c>credential:&lt;name&gt;</c> or <c>capability:&lt;name&gt;</c>.</summary>
+    public string PermissionId { get; set; } = "";
+    public bool Granted { get; set; }
+    /// <summary>The scope the decision was made for (network: <c>https:443,...</c>; others: empty).</summary>
+    public string Scope { get; set; } = "";
+    /// <summary>The plugin version whose manifest was shown when the decision was made.</summary>
+    public string? PluginVersion { get; set; }
+    public string DecidedBy { get; set; } = "";
+    public string? DecidedById { get; set; }
+    public DateTimeOffset DecidedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+/// <summary>
+/// A credential an administrator entered for a plugin (table <c>ci_plugin_credentials</c>), encrypted with ASP.NET Core Data Protection
+/// (purpose <c>ContextIndex.Plugins.Credentials.v1</c> / plugin id / name). The value is never logged, never shown again and never written to
+/// the audit log.
+/// </summary>
+public sealed class PluginCredentialEntry
+{
+    public string PluginId { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>Base64 of the Data Protection payload.</summary>
+    public string ProtectedValue { get; set; } = "";
+    public string UpdatedBy { get; set; } = "";
+    public string? UpdatedById { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+}

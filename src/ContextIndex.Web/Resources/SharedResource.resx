@@ -6867,4 +6867,45 @@
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>The licence of {0} is not a ContextIndex Cloud licence.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>The ContextIndex Cloud sent a licence that cannot be read.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>The licence from the ContextIndex Cloud is for {0}, not for {1}.</value></data>
+  <data name="PluginPermissionsTitle" xml:space="preserve"><value>Permissions</value></data>
+  <data name="PluginPermissionsHint" xml:space="preserve"><value>What the plugin asks you to allow. The host's HTTP client reaches only granted hosts, credentials are handed out only while granted, and every use is audited. Plugins still run inside ContextIndex: this is an approval and policy layer, not a sandbox.</value></data>
+  <data name="PluginPermissionSummary_none" xml:space="preserve"><value>No permissions</value></data>
+  <data name="PluginPermissionSummary_granted" xml:space="preserve"><value>All granted</value></data>
+  <data name="PluginPermissionSummary_limited" xml:space="preserve"><value>Limited</value></data>
+  <data name="PluginPermissionSummary_pending" xml:space="preserve"><value>Decision needed</value></data>
+  <data name="PluginPermissionSummary_denied" xml:space="preserve"><value>Denied</value></data>
+  <data name="PluginPermissionState_granted" xml:space="preserve"><value>Granted</value></data>
+  <data name="PluginPermissionState_denied" xml:space="preserve"><value>Denied</value></data>
+  <data name="PluginPermissionState_pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="PluginPermissionKind_network" xml:space="preserve"><value>Network</value></data>
+  <data name="PluginPermissionKind_credential" xml:space="preserve"><value>Credential</value></data>
+  <data name="PluginPermissionKind_capability" xml:space="preserve"><value>Capability</value></data>
+  <data name="PluginPermissionOptional" xml:space="preserve"><value>Optional</value></data>
+  <data name="PluginPermissionRequired" xml:space="preserve"><value>Required</value></data>
+  <data name="PluginPermissionScope" xml:space="preserve"><value>Schemes and ports:</value></data>
+  <data name="PluginPermissionDecidedBy" xml:space="preserve"><value>Decided by {0} on {1}</value></data>
+  <data name="PluginPermissionGrant" xml:space="preserve"><value>Grant</value></data>
+  <data name="PluginPermissionDeny" xml:space="preserve"><value>Deny</value></data>
+  <data name="PluginPermissionGrantNamed" xml:space="preserve"><value>Grant {0}</value></data>
+  <data name="PluginPermissionDenyNamed" xml:space="preserve"><value>Deny {0}</value></data>
+  <data name="PluginPermissionDenyConfirm" xml:space="preserve"><value>Deny {0}? A denied required permission keeps the plugin disabled; a denied optional one limits it.</value></data>
+  <data name="PluginPermissionChanged" xml:space="preserve"><value>The permission was updated.</value></data>
+  <data name="PluginCredentialSet" xml:space="preserve"><value>Enter value</value></data>
+  <data name="PluginCredentialReplace" xml:space="preserve"><value>Replace value</value></data>
+  <data name="PluginCredentialRemove" xml:space="preserve"><value>Remove value</value></data>
+  <data name="PluginCredentialSetNamed" xml:space="preserve"><value>Enter the value of {0}</value></data>
+  <data name="PluginCredentialRemoveNamed" xml:space="preserve"><value>Remove the value of {0}</value></data>
+  <data name="PluginCredentialStored" xml:space="preserve"><value>Value stored by {0} on {1}</value></data>
+  <data name="PluginCredentialNotSet" xml:space="preserve"><value>No value stored</value></data>
+  <data name="PluginCredentialDialogTitle" xml:space="preserve"><value>Credential {0}</value></data>
+  <data name="PluginCredentialDialogHint" xml:space="preserve"><value>The value is encrypted at once and never shown again, logged or written to the audit log. The plugin reads it only while this credential is granted.</value></data>
+  <data name="PluginCredentialValueLabel" xml:space="preserve"><value>Value</value></data>
+  <data name="PluginCredentialSave" xml:space="preserve"><value>Save</value></data>
+  <data name="PluginCredentialSaved" xml:space="preserve"><value>The credential was stored.</value></data>
+  <data name="PluginCredentialRemoveConfirm" xml:space="preserve"><value>Remove the stored value of {0}?</value></data>
+  <data name="PluginCredentialRemoved" xml:space="preserve"><value>The credential was removed.</value></data>
+  <data name="PluginApprovePermissionsTitle" xml:space="preserve"><value>Permissions the plugin asks for</value></data>
+  <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>Untick what you do not want to allow. Denying a required permission keeps the plugin disabled; denying an optional one limits it. You can change every decision later on the plugin card.</value></data>
+  <data name="PluginState_permissions-pending" xml:space="preserve"><value>Permissions needed</value></data>
+  <data name="PluginState_permissions-denied" xml:space="preserve"><value>Disabled (permission denied)</value></data>
 </root>

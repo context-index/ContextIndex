@@ -105,7 +105,11 @@ public static class SystemCommands
         yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package.", CliModes.Both, [], "DELETE /api/v1/admin/plugins/packages/{pluginId}",
             ["plugin.package.uninstalled"], PluginsUninstallAsync, Confirm: true);
         yield return new("plugins approve", "<plugin-id>", "Approve and activate a plugin (you type its id to confirm, like the page).", CliModes.Remote,
-            [CliOption.Text("note", "text", "A note recorded with the approval.")], "POST /api/v1/admin/plugins/approvals", ["plugin.approved"], PluginsApproveAsync);
+            [CliOption.Text("note", "text", "A note recorded with the approval."),
+             CliOption.Text("grant", "ids", "Grant these declared permissions with the approval (comma separated, or all; plugin API 1.6)."),
+             CliOption.Text("deny", "ids", "Deny these declared permissions (comma separated; a denied required permission keeps the plugin disabled).")],
+            "POST /api/v1/admin/plugins/approvals", ["plugin.approved", "plugin.permission.granted", "plugin.permission.denied"], PluginsApproveAsync,
+            Details: "A plugin that declares permissions (contextindex plugins permissions <plugin-id>) needs a decision on every pending one: --grant and --deny.");
         yield return new("plugins revoke", "<plugin-id>", "Revoke a plugin's approval (it stops running).", CliModes.Remote, [], "DELETE /api/v1/admin/plugins/approvals/{sha256}",
             ["plugin.revoked"], PluginsRevokeAsync, Confirm: true);
         yield return Api.Send("plugins rescan", "", "Rescan the plugin directory.", "POST /api/v1/admin/plugins/rescan", ["plugin.rescanned"], _ => "api/v1/admin/plugins/rescan");
@@ -292,9 +296,24 @@ public static class SystemCommands
         c.PrintNode(await c.Remote.PostAsync("api/v1/admin/plugins/approvals", new JsonObject
         {
             ["path"] = plugin["path"]?.DeepClone(), ["sha256"] = plugin["sha256"]?.DeepClone(), ["manifestSha256"] = plugin["manifestSha256"]?.DeepClone(),
-            ["confirmPluginId"] = typed, ["note"] = c.Value("note"),
+            ["confirmPluginId"] = typed, ["note"] = c.Value("note"), ["permissions"] = PermissionDecisions(c, plugin["permissions"] as JsonArray),
         }));
         return 0;
+    }
+
+    /// <summary>The decisions of --grant and --deny (ids separated by commas; --grant all: every declared permission not denied).</summary>
+    internal static JsonArray? PermissionDecisions(CliContext c, JsonArray? declared)
+    {
+        var ids = (declared ?? []).Select(p => p?["id"]?.GetValue<string>()).OfType<string>().ToList();
+        static IEnumerable<string> Split(string? value) => (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var denied = Split(c.Value("deny")).ToHashSet(StringComparer.Ordinal);
+        var granted = Split(c.Value("grant")).ToList();
+        if (granted.Contains("all")) granted = ids.Where(i => !denied.Contains(i)).ToList();
+        if (granted.Count == 0 && denied.Count == 0) return null;
+        var decisions = new JsonArray();
+        foreach (var id in granted) decisions.Add(new JsonObject { ["id"] = id, ["granted"] = true });
+        foreach (var id in denied) decisions.Add(new JsonObject { ["id"] = id, ["granted"] = false });
+        return decisions;
     }
 
     private static async Task<int> PluginsRevokeAsync(CliContext c)

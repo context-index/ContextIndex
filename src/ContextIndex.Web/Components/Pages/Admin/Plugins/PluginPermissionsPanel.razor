@@ -1,0 +1,185 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Plugins
+
+@* Declared permissions of one plugin (plugin API 1.6): each network host, credential and sensitive capability with the decision, grant or
+   deny, and the credential values (entered here, encrypted, never shown again). *@
+<div class="ci-plugin-permissions" data-testid="plugin-permissions" data-ui-id="admin.plugins.assemblies.card.permissions" data-ui-key="@PluginId" data-summary="@Summary">
+    <div class="ci-cluster">
+        <span class="ci-label">@L["PluginPermissionsTitle"]</span>
+        <StatusChip Kind="@SummaryKind(Summary)" Label="@L["PluginPermissionSummary_" + Summary]" data-testid="plugin-permissions-summary"
+                    data-ui-id="admin.plugins.assemblies.card.permissions.summary" />
+    </div>
+    <p class="ci-xs ci-text-2">@L["PluginPermissionsHint"]</p>
+    <ul class="ci-plugin-permission-list" role="list">
+        @foreach (var permission in Permissions)
+        {
+            <li class="ci-plugin-permission" data-testid="plugin-permission" data-permission-id="@permission.Id" data-state="@permission.State"
+                data-ui-id="admin.plugins.assemblies.card.permissions.item" data-ui-key="@permission.Id">
+                <span class="ci-plugin-permission-icon" aria-hidden="true"><Icon Path="@KindIcon(permission.Kind)" Size="16" /></span>
+                <div class="ci-plugin-permission-text">
+                    <div class="ci-cluster">
+                        <Badge Variant="BadgeVariant.Outline">@L["PluginPermissionKind_" + permission.Kind]</Badge>
+                        <span class="ci-mono ci-small ci-break" dir="ltr">@(permission.DisplayName ?? permission.Name)</span>
+                        @if (permission.Optional)
+                        {
+                            <Badge>@L["PluginPermissionOptional"]</Badge>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(permission.Purpose))
+                    {
+                        <div class="ci-xs ci-text-2 ci-break">@permission.Purpose</div>
+                    }
+                    @if (permission.Scope.Length > 0)
+                    {
+                        <div class="ci-xs ci-muted">@L["PluginPermissionScope"] <span class="ci-mono" dir="ltr">@permission.Scope</span></div>
+                    }
+                    @if (permission.Kind == PluginPermissionKinds.Credential)
+                    {
+                        <div class="ci-xs ci-muted" data-testid="plugin-credential-state" data-set="@(permission.CredentialSet == true ? "true" : "false")">
+                            @(permission.CredentialSet == true
+                                ? L["PluginCredentialStored", permission.CredentialUpdatedBy ?? "", Ui.Date(permission.CredentialUpdatedAt)]
+                                : L["PluginCredentialNotSet"])
+                        </div>
+                    }
+                    @if (permission.DecidedBy is { } by)
+                    {
+                        <div class="ci-xs ci-muted">@L["PluginPermissionDecidedBy", by, Ui.Date(permission.DecidedAt)]</div>
+                    }
+                </div>
+                <div class="ci-cluster ci-plugin-permission-actions">
+                    <StatusChip Kind="@StateKind(permission.State)" Label="@L["PluginPermissionState_" + permission.State]" data-testid="plugin-permission-state" />
+                    @if (permission.State != PluginPermissionStates.Granted)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Check" OnClick="() => DecideAsync(permission, true)" Disabled="busy"
+                                AriaLabel="@L["PluginPermissionGrantNamed", permission.Name]" data-testid="plugin-permission-grant"
+                                data-ui-id="admin.plugins.assemblies.card.permissions.grant">@L["PluginPermissionGrant"]</Button>
+                    }
+                    @if (permission.State != PluginPermissionStates.Denied)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Ban" OnClick="() => DecideAsync(permission, false)" Disabled="busy"
+                                AriaLabel="@L["PluginPermissionDenyNamed", permission.Name]" data-testid="plugin-permission-deny"
+                                data-ui-id="admin.plugins.assemblies.card.permissions.deny">@L["PluginPermissionDeny"]</Button>
+                    }
+                    @if (permission.Kind == PluginPermissionKinds.Credential)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Key" OnClick="() => OpenCredential(permission)" Disabled="busy"
+                                AriaLabel="@L["PluginCredentialSetNamed", permission.Name]" data-testid="plugin-credential-set"
+                                data-ui-id="admin.plugins.assemblies.card.permissions.credential-set">@(permission.CredentialSet == true ? L["PluginCredentialReplace"] : L["PluginCredentialSet"])</Button>
+                        @if (permission.CredentialSet == true)
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="() => RemoveCredentialAsync(permission)" Disabled="busy"
+                                    AriaLabel="@L["PluginCredentialRemoveNamed", permission.Name]" data-testid="plugin-credential-remove"
+                                    data-ui-id="admin.plugins.assemblies.card.permissions.credential-remove">@L["PluginCredentialRemove"]</Button>
+                        }
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+</div>
+
+<Dialog @bind-Open="credentialOpen" Title="@L["PluginCredentialDialogTitle", credential?.DisplayName ?? credential?.Name ?? ""]" Icon="@Icons.Key" Size="DialogSize.Medium"
+        TestId="plugin-credential-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.plugins.assemblies.card.permissions.credential-dialog">
+            <p class="ci-small">@L["PluginCredentialDialogHint"]</p>
+            <TextField @bind-Value="credentialValue" Type="password" Immediate="true" Mono="true" AutoComplete="new-password" MaxLength="@PluginCredentialService.MaxValueLength"
+                       Label="@L["PluginCredentialValueLabel"]" Id="plugin-credential-value" Error="@ErrorFor("value")" data-testid="plugin-credential-value" />
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="CloseCredential">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Lock" OnClick="SaveCredentialAsync" Disabled="@(busy || string.IsNullOrWhiteSpace(credentialValue))"
+                data-testid="plugin-credential-save">@L["PluginCredentialSave"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired] public string PluginId { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<PluginPermissionInfo> Permissions { get; set; } = [];
+    [Parameter] public string Summary { get; set; } = PluginPermissionSummaries.None;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool busy;
+    private bool credentialOpen;
+    private PluginPermissionInfo? credential;
+    private string? credentialValue;
+
+    private async Task DecideAsync(PluginPermissionInfo permission, bool granted)
+    {
+        if (!granted && !await Confirm.AskAsync(L["PluginPermissionDeny"], L["PluginPermissionDenyConfirm", permission.Name], L["PluginPermissionDeny"], L["Cancel"])) return;
+        busy = true;
+        PluginPermissionsResult? result = null;
+        var request = new DecidePluginPermissionsRequest([new PluginPermissionDecision(permission.Id, granted)]);
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().DecidePermissionsAsync(scope, PluginId, request, ct)))
+            && result is not null)
+        {
+            Toast.Add(result.Message ?? L["PluginPermissionChanged"], result.Outcome is "failed" ? ToastLevel.Error : result.Outcome is "restart-required" ? ToastLevel.Warning : ToastLevel.Success);
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    private void OpenCredential(PluginPermissionInfo permission)
+    {
+        FieldErrors.Clear();
+        credential = permission;
+        credentialValue = null;
+        credentialOpen = true;
+    }
+
+    private void CloseCredential()
+    {
+        credentialValue = null;
+        credentialOpen = false;
+    }
+
+    private async Task SaveCredentialAsync()
+    {
+        if (credential is not { } target) return;
+        FieldErrors.Clear();
+        busy = true;
+        var request = new SetPluginCredentialRequest(credentialValue);
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginCredentialService>().SetAsync(scope, PluginId, target.Name, request, ct)), L["PluginCredentialSaved"]))
+        {
+            CloseCredential();
+            await OnChanged.InvokeAsync();
+        }
+        // The value never stays in the component after an attempt.
+        credentialValue = credentialOpen ? credentialValue : null;
+        busy = false;
+    }
+
+    private async Task RemoveCredentialAsync(PluginPermissionInfo permission)
+    {
+        if (!await Confirm.AskAsync(L["PluginCredentialRemove"], L["PluginCredentialRemoveConfirm", permission.Name], L["PluginCredentialRemove"], L["Cancel"])) return;
+        busy = true;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginCredentialService>().RemoveAsync(scope, PluginId, permission.Name, ct)), L["PluginCredentialRemoved"]))
+            await OnChanged.InvokeAsync();
+        busy = false;
+    }
+
+    private static string KindIcon(string kind) => kind switch
+    {
+        PluginPermissionKinds.Network => Icons.Globe,
+        PluginPermissionKinds.Credential => Icons.Key,
+        _ => Icons.Shield,
+    };
+
+    internal static StatusKind StateKind(string state) => state switch
+    {
+        PluginPermissionStates.Granted => StatusKind.Success,
+        PluginPermissionStates.Denied => StatusKind.Failed,
+        _ => StatusKind.Warning,
+    };
+
+    internal static StatusKind SummaryKind(string summary) => summary switch
+    {
+        PluginPermissionSummaries.Granted => StatusKind.Success,
+        PluginPermissionSummaries.Limited => StatusKind.Info,
+        PluginPermissionSummaries.Denied => StatusKind.Failed,
+        PluginPermissionSummaries.Pending => StatusKind.Warning,
+        _ => StatusKind.Neutral,
+    };
+}

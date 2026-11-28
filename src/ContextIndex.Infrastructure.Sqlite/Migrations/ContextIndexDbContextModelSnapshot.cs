@@ -16,7 +16,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126221626_LargeFileLimits";
+    public override string LastMigrationId => "20261127232827_PluginPermissionGrants";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -681,6 +681,37 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ci_plugin_approvals");
             });
 
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginCredentialEntry", b =>
+            {
+                b.Property<string>("PluginId")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ProtectedValue")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("UpdatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("UpdatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("UpdatedById")
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("PluginId", "Name");
+
+                b.ToTable("ci_plugin_credentials");
+            });
+
         modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginLicenseFile", b =>
             {
                 b.Property<Guid>("Id")
@@ -740,6 +771,45 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("PluginId", "RemovedAt");
 
                 b.ToTable("ci_plugin_licenses");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginPermissionGrant", b =>
+            {
+                b.Property<string>("PluginId")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PermissionId")
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("DecidedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("DecidedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("DecidedById")
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("Granted")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("PluginVersion")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Scope")
+                    .IsRequired()
+                    .HasMaxLength(400)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("PluginId", "PermissionId");
+
+                b.ToTable("ci_plugin_permission_grants");
             });
 
         modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginProtectedEntry", b =>

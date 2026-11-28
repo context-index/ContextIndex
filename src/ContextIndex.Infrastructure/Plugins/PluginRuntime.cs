@@ -48,7 +48,12 @@ public sealed record PluginRuntimeInfo(
     DateTimeOffset ChangedAt);
 
 /// <summary>Outcome of an activation or deactivation request.</summary>
-public enum PluginActivationOutcome { Activated, AlreadyActive, RestartRequired, Failed, Deactivated, DeactivationRequiresRestart, NotLoaded }
+public enum PluginActivationOutcome
+{
+    Activated, AlreadyActive, RestartRequired, Failed, Deactivated, DeactivationRequiresRestart, NotLoaded,
+    /// <summary>Not loaded: a required permission of the manifest is pending or denied (plugin API 1.6).</summary>
+    PermissionsRequired,
+}
 
 public sealed record PluginActivationResult(PluginActivationOutcome Outcome, string Message, PluginRuntimeInfo? Runtime);
 
@@ -119,7 +124,24 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource
         NativeCacheDirectory = nativeCacheDirectory;
         this.logger = logger;
         ConfigurationApprovals = new HashSet<string>(options.ApprovedSha256.Select(h => h.Trim().ToLowerInvariant()).Where(h => h.Length > 0), StringComparer.Ordinal);
+        UseAudit = new PluginPermissionUseAudit(this);
     }
+
+    /// <summary>The administrators' permission decisions the runtime applies (plugin API 1.6).</summary>
+    public PluginPermissionGrantStore Grants { get; } = new();
+
+    /// <summary>The rate-limited audit of permission uses.</summary>
+    public PluginPermissionUseAudit UseAudit { get; }
+
+    /// <summary>The host clock (tests replace it through the service container).</summary>
+    public TimeProvider Clock => services?.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System;
+
+    /// <summary>The permission evaluation of a package's manifest with the current decisions.</summary>
+    public PluginPermissionEvaluation EvaluatePermissions(PluginPackage package) =>
+        package.Manifest is { Id: { } id, Permissions: { } declared } ? PluginPermissionEvaluator.Evaluate(declared, Grants.For(id)) : PluginPermissionEvaluation.Empty;
+
+    /// <summary>Queues an audit event for the next flush (used before the database is available).</summary>
+    internal void QueueEvent(PluginRuntimeEvent runtimeEvent) => pendingEvents.Enqueue(runtimeEvent);
 
     /// <summary>Switches from the startup logger to the host's logger once the service container exists.</summary>
     public PluginRuntime UseLogger(ILogger hostLogger)
@@ -202,7 +224,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource
     /// Loads every approved, unchanged plugin at startup. Plugins contributing services stay loaded and their connectors and
     /// embedding providers are registered by the caller. Failures are recorded and never stop the host.
     /// </summary>
-    public void LoadAtStartup(Func<IReadOnlyList<PluginApproval>> databaseApprovals)
+    public void LoadAtStartup(Func<IReadOnlyList<PluginApproval>> databaseApprovals, Func<IReadOnlyList<PluginPermissionGrant>>? permissionGrants = null)
     {
         if (!Options.Enabled) return;
         PluginScan scan;
@@ -214,6 +236,8 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource
         }
         if (scan.Packages.Count == 0) return;
         var approvals = databaseApprovals();
+        if (permissionGrants is not null && scan.Packages.Any(p => p.Manifest?.Permissions is { IsEmpty: false }))
+            Grants.Replace(permissionGrants(), DateTimeOffset.UtcNow);
         foreach (var package in scan.Packages)
         {
             var evaluation = Evaluate(package, approvals);
@@ -271,12 +295,26 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource
                 }
             }
 
+            // Declared permissions (plugin API 1.6): no plugin code runs while a required permission is pending or denied.
+            var permissions = EvaluatePermissions(package);
+            if (!permissions.Loadable)
+            {
+                if (existing is { State: PluginRuntimeState.Failed }) entries.Remove(package.Sha256);
+                var missing = permissions.Items.Where(i => !i.Optional && !i.IsGranted).Select(i => $"{i.Id} ({i.State})").ToList();
+                var refusal = (permissions.Summary == PluginPermissionSummaries.Denied
+                    ? "The plugin stays disabled: an administrator denied a permission it needs: "
+                    : "The plugin is not loaded until an administrator decides on the permissions it needs: ") + string.Join(", ", missing.Take(10)) + ".";
+                if (startup) Event("plugin.load-failed", package, false, refusal);
+                logger.LogWarning("Plugin {File} was not loaded: {Reason}", package.RelativePath, refusal);
+                return new PluginActivationResult(PluginActivationOutcome.PermissionsRequired, refusal, null);
+            }
+
             LoadedPlugin loaded;
             try
             {
                 loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, new ForwardingLogger(this),
                     TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)),
-                    new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256));
+                    new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256, package.Manifest?.Permissions));
             }
             catch (PluginLoadException ex)
             {

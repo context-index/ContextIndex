@@ -51,6 +51,12 @@ public sealed record PluginManifest
     /// <summary>Whether the plugin is free or paid (informational; the host never evaluates entitlements from it); null: not stated.</summary>
     public PluginPricing? Pricing { get; init; }
     /// <summary>
+    /// What the plugin asks an administrator to allow (plugin API 1.6): network hosts, named credentials and other sensitive capabilities. The
+    /// administrator approves them at install and again when an update asks for more; null: the plugin asks for nothing (and gets no network
+    /// access through the host). An approval and policy layer, not a sandbox (<see cref="PluginPermissionDeclarations"/>).
+    /// </summary>
+    public PluginPermissionDeclarations? Permissions { get; init; }
+    /// <summary>
     /// Free-form metadata for future use (for example catalog or distribution information). The host ignores it; it must not carry
     /// secrets (no license keys or tokens - the host never evaluates entitlements).
     /// </summary>
@@ -190,6 +196,12 @@ public static partial class PluginManifestReader
         errors.AddRange(PluginPlatformCompatibility.Validate(manifest.Requirements));
         if (manifest.Pricing is { } pricing && !PluginPricingModels.All.Contains(pricing.Model ?? "", StringComparer.Ordinal))
             errors.Add($"pricing.model must be one of {string.Join(", ", PluginPricingModels.All)}.");
+        if (manifest.Permissions is { } permissions)
+        {
+            if (manifest.PluginApiMinorVersion < PluginApiRevisions.Permissions)
+                errors.Add($"permissions need plugin API {manifest.PluginApiVersion}.{PluginApiRevisions.Permissions}: set pluginApiMinorVersion to {PluginApiRevisions.Permissions} or higher.");
+            errors.AddRange(PluginPermissionRules.Validate(permissions));
+        }
         return errors;
     }
 

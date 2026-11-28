@@ -6854,4 +6854,45 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} não oferece nenhuma avaliação.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>As avaliações não estão disponíveis.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Sem ligação ao ContextIndex Cloud {0}. Isto precisa de uma ligação à Internet: ligue este servidor à Internet e tente novamente.</value></data>
+  <data name="PluginPermissionsTitle" xml:space="preserve"><value>Permissões</value></data>
+  <data name="PluginPermissionsHint" xml:space="preserve"><value>O que o plugin lhe pede para permitir. O cliente HTTP do servidor só acede aos hosts concedidos, as credenciais só são entregues enquanto estiverem concedidas e cada utilização é auditada. Os plugins continuam a ser executados dentro do ContextIndex: trata-se de uma camada de aprovação e de políticas, não de uma sandbox.</value></data>
+  <data name="PluginPermissionSummary_none" xml:space="preserve"><value>Sem permissões</value></data>
+  <data name="PluginPermissionSummary_granted" xml:space="preserve"><value>Todas concedidas</value></data>
+  <data name="PluginPermissionSummary_limited" xml:space="preserve"><value>Limitado</value></data>
+  <data name="PluginPermissionSummary_pending" xml:space="preserve"><value>Decisão necessária</value></data>
+  <data name="PluginPermissionSummary_denied" xml:space="preserve"><value>Recusado</value></data>
+  <data name="PluginPermissionState_granted" xml:space="preserve"><value>Concedida</value></data>
+  <data name="PluginPermissionState_denied" xml:space="preserve"><value>Recusada</value></data>
+  <data name="PluginPermissionState_pending" xml:space="preserve"><value>Pendente</value></data>
+  <data name="PluginPermissionKind_network" xml:space="preserve"><value>Rede</value></data>
+  <data name="PluginPermissionKind_credential" xml:space="preserve"><value>Credencial</value></data>
+  <data name="PluginPermissionKind_capability" xml:space="preserve"><value>Capacidade</value></data>
+  <data name="PluginPermissionOptional" xml:space="preserve"><value>Opcional</value></data>
+  <data name="PluginPermissionRequired" xml:space="preserve"><value>Obrigatória</value></data>
+  <data name="PluginPermissionScope" xml:space="preserve"><value>Esquemas e portas:</value></data>
+  <data name="PluginPermissionDecidedBy" xml:space="preserve"><value>Decidido por {0} em {1}</value></data>
+  <data name="PluginPermissionGrant" xml:space="preserve"><value>Conceder</value></data>
+  <data name="PluginPermissionDeny" xml:space="preserve"><value>Recusar</value></data>
+  <data name="PluginPermissionGrantNamed" xml:space="preserve"><value>Conceder {0}</value></data>
+  <data name="PluginPermissionDenyNamed" xml:space="preserve"><value>Recusar {0}</value></data>
+  <data name="PluginPermissionDenyConfirm" xml:space="preserve"><value>Recusar {0}? Uma permissão obrigatória recusada mantém o plugin desativado; uma opcional recusada limita-o.</value></data>
+  <data name="PluginPermissionChanged" xml:space="preserve"><value>A permissão foi atualizada.</value></data>
+  <data name="PluginCredentialSet" xml:space="preserve"><value>Introduzir valor</value></data>
+  <data name="PluginCredentialReplace" xml:space="preserve"><value>Substituir valor</value></data>
+  <data name="PluginCredentialRemove" xml:space="preserve"><value>Remover valor</value></data>
+  <data name="PluginCredentialSetNamed" xml:space="preserve"><value>Introduzir o valor de {0}</value></data>
+  <data name="PluginCredentialRemoveNamed" xml:space="preserve"><value>Remover o valor de {0}</value></data>
+  <data name="PluginCredentialStored" xml:space="preserve"><value>Valor guardado por {0} em {1}</value></data>
+  <data name="PluginCredentialNotSet" xml:space="preserve"><value>Nenhum valor guardado</value></data>
+  <data name="PluginCredentialDialogTitle" xml:space="preserve"><value>Credencial {0}</value></data>
+  <data name="PluginCredentialDialogHint" xml:space="preserve"><value>O valor é encriptado de imediato e nunca mais é mostrado, registado nem escrito no registo de auditoria. O plugin só o lê enquanto esta credencial estiver concedida.</value></data>
+  <data name="PluginCredentialValueLabel" xml:space="preserve"><value>Valor</value></data>
+  <data name="PluginCredentialSave" xml:space="preserve"><value>Guardar</value></data>
+  <data name="PluginCredentialSaved" xml:space="preserve"><value>A credencial foi guardada.</value></data>
+  <data name="PluginCredentialRemoveConfirm" xml:space="preserve"><value>Remover o valor guardado de {0}?</value></data>
+  <data name="PluginCredentialRemoved" xml:space="preserve"><value>A credencial foi removida.</value></data>
+  <data name="PluginApprovePermissionsTitle" xml:space="preserve"><value>Permissões pedidas pelo plugin</value></data>
+  <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>Desmarque o que não quer permitir. Recusar uma permissão obrigatória mantém o plugin desativado; recusar uma opcional limita-o. Pode alterar cada decisão mais tarde no cartão do plugin.</value></data>
+  <data name="PluginState_permissions-pending" xml:space="preserve"><value>Permissões necessárias</value></data>
+  <data name="PluginState_permissions-denied" xml:space="preserve"><value>Desativado (permissão recusada)</value></data>
 </root>
