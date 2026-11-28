@@ -4,7 +4,9 @@ namespace ContextIndex.Core.Plugins;
 /// Entry point of an external plugin assembly. A plugin package is a folder under <c>data/plugins/&lt;name&gt;/</c>
 /// containing the plugin assembly and its private dependencies. Plugins are loaded only when plugin loading is enabled
 /// and the assembly's SHA-256 hash has been approved by an administrator. Plugins run in-process with the
-/// permissions of ContextIndex; they must be read-only, side-effect free and must not access the network.
+/// permissions of ContextIndex; they must be read-only with respect to the indexed sources and side-effect free. Network hosts, credentials
+/// and other sensitive capabilities are declared in the manifest (<see cref="PluginManifest.Permissions"/>, plugin API 1.6) and used through
+/// the host (<see cref="IPluginHost.CreateHttpClient"/>, <see cref="IPluginHost.Credentials"/>) once an administrator approved them.
 /// </summary>
 public interface IContextIndexPlugin
 {

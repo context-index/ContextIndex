@@ -13,7 +13,18 @@ namespace ContextIndex.Infrastructure.Plugins;
 /// </summary>
 public static class PluginApprovalBootstrap
 {
-    public static IReadOnlyList<PluginApproval> ReadApprovals(IDatabaseProviderModule module, EffectiveDatabase database, DataPaths paths, ILogger logger)
+    public static IReadOnlyList<PluginApproval> ReadApprovals(IDatabaseProviderModule module, EffectiveDatabase database, DataPaths paths, ILogger logger) =>
+        Read(module, database, paths, logger, db => db.PluginApprovals.AsNoTracking().Where(a => a.RevokedAt == null).ToList(), "approvals");
+
+    /// <summary>
+    /// The administrators' permission decisions (plugin API 1.6). Without them every declared permission is pending, so a plugin that needs
+    /// one is not loaded until the decisions can be read (never loaded with less than it was approved for, never with more).
+    /// </summary>
+    public static IReadOnlyList<PluginPermissionGrant> ReadPermissionGrants(IDatabaseProviderModule module, EffectiveDatabase database, DataPaths paths, ILogger logger) =>
+        Read(module, database, paths, logger, db => db.PluginPermissionGrants.AsNoTracking().ToList(), "permission decisions");
+
+    private static IReadOnlyList<T> Read<T>(IDatabaseProviderModule module, EffectiveDatabase database, DataPaths paths, ILogger logger,
+        Func<ContextIndexDbContext, List<T>> query, string what)
     {
         // Never create the default SQLite database file here (it does not exist before the first start).
         if (database.Provider == DatabaseProvider.Sqlite && database.ConnectionString == module.DefaultConnectionString(paths) && !File.Exists(paths.SqliteDatabaseFile))
@@ -25,12 +36,12 @@ public static class PluginApprovalBootstrap
             builder.UseOpenIddict();
             builder.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, ProviderAwareModelCacheKeyFactory>();
             using var db = new ContextIndexDbContext(builder.Options);
-            return db.PluginApprovals.AsNoTracking().Where(a => a.RevokedAt == null).ToList();
+            return query(db);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            logger.LogInformation("Plugin approvals stored in the database could not be read at startup ({Error}); only approvals from the configuration apply until the next start",
-                ex.GetType().Name + ": " + ex.Message);
+            logger.LogInformation("Plugin {What} stored in the database could not be read at startup ({Error}); only approvals from the configuration apply until the next start",
+                what, ex.GetType().Name + ": " + ex.Message);
             return [];
         }
     }

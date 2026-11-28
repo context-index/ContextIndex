@@ -46,7 +46,17 @@ public static class PluginApiRevisions
     /// </summary>
     public const int DataStore = 6;
 
-    /// <summary>The newest revision this SDK offers: 1.6 (every 1.6 contract: <see cref="SearchReranker"/>, <see cref="DataStore"/>).</summary>
+    /// <summary>
+    /// 1.6: declared permissions (<see cref="PluginManifest.Permissions"/>: network hosts, credentials, other sensitive capabilities) that an
+    /// administrator approves, with the host services that apply them (<see cref="IPluginHost.CreateHttpClient"/>, <see cref="IPluginHost.Credentials"/>,
+    /// <see cref="IPluginHost.Permissions"/>). Revision 1.6 is shared with the other contracts that ship in the same release.
+    /// </summary>
+    public const int Permissions = 6;
+
+    /// <summary>
+    /// The newest revision this SDK offers: 1.6, one revision for every 1.6 contract (<see cref="SearchReranker"/>, <see cref="DataStore"/>,
+    /// <see cref="Permissions"/>).
+    /// </summary>
     public const int Current = 6;
 }
 

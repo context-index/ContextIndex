@@ -64,13 +64,23 @@ internal sealed partial class PluginHostServices : IPluginHost
     private readonly PluginRuntime runtime;
     private readonly string sha256;
 
-    public PluginHostServices(PluginRuntime runtime, string pluginId, string sha256)
+    private readonly PluginPermissionsView permissions;
+    private readonly Lazy<HttpMessageHandler> network;
+
+    public PluginHostServices(PluginRuntime runtime, string pluginId, string sha256, PluginPermissionDeclarations? declarations = null)
     {
         this.runtime = runtime;
         this.sha256 = sha256;
         PluginId = pluginId;
         ProtectedStore = new PluginProtectedStore(runtime, pluginId);
         DataStore = new DeferredPluginDataStore(() => Services().GetRequiredService<Data.PluginDataService>().For(pluginId));
+        permissions = new PluginPermissionsView(runtime, pluginId, declarations);
+        Credentials = new PluginCredentialAccessor(runtime, pluginId, permissions);
+        // One connection pool per plugin; redirects are followed by the policy handler (each hop is checked).
+        network = new Lazy<HttpMessageHandler>(() => new PluginNetworkPolicyHandler(runtime, pluginId, permissions)
+        {
+            InnerHandler = new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) },
+        });
     }
 
     public string PluginId { get; }
@@ -79,6 +89,25 @@ internal sealed partial class PluginHostServices : IPluginHost
     /// <summary>Plugin API 1.6: the plugin's data store (usable once the host has started, like every host service).</summary>
     public IPluginDataStore DataStore { get; }
     public TimeProvider Time => runtime.Services?.GetService<TimeProvider>() ?? TimeProvider.System;
+
+    /// <summary>The declared permissions with the current decisions (plugin API 1.6).</summary>
+    public IPluginPermissions Permissions => permissions;
+
+    public IPluginCredentials Credentials { get; }
+
+    /// <summary>A client of the shared, policy-checked handler (plugin API 1.6).</summary>
+    public HttpClient CreateHttpClient() => new(network.Value, disposeHandler: false);
+
+    public void ReportCapabilityUse(string capability, string? detail = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(capability);
+        var id = PluginPermissionRules.CapabilityId(capability);
+        var text = Clean(detail, 200);
+        var allowed = permissions.IsGranted(id);
+        runtime.UseAudit.Record(PluginId, id, allowed, string.IsNullOrEmpty(text) ? "used" : text);
+        if (!allowed)
+            throw new PluginPermissionDeniedException(id, $"The plugin '{PluginId}' may not use '{capability}': the manifest does not declare it or an administrator has not granted it.");
+    }
 
     public async ValueTask<string> GetInstanceIdAsync(CancellationToken cancellationToken = default) =>
         await Services().GetRequiredService<InstanceIdentity>().GetAsync(cancellationToken);

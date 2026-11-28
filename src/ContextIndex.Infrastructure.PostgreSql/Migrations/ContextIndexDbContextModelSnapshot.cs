@@ -830,6 +830,37 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ci_plugin_approvals");
             });
 
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginCredentialEntry", b =>
+            {
+                b.Property<string>("PluginId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("ProtectedValue")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("UpdatedById")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("PluginId", "Name");
+
+                b.ToTable("ci_plugin_credentials");
+            });
+
         modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginLicenseFile", b =>
             {
                 b.Property<Guid>("Id")
@@ -889,6 +920,45 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("PluginId", "RemovedAt");
 
                 b.ToTable("ci_plugin_licenses");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginPermissionGrant", b =>
+            {
+                b.Property<string>("PluginId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("PermissionId")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<DateTimeOffset>("DecidedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("DecidedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("DecidedById")
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<bool>("Granted")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("PluginVersion")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Scope")
+                    .IsRequired()
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)");
+
+                b.HasKey("PluginId", "PermissionId");
+
+                b.ToTable("ci_plugin_permission_grants");
             });
 
         modelBuilder.Entity("ContextIndex.Infrastructure.Plugins.PluginProtectedEntry", b =>

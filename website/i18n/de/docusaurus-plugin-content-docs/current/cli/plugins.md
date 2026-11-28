@@ -2,6 +2,10 @@
 title: "contextindex plugins"
 description: "Plugin-Pakete über die Kommandozeile auflisten, installieren, aktualisieren und deinstallieren, mit derselben Validierung, Signaturrichtlinie und demselben Audit-Protokoll wie unter Administration → Plugins."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex plugins` führt die Paketoperationen von *Administration → Plugins* für Betreiber mit Zugriff auf den Server aus: mit
 derselben Validierung, derselben Signaturrichtlinie und demselben Audit-Protokoll. Das ist nützlich, wenn Pakete per Skript bereitgestellt
@@ -9,27 +13,25 @@ werden oder Uploads über den Browser nicht gewünscht sind.
 
 ```text
 contextindex plugins [list]
-contextindex plugins install <package.cipkg> [--allow-unverified]
+contextindex plugins install <package.cipkg>
 contextindex plugins uninstall <plugin-id>
 ```
 
 Jeder andere Unterbefehl oder ein fehlendes Argument gibt <span class="ci-msg">error: Usage: contextindex plugins list | install
-&lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> aus (Exitcode `2`).
+&lt;package.cipkg&gt; | uninstall &lt;plugin-id&gt;</span> aus (Exitcode `2`).
 
 :::danger[Plugins werden mit den Berechtigungen von ContextIndex ausgeführt]
 
-Ein Plugin ist .NET-Code, der innerhalb von ContextIndex mit dessen Zugriff auf das Datenverzeichnis, die Datenbank und die Quellen
-ausgeführt wird. Installiere nur Pakete von Herausgebern, denen du vertraust. Bei der Installation wird ein Plugin nie ausgeführt:
-Es wird erst ausgeführt, nachdem ein Administrator es unter *Administration → Plugins* **freigegeben** hat.
+ContextIndex akzeptiert nur Plugins, die von ContextIndex signiert wurden. Bevor das Plugin startet, prüft ein Administrator die angeforderten Berechtigungen und gibt die Installation oder das Update frei. Unsignierte Plugins sind nur in der Umgebung `Development` zulässig.
 
 :::
 
 ## plugins list {#plugins-list}
 
 ```text
-Plugin loading: disabled (ContextIndex__Plugins__Enabled=true); directory: /srv/contextindex/plugins
+Plugin loading: enabled; directory: /srv/contextindex/plugins
 Installation id: fc535d39-c8b6-4e56-88a7-157cc5ab74f3
-acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.Proto.dll
+acme.proto  1.2.0  not-approved  publisher: trusted ContextIndex  acme.proto/Acme.Proto.dll
 ```
 
 - Zeile 1: Gibt an, ob das Laden von Plugins aktiviert ist. Falls nicht, zeigt die Zeile die Variable, die es aktiviert. Danach folgt das Plugin-Verzeichnis.
@@ -63,7 +65,6 @@ Installiert ein `.cipkg`-Paket oder **aktualisiert** ein installiertes Plugin au
 | Argument / Option | Wirkung |
 |---|---|
 | `<package.cipkg>` | Pfad der Paketdatei (relative Pfade werden vom aktuellen Ordner aus aufgelöst). |
-| `--allow-unverified` | Akzeptiert für diese Installation ein unsigniertes oder mit einem nicht vertrauenswürdigen Schlüssel signiertes Paket, sofern der Server keine vertrauenswürdigen Signaturen verlangt (`ContextIndex:Plugins:Signing:RequireTrustedSignature`). |
 
 Das Paket wird genauso geprüft wie ein Upload in der Web-App: Grössenlimit, Manifest, SHA-256 jeder Datei im Abgleich mit dem Manifest,
 eine Plugin-Assembly im Stammverzeichnis des Pakets mit einer konstanten ID, die mit dem Manifest übereinstimmt, Kompatibilität mit
@@ -74,7 +75,7 @@ Ausgabe bei Erfolg:
 
 ```text
 installed: acme.proto 1.2.0
-Publisher: trusted 'Acme Corp', key 1a2b …
+Publisher: trusted 'ContextIndex', key 1a2b …
 SHA-256: 3f…
 Acme Proto 1.2.0 was installed. Review and approve it to activate it.
 Approve it under Administration → Plugins; it runs only after the approval.
@@ -93,10 +94,6 @@ Alle mit Exitcode `2`; ein abgelehntes Paket wird im Audit-Protokoll erfasst.
 | Meldung | Ursache und Lösung |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Falscher Dateipfad. |
-| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Setze `ContextIndex__Plugins__Enabled=true` für die CLI **und** die Web-App. |
-| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | Unsigniertes Paket. Vertraue dem Herausgeber, erlaube ungeprüfte Pakete oder verwende `--allow-unverified`. |
-| <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | Wie oben, für eine Signatur mit einem unbekannten Schlüssel. |
-| <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | Der Server akzeptiert nur vertrauenswürdige Signaturen; `--allow-unverified` hilft nicht. |
 | <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Das Paket wurde verändert oder beschädigt. Beziehe es erneut vom Herausgeber. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Das Plugin benötigt eine andere Plugin-API- oder ContextIndex-Version. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Eine beschädigte oder zu grosse Datei. |
@@ -119,6 +116,33 @@ geschützten Daten bleiben erhalten, sodass eine erneute Installation ein lizenz
 | <span class="ci-msg">error: No installed plugin has this id.</span> | Falsche ID; `plugins list` zeigt die IDs an. |
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Ein von Hand in das Stammverzeichnis kopiertes Plugin. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Mehrere Plugins teilen sich einen Ordner. |
+
+## Berechtigungen und Zugangsdaten {#permissions-and-credentials}
+
+Die Berechtigungen, die ein Plugin deklariert (Plugin-API 1.6: Netzwerk-Hosts, Netzwerk-Endpunkte, Zugangsdaten, sensible Fähigkeiten), mit denselben
+Prüfungen und demselben Audit-Protokoll wie unter *Administration → Plugins* ([Berechtigungen](../administration/plugins.mdx#permissions)). Die Befehle
+laufen lokal auf dem Datenverzeichnis oder, mit `--server`, gegen einen laufenden Server.
+
+```text
+contextindex plugins permissions [plugin-id] [--json]
+contextindex plugins permission-grant <plugin-id> <permission-id[,permission-id…]|all> [--address <url>|network:@<name>=<url>,…]
+contextindex plugins permission-deny <plugin-id> <permission-id[,permission-id…]|all> [--yes]
+contextindex plugins credential-set <plugin-id> <name>
+contextindex plugins credential-remove <plugin-id> <name> [--yes]
+contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--address <url>]
+```
+
+| Befehl | Was er tut |
+|---|---|
+| `permissions` | Ein Block pro Plugin: seine Zusammenfassung (`none`, `granted`, `limited`, `pending`, `denied`), dann eine Zeile pro Berechtigung mit ihrem Zustand, ihrer ID (`network:<host>`, `network:@<endpoint>`, `credential:<name>`, `capability:<name>`), den Schemas und Ports oder der Adresse des Endpunkts, ob für Zugangsdaten ein Wert gespeichert ist (nie der Wert selbst) und dem Zweck. |
+| `permission-grant` | Erlaubt Berechtigungen; ein Netzwerk-Endpunkt braucht seine Adresse (`--address http://search.internal:8080`; führe den Befehl mit einer anderen Adresse erneut aus, um ihn zu verlegen). Ein Plugin, dessen erforderliche Berechtigungen nun alle erlaubt sind, wird aktiviert, sofern es freigegeben ist. |
+| `permission-deny` | Verweigert Berechtigungen (fragt zuerst nach); eine verweigerte erforderliche Berechtigung hält das Plugin deaktiviert. |
+| `credential-set` | Gibt Zugangsdaten ein oder ersetzt sie: Der Wert kommt aus einer Eingabeaufforderung (ohne Echo) oder aus `CONTEXTINDEX_SECRET`, wird auf dem Server verschlüsselt und nie ausgegeben. |
+| `credential-remove` | Entfernt gespeicherte Zugangsdaten (fragt zuerst nach). |
+| `approve --grant/--deny/--address` | Entscheidet über die Berechtigungen zusammen mit der Freigabe; jede offene Berechtigung braucht eine Entscheidung. |
+
+Fehler erscheinen als `error: …` mit einem Exit-Code ungleich null, zum Beispiel `error: Grant or deny every permission the plugin asks for: …`
+oder `error: Enter the address of network:@search (Search service) to grant it.` Siehe [Plugins](../administration/plugins).
 
 ## Lizenzen und Plätze {#licenses-and-seats}
 
@@ -161,7 +185,6 @@ Code) erscheinen als `error: …` mit einem Exit-Code ungleich null.
 ## Beispiele {#examples}
 
 ```bash
-export ContextIndex__Plugins__Enabled=true
 contextindex plugins install ./acme-proto-1.2.0.cipkg
 contextindex plugins list
 contextindex plugins uninstall acme.proto
@@ -170,12 +193,10 @@ contextindex plugins uninstall acme.proto
 PowerShell:
 
 ```powershell
-$env:ContextIndex__Plugins__Enabled = "true"
 contextindex plugins install .\acme-proto-1.2.0.cipkg
 ```
 
 ## Verwandte Seiten {#related-pages}
 
-- [Plugins](../administration/plugins.mdx): Freigabe, vertrauenswürdige Herausgeber und Lizenzen in der Web-App.
-- [Plugin-SDK](../developer-guide/plugin-sdk.md): Pakete erstellen und signieren (autorisierte Plugin-Entwickler).
+- [Plugins](../administration/plugins.mdx)
 - [CLI-Referenz](./index.md).

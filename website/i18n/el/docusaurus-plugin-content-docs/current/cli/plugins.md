@@ -2,6 +2,10 @@
 title: "contextindex plugins"
 description: "Παραθέστε, εγκαταστήστε, ενημερώστε και απεγκαταστήστε πακέτα προσθέτων από τη γραμμή εντολών, με την ίδια επικύρωση, πολιτική υπογραφών και αρχείο ελέγχου όπως στη Διαχείριση → Πρόσθετα."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Η εντολή `contextindex plugins` εκτελεί τις λειτουργίες πακέτων της ενότητας *Διαχείριση → Πρόσθετα* για χειριστές με πρόσβαση στον διακομιστή: την
 ίδια επικύρωση, την ίδια πολιτική υπογραφών και το ίδιο αρχείο ελέγχου. Είναι χρήσιμη όταν η ανάπτυξη πακέτων γίνεται μέσω σεναρίων ή όταν
@@ -9,27 +13,25 @@ description: "Παραθέστε, εγκαταστήστε, ενημερώστε
 
 ```text
 contextindex plugins [list]
-contextindex plugins install <package.cipkg> [--allow-unverified]
+contextindex plugins install <package.cipkg>
 contextindex plugins uninstall <plugin-id>
 ```
 
 Οποιαδήποτε άλλη υποεντολή ή η απουσία ορίσματος εμφανίζει το μήνυμα <span class="ci-msg">error: Usage: contextindex plugins list | install
-&lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> (κωδικός εξόδου `2`).
+&lt;package.cipkg&gt; | uninstall &lt;plugin-id&gt;</span> (κωδικός εξόδου `2`).
 
 :::danger[Τα πρόσθετα εκτελούνται με τα δικαιώματα του ContextIndex]
 
-Ένα πρόσθετο είναι κώδικας .NET που εκτελείται μέσα στο ContextIndex με την πρόσβασή του στον κατάλογο δεδομένων, στη βάση δεδομένων και στις πηγές. Εγκαταστήστε
-μόνο πακέτα από εκδότες που εμπιστεύεστε. Η εγκατάσταση δεν εκτελεί ποτέ ένα πρόσθετο: αυτό εκτελείται μόνο αφού ένας διαχειριστής το χαρακτηρίσει ως **εγκεκριμένο** στην ενότητα
-*Διαχείριση → Πρόσθετα*.
+Το ContextIndex δέχεται μόνο πρόσθετα που έχει υπογράψει το ContextIndex. Ο διαχειριστής ελέγχει τα δικαιώματα και εγκρίνει την εγκατάσταση ή την ενημέρωση πριν εκτελεστεί το πρόσθετο. Τα ανυπόγραφα πρόσθετα επιτρέπονται μόνο στο περιβάλλον `Development`.
 
 :::
 
 ## plugins list {#plugins-list}
 
 ```text
-Plugin loading: disabled (ContextIndex__Plugins__Enabled=true); directory: /srv/contextindex/plugins
+Plugin loading: enabled; directory: /srv/contextindex/plugins
 Installation id: fc535d39-c8b6-4e56-88a7-157cc5ab74f3
-acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.Proto.dll
+acme.proto  1.2.0  not-approved  publisher: trusted ContextIndex  acme.proto/Acme.Proto.dll
 ```
 
 - Γραμμή 1: αν είναι ενεργοποιημένη η φόρτωση προσθέτων. Όταν δεν είναι, η γραμμή εμφανίζει τη μεταβλητή που την ενεργοποιεί. Στη συνέχεια εμφανίζεται ο κατάλογος προσθέτων.
@@ -63,7 +65,6 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 | Όρισμα / επιλογή | Αποτέλεσμα |
 |---|---|
 | `<package.cipkg>` | Διαδρομή του αρχείου πακέτου (οι σχετικές διαδρομές επιλύονται ως προς τον τρέχοντα φάκελο). |
-| `--allow-unverified` | Αποδοχή ανυπόγραφου πακέτου ή πακέτου υπογεγραμμένου με κλειδί που δεν είναι έμπιστο για αυτή την εγκατάσταση, εκτός αν ο διακομιστής απαιτεί έμπιστες υπογραφές (`ContextIndex:Plugins:Signing:RequireTrustedSignature`). |
 
 Το πακέτο ελέγχεται ακριβώς όπως μια μεταφόρτωση στην εφαρμογή ιστού: όριο μεγέθους, αρχείο δήλωσης, το SHA-256 κάθε αρχείου σε αντιπαραβολή με το αρχείο δήλωσης,
 ένα συγκρότημα προσθέτου στη ρίζα του πακέτου με σταθερό αναγνωριστικό που αντιστοιχεί στο αρχείο δήλωσης, συμβατότητα με αυτό το ContextIndex και η
@@ -74,7 +75,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 
 ```text
 installed: acme.proto 1.2.0
-Publisher: trusted 'Acme Corp', key 1a2b …
+Publisher: trusted 'ContextIndex', key 1a2b …
 SHA-256: 3f…
 Acme Proto 1.2.0 was installed. Review and approve it to activate it.
 Approve it under Administration → Plugins; it runs only after the approval.
@@ -93,10 +94,6 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 | Μήνυμα | Αιτία και λύση |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Λανθασμένη διαδρομή αρχείου. |
-| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Ορίστε `ContextIndex__Plugins__Enabled=true` για το CLI **και** την εφαρμογή ιστού. |
-| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | Ανυπόγραφο πακέτο. Ορίστε τον εκδότη ως έμπιστο, επιτρέψτε μη επαληθευμένα πακέτα ή χρησιμοποιήστε `--allow-unverified`. |
-| <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | Όπως παραπάνω, για υπογραφή με άγνωστο κλειδί. |
-| <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | Ο διακομιστής δέχεται μόνο έμπιστες υπογραφές· το `--allow-unverified` δεν βοηθά. |
 | <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Το πακέτο άλλαξε ή υπέστη αλλοίωση. Λάβετέ το ξανά από τον εκδότη. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Το πρόσθετο χρειάζεται διαφορετικό API προσθέτων ή διαφορετική έκδοση του ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Κατεστραμμένο ή υπερβολικά μεγάλο αρχείο. |
@@ -119,6 +116,33 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 | <span class="ci-msg">error: No installed plugin has this id.</span> | Λανθασμένο αναγνωριστικό· η εντολή `plugins list` εμφανίζει τα αναγνωριστικά. |
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Πρόσθετο που αντιγράφηκε χειροκίνητα στη ρίζα του καταλόγου. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Πολλά πρόσθετα μοιράζονται έναν φάκελο. |
+
+## Δικαιώματα και διαπιστευτήρια {#permissions-and-credentials}
+
+Τα δικαιώματα που δηλώνει ένα πρόσθετο (API προσθέτων 1.6: κεντρικοί υπολογιστές δικτύου, τελικά σημεία δικτύου, διαπιστευτήρια, ευαίσθητες δυνατότητες),
+με τους ίδιους ελέγχους και το ίδιο αρχείο ελέγχου με τη *Διαχείριση → Πρόσθετα* ([Δικαιώματα](../administration/plugins.mdx#permissions)). Εκτελούνται
+τοπικά στον κατάλογο δεδομένων ή, με το `--server`, σε διακομιστή που εκτελείται.
+
+```text
+contextindex plugins permissions [plugin-id] [--json]
+contextindex plugins permission-grant <plugin-id> <permission-id[,permission-id…]|all> [--address <url>|network:@<name>=<url>,…]
+contextindex plugins permission-deny <plugin-id> <permission-id[,permission-id…]|all> [--yes]
+contextindex plugins credential-set <plugin-id> <name>
+contextindex plugins credential-remove <plugin-id> <name> [--yes]
+contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--address <url>]
+```
+
+| Εντολή | Τι κάνει |
+|---|---|
+| `permissions` | Ένα μπλοκ ανά πρόσθετο: η σύνοψή του (`none`, `granted`, `limited`, `pending`, `denied`) και έπειτα μία γραμμή ανά δικαίωμα με την κατάστασή του, το αναγνωριστικό του (`network:<host>`, `network:@<endpoint>`, `credential:<name>`, `capability:<name>`), τα σχήματα και τις θύρες ή τη διεύθυνση του τελικού σημείου, αν έχει αποθηκευτεί τιμή για ένα διαπιστευτήριο (ποτέ την ίδια την τιμή) και τον σκοπό. |
+| `permission-grant` | Εγκρίνει δικαιώματα· ένα τελικό σημείο δικτύου χρειάζεται τη διεύθυνσή του (`--address http://search.internal:8080`· εκτελέστε την ξανά με άλλη διεύθυνση για να το μεταφέρετε). Ένα πρόσθετο του οποίου όλα τα υποχρεωτικά δικαιώματα έχουν πλέον εγκριθεί ενεργοποιείται όταν είναι εγκεκριμένο. |
+| `permission-deny` | Απορρίπτει δικαιώματα (ζητά πρώτα επιβεβαίωση)· ένα απορριφθέν υποχρεωτικό δικαίωμα κρατά το πρόσθετο απενεργοποιημένο. |
+| `credential-set` | Καταχωρίζει ή αντικαθιστά ένα διαπιστευτήριο: η τιμή προέρχεται από μια προτροπή (χωρίς εμφάνιση των χαρακτήρων) ή από το `CONTEXTINDEX_SECRET`, κρυπτογραφείται στον διακομιστή και δεν εκτυπώνεται ποτέ. |
+| `credential-remove` | Αφαιρεί ένα αποθηκευμένο διαπιστευτήριο (ζητά πρώτα επιβεβαίωση). |
+| `approve --grant/--deny/--address` | Αποφασίζει για τα δικαιώματα μαζί με την έγκριση· κάθε δικαίωμα σε εκκρεμότητα χρειάζεται απόφαση. |
+
+Τα σφάλματα εμφανίζονται ως `error: …` με μη μηδενικό κωδικό εξόδου, για παράδειγμα `error: Grant or deny every permission the plugin asks for: …`
+ή `error: Enter the address of network:@search (Search service) to grant it.` Δείτε [Πρόσθετα](../administration/plugins).
 
 ## Άδειες και θέσεις {#licenses-and-seats}
 
@@ -161,7 +185,6 @@ contextindex plugins seat-import <plugin-id> <seat.ciseat>
 ## Παραδείγματα {#examples}
 
 ```bash
-export ContextIndex__Plugins__Enabled=true
 contextindex plugins install ./acme-proto-1.2.0.cipkg
 contextindex plugins list
 contextindex plugins uninstall acme.proto
@@ -170,12 +193,10 @@ contextindex plugins uninstall acme.proto
 PowerShell:
 
 ```powershell
-$env:ContextIndex__Plugins__Enabled = "true"
 contextindex plugins install .\acme-proto-1.2.0.cipkg
 ```
 
 ## Σχετικές σελίδες {#related-pages}
 
-- [Πρόσθετα](../administration/plugins.mdx): έγκριση, έμπιστοι εκδότες και άδειες χρήσης στην εφαρμογή ιστού.
-- [SDK προσθέτων](../developer-guide/plugin-sdk.md): δημιουργία και υπογραφή πακέτων (εξουσιοδοτημένοι προγραμματιστές προσθέτων).
+- [Πρόσθετα](../administration/plugins.mdx)
 - [Αναφορά CLI](./index.md).
