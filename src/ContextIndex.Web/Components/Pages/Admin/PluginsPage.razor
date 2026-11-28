@@ -443,6 +443,14 @@
                                       Id="@("approve-permission-" + permission.Id.Replace(':', '-').Replace('.', '-'))" data-testid="plugin-approve-permission" data-permission-id="@permission.Id"
                                       Label="@($"{L["PluginPermissionKind_" + permission.Kind]}: {permission.DisplayName ?? permission.Name}{(permission.Scope.Length > 0 ? " (" + permission.Scope + ")" : "")}")"
                                       Description="@(string.Join(" · ", new[] { permission.Optional ? L["PluginPermissionOptional"].Value : L["PluginPermissionRequired"].Value, permission.Purpose ?? "" }.Where(t => t.Length > 0)))" />
+                            @if (permission.Endpoint && approveDecisions.GetValueOrDefault(permission.Id))
+                            {
+                                <TextField Value="@approveAddresses.GetValueOrDefault(permission.Id)" ValueChanged="@((string? v) => approveAddresses[permission.Id] = v ?? "")" Immediate="true"
+                                           Mono="true" AutoComplete="off" MaxLength="400" Type="url" dir="ltr" Id="@("approve-endpoint-" + permission.Name.Replace('.', '-'))"
+                                           Label="@L["PluginEndpointAddressFor", permission.DisplayName ?? permission.Name]" Error="@ErrorFor("address")"
+                                           HelperText="@(string.IsNullOrEmpty(permission.ExampleAddress) ? L["PluginEndpointAllowed", permission.Scope].Value : L["PluginEndpointExample", permission.ExampleAddress, permission.Scope].Value)"
+                                           data-testid="plugin-approve-endpoint-address" data-permission-id="@permission.Id" data-ui-id="admin.plugins.approve-dialog.permissions.endpoint-address" />
+                            }
                         }
                     </fieldset>
                 }
@@ -467,7 +475,8 @@
     private IReadOnlyList<ValidationIssue> ApprovalIssues(string pluginId) => IssuesFor(
         new("confirmPluginId", L["PluginConfirmIdLabel", pluginId], "approve-confirm-plugin-id"),
         new("note", L["PluginApprovalNote"], "approve-note"),
-        new("permissions", L["PluginApprovePermissionsTitle"], "plugin-approve-permissions"));
+        new("permissions", L["PluginApprovePermissionsTitle"], "plugin-approve-permissions"),
+        new("address", L["PluginEndpointAddressLabel"], "plugin-approve-permissions"));
 
     private IReadOnlyList<PluginInfo> plugins = [];
     private IReadOnlyList<PluginApprovalInfo> approvals = [];
@@ -509,6 +518,8 @@
     private string? approvalNote;
     /// <summary>The decisions of the approval dialog (permission id → granted); pending permissions start granted, earlier decisions as they are.</summary>
     private Dictionary<string, bool> approveDecisions = new(StringComparer.Ordinal);
+    /// <summary>The addresses of the network endpoints in the approval dialog (permission id → address).</summary>
+    private Dictionary<string, string> approveAddresses = new(StringComparer.Ordinal);
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -548,6 +559,7 @@
         confirmId = null;
         approvalNote = null;
         approveDecisions = (plugin.Permissions ?? []).ToDictionary(p => p.Id, p => p.State != ContextIndex.Core.Plugins.PluginPermissionStates.Denied, StringComparer.Ordinal);
+        approveAddresses = (plugin.Permissions ?? []).Where(p => p.Endpoint).ToDictionary(p => p.Id, p => p.Address ?? "", StringComparer.Ordinal);
         approveOpen = true;
     }
 
@@ -557,12 +569,13 @@
         busy = true;
         PluginActionResult? result = null;
         var request = new ApprovePluginRequest(plugin.Path, plugin.Sha256, plugin.ManifestSha256, confirmId ?? "", approvalNote,
-            approveDecisions.Count == 0 ? null : approveDecisions.Select(d => new PluginPermissionDecision(d.Key, d.Value)).ToList());
+            approveDecisions.Count == 0 ? null : approveDecisions.Select(d => new PluginPermissionDecision(d.Key, d.Value,
+                d.Value && approveAddresses.TryGetValue(d.Key, out var address) && address.Trim().Length > 0 ? address.Trim() : null)).ToList());
         var ok = await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().ApproveAsync(scope, request, ct)));
         busy = false;
         if (!ok || result is null)
         {
-            if (!HasError("confirmPluginId") && !HasError("note") && !HasError("permissions")) approveOpen = false;
+            if (!HasError("confirmPluginId") && !HasError("note") && !HasError("permissions") && !HasError("address")) approveOpen = false;
             await LoadAsync();
             return;
         }

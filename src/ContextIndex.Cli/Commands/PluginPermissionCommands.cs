@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ContextIndex.Cli.Framework;
+using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Plugins;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,9 +27,10 @@ public static class PluginPermissionCommands
             Details: "States: granted, denied, pending. A plugin whose required permission is pending or denied is not loaded; one with an optional " +
                      "permission that is not granted runs limited. Credentials show only whether a value is stored.");
         yield return new("plugins permission-grant", "<plugin-id> <permission-id|all>", "Grant declared permissions (several ids separated by commas; all: every declared one).",
-            CliModes.Both, [], "PUT /api/v1/admin/plugins/permissions/{pluginId}", ["plugin.permission.granted"], c => DecideAsync(c, granted: true),
-            Details: "Permission ids: network:<host>, credential:<name>, capability:<name> (contextindex plugins permissions <plugin-id>). A plugin whose " +
-                     "required permissions are all granted is activated when it is approved.");
+            CliModes.Both, [AddressOption], "PUT /api/v1/admin/plugins/permissions/{pluginId}", ["plugin.permission.granted"], c => DecideAsync(c, granted: true),
+            Details: "Permission ids: network:<host>, network:@<endpoint>, credential:<name>, capability:<name> (contextindex plugins permissions <plugin-id>). " +
+                     "A network endpoint (network:@<name>) is granted for the address you give with --address; run it again with another --address to change it. " +
+                     "A plugin whose required permissions are all granted is activated when it is approved.");
         yield return new("plugins permission-deny", "<plugin-id> <permission-id|all>", "Deny declared permissions (a denied required permission keeps the plugin disabled).",
             CliModes.Both, [], "PUT /api/v1/admin/plugins/permissions/{pluginId}", ["plugin.permission.denied"], c => DecideAsync(c, granted: false), Confirm: true);
         yield return new("plugins credential-set", "<plugin-id> <name>", "Enter or replace a credential the plugin declares (value: prompt or CONTEXTINDEX_SECRET).",
@@ -37,6 +39,33 @@ public static class PluginPermissionCommands
                      "the credential permission is granted.");
         yield return new("plugins credential-remove", "<plugin-id> <name>", "Remove a stored plugin credential.", CliModes.Both, [],
             "DELETE /api/v1/admin/plugins/credentials/{pluginId}/{name}", ["plugin.credential.removed"], CredentialRemoveAsync, Confirm: true);
+    }
+
+    /// <summary>--address: the address of the network endpoints being granted (shared with plugins approve).</summary>
+    internal static readonly CliOption AddressOption = CliOption.Text("address", "url",
+        "The address of a network endpoint the plugin declares (network:@<name>): one URL when one endpoint is granted, or network:@<name>=<url>,... for several.");
+
+    /// <summary>The addresses of --address by endpoint id; a single URL applies to the only endpoint among the granted ids.</summary>
+    internal static Dictionary<string, string> Addresses(CliContext c, IEnumerable<string> grantedIds)
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (c.Value("address") is not { Length: > 0 } value) return result;
+        var parts = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 1 && !parts[0].StartsWith("network:@", StringComparison.Ordinal))
+        {
+            var endpoints = grantedIds.Where(PluginPermissionRules.IsEndpointId).Distinct(StringComparer.Ordinal).ToList();
+            if (endpoints.Count != 1) throw new CliException("--address with a plain URL needs exactly one network endpoint (network:@<name>) among the granted permissions; use network:@<name>=<url>.");
+            result[endpoints[0]] = parts[0];
+            return result;
+        }
+        foreach (var part in parts)
+        {
+            var separator = part.IndexOf('=');
+            if (separator <= 0 || !PluginPermissionRules.IsEndpointId(part[..separator]))
+                throw new CliException($"--address expects network:@<name>=<url> (got '{part}').");
+            result[part[..separator]] = part[(separator + 1)..];
+        }
+        return result;
     }
 
     private static PluginAdministrationService Service(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<PluginAdministrationService>();
@@ -69,7 +98,8 @@ public static class PluginPermissionCommands
         c.Line($"{plugin.PluginId} {plugin.Version}: {plugin.Summary}{(plugin.Active ? " (running)" : "")}");
         foreach (var p in plugin.Permissions)
         {
-            var extra = p.Kind == "network" ? $" [{p.Scope}]" : p.Kind == "credential" ? (p.CredentialSet == true ? " [value stored]" : " [no value]") : "";
+            var extra = p.Kind == "network" ? (p.Endpoint ? $" [{p.Address ?? "no address"}; {p.Scope}]" : $" [{p.Scope}]")
+                : p.Kind == "credential" ? (p.CredentialSet == true ? " [value stored]" : " [no value]") : "";
             c.Line($"  {p.State,-8} {p.Id}{extra}{(p.Optional ? " (optional)" : "")}{(p.Purpose is { } purpose ? " - " + purpose : "")}");
         }
     }
@@ -88,7 +118,8 @@ public static class PluginPermissionCommands
             ids = current.Permissions.Select(p => p.Id).ToList();
         }
         else ids = wanted.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var request = new DecidePluginPermissionsRequest(ids.Select(p => new PluginPermissionDecision(p, granted)).ToList());
+        var addresses = granted ? Addresses(c, ids) : [];
+        var request = new DecidePluginPermissionsRequest(ids.Select(p => new PluginPermissionDecision(p, granted, addresses.GetValueOrDefault(p))).ToList());
         PluginPermissionsResult result;
         if (c.IsRemote)
         {

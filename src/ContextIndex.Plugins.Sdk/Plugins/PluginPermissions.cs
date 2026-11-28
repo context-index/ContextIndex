@@ -27,19 +27,40 @@ public sealed record PluginPermissionDeclarations
     public bool IsEmpty => Network.Count == 0 && Credentials.Count == 0 && Capabilities.Count == 0;
 }
 
-/// <summary>One network permission.</summary>
+/// <summary>
+/// One network permission: a fixed <see cref="Host"/> the plugin always connects to, or a named <see cref="Endpoint"/> whose address the
+/// administrator enters when granting it (a server the plugin cannot know in advance, such as a self-hosted Qdrant, Jira or GitLab).
+/// </summary>
 public sealed record PluginNetworkPermission
 {
     /// <summary>
     /// An exact host name (<c>api.github.com</c>), a wildcard for its subdomains (<c>*.atlassian.net</c>: matches <c>acme.atlassian.net</c>
-    /// and deeper names, not <c>atlassian.net</c> itself), an IPv4 address or a bracketed IPv6 address. Lower case.
+    /// and deeper names, not <c>atlassian.net</c> itself), an IPv4 address or a bracketed IPv6 address. Lower case. Set either this or
+    /// <see cref="Endpoint"/>.
     /// </summary>
     public string? Host { get; init; }
 
-    /// <summary><c>https</c> (the default) and/or <c>http</c>.</summary>
+    /// <summary>
+    /// Instead of <see cref="Host"/>: the stable name of an endpoint the administrator configures (<c>qdrant</c>; lower-case letters and digits
+    /// separated by '.' or '-'). The administrator enters its address (<c>http://qdrant.internal:6333</c>) when granting it and can change it
+    /// later; the plugin reads it with <see cref="IPluginPermissions.GetEndpoint"/> and the host HTTP client reaches exactly that scheme, host
+    /// and port. Permission id: <c>network:@&lt;name&gt;</c>.
+    /// </summary>
+    public string? Endpoint { get; init; }
+
+    /// <summary>The label of an <see cref="Endpoint"/> shown to the administrator (<c>Qdrant server</c>).</summary>
+    public string? DisplayName { get; init; }
+
+    /// <summary>An example address of an <see cref="Endpoint"/> shown as a hint (<c>http://localhost:6333</c>).</summary>
+    public string? ExampleAddress { get; init; }
+
+    /// <summary><c>https</c> (the default) and/or <c>http</c>. For an endpoint: the schemes the administrator may enter.</summary>
     public IReadOnlyList<string> Schemes { get; init; } = ["https"];
 
-    /// <summary>Allowed ports; empty: the default port of each scheme (443 for https, 80 for http).</summary>
+    /// <summary>
+    /// Allowed ports; empty: the default port of each scheme (443 for https, 80 for http). For an endpoint: the ports the administrator may
+    /// enter; empty: any port.
+    /// </summary>
     public IReadOnlyList<int> Ports { get; init; } = [];
 
     /// <summary>Why the plugin needs it (shown to the administrator).</summary>
@@ -118,7 +139,8 @@ public static class PluginPermissionStates
 /// <param name="Name">The host pattern, credential name or capability name.</param>
 /// <param name="Optional">The plugin works without it.</param>
 /// <param name="State">One of <see cref="PluginPermissionStates"/>.</param>
-public sealed record PluginPermissionStatus(string Id, string Kind, string Name, bool Optional, string State)
+/// <param name="Address">A granted network endpoint: the address the administrator entered (<c>http://qdrant.internal:6333</c>); otherwise null.</param>
+public sealed record PluginPermissionStatus(string Id, string Kind, string Name, bool Optional, string State, string? Address = null)
 {
     public bool IsGranted => State == PluginPermissionStates.Granted;
 }
@@ -134,6 +156,12 @@ public interface IPluginPermissions
 
     /// <summary>True when an optional permission is denied or pending: the plugin runs limited.</summary>
     bool IsLimited { get; }
+
+    /// <summary>
+    /// The address the administrator entered for a declared network endpoint (<see cref="PluginNetworkPermission.Endpoint"/>), or null while
+    /// it is not granted. It can change while the plugin runs: read it when the work starts.
+    /// </summary>
+    Uri? GetEndpoint(string name);
 }
 
 /// <summary>Credentials an administrator entered for the plugin (encrypted by the host with ASP.NET Core Data Protection).</summary>
@@ -173,16 +201,28 @@ public static partial class PluginPermissionRules
     public const int MaxPurposeLength = 500;
 
     public static string NetworkId(string host) => PluginPermissionKinds.Network + ":" + host;
+    /// <summary>The id of a network endpoint the administrator configures: <c>network:@&lt;name&gt;</c>.</summary>
+    public static string EndpointId(string name) => PluginPermissionKinds.Network + ":@" + name;
+    /// <summary>True when the permission id is a network endpoint (<c>network:@&lt;name&gt;</c>).</summary>
+    public static bool IsEndpointId(string? permissionId) => permissionId?.StartsWith(PluginPermissionKinds.Network + ":@", StringComparison.Ordinal) == true;
+    /// <summary>The permission id of a network declaration (fixed host or endpoint), or null when it has neither.</summary>
+    public static string? IdOf(PluginNetworkPermission permission) =>
+        permission.Endpoint is { } endpoint ? EndpointId(endpoint) : permission.Host is { } host ? NetworkId(host) : null;
+    /// <summary>The name shown for a network declaration: the host pattern or the endpoint name.</summary>
+    public static string? NameOf(PluginNetworkPermission permission) => permission.Endpoint ?? permission.Host;
     public static string CredentialId(string name) => PluginPermissionKinds.Credential + ":" + name;
     public static string CapabilityId(string name) => PluginPermissionKinds.Capability + ":" + name;
 
-    /// <summary>Every declared permission: (id, kind, name, optional, scope). The scope of a network permission is its scheme:port pairs.</summary>
+    /// <summary>
+    /// Every declared permission: (id, kind, name, optional, scope). The scope of a fixed network host is its scheme:port pairs; an endpoint has
+    /// none here (the address the administrator enters is its scope).
+    /// </summary>
     public static IReadOnlyList<(string Id, string Kind, string Name, bool Optional, string Scope)> Enumerate(PluginPermissionDeclarations? declarations)
     {
         if (declarations is null) return [];
         var list = new List<(string, string, string, bool, string)>();
-        foreach (var n in declarations.Network.Where(n => n.Host is not null))
-            list.Add((NetworkId(n.Host!), PluginPermissionKinds.Network, n.Host!, n.Optional, Scope(n)));
+        foreach (var n in declarations.Network.Where(n => IdOf(n) is not null))
+            list.Add((IdOf(n)!, PluginPermissionKinds.Network, NameOf(n)!, n.Optional, n.Endpoint is null ? Scope(n) : ""));
         foreach (var c in declarations.Credentials.Where(c => c.Name is not null))
             list.Add((CredentialId(c.Name!), PluginPermissionKinds.Credential, c.Name!, c.Optional, ""));
         foreach (var c in declarations.Capabilities.Where(c => c.Name is not null))
@@ -231,6 +271,44 @@ public static partial class PluginPermissionRules
         return string.Equals(host, pattern, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Checks and normalizes an address an administrator enters for a network endpoint: an absolute http(s) URL with a scheme and port the
+    /// declaration allows, without user name, password, query or fragment. Returns <c>scheme://host:port[/path]</c> (lower-case host, explicit
+    /// port, no trailing slash), or null with the problem.
+    /// </summary>
+    public static string? NormalizeEndpointAddress(PluginNetworkPermission permission, string? address, out string? problem)
+    {
+        problem = null;
+        if (string.IsNullOrWhiteSpace(address) || address.Length > 400 || !Uri.TryCreate(address.Trim(), UriKind.Absolute, out var uri)
+            || uri.Scheme is not ("http" or "https") || uri.Host.Length == 0)
+        {
+            problem = "Enter the address as an absolute http or https URL (for example http://localhost:6333).";
+            return null;
+        }
+        var schemes = permission.Schemes.Count == 0 ? ["https"] : permission.Schemes;
+        if (!schemes.Contains(uri.Scheme, StringComparer.Ordinal))
+            problem = $"The plugin allows only {string.Join(" or ", schemes)} for this endpoint.";
+        else if (permission.Ports.Count > 0 && !permission.Ports.Contains(uri.Port))
+            problem = $"The plugin allows only the ports {string.Join(", ", permission.Ports)} for this endpoint.";
+        else if (uri.UserInfo.Length > 0) problem = "The address must not contain a user name or password (enter credentials separately).";
+        else if (uri.Query.Length > 0 || uri.Fragment.Length > 0) problem = "The address must not contain a query or fragment.";
+        if (problem is not null) return null;
+        var path = uri.AbsolutePath.TrimEnd('/');
+        return $"{uri.Scheme}://{NormalizeHost(uri)}:{uri.Port.ToString(CultureInfo.InvariantCulture)}{path}";
+    }
+
+    /// <summary>True when the stored address of an endpoint is still allowed by its (possibly updated) declaration.</summary>
+    public static bool EndpointAddressAllowed(PluginNetworkPermission permission, string? address) =>
+        !string.IsNullOrEmpty(address) && NormalizeEndpointAddress(permission, address, out _) == address;
+
+    /// <summary>True when the URI goes to the scheme, host and port of an endpoint's granted address.</summary>
+    public static bool MatchesEndpoint(string address, Uri uri)
+    {
+        if (!uri.IsAbsoluteUri || !Uri.TryCreate(address, UriKind.Absolute, out var granted)) return false;
+        return string.Equals(uri.Scheme, granted.Scheme, StringComparison.OrdinalIgnoreCase) && uri.Port == granted.Port
+               && string.Equals(NormalizeHost(uri), NormalizeHost(granted), StringComparison.Ordinal);
+    }
+
     /// <summary>The host of a URI as permissions compare it: lower-case IDN form without a trailing dot; IPv6 in brackets.</summary>
     public static string NormalizeHost(Uri uri) => uri.HostNameType switch
     {
@@ -247,9 +325,20 @@ public static partial class PluginPermissionRules
         if (permissions.Credentials.Count > MaxCredentials) errors.Add($"permissions.credentials lists more than {MaxCredentials} credentials.");
         if (permissions.Capabilities.Count > MaxCapabilities) errors.Add($"permissions.capabilities lists more than {MaxCapabilities} capabilities.");
         var hosts = new HashSet<string>(StringComparer.Ordinal);
+        var endpoints = new HashSet<string>(StringComparer.Ordinal);
         foreach (var network in permissions.Network)
         {
-            if (network.Host is null || !IsValidHostPattern(network.Host))
+            if (network.Host is not null && network.Endpoint is not null)
+                errors.Add($"permissions.network[] sets both host '{Clip(network.Host)}' and endpoint '{Clip(network.Endpoint)}': set one of them.");
+            else if (network.Endpoint is { } endpoint)
+            {
+                if (endpoint.Length > 64 || !NamePattern().IsMatch(endpoint))
+                    errors.Add($"permissions.network[].endpoint '{Clip(endpoint)}' must be 1-64 lower-case letters and digits separated by '.' or '-'.");
+                else if (!endpoints.Add(endpoint)) errors.Add($"permissions.network lists the endpoint '{endpoint}' twice.");
+                if (network.DisplayName is { Length: > 100 }) errors.Add("permissions.network[].displayName is limited to 100 characters.");
+                if (network.ExampleAddress is { Length: > 200 }) errors.Add("permissions.network[].exampleAddress is limited to 200 characters.");
+            }
+            else if (network.Host is null || !IsValidHostPattern(network.Host))
                 errors.Add($"permissions.network[].host '{Clip(network.Host)}' must be a lower-case host name, '*.domain' (at least two labels after '*.'), an IPv4 address or a bracketed IPv6 address.");
             else if (!hosts.Add(network.Host)) errors.Add($"permissions.network lists the host '{network.Host}' twice.");
             if (network.Schemes.Count == 0 || network.Schemes.Any(s => s is not ("https" or "http")) || network.Schemes.Distinct(StringComparer.Ordinal).Count() != network.Schemes.Count)

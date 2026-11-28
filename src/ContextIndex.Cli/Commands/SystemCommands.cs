@@ -107,7 +107,8 @@ public static class SystemCommands
         yield return new("plugins approve", "<plugin-id>", "Approve and activate a plugin (you type its id to confirm, like the page).", CliModes.Remote,
             [CliOption.Text("note", "text", "A note recorded with the approval."),
              CliOption.Text("grant", "ids", "Grant these declared permissions with the approval (comma separated, or all; plugin API 1.6)."),
-             CliOption.Text("deny", "ids", "Deny these declared permissions (comma separated; a denied required permission keeps the plugin disabled).")],
+             CliOption.Text("deny", "ids", "Deny these declared permissions (comma separated; a denied required permission keeps the plugin disabled)."),
+             PluginPermissionCommands.AddressOption],
             "POST /api/v1/admin/plugins/approvals", ["plugin.approved", "plugin.permission.granted", "plugin.permission.denied"], PluginsApproveAsync,
             Details: "A plugin that declares permissions (contextindex plugins permissions <plugin-id>) needs a decision on every pending one: --grant and --deny.");
         yield return new("plugins revoke", "<plugin-id>", "Revoke a plugin's approval (it stops running).", CliModes.Remote, [], "DELETE /api/v1/admin/plugins/approvals/{sha256}",
@@ -310,8 +311,9 @@ public static class SystemCommands
         var granted = Split(c.Value("grant")).ToList();
         if (granted.Contains("all")) granted = ids.Where(i => !denied.Contains(i)).ToList();
         if (granted.Count == 0 && denied.Count == 0) return null;
+        var addresses = PluginPermissionCommands.Addresses(c, granted);
         var decisions = new JsonArray();
-        foreach (var id in granted) decisions.Add(new JsonObject { ["id"] = id, ["granted"] = true });
+        foreach (var id in granted) decisions.Add(new JsonObject { ["id"] = id, ["granted"] = true, ["address"] = addresses.GetValueOrDefault(id) });
         foreach (var id in denied) decisions.Add(new JsonObject { ["id"] = id, ["granted"] = false });
         return decisions;
     }
