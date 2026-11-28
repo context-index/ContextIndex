@@ -20,7 +20,7 @@ these projects or their authors. Their names and code belong to their respective
 
 The screenshots come from the real application, not from mock-ups. A generator in the repository (`tools/showcase`, scenario
 `docs`) clones these projects at the versions above, starts ContextIndex with a fresh data directory, indexes them, takes the
-screenshots in light and dark mode, in English and Arabic, and writes them to this site. The projects are not modified and not
+screenshots in the light theme (the Dark Mode page also in the dark theme), in every language, and writes them to this site. The projects are not modified and not
 redistributed: they are read from a temporary clone, and the screenshots only show what ContextIndex displays about them (file
 names, short excerpts, figures).
 

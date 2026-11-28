@@ -22,8 +22,7 @@
   <data name="KitStatus" xml:space="preserve"><value>Κατάσταση, βεβαιότητα και σήματα</value></data>
   <data name="KitButtons" xml:space="preserve"><value>Κουμπιά και ταυτότητα</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Φωτεινό θέμα</value></data>
-  <data name="ThemeDark" xml:space="preserve"><value>Σκοτεινό θέμα</value></data>
-  <data name="UiKitSubtitle" xml:space="preserve"><value>Όλα τα στοιχεία και οι καταστάσεις τους και στα δύο θέματα, για έλεγχο σχεδίασης. Μόνο ενδεικτικές τιμές.</value></data>
+  <data name="UiKitSubtitle" xml:space="preserve"><value>Όλα τα στοιχεία και οι καταστάσεις τους στο τρέχον θέμα, για έλεγχο σχεδίασης. Μόνο ενδεικτικές τιμές.</value></data>
   <data name="UiKit" xml:space="preserve"><value>Κιτ διεπαφής</value></data>
   <data name="PathNestedHint" xml:space="preserve"><value>Βρίσκεται μέσα στον φάκελο '{0}' ({1}): τα αρχεία του καλύπτονται ήδη εκεί.</value></data>
   <data name="PathDuplicateHint" xml:space="preserve"><value>Ίδιος φάκελος με τον '{0}': αφαιρέστε έναν από τους δύο.</value></data>
@@ -226,8 +225,6 @@
   <data name="Updated" xml:space="preserve"><value>Ενημερώθηκε</value></data>
   <data name="TryAgain" xml:space="preserve"><value>Δοκιμάστε ξανά</value></data>
   <data name="SystemHealth" xml:space="preserve"><value>Υγεία συστήματος</value></data>
-  <data name="SwitchToLightTheme" xml:space="preserve"><value>Μετάβαση σε φωτεινό θέμα</value></data>
-  <data name="SwitchToDarkTheme" xml:space="preserve"><value>Μετάβαση σε σκοτεινό θέμα</value></data>
   <data name="SwitchProject" xml:space="preserve"><value>Αλλαγή έργου</value></data>
   <data name="StepCompleted" xml:space="preserve"><value>ολοκληρώθηκε</value></data>
   <data name="StatusUnsupported" xml:space="preserve"><value>Δεν υποστηρίζεται</value></data>
@@ -7189,6 +7186,14 @@
   <data name="PluginPageUnavailableText" xml:space="preserve"><value>Το πρόσθετό της δεν είναι ενεργό ή δεν έχει άδεια, ένας διαχειριστής απέκρυψε τη σελίδα ή η σελίδα είναι μόνο για διαχειριστές.</value></data>
   <data name="ThemeSwitchLabel" xml:space="preserve"><value>Θέμα</value></data>
   <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (πρόσθετο)</value></data>
+  <data name="ThemeNoticeText" xml:space="preserve"><value>Το ContextIndex εμφανίζει το φωτεινό του θέμα. Το σκοτεινό θέμα είναι πλέον το πρόσθετο Dark Mode, δωρεάν στον κατάλογο προσθέτων.</value></data>
+  <data name="ThemeNoticeTitle" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι πλέον πρόσθετο</value></data>
+  <data name="DarkModeDialogOpen" xml:space="preserve"><value>Άνοιγμα του καταλόγου προσθέτων</value></data>
+  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Ζητήστε από έναν διαχειριστή να την εγκαταστήσει από τον κατάλογο προσθέτων (δωρεάν).</value></data>
+  <data name="DarkModeDialogText" xml:space="preserve"><value>Εγκαταστήστε την από τον κατάλογο προσθέτων (δωρεάν).</value></data>
+  <data name="DarkModeDialogTitle" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι πρόσθετο</value></data>
+  <data name="ThemeDarkModeHint" xml:space="preserve"><value>Δωρεάν πρόσθετο από τον κατάλογο προσθέτων</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Σκοτεινό θέμα</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Στοιχεία διεπαφής από πρόσθετα</value></data>
   <data name="UiContribHint" xml:space="preserve"><value>Οι σελίδες, οι ενότητες, οι κάρτες, τα στοιχεία της επάνω γραμμής, οι ρυθμίσεις και τα θέματα των επιλεγμένων προσθέτων. Ένα κρυφό στοιχείο δεν εμφανίζεται σε κανέναν μέχρι να το εμφανίσετε ξανά· το πρόσθετο παραμένει επιλεγμένο. Κάθε αλλαγή καταγράφεται στο αρχείο ελέγχου.</value></data>
   <data name="UiContribColumn" xml:space="preserve"><value>Στοιχείο</value></data>

@@ -12,9 +12,11 @@ import styles from './Screenshot.module.css';
  * or a component floated on a backdrop, with the numbered highlights drawn in. The generator writes the images to the branch
  * docs-screenshots (img/docs/<name>.<lang>.<theme>.webp; `npm run fetch-screenshots` puts it into website/screenshots) and their CSS size
  * and numbered marks to src/data/screenshots.json, which the plugin ci-screenshots (docusaurus.config.ts) hands to this component as
- * global data: the English entries and those of the page's language. The marks are checked in every language's build. Both theme variants are rendered; CSS shows the one that matches the site's colour
- * mode (like @theme/ThemedImage). Every page gets the capture in its own language; a language without this screenshot (or without one
- * of its themes) gets the English one. English is required for every screenshot.
+ * global data: the English entries and those of the page's language. The marks are checked in every language's build. ContextIndex has
+ * the light theme only, so most screenshots have a light variant only: it is shown in both colour modes of the site. The screenshots of
+ * the Dark Mode plugin's page also have a dark variant: both are rendered and CSS shows the one that matches the site's colour mode (like
+ * @theme/ThemedImage). Every page gets the capture in its own language; a language without this screenshot (or without one of its
+ * themes) gets the English one. English is required for every screenshot.
  *
  * A production build links the images at the root of the site (customFields.screenshotBaseUrl, docusaurus.config.ts), where they are
  * copied once for all languages; the development server serves them in its own language's base path.
@@ -75,7 +77,7 @@ function checkMarks(name: string, marks: Mark[], shot: Shot): void {
   }
 }
 
-function Image({variant, theme, alt, width}: {variant: Variant; theme: string; alt: string; width?: number}): ReactNode {
+function Image({variant, theme, alt, width}: {variant: Variant; theme: string | null; alt: string; width?: number}): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   const root = siteConfig.customFields?.screenshotBaseUrl as string | null | undefined;
   const localized = useBaseUrl(variant.src);
@@ -85,7 +87,7 @@ function Image({variant, theme, alt, width}: {variant: Variant; theme: string; a
       href={src}
       target="_blank"
       rel="noopener"
-      className={clsx(styles.link, theme === 'dark' ? 'ci-only-dark' : 'ci-only-light')}
+      className={clsx(styles.link, theme === null ? null : theme === 'dark' ? 'ci-only-dark' : 'ci-only-light')}
       style={{maxWidth: `${Math.min(width ?? variant.width, variant.width)}px`}}>
       <img src={src} alt={alt} width={variant.width} height={variant.height} loading="lazy" decoding="async" className={styles.image} />
     </a>
@@ -112,12 +114,13 @@ export default function Screenshot({name, alt, caption, marks = [], width, pendi
   checkMarks(name, marks, shot);
   // The page's language, else English (per theme: a language may have only one of them).
   const pick = (theme: string): Variant | undefined => shot[i18n.currentLocale]?.[theme] ?? shot.en[theme];
+  const themes = ['light', 'dark'].filter(theme => pick(theme));
   return (
     <figure className={styles.figure}>
-      {['light', 'dark'].map(theme => {
-        const variant = pick(theme);
-        return variant ? <Image key={theme} variant={variant} theme={theme} alt={alt} width={width} /> : null;
-      })}
+      {themes.map(theme => (
+        // One theme only (ContextIndex's light theme): the image shows in both colour modes of the site.
+        <Image key={theme} variant={pick(theme)!} theme={themes.length > 1 ? theme : null} alt={alt} width={width} />
+      ))}
       {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
     </figure>
   );

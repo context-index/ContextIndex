@@ -255,11 +255,12 @@ public sealed partial class MediaCli
     private static string Keys(ScreenshotRegistry registry, IEnumerable<string> keys)
     {
         var list = keys.ToList();
-        if (list.Count == registry.Languages.Count * registry.Themes.Count) return "all";
         var themes = list.Select(k => RegistryBuilder.Split(k).Theme).Distinct().ToList();
         var languages = list.Select(k => RegistryBuilder.Split(k).Language).Distinct().ToList();
+        var defaults = registry.DefaultThemes ?? registry.Themes;
+        if (list.Count == languages.Count * themes.Count && languages.Count == registry.Languages.Count && themes.Order().SequenceEqual(defaults.Order())) return "all";
         if (list.Count == languages.Count * themes.Count)
-            return (languages.Count == registry.Languages.Count ? "all languages" : string.Join(",", languages)) + " × " + (themes.Count == registry.Themes.Count ? "both themes" : string.Join(",", themes));
+            return (languages.Count == registry.Languages.Count ? "all languages" : string.Join(",", languages)) + " × " + (themes.Count == registry.Themes.Count ? "every theme" : string.Join(",", themes));
         return string.Join(",", list);
     }
 

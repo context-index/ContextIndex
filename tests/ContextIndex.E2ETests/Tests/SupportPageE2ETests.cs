@@ -48,7 +48,7 @@ public abstract class SupportPageBrowserTest<TFixture>(TFixture fixture, Playwri
     protected async Task SetThemeAsync(string theme)
     {
         await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", Themes.Effective(theme));
         await Page.WaitForTimeoutAsync(250);
     }
 

@@ -42,10 +42,18 @@ public sealed record UiActionOutcome(string Key, string ActionId, bool Succeeded
 /// <summary>An administrator hides or shows a contribution.</summary>
 public sealed record UiVisibilityRequest(string Key, bool Hidden);
 
-/// <summary>A theme of the theme switch.</summary>
+/// <summary>A theme of the theme switch (ContextIndex itself has the light theme only; every other theme is a plugin's).</summary>
 /// <param name="Id">The value of the <c>data-ci-theme</c> attribute.</param>
 /// <param name="Base">"light" or "dark".</param>
-public sealed record UiThemeView(string Id, string Title, string Base, string UiId);
+public sealed record UiThemeView(string Id, string Title, string Base, string UiId)
+{
+    /// <summary>
+    /// The dark theme among the themes of the switch (in their order): the first one with a dark base, or null. It follows the operating
+    /// system's dark preference for users who chose no theme, takes over the built-in dark theme of earlier versions, and is the other
+    /// theme of the sign-in pages' button.
+    /// </summary>
+    public static UiThemeView? DarkOf(IEnumerable<UiThemeView> themes) => themes.FirstOrDefault(t => t.Base == "dark");
+}
 
 /// <summary>
 /// The host side of the extension point <c>ui-contributions</c>: which contributions a user sees (selected, licensed, available according to

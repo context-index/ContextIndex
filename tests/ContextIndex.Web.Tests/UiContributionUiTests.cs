@@ -230,20 +230,22 @@ public sealed class UiContributionUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void The_theme_switch_offers_the_plugins_themes_and_stays_a_toggle_without_them()
+    public void The_theme_switch_offers_the_light_theme_and_the_plugins_themes()
     {
         context.Renderer.SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", isInteractive: true));
-        var toggle = context.Render<ThemeToggle>();
-        Assert.Single(All(toggle, "[data-testid=theme-toggle]"));
+        var light = context.Render<ThemeToggle>();
+        One(light, "[data-testid=theme-toggle]").Click();
+        light.WaitForAssertion(() => Assert.Single(All(light, "[data-testid=theme-option]")), TestHost.Wait);
+        Assert.Equal("light", One(light, "[data-testid=theme-option]").GetAttribute("data-ui-key"));
 
         ui.Themes.Add(new UiThemeView("example.insights/midnight", "Midnight", "dark", "plugins.example.insights.midnight"));
-        context.JSInterop.Setup<string>("ci.theme.get").SetResult("dark");
+        context.JSInterop.Setup<string>("ci.theme.get").SetResult("light");
         context.JSInterop.Setup<string?>("ci.theme.plugin").SetResult(null);
         var cut = context.Render<ThemeToggle>();
         cut.WaitForAssertion(() => One(cut, "[data-testid=theme-switch]"), TestHost.Wait);
-        One(cut, "[data-testid=theme-switch]").Click();
-        cut.WaitForAssertion(() => Assert.Equal(3, All(cut, "[data-testid=theme-option]").Count), TestHost.Wait);
-        var plugin = All(cut, "[data-testid=theme-option]")[2];
+        One(cut, "[data-testid=theme-toggle]").Click();
+        cut.WaitForAssertion(() => Assert.Equal(2, All(cut, "[data-testid=theme-option]").Count), TestHost.Wait);
+        var plugin = All(cut, "[data-testid=theme-option]")[1];
         Assert.Equal(("example.insights/midnight", "plugins.example.insights.midnight"), (plugin.GetAttribute("data-ui-key"), plugin.GetAttribute("data-ui-id")));
         Assert.Contains("Midnight (plugin)", plugin.TextContent);
         plugin.Click();

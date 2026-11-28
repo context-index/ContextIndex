@@ -112,6 +112,9 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
                 // Saved after every variant: a run that is stopped keeps what it captured (compose it with --compose-only).
                 shots.Save();
             }
+            // Themes: the Dark Mode page in the light and the dark theme (the plugin's stand-in), the one-time notice of the migration.
+            if (Area("dark-mode")) await CaptureDarkModeAsync(browser, state, only);
+            if (Area("theme-notice")) await CaptureThemeNoticeAsync(browser, state, only);
         }
         finally
         {

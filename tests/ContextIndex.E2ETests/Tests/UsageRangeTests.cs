@@ -87,19 +87,20 @@ public sealed class UsageRangeTests(SeededServerFixture fixture, PlaywrightFixtu
         await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(directory, name + ".png"), FullPage = true });
     }
 
-    /// <summary>Switches the theme and checks that the picker follows it (its preset group's colors are not the light ones).</summary>
+    /// <summary>Switches the theme and checks that the picker follows it (the light theme also for a dark request without the Dark Mode plugin).</summary>
     private async Task AssertThemesAsync(string name)
     {
         var colors = new Dictionary<string, string>();
         foreach (var theme in new[] { "light", "dark" })
         {
             await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
-            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", Themes.Effective(theme));
             await Page.WaitForTimeoutAsync(300);
             colors[theme] = await Presets.EvaluateAsync<string>("e => getComputedStyle(e).color + ' / ' + getComputedStyle(document.body).backgroundColor");
             await ShootAsync($"{name}-{theme}");
         }
-        Assert.NotEqual(colors["light"], colors["dark"]);
+        // Without the Dark Mode plugin a dark request shows the light theme: the same colours, the text still distinct from the page.
+        Assert.Equal(colors["light"], colors["dark"]);
         await Page.EvaluateAsync("t => window.ci.theme.set(t)", "light");
     }
 

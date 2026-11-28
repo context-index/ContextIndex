@@ -1,4 +1,2 @@
-.ci-kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-@media (max-width: 1399.98px) { .ci-kit { grid-template-columns: minmax(0, 1fr); } }
+.ci-kit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .ci-kit-pane { background: var(--ci-bg); color: var(--ci-text); border: 1px solid var(--ci-border-strong); border-radius: var(--ci-radius-xl); padding: 20px; min-width: 0; }
-.ci-kit-theme { font-family: var(--ci-font-display); font-size: var(--ci-text-xl); margin-bottom: 16px; }

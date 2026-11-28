@@ -5,13 +5,13 @@ description: "The web interface's building blocks: style sheets, themes, tokens,
 
 The web interface (`src/ContextIndex.Web`) is a developer console built with plain CSS and Razor components, without a UI
 framework. This page describes its building blocks and rules. The live reference is the administrator-only page **`/ui-kit`**, which
-renders every component in the dark and the light theme side by side.
+renders every component in the theme in effect (the light theme, or the plugin theme chosen in the theme switch).
 
 ## Files {#files}
 
 | File | Purpose |
 |---|---|
-| `wwwroot/css/tokens.css` | Design tokens (`--ci-*` custom properties) for the dark default and `[data-theme="light"]` |
+| `wwwroot/css/tokens.css` | Design tokens (`--ci-*` custom properties) of the light theme, ContextIndex's only theme (`:root`, `[data-theme="light"]`) |
 | `wwwroot/css/fonts.css` | `@font-face` rules of the self-hosted fonts in `wwwroot/fonts` (SIL OFL 1.1, see [Localization: Fonts](./localization.md#fonts)) |
 | `wwwroot/css/base.css` | Element defaults, focus ring, selection, scrollbars, reduced motion (animations end at once, transitions off), skip link |
 | `wwwroot/css/layout.css` | The application shell (sidebar, drawer, top bar), page wrapper, page grids, sign-in card, print rules |
@@ -20,7 +20,7 @@ renders every component in the dark and the light theme side by side.
 | `wwwroot/css/tables.css` | [Responsive tables](#responsive-tables): column priorities (`ci-col-*`), merged values (`ci-merge-*`), cut-off values (`Truncated`) and row actions (`RowActions`), by the width of the table's box |
 | `wwwroot/css/rtl.css` | What logical properties cannot express for right-to-left pages (see [Localization: Right-to-left](./localization.md#right-to-left-arabic)) |
 | `wwwroot/css/motion.css` | The [motion catalogue](#motion): the fifteen loading animations, their reduced-motion versions and the off-screen pause |
-| `wwwroot/js/theme-init.js` | Sets `data-theme` on `<html>` before the first paint (stored choice, else `prefers-color-scheme`), and `ci-rm` under `prefers-reduced-motion` |
+| `wwwroot/js/theme-init.js` | Applies the theme before the first paint (`data-theme`, `data-ci-theme` on `<html>`: the stored choice, the dark plugin theme on a dark operating system, else light; the migration of the old dark choice), and `ci-rm` under `prefers-reduced-motion` |
 | `wwwroot/js/motion.js` | Keeps `ci-rm` current, pauses animations that are off-screen (`data-offscreen`) or in a hidden tab (`ci-tab-hidden`), SMIL included |
 | `wwwroot/js/ci.js` | ES module: theme, clipboard, `<dialog>` helpers, keyboard shortcuts, roving focus, listbox and palette helpers, graph panning |
 | `wwwroot/js/graph-explorer.js` | The graph explorer |
@@ -33,9 +33,23 @@ the bundled scoped styles (`ContextIndex.Web.styles.css`) and finally `rtl.css`.
 
 ## Themes {#themes}
 
-Dark is the default. The theme toggle in the top bar (and on the sign-in pages) stores the choice in `localStorage` (`ci-theme`);
-without a stored choice, `theme-init.js` follows the operating system (`prefers-color-scheme: light` gives the light theme, anything
-else the dark one). Any element can set `data-theme` to render a subtree in the other theme, as `/ui-kit` does.
+ContextIndex has one theme of its own, the **light theme** (`tokens.css`). Every other theme is a plugin's
+([UI contribution points](./ui-contributions.md), kind `theme`), for example the [Dark Mode](../administration/dark-mode.mdx) plugin:
+its colour tokens replace the light theme's on `<html data-ci-theme="<plugin id>/<theme id>">` (`/plugin-themes.css`, written by the
+host), and `data-theme` is its base (`light` or `dark`). So every colour that differs between themes is a colour token, including the
+parts of the composites (`glow-1`, `glow-2` of `--ci-glow`, `shadow-color` of `--ci-shadow-overlay`).
+
+`App.razor` writes the plugin themes offered now on `<html>` (`data-ci-themes="<id>=<base> …"`, `data-ci-dark-theme`: the first one with
+a dark base) and the meta colour scheme (`light`, or `light dark` with a dark plugin theme). `theme-init.js` applies, before the first
+paint: the stored plugin theme (`localStorage` `ci-theme-plugin`, its base in `ci-theme`) while it is offered; else, without an explicit
+choice, the dark plugin theme on a dark operating system; else the light theme, also on a dark operating system (no dark form controls or
+scroll bars on light pages). A stored theme that is not offered stays stored. The dark theme of earlier versions (`ci-theme` `dark`
+without a plugin theme) moves to the dark plugin theme, or to the light theme with a one-time notice (`ci-theme-notice`, the component
+`ThemeNotice`). The theme switch (`ThemeToggle`) lists the light theme and the plugin themes and, without a dark plugin theme, *Dark
+theme*, which opens `DarkModePluginDialog` (the plugin's entry in the plugin catalog for administrators); the sign-in pages' button
+(`StaticThemeToggle`) exists only with a dark plugin theme.
+
+Reduced motion (`prefers-reduced-motion`, `ci-rm`) and forced colours (`forced-colors: active`) apply in every theme.
 
 ## Tokens {#tokens}
 
@@ -44,12 +58,13 @@ else the dark one). Any element can set `data-theme` to render a subtree in the 
 | Surfaces | `bg`, `sidebar`, `surface`, `surface-2`, `surface-3`, `inset`, `hover`, `selected`; borders `border`, `border-subtle`, `border-strong`, `border-focus`; `control-border` for form controls |
 | Text | `text`, `text-strong`, `text-2`, `text-muted`, `text-dim` |
 | Accent | `accent` (teal), `accent-2` (violet, used sparingly), `on-accent`, soft and border variants, `inverse-*` |
-| Brand | Themed `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` (the dark or light variant of the mark and wordmark) and the fixed palette `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Only the brand components use them. |
+| Brand | Themed `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` (the light variant of the mark and wordmark; a dark theme sets the dark variant's colours) and the fixed palette `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Only the brand components use them. |
 | Status | `success`, `info`, `warning`, `error`, each with `-text`, `-soft` and `-border` |
 | Code and evidence | `code-bg`, `code-text`, `line-number`, `line-highlight`, `evidence-line`, `mark-*` |
 | Charts | `chart-1` … `chart-4`, `chart-error`, `chart-grid`, `chart-axis` |
 | Type | `font-ui` (Inter), `font-mono` (JetBrains Mono), `font-display` (Space Grotesk); sizes `text-xs` … `text-xl` |
-| Spacing, radius, motion | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (the skeleton sheen) and `motion-glow` (the strength of the long-task aura's glow), themed |
+| Effects | `grid-line`, `glow-1` and `glow-2` (the colours of `glow`), `hero-bg`, `hero-border`, `scrim`, `shadow-color` (of `shadow-overlay`), `scrollbar` |
+| Spacing, radius, motion | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (the skeleton sheen, themed) and `motion-glow` (the strength of the long-task aura's glow) |
 | Layout | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
 Use tokens, never literal colours, in component styles.
@@ -57,20 +72,19 @@ Use tokens, never literal colours, in component styles.
 ### Contrast (WCAG 2.2 AA) {#contrast}
 
 Every text token is checked on every surface token (4.5:1), and non-text elements (control borders, focus ring, status and chart
-marks) against the surfaces they sit on (3:1): 122 pairs per theme, no failures. The lowest values:
+marks) against the surfaces they sit on (3:1): 122 pairs, no failures. The lowest values:
 
 | Theme | Text (at least 4.5) | Non-text (at least 3) |
 |---|---|---|
-| Dark | `text-dim` / `line-number` on `surface-3`: 4.85 | `control-border` on `surface-2`: 3.21 |
 | Light | `text-dim` / `line-number` on `surface-3`: 4.77 | `chart-1` on `surface`: 3.30 |
 
-Body text (`text` on `bg`) is 16:1 in the dark theme. When a token changes, check the pairs again.
+When a token changes, check the pairs again. A plugin theme is checked by its plugin (the Dark Mode plugin checks the same pairs).
 
 ## Brand {#brand}
 
 The mark, the lockups and the icons are in `docs/brand` (its `README.md` is the brand guide: files, colours, wordmark, clear space and
 minimum sizes). Use the files as they are; do not redraw, re-colour or re-proportion them. In the interface the brand colours are the
-`--ci-brand-*` tokens, so the mark is the dark variant in the dark theme and the light variant in the light theme. The wordmark is
+`--ci-brand-*` tokens, so the mark is the light variant in the light theme and the dark variant in a dark plugin theme. The wordmark is
 Space Grotesk SemiBold, always Latin, also on Arabic pages.
 
 The rasters the web app serves (`favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
@@ -152,7 +166,7 @@ pages without their own search field) focuses it.
 Fifteen animations, each with **one fixed meaning**: the same thing always moves the same way, and nothing else moves. They are built from
 the real mark geometry (`docs/brand/README.md` in the repository: the 64-unit grid, the simplified favicon geometry at 32 px and below) and the tokens,
 in plain CSS and SVG (SMIL only for `Orbit` and `SparkMorph`), in `wwwroot/css/motion.css`, used only through their components
-(`Components/UI`). The administrator page `/ui-kit` shows every one, live and reduced, in both themes.
+(`Components/UI`). The administrator page `/ui-kit` shows every one, live and reduced, in the theme in effect.
 
 | # | Component | Meaning | Where |
 |---|---|---|---|
@@ -244,7 +258,7 @@ instead of the framework's default one, which ignored the theme (a white box wit
   its message. Each state is announced once in a polite live region (the countdown is not), the focus moves to the main action, Escape
   does not close it while the connection is down, and logical properties mirror it in Arabic.
 - **Tests.** `ReconnectModalTests` (bUnit: the texts in all nine languages, the countdown forms against the server's plural
-  formatting) and `ReconnectDialogTests` (E2E: the browser refuses the circuit's connections; contrast in both themes, English and
+  formatting) and `ReconnectDialogTests` (E2E: the browser refuses the circuit's connections; contrast in the light theme, English and
   Arabic, the failed state and the recovery).
 
 ## Content-Security-Policy {#content-security-policy}

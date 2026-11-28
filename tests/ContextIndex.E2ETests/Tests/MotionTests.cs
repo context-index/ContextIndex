@@ -75,7 +75,7 @@ public sealed class MotionTests(AssistantServerFixture fixture, PlaywrightFixtur
     {
         await Page.SetViewportSizeAsync(1300, 1000);
         await GotoAsync("/ui-kit");
-        var dark = Page.GetByTestId("ui-kit-dark").GetByTestId("kit-motion");
+        var dark = Page.GetByTestId("ui-kit-pane").GetByTestId("kit-motion");
         await Expect(dark).ToBeVisibleAsync();
         foreach (var id in Ids)
             await Expect(dark.Locator($"[data-motion-id={id}]")).ToHaveCountAsync(2);
@@ -101,7 +101,7 @@ public sealed class MotionTests(AssistantServerFixture fixture, PlaywrightFixtur
         // The progress shows the value: the frame is drawn to 64 % of its length.
         Assert.Equal("64px, 200px", await live.Locator("[data-motion-id=B8] [role=progressbar] .k").First.EvaluateAsync<string>("e => getComputedStyle(e).strokeDasharray"));
 
-        await ShootAsync("kit-motion-en", theme => Page.GetByTestId($"ui-kit-{theme}").GetByTestId("kit-motion"));
+        await ShootAsync("kit-motion-en", theme => Page.GetByTestId("ui-kit-pane").GetByTestId("kit-motion"));
 
         // The system asks for reduced motion: the live column turns into the reduced versions as well.
         await Page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
@@ -119,7 +119,7 @@ public sealed class MotionTests(AssistantServerFixture fixture, PlaywrightFixtur
         Assert.Equal("none", await dark.Locator("[data-motion-id=A1] [data-testid=kit-a1] svg").First.EvaluateAsync<string>("e => getComputedStyle(e).transform"));
         Assert.Equal("reverse", await live.Locator("[data-motion-id=B1] .ci-thinking").EvaluateAsync<string>("e => getComputedStyle(e).animationDirection"));
         Assert.StartsWith("matrix(-1", await live.Locator("[data-motion-id=B3] svg").EvaluateAsync<string>("e => getComputedStyle(e).transform"), StringComparison.Ordinal);
-        await ShootAsync("kit-motion-ar", theme => Page.GetByTestId($"ui-kit-{theme}").GetByTestId("kit-motion"));
+        await ShootAsync("kit-motion-ar", theme => Page.GetByTestId("ui-kit-pane").GetByTestId("kit-motion"));
         await Page.SetViewportSizeAsync(390, 844);
         var wide = await Page.EvaluateAsync<string[]>("""
             () => [...document.querySelectorAll('[data-testid=kit-motion] *')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1)
@@ -136,7 +136,7 @@ public sealed class MotionTests(AssistantServerFixture fixture, PlaywrightFixtur
     {
         await Page.SetViewportSizeAsync(1300, 700);
         await GotoAsync("/ui-kit");
-        var scan = Page.GetByTestId("ui-kit-light").GetByTestId("kit-motion").Locator("[data-reduced=false] [data-testid=kit-a1]");
+        var scan = Page.GetByTestId("ui-kit-pane").GetByTestId("kit-motion").Locator("[data-reduced=false] [data-testid=kit-a1]");
         await Expect(scan).ToHaveAttributeAsync("data-offscreen", "");
         Assert.Equal("paused", await scan.Locator(".k1").EvaluateAsync<string>("e => getComputedStyle(e).animationPlayState"));
         await scan.ScrollIntoViewIfNeededAsync();

@@ -26,19 +26,27 @@ public sealed class DocsUiPlugin : IUiContributionProvider
     public string Id => "ui";
     public string DisplayName => PluginName;
 
-    /// <summary>Wraps the host's resolver: while <see cref="Enabled"/>, the stand-in is a selected, licensed contribution of <c>ui-contributions</c>.</summary>
+    /// <summary>
+    /// Wraps the host's resolver: while <see cref="Enabled"/>, the stand-in is a selected, licensed contribution of <c>ui-contributions</c>;
+    /// while <see cref="DocsDarkModePlugin.Enabled"/>, the Dark Mode stand-in is one too (the captures of the Dark Mode page).
+    /// </summary>
     public static void Register(IServiceCollection services) =>
-        services.AddSingleton<IExtensionPointResolver>(sp => new Resolver(sp.GetRequiredService<ExtensionPointHost>(), new DocsUiPlugin()));
+        services.AddSingleton<IExtensionPointResolver>(sp => new Resolver(sp.GetRequiredService<ExtensionPointHost>(), new DocsUiPlugin(), new DocsDarkModePlugin()));
 
-    private sealed class Resolver(IExtensionPointResolver inner, DocsUiPlugin plugin) : IExtensionPointResolver
+    private sealed class Resolver(IExtensionPointResolver inner, DocsUiPlugin plugin, DocsDarkModePlugin darkMode) : IExtensionPointResolver
     {
         public ActiveExtension<T>? Resolve<T>(string point, string? projectId = null) where T : class, IPluginExtension => inner.Resolve<T>(point, projectId);
 
         public IReadOnlyList<ActiveExtension<T>> ResolveAll<T>(string point) where T : class, IPluginExtension
         {
             var all = inner.ResolveAll<T>(point);
-            if (!Enabled || point != PluginExtensionPoints.UiContributions || plugin is not T extension) return all;
-            return [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(PluginId, plugin.Id), PluginId, PluginName, "1.0.0", extension)];
+            if (point != PluginExtensionPoints.UiContributions) return all;
+            if (Enabled && plugin is T extension)
+                all = [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(PluginId, plugin.Id), PluginId, PluginName, "1.0.0", extension)];
+            if (DocsDarkModePlugin.Enabled && darkMode is T dark)
+                all = [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(DocsDarkModePlugin.PluginId, darkMode.Id), DocsDarkModePlugin.PluginId,
+                    DocsDarkModePlugin.PluginName, "1.0.0", dark)];
+            return all;
         }
 
         public void ReportFallback(string point, string key, string reason) => inner.ReportFallback(point, key, reason);

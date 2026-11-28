@@ -165,7 +165,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         foreach (var theme in new[] { "light", "dark" })
         {
             await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
-            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", Themes.Effective(theme));
             await Expect(Page.GetByTestId("monitor-memory")).ToBeVisibleAsync();
         }
         await AssertHealthyAsync();

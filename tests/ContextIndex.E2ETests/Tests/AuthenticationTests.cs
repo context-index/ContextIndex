@@ -169,21 +169,37 @@ public sealed class AccountUiTests(SeededServerFixture fixture, PlaywrightFixtur
     }
 
     [Fact]
-    public async Task Dark_mode_can_be_toggled_and_is_remembered()
+    public async Task Without_the_Dark_Mode_plugin_the_light_theme_stays_on_a_dark_system_and_the_old_dark_choice_moves_to_it_once()
     {
+        await Page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
         await GotoAsync("/");
-        // The default theme follows the operating system (dark in headless Chromium unless emulated otherwise).
-        var initial = await BackgroundAsync();
-        await Page.GetByTestId("theme-toggle").ClickAsync();
-        await EventuallyAsync(BackgroundAsync, b => b != initial, "other theme background");
-        var toggled = await BackgroundAsync();
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", new Regex("^(light|dark)$"));
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", "light");
+        Assert.Equal("light", await Page.EvaluateAsync<string>("() => getComputedStyle(document.documentElement).colorScheme"));
+        Assert.Equal("rgb(247, 248, 250)", await BackgroundAsync());
+        await Expect(Page.Locator("meta[name=color-scheme]")).ToHaveAttributeAsync("content", "light");
 
+        // The theme switch lists the light theme; its dark entry explains the free Dark Mode plugin (the store is off in the test host).
+        await Page.GetByTestId("theme-toggle").ClickAsync();
+        await Expect(Page.Locator("[data-testid=theme-switch] [data-testid=theme-option]")).ToHaveCountAsync(1);
+        await Page.GetByTestId("theme-dark-mode").ClickAsync();
+        await Expect(Page.GetByTestId("dark-mode-dialog-text")).ToBeVisibleAsync();
+        await Page.GetByTestId("dark-mode-dialog-cancel").ClickAsync();
+        await Expect(Page.GetByTestId("dark-mode-dialog-text")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", "light");
+
+        // The built-in dark theme of earlier versions: the light theme and the notice, once.
+        await Page.EvaluateAsync("() => { localStorage.setItem('ci-theme', 'dark'); localStorage.removeItem('ci-theme-plugin'); localStorage.removeItem('ci-theme-notice'); }");
         await GotoAsync("/projects");
-        await EventuallyAsync(BackgroundAsync, b => b == toggled, "toggled theme after reload");
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", "light");
+        await Expect(Page.GetByTestId("theme-notice")).ToBeVisibleAsync();
+        Assert.Equal("light", await Page.EvaluateAsync<string>("() => localStorage.getItem('ci-theme')"));
+        await Page.GetByTestId("theme-notice-dismiss").ClickAsync();
+        await Expect(Page.GetByTestId("theme-notice")).ToHaveCountAsync(0);
+        await GotoAsync("/");
+        await Expect(Page.GetByTestId("theme-switch")).ToBeVisibleAsync();
+        await Page.WaitForTimeoutAsync(500);
+        await Expect(Page.GetByTestId("theme-notice")).ToHaveCountAsync(0);
 
-        await Page.GetByTestId("theme-toggle").ClickAsync();
-        await EventuallyAsync(BackgroundAsync, b => b == initial, "initial theme background");
         await AssertHealthyAsync();
     }
 

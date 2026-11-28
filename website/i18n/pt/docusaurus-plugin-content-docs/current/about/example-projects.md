@@ -20,7 +20,7 @@ por eles. Os nomes e o código pertencem aos respetivos proprietários.
 
 As capturas de ecrã provêm da aplicação real, não de maquetes. Um gerador no repositório (`tools/showcase`, cenário
 `docs`) clona estes projetos nas versões acima, inicia o ContextIndex com um novo diretório de dados, indexa-os, faz as
-capturas de ecrã nos modos claro e escuro, em inglês e árabe, e guarda-as neste site. Os projetos não são modificados nem
+capturas de ecrã no tema claro (a página Dark Mode também no tema escuro), em todos os idiomas, e guarda-as neste site. Os projetos não são modificados nem
 redistribuídos: são lidos a partir de um clone temporário, e as capturas de ecrã mostram apenas o que o ContextIndex apresenta sobre eles (nomes de
 ficheiros, excertos curtos, números).
 

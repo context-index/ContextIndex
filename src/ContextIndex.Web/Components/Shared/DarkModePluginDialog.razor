@@ -1,0 +1,68 @@
+@using ContextIndex.Core.Usage
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceProvider Services
+@* Shown when someone picks the dark theme in the theme switch and no plugin offers one: ContextIndex has the light theme only, the dark
+   theme is the Dark Mode plugin (free from the plugin catalog, it may become paid later). Administrators get the plugin's entry in the
+   plugin catalog (Administration → Plugins, filtered to the plugin; the free-plugin terms are confirmed there on install); other users are
+   asked to turn to an administrator. Works with the store switched off (free plugins come from the catalog) and shows no prices. Nothing is
+   changed; counted (theme.dark-mode-dialog.shown / .install-clicked / .dismissed), not audited. *@
+<Dialog Open="Open" OpenChanged="OpenChangedAsync" Title="@L["DarkModeDialogTitle"]" Icon="@Icons.Moon" Size="DialogSize.Small" TestId="dark-mode-dialog">
+    <ChildContent>
+        <div class="ci-stack-sm" data-testid="dark-mode-dialog-text" data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog">
+            <p class="ci-m0">@L[Administrator ? "DarkModeDialogText" : "DarkModeDialogAskAdmin"]</p>
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="CancelAsync" data-testid="dark-mode-dialog-cancel"
+                data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.cancel">@L["Cancel"]</Button>
+        @if (Administrator)
+        {
+            @* A link (the browser navigates even while the circuit is busy); the click is counted on the way. *@
+            <a href="@CatalogLink" class="ci-btn ci-btn-primary ci-btn-md" @onclick="CountInstall" data-testid="dark-mode-dialog-open"
+               data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.open">
+                <Icon Path="@Icons.Plug" Size="16" StrokeWidth="2" />
+                <span>@L["DarkModeDialogOpen"]</span>
+            </a>
+        }
+    </Footer>
+</Dialog>
+
+@code {
+    /// <summary>The plugin id of Dark Mode (the private licensed plugin that offers the dark theme).</summary>
+    public const string PluginId = "contextindex.dark-mode";
+
+    /// <summary>The plugin's entry in the in-app plugin catalog (Administration › Plugins, filtered to the plugin).</summary>
+    public static string CatalogLink => "/admin/plugins?plugin=" + Uri.EscapeDataString(PluginId) + "#plugin-catalog";
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    /// <summary>Administrators get the catalog button; other users are asked to turn to an administrator.</summary>
+    [Parameter] public bool Administrator { get; set; }
+
+    private bool shown;
+    private bool installed;
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !shown)
+        {
+            installed = false;
+            Count("theme.dark-mode-dialog.shown");
+        }
+        // Closed without opening the catalog (Cancel, Escape, the close button).
+        if (!Open && shown && !installed) Count("theme.dark-mode-dialog.dismissed");
+        shown = Open;
+    }
+
+    private void Count(string key) => (Services.GetService(typeof(FeatureUsageCounters)) as FeatureUsageCounters)?.Count(FeatureUsageKeys.Feature, key);
+
+    private Task OpenChangedAsync(bool open) => OpenChanged.InvokeAsync(open);
+
+    private Task CancelAsync() => OpenChanged.InvokeAsync(false);
+
+    private void CountInstall()
+    {
+        installed = true;
+        Count("theme.dark-mode-dialog.install-clicked");
+    }
+}

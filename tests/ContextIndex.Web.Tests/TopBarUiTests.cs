@@ -58,9 +58,8 @@ public sealed class TopBarUiTests : IAsyncDisposable
         Assert.Null(link.GetAttribute("target"));
         Assert.Equal("Do you like ContextIndex? Support the project", link.GetAttribute("aria-label"));
         Assert.Equal(link.GetAttribute("aria-label"), link.GetAttribute("title"));
-        // The same icon button as the theme toggle and the help icon next to it.
-        var themeToggle = One(cut, "[data-testid=theme-toggle]").ClassList.ToHashSet();
-        Assert.Subset(link.ClassList.ToHashSet(), themeToggle.Where(c => c.StartsWith("ci-btn", StringComparison.Ordinal)).ToHashSet());
+        // The same secondary icon button as the help icon of the top bar.
+        Assert.Contains("ci-btn-secondary", link.ClassList);
         Assert.Contains("ci-btn-icon", link.ClassList);
         Assert.Contains("ci-topbar-support", link.ClassList);
         Assert.NotNull(link.QuerySelector("svg.ci-icon"));

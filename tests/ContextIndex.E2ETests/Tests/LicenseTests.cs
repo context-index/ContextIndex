@@ -183,7 +183,7 @@ public sealed class LicenseTests(LicenseServerFixture fixture, PlaywrightFixture
         foreach (var theme in new[] { "light", "dark" })
         {
             await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
-            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", Themes.Effective(theme));
             // The text of the documents has its own colour on the card in both themes (not the page background's).
             var colours = await Page.GetByTestId("lic-text").EvaluateAsync<string[]>(
                 "e => [getComputedStyle(e).color, getComputedStyle(document.body).backgroundColor]");

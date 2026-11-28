@@ -20,7 +20,7 @@ estos proyectos ni a sus autores, ni cuenta con su aval o patrocinio. Sus nombre
 
 Las capturas de pantalla proceden de la aplicación real, no de maquetas. Un generador del repositorio (`tools/showcase`, escenario
 `docs`) clona estos proyectos en las versiones indicadas, inicia ContextIndex con un directorio de datos nuevo, los indexa, toma las
-capturas de pantalla en modo claro y oscuro, en inglés y árabe, y las guarda en este sitio. Los proyectos no se modifican ni se
+capturas de pantalla en el tema claro (la página de Dark Mode también en el tema oscuro), en todos los idiomas, y las guarda en este sitio. Los proyectos no se modifican ni se
 redistribuyen: se leen desde un clon temporal y las capturas de pantalla solo muestran lo que ContextIndex presenta sobre ellos (nombres de
 archivo, extractos breves, cifras).
 

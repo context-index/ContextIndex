@@ -69,7 +69,7 @@ Actions, che viene abilitato quando il repository diventa pubblico.
 - **Prima della revisione viene eseguita la verifica completa** sul branch unito al `main` corrente: una build Release senza avvisi e le
   quattro suite di test (unitari, di integrazione incluso PostgreSQL, bUnit, end-to-end; [Test](./testing.md)). Finché non viene usato GitHub Actions,
   la verifica viene eseguita localmente e i risultati vengono riportati nella descrizione della pull request: conteggi, riesecuzioni dei test notoriamente instabili
-  ([criteri](./testing.md#flaky-tests)), screenshot delle modifiche all'interfaccia in modalità chiara e scura.
+  ([criteri](./testing.md#flaky-tests)), screenshot delle modifiche all'interfaccia nel tema chiaro.
 - **Il modello di pull request** (`.github/pull_request_template.md`) richiede un riepilogo, la verifica e *Autori e
   provenienza*: gli autori, un datore di lavoro o un committente che potrebbe detenere diritti, il materiale di terzi, il materiale proveniente da strumenti esterni. Le
   caselle di controllo hanno solo valore informativo; non costituiscono accettazione del CCA.

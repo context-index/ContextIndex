@@ -74,7 +74,8 @@ public sealed class VideoComposition
     public string PublicDir { get; set; } = "";
     public string Kind { get; set; } = "";
     public List<string> Languages { get; set; } = [];
-    public string Theme { get; set; } = "dark";
+    /// <summary>The theme of the UI the video shows: the light theme (ContextIndex has no dark theme of its own; the dark theme is the Dark Mode plugin).</summary>
+    public string Theme { get; set; } = "light";
     public int Width { get; set; }
     public int Height { get; set; }
     public int Fps { get; set; }
