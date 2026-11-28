@@ -32,8 +32,10 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
 /// <param name="Platform">Whether it fits this machine's operating system, architecture and hardware, and why not.</param>
 /// <param name="Installable">It can be installed from the catalog here (a download and its SHA-256 are published, it fits, plugin installs are on).</param>
 /// <param name="InstalledVersion">The version installed here, null when none.</param>
+/// <param name="Compatibility">Whether the plugin can be used with this ContextIndex and why not: first-party plugins (a catalog signed with a
+/// first-party key) by the version lockstep, third-party plugins by the plugin API, both by the platform. Incompatible entries are listed, never hidden.</param>
 public sealed record PluginCatalogItem(PluginCatalogEntry Entry, PluginPlatformVerdict Platform, bool Installable, string? NotInstallable, string? InstalledVersion,
-    FreePluginTermsAcceptance? TermsAccepted);
+    FreePluginTermsAcceptance? TermsAccepted, PluginCompatibilityInfo? Compatibility = null);
 
 /// <summary>An install from the catalog.</summary>
 /// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins that may become paid).</param>
@@ -147,16 +149,23 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         var installed = InstalledVersions(runtime);
         var terms = services.ServiceProvider.GetService<FreePluginTermsStore>();
         var platform = PluginHostPlatformProvider.Current();
+        // A catalog signed with a first-party key lists first-party plugins: released with every ContextIndex version under that same version.
+        var firstParty = new PluginCompatibility(runtime?.Options ?? new Configuration.PluginOptions()).IsFirstParty(document.Fingerprint);
+        var host = PluginCompatibility.CurrentHostVersion;
+        var hostSemantic = Core.Versioning.SemanticVersion.Parse(host);
         return document.Entries.Select(entry =>
         {
             var verdict = PluginPlatformCompatibility.Evaluate(entry.Requirements, platform);
+            var matching = firstParty
+                ? document.Entries.FirstOrDefault(e => e.Id == entry.Id && e.Download is not null && PluginManifestReader.MatchesHostVersion(e.Version, hostSemantic))?.Version
+                : null;
+            var compatibility = PluginCompatibility.Evaluate(firstParty, entry.Version, entry.PluginApi, verdict, matching);
             var problem = !document.Enabled ? "The catalog is off."
                 : !installAvailable ? "Installing plugin packages is off on this server (ContextIndex:Plugins:PackageInstallAvailable)."
                 : entry.Download is null || entry.Sha256 is null ? "The catalog publishes no verified download for this plugin; install its package by upload."
-                : !entry.Compatible ? "The plugin needs a newer plugin API than this ContextIndex offers."
-                : !verdict.Compatible ? string.Join(" ", verdict.Reasons)
+                : !compatibility.Compatible ? compatibility.Message
                 : null;
-            return new PluginCatalogItem(entry, verdict, problem is null, problem, installed.GetValueOrDefault(entry.Id), terms?.Latest(entry.Id));
+            return new PluginCatalogItem(entry, verdict, problem is null, problem, installed.GetValueOrDefault(entry.Id), terms?.Latest(entry.Id), compatibility);
         }).ToList();
     }
 
@@ -169,8 +178,18 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     {
         PluginAccess.EnsureAdministrator(scope);
         var items = await ListAsync(scope, cancellationToken);
-        var item = items.FirstOrDefault(i => string.Equals(i.Entry.Id, pluginId?.Trim(), StringComparison.Ordinal))
+        // A first-party catalog can list a plugin for several ContextIndex versions: the entry for this version is the one installed.
+        var item = items.Where(i => string.Equals(i.Entry.Id, pluginId?.Trim(), StringComparison.Ordinal)).OrderByDescending(i => i.Installable)
+                       .ThenByDescending(i => i.Compatibility?.Compatible == true).FirstOrDefault()
                    ?? throw new NotFoundException($"The catalog lists no plugin '{Clip(pluginId ?? "", 100)}'.");
+        if (item.Compatibility is { Compatible: false } incompatible && item.Entry.Download is not null)
+        {
+            // Listed, but the download stays blocked: the same reason as the store's "not compatible" label and dialog.
+            using var blocked = scopes.CreateScope();
+            await PluginAccess.AuditAsync(blocked.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "plugin.compatibility.blocked", $"{item.Entry.Id} {item.Entry.Version}",
+                false, $"catalog install: {incompatible.Code}: {incompatible.Message}", cancellationToken);
+            meter?.Count("plugin-compatibility.blocked." + incompatible.Code);
+        }
         if (!item.Installable)
             throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["pluginId"] = [item.NotInstallable ?? "The plugin cannot be installed here."] });
         if (item.Entry.FreeTermsRequired && (!request.AcceptFreeTerms || request.TermsVersion != FreePluginTerms.Version))

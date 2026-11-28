@@ -75,7 +75,7 @@
                         {
                             <Badge Tone="Tone.Info">@L["PluginCatalogPaid"]</Badge>
                         }
-                        @if (!context.Entry.Compatible) { <Badge Tone="Tone.Warning">@L["PluginCatalogIncompatible"]</Badge> }
+                        @if (context.Compatibility is null && !context.Entry.Compatible) { <Badge Tone="Tone.Warning">@L["PluginCatalogIncompatible"]</Badge> }
                         @if (context.InstalledVersion is { } installed) { <Badge Tone="Tone.Neutral" data-testid="plugin-catalog-installed">@L["PluginCatalogInstalled", installed]</Badge> }
                         <div class="ci-cell-sub">@context.Entry.Description</div>
                         @if (context.TermsAccepted is { } accepted)
@@ -84,7 +84,13 @@
                         }
                     </td>
                     <td data-testid="plugin-catalog-platform" data-compatible="@(context.Platform.Compatible ? "true" : "false")" data-ui-id="admin.plugins.catalog.platform" data-ui-key="@context.Entry.Id">
-                        @if (!context.Platform.Compatible)
+                        @if (context.Compatibility is { Compatible: false } incompatible && incompatible.Code != PluginCompatibilityCodes.Platform)
+                        {
+                            @* Listed, never hidden: the version lockstep (first-party) or the plugin API (third-party), with what to do. *@
+                            <Badge Tone="Tone.Warning" data-testid="plugin-catalog-incompatible" data-code="@incompatible.Code">@L["PluginCatalogNotCompatible"]</Badge>
+                            <div class="ci-cell-sub" data-testid="plugin-catalog-incompatible-reason">@L.Localize(incompatible.Message)</div>
+                        }
+                        else if (!context.Platform.Compatible)
                         {
                             <Badge Tone="Tone.Warning">@L["PluginCatalogNotCompatible"]</Badge>
                             <div class="ci-cell-sub" data-testid="plugin-catalog-platform-reasons">@string.Join(" ", context.Platform.Reasons)</div>
@@ -109,6 +115,13 @@
                         {
                             <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => OpenInstall(context)" Disabled="busy"
                                     data-testid="plugin-catalog-install" data-ui-id="admin.plugins.catalog.install" data-ui-key="@context.Entry.Id">
+                                @(context.InstalledVersion is null ? L["PluginCatalogInstall"] : L["PluginCatalogUpdate"])
+                            </Button>
+                        }
+                        else if (context.Compatibility is { Compatible: false } blocked && context.Entry.Download is not null && catalog?.Enabled == true)
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => ShowIncompatible(context.Entry.Name, blocked)"
+                                    data-testid="plugin-catalog-install-incompatible" data-ui-id="admin.plugins.catalog.install" data-ui-key="@context.Entry.Id">
                                 @(context.InstalledVersion is null ? L["PluginCatalogInstall"] : L["PluginCatalogUpdate"])
                             </Button>
                         }
@@ -151,6 +164,8 @@
     </Footer>
 </Dialog>
 
+<PluginIncompatibleDialog @bind-Open="incompatibleOpen" PluginName="@incompatibleName" Compatibility="incompatibleVerdict" />
+
 @code {
     /// <summary>Only this plugin's entry is shown (cleared by "Show all").</summary>
     [Parameter] public string? Highlight { get; set; }
@@ -170,6 +185,17 @@
     private bool installOpen;
     private bool termsAccepted;
     private PluginCatalogItem? installing;
+    private bool incompatibleOpen;
+    private string? incompatibleName;
+    private PluginCompatibilityInfo? incompatibleVerdict;
+
+    /// <summary>Install of an incompatible version: the reason and what to do, nothing is downloaded.</summary>
+    private void ShowIncompatible(string name, PluginCompatibilityInfo verdict)
+    {
+        incompatibleName = name;
+        incompatibleVerdict = verdict;
+        incompatibleOpen = true;
+    }
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 

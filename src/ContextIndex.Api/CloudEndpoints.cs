@@ -75,7 +75,17 @@ public static class CloudEndpoints
                 Results.Ok(await service.StartTrialAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)))
             .Audited("cloud.trial.started")
             .WithSummary("Start a trial of a plugin (its length is the cloud's) and activate its seat; sends hardware hashes only, never hardware values.")
+            .WithDescription("A plugin that is not compatible with this ContextIndex (see compatibility in the store) is refused with the same reason.")
             .Produces<CloudLicenseResult>();
+        cloud.MapPost("/store/{pluginId}/install", async (HttpContext http, CloudPackageDownloads downloads, string pluginId, CloudPackageInstallRequest request) =>
+                Results.Ok(await downloads.InstallAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)))
+            .Audited("cloud.package.installed")
+            .WithSummary("Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards).")
+            .WithDescription("Needs a linked account (download session, scope downloads). The parts are checked against the signed catalog of this version " +
+                             "(sizes and SHA-256) and installed like an upload. A plugin that is not compatible is refused with its reason (\"This plugin is not " +
+                             "compatible: your ContextIndex version is X, the plugin requires version Y ...\"). A free plugin that may become paid needs " +
+                             "acceptFreeTerms with the terms version, unless the current terms were accepted for it before.")
+            .Produces<Infrastructure.Plugins.PluginInstallResult>();
 
         cloud.MapPost("/licenses/sync", async (HttpContext http, CloudService service) =>
                 Results.Ok(await service.SyncLicensesAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
@@ -99,6 +109,16 @@ public static class CloudEndpoints
         ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudFreeLicenseRequest),
             [new("confirm", "Non-commercial use confirmed for the shown terms", new CloudFreeLicenseRequest(true, "2026-11"))]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudPackageInstallRequest),
+        [
+            new("default", "Download and install the package of this version", new CloudPackageInstallRequest()),
+            new("free-terms", "A free plugin that may become paid: the free-plugin terms accepted", new CloudPackageInstallRequest(true, Infrastructure.Plugins.FreePluginTerms.Version)),
+        ]);
+        Documentation.ApiRequestExamples.Register(typeof(Infrastructure.Plugins.PluginHostVersionUpdateRequest),
+        [
+            new("all", "Download every matching version (consent given)", new Infrastructure.Plugins.PluginHostVersionUpdateRequest(true)),
+            new("one", "Only one plugin", new Infrastructure.Plugins.PluginHostVersionUpdateRequest(true, ["contextindex.nvidia-acceleration"])),
+        ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudTrialRequest),
         [
             new("linked", "This installation is linked to an account", new CloudTrialRequest()),

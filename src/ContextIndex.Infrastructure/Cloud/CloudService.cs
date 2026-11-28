@@ -392,6 +392,7 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
         var items = plugins.Select(p =>
         {
             var info = licenseInfos.GetValueOrDefault(p.Id!);
+            var compatibility = CompatibilityOf(p);
             var retired = p.State == "retired";
             var business = p.Audience == "business";
             var prices = (p.Prices ?? []).Where(x => x.Edition is { Length: > 0 }).Select(x => new CloudStorePrice(x.Edition!, x.Name, x.Interval, x.SeatType ?? "device",
@@ -405,7 +406,12 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
                 !retired && p.ForSale && commerce?.SalesOpen != false, prices, p.Package?.SizeBytes is > 0 ? p.Package.SizeBytes : null,
                 installed.GetValueOrDefault(p.Id!),
                 info is { Installed: true } ? info.Lifecycle : null, info?.Details?.Edition, info?.ExpiresAt, info?.Details?.NonCommercial is not null,
-                state.FreeLicenses.TryGetValue(p.Id!, out var free) ? FreeInfo(free, now) : null);
+                state.FreeLicenses.TryGetValue(p.Id!, out var free) ? FreeInfo(free, now) : null)
+            {
+                Compatibility = compatibility,
+                Downloadable = !retired && p.Package?.ArtifactId is { Length: > 0 } && compatibility.Compatible && state.Linked,
+                Purchasable = !retired && p.ForSale && commerce?.SalesOpen != false && compatibility.Compatible,
+            };
         }).ToList();
         return new CloudStore(version, catalog.HostVersion == version ? catalog.CatalogVersion : null, catalog.FetchedAt, catalog.Fingerprint, catalog.Error, commerce, items);
     }
@@ -456,6 +462,7 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
         EnsureEnabled();
         var plugin = await CatalogPluginAsync(pluginId, cancellationToken);
         var name = plugin.Name ?? pluginId;
+        await EnsureCompatibleAsync(scope, plugin, "free licence", cancellationToken);
         if (plugin.Personal?.Available != true || plugin.Audience == "business" || plugin.State == "retired")
             throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudPersonalUnavailable, name));
         if (!request.NonCommercial) throw ValidationException.For("nonCommercial", ServiceMessages.Format(ServiceMessages.CloudNonCommercialRequired, name));
@@ -558,6 +565,7 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
         EnsureEnabled();
         var plugin = await CatalogPluginAsync(pluginId, cancellationToken);
         var name = plugin.Name ?? pluginId;
+        await EnsureCompatibleAsync(scope, plugin, "trial", cancellationToken);
         if (plugin.Trial?.Available != true || plugin.State == "retired") throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudTrialUnavailable, name));
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var token = store.Unprotect(state.ProtectedToken);
@@ -892,7 +900,7 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
 
     private Exception Failure<T>(CloudResult<T> result, string field) => ValidationException.For(field, FailureMessage(result));
 
-    private string FailureMessage<T>(CloudResult<T> result) => result.Outcome switch
+    internal static string FailureMessage<T>(CloudResult<T> result) => result.Outcome switch
     {
         CloudOutcome.Unreachable => ServiceMessages.Format(ServiceMessages.CloudUnreachable, result.Host),
         CloudOutcome.InvalidAnswer => ServiceMessages.Format(ServiceMessages.CloudInvalidAnswer, result.Host),
@@ -923,6 +931,54 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
     private Task AuditAsync(AccessScope scope, string action, string target, bool success, string details, CancellationToken cancellationToken) =>
         PluginAccess.AuditAsync(audit, scope, action, target, success, details, cancellationToken);
 
+    /// <summary>
+    /// Whether a plugin of the cloud catalog can be used here: the cloud's plugins are first-party, so its package must be built for exactly
+    /// this ContextIndex version (version lockstep), and its declared operating systems and architectures must fit this computer.
+    /// </summary>
+    internal static PluginCompatibilityInfo CompatibilityOf(CloudCatalogPlugin plugin)
+    {
+        var platform = PluginPlatformCompatibility.Evaluate(Requirements(plugin.Compatibility), PluginHostPlatformProvider.Current());
+        return PluginCompatibility.Evaluate(firstParty: true, plugin.Package?.Version ?? plugin.Version, plugin.PluginApi, platform);
+    }
+
+    /// <summary>The catalog's <c>compatibility {os, arch}</c> (strings or lists) as plugin requirements; null when nothing is declared.</summary>
+    internal static PluginRequirements? Requirements(JsonElement? compatibility)
+    {
+        if (compatibility is not { ValueKind: JsonValueKind.Object } element) return null;
+        var os = Values(element, "os");
+        var arch = Values(element, "arch");
+        if (os is null && arch is null) return null;
+        var requirements = new PluginRequirements(os, arch, null, null, null);
+        return PluginPlatformCompatibility.Validate(requirements).Count == 0 ? requirements : null;
+
+        static IReadOnlyList<string>? Values(JsonElement element, string name)
+        {
+            if (!element.TryGetProperty(name, out var value)) return null;
+            var list = value.ValueKind switch
+            {
+                JsonValueKind.String => [value.GetString()!],
+                JsonValueKind.Array => value.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.String).Select(v => v.GetString()!).ToList(),
+                _ => new List<string>(),
+            };
+            return list.Count == 0 ? null : list.Take(10).ToList();
+        }
+    }
+
+    /// <summary>Refuses a licence or download action for a plugin that is not compatible (listed with its reason, never hidden). Audited.</summary>
+    internal static async Task EnsureCompatibleAsync(IAuditLog audit, FeatureUsageCounters? usage, AccessScope scope, CloudCatalogPlugin plugin, string action,
+        CancellationToken cancellationToken)
+    {
+        var compatibility = CompatibilityOf(plugin);
+        if (compatibility.Compatible) return;
+        await PluginAccess.AuditAsync(audit, scope, "plugin.compatibility.blocked", $"{plugin.Id} {plugin.Package?.Version ?? plugin.Version}", false,
+            $"{action}: {compatibility.Code}: {compatibility.Message}", cancellationToken);
+        usage?.Count(FeatureUsageKeys.Feature, "plugin-compatibility.blocked." + compatibility.Code);
+        throw ValidationException.For("pluginId", compatibility.Message!);
+    }
+
+    private Task EnsureCompatibleAsync(AccessScope scope, CloudCatalogPlugin plugin, string action, CancellationToken cancellationToken) =>
+        EnsureCompatibleAsync(audit, usage, scope, plugin, action, cancellationToken);
+
     private void Count(string name) => usage?.Count(FeatureUsageKeys.Feature, name);
 
     private static string InstanceName()
@@ -944,7 +1000,7 @@ public sealed class CloudService(ContextIndexDbContext db, CloudStateStore store
         return text.Length == 0 ? "license" : text.Length > 40 ? text[..40] : text;
     }
 
-    private static string? Clip(string? text, int max = 300)
+    internal static string? Clip(string? text, int max = 300)
     {
         if (text is null) return null;
         var clean = new string(text.Where(c => !char.IsControl(c)).ToArray()).Trim();

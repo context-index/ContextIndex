@@ -87,7 +87,44 @@ public sealed record CloudStoreItem(
     string? LicenseEdition,
     DateTimeOffset? LicenseExpiresAt,
     bool LicenseNonCommercial,
-    CloudFreeLicenseInfo? FreeLicense);
+    CloudFreeLicenseInfo? FreeLicense)
+{
+    /// <summary>
+    /// Whether the plugin can be used with this ContextIndex and why not ("This plugin is not compatible: your ContextIndex version is X, the plugin
+    /// requires version Y ..."). Incompatible plugins are listed with this reason; their download, trial and free licence stay blocked.
+    /// </summary>
+    public PluginCompatibilityInfo? Compatibility { get; init; }
+
+    /// <summary>The package for this exact version can be downloaded and installed from the store (compatible, published, installation linked).</summary>
+    public bool Downloadable { get; init; }
+
+    /// <summary>
+    /// The plugin can be bought in the store (for sale and compatible). A paid plugin that is not compatible keeps <see cref="ForSale"/> but is not
+    /// purchasable: the reason (<see cref="Compatibility"/>) is shown before any purchase or trial.
+    /// </summary>
+    public bool Purchasable { get; init; }
+}
+
+/// <summary>A download and install from the cloud store (the package of exactly this ContextIndex version).</summary>
+/// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins that may become paid, unless the
+/// current terms were accepted for this plugin before).</param>
+/// <param name="TermsVersion">The version of the free-plugin terms that were shown.</param>
+public sealed record CloudPackageInstallRequest(bool AcceptFreeTerms = false, string? TermsVersion = null);
+
+/// <summary>Body of <c>POST /api/v1/downloads/sessions</c>.</summary>
+public sealed record CloudDownloadSessionRequest(string ArtifactId);
+
+/// <summary>A download session (contract §11): the parts to download directly from storage, each with its size and SHA-256.</summary>
+public sealed record CloudDownloadSession
+{
+    public string? SessionId { get; init; }
+    public string? ArtifactId { get; init; }
+    public long AuthorizedBytes { get; init; }
+    public DateTimeOffset? ExpiresAt { get; init; }
+    public List<CloudDownloadPart>? Parts { get; init; }
+}
+
+public sealed record CloudDownloadPart(int Index, long Size, string? Sha256, string? Url, DateTimeOffset? ExpiresAt);
 
 /// <summary>One edition's price: amounts in the smallest currency unit (CHF and USD).</summary>
 public sealed record CloudStorePrice(string Edition, string? Name, string? Interval, string SeatType, int Seats, int MaxQuantity,

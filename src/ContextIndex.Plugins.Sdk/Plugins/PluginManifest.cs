@@ -36,6 +36,13 @@ public sealed record PluginManifest
     /// <summary>Version of the SDK package it was built with (informational).</summary>
     public string? SdkVersion { get; init; }
     public PluginHostRange? Host { get; init; }
+    /// <summary>
+    /// The exact ContextIndex version the package was built for (SemVer without build metadata, e.g. <c>2.0.0</c> or <c>0.9.0-beta.1</c>; plugin API
+    /// 1.6). First-party plugins are released with every ContextIndex version under that same version and set it; a host refuses a first-party
+    /// package built for another version (<see cref="PluginManifestReader.MatchesHostVersion"/>). Third-party plugins may omit it: for them the
+    /// plugin API version and <see cref="Host"/> decide.
+    /// </summary>
+    public string? HostVersion { get; init; }
     /// <summary>What the plugin registers (<see cref="PluginCapabilities"/>); registering anything else fails activation.</summary>
     public IReadOnlyList<string> Capabilities { get; init; } = [];
     /// <summary>Other plugins this one needs (informational; reported when missing).</summary>
@@ -163,6 +170,8 @@ public static partial class PluginManifestReader
         if (manifest.License is null || !IsSpdxExpression(manifest.License)) errors.Add("license must be an SPDX license expression (e.g. MIT).");
         if (manifest.PluginApiVersion < 1) errors.Add("pluginApiVersion is required (the SDK's PluginSdk.ApiVersion).");
         if (manifest.SdkVersion is not null && !SemanticVersion.TryParse(manifest.SdkVersion, out _)) errors.Add("sdkVersion must be a semantic version.");
+        if (manifest.HostVersion is { } builtFor && !SemanticVersion.TryParse(builtFor, out _))
+            errors.Add("hostVersion must be a semantic version (the exact ContextIndex version the package was built for, e.g. 2.0.0).");
         if (manifest.Host?.MinVersion is null || !SemanticVersion.TryParse(manifest.Host.MinVersion, out var min))
             errors.Add("host.minVersion is required (the oldest ContextIndex version the plugin supports).");
         else if (manifest.Host.MaxVersion is { } maxText && (!SemanticVersion.TryParse(maxText, out var max) || max <= min))
@@ -225,6 +234,14 @@ public static partial class PluginManifestReader
                 ? SemanticVersion.Parse($"{hostVersion.Major}.{hostVersion.Minor}.{hostVersion.Patch}")
                 : hostVersion;
     }
+
+    /// <summary>
+    /// Whether a package built for <paramref name="builtFor"/> (<see cref="PluginManifest.HostVersion"/>) belongs to the host version
+    /// <paramref name="hostVersion"/>: the same SemVer, prerelease identifiers included (<c>0.9.0-beta.1</c> is not <c>0.9.0</c>), build metadata
+    /// ignored. The rule of first-party plugins (version lockstep); a missing or unreadable version never matches.
+    /// </summary>
+    public static bool MatchesHostVersion(string? builtFor, SemanticVersion hostVersion) =>
+        SemanticVersion.TryParse(builtFor, out var built) && built == hostVersion;
 
     /// <summary>Simple SPDX expression check: license ids (optionally with +), AND, OR, WITH and parentheses.</summary>
     public static bool IsSpdxExpression(string value)

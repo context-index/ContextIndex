@@ -277,6 +277,13 @@ public sealed class PluginSigningOptions
     /// in the UI. Default false: unsigned or untrusted packages are refused unless an administrator allows them.
     /// </summary>
     public bool RequireTrustedSignature { get; set; }
+    /// <summary>
+    /// Fingerprints (SHA-256 of the key, 64 hexadecimal characters; spaces and colons are ignored) of publisher keys whose packages are
+    /// first-party plugins, in addition to the official key built into an official release. First-party plugins are released with every
+    /// ContextIndex version under that same version: a package signed with one of these keys installs only when its manifest's
+    /// <c>hostVersion</c> is exactly this ContextIndex version. Empty by default (source builds and private publishers).
+    /// </summary>
+    public List<string> FirstPartyKeyFingerprints { get; set; } = [];
 }
 
 public sealed class TrustedPublisherKeyOptions

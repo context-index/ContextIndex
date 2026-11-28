@@ -33,8 +33,14 @@ public static class PluginApiRevisions
     /// </summary>
     public const int Attachments = 5;
 
+    /// <summary>
+    /// 1.6: the manifest member <c>hostVersion</c> (<see cref="PluginManifest.HostVersion"/>): the exact ContextIndex version a first-party package
+    /// was built for (version lockstep). The other 1.6 contracts ship in the same revision.
+    /// </summary>
+    public const int HostVersionLockstep = 6;
+
     /// <summary>The newest revision this SDK offers.</summary>
-    public const int Current = Attachments;
+    public const int Current = HostVersionLockstep;
 }
 
 /// <summary>

@@ -1,0 +1,149 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Plugins
+
+@* Version lockstep of first-party plugins: they are released with every ContextIndex version under that same version. After ContextIndex is
+   updated, the installed first-party plugins built for the previous version are flagged here, the matching versions of the cloud store are
+   offered and downloaded after the administrator's consent (audited: plugin.host-version.updated and cloud.package.installed). The downloaded
+   packages need an approval before they run; until then the installed version keeps running. *@
+<Section Flush="true" data-testid="plugin-host-version" data-ui-id="admin.plugins.host-version" Id="plugin-host-version">
+    <TitleContent>
+        @L["PluginHostVersionTitle"]
+        @if (status is { MismatchCount: > 0 } s) { <Badge Tone="Tone.Warning" data-testid="plugin-host-version-mismatches">@s.MismatchCount</Badge> }
+    </TitleContent>
+    <Actions>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="OpenUpdate" Disabled="@(busy || Updatable.Count == 0)"
+                data-testid="plugin-host-version-update" data-ui-id="admin.plugins.host-version.update">@L["PluginHostVersionUpdate"]</Button>
+    </Actions>
+    <ChildContent>
+        <div class="ci-section-inset ci-stack">
+            <p class="ci-help ci-m0">@L["PluginHostVersionHint", status?.HostVersion ?? PluginCompatibility.CurrentHostVersion]</p>
+            @if (status is { Plugins.Count: 0 })
+            {
+                <p class="ci-small ci-muted ci-m0" data-testid="plugin-host-version-none">@L["PluginHostVersionNone"]</p>
+            }
+            else if (status is { MismatchCount: 0 })
+            {
+                <Callout Tone="Tone.Success" Dense="true" Icon="@Icons.Check" data-testid="plugin-host-version-all-match">@L["PluginHostVersionAllMatch", status.HostVersion]</Callout>
+            }
+        </div>
+        @if (status is { Plugins.Count: > 0 } current)
+        {
+            <DataTable Items="current.Plugins" Caption="@L["PluginHostVersionTitle"]" MinWidth="680px">
+                <HeaderContent>
+                    <th scope="col">@L["Plugin"]</th>
+                    <th scope="col">@L["PluginHostVersionBuiltFor"]</th>
+                    <th scope="col">@L["PluginHostVersionAvailable"]</th>
+                    <th scope="col">@L["Status"]</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td data-testid="plugin-host-version-entry" data-plugin="@context.PluginId" data-ui-id="admin.plugins.host-version.entry" data-ui-key="@context.PluginId">
+                        <span class="ci-cell-title">@(context.Name ?? context.PluginId)</span> <span class="ci-mono ci-xs">@context.InstalledVersion</span>
+                        <div class="ci-cell-sub ci-mono">@context.PluginId</div>
+                    </td>
+                    <td class="ci-mono ci-small" data-testid="plugin-host-version-built-for">@(context.BuiltForHostVersion ?? "–")</td>
+                    <td class="ci-mono ci-small" data-testid="plugin-host-version-available">@(context.AvailableVersion ?? (context.Matches ? "–" : L["PluginHostVersionNotOffered"]))</td>
+                    <td data-testid="plugin-host-version-state" data-matches="@(context.Matches ? "true" : "false")">
+                        @if (context.Matches)
+                        {
+                            <Badge Tone="Tone.Success">@L["PluginHostVersionMatches"]</Badge>
+                        }
+                        else
+                        {
+                            <Badge Tone="Tone.Warning">@L["PluginCatalogNotCompatible"]</Badge>
+                            <div class="ci-cell-sub" data-testid="plugin-host-version-reason">@L.Localize(context.Compatibility.Message)</div>
+                            @if (!context.CanUpdate && context.Problem is { } problem && problem != context.Compatibility.Message)
+                            {
+                                <div class="ci-xs ci-muted" data-testid="plugin-host-version-problem">@L.Localize(problem)</div>
+                            }
+                        }
+                    </td>
+                </RowTemplate>
+            </DataTable>
+        }
+    </ChildContent>
+</Section>
+
+<Dialog @bind-Open="updateOpen" Title="@L["PluginHostVersionDialogTitle"]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-host-version-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.plugins.host-version.dialog">
+            <p class="ci-small ci-m0">@L["PluginHostVersionDialogText", status?.HostVersion ?? ""]</p>
+            <ul class="ci-small ci-m0" data-testid="plugin-host-version-dialog-list">
+                @foreach (var item in Updatable)
+                {
+                    <li data-plugin="@item.PluginId">
+                        <span>@(item.Name ?? item.PluginId)</span> <span class="ci-mono ci-xs">@item.InstalledVersion → @item.AvailableVersion</span>
+                        @if (item.SizeBytes is { } size) { <span class="ci-xs ci-muted">(@Ui.Bytes(size))</span> }
+                    </li>
+                }
+            </ul>
+            <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info">@L["FreePluginTermsText"]</Callout>
+            <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="plugin-host-version-free-terms"
+                      data-ui-id="admin.plugins.host-version.accept-free-terms" />
+            <Checkbox @bind-Value="consent" Label="@L["PluginHostVersionConsent"]" data-testid="plugin-host-version-consent"
+                      data-ui-id="admin.plugins.host-version.consent" />
+            @foreach (var field in new[] { "consent", "pluginIds", "pluginId", "cloud" })
+            {
+                @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-host-version-error">@error</Callout> }
+            }
+            @if (result is { } done)
+            {
+                <ul class="ci-small ci-m0" data-testid="plugin-host-version-results">
+                    @foreach (var item in done.Items)
+                    {
+                        <li data-plugin="@item.PluginId" data-outcome="@item.Outcome">@item.PluginId: @(item.Outcome == "failed" ? L.Localize(item.Message) : item.ToVersion)</li>
+                    }
+                </ul>
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => updateOpen = false" data-ui-id="admin.plugins.host-version.cancel">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(!consent || Updatable.Count == 0)" OnClick="UpdateAsync"
+                data-testid="plugin-host-version-confirm" data-ui-id="admin.plugins.host-version.confirm">@L["PluginHostVersionUpdate"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    /// <summary>Raised after matching versions were installed (the page reloads its plugin list: they await an approval).</summary>
+    [Parameter] public EventCallback OnUpdated { get; set; }
+
+    private PluginHostVersionStatus? status;
+    private PluginHostVersionUpdateResult? result;
+    private bool busy, updateOpen, consent, termsAccepted;
+
+    private IReadOnlyList<PluginHostVersionItem> Updatable => status?.Plugins.Where(p => p.CanUpdate).ToList() ?? [];
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    /// <summary>Reloads the status (after an install or approval on the page).</summary>
+    public async Task LoadAsync()
+    {
+        await TryAsync(async () => status = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginHostVersionService>().GetAsync(scope, ct)));
+        StateHasChanged();
+    }
+
+    private void OpenUpdate()
+    {
+        FieldErrors.Clear();
+        consent = false;
+        termsAccepted = false;
+        result = null;
+        updateOpen = true;
+    }
+
+    private async Task UpdateAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        var request = new PluginHostVersionUpdateRequest(consent, Updatable.Select(p => p.PluginId).ToList(), termsAccepted, termsAccepted ? FreePluginTerms.Version : null);
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginHostVersionService>().UpdateAsync(scope, request, ct))))
+        {
+            if (result!.Failed == 0) updateOpen = false;
+            if (result.Updated > 0) Toast.Success(L["PluginHostVersionUpdatedToast", result.Updated, result.Failed]);
+            else Toast.Warning(L["PluginHostVersionUpdatedToast", result.Updated, result.Failed]);
+            await LoadAsync();
+            await OnUpdated.InvokeAsync();
+        }
+        busy = false;
+    }
+}
