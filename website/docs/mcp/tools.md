@@ -28,6 +28,7 @@ agents receive in `tools/list`.
 | [`get_architecture_map`](#get_architecture_map) | Modules, services, controllers, data access and their communication | "Show the architecture of the backend." |
 | [`get_file_dependencies`](#get_file_dependencies) | What one file depends on and what depends on it | "Who uses Orders.cs?" |
 | [`get_cross_project_map`](#get_cross_project_map) | Relations between projects | "How do the mobile app and the API connect?" |
+| [`get_token_usage_summary`](#get_token_usage_summary) | The tokens the index returned and the tokens a client would have read without it, per day and channel | "How many tokens did the index save this month?" |
 
 There are no MCP resources and no prompts.
 
@@ -538,6 +539,26 @@ chunk has a vector), `progress` (the running run: `phase`, `overallPercent`, `et
 **Result.** An [explorer graph](#shared-objects) with `view: "cross-project"`; project nodes carry `storage`, `status` and `counts`
 (`documents`, `entities`, `relations`). With only one readable project, a note says <span class="ci-msg">Only one project is readable
 or selected: there are no cross-project relations to show.</span>
+
+## get_token_usage_summary {#get_token_usage_summary}
+
+> Token usage summary (read-only): for a period, how many searches, tool calls, chat answers and API reads returned context, the tokens
+> they returned, the tokens a client would have read without the index (the whole files of the hits, a conservative estimate) and the
+> tokens saved, per day and per channel. Your own usage; administrators see the whole installation and may filter by project. Counts
+> only: no query, passage or file name is stored.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `range` | string | `30d` | `7d`, `30d`, `90d`, `365d` or `all` (since the oldest day with data) |
+| `projectId` | string | all projects | administrators only |
+
+**Result.** `range`, `from`, `to` (UTC days), `enabled` (whether the collection is on), `rawRetentionDays`, `oldestDay`, `ownOnly`,
+`totals` (`calls`, `returnedTokens`, `naiveTokens`, `naiveCalls`, `naiveReturnedTokens`, `savedTokens`, `savedPercent`, `results`,
+`durationMs`, `estimatedCalls`), `byDay[]` (`day`, `calls`, `returnedTokens`, `naiveTokens`, `savedTokens`), `byChannel[]` (`channel`,
+`totals`), `estimationMethod` and `estimationVersion`; for administrators also `overhead` (the measured cost of the collection).
+`returnedTokens` are characters / 4 (an estimate) except chat answers, which the chat model counted. See
+[Token analytics](../user-guide/token-analytics) for how the figures are computed and what is stored. Calls of this tool are not
+recorded themselves.
 
 ## Errors {#errors}
 
