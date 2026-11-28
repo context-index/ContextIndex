@@ -126,6 +126,21 @@
                 {
                     <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-invalid-signature">@L["PluginInvalidSignatureWarning"] <span class="ci-break">@invalid.Detail</span></Callout>
                 }
+                @if (plugin.Compatibility is { Compatible: false } lockstep)
+                {
+                    @* A first-party plugin built for another ContextIndex version (after an update): the matching version is offered under
+                       "Plugins for this ContextIndex version". *@
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-host-version-flag" data-ui-id="admin.plugins.assemblies.card.host-version-flag"
+                             data-ui-key="@(plugin.PluginId ?? plugin.ExpectedPluginId)">
+                        <ChildContent>
+                            <strong>@L["PluginCatalogNotCompatible"]</strong>
+                            <span>@L.Localize(lockstep.Message)</span>
+                        </ChildContent>
+                        <Actions>
+                            <a href="#plugin-host-version" data-ui-id="admin.plugins.assemblies.card.host-version-flag.offer">@L["PluginHostVersionShowOffer"]</a>
+                        </Actions>
+                    </Callout>
+                }
                 <dl class="ci-facts">
                     @if (plugin.Verification is { } signed)
                     {
@@ -271,6 +286,7 @@
     <PluginAccelerationSection @key="@("acceleration-" + extensionSelections)" />
     <PluginVectorSpacesSection @key="@("vector-spaces-" + extensionSelections)" />
     <PluginCompositionsSection @key="@("compositions-" + extensionSelections)" />
+    <PluginHostVersionSection OnUpdated="LoadAsync" />
     <PluginCloudSection OnChanged="LoadAsync" />
     <PluginDataSection />
     <PluginCatalogSection Highlight="@Plugin" OnInstalled="LoadAsync" />

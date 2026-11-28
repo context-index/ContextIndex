@@ -31,9 +31,12 @@ public sealed class PluginToolingTests : IDisposable
 
     private static Task<CliRunner.Result> RunToolAsync(params string[] arguments) => RunToolOnAsync(null, arguments);
 
-    private static async Task<CliRunner.Result> RunToolOnAsync(string? framework, params string[] arguments)
+    private static Task<CliRunner.Result> RunToolOnAsync(string? framework, params string[] arguments) => RunToolWithAsync(framework, null, arguments);
+
+    private static async Task<CliRunner.Result> RunToolWithAsync(string? framework, IReadOnlyDictionary<string, string>? environment, params string[] arguments)
     {
         var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
+        foreach (var (name, value) in environment ?? new Dictionary<string, string>()) start.Environment[name] = value;
         // Another framework's build runs on that runtime when it is installed, otherwise on the next higher major (machines with SDK 11 only).
         if (framework is not null) start.Environment["DOTNET_ROLL_FORWARD"] = "Major";
         start.ArgumentList.Add(DevTool(framework));
@@ -123,6 +126,47 @@ public sealed class PluginToolingTests : IDisposable
         Assert.Contains("export, import", inspect.Output, StringComparison.Ordinal);
         Assert.Equal(3, (await RunToolAsync("inspect-license", license, "--public-key", publicKey, "--instance", Guid.NewGuid().ToString())).ExitCode);
         Assert.Equal(2, (await RunToolAsync("issue-license", "--key", privateKey, "--plugin", "acme.tool", "--licensee", "X", "--out", license)).ExitCode);
+    }
+
+    [Fact]
+    public async Task A_release_pipeline_signs_with_a_key_from_the_environment_stamps_the_host_version_and_signs_the_catalog()
+    {
+        var publisher = ContextIndex.Plugins.Signing.PublisherKeys.Generate();
+        var environment = new Dictionary<string, string> { ["CI_TEST_PUBLISHER_KEY"] = publisher.PrivateKeyPem };
+        var folder = PluginFolder("contextindex.tool", "1.0.0");
+        var package = Path.Combine(work, "contextindex.tool-2.1.0-beta.1.cipkg");
+
+        // The key comes from the environment (never a file, never an argument); the versions are stamped into the build folder's manifest.
+        var missing = await RunToolWithAsync(null, null, "pack", folder, "--out", package, "--key-env", "CI_TEST_PUBLISHER_KEY", "--publisher", "ContextIndex");
+        Assert.Equal(2, missing.ExitCode);
+        Assert.Contains("CI_TEST_PUBLISHER_KEY is not set", missing.Error, StringComparison.Ordinal);
+        Assert.Equal(2, (await RunToolWithAsync(null, environment, "pack", folder, "--out", package, "--key-env", "CI_TEST_PUBLISHER_KEY", "--publisher", "ContextIndex",
+            "--host-version", "2.1.0+abc")).ExitCode);
+        var pack = await RunToolWithAsync(null, environment, "pack", folder, "--out", package, "--key-env", "CI_TEST_PUBLISHER_KEY", "--publisher", "ContextIndex",
+            "--host-version", "2.1.0-beta.1", "--version", "2.1.0-beta.1");
+        Assert.True(pack.ExitCode == 0, pack.Error);
+        Assert.Contains("contextindex.tool 2.1.0-beta.1 for ContextIndex 2.1.0-beta.1", pack.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("PRIVATE KEY", pack.Output + pack.Error, StringComparison.Ordinal);
+        var contents = ContextIndex.Plugins.Signing.PluginPackageArchive.Read(new MemoryStream(await File.ReadAllBytesAsync(package, Ct)));
+        var manifest = ContextIndex.Plugins.Signing.PluginPackageBuilder.ParseManifest(contents.Manifest);
+        Assert.Equal(("2.1.0-beta.1", "2.1.0-beta.1"), (manifest.Version, manifest.HostVersion));
+        var publicKey = Path.Combine(work, "publisher.public.txt");
+        await File.WriteAllTextAsync(publicKey, publisher.PublicKey, Ct);
+        Assert.Contains("Signature: Trusted", (await RunToolAsync("verify", package, "--trust", publicKey)).Output, StringComparison.Ordinal);
+
+        // The catalog of this host version gets a detached signature that ContextIndex verifies.
+        var index = Path.Combine(work, "index.json");
+        await File.WriteAllTextAsync(index, "{\"format\":\"contextindex-plugin-catalog\",\"formatVersion\":1,\"version\":\"2.1.0-beta.1\",\"hostVersion\":\"2.1.0-beta.1\",\"plugins\":[]}", Ct);
+        var sign = await RunToolWithAsync(null, environment, "sign-catalog", index, "--out", index + ".sig", "--key-env", "CI_TEST_PUBLISHER_KEY", "--publisher", "ContextIndex");
+        Assert.True(sign.ExitCode == 0, sign.Error);
+        var bytes = await File.ReadAllBytesAsync(index, Ct);
+        var verification = ContextIndex.Plugins.Signing.PackageSigner.Verify(await File.ReadAllBytesAsync(index + ".sig", Ct),
+            new Dictionary<string, string> { ["index.json"] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)) }, "contextindex.plugin-catalog",
+            "2.1.0-beta.1", f => f == publisher.Fingerprint ? new ContextIndex.Plugins.Signing.TrustedPublisherKey("ContextIndex", Convert.FromBase64String(publisher.PublicKey)) : null);
+        Assert.Equal(ContextIndex.Plugins.Signing.PackageSignatureState.Trusted, verification.State);
+        await File.WriteAllTextAsync(Path.Combine(work, "other.json"), "{\"format\":\"other\",\"version\":\"1\"}", Ct);
+        Assert.Equal(2, (await RunToolWithAsync(null, environment, "sign-catalog", Path.Combine(work, "other.json"), "--out", Path.Combine(work, "other.sig"),
+            "--key-env", "CI_TEST_PUBLISHER_KEY", "--publisher", "ContextIndex")).ExitCode);
     }
 
     [Fact]

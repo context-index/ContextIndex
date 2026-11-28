@@ -66,8 +66,14 @@ public static class PluginApiRevisions
     public const int TokenAnalytics = 6;
 
     /// <summary>
+    /// 1.6: the manifest member <c>hostVersion</c> (<see cref="PluginManifest.HostVersion"/>): the exact ContextIndex version a first-party package
+    /// was built for (version lockstep). The other 1.6 contracts ship in the same revision.
+    /// </summary>
+    public const int HostVersionLockstep = 6;
+
+    /// <summary>
     /// The newest revision this SDK offers: 1.6, one revision for every 1.6 contract (<see cref="SearchReranker"/>, <see cref="DataStore"/>,
-    /// <see cref="Permissions"/>, <see cref="UiContributions"/>, <see cref="TokenAnalytics"/>).
+    /// <see cref="Permissions"/>, <see cref="UiContributions"/>, <see cref="TokenAnalytics"/>, <see cref="HostVersionLockstep"/>).
     /// </summary>
     public const int Current = 6;
 }

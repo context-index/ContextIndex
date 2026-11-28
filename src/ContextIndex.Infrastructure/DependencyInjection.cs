@@ -122,6 +122,11 @@ public static class DependencyInjection
         services.AddSingleton<Cloud.CloudDownloadManager>();
         services.AddHttpClient(Cloud.CloudDownloadManager.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+        // Version lockstep of first-party plugins: compatibility verdicts and the matching packages of this exact version from the cloud store
+        // (downloaded by the download manager above: one session, HTTP Range parts checked with their SHA-256 and against the signed catalog).
+        services.AddSingleton<PluginCompatibility>();
+        services.AddScoped<Cloud.CloudPackageDownloads>();
+        services.AddScoped<PluginHostVersionService>();
         if (host == ContextIndexHostKind.Web && options.Commerce.Enabled) services.AddHostedService<Cloud.CloudBackgroundService>();
         // The notification type plugin.new (ContextIndex Cloud) is listed in the settings only with the release switch on.
         services.AddSingleton(new ContextIndex.Modules.Notifications.NotificationTypeAvailability(options.Commerce.Enabled));

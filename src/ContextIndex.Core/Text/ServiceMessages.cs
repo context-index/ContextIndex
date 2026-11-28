@@ -641,6 +641,29 @@ public static class ServiceMessages
     public const string CloudDownloadNotFinished = "The download is not finished yet.";
     public const string CloudDownloadNotPackage = "Only a downloaded plugin package can be installed.";
 
+    // ------------------------------------------------------------------ plugin compatibility (first-party version lockstep, plugin API, platform)
+    public const string PluginIncompatibleUpdateHost =
+        "This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Update ContextIndex to version {1}.";
+    public const string PluginIncompatibleUpdateHostOrDownload =
+        "This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Update ContextIndex to version {1}, or download version {0} of the plugin that matches this dashboard.";
+    public const string PluginIncompatibleDownload =
+        "This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Download version {0} of the plugin that matches this dashboard.";
+    public const string PluginIncompatibleNotYet =
+        "This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Version {0} of the plugin is not available yet; check the store again later.";
+    public const string PluginIncompatibleVersionMissing =
+        "This plugin is not compatible: your ContextIndex version is {0}, and the package does not state the ContextIndex version it was built for (first-party plugins are released with every ContextIndex version). Download version {0} of the plugin that matches this dashboard.";
+    public const string PluginIncompatiblePluginApi =
+        "This plugin is not compatible: your ContextIndex version is {0} with plugin API {1}, the plugin requires plugin API {2}. Update ContextIndex, or install a version of the plugin built for plugin API {1}.";
+    public const string PluginIncompatiblePlatform = "This plugin is not compatible with this computer: {0}";
+    public const string PluginHostVersionConsentRequired = "Confirm the download of the matching plugin versions first.";
+    public const string PluginHostVersionNothingToUpdate = "Every first-party plugin installed here already matches ContextIndex {0}.";
+    public const string CloudPackageMissing = "The cloud catalog publishes no package of {0} for ContextIndex {1}.";
+    public const string CloudPackageDownloadFailed = "The package of {0} could not be downloaded: {1}";
+    public const string CloudPackageDamaged = "The downloaded package of {0} does not match the signed cloud catalog (size or SHA-256); nothing was installed.";
+    public const string CloudPackageNotEntitled = "The linked ContextIndex Cloud account has no licence that allows downloading {0}.";
+    public const string CloudPackageQuotaExceeded = "The download quota of the linked ContextIndex Cloud account is used up ({0} more needed); buy more download credit in the store.";
+    public const string CloudPackageVersionMismatch = "The ContextIndex Cloud has no package of {0} for ContextIndex {1} (it offers version {2}).";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 

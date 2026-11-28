@@ -18,9 +18,14 @@ public static class Program
               Creates publisher.private.pem (keep it secret, back it up offline) and publisher.public.txt (Base64 key for
               administrators and for the plugin) and prints the fingerprint to communicate out of band.
           fingerprint <public-key-file>
-          pack <plugin-build-folder> --out <plugin.cipkg> [--key <private.pem> --publisher <name> [--password-env VAR]]
-              Builds a package from a folder containing contextindex-plugin.json; signs it when a key is given.
-          sign <plugin.cipkg> --out <signed.cipkg> --key <private.pem> --publisher <name> [--password-env VAR]
+          pack <plugin-build-folder> --out <plugin.cipkg> [--key <private.pem> | --key-env VAR] [--publisher <name>] [--password-env VAR]
+                    [--host-version <semver> [--version <semver>]]
+              Builds a package from a folder containing contextindex-plugin.json; signs it when a key is given. --host-version stamps
+              the exact ContextIndex version the package is built for (manifest hostVersion, plugin API 1.6) and --version the plugin
+              version into the folder's manifest before packing (first-party plugins: both are the ContextIndex version).
+          sign <plugin.cipkg> --out <signed.cipkg> (--key <private.pem> | --key-env VAR) --publisher <name> [--password-env VAR]
+          sign-catalog <index.json> --out <index.json.sig> (--key <private.pem> | --key-env VAR) --publisher <name> [--password-env VAR]
+              Signs a plugin catalog index (format contextindex-plugin-catalog) with a detached signature, as ContextIndex verifies it.
           verify <plugin.cipkg> [--trust <public-key-file> ...]
               Validates a package like ContextIndex does and reports its signature state.
           issue-license --key <private.pem> --plugin <id> --licensee <name> (--instance <installation-id> | --any-instance)
@@ -32,7 +37,8 @@ public static class Program
         Licenses with customer e-mail and seats (format 2):
         """ + LicenseTool.Usage + """
 
-        Passwords of encrypted private keys are read from the environment variable named by --password-env.
+        Passwords of encrypted private keys are read from the environment variable named by --password-env. --key-env reads the
+        private key itself (PEM) from an environment variable, so release pipelines never write it to a file.
         """;
 
     public static int Main(string[] args)
@@ -48,6 +54,7 @@ public static class Program
                 "fingerprint" => Fingerprint(parsed),
                 "pack" => Pack(parsed),
                 "sign" => Sign(parsed),
+                "sign-catalog" => SignCatalog(parsed),
                 "verify" => Verify(parsed),
                 "issue-license" => IssueLicense(parsed),
                 "inspect-license" => InspectLicense(parsed),
@@ -106,10 +113,65 @@ public static class Program
         var output = Path.GetFullPath(a.Required("out"));
         if (IsInside(source, output)) return Fail("The package must not be written into the folder it is built from.");
         var key = SigningKey(a, optional: true);
+        if (a.Value("host-version") is { } hostVersion) StampVersions(source, hostVersion, a.Value("version"));
+        else if (a.Has("version")) return Fail("--version is only stamped together with --host-version.");
         using var stream = new FileStream(output, FileMode.Create, FileAccess.Write);
         var manifest = PluginPackageBuilder.Create(source, stream, key);
-        Console.WriteLine($"{output}: {manifest.Id} {manifest.Version}" + (key is null ? " (unsigned)" : $" signed by '{key.Publisher}'"));
+        Console.WriteLine($"{output}: {manifest.Id} {manifest.Version}" + (manifest.HostVersion is { } built ? $" for ContextIndex {built}" : "") +
+                          (key is null ? " (unsigned)" : $" signed by '{key.Publisher}'"));
         return 0;
+    }
+
+    /// <summary>
+    /// Writes <c>hostVersion</c> (and <c>version</c> when given) into the build folder's <c>contextindex-plugin.json</c>: the exact ContextIndex
+    /// version a first-party package is built for (version lockstep). Both must be semantic versions without build metadata.
+    /// </summary>
+    public static void StampVersions(string folder, string hostVersion, string? version)
+    {
+        foreach (var (name, value) in new[] { ("host-version", (string?)hostVersion), ("version", version) })
+            if (value is not null && (!ContextIndex.Core.Versioning.SemanticVersion.TryParse(value, out var parsed) || parsed.Build is not null))
+                throw new ArgumentException($"--{name} must be a semantic version without build metadata (e.g. 2.0.0 or 2.1.0-beta.1).");
+        var path = Path.Combine(folder, ManifestFileName);
+        if (!File.Exists(path)) throw new ArgumentException($"{ManifestFileName} is missing in {folder}.");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path)) as System.Text.Json.Nodes.JsonObject
+                   ?? throw new ArgumentException($"{ManifestFileName} is not a JSON object.");
+        node["hostVersion"] = hostVersion;
+        if (version is not null) node["version"] = version;
+        File.WriteAllText(path, node.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }) + "\n");
+    }
+
+    private const string ManifestFileName = "contextindex-plugin.json";
+
+    /// <summary>The catalog id signed into catalog signatures (ContextIndex's plugin catalog and the cloud catalog).</summary>
+    public const string CatalogId = "contextindex.plugin-catalog";
+
+    /// <summary>Signs a catalog index (detached signature over the SHA-256 of <c>index.json</c>, the catalog id and its version), as ContextIndex verifies it.</summary>
+    private static int SignCatalog(Arguments a)
+    {
+        var input = Path.GetFullPath(a.Positional(0, "index.json"));
+        var output = Path.GetFullPath(a.Required("out"));
+        if (string.Equals(input, output, StringComparison.OrdinalIgnoreCase)) return Fail("--out must be a different file.");
+        var key = SigningKey(a, optional: false)!;
+        var bytes = File.ReadAllBytes(input);
+        var (format, version) = CatalogHeader(bytes);
+        if (format != "contextindex-plugin-catalog") return Fail("The index is not a ContextIndex plugin catalog (format contextindex-plugin-catalog).");
+        if (version is not { Length: > 0 }) return Fail("The index has no version.");
+        var hashes = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["index.json"] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)),
+        };
+        File.WriteAllBytes(output, PackageSigner.Sign(hashes, CatalogId, version, key.Publisher, key.PrivateKeyPem, key.Password));
+        Console.WriteLine($"{output}: catalog {version} signed by '{key.Publisher}'");
+        return 0;
+    }
+
+    private static (string? Format, string? Version) CatalogHeader(byte[] bytes)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(bytes);
+        var root = document.RootElement;
+        string? Text(string name) => root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty(name, out var value) &&
+                                     value.ValueKind == System.Text.Json.JsonValueKind.String ? value.GetString() : null;
+        return (Text("format"), Text("version"));
     }
 
     private static int Sign(Arguments a)
@@ -195,12 +257,19 @@ public static class Program
     private static PackageSigningKey? SigningKey(Arguments a, bool optional)
     {
         var keyFile = a.Value("key");
-        if (keyFile is null)
+        var keyVariable = a.Value("key-env");
+        if (keyFile is not null && keyVariable is not null) throw new ArgumentException("Use either --key or --key-env, not both.");
+        if (keyFile is null && keyVariable is null)
         {
             if (optional) return null;
-            throw new ArgumentException("--key <private.pem> is required.");
+            throw new ArgumentException("--key <private.pem> or --key-env VAR is required.");
         }
-        return new PackageSigningKey(File.ReadAllText(keyFile), a.Required("publisher"), Password(a));
+        var pem = keyFile is not null
+            ? File.ReadAllText(keyFile)
+            : Environment.GetEnvironmentVariable(keyVariable!) is { Length: > 0 } fromEnvironment
+                ? fromEnvironment
+                : throw new ArgumentException($"The environment variable {keyVariable} is not set.");
+        return new PackageSigningKey(pem, a.Required("publisher"), Password(a));
     }
 
     private static string? Password(Arguments a) => a.Value("password-env") is { } variable

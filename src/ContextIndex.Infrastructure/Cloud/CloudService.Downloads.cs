@@ -176,6 +176,19 @@ public sealed partial class CloudService
         EnsureEnabled();
         var artifactId = string.IsNullOrWhiteSpace(request.ArtifactId) ? null : request.ArtifactId.Trim();
         if (artifactId is null || artifactId.Length > 100) throw ValidationException.For("artifactId", ServiceMessages.CloudDownloadUnknown);
+        var pluginId = string.IsNullOrWhiteSpace(request.PluginId) ? null : Clip(request.PluginId, 100);
+        var (download, refusal) = await OpenDownloadAsync(scope, artifactId, pluginId, cancellationToken);
+        if (refusal is not null) throw DownloadFailure(refusal);
+        return DownloadInfo(download!);
+    }
+
+    /// <summary>
+    /// Opens a download of <paramref name="artifactId"/> (or returns the one that already runs) and starts its parts in the background; the
+    /// cloud's refusal is returned (already counted and audited), not thrown, so that callers can word it themselves (the catalog install).
+    /// </summary>
+    internal async Task<(CloudDownloadState? Download, CloudResult<CloudDownloadSessionWire>? Refusal)> OpenDownloadAsync(AccessScope scope, string artifactId, string? pluginId,
+        CancellationToken cancellationToken)
+    {
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var token = Token(state, "downloads");
         var existing = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.Values
@@ -183,19 +196,18 @@ public sealed partial class CloudService
         if (existing is not null)
         {
             _ = Downloads.Run(existing.Id);
-            return DownloadInfo(existing);
+            return (existing, null);
         }
         var id = "dl_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
         var result = await client.PostAsync<CloudDownloadSessionWire>("api/v1/downloads/sessions", new { artifactId }, token, cancellationToken, idempotencyKey: id, versioned: true);
         await RecordContactAsync(result, cancellationToken);
-        var pluginId = string.IsNullOrWhiteSpace(request.PluginId) ? null : Clip(request.PluginId, 100);
         if (!result.Succeeded || result.Value is not { SessionId.Length: > 0, Parts.Count: > 0 } session)
         {
             var code = result.Problem?.Code;
             Count(code == CloudErrors.QuotaExceeded ? "commerce.download.quota-exceeded" : "commerce.download.refused");
             await AuditAsync(scope, "cloud.download.started", artifactId, false, $"download of {artifactId}" + (pluginId is null ? "" : $" ({pluginId})") + $": no session; {result.Code}" +
                                                                                  Detail(result), cancellationToken);
-            throw DownloadFailure(result);
+            return (null, result);
         }
         var parts = session.Parts.OrderBy(p => p.Index).Take(10_000).Select(p => new CloudDownloadPartState
         {
@@ -216,8 +228,25 @@ public sealed partial class CloudService
             $"no download → session {download.SessionId} for {artifactId} ({kind}{(pluginId is null ? "" : ", " + pluginId)}): {parts.Count} part(s), {download.TotalBytes} bytes; charged " +
             $"{download.ChargedCycleBytes} bytes of the quota and {download.ChargedCreditBytes} bytes of download credit; ContextIndex {CloudClient.HostVersion}", cancellationToken);
         _ = Downloads.Run(id);
-        return DownloadInfo(download);
+        return (download, null);
     }
+
+    /// <summary>
+    /// Waits until the download has ended in this process (the catalog install and the host-version update install right after it) and returns
+    /// its final state with the assembled file (null unless it completed).
+    /// </summary>
+    internal async Task<(CloudDownloadState Download, string? File)> CompleteDownloadAsync(string id, CancellationToken cancellationToken)
+    {
+        await Downloads.Run(id).WaitAsync(cancellationToken);
+        var download = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id)
+                       ?? throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadNotFound, Clip(id, 100) ?? ""));
+        var file = download is { Status: "completed", FileName: { } name } ? Path.Combine(DownloadsDirectory, id, name) : null;
+        return (download, file is not null && File.Exists(file) ? file : null);
+    }
+
+    /// <summary>Marks a downloaded plugin package as installed (the downloads list shows it).</summary>
+    internal async Task MarkInstalledAsync(string id, CancellationToken cancellationToken) =>
+        await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Installed = true }, cancellationToken);
 
     private async Task<string?> ArtifactKindAsync(string? pluginId, string artifactId, CancellationToken cancellationToken)
     {
@@ -365,7 +394,12 @@ public sealed partial class CloudService
             }
             File.Delete(path);
             Count("commerce.download.checksum-mismatch");
-            if (attempt >= PartAttempts) throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadChecksum, index));
+            if (attempt >= PartAttempts)
+            {
+                // The storage keeps sending other bytes than the session announced: the download is damaged (never installed).
+                await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Damaged = true }, cancellationToken);
+                throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadChecksum, index));
+            }
         }
     }
 
