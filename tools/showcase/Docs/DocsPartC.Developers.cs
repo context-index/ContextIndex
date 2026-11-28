@@ -368,7 +368,7 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "plugins/data-quota-dialog", dialog, new Regions
         {
             { "defaults", "[data-testid=plugin-data-quota-defaults]" },
-            { "use-defaults", "[data-testid=plugin-data-quota-default]" },
+            { "use-defaults", "label:has([data-testid=plugin-data-quota-default])" },
             { "save", "[data-testid=plugin-data-quota-save]" },
         });
         await page.Locator($"{dialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
