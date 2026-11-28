@@ -10,10 +10,11 @@
         <span class="ci-help">@(Status.Effective ? L["AiGpuEffective"] : L["AiGpuPlanned"])</span>
         @if (!Unsupported)
         {
-            @* Supported platforms: the platform note is secondary, behind a small info button (click, keyboard and touch). *@
+            @* Supported platforms: the platform note is secondary, behind a small info button (click, keyboard and touch). A disclosure:
+               aria-expanded, and aria-controls only while the note is there (an id that is not on the page is an invalid value, WCAG 4.1.2). *@
             <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Info" AriaLabel="@L["AiGpuPlatformInfo"]"
-                    Title="@L["AiGpuPlatformInfo"]" Pressed="showPlatformInfo" aria-controls="@platformId" OnClick="() => showPlatformInfo = !showPlatformInfo"
-                    data-testid="gpu-platform-info" />
+                    Title="@L["AiGpuPlatformInfo"]" aria-expanded="@(showPlatformInfo ? "true" : "false")" aria-controls="@(showPlatformInfo ? platformId : null)"
+                    OnClick="() => showPlatformInfo = !showPlatformInfo" data-testid="gpu-platform-info" />
         }
     </div>
     @if (Unsupported && Status.Reason != GpuFallbackReasons.NoBackend)

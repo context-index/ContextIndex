@@ -159,28 +159,27 @@
                         {
                             var groupOn = group.Sets.All(s => SetOn(s));
                             var anyOn = group.Sets.Any(s => SetOn(s));
-                            <details class="obs-group" open="@(group.Sets.Count > 1 && anyOn && !groupOn)">
-                                <summary>
-                                    <span class="obs-group-head" @onclick:stopPropagation="true">
-                                        <Checkbox Label="@L["ObsGroup_" + group.Id]" Description="@L["ObsGroupHint_" + group.Id]" Value="anyOn" Disabled="!edit.MetricsEnabled"
-                                                  ValueChanged="@(v => SetGroup(group, v))" Id="@("obs-group-" + group.Id)" />
-                                    </span>
-                                    @if (group.Sets.Count > 1)
-                                    {
-                                        <span class="ci-help obs-group-count">@L["ObsSetsSelected", group.Sets.Count(s => SetOn(s)), group.Sets.Count]</span>
-                                    }
-                                </summary>
+                            @* The group's switch sits outside the disclosure: a checkbox inside a <summary> is an interactive control nested in
+                               another (WCAG 4.1.2), which screen readers announce as one button. The disclosure ("2 of 3 selected") opens the sets. *@
+                            <div class="obs-group">
+                                <div class="obs-group-head">
+                                    <Checkbox Label="@L["ObsGroup_" + group.Id]" Description="@L["ObsGroupHint_" + group.Id]" Value="anyOn" Disabled="!edit.MetricsEnabled"
+                                              ValueChanged="@(v => SetGroup(group, v))" Id="@("obs-group-" + group.Id)" />
+                                </div>
                                 @if (group.Sets.Count > 1)
                                 {
-                                    <div class="obs-sets">
-                                        @foreach (var set in group.Sets)
-                                        {
-                                            <Checkbox Label="@L["ObsSet_" + set.Id.Replace('.', '_')]" Description="@L["ObsSetHint_" + set.Id.Replace('.', '_')]" Value="SetOn(set)"
-                                                      Disabled="!edit.MetricsEnabled" ValueChanged="@(v => edit.Metrics[set.Id] = v)" Id="@("obs-set-" + set.Id.Replace('.', '-'))" />
-                                        }
-                                    </div>
+                                    <details class="obs-group-sets" open="@(anyOn && !groupOn)">
+                                        <summary class="ci-help obs-group-count">@L["ObsSetsSelected", group.Sets.Count(s => SetOn(s)), group.Sets.Count]</summary>
+                                        <div class="obs-sets">
+                                            @foreach (var set in group.Sets)
+                                            {
+                                                <Checkbox Label="@L["ObsSet_" + set.Id.Replace('.', '_')]" Description="@L["ObsSetHint_" + set.Id.Replace('.', '_')]" Value="SetOn(set)"
+                                                          Disabled="!edit.MetricsEnabled" ValueChanged="@(v => edit.Metrics[set.Id] = v)" Id="@("obs-set-" + set.Id.Replace('.', '-'))" />
+                                            }
+                                        </div>
+                                    </details>
                                 }
-                            </details>
+                            </div>
                         }
                     </div>
                 </div>
