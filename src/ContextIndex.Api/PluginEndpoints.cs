@@ -81,7 +81,7 @@ public static class PluginEndpoints
         // Declared permissions (plugin API 1.6): list, grant or deny; credentials (encrypted, never returned).
         plugins.MapGet("/permissions", async (HttpContext http, PluginAdministrationService service) =>
                 Results.Ok(await service.ListPermissionsAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
-            .WithSummary("The permissions every installed plugin declares (network hosts, credentials, sensitive capabilities) with the decisions.")
+            .WithSummary("The permissions every installed plugin declares (network hosts and endpoints, credentials, sensitive capabilities) with the decisions.")
             .WithDescription("States: granted, denied, pending (not decided yet, or an update asks for more than was granted). Summary per plugin: none, granted, " +
                              "limited (an optional permission is not granted), pending or denied (a required one; the plugin is not loaded). Credentials show only " +
                              "whether a value is stored, never the value.")
@@ -101,8 +101,10 @@ public static class PluginEndpoints
                 })
             .Audited("plugin.permission.granted").Accepts<DecidePluginPermissionsRequest>("application/json")
             .WithSummary("Grant or deny declared permissions of a plugin; the plugin is activated or deactivated when its required permissions change.")
-            .WithDescription("decisions: [{ id: 'network:api.github.com', granted: true }, ...]. Every change is audited (plugin.permission.granted, " +
-                             "plugin.permission.denied, old → new). Optional permissions apply to the running plugin immediately.")
+            .WithDescription("decisions: [{ id: 'network:api.github.com', granted: true }, { id: 'network:@qdrant', granted: true, address: 'http://qdrant.internal:6333' }]. " +
+                             "A network endpoint (network:@<name>) is granted for the address given: an absolute http or https URL without user name, password, " +
+                             "query or fragment. Every change is audited (plugin.permission.granted, plugin.permission.denied, old → new). Optional permissions " +
+                             "and endpoint addresses apply to the running plugin immediately.")
             .Produces<PluginPermissionsResult>();
 
         plugins.MapPut("/credentials/{pluginId}/{name}", async (HttpContext http, PluginCredentialService credentials, string pluginId, string name) =>
