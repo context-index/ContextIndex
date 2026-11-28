@@ -4844,6 +4844,36 @@
   <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Δεν στάλθηκε: ο παραλήπτης δεν αποδέχτηκε την υπογραφή· το ContextIndex εγγράφεται ξανά</value></data>
   <data name="UsageStatsResultRejected" xml:space="preserve"><value>Ο παραλήπτης απέρριψε μια αναφορά ({0})</value></data>
   <data name="UsageStatsResultFailed" xml:space="preserve"><value>Δεν στάλθηκε ({0})· οι ώρες παραμένουν αποθηκευμένες και θα σταλούν αργότερα</value></data>
+  <data name="UsageStatsLastSentTitle" xml:space="preserve"><value>Τελευταία αναφορά που στάλθηκε</value></data>
+  <data name="UsageStatsLastSentHint" xml:space="preserve"><value>Η αναφορά ακριβώς όπως στάλθηκε, πότε στάλθηκε και τι απάντησε ο παραλήπτης. Οι τελευταίες 10 αποστολές φυλάσσονται μόνο σε αυτόν τον διακομιστή· δεν στέλνεται τίποτα επιπλέον.</value></data>
+  <data name="UsageStatsLastSentNone" xml:space="preserve"><value>Δεν έχει σταλεί ακόμη καμία αναφορά.</value></data>
+  <data name="UsageStatsSentAt" xml:space="preserve"><value>Στάλθηκε</value></data>
+  <data name="UsageStatsAnswer" xml:space="preserve"><value>Απάντηση του παραλήπτη</value></data>
+  <data name="UsageStatsOutcomeAccepted" xml:space="preserve"><value>Έγινε δεκτή</value></data>
+  <data name="UsageStatsOutcomeRejected" xml:space="preserve"><value>Απορρίφθηκε</value></data>
+  <data name="UsageStatsOutcomeUnauthorized" xml:space="preserve"><value>Η υπογραφή απορρίφθηκε</value></data>
+  <data name="UsageStatsOutcomeConflict" xml:space="preserve"><value>Το αναγνωριστικό αναφοράς χρησιμοποιείται</value></data>
+  <data name="UsageStatsOutcomeNotStored" xml:space="preserve"><value>Δεν αποθηκεύτηκε</value></data>
+  <data name="UsageStatsHttpStatus" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="UsageStatsNoAnswer" xml:space="preserve"><value>Καμία απάντηση (σφάλμα δικτύου ή λήξη χρόνου)</value></data>
+  <data name="UsageStatsOutcomeDuplicateHint" xml:space="preserve"><value>Ο παραλήπτης είχε ήδη αποθηκεύσει αυτή την αναφορά· μετρήθηκε μία φορά.</value></data>
+  <data name="UsageStatsOutcomeRejectedHint" xml:space="preserve"><value>Ο παραλήπτης απέρριψε οριστικά αυτές τις ώρες· δεν στέλνονται ξανά.</value></data>
+  <data name="UsageStatsOutcomeRetryHint" xml:space="preserve"><value>Οι ώρες παραμένουν αποθηκευμένες και στέλνονται ξανά αργότερα.</value></data>
+  <data name="UsageStatsReportId" xml:space="preserve"><value>Αναγνωριστικό αναφοράς</value></data>
+  <data name="UsageStatsReportContent" xml:space="preserve"><value>Περιεχόμενο</value></data>
+  <data name="UsageStatsReportContentValue" xml:space="preserve"><value>{0, plural, one {# ώρα} other {# ώρες}}, σχήμα {1}, {2}</value></data>
+  <data name="UsageStatsReportHours" xml:space="preserve"><value>Ώρες</value></data>
+  <data name="UsageStatsSentBy" xml:space="preserve"><value>Προέλευση</value></data>
+  <data name="UsageStatsSentByUi" xml:space="preserve"><value>Αποστολή τώρα σε αυτή τη σελίδα</value></data>
+  <data name="UsageStatsSentByApi" xml:space="preserve"><value>Αποστολή τώρα στο API ή στο CLI</value></data>
+  <data name="UsageStatsSentByReconnect" xml:space="preserve"><value>Η αποστολή μετά την επανασύνδεση</value></data>
+  <data name="UsageStatsSentBySystem" xml:space="preserve"><value>Η ημερήσια αποστολή</value></data>
+  <data name="UsageStatsPayloadTitle" xml:space="preserve"><value>Περιεχόμενο όπως στάλθηκε</value></data>
+  <data name="UsageStatsPayloadHint" xml:space="preserve"><value>Εμφανίζεται με εσοχές για ανάγνωση· στάλθηκε ως συμπαγές JSON {0}.</value></data>
+  <data name="UsageStatsHistoryTitle" xml:space="preserve"><value>Τελευταίες αποστολές (το πολύ {0})</value></data>
+  <data name="UsageStatsHistoryShow" xml:space="preserve"><value>Εμφάνιση</value></data>
+  <data name="UsageStatsHistoryShowNamed" xml:space="preserve"><value>Εμφάνιση της αναφοράς που στάλθηκε στις {0}</value></data>
+  <data name="UsageStatsHistoryShown" xml:space="preserve"><value>Εμφανίζεται</value></data>
   <data name="UsageStatsSendNow" xml:space="preserve"><value>Αποστολή τώρα</value></data>
   <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>Η «Αποστολή τώρα» χρειάζεται παραλήπτη (ContextIndex:UsageStatistics:Endpoint).</value></data>
   <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Ενεργοποιήστε τα στατιστικά χρήσης για αποστολή.</value></data>

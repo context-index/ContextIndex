@@ -2,7 +2,7 @@
 @using ContextIndex.Infrastructure.UsageStatistics
 @inject IStringLocalizer<SharedResource> L
 @* Administration → Usage statistics: on/off, what is (never) sent, status of the receiver and the chain, "Send now", "Delete local
-   statistics" and the real JSON of the next report. Presentational: the page performs the actions. *@
+   statistics", the last sent reports (exact payload and the receiver's answer) and the real JSON of the next report. Presentational: the page performs the actions. *@
 
 <Section Title="@L["UsageStatsTitle"]" Description="@L["UsageStatsSubtitle"]">
     <UsageStatisticsExplanation />
@@ -52,6 +52,82 @@
     }
 </Section>
 
+<Section Title="@L["UsageStatsLastSentTitle"]" Description="@L["UsageStatsLastSentHint"]" data-testid="usage-last-sent" data-ui-id="admin.usage-statistics.last-sent">
+    @if (SentReports is null)
+    {
+        <Skeleton Lines="4" />
+    }
+    else if (SentReports.Count == 0)
+    {
+        <p class="ci-muted" data-testid="usage-last-sent-empty" data-ui-id="admin.usage-statistics.last-sent.empty">@L["UsageStatsLastSentNone"]</p>
+    }
+    else
+    {
+        @if (SelectedSent is { } shown)
+        {
+            var report = shown.Report;
+            <dl class="ci-facts" data-testid="usage-last-sent-response" data-ui-id="admin.usage-statistics.last-sent.response" data-outcome="@report.Outcome">
+                <div><dt>@L["UsageStatsSentAt"]</dt><dd data-testid="usage-last-sent-at">@Ui.Date(report.SentAt)</dd></div>
+                <div>
+                    <dt>@L["UsageStatsAnswer"]</dt>
+                    <dd data-testid="usage-last-sent-answer">
+                        <span class="ci-cluster">
+                            <Badge Tone="@OutcomeTone(report.Outcome)" data-testid="usage-last-sent-outcome">@OutcomeText(report.Outcome)</Badge>
+                            <span dir="ltr" data-testid="usage-last-sent-status">@StatusText(report)</span>
+                        </span>
+                        @if (OutcomeHint(report) is { } hint)
+                        {
+                            <span class="ci-help" data-testid="usage-last-sent-hint">@hint</span>
+                        }
+                    </dd>
+                </div>
+                <div><dt>@L["UsageStatsReportId"]</dt><dd class="ci-mono ci-break" dir="ltr">@report.BatchId</dd></div>
+                <div><dt>@L["UsageStatsReportContent"]</dt><dd data-testid="usage-last-sent-content">@L["UsageStatsReportContentValue", report.Buckets, report.Schema, Ui.Bytes(report.PayloadBytes)]</dd></div>
+                <div><dt>@L["UsageStatsSentBy"]</dt><dd data-testid="usage-last-sent-channel">@ChannelText(report.Channel)</dd></div>
+            </dl>
+            <div class="ci-stack ci-stack-xs" data-ui-id="admin.usage-statistics.last-sent.payload">
+                <CodeBlock Code="@PrettyPayload" Language="json" Title="@L["UsageStatsPayloadTitle"]" TestId="usage-last-sent-payload" MaxHeight="480px" />
+                <p class="ci-help" data-testid="usage-last-sent-payload-hint">@L["UsageStatsPayloadHint", Ui.Bytes(report.PayloadBytes)]</p>
+            </div>
+        }
+        else
+        {
+            <Skeleton Lines="6" />
+        }
+        <div class="ci-stack ci-stack-xs" data-ui-id="admin.usage-statistics.last-sent.history">
+            <strong>@L["UsageStatsHistoryTitle", UsageStatisticsService.SentReportHistory]</strong>
+            <DataTable Items="SentReports" Caption="@L["UsageStatsHistoryTitle", UsageStatisticsService.SentReportHistory]" Paginate="false" Dense="true"
+                       TestId="usage-sent-history" RowTestId="usage-sent-history-row" Key="@(r => r.Id)" IsSelected="@(r => r.Id == SelectedSent?.Report.Id)">
+                <HeaderContent>
+                    <th scope="col">@L["UsageStatsSentAt"]</th>
+                    <th scope="col">@L["UsageStatsAnswer"]</th>
+                    <th scope="col" class="ci-col-sm">@L["UsageStatsReportHours"]</th>
+                    <th scope="col" class="ci-col-md">@L["Size"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["UsageStatsHistoryShow"]</span></th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td class="ci-nowrap">@Ui.Date(context.SentAt)</td>
+                    <td><Badge Tone="@OutcomeTone(context.Outcome)">@OutcomeText(context.Outcome)</Badge> <span class="ci-small" dir="ltr">@StatusText(context)</span></td>
+                    <td class="ci-col-sm">@context.Buckets</td>
+                    <td class="ci-col-md ci-nowrap">@Ui.Bytes(context.PayloadBytes)</td>
+                    <td>
+                        @if (context.Id == SelectedSent?.Report.Id)
+                        {
+                            <span class="ci-muted ci-small" data-testid="usage-sent-history-shown">@L["UsageStatsHistoryShown"]</span>
+                        }
+                        else
+                        {
+                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" OnClick="@(() => SelectSent.InvokeAsync(context.Id))" Loading="@(LoadingSentId == context.Id)"
+                                    aria-label="@L["UsageStatsHistoryShowNamed", Ui.Date(context.SentAt)]" data-testid="usage-sent-history-show"
+                                    data-ui-id="admin.usage-statistics.last-sent.history.show" data-ui-key="@context.Id">@L["UsageStatsHistoryShow"]</Button>
+                        }
+                    </td>
+                </RowTemplate>
+            </DataTable>
+        </div>
+    }
+</Section>
+
 <Section Title="@L["UsageStatsPreviewTitle"]" Description="@L["UsageStatsPreviewHint"]">
     <div class="ci-cluster">
         <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="RefreshPreview" Loading="LoadingPreview"
@@ -79,6 +155,69 @@
     [Parameter] public EventCallback SendNow { get; set; }
     [Parameter] public EventCallback DeleteData { get; set; }
     [Parameter] public EventCallback RefreshPreview { get; set; }
+    /// <summary>The last sent reports, newest first (null while loading).</summary>
+    [Parameter] public IReadOnlyList<UsageSentReportSummary>? SentReports { get; set; }
+    /// <summary>The sent report shown with its payload (the last one unless another was chosen).</summary>
+    [Parameter] public UsageSentReportDetail? SelectedSent { get; set; }
+    /// <summary>The history entry whose payload is being loaded.</summary>
+    [Parameter] public long? LoadingSentId { get; set; }
+    [Parameter] public EventCallback<long> SelectSent { get; set; }
+
+    private UsageSentReportDetail? prettyFor;
+    private string prettyPayload = "";
+
+    /// <summary>The payload indented for reading (computed once per shown report).</summary>
+    private string PrettyPayload
+    {
+        get
+        {
+            if (!ReferenceEquals(prettyFor, SelectedSent))
+            {
+                prettyFor = SelectedSent;
+                prettyPayload = SelectedSent?.PrettyPayload() ?? "";
+            }
+            return prettyPayload;
+        }
+    }
+
+    private static Tone OutcomeTone(string outcome) => outcome switch
+    {
+        UsageSentReportOutcomes.Accepted => Tone.Success,
+        UsageSentReportOutcomes.Transient => Tone.Warning,
+        _ => Tone.Error,
+    };
+
+    private string OutcomeText(string outcome) => outcome switch
+    {
+        UsageSentReportOutcomes.Accepted => L["UsageStatsOutcomeAccepted"],
+        UsageSentReportOutcomes.Rejected => L["UsageStatsOutcomeRejected"],
+        UsageSentReportOutcomes.Unauthorized => L["UsageStatsOutcomeUnauthorized"],
+        UsageSentReportOutcomes.Conflict => L["UsageStatsOutcomeConflict"],
+        _ => L["UsageStatsOutcomeNotStored"],
+    };
+
+    /// <summary>"HTTP 200", "HTTP 400 · invalid-schema" or "No answer" (status 0: network error or timeout).</summary>
+    private string StatusText(UsageSentReportSummary report)
+    {
+        if (report.StatusCode == 0) return L["UsageStatsNoAnswer"];
+        var text = L["UsageStatsHttpStatus", report.StatusCode].Value;
+        return report.Code is { Length: > 0 } code ? text + " · " + code : text;
+    }
+
+    private string? OutcomeHint(UsageSentReportSummary report) => report.Outcome switch
+    {
+        UsageSentReportOutcomes.Accepted => report.Duplicate ? L["UsageStatsOutcomeDuplicateHint"].Value : null,
+        UsageSentReportOutcomes.Rejected => L["UsageStatsOutcomeRejectedHint"].Value,
+        _ => L["UsageStatsOutcomeRetryHint"].Value,
+    };
+
+    private string ChannelText(string channel) => channel switch
+    {
+        UsageAuditChannels.Ui => L["UsageStatsSentByUi"],
+        UsageAuditChannels.Api => L["UsageStatsSentByApi"],
+        UsageAuditChannels.Reconnect => L["UsageStatsSentByReconnect"],
+        _ => L["UsageStatsSentBySystem"],
+    };
 
     private bool CanSend => Status.Enabled && Status.EndpointConfigured;
 

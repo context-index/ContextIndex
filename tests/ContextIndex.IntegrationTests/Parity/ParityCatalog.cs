@@ -472,6 +472,9 @@ public static class ParityCatalog
             Admin,
             "usage-statistics.enabled usage-statistics.disabled usage-statistics.feature-usage-enabled usage-statistics.feature-usage-disabled usage-statistics.sent usage-statistics.send-failed usage-statistics.deleted",
             "api"),
+        R("Administration", "UsageStatisticsPage", "Usage statistics: the last sent reports (exact payload, time, the receiver's answer)", false, "UsageStatisticsService",
+            "GET /api/v1/admin/usage-statistics/sent, GET /api/v1/admin/usage-statistics/sent/last, GET /api/v1/admin/usage-statistics/sent/{id}",
+            "usage-statistics sent, usage-statistics last-sent, usage-statistics sent-report", Admin, "", "none"),
         // Extension points of plugin API 1.3 and the signed plugin catalog
         R("Administration", "PluginExtensionPointsSection", "Extension points: contributions, licences and selections", false, "ExtensionPointHost.DescribeAsync",
             "GET /api/v1/admin/extension-points", "extensions list", Admin, "", "none"),

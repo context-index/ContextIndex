@@ -84,6 +84,13 @@ public static class SystemCommands
             _ => "api/v1/admin/usage-statistics");
         yield return Api.Get("usage-statistics preview", "", "The next report exactly as it would be sent.", "GET /api/v1/admin/usage-statistics/preview",
             _ => "api/v1/admin/usage-statistics/preview");
+        yield return Api.Get("usage-statistics sent", "", "The last reports actually sent (at most 10, newest first) and the receiver's answers.",
+            "GET /api/v1/admin/usage-statistics/sent", _ => "api/v1/admin/usage-statistics/sent",
+            ["id", "sentAt", "outcome", "statusCode", "code", "buckets", "payloadBytes", "channel"]);
+        yield return Api.Get("usage-statistics last-sent", "", "The last report actually sent: the exact payload, the time and the receiver's answer.",
+            "GET /api/v1/admin/usage-statistics/sent/last", _ => "api/v1/admin/usage-statistics/sent/last");
+        yield return Api.Get("usage-statistics sent-report", "<id>", "One of the last sent reports with its exact payload and the receiver's answer.",
+            "GET /api/v1/admin/usage-statistics/sent/{id}", c => $"api/v1/admin/usage-statistics/sent/{E(c.Argument(0, "report id"))}");
         yield return Api.Send("usage-statistics enable", "", "Switch anonymous usage statistics on.", "PUT /api/v1/admin/usage-statistics/enabled", ["usage-statistics.enabled"],
             _ => "api/v1/admin/usage-statistics/enabled", _ => new JsonObject { ["enabled"] = true });
         yield return Api.Send("usage-statistics disable", "", "Switch anonymous usage statistics off.", "PUT /api/v1/admin/usage-statistics/enabled", ["usage-statistics.disabled"],

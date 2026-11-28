@@ -4844,6 +4844,36 @@
   <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>لم يُرسَل: لم يقبل المستقبِل التوقيع؛ سيسجّل ContextIndex من جديد</value></data>
   <data name="UsageStatsResultRejected" xml:space="preserve"><value>رفض المستقبِل تقريرًا ({0})</value></data>
   <data name="UsageStatsResultFailed" xml:space="preserve"><value>لم يُرسَل ({0})؛ تبقى الساعات مخزَّنة وتُرسَل لاحقًا</value></data>
+  <data name="UsageStatsLastSentTitle" xml:space="preserve"><value>آخر تقرير أُرسِل</value></data>
+  <data name="UsageStatsLastSentHint" xml:space="preserve"><value>التقرير كما أُرسِل تمامًا، ووقت إرساله، وما أجاب به المستقبِل. تُحفَظ آخر 10 عمليات إرسال على هذا الخادم فقط، ولا يُرسَل أي شيء إضافي.</value></data>
+  <data name="UsageStatsLastSentNone" xml:space="preserve"><value>لم يُرسَل أي تقرير بعد.</value></data>
+  <data name="UsageStatsSentAt" xml:space="preserve"><value>وقت الإرسال</value></data>
+  <data name="UsageStatsAnswer" xml:space="preserve"><value>إجابة المستقبِل</value></data>
+  <data name="UsageStatsOutcomeAccepted" xml:space="preserve"><value>مقبول</value></data>
+  <data name="UsageStatsOutcomeRejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="UsageStatsOutcomeUnauthorized" xml:space="preserve"><value>رُفِض التوقيع</value></data>
+  <data name="UsageStatsOutcomeConflict" xml:space="preserve"><value>معرّف التقرير مستخدَم</value></data>
+  <data name="UsageStatsOutcomeNotStored" xml:space="preserve"><value>لم يُخزَّن</value></data>
+  <data name="UsageStatsHttpStatus" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="UsageStatsNoAnswer" xml:space="preserve"><value>لا إجابة (خطأ في الشبكة أو انتهاء المهلة)</value></data>
+  <data name="UsageStatsOutcomeDuplicateHint" xml:space="preserve"><value>كان المستقبِل قد خزّن هذا التقرير من قبل، فاحتُسِب مرة واحدة.</value></data>
+  <data name="UsageStatsOutcomeRejectedHint" xml:space="preserve"><value>رفض المستقبِل هذه الساعات نهائيًا، فلن تُرسَل مرة أخرى.</value></data>
+  <data name="UsageStatsOutcomeRetryHint" xml:space="preserve"><value>تبقى الساعات مخزَّنة وتُرسَل مرة أخرى لاحقًا.</value></data>
+  <data name="UsageStatsReportId" xml:space="preserve"><value>معرّف التقرير</value></data>
+  <data name="UsageStatsReportContent" xml:space="preserve"><value>المحتوى</value></data>
+  <data name="UsageStatsReportContentValue" xml:space="preserve"><value>{0, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعةً} other {# ساعة}}، المخطط {1}، {2}</value></data>
+  <data name="UsageStatsReportHours" xml:space="preserve"><value>الساعات</value></data>
+  <data name="UsageStatsSentBy" xml:space="preserve"><value>مصدر الإرسال</value></data>
+  <data name="UsageStatsSentByUi" xml:space="preserve"><value>زر «إرسال الآن» في هذه الصفحة</value></data>
+  <data name="UsageStatsSentByApi" xml:space="preserve"><value>«إرسال الآن» عبر واجهة API أو سطر الأوامر</value></data>
+  <data name="UsageStatsSentByReconnect" xml:space="preserve"><value>الإرسال بعد استعادة الاتصال</value></data>
+  <data name="UsageStatsSentBySystem" xml:space="preserve"><value>الإرسال اليومي</value></data>
+  <data name="UsageStatsPayloadTitle" xml:space="preserve"><value>المحتوى كما أُرسِل</value></data>
+  <data name="UsageStatsPayloadHint" xml:space="preserve"><value>يُعرَض بمسافات بادئة لتسهيل القراءة، وقد أُرسِل بصيغة JSON مضغوطة حجمها {0}.</value></data>
+  <data name="UsageStatsHistoryTitle" xml:space="preserve"><value>آخر عمليات الإرسال ({0} كحد أقصى)</value></data>
+  <data name="UsageStatsHistoryShow" xml:space="preserve"><value>عرض</value></data>
+  <data name="UsageStatsHistoryShowNamed" xml:space="preserve"><value>عرض التقرير المُرسَل في {0}</value></data>
+  <data name="UsageStatsHistoryShown" xml:space="preserve"><value>معروض</value></data>
   <data name="UsageStatsSendNow" xml:space="preserve"><value>إرسال الآن</value></data>
   <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>يتطلب «إرسال الآن» مستقبِلًا (ContextIndex:UsageStatistics:Endpoint).</value></data>
   <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>فعّل إحصاءات الاستخدام لتتمكن من الإرسال.</value></data>
