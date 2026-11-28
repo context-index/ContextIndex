@@ -337,5 +337,7 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         public Task<UiContributionView> SetHiddenAsync(AccessScope scope, UiVisibilityRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public IReadOnlySet<string> HiddenKeys() => new HashSet<string>();
+
+        public Task<UiDownloadFile> OpenDownloadAsync(AccessScope scope, string? token, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }
