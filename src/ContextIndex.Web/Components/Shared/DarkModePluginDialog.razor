@@ -1,6 +1,7 @@
 @using ContextIndex.Core.Usage
 @inject IStringLocalizer<SharedResource> L
 @inject IServiceProvider Services
+@inject NavigationManager Navigation
 @* Shown when someone picks the dark theme in the theme switch and no plugin offers one: ContextIndex has the light theme only, the dark
    theme is the Dark Mode plugin (free from the plugin catalog, it may become paid later). Administrators get the plugin's entry in the
    plugin catalog (Administration → Plugins, filtered to the plugin; the free-plugin terms are confirmed there on install); other users are
@@ -17,8 +18,8 @@
                 data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.cancel">@L["Cancel"]</Button>
         @if (Administrator)
         {
-            @* A link styled as the primary button (the browser navigates even while the circuit is busy); the click is counted on the way. *@
-            <Button Variant="ButtonVariant.Primary" Href="@CatalogLink" Icon="@Icons.Plug" OnClick="CountInstall" data-testid="dark-mode-dialog-open"
+            @* The primary button: closes the dialog first, then opens the plugin's detail view in the plugin store (counted). *@
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plug" OnClick="OpenStoreAsync" data-testid="dark-mode-dialog-open"
                     data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.open">@L["DarkModeDialogOpen"]</Button>
         }
     </Footer>
@@ -28,8 +29,8 @@
     /// <summary>The plugin id of Dark Mode (the private licensed plugin that offers the dark theme).</summary>
     public const string PluginId = "contextindex.dark-mode";
 
-    /// <summary>The plugin's entry in the in-app plugin catalog (Administration › Plugins, filtered to the plugin).</summary>
-    public static string CatalogLink => "/admin/plugins/store?plugin=" + Uri.EscapeDataString(PluginId) + "#plugin-catalog";
+    /// <summary>The plugin's detail view in the plugin store (Administration › Plugin store).</summary>
+    public static string CatalogLink => ContextIndex.Infrastructure.Extensions.PluginStoreLinks.For(PluginId);
 
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
@@ -57,9 +58,11 @@
 
     private Task CancelAsync() => OpenChanged.InvokeAsync(false);
 
-    private void CountInstall()
+    private async Task OpenStoreAsync()
     {
         installed = true;
         Count("theme.dark-mode-dialog.install-clicked");
+        await OpenChanged.InvokeAsync(false);
+        Navigation.NavigateTo(CatalogLink);
     }
 }

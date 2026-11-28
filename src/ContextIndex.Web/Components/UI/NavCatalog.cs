@@ -98,9 +98,11 @@ public static class NavCatalog
     public static (NavSection Section, NavEntry Entry)? Find(string relativePath)
     {
         var path = relativePath.Split('?', '#')[0].Trim('/');
+        // The most specific entry wins: /admin/plugins/store is the plugin store's own entry, not a page below /admin/plugins.
+        (NavSection Section, NavEntry Entry)? found = null;
         foreach (var section in Sections)
             foreach (var entry in section.Entries)
-                if (entry.Owns(path)) return (section, entry);
-        return null;
+                if (entry.Owns(path) && (found is null || entry.Href.Length > found.Value.Entry.Href.Length)) found = (section, entry);
+        return found;
     }
 }

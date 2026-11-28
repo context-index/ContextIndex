@@ -3,6 +3,7 @@
 @using ContextIndex.Infrastructure.Npu
 @inject IStringLocalizer<SharedResource> L
 @inject IServiceProvider Services
+@inject NavigationManager Navigation
 @* Shown when an administrator switches the NPU on where the NPU could run the model but no NPU plugin is installed, selected or
    licensed: where to get one, nothing is changed. Counted (plugins.upsell.npu.shown / .opened), not audited. *@
 <Dialog Open="Open" OpenChanged="OpenChangedAsync" Title="@L["NpuPluginTitle"]" Icon="@Icons.Chip" Size="DialogSize.Small" TestId="npu-plugin-dialog">
@@ -18,15 +19,15 @@
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Secondary" OnClick="CancelAsync" data-testid="npu-plugin-cancel" data-ui-id="@(UiId + ".cancel")">@L["Cancel"]</Button>
-        @* A link styled as the primary button (the browser navigates even while the circuit is busy); the click is counted on the way. *@
-        <Button Variant="ButtonVariant.Primary" Href="@StoreLink" Icon="@Icons.Plug" OnClick="CountOpened" data-testid="npu-plugin-open"
+        @* The primary button: closes the dialog first, then opens the plugin's detail view in the plugin store (counted). *@
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plug" OnClick="OpenStoreAsync" data-testid="npu-plugin-open"
                 data-ui-id="@(UiId + ".open")">@L["NpuPluginOpen"]</Button>
     </Footer>
 </Dialog>
 
 @code {
-    /// <summary>The plugin's entry in the in-app plugin catalog (Administration › Plugins, filtered to the plugin).</summary>
-    public static string StoreLink => "/admin/plugins/store?plugin=" + Uri.EscapeDataString(NpuExecutionProviders.PluginId) + "#plugin-catalog";
+    /// <summary>The plugin's detail view in the plugin store (Administration › Plugin store).</summary>
+    public static string StoreLink => ContextIndex.Infrastructure.Extensions.PluginStoreLinks.For(NpuExecutionProviders.PluginId);
 
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
@@ -50,5 +51,10 @@
 
     private Task CancelAsync() => OpenChanged.InvokeAsync(false);
 
-    private void CountOpened() => Count("plugins.upsell.npu.opened");
+    private async Task OpenStoreAsync()
+    {
+        Count("plugins.upsell.npu.opened");
+        await OpenChanged.InvokeAsync(false);
+        Navigation.NavigateTo(StoreLink);
+    }
 }

@@ -17,7 +17,7 @@ public sealed record CloudNewPluginsWire(DateTimeOffset? Since, List<CloudCatalo
 public sealed partial class CloudService
 {
     /// <summary>The store in the application (the cloud section of Administration → Plugins).</summary>
-    public const string StoreLink = "/admin/plugins/store#plugin-cloud";
+    public const string StoreLink = Extensions.PluginStoreLinks.Cloud;
 
     /// <summary>At most this many plugins are announced per check (the rest is in the store).</summary>
     public const int NewPluginsPerCheck = 20;

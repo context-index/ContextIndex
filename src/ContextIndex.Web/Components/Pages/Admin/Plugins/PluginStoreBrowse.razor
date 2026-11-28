@@ -212,6 +212,18 @@
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
+    /// <summary>A link that names a plugin (PluginStoreLinks.For: the Dark Mode dialog, the NPU hints) opens its details once.</summary>
+    private bool linkOpened;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (linkOpened || loading || Highlight is not { Length: > 0 } || Shown is not [var linked]) return;
+        linkOpened = true;
+        CountFeature("plugin-store.link.opened");
+        await OpenAsync(linked);
+        StateHasChanged();
+    }
+
     protected override void OnParametersSet()
     {
         // The cloud section reloaded its store: merge again.
