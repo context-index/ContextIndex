@@ -5302,6 +5302,8 @@
 {"asset": "screenshot:monitoring-settings/thresholds", "feature": "admin.monitoring.save-bar.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:monitoring-settings/thresholds", "feature": "admin.monitoring.validation", "relation": "shows", "origin": "auto", "rule": "string RangeError"}
 {"asset": "screenshot:my-notifications/matrix", "feature": "account.notifications", "relation": "shows", "origin": "auto", "rule": "route /account/notifications"}
+{"asset": "screenshot:my-notifications/matrix", "feature": "account.notifications.subscriptions.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:my-notifications/matrix", "feature": "account.notifications.subscriptions.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications", "relation": "shows", "origin": "auto", "rule": "route /account/notifications"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.admin-link", "relation": "shows", "origin": "auto", "rule": "string NavNotifications"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.announcer", "relation": "shows", "origin": "auto", "rule": "string NtfSaved"}
@@ -5314,6 +5316,8 @@
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.quiet-hours.time-zone", "relation": "shows", "origin": "auto", "rule": "string NtfTimeZone"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.quiet-hours.until", "relation": "shows", "origin": "auto", "rule": "string NtfQuietUntil"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.subscriptions", "relation": "shows", "origin": "auto", "rule": "string NtfSubscriptions"}
+{"asset": "screenshot:my-notifications/page", "feature": "account.notifications.subscriptions.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:my-notifications/page", "feature": "account.notifications.subscriptions.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.subscriptions.reset-defaults", "relation": "shows", "origin": "auto", "rule": "string NtfResetDefaults"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.subscriptions.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.subscriptions.unsaved", "relation": "shows", "origin": "auto", "rule": "string NtfUnsaved"}
@@ -5354,6 +5358,8 @@
 {"asset": "screenshot:my-notifications/page", "feature": "layout.top-bar.theme.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-notifications/quiet-hours", "feature": "account.notifications", "relation": "shows", "origin": "auto", "rule": "route /account/notifications"}
 {"asset": "screenshot:my-notifications/targets", "feature": "account.notifications", "relation": "shows", "origin": "auto", "rule": "route /account/notifications"}
+{"asset": "screenshot:my-notifications/targets", "feature": "account.notifications.subscriptions.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:my-notifications/targets", "feature": "account.notifications.subscriptions.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage", "relation": "shows", "origin": "auto", "rule": "route /account/usage"}
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage.chat", "relation": "shows", "origin": "auto", "rule": "string MyUsageChat"}
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage.header", "relation": "shows", "origin": "auto", "rule": "string NavMyUsage"}
@@ -5519,6 +5525,8 @@
 {"asset": "screenshot:notifications/channel-rules", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/channel-rules", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/channel-rules", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/channel-rules", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/channel-rules", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/channel-rules", "feature": "admin.notifications.load-error", "relation": "shows", "origin": "auto", "rule": "string NtfLoadFailed"}
 {"asset": "screenshot:notifications/channel-rules", "feature": "admin.notifications.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:notifications/channel-rules", "feature": "admin.notifications.my-notifications-link", "relation": "shows", "origin": "auto", "rule": "string NavMyNotifications"}
@@ -5613,6 +5621,8 @@
 {"asset": "screenshot:notifications/delivery", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/delivery", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/delivery", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/delivery", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/delivery", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/delivery", "feature": "admin.notifications.load-error", "relation": "shows", "origin": "auto", "rule": "string NtfLoadFailed"}
 {"asset": "screenshot:notifications/delivery", "feature": "admin.notifications.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:notifications/delivery", "feature": "admin.notifications.my-notifications-link", "relation": "shows", "origin": "auto", "rule": "string NavMyNotifications"}
@@ -5707,6 +5717,8 @@
 {"asset": "screenshot:notifications/email", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/email", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/email", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/email", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/email", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/email", "feature": "admin.notifications.load-error", "relation": "shows", "origin": "auto", "rule": "string NtfLoadFailed"}
 {"asset": "screenshot:notifications/email", "feature": "admin.notifications.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:notifications/email", "feature": "admin.notifications.my-notifications-link", "relation": "shows", "origin": "auto", "rule": "string NavMyNotifications"}
@@ -5801,6 +5813,8 @@
 {"asset": "screenshot:notifications/log", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/log", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/log", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/log", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/log", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/log", "feature": "admin.notifications.load-error", "relation": "shows", "origin": "auto", "rule": "string NtfLoadFailed"}
 {"asset": "screenshot:notifications/log", "feature": "admin.notifications.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:notifications/log", "feature": "admin.notifications.my-notifications-link", "relation": "shows", "origin": "auto", "rule": "string NavMyNotifications"}
@@ -5893,6 +5907,8 @@
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/page", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/page", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.load-error", "relation": "shows", "origin": "auto", "rule": "string NtfLoadFailed"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.my-notifications-link", "relation": "shows", "origin": "auto", "rule": "string NavMyNotifications"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.stats", "relation": "shows", "origin": "auto", "rule": "string NtfQueued"}
@@ -6000,6 +6016,8 @@
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.load-error", "relation": "shows", "origin": "auto", "rule": "string NtfLoadFailed"}
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:notifications/telegram", "feature": "admin.notifications.my-notifications-link", "relation": "shows", "origin": "auto", "rule": "string NavMyNotifications"}
@@ -6024,6 +6042,8 @@
 {"asset": "screenshot:notifications/types", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/types", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/types", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/types", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/types", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications", "relation": "shows", "origin": "auto", "rule": "route /admin/notifications"}
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.announcer", "relation": "shows", "origin": "auto", "rule": "string NtfSaved"}
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.behaviors.permission", "relation": "shows", "origin": "auto", "rule": "subject component"}
@@ -6099,6 +6119,8 @@
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.load-error", "relation": "shows", "origin": "auto", "rule": "string NtfLoadFailed"}
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:notifications/webhook-editor", "feature": "admin.notifications.my-notifications-link", "relation": "shows", "origin": "auto", "rule": "string NavMyNotifications"}
@@ -6193,6 +6215,8 @@
 {"asset": "screenshot:notifications/webhooks", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
 {"asset": "screenshot:notifications/webhooks", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
 {"asset": "screenshot:notifications/webhooks", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:notifications/webhooks", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/webhooks", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/webhooks", "feature": "admin.notifications.load-error", "relation": "shows", "origin": "auto", "rule": "string NtfLoadFailed"}
 {"asset": "screenshot:notifications/webhooks", "feature": "admin.notifications.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:notifications/webhooks", "feature": "admin.notifications.my-notifications-link", "relation": "shows", "origin": "auto", "rule": "string NavMyNotifications"}
@@ -6834,6 +6858,9 @@
 {"asset": "screenshot:plugin-ui/admin-list", "feature": "admin.plugins.ui-contributions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-ui/admin-list", "feature": "admin.plugins.ui-contributions.item", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-ui/admin-list", "feature": "admin.plugins.ui-contributions.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugin-ui/download", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:plugin-ui/download", "feature": "home.plugin-cards", "relation": "shows", "origin": "auto", "rule": "string PluginContributedBy"}
+{"asset": "screenshot:plugin-ui/download", "feature": "home.plugin-sections", "relation": "shows", "origin": "auto", "rule": "string PluginContributedBy"}
 {"asset": "screenshot:plugin-ui/error-card", "feature": "operations", "relation": "shows", "origin": "auto", "rule": "route /operations"}
 {"asset": "screenshot:plugin-ui/error-card", "feature": "operations.auto-refresh", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:plugin-ui/error-card", "feature": "operations.errors", "relation": "shows", "origin": "auto", "rule": "string IndexingErrors"}
@@ -6958,6 +6985,22 @@
 {"asset": "screenshot:plugin-ui/home-section", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:plugin-ui/home-section", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:plugin-ui/home-section", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications", "relation": "shows", "origin": "auto", "rule": "route /account/notifications"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications.subscriptions", "relation": "shows", "origin": "auto", "rule": "string NtfSubscriptions"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications.subscriptions.matrix", "relation": "shows", "origin": "auto", "rule": "string NtfSubscriptions"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications.subscriptions.matrix.cell", "relation": "shows", "origin": "auto", "rule": "string NtfSubscribeNamed"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications.subscriptions.matrix.column-hints", "relation": "shows", "origin": "auto", "rule": "string NtfFromSeverity"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications.subscriptions.matrix.locked-not-available", "relation": "shows", "origin": "auto", "rule": "string NtfLockChannel"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications.subscriptions.matrix.locked-required", "relation": "shows", "origin": "auto", "rule": "string NtfLockMandatory"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications.subscriptions.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugin-ui/notification-type", "feature": "account.notifications.subscriptions.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugin-ui/notification-type-admin", "feature": "admin.notifications", "relation": "shows", "origin": "auto", "rule": "route /admin/notifications"}
+{"asset": "screenshot:plugin-ui/notification-type-admin", "feature": "admin.notifications.event-types.type-matrix", "relation": "shows", "origin": "auto", "rule": "string NtfTypeMatrix"}
+{"asset": "screenshot:plugin-ui/notification-type-admin", "feature": "admin.notifications.event-types.type-matrix.administrators-only", "relation": "shows", "origin": "auto", "rule": "string NtfAdminsOnly"}
+{"asset": "screenshot:plugin-ui/notification-type-admin", "feature": "admin.notifications.event-types.type-matrix.default-channels", "relation": "shows", "origin": "auto", "rule": "string NtfDefaultNamed"}
+{"asset": "screenshot:plugin-ui/notification-type-admin", "feature": "admin.notifications.event-types.type-matrix.mandatory", "relation": "shows", "origin": "auto", "rule": "string NtfMandatory"}
+{"asset": "screenshot:plugin-ui/notification-type-admin", "feature": "admin.notifications.event-types.type-matrix.plugin-type", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugin-ui/notification-type-admin", "feature": "admin.notifications.event-types.type-matrix.plugin-type.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-ui/page", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-ui/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-ui/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6986,7 +7029,7 @@
 {"asset": "screenshot:plugin-ui/settings", "feature": "account.profile.recovery-codes", "relation": "shows", "origin": "auto", "rule": "string RecoveryCodesTitle"}
 {"asset": "screenshot:plugin-ui/settings", "feature": "account.profile.recovery-codes.left", "relation": "shows", "origin": "auto", "rule": "string RecoveryCodesLeft"}
 {"asset": "screenshot:plugin-ui/settings", "feature": "account.profile.recovery-codes.regenerate", "relation": "shows", "origin": "auto", "rule": "string RecoveryCodesRegenerate"}
-{"asset": "screenshot:plugin-ui/theme-switch", "feature": "account.profile", "relation": "shows", "origin": "auto", "rule": "route /account/profile"}
+{"asset": "screenshot:plugin-ui/theme-switch", "feature": "admin.notifications", "relation": "shows", "origin": "auto", "rule": "route /admin/notifications"}
 {"asset": "screenshot:plugin-ui/theme-switch", "feature": "layout.top-bar.theme", "relation": "shows", "origin": "auto", "rule": "string SwitchToLightTheme"}
 {"asset": "screenshot:plugin-ui/theme-switch", "feature": "layout.top-bar.theme.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-ui/top-bar", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}

@@ -32,11 +32,11 @@
                             <span class="ci-ntf-type-id ci-mono">@type.Id</span>
                             @if (type.PluginId is not null)
                             {
-                                <span class="ci-ntf-plugin ci-xs ci-muted" data-ui-id="admin.notifications.event-types.plugin-type">@L["PluginContributedBy", type.PluginName ?? type.PluginId]</span>
+                                <span class="ci-ntf-plugin ci-xs ci-muted" data-ui-id="admin.notifications.event-types.type-matrix.plugin-type">@L["PluginContributedBy", type.PluginName ?? type.PluginId]</span>
                             }
                             @if (locked)
                             {
-                                <span class="ci-ntf-plugin-unavailable ci-xs" role="note" data-testid="ntf-type-unavailable" data-ui-id="admin.notifications.event-types.plugin-type.unavailable">
+                                <span class="ci-ntf-plugin-unavailable ci-xs" role="note" data-testid="ntf-type-unavailable" data-ui-id="admin.notifications.event-types.type-matrix.plugin-type.unavailable">
                                     <Icon Path="@Icons.Warning" Size="13" /> @NotificationUi.PluginUnavailableText(L, type.Unavailable, type.PluginName, type.UnavailableDetail)
                                 </span>
                             }
