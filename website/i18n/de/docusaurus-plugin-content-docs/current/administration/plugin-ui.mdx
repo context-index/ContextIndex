@@ -1,0 +1,168 @@
+---
+title: "Seiten, Karten und Designs von Plugins"
+description: "Wo Plugins ContextIndex Seiten, Abschnitte, Karten, Elemente der oberen Leiste, Einstellungen und Designs hinzufügen, was du siehst, wenn ein Plugin fehlschlägt, und wie Administratoren einzelne Beiträge für alle ausblenden, in der Oberfläche, mit der API und mit der CLI."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Plugins können ContextIndex über den Erweiterungspunkt **UI-Beiträge** (`ui-contributions`) eine eigene Benutzeroberfläche hinzufügen: eine
+Seite mit eigenem Eintrag in der Seitenleiste, Abschnitte und Karten auf bestehenden Seiten, Elemente in der oberen Leiste, Einstellungsbereiche
+und Designs. ContextIndex zeichnet all das mit seinen eigenen Komponenten, sodass Plugin-Inhalte wie der Rest der Anwendung aussehen: in jedem
+Design, in Rechts-nach-links-Sprachen und mit der Tastatur oder einem Screenreader.
+
+**Ohne Plugin ändert sich nichts.** Ein Beitrag wird nur angezeigt, solange sein Plugin aktiv, unter
+[Erweiterungspunkte](plugins.mdx#extension-points) ausgewählt und lizenziert ist. Die Screenshots auf dieser Seite zeigen den Platzhalter
+*Example insights* der Dokumentation mit Beispielwerten.
+
+## Wo Beiträge erscheinen {#where}
+
+| Beitrag | Wo |
+|---|---|
+| **Seite** | Eine eigene Seite, in der Seitenleiste unter **Plugin-Seiten** aufgeführt. |
+| **Karte** | Auf der **Übersicht** unter den Kennzahlen oder auf der **Betriebsübersicht** (Administratoren). |
+| **Abschnitt** | Am Ende der **Übersicht**, der **Betriebsübersicht**, der **Seite eines Projekts** oder des **Systemmonitors**. |
+| **Element der oberen Leiste** | In der oberen Leiste vor der Benachrichtigungsglocke; ein Klick öffnet die Seite des Plugins. |
+| **Einstellungen** | Deine eigenen auf der Seite **Profil**; die der Installation unter **Administration → Einstellungen** (Administratoren). |
+| **Design** | Im Design-Umschalter der oberen Leiste, neben dem hellen Design. |
+
+Manche Beiträge sind nur für Administratoren; ein Projektabschnitt erscheint nur auf den Seiten von Projekten, die du lesen darfst. Jeder Beitrag
+nennt sein Plugin (*Vom Plugin …*).
+
+<Screenshot
+  name="plugin-ui/home-card"
+  alt="Eine Plugin-Karte auf der Übersicht: ihr Titel, zwei Kennzahlen, ein Link zur Seite des Plugins und der Name des Plugins"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'figures'},
+    {n: 3, region: 'link'},
+    {n: 4, region: 'origin'},
+  ]}
+/>
+
+1. Der Titel der Karte mit dem Symbol des Plugins.
+2. Kennzahlen in den Farben des aktuellen Designs.
+3. Ein Link zur Seite des Plugins.
+4. Das Plugin, von dem die Karte stammt.
+
+<Screenshot name="plugin-ui/home-section" alt="Ein Plugin-Abschnitt am Ende der Übersicht mit waagrechten Balken" marks={[{n: 1, region: 'bars'}]} />
+
+## Plugin-Seiten {#pages}
+
+Eine Plugin-Seite hat die Adresse `/plugins/<plugin id>/<page id>` und einen Eintrag unter **Plugin-Seiten** in der Seitenleiste. Die Kopfzeile
+stammt von ContextIndex (der Titel, der Name des Plugins und seine Beschreibung); der Inhalt stammt vom Plugin.
+
+<Screenshot
+  name="plugin-ui/page"
+  alt="Eine Plugin-Seite mit ihrem Eintrag unter Plugin-Seiten in der Seitenleiste, ihrer Kopfzeile, Kennzahlen, einer Tabelle, einer Schaltfläche Aktualisieren und dem Wert des Plugins in der oberen Leiste"
+  marks={[
+    {n: 1, region: 'nav'},
+    {n: 2, region: 'header'},
+    {n: 3, region: 'figures'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'actions'},
+    {n: 6, region: 'top-bar'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavPluginPages">Plugin-Seiten</span>: ein Eintrag pro Plugin-Seite, die du öffnen kannst.
+2. Die Kopfzeile mit <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Vom Plugin</span> und dem Namen des Plugins.
+3. Kennzahlen.
+4. Eine Tabelle.
+5. Schaltflächen führen eine Aktion des Plugins aus; sie wird im Audit-Protokoll festgehalten (`ui-contribution.action`).
+6. Das Element des Plugins in der oberen Leiste.
+
+Nennt die Adresse eine Seite, die du nicht öffnen kannst (ihr Plugin ist nicht aktiv oder nicht lizenziert, ein Administrator hat sie
+ausgeblendet, oder sie ist nur für Administratoren), zeigt die Seite <span class="ci-ui" data-key="PluginPageUnavailable">Diese Plugin-Seite ist nicht verfügbar</span>
+statt eines Fehlers.
+
+<Screenshot name="plugin-ui/top-bar" alt="Die obere Leiste mit dem Element eines Plugins und dem Design-Umschalter" marks={[{n: 1, region: 'item'}, {n: 2, region: 'theme'}]} />
+
+### Aktueller Projektstatus {#live-project-state}
+
+Mit Plugin-API 1.7 kann ein Plugin beim Prüfen der Verfügbarkeit oder beim Rendern einer Seite `UiRequest.GetProjectsAsync(cancellationToken)` aufrufen.
+Für jedes Projekt, das du lesen darfst, erhält das Plugin die ID, den Namen, die Einstellung zur Aktivierung, den konfigurierten
+Indizierungsmodus, den Zeitpunkt der letzten erfolgreichen Indizierung, den aktuellen Indizierungsstatus und die Anzahl der Dokumente.
+Deaktivierte Projekte sind enthalten, wenn du sie lesen darfst. Der Zeitpunkt fehlt, bis ein Lauf erfolgreich oder mit Fehlern
+abgeschlossen wurde. Die Anzahl fehlt, wenn der Wissensspeicher nicht verfügbar ist.
+
+Jeder Aufruf liest den aktuellen Status. Wer nicht angemeldet ist, erhält eine leere Liste. Plugins, die diese schreibgeschützte
+Methode nutzen, müssen `pluginApiMinorVersion: 7` im Manifest angeben. Die Ergebnisse lassen sich mit den Komponenten von ContextIndex in einer `UiTable` anzeigen.
+
+### Verknüpfungen des aktuellen Projekts {#project-links}
+
+Ab Plugin-API 1.8 kann ein Plugin `UiRequest.GetProjectLinksAsync(cancellationToken)` aufrufen, wenn es die Verfügbarkeit prüft oder einen Abschnitt oder eine Karte im Projekt-Slot rendert. Das Ergebnis listet die Verknüpfungen des Projekts auf, für das der Inhalt angezeigt wird: die ID des anderen Projekts, die Art (`DependsOn`, `SharesDatabase` oder `Related`) und die Richtung (`Outgoing`, wenn das Projekt mit dem anderen Projekt verknüpft ist, `Incoming`, wenn das andere Projekt mit ihm verknüpft ist). Sichtbar sind nur die Verknüpfungen dieses Projekts, nie Verknüpfungen zwischen anderen Projekten, und aufgeführt werden nur Verknüpfungen zu Projekten, die die betrachtende Person lesen darf. Ohne Projekt (zum Beispiel auf einer Plugin-Seite) und für anonyme Betrachter ist die Liste leer. Die Methode ist schreibgeschützt. Plugins, die sie verwenden, müssen `pluginApiMinorVersion: 8` in ihrem Manifest angeben. Analyzer lesen dieselben Informationen über `LinkedProjects.Links` ([Analyzer](../developer-guide/analyzers.md#project-links)).
+
+### Dateien über eine Schaltfläche {#downloads}
+
+Eine Schaltfläche kann eine Datei für dich erzeugen, zum Beispiel einen Export als CSV, PDF oder JSON. Der Download startet sofort; unter dem Inhalt
+nennt <span class="ci-ui" data-key="PluginDownloadReady">Deine Datei ist bereit.</span> die Datei mit ihrer Grösse und hält den Link fünf Minuten lang
+für einen zweiten Versuch bereit. Der Link funktioniert nur für dich, die Datei wird immer heruntergeladen (nie in der Seite geöffnet), und jeder Download wird
+im Audit-Protokoll mit dem Plugin, dem Dateinamen, ihrer Grösse und ihrem SHA-256 festgehalten (`ui-contribution.file-downloaded`). ContextIndex bietet nur CSV-,
+JSON-, PDF-, Text- und Excel-Dateien von höchstens 10 MB an.
+
+<Screenshot name="plugin-ui/download" alt="Eine Plugin-Seite nach CSV exportieren: die Schaltflächen und die Zeile mit der Datei, ihrer Grösse und wie lange der Link funktioniert" marks={[{n: 1, region: 'button'}, {n: 2, region: 'link'}]} />
+
+## Einstellungen {#settings}
+
+Der Einstellungsbereich eines Plugins zeigt die Felder des Plugins mit den Bedienelementen von ContextIndex: Auswahlfelder, Mehrfachauswahlen, Zahlen (mit ihrer Einheit und
+dem erlaubten Bereich, zum Beispiel <span class="ci-ui" data-key="PluginSettingNumberRange" data-quote="partial">Von</span> 1.000 bis 10.000.000)
+und Texte (mit ihrer maximalen Länge). **Speichern** prüft jeden Wert auf dem Server, nimmt nur an, was das Plugin erlaubt (eine Option, die es anbietet, eine
+Zahl in seinem Bereich und seinen Schritten, einen Text innerhalb seiner Länge und seines Formats), und zeigt andernfalls den Grund beim Feld an; es wird im
+Audit-Protokoll festgehalten (`ui-contribution.settings-changed`, alt → neu). Deine Werte
+auf der Seite Profil gehören nur dir; die Werte unter **Administration → Einstellungen** gelten für die ganze Installation. Gespeicherte Werte
+bleiben erhalten, solange das Plugin ausgeschaltet ist.
+
+<Screenshot name="plugin-ui/settings" alt="Der Einstellungsbereich eines Plugins auf der Seite Profil mit zwei Auswahlfeldern, einer Zahl mit ihrer Einheit, einem Text und Speichern" marks={[{n: 1, region: 'fields'}, {n: 2, region: 'number'}, {n: 3, region: 'text'}, {n: 4, region: 'save'}]} />
+
+## Designs {#themes}
+
+ContextIndex hat ein einziges eigenes Design, das helle Design. Der Design-Umschalter der oberen Leiste listet
+<span class="ci-ui" data-key="ThemeLight">Helles Design</span> und jedes Plugin-Design, markiert mit *(Plugin)*; das dunkle Design ist das
+Plugin [Dark Mode](../plugins/dark-mode.mdx). Ein Plugin-Design ersetzt die Farben des hellen Designs; ContextIndex schreibt sein Stylesheet
+selbst und nimmt nur Farben an. Deine Wahl wird in diesem Browser gespeichert. Wird das Plugin entfernt, ausgeblendet oder ist es nicht mehr
+lizenziert, gilt das helle Design; die Wahl bleibt gespeichert und kommt mit dem Plugin zurück. Das helle Design bleibt immer.
+
+<Screenshot name="plugin-ui/theme-switch" alt="Der Design-Umschalter mit dem hellen Design und einem Plugin-Design" />
+
+## Wenn ein Plugin fehlschlägt {#errors}
+
+Ein Plugin, das fehlschlägt, etwas Ungültiges antwortet oder länger als 5 Sekunden braucht, macht nie die Seite kaputt. Sein Beitrag zeigt
+<span class="ci-ui" data-key="PluginContributionFailed">Dieser Teil konnte nicht angezeigt werden</span> mit **Erneut versuchen**, während der
+Rest der Seite funktioniert. Administratoren finden die Details im Protokoll und im Audit-Protokoll (`extension-point.fell-back`, höchstens
+einmal pro Stunde je Beitrag und Grund). Ein Element der oberen Leiste eines fehlschlagenden Plugins wird einfach weggelassen.
+
+<Screenshot
+  name="plugin-ui/error-card"
+  alt="Die Fehlerkarte einer fehlschlagenden Plugin-Karte auf der Betriebsübersicht mit Erneut versuchen"
+  marks={[{n: 1, region: 'message'}, {n: 2, region: 'retry'}]}
+/>
+
+## Beiträge ausblenden {#hiding}
+
+Suche im Tab Funktionen das Plugin unter der Funktion, die es ändert. Klappe bei Bedarf die Liste auf. Du kannst jedes Element für alle ein- oder ausblenden. Das Plugin bleibt dabei eingeschaltet. Jede Änderung wird als `ui-contribution.visibility-changed` protokolliert.
+
+<Screenshot name="plugin-ui/admin-list" pending marks={[{n: 1, region: "item"}, {n: 2, region: "status"}, {n: 3, region: "toggle"}]} alt="Sichtbarkeit" />
+
+### Mit der API und der CLI {#api}
+
+```bash
+# Every contribution with its key, kind, slot and status (administrators)
+contextindex ui-contributions all
+# Hide one for everyone, show it again
+contextindex ui-contributions hide example.insights/ui/token-savings
+contextindex ui-contributions unhide example.insights/ui/token-savings
+```
+
+Dasselbe über HTTP: `GET /api/v1/admin/ui-contributions` und `PUT /api/v1/admin/ui-contributions/hidden` mit
+`{"key": "example.insights/ui/token-savings", "hidden": true}`. Das MCP-Tool `list_ui_contributions` listet die Beiträge auf (nur lesend).
+Siehe die [HTTP-API-Referenz](../http-api/reference/plugins.mdx) und die [CLI-Referenz](../cli/reference.mdx).
+
+## Verwandte Seiten {#related-pages}
+
+- [Plugins](plugins.mdx): Plugins laden, freigeben und auswählen.
+- [Dark Mode](../plugins/dark-mode.mdx): das dunkle Design, ein Design-Plugin.
+- [Sicherheit und Audit](security-and-audit.mdx): das Audit-Protokoll.

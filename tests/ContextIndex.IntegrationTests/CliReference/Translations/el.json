@@ -807,5 +807,18 @@
   "Deny declared permissions (a denied required permission keeps the plugin disabled).": "Άρνηση δηλωμένων δικαιωμάτων (ένα απαιτούμενο δικαίωμα που απορρίφθηκε κρατά το πρόσθετο απενεργοποιημένο).",
   "Enter or replace a credential the plugin declares (value: prompt or CONTEXTINDEX_SECRET).": "Εισαγωγή ή αντικατάσταση διαπιστευτηρίων που δηλώνει το πρόσθετο (τιμή: προτροπή ή CONTEXTINDEX_SECRET).",
   "The value is encrypted with the server's Data Protection keys and never shown, logged or audited. The plugin reads it only while the credential permission is granted.": "Η τιμή κρυπτογραφείται με τα κλειδιά Data Protection του διακομιστή και δεν εμφανίζεται, δεν καταγράφεται και δεν μπαίνει στο αρχείο ελέγχου. Το πρόσθετο τη διαβάζει μόνο όσο το δικαίωμα των διαπιστευτηρίων είναι εγκεκριμένο.",
-  "Remove a stored plugin credential.": "Αφαίρεση αποθηκευμένων διαπιστευτηρίων ενός πρόσθετου."
+  "Remove a stored plugin credential.": "Αφαίρεση αποθηκευμένων διαπιστευτηρίων ενός πρόσθετου.",
+  "The plugins' UI contributions you see now (pages, sections, cards, top-bar items, settings, themes).": "Τα στοιχεία διεπαφής των προσθέτων που βλέπετε τώρα (σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις, θέματα).",
+  "Every UI contribution of the selected plugins, with the hidden and unavailable ones (administrators).": "Όλα τα στοιχεία διεπαφής των επιλεγμένων προσθέτων, μαζί με τα κρυφά και τα μη διαθέσιμα (διαχειριστές).",
+  "The content of a page, section, card or top-bar item.": "Το περιεχόμενο μιας σελίδας, ενότητας, κάρτας ή στοιχείου της επάνω γραμμής.",
+  "The key is <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).": "Το κλειδί είναι <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).",
+  "The project of a project section.": "Το έργο μιας ενότητας έργου.",
+  "Press a button of a contribution's content.": "Πάτημα ενός κουμπιού στο περιεχόμενο ενός στοιχείου.",
+  "Only the buttons the content offers now (contextindex ui-contributions show <key>).": "Μόνο τα κουμπιά που προσφέρει τώρα το περιεχόμενο (contextindex ui-contributions show <key>).",
+  "A plugin's settings section: its fields, options and stored values.": "Μια ενότητα ρυθμίσεων ενός προσθέτου: τα πεδία, οι επιλογές και οι αποθηκευμένες τιμές της.",
+  "Change a plugin's settings section (only values its form offers).": "Αλλαγή μιας ενότητας ρυθμίσεων ενός προσθέτου (μόνο τιμές που προσφέρει η φόρμα της).",
+  "Fields that are left out keep their values. Settings of the installation need an administrator.": "Τα πεδία που παραλείπονται κρατούν τις τιμές τους. Οι ρυθμίσεις της εγκατάστασης απαιτούν διαχειριστή.",
+  "A field and its values (repeatable), e.g. --field period=30d.": "Ένα πεδίο και οι τιμές του (επαναλαμβανόμενο), π.χ. --field period=30d.",
+  "Hide a UI contribution for everyone (administrators).": "Απόκρυψη ενός στοιχείου διεπαφής για όλους (διαχειριστές).",
+  "Show a hidden UI contribution again (administrators).": "Εμφάνιση ξανά ενός κρυφού στοιχείου διεπαφής (διαχειριστές)."
 }

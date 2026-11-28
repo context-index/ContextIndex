@@ -103,6 +103,8 @@
         </Section>
     </div>
     <SignInMethodsSection />
+    @* Each user's own settings of plugins (extension point ui-contributions, kind settings, scope user). *@
+    <PluginSettingsSlot Scope="@ContextIndex.Core.Plugins.UiSettingsScopes.User" UiId="account.profile.plugin-settings" />
 </div>
 
 @code {

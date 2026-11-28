@@ -141,6 +141,9 @@
             </dl>
         </Section>
     }
+    @* Cards and sections of plugins (extension point ui-contributions, slot operations): nothing without a plugin. *@
+    <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Card" Slot="@ContextIndex.Core.Plugins.UiSlots.Operations" UiId="operations.plugin-cards" />
+    <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.Operations" UiId="operations.plugin-sections" />
 </div>
 
 @code {

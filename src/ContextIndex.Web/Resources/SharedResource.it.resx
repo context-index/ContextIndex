@@ -7180,4 +7180,33 @@
   <data name="PluginEndpointAllowed" xml:space="preserve"><value>Consentito: {0}</value></data>
   <data name="PluginEndpointExample" xml:space="preserve"><value>Ad esempio {0} (consentito: {1})</value></data>
   <data name="PluginEndpointSave" xml:space="preserve"><value>Concedi per questo indirizzo</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Pagine, sezioni, schede, impostazioni e temi dei plugin</value></data>
+  <data name="NavPluginPages" xml:space="preserve"><value>Pagine dei plugin</value></data>
+  <data name="PluginContributedBy" xml:space="preserve"><value>Dal plugin {0}</value></data>
+  <data name="PluginContributionFailed" xml:space="preserve"><value>Non è stato possibile mostrare questa parte</value></data>
+  <data name="PluginContributionFailedDetail" xml:space="preserve"><value>Il plugin {0} ha avuto un errore o non ha risposto in tempo. Il resto della pagina funziona; gli amministratori trovano i dettagli nel log e nel registro di audit.</value></data>
+  <data name="PluginPageUnavailable" xml:space="preserve"><value>Questa pagina del plugin non è disponibile</value></data>
+  <data name="PluginPageUnavailableText" xml:space="preserve"><value>Il suo plugin non è attivo o non ha una licenza, un amministratore ha nascosto la pagina oppure la pagina è solo per gli amministratori.</value></data>
+  <data name="ThemeSwitchLabel" xml:space="preserve"><value>Tema</value></data>
+  <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (plugin)</value></data>
+  <data name="UiContribTitle" xml:space="preserve"><value>Contributi all'interfaccia</value></data>
+  <data name="UiContribHint" xml:space="preserve"><value>Le pagine, le sezioni, le schede, gli elementi della barra superiore, le impostazioni e i temi dei plugin selezionati. Un contributo nascosto non viene mostrato a nessuno finché non lo mostri di nuovo; il plugin resta selezionato. Ogni modifica viene registrata nel registro di audit.</value></data>
+  <data name="UiContribColumn" xml:space="preserve"><value>Contributo</value></data>
+  <data name="UiContribVisibility" xml:space="preserve"><value>Visibilità</value></data>
+  <data name="UiContribHidden" xml:space="preserve"><value>Nascosto</value></data>
+  <data name="UiContribShown" xml:space="preserve"><value>Visibile</value></data>
+  <data name="UiContribUnavailable" xml:space="preserve"><value>Non disponibile</value></data>
+  <data name="UiContribHide" xml:space="preserve"><value>Nascondi</value></data>
+  <data name="UiContribShow" xml:space="preserve"><value>Mostra</value></data>
+  <data name="UiContribHideNamed" xml:space="preserve"><value>Nascondi {0}</value></data>
+  <data name="UiContribShowNamed" xml:space="preserve"><value>Mostra {0}</value></data>
+  <data name="UiContribHiddenToast" xml:space="preserve"><value>{0} è nascosto a tutti.</value></data>
+  <data name="UiContribShownToast" xml:space="preserve"><value>{0} è di nuovo visibile.</value></data>
+  <data name="UiContribKind_page" xml:space="preserve"><value>Pagina</value></data>
+  <data name="UiContribKind_section" xml:space="preserve"><value>Sezione</value></data>
+  <data name="UiContribKind_card" xml:space="preserve"><value>Scheda</value></data>
+  <data name="UiContribKind_top-bar" xml:space="preserve"><value>Barra superiore</value></data>
+  <data name="UiContribKind_settings" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="UiContribKind_theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Tool_list_ui_contributions" xml:space="preserve"><value>L'interfaccia utente aggiunta dai plugin: pagine, sezioni, schede, elementi della barra superiore, impostazioni e temi.</value></data>
 </root>

@@ -52,6 +52,8 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             DocsResourceProbe.Register(services);
             // Hugging Face and the release feed answer from local stand-ins (no network).
             StandIns.Register(services);
+            // The plugin UI contribution points: an example plugin, offered only during its own captures (plugin-ui/*).
+            DocsUiPlugin.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, new Dictionary<string, string>
         {

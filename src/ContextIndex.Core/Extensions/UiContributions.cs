@@ -1,0 +1,92 @@
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Security;
+
+namespace ContextIndex.Core.Extensions;
+
+/// <summary>
+/// A UI contribution as the host shows it, checked and shortened (extension point <c>ui-contributions</c>, and the figures of
+/// <c>top-bar-indicators</c> as kind <c>top-bar</c>).
+/// </summary>
+/// <param name="Key">
+/// <c>&lt;plugin id&gt;/&lt;extension id&gt;/&lt;contribution id&gt;</c>; for a <c>top-bar-indicators</c> contribution
+/// <c>&lt;plugin id&gt;/&lt;extension id&gt;</c>. Administrators hide a contribution by this key.
+/// </param>
+/// <param name="Point">The extension point it comes from (<c>ui-contributions</c> or <c>top-bar-indicators</c>).</param>
+/// <param name="UiId">The stable UI id (<c>data-ui-id</c>): <c>plugins.&lt;plugin id&gt;.&lt;contribution id&gt;</c>.</param>
+/// <param name="Route">Pages: the base-relative path (<c>/plugins/&lt;plugin id&gt;/&lt;id&gt;</c>); top-bar items: the page they open.</param>
+/// <param name="Hidden">An administrator hid it (it is shown to nobody).</param>
+/// <param name="Available">The plugin answered that it is available (and its licence allows it).</param>
+/// <param name="Problem">Why it is not available (administrators only).</param>
+public sealed record UiContributionView(string Key, string Point, string PluginId, string PluginName, string Id, string Kind, string Title, string? Description,
+    string? Slot, string Audience, string? Icon, string UiId, string? Route, int Order, bool Hidden, bool Available, string? Problem)
+{
+    /// <summary>Settings: <see cref="UiSettingsScopes"/>.</summary>
+    public string? SettingsScope { get; init; }
+
+    /// <summary>Themes: the value of the <c>data-ci-theme</c> attribute (<c>&lt;plugin id&gt;/&lt;contribution id&gt;</c>) and the base theme.</summary>
+    public string? ThemeId { get; init; }
+
+    public string? ThemeBase { get; init; }
+}
+
+/// <summary>The content of one contribution for the current user.</summary>
+/// <param name="Failed">The plugin failed, was too slow or answered with something invalid: the host shows an error card.</param>
+public sealed record UiRenderedContribution(UiContributionView Contribution, UiContent Content, bool Failed);
+
+/// <summary>An action (a button of a contribution's content).</summary>
+public sealed record UiActionRequest(string Key, string ActionId, string? ProjectId = null);
+
+/// <summary>The outcome of an action.</summary>
+public sealed record UiActionOutcome(string Key, string ActionId, bool Succeeded, string? Message);
+
+/// <summary>An administrator hides or shows a contribution.</summary>
+public sealed record UiVisibilityRequest(string Key, bool Hidden);
+
+/// <summary>A theme of the theme switch.</summary>
+/// <param name="Id">The value of the <c>data-ci-theme</c> attribute.</param>
+/// <param name="Base">"light" or "dark".</param>
+public sealed record UiThemeView(string Id, string Title, string Base, string UiId);
+
+/// <summary>
+/// The host side of the extension point <c>ui-contributions</c>: which contributions a user sees (selected, licensed, available according to
+/// the plugin, not hidden, in the audience), their checked content, their actions (audited), their settings (validated, stored, audited), the
+/// themes and the administrators' hide list (audited). Never throws for a failing plugin: its contribution shows an error card.
+/// </summary>
+public interface IUiContributions
+{
+    /// <summary>
+    /// The contributions <paramref name="scope"/> can see now. With <paramref name="all"/> (administrators only): every contribution of the
+    /// selected providers and of <c>top-bar-indicators</c>, with the hidden ones and those that are not available.
+    /// </summary>
+    Task<IReadOnlyList<UiContributionView>> ListAsync(AccessScope scope, bool all, CancellationToken cancellationToken);
+
+    /// <summary>The visible contributions of one kind (and slot) for <paramref name="scope"/>, in their order.</summary>
+    Task<IReadOnlyList<UiContributionView>> VisibleAsync(AccessScope scope, string kind, string? slot, string? projectId, CancellationToken cancellationToken);
+
+    /// <summary>The content of a visible contribution (NotFoundException when it is not visible to the caller).</summary>
+    Task<UiRenderedContribution> RenderAsync(AccessScope scope, string key, string? projectId, CancellationToken cancellationToken);
+
+    /// <summary>Runs an action of a visible contribution (audited <c>ui-contribution.action</c>; refused for read-only API keys).</summary>
+    Task<UiActionOutcome> InvokeAsync(AccessScope scope, UiActionRequest request, CancellationToken cancellationToken);
+
+    /// <summary>The form of a visible settings section with its stored values.</summary>
+    Task<TopBarSettingsView> GetSettingsAsync(AccessScope scope, string key, CancellationToken cancellationToken);
+
+    /// <summary>Stores a settings section's values (validated against its form; audited <c>ui-contribution.settings-changed</c> with old → new).</summary>
+    Task<TopBarSettingsView> SaveSettingsAsync(AccessScope scope, TopBarSettingsRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Hides or shows a contribution for everyone (administrators; audited <c>ui-contribution.visibility-changed</c>).</summary>
+    Task<UiContributionView> SetHiddenAsync(AccessScope scope, UiVisibilityRequest request, CancellationToken cancellationToken);
+
+    /// <summary>The keys administrators hid (read by the top bar's <c>top-bar-indicators</c> figures).</summary>
+    IReadOnlySet<string> HiddenKeys();
+
+    /// <summary>The themes of the theme switch (available, not hidden).</summary>
+    Task<IReadOnlyList<UiThemeView>> ThemesAsync(CancellationToken cancellationToken);
+
+    /// <summary>The style sheet of the themes (only <c>--ci-*</c> colour tokens, written by the host) and its version tag.</summary>
+    Task<(string Css, string ETag)> ThemeStylesheetAsync(CancellationToken cancellationToken);
+
+    /// <summary>Counts a theme chosen in the theme switch (usage statistics; no state change).</summary>
+    void CountThemeChosen(bool pluginTheme);
+}

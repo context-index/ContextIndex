@@ -1,0 +1,16 @@
+/* The theme switch with plugin themes: the trigger looks like the icon-only secondary button of the top bar. */
+.ci-theme-switch { display: inline-flex; }
+.ci-theme-switch ::deep .ci-theme-switch-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ci-control-h);
+    height: var(--ci-control-h);
+    border: 1px solid var(--ci-border-strong);
+    border-radius: var(--ci-radius-sm);
+    background: var(--ci-surface-2);
+    color: var(--ci-text);
+    cursor: pointer;
+}
+.ci-theme-switch ::deep .ci-theme-switch-trigger:hover { background: var(--ci-surface-3); border-color: var(--ci-control-border); color: var(--ci-text-strong); }
+.ci-theme-switch ::deep .ci-theme-switch-trigger:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 1px; }

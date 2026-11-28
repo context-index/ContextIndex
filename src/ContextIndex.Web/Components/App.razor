@@ -39,6 +39,11 @@
         @* Colour tokens of the branding plugin, after the design system's own. *@
         <link href="branding/theme.css" rel="stylesheet" />
     }
+    @if (themeTag is not null)
+    {
+        @* Themes of plugins (extension point ui-contributions): --ci-* colour tokens under :root[data-ci-theme="<id>"], written by the host. *@
+        <link href="@($"plugin-themes.css?v={themeTag}")" rel="stylesheet" />
+    }
     <ImportMap nonce="@ContextIndex.Web.Security.ContentSecurityPolicy.Nonce(HttpContext)" />
     <HeadOutlet @rendermode="PageRenderMode" />
 </head>
@@ -61,6 +66,24 @@
     private ContextIndex.Infrastructure.Extensions.EffectiveBranding Brand =>
         (Services.GetService(typeof(ContextIndex.Infrastructure.Extensions.BrandingService)) as ContextIndex.Infrastructure.Extensions.BrandingService)?.Current
         ?? ContextIndex.Infrastructure.Extensions.EffectiveBranding.Default;
+
+    /// <summary>The version tag of the plugins' theme style sheet (null: no plugin theme).</summary>
+    private string? themeTag;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Services.GetService(typeof(ContextIndex.Core.Extensions.IUiContributions)) is not ContextIndex.Core.Extensions.IUiContributions ui) return;
+        try
+        {
+            if ((await ui.ThemesAsync(HttpContext.RequestAborted)).Count == 0) return;
+            themeTag = (await ui.ThemeStylesheetAsync(HttpContext.RequestAborted)).ETag.Trim('"');
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // A failing plugin never breaks the page: the built-in themes apply.
+            themeTag = null;
+        }
+    }
 
     // Account pages (login, setup) are static server-rendered so cookies can be issued; everything else is interactive.
     private IComponentRenderMode? PageRenderMode =>

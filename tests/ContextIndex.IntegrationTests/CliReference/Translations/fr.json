@@ -807,5 +807,18 @@
   "Deny declared permissions (a denied required permission keeps the plugin disabled).": "Refuser des autorisations déclarées (une autorisation requise refusée garde le plugin désactivé).",
   "Enter or replace a credential the plugin declares (value: prompt or CONTEXTINDEX_SECRET).": "Saisir ou remplacer un identifiant déclaré par le plugin (valeur : invite ou CONTEXTINDEX_SECRET).",
   "The value is encrypted with the server's Data Protection keys and never shown, logged or audited. The plugin reads it only while the credential permission is granted.": "La valeur est chiffrée avec les clés Data Protection du serveur et n’est jamais affichée, journalisée ni auditée. Le plugin ne la lit que tant que l’autorisation de l’identifiant est accordée.",
-  "Remove a stored plugin credential.": "Supprimer un identifiant enregistré d’un plugin."
+  "Remove a stored plugin credential.": "Supprimer un identifiant enregistré d’un plugin.",
+  "The plugins' UI contributions you see now (pages, sections, cards, top-bar items, settings, themes).": "Les contributions des plugins à l'interface que vous voyez actuellement (pages, sections, cartes, éléments de la barre supérieure, paramètres, thèmes).",
+  "Every UI contribution of the selected plugins, with the hidden and unavailable ones (administrators).": "Toutes les contributions à l'interface des plugins sélectionnés, y compris celles masquées et non disponibles (administrateurs).",
+  "The content of a page, section, card or top-bar item.": "Le contenu d'une page, d'une section, d'une carte ou d'un élément de la barre supérieure.",
+  "The key is <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).": "La clé est <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).",
+  "The project of a project section.": "Le projet d'une section de projet.",
+  "Press a button of a contribution's content.": "Appuyer sur un bouton du contenu d'une contribution.",
+  "Only the buttons the content offers now (contextindex ui-contributions show <key>).": "Uniquement les boutons que le contenu propose actuellement (contextindex ui-contributions show <key>).",
+  "A plugin's settings section: its fields, options and stored values.": "Une section de paramètres d'un plugin : ses champs, options et valeurs enregistrées.",
+  "Change a plugin's settings section (only values its form offers).": "Modifier une section de paramètres d'un plugin (uniquement les valeurs proposées par son formulaire).",
+  "Fields that are left out keep their values. Settings of the installation need an administrator.": "Les champs omis gardent leurs valeurs. Les paramètres de l'installation nécessitent un administrateur.",
+  "A field and its values (repeatable), e.g. --field period=30d.": "Un champ et ses valeurs (répétable), p. ex. --field period=30d.",
+  "Hide a UI contribution for everyone (administrators).": "Masquer une contribution à l'interface pour tout le monde (administrateurs).",
+  "Show a hidden UI contribution again (administrators).": "Afficher de nouveau une contribution à l'interface masquée (administrateurs)."
 }

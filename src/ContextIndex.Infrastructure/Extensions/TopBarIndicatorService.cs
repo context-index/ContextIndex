@@ -52,8 +52,11 @@ public sealed partial class TopBarIndicatorService(IExtensionPointResolver resol
         var settings = await UserSettingsAsync(scope, cancellationToken);
         var contributions = new List<TopBarContributionView>();
         var replaced = new SortedSet<string>(StringComparer.Ordinal);
+        // Contributions an administrator hid (Administration → Plugins → UI contributions) are shown to nobody.
+        var hidden = UiContributionService.Hidden(state);
         foreach (var contribution in active)
         {
+            if (hidden.Contains(contribution.Key)) continue;
             var request = Request(devices, timestamp, settings.GetValueOrDefault(contribution.Key));
             var result = await CallAsync(contribution, p => p.GetFiguresAsync(request, CancellationToken.None), cancellationToken);
             if (result is null) continue;
@@ -237,7 +240,7 @@ public sealed partial class TopBarIndicatorService(IExtensionPointResolver resol
     }
 
     /// <summary>The form with valid fields only (keys, kinds, options; shortened texts).</summary>
-    private static TopBarSettingsForm Check(TopBarSettingsForm form)
+    internal static TopBarSettingsForm Check(TopBarSettingsForm form)
     {
         var fields = new List<TopBarSettingField>();
         foreach (var field in form.Fields ?? [])
@@ -278,7 +281,7 @@ public sealed partial class TopBarIndicatorService(IExtensionPointResolver resol
         return errors;
     }
 
-    private static List<string> Normalize(TopBarSettingField field, IReadOnlyList<string> values) =>
+    internal static List<string> Normalize(TopBarSettingField field, IReadOnlyList<string> values) =>
         // In the form's order (stable audit entries and stored documents).
         field.Options.Select(o => o.Value).Where(v => values.Contains(v, StringComparer.Ordinal)).ToList();
 
@@ -286,7 +289,7 @@ public sealed partial class TopBarIndicatorService(IExtensionPointResolver resol
     /// The values as the user reads them in the audit entry ("Label (value)"): one text for a choice ("old → new"), a list for a multiple choice
     /// ("+added -removed").
     /// </summary>
-    private static object Describe(TopBarSettingField field, List<string> values)
+    internal static object Describe(TopBarSettingField field, List<string> values)
     {
         var texts = values.Select(v => field.Options.FirstOrDefault(o => o.Value == v) is { } option && option.Label != v ? $"{option.Label} ({v})" : v).ToList();
         return field.Kind == TopBarSettingKinds.Choice ? string.Join(", ", texts) : texts;
@@ -306,9 +309,9 @@ public sealed partial class TopBarIndicatorService(IExtensionPointResolver resol
     }
 
     /// <summary>Plain text on one line: control characters removed, whitespace collapsed.</summary>
-    private static string Plain(string text) => Whitespace().Replace(new string(text.Where(c => !char.IsControl(c) || c == ' ').ToArray()), " ").Trim();
+    internal static string Plain(string text) => Whitespace().Replace(new string(text.Where(c => !char.IsControl(c) || c == ' ').ToArray()), " ").Trim();
 
-    private static string Ellipsis(string text, int max) => text.Length <= max ? text : text[..(max - 1)].TrimEnd() + "…";
+    internal static string Ellipsis(string text, int max) => text.Length <= max ? text : text[..(max - 1)].TrimEnd() + "…";
 
     private static string Clip(string value, int max) => value.Length > max ? value[..max] : value;
 

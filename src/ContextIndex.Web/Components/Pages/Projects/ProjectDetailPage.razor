@@ -348,6 +348,8 @@ else
             </div>
         </Section>
     }
+    @* Sections of plugins about this project (extension point ui-contributions, slot project; readable projects only). *@
+    <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.Project" ProjectId="@original.Id" UiId="projects.id.plugin-sections" />
 }
 </div>
 

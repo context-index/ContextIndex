@@ -1393,4 +1393,39 @@
   <data name="The_declared_permissions_of_8ec57f62" xml:space="preserve"><value>الأذونات المعلنة لمكوّن إضافي واحد مع القرارات المتخذة بشأنها.</value></data>
   <data name="The_permissions_every_installed_c4b9b240" xml:space="preserve"><value>الأذونات التي يعلنها كل مكوّن إضافي مثبَّت (المضيفون ونقاط الاتصال في الشبكة، وبيانات الاعتماد، والقدرات الحساسة) مع القرارات المتخذة بشأنها.</value></data>
   <data name="decisions_id_network_api_1a8e6539" xml:space="preserve"><value>decisions: [{ id: 'network:api.github.com', granted: true }, { id: 'network:@qdrant', granted: true, address: 'http://qdrant.internal:6333' }]. يُسمح بنقطة اتصال في الشبكة (network:@&lt;name&gt;) للعنوان المحدد: عنوان URL مطلق بالبروتوكول http أو https دون اسم مستخدم أو كلمة مرور أو استعلام أو جزء. يُسجَّل كل تغيير في سجل التدقيق (plugin.permission.granted وplugin.permission.denied، القديم ← الجديد). تسري الأذونات الاختيارية وعناوين نقاط الاتصال على المكوّن الإضافي العامل فورًا.</value></data>
+  <data name="A_bar_its_label_f639f647" xml:space="preserve"><value>شريط: تسميته وطوله (0-100) والقيمة المعروضة بجانبه.</value></data>
+  <data name="A_block_of_content_b798fe02" xml:space="preserve"><value>كتلة من المحتوى. يعرض المضيف كل نوع بمكوّن واجهة خاص به.</value></data>
+  <data name="A_button_d5a42fd0" xml:space="preserve"><value>زر.</value></data>
+  <data name="A_highlighted_message_UiTones_b40779dc" xml:space="preserve"><value>رسالة مميَّزة (UiTones).</value></data>
+  <data name="A_key_figure_its_5a768cf7" xml:space="preserve"><value>رقم رئيسي: تسميته وقيمته وتلميح اختياري.</value></data>
+  <data name="A_link_a_path_d1611abf" xml:space="preserve"><value>رابط: مسار داخل ContextIndex ("/projects"، "/plugins/acme.analytics/savings") أو عنوان https (يُفتح في علامة تبويب جديدة).</value></data>
+  <data name="A_paragraph_at_most_9ac48a01" xml:space="preserve"><value>فقرة (2000 حرف على الأكثر، مع الإبقاء على فواصل الأسطر).</value></data>
+  <data name="A_question_the_user_166bdb19" xml:space="preserve"><value>سؤال يؤكده المستخدم قبل تنفيذ الإجراء (null: بلا تأكيد).</value></data>
+  <data name="A_row_of_key_51497f56" xml:space="preserve"><value>صف من الأرقام الرئيسية (8 على الأكثر).</value></data>
+  <data name="A_settings_section_of_fc2b8b8b" xml:space="preserve"><value>قسم إعدادات من مكوّن إضافي: حقوله وخياراته وقيمه المحفوظة (قيمك أنت، أو قيم التثبيت كله للمسؤولين).</value></data>
+  <data name="A_sub_heading_at_5ad27f99" xml:space="preserve"><value>عنوان فرعي (120 حرفًا على الأكثر).</value></data>
+  <data name="A_table_of_plain_5f66b326" xml:space="preserve"><value>جدول من خلايا نصية عادية (12 عمودًا و200 صف على الأكثر، والخلايا الناقصة فارغة).</value></data>
+  <data name="At_most_40_blocks_15f858bd" xml:space="preserve"><value>40 كتلة على الأكثر.</value></data>
+  <data name="Change_a_plugin_s_b2126ccf" xml:space="preserve"><value>تغيير قسم إعدادات مكوّن إضافي (فقط القيم التي يعرضها نموذجه، وتحتفظ الحقول غير المذكورة بقيمها).</value></data>
+  <data name="Empty_without_a_selected_0a41cd1a" xml:space="preserve"><value>فارغة إن لم يكن هناك مكوّن إضافي محدَّد ومرخَّص لنقطة ui-contributions. وتُستبعد العناصر المخفية وغير المتاحة وتلك المخصّصة لفئات أخرى.</value></data>
+  <data name="Every_UI_contribution_of_b0ce29ab" xml:space="preserve"><value>جميع عناصر الواجهة من المكوّنات الإضافية المحدَّدة والمرخَّصة، بما فيها المخفية وغير المتاحة (وأرقام top-bar-indicators).</value></data>
+  <data name="Hide_a_UI_contribution_4132d890" xml:space="preserve"><value>إخفاء عنصر واجهة من مكوّن إضافي عن الجميع، أو إظهاره من جديد.</value></data>
+  <data name="Hide_a_card_for_cfbf3ee8" xml:space="preserve"><value>إخفاء بطاقة عن الجميع</value></data>
+  <data name="Horizontal_bars_e_g_d7d534f0" xml:space="preserve"><value>أشرطة أفقية، مثل الحصة لكل نموذج (50 على الأكثر).</value></data>
+  <data name="Plugins_9514b7ff" xml:space="preserve"><value>المكوّنات الإضافية</value></data>
+  <data name="Press_a_button_of_96ec1da8" xml:space="preserve"><value>الضغط على زر في عنصر</value></data>
+  <data name="Press_a_button_of_56b516d5" xml:space="preserve"><value>الضغط على زر في محتوى عنصر (فقط الأزرار التي يعرضها محتواه الآن).</value></data>
+  <data name="Show_it_again_42892e31" xml:space="preserve"><value>إظهاره من جديد</value></data>
+  <data name="Shown_in_the_secondary_b21970ef" xml:space="preserve"><value>يُعرض بلون النص الثانوي.</value></data>
+  <data name="The_button_text_39c27b4a" xml:space="preserve"><value>نص الزر.</value></data>
+  <data name="The_content_of_a_28081e7a" xml:space="preserve"><value>محتوى العنصر: كتل بترتيب القراءة.</value></data>
+  <data name="The_content_of_a_7e941b69" xml:space="preserve"><value>محتوى صفحة أو قسم أو بطاقة أو عنصر في الشريط العلوي: عناوين ونصوص وأرقام وجداول وأشرطة وتنبيهات وروابط وأزرار.</value></data>
+  <data name="The_figure_of_a_0530e171" xml:space="preserve"><value>رقم عنصر في الشريط العلوي: "التسمية القيمة" مع تلميح.</value></data>
+  <data name="The_plugins_UI_contributions_504873a8" xml:space="preserve"><value>عناصر الواجهة من المكوّنات الإضافية التي يراها المستدعي الآن (صفحات وأقسام وبطاقات وعناصر في الشريط العلوي وأقسام إعدادات وسمات).</value></data>
+  <data name="The_primary_button_of_4d999c91" xml:space="preserve"><value>الزر الرئيسي في الكتلة.</value></data>
+  <data name="The_table_s_accessible_065a47b9" xml:space="preserve"><value>الاسم الذي تقرؤه التقنيات المساعدة للجدول.</value></data>
+  <data name="key_is_plugin_id_6d7d234b" xml:space="preserve"><value>المفتاح بصيغة '&lt;plugin id&gt;/&lt;extension id&gt;/&lt;contribution id&gt;'. وتكون قيمة failed هي true عندما يتعطّل المكوّن الإضافي أو يتأخر كثيرًا (فتعرض الواجهة بطاقة خطأ).</value></data>
+  <data name="Buttons_that_call_the_6632a06c" xml:space="preserve"><value>أزرار تستدعي الدالة InvokeActionAsync لدى المزوّد (6 على الأكثر).</value></data>
+  <data name="Optional_stable_key_within_f3178eb2" xml:space="preserve"><value>مفتاح ثابت اختياري داخل العنصر (أحرف لاتينية صغيرة وأرقام و'-'): معرّف الواجهة للكتلة هو معرّف واجهة العنصر متبوعًا بنقطة ثم المفتاح.</value></data>
+  <data name="The_action_id_passed_6eac3fbb" xml:space="preserve"><value>معرّف الإجراء المُمرَّر إلى الدالة InvokeActionAsync لدى المزوّد (أحرف لاتينية صغيرة وأرقام و'-').</value></data>
 </root>

@@ -1,0 +1,39 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Extensions
+@using ContextIndex.Core.Plugins
+@* The plugins' settings sections (extension point ui-contributions, kind settings): each user's own on the Profile page, the installation's on
+   Administration → Settings. Each section renders the plugin's form (choices and multiple choices) with the host's controls; saving is
+   validated against the form and audited (ui-contribution.settings-changed). Nothing is rendered without a section. *@
+@if (sections.Count > 0)
+{
+    <div class="ci-stack" data-ui-id="@UiId" data-testid="plugin-settings-slot" data-scope="@Scope">
+        @foreach (var section in sections)
+        {
+            <PluginSettingsSection @key="section.Key" Contribution="section" />
+        }
+    </div>
+}
+
+@code {
+    /// <summary><see cref="UiSettingsScopes.User"/> (Profile page) or <see cref="UiSettingsScopes.Global"/> (Administration → Settings).</summary>
+    [Parameter, EditorRequired] public string Scope { get; set; } = UiSettingsScopes.User;
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+
+    private IReadOnlyList<UiContributionView> sections = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Prerendering) return;
+        try
+        {
+            var all = await QueryAsync((services, scope, ct) => services.GetService<IUiContributions>() is { } ui
+                ? ui.VisibleAsync(scope, UiContributionKinds.Settings, null, null, ct)
+                : Task.FromResult<IReadOnlyList<UiContributionView>>([]));
+            sections = all.Where(s => s.SettingsScope == Scope).ToList();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+        {
+            sections = [];
+        }
+    }
+}

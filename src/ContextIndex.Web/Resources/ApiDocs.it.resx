@@ -1393,4 +1393,39 @@ I file più grandi vengono ignorati e riportati (mai in silenzio); i file binari
   <data name="The_declared_permissions_of_8ec57f62" xml:space="preserve"><value>I permessi dichiarati di un plugin con le decisioni.</value></data>
   <data name="The_permissions_every_installed_c4b9b240" xml:space="preserve"><value>I permessi dichiarati da ogni plugin installato (host ed endpoint di rete, credenziali, capacità sensibili) con le decisioni.</value></data>
   <data name="decisions_id_network_api_1a8e6539" xml:space="preserve"><value>decisions: [{ id: 'network:api.github.com', granted: true }, { id: 'network:@qdrant', granted: true, address: 'http://qdrant.internal:6333' }]. Un endpoint di rete (network:@&lt;name&gt;) viene concesso per l’indirizzo indicato: un URL assoluto http o https senza nome utente, password, query o frammento. Ogni modifica viene registrata nell’audit (plugin.permission.granted, plugin.permission.denied, vecchio → nuovo). I permessi facoltativi e gli indirizzi degli endpoint valgono subito per il plugin in esecuzione.</value></data>
+  <data name="A_bar_its_label_f639f647" xml:space="preserve"><value>Una barra: la sua etichetta, la sua lunghezza (0-100) e il valore mostrato accanto.</value></data>
+  <data name="A_block_of_content_b798fe02" xml:space="preserve"><value>Un blocco di contenuto. L'host mostra ogni tipo con un proprio componente.</value></data>
+  <data name="A_button_d5a42fd0" xml:space="preserve"><value>Un pulsante.</value></data>
+  <data name="A_highlighted_message_UiTones_b40779dc" xml:space="preserve"><value>Un messaggio evidenziato (UiTones).</value></data>
+  <data name="A_key_figure_its_5a768cf7" xml:space="preserve"><value>Un valore chiave: la sua etichetta, il suo valore e un suggerimento facoltativo.</value></data>
+  <data name="A_link_a_path_d1611abf" xml:space="preserve"><value>Un link: un percorso di ContextIndex ("/projects", "/plugins/acme.analytics/savings") o un indirizzo https (aperto in una nuova scheda).</value></data>
+  <data name="A_paragraph_at_most_9ac48a01" xml:space="preserve"><value>Un paragrafo (al massimo 2000 caratteri; le interruzioni di riga vengono mantenute).</value></data>
+  <data name="A_question_the_user_166bdb19" xml:space="preserve"><value>Una domanda che l'utente conferma prima che l'azione venga eseguita (null: nessuna conferma).</value></data>
+  <data name="A_row_of_key_51497f56" xml:space="preserve"><value>Una riga di valori chiave (al massimo 8).</value></data>
+  <data name="A_settings_section_of_fc2b8b8b" xml:space="preserve"><value>Una sezione di impostazioni di un plugin: i suoi campi, le opzioni e i valori salvati (i tuoi o, per gli amministratori, quelli dell'installazione).</value></data>
+  <data name="A_sub_heading_at_5ad27f99" xml:space="preserve"><value>Un sottotitolo (al massimo 120 caratteri).</value></data>
+  <data name="A_table_of_plain_5f66b326" xml:space="preserve"><value>Una tabella di celle di testo semplice (al massimo 12 colonne e 200 righe; le celle mancanti sono vuote).</value></data>
+  <data name="At_most_40_blocks_15f858bd" xml:space="preserve"><value>Al massimo 40 blocchi.</value></data>
+  <data name="Change_a_plugin_s_b2126ccf" xml:space="preserve"><value>Modifica una sezione di impostazioni di un plugin (solo valori offerti dal suo modulo; i campi omessi mantengono i loro valori).</value></data>
+  <data name="Empty_without_a_selected_0a41cd1a" xml:space="preserve"><value>Vuota senza un plugin ui-contributions selezionato e con licenza. I contributi nascosti, non disponibili e destinati ad altri destinatari vengono omessi.</value></data>
+  <data name="Every_UI_contribution_of_b0ce29ab" xml:space="preserve"><value>Tutti i contributi all'interfaccia dei plugin selezionati e con licenza, compresi quelli nascosti e non disponibili (e i valori di top-bar-indicators).</value></data>
+  <data name="Hide_a_UI_contribution_4132d890" xml:space="preserve"><value>Nascondi un contributo all'interfaccia a tutti, o mostralo di nuovo.</value></data>
+  <data name="Hide_a_card_for_cfbf3ee8" xml:space="preserve"><value>Nascondi una scheda a tutti</value></data>
+  <data name="Horizontal_bars_e_g_d7d534f0" xml:space="preserve"><value>Barre orizzontali, ad es. una quota per modello (al massimo 50).</value></data>
+  <data name="Plugins_9514b7ff" xml:space="preserve"><value>Plugin</value></data>
+  <data name="Press_a_button_of_96ec1da8" xml:space="preserve"><value>Premi un pulsante di un contributo</value></data>
+  <data name="Press_a_button_of_56b516d5" xml:space="preserve"><value>Premi un pulsante del contenuto di un contributo (solo i pulsanti che il suo contenuto offre ora).</value></data>
+  <data name="Show_it_again_42892e31" xml:space="preserve"><value>Mostralo di nuovo</value></data>
+  <data name="Shown_in_the_secondary_b21970ef" xml:space="preserve"><value>Mostrato nel colore del testo secondario.</value></data>
+  <data name="The_button_text_39c27b4a" xml:space="preserve"><value>Il testo del pulsante.</value></data>
+  <data name="The_content_of_a_28081e7a" xml:space="preserve"><value>Il contenuto di un contributo: blocchi in ordine di lettura.</value></data>
+  <data name="The_content_of_a_7e941b69" xml:space="preserve"><value>Il contenuto di una pagina, sezione, scheda o elemento della barra superiore: titoli, testi, valori, tabelle, barre, avvisi, link e pulsanti.</value></data>
+  <data name="The_figure_of_a_0530e171" xml:space="preserve"><value>Il valore di un elemento della barra superiore: "Etichetta valore" con un tooltip.</value></data>
+  <data name="The_plugins_UI_contributions_504873a8" xml:space="preserve"><value>I contributi dei plugin all'interfaccia che il chiamante vede ora (pagine, sezioni, schede, elementi della barra superiore, sezioni di impostazioni, temi).</value></data>
+  <data name="The_primary_button_of_4d999c91" xml:space="preserve"><value>Il pulsante principale del blocco.</value></data>
+  <data name="The_table_s_accessible_065a47b9" xml:space="preserve"><value>Il nome accessibile della tabella.</value></data>
+  <data name="key_is_plugin_id_6d7d234b" xml:space="preserve"><value>key è '&lt;plugin id&gt;/&lt;extension id&gt;/&lt;contribution id&gt;'. failed è true quando il plugin ha avuto un errore o è stato troppo lento (l'interfaccia mostra una scheda di errore).</value></data>
+  <data name="Buttons_that_call_the_6632a06c" xml:space="preserve"><value>Pulsanti che chiamano InvokeActionAsync del provider (al massimo 6).</value></data>
+  <data name="Optional_stable_key_within_f3178eb2" xml:space="preserve"><value>Chiave stabile facoltativa all'interno del contributo (lettere minuscole, cifre, '-'): l'id di interfaccia del blocco è l'id di interfaccia del contributo, un punto e la chiave.</value></data>
+  <data name="The_action_id_passed_6eac3fbb" xml:space="preserve"><value>L'id dell'azione passato a InvokeActionAsync del provider (lettere minuscole, cifre, '-').</value></data>
 </root>

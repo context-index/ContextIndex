@@ -1,0 +1,166 @@
+---
+title: "Eklenti sayfaları, kartları ve temaları"
+description: "Eklentilerin ContextIndex'e sayfaları, bölümleri, kartları, üst çubuk öğelerini, ayarları ve temaları nereye eklediği, bir eklenti başarısız olduğunda ne gördüğünüz ve yöneticilerin tek tek katkıları arayüzde, API ile ve CLI ile herkes için nasıl gizlediği."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Eklentiler, **Arayüz katkıları** (`ui-contributions`) genişletme noktası üzerinden ContextIndex'e kendi kullanıcı arayüzlerini ekleyebilir: kenar
+çubuğunda kendi girişi olan bir sayfa, mevcut sayfalarda bölümler ve kartlar, üst çubukta öğeler, ayar bölümleri ve temalar. ContextIndex bunların tümünü kendi
+bileşenleriyle çizer; böylece eklenti içeriği her temada, sağdan sola yazılan dillerde ve klavyeyle ya da bir ekran okuyucuyla uygulamanın geri
+kalanı gibi görünür.
+
+**Eklenti olmadan hiçbir şey değişmez.** Bir katkı yalnızca eklentisi etkin, [Genişletme noktaları](plugins.mdx#extension-points) altında seçili ve
+lisanslı olduğu sürece gösterilir. Bu sayfadaki ekran görüntüleri, belgelere özel temsilci eklenti *Example insights*'ı örnek değerlerle gösterir.
+
+## Katkıların göründüğü yerler {#where}
+
+| Katkı | Nerede |
+|---|---|
+| **Sayfa** | Kendine ait bir sayfa; kenar çubuğunda **Eklenti sayfaları** altında listelenir. |
+| **Kart** | **Genel Bakış** sayfasında temel değerlerin altında veya **İşlemler panosunda** (yöneticiler). |
+| **Bölüm** | **Genel Bakış**, **İşlemler panosu**, bir **projenin sayfası** veya **Sistem izleyicisi** sayfasının sonunda. |
+| **Üst çubuk öğesi** | Üst çubukta bildirim zilinden önce; tıklandığında eklentinin sayfasını açar. |
+| **Ayarlar** | Kendi ayarlarınız **Profil** sayfasında; kurulumun ayarları **Yönetim → Ayarlar** altında (yöneticiler). |
+| **Tema** | Üst çubuğun tema değiştiricisinde, açık temanın yanında. |
+
+Bazı katkılar yalnızca yöneticiler içindir; bir proje bölümü yalnızca okuyabildiğiniz projelerin sayfalarında görünür. Her katkı eklentisini belirtir
+(*… eklentisinden*).
+
+<Screenshot
+  name="plugin-ui/home-card"
+  alt="Genel bakışta bir eklenti kartı: başlığı, iki temel değer, eklentinin sayfasına bir bağlantı ve eklentinin adı"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'figures'},
+    {n: 3, region: 'link'},
+    {n: 4, region: 'origin'},
+  ]}
+/>
+
+1. Eklentinin simgesiyle kartın başlığı.
+2. Geçerli temanın renklerinde temel değerler.
+3. Eklentinin sayfasına bir bağlantı.
+4. Kartın geldiği eklenti.
+
+<Screenshot name="plugin-ui/home-section" alt="Genel bakışın sonunda yatay çubuklar içeren bir eklenti bölümü" marks={[{n: 1, region: 'bars'}]} />
+
+## Eklenti sayfaları {#pages}
+
+Bir eklenti sayfasının adresi `/plugins/<plugin id>/<page id>` biçimindedir ve kenar çubuğunda **Eklenti sayfaları** altında bir girişi vardır. Başlık alanı
+ContextIndex'in kendisine aittir (başlık, eklentinin adı ve açıklaması); içerik eklentiye aittir.
+
+<Screenshot
+  name="plugin-ui/page"
+  alt="Kenar çubuğunda Eklenti sayfaları altındaki girişi, başlık alanı, temel değerler, bir tablo, bir Yenile düğmesi ve üst çubukta eklentinin değeriyle bir eklenti sayfası"
+  marks={[
+    {n: 1, region: 'nav'},
+    {n: 2, region: 'header'},
+    {n: 3, region: 'figures'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'actions'},
+    {n: 6, region: 'top-bar'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavPluginPages">Eklenti sayfaları</span>: açabildiğiniz her eklenti sayfası için bir giriş.
+2. Eklentinin adı ve <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">eklentisinden</span> ifadesiyle başlık alanı.
+3. Temel değerler.
+4. Bir tablo.
+5. Düğmeler eklentinin bir eylemini çalıştırır; eylem denetim günlüğüne kaydedilir (`ui-contribution.action`).
+6. Eklentinin üst çubuktaki öğesi.
+
+Adres açamadığınız bir sayfayı gösteriyorsa (eklentisi etkin veya lisanslı değil, bir yönetici sayfayı gizledi ya da sayfa yalnızca yöneticiler içindir),
+sayfa bir hata göstermek yerine <span class="ci-ui" data-key="PluginPageUnavailable">Bu eklenti sayfası kullanılamıyor</span>
+der.
+
+<Screenshot name="plugin-ui/top-bar" alt="Bir eklentinin öğesi ve tema değiştiriciyle üst çubuk" marks={[{n: 1, region: 'item'}, {n: 2, region: 'theme'}]} />
+
+### Projelerin güncel durumu {#live-project-state}
+
+Eklenti API'sinin 1.7 sürümünde bir eklenti, kullanılabilirliği denetlerken veya bir sayfayı işlerken `UiRequest.GetProjectsAsync(cancellationToken)` yöntemini çağırabilir.
+Sonuç, kullanıcının okuyabildiği her projenin kimliğini, adını, etkinlik ayarını, yapılandırılmış dizinleme modunu, son başarılı
+dizinleme zamanını, güncel dizinleme durumunu ve belge sayısını içerir. Kullanıcının okuyabildiği devre dışı projeler de sonuca dahildir.
+Başarılı bir çalıştırma veya hatalarla tamamlanan bir çalıştırma bitene kadar zaman bilgisi bulunmaz. Bilgi deposuna erişilemiyorsa
+belge sayısı bulunmaz.
+
+Her çağrı güncel durumu okur. Oturum açmamış kullanıcı boş bir liste alır. Bu salt okunur yöntemi kullanan eklentiler, bildirim
+dosyalarında `pluginApiMinorVersion: 7` değerini belirtmelidir. Sonuçları ContextIndex bileşenleriyle bir `UiTable` tablosunda gösterebilirler.
+
+### Geçerli projenin bağlantıları {#project-links}
+
+Eklenti API’sinin 1.8 sürümünden itibaren bir eklenti, kullanılabilirliği denetlerken ya da proje yuvasındaki bir bölümü veya kartı işlerken `UiRequest.GetProjectLinksAsync(cancellationToken)` çağırabilir. Sonuç, içeriğin gösterildiği projenin bağlantılarını listeler: diğer projenin kimliği, bağlantı türü (`DependsOn`, `SharesDatabase` veya `Related`) ve yön (proje diğer projeye bağlıysa `Outgoing`, diğer proje projeye bağlıysa `Incoming`). Yalnızca o projenin bağlantıları görünür, başka projeler arasındaki bağlantılar asla görünmez ve yalnızca görüntüleyenin okuyabildiği projelere giden bağlantılar listelenir. Proje yokken (örneğin bir eklenti sayfasında) ve anonim görüntüleyen için liste boştur. Yöntem salt okunurdur. Yöntemi kullanan eklentiler bildirimlerinde `pluginApiMinorVersion: 8` değerini belirtmelidir. Çözümleyiciler aynı bilgiyi `LinkedProjects.Links` üzerinden okur ([Çözümleyiciler](../developer-guide/analyzers.md#project-links)).
+
+### Bir düğmeden dosyalar {#downloads}
+
+Bir düğme sizin için bir dosya oluşturabilir, örneğin bir CSV, PDF veya JSON dışa aktarımı. İndirme hemen başlar; içeriğin altında
+<span class="ci-ui" data-key="PluginDownloadReady">Dosyanız hazır.</span> dosyayı boyutuyla birlikte adlandırır ve ikinci bir deneme için bağlantıyı
+beş dakika boyunca saklar. Bağlantı yalnızca sizin için çalışır, dosya her zaman indirilir (asla sayfada açılmaz) ve her indirme denetim günlüğüne
+eklenti, dosya adı, boyutu ve SHA-256 özetiyle birlikte kaydedilir (`ui-contribution.file-downloaded`). ContextIndex yalnızca en fazla 10 MB
+boyutunda CSV, JSON, PDF, metin ve Excel dosyaları sunar.
+
+<Screenshot name="plugin-ui/download" alt="CSV'yi dışa aktar sonrasında bir eklenti sayfası: düğmeler ve dosyayı, boyutunu ve bağlantının ne kadar süre çalıştığını gösteren satır" marks={[{n: 1, region: 'button'}, {n: 2, region: 'link'}]} />
+
+## Ayarlar {#settings}
+
+Bir eklentinin ayar bölümü, eklentinin alanlarını ContextIndex'in denetimleriyle gösterir: seçenekler, çoklu seçenekler, sayılar (birimleri ve izin
+verilen aralıklarıyla, örneğin 1.000 ile 10.000.000 <span class="ci-ui" data-key="PluginSettingNumberRange" data-quote="partial">arası</span>)
+ve metinler (en fazla uzunluklarıyla). **Kaydet** her değeri sunucuda denetler, yalnızca eklentinin izin verdiğini kabul eder (sunduğu bir seçenek,
+aralığında ve adımlarında bir sayı, uzunluğu ve biçimi içinde bir metin), aksi hâlde nedeni alanın yanında gösterir; değişiklik
+denetim günlüğüne kaydedilir (`ui-contribution.settings-changed`, eski → yeni). Profil sayfasındaki değerleriniz yalnızca size aittir; **Yönetim → Ayarlar**
+altındaki değerler tüm kurulum için geçerlidir. Saklanan değerler, eklenti kapalıyken korunur.
+
+<Screenshot name="plugin-ui/settings" alt="Profil sayfasında iki seçenek, birimiyle bir sayı, bir metin ve Kaydet düğmesiyle bir eklentinin ayar bölümü" marks={[{n: 1, region: 'fields'}, {n: 2, region: 'number'}, {n: 3, region: 'text'}, {n: 4, region: 'save'}]} />
+
+## Temalar {#themes}
+
+ContextIndex'in kendine ait tek bir teması vardır: açık tema. Üst çubuğun tema değiştiricisi
+<span class="ci-ui" data-key="ThemeLight">Açık tema</span> seçeneğini ve *(eklenti)* ile işaretlenmiş her eklenti temasını listeler; koyu tema
+[Dark Mode](../plugins/dark-mode.mdx) eklentisidir. Bir eklenti teması açık temanın renklerini değiştirir; ContextIndex stil sayfasını kendisi yazar ve
+yalnızca renkleri kabul eder. Seçiminiz bu tarayıcıda saklanır. Eklenti kaldırıldığında, gizlendiğinde veya artık lisanslı olmadığında açık tema
+uygulanır; seçim saklı kalır ve eklentiyle birlikte geri gelir. Açık tema her zaman kalır.
+
+<Screenshot name="plugin-ui/theme-switch" alt="Açık tema ve bir eklenti temasıyla tema değiştirici" />
+
+## Bir eklenti başarısız olduğunda {#errors}
+
+Başarısız olan, geçersiz bir yanıt veren veya 5 saniyeden uzun süren bir eklenti hiçbir zaman sayfayı bozmaz. Katkısı **Yeniden dene** ile birlikte
+<span class="ci-ui" data-key="PluginContributionFailed">Bu bölüm gösterilemedi</span> gösterir; sayfanın geri kalanı çalışmaya devam eder.
+Yöneticiler ayrıntıları günlükte ve denetim günlüğünde bulur (`extension-point.fell-back`; katkı ve neden başına saatte en fazla bir kez). Başarısız
+olan bir eklentinin üst çubuk öğesi yalnızca atlanır.
+
+<Screenshot
+  name="plugin-ui/error-card"
+  alt="İşlemler panosunda başarısız olan bir eklenti kartının Yeniden dene düğmeli hata kartı"
+  marks={[{n: 1, region: 'message'}, {n: 2, region: 'retry'}]}
+/>
+
+## Katkıları gizleme {#hiding}
+
+Özellikler sekmesinde eklentiyi değiştirdiği özelliğin altında bulun. Gerekirse listeyi genişletin. Eklentiyi açık tutarken her öğeyi herkes için gizleyebilir veya gösterebilirsiniz. Her değişiklik `ui-contribution.visibility-changed` olarak kaydedilir.
+
+<Screenshot name="plugin-ui/admin-list" pending marks={[{n: 1, region: "item"}, {n: 2, region: "status"}, {n: 3, region: "toggle"}]} alt="Görünürlük" />
+
+### API ve CLI ile {#api}
+
+```bash
+# Every contribution with its key, kind, slot and status (administrators)
+contextindex ui-contributions all
+# Hide one for everyone, show it again
+contextindex ui-contributions hide example.insights/ui/token-savings
+contextindex ui-contributions unhide example.insights/ui/token-savings
+```
+
+Aynısı HTTP üzerinden: `{"key": "example.insights/ui/token-savings", "hidden": true}` ile `GET /api/v1/admin/ui-contributions` ve
+`PUT /api/v1/admin/ui-contributions/hidden`. `list_ui_contributions` MCP aracı katkıları listeler (salt okunur).
+Bkz. [HTTP API başvurusu](../http-api/reference/plugins.mdx) ve [CLI başvurusu](../cli/reference.mdx).
+
+## İlgili sayfalar {#related-pages}
+
+- [Eklentiler](plugins.mdx): eklentileri yükleme, onaylama ve seçme.
+- [Dark Mode](../plugins/dark-mode.mdx): koyu tema, bir tema eklentisi.
+- [Güvenlik ve denetim](security-and-audit.mdx): denetim günlüğü.

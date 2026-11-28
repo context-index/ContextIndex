@@ -1,0 +1,166 @@
+---
+title: "Plugin pages, cards and themes"
+description: "Where plugins add pages, sections, cards, top-bar items, settings and themes to ContextIndex, what you see when a plugin fails, and how administrators hide single contributions for everyone, in the UI, with the API and with the CLI."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Plugins can add their own user interface to ContextIndex through the extension point **UI contributions** (`ui-contributions`): a page
+with its own entry in the sidebar, sections and cards on existing pages, items in the top bar, settings sections and themes. ContextIndex
+draws all of it with its own components, so plugin content looks like the rest of the application in every theme, in right-to-left
+languages and with the keyboard or a screen reader.
+
+**Nothing changes without a plugin.** A contribution is shown only while its plugin is active, selected under
+[Extension points](plugins.mdx#extension-points) and licensed. The screenshots on this page show the documentation stand-in
+*Example insights* with example values.
+
+## Where contributions appear {#where}
+
+| Contribution | Where |
+|---|---|
+| **Page** | Its own page, listed in the sidebar under **Plugin pages**. |
+| **Card** | On the **Overview** below the key figures, or on the **Operations dashboard** (administrators). |
+| **Section** | At the end of the **Overview**, the **Operations dashboard**, a **project's page** or the **System monitor**. |
+| **Top-bar item** | In the top bar before the notification bell; a click opens the plugin's page. |
+| **Settings** | Your own on the **Profile** page; the installation's under **Administration → Settings** (administrators). |
+| **Theme** | In the theme switch of the top bar, next to the light theme. |
+
+Some contributions are for administrators only; a project section only shows on the pages of projects you may read. Every contribution names
+its plugin (*From the plugin …*).
+
+<Screenshot
+  name="plugin-ui/home-card"
+  alt="A plugin card on the overview: its title, two key figures, a link to the plugin's page and the plugin's name"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'figures'},
+    {n: 3, region: 'link'},
+    {n: 4, region: 'origin'},
+  ]}
+/>
+
+1. The card's title with the plugin's icon.
+2. Key figures in the colours of the current theme.
+3. A link to the plugin's page.
+4. The plugin the card comes from.
+
+<Screenshot name="plugin-ui/home-section" alt="A plugin section at the end of the overview with horizontal bars" marks={[{n: 1, region: 'bars'}]} />
+
+## Plugin pages {#pages}
+
+A plugin page has the address `/plugins/<plugin id>/<page id>` and an entry under **Plugin pages** in the sidebar. The header is
+ContextIndex's own (the title, the plugin's name and its description); the content is the plugin's.
+
+<Screenshot
+  name="plugin-ui/page"
+  alt="A plugin page with its sidebar entry under Plugin pages, its header, key figures, a table, a Refresh button and the plugin's figure in the top bar"
+  marks={[
+    {n: 1, region: 'nav'},
+    {n: 2, region: 'header'},
+    {n: 3, region: 'figures'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'actions'},
+    {n: 6, region: 'top-bar'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavPluginPages">Plugin pages</span>: one entry per plugin page you can open.
+2. The header with <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">From the plugin</span> and the plugin's name.
+3. Key figures.
+4. A table.
+5. Buttons run an action of the plugin; it is recorded in the audit log (`ui-contribution.action`).
+6. The plugin's item in the top bar.
+
+When the address names a page you cannot open (its plugin is not active or not licensed, an administrator hid it, or it is for
+administrators only), the page says <span class="ci-ui" data-key="PluginPageUnavailable">This plugin page is not available</span>
+instead of showing an error.
+
+<Screenshot name="plugin-ui/top-bar" alt="The top bar with a plugin's item and the theme switch" marks={[{n: 1, region: 'item'}, {n: 2, region: 'theme'}]} />
+
+### Live project state {#live-project-state}
+
+With plugin API 1.7, a plugin can call `UiRequest.GetProjectsAsync(cancellationToken)` when checking availability or rendering a page.
+The result includes the ID, name, enabled setting, configured indexing mode, last successful indexing time, current indexing state and
+document count for each project the viewer may read. Disabled projects are included when readable. The time is absent until a
+successful run or a run completed with errors has finished. The count is absent if the knowledge store is unavailable.
+
+Each call reads the current state. An anonymous viewer receives an empty list. Plugins that use this read-only method must declare
+`pluginApiMinorVersion: 7` in their manifest. They can display the results in a `UiTable` using ContextIndex's own components.
+
+### Links of the current project {#project-links}
+
+With plugin API 1.8, a plugin can call `UiRequest.GetProjectLinksAsync(cancellationToken)` when checking availability or rendering a section or card in the project slot. The result lists the links of the project the content is shown for: the ID of the other project, the link kind (`DependsOn`, `SharesDatabase` or `Related`) and the direction (`Outgoing` when the project links to the other project, `Incoming` when the other project links to it). Only the links of that project are visible, never links between other projects, and only links to projects the viewer may read are listed. The list is empty without a project (for example on a plugin page) and for an anonymous viewer. The method is read-only. Plugins that use it must declare `pluginApiMinorVersion: 8` in their manifest. Analyzers read the same information through `LinkedProjects.Links` ([Analyzers](../developer-guide/analyzers.md#project-links)).
+
+### Files from a button {#downloads}
+
+A button can generate a file for you, for example a CSV, PDF or JSON export. The download starts at once; below the content
+<span class="ci-ui" data-key="PluginDownloadReady">Your file is ready.</span> names the file with its size and keeps the link for a second try
+for five minutes. The link works only for you, the file is always downloaded (never opened in the page), and every download is recorded in
+the audit log with the plugin, the file name, its size and its SHA-256 (`ui-contribution.file-downloaded`). ContextIndex offers only CSV,
+JSON, PDF, text and Excel files of at most 10 MB.
+
+<Screenshot name="plugin-ui/download" alt="A plugin page after Export CSV: the buttons and the line with the file, its size and how long the link works" marks={[{n: 1, region: 'button'}, {n: 2, region: 'link'}]} />
+
+## Settings {#settings}
+
+A plugin's settings section shows the plugin's fields with ContextIndex's controls: choices, multiple choices, numbers (with their unit and
+the allowed range, for example <span class="ci-ui" data-key="PluginSettingNumberRange" data-quote="partial">From</span> 1,000 to 10,000,000)
+and texts (with their maximum length). **Save** checks every value on the server, accepts only what the plugin allows (an option it offers, a
+number in its range and steps, a text within its length and format) and shows the reason at the field otherwise; it is recorded in the
+audit log (`ui-contribution.settings-changed`, old → new). Your values on the Profile page are your own; the values under
+**Administration → Settings** apply to the whole installation. Stored values are kept while the plugin is switched off.
+
+<Screenshot name="plugin-ui/settings" alt="A plugin's settings section on the Profile page with two choices, a number with its unit, a text and Save" marks={[{n: 1, region: 'fields'}, {n: 2, region: 'number'}, {n: 3, region: 'text'}, {n: 4, region: 'save'}]} />
+
+## Themes {#themes}
+
+ContextIndex has one theme of its own, the light theme. The theme switch of the top bar lists
+<span class="ci-ui" data-key="ThemeLight">Light theme</span> and every plugin theme, marked *(plugin)*; the dark theme is the plugin
+[Dark Mode](../plugins/dark-mode.mdx). A plugin theme replaces the colours of the light theme; ContextIndex writes its style sheet itself and accepts
+colours only. Your choice is stored in this browser. When the plugin is removed, hidden or no longer licensed, the light theme applies; the
+choice stays stored and comes back with the plugin. The light theme always stays.
+
+<Screenshot name="plugin-ui/theme-switch" alt="The theme switch with the light theme and a plugin theme" />
+
+## When a plugin fails {#errors}
+
+A plugin that fails, answers with something invalid or takes longer than 5 seconds never breaks the page. Its contribution shows
+<span class="ci-ui" data-key="PluginContributionFailed">This part could not be shown</span> with **Retry**, while the rest of the page works.
+Administrators find the details in the log and in the audit log (`extension-point.fell-back`, at most once an hour per contribution and
+reason). A top-bar item of a failing plugin is simply left out.
+
+<Screenshot
+  name="plugin-ui/error-card"
+  alt="The error card of a failing plugin card on the operations dashboard with Retry"
+  marks={[{n: 1, region: 'message'}, {n: 2, region: 'retry'}]}
+/>
+
+## Hiding contributions {#hiding}
+
+On the Features tab, find the plugin under the feature it changes. Expand the list if needed. You can hide or show each item for everyone while leaving the plugin switched on. Each change is recorded as `ui-contribution.visibility-changed`.
+
+<Screenshot name="plugin-ui/admin-list" pending marks={[{n: 1, region: "item"}, {n: 2, region: "status"}, {n: 3, region: "toggle"}]} alt="Visibility" />
+
+### With the API and the CLI {#api}
+
+```bash
+# Every contribution with its key, kind, slot and status (administrators)
+contextindex ui-contributions all
+# Hide one for everyone, show it again
+contextindex ui-contributions hide example.insights/ui/token-savings
+contextindex ui-contributions unhide example.insights/ui/token-savings
+```
+
+The same over HTTP: `GET /api/v1/admin/ui-contributions` and `PUT /api/v1/admin/ui-contributions/hidden` with
+`{"key": "example.insights/ui/token-savings", "hidden": true}`. The MCP tool `list_ui_contributions` lists the contributions (read-only).
+See the [HTTP API reference](../http-api/reference/plugins.mdx) and the [CLI reference](../cli/reference.mdx).
+
+## Related pages {#related-pages}
+
+- [Plugins](plugins.mdx): loading, approving and selecting plugins.
+- [Dark Mode](../plugins/dark-mode.mdx): the dark theme, a theme plugin.
+- [Security and audit](security-and-audit.mdx): the audit log.

@@ -7180,4 +7180,33 @@
   <data name="PluginEndpointAllowed" xml:space="preserve"><value>المسموح به: {0}</value></data>
   <data name="PluginEndpointExample" xml:space="preserve"><value>مثال: {0} (المسموح به: {1})</value></data>
   <data name="PluginEndpointSave" xml:space="preserve"><value>السماح لهذا العنوان</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>صفحات وأقسام وبطاقات وإعدادات وسمات من المكوّنات الإضافية</value></data>
+  <data name="NavPluginPages" xml:space="preserve"><value>صفحات المكوّنات الإضافية</value></data>
+  <data name="PluginContributedBy" xml:space="preserve"><value>من المكوّن الإضافي {0}</value></data>
+  <data name="PluginContributionFailed" xml:space="preserve"><value>تعذّر عرض هذا الجزء</value></data>
+  <data name="PluginContributionFailedDetail" xml:space="preserve"><value>تعطّل المكوّن الإضافي {0} أو لم يستجب في الوقت المحدد. أما بقية الصفحة فتعمل كالمعتاد، ويجد المسؤولون التفاصيل في السجل وفي سجل التدقيق.</value></data>
+  <data name="PluginPageUnavailable" xml:space="preserve"><value>صفحة المكوّن الإضافي هذه غير متاحة</value></data>
+  <data name="PluginPageUnavailableText" xml:space="preserve"><value>مكوّنها الإضافي غير نشط أو غير مرخَّص، أو أخفى أحد المسؤولين الصفحة، أو أن الصفحة مخصّصة للمسؤولين فقط.</value></data>
+  <data name="ThemeSwitchLabel" xml:space="preserve"><value>السمة</value></data>
+  <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (مكوّن إضافي)</value></data>
+  <data name="UiContribTitle" xml:space="preserve"><value>عناصر الواجهة من المكوّنات الإضافية</value></data>
+  <data name="UiContribHint" xml:space="preserve"><value>الصفحات والأقسام والبطاقات وعناصر الشريط العلوي والإعدادات والسمات التي تضيفها المكوّنات الإضافية المحدَّدة. لا يُعرض العنصر المخفي لأحد حتى تُظهره مجددًا، ويبقى المكوّن الإضافي محدَّدًا. ويُسجَّل كل تغيير في سجل التدقيق.</value></data>
+  <data name="UiContribColumn" xml:space="preserve"><value>العنصر</value></data>
+  <data name="UiContribVisibility" xml:space="preserve"><value>الظهور</value></data>
+  <data name="UiContribHidden" xml:space="preserve"><value>مخفي</value></data>
+  <data name="UiContribShown" xml:space="preserve"><value>ظاهر</value></data>
+  <data name="UiContribUnavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="UiContribHide" xml:space="preserve"><value>إخفاء</value></data>
+  <data name="UiContribShow" xml:space="preserve"><value>إظهار</value></data>
+  <data name="UiContribHideNamed" xml:space="preserve"><value>إخفاء {0}</value></data>
+  <data name="UiContribShowNamed" xml:space="preserve"><value>إظهار {0}</value></data>
+  <data name="UiContribHiddenToast" xml:space="preserve"><value>أصبح {0} مخفيًا عن الجميع.</value></data>
+  <data name="UiContribShownToast" xml:space="preserve"><value>أصبح {0} ظاهرًا من جديد.</value></data>
+  <data name="UiContribKind_page" xml:space="preserve"><value>صفحة</value></data>
+  <data name="UiContribKind_section" xml:space="preserve"><value>قسم</value></data>
+  <data name="UiContribKind_card" xml:space="preserve"><value>بطاقة</value></data>
+  <data name="UiContribKind_top-bar" xml:space="preserve"><value>الشريط العلوي</value></data>
+  <data name="UiContribKind_settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="UiContribKind_theme" xml:space="preserve"><value>سمة</value></data>
+  <data name="Tool_list_ui_contributions" xml:space="preserve"><value>واجهة المستخدم التي تضيفها المكوّنات الإضافية: الصفحات والأقسام والبطاقات وعناصر الشريط العلوي والإعدادات والسمات.</value></data>
 </root>
