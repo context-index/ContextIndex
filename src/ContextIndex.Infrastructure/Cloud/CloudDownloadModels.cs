@@ -31,7 +31,7 @@ public sealed record CloudDownloadSessionWire(string SessionId, string ArtifactI
 
 public sealed record CloudQuotaWire(string? SubscriptionId, DateTimeOffset? CycleStart, DateTimeOffset? CycleEnd, long QuotaBytes, long UsedBytes, long CreditBytes, long CreditUsedBytes);
 
-public sealed record CloudTopUpWire(string? PlanId, string? Name, long Bytes, long Amount, string? Currency, Dictionary<string, long>? Amounts, string? BuyUrl);
+public sealed record CloudTopUpWire(string? PlanId, string? Name, long Bytes, long Amount, string? Currency, Dictionary<string, long>? Amounts, string? BuyUrl, bool? TaxExclusive = null);
 
 public sealed record CloudQuotasWire(List<CloudQuotaWire>? Quotas, List<CloudTopUpWire>? TopUps);
 
@@ -49,7 +49,8 @@ public sealed record CloudQuota(string? SubscriptionId, DateTimeOffset? CycleSta
 }
 
 /// <summary>A pack of download credit ("Buy more download credit"): bought in the browser.</summary>
-public sealed record CloudTopUp(string? PlanId, string? Name, long Bytes, IReadOnlyDictionary<string, long> Amounts, string? BuyUrl);
+/// <param name="TaxExclusive">The amounts exclude tax, which is added at checkout (false when an older cloud does not say).</param>
+public sealed record CloudTopUp(string? PlanId, string? Name, long Bytes, IReadOnlyDictionary<string, long> Amounts, string? BuyUrl, bool TaxExclusive = false);
 
 public sealed record CloudQuotaInfo(IReadOnlyList<CloudQuota> Quotas, IReadOnlyList<CloudTopUp> TopUps);
 

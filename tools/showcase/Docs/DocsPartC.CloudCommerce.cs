@@ -25,7 +25,11 @@ public sealed partial class DocsPartC
         var data = Path.Combine(options.WorkDirectory, "data-admin-cloud-commerce");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("ContextIndex Cloud purchase, subscriptions and downloads with a local fake cloud (fresh data directory data-admin-cloud-commerce)");
-        var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, SalesOpen = true };
+        // Like the deployed cloud (2026-11-28): Stripe Managed Payments (Link is the seller of record) and prices that exclude tax ("+ tax").
+        var cloud = new FakeCloud(CloudClient.HostVersion)
+        {
+            AccountEmail = "admin@example.org", InstanceName = InstanceName, SalesOpen = true, ManagedPayments = true, PricesExcludeTax = true, TaxExclusive = true,
+        };
         cloud.Plugins.Add(CommercePlugin);
         cloud.Artifacts.Add(new FakeCloud.Artifact("art_parallel_bundle", CommercePlugin.Id, "index-bundle", "2026.11", RandomNumberGenerator.GetBytes(48_000), 16_000));
         cloud.Artifacts.Add(new FakeCloud.Artifact("art_parallel_model", CommercePlugin.Id, "model", "2026.11", RandomNumberGenerator.GetBytes(24_000), 12_000));
@@ -84,7 +88,29 @@ public sealed partial class DocsPartC
             await page.Locator($"{section} [data-testid=plugin-cloud-buy]").First.WaitForAsync(new() { Timeout = 30_000 });
         }
 
-        // 2. The purchase dialog: Business by default with device seats, the CHF/USD total and the prefilled licence e-mail (not confirmed).
+        // 2a. The store's detail view of a plugin for sale: the editions' prices with "+ tax" and the Managed Payments note next to Buy.
+        foreach (var variant in DocsVariant.All)
+        {
+            await SignInTryAsync("ContextIndex Cloud store prices", variant, async () =>
+            {
+                var page = await CloudPageAsync(browser, target, variant, state, section);
+                await page.Locator($"{StoreSection} [data-testid=plugin-store-card-open]").First.ClickAsync();
+                const string detail = "dialog[data-testid=plugin-store-detail]";
+                await page.Locator($"{detail} [data-testid=plugin-store-detail-prices]").WaitForAsync(new() { Timeout = 30_000 });
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "plugins/store-detail-prices", detail, new Regions
+                {
+                    { "prices", "[data-testid=plugin-store-detail-prices]" },
+                    { "tax-note", "[data-testid=plugin-store-detail-tax-note]" },
+                    { "buy", "[data-testid=plugin-store-detail-buy]" },
+                });
+                await page.Context.CloseAsync();
+            });
+            shots.Save();
+        }
+
+        // 2. The purchase dialog: Business by default with device seats, the CHF/USD total ("+ tax") with the Managed Payments note and the
+        // prefilled licence e-mail (not confirmed).
         foreach (var variant in DocsVariant.All)
         {
             await SignInTryAsync("ContextIndex Cloud purchase", variant, async () =>
@@ -101,6 +127,7 @@ public sealed partial class DocsPartC
                     { "edition", "[data-ui-id='admin.plugins.cloud.purchase.edition']" },
                     { "seats", "[data-testid=plugin-cloud-buy-seats]" },
                     { "total", "[data-testid=plugin-cloud-buy-total]" },
+                    { "tax-note", "[data-ui-id='admin.plugins.cloud.purchase.tax-note']" },
                     { "email", "[data-testid=plugin-cloud-buy-email]" },
                     { "checkout", "[data-testid=plugin-cloud-buy-confirm]" },
                 });
@@ -194,6 +221,7 @@ public sealed partial class DocsPartC
                 {
                     { "quota", "[data-testid=plugin-cloud-quota]" },
                     { "credit", "[data-testid=plugin-cloud-topups]" },
+                    { "credit-tax-note", "[data-ui-id='admin.plugins.cloud.downloads.top-ups.tax-note']" },
                     { "download", "[data-testid=plugin-cloud-download]" },
                 });
 

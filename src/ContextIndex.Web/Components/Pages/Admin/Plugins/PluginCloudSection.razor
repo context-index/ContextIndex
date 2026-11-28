@@ -11,7 +11,8 @@
    with its own dialogs.
    The connection (device-flow link to an account, the licence e-mail, the account's licences), the cloud's remote switches, and the store of the
    signed cloud catalog of exactly this version: free Personal licences (non-commercial confirmation with the licence terms, renewed automatically
-   while online), trials (the cloud's length) and the editions with their CHF/USD prices. Every change is audited (cloud.*). *@
+   while online), trials (the cloud's length) and the editions with their CHF/USD prices ("+ tax" when the cloud says they exclude tax; with Stripe
+   Managed Payments a note that the receipts and tax invoices come from Link). Every change is audited (cloud.*). *@
 @if (ProductOptions.Commerce.Enabled)
 {
     <Section Flush="true" data-testid="plugin-cloud" data-ui-id="admin.plugins.cloud" Id="plugin-cloud">
@@ -241,9 +242,13 @@
                                 <span class="ci-xs">@L["CloudBuyCredit"]</span>
                                 @foreach (var pack in q.TopUps.Where(t => t.BuyUrl is not null))
                                 {
-                                    <a href="@pack.BuyUrl" target="_blank" rel="noopener noreferrer" class="ci-xs" data-testid="plugin-cloud-topup">@(pack.Name ?? Ui.Bytes(pack.Bytes)) (@AmountsText(pack.Amounts))</a>
+                                    <a href="@pack.BuyUrl" target="_blank" rel="noopener noreferrer" class="ci-xs" data-testid="plugin-cloud-topup">@(pack.Name ?? Ui.Bytes(pack.Bytes)) (@CloudPriceText.Format(L, pack))</a>
                                 }
                             </div>
+                            @if (CloudPriceText.Note(L, ManagedPayments, q.TopUps.Any(t => t.TaxExclusive)) is { } creditNote)
+                            {
+                                <p class="ci-xs ci-muted ci-m0" data-testid="plugin-cloud-tax-note" data-ui-id="admin.plugins.cloud.downloads.top-ups.tax-note">@creditNote</p>
+                            }
                         }
                     }
                     @foreach (var d in downloads ?? [])
@@ -331,7 +336,7 @@
                             {
                                 <div data-testid="plugin-cloud-price" data-edition="@price.Edition">
                                     <Badge Tone="Tone.Info">@price.Edition</Badge>
-                                    <span class="ci-xs">@Amounts(price)</span>
+                                    <span class="ci-xs" data-testid="plugin-cloud-price-amounts" data-tax-exclusive="@(price.TaxExclusive ? "true" : "false")">@CloudPriceText.Format(L, price)</span>
                                 </div>
                             }
                         </td>
@@ -499,7 +504,7 @@
                         <SegmentedControl TValue="string" Label="@L["CloudEdition"]" Options="editions" @bind-Value="buyEdition" data-testid="plugin-cloud-buy-edition"
                                           data-ui-id="admin.plugins.cloud.purchase.edition" />
                     }
-                    <p class="ci-xs ci-muted ci-m0">@L[buyEdition == "Professional" ? "CloudEditionProfessionalText" : "CloudEditionBusinessText"]</p>
+                    <p class="ci-xs ci-muted ci-m0">@L[buyEdition == "Professional" ? "CloudEditionProfessionalText" : ManagedPayments ? "CloudEditionBusinessTextManaged" : "CloudEditionBusinessText"]</p>
                     @if (buyEdition != "Professional")
                     {
                         <NumberField TValue="int?" Label="@L["CloudSeats"]" @bind-Value="buySeats" Min="1" Max="@MaxSeats(item).ToString(CultureInfo.InvariantCulture)" Step="1"
@@ -519,7 +524,11 @@
                     </Select>
                     @if (BuyPrice(item) is { } price)
                     {
-                        <p class="ci-small ci-m0" data-testid="plugin-cloud-buy-total">@L["CloudPurchaseTotal", Amounts(price, buyEdition == "Professional" ? 1 : Math.Max(1, buySeats ?? 1))]</p>
+                        <p class="ci-small ci-m0" data-testid="plugin-cloud-buy-total">@L["CloudPurchaseTotal", CloudPriceText.Format(L, price, buyEdition == "Professional" ? 1 : Math.Max(1, buySeats ?? 1))]</p>
+                        @if (CloudPriceText.Note(L, ManagedPayments, price.TaxExclusive) is { } taxNote)
+                        {
+                            <p class="ci-xs ci-muted ci-m0" data-testid="plugin-cloud-buy-tax-note" data-ui-id="admin.plugins.cloud.purchase.tax-note">@taxNote</p>
+                        }
                     }
                     <TextField @bind-Value="buyEmail" Immediate="true" Type="email" Label="@L["CloudPurchaseEmail"]" HelperText="@L["CloudPurchaseEmailHint"]" Id="plugin-cloud-buy-email"
                                MaxLength="254" Error="@ErrorFor("email")" data-testid="plugin-cloud-buy-email" data-ui-id="admin.plugins.cloud.purchase.email" />
@@ -622,7 +631,7 @@
     /// <summary>What the browse view shows of the cloud: the store of this version, the link, a running purchase, and whether the cloud was unreachable.</summary>
     private PluginStoreCloudState? StoreState => overview is null && store is null ? null
         : new PluginStoreCloudState(store, overview?.Linked == true, overview?.PendingPurchase is not null,
-            overview is { LastFailureAt: { } failed } o && (o.LastContactAt is null || failed > o.LastContactAt), overview?.LastError);
+            overview is { LastFailureAt: { } failed } o && (o.LastContactAt is null || failed > o.LastContactAt), overview?.LastError, ManagedPayments);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -801,7 +810,12 @@
     {
         busy = true;
         FieldErrors.Clear();
-        await TryAsync(async () => store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().RefreshCatalogAsync(scope, ct)));
+        await TryAsync(async () =>
+        {
+            // The status first: it says whether Link sells the plugins (Managed Payments) and whether prices without taxExclusive exclude tax.
+            overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, true, ct));
+            store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().RefreshCatalogAsync(scope, ct));
+        });
         busy = false;
     }
 
@@ -1065,10 +1079,6 @@
         busy = false;
     }
 
-    private static string AmountsText(IReadOnlyDictionary<string, long> amounts) =>
-        string.Join(" · ", amounts.OrderBy(a => a.Key == "chf" ? 0 : a.Key == "usd" ? 1 : 2).ThenBy(a => a.Key, StringComparer.Ordinal)
-            .Select(a => $"{a.Key.ToUpperInvariant()} {(a.Value / 100m).ToString("0.00", CultureInfo.InvariantCulture)}"));
-
     private void OpenRecover()
     {
         FieldErrors.Clear();
@@ -1135,14 +1145,8 @@
         busy = false;
     }
 
-    /// <summary>The amounts of an edition in CHF and USD (smallest unit → two decimals), per interval; <paramref name="quantity"/> seats.</summary>
-    private string Amounts(CloudStorePrice price, int quantity = 1)
-    {
-        var parts = price.Amounts.OrderBy(a => a.Key == "chf" ? 0 : a.Key == "usd" ? 1 : 2).ThenBy(a => a.Key, StringComparer.Ordinal)
-            .Select(a => $"{a.Key.ToUpperInvariant()} {(a.Value * quantity / 100m).ToString("0.00", CultureInfo.InvariantCulture)}");
-        var text = string.Join(" · ", parts);
-        return price.Interval is { Length: > 0 } interval ? L["CloudPricePer", text, interval] : text;
-    }
+    /// <summary>The cloud sells through Stripe Managed Payments (Link is the seller of record; status <c>managedPayments</c>).</summary>
+    private bool ManagedPayments => overview?.Status?.ManagedPayments == true;
 
     protected override void OnDispose() => disposed = true;
 }
