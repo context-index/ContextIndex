@@ -38,7 +38,9 @@ Seule la première page est affichée ; aucune option de pagination n'est dispo
 ```
 
 - La première ligne : le nombre **total** de correspondances (pas uniquement celles affichées), le mode **utilisé** et la durée en
-  millisecondes.
+  millisecondes. Lorsqu'un plugin de réordonnancement de la recherche est sélectionné, elle se termine par `, reranked by <name>` ou, lorsque le
+  réordonnanceur n'a pas été utilisé cette fois, par `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`).
+  Voir [Réordonnancement](../user-guide/search#reranking).
 - Chaque résultat : `[score] project:source/path:start-end  (matched by) title`, suivi d'un extrait de **six lignes** au maximum, indenté
   de quatre espaces. `source` est le nom du dossier source, `start-end` la plage de lignes de l'extrait. « Correspondance par » vaut `keyword`,
   `semantic`, ou `hybrid` lorsque les deux ont trouvé le passage.

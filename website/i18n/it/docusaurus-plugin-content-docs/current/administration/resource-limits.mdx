@@ -143,6 +143,7 @@ al 97 %. La fase di embedding è durata circa un quarto in più, l'intera esecuz
 | Embedding sul processore, tokenizzazione | Processore | Limite CPU per l'indicizzazione, limite CPU del progetto, del modello, della funzione Embedding o del processore, priorità in background |
 | Risposte della chat dei modelli locali (llama.cpp) | GPU e processore | Limite GPU del modello, della funzione Chat o del dispositivo (una pausa prima di ogni token), limite CPU (thread di generazione) |
 | Ricerche, embedding delle query, interfaccia web, strumenti MCP | Processore, GPU | Mai limitati (interattivi); il loro tempo GPU conta nella quota di ContextIndex |
+| Un plugin di riordinamento della ricerca ([Riordinamento della ricerca](./settings#search-reranking)) | GPU, NPU o processore | I limiti GPU e CPU della funzione Embedding o del dispositivo (un'attesa prima di ogni chiamata; conteggiata come funzione `reranking`), priorità in background e il suo limite di tempo |
 | Caricamento dei modelli, riscaldamento, autotest di un modello di chat, controllo a campione dello spazio vettoriale | GPU / processore | Non limitati (pochi secondi) |
 | Server di embedding e di chat (Ollama, compatibili con OpenAI) | L'altro server | Non la macchina di ContextIndex |
 | Costruzione degli indici vettoriali di PostgreSQL | Il server del database | `maintenance_work_mem` ([Prestazioni dell'indicizzazione](./indexing-performance#postgresql-vector-index)) |

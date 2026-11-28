@@ -72,6 +72,7 @@ las evidencias del chat de IA:
 5. Los **archivos de pruebas** pierden una parte de su puntuación cuando la consulta nombra un símbolo que define un archivo de código fuente ([más abajo](#definitions-before-tests)).
 6. **Un resultado por archivo**: el mejor pasaje de un archivo lo representa (<span class="ci-ui">+… coincidencias más en este documento</span>), y
    los pasajes idénticos de varios proyectos se convierten en un único resultado cuando está activada la opción *Combinar pasajes idénticos*.
+7. **Reordenación** (solo con un plugin reordenador): un reordenador puede reordenar los primeros resultados ([más abajo](#reranking)).
 
 La **puntuación** que se muestra en un resultado es relativa: el mejor resultado de la búsqueda tiene `1.000` y los demás, su proporción respecto a él. Sirve para ordenar los resultados
 de una búsqueda y no se puede comparar entre búsquedas. El distintivo de modo de un resultado indica cómo se encontró: <span class="ci-ui">Palabras clave</span>,
@@ -104,6 +105,25 @@ Los archivos de pruebas se reconocen por su ruta, según las convenciones de los
 
 Los nombres como `Latest.cs`, `Contest.java` o `AUDIT.md` no corresponden a archivos de pruebas: `Test`, `Spec` e `IT` solo cuentan como una palabra independiente
 al final de un nombre.
+
+### Reordenación {#reranking}
+
+Un administrador puede añadir un **reordenador de búsqueda**: un plugin que lee la consulta y el texto de los primeros resultados (de forma
+predeterminada, los 50 primeros) y los coloca en un orden mejor, por ejemplo con un modelo cross-encoder. ContextIndex no trae ninguno propio; sin
+él, el orden descrito arriba se mantiene tal cual. Se elige en [Configuración → Reordenación de la búsqueda](../administration/settings#search-reranking),
+para todos los proyectos o por proyecto.
+
+Cuando un reordenador ha reordenado los resultados, junto al modo utilizado aparece un discreto distintivo <span class="ci-ui">Reordenado</span>;
+su información emergente indica el reordenador, el número de resultados y el tiempo (<span class="ci-ui" data-quote="partial">reordenó los</span>).
+La puntuación de un resultado sigue siendo la relevancia fusionada, por lo que una lista reordenada no tiene por qué estar ordenada por
+puntuación. Cuando el reordenador ha sido demasiado lento, ha fallado o ha respondido con algo no válido, la búsqueda no falla: muestra el
+orden fusionado con el distintivo <span class="ci-ui">Orden fusionado</span> y el motivo en su información emergente. Una búsqueda en
+varios proyectos solo se reordena cuando todos usan el mismo reordenador; las páginas posteriores a los resultados reordenados y las
+sugerencias de la búsqueda global nunca se reordenan.
+
+La API HTTP, MCP (`search_knowledge`) y la CLI informan de lo mismo: `reranking` con `status` (`applied`, `fallback`, `skipped`), el
+reordenador, el número de `candidates`, `durationMs` y el motivo (`reason`), y por resultado `reranked` y `rerankScore`. `contextindex search`
+añade `, reranked by …` o `, fused order (reranker …: …)` a su línea de resumen.
 
 :::warning[Resultados solo por palabras clave]
 

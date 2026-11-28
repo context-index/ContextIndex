@@ -38,7 +38,9 @@ solo approvati, solo con commit) non sono disponibili qui.
 ```
 
 - La prima riga: il numero **totale** di corrispondenze (non solo quelle stampate), la modalità **utilizzata** e il tempo in
-  millisecondi.
+  millisecondi. Quando è selezionato un plugin di riordinamento della ricerca, termina con `, reranked by <name>` oppure, se questa volta il
+  riordinatore non è stato usato, con `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). Vedi
+  [Riordinamento](../user-guide/search#reranking).
 - Ogni risultato: `[score] project:source/path:start-end  (matched by) title`, seguito da un massimo di **sei righe** dell'estratto, con un rientro
   di quattro spazi. `source` è il nome della cartella sorgente, `start-end` l'intervallo di righe dell'estratto. «Corrispondenza tramite» è `keyword`,
   `semantic` o `hybrid` quando entrambe le modalità hanno trovato il passaggio.

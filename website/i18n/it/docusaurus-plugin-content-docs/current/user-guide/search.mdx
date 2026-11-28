@@ -72,6 +72,7 @@ le evidenze della Chat IA:
 5. **I file di test** perdono una parte del loro punteggio quando la query nomina un simbolo definito in un file sorgente ([vedi sotto](#definitions-before-tests)).
 6. **Un risultato per file**: il passaggio migliore rappresenta l'intero file (<span class="ci-ui">+… altre corrispondenze in questo documento</span>) e
    i passaggi identici presenti in più progetti diventano un unico risultato quando *Unisci passaggi identici* è attivo.
+7. **Riordinamento** (solo con un plugin di riordinamento): un riordinatore può riordinare i primi risultati ([vedi sotto](#reranking)).
 
 Il **punteggio** mostrato su un risultato è relativo: il risultato migliore della ricerca ha `1.000`, gli altri una frazione di quel valore. Serve a ordinare i risultati
 di una singola ricerca e non è confrontabile tra ricerche diverse. Il badge della modalità di un risultato indica come è stato trovato: <span class="ci-ui">Parole chiave</span>,
@@ -104,6 +105,24 @@ I file di test vengono riconosciuti dal percorso, secondo le convenzioni dei lin
 
 Nomi come `Latest.cs`, `Contest.java` o `AUDIT.md` non indicano file di test: `Test`, `Spec` e `IT` contano solo come parole a sé stanti
 alla fine del nome.
+
+### Riordinamento {#reranking}
+
+Un amministratore può aggiungere un **riordinatore della ricerca**: un plugin che legge la query e il testo dei primi risultati (per impostazione
+predefinita i primi 50) e li mette in un ordine migliore, per esempio con un modello cross-encoder. ContextIndex non ne include uno proprio; senza un
+riordinatore l'ordine descritto sopra resta invariato. Si sceglie in [Impostazioni → Riordinamento della ricerca](../administration/settings#search-reranking),
+per tutti i progetti o per singolo progetto.
+
+Quando un riordinatore ha riordinato i risultati, accanto alla modalità usata compare un discreto badge <span class="ci-ui">Riordinato</span>; il suo
+tooltip indica il riordinatore, il numero di risultati e il tempo (<span class="ci-ui" data-quote="partial">ha riordinato i primi</span>). Il
+punteggio di un risultato resta la rilevanza fusa, quindi un elenco riordinato non è necessariamente ordinato per punteggio. Quando il riordinatore è
+stato troppo lento, non è riuscito o ha risposto con qualcosa di non valido, la ricerca non fallisce: mostra l'ordine fuso con il badge
+<span class="ci-ui">Ordine fuso</span> e il motivo nel suo tooltip. Una ricerca su più progetti viene riordinata solo se tutti usano lo stesso
+riordinatore; le pagine successive ai risultati riordinati e i suggerimenti della ricerca globale non vengono mai riordinati.
+
+L'API HTTP, MCP (`search_knowledge`) e la CLI riportano le stesse informazioni: `reranking` con `status` (`applied`, `fallback`, `skipped`), il
+riordinatore, il numero di `candidates`, `durationMs` e il `reason`, e per ogni risultato `reranked` e `rerankScore`. `contextindex search`
+aggiunge `, reranked by …` o `, fused order (reranker …: …)` alla sua riga di riepilogo.
 
 :::warning[Risultati solo per parole chiave]
 

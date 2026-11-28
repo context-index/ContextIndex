@@ -178,6 +178,9 @@ Die Antwort (gekürzt):
   `true`.
 - Weitere Filter: `kind` (Dokumentarten, wiederholbar), `branch`, `pathPrefix`, `approvedOnly`, `committedOnly`, `includeLinked`,
   `collapseDuplicates`.
+- Solange für die Projekte ein Such-Reranker-Plugin ausgewählt ist, meldet `reranking`, ob es die vorderen Ergebnisse neu geordnet hat (`status`
+  `applied`, `fallback` oder `skipped`, mit `reranker`, `name`, `candidates`, `durationMs` und `reason`); neu geordnete Ergebnisse tragen
+  `reranked` und `rerankScore`. Siehe [Neuordnung](../user-guide/search#reranking).
 
 ### Ein Dokument lesen {#example-document}
 

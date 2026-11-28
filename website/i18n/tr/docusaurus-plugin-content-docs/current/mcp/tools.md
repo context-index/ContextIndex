@@ -151,8 +151,10 @@ yöneticilerin sistem ayarlarıdır (bkz. [Ayarlar](../administration/settings.m
 
 > Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even
 > when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line
-> numbers and a citation; failedProjects lists projects whose database could not be searched (partial result). Use get_document for
-> full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).
+> numbers and a citation; failedProjects lists projects whose database could not be searched (partial result); reranking (present when a
+> search reranker is configured) tells whether it re-ordered the leading results (status applied, fallback or skipped; reranked results
+> carry reranked and rerankScore). Use get_document for full text. Queries may be in any language supported by the embedding model (e.g.
+> English, German, French, Italian).
 
 | Bağımsız değişken | Tür | Varsayılan | Kurallar |
 |---|---|---|---|
@@ -171,13 +173,16 @@ yöneticilerin sistem ayarlarıdır (bkz. [Ayarlar](../administration/settings.m
 
 **Sonuç.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` veya `failed`, `error`),
-`failedProjects[]` (`projectId`, `reason`) ve `partial`.
+`failedProjects[]` (`projectId`, `reason`), `partial` ve yalnızca projeler için bir arama yeniden sıralayıcısı seçiliyken `reranking`
+(`status`: `applied`, `fallback` veya `skipped`; `reranker`, `name`, `candidates`, `durationMs`, `reason`; bkz.
+[Yeniden sıralama](../user-guide/search#reranking)).
 
 Her sonuç: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` veya
 `shared-postgresql`), `source`, `path`, `title`, `kind`, `headingPath`, `startLine`, `endLine`, `excerpt` (en fazla 8 satır),
 `excerptStartLine`, `excerptEndLine`, `score`, `matchedBy` (`keyword`, `semantic` veya ikisi için `hybrid`), `branch`, `commit`,
 `uncommitted`, `scope`, `otherMatchesInDocument`, `citation`, `alsoFoundIn[]` (`projectId`, `source`, `path`, `startLine`,
-`documentId`). `relatedEntities[]`: `key`, `kind`, `name`, `projectId`, `documentId`, `location` (`path:line`), `relations`.
+`documentId`) ve bir yeniden sıralayıcı onu yeniden sıraladıktan sonra `reranked` (`true`) ile `rerankScore` (yeniden sıralayıcının puanı;
+`score` birleştirilmiş alaka değeri olarak kalır). `relatedEntities[]`: `key`, `kind`, `name`, `projectId`, `documentId`, `location` (`path:line`), `relations`.
 
 ```json
 {
