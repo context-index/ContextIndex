@@ -91,6 +91,32 @@ wird hier gezählt (Tokens, Zeit, Bewertungen), ohne ihren Text.</span>
 Aufrufe werden dem Benutzer zugerechnet, dem der API-Schlüssel gehört oder der den OAuth-Client autorisiert hat. Ohne Aufrufe im Zeitraum steht in den Tabellen
 <span class="ci-ui">Keine Daten.</span>
 
+## Der Tab Tokens {#the-tokens-tab}
+
+<Screenshot
+  name="my-usage/tokens"
+  pending
+  alt="Der Tab Tokens: Aufrufe, zurückgegebene Tokens, die Schätzung ohne den Index, gesparte Tokens, die Tokens pro Tag und die Tabelle nach Kanal"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'channels'},
+  ]}
+/>
+
+<span class="ci-ui">Deine eigenen Suchen, MCP-Tool-Aufrufe, Chat-Antworten und API-Abfragen: der Kontext, den sie zurückgegeben haben, und die Tokens, die du ohne den Index gelesen hättest.</span>
+
+Der Tab zeigt die [Token-Analyse](./token-analytics) deiner eigenen Aufrufe:
+
+1. <span class="ci-ui">Aufrufe</span>, <span class="ci-ui">Zurückgegebene Tokens</span>, <span class="ci-ui">Ohne den Index (geschätzt)</span>
+   und <span class="ci-ui">Gesparte Tokens (geschätzt)</span>.
+2. <span class="ci-ui">Tokens pro Tag</span>.
+3. <span class="ci-ui">Nach Kanal</span>.
+
+[Wie Tokens gezählt werden](./token-analytics#how-tokens-are-counted) erklärt die Schätzungen. Die Token-Analyse zählt ganze UTC-Tage,
+deshalb zeigen die Voreinstellungen <span class="ci-ui">1 Std.</span> und <span class="ci-ui">24 Std.</span> den heutigen Tag. Hat ein
+Administrator die Erfassung ausgeschaltet, sagt der Tab das; deine früheren Zahlen bleiben.
+
 ## Zeitraum {#time-range}
 
 <Screenshot

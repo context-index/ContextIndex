@@ -1345,4 +1345,39 @@ Grössere Dateien werden übersprungen und gemeldet (nie stillschweigend); Binä
   <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>Wann der Benutzer die nicht-kommerzielle Nutzung bestätigt hat.</value></data>
   <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>Mit refresh=true wird zuerst der Status der Cloud (ihr entfernter Release-Schalter) abgerufen. Solange ContextIndex:Commerce:Enabled aus ist, wird nur enabled=false zurückgegeben und keine Anfrage gestellt.</value></data>
   <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>nonCommercial muss true sein und termsVersion die Version der angezeigten Lizenzbedingungen. Die Lizenz verlängert sich automatisch alle 30 Tage, solange dieser Server online ist; offline nimmt das Plugin nach ihrem Ablauf keine neue Arbeit mehr auf, seine Daten bleiben erhalten.</value></data>
+  <data name="AI_chat_answers_9ede34e3" xml:space="preserve"><value>KI-Chat-Antworten</value></data>
+  <data name="A_browser_session_calling_624476d3" xml:space="preserve"><value>Eine Browser-Sitzung, die die API aufruft</value></data>
+  <data name="An_API_key_da0b3c48" xml:space="preserve"><value>Ein API-Schlüssel</value></data>
+  <data name="An_MCP_client_without_5276702c" xml:space="preserve"><value>Ein MCP-Client ohne eigene Anmeldedaten (lokaler stdio-Server)</value></data>
+  <data name="An_OAuth_client_16fe5c25" xml:space="preserve"><value>Ein OAuth-Client</value></data>
+  <data name="At_most_100000_rows_c9d827c6" xml:space="preserve"><value>Höchstens 100000 Zeilen. Gleicher Zeitraum und gleiche Filter wie die Zusammenfassung. Auditiert (token-analytics.exported).</value></data>
+  <data name="Audited_token_analytics_deleted_4962901e" xml:space="preserve"><value>Auditiert (token-analytics.deleted) mit der Zahl der entfernten Einträge und Tageszeilen.</value></data>
+  <data name="Daily_totals_f46f41c3" xml:space="preserve"><value>Tagessummen</value></data>
+  <data name="Delete_the_raw_records_dd4dd761" xml:space="preserve"><value>Die einzelnen Einträge und die Tagessummen eines Zeitraums löschen (from und to, yyyy-MM-dd, beide einschliesslich) oder ohne Zeitraum alles.</value></data>
+  <data name="Export_the_raw_records_ca8df24c" xml:space="preserve"><value>Die einzelnen Einträge (kind=records, Standard) oder die Tagessummen (kind=daily) eines Zeitraums als CSV (Standard) oder JSON exportieren.</value></data>
+  <data name="First_UTC_day_yyyy_84edc7fd" xml:space="preserve"><value>Erster UTC-Tag (yyyy-MM-dd, einschliesslich), zusammen mit to.</value></data>
+  <data name="HTTP_API_calls_8bc0d4a6" xml:space="preserve"><value>Aufrufe der HTTP-API</value></data>
+  <data name="Last_UTC_day_yyyy_ec62cced" xml:space="preserve"><value>Letzter UTC-Tag (yyyy-MM-dd, einschliesslich), zusammen mit from.</value></data>
+  <data name="MCP_tool_calls_d1ce1880" xml:space="preserve"><value>MCP-Tool-Aufrufe</value></data>
+  <data name="Not_signed_in_491fc91c" xml:space="preserve"><value>Nicht angemeldet</value></data>
+  <data name="Only_the_calls_about_5eaaca69" xml:space="preserve"><value>Nur die Aufrufe zu diesem einen Projekt.</value></data>
+  <data name="Only_the_calls_of_5610445e" xml:space="preserve"><value>Nur die Aufrufe dieses Clients: die ID des API-Schlüssels, die ID des OAuth-Clients oder der Name des MCP-Clients.</value></data>
+  <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Nur die Aufrufe dieses Kanals.</value></data>
+  <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Nur die Aufrufe dieser Art von Client.</value></data>
+  <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Nur die Aufrufe dieses Benutzers (lokale Benutzer-ID).</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Zeitraum, der heute endet (UTC-Tage), oder stattdessen from und to angeben.</value></data>
+  <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Einzelne Einträge</value></data>
+  <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Suchen in der Web-Oberfläche</value></data>
+  <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Seit der Installation</value></data>
+  <data name="Since_the_oldest_day_297498eb" xml:space="preserve"><value>Seit dem ältesten Tag mit Daten</value></data>
+  <data name="The_AI_chat_5649332b" xml:space="preserve"><value>Der KI-Chat</value></data>
+  <data name="The_CLI_in_local_faab8a07" xml:space="preserve"><value>Die CLI im lokalen Modus</value></data>
+  <data name="The_daily_totals_kept_9e96885b" xml:space="preserve"><value>Die Tagessummen (bleiben, bis sie gelöscht werden)</value></data>
+  <data name="The_raw_records_one_0b9fb18c" xml:space="preserve"><value>Die einzelnen Einträge (eine Zeile pro Aufruf; für die Aufbewahrung der einzelnen Einträge gespeichert)</value></data>
+  <data name="The_token_analytics_of_427c9a3b" xml:space="preserve"><value>Die Token-Analyse eines Zeitraums: Aufrufe, zurückgegebene Tokens, die geschätzten Tokens ohne den Index und die gesparten Tokens, pro Tag und Kanal.</value></data>
+  <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>Die Web-Oberfläche</value></data>
+  <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Was exportiert wird.</value></data>
+  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Deine eigene Token-Nutzung eines Zeitraums: Aufrufe, zurückgegebene Tokens, die geschätzten Tokens ohne den Index und die gesparten Tokens, pro Tag und Kanal.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range ist 7d, 30d (Standard), 90d, 365d oder all; oder gib from und to an (yyyy-MM-dd, UTC-Tage, beide einschliesslich). Filter: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (ID des API-Schlüssels, ID des OAuth-Clients oder Name des MCP-Clients), channel (ui, api, mcp, chat). Nur Zahlen: Es werden keine Anfrage, keine Passage und kein Dateiname gespeichert.</value></data>
+  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range ist 7d, 30d (Standard), 90d, 365d oder all; oder gib from und to an (yyyy-MM-dd, UTC-Tage, beide einschliesslich); projectId beschränkt sie auf ein Projekt. Gezählt werden nur deine eigenen Aufrufe. Nur Zahlen: Es werden keine Anfrage, keine Passage und kein Dateiname gespeichert.</value></data>
 </root>

@@ -6854,4 +6854,77 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} deneme sunmuyor.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Deneme kullanılamıyor.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>ContextIndex Cloud ({0}) ile bağlantı yok. Bu işlem internet bağlantısı gerektirir: bu sunucuyu internete bağlayın ve yeniden deneyin.</value></data>
+  <data name="NavTokenAnalytics" xml:space="preserve"><value>Token analizi</value></data>
+  <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Dizinin yapay zekâ istemcilerine ne kadar bağlam döndürdüğü ve bu istemcilerin dizin olmadan kaç token okuyacağı. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
+  <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Çağrılar</value></data>
+  <data name="TokenAnalyticsCallsHint" xml:space="preserve"><value>Bağlam döndüren aramalar, MCP araç çağrıları, sohbet yanıtları ve API okumaları ({0} sonuç).</value></data>
+  <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Döndürülen token</value></data>
+  <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Dizinin döndürdüğü bağlam. {1} çağrının {0} tanesi tahminidir (karakter / 4).</value></data>
+  <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Dizin olmadan (tahmini)</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Bir istemcinin bunun yerine okuyacağı, isabetlerin dosyalarının tamamı (ihtiyatlı tahmin, yöntem sürümü {0}).</value></data>
+  <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Tasarruf edilen token (tahmini)</value></data>
+  <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>Tahminin {0} kadarı; tahmini olan {1} çağrı üzerinden karşılaştırılır.</value></data>
+  <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Günlük token</value></data>
+  <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>Bu dönemde hiçbir çağrı bağlam döndürmedi.</value></data>
+  <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Kanala göre</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Token'lar bu sunucuda sayılır: sohbet yanıtları sohbet modelinin token sayısıyla, diğer her şey karakter / 4 olarak (bir tahmin, çünkü yapay zekâ istemcinizin modeline ait bir tokenizer çevrimdışı kullanılamaz). Dizin olmadan yapılan tahmin, döndürülen metin parçalarının geldiği dosyaların tamamını her birini bir kez sayar; bu dosyaların aranması sayılmaz.</value></data>
+  <data name="TokenChannelUi" xml:space="preserve"><value>Web arayüzü</value></data>
+  <data name="TokenChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="TokenChannelChat" xml:space="preserve"><value>Yapay zekâ sohbeti</value></data>
+  <data name="TokenAnalyticsExport" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="TokenAnalyticsExportRecordsCsv" xml:space="preserve"><value>Ham kayıtlar (CSV)</value></data>
+  <data name="TokenAnalyticsExportRecordsJson" xml:space="preserve"><value>Ham kayıtlar (JSON)</value></data>
+  <data name="TokenAnalyticsExportRecordsHint" xml:space="preserve"><value>Dönemin ve filtrelerin her çağrısı için bir satır (denetlenir).</value></data>
+  <data name="TokenAnalyticsExportDailyCsv" xml:space="preserve"><value>Günlük toplamlar (CSV)</value></data>
+  <data name="TokenAnalyticsExportDailyJson" xml:space="preserve"><value>Günlük toplamlar (JSON)</value></data>
+  <data name="TokenAnalyticsExportDailyHint" xml:space="preserve"><value>Her gün ve kanal, işlem, proje, kullanıcı ve istemci birleşimi için bir satır (denetlenir).</value></data>
+  <data name="TokenAnalyticsOffTitle" xml:space="preserve"><value>Toplama kapalı</value></data>
+  <data name="TokenAnalyticsOffText" xml:space="preserve"><value>Yeni çağrı kaydedilmez. Daha önce toplanan veriler siz silene kadar kalır.</value></data>
+  <data name="TokenAnalyticsOpenSettings" xml:space="preserve"><value>Ayarları aç</value></data>
+  <data name="TokenAnalyticsAllChannels" xml:space="preserve"><value>Tüm kanallar</value></data>
+  <data name="TokenAnalyticsClientKind" xml:space="preserve"><value>İstemci</value></data>
+  <data name="TokenAnalyticsAllClients" xml:space="preserve"><value>Tüm istemciler</value></data>
+  <data name="TokenClientApiKey" xml:space="preserve"><value>API anahtarı</value></data>
+  <data name="TokenClientOAuth" xml:space="preserve"><value>OAuth istemcisi</value></data>
+  <data name="TokenClientMcp" xml:space="preserve"><value>MCP istemcisi (yerel)</value></data>
+  <data name="TokenClientUi" xml:space="preserve"><value>Web arayüzü</value></data>
+  <data name="TokenClientChat" xml:space="preserve"><value>Yapay zekâ sohbeti</value></data>
+  <data name="TokenClientSession" xml:space="preserve"><value>Tarayıcı oturumu (API)</value></data>
+  <data name="TokenClientLocal" xml:space="preserve"><value>CLI (yerel)</value></data>
+  <data name="TokenClientAnonymous" xml:space="preserve"><value>Oturum açılmamış</value></data>
+  <data name="TokenAnalyticsPeriod" xml:space="preserve"><value>{0} ile {1} arası (UTC günleri). Veriler {2} tarihinden beri var; ham kayıtlar {3, plural, one {# gün} other {# gün}}, günlük toplamlar siz silene kadar saklanır.</value></data>
+  <data name="TokenAnalyticsPeriodEmpty" xml:space="preserve"><value>{0} ile {1} arası (UTC günleri). Henüz hiçbir şey toplanmadı.</value></data>
+  <data name="TokenAnalyticsCollection" xml:space="preserve"><value>Toplama</value></data>
+  <data name="TokenAnalyticsCollectionHint" xml:space="preserve"><value>Bu sunucu başladığından beri ölçülen ek yük. Çağrılar bellekte bir kuyruğa alınır ve istek yolunun dışında toplu olarak yazılır.</value></data>
+  <data name="TokenAnalyticsRecorded" xml:space="preserve"><value>Kaydedilen çağrılar</value></data>
+  <data name="TokenAnalyticsWritten" xml:space="preserve"><value>Yazılan kayıtlar</value></data>
+  <data name="TokenAnalyticsWrittenHint" xml:space="preserve"><value>{0} toplu yazmada; {1} bekliyor.</value></data>
+  <data name="TokenAnalyticsDropped" xml:space="preserve"><value>Atılan kayıtlar</value></data>
+  <data name="TokenAnalyticsPerCall" xml:space="preserve"><value>Çağrı başına maliyet</value></data>
+  <data name="TokenAnalyticsMicroseconds" xml:space="preserve"><value>{0} µs</value></data>
+  <data name="TokenAnalyticsPerCallHint" xml:space="preserve"><value>Bir çağrının sayılarını kaydetmek için harcadığı ortalama süre.</value></data>
+  <data name="TokenAnalyticsPerBatch" xml:space="preserve"><value>Toplu yazma başına süre</value></data>
+  <data name="TokenAnalyticsPerBatchHint" xml:space="preserve"><value>Tek bir veritabanı yazmasının ortalama süresi (istek yolunun dışında).</value></data>
+  <data name="TokenAnalyticsStoredTitle" xml:space="preserve"><value>Neler saklanır</value></data>
+  <data name="TokenAnalyticsStoredIntro" xml:space="preserve"><value>Bağlam döndüren her arama, MCP araç çağrısı, sohbet yanıtı ve API çağrısı için yalnızca sayılardan oluşan bir kayıt:</value></data>
+  <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Ne zaman: zaman ve UTC günü.</value></data>
+  <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Kim: proje kimliği (çağrı tek bir projeyle ilgiliyse), kullanıcı kimliği, istemci türü ve kimliği (API anahtarı kimliği, OAuth istemci kimliği veya MCP istemcisinin adı).</value></data>
+  <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>Ne: kanal ve işlem (arama modu, MCP aracının adı, API rota şablonu veya 'answer').</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Sayılar: döndürülen token'lar ve nasıl sayıldıkları, dizin olmadan tahmini token'lar ile yöntemi ve sürümü, sonuç sayısı ve süre.</value></data>
+  <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Asla: sorgu, soru, yanıt, metin parçası, dosya adı veya yol.</value></data>
+  <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Ham kayıtlar {0, plural, one {# gün} other {# gün}} sonra silinir (Ayarlar); günlük toplamları bir yönetici silene kadar kalır.</value></data>
+  <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Token analizini sil</value></data>
+  <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>{0} ile {1} arasındaki ham kayıtları ve günlük toplamları siler. Bu işlem geri alınamaz.</value></data>
+  <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Kurulumdan bu yana toplanan tüm ham kayıtları ve tüm günlük toplamları siler. Bu işlem geri alınamaz.</value></data>
+  <data name="TokenAnalyticsDeleteAll" xml:space="preserve"><value>Yalnızca seçilen dönemi değil, her şeyi sil</value></data>
+  <data name="TokenAnalyticsDeleted" xml:space="preserve"><value>{0} kayıt ve {1} günlük toplam silindi.</value></data>
+  <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Token analizi topla</value></data>
+  <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Her arama, MCP araç çağrısı, sohbet yanıtı ve API okuması için sayılar: döndürülen token'lar, dizin olmadan tahmin, sonuçlar, süre, proje, kullanıcı ve istemci. Asla sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
+  <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Token analizi ham kayıtları (gün)</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 gün (varsayılan 90). Günlük toplamlar siz silene kadar kalır.</value></data>
+  <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Token analizini aç</value></data>
+  <data name="MyUsageTokens" xml:space="preserve"><value>Token</value></data>
+  <data name="MyUsageTokensHint" xml:space="preserve"><value>Kendi aramalarınız, MCP araç çağrılarınız, sohbet yanıtlarınız ve API okumalarınız: döndürdükleri bağlam ve dizin olmadan okuyacağınız token'lar.</value></data>
+  <data name="MyUsageTokensOff" xml:space="preserve"><value>Bir yönetici token analizini kapattı: yeni çağrı kaydedilmez.</value></data>
 </root>

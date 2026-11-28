@@ -6854,4 +6854,77 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} bietet keine Testphase an.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Testphasen sind nicht verfügbar.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Keine Verbindung zur ContextIndex Cloud {0}. Dafür braucht es eine Internetverbindung: Verbinde diesen Server mit dem Internet und versuche es erneut.</value></data>
+  <data name="NavTokenAnalytics" xml:space="preserve"><value>Token-Analyse</value></data>
+  <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Wie viel Kontext der Index an KI-Clients zurückgegeben hat und wie viele Tokens sie ohne ihn gelesen hätten. Nur Zahlen: Es werden keine Anfrage, keine Passage und kein Dateiname gespeichert.</value></data>
+  <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Aufrufe</value></data>
+  <data name="TokenAnalyticsCallsHint" xml:space="preserve"><value>Suchen, MCP-Tool-Aufrufe, Chat-Antworten und API-Abfragen, die Kontext zurückgegeben haben ({0} Ergebnisse).</value></data>
+  <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Zurückgegebene Tokens</value></data>
+  <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Kontext, den der Index zurückgegeben hat. {0} von {1} Aufrufen sind geschätzt (Zeichen / 4).</value></data>
+  <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Ohne den Index (geschätzt)</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Die ganzen Dateien der Treffer, die ein Client stattdessen gelesen hätte (vorsichtige Schätzung, Methodenversion {0}).</value></data>
+  <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Gesparte Tokens (geschätzt)</value></data>
+  <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} der Schätzung, verglichen über die {1} Aufrufe, die eine haben.</value></data>
+  <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Tokens pro Tag</value></data>
+  <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>In diesem Zeitraum hat kein Aufruf Kontext zurückgegeben.</value></data>
+  <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Nach Kanal</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Tokens werden auf diesem Server gezählt: Chat-Antworten mit der Tokenzahl des Chat-Modells, alles andere als Zeichen / 4 (eine Schätzung, weil offline kein Tokenizer des Modells deines KI-Clients verfügbar ist). Die Schätzung ohne den Index zählt die ganzen Dateien, aus denen die zurückgegebenen Passagen stammen, jede einmal; die Suche nach ihnen wird nicht gezählt.</value></data>
+  <data name="TokenChannelUi" xml:space="preserve"><value>Web-Oberfläche</value></data>
+  <data name="TokenChannelApi" xml:space="preserve"><value>HTTP-API</value></data>
+  <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="TokenChannelChat" xml:space="preserve"><value>KI-Chat</value></data>
+  <data name="TokenAnalyticsExport" xml:space="preserve"><value>Exportieren</value></data>
+  <data name="TokenAnalyticsExportRecordsCsv" xml:space="preserve"><value>Einzelne Einträge (CSV)</value></data>
+  <data name="TokenAnalyticsExportRecordsJson" xml:space="preserve"><value>Einzelne Einträge (JSON)</value></data>
+  <data name="TokenAnalyticsExportRecordsHint" xml:space="preserve"><value>Eine Zeile pro Aufruf des Zeitraums und der Filter (auditiert).</value></data>
+  <data name="TokenAnalyticsExportDailyCsv" xml:space="preserve"><value>Tagessummen (CSV)</value></data>
+  <data name="TokenAnalyticsExportDailyJson" xml:space="preserve"><value>Tagessummen (JSON)</value></data>
+  <data name="TokenAnalyticsExportDailyHint" xml:space="preserve"><value>Eine Zeile pro Tag und Kombination aus Kanal, Vorgang, Projekt, Benutzer und Client (auditiert).</value></data>
+  <data name="TokenAnalyticsOffTitle" xml:space="preserve"><value>Die Erfassung ist aus</value></data>
+  <data name="TokenAnalyticsOffText" xml:space="preserve"><value>Es werden keine neuen Aufrufe erfasst. Die bisher erfassten Daten bleiben, bis du sie löschst.</value></data>
+  <data name="TokenAnalyticsOpenSettings" xml:space="preserve"><value>Einstellungen öffnen</value></data>
+  <data name="TokenAnalyticsAllChannels" xml:space="preserve"><value>Alle Kanäle</value></data>
+  <data name="TokenAnalyticsClientKind" xml:space="preserve"><value>Client</value></data>
+  <data name="TokenAnalyticsAllClients" xml:space="preserve"><value>Alle Clients</value></data>
+  <data name="TokenClientApiKey" xml:space="preserve"><value>API-Schlüssel</value></data>
+  <data name="TokenClientOAuth" xml:space="preserve"><value>OAuth-Client</value></data>
+  <data name="TokenClientMcp" xml:space="preserve"><value>MCP-Client (lokal)</value></data>
+  <data name="TokenClientUi" xml:space="preserve"><value>Web-Oberfläche</value></data>
+  <data name="TokenClientChat" xml:space="preserve"><value>KI-Chat</value></data>
+  <data name="TokenClientSession" xml:space="preserve"><value>Browser-Sitzung (API)</value></data>
+  <data name="TokenClientLocal" xml:space="preserve"><value>CLI (lokal)</value></data>
+  <data name="TokenClientAnonymous" xml:space="preserve"><value>Nicht angemeldet</value></data>
+  <data name="TokenAnalyticsPeriod" xml:space="preserve"><value>Vom {0} bis {1} (UTC-Tage). Daten seit {2}; einzelne Einträge werden {3, plural, one {# Tag} other {# Tage}} aufbewahrt, die Tagessummen, bis du sie löschst.</value></data>
+  <data name="TokenAnalyticsPeriodEmpty" xml:space="preserve"><value>Vom {0} bis {1} (UTC-Tage). Es wurde noch nichts erfasst.</value></data>
+  <data name="TokenAnalyticsCollection" xml:space="preserve"><value>Erfassung</value></data>
+  <data name="TokenAnalyticsCollectionHint" xml:space="preserve"><value>Gemessener Aufwand seit dem Start dieses Servers. Aufrufe werden im Speicher gesammelt und ausserhalb der Anfrage in Stapeln geschrieben.</value></data>
+  <data name="TokenAnalyticsRecorded" xml:space="preserve"><value>Erfasste Aufrufe</value></data>
+  <data name="TokenAnalyticsWritten" xml:space="preserve"><value>Geschriebene Einträge</value></data>
+  <data name="TokenAnalyticsWrittenHint" xml:space="preserve"><value>In {0} Stapeln; {1} warten.</value></data>
+  <data name="TokenAnalyticsDropped" xml:space="preserve"><value>Verworfene Einträge</value></data>
+  <data name="TokenAnalyticsPerCall" xml:space="preserve"><value>Aufwand pro Aufruf</value></data>
+  <data name="TokenAnalyticsMicroseconds" xml:space="preserve"><value>{0} µs</value></data>
+  <data name="TokenAnalyticsPerCallHint" xml:space="preserve"><value>Mittlere Zeit, die ein Aufruf für das Erfassen seiner Zahlen braucht.</value></data>
+  <data name="TokenAnalyticsPerBatch" xml:space="preserve"><value>Zeit pro Stapel</value></data>
+  <data name="TokenAnalyticsPerBatchHint" xml:space="preserve"><value>Mittlere Zeit eines Datenbank-Schreibvorgangs (ausserhalb der Anfrage).</value></data>
+  <data name="TokenAnalyticsStoredTitle" xml:space="preserve"><value>Was gespeichert wird</value></data>
+  <data name="TokenAnalyticsStoredIntro" xml:space="preserve"><value>Ein Eintrag pro Suche, MCP-Tool-Aufruf, Chat-Antwort und API-Aufruf, der Kontext zurückgegeben hat, nur mit Zahlen:</value></data>
+  <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Wann: der Zeitpunkt und sein UTC-Tag.</value></data>
+  <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Wer: die Projekt-ID (wenn der Aufruf ein einzelnes Projekt betraf), die Benutzer-ID, die Art des Clients und seine ID (ID des API-Schlüssels, ID des OAuth-Clients oder der Name des MCP-Clients).</value></data>
+  <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>Was: der Kanal und der Vorgang (der Suchmodus, der Name des MCP-Tools, die Routenvorlage der API oder 'answer').</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Zahlen: die zurückgegebenen Tokens und wie sie gezählt wurden, die geschätzten Tokens ohne den Index mit Methode und Version, die Zahl der Ergebnisse und die Dauer.</value></data>
+  <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Nie: eine Anfrage, eine Frage, eine Antwort, eine Passage, ein Dateiname oder ein Pfad.</value></data>
+  <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Einzelne Einträge werden nach {0, plural, one {# Tag} other {# Tagen}} gelöscht (Einstellungen); ihre Tagessummen bleiben, bis ein Administrator sie löscht.</value></data>
+  <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Token-Analyse löschen</value></data>
+  <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Löscht die einzelnen Einträge und die Tagessummen vom {0} bis {1}. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Löscht alle einzelnen Einträge und alle Tagessummen seit der Installation. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="TokenAnalyticsDeleteAll" xml:space="preserve"><value>Alles löschen, nicht nur den gewählten Zeitraum</value></data>
+  <data name="TokenAnalyticsDeleted" xml:space="preserve"><value>{0} Einträge und {1} Tagessummen gelöscht.</value></data>
+  <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Token-Analyse erfassen</value></data>
+  <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Zahlen pro Suche, MCP-Tool-Aufruf, Chat-Antwort und API-Abfrage: zurückgegebene Tokens, die Schätzung ohne den Index, Ergebnisse, Dauer, Projekt, Benutzer und Client. Nie eine Anfrage, eine Passage oder ein Dateiname.</value></data>
+  <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Einzelne Einträge der Token-Analyse (Tage)</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 Tage (Standard 90). Die Tagessummen bleiben, bis du sie löschst.</value></data>
+  <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Token-Analyse öffnen</value></data>
+  <data name="MyUsageTokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="MyUsageTokensHint" xml:space="preserve"><value>Deine eigenen Suchen, MCP-Tool-Aufrufe, Chat-Antworten und API-Abfragen: der Kontext, den sie zurückgegeben haben, und die Tokens, die du ohne den Index gelesen hättest.</value></data>
+  <data name="MyUsageTokensOff" xml:space="preserve"><value>Ein Administrator hat die Token-Analyse ausgeschaltet: Es werden keine neuen Aufrufe erfasst.</value></data>
 </root>

@@ -1345,4 +1345,39 @@ I file più grandi vengono ignorati e riportati (mai in silenzio); i file binari
   <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>Quando l'utente ha confermato l'uso non commerciale.</value></data>
   <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>Con refresh=true viene prima recuperato lo stato del cloud (il suo interruttore di rilascio remoto). Finché ContextIndex:Commerce:Enabled è disattivato, viene restituito solo enabled=false e non viene effettuata alcuna richiesta.</value></data>
   <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>nonCommercial deve essere true e termsVersion la versione delle condizioni di licenza mostrate. La licenza si rinnova automaticamente ogni 30 giorni finché questo server è online; offline, alla scadenza il plugin smette di svolgere nuovo lavoro, i suoi dati restano.</value></data>
+  <data name="AI_chat_answers_9ede34e3" xml:space="preserve"><value>Risposte della chat IA</value></data>
+  <data name="A_browser_session_calling_624476d3" xml:space="preserve"><value>Una sessione del browser che chiama l'API</value></data>
+  <data name="An_API_key_da0b3c48" xml:space="preserve"><value>Una chiave API</value></data>
+  <data name="An_MCP_client_without_5276702c" xml:space="preserve"><value>Un client MCP senza credenziali proprie (server stdio locale)</value></data>
+  <data name="An_OAuth_client_16fe5c25" xml:space="preserve"><value>Un client OAuth</value></data>
+  <data name="At_most_100000_rows_c9d827c6" xml:space="preserve"><value>Al massimo 100000 righe. Stesso periodo e stessi filtri del riepilogo. Registrato nell'audit (token-analytics.exported).</value></data>
+  <data name="Audited_token_analytics_deleted_4962901e" xml:space="preserve"><value>Registrato nell'audit (token-analytics.deleted) con il numero di record e di righe giornaliere eliminati.</value></data>
+  <data name="Daily_totals_f46f41c3" xml:space="preserve"><value>Totali giornalieri</value></data>
+  <data name="Delete_the_raw_records_dd4dd761" xml:space="preserve"><value>Eliminare i record grezzi e i totali giornalieri di un periodo (from e to, yyyy-MM-dd, entrambi inclusi), oppure tutto senza periodo.</value></data>
+  <data name="Export_the_raw_records_ca8df24c" xml:space="preserve"><value>Esportare i record grezzi (kind=records, predefinito) o i totali giornalieri (kind=daily) di un periodo in CSV (predefinito) o JSON.</value></data>
+  <data name="First_UTC_day_yyyy_84edc7fd" xml:space="preserve"><value>Primo giorno UTC (yyyy-MM-dd, incluso), insieme a to.</value></data>
+  <data name="HTTP_API_calls_8bc0d4a6" xml:space="preserve"><value>Chiamate all'API HTTP</value></data>
+  <data name="Last_UTC_day_yyyy_ec62cced" xml:space="preserve"><value>Ultimo giorno UTC (yyyy-MM-dd, incluso), insieme a from.</value></data>
+  <data name="MCP_tool_calls_d1ce1880" xml:space="preserve"><value>Chiamate agli strumenti MCP</value></data>
+  <data name="Not_signed_in_491fc91c" xml:space="preserve"><value>Senza accesso</value></data>
+  <data name="Only_the_calls_about_5eaaca69" xml:space="preserve"><value>Solo le chiamate relative a questo unico progetto.</value></data>
+  <data name="Only_the_calls_of_5610445e" xml:space="preserve"><value>Solo le chiamate di questo client: l'id della chiave API, l'id del client OAuth o il nome del client MCP.</value></data>
+  <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Solo le chiamate di questo canale.</value></data>
+  <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Solo le chiamate di questo tipo di client.</value></data>
+  <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Solo le chiamate di questo utente (id utente locale).</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Periodo che termina oggi (giorni UTC), oppure indica from e to.</value></data>
+  <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Record grezzi</value></data>
+  <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Ricerche nell'interfaccia web</value></data>
+  <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Dall'installazione</value></data>
+  <data name="Since_the_oldest_day_297498eb" xml:space="preserve"><value>Dal giorno più vecchio con dati</value></data>
+  <data name="The_AI_chat_5649332b" xml:space="preserve"><value>La chat IA</value></data>
+  <data name="The_CLI_in_local_faab8a07" xml:space="preserve"><value>La CLI in modalità locale</value></data>
+  <data name="The_daily_totals_kept_9e96885b" xml:space="preserve"><value>I totali giornalieri (conservati fino all'eliminazione)</value></data>
+  <data name="The_raw_records_one_0b9fb18c" xml:space="preserve"><value>I record grezzi (una riga per chiamata; conservati per il periodo di conservazione dei record grezzi)</value></data>
+  <data name="The_token_analytics_of_427c9a3b" xml:space="preserve"><value>L'analisi dei token di un periodo: chiamate, token restituiti, token stimati senza l'indice e token risparmiati, per giorno e canale.</value></data>
+  <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>L'interfaccia web</value></data>
+  <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Cosa esportare.</value></data>
+  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Il tuo utilizzo dei token in un periodo: chiamate, token restituiti, token stimati senza l'indice e token risparmiati, per giorno e canale.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range è 7d, 30d (predefinito), 90d, 365d o all; oppure indica from e to (yyyy-MM-dd, giorni UTC, entrambi inclusi). Filtri: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (id della chiave API, id del client OAuth o nome del client MCP), channel (ui, api, mcp, chat). Solo conteggi: non viene salvata nessuna query, nessun passaggio né nome di file.</value></data>
+  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range è 7d, 30d (predefinito), 90d, 365d o all; oppure indica from e to (yyyy-MM-dd, giorni UTC, entrambi inclusi); projectId lo limita a un solo progetto. Vengono contate solo le tue chiamate. Solo conteggi: non viene salvata nessuna query, nessun passaggio né nome di file.</value></data>
 </root>

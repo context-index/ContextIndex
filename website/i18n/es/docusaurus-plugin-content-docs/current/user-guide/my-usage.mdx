@@ -91,6 +91,32 @@ Si no hay preguntas en el intervalo: <span class="ci-ui">No hay uso del chat en 
 Las llamadas se contabilizan para el usuario propietario de la clave de API o que autorizó al cliente OAuth. Si no hay llamadas en el intervalo, las tablas muestran
 <span class="ci-ui">No hay datos.</span>
 
+## La pestaña Tokens {#the-tokens-tab}
+
+<Screenshot
+  name="my-usage/tokens"
+  pending
+  alt="La pestaña Tokens: llamadas, tokens devueltos, la estimación sin el índice, tokens ahorrados, los tokens por día y la tabla por canal"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'channels'},
+  ]}
+/>
+
+<span class="ci-ui">Sus propias búsquedas, llamadas a herramientas MCP, respuestas del chat y lecturas de la API: el contexto que devolvieron y los tokens que habría leído sin el índice.</span>
+
+La pestaña muestra la [analítica de tokens](./token-analytics) de sus propias llamadas:
+
+1. <span class="ci-ui">Llamadas</span>, <span class="ci-ui">Tokens devueltos</span>, <span class="ci-ui">Sin el índice (estimación)</span>
+   y <span class="ci-ui">Tokens ahorrados (estimación)</span>.
+2. <span class="ci-ui">Tokens por día</span>.
+3. <span class="ci-ui">Por canal</span>.
+
+[Cómo se cuentan los tokens](./token-analytics#how-tokens-are-counted) explica las estimaciones. La analítica de tokens cuenta días
+UTC completos, por lo que los intervalos predefinidos <span class="ci-ui">1 h</span> y <span class="ci-ui">24 h</span> muestran el día
+de hoy. Cuando un administrador desactivó la recopilación, la pestaña lo indica; sus cifras anteriores se conservan.
+
 ## Intervalo de tiempo {#time-range}
 
 <Screenshot

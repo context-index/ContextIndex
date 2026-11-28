@@ -1345,4 +1345,39 @@
   <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>وقت تأكيد المستخدم للاستخدام غير التجاري.</value></data>
   <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>مع refresh=true تُجلب حالة السحابة أولًا (مفتاح الإطلاق البعيد الخاص بها). وما دام ContextIndex:Commerce:Enabled متوقفًا، لا يُعاد إلا enabled=false ولا يُرسَل أي طلب.</value></data>
   <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>يجب أن تكون قيمة nonCommercial هي true، وأن تكون termsVersion إصدار شروط الترخيص التي عُرضت. يتجدد الترخيص تلقائيًا كل 30 يومًا ما دام هذا الخادم متصلًا بالإنترنت؛ ودون اتصال يتوقف المكوّن الإضافي عن العمل الجديد عند انتهاء صلاحية الترخيص، وتبقى بياناته.</value></data>
+  <data name="AI_chat_answers_9ede34e3" xml:space="preserve"><value>إجابات محادثة الذكاء الاصطناعي</value></data>
+  <data name="A_browser_session_calling_624476d3" xml:space="preserve"><value>جلسة متصفح تستدعي API</value></data>
+  <data name="An_API_key_da0b3c48" xml:space="preserve"><value>مفتاح API</value></data>
+  <data name="An_MCP_client_without_5276702c" xml:space="preserve"><value>عميل MCP دون بيانات اعتماد خاصة به (خادم stdio المحلي)</value></data>
+  <data name="An_OAuth_client_16fe5c25" xml:space="preserve"><value>عميل OAuth</value></data>
+  <data name="At_most_100000_rows_c9d827c6" xml:space="preserve"><value>100000 صف على الأكثر. الفترة وعوامل التصفية نفسها كما في الملخص. يُسجَّل في سجل التدقيق (token-analytics.exported).</value></data>
+  <data name="Audited_token_analytics_deleted_4962901e" xml:space="preserve"><value>يُسجَّل في سجل التدقيق (token-analytics.deleted) مع عدد السجلات والصفوف اليومية المحذوفة.</value></data>
+  <data name="Daily_totals_f46f41c3" xml:space="preserve"><value>المجاميع اليومية</value></data>
+  <data name="Delete_the_raw_records_dd4dd761" xml:space="preserve"><value>حذف السجلات الخام والمجاميع اليومية لفترة ما (from وto بالصيغة yyyy-MM-dd، وكلاهما مشمول)، أو حذف كل شيء عند عدم تحديد فترة.</value></data>
+  <data name="Export_the_raw_records_ca8df24c" xml:space="preserve"><value>تصدير السجلات الخام (kind=records، الافتراضي) أو المجاميع اليومية (kind=daily) لفترة ما بتنسيق CSV (الافتراضي) أو JSON.</value></data>
+  <data name="First_UTC_day_yyyy_84edc7fd" xml:space="preserve"><value>أول يوم بتوقيت UTC (yyyy-MM-dd، مشمول)، مع to.</value></data>
+  <data name="HTTP_API_calls_8bc0d4a6" xml:space="preserve"><value>استدعاءات HTTP API</value></data>
+  <data name="Last_UTC_day_yyyy_ec62cced" xml:space="preserve"><value>آخر يوم بتوقيت UTC (yyyy-MM-dd، مشمول)، مع from.</value></data>
+  <data name="MCP_tool_calls_d1ce1880" xml:space="preserve"><value>استدعاءات أدوات MCP</value></data>
+  <data name="Not_signed_in_491fc91c" xml:space="preserve"><value>دون تسجيل دخول</value></data>
+  <data name="Only_the_calls_about_5eaaca69" xml:space="preserve"><value>الاستدعاءات التي تخص هذا المشروع وحده فقط.</value></data>
+  <data name="Only_the_calls_of_5610445e" xml:space="preserve"><value>استدعاءات هذا العميل فقط: معرّف مفتاح API أو معرّف عميل OAuth أو اسم عميل MCP.</value></data>
+  <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>استدعاءات هذه القناة فقط.</value></data>
+  <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>استدعاءات هذا النوع من العملاء فقط.</value></data>
+  <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>استدعاءات هذا المستخدم فقط (معرّف المستخدم المحلي).</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>فترة تنتهي اليوم (أيام بتوقيت UTC)، أو مرّر from وto بدلًا من ذلك.</value></data>
+  <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>السجلات الخام</value></data>
+  <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>عمليات البحث في واجهة الويب</value></data>
+  <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>منذ التثبيت</value></data>
+  <data name="Since_the_oldest_day_297498eb" xml:space="preserve"><value>منذ أقدم يوم تتوفر له بيانات</value></data>
+  <data name="The_AI_chat_5649332b" xml:space="preserve"><value>محادثة الذكاء الاصطناعي</value></data>
+  <data name="The_CLI_in_local_faab8a07" xml:space="preserve"><value>سطر الأوامر في الوضع المحلي</value></data>
+  <data name="The_daily_totals_kept_9e96885b" xml:space="preserve"><value>المجاميع اليومية (تُحفظ إلى أن تُحذف)</value></data>
+  <data name="The_raw_records_one_0b9fb18c" xml:space="preserve"><value>السجلات الخام (صف لكل استدعاء؛ تُحفظ طوال مدة الاحتفاظ بالسجلات الخام)</value></data>
+  <data name="The_token_analytics_of_427c9a3b" xml:space="preserve"><value>تحليلات الوحدات النصية لفترة ما: الاستدعاءات، والوحدات النصية المُعادة، والوحدات النصية المقدّرة دون الفهرس، والوحدات النصية الموفَّرة، لكل يوم وقناة.</value></data>
+  <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>واجهة الويب</value></data>
+  <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>ما الذي يُصدَّر.</value></data>
+  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>استخدامك أنت للوحدات النصية في فترة ما: الاستدعاءات، والوحدات النصية المُعادة، والوحدات النصية المقدّرة دون الفهرس، والوحدات النصية الموفَّرة، لكل يوم وقناة.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>قيمة range هي 7d أو 30d (الافتراضي) أو 90d أو 365d أو all؛ أو حدّد from وto (yyyy-MM-dd، أيام بتوقيت UTC، وكلاهما مشمول). عوامل التصفية: projectId وuserId وclientKind (api-key وoauth وmcp-client وui وchat وsession وlocal وanonymous) وclientId (معرّف مفتاح API أو معرّف عميل OAuth أو اسم عميل MCP) وchannel (ui وapi وmcp وchat). أعداد فقط: لا يُخزَّن أي استعلام أو مقطع أو اسم ملف.</value></data>
+  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>قيمة range هي 7d أو 30d (الافتراضي) أو 90d أو 365d أو all؛ أو حدّد from وto (yyyy-MM-dd، أيام بتوقيت UTC، وكلاهما مشمول)؛ ويحصر projectId النتائج في مشروع واحد. لا تُحتسب إلا استدعاءاتك أنت. أعداد فقط: لا يُخزَّن أي استعلام أو مقطع أو اسم ملف.</value></data>
 </root>
