@@ -75,6 +75,7 @@ public sealed partial class DocsPartC
         await CapturePluginsAsync(page, variant);
         await CaptureUpdatesAsync(page, variant);
         await CaptureUsageStatisticsAsync(page, variant);
+        await CapturePluginUiAsync(page, variant);
     }
 
     // ------------------------------------------------------------------ Integrations & MCP (/developers)

@@ -5,6 +5,9 @@
 @* The plugins' items in the top bar (extension point ui-contributions, kind top-bar): "Label value" in the style of the resource indicator,
    with the plugin's detail as tooltip and accessible name, refreshed every 15 seconds while the tab is visible; an item links to the plugin
    page it names. Nothing is rendered without an item; an item whose plugin fails or shows no figure now is left out (never an error here). *@
+@if (items.Count > 0)
+{
+<span class="ci-plugin-topbar-items" data-ui-id="layout.top-bar.plugin-items" data-testid="plugin-top-bar-items">
 @foreach (var item in items)
 {
     var figure = item.Figure;
@@ -25,6 +28,8 @@
             <span class="ci-sysind-text" aria-hidden="true"><span class="ci-sysind-metric">@figure.Label <b>@figure.Value</b></span></span>
         </span>
     }
+}
+</span>
 }
 
 @code {

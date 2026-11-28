@@ -175,3 +175,5 @@
 .ci-plugin-tone-error b, .ci-plugin-stat.ci-plugin-tone-error .ci-stat-value { color: var(--ci-error-text); }
 .ci-plugin-tone-info b, .ci-plugin-stat.ci-plugin-tone-info .ci-stat-value { color: var(--ci-info-text); }
 a.ci-plugin-topbar { text-decoration: none; }
+/* The items stay flex children of the top bar's status cluster (the wrapper only carries the UI id). */
+.ci-plugin-topbar-items { display: contents; }
