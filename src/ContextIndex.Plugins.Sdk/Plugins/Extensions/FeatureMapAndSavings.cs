@@ -84,6 +84,15 @@ public interface ISavingsReportProvider : IPluginExtension
 {
     /// <summary>The aggregates written since the last call (every few minutes; at most one call at a time).</summary>
     Task OnFactsAsync(IReadOnlyList<SavingsFact> facts, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Plugin API 1.6: the reader of the per-request token analytics records and their daily rollups (<see cref="ITokenAnalyticsReader"/>),
+    /// with filters for the period, project, user and client. The host calls it shortly after it resolves the provider (at start and after a
+    /// selection change) and may call it again with the same reader; keep the latest. Providers built for an older revision ignore it.
+    /// </summary>
+    void AttachTokenAnalytics(ITokenAnalyticsReader reader)
+    {
+    }
 }
 
 /// <summary>An aggregate of measured calls.</summary>
