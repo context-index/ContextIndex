@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 108 |
-| outdated | 2277 |
-| missing | 558 |
-| failed | 0 |
+| valid | 1014 |
+| outdated | 0 |
+| missing | 497 |
+| failed | 1432 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -68,27 +68,27 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 22 | 106 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/background` | detail | `/chat` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/composer` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 54 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/header` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/memory` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/options` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/page` | page | `/chat` | ChatPage | 90 | 731 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 71 | workspace | 0/9 | user-guide/ai-chat.mdx |
+| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 22 | 106 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/background` | detail | `/chat` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/composer` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 54 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/header` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/memory` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/options` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/page` | page | `/chat` | ChatPage | 90 | 731 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 71 | workspace | 9/9 | user-guide/ai-chat.mdx |
 | `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 0/9 |  |
-| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 23 | 109 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/scope` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/sources` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/stop` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/unseen` | detail | `/chat` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
+| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 23 | 109 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/scope` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/sources` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/stop` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
+| `chat/unseen` | detail | `/chat` | ChatPage | 56 | 437 | workspace | 9/9 | user-guide/ai-chat.mdx |
 | `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 56 | 437 | models | 9/9 | user-guide/ai-chat.mdx |
-| `chat/welcome` | page | `/chat` | ChatPage | 90 | 731 | workspace | 0/9 | user-guide/ai-chat.mdx |
+| `chat/welcome` | page | `/chat` | ChatPage | 90 | 731 | workspace | 9/9 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
 
@@ -103,8 +103,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `dark-mode/overview` | page | `/` | Home | 67 | 475 | admin | 0/18 | administration/dark-mode.mdx |
-| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 10 | 16 | admin | 0/18 | administration/dark-mode.mdx |
+| `dark-mode/overview` | page | `/` | Home | 67 | 475 | admin | 18/18 | administration/dark-mode.mdx |
+| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 10 | 16 | admin | 18/18 | administration/dark-mode.mdx |
 
 ### database
 
@@ -172,32 +172,32 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `explorer/entity` | page | `/explore/entity` | EntityPage | 78 | 484 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
-| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 59 | 360 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
-| `explorer/page` | page | `/explore` | ExplorePage | 66 | 399 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
-| `explorer/table` | page | `/explore/table` | TablePage | 67 | 420 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
+| `explorer/entity` | page | `/explore/entity` | EntityPage | 78 | 484 | workspace | 9/9 | user-guide/knowledge-explorer.mdx |
+| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 59 | 360 | workspace | 9/9 | user-guide/knowledge-explorer.mdx |
+| `explorer/page` | page | `/explore` | ExplorePage | 66 | 399 | workspace | 9/9 | user-guide/knowledge-explorer.mdx |
+| `explorer/table` | page | `/explore/table` | TablePage | 67 | 420 | workspace | 9/9 | user-guide/knowledge-explorer.mdx |
 
 ### graph
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 80 | 526 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 20 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 80 | 526 | workspace | 0/9 |  |
-| `graph/evidence` | detail |  | GraphExplorerView | 36 | 153 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/files` | page | `/graph/files` | GraphExplorerPage | 80 | 526 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 80 | 526 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/landing` | page | `/graph` | GraphExplorerPage | 80 | 526 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/mermaid` | detail |  | GraphExplorerView | 36 | 153 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 80 | 526 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/toolbar` | detail |  | GraphExplorerView | 36 | 153 | workspace | 0/9 | user-guide/graph-explorer.mdx |
+| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 80 | 526 | workspace | 9/9 | user-guide/graph-explorer.mdx |
+| `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 20 | workspace | 9/9 | user-guide/graph-explorer.mdx |
+| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 80 | 526 | workspace | 9/9 |  |
+| `graph/evidence` | detail |  | GraphExplorerView | 36 | 153 | workspace | 9/9 | user-guide/graph-explorer.mdx |
+| `graph/files` | page | `/graph/files` | GraphExplorerPage | 80 | 526 | workspace | 9/9 | user-guide/graph-explorer.mdx |
+| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 80 | 526 | workspace | 9/9 | user-guide/graph-explorer.mdx |
+| `graph/landing` | page | `/graph` | GraphExplorerPage | 80 | 526 | workspace | 9/9 | user-guide/graph-explorer.mdx |
+| `graph/mermaid` | detail |  | GraphExplorerView | 36 | 153 | workspace | 9/9 | user-guide/graph-explorer.mdx |
+| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 80 | 526 | workspace | 9/9 | user-guide/graph-explorer.mdx |
+| `graph/toolbar` | detail |  | GraphExplorerView | 36 | 153 | workspace | 9/9 | user-guide/graph-explorer.mdx |
 
 ### impact
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `impact/page` | page | `/impact` | ImpactPage | 76 | 464 | workspace | 0/9 | user-guide/impact-analysis.mdx |
-| `impact/report` | detail | `/impact?key=` | ImpactReportView | 22 | 83 | workspace | 0/9 | user-guide/impact-analysis.mdx |
+| `impact/page` | page | `/impact` | ImpactPage | 76 | 464 | workspace | 9/9 | user-guide/impact-analysis.mdx |
+| `impact/report` | detail | `/impact?key=` | ImpactReportView | 22 | 83 | workspace | 9/9 | user-guide/impact-analysis.mdx |
 
 ### indexing
 
@@ -216,20 +216,20 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `interface/collapsed` | page | `/` | Home | 67 | 475 | workspace | 0/9 | user-guide/interface.mdx |
+| `interface/collapsed` | page | `/` | Home | 67 | 475 | workspace | 9/9 | user-guide/interface.mdx |
 | `interface/dark-mode-dialog` | detail | `/` | DarkModePluginDialog | 7 | 11 | admin | 0/9 | user-guide/interface.mdx |
 | `interface/dark-mode-notice` | detail | `/` | ThemeNotice | 8 | 14 | admin | 0/9 | user-guide/interface.mdx |
-| `interface/language` | detail | `/` | LanguageSwitch | 4 | 14 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/notifications` | detail | `/` | NotificationBell | 15 | 61 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/phone` | detail | `/` | Home | 33 | 346 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/phone-menu` | detail | `/` | Home | 33 | 346 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/search` | page | `/` | Home | 67 | 475 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/shell` | page | `/` | Home | 70 | 476 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/sidenav` | detail | `/` | AppShell | 9 | 69 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/switcher` | detail | `/` | Menu | 5 | 4 | workspace | 0/9 | user-guide/interface.mdx |
+| `interface/language` | detail | `/` | LanguageSwitch | 4 | 14 | workspace | 9/9 | user-guide/interface.mdx |
+| `interface/notifications` | detail | `/` | NotificationBell | 15 | 61 | workspace | 9/9 | user-guide/interface.mdx |
+| `interface/phone` | detail | `/` | Home | 33 | 346 | workspace | 9/9 | user-guide/interface.mdx |
+| `interface/phone-menu` | detail | `/` | Home | 33 | 346 | workspace | 9/9 | user-guide/interface.mdx |
+| `interface/search` | page | `/` | Home | 67 | 475 | workspace | 9/9 | user-guide/interface.mdx |
+| `interface/shell` | page | `/` | Home | 70 | 476 | workspace | 9/9 | user-guide/interface.mdx |
+| `interface/sidenav` | detail | `/` | AppShell | 9 | 69 | workspace | 9/9 | user-guide/interface.mdx |
+| `interface/switcher` | detail | `/` | Menu | 5 | 4 | workspace | 9/9 | user-guide/interface.mdx |
 | `interface/theme-switch` | detail | `/` | ThemeToggle | 10 | 16 | admin | 0/9 | user-guide/interface.mdx |
-| `interface/topbar` | detail | `/` | TopBar | 27 | 268 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/user-menu` | detail | `/` | UserMenu | 8 | 16 | workspace | 0/9 | user-guide/interface.mdx |
+| `interface/topbar` | detail | `/` | TopBar | 27 | 268 | workspace | 9/9 | user-guide/interface.mdx |
+| `interface/user-menu` | detail | `/` | UserMenu | 8 | 16 | workspace | 9/9 | user-guide/interface.mdx |
 
 ### license
 
@@ -340,8 +340,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `overview/health` | detail | `/` | Home | 33 | 346 | workspace | 0/9 | user-guide/overview.mdx |
-| `overview/page` | page | `/` | Home | 67 | 475 | workspace | 0/9 | user-guide/overview.mdx |
+| `overview/health` | detail | `/` | Home | 33 | 346 | workspace | 9/9 | user-guide/overview.mdx |
+| `overview/page` | page | `/` | Home | 67 | 475 | workspace | 9/9 | user-guide/overview.mdx |
 
 ### plugin-ui
 
@@ -404,34 +404,34 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `projects/change-database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 118 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 118 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 84 | 723 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 14 | 57 | workspace | 0/9 | user-guide/large-files.md |
-| `projects/folder` | detail | `/projects/fastapi` | FolderEditor | 16 | 87 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/links` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/list` | page | `/projects` | ProjectListPage | 62 | 381 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 39 | 289 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 119 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/savebar` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 0/9 |  |
-| `projects/savebar-dirty` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 74 | 586 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/structure` | detail | `/projects/eshop` | ProjectStructurePanel | 10 | 35 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 119 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 87 | 800 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 87 | 800 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 31 | 252 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 17 | 89 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-indexing` | page | `/projects/new` | ProjectCreatePage | 67 | 551 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 67 | 551 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 67 | 551 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/change-database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 118 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 118 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 84 | 723 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 14 | 57 | workspace | 9/9 | user-guide/large-files.md |
+| `projects/folder` | detail | `/projects/fastapi` | FolderEditor | 16 | 87 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/links` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/list` | page | `/projects` | ProjectListPage | 62 | 381 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 39 | 289 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 119 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/savebar` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 9/9 |  |
+| `projects/savebar-dirty` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 74 | 586 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/structure` | detail | `/projects/eshop` | ProjectStructurePanel | 10 | 35 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 119 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 87 | 800 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 87 | 800 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 31 | 252 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 17 | 89 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/wizard-indexing` | page | `/projects/new` | ProjectCreatePage | 67 | 551 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 67 | 551 | workspace | 9/9 | user-guide/projects.mdx |
+| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 67 | 551 | workspace | 9/9 | user-guide/projects.mdx |
 
 ### release-notes
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 56 | 387 | admin | 0/9 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 56 | 387 | workspace | 0/9 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 56 | 387 | workspace | 9/9 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -444,13 +444,13 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `search/attachment` | page | `/documents/…` | DocumentPage | 58 | 385 | workspace | 0/9 | user-guide/attachments.md |
-| `search/document` | page | `/documents/…` | DocumentPage | 58 | 385 | workspace | 0/9 | user-guide/search.mdx |
-| `search/empty` | page | `/search` | SearchPage | 71 | 447 | workspace | 0/9 | user-guide/search.mdx |
-| `search/filters` | detail |  | SearchPage | 35 | 134 | workspace | 0/9 | user-guide/search.mdx |
-| `search/page` | page | `/search` | SearchPage | 71 | 447 | workspace | 0/9 | user-guide/search.mdx |
+| `search/attachment` | page | `/documents/…` | DocumentPage | 58 | 385 | workspace | 7/9 | user-guide/attachments.md |
+| `search/document` | page | `/documents/…` | DocumentPage | 58 | 385 | workspace | 7/9 | user-guide/search.mdx |
+| `search/empty` | page | `/search` | SearchPage | 71 | 447 | workspace | 7/9 | user-guide/search.mdx |
+| `search/filters` | detail |  | SearchPage | 35 | 134 | workspace | 7/9 | user-guide/search.mdx |
+| `search/page` | page | `/search` | SearchPage | 71 | 447 | workspace | 7/9 | user-guide/search.mdx |
 | `search/reranked` | detail |  | SearchRerankBadge | 5 | 12 | workspace | 0/9 |  |
-| `search/result` | detail |  | SearchResultCard | 4 | 4 | workspace | 0/9 | user-guide/search.mdx |
+| `search/result` | detail |  | SearchResultCard | 4 | 4 | workspace | 7/9 | user-guide/search.mdx |
 
 ### search-quality
 
@@ -479,22 +479,22 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `setup/administrator` | detail | `/account/setup` | Setup | 25 | 204 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/administrator-create` | detail | `/account/setup` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/administrator-token` | detail | `/account/setup` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/central-administrator` | detail | `/account/setup` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/central-database` | detail | `/account/setup` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 96 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 96 | setup | 0/9 | troubleshooting/pgvector-not-available.mdx |
-| `setup/database-sqlite` | detail | `/account/setup` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/email` | page | `/account/setup/email` | SetupEmail | 29 | 202 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/page` | page | `/account/setup` | Setup | 28 | 178 | setup | 0/9 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
-| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 30 | 199 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/token` | detail | `/account/setup` | Setup | 22 | 172 | setup | 0/9 | getting-started/first-run-setup.mdx |
-| `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 36 | setup | 0/9 | getting-started/first-run-setup.mdx |
+| `setup/administrator` | detail | `/account/setup` | Setup | 25 | 204 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/administrator-create` | detail | `/account/setup` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/administrator-token` | detail | `/account/setup` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/central-administrator` | detail | `/account/setup` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/central-database` | detail | `/account/setup` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 96 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 96 | setup | 9/9 | troubleshooting/pgvector-not-available.mdx |
+| `setup/database-sqlite` | detail | `/account/setup` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/email` | page | `/account/setup/email` | SetupEmail | 29 | 202 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/page` | page | `/account/setup` | Setup | 28 | 178 | setup | 9/9 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
+| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 30 | 199 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/token` | detail | `/account/setup` | Setup | 22 | 172 | setup | 9/9 | getting-started/first-run-setup.mdx |
+| `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 36 | setup | 9/9 | getting-started/first-run-setup.mdx |
 
 ### sign-in
 
@@ -527,7 +527,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `support/page` | page | `/support` | SupportPage | 55 | 360 | workspace | 0/9 | user-guide/support.mdx |
+| `support/page` | page | `/support` | SupportPage | 55 | 360 | workspace | 9/9 | user-guide/support.mdx |
 
 ### system-monitor
 
@@ -557,11 +557,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `troubleshooting/checks-auth-failed` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 96 | troubleshooting | 0/9 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 96 | troubleshooting | 0/9 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 96 | troubleshooting | 0/9 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | troubleshooting | 0/9 | troubleshooting/gpu-not-used.mdx |
-| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 68 | 514 | troubleshooting | 0/9 | troubleshooting/sign-in-problems.mdx |
+| `troubleshooting/checks-auth-failed` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 96 | troubleshooting | 9/9 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 96 | troubleshooting | 9/9 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 96 | troubleshooting | 9/9 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | troubleshooting | 9/9 | troubleshooting/gpu-not-used.mdx |
+| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 68 | 514 | troubleshooting | 9/9 | troubleshooting/sign-in-problems.mdx |
 
 ### updates
 
@@ -908,167 +908,117 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `api-access/create` | all | outdated | changed: code, style, text, data, capture |
-| `api-access/list` | all | outdated | changed: code, style, text, data, capture |
-| `api-access/page` | all | outdated | changed: code, style, text, data, capture |
-| `api-access/secret` | all | outdated | changed: code, style, text, data, capture |
-| `api-analytics/charts` | all | outdated | changed: code, style, data, capture |
-| `api-analytics/custom-range` | all | outdated | changed: code, style, text, data, capture |
-| `api-analytics/filters` | all | outdated | changed: code, style, text, data, capture |
-| `api-analytics/groups` | all | outdated | changed: code, style, data, capture |
-| `api-analytics/page` | all | outdated | changed: code, style, text, data, capture |
-| `api-analytics/totals` | all | outdated | changed: code, style, data, capture |
-| `api-docs/page` | all | outdated | changed: code, style, data, capture |
-| `audit/failures` | all | outdated | changed: code, style, text, data |
-| `audit/page` | all | outdated | changed: code, style, text, data |
-| `chat-analytics/by-model` | all | outdated | changed: code, style, data, capture |
-| `chat-analytics/by-user` | all | outdated | changed: code, style, text, data, capture |
-| `chat-analytics/page` | all | outdated | changed: code, style, text, data, capture |
-| `chat-analytics/totals` | all | outdated | changed: code, style, data, capture |
-| `chat/answer` | all | outdated | changed: code, style, text, data, capture |
-| `chat/background` | all | outdated | changed: code, style, text, data, capture |
-| `chat/composer` | all | outdated | changed: code, style, text, data, capture |
-| `chat/consent` | all | outdated | changed: code, style, text, data, capture |
-| `chat/header` | all | outdated | changed: code, style, text, data, capture |
-| `chat/memory` | all | outdated | changed: code, style, text, data, capture |
-| `chat/model-issue` | all | outdated | changed: code, style, text, data, capture |
-| `chat/options` | all | outdated | changed: code, style, text, data, capture |
-| `chat/page` | all | outdated | changed: code, style, text, data, capture |
-| `chat/picker` | all | outdated | changed: code, style, text, data, capture |
-| `chat/picker-busy` | all | outdated | changed: code, style, text, data, capture |
+| `api-access/create` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-access/list` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-access/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-access/secret` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-analytics/charts` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-analytics/custom-range` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-analytics/filters` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-analytics/groups` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-analytics/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-analytics/totals` | all | failed | last generation failed: generator exited with -532462766 |
+| `api-docs/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `audit/failures` | all | failed | last generation failed: generator exited with -532462766 |
+| `audit/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `chat-analytics/by-model` | all | failed | last generation failed: generator exited with -532462766 |
+| `chat-analytics/by-user` | all | failed | last generation failed: generator exited with -532462766 |
+| `chat-analytics/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `chat-analytics/totals` | all | failed | last generation failed: generator exited with -532462766 |
 | `chat/picker-vision` | all | missing | not generated yet |
-| `chat/queued` | all | outdated | changed: code, style, text, data, capture |
-| `chat/scope` | all | outdated | changed: code, style, text, data, capture |
-| `chat/sidebar` | all | outdated | changed: code, style, text, data, capture |
-| `chat/sources` | all | outdated | changed: code, style, text, data, capture |
-| `chat/stop` | all | outdated | changed: code, style, text, data, capture |
-| `chat/think-hint` | all | outdated | changed: code, style, text, data, capture |
-| `chat/unseen` | all | outdated | changed: code, style, text, data, capture |
-| `chat/welcome` | all | outdated | changed: code, style, text, data, capture |
-| `dark-mode/overview` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
-| `dark-mode/theme-switch` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
-| `database-connections/checks` | all | outdated | changed: code, style, text, data |
-| `database-connections/form` | all | outdated | changed: code, style, text, data |
-| `database-connections/page` | all | outdated | changed: code, style, text, data |
-| `database-connections/project-databases` | all | outdated | changed: code, style, text, data |
-| `database-connections/usage` | all | outdated | changed: code, style, data |
-| `database/page` | all | outdated | changed: code, style, text, data |
-| `database/postgres-selected` | all | outdated | changed: code, style, text, data |
-| `deployment/central-brand` | all | outdated | changed: code, style, text, data |
-| `deployment/central-policy` | all | outdated | changed: code, style, text, data |
-| `deployment/central-system` | all | outdated | changed: code, style, text, data |
-| `developers/credentials` | all | outdated | changed: code, style, text, data, capture |
-| `developers/http-api` | all | outdated | changed: code, style, text, data, capture |
-| `developers/local` | all | outdated | changed: code, style, text, data, capture |
-| `developers/page` | all | outdated | changed: code, style, text, data, capture |
-| `developers/remote` | all | outdated | changed: code, style, text, data, capture |
-| `diagnostics/page` | all | outdated | changed: code, style, text, data |
-| `embeddings/catalog-compatibility` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/change-model` | all | outdated | changed: code, style, data, capture |
-| `embeddings/downloading` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/hardware` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/hf-check-incompatible` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/hf-check-ok` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/hf-installed` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/hf-search` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/license` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/live-usage` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/model-card` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/page` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/profile-editor` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/profiles` | all | outdated | changed: code, style, text, data, capture |
-| `embeddings/projects` | all | outdated | changed: code, style, data, capture |
-| `embeddings/use-model` | all | outdated | changed: code, style, text, data, capture |
-| `explorer/entity` | all | outdated | changed: code, style, text, data, capture |
-| `explorer/hierarchy` | all | outdated | changed: code, style, text, data, capture |
-| `explorer/page` | all | outdated | changed: code, style, text, data, capture |
-| `explorer/table` | all | outdated | changed: code, style, text, data, capture |
-| `graph/architecture` | all | outdated | changed: code, style, text, data, capture |
-| `graph/canvas-toolbar` | all | outdated | changed: code, style, text, data, capture |
-| `graph/cross-project` | all | outdated | changed: code, style, text, data, capture |
-| `graph/evidence` | all | outdated | changed: code, style, text, data, capture |
-| `graph/files` | all | outdated | changed: code, style, text, data, capture |
-| `graph/knowledge` | all | outdated | changed: code, style, text, data, capture |
-| `graph/landing` | all | outdated | changed: code, style, text, data, capture |
-| `graph/mermaid` | all | outdated | changed: code, style, text, data, capture |
-| `graph/table` | all | outdated | changed: code, style, text, data, capture |
-| `graph/toolbar` | all | outdated | changed: code, style, text, data, capture |
-| `impact/page` | all | outdated | changed: code, style, text, data, capture |
-| `impact/report` | all | outdated | changed: code, style, data, capture |
-| `indexing/all-running` | all | outdated | changed: code, style, text, data, capture |
-| `indexing/diagnostics` | all | outdated | changed: code, style, text, data, capture |
-| `indexing/now` | all | outdated | changed: code, style, text, data, capture |
-| `indexing/page` | all | outdated | changed: code, style, text, data, capture |
-| `indexing/run` | all | outdated | changed: code, style, text, data, capture |
-| `indexing/run-filters` | all | outdated | changed: code, style, text, data, capture |
-| `indexing/run-log` | all | outdated | changed: code, style, text, data, capture |
-| `indexing/runs` | all | outdated | changed: code, style, data, capture |
-| `interface/collapsed` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/checks` | all | failed | last generation failed: generator exited with -532462766 |
+| `database-connections/form` | all | failed | last generation failed: generator exited with -532462766 |
+| `database-connections/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `database-connections/project-databases` | all | failed | last generation failed: generator exited with -532462766 |
+| `database-connections/usage` | all | failed | last generation failed: generator exited with -532462766 |
+| `database/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `database/postgres-selected` | all | failed | last generation failed: generator exited with -532462766 |
+| `deployment/central-brand` | all | failed | last generation failed: generator exited with -532462766 |
+| `deployment/central-policy` | all | failed | last generation failed: generator exited with -532462766 |
+| `deployment/central-system` | all | failed | last generation failed: generator exited with -532462766 |
+| `developers/credentials` | all | failed | last generation failed: generator exited with -532462766 |
+| `developers/http-api` | all | failed | last generation failed: generator exited with -532462766 |
+| `developers/local` | all | failed | last generation failed: generator exited with -532462766 |
+| `developers/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `developers/remote` | all | failed | last generation failed: generator exited with -532462766 |
+| `diagnostics/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/catalog-compatibility` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/change-model` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/downloading` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/hardware` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/hf-check-incompatible` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/hf-check-ok` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/hf-installed` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/hf-search` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/license` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/live-usage` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/model-card` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/profile-editor` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/profiles` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/projects` | all | failed | last generation failed: generator exited with -532462766 |
+| `embeddings/use-model` | all | failed | last generation failed: generator exited with -532462766 |
+| `indexing/all-running` | all | failed | last generation failed: generator exited with -532462766 |
+| `indexing/diagnostics` | all | failed | last generation failed: generator exited with -532462766 |
+| `indexing/now` | all | failed | last generation failed: generator exited with -532462766 |
+| `indexing/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `indexing/run` | all | failed | last generation failed: generator exited with -532462766 |
+| `indexing/run-filters` | all | failed | last generation failed: generator exited with -532462766 |
+| `indexing/run-log` | all | failed | last generation failed: generator exited with -532462766 |
+| `indexing/runs` | all | failed | last generation failed: generator exited with -532462766 |
 | `interface/dark-mode-dialog` | all | missing | not generated yet |
 | `interface/dark-mode-notice` | all | missing | not generated yet |
-| `interface/language` | all | outdated | changed: code, style, text, data, capture |
-| `interface/notifications` | all | outdated | changed: code, style, text, data, capture |
-| `interface/phone` | all | outdated | changed: code, style, text, data, capture |
-| `interface/phone-menu` | all | outdated | changed: code, style, text, data, capture |
-| `interface/search` | all | outdated | changed: code, style, text, data, capture |
-| `interface/shell` | all | outdated | changed: code, style, text, data, capture |
-| `interface/sidenav` | all | outdated | changed: code, style, text, data, capture |
-| `interface/switcher` | all | outdated | changed: code, style, data, capture |
 | `interface/theme-switch` | all | missing | not generated yet |
-| `interface/topbar` | all | outdated | changed: code, style, text, data, capture |
-| `interface/user-menu` | all | outdated | changed: code, style, text, data, capture |
 | `license/page` | all | missing | not generated yet |
-| `logs/delete-dialog` | all | outdated | changed: code, style, text, data, capture |
-| `logs/email-dialog` | all | outdated | changed: code, style, text, data, capture |
-| `logs/entry` | all | outdated | changed: code, style, text, data |
-| `logs/filters` | all | outdated | changed: code, style, text, data, capture |
-| `logs/page` | all | outdated | changed: code, style, text, data, capture |
-| `logs/security` | all | outdated | changed: code, style, text, data, capture |
-| `mcp-analytics/breakdowns` | all | outdated | changed: code, style, text, data, capture |
-| `mcp-analytics/filters` | all | outdated | changed: code, style, text, data, capture |
-| `mcp-analytics/page` | all | outdated | changed: code, style, text, data, capture |
-| `mcp-analytics/sessions` | all | outdated | changed: code, style, text, data, capture |
-| `mcp-analytics/tools` | all | outdated | changed: code, style, data, capture |
-| `mcp-analytics/totals` | all | outdated | changed: code, style, data, capture |
-| `model-performance/page` | all | outdated | changed: code, style, text, data, capture |
-| `monitoring-settings/maintenance` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/page` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/retention` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/thresholds` | all | outdated | changed: code, style, text, data |
-| `my-notifications/matrix` | all | outdated | changed: code, style, text, data, capture |
-| `my-notifications/page` | all | outdated | changed: code, style, text, data, capture |
-| `my-notifications/quiet-hours` | all | outdated | changed: code, style, data, capture |
-| `my-notifications/targets` | all | outdated | changed: code, style, text, data, capture |
-| `my-usage/mcp` | all | outdated | changed: code, style, text, data, capture |
-| `my-usage/page` | all | outdated | changed: code, style, text, data, capture |
-| `my-usage/range` | all | outdated | changed: code, style, text, data, capture |
+| `logs/delete-dialog` | all | failed | last generation failed: generator exited with -532462766 |
+| `logs/email-dialog` | all | failed | last generation failed: generator exited with -532462766 |
+| `logs/entry` | all | failed | last generation failed: generator exited with -532462766 |
+| `logs/filters` | all | failed | last generation failed: generator exited with -532462766 |
+| `logs/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `logs/security` | all | failed | last generation failed: generator exited with -532462766 |
+| `mcp-analytics/breakdowns` | all | failed | last generation failed: generator exited with -532462766 |
+| `mcp-analytics/filters` | all | failed | last generation failed: generator exited with -532462766 |
+| `mcp-analytics/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `mcp-analytics/sessions` | all | failed | last generation failed: generator exited with -532462766 |
+| `mcp-analytics/tools` | all | failed | last generation failed: generator exited with -532462766 |
+| `mcp-analytics/totals` | all | failed | last generation failed: generator exited with -532462766 |
+| `model-performance/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `monitoring-settings/maintenance` | all | failed | last generation failed: generator exited with -532462766 |
+| `monitoring-settings/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `monitoring-settings/retention` | all | failed | last generation failed: generator exited with -532462766 |
+| `monitoring-settings/thresholds` | all | failed | last generation failed: generator exited with -532462766 |
+| `my-notifications/matrix` | all | failed | last generation failed: generator exited with -532462766 |
+| `my-notifications/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `my-notifications/quiet-hours` | all | failed | last generation failed: generator exited with -532462766 |
+| `my-notifications/targets` | all | failed | last generation failed: generator exited with -532462766 |
+| `my-usage/mcp` | all | failed | last generation failed: generator exited with -532462766 |
+| `my-usage/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `my-usage/range` | all | failed | last generation failed: generator exited with -532462766 |
 | `my-usage/tokens` | all | missing | not generated yet |
-| `notifications/channel-rules` | all | outdated | changed: code, style, text, data |
-| `notifications/delivery` | all | outdated | changed: code, style, text, data |
-| `notifications/email` | all | outdated | changed: code, style, text, data |
-| `notifications/email-layout` | all | outdated | changed: code, style, data, capture |
-| `notifications/log` | all | outdated | changed: code, style, text, data |
-| `notifications/page` | all | outdated | changed: code, style, text, data |
-| `notifications/telegram` | all | outdated | changed: code, style, text, data |
-| `notifications/types` | all | outdated | changed: code, style, text, data |
-| `notifications/webhook-editor` | all | outdated | changed: code, style, text, data |
-| `notifications/webhooks` | all | outdated | changed: code, style, text, data |
-| `oauth-clients/connection` | all | outdated | changed: code, style, text, data, capture |
-| `oauth-clients/consent` | all | outdated | changed: code, style, text, data, capture |
-| `oauth-clients/consent-dynamic` | all | outdated | changed: code, style, text, data, capture |
-| `oauth-clients/form` | all | outdated | changed: code, style, text, data, capture |
-| `oauth-clients/list` | all | outdated | changed: code, style, text, data, capture |
-| `oauth-clients/page` | all | outdated | changed: code, style, text, data, capture |
-| `observability/export` | all | outdated | changed: code, style, text, data, capture |
-| `observability/log-store` | all | outdated | changed: code, style, text, data, capture |
-| `observability/metrics` | all | outdated | changed: code, style, text, data, capture |
-| `observability/page` | all | outdated | changed: code, style, text, data, capture |
-| `observability/status-failing` | all | outdated | changed: code, style, text, data, capture |
-| `operations/health` | all | outdated | changed: code, style, text, data, capture |
-| `operations/kpis` | all | outdated | changed: code, style, text, data, capture |
-| `operations/page` | all | outdated | changed: code, style, text, data, capture |
-| `overview/health` | all | outdated | changed: code, style, text, data, capture |
-| `overview/page` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/channel-rules` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/delivery` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/email` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/email-layout` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/log` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/telegram` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/types` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/webhook-editor` | all | failed | last generation failed: generator exited with -532462766 |
+| `notifications/webhooks` | all | failed | last generation failed: generator exited with -532462766 |
+| `oauth-clients/connection` | all | failed | last generation failed: generator exited with -532462766 |
+| `oauth-clients/consent` | all | failed | last generation failed: generator exited with -532462766 |
+| `oauth-clients/consent-dynamic` | all | failed | last generation failed: generator exited with -532462766 |
+| `oauth-clients/form` | all | failed | last generation failed: generator exited with -532462766 |
+| `oauth-clients/list` | all | failed | last generation failed: generator exited with -532462766 |
+| `oauth-clients/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `observability/export` | all | failed | last generation failed: generator exited with -532462766 |
+| `observability/log-store` | all | failed | last generation failed: generator exited with -532462766 |
+| `observability/metrics` | all | failed | last generation failed: generator exited with -532462766 |
+| `observability/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `observability/status-failing` | all | failed | last generation failed: generator exited with -532462766 |
+| `operations/health` | all | failed | last generation failed: generator exited with -532462766 |
+| `operations/kpis` | all | failed | last generation failed: generator exited with -532462766 |
+| `operations/page` | all | failed | last generation failed: generator exited with -532462766 |
 | `plugin-ui/admin-list` | all | missing | not generated yet |
 | `plugin-ui/download` | all | missing | not generated yet |
 | `plugin-ui/error-card` | all | missing | not generated yet |
@@ -1081,7 +1031,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugin-ui/theme-switch` | all | missing | not generated yet |
 | `plugin-ui/top-bar` | all | missing | not generated yet |
 | `plugins/acceleration` | all | missing | not generated yet |
-| `plugins/analyzers` | all | outdated | changed: code, style, text, data, capture |
+| `plugins/analyzers` | all | failed | last generation failed: generator exited with -532462766 |
 | `plugins/approve-permissions` | all | missing | not generated yet |
 | `plugins/cloud` | all | missing | not generated yet |
 | `plugins/cloud-artifacts` | all | missing | not generated yet |
@@ -1099,125 +1049,81 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/data-quota-dialog` | all | missing | not generated yet |
 | `plugins/host-version` | all | missing | not generated yet |
 | `plugins/incompatible-dialog` | all | missing | not generated yet |
-| `plugins/install-unavailable` | all | outdated | changed: code, style, text, data, capture |
-| `plugins/languages` | all | outdated | changed: code, style, text, data, capture |
-| `plugins/loading` | all | outdated | changed: code, style, text, data, capture |
-| `plugins/page` | all | outdated | changed: code, style, text, data, capture |
+| `plugins/install-unavailable` | all | failed | last generation failed: generator exited with -532462766 |
+| `plugins/languages` | all | failed | last generation failed: generator exited with -532462766 |
+| `plugins/loading` | all | failed | last generation failed: generator exited with -532462766 |
+| `plugins/page` | all | failed | last generation failed: generator exited with -532462766 |
 | `plugins/permission-endpoint` | all | missing | not generated yet |
 | `plugins/permissions` | all | missing | not generated yet |
-| `plugins/publisher-dialog` | all | outdated | changed: code, style, text, data, capture |
-| `plugins/publishers` | all | outdated | changed: code, style, text, data, capture |
+| `plugins/publisher-dialog` | all | failed | last generation failed: generator exited with -532462766 |
+| `plugins/publishers` | all | failed | last generation failed: generator exited with -532462766 |
 | `plugins/vector-search-comparison` | all | missing | not generated yet |
 | `plugins/vector-search-offer` | all | missing | not generated yet |
-| `profile/recovery-codes` | all | outdated | changed: code, style, text, data, capture |
-| `profile/security` | all | outdated | changed: code, style, text, data, capture |
-| `projects/change-database` | all | outdated | changed: code, style, text, data, capture |
-| `projects/database` | all | outdated | changed: code, style, text, data, capture |
-| `projects/detail` | all | outdated | changed: code, style, text, data, capture |
-| `projects/file-limits` | all | missing | not generated yet |
-| `projects/folder` | all | outdated | changed: code, style, text, data, capture |
-| `projects/links` | all | outdated | changed: code, style, text, data, capture |
-| `projects/list` | all | outdated | changed: code, style, text, data, capture |
-| `projects/quality` | all | outdated | changed: code, style, text, data, capture |
-| `projects/range-custom` | all | outdated | changed: code, style, text, data, capture |
-| `projects/savebar` | all | outdated | changed: code, style, text, data, capture |
-| `projects/savebar-dirty` | all | outdated | changed: code, style, text, data, capture |
-| `projects/statistics` | all | outdated | changed: code, style, text, data, capture |
-| `projects/structure` | all | outdated | changed: code, style, text, data, capture |
-| `projects/usage` | all | outdated | changed: code, style, text, data, capture |
-| `projects/wizard-details` | all | outdated | changed: code, style, text, data, capture |
-| `projects/wizard-errors` | all | outdated | changed: code, style, text, data, capture |
-| `projects/wizard-filetypes` | all | outdated | changed: code, style, text, data, capture |
-| `projects/wizard-folder` | all | outdated | changed: code, style, text, data, capture |
-| `projects/wizard-indexing` | all | outdated | changed: code, style, text, data, capture |
-| `projects/wizard-review` | all | outdated | changed: code, style, text, data, capture |
-| `projects/wizard-sources` | all | outdated | changed: code, style, text, data, capture |
-| `release-notes/new-for-you` | all | outdated | changed: code, style, text, data, capture |
-| `release-notes/page` | all | outdated | changed: code, style, text, data, capture |
-| `reports/page` | all | outdated | changed: code, style, text, data, capture |
-| `reports/tiles` | all | outdated | changed: code, style, text, data, capture |
-| `search-quality/kpis` | all | outdated | changed: code, style, text, data, capture |
-| `search-quality/page` | all | outdated | changed: code, style, text, data, capture |
-| `search-quality/reference` | all | outdated | changed: code, style, text, data, capture |
-| `search/attachment` | all | missing | not generated yet |
-| `search/document` | all | outdated | changed: code, style, text, data, capture |
-| `search/empty` | all | outdated | changed: code, style, text, data, capture |
-| `search/filters` | all | outdated | changed: code, style, text, data, capture |
-| `search/page` | all | outdated | changed: code, style, text, data, capture |
+| `profile/recovery-codes` | all | failed | last generation failed: generator exited with -532462766 |
+| `profile/security` | all | failed | last generation failed: generator exited with -532462766 |
+| `release-notes/new-for-you` | all | failed | last generation failed: generator exited with -532462766 |
+| `reports/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `reports/tiles` | all | failed | last generation failed: generator exited with -532462766 |
+| `search-quality/kpis` | all | failed | last generation failed: generator exited with -532462766 |
+| `search-quality/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `search-quality/reference` | all | failed | last generation failed: generator exited with -532462766 |
+| `search/attachment` | el.light, en.light | missing | not generated yet |
+| `search/document` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `search/empty` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `search/filters` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `search/page` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `search/reranked` | all | missing | not generated yet |
-| `search/result` | all | outdated | changed: code, style, data, capture |
-| `settings/file-types` | all | outdated | changed: code, style, text, data, capture |
-| `settings/graph` | all | outdated | changed: code, style, text, data, capture |
-| `settings/indexing` | all | outdated | changed: code, style, text, data, capture |
-| `settings/page` | all | outdated | changed: code, style, text, data, capture |
-| `settings/privacy` | all | outdated | changed: code, style, text, data, capture |
-| `settings/search` | all | outdated | changed: code, style, text, data, capture |
+| `search/result` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `settings/file-types` | all | failed | last generation failed: generator exited with -532462766 |
+| `settings/graph` | all | failed | last generation failed: generator exited with -532462766 |
+| `settings/indexing` | all | failed | last generation failed: generator exited with -532462766 |
+| `settings/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `settings/privacy` | all | failed | last generation failed: generator exited with -532462766 |
+| `settings/search` | all | failed | last generation failed: generator exited with -532462766 |
 | `settings/search-reranking` | all | missing | not generated yet |
 | `settings/token-analytics` | all | missing | not generated yet |
-| `settings/validation` | all | outdated | changed: code, style, text, data, capture |
-| `settings/validation-summary` | all | outdated | changed: code, style, data, capture |
-| `setup/administrator` | all | outdated | changed: code, style, text, data, capture |
-| `setup/administrator-create` | all | outdated | changed: code, style, text, data, capture |
-| `setup/administrator-token` | all | outdated | changed: code, style, text, data, capture |
-| `setup/central-administrator` | all | outdated | changed: code, style, text, data, capture |
-| `setup/central-database` | all | outdated | changed: code, style, text, data, capture |
-| `setup/checks-no-createdb` | all | outdated | changed: code, style, text, data, capture |
-| `setup/checks-no-pgvector` | all | outdated | changed: code, style, text, data, capture |
-| `setup/database-sqlite` | all | outdated | changed: code, style, text, data, capture |
-| `setup/email` | all | outdated | changed: code, style, text, data, capture |
-| `setup/page` | all | outdated | changed: code, style, text, data, capture |
-| `setup/postgres-form` | all | outdated | changed: code, style, text, data, capture |
-| `setup/postgres-invalid-name` | all | outdated | changed: code, style, text, data, capture |
-| `setup/postgres-refused` | all | outdated | changed: code, style, text, data, capture |
-| `setup/recovery-codes` | all | outdated | changed: code, style, text, data, capture |
-| `setup/token` | all | outdated | changed: code, style, text, data, capture |
-| `setup/usage-statistics-preview` | all | missing | not generated yet |
-| `sign-in-methods/page` | all | outdated | changed: code, style, text, data, capture |
-| `sign-in-methods/sms` | all | outdated | changed: code, style, text, data, capture |
-| `sign-in/forgot-password` | all | outdated | changed: code, style, text, data, capture |
-| `sign-in/page` | all | outdated | changed: code, style, text, data, capture |
-| `sign-in/recover` | all | outdated | changed: code, style, text, data, capture |
-| `sign-in/recovery-codes` | all | outdated | changed: code, style, text, data, capture |
+| `settings/validation` | all | failed | last generation failed: generator exited with -532462766 |
+| `settings/validation-summary` | all | failed | last generation failed: generator exited with -532462766 |
+| `sign-in-methods/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `sign-in-methods/sms` | all | failed | last generation failed: generator exited with -532462766 |
+| `sign-in/forgot-password` | all | failed | last generation failed: generator exited with -532462766 |
+| `sign-in/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `sign-in/recover` | all | failed | last generation failed: generator exited with -532462766 |
+| `sign-in/recovery-codes` | all | failed | last generation failed: generator exited with -532462766 |
 | `sign-in/reset-password` | all | missing | not generated yet |
 | `sign-in/sign-in-link` | all | missing | not generated yet |
 | `sign-in/sign-in-link-confirm` | all | missing | not generated yet |
-| `sign-in/two-factor` | all | outdated | changed: code, style, text, data, capture |
-| `sign-in/two-factor-setup` | all | outdated | changed: code, style, text, data, capture |
-| `sso/login` | all | outdated | changed: code, style, text, data |
-| `support/page` | all | outdated | changed: code, style, text, data, capture |
-| `system-monitor/cpu` | all | outdated | changed: code, style, data, capture |
-| `system-monitor/disks` | all | outdated | changed: code, style, data, capture |
-| `system-monitor/gpu` | all | outdated | changed: code, style, text, data, capture |
-| `system-monitor/memory` | all | outdated | changed: code, style, data, capture |
-| `system-monitor/network` | all | outdated | changed: code, style, data, capture |
-| `system-monitor/page` | all | outdated | changed: code, style, text, data, capture |
-| `system-monitor/process` | all | outdated | changed: code, style, data, capture |
-| `system-monitor/sensors` | all | outdated | changed: code, style, data, capture |
+| `sign-in/two-factor` | all | failed | last generation failed: generator exited with -532462766 |
+| `sign-in/two-factor-setup` | all | failed | last generation failed: generator exited with -532462766 |
+| `sso/login` | all | failed | last generation failed: generator exited with -532462766 |
+| `system-monitor/cpu` | all | failed | last generation failed: generator exited with -532462766 |
+| `system-monitor/disks` | all | failed | last generation failed: generator exited with -532462766 |
+| `system-monitor/gpu` | all | failed | last generation failed: generator exited with -532462766 |
+| `system-monitor/memory` | all | failed | last generation failed: generator exited with -532462766 |
+| `system-monitor/network` | all | failed | last generation failed: generator exited with -532462766 |
+| `system-monitor/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `system-monitor/process` | all | failed | last generation failed: generator exited with -532462766 |
+| `system-monitor/sensors` | all | failed | last generation failed: generator exited with -532462766 |
 | `token-analytics/by-channel` | all | missing | not generated yet |
 | `token-analytics/collection` | all | missing | not generated yet |
 | `token-analytics/delete` | all | missing | not generated yet |
 | `token-analytics/page` | all | missing | not generated yet |
 | `token-analytics/stored` | all | missing | not generated yet |
 | `token-analytics/totals` | all | missing | not generated yet |
-| `troubleshooting/checks-auth-failed` | all | outdated | changed: code, style, text, data |
-| `troubleshooting/checks-ready` | all | outdated | changed: code, style, text, data |
-| `troubleshooting/checks-refused` | all | outdated | changed: code, style, text, data |
-| `troubleshooting/gpu-off` | all | outdated | changed: code, style, data |
-| `troubleshooting/sign-in-locked` | all | outdated | changed: code, style, text, data |
 | `updates/container` | all | missing | not generated yet |
 | `updates/install` | all | missing | not generated yet |
-| `updates/page` | all | outdated | changed: code, style, text, data, capture |
-| `updates/security-release` | all | outdated | changed: code, style, text, data, capture |
-| `updates/settings` | all | outdated | changed: code, style, text, data, capture |
-| `usage-statistics/feature-usage` | all | outdated | changed: code, style, text, data, capture |
+| `updates/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `updates/security-release` | all | failed | last generation failed: generator exited with -532462766 |
+| `updates/settings` | all | failed | last generation failed: generator exited with -532462766 |
+| `usage-statistics/feature-usage` | all | failed | last generation failed: generator exited with -532462766 |
 | `usage-statistics/last-sent` | all | missing | not generated yet |
-| `usage-statistics/page` | all | outdated | changed: code, style, text, data, capture |
+| `usage-statistics/page` | all | failed | last generation failed: generator exited with -532462766 |
 | `usage-statistics/plugin-meters` | all | missing | not generated yet |
-| `usage-statistics/settings` | all | outdated | changed: code, style, text, data, capture |
-| `usage-statistics/status` | all | outdated | changed: code, style, text, data, capture |
-| `users/accounts` | all | outdated | changed: code, style, data |
-| `users/edit-user` | all | outdated | changed: code, style, text, data |
-| `users/new-user` | all | outdated | changed: code, style, text, data |
-| `users/page` | all | outdated | changed: code, style, text, data |
-| `users/permissions` | all | outdated | changed: code, style, text, data |
-| `users/sign-in-methods` | all | outdated | changed: code, style, text, data, capture |
+| `usage-statistics/settings` | all | failed | last generation failed: generator exited with -532462766 |
+| `usage-statistics/status` | all | failed | last generation failed: generator exited with -532462766 |
+| `users/accounts` | all | failed | last generation failed: generator exited with -532462766 |
+| `users/edit-user` | all | failed | last generation failed: generator exited with -532462766 |
+| `users/new-user` | all | failed | last generation failed: generator exited with -532462766 |
+| `users/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `users/permissions` | all | failed | last generation failed: generator exited with -532462766 |
+| `users/sign-in-methods` | all | failed | last generation failed: generator exited with -532462766 |
