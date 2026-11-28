@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Usage;
-using ContextIndex.Infrastructure.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -39,20 +38,26 @@ public static class PluginUsageKeys
     public static IReadOnlyList<string> ChannelKeys { get; } =
         [ThirdPartyCount, ThirdPartyState, ThirdPartyPluginDays, DroppedInvalid, DroppedUndeclared, DroppedNotAllowListed, DroppedLimit];
 
-    /// <summary>Whether the plugin's meters are reported by name: an id of the ContextIndex publisher (as the <c>plugin-capability.*</c> meters decide).</summary>
-    public static bool IsFirstParty(string pluginId) => ExtensionUsageMeter.Party(pluginId) == "first-party";
+    /// <summary>
+    /// Whether the plugin's meters are reported by name: the package is signed with a first-party publisher key (<paramref name="signedFirstParty"/>,
+    /// the key check of the version lockstep: <see cref="PluginCompatibility.IsFirstParty(PluginPackageVerificationInfo?)"/>) <b>and</b> its id
+    /// has the ContextIndex prefix (<c>contextindex.</c>) that names its keys. An id alone never makes a plugin first-party: a third-party plugin
+    /// that calls itself <c>contextindex.*</c> is counted in the third-party totals like any other.
+    /// </summary>
+    public static bool IsFirstParty(string pluginId, bool signedFirstParty) => signedFirstParty && HasFirstPartyId(pluginId);
+
+    /// <summary>Whether the id has the ContextIndex publisher prefix (<c>contextindex.</c>) and a short form that can name a key.</summary>
+    public static bool HasFirstPartyId(string pluginId) =>
+        pluginId.StartsWith(FirstPartyIdPrefix, StringComparison.Ordinal) && pluginId.Length > FirstPartyIdPrefix.Length
+        && pluginId[FirstPartyIdPrefix.Length..] is not "third-party";
 
     /// <summary>
     /// The feature key of a first-party plugin's meter (<c>plugin.dark-mode.mode.selected</c>, without the category), or null for third-party
-    /// plugins and for ids whose short form would collide with the channel's own names.
+    /// plugins (not signed with a first-party key, or an id without the ContextIndex prefix) and for ids whose short form would collide with the
+    /// channel's own names.
     /// </summary>
-    public static string? FirstPartyName(string pluginId, string meter)
-    {
-        if (!IsFirstParty(pluginId)) return null;
-        var shortId = pluginId[FirstPartyIdPrefix.Length..];
-        if (shortId.Length == 0 || shortId is "third-party") return null;
-        return Prefix + shortId + "." + meter;
-    }
+    public static string? FirstPartyName(string pluginId, string meter, bool signedFirstParty) =>
+        IsFirstParty(pluginId, signedFirstParty) ? Prefix + pluginId[FirstPartyIdPrefix.Length..] + "." + meter : null;
 }
 
 /// <summary>
@@ -63,9 +68,9 @@ public static class PluginUsageKeys
 /// <list type="bullet">
 /// <item>A name must be declared in the manifest (<see cref="PluginManifest.UsageMeters"/>) and follow the grammar; otherwise it is dropped and
 /// only <c>plugin-usage.dropped.*</c> is counted.</item>
-/// <item>First-party plugins (<c>contextindex.*</c>) are counted as <c>feature:plugin.&lt;short id&gt;.&lt;name&gt;</c>, only for keys on the allow-list
-/// (the receiver keeps the same list).</item>
-/// <item>Third-party plugins are aggregated for privacy: their uses add to <c>plugin.third-party.count</c>, their daily states to
+/// <item>First-party plugins (signed with a first-party publisher key, the key check of the version lockstep, and with an id <c>contextindex.*</c>)
+/// are counted as <c>feature:plugin.&lt;short id&gt;.&lt;name&gt;</c>, only for keys on the allow-list (the receiver keeps the same list).</item>
+/// <item>Third-party plugins (every other plugin, also one that only calls itself <c>contextindex.*</c>) are aggregated for privacy: their uses add to <c>plugin.third-party.count</c>, their daily states to
 /// <c>plugin.third-party.state</c>, and each plugin that recorded something adds one <c>plugin.third-party.plugin-days</c> per day.</item>
 /// <item>Each plugin records at most <see cref="PluginUsageMeters.MaxNamesPerPlugin"/> distinct names per process.</item>
 /// </list>
@@ -87,24 +92,28 @@ public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvid
     /// <summary>True while meters are recorded (usage statistics and their feature usage on).</summary>
     public bool IsEnabled => counters.Enabled;
 
-    /// <summary>The usage channel of one plugin with its manifest's declarations.</summary>
-    public IPluginUsage For(string pluginId, IReadOnlyList<string>? declarations) => new Scoped(this, pluginId, declarations ?? []);
+    /// <summary>
+    /// The usage channel of one plugin with its manifest's declarations. <paramref name="signedFirstParty"/>: the loaded package is signed with a
+    /// first-party publisher key (<see cref="PluginCompatibility.IsFirstParty(PluginPackageVerificationInfo?)"/>); only then can its meters be
+    /// reported by name.
+    /// </summary>
+    public IPluginUsage For(string pluginId, IReadOnlyList<string>? declarations, bool signedFirstParty = false) =>
+        new Scoped(this, pluginId, declarations ?? [], signedFirstParty);
 
     /// <summary>Records <paramref name="by"/> uses of <paramref name="name"/> for <paramref name="pluginId"/>; false when nothing was recorded.</summary>
-    public bool Count(string pluginId, IReadOnlyList<string>? declarations, string? name, long by = 1)
+    public bool Count(string pluginId, IReadOnlyList<string>? declarations, string? name, long by = 1, bool signedFirstParty = false)
     {
         if (!counters.Enabled) return false;
         if (by is < 1 or > PluginUsageMeters.MaxCountPerCall || !PluginUsageMeters.IsValidName(name)) return Drop(pluginId, name, PluginUsageKeys.DroppedInvalid);
         if (Admit(pluginId, declarations, name!) is { } dropped) return Drop(pluginId, name, dropped);
-        if (PluginUsageKeys.FirstPartyName(pluginId, name!) is { } own)
+        if (PluginUsageKeys.FirstPartyName(pluginId, name!, signedFirstParty) is { } own)
             return counters.Add(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, own), by) || Drop(pluginId, name, PluginUsageKeys.DroppedNotAllowListed);
-        if (PluginUsageKeys.IsFirstParty(pluginId)) return Drop(pluginId, name, PluginUsageKeys.DroppedNotAllowListed);
         PluginDay(pluginId);
         return counters.Add(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, PluginUsageKeys.ThirdPartyCount), by);
     }
 
     /// <summary>Makes <c>name.classValue</c> the plugin's current state for <paramref name="name"/> and counts it once for today.</summary>
-    public bool Set(string pluginId, IReadOnlyList<string>? declarations, string? name, string? classValue)
+    public bool Set(string pluginId, IReadOnlyList<string>? declarations, string? name, string? classValue, bool signedFirstParty = false)
     {
         if (!counters.Enabled) return false;
         if (!PluginUsageMeters.IsValidName(name) || !PluginUsageMeters.IsValidClass(classValue)) return Drop(pluginId, name, PluginUsageKeys.DroppedInvalid);
@@ -113,8 +122,9 @@ public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvid
         if (Admit(pluginId, declarations, meter) is { } dropped) return Drop(pluginId, meter, dropped);
         var meters = Meters(pluginId);
         if (!meters.States.ContainsKey(name!) && meters.States.Count >= PluginUsageMeters.MaxNamesPerPlugin) return Drop(pluginId, meter, PluginUsageKeys.DroppedLimit);
+        meters.FirstParty = signedFirstParty;
         meters.States[name!] = meter;
-        return CountState(pluginId, meter);
+        return CountState(pluginId, meter, signedFirstParty);
     }
 
     /// <summary>
@@ -130,19 +140,18 @@ public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvid
         }
         foreach (var (pluginId, meters) in plugins)
             foreach (var meter in meters.States.Values)
-                CountState(pluginId, meter);
+                CountState(pluginId, meter, meters.FirstParty);
     }
 
     /// <summary>The plugins and the names they recorded in this process (diagnostics and tests).</summary>
     public IReadOnlyDictionary<string, IReadOnlyCollection<string>> Snapshot() =>
         plugins.ToDictionary(p => p.Key, p => (IReadOnlyCollection<string>)p.Value.Names.Keys.Order(StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
 
-    private bool CountState(string pluginId, string meter)
+    private bool CountState(string pluginId, string meter, bool signedFirstParty)
     {
         if (!Today().TryAdd(pluginId + "|" + meter, 0)) return false;
-        if (PluginUsageKeys.FirstPartyName(pluginId, meter) is { } own)
+        if (PluginUsageKeys.FirstPartyName(pluginId, meter, signedFirstParty) is { } own)
             return counters.Add(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, own), 1) || Drop(pluginId, meter, PluginUsageKeys.DroppedNotAllowListed);
-        if (PluginUsageKeys.IsFirstParty(pluginId)) return Drop(pluginId, meter, PluginUsageKeys.DroppedNotAllowListed);
         PluginDay(pluginId);
         return counters.Add(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, PluginUsageKeys.ThirdPartyState), 1);
     }
@@ -201,12 +210,15 @@ public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvid
     {
         public ConcurrentDictionary<string, byte> Names { get; } = new(StringComparer.Ordinal);
         public ConcurrentDictionary<string, string> States { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Whether the loaded package is signed with a first-party key (its daily states are counted by name again each day).</summary>
+        public volatile bool FirstParty;
     }
 
-    private sealed class Scoped(PluginUsageChannel channel, string pluginId, IReadOnlyList<string> declarations) : IPluginUsage
+    private sealed class Scoped(PluginUsageChannel channel, string pluginId, IReadOnlyList<string> declarations, bool signedFirstParty) : IPluginUsage
     {
         public bool IsEnabled => channel.IsEnabled;
-        public void Count(string name, long by = 1) => channel.Count(pluginId, declarations, name, by);
-        public void Set(string name, string classValue) => channel.Set(pluginId, declarations, name, classValue);
+        public void Count(string name, long by = 1) => channel.Count(pluginId, declarations, name, by, signedFirstParty);
+        public void Set(string name, string classValue) => channel.Set(pluginId, declarations, name, classValue, signedFirstParty);
     }
 }

@@ -13,7 +13,8 @@ namespace ContextIndex.IntegrationTests.UsageStatistics;
 /// <summary>
 /// The plugin usage channel (plugin API 1.6, <see cref="IPluginHost.Usage"/>): first-party meters reach the preview and the report by name, other
 /// plugins only as the totals <c>plugin.third-party.*</c>; undeclared and malformed names are dropped; the per-plugin cap; daily states once per
-/// day; nothing is recorded while usage statistics or their feature usage are off; the allow-list holds the first-party plugins' meters.
+/// day; nothing is recorded while usage statistics or their feature usage are off; the allow-list holds the first-party plugins' meters; a plugin
+/// is first-party only when its package is signed with a first-party publisher key, never because of its id.
 /// </summary>
 public sealed class PluginUsageChannelTests
 {
@@ -21,8 +22,12 @@ public sealed class PluginUsageChannelTests
     private const string ThirdParty = "acme.proto-analyzer";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    /// <summary>The usage channel the runtime gives a plugin; first-party ids are taken as signed with a first-party key here.</summary>
     private static IPluginUsage Usage(TestEnvironment env, string pluginId, params string[] declared) =>
-        ((IPluginHost)new PluginHostServices(env.Services.GetRequiredService<PluginRuntime>(), pluginId, "sha-" + pluginId, null, declared)).Usage;
+        Usage(env, pluginId, PluginUsageKeys.HasFirstPartyId(pluginId), declared);
+
+    private static IPluginUsage Usage(TestEnvironment env, string pluginId, bool signedFirstParty, params string[] declared) =>
+        ((IPluginHost)new PluginHostServices(env.Services.GetRequiredService<PluginRuntime>(), pluginId, "sha-" + pluginId, null, declared, signedFirstParty)).Usage;
 
     private static async Task<Dictionary<string, long>> PreviewCountsAsync(UsageStatisticsService service)
     {
@@ -138,7 +143,7 @@ public sealed class PluginUsageChannelTests
     {
         var counters = new FeatureUsageCounters();
         var channel = new PluginUsageChannel(counters);
-        var newer = channel.For(GpuTopBar, ["future.meter", "licence.*"]);
+        var newer = channel.For(GpuTopBar, ["future.meter", "licence.*"], signedFirstParty: true);
         newer.Count("future.meter");
         newer.Count("licence.valid");
         Assert.Equal(1, counters.Snapshot()[FeatureKey(PluginUsageKeys.DroppedNotAllowListed)]);
@@ -153,9 +158,12 @@ public sealed class PluginUsageChannelTests
         Assert.Equal(44, snapshot[FeatureKey(PluginUsageKeys.DroppedLimit)]);
         Assert.Equal(PluginUsageMeters.MaxNamesPerPlugin, channel.Snapshot()[ThirdParty].Count);
         // A plugin id whose short form would be one of the channel's own names never gets keys of its own.
-        Assert.Null(PluginUsageKeys.FirstPartyName("contextindex.third-party", "count"));
-        Assert.Null(PluginUsageKeys.FirstPartyName(ThirdParty, "count"));
-        Assert.Equal("plugin.gpu-top-bar.mode.all", PluginUsageKeys.FirstPartyName(GpuTopBar, "mode.all"));
+        Assert.Null(PluginUsageKeys.FirstPartyName("contextindex.third-party", "count", signedFirstParty: true));
+        Assert.Null(PluginUsageKeys.FirstPartyName("contextindex.", "count", signedFirstParty: true));
+        Assert.Null(PluginUsageKeys.FirstPartyName(ThirdParty, "count", signedFirstParty: true));
+        Assert.Equal("plugin.gpu-top-bar.mode.all", PluginUsageKeys.FirstPartyName(GpuTopBar, "mode.all", signedFirstParty: true));
+        // The id alone is not enough: without the first-party publisher key the plugin is a third party.
+        Assert.Null(PluginUsageKeys.FirstPartyName(GpuTopBar, "mode.all", signedFirstParty: false));
     }
 
     [Fact]
@@ -164,7 +172,7 @@ public sealed class PluginUsageChannelTests
         var counters = new FeatureUsageCounters();
         var clock = new ManualTimeProvider(new DateTimeOffset(2026, 11, 27, 22, 0, 0, TimeSpan.Zero));
         var channel = new PluginUsageChannel(counters, clock);
-        var usage = channel.For(GpuTopBar, ["mode.*"]);
+        var usage = channel.For(GpuTopBar, ["mode.*"], signedFirstParty: true);
         const string Selected = "feature:plugin.gpu-top-bar.mode.selected";
         const string All = "feature:plugin.gpu-top-bar.mode.all";
 
@@ -189,18 +197,51 @@ public sealed class PluginUsageChannelTests
     {
         foreach (var key in PluginUsageKeys.ChannelKeys) Assert.True(FeatureUsageKeys.IsAllowed(FeatureKey(key)), key);
         var plugin = FeatureUsageKeys.Allowed[FeatureUsageKeys.Feature].Where(n => n.StartsWith(PluginUsageKeys.Prefix, StringComparison.Ordinal)).ToList();
-        // Parallel Indexing Engine (74 meters) and GPU usage in the top bar (36 meters), plus the three third-party totals.
-        Assert.Equal(74, plugin.Count(n => n.StartsWith("plugin.parallel-indexing.", StringComparison.Ordinal)));
-        Assert.Equal(36, plugin.Count(n => n.StartsWith("plugin.gpu-top-bar.", StringComparison.Ordinal)));
+        // The first-party plugins' meters (the premium repository's tests check each plugin's names against this list), plus the three
+        // third-party totals.
+        var families = new Dictionary<string, int>
+        {
+            ["parallel-indexing"] = 74, ["gpu-top-bar"] = 36, ["token-analytics"] = 101, ["ocr"] = 73, ["npu-acceleration"] = 28,
+            ["nvidia-acceleration"] = 19, ["amd-acceleration"] = 12, ["intel-acceleration"] = 12,
+        };
+        foreach (var (family, count) in families)
+            Assert.True(count == plugin.Count(n => n.StartsWith("plugin." + family + ".", StringComparison.Ordinal)), family);
         Assert.Equal(3, plugin.Count(n => n.StartsWith("plugin.third-party.", StringComparison.Ordinal)));
-        Assert.Equal(74 + 36 + 3, plugin.Count);
         foreach (var name in plugin)
         {
             var meter = name[(name.IndexOf('.', PluginUsageKeys.Prefix.Length) + 1)..];
+            if (!name.StartsWith("plugin.third-party.", StringComparison.Ordinal))
+                Assert.Contains(families.Keys, f => name.StartsWith("plugin." + f + ".", StringComparison.Ordinal));
             Assert.True(PluginUsageMeters.IsValidName(meter), name);
             // The receiver's key grammar: category:name, at most 100 characters for the name.
             Assert.True(name.Length <= 100, name);
         }
+    }
+
+    [Fact]
+    public async Task A_plugin_that_only_calls_itself_contextindex_is_counted_in_the_third_party_totals()
+    {
+        var (env, service, _, _) = await UsageStatisticsServiceTests.CreateAsync();
+        await using var _ = env;
+        // The same id and names as the real GPU top-bar plugin, but not signed with a first-party publisher key.
+        var impostor = Usage(env, GpuTopBar, signedFirstParty: false, "licence.valid", "mode.*");
+        impostor.Count("licence.valid", 7);
+        impostor.Set("mode", "selected");
+
+        var json = await service.PreviewJsonAsync(Ct);
+        var counts = await PreviewCountsAsync(service);
+        Assert.Equal(7, counts[FeatureKey(PluginUsageKeys.ThirdPartyCount)]);
+        Assert.Equal(1, counts[FeatureKey(PluginUsageKeys.ThirdPartyState)]);
+        Assert.Equal(1, counts[FeatureKey(PluginUsageKeys.ThirdPartyPluginDays)]);
+        Assert.DoesNotContain(counts.Keys, k => k.StartsWith("feature:plugin.gpu-top-bar.", StringComparison.Ordinal));
+        Assert.DoesNotContain("gpu-top-bar", json, StringComparison.Ordinal);
+        Assert.DoesNotContain(UsagePluginMeters.FromReportJson(json)!, m => m.Key.StartsWith("feature:plugin.gpu-top-bar.", StringComparison.Ordinal));
+
+        // The daily snapshot keeps it a third party.
+        var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
+        counters.Clear();
+        env.Services.GetRequiredService<PluginUsageChannel>().DailySnapshot();
+        Assert.DoesNotContain(counters.Snapshot().Keys, k => k.StartsWith("feature:plugin.gpu-top-bar.", StringComparison.Ordinal));
     }
 
     private static string FeatureKey(string name) => FeatureUsageKeys.Key(FeatureUsageKeys.Feature, name);
