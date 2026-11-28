@@ -7457,4 +7457,44 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Eklenti mağazası</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Eklenti kataloğu yapılandırma tarafından belirlenir (ContextIndex:Plugins:Catalog): burada salt okunurdur. Yapılandırmada değiştirin ve ContextIndex'i yeniden başlatın.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex resmî kapsayıcıda çalışıyor: eklenti kataloğunun adresi yalnızca yapılandırmadan (ContextIndex:Plugins:Catalog:Url) gelir ve burada değiştirilemez. Kataloğu yine de açıp kapatabilirsiniz.</value></data>
+  <data name="PluginLicenseFree" xml:space="preserve"><value>Ücretsiz — lisans gerekmez</value></data>
+  <data name="PluginLicenseFreeMayBecomePaid" xml:space="preserve"><value>Şimdilik ücretsiz; ileride ücretli olabilir.</value></data>
+  <data name="PluginLicenseAdd" xml:space="preserve"><value>Lisans ekle</value></data>
+  <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Yüklü eklentilerde ara</value></data>
+  <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Ad, kimlik veya yayıncı</value></data>
+  <data name="PluginInstalledFilterStatus" xml:space="preserve"><value>Durum</value></data>
+  <data name="PluginInstalledFilterLicense" xml:space="preserve"><value>Lisans</value></data>
+  <data name="PluginInstalledFilterPublisher" xml:space="preserve"><value>Yayıncı</value></data>
+  <data name="PluginInstalledFilterCapability" xml:space="preserve"><value>Yetenek</value></data>
+  <data name="PluginInstalledFilterAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="PluginInstalledStatus_active" xml:space="preserve"><value>Etkin</value></data>
+  <data name="PluginInstalledStatus_pending" xml:space="preserve"><value>Onay bekliyor</value></data>
+  <data name="PluginInstalledStatus_restart" xml:space="preserve"><value>Yeniden başlatma veya yeniden tarama gerekli</value></data>
+  <data name="PluginInstalledStatus_disabled" xml:space="preserve"><value>Devre dışı</value></data>
+  <data name="PluginInstalledStatus_failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="PluginLicenseShort_free" xml:space="preserve"><value>Ücretsiz</value></data>
+  <data name="PluginLicenseShort_licensed" xml:space="preserve"><value>Lisanslı</value></data>
+  <data name="PluginLicenseShort_trial" xml:space="preserve"><value>Deneme</value></data>
+  <data name="PluginLicenseShort_needed" xml:space="preserve"><value>Lisans gerekli</value></data>
+  <data name="PluginLicenseShortTrialDays" xml:space="preserve"><value>Deneme · {0} gün kaldı</value></data>
+  <data name="PluginLicenseShortTrialOneDay" xml:space="preserve"><value>Deneme · 1 gün kaldı</value></data>
+  <data name="PluginInstalledUpdate" xml:space="preserve"><value>Güncelleme mevcut: {0}</value></data>
+  <data name="PluginInstalledActionsNamed" xml:space="preserve"><value>{0} için eylemler</value></data>
+  <data name="PluginInstalledShowDetails" xml:space="preserve"><value>Ayrıntıları göster</value></data>
+  <data name="PluginInstalledHideDetails" xml:space="preserve"><value>Ayrıntıları gizle</value></data>
+  <data name="PluginInstalledShowing" xml:space="preserve"><value>{1, plural, one {# eklentiden} other {# eklentiden}} {0} tanesi gösteriliyor</value></data>
+  <data name="PluginInstalledNoMatch" xml:space="preserve"><value>Aramaya ve filtrelere uyan yüklü eklenti yok.</value></data>
+  <data name="PluginDependenciesAllApproved" xml:space="preserve"><value>{0, plural, one {# bağımlılık dosyası} other {# bağımlılık dosyası}} — tümü onaylandı</value></data>
+  <data name="PluginDependenciesAllApprovedOne" xml:space="preserve"><value>1 bağımlılık dosyası — onaylandı</value></data>
+  <data name="PluginDependenciesSomeNotApproved" xml:space="preserve"><value>{0, plural, one {# bağımlılık dosyası} other {# bağımlılık dosyası}} — {1} tanesi onaylanmadı</value></data>
+  <data name="PluginInstalledApproveHint" xml:space="preserve"><value>{0} yüklendi. Kullanmak için Eklenti derlemeleri altında onaylayın.</value></data>
+  <data name="PluginApproveOpenRow" xml:space="preserve"><value>Eklenti derlemelerinde göster</value></data>
+  <data name="PluginApprovePendingMany" xml:space="preserve"><value>{0, plural, one {# yüklü eklenti} other {# yüklü eklenti}} Eklenti derlemeleri altında onay bekliyor.</value></data>
+  <data name="PluginCatalogInstallRefreshed" xml:space="preserve"><value>Katalog yeniden yüklendi. Eklentiyi yeniden kurun.</value></data>
+  <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Yüklü, henüz etkin değil: önce eklentiyi onaylayın.</value></data>
+  <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Onaylandı: ContextIndex yeniden başlatıldıktan sonra etkin olur.</value></data>
+  <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Yüklü, ancak eklenti yüklenemedi: Eklenti derlemeleri altındaki satırı nedenini gösterir.</value></data>
+  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Koyu mod yüklü, ancak henüz onaylanmadı. Kullanmak için Eklenti derlemeleri altında onaylayın.</value></data>
+  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Önce onaylayın</value></data>
+  <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>İndirilen paket, katalog yeniden yüklendikten sonra da imzalı katalogla (SHA-256) eşleşmiyor; hiçbir şey kurulmadı. Kataloğu yenileyip yeniden deneyin; yine başarısız olursa paket, katalog imzalandıktan sonra katalog sunucusunda değiştirilmiştir.</value></data>
 </root>

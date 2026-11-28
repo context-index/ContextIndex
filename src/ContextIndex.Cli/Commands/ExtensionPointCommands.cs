@@ -110,7 +110,7 @@ public static class ExtensionPointCommands
             ["entry.id", "entry.version", "compatibility.code", "platform.compatible", "installable", "installedVersion"],
             details: "Incompatible plugins are listed with compatibility.message (the reason and what to do), never hidden; their install stays blocked.");
         yield return Send("plugins catalog-install", "<plugin-id>", "Download a plugin of the verified catalog, check its SHA-256 and install it (approve it afterwards).",
-            "POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install", ["plugin.catalog.installed", "plugin.free-terms.accepted"],
+            "POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install", ["plugin.catalog.installed", "plugin.free-terms.accepted", "plugin.catalog.stale-retry"],
             c => $"api/v1/admin/plugins/catalog/plugins/{E(c.Argument(0, "plugin id"))}/install",
             c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? FreeTermsVersion : null },
             [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + FreeTermsText)],

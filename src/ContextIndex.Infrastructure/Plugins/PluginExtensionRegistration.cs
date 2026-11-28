@@ -72,6 +72,7 @@ public sealed partial class PluginRuntime
             try { handler(); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "An extension-point listener failed"); }
         });
+        NotifyStateChanged(PluginChangeReasons.Extensions);
     }
 }
 

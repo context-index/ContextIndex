@@ -1,4 +1,4 @@
-@inherits AppComponentBase
+@inherits PluginLiveComponent
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Infrastructure.Extensions
@@ -15,7 +15,10 @@
    catalog not set up or nothing published, it says why and what to do. Logos and screenshots are verified images loaded by the server
    (PluginCatalogImages). Favourites (★) per user (PluginStoreFavoritesService; synced with the linked ContextIndex Cloud account when the
    cloud offers it). A catalog that is on but was never loaded is loaded on the first visit. Id "plugin-catalog": the links of the dark-mode,
-   NPU and acceleration offers land here (?plugin=<id> filters). *@
+   NPU and acceleration offers land here (?plugin=<id> filters). A catalog older than PluginCatalogService.StoreRefreshAge is loaded again when
+   the store opens; the list updates live after a plugin was installed, approved or removed (PluginLiveComponent). An install whose download
+   does not match the stored catalog is retried once with the catalog loaded again (server side); a second mismatch is shown in the install
+   dialog only (no toast) with "Refresh catalog". After an install the toast and the detail view lead to the plugin's row to approve it. *@
 <Section Flush="true" Id="plugin-catalog" data-testid="plugin-store" data-ui-id="admin.plugins.store.listing">
     <TitleContent>@L["PluginStoreGridLabel"] <Badge>@listings.Count</Badge></TitleContent>
     <Actions>
@@ -113,6 +116,7 @@
 
 <PluginStoreDetail @bind-Open="detailOpen" Listing="detail" Logo="@(detail is null ? null : logos.GetValueOrDefault(detail.Id))" Screenshots="screenshots" Theme="@theme"
                    CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
+                   ApprovalPending="@(detail is not null && notActive.ContainsKey(detail.Id))"
                    OnInstall="OpenInstall" OnIncompatible="ShowIncompatible" OnCloud="CloudAsync" />
 
 <Dialog @bind-Open="installOpen" Title="@L["PluginCatalogInstallTitle", installing?.Entry.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-catalog-install-dialog">
@@ -132,7 +136,24 @@
                               data-ui-id="admin.plugins.catalog.install.accept-free-terms" />
                     @if (ErrorFor("acceptFreeTerms") is { } termsError) { <p class="ci-error ci-small">@termsError</p> }
                 }
-                @if (ErrorFor("pluginId") is { } installError) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-catalog-install-error">@installError</Callout> }
+                @if (ErrorFor("pluginId") is { } installError)
+                {
+                    @* The real message only, once (no toast): a stale catalog offers to load it again. *@
+                    <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-catalog-install-error" data-ui-id="admin.plugins.catalog.install.error" data-stale="@(installStale ? "true" : null)">
+                        <ChildContent>@installError</ChildContent>
+                        <Actions>
+                            @if (installStale)
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshStaleAsync" Disabled="busy" Loading="busy"
+                                        data-testid="plugin-catalog-install-refresh" data-ui-id="admin.plugins.catalog.install.error.refresh">@L["PluginCatalogRefresh"]</Button>
+                            }
+                        </Actions>
+                    </Callout>
+                }
+                @if (staleRefreshed)
+                {
+                    <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-catalog-install-refreshed" data-ui-id="admin.plugins.catalog.install.refreshed">@L["PluginCatalogInstallRefreshed"]</Callout>
+                }
             </div>
         }
     </ChildContent>
@@ -174,6 +195,12 @@
     private IReadOnlySet<string> favorites = new HashSet<string>(StringComparer.Ordinal);
     private string favoritesSync = PluginFavoritesSyncStates.Local;
     private bool autoRefreshed;
+    /// <summary>The last install failed because the download does not match the signed catalog, also after loading it again.</summary>
+    private bool installStale;
+    /// <summary>"Refresh catalog" of the install dialog loaded the catalog again (install again now).</summary>
+    private bool staleRefreshed;
+    /// <summary>Plugins installed here that are not active (plugin id → name): their detail view says to approve them.</summary>
+    private IReadOnlyDictionary<string, string> notActive = new Dictionary<string, string>(StringComparer.Ordinal);
 
     /// <summary>Where the favourites are kept: shown only while the installation is linked (synced, or why they stay on this server).</summary>
     private string? FavoritesHint => favoritesSync switch
@@ -247,14 +274,17 @@
         await TryAsync(async () =>
         {
             catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().GetAsync(scope, ct));
-            // Switched on but never loaded (saved through the API or before the store loaded it): load it now, once, so the plugins appear.
-            if (catalog is { Enabled: true, FetchedAt: null, Url: not null } && !autoRefreshed)
+            // Switched on but never loaded (saved through the API or before the store loaded it), or loaded longer ago than
+            // PluginCatalogService.StoreRefreshAge: load it now, once per visit, so the plugins and their package hashes are current.
+            if (!autoRefreshed && catalog is { } current && Services.GetService<PluginCatalogService>() is { } catalogs && catalogs.NeedsRefresh(current))
             {
                 autoRefreshed = true;
+                CountFeature(current.FetchedAt is null ? "plugin-store.catalog.first-load" : "plugin-store.catalog.auto-refreshed");
                 catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().RefreshAsync(scope, ct));
             }
             items = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().ListAsync(scope, ct));
         });
+        notActive = Services.GetService<PluginRuntime>()?.InstalledNotActive() ?? new Dictionary<string, string>(StringComparer.Ordinal);
         await TryAsync(async () =>
         {
             var view = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginStoreFavoritesService>().GetAsync(scope, ct));
@@ -368,9 +398,14 @@
         busy = false;
     }
 
+    /// <summary>A plugin was installed, approved or removed (here, on another page, through the API): the installed versions and hints update.</summary>
+    protected override Task OnPluginsChangedAsync() => LoadAsync();
+
     private void OpenInstall(PluginCatalogItem item)
     {
         FieldErrors.Clear();
+        installStale = false;
+        staleRefreshed = false;
         installing = item;
         termsAccepted = false;
         detailOpen = false;
@@ -397,12 +432,48 @@
         FieldErrors.Clear();
         var request = new PluginCatalogInstallRequest(item.Entry.FreeTermsRequired && termsAccepted, item.Entry.FreeTermsRequired && termsAccepted ? FreePluginTerms.Version : null);
         PluginInstallResult? result = null;
-        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().InstallAsync(scope, item.Entry.Id, request, ct))))
+        installStale = false;
+        staleRefreshed = false;
+        // Validation errors (terms, download, not installable) are shown in the dialog only - no toast with the form prefix, no second copy.
+        var ok = await TryInlineAsync(async () =>
+        {
+            try
+            {
+                result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().InstallAsync(scope, item.Entry.Id, request, ct));
+            }
+            catch (PluginCatalogStaleException ex)
+            {
+                installStale = true;
+                FieldErrors["pluginId"] = [L.Localize(ex.Message)];
+                CountFeature("plugin-store.install.stale");
+            }
+        });
+        if (ok && !installStale)
         {
             installOpen = false;
-            Toast.Success(result?.Message ?? L["PluginCatalogInstalledToast", item.Entry.Name, item.Entry.Version]);
+            var id = result?.PluginId ?? item.Entry.Id;
+            // Installed is not usable yet: the toast says to approve it and links to its row under Plugin assemblies.
+            Toast.Add(L["PluginInstalledApproveHint", item.Entry.Name], ToastLevel.Success, L["PluginApproveOpenRow"], PluginStoreLinks.Installed(id));
+            CountFeature("plugin-store.install.approve-hint.shown");
             await LoadAsync();
             await OnInstalled.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    /// <summary>"Refresh catalog" after a stale-catalog failure: loads the catalog again (audited) and keeps the dialog open to install again.</summary>
+    private async Task RefreshStaleAsync()
+    {
+        if (installing is not { } item) return;
+        busy = true;
+        CountFeature("plugin-store.install.stale-refresh");
+        if (await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().RefreshAsync(scope, ct))))
+        {
+            await LoadAsync();
+            installing = items.Where(i => i.Entry.Id == item.Entry.Id).OrderByDescending(i => i.Installable).FirstOrDefault() ?? item;
+            FieldErrors.Clear();
+            installStale = false;
+            staleRefreshed = catalog?.Error is null;
         }
         busy = false;
     }

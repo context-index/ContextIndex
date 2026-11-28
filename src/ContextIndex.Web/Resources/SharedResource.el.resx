@@ -7457,4 +7457,44 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Κατάστημα προσθέτων</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Ο κατάλογος προσθέτων ορίζεται από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog): μόνο για ανάγνωση εδώ. Αλλάξτε τον εκεί και επανεκκινήστε το ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>Το ContextIndex εκτελείται στο επίσημο κοντέινερ: η διεύθυνση του καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog:Url) και δεν μπορεί να αλλάξει εδώ. Μπορείτε ακόμη να ενεργοποιείτε ή να απενεργοποιείτε τον κατάλογο.</value></data>
+  <data name="PluginLicenseFree" xml:space="preserve"><value>Δωρεάν — δεν χρειάζεται άδεια χρήσης</value></data>
+  <data name="PluginLicenseFreeMayBecomePaid" xml:space="preserve"><value>Δωρεάν προς το παρόν· μπορεί να γίνει επί πληρωμή αργότερα.</value></data>
+  <data name="PluginLicenseAdd" xml:space="preserve"><value>Προσθήκη άδειας χρήσης</value></data>
+  <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Αναζήτηση εγκατεστημένων προσθέτων</value></data>
+  <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Όνομα, αναγνωριστικό ή εκδότης</value></data>
+  <data name="PluginInstalledFilterStatus" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="PluginInstalledFilterLicense" xml:space="preserve"><value>Άδεια χρήσης</value></data>
+  <data name="PluginInstalledFilterPublisher" xml:space="preserve"><value>Εκδότης</value></data>
+  <data name="PluginInstalledFilterCapability" xml:space="preserve"><value>Δυνατότητα</value></data>
+  <data name="PluginInstalledFilterAll" xml:space="preserve"><value>Όλα</value></data>
+  <data name="PluginInstalledStatus_active" xml:space="preserve"><value>Ενεργά</value></data>
+  <data name="PluginInstalledStatus_pending" xml:space="preserve"><value>Σε αναμονή έγκρισης</value></data>
+  <data name="PluginInstalledStatus_restart" xml:space="preserve"><value>Χρειάζεται επανεκκίνηση ή νέα σάρωση</value></data>
+  <data name="PluginInstalledStatus_disabled" xml:space="preserve"><value>Απενεργοποιημένα</value></data>
+  <data name="PluginInstalledStatus_failed" xml:space="preserve"><value>Απέτυχαν</value></data>
+  <data name="PluginLicenseShort_free" xml:space="preserve"><value>Δωρεάν</value></data>
+  <data name="PluginLicenseShort_licensed" xml:space="preserve"><value>Με άδεια χρήσης</value></data>
+  <data name="PluginLicenseShort_trial" xml:space="preserve"><value>Δοκιμαστική περίοδος</value></data>
+  <data name="PluginLicenseShort_needed" xml:space="preserve"><value>Απαιτείται άδεια χρήσης</value></data>
+  <data name="PluginLicenseShortTrialDays" xml:space="preserve"><value>Δοκιμαστική περίοδος · απομένουν {0} ημέρες</value></data>
+  <data name="PluginLicenseShortTrialOneDay" xml:space="preserve"><value>Δοκιμαστική περίοδος · απομένει 1 ημέρα</value></data>
+  <data name="PluginInstalledUpdate" xml:space="preserve"><value>Διαθέσιμη ενημέρωση: {0}</value></data>
+  <data name="PluginInstalledActionsNamed" xml:space="preserve"><value>Ενέργειες για το {0}</value></data>
+  <data name="PluginInstalledShowDetails" xml:space="preserve"><value>Εμφάνιση λεπτομερειών</value></data>
+  <data name="PluginInstalledHideDetails" xml:space="preserve"><value>Απόκρυψη λεπτομερειών</value></data>
+  <data name="PluginInstalledShowing" xml:space="preserve"><value>Εμφανίζονται {0} από {1, plural, one {# πρόσθετο} other {# πρόσθετα}}</value></data>
+  <data name="PluginInstalledNoMatch" xml:space="preserve"><value>Κανένα εγκατεστημένο πρόσθετο δεν ταιριάζει με την αναζήτηση και τα φίλτρα.</value></data>
+  <data name="PluginDependenciesAllApproved" xml:space="preserve"><value>{0, plural, one {# αρχείο εξαρτήσεων} other {# αρχεία εξαρτήσεων}} — όλα εγκεκριμένα</value></data>
+  <data name="PluginDependenciesAllApprovedOne" xml:space="preserve"><value>1 αρχείο εξαρτήσεων — εγκεκριμένο</value></data>
+  <data name="PluginDependenciesSomeNotApproved" xml:space="preserve"><value>{0, plural, one {# αρχείο εξαρτήσεων} other {# αρχεία εξαρτήσεων}} — {1} μη εγκεκριμένα</value></data>
+  <data name="PluginInstalledApproveHint" xml:space="preserve"><value>Το {0} εγκαταστάθηκε. Εγκρίνετέ το στα Συγκροτήματα προσθέτων για να το χρησιμοποιήσετε.</value></data>
+  <data name="PluginApproveOpenRow" xml:space="preserve"><value>Εμφάνιση στα Συγκροτήματα προσθέτων</value></data>
+  <data name="PluginApprovePendingMany" xml:space="preserve"><value>{0, plural, one {# εγκατεστημένο πρόσθετο περιμένει} other {# εγκατεστημένα πρόσθετα περιμένουν}} έγκριση στα Συγκροτήματα προσθέτων.</value></data>
+  <data name="PluginCatalogInstallRefreshed" xml:space="preserve"><value>Ο κατάλογος φορτώθηκε ξανά. Εγκαταστήστε ξανά το πρόσθετο.</value></data>
+  <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Εγκατεστημένο, αλλά όχι ακόμη ενεργό: εγκρίνετε πρώτα το πρόσθετο.</value></data>
+  <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Εγκεκριμένο: ενεργό μετά από επανεκκίνηση του ContextIndex.</value></data>
+  <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Εγκατεστημένο, αλλά το πρόσθετο δεν φορτώθηκε: η γραμμή του στα Συγκροτήματα προσθέτων εξηγεί τον λόγο.</value></data>
+  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά δεν έχει εγκριθεί ακόμη. Εγκρίνετέ την στα Συγκροτήματα προσθέτων για να τη χρησιμοποιήσετε.</value></data>
+  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Εγκρίνετέ το πρώτα</value></data>
+  <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>Το πακέτο που κατέβηκε δεν ταιριάζει με τον υπογεγραμμένο κατάλογο (SHA-256), ακόμη και μετά από νέα φόρτωση του καταλόγου· δεν εγκαταστάθηκε τίποτα. Ανανεώστε τον κατάλογο και δοκιμάστε ξανά· αν αποτύχει πάλι, το πακέτο στον διακομιστή του καταλόγου άλλαξε μετά την υπογραφή του καταλόγου.</value></data>
 </root>

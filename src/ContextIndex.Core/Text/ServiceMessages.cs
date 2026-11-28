@@ -169,6 +169,8 @@ public static class ServiceMessages
     public const string DirectMlNotNeeded = "The DirectML redistributable is not needed here: this system's DirectML is recent enough, it is installed already, or this build or system does not use DirectML.";
     public const string DirectMlUnsupportedArchitecture = "There is no DirectML redistributable for this processor architecture.";
     public const string DirectMlDownloadFailed = "The DirectML redistributable could not be downloaded: {0}";
+    /// <summary>A plugin catalog install whose download still does not match the signed catalog after the catalog was loaded again.</summary>
+    public const string PluginCatalogStale = "The downloaded package does not match the signed catalog (SHA-256), also after the catalog was loaded again; nothing was installed. Refresh the catalog and try again; if it still fails, the package on the catalog server was changed after the catalog was signed.";
     public const string DirectMlVerificationFailed = "The downloaded DirectML package does not match the SHA-512 listed in the NuGet catalog; it was deleted.";
     public const string DirectMlNotDownloaded = "Download the DirectML redistributable and read its license first.";
     public const string DirectMlLicenseNotAccepted = "Accept the license of the DirectML redistributable that was shown before installing it.";

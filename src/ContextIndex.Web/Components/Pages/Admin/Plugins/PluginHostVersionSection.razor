@@ -1,4 +1,4 @@
-@inherits AppComponentBase
+@inherits PluginLiveComponent
 @using ContextIndex.Infrastructure.Plugins
 
 @* Version lockstep of first-party plugins: they are released with every ContextIndex version under that same version. After ContextIndex is
@@ -148,4 +148,7 @@
         }
         busy = false;
     }
+
+    /// <summary>A plugin was installed, approved, revoked or removed (or a selection changed): reload without a page reload.</summary>
+    protected override Task OnPluginsChangedAsync() => LoadAsync();
 }
