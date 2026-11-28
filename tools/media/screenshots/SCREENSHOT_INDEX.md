@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 2571 |
+| valid | 2583 |
 | outdated | 0 |
-| missing | 308 |
-| failed | 64 |
+| missing | 306 |
+| failed | 54 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -444,13 +444,13 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `search/attachment` | page | `/documents/…` | DocumentPage | 58 | 385 | workspace | 7/9 | user-guide/attachments.md |
-| `search/document` | page | `/documents/…` | DocumentPage | 58 | 385 | workspace | 7/9 | user-guide/search.mdx |
-| `search/empty` | page | `/search` | SearchPage | 71 | 447 | workspace | 7/9 | user-guide/search.mdx |
-| `search/filters` | detail |  | SearchPage | 35 | 134 | workspace | 7/9 | user-guide/search.mdx |
-| `search/page` | page | `/search` | SearchPage | 71 | 447 | workspace | 7/9 | user-guide/search.mdx |
+| `search/attachment` | page | `/documents/…` | DocumentPage | 58 | 385 | workspace | 9/9 | user-guide/attachments.md |
+| `search/document` | page | `/documents/…` | DocumentPage | 58 | 385 | workspace | 9/9 | user-guide/search.mdx |
+| `search/empty` | page | `/search` | SearchPage | 71 | 447 | workspace | 9/9 | user-guide/search.mdx |
+| `search/filters` | detail |  | SearchPage | 35 | 134 | workspace | 9/9 | user-guide/search.mdx |
+| `search/page` | page | `/search` | SearchPage | 71 | 447 | workspace | 9/9 | user-guide/search.mdx |
 | `search/reranked` | detail |  | SearchRerankBadge | 5 | 12 | workspace | 0/9 |  |
-| `search/result` | detail |  | SearchResultCard | 4 | 4 | workspace | 7/9 | user-guide/search.mdx |
+| `search/result` | detail |  | SearchResultCard | 4 | 4 | workspace | 9/9 | user-guide/search.mdx |
 
 ### search-quality
 
@@ -909,7 +909,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
 | `chat/picker-vision` | all | missing | not generated yet |
-| `indexing/now` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `indexing/now` | all | failed | last generation failed: generator exited with -532462766 |
 | `license/page` | all | missing | not generated yet |
 | `plugin-ui/admin-list` | all | missing | not generated yet |
 | `plugin-ui/download` | all | missing | not generated yet |
@@ -940,17 +940,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/permission-endpoint` | all | missing | not generated yet |
 | `plugins/permissions` | all | missing | not generated yet |
 | `plugins/vector-search-offer` | all | missing | not generated yet |
-| `search/attachment` | el.light, en.light | missing | not generated yet |
-| `search/document` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `search/empty` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `search/filters` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `search/page` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `search/reranked` | all | missing | not generated yet |
-| `search/result` | el.light, en.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `updates/page` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `updates/settings` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `updates/page` | all | failed | last generation failed: generator exited with -532462766 |
+| `updates/settings` | all | failed | last generation failed: generator exited with -532462766 |
 | `usage-statistics/last-sent` | all | missing | not generated yet |
-| `usage-statistics/page` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `usage-statistics/page` | all | failed | last generation failed: generator exited with -532462766 |
 | `usage-statistics/plugin-meters` | all | missing | not generated yet |
-| `usage-statistics/settings` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `usage-statistics/status` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `usage-statistics/settings` | all | failed | last generation failed: generator exited with -532462766 |
+| `usage-statistics/status` | all | failed | last generation failed: generator exited with -532462766 |
