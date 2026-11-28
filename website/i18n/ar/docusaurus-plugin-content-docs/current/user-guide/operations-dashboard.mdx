@@ -10,8 +10,8 @@ import Screenshot from '@site/src/components/Screenshot';
 التفاصيل.
 
 افتحها من الشريط الجانبي ضمن **المراقبة ← لوحة معلومات العمليات** (العنوان `/operations`). لا تظهر إلا للمسؤولين. تُحدَّث
-تلقائيًا كل 30 ثانية ما دامت علامة تبويب المتصفح ظاهرة؛ ويجلب <span class="ci-ui">تحديث</span> بياناتها فورًا،
-ويعيدك <span class="ci-ui">نظرة عامة</span> إلى [نظرة عامة](./overview).
+تلقائيًا كل 30 ثانية ما دامت علامة تبويب المتصفح ظاهرة؛ ويجلب <span class="ci-ui" data-key="Refresh">تحديث</span> بياناتها فورًا،
+ويعيدك <span class="ci-ui" data-key="NavOverview">نظرة عامة</span> إلى [نظرة عامة](./overview).
 
 ## الصفحة {#the-page}
 
@@ -31,34 +31,34 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. [البطاقات](#tiles).
-2. <span class="ci-ui">استخدام الموارد</span> (<span class="ci-ui">الساعة الأخيرة</span>): <span class="ci-ui">CPU المضيف</span>،
-   و<span class="ci-ui">CPU لـ ContextIndex</span> و<span class="ci-ui">ذاكرة المضيف</span> بالنسب المئوية. يفتح <span class="ci-ui">مراقب النظام</span>
+2. <span class="ci-ui" data-key="ResourceUsage">استخدام الموارد</span> (<span class="ci-ui" data-key="LastHour">الساعة الأخيرة</span>): <span class="ci-ui" data-key="HostCpu">CPU المضيف</span>،
+   و<span class="ci-ui" data-key="ProcessCpu">CPU لـ ContextIndex</span> و<span class="ci-ui" data-key="HostMemory">ذاكرة المضيف</span> بالنسب المئوية. يفتح <span class="ci-ui" data-key="NavSystemMonitor">مراقب النظام</span>
    [مراقب النظام](./system-monitor).
-3. <span class="ci-ui">نشاط الفهرسة</span> (<span class="ci-ui">الملفات المتغيرة في كل تشغيل · آخر … تشغيلات · جميع المشاريع التي يمكنك
-   قراءتها</span>): شريط لكل تشغيل من آخر 24 تشغيلًا، يعرض الملفات <span class="ci-ui">المتغيرة</span> (الملفات المضافة والمعدَّلة والمحذوفة والمعاد تسميتها)
-   والملفات <span class="ci-ui">الفاشلة</span>؛ ويُميَّز التشغيل الجاري. يفتح <span class="ci-ui">مهام الفهرسة</span>
+3. <span class="ci-ui" data-key="IndexingActivity">نشاط الفهرسة</span> (<span class="ci-ui">الملفات المتغيرة في كل تشغيل · آخر … تشغيلات · جميع المشاريع التي يمكنك
+   قراءتها</span>): شريط لكل تشغيل من آخر 24 تشغيلًا، يعرض الملفات <span class="ci-ui" data-key="FilesChangedShort">المتغيرة</span> (الملفات المضافة والمعدَّلة والمحذوفة والمعاد تسميتها)
+   والملفات <span class="ci-ui" data-key="FilesFailed">الفاشلة</span>؛ ويُميَّز التشغيل الجاري. يفتح <span class="ci-ui" data-key="NavIndexingJobs">مهام الفهرسة</span>
    [مهام الفهرسة](./indexing-jobs).
-4. <span class="ci-ui">اتجاهات API وMCP</span> (<span class="ci-ui">آخر 24 ساعة</span>): <span class="ci-ui">الطلبات في الساعة</span>
-   لكل من <span class="ci-ui">HTTP API</span> و<span class="ci-ui">استدعاءات أدوات MCP</span>، مع
-   <span class="ci-ui">الإخفاقات</span> الخاصة بها. تفتح الأزرار [تحليلات MCP](./mcp-analytics) و[تحليلات API](./api-analytics).
+4. <span class="ci-ui" data-key="McpApiTrends">اتجاهات API وMCP</span> (<span class="ci-ui" data-key="Last24Hours">آخر 24 ساعة</span>): <span class="ci-ui" data-key="RequestsPerBucket">الطلبات في الساعة</span>
+   لكل من <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> و<span class="ci-ui" data-key="ChannelMcpTools">استدعاءات أدوات MCP</span>، مع
+   <span class="ci-ui" data-key="Failures">الإخفاقات</span> الخاصة بها. تفتح الأزرار [تحليلات MCP](./mcp-analytics) و[تحليلات API](./api-analytics).
 5. [صحة الخدمات](#service-health).
-6. <span class="ci-ui">أخطاء الفهرسة</span>: أحدث ثمانية أخطاء من جميع التشغيلات: <span class="ci-ui">الوقت</span>،
-   و<span class="ci-ui">المشروع</span> (يفتح التشغيل) و<span class="ci-ui">الرسالة</span> (الملف أو مرحلة الفهرسة،
-   والخطأ). تظهر <span class="ci-ui">لا توجد أخطاء فهرسة.</span> عند عدم وجود أخطاء. يفتح <span class="ci-ui">تشخيص الفهرسة</span>
+6. <span class="ci-ui" data-key="IndexingErrors">أخطاء الفهرسة</span>: أحدث ثمانية أخطاء من جميع التشغيلات: <span class="ci-ui" data-key="LogsTimeRange">الوقت</span>،
+   و<span class="ci-ui" data-key="GroupBy_project">المشروع</span> (يفتح التشغيل) و<span class="ci-ui" data-key="LogsMessage">الرسالة</span> (الملف أو مرحلة الفهرسة،
+   والخطأ). تظهر <span class="ci-ui" data-key="NoIndexingErrors">لا توجد أخطاء فهرسة.</span> عند عدم وجود أخطاء. يفتح <span class="ci-ui" data-key="DiagnosticsTitle">تشخيص الفهرسة</span>
    [مهام الفهرسة](./indexing-jobs).
-7. <span class="ci-ui">الأحداث الأخيرة</span>: التنبيهات الخمسة التي حُدِّثت مؤخرًا ولم تُحل بعد (مستوى الخطورة والعنوان والوقت؛
+7. <span class="ci-ui" data-key="RecentEvents">الأحداث الأخيرة</span>: التنبيهات الخمسة التي حُدِّثت مؤخرًا ولم تُحل بعد (مستوى الخطورة والعنوان والوقت؛
    وتبقى التنبيهات التي أُقرّ باستلامها هنا حتى تُحل)، ثم آخر ستة تشغيلات منتهية:
    <span class="ci-ui">… · …</span> (الحالة والمشروع) مع <span class="ci-ui">… ملفات متغيرة · … مقاطع مضمَّنة ·
-   …</span> (المدة). يفتح كل تشغيل تفاصيله. تظهر <span class="ci-ui">لا توجد تشغيلات منتهية بعد.</span> في التثبيت الجديد.
-8. <span class="ci-ui">التخزين</span>: <span class="ci-ui">مزوّد قاعدة البيانات</span>، و<span class="ci-ui">حجم قاعدة البيانات والفهرس</span>،
-   و<span class="ci-ui">النماذج</span> (حجم مجلد النماذج)، و<span class="ci-ui">المساحة الحرة على وحدة تخزين البيانات</span>
-   و<span class="ci-ui">حجم المحتوى</span> (نص جميع المستندات المفهرسة، مع <span class="ci-ui">… مضمَّن من …
+   …</span> (المدة). يفتح كل تشغيل تفاصيله. تظهر <span class="ci-ui" data-key="NoRecentEvents">لا توجد تشغيلات منتهية بعد.</span> في التثبيت الجديد.
+8. <span class="ci-ui" data-key="DiagRptStorage">التخزين</span>: <span class="ci-ui" data-key="DatabaseProvider">مزوّد قاعدة البيانات</span>، و<span class="ci-ui" data-key="DatabaseIndexSize">حجم قاعدة البيانات والفهرس</span>،
+   و<span class="ci-ui" data-key="AiEndpointModels">النماذج</span> (حجم مجلد النماذج)، و<span class="ci-ui" data-key="DataVolumeFree">المساحة الحرة على وحدة تخزين البيانات</span>
+   و<span class="ci-ui" data-key="ContentSize">حجم المحتوى</span> (نص جميع المستندات المفهرسة، مع <span class="ci-ui">… مضمَّن من …
    مقاطع</span>).
 
 يعرض السطر أسفل العنوان <span class="ci-ui">الإصدار … · الوضع … · يعمل منذ … · حُدّث …</span>: إصدار ContextIndex،
 و[وضع النشر](../administration/deployment-modes) (محلي أو مركزي)، والمدة التي تعمل فيها العملية، ووقت
 جلب بيانات لوحة المعلومات. عند تعطيل الجمع في [إعدادات المراقبة](../administration/monitoring)، تظهر ملاحظة
-<span class="ci-ui">المراقبة معطَّلة</span> — <span class="ci-ui">لا تُسجَّل مقاييس جديدة. فعّل الجمع في إعدادات المراقبة.</span>
+<span class="ci-ui" data-key="MonitoringDisabledTitle">المراقبة معطَّلة</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">لا تُسجَّل مقاييس جديدة. فعّل الجمع في إعدادات المراقبة.</span>
 
 ## البطاقات {#tiles}
 
@@ -77,12 +77,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | البطاقة | القيمة | أسفلها | تفتح |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">المشاريع</span> | جميع المشاريع | <span class="ci-ui">… مفهرس · … قديم · … فاشل</span> | [المشاريع](./projects) |
-| 2 | <span class="ci-ui">المستندات</span> | المستندات المفهرسة في جميع المشاريع | <span class="ci-ui">… كيان · … علاقة</span> (في الرسم البياني للمعرفة) | |
-| 3 | <span class="ci-ui">صحة الفهرس (24 ساعة)</span> | تشغيلات <span class="ci-ui">… فاشل</span> خلال آخر 24 ساعة | <span class="ci-ui">… تشغيلات · … أخطاء في الملفات · … تضمينات معلّقة</span> | [مهام الفهرسة](./indexing-jobs) |
-| 4 | <span class="ci-ui">استدعاءات MCP (آخر ساعة)</span> | استدعاءات أدوات MCP خلال الساعة الأخيرة | <span class="ci-ui">… خلال 24 ساعة · … عملاء HTTP · … جلسات stdio نشطة</span> | [تحليلات MCP](./mcp-analytics) |
-| 5 | <span class="ci-ui">طلبات API (آخر ساعة)</span> | طلبات HTTP API خلال الساعة الأخيرة | <span class="ci-ui">… خلال 24 ساعة · معدل الأخطاء …</span> | [تحليلات API](./api-analytics) |
-| 6 | <span class="ci-ui">CPU · RAM</span> | CPU وذاكرة الحاسوب، بالنسب المئوية | <span class="ci-ui">الذاكرة المستخدمة … من …</span> | [مراقب النظام](./system-monitor) |
+| 1 | <span class="ci-ui" data-key="DiagRptProjects">المشاريع</span> | جميع المشاريع | <span class="ci-ui">… مفهرس · … قديم · … فاشل</span> | [المشاريع](./projects) |
+| 2 | <span class="ci-ui" data-key="Documents">المستندات</span> | المستندات المفهرسة في جميع المشاريع | <span class="ci-ui">… كيان · … علاقة</span> (في الرسم البياني للمعرفة) | |
+| 3 | <span class="ci-ui" data-key="IndexHealth">صحة الفهرس (24 ساعة)</span> | تشغيلات <span class="ci-ui">… فاشل</span> خلال آخر 24 ساعة | <span class="ci-ui">… تشغيلات · … أخطاء في الملفات · … تضمينات معلّقة</span> | [مهام الفهرسة](./indexing-jobs) |
+| 4 | <span class="ci-ui" data-key="McpActivity">استدعاءات MCP (آخر ساعة)</span> | استدعاءات أدوات MCP خلال الساعة الأخيرة | <span class="ci-ui">… خلال 24 ساعة · … عملاء HTTP · … جلسات stdio نشطة</span> | [تحليلات MCP](./mcp-analytics) |
+| 5 | <span class="ci-ui" data-key="ApiActivity">طلبات API (آخر ساعة)</span> | طلبات HTTP API خلال الساعة الأخيرة | <span class="ci-ui">… خلال 24 ساعة · معدل الأخطاء …</span> | [تحليلات API](./api-analytics) |
+| 6 | <span class="ci-ui" data-key="CpuRam">CPU · RAM</span> | CPU وذاكرة الحاسوب، بالنسب المئوية | <span class="ci-ui">الذاكرة المستخدمة … من …</span> | [مراقب النظام](./system-monitor) |
 
 معاني أعداد المشاريع:
 
@@ -101,12 +101,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الصف | الحالة | التفاصيل | يفتح |
 |---|---|---|---|
-| <span class="ci-ui">قاعدة البيانات</span> | <span class="ci-ui">قابل للوصول</span> | المزوّد (SQLite أو PostgreSQL) | [قاعدة البيانات](../administration/database) |
-| <span class="ci-ui">المراقبة</span> | <span class="ci-ui">مفعَّل</span> أو <span class="ci-ui">معطَّل</span> | <span class="ci-ui">الموارد: …</span> — <span class="ci-ui">ضمن العتبات</span>، أو <span class="ci-ui">فوق العتبة</span> (تحذير)، أو <span class="ci-ui">لا توجد عينة بعد</span> | [إعدادات المراقبة](../administration/monitoring) |
-| <span class="ci-ui">تشغيلات الفهرسة</span> | <span class="ci-ui">سليم</span> أو <span class="ci-ui">… فاشل</span> (المشاريع التي فشل آخر تشغيل لها) | <span class="ci-ui">… قيد التشغيل · … في قائمة الانتظار</span> | [مهام الفهرسة](./indexing-jobs) |
-| <span class="ci-ui">حداثة الفهرس</span> | <span class="ci-ui">محدَّث</span> أو <span class="ci-ui">… قديم</span> | <span class="ci-ui">آخر فهرسة ناجحة …</span> | [المشاريع](./projects) |
-| <span class="ci-ui">التضمينات المتأخرة</span> | <span class="ci-ui">فارغة</span> أو <span class="ci-ui">… مقاطع</span> | <span class="ci-ui">… مضمَّن من … مقاطع</span> | [أداء النماذج](./model-performance) |
-| <span class="ci-ui">التنبيهات المفتوحة</span> | <span class="ci-ui">لا تنبيهات مفتوحة</span> أو <span class="ci-ui">… مفتوح</span>: التنبيهات التي لم تُحل بعد، سواء أُقرّ باستلامها أم لا (باللون الأحمر عندما يكون أحدها حرجًا) | <span class="ci-ui">… حرجة · … تحذيرات</span> | |
+| <span class="ci-ui" data-key="Database">قاعدة البيانات</span> | <span class="ci-ui" data-key="Reachable">قابل للوصول</span> | المزوّد (SQLite أو PostgreSQL) | [قاعدة البيانات](../administration/database) |
+| <span class="ci-ui" data-key="Monitoring">المراقبة</span> | <span class="ci-ui" data-key="Enabled">مفعَّل</span> أو <span class="ci-ui" data-key="Disabled">معطَّل</span> | <span class="ci-ui">الموارد: …</span> — <span class="ci-ui" data-key="ResourceStatusOk">ضمن العتبات</span>، أو <span class="ci-ui" data-key="ResourceStatusWarning">فوق العتبة</span> (تحذير)، أو <span class="ci-ui" data-key="ResourceStatusUnknown">لا توجد عينة بعد</span> | [إعدادات المراقبة](../administration/monitoring) |
+| <span class="ci-ui" data-key="IndexRunRetention">تشغيلات الفهرسة</span> | <span class="ci-ui" data-key="Healthy">سليم</span> أو <span class="ci-ui">… فاشل</span> (المشاريع التي فشل آخر تشغيل لها) | <span class="ci-ui">… قيد التشغيل · … في قائمة الانتظار</span> | [مهام الفهرسة](./indexing-jobs) |
+| <span class="ci-ui" data-key="IndexFreshness">حداثة الفهرس</span> | <span class="ci-ui" data-key="Fresh">محدَّث</span> أو <span class="ci-ui">… قديم</span> | <span class="ci-ui">آخر فهرسة ناجحة …</span> | [المشاريع](./projects) |
+| <span class="ci-ui" data-key="EmbeddingBacklog">التضمينات المتأخرة</span> | <span class="ci-ui" data-key="BacklogEmpty">فارغة</span> أو <span class="ci-ui">… مقاطع</span> | <span class="ci-ui">… مضمَّن من … مقاطع</span> | [أداء النماذج](./model-performance) |
+| <span class="ci-ui" data-key="DiagRptOpenAlerts">التنبيهات المفتوحة</span> | <span class="ci-ui" data-key="NoneOpen">لا تنبيهات مفتوحة</span> أو <span class="ci-ui">… مفتوح</span>: التنبيهات التي لم تُحل بعد، سواء أُقرّ باستلامها أم لا (باللون الأحمر عندما يكون أحدها حرجًا) | <span class="ci-ui">… حرجة · … تحذيرات</span> | |
 
 تعني حالة *فوق العتبة* أن العينة الحالية تساوي إحدى عتبات التنبيه في إعدادات المراقبة أو تتجاوزها (CPU،
 والذاكرة، والمساحة الحرة على القرص، وعتبتا درجة الحرارة وذاكرة GPU عند تعيينهما). وتُلوَّن قيمة CPU في
@@ -116,14 +116,14 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">تعذّر تحميل لوحة معلومات العمليات.</span> | تعذّرت قراءة قاعدة البيانات. | اختر <span class="ci-ui">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم و[التشخيص](../administration/diagnostics). عند فشل التحديث التلقائي، تبقى آخر لوحة معلومات معروضة وتُعاد المحاولة بعد 30 ثانية. |
-| <span class="ci-ui">لا توجد عينات في هذه الفترة بعد.</span> | لا توجد عينات للموارد خلال الساعة الأخيرة (بدأت المراقبة للتو أو أنها متوقفة). | انتظر دقيقة؛ وتحقّق من تفعيل المراقبة. |
-| <span class="ci-ui">لا توجد طلبات في هذه الفترة.</span> | لا توجد طلبات API أو استدعاءات MCP خلال آخر 24 ساعة. | هذا متوقّع حتى يتصل عميل: راجع [ربط عميل](../mcp/connect-a-client). |
+| <span class="ci-msg" data-key="OperationsLoadFailed">تعذّر تحميل لوحة معلومات العمليات.</span> | تعذّرت قراءة قاعدة البيانات. | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم و[التشخيص](../administration/diagnostics). عند فشل التحديث التلقائي، تبقى آخر لوحة معلومات معروضة وتُعاد المحاولة بعد 30 ثانية. |
+| <span class="ci-ui" data-key="HistoryEmpty">لا توجد عينات في هذه الفترة بعد.</span> | لا توجد عينات للموارد خلال الساعة الأخيرة (بدأت المراقبة للتو أو أنها متوقفة). | انتظر دقيقة؛ وتحقّق من تفعيل المراقبة. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">لا توجد طلبات في هذه الفترة.</span> | لا توجد طلبات API أو استدعاءات MCP خلال آخر 24 ساعة. | هذا متوقّع حتى يتصل عميل: راجع [ربط عميل](../mcp/connect-a-client). |
 
 ## حالات الاستخدام {#use-cases}
 
-- **الفحص الصباحي.** *صحة الفهرس* عند <span class="ci-ui">0 فاشل</span>، و*حداثة الفهرس* <span class="ci-ui">محدَّث</span>،
-  و*التنبيهات المفتوحة* <span class="ci-ui">لا تنبيهات مفتوحة</span>: لا يلزم إجراء أي شيء.
+- **الفحص الصباحي.** *صحة الفهرس* عند <span class="ci-ui">0 فاشل</span>، و*حداثة الفهرس* <span class="ci-ui" data-key="Fresh">محدَّث</span>،
+  و*التنبيهات المفتوحة* <span class="ci-ui" data-key="NoneOpen">لا تنبيهات مفتوحة</span>: لا يلزم إجراء أي شيء.
 - **فشل مشروع.** انقر على *المشاريع* أو صف *تشغيلات الفهرسة*، وافتح التشغيل الفاشل واقرأ تشخيصه (راجع
   [مشكلات الفهرسة](../troubleshooting/indexing-problems)).
 - **البحث لا يعثر على مستندات جديدة.** إذا لم تكن *التضمينات المتأخرة* فارغة، فلا يزال حساب التضمينات جاريًا؛ راقبها في [أداء

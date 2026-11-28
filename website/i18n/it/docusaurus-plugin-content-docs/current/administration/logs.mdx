@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Log** mostra i log che ContextIndex conserva su disco, così puoi analizzare un incidente dopo che si è verificato, direttamente sul server e
 senza altri strumenti. Apri la pagina dalla barra laterale, in **Amministrazione → Log** (indirizzo `/admin/logs`). È visibile solo agli amministratori.
-Sottotitolo: <span class="ci-ui">Cercare, seguire ed esportare i log memorizzati. Il log di sicurezza contiene accessi, modifiche dei permessi e altri eventi di audit.</span>
+Sottotitolo: <span class="ci-ui" data-key="LogsSubtitle">Cercare, seguire ed esportare i log memorizzati. Il log di sicurezza contiene accessi, modifiche dei permessi e altri eventi di audit.</span>
 
 L'archivio dei log è attivo per impostazione predefinita; la cartella, il livello, la rotazione e i limiti si impostano in [Osservabilità](./observability#local-log-store).
 I log vengono inviati anche alla console, al registro eventi di Windows (quando l'applicazione viene eseguita come servizio) e a journald (sotto systemd), indipendentemente da queste impostazioni.
@@ -24,22 +24,22 @@ I log vengono inviati anche alla console, al registro eventi di Windows (quando 
   ]}
 />
 
-1. <span class="ci-ui">Segui in tempo reale</span>, <span class="ci-ui">Esporta</span>, <span class="ci-ui">Invia per e-mail</span> ed
-   <span class="ci-ui">Elimina</span> ([più avanti](#live-tail)).
-2. <span class="ci-ui">Log dell'applicazione</span> e <span class="ci-ui">Log di sicurezza</span> ([i due log](#the-two-logs)). Sotto le
-   schede: la cartella, la dimensione del log, la voce più vecchia e lo spazio libero (<span class="ci-ui">Cartella … · … · voce più vecchia … · … liberi</span>), con un link alle <span class="ci-ui">Impostazioni</span>. Quando l'archivio dei log è disattivato: <span class="ci-msg">L'archivio dei log è disattivato.</span>
+1. <span class="ci-ui" data-key="LogsLiveTail">Segui in tempo reale</span>, <span class="ci-ui" data-key="LogsExport">Esporta</span>, <span class="ci-ui" data-key="LogsEmail">Invia per e-mail</span> ed
+   <span class="ci-ui" data-key="Delete">Elimina</span> ([più avanti](#live-tail)).
+2. <span class="ci-ui" data-key="ObsAppRetention">Log dell'applicazione</span> e <span class="ci-ui" data-key="ObsSecurityLog">Log di sicurezza</span> ([i due log](#the-two-logs)). Sotto le
+   schede: la cartella, la dimensione del log, la voce più vecchia e lo spazio libero (<span class="ci-ui">Cartella … · … · voce più vecchia … · … liberi</span>), con un link alle <span class="ci-ui" data-key="AiSettings">Impostazioni</span>. Quando l'archivio dei log è disattivato: <span class="ci-msg" data-key="ObsLogStoreOff">L'archivio dei log è disattivato.</span>
 3. I filtri ([più avanti](#filters)).
-4. <span class="ci-ui">Voci</span>, dalla più recente: <span class="ci-ui">Ora</span> (nel fuso orario del server), <span class="ci-ui">Livello</span>,
-   <span class="ci-ui">Categoria</span> (le ultime due parti) e <span class="ci-ui">Messaggio</span> (per le voci di audit: azione, autore e
+4. <span class="ci-ui" data-key="LogsEntries">Voci</span>, dalla più recente: <span class="ci-ui" data-key="NtfTime">Ora</span> (nel fuso orario del server), <span class="ci-ui" data-key="Level">Livello</span>,
+   <span class="ci-ui" data-key="LogsCategory">Categoria</span> (le ultime due parti) e <span class="ci-ui" data-key="LogsMessage">Messaggio</span> (per le voci di audit: azione, autore e
    messaggio). Fai clic su un messaggio per aprire la voce ([più avanti](#an-entry)).
-5. <span class="ci-ui">… voci mostrate</span> e <span class="ci-ui">Carica voci più vecchie</span> quando ce ne sono altre.
+5. <span class="ci-ui">… voci mostrate</span> e <span class="ci-ui" data-key="LogsLoadOlder">Carica voci più vecchie</span> quando ce ne sono altre.
 
 ## I due log {#the-two-logs}
 
 | Log | Contenuto |
 |---|---|
-| <span class="ci-ui">Log dell'applicazione</span> | Tutto ciò che il server registra al *Livello minimo* dell'archivio o a un livello superiore (predefinito: Informazione): indicizzazione, ricerca, chat, caricamenti dei modelli, plugin, errori con le relative eccezioni. |
-| <span class="ci-ui">Log di sicurezza</span> | Ogni [evento di audit](./security-and-audit) (accessi e tentativi falliti, blocchi e sblocchi, modifiche delle password e dei codici di recupero, modifiche di ruoli e permessi, eventi relativi a chiavi API e token OAuth, eventi di configurazione, modifiche delle impostazioni) e i messaggi di ASP.NET Core Identity. Viene sempre memorizzato, indipendentemente dal livello minimo. Ogni voce contiene azione, autore, destinatario dell'azione, risultato e indirizzo del client. |
+| <span class="ci-ui" data-key="ObsAppRetention">Log dell'applicazione</span> | Tutto ciò che il server registra al *Livello minimo* dell'archivio o a un livello superiore (predefinito: Informazione): indicizzazione, ricerca, chat, caricamenti dei modelli, plugin, errori con le relative eccezioni. |
+| <span class="ci-ui" data-key="ObsSecurityLog">Log di sicurezza</span> | Ogni [evento di audit](./security-and-audit) (accessi e tentativi falliti, blocchi e sblocchi, modifiche delle password e dei codici di recupero, modifiche di ruoli e permessi, eventi relativi a chiavi API e token OAuth, eventi di configurazione, modifiche delle impostazioni) e i messaggi di ASP.NET Core Identity. Viene sempre memorizzato, indipendentemente dal livello minimo. Ogni voce contiene azione, autore, destinatario dell'azione, risultato e indirizzo del client. |
 
 Il log di sicurezza è un flusso separato con limiti propri e una **catena di hash**: ogni riga contiene l'hash della riga precedente
 (`prev`) e il proprio SHA-256 (`hash`), quindi una riga modificata, rimossa o spostata interrompe la catena. Il registro di audit nel database resta il
@@ -60,21 +60,21 @@ riferimento; ogni evento di audit corrisponde a una voce del log di sicurezza.
   ]}
 />
 
-1. <span class="ci-ui">Cerca testo</span>: una parte del messaggio, dell'eccezione o di un altro campo.
-2. <span class="ci-ui">Livello</span>: <span class="ci-ui">Tutti i livelli</span> oppure un livello minimo (Traccia, Debug, Informazione, Avviso, Errore,
+1. <span class="ci-ui" data-key="LogsText">Cerca testo</span>: una parte del messaggio, dell'eccezione o di un altro campo.
+2. <span class="ci-ui" data-key="Level">Livello</span>: <span class="ci-ui" data-key="LogsAllLevels">Tutti i livelli</span> oppure un livello minimo (Traccia, Debug, Informazione, Avviso, Errore,
    Critico).
-3. <span class="ci-ui">Ora</span>: 1 h, 24 h (predefinito), 7 giorni, 30 giorni, <span class="ci-ui">Tutto il periodo</span> oppure <span class="ci-ui">Intervallo personalizzato</span> con <span class="ci-ui">Da</span> e <span class="ci-ui">A</span>.
-4. <span class="ci-ui">Altri filtri</span>: <span class="ci-ui">Categoria</span> (ad esempio `ContextIndex.Modules.Indexing`),
-   <span class="ci-ui">Id della traccia</span> (una richiesta), <span class="ci-ui">Utente</span> (l'id utente) e <span class="ci-ui">Progetto</span>
+3. <span class="ci-ui" data-key="NtfTime">Ora</span>: 1 h, 24 h (predefinito), 7 giorni, 30 giorni, <span class="ci-ui" data-key="LogsAllTime">Tutto il periodo</span> oppure <span class="ci-ui" data-key="LogsCustomRange">Intervallo personalizzato</span> con <span class="ci-ui" data-key="From">Da</span> e <span class="ci-ui" data-key="LogsEmailTo">A</span>.
+4. <span class="ci-ui" data-key="LogsMoreFilters">Altri filtri</span>: <span class="ci-ui" data-key="LogsCategory">Categoria</span> (ad esempio `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui" data-key="LogsTraceId">Id della traccia</span> (una richiesta), <span class="ci-ui" data-key="GroupBy_user">Utente</span> (l'id utente) e <span class="ci-ui" data-key="GroupBy_project">Progetto</span>
    (l'id del progetto).
-5. <span class="ci-ui">Canale</span>: <span class="ci-ui">Interfaccia web</span>, <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP</span>,
-   <span class="ci-ui">OAuth</span> oppure <span class="ci-ui">In background</span> (pianificatore, indicizzazione, manutenzione).
-6. <span class="ci-ui">Cerca</span> applica i filtri, <span class="ci-ui">Reimposta filtri</span> li cancella.
+5. <span class="ci-ui" data-key="Channel">Canale</span>: <span class="ci-ui" data-key="LogsChannel_ui">Interfaccia web</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>,
+   <span class="ci-ui" data-key="LogsChannel_oauth">OAuth</span> oppure <span class="ci-ui" data-key="LogsChannel_background">In background</span> (pianificatore, indicizzazione, manutenzione).
+6. <span class="ci-ui" data-key="Search">Cerca</span> applica i filtri, <span class="ci-ui" data-key="LogsReset">Reimposta filtri</span> li cancella.
 
 La ricerca non carica mai un intero log in memoria: i file vengono letti dal più recente, quelli dei giorni esterni al periodo vengono saltati e le
 voci vengono elaborate in streaming. La ricerca si interrompe al raggiungimento di un limite di scansione (circa tre milioni di righe o otto secondi); il conteggio indica quindi
-<span class="ci-ui">la ricerca si è interrotta in anticipo; caricare le voci più vecchie per continuare</span>. Se non ci sono corrispondenze: <span class="ci-ui">Nessuna voce</span> – <span class="ci-ui">Modificare i filtri o il periodo.</span> Quando non è possibile leggere i file:
-<span class="ci-msg">Impossibile leggere i log.</span> con un pulsante per riprovare.
+<span class="ci-ui" data-key="LogsTruncated">la ricerca si è interrotta in anticipo; caricare le voci più vecchie per continuare</span>. Se non ci sono corrispondenze: <span class="ci-ui" data-key="LogsNoEntries">Nessuna voce</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Modificare i filtri o il periodo.</span> Quando non è possibile leggere i file:
+<span class="ci-msg" data-key="LogsLoadFailed">Impossibile leggere i log.</span> con un pulsante per riprovare.
 
 ## Una voce {#an-entry}
 
@@ -92,25 +92,25 @@ voci vengono elaborate in streaming. La ricerca si interrompe al raggiungimento 
 1. I campi: l'ora in UTC (e nel fuso orario del server), il livello, la categoria, l'evento, l'id della traccia, l'id della richiesta, l'utente, il progetto, il canale; per le voci di audit,
    l'azione, l'autore, il destinatario dell'azione, il risultato e l'indirizzo IP; i restanti valori del contesto di registrazione; per il log di sicurezza, l'hash; il file e la riga
    da cui è stata letta la voce.
-2. <span class="ci-ui">Messaggio</span>.
-3. <span class="ci-ui">Eccezione</span>: l'eccezione con la relativa traccia dello stack, se presente.
-4. <span class="ci-ui">Mostra voci correlate</span> elenca tutte le voci con lo stesso id della traccia (tutto ciò che è stato registrato dalla stessa richiesta);
-   <span class="ci-ui">Copia come JSON</span> copia la voce così come è memorizzata.
+2. <span class="ci-ui" data-key="LogsMessage">Messaggio</span>.
+3. <span class="ci-ui" data-key="LogsException">Eccezione</span>: l'eccezione con la relativa traccia dello stack, se presente.
+4. <span class="ci-ui" data-key="LogsRelated">Mostra voci correlate</span> elenca tutte le voci con lo stesso id della traccia (tutto ciò che è stato registrato dalla stessa richiesta);
+   <span class="ci-ui" data-key="LogsCopyJson">Copia come JSON</span> copia la voce così come è memorizzata.
 
 ## Segui in tempo reale {#live-tail}
 
-<span class="ci-ui">Segui in tempo reale</span> aggiunge ogni 2 secondi le nuove voci che corrispondono ai filtri, con le più recenti in alto e un indicatore «in tempo reale».
-<span class="ci-ui">Interrompi</span> arresta l'aggiornamento.
+<span class="ci-ui" data-key="LogsLiveTail">Segui in tempo reale</span> aggiunge ogni 2 secondi le nuove voci che corrispondono ai filtri, con le più recenti in alto e un indicatore «in tempo reale».
+<span class="ci-ui" data-key="LogsStopTail">Interrompi</span> arresta l'aggiornamento.
 
 ## Esporta {#export}
 
-<span class="ci-ui">Esporta</span> scarica:
+<span class="ci-ui" data-key="LogsExport">Esporta</span> scarica:
 
 | Scelta | Cosa ottieni |
 |---|---|
-| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Le voci filtrate, un oggetto JSON per riga</span> – per gli strumenti. |
-| <span class="ci-ui">CSV</span> | <span class="ci-ui">Le voci filtrate per Excel e altri fogli di calcolo</span>. Le celle che iniziano con un carattere di formula vengono neutralizzate. |
-| <span class="ci-ui">File come ZIP</span> | <span class="ci-ui">I file completi dei giorni scelti</span> del log corrente, così come sono memorizzati (periodo dei filtri). |
+| <span class="ci-ui" data-key="LogsExportJsonl">JSON Lines</span> | <span class="ci-ui" data-key="LogsExportJsonlHint">Le voci filtrate, un oggetto JSON per riga</span> – per gli strumenti. |
+| <span class="ci-ui" data-key="LogsExportCsv">CSV</span> | <span class="ci-ui" data-key="LogsExportCsvHint">Le voci filtrate per Excel e altri fogli di calcolo</span>. Le celle che iniziano con un carattere di formula vengono neutralizzate. |
+| <span class="ci-ui" data-key="LogsExportZip">File come ZIP</span> | <span class="ci-ui" data-key="LogsExportZipHint">I file completi dei giorni scelti</span> del log corrente, così come sono memorizzati (periodo dei filtri). |
 
 ## Invia per e-mail {#send-by-e-mail}
 
@@ -124,11 +124,11 @@ voci vengono elaborate in streaming. La ricerca si interrompe al raggiungimento 
   ]}
 />
 
-<span class="ci-ui">Un allegato ZIP (al massimo 10 MB) tramite il server SMTP di Amministrazione → Notifiche. I log sono oscurati nelle parti sensibili, ma possono contenere percorsi di file e id utente.</span>
+<span class="ci-ui" data-key="LogsEmailHint">Un allegato ZIP (al massimo 10 MB) tramite il server SMTP di Amministrazione → Notifiche. I log sono oscurati nelle parti sensibili, ma possono contenere percorsi di file e id utente.</span>
 
-1. <span class="ci-ui">A</span>: il destinatario, ad esempio la persona che analizza l'incidente.
-2. <span class="ci-ui">Contenuto</span>: <span class="ci-ui">Voci filtrate</span> oppure <span class="ci-ui">File completi del periodo</span>.
-3. <span class="ci-ui">Invia</span>: <span class="ci-msg">Inviato (allegato di …).</span>, oppure il motivo del mancato invio:
+1. <span class="ci-ui" data-key="LogsEmailTo">A</span>: il destinatario, ad esempio la persona che analizza l'incidente.
+2. <span class="ci-ui" data-key="Content">Contenuto</span>: <span class="ci-ui" data-key="LogsEmailFiltered">Voci filtrate</span> oppure <span class="ci-ui" data-key="LogsEmailFiles">File completi del periodo</span>.
+3. <span class="ci-ui" data-key="ChatSend">Invia</span>: <span class="ci-msg">Inviato (allegato di …).</span>, oppure il motivo del mancato invio:
 
 | Messaggio | Soluzione |
 |---|---|
@@ -149,15 +149,15 @@ voci vengono elaborate in streaming. La ricerca si interrompe al raggiungimento 
   ]}
 />
 
-<span class="ci-ui">Elimina</span> elimina i file del log nella scheda corrente: <span class="ci-ui">I file di log eliminati non possono essere ripristinati. L'eliminazione viene registrata nel registro di audit.</span>
+<span class="ci-ui" data-key="Delete">Elimina</span> elimina i file del log nella scheda corrente: <span class="ci-ui" data-key="LogsDeleteHint">I file di log eliminati non possono essere ripristinati. L'eliminazione viene registrata nel registro di audit.</span>
 
-1. <span class="ci-ui">Cosa</span>: <span class="ci-ui">File precedenti a un giorno</span> oppure <span class="ci-ui">Tutto</span>.
-2. <span class="ci-ui">Elimina i file dei giorni precedenti al</span>: il primo giorno da conservare (proposto: 30 giorni fa).
+1. <span class="ci-ui" data-key="LogsDeleteRange">Cosa</span>: <span class="ci-ui" data-key="LogsDeleteOlder">File precedenti a un giorno</span> oppure <span class="ci-ui" data-key="LogsDeleteAll">Tutto</span>.
+2. <span class="ci-ui" data-key="LogsDeleteBefore">Elimina i file dei giorni precedenti al</span>: il primo giorno da conservare (proposto: 30 giorni fa).
 3. <span class="ci-ui">Digitare DELETE per confermare</span>: il pulsante resta disabilitato finché non digiti esattamente `DELETE`.
-4. <span class="ci-ui">Elimina</span> chiede una seconda conferma (<span class="ci-ui">Eliminare davvero tutti i file di log dei giorni precedenti al …?</span>
-   oppure <span class="ci-ui">Eliminare davvero tutti i file di questo log?</span>), quindi mostra <span class="ci-msg">… file con … voci eliminati.</span>
+4. <span class="ci-ui" data-key="Delete">Elimina</span> chiede una seconda conferma (<span class="ci-ui">Eliminare davvero tutti i file di log dei giorni precedenti al …?</span>
+   oppure <span class="ci-ui" data-key="LogsDeleteSecondAll">Eliminare davvero tutti i file di questo log?</span>), quindi mostra <span class="ci-msg">… file con … voci eliminati.</span>
 
-Per il log di sicurezza la finestra è <span class="ci-ui">Elimina log di sicurezza</span>: <span class="ci-ui">I log di sicurezza eliminati non possono essere ripristinati. L'eliminazione viene registrata nel registro di audit con il periodo, il numero di voci e l'hash dell'ultima voce eliminata.</span> Questa voce di audit è anche la prima voce del nuovo log di sicurezza, quindi la catena riparte da un punto registrato. L'eliminazione di un
+Per il log di sicurezza la finestra è <span class="ci-ui" data-key="LogsDeleteSecurityTitle">Elimina log di sicurezza</span>: <span class="ci-ui" data-key="LogsDeleteSecurityHint">I log di sicurezza eliminati non possono essere ripristinati. L'eliminazione viene registrata nel registro di audit con il periodo, il numero di voci e l'hash dell'ultima voce eliminata.</span> Questa voce di audit è anche la prima voce del nuovo log di sicurezza, quindi la catena riparte da un punto registrato. L'eliminazione di un
 log non modifica mai il registro di audit nel database.
 
 Non viene eliminato nulla automaticamente, a meno che un amministratore non attivi un criterio di conservazione o *Elimina i file più vecchi* in
@@ -175,8 +175,8 @@ Non viene eliminato nulla automaticamente, a meno che un amministratore non atti
   ]}
 />
 
-1. La scheda <span class="ci-ui">Log di sicurezza</span>.
-2. <span class="ci-ui">Verifica integrità</span> ricalcola l'hash di ogni riga e lo confronta con la catena.
+1. La scheda <span class="ci-ui" data-key="ObsSecurityLog">Log di sicurezza</span>.
+2. <span class="ci-ui" data-key="LogsVerifyChain">Verifica integrità</span> ricalcola l'hash di ogni riga e lo confronta con la catena.
 3. Il risultato: <span class="ci-msg">Il log di sicurezza è integro: … voci verificate.</span> oppure <span class="ci-msg">Il log di sicurezza è stato modificato: … voci non corrispondono (…).</span> con il file e la riga delle prime interruzioni.
 
 Un'interruzione indica che una riga è stata modificata, rimossa o spostata al di fuori di ContextIndex (oppure che un file è stato danneggiato). Conserva una copia dei file
@@ -199,10 +199,10 @@ Includi la cartella dei log nei tuoi backup quando i log devono essere conservat
 
 ## Analizzare un incidente {#investigating-an-incident}
 
-1. Apri **Log**, scegli il periodo dell'incidente e <span class="ci-ui">Avviso</span> come livello.
-2. Apri un errore: vengono mostrati l'eccezione, l'id della traccia della richiesta, l'utente e il progetto. <span class="ci-ui">Mostra voci correlate</span> elenca ciò che la richiesta ha registrato prima dell'errore.
+1. Apri **Log**, scegli il periodo dell'incidente e <span class="ci-ui" data-key="HfEmbLevelWarning">Avviso</span> come livello.
+2. Apri un errore: vengono mostrati l'eccezione, l'id della traccia della richiesta, l'utente e il progetto. <span class="ci-ui" data-key="LogsRelated">Mostra voci correlate</span> elenca ciò che la richiesta ha registrato prima dell'errore.
 3. Nel **Log di sicurezza**, filtra per utente o testo (`login.failed`) per vedere gli accessi, i blocchi e le modifiche amministrative;
-   <span class="ci-ui">Verifica integrità</span> conferma che il log non è stato modificato.
+   <span class="ci-ui" data-key="LogsVerifyChain">Verifica integrità</span> conferma che il log non è stato modificato.
 4. Esporta le voci (CSV per un foglio di calcolo, JSON Lines per gli strumenti) oppure inviale per e-mail alla persona che analizza l'incidente.
 5. Se esporti le tracce ([Osservabilità](./observability)), cerca lo stesso id della traccia in Tempo o Grafana Cloud per conoscere i tempi di ogni
    passaggio.

@@ -8,10 +8,10 @@ import Screenshot from '@site/src/components/Screenshot';
 **Güncellemeler**, ContextIndex'in hangi sürümünün yüklü olduğunu ve yalnızca siz isterseniz daha yeni bir sürümün bulunup bulunmadığını, neler getirdiğini
 ve nasıl yükseltileceğini gösterir. ContextIndex **hiçbir zaman kendiliğinden güncellenmez**: her kurulumu bir yönetici başlatır
 ([Güncelleme kurma](#installing-an-update)) ve ContextIndex, bir yönetici denetimi etkinleştirene veya
-<span class="ci-ui">Şimdi denetle</span> düğmesine basana kadar **güncellemeler için internete bağlantı kurmaz**.
+<span class="ci-ui" data-key="UpdCheckNow">Şimdi denetle</span> düğmesine basana kadar **güncellemeler için internete bağlantı kurmaz**.
 
 Kenar çubuğunda **Yönetim → Güncellemeler** altında açın (adres: `/admin/updates`). Yalnızca yöneticiler görebilir. Denetim daha yeni bir
-sürüm bulduğunda ve bildirimler açık olduğunda, bu öğede <span class="ci-ui">Yeni</span> işareti görünür.
+sürüm bulduğunda ve bildirimler açık olduğunda, bu öğede <span class="ci-ui" data-key="RnBadgeNew">Yeni</span> işareti görünür.
 
 <Screenshot
   name="updates/page"
@@ -26,35 +26,35 @@ sürüm bulduğunda ve bildirimler açık olduğunda, bu öğede <span class="ci
 />
 
 1. **Kullanılabilirlik**: denetimin durumuyla ilgili tek bir mesaj. Bkz. [Kullanılabilirlik mesajları](#availability-messages).
-2. <span class="ci-ui">Yüklü sürüm</span>: bu derlemeye ilişkin bilgiler. Bkz. [Yüklü sürüm](#installed-version).
-3. <span class="ci-ui">Güncelleme denetimi</span>: son denetimin sonucu. Bkz. [Güncelleme denetimi](#update-check).
-4. <span class="ci-ui">Güncelleme denetimi ayarları</span>: bkz. [Ayarlar](#settings).
-5. <span class="ci-ui">Sürüm notları</span>: son denetimin bulduğu sürümlerin notları, en yeniden başlayarak (en fazla on). İlk
-   başarılı denetimden önce: <span class="ci-ui">Sürüm bilgisi yok</span> — <span class="ci-ui">Sürüm notları, başarılı bir güncelleme denetiminden sonra görünür.</span>
+2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Yüklü sürüm</span>: bu derlemeye ilişkin bilgiler. Bkz. [Yüklü sürüm](#installed-version).
+3. <span class="ci-ui" data-key="UpdCheckSection">Güncelleme denetimi</span>: son denetimin sonucu. Bkz. [Güncelleme denetimi](#update-check).
+4. <span class="ci-ui" data-key="UpdSettings">Güncelleme denetimi ayarları</span>: bkz. [Ayarlar](#settings).
+5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>: son denetimin bulduğu sürümlerin notları, en yeniden başlayarak (en fazla on). İlk
+   başarılı denetimden önce: <span class="ci-ui" data-key="UpdNoReleases">Sürüm bilgisi yok</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Sürüm notları, başarılı bir güncelleme denetiminden sonra görünür.</span>
 
-Alt başlıkta <span class="ci-ui">Yüklü sürüm, isteğe bağlı güncelleme denetimi ve yükseltme talimatları</span> yazar. Başlıktaki
-<span class="ci-ui">Şimdi denetle</span> düğmesi hemen tek bir denetim çalıştırır (yapılandırma denetimleri yasakladığında devre dışıdır).
+Alt başlıkta <span class="ci-ui" data-key="UpdSubtitle">Yüklü sürüm, isteğe bağlı güncelleme denetimi ve yükseltme talimatları</span> yazar. Başlıktaki
+<span class="ci-ui" data-key="UpdCheckNow">Şimdi denetle</span> düğmesi hemen tek bir denetim çalıştırır (yapılandırma denetimleri yasakladığında devre dışıdır).
 
 ## Kullanılabilirlik mesajları {#availability-messages}
 
 | Mesaj | Ne zaman |
 |---|---|
-| <span class="ci-ui">Güncelleme denetimi kapalı: siz aşağıdan etkinleştirene veya "Şimdi denetle"ye basana kadar ContextIndex güncellemeler için dışarıya bağlantı kurmaz.</span> | Varsayılan durum: hiç denetlenmemiş, düzenli denetim kapalı. |
-| <span class="ci-ui">Henüz denetim çalışmadı. Düzenli denetim etkin; hemen denetlemek için "Şimdi denetle"yi kullanın.</span> | Etkinleştirilmiş, ancak ilk denetim henüz çalışmamış. |
+| <span class="ci-ui" data-key="UpdOffByDefault">Güncelleme denetimi kapalı: siz aşağıdan etkinleştirene veya "Şimdi denetle"ye basana kadar ContextIndex güncellemeler için dışarıya bağlantı kurmaz.</span> | Varsayılan durum: hiç denetlenmemiş, düzenli denetim kapalı. |
+| <span class="ci-ui" data-key="UpdNeverChecked">Henüz denetim çalışmadı. Düzenli denetim etkin; hemen denetlemek için "Şimdi denetle"yi kullanın.</span> | Etkinleştirilmiş, ancak ilk denetim henüz çalışmamış. |
 | <span class="ci-ui">ContextIndex … güncel.</span> | Son denetim daha yeni bir sürüm bulamadı. |
 | <span class="ci-ui">ContextIndex … kullanılabilir. Yüklü: ….</span> | Daha yeni bir sürüm var; [yükseltme bölümü](#upgrading) görünür. |
 | <span class="ci-ui">ContextIndex … kullanılabilir ve sürüm notları güvenlik düzeltmeleri içeriyor. Yüklü: …. Güncellemeyi yakında planlayın.</span> | Daha yeni bir sürüm (en son sürüm veya aradaki bir sürüm) bir [güvenlik sürümüdür](#security-releases); uyarı olarak gösterilir. |
-| <span class="ci-ui">Güncelleme denetimleri sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Updates:Allowed=false). Dışarıya bağlantı kurulmaz.</span> | Dağıtım, denetimleri ve indirmeleri yasaklıyor. |
+| <span class="ci-ui" data-key="UpdDisabledByConfiguration">Güncelleme denetimleri sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Updates:Allowed=false). Dışarıya bağlantı kurulmaz.</span> | Dağıtım, denetimleri ve indirmeleri yasaklıyor. |
 | Son denetimde oluşan bir hata | Bkz. [Denetim hataları](#check-errors). |
 
 Mesajın altındaki uyarılar:
 
 | Uyarı | Anlamı |
 |---|---|
-| <span class="ci-ui">Bu bir geliştirme derlemesidir. Hiçbir zaman sürüm olarak sunulmaz ve sürümlerle yapılan sürüm karşılaştırmaları yaklaşıktır.</span> | Kaynaktan oluşturulan bir derleme (ekran görüntülerinde olduğu gibi). |
-| <span class="ci-ui">En son sürüm yeni bir ana sürümdür: yükseltmeden önce manuel taşıma adımları için sürüm notlarını okuyun.</span> | Ana sürüm değişiyor. |
-| <span class="ci-ui">Yüklü sürüm yayımlanmış sürümler arasında değil (geri çekilmiş olabilir).</span> | Sürümünüz artık GitHub'da listelenmiyor. |
-| <span class="ci-ui">Bazı sürümlerin sürüm etiketleri geçersiz olduğu için yok sayıldı.</span> | `vMAJOR.MINOR.PATCH[-PRE]` biçiminde olmayan etiketler atlandı. |
+| <span class="ci-ui" data-key="UpdWarnDevelopment">Bu bir geliştirme derlemesidir. Hiçbir zaman sürüm olarak sunulmaz ve sürümlerle yapılan sürüm karşılaştırmaları yaklaşıktır.</span> | Kaynaktan oluşturulan bir derleme (ekran görüntülerinde olduğu gibi). |
+| <span class="ci-ui" data-key="UpdWarnMajor">En son sürüm yeni bir ana sürümdür: yükseltmeden önce manuel taşıma adımları için sürüm notlarını okuyun.</span> | Ana sürüm değişiyor. |
+| <span class="ci-ui" data-key="UpdWarnNotPublished">Yüklü sürüm yayımlanmış sürümler arasında değil (geri çekilmiş olabilir).</span> | Sürümünüz artık GitHub'da listelenmiyor. |
+| <span class="ci-ui" data-key="UpdWarnSkipped">Bazı sürümlerin sürüm etiketleri geçersiz olduğu için yok sayıldı.</span> | `vMAJOR.MINOR.PATCH[-PRE]` biçiminde olmayan etiketler atlandı. |
 
 ## Güvenlik sürümleri {#security-releases}
 
@@ -62,7 +62,7 @@ GitHub sürüm notlarında boş olmayan bir `Security` bölümü (sürüm iş ak
 `### Security` bölümü) bulunan sürüm, **güvenlik sürümüdür**. Seçili kanaldaki daha yeni bir sürüm bu türdeyse güncelleme
 daha belirgin biçimde işaretlenir:
 
-- kullanılabilirlik mesajı bir uyarıdır (yukarıda) ve bu sayfadaki sürüm notlarında sürümün yanında <span class="ci-ui">Güvenlik</span>
+- kullanılabilirlik mesajı bir uyarıdır (yukarıda) ve bu sayfadaki sürüm notlarında sürümün yanında <span class="ci-ui" data-key="NtfGroup_security">Güvenlik</span>
   rozeti görünür;
 - bildirim zili, bilgilendirme yerine <span class="ci-ui">Güvenlik güncellemesi mevcut: …</span> uyarısını gösterir;
 - e-posta, Telegram ve webhook bildiriminin ([Bildirimler](./notifications)) önem düzeyi uyarıdır ve başlığı
@@ -86,35 +86,35 @@ Görsel, yerel bir sürüm akışından alınan örnek bir sürümü gösterir.
 
 1. Bildirim zili: yöneticilerin güncelleme bildirimi; güvenlik sürümleri için bir uyarıdır.
 2. <span class="ci-ui">ContextIndex … kullanılabilir ve sürüm notları güvenlik düzeltmeleri içeriyor. Yüklü: …. Güncellemeyi yakında planlayın.</span>
-3. <span class="ci-ui">En son sürüm (seçili kanal)</span>: denetimin bulduğu en yeni sürüm.
-4. <span class="ci-ui">Yüklü sürüm</span>.
+3. <span class="ci-ui" data-key="UpdLatest">En son sürüm (seçili kanal)</span>: denetimin bulduğu en yeni sürüm.
+4. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Yüklü sürüm</span>.
 
 ## Yüklü sürüm {#installed-version}
 
 | Bilgi | Gösterilen |
 |---|---|
-| <span class="ci-ui">Sürüm</span> | Yüklü sürüm, örneğin `0.9.0-beta.1` (geliştirme derlemesi `-dev` ile biter). |
-| <span class="ci-ui">Sürüm kanalı</span> | <span class="ci-ui">Kararlı</span>, <span class="ci-ui">Ön sürüm</span> veya <span class="ci-ui">Geliştirme derlemesi</span>. |
-| <span class="ci-ui">Commit</span> | Derlemenin oluşturulduğu commit'in kısa kimliği; depo biliniyorsa GitHub bağlantısıyla birlikte. |
-| <span class="ci-ui">Derleme tarihi</span> | Derleme zamanı; geliştirme derlemelerinde dosya zamanı, <span class="ci-ui">(geliştirme derlemesinin dosya zamanı)</span> açıklamasıyla gösterilir. |
-| <span class="ci-ui">Çalışma zamanı</span> | .NET çalışma zamanı ve çalışma zamanı tanımlayıcısı (örneğin `win-x64`). |
-| <span class="ci-ui">Dağıtım</span> | <span class="ci-ui">Doğrudan kurulum</span> veya <span class="ci-ui">Kapsayıcı görüntüsü</span>; yükseltmenin nasıl yapılacağını belirler. |
-| <span class="ci-ui">Eklenti API sürümü</span> | Bu derlemenin sunduğu eklenti API'si ([Eklentiler](./plugins)). |
+| <span class="ci-ui" data-key="DiagRptVersion">Sürüm</span> | Yüklü sürüm, örneğin `0.9.0-beta.1` (geliştirme derlemesi `-dev` ile biter). |
+| <span class="ci-ui" data-key="UpdChannel">Sürüm kanalı</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span>, <span class="ci-ui" data-key="RnKindPrerelease">Ön sürüm</span> veya <span class="ci-ui" data-key="UpdChannelDevelopment">Geliştirme derlemesi</span>. |
+| <span class="ci-ui" data-key="Commit">Commit</span> | Derlemenin oluşturulduğu commit'in kısa kimliği; depo biliniyorsa GitHub bağlantısıyla birlikte. |
+| <span class="ci-ui" data-key="UpdBuildDate">Derleme tarihi</span> | Derleme zamanı; geliştirme derlemelerinde dosya zamanı, <span class="ci-ui" data-key="UpdBuildDateFileTime">(geliştirme derlemesinin dosya zamanı)</span> açıklamasıyla gösterilir. |
+| <span class="ci-ui" data-key="DiagRptRuntime">Çalışma zamanı</span> | .NET çalışma zamanı ve çalışma zamanı tanımlayıcısı (örneğin `win-x64`). |
+| <span class="ci-ui" data-key="UpdDeployment">Dağıtım</span> | <span class="ci-ui" data-key="UpdDeploymentDirect">Doğrudan kurulum</span> veya <span class="ci-ui" data-key="AccelerationSource_container">Kapsayıcı görüntüsü</span>; yükseltmenin nasıl yapılacağını belirler. |
+| <span class="ci-ui" data-key="UpdPluginApi">Eklenti API sürümü</span> | Bu derlemenin sunduğu eklenti API'si ([Eklentiler](./plugins)). |
 
-<span class="ci-ui">Kurulu sürümün sürüm notları</span>, [Sürüm notları](../user-guide/release-notes) sayfasını açar: yüklü derlemeye
+<span class="ci-ui" data-key="RnInstalledNotesLink">Kurulu sürümün sürüm notları</span>, [Sürüm notları](../user-guide/release-notes) sayfasını açar: yüklü derlemeye
 gömülü olan notlar, herhangi bir ağ bağlantısı olmadan gösterilir.
 
 ## Güncelleme denetimi {#update-check}
 
 | Bilgi | Gösterilen |
 |---|---|
-| <span class="ci-ui">En son sürüm (seçili kanal)</span> | Kanalın en yeni sürümü veya `–`. |
-| <span class="ci-ui">Son denetim</span> | Ne zaman yapıldığı veya <span class="ci-ui">Hiçbir zaman</span>. |
-| <span class="ci-ui">Sonuç</span> | <span class="ci-ui">Başarılı (… sürüm)</span> veya hata. |
-| <span class="ci-ui">Sonraki düzenli denetim</span> | Bir tarih, <span class="ci-ui">Zamanı geldi</span> veya <span class="ci-ui">Kapalı</span>. |
-| <span class="ci-ui">Depo</span> | Sürümleri denetlenen GitHub deposu (`owner/name`). |
+| <span class="ci-ui" data-key="UpdLatest">En son sürüm (seçili kanal)</span> | Kanalın en yeni sürümü veya `–`. |
+| <span class="ci-ui" data-key="EmbHwSpaceLastCheck">Son denetim</span> | Ne zaman yapıldığı veya <span class="ci-ui" data-key="Never">Hiçbir zaman</span>. |
+| <span class="ci-ui" data-key="Result">Sonuç</span> | <span class="ci-ui">Başarılı (… sürüm)</span> veya hata. |
+| <span class="ci-ui" data-key="UpdNextCheck">Sonraki düzenli denetim</span> | Bir tarih, <span class="ci-ui" data-key="UpdDue">Zamanı geldi</span> veya <span class="ci-ui" data-key="AiRtOff">Kapalı</span>. |
+| <span class="ci-ui" data-key="AiRepository">Depo</span> | Sürümleri denetlenen GitHub deposu (`owner/name`). |
 
-<span class="ci-ui">Denetim, bu deponun GitHub Releases API'sine tek bir HTTPS isteği gönderir. İstek proje, kullanıcı veya kurulum verisi içermez.</span>
+<span class="ci-ui" data-key="UpdPrivacyHint">Denetim, bu deponun GitHub Releases API'sine tek bir HTTPS isteği gönderir. İstek proje, kullanıcı veya kurulum verisi içermez.</span>
 Daha açık olarak: genel bir kullanıcı aracısı (`ContextIndex-UpdateCheck/1`) ve koşullu bir `If-None-Match` üst bilgisiyle, kimlik bilgileri olmadan
 tek bir `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` isteği gönderilir. Sonuç yönetim veritabanında
 saklanır; böylece sayfa ve *Yeni* işareti, yeniden başlatmanın ardından yeni bir istek gönderilmeden çalışır.
@@ -133,75 +133,75 @@ saklanır; böylece sayfa ve *Yeni* işareti, yeniden başlatmanın ardından ye
   ]}
 />
 
-<span class="ci-ui">Bu ayarları yalnızca yöneticiler görür ve değiştirir. Değişiklikler denetim günlüğüne kaydedilir.</span>
+<span class="ci-ui" data-key="UpdSettingsHint">Bu ayarları yalnızca yöneticiler görür ve değiştirir. Değişiklikler denetim günlüğüne kaydedilir.</span>
 
 | # | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Düzenli olarak denetle</span> | kapalı | | <span class="ci-ui">Varsayılan olarak kapalı. Açık olduğunda sunucu, seçilen aralıkta GitHub Releases'i denetler.</span> Yapılandırma denetimleri yasakladığında devre dışıdır. |
-| 2 | <span class="ci-ui">Yöneticileri bilgilendir</span> | açık | | <span class="ci-ui">Daha yeni bir sürüm mevcut olduğunda uygulama içi bir bildirim ve gezinmede bir işaret gösterir.</span> Yalnızca yöneticiler için, saklanan sonuçtan (ağ bağlantısı olmadan). |
-| 3 | <span class="ci-ui">Kanal</span> | <span class="ci-ui">Kararlı</span> | <span class="ci-ui">Kararlı</span>, <span class="ci-ui">Ön sürüm</span> | <span class="ci-ui">Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar.</span> |
-| 4 | <span class="ci-ui">Denetim aralığı</span> | 24 saat | 6–168 saat | Düzenli denetimin ne sıklıkla çalıştığı. |
-| 5 | <span class="ci-ui">Kaydet</span> | | | Dört ayarın tümünü kaydeder: <span class="ci-ui">Güncelleme ayarları kaydedildi.</span> |
+| 1 | <span class="ci-ui" data-key="UpdEnable">Düzenli olarak denetle</span> | kapalı | | <span class="ci-ui" data-key="UpdEnableHint">Varsayılan olarak kapalı. Açık olduğunda sunucu, seçilen aralıkta GitHub Releases'i denetler.</span> Yapılandırma denetimleri yasakladığında devre dışıdır. |
+| 2 | <span class="ci-ui" data-key="UpdNotify">Yöneticileri bilgilendir</span> | açık | | <span class="ci-ui" data-key="UpdNotifyHint">Daha yeni bir sürüm mevcut olduğunda uygulama içi bir bildirim ve gezinmede bir işaret gösterir.</span> Yalnızca yöneticiler için, saklanan sonuçtan (ağ bağlantısı olmadan). |
+| 3 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span>, <span class="ci-ui" data-key="RnKindPrerelease">Ön sürüm</span> | <span class="ci-ui" data-key="UpdChannelHint">Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar.</span> |
+| 4 | <span class="ci-ui" data-key="UpdInterval">Denetim aralığı</span> | 24 saat | 6–168 saat | Düzenli denetimin ne sıklıkla çalıştığı. |
+| 5 | <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> | | | Dört ayarın tümünü kaydeder: <span class="ci-ui" data-key="UpdSettingsSaved">Güncelleme ayarları kaydedildi.</span> |
 
 ## Yükseltme {#upgrading}
 
 Daha yeni bir sürüm bulunduğunda <span class="ci-ui">… sürümüne yükseltme</span> bölümü görünür. Sundukları dağıtıma bağlıdır.
 
-**Doğrudan kurulum** (çıkarılmış bir sürüm arşivi): önce <span class="ci-ui">Uygulamadan kur</span>, bkz.
-[Güncelleme kurma](#installing-an-update); onun altında, <span class="ci-ui">Manuel olarak kur</span> başlığı altında doğrulanmış indirme ve
+**Doğrudan kurulum** (çıkarılmış bir sürüm arşivi): önce <span class="ci-ui" data-key="UpdInstTitle">Uygulamadan kur</span>, bkz.
+[Güncelleme kurma](#installing-an-update); onun altında, <span class="ci-ui" data-key="UpdInstByHand">Manuel olarak kur</span> başlığı altında doğrulanmış indirme ve
 manuel adımlar:
 
-1. Bu platforma ait sürüm arşivinin <span class="ci-ui">Arşiv</span> ve <span class="ci-ui">Boyut</span> bilgileri.
-2. <span class="ci-ui">İndir ve doğrula</span>: <span class="ci-ui">Arşivi HTTPS üzerinden GitHub'dan veri dizinine indirir ve boyutunu ve SHA-256 değerini denetler. Hiçbir şey kurulmaz ve çalışan sürüm değiştirilmez.</span>
-   <span class="ci-ui">İndirme ilerlemesi</span> ilerleme çubuğu, <span class="ci-ui">İptal</span> düğmesiyle birlikte gösterilir; ardından <span class="ci-ui">Arşiv indirildi ve SHA-256 değeri sürüm sağlama toplamlarıyla eşleşiyor.</span>
-   mesajı, <span class="ci-ui">Dosya</span> ve dosyanın <span class="ci-ui">SHA-256</span> değeriyle birlikte gösterilir.
+1. Bu platforma ait sürüm arşivinin <span class="ci-ui" data-key="UpdArchive">Arşiv</span> ve <span class="ci-ui" data-key="ObsSet_database_size">Boyut</span> bilgileri.
+2. <span class="ci-ui" data-key="UpdDownload">İndir ve doğrula</span>: <span class="ci-ui" data-key="UpdDownloadHint">Arşivi HTTPS üzerinden GitHub'dan veri dizinine indirir ve boyutunu ve SHA-256 değerini denetler. Hiçbir şey kurulmaz ve çalışan sürüm değiştirilmez.</span>
+   <span class="ci-ui" data-key="DownloadProgress">İndirme ilerlemesi</span> ilerleme çubuğu, <span class="ci-ui" data-key="Cancel">İptal</span> düğmesiyle birlikte gösterilir; ardından <span class="ci-ui" data-key="UpdDownloadVerified">Arşiv indirildi ve SHA-256 değeri sürüm sağlama toplamlarıyla eşleşiyor.</span>
+   mesajı, <span class="ci-ui" data-key="AiFile">Dosya</span> ve dosyanın <span class="ci-ui" data-key="UpdSha256">SHA-256</span> değeriyle birlikte gösterilir.
    Arşiv `<data>/updates/<version>/` dizininde saklanır.
-3. <span class="ci-ui">Manuel kurulum</span>:
-   1. <span class="ci-ui">İsteğe bağlı olarak arşivin derleme kökenini doğrulayın (aşağıdaki komut).</span>
-   2. <span class="ci-ui">Yedek alın (contextindex backup) ve hizmeti durdurun.</span>
-   3. <span class="ci-ui">Arşivi mevcut kurulumun yanında yeni bir klasöre çıkarın; çalışan dosyaların üzerine asla yazmayın.</span>
-   4. <span class="ci-ui">Hizmeti yeni klasöre yönlendirin ve başlatın. Web ana uygulaması başlangıçta veritabanını yedekler ve yükseltir (PostgreSQL: önce contextindex migrate --confirm-backup komutunu çalıştırın).</span>
+3. <span class="ci-ui" data-key="UpdManualSteps">Manuel kurulum</span>:
+   1. <span class="ci-ui" data-key="UpdStepVerify">İsteğe bağlı olarak arşivin derleme kökenini doğrulayın (aşağıdaki komut).</span>
+   2. <span class="ci-ui" data-key="UpdStepStop">Yedek alın (contextindex backup) ve hizmeti durdurun.</span>
+   3. <span class="ci-ui" data-key="UpdStepExtract">Arşivi mevcut kurulumun yanında yeni bir klasöre çıkarın; çalışan dosyaların üzerine asla yazmayın.</span>
+   4. <span class="ci-ui" data-key="UpdStepStart">Hizmeti yeni klasöre yönlendirin ve başlatın. Web ana uygulaması başlangıçta veritabanını yedekler ve yükseltir (PostgreSQL: önce contextindex migrate --confirm-backup komutunu çalıştırın).</span>
 
-   <span class="ci-ui">İndirmeyi doğrulayın</span>, `sha256sum -c SHA256SUMS.txt --ignore-missing` ve
+   <span class="ci-ui" data-key="UpdVerifyCommands">İndirmeyi doğrulayın</span>, `sha256sum -c SHA256SUMS.txt --ignore-missing` ve
    `gh attestation verify <archive> --repo <owner/name>` komutlarını gösterir. Sayfa, SHA-256 değerini sürümün `SHA256SUMS.txt` dosyasıyla (ve bildirildiğinde
    GitHub'ın varlık özetiyle) karşılaştırır; derleme kökeni ve `SHA256SUMS.txt` dosyasının Sigstore imzası sunucu tarafından doğrulanmaz.
    İmza için `cosign verify-blob` komutu [İndirilen bir dosyayı doğrulama](../installation/verify-download#signature) sayfasındadır.
 
-**Kapsayıcı görüntüsü:** <span class="ci-ui">Bu örnek bir kapsayıcı görüntüsünden çalışıyor. Görüntü sürümünü değiştirerek yükseltin; ContextIndex, Docker'ı hiçbir zaman kendisi denetlemez.</span>
-<span class="ci-ui">ContextIndex, kapsayıcı içinde güncelleme kurmaz: görüntü salt okunurdur ve bir kapsayıcıda değiştirilen program dosyaları kapsayıcı
+**Kapsayıcı görüntüsü:** <span class="ci-ui" data-key="UpdContainerIntro">Bu örnek bir kapsayıcı görüntüsünden çalışıyor. Görüntü sürümünü değiştirerek yükseltin; ContextIndex, Docker'ı hiçbir zaman kendisi denetlemez.</span>
+<span class="ci-ui" data-key="UpdContainerWhy">ContextIndex, kapsayıcı içinde güncelleme kurmaz: görüntü salt okunurdur ve bir kapsayıcıda değiştirilen program dosyaları kapsayıcı
 yeniden oluşturulduğunda kaybolur; böylece eski görüntü fark edilmeden yeniden çalışır. Bunun yerine görüntü etiketini değiştirin.</span> Her biri
 kopyalama düğmeli üç komut kümesi (bkz. [Kapsayıcılar](#containers)):
 
-- <span class="ci-ui">Komutlar (üretim Compose dosyaları)</span>: `.env` dosyasında `CONTEXTINDEX_VERSION=<version>` ayarını yapın (açıkça
+- <span class="ci-ui" data-key="UpdContainerCommands">Komutlar (üretim Compose dosyaları)</span>: `.env` dosyasında `CONTEXTINDEX_VERSION=<version>` ayarını yapın (açıkça
   belirtilmiş bir sürüm, asla `latest` kullanmayın), ardından kapsayıcı içinde `contextindex backup`, sonrasında `docker compose … pull`, `up -d`
   ve `logs` komutlarını çalıştırın.
-- <span class="ci-ui">PostgreSQL ile Docker Compose</span>: durdurun, her veritabanı için `pg_dump` çalıştırın, yeni görüntüyü çekin (`pull`), yeni
+- <span class="ci-ui" data-key="UpdCmdComposePostgres">PostgreSQL ile Docker Compose</span>: durdurun, her veritabanı için `pg_dump` çalıştırın, yeni görüntüyü çekin (`pull`), yeni
   görüntüyle `migrate --confirm-backup` çalıştırın, `up -d`.
-- <span class="ci-ui">Compose olmadan Docker</span>: `docker pull <image>:<version>`, `contextindex backup`, kapsayıcıyı kaldırın (birimler kalır) ve
+- <span class="ci-ui" data-key="UpdCmdDocker">Compose olmadan Docker</span>: `docker pull <image>:<version>`, `contextindex backup`, kapsayıcıyı kaldırın (birimler kalır) ve
   aynı seçenekler ve yeni etiketle yeniden başlatın.
 
-<span class="ci-ui">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm, yeni sürümün yükselttiği
+<span class="ci-ui" data-key="UpdContainerDowngradeWarning">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm, yeni sürümün yükselttiği
 bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</span>
-<span class="ci-ui">Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</span>
+<span class="ci-ui" data-key="UpdNoDockerSocket">Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</span>
 
-Her ikisi de şu uyarıyla biter: <span class="ci-ui">Önceki sürüme geri dönmek veritabanı taşımalarını geri almaz: yükseltmeden önce alınan yedeği geri yükleyin (bkz. docs/UPGRADING.md). Kalıcı veriler bir yükseltme ile asla silinmez.</span>
+Her ikisi de şu uyarıyla biter: <span class="ci-ui" data-key="UpdRollbackWarning">Önceki sürüme geri dönmek veritabanı taşımalarını geri almaz: yükseltmeden önce alınan yedeği geri yükleyin (bkz. docs/UPGRADING.md). Kalıcı veriler bir yükseltme ile asla silinmez.</span>
 Daha fazla bilgi:
 [Yükseltme](../installation/upgrading).
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-ui">Bu sürümde bu platform (…) için arşiv yok.</span> | Bu çalışma zamanı tanımlayıcısı için arşiv yok. | Uygun bir arşivi manuel olarak indirin veya kapsayıcı görüntüsünü kullanın. |
-| <span class="ci-ui">Bu sürüm SHA256SUMS dosyası yayımlamıyor; bu nedenle bir indirme doğrulanamaz.</span> | Sürümün sağlama toplamı dosyası eksik. | Manuel olarak indirip doğrulayın. |
+| <span class="ci-ui" data-key="UpdNoChecksums">Bu sürüm SHA256SUMS dosyası yayımlamıyor; bu nedenle bir indirme doğrulanamaz.</span> | Sürümün sağlama toplamı dosyası eksik. | Manuel olarak indirip doğrulayın. |
 | <span class="ci-ui">İndirme başarısız oldu ve atıldı: …</span> | Ağ, boyut, disk alanı veya sağlama toplamı sorunu. | Yeniden deneyin; gösterilen nedeni denetleyin. |
-| <span class="ci-ui">İndirme iptal edildi ve kısmi dosya silindi.</span> | *İptal* düğmesine bastınız. | — |
+| <span class="ci-ui" data-key="UpdDownloadCancelled">İndirme iptal edildi ve kısmi dosya silindi.</span> | *İptal* düğmesine bastınız. | — |
 
 ## Güncelleme kurma {#installing-an-update}
 
-Doğrudan kurulumda <span class="ci-ui">Uygulamadan kur</span>, daha yeni sürümü terminal olmadan kurar: yönetici
-<span class="ci-ui">Güncellemeyi kur</span> düğmesine, ardından <span class="ci-ui">Yeniden başlat ve kur</span> düğmesine basar. Hiçbir şey
+Doğrudan kurulumda <span class="ci-ui" data-key="UpdInstTitle">Uygulamadan kur</span>, daha yeni sürümü terminal olmadan kurar: yönetici
+<span class="ci-ui" data-key="UpdInstButton">Güncellemeyi kur</span> düğmesine, ardından <span class="ci-ui" data-key="UpdInstRestart">Yeniden başlat ve kur</span> düğmesine basar. Hiçbir şey
 kendiliğinden olmaz ve her adım denetim günlüğüne kaydedilir.
 
-1. **Güncellemeyi kur** (sunucu çalışmaya devam eder): bu platformun arşivi <span class="ci-ui">İndir ve doğrula</span> ile olduğu gibi indirilir
+1. **Güncellemeyi kur** (sunucu çalışmaya devam eder): bu platformun arşivi <span class="ci-ui" data-key="UpdDownload">İndir ve doğrula</span> ile olduğu gibi indirilir
    ve doğrulanır (daha önce doğrulanmış bir arşiv, SHA-256 değeri yeniden denetlendikten sonra yeniden kullanılır), kurulumun **yanına**
    çıkarılır (`<folder>.update-<version>`; çalışan dosyaların üzerine asla yazılmaz), yapısı ve `VERSION` dosyası denetlenir ve her iki yeni
    program bu makinede **deneme amaçlı başlatılır** (`ContextIndex.Web --version`, `contextindex --version`): yanlış bir mimari, eksik bir yerel
@@ -209,7 +209,7 @@ kendiliğinden olmaz ve her adım denetim günlüğüne kaydedilir.
    kendi `appsettings.json` dosyası karşılaştırma için `appsettings.json.release` olarak saklanır). Sayfadaki adımlar:
    <span class="ci-ui">… sürümü indiriliyor…</span>, ardından <span class="ci-ui">… sürümü doğrulanıyor ve hazırlanıyor: sağlama toplamı, çıkarma
    ve yeni programların deneme başlatması…</span>, ardından <span class="ci-ui">ContextIndex … kurulmaya hazır.</span>
-   <span class="ci-ui">İptal</span> ve <span class="ci-ui">At</span> hazırlanan sürümü kaldırır; çalışan sürüm hiç değişmemiştir.
+   <span class="ci-ui" data-key="Cancel">İptal</span> ve <span class="ci-ui" data-key="AiDiscard">At</span> hazırlanan sürümü kaldırır; çalışan sürüm hiç değişmemiştir.
 2. **Yeniden başlat ve kur** (önce bir onay): sunucu durur (çalışan dizinleme çalıştırmaları kesintiye uğramış olarak sona erer ve başlangıçtan
    sonra devam eder), program klasörleri değiştirilir ve yeni sürüm başlar: <span class="ci-ui">ContextIndex … ile yeniden başlatılıyor… Sunucu
    yeniden erişilebilir olduğunda bu sayfa yeniden bağlanır.</span>
@@ -240,9 +240,9 @@ install <version>`, `updates install-restart` ve `updates install-cancel` düğm
 ### Bir sunucu kendisi kuramadığında {#when-a-server-cannot-install-by-itself}
 
 ContextIndex önce neyin mümkün olduğunu denetler ve **hiçbir zaman kendiliğinden daha fazla hak istemez**. Bir şey eksik olduğunda sayfa
-<span class="ci-ui">Bu sunucu güncellemeleri kendisi kuramaz. Manuel olarak yükseltin veya aşağıdaki nedenleri ortadan kaldırın:</span> mesajını,
-her nedeni ayrıntılarıyla, bir yöneticinin çalıştırabileceği komutları (<span class="ci-ui">Bir yöneticinin değiştirebilecekleri (ContextIndex
-bunu asla kendiliğinden yapmaz)</span>) ve bu platformun <span class="ci-ui">Manuel yükseltme komutları</span> bölümünü gösterir.
+<span class="ci-ui" data-key="UpdInstBlocked">Bu sunucu güncellemeleri kendisi kuramaz. Manuel olarak yükseltin veya aşağıdaki nedenleri ortadan kaldırın:</span> mesajını,
+her nedeni ayrıntılarıyla, bir yöneticinin çalıştırabileceği komutları (<span class="ci-ui" data-key="UpdInstRemedy">Bir yöneticinin değiştirebilecekleri (ContextIndex
+bunu asla kendiliğinden yapmaz)</span>) ve bu platformun <span class="ci-ui" data-key="UpdManualCommands">Manuel yükseltme komutları</span> bölümünü gösterir.
 
 <Screenshot
   name="updates/install"
@@ -259,26 +259,26 @@ bunu asla kendiliğinden yapmaz)</span>) ve bu platformun <span class="ci-ui">Ma
 
 | Neden | Kaynağı | Yapılacak |
 |---|---|---|
-| <span class="ci-ui">Hizmet hesabı program klasörünün yanına yazamıyor.</span> | Sunucunun hesabı, kurulumun üst klasöründe klasör oluşturamıyor ve yeniden adlandıramıyor. systemd biriminin `ProtectSystem=strict` ayarı `/opt` dizinini salt okunur tutar ve `C:\Program Files` yalnızca yöneticiler için yazılabilirdir. | Hesaba program klasörünü verin: Linux'ta `sudo chown -R contextindex: /opt/contextindex` ve `systemctl edit contextindex` içinde `ReadWritePaths=/opt/contextindex`; Windows'ta `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Ya da klasörü salt okunur bırakıp manuel olarak yükseltin. |
-| <span class="ci-ui">Hizmet yöneticisi sunucuyu yeniden başlatmaz.</span> | Yeniden başlatma kurtarma eylemleri olmayan bir Windows hizmeti veya `Restart=no` ayarlı bir systemd birimi. | `sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000` ve `sc.exe failureflag ContextIndex 1` (`contextindex service install` komutunun ayarladığı değerler) veya `Restart=on-failure`. |
-| <span class="ci-ui">Program, çıkarılmış bir sürüm arşivinden çalışmıyor.</span> | `dotnet run`, bir .NET aracı, özel bir yapı. | Manuel olarak yükseltin. |
-| <span class="ci-ui">Bu bir geliştirme derlemesidir.</span> | Kaynaktan derlenmiş. | Manuel olarak yükseltin. |
-| <span class="ci-ui">Veritabanı yükseltmelerini operatör çalıştırır.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | Manuel olarak yükseltin ve `contextindex migrate` komutunu çalıştırın. |
-| <span class="ci-ui">Uygulama içi kurulum sunucu yapılandırması tarafından devre dışı bırakılmış (yönetilen kurulum).</span> | `ContextIndex:Updates:InAppInstall=false`. | Güncellemeleri operatörünüz kurar. |
-| <span class="ci-ui">Güncellemeler sunucu yapılandırması tarafından devre dışı bırakılmış.</span> | `ContextIndex:Updates:Allowed=false`. | — |
-| <span class="ci-ui">Windows PowerShell eksik.</span> | `powershell.exe` bulunamadı. | Manuel olarak yükseltin. |
-| <span class="ci-ui">Yeterli boş disk alanı yok.</span> | Yeni sürümün yanında yaklaşık kurulum boyutu kadar (veya arşivin üç katı) alana ihtiyacı vardır. | Yer açın. |
-| <span class="ci-ui">Bu örnek bir kapsayıcıda çalışıyor.</span> | Bkz. [Kapsayıcılar](#containers). | Görüntü etiketini değiştirin. |
+| <span class="ci-ui" data-key="UpdInstBlockNotWritable">Hizmet hesabı program klasörünün yanına yazamıyor.</span> | Sunucunun hesabı, kurulumun üst klasöründe klasör oluşturamıyor ve yeniden adlandıramıyor. systemd biriminin `ProtectSystem=strict` ayarı `/opt` dizinini salt okunur tutar ve `C:\Program Files` yalnızca yöneticiler için yazılabilirdir. | Hesaba program klasörünü verin: Linux'ta `sudo chown -R contextindex: /opt/contextindex` ve `systemctl edit contextindex` içinde `ReadWritePaths=/opt/contextindex`; Windows'ta `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Ya da klasörü salt okunur bırakıp manuel olarak yükseltin. |
+| <span class="ci-ui" data-key="UpdInstBlockRestartNotConfigured">Hizmet yöneticisi sunucuyu yeniden başlatmaz.</span> | Yeniden başlatma kurtarma eylemleri olmayan bir Windows hizmeti veya `Restart=no` ayarlı bir systemd birimi. | `sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000` ve `sc.exe failureflag ContextIndex 1` (`contextindex service install` komutunun ayarladığı değerler) veya `Restart=on-failure`. |
+| <span class="ci-ui" data-key="UpdInstBlockUnknownLayout">Program, çıkarılmış bir sürüm arşivinden çalışmıyor.</span> | `dotnet run`, bir .NET aracı, özel bir yapı. | Manuel olarak yükseltin. |
+| <span class="ci-ui" data-key="UpdInstBlockDevelopmentBuild">Bu bir geliştirme derlemesidir.</span> | Kaynaktan derlenmiş. | Manuel olarak yükseltin. |
+| <span class="ci-ui" data-key="UpdInstBlockManualMigrations">Veritabanı yükseltmelerini operatör çalıştırır.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | Manuel olarak yükseltin ve `contextindex migrate` komutunu çalıştırın. |
+| <span class="ci-ui" data-key="UpdInstBlockDisabledByPolicy">Uygulama içi kurulum sunucu yapılandırması tarafından devre dışı bırakılmış (yönetilen kurulum).</span> | `ContextIndex:Updates:InAppInstall=false`. | Güncellemeleri operatörünüz kurar. |
+| <span class="ci-ui" data-key="UpdInstBlockDisabledByConfiguration">Güncellemeler sunucu yapılandırması tarafından devre dışı bırakılmış.</span> | `ContextIndex:Updates:Allowed=false`. | — |
+| <span class="ci-ui" data-key="UpdInstBlockHelperUnavailable">Windows PowerShell eksik.</span> | `powershell.exe` bulunamadı. | Manuel olarak yükseltin. |
+| <span class="ci-ui" data-key="UpdInstBlockDiskSpace">Yeterli boş disk alanı yok.</span> | Yeni sürümün yanında yaklaşık kurulum boyutu kadar (veya arşivin üç katı) alana ihtiyacı vardır. | Yer açın. |
+| <span class="ci-ui" data-key="UpdInstBlockContainer">Bu örnek bir kapsayıcıda çalışıyor.</span> | Bkz. [Kapsayıcılar](#containers). | Görüntü etiketini değiştirin. |
 
-Kurulumu engellemeyen uyarılar: <span class="ci-ui">Hizmet hesabı kendi program klasörünü değiştirebilir. Uygulama içi kurulum için bu gereklidir;
+Kurulumu engellemeyen uyarılar: <span class="ci-ui" data-key="UpdInstWarnWritableProgramFolder">Hizmet hesabı kendi program klasörünü değiştirebilir. Uygulama içi kurulum için bu gereklidir;
 salt okunur bir program klasörü daha güvenlidir, bu durumda güncellemeleri manuel olarak kurun.</span> (bilinçli bir ödünleşim: ele geçirilmiş bir
-sunucu işlemi kendi programlarını değiştirebilir), <span class="ci-ui">Hizmet yöneticisinin yeniden başlatma ayarı okunamadı. Belgelenen hizmet
+sunucu işlemi kendi programlarını değiştirebilir), <span class="ci-ui" data-key="UpdInstWarnRestartUnverified">Hizmet yöneticisinin yeniden başlatma ayarı okunamadı. Belgelenen hizmet
 kurulumu sunucuyu yeniden başlatır; sunucu durmuş kalırsa bu ayarı denetleyin.</span> ve `AutomaticUpgrade=Always` ile PostgreSQL için
-<span class="ci-ui">AutomaticUpgrade=Always ile PostgreSQL: ContextIndex, yeni sürüm veritabanlarını yükseltmeden önce onları yedeklemez.
+<span class="ci-ui" data-key="UpdInstWarnPostgresNoBackup">AutomaticUpgrade=Always ile PostgreSQL: ContextIndex, yeni sürüm veritabanlarını yükseltmeden önce onları yedeklemez.
 Yedeklerinizin güncel olduğundan emin olun.</span>
 
 Varsayılan `AutomaticUpgrade=Safe` ile **PostgreSQL**: ContextIndex PostgreSQL'i yedekleyemez; bu nedenle sayfa,
-<span class="ci-ui">Güncellemeyi kur</span> etkinleşmeden önce <span class="ci-ui">Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</span>
+<span class="ci-ui" data-key="UpdInstButton">Güncellemeyi kur</span> etkinleşmeden önce <span class="ci-ui" data-key="UpdInstConfirmBackup">Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</span>
 onayını ister (API: `"confirmBackup": true`, CLI: `--confirm-backup`). Onay denetim günlüğüne kaydedilir ve `contextindex migrate --confirm-backup`
 gibi, veritabanlarını yalnızca kurulan sürümün **ilk başlangıcının** yükseltmesine izin verir.
 
@@ -296,7 +296,7 @@ Bir kapsayıcı, tasarım gereği hiçbir zaman yerinde güncellenmez:
   bilinçli olarak yoktur.
 
 Bu nedenle sayfa, Compose, PostgreSQL ile Compose ve `docker run` için komutları (yeni etiketi çekme, kapsayıcıyı yeniden oluşturma) gösterir ve
-şu uyarıyı verir: <span class="ci-ui">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm,
+şu uyarıyı verir: <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm,
 yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</span>
 
 <Screenshot
@@ -318,10 +318,10 @@ yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için il
 |---|---|---|
 | <span class="ci-msg">'…' sürümü yüklü sürümden daha yeni değil veya son güncelleme denetiminin kanalında değil.</span> | Sunulan sürümden farklı bir sürüm istendi. | Güncellemeleri denetleyin, ardından sunulan sürümü kurun. |
 | <span class="ci-msg">Bu örnek güncellemeleri kendisi kuramaz: …</span> | Yukarıdaki nedenlerden biri. | Bkz. [yukarıdaki bölüm](#when-a-server-cannot-install-by-itself). |
-| <span class="ci-msg">Yönetim veritabanı PostgreSQL: yeni sürüm veritabanlarını yükseltmeden önce tüm PostgreSQL veritabanlarının yedeklendiğini (pg_dump -Fc) onaylayın.</span> | `AutomaticUpgrade=Safe` ile PostgreSQL, onay yok. | Yedekleyin, ardından onaylayın. |
-| <span class="ci-msg">Zaten bir güncelleme kuruluyor.</span> | Bir hazırlık veya yeniden başlatma devam ediyor. | Bekleyin. |
-| <span class="ci-msg">Yeniden başlatmayı bekleyen hazırlanmış bir güncelleme yok.</span> | Hazırlanmış bir sürüm olmadan yeniden başlatma. | Önce kurun. |
-| <span class="ci-ui">Kurulum başarısız oldu: …</span> | İndirme, sağlama toplamı, çıkarma, yapı, deneme başlatması veya yardımcı başarısız oldu. Çalışan hiçbir şey değiştirilmedi. | Nedeni okuyun; <span class="ci-ui">Yeniden dene</span> düğmesini veya manuel komutları kullanın. |
+| <span class="ci-msg" data-key="Svc_UpdateInstallConfirmBackup">Yönetim veritabanı PostgreSQL: yeni sürüm veritabanlarını yükseltmeden önce tüm PostgreSQL veritabanlarının yedeklendiğini (pg_dump -Fc) onaylayın.</span> | `AutomaticUpgrade=Safe` ile PostgreSQL, onay yok. | Yedekleyin, ardından onaylayın. |
+| <span class="ci-msg" data-key="Svc_UpdateInstallRunning">Zaten bir güncelleme kuruluyor.</span> | Bir hazırlık veya yeniden başlatma devam ediyor. | Bekleyin. |
+| <span class="ci-msg" data-key="Svc_UpdateInstallNotPrepared">Yeniden başlatmayı bekleyen hazırlanmış bir güncelleme yok.</span> | Hazırlanmış bir sürüm olmadan yeniden başlatma. | Önce kurun. |
+| <span class="ci-ui">Kurulum başarısız oldu: …</span> | İndirme, sağlama toplamı, çıkarma, yapı, deneme başlatması veya yardımcı başarısız oldu. Çalışan hiçbir şey değiştirilmedi. | Nedeni okuyun; <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> düğmesini veya manuel komutları kullanın. |
 | <span class="ci-ui">ContextIndex … kurulumu başarısız oldu ve ContextIndex … geri getirildi: …</span> | Yeni sürüm başlayamadı ve geri alındı. | Mesajdaki ve günlükteki nedeni okuyun; sorunu bildirin. |
 | <span class="ci-ui">ContextIndex … kurulumu başarısız oldu: …</span> | Dosyalar değiştirilemedi (Windows: hizmet, yardımcı klasörleri yeniden adlandıramadan yeniden başladı) veya geri alma mümkün olmadı. | Nedeni okuyun; manuel olarak yükseltin. |
 
@@ -329,14 +329,14 @@ yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için il
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-ui">GitHub'a erişilemedi (çevrimdışı veya engellenmiş). Bilinen son sürümler gösteriliyor; denetim daha sonra yeniden denenir.</span> | İnternet bağlantısı yok, bir proxy veya güvenlik duvarı var. | `api.github.com` adresine HTTPS erişimine izin verin veya düzenli denetimi kapatın. |
+| <span class="ci-ui" data-key="UpdErrorOffline">GitHub'a erişilemedi (çevrimdışı veya engellenmiş). Bilinen son sürümler gösteriliyor; denetim daha sonra yeniden denenir.</span> | İnternet bağlantısı yok, bir proxy veya güvenlik duvarı var. | `api.github.com` adresine HTTPS erişimine izin verin veya düzenli denetimi kapatın. |
 | <span class="ci-ui">GitHub API hız sınırına ulaşıldı. Sonraki deneme: ….</span> | Adresinizden çok fazla kimliği doğrulanmamış istek gönderildi (paylaşılan NAT). | Bekleyin; denetim sınıra uyar. |
-| <span class="ci-ui">Depo mevcut değil, özel veya yayımlanmış sürümü yok.</span> | `ContextIndex:Updates:Repository` ayarı yanlış veya henüz sürüm yok. | Depoyu düzeltin. |
-| <span class="ci-ui">Depo taşındı. ContextIndex:Updates:Repository ayarını güncelleyin.</span> | Deponun adı değiştirildi. | Yeni `owner/name` değerini ayarlayın. |
-| <span class="ci-ui">GitHub beklenmeyen bir yanıt döndürdü; yanıt yok sayıldı.</span> | Beklenmeyen bir yanıt (örneğin bir proxy'den). | Daha sonra yeniden deneyin. |
-| <span class="ci-ui">Bu derleme için bilinen bir sürüm deposu yok. ContextIndex:Updates:Repository (owner/name) ayarını yapın.</span> | Deposu olmayan bir geliştirme derlemesi. | Depoyu ayarlayın veya geliştirme derlemesinde bunu yok sayın. |
-| <span class="ci-ui">Güncelleme denetimi başarısız oldu. Daha sonra yeniden deneyin.</span> | Başka bir HTTP hatası. | Daha sonra yeniden deneyin. |
-| <span class="ci-ui">Güncelleme durumu yüklenemedi.</span> | Sayfa, saklanan durumu okuyamadı. | <span class="ci-ui">Yeniden dene</span> düğmesine basın; sunucu günlüğünü denetleyin. |
+| <span class="ci-ui" data-key="UpdErrorNotFound">Depo mevcut değil, özel veya yayımlanmış sürümü yok.</span> | `ContextIndex:Updates:Repository` ayarı yanlış veya henüz sürüm yok. | Depoyu düzeltin. |
+| <span class="ci-ui" data-key="UpdErrorMoved">Depo taşındı. ContextIndex:Updates:Repository ayarını güncelleyin.</span> | Deponun adı değiştirildi. | Yeni `owner/name` değerini ayarlayın. |
+| <span class="ci-ui" data-key="UpdErrorInvalid">GitHub beklenmeyen bir yanıt döndürdü; yanıt yok sayıldı.</span> | Beklenmeyen bir yanıt (örneğin bir proxy'den). | Daha sonra yeniden deneyin. |
+| <span class="ci-ui" data-key="UpdErrorNoRepository">Bu derleme için bilinen bir sürüm deposu yok. ContextIndex:Updates:Repository (owner/name) ayarını yapın.</span> | Deposu olmayan bir geliştirme derlemesi. | Depoyu ayarlayın veya geliştirme derlemesinde bunu yok sayın. |
+| <span class="ci-ui" data-key="UpdErrorHttp">Güncelleme denetimi başarısız oldu. Daha sonra yeniden deneyin.</span> | Başka bir HTTP hatası. | Daha sonra yeniden deneyin. |
+| <span class="ci-ui" data-key="UpdLoadFailed">Güncelleme durumu yüklenemedi.</span> | Sayfa, saklanan durumu okuyamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> düğmesine basın; sunucu günlüğünü denetleyin. |
 
 ## Yapılandırma {#configuration}
 

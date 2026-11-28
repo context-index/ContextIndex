@@ -24,12 +24,12 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. يفتح الزر <span class="ci-ui">فتح تقرير HTML</span> تقرير الخيارات الحالية في علامة تبويب جديدة؛ ويُنزّل الزر <span class="ci-ui">تنزيل PDF</span> التقرير باسم `contextindex-report-<date>.pdf`. راجع [تقرير HTML وPDF](#the-html-and-pdf-report).
-2. الخيارات: <span class="ci-ui">المشروع</span> (<span class="ci-ui">جميع المشاريع</span> أو مشروع واحد) و<span class="ci-ui">الفترة</span> (<span class="ci-ui">7 أيام</span>، <span class="ci-ui">30 يومًا</span> (الافتراضي)، <span class="ci-ui">90 يومًا</span>، <span class="ci-ui">365 يومًا</span>). على اليمين: <span class="ci-ui">أُنشئ …</span>.
+1. يفتح الزر <span class="ci-ui" data-key="OpenHtmlReport">فتح تقرير HTML</span> تقرير الخيارات الحالية في علامة تبويب جديدة؛ ويُنزّل الزر <span class="ci-ui" data-key="DownloadPdf">تنزيل PDF</span> التقرير باسم `contextindex-report-<date>.pdf`. راجع [تقرير HTML وPDF](#the-html-and-pdf-report).
+2. الخيارات: <span class="ci-ui" data-key="GroupBy_project">المشروع</span> (<span class="ci-ui" data-key="AllProjects">جميع المشاريع</span> أو مشروع واحد) و<span class="ci-ui" data-key="Period">الفترة</span> (<span class="ci-ui" data-key="Range7d">7 أيام</span>، <span class="ci-ui" data-key="Range30d">30 يومًا</span> (الافتراضي)، <span class="ci-ui" data-key="Range90d">90 يومًا</span>، <span class="ci-ui">365 يومًا</span>). على اليمين: <span class="ci-ui">أُنشئ …</span>.
 3. [الأرقام الرئيسية](#key-figures).
-4. <span class="ci-ui">عمليات البحث يوميًا</span>: <span class="ci-ui">طلبات البحث يوميًا في الفترة المحددة.</span> مرّر المؤشر فوق أحد الأعمدة لعرض عدد عمليات البحث في ذلك اليوم ومتوسط مدتها (`Ø …`، بالمللي ثانية، أو بالثواني بدءًا من ثانية واحدة). عند عدم وجود عمليات بحث: <span class="ci-ui">لا توجد عمليات بحث في هذه الفترة.</span>
+4. <span class="ci-ui" data-key="SearchSignalsPerDay">عمليات البحث يوميًا</span>: <span class="ci-ui" data-key="SearchesPerDayHint">طلبات البحث يوميًا في الفترة المحددة.</span> مرّر المؤشر فوق أحد الأعمدة لعرض عدد عمليات البحث في ذلك اليوم ومتوسط مدتها (`Ø …`، بالمللي ثانية، أو بالثواني بدءًا من ثانية واحدة). عند عدم وجود عمليات بحث: <span class="ci-ui" data-key="NoSearchesInPeriod">لا توجد عمليات بحث في هذه الفترة.</span>
 5. [التوزيعات](#breakdowns).
-6. <span class="ci-ui">لكل مشروع</span>: صف واحد لكل مشروع (راجع [الجدول](#per-project)).
+6. <span class="ci-ui" data-key="ObsSet_knowledge_size">لكل مشروع</span>: صف واحد لكل مشروع (راجع [الجدول](#per-project)).
 
 يحتفظ العنوان بالخيارات: يفتح `/reports?project=gin&days=90` الصفحة لمشروع Gin على مدى 90 يومًا.
 
@@ -39,18 +39,18 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | البطاقة | ما تعرضه | حسب الفترة |
 |---|---|---|
-| <span class="ci-ui">المشاريع</span> | المشاريع المشمولة في الاختيار. | |
-| <span class="ci-ui">الملفات المفهرسة</span> | المستندات في الفهرس؛ ويظهر أسفلها <span class="ci-ui">… Markdown · … ملفات مصدر</span>. | |
-| <span class="ci-ui">الأقسام</span> | أقسام المستندات؛ ويظهر أسفلها <span class="ci-ui">… مقاطع</span> (الأجزاء التي يُبحث فيها وتُنشأ لها تضمينات). | |
-| <span class="ci-ui">الكيانات</span> | الأصناف والطرق والجداول ونقاط النهاية وغيرها من الكيانات التي عُثر عليها. | |
-| <span class="ci-ui">العلاقات</span> | العلاقات بين الكيانات؛ ويظهر أسفلها <span class="ci-ui">… غير محلول</span>. | |
-| <span class="ci-ui">التضمينات</span> | نسبة المقاطع التي لها متجه؛ ويظهر أسفلها عدد المقاطع التي لها متجه / إجمالي المقاطع. | |
-| <span class="ci-ui">طلبات البحث</span> | عمليات البحث؛ ويظهر أسفلها <span class="ci-ui">Ø … مللي ث · p95 … مللي ث</span>. | نعم |
-| <span class="ci-ui">طلبات MCP</span> | استدعاءات الأدوات من عملاء MCP. | نعم |
-| <span class="ci-ui">تشغيلات الفهرسة</span> | التشغيلات التي أُضيفت إلى قائمة الانتظار خلال الفترة؛ ويظهر أسفلها <span class="ci-ui">… فاشل</span>. | نعم |
-| <span class="ci-ui">أخطاء الملفات</span> | رسائل التشخيص بمستوى الخطورة *خطأ* المسجّلة خلال الفترة. | نعم |
-| <span class="ci-ui">آخر فهرسة ناجحة</span> | الوقت المنقضي منذ انتهاء آخر تشغيل ناجح (يظهر التاريخ في تلميح). | |
-| <span class="ci-ui">التخزين</span> | حجم قاعدة البيانات، أو نوعها إذا كان الحجم غير معروف؛ ويظهر النوع في تلميح. | |
+| <span class="ci-ui" data-key="DiagRptProjects">المشاريع</span> | المشاريع المشمولة في الاختيار. | |
+| <span class="ci-ui" data-key="FilesIndexed">الملفات المفهرسة</span> | المستندات في الفهرس؛ ويظهر أسفلها <span class="ci-ui">… Markdown · … ملفات مصدر</span>. | |
+| <span class="ci-ui" data-key="MonSections">الأقسام</span> | أقسام المستندات؛ ويظهر أسفلها <span class="ci-ui">… مقاطع</span> (الأجزاء التي يُبحث فيها وتُنشأ لها تضمينات). | |
+| <span class="ci-ui" data-key="Entities">الكيانات</span> | الأصناف والطرق والجداول ونقاط النهاية وغيرها من الكيانات التي عُثر عليها. | |
+| <span class="ci-ui" data-key="Edges">العلاقات</span> | العلاقات بين الكيانات؛ ويظهر أسفلها <span class="ci-ui">… غير محلول</span>. | |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">التضمينات</span> | نسبة المقاطع التي لها متجه؛ ويظهر أسفلها عدد المقاطع التي لها متجه / إجمالي المقاطع. | |
+| <span class="ci-ui" data-key="SearchRequests">طلبات البحث</span> | عمليات البحث؛ ويظهر أسفلها <span class="ci-ui">Ø … مللي ث · p95 … مللي ث</span>. | نعم |
+| <span class="ci-ui" data-key="McpRequests">طلبات MCP</span> | استدعاءات الأدوات من عملاء MCP. | نعم |
+| <span class="ci-ui" data-key="IndexRunRetention">تشغيلات الفهرسة</span> | التشغيلات التي أُضيفت إلى قائمة الانتظار خلال الفترة؛ ويظهر أسفلها <span class="ci-ui">… فاشل</span>. | نعم |
+| <span class="ci-ui" data-key="FileErrors">أخطاء الملفات</span> | رسائل التشخيص بمستوى الخطورة *خطأ* المسجّلة خلال الفترة. | نعم |
+| <span class="ci-ui" data-key="LastSuccessfulIndex">آخر فهرسة ناجحة</span> | الوقت المنقضي منذ انتهاء آخر تشغيل ناجح (يظهر التاريخ في تلميح). | |
+| <span class="ci-ui" data-key="DiagRptStorage">التخزين</span> | حجم قاعدة البيانات، أو نوعها إذا كان الحجم غير معروف؛ ويظهر النوع في تلميح. | |
 
 تعكس الأرقام غير المرتبطة بفترة حالة الفهرس الآن.
 
@@ -58,34 +58,34 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | اللوحة | ما تعرضه |
 |---|---|
-| <span class="ci-ui">المستندات حسب النوع</span> | المستندات لكل نوع (مثل Markdown وC# وPython وSQL). |
-| <span class="ci-ui">الكيانات حسب النوع</span> | الكيانات لكل نوع. |
-| <span class="ci-ui">العلاقات حسب درجة اليقين</span> | العلاقات لكل درجة يقين: <span class="ci-ui">متحقَّق منه</span> (أثبتها محلّل أو مترجم برمجي)، و<span class="ci-ui">موثَّق</span> (وردت في التوثيق)، و<span class="ci-ui">مستنتَج</span> (استُنبطت بأساليب استدلالية، وهي علاقة محتملة فقط)، و<span class="ci-ui">غير معروف</span>. |
-| <span class="ci-ui">الطلبات حسب القناة</span> | الطلبات المسجّلة لكل قناة خلال الفترة: <span class="ci-ui">واجهة الويب</span> (بما فيها محادثة الذكاء الاصطناعي)، و<span class="ci-ui">HTTP API</span>، و<span class="ci-ui">MCP (وكلاء الذكاء الاصطناعي)</span>، و<span class="ci-ui">سطر الأوامر (CLI)</span>. |
-| <span class="ci-ui">استدعاءات أدوات MCP</span> | استدعاءات MCP لكل أداة خلال الفترة. |
-| <span class="ci-ui">التشغيلات حسب الحالة</span> | تشغيلات الفترة لكل حالة. |
-| <span class="ci-ui">التضمينات حسب النموذج</span> | المتجهات لكل نموذج تضمين (فضاء المتجهات)، بما فيها متجهات نموذج سابق لم تُزل بعد. |
+| <span class="ci-ui" data-key="DocumentsByKind">المستندات حسب النوع</span> | المستندات لكل نوع (مثل Markdown وC# وPython وSQL). |
+| <span class="ci-ui" data-key="EntitiesByKind">الكيانات حسب النوع</span> | الكيانات لكل نوع. |
+| <span class="ci-ui" data-key="RelationshipsByCertainty">العلاقات حسب درجة اليقين</span> | العلاقات لكل درجة يقين: <span class="ci-ui" data-key="CertaintyVerified">متحقَّق منه</span> (أثبتها محلّل أو مترجم برمجي)، و<span class="ci-ui" data-key="CertaintyDocumented">موثَّق</span> (وردت في التوثيق)، و<span class="ci-ui" data-key="CertaintyInferred">مستنتَج</span> (استُنبطت بأساليب استدلالية، وهي علاقة محتملة فقط)، و<span class="ci-ui" data-key="CertaintyUnknown">غير معروف</span>. |
+| <span class="ci-ui" data-key="RequestsByChannel">الطلبات حسب القناة</span> | الطلبات المسجّلة لكل قناة خلال الفترة: <span class="ci-ui" data-key="UsageChannelUi">واجهة الويب</span> (بما فيها محادثة الذكاء الاصطناعي)، و<span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>، و<span class="ci-ui" data-key="UsageChannelMcp">MCP (وكلاء الذكاء الاصطناعي)</span>، و<span class="ci-ui" data-key="UsageChannelCli">سطر الأوامر (CLI)</span>. |
+| <span class="ci-ui" data-key="ChannelMcpTools">استدعاءات أدوات MCP</span> | استدعاءات MCP لكل أداة خلال الفترة. |
+| <span class="ci-ui" data-key="RunsByStatus">التشغيلات حسب الحالة</span> | تشغيلات الفترة لكل حالة. |
+| <span class="ci-ui" data-key="EmbeddingsByModel">التضمينات حسب النموذج</span> | المتجهات لكل نموذج تضمين (فضاء المتجهات)، بما فيها متجهات نموذج سابق لم تُزل بعد. |
 
-تعرض اللوحة التي لا تحتوي على بيانات <span class="ci-ui">لا توجد بيانات.</span>
+تعرض اللوحة التي لا تحتوي على بيانات <span class="ci-ui" data-key="NoData">لا توجد بيانات.</span>
 
 ## لكل مشروع {#per-project}
 
 | العمود | ما يعرضه |
 |---|---|
-| <span class="ci-ui">المشروع</span> | اسم المشروع (رابط إلى المشروع). |
-| <span class="ci-ui">الملفات المفهرسة</span>، <span class="ci-ui">الكيانات</span>، <span class="ci-ui">العلاقات</span>، <span class="ci-ui">غير محلول</span> | كما في الأرقام الرئيسية، لهذا المشروع. |
-| <span class="ci-ui">التضمينات</span> | تغطية التضمينات بالنسبة المئوية. |
-| <span class="ci-ui">المحتوى</span> | حجم النص المفهرس. |
-| <span class="ci-ui">التشغيلات الفاشلة</span> | تشغيلات الفترة التي تحمل الحالة *فشل*. |
-| <span class="ci-ui">أخطاء الملفات</span> | الأخطاء المسجّلة خلال الفترة. |
-| <span class="ci-ui">آخر فهرسة ناجحة</span> | التاريخ والوقت. |
+| <span class="ci-ui" data-key="GroupBy_project">المشروع</span> | اسم المشروع (رابط إلى المشروع). |
+| <span class="ci-ui" data-key="FilesIndexed">الملفات المفهرسة</span>، <span class="ci-ui" data-key="Entities">الكيانات</span>، <span class="ci-ui" data-key="Edges">العلاقات</span>، <span class="ci-ui" data-key="Unresolved">غير محلول</span> | كما في الأرقام الرئيسية، لهذا المشروع. |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">التضمينات</span> | تغطية التضمينات بالنسبة المئوية. |
+| <span class="ci-ui" data-key="Content">المحتوى</span> | حجم النص المفهرس. |
+| <span class="ci-ui" data-key="FailedRuns">التشغيلات الفاشلة</span> | تشغيلات الفترة التي تحمل الحالة *فشل*. |
+| <span class="ci-ui" data-key="FileErrors">أخطاء الملفات</span> | الأخطاء المسجّلة خلال الفترة. |
+| <span class="ci-ui" data-key="LastSuccessfulIndex">آخر فهرسة ناجحة</span> | التاريخ والوقت. |
 
 يمكنك الفرز حسب أي عمود.
 
 ## ما يظهر لكل مستخدم {#who-sees-what}
 
 - لا يحتسب أي رقم سوى المشاريع التي يحق لك قراءتها.
-- الاستخدام (عمليات البحث وطلبات MCP والقنوات): عند اختيار مشروع، يظهر استخدام ذلك المشروع. وعند اختيار <span class="ci-ui">جميع المشاريع</span>، يرى المسؤولون جميع بيانات الاستخدام؛ ويرى المستخدمون الآخرون استخدام المشاريع التي يحق لهم قراءتها ونشاطهم الخاص.
+- الاستخدام (عمليات البحث وطلبات MCP والقنوات): عند اختيار مشروع، يظهر استخدام ذلك المشروع. وعند اختيار <span class="ci-ui" data-key="AllProjects">جميع المشاريع</span>، يرى المسؤولون جميع بيانات الاستخدام؛ ويرى المستخدمون الآخرون استخدام المشاريع التي يحق لهم قراءتها ونشاطهم الخاص.
 - يفشل اختيار مشروع لا يحق لك قراءته (عبر رابط قديم مثلًا) وتظهر الرسالة *لم يُعثر على المشروع '…' أو ليس لديك حق الوصول إليه.*
 
 ## تقرير HTML وPDF {#the-html-and-pdf-report}
@@ -102,9 +102,9 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## حالات الاستخدام {#use-cases}
 
-- **تقرير حالة شهري.** اختر <span class="ci-ui">30 يومًا</span>، ثم <span class="ci-ui">تنزيل PDF</span>.
-- **هل اكتملت تغطية البحث الدلالي؟** تحقّق من <span class="ci-ui">التضمينات</span>: إذا كانت النسبة أقل من 100 %، فبعض المقاطع لا تملك متجهًا بعد. يبيّن عمود <span class="ci-ui">التضمينات</span> لكل مشروع المشروع المعني؛ وتبيّن [مهام الفهرسة](./indexing-jobs) ما إذا كان أحد التشغيلات لا يزال يُنشئ التضمينات.
-- **إلى أي مدى يستخدمه الوكلاء؟** <span class="ci-ui">طلبات MCP</span> و<span class="ci-ui">استدعاءات أدوات MCP</span>؛ التفاصيل في [تحليلات MCP](./mcp-analytics).
+- **تقرير حالة شهري.** اختر <span class="ci-ui" data-key="Range30d">30 يومًا</span>، ثم <span class="ci-ui" data-key="DownloadPdf">تنزيل PDF</span>.
+- **هل اكتملت تغطية البحث الدلالي؟** تحقّق من <span class="ci-ui" data-key="BudgetCategoryEmbeddings">التضمينات</span>: إذا كانت النسبة أقل من 100 %، فبعض المقاطع لا تملك متجهًا بعد. يبيّن عمود <span class="ci-ui" data-key="BudgetCategoryEmbeddings">التضمينات</span> لكل مشروع المشروع المعني؛ وتبيّن [مهام الفهرسة](./indexing-jobs) ما إذا كان أحد التشغيلات لا يزال يُنشئ التضمينات.
+- **إلى أي مدى يستخدمه الوكلاء؟** <span class="ci-ui" data-key="McpRequests">طلبات MCP</span> و<span class="ci-ui" data-key="ChannelMcpTools">استدعاءات أدوات MCP</span>؛ التفاصيل في [تحليلات MCP](./mcp-analytics).
 
 ## صفحات ذات صلة {#related-pages}
 

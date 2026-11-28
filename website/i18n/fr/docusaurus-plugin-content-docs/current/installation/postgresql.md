@@ -22,10 +22,10 @@ enregistre également le serveur indiqué sous Connexions aux bases de données,
 
 | Prérequis | Pourquoi | Vérifié par |
 |---|---|---|
-| PostgreSQL **13 ou version ultérieure** | Fonctionnalités nécessaires au schéma | <span class="ci-ui">Version de PostgreSQL</span> |
-| L'extension **pgvector** installée sur le serveur | Vecteurs et leur index HNSW | <span class="ci-ui">pgvector disponible</span> |
-| pgvector activé dans `template1` (ou un superutilisateur, ou pgvector marqué comme extension de confiance) | Une nouvelle base de données de projet doit pouvoir activer pgvector ; pgvector n'est pas une extension de confiance | <span class="ci-ui">pgvector dans les nouvelles bases de données</span> |
-| Un rôle avec **CREATEDB** (l'utilisateur de provisionnement) | Chaque projet dispose de sa propre base de données, créée et détenue par ce rôle | <span class="ci-ui">Privilège de création de base de données</span> |
+| PostgreSQL **13 ou version ultérieure** | Fonctionnalités nécessaires au schéma | <span class="ci-ui" data-key="CheckServerVersion">Version de PostgreSQL</span> |
+| L'extension **pgvector** installée sur le serveur | Vecteurs et leur index HNSW | <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponible</span> |
+| pgvector activé dans `template1` (ou un superutilisateur, ou pgvector marqué comme extension de confiance) | Une nouvelle base de données de projet doit pouvoir activer pgvector ; pgvector n'est pas une extension de confiance | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector dans les nouvelles bases de données</span> |
+| Un rôle avec **CREATEDB** (l'utilisateur de provisionnement) | Chaque projet dispose de sa propre base de données, créée et détenue par ce rôle | <span class="ci-ui" data-key="CheckCreateDatabase">Privilège de création de base de données</span> |
 | Un nombre suffisant de connexions (`max_connections`) | Chaque processus ContextIndex conserve des pools de connexions | La section *Connexions* de Connexions aux bases de données |
 
 L'installation de pgvector sur Windows, Debian/Ubuntu, Red Hat, macOS, Docker et les services cloud gérés est décrite étape par étape sur la page
@@ -90,20 +90,20 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 | Mode | Signification |
 |---|---|
-| <span class="ci-ui">Exiger</span> | Chiffré. Avec la validation du certificat <span class="ci-ui">Autorité de certification et nom d'hôte</span> (par défaut), <span class="ci-ui">Autorité de certification</span> ou <span class="ci-ui">Aucune (chiffrement uniquement)</span>. |
-| <span class="ci-ui">Préférer (TLS lorsqu'il est proposé)</span> | Chiffré lorsque le serveur propose TLS ; le certificat n'est pas validé. |
-| <span class="ci-ui">Désactiver (non chiffré)</span> | Sans TLS. Uniquement sur la même machine ou à l'intérieur d'un réseau Docker. |
+| <span class="ci-ui" data-key="TlsRequire">Exiger</span> | Chiffré. Avec la validation du certificat <span class="ci-ui" data-key="ValidateFull">Autorité de certification et nom d'hôte</span> (par défaut), <span class="ci-ui" data-key="ValidateCa">Autorité de certification</span> ou <span class="ci-ui" data-key="ValidateNone">Aucune (chiffrement uniquement)</span>. |
+| <span class="ci-ui" data-key="TlsPrefer">Préférer (TLS lorsqu'il est proposé)</span> | Chiffré lorsque le serveur propose TLS ; le certificat n'est pas validé. |
+| <span class="ci-ui" data-key="TlsDisable">Désactiver (non chiffré)</span> | Sans TLS. Uniquement sur la même machine ou à l'intérieur d'un réseau Docker. |
 
 Pour un certificat de serveur issu de votre propre autorité de certification, placez le certificat racine (`.crt`, `.pem` ou `.cer`) dans le
-dossier `certificates` du [répertoire de données](../administration/data-directory) et sélectionnez-le comme <span class="ci-ui">Certificat racine</span>. Sinon, le magasin de certificats de confiance du système d'exploitation est utilisé. La configuration au premier démarrage propose les trois modes avec une validation complète
+dossier `certificates` du [répertoire de données](../administration/data-directory) et sélectionnez-le comme <span class="ci-ui" data-key="RootCertificate">Certificat racine</span>. Sinon, le magasin de certificats de confiance du système d'exploitation est utilisé. La configuration au premier démarrage propose les trois modes avec une validation complète
 par rapport au magasin de certificats de confiance du système d'exploitation ; un certificat racine peut être choisi ultérieurement sous Connexions aux bases de données.
 
 ## 5. Connecter ContextIndex {#5-connect-contextindex}
 
 ### Dans la configuration au premier démarrage {#in-the-first-run-setup}
 
-Choisissez <span class="ci-ui">Utiliser PostgreSQL à la place</span>, saisissez l'hôte, le port, l'utilisateur de provisionnement, son mot de passe, le nom de la base de données
-de gestion et le mode TLS, puis sélectionnez <span class="ci-ui">Tester et utiliser PostgreSQL</span>. Chaque champ et chaque vérification sont expliqués sur la page
+Choisissez <span class="ci-ui" data-key="SetupUsePostgres">Utiliser PostgreSQL à la place</span>, saisissez l'hôte, le port, l'utilisateur de provisionnement, son mot de passe, le nom de la base de données
+de gestion et le mode TLS, puis sélectionnez <span class="ci-ui" data-key="SetupUsePostgresSubmit">Tester et utiliser PostgreSQL</span>. Chaque champ et chaque vérification sont expliqués sur la page
 [Configuration au premier démarrage](../getting-started/first-run-setup#postgresql).
 
 ### Par configuration {#by-configuration}
@@ -125,25 +125,25 @@ Sous **Administration → Connexions aux bases de données**, l'unique connexion
 
 | Champ | Valeur par défaut | Signification |
 |---|---|---|
-| <span class="ci-ui">Nom d'hôte ou adresse IP</span> | – | Le serveur |
-| <span class="ci-ui">Port</span> | 5432 | 1 à 65535 |
-| <span class="ci-ui">Utilisateur de provisionnement</span> | – | <span class="ci-ui">Nécessite CREATEDB ; possède les bases de données de projet et leur schéma.</span> |
-| <span class="ci-ui">Mot de passe</span> | – | <span class="ci-ui">Stocké chiffré ; n'est plus jamais affiché.</span> Vide lors de la modification : le mot de passe enregistré est conservé. |
-| <span class="ci-ui">Utilisateur d'exécution (recommandé)</span> | vide | <span class="ci-ui">Un rôle restreint sans CREATEDB pour toutes les lectures et écritures ; vide = l'utilisateur de provisionnement.</span> |
-| <span class="ci-ui">Mot de passe d'exécution</span> | – | Activé lorsqu'un utilisateur d'exécution est saisi |
-| <span class="ci-ui">Mode SSL/TLS</span> | Exiger | <span class="ci-ui">Exigez TLS pour les serveurs accessibles via un réseau.</span> |
-| <span class="ci-ui">Validation du certificat</span> | Autorité de certification et nom d'hôte | Uniquement avec Exiger |
-| <span class="ci-ui">Certificat racine</span> | Magasin de certificats de confiance du système d'exploitation | Fichiers du dossier `certificates` |
-| <span class="ci-ui">Délai de connexion</span> | 15 s | 1 à 300 s |
-| <span class="ci-ui">Base de données de maintenance</span> | `postgres` | <span class="ci-ui">Utilisée pour les vérifications au niveau du serveur et pour CREATE DATABASE (généralement postgres).</span> |
+| <span class="ci-ui" data-key="HostOrIp">Nom d'hôte ou adresse IP</span> | – | Le serveur |
+| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 5432 | 1 à 65535 |
+| <span class="ci-ui" data-key="ProvisioningUser">Utilisateur de provisionnement</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Nécessite CREATEDB ; possède les bases de données de projet et leur schéma.</span> |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Stocké chiffré ; n'est plus jamais affiché.</span> Vide lors de la modification : le mot de passe enregistré est conservé. |
+| <span class="ci-ui" data-key="RuntimeUser">Utilisateur d'exécution (recommandé)</span> | vide | <span class="ci-ui" data-key="RuntimeUserHint">Un rôle restreint sans CREATEDB pour toutes les lectures et écritures ; vide = l'utilisateur de provisionnement.</span> |
+| <span class="ci-ui" data-key="RuntimePassword">Mot de passe d'exécution</span> | – | Activé lorsqu'un utilisateur d'exécution est saisi |
+| <span class="ci-ui" data-key="TlsMode">Mode SSL/TLS</span> | Exiger | <span class="ci-ui" data-key="TlsModeHint">Exigez TLS pour les serveurs accessibles via un réseau.</span> |
+| <span class="ci-ui" data-key="CertificateValidation">Validation du certificat</span> | Autorité de certification et nom d'hôte | Uniquement avec Exiger |
+| <span class="ci-ui" data-key="RootCertificate">Certificat racine</span> | Magasin de certificats de confiance du système d'exploitation | Fichiers du dossier `certificates` |
+| <span class="ci-ui" data-key="ConnectionTimeout">Délai de connexion</span> | 15 s | 1 à 300 s |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Base de données de maintenance</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Utilisée pour les vérifications au niveau du serveur et pour CREATE DATABASE (généralement postgres).</span> |
 
-<span class="ci-ui">Tester la connexion</span> exécute onze vérifications et ne modifie rien sur le serveur. <span class="ci-ui">Autoriser un test de provisionnement</span> crée en plus une base de données temporaire `ci_probe_…`, active pgvector, utilise une table (en tant qu'utilisateur d'exécution)
-et supprime ensuite cette base. <span class="ci-ui">Enregistrer les modifications</span> effectue d'abord un test et refuse d'enregistrer un utilisateur de provisionnement sans CREATEDB.
+<span class="ci-ui" data-key="ObsTestConnection">Tester la connexion</span> exécute onze vérifications et ne modifie rien sur le serveur. <span class="ci-ui" data-key="AllowProvisioningProbe">Autoriser un test de provisionnement</span> crée en plus une base de données temporaire `ci_probe_…`, active pgvector, utilise une table (en tant qu'utilisateur d'exécution)
+et supprime ensuite cette base. <span class="ci-ui" data-key="SaveChanges">Enregistrer les modifications</span> effectue d'abord un test et refuse d'enregistrer un utilisateur de provisionnement sans CREATEDB.
 Chaque vérification et chaque message avec sa solution : [Échec des vérifications de connexion à PostgreSQL](../troubleshooting/postgresql-connection). La page
 elle-même : [Connexions aux bases de données](../administration/database-connections).
 
 Choisissez ensuite PostgreSQL comme valeur par défaut pour les nouveaux projets dans la section *Nouveaux projets* de la même page, ou pour chaque projet dans l'assistant
-de projet (<span class="ci-ui">Base de connaissances</span>).
+de projet (<span class="ci-ui" data-key="KnowledgeDatabase">Base de connaissances</span>).
 
 ## Le budget de connexions {#the-connection-budget}
 
@@ -156,7 +156,7 @@ Chaque processus ContextIndex (l'hôte web, chaque commande CLI et chaque serveu
 
 PostgreSQL accepte 100 connexions par défaut (`max_connections`), dont 3 réservées aux superutilisateurs. Plusieurs processus peuvent dépasser
 cette limite ; les nouvelles connexions échouent alors avec `sorry, too many clients already`. Connexions aux bases de données affiche le pire cas de votre configuration dans la
-section *Connexions* (<span class="ci-ui">Le serveur peut manquer de connexions</span>), avec les modifications à apporter :
+section *Connexions* (<span class="ci-ui" data-key="DbConnBudgetExceeded">Le serveur peut manquer de connexions</span>), avec les modifications à apporter :
 
 - définissez `Maximum Pool Size=20` (ou une valeur similaire) dans la chaîne de connexion de la base de données de gestion ;
 - réduisez `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `ContextIndex:Storage:PostgresMaxOpenDatabases` ;

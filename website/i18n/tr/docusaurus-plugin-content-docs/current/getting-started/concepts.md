@@ -41,12 +41,12 @@ kendi bilgisayarınızdaki değil, sunucudaki bir yol). Her klasörün bir **kla
 
 | Tür | Varsayılan olarak dizinlenenler |
 |---|---|
-| <span class="ci-ui">Dokümantasyon</span> | Markdown, metin, HTML, Mermaid ve SVG dosyaları ile SQL betikleri |
-| <span class="ci-ui">Kod</span> | Desteklenen dillerin kaynak kodu ve yapılandırma dosyaları, ayrıca Markdown ve metin dosyaları ile `Dockerfile` veya `Makefile` gibi bilinen dosya adları |
-| <span class="ci-ui">Karma</span> | Her ikisi |
+| <span class="ci-ui" data-key="Documentation">Dokümantasyon</span> | Markdown, metin, HTML, Mermaid ve SVG dosyaları ile SQL betikleri |
+| <span class="ci-ui" data-key="Code">Kod</span> | Desteklenen dillerin kaynak kodu ve yapılandırma dosyaları, ayrıca Markdown ve metin dosyaları ile `Dockerfile` veya `Makefile` gibi bilinen dosya adları |
+| <span class="ci-ui" data-key="KindMixed">Karma</span> | Her ikisi |
 
-Dosya türleri klasör bazında (<span class="ci-ui">Dahil edilecek uzantılar</span>, <span class="ci-ui">Hariç tutma desenleri</span>,
-<span class="ci-ui">Maksimum dosya boyutu (KB)</span>, <span class="ci-ui">.gitignore dosyasına uy</span>) ve genel olarak
+Dosya türleri klasör bazında (<span class="ci-ui" data-key="IncludeExtensions">Dahil edilecek uzantılar</span>, <span class="ci-ui" data-key="ExcludePatterns">Hariç tutma desenleri</span>,
+<span class="ci-ui" data-key="MaxFileSizeKb">Maksimum dosya boyutu (KB)</span>, <span class="ci-ui" data-key="RespectGitIgnore">.gitignore dosyasına uy</span>) ve genel olarak
 Yönetim → Ayarlar altında değiştirilebilir. Gizli bilgi içeren dosyalar (`.env`, anahtarlar, sertifikalar, kimlik bilgisi dosyaları) hiçbir zaman dizinlenmez. Varsayılan olarak 256 MB'a kadar olan dosyalar dizinlenir
 (projeler ve klasörler bunu 4 GB'a yükseltebilir); 16 MB üzerindeki dosyalar akış olarak okunur, bkz. [Büyük dosyalar](../user-guide/large-files.md).
 
@@ -54,17 +54,17 @@ Yönetim → Ayarlar altında değiştirilebilir. Gizli bilgi içeren dosyalar (
 
 | Mod | Anlamı |
 |---|---|
-| <span class="ci-ui">Otomatik</span> | Klasör bir depoysa çalışma ağacı Git aracılığıyla okunur. |
-| <span class="ci-ui">Çalışma ağacı</span> | Commit edilmemiş yerel değişiklikleri içerir (bu şekilde işaretlenir). |
-| <span class="ci-ui">Dal / etiket / commit</span> | Bir referansın commit edilmiş içeriği; çalışma ağacına hiçbir zaman dokunulmaz. |
-| <span class="ci-ui">Uzak yansı</span> | Veri dizininde tutulan, uzak bir deponun özel çıplak yansısı. |
-| <span class="ci-ui">Yalnızca dosya sistemi</span> | Bir depo içinde bile dosyalar doğrudan listelenir. |
+| <span class="ci-ui" data-key="GitModeAuto">Otomatik</span> | Klasör bir depoysa çalışma ağacı Git aracılığıyla okunur. |
+| <span class="ci-ui" data-key="GitModeWorkingTree">Çalışma ağacı</span> | Commit edilmemiş yerel değişiklikleri içerir (bu şekilde işaretlenir). |
+| <span class="ci-ui" data-key="GitModeRef">Dal / etiket / commit</span> | Bir referansın commit edilmiş içeriği; çalışma ağacına hiçbir zaman dokunulmaz. |
+| <span class="ci-ui" data-key="GitModeRemoteMirror">Uzak yansı</span> | Veri dizininde tutulan, uzak bir deponun özel çıplak yansısı. |
+| <span class="ci-ui" data-key="GitModeNone">Yalnızca dosya sistemi</span> | Bir depo içinde bile dosyalar doğrudan listelenir. |
 
-**Kapsam** (<span class="ci-ui">yerel</span> veya <span class="ci-ui">onaylı</span>): onaylı içerik, merkezi ve gözden geçirilmiş
+**Kapsam** (<span class="ci-ui" data-key="ScopeLocal">yerel</span> veya <span class="ci-ui" data-key="ScopeApproved">onaylı</span>): onaylı içerik, merkezi ve gözden geçirilmiş
 bilgidir; örneğin bir deponun ana dalı. Aramalar ve MCP araçları onaylı içerikle sınırlandırılabilir.
 
-**Proje bağlantısı.** İki proje arasında belgelenmiş bir bağımlılıktır (<span class="ci-ui">Bağımlı</span>, <span class="ci-ui">İlgili</span>,
-<span class="ci-ui">Veritabanını paylaşıyor</span>). Bağlantılar, projeler arasında aramayı mümkün kılar ve uygulamalar arasındaki referansları çözümler;
+**Proje bağlantısı.** İki proje arasında belgelenmiş bir bağımlılıktır (<span class="ci-ui" data-key="LinkDependsOn">Bağımlı</span>, <span class="ci-ui" data-key="LinkRelated">İlgili</span>,
+<span class="ci-ui" data-key="LinkSharesDatabase">Veritabanını paylaşıyor</span>). Bağlantılar, projeler arasında aramayı mümkün kılar ve uygulamalar arasındaki referansları çözümler;
 örneğin bir arka ucu çağıran istemci.
 
 **Alt proje.** Bir kaynak klasörün içindeki derleme bildiriminde bulunan projedir: bir çözümdeki .NET projesi, bir npm çalışma alanı paketi,
@@ -74,24 +74,24 @@ alt proje değildir.
 ## Dizinleme {#indexing}
 
 **Dizinleme çalışması.** Bir projenin klasörlerinin bir kez taranmasıdır. Yeni, değiştirilmiş, yeniden adlandırılmış ve silinmiş dosyaları bulur, değiştirilenleri
-okur ve analiz eder, ilişkileri bağlar ve eksik embedding'leri hesaplar. Durumu <span class="ci-ui">Kuyrukta</span>,
-<span class="ci-ui">Çalışıyor</span>, <span class="ci-ui">Başarılı</span>, <span class="ci-ui">Hatalarla tamamlandı</span> (arama yapılabilir,
-ancak bazı dosyalar veya klasörler işlenememiştir), <span class="ci-ui">Başarısız</span>, <span class="ci-ui">İptal edildi</span> veya
-<span class="ci-ui">Kesintiye uğradı</span> (uygulama çalışma sırasında durmuştur) olabilir.
+okur ve analiz eder, ilişkileri bağlar ve eksik embedding'leri hesaplar. Durumu <span class="ci-ui" data-key="JobQueued">Kuyrukta</span>,
+<span class="ci-ui" data-key="JobRunning">Çalışıyor</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span> (arama yapılabilir,
+ancak bazı dosyalar veya klasörler işlenememiştir), <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span> veya
+<span class="ci-ui" data-key="RunStatus_Interrupted">Kesintiye uğradı</span> (uygulama çalışma sırasında durmuştur) olabilir.
 
 **Artımlı dizinleme.** Yalnızca içeriği değişen dosyalar yeniden okunur ve analiz edilir (içerik özetleri, Git blob kimlikleri, yeniden adlandırma
-tespiti). <span class="ci-ui">Tam yeniden oluşturma</span>, her dosyayı yeniden okur, analiz eder ve her dosyanın embedding'lerini yeniden oluşturur.
+tespiti). <span class="ci-ui" data-key="FullRebuild">Tam yeniden oluşturma</span>, her dosyayı yeniden okur, analiz eder ve her dosyanın embedding'lerini yeniden oluşturur.
 
 **Dizinleme modu** (zamanlama):
 
 | Mod | Çalışmanın ne zaman başladığı |
 |---|---|
-| <span class="ci-ui">Manuel</span> | Yalnızca bir kullanıcı veya API tarafından başlatıldığında. |
-| <span class="ci-ui">Aralık</span> | Değişen dosyaları düzenli aralıklarla yeniden dizinler (ilk kurulumda her 30 dakikada bir). |
-| <span class="ci-ui">İzle</span> | Klasörleri izler ve değişikliklerden kısa bir süre sonra yeniden dizinler. |
-| <span class="ci-ui">Sistem varsayılanı</span> | Yönetim ayarlarındaki varsayılanı kullanır. |
+| <span class="ci-ui" data-key="IndexingModeManual">Manuel</span> | Yalnızca bir kullanıcı veya API tarafından başlatıldığında. |
+| <span class="ci-ui" data-key="IndexingModeInterval">Aralık</span> | Değişen dosyaları düzenli aralıklarla yeniden dizinler (ilk kurulumda her 30 dakikada bir). |
+| <span class="ci-ui" data-key="IndexingModeWatch">İzle</span> | Klasörleri izler ve değişikliklerden kısa bir süre sonra yeniden dizinler. |
+| <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Sistem varsayılanı</span> | Yönetim ayarlarındaki varsayılanı kullanır. |
 
-Çalışmalar ayrıca uygulama başladığında (<span class="ci-ui">Başlangıçta dizinle</span>), bir projenin yapılandırması kaydedildiğinde
+Çalışmalar ayrıca uygulama başladığında (<span class="ci-ui" data-key="IndexOnStartup">Başlangıçta dizinle</span>), bir projenin yapılandırması kaydedildiğinde
 ve bir embedding modeli indirildikten sonra da başlar.
 
 **Tanılama mesajı.** Bir dizinleme çalışmasının bir dosya, klasör veya aşama hakkında ürettiği, önem derecesi (bilgi, uyarı, hata) olan mesajdır.
@@ -193,9 +193,9 @@ proje başına bir kilit dosyası, belirli bir anda bir projeyi yalnızca birini
 
 | Rol | Anlamı |
 |---|---|
-| <span class="ci-ui">Yönetici</span> | Kullanıcılar, ayarlar ve tüm projeler dahil tam erişim. |
-| <span class="ci-ui">Bakımcı</span> | Yönetme izni olan projeleri yönetir; erişim izni verilen projeleri okur. |
-| <span class="ci-ui">Okuyucu</span> | Erişim izni verilen projeleri okur; bir projeyi yalnızca kimlik sağlayıcısındaki gruplarından birine verilen yönetme izni aracılığıyla yönetir. |
+| <span class="ci-ui" data-key="RoleAdministrator">Yönetici</span> | Kullanıcılar, ayarlar ve tüm projeler dahil tam erişim. |
+| <span class="ci-ui" data-key="RoleMaintainer">Bakımcı</span> | Yönetme izni olan projeleri yönetir; erişim izni verilen projeleri okur. |
+| <span class="ci-ui" data-key="RoleReader">Okuyucu</span> | Erişim izni verilen projeleri okur; bir projeyi yalnızca kimlik sağlayıcısındaki gruplarından birine verilen yönetme izni aracılığıyla yönetir. |
 
 **Proje izni** (erişim izni). Bir kullanıcıya, role veya kimlik sağlayıcısındaki bir gruba bir proje için (veya tüm projeler için `*`)
 verilen okuma veya yönetme erişimidir.

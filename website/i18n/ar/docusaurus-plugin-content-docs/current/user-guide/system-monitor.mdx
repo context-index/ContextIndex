@@ -24,32 +24,32 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. [النطاق الزمني](#time-range-and-history): <span class="ci-ui">مباشر (5 دقائق)</span> (الافتراضي) أو نطاق مخزَّن.
-2. <span class="ci-ui">طريقة العرض</span>: <span class="ci-ui">رسوم بيانية</span> أو <span class="ci-ui">جداول</span>. يضيف خيار *جداول* جدولًا بالقيم أسفل كل رسم بياني (مفيد لقراءة القيم الدقيقة، ولقارئات الشاشة).
-3. <span class="ci-ui">إيقاف مؤقت</span> / <span class="ci-ui">استئناف</span> (في العرض المباشر فقط): يوقف التحديث المباشر لتتمكن من قراءة القيم؛ وتُحفَظ العينات المأخوذة في هذه الأثناء، ويعرض خيار *استئناف* النافذة الزمنية كاملةً مجددًا. يفتح خيار <span class="ci-ui">الإعدادات</span> المجاور له [إعدادات المراقبة](../administration/monitoring).
-4. سطر الحالة: <span class="ci-ui">أُخذت العينة …</span> متبوعًا بـ <span class="ci-ui">مباشر، قياس كل … ث (يتوقف مؤقتًا ما دام هذا التبويب مخفيًا)</span>، أو <span class="ci-ui">العرض المباشر متوقف مؤقتًا</span>، أو <span class="ci-ui">السجل المخزَّن</span>. تكون النقطة خضراء أثناء تشغيل العرض المباشر.
+1. [النطاق الزمني](#time-range-and-history): <span class="ci-ui" data-key="RangeLive5m">مباشر (5 دقائق)</span> (الافتراضي) أو نطاق مخزَّن.
+2. <span class="ci-ui" data-key="MonViewMode">طريقة العرض</span>: <span class="ci-ui" data-key="MonViewCharts">رسوم بيانية</span> أو <span class="ci-ui" data-key="MonViewTables">جداول</span>. يضيف خيار *جداول* جدولًا بالقيم أسفل كل رسم بياني (مفيد لقراءة القيم الدقيقة، ولقارئات الشاشة).
+3. <span class="ci-ui" data-key="MonPause">إيقاف مؤقت</span> / <span class="ci-ui" data-key="AiResume">استئناف</span> (في العرض المباشر فقط): يوقف التحديث المباشر لتتمكن من قراءة القيم؛ وتُحفَظ العينات المأخوذة في هذه الأثناء، ويعرض خيار *استئناف* النافذة الزمنية كاملةً مجددًا. يفتح خيار <span class="ci-ui" data-key="AiSettings">الإعدادات</span> المجاور له [إعدادات المراقبة](../administration/monitoring).
+4. سطر الحالة: <span class="ci-ui">أُخذت العينة …</span> متبوعًا بـ <span class="ci-ui">مباشر، قياس كل … ث (يتوقف مؤقتًا ما دام هذا التبويب مخفيًا)</span>، أو <span class="ci-ui" data-key="MonStatusPaused">العرض المباشر متوقف مؤقتًا</span>، أو <span class="ci-ui" data-key="MonStatusHistory">السجل المخزَّن</span>. تكون النقطة خضراء أثناء تشغيل العرض المباشر.
 5. البطاقات، وتعرض كل منها اتجاه التغيّر خلال الدقيقة الأخيرة ورابطًا إلى قسمها:
 
    | البطاقة | القيمة | أسفلها |
    |---|---|---|
-   | <span class="ci-ui">CPU</span> | الحاسوب بأكمله | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui">الذاكرة</span> | الذاكرة المستخدمة | <span class="ci-ui">… من …</span> |
-   | <span class="ci-ui">الأقراص</span> | زمن نشاط القرص الأكثر انشغالًا | <span class="ci-ui">القرص الأكثر انشغالًا · قراءة … · كتابة …</span> |
-   | <span class="ci-ui">الشبكة</span> | المستلَم والمرسَل معًا | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui">GPU</span> | المحرك الأكثر انشغالًا في وحدة GPU الأكثر انشغالًا، أو <span class="ci-ui">غير متاح</span> | <span class="ci-ui">… وحدات GPU، المحرك الأكثر انشغالًا</span>، أو <span class="ci-ui">يشرح القسم أدناه السبب</span> |
-   | <span class="ci-ui">درجات الحرارة</span> | أكثر المستشعرات حرارة | <span class="ci-ui">أكثر المستشعرات حرارة</span>، أو <span class="ci-ui">يشرح القسم أدناه السبب</span> |
+   | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | الحاسوب بأكمله | <span class="ci-ui">ContextIndex: …</span> |
+   | <span class="ci-ui" data-key="AiMemorySettings">الذاكرة</span> | الذاكرة المستخدمة | <span class="ci-ui">… من …</span> |
+   | <span class="ci-ui" data-key="MonDisks">الأقراص</span> | زمن نشاط القرص الأكثر انشغالًا | <span class="ci-ui">القرص الأكثر انشغالًا · قراءة … · كتابة …</span> |
+   | <span class="ci-ui" data-key="MonNetwork">الشبكة</span> | المستلَم والمرسَل معًا | <span class="ci-ui">↓ … · ↑ …</span> |
+   | <span class="ci-ui" data-key="AiGpuDevice">GPU</span> | المحرك الأكثر انشغالًا في وحدة GPU الأكثر انشغالًا، أو <span class="ci-ui" data-key="Unavailable">غير متاح</span> | <span class="ci-ui">… وحدات GPU، المحرك الأكثر انشغالًا</span>، أو <span class="ci-ui" data-key="MonSeeReason">يشرح القسم أدناه السبب</span> |
+   | <span class="ci-ui" data-key="MonSensors">درجات الحرارة</span> | أكثر المستشعرات حرارة | <span class="ci-ui" data-key="DiagRptTemperature">أكثر المستشعرات حرارة</span>، أو <span class="ci-ui" data-key="MonSeeReason">يشرح القسم أدناه السبب</span> |
 
-6. روابط الأقسام: [CPU](#cpu)، و[الذاكرة](#memory)، و[الأقراص](#disks)، و[الشبكة](#network)، و[GPU](#gpu)، و[درجات الحرارة](#temperatures)، و<span class="ci-ui">حدود الحاوية</span> (داخل [حاوية](#container-limits) فقط)، و[عملية ContextIndex](#contextindex-process).
+6. روابط الأقسام: [CPU](#cpu)، و[الذاكرة](#memory)، و[الأقراص](#disks)، و[الشبكة](#network)، و[GPU](#gpu)، و[درجات الحرارة](#temperatures)، و<span class="ci-ui" data-key="ContainerLimits">حدود الحاوية</span> (داخل [حاوية](#container-limits) فقط)، و[عملية ContextIndex](#contextindex-process).
 
 تظهر تحذيرات أعلى البطاقات عندما تتجاوز قيمة ما عتبات التنبيه المحددة في [إعدادات المراقبة](../administration/monitoring):
 
 | التحذير | متى يظهر |
 |---|---|
-| <span class="ci-ui">ارتفاع استخدام CPU</span> — <span class="ci-msg">بلغ استخدام معالج الحاسوب … (العتبة …)، ويستخدم ContextIndex منه ….</span> | عندما يبلغ استخدام CPU عتبة CPU أو يتجاوزها (الافتراضي 90 %). |
-| <span class="ci-ui">ارتفاع استخدام الذاكرة</span> — <span class="ci-msg">بلغ استخدام ذاكرة المضيف … (العتبة …).</span> | عندما يبلغ استخدام الذاكرة عتبة الذاكرة أو يتجاوزها (الافتراضي 90 %). |
-| <span class="ci-ui">مساحة القرص منخفضة</span> — <span class="ci-msg">المتاح من وحدة تخزين البيانات … فقط (العتبة …).</span> | عندما تبلغ المساحة الحرة في وحدة التخزين التي تضم دليل البيانات العتبة أو تقل عنها (الافتراضي 10 %). |
-| <span class="ci-ui">اقتربت الحاوية من بلوغ حد الذاكرة</span> — <span class="ci-msg">تستخدم الحاوية … من حدها البالغ ….</span> | داخل حاوية، عندما يبلغ استخدام ذاكرتها عتبة الذاكرة بالنسبة إلى حدها أو يتجاوزها. |
-| <span class="ci-ui">درجة حرارة مرتفعة</span> — <span class="ci-msg">يُبلغ أكثر المستشعرات حرارة عن … (العتبة …).</span> | عند تعيين عتبة لدرجة الحرارة (معطَّلة افتراضيًا) وبلوغها. |
+| <span class="ci-ui" data-key="HighCpuTitle">ارتفاع استخدام CPU</span> — <span class="ci-msg">بلغ استخدام معالج الحاسوب … (العتبة …)، ويستخدم ContextIndex منه ….</span> | عندما يبلغ استخدام CPU عتبة CPU أو يتجاوزها (الافتراضي 90 %). |
+| <span class="ci-ui" data-key="HighMemoryTitle">ارتفاع استخدام الذاكرة</span> — <span class="ci-msg">بلغ استخدام ذاكرة المضيف … (العتبة …).</span> | عندما يبلغ استخدام الذاكرة عتبة الذاكرة أو يتجاوزها (الافتراضي 90 %). |
+| <span class="ci-ui" data-key="LowDiskTitle">مساحة القرص منخفضة</span> — <span class="ci-msg">المتاح من وحدة تخزين البيانات … فقط (العتبة …).</span> | عندما تبلغ المساحة الحرة في وحدة التخزين التي تضم دليل البيانات العتبة أو تقل عنها (الافتراضي 10 %). |
+| <span class="ci-ui" data-key="ContainerMemoryTitle">اقتربت الحاوية من بلوغ حد الذاكرة</span> — <span class="ci-msg">تستخدم الحاوية … من حدها البالغ ….</span> | داخل حاوية، عندما يبلغ استخدام ذاكرتها عتبة الذاكرة بالنسبة إلى حدها أو يتجاوزها. |
+| <span class="ci-ui" data-key="NotifyTemperatureHigh">درجة حرارة مرتفعة</span> — <span class="ci-msg">يُبلغ أكثر المستشعرات حرارة عن … (العتبة …).</span> | عند تعيين عتبة لدرجة الحرارة (معطَّلة افتراضيًا) وبلوغها. |
 
 تصف هذه التحذيرات العينة المعروضة. أما التنبيهات (الإشعارات الموجّهة إلى المسؤولين)، فيقيّمها الخادم على حدة: راجع [الإشعارات](../administration/notifications).
 
@@ -67,11 +67,11 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">الحاسوب بأكمله</span>، و<span class="ci-ui">ContextIndex</span>، و<span class="ci-ui">برامج أخرى</span>، و<span class="ci-ui">التردد</span> (التردد الحالي، مع <span class="ci-ui">الأساسي …</span> عندما يكون معروفًا). يعرض العنوان الفرعي للقسم طراز المعالج.
-2. <span class="ci-ui">استخدام المعالج</span>: شريط واحد مقسّم إلى ContextIndex والبرامج الأخرى و<span class="ci-ui">خامل</span>، مع الملاحظة <span class="ci-ui">البرامج الأخرى = الحاسوب بأكمله ناقص ContextIndex. كل القيم حصص من وقت المعالج كما تعرضها إدارة المهام (دون احتساب سرعة الساعة).</span>
-3. <span class="ci-ui">استخدام المعالج: الحاسوب بأكمله وContextIndex</span> على امتداد النطاق الزمني، مع عرض عتبة تنبيه CPU على هيئة خط <span class="ci-ui">عتبة التحذير</span>.
-4. <span class="ci-ui">المعالجات المنطقية</span>: بطاقة لكل معالج منطقي، يُحدَّد مقدار امتلائها ولونها حسب حمله، مع رقمه وقيمته (وتردده في التلميح عندما يكون معروفًا).
-5. المعلومات: <span class="ci-ui">النموذج</span>، و<span class="ci-ui">الأنوية</span> (<span class="ci-ui">… نوى فعلية · … نوى منطقية</span>)، و<span class="ci-ui">أقصى تردد</span>، و<span class="ci-ui">وقت المعالج حسب الوضع</span> (<span class="ci-ui">المستخدم … · النواة … · المقاطعات …</span>، وعلى Linux أيضًا <span class="ci-ui">انتظار الإدخال/الإخراج … · المسروق …</span>)، و<span class="ci-ui">العمليات · مؤشرات الترابط · المقابض</span>، و<span class="ci-ui">متوسط الحمل (1 · 5 · 15 دقيقة)</span> (على Linux وmacOS)، و<span class="ci-ui">مدة تشغيل النظام</span>، و<span class="ci-ui">البنية</span>، و<span class="ci-ui">نظام التشغيل</span>، و<span class="ci-ui">بيئة التشغيل</span>.
+1. <span class="ci-ui" data-key="MonWholeComputer">الحاسوب بأكمله</span>، و<span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>، و<span class="ci-ui" data-key="MonOtherPrograms">برامج أخرى</span>، و<span class="ci-ui" data-key="MonClock">التردد</span> (التردد الحالي، مع <span class="ci-ui">الأساسي …</span> عندما يكون معروفًا). يعرض العنوان الفرعي للقسم طراز المعالج.
+2. <span class="ci-ui" data-key="MonCpuShare">استخدام المعالج</span>: شريط واحد مقسّم إلى ContextIndex والبرامج الأخرى و<span class="ci-ui" data-key="LuIdle">خامل</span>، مع الملاحظة <span class="ci-ui" data-key="MonCpuShareHint">البرامج الأخرى = الحاسوب بأكمله ناقص ContextIndex. كل القيم حصص من وقت المعالج كما تعرضها إدارة المهام (دون احتساب سرعة الساعة).</span>
+3. <span class="ci-ui" data-key="MonCpuChart">استخدام المعالج: الحاسوب بأكمله وContextIndex</span> على امتداد النطاق الزمني، مع عرض عتبة تنبيه CPU على هيئة خط <span class="ci-ui" data-key="WarningThreshold">عتبة التحذير</span>.
+4. <span class="ci-ui" data-key="DiagRptProcessors">المعالجات المنطقية</span>: بطاقة لكل معالج منطقي، يُحدَّد مقدار امتلائها ولونها حسب حمله، مع رقمه وقيمته (وتردده في التلميح عندما يكون معروفًا).
+5. المعلومات: <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span>، و<span class="ci-ui" data-key="MonCores">الأنوية</span> (<span class="ci-ui">… نوى فعلية · … نوى منطقية</span>)، و<span class="ci-ui" data-key="MonMaxClock">أقصى تردد</span>، و<span class="ci-ui" data-key="MonCpuModes">وقت المعالج حسب الوضع</span> (<span class="ci-ui">المستخدم … · النواة … · المقاطعات …</span>، وعلى Linux أيضًا <span class="ci-ui">انتظار الإدخال/الإخراج … · المسروق …</span>)، و<span class="ci-ui" data-key="MonProcessesThreads">العمليات · مؤشرات الترابط · المقابض</span>، و<span class="ci-ui" data-key="MonLoadAverage">متوسط الحمل (1 · 5 · 15 دقيقة)</span> (على Linux وmacOS)، و<span class="ci-ui" data-key="MonSystemUptime">مدة تشغيل النظام</span>، و<span class="ci-ui" data-key="AiHfArchitecture">البنية</span>، و<span class="ci-ui" data-key="DiagRptOperatingSystem">نظام التشغيل</span>، و<span class="ci-ui" data-key="DiagRptRuntime">بيئة التشغيل</span>.
 
 ### كيف تُقاس قيمة CPU {#how-the-cpu-value-is-measured}
 
@@ -101,9 +101,9 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
   ]}
 />
 
-1. شريط واحد للذاكرة بأكملها: <span class="ci-ui">ContextIndex</span>، و<span class="ci-ui">برامج أخرى</span>، و<span class="ci-ui">ذاكرة التخزين المؤقت (متاحة)</span> (ذاكرة يستخدمها النظام للتخزين المؤقت ويتيحها مجددًا فور الحاجة)، و<span class="ci-ui">حرة</span>.
-2. <span class="ci-ui">الذاكرة: قيد الاستخدام وذاكرة التخزين المؤقت المتاحة</span>، في رسم متراكم، بوحدة GB.
-3. المعلومات: <span class="ci-ui">إجمالي المضيف</span>، و<span class="ci-ui">قيد الاستخدام</span>، و<span class="ci-ui">المتاح على المضيف</span>، و<span class="ci-ui">مخزَّنة مؤقتًا (حسب نظام التشغيل)</span>، و<span class="ci-ui">حرة</span>، و<span class="ci-ui">المحجوزة</span> (الذاكرة المحجوزة من حدّها الأقصى)، و<span class="ci-ui">التبديل / ملف الصفحات</span> (أو <span class="ci-ui">لم تُهيَّأ مساحة تبديل</span>)، و<span class="ci-ui">ContextIndex</span> (<span class="ci-ui">مجموعة العمل … · خاصة … · كومة GC …</span>).
+1. شريط واحد للذاكرة بأكملها: <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>، و<span class="ci-ui" data-key="MonOtherPrograms">برامج أخرى</span>، و<span class="ci-ui" data-key="MonCacheAvailable">ذاكرة التخزين المؤقت (متاحة)</span> (ذاكرة يستخدمها النظام للتخزين المؤقت ويتيحها مجددًا فور الحاجة)، و<span class="ci-ui" data-key="MonFree">حرة</span>.
+2. <span class="ci-ui" data-key="MonMemoryChart">الذاكرة: قيد الاستخدام وذاكرة التخزين المؤقت المتاحة</span>، في رسم متراكم، بوحدة GB.
+3. المعلومات: <span class="ci-ui" data-key="HostTotal">إجمالي المضيف</span>، و<span class="ci-ui" data-key="AccelerationInEffect">قيد الاستخدام</span>، و<span class="ci-ui" data-key="HostAvailable">المتاح على المضيف</span>، و<span class="ci-ui" data-key="MonCachedOs">مخزَّنة مؤقتًا (حسب نظام التشغيل)</span>، و<span class="ci-ui" data-key="MonFree">حرة</span>، و<span class="ci-ui" data-key="MonCommitted">المحجوزة</span> (الذاكرة المحجوزة من حدّها الأقصى)، و<span class="ci-ui" data-key="MonSwap">التبديل / ملف الصفحات</span> (أو <span class="ci-ui" data-key="MonSwapNone">لم تُهيَّأ مساحة تبديل</span>)، و<span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">مجموعة العمل … · خاصة … · كومة GC …</span>).
 
 ## الأقراص {#disks}
 
@@ -118,12 +118,12 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
   ]}
 />
 
-<span class="ci-ui">الأقراص الفعلية (مع زمن النشاط كما في إدارة المهام) ووحدات التخزين؛ دليل البيانات مميَّز.</span>
+<span class="ci-ui" data-key="MonDisksHint">الأقراص الفعلية (مع زمن النشاط كما في إدارة المهام) ووحدات التخزين؛ دليل البيانات مميَّز.</span>
 
-1. <span class="ci-ui">إنتاجية القرص (المضيف)</span> (قراءة وكتابة)، و<span class="ci-ui">زمن نشاط القرص الأكثر انشغالًا</span>، مع عتبة زمن نشاط القرص عند تعيينها.
-2. <span class="ci-ui">الأقراص الفعلية</span>: <span class="ci-ui">القرص</span> (مع شارة <span class="ci-ui">دليل البيانات</span> على القرص الذي يضمّه)، و<span class="ci-ui">زمن النشاط</span>، و<span class="ci-ui">قراءة</span>، و<span class="ci-ui">كتابة</span>، و<span class="ci-ui">عمليات/ث (قراءة / كتابة)</span>، و<span class="ci-ui">قائمة الانتظار</span>، و<span class="ci-ui">زمن الاستجابة</span>، و<span class="ci-ui">الدقيقة الأخيرة</span>.
-3. <span class="ci-ui">وحدات التخزين</span>: <span class="ci-ui">وحدة التخزين</span> (الاسم والتسمية، مع تمييز دليل البيانات)، و<span class="ci-ui">المستخدَم</span> (يتحوّل إلى لون تحذيري عند الاقتراب من عتبة المساحة الحرة)، و<span class="ci-ui">مساحة القرص الحرة</span>، و<span class="ci-ui">السعة</span>، و<span class="ci-ui">نظام الملفات</span>.
-4. <span class="ci-ui">إدخال/إخراج العملية</span> لـ ContextIndex (<span class="ci-ui">قراءة … · كتابة …</span>)، و<span class="ci-ui">مزوّد قاعدة البيانات</span>، و<span class="ci-ui">حجم قاعدة البيانات والفهرس</span> (<span class="ci-ui">لا يُبلغ هذا المزوّد عن الحجم</span> عندما يتعذر على قاعدة البيانات توفيره).
+1. <span class="ci-ui" data-key="DiskThroughput">إنتاجية القرص (المضيف)</span> (قراءة وكتابة)، و<span class="ci-ui" data-key="MonDiskActiveChart">زمن نشاط القرص الأكثر انشغالًا</span>، مع عتبة زمن نشاط القرص عند تعيينها.
+2. <span class="ci-ui" data-key="MonPhysicalDisks">الأقراص الفعلية</span>: <span class="ci-ui" data-key="MonDisk">القرص</span> (مع شارة <span class="ci-ui" data-key="DataDirectory">دليل البيانات</span> على القرص الذي يضمّه)، و<span class="ci-ui" data-key="MonActiveTime">زمن النشاط</span>، و<span class="ci-ui" data-key="AccessRead">قراءة</span>، و<span class="ci-ui" data-key="DiskWrite">كتابة</span>، و<span class="ci-ui" data-key="MonIops">عمليات/ث (قراءة / كتابة)</span>، و<span class="ci-ui" data-key="MonQueue">قائمة الانتظار</span>، و<span class="ci-ui" data-key="MonLatency">زمن الاستجابة</span>، و<span class="ci-ui" data-key="MonLastMinute">الدقيقة الأخيرة</span>.
+3. <span class="ci-ui" data-key="MonVolumes">وحدات التخزين</span>: <span class="ci-ui" data-key="MonVolume">وحدة التخزين</span> (الاسم والتسمية، مع تمييز دليل البيانات)، و<span class="ci-ui" data-key="MonUsedSpace">المستخدَم</span> (يتحوّل إلى لون تحذيري عند الاقتراب من عتبة المساحة الحرة)، و<span class="ci-ui" data-key="DiskFree">مساحة القرص الحرة</span>، و<span class="ci-ui" data-key="Capacity">السعة</span>، و<span class="ci-ui" data-key="MonFileSystem">نظام الملفات</span>.
+4. <span class="ci-ui" data-key="ProcessDiskIo">إدخال/إخراج العملية</span> لـ ContextIndex (<span class="ci-ui">قراءة … · كتابة …</span>)، و<span class="ci-ui" data-key="DatabaseProvider">مزوّد قاعدة البيانات</span>، و<span class="ci-ui" data-key="DatabaseIndexSize">حجم قاعدة البيانات والفهرس</span> (<span class="ci-ui" data-key="SizeUnknown">لا يُبلغ هذا المزوّد عن الحجم</span> عندما يتعذر على قاعدة البيانات توفيره).
 
 ## الشبكة {#network}
 
@@ -137,11 +137,11 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
   ]}
 />
 
-<span class="ci-ui">الواجهات النشطة؛ تُخفى واجهة الاسترجاع والأنفاق والمحولات الافتراضية ما لم تُهيَّأ بخلاف ذلك.</span>
+<span class="ci-ui" data-key="MonNetworkHint">الواجهات النشطة؛ تُخفى واجهة الاسترجاع والأنفاق والمحولات الافتراضية ما لم تُهيَّأ بخلاف ذلك.</span>
 
-1. <span class="ci-ui">الوحدة</span>: <span class="ci-ui">بت/ث</span> (الافتراضي، كما تُقاس سرعات ارتباطات الشبكة)، أو <span class="ci-ui">بايت/ث</span>.
-2. <span class="ci-ui">حركة الشبكة (جميع الواجهات المعروضة)</span>: المستلَم والمرسَل.
-3. <span class="ci-ui">واجهات الشبكة</span>: <span class="ci-ui">الواجهة</span> (الاسم، والنوع <span class="ci-ui">إيثرنت</span>، أو <span class="ci-ui">Wi-Fi</span>، أو <span class="ci-ui">جوّال</span>، أو <span class="ci-ui">افتراضية</span>، أو <span class="ci-ui">أخرى</span>، ووصف المحوّل)، و<span class="ci-ui">المستلَم</span>، و<span class="ci-ui">المرسَل</span>، و<span class="ci-ui">حزم/ث (وارد / صادر)</span>، و<span class="ci-ui">أخطاء/ث · مُسقَطة/ث</span> (تُبرَز عند حدوث أخطاء)، و<span class="ci-ui">سرعة الارتباط</span>، و<span class="ci-ui">الدقيقة الأخيرة</span>.
+1. <span class="ci-ui" data-key="MonNetworkUnit">الوحدة</span>: <span class="ci-ui" data-key="MonUnitBits">بت/ث</span> (الافتراضي، كما تُقاس سرعات ارتباطات الشبكة)، أو <span class="ci-ui" data-key="MonUnitBytes">بايت/ث</span>.
+2. <span class="ci-ui" data-key="MonNetworkChart">حركة الشبكة (جميع الواجهات المعروضة)</span>: المستلَم والمرسَل.
+3. <span class="ci-ui" data-key="MonInterfaces">واجهات الشبكة</span>: <span class="ci-ui" data-key="MonInterface">الواجهة</span> (الاسم، والنوع <span class="ci-ui" data-key="MonNicEthernet">إيثرنت</span>، أو <span class="ci-ui" data-key="MonNicWifi">Wi-Fi</span>، أو <span class="ci-ui" data-key="MonNicCellular">جوّال</span>، أو <span class="ci-ui" data-key="MonNicVirtual">افتراضية</span>، أو <span class="ci-ui" data-key="AuthMethodOther">أخرى</span>، ووصف المحوّل)، و<span class="ci-ui" data-key="MonReceived">المستلَم</span>، و<span class="ci-ui" data-key="MonSent">المرسَل</span>، و<span class="ci-ui" data-key="MonPackets">حزم/ث (وارد / صادر)</span>، و<span class="ci-ui" data-key="MonErrorsDrops">أخطاء/ث · مُسقَطة/ث</span> (تُبرَز عند حدوث أخطاء)، و<span class="ci-ui" data-key="MonLinkSpeed">سرعة الارتباط</span>، و<span class="ci-ui" data-key="MonLastMinute">الدقيقة الأخيرة</span>.
 
 تُعرَض المحوّلات الافتراضية (Hyper-V وWSL وجسور Docker ومحوّلات VPN والأنفاق) باستخدام
 `ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces=true`؛ وتُخفى واجهات بعينها باستخدام
@@ -158,17 +158,17 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
   ]}
 />
 
-<span class="ci-ui">جميع وحدات GPU وNPU في الحاسوب، أيًّا كانت الشركة المصنّعة. الاستخدام هو استخدام المحرك الأكثر انشغالًا (كما في إدارة المهام)؛ والذاكرة المخصصة هي ذاكرة الجهاز نفسه، والذاكرة المشتركة هي ذاكرة النظام التي يستخدمها.</span>
+<span class="ci-ui" data-key="MonGpuHint">جميع وحدات GPU وNPU في الحاسوب، أيًّا كانت الشركة المصنّعة. الاستخدام هو استخدام المحرك الأكثر انشغالًا (كما في إدارة المهام)؛ والذاكرة المخصصة هي ذاكرة الجهاز نفسه، والذاكرة المشتركة هي ذاكرة النظام التي يستخدمها.</span>
 
-1. رسم بياني خطي لكل جهاز بخطين على امتداد نطاق الصفحة: <span class="ci-ui">المعالجة</span> (الاستخدام، أي المحرك الأكثر انشغالًا) والذاكرة المستخدمة،
-   وهي <span class="ci-ui">الذاكرة المخصصة المستخدمة</span> لوحدة GPU منفصلة، و<span class="ci-ui">الذاكرة المشتركة المستخدمة</span> لوحدة GPU مدمجة أو لوحدة NPU (إذ
+1. رسم بياني خطي لكل جهاز بخطين على امتداد نطاق الصفحة: <span class="ci-ui" data-key="MonGpuSeriesProcessing">المعالجة</span> (الاستخدام، أي المحرك الأكثر انشغالًا) والذاكرة المستخدمة،
+   وهي <span class="ci-ui" data-key="MonGpuSeriesDedicated">الذاكرة المخصصة المستخدمة</span> لوحدة GPU منفصلة، و<span class="ci-ui" data-key="MonGpuSeriesShared">الذاكرة المشتركة المستخدمة</span> لوحدة GPU مدمجة أو لوحدة NPU (إذ
    ليست ذاكرتهما المخصصة إلا نافذة صغيرة محجوزة). ويعرض العرض المباشر الدقائق الخمس الأخيرة، أما النطاقات 1 h و24 h و7 d والنطاقات المخصصة فتعرض السجل
-   المخزَّن للجهاز نفسه (المحفوظ بدءًا من هذا الإصدار؛ ويعرض النطاق الأقدم العبارة <span class="ci-ui">لا توجد بعد أرقام مخزَّنة لهذا الجهاز في هذا النطاق.</span>).
-2. إلى جانب الرسم البياني، لكل جهاز، سواء أكان وحدة GPU مدمجة أم منفصلة أم وحدة معالجة عصبية، ومن أي شركة مصنّعة (وحدة مدمجة إلى جانب وحدة منفصلة، أو عدة بطاقات، أو وحدة NPU وحدها): اسمه، ونوعه: <span class="ci-ui">وحدة GPU مدمجة</span> أو <span class="ci-ui">وحدة GPU منفصلة</span> أو <span class="ci-ui">وحدة GPU، نوعها غير معروف</span> (حين لا يُبلغ نظام التشغيل عن ذلك؛ ولا يُخمَّن أبدًا) أو <span class="ci-ui">NPU · مسرّع ذكاء اصطناعي</span> (دون مخرج عرض)، ومصدر القيم (مثل `dxcore+pdh+kmt+nvml`)، و<span class="ci-ui">الاستخدام</span>، و<span class="ci-ui">درجة الحرارة</span>، و<span class="ci-ui">القدرة</span>، وشريطا <span class="ci-ui">الذاكرة المخصصة</span> و<span class="ci-ui">الذاكرة المشتركة</span> مع القيم الكاملة «المستخدم من الإجمالي»، وشريط لكل محرك (<span class="ci-ui">ثلاثي الأبعاد</span>، و<span class="ci-ui">الحوسبة</span>، و<span class="ci-ui">نسخ</span>، و<span class="ci-ui">فك ترميز الفيديو</span>، و<span class="ci-ui">ترميز الفيديو</span>، و<span class="ci-ui">أخرى</span>)، و<span class="ci-ui">الشركة المصنّعة</span>، و<span class="ci-ui">إصدار برنامج التشغيل</span>. ويبقى الجهاز الذي يُدرجه نظام التشغيل دون قيم استخدام ظاهرًا في الصفحة مع العبارة <span class="ci-ui">لا تتوفر بيانات الاستخدام على هذا النظام</span>.
+   المخزَّن للجهاز نفسه (المحفوظ بدءًا من هذا الإصدار؛ ويعرض النطاق الأقدم العبارة <span class="ci-ui" data-key="MonGpuHistoryEmpty">لا توجد بعد أرقام مخزَّنة لهذا الجهاز في هذا النطاق.</span>).
+2. إلى جانب الرسم البياني، لكل جهاز، سواء أكان وحدة GPU مدمجة أم منفصلة أم وحدة معالجة عصبية، ومن أي شركة مصنّعة (وحدة مدمجة إلى جانب وحدة منفصلة، أو عدة بطاقات، أو وحدة NPU وحدها): اسمه، ونوعه: <span class="ci-ui" data-key="MonGpuIntegrated">وحدة GPU مدمجة</span> أو <span class="ci-ui" data-key="MonGpuDiscrete">وحدة GPU منفصلة</span> أو <span class="ci-ui" data-key="MonGpuKindUnknown">وحدة GPU، نوعها غير معروف</span> (حين لا يُبلغ نظام التشغيل عن ذلك؛ ولا يُخمَّن أبدًا) أو <span class="ci-ui" data-key="MonGpuKindNpu">NPU · مسرّع ذكاء اصطناعي</span> (دون مخرج عرض)، ومصدر القيم (مثل `dxcore+pdh+kmt+nvml`)، و<span class="ci-ui" data-key="GpuUtilization">الاستخدام</span>، و<span class="ci-ui" data-key="ChatTemperature">درجة الحرارة</span>، و<span class="ci-ui" data-key="MonPower">القدرة</span>، وشريطا <span class="ci-ui" data-key="MonDedicatedMemory">الذاكرة المخصصة</span> و<span class="ci-ui" data-key="MonSharedMemory">الذاكرة المشتركة</span> مع القيم الكاملة «المستخدم من الإجمالي»، وشريط لكل محرك (<span class="ci-ui" data-key="MonEngine3d">ثلاثي الأبعاد</span>، و<span class="ci-ui" data-key="MonEngineCompute">الحوسبة</span>، و<span class="ci-ui" data-key="Copy">نسخ</span>، و<span class="ci-ui" data-key="MonEngineVideoDecode">فك ترميز الفيديو</span>، و<span class="ci-ui" data-key="MonEngineVideoEncode">ترميز الفيديو</span>، و<span class="ci-ui" data-key="AuthMethodOther">أخرى</span>)، و<span class="ci-ui" data-key="MonGpuVendor">الشركة المصنّعة</span>، و<span class="ci-ui" data-key="MonGpuDriver">إصدار برنامج التشغيل</span>. ويبقى الجهاز الذي يُدرجه نظام التشغيل دون قيم استخدام ظاهرًا في الصفحة مع العبارة <span class="ci-ui" data-key="MonGpuNoUtilization">لا تتوفر بيانات الاستخدام على هذا النظام</span>.
 
-وعند وجود أكثر من جهازين، يرتّبها <span class="ci-ui">ترتيب الأجهزة</span> حسب <span class="ci-ui">الأكثر انشغالًا</span> (الافتراضي؛ وهو متوسط الدقيقة الأخيرة أو متوسط
-النطاق، فلا يقفز الترتيب مع كل عينة)، أو <span class="ci-ui">الذاكرة المستخدمة</span>، أو <span class="ci-ui">الاسم</span>. ويظهر الجهازان الأولان في صورة بطاقات، أما البقية
-فتُدرَج تحت <span class="ci-ui">أجهزة أخرى</span> في صفوف مضغوطة تعرض نوعها واستخدامها وذاكرتها ومنحناها، وتنفتح بالنقر إلى البطاقة الكاملة.
+وعند وجود أكثر من جهازين، يرتّبها <span class="ci-ui" data-key="MonGpuSort">ترتيب الأجهزة</span> حسب <span class="ci-ui" data-key="MonGpuSortBusiest">الأكثر انشغالًا</span> (الافتراضي؛ وهو متوسط الدقيقة الأخيرة أو متوسط
+النطاق، فلا يقفز الترتيب مع كل عينة)، أو <span class="ci-ui" data-key="DiagRptMemory">الذاكرة المستخدمة</span>، أو <span class="ci-ui" data-key="DiagRptName">الاسم</span>. ويظهر الجهازان الأولان في صورة بطاقات، أما البقية
+فتُدرَج تحت <span class="ci-ui" data-key="PluginSeatOtherHardware">أجهزة أخرى</span> في صفوف مضغوطة تعرض نوعها واستخدامها وذاكرتها ومنحناها، وتنفتح بالنقر إلى البطاقة الكاملة.
 
 ### مصادر القيم {#gpu-sources}
 
@@ -180,7 +180,7 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
 
 تُطابَق مكتبة برنامج تشغيل NVIDIA مع محوّلها عبر عنوان PCI (وإلا فعبر اسم لا تحمله إلا وحدة GPU واحدة)، فلا تظهر أي وحدة GPU مرتين؛ أما وحدة GPU من NVIDIA بلا محوّل عرض (وضع الحوسبة) فتُدرَج من المكتبة وحدها. ولا يُدرَج المحرك العصبي (Neural Engine) في معالجات Apple لعدم وجود واجهة عامة لقياس استخدامه. وتتوفر القائمة نفسها عبر `GET /api/v1/admin/monitoring/resources/gpus` و`contextindex monitoring gpus` (مع متوسط استخدام كل جهاز خلال نافذة زمنية ومفتاح سجله: يُرجع `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent` و`…memory_used_percent` السلسلة المخزَّنة للجهاز)، وكذلك عبر مقاييس OpenTelemetry ‏`hw.gpu.*` لكل جهاز.
 
-<span class="ci-ui">تظهر درجة الحرارة والقدرة حيث يُبلغ عنهما برنامج التشغيل: درجة الحرارة كما في إدارة المهام، والقدرة فقط مع مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل).</span> وعند عدم وجود أي جهاز، يعرض القسم <span class="ci-ui">لا توجد مقاييس GPU</span> مع <span class="ci-ui">لم يُعثر على GPU.</span> أو <span class="ci-ui">غير متاح: …</span> والسبب (على سبيل المثال عند ضبط `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). هذه هي قيم نظام التشغيل؛ أما إمكانية استخدام [نماذج الذكاء الاصطناعي المحلية](./local-ai-models#the-gpu-vulkan-panel) لوحدة GPU فتظهر في صفحتها.
+<span class="ci-ui" data-key="MonGpuCounterHint">تظهر درجة الحرارة والقدرة حيث يُبلغ عنهما برنامج التشغيل: درجة الحرارة كما في إدارة المهام، والقدرة فقط مع مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل).</span> وعند عدم وجود أي جهاز، يعرض القسم <span class="ci-ui" data-key="GpuUnavailable">لا توجد مقاييس GPU</span> مع <span class="ci-ui" data-key="GpuNoDevices">لم يُعثر على GPU.</span> أو <span class="ci-ui">غير متاح: …</span> والسبب (على سبيل المثال عند ضبط `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). هذه هي قيم نظام التشغيل؛ أما إمكانية استخدام [نماذج الذكاء الاصطناعي المحلية](./local-ai-models#the-gpu-vulkan-panel) لوحدة GPU فتظهر في صفحتها.
 
 على الحواسيب المحمولة ذات الرسومات الهجينة، قد تُبقي استعلامات برامج التشغيل وحدة GPU المنفصلة نشطة: بينما تُبلغ عدادات Windows بالفعل عن المحوّل، لا يُستعلَم من مكتبة برنامج تشغيل NVIDIA أكثر من مرة كل `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` ثانية، ولا تُقرأ درجة حرارة المحوّل أكثر من مرة كل `ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds` ثانية (الافتراضي لكليهما 10، و0 = أبدًا).
 
@@ -188,20 +188,20 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
 
 <Screenshot name="system-monitor/sensors" alt="قسم درجات الحرارة: أكثر المستشعرات حرارة بمرور الوقت وجدول المستشعرات، أو سبب عدم وجودها" />
 
-<span class="ci-ui">المستشعرات التي يتيحها نظام التشغيل دون صلاحيات المسؤول، إضافة إلى درجات حرارة GPU.</span> يعرض المخطط
-<span class="ci-ui">أكثر المستشعرات حرارة</span>؛ ويسرد الجدول <span class="ci-ui">الاسم</span>، و<span class="ci-ui">المصدر</span>
-(`acpi` أو `hwmon` أو `thermal` أو مصدر GPU)، و<span class="ci-ui">درجة الحرارة</span> (تُميَّز عندما يكون الفارق بينها وبين القيمة الحرجة
-5 °C أو أقل)، و<span class="ci-ui">حرج</span>. على Windows: <span class="ci-ui">يبلغ Windows عن مناطق ACPI الحرارية في اللوحة الأم؛ وهي ليست بالضرورة درجة حرارة أنوية المعالج.</span>
+<span class="ci-ui" data-key="MonSensorsHint">المستشعرات التي يتيحها نظام التشغيل دون صلاحيات المسؤول، إضافة إلى درجات حرارة GPU.</span> يعرض المخطط
+<span class="ci-ui" data-key="DiagRptTemperature">أكثر المستشعرات حرارة</span>؛ ويسرد الجدول <span class="ci-ui" data-key="DiagRptName">الاسم</span>، و<span class="ci-ui" data-key="AiSource">المصدر</span>
+(`acpi` أو `hwmon` أو `thermal` أو مصدر GPU)، و<span class="ci-ui" data-key="ChatTemperature">درجة الحرارة</span> (تُميَّز عندما يكون الفارق بينها وبين القيمة الحرجة
+5 °C أو أقل)، و<span class="ci-ui" data-key="LogLevel_Critical">حرج</span>. على Windows: <span class="ci-ui" data-key="MonAcpiHint">يبلغ Windows عن مناطق ACPI الحرارية في اللوحة الأم؛ وهي ليست بالضرورة درجة حرارة أنوية المعالج.</span>
 
-عند عدم وجود مستشعرات، يعرض القسم <span class="ci-ui">لا توجد مستشعرات حرارة</span> مع السبب — ويحدث ذلك عادةً على macOS أو داخل حاوية أو
+عند عدم وجود مستشعرات، يعرض القسم <span class="ci-ui" data-key="MonNoSensors">لا توجد مستشعرات حرارة</span> مع السبب — ويحدث ذلك عادةً على macOS أو داخل حاوية أو
 على حاسوب يعمل بنظام Windows ولا تتوفر فيه مناطق ACPI حرارية. يعطّلها الإعداد `ContextIndex:Monitoring:SystemMonitor:CollectSensors=false`.
 
 ## حدود الحاوية {#container-limits}
 
-يظهر هذا القسم فقط عندما يعمل ContextIndex ضمن مجموعة تحكم Linux (Docker أو Podman أو Kubernetes أو systemd): <span class="ci-ui">يعمل ContextIndex ضمن مجموعة تحكم Linux (حاوية). تُعرض حدودها بجانب قيم المضيف؛ وتعرض الأقسام الأخرى المضيف بأكمله.</span>
-البيانات المعروضة: <span class="ci-ui">إصدار cgroup</span>، و<span class="ci-ui">حد CPU</span>، و<span class="ci-ui">حد الذاكرة</span>
-(كل منها بصيغة <span class="ci-ui">… (المضيف: …)</span>، أو <span class="ci-ui">غير محدود</span>)، و<span class="ci-ui">المعالج الذي تستخدمه الحاوية</span>، و<span class="ci-ui">ذاكرة الحاوية</span>، و<span class="ci-ui">العمليات ومؤشرات الترابط</span>، مع الملاحظة
-<span class="ci-ui">داخل الحاوية لا تظهر عادةً درجات الحرارة ولا العمليات الأخرى ولا أقراص المضيف.</span>
+يظهر هذا القسم فقط عندما يعمل ContextIndex ضمن مجموعة تحكم Linux (Docker أو Podman أو Kubernetes أو systemd): <span class="ci-ui" data-key="MonContainerHint">يعمل ContextIndex ضمن مجموعة تحكم Linux (حاوية). تُعرض حدودها بجانب قيم المضيف؛ وتعرض الأقسام الأخرى المضيف بأكمله.</span>
+البيانات المعروضة: <span class="ci-ui" data-key="CgroupVersion">إصدار cgroup</span>، و<span class="ci-ui" data-key="CpuLimit">حد CPU</span>، و<span class="ci-ui" data-key="MemoryLimit">حد الذاكرة</span>
+(كل منها بصيغة <span class="ci-ui">… (المضيف: …)</span>، أو <span class="ci-ui" data-key="Unlimited">غير محدود</span>)، و<span class="ci-ui" data-key="MonContainerCpu">المعالج الذي تستخدمه الحاوية</span>، و<span class="ci-ui" data-key="ContainerMemory">ذاكرة الحاوية</span>، و<span class="ci-ui" data-key="MonContainerPids">العمليات ومؤشرات الترابط</span>، مع الملاحظة
+<span class="ci-ui" data-key="MonContainerLimitations">داخل الحاوية لا تظهر عادةً درجات الحرارة ولا العمليات الأخرى ولا أقراص المضيف.</span>
 
 ## عملية ContextIndex {#contextindex-process}
 
@@ -215,22 +215,22 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
   ]}
 />
 
-<span class="ci-ui">ما يستخدمه ContextIndex نفسه (الأقسام الأخرى تعرض الحاسوب بأكمله).</span>
+<span class="ci-ui" data-key="MonProcessHint">ما يستخدمه ContextIndex نفسه (الأقسام الأخرى تعرض الحاسوب بأكمله).</span>
 
-1. <span class="ci-ui">معالج ContextIndex</span> و<span class="ci-ui">ذاكرة ContextIndex</span> (مجموعة العمل، والبايتات الخاصة،
+1. <span class="ci-ui" data-key="MonProcessCpuChart">معالج ContextIndex</span> و<span class="ci-ui" data-key="MonProcessMemoryChart">ذاكرة ContextIndex</span> (مجموعة العمل، والبايتات الخاصة،
    والكومة المُدارة) خلال النطاق الزمني.
-2. البيانات المعروضة: <span class="ci-ui">CPU لـ ContextIndex</span>، و<span class="ci-ui">مجموعة العمل للعملية</span>،
-   و<span class="ci-ui">البايتات الخاصة بالعملية</span>، و<span class="ci-ui">الكومة المُدارة</span> (<span class="ci-ui">المحجوز …</span>)، و<span class="ci-ui">مؤشرات الترابط</span>، و<span class="ci-ui">المقابض</span>، و<span class="ci-ui">تجمّع مؤشرات الترابط</span>
-   (<span class="ci-ui">… مؤشر ترابط · … عنصر عمل في قائمة الانتظار</span>)، و<span class="ci-ui">عمليات جمع البيانات المهملة</span>،
-   و<span class="ci-ui">زمن توقف GC</span> (مع معدل تخصيص الذاكرة)، و<span class="ci-ui">إدخال/إخراج العملية</span>،
-   و<span class="ci-ui">مدة التشغيل</span>، و<span class="ci-ui">معرّف العملية</span>، و<span class="ci-ui">الإصدار</span>،
-   و<span class="ci-ui">تشغيلات الفهرسة النشطة</span> (يظهر مع كل تشغيل مشروعه وتقدّمه، مع رابط إلى التشغيل).
-3. <span class="ci-ui">تكلفة المراقبة</span>: <span class="ci-ui">… لكل قياس، كل … ث</span> — الوقت الذي استغرقه أخذ العينة الأخيرة.
+2. البيانات المعروضة: <span class="ci-ui" data-key="ProcessCpu">CPU لـ ContextIndex</span>، و<span class="ci-ui" data-key="ProcessWorkingSet">مجموعة العمل للعملية</span>،
+   و<span class="ci-ui" data-key="ProcessPrivateBytes">البايتات الخاصة بالعملية</span>، و<span class="ci-ui" data-key="GcHeap">الكومة المُدارة</span> (<span class="ci-ui">المحجوز …</span>)، و<span class="ci-ui" data-key="Threads">مؤشرات الترابط</span>، و<span class="ci-ui" data-key="MonHandles">المقابض</span>، و<span class="ci-ui" data-key="ThreadPool">تجمّع مؤشرات الترابط</span>
+   (<span class="ci-ui">… مؤشر ترابط · … عنصر عمل في قائمة الانتظار</span>)، و<span class="ci-ui" data-key="GarbageCollections">عمليات جمع البيانات المهملة</span>،
+   و<span class="ci-ui" data-key="MonGcPause">زمن توقف GC</span> (مع معدل تخصيص الذاكرة)، و<span class="ci-ui" data-key="ProcessDiskIo">إدخال/إخراج العملية</span>،
+   و<span class="ci-ui" data-key="ProcessUptime">مدة التشغيل</span>، و<span class="ci-ui" data-key="ProcessId">معرّف العملية</span>، و<span class="ci-ui" data-key="DiagRptVersion">الإصدار</span>،
+   و<span class="ci-ui" data-key="ActiveIndexingRuns">تشغيلات الفهرسة النشطة</span> (يظهر مع كل تشغيل مشروعه وتقدّمه، مع رابط إلى التشغيل).
+3. <span class="ci-ui" data-key="MonCollectionCost">تكلفة المراقبة</span>: <span class="ci-ui">… لكل قياس، كل … ث</span> — الوقت الذي استغرقه أخذ العينة الأخيرة.
    عند أخذ عينة واحدة في الثانية، يستغرق ذلك بضعة أجزاء من الألف من الثانية، أي أقل بكثير من واحد بالمئة من قدرة معالج واحد.
 
 ## النطاق الزمني والسجل {#time-range-and-history}
 
-يعرض <span class="ci-ui">مباشر (5 دقائق)</span> آخر خمس دقائق، وتُرسل كل عينة جديدة إلى الصفحة فور أخذها
+يعرض <span class="ci-ui" data-key="RangeLive5m">مباشر (5 دقائق)</span> آخر خمس دقائق، وتُرسل كل عينة جديدة إلى الصفحة فور أخذها
 (دون استطلاع دوري). يتوقف العرض المباشر مؤقتًا تلقائيًا عندما تكون علامة تبويب المتصفح مخفية. تأتي جميع النطاقات الأخرى من السجل المخزَّن
 وتُحدَّث مرة كل دقيقة؛ ويعرض السطر أعلى الأقسام حينها <span class="ci-ui">… – … · … · المثيل …</span>
 (النطاق، والدقة الزمنية، والمثيل). تجد شرح أداة الاختيار نفسها في [النطاق الزمني](./api-analytics#the-time-range).
@@ -238,15 +238,15 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
 | النطاق | ما تمثّله نقطة واحدة | مدة الاحتفاظ (افتراضيًا) |
 |---|---|---|
 | حتى 1 ساعة | <span class="ci-ui">عينات خام (كل … ث)</span> (من الذاكرة، ما دامت هذه العملية قد عملت طوال الساعة) | 1 ساعة، في الذاكرة فقط |
-| حتى 2 يوم | <span class="ci-ui">متوسطات الدقيقة</span> | 7 أيام |
-| حتى 60 يومًا | <span class="ci-ui">متوسطات الساعة</span> | 365 يومًا |
-| أطول من ذلك | <span class="ci-ui">متوسطات يومية</span> | 1825 يومًا (5 سنوات) |
+| حتى 2 يوم | <span class="ci-ui" data-key="ResolutionMinuteAverages">متوسطات الدقيقة</span> | 7 أيام |
+| حتى 60 يومًا | <span class="ci-ui" data-key="ResolutionHourlyAverages">متوسطات الساعة</span> | 365 يومًا |
+| أطول من ذلك | <span class="ci-ui" data-key="ResolutionDailyAverages">متوسطات يومية</span> | 1825 يومًا (5 سنوات) |
 
 عندما تنتهي مدة الاحتفاظ بالبيانات الأدق لنطاق ما، يُستخدم المستوى التالي الأقل دقة. يُضبط الفاصل الزمني بين العينات (افتراضيًا 1 ثانية، من 1 إلى 300)
 ومدة الاحتفاظ في [إعدادات المراقبة](../administration/monitoring). تعرض التلميحات في النطاقات المخزَّنة أيضًا
 القيمة الدنيا والقيمة القصوى والمئين 95 لكل نقطة، حتى لا تختفي القمم التي تدوم ثانية واحدة ضمن المتوسطات.
 
-عندما تكتب عدة مثيلات من ContextIndex في قاعدة البيانات نفسها (الوضع المركزي)، تتيح لك قائمة <span class="ci-ui">المثيل</span>
+عندما تكتب عدة مثيلات من ContextIndex في قاعدة البيانات نفسها (الوضع المركزي)، تتيح لك قائمة <span class="ci-ui" data-key="GroupBy_instance">المثيل</span>
 أسفل الأقسام اختيار المثيل الذي يُعرض سجله. يعرض العرض المباشر دائمًا بيانات هذا الخادم. يُحدَّد اسم المثيل عبر
 `ContextIndex:Monitoring:InstanceName` (افتراضيًا: اسم الحاسوب).
 
@@ -254,17 +254,17 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-ui">المراقبة معطَّلة</span> — <span class="ci-msg">مراقبة الموارد معطَّلة عبر الإعدادات (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | أزل الإعداد أو اضبطه على `true` وأعد التشغيل. |
-| <span class="ci-msg">تعذّر تحميل بيانات الموارد.</span> | تعذرت قراءة العينة الأولى أو الإعدادات. | اختر <span class="ci-ui">إعادة المحاولة</span>؛ وافحص سجل الخادم. |
-| <span class="ci-msg">تعذّر تحميل سجل الموارد.</span> | تعذرت قراءة السجل المخزَّن. | اختر <span class="ci-ui">إعادة المحاولة</span>، أو اختر نطاقًا آخر. |
-| <span class="ci-msg">فشل التحديث التلقائي الأخير؛ قد تكون القيم المعروضة قديمة.</span> | تعذّر على أحد التحديثات المباشرة إعادة التحقق من دور المسؤول أو قراءة البيانات. | أعد تحميل الصفحة؛ وتحقق من أن الخادم يعمل. |
-| <span class="ci-ui">في انتظار العينات…</span> | لا تزال نافذة العرض المباشر فارغة. | انتظر ثانية واحدة. |
-| <span class="ci-ui">غير متاح على نظام التشغيل هذا.</span> | القيمة غير موجودة على هذه المنصة (مثل متوسط الحمل على Windows). | سلوك متوقع. |
-| <span class="ci-ui">غير مرئي داخل هذه الحاوية.</span> | تحجب الحاوية هذه القيمة. | سلوك متوقع. |
-| <span class="ci-ui">لا يبلغ نظام التشغيل عن أي منها.</span> | لا يوجد شيء من هذا النوع (لا توجد مساحة تبديل أو مستشعرات). | سلوك متوقع. |
-| <span class="ci-ui">معطَّل في الإعدادات.</span> | قيمة `CollectGpu` أو `CollectSensors` هي `false`. | اضبطها على `true` إذا كنت بحاجة إلى القيم. |
-| <span class="ci-ui">بانتظار القياس الثاني (تحتاج المعدلات إلى قياسين).</span> | تتطلب المعدلات عينتين. | انتظر العينة التالية. |
-| <span class="ci-ui">تعذرت القراءة.</span> | فشلت واجهة نظام التشغيل. | افحص سجل الخادم. |
+| <span class="ci-ui" data-key="MonitoringDisabledTitle">المراقبة معطَّلة</span> — <span class="ci-msg" data-key="MonitoringDisabledText">مراقبة الموارد معطَّلة عبر الإعدادات (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | أزل الإعداد أو اضبطه على `true` وأعد التشغيل. |
+| <span class="ci-msg" data-key="SystemMonitorLoadFailed">تعذّر تحميل بيانات الموارد.</span> | تعذرت قراءة العينة الأولى أو الإعدادات. | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ وافحص سجل الخادم. |
+| <span class="ci-msg" data-key="ResourceHistoryLoadFailed">تعذّر تحميل سجل الموارد.</span> | تعذرت قراءة السجل المخزَّن. | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>، أو اختر نطاقًا آخر. |
+| <span class="ci-msg" data-key="MonitorRefreshFailed">فشل التحديث التلقائي الأخير؛ قد تكون القيم المعروضة قديمة.</span> | تعذّر على أحد التحديثات المباشرة إعادة التحقق من دور المسؤول أو قراءة البيانات. | أعد تحميل الصفحة؛ وتحقق من أن الخادم يعمل. |
+| <span class="ci-ui" data-key="LiveUsageEmpty">في انتظار العينات…</span> | لا تزال نافذة العرض المباشر فارغة. | انتظر ثانية واحدة. |
+| <span class="ci-ui" data-key="MonNaPlatform">غير متاح على نظام التشغيل هذا.</span> | القيمة غير موجودة على هذه المنصة (مثل متوسط الحمل على Windows). | سلوك متوقع. |
+| <span class="ci-ui" data-key="MonNaContainer">غير مرئي داخل هذه الحاوية.</span> | تحجب الحاوية هذه القيمة. | سلوك متوقع. |
+| <span class="ci-ui" data-key="MonNaNone">لا يبلغ نظام التشغيل عن أي منها.</span> | لا يوجد شيء من هذا النوع (لا توجد مساحة تبديل أو مستشعرات). | سلوك متوقع. |
+| <span class="ci-ui" data-key="MonNaDisabled">معطَّل في الإعدادات.</span> | قيمة `CollectGpu` أو `CollectSensors` هي `false`. | اضبطها على `true` إذا كنت بحاجة إلى القيم. |
+| <span class="ci-ui" data-key="MonNaWarmup">بانتظار القياس الثاني (تحتاج المعدلات إلى قياسين).</span> | تتطلب المعدلات عينتين. | انتظر العينة التالية. |
+| <span class="ci-ui" data-key="MonNaError">تعذرت القراءة.</span> | فشلت واجهة نظام التشغيل. | افحص سجل الخادم. |
 
 ## الخصوصية {#privacy}
 
@@ -280,7 +280,7 @@ Utility` الذي تُضبَط قيمته حسب التردد: فهو يحتسب
   ميزانية CPU أو الذاكرة للفهرسة (`ContextIndex:Monitoring:Budgets`، راجع [مرجع الإعدادات](../administration/configuration-reference)).
 - **القرص يوشك على الامتلاء.** يميّز قسم *وحدات التخزين* وحدة التخزين التي يوجد عليها دليل البيانات؛ وتعرض [لوحة معلومات العمليات](./operations-dashboard)
   المساحة الخالية أيضًا، ويُطلَق تنبيه عند بلوغ الحد.
-- **قمة الأسبوع الماضي.** اختر <span class="ci-ui">7 أيام</span> ومرّر المؤشر فوق القمة: يعرض التلميح القيمة القصوى لتلك النقطة.
+- **قمة الأسبوع الماضي.** اختر <span class="ci-ui" data-key="Range7d">7 أيام</span> ومرّر المؤشر فوق القمة: يعرض التلميح القيمة القصوى لتلك النقطة.
 
 ## صفحات ذات صلة {#related-pages}
 

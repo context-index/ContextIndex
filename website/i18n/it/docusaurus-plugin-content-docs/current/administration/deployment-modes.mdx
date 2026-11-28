@@ -34,7 +34,7 @@ nella [guida di riferimento alla configurazione](./configuration-reference).
   alt="La parte superiore della barra laterale di un'installazione centralizzata: il logo e l'etichetta Centralizzata · istanza di team"
 />
 
-L'etichetta sotto il logo nella barra laterale riporta <span class="ci-ui">Istanza locale</span> o <span class="ci-ui">Centralizzata · istanza di team</span>.
+L'etichetta sotto il logo nella barra laterale riporta <span class="ci-ui" data-key="InstanceLocal">Istanza locale</span> o <span class="ci-ui" data-key="InstanceCentral">Centralizzata · istanza di team</span>.
 Gli amministratori trovano la modalità anche in **Amministrazione → Diagnostica**:
 
 <Screenshot
@@ -48,11 +48,11 @@ Gli amministratori trovano la modalità anche in **Amministrazione → Diagnosti
   ]}
 />
 
-1. <span class="ci-ui">Modalità di distribuzione</span>: `Local` o `Central`.
-2. <span class="ci-ui">URL di base pubblico</span>: `ContextIndex:PublicBaseUrl`, oppure `–` quando non è impostato.
-3. <span class="ci-ui">MCP remoto (Streamable HTTP)</span>: indica se `/mcp` è disponibile (`ContextIndex:RemoteMcp:Enabled`) e il relativo
+1. <span class="ci-ui" data-key="DeploymentMode">Modalità di distribuzione</span>: `Local` o `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">URL di base pubblico</span>: `ContextIndex:PublicBaseUrl`, oppure `–` quando non è impostato.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">MCP remoto (Streamable HTTP)</span>: indica se `/mcp` è disponibile (`ContextIndex:RemoteMcp:Enabled`) e il relativo
    limite, ad esempio <span class="ci-ui">Attivato · 240 richieste/minuto</span>.
-4. <span class="ci-ui">Accesso esterno (OIDC)</span>: <span class="ci-ui">Disattivato</span>, oppure <span class="ci-ui">Attivato</span>
+4. <span class="ci-ui" data-key="ExternalSignIn">Accesso esterno (OIDC)</span>: <span class="ci-ui" data-key="Disabled">Disattivato</span>, oppure <span class="ci-ui" data-key="Enabled">Attivato</span>
    con il testo del pulsante e il provider di identità (vedi [Single sign-on](./single-sign-on)).
 
 Anche i budget di utilizzo e delle risorse in **Amministrazione → Impostazioni di monitoraggio** iniziano con la modalità, ad esempio
@@ -71,7 +71,7 @@ Anche i budget di utilizzo e delle risorse in **Amministrazione → Impostazioni
 | Header del reverse proxy | Ignorati. | `X-Forwarded-For`, `X-Forwarded-Proto` e `X-Forwarded-Host` dai proxy attendibili (vedi sotto). |
 | Cartelle sorgente | Senza `AllowedSourceRoots`: qualsiasi cartella su un'unità fissa locale della macchina (esclusa la directory dei dati). | Solo le cartelle all'interno di `AllowedSourceRoots`. Senza radici, non è possibile indicizzare alcuna cartella locale. |
 | Combinazione di worktree Git in un progetto («Automatico») | Consenti e avvisa. | Blocca. Vedi [Impostazioni](./settings). |
-| Procedura guidata del progetto | <span class="ci-ui">Modalità locale: cartelle su questa macchina</span> | <span class="ci-ui">Modalità centralizzata: percorsi sul server</span> (<span class="ci-ui">I percorsi sono cartelle sul server ContextIndex, non sul tuo computer. Si possono aggiungere solo cartelle all'interno di AllowedSourceRoots.</span>) |
+| Procedura guidata del progetto | <span class="ci-ui" data-key="LocalPathsTitle">Modalità locale: cartelle su questa macchina</span> | <span class="ci-ui" data-key="CentralPathsTitle">Modalità centralizzata: percorsi sul server</span> (<span class="ci-ui" data-key="CentralPathsText">I percorsi sono cartelle sul server ContextIndex, non sul tuo computer. Si possono aggiungere solo cartelle all'interno di AllowedSourceRoots.</span>) |
 | Limiti di frequenza per API e MCP | <span class="ci-ui">Modalità locale: il server rimane in ascolto solo sull'indirizzo di loopback; i limiti di frequenza proteggono dai client locali fuori controllo.</span> | <span class="ci-ui">Modalità centralizzata: i limiti per API e MCP si applicano prima per chiave API, poi per utente, infine per indirizzo del client.</span> |
 | Server OAuth per client MCP remoti | Funziona tramite loopback. | Richiede `ContextIndex:PublicBaseUrl` (o un elenco esplicito in `AllowedHosts`), vedi sotto. |
 
@@ -100,14 +100,14 @@ recommended for concurrent users and indexing.</span> SQLite consente una sola e
 
 **Amministrazione → Diagnostica → Criteri per le cartelle sorgente** mostra cosa può indicizzare questo server:
 
-1. <span class="ci-ui">Modalità di distribuzione</span>.
-2. <span class="ci-ui">Radici delle sorgenti consentite</span>: `ContextIndex:AllowedSourceRoots`. Senza radici, riporta
-   <span class="ci-ui">qualsiasi percorso fisso locale (modalità locale, ContextIndex:AllowedSourceRoots è vuoto)</span> in modalità locale e
-   <span class="ci-msg">Nessuna configurata: un server centralizzato non indicizza alcuna cartella locale finché ContextIndex:AllowedSourceRoots non è impostato.</span>
+1. <span class="ci-ui" data-key="DeploymentMode">Modalità di distribuzione</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Radici delle sorgenti consentite</span>: `ContextIndex:AllowedSourceRoots`. Senza radici, riporta
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">qualsiasi percorso fisso locale (modalità locale, ContextIndex:AllowedSourceRoots è vuoto)</span> in modalità locale e
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">Nessuna configurata: un server centralizzato non indicizza alcuna cartella locale finché ContextIndex:AllowedSourceRoots non è impostato.</span>
    in modalità centralizzata.
-3. <span class="ci-ui">Mai indicizzate</span>: la directory dei dati, con la nota <span class="ci-ui">la directory dei dati, le sue cartelle padre e le sue sottocartelle</span>.
-4. <span class="ci-ui">Host remoti consentiti</span>: `ContextIndex:Git:AllowedRemoteHosts` per i mirror Git remoti, oppure
-   <span class="ci-ui">qualsiasi host</span>.
+3. <span class="ci-ui" data-key="SourcePolicyDenied">Mai indicizzate</span>: la directory dei dati, con la nota <span class="ci-ui" data-key="SourcePolicyDeniedHint">la directory dei dati, le sue cartelle padre e le sue sottocartelle</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">Host remoti consentiti</span>: `ContextIndex:Git:AllowedRemoteHosts` per i mirror Git remoti, oppure
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">qualsiasi host</span>.
 
 I percorsi di rete (UNC) sono accettati solo all'interno di una radice che sia a sua volta un percorso UNC. Le cartelle registrate prima dell'applicazione dei criteri sono elencate
 nella stessa pagina con la configurazione che le consentirebbe; vedi [Diagnostica](./diagnostics#source-folder-policy).

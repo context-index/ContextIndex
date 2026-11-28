@@ -100,8 +100,8 @@ Ouvrez **http://127.0.0.1:5184** dans votre navigateur. Toutes les pages ouvrent
 
 1. **Base de données** : conservez SQLite. Vous n'avez rien à saisir.
 2. **Administrateur** : conservez le nom d'utilisateur `admin`, saisissez deux fois un mot de passe d'au moins 12 caractères (avec au moins 4 caractères
-   différents), copiez le <span class="ci-ui">Jeton de configuration</span> depuis le terminal et sélectionnez
-   <span class="ci-ui">Créer l'administrateur</span>.
+   différents), copiez le <span class="ci-ui" data-key="SetupToken">Jeton de configuration</span> depuis le terminal et sélectionnez
+   <span class="ci-ui" data-key="CreateAdministrator">Créer l'administrateur</span>.
 
 Enregistrez ensuite les 10 **codes de récupération** de l'administrateur (téléchargez-les, copiez-les ou imprimez-les : ils permettent de retrouver l'accès en cas d'oubli du mot de passe),
 puis configurez l'e-mail ou passez cette étape. Vous êtes connecté et la page Vue d'ensemble s'affiche.
@@ -112,29 +112,29 @@ Tous les champs et messages de cette page : [Configuration au premier démarrag
 La recherche par mots-clés fonctionne sans modèle. Pour la recherche sémantique et hybride, téléchargez une seule fois le modèle d'embedding par défaut :
 
 1. Ouvrez **IA → Modèles et embeddings** dans la navigation.
-2. Dans le catalogue de modèles, sélectionnez <span class="ci-ui">Télécharger</span> pour **multilingual-e5-small** (environ 135 Mo ; le fichier est vérifié
+2. Dans le catalogue de modèles, sélectionnez <span class="ci-ui" data-key="AiDownload">Télécharger</span> pour **multilingual-e5-small** (environ 135 Mo ; le fichier est vérifié
    par SHA-256).
 
 Faites-le avant de lancer l'indexation : les embeddings des projets indexés après le téléchargement sont générés immédiatement. Pour les projets indexés auparavant,
-les embeddings sont générés automatiquement lors de l'exécution d'indexation suivante après le téléchargement (paramètre <span class="ci-ui">Indexer automatiquement après le téléchargement d'un modèle</span>, activé par défaut).
+les embeddings sont générés automatiquement lors de l'exécution d'indexation suivante après le téléchargement (paramètre <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Indexer automatiquement après le téléchargement d'un modèle</span>, activé par défaut).
 
 ## 5. Ajouter un projet et l'indexer {#5-add-a-project-and-index-it}
 
-1. Ouvrez **Projets** et sélectionnez <span class="ci-ui">Nouveau projet</span>. L'assistant comporte quatre étapes :
-   <span class="ci-ui">Détails</span>, <span class="ci-ui">Sources</span>, <span class="ci-ui">Indexation</span> et
-   <span class="ci-ui">Vérification</span>.
-2. **Détails** : saisissez un <span class="ci-ui">Identifiant du projet</span> (lettres minuscules, chiffres, `-` ou `_` ; il ne pourra plus être modifié) et un
-   <span class="ci-ui">Nom</span>.
-3. **Sources** : sous <span class="ci-ui">Dossiers de code</span> ou <span class="ci-ui">Dossiers de documentation</span>, sélectionnez
-   <span class="ci-ui">Ajouter un dossier</span> et saisissez un <span class="ci-ui">Nom du dossier</span> (un identifiant court tel que `src` ou `docs`)
-   et le <span class="ci-ui">Chemin absolu</span> d'un dossier sur cette machine, par exemple `C:\src\my-service` ou
+1. Ouvrez **Projets** et sélectionnez <span class="ci-ui" data-key="NewProject">Nouveau projet</span>. L'assistant comporte quatre étapes :
+   <span class="ci-ui" data-key="Details">Détails</span>, <span class="ci-ui" data-key="ChatSourcesTitle">Sources</span>, <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexation</span> et
+   <span class="ci-ui" data-key="ReviewProject">Vérification</span>.
+2. **Détails** : saisissez un <span class="ci-ui" data-key="ProjectId">Identifiant du projet</span> (lettres minuscules, chiffres, `-` ou `_` ; il ne pourra plus être modifié) et un
+   <span class="ci-ui" data-key="DiagRptName">Nom</span>.
+3. **Sources** : sous <span class="ci-ui" data-key="CodeFolders">Dossiers de code</span> ou <span class="ci-ui" data-key="DocumentationFolders">Dossiers de documentation</span>, sélectionnez
+   <span class="ci-ui" data-key="AddFolder">Ajouter un dossier</span> et saisissez un <span class="ci-ui" data-key="FolderName">Nom du dossier</span> (un identifiant court tel que `src` ou `docs`)
+   et le <span class="ci-ui" data-key="AbsolutePath">Chemin absolu</span> d'un dossier sur cette machine, par exemple `C:\src\my-service` ou
    `/home/me/src/my-service`. Un dépôt Git est reconnu automatiquement. Le dossier est uniquement lu, jamais modifié.
-4. **Indexation** : conservez la planification <span class="ci-ui">Valeur par défaut du système</span> (par défaut, toutes les 30 minutes, uniquement les fichiers modifiés)
-   ou choisissez <span class="ci-ui">À chaque modification</span> pour lancer l'indexation peu après chaque modification.
-5. **Vérification** : sélectionnez <span class="ci-ui">Créer et lancer l'indexation</span>.
+4. **Indexation** : conservez la planification <span class="ci-ui" data-key="IndexingModeInherit">Valeur par défaut du système</span> (par défaut, toutes les 30 minutes, uniquement les fichiers modifiés)
+   ou choisissez <span class="ci-ui" data-key="ScheduleOnChange">À chaque modification</span> pour lancer l'indexation peu après chaque modification.
+5. **Vérification** : sélectionnez <span class="ci-ui" data-key="CreateAndIndex">Créer et lancer l'indexation</span>.
 
 Suivez la progression dans **Supervision → Tâches d'indexation** : les fichiers, les embeddings et les erreurs sont comptabilisés en temps réel. Lorsque l'exécution affiche
-<span class="ci-ui">Réussie</span>, le projet peut faire l'objet de recherches. <span class="ci-ui">Terminée avec des erreurs</span> signifie que le projet
+<span class="ci-ui" data-key="RunStatus_Succeeded">Réussie</span>, le projet peut faire l'objet de recherches. <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Terminée avec des erreurs</span> signifie que le projet
 peut faire l'objet de recherches, mais que certains fichiers ou dossiers n'ont pas pu être lus : les diagnostics indiquent lesquels (voir
 [Problèmes d'indexation](../troubleshooting/indexing-problems)).
 
@@ -149,7 +149,7 @@ la recherche par mots-clés et la recherche sémantique. Consultez [Recherche](.
 Votre agent de programmation démarre lui-même le serveur MCP local de ContextIndex (`contextindex mcp`, stdio) et lit le même index. L'hôte web n'a
 pas besoin d'être en cours d'exécution pour cela, mais il maintient l'index à jour.
 
-Ouvrez **Développeurs → Intégrations et MCP**. L'onglet <span class="ci-ui">Local · stdio</span> affiche des extraits prêts à l'emploi avec le chemin de
+Ouvrez **Développeurs → Intégrations et MCP**. L'onglet <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> affiche des extraits prêts à l'emploi avec le chemin de
 votre répertoire de données. Utilisez le **chemin absolu** de `cli/contextindex` (`cli\contextindex.exe` sous Windows) dans le dossier que vous avez extrait.
 
 **Claude Code :**
@@ -191,7 +191,7 @@ votre projet. Il peut désormais effectuer des recherches dans votre code et vot
 :::tip[Agents distants]
 
 Un agent sur un autre ordinateur se connecte via HTTP à `http(s)://<host>/mcp` avec une clé d'API (**Développeurs → Accès API**) ou OAuth.
-L'onglet <span class="ci-ui">Distant · HTTP</span> de la même page contient les extraits. Consultez [Connecter un client](../mcp/connect-a-client).
+L'onglet <span class="ci-ui" data-key="RemoteHttpTab">Distant · HTTP</span> de la même page contient les extraits. Consultez [Connecter un client](../mcp/connect-a-client).
 
 :::
 

@@ -33,34 +33,34 @@ değerlendirmeniz. Soru ve yanıt metinleri bu kayda dahil değildir. MCP için 
   ]}
 />
 
-1. <span class="ci-ui">CSV olarak dışa aktar</span>, seçili aralıktaki sohbet kullanımınızı `my-chat-usage.csv` dosyası olarak indirir (soru veya yanıt metinleri olmadan). Yalnızca
-   Yapay zekâ sohbeti sekmesinde gösterilir. Yanındaki <span class="ci-ui">Yenile</span>, verileri yeniden okur.
-2. [Zaman aralığı](#time-range). Varsayılan: <span class="ci-ui">30 gün</span>.
-3. <span class="ci-ui">Yapay zekâ sohbeti</span> ve <span class="ci-ui">MCP</span> sekmeleri.
+1. <span class="ci-ui" data-key="ExportCsv">CSV olarak dışa aktar</span>, seçili aralıktaki sohbet kullanımınızı `my-chat-usage.csv` dosyası olarak indirir (soru veya yanıt metinleri olmadan). Yalnızca
+   Yapay zekâ sohbeti sekmesinde gösterilir. Yanındaki <span class="ci-ui" data-key="Refresh">Yenile</span>, verileri yeniden okur.
+2. [Zaman aralığı](#time-range). Varsayılan: <span class="ci-ui" data-key="Range30d">30 gün</span>.
+3. <span class="ci-ui" data-key="MyUsageChat">Yapay zekâ sohbeti</span> ve <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> sekmeleri.
 4. Temel göstergeler (aşağıdaki tabloya bakın). Üstlerinde: <span class="ci-ui">… ile … arası. Kullanım verileri … gün saklanır (kullanım
    saklama süresi).</span>
-5. <span class="ci-ui">Zaman içinde token'lar</span>: üst üste yığılmış istem token'ları ve yanıt token'ları. Altında <span class="ci-ui">Modele
-   göre</span> (model başına token'lar ve sorular), <span class="ci-ui">Zaman içinde sorular ve hatalar</span> ve
-   <span class="ci-ui">Modele göre</span> tablosu.
+5. <span class="ci-ui" data-key="ChatUsageTokensPerDay">Zaman içinde token'lar</span>: üst üste yığılmış istem token'ları ve yanıt token'ları. Altında <span class="ci-ui" data-key="ChatUsageByModel">Modele
+   göre</span> (model başına token'lar ve sorular), <span class="ci-ui" data-key="ChatUsageQuestionsPerDay">Zaman içinde sorular ve hatalar</span> ve
+   <span class="ci-ui" data-key="ChatUsageByModel">Modele göre</span> tablosu.
 
 | Kutucuk | Gösterdiği |
 |---|---|
-| <span class="ci-ui">Sohbetler</span> | Aralıkta en az bir soru içeren konuşmalar. |
-| <span class="ci-ui">Sorular</span> | Sorulan sorular. |
-| <span class="ci-ui">Token</span> | Tüm token'lar; altında <span class="ci-ui">… istem · … yanıt</span>. İstem, sorunuzu, o ana kadarki konuşmayı ve sohbetin bulduğu metin bölümlerini içerir. |
-| <span class="ci-ui">Hız</span> | Saniye başına yanıt token'ları (<span class="ci-ui">token/s</span>). |
-| <span class="ci-ui">Yanıt süresi</span> | Yanıt tamamlanana kadar geçen ortalama süre; altında <span class="ci-ui">p95 … · ilk token …</span>. |
-| <span class="ci-ui">Hatalar</span> | Başarısız olan yanıtlar; altında <span class="ci-ui">… durduruldu</span> (sizin durdurduğunuz yanıtlar). |
-| <span class="ci-ui">Yararlı / yararsız</span> | Değerlendirmeleriniz (<span class="ci-ui">Yanıtların değerlendirmeleri</span>). |
-| <span class="ci-ui">Araç çağrıları</span> | Sohbetin projelerde yaptığı aramalar ve sorgulamalar; altında <span class="ci-ui">… web araması</span>. |
+| <span class="ci-ui" data-key="ChatUsageConversations">Sohbetler</span> | Aralıkta en az bir soru içeren konuşmalar. |
+| <span class="ci-ui" data-key="ChatUsageQuestions">Sorular</span> | Sorulan sorular. |
+| <span class="ci-ui" data-key="ChatUsageTokens">Token</span> | Tüm token'lar; altında <span class="ci-ui">… istem · … yanıt</span>. İstem, sorunuzu, o ana kadarki konuşmayı ve sohbetin bulduğu metin bölümlerini içerir. |
+| <span class="ci-ui" data-key="ChatUsageSpeed">Hız</span> | Saniye başına yanıt token'ları (<span class="ci-ui" data-key="ChatTokensPerSecond">token/s</span>). |
+| <span class="ci-ui" data-key="ChatUsageLatency">Yanıt süresi</span> | Yanıt tamamlanana kadar geçen ortalama süre; altında <span class="ci-ui">p95 … · ilk token …</span>. |
+| <span class="ci-ui" data-key="ChatUsageErrors">Hatalar</span> | Başarısız olan yanıtlar; altında <span class="ci-ui">… durduruldu</span> (sizin durdurduğunuz yanıtlar). |
+| <span class="ci-ui" data-key="ChatUsageFeedback">Yararlı / yararsız</span> | Değerlendirmeleriniz (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Yanıtların değerlendirmeleri</span>). |
+| <span class="ci-ui" data-key="ChatUsageTools">Araç çağrıları</span> | Sohbetin projelerde yaptığı aramalar ve sorgulamalar; altında <span class="ci-ui">… web araması</span>. |
 
-<span class="ci-ui">Modele göre</span> tablosu, bu göstergeleri model başına tekrarlar (<span class="ci-ui">Model</span>,
-<span class="ci-ui">Sohbetler</span>, <span class="ci-ui">Sorular</span>, <span class="ci-ui">İstem token'ları</span>,
-<span class="ci-ui">Yanıt token'ları</span>, <span class="ci-ui">Hız</span>, <span class="ci-ui">Yanıt süresi</span>,
-<span class="ci-ui">Hatalar</span>, <span class="ci-ui">Yararlı / yararsız</span>, <span class="ci-ui">Araç çağrıları</span>); sayfa başına 10, 25
+<span class="ci-ui" data-key="ChatUsageByModel">Modele göre</span> tablosu, bu göstergeleri model başına tekrarlar (<span class="ci-ui" data-key="AiRtModelColumn">Model</span>,
+<span class="ci-ui" data-key="ChatUsageConversations">Sohbetler</span>, <span class="ci-ui" data-key="ChatUsageQuestions">Sorular</span>, <span class="ci-ui" data-key="ChatUsagePromptTokens">İstem token'ları</span>,
+<span class="ci-ui" data-key="ChatUsageAnswerTokens">Yanıt token'ları</span>, <span class="ci-ui" data-key="ChatUsageSpeed">Hız</span>, <span class="ci-ui" data-key="ChatUsageLatency">Yanıt süresi</span>,
+<span class="ci-ui" data-key="ChatUsageErrors">Hatalar</span>, <span class="ci-ui" data-key="ChatUsageFeedback">Yararlı / yararsız</span>, <span class="ci-ui" data-key="ChatUsageTools">Araç çağrıları</span>); sayfa başına 10, 25
 veya 50 satır gösterilir.
 
-Aralıkta soru yoksa: <span class="ci-ui">Bu dönemde sohbet kullanımı yok</span> — <span class="ci-ui">Yapay zekâ sohbetinin her yanıtı
+Aralıkta soru yoksa: <span class="ci-ui" data-key="ChatUsageEmpty">Bu dönemde sohbet kullanımı yok</span> — <span class="ci-ui" data-key="ChatUsageEmptyHint">Yapay zekâ sohbetinin her yanıtı
 burada sayılır (token, süre, değerlendirme), metni olmadan.</span>
 
 ## MCP sekmesi {#the-mcp-tab}
@@ -75,21 +75,21 @@ burada sayılır (token, süre, değerlendirme), metni olmadan.</span>
   ]}
 />
 
-<span class="ci-ui">API anahtarlarınızın, OAuth istemcilerinizin ve oturumlarınızın MCP araç çağrıları (döndürülen metnin tahmini token'ları).</span>
+<span class="ci-ui" data-key="MyUsageMcpHint">API anahtarlarınızın, OAuth istemcilerinizin ve oturumlarınızın MCP araç çağrıları (döndürülen metnin tahmini token'ları).</span>
 
-1. <span class="ci-ui">İstekler</span>, <span class="ci-ui">Hata oranı</span>, <span class="ci-ui">P95</span> (çağrıların %95'inin
-   altında kaldığı süre) ve <span class="ci-ui">Token (tahmini)</span>: <span class="ci-ui">MCP istemcilerine döndürülen metin,
+1. <span class="ci-ui" data-key="BudgetCategoryRequests">İstekler</span>, <span class="ci-ui" data-key="ErrorRate">Hata oranı</span>, <span class="ci-ui" data-key="LatencyP95">P95</span> (çağrıların %95'inin
+   altında kaldığı süre) ve <span class="ci-ui" data-key="MyUsageMcpTokens">Token (tahmini)</span>: <span class="ci-ui" data-key="MyUsageMcpTokensHint">MCP istemcilerine döndürülen metin,
    token başına yaklaşık 4 karakter</span>.
-2. Çağrılarınızın <span class="ci-ui">Uç nokta / araç</span> ölçütüne göre gruplandırılmış istek analizi: toplamlar, <span class="ci-ui">İstekler
-   ve hatalar</span>, <span class="ci-ui">Gecikme eğilimi</span>, <span class="ci-ui">Durum kodları</span>, en yavaş araçlar ve
+2. Çağrılarınızın <span class="ci-ui" data-key="GroupBy_operation">Uç nokta / araç</span> ölçütüne göre gruplandırılmış istek analizi: toplamlar, <span class="ci-ui" data-key="RequestTrend">İstekler
+   ve hatalar</span>, <span class="ci-ui" data-key="LatencyTrend">Gecikme eğilimi</span>, <span class="ci-ui" data-key="StatusDistribution">Durum kodları</span>, en yavaş araçlar ve
    araçlar tablosu. Aynı görünüm [MCP analizi](./mcp-analytics) sayfasında ayrıntılı olarak açıklanır.
-3. <span class="ci-ui">API anahtarı ve OAuth istemcisine göre</span>: <span class="ci-ui">Anahtar veya istemci</span> (anahtarın
-   adı ve önekiyle birlikte <span class="ci-ui">API anahtarı …</span>, <span class="ci-ui">OAuth istemcisi …</span> veya <span class="ci-ui">Kullanıcı
-   oturumu</span>), <span class="ci-ui">İstekler</span>, <span class="ci-ui">Hata oranı</span> ve <span class="ci-ui">Token
+3. <span class="ci-ui" data-key="MyUsageMcpByClient">API anahtarı ve OAuth istemcisine göre</span>: <span class="ci-ui" data-key="MyUsageMcpClient">Anahtar veya istemci</span> (anahtarın
+   adı ve önekiyle birlikte <span class="ci-ui">API anahtarı …</span>, <span class="ci-ui">OAuth istemcisi …</span> veya <span class="ci-ui" data-key="MyUsageMcpSession">Kullanıcı
+   oturumu</span>), <span class="ci-ui" data-key="BudgetCategoryRequests">İstekler</span>, <span class="ci-ui" data-key="ErrorRate">Hata oranı</span> ve <span class="ci-ui" data-key="MyUsageMcpTokens">Token
    (tahmini)</span>.
 
 Çağrılar, API anahtarının sahibi olan veya OAuth istemcisine yetki veren kullanıcı için sayılır. Aralıkta çağrı yoksa tablolarda
-<span class="ci-ui">Veri yok.</span> gösterilir.
+<span class="ci-ui" data-key="NoData">Veri yok.</span> gösterilir.
 
 ## Token sekmesi {#the-tokens-tab}
 
@@ -104,17 +104,17 @@ burada sayılır (token, süre, değerlendirme), metni olmadan.</span>
   ]}
 />
 
-<span class="ci-ui">Kendi aramalarınız, MCP araç çağrılarınız, sohbet yanıtlarınız ve API okumalarınız: döndürdükleri bağlam ve dizin olmadan okuyacağınız token'lar.</span>
+<span class="ci-ui" data-key="MyUsageTokensHint">Kendi aramalarınız, MCP araç çağrılarınız, sohbet yanıtlarınız ve API okumalarınız: döndürdükleri bağlam ve dizin olmadan okuyacağınız token'lar.</span>
 
 Sekme, kendi çağrılarınızın [token analizini](./token-analytics) gösterir:
 
-1. <span class="ci-ui">Çağrılar</span>, <span class="ci-ui">Döndürülen token</span>, <span class="ci-ui">Dizin olmadan (tahmini)</span>
-   ve <span class="ci-ui">Tasarruf edilen token (tahmini)</span>.
-2. <span class="ci-ui">Günlük token</span>.
-3. <span class="ci-ui">Kanala göre</span>.
+1. <span class="ci-ui" data-key="LanguageFeatureCalls">Çağrılar</span>, <span class="ci-ui" data-key="TokenAnalyticsReturned">Döndürülen token</span>, <span class="ci-ui" data-key="TokenAnalyticsNaive">Dizin olmadan (tahmini)</span>
+   ve <span class="ci-ui" data-key="TokenAnalyticsSaved">Tasarruf edilen token (tahmini)</span>.
+2. <span class="ci-ui" data-key="TokenAnalyticsPerDay">Günlük token</span>.
+3. <span class="ci-ui" data-key="TokenAnalyticsByChannel">Kanala göre</span>.
 
 [Token'lar nasıl sayılır](./token-analytics#how-tokens-are-counted) bölümü tahminleri açıklar. Token analizi tam UTC günlerini sayar;
-bu nedenle <span class="ci-ui">1 sa</span> ve <span class="ci-ui">24 sa</span> hazır aralıkları bugünü gösterir.
+bu nedenle <span class="ci-ui" data-key="Range1h">1 sa</span> ve <span class="ci-ui" data-key="Range24h">24 sa</span> hazır aralıkları bugünü gösterir.
 Bir yönetici toplamayı kapattığında sekme bunu belirtir; önceki göstergeleriniz kalır.
 
 ## Zaman aralığı {#time-range}
@@ -130,22 +130,22 @@ Bir yönetici toplamayı kapattığında sekme bunu belirtir; önceki göstergel
   ]}
 />
 
-1. <span class="ci-ui">1 sa</span>, <span class="ci-ui">24 sa</span>, <span class="ci-ui">7 gün</span>,
-   <span class="ci-ui">30 gün</span>, <span class="ci-ui">90 gün</span>, <span class="ci-ui">1 yıl</span> ve
-   <span class="ci-ui">Özel</span> hazır seçenekleri. Saklanan geçmişten daha uzun bir hazır seçenek devre dışı bırakılır (<span class="ci-ui">… günlük
+1. <span class="ci-ui" data-key="Range1h">1 sa</span>, <span class="ci-ui" data-key="Range24h">24 sa</span>, <span class="ci-ui" data-key="Range7d">7 gün</span>,
+   <span class="ci-ui" data-key="Range30d">30 gün</span>, <span class="ci-ui" data-key="Range90d">90 gün</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 yıl</span> ve
+   <span class="ci-ui" data-key="ChatOptionCustom">Özel</span> hazır seçenekleri. Saklanan geçmişten daha uzun bir hazır seçenek devre dışı bırakılır (<span class="ci-ui">… günlük
    saklama süresinden uzun</span>).
-2. <span class="ci-ui">Başlangıç</span>: tarih ve saat.
-3. <span class="ci-ui">Bitiş</span>: tarih ve saat; gelecekteki bir bitiş, şu anki zamana ayarlanır.
-4. <span class="ci-ui">Uygula</span> veya <span class="ci-ui">İptal</span>. Altında: <span class="ci-ui">Saatler … saat diliminde. En fazla … gün geriye
+2. <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span>: tarih ve saat.
+3. <span class="ci-ui" data-key="AiRtTo">Bitiş</span>: tarih ve saat; gelecekteki bir bitiş, şu anki zamana ayarlanır.
+4. <span class="ci-ui" data-key="RangeApply">Uygula</span> veya <span class="ci-ui" data-key="Cancel">İptal</span>. Altında: <span class="ci-ui">Saatler … saat diliminde. En fazla … gün geriye
    (bu verilerin saklama süresi).</span> Özel aralık daha sonra başlangıç ve bitişini içeren bir düğme olarak gösterilir; değiştirmek için bu düğmeyi seçin.
 
 Aralık, adreste tutulur (`?range=7d` veya özel aralık için `from` ve `to`); böylece bir bağlantı aynı görünümü açar.
 
 | Mesaj | Çözüm |
 |---|---|
-| <span class="ci-msg">Tarih ve saat girin.</span> | Her iki alanı da doldurun. |
-| <span class="ci-msg">Bitiş başlangıçtan sonra olmalıdır.</span> | Sıralamayı düzeltin. |
-| <span class="ci-msg">Başlangıç gelecekte olamaz.</span> | Daha erken bir başlangıç seçin. |
+| <span class="ci-msg" data-key="RangeErrorDate">Tarih ve saat girin.</span> | Her iki alanı da doldurun. |
+| <span class="ci-msg" data-key="RangeErrorOrder">Bitiş başlangıçtan sonra olmalıdır.</span> | Sıralamayı düzeltin. |
+| <span class="ci-msg" data-key="RangeErrorFuture">Başlangıç gelecekte olamaz.</span> | Daha erken bir başlangıç seçin. |
 | <span class="ci-msg">Aralık en fazla … gün olabilir.</span> | Aralığı kısaltın. |
 | <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seçin.</span> | Saklama süresi içinde bir başlangıç seçin. |
 
@@ -153,15 +153,15 @@ Aralık, adreste tutulur (`?range=7d` veya özel aralık için `from` ve `to`); 
 
 | Veri | Saklama süresi | Ayarlandığı yer |
 |---|---|---|
-| Sohbet kullanımı | Varsayılan olarak 90 gün (<span class="ci-ui">Kullanım verisi saklama süresi (gün)</span>, 1–3.650) | [Ayarlar](../administration/settings) |
+| Sohbet kullanımı | Varsayılan olarak 90 gün (<span class="ci-ui" data-key="UsageRetentionDays">Kullanım verisi saklama süresi (gün)</span>, 1–3.650) | [Ayarlar](../administration/settings) |
 | MCP istek istatistikleri (günlük) | Varsayılan olarak 1.825 gün | [İzleme ayarları](../administration/monitoring) |
 
 Sayfa, bu iki süreden daha uzun olanını aralık olarak seçmenize izin verir; kullanım verisi saklama süresinden önceki sohbet göstergeleri boş kalır.
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Sohbeti ne kadar kullanıyorum?** <span class="ci-ui">30 gün</span>, ardından *Sorular* ve *Token* kutucukları.
-- **Ajanlarımdan hangisi en yoğun?** MCP sekmesi, <span class="ci-ui">API anahtarı ve OAuth istemcisine göre</span> tablosu. Ajanları birbirinden ayırt etmek için her birine ayrı bir
+- **Sohbeti ne kadar kullanıyorum?** <span class="ci-ui" data-key="Range30d">30 gün</span>, ardından *Sorular* ve *Token* kutucukları.
+- **Ajanlarımdan hangisi en yoğun?** MCP sekmesi, <span class="ci-ui" data-key="MyUsageMcpByClient">API anahtarı ve OAuth istemcisine göre</span> tablosu. Ajanları birbirinden ayırt etmek için her birine ayrı bir
   API anahtarı verin ([API Erişimi](./api-access) sayfasına bakın).
 - **Bir model benim için daha mı hızlı?** *Modele göre* tablosundaki *Hız* ve *Yanıt süresi* değerlerini karşılaştırın.
 

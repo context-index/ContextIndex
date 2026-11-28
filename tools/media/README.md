@@ -64,7 +64,7 @@ Every command that writes something has `--dry-run`.
 | Translator note | `media translations note <key> "<text>"` (`--clear` removes it) |
 | Hand strings to a translator and take them back | `media translations export [--lang ar] [--pending] [--stale] [--keys Prefix*] --out <file>`, then `media translations import <file>` |
 | The work list of the pre-public translation pass | `media translations export --pending --stale [--lang ar] --out <file>` (pending: keys the language lacks; with `--stale` also stale ones) |
-| UI quotes of the documentation | `media translations docs [--lang ar]` (check), `media translations docs annotate [--write]` (give quotes their key) |
+| UI quotes of the documentation | `media translations docs [--lang ar] [--all]` (check, also unkeyed translated quotes against the English page), `media translations docs annotate [--fix] [--write]` (give quotes their key; `--fix` rewrites drifted translated quotes) |
 | Glossary check | `media translations glossary [--lang ar] [--all]` |
 
 `regenerate` options: `--work` is the generator's work folder (data directories, clones, raw captures; the workspace, admin and
@@ -348,6 +348,16 @@ quotes the old one. `media translations docs` reports the quotes per language an
 page does not quote by key (drift candidates); `media translations docs annotate --write` gives the key to every unkeyed quote whose
 text is exactly one resource text of its language (equal texts: the key the English page quotes, else the user-interface key, else the
 first by name; otherwise it stays unkeyed), keeping the files' line ends.
+
+**Translated pages are checked against the English page too:** an unkeyed quote of a translated page stands for the keyed quote of the
+English page it corresponds to (`DocsQuotes.Align`): a quote whose text is that key's text in the page's language (or the text of another
+key with the same English text, since equal English texts can be translated differently in context) is matched wherever it is on the
+page; the English quotes left over pair by position when both pages have as many quotes, and an unkeyed quote at that position whose text
+is not the key's text has **drifted**. `media translations docs` reports the drifted quotes per language, and `media validate` fails on
+them like on a keyed quote that differs, in all eight translated languages. `media translations docs annotate --write` also gives the
+matching quotes the key of the English quote they stand for; with `--fix` it rewrites each drifted quote: a quote that is a part of the
+key's text becomes `data-quote="partial"`, any other gets the key's text (texts with placeholders or markup, and quotes that are exactly
+another text of the product, are left for a fix by hand).
 
 **Storage:** like the feature catalog: the JSON Lines are the source (canonical, sorted, mergeable), `media-catalog.sqlite` has the
 tables `translations` (with the hashes as JSON), `translation_stale`, `translation_context`, `glossary_terms` and `glossary_forms` and the

@@ -25,14 +25,14 @@ les clients OAuth n'est visible que pour les administrateurs.
   ]}
 />
 
-1. <span class="ci-ui">Tous les outils sont en lecture seule pour vos dépôts</span> : cette mention s'affiche parce que tous les outils MCP du serveur sont marqués
+1. <span class="ci-ui" data-key="AllToolsReadOnly">Tous les outils sont en lecture seule pour vos dépôts</span> : cette mention s'affiche parce que tous les outils MCP du serveur sont marqués
    comme étant en lecture seule.
 2. La **carte de configuration MCP** comporte deux onglets : [Local · stdio](#local-stdio) et [Distant · HTTP](#remote-http).
-3. <span class="ci-ui">Vos identifiants</span> : vos clés d'API actives. Consultez [Vos identifiants](#your-credentials).
-4. <span class="ci-ui">API HTTP</span> : l'URL de base, la documentation interactive et la méthode d'authentification. Consultez [API HTTP](#http-api).
-5. <span class="ci-ui">Outils MCP</span> : tous les outils qu'un agent peut appeler. Consultez [Outils MCP](#mcp-tools).
+3. <span class="ci-ui" data-key="YourCredentials">Vos identifiants</span> : vos clés d'API actives. Consultez [Vos identifiants](#your-credentials).
+4. <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> : l'URL de base, la documentation interactive et la méthode d'authentification. Consultez [API HTTP](#http-api).
+5. <span class="ci-ui" data-key="McpTools">Outils MCP</span> : tous les outils qu'un agent peut appeler. Consultez [Outils MCP](#mcp-tools).
 
-La page porte le titre <span class="ci-ui">Connectez vos agents de code</span>, avec le sous-titre <span class="ci-ui">Fournissez aux agents compatibles MCP
+La page porte le titre <span class="ci-ui" data-key="ConnectAgentsTitle">Connectez vos agents de code</span>, avec le sous-titre <span class="ci-ui" data-key="ConnectAgentsSubtitle">Fournissez aux agents compatibles MCP
 un contexte précis et sourcé — sans les laisser toucher à vos dépôts.</span>
 
 :::info[Local ou distant : lequel choisir ?]
@@ -46,7 +46,7 @@ un contexte précis et sourcé — sans les laisser toucher à vos dépôts.</sp
 
 ## Local · stdio {#local-stdio}
 
-<span class="ci-ui">Exécute ContextIndex comme serveur MCP stdio sur cette machine. Aucun accès réseau ni aucune clé d'API requis.</span>
+<span class="ci-ui" data-key="LocalMcpHint">Exécute ContextIndex comme serveur MCP stdio sur cette machine. Aucun accès réseau ni aucune clé d'API requis.</span>
 
 <Screenshot
   name="developers/local"
@@ -60,18 +60,18 @@ un contexte précis et sourcé — sans les laisser toucher à vos dépôts.</sp
   ]}
 />
 
-1. <span class="ci-ui">Client</span> : la configuration à afficher à l'étape 2 : <span class="ci-ui">Claude Code</span> (par défaut),
-   <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">Tout client MCP (JSON)</span> ou <span class="ci-ui">Depuis les sources (dotnet run)</span>.
-2. <span class="ci-ui">Utiliser la CLI ContextIndex</span> : <span class="ci-ui">Le serveur MCP s'exécute via la commande « mcp » de la CLI, sur la
-   machine où s'exécute votre agent.</span> L'encadré <span class="ci-ui">CLI ContextIndex sur ce serveur</span> affiche le chemin complet de la
+1. <span class="ci-ui" data-key="Client">Client</span> : la configuration à afficher à l'étape 2 : <span class="ci-ui">Claude Code</span> (par défaut),
+   <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Tout client MCP (JSON)</span> ou <span class="ci-ui" data-key="FromSource">Depuis les sources (dotnet run)</span>.
+2. <span class="ci-ui" data-key="StepUseCli">Utiliser la CLI ContextIndex</span> : <span class="ci-ui" data-key="StepUseCliHint">Le serveur MCP s'exécute via la commande « mcp » de la CLI, sur la
+   machine où s'exécute votre agent.</span> L'encadré <span class="ci-ui" data-key="CliLocation">CLI ContextIndex sur ce serveur</span> affiche le chemin complet de la
    CLI installée avec l'application web : à côté de celle-ci, dans son sous-dossier `cli/`, ou dans le dossier `cli/` à côté de `web/` dans
    l'archive de version (`cli/contextindex`, `cli\contextindex.exe` sous Windows). Les commandes des étapes suivantes utilisent ce chemin ; elles fonctionnent donc
    sans que la CLI figure dans le `PATH`. Si aucune CLI n'y est trouvée (outil .NET, image de conteneur), l'encadré affiche simplement `contextindex`
    avec la note <span class="ci-ui">Aucune CLI n'a été trouvée à côté de ce serveur ; les commandes appellent donc contextindex depuis le PATH. Installez la
    CLI comme outil .NET (les paquets ContextIndex.Cli de la version, voir DEPLOYMENT.md) ou remplacez contextindex par le chemin de
    cli/contextindex de l'archive de la version.</span> ([Où l'obtenir](../cli/index.md#where-to-get-it)).
-3. <span class="ci-ui">Enregistrer le serveur dans votre client</span> : la configuration du client choisi (consultez le tableau ci-dessous).
-4. <span class="ci-ui">Vérifier</span> : <span class="ci-ui">Demandez à votre agent de lister les projets ContextIndex (get_project_information). L'appel
+3. <span class="ci-ui" data-key="StepRegisterServer">Enregistrer le serveur dans votre client</span> : la configuration du client choisi (consultez le tableau ci-dessous).
+4. <span class="ci-ui" data-key="AiVerify">Vérifier</span> : <span class="ci-ui" data-key="StepVerifyHint">Demandez à votre agent de lister les projets ContextIndex (get_project_information). L'appel
    apparaît dans les statistiques des requêtes MCP.</span>
 5. <span class="ci-ui">Le serveur local lit l'index dans … (lecture seule, tous les projets).</span> : le répertoire de données de cette
    installation. Le serveur local le lit directement ; il voit donc tous les projets de l'installation.
@@ -79,9 +79,9 @@ un contexte précis et sourcé — sans les laisser toucher à vos dépôts.</sp
 | Client | Ce qui est affiché | Où l'utiliser |
 |---|---|---|
 | <span class="ci-ui">Claude Code</span> | `claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` | Exécutez cette commande une fois dans un terminal ; Claude Code enregistre le serveur. |
-| <span class="ci-ui">Codex CLI</span> | La commande `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` (encadré <span class="ci-ui">Codex CLI (ligne de commande)</span>) et la même entrée sous forme de table `[mcp_servers.contextindex]` avec `command`, `args = ["mcp"]` et `[mcp_servers.contextindex.env]` (encadré `~/.codex/config.toml`). Les chemins Windows sont des chaînes littérales TOML entre apostrophes. | Exécutez la commande une fois, ou collez la table dans `~/.codex/config.toml` (dans un projet de confiance, également dans `.codex/config.toml`). |
-| <span class="ci-ui">Tout client MCP (JSON)</span> | Une entrée `contextindex` dans `mcpServers` avec `command` (la CLI), `args: ["mcp"]` et `env: { "ContextIndex__DataDirectory": "<data directory>" }` | Dans le fichier `.mcp.json` d'un projet ou dans `claude_desktop_config.json`, ou dans les paramètres MCP de votre client. |
-| <span class="ci-ui">Depuis les sources (dotnet run)</span> | La même entrée avec `command: "dotnet"` et `args: ["run", "--project", "src/ContextIndex.Cli", "--", "mcp"]`, avec la note <span class="ci-ui">Depuis une copie des sources</span> | Dans `.mcp.json`, au sein d'une copie du dépôt ContextIndex (pour les développeurs). |
+| <span class="ci-ui">Codex CLI</span> | La commande `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` (encadré <span class="ci-ui" data-key="CodexCommand">Codex CLI (ligne de commande)</span>) et la même entrée sous forme de table `[mcp_servers.contextindex]` avec `command`, `args = ["mcp"]` et `[mcp_servers.contextindex.env]` (encadré `~/.codex/config.toml`). Les chemins Windows sont des chaînes littérales TOML entre apostrophes. | Exécutez la commande une fois, ou collez la table dans `~/.codex/config.toml` (dans un projet de confiance, également dans `.codex/config.toml`). |
+| <span class="ci-ui" data-key="AnyMcpClientJson">Tout client MCP (JSON)</span> | Une entrée `contextindex` dans `mcpServers` avec `command` (la CLI), `args: ["mcp"]` et `env: { "ContextIndex__DataDirectory": "<data directory>" }` | Dans le fichier `.mcp.json` d'un projet ou dans `claude_desktop_config.json`, ou dans les paramètres MCP de votre client. |
+| <span class="ci-ui" data-key="FromSource">Depuis les sources (dotnet run)</span> | La même entrée avec `command: "dotnet"` et `args: ["run", "--project", "src/ContextIndex.Cli", "--", "mcp"]`, avec la note <span class="ci-ui" data-key="McpJsonFromSource">Depuis une copie des sources</span> | Dans `.mcp.json`, au sein d'une copie du dépôt ContextIndex (pour les développeurs). |
 
 Chaque encadré de code comporte un bouton de copie. Les chemins contenant des espaces sont placés entre guillemets dans la commande Claude Code.
 
@@ -95,7 +95,7 @@ la démarre, qui peut être différent de celui utilisé par l'application web (
 
 ## Distant · HTTP {#remote-http}
 
-<span class="ci-ui">Point de terminaison Streamable HTTP pour les assistants IA d'autres machines. Authentifiez-vous avec une clé d'API personnelle.</span>
+<span class="ci-ui" data-key="RemoteMcpHint">Point de terminaison Streamable HTTP pour les assistants IA d'autres machines. Authentifiez-vous avec une clé d'API personnelle.</span>
 
 <Screenshot
   name="developers/remote"
@@ -108,22 +108,22 @@ la démarre, qui peut être différent de celui utilisé par l'application web (
   ]}
 />
 
-1. <span class="ci-ui">Point de terminaison</span> : l'adresse MCP de ce serveur, `<base URL>/mcp`, avec <span class="ci-ui">Copier l'URL</span>. L'URL
+1. <span class="ci-ui" data-key="Endpoint">Point de terminaison</span> : l'adresse MCP de ce serveur, `<base URL>/mcp`, avec <span class="ci-ui" data-key="CopyUrl">Copier l'URL</span>. L'URL
    de base correspond à `ContextIndex:PublicBaseUrl` si ce paramètre est configuré, sinon à l'adresse utilisée pour ouvrir la page.
-2. <span class="ci-ui">Client</span> : <span class="ci-ui">Claude Code</span> (par défaut), <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span> ou
+2. <span class="ci-ui" data-key="Client">Client</span> : <span class="ci-ui">Claude Code</span> (par défaut), <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span> ou
    <span class="ci-ui">Cursor</span>.
-3. <span class="ci-ui">Créer une clé d'API</span> : <span class="ci-ui">Remplacez cix_YOUR_API_KEY par une clé de la page Clés d'API, ou conservez-la
-   dans une variable d'environnement.</span> Le bouton <span class="ci-ui">Créer une clé d'API</span> ouvre [Accès API](./api-access). Lorsque le
-   serveur OAuth est activé (par défaut), la note <span class="ci-ui">Les clients compatibles OAuth peuvent se connecter au lieu d'utiliser une clé.</span>
+3. <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span> : <span class="ci-ui" data-key="RemoteMcpKeyHint">Remplacez cix_YOUR_API_KEY par une clé de la page Clés d'API, ou conservez-la
+   dans une variable d'environnement.</span> Le bouton <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span> ouvre [Accès API](./api-access). Lorsque le
+   serveur OAuth est activé (par défaut), la note <span class="ci-ui" data-key="OAuthAlternative">Les clients compatibles OAuth peuvent se connecter au lieu d'utiliser une clé.</span>
    apparaît ensuite : consultez [Clients OAuth](../administration/oauth-clients).
-4. <span class="ci-ui">Enregistrer le serveur dans votre client</span> : la configuration du client choisi. L'étape 3,
-   <span class="ci-ui">Vérifier</span>, est identique à celle du serveur local.
+4. <span class="ci-ui" data-key="StepRegisterServer">Enregistrer le serveur dans votre client</span> : la configuration du client choisi. L'étape 3,
+   <span class="ci-ui" data-key="AiVerify">Vérifier</span>, est identique à celle du serveur local.
 
 | Client | Ce qui est affiché |
 |---|---|
 | <span class="ci-ui">Claude Code</span> | La commande `claude mcp add --transport http contextindex <endpoint> --header "Authorization: Bearer cix_YOUR_API_KEY"` (encadré *bash / PowerShell*) et une entrée `.mcp.json` équivalente de type `http` dont l'en-tête lit la clé dans la variable d'environnement `CONTEXTINDEX_API_KEY` (`Bearer ${CONTEXTINDEX_API_KEY}`). |
 | <span class="ci-ui">VS Code</span> | `.vscode/mcp.json` avec une entrée de saisie `contextindex-api-key` (VS Code demande la clé une fois, comme un mot de passe) et le serveur `contextindex` de type `http`. |
-| <span class="ci-ui">Codex CLI</span> | La commande `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` et la même table dans `~/.codex/config.toml` avec `url` et `bearer_token_env_var = "CONTEXTINDEX_API_KEY"`, avec l'indication <span class="ci-ui">Codex lit la clé d'API dans la variable d'environnement CONTEXTINDEX_API_KEY et l'envoie comme jeton bearer : la clé n'est donc jamais enregistrée dans config.toml. Définissez la variable dans l'environnement qui démarre Codex.</span> |
+| <span class="ci-ui">Codex CLI</span> | La commande `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` et la même table dans `~/.codex/config.toml` avec `url` et `bearer_token_env_var = "CONTEXTINDEX_API_KEY"`, avec l'indication <span class="ci-ui" data-key="CodexRemoteKeyHint">Codex lit la clé d'API dans la variable d'environnement CONTEXTINDEX_API_KEY et l'envoie comme jeton bearer : la clé n'est donc jamais enregistrée dans config.toml. Définissez la variable dans l'environnement qui démarre Codex.</span> |
 | <span class="ci-ui">Cursor</span> | `.cursor/mcp.json` avec le point de terminaison et l'en-tête `Authorization: Bearer cix_YOUR_API_KEY`. |
 
 :::warning[Gardez la clé hors du dépôt]
@@ -133,7 +133,7 @@ variable d'environnement ou la demandent (JSON de Claude Code, VS Code), ou excl
 
 :::
 
-Lorsque le point de terminaison distant est désactivé, l'onglet commence par l'avertissement <span class="ci-msg">Le point de terminaison MCP distant est désactivé
+Lorsque le point de terminaison distant est désactivé, l'onglet commence par l'avertissement <span class="ci-msg" data-key="RemoteMcpDisabled">Le point de terminaison MCP distant est désactivé
 (ContextIndex:RemoteMcp:Enabled = false).</span> Le point de terminaison n'existe alors pas sur le serveur ; seule la configuration permet de le
 réactiver (consultez la [référence de configuration](../administration/configuration-reference)).
 
@@ -148,22 +148,22 @@ réactiver (consultez la [référence de configuration](../administration/config
   ]}
 />
 
-<span class="ci-ui">Clés d'API actives utilisables pour le MCP distant et l'API HTTP.</span>
+<span class="ci-ui" data-key="YourCredentialsHint">Clés d'API actives utilisables pour le MCP distant et l'API HTTP.</span>
 
 1. Jusqu'à cinq de **vos clés actives**, les plus récemment utilisées en premier. Chaque clé affiche son nom, son préfixe public (`cix_…`, les 12 premiers
-   caractères de la clé), les projets auxquels elle est limitée (ou <span class="ci-ui">Tous les projets</span>) et sa dernière utilisation
-   (<span class="ci-ui">dernière utilisation : …</span>, ou <span class="ci-ui">Jamais utilisée</span> ; le point est mis en évidence pour les clés utilisées). Les clés révoquées et expirées
-   ne sont pas répertoriées. Sans clé : <span class="ci-ui">Aucune clé d'API pour l'instant</span> avec le bouton <span class="ci-ui">Créer une clé
+   caractères de la clé), les projets auxquels elle est limitée (ou <span class="ci-ui" data-key="AllProjects">Tous les projets</span>) et sa dernière utilisation
+   (<span class="ci-ui">dernière utilisation : …</span>, ou <span class="ci-ui" data-key="NeverUsed">Jamais utilisée</span> ; le point est mis en évidence pour les clés utilisées). Les clés révoquées et expirées
+   ne sont pas répertoriées. Sans clé : <span class="ci-ui" data-key="NoApiKeysYet">Aucune clé d'API pour l'instant</span> avec le bouton <span class="ci-ui" data-key="CreateApiKey">Créer une clé
    d'API</span>.
-2. <span class="ci-ui">Gérer les clés d'API</span> ouvre [Accès API](./api-access) ; les administrateurs disposent également du lien <span class="ci-ui">Clients
+2. <span class="ci-ui" data-key="ManageApiKeys">Gérer les clés d'API</span> ouvre [Accès API](./api-access) ; les administrateurs disposent également du lien <span class="ci-ui" data-key="OAuthClients">Clients
    OAuth</span>.
 
-La note sous la liste indique <span class="ci-ui">Les secrets ne sont affichés qu'une seule fois, lors de la création d'une clé. Les clés sont en lecture seule : elles ne peuvent ni modifier
+La note sous la liste indique <span class="ci-ui" data-key="SecretsShownOnce">Les secrets ne sont affichés qu'une seule fois, lors de la création d'une clé. Les clés sont en lecture seule : elles ne peuvent ni modifier
 la configuration des projets ni voir les chemins du serveur.</span>
 
 ## API HTTP {#http-api}
 
-<span class="ci-ui">L'API REST de ce serveur (recherche, documents, graphe de connaissances et plus). Le document OpenAPI décrit chaque
+<span class="ci-ui" data-key="DevApiDescription">L'API REST de ce serveur (recherche, documents, graphe de connaissances et plus). Le document OpenAPI décrit chaque
 point de terminaison.</span>
 
 <Screenshot
@@ -177,42 +177,42 @@ point de terminaison.</span>
   ]}
 />
 
-1. <span class="ci-ui">URL de base</span> : `<base URL>/api/v1`. Tous les points de terminaison de l'API se trouvent sous cette URL.
-2. <span class="ci-ui">Documentation interactive</span> : `<base URL>/api/docs`, la page [Documentation de l'API](./api-docs).
-3. <span class="ci-ui">Les requêtes nécessitent une clé d'API dans l'en-tête X-Api-Key (ou Authorization: Bearer cix_…).</span>, avec le lien
-   <span class="ci-ui">Créer une clé d'API</span>.
-4. <span class="ci-ui">Documentation de l'API</span> ouvre la référence de l'API dans un nouvel onglet ; <span class="ci-ui">OpenAPI (JSON)</span> ouvre le document OpenAPI
+1. <span class="ci-ui" data-key="DevApiBaseUrl">URL de base</span> : `<base URL>/api/v1`. Tous les points de terminaison de l'API se trouvent sous cette URL.
+2. <span class="ci-ui" data-key="DevApiDocsUrl">Documentation interactive</span> : `<base URL>/api/docs`, la page [Documentation de l'API](./api-docs).
+3. <span class="ci-ui" data-key="DevApiKeyHint">Les requêtes nécessitent une clé d'API dans l'en-tête X-Api-Key (ou Authorization: Bearer cix_…).</span>, avec le lien
+   <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span>.
+4. <span class="ci-ui" data-key="NavApiDocs">Documentation de l'API</span> ouvre la référence de l'API dans un nouvel onglet ; <span class="ci-ui">OpenAPI (JSON)</span> ouvre le document OpenAPI
    `/openapi/v1.json` (pour les générateurs de code et les outils d'API).
 
-Plus bas dans la page, <span class="ci-ui">Exemples d'API HTTP</span> présente deux exemples prêts à l'emploi pour ce serveur : **curl** (une recherche hybride,
+Plus bas dans la page, <span class="ci-ui" data-key="HttpApiExamples">Exemples d'API HTTP</span> présente deux exemples prêts à l'emploi pour ce serveur : **curl** (une recherche hybride,
 la lecture des lignes 1–200 d'un document avec son plan, une analyse d'impact de `table:dbo.orders`) et **C# · HttpClient** (une recherche qui
 affiche le projet, le chemin, la ligne de début et l'extrait de chaque résultat, avec la clé provenant de la variable d'environnement `CONTEXTINDEX_API_KEY`).
 Remplacez `cix_YOUR_API_KEY` par votre clé.
 
 ## Outils MCP {#mcp-tools}
 
-<span class="ci-ui">Tous les outils sont en lecture seule et respectent les autorisations de projet de l'appelant.</span> Le répertoire est lu directement depuis le
-serveur ; il répertorie donc toujours exactement les outils qu'un agent voit. Chaque outil affiche son nom, le badge <span class="ci-ui">lecture seule</span> et
+<span class="ci-ui" data-key="McpToolsHint">Tous les outils sont en lecture seule et respectent les autorisations de projet de l'appelant.</span> Le répertoire est lu directement depuis le
+serveur ; il répertorie donc toujours exactement les outils qu'un agent voit. Chaque outil affiche son nom, le badge <span class="ci-ui" data-key="ReadOnly">lecture seule</span> et
 une courte description :
 
 | Outil | Description sur la page |
 |---|---|
-| `search_knowledge` | <span class="ci-ui">Recherche hybride/par mots-clés/sémantique avec extraits, chemins et numéros de ligne.</span> |
-| `get_document` | <span class="ci-ui">Lit un document avec pagination par plages de lignes et plan facultatif.</span> |
-| `get_document_hierarchy` | <span class="ci-ui">Hiérarchie des chapitres à partir de la numérotation des titres, avec détection des problèmes.</span> |
-| `get_table_details` | <span class="ci-ui">Colonnes, clés, index, déclencheurs, utilisations et documentation d'une table.</span> |
-| `find_entities` | <span class="ci-ui">Trouve des tables, classes, méthodes, points de terminaison, fonctionnalités et plus encore par leur nom.</span> |
-| `get_entity_relationships` | <span class="ci-ui">Définitions et relations directes d'une entité, avec certitude et preuves.</span> |
-| `trace_dependencies` | <span class="ci-ui">Parcours des dépendances sur plusieurs niveaux, en aval/en amont.</span> |
-| `analyze_impact` | <span class="ci-ui">Ce qui peut être affecté par la modification d'une entité, regroupé par type.</span> |
-| `get_impact_diagram` | <span class="ci-ui">Graphe d'impact ou de dépendances sous forme de diagramme Mermaid.</span> |
+| `search_knowledge` | <span class="ci-ui" data-key="Tool_search_knowledge">Recherche hybride/par mots-clés/sémantique avec extraits, chemins et numéros de ligne.</span> |
+| `get_document` | <span class="ci-ui" data-key="Tool_get_document">Lit un document avec pagination par plages de lignes et plan facultatif.</span> |
+| `get_document_hierarchy` | <span class="ci-ui" data-key="Tool_get_document_hierarchy">Hiérarchie des chapitres à partir de la numérotation des titres, avec détection des problèmes.</span> |
+| `get_table_details` | <span class="ci-ui" data-key="Tool_get_table_details">Colonnes, clés, index, déclencheurs, utilisations et documentation d'une table.</span> |
+| `find_entities` | <span class="ci-ui" data-key="Tool_find_entities">Trouve des tables, classes, méthodes, points de terminaison, fonctionnalités et plus encore par leur nom.</span> |
+| `get_entity_relationships` | <span class="ci-ui" data-key="Tool_get_entity_relationships">Définitions et relations directes d'une entité, avec certitude et preuves.</span> |
+| `trace_dependencies` | <span class="ci-ui" data-key="Tool_trace_dependencies">Parcours des dépendances sur plusieurs niveaux, en aval/en amont.</span> |
+| `analyze_impact` | <span class="ci-ui" data-key="Tool_analyze_impact">Ce qui peut être affecté par la modification d'une entité, regroupé par type.</span> |
+| `get_impact_diagram` | <span class="ci-ui" data-key="Tool_get_impact_diagram">Graphe d'impact ou de dépendances sous forme de diagramme Mermaid.</span> |
 | `get_project_structure` | Les sous-projets, les dépendances, les points d'entrée, les tests et l'arborescence des dossiers d'un projet. |
-| `get_project_information` | <span class="ci-ui">Projets, dossiers sources, statistiques et état de l'indexation.</span> |
-| `get_indexing_status` | <span class="ci-ui">Exécutions d'indexation en cours et récentes, avec leurs problèmes.</span> |
+| `get_project_information` | <span class="ci-ui" data-key="Tool_get_project_information">Projets, dossiers sources, statistiques et état de l'indexation.</span> |
+| `get_indexing_status` | <span class="ci-ui" data-key="Tool_get_indexing_status">Exécutions d'indexation en cours et récentes, avec leurs problèmes.</span> |
 | `get_architecture_map` | L'architecture d'un ou de plusieurs projets sous forme de graphe. |
 | `get_file_dependencies` | Les dépendances d'un fichier au niveau des fichiers. |
 | `get_cross_project_map` | Les liens et les relations résolues entre les projets. |
-| `get_token_usage_summary` | <span class="ci-ui">Jetons renvoyés et économisés par l'index, par jour et par canal.</span> |
+| `get_token_usage_summary` | <span class="ci-ui" data-key="Tool_get_token_usage_summary">Jetons renvoyés et économisés par l'index, par jour et par canal.</span> |
 
 Les quatre derniers outils n'ont pas encore de texte court dans l'interface ; la page affiche la description complète en anglais que le serveur fournit à l'agent.
 Sous la liste, la page affiche les instructions que le serveur MCP envoie à chaque agent (commencez par `search_knowledge`, ouvrez le texte intégral avec
@@ -227,7 +227,7 @@ résultats : [Référence des outils](../mcp/tools).
 | L'agent reçoit `401` du point de terminaison distant. | La clé est absente, mal saisie, révoquée ou expirée. | Créez une nouvelle clé dans [Accès API](./api-access) et copiez-la intégralement. |
 | L'agent trouve moins de projets que vous n'en voyez dans le navigateur. | La clé est limitée à certains projets, ou vous n'avez pas accès en lecture aux autres. | Créez une clé sans limite de projets, ou demandez l'accès à un administrateur. |
 | Le point de terminaison affiché est `http://127.0.0.1:…` sur un serveur central. | `ContextIndex:PublicBaseUrl` n'est pas défini et vous avez ouvert la page sur le serveur lui-même. | Définissez l'URL de base publique, ou remplacez l'hôte dans la configuration copiée. |
-| L'onglet distant affiche <span class="ci-msg">Le point de terminaison MCP distant est désactivé (ContextIndex:RemoteMcp:Enabled = false).</span> | L'administrateur a désactivé le MCP distant. | Utilisez le serveur local, ou adressez-vous à l'administrateur. |
+| L'onglet distant affiche <span class="ci-msg" data-key="RemoteMcpDisabled">Le point de terminaison MCP distant est désactivé (ContextIndex:RemoteMcp:Enabled = false).</span> | L'administrateur a désactivé le MCP distant. | Utilisez le serveur local, ou adressez-vous à l'administrateur. |
 
 ## Cas d'utilisation {#use-cases}
 

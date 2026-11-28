@@ -17,9 +17,9 @@ Dateien bis **256 MB** werden standardmässig indiziert. Das Limit hat drei Eben
 
 | Ebene | Wo | Standard | Bereich |
 |---|---|---|---|
-| Server | Administration → Einstellungen → <span class="ci-ui">Maximale Dateigrösse (KB)</span> | 262144 KB (256 MB) | 1 KB bis 4 GB |
-| Projekt | Projektseite → *Indizierungsleistung* → <span class="ci-ui">Grosse Dateien</span> | leer: der Serverstandard | 1 KB bis 4 GB |
-| Ordner | <span class="ci-ui">Maximale Dateigrösse (KB)</span> des Ordners | 0: das Limit des Projekts oder des Servers | 0 oder 1 KB bis 4 GB |
+| Server | Administration → Einstellungen → <span class="ci-ui" data-key="MaxFileSizeKb">Maximale Dateigrösse (KB)</span> | 262144 KB (256 MB) | 1 KB bis 4 GB |
+| Projekt | Projektseite → *Indizierungsleistung* → <span class="ci-ui" data-key="LargeFilesTitle">Grosse Dateien</span> | leer: der Serverstandard | 1 KB bis 4 GB |
+| Ordner | <span class="ci-ui" data-key="MaxFileSizeKb">Maximale Dateigrösse (KB)</span> des Ordners | 0: das Limit des Projekts oder des Servers | 0 oder 1 KB bis 4 GB |
 
 Warum 256 MB: Das deckt grosse Handbücher, exportierte Beweisdateien und generierte Datendateien mit Reserve ab, während ein einzelner
 versehentlicher Dump von Gigabytes (ein Datenbankexport, ein Log-Archiv) aus dem Index bleibt, bis jemand das Limit dafür erhöht. Streaming
@@ -91,17 +91,17 @@ Vor einem vollständigen Neuaufbau eines Projekts mit Dateien über 50 MB zeigen
 ## Übersprungene und begrenzte Dateien {#skipped-and-limited-files}
 
 Jede Datei, die ein Lauf übersprungen oder mit einem Limit indiziert hat, ist ein Diagnoseeintrag mit Grund und Grösse, aufgelistet unter
-<span class="ci-ui">Übersprungene und begrenzte Dateien</span> auf der Seite des Laufs und auf dem Qualitäts-Tab des Projekts
+<span class="ci-ui" data-key="FileLimitsTitle">Übersprungene und begrenzte Dateien</span> auf der Seite des Laufs und auf dem Qualitäts-Tab des Projekts
 (*Statistik & Qualität → Wissensqualität*):
 
 | Grund | Bedeutung |
 |---|---|
-| <span class="ci-ui">Zu gross</span> | Grösser als die maximale Dateigrösse; <span class="ci-ui">Auf … erhöhen</span> neben dem Ordner setzt das Limit des Ordners auf die nächste Zweierpotenz, die sie einschliesst |
-| <span class="ci-ui">Binär</span>, <span class="ci-ui">Generiert</span> | Nach Inhalt ausgeschlossen |
-| <span class="ci-ui">Codierung</span> | Kein gültiges UTF-8; als Windows-1252 gelesen |
-| <span class="ci-ui">Analyzer-Limit</span> | Struktur teilweise erfasst (JSON-Entitäten, Gliederung), oder Quellcode über 16 MB als Text indiziert |
-| <span class="ci-ui">Embedding-Limit</span> | Chunks über dem Embedding-Limit pro Datei sind nur per Stichwort durchsuchbar |
-| <span class="ci-ui">Grosse Datei</span> | Als Stream gelesen (Information: Grösse, Chunks, Zeilen) |
+| <span class="ci-ui" data-key="AiHfTooLarge">Zu gross</span> | Grösser als die maximale Dateigrösse; <span class="ci-ui">Auf … erhöhen</span> neben dem Ordner setzt das Limit des Ordners auf die nächste Zweierpotenz, die sie einschliesst |
+| <span class="ci-ui" data-key="FileLimitReason_binary">Binär</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Generiert</span> | Nach Inhalt ausgeschlossen |
+| <span class="ci-ui" data-key="FileLimitReason_encoding">Codierung</span> | Kein gültiges UTF-8; als Windows-1252 gelesen |
+| <span class="ci-ui" data-key="FileLimitReason_analyzer">Analyzer-Limit</span> | Struktur teilweise erfasst (JSON-Entitäten, Gliederung), oder Quellcode über 16 MB als Text indiziert |
+| <span class="ci-ui" data-key="FileLimitReason_embedding">Embedding-Limit</span> | Chunks über dem Embedding-Limit pro Datei sind nur per Stichwort durchsuchbar |
+| <span class="ci-ui" data-key="FileLimitReason_streamed">Grosse Datei</span> | Als Stream gelesen (Information: Grösse, Chunks, Zeilen) |
 
 <Screenshot
   name="projects/file-limits"

@@ -106,9 +106,9 @@ for that parameter (title `Invalid request`).
 |---|---|---|---|---|
 | 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | No credential, or an unknown, expired or revoked API key, or the key's owner is disabled, or an invalid OAuth token | Send a valid key; create a new one if it expired. |
 | 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | An API key or OAuth token on a management, chat, monitoring or administration endpoint, or a missing role | Use a browser session with the needed role, see [Who may call what](./authentication.md#who-may-call-what). |
-| 403 | `Forbidden` | <span class="ci-msg">Administrator permission is required.</span> | An administration endpoint, called by a non-administrator (re-checked in the database on every request) | Ask an administrator. |
-| 403 | `Forbidden` | <span class="ci-msg">You cannot manage this project.</span> or <span class="ci-msg">You cannot manage project '\{0}'.</span> | Changing, indexing or cancelling runs of a project without the manage permission | Ask for the Manage permission on the project. |
-| 403 | `Forbidden` | <span class="ci-msg">Only administrators can create projects.</span> | Creating a project without the administrator role | Ask an administrator. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="AdministratorRequired">Administrator permission is required.</span> | An administration endpoint, called by a non-administrator (re-checked in the database on every request) | Ask an administrator. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="CannotManageProject">You cannot manage this project.</span> or <span class="ci-msg">You cannot manage project '\{0}'.</span> | Changing, indexing or cancelling runs of a project without the manage permission | Ask for the Manage permission on the project. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="Svc_ProjectCreateAdminOnly">Only administrators can create projects.</span> | Creating a project without the administrator role | Ask an administrator. |
 | 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | A state-changing request with the session cookie but without the CSRF header | Add `X-Requested-With: ContextIndex`, see [the CSRF header](./authentication.md#the-csrf-header). |
 
 Other `403` messages come from the services, for example the API key messages on [Authentication](./authentication.md#creating-a-key).
@@ -118,15 +118,15 @@ Other `403` messages come from the services, for example the API key messages on
 | Status | Detail | Cause | Solution |
 |---|---|---|---|
 | 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | The path does not exist (a typo, a missing `/v1`, or an endpoint of another version) | Check the path in `/api/docs`. |
-| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>, or a specific message such as <span class="ci-msg">The document was not found or you do not have access to it.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> | The object does not exist, **or** you may not read it (the two cases are deliberately indistinguishable) | Check the id or key; ask for read access to the project. Document ids change when a project moves to another database. |
+| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>, or a specific message such as <span class="ci-msg" data-key="DocumentNotFound">The document was not found or you do not have access to it.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> | The object does not exist, **or** you may not read it (the two cases are deliberately indistinguishable) | Check the id or key; ask for read access to the project. Document ids change when a project moves to another database. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (title `Method not allowed`) | Wrong HTTP method | Use one of the allowed methods. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (title `Method not allowed`, header `Allow: POST`) | `GET /mcp` or `DELETE /mcp` (see [MCP](../mcp/index.md#protocol-versions)) | Send JSON-RPC messages with `POST`. |
 
 ## Conflicts (409) {#conflicts}
 
 A `409` means the request is valid but the current state does not allow it. Most have the title `Conflict` and a `detail` that says what to
-do, for example <span class="ci-msg">The run is not running or queued.</span>, <span class="ci-msg">A download is already running.</span>,
-<span class="ci-msg">No download is running.</span>, <span class="ci-msg">Alerts are disabled by configuration.</span>, a model that is
+do, for example <span class="ci-msg" data-key="RunNotPausable">The run is not running or queued.</span>, <span class="ci-msg" data-key="Svc_UpdateDownloadRunning">A download is already running.</span>,
+<span class="ci-msg">No download is running.</span>, <span class="ci-msg" data-key="AlertsDisabledByConfiguration">Alerts are disabled by configuration.</span>, a model that is
 answering, an existing connection profile
 (<span class="ci-msg">A postgresql connection profile already exists. Edit or replace it; a second profile is not allowed.</span>), or a
 server that is still used by projects. Wait, or change the state first, as the message says.

@@ -24,7 +24,7 @@ version. `GET /api/v1/health` (anonymous) tells which version a server runs:
 :::warning[Public beta: 0.x versions]
 
 While the major version is `0` (`0.9.0`, `0.10.0`, …) ContextIndex is a public beta: incompatible changes are still possible in a MINOR
-release. They are called out in the CHANGELOG (in the app: <span class="ci-ui">Release notes</span>). The rules above apply from
+release. They are called out in the CHANGELOG (in the app: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Release notes</span>). The rules above apply from
 `1.0.0` on.
 
 :::

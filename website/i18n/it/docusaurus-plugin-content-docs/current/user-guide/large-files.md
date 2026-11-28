@@ -17,9 +17,9 @@ Per impostazione predefinita vengono indicizzati i file fino a **256 MB**. Il li
 
 | Livello | Dove | Predefinito | Intervallo |
 |---|---|---|---|
-| Server | Amministrazione → Impostazioni → <span class="ci-ui">Dimensione massima del file (KB)</span> | 262144 KB (256 MB) | da 1 KB a 4 GB |
-| Progetto | Pagina del progetto → *Prestazioni dell'indicizzazione* → <span class="ci-ui">File di grandi dimensioni</span> | vuoto: il valore predefinito del server | da 1 KB a 4 GB |
-| Cartella | La <span class="ci-ui">Dimensione massima del file (KB)</span> della cartella | 0: il limite del progetto o del server | 0, oppure da 1 KB a 4 GB |
+| Server | Amministrazione → Impostazioni → <span class="ci-ui" data-key="MaxFileSizeKb">Dimensione massima del file (KB)</span> | 262144 KB (256 MB) | da 1 KB a 4 GB |
+| Progetto | Pagina del progetto → *Prestazioni dell'indicizzazione* → <span class="ci-ui" data-key="FileLimitReason_streamed">File di grandi dimensioni</span> | vuoto: il valore predefinito del server | da 1 KB a 4 GB |
+| Cartella | La <span class="ci-ui" data-key="MaxFileSizeKb">Dimensione massima del file (KB)</span> della cartella | 0: il limite del progetto o del server | 0, oppure da 1 KB a 4 GB |
 
 Perché 256 MB: copre con margine i manuali voluminosi, le evidenze esportate e i file di dati generati, mentre un singolo dump accidentale di
 gigabyte (un'esportazione di database, un archivio di log) resta fuori dall'indice finché qualcuno non aumenta il limite per esso. La lettura
@@ -91,17 +91,17 @@ circa 20 min per calcolarne gli embedding.* Il limite CPU dell'indicizzazione e 
 ## File ignorati e limitati {#skipped-and-limited-files}
 
 Ogni file che un'esecuzione ha ignorato o indicizzato con un limite è una voce di diagnostica con il motivo e la dimensione, elencata in
-<span class="ci-ui">File ignorati e limitati</span> nella pagina dell'esecuzione e nella scheda della qualità del progetto
+<span class="ci-ui" data-key="FileLimitsTitle">File ignorati e limitati</span> nella pagina dell'esecuzione e nella scheda della qualità del progetto
 (*Statistiche del progetto → Qualità della conoscenza*):
 
 | Motivo | Significato |
 |---|---|
-| <span class="ci-ui">Troppo grande</span> | Più grande della dimensione massima dei file; <span class="ci-ui">Aumenta a …</span> accanto alla cartella imposta il limite della cartella alla successiva potenza di due che lo include |
-| <span class="ci-ui">Binario</span>, <span class="ci-ui">Generato</span> | Escluso in base al contenuto |
-| <span class="ci-ui">Codifica</span> | UTF-8 non valido; letto come Windows-1252 |
-| <span class="ci-ui">Limite dell'analizzatore</span> | Struttura registrata in parte (entità JSON, struttura dei titoli), oppure codice sorgente oltre 16 MB indicizzato come testo |
-| <span class="ci-ui">Limite di embedding</span> | I chunk oltre il limite di embedding per file restano solo per parole chiave |
-| <span class="ci-ui">File di grandi dimensioni</span> | Letto come flusso (informazione: dimensione, chunk, righe) |
+| <span class="ci-ui" data-key="AiHfTooLarge">Troppo grande</span> | Più grande della dimensione massima dei file; <span class="ci-ui">Aumenta a …</span> accanto alla cartella imposta il limite della cartella alla successiva potenza di due che lo include |
+| <span class="ci-ui" data-key="FileLimitReason_binary">Binario</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Generato</span> | Escluso in base al contenuto |
+| <span class="ci-ui" data-key="FileLimitReason_encoding">Codifica</span> | UTF-8 non valido; letto come Windows-1252 |
+| <span class="ci-ui" data-key="FileLimitReason_analyzer">Limite dell'analizzatore</span> | Struttura registrata in parte (entità JSON, struttura dei titoli), oppure codice sorgente oltre 16 MB indicizzato come testo |
+| <span class="ci-ui" data-key="FileLimitReason_embedding">Limite di embedding</span> | I chunk oltre il limite di embedding per file restano solo per parole chiave |
+| <span class="ci-ui" data-key="FileLimitReason_streamed">File di grandi dimensioni</span> | Letto come flusso (informazione: dimensione, chunk, righe) |
 
 <Screenshot
   name="projects/file-limits"

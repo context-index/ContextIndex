@@ -43,23 +43,23 @@ Bölüm, bilgisayarın ContextIndex başlarken bulunan ve [Sistem izleyicisi](..
 cihazlarını listeler: **işlemci**, her **GPU** (tümleşik veya harici, herhangi bir üreticiden) ve her **NPU**. Her cihazın bir sınırı vardır,
 **varsayılan olarak %80**:
 
-- <span class="ci-ui">İşlemci (CPU)</span>: kendi sınırı olmayan her özelliğin ve modelin CPU sınırı (varsayılan %80).
-- <span class="ci-ui">GPU sınırı</span> (en üstte): her GPU ve NPU için varsayılan. Bir cihazın kendi alanı o cihaz için bunu geçersiz kılar,
+- <span class="ci-ui" data-key="ResLimCpuDevice">İşlemci (CPU)</span>: kendi sınırı olmayan her özelliğin ve modelin CPU sınırı (varsayılan %80).
+- <span class="ci-ui" data-key="ResLimGpu">GPU sınırı</span> (en üstte): her GPU ve NPU için varsayılan. Bir cihazın kendi alanı o cihaz için bunu geçersiz kılar,
   örneğin ekranı da süren tümleşik bir GPU için %50. Boş bir alan devralınan değeri gösterir.
-- Her cihaz ayrıca birkaç saniyede bir yenilenen şu anki durumunu gösterir: <span class="ci-ui">Kullanım (tüm uygulamalar)</span>,
-  <span class="ci-ui">ContextIndex payı</span> (işletim sistemi süreç başına bildirdiğinde, Windows'ta, kendi ölçülen kullanımı; aksi hâlde
-  çağrılarının çalıştığı zaman payı, *süreye göre* olarak işaretlenir) ve <span class="ci-ui">Sınır nedeniyle bekleme (son dakika)</span>.
-  İşin beklediği bir cihaz <span class="ci-ui">Sınırlandı</span> rozetini gösterir.
+- Her cihaz ayrıca birkaç saniyede bir yenilenen şu anki durumunu gösterir: <span class="ci-ui" data-key="ResLimUtilization">Kullanım (tüm uygulamalar)</span>,
+  <span class="ci-ui" data-key="ResLimOwnShare">ContextIndex payı</span> (işletim sistemi süreç başına bildirdiğinde, Windows'ta, kendi ölçülen kullanımı; aksi hâlde
+  çağrılarının çalıştığı zaman payı, *süreye göre* olarak işaretlenir) ve <span class="ci-ui" data-key="ResLimWaited">Sınır nedeniyle bekleme (son dakika)</span>.
+  İşin beklediği bir cihaz <span class="ci-ui" data-key="ResLimThrottled">Sınırlandı</span> rozetini gösterir.
 
 Cihaz sınırları cihazın kalıcı kimliği altında saklanır (PCI adresi, yoksa UUID'si, yoksa adı); her yeniden başlatmada değişen Windows
 bağdaştırıcı LUID'si altında asla saklanmaz. Şu anda mevcut olmayan bir cihaz (çıkarılmış harici bir GPU) sınırını korur ve
-<span class="ci-ui">Mevcut değil</span> olarak gösterilir; sınırı kaldırmak için alanı boşaltın.
+<span class="ci-ui" data-key="ResLimDeviceMissing">Mevcut değil</span> olarak gösterilir; sınırı kaldırmak için alanı boşaltın.
 
 ### NPU'yu kullan {#npu}
 
-<span class="ci-ui">NPU'yu kullan</span> (varsayılan olarak kapalı), NPU'da çalışabilen modellerin onu varsayılan olarak kullanmasını sağlar;
+<span class="ci-ui" data-key="ResLimNpu">NPU'yu kullan</span> (varsayılan olarak kapalı), NPU'da çalışabilen modellerin onu varsayılan olarak kullanmasını sağlar;
 böylece GPU ve işlemci boş kalır. Seçenek her zaman gösterilir; NPU'su olmayan bir bilgisayarda
-<span class="ci-ui">Kullanılamıyor: bu bilgisayarda NPU yok.</span> notuyla devre dışıdır. NPU varsa not, embedding modelleri ve sohbet
+<span class="ci-ui" data-key="ResLimNpuNoNpu">Kullanılamıyor: bu bilgisayarda NPU yok.</span> notuyla devre dışıdır. NPU varsa not, embedding modelleri ve sohbet
 modelleri için çalışma zamanlarının onu kullanıp kullanamayacağını söyler. Bir modelin kendi ayarları NPU'yu o model için kapatabilir
 (veya açabilir).
 
@@ -78,36 +78,36 @@ sınırı (yukarıda) bir çalışma zamanı onu kullanmaya başladığı anda g
 
 En özel sınır geçerli olur:
 
-1. **Proje**: bir projenin sayfasında <span class="ci-ui">Kaynak sınırları (bu proje)</span>, o projenin dizinleme çalıştırmalarının GPU ve
+1. **Proje**: bir projenin sayfasında <span class="ci-ui" data-key="ResLimProjectTitle">Kaynak sınırları (bu proje)</span>, o projenin dizinleme çalıştırmalarının GPU ve
    CPU sınırını belirler. Bir projenin CPU sınırı kendi işçilerini azaltır; tüm çalıştırmaların paylaştığı dizinleme CPU sınırı yine geçerlidir.
 2. **Model**: bir sohbet modelinin (*Yönetim → Yerel yapay zekâ modelleri*) veya bir embedding modelinin (*Yönetim → Embedding modelleri →
-   Donanım*, modelin satırında) <span class="ci-ui">Donanım sınırları</span> düğmesi, bu modelin kullandığı genel ayarları değerleriyle ve
-   <span class="ci-ui">Bu model için özel ayarlar</span> bölümünü gösterir: cihaz başına bir sınır (işlemci, her GPU ve NPU) ve
-   <span class="ci-ui">Bu model için NPU'yu kullan</span> (genel ayarlardaki gibi, açık veya kapalı; yalnızca modelin çalışma zamanı NPU'yu
+   Donanım*, modelin satırında) <span class="ci-ui" data-key="ResLimModelButton">Donanım sınırları</span> düğmesi, bu modelin kullandığı genel ayarları değerleriyle ve
+   <span class="ci-ui" data-key="ResLimModelCustom">Bu model için özel ayarlar</span> bölümünü gösterir: cihaz başına bir sınır (işlemci, her GPU ve NPU) ve
+   <span class="ci-ui" data-key="ResLimModelNpu">Bu model için NPU'yu kullan</span> (genel ayarlardaki gibi, açık veya kapalı; yalnızca modelin çalışma zamanı NPU'yu
    kullanabildiğinde etkindir, aksi hâlde bir not nedenini söyler). Boş bırakılan cihazlar genel değeri korur. Bir modelin kendi ayarları
-   olduğunda düğmede <span class="ci-ui">Donanım sınırları: özel</span> yazar.
-3. **Özellik**: <span class="ci-ui">Özellik başına</span>, embedding'in ve sohbetin GPU ve CPU sınırını belirler. Dizinlemenin, kendi
-   varsayılanı %50 olan ve <span class="ci-ui">Dizinleme varsayılanları</span> altında ayarlanan kendi CPU sınırı vardır; bölüm bunu belirtir.
+   olduğunda düğmede <span class="ci-ui" data-key="ResLimModelButtonCustom">Donanım sınırları: özel</span> yazar.
+3. **Özellik**: <span class="ci-ui" data-key="ResLimFeatures">Özellik başına</span>, embedding'in ve sohbetin GPU ve CPU sınırını belirler. Dizinlemenin, kendi
+   varsayılanı %50 olan ve <span class="ci-ui" data-key="IndexingDefaults">Dizinleme varsayılanları</span> altında ayarlanan kendi CPU sınırı vardır; bölüm bunu belirtir.
 4. **Cihaz**: yukarıdaki genel donanım ayarları.
-5. **Sistem varsayılanı**: <span class="ci-ui">GPU sınırı</span> (her GPU ve NPU) ve işlemcinin sınırı.
+5. **Sistem varsayılanı**: <span class="ci-ui" data-key="ResLimGpu">GPU sınırı</span> (her GPU ve NPU) ve işlemcinin sınırı.
 
 | Sınır | Varsayılan | Aralık | Neyi sınırlar |
 |---|---|---|---|
-| <span class="ci-ui">GPU sınırı</span> (sistem varsayılanı) | **%80** | %10–100 | Kendi sınırı olmayan her GPU ve NPU. |
+| <span class="ci-ui" data-key="ResLimGpu">GPU sınırı</span> (sistem varsayılanı) | **%80** | %10–100 | Kendi sınırı olmayan her GPU ve NPU. |
 | Cihaz sınırı (GPU veya NPU başına) | boş (GPU sınırı) | %10–100 | Daha özel bir sınırı olmayan, o cihazdaki her özellik ve model. |
-| <span class="ci-ui">İşlemci (CPU)</span> | **%80** | %10–100 | Kendi CPU sınırı olmayan her özellik ve model (bir işlemci iş parçacığı boş kalır). |
-| <span class="ci-ui">Dizinleme CPU sınırı</span> (<span class="ci-ui">Dizinleme varsayılanları</span> altında) | %50 | %10–100 | Dosyaları okuma, analiz etme ve parçalara ayırma, kod analizi, bağlama, çalışma ağaçlarının özetlerini hesaplama ve işlemcide embedding; tüm dizinleme çalıştırmaları birlikte ([Ayarlar](./settings#indexing-defaults)). |
-| <span class="ci-ui">Embedding GPU sınırı</span> / <span class="ci-ui">Embedding CPU sınırı</span> | boş | %10–100 | Dizinleme çalıştırmalarında ve vektör uzayı oluşturmada embedding; işlemcideki embedding işçileri. |
-| <span class="ci-ui">Sohbet GPU sınırı</span> / <span class="ci-ui">Sohbet CPU sınırı</span> | boş | %10–100 | Yerel sohbet modellerinin yanıtları (daha düşük bir sınır yanıtların daha yavaş görünmesine yol açar); üretim iş parçacıkları. |
+| <span class="ci-ui" data-key="ResLimCpuDevice">İşlemci (CPU)</span> | **%80** | %10–100 | Kendi CPU sınırı olmayan her özellik ve model (bir işlemci iş parçacığı boş kalır). |
+| <span class="ci-ui" data-key="IndexingMaxCpuPercent">Dizinleme CPU sınırı</span> (<span class="ci-ui" data-key="IndexingDefaults">Dizinleme varsayılanları</span> altında) | %50 | %10–100 | Dosyaları okuma, analiz etme ve parçalara ayırma, kod analizi, bağlama, çalışma ağaçlarının özetlerini hesaplama ve işlemcide embedding; tüm dizinleme çalıştırmaları birlikte ([Ayarlar](./settings#indexing-defaults)). |
+| <span class="ci-ui" data-key="ResLimEmbeddingGpu">Embedding GPU sınırı</span> / <span class="ci-ui" data-key="ResLimEmbeddingCpu">Embedding CPU sınırı</span> | boş | %10–100 | Dizinleme çalıştırmalarında ve vektör uzayı oluşturmada embedding; işlemcideki embedding işçileri. |
+| <span class="ci-ui" data-key="ResLimChatGpu">Sohbet GPU sınırı</span> / <span class="ci-ui" data-key="ResLimChatCpu">Sohbet CPU sınırı</span> | boş | %10–100 | Yerel sohbet modellerinin yanıtları (daha düşük bir sınır yanıtların daha yavaş görünmesine yol açar); üretim iş parçacıkları. |
 | Bir modelin özel ayarları | yok | cihaz başına %10–100 | Yalnızca o model. |
 | Bir projenin sınırları | boş | %10–100 | O projenin dizinleme çalıştırmaları. |
-| <span class="ci-ui">NPU'yu kullan</span> | kapalı | açık / kapalı | Bkz. [yukarısı](#npu). |
-| <span class="ci-ui">Arka plan işini düşük öncelikle çalıştır</span> | açık | açık / kapalı | Bkz. [yukarısı](#meaning). |
+| <span class="ci-ui" data-key="ResLimNpu">NPU'yu kullan</span> | kapalı | açık / kapalı | Bkz. [yukarısı](#npu). |
+| <span class="ci-ui" data-key="ResLimBackgroundPriority">Arka plan işini düşük öncelikle çalıştır</span> | açık | açık / kapalı | Bkz. [yukarısı](#meaning). |
 
 ## %80'in üzerindeki uyarı {#warning}
 
-Önerilen %80'in üzerindeki her sınıra izin verilir, ancak kırmızıyla gösterilir: <span class="ci-ui">Önerilen %80'in üzerinde</span>, ilgili
-sınırlar ve neden olabilecekleriyle (<span class="ci-ui">ContextIndex bu sınırlarla çalışırken diğer uygulamalar, masaüstü ve bu sayfa
+Önerilen %80'in üzerindeki her sınıra izin verilir, ancak kırmızıyla gösterilir: <span class="ci-ui" data-key="ResLimWarningTitle">Önerilen %80'in üzerinde</span>, ilgili
+sınırlar ve neden olabilecekleriyle (<span class="ci-ui" data-key="ResLimWarningText">ContextIndex bu sınırlarla çalışırken diğer uygulamalar, masaüstü ve bu sayfa
 yavaşlayabilir veya takılabilir.</span>). Bir modelin ve bir projenin ayarları da aynı uyarıyı gösterir. CLI bir `warning:` satırı yazdırır
 ve HTTP API sınırları `warnings` içinde listeler (bkz. [aşağısı](#api)).
 

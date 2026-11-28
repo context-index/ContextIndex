@@ -27,8 +27,8 @@ filtrelerin altındaki [istek analizi](#the-request-analytics) ([MCP analizi](./
   ]}
 />
 
-1. <span class="ci-ui">CSV olarak dışa aktar</span>, <span class="ci-ui">JSON olarak dışa aktar</span> ve <span class="ci-ui">Yenile</span> (bkz.
-   [Dışa aktarma](#export)). Sayfa kendiliğinden yenilenmez: <span class="ci-ui">Yenile</span> göstergeleri yeniden okur.
+1. <span class="ci-ui" data-key="ExportCsv">CSV olarak dışa aktar</span>, <span class="ci-ui" data-key="ExportJson">JSON olarak dışa aktar</span> ve <span class="ci-ui" data-key="Refresh">Yenile</span> (bkz.
+   [Dışa aktarma](#export)). Sayfa kendiliğinden yenilenmez: <span class="ci-ui" data-key="Refresh">Yenile</span> göstergeleri yeniden okur.
 2. Önce zaman aralığının yer aldığı [filtreler](#filters).
 3. Gösterilen dönem ve kanal: <span class="ci-ui">… – … · HTTP API</span>.
 4. [Temel göstergeler](#key-figures), ardından [grafikler](#charts) ve [tablo](#the-table).
@@ -57,16 +57,16 @@ bir noktayla son saati (`?range=1h`) gösterir.
 
 | # | Filtre | Değerler | Etkisi |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Zaman aralığı</span> | Hazır seçenekler ve <span class="ci-ui">Özel</span> | Bkz. [Zaman aralığı](#the-time-range). Varsayılan <span class="ci-ui">24 sa</span>. |
-| 2 | <span class="ci-ui">Kanal</span> | <span class="ci-ui">HTTP API</span> (varsayılan), <span class="ci-ui">MCP uç noktası (HTTP)</span>, <span class="ci-ui">OAuth sunucusu</span> | Hangi isteklerin gösterileceği: HTTP API (`/api`), MCP uç noktasına gelen HTTP istekleri (`/mcp`: kimlik doğrulama, hız sınırları, aktarım hataları; araç çağrılarının kendisi [MCP analizi](./mcp-analytics) sayfasındadır) veya OAuth yetkilendirme sunucusu (`/connect`). |
-| 3 | <span class="ci-ui">Gruplandırma ölçütü</span> | <span class="ci-ui">Uç nokta / araç</span> (varsayılan), <span class="ci-ui">Durum kodu</span>, <span class="ci-ui">Durum sınıfı</span>, <span class="ci-ui">Kullanıcı</span>, <span class="ci-ui">API anahtarı</span>, <span class="ci-ui">OAuth istemcisi</span>, <span class="ci-ui">Çağıran</span>, <span class="ci-ui">Proje</span>, <span class="ci-ui">Kimlik doğrulama yöntemi</span>, <span class="ci-ui">Örnek</span> | [Tablonun](#the-table) ve *… bazında en yavaşlar* grafiğinin boyutu. *Durum sınıfı*, `2xx`, `4xx`, `5xx` gibi değerlerdir. *Çağıran*, kimliği doğrulanmış çağırandır: OAuth istemcisi, yoksa API anahtarı, o da yoksa kullanıcı. *Örnek*, birden fazla işlem aynı veritabanına yazdığında işlemleri birbirinden ayırır. |
-| 4 | <span class="ci-ui">Kullanıcı</span> | <span class="ci-ui">Tüm kullanıcılar</span> veya tek bir kullanıcı | Yalnızca bu kullanıcının istekleri. |
-| 5 | <span class="ci-ui">Proje</span> | <span class="ci-ui">Tüm projeler</span> veya tek bir proje kimliği | Yalnızca rotasında veya sorgusunda bu projeyi belirten istekler. |
-| 6 | <span class="ci-ui">API anahtarı</span> | <span class="ci-ui">Tüm API anahtarları</span> veya tek bir anahtar | Yalnızca bu anahtarla kimliği doğrulanan istekler (anahtarın kimliği saklanır, gizli değeri hiçbir zaman saklanmaz). |
-| 7 | <span class="ci-ui">Kimlik doğrulama yöntemi</span> | <span class="ci-ui">Tüm yöntemler</span>, <span class="ci-ui">Tarayıcı oturumu</span>, <span class="ci-ui">API anahtarı</span>, <span class="ci-ui">OAuth token'ı</span>, <span class="ci-ui">Diğer</span> | İsteğin kimliğinin nasıl doğrulandığı. |
-| 8 | <span class="ci-ui">OAuth istemci kimliği</span> | Metin | Yalnızca bu OAuth istemcisinin erişim token'ını içeren istekler (tam istemci kimliği). |
-| 9 | <span class="ci-ui">Uç nokta (rota şablonu)</span> | Metin, örneğin `GET /api/v1/search` | Yalnızca bu uç nokta. Analiz verilerinde URL yerine yöntemle birlikte rota **şablonu** (`GET /api/v1/projects/{projectId}`) saklanır; hiçbir rotayla eşleşmeyen istekler `(unmatched)` olarak gösterilir. |
-| 10 | <span class="ci-ui">Filtreleri uygula</span>, <span class="ci-ui">Filtreleri temizle</span> | | Listeler ve zaman aralığı hemen uygulanır; iki metin alanı <span class="ci-ui">Filtreleri uygula</span> veya Enter ile uygulanır. <span class="ci-ui">Filtreleri temizle</span> varsayılanları geri yükler (24 sa, HTTP API, uç noktaya göre, filtre yok). |
+| 1 | <span class="ci-ui" data-key="TimeRange">Zaman aralığı</span> | Hazır seçenekler ve <span class="ci-ui" data-key="ChatOptionCustom">Özel</span> | Bkz. [Zaman aralığı](#the-time-range). Varsayılan <span class="ci-ui" data-key="Range24h">24 sa</span>. |
+| 2 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> (varsayılan), <span class="ci-ui" data-key="ChannelMcpEndpoint">MCP uç noktası (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">OAuth sunucusu</span> | Hangi isteklerin gösterileceği: HTTP API (`/api`), MCP uç noktasına gelen HTTP istekleri (`/mcp`: kimlik doğrulama, hız sınırları, aktarım hataları; araç çağrılarının kendisi [MCP analizi](./mcp-analytics) sayfasındadır) veya OAuth yetkilendirme sunucusu (`/connect`). |
+| 3 | <span class="ci-ui" data-key="GroupBy">Gruplandırma ölçütü</span> | <span class="ci-ui" data-key="GroupBy_operation">Uç nokta / araç</span> (varsayılan), <span class="ci-ui" data-key="GroupBy_status">Durum kodu</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Durum sınıfı</span>, <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span>, <span class="ci-ui" data-key="ApiKey">API anahtarı</span>, <span class="ci-ui" data-key="GroupBy_client">OAuth istemcisi</span>, <span class="ci-ui" data-key="GroupBy_caller">Çağıran</span>, <span class="ci-ui" data-key="GroupBy_project">Proje</span>, <span class="ci-ui" data-key="AuthMethod">Kimlik doğrulama yöntemi</span>, <span class="ci-ui" data-key="GroupBy_instance">Örnek</span> | [Tablonun](#the-table) ve *… bazında en yavaşlar* grafiğinin boyutu. *Durum sınıfı*, `2xx`, `4xx`, `5xx` gibi değerlerdir. *Çağıran*, kimliği doğrulanmış çağırandır: OAuth istemcisi, yoksa API anahtarı, o da yoksa kullanıcı. *Örnek*, birden fazla işlem aynı veritabanına yazdığında işlemleri birbirinden ayırır. |
+| 4 | <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span> | <span class="ci-ui" data-key="AllUsers">Tüm kullanıcılar</span> veya tek bir kullanıcı | Yalnızca bu kullanıcının istekleri. |
+| 5 | <span class="ci-ui" data-key="GroupBy_project">Proje</span> | <span class="ci-ui" data-key="AllProjects">Tüm projeler</span> veya tek bir proje kimliği | Yalnızca rotasında veya sorgusunda bu projeyi belirten istekler. |
+| 6 | <span class="ci-ui" data-key="ApiKey">API anahtarı</span> | <span class="ci-ui" data-key="AllApiKeys">Tüm API anahtarları</span> veya tek bir anahtar | Yalnızca bu anahtarla kimliği doğrulanan istekler (anahtarın kimliği saklanır, gizli değeri hiçbir zaman saklanmaz). |
+| 7 | <span class="ci-ui" data-key="AuthMethod">Kimlik doğrulama yöntemi</span> | <span class="ci-ui" data-key="AllAuthMethods">Tüm yöntemler</span>, <span class="ci-ui" data-key="AuthMethodCookie">Tarayıcı oturumu</span>, <span class="ci-ui" data-key="ApiKey">API anahtarı</span>, <span class="ci-ui" data-key="AuthMethodOAuth">OAuth token'ı</span>, <span class="ci-ui" data-key="AuthMethodOther">Diğer</span> | İsteğin kimliğinin nasıl doğrulandığı. |
+| 8 | <span class="ci-ui" data-key="OAuthClientFilter">OAuth istemci kimliği</span> | Metin | Yalnızca bu OAuth istemcisinin erişim token'ını içeren istekler (tam istemci kimliği). |
+| 9 | <span class="ci-ui" data-key="EndpointFilter">Uç nokta (rota şablonu)</span> | Metin, örneğin `GET /api/v1/search` | Yalnızca bu uç nokta. Analiz verilerinde URL yerine yöntemle birlikte rota **şablonu** (`GET /api/v1/projects/{projectId}`) saklanır; hiçbir rotayla eşleşmeyen istekler `(unmatched)` olarak gösterilir. |
+| 10 | <span class="ci-ui" data-key="ApplyFilters">Filtreleri uygula</span>, <span class="ci-ui" data-key="ClearFilters">Filtreleri temizle</span> | | Listeler ve zaman aralığı hemen uygulanır; iki metin alanı <span class="ci-ui" data-key="ApplyFilters">Filtreleri uygula</span> veya Enter ile uygulanır. <span class="ci-ui" data-key="ClearFilters">Filtreleri temizle</span> varsayılanları geri yükler (24 sa, HTTP API, uç noktaya göre, filtre yok). |
 
 Adreste yalnızca zaman aralığı saklanır; sayfa yeniden açıldığında diğer filtreler varsayılan değerleriyle başlar.
 
@@ -88,20 +88,20 @@ olayları](./local-ai-models#model-events).
   ]}
 />
 
-1. Hazır seçenekler: <span class="ci-ui">1 sa</span>, <span class="ci-ui">24 sa</span>, <span class="ci-ui">7 gün</span>,
-   <span class="ci-ui">30 gün</span>, <span class="ci-ui">90 gün</span>, <span class="ci-ui">1 yıl</span> ve
-   <span class="ci-ui">Özel</span> (<span class="ci-ui">Başlangıç ve bitiş seçin (tarih ve saat)</span>). Bir sayfa daha az
-   hazır seçenek sunabilir ([Arama kalitesi](./search-quality) 24 saatten başlar) veya en başa <span class="ci-ui">Canlı (5 dk)</span> seçeneğini ekleyebilir
+1. Hazır seçenekler: <span class="ci-ui" data-key="Range1h">1 sa</span>, <span class="ci-ui" data-key="Range24h">24 sa</span>, <span class="ci-ui" data-key="Range7d">7 gün</span>,
+   <span class="ci-ui" data-key="Range30d">30 gün</span>, <span class="ci-ui" data-key="Range90d">90 gün</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 yıl</span> ve
+   <span class="ci-ui" data-key="ChatOptionCustom">Özel</span> (<span class="ci-ui" data-key="RangeCustomDescription">Başlangıç ve bitiş seçin (tarih ve saat)</span>). Bir sayfa daha az
+   hazır seçenek sunabilir ([Arama kalitesi](./search-quality) 24 saatten başlar) veya en başa <span class="ci-ui" data-key="RangeLive5m">Canlı (5 dk)</span> seçeneğini ekleyebilir
    ([Sistem izleyicisi](./system-monitor)). Sayfanın verilerinin saklama süresinden daha uzun bir hazır seçenek devre dışı bırakılır ve
    <span class="ci-ui">… günlük saklama süresinden uzun</span> araç ipucu gösterilir.
-2. <span class="ci-ui">Başlangıç</span>: başlangıç tarihi ve saati. Düzenleyici açıldığında geçerli aralığı içerir (hazır seçenek,
+2. <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span>: başlangıç tarihi ve saati. Düzenleyici açıldığında geçerli aralığı içerir (hazır seçenek,
    şimdi biten aynı uzunluktaki zaman aralığına dönüşür).
-3. <span class="ci-ui">Bitiş</span>: bitiş tarihi ve saati. Gelecekteki bir bitiş, şu anki zamana ayarlanır.
-4. <span class="ci-ui">Uygula</span> aralığı yükler; <span class="ci-ui">İptal</span> alanları kapatır ve önceki aralığı korur.
+3. <span class="ci-ui" data-key="AiRtTo">Bitiş</span>: bitiş tarihi ve saati. Gelecekteki bir bitiş, şu anki zamana ayarlanır.
+4. <span class="ci-ui" data-key="RangeApply">Uygula</span> aralığı yükler; <span class="ci-ui" data-key="Cancel">İptal</span> alanları kapatır ve önceki aralığı korur.
 5. <span class="ci-ui">Saatler … saat diliminde. En fazla … gün geriye (bu verilerin saklama süresi).</span>: alanların saat dilimi (sayfalardaki
    tüm saatler gibi sunucunun saat dilimi) ve bu sayfanın verilerinin ne kadar geriye gittiği.
 
-<span class="ci-ui">Uygula</span> seçildikten sonra seçici, seçilen aralığı bir düğme olarak gösterir (<span class="ci-ui">… – …</span>);
+<span class="ci-ui" data-key="RangeApply">Uygula</span> seçildikten sonra seçici, seçilen aralığı bir düğme olarak gösterir (<span class="ci-ui">… – …</span>);
 bu düğmeye tıklamak alanları yeniden açar.
 
 Aralık adreste saklanır: `?range=7d` veya `?range=custom&from=2026-11-01T08:00:00Z&to=2026-11-08T08:00:00Z` (UTC). Bir
@@ -110,11 +110,11 @@ varsayılanına döner.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">Tarih ve saat girin.</span> | Bir alan boş veya geçerli bir tarih ve saat içermiyor. | Her iki alanı da doldurun. |
-| <span class="ci-msg">Bitiş başlangıçtan sonra olmalıdır.</span> | *Bitiş*, *Başlangıç* değerinden sonra değil. | İkisinden birini düzeltin. |
+| <span class="ci-msg" data-key="RangeErrorDate">Tarih ve saat girin.</span> | Bir alan boş veya geçerli bir tarih ve saat içermiyor. | Her iki alanı da doldurun. |
+| <span class="ci-msg" data-key="RangeErrorOrder">Bitiş başlangıçtan sonra olmalıdır.</span> | *Bitiş*, *Başlangıç* değerinden sonra değil. | İkisinden birini düzeltin. |
 | <span class="ci-msg">Aralık en fazla … gün olabilir.</span> | Aralık, verilerin saklama süresinden uzun. | Daha kısa bir aralık seçin. |
 | <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seçin.</span> | *Başlangıç*, saklanan en eski veriden önce. | Daha geç bir başlangıç seçin veya [izleme ayarlarında](../administration/monitoring) verilerin saklama süresini uzatın. |
-| <span class="ci-msg">Başlangıç gelecekte olamaz.</span> | *Başlangıç*, şu anki zamandan sonra. | Daha erken bir başlangıç seçin. |
+| <span class="ci-msg" data-key="RangeErrorFuture">Başlangıç gelecekte olamaz.</span> | *Başlangıç*, şu anki zamandan sonra. | Daha erken bir başlangıç seçin. |
 
 ### Çözünürlük {#resolution}
 
@@ -153,13 +153,13 @@ ekleyen [MCP analizi](./mcp-analytics) sayfasında aynıdır.
 
 | # | Gösterge | Gösterdiği |
 |---|---|---|
-| 1 | <span class="ci-ui">İstekler</span> | Aralıktaki tüm istekler ve <span class="ci-ui">Saniyede …</span>. |
-| 2 | <span class="ci-ui">Hatalar</span> | Başarısız istekler: durum kodu 500 ve üzeri olan veya sunucunun başarısız olarak işaretlediği istekler (MCP için: hatayla sonuçlanan bir araç çağrısı). Altında: <span class="ci-ui">Hata oranı …</span> (hatalar ÷ istekler). 400 veya 404 bir hata **değildir**: sunucu doğru yanıt vermiştir. |
-| 3 | <span class="ci-ui">Gecikme P50 / P95</span> | Yanıt süresinin medyanı ve 95. yüzdeliği; altında: <span class="ci-ui">P99 … · maks. … · ort. …</span>. |
-| 4 | <span class="ci-ui">Ortalama yanıt boyutu</span> | Bir yanıtın ortalama boyutu; altında: <span class="ci-ui">toplam istekler … · yanıtlar …</span>. |
-| 5 | <span class="ci-ui">Reddedilen (429, 401/403)</span> | Hız sınırları (429) veya kimlik doğrulama ve yetkilendirme (401, 403) nedeniyle reddedilen istekler: <span class="ci-ui">… hız sınırına takıldı · … kimlik doğrulama/yetkilendirme hatası</span>. |
-| 6 | <span class="ci-ui">Zaman aşımları / iptaller</span> | Zaman aşımına uğrayan istekler (408 ve 504 durumları dahil) ve istemcinin vazgeçtiği istekler; ayrıca <span class="ci-ui">Zaman aşımı oranı …</span>. |
-| 7 | <span class="ci-ui">Farklı çağıranlar</span> | İstekleri kaç farklı OAuth istemcisinin, API anahtarının veya kullanıcının yaptığı. |
+| 1 | <span class="ci-ui" data-key="BudgetCategoryRequests">İstekler</span> | Aralıktaki tüm istekler ve <span class="ci-ui">Saniyede …</span>. |
+| 2 | <span class="ci-ui" data-key="Failures">Hatalar</span> | Başarısız istekler: durum kodu 500 ve üzeri olan veya sunucunun başarısız olarak işaretlediği istekler (MCP için: hatayla sonuçlanan bir araç çağrısı). Altında: <span class="ci-ui">Hata oranı …</span> (hatalar ÷ istekler). 400 veya 404 bir hata **değildir**: sunucu doğru yanıt vermiştir. |
+| 3 | <span class="ci-ui" data-key="LatencyP50P95">Gecikme P50 / P95</span> | Yanıt süresinin medyanı ve 95. yüzdeliği; altında: <span class="ci-ui">P99 … · maks. … · ort. …</span>. |
+| 4 | <span class="ci-ui" data-key="PayloadSizes">Ortalama yanıt boyutu</span> | Bir yanıtın ortalama boyutu; altında: <span class="ci-ui">toplam istekler … · yanıtlar …</span>. |
+| 5 | <span class="ci-ui" data-key="RejectedRequests">Reddedilen (429, 401/403)</span> | Hız sınırları (429) veya kimlik doğrulama ve yetkilendirme (401, 403) nedeniyle reddedilen istekler: <span class="ci-ui">… hız sınırına takıldı · … kimlik doğrulama/yetkilendirme hatası</span>. |
+| 6 | <span class="ci-ui" data-key="TimeoutsCancellations">Zaman aşımları / iptaller</span> | Zaman aşımına uğrayan istekler (408 ve 504 durumları dahil) ve istemcinin vazgeçtiği istekler; ayrıca <span class="ci-ui">Zaman aşımı oranı …</span>. |
+| 7 | <span class="ci-ui" data-key="DistinctCallers">Farklı çağıranlar</span> | İstekleri kaç farklı OAuth istemcisinin, API anahtarının veya kullanıcının yaptığı. |
 
 Yüzdelikler gecikme histogramlarından tahmin edilir (kova sınırları 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 750, 1000, 1500,
 2000, 3000, 5000, 10000, 30000 ve 60000 ms). Karşılaştırma için yeterince doğrudurlar ve zaman, örnekler
@@ -171,7 +171,7 @@ Göstergelerin üzerindeki uyarılar:
 |---|---|
 | <span class="ci-msg">Hata oranı (…) yapılandırılan eşiğin üzerinde.</span> | En az asgari istek sayısına (varsayılan 20) ulaşılması ve hata oranının [izleme ayarlarındaki](../administration/monitoring) eşiğe (varsayılan %10) eşit veya bu eşiğin üzerinde olması. |
 | <span class="ci-msg">P95 gecikmesi (…) yapılandırılan eşiğin üzerinde.</span> | 95. yüzdeliğin yavaş istek eşiğine (varsayılan 3000 ms) eşit veya bu eşiğin üzerinde olması. |
-| <span class="ci-msg">Analiz edilebilecekten daha fazla zaman dilimi eşleşti; eksiksiz sonuçlar için zaman aralığını veya filtreleri daraltın.</span> | Aralıkta çok fazla uç nokta, çağıran ve proje birleşimi olması. Aralığı veya filtreleri daraltın. |
+| <span class="ci-msg" data-key="AnalyticsTruncated">Analiz edilebilecekten daha fazla zaman dilimi eşleşti; eksiksiz sonuçlar için zaman aralığını veya filtreleri daraltın.</span> | Aralıkta çok fazla uç nokta, çağıran ve proje birleşimi olması. Aralığı veya filtreleri daraltın. |
 
 ### Grafikler {#charts}
 
@@ -186,16 +186,16 @@ Göstergelerin üzerindeki uyarılar:
   ]}
 />
 
-1. <span class="ci-ui">İstekler ve hatalar</span>: nokta başına istekler, hatalar ve reddedilen istekler (bkz.
+1. <span class="ci-ui" data-key="RequestTrend">İstekler ve hatalar</span>: nokta başına istekler, hatalar ve reddedilen istekler (bkz.
    [Çözünürlük](#resolution)).
-2. <span class="ci-ui">Gecikme eğilimi</span>: nokta başına P95 ve ortalama; <span class="ci-ui">Yavaş istek eşiği</span>
+2. <span class="ci-ui" data-key="LatencyTrend">Gecikme eğilimi</span>: nokta başına P95 ve ortalama; <span class="ci-ui" data-key="SlowRequestThreshold">Yavaş istek eşiği</span>
    bir çizgi olarak gösterilir.
-3. <span class="ci-ui">Durum kodları</span>: en sık görülen on durum kodu. `499`, <span class="ci-ui">499 (istemci isteği kapattı)</span>
+3. <span class="ci-ui" data-key="StatusDistribution">Durum kodları</span>: en sık görülen on durum kodu. `499`, <span class="ci-ui" data-key="Status499">499 (istemci isteği kapattı)</span>
    olarak gösterilir.
 4. <span class="ci-ui">… bazında en yavaşlar</span>: P95 değeri en yüksek sekiz grup (*Gruplandırma ölçütü* ile belirlenen), milisaniye cinsinden
-   (<span class="ci-ui">Histogramlardan tahmin edilen P95 gecikmesi.</span>).
+   (<span class="ci-ui" data-key="SlowestGroupsHint">Histogramlardan tahmin edilen P95 gecikmesi.</span>).
 
-Değerini görmek için bir noktanın üzerine gelin. Veri içermeyen bir grafikte <span class="ci-ui">Bu dönemde istek yok.</span> yazısı gösterilir.
+Değerini görmek için bir noktanın üzerine gelin. Veri içermeyen bir grafikte <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span> yazısı gösterilir.
 
 ### Tablo {#the-table}
 
@@ -205,16 +205,16 @@ Değerini görmek için bir noktanın üzerine gelin. Veri içermeyen bir grafik
 
 | Sütun | Gösterdiği |
 |---|---|
-| Grup | Uç nokta (`GET /api/v1/search`), durum kodu, kullanıcı, API anahtarı adı vb. <span class="ci-ui">(yok)</span>: bu boyutu içermeyen istekler (anonim bir isteğin kullanıcısı yoktur). <span class="ci-ui">(diğer, birleştirilmiş)</span>: dakika başına farklı seri sınırını aşan birleşimler (`ContextIndex:Monitoring:MaxSeriesPerMinute`, varsayılan 5000). |
-| <span class="ci-ui">İstekler</span>, <span class="ci-ui">Saniye başına</span> | Sayı ve hız. |
-| <span class="ci-ui">Hata oranı</span> | Hatalar ÷ istekler (0'ın üzerindeyken kırmızı). |
-| <span class="ci-ui">P50</span>, <span class="ci-ui">P95</span>, <span class="ci-ui">P99</span> | Gecikme yüzdelikleri. |
-| <span class="ci-ui">Ort. yanıt</span> | Ortalama yanıt boyutu. |
-| <span class="ci-ui">Reddedilen (429, 401/403)</span> | Hız sınırına takılan ve reddedilen istekler. |
+| Grup | Uç nokta (`GET /api/v1/search`), durum kodu, kullanıcı, API anahtarı adı vb. <span class="ci-ui" data-key="GroupNone">(yok)</span>: bu boyutu içermeyen istekler (anonim bir isteğin kullanıcısı yoktur). <span class="ci-ui" data-key="GroupOther">(diğer, birleştirilmiş)</span>: dakika başına farklı seri sınırını aşan birleşimler (`ContextIndex:Monitoring:MaxSeriesPerMinute`, varsayılan 5000). |
+| <span class="ci-ui" data-key="BudgetCategoryRequests">İstekler</span>, <span class="ci-ui" data-key="PerSecond">Saniye başına</span> | Sayı ve hız. |
+| <span class="ci-ui" data-key="ErrorRate">Hata oranı</span> | Hatalar ÷ istekler (0'ın üzerindeyken kırmızı). |
+| <span class="ci-ui" data-key="LatencyP50">P50</span>, <span class="ci-ui" data-key="LatencyP95">P95</span>, <span class="ci-ui" data-key="LatencyP99">P99</span> | Gecikme yüzdelikleri. |
+| <span class="ci-ui" data-key="AverageResponse">Ort. yanıt</span> | Ortalama yanıt boyutu. |
+| <span class="ci-ui" data-key="RejectedRequests">Reddedilen (429, 401/403)</span> | Hız sınırına takılan ve reddedilen istekler. |
 
 ## Dışa aktarma {#export}
 
-<span class="ci-ui">CSV olarak dışa aktar</span> ve <span class="ci-ui">JSON olarak dışa aktar</span>, geçerli görünümü (aralık, kanal,
+<span class="ci-ui" data-key="ExportCsv">CSV olarak dışa aktar</span> ve <span class="ci-ui" data-key="ExportJson">JSON olarak dışa aktar</span>, geçerli görünümü (aralık, kanal,
 gruplandırma ve filtreler) `GET /api/v1/admin/monitoring/requests/export` uç noktasından indirir (`format=csv` veya `format=json`). Dosyalar,
 sayfayla aynı toplu verileri içerir; istek içeriklerini hiçbir zaman içermez.
 
@@ -222,16 +222,16 @@ sayfayla aynı toplu verileri içerir; istek içeriklerini hiçbir zaman içerme
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol edin. |
-| <span class="ci-ui">Bu dönemde istek yok.</span> | Aralıkta hiçbir istek yapılmadı veya filtreler her şeyi dışlıyor. | Daha uzun bir aralık seçin veya <span class="ci-ui">Filtreleri temizle</span> seçeneğini kullanın. Hiçbir zaman veri kaydedilmiyorsa izlemenin açık olduğunu kontrol edin (`ContextIndex:Monitoring:Enabled` ve [izleme ayarlarındaki](../administration/monitoring) toplama seçeneği). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol edin. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span> | Aralıkta hiçbir istek yapılmadı veya filtreler her şeyi dışlıyor. | Daha uzun bir aralık seçin veya <span class="ci-ui" data-key="ClearFilters">Filtreleri temizle</span> seçeneğini kullanın. Hiçbir zaman veri kaydedilmiyorsa izlemenin açık olduğunu kontrol edin (`ContextIndex:Monitoring:Enabled` ve [izleme ayarlarındaki](../administration/monitoring) toplama seçeneği). |
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Bir entegrasyon hata bildiriyor.** API anahtarına göre filtreleyin ve <span class="ci-ui">Durum kodu</span> ile gruplandırın: `401` yanlış veya
+- **Bir entegrasyon hata bildiriyor.** API anahtarına göre filtreleyin ve <span class="ci-ui" data-key="GroupBy_status">Durum kodu</span> ile gruplandırın: `401` yanlış veya
   iptal edilmiş bir anahtarı, `403` projeye erişimi olmayan bir anahtarı, `404` var olmayan bir projeyi veya belgeyi, `429` hız sınırını belirtir.
-- **Yavaş bir entegrasyon.** <span class="ci-ui">Uç nokta / araç</span> ile gruplandırın ve *… bazında en yavaşlar* grafiğine bakın: yüksek
+- **Yavaş bir entegrasyon.** <span class="ci-ui" data-key="GroupBy_operation">Uç nokta / araç</span> ile gruplandırın ve *… bazında en yavaşlar* grafiğine bakın: yüksek
   P95 değerine sahip bir arama uç noktası genellikle büyük sonuç sayfalarına veya yoğun bir veritabanındaki bir projeye işaret eder.
-- **Hangi anahtarlar hâlâ kullanılıyor?** <span class="ci-ui">90 gün</span> boyunca <span class="ci-ui">API anahtarı</span> ile gruplandırın: hiç istek
+- **Hangi anahtarlar hâlâ kullanılıyor?** <span class="ci-ui" data-key="Range90d">90 gün</span> boyunca <span class="ci-ui" data-key="ApiKey">API anahtarı</span> ile gruplandırın: hiç istek
   yapılmamış bir anahtar [API Erişimi](./api-access) sayfasında iptal edilebilir.
 - **Dün geceki ani artış.** İlgili zamanı kapsayan bir *Özel* aralık seçin ve *İstekler ve hatalar* grafiğini *Gecikme eğilimi* ile karşılaştırın.
 

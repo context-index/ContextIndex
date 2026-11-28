@@ -132,7 +132,7 @@ description: "ترقية ContextIndex إلى إصدار جديد: من التط�
 ## من التطبيق {#from-the-application}
 
 يستطيع التثبيت المباشر (أرشيف إصدار مستخرَج يعمل خدمةً في Windows، أو خدمة systemd، أو وكيل launchd، أو في وحدة التحكم) تثبيت إصدار
-أحدث بنفسه: **الإدارة ← التحديثات**، ثم <span class="ci-ui">تثبيت التحديث</span>، ثم <span class="ci-ui">إعادة التشغيل والتثبيت</span>
+أحدث بنفسه: **الإدارة ← التحديثات**، ثم <span class="ci-ui" data-key="UpdInstButton">تثبيت التحديث</span>، ثم <span class="ci-ui" data-key="UpdInstRestart">إعادة التشغيل والتثبيت</span>
 (أو `contextindex updates install <version>` و`contextindex updates install-restart`). ويتبع ذلك القواعد نفسها التي يتبعها الإجراء
 اليدوي أدناه، لكن بصورة آلية:
 
@@ -140,7 +140,7 @@ description: "ترقية ContextIndex إلى إصدار جديد: من التط�
 |---|---|
 | التحقق من التنزيل | مقارنة SHA-256 بملف `SHA256SUMS.txt` وببصمة GitHub، ثم تشغيل تجريبي للبرنامجين الجديدين على هذا الجهاز. |
 | التثبيت بجوار الإصدار القديم، لا فوقه أبدًا | يُستخرج إلى `<folder>.update-<version>` بجوار التثبيت (بنية الرابط في Linux وmacOS: `contextindex-<version>-<rid>` والرابط `current`). |
-| النسخ الاحتياطي | ينشئ الإصدار الجديد نسخة احتياطية متحقَّقًا منها من SQLite قبل الترقية؛ أما PostgreSQL فيحتاج إلى `pg_dump` الخاص بك وإلى التأكيد <span class="ci-ui">أنشأتُ نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump)</span>. |
+| النسخ الاحتياطي | ينشئ الإصدار الجديد نسخة احتياطية متحقَّقًا منها من SQLite قبل الترقية؛ أما PostgreSQL فيحتاج إلى `pg_dump` الخاص بك وإلى التأكيد <span class="ci-ui" data-key="UpdInstConfirmBackup">أنشأتُ نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump)</span>. |
 | الإيقاف، وتوجيه الخدمة إلى المجلد الجديد، والبدء | إعادة تشغيل واحدة: تُبدَّل المجلدات في وقت لا تعمل فيه أي عملية من ContextIndex (في Windows: مساعد PowerShell بعد انتهاء العملية)؛ ويبدأ مدير الخدمات (رمز الخروج 75) أو ContextIndex نفسه الإصدار الجديد. |
 | الاحتفاظ بالمجلد القديم سبيلًا للرجوع | يُحتفظ به باسم `<folder>.previous-<version>`؛ مع **تراجع تلقائي** إذا لم يبدأ الإصدار الجديد، بما في ذلك قاعدة بيانات SQLite التي رقّاها. |
 
@@ -265,7 +265,7 @@ docker compose $F up -d
 
 تستمر وحدات التخزين التي أُنشئت **قبل** هذا التغيير في العمل، لكن ContextIndex يظل يتصل فيها باسم المستخدم الفائق `contextindex` (المستخدم الفائق
 الذي تُنشئه الصورة عند التهيئة الأولية؛ لا يستطيع PostgreSQL سحب صلاحية المستخدم الفائق منه، ولا تعمل برامج التهيئة النصية أبدًا على وحدة تخزين موجودة). وعندها يعرض
-فحص <span class="ci-ui">صلاحية إنشاء قاعدة بيانات</span> للاتصال المحفوظ النص
+فحص <span class="ci-ui" data-key="CheckCreateDatabase">صلاحية إنشاء قاعدة بيانات</span> للاتصال المحفوظ النص
 <span class="ci-ui">'contextindex' مستخدم فائق (superuser)، ويكفي دور يملك CREATEDB فقط، وهو أكثر أمانًا.</span> لتبديل وحدة تخزين كهذه إلى
 دور تطبيق منفصل، مثل `contextindex_app`:
 
@@ -293,8 +293,8 @@ done
    و`CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (يحتفظ المستخدم الفائق `contextindex` بكلمة مروره؛ ولا يُقرأ
    المتغير إلا عند تهيئة وحدة تخزين).
 2. شغّل مجددًا: `docker compose $F up -d`.
-3. عدّل اتصال PostgreSQL المحفوظ (**الإدارة ← اتصالات قواعد البيانات**): اجعل <span class="ci-ui">مستخدم التهيئة</span>
-   `contextindex_app` مع كلمة المرور الجديدة، ثم اختر <span class="ci-ui">إعادة اختبار الاتصال المحفوظ</span>. تنجح جميع الفحوص، وتختفي
+3. عدّل اتصال PostgreSQL المحفوظ (**الإدارة ← اتصالات قواعد البيانات**): اجعل <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span>
+   `contextindex_app` مع كلمة المرور الجديدة، ثم اختر <span class="ci-ui" data-key="RetestConnection">إعادة اختبار الاتصال المحفوظ</span>. تنجح جميع الفحوص، وتختفي
    ملاحظة المستخدم الفائق.
 4. يمكنك اختياريًا تغيير كلمة مرور المستخدم الفائق (`ALTER ROLE contextindex PASSWORD '…'`)، لأن ContextIndex كان يعرفها حتى الآن.
 

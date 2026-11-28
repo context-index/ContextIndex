@@ -17,9 +17,9 @@ Files up to **256 MB** are indexed by default. The limit has three levels; the m
 
 | Level | Where | Default | Range |
 |---|---|---|---|
-| Server | Administration → Settings → <span class="ci-ui">Maximum file size (KB)</span> | 262144 KB (256 MB) | 1 KB to 4 GB |
-| Project | Project page → *Indexing performance* → <span class="ci-ui">Large files</span> | empty: the server default | 1 KB to 4 GB |
-| Folder | The folder's <span class="ci-ui">Maximum file size (KB)</span> | 0: the project's or the server's limit | 0, or 1 KB to 4 GB |
+| Server | Administration → Settings → <span class="ci-ui" data-key="MaxFileSizeKb">Maximum file size (KB)</span> | 262144 KB (256 MB) | 1 KB to 4 GB |
+| Project | Project page → *Indexing performance* → <span class="ci-ui" data-key="LargeFilesTitle">Large files</span> | empty: the server default | 1 KB to 4 GB |
+| Folder | The folder's <span class="ci-ui" data-key="MaxFileSizeKb">Maximum file size (KB)</span> | 0: the project's or the server's limit | 0, or 1 KB to 4 GB |
 
 Why 256 MB: it covers large handbooks, exported evidence and generated data files with room to spare, while a single accidental dump of
 gigabytes (a database export, a log archive) stays out of the index until someone raises the limit for it. Streaming keeps the memory
@@ -85,17 +85,17 @@ embed them.* The indexing CPU limit and the GPU limits apply as for every run.
 
 ## Skipped and limited files {#skipped-and-limited-files}
 
-Every file a run skipped or indexed with a limit is a diagnostic with its reason and size, listed under <span class="ci-ui">Skipped and
+Every file a run skipped or indexed with a limit is a diagnostic with its reason and size, listed under <span class="ci-ui" data-key="FileLimitsTitle">Skipped and
 limited files</span> on the run page and on the project's quality tab (*Project statistics → Knowledge quality*):
 
 | Reason | Meaning |
 |---|---|
-| <span class="ci-ui">Too large</span> | Larger than the maximum file size; <span class="ci-ui">Raise to …</span> next to the folder sets the folder's limit to the next power of two that includes it |
-| <span class="ci-ui">Binary</span>, <span class="ci-ui">Generated</span> | Excluded by content |
-| <span class="ci-ui">Encoding</span> | Not valid UTF-8; read as Windows-1252 |
-| <span class="ci-ui">Analyzer limit</span> | Structure recorded in part (JSON entities, outline), or source code above 16 MB indexed as text |
-| <span class="ci-ui">Embedding limit</span> | Chunks beyond the per-file embedding limit are keyword-only |
-| <span class="ci-ui">Large file</span> | Read as a stream (information: size, chunks, lines) |
+| <span class="ci-ui" data-key="AiHfTooLarge">Too large</span> | Larger than the maximum file size; <span class="ci-ui">Raise to …</span> next to the folder sets the folder's limit to the next power of two that includes it |
+| <span class="ci-ui" data-key="FileLimitReason_binary">Binary</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Generated</span> | Excluded by content |
+| <span class="ci-ui" data-key="FileLimitReason_encoding">Encoding</span> | Not valid UTF-8; read as Windows-1252 |
+| <span class="ci-ui" data-key="FileLimitReason_analyzer">Analyzer limit</span> | Structure recorded in part (JSON entities, outline), or source code above 16 MB indexed as text |
+| <span class="ci-ui" data-key="FileLimitReason_embedding">Embedding limit</span> | Chunks beyond the per-file embedding limit are keyword-only |
+| <span class="ci-ui" data-key="FileLimitReason_streamed">Large file</span> | Read as a stream (information: size, chunks, lines) |
 
 <Screenshot
   name="projects/file-limits"

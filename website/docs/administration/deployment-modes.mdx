@@ -34,7 +34,7 @@ in the [configuration reference](./configuration-reference).
   alt="The top of the sidebar of a Central installation: the logo and the label Central · team instance"
 />
 
-The label under the logo in the sidebar reads <span class="ci-ui">Local instance</span> or <span class="ci-ui">Central · team
+The label under the logo in the sidebar reads <span class="ci-ui" data-key="InstanceLocal">Local instance</span> or <span class="ci-ui" data-key="InstanceCentral">Central · team
 instance</span>. Administrators also find the mode on **Administration → Diagnostics**:
 
 <Screenshot
@@ -48,11 +48,11 @@ instance</span>. Administrators also find the mode on **Administration → Diagn
   ]}
 />
 
-1. <span class="ci-ui">Deployment mode</span>: `Local` or `Central`.
-2. <span class="ci-ui">Public base URL</span>: `ContextIndex:PublicBaseUrl`, or `–` when it is not set.
-3. <span class="ci-ui">Remote MCP (Streamable HTTP)</span>: whether `/mcp` is served (`ContextIndex:RemoteMcp:Enabled`) and its
+1. <span class="ci-ui" data-key="DeploymentMode">Deployment mode</span>: `Local` or `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">Public base URL</span>: `ContextIndex:PublicBaseUrl`, or `–` when it is not set.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">Remote MCP (Streamable HTTP)</span>: whether `/mcp` is served (`ContextIndex:RemoteMcp:Enabled`) and its
    limit, for example <span class="ci-ui">Enabled · 240 requests/minute</span>.
-4. <span class="ci-ui">External sign-in (OIDC)</span>: <span class="ci-ui">Disabled</span>, or <span class="ci-ui">Enabled</span>
+4. <span class="ci-ui" data-key="ExternalSignIn">External sign-in (OIDC)</span>: <span class="ci-ui" data-key="Disabled">Disabled</span>, or <span class="ci-ui" data-key="Enabled">Enabled</span>
    with the button text and the identity provider (see [Single sign-on](./single-sign-on)).
 
 The usage and resource budgets on **Administration → Monitoring settings** start with the mode too, for example
@@ -71,7 +71,7 @@ The usage and resource budgets on **Administration → Monitoring settings** sta
 | Reverse proxy headers | Ignored. | `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` from trusted proxies (see below). |
 | Source folders | Without `AllowedSourceRoots`: any folder on a local fixed drive of the machine (not the data directory). | Only folders under `AllowedSourceRoots`. Without roots, no local folder can be indexed. |
 | Mixing Git worktrees in one project ("Automatic") | Allow and warn. | Block. See [Settings](./settings). |
-| Project wizard | <span class="ci-ui">Local mode: folders on this machine</span> | <span class="ci-ui">Central mode: server paths</span> (<span class="ci-ui">Paths are folders on the ContextIndex server, not on your computer. Only folders inside AllowedSourceRoots can be added.</span>) |
+| Project wizard | <span class="ci-ui" data-key="LocalPathsTitle">Local mode: folders on this machine</span> | <span class="ci-ui" data-key="CentralPathsTitle">Central mode: server paths</span> (<span class="ci-ui" data-key="CentralPathsText">Paths are folders on the ContextIndex server, not on your computer. Only folders inside AllowedSourceRoots can be added.</span>) |
 | API and MCP rate limits | <span class="ci-ui">Local mode: the server listens on loopback only; rate limits protect against runaway local clients.</span> | <span class="ci-ui">Central mode: API and MCP limits apply per API key, then per user, then per client address.</span> |
 | OAuth server for remote MCP clients | Works over loopback. | Needs `ContextIndex:PublicBaseUrl` (or an explicit `AllowedHosts` list), see below. |
 
@@ -100,15 +100,15 @@ recommended for concurrent users and indexing.</span> SQLite allows one indexing
 
 **Administration → Diagnostics → Source folder policy** shows what this server may index:
 
-1. <span class="ci-ui">Deployment mode</span>.
-2. <span class="ci-ui">Allowed source roots</span>: `ContextIndex:AllowedSourceRoots`. Without roots it reads
-   <span class="ci-ui">any local fixed path (local mode, ContextIndex:AllowedSourceRoots is empty)</span> in Local mode and
-   <span class="ci-msg">None configured: a central server indexes no local folder until ContextIndex:AllowedSourceRoots is set.</span>
+1. <span class="ci-ui" data-key="DeploymentMode">Deployment mode</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Allowed source roots</span>: `ContextIndex:AllowedSourceRoots`. Without roots it reads
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">any local fixed path (local mode, ContextIndex:AllowedSourceRoots is empty)</span> in Local mode and
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">None configured: a central server indexes no local folder until ContextIndex:AllowedSourceRoots is set.</span>
    in Central mode.
-3. <span class="ci-ui">Never indexed</span>: the data directory, with the note <span class="ci-ui">the data directory, its parent
+3. <span class="ci-ui" data-key="SourcePolicyDenied">Never indexed</span>: the data directory, with the note <span class="ci-ui" data-key="SourcePolicyDeniedHint">the data directory, its parent
    folders and its subfolders</span>.
-4. <span class="ci-ui">Allowed remote hosts</span>: `ContextIndex:Git:AllowedRemoteHosts` for remote Git mirrors, or
-   <span class="ci-ui">any host</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">Allowed remote hosts</span>: `ContextIndex:Git:AllowedRemoteHosts` for remote Git mirrors, or
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">any host</span>.
 
 Network (UNC) paths are only accepted under a root that is itself a UNC path. Folders registered before the policy applied are listed
 on the same page with the configuration that would allow them; see [Diagnostics](./diagnostics#source-folder-policy).

@@ -100,8 +100,8 @@ Abra **http://127.0.0.1:5184** no seu navegador. Todas as páginas abrem a confi
 
 1. **Base de dados**: mantenha SQLite. Não é necessário introduzir nada.
 2. **Administrador**: mantenha o nome de utilizador `admin`, introduza duas vezes uma palavra-passe com pelo menos 12 caracteres (com pelo menos 4
-   caracteres diferentes), copie o <span class="ci-ui">Token de configuração</span> do terminal e selecione
-   <span class="ci-ui">Criar administrador</span>.
+   caracteres diferentes), copie o <span class="ci-ui" data-key="SetupToken">Token de configuração</span> do terminal e selecione
+   <span class="ci-ui" data-key="CreateAdministrator">Criar administrador</span>.
 
 Em seguida, guarde os 10 **códigos de recuperação** do administrador (transfira-os, copie-os ou imprima-os: permitem recuperar o acesso se se esquecer da
 palavra-passe) e configure o e-mail ou ignore esse passo. A sessão é iniciada e é apresentada a Vista geral.
@@ -112,30 +112,30 @@ Todos os campos e mensagens desta página: [Configuração inicial](./first-run-
 A pesquisa por palavras-chave funciona sem um modelo. Para a pesquisa semântica e híbrida, transfira uma vez o modelo de embedding predefinido:
 
 1. Abra **IA → Modelos e embeddings** na navegação.
-2. No catálogo de modelos, selecione <span class="ci-ui">Transferir</span> para **multilingual-e5-small** (cerca de 135 MB; o ficheiro é verificado
+2. No catálogo de modelos, selecione <span class="ci-ui" data-key="AiDownload">Transferir</span> para **multilingual-e5-small** (cerca de 135 MB; o ficheiro é verificado
    por SHA-256).
 
 Faça isto antes de indexar: os embeddings dos projetos indexados após a transferência são gerados de imediato. Os embeddings dos projetos indexados anteriormente são
-gerados automaticamente na execução de indexação seguinte à transferência (definição <span class="ci-ui">Indexar automaticamente após a transferência de um modelo</span>,
+gerados automaticamente na execução de indexação seguinte à transferência (definição <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Indexar automaticamente após a transferência de um modelo</span>,
 ativada por predefinição).
 
 ## 5. Adicionar um projeto e indexá-lo {#5-add-a-project-and-index-it}
 
-1. Abra **Projetos** e selecione <span class="ci-ui">Novo projeto</span>. O assistente tem quatro passos:
-   <span class="ci-ui">Detalhes</span>, <span class="ci-ui">Origens</span>, <span class="ci-ui">Indexação</span> e
-   <span class="ci-ui">Rever</span>.
-2. **Detalhes**: um <span class="ci-ui">Id do projeto</span> (letras minúsculas, algarismos, `-` ou `_`; não pode ser alterado posteriormente) e um
-   <span class="ci-ui">Nome</span>.
-3. **Origens**: em <span class="ci-ui">Pastas de código</span> ou <span class="ci-ui">Pastas de documentação</span>, selecione
-   <span class="ci-ui">Adicionar pasta</span> e introduza um <span class="ci-ui">Nome da pasta</span> (um identificador curto, como `src` ou `docs`)
-   e o <span class="ci-ui">Caminho absoluto</span> de uma pasta nesta máquina, por exemplo `C:\src\my-service` ou
+1. Abra **Projetos** e selecione <span class="ci-ui" data-key="NewProject">Novo projeto</span>. O assistente tem quatro passos:
+   <span class="ci-ui" data-key="Details">Detalhes</span>, <span class="ci-ui" data-key="Sources">Origens</span>, <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexação</span> e
+   <span class="ci-ui" data-key="ReviewProject">Rever</span>.
+2. **Detalhes**: um <span class="ci-ui" data-key="ProjectId">Id do projeto</span> (letras minúsculas, algarismos, `-` ou `_`; não pode ser alterado posteriormente) e um
+   <span class="ci-ui" data-key="DiagRptName">Nome</span>.
+3. **Origens**: em <span class="ci-ui" data-key="CodeFolders">Pastas de código</span> ou <span class="ci-ui" data-key="DocumentationFolders">Pastas de documentação</span>, selecione
+   <span class="ci-ui" data-key="AddFolder">Adicionar pasta</span> e introduza um <span class="ci-ui" data-key="FolderName">Nome da pasta</span> (um identificador curto, como `src` ou `docs`)
+   e o <span class="ci-ui" data-key="AbsolutePath">Caminho absoluto</span> de uma pasta nesta máquina, por exemplo `C:\src\my-service` ou
    `/home/me/src/my-service`. Um repositório Git é reconhecido automaticamente. A pasta é apenas lida, nunca modificada.
-4. **Indexação**: mantenha o agendamento <span class="ci-ui">Predefinição do sistema</span> (por predefinição, a cada 30 minutos, apenas os ficheiros alterados)
-   ou escolha <span class="ci-ui">Quando há alterações</span> para indexar pouco depois de cada alteração.
-5. **Rever**: selecione <span class="ci-ui">Criar e iniciar indexação</span>.
+4. **Indexação**: mantenha o agendamento <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predefinição do sistema</span> (por predefinição, a cada 30 minutos, apenas os ficheiros alterados)
+   ou escolha <span class="ci-ui" data-key="ScheduleOnChange">Quando há alterações</span> para indexar pouco depois de cada alteração.
+5. **Rever**: selecione <span class="ci-ui" data-key="CreateAndIndex">Criar e iniciar indexação</span>.
 
 Acompanhe o progresso em **Monitorização → Tarefas de indexação**: os ficheiros, embeddings e erros são contados em tempo real. Quando a execução apresenta
-<span class="ci-ui">Concluída com êxito</span>, já é possível pesquisar o projeto. <span class="ci-ui">Concluída com erros</span> significa que é
+<span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span>, já é possível pesquisar o projeto. <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> significa que é
 possível pesquisá-lo, mas não foi possível ler alguns ficheiros ou pastas: o diagnóstico indica quais (consulte
 [Problemas de indexação](../troubleshooting/indexing-problems)).
 
@@ -150,7 +150,7 @@ a pesquisa por palavras-chave e a pesquisa semântica. Consulte [Pesquisar](../u
 O seu agente de programação inicia por si próprio o servidor MCP local do ContextIndex (`contextindex mcp`, stdio) e lê o mesmo índice. O anfitrião web não
 precisa de estar em execução para isto, mas mantém o índice atualizado.
 
-Abra **Programadores → Integrações e MCP**. O separador <span class="ci-ui">Local · stdio</span> mostra excertos prontos a utilizar com o caminho do
+Abra **Programadores → Integrações e MCP**. O separador <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> mostra excertos prontos a utilizar com o caminho do
 seu diretório de dados. Utilize o **caminho absoluto** de `cli/contextindex` (`cli\contextindex.exe` no Windows) na pasta que extraiu.
 
 **Claude Code:**
@@ -192,7 +192,7 @@ o seu projeto. A partir daí, pode pesquisar o seu código e documentação, seg
 :::tip[Agentes remotos]
 
 Um agente noutro computador liga-se por HTTP a `http(s)://<host>/mcp` com uma chave de API (**Programadores → Acesso à API**) ou OAuth.
-O separador <span class="ci-ui">Remoto · HTTP</span> da mesma página contém os excertos. Consulte [Ligar um cliente](../mcp/connect-a-client).
+O separador <span class="ci-ui" data-key="RemoteHttpTab">Remoto · HTTP</span> da mesma página contém os excertos. Consulte [Ligar um cliente](../mcp/connect-a-client).
 
 :::
 

@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Logs** shows the log that ContextIndex keeps on disk, so an incident can be investigated after it happened, on the server itself and
 without other tools. Open it in the sidebar under **Administration → Logs** (address `/admin/logs`). Only administrators see it.
-Subtitle: <span class="ci-ui">Search, follow and export the stored logs. The security log holds sign-ins, permission changes and other
+Subtitle: <span class="ci-ui" data-key="LogsSubtitle">Search, follow and export the stored logs. The security log holds sign-ins, permission changes and other
 audit events.</span>
 
 The log store is on by default; its folder, level, rotation and limits are set on [Observability](./observability#local-log-store).
@@ -25,24 +25,24 @@ The console, the Windows Event Log (as a service) and journald (under systemd) r
   ]}
 />
 
-1. <span class="ci-ui">Live tail</span>, <span class="ci-ui">Export</span>, <span class="ci-ui">Send by e-mail</span> and
-   <span class="ci-ui">Delete</span> ([below](#live-tail)).
-2. <span class="ci-ui">Application log</span> and <span class="ci-ui">Security log</span> ([the two logs](#the-two-logs)). Below the
+1. <span class="ci-ui" data-key="LogsLiveTail">Live tail</span>, <span class="ci-ui" data-key="LogsExport">Export</span>, <span class="ci-ui" data-key="LogsEmail">Send by e-mail</span> and
+   <span class="ci-ui" data-key="Delete">Delete</span> ([below](#live-tail)).
+2. <span class="ci-ui" data-key="ObsAppRetention">Application log</span> and <span class="ci-ui" data-key="ObsSecurityLog">Security log</span> ([the two logs](#the-two-logs)). Below the
    tabs: the folder, the size of the log, its oldest entry and the free space (<span class="ci-ui">Folder … · … · oldest entry … · …
-   free</span>), with a link to the <span class="ci-ui">Settings</span>. When the log store is off: <span class="ci-msg">The log store is
+   free</span>), with a link to the <span class="ci-ui" data-key="AiSettings">Settings</span>. When the log store is off: <span class="ci-msg" data-key="ObsLogStoreOff">The log store is
    off.</span>
 3. The filters ([below](#filters)).
-4. <span class="ci-ui">Entries</span>, newest first: <span class="ci-ui">Time</span> (the server's time zone), <span class="ci-ui">Level</span>,
-   <span class="ci-ui">Category</span> (its last two parts) and <span class="ci-ui">Message</span> (for audit entries: action, actor and
+4. <span class="ci-ui" data-key="LogsEntries">Entries</span>, newest first: <span class="ci-ui" data-key="LogsTimeRange">Time</span> (the server's time zone), <span class="ci-ui" data-key="Level">Level</span>,
+   <span class="ci-ui" data-key="LogsCategory">Category</span> (its last two parts) and <span class="ci-ui" data-key="LogsMessage">Message</span> (for audit entries: action, actor and
    message). Click a message to open the entry ([below](#an-entry)).
-5. <span class="ci-ui">… entries shown</span>, and <span class="ci-ui">Load older entries</span> when there are more.
+5. <span class="ci-ui">… entries shown</span>, and <span class="ci-ui" data-key="LogsLoadOlder">Load older entries</span> when there are more.
 
 ## The two logs {#the-two-logs}
 
 | Log | Content |
 |---|---|
-| <span class="ci-ui">Application log</span> | Everything the server logs at or above the store's *Minimum level* (default Information): indexing, search, chat, model loads, plugins, errors with their exceptions. |
-| <span class="ci-ui">Security log</span> | Every [audit event](./security-and-audit) (sign-ins and failures, lockouts and unlocks, password and recovery-code changes, role and permission changes, API key and OAuth token events, setup events, settings changes) and the messages of ASP.NET Core Identity. Always stored, whatever the minimum level. Each entry carries the action, actor, target, result and client address. |
+| <span class="ci-ui" data-key="ObsAppRetention">Application log</span> | Everything the server logs at or above the store's *Minimum level* (default Information): indexing, search, chat, model loads, plugins, errors with their exceptions. |
+| <span class="ci-ui" data-key="ObsSecurityLog">Security log</span> | Every [audit event](./security-and-audit) (sign-ins and failures, lockouts and unlocks, password and recovery-code changes, role and permission changes, API key and OAuth token events, setup events, settings changes) and the messages of ASP.NET Core Identity. Always stored, whatever the minimum level. Each entry carries the action, actor, target, result and client address. |
 
 The security log is a separate stream with its own limits and a **hash chain**: every line carries the hash of the line before it
 (`prev`) and its own SHA-256 (`hash`), so a changed, removed or reordered line breaks the chain. The audit log in the database stays the
@@ -63,23 +63,23 @@ reference; each audit event is one security log entry.
   ]}
 />
 
-1. <span class="ci-ui">Search text</span>: a part of the message, exception or another field.
-2. <span class="ci-ui">Level</span>: <span class="ci-ui">All levels</span> or a minimum (Trace, Debug, Information, Warning, Error,
+1. <span class="ci-ui" data-key="LogsText">Search text</span>: a part of the message, exception or another field.
+2. <span class="ci-ui" data-key="Level">Level</span>: <span class="ci-ui" data-key="LogsAllLevels">All levels</span> or a minimum (Trace, Debug, Information, Warning, Error,
    Critical).
-3. <span class="ci-ui">Time</span>: 1 h, 24 h (default), 7 days, 30 days, <span class="ci-ui">All time</span> or <span class="ci-ui">Custom
-   range</span> with <span class="ci-ui">From</span> and <span class="ci-ui">To</span>.
-4. <span class="ci-ui">More filters</span>: <span class="ci-ui">Category</span> (for example `ContextIndex.Modules.Indexing`),
-   <span class="ci-ui">Trace id</span> (one request), <span class="ci-ui">User</span> (the user id) and <span class="ci-ui">Project</span>
+3. <span class="ci-ui" data-key="LogsTimeRange">Time</span>: 1 h, 24 h (default), 7 days, 30 days, <span class="ci-ui" data-key="LogsAllTime">All time</span> or <span class="ci-ui" data-key="LogsCustomRange">Custom
+   range</span> with <span class="ci-ui" data-key="AiRtFrom">From</span> and <span class="ci-ui" data-key="LogsEmailTo">To</span>.
+4. <span class="ci-ui" data-key="LogsMoreFilters">More filters</span>: <span class="ci-ui" data-key="LogsCategory">Category</span> (for example `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui" data-key="LogsTraceId">Trace id</span> (one request), <span class="ci-ui" data-key="GroupBy_user">User</span> (the user id) and <span class="ci-ui" data-key="GroupBy_project">Project</span>
    (the project id).
-5. <span class="ci-ui">Channel</span>: <span class="ci-ui">Web UI</span>, <span class="ci-ui">HTTP API</span>, <span class="ci-ui">MCP</span>,
-   <span class="ci-ui">OAuth</span> or <span class="ci-ui">Background</span> (scheduler, indexing, maintenance).
-6. <span class="ci-ui">Search</span> applies the filters, <span class="ci-ui">Reset filters</span> clears them.
+5. <span class="ci-ui" data-key="Channel">Channel</span>: <span class="ci-ui" data-key="LogsChannel_ui">Web UI</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>,
+   <span class="ci-ui" data-key="LogsChannel_oauth">OAuth</span> or <span class="ci-ui" data-key="LogsChannel_background">Background</span> (scheduler, indexing, maintenance).
+6. <span class="ci-ui" data-key="ObsGroup_search">Search</span> applies the filters, <span class="ci-ui" data-key="LogsReset">Reset filters</span> clears them.
 
 The search never loads a log into memory: files are read newest first, files of days outside the time range are skipped, and the
 entries are streamed. A search stops after a scan budget (about three million lines or eight seconds); the count then says
-<span class="ci-ui">the search stopped early; load older entries to continue</span>. Without a match: <span class="ci-ui">No
-entries</span> – <span class="ci-ui">Change the filters or the time range.</span> When the files cannot be read:
-<span class="ci-msg">The logs could not be read.</span> with a retry button.
+<span class="ci-ui" data-key="LogsTruncated">the search stopped early; load older entries to continue</span>. Without a match: <span class="ci-ui" data-key="LogsNoEntries">No
+entries</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Change the filters or the time range.</span> When the files cannot be read:
+<span class="ci-msg" data-key="LogsLoadFailed">The logs could not be read.</span> with a retry button.
 
 ## An entry {#an-entry}
 
@@ -97,25 +97,25 @@ entries</span> – <span class="ci-ui">Change the filters or the time range.</sp
 1. The fields: the time in UTC (and in the server's time zone), level, category, event, trace id, request id, user, project, channel, for audit entries
    the action, actor, target, result and IP address, the remaining scope values, for the security log the hash, and the file and line
    it was read from.
-2. <span class="ci-ui">Message</span>.
-3. <span class="ci-ui">Exception</span>: the exception with its stack trace, when there is one.
-4. <span class="ci-ui">Show related entries</span> lists every entry with the same trace id (everything the same request logged);
-   <span class="ci-ui">Copy as JSON</span> copies the entry as it is stored.
+2. <span class="ci-ui" data-key="LogsMessage">Message</span>.
+3. <span class="ci-ui" data-key="LogsException">Exception</span>: the exception with its stack trace, when there is one.
+4. <span class="ci-ui" data-key="LogsRelated">Show related entries</span> lists every entry with the same trace id (everything the same request logged);
+   <span class="ci-ui" data-key="LogsCopyJson">Copy as JSON</span> copies the entry as it is stored.
 
 ## Live tail {#live-tail}
 
-<span class="ci-ui">Live tail</span> adds new entries matching the filters every 2 seconds, newest on top, with a "live" indicator.
-<span class="ci-ui">Stop tail</span> stops it.
+<span class="ci-ui" data-key="LogsLiveTail">Live tail</span> adds new entries matching the filters every 2 seconds, newest on top, with a "live" indicator.
+<span class="ci-ui" data-key="LogsStopTail">Stop tail</span> stops it.
 
 ## Export {#export}
 
-<span class="ci-ui">Export</span> downloads:
+<span class="ci-ui" data-key="LogsExport">Export</span> downloads:
 
 | Choice | What you get |
 |---|---|
-| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">The filtered entries, one JSON object per line</span> – for tools. |
-| <span class="ci-ui">CSV</span> | <span class="ci-ui">The filtered entries for Excel and other spreadsheets</span>. Cells that start with a formula character are neutralized. |
-| <span class="ci-ui">Files as ZIP</span> | <span class="ci-ui">The whole files of the chosen days</span> of the current log, as stored (time range of the filters). |
+| <span class="ci-ui" data-key="LogsExportJsonl">JSON Lines</span> | <span class="ci-ui" data-key="LogsExportJsonlHint">The filtered entries, one JSON object per line</span> – for tools. |
+| <span class="ci-ui" data-key="LogsExportCsv">CSV</span> | <span class="ci-ui" data-key="LogsExportCsvHint">The filtered entries for Excel and other spreadsheets</span>. Cells that start with a formula character are neutralized. |
+| <span class="ci-ui" data-key="LogsExportZip">Files as ZIP</span> | <span class="ci-ui" data-key="LogsExportZipHint">The whole files of the chosen days</span> of the current log, as stored (time range of the filters). |
 
 ## Send by e-mail {#send-by-e-mail}
 
@@ -129,13 +129,13 @@ entries</span> – <span class="ci-ui">Change the filters or the time range.</sp
   ]}
 />
 
-<span class="ci-ui">A ZIP attachment (at most 10 MB) with the SMTP server of Administration → Notifications. Logs are redacted but can
+<span class="ci-ui" data-key="LogsEmailHint">A ZIP attachment (at most 10 MB) with the SMTP server of Administration → Notifications. Logs are redacted but can
 contain file paths and user ids.</span>
 
-1. <span class="ci-ui">To</span>: the recipient, for example the person investigating.
-2. <span class="ci-ui">Content</span>: <span class="ci-ui">Filtered entries</span> or <span class="ci-ui">Whole files of the time
+1. <span class="ci-ui" data-key="LogsEmailTo">To</span>: the recipient, for example the person investigating.
+2. <span class="ci-ui" data-key="Content">Content</span>: <span class="ci-ui" data-key="LogsEmailFiltered">Filtered entries</span> or <span class="ci-ui" data-key="LogsEmailFiles">Whole files of the time
    range</span>.
-3. <span class="ci-ui">Send</span>: <span class="ci-msg">Sent (… attachment).</span>, or why not:
+3. <span class="ci-ui" data-key="ChatSend">Send</span>: <span class="ci-msg">Sent (… attachment).</span>, or why not:
 
 | Message | Solution |
 |---|---|
@@ -156,17 +156,17 @@ contain file paths and user ids.</span>
   ]}
 />
 
-<span class="ci-ui">Delete</span> deletes files of the log in the current tab: <span class="ci-ui">Deleted log files cannot be
+<span class="ci-ui" data-key="Delete">Delete</span> deletes files of the log in the current tab: <span class="ci-ui" data-key="LogsDeleteHint">Deleted log files cannot be
 restored. The deletion is recorded in the audit log.</span>
 
-1. <span class="ci-ui">What</span>: <span class="ci-ui">Files before a day</span> or <span class="ci-ui">Everything</span>.
-2. <span class="ci-ui">Delete files of days before</span>: the first day to keep (proposed: 30 days ago).
+1. <span class="ci-ui" data-key="LogsDeleteRange">What</span>: <span class="ci-ui" data-key="LogsDeleteOlder">Files before a day</span> or <span class="ci-ui" data-key="LogsDeleteAll">Everything</span>.
+2. <span class="ci-ui" data-key="LogsDeleteBefore">Delete files of days before</span>: the first day to keep (proposed: 30 days ago).
 3. <span class="ci-ui">Type DELETE to confirm</span>: the button stays disabled until `DELETE` is typed exactly.
-4. <span class="ci-ui">Delete</span> asks a second time (<span class="ci-ui">Really delete every log file of the days before …?</span>
-   or <span class="ci-ui">Really delete every log file of this log?</span>), then reports <span class="ci-msg">… files with … entries
+4. <span class="ci-ui" data-key="Delete">Delete</span> asks a second time (<span class="ci-ui">Really delete every log file of the days before …?</span>
+   or <span class="ci-ui" data-key="LogsDeleteSecondAll">Really delete every log file of this log?</span>), then reports <span class="ci-msg">… files with … entries
    deleted.</span>
 
-For the security log the dialog is <span class="ci-ui">Delete security logs</span>: <span class="ci-ui">Deleted security logs cannot
+For the security log the dialog is <span class="ci-ui" data-key="LogsDeleteSecurityTitle">Delete security logs</span>: <span class="ci-ui" data-key="LogsDeleteSecurityHint">Deleted security logs cannot
 be restored. The deletion is recorded in the audit log with the range, the number of entries and the hash of the last deleted
 entry.</span> That audit entry is also the first entry of the new security log, so the chain starts again from a recorded point. A
 log deletion never touches the audit log in the database.
@@ -186,8 +186,8 @@ Nothing is deleted automatically unless an administrator turns on a retention or
   ]}
 />
 
-1. The <span class="ci-ui">Security log</span> tab.
-2. <span class="ci-ui">Verify integrity</span> recomputes the hash of every line and compares it with the chain.
+1. The <span class="ci-ui" data-key="ObsSecurityLog">Security log</span> tab.
+2. <span class="ci-ui" data-key="LogsVerifyChain">Verify integrity</span> recomputes the hash of every line and compares it with the chain.
 3. The result: <span class="ci-msg">The security log is intact: … entries checked.</span> or <span class="ci-msg">The security log was
    changed: … entries do not match (…).</span> with the file and line of the first breaks.
 
@@ -211,11 +211,11 @@ Include the log folder in your backups when logs must be kept; [The data directo
 
 ## Investigating an incident {#investigating-an-incident}
 
-1. Open **Logs**, choose the time range of the incident and <span class="ci-ui">Warning</span> as the level.
-2. Open an error: the exception, the request's trace id, the user and the project are shown. <span class="ci-ui">Show related
+1. Open **Logs**, choose the time range of the incident and <span class="ci-ui" data-key="HfEmbLevelWarning">Warning</span> as the level.
+2. Open an error: the exception, the request's trace id, the user and the project are shown. <span class="ci-ui" data-key="LogsRelated">Show related
    entries</span> lists what that request logged before the error.
 3. In the **Security log**, filter by user or text (`login.failed`) to see sign-ins, lockouts and administrative changes;
-   <span class="ci-ui">Verify integrity</span> confirms that the log was not changed.
+   <span class="ci-ui" data-key="LogsVerifyChain">Verify integrity</span> confirms that the log was not changed.
 4. Export the entries (CSV for a spreadsheet, JSON Lines for tools) or send them by e-mail to the person investigating.
 5. With traces exported ([Observability](./observability)), look up the same trace id in Tempo or Grafana Cloud for the timing of every
    step.

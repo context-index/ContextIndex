@@ -68,8 +68,8 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
 - Verwende PostgreSQL für einen Teamserver, mit einer eigenen Rolle für ContextIndex statt des Superusers.
 - Verwende für Projektdatenbanken eine Bereitstellungsrolle mit `CREATEDB` (ohne Superuser-Rechte) und eine separate **Laufzeitrolle** ohne diese Berechtigung
   ([Datenbankverbindungen](./database-connections)). ContextIndex liest und schreibt Projektdatenbanken ausschliesslich mit der Laufzeitrolle.
-- Verschlüssle die Verbindung zum Datenbankserver: <span class="ci-ui">SSL/TLS-Modus</span> *Verlangen* mit
-  <span class="ci-ui">Zertifikatsprüfung</span> *Zertifizierungsstelle und Hostname* sowie dem Stammzertifikat des Servers in
+- Verschlüssle die Verbindung zum Datenbankserver: <span class="ci-ui" data-key="TlsMode">SSL/TLS-Modus</span> *Verlangen* mit
+  <span class="ci-ui" data-key="CertificateValidation">Zertifikatsprüfung</span> *Zertifizierungsstelle und Hostname* sowie dem Stammzertifikat des Servers in
   `<data>/certificates`, wenn es sich nicht im Vertrauensspeicher des Systems befindet.
 - Bewahre die Verbindungszeichenfolge in einer Umgebungsvariable oder einem Geheimnisspeicher auf, niemals in einer versionierten `appsettings.json`.
 - Lass `ContextIndex:Database:Migrations:AutomaticUpgrade` auf `Safe`, damit ein PostgreSQL-Schema erst aktualisiert wird, nachdem du eine

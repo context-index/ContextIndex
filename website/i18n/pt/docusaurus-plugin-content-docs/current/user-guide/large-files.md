@@ -17,9 +17,9 @@ Por predefinição, são indexados ficheiros até **256 MB**. O limite tem três
 
 | Nível | Onde | Predefinição | Intervalo |
 |---|---|---|---|
-| Servidor | Administração → Definições → <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span> | 262144 KB (256 MB) | De 1 KB a 4 GB |
-| Projeto | Página do projeto → *Desempenho da indexação* → <span class="ci-ui">Ficheiros grandes</span> | vazio: a predefinição do servidor | De 1 KB a 4 GB |
-| Pasta | O <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span> da pasta | 0: o limite do projeto ou do servidor | 0, ou de 1 KB a 4 GB |
+| Servidor | Administração → Definições → <span class="ci-ui" data-key="MaxFileSizeKb">Tamanho máximo do ficheiro (KB)</span> | 262144 KB (256 MB) | De 1 KB a 4 GB |
+| Projeto | Página do projeto → *Desempenho da indexação* → <span class="ci-ui" data-key="LargeFilesTitle">Ficheiros grandes</span> | vazio: a predefinição do servidor | De 1 KB a 4 GB |
+| Pasta | O <span class="ci-ui" data-key="MaxFileSizeKb">Tamanho máximo do ficheiro (KB)</span> da pasta | 0: o limite do projeto ou do servidor | 0, ou de 1 KB a 4 GB |
 
 Porquê 256 MB: abrange com folga manuais grandes, provas exportadas e ficheiros de dados gerados, enquanto um despejo acidental de
 gigabytes (uma exportação de base de dados, um arquivo de registos) fica fora do índice até alguém aumentar o limite para ele. A leitura
@@ -92,17 +92,17 @@ como em qualquer execução.
 ## Ficheiros ignorados e limitados {#skipped-and-limited-files}
 
 Cada ficheiro que uma execução ignorou ou indexou com um limite é um diagnóstico com o motivo e o tamanho, listado em
-<span class="ci-ui">Ficheiros ignorados e limitados</span> na página da execução e no separador de qualidade do projeto
+<span class="ci-ui" data-key="FileLimitsTitle">Ficheiros ignorados e limitados</span> na página da execução e no separador de qualidade do projeto
 (*Estatísticas do projeto → Qualidade do conhecimento*):
 
 | Motivo | Significado |
 |---|---|
-| <span class="ci-ui">Demasiado grande</span> | Maior do que o tamanho máximo do ficheiro; <span class="ci-ui">Aumentar para …</span>, ao lado da pasta, define o limite da pasta para a potência de dois seguinte que o inclui |
-| <span class="ci-ui">Binário</span>, <span class="ci-ui">Gerado</span> | Excluído pelo conteúdo |
-| <span class="ci-ui">Codificação</span> | Não é UTF-8 válido; lido como Windows-1252 |
-| <span class="ci-ui">Limite do analisador</span> | Estrutura registada em parte (entidades JSON, estrutura), ou código-fonte acima de 16 MB indexado como texto |
-| <span class="ci-ui">Limite de embedding</span> | Os fragmentos para além do limite de embedding por ficheiro ficam apenas com palavras-chave |
-| <span class="ci-ui">Ficheiro grande</span> | Lido como fluxo (informação: tamanho, fragmentos, linhas) |
+| <span class="ci-ui" data-key="AiHfTooLarge">Demasiado grande</span> | Maior do que o tamanho máximo do ficheiro; <span class="ci-ui">Aumentar para …</span>, ao lado da pasta, define o limite da pasta para a potência de dois seguinte que o inclui |
+| <span class="ci-ui" data-key="FileLimitReason_binary">Binário</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Gerado</span> | Excluído pelo conteúdo |
+| <span class="ci-ui" data-key="FileLimitReason_encoding">Codificação</span> | Não é UTF-8 válido; lido como Windows-1252 |
+| <span class="ci-ui" data-key="FileLimitReason_analyzer">Limite do analisador</span> | Estrutura registada em parte (entidades JSON, estrutura), ou código-fonte acima de 16 MB indexado como texto |
+| <span class="ci-ui" data-key="FileLimitReason_embedding">Limite de embedding</span> | Os fragmentos para além do limite de embedding por ficheiro ficam apenas com palavras-chave |
+| <span class="ci-ui" data-key="FileLimitReason_streamed">Ficheiro grande</span> | Lido como fluxo (informação: tamanho, fragmentos, linhas) |
 
 <Screenshot
   name="projects/file-limits"

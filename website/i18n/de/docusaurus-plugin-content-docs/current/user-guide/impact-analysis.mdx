@@ -9,7 +9,7 @@ Die **Auswirkungsanalyse** beantwortet eine Frage: *Wenn ich das ändere, was is
 Endpunkt, …) folgt sie den indizierten Beziehungen zu allem, was davon abhängt, über alle Projekte hinweg, die du lesen kannst, und unterscheidet
 **bestätigte** Auswirkungen von **möglichen** Auswirkungen.
 
-Öffne <span class="ci-ui">Auswirkungsanalyse</span> in der Seitenleiste (Adresse `/impact`), oder verwende die Schaltfläche Auswirkungen einer Entität, einer Tabelle oder einer
+Öffne <span class="ci-ui" data-key="NavImpactAnalysis">Auswirkungsanalyse</span> in der Seitenleiste (Adresse `/impact`), oder verwende die Schaltfläche Auswirkungen einer Entität, einer Tabelle oder einer
 verwandten Entität eines Suchergebnisses.
 
 <Screenshot
@@ -25,33 +25,33 @@ verwandten Entität eines Suchergebnisses.
   ]}
 />
 
-1. Die Frage mit dem Ziel: <span class="ci-ui">Wenn ich</span> **owners**<span class="ci-ui"> ändere, was ist betroffen?</span> und <span
+1. Die Frage mit dem Ziel: <span class="ci-ui" data-key="ImpactQuestionPrefix">Wenn ich</span> **owners**<span class="ci-ui" data-key="ImpactQuestionSuffix"> ändere, was ist betroffen?</span> und <span
    class="ci-ui">Begrenzte Traversierung über … Projekte. Bestätigte und mögliche Auswirkungen werden getrennt.</span>
-2. <span class="ci-ui">Mermaid herunterladen</span> und <span class="ci-ui">Mermaid kopieren</span>: das Auswirkungsdiagramm als Mermaid-Flussdiagramm für
+2. <span class="ci-ui" data-key="DownloadMermaid">Mermaid herunterladen</span> und <span class="ci-ui" data-key="CopyMermaid">Mermaid kopieren</span>: das Auswirkungsdiagramm als Mermaid-Flussdiagramm für
    Markdown, ein Wiki oder ein Ticket.
 3. Die **Parameter**:
-   - <span class="ci-ui">Zielentität</span> (<span class="ci-ui">table:dbo.orders oder Orders</span>): ein Schlüssel oder ein exakter Name. <kbd>/</kbd>
+   - <span class="ci-ui" data-key="TargetEntity">Zielentität</span> (<span class="ci-ui" data-key="TargetEntityPlaceholder">table:dbo.orders oder Orders</span>): ein Schlüssel oder ein exakter Name. <kbd>/</kbd>
      setzt den Cursor in dieses Feld.
-   - <span class="ci-ui">Maximale Tiefe</span>: wie viele Beziehungen weit die Analyse folgt, von 1 bis zum vom Administrator festgelegten Limit (Graph-Limits unter
+   - <span class="ci-ui" data-key="GraphMaxDepth">Maximale Tiefe</span>: wie viele Beziehungen weit die Analyse folgt, von 1 bis zum vom Administrator festgelegten Limit (Graph-Limits unter
      [Einstellungen](../administration/settings)); der Standardwert stammt aus denselben Einstellungen.
-   - <span class="ci-ui">Mindestsicherheit</span>: <span class="ci-ui">verifiziert</span>, <span class="ci-ui">dokumentiert</span> (Standard) oder
-     <span class="ci-ui">abgeleitet</span>. Nur Beziehungen mit mindestens dieser Sicherheit werden verfolgt (siehe [Sicherheit](./knowledge-explorer#certainty)).
-   - <span class="ci-ui">Analysieren</span>.
-4. <span class="ci-ui">Graph-Richtung</span> des unten dargestellten Graphen: <span class="ci-ui">Upstream (verwendet von)</span> (Standard: was vom
-   Ziel abhängt), <span class="ci-ui">Downstream (hängt ab von)</span> oder <span class="ci-ui">Beide Richtungen</span>. Diese Einstellung ändert nur den Graphen, nicht
+   - <span class="ci-ui" data-key="MinimumCertainty">Mindestsicherheit</span>: <span class="ci-ui" data-key="CertaintyVerified">verifiziert</span>, <span class="ci-ui" data-key="CertaintyDocumented">dokumentiert</span> (Standard) oder
+     <span class="ci-ui" data-key="CertaintyInferred">abgeleitet</span>. Nur Beziehungen mit mindestens dieser Sicherheit werden verfolgt (siehe [Sicherheit](./knowledge-explorer#certainty)).
+   - <span class="ci-ui" data-key="Analyze">Analysieren</span>.
+4. <span class="ci-ui" data-key="GraphDirection">Graph-Richtung</span> des unten dargestellten Graphen: <span class="ci-ui" data-key="DirectionUpstream">Upstream (verwendet von)</span> (Standard: was vom
+   Ziel abhängt), <span class="ci-ui" data-key="DirectionDownstream">Downstream (hängt ab von)</span> oder <span class="ci-ui" data-key="DirectionBoth">Beide Richtungen</span>. Diese Einstellung ändert nur den Graphen, nicht
    den Bericht.
-5. Der <span class="ci-ui">Abhängigkeitsgraph</span> (<span class="ci-ui">Tiefe ≤ …</span>) mit den Ansichten <span class="ci-ui">Graph</span> und <span
-   class="ci-ui">Liste</span>. Zoome mit − / + und passe die Ansicht mit der Rahmen-Schaltfläche ein; ziehe oder scrolle, um die Ansicht zu verschieben; klicke auf einen Knoten, um ihn auszuwählen. Jeder Knoten
-   zeigt seine Art, seinen Namen, sein Projekt und seine Beziehung zum Ziel. Die Legende darunter benennt die Linienstile (<span class="ci-ui">Verifizierte Kante</span>, <span
-   class="ci-ui">Nur dokumentiert</span>, <span class="ci-ui">Abgeleitet</span>). Darunter: <span class="ci-ui">… Zyklen zusammengefasst</span>, <span class="ci-ui">…
-   Entitäten</span> und <span class="ci-ui">gekürzt</span>, wenn das Limit erreicht wurde.
-6. Die **Belege** des ausgewählten Knotens: seine Beziehungen in der Ansicht (<span class="ci-ui">Keine Beziehungen dieses Knotens in der aktuellen
+5. Der <span class="ci-ui" data-key="DependencyGraph">Abhängigkeitsgraph</span> (<span class="ci-ui">Tiefe ≤ …</span>) mit den Ansichten <span class="ci-ui" data-key="GraphTab">Graph</span> und <span
+   class="ci-ui" data-key="ListTab">Liste</span>. Zoome mit − / + und passe die Ansicht mit der Rahmen-Schaltfläche ein; ziehe oder scrolle, um die Ansicht zu verschieben; klicke auf einen Knoten, um ihn auszuwählen. Jeder Knoten
+   zeigt seine Art, seinen Namen, sein Projekt und seine Beziehung zum Ziel. Die Legende darunter benennt die Linienstile (<span class="ci-ui" data-key="LegendVerified">Verifizierte Kante</span>, <span
+   class="ci-ui" data-key="LegendDocumented">Nur dokumentiert</span>, <span class="ci-ui" data-key="LegendInferred">Abgeleitet</span>). Darunter: <span class="ci-ui">… Zyklen zusammengefasst</span>, <span class="ci-ui">…
+   Entitäten</span> und <span class="ci-ui" data-key="GraphTruncatedShort">gekürzt</span>, wenn das Limit erreicht wurde.
+6. Die **Belege** des ausgewählten Knotens: seine Beziehungen in der Ansicht (<span class="ci-ui" data-key="NoRelationsInView">Keine Beziehungen dieses Knotens in der aktuellen
    Ansicht.</span>, wenn keine vorhanden sind), jeweils mit Sicherheit, Auflösung und Fundstelle sowie einem Quellausschnitt mit hervorgehobenen Zeilen. Die
-   Schaltflächen: <span class="ci-ui">Datei öffnen</span>, <span class="ci-ui">Entität öffnen</span>, <span class="ci-ui">Verwandtes suchen</span>.
+   Schaltflächen: <span class="ci-ui" data-key="OpenSourceFile">Datei öffnen</span>, <span class="ci-ui" data-key="OpenEntity">Entität öffnen</span>, <span class="ci-ui" data-key="SearchRelated">Verwandtes suchen</span>.
 
 Jede Analyse ist ein Link (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`); Werte, die den Standardwerten entsprechen, werden weggelassen.
 
-Bevor ein Ziel ausgewählt wurde: <span class="ci-ui">Zielentität auswählen</span> – <span class="ci-ui">Gib den Schlüssel oder exakten Namen einer Tabelle, Klasse,
+Bevor ein Ziel ausgewählt wurde: <span class="ci-ui" data-key="ImpactEmptyTitle">Zielentität auswählen</span> – <span class="ci-ui" data-key="ImpactEmptyHint">Gib den Schlüssel oder exakten Namen einer Tabelle, Klasse,
 eines Features oder einer anderen Entität ein, um zu sehen, was davon abhängt.</span>
 
 ## Der Bericht {#the-report}
@@ -67,25 +67,25 @@ eines Features oder einer anderen Entität ein, um zu sehen, was davon abhängt.
   ]}
 />
 
-1. **Vollständigkeit**: <span class="ci-ui">Innerhalb der gewählten Grenzen vollständig.</span> oder <span class="ci-ui">Das Ergebnis ist möglicherweise
-   unvollständig</span> / <span class="ci-ui">Vollständig, mit Hinweisen</span>, mit den Gründen und den einbezogenen Sicherheitsstufen (<span
+1. **Vollständigkeit**: <span class="ci-ui" data-key="GraphComplete">Innerhalb der gewählten Grenzen vollständig.</span> oder <span class="ci-ui" data-key="GraphIncomplete">Das Ergebnis ist möglicherweise
+   unvollständig</span> / <span class="ci-ui" data-key="GraphCompleteWithNotes">Vollständig, mit Hinweisen</span>, mit den Gründen und den einbezogenen Sicherheitsstufen (<span
    class="ci-ui">einbezogen: …</span>).
 2. Die Zusammenfassung: <span class="ci-ui">… potenziell betroffene Entitäten</span>, <span class="ci-ui">… bestätigt</span>, <span class="ci-ui">…
-   möglich</span> sowie <span class="ci-ui">Betroffene Projekte</span>. <span class="ci-ui">Umfasst … Bestandteile</span> listet die Bestandteile auf,
+   möglich</span> sowie <span class="ci-ui" data-key="AffectedProjects">Betroffene Projekte</span>. <span class="ci-ui">Umfasst … Bestandteile</span> listet die Bestandteile auf,
    die zum Ziel gehören (zum Beispiel die Spalten einer Tabelle) und zusammen mit ihm analysiert werden.
-3. <span class="ci-ui">Bestätigte Auswirkungen</span>: <span class="ci-ui">Jede Beziehung auf dem Abhängigkeitspfad ist in Code oder Schema verifiziert.</span>
-4. <span class="ci-ui">Mögliche Auswirkungen</span>: <span class="ci-ui">Mindestens eine Beziehung auf dem Pfad ist nur dokumentiert oder abgeleitet. Prüfe die
+3. <span class="ci-ui" data-key="ConfirmedImpact">Bestätigte Auswirkungen</span>: <span class="ci-ui" data-key="ConfirmedImpactHint">Jede Beziehung auf dem Abhängigkeitspfad ist in Code oder Schema verifiziert.</span>
+4. <span class="ci-ui" data-key="PossibleImpact">Mögliche Auswirkungen</span>: <span class="ci-ui" data-key="PossibleImpactHint">Mindestens eine Beziehung auf dem Pfad ist nur dokumentiert oder abgeleitet. Prüfe die
    Belege, bevor du dich darauf verlässt.</span>
 
-Beide Tabellen haben die Spalten <span class="ci-ui">Komponente</span> (mit ihrer Fundstelle und <span class="ci-ui">nicht committet</span>, wenn der Pfad
-durch nicht committete Dateien verläuft), <span class="ci-ui">Art</span>, <span class="ci-ui">Projekt</span>, <span class="ci-ui">Abstand</span>
-(`d2`: zwei Beziehungen vom Ziel entfernt), <span class="ci-ui">Pfadsicherheit</span> (die schwächste Sicherheit auf dem Pfad) und <span
-class="ci-ui">Warum</span>: ein Satz, der die Abhängigkeit erklärt, und <span class="ci-ui">Abhängigkeitspfad (… Beziehungen)</span>, um den
-Pfad Beziehung für Beziehung aufzuklappen, jeweils mit einem Link zu ihrem <span class="ci-ui">Beleg</span>. 20 oder 50 Zeilen pro Seite; eine leere Tabelle zeigt <span
-class="ci-ui">Keine.</span>
+Beide Tabellen haben die Spalten <span class="ci-ui" data-key="AccelerationComponent">Komponente</span> (mit ihrer Fundstelle und <span class="ci-ui" data-key="Uncommitted">nicht committet</span>, wenn der Pfad
+durch nicht committete Dateien verläuft), <span class="ci-ui" data-key="GxGroupKind">Art</span>, <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span class="ci-ui" data-key="Distance">Abstand</span>
+(`d2`: zwei Beziehungen vom Ziel entfernt), <span class="ci-ui" data-key="PathCertainty">Pfadsicherheit</span> (die schwächste Sicherheit auf dem Pfad) und <span
+class="ci-ui" data-key="Why">Warum</span>: ein Satz, der die Abhängigkeit erklärt, und <span class="ci-ui">Abhängigkeitspfad (… Beziehungen)</span>, um den
+Pfad Beziehung für Beziehung aufzuklappen, jeweils mit einem Link zu ihrem <span class="ci-ui" data-key="Evidence">Beleg</span>. 20 oder 50 Zeilen pro Seite; eine leere Tabelle zeigt <span
+class="ci-ui" data-key="NoneInThisGroup">Keine.</span>
 
-Weiter unten: <span class="ci-ui">Unaufgelöste Verweise</span> – <span class="ci-ui">Verweise, die auf das Ziel zeigen könnten, aber nicht
-aufgelöst wurden. Die Analyse ist möglicherweise unvollständig.</span>, die <span class="ci-ui">Zyklen</span>, das <span class="ci-ui">Auswirkungsdiagramm
+Weiter unten: <span class="ci-ui" data-key="UnresolvedReferences">Unaufgelöste Verweise</span> – <span class="ci-ui" data-key="UnresolvedReferencesHint">Verweise, die auf das Ziel zeigen könnten, aber nicht
+aufgelöst wurden. Die Analyse ist möglicherweise unvollständig.</span>, die <span class="ci-ui" data-key="Cycles">Zyklen</span>, das <span class="ci-ui" data-key="ImpactDiagramMermaid">Auswirkungsdiagramm
 (Mermaid)</span> und der Hinweis zu den Aussagegrenzen.
 
 :::warning[Was das Ergebnis beweist]
@@ -93,7 +93,7 @@ aufgelöst wurden. Die Analyse ist möglicherweise unvollständig.</span>, die <
 <span class="ci-ui">Ausschliesslich aus indizierten, durch Quellen gestützten Belegen abgeleitet. Das Ausbleiben eines Ergebnisses beweist nicht, dass keine Abhängigkeit besteht.</span>
 
 Code, der nicht indiziert ist (ein anderes Repository, dynamisches SQL, Reflection, zur Laufzeit gelesene Konfiguration), ist unsichtbar. Wenn nichts gefunden wird:
-<span class="ci-ui">Innerhalb der gewählten Tiefe wurden keine abhängigen Entitäten gefunden.</span> – <span class="ci-ui">Keine indizierte Beziehung mit der gewählten Sicherheit führt zu dieser
+<span class="ci-ui" data-key="NoImpactFound">Innerhalb der gewählten Tiefe wurden keine abhängigen Entitäten gefunden.</span> – <span class="ci-ui" data-key="NoImpactFoundHint">Keine indizierte Beziehung mit der gewählten Sicherheit führt zu dieser
 Entität. Das beweist nicht, dass nichts von ihr abhängt.</span> Versuche es mit einer grösseren Tiefe oder *abgeleitet*.
 
 :::
@@ -102,8 +102,8 @@ Entität. Das beweist nicht, dass nichts von ihr abhängt.</span> Versuche es mi
 
 | Meldung | Ursache | Was du tun kannst |
 |---|---|---|
-| Eine Liste <span class="ci-ui">Mehrere Entitäten passen zu diesem Namen.</span> | Der Name passte zu mehreren Entitäten. | Wähle eine aus; die Analyse wird mit ihrem Schlüssel ausgeführt. |
-| Eine nicht gefundene Entität mit <span class="ci-ui">Prüfe die Schreibweise oder suche im Wissens-Explorer nach ähnlichen Entitäten.</span> | Unbekannter Schlüssel oder Name oder ein Projekt, das du nicht lesen kannst. | <span class="ci-ui">Ähnliche Entitäten suchen</span>. |
+| Eine Liste <span class="ci-ui" data-key="AmbiguousEntity">Mehrere Entitäten passen zu diesem Namen.</span> | Der Name passte zu mehreren Entitäten. | Wähle eine aus; die Analyse wird mit ihrem Schlüssel ausgeführt. |
+| Eine nicht gefundene Entität mit <span class="ci-ui" data-key="ImpactNotFoundHint">Prüfe die Schreibweise oder suche im Wissens-Explorer nach ähnlichen Entitäten.</span> | Unbekannter Schlüssel oder Name oder ein Projekt, das du nicht lesen kannst. | <span class="ci-ui" data-key="SearchSimilarEntities">Ähnliche Entitäten suchen</span>. |
 | <span class="ci-msg">… hatte … fehlgeschlagene Dateien in der letzten Indizierung; Ergebnisse für dieses Projekt sind möglicherweise unvollständig.</span> | Der letzte Indizierungslauf eines betroffenen Projekts konnte einige Dateien nicht lesen. | Behebe die Probleme mit den Dateien ([Indizierungsjobs](./indexing-jobs)) und indiziere erneut. |
 
 ## Anwendungsfälle {#use-cases}

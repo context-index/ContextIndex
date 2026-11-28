@@ -10,17 +10,17 @@ página explica como descobrir por que motivo uma execução não teve o resulta
 
 | Local | O que mostra |
 |---|---|
-| **Monitorização → Tarefas de indexação** | <span class="ci-ui">A indexar agora</span> (progresso em tempo real: ficheiros, embeddings, erros), <span class="ci-ui">Estado do projeto</span>, <span class="ci-ui">Fila e histórico de execuções</span> (<span class="ci-ui">Clique numa execução para mostrar o respetivo diagnóstico.</span>) e <span class="ci-ui">Diagnóstico da indexação</span>. |
-| A página do projeto | <span class="ci-ui">Execuções recentes</span>, <span class="ci-ui">Indexar agora</span>, <span class="ci-ui">Reconstrução completa</span>, avisos sobre as pastas. |
-| A Vista geral | Itens que requerem atenção, como <span class="ci-ui">A última execução de indexação falhou · …</span>, <span class="ci-ui">… ficheiros com falha · …</span>, <span class="ci-ui">… ainda não foi indexado</span>, <span class="ci-ui">… fragmentos a aguardar embeddings</span>, com <span class="ci-ui">Abrir tarefa e tentar novamente</span>. |
+| **Monitorização → Tarefas de indexação** | <span class="ci-ui" data-key="IndexingNow">A indexar agora</span> (progresso em tempo real: ficheiros, embeddings, erros), <span class="ci-ui" data-key="ProjectStatus">Estado do projeto</span>, <span class="ci-ui" data-key="RunHistory">Fila e histórico de execuções</span> (<span class="ci-ui" data-key="RunHistoryHint">Clique numa execução para mostrar o respetivo diagnóstico.</span>) e <span class="ci-ui" data-key="DiagnosticsTitle">Diagnóstico da indexação</span>. |
+| A página do projeto | <span class="ci-ui" data-key="RecentRuns">Execuções recentes</span>, <span class="ci-ui" data-key="IndexNow">Indexar agora</span>, <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span>, avisos sobre as pastas. |
+| A Vista geral | Itens que requerem atenção, como <span class="ci-ui">A última execução de indexação falhou · …</span>, <span class="ci-ui">… ficheiros com falha · …</span>, <span class="ci-ui">… ainda não foi indexado</span>, <span class="ci-ui">… fragmentos a aguardar embeddings</span>, com <span class="ci-ui" data-key="OpenJobAndRetry">Abrir tarefa e tentar novamente</span>. |
 | Notificações | <span class="ci-ui">A indexação de … falhou</span>, <span class="ci-ui">… com falha</span>, <span class="ci-ui">O índice de … está desatualizado</span>, <span class="ci-ui">Modelo de embedding '…' indisponível</span>. |
 | O registo do servidor | Problemas de monitorização de ficheiros, disponibilidade do Git e tudo o que não está associado a uma execução específica. |
 
 :::tip[Os diagnósticos de informação estão ocultos por predefinição]
 
-A lista de diagnósticos começa com <span class="ci-ui">Gravidade mínima</span> = aviso. Os ficheiros ignorados (binários, gerados) são diagnósticos
+A lista de diagnósticos começa com <span class="ci-ui" data-key="MinimumSeverity">Gravidade mínima</span> = aviso. Os ficheiros ignorados (binários, gerados) são diagnósticos
 de *informação*: selecione uma execução no histórico (a lista passa então a mostrar informação) ou defina a gravidade mínima como
-<span class="ci-ui">Informação</span>.
+<span class="ci-ui" data-key="SeverityInfo">Informação</span>.
 
 :::
 
@@ -28,13 +28,13 @@ de *informação*: selecione uma execução no histórico (a lista passa então 
 
 | Estado | Significado | O que fazer |
 |---|---|---|
-| <span class="ci-ui">Em fila</span> | A aguardar: outra execução do mesmo projeto, demasiadas execuções em simultâneo ou outro processo está a indexar o projeto. | Aguarde. Consulte [Fica em fila](#stays-queued). |
-| <span class="ci-ui">Em execução</span> | Em curso; a fase indica em que ponto: <span class="ci-ui">Análise de pastas</span>, <span class="ci-ui">Indexação de ficheiros</span>, <span class="ci-ui">Análise de código</span>, <span class="ci-ui">Ligação</span>, <span class="ci-ui">Geração de embeddings</span>. | – |
-| <span class="ci-ui">Concluída com êxito</span> | Tudo foi lido; podem existir avisos. | – |
-| <span class="ci-ui">Concluída com erros</span> | É possível pesquisar no projeto, mas ocorreu uma falha em pelo menos um ficheiro ou pasta. Uma pasta rejeitada pela política de origens ou inexistente no disco também resulta neste estado, muitas vezes com *0 failed* no resumo. | Abra o diagnóstico da execução; a execução seguinte tenta novamente os ficheiros que falharam. |
-| <span class="ci-ui">Falhou</span> | A execução parou com um erro (apresentado como erro da execução e como diagnóstico da etapa *run*). | Leia o erro; corrija-o; <span class="ci-ui">Indexar agora</span>. |
-| <span class="ci-ui">Cancelada</span> | Cancelada por um utilizador (*Cancelled.* ou *Cancelled before start.* no caso de uma execução em fila) ou porque o projeto foi eliminado. | – |
-| <span class="ci-ui">Interrompida</span> | O ContextIndex parou durante a execução (*Interrupted by an application restart.*). | Nada: a execução seguinte continua de forma incremental; com <span class="ci-ui">Indexar no arranque</span>, inicia-se automaticamente. |
+| <span class="ci-ui" data-key="JobQueued">Em fila</span> | A aguardar: outra execução do mesmo projeto, demasiadas execuções em simultâneo ou outro processo está a indexar o projeto. | Aguarde. Consulte [Fica em fila](#stays-queued). |
+| <span class="ci-ui" data-key="JobRunning">Em execução</span> | Em curso; a fase indica em que ponto: <span class="ci-ui" data-key="Phase_scanning">Análise de pastas</span>, <span class="ci-ui" data-key="Phase_indexing">Indexação de ficheiros</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Análise de código</span>, <span class="ci-ui" data-key="PhaseLinkMs">Ligação</span>, <span class="ci-ui" data-key="PhaseEmbedMs">Geração de embeddings</span>. | – |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span> | Tudo foi lido; podem existir avisos. | – |
+| <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> | É possível pesquisar no projeto, mas ocorreu uma falha em pelo menos um ficheiro ou pasta. Uma pasta rejeitada pela política de origens ou inexistente no disco também resulta neste estado, muitas vezes com *0 failed* no resumo. | Abra o diagnóstico da execução; a execução seguinte tenta novamente os ficheiros que falharam. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> | A execução parou com um erro (apresentado como erro da execução e como diagnóstico da etapa *run*). | Leia o erro; corrija-o; <span class="ci-ui" data-key="IndexNow">Indexar agora</span>. |
+| <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span> | Cancelada por um utilizador (*Cancelled.* ou *Cancelled before start.* no caso de uma execução em fila) ou porque o projeto foi eliminado. | – |
+| <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompida</span> | O ContextIndex parou durante a execução (*Interrupted by an application restart.*). | Nada: a execução seguinte continua de forma incremental; com <span class="ci-ui" data-key="IndexOnStartup">Indexar no arranque</span>, inicia-se automaticamente. |
 
 O resumo de uma execução apresenta, por exemplo, `12 added, 3 changed, 0 renamed, 1 deleted, 5,402 unchanged, 0 failed; 17 unresolved
 relations; 340 chunks embedded` (com `, … pending` quando ainda faltam embeddings).
@@ -64,7 +64,7 @@ a execução comunica um erro:
 As raízes são lidas no arranque: reinicie depois de as alterar. **Administração → Diagnóstico → Política de pastas de origem** apresenta todas as
 pastas registadas que violam a política (<span class="ci-ui">… pastas registadas violam a política de origens e não são
 indexadas</span>), juntamente com a entrada de configuração que as permitiria. As localizações que nenhuma configuração pode permitir apresentam
-<span class="ci-ui">A configuração não pode permitir esta localização: altere o caminho da pasta ou remova a pasta.</span>
+<span class="ci-ui" data-key="SourcePolicyNotFixable">A configuração não pode permitir esta localização: altere o caminho da pasta ou remova a pasta.</span>
 
 ### A pasta não existe ou não pode ser lida {#the-folder-is-missing-or-unreadable}
 
@@ -74,11 +74,11 @@ indexadas</span>), juntamente com a entrada de configuração que as permitiria.
 | `Scanning '<name>' failed after <n> attempt(s): <message>` | A listagem da pasta falhou após as novas tentativas (3 por predefinição). | Leia a mensagem interna (abaixo). |
 | `Cannot read directory '<path>': Access to the path '…' is denied.` (aviso) | Sem permissão de leitura de uma subpasta. | Conceda acesso de leitura à conta que executa o ContextIndex. Enquanto uma análise estiver incompleta, os ficheiros em falta **não** são removidos do índice: `The scan was incomplete; <n> missing file(s) were kept in the index for safety.` |
 | `Could not read file: …` (erro, com o número de tentativas) | Não foi possível ler um ficheiro, por exemplo, por estar bloqueado por outro programa ou por falta de permissão. A versão anterior continua disponível para pesquisa. | Corrija a permissão; a execução seguinte tenta novamente. |
-| `The project has no enabled source folders.` | Todas as pastas estão desativadas ou não existe nenhuma. | Adicione ou ative uma pasta (<span class="ci-ui">Adicione, pelo menos, uma pasta de origem para indexar este projeto.</span>). |
+| `The project has no enabled source folders.` | Todas as pastas estão desativadas ou não existe nenhuma. | Adicione ou ative uma pasta (<span class="ci-ui" data-key="NoFoldersHint">Adicione, pelo menos, uma pasta de origem para indexar este projeto.</span>). |
 
-Ao guardar uma pasta, o caminho é verificado: <span class="ci-msg">A pasta não existe ou não está acessível ao servidor.</span>
+Ao guardar uma pasta, o caminho é verificado: <span class="ci-msg" data-key="SourcePathDoesNotExist">A pasta não existe ou não está acessível ao servidor.</span>
 Lembre-se de que o caminho está **no servidor** (em Docker: o caminho no contentor, `/sources/...`). O ContextIndex não analisa a pasta
-antes de guardar: <span class="ci-ui">O ContextIndex não analisa as pastas antes de guardar: o número de ficheiros, os ficheiros ignorados e os erros são
+antes de guardar: <span class="ci-ui" data-key="NoDryRunHint">O ContextIndex não analisa as pastas antes de guardar: o número de ficheiros, os ficheiros ignorados e os erros são
 indicados pela primeira execução de indexação.</span>
 
 ### Git {#git}
@@ -88,11 +88,11 @@ indicados pela primeira execução de indexação.</span>
 | `Git is not installed or not on PATH.` ou, no registo, `Git is not available; Git-aware indexing falls back to file-system enumeration.` | O Git não está instalado. As pastas da árvore de trabalho são lidas como pastas simples; as pastas com uma ref Git ou um espelho remoto não podem ser lidas. | Instale o Git e adicione-o ao `PATH` da conta que executa o ContextIndex (também para serviços e agentes de lançamento). |
 | Sem indicadores de branch, commit ou alterações sem commit num repositório | O Git recusa o repositório porque pertence a outro utilizador (*dubious ownership*); a pasta é lida como ficheiros simples. | Execute o ContextIndex como proprietário ou, para repositórios fidedignos, defina `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
 | `Git ref '<ref>' was not found: …` | A branch, tag ou commit não existe (ou o Git recusou o repositório; consulte acima). | Corrija a ref; obtenha-a para o repositório. |
-| `'<path>' is no longer a Git working tree.` | A pasta `.git` foi removida ou movida. | Corrija o repositório ou defina o modo Git como <span class="ci-ui">Apenas sistema de ficheiros</span>. |
+| `'<path>' is no longer a Git working tree.` | A pasta `.git` foi removida ou movida. | Corrija o repositório ou defina o modo Git como <span class="ci-ui" data-key="GitModeNone">Apenas sistema de ficheiros</span>. |
 | `Cloning the remote mirror failed: …` | URL incorreto, sem rede ou falha de autenticação. O ContextIndex nunca pede credenciais (sem pedidos interativos, sem agente SSH). | Utilize um URL sem credenciais incorporadas, configure uma chave SSH com `ContextIndex:Git:SshCommand` (por exemplo, `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) e permita o anfitrião. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (aviso) | Desta vez, não foi possível aceder ao repositório remoto. | É indexado o último estado obtido; corrija a rede ou as credenciais. |
 | `git … exceeded <n> s.` | O Git demorou mais de 5 minutos (listagem) ou 30 minutos (clonagem ou obtenção). | Verifique o repositório e a rede; repositórios muito grandes podem precisar de uma primeira clonagem manual. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Duas pastas são worktrees ou branches diferentes do mesmo repositório e a definição <span class="ci-ui">Mistura de worktrees/branches de um repositório num projeto</span> bloqueia essa combinação (predefinição no modo Central). | Coloque cada worktree no seu próprio projeto, indexe a outra branch como um instantâneo (modo Git <span class="ci-ui">Branch / tag / commit</span>) ou desative uma pasta. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Duas pastas são worktrees ou branches diferentes do mesmo repositório e a definição <span class="ci-ui" data-key="WorktreeMixingPolicy">Mistura de worktrees/branches de um repositório num projeto</span> bloqueia essa combinação (predefinição no modo Central). | Coloque cada worktree no seu próprio projeto, indexe a outra branch como um instantâneo (modo Git <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span>) ou desative uma pasta. |
 
 ## Ficheiros em falta no índice {#files-that-are-missing-from-the-index}
 
@@ -100,14 +100,14 @@ A maioria das exclusões é intencional e não gera mensagens. Verifique-as por 
 
 | Motivo | Detalhes | O que alterar |
 |---|---|---|
-| A extensão não está incluída | Pastas de documentação: `.md .markdown .txt .html .htm .mmd .mermaid .svg` e `.sql`. Pastas de código: as extensões de código e configuração das linguagens suportadas, mais `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` e `.adoc` não estão incluídas por predefinição. A lista <span class="ci-ui">Incluir extensões</span> de uma pasta substitui completamente as predefinições. | Administração → Definições: <span class="ci-ui">Extensões de ficheiros de documentação</span>, <span class="ci-ui">Extensões de ficheiros de código</span>; ou a lista da pasta; ou o tipo de pasta <span class="ci-ui">Misto</span>. |
-| Um padrão de exclusão corresponde | Os <span class="ci-ui">Padrões de exclusão globais</span> excluem `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` e outros, além de ficheiros gerados e de bloqueio (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Remova o padrão em Definições ou verifique os <span class="ci-ui">Padrões de exclusão</span> da pasta. |
-| `.gitignore` | Com <span class="ci-ui">Respeitar .gitignore</span> (ativado por predefinição), os ficheiros ignorados pelo Git não são indexados. Os ficheiros controlados pelo Git são indexados mesmo quando correspondem a `.gitignore`. | Desative a opção para a pasta se precisar dos ficheiros ignorados. |
-| Demasiado grande | Os ficheiros maiores do que o <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span> efetivo (o da pasta ou, na falta deste, o do projeto ou, por fim, a predefinição do servidor de 256 MB; no máximo 4 GB) são ignorados e indicados: um diagnóstico de aviso *Skipped: … is larger than the maximum file size of …* e uma entrada em <span class="ci-ui">Ficheiros ignorados e limitados</span> na página da execução e no separador de qualidade do projeto. Um ficheiro que ultrapasse o limite é removido do índice na execução seguinte. | <span class="ci-ui">Aumentar para …</span> ao lado da pasta (um clique, registado na auditoria), ou os limites na página do projeto e em Definições. Consulte [Ficheiros grandes](../user-guide/large-files.md). |
+| A extensão não está incluída | Pastas de documentação: `.md .markdown .txt .html .htm .mmd .mermaid .svg` e `.sql`. Pastas de código: as extensões de código e configuração das linguagens suportadas, mais `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` e `.adoc` não estão incluídas por predefinição. A lista <span class="ci-ui" data-key="IncludeExtensions">Incluir extensões</span> de uma pasta substitui completamente as predefinições. | Administração → Definições: <span class="ci-ui" data-key="DocumentationExtensions">Extensões de ficheiros de documentação</span>, <span class="ci-ui" data-key="CodeExtensions">Extensões de ficheiros de código</span>; ou a lista da pasta; ou o tipo de pasta <span class="ci-ui" data-key="KindMixed">Misto</span>. |
+| Um padrão de exclusão corresponde | Os <span class="ci-ui" data-key="GlobalExcludePatterns">Padrões de exclusão globais</span> excluem `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` e outros, além de ficheiros gerados e de bloqueio (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Remova o padrão em Definições ou verifique os <span class="ci-ui" data-key="ExcludePatterns">Padrões de exclusão</span> da pasta. |
+| `.gitignore` | Com <span class="ci-ui" data-key="RespectGitIgnore">Respeitar .gitignore</span> (ativado por predefinição), os ficheiros ignorados pelo Git não são indexados. Os ficheiros controlados pelo Git são indexados mesmo quando correspondem a `.gitignore`. | Desative a opção para a pasta se precisar dos ficheiros ignorados. |
+| Demasiado grande | Os ficheiros maiores do que o <span class="ci-ui" data-key="MaxFileSizeKb">Tamanho máximo do ficheiro (KB)</span> efetivo (o da pasta ou, na falta deste, o do projeto ou, por fim, a predefinição do servidor de 256 MB; no máximo 4 GB) são ignorados e indicados: um diagnóstico de aviso *Skipped: … is larger than the maximum file size of …* e uma entrada em <span class="ci-ui" data-key="FileLimitsTitle">Ficheiros ignorados e limitados</span> na página da execução e no separador de qualidade do projeto. Um ficheiro que ultrapasse o limite é removido do índice na execução seguinte. | <span class="ci-ui">Aumentar para …</span> ao lado da pasta (um clique, registado na auditoria), ou os limites na página do projeto e em Definições. Consulte [Ficheiros grandes](../user-guide/large-files.md). |
 | Um ficheiro com segredos | `.env` e `.env.*` (exceto modelos como `.env.example`), chaves e certificados (`.pem`, `.key`, `.pfx`, `.p12`, …), ficheiros de credenciais (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), tudo o que estiver em `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/` e ficheiros de configuração com *secret* no nome **nunca** são indexados. | Não configurável, por conceção. |
-| Binário ou gerado | *Skipped binary file.* (um byte NUL ou muitos caracteres de controlo no início) e *Skipped generated file.* (marcadores como `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) são diagnósticos de informação, listados com o respetivo motivo em <span class="ci-ui">Ficheiros ignorados e limitados</span>. O tipo é detetado pelo conteúdo, nunca pelo tamanho. | Não configurável. |
+| Binário ou gerado | *Skipped binary file.* (um byte NUL ou muitos caracteres de controlo no início) e *Skipped generated file.* (marcadores como `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) são diagnósticos de informação, listados com o respetivo motivo em <span class="ci-ui" data-key="FileLimitsTitle">Ficheiros ignorados e limitados</span>. O tipo é detetado pelo conteúdo, nunca pelo tamanho. | Não configurável. |
 | Uma ligação simbólica | As ligações e os pontos de reanálise dentro de uma pasta não são seguidos. Os submódulos Git são ignorados. | Registe o destino da ligação ou o submódulo como uma pasta própria. |
-| Ainda não indexado | O agendamento é <span class="ci-ui">Manual</span> ou o intervalo seguinte ainda não chegou. | <span class="ci-ui">Indexar agora</span>. |
+| Ainda não indexado | O agendamento é <span class="ci-ui" data-key="IndexingModeManual">Manual</span> ou o intervalo seguinte ainda não chegou. | <span class="ci-ui" data-key="IndexNow">Indexar agora</span>. |
 
 Os ficheiros de texto que não são UTF-8 válidos são lidos como Windows-1252 e listados com o motivo *Codificação*. Padrões em número excessivo ou inválidos são comunicados como
 `Invalid pattern '<pattern>': <reason>`.
@@ -125,7 +125,7 @@ Os embeddings são calculados depois de os ficheiros serem indexados. Os problem
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | Um servidor externo de embeddings (Ollama ou compatível com OpenAI) está indisponível. | Inicie-o ou altere o perfil. |
 | <span class="ci-ui">Modelo de embedding '…' indisponível</span>: *A pesquisa semântica recorre à pesquisa por palavras-chave e os novos fragmentos não recebem embeddings.* | O mesmo, como notificação. | Como acima. |
 
-Alterar o modelo ou perfil de um projeto volta a gerar os embeddings de todo o projeto na execução seguinte (<span class="ci-ui">Alterar o modelo volta a gerar os embeddings do
+Alterar o modelo ou perfil de um projeto volta a gerar os embeddings de todo o projeto na execução seguinte (<span class="ci-ui" data-key="EmbeddingProfileHint">Alterar o modelo volta a gerar os embeddings do
 projeto na próxima execução de indexação.</span>); os vetores de modelos diferentes nunca são misturados.
 
 ## Fica em fila {#stays-queued}
@@ -143,15 +143,15 @@ deixa um bloqueio obsoleto.
 
 Não existe um limite de tempo para uma execução completa, mas as suas partes têm limites: um analisador para após 60 s por ficheiro
 (`Analyzer '<id>' timed out after 60 s.`) e é colocado em pausa durante o resto da execução após 25 falhas consecutivas
-(`Analyzer '<id>' is disabled for this run after repeated failures.`, apresentado como <span class="ci-ui">Em pausa (falhas repetidas)</span>);
+(`Analyzer '<id>' is disabled for this run after repeated failures.`, apresentado como <span class="ci-ui" data-key="CircuitOpen">Em pausa (falhas repetidas)</span>);
 os comandos Git param após 5 ou 30 minutos.
 
 - **A primeira execução de um repositório grande** demora minutos (medido: cerca de 3 minutos para 5 500 ficheiros sem embeddings), mais o tempo de geração dos
   embeddings. As execuções posteriores leem apenas as alterações.
-- **O limite de CPU**: a indexação utiliza, no máximo, o <span class="ci-ui">Limite de CPU da indexação</span> (por predefinição, 50 % das threads do processador,
+- **O limite de CPU**: a indexação utiliza, no máximo, o <span class="ci-ui" data-key="IndexingMaxCpuPercent">Limite de CPU da indexação</span> (por predefinição, 50 % das threads do processador,
   Administração → Definições). Aumente-o para uma indexação mais rápida numa máquina em que não trabalhe.
 - **Soluções C# grandes**: o código C# muito grande é analisado apenas ao nível da sintaxe (`C# corpus too large for semantic analysis …`), o que é mais rápido.
-- **Cancele** uma execução com <span class="ci-ui">Cancelar execução</span> no histórico de execuções; esta para no ficheiro seguinte.
+- **Cancele** uma execução com <span class="ci-ui" data-key="CancelRun">Cancelar execução</span> no histórico de execuções; esta para no ficheiro seguinte.
 
 ## Bases de dados {#databases}
 
@@ -191,7 +191,7 @@ ainda está em curso, marca essa execução como Interrompida.
 Uma pasta de um projeto em modo de monitorização que não possa ser monitorizada, ou cuja monitorização pare com um erro, já não passa despercebida (as versões
 anteriores apenas escreviam o problema no registo e as alterações deixavam de ser indexadas sem qualquer indicação):
 
-- A **página do projeto** apresenta o aviso <span class="ci-ui">As alterações não estão a ser monitorizadas.</span> com o motivo, por exemplo,
+- A **página do projeto** apresenta o aviso <span class="ci-ui" data-key="WatchProblemTitle">As alterações não estão a ser monitorizadas.</span> com o motivo, por exemplo,
   <span class="ci-msg">A pasta '…' não pode ser monitorizada: foi atingido o limite de monitorizações de ficheiros do sistema operativo (Linux: aumente
   fs.inotify.max_user_watches e fs.inotify.max_user_instances). Até ser monitorizada, as alterações são indexadas com execuções manuais.</span>, ou
   <span class="ci-msg">A pasta '…' não pode ser monitorizada: …</span> e <span class="ci-msg">A monitorização de alterações da pasta '…'
@@ -201,7 +201,7 @@ anteriores apenas escreviam o problema no registo e as alterações deixavam de 
   funcionar.</span> É resolvida automaticamente assim que a pasta voltar a ser monitorizada.
 - Uma monitorização que tenha parado é configurada novamente no ciclo seguinte do agendador, pelo que um problema temporário se resolve por si.
 
-Até lá, inicie execuções manualmente (<span class="ci-ui">Indexar agora</span>) ou altere o projeto para o modo *Intervalo*. Em **Linux**, a
+Até lá, inicie execuções manualmente (<span class="ci-ui" data-key="IndexNow">Indexar agora</span>) ou altere o projeto para o modo *Intervalo*. Em **Linux**, a
 causa habitual em repositórios grandes é o limite de inotify do kernel: cada pasta monitorizada precisa de uma monitorização e cada processo de monitorização precisa de uma
 instância. Verifique e aumente os limites (como root):
 

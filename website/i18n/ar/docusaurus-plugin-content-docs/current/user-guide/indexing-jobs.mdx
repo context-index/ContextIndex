@@ -33,7 +33,7 @@ import Screenshot from '@site/src/components/Screenshot';
 3. [قائمة الانتظار وسجل التشغيلات](#queue-and-run-history): جميع التشغيلات، بدءًا بالأحدث، مع عوامل تصفية.
 4. [تشخيص الفهرسة](#indexing-diagnostics): المشكلات المسجّلة لكل ملف ومرحلة.
 
-عنوان الصفحة هو <span class="ci-ui">الفهرسة</span>، وتحته السطر <span class="ci-ui">التقدم المباشر وسجل التشغيلات والتشخيص.</span> يعيد الزر <span class="ci-ui">تحديث</span> قراءة كل شيء. أثناء وجود تشغيل نشط، تتحدّث الجداول تلقائيًا (بفاصل لا يقل عن 5 ثوانٍ)، ثم تتحدّث مرة أخرى عند انتهائه.
+عنوان الصفحة هو <span class="ci-ui" data-key="BudgetCategoryIndexing">الفهرسة</span>، وتحته السطر <span class="ci-ui" data-key="IndexingSubtitle">التقدم المباشر وسجل التشغيلات والتشخيص.</span> يعيد الزر <span class="ci-ui" data-key="Refresh">تحديث</span> قراءة كل شيء. أثناء وجود تشغيل نشط، تتحدّث الجداول تلقائيًا (بفاصل لا يقل عن 5 ثوانٍ)، ثم تتحدّث مرة أخرى عند انتهائه.
 
 ## قيد الفهرسة الآن {#indexing-now}
 
@@ -50,26 +50,26 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. المشروع. يفتح الرابط صفحة المشروع.
-2. المرحلة: <span class="ci-ui">الفحص</span>، و<span class="ci-ui">فهرسة الملفات</span>، و<span class="ci-ui">تحليل الكود البرمجي</span>، و<span class="ci-ui">الربط</span>، و<span class="ci-ui">التضمين</span>، وفي النهاية <span class="ci-ui">مكتمل</span> أو <span class="ci-ui">فشل</span>.
+2. المرحلة: <span class="ci-ui" data-key="PhaseScanMs">الفحص</span>، و<span class="ci-ui" data-key="Phase_indexing">فهرسة الملفات</span>، و<span class="ci-ui" data-key="Phase_analyzing-corpus">تحليل الكود البرمجي</span>، و<span class="ci-ui" data-key="PhaseLinkMs">الربط</span>، و<span class="ci-ui" data-key="PhaseEmbedMs">التضمين</span>، وفي النهاية <span class="ci-ui" data-key="CloudDownloadStatus_completed">مكتمل</span> أو <span class="ci-ui" data-key="ChatToolFailed">فشل</span>.
 3. العدّادات: <span class="ci-ui">… / … ملفات</span>، ثم <span class="ci-ui">… / … تضمينات</span> عندما تصبح هناك مقاطع تنتظر المتجهات، و<span class="ci-ui">… أخطاء</span> باللون الأحمر عند فشل ملفات.
 4. التقدم بالنسبة المئوية: عدد الملفات التي عولجت مضافًا إليه عدد التضمينات المكتملة، من إجمالي الملفات والتضمينات. يعرض الشريط أسفله القيمة نفسها؛ وتحته الملف الجاري معالجته، بصيغة *مجلد المصدر/المسار*.
-5. يوقف الزر <span class="ci-ui">إلغاء التشغيل</span> التشغيل (للمشاريع التي يحق لك إدارتها). ثم تظهر الرسالة: <span class="ci-ui">طُلب الإلغاء.</span> ينتهي التشغيل بالحالة <span class="ci-ui">ملغى</span>؛ وتبقى البيانات التي خزّنها حتى تلك اللحظة، ويواصل التشغيل التالي من حيث توقف.
+5. يوقف الزر <span class="ci-ui" data-key="CancelRun">إلغاء التشغيل</span> التشغيل (للمشاريع التي يحق لك إدارتها). ثم تظهر الرسالة: <span class="ci-ui" data-key="RunCancelRequested">طُلب الإلغاء.</span> ينتهي التشغيل بالحالة <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">ملغى</span>؛ وتبقى البيانات التي خزّنها حتى تلك اللحظة، ويواصل التشغيل التالي من حيث توقف.
 
-عندما لا يوجد تشغيل نشط، يعرض القسم <span class="ci-ui">لا يوجد تشغيل فهرسة نشط.</span>
+عندما لا يوجد تشغيل نشط، يعرض القسم <span class="ci-ui" data-key="NothingIndexing">لا يوجد تشغيل فهرسة نشط.</span>
 
 ### كل الفهرسة الجارية {#all-running-indexing}
 
-فوق المهام الجارية، يجمع <span class="ci-ui">كل الفهرسة الجارية</span> جميع التشغيلات الجارية: <span class="ci-ui">التشغيلات: … · المنجز …</span> والوقت المتبقي (<span class="ci-ui">يتبقى نحو …</span>، أو <span class="ci-ui">يتبقى أقل من دقيقة</span>، أو <span class="ci-ui">الوقت المتبقي غير معروف بعد</span> عندما لا تكون وتيرة التشغيل قد اتضحت بعد)، مع عمليات الكتابة إلى قاعدة البيانات لهذه التشغيلات. يعتمد الوقت المتبقي على وتيرة كل تشغيل حتى اللحظة؛ ويحدّده أبطأ تشغيل. تزداد الأعداد الإجمالية أثناء اكتشاف التشغيلات للملفات، لذا يكون التقدير تقريبيًا في البداية. تظهر الأرقام نفسها على بطاقات نماذج التضمين: [الاستخدام المباشر](./models-and-embeddings#live-usage).
+فوق المهام الجارية، يجمع <span class="ci-ui" data-key="LuOverall">كل الفهرسة الجارية</span> جميع التشغيلات الجارية: <span class="ci-ui">التشغيلات: … · المنجز …</span> والوقت المتبقي (<span class="ci-ui">يتبقى نحو …</span>، أو <span class="ci-ui" data-key="LuRemainingUnderMinute">يتبقى أقل من دقيقة</span>، أو <span class="ci-ui" data-key="LuRemainingUnknown">الوقت المتبقي غير معروف بعد</span> عندما لا تكون وتيرة التشغيل قد اتضحت بعد)، مع عمليات الكتابة إلى قاعدة البيانات لهذه التشغيلات. يعتمد الوقت المتبقي على وتيرة كل تشغيل حتى اللحظة؛ ويحدّده أبطأ تشغيل. تزداد الأعداد الإجمالية أثناء اكتشاف التشغيلات للملفات، لذا يكون التقدير تقريبيًا في البداية. تظهر الأرقام نفسها على بطاقات نماذج التضمين: [الاستخدام المباشر](./models-and-embeddings#live-usage).
 
-في صفحة الفهرسة تعرض اللوحة أيضًا مجاميع كل عمليات التشغيل: <span class="ci-ui">الملفات</span> و<span class="ci-ui">التضمينات</span> وعمّال المراحل العاملة الآن
-(<span class="ci-ui">10 عمّال · المشغول منهم: 7</span>). ويرى المسؤولون سطر <span class="ci-ui">الخادم</span> الذي يعرض استخدام المعالج المركزي للحاسوب كله (وهو الرقم
+في صفحة الفهرسة تعرض اللوحة أيضًا مجاميع كل عمليات التشغيل: <span class="ci-ui" data-key="FileLimitsFiles">الملفات</span> و<span class="ci-ui" data-key="BudgetCategoryEmbeddings">التضمينات</span> وعمّال المراحل العاملة الآن
+(<span class="ci-ui">10 عمّال · المشغول منهم: 7</span>). ويرى المسؤولون سطر <span class="ci-ui" data-key="LuServerUse">الخادم</span> الذي يعرض استخدام المعالج المركزي للحاسوب كله (وهو الرقم
 الذي تعرضه أداة مراقبة نظام التشغيل، مثل تبويب الأداء في مدير المهام)، وحصة عملية ContextIndex، وكل وحدة معالجة رسومات مع حِملها
-وذاكرتها، ورابطًا إلى <span class="ci-ui">مراقب النظام</span>. ويشرح الرمز (i) بجوار <span class="ci-ui">كل الفهرسة الجارية</span> وبجوار <span class="ci-ui">التشغيل كاملًا</span> الفرق
+وذاكرتها، ورابطًا إلى <span class="ci-ui" data-key="NavSystemMonitor">مراقب النظام</span>. ويشرح الرمز (i) بجوار <span class="ci-ui" data-key="LuOverall">كل الفهرسة الجارية</span> وبجوار <span class="ci-ui" data-key="OverallProgress">التشغيل كاملًا</span> الفرق
 بينهما: *كل الفهرسة الجارية* تجمع كل المشاريع التي تُفهرس الآن، أما *التشغيل كاملًا* فهو تشغيل مشروع واحد بجميع مراحله.
 
 لكل مشروع قيد الفهرسة بطاقة مستقلة بشريط ملوّن على جانبها، فتميّز بين عدة عمليات تشغيل بنظرة واحدة. ولرأس البطاقة سطران: المشروع
-ومرحلته الحالية في شارة بأيقونة، ثم العدّادات الموسومة (<span class="ci-ui">الملفات</span> و<span class="ci-ui">التضمينات</span> والعمّال والأخطاء). ويرى المسؤولون سطرًا
-ثالثًا <span class="ci-ui">التضمين على</span> يعرض الجهاز الذي يعمل عليه نموذج التضمين للمشروع وحِمله (حِمل وحدة معالجة الرسومات هو حِمل الجهاز نفسه،
+ومرحلته الحالية في شارة بأيقونة، ثم العدّادات الموسومة (<span class="ci-ui" data-key="FileLimitsFiles">الملفات</span> و<span class="ci-ui" data-key="BudgetCategoryEmbeddings">التضمينات</span> والعمّال والأخطاء). ويرى المسؤولون سطرًا
+ثالثًا <span class="ci-ui" data-key="RunDeviceLabel">التضمين على</span> يعرض الجهاز الذي يعمل عليه نموذج التضمين للمشروع وحِمله (حِمل وحدة معالجة الرسومات هو حِمل الجهاز نفسه،
 تتقاسمه كل عمليات التشغيل والنماذج العاملة عليه). ولكل سطر مرحلة أيقونته وعدد عمّاله (<span class="ci-ui">8 عمّال</span>، ويبيّن التلميح عدد المشغولين
 منهم). وما دامت الملفات قيد التحليل، تعرض مرحلة التضمين العدد النهائي المقدَّر للنصوص (<span class="ci-ui">14,435 / ≈ 490,000 نص</span>، مقدَّرًا من
 عدد النصوص لكل ملف عولج حتى الآن، ويصبح دقيقًا بعد معالجة جميع الملفات)، وتقيس شريطها والوقت المتبقي بالنسبة إليه. والجزء الأفتح من
@@ -86,30 +86,30 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">كل الفهرسة الجارية</span>: شريط واحد لجميع التشغيلات مجتمعة.
-2. التشغيلات، والنسبة المئوية المجمّعة، والوقت حتى اكتمال أبطأ تشغيل (<span class="ci-ui">الوقت المتبقي غير معروف بعد</span> ما دام أحد التشغيلات لا يزال في مرحلة الفحص).
-3. التشغيل نفسه: المشروع، والمرحلة، والعدّادات، والنسبة المئوية، و<span class="ci-ui">إلغاء التشغيل</span> ([أعلاه](#indexing-now)).
+1. <span class="ci-ui" data-key="LuOverall">كل الفهرسة الجارية</span>: شريط واحد لجميع التشغيلات مجتمعة.
+2. التشغيلات، والنسبة المئوية المجمّعة، والوقت حتى اكتمال أبطأ تشغيل (<span class="ci-ui" data-key="LuRemainingUnknown">الوقت المتبقي غير معروف بعد</span> ما دام أحد التشغيلات لا يزال في مرحلة الفحص).
+3. التشغيل نفسه: المشروع، والمرحلة، والعدّادات، والنسبة المئوية، و<span class="ci-ui" data-key="CancelRun">إلغاء التشغيل</span> ([أعلاه](#indexing-now)).
 
 ## حالة المشروع {#project-status}
 
-يحتوي جدول <span class="ci-ui">حالة المشروع</span> على صف لكل مشروع يحق لك قراءته:
+يحتوي جدول <span class="ci-ui" data-key="ProjectStatus">حالة المشروع</span> على صف لكل مشروع يحق لك قراءته:
 
 | العمود | ما يعرضه |
 |---|---|
-| <span class="ci-ui">المشروع</span> | معرّف المشروع؛ يفتح الرابط صفحة المشروع. |
-| <span class="ci-ui">الحالة</span> | <span class="ci-ui">قيد التشغيل</span> أثناء وجود تشغيل نشط، وإلا فحالة آخر تشغيل انتهى (راجع [حالات التشغيل](#run-statuses))، أو <span class="ci-ui">لم يُفهرس قط</span>. تعرض شارة <span class="ci-ui">… في قائمة الانتظار</span> عدد التشغيلات المنتظرة. |
-| <span class="ci-ui">آخر فهرسة ناجحة</span> | وقت انتهاء آخر تشغيل انتهى بالحالة *ناجح* أو *مكتمل مع أخطاء*. |
-| <span class="ci-ui">المستندات</span> | المستندات (الملفات) الموجودة في الفهرس. |
-| <span class="ci-ui">التضمينات</span> | المقاطع التي لها متجه / جميع المقاطع. إذا كان عدد المتجهات أقل من عدد المقاطع، فلم يكتمل التضمين بعد، أو تغيّر نموذج التضمين (راجع [النماذج والتضمينات](./models-and-embeddings)). |
-| <span class="ci-ui">غير محلول</span> | العلاقات التي تعذّر العثور على هدفها (مثل استدعاء في مكتبة غير مفهرسة). |
-| <span class="ci-ui">المشكلات</span> | تحذيرات وأخطاء التشغيل الأخير وآخر 7 أيام (بحد أقصى 20). يكون العدد الأكبر من 0 رابطًا: يصفّي التشخيص أدناه ليقتصر على هذا المشروع. |
-| | يضيف <span class="ci-ui">الفهرسة الآن</span> تشغيلًا تزايديًا إلى قائمة الانتظار (للمشاريع التي يحق لك إدارتها). ثم تظهر الرسالة: <span class="ci-ui">أُضيفت فهرسة … إلى قائمة الانتظار.</span> |
+| <span class="ci-ui" data-key="GroupBy_project">المشروع</span> | معرّف المشروع؛ يفتح الرابط صفحة المشروع. |
+| <span class="ci-ui" data-key="AiStatus">الحالة</span> | <span class="ci-ui" data-key="JobRunning">قيد التشغيل</span> أثناء وجود تشغيل نشط، وإلا فحالة آخر تشغيل انتهى (راجع [حالات التشغيل](#run-statuses))، أو <span class="ci-ui" data-key="NeverIndexed">لم يُفهرس قط</span>. تعرض شارة <span class="ci-ui">… في قائمة الانتظار</span> عدد التشغيلات المنتظرة. |
+| <span class="ci-ui" data-key="LastSuccessfulIndex">آخر فهرسة ناجحة</span> | وقت انتهاء آخر تشغيل انتهى بالحالة *ناجح* أو *مكتمل مع أخطاء*. |
+| <span class="ci-ui" data-key="Documents">المستندات</span> | المستندات (الملفات) الموجودة في الفهرس. |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">التضمينات</span> | المقاطع التي لها متجه / جميع المقاطع. إذا كان عدد المتجهات أقل من عدد المقاطع، فلم يكتمل التضمين بعد، أو تغيّر نموذج التضمين (راجع [النماذج والتضمينات](./models-and-embeddings)). |
+| <span class="ci-ui" data-key="Unresolved">غير محلول</span> | العلاقات التي تعذّر العثور على هدفها (مثل استدعاء في مكتبة غير مفهرسة). |
+| <span class="ci-ui" data-key="RecentProblems">المشكلات</span> | تحذيرات وأخطاء التشغيل الأخير وآخر 7 أيام (بحد أقصى 20). يكون العدد الأكبر من 0 رابطًا: يصفّي التشخيص أدناه ليقتصر على هذا المشروع. |
+| | يضيف <span class="ci-ui" data-key="IndexNow">الفهرسة الآن</span> تشغيلًا تزايديًا إلى قائمة الانتظار (للمشاريع التي يحق لك إدارتها). ثم تظهر الرسالة: <span class="ci-ui">أُضيفت فهرسة … إلى قائمة الانتظار.</span> |
 
-تُبدأ إعادة البناء الكاملة من [صفحة المشروع](./projects) (<span class="ci-ui">إعادة بناء كاملة</span>، بعد السؤال <span class="ci-ui">هل تريد إعادة قراءة كل ملف في هذا المشروع وإعادة تحليله وإعادة تضمينه؟ قد يستغرق ذلك بعض الوقت في المشاريع الكبيرة.</span>).
+تُبدأ إعادة البناء الكاملة من [صفحة المشروع](./projects) (<span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span>، بعد السؤال <span class="ci-ui" data-key="FullRebuildConfirm">هل تريد إعادة قراءة كل ملف في هذا المشروع وإعادة تحليله وإعادة تضمينه؟ قد يستغرق ذلك بعض الوقت في المشاريع الكبيرة.</span>).
 
 ## قائمة الانتظار وسجل التشغيلات {#queue-and-run-history}
 
-يعرض <span class="ci-ui">قائمة الانتظار وسجل التشغيلات</span> تشغيلات المشاريع التي يحق لك قراءتها، بدءًا بالأحدث: التشغيلات الموجودة في قائمة الانتظار والجارية والمنتهية. <span class="ci-ui">انقر على تشغيل لعرض تشخيصه.</span> أسفل الجدول: <span class="ci-ui">يُعرض … من … تشغيلات مطابقة (الأحدث أولًا).</span> تحمّل الصفحة أحدث 100 تشغيل مطابق وتعرضها بواقع 10 تشغيلات في كل صفحة.
+يعرض <span class="ci-ui" data-key="RunHistory">قائمة الانتظار وسجل التشغيلات</span> تشغيلات المشاريع التي يحق لك قراءتها، بدءًا بالأحدث: التشغيلات الموجودة في قائمة الانتظار والجارية والمنتهية. <span class="ci-ui" data-key="RunHistoryHint">انقر على تشغيل لعرض تشخيصه.</span> أسفل الجدول: <span class="ci-ui">يُعرض … من … تشغيلات مطابقة (الأحدث أولًا).</span> تحمّل الصفحة أحدث 100 تشغيل مطابق وتعرضها بواقع 10 تشغيلات في كل صفحة.
 
 ### عوامل التصفية {#filters}
 
@@ -127,15 +127,15 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">الحالة</span>: <span class="ci-ui">جميع الحالات</span> أو [حالة تشغيل](#run-statuses) واحدة.
-2. <span class="ci-ui">المشغّل</span>: <span class="ci-ui">جميع المشغّلات</span> أو ما بدأ التشغيل (راجع [المشغّلات](#triggers)).
-3. <span class="ci-ui">نوع التشغيل</span>: <span class="ci-ui">كامل وتزايدي</span>، أو <span class="ci-ui">إعادة بناء كاملة</span>، أو <span class="ci-ui">تزايدي</span>.
-4. <span class="ci-ui">من</span>: التشغيلات التي أُضيفت إلى قائمة الانتظار في هذا اليوم أو بعده.
-5. <span class="ci-ui">إلى</span>: التشغيلات التي أُضيفت إلى قائمة الانتظار في هذا اليوم أو قبله (يُحتسب اليوم كاملًا). تعتمد الأيام على المنطقة الزمنية للخادم.
-6. <span class="ci-ui">مسار الملف يحتوي على</span> (مثل <span class="ci-ui">مثلًا orders.sql</span>): التشغيلات التي سجّلت إدخال تشخيص لمسار يحتوي على هذا النص فقط. لا يُفرَّق بين الأحرف الكبيرة والصغيرة؛ وتُعامل `\` و`/` بالطريقة نفسها.
-7. يطبّق <span class="ci-ui">تطبيق عوامل التصفية</span> عامل تصفية الملف (تُطبَّق عوامل التصفية الأخرى فورًا). يظهر <span class="ci-ui">مسح عوامل التصفية</span> عند تعيين عامل تصفية.
+1. <span class="ci-ui" data-key="AiStatus">الحالة</span>: <span class="ci-ui" data-key="AllStatuses">جميع الحالات</span> أو [حالة تشغيل](#run-statuses) واحدة.
+2. <span class="ci-ui" data-key="Trigger">المشغّل</span>: <span class="ci-ui" data-key="AllTriggers">جميع المشغّلات</span> أو ما بدأ التشغيل (راجع [المشغّلات](#triggers)).
+3. <span class="ci-ui" data-key="RunKind">نوع التشغيل</span>: <span class="ci-ui" data-key="AllRunKinds">كامل وتزايدي</span>، أو <span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span>، أو <span class="ci-ui" data-key="Incremental">تزايدي</span>.
+4. <span class="ci-ui" data-key="AiRtFrom">من</span>: التشغيلات التي أُضيفت إلى قائمة الانتظار في هذا اليوم أو بعده.
+5. <span class="ci-ui" data-key="LogsEmailTo">إلى</span>: التشغيلات التي أُضيفت إلى قائمة الانتظار في هذا اليوم أو قبله (يُحتسب اليوم كاملًا). تعتمد الأيام على المنطقة الزمنية للخادم.
+6. <span class="ci-ui" data-key="FileContains">مسار الملف يحتوي على</span> (مثل <span class="ci-ui" data-key="FileContainsPlaceholder">مثلًا orders.sql</span>): التشغيلات التي سجّلت إدخال تشخيص لمسار يحتوي على هذا النص فقط. لا يُفرَّق بين الأحرف الكبيرة والصغيرة؛ وتُعامل `\` و`/` بالطريقة نفسها.
+7. يطبّق <span class="ci-ui" data-key="ApplyFilters">تطبيق عوامل التصفية</span> عامل تصفية الملف (تُطبَّق عوامل التصفية الأخرى فورًا). يظهر <span class="ci-ui" data-key="ClearFilters">مسح عوامل التصفية</span> عند تعيين عامل تصفية.
 
-اختر المشروع باستخدام محدّد <span class="ci-ui">المشروع</span> في [التشخيص](#indexing-diagnostics): فهو يصفّي كلا الجدولين. يفتح العنوان `/indexing?project=eshop` الصفحة مع تصفيتها لمشروع واحد.
+اختر المشروع باستخدام محدّد <span class="ci-ui" data-key="GroupBy_project">المشروع</span> في [التشخيص](#indexing-diagnostics): فهو يصفّي كلا الجدولين. يفتح العنوان `/indexing?project=eshop` الصفحة مع تصفيتها لمشروع واحد.
 
 ### الجدول {#the-table}
 
@@ -150,50 +150,50 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">الحالة</span>، وشارة <span class="ci-ui">إعادة بناء كاملة</span> لعمليات إعادة البناء الكاملة.
+1. <span class="ci-ui" data-key="AiStatus">الحالة</span>، وشارة <span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span> لعمليات إعادة البناء الكاملة.
 2. العدّادات (راجع الجدول أدناه).
-3. يفتح <span class="ci-ui">السجل</span> [صفحة التشغيل](#the-run-page).
-4. يعرض <span class="ci-ui">التشخيص</span> أدناه تشخيص هذا التشغيل وحده (يظهر مضغوطًا أثناء تحديده؛ اضغط عليه مرة أخرى لعرض الكل).
+3. يفتح <span class="ci-ui" data-key="RunLog">السجل</span> [صفحة التشغيل](#the-run-page).
+4. يعرض <span class="ci-ui" data-key="Diagnostics">التشخيص</span> أدناه تشخيص هذا التشغيل وحده (يظهر مضغوطًا أثناء تحديده؛ اضغط عليه مرة أخرى لعرض الكل).
 
 | العمود | ما يعرضه |
 |---|---|
-| <span class="ci-ui">المشروع</span> | معرّف المشروع (رابط إلى المشروع). |
-| <span class="ci-ui">المشغّل</span> | ما بدأ التشغيل. |
-| <span class="ci-ui">في قائمة الانتظار</span> | وقت طلب التشغيل. |
-| <span class="ci-ui">المدة</span> | من البداية إلى النهاية؛ فارغة أثناء الانتظار في قائمة الانتظار. |
-| <span class="ci-ui">الملفات</span> | الملفات التي عُثر عليها في مجلدات المصادر. |
-| <span class="ci-ui">المتغيرة</span> | الملفات المضافة أو المتغيرة أو المحذوفة أو المعاد تسميتها. يفصّلها التلميح: <span class="ci-ui">… مضاف · … متغير · … محذوف · … مُعاد التسمية · … دون تغيير · … متخطًّى</span>. |
-| <span class="ci-ui">فشل</span> | الملفات التي تعذّرت فهرستها، باللون الأحمر عندما يكون العدد أكبر من 0. |
-| <span class="ci-ui">الكيانات</span>، <span class="ci-ui">العلاقات</span> | ما استخرجه هذا التشغيل. |
-| <span class="ci-ui">مضمَّن</span> | المقاطع التي ضمّنها هذا التشغيل؛ يعرض التلميح <span class="ci-ui">… تضمينات معلّقة</span>. |
-| <span class="ci-ui">طلبه</span> | اسم العرض للمستخدم، أو `–`. |
-| | تعرض أيقونة ⓘ ملخّص التشغيل، وتعرض أيقونة حمراء خطأه. يظهر <span class="ci-ui">إلغاء التشغيل</span> للتشغيلات الموجودة في قائمة الانتظار والجارية. |
+| <span class="ci-ui" data-key="GroupBy_project">المشروع</span> | معرّف المشروع (رابط إلى المشروع). |
+| <span class="ci-ui" data-key="Trigger">المشغّل</span> | ما بدأ التشغيل. |
+| <span class="ci-ui" data-key="JobQueued">في قائمة الانتظار</span> | وقت طلب التشغيل. |
+| <span class="ci-ui" data-key="Duration">المدة</span> | من البداية إلى النهاية؛ فارغة أثناء الانتظار في قائمة الانتظار. |
+| <span class="ci-ui" data-key="FileLimitsFiles">الملفات</span> | الملفات التي عُثر عليها في مجلدات المصادر. |
+| <span class="ci-ui" data-key="FilesChangedShort">المتغيرة</span> | الملفات المضافة أو المتغيرة أو المحذوفة أو المعاد تسميتها. يفصّلها التلميح: <span class="ci-ui">… مضاف · … متغير · … محذوف · … مُعاد التسمية · … دون تغيير · … متخطًّى</span>. |
+| <span class="ci-ui" data-key="ChatToolFailed">فشل</span> | الملفات التي تعذّرت فهرستها، باللون الأحمر عندما يكون العدد أكبر من 0. |
+| <span class="ci-ui" data-key="Entities">الكيانات</span>، <span class="ci-ui" data-key="Edges">العلاقات</span> | ما استخرجه هذا التشغيل. |
+| <span class="ci-ui" data-key="Embedded">مضمَّن</span> | المقاطع التي ضمّنها هذا التشغيل؛ يعرض التلميح <span class="ci-ui">… تضمينات معلّقة</span>. |
+| <span class="ci-ui" data-key="RequestedBy">طلبه</span> | اسم العرض للمستخدم، أو `–`. |
+| | تعرض أيقونة ⓘ ملخّص التشغيل، وتعرض أيقونة حمراء خطأه. يظهر <span class="ci-ui" data-key="CancelRun">إلغاء التشغيل</span> للتشغيلات الموجودة في قائمة الانتظار والجارية. |
 
 ### حالات التشغيل {#run-statuses}
 
 | الحالة | المعنى |
 |---|---|
-| <span class="ci-ui">في قائمة الانتظار</span> | ينتظر سعة متاحة للتشغيل. افتراضيًا، يكون تشغيلان لمشروعين مختلفين نشطين في الوقت نفسه، سواء مع SQLite أو PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`، راجع [مرجع الإعدادات](../administration/configuration-reference)). يؤدي إلغاء تشغيل في قائمة الانتظار إلى إنهائه فورًا بالملخّص "Cancelled before start." |
-| <span class="ci-ui">قيد التشغيل</span> | نشط؛ راجع [قيد الفهرسة الآن](#indexing-now). |
-| <span class="ci-ui">ناجح</span> | انتهى دون أخطاء. |
-| <span class="ci-ui">مكتمل مع أخطاء</span> | انتهى، لكن حدثت أخطاء في بعض الملفات أو الخطوات. الفهرس قابل للاستخدام؛ وتُدرج الملفات التي فشلت في التشخيص وسجل التشغيل. |
-| <span class="ci-ui">فاشل</span> | توقف التشغيل بسبب خطأ (يظهر باسم <span class="ci-ui">خطأ التشغيل</span> في صفحة التشغيل). |
-| <span class="ci-ui">ملغى</span> | أوقفه مستخدم. |
-| <span class="ci-ui">منقطع</span> | توقف ContextIndex أو أُعيد تشغيله أثناء التشغيل ("Interrupted by an application restart."). تُبدأ التشغيلات الموجودة في قائمة الانتظار مجددًا بعد إعادة التشغيل. |
-| <span class="ci-ui">متوقف مؤقتًا</span> | أوقفه مستخدم مؤقتًا بعد كتابة العمل الجاري. يحتفظ بحالته حتى بعد إعادة التشغيل، ويواصل من حيث توقف عند استئنافه (راجع [المراحل والعمّال والإيقاف المؤقت والاستئناف](#stages-workers-pause)). |
+| <span class="ci-ui" data-key="JobQueued">في قائمة الانتظار</span> | ينتظر سعة متاحة للتشغيل. افتراضيًا، يكون تشغيلان لمشروعين مختلفين نشطين في الوقت نفسه، سواء مع SQLite أو PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`، راجع [مرجع الإعدادات](../administration/configuration-reference)). يؤدي إلغاء تشغيل في قائمة الانتظار إلى إنهائه فورًا بالملخّص "Cancelled before start." |
+| <span class="ci-ui" data-key="JobRunning">قيد التشغيل</span> | نشط؛ راجع [قيد الفهرسة الآن](#indexing-now). |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">ناجح</span> | انتهى دون أخطاء. |
+| <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">مكتمل مع أخطاء</span> | انتهى، لكن حدثت أخطاء في بعض الملفات أو الخطوات. الفهرس قابل للاستخدام؛ وتُدرج الملفات التي فشلت في التشخيص وسجل التشغيل. |
+| <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span> | توقف التشغيل بسبب خطأ (يظهر باسم <span class="ci-ui" data-key="RunError">خطأ التشغيل</span> في صفحة التشغيل). |
+| <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">ملغى</span> | أوقفه مستخدم. |
+| <span class="ci-ui" data-key="RunStatus_Interrupted">منقطع</span> | توقف ContextIndex أو أُعيد تشغيله أثناء التشغيل ("Interrupted by an application restart."). تُبدأ التشغيلات الموجودة في قائمة الانتظار مجددًا بعد إعادة التشغيل. |
+| <span class="ci-ui" data-key="AiPaused">متوقف مؤقتًا</span> | أوقفه مستخدم مؤقتًا بعد كتابة العمل الجاري. يحتفظ بحالته حتى بعد إعادة التشغيل، ويواصل من حيث توقف عند استئنافه (راجع [المراحل والعمّال والإيقاف المؤقت والاستئناف](#stages-workers-pause)). |
 
 ### المشغّلات {#triggers}
 
 | المشغّل | ما بدأ التشغيل |
 |---|---|
-| <span class="ci-ui">يدوي</span> | مستخدم في واجهة الويب (الفهرسة الآن، أو إعادة بناء كاملة، أو مشروع جديد، أو تغيير نموذج التضمين). |
-| <span class="ci-ui">الجدول الزمني</span> | الجدول الزمني لفهرسة المشروع. |
-| <span class="ci-ui">تغيير ملف</span> | مراقب الملفات لمشروع يُفهرس عند حدوث تغييرات. |
-| <span class="ci-ui">بدء التشغيل</span> | ContextIndex عند بدء التشغيل، للمشاريع التي لا تُفهرس يدويًا، عندما يكون خيار *الفهرسة عند بدء التشغيل* مفعَّلًا في [الإعدادات](../administration/settings). تكون قيمة *طلبه* هي `system`. |
-| <span class="ci-ui">API</span> | [HTTP API](../http-api/index.md). |
-| <span class="ci-ui">CLI</span> | [سطر الأوامر](../cli/index-command). |
-| <span class="ci-ui">تغيير الإعدادات</span> | تغيير في إعدادات المشروع يستلزم تشغيلًا جديدًا. |
-| <span class="ci-ui">تغيير قاعدة البيانات</span> | نقل المشروع إلى قاعدة بيانات أخرى (ترحيل التخزين)، مما يؤدي إلى فهرسته في قاعدة البيانات الجديدة. |
+| <span class="ci-ui" data-key="IndexingModeManual">يدوي</span> | مستخدم في واجهة الويب (الفهرسة الآن، أو إعادة بناء كاملة، أو مشروع جديد، أو تغيير نموذج التضمين). |
+| <span class="ci-ui" data-key="Trigger_Schedule">الجدول الزمني</span> | الجدول الزمني لفهرسة المشروع. |
+| <span class="ci-ui" data-key="Trigger_Watch">تغيير ملف</span> | مراقب الملفات لمشروع يُفهرس عند حدوث تغييرات. |
+| <span class="ci-ui" data-key="Trigger_Startup">بدء التشغيل</span> | ContextIndex عند بدء التشغيل، للمشاريع التي لا تُفهرس يدويًا، عندما يكون خيار *الفهرسة عند بدء التشغيل* مفعَّلًا في [الإعدادات](../administration/settings). تكون قيمة *طلبه* هي `system`. |
+| <span class="ci-ui" data-key="Trigger_Api">API</span> | [HTTP API](../http-api/index.md). |
+| <span class="ci-ui" data-key="Trigger_Cli">CLI</span> | [سطر الأوامر](../cli/index-command). |
+| <span class="ci-ui" data-key="Trigger_ConfigurationChange">تغيير الإعدادات</span> | تغيير في إعدادات المشروع يستلزم تشغيلًا جديدًا. |
+| <span class="ci-ui" data-key="Trigger_StorageMigration">تغيير قاعدة البيانات</span> | نقل المشروع إلى قاعدة بيانات أخرى (ترحيل التخزين)، مما يؤدي إلى فهرسته في قاعدة البيانات الجديدة. |
 
 يُحدَّد وضع فهرسة المشروع (يدويًا، أو وفق جدول زمني، أو عند تغيّر الملفات) في [صفحة المشروع](./projects).
 
@@ -209,17 +209,17 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">المشروع</span> (<span class="ci-ui">جميع المشاريع</span> أو مشروع واحد) و<span class="ci-ui">الحد الأدنى للخطورة</span>: <span class="ci-ui">معلومات</span>، أو <span class="ci-ui">تحذير</span> (الافتراضي)، أو <span class="ci-ui">خطأ</span>.
-2. عامل تصفية التشغيل: <span class="ci-ui">التشغيل …</span> مع أول ثمانية أحرف من معرّف التشغيل، ويُعيَّن بواسطة <span class="ci-ui">التشخيص</span> في سجل التشغيلات؛ وتزيله ×. يؤدي اختيار تشغيل أيضًا إلى خفض الحد الأدنى للخطورة إلى <span class="ci-ui">معلومات</span>، لتُدرج جميع إدخالات التشغيل. دون اختيار تشغيل: <span class="ci-ui">اختر تشغيلًا أعلاه لعرض تشخيصه فقط.</span>
-3. إدخالات التشخيص، بدءًا بالأحدث، بواقع 25 إدخالًا في كل صفحة: <span class="ci-ui">الوقت</span>، و<span class="ci-ui">الخطورة</span>، و<span class="ci-ui">المشروع</span>، و<span class="ci-ui">المرحلة</span> (مع المكوّن، مثل محلّل)، و<span class="ci-ui">المسار</span> (بالنسبة إلى مجلد المصدر، مع رقم السطر عندما يكون معروفًا)، و<span class="ci-ui">الرسالة</span> (مع <span class="ci-ui">… محاولات</span> عندما تُسجَّل المشكلة نفسها عدة مرات). أسفلها: <span class="ci-ui">… إدخالات</span>.
+1. <span class="ci-ui" data-key="GroupBy_project">المشروع</span> (<span class="ci-ui" data-key="AllProjects">جميع المشاريع</span> أو مشروع واحد) و<span class="ci-ui" data-key="MinimumSeverity">الحد الأدنى للخطورة</span>: <span class="ci-ui" data-key="LogLevel_Information">معلومات</span>، أو <span class="ci-ui" data-key="HfEmbLevelWarning">تحذير</span> (الافتراضي)، أو <span class="ci-ui" data-key="Error">خطأ</span>.
+2. عامل تصفية التشغيل: <span class="ci-ui">التشغيل …</span> مع أول ثمانية أحرف من معرّف التشغيل، ويُعيَّن بواسطة <span class="ci-ui" data-key="Diagnostics">التشخيص</span> في سجل التشغيلات؛ وتزيله ×. يؤدي اختيار تشغيل أيضًا إلى خفض الحد الأدنى للخطورة إلى <span class="ci-ui" data-key="LogLevel_Information">معلومات</span>، لتُدرج جميع إدخالات التشغيل. دون اختيار تشغيل: <span class="ci-ui" data-key="SelectRunHint">اختر تشغيلًا أعلاه لعرض تشخيصه فقط.</span>
+3. إدخالات التشخيص، بدءًا بالأحدث، بواقع 25 إدخالًا في كل صفحة: <span class="ci-ui" data-key="LogsTimeRange">الوقت</span>، و<span class="ci-ui" data-key="Severity">الخطورة</span>، و<span class="ci-ui" data-key="GroupBy_project">المشروع</span>، و<span class="ci-ui" data-key="Stage">المرحلة</span> (مع المكوّن، مثل محلّل)، و<span class="ci-ui" data-key="GxFact_path">المسار</span> (بالنسبة إلى مجلد المصدر، مع رقم السطر عندما يكون معروفًا)، و<span class="ci-ui" data-key="LogsMessage">الرسالة</span> (مع <span class="ci-ui">… محاولات</span> عندما تُسجَّل المشكلة نفسها عدة مرات). أسفلها: <span class="ci-ui">… إدخالات</span>.
 
-في لقطة الشاشة، تخطّى تشغيل eShop ملفات مولَّدة (لقطات نموذج Entity Framework، وكود gRPC)؛ ويُسجَّل ذلك بمستوى *معلومات*. عندما لا توجد إدخالات مطابقة: <span class="ci-ui">لا توجد إدخالات تشخيص تطابق عوامل التصفية.</span>
+في لقطة الشاشة، تخطّى تشغيل eShop ملفات مولَّدة (لقطات نموذج Entity Framework، وكود gRPC)؛ ويُسجَّل ذلك بمستوى *معلومات*. عندما لا توجد إدخالات مطابقة: <span class="ci-ui" data-key="NoDiagnostics">لا توجد إدخالات تشخيص تطابق عوامل التصفية.</span>
 
 المراحل هي `scan` (سرد المجلدات)، و`read`، و`parse`/`analyze`، و`store`، و`corpus`، و`link`، و`embed`، و`plugin`.
 
 ## صفحة التشغيل {#the-run-page}
 
-يفتح <span class="ci-ui">السجل</span> في سجل التشغيلات صفحة تشغيل واحد (العنوان `/indexing/runs/<run id>`). ويعرض مسار التنقل
+يفتح <span class="ci-ui" data-key="RunLog">السجل</span> في سجل التشغيلات صفحة تشغيل واحد (العنوان `/indexing/runs/<run id>`). ويعرض مسار التنقل
 <span class="ci-ui">التشغيل …</span> تحت المشروع.
 
 <Screenshot
@@ -235,50 +235,50 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. الترويسة <span class="ci-ui">تشغيل الفهرسة · …</span>: الحالة ومعرّف التشغيل المختصر (يظهر المعرّف الكامل في تلميح أداة) وسبب بدء التشغيل،
-   و<span class="ci-ui">إعادة بناء كاملة</span> أو <span class="ci-ui">تزايدي</span>، و<span class="ci-ui">أدرجه … في قائمة الانتظار …</span>.
-   الأزرار: <span class="ci-ui">الإحصاءات والجودة</span> (إحصاءات المشروع)، و<span class="ci-ui">إلغاء التشغيل</span>
-   (عندما يكون في قائمة الانتظار أو قيد التنفيذ)، و<span class="ci-ui">إعادة محاولة الملفات الفاشلة</span> (راجع [أدناه](#retry-failed-files)).
+   و<span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span> أو <span class="ci-ui" data-key="Incremental">تزايدي</span>، و<span class="ci-ui">أدرجه … في قائمة الانتظار …</span>.
+   الأزرار: <span class="ci-ui" data-key="ProjectStatistics">الإحصاءات والجودة</span> (إحصاءات المشروع)، و<span class="ci-ui" data-key="CancelRun">إلغاء التشغيل</span>
+   (عندما يكون في قائمة الانتظار أو قيد التنفيذ)، و<span class="ci-ui" data-key="RetryFailedFiles">إعادة محاولة الملفات الفاشلة</span> (راجع [أدناه](#retry-failed-files)).
 2. الأرقام الرئيسية:
-   - <span class="ci-ui">المدة</span>، مع <span class="ci-ui">مدة الانتظار …</span>؛
-   - <span class="ci-ui">الملفات</span>، مع توزيعها إلى ملفات مضافة ومغيّرة ومحذوفة ومعاد تسميتها وغير متغيّرة ومتخطّاة؛
-   - <span class="ci-ui">فشل</span>، مع <span class="ci-ui">… ملفات فيها أخطاء (دون تكرار)</span>؛
-   - <span class="ci-ui">مضمَّن</span>، مع <span class="ci-ui">… تضمينات معلّقة</span>؛
-   - <span class="ci-ui">الإنتاجية</span>: <span class="ci-ui">… ملف/ث</span> و<span class="ci-ui">… تضمين/ث</span>؛
-   - <span class="ci-ui">CPU والذاكرة</span>: استخدام العملية لـ CPU أثناء التشغيل، مع <span class="ci-ui">الذروة … · المقروء …</span>
+   - <span class="ci-ui" data-key="Duration">المدة</span>، مع <span class="ci-ui">مدة الانتظار …</span>؛
+   - <span class="ci-ui" data-key="FileLimitsFiles">الملفات</span>، مع توزيعها إلى ملفات مضافة ومغيّرة ومحذوفة ومعاد تسميتها وغير متغيّرة ومتخطّاة؛
+   - <span class="ci-ui" data-key="ChatToolFailed">فشل</span>، مع <span class="ci-ui">… ملفات فيها أخطاء (دون تكرار)</span>؛
+   - <span class="ci-ui" data-key="Embedded">مضمَّن</span>، مع <span class="ci-ui">… تضمينات معلّقة</span>؛
+   - <span class="ci-ui" data-key="ObsSet_embeddings_throughput">الإنتاجية</span>: <span class="ci-ui">… ملف/ث</span> و<span class="ci-ui">… تضمين/ث</span>؛
+   - <span class="ci-ui" data-key="CpuAndMemory">CPU والذاكرة</span>: استخدام العملية لـ CPU أثناء التشغيل، مع <span class="ci-ui">الذروة … · المقروء …</span>
      (أعلى استهلاك للذاكرة، والبايتات المقروءة من الملفات المتغيّرة). وقت CPU يخص العملية بأكملها، لذا يشمل العمل المتزامن (عمليات البحث
      والمحادثات).
-3. <span class="ci-ui">أزمنة المراحل (ms)</span>: <span class="ci-ui">الوقت المستغرق في كل مرحلة من مراحل المعالجة.</span> —
-   <span class="ci-ui">الفحص</span>، و<span class="ci-ui">قراءة</span>، و<span class="ci-ui">التحليل النحوي وتحليل المحتوى</span>،
-   و<span class="ci-ui">التخزين</span>، و<span class="ci-ui">تحليل المجموعة النصية</span>، و<span class="ci-ui">الربط</span>،
-   و<span class="ci-ui">التضمين</span>. تُجمع أزمنة القراءة والتحليل النحوي والتخزين لجميع الملفات. <span class="ci-ui">لا توجد أزمنة</span>:
-   <span class="ci-ui">سُجّل التشغيل قبل بدء قياس أزمنة المراحل، أو أنه لم ينتهِ بعد.</span>
-4. <span class="ci-ui">النتائج</span>: <span class="ci-ui">الكيانات</span>، و<span class="ci-ui">العلاقات</span>،
-   و<span class="ci-ui">البدء – الانتهاء</span>، و<span class="ci-ui">التشخيص حسب المستوى</span>، و<span class="ci-ui">التشخيص حسب المرحلة</span>،
-   و<span class="ci-ui">الملخص</span> للتشغيل.
+3. <span class="ci-ui" data-key="PhaseTimings">أزمنة المراحل (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">الوقت المستغرق في كل مرحلة من مراحل المعالجة.</span> —
+   <span class="ci-ui" data-key="PhaseScanMs">الفحص</span>، و<span class="ci-ui" data-key="AccessRead">قراءة</span>، و<span class="ci-ui" data-key="PhaseParseMs">التحليل النحوي وتحليل المحتوى</span>،
+   و<span class="ci-ui" data-key="PhaseStoreMs">التخزين</span>، و<span class="ci-ui" data-key="PhaseCorpusMs">تحليل المجموعة النصية</span>، و<span class="ci-ui" data-key="PhaseLinkMs">الربط</span>،
+   و<span class="ci-ui" data-key="PhaseEmbedMs">التضمين</span>. تُجمع أزمنة القراءة والتحليل النحوي والتخزين لجميع الملفات. <span class="ci-ui" data-key="NoTimings">لا توجد أزمنة</span>:
+   <span class="ci-ui" data-key="NoTimingsHint">سُجّل التشغيل قبل بدء قياس أزمنة المراحل، أو أنه لم ينتهِ بعد.</span>
+4. <span class="ci-ui" data-key="Results">النتائج</span>: <span class="ci-ui" data-key="Entities">الكيانات</span>، و<span class="ci-ui" data-key="Edges">العلاقات</span>،
+   و<span class="ci-ui" data-key="StartedFinished">البدء – الانتهاء</span>، و<span class="ci-ui" data-key="DiagnosticsBySeverity">التشخيص حسب المستوى</span>، و<span class="ci-ui" data-key="DiagnosticsByStage">التشخيص حسب المرحلة</span>،
+   و<span class="ci-ui" data-key="DiagRptSummary">الملخص</span> للتشغيل.
 5. [سجل التشغيل](#the-run-log).
 
-أثناء نشاط التشغيل، يعرض قسم <span class="ci-ui">قيد الفهرسة الآن</span> في هذه الصفحة تقدّمه المباشر؛ وبعد انتهائه، يحتفظ قسم
-<span class="ci-ui">مراحل التشغيل</span> بشريط كل مرحلة مع حالتها النهائية، حتى بعد إعادة تشغيل الخادم (إذ تُخزَّن المراحل مع التشغيل؛ أما التشغيل
-المسجَّل قبل أن يبدأ ContextIndex بتخزينها فيعرض كل مرحلة بالحالة <span class="ci-ui">غير مسجّل</span>). ويعرض التشغيل الفاشل الخطأ في مربع أحمر
-بعنوان <span class="ci-ui">خطأ التشغيل</span>.
+أثناء نشاط التشغيل، يعرض قسم <span class="ci-ui" data-key="IndexingNow">قيد الفهرسة الآن</span> في هذه الصفحة تقدّمه المباشر؛ وبعد انتهائه، يحتفظ قسم
+<span class="ci-ui" data-key="IndexingStages">مراحل التشغيل</span> بشريط كل مرحلة مع حالتها النهائية، حتى بعد إعادة تشغيل الخادم (إذ تُخزَّن المراحل مع التشغيل؛ أما التشغيل
+المسجَّل قبل أن يبدأ ContextIndex بتخزينها فيعرض كل مرحلة بالحالة <span class="ci-ui" data-key="StageState_not-recorded">غير مسجّل</span>). ويعرض التشغيل الفاشل الخطأ في مربع أحمر
+بعنوان <span class="ci-ui" data-key="RunError">خطأ التشغيل</span>.
 
 ### المراحل والعمّال والإيقاف المؤقت والاستئناف {#stages-workers-pause}
 
-أثناء عمل التشغيل، يعرض القسم <span class="ci-ui">قيد الفهرسة الآن</span> في صفحة التشغيل شريطًا واحدًا للتشغيل كله
-(<span class="ci-ui">التشغيل كاملًا</span>، مع الوقت المتبقي المقدَّر)، وشريطًا لكل مرحلة بترتيبها في سلسلة المراحل (المسح، والقراءة والتحليل، وكتابة
+أثناء عمل التشغيل، يعرض القسم <span class="ci-ui" data-key="IndexingNow">قيد الفهرسة الآن</span> في صفحة التشغيل شريطًا واحدًا للتشغيل كله
+(<span class="ci-ui" data-key="OverallProgress">التشغيل كاملًا</span>، مع الوقت المتبقي المقدَّر)، وشريطًا لكل مرحلة بترتيبها في سلسلة المراحل (المسح، والقراءة والتحليل، وكتابة
 المستندات، وتحليل الكود البرمجي، والربط، والتضمين، وفهرس المتجهات) مع حالتها وأعدادها وإنتاجيتها وتقديرها، وتحت كل مرحلة شريطًا لكل عامل (كل عامل
-تحليل مع الملف الذي يقرؤه، وكل جلسة تضمين مع جهازها ودفعتها). ولكل مرحلة شريطها منذ بدء التشغيل: قبل أن تبدأ (<span class="ci-ui">لم يبدأ</span>)،
-وأثناء عملها، وبعد انتهائها (<span class="ci-ui">اكتمل</span> مع علامة صح والمدة التي استغرقتها، أو <span class="ci-ui">تم تخطيه</span> حين لا يحتاج
-إليها التشغيل، أو <span class="ci-ui">فشل</span>، أو <span class="ci-ui">توقّف</span> حين يُلغى التشغيل أو يُوقف مؤقتًا). فلا يظهر أي شريط ولا يختفي
+تحليل مع الملف الذي يقرؤه، وكل جلسة تضمين مع جهازها ودفعتها). ولكل مرحلة شريطها منذ بدء التشغيل: قبل أن تبدأ (<span class="ci-ui" data-key="StageState_pending">لم يبدأ</span>)،
+وأثناء عملها، وبعد انتهائها (<span class="ci-ui" data-key="StageState_done">اكتمل</span> مع علامة صح والمدة التي استغرقتها، أو <span class="ci-ui" data-key="StageState_skipped">تم تخطيه</span> حين لا يحتاج
+إليها التشغيل، أو <span class="ci-ui" data-key="ChatToolFailed">فشل</span>، أو <span class="ci-ui" data-key="StageState_stopped">توقّف</span> حين يُلغى التشغيل أو يُوقف مؤقتًا). فلا يظهر أي شريط ولا يختفي
 أثناء عمل التشغيل، وتحافظ البطاقة على حجمها. تتداخل المراحل فيما بينها: فالتضمين يعمل بينما لا تزال الملفات قيد التخزين. وتعرض صفحة الفهرسة وصفحة
-المشروع الأشرطة نفسها من دون العمّال، وتُبقيها بعد انتهاء التشغيل: صفحة الفهرسة تحت <span class="ci-ui">انتهت مؤخرًا</span>،
-وصفحة المشروع وصفحة إحصاءاته تحت <span class="ci-ui">آخر تشغيل</span>، حتى بعد إعادة تشغيل الخادم. ويبقى القسم <span class="ci-ui">انتهت مؤخرًا</span>
+المشروع الأشرطة نفسها من دون العمّال، وتُبقيها بعد انتهاء التشغيل: صفحة الفهرسة تحت <span class="ci-ui" data-key="RecentlyFinishedRuns">انتهت مؤخرًا</span>،
+وصفحة المشروع وصفحة إحصاءاته تحت <span class="ci-ui" data-key="LastRun">آخر تشغيل</span>، حتى بعد إعادة تشغيل الخادم. ويبقى القسم <span class="ci-ui" data-key="RecentlyFinishedRuns">انتهت مؤخرًا</span>
 مطويًّا حتى تفتحه (وتتذكر الصفحة اختيارك في هذا المتصفح): ويعرض آخر تشغيل لكل مشروع لا تجري فهرسته الآن في صف واحد مضغوط (النتيجة، والمشروع،
-ووقت الانتهاء، والمدة، والملفات، والتضمينات، والأخطاء، والزر <span class="ci-ui">التفاصيل</span> لفتح صفحة التشغيل)، الأحدث أولًا بحد خمسة صفوف،
-والبقية خلف <span class="ci-ui">عرض المزيد</span>؛ ويعرض السهم في بداية الصف أشرطة مراحل ذلك التشغيل.
+ووقت الانتهاء، والمدة، والملفات، والتضمينات، والأخطاء، والزر <span class="ci-ui" data-key="Details">التفاصيل</span> لفتح صفحة التشغيل)، الأحدث أولًا بحد خمسة صفوف،
+والبقية خلف <span class="ci-ui" data-key="NtfLoadMore">عرض المزيد</span>؛ ويعرض السهم في بداية الصف أشرطة مراحل ذلك التشغيل.
 
-يوقف الزر <span class="ci-ui">إيقاف مؤقت</span> تشغيلًا جاريًا أو في قائمة الانتظار بعد كتابة العمل الجاري، فتصبح حالته
-<span class="ci-ui">متوقف مؤقتًا</span>. ويواصل الزر <span class="ci-ui">استئناف</span> التشغيل نفسه دون إعادة العمل المنجَز. التفاصيل
+يوقف الزر <span class="ci-ui" data-key="MonPause">إيقاف مؤقت</span> تشغيلًا جاريًا أو في قائمة الانتظار بعد كتابة العمل الجاري، فتصبح حالته
+<span class="ci-ui" data-key="AiPaused">متوقف مؤقتًا</span>. ويواصل الزر <span class="ci-ui" data-key="AiResume">استئناف</span> التشغيل نفسه دون إعادة العمل المنجَز. التفاصيل
 والإعدادات وما يحدث بعد التعطّل المفاجئ: [أداء الفهرسة](../administration/indexing-performance#pause-resume).
 
 ### سجل التشغيل {#the-run-log}
@@ -297,39 +297,39 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">سجل التشغيل</span>: <span class="ci-ui">سجل زمني: دورة الحياة وأزمنة المراحل (تصحيح)، والإضافة إلى قائمة الانتظار/البدء/الانتهاء (معلومات)، والتشخيص لكل ملف (تحذير/خطأ).</span>
+<span class="ci-ui" data-key="RunLogTitle">سجل التشغيل</span>: <span class="ci-ui" data-key="RunLogHint">سجل زمني: دورة الحياة وأزمنة المراحل (تصحيح)، والإضافة إلى قائمة الانتظار/البدء/الانتهاء (معلومات)، والتشخيص لكل ملف (تحذير/خطأ).</span>
 
-1. يُنزّل <span class="ci-ui">تصدير JSON</span> و<span class="ci-ui">تصدير CSV</span> السجل وفق عوامل التصفية الحالية (بحد أقصى
+1. يُنزّل <span class="ci-ui" data-key="ExportJson">تصدير JSON</span> و<span class="ci-ui" data-key="ExportCsv">تصدير CSV</span> السجل وفق عوامل التصفية الحالية (بحد أقصى
    20,000 إدخال). لا تتضمن الملفات المصدّرة أي مسارات مطلقة على الخادم.
-2. <span class="ci-ui">الحد الأدنى للمستوى</span>: <span class="ci-ui">تصحيح</span> (كل شيء، وهو الافتراضي)، أو <span class="ci-ui">معلومات</span>،
-   أو <span class="ci-ui">تحذير</span>، أو <span class="ci-ui">خطأ</span>.
-3. <span class="ci-ui">المرحلة</span>: <span class="ci-ui">جميع المراحل</span>، و`run`، و`scan`، و`read`، و`parse`، و`analyze`، و`store`،
+2. <span class="ci-ui" data-key="MinimumLevel">الحد الأدنى للمستوى</span>: <span class="ci-ui" data-key="LogLevel_Debug">تصحيح</span> (كل شيء، وهو الافتراضي)، أو <span class="ci-ui" data-key="LogLevel_Information">معلومات</span>،
+   أو <span class="ci-ui" data-key="HfEmbLevelWarning">تحذير</span>، أو <span class="ci-ui" data-key="Error">خطأ</span>.
+3. <span class="ci-ui" data-key="Stage">المرحلة</span>: <span class="ci-ui" data-key="AllStages">جميع المراحل</span>، و`run`، و`scan`، و`read`، و`parse`، و`analyze`، و`store`،
    و`corpus`، و`link`، و`embed`، و`plugin`، وأي مرحلة أخرى سجّلها التشغيل.
-4. <span class="ci-ui">مسار الملف يحتوي على</span>.
-5. <span class="ci-ui">البحث في النص</span> (<span class="ci-ui">الرسالة أو المسار</span>).
-6. <span class="ci-ui">الترتيب</span>: <span class="ci-ui">الأقدم أولًا</span> أو <span class="ci-ui">الأحدث أولًا</span>.
-7. إدخال: <span class="ci-ui">الوقت</span> (بدقة المللي ثانية)، و<span class="ci-ui">المستوى</span>، و<span class="ci-ui">المرحلة</span>،
-   و<span class="ci-ui">المسار</span>، و<span class="ci-ui">الرسالة</span>.
+4. <span class="ci-ui" data-key="FileContains">مسار الملف يحتوي على</span>.
+5. <span class="ci-ui" data-key="LogsText">البحث في النص</span> (<span class="ci-ui" data-key="SearchLogPlaceholder">الرسالة أو المسار</span>).
+6. <span class="ci-ui" data-key="Order">الترتيب</span>: <span class="ci-ui" data-key="OldestFirst">الأقدم أولًا</span> أو <span class="ci-ui" data-key="NewestFirst">الأحدث أولًا</span>.
+7. إدخال: <span class="ci-ui" data-key="LogsTimeRange">الوقت</span> (بدقة المللي ثانية)، و<span class="ci-ui" data-key="Level">المستوى</span>، و<span class="ci-ui" data-key="Stage">المرحلة</span>،
+   و<span class="ci-ui" data-key="GxFact_path">المسار</span>، و<span class="ci-ui" data-key="LogsMessage">الرسالة</span>.
 
-تُطبّق عوامل تصفية الملف والنص باستخدام <span class="ci-ui">تطبيق عوامل التصفية</span>، أما العوامل الأخرى فتُطبّق فورًا. يعرض السجل 100 إدخال في كل صفحة؛
+تُطبّق عوامل تصفية الملف والنص باستخدام <span class="ci-ui" data-key="ApplyFilters">تطبيق عوامل التصفية</span>، أما العوامل الأخرى فتُطبّق فورًا. يعرض السجل 100 إدخال في كل صفحة؛
 ويظهر أسفله: <span class="ci-ui">… إدخالات</span>. تُخفى المسارات المطلقة عن المستخدمين الذين يمكنهم قراءة المشروع دون إدارته:
-<span class="ci-ui">المسارات على الخادم مخفية لأنك لا تستطيع إدارة هذا المشروع.</span>
+<span class="ci-ui" data-key="LogPathsRedacted">المسارات على الخادم مخفية لأنك لا تستطيع إدارة هذا المشروع.</span>
 
 ### إعادة محاولة الملفات الفاشلة {#retry-failed-files}
 
-يظهر <span class="ci-ui">إعادة محاولة الملفات الفاشلة</span> في التشغيل المكتمل الذي يحتوي على ملفات فاشلة، للمستخدمين الذين يمكنهم إدارة المشروع.
+يظهر <span class="ci-ui" data-key="RetryFailedFiles">إعادة محاولة الملفات الفاشلة</span> في التشغيل المكتمل الذي يحتوي على ملفات فاشلة، للمستخدمين الذين يمكنهم إدارة المشروع.
 ويطلب التأكيد بالنص <span class="ci-ui">هل تريد إدراج تشغيل تزايدي لهذا المشروع في قائمة الانتظار؟ ستُعاد محاولة الملفات التي تعذّرت قراءتها أو تخزينها (فشل منها … في هذا التشغيل)، أما الملفات التي أبلغ المحلِّل فيها عن أخطاء فلا يُعاد تحليلها إلا عند تغيّرها أو عند إعادة بناء كاملة.</span> ثم يعرض
-<span class="ci-ui">أُضيفت إعادة المحاولة إلى قائمة الانتظار</span>: <span class="ci-ui">تُعاد محاولة … ملفات تعذّرت قراءتها أو تخزينها؛ وأبلغ المحلِّل عن أخطاء في … ملفات.</span>
-مع الرابط <span class="ci-ui">فتح التشغيل المنتظر</span>.
+<span class="ci-ui" data-key="RetryQueuedTitle">أُضيفت إعادة المحاولة إلى قائمة الانتظار</span>: <span class="ci-ui">تُعاد محاولة … ملفات تعذّرت قراءتها أو تخزينها؛ وأبلغ المحلِّل عن أخطاء في … ملفات.</span>
+مع الرابط <span class="ci-ui" data-key="OpenQueuedRun">فتح التشغيل المنتظر</span>.
 
 ## الرسائل {#messages}
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">لا يمكنك إدارة هذا المشروع.</span> | محاولة استخدام الفهرسة الآن أو الإلغاء أو إعادة المحاولة لمشروع لا يمكنك سوى قراءته. | اطلب ذلك من أحد مشرفي المشروع أو أحد المسؤولين. |
-| <span class="ci-msg">لم يعد التشغيل قيد التنفيذ أو في قائمة الانتظار.</span> | انتهى التشغيل قبل وصول طلب الإلغاء. | لا يلزم اتخاذ أي إجراء. |
-| <span class="ci-ui">لم يُعثر على التشغيل</span> — <span class="ci-ui">التشغيل غير موجود (أو لم يعد موجودًا) أو ينتمي إلى مشروع لا يمكنك قراءته.</span> | رابط قديم (حُذف التشغيل مع سجله) أو مشروع ليس لديك وصول إليه. | يعيدك <span class="ci-ui">مهام الفهرسة</span> إلى القائمة. |
-| <span class="ci-msg">تعذّر تحميل التشغيل.</span> | تعذّرت قراءة قاعدة البيانات. | أعد المحاولة؛ وافحص سجل الخادم. |
+| <span class="ci-msg" data-key="CannotManageProject">لا يمكنك إدارة هذا المشروع.</span> | محاولة استخدام الفهرسة الآن أو الإلغاء أو إعادة المحاولة لمشروع لا يمكنك سوى قراءته. | اطلب ذلك من أحد مشرفي المشروع أو أحد المسؤولين. |
+| <span class="ci-msg" data-key="RunNotCancellable">لم يعد التشغيل قيد التنفيذ أو في قائمة الانتظار.</span> | انتهى التشغيل قبل وصول طلب الإلغاء. | لا يلزم اتخاذ أي إجراء. |
+| <span class="ci-ui" data-key="RunNotFound">لم يُعثر على التشغيل</span> — <span class="ci-ui" data-key="RunNotFoundHint">التشغيل غير موجود (أو لم يعد موجودًا) أو ينتمي إلى مشروع لا يمكنك قراءته.</span> | رابط قديم (حُذف التشغيل مع سجله) أو مشروع ليس لديك وصول إليه. | يعيدك <span class="ci-ui" data-key="NavIndexingJobs">مهام الفهرسة</span> إلى القائمة. |
+| <span class="ci-msg" data-key="RunLoadFailed">تعذّر تحميل التشغيل.</span> | تعذّرت قراءة قاعدة البيانات. | أعد المحاولة؛ وافحص سجل الخادم. |
 | *The project has no enabled source folders.* (تحذير، المرحلة `scan`) | جميع مجلدات المشروع معطَّلة أو مُزالة. | أضف مجلدًا أو فعّله من صفحة المشروع. |
 | *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (خطأ التشغيل) | مجلدان في المشروع يمثلان شجرتَي عمل أو فرعين مختلفين لمستودع واحد. | احتفظ بأحدهما، أو ضعهما في مشروعين منفصلين. |
 
@@ -344,11 +344,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 - **هل تغييري موجود في الفهرس؟** ابحث عن أحدث تشغيل للمشروع في السجل؛ عندما تكون حالته *ناجح* ويكون وقت *في قائمة الانتظار*
   بعد إيداع التغيير (commit)، يكون التغيير قد فُهرس.
-- **لماذا يوجد ملف مفقود؟** أدخل جزءًا من مساره في <span class="ci-ui">مسار الملف يحتوي على</span>، وطبّق التصفية، وافتح سجل التشغيل:
+- **لماذا يوجد ملف مفقود؟** أدخل جزءًا من مساره في <span class="ci-ui" data-key="FileContains">مسار الملف يحتوي على</span>، وطبّق التصفية، وافتح سجل التشغيل:
   يوضّح الإدخال ما إذا كان الملف قد جرى تخطيه (مثلًا لأنه كود مولَّد) أو فشلت معالجته.
 - **التشغيل بطيء.** افتح صفحة التشغيل: توضّح أزمنة المراحل ما إذا كانت القراءة أو التحليل أو التضمين تستغرق الوقت. يستحوذ التضمين
   على معظم الوقت بعد تغيير نموذج التضمين؛ ويساعد استخدام نموذج أسرع أو GPU (راجع [النماذج والتضمينات](./models-and-embeddings)).
-- **تقرير عن حادثة.** صفِّ السجل حسب الحالة <span class="ci-ui">فاشل</span> وصدِّر سجل التشغيل بصيغة CSV.
+- **تقرير عن حادثة.** صفِّ السجل حسب الحالة <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span> وصدِّر سجل التشغيل بصيغة CSV.
 
 ## صفحات ذات صلة {#related-pages}
 

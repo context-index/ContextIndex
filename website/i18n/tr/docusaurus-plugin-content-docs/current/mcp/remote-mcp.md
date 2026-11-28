@@ -11,7 +11,7 @@ projeleriyle sınırlanır. Bu sayfa, çağrıyı yapanların kimliklerini nası
 
 | | |
 |---|---|
-| Adres | `<base URL>/mcp`, örneğin `https://contextindex.example.org/mcp`. [Entegrasyonlar ve MCP](./connect-a-client.md#remote-http-tab) sayfasındaki <span class="ci-ui">Uç nokta</span> sizin adresinizi gösterir. |
+| Adres | `<base URL>/mcp`, örneğin `https://contextindex.example.org/mcp`. [Entegrasyonlar ve MCP](./connect-a-client.md#remote-http-tab) sayfasındaki <span class="ci-ui" data-key="Endpoint">Uç nokta</span> sizin adresinizi gösterir. |
 | Yöntemler | Yalnızca `POST` (durumsuz; `GET` ve `DELETE` isteklerine `405` yanıtı verilir) |
 | İstek üst bilgileri | `Content-Type: application/json`, `Accept: application/json, text/event-stream` ve kimlik bilgileri |
 | Yanıt | İstek başına bir `message` olayı içeren `text/event-stream` |
@@ -40,7 +40,7 @@ araçlarının** kullanıcının yönetebildiği projelerde işlem yapmasına iz
 ### API anahtarları {#api-keys}
 
 API anahtarları, ajanlar için en basit kimlik bilgisidir. Her kullanıcı kendi anahtarlarını
-[API Erişimi](../user-guide/api-access.mdx) sayfasında (yan gezinme menüsünde <span class="ci-ui">Geliştiriciler</span> → <span class="ci-ui">API Erişimi</span>)
+[API Erişimi](../user-guide/api-access.mdx) sayfasında (yan gezinme menüsünde <span class="ci-ui" data-key="NavDevelopers">Geliştiriciler</span> → <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span>)
 veya bir tarayıcı oturumundan `POST /api/v1/account/api-keys` ile oluşturur.
 
 | Özellik | Kural |
@@ -115,36 +115,36 @@ açmasını sağlar ve token'larını kendileri yeniler. Hiçbir anahtar elle ko
 
 | Kapsam | Onay sayfasındaki gösterimi | Anlamı |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">projelerinizin bilgisinde arama yapma ve okuma</span> | Okuma kapsamıdır. İstemci istemese de her zaman verilir. Her token için gereklidir. |
-| `mcp:write` | <span class="ci-ui">yönettiğiniz projelerdeki verileri eklenti MCP araçlarıyla değiştirme</span> | Yalnızca istendiğinde ve onaylandığında. Yalnızca `/mcp` üzerinde, veri değiştiren eklenti MCP araçları için; HTTP API salt okunur kalır. |
-| `openid` | <span class="ci-ui">kimliğinizi doğrulama</span> | OpenID Connect ile oturum açma |
-| `profile` | <span class="ci-ui">kullanıcı adınız</span> | Kimlik token'ındaki kullanıcı adı |
-| `offline_access` | <span class="ci-ui">iptal edilene kadar bağlı kalma (yenileme token'ları)</span> | Bir yenileme token'ı verir |
+| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">projelerinizin bilgisinde arama yapma ve okuma</span> | Okuma kapsamıdır. İstemci istemese de her zaman verilir. Her token için gereklidir. |
+| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">yönettiğiniz projelerdeki verileri eklenti MCP araçlarıyla değiştirme</span> | Yalnızca istendiğinde ve onaylandığında. Yalnızca `/mcp` üzerinde, veri değiştiren eklenti MCP araçları için; HTTP API salt okunur kalır. |
+| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">kimliğinizi doğrulama</span> | OpenID Connect ile oturum açma |
+| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">kullanıcı adınız</span> | Kimlik token'ındaki kullanıcı adı |
+| `offline_access` | <span class="ci-ui" data-key="OAuthScopeOffline">iptal edilene kadar bağlı kalma (yenileme token'ları)</span> | Bir yenileme token'ı verir |
 
 İstenen diğer kapsamlar yok sayılır. `mcp:write` var olmadan önce kaydedilen istemciler de onu isteyebilir: ContextIndex başlatılırken kapsamı her istemciye
 ekler (`oauth.client-updated` olarak kaydedilir); kararı yine kullanıcı onay sayfasında verir.
 
 #### Onay sayfası {#consent}
 
-Oturum açtıktan sonra kullanıcı <span class="ci-ui">Uygulamayı yetkilendir</span> sayfasını görür:
+Oturum açtıktan sonra kullanıcı <span class="ci-ui" data-key="OAuthConsentTitle">Uygulamayı yetkilendir</span> sayfasını görür:
 
 - <span class="ci-ui">&lt;client name&gt;, ContextIndex'e &lt;user&gt; olarak erişim istiyor.</span>
 - <span class="ci-ui">İstemci kimliği &lt;id&gt;; &lt;address&gt; adresine geri yönlendirileceksiniz.</span>: adresin
   aracınıza ait olduğunu kontrol edin (yerel bir ajan için `http://127.0.0.1:…` veya `http://localhost:…`).
-- Kendini kaydeden istemciler için bir uyarı: <span class="ci-ui">Bu uygulama kendini kaydetti ve bir yönetici tarafından incelenmedi.
+- Kendini kaydeden istemciler için bir uyarı: <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Bu uygulama kendini kaydetti ve bir yönetici tarafından incelenmedi.
   Yalnızca bu oturum açma işlemini kendiniz başlattıysanız devam edin.</span>
 - İstenen kapsamlar ve anlamları (yukarıdaki tablo).
-- <span class="ci-ui">Erişim salt okunurdur: uygulama erişebildiğiniz projelerde arama yapabilir ve bunları okuyabilir, ancak hiçbir zaman
+- <span class="ci-ui" data-key="OAuthConsentReadOnly">Erişim salt okunurdur: uygulama erişebildiğiniz projelerde arama yapabilir ve bunları okuyabilir, ancak hiçbir zaman
   veri değiştiremez veya ContextIndex'i yönetemez. Erişim, parolanızı değiştirdiğinizde veya bir yönetici uygulamayı kaldırdığında sona erer.</span>
-  İstemci `mcp:write` istediğinde bunun yerine bir uyarı gösterilir: <span class="ci-ui">Uygulama veri değiştirmeyi de istiyor: eklentilerin
+  İstemci `mcp:write` istediğinde bunun yerine bir uyarı gösterilir: <span class="ci-ui" data-key="OAuthConsentMcpWrite">Uygulama veri değiştirmeyi de istiyor: eklentilerin
   MCP araçları, yönetebildiğiniz projelerde sizin adınıza içerik oluşturabilir, değiştirebilir veya silebilir. Her çağrı denetim günlüğüne
   kaydedilir. Yalnızca güvendiğiniz uygulamaları onaylayın.</span>
-- <span class="ci-ui">Reddet</span> ve <span class="ci-ui">Salt okunur erişime izin ver</span> (`mcp:write` ile: <span class="ci-ui">Erişime izin ver</span>) düğmeleri.
+- <span class="ci-ui" data-key="OAuthConsentDeny">Reddet</span> ve <span class="ci-ui" data-key="OAuthConsentApprove">Salt okunur erişime izin ver</span> (`mcp:write` ile: <span class="ci-ui" data-key="OAuthConsentApproveWrite">Erişime izin ver</span>) düğmeleri.
 
 Karar, kullanıcı ve istemci başına hatırlanır: istemci yeniden istemediği (`prompt=consent`) veya kendini kaydetmediği sürece
-aynı istemcinin bir sonraki oturum açmasında sayfa atlanır (kendini kaydeden istemciler her zaman onay ister). <span class="ci-ui">Reddet</span>,
+aynı istemcinin bir sonraki oturum açmasında sayfa atlanır (kendini kaydeden istemciler her zaman onay ister). <span class="ci-ui" data-key="OAuthConsentDeny">Reddet</span>,
 istemciye `access_denied` OAuth hatasını döndürür. İstek hatalıysa veya istemci bilinmiyorsa sayfada
-<span class="ci-msg">Bu yetkilendirme isteği geçersiz veya uygulama kayıtlı değil.</span> gösterilir.
+<span class="ci-msg" data-key="OAuthConsentInvalid">Bu yetkilendirme isteği geçersiz veya uygulama kayıtlı değil.</span> gösterilir.
 
 Karar, onaylanan kapsamlar için geçerlidir: bir istemci henüz onaylanmamış bir kapsam isterse (örneğin `mcp:write`), sayfa yeniden
 gösterilir.
@@ -161,7 +161,7 @@ gösterilir.
   `/mcp` üzerinde ve [HTTP API](../http-api/authentication.md) okuma uç noktalarında çalışırlar; hiçbir zaman proje yönetimi veya sistem yönetimi uç noktalarında çalışmazlar.
 - Her istek kullanıcıyı yeniden kontrol eder. **Hesabın devre dışı bırakılması, kilitlenmesi veya silinmesi, parola değişikliği ya da rol değişikliği**,
   kullanıcının tüm token'larını ve yenileme token'larını aynı anda geçersiz kılar (token, hesabın güvenlik damgasının parmak izini taşır).
-- <span class="ci-ui">OAuth istemcileri</span> altında **istemcinin silinmesi**, onaylarını ve tüm token'larını iptal eder.
+- <span class="ci-ui" data-key="OAuthClients">OAuth istemcileri</span> altında **istemcinin silinmesi**, onaylarını ve tüm token'larını iptal eder.
 - İstemciler, kendi token'larını `/connect/revoke` adresinde iptal edebilir.
 - Token'lar, ContextIndex'in bir kez oluşturup `<data directory>/keys/oauth-*.key` konumunda ASP.NET Core Data Protection ile
   şifrelenmiş olarak sakladığı RSA anahtarlarıyla imzalanır ve şifrelenir. Sistem sorumluları bunun yerine PKCS#12 sertifikaları
@@ -169,7 +169,7 @@ gösterilir.
 
 #### Kayıtlı istemciler {#registered-clients}
 
-Bir yönetici, OAuth istemcilerini <span class="ci-ui">Geliştiriciler</span> → <span class="ci-ui">OAuth istemcileri</span> altında
+Bir yönetici, OAuth istemcilerini <span class="ci-ui" data-key="NavDevelopers">Geliştiriciler</span> → <span class="ci-ui" data-key="OAuthClients">OAuth istemcileri</span> altında
 (`/admin/oauth-clients`, bkz. [OAuth istemcileri](../administration/oauth-clients.mdx)) veya `POST /api/v1/admin/oauth-clients` ile kaydeder.
 İstemciler **genel istemcidir** (gizli bilgi yoktur), PKCE kullanmalıdır ve yalnızca yetkilendirme kodu ve yenileme token'ı izin türlerini kullanabilir.
 
@@ -237,7 +237,7 @@ Her iki aktarımda da her araç çağrısı, [MCP analizi](../user-guide/mcp-ana
 bilgisinden belirlenir: kullanıcı kimliği, API anahtarı **kimliği**, OAuth istemci kimliği ve kimlik doğrulama yöntemi.
 **Bağımsız değişkenler ve sonuçlar hiçbir zaman saklanmaz.**
 
-İstemcinin kendisi hakkında bildirdiği `clientInfo` adı, <span class="ci-ui">MCP istemci etiketlerini sakla</span> açıkken güvenilmeyen
+İstemcinin kendisi hakkında bildirdiği `clientInfo` adı, <span class="ci-ui" data-key="StoreMcpClientLabels">MCP istemci etiketlerini sakla</span> açıkken güvenilmeyen
 bir etiket olarak tutulur (İzleme ayarları; yazdırılabilir ASCII, en fazla 64 karakter). Reddedilen MCP isteklerinin (401/403) sayısı
 15 dakika içinde en az 20 olduğunda bir uyarı bildirimi oluşturulur (`mcpAuthFailureWarningCount`).
 

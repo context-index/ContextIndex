@@ -21,8 +21,8 @@ belgesinden oluşturulan, bu sitedeki [API başvurusu](./http-api/reference) ve 
 ## Etkileşimli başvuru: /api/docs {#the-interactive-reference-apidocs}
 
 Tarayıcıda **`http(s)://<your host>/api/docs`** adresini açın; örneğin yerel bir kurulumda `http://127.0.0.1:5184/api/docs`. Web
-arayüzünde, yan gezinme menüsündeki <span class="ci-ui">API belgeleri</span> öğesi ve
-<span class="ci-ui">Geliştiriciler</span> sayfasındaki aynı adlı düğme, bu başvuruyu yeni bir sekmede açar.
+arayüzünde, yan gezinme menüsündeki <span class="ci-ui" data-key="NavApiDocs">API belgeleri</span> öğesi ve
+<span class="ci-ui" data-key="NavDevelopers">Geliştiriciler</span> sayfasındaki aynı adlı düğme, bu başvuruyu yeni bir sekmede açar.
 
 | Özellik | Davranış |
 |---|---|
@@ -60,7 +60,7 @@ aynı servis mesajlarını çevrilmiş olarak gösterir.
 | Erişim | Kimliği doğrulanmış her çağıran: tarayıcı oturumu, API anahtarı veya OAuth erişim token'ı. Anonim istekler `401` yanıtı alır. |
 | Kapsam | Yalnızca `/api/v1` altındaki HTTP API. `/account` ve `/culture` altındaki tarayıcı formu uç noktaları, `/mcp` MCP uç noktası ve `/connect` altındaki OAuth uç noktaları bunun parçası değildir. |
 
-<span class="ci-ui">Geliştiriciler</span> sayfasındaki <span class="ci-ui">OpenAPI (JSON)</span> düğmesi, belgeyi tarayıcıda açar. Bir istemci
+<span class="ci-ui" data-key="NavDevelopers">Geliştiriciler</span> sayfasındaki <span class="ci-ui">OpenAPI (JSON)</span> düğmesi, belgeyi tarayıcıda açar. Bir istemci
 üreticisi için belgeyi indirin:
 
 ```bash
@@ -137,7 +137,7 @@ Tüm varsayılanlar ve maksimumlar: [Sürümleme ve sınırlar](./versioning.md#
 ## Örnekler {#examples}
 
 Örneklerde, `CONTEXTINDEX_KEY` ortam değişkeninde bir API anahtarı ve `http://127.0.0.1:5184` adresinde yerel bir kurulum kullanılır.
-Anahtarı web arayüzündeki <span class="ci-ui">API Erişimi</span> altında oluşturun (bkz. [API Erişimi](../user-guide/api-access.mdx)); gizli değer
+Anahtarı web arayüzündeki <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> altında oluşturun (bkz. [API Erişimi](../user-guide/api-access.mdx)); gizli değer
 bir kez gösterilir.
 
 ### Arama {#example-search}

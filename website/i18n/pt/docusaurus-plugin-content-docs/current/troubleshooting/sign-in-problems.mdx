@@ -26,15 +26,15 @@ A página de início de sessão é `/account/login`. Todas as páginas da interf
 />
 
 1. A mensagem da última tentativa (consulte [as mensagens](#the-messages)).
-2. <span class="ci-ui">Nome de utilizador</span>: até 64 caracteres. Não é o nome a apresentar nem o endereço de e-mail.
-3. <span class="ci-ui">Palavra-passe</span>: até 256 caracteres.
-4. <span class="ci-ui">Iniciar sessão</span>.
+2. <span class="ci-ui" data-key="NtfSmtpUser">Nome de utilizador</span>: até 64 caracteres. Não é o nome a apresentar nem o endereço de e-mail.
+3. <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span>: até 256 caracteres.
+4. <span class="ci-ui" data-key="MailLinkButton">Iniciar sessão</span>.
 5. O botão de início de sessão da empresa. Só é apresentado quando o início de sessão único está configurado; o texto é definido pelo administrador
    (`ContextIndex:Oidc:DisplayName`, predefinição <span class="ci-ui">Início de sessão da empresa</span>).
 
-A imagem mostra a página sem os elementos opcionais. Consoante o servidor, também apresenta <span class="ci-ui">Iniciar sessão com uma
-chave de acesso</span>, <span class="ci-ui">Esqueceu-se da palavra-passe?</span>, <span class="ci-ui">Usar um código de recuperação</span> (sempre) e
-<span class="ci-ui">Enviar-me uma ligação de início de sessão por e-mail</span>; cada um é explicado em [Início de sessão e segurança da
+A imagem mostra a página sem os elementos opcionais. Consoante o servidor, também apresenta <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sessão com uma
+chave de acesso</span>, <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span> (sempre) e
+<span class="ci-ui" data-key="SignInLinkOffer">Enviar-me uma ligação de início de sessão por e-mail</span>; cada um é explicado em [Início de sessão e segurança da
 conta](../user-guide/signing-in#the-sign-in-page). Não existe a opção *Lembrar-me*: a sessão mantém-se até terminar sessão, fechar o navegador
 ou ficar inativo durante 8 horas. (A opção *Memorizar este dispositivo* no segundo passo apenas dispensa o segundo fator.)
 
@@ -42,14 +42,14 @@ ou ficar inativo durante 8 horas. (A opção *Memorizar este dispositivo* no seg
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">Nome de utilizador ou palavra-passe inválidos.</span> | A palavra-passe está errada, **ou** o nome de utilizador não existe, **ou** a conta está desativada. Por segurança, as três situações apresentam a mesma mensagem. | Verifique o nome de utilizador (não o nome a apresentar) e a disposição do teclado. Um administrador pode ver em **Utilizadores e acesso** se a conta existe e está com o estado <span class="ci-ui">Ativo</span> ou <span class="ci-ui">Desativado</span>. |
-| <span class="ci-msg">A conta está temporariamente bloqueada após demasiadas tentativas falhadas.</span> | 5 palavras-passe erradas consecutivas: a conta fica bloqueada durante 15 minutos. Durante o bloqueio, mesmo a palavra-passe correta apresenta esta mensagem. | Aguarde 15 minutos ou peça a um administrador para [a desbloquear](#locked-out). |
-| <span class="ci-msg">O início de sessão externo falhou ou não é permitido.</span> | O início de sessão da empresa falhou ou foi recusado. | Consulte [Início de sessão da empresa (OIDC)](#company-sign-in-oidc). |
-| <span class="ci-msg">O início de sessão demorou demasiado. Inicie sessão novamente.</span> | O segundo passo ([verificação em dois passos](#two-step-verification)) não foi concluído no prazo de 10 minutos ou o servidor reiniciou entretanto. | Inicie sessão novamente. |
-| <span class="ci-msg">Demasiados códigos errados. Aguarde 15 minutos e inicie sessão novamente.</span> | 5 códigos errados ou verificações de chave de acesso falhadas no segundo passo em 15 minutos. | Aguarde 15 minutos; verifique o relógio do telemóvel no caso dos códigos da aplicação de autenticação; ou use um código de recuperação. |
-| Uma página de erro *Ocorreu um erro* com <span class="ci-ui">Ocorreu um erro inesperado.</span> e um identificador do pedido, logo após selecionar Iniciar sessão | Demasiadas tentativas a partir do seu endereço (HTTP 429), ou o formulário era demasiado antigo (o respetivo token de segurança expirou, HTTP 400). | Aguarde até 5 minutos; volte a carregar a página de início de sessão antes de tentar novamente. Consulte [Demasiadas tentativas](#too-many-attempts). |
+| <span class="ci-msg" data-key="LoginInvalid">Nome de utilizador ou palavra-passe inválidos.</span> | A palavra-passe está errada, **ou** o nome de utilizador não existe, **ou** a conta está desativada. Por segurança, as três situações apresentam a mesma mensagem. | Verifique o nome de utilizador (não o nome a apresentar) e a disposição do teclado. Um administrador pode ver em **Utilizadores e acesso** se a conta existe e está com o estado <span class="ci-ui" data-key="Active">Ativo</span> ou <span class="ci-ui" data-key="Disabled">Desativado</span>. |
+| <span class="ci-msg" data-key="LoginLocked">A conta está temporariamente bloqueada após demasiadas tentativas falhadas.</span> | 5 palavras-passe erradas consecutivas: a conta fica bloqueada durante 15 minutos. Durante o bloqueio, mesmo a palavra-passe correta apresenta esta mensagem. | Aguarde 15 minutos ou peça a um administrador para [a desbloquear](#locked-out). |
+| <span class="ci-msg" data-key="LoginExternalFailed">O início de sessão externo falhou ou não é permitido.</span> | O início de sessão da empresa falhou ou foi recusado. | Consulte [Início de sessão da empresa (OIDC)](#company-sign-in-oidc). |
+| <span class="ci-msg" data-key="LoginSecondStepExpired">O início de sessão demorou demasiado. Inicie sessão novamente.</span> | O segundo passo ([verificação em dois passos](#two-step-verification)) não foi concluído no prazo de 10 minutos ou o servidor reiniciou entretanto. | Inicie sessão novamente. |
+| <span class="ci-msg" data-key="LoginSecondStepThrottled">Demasiados códigos errados. Aguarde 15 minutos e inicie sessão novamente.</span> | 5 códigos errados ou verificações de chave de acesso falhadas no segundo passo em 15 minutos. | Aguarde 15 minutos; verifique o relógio do telemóvel no caso dos códigos da aplicação de autenticação; ou use um código de recuperação. |
+| Uma página de erro *Ocorreu um erro* com <span class="ci-ui" data-key="UnexpectedError">Ocorreu um erro inesperado.</span> e um identificador do pedido, logo após selecionar Iniciar sessão | Demasiadas tentativas a partir do seu endereço (HTTP 429), ou o formulário era demasiado antigo (o respetivo token de segurança expirou, HTTP 400). | Aguarde até 5 minutos; volte a carregar a página de início de sessão antes de tentar novamente. Consulte [Demasiadas tentativas](#too-many-attempts). |
 | A página volta a carregar, sem mensagem, e regressa à página de início de sessão | O navegador não guardou o cookie de início de sessão. | Consulte [Sessão iniciada, mas regressa à página de início de sessão](#signed-in-but-sent-back-to-the-sign-in-page). |
-| <span class="ci-ui">Acesso negado</span>: <span class="ci-ui">Não tem permissão para abrir esta página.</span> | Tem sessão iniciada, mas a sua função não permite aceder a esta página (por exemplo, uma página de administração para um Leitor). | Peça a um administrador a função ou a permissão do projeto. <span class="ci-ui">Voltar à vista geral</span> permite regressar. |
+| <span class="ci-ui" data-key="AccessDenied">Acesso negado</span>: <span class="ci-ui" data-key="AccessDeniedText">Não tem permissão para abrir esta página.</span> | Tem sessão iniciada, mas a sua função não permite aceder a esta página (por exemplo, uma página de administração para um Leitor). | Peça a um administrador a função ou a permissão do projeto. <span class="ci-ui" data-key="BackToOverview">Voltar à vista geral</span> permite regressar. |
 
 ## Conta bloqueada {#locked-out}
 
@@ -63,8 +63,8 @@ ou ficar inativo durante 8 horas. (A opção *Memorizar este dispositivo* no seg
 Enquanto uma conta está bloqueada, as sessões abertas no navegador terminam no prazo de cerca de um minuto e os seus tokens OAuth (clientes MCP remotos) são
 recusados. As suas chaves de API continuam a funcionar.
 
-**Desbloquear.** A lista de contas em **Administração → Utilizadores e acesso** apresenta o estado <span class="ci-ui">Bloqueado</span> e, para
-os administradores, o botão <span class="ci-ui">Desbloquear</span> na linha da conta: termina o bloqueio e repõe a contagem de inícios de sessão
+**Desbloquear.** A lista de contas em **Administração → Utilizadores e acesso** apresenta o estado <span class="ci-ui" data-key="LockedOut">Bloqueado</span> e, para
+os administradores, o botão <span class="ci-ui" data-key="UnlockUser">Desbloquear</span> na linha da conta: termina o bloqueio e repõe a contagem de inícios de sessão
 falhados sem alterar a palavra-passe nem terminar sessões, e confirma com <span class="ci-ui">… foi desbloqueado e pode voltar a iniciar
 sessão.</span> ([Desbloquear uma conta](../administration/users-and-access#unlock-an-account)). Um administrador com acesso ao servidor pode
 fazer o mesmo com a CLI:
@@ -81,11 +81,11 @@ termina simplesmente após 15 minutos.
 
 | Quem | Como | Efeito |
 |---|---|---|
-| O utilizador, com um código de recuperação | Página de início de sessão → <span class="ci-ui">Usar um código de recuperação</span>: nome de utilizador, um código, nova palavra-passe duas vezes | Nova palavra-passe, bloqueio terminado, todas as sessões terminam. O código fica utilizado. [Detalhes](../user-guide/signing-in#reset-with-a-recovery-code). |
-| O utilizador, por e-mail | Página de início de sessão → <span class="ci-ui">Esqueceu-se da palavra-passe?</span> (apenas enquanto o e-mail funcionar, consulte [abaixo](#forgot-password-is-missing)) | Uma ligação válida durante 30 minutos, para uma única utilização; o mesmo efeito. |
-| Um administrador, na interface | **Utilizadores e acesso**, o ícone de chave <span class="ci-ui">Repor palavra-passe</span> do utilizador: nova palavra-passe duas vezes | <span class="ci-ui">A palavra-passe de … foi reposta.</span> As sessões do utilizador terminam. Também termina um bloqueio (a lista apresenta <span class="ci-ui">Ativo</span> de imediato). O utilizador guarda novos códigos de recuperação no início de sessão seguinte. Não está disponível para contas externas (SSO). |
+| O utilizador, com um código de recuperação | Página de início de sessão → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span>: nome de utilizador, um código, nova palavra-passe duas vezes | Nova palavra-passe, bloqueio terminado, todas as sessões terminam. O código fica utilizado. [Detalhes](../user-guide/signing-in#reset-with-a-recovery-code). |
+| O utilizador, por e-mail | Página de início de sessão → <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span> (apenas enquanto o e-mail funcionar, consulte [abaixo](#forgot-password-is-missing)) | Uma ligação válida durante 30 minutos, para uma única utilização; o mesmo efeito. |
+| Um administrador, na interface | **Utilizadores e acesso**, o ícone de chave <span class="ci-ui" data-key="ResetPassword">Repor palavra-passe</span> do utilizador: nova palavra-passe duas vezes | <span class="ci-ui">A palavra-passe de … foi reposta.</span> As sessões do utilizador terminam. Também termina um bloqueio (a lista apresenta <span class="ci-ui" data-key="Active">Ativo</span> de imediato). O utilizador guarda novos códigos de recuperação no início de sessão seguinte. Não está disponível para contas externas (SSO). |
 | Um administrador, no servidor | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Também desbloqueia; novos códigos de recuperação no início de sessão seguinte. Não ativa uma conta desativada. |
-| O utilizador, com sessão iniciada | Perfil → <span class="ci-ui">Alterar palavra-passe</span>: <span class="ci-ui">Palavra-passe atual</span>, <span class="ci-ui">Nova palavra-passe</span>, <span class="ci-ui">Confirmar palavra-passe</span> | <span class="ci-ui">A sua palavra-passe foi alterada. As suas sessões terminam no prazo de um minuto, incluindo esta: inicie sessão novamente com a nova palavra-passe.</span> Todas as sessões da conta terminam no prazo de cerca de um minuto (a verificação de sessões), em todos os navegadores, assim como os tokens OAuth dos clientes MCP ligados; as chaves de API continuam a funcionar. |
+| O utilizador, com sessão iniciada | Perfil → <span class="ci-ui" data-key="ChangePassword">Alterar palavra-passe</span>: <span class="ci-ui" data-key="CurrentPassword">Palavra-passe atual</span>, <span class="ci-ui" data-key="NewPassword">Nova palavra-passe</span>, <span class="ci-ui" data-key="ConfirmPassword">Confirmar palavra-passe</span> | <span class="ci-ui" data-key="PasswordChanged">A sua palavra-passe foi alterada. As suas sessões terminam no prazo de um minuto, incluindo esta: inicie sessão novamente com a nova palavra-passe.</span> Todas as sessões da conta terminam no prazo de cerca de um minuto (a verificação de sessões), em todos os navegadores, assim como os tokens OAuth dos clientes MCP ligados; as chaves de API continuam a funcionar. |
 
 `contextindex reset-password` pede a nova palavra-passe (`New password (min. 12 characters): `) ou obtém-na da variável de
 ambiente `CONTEXTINDEX_ADMIN_PASSWORD`. Sem um terminal (um script, `docker compose exec -T`), a variável é obrigatória:
@@ -111,33 +111,33 @@ Regras da palavra-passe: pelo menos **12 caracteres**, com pelo menos **4 caract
 |---|---|
 | <span class="ci-msg">Passwords must be at least 12 characters.</span> | Demasiado curta. |
 | <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Por exemplo, `abcabcabcabc`. |
-| <span class="ci-msg">As palavras-passe não coincidem.</span> | A palavra-passe e a confirmação são diferentes. |
+| <span class="ci-msg" data-key="PasswordMismatch">As palavras-passe não coincidem.</span> | A palavra-passe e a confirmação são diferentes. |
 | <span class="ci-msg">Incorrect password.</span> | Alterar palavra-passe: a palavra-passe atual está errada. |
-| <span class="ci-msg">Demasiadas palavras-passe atuais erradas. Tente novamente dentro de 15 minutos.</span> | Alterar palavra-passe: 5 palavras-passe atuais erradas em 15 minutos. |
+| <span class="ci-msg" data-key="Svc_PasswordChangeThrottled">Demasiadas palavras-passe atuais erradas. Tente novamente dentro de 15 minutos.</span> | Alterar palavra-passe: 5 palavras-passe atuais erradas em 15 minutos. |
 
 **Ninguém sabe uma palavra-passe de administrador.** No servidor: `contextindex reset-password <administrator>`. A própria interface
-impede a perda do último administrador (<span class="ci-msg">É necessário, pelo menos, um administrador ativado.</span>,
-<span class="ci-msg">Não pode desativar nem despromover a sua própria conta.</span>). `contextindex setup-admin` só funciona enquanto não existir
+impede a perda do último administrador (<span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">É necessário, pelo menos, um administrador ativado.</span>,
+<span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Não pode desativar nem despromover a sua própria conta.</span>). `contextindex setup-admin` só funciona enquanto não existir
 nenhum utilizador (<span class="ci-msg">error: An administrator already exists.</span>).
 
 ## A opção «Esqueceu-se da palavra-passe?» não aparece {#forgot-password-is-missing}
 
-A ligação só aparece enquanto o e-mail funcionar: o canal de e-mail está ativado com um servidor e um remetente, <span class="ci-ui">Reposição da palavra-passe por
+A ligação só aparece enquanto o e-mail funcionar: o canal de e-mail está ativado com um servidor e um remetente, <span class="ci-ui" data-key="NtfEmailPasswordReset">Reposição da palavra-passe por
 e-mail</span> está ativada, a última mensagem de teste com as definições **atuais** foi enviada com êxito e existe um endereço público conhecido para a ligação. Uma
 alteração de uma definição SMTP ou da palavra-passe fica por testar. Os administradores veem o motivo em
 [Utilizadores e acesso](../administration/users-and-access#password-reset-by-e-mail-is-not-available) e corrigem-no em
-[Notificações → E-mail](../administration/notifications#password-reset-by-e-mail) (e depois <span class="ci-ui">Enviar e-mail de teste</span>).
+[Notificações → E-mail](../administration/notifications#password-reset-by-e-mail) (e depois <span class="ci-ui" data-key="NtfSendTestEmail">Enviar e-mail de teste</span>).
 Entretanto, os utilizadores usam um código de recuperação.
 
 **A ligação foi enviada, mas não chegou nada.** Só as contas locais ativadas com um endereço de e-mail recebem uma ligação, no máximo 3 por hora; a resposta
 na página é a mesma em qualquer caso. Verifique a pasta de spam, o endereço de e-mail da conta e a entrada do registo de auditoria
-`user.password-reset-requested` (enviado, não enviado, limitado). Uma ligação expirada ou utilizada apresenta <span class="ci-msg">Esta ligação não é válida, já foi
+`user.password-reset-requested` (enviado, não enviado, limitado). Uma ligação expirada ou utilizada apresenta <span class="ci-msg" data-key="ResetLinkInvalid">Esta ligação não é válida, já foi
 utilizada ou expirou (as ligações são válidas durante 30 minutos).</span>
 
 ## Códigos de recuperação perdidos {#lost-recovery-codes}
 
-- **Ainda tem sessão iniciada algures ou sabe a palavra-passe:** Perfil → <span class="ci-ui">Códigos de recuperação</span> → <span
-  class="ci-ui">Criar novos códigos de recuperação</span> com a sua palavra-passe. Os códigos antigos deixam de funcionar.
+- **Ainda tem sessão iniciada algures ou sabe a palavra-passe:** Perfil → <span class="ci-ui" data-key="RecoveryCodesTitle">Códigos de recuperação</span> → <span
+  class="ci-ui" data-key="RecoveryCodesRegenerate">Criar novos códigos de recuperação</span> com a sua palavra-passe. Os códigos antigos deixam de funcionar.
 - **Nenhuma das opções:** peça a um administrador para repor a sua palavra-passe (guarda então novos códigos no início de sessão seguinte), ou um operador executa
   `contextindex reset-password <user>` no servidor.
 
@@ -145,9 +145,9 @@ utilizada ou expirou (as ligações são válidas durante 30 minutos).</span>
 
 Um telemóvel novo, uma chave de segurança perdida, um endereço de e-mail que já não funciona:
 
-1. Use um **código de recuperação** no segundo passo: <span class="ci-ui">Outras formas de confirmar</span> → <span class="ci-ui">Usar um código de
+1. Use um **código de recuperação** no segundo passo: <span class="ci-ui" data-key="TwoFactorOtherWays">Outras formas de confirmar</span> → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de
    recuperação</span>. Depois, na secção **Segurança** do perfil, remova o método perdido e adicione um novo.
-2. Também não tem códigos: um administrador seleciona <span class="ci-ui">Repor os métodos de início de sessão</span> em
+2. Também não tem códigos: um administrador seleciona <span class="ci-ui" data-key="ResetSignInMethods">Repor os métodos de início de sessão</span> em
    [Utilizadores e acesso](../administration/users-and-access#reset-sign-in-methods). Todas as chaves de acesso e todos os segundos fatores são removidos; guarda novos
    códigos de recuperação no início de sessão seguinte e configura novamente um segundo fator, se for obrigatório.
 3. Nenhum administrador consegue iniciar sessão: no servidor, `contextindex reset-sign-in-methods <user>` ([CLI](../cli/users#reset-sign-in-methods)).
@@ -156,31 +156,31 @@ Um telemóvel novo, uma chave de segurança perdida, um endereço de e-mail que 
 
 | Sintoma ou mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">O código não é válido. Verifique-o e tente novamente.</span> com uma aplicação de autenticação | O relógio do telemóvel está desfasado em mais de 30 segundos, ou o código já foi utilizado. | Ative a hora automática no telemóvel; aguarde pelo próximo código. |
-| <span class="ci-msg">Não foi possível enviar o código. Escolha outro método ou use um código de recuperação.</span> | O servidor de e-mail ou o fornecedor de SMS falhou. | Use outro método ou um código de recuperação; os administradores enviam um teste em Notificações ou Métodos de início de sessão. |
-| Não chega nenhum código por e-mail ou SMS | Pasta de spam; endereço ou número errado; atraso do fornecedor. Os códigos são válidos durante 10 minutos. | <span class="ci-ui">Enviar um novo código</span> após 30 segundos (no máximo 5 em 15 minutos). |
-| <span class="ci-msg">Este método não pode ser utilizado neste momento. Escolha outro ou use um código de recuperação.</span> | Um administrador deixou de permitir o método, ou o e-mail ou SMS deixou de funcionar (nenhum teste bem-sucedido com as definições atuais). | Outro método ou um código de recuperação; os administradores verificam [Métodos de início de sessão](../administration/sign-in-methods). |
-| <span class="ci-ui">Configurar a verificação em dois passos</span> aparece após a palavra-passe e não é possível abrir mais nada | Um administrador exige um segundo fator e a conta não tem nenhum (administradores: nenhum além de SMS). | Configure um ou termine sessão. |
+| <span class="ci-msg" data-key="Svc_SignInCodeInvalid">O código não é válido. Verifique-o e tente novamente.</span> com uma aplicação de autenticação | O relógio do telemóvel está desfasado em mais de 30 segundos, ou o código já foi utilizado. | Ative a hora automática no telemóvel; aguarde pelo próximo código. |
+| <span class="ci-msg" data-key="TwoFactorSendFailed">Não foi possível enviar o código. Escolha outro método ou use um código de recuperação.</span> | O servidor de e-mail ou o fornecedor de SMS falhou. | Use outro método ou um código de recuperação; os administradores enviam um teste em Notificações ou Métodos de início de sessão. |
+| Não chega nenhum código por e-mail ou SMS | Pasta de spam; endereço ou número errado; atraso do fornecedor. Os códigos são válidos durante 10 minutos. | <span class="ci-ui" data-key="TwoFactorResend">Enviar um novo código</span> após 30 segundos (no máximo 5 em 15 minutos). |
+| <span class="ci-msg" data-key="TwoFactorUnavailable">Este método não pode ser utilizado neste momento. Escolha outro ou use um código de recuperação.</span> | Um administrador deixou de permitir o método, ou o e-mail ou SMS deixou de funcionar (nenhum teste bem-sucedido com as definições atuais). | Outro método ou um código de recuperação; os administradores verificam [Métodos de início de sessão](../administration/sign-in-methods). |
+| <span class="ci-ui" data-key="TwoFactorSetupTitle">Configurar a verificação em dois passos</span> aparece após a palavra-passe e não é possível abrir mais nada | Um administrador exige um segundo fator e a conta não tem nenhum (administradores: nenhum além de SMS). | Configure um ou termine sessão. |
 | A opção *Memorizar este dispositivo* desapareceu, ou o dispositivo volta a pedir confirmação | O administrador reduziu o número de dias ou desativou a opção, a palavra-passe foi reposta, um método foi removido ou o utilizador escolheu *Esquecer os dispositivos memorizados*. | Confirme novamente com o segundo fator. |
 
 ## Chaves de acesso {#passkeys}
 
 | Sintoma ou mensagem | Causa | Solução |
 |---|---|---|
-| Não existe o botão <span class="ci-ui">Iniciar sessão com uma chave de acesso</span> | As chaves de acesso não são permitidas, ou o endereço não é um contexto seguro com um nome de anfitrião. | Abra o ContextIndex por HTTPS ou em `http://localhost:5184` na própria máquina. |
+| Não existe o botão <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sessão com uma chave de acesso</span> | As chaves de acesso não são permitidas, ou o endereço não é um contexto seguro com um nome de anfitrião. | Abra o ContextIndex por HTTPS ou em `http://localhost:5184` na própria máquina. |
 | <span class="ci-msg">As chaves de acesso não funcionam com um endereço IP. Abra o ContextIndex em … para as utilizar.</span> | Aberto em `http://127.0.0.1:5184`. | Use o endereço indicado na mensagem (`http://localhost:5184`). |
-| <span class="ci-msg">As chaves de acesso precisam de HTTPS (ou http://localhost nesta máquina). Peça a um administrador que configure HTTPS.</span> | `http://` simples com um nome de anfitrião. | HTTPS através de um proxy inverso ([Métodos de início de sessão](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
+| <span class="ci-msg" data-key="PasskeyNeedsHttps">As chaves de acesso precisam de HTTPS (ou http://localhost nesta máquina). Peça a um administrador que configure HTTPS.</span> | `http://` simples com um nome de anfitrião. | HTTPS através de um proxy inverso ([Métodos de início de sessão](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
 | <span class="ci-msg">As chaves de acesso deste servidor pertencem a …. Abra o ContextIndex nesse endereço para as utilizar.</span> | A página foi aberta com um nome de anfitrião diferente do identificador da entidade confiadora. | Use o endereço indicado ou (administradores) corrija `ContextIndex:Passkeys` / `PublicBaseUrl` antes de os utilizadores registarem chaves de acesso. |
-| <span class="ci-msg">A chave de acesso não iniciou a sua sessão. Pode pertencer a outro servidor ou conta, ou foi removida. Inicie sessão com a sua palavra-passe.</span> | A chave de acesso foi removida, pertence a outra instalação ou o identificador da entidade confiadora foi alterado. | Inicie sessão com a palavra-passe e adicione novamente a chave de acesso. |
-| <span class="ci-msg">O pedido da chave de acesso foi fechado. Tente novamente quando estiver pronto.</span> | A caixa de diálogo do navegador foi cancelada. | Tente novamente. |
+| <span class="ci-msg" data-key="PasskeySignInFailed">A chave de acesso não iniciou a sua sessão. Pode pertencer a outro servidor ou conta, ou foi removida. Inicie sessão com a sua palavra-passe.</span> | A chave de acesso foi removida, pertence a outra instalação ou o identificador da entidade confiadora foi alterado. | Inicie sessão com a palavra-passe e adicione novamente a chave de acesso. |
+| <span class="ci-msg" data-key="PasskeyCancelled">O pedido da chave de acesso foi fechado. Tente novamente quando estiver pronto.</span> | A caixa de diálogo do navegador foi cancelada. | Tente novamente. |
 
 ## Ligações de início de sessão {#sign-in-links}
 
 | Sintoma ou mensagem | Causa | Solução |
 |---|---|---|
-| Não existe <span class="ci-ui">Enviar-me uma ligação de início de sessão por e-mail</span> | As ligações de início de sessão estão desativadas (a predefinição), o e-mail não funciona ou não existe um endereço público conhecido. | Administradores: [Métodos de início de sessão](../administration/sign-in-methods#allowed-methods). |
-| <span class="ci-msg">Esta ligação de início de sessão foi pedida noutro navegador. Abra-a no navegador onde a pediu ou peça uma nova aqui.</span> | A ligação está associada ao navegador que a pediu (por exemplo, pedida no portátil, aberta no telemóvel). | Abra-a nesse navegador ou peça uma nova ligação neste. |
-| <span class="ci-msg">Esta ligação de início de sessão não é válida: já foi utilizada, expirou ou está incompleta. Peça uma nova.</span> | Já utilizada, com mais de 15 minutos, cortada pelo cliente de e-mail ou o servidor reiniciou. | Peça uma nova ligação. |
+| Não existe <span class="ci-ui" data-key="SignInLinkOffer">Enviar-me uma ligação de início de sessão por e-mail</span> | As ligações de início de sessão estão desativadas (a predefinição), o e-mail não funciona ou não existe um endereço público conhecido. | Administradores: [Métodos de início de sessão](../administration/sign-in-methods#allowed-methods). |
+| <span class="ci-msg" data-key="SignInLinkOtherBrowser">Esta ligação de início de sessão foi pedida noutro navegador. Abra-a no navegador onde a pediu ou peça uma nova aqui.</span> | A ligação está associada ao navegador que a pediu (por exemplo, pedida no portátil, aberta no telemóvel). | Abra-a nesse navegador ou peça uma nova ligação neste. |
+| <span class="ci-msg" data-key="SignInLinkInvalid">Esta ligação de início de sessão não é válida: já foi utilizada, expirou ou está incompleta. Peça uma nova.</span> | Já utilizada, com mais de 15 minutos, cortada pelo cliente de e-mail ou o servidor reiniciou. | Peça uma nova ligação. |
 | Após a ligação, aparece o segundo passo | Uma ligação substitui apenas a palavra-passe. | Confirme com o segundo fator. |
 
 ## Demasiadas tentativas {#too-many-attempts}
@@ -233,7 +233,7 @@ nomes que utiliza (`localhost;127.0.0.1;mypc.lan`). Em modo Central, defina `All
 
 O início de sessão único é configurado por um administrador na secção `ContextIndex:Oidc` (consulte
 [Início de sessão único](../administration/single-sign-on)). Qualquer falha termina na página de início de sessão com
-<span class="ci-msg">O início de sessão externo falhou ou não é permitido.</span> O motivo encontra-se no registo de auditoria (**Administração → Segurança e
+<span class="ci-msg" data-key="LoginExternalFailed">O início de sessão externo falhou ou não é permitido.</span> O motivo encontra-se no registo de auditoria (**Administração → Segurança e
 auditoria**) e no registo do servidor:
 
 | Ação de auditoria e detalhe | Causa | Solução |
@@ -260,8 +260,8 @@ Outros factos que explicam comportamentos inesperados:
 
 | Mensagem ou sintoma | Solução |
 |---|---|
-| <span class="ci-msg">O token de configuração é inválido.</span> | Qualquer configuração requer o token de utilização única, mesmo na própria máquina. Copie o token **mais recente** do painel emoldurado na consola ou do registo (`ContextIndex has no users yet. First-run setup token: …`); pedir um novo token substitui o anterior. |
-| <span class="ci-msg">O token de configuração expirou. Peça um novo e introduza-o.</span> | Os tokens são válidos durante 30 minutos. Selecione <span class="ci-ui">Pedir um novo token</span> (o novo aparece na consola e no registo) ou execute `contextindex setup-token --new` no servidor com a conta que o executa. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">O token de configuração é inválido.</span> | Qualquer configuração requer o token de utilização única, mesmo na própria máquina. Copie o token **mais recente** do painel emoldurado na consola ou do registo (`ContextIndex has no users yet. First-run setup token: …`); pedir um novo token substitui o anterior. |
+| <span class="ci-msg" data-key="SetupTokenExpired">O token de configuração expirou. Peça um novo e introduza-o.</span> | Os tokens são válidos durante 30 minutos. Selecione <span class="ci-ui" data-key="SetupTokenRequest">Pedir um novo token</span> (o novo aparece na consola e no registo) ou execute `contextindex setup-token --new` no servidor com a conta que o executa. |
 | Sem token no registo | Consulte o local onde o servidor escreve: o terminal, `journalctl -u contextindex`, o Registo de Eventos do Windows (*Aplicação*, origem `ContextIndex`), `docker logs`. Ou emita um com `contextindex setup-token --new`. [O token de configuração](../getting-started/first-run-setup#the-setup-token). |
 | A página de início de sessão abre em vez da configuração | Já existe um administrador (criado noutro separador ou com `contextindex setup-admin`). Inicie sessão ou reponha a palavra-passe com a CLI. |
 | A configuração aparece novamente apesar de ter criado um administrador | O ContextIndex está agora a utilizar outro diretório de dados ou outra base de dados (outra conta, outro `ContextIndex__DataDirectory`, um novo volume Docker). Volte a configurá-lo para utilizar o original. |

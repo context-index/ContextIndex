@@ -100,8 +100,8 @@ Abra **http://127.0.0.1:5184** en su navegador. Todas las páginas muestran la c
 
 1. **Base de datos**: mantenga SQLite. No tiene que introducir nada.
 2. **Administrador**: mantenga el nombre de usuario `admin`, introduzca dos veces una contraseña de al menos 12 caracteres (con al menos 4
-   caracteres distintos), copie el <span class="ci-ui">Token de configuración</span> del terminal y seleccione
-   <span class="ci-ui">Crear administrador</span>.
+   caracteres distintos), copie el <span class="ci-ui" data-key="SetupToken">Token de configuración</span> del terminal y seleccione
+   <span class="ci-ui" data-key="CreateAdministrator">Crear administrador</span>.
 
 A continuación, guarde los 10 **códigos de recuperación** del administrador (descárguelos, cópielos o imprímalos: permiten recuperar el acceso si olvida la
 contraseña) y configure el correo electrónico u omita ese paso. La sesión queda iniciada y se muestra Resumen.
@@ -112,30 +112,30 @@ Todos los campos y mensajes de esta página: [Configuración inicial](./first-ru
 La búsqueda por palabras clave funciona sin un modelo. Para la búsqueda semántica e híbrida, descargue el modelo de embeddings predeterminado una sola vez:
 
 1. Abra **IA → Modelos y embeddings** en la navegación.
-2. En el catálogo de modelos, seleccione <span class="ci-ui">Descargar</span> para **multilingual-e5-small** (unos 135 MB; el archivo se verifica
+2. En el catálogo de modelos, seleccione <span class="ci-ui" data-key="AiDownload">Descargar</span> para **multilingual-e5-small** (unos 135 MB; el archivo se verifica
    mediante SHA-256).
 
 Hágalo antes de indexar: los embeddings de los proyectos que se indexan después de la descarga se generan de inmediato. Los embeddings de los proyectos indexados anteriormente se
-generan automáticamente en la siguiente ejecución de indexación tras la descarga (opción <span class="ci-ui">Indexar automáticamente tras descargar un
+generan automáticamente en la siguiente ejecución de indexación tras la descarga (opción <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Indexar automáticamente tras descargar un
 modelo</span>, activada de forma predeterminada).
 
 ## 5. Añadir un proyecto e indexarlo {#5-add-a-project-and-index-it}
 
-1. Abra **Proyectos** y seleccione <span class="ci-ui">Nuevo proyecto</span>. El asistente tiene cuatro pasos:
-   <span class="ci-ui">Detalles</span>, <span class="ci-ui">Orígenes</span>, <span class="ci-ui">Indexación</span> y
-   <span class="ci-ui">Revisión</span>.
-2. **Detalles**: un <span class="ci-ui">Id del proyecto</span> (letras minúsculas, dígitos, `-` o `_`; no se puede cambiar después) y un
-   <span class="ci-ui">Nombre</span>.
-3. **Orígenes**: en <span class="ci-ui">Carpetas de código</span> o <span class="ci-ui">Carpetas de documentación</span>, seleccione
-   <span class="ci-ui">Añadir carpeta</span> e introduzca un <span class="ci-ui">Nombre de carpeta</span> (un identificador corto, como `src` o `docs`)
-   y la <span class="ci-ui">Ruta absoluta</span> de una carpeta de este equipo, por ejemplo, `C:\src\my-service` o
+1. Abra **Proyectos** y seleccione <span class="ci-ui" data-key="NewProject">Nuevo proyecto</span>. El asistente tiene cuatro pasos:
+   <span class="ci-ui" data-key="Details">Detalles</span>, <span class="ci-ui" data-key="Sources">Orígenes</span>, <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexación</span> y
+   <span class="ci-ui" data-key="StepReview">Revisión</span>.
+2. **Detalles**: un <span class="ci-ui" data-key="ProjectId">Id del proyecto</span> (letras minúsculas, dígitos, `-` o `_`; no se puede cambiar después) y un
+   <span class="ci-ui" data-key="DiagRptName">Nombre</span>.
+3. **Orígenes**: en <span class="ci-ui" data-key="CodeFolders">Carpetas de código</span> o <span class="ci-ui" data-key="DocumentationFolders">Carpetas de documentación</span>, seleccione
+   <span class="ci-ui" data-key="AddFolder">Añadir carpeta</span> e introduzca un <span class="ci-ui" data-key="FolderName">Nombre de carpeta</span> (un identificador corto, como `src` o `docs`)
+   y la <span class="ci-ui" data-key="AbsolutePath">Ruta absoluta</span> de una carpeta de este equipo, por ejemplo, `C:\src\my-service` o
    `/home/me/src/my-service`. Los repositorios Git se reconocen automáticamente. La carpeta solo se lee, nunca se modifica.
-4. **Indexación**: mantenga la programación <span class="ci-ui">Predeterminado del sistema</span> (de forma predeterminada, cada 30 minutos y solo los archivos modificados)
-   o elija <span class="ci-ui">Al detectar cambios</span> para indexar poco después de cada cambio.
-5. **Revisión**: seleccione <span class="ci-ui">Crear e iniciar la indexación</span>.
+4. **Indexación**: mantenga la programación <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predeterminado del sistema</span> (de forma predeterminada, cada 30 minutos y solo los archivos modificados)
+   o elija <span class="ci-ui" data-key="ScheduleOnChange">Al detectar cambios</span> para indexar poco después de cada cambio.
+5. **Revisión**: seleccione <span class="ci-ui" data-key="CreateAndIndex">Crear e iniciar la indexación</span>.
 
 Siga el progreso en **Supervisión → Trabajos de indexación**: los recuentos de archivos, embeddings y errores se actualizan en tiempo real. Cuando la ejecución muestra
-<span class="ci-ui">Correcto</span>, ya se pueden realizar búsquedas en el proyecto. <span class="ci-ui">Completado con errores</span> significa que se pueden realizar
+<span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span>, ya se pueden realizar búsquedas en el proyecto. <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span> significa que se pueden realizar
 búsquedas, pero no se han podido leer algunos archivos o carpetas: los diagnósticos indican cuáles (consulte
 [Problemas de indexación](../troubleshooting/indexing-problems)).
 
@@ -150,7 +150,7 @@ la búsqueda por palabras clave y la búsqueda semántica. Consulte [Buscar](../
 Su agente de programación inicia por sí mismo el servidor MCP local de ContextIndex (`contextindex mcp`, stdio) y lee el mismo índice. El host web no
 necesita estar en ejecución para ello, pero mantiene el índice actualizado.
 
-Abra **Desarrolladores → Integraciones y MCP**. La pestaña <span class="ci-ui">Local · stdio</span> muestra fragmentos listos para usar con la ruta de
+Abra **Desarrolladores → Integraciones y MCP**. La pestaña <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> muestra fragmentos listos para usar con la ruta de
 su directorio de datos. Utilice la **ruta absoluta** de `cli/contextindex` (`cli\contextindex.exe` en Windows) en la carpeta que ha extraído.
 
 **Claude Code:**
@@ -192,7 +192,7 @@ su proyecto. A partir de ese momento, puede buscar en su código y documentació
 :::tip[Agentes remotos]
 
 Un agente en otro equipo se conecta mediante HTTP a `http(s)://<host>/mcp` con una clave de API (**Desarrolladores → Acceso a la API**) u OAuth.
-La pestaña <span class="ci-ui">Remoto · HTTP</span> de la misma página contiene los fragmentos. Consulte [Conectar un cliente](../mcp/connect-a-client).
+La pestaña <span class="ci-ui" data-key="RemoteHttpTab">Remoto · HTTP</span> de la misma página contiene los fragmentos. Consulte [Conectar un cliente](../mcp/connect-a-client).
 
 :::
 

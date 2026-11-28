@@ -22,8 +22,8 @@ interactiva de **su propia instancia** en `/api/docs`, generada a partir del có
 ## La referencia interactiva: /api/docs {#the-interactive-reference-apidocs}
 
 Abra **`http(s)://<your host>/api/docs`** en el navegador, por ejemplo, `http://127.0.0.1:5184/api/docs` en una instalación local. En la
-interfaz web, la entrada <span class="ci-ui">Documentación de la API</span> de la navegación lateral y el botón del mismo nombre de la
-página <span class="ci-ui">Desarrolladores</span> la abren en una pestaña nueva.
+interfaz web, la entrada <span class="ci-ui" data-key="NavApiDocs">Documentación de la API</span> de la navegación lateral y el botón del mismo nombre de la
+página <span class="ci-ui" data-key="NavDevelopers">Desarrolladores</span> la abren en una pestaña nueva.
 
 | Propiedad | Comportamiento |
 |---|---|
@@ -61,7 +61,7 @@ muestra esos mismos mensajes del servicio traducidos.
 | Acceso | Cualquier cliente autenticado: sesión del navegador, clave de API o token de acceso OAuth. Las solicitudes anónimas reciben `401`. |
 | Ámbito | Solo la API HTTP bajo `/api/v1`. Los endpoints de formularios del navegador bajo `/account` y `/culture`, el endpoint MCP `/mcp` y los endpoints OAuth bajo `/connect` no forman parte de él. |
 
-En la página <span class="ci-ui">Desarrolladores</span>, el botón <span class="ci-ui">OpenAPI (JSON)</span> lo abre en el navegador. Descárguelo
+En la página <span class="ci-ui" data-key="NavDevelopers">Desarrolladores</span>, el botón <span class="ci-ui">OpenAPI (JSON)</span> lo abre en el navegador. Descárguelo
 para un generador de clientes:
 
 ```bash
@@ -138,7 +138,7 @@ Todos los valores predeterminados y máximos: [Versionado y límites](./versioni
 ## Ejemplos {#examples}
 
 Los ejemplos utilizan una clave de API en la variable de entorno `CONTEXTINDEX_KEY` y una instancia local en `http://127.0.0.1:5184`. Cree la
-clave en <span class="ci-ui">Acceso a la API</span> en la interfaz web (consulte [Acceso a la API](../user-guide/api-access.mdx)); el secreto se muestra
+clave en <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span> en la interfaz web (consulte [Acceso a la API](../user-guide/api-access.mdx)); el secreto se muestra
 una sola vez.
 
 ### Buscar {#example-search}

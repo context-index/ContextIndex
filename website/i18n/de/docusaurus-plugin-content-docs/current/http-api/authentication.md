@@ -81,7 +81,7 @@ Die API-Referenz unter `/api/docs` füllt den Header für Vorgänge, die den Zus
 
 ## API-Schlüssel {#api-keys}
 
-API-Schlüssel sind für Skripte, CI-Jobs und MCP-Clients vorgesehen, die nur lesen. Erstelle und widerrufe sie unter <span class="ci-ui">API-Zugriff</span> in
+API-Schlüssel sind für Skripte, CI-Jobs und MCP-Clients vorgesehen, die nur lesen. Erstelle und widerrufe sie unter <span class="ci-ui" data-key="NavApiAccess">API-Zugriff</span> in
 der Weboberfläche (siehe [API-Zugriff](../user-guide/api-access.mdx)) oder über die API selbst.
 
 ### Format und Speicherung {#key-format}
@@ -146,16 +146,16 @@ einen Schlüssel ohne Browser aus ([Remote-Modus der CLI](../cli/remote-mode.md)
 
 | Meldung | Status | Ursache | Lösung |
 |---|---|---|---|
-| <span class="ci-msg">Ein Name mit 1–100 Zeichen ist erforderlich.</span> | 400 (Feld `name`) | Leerer Name oder mehr als 100 Zeichen | Gib dem Schlüssel einen kurzen Namen. |
-| <span class="ci-msg">Die Gültigkeit muss zwischen 1 und 3650 Tagen liegen.</span> | 400 (Feld `expiresInDays`) | `expiresInDays` unter 1 oder über 3650 | Verwende 1 bis 3650 oder lasse das Feld für eine unbegrenzte Gültigkeit weg. |
-| <span class="ci-msg">Unbekannte(s) Projekt(e): \{0}</span> | 400 (Feld `projectIds`) | Eine Projekt-ID in der Liste existiert nicht | Verwende die unter <span class="ci-ui">Projekte</span> angezeigten Projekt-IDs. |
-| <span class="ci-msg">Du kannst Schlüssel nur auf Projekte beschränken, die du lesen darfst.</span> | 403 | Die Liste enthält ein Projekt, das du nicht lesen kannst | Entferne es oder bitte einen Administrator um Lesezugriff. |
-| <span class="ci-msg">API-Schlüssel können nur von angemeldeten Benutzern erstellt werden.</span> | 403 | Die Anfrage wurde mit einem OAuth-Token oder einem API-Schlüssel ohne den Scope `admin` gestellt | Erstelle Schlüssel mit einer Browsersitzung oder einem `admin`-Schlüssel. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Ein Name mit 1–100 Zeichen ist erforderlich.</span> | 400 (Feld `name`) | Leerer Name oder mehr als 100 Zeichen | Gib dem Schlüssel einen kurzen Namen. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">Die Gültigkeit muss zwischen 1 und 3650 Tagen liegen.</span> | 400 (Feld `expiresInDays`) | `expiresInDays` unter 1 oder über 3650 | Verwende 1 bis 3650 oder lasse das Feld für eine unbegrenzte Gültigkeit weg. |
+| <span class="ci-msg">Unbekannte(s) Projekt(e): \{0}</span> | 400 (Feld `projectIds`) | Eine Projekt-ID in der Liste existiert nicht | Verwende die unter <span class="ci-ui" data-key="DiagRptProjects">Projekte</span> angezeigten Projekt-IDs. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Du kannst Schlüssel nur auf Projekte beschränken, die du lesen darfst.</span> | 403 | Die Liste enthält ein Projekt, das du nicht lesen kannst | Entferne es oder bitte einen Administrator um Lesezugriff. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">API-Schlüssel können nur von angemeldeten Benutzern erstellt werden.</span> | 403 | Die Anfrage wurde mit einem OAuth-Token oder einem API-Schlüssel ohne den Scope `admin` gestellt | Erstelle Schlüssel mit einer Browsersitzung oder einem `admin`-Schlüssel. |
 | <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (Feld `scopes`) | Ein anderer Scope als `read`, `write`, `admin` | Verwende diese drei. |
-| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (Feld `scopes`) | Der Eigentümer ist kein Administrator | Verwende `write` oder stelle den Schlüssel für einen Administrator aus. |
-| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (Feld `projectIds`) | `admin` zusammen mit einer Projektliste | Lass die Liste weg. |
-| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | Ein `admin`-Schlüssel hat mehr angefordert, als er hat | Fordere weniger Scopes an. |
-| <span class="ci-msg">Nur Administratoren können Schlüssel für andere Benutzer erstellen.</span> | 403 | Erstellung eines Schlüssels für einen anderen Benutzer ohne Administratorrolle | Bitte einen Administrator darum. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Nur Schlüssel von Administratoren können den Bereich admin haben.</span> | 400 (Feld `scopes`) | Der Eigentümer ist kein Administrator | Verwende `write` oder stelle den Schlüssel für einen Administrator aus. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">Schlüssel mit dem Bereich admin können nicht auf Projekte beschränkt werden.</span> | 400 (Feld `projectIds`) | `admin` zusammen mit einer Projektliste | Lass die Liste weg. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Ein API-Schlüssel kann keinen Schlüssel mit mehr Bereichen erstellen, als er selbst hat.</span> | 403 | Ein `admin`-Schlüssel hat mehr angefordert, als er hat | Fordere weniger Scopes an. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Nur Administratoren können Schlüssel für andere Benutzer erstellen.</span> | 403 | Erstellung eines Schlüssels für einen anderen Benutzer ohne Administratorrolle | Bitte einen Administrator darum. |
 
 ### Auflisten und widerrufen {#listing-and-revoking}
 
@@ -165,7 +165,7 @@ einen Schlüssel ohne Browser aus ([Remote-Modus der CLI](../cli/remote-mode.md)
 | `GET /api/v1/account/api-keys?all=true` | Administratoren: die Schlüssel aller Benutzer. |
 | `DELETE /api/v1/account/api-keys/{id}` | Widerruft den Schlüssel sofort (`204`). Deine eigenen Schlüssel; Administratoren jeden Schlüssel. Auch der Widerruf eines bereits widerrufenen Schlüssels wird mit `204` beantwortet. |
 
-Meldungen beim Widerruf: <span class="ci-msg">API-Schlüssel nicht gefunden.</span> (`404`), <span class="ci-msg">Du kannst diesen Schlüssel nicht widerrufen.</span>
+Meldungen beim Widerruf: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API-Schlüssel nicht gefunden.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Du kannst diesen Schlüssel nicht widerrufen.</span>
 (`403`, der Schlüssel gehört einem anderen Benutzer und du bist kein Administrator).
 
 Unbekannte, abgelaufene und widerrufene Schlüssel werden wie fehlende Anmeldedaten mit `401` beantwortet. Das Erstellen und Widerrufen von Schlüsseln wird im Audit-Protokoll

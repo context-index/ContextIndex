@@ -17,9 +17,9 @@ Varsayılan olarak **256 MB**'a kadar olan dosyalar dizinlenir. Sınırın üç 
 
 | Düzey | Nerede | Varsayılan | Aralık |
 |---|---|---|---|
-| Sunucu | Yönetim → Ayarlar → <span class="ci-ui">Maksimum dosya boyutu (KB)</span> | 262144 KB (256 MB) | 1 KB ile 4 GB arası |
-| Proje | Proje sayfası → *Dizinleme performansı* → <span class="ci-ui">Büyük dosyalar</span> | boş: sunucu varsayılanı | 1 KB ile 4 GB arası |
-| Klasör | Klasörün <span class="ci-ui">Maksimum dosya boyutu (KB)</span> alanı | 0: projenin veya sunucunun sınırı | 0 ya da 1 KB ile 4 GB arası |
+| Sunucu | Yönetim → Ayarlar → <span class="ci-ui" data-key="MaxFileSizeKb">Maksimum dosya boyutu (KB)</span> | 262144 KB (256 MB) | 1 KB ile 4 GB arası |
+| Proje | Proje sayfası → *Dizinleme performansı* → <span class="ci-ui" data-key="LargeFilesTitle">Büyük dosyalar</span> | boş: sunucu varsayılanı | 1 KB ile 4 GB arası |
+| Klasör | Klasörün <span class="ci-ui" data-key="MaxFileSizeKb">Maksimum dosya boyutu (KB)</span> alanı | 0: projenin veya sunucunun sınırı | 0 ya da 1 KB ile 4 GB arası |
 
 Neden 256 MB: büyük el kitaplarını, dışa aktarılmış kanıtları ve üretilmiş veri dosyalarını rahatça kapsar; gigabaytlarca tutan tek bir
 kazara döküm (bir veritabanı dışa aktarımı, bir günlük arşivi) ise biri onun için sınırı yükseltene kadar dizinin dışında kalır. Akış
@@ -90,16 +90,16 @@ gibi uygulanır.
 ## Atlanan ve sınırlanan dosyalar {#skipped-and-limited-files}
 
 Bir çalışmanın atladığı veya sınırla dizinlediği her dosya, nedeni ve boyutuyla bir tanılama kaydıdır; çalışma sayfasında ve projenin
-kalite sekmesinde (*Proje istatistikleri → Bilgi kalitesi*) <span class="ci-ui">Atlanan ve sınırlanan dosyalar</span> altında listelenir:
+kalite sekmesinde (*Proje istatistikleri → Bilgi kalitesi*) <span class="ci-ui" data-key="FileLimitsTitle">Atlanan ve sınırlanan dosyalar</span> altında listelenir:
 
 | Neden | Anlamı |
 |---|---|
-| <span class="ci-ui">Çok büyük</span> | Maksimum dosya boyutundan büyük; klasörün yanındaki <span class="ci-ui">Yükselt: …</span>, klasörün sınırını dosyayı kapsayan bir sonraki ikinin kuvvetine ayarlar |
-| <span class="ci-ui">İkili</span>, <span class="ci-ui">Üretilmiş</span> | İçeriğe göre hariç tutuldu |
-| <span class="ci-ui">Kodlama</span> | Geçerli UTF-8 değil; Windows-1252 olarak okundu |
-| <span class="ci-ui">Analizci sınırı</span> | Yapı kısmen kaydedildi (JSON varlıkları, ana hat) ya da 16 MB üzerindeki kaynak kod metin olarak dizinlendi |
-| <span class="ci-ui">Embedding sınırı</span> | Dosya başına embedding sınırını aşan parçalar yalnızca anahtar kelimeyle aranabilir |
-| <span class="ci-ui">Büyük dosya</span> | Akış olarak okundu (bilgi: boyut, parçalar, satırlar) |
+| <span class="ci-ui" data-key="AiHfTooLarge">Çok büyük</span> | Maksimum dosya boyutundan büyük; klasörün yanındaki <span class="ci-ui">Yükselt: …</span>, klasörün sınırını dosyayı kapsayan bir sonraki ikinin kuvvetine ayarlar |
+| <span class="ci-ui" data-key="FileLimitReason_binary">İkili</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Üretilmiş</span> | İçeriğe göre hariç tutuldu |
+| <span class="ci-ui" data-key="FileLimitReason_encoding">Kodlama</span> | Geçerli UTF-8 değil; Windows-1252 olarak okundu |
+| <span class="ci-ui" data-key="FileLimitReason_analyzer">Analizci sınırı</span> | Yapı kısmen kaydedildi (JSON varlıkları, ana hat) ya da 16 MB üzerindeki kaynak kod metin olarak dizinlendi |
+| <span class="ci-ui" data-key="FileLimitReason_embedding">Embedding sınırı</span> | Dosya başına embedding sınırını aşan parçalar yalnızca anahtar kelimeyle aranabilir |
+| <span class="ci-ui" data-key="FileLimitReason_streamed">Büyük dosya</span> | Akış olarak okundu (bilgi: boyut, parçalar, satırlar) |
 
 <Screenshot
   name="projects/file-limits"

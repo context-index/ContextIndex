@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Unter **Benutzer & Zugriff** erstellt ein Administrator Konten, weist ihnen eine Rolle zu und legt fest, welche Projekte sie lesen oder verwalten dürfen.
 Öffne die Seite in der Seitenleiste unter **Administration → Benutzer & Zugriff** (Adresse `/admin/users`). Nur Administratoren sehen die Seite; der Seitentitel
-lautet <span class="ci-ui">Benutzer & Zugriff</span> mit dem Untertitel <span class="ci-ui">Konten, Rollen und Projektberechtigungen.</span>
+lautet <span class="ci-ui" data-key="NavUsersAccess">Benutzer & Zugriff</span> mit dem Untertitel <span class="ci-ui" data-key="UsersSubtitle">Konten, Rollen und Projektberechtigungen.</span>
 
 <Screenshot
   name="users/page"
@@ -19,23 +19,23 @@ lautet <span class="ci-ui">Benutzer & Zugriff</span> mit dem Untertitel <span cl
   ]}
 />
 
-1. <span class="ci-ui">Neuer Benutzer</span>: erstellt ein lokales Konto ([unten](#create-a-user)).
-2. <span class="ci-ui">Benutzerkonten</span>: jedes Konto mit seiner Rolle, seinem Status und seiner letzten Anmeldung ([unten](#user-accounts)).
-3. <span class="ci-ui">Projektberechtigungen</span>: wer welches Projekt lesen oder verwalten darf ([unten](#project-permissions)).
+1. <span class="ci-ui" data-key="NewUser">Neuer Benutzer</span>: erstellt ein lokales Konto ([unten](#create-a-user)).
+2. <span class="ci-ui" data-key="UserAccounts">Benutzerkonten</span>: jedes Konto mit seiner Rolle, seinem Status und seiner letzten Anmeldung ([unten](#user-accounts)).
+3. <span class="ci-ui" data-key="ProjectPermissions">Projektberechtigungen</span>: wer welches Projekt lesen oder verwalten darf ([unten](#project-permissions)).
 
 ### „Das Zurücksetzen per E-Mail ist nicht verfügbar“ {#password-reset-by-e-mail-is-not-available}
 
 Wenn Benutzer ein vergessenes Passwort nicht per E-Mail zurücksetzen können, zeigt die Seite oberhalb der Konten einen Hinweis:
-<span class="ci-ui">Das Zurücksetzen per E-Mail ist nicht verfügbar: E-Mail (SMTP) ist nicht eingerichtet, der letzte Test ist fehlgeschlagen oder das Zurücksetzen ist ausgeschaltet. Benutzer können weiterhin Wiederherstellungscodes verwenden.</span> mit dem Link <span class="ci-ui">E-Mail-Einstellungen</span>. Auf der Anmeldeseite
-fehlt dann der Link <span class="ci-ui">Passwort vergessen?</span>. Eine der folgenden Voraussetzungen fehlt:
+<span class="ci-ui" data-key="EmailResetUnavailableAdmin">Das Zurücksetzen per E-Mail ist nicht verfügbar: E-Mail (SMTP) ist nicht eingerichtet, der letzte Test ist fehlgeschlagen oder das Zurücksetzen ist ausgeschaltet. Benutzer können weiterhin Wiederherstellungscodes verwenden.</span> mit dem Link <span class="ci-ui" data-key="EmailResetSmtpSettings">E-Mail-Einstellungen</span>. Auf der Anmeldeseite
+fehlt dann der Link <span class="ci-ui" data-key="ForgotPassword">Passwort vergessen?</span>. Eine der folgenden Voraussetzungen fehlt:
 
 | Ursache | Lösung |
 |---|---|
-| Der E-Mail-Kanal ist ausgeschaltet, oder SMTP-Server oder Absender fehlen. | [Benachrichtigungen → E-Mail](./notifications#e-mail-smtp): Aktiviere <span class="ci-ui">E-Mails senden</span>, gib Server und Absender ein und speichere. |
-| <span class="ci-ui">Zurücksetzen des Passworts per E-Mail</span> ist ausgeschaltet. | Aktiviere die Option im selben Abschnitt. |
-| Mit den aktuellen Einstellungen wurde keine Testnachricht gesendet, oder eine Einstellung oder das SMTP-Passwort wurde seitdem geändert. | <span class="ci-ui">Test-E-Mail senden</span>. |
+| Der E-Mail-Kanal ist ausgeschaltet, oder SMTP-Server oder Absender fehlen. | [Benachrichtigungen → E-Mail](./notifications#e-mail-smtp): Aktiviere <span class="ci-ui" data-key="NtfEmailEnabled">E-Mails senden</span>, gib Server und Absender ein und speichere. |
+| <span class="ci-ui" data-key="NtfEmailPasswordReset">Zurücksetzen des Passworts per E-Mail</span> ist ausgeschaltet. | Aktiviere die Option im selben Abschnitt. |
+| Mit den aktuellen Einstellungen wurde keine Testnachricht gesendet, oder eine Einstellung oder das SMTP-Passwort wurde seitdem geändert. | <span class="ci-ui" data-key="NtfSendTestEmail">Test-E-Mail senden</span>. |
 | Der letzte Test ist fehlgeschlagen. | Korrigiere die Einstellungen und teste erneut. |
-| Es ist keine öffentliche Adresse für den Link bekannt (Central-Modus). | Lege `ContextIndex:PublicBaseUrl` oder die <span class="ci-ui">Öffentliche Adresse von ContextIndex</span> unter Benachrichtigungen → Allgemein fest. |
+| Es ist keine öffentliche Adresse für den Link bekannt (Central-Modus). | Lege `ContextIndex:PublicBaseUrl` oder die <span class="ci-ui" data-key="NtfPublicBaseUrl">Öffentliche Adresse von ContextIndex</span> unter Benachrichtigungen → Allgemein fest. |
 
 Wiederherstellungscodes, das Zurücksetzen durch Administratoren und die Befehlszeile funktionieren unabhängig davon ([Passwortwiederherstellung](./password-recovery)).
 
@@ -46,13 +46,13 @@ für welche Projekte.
 
 | Rolle | Hinweis im Formular | Berechtigungen |
 |---|---|---|
-| <span class="ci-ui">Administrator</span> | <span class="ci-ui">Vollzugriff, einschliesslich Benutzer, Einstellungen und aller Projekte.</span> | Jedes Projekt (lesen und verwalten) ohne Freigabe sowie jede Administratorseite (Administration, KI und die Administratorseiten unter Überwachung und Entwickler). |
-| <span class="ci-ui">Maintainer</span> | <span class="ci-ui">Verwaltet Projekte mit Verwaltungsfreigabe; liest freigegebene Projekte.</span> | Liest Projekte mit einer Lese- oder Verwaltungsfreigabe; ändert Projekte, Ordner und die Indizierung von Projekten mit einer Verwaltungsfreigabe. |
-| <span class="ci-ui">Leser</span> | <span class="ci-ui">Liest freigegebene Projekte und verwaltet keines: Die Rolle begrenzt jede Freigabe, auch Verwaltungsrechte für seine Gruppen des Identitätsanbieters.</span> | Liest (Suche, Explorer, Graph, KI-Chat, API, MCP) die Projekte, für die eine Freigabe besteht. Eine Verwaltungsfreigabe, auch für eine Gruppe, gibt einem Leser ausschliesslich Lesezugriff. |
+| <span class="ci-ui" data-key="RoleAdministrator">Administrator</span> | <span class="ci-ui" data-key="RoleAdministratorHint">Vollzugriff, einschliesslich Benutzer, Einstellungen und aller Projekte.</span> | Jedes Projekt (lesen und verwalten) ohne Freigabe sowie jede Administratorseite (Administration, KI und die Administratorseiten unter Überwachung und Entwickler). |
+| <span class="ci-ui" data-key="RoleMaintainer">Maintainer</span> | <span class="ci-ui" data-key="RoleMaintainerHint">Verwaltet Projekte mit Verwaltungsfreigabe; liest freigegebene Projekte.</span> | Liest Projekte mit einer Lese- oder Verwaltungsfreigabe; ändert Projekte, Ordner und die Indizierung von Projekten mit einer Verwaltungsfreigabe. |
+| <span class="ci-ui" data-key="RoleReader">Leser</span> | <span class="ci-ui" data-key="RoleReaderHint">Liest freigegebene Projekte und verwaltet keines: Die Rolle begrenzt jede Freigabe, auch Verwaltungsrechte für seine Gruppen des Identitätsanbieters.</span> | Liest (Suche, Explorer, Graph, KI-Chat, API, MCP) die Projekte, für die eine Freigabe besteht. Eine Verwaltungsfreigabe, auch für eine Gruppe, gibt einem Leser ausschliesslich Lesezugriff. |
 
 :::info[Standardmässig kein Zugriff]
 
-Ein Benutzer, der kein Administrator ist, sieht **kein Projekt**, bis eine Freigabe Zugriff gewährt: <span class="ci-ui">Keine expliziten Berechtigungen. Administratoren haben vollen Zugriff; andere Benutzer benötigen eine Freigabe.</span>
+Ein Benutzer, der kein Administrator ist, sieht **kein Projekt**, bis eine Freigabe Zugriff gewährt: <span class="ci-ui" data-key="NoPermissions">Keine expliziten Berechtigungen. Administratoren haben vollen Zugriff; andere Benutzer benötigen eine Freigabe.</span>
 
 API-Schlüssel und OAuth-Token entfernter MCP-Clients haben immer nur Lesezugriff, unabhängig von der Rolle ihres Besitzers. Ein auf
 bestimmte Projekte beschränkter API-Schlüssel liest davon nur diejenigen, die sein Besitzer weiterhin lesen darf. Siehe [API-Zugriff](../user-guide/api-access).
@@ -73,20 +73,20 @@ bestimmte Projekte beschränkter API-Schlüssel liest davon nur diejenigen, die 
   ]}
 />
 
-1. <span class="ci-ui">Benutzername</span> mit der E-Mail-Adresse darunter. Dein eigenes Konto hat die Kennzeichnung <span class="ci-ui">Du</span>.
-2. <span class="ci-ui">Rolle</span>: Administrator (violett, mit einem Schild), Maintainer oder Leser.
-3. <span class="ci-ui">Status</span>: <span class="ci-ui">Aktiv</span>, <span class="ci-ui">Deaktiviert</span> oder
-   <span class="ci-ui">Gesperrt</span>. Konten, die über [Single Sign-on](./single-sign-on) erstellt wurden, tragen ausserdem die Kennzeichnung
-   <span class="ci-ui">extern</span>. Lokale Konten können eine Kennzeichnung für Wiederherstellungscodes tragen: <span class="ci-ui">Codes ausstehend</span> (<span
-   class="ci-ui">Der Benutzer speichert bei der nächsten Anmeldung einen neuen Satz Wiederherstellungscodes.</span>) oder, bei zwei oder weniger unbenutzten Codes,
+1. <span class="ci-ui" data-key="NtfSmtpUser">Benutzername</span> mit der E-Mail-Adresse darunter. Dein eigenes Konto hat die Kennzeichnung <span class="ci-ui" data-key="You">Du</span>.
+2. <span class="ci-ui" data-key="PrincipalRole">Rolle</span>: Administrator (violett, mit einem Schild), Maintainer oder Leser.
+3. <span class="ci-ui" data-key="AiStatus">Status</span>: <span class="ci-ui" data-key="Active">Aktiv</span>, <span class="ci-ui" data-key="Disabled">Deaktiviert</span> oder
+   <span class="ci-ui" data-key="LockedOut">Gesperrt</span>. Konten, die über [Single Sign-on](./single-sign-on) erstellt wurden, tragen ausserdem die Kennzeichnung
+   <span class="ci-ui" data-key="ExternalAccount">extern</span>. Lokale Konten können eine Kennzeichnung für Wiederherstellungscodes tragen: <span class="ci-ui" data-key="RecoveryCodesPending">Codes ausstehend</span> (<span
+   class="ci-ui" data-key="RecoveryCodesPendingHint">Der Benutzer speichert bei der nächsten Anmeldung einen neuen Satz Wiederherstellungscodes.</span>) oder, bei zwei oder weniger unbenutzten Codes,
    <span class="ci-ui">Noch … Codes</span>.
-4. <span class="ci-ui">Letzte Anmeldung</span> und <span class="ci-ui">Erstellt</span>.
-5. Die Schaltflächen der Zeile: <span class="ci-ui">Entsperren</span> (nur bei einem gesperrten Konto), <span class="ci-ui">Bearbeiten</span>,
-   <span class="ci-ui">Passwort zurücksetzen</span>, <span class="ci-ui">Wiederherstellungscodes neu erstellen</span> und <span class="ci-ui">Anmeldemethoden zurücksetzen</span> (nur bei lokalen Konten; die letzte nur, wenn das Konto eine Methode hat) sowie <span class="ci-ui">Löschen</span> (nicht für
+4. <span class="ci-ui" data-key="LastLogin">Letzte Anmeldung</span> und <span class="ci-ui" data-key="Created">Erstellt</span>.
+5. Die Schaltflächen der Zeile: <span class="ci-ui" data-key="UnlockUser">Entsperren</span> (nur bei einem gesperrten Konto), <span class="ci-ui" data-key="Edit">Bearbeiten</span>,
+   <span class="ci-ui" data-key="ResetPassword">Passwort zurücksetzen</span>, <span class="ci-ui" data-key="RegenerateRecoveryCodes">Wiederherstellungscodes neu erstellen</span> und <span class="ci-ui" data-key="ResetSignInMethods">Anmeldemethoden zurücksetzen</span> (nur bei lokalen Konten; die letzte nur, wenn das Konto eine Methode hat) sowie <span class="ci-ui" data-key="Delete">Löschen</span> (nicht für
    dein eigenes Konto).
 
-Die Spalte <span class="ci-ui">Anmeldemethoden</span> (zwischen <span class="ci-ui">Status</span> und <span class="ci-ui">Letzte Anmeldung</span>) zeigt, was ein lokales Konto neben seinem Passwort hat: Kennzeichnungen mit der Anzahl der Passkeys, Authenticator-Apps,
-Adressen für E-Mail-Codes und SMS-Nummern oder <span class="ci-ui">Nur Passwort</span>. Konten mit Single Sign-on zeigen <span class="ci-ui">Beim Identitätsanbieter</span>. Welche Methoden erlaubt und erforderlich sind, wird unter [Anmeldemethoden](./sign-in-methods) festgelegt.
+Die Spalte <span class="ci-ui" data-key="NavSignInMethods">Anmeldemethoden</span> (zwischen <span class="ci-ui" data-key="AiStatus">Status</span> und <span class="ci-ui" data-key="LastLogin">Letzte Anmeldung</span>) zeigt, was ein lokales Konto neben seinem Passwort hat: Kennzeichnungen mit der Anzahl der Passkeys, Authenticator-Apps,
+Adressen für E-Mail-Codes und SMS-Nummern oder <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Nur Passwort</span>. Konten mit Single Sign-on zeigen <span class="ci-ui" data-key="SignInMethodsAtProvider">Beim Identitätsanbieter</span>. Welche Methoden erlaubt und erforderlich sind, wird unter [Anmeldemethoden](./sign-in-methods) festgelegt.
 
 <Screenshot
   name="users/sign-in-methods"
@@ -100,27 +100,27 @@ Adressen für E-Mail-Codes und SMS-Nummern oder <span class="ci-ui">Nur Passwort
   ]}
 />
 
-1. Eine Kennzeichnung für Wiederherstellungscodes: <span class="ci-ui">Codes ausstehend</span> oder <span class="ci-ui">Noch … Codes</span>.
+1. Eine Kennzeichnung für Wiederherstellungscodes: <span class="ci-ui" data-key="RecoveryCodesPending">Codes ausstehend</span> oder <span class="ci-ui">Noch … Codes</span>.
 2. Die Methoden des Kontos, eine Kennzeichnung pro Art mit der jeweiligen Anzahl (Passkey, Authenticator-App, Code per E-Mail, Code per SMS).
-3. <span class="ci-ui">Nur Passwort</span>: kein zweiter Faktor und kein Passkey.
-4. <span class="ci-ui">Wiederherstellungscodes neu erstellen</span> ([unten](#regenerate-recovery-codes)).
-5. <span class="ci-ui">Anmeldemethoden zurücksetzen</span> ([unten](#reset-sign-in-methods)).
+3. <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Nur Passwort</span>: kein zweiter Faktor und kein Passkey.
+4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Wiederherstellungscodes neu erstellen</span> ([unten](#regenerate-recovery-codes)).
+5. <span class="ci-ui" data-key="ResetSignInMethods">Anmeldemethoden zurücksetzen</span> ([unten](#reset-sign-in-methods)).
 
-Die Spalten <span class="ci-ui">Benutzername</span>, <span class="ci-ui">Anzeigename</span>, <span class="ci-ui">Letzte Anmeldung</span> und
-<span class="ci-ui">Erstellt</span> lassen sich sortieren.
+Die Spalten <span class="ci-ui" data-key="NtfSmtpUser">Benutzername</span>, <span class="ci-ui" data-key="DisplayName">Anzeigename</span>, <span class="ci-ui" data-key="LastLogin">Letzte Anmeldung</span> und
+<span class="ci-ui" data-key="Created">Erstellt</span> lassen sich sortieren.
 
 | Status | Bedeutung | Vorgehen |
 |---|---|---|
-| <span class="ci-ui">Aktiv</span> | Das Konto kann sich anmelden. | |
-| <span class="ci-ui">Deaktiviert</span> | Ein Administrator hat das Konto deaktiviert. Es kann sich nicht anmelden, seine API-Schlüssel funktionieren nicht mehr, und eine offene Sitzung endet bei der nächsten Prüfung (innerhalb einer Minute). | <span class="ci-ui">Bearbeiten</span> → <span class="ci-ui">Aktiviert</span>. |
-| <span class="ci-ui">Gesperrt</span> | 5 falsche Passworteingaben in Folge; das Konto ist für 15 Minuten gesperrt. Im Local-Modus führen Anmeldungen vom selben Rechner nie zu einer Kontosperre. | Warte 15 Minuten oder wähle <span class="ci-ui">Entsperren</span> ([unten](#unlock-an-account)). Auf dem Server bewirkt [`contextindex unlock <user>`](../cli/users) dasselbe (`contextindex reset-password` entsperrt das Konto ebenfalls). Das Zurücksetzen des Passworts auf dieser Seite hebt die Sperre ebenfalls auf und setzt den Zähler für fehlgeschlagene Anmeldungen zurück. |
+| <span class="ci-ui" data-key="Active">Aktiv</span> | Das Konto kann sich anmelden. | |
+| <span class="ci-ui" data-key="Disabled">Deaktiviert</span> | Ein Administrator hat das Konto deaktiviert. Es kann sich nicht anmelden, seine API-Schlüssel funktionieren nicht mehr, und eine offene Sitzung endet bei der nächsten Prüfung (innerhalb einer Minute). | <span class="ci-ui" data-key="Edit">Bearbeiten</span> → <span class="ci-ui" data-key="Enabled">Aktiviert</span>. |
+| <span class="ci-ui" data-key="LockedOut">Gesperrt</span> | 5 falsche Passworteingaben in Folge; das Konto ist für 15 Minuten gesperrt. Im Local-Modus führen Anmeldungen vom selben Rechner nie zu einer Kontosperre. | Warte 15 Minuten oder wähle <span class="ci-ui" data-key="UnlockUser">Entsperren</span> ([unten](#unlock-an-account)). Auf dem Server bewirkt [`contextindex unlock <user>`](../cli/users) dasselbe (`contextindex reset-password` entsperrt das Konto ebenfalls). Das Zurücksetzen des Passworts auf dieser Seite hebt die Sperre ebenfalls auf und setzt den Zähler für fehlgeschlagene Anmeldungen zurück. |
 
 ## Ein Konto entsperren {#unlock-an-account}
 
-Bei einem gesperrten Konto erscheint in der Zeile die Schaltfläche <span class="ci-ui">Entsperren</span> (ein Vorhängeschloss; für Screenreader <span class="ci-ui">… entsperren</span>).
+Bei einem gesperrten Konto erscheint in der Zeile die Schaltfläche <span class="ci-ui" data-key="UnlockUser">Entsperren</span> (ein Vorhängeschloss; für Screenreader <span class="ci-ui">… entsperren</span>).
 Nur Administratoren sehen sie. Die Schaltfläche hebt die Sperre sofort auf und setzt den Zähler für fehlgeschlagene Anmeldungen zurück, **ohne** das
 Passwort zu ändern oder die Sitzungen des Benutzers zu beenden, genau wie [`contextindex unlock`](../cli/users). Als Bestätigung erscheint
-<span class="ci-ui">… wurde entsperrt und kann sich wieder anmelden.</span>, und der Status wechselt zu <span class="ci-ui">Aktiv</span>. Die Aktion
+<span class="ci-ui">… wurde entsperrt und kann sich wieder anmelden.</span>, und der Status wechselt zu <span class="ci-ui" data-key="Active">Aktiv</span>. Die Aktion
 wird im Audit-Protokoll als `user.unlocked` erfasst und als administrative Änderung (`security.admin_change`) gemeldet.
 
 ## Einen Benutzer erstellen {#create-a-user}
@@ -140,12 +140,12 @@ wird im Audit-Protokoll als `user.unlocked` erfasst und als administrative Ände
 
 | # | Feld | Regeln | Hinweise |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Benutzername</span> | Erforderlich, höchstens 64 Zeichen; Buchstaben, Ziffern und `- . _ @ +`; eindeutig. | Wird zur Anmeldung verwendet. Kann später nicht geändert werden. |
-| 2 | <span class="ci-ui">Anzeigename</span> | Optional, höchstens 120 Zeichen. | Wird in der Oberfläche und im Audit-Protokoll angezeigt. Leer: der Benutzername. |
-| 3 | <span class="ci-ui">E-Mail</span> | Optional, höchstens 256 Zeichen. | Für E-Mail-Benachrichtigungen erforderlich. Mehrere Konten dürfen dieselbe Adresse verwenden. |
-| 4 | <span class="ci-ui">Rolle</span> | Administrator, Maintainer oder Leser (Standard: Leser). | Der Hinweis unter dem Feld erklärt die gewählte Rolle. |
-| 5 | <span class="ci-ui">Passwort</span> | <span class="ci-ui">Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</span> | Keine weiteren Regeln: Lange Passphrasen sind willkommen. |
-| 6 | <span class="ci-ui">Speichern</span> | Aktiviert, sobald ein Benutzername und ein Passwort eingegeben sind. | Danach: <span class="ci-ui">Benutzer … angelegt.</span> |
+| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Benutzername</span> | Erforderlich, höchstens 64 Zeichen; Buchstaben, Ziffern und `- . _ @ +`; eindeutig. | Wird zur Anmeldung verwendet. Kann später nicht geändert werden. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Anzeigename</span> | Optional, höchstens 120 Zeichen. | Wird in der Oberfläche und im Audit-Protokoll angezeigt. Leer: der Benutzername. |
+| 3 | <span class="ci-ui" data-key="Email">E-Mail</span> | Optional, höchstens 256 Zeichen. | Für E-Mail-Benachrichtigungen erforderlich. Mehrere Konten dürfen dieselbe Adresse verwenden. |
+| 4 | <span class="ci-ui" data-key="PrincipalRole">Rolle</span> | Administrator, Maintainer oder Leser (Standard: Leser). | Der Hinweis unter dem Feld erklärt die gewählte Rolle. |
+| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Passwort</span> | <span class="ci-ui" data-key="PasswordRules">Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</span> | Keine weiteren Regeln: Lange Passphrasen sind willkommen. |
+| 6 | <span class="ci-ui" data-key="PluginCredentialSave">Speichern</span> | Aktiviert, sobald ein Benutzername und ein Passwort eingegeben sind. | Danach: <span class="ci-ui">Benutzer … angelegt.</span> |
 
 Ein neuer Benutzer sieht kein Projekt, bis du eine [Projektberechtigung](#project-permissions) hinzufügst. Bei der ersten Anmeldung speichert der Benutzer zunächst 10
 [Wiederherstellungscodes](./password-recovery#recovery-codes) und richtet einen zweiten Faktor ein, falls dies unter [Anmeldemethoden](./sign-in-methods) verlangt wird. An die E-Mail-Adresse werden auch Links zum Zurücksetzen des Passworts, Anmeldecodes und Anmeldelinks gesendet.
@@ -162,19 +162,19 @@ Ein neuer Benutzer sieht kein Projekt, bis du eine [Projektberechtigung](#projec
   ]}
 />
 
-1. <span class="ci-ui">Benutzername</span>: schreibgeschützt.
-2. <span class="ci-ui">Rolle</span>: gilt sofort; offene Sitzungen des Benutzers werden bei der nächsten Prüfung abgemeldet.
-3. <span class="ci-ui">Aktiviert</span>: Ist der Schalter ausgeschaltet, ist das Konto deaktiviert (Status <span class="ci-ui">Deaktiviert</span>).
+1. <span class="ci-ui" data-key="NtfSmtpUser">Benutzername</span>: schreibgeschützt.
+2. <span class="ci-ui" data-key="PrincipalRole">Rolle</span>: gilt sofort; offene Sitzungen des Benutzers werden bei der nächsten Prüfung abgemeldet.
+3. <span class="ci-ui" data-key="Enabled">Aktiviert</span>: Ist der Schalter ausgeschaltet, ist das Konto deaktiviert (Status <span class="ci-ui" data-key="Disabled">Deaktiviert</span>).
 
-<span class="ci-ui">Anzeigename</span> und <span class="ci-ui">E-Mail</span> können ebenfalls geändert werden. Das Speichern wird bestätigt mit
+<span class="ci-ui" data-key="DisplayName">Anzeigename</span> und <span class="ci-ui" data-key="Email">E-Mail</span> können ebenfalls geändert werden. Das Speichern wird bestätigt mit
 <span class="ci-ui">Benutzer … aktualisiert.</span>
 
 ## Ein Passwort zurücksetzen {#reset-a-password}
 
-Die Schaltfläche mit dem Schlüssel eines lokalen Kontos öffnet <span class="ci-ui">Passwort von … zurücksetzen</span> mit <span class="ci-ui">Neues Passwort</span>
-und <span class="ci-ui">Passwort bestätigen</span> (dieselben Regeln wie oben). Bei unterschiedlichen Eingaben erscheint <span class="ci-msg">Die Passwörter stimmen nicht überein.</span>, und <span class="ci-ui">Passwort zurücksetzen</span> bleibt deaktiviert. Danach: <span class="ci-ui">Das Passwort von … wurde zurückgesetzt.</span> Die anderen Sitzungen des Benutzers enden bei der nächsten Prüfung. Das Zurücksetzen hebt auch eine Sperre auf, und die Liste zeigt das Konto
-sofort als <span class="ci-ui">Aktiv</span>. Die Wiederherstellungscodes des Benutzers funktionieren nicht mehr: Bei der nächsten Anmeldung speichert der Benutzer einen neuen Satz (bis
-dahin zeigt die Zeile <span class="ci-ui">Codes ausstehend</span>). Zweite Faktoren bleiben bestehen; um auch diese zu entfernen, verwende
+Die Schaltfläche mit dem Schlüssel eines lokalen Kontos öffnet <span class="ci-ui">Passwort von … zurücksetzen</span> mit <span class="ci-ui" data-key="NewPassword">Neues Passwort</span>
+und <span class="ci-ui" data-key="ConfirmPassword">Passwort bestätigen</span> (dieselben Regeln wie oben). Bei unterschiedlichen Eingaben erscheint <span class="ci-msg" data-key="PasswordMismatch">Die Passwörter stimmen nicht überein.</span>, und <span class="ci-ui" data-key="ResetPassword">Passwort zurücksetzen</span> bleibt deaktiviert. Danach: <span class="ci-ui">Das Passwort von … wurde zurückgesetzt.</span> Die anderen Sitzungen des Benutzers enden bei der nächsten Prüfung. Das Zurücksetzen hebt auch eine Sperre auf, und die Liste zeigt das Konto
+sofort als <span class="ci-ui" data-key="Active">Aktiv</span>. Die Wiederherstellungscodes des Benutzers funktionieren nicht mehr: Bei der nächsten Anmeldung speichert der Benutzer einen neuen Satz (bis
+dahin zeigt die Zeile <span class="ci-ui" data-key="RecoveryCodesPending">Codes ausstehend</span>). Zweite Faktoren bleiben bestehen; um auch diese zu entfernen, verwende
 [Anmeldemethoden zurücksetzen](#reset-sign-in-methods).
 
 Konten mit [Single Sign-on](./single-sign-on) haben in ContextIndex kein Passwort und keine Schaltfläche zum Zurücksetzen. Falls der einzige Administrator
@@ -182,13 +182,13 @@ das Passwort verloren hat, setze es auf dem Server mit [`contextindex reset-pass
 
 ## Wiederherstellungscodes neu erstellen {#regenerate-recovery-codes}
 
-Die Schaltfläche mit dem Schild <span class="ci-ui">Wiederherstellungscodes neu erstellen</span> fragt <span class="ci-ui">Die aktuellen Wiederherstellungscodes von … funktionieren sofort nicht mehr. … sieht und speichert bei der nächsten Anmeldung einen neuen Satz.</span> Verwende sie, wenn die Codes eines Benutzers möglicherweise von jemand anderem eingesehen wurden.
+Die Schaltfläche mit dem Schild <span class="ci-ui" data-key="RegenerateRecoveryCodes">Wiederherstellungscodes neu erstellen</span> fragt <span class="ci-ui">Die aktuellen Wiederherstellungscodes von … funktionieren sofort nicht mehr. … sieht und speichert bei der nächsten Anmeldung einen neuen Satz.</span> Verwende sie, wenn die Codes eines Benutzers möglicherweise von jemand anderem eingesehen wurden.
 Danach: <span class="ci-ui">Die Wiederherstellungscodes von … wurden ungültig gemacht; neue werden bei der nächsten Anmeldung angezeigt.</span> Administratoren
 sehen die neuen Codes nie: Nur der Benutzer sieht sie. Wird als `user.recovery-codes-regenerated` erfasst.
 
 ## Anmeldemethoden zurücksetzen {#reset-sign-in-methods}
 
-Für einen Benutzer, der das Telefon oder den Passkey **und** die Wiederherstellungscodes verloren hat. Die Schaltfläche mit dem Fingerabdruck <span class="ci-ui">Anmeldemethoden zurücksetzen</span> fragt <span class="ci-ui">Alle Passkeys und zweiten Faktoren von … entfernen? Die Sitzungen enden; bei der nächsten Anmeldung werden neue Wiederherstellungscodes gespeichert und, falls verlangt, wieder ein zweiter Faktor eingerichtet.</span> Danach: <span class="ci-ui">Die Anmeldemethoden von … wurden zurückgesetzt.</span> Gespeicherte Geräte werden ebenfalls vergessen. Das Passwort bleibt bestehen; setze es bei Bedarf separat zurück. Wird als
+Für einen Benutzer, der das Telefon oder den Passkey **und** die Wiederherstellungscodes verloren hat. Die Schaltfläche mit dem Fingerabdruck <span class="ci-ui" data-key="ResetSignInMethods">Anmeldemethoden zurücksetzen</span> fragt <span class="ci-ui">Alle Passkeys und zweiten Faktoren von … entfernen? Die Sitzungen enden; bei der nächsten Anmeldung werden neue Wiederherstellungscodes gespeichert und, falls verlangt, wieder ein zweiter Faktor eingerichtet.</span> Danach: <span class="ci-ui">Die Anmeldemethoden von … wurden zurückgesetzt.</span> Gespeicherte Geräte werden ebenfalls vergessen. Das Passwort bleibt bestehen; setze es bei Bedarf separat zurück. Wird als
 `user.sign-in-methods-reset` erfasst (Methoden: bisherige → keine). Wenn sich niemand anmelden kann, um dies zu tun, führe `contextindex reset-sign-in-methods <user>`
 auf dem Server aus ([CLI](../cli/users#reset-sign-in-methods)).
 
@@ -204,8 +204,8 @@ Eine **Freigabe** (eine Projektberechtigung) gibt einem **Berechtigten** Zugriff
 
 - **Berechtigter**: ein einzelner Benutzer, eine Rolle (jeder Benutzer mit der Rolle Maintainer oder Leser) oder eine Gruppe des Identitätsanbieters (jeder Benutzer, dessen
   groups-Claim bei der Anmeldung den Namen enthält).
-- **Stufe**: <span class="ci-ui">Lesen</span> (Suche, Explorer, Graph, KI-Chat, API und MCP für das Projekt) oder <span
-  class="ci-ui">Verwalten</span> (Lesen sowie das Ändern der Projekteinstellungen, Ordner und Ausschlüsse und das Starten der Indizierung). Es gibt keine
+- **Stufe**: <span class="ci-ui" data-key="AccessRead">Lesen</span> (Suche, Explorer, Graph, KI-Chat, API und MCP für das Projekt) oder <span
+  class="ci-ui" data-key="AccessManage">Verwalten</span> (Lesen sowie das Ändern der Projekteinstellungen, Ordner und Ausschlüsse und das Starten der Indizierung). Es gibt keine
   separate Schreibstufe: Indizierte Inhalte werden nur durch die Indizierung der Quellen geändert.
 - **Obergrenze**: Die Rolle des Benutzers begrenzt, was eine Freigabe erlaubt ([unten](#the-role-caps-every-grant)). Eine durch die Rolle begrenzte Freigabe bleibt
   unverändert bestehen; ihre wirksame Stufe wird daneben angezeigt.
@@ -213,7 +213,7 @@ Eine **Freigabe** (eine Projektberechtigung) gibt einem **Berechtigten** Zugriff
 Ohne Freigabe sieht ein Benutzer, der kein Administrator ist, kein Projekt. Freigaben werden bei jedem Zugriff geprüft, sodass eine neue oder widerrufene Freigabe
 innerhalb von Sekunden gilt, auch für offene Sitzungen, API-Schlüssel und MCP-Clients des Benutzers.
 
-<span class="ci-ui">Gewähre Lese- oder Verwaltungszugriff pro Projekt (oder * für alle Projekte) an Benutzer, Rollen oder Gruppen des Identitätsanbieters. Die Rolle eines Benutzers
+<span class="ci-ui" data-key="ProjectPermissionsHint">Gewähre Lese- oder Verwaltungszugriff pro Projekt (oder * für alle Projekte) an Benutzer, Rollen oder Gruppen des Identitätsanbieters. Die Rolle eines Benutzers
 begrenzt jede Freigabe: Verwalten wirkt nur für Maintainer und für Leser als Lesen, auch über Gruppen.</span>
 
 <Screenshot
@@ -231,15 +231,15 @@ begrenzt jede Freigabe: Verwalten wirkt nur für Maintainer und für Leser als L
 
 | # | Feld | Werte |
 |---|---|---|
-| 1 | <span class="ci-ui">Projekt</span> | <span class="ci-ui">Alle Projekte (*)</span> (Standard) oder ein Projekt, angezeigt als `Name (id)`. Alle Projekte umfasst auch später erstellte Projekte. |
-| 2 | <span class="ci-ui">Art des Berechtigten</span> | <span class="ci-ui">Benutzer</span>, <span class="ci-ui">Rolle</span> oder <span class="ci-ui">Gruppe</span>. |
-| 3 | Berechtigter | Benutzer: ein Konto (`user name (display name)`). Rolle: Maintainer oder Leser (Administratoren benötigen keine Freigabe). Gruppe: der Gruppenname, wie ihn der Identitätsanbieter sendet, mit dem Hinweis <span class="ci-ui">Gruppenname des Identitätsanbieters (groups-Claim).</span>, höchstens 256 Zeichen. |
-| 4 | <span class="ci-ui">Zugriffsstufe</span> | <span class="ci-ui">Lesen</span> oder <span class="ci-ui">Verwalten</span> (Verwalten schliesst Lesen ein). Bei Verwalten warnt ein Hinweis, wenn die Freigabe keine Verwaltung erlaubt: für einen Benutzer mit der Rolle Leser oder für die Rolle Leser <span class="ci-ui">Die Rolle Leser erlaubt nur Lesen, daher wirkt diese Freigabe als Lesen. Hebe die Rolle auf Maintainer an, damit sie verwalten kann.</span>, für eine Gruppe <span class="ci-ui">Verwaltet nur für Mitglieder mit der Rolle Maintainer oder Administrator; Mitglieder mit der Rolle Leser lesen.</span> |
-| 5 | <span class="ci-ui">Gewähren</span> | Aktiviert, sobald ein Berechtigter ausgewählt ist. Anschliessend erscheint <span class="ci-ui">Berechtigung erteilt.</span> Wenn du demselben Berechtigten dasselbe Projekt erneut freigibst, ändert sich die Stufe. |
-| 6 | Die Liste | <span class="ci-ui">Projekt</span>, <span class="ci-ui">Art des Berechtigten</span>, <span class="ci-ui">Berechtigter</span>, <span class="ci-ui">Zugriffsstufe</span>, <span class="ci-ui">Erstellt</span> und <span class="ci-ui">Widerrufen</span>. Eine durch die Rolle begrenzte Freigabe zeigt die gewährte Stufe in Grau und darunter die wirksame Stufe, zum Beispiel <span class="ci-ui">Wirksam: Lesen. Die Rolle Leser erlaubt nicht mehr.</span>; eine Verwalten-Freigabe für eine Gruppe zeigt <span class="ci-ui">Verwaltet nur für Mitglieder mit der Rolle Maintainer oder Administrator; Mitglieder mit der Rolle Leser lesen.</span> |
+| 1 | <span class="ci-ui" data-key="GroupBy_project">Projekt</span> | <span class="ci-ui" data-key="AllProjectsWildcard">Alle Projekte (*)</span> (Standard) oder ein Projekt, angezeigt als `Name (id)`. Alle Projekte umfasst auch später erstellte Projekte. |
+| 2 | <span class="ci-ui" data-key="PrincipalType">Art des Berechtigten</span> | <span class="ci-ui" data-key="GroupBy_user">Benutzer</span>, <span class="ci-ui" data-key="PrincipalRole">Rolle</span> oder <span class="ci-ui" data-key="GxGroup">Gruppe</span>. |
+| 3 | Berechtigter | Benutzer: ein Konto (`user name (display name)`). Rolle: Maintainer oder Leser (Administratoren benötigen keine Freigabe). Gruppe: der Gruppenname, wie ihn der Identitätsanbieter sendet, mit dem Hinweis <span class="ci-ui" data-key="GroupHint">Gruppenname des Identitätsanbieters (groups-Claim).</span>, höchstens 256 Zeichen. |
+| 4 | <span class="ci-ui" data-key="AccessLevel">Zugriffsstufe</span> | <span class="ci-ui" data-key="AccessRead">Lesen</span> oder <span class="ci-ui" data-key="AccessManage">Verwalten</span> (Verwalten schliesst Lesen ein). Bei Verwalten warnt ein Hinweis, wenn die Freigabe keine Verwaltung erlaubt: für einen Benutzer mit der Rolle Leser oder für die Rolle Leser <span class="ci-ui">Die Rolle Leser erlaubt nur Lesen, daher wirkt diese Freigabe als Lesen. Hebe die Rolle auf Maintainer an, damit sie verwalten kann.</span>, für eine Gruppe <span class="ci-ui" data-key="GrantGroupManageByRole">Verwaltet nur für Mitglieder mit der Rolle Maintainer oder Administrator; Mitglieder mit der Rolle Leser lesen.</span> |
+| 5 | <span class="ci-ui" data-key="Grant">Gewähren</span> | Aktiviert, sobald ein Berechtigter ausgewählt ist. Anschliessend erscheint <span class="ci-ui" data-key="PermissionGranted">Berechtigung erteilt.</span> Wenn du demselben Berechtigten dasselbe Projekt erneut freigibst, ändert sich die Stufe. |
+| 6 | Die Liste | <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span class="ci-ui" data-key="PrincipalType">Art des Berechtigten</span>, <span class="ci-ui" data-key="Principal">Berechtigter</span>, <span class="ci-ui" data-key="AccessLevel">Zugriffsstufe</span>, <span class="ci-ui" data-key="Created">Erstellt</span> und <span class="ci-ui" data-key="Revoke">Widerrufen</span>. Eine durch die Rolle begrenzte Freigabe zeigt die gewährte Stufe in Grau und darunter die wirksame Stufe, zum Beispiel <span class="ci-ui">Wirksam: Lesen. Die Rolle Leser erlaubt nicht mehr.</span>; eine Verwalten-Freigabe für eine Gruppe zeigt <span class="ci-ui" data-key="GrantGroupManageByRole">Verwaltet nur für Mitglieder mit der Rolle Maintainer oder Administrator; Mitglieder mit der Rolle Leser lesen.</span> |
 
-<span class="ci-ui">Widerrufen</span> fragt <span class="ci-ui">Berechtigung von … für … entziehen?</span> und bestätigt mit
-<span class="ci-ui">Berechtigung entzogen.</span> Änderungen gelten innerhalb von Sekunden, auch für offene Sitzungen. Ein Widerruf entfernt nur diese Freigabe: Ein
+<span class="ci-ui" data-key="Revoke">Widerrufen</span> fragt <span class="ci-ui">Berechtigung von … für … entziehen?</span> und bestätigt mit
+<span class="ci-ui" data-key="PermissionRevoked">Berechtigung entzogen.</span> Änderungen gelten innerhalb von Sekunden, auch für offene Sitzungen. Ein Widerruf entfernt nur diese Freigabe: Ein
 Benutzer, der auch über eine andere Freigabe (seine eigene, die seiner Rolle oder die einer Gruppe) Zugriff auf das Projekt hat, behält den Zugriff dieser anderen Freigabe.
 Um eine Stufe herabzusetzen, gewähre demselben Berechtigten dasselbe Projekt erneut mit der anderen Stufe. Beim Löschen eines Projekts werden dessen Freigaben entfernt
 (`project.access-removed`); beim Löschen eines Benutzers werden dessen eigene Freigaben entfernt. Jede Freigabe und jeder Widerruf wird als
@@ -276,7 +276,7 @@ Die Seite zeigt dies an den relevanten Stellen:
 
 - **Die Liste der Freigaben**: Eine Verwalten-Freigabe für einen Benutzer mit der Rolle Leser oder für die Rolle Leser zeigt Verwalten in Grau und darunter
   <span class="ci-ui">Wirksam: Lesen. Die Rolle Leser erlaubt nicht mehr.</span>; eine Verwalten-Freigabe für eine Gruppe zeigt den Hinweis <span
-  class="ci-ui">Verwaltet nur für Mitglieder mit der Rolle Maintainer oder Administrator; Mitglieder mit der Rolle Leser lesen.</span>
+  class="ci-ui" data-key="GrantGroupManageByRole">Verwaltet nur für Mitglieder mit der Rolle Maintainer oder Administrator; Mitglieder mit der Rolle Leser lesen.</span>
 - **Das Freigabeformular** warnt, bevor du einem Benutzer mit der Rolle Leser, der Rolle Leser oder einer Gruppe Verwalten gewährst (die Texte stehen in der Tabelle
   [oben](#project-permissions)).
 - **Der Rollenhinweis** für Leser im Benutzerformular weist ebenfalls darauf hin.
@@ -300,7 +300,7 @@ Benutzer) bei; eine Freigabe allein erlaubt einem Leser niemals die Verwaltung:
 - **Konten mit Unternehmensanmeldung** erhalten ihre Rolle bei jeder Anmeldung aus den Gruppen des Identitätsanbieters. Füge die Person einer unter
   `ContextIndex:Oidc:MaintainerGroups` aufgeführten Gruppe hinzu oder trage ihre Gruppe dort ein ([Single Sign-on](./single-sign-on)). Eine auf dieser Seite geänderte Rolle
   würde bei der nächsten Anmeldung ersetzt.
-- **Lokale Konten**: <span class="ci-ui">Bearbeiten</span> → <span class="ci-ui">Rolle</span> → <span class="ci-ui">Maintainer</span>.
+- **Lokale Konten**: <span class="ci-ui" data-key="Edit">Bearbeiten</span> → <span class="ci-ui" data-key="PrincipalRole">Rolle</span> → <span class="ci-ui" data-key="RoleMaintainer">Maintainer</span>.
 
 Administratoren verwalten immer jedes Projekt, und der letzte aktive Administrator kann weder deaktiviert noch herabgestuft oder gelöscht werden, sodass es für jedes Projekt
 immer jemanden gibt, der es verwalten kann.
@@ -309,19 +309,19 @@ immer jemanden gibt, der es verwalten kann.
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Du kannst dein eigenes Konto nicht deaktivieren oder herabstufen.</span> | Du hast dein eigenes Konto bearbeitet und *Aktiviert* ausgeschaltet oder eine andere Rolle gewählt. | Bitte einen anderen Administrator. |
-| <span class="ci-msg">Mindestens ein aktiver Administrator ist erforderlich.</span> | Durch die Änderung gäbe es keinen aktiven Administrator mehr. | Mache zuerst ein anderes Konto zum Administrator. |
-| <span class="ci-msg">Du kannst dein eigenes Konto nicht löschen.</span> | | Bitte einen anderen Administrator. |
-| <span class="ci-msg">Mindestens ein Administrator ist erforderlich.</span> | Du hast versucht, den letzten Administrator zu löschen. | Erstelle zuerst einen anderen Administrator. |
+| <span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Du kannst dein eigenes Konto nicht deaktivieren oder herabstufen.</span> | Du hast dein eigenes Konto bearbeitet und *Aktiviert* ausgeschaltet oder eine andere Rolle gewählt. | Bitte einen anderen Administrator. |
+| <span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">Mindestens ein aktiver Administrator ist erforderlich.</span> | Durch die Änderung gäbe es keinen aktiven Administrator mehr. | Mache zuerst ein anderes Konto zum Administrator. |
+| <span class="ci-msg" data-key="Svc_UserCannotDeleteSelf">Du kannst dein eigenes Konto nicht löschen.</span> | | Bitte einen anderen Administrator. |
+| <span class="ci-msg" data-key="Svc_UserLastAdministrator">Mindestens ein Administrator ist erforderlich.</span> | Du hast versucht, den letzten Administrator zu löschen. | Erstelle zuerst einen anderen Administrator. |
 | `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | Das Passwort verletzt eine Regel (am Passwortfeld angezeigt). | Verwende ein längeres Passwort. |
 | `Username '…' is already taken.` | Der Benutzername existiert bereits. | Wähle einen anderen Benutzernamen. |
-| <span class="ci-msg">Ein Benutzer, eine Rolle oder eine Gruppe ist erforderlich.</span> | Es wurde kein Benutzer, keine Rolle oder keine Gruppe ausgewählt, oder der Gruppenname ist länger als 256 Zeichen. | Wähle einen Berechtigten. |
-| <span class="ci-msg">Unbekannter Benutzer.</span> / <span class="ci-msg">Unbekannte Rolle.</span> | Der Benutzer wurde inzwischen gelöscht, oder es wurde eine ungültige Rolle gesendet (API). | Lade die Seite neu. |
-| <span class="ci-msg">Administratorrechte sind erforderlich.</span> | Die Anfrage stammt nicht von einem Administrator. | Melde dich als Administrator an. |
+| <span class="ci-msg" data-key="Svc_PermissionPrincipalRequired">Ein Benutzer, eine Rolle oder eine Gruppe ist erforderlich.</span> | Es wurde kein Benutzer, keine Rolle oder keine Gruppe ausgewählt, oder der Gruppenname ist länger als 256 Zeichen. | Wähle einen Berechtigten. |
+| <span class="ci-msg" data-key="Svc_PermissionUnknownUser">Unbekannter Benutzer.</span> / <span class="ci-msg" data-key="Svc_RoleUnknown">Unbekannte Rolle.</span> | Der Benutzer wurde inzwischen gelöscht, oder es wurde eine ungültige Rolle gesendet (API). | Lade die Seite neu. |
+| <span class="ci-msg" data-key="AdministratorRequired">Administratorrechte sind erforderlich.</span> | Die Anfrage stammt nicht von einem Administrator. | Melde dich als Administrator an. |
 
 ## Anwendungsfälle {#use-cases}
 
-- **Ein Kollege liest alles.** Erstelle einen Leser und gewähre <span class="ci-ui">Alle Projekte (*)</span> mit Lesen.
+- **Ein Kollege liest alles.** Erstelle einen Leser und gewähre <span class="ci-ui" data-key="AllProjectsWildcard">Alle Projekte (*)</span> mit Lesen.
 - **Ein Teamleiter betreut zwei Projekte.** Erstelle einen Maintainer und gewähre jedes Projekt mit Verwalten.
 - **Ein CI-Job durchsucht ein Projekt.** Erstelle einen Leser wie `ci-service`, gewähre das Projekt mit Lesen, melde dich einmal als dieser Benutzer an und
   erstelle einen auf das Projekt beschränkten [API-Schlüssel](../user-guide/api-access).

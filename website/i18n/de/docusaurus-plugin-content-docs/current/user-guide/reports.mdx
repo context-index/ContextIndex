@@ -27,16 +27,16 @@ lesen darf.
   ]}
 />
 
-1. <span class="ci-ui">HTML-Bericht öffnen</span> öffnet den Bericht für die aktuelle Auswahl in einem neuen Tab; <span class="ci-ui">PDF
+1. <span class="ci-ui" data-key="OpenHtmlReport">HTML-Bericht öffnen</span> öffnet den Bericht für die aktuelle Auswahl in einem neuen Tab; <span class="ci-ui" data-key="DownloadPdf">PDF
    herunterladen</span> lädt ihn als `contextindex-report-<date>.pdf` herunter. Siehe [Der HTML- und PDF-Bericht](#the-html-and-pdf-report).
-2. Die Auswahl: <span class="ci-ui">Projekt</span> (<span class="ci-ui">Alle Projekte</span> oder ein Projekt) und
-   <span class="ci-ui">Zeitraum</span> (<span class="ci-ui">7 Tage</span>, <span class="ci-ui">30 Tage</span> (Standard),
-   <span class="ci-ui">90 Tage</span>, <span class="ci-ui">365 Tage</span>). Rechts: <span class="ci-ui">Erstellt …</span>.
+2. Die Auswahl: <span class="ci-ui" data-key="GroupBy_project">Projekt</span> (<span class="ci-ui" data-key="AllProjects">Alle Projekte</span> oder ein Projekt) und
+   <span class="ci-ui" data-key="Period">Zeitraum</span> (<span class="ci-ui" data-key="Range7d">7 Tage</span>, <span class="ci-ui" data-key="Range30d">30 Tage</span> (Standard),
+   <span class="ci-ui" data-key="Range90d">90 Tage</span>, <span class="ci-ui">365 Tage</span>). Rechts: <span class="ci-ui">Erstellt …</span>.
 3. Die [Kennzahlen](#key-figures).
-4. <span class="ci-ui">Suchanfragen pro Tag</span>: <span class="ci-ui">Suchanfragen pro Tag im gewählten Zeitraum.</span> Bewege den Mauszeiger über einen Balken,
-   um die Anzahl und die durchschnittliche Dauer des Tages zu sehen (`Ø …`, in Millisekunden oder ab einer Sekunde in Sekunden). Ohne Suchanfragen: <span class="ci-ui">Keine Suchanfragen in diesem Zeitraum.</span>
+4. <span class="ci-ui" data-key="SearchesPerDay">Suchanfragen pro Tag</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Suchanfragen pro Tag im gewählten Zeitraum.</span> Bewege den Mauszeiger über einen Balken,
+   um die Anzahl und die durchschnittliche Dauer des Tages zu sehen (`Ø …`, in Millisekunden oder ab einer Sekunde in Sekunden). Ohne Suchanfragen: <span class="ci-ui" data-key="NoSearchesInPeriod">Keine Suchanfragen in diesem Zeitraum.</span>
 5. Die [Aufschlüsselungen](#breakdowns).
-6. <span class="ci-ui">Pro Projekt</span>: eine Zeile pro Projekt (siehe [die Tabelle](#per-project)).
+6. <span class="ci-ui" data-key="ObsSet_knowledge_size">Pro Projekt</span>: eine Zeile pro Projekt (siehe [die Tabelle](#per-project)).
 
 Die Adresse behält die Auswahl bei: `/reports?project=gin&days=90` öffnet die Seite für Gin über 90 Tage.
 
@@ -46,18 +46,18 @@ Die Adresse behält die Auswahl bei: `/reports?project=gin&days=90` öffnet die 
 
 | Kachel | Zeigt | Zeitraum |
 |---|---|---|
-| <span class="ci-ui">Projekte</span> | Projekte in der Auswahl. | |
-| <span class="ci-ui">Indizierte Dateien</span> | Dokumente im Index; darunter <span class="ci-ui">… Markdown · … Quelldateien</span>. | |
-| <span class="ci-ui">Abschnitte</span> | Abschnitte der Dokumente; darunter <span class="ci-ui">… Chunks</span> (die Teile, die durchsucht werden und für die Embeddings berechnet werden). | |
-| <span class="ci-ui">Entitäten</span> | Gefundene Klassen, Methoden, Tabellen, Endpunkte und andere Entitäten. | |
-| <span class="ci-ui">Beziehungen</span> | Beziehungen zwischen Entitäten; darunter <span class="ci-ui">… unaufgelöst</span>. | |
-| <span class="ci-ui">Embeddings</span> | Der Anteil der Chunks mit einem Vektor, darunter Chunks mit einem Vektor / alle Chunks. | |
-| <span class="ci-ui">Suchanfragen</span> | Suchanfragen; darunter <span class="ci-ui">Ø … ms · p95 … ms</span>. | ja |
-| <span class="ci-ui">MCP-Anfragen</span> | Toolaufrufe von MCP-Clients. | ja |
-| <span class="ci-ui">Indizierungsläufe</span> | Im Zeitraum eingereihte Läufe; darunter <span class="ci-ui">… fehlgeschlagen</span>. | ja |
-| <span class="ci-ui">Dateifehler</span> | Im Zeitraum erfasste Diagnosemeldungen mit dem Schweregrad *Fehler*. | ja |
-| <span class="ci-ui">Letzte erfolgreiche Indizierung</span> | Wie lange der Abschluss des letzten erfolgreichen Laufs zurückliegt (das Datum als Hinweis). | |
-| <span class="ci-ui">Speicher</span> | Die Grösse der Datenbank oder der Datenbanktyp, wenn die Grösse nicht bekannt ist; der Typ als Hinweis. | |
+| <span class="ci-ui" data-key="DiagRptProjects">Projekte</span> | Projekte in der Auswahl. | |
+| <span class="ci-ui" data-key="FilesIndexed">Indizierte Dateien</span> | Dokumente im Index; darunter <span class="ci-ui">… Markdown · … Quelldateien</span>. | |
+| <span class="ci-ui" data-key="MonSections">Abschnitte</span> | Abschnitte der Dokumente; darunter <span class="ci-ui">… Chunks</span> (die Teile, die durchsucht werden und für die Embeddings berechnet werden). | |
+| <span class="ci-ui" data-key="Entities">Entitäten</span> | Gefundene Klassen, Methoden, Tabellen, Endpunkte und andere Entitäten. | |
+| <span class="ci-ui" data-key="Edges">Beziehungen</span> | Beziehungen zwischen Entitäten; darunter <span class="ci-ui">… unaufgelöst</span>. | |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Der Anteil der Chunks mit einem Vektor, darunter Chunks mit einem Vektor / alle Chunks. | |
+| <span class="ci-ui" data-key="SearchRequests">Suchanfragen</span> | Suchanfragen; darunter <span class="ci-ui">Ø … ms · p95 … ms</span>. | ja |
+| <span class="ci-ui" data-key="McpRequests">MCP-Anfragen</span> | Toolaufrufe von MCP-Clients. | ja |
+| <span class="ci-ui" data-key="IndexRunRetention">Indizierungsläufe</span> | Im Zeitraum eingereihte Läufe; darunter <span class="ci-ui">… fehlgeschlagen</span>. | ja |
+| <span class="ci-ui" data-key="FileErrors">Dateifehler</span> | Im Zeitraum erfasste Diagnosemeldungen mit dem Schweregrad *Fehler*. | ja |
+| <span class="ci-ui" data-key="LastSuccessfulIndex">Letzte erfolgreiche Indizierung</span> | Wie lange der Abschluss des letzten erfolgreichen Laufs zurückliegt (das Datum als Hinweis). | |
+| <span class="ci-ui" data-key="DiagRptStorage">Speicher</span> | Die Grösse der Datenbank oder der Datenbanktyp, wenn die Grösse nicht bekannt ist; der Typ als Hinweis. | |
 
 Zahlen ohne Zeitraum zeigen den aktuellen Stand des Index.
 
@@ -65,34 +65,34 @@ Zahlen ohne Zeitraum zeigen den aktuellen Stand des Index.
 
 | Bereich | Zeigt |
 |---|---|
-| <span class="ci-ui">Dokumente nach Art</span> | Dokumente pro Art (zum Beispiel Markdown, C#, Python, SQL). |
-| <span class="ci-ui">Entitäten nach Art</span> | Entitäten pro Art. |
-| <span class="ci-ui">Beziehungen nach Sicherheit</span> | Beziehungen nach Sicherheit: <span class="ci-ui">verifiziert</span> (durch einen Parser oder Compiler belegt), <span class="ci-ui">dokumentiert</span> (in der Dokumentation angegeben), <span class="ci-ui">abgeleitet</span> (heuristisch abgeleitet, nur eine mögliche Beziehung) und <span class="ci-ui">unbekannt</span>. |
-| <span class="ci-ui">Anfragen nach Kanal</span> | Erfasste Anfragen pro Kanal im Zeitraum: <span class="ci-ui">Weboberfläche</span> (einschliesslich KI-Chat), <span class="ci-ui">HTTP-API</span>, <span class="ci-ui">MCP (KI-Agenten)</span> und <span class="ci-ui">Kommandozeile (CLI)</span>. |
-| <span class="ci-ui">MCP-Toolaufrufe</span> | MCP-Aufrufe pro Tool im Zeitraum. |
-| <span class="ci-ui">Läufe nach Status</span> | Läufe des Zeitraums pro Status. |
-| <span class="ci-ui">Embeddings nach Modell</span> | Vektoren pro Embedding-Modell (Vektorraum), einschliesslich noch nicht entfernter Vektoren eines vorherigen Modells. |
+| <span class="ci-ui" data-key="DocumentsByKind">Dokumente nach Art</span> | Dokumente pro Art (zum Beispiel Markdown, C#, Python, SQL). |
+| <span class="ci-ui" data-key="EntitiesByKind">Entitäten nach Art</span> | Entitäten pro Art. |
+| <span class="ci-ui" data-key="RelationshipsByCertainty">Beziehungen nach Sicherheit</span> | Beziehungen nach Sicherheit: <span class="ci-ui" data-key="CertaintyVerified">verifiziert</span> (durch einen Parser oder Compiler belegt), <span class="ci-ui" data-key="CertaintyDocumented">dokumentiert</span> (in der Dokumentation angegeben), <span class="ci-ui" data-key="CertaintyInferred">abgeleitet</span> (heuristisch abgeleitet, nur eine mögliche Beziehung) und <span class="ci-ui" data-key="CertaintyUnknown">unbekannt</span>. |
+| <span class="ci-ui" data-key="RequestsByChannel">Anfragen nach Kanal</span> | Erfasste Anfragen pro Kanal im Zeitraum: <span class="ci-ui" data-key="UsageChannelUi">Weboberfläche</span> (einschliesslich KI-Chat), <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span>, <span class="ci-ui" data-key="UsageChannelMcp">MCP (KI-Agenten)</span> und <span class="ci-ui" data-key="UsageChannelCli">Kommandozeile (CLI)</span>. |
+| <span class="ci-ui" data-key="McpByOperation">MCP-Toolaufrufe</span> | MCP-Aufrufe pro Tool im Zeitraum. |
+| <span class="ci-ui" data-key="RunsByStatus">Läufe nach Status</span> | Läufe des Zeitraums pro Status. |
+| <span class="ci-ui" data-key="EmbeddingsByModel">Embeddings nach Modell</span> | Vektoren pro Embedding-Modell (Vektorraum), einschliesslich noch nicht entfernter Vektoren eines vorherigen Modells. |
 
-Ein Bereich ohne Daten zeigt <span class="ci-ui">Keine Daten.</span>
+Ein Bereich ohne Daten zeigt <span class="ci-ui" data-key="NoData">Keine Daten.</span>
 
 ## Pro Projekt {#per-project}
 
 | Spalte | Zeigt |
 |---|---|
-| <span class="ci-ui">Projekt</span> | Den Projektnamen (Link zum Projekt). |
-| <span class="ci-ui">Indizierte Dateien</span>, <span class="ci-ui">Entitäten</span>, <span class="ci-ui">Beziehungen</span>, <span class="ci-ui">Unaufgelöst</span> | Wie bei den Kennzahlen, für dieses Projekt. |
-| <span class="ci-ui">Embeddings</span> | Die Embedding-Abdeckung in Prozent. |
-| <span class="ci-ui">Inhalt</span> | Die Grösse des indizierten Textes. |
-| <span class="ci-ui">Fehlgeschlagene Läufe</span> | Läufe des Zeitraums mit dem Status *Fehlgeschlagen*. |
-| <span class="ci-ui">Dateifehler</span> | Im Zeitraum erfasste Fehler. |
-| <span class="ci-ui">Letzte erfolgreiche Indizierung</span> | Datum und Uhrzeit. |
+| <span class="ci-ui" data-key="GroupBy_project">Projekt</span> | Den Projektnamen (Link zum Projekt). |
+| <span class="ci-ui" data-key="FilesIndexed">Indizierte Dateien</span>, <span class="ci-ui" data-key="Entities">Entitäten</span>, <span class="ci-ui" data-key="Edges">Beziehungen</span>, <span class="ci-ui" data-key="Unresolved">Unaufgelöst</span> | Wie bei den Kennzahlen, für dieses Projekt. |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Die Embedding-Abdeckung in Prozent. |
+| <span class="ci-ui" data-key="Content">Inhalt</span> | Die Grösse des indizierten Textes. |
+| <span class="ci-ui" data-key="FailedRuns">Fehlgeschlagene Läufe</span> | Läufe des Zeitraums mit dem Status *Fehlgeschlagen*. |
+| <span class="ci-ui" data-key="FileErrors">Dateifehler</span> | Im Zeitraum erfasste Fehler. |
+| <span class="ci-ui" data-key="LastSuccessfulIndex">Letzte erfolgreiche Indizierung</span> | Datum und Uhrzeit. |
 
 Nach jeder Spalte kann sortiert werden.
 
 ## Wer sieht was {#who-sees-what}
 
 - Jede Zahl berücksichtigt nur die Projekte, die du lesen darfst.
-- Nutzung (Suchanfragen, MCP-Anfragen, Kanäle): Bei einem ausgewählten Projekt die Nutzung dieses Projekts. Bei <span class="ci-ui">Alle
+- Nutzung (Suchanfragen, MCP-Anfragen, Kanäle): Bei einem ausgewählten Projekt die Nutzung dieses Projekts. Bei <span class="ci-ui" data-key="AllProjects">Alle
   Projekte</span> sehen Administratoren die gesamte Nutzung; andere Benutzer sehen die Nutzung der Projekte, die sie lesen dürfen, und ihre eigene Aktivität.
 - Wenn du ein Projekt auswählst, das du nicht lesen darfst (zum Beispiel über einen alten Link), schlägt dies mit *Project '…' was not found or you do not have
   access to it.* fehl.
@@ -111,11 +111,11 @@ Beide enthalten die Zahlen der aktuellen Auswahl (Projekt und Zeitraum) und werd
 
 ## Anwendungsfälle {#use-cases}
 
-- **Ein monatlicher Statusbericht.** Wähle <span class="ci-ui">30 Tage</span>, dann <span class="ci-ui">PDF herunterladen</span>.
-- **Ist die semantische Suche vollständig?** Prüfe <span class="ci-ui">Embeddings</span>: Bei weniger als 100 % haben einige Chunks noch keinen Vektor. Die
-  Spalte <span class="ci-ui">Embeddings</span> pro Projekt zeigt, welches Projekt betroffen ist; [Indizierungsjobs](./indexing-jobs) zeigt, ob ein Lauf
+- **Ein monatlicher Statusbericht.** Wähle <span class="ci-ui" data-key="Range30d">30 Tage</span>, dann <span class="ci-ui" data-key="DownloadPdf">PDF herunterladen</span>.
+- **Ist die semantische Suche vollständig?** Prüfe <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span>: Bei weniger als 100 % haben einige Chunks noch keinen Vektor. Die
+  Spalte <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> pro Projekt zeigt, welches Projekt betroffen ist; [Indizierungsjobs](./indexing-jobs) zeigt, ob ein Lauf
   noch Embeddings berechnet.
-- **Wie stark nutzen Agenten ContextIndex?** <span class="ci-ui">MCP-Anfragen</span> und <span class="ci-ui">MCP-Toolaufrufe</span>; Details unter
+- **Wie stark nutzen Agenten ContextIndex?** <span class="ci-ui" data-key="McpRequests">MCP-Anfragen</span> und <span class="ci-ui" data-key="McpByOperation">MCP-Toolaufrufe</span>; Details unter
   [MCP-Analyse](./mcp-analytics).
 
 ## Verwandte Seiten {#related-pages}

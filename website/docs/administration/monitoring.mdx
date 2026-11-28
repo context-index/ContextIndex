@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Monitoring settings** is where an administrator tunes the built-in monitoring: what is recorded, how long it is kept and when alerts are
 raised. It also shows the limits in effect and offers the diagnostics package for support. Open it in the sidebar under
-**Administration → Monitoring settings** (address `/admin/monitoring`). Only administrators see it. Subtitle: <span class="ci-ui">Sampling,
+**Administration → Monitoring settings** (address `/admin/monitoring`). Only administrators see it. Subtitle: <span class="ci-ui" data-key="MonitoringSettingsSubtitle">Sampling,
 retention and alert thresholds of the built-in monitoring; budgets in effect; diagnostics package.</span>
 
 Monitoring is local: the data stays in the application database, and nothing leaves the machine unless an OpenTelemetry endpoint is
@@ -25,34 +25,34 @@ The application log is kept on disk as well and searched under [Logs](./logs).
   ]}
 />
 
-1. <span class="ci-ui">Download diagnostics package</span> with <span class="ci-ui">Other formats</span>
+1. <span class="ci-ui" data-key="DownloadDiagnosticsPackage">Download diagnostics package</span> with <span class="ci-ui" data-key="DiagnosticsOtherFormats">Other formats</span>
    ([below](#the-diagnostics-package)).
-2. <span class="ci-ui">Collection</span>: what is recorded ([below](#collection)).
-3. <span class="ci-ui">Retention</span>: how long it is kept ([below](#retention)).
+2. <span class="ci-ui" data-key="Collection">Collection</span>: what is recorded ([below](#collection)).
+3. <span class="ci-ui" data-key="PluginDataRetention">Retention</span>: how long it is kept ([below](#retention)).
 
-Further down: <span class="ci-ui">Alert thresholds</span>, the save bar, <span class="ci-ui">Maintenance</span> and
-<span class="ci-ui">Usage and resource budgets</span>.
+Further down: <span class="ci-ui" data-key="AlertThresholds">Alert thresholds</span>, the save bar, <span class="ci-ui" data-key="MaintenanceActions">Maintenance</span> and
+<span class="ci-ui" data-key="Budgets">Usage and resource budgets</span>.
 
-<span class="ci-ui">Save</span> in the bar at the bottom saves the three sections together (<span class="ci-ui">Monitoring settings
-saved.</span>); <span class="ci-ui">Discard changes</span> reloads them. A value out of range is marked at its field with
-<span class="ci-msg">Enter a value between … and ….</span> and the toast <span class="ci-msg">Please correct the highlighted
+<span class="ci-ui" data-key="PluginCredentialSave">Save</span> in the bar at the bottom saves the three sections together (<span class="ci-ui" data-key="MonitoringSettingsSaved">Monitoring settings
+saved.</span>); <span class="ci-ui" data-key="DiscardChanges">Discard changes</span> reloads them. A value out of range is marked at its field with
+<span class="ci-msg">Enter a value between … and ….</span> and the toast <span class="ci-msg" data-key="ValidationFailedMessage">Please correct the highlighted
 fields.</span>; nothing is saved then. Every save is recorded in the audit log (`monitoring-settings.updated`, with each change as
-`Name: old → new`). If the settings cannot be read, the page shows <span class="ci-msg">The monitoring settings could not be
+`Name: old → new`). If the settings cannot be read, the page shows <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">The monitoring settings could not be
 loaded.</span> with a retry button.
 
 ## Collection {#collection}
 
-<span class="ci-ui">What is recorded. Nothing leaves this machine unless an OpenTelemetry endpoint is configured.</span>
+<span class="ci-ui" data-key="CollectionHint">What is recorded. Nothing leaves this machine unless an OpenTelemetry endpoint is configured.</span>
 
 | Setting | Default | Range | Effect |
 |---|---|---|---|
-| <span class="ci-ui">Record request analytics and resource history</span> | on | | <span class="ci-ui">Off: nothing new is recorded; existing data is kept until retention removes it.</span> |
-| <span class="ci-ui">Store MCP client labels</span> | on | | <span class="ci-ui">The clientInfo name reported by MCP clients (self-reported, untrusted).</span> It groups the MCP analytics by client. |
-| <span class="ci-ui">Resource sample interval</span> | 1 s | 1–300 s | <span class="ci-ui">1 s gives per-second live charts (like Task Manager); the system monitor shows what sampling costs.</span> |
+| <span class="ci-ui" data-key="CollectionEnabled">Record request analytics and resource history</span> | on | | <span class="ci-ui" data-key="CollectionEnabledHint">Off: nothing new is recorded; existing data is kept until retention removes it.</span> |
+| <span class="ci-ui" data-key="StoreMcpClientLabels">Store MCP client labels</span> | on | | <span class="ci-ui" data-key="StoreMcpClientLabelsHint">The clientInfo name reported by MCP clients (self-reported, untrusted).</span> It groups the MCP analytics by client. |
+| <span class="ci-ui" data-key="SampleInterval">Resource sample interval</span> | 1 s | 1–300 s | <span class="ci-ui" data-key="SampleIntervalHint">1 s gives per-second live charts (like Task Manager); the system monitor shows what sampling costs.</span> |
 
 ## Retention {#retention}
 
-<span class="ci-ui">How long monitoring data is kept; the daily maintenance applies it.</span>
+<span class="ci-ui" data-key="RetentionHint">How long monitoring data is kept; the daily maintenance applies it.</span>
 
 <Screenshot
   name="monitoring-settings/retention"
@@ -66,14 +66,14 @@ loaded.</span> with a retry button.
   ]}
 />
 
-1. <span class="ci-ui">Resource history</span>: <span class="ci-ui">Samples (every second by default) are kept in memory for one hour
+1. <span class="ci-ui" data-key="RetentionResourceHistory">Resource history</span>: <span class="ci-ui" data-key="RetentionTiersHint">Samples (every second by default) are kept in memory for one hour
    and stored as minute buckets; hourly and daily rollups keep the average, minimum, maximum and 95th percentile longer. Long ranges
    are read from the rollups.</span>
-2. <span class="ci-ui">API and MCP analytics</span>: the same three tiers for the request analytics.
-3. <span class="ci-ui">Records</span>: indexing runs, resolved notifications and recorded query text.
-4. <span class="ci-ui">Estimated storage</span>: per kind of data <span class="ci-ui">Rows per day</span> (measured over the last days;
-   `~` marks an estimate), <span class="ci-ui">Kept</span> and <span class="ci-ui">Estimated size</span>. It changes while you type.
-   Data whose retention is set elsewhere links to it with <span class="ci-ui">Change in its settings</span>.
+2. <span class="ci-ui" data-key="RetentionRequestAnalytics">API and MCP analytics</span>: the same three tiers for the request analytics.
+3. <span class="ci-ui" data-key="RetentionRecords">Records</span>: indexing runs, resolved notifications and recorded query text.
+4. <span class="ci-ui" data-key="StorageEstimateTitle">Estimated storage</span>: per kind of data <span class="ci-ui" data-key="StorageRowsPerDay">Rows per day</span> (measured over the last days;
+   `~` marks an estimate), <span class="ci-ui" data-key="StorageKept">Kept</span> and <span class="ci-ui" data-key="StorageEstimated">Estimated size</span>. It changes while you type.
+   Data whose retention is set elsewhere links to it with <span class="ci-ui" data-key="StorageEditElsewhere">Change in its settings</span>.
 5. The total: <span class="ci-ui">Total about … (…). Estimates include the indexes; after deletions the database file only shrinks
    when it is compacted.</span>
 
@@ -81,18 +81,18 @@ Under each tier field, <span class="ci-ui">… at about … rows per day</span> 
 
 | Setting | Default | Range |
 |---|---|---|
-| Resource history · <span class="ci-ui">Minute buckets</span> | 7 days | 1–365 |
-| Resource history · <span class="ci-ui">Hourly rollups</span> | 365 days | at least the minute buckets, at most 3650 |
-| Resource history · <span class="ci-ui">Daily rollups</span> | 1825 days | at least the hourly rollups, at most 3650 |
-| API and MCP analytics · <span class="ci-ui">Minute buckets</span> | 7 days | 1–365 |
-| API and MCP analytics · <span class="ci-ui">Hourly rollups</span> | 90 days | at least the minute buckets, at most 3650 |
-| API and MCP analytics · <span class="ci-ui">Daily rollups</span> | 1825 days | at least the hourly rollups, at most 3650 |
-| <span class="ci-ui">Indexing runs</span> | 365 days | 7–3650. The latest run and the latest successful run of each project are always kept. |
-| <span class="ci-ui">Resolved notifications</span> | 90 days | 1–3650 |
-| <span class="ci-ui">Recorded query text</span> | 7 days | 1–365. Applies only when query text is recorded at all ([Settings](./settings)). |
+| Resource history · <span class="ci-ui" data-key="RawMetricsRetention">Minute buckets</span> | 7 days | 1–365 |
+| Resource history · <span class="ci-ui" data-key="RollupRetention">Hourly rollups</span> | 365 days | at least the minute buckets, at most 3650 |
+| Resource history · <span class="ci-ui" data-key="DayRollupRetention">Daily rollups</span> | 1825 days | at least the hourly rollups, at most 3650 |
+| API and MCP analytics · <span class="ci-ui" data-key="RawMetricsRetention">Minute buckets</span> | 7 days | 1–365 |
+| API and MCP analytics · <span class="ci-ui" data-key="RollupRetention">Hourly rollups</span> | 90 days | at least the minute buckets, at most 3650 |
+| API and MCP analytics · <span class="ci-ui" data-key="DayRollupRetention">Daily rollups</span> | 1825 days | at least the hourly rollups, at most 3650 |
+| <span class="ci-ui" data-key="IndexRunRetention">Indexing runs</span> | 365 days | 7–3650. The latest run and the latest successful run of each project are always kept. |
+| <span class="ci-ui" data-key="NotificationRetention">Resolved notifications</span> | 90 days | 1–3650 |
+| <span class="ci-ui" data-key="QueryTextRetention">Recorded query text</span> | 7 days | 1–365. Applies only when query text is recorded at all ([Settings](./settings)). |
 
-A rollup shorter than the tier below it is refused: <span class="ci-msg">Enter at least the minute bucket retention and at most 3650
-days.</span> or <span class="ci-msg">Enter at least the hourly rollup retention and at most 3650 days.</span> The longest retention
+A rollup shorter than the tier below it is refused: <span class="ci-msg" data-key="RollupRetentionError">Enter at least the minute bucket retention and at most 3650
+days.</span> or <span class="ci-msg" data-key="DayRollupRetentionError">Enter at least the hourly rollup retention and at most 3650 days.</span> The longest retention
 also limits how far back the monitoring pages can show a custom range.
 
 The storage estimate also lists data kept by other settings: usage events, the audit log, AI chat usage and conversations. Their
@@ -102,7 +102,7 @@ audit retention there (confirmed twice, see [Security & Audit](./security-and-au
 
 ## Alert thresholds {#alert-thresholds}
 
-<span class="ci-ui">Evaluated every minute; notifications resolve automatically when the condition clears.</span>
+<span class="ci-ui" data-key="AlertThresholdsHint">Evaluated every minute; notifications resolve automatically when the condition clears.</span>
 
 <Screenshot
   name="monitoring-settings/thresholds"
@@ -111,23 +111,23 @@ audit retention there (confirmed twice, see [Security & Audit](./security-and-au
 
 | Setting | Default | Range | Raises |
 |---|---|---|---|
-| <span class="ci-ui">Raise alerts</span> | on | | Off: no new alerts. |
-| <span class="ci-ui">Host CPU (5-minute average)</span> | 90 % | 1–100 | High CPU use |
-| <span class="ci-ui">Host memory</span> | 90 % | 1–100 | High memory use |
-| <span class="ci-ui">Free disk space below</span> | 10 % | 0–99 | Low disk space (the volume of the data directory) |
-| <span class="ci-ui">Check free space on all volumes</span> | off | | <span class="ci-ui">Apply the free space threshold to every fixed volume, not only to the one holding the data directory.</span> |
-| <span class="ci-ui">Disk active time warning</span> | 0 (off) | 0–100 % | Disk busy (average over 5 minutes) |
-| <span class="ci-ui">Network error warning</span> | 0 (off) | 0–1,000,000 /min | Network errors (receive and send, average over 5 minutes) |
-| <span class="ci-ui">GPU memory warning</span> | 0 (off) | 0–100 % | GPU memory almost full. Off by default: local AI models often fill the GPU memory on purpose. |
-| <span class="ci-ui">Temperature warning</span> | 0 (off) | 0–150 °C | High temperature (any sensor or GPU, average over 5 minutes) |
-| <span class="ci-ui">HTTP API error rate (15 min)</span> | 10 % | 1–100 | HTTP API error spike (5xx and timeouts) |
-| <span class="ci-ui">Minimum requests for the error rate</span> | 20 | 1–1,000,000 | The error rate is evaluated only above this many requests in 15 minutes. |
-| <span class="ci-ui">Rejected MCP requests (15 min)</span> | 20 | 1–1,000,000 | Rejected MCP requests (401/403) |
-| <span class="ci-ui">Rate-limited requests (15 min)</span> | 100 | 0–1,000,000 | Rate limits reached. <span class="ci-ui">API and MCP requests rejected by the rate limits that raise an alert (0 = off).</span> |
-| <span class="ci-ui">Slow request threshold (P95)</span> | 3000 ms | 10–600,000 | No alert: the analytics pages mark operations whose 95th percentile is slower. |
-| <span class="ci-ui">Index is stale after</span> | 72 h | 1–87,600 | Stale index, for projects with scheduled or watched indexing whose last successful run is older. |
+| <span class="ci-ui" data-key="AlertsEnabled">Raise alerts</span> | on | | Off: no new alerts. |
+| <span class="ci-ui" data-key="CpuWarning">Host CPU (5-minute average)</span> | 90 % | 1–100 | High CPU use |
+| <span class="ci-ui" data-key="HostMemory">Host memory</span> | 90 % | 1–100 | High memory use |
+| <span class="ci-ui" data-key="DiskFreeWarning">Free disk space below</span> | 10 % | 0–99 | Low disk space (the volume of the data directory) |
+| <span class="ci-ui" data-key="DiskFreeAllVolumes">Check free space on all volumes</span> | off | | <span class="ci-ui" data-key="DiskFreeAllVolumesHint">Apply the free space threshold to every fixed volume, not only to the one holding the data directory.</span> |
+| <span class="ci-ui" data-key="DiskActiveWarning">Disk active time warning</span> | 0 (off) | 0–100 % | Disk busy (average over 5 minutes) |
+| <span class="ci-ui" data-key="NetworkErrorsWarning">Network error warning</span> | 0 (off) | 0–1,000,000 /min | Network errors (receive and send, average over 5 minutes) |
+| <span class="ci-ui" data-key="GpuMemoryWarning">GPU memory warning</span> | 0 (off) | 0–100 % | GPU memory almost full. Off by default: local AI models often fill the GPU memory on purpose. |
+| <span class="ci-ui" data-key="TemperatureWarning">Temperature warning</span> | 0 (off) | 0–150 °C | High temperature (any sensor or GPU, average over 5 minutes) |
+| <span class="ci-ui" data-key="ApiErrorRateWarning">HTTP API error rate (15 min)</span> | 10 % | 1–100 | HTTP API error spike (5xx and timeouts) |
+| <span class="ci-ui" data-key="ApiErrorMinimumRequests">Minimum requests for the error rate</span> | 20 | 1–1,000,000 | The error rate is evaluated only above this many requests in 15 minutes. |
+| <span class="ci-ui" data-key="McpAuthFailureWarning">Rejected MCP requests (15 min)</span> | 20 | 1–1,000,000 | Rejected MCP requests (401/403) |
+| <span class="ci-ui" data-key="NtfRateLimitedWarning">Rate-limited requests (15 min)</span> | 100 | 0–1,000,000 | Rate limits reached. <span class="ci-ui" data-key="NtfRateLimitedWarningHint">API and MCP requests rejected by the rate limits that raise an alert (0 = off).</span> |
+| <span class="ci-ui" data-key="SlowRequestWarning">Slow request threshold (P95)</span> | 3000 ms | 10–600,000 | No alert: the analytics pages mark operations whose 95th percentile is slower. |
+| <span class="ci-ui" data-key="StaleIndexHours">Index is stale after</span> | 72 h | 1–87,600 | Stale index, for projects with scheduled or watched indexing whose last successful run is older. |
 
-<span class="ci-ui">0 switches this alert off.</span> marks the thresholds that can be turned off. The alerts appear in the
+<span class="ci-ui" data-key="ZeroIsOff">0 switches this alert off.</span> marks the thresholds that can be turned off. The alerts appear in the
 notification bell and on the [Operations dashboard](../user-guide/operations-dashboard), and are delivered by e-mail, Telegram or
 webhooks as configured on [Notifications](./notifications) (event group *Resources* and *Usage*).
 
@@ -143,45 +143,45 @@ webhooks as configured on [Notifications](./notifications) (event group *Resourc
   ]}
 />
 
-1. <span class="ci-ui">Run retention now</span>: <span class="ci-ui">Apply the retention periods now instead of waiting for the daily
-   maintenance.</span> It asks <span class="ci-ui">Delete monitoring data older than the retention periods now? This cannot be
+1. <span class="ci-ui" data-key="RunRetentionNow">Run retention now</span>: <span class="ci-ui" data-key="RunRetentionHint">Apply the retention periods now instead of waiting for the daily
+   maintenance.</span> It asks <span class="ci-ui" data-key="RunRetentionConfirm">Delete monitoring data older than the retention periods now? This cannot be
    undone.</span> and then reports <span class="ci-ui">Removed … minute buckets, … hourly and … daily rollups, … notifications and …
    indexing runs; cleared … query texts.</span> (audit action `monitoring.retention-completed`).
-2. <span class="ci-ui">Evaluate alerts now</span>: checks the thresholds at once (<span class="ci-ui">Alerts evaluated.</span>). With
-   monitoring disabled by configuration: <span class="ci-msg">Alerts are disabled by configuration.</span>
-3. <span class="ci-ui">Usage and resource budgets</span>: <span class="ci-ui">Limits in effect (read-only).</span> The description
+2. <span class="ci-ui" data-key="EvaluateAlertsNow">Evaluate alerts now</span>: checks the thresholds at once (<span class="ci-ui" data-key="AlertsEvaluated">Alerts evaluated.</span>). With
+   monitoring disabled by configuration: <span class="ci-msg" data-key="AlertsDisabledByConfiguration">Alerts are disabled by configuration.</span>
+3. <span class="ci-ui" data-key="Budgets">Usage and resource budgets</span>: <span class="ci-ui" data-key="BudgetsHint">Limits in effect (read-only).</span> The description
    names the mode, the indexing throttle pauses so far, the CPU and the working set of the process.
 
-| Budget | Default | <span class="ci-ui">Configured by</span> |
+| Budget | Default | <span class="ci-ui" data-key="ConfigurationSource">Configured by</span> |
 |---|---|---|
-| <span class="ci-ui">Concurrent indexing runs</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
-| <span class="ci-ui">Indexing CPU budget</span> | <span class="ci-ui">Unlimited</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (background indexing pauses between files while the process uses more CPU) |
-| <span class="ci-ui">Indexing memory budget</span> | <span class="ci-ui">Unlimited</span> | `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` |
-| <span class="ci-ui">Maximum file size</span> | from Settings | System settings (MaxFileSizeKb) |
-| <span class="ci-ui">Embedding workers (local ONNX sessions)</span> | processor count | built in |
-| <span class="ci-ui">Search results per page</span>, <span class="ci-ui">Graph nodes per response</span>, <span class="ci-ui">Graph traversal depth</span> | from Settings | System settings |
-| <span class="ci-ui">Document lines per response</span> | 2000 | built in |
-| <span class="ci-ui">API and MCP requests per minute</span> | 240 per caller | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (default: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
-| <span class="ci-ui">API and MCP burst</span> | the per-minute limit (240): a whole minute at once | `ContextIndex:RateLimiting:ApiBurst` |
-| <span class="ci-ui">Queued requests per caller</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
-| <span class="ci-ui">Concurrent UI operations per user</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
-| <span class="ci-ui">Sign-in attempts per window</span> | 10 per 5 minutes and address | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
-| <span class="ci-ui">Plugin administration requests</span> | 30 per minute and user | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
+| <span class="ci-ui" data-key="BudgetConcurrentRuns">Concurrent indexing runs</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
+| <span class="ci-ui" data-key="BudgetIndexingCpu">Indexing CPU budget</span> | <span class="ci-ui" data-key="Unlimited">Unlimited</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (background indexing pauses between files while the process uses more CPU) |
+| <span class="ci-ui" data-key="BudgetIndexingMemory">Indexing memory budget</span> | <span class="ci-ui" data-key="Unlimited">Unlimited</span> | `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` |
+| <span class="ci-ui" data-key="BudgetMaxFileSize">Maximum file size</span> | from Settings | System settings (MaxFileSizeKb) |
+| <span class="ci-ui" data-key="BudgetEmbeddingWorkers">Embedding workers (local ONNX sessions)</span> | processor count | built in |
+| <span class="ci-ui" data-key="BudgetSearchPageSize">Search results per page</span>, <span class="ci-ui" data-key="BudgetGraphNodes">Graph nodes per response</span>, <span class="ci-ui" data-key="BudgetGraphDepth">Graph traversal depth</span> | from Settings | System settings |
+| <span class="ci-ui" data-key="BudgetDocumentLines">Document lines per response</span> | 2000 | built in |
+| <span class="ci-ui" data-key="BudgetRequestsPerMinute">API and MCP requests per minute</span> | 240 per caller | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (default: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
+| <span class="ci-ui" data-key="BudgetBurst">API and MCP burst</span> | the per-minute limit (240): a whole minute at once | `ContextIndex:RateLimiting:ApiBurst` |
+| <span class="ci-ui" data-key="BudgetQueue">Queued requests per caller</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
+| <span class="ci-ui" data-key="BudgetUiConcurrency">Concurrent UI operations per user</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
+| <span class="ci-ui" data-key="BudgetSignIn">Sign-in attempts per window</span> | 10 per 5 minutes and address | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
+| <span class="ci-ui" data-key="BudgetPluginAdmin">Plugin administration requests</span> | 30 per minute and user | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
 Change these in the configuration and restart; see the [configuration reference](./configuration-reference) and
 [Settings](./settings).
 
 ## The diagnostics package {#the-diagnostics-package}
 
-<span class="ci-ui">Download diagnostics package</span> downloads a ZIP file. <span class="ci-ui">Other formats</span> offers:
+<span class="ci-ui" data-key="DownloadDiagnosticsPackage">Download diagnostics package</span> downloads a ZIP file. <span class="ci-ui" data-key="DiagnosticsOtherFormats">Other formats</span> offers:
 
 | Format | Content |
 |---|---|
-| <span class="ci-ui">ZIP package</span> | <span class="ci-ui">diagnostics.json and CSV files for support</span> |
-| <span class="ci-ui">HTML report</span> | <span class="ci-ui">One self-contained page for any browser</span> |
-| <span class="ci-ui">PDF report</span> | <span class="ci-ui">The same report to print or attach</span> |
+| <span class="ci-ui" data-key="DiagnosticsZip">ZIP package</span> | <span class="ci-ui" data-key="DiagnosticsZipHint">diagnostics.json and CSV files for support</span> |
+| <span class="ci-ui" data-key="DiagnosticsHtml">HTML report</span> | <span class="ci-ui" data-key="DiagnosticsHtmlHint">One self-contained page for any browser</span> |
+| <span class="ci-ui" data-key="DiagnosticsPdf">PDF report</span> | <span class="ci-ui" data-key="DiagnosticsPdfHint">The same report to print or attach</span> |
 
-<span class="ci-ui">The diagnostics package (ZIP) contains versions, providers, health, resources, settings and recent sanitized
+<span class="ci-ui" data-key="DiagnosticsPackageHint">The diagnostics package (ZIP) contains versions, providers, health, resources, settings and recent sanitized
 errors – no secrets, tokens, connection strings, document contents, query texts or server paths. Downloads are audited.</span>
 Among others it holds the version, the mode, the operating system, the database provider and size, the embedding profiles, the
 system and monitoring settings, the open notifications, a summary of the resources, and the configuration findings (for example

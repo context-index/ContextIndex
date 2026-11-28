@@ -134,15 +134,15 @@ weiterhin funktionieren.
 ## Aus der Anwendung {#from-the-application}
 
 Eine direkte Installation (ein entpacktes Release-Archiv, als Windows-Dienst, als systemd-Dienst, als launchd-Agent oder in einer Konsole) kann
-ein neueres Release selbst installieren: **Administration → Updates**, <span class="ci-ui">Update installieren</span>, dann
-<span class="ci-ui">Neu starten und installieren</span> (oder `contextindex updates install <version>` und `contextindex updates install-restart`).
+ein neueres Release selbst installieren: **Administration → Updates**, <span class="ci-ui" data-key="UpdInstButton">Update installieren</span>, dann
+<span class="ci-ui" data-key="UpdInstRestart">Neu starten und installieren</span> (oder `contextindex updates install <version>` und `contextindex updates install-restart`).
 Dabei gelten dieselben Regeln wie beim manuellen Vorgehen unten, nur automatisiert:
 
 | Manueller Schritt | Installation aus der Anwendung |
 |---|---|
 | Den Download prüfen | SHA-256 gegen `SHA256SUMS.txt` und den Digest von GitHub, dann ein Probestart beider neuen Programme auf diesem Rechner. |
 | Neben der alten Version installieren, nie darüber | Entpackt nach `<folder>.update-<version>` neben der Installation (Link-Aufbau unter Linux/macOS: `contextindex-<version>-<rid>` und der Link `current`). |
-| Backup erstellen | Die neue Version sichert SQLite (geprüft), bevor sie aktualisiert; PostgreSQL braucht dein `pg_dump` und die Bestätigung <span class="ci-ui">Ich habe jede PostgreSQL-Datenbank gesichert (pg_dump)</span>. |
+| Backup erstellen | Die neue Version sichert SQLite (geprüft), bevor sie aktualisiert; PostgreSQL braucht dein `pg_dump` und die Bestätigung <span class="ci-ui" data-key="UpdInstConfirmBackup">Ich habe jede PostgreSQL-Datenbank gesichert (pg_dump)</span>. |
 | Stoppen, den Dienst auf den neuen Ordner umstellen, starten | Ein einziger Neustart: Die Ordner werden gewechselt, während kein ContextIndex-Prozess läuft (Windows: ein PowerShell-Hilfsskript, nachdem der Prozess beendet ist); die Dienstverwaltung (Exit-Code 75) oder ContextIndex startet die neue Version. |
 | Den alten Ordner als Weg zurück behalten | Aufbewahrt als `<folder>.previous-<version>`; **automatisches Zurücksetzen**, wenn die neue Version nicht startet, einschliesslich der SQLite-Datenbank, die sie aktualisiert hat. |
 
@@ -269,7 +269,7 @@ und der Superuser `postgres` hat ein eigenes Passwort (`CONTEXTINDEX_DB_SUPERUSE
 
 Volumes, die **vor** dieser Änderung erstellt wurden, funktionieren weiterhin, aber dort verbindet sich ContextIndex noch als Superuser `contextindex` (der
 Bootstrap-Superuser des Images; PostgreSQL kann ihm das Superuser-Recht nicht entziehen, und Initialisierungsskripte werden auf einem bestehenden Volume nie ausgeführt). Die
-Prüfung <span class="ci-ui">Recht zum Anlegen von Datenbanken</span> der gespeicherten Verbindung zeigt dann
+Prüfung <span class="ci-ui" data-key="CheckCreateDatabase">Recht zum Anlegen von Datenbanken</span> der gespeicherten Verbindung zeigt dann
 <span class="ci-ui">'contextindex' ist ein Superuser (eine Rolle mit nur CREATEDB genügt und ist sicherer).</span> Um ein solches Volume auf eine
 separate Anwendungsrolle umzustellen, zum Beispiel `contextindex_app`:
 
@@ -297,8 +297,8 @@ Danach:
    `CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (der Superuser `contextindex` behält sein Passwort; die
    Variable wird nur beim Initialisieren eines Volumes gelesen).
 2. Starte erneut: `docker compose $F up -d`.
-3. Bearbeite die gespeicherte PostgreSQL-Verbindung (**Administration → Datenbankverbindungen**): <span class="ci-ui">Bereitstellungsbenutzer</span>
-   `contextindex_app` mit dem neuen Passwort, dann <span class="ci-ui">Gespeicherte Verbindung erneut testen</span>. Alle Prüfungen sind erfolgreich, und der
+3. Bearbeite die gespeicherte PostgreSQL-Verbindung (**Administration → Datenbankverbindungen**): <span class="ci-ui" data-key="ProvisioningUser">Bereitstellungsbenutzer</span>
+   `contextindex_app` mit dem neuen Passwort, dann <span class="ci-ui" data-key="RetestConnection">Gespeicherte Verbindung erneut testen</span>. Alle Prüfungen sind erfolgreich, und der
    Superuser-Hinweis verschwindet.
 4. Ändere optional das Passwort des Superusers (`ALTER ROLE contextindex PASSWORD '…'`), da ContextIndex es bisher kannte.
 

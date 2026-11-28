@@ -29,19 +29,19 @@ user sees the same figures for their own chats on [My usage](./my-usage).
 
    | Filter | Values | Effect |
    |---|---|---|
-   | <span class="ci-ui">Time range</span> | Presets and <span class="ci-ui">Custom</span> | Default <span class="ci-ui">30 days</span>. See [The time range](./api-analytics#the-time-range). It reaches back as far as the usage data is kept. |
-   | <span class="ci-ui">User</span> | <span class="ci-ui">All users</span> or one user | Only the answers of this user. |
-   | <span class="ci-ui">Model</span> | <span class="ci-ui">All models</span> or a model that answered in the range | Only the answers of this model, for example `local:granite-3.3-2b-instruct-q4km`. |
+   | <span class="ci-ui" data-key="TimeRange">Time range</span> | Presets and <span class="ci-ui" data-key="ChatOptionCustom">Custom</span> | Default <span class="ci-ui" data-key="Range30d">30 days</span>. See [The time range](./api-analytics#the-time-range). It reaches back as far as the usage data is kept. |
+   | <span class="ci-ui" data-key="GroupBy_user">User</span> | <span class="ci-ui" data-key="AllUsers">All users</span> or one user | Only the answers of this user. |
+   | <span class="ci-ui" data-key="AiRtModelColumn">Model</span> | <span class="ci-ui" data-key="ChatUsageAllModels">All models</span> or a model that answered in the range | Only the answers of this model, for example `local:granite-3.3-2b-instruct-q4km`. |
 
    Every change applies at once.
 2. <span class="ci-ui">From … to …. Usage data is kept for … days (usage retention).</span> The usage retention is
-   <span class="ci-ui">Usage retention (days)</span> in the [settings](../administration/settings) (default 90); older answers are
+   <span class="ci-ui" data-key="UsageRetentionDays">Usage retention (days)</span> in the [settings](../administration/settings) (default 90); older answers are
    removed from the analytics.
 3. The [key figures](#the-figures).
-4. <span class="ci-ui">Tokens over time</span>: prompt and answer tokens, stacked, one point per hour for ranges up to two days,
+4. <span class="ci-ui" data-key="ChatUsageTokensPerDay">Tokens over time</span>: prompt and answer tokens, stacked, one point per hour for ranges up to two days,
    otherwise per day.
 
-The header has <span class="ci-ui">Export CSV</span> and <span class="ci-ui">Refresh</span>. The page does not refresh by itself.
+The header has <span class="ci-ui" data-key="ExportCsv">Export CSV</span> and <span class="ci-ui" data-key="Refresh">Refresh</span>. The page does not refresh by itself.
 
 ## The figures {#the-figures}
 
@@ -65,37 +65,37 @@ These figures, charts and tables are also those of [My usage](./my-usage), there
 
 | # | Figure | Shows |
 |---|---|---|
-| 1 | <span class="ci-ui">Conversations</span> | Conversations with at least one answer in the range. |
-| 2 | <span class="ci-ui">Questions</span> | Answers in the range (one per question, also when it failed or was stopped). |
-| 3 | <span class="ci-ui">Tokens</span> | Prompt and answer tokens together; below: <span class="ci-ui">… prompt · … answer</span>. The prompt contains the question, the conversation so far and the passages the chat found in the projects, so it is usually much larger than the answer. |
-| 4 | <span class="ci-ui">Speed</span> | Answer <span class="ci-ui">tokens/s</span> while writing: the answer tokens after the first one, divided by the time from the first token to the end. Waiting in the queue and reading the prompt do not count. |
-| 5 | <span class="ci-ui">Answer time</span> | The average time from the question to the end of the answer; below: <span class="ci-ui">p95 … · first token …</span> (the 95th percentile, and the average time until the first word appeared). |
-| 6 | <span class="ci-ui">Errors</span> | Answers that ended with an error; below: <span class="ci-ui">… stopped</span> (answers the user stopped). |
-| 7 | <span class="ci-ui">Helpful / not helpful</span> | The users' ratings of the answers (<span class="ci-ui">Ratings of the answers</span>). |
-| 8 | <span class="ci-ui">Tool calls</span> | The tool calls of the model during its answers (project search, documents, relationships and so on); below: <span class="ci-ui">… web searches</span>. |
-| 9 | <span class="ci-ui">Active users</span> | Users with at least one answer in the range (only on this page). |
+| 1 | <span class="ci-ui" data-key="ChatConversations">Conversations</span> | Conversations with at least one answer in the range. |
+| 2 | <span class="ci-ui" data-key="ChatUsageQuestions">Questions</span> | Answers in the range (one per question, also when it failed or was stopped). |
+| 3 | <span class="ci-ui" data-key="ChatUsageTokens">Tokens</span> | Prompt and answer tokens together; below: <span class="ci-ui">… prompt · … answer</span>. The prompt contains the question, the conversation so far and the passages the chat found in the projects, so it is usually much larger than the answer. |
+| 4 | <span class="ci-ui" data-key="ChatUsageSpeed">Speed</span> | Answer <span class="ci-ui" data-key="ChatTokensPerSecond">tokens/s</span> while writing: the answer tokens after the first one, divided by the time from the first token to the end. Waiting in the queue and reading the prompt do not count. |
+| 5 | <span class="ci-ui" data-key="ChatUsageLatency">Answer time</span> | The average time from the question to the end of the answer; below: <span class="ci-ui">p95 … · first token …</span> (the 95th percentile, and the average time until the first word appeared). |
+| 6 | <span class="ci-ui" data-key="ChatUsageErrors">Errors</span> | Answers that ended with an error; below: <span class="ci-ui">… stopped</span> (answers the user stopped). |
+| 7 | <span class="ci-ui" data-key="ChatUsageFeedback">Helpful / not helpful</span> | The users' ratings of the answers (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Ratings of the answers</span>). |
+| 8 | <span class="ci-ui" data-key="ChatUsageTools">Tool calls</span> | The tool calls of the model during its answers (project search, documents, relationships and so on); below: <span class="ci-ui">… web searches</span>. |
+| 9 | <span class="ci-ui" data-key="ChatUsageUsers">Active users</span> | Users with at least one answer in the range (only on this page). |
 
 ### Charts and tables {#charts-and-tables}
 
 <Screenshot name="chat-analytics/by-model" alt="By model: tokens and questions per model, and the questions and errors over time" />
 
-- <span class="ci-ui">By model</span> (bar chart): tokens and questions of the eight models with the most tokens.
-- <span class="ci-ui">Questions and errors over time</span>: per hour or day, like the token chart.
+- <span class="ci-ui" data-key="ChatUsageByModel">By model</span> (bar chart): tokens and questions of the eight models with the most tokens.
+- <span class="ci-ui" data-key="ChatUsageQuestionsPerDay">Questions and errors over time</span>: per hour or day, like the token chart.
 
 <Screenshot name="chat-analytics/by-user" alt="The table By user with conversations, questions, prompt and answer tokens, speed, answer time, errors, ratings and tool calls" />
 
-The tables <span class="ci-ui">By user</span> and <span class="ci-ui">By model</span> have one row per user or model (the most
-tokens first, sortable by every column, 10 rows per page): <span class="ci-ui">Conversations</span>,
-<span class="ci-ui">Questions</span>, <span class="ci-ui">Prompt tokens</span>, <span class="ci-ui">Answer tokens</span>,
-<span class="ci-ui">Speed</span>, <span class="ci-ui">Answer time</span>, <span class="ci-ui">Errors</span>,
-<span class="ci-ui">Helpful / not helpful</span> and <span class="ci-ui">Tool calls</span>.
+The tables <span class="ci-ui" data-key="ByUser">By user</span> and <span class="ci-ui" data-key="ChatUsageByModel">By model</span> have one row per user or model (the most
+tokens first, sortable by every column, 10 rows per page): <span class="ci-ui" data-key="ChatConversations">Conversations</span>,
+<span class="ci-ui" data-key="ChatUsageQuestions">Questions</span>, <span class="ci-ui" data-key="ChatUsagePromptTokens">Prompt tokens</span>, <span class="ci-ui" data-key="ChatUsageAnswerTokens">Answer tokens</span>,
+<span class="ci-ui" data-key="ChatUsageSpeed">Speed</span>, <span class="ci-ui" data-key="ChatUsageLatency">Answer time</span>, <span class="ci-ui" data-key="ChatUsageErrors">Errors</span>,
+<span class="ci-ui" data-key="ChatUsageFeedback">Helpful / not helpful</span> and <span class="ci-ui" data-key="ChatUsageTools">Tool calls</span>.
 
-Without answers in the range, the charts and tables are replaced by <span class="ci-ui">No chat usage in this period</span> —
-<span class="ci-ui">Every answer of the AI chat is counted here (tokens, time, ratings), without its text.</span>
+Without answers in the range, the charts and tables are replaced by <span class="ci-ui" data-key="ChatUsageEmpty">No chat usage in this period</span> —
+<span class="ci-ui" data-key="ChatUsageEmptyHint">Every answer of the AI chat is counted here (tokens, time, ratings), without its text.</span>
 
 ## Export {#export}
 
-<span class="ci-ui">Export CSV</span> downloads the current range, user and model from `GET /api/v1/admin/chat/analytics.csv`:
+<span class="ci-ui" data-key="ExportCsv">Export CSV</span> downloads the current range, user and model from `GET /api/v1/admin/chat/analytics.csv`:
 one row per day, user and model with the columns `day`, `user`, `model`, `conversations`, `questions`, `prompt_tokens`,
 `completion_tokens`, `tokens_per_second`, `avg_latency_ms`, `errors`, `stopped`, `feedback_up`, `feedback_down`, `tool_calls` and
 `web_searches`. It contains no text of the chats.
@@ -104,15 +104,15 @@ one row per day, user and model with the columns `day`, `user`, `model`, `conver
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">The analytics could not be loaded.</span> | The database could not be read, or the range is invalid. | <span class="ci-ui">Try again</span>; check the server log. |
-| <span class="ci-ui">No chat usage in this period</span> | Nobody used the chat in the range, or the filters exclude everything. | Choose a longer range, <span class="ci-ui">All users</span> and <span class="ci-ui">All models</span>. The chat is off until an administrator enables it on [Local AI models](./local-ai-models#enable-the-ai-chat). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">The analytics could not be loaded.</span> | The database could not be read, or the range is invalid. | <span class="ci-ui" data-key="AiRetry">Try again</span>; check the server log. |
+| <span class="ci-ui" data-key="ChatUsageEmpty">No chat usage in this period</span> | Nobody used the chat in the range, or the filters exclude everything. | Choose a longer range, <span class="ci-ui" data-key="AllUsers">All users</span> and <span class="ci-ui" data-key="ChatUsageAllModels">All models</span>. The chat is off until an administrator enables it on [Local AI models](./local-ai-models#enable-the-ai-chat). |
 | <span class="ci-ui">This period has more than 200,000 answers: the figures cover the first 200,000. Choose a shorter period for complete figures.</span> | The figures are computed from at most 200,000 answers per request. | Choose a shorter range. |
 
 ## Use cases {#use-cases}
 
-- **Is the chat used?** <span class="ci-ui">Active users</span> and <span class="ci-ui">Questions</span> over
-  <span class="ci-ui">90 days</span>.
-- **A slow model.** Compare the <span class="ci-ui">Speed</span> of the models in *By model*. A low speed usually means a model on
+- **Is the chat used?** <span class="ci-ui" data-key="ChatUsageUsers">Active users</span> and <span class="ci-ui" data-key="ChatUsageQuestions">Questions</span> over
+  <span class="ci-ui" data-key="Range90d">90 days</span>.
+- **A slow model.** Compare the <span class="ci-ui" data-key="ChatUsageSpeed">Speed</span> of the models in *By model*. A low speed usually means a model on
   the CPU or with only part of its layers on the GPU: see [Local AI models](./local-ai-models) and [Model
   performance](./model-performance). A long <span class="ci-ui">first token</span> time with a normal speed means long prompts or
   questions waiting for a free slot.

@@ -6,7 +6,7 @@ description: "The local AI chat runs on the CPU although a GPU is installed: how
 import Screenshot from '@site/src/components/Screenshot';
 
 The local AI chat runs its models through llama.cpp, on a GPU through **Vulkan** or on the CPU. In the default mode
-(<span class="ci-ui">Auto (GPU when it helps, else CPU)</span>) ContextIndex uses a GPU only when it is present, usable, large enough
+(<span class="ci-ui" data-key="AiGpuModeAuto">Auto (GPU when it helps, else CPU)</span>) ContextIndex uses a GPU only when it is present, usable, large enough
 and faster than the CPU; in every other case the model runs on the CPU and the reason is shown. Answers are the same either way, only
 slower. This page explains every reason and what to do about it.
 
@@ -36,8 +36,8 @@ Open **AI → Local AI models**. The status section has the GPU panel:
   ]}
 />
 
-1. <span class="ci-ui">GPU (Vulkan)</span> or <span class="ci-ui">CPU</span>: where the loaded model runs
-   (<span class="ci-ui">in use by the loaded model</span>), or where the next load would run (<span class="ci-ui">planned for the next
+1. <span class="ci-ui" data-key="AiGpuBackendGpu">GPU (Vulkan)</span> or <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>: where the loaded model runs
+   (<span class="ci-ui" data-key="AiGpuEffective">in use by the loaded model</span>), or where the next load would run (<span class="ci-ui" data-key="AiGpuPlanned">planned for the next
    load</span>).
 2. The GPU and its kind: discrete, integrated (shared memory), virtual or software renderer.
 3. How many layers of the model run on the GPU. Fewer than all means part of the model runs on the CPU.
@@ -58,20 +58,20 @@ acceleration switched off in the settings.
   ]}
 />
 
-1. The backend is <span class="ci-ui">CPU</span>.
-2. The reason: <span class="ci-msg">GPU acceleration is off in the settings.</span>
+1. The backend is <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>.
+2. The reason: <span class="ci-msg" data-key="AiGpuReason_off">GPU acceleration is off in the settings.</span>
 
 Where else the device shows:
 
 - **Model cards** (Loaded models): the device row (for example `RTX 5080 · 25/25 layers` or `CPU` with a warning icon whose tooltip is
   the reason), the memory row (`RAM ≈ …`, `VRAM … (measured)`), and a banner when a pinned GPU is not used.
-- **Chat answers**: the metrics of an answer show <span class="ci-ui">GPU · …</span> or <span class="ci-ui">CPU</span>.
+- **Chat answers**: the metrics of an answer show <span class="ci-ui">GPU · …</span> or <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>.
 - **Model events** (AI → Local AI models → events): each load records the placement, for example `GPU RTX 5080, 25/25 layers` or
   `CPU (no-loader)`.
 - **Notifications**: <span class="ci-ui">The model runs on ….</span> when a model was loaded.
 
 GPUs are detected only when the chat is enabled and a model is loaded or the Local AI models page is open, never at startup. Before
-that, the panel reads <span class="ci-ui">GPUs are detected when the chat is enabled and a model is loaded.</span>
+that, the panel reads <span class="ci-ui" data-key="AiGpuNotProbed">GPUs are detected when the chat is enabled and a model is loaded.</span>
 
 ## Is GPU acceleration available on this system? {#is-gpu-acceleration-available-on-this-system}
 
@@ -84,8 +84,8 @@ that, the panel reads <span class="ci-ui">GPUs are detected when the chat is ena
 | The Docker image | no: the image has no Vulkan loader and no GPU driver; GPU passthrough is not supported |
 | Your own build with `-p:ContextIndexLlamaVulkan=false` | no |
 
-On these systems the panel shows <span class="ci-msg">GPU acceleration is not available on this system: models run on the CPU. It is
-available on Windows and Linux on x64 computers.</span> or the reason <span class="ci-msg">This platform has no GPU backend: only Windows
+On these systems the panel shows <span class="ci-msg" data-key="AiGpuPlatformUnsupported">GPU acceleration is not available on this system: models run on the CPU. It is
+available on Windows and Linux on x64 computers.</span> or the reason <span class="ci-msg" data-key="AiGpuReason_no_backend">This platform has no GPU backend: only Windows
 and Linux on x64 are accelerated; macOS, ARM64 and the container image run on the CPU.</span> Nothing can be changed there: use a
 smaller model for faster answers.
 
@@ -96,37 +96,37 @@ CUDA, ROCm or an SDK are not needed: Vulkan comes with the GPU driver.
 
 | Reason shown | Cause | What to do |
 |---|---|---|
-| <span class="ci-msg">GPU acceleration is off in the settings.</span> | <span class="ci-ui">GPU acceleration</span> is <span class="ci-ui">Off (CPU only)</span>. | Set it to <span class="ci-ui">Auto (GPU when it helps, else CPU)</span> under AI → Local AI models → settings. |
-| <span class="ci-msg">Pinned to the CPU in the model's settings.</span> | The model's <span class="ci-ui">Device</span> is <span class="ci-ui">CPU only</span>. | Choose <span class="ci-ui">Automatic</span> or a GPU on the model card. |
+| <span class="ci-msg" data-key="AiGpuReason_off">GPU acceleration is off in the settings.</span> | <span class="ci-ui" data-key="AccelerationTitle">GPU acceleration</span> is <span class="ci-ui" data-key="AiGpuModeOff">Off (CPU only)</span>. | Set it to <span class="ci-ui" data-key="AiGpuModeAuto">Auto (GPU when it helps, else CPU)</span> under AI → Local AI models → settings. |
+| <span class="ci-msg" data-key="AiGpuReason_pinned_cpu">Pinned to the CPU in the model's settings.</span> | The model's <span class="ci-ui" data-key="AiGpuDeviceLabel">Device</span> is <span class="ci-ui" data-key="AiPlCpuOnly">CPU only</span>. | Choose <span class="ci-ui" data-key="EmbHwOptionAuto">Automatic</span> or a GPU on the model card. |
 | <span class="ci-msg">This platform has no GPU backend: …</span> | macOS, ARM64, musl, the container image or a build without Vulkan. | Expected ([above](#is-gpu-acceleration-available-on-this-system)). |
-| <span class="ci-msg">No Vulkan driver found: install or update the GPU driver (it includes Vulkan).</span> | `vulkan-1.dll` (Windows) or `libvulkan.so.1` (Linux) was not found. | [Install the driver](#install-or-update-the-driver), then <span class="ci-ui">Retry GPU</span>. |
-| <span class="ci-msg">The Vulkan driver could not be initialized (driver problem, remote desktop session or a service account without GPU access).</span> | The Vulkan loader exists, but creating a Vulkan instance failed. | See [Remote sessions, services and containers](#remote-sessions-services-and-containers); update the driver; <span class="ci-ui">Retry GPU</span>. |
-| <span class="ci-msg">The Vulkan driver did not answer in time.</span> | The driver did not answer within 10 seconds. | Update the driver; restart the machine after a driver update; <span class="ci-ui">Retry GPU</span>. |
-| <span class="ci-msg">No GPU that llama.cpp can use (none, a software renderer, or older than Vulkan 1.2).</span> | Vulkan lists no device, only a software renderer (llvmpipe, SwiftShader), or only GPUs older than Vulkan 1.2 (for example old Intel HD Graphics). | A GPU with Vulkan 1.2 is required. On Linux, make sure the real driver is installed and not only Mesa's software renderer (`vulkaninfo --summary`). |
-| <span class="ci-msg">The selected GPU was not found; the automatic choice is used.</span> | The <span class="ci-ui">Default GPU for models set to Automatic</span> names a GPU that is not detected now (removed, renamed by a driver, an eGPU unplugged). | Choose another GPU or <span class="ci-ui">Automatic (a discrete GPU first, then the most free memory)</span>. |
-| <span class="ci-msg">Not a single layer fits into the free video memory.</span> | Other programs use the video memory, or the model and its context are too large. | Close GPU-heavy programs (games, other AI tools, browsers with many tabs), choose a smaller model or a shorter context length. |
-| <span class="ci-msg">Less than half of the model fits into the free video memory; that is rarely faster than the CPU.</span> | Only a few layers would fit; ContextIndex needs at least half of the layers for a partial offload. | As above, or force a number with <span class="ci-ui">GPU layers</span> and compare the speed. |
-| <span class="ci-msg">Integrated GPU: too little free system memory (it uses the system memory, so the limit is the free system memory, not the GPU-visible memory).</span> | An integrated GPU shares the system memory. ContextIndex keeps 20 % of the memory (at least 2 GB) for the system and uses only the rest of the **free** memory. | Close programs to free memory, use a smaller model, or use the discrete GPU. |
-| <span class="ci-msg">The Vulkan build of llama.cpp could not be loaded; the CPU build runs instead.</span> | The Vulkan files of the runtime are missing (`runtimes/<rid>/native/vulkan/` next to the program), or one of their dependencies (the Vulkan loader). | Reinstall the release archive completely; install the driver. |
-| <span class="ci-msg">llama.cpp's Vulkan backend could not initialize the GPU.</span> | Vulkan sees the GPU, but llama.cpp does not, for example because `GGML_VK_VISIBLE_DEVICES` hides it. | Remove or correct `GGML_VK_VISIBLE_DEVICES`; update the driver. |
-| <span class="ci-msg">Loading the model onto the GPU failed (often too little video memory); it runs on the CPU.</span> | The load on the GPU failed. Remembered for this GPU, which llama.cpp then no longer sees in this process. | Free video memory or update the driver, then <span class="ci-ui">Retry GPU</span>. Some integrated GPUs fail with their driver (measured: an AMD Radeon 890M with `ErrorExtensionNotPresent`). |
-| <span class="ci-msg">The GPU self-test failed on this device.</span> | The short test answer on the GPU failed. | Update the driver, then <span class="ci-ui">Retry GPU</span>. |
-| <span class="ci-msg">The GPU was clearly slower than the CPU in the self-test.</span> | The GPU reached less than 90 % of the CPU's speed (typical for weak integrated GPUs). | Nothing: the CPU is faster here. After a driver update, <span class="ci-ui">Retry GPU</span> measures again. |
-| <span class="ci-msg">The GPU failed during an answer (driver reset or device removed); the CPU is used until you retry it.</span> | The driver reset, the machine slept, or an eGPU was unplugged during an answer. | Check the driver, then <span class="ci-ui">Retry GPU</span>. |
-| <span class="ci-msg">An earlier GPU step did not finish (the process ended during it). The GPU stays off until you retry it.</span> | ContextIndex ended during a GPU step (a driver crash, or the process was killed). It does not try again by itself, so a crashing driver cannot crash it at every start. | Fix the cause (update the driver), then <span class="ci-ui">Retry GPU</span>. |
-| <span class="ci-msg">ContextIndex started without a usable GPU and runs llama.cpp's CPU build. Restart ContextIndex to use the GPU.</span> | The CPU build was loaded in this process (GPU acceleration was off, or no GPU was usable then). The runtime cannot be switched without a restart. | Restart ContextIndex. |
+| <span class="ci-msg" data-key="AiGpuReason_no_loader">No Vulkan driver found: install or update the GPU driver (it includes Vulkan).</span> | `vulkan-1.dll` (Windows) or `libvulkan.so.1` (Linux) was not found. | [Install the driver](#install-or-update-the-driver), then <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_failed">The Vulkan driver could not be initialized (driver problem, remote desktop session or a service account without GPU access).</span> | The Vulkan loader exists, but creating a Vulkan instance failed. | See [Remote sessions, services and containers](#remote-sessions-services-and-containers); update the driver; <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_timeout">The Vulkan driver did not answer in time.</span> | The driver did not answer within 10 seconds. | Update the driver; restart the machine after a driver update; <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_no_device">No GPU that llama.cpp can use (none, a software renderer, or older than Vulkan 1.2).</span> | Vulkan lists no device, only a software renderer (llvmpipe, SwiftShader), or only GPUs older than Vulkan 1.2 (for example old Intel HD Graphics). | A GPU with Vulkan 1.2 is required. On Linux, make sure the real driver is installed and not only Mesa's software renderer (`vulkaninfo --summary`). |
+| <span class="ci-msg" data-key="AiGpuReason_device_missing">The selected GPU was not found; the automatic choice is used.</span> | The <span class="ci-ui" data-key="AiGpuDefaultDevice">Default GPU for models set to Automatic</span> names a GPU that is not detected now (removed, renamed by a driver, an eGPU unplugged). | Choose another GPU or <span class="ci-ui" data-key="AiGpuDeviceAuto">Automatic (a discrete GPU first, then the most free memory)</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_no_memory">Not a single layer fits into the free video memory.</span> | Other programs use the video memory, or the model and its context are too large. | Close GPU-heavy programs (games, other AI tools, browsers with many tabs), choose a smaller model or a shorter context length. |
+| <span class="ci-msg" data-key="AiGpuReason_few_layers">Less than half of the model fits into the free video memory; that is rarely faster than the CPU.</span> | Only a few layers would fit; ContextIndex needs at least half of the layers for a partial offload. | As above, or force a number with <span class="ci-ui" data-key="AiGpuLayers">GPU layers</span> and compare the speed. |
+| <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrated GPU: too little free system memory (it uses the system memory, so the limit is the free system memory, not the GPU-visible memory).</span> | An integrated GPU shares the system memory. ContextIndex keeps 20 % of the memory (at least 2 GB) for the system and uses only the rest of the **free** memory. | Close programs to free memory, use a smaller model, or use the discrete GPU. |
+| <span class="ci-msg" data-key="AiGpuReason_library_failed">The Vulkan build of llama.cpp could not be loaded; the CPU build runs instead.</span> | The Vulkan files of the runtime are missing (`runtimes/<rid>/native/vulkan/` next to the program), or one of their dependencies (the Vulkan loader). | Reinstall the release archive completely; install the driver. |
+| <span class="ci-msg" data-key="AiGpuReason_device_init_failed">llama.cpp's Vulkan backend could not initialize the GPU.</span> | Vulkan sees the GPU, but llama.cpp does not, for example because `GGML_VK_VISIBLE_DEVICES` hides it. | Remove or correct `GGML_VK_VISIBLE_DEVICES`; update the driver. |
+| <span class="ci-msg" data-key="AiGpuReason_load_failed">Loading the model onto the GPU failed (often too little video memory); it runs on the CPU.</span> | The load on the GPU failed. Remembered for this GPU, which llama.cpp then no longer sees in this process. | Free video memory or update the driver, then <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. Some integrated GPUs fail with their driver (measured: an AMD Radeon 890M with `ErrorExtensionNotPresent`). |
+| <span class="ci-msg" data-key="AiGpuReason_self_test_failed">The GPU self-test failed on this device.</span> | The short test answer on the GPU failed. | Update the driver, then <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_slower_than_cpu">The GPU was clearly slower than the CPU in the self-test.</span> | The GPU reached less than 90 % of the CPU's speed (typical for weak integrated GPUs). | Nothing: the CPU is faster here. After a driver update, <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span> measures again. |
+| <span class="ci-msg" data-key="AiGpuReason_device_lost">The GPU failed during an answer (driver reset or device removed); the CPU is used until you retry it.</span> | The driver reset, the machine slept, or an eGPU was unplugged during an answer. | Check the driver, then <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_previous_attempt_failed">An earlier GPU step did not finish (the process ended during it). The GPU stays off until you retry it.</span> | ContextIndex ended during a GPU step (a driver crash, or the process was killed). It does not try again by itself, so a crashing driver cannot crash it at every start. | Fix the cause (update the driver), then <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_restart_required">ContextIndex started without a usable GPU and runs llama.cpp's CPU build. Restart ContextIndex to use the GPU.</span> | The CPU build was loaded in this process (GPU acceleration was off, or no GPU was usable then). The runtime cannot be switched without a restart. | Restart ContextIndex. |
 
 ### Retry GPU {#retry-gpu}
 
-<span class="ci-ui">Retry GPU</span> appears in the panel when trying again can help (after failures, a slower self-test, a lost
+<span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span> appears in the panel when trying again can help (after failures, a slower self-test, a lost
 device, a missing driver). It forgets the remembered failures and self-test results, probes the GPUs again and answers
-<span class="ci-ui">The GPU was probed again; the next model load uses it if it works.</span> Loaded models keep running; they use the
-GPU at their next load (<span class="ci-ui">Reload</span> on the model card applies it now).
+<span class="ci-ui" data-key="AiGpuRetried">The GPU was probed again; the next model load uses it if it works.</span> Loaded models keep running; they use the
+GPU at their next load (<span class="ci-ui" data-key="AiDevReloadNow">Reload</span> on the model card applies it now).
 
 ## Install or update the driver {#install-or-update-the-driver}
 
 **Windows.** Install the current driver from NVIDIA, AMD or Intel (not only the driver Windows Update installed). It includes Vulkan
-(`C:\Windows\System32\vulkan-1.dll`). Restart the machine, then <span class="ci-ui">Retry GPU</span>.
+(`C:\Windows\System32\vulkan-1.dll`). Restart the machine, then <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>.
 
 **Linux (x64).**
 
@@ -159,11 +159,11 @@ The GPU must be reachable from the process that runs ContextIndex:
 - **Automatic** chooses a discrete GPU before an integrated one, then the GPU with the most free memory. Names are never interpreted.
 - **Optimus and switchable graphics:** the discrete GPU must be visible to Vulkan. On Windows, the graphics settings of the operating
   system or the driver may assign `ContextIndex.Web.exe` to the power-saving GPU; set it to *High performance*.
-- **One device per model.** To use two GPUs, pin each model to its own GPU (model card → <span class="ci-ui">Device</span>). A pin is
+- **One device per model.** To use two GPUs, pin each model to its own GPU (model card → <span class="ci-ui" data-key="AiGpuDeviceLabel">Device</span>). A pin is
   stored by the GPU's identity, not its position, and survives driver updates.
 - **A pinned GPU that cannot be used** never blocks the model: it falls back to the automatic placement, the card shows
   <span class="ci-ui">Pinned to …, running on …</span> or <span class="ci-ui">Pinned to …, but it cannot be used now</span> with the
-  reason, and the model events record <span class="ci-ui">Pinned device not used</span>. See
+  reason, and the model events record <span class="ci-ui" data-key="AiEvtKind_device_pin_fallback">Pinned device not used</span>. See
   [Device](../user-guide/local-ai-models#device).
 - **Hide a GPU** from llama.cpp with the standard environment variable `GGML_VK_VISIBLE_DEVICES` (Vulkan device indices, comma
   separated). ContextIndex then does not set its own value.
@@ -173,7 +173,7 @@ The GPU must be reachable from the process that runs ContextIndex:
 | Observation | Explanation |
 |---|---|
 | The first answer after installing ContextIndex or a new driver takes about 13 s longer | The driver compiles llama.cpp's shaders once per quantization type and caches them. |
-| <span class="ci-ui">Layers on the GPU</span> shows fewer than all | The rest runs on the CPU. Free video memory, use a smaller model or a shorter context. |
+| <span class="ci-ui" data-key="AiGpuLayersLabel">Layers on the GPU</span> shows fewer than all | The rest runs on the CPU. Free video memory, use a smaller model or a shorter context. |
 | An integrated GPU is barely faster than the CPU | Integrated GPUs share the memory bandwidth with the CPU. The self-test keeps the GPU only if it reaches 90 % of the CPU's speed. |
 | Very short prompts start slightly later on the GPU | Each answer creates its own context, which costs about 0.2 to 0.3 s more on the GPU. |
 | Several chats at once are slower each | Parallel chats share the GPU; in total they produce more tokens per second (measured: about 13 % more for two parallel chats). |
@@ -208,9 +208,9 @@ The local embedding models and the local chat models share a GPU, and the chat m
 
 | What you see | Cause | What to do |
 |---|---|---|
-| The embedding model runs on the CPU with <span class="ci-ui">The chat models loaded on this GPU need its memory: …</span> (live line: <span class="ci-ui">On the CPU: the chat models need the GPU</span>) | When it loaded, the chat models on its GPU left too little video memory for it. | Nothing, if the CPU is fast enough (the int8 models are). Otherwise unload the chat model or give it another GPU; the embedding model moves to the GPU at its next load (after its idle unload or <span class="ci-ui">Unload</span>). |
+| The embedding model runs on the CPU with <span class="ci-ui">The chat models loaded on this GPU need its memory: …</span> (live line: <span class="ci-ui" data-key="LuCpuForChat">On the CPU: the chat models need the GPU</span>) | When it loaded, the chat models on its GPU left too little video memory for it. | Nothing, if the CPU is fast enough (the int8 models are). Otherwise unload the chat model or give it another GPU; the embedding model moves to the GPU at its next load (after its idle unload or <span class="ci-ui" data-key="AiUnload">Unload</span>). |
 | A chat model's events show <span class="ci-ui">Freed the GPU: the idle embedding model … was unloaded</span>; the embedding model says <span class="ci-ui">Unloaded to free the GPU for …</span> | The chat model did not fit into the GPU's free memory next to the idle embedding model. | Nothing: the embedding model loads again at its next use, on the CPU while the chat model needs the GPU. |
-| An embedding model is not loaded: <span class="ci-ui">Unloaded after 15 min idle</span> | It was not used for its idle time. | Nothing; to keep it loaded longer, raise <span class="ci-ui">Unload after</span> on the Hardware tab (`0`: never). |
+| An embedding model is not loaded: <span class="ci-ui">Unloaded after 15 min idle</span> | It was not used for its idle time. | Nothing; to keep it loaded longer, raise <span class="ci-ui" data-key="EmbHwIdleLabel">Unload after</span> on the Hardware tab (`0`: never). |
 
 `ContextIndex:Embeddings:ShareGpuWithChat = false` turns the sharing off: then both use the GPU regardless, and the video memory can
 overflow into the much slower shared system memory.
@@ -218,7 +218,7 @@ overflow into the much slower shared system memory.
 ## Collect information before asking for help {#collect-information-before-asking-for-help}
 
 - The panel's reason and its technical detail (copy the small text below the reason).
-- The list of <span class="ci-ui">Detected GPUs</span> with their Vulkan versions.
+- The list of <span class="ci-ui" data-key="EmbHwGpus">Detected GPUs</span> with their Vulkan versions.
 - The output of `vulkaninfo --summary`.
 - The server log around the model load: it names the native runtime (`llama.cpp Vulkan` or `llama.cpp CPU (AVX512)`) and every fallback.
 - The model events of the model.

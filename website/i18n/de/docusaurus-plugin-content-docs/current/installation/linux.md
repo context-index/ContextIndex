@@ -219,7 +219,7 @@ Central-Modus findest du unter [Betriebsmodi](../administration/deployment-modes
 
 Git verweigert die Arbeit in einem Repository, das einem anderen Betriebssystembenutzer gehört (*dubious ownership*). Wenn der Dienstbenutzer
 Repositorys indiziert, die ihm nicht gehören, funktioniert die Indizierung mit Git-Unterstützung für diese nicht: Ein Arbeitsverzeichnis wird dann als gewöhnliche Dateien gelesen (kein Branch,
-kein Commit, keine Kennzeichnungen für nicht committete Änderungen), und bei einem Ordner mit dem Git-Modus <span class="ci-ui">Branch / Tag / Commit</span> schlägt die Indizierung fehl. Entweder
+kein Commit, keine Kennzeichnungen für nicht committete Änderungen), und bei einem Ordner mit dem Git-Modus <span class="ci-ui" data-key="GitModeRef">Branch / Tag / Commit</span> schlägt die Indizierung fehl. Entweder
 überträgst du dem Dienstbenutzer die Eigentümerschaft der Repositorys (oder lässt ihn diese klonen), oder du setzt **nur für vertrauenswürdige Repositorys**
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` für den Dienst (dadurch wird die Eigentümerprüfung von Git für ContextIndex deaktiviert).
 

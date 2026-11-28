@@ -41,12 +41,12 @@ percorso sul server, non sul tuo computer). Ogni cartella ha un **nome cartella*
 
 | Tipo | Cosa viene indicizzato per impostazione predefinita |
 |---|---|
-| <span class="ci-ui">Documentazione</span> | File Markdown, di testo, HTML, Mermaid e SVG, e script SQL |
-| <span class="ci-ui">Codice</span> | Codice sorgente e file di configurazione dei linguaggi supportati, oltre a file Markdown e di testo e file con nomi convenzionali come `Dockerfile` o `Makefile` |
-| <span class="ci-ui">Misto</span> | Entrambi |
+| <span class="ci-ui" data-key="Documentation">Documentazione</span> | File Markdown, di testo, HTML, Mermaid e SVG, e script SQL |
+| <span class="ci-ui" data-key="Code">Codice</span> | Codice sorgente e file di configurazione dei linguaggi supportati, oltre a file Markdown e di testo e file con nomi convenzionali come `Dockerfile` o `Makefile` |
+| <span class="ci-ui" data-key="KindMixed">Misto</span> | Entrambi |
 
-I tipi di file possono essere modificati per ogni cartella (<span class="ci-ui">Estensioni incluse</span>, <span class="ci-ui">Modelli di esclusione</span>,
-<span class="ci-ui">Dimensione massima del file (KB)</span>, <span class="ci-ui">Rispetta .gitignore</span>) e globalmente in
+I tipi di file possono essere modificati per ogni cartella (<span class="ci-ui" data-key="IncludeExtensions">Estensioni incluse</span>, <span class="ci-ui" data-key="ExcludePatterns">Modelli di esclusione</span>,
+<span class="ci-ui" data-key="MaxFileSizeKb">Dimensione massima del file (KB)</span>, <span class="ci-ui" data-key="RespectGitIgnore">Rispetta .gitignore</span>) e globalmente in
 Amministrazione → Impostazioni. I file contenenti segreti (`.env`, chiavi, certificati, file di credenziali) non vengono mai indicizzati.
 Per impostazione predefinita vengono indicizzati i file fino a 256 MB (progetti e cartelle possono aumentare il limite fino a 4 GB); i file
 oltre 16 MB vengono letti come flusso, vedi [File di grandi dimensioni](../user-guide/large-files.md).
@@ -55,17 +55,17 @@ oltre 16 MB vengono letti come flusso, vedi [File di grandi dimensioni](../user-
 
 | Modalità | Significato |
 |---|---|
-| <span class="ci-ui">Automatica</span> | Directory di lavoro tramite Git quando la cartella è un repository. |
-| <span class="ci-ui">Directory di lavoro</span> | Include le modifiche locali non sottoposte a commit (contrassegnate come tali). |
-| <span class="ci-ui">Branch / tag / commit</span> | Contenuto sottoposto a commit di un ref; la directory di lavoro non viene mai modificata. |
-| <span class="ci-ui">Mirror remoto</span> | Mirror bare privato di un repository remoto nella directory dei dati. |
-| <span class="ci-ui">Solo file system</span> | Semplice enumerazione dei file, anche all'interno di un repository. |
+| <span class="ci-ui" data-key="GitModeAuto">Automatica</span> | Directory di lavoro tramite Git quando la cartella è un repository. |
+| <span class="ci-ui" data-key="GitModeWorkingTree">Directory di lavoro</span> | Include le modifiche locali non sottoposte a commit (contrassegnate come tali). |
+| <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> | Contenuto sottoposto a commit di un ref; la directory di lavoro non viene mai modificata. |
+| <span class="ci-ui" data-key="GitModeRemoteMirror">Mirror remoto</span> | Mirror bare privato di un repository remoto nella directory dei dati. |
+| <span class="ci-ui" data-key="GitModeNone">Solo file system</span> | Semplice enumerazione dei file, anche all'interno di un repository. |
 
-**Ambito** (<span class="ci-ui">locale</span> o <span class="ci-ui">approvato</span>): il contenuto approvato costituisce la conoscenza centrale e revisionata,
+**Ambito** (<span class="ci-ui" data-key="ScopeLocal">locale</span> o <span class="ci-ui" data-key="ScopeApproved">approvato</span>): il contenuto approvato costituisce la conoscenza centrale e revisionata,
 ad esempio il branch principale di un repository. Le ricerche e gli strumenti MCP possono essere limitati al contenuto approvato.
 
-**Collegamento tra progetti.** Una dipendenza documentata tra due progetti (<span class="ci-ui">Dipende da</span>, <span class="ci-ui">Correlato</span>,
-<span class="ci-ui">Condivide il database</span>). I collegamenti consentono la ricerca tra progetti e risolvono i riferimenti tra applicazioni, ad
+**Collegamento tra progetti.** Una dipendenza documentata tra due progetti (<span class="ci-ui" data-key="LinkDependsOn">Dipende da</span>, <span class="ci-ui" data-key="LinkRelated">Correlato</span>,
+<span class="ci-ui" data-key="LinkSharesDatabase">Condivide il database</span>). I collegamenti consentono la ricerca tra progetti e risolvono i riferimenti tra applicazioni, ad
 esempio un client che chiama un backend.
 
 **Sottoprogetto.** Un progetto individuato in un manifesto di compilazione all'interno di una cartella sorgente: un progetto .NET di una soluzione, un pacchetto di un workspace npm, un
@@ -75,24 +75,24 @@ sottoprogetto.
 ## Indicizzazione {#indexing}
 
 **Esecuzione di indicizzazione.** Un passaggio sulle cartelle di un progetto. Individua i file nuovi, modificati, rinominati ed eliminati, legge e analizza quelli
-modificati, collega le relazioni e calcola gli embedding mancanti. Il suo stato è <span class="ci-ui">In coda</span>,
-<span class="ci-ui">In esecuzione</span>, <span class="ci-ui">Riuscito</span>, <span class="ci-ui">Completata con errori</span> (i contenuti sono ricercabili,
-ma l'elaborazione di alcuni file o cartelle non è riuscita), <span class="ci-ui">Non riuscito</span>, <span class="ci-ui">Annullato</span> o
-<span class="ci-ui">Interrotta</span> (l'applicazione si è arrestata durante l'esecuzione).
+modificati, collega le relazioni e calcola gli embedding mancanti. Il suo stato è <span class="ci-ui" data-key="JobQueued">In coda</span>,
+<span class="ci-ui" data-key="JobRunning">In esecuzione</span>, <span class="ci-ui" data-key="StatusSucceeded">Riuscito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completata con errori</span> (i contenuti sono ricercabili,
+ma l'elaborazione di alcuni file o cartelle non è riuscita), <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Annullato</span> o
+<span class="ci-ui" data-key="ChatStatusInterrupted">Interrotta</span> (l'applicazione si è arrestata durante l'esecuzione).
 
 **Indicizzazione incrementale.** Vengono letti e analizzati di nuovo solo i file il cui contenuto è cambiato (hash del contenuto, ID dei blob Git, rilevamento
-delle ridenominazioni). <span class="ci-ui">Ricostruzione completa</span> rilegge, rianalizza e ricalcola gli embedding di ogni file.
+delle ridenominazioni). <span class="ci-ui" data-key="FullRebuild">Ricostruzione completa</span> rilegge, rianalizza e ricalcola gli embedding di ogni file.
 
 **Modalità di indicizzazione** (pianificazione):
 
 | Modalità | Quando inizia un'esecuzione |
 |---|---|
-| <span class="ci-ui">Manuale</span> | Solo quando viene avviata da un utente o tramite l'API. |
-| <span class="ci-ui">Intervallo</span> | Esegue periodicamente la reindicizzazione dei file modificati (per impostazione predefinita ogni 30 minuti). |
-| <span class="ci-ui">Monitoraggio</span> | Monitora le cartelle ed esegue la reindicizzazione poco dopo le modifiche. |
-| <span class="ci-ui">Predefinito di sistema</span> | Usa il valore predefinito delle impostazioni di amministrazione. |
+| <span class="ci-ui" data-key="IndexingModeManual">Manuale</span> | Solo quando viene avviata da un utente o tramite l'API. |
+| <span class="ci-ui" data-key="IndexingModeInterval">Intervallo</span> | Esegue periodicamente la reindicizzazione dei file modificati (per impostazione predefinita ogni 30 minuti). |
+| <span class="ci-ui" data-key="IndexingModeWatch">Monitoraggio</span> | Monitora le cartelle ed esegue la reindicizzazione poco dopo le modifiche. |
+| <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predefinito di sistema</span> | Usa il valore predefinito delle impostazioni di amministrazione. |
 
-Le esecuzioni si avviano anche all'avvio dell'applicazione (<span class="ci-ui">Indicizza all'avvio</span>), quando viene salvata la configurazione di un progetto
+Le esecuzioni si avviano anche all'avvio dell'applicazione (<span class="ci-ui" data-key="IndexOnStartup">Indicizza all'avvio</span>), quando viene salvata la configurazione di un progetto
 e dopo il download di un modello di embedding.
 
 **Messaggio diagnostico.** Un messaggio di un'esecuzione di indicizzazione relativo a un file, una cartella o una fase, con un livello di gravità (informazione, avviso, errore). Viene visualizzato in
@@ -194,9 +194,9 @@ file di blocco per progetto assicura che solo uno dei due indicizzi un progetto 
 
 | Ruolo | Significato |
 |---|---|
-| <span class="ci-ui">Amministratore</span> | Accesso completo, inclusi utenti, impostazioni e tutti i progetti. |
-| <span class="ci-ui">Manutentore</span> | Gestisce i progetti con una concessione Gestione; legge i progetti per i quali dispone di una concessione. |
-| <span class="ci-ui">Lettore</span> | Legge i progetti per i quali dispone di una concessione; non ottiene mai più dell'accesso in lettura: il ruolo limita ogni concessione, anche quelle assegnate ai suoi gruppi del provider di identità. |
+| <span class="ci-ui" data-key="RoleAdministrator">Amministratore</span> | Accesso completo, inclusi utenti, impostazioni e tutti i progetti. |
+| <span class="ci-ui" data-key="RoleMaintainer">Manutentore</span> | Gestisce i progetti con una concessione Gestione; legge i progetti per i quali dispone di una concessione. |
+| <span class="ci-ui" data-key="RoleReader">Lettore</span> | Legge i progetti per i quali dispone di una concessione; non ottiene mai più dell'accesso in lettura: il ruolo limita ogni concessione, anche quelle assegnate ai suoi gruppi del provider di identità. |
 
 **Permesso sul progetto** (concessione). Accesso in lettura o in gestione a un progetto (o `*` per tutti i progetti) per un utente, un ruolo o un gruppo del
 provider di identità.
