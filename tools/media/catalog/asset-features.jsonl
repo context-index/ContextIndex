@@ -9056,6 +9056,44 @@
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "string RnNoticeTitle"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates", "relation": "shows", "origin": "auto", "rule": "route /admin/updates"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.announcer", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.availability", "relation": "shows", "origin": "auto", "rule": "string UpdDisabledByConfiguration"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.availability.errors", "relation": "shows", "origin": "auto", "rule": "string UpdErrorOffline"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.availability.warnings", "relation": "shows", "origin": "auto", "rule": "string UpdWarnDevelopment"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.check", "relation": "shows", "origin": "auto", "rule": "string UpdCheckSection"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.check-now", "relation": "shows", "origin": "auto", "rule": "string UpdCheckNow"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.installed", "relation": "shows", "origin": "auto", "rule": "string UpdInstalled"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.installed.release-notes-link", "relation": "shows", "origin": "auto", "rule": "string RnInstalledNotesLink"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.loading", "relation": "shows", "origin": "auto", "rule": "string UpdLoadFailed"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.release-notes", "relation": "shows", "origin": "auto", "rule": "string UpdReleaseNotes"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings", "relation": "shows", "origin": "auto", "rule": "string UpdSettings"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.channel", "relation": "shows", "origin": "auto", "rule": "string UpdChannelSetting"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.enabled", "relation": "shows", "origin": "auto", "rule": "string UpdEnable"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.interval", "relation": "shows", "origin": "auto", "rule": "string UpdInterval"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.notify", "relation": "shows", "origin": "auto", "rule": "string UpdNotify"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade", "relation": "shows", "origin": "auto", "rule": "string UpdHowToUpgrade"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.archive", "relation": "shows", "origin": "auto", "rule": "string UpdArchive"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.download", "relation": "shows", "origin": "auto", "rule": "string UpdDownload"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.failed", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadFailed"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.blocked", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.confirm-backup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.discard", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.failed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.last", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.restart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.start", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.manual-commands", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.manual-steps", "relation": "shows", "origin": "auto", "rule": "string UpdManualSteps"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.progress", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadProgress"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.rollback-warning", "relation": "shows", "origin": "auto", "rule": "string UpdRollbackWarning"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.verified", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadVerified"}
+{"asset": "screenshot:updates/container", "feature": "release-notes.update-check-timeline", "relation": "shows", "origin": "auto", "rule": "string UpdNoReleases"}
 {"asset": "screenshot:updates/install", "feature": "admin.updates", "relation": "shows", "origin": "auto", "rule": "route /admin/updates"}
 {"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

@@ -15,7 +15,7 @@
   "themes": ["light", "dark"],
   "storage": { "branch": "docs-screenshots", "pattern": "img/docs/{name}.{lang}.{theme}.webp", "metadata": "website/src/data/screenshots.json", "policy": "Images are binaries and live on the orphan branch only (one commit per language); sources, registries and the site metadata are on main." },
   "capture": { "browser": "Chromium of Microsoft.Playwright (version pinned in Directory.Packages.props), headless", "viewport": "1200 x 900 CSS px (a page view grows to its content, a wide table widens it up to 2000 px)", "deviceScaleFactor": 2, "timeZone": "Europe/Zurich; browser locale of the language (pt-PT for pt)", "motion": "reduced motion; animations disabled in the screenshot; readiness: interactive marker, document.fonts.ready, settle delay", "fonts": "the product's self-hosted fonts (src/ContextIndex.Web/wwwroot/fonts), no system fonts in the UI", "data": "fresh data directories, public example repositories at pinned commits, local chat models from the catalog", "format": "WebP quality 0.80, composed with frame and numbered marks (tools/showcase/templates/docs)" },
-  "scannedAt": "6dfb0c5670f3964c18399aa26c77e97fc3dd6174",
+  "scannedAt": "05ade1314302bafa76edfb158e9b74c24221d01d",
   "shots": [
     {
       "id": "ai-models/card-generating",
@@ -10252,7 +10252,7 @@
       "target": "/release-notes",
       "selectorKind": "route",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Features.cs", "line": 324, "method": "CaptureNewForYouAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Features.cs", "line": 356, "method": "CaptureNewForYouAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["new-since", "installed", "filters", "new-for-you"],
       "components": {
@@ -13333,9 +13333,62 @@
       }
     },
     {
+      "id": "updates/container",
+      "area": "updates",
+      "description": "The upgrade section in a container: the Compose commands and the downgrade warning",
+      "kind": "detail",
+      "route": "/admin/updates",
+      "target": "[data-ui-id='admin.updates.upgrade.container']",
+      "selectorKind": "ui-id",
+      "step": "admin",
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Features.cs", "line": 327, "method": "CaptureContainerUpgradeAsync", "dynamic": false },
+      "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
+      "marks": ["compose", "downgrade"],
+      "components": {
+        "primary": ["UpdatesPage"],
+        "all": ["App", "Badge", "BrandWordmark", "BrandedPageTitle", "Button", "Callout", "Card", "Checkbox", "CodeBlock", "CopyButton", "EmptyState", "ErrorState", "FrameSweep", "Icon", "IndexScan", "LogoProgress", "NumberField", "PageHeader", "ReleaseTimeline", "Routes", "Section", "Select", "SelectOption", "UpdateInstallPanel", "UpdatesPage"],
+        "sources": ["src/ContextIndex.Web/Components/Pages/Admin/UpdatesPage.razor", "src/ContextIndex.Web/Components/Pages/Admin/UpdatesPage.razor.css"]
+      },
+      "uiIds": ["admin.updates.upgrade.container", "admin.updates.upgrade.install", "admin.updates.upgrade.install.blocked", "admin.updates.upgrade.install.confirm-backup", "admin.updates.upgrade.install.discard", "admin.updates.upgrade.install.failed", "admin.updates.upgrade.install.last", "admin.updates.upgrade.install.progress", "admin.updates.upgrade.install.restart", "admin.updates.upgrade.install.start", "admin.updates.upgrade.manual-commands"],
+      "dependencies": {
+        "components": 25,
+        "typeFiles": 24,
+        "resourceKeys": 166,
+        "styleRules": 239,
+        "designTokens": 149,
+        "scriptBlocks": 38,
+        "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
+        "assets": [],
+        "evidence": "static"
+      },
+      "docs": ["website/docs/administration/updates.mdx"],
+      "videos": [],
+      "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id updates/container",
+      "variants": {
+        "ar.dark": { "file": "img/docs/updates/container.ar.dark.webp", "direction": "rtl", "status": "missing", "reason": "not generated yet" },
+        "ar.light": { "file": "img/docs/updates/container.ar.light.webp", "direction": "rtl", "status": "missing", "reason": "not generated yet" },
+        "de.dark": { "file": "img/docs/updates/container.de.dark.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "de.light": { "file": "img/docs/updates/container.de.light.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "el.dark": { "file": "img/docs/updates/container.el.dark.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "el.light": { "file": "img/docs/updates/container.el.light.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "en.dark": { "file": "img/docs/updates/container.en.dark.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "en.light": { "file": "img/docs/updates/container.en.light.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "es.dark": { "file": "img/docs/updates/container.es.dark.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "es.light": { "file": "img/docs/updates/container.es.light.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "fr.dark": { "file": "img/docs/updates/container.fr.dark.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "fr.light": { "file": "img/docs/updates/container.fr.light.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "it.dark": { "file": "img/docs/updates/container.it.dark.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "it.light": { "file": "img/docs/updates/container.it.light.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "pt.dark": { "file": "img/docs/updates/container.pt.dark.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "pt.light": { "file": "img/docs/updates/container.pt.light.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "tr.dark": { "file": "img/docs/updates/container.tr.dark.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" },
+        "tr.light": { "file": "img/docs/updates/container.tr.light.webp", "direction": "ltr", "status": "missing", "reason": "not generated yet" }
+      }
+    },
+    {
       "id": "updates/install",
       "area": "updates",
-      "description": "Detail view updates/install",
+      "description": "Install from the application on a server that cannot install by itself: the reasons with their remedy and the commands for a manual upgrade",
       "kind": "detail",
       "route": "/admin/updates",
       "target": "[data-ui-id='admin.updates.upgrade.install']",
@@ -13361,7 +13414,7 @@
         "assets": [],
         "evidence": "static"
       },
-      "docs": [],
+      "docs": ["website/docs/administration/updates.mdx"],
       "videos": [],
       "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id updates/install",
       "variants": {

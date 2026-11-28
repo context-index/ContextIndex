@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-264 screenshots, 4752 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `6dfb0c56`.
+265 screenshots, 4770 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `05ade131`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 4734 |
-| missing | 18 |
+| missing | 36 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -489,7 +489,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `updates/install` | detail | `/admin/updates` | UpdateInstallPanel | 25 | 166 | admin | 0/18 |  |
+| `updates/container` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 0/18 | administration/updates.mdx |
+| `updates/install` | detail | `/admin/updates` | UpdateInstallPanel | 25 | 166 | admin | 0/18 | administration/updates.mdx |
 | `updates/page` | page | `/admin/updates` | UpdatesPage | 56 | 463 | admin | 0/18 | administration/updates.mdx |
 | `updates/security-release` | page | `/admin/updates` | UpdatesPage | 56 | 463 | admin | 0/18 | administration/updates.mdx |
 | `updates/settings` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 0/18 | administration/updates.mdx |
@@ -616,7 +617,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | TopBar | `interface/topbar` |
 | TwoFactorSetup | `sign-in/two-factor-setup` |
 | UpdateInstallPanel | `updates/install` |
-| UpdatesPage | `updates/page`, `updates/security-release`, `updates/settings` |
+| UpdatesPage | `updates/container`, `updates/page`, `updates/security-release`, `updates/settings` |
 | UsageStatisticsExplanation | `usage-statistics/settings` |
 | UsageStatisticsPage | `usage-statistics/feature-usage`, `usage-statistics/page` |
 | UsageStatisticsPanel | `usage-statistics/status` |
@@ -629,44 +630,44 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 264 |
-| Routes | 264 |
-| Icon | 262 |
-| Button | 247 |
-| FrameSweep | 247 |
-| Callout | 232 |
-| Badge | 228 |
-| BrandWordmark | 194 |
-| Section | 194 |
-| BrandedPageTitle | 190 |
-| LogoProgress | 185 |
-| ErrorState | 184 |
+| App | 265 |
+| Routes | 265 |
+| Icon | 263 |
+| Button | 248 |
+| FrameSweep | 248 |
+| Callout | 233 |
+| Badge | 229 |
+| BrandWordmark | 195 |
+| Section | 195 |
+| BrandedPageTitle | 191 |
+| LogoProgress | 186 |
+| ErrorState | 185 |
 | Orbit | 183 |
 | StatusChip | 183 |
 | Skeleton | 171 |
-| Checkbox | 164 |
-| EmptyState | 151 |
-| PageHeader | 149 |
+| Checkbox | 165 |
+| EmptyState | 152 |
+| PageHeader | 150 |
 | TextField | 148 |
-| Card | 145 |
-| Select | 138 |
-| SelectOption | 138 |
+| Card | 146 |
+| Select | 139 |
+| SelectOption | 139 |
 | Pagination | 137 |
-| CopyButton | 134 |
+| CopyButton | 135 |
+| IndexScan | 135 |
 | DataTable | 134 |
-| IndexScan | 134 |
 | SortHeader | 134 |
 | Dialog | 130 |
 | Menu | 119 |
 | MenuItem | 119 |
-| CodeBlock | 106 |
+| CodeBlock | 107 |
 | BrandMark | 98 |
 | RadioCards | 95 |
 | Kbd | 93 |
 | Drawer | 91 |
 | LanguageSwitch | 83 |
+| NumberField | 83 |
 | MadeInSwitzerland | 82 |
-| NumberField | 82 |
 | TabBar | 81 |
 | TabPanel | 81 |
 | Tabs | 81 |
@@ -1041,6 +1042,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `troubleshooting/checks-refused` | all | outdated | changed: code, text |
 | `troubleshooting/gpu-off` | all | outdated | changed: code |
 | `troubleshooting/sign-in-locked` | all | outdated | changed: code, style, text |
+| `updates/container` | all | missing | not generated yet |
 | `updates/install` | all | missing | not generated yet |
 | `updates/page` | all | outdated | changed: code, style, text |
 | `updates/security-release` | all | outdated | changed: code, style, text, capture |
