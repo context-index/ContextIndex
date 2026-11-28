@@ -47,5 +47,14 @@
     [Parameter] public string? PluginName { get; set; }
     [Parameter] public PluginCompatibilityInfo? Compatibility { get; set; }
 
+    private bool counted;
+
+    /// <summary>Counts each time the dialog opens, by the reason (usage statistics: plugin-compatibility.dialog.&lt;code&gt;).</summary>
+    protected override void OnParametersSet()
+    {
+        if (Open && !counted && Compatibility is { Compatible: false } c) CountFeature("plugin-compatibility.dialog." + c.Code);
+        counted = Open;
+    }
+
     private Task CloseAsync() => OpenChanged.InvokeAsync(false);
 }

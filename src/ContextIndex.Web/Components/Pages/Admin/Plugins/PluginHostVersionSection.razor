@@ -119,6 +119,8 @@
     public async Task LoadAsync()
     {
         await TryAsync(async () => status = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginHostVersionService>().GetAsync(scope, ct)));
+        // Seen with plugins built for another ContextIndex version (after an update), and whether the matching versions can be downloaded.
+        if (status is { MismatchCount: > 0 } flagged) CountFeature(flagged.Plugins.Any(p => p.CanUpdate) ? "plugin-host-version.flagged.offered" : "plugin-host-version.flagged.not-offered");
         StateHasChanged();
     }
 
