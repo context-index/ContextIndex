@@ -236,6 +236,8 @@ public sealed class PluginOptions
     public PluginLicensingOptions Licensing { get; set; } = new();
     /// <summary>The plugin data store (plugin API 1.6): the default quota per plugin, the largest value and the retention cleanup.</summary>
     public PluginDataStoreOptions DataStore { get; set; } = new();
+    /// <summary>The signed plugin catalog by configuration (read-only in the UI when set) and its development address rules.</summary>
+    public PluginCatalogOptions Catalog { get; set; } = new();
 
     /// <summary>The effective plugins directory (absolute).</summary>
     public string ResolveDirectory(DataPaths paths)
@@ -244,6 +246,26 @@ public sealed class PluginOptions
         var configured = Environment.ExpandEnvironmentVariables(Directory);
         return Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(paths.DataDirectory, configured));
     }
+}
+
+/// <summary>
+/// The signed plugin catalog by configuration (<c>ContextIndex:Plugins:Catalog</c>). A value that is set takes precedence over the
+/// administrators' setting in the database (Administration → Plugins, <c>PUT /api/v1/admin/plugins/catalog</c>): it is written into the
+/// database when it differs (audited as <c>plugin.catalog.settings-configured</c>), shown as set by configuration and cannot be changed there.
+/// Not set: the administrators decide, as before.
+/// </summary>
+public sealed class PluginCatalogOptions
+{
+    /// <summary>Switches the catalog on (<c>true</c>) or off (<c>false</c>); not set: the administrators' setting.</summary>
+    public bool? Enabled { get; set; }
+    /// <summary>The catalog address (<c>https</c>; <c>index.json</c>, its signature is <c>index.json.sig</c> next to it); not set: the administrators' setting.</summary>
+    public string? Url { get; set; }
+    /// <summary>
+    /// Development only: accepts <c>http://127.0.0.1</c>, <c>http://localhost</c> and <c>http://[::1]</c> catalog and download addresses (a
+    /// local catalog without a certificate). Always allowed in the <c>Development</c> environment; default <c>false</c>: production accepts
+    /// https only. Redirects to http are refused either way.
+    /// </summary>
+    public bool AllowLoopbackHttp { get; set; }
 }
 
 /// <summary>

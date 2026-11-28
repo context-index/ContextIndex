@@ -368,6 +368,29 @@ public sealed partial class DocsPartC
         });
         await CapturePluginDataAsync(page, variant);
         await CapturePluginVersionLockstepAsync(page, variant);
+        await CapturePluginCatalogLockedAsync(page, variant);
+    }
+
+    /// <summary>
+    /// The plugin catalog settings locked by the configuration (ContextIndex:Plugins:Catalog:Url / :Enabled) or by the official container: the
+    /// read-only switch and address with the note why. Needs a run whose host sets the catalog configuration; without it, reported and skipped.
+    /// </summary>
+    private async Task CapturePluginCatalogLockedAsync(IPage page, DocsVariant variant)
+    {
+        const string locked = "[data-testid=plugin-catalog-locked]";
+        if (await page.Locator(locked).CountAsync() == 0)
+        {
+            log($"    plugins/catalog-locked [{variant}]: the catalog of this run is not set by the configuration - skipped");
+            return;
+        }
+        await page.Locator("[data-testid=plugin-catalog]").ScrollIntoViewIfNeededAsync();
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "plugins/catalog-locked", "[data-testid=plugin-catalog-settings]", new Regions
+        {
+            { "enabled", "label:has([data-testid=plugin-catalog-enabled])" },
+            { "url", ".ci-field:has([data-testid=plugin-catalog-url])" },
+            { "note", locked },
+        });
     }
 
     /// <summary>Administration → Plugins → Plugin data: the usage per plugin, the details per project and collection, the quota dialog.</summary>
