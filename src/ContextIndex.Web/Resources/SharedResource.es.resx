@@ -5329,7 +5329,7 @@
   <data name="AuditChangedTo" xml:space="preserve"><value>cambió a</value></data>
   <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Eliminar entradas de auditoría automáticamente</value></data>
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>Las entradas de auditoría con más de {0} días se eliminarán de forma permanente cada día. El cambio y cada limpieza quedan registrados en el registro de auditoría. ¿Eliminarlas automáticamente?</value></data>
-  <data name="AuditRetentionHint" xml:space="preserve"><value>0 conserva las entradas de auditoría para siempre (valor predeterminado). Activar la eliminación requiere una segunda confirmación.</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>Las entradas de auditoría más antiguas se eliminan definitivamente cada día. 0 las conserva para siempre (valor predeterminado); activar la eliminación requiere una segunda confirmación.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Eliminar entradas de auditoría automáticamente requiere una segunda confirmación: las entradas más antiguas que el periodo de retención se eliminan de forma permanente cada día.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Primer inicio · paso 2 de 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Primer inicio · paso 3 de 3 (opcional)</value></data>
@@ -7293,7 +7293,7 @@
   <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Recopilar analítica de tokens</value></data>
   <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Recuentos por búsqueda, llamada a herramienta MCP, respuesta del chat y lectura de la API: tokens devueltos, la estimación sin el índice, resultados, duración, proyecto, usuario y cliente. Nunca una consulta, un pasaje ni un nombre de archivo.</value></data>
   <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Registros sin procesar de la analítica de tokens (días)</value></data>
-  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 días (predeterminado: 90). Los totales diarios se conservan hasta que los elimine.</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>Los registros sin procesar más antiguos se eliminan cada día (7-3650, predeterminado: 90); los totales diarios se conservan hasta que los elimine.</value></data>
   <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Abrir la analítica de tokens</value></data>
   <data name="MyUsageTokens" xml:space="preserve"><value>Tokens</value></data>
   <data name="MyUsageTokensHint" xml:space="preserve"><value>Sus propias búsquedas, llamadas a herramientas MCP, respuestas del chat y lecturas de la API: el contexto que devolvieron y los tokens que habría leído sin el índice.</value></data>
@@ -7457,4 +7457,52 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Tienda de plugins</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Lo establece la configuración (ContextIndex:Plugins:Catalog): solo lectura aquí. Cámbielo allí y reinicie ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex se ejecuta en el contenedor oficial: la dirección del catálogo solo procede de la configuración (ContextIndex:Plugins:Catalog:Url) y no se puede cambiar aquí. Puede seguir activando o desactivando el catálogo.</value></data>
+  <data name="PrivacyScopeTitle" xml:space="preserve"><value>Registros que se guardan en este servidor</value></data>
+  <data name="PrivacyScopeLocal" xml:space="preserve"><value>Esta sección define cuánto tiempo guarda este servidor sus propios registros: eventos de uso, analítica de tokens, diagnósticos de indexación y el registro de auditoría. El historial de chat y los archivos de registro tienen su propia retención (vea abajo). Todo permanece en la base de datos y en la carpeta de registros de esta instalación.</value></data>
+  <data name="PrivacyScopeWho" xml:space="preserve"><value>Quién los ve: los administradores ven el registro de auditoría, los registros, los diagnósticos y el uso de todos; cada usuario ve sus propios chats y su propio uso en Mi uso.</value></data>
+  <data name="PrivacyScopeShared" xml:space="preserve"><value>Lo que se comparte de forma anónima con el desarrollador, si usted lo permite, es una configuración aparte: Estadísticas de uso.</value></data>
+  <data name="PrivacyScopeChatRetention" xml:space="preserve"><value>Retención del chat</value></data>
+  <data name="PrivacyScopeLogRetention" xml:space="preserve"><value>Retención de registros</value></data>
+  <data name="UsageRetentionHint" xml:space="preserve"><value>Los registros de uso de búsqueda, API, MCP y chat más antiguos se eliminan cada día.</value></data>
+  <data name="DiagnosticsRetentionHint" xml:space="preserve"><value>Los diagnósticos de indexación (archivos omitidos y fallidos, advertencias) más antiguos se eliminan cada día.</value></data>
+  <data name="ObsExportedTitle" xml:space="preserve"><value>Qué se exporta</value></data>
+  <data name="ObsExportedHint" xml:space="preserve"><value>Se lee de los medidores que registró este servidor, así que aparece cada métrica que puede enviar, esté la exportación activada o no.</value></data>
+  <data name="ObsExportedLoadFailed" xml:space="preserve"><value>No se pudo leer la lista de señales exportadas.</value></data>
+  <data name="ObsExportedInactive" xml:space="preserve"><value>La exportación está desactivada: ninguna métrica, traza ni registro sale de este servidor. Abajo están las métricas que enviaría y lo que nunca envía.</value></data>
+  <data name="ObsExportedSignalsTitle" xml:space="preserve"><value>Señales</value></data>
+  <data name="ObsExportedSent" xml:space="preserve"><value>Se envía</value></data>
+  <data name="ObsExportedNotSent" xml:space="preserve"><value>No se envía</value></data>
+  <data name="ObsExportedNotSelected" xml:space="preserve"><value>No seleccionado</value></data>
+  <data name="ObsExportedMetricCount" xml:space="preserve"><value>Métricas registradas que se envían: {0} de {1}</value></data>
+  <data name="ObsExportedTracesDetail" xml:space="preserve"><value>{0} % de las solicitudes</value></data>
+  <data name="ObsExportedLogsDetail" xml:space="preserve"><value>Entradas de {0} en adelante, con los secretos ocultos</value></data>
+  <data name="ObsExportedSecurityAll" xml:space="preserve"><value>Sus entradas salen con los registros (eventos de auditoría, inicios de sesión), incluidos los nombres de quienes actúan y las direcciones IP.</value></data>
+  <data name="ObsExportedSecurityPartial" xml:space="preserve"><value>Sus entradas de {0} en adelante salen con los registros (eventos de auditoría fallidos, problemas de inicio de sesión).</value></data>
+  <data name="ObsExportedSecurityOff" xml:space="preserve"><value>Se queda en este servidor (la exportación de registros está desactivada).</value></data>
+  <data name="ObsNeverExportedTitle" xml:space="preserve"><value>Nunca se exporta</value></data>
+  <data name="ObsNeverExported_file_contents" xml:space="preserve"><value>Contenido de los archivos indexados</value></data>
+  <data name="ObsNeverExported_prompts" xml:space="preserve"><value>Prompts y preguntas del chat</value></data>
+  <data name="ObsNeverExported_answers" xml:space="preserve"><value>Respuestas del chat</value></data>
+  <data name="ObsNeverExported_search_texts" xml:space="preserve"><value>Textos de búsqueda y cadenas de consulta</value></data>
+  <data name="ObsNeverExported_secrets" xml:space="preserve"><value>Secretos y credenciales: contraseñas, claves de API, tokens y valores de encabezados</value></data>
+  <data name="ObsExportedNotesTitle" xml:space="preserve"><value>Qué pueden contener las señales activadas</value></data>
+  <data name="ObsExportedNote_metric_labels" xml:space="preserve"><value>Etiquetas de métricas: identificadores de proyecto, nombres de modelos, rutas, canales, identificadores de claves de API y resultados.</value></data>
+  <data name="ObsExportedNote_user_names" xml:space="preserve"><value>Nombres de usuario (user.name) en las métricas de la API HTTP y de MCP, porque Nombres de usuario en las etiquetas de métricas está activado.</value></data>
+  <data name="ObsExportedNote_trace_urls" xml:space="preserve"><value>Spans: plantillas de ruta en lugar de rutas, y el host y la ruta de las llamadas salientes; nunca una cadena de consulta ni el cuerpo de una solicitud.</value></data>
+  <data name="ObsExportedNote_log_records" xml:space="preserve"><value>Las entradas de registro, incluido el registro de seguridad, pueden contener nombres de usuario, direcciones IP, identificadores de proyecto y las rutas de archivo de los mensajes de indexación; los secretos se ocultan.</value></data>
+  <data name="ObsExportedShowMetrics" xml:space="preserve"><value>Métricas ({0})</value></data>
+  <data name="ObsExportedNoMetrics" xml:space="preserve"><value>Todavía no hay ninguna métrica de este grupo registrada en este proceso.</value></data>
+  <data name="ObsExportedTableCaption" xml:space="preserve"><value>Métricas de {0}</value></data>
+  <data name="ObsExportedColName" xml:space="preserve"><value>Métrica</value></data>
+  <data name="ObsExportedColType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="ObsExportedColUnit" xml:space="preserve"><value>Unidad</value></data>
+  <data name="ObsExportedColDescription" xml:space="preserve"><value>Descripción</value></data>
+  <data name="ObsInstrument_counter" xml:space="preserve"><value>Contador</value></data>
+  <data name="ObsInstrument_up_down_counter" xml:space="preserve"><value>Contador ascendente/descendente</value></data>
+  <data name="ObsInstrument_histogram" xml:space="preserve"><value>Histograma</value></data>
+  <data name="ObsInstrument_gauge" xml:space="preserve"><value>Indicador</value></data>
+  <data name="ObsInstrument_observable_counter" xml:space="preserve"><value>Contador (observado)</value></data>
+  <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Contador ascendente/descendente (observado)</value></data>
+  <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Indicador (observado)</value></data>
+  <data name="ObsInstrument_other" xml:space="preserve"><value>Otro</value></data>
 </root>

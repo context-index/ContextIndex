@@ -5329,7 +5329,7 @@
   <data name="AuditChangedTo" xml:space="preserve"><value>άλλαξε σε</value></data>
   <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Αυτόματη διαγραφή εγγραφών ελέγχου</value></data>
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>Οι εγγραφές ελέγχου παλαιότερες από {0} ημέρες θα διαγράφονται οριστικά κάθε μέρα. Η αλλαγή και κάθε εκκαθάριση καταγράφονται στο αρχείο ελέγχου. Να διαγράφονται αυτόματα;</value></data>
-  <data name="AuditRetentionHint" xml:space="preserve"><value>Το 0 διατηρεί τις εγγραφές ελέγχου για πάντα (προεπιλογή). Η ενεργοποίηση της διαγραφής απαιτεί δεύτερη επιβεβαίωση.</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>Οι εγγραφές ελέγχου που είναι παλαιότερες από αυτό διαγράφονται οριστικά κάθε μέρα. Το 0 τις διατηρεί για πάντα (προεπιλογή)· η ενεργοποίηση της διαγραφής απαιτεί δεύτερη επιβεβαίωση.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Η αυτόματη διαγραφή εγγραφών ελέγχου απαιτεί δεύτερη επιβεβαίωση: οι εγγραφές παλαιότερες από την περίοδο διατήρησης διαγράφονται οριστικά κάθε μέρα.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 2 από 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 3 από 3 (προαιρετικό)</value></data>
@@ -7293,7 +7293,7 @@
   <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Συλλογή αναλυτικών στοιχείων tokens</value></data>
   <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Αριθμοί ανά αναζήτηση, κλήση εργαλείου MCP, απάντηση συνομιλίας και ανάγνωση API: tokens που επιστράφηκαν, η εκτίμηση χωρίς το ευρετήριο, αποτελέσματα, διάρκεια, έργο, χρήστης και πελάτης. Ποτέ ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
   <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Μεμονωμένες εγγραφές αναλυτικών στοιχείων tokens (ημέρες)</value></data>
-  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 ημέρες (προεπιλογή 90). Τα ημερήσια σύνολα παραμένουν μέχρι να τα διαγράψετε.</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>Οι ακατέργαστες εγγραφές που είναι παλαιότερες από αυτό διαγράφονται κάθε μέρα (7-3650, προεπιλογή 90)· τα ημερήσια σύνολα παραμένουν μέχρι να τα διαγράψετε.</value></data>
   <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Άνοιγμα αναλυτικών στοιχείων tokens</value></data>
   <data name="MyUsageTokens" xml:space="preserve"><value>Tokens</value></data>
   <data name="MyUsageTokensHint" xml:space="preserve"><value>Οι δικές σας αναζητήσεις, κλήσεις εργαλείων MCP, απαντήσεις συνομιλίας και αναγνώσεις API: το περιεχόμενο που επέστρεψαν και τα tokens που θα είχατε διαβάσει χωρίς το ευρετήριο.</value></data>
@@ -7457,4 +7457,52 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Κατάστημα προσθέτων</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Ο κατάλογος προσθέτων ορίζεται από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog): μόνο για ανάγνωση εδώ. Αλλάξτε τον εκεί και επανεκκινήστε το ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>Το ContextIndex εκτελείται στο επίσημο κοντέινερ: η διεύθυνση του καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog:Url) και δεν μπορεί να αλλάξει εδώ. Μπορείτε ακόμη να ενεργοποιείτε ή να απενεργοποιείτε τον κατάλογο.</value></data>
+  <data name="PrivacyScopeTitle" xml:space="preserve"><value>Δεδομένα που φυλάσσονται σε αυτόν τον διακομιστή</value></data>
+  <data name="PrivacyScopeLocal" xml:space="preserve"><value>Αυτή η ενότητα ορίζει πόσο καιρό διατηρεί αυτός ο διακομιστής τα δικά του δεδομένα: συμβάντα χρήσης, αναλυτικά στοιχεία tokens, διαγνωστικά ευρετηρίασης και το αρχείο ελέγχου. Το ιστορικό συνομιλιών και τα αρχεία καταγραφής έχουν τη δική τους διατήρηση (δείτε παρακάτω). Όλα παραμένουν στη βάση δεδομένων και στον φάκελο αρχείων καταγραφής αυτής της εγκατάστασης.</value></data>
+  <data name="PrivacyScopeWho" xml:space="preserve"><value>Ποιος τα βλέπει: οι διαχειριστές βλέπουν το αρχείο ελέγχου, τα αρχεία καταγραφής, τα διαγνωστικά και τη χρήση όλων· κάθε χρήστης βλέπει τις δικές του συνομιλίες και τη δική του χρήση στη σελίδα Η χρήση μου.</value></data>
+  <data name="PrivacyScopeShared" xml:space="preserve"><value>Ό,τι κοινοποιείται ανώνυμα στον προγραμματιστή, εφόσον το επιτρέψετε, είναι ξεχωριστή ρύθμιση: Στατιστικά χρήσης.</value></data>
+  <data name="PrivacyScopeChatRetention" xml:space="preserve"><value>Διατήρηση συνομιλιών</value></data>
+  <data name="PrivacyScopeLogRetention" xml:space="preserve"><value>Διατήρηση αρχείων καταγραφής</value></data>
+  <data name="UsageRetentionHint" xml:space="preserve"><value>Οι εγγραφές χρήσης αναζήτησης, API, MCP και συνομιλίας που είναι παλαιότερες από αυτό διαγράφονται κάθε μέρα.</value></data>
+  <data name="DiagnosticsRetentionHint" xml:space="preserve"><value>Τα διαγνωστικά ευρετηρίασης (αρχεία που παραλείφθηκαν ή απέτυχαν, προειδοποιήσεις) που είναι παλαιότερα από αυτό διαγράφονται κάθε μέρα.</value></data>
+  <data name="ObsExportedTitle" xml:space="preserve"><value>Τι εξάγεται</value></data>
+  <data name="ObsExportedHint" xml:space="preserve"><value>Διαβάζεται από τους μετρητές που έχει καταχωρίσει αυτός ο διακομιστής, ώστε να εμφανίζεται κάθε μέτρηση που μπορεί να στείλει, είτε η εξαγωγή είναι ενεργή είτε όχι.</value></data>
+  <data name="ObsExportedLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της λίστας των σημάτων που εξάγονται.</value></data>
+  <data name="ObsExportedInactive" xml:space="preserve"><value>Η εξαγωγή είναι ανενεργή: καμία μέτρηση, ίχνος ή αρχείο καταγραφής δεν φεύγει από αυτόν τον διακομιστή. Παρακάτω φαίνονται οι μετρήσεις που θα έστελνε και όσα δεν στέλνει ποτέ.</value></data>
+  <data name="ObsExportedSignalsTitle" xml:space="preserve"><value>Σήματα</value></data>
+  <data name="ObsExportedSent" xml:space="preserve"><value>Αποστέλλεται</value></data>
+  <data name="ObsExportedNotSent" xml:space="preserve"><value>Δεν αποστέλλεται</value></data>
+  <data name="ObsExportedNotSelected" xml:space="preserve"><value>Δεν έχει επιλεγεί</value></data>
+  <data name="ObsExportedMetricCount" xml:space="preserve"><value>Καταχωρισμένες μετρήσεις που αποστέλλονται: {0} από {1}</value></data>
+  <data name="ObsExportedTracesDetail" xml:space="preserve"><value>{0} % των αιτημάτων</value></data>
+  <data name="ObsExportedLogsDetail" xml:space="preserve"><value>Εγγραφές από {0} και πάνω, με απόκρυψη μυστικών</value></data>
+  <data name="ObsExportedSecurityAll" xml:space="preserve"><value>Οι εγγραφές του αποστέλλονται μαζί με τα αρχεία καταγραφής (συμβάντα ελέγχου, συνδέσεις), μαζί με ονόματα χρηστών και διευθύνσεις IP.</value></data>
+  <data name="ObsExportedSecurityPartial" xml:space="preserve"><value>Οι εγγραφές του από {0} και πάνω αποστέλλονται μαζί με τα αρχεία καταγραφής (αποτυχημένα συμβάντα ελέγχου, προβλήματα σύνδεσης).</value></data>
+  <data name="ObsExportedSecurityOff" xml:space="preserve"><value>Παραμένει σε αυτόν τον διακομιστή (η εξαγωγή αρχείων καταγραφής είναι ανενεργή).</value></data>
+  <data name="ObsNeverExportedTitle" xml:space="preserve"><value>Δεν εξάγονται ποτέ</value></data>
+  <data name="ObsNeverExported_file_contents" xml:space="preserve"><value>Περιεχόμενα των αρχείων που έχουν ευρετηριαστεί</value></data>
+  <data name="ObsNeverExported_prompts" xml:space="preserve"><value>Προτροπές και ερωτήσεις συνομιλίας</value></data>
+  <data name="ObsNeverExported_answers" xml:space="preserve"><value>Απαντήσεις συνομιλίας</value></data>
+  <data name="ObsNeverExported_search_texts" xml:space="preserve"><value>Κείμενα αναζήτησης και συμβολοσειρές ερωτήματος</value></data>
+  <data name="ObsNeverExported_secrets" xml:space="preserve"><value>Μυστικά και διαπιστευτήρια: κωδικοί πρόσβασης, κλειδιά API, tokens και τιμές κεφαλίδων</value></data>
+  <data name="ObsExportedNotesTitle" xml:space="preserve"><value>Τι μπορούν να περιέχουν τα ενεργά σήματα</value></data>
+  <data name="ObsExportedNote_metric_labels" xml:space="preserve"><value>Ετικέτες μετρήσεων: αναγνωριστικά έργων, ονόματα μοντέλων, διαδρομές, κανάλια, αναγνωριστικά κλειδιών API και αποτελέσματα.</value></data>
+  <data name="ObsExportedNote_user_names" xml:space="preserve"><value>Ονόματα χρηστών (user.name) στις μετρήσεις του HTTP API και του MCP, επειδή είναι ενεργή η επιλογή Ονόματα χρηστών στις ετικέτες μετρήσεων.</value></data>
+  <data name="ObsExportedNote_trace_urls" xml:space="preserve"><value>Spans: πρότυπα διαδρομών αντί για διαδρομές, καθώς και ο κεντρικός υπολογιστής και η διαδρομή των εξερχόμενων κλήσεων· ποτέ συμβολοσειρά ερωτήματος ή σώμα αιτήματος.</value></data>
+  <data name="ObsExportedNote_log_records" xml:space="preserve"><value>Οι εγγραφές καταγραφής, μαζί με το αρχείο καταγραφής ασφαλείας, μπορεί να περιέχουν ονόματα χρηστών, διευθύνσεις IP, αναγνωριστικά έργων και διαδρομές αρχείων από μηνύματα ευρετηρίασης· τα μυστικά αποκρύπτονται.</value></data>
+  <data name="ObsExportedShowMetrics" xml:space="preserve"><value>Μετρήσεις ({0})</value></data>
+  <data name="ObsExportedNoMetrics" xml:space="preserve"><value>Δεν έχει καταχωριστεί ακόμη καμία μέτρηση αυτής της ομάδας σε αυτή τη διεργασία.</value></data>
+  <data name="ObsExportedTableCaption" xml:space="preserve"><value>Μετρήσεις της ομάδας {0}</value></data>
+  <data name="ObsExportedColName" xml:space="preserve"><value>Μέτρηση</value></data>
+  <data name="ObsExportedColType" xml:space="preserve"><value>Τύπος</value></data>
+  <data name="ObsExportedColUnit" xml:space="preserve"><value>Μονάδα</value></data>
+  <data name="ObsExportedColDescription" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="ObsInstrument_counter" xml:space="preserve"><value>Μετρητής</value></data>
+  <data name="ObsInstrument_up_down_counter" xml:space="preserve"><value>Μετρητής αύξησης-μείωσης</value></data>
+  <data name="ObsInstrument_histogram" xml:space="preserve"><value>Ιστόγραμμα</value></data>
+  <data name="ObsInstrument_gauge" xml:space="preserve"><value>Δείκτης</value></data>
+  <data name="ObsInstrument_observable_counter" xml:space="preserve"><value>Μετρητής (παρατηρούμενος)</value></data>
+  <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Μετρητής αύξησης-μείωσης (παρατηρούμενος)</value></data>
+  <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Δείκτης (παρατηρούμενος)</value></data>
+  <data name="ObsInstrument_other" xml:space="preserve"><value>Άλλο</value></data>
 </root>

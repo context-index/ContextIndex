@@ -5329,7 +5329,7 @@
   <data name="AuditChangedTo" xml:space="preserve"><value>şuna değişti</value></data>
   <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Denetim kayıtlarını otomatik sil</value></data>
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>{0} günden eski denetim kayıtları her gün kalıcı olarak silinecek. Bu değişiklik ve her temizlik denetim günlüğüne kaydedilir. Otomatik olarak silinsin mi?</value></data>
-  <data name="AuditRetentionHint" xml:space="preserve"><value>0, denetim kayıtlarını süresiz saklar (varsayılan). Silmeyi açmak ikinci bir onay gerektirir.</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>Bundan eski denetim kayıtları her gün kalıcı olarak silinir. 0 onları süresiz saklar (varsayılan); silmeyi açmak ikinci bir onay gerektirir.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Denetim kayıtlarını otomatik silmek ikinci bir onay gerektirir: saklama süresinden eski kayıtlar her gün kalıcı olarak silinir.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>İlk çalıştırma · adım 2/3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>İlk çalıştırma · adım 3/3 (isteğe bağlı)</value></data>
@@ -7293,7 +7293,7 @@
   <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Token analizi topla</value></data>
   <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Her arama, MCP araç çağrısı, sohbet yanıtı ve API okuması için sayılar: döndürülen token'lar, dizin olmadan tahmin, sonuçlar, süre, proje, kullanıcı ve istemci. Asla sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
   <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Token analizi ham kayıtları (gün)</value></data>
-  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 gün (varsayılan 90). Günlük toplamlar siz silene kadar kalır.</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>Bundan eski ham kayıtlar her gün silinir (7-3650, varsayılan 90); günlük toplamlar siz silene kadar kalır.</value></data>
   <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Token analizini aç</value></data>
   <data name="MyUsageTokens" xml:space="preserve"><value>Token</value></data>
   <data name="MyUsageTokensHint" xml:space="preserve"><value>Kendi aramalarınız, MCP araç çağrılarınız, sohbet yanıtlarınız ve API okumalarınız: döndürdükleri bağlam ve dizin olmadan okuyacağınız token'lar.</value></data>
@@ -7457,4 +7457,52 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Eklenti mağazası</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Eklenti kataloğu yapılandırma tarafından belirlenir (ContextIndex:Plugins:Catalog): burada salt okunurdur. Yapılandırmada değiştirin ve ContextIndex'i yeniden başlatın.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex resmî kapsayıcıda çalışıyor: eklenti kataloğunun adresi yalnızca yapılandırmadan (ContextIndex:Plugins:Catalog:Url) gelir ve burada değiştirilemez. Kataloğu yine de açıp kapatabilirsiniz.</value></data>
+  <data name="PrivacyScopeTitle" xml:space="preserve"><value>Bu sunucuda saklanan kayıtlar</value></data>
+  <data name="PrivacyScopeLocal" xml:space="preserve"><value>Bu bölüm, bu sunucunun kendi kayıtlarını ne kadar süre sakladığını belirler: kullanım olayları, token analizi, dizinleme tanılamaları ve denetim günlüğü. Sohbet geçmişi ve günlük dosyalarının kendi saklama süreleri vardır (aşağıya bakın). Tüm bunlar bu kurulumun veritabanında ve günlük klasöründe kalır.</value></data>
+  <data name="PrivacyScopeWho" xml:space="preserve"><value>Kimler görür: yöneticiler denetim günlüğünü, günlükleri, tanılamaları ve herkesin kullanımını görür; her kullanıcı kendi sohbetlerini ve kendi kullanımını Kullanımım sayfasında görür.</value></data>
+  <data name="PrivacyScopeShared" xml:space="preserve"><value>İzin verirseniz geliştiriciyle anonim olarak paylaşılanlar ayrı bir ayardır: Kullanım istatistikleri.</value></data>
+  <data name="PrivacyScopeChatRetention" xml:space="preserve"><value>Sohbet saklama süresi</value></data>
+  <data name="PrivacyScopeLogRetention" xml:space="preserve"><value>Günlük saklama süresi</value></data>
+  <data name="UsageRetentionHint" xml:space="preserve"><value>Bundan eski arama, API, MCP ve sohbet kullanım kayıtları her gün silinir.</value></data>
+  <data name="DiagnosticsRetentionHint" xml:space="preserve"><value>Bundan eski dizinleme tanılamaları (atlanan ve başarısız dosyalar, uyarılar) her gün silinir.</value></data>
+  <data name="ObsExportedTitle" xml:space="preserve"><value>Neler dışa aktarılır</value></data>
+  <data name="ObsExportedHint" xml:space="preserve"><value>Bu sunucunun kaydettiği ölçerlerden okunur; dışa aktarma açık da olsa kapalı da olsa gönderebileceği her metrik listelenir.</value></data>
+  <data name="ObsExportedLoadFailed" xml:space="preserve"><value>Dışa aktarılan sinyallerin listesi okunamadı.</value></data>
+  <data name="ObsExportedInactive" xml:space="preserve"><value>Dışa aktarma kapalı: bu sunucudan hiçbir metrik, iz veya günlük çıkmaz. Aşağıda göndereceği metrikler ve asla göndermediği veriler yer alır.</value></data>
+  <data name="ObsExportedSignalsTitle" xml:space="preserve"><value>Sinyaller</value></data>
+  <data name="ObsExportedSent" xml:space="preserve"><value>Gönderilir</value></data>
+  <data name="ObsExportedNotSent" xml:space="preserve"><value>Gönderilmez</value></data>
+  <data name="ObsExportedNotSelected" xml:space="preserve"><value>Seçilmedi</value></data>
+  <data name="ObsExportedMetricCount" xml:space="preserve"><value>Gönderilen kayıtlı metrikler: {0} / {1}</value></data>
+  <data name="ObsExportedTracesDetail" xml:space="preserve"><value>İsteklerin %{0} kadarı</value></data>
+  <data name="ObsExportedLogsDetail" xml:space="preserve"><value>{0} ve üzeri kayıtlar, gizli bilgiler maskelenir</value></data>
+  <data name="ObsExportedSecurityAll" xml:space="preserve"><value>Kayıtları günlüklerle birlikte gönderilir (denetim olayları, oturum açmalar); işlemi yapanların adları ve IP adresleri dahil.</value></data>
+  <data name="ObsExportedSecurityPartial" xml:space="preserve"><value>{0} ve üzeri kayıtları günlüklerle birlikte gönderilir (başarısız denetim olayları, oturum açma sorunları).</value></data>
+  <data name="ObsExportedSecurityOff" xml:space="preserve"><value>Bu sunucuda kalır (günlük dışa aktarma kapalı).</value></data>
+  <data name="ObsNeverExportedTitle" xml:space="preserve"><value>Asla dışa aktarılmaz</value></data>
+  <data name="ObsNeverExported_file_contents" xml:space="preserve"><value>Dizinlenen dosyaların içerikleri</value></data>
+  <data name="ObsNeverExported_prompts" xml:space="preserve"><value>İstemler ve sohbet soruları</value></data>
+  <data name="ObsNeverExported_answers" xml:space="preserve"><value>Sohbet yanıtları</value></data>
+  <data name="ObsNeverExported_search_texts" xml:space="preserve"><value>Arama metinleri ve sorgu dizeleri</value></data>
+  <data name="ObsNeverExported_secrets" xml:space="preserve"><value>Gizli bilgiler ve kimlik bilgileri: parolalar, API anahtarları, token'lar ve başlık değerleri</value></data>
+  <data name="ObsExportedNotesTitle" xml:space="preserve"><value>Açık sinyallerin içerebilecekleri</value></data>
+  <data name="ObsExportedNote_metric_labels" xml:space="preserve"><value>Metrik etiketleri: proje kimlikleri, model adları, rotalar, kanallar, API anahtarı kimlikleri ve sonuçlar.</value></data>
+  <data name="ObsExportedNote_user_names" xml:space="preserve"><value>HTTP API ve MCP metriklerinde kullanıcı adları (user.name); çünkü Metrik etiketlerinde kullanıcı adları açık.</value></data>
+  <data name="ObsExportedNote_trace_urls" xml:space="preserve"><value>Span'ler: yollar yerine rota şablonları ile giden çağrıların ana bilgisayarı ve yolu; asla sorgu dizesi veya istek gövdesi içermez.</value></data>
+  <data name="ObsExportedNote_log_records" xml:space="preserve"><value>Güvenlik günlüğü dahil günlük kayıtları kullanıcı adları, IP adresleri, proje kimlikleri ve dizinleme iletilerindeki dosya yollarını içerebilir; gizli bilgiler maskelenir.</value></data>
+  <data name="ObsExportedShowMetrics" xml:space="preserve"><value>Metrikler ({0})</value></data>
+  <data name="ObsExportedNoMetrics" xml:space="preserve"><value>Bu süreçte bu gruba ait henüz hiçbir metrik kayıtlı değil.</value></data>
+  <data name="ObsExportedTableCaption" xml:space="preserve"><value>{0} metrikleri</value></data>
+  <data name="ObsExportedColName" xml:space="preserve"><value>Metrik</value></data>
+  <data name="ObsExportedColType" xml:space="preserve"><value>Tür</value></data>
+  <data name="ObsExportedColUnit" xml:space="preserve"><value>Birim</value></data>
+  <data name="ObsExportedColDescription" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="ObsInstrument_counter" xml:space="preserve"><value>Sayaç</value></data>
+  <data name="ObsInstrument_up_down_counter" xml:space="preserve"><value>Artan/azalan sayaç</value></data>
+  <data name="ObsInstrument_histogram" xml:space="preserve"><value>Histogram grafiği</value></data>
+  <data name="ObsInstrument_gauge" xml:space="preserve"><value>Gösterge</value></data>
+  <data name="ObsInstrument_observable_counter" xml:space="preserve"><value>Sayaç (gözlemlenen)</value></data>
+  <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Artan/azalan sayaç (gözlemlenen)</value></data>
+  <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Gösterge (gözlemlenen)</value></data>
+  <data name="ObsInstrument_other" xml:space="preserve"><value>Diğer</value></data>
 </root>

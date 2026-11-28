@@ -167,6 +167,8 @@ public static class MonitoringCommands
         yield return Api.Get("logs verify-security", "", "Verify the hash chain of the security log.", "GET /api/v1/admin/logs/security/verify", _ => "api/v1/admin/logs/security/verify");
 
         yield return Api.Get("observability show", "", "Telemetry export (OTLP) and log store settings with their state.", "GET /api/v1/admin/observability", _ => "api/v1/admin/observability");
+        yield return Api.Get("observability exported", "", "What the telemetry export sends: the signals that are on, every registered metric by group and what is never exported.",
+            "GET /api/v1/admin/observability/exported-signals", _ => "api/v1/admin/observability/exported-signals");
         yield return new("observability set", "", "Change telemetry export or log store settings (--set name=value or --file); confirms short intervals and auto-delete.",
             CliModes.Remote, SetOptions, "PUT /api/v1/admin/observability",
             ["observability.settings-updated", "observability.short-interval-confirmed", "logs.auto-delete-enabled"], ObservabilitySetAsync);

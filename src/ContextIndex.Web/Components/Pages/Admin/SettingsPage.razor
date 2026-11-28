@@ -205,12 +205,18 @@
                     <NumberField TValue="int" @bind-Value="settings.GraphMaxNodeLimit" Id="settings-graph-max-node-limit" Error="@ErrorFor("GraphMaxNodeLimit")" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" />
                 </div>
             </Section>
-            <Section Title="@L["PrivacyRetention"]" ErrorCount="@ErrorCountFor("UsageRetentionDays", "AuditRetentionDays", "DiagnosticsRetentionDays", "TokenAnalyticsRawRetentionDays")">
+            <Section Title="@L["PrivacyRetention"]" ErrorCount="@ErrorCountFor("UsageRetentionDays", "AuditRetentionDays", "DiagnosticsRetentionDays", "TokenAnalyticsRawRetentionDays")"
+                     data-testid="settings-privacy-retention" data-ui-id="admin.settings.privacy-retention">
+                @* What this section covers (records kept on this server) and what it does not (the anonymous usage statistics). *@
+                <PrivacyScopeNotice />
                 <Checkbox Switch="true" @bind-Value="settings.RecordQueryText" Label="@L["RecordQueryText"]" Description="@L["RecordQueryTextHint"]" Id="settings-record-query-text" />
-                <div class="ci-form-grid" style="--ci-min:150px">
-                    <NumberField TValue="int" @bind-Value="settings.UsageRetentionDays" Id="settings-usage-retention-days" Error="@ErrorFor("UsageRetentionDays")" Label="@L["UsageRetentionDays"]" Min="1" Max="3650" />
-                    <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" HelperText="@L["AuditRetentionHint"]" Min="0" Max="3650" />
-                    <NumberField TValue="int" @bind-Value="settings.DiagnosticsRetentionDays" Id="settings-diagnostics-retention-days" Error="@ErrorFor("DiagnosticsRetentionDays")" Label="@L["DiagnosticsRetentionDays"]" Min="1" Max="3650" />
+                <div class="ci-form-grid" style="--ci-min:200px">
+                    <NumberField TValue="int" @bind-Value="settings.UsageRetentionDays" Id="settings-usage-retention-days" Error="@ErrorFor("UsageRetentionDays")" Label="@L["UsageRetentionDays"]" HelperText="@L["UsageRetentionHint"]" Min="1" Max="3650"
+                                 data-ui-id="admin.settings.privacy-retention.usage-retention" />
+                    <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" HelperText="@L["AuditRetentionHint"]" Min="0" Max="3650"
+                                 data-ui-id="admin.settings.privacy-retention.audit-retention" />
+                    <NumberField TValue="int" @bind-Value="settings.DiagnosticsRetentionDays" Id="settings-diagnostics-retention-days" Error="@ErrorFor("DiagnosticsRetentionDays")" Label="@L["DiagnosticsRetentionDays"]" HelperText="@L["DiagnosticsRetentionHint"]" Min="1" Max="3650"
+                                 data-ui-id="admin.settings.privacy-retention.diagnostics-retention" />
                 </div>
                 @* Token analytics (free core, counts only): collection on by default; the raw records' retention (their daily totals stay). *@
                 <div class="ci-stack ci-stack-xs" data-testid="settings-token-analytics" data-ui-id="admin.settings.privacy-retention.token-analytics">
@@ -224,7 +230,7 @@
                     <div class="ci-cluster"><Button Href="/monitoring/tokens" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Layers" data-testid="settings-token-analytics-link">@L["TokenAnalyticsOpen"]</Button></div>
                 </div>
                 @* Usage statistics have their own page (the preview of the real report needs room); this is the entry point from Settings. *@
-                <div class="ci-stack ci-stack-xs" data-testid="settings-usage-statistics">
+                <div class="ci-stack ci-stack-xs" data-testid="settings-usage-statistics" data-ui-id="admin.settings.privacy-retention.usage-statistics">
                     <strong>@L["UsageStatsTitle"]</strong>
                     <span class="ci-help">@L["UsageStatsSettingsHint"]</span>
                     <div class="ci-cluster"><Button Href="/admin/usage-statistics" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Chart" data-testid="settings-usage-statistics-link">@L["UsageStatsOpen"]</Button></div>
