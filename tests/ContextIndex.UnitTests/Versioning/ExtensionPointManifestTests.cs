@@ -22,10 +22,14 @@ public sealed class ExtensionPointManifestTests
     {
         Assert.Equal(PluginApiRevisions.Current, PluginSdk.ApiMinorVersion);
         Assert.Equal(3, PluginApiRevisions.ExtensionPoints);
-        // 1.4 stays reserved for repository connectors (no capability has it); 1.5 is attachments, 1.6 (search reranker) the current revision.
+        // 1.4 stays reserved for repository connectors (no capability has it); 1.5 is attachments; 1.6 is one revision for the search reranker,
+        // the data store and the declared permissions, the current revision.
         Assert.Equal(5, PluginApiRevisions.Attachments);
         Assert.Equal(6, PluginApiRevisions.SearchReranker);
+        Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.DataStore);
+        Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.Permissions);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.Current);
+        Assert.True(PluginApiRevisions.Attachments < PluginApiRevisions.Permissions);
         Assert.True(PluginApiRevisions.RepositoryConnectors < PluginApiRevisions.Attachments);
         Assert.DoesNotContain(PluginCapabilities.Known, c => PluginCapabilities.RevisionOf(c) == PluginApiRevisions.RepositoryConnectors);
         foreach (var capability in new[] { PluginCapabilities.BinaryAnalyzer, PluginCapabilities.AttachmentText })

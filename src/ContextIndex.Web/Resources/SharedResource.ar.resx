@@ -7127,4 +7127,57 @@
   <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>لا يتوفر استرداد المبلغ لهذا الاشتراك.</value></data>
   <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>الشراء غير متاح.</value></data>
   <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>يُرخَّص {0} لكل جهاز ولكل مستخدم: أدخل عدد المستخدمين (من 1 إلى {1}).</value></data>
+  <data name="PluginPermissionsTitle" xml:space="preserve"><value>الأذونات</value></data>
+  <data name="PluginPermissionsHint" xml:space="preserve"><value>ما يطلب المكوّن الإضافي منك السماح به. لا يصل عميل HTTP الذي يوفره الخادم إلا إلى المضيفين المسموح بهم، ولا تُسلَّم بيانات الاعتماد إلا ما دامت مسموحًا بها، ويُسجَّل كل استخدام في سجل التدقيق. تظل المكوّنات الإضافية تعمل داخل ContextIndex: هذه طبقة موافقة وسياسة، وليست بيئة معزولة.</value></data>
+  <data name="PluginPermissionSummary_none" xml:space="preserve"><value>لا أذونات</value></data>
+  <data name="PluginPermissionSummary_granted" xml:space="preserve"><value>كلها مسموح بها</value></data>
+  <data name="PluginPermissionSummary_limited" xml:space="preserve"><value>محدود</value></data>
+  <data name="PluginPermissionSummary_pending" xml:space="preserve"><value>يلزم اتخاذ قرار</value></data>
+  <data name="PluginPermissionSummary_denied" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="PluginPermissionState_granted" xml:space="preserve"><value>مسموح به</value></data>
+  <data name="PluginPermissionState_denied" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="PluginPermissionState_pending" xml:space="preserve"><value>بانتظار القرار</value></data>
+  <data name="PluginPermissionKind_network" xml:space="preserve"><value>الشبكة</value></data>
+  <data name="PluginPermissionKind_credential" xml:space="preserve"><value>بيانات اعتماد</value></data>
+  <data name="PluginPermissionKind_capability" xml:space="preserve"><value>قدرة حساسة</value></data>
+  <data name="PluginPermissionOptional" xml:space="preserve"><value>اختياري</value></data>
+  <data name="PluginPermissionRequired" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="PluginPermissionScope" xml:space="preserve"><value>البروتوكولات والمنافذ:</value></data>
+  <data name="PluginPermissionDecidedBy" xml:space="preserve"><value>قرّره {0} في {1}</value></data>
+  <data name="PluginPermissionGrant" xml:space="preserve"><value>سماح</value></data>
+  <data name="PluginPermissionDeny" xml:space="preserve"><value>رفض</value></data>
+  <data name="PluginPermissionGrantNamed" xml:space="preserve"><value>السماح بـ {0}</value></data>
+  <data name="PluginPermissionDenyNamed" xml:space="preserve"><value>رفض {0}</value></data>
+  <data name="PluginPermissionDenyConfirm" xml:space="preserve"><value>هل تريد رفض {0}؟ رفض إذن مطلوب يُبقي المكوّن الإضافي معطَّلًا، ورفض إذن اختياري يحدّ من عمله.</value></data>
+  <data name="PluginPermissionChanged" xml:space="preserve"><value>حُدِّث الإذن.</value></data>
+  <data name="PluginCredentialSet" xml:space="preserve"><value>إدخال القيمة</value></data>
+  <data name="PluginCredentialReplace" xml:space="preserve"><value>استبدال القيمة</value></data>
+  <data name="PluginCredentialRemove" xml:space="preserve"><value>إزالة القيمة</value></data>
+  <data name="PluginCredentialSetNamed" xml:space="preserve"><value>إدخال قيمة {0}</value></data>
+  <data name="PluginCredentialRemoveNamed" xml:space="preserve"><value>إزالة قيمة {0}</value></data>
+  <data name="PluginCredentialStored" xml:space="preserve"><value>خزّن {0} القيمة في {1}</value></data>
+  <data name="PluginCredentialNotSet" xml:space="preserve"><value>لا توجد قيمة مخزَّنة</value></data>
+  <data name="PluginCredentialDialogTitle" xml:space="preserve"><value>بيانات الاعتماد {0}</value></data>
+  <data name="PluginCredentialDialogHint" xml:space="preserve"><value>تُشفَّر القيمة فورًا ولا تُعرض مرة أخرى ولا تُسجَّل في السجلات ولا في سجل التدقيق. لا يقرؤها المكوّن الإضافي إلا ما دامت بيانات الاعتماد هذه مسموحًا بها.</value></data>
+  <data name="PluginCredentialValueLabel" xml:space="preserve"><value>القيمة</value></data>
+  <data name="PluginCredentialSave" xml:space="preserve"><value>حفظ</value></data>
+  <data name="PluginCredentialSaved" xml:space="preserve"><value>خُزِّنت بيانات الاعتماد.</value></data>
+  <data name="PluginCredentialRemoveConfirm" xml:space="preserve"><value>هل تريد إزالة القيمة المخزَّنة لـ {0}؟</value></data>
+  <data name="PluginCredentialRemoved" xml:space="preserve"><value>أُزيلت بيانات الاعتماد.</value></data>
+  <data name="PluginApprovePermissionsTitle" xml:space="preserve"><value>الأذونات التي يطلبها المكوّن الإضافي</value></data>
+  <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>أزل التحديد عمّا لا تريد السماح به. رفض إذن مطلوب يُبقي المكوّن الإضافي معطَّلًا، ورفض إذن اختياري يحدّ من عمله. يمكنك تغيير كل قرار لاحقًا في بطاقة المكوّن الإضافي.</value></data>
+  <data name="PluginState_permissions-pending" xml:space="preserve"><value>يلزم البتّ في الأذونات</value></data>
+  <data name="PluginState_permissions-denied" xml:space="preserve"><value>معطَّل (رُفض إذن)</value></data>
+  <data name="PluginPermissionEndpoint" xml:space="preserve"><value>نقطة اتصال</value></data>
+  <data name="PluginEndpointAddress" xml:space="preserve"><value>العنوان:</value></data>
+  <data name="PluginEndpointNoAddress" xml:space="preserve"><value>لم يُدخَل عنوان بعد</value></data>
+  <data name="PluginEndpointChange" xml:space="preserve"><value>تغيير العنوان</value></data>
+  <data name="PluginEndpointChangeNamed" xml:space="preserve"><value>تغيير عنوان {0}</value></data>
+  <data name="PluginEndpointDialogTitle" xml:space="preserve"><value>عنوان {0}</value></data>
+  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>يتصل المكوّن الإضافي بخادم تختاره أنت. لا يصل عميل HTTP الخاص به إلا إلى البروتوكول والمضيف والمنفذ المحددة في هذا العنوان بالضبط. أدخل أسماء المستخدمين وكلمات المرور والمفاتيح بوصفها بيانات اعتماد، لا ضمن العنوان.</value></data>
+  <data name="PluginEndpointAddressLabel" xml:space="preserve"><value>العنوان</value></data>
+  <data name="PluginEndpointAddressFor" xml:space="preserve"><value>عنوان {0}</value></data>
+  <data name="PluginEndpointAllowed" xml:space="preserve"><value>المسموح به: {0}</value></data>
+  <data name="PluginEndpointExample" xml:space="preserve"><value>مثال: {0} (المسموح به: {1})</value></data>
+  <data name="PluginEndpointSave" xml:space="preserve"><value>السماح لهذا العنوان</value></data>
 </root>

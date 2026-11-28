@@ -7127,4 +7127,57 @@
   <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>Bu abonelik için iade kullanılamıyor.</value></data>
   <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>Satın alma kullanılamıyor.</value></data>
   <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>{0} cihaz başına ve kullanıcı başına lisanslanır: kullanıcı sayısını girin (1-{1}).</value></data>
+  <data name="PluginPermissionsTitle" xml:space="preserve"><value>İzinler</value></data>
+  <data name="PluginPermissionsHint" xml:space="preserve"><value>Eklentinin izin vermenizi istediği şeyler. Sunucunun HTTP istemcisi yalnızca izin verilen ana bilgisayarlara ulaşır, kimlik bilgileri yalnızca izin verildiği sürece verilir ve her kullanım denetim günlüğüne kaydedilir. Eklentiler yine de ContextIndex içinde çalışır: bu bir onay ve politika katmanıdır, korumalı alan değildir.</value></data>
+  <data name="PluginPermissionSummary_none" xml:space="preserve"><value>İzin yok</value></data>
+  <data name="PluginPermissionSummary_granted" xml:space="preserve"><value>Tümüne izin verildi</value></data>
+  <data name="PluginPermissionSummary_limited" xml:space="preserve"><value>Sınırlı</value></data>
+  <data name="PluginPermissionSummary_pending" xml:space="preserve"><value>Karar gerekli</value></data>
+  <data name="PluginPermissionSummary_denied" xml:space="preserve"><value>Reddedildi</value></data>
+  <data name="PluginPermissionState_granted" xml:space="preserve"><value>İzin verildi</value></data>
+  <data name="PluginPermissionState_denied" xml:space="preserve"><value>Reddedildi</value></data>
+  <data name="PluginPermissionState_pending" xml:space="preserve"><value>Bekliyor</value></data>
+  <data name="PluginPermissionKind_network" xml:space="preserve"><value>Ağ</value></data>
+  <data name="PluginPermissionKind_credential" xml:space="preserve"><value>Kimlik bilgisi</value></data>
+  <data name="PluginPermissionKind_capability" xml:space="preserve"><value>Yetenek</value></data>
+  <data name="PluginPermissionOptional" xml:space="preserve"><value>İsteğe bağlı</value></data>
+  <data name="PluginPermissionRequired" xml:space="preserve"><value>Gerekli</value></data>
+  <data name="PluginPermissionScope" xml:space="preserve"><value>Şemalar ve bağlantı noktaları:</value></data>
+  <data name="PluginPermissionDecidedBy" xml:space="preserve"><value>{0} tarafından {1} tarihinde karar verildi</value></data>
+  <data name="PluginPermissionGrant" xml:space="preserve"><value>İzin ver</value></data>
+  <data name="PluginPermissionDeny" xml:space="preserve"><value>Reddet</value></data>
+  <data name="PluginPermissionGrantNamed" xml:space="preserve"><value>{0} için izin ver</value></data>
+  <data name="PluginPermissionDenyNamed" xml:space="preserve"><value>{0} reddet</value></data>
+  <data name="PluginPermissionDenyConfirm" xml:space="preserve"><value>{0} reddedilsin mi? Reddedilen gerekli bir izin eklentiyi devre dışı bırakır; reddedilen isteğe bağlı bir izin onu sınırlar.</value></data>
+  <data name="PluginPermissionChanged" xml:space="preserve"><value>İzin güncellendi.</value></data>
+  <data name="PluginCredentialSet" xml:space="preserve"><value>Değer gir</value></data>
+  <data name="PluginCredentialReplace" xml:space="preserve"><value>Değeri değiştir</value></data>
+  <data name="PluginCredentialRemove" xml:space="preserve"><value>Değeri kaldır</value></data>
+  <data name="PluginCredentialSetNamed" xml:space="preserve"><value>{0} değerini gir</value></data>
+  <data name="PluginCredentialRemoveNamed" xml:space="preserve"><value>{0} değerini kaldır</value></data>
+  <data name="PluginCredentialStored" xml:space="preserve"><value>Değer {0} tarafından {1} tarihinde kaydedildi</value></data>
+  <data name="PluginCredentialNotSet" xml:space="preserve"><value>Kayıtlı değer yok</value></data>
+  <data name="PluginCredentialDialogTitle" xml:space="preserve"><value>Kimlik bilgisi {0}</value></data>
+  <data name="PluginCredentialDialogHint" xml:space="preserve"><value>Değer hemen şifrelenir; bir daha asla gösterilmez, günlüğe yazılmaz veya denetim günlüğüne kaydedilmez. Eklenti onu yalnızca bu kimlik bilgisine izin verildiği sürece okur.</value></data>
+  <data name="PluginCredentialValueLabel" xml:space="preserve"><value>Değer</value></data>
+  <data name="PluginCredentialSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="PluginCredentialSaved" xml:space="preserve"><value>Kimlik bilgisi kaydedildi.</value></data>
+  <data name="PluginCredentialRemoveConfirm" xml:space="preserve"><value>{0} için kayıtlı değer kaldırılsın mı?</value></data>
+  <data name="PluginCredentialRemoved" xml:space="preserve"><value>Kimlik bilgisi kaldırıldı.</value></data>
+  <data name="PluginApprovePermissionsTitle" xml:space="preserve"><value>Eklentinin istediği izinler</value></data>
+  <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>İzin vermek istemediklerinizin işaretini kaldırın. Gerekli bir izni reddetmek eklentiyi devre dışı bırakır; isteğe bağlı bir izni reddetmek onu sınırlar. Her kararı daha sonra eklenti kartında değiştirebilirsiniz.</value></data>
+  <data name="PluginState_permissions-pending" xml:space="preserve"><value>İzin gerekli</value></data>
+  <data name="PluginState_permissions-denied" xml:space="preserve"><value>Devre dışı (izin reddedildi)</value></data>
+  <data name="PluginPermissionEndpoint" xml:space="preserve"><value>Uç nokta</value></data>
+  <data name="PluginEndpointAddress" xml:space="preserve"><value>Adres:</value></data>
+  <data name="PluginEndpointNoAddress" xml:space="preserve"><value>Henüz adres girilmedi</value></data>
+  <data name="PluginEndpointChange" xml:space="preserve"><value>Adresi değiştir</value></data>
+  <data name="PluginEndpointChangeNamed" xml:space="preserve"><value>{0} adresini değiştir</value></data>
+  <data name="PluginEndpointDialogTitle" xml:space="preserve"><value>{0} adresi</value></data>
+  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>Eklenti, sizin seçtiğiniz bir sunucuya bağlanır. HTTP istemcisi tam olarak bu adresin şemasına, ana bilgisayarına ve bağlantı noktasına ulaşır. Kullanıcı adlarını, parolaları ve anahtarları adrese değil, kimlik bilgisi olarak girin.</value></data>
+  <data name="PluginEndpointAddressLabel" xml:space="preserve"><value>Adres</value></data>
+  <data name="PluginEndpointAddressFor" xml:space="preserve"><value>{0} adresi</value></data>
+  <data name="PluginEndpointAllowed" xml:space="preserve"><value>İzin verilen: {0}</value></data>
+  <data name="PluginEndpointExample" xml:space="preserve"><value>Örneğin {0} (izin verilen: {1})</value></data>
+  <data name="PluginEndpointSave" xml:space="preserve"><value>Bu adres için izin ver</value></data>
 </root>

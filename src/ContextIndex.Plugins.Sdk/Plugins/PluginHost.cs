@@ -53,6 +53,33 @@ public interface IPluginHost
     /// every few seconds. Replaces an earlier registration.
     /// </summary>
     void SetLicenseCheck(Func<CancellationToken, Task<PluginLicenseStatus>> check);
+
+    /// <summary>
+    /// The plugin's declared permissions with the administrator's current decisions (plugin API 1.6), or null on older hosts. Decisions can
+    /// change while the plugin runs: check them when the work starts, not once in <c>Register</c>.
+    /// </summary>
+    IPluginPermissions? Permissions => null;
+
+    /// <summary>
+    /// An HTTP client that only reaches the hosts, schemes and ports the manifest declares and the administrator approved (plugin API 1.6).
+    /// Other requests, also redirects to other hosts, throw <see cref="PluginPermissionDeniedException"/>. Redirects are followed by the host
+    /// (at most 5, each one checked; the <c>Authorization</c> and <c>Cookie</c> headers are dropped when the scheme, host or port changes). Requests are audited per host
+    /// (rate-limited). Dispose the client when done; the connections are shared. Hosts before plugin API 1.6 throw <see cref="NotSupportedException"/>.
+    /// </summary>
+    HttpClient CreateHttpClient() =>
+        throw new NotSupportedException("This ContextIndex version does not offer plugin network access (plugin API 1.6 or later is needed).");
+
+    /// <summary>The credentials the administrator entered for this plugin (plugin API 1.6), or null on older hosts.</summary>
+    IPluginCredentials? Credentials => null;
+
+    /// <summary>
+    /// Records that the plugin used a declared sensitive capability (<see cref="PluginSensitiveCapabilities"/>, plugin API 1.6) for the audit
+    /// log (rate-limited). Throws <see cref="PluginPermissionDeniedException"/> when the capability is not declared or not granted; call it
+    /// before the use. <paramref name="detail"/> is a short description without secrets (for example the program started).
+    /// </summary>
+    void ReportCapabilityUse(string capability, string? detail = null)
+    {
+    }
 }
 
 /// <summary>

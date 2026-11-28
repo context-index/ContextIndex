@@ -1,3 +1,4 @@
+using ContextIndex.Core.Plugins;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Indexing;
@@ -28,6 +29,10 @@ public static class PluginStatuses
     public const string RequiresRestart = "requires-restart";
     /// <summary>A new version of an active plugin is installed: the active version keeps running until the new one is approved.</summary>
     public const string UpdateAvailable = "update-available";
+    /// <summary>Approved, but a permission the plugin needs is not decided yet (plugin API 1.6): it is not loaded.</summary>
+    public const string PermissionsPending = "permissions-pending";
+    /// <summary>Approved, but an administrator denied a permission the plugin needs: it stays disabled.</summary>
+    public const string PermissionsDenied = "permissions-denied";
 }
 
 public sealed record PluginDependencyInfo(string Path, string Sha256, long SizeBytes, bool Approved);
@@ -73,7 +78,9 @@ public sealed record PluginInfo(
     PluginPackageVerificationInfo? Verification = null,
     PluginLicenseInfo? License = null,
     string? ActiveVersion = null,
-    string? Publisher = null);
+    string? Publisher = null,
+    string? PermissionSummary = null,
+    IReadOnlyList<PluginPermissionInfo>? Permissions = null);
 
 public sealed record PluginOverview(
     bool LoadingEnabled,
@@ -88,7 +95,12 @@ public sealed record PluginOverview(
     IReadOnlyList<PluginUnloadInfo>? PendingUnloads = null);
 
 /// <summary>Approve one discovered plugin. The hashes and the plugin id must match what the administrator reviewed.</summary>
-public sealed record ApprovePluginRequest(string Path, string Sha256, string ManifestSha256, string ConfirmPluginId, string? Note);
+/// <param name="Permissions">
+/// Decisions on the permissions the manifest declares (plugin API 1.6). Every permission that is still pending must be decided; earlier
+/// decisions of the same plugin carry over and can be changed here. A denied required permission keeps the plugin disabled.
+/// </param>
+public sealed record ApprovePluginRequest(string Path, string Sha256, string ManifestSha256, string ConfirmPluginId, string? Note,
+    IReadOnlyList<PluginPermissionDecision>? Permissions = null);
 
 public sealed record PluginActionResult(string Outcome, string Message, PluginInfo? Plugin, bool ReindexRecommended);
 
@@ -168,6 +180,23 @@ public sealed partial class PluginAdministrationService(
                 throw new InvalidOperationException("Only plugins signed by a trusted publisher can be approved (ContextIndex:Plugins:Signing:RequireTrustedSignature). " +
                     (verification?.Detail ?? "The plugin folder has no package signature."));
 
+            // Declared permissions (plugin API 1.6): the administrator decides every pending one together with the files.
+            var declaredPermissions = ManifestOf(package)?.Permissions is { IsEmpty: false } declared ? declared : null;
+            var decisions = request.Permissions ?? [];
+            if (declaredPermissions is null && decisions.Count > 0)
+                throw ValidationException.For("permissions", "The plugin declares no permissions.");
+            IReadOnlyList<PlannedDecision> permissionPlan = [];
+            if (declaredPermissions is not null)
+            {
+                await runtime.Grants.ReloadAsync(db, DateTimeOffset.UtcNow, cancellationToken);
+                var undecided = PluginPermissionEvaluator.Evaluate(declaredPermissions, runtime.Grants.For(package.Manifest!.Id!)).Items
+                    .Where(i => i.State == PluginPermissionStates.Pending && decisions.All(d => d.Id != i.Id)).Select(i => i.Id).ToList();
+                if (undecided.Count > 0)
+                    throw ValidationException.For("permissions", $"Grant or deny every permission the plugin asks for: {string.Join(", ", undecided.Take(10))}.");
+                // Validated before anything is stored: a wrong decision refuses the whole approval.
+                permissionPlan = await PlanDecisionsAsync(package.Manifest.Id!, declaredPermissions, decisions, cancellationToken);
+            }
+
             // A new approval supersedes earlier approvals of the same file (changed assembly or dependencies) and of earlier versions
             // of the same plugin (an update).
             var now = DateTimeOffset.UtcNow;
@@ -204,6 +233,7 @@ public sealed partial class PluginAdministrationService(
                     (verification.Fingerprint is null ? "" : $" ({verification.Fingerprint})")) +
                 (superseded.Count > 0 ? $"; superseded {superseded.Count} earlier approval(s)" : "") +
                 (approval.Note is null ? "" : "; note: " + approval.Note), cancellationToken);
+            await ApplyDecisionsAsync(scope, package.Manifest?.Id ?? package.ExpectedPluginId, package.Manifest?.Version, permissionPlan, "; with the approval", cancellationToken);
 
             // Earlier versions that are still loaded lost their approval. Analyzer plugins are replaced atomically by the new version
             // (runs in progress finish with the old one); plugins contributing services are deactivated (they stay until a restart).
@@ -229,9 +259,10 @@ public sealed partial class PluginAdministrationService(
             evaluation = runtime.Evaluate(package, approvals);
             var activation = runtime.Activate(package, evaluation.ApprovedDependencyHashes, replacing);
             await AuditActivationAsync(scope, package, activation, cancellationToken);
-            if (activation.Outcome == PluginActivationOutcome.Failed && replacing.Count > 0)
+            if (activation.Outcome is PluginActivationOutcome.Failed or PluginActivationOutcome.PermissionsRequired && replacing.Count > 0)
             {
-                // A failed update leaves the running version in place: restore its approval and withdraw the new one.
+                // A failed update (or one whose permissions were denied) leaves the running version in place: restore its approval and
+                // withdraw the new one.
                 var restore = superseded.Where(o => replacing.Contains(o.Sha256)).ToList();
                 foreach (var old in restore)
                 {
@@ -400,6 +431,7 @@ public sealed partial class PluginAdministrationService(
     private async Task<PluginOverview> BuildOverviewAsync(PluginScan scan, CancellationToken cancellationToken)
     {
         var approvals = await ApprovalsAsync(cancellationToken);
+        await runtime.Grants.ReloadAsync(db, DateTimeOffset.UtcNow, cancellationToken);
         var lookup = await trust.LookupAsync(cancellationToken);
         var pluginIds = scan.Packages.Select(p => p.Manifest?.Id ?? p.ExpectedPluginId).Concat(runtime.Describe().Select(r => r.PluginId).OfType<string>());
         var licenseInfos = await licenses.GetAllAsync(pluginIds, cancellationToken);
@@ -436,7 +468,7 @@ public sealed partial class PluginAdministrationService(
         {
             logger.LogWarning(ex, "The installation id could not be read");
         }
-        return new PluginOverview(runtime.Options.Enabled, runtime.PluginsDirectory, runtime.ConfigurationApprovals.Count, plugins, approvalInfos,
+        return new PluginOverview(runtime.Options.Enabled, runtime.PluginsDirectory, runtime.ConfigurationApprovals.Count, await WithPermissionsAsync(plugins, scan, cancellationToken), approvalInfos,
             scan.Warnings.Concat(trust.ConfigurationWarnings()).ToList(), instanceId, await trust.GetPolicyAsync(cancellationToken),
             await trust.ListAsync(cancellationToken), runtime.PendingUnloads(collect: true));
     }
@@ -504,6 +536,13 @@ public sealed partial class PluginAdministrationService(
                 _ => (PluginStatuses.NotApproved, (string?)null),
             };
         }
+        else if (runtime.EvaluatePermissions(package) is { Loadable: false } permissions && state is not { State: PluginRuntimeState.Active })
+        {
+            var missing = string.Join(", ", permissions.Items.Where(i => !i.Optional && !i.IsGranted).Select(i => i.Id).Take(10));
+            (status, detail) = permissions.Summary == PluginPermissionSummaries.Denied
+                ? (PluginStatuses.PermissionsDenied, $"Approved, but a permission the plugin needs was denied ({missing}): it stays disabled until you grant it.")
+                : (PluginStatuses.PermissionsPending, $"Approved, but the plugin is not loaded until you decide on the permissions it asks for ({missing}).");
+        }
         else
         {
             (status, detail) = state switch
@@ -532,7 +571,23 @@ public sealed partial class PluginAdministrationService(
             CanApprove: runtime.Options.Enabled && !evaluation.IsApproved,
             CanRevoke: approvals.Any(x => x.IsActive && x.Sha256 == package.Sha256),
             ActiveVersion: RunningOtherVersion(package)?.Version ?? (state is { State: PluginRuntimeState.Active } ? state.Version : null),
-            Publisher: package.Manifest?.Publisher?.Name);
+            Publisher: package.Manifest?.Publisher?.Name,
+            PermissionSummary: ManifestOf(package) is null ? null : runtime.EvaluatePermissions(package).Summary);
+    }
+
+    /// <summary>The permission details of the packages (declarations, decisions, whether credentials are set; never their values).</summary>
+    private async Task<IReadOnlyList<PluginInfo>> WithPermissionsAsync(IReadOnlyList<PluginInfo> plugins, PluginScan scan, CancellationToken cancellationToken)
+    {
+        if (!scan.Packages.Any(p => ManifestOf(p)?.Permissions is { IsEmpty: false })) return plugins;
+        var rows = await db.PluginPermissionGrants.AsNoTracking().ToListAsync(cancellationToken);
+        var credentials = await db.PluginCredentials.AsNoTracking().Select(c => new { c.PluginId, c.Name, c.UpdatedBy, c.UpdatedAt }).ToListAsync(cancellationToken);
+        return plugins.Select(info =>
+        {
+            var package = scan.Packages.FirstOrDefault(p => p.Sha256 == info.Sha256 && p.RelativePath == info.Path);
+            if (package is null || ManifestOf(package) is not { } manifest) return info;
+            var stored = credentials.Where(c => c.PluginId == manifest.Id).ToDictionary(c => c.Name, c => (c.UpdatedBy, c.UpdatedAt), StringComparer.Ordinal);
+            return info with { Permissions = PackagePermissions(package, rows, stored) };
+        }).ToList();
     }
 
     /// <summary>
@@ -614,6 +669,7 @@ public sealed partial class PluginAdministrationService(
         PluginActivationOutcome.Failed => "failed",
         PluginActivationOutcome.Deactivated => "deactivated",
         PluginActivationOutcome.DeactivationRequiresRestart => "restart-required",
+        PluginActivationOutcome.PermissionsRequired => "permissions-required",
         _ => "not-loaded",
     };
 

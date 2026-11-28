@@ -74,7 +74,8 @@ public static class DependencyInjection
         // become services. Analyzer plugins can also be (de)activated later at runtime (Administration → Plugins).
         var plugins = new PluginRuntime(options.Plugins, options.Plugins.ResolveDirectory(paths), Path.Combine(paths.DataDirectory, "plugin-native"),
             startupLogger ?? NullLogger.Instance);
-        plugins.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, startupLogger ?? NullLogger.Instance));
+        plugins.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, startupLogger ?? NullLogger.Instance),
+            () => PluginApprovalBootstrap.ReadPermissionGrants(module, database, paths, startupLogger ?? NullLogger.Instance));
 
         services.AddSingleton(options);
         services.AddSingleton(options.Plugins);
@@ -132,6 +133,7 @@ public static class DependencyInjection
         services.AddSingleton<Plugins.Data.PluginDataService>();
         services.AddScoped<ContextIndex.Modules.Projects.IProjectDeletionParticipant, Plugins.Data.PluginDataProjectCleanup>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<Plugins.Data.PluginDataRetentionService>();
+        services.AddScoped<PluginCredentialService>();
         // Generic extension points of plugin API 1.3: selections, licence gate and the core defaults.
         services.AddContextIndexExtensionPoints(host);
         if (host == ContextIndexHostKind.Web) services.AddHostedService<PluginAuditFlushService>();

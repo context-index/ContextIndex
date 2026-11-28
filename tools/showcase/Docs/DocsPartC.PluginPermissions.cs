@@ -1,0 +1,107 @@
+using Microsoft.Playwright;
+
+namespace ContextIndex.Showcase.Docs;
+
+// Plugins: declared permissions (plugin API 1.6) on a host of their own.
+public sealed partial class DocsPartC
+{
+    /// <summary>
+    /// The manifest of the stand-in plugin: a vector search plugin that talks to a self-hosted Qdrant server (a network endpoint whose address
+    /// the administrator enters), checks for updates on a fixed host, takes an optional API key and may start a local Qdrant.
+    /// </summary>
+    private const string PermissionsStandInManifest = """
+        {
+          "schemaVersion": 1, "id": "example.search-connector", "name": "Search service connector (example)", "version": "1.0.0",
+          "description": "Stores and searches the vectors of the indexed projects in a Qdrant server.",
+          "publisher": { "name": "Example Ltd" }, "license": "MIT",
+          "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" }, "capabilities": [ "content-analyzer" ],
+          "activation": { "requiresRestart": false },
+          "permissions": {
+            "network": [
+              { "endpoint": "qdrant", "displayName": "Qdrant server", "exampleAddress": "http://localhost:6333", "schemes": [ "http", "https" ],
+                "purpose": "Stores and searches the vectors." },
+              { "host": "api.github.com", "purpose": "Checks for new releases of the plugin.", "optional": true }
+            ],
+            "credentials": [ { "name": "qdrant-api-key", "displayName": "Qdrant API key", "purpose": "Sent as the api-key header.", "optional": true } ],
+            "capabilities": [ { "name": "process.start", "purpose": "Starts a local Qdrant server when none is running.", "optional": true } ]
+          }
+        }
+        """;
+
+    /// <summary>
+    /// The permission panel of a plugin card, the address dialog of a network endpoint and the permissions of the approval dialog, on a
+    /// short-lived host with plugin loading enabled and a stand-in plugin folder (the built sample assembly with the manifest above; the
+    /// plugin is never approved or loaded). Call it after the part's own host has stopped, like <see cref="CaptureCentralAsync"/>.
+    /// </summary>
+    public async Task CapturePluginPermissionsAsync(IBrowser browser)
+    {
+        var bin = Path.Combine(options.RepositoryRoot, "samples", "ContextIndex.Samples.ProtoAnalyzer", "bin");
+        var assembly = Directory.Exists(bin)
+            ? Directory.EnumerateFiles(bin, "ContextIndex.Samples.ProtoAnalyzer.dll", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault()
+            : null;
+        if (assembly is null)
+        {
+            log("    plugin permissions: the sample plugin is not built (dotnet build samples/ContextIndex.Samples.ProtoAnalyzer); skipped");
+            return;
+        }
+        var data = Path.Combine(options.WorkDirectory, "data-plugin-permissions");
+        if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
+        var folder = Path.Combine(data, "plugins", "qdrant");
+        Directory.CreateDirectory(folder);
+        File.Copy(assembly, Path.Combine(folder, "Example.SearchConnector.dll"));
+        await File.WriteAllTextAsync(Path.Combine(folder, "contextindex-plugin.json"), PermissionsStandInManifest);
+        log("Plugin permissions (fresh data directory data-plugin-permissions, stand-in plugin folder)");
+        await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, DocsResourceProbe.Register, new Dictionary<string, string>
+        {
+            ["ContextIndex:Plugins:Enabled"] = "true",
+            ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
+            ["ContextIndex:RateLimiting:AuthPermitLimit"] = "1000",
+        });
+        await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, null);
+        var state = await AdminCentralSignInAsync(browser, target);
+        const string endpoint = "[data-testid=plugin-permission][data-permission-id='network:@qdrant']";
+        const string endpointDialog = "dialog:has([data-ui-id='admin.plugins.assemblies.card.permissions.endpoint-dialog'])";
+        const string approveDialog = "dialog:has([data-testid=plugin-approve-dialog])";
+        foreach (var variant in DocsVariant.All)
+        {
+            await using var context = await AdminCentralContextAsync(browser, target, variant, state);
+            var page = await context.NewPageAsync();
+            await GotoAsync(page, "/admin/plugins");
+            await page.Locator("[data-testid=plugin-permissions]").WaitForAsync(new() { Timeout = 60_000 });
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "plugins/permissions", "[data-testid=plugin-permissions]", new Regions
+            {
+                { "summary", "[data-testid=plugin-permissions-summary]" },
+                { "endpoint", endpoint },
+                { "host", "[data-testid=plugin-permission][data-permission-id='network:api.github.com']" },
+                { "credential", "[data-testid=plugin-permission][data-permission-id='credential:qdrant-api-key']" },
+                { "capability", "[data-testid=plugin-permission][data-permission-id='capability:process.start']" },
+            }, pad: PanelPad);
+
+            // Granting the endpoint asks for the address of the Qdrant server.
+            await page.Locator($"{endpoint} [data-testid=plugin-permission-grant]").ClickAsync();
+            await page.Locator("[data-testid=plugin-endpoint-address-input]").FillAsync("http://qdrant.internal:6333");
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/permission-endpoint", endpointDialog, new Regions
+            {
+                { "hint", $"{endpointDialog} .ci-dialog-body p.ci-small" },
+                { "address", $"{endpointDialog} .ci-field:has([data-testid=plugin-endpoint-address-input])" },
+                { "grant", "[data-testid=plugin-endpoint-save]" },
+            });
+            await page.Locator($"{endpointDialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
+
+            // The approval dialog lists what the plugin asks for, with the endpoint's address.
+            await page.Locator("[data-testid=plugin-approve]").First.ClickAsync();
+            await page.Locator("[data-testid=plugin-approve-permissions]").WaitForAsync();
+            await page.Locator("[data-testid=plugin-approve-endpoint-address]").FillAsync("http://qdrant.internal:6333");
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/approve-permissions", approveDialog, new Regions
+            {
+                { "permissions", "[data-testid=plugin-approve-permissions]" },
+                { "endpoint", ".ci-field:has([data-testid=plugin-approve-endpoint-address])" },
+                { "confirm", "[data-testid=plugin-approve-confirm]" },
+            });
+            await page.Locator($"{approveDialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
+        }
+    }
+}

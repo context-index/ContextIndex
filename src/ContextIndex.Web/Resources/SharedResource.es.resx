@@ -7127,4 +7127,57 @@
   <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>No hay ningún reembolso disponible para esta suscripción.</value></data>
   <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>Las compras no están disponibles.</value></data>
   <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>{0} se licencia por dispositivo y por usuario: introduzca el número de usuarios (1-{1}).</value></data>
+  <data name="PluginPermissionsTitle" xml:space="preserve"><value>Permisos</value></data>
+  <data name="PluginPermissionsHint" xml:space="preserve"><value>Lo que el plugin te pide que permitas. El cliente HTTP del servidor solo llega a los hosts concedidos, las credenciales solo se entregan mientras están concedidas y cada uso queda auditado. Los plugins siguen ejecutándose dentro de ContextIndex: es una capa de aprobación y de políticas, no un entorno aislado.</value></data>
+  <data name="PluginPermissionSummary_none" xml:space="preserve"><value>Sin permisos</value></data>
+  <data name="PluginPermissionSummary_granted" xml:space="preserve"><value>Todos concedidos</value></data>
+  <data name="PluginPermissionSummary_limited" xml:space="preserve"><value>Limitado</value></data>
+  <data name="PluginPermissionSummary_pending" xml:space="preserve"><value>Decisión necesaria</value></data>
+  <data name="PluginPermissionSummary_denied" xml:space="preserve"><value>Denegado</value></data>
+  <data name="PluginPermissionState_granted" xml:space="preserve"><value>Concedido</value></data>
+  <data name="PluginPermissionState_denied" xml:space="preserve"><value>Denegado</value></data>
+  <data name="PluginPermissionState_pending" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="PluginPermissionKind_network" xml:space="preserve"><value>Red</value></data>
+  <data name="PluginPermissionKind_credential" xml:space="preserve"><value>Credencial</value></data>
+  <data name="PluginPermissionKind_capability" xml:space="preserve"><value>Capacidad</value></data>
+  <data name="PluginPermissionOptional" xml:space="preserve"><value>Opcional</value></data>
+  <data name="PluginPermissionRequired" xml:space="preserve"><value>Obligatorio</value></data>
+  <data name="PluginPermissionScope" xml:space="preserve"><value>Esquemas y puertos:</value></data>
+  <data name="PluginPermissionDecidedBy" xml:space="preserve"><value>Decidido por {0} el {1}</value></data>
+  <data name="PluginPermissionGrant" xml:space="preserve"><value>Conceder</value></data>
+  <data name="PluginPermissionDeny" xml:space="preserve"><value>Denegar</value></data>
+  <data name="PluginPermissionGrantNamed" xml:space="preserve"><value>Conceder {0}</value></data>
+  <data name="PluginPermissionDenyNamed" xml:space="preserve"><value>Denegar {0}</value></data>
+  <data name="PluginPermissionDenyConfirm" xml:space="preserve"><value>¿Denegar {0}? Un permiso obligatorio denegado mantiene el plugin desactivado; uno opcional denegado lo limita.</value></data>
+  <data name="PluginPermissionChanged" xml:space="preserve"><value>El permiso se actualizó.</value></data>
+  <data name="PluginCredentialSet" xml:space="preserve"><value>Introducir valor</value></data>
+  <data name="PluginCredentialReplace" xml:space="preserve"><value>Reemplazar valor</value></data>
+  <data name="PluginCredentialRemove" xml:space="preserve"><value>Quitar valor</value></data>
+  <data name="PluginCredentialSetNamed" xml:space="preserve"><value>Introducir el valor de {0}</value></data>
+  <data name="PluginCredentialRemoveNamed" xml:space="preserve"><value>Quitar el valor de {0}</value></data>
+  <data name="PluginCredentialStored" xml:space="preserve"><value>Valor guardado por {0} el {1}</value></data>
+  <data name="PluginCredentialNotSet" xml:space="preserve"><value>No hay ningún valor guardado</value></data>
+  <data name="PluginCredentialDialogTitle" xml:space="preserve"><value>Credencial {0}</value></data>
+  <data name="PluginCredentialDialogHint" xml:space="preserve"><value>El valor se cifra de inmediato y nunca se vuelve a mostrar, registrar ni escribir en el registro de auditoría. El plugin solo lo lee mientras esta credencial está concedida.</value></data>
+  <data name="PluginCredentialValueLabel" xml:space="preserve"><value>Valor</value></data>
+  <data name="PluginCredentialSave" xml:space="preserve"><value>Guardar</value></data>
+  <data name="PluginCredentialSaved" xml:space="preserve"><value>La credencial se guardó.</value></data>
+  <data name="PluginCredentialRemoveConfirm" xml:space="preserve"><value>¿Quitar el valor guardado de {0}?</value></data>
+  <data name="PluginCredentialRemoved" xml:space="preserve"><value>La credencial se quitó.</value></data>
+  <data name="PluginApprovePermissionsTitle" xml:space="preserve"><value>Permisos que solicita el plugin</value></data>
+  <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>Desmarca lo que no quieras permitir. Denegar un permiso obligatorio mantiene el plugin desactivado; denegar uno opcional lo limita. Puedes cambiar cada decisión más tarde en la tarjeta del plugin.</value></data>
+  <data name="PluginState_permissions-pending" xml:space="preserve"><value>Permisos necesarios</value></data>
+  <data name="PluginState_permissions-denied" xml:space="preserve"><value>Desactivado (permiso denegado)</value></data>
+  <data name="PluginPermissionEndpoint" xml:space="preserve"><value>Punto de conexión</value></data>
+  <data name="PluginEndpointAddress" xml:space="preserve"><value>Dirección:</value></data>
+  <data name="PluginEndpointNoAddress" xml:space="preserve"><value>Aún no se ha introducido ninguna dirección</value></data>
+  <data name="PluginEndpointChange" xml:space="preserve"><value>Cambiar dirección</value></data>
+  <data name="PluginEndpointChangeNamed" xml:space="preserve"><value>Cambiar la dirección de {0}</value></data>
+  <data name="PluginEndpointDialogTitle" xml:space="preserve"><value>Dirección de {0}</value></data>
+  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>El plugin se conecta a un servidor que eliges tú. Su cliente HTTP llega exactamente al esquema, al host y al puerto de esta dirección. Introduce los nombres de usuario, las contraseñas y las claves como credenciales, no en la dirección.</value></data>
+  <data name="PluginEndpointAddressLabel" xml:space="preserve"><value>Dirección</value></data>
+  <data name="PluginEndpointAddressFor" xml:space="preserve"><value>Dirección de {0}</value></data>
+  <data name="PluginEndpointAllowed" xml:space="preserve"><value>Permitido: {0}</value></data>
+  <data name="PluginEndpointExample" xml:space="preserve"><value>Por ejemplo {0} (permitido: {1})</value></data>
+  <data name="PluginEndpointSave" xml:space="preserve"><value>Conceder para esta dirección</value></data>
 </root>

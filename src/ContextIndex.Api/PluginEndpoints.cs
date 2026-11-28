@@ -78,6 +78,53 @@ public static class PluginEndpoints
             .WithSummary("Queue an indexing run for every project so files of new or removed plugin analyzers are re-analyzed.")
             .Produces<PluginReindexResult>(StatusCodes.Status202Accepted);
 
+        // Declared permissions (plugin API 1.6): list, grant or deny; credentials (encrypted, never returned).
+        plugins.MapGet("/permissions", async (HttpContext http, PluginAdministrationService service) =>
+                Results.Ok(await service.ListPermissionsAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The permissions every installed plugin declares (network hosts and endpoints, credentials, sensitive capabilities) with the decisions.")
+            .WithDescription("States: granted, denied, pending (not decided yet, or an update asks for more than was granted). Summary per plugin: none, granted, " +
+                             "limited (an optional permission is not granted), pending or denied (a required one; the plugin is not loaded). Credentials show only " +
+                             "whether a value is stored, never the value.")
+            .Produces<IReadOnlyList<PluginPermissionsInfo>>();
+
+        plugins.MapGet("/permissions/{pluginId}", async (HttpContext http, PluginAdministrationService service, string pluginId) =>
+                Results.Ok(await service.GetPermissionsAsync(await http.GetAccessScopeAsync(), pluginId, http.RequestAborted)))
+            .WithSummary("The declared permissions of one plugin with the decisions.")
+            .Produces<PluginPermissionsInfo>();
+
+        plugins.MapPut("/permissions/{pluginId}", async (HttpContext http, PluginAdministrationService service, string pluginId) =>
+                await ReadBoundedJsonAsync<DecidePluginPermissionsRequest>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await service.DecidePermissionsAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.permission.granted").Accepts<DecidePluginPermissionsRequest>("application/json")
+            .WithSummary("Grant or deny declared permissions of a plugin; the plugin is activated or deactivated when its required permissions change.")
+            .WithDescription("decisions: [{ id: 'network:api.github.com', granted: true }, { id: 'network:@qdrant', granted: true, address: 'http://qdrant.internal:6333' }]. " +
+                             "A network endpoint (network:@<name>) is granted for the address given: an absolute http or https URL without user name, password, " +
+                             "query or fragment. Every change is audited (plugin.permission.granted, plugin.permission.denied, old → new). Optional permissions " +
+                             "and endpoint addresses apply to the running plugin immediately.")
+            .Produces<PluginPermissionsResult>();
+
+        plugins.MapPut("/credentials/{pluginId}/{name}", async (HttpContext http, PluginCredentialService credentials, string pluginId, string name) =>
+                await ReadBoundedJsonAsync<SetPluginCredentialRequest>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await credentials.SetAsync(await http.GetAccessScopeAsync(), pluginId, name, request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.credential.set").Accepts<SetPluginCredentialRequest>("application/json")
+            .WithSummary("Enter or replace a credential the plugin declares; it is encrypted at once and never returned, logged or audited.")
+            .Produces<PluginCredentialInfo>();
+
+        plugins.MapDelete("/credentials/{pluginId}/{name}", async (HttpContext http, PluginCredentialService credentials, string pluginId, string name) =>
+            {
+                await credentials.RemoveAsync(await http.GetAccessScopeAsync(), pluginId, name, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .Audited("plugin.credential.removed").WithSummary("Remove a stored plugin credential.");
+
         var pluginOptions = app.ServiceProvider.GetRequiredService<Infrastructure.Configuration.PluginOptions>();
         var maxPackageBytes = Math.Clamp(pluginOptions.MaxPackageSizeMegabytes, 1, 512) * 1024L * 1024;
         plugins.MapPost("/packages", async (HttpContext http, PluginPackageInstaller installer, string? fileName, string? acceptFreeTerms) =>
