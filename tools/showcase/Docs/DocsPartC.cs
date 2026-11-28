@@ -121,17 +121,27 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             }
         }
         // Hosts of their own, one after the other: Central mode with single sign-on (the login page, the brand and system facts), the
-        // sign-in pages and second factors (a local instance opened as localhost, so passkeys are offered), and a notification e-mail.
+        // sign-in pages and second factors (a local instance opened as localhost, so passkeys are offered), a notification e-mail, and
+        // the ContextIndex Cloud section (the release switch on, a local fake cloud).
         foreach (var (area, capture) in new (string, Func<IBrowser, Task>)[]
                  {
                      ("central", CaptureCentralAsync), ("sign-in", CaptureSignInAsync), ("mail", CaptureEmailLayoutAsync),
-                     ("offline", CaptureLogEntryAsync),
+                     ("offline", CaptureLogEntryAsync), ("cloud", CaptureCloudAsync),
                  })
         {
             if (!Area(area) || Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is { } selected && !selected.Contains(area, StringComparison.Ordinal))
                 continue;
             try { await capture(browser); }
             catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail(area, ex); }
+            shots.Save();
+        }
+        // The paid side of the ContextIndex Cloud (purchase, subscriptions, refunds, downloads): a host of its own (DocsPartC.CloudCommerce.cs;
+        // CONTEXTINDEX_DOCS_AREAS=cloud-commerce runs only this host).
+        if (Area("cloud-commerce") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var onlyVariants
+            && (onlyVariants is null || onlyVariants.Contains("cloud-commerce", StringComparison.Ordinal)))
+        {
+            try { await CaptureCloudCommerceAsync(browser); }
+            catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail("cloud-commerce", ex); }
             shots.Save();
         }
         if (failures.Count > 0)
@@ -146,7 +156,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     /// <summary>
     /// CONTEXTINDEX_DOCS_AREAS=sign-in,observability limits a run to some areas (for work on their captures; the others keep their
     /// captures): the areas of the main host (user guide, monitoring, developers, administration, settings, observability; "main" for all
-    /// of them) and the hosts of their own (central, sign-in, mail, offline).
+    /// of them) and the hosts of their own (central, sign-in, mail, offline, cloud).
     /// </summary>
     private static bool Area(string area)
     {
