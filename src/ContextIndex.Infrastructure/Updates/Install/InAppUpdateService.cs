@@ -139,6 +139,10 @@ public sealed class InAppUpdateService(
         await AuditAsync(actor, actorId, "updates.install-started",
             $"{Installed.Version} → {release.Version} ({asset.Name}; strategy {readiness.Strategy}, restart {readiness.RestartMode}" +
             (request.ConfirmBackup ? "; PostgreSQL backup confirmed by the administrator" : "") + ")", true);
+        Count("updates.install.started");
+        Count("updates.install.strategy." + readiness.Strategy);
+        Count("updates.install.restart-mode." + readiness.RestartMode);
+        if (request.ConfirmBackup && readiness.BackupConfirmationRequired) Count("updates.install.backup-confirmed");
         _ = Task.Run(() => RunPrepareAsync(release, asset, environment.Layout!, request.ConfirmBackup && readiness.BackupConfirmationRequired, actor, actorId, cts.Token),
             CancellationToken.None);
         return Progress;
@@ -178,6 +182,7 @@ public sealed class InAppUpdateService(
         catch (OperationCanceledException)
         {
             await AuditAsync(actor, actorId, "updates.install-cancelled", $"{Installed.Version} → {release.Version}: cancelled while preparing", true);
+            Count("updates.install.cancelled");
             Set(InstallProgress.Idle(time.GetUtcNow()));
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or TimeoutException or HttpRequestException
@@ -309,6 +314,7 @@ public sealed class InAppUpdateService(
         if (journal is not { State: InstallStates.Prepared }) return false;
         DiscardPrepared(journal, "discarded by an administrator");
         await AuditAsync(actor, actorId, "updates.install-cancelled", $"{journal.FromVersion} → {journal.ToVersion}: the prepared version was discarded", true);
+        Count("updates.install.discarded");
         Set(InstallProgress.Idle(time.GetUtcNow()));
         return true;
     }
@@ -328,7 +334,7 @@ public sealed class InAppUpdateService(
         var journal = Journal.Read();
         if (journal is not { State: InstallStates.Prepared } || journal.FromVersion != Installed.Version || !Directory.Exists(journal.StagedRoot))
             throw new InvalidOperationException(ServiceMessages.UpdateInstallNotPrepared);
-        if (host is null) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.UpdateInstallNotPossible, "only the web host installs updates."));
+        if (host is null) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.UpdateInstallNotPossible, ServiceMessages.UpdateBlockNoRestartHost));
         var environment = await probe.ProbeAsync(null, cancellationToken);
         var readiness = InstallReadinessEvaluator.Evaluate(environment);
         if (!readiness.Possible)
@@ -390,6 +396,7 @@ public sealed class InAppUpdateService(
         }
         await AuditAsync(actor, actorId, "updates.restart-requested",
             $"{journal.FromVersion} → {journal.ToVersion}: restarting to install (strategy {journal.Strategy}, restart {readiness.RestartMode})", true);
+        Count("updates.install.restart-requested");
         exitManager = environment.ServiceManager;
         exitPending = true;
         host.RequestStop($"installing ContextIndex {journal.ToVersion}");
@@ -590,6 +597,7 @@ public sealed class InAppUpdateService(
                 await AuditAsync(actor, actorId, "updates.rolled-back",
                     $"{change}: rolled back to {journal.FromVersion}: {journal.Error}" + (journal.RestoredBackup is { } restored ? $"; database restored from {restored}" : ""), false);
                 Count("updates.install.rolled-back");
+                if (journal.RestoredBackup is not null) Count("updates.install.database-restored");
                 Notify(FailedNotificationKind, "warning", $"Installing ContextIndex {journal.ToVersion} failed and was rolled back: {journal.Error}");
                 break;
             case InstallStates.Failed when current == journal.FromVersion || current == journal.ToVersion:

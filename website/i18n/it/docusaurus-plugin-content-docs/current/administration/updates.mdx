@@ -238,6 +238,19 @@ ContextIndex verifica prima cosa è possibile e **non chiede mai da solo diritti
 ogni motivo con i relativi dettagli, i comandi che un amministratore può eseguire (<span class="ci-ui">Cosa può modificare un amministratore (ContextIndex non
 lo fa mai da solo)</span>) e i <span class="ci-ui">Comandi per un aggiornamento manuale</span> di questa piattaforma.
 
+<Screenshot
+  name="updates/install"
+  alt="Installare dall'applicazione su un server che non può installare da solo: i motivi con il rimedio e i comandi di un aggiornamento manuale"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. I motivi per cui questo server non può installare il rilascio da solo, ognuno con i dettagli e con ciò che un amministratore può cambiare.
+2. I comandi di un aggiornamento manuale di questa piattaforma, ognuno con un pulsante per copiarlo.
+
 | Motivo | Causa | Cosa fare |
 |---|---|---|
 | <span class="ci-ui">L'account di servizio non può scrivere accanto alla cartella del programma.</span> | L'account del server non può creare e rinominare cartelle nella cartella superiore dell'installazione. `ProtectSystem=strict` dell'unità systemd mantiene `/opt` in sola lettura, e in `C:\Program Files` possono scrivere solo gli amministratori. | Assegna all'account la sua cartella del programma: Linux `sudo chown -R contextindex: /opt/contextindex` e `ReadWritePaths=/opt/contextindex` in `systemctl edit contextindex`; Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Oppure mantieni la cartella in sola lettura e aggiorna manualmente. |
@@ -279,6 +292,19 @@ Un container non viene mai aggiornato sul posto, per scelta progettuale:
 Per questo la pagina mostra i comandi (scaricare il nuovo tag, ricreare il container) per Compose, Compose con PostgreSQL e `docker run`, e avverte:
 <span class="ci-ui">Non ricreare mai il container con un tag dell'immagine precedente dopo un aggiornamento: la versione precedente rifiuta un database
 aggiornato da quella più recente. Per tornare indietro, ripristinare innanzitutto il backup eseguito prima dell'aggiornamento.</span>
+
+<Screenshot
+  name="updates/container"
+  alt="La sezione di aggiornamento in un container: i comandi di Compose e l'avviso contro il ritorno a una versione precedente"
+  marks={[
+    {n: 1, region: 'compose'},
+    {n: 2, region: 'downgrade'},
+  ]}
+  pending
+/>
+
+1. I comandi per Compose (sotto seguono Compose con PostgreSQL e docker run), ognuno con un pulsante per copiarlo.
+2. L'avviso di non ricreare mai il container con un tag dell'immagine precedente.
 
 ### Messaggi {#installation-messages}
 

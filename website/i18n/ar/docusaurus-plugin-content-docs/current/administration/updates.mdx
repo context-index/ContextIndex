@@ -214,6 +214,19 @@ import Screenshot from '@site/src/components/Screenshot';
 سبب، والأوامر التي يمكن للمسؤول تشغيلها (<span class="ci-ui">ما يمكن للمسؤول تغييره (لا يفعل ContextIndex ذلك بنفسه أبدًا)</span>)،
 و<span class="ci-ui">أوامر الترقية اليدوية</span> لهذا النظام الأساسي.
 
+<Screenshot
+  name="updates/install"
+  alt="التثبيت من التطبيق على خادم لا يستطيع التثبيت بنفسه: الأسباب مع طريقة معالجتها، وأوامر الترقية اليدوية"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. أسباب عجز هذا الخادم عن تثبيت الإصدار بنفسه، ولكل سبب تفاصيله وما يمكن للمسؤول تغييره.
+2. أوامر الترقية اليدوية لهذا النظام الأساسي، ولكل أمر زر للنسخ.
+
 | السبب | المسبِّب | ما العمل |
 |---|---|---|
 | <span class="ci-ui">لا يستطيع حساب الخدمة الكتابة بجوار مجلد البرنامج.</span> | لا يستطيع حساب الخادم إنشاء مجلدات وإعادة تسميتها في المجلد الأصل للتثبيت. فالإعداد `ProtectSystem=strict` في وحدة systemd يُبقي `/opt` للقراءة فقط، ولا يقبل `C:\Program Files` الكتابة إلا من المسؤولين. | امنح الحساب مجلد برنامجه: في Linux `sudo chown -R contextindex: /opt/contextindex` و`ReadWritePaths=/opt/contextindex` في `systemctl edit contextindex`؛ وفي Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. أو أبقِ المجلد للقراءة فقط ونفّذ الترقية يدويًا. |
@@ -255,6 +268,19 @@ import Screenshot from '@site/src/components/Screenshot';
 لذا تعرض الصفحة الأوامر (سحب الوسم الجديد، وإعادة إنشاء الحاوية) لكلٍّ من Compose، وCompose مع PostgreSQL، و`docker run`، وتحذّر:
 <span class="ci-ui">لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث.
 للرجوع، استعد أولًا النسخة الاحتياطية المأخوذة قبل الترقية.</span>
+
+<Screenshot
+  name="updates/container"
+  alt="قسم الترقية داخل حاوية: أوامر Compose والتحذير من الرجوع إلى إصدار أقدم"
+  marks={[
+    {n: 1, region: 'compose'},
+    {n: 2, region: 'downgrade'},
+  ]}
+  pending
+/>
+
+1. أوامر Compose (وتليها أوامر Compose مع PostgreSQL وأمر docker run)، ولكل أمر زر للنسخ.
+2. التحذير من إعادة إنشاء الحاوية بوسم صورة أقدم في أي وقت.
 
 ### الرسائل {#installation-messages}
 

@@ -2445,6 +2445,17 @@
   <data name="Svc_UpdateInstallConfirmBackup" xml:space="preserve"><value>The management database is PostgreSQL: confirm that every PostgreSQL database was backed up (pg_dump -Fc) before the new version upgrades them.</value></data>
   <data name="Svc_UpdateInstallRunning" xml:space="preserve"><value>An update is already being installed.</value></data>
   <data name="Svc_UpdateInstallNotPrepared" xml:space="preserve"><value>No prepared update is waiting for the restart.</value></data>
+  <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed is false: update checks, downloads and installations are off.</value></data>
+  <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall is false: updates are installed by the operator (managed installation).</value></data>
+  <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>This instance runs from a container image. A container cannot replace its own image, and changed program files would be lost (and the application silently downgraded) the next time the container is recreated. Pull the new image tag and recreate the container.</value></data>
+  <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>This is a development build (built from source); it is not installed from a release archive.</value></data>
+  <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>The program does not run from an extracted release archive (a folder with web/, cli/ and VERSION), for example dotnet run, a .NET tool or a custom layout. Install the new version by hand.</value></data>
+  <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Only the web host installs updates (it stops and restarts itself).</value></data>
+  <data name="Svc_UpdateBlockNotWritable" xml:space="preserve"><value>The account '{0}' cannot create or rename folders in '{1}', so the new version cannot be put next to the running one. ContextIndex never asks for more rights by itself; grant them, or upgrade by hand.</value></data>
+  <data name="Svc_UpdateBlockRestartNotConfigured" xml:space="preserve"><value>The service {0} is not restarted by its service manager when the process ends with exit code 75, so it would stay stopped after the update.</value></data>
+  <data name="Svc_UpdateBlockHelperUnavailable" xml:space="preserve"><value>Windows PowerShell (powershell.exe) was not found. On Windows the files of a running program cannot be replaced; a PowerShell helper replaces them after the server process ended.</value></data>
+  <data name="Svc_UpdateBlockManualMigrations" xml:space="preserve"><value>ContextIndex:Database:Migrations:AutomaticUpgrade is Never: database upgrades are run by the operator (contextindex migrate), so the new version could refuse to start. Upgrade by hand.</value></data>
+  <data name="Svc_UpdateBlockDiskSpace" xml:space="preserve"><value>Not enough free disk space next to the installation ({0}): {1} MB needed, {2} MB available.</value></data>
   <!-- Architecture & graph explorer -->
   <data name="NavGraphExplorer" xml:space="preserve"><value>Architecture &amp; graph explorer</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>Explore files, architecture, knowledge and cross-project relationships as interactive graphs, built only from indexed, source-backed evidence.</value></data>

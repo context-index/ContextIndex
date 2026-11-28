@@ -245,6 +245,19 @@ ContextIndex comprueba primero lo que es posible y **nunca solicita más permiso
 sus detalles, los comandos que puede ejecutar un administrador (<span class="ci-ui">Lo que puede cambiar un administrador (ContextIndex nunca lo hace por
 sí mismo)</span>) y los <span class="ci-ui">Comandos para una actualización manual</span> de esta plataforma.
 
+<Screenshot
+  name="updates/install"
+  alt="Instalar desde la aplicación en un servidor que no puede instalar por sí mismo: los motivos con su solución y los comandos de una actualización manual"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. Los motivos por los que este servidor no puede instalar la versión por sí mismo, cada uno con sus detalles y lo que un administrador puede cambiar.
+2. Los comandos de una actualización manual de esta plataforma, cada uno con un botón para copiar.
+
 | Motivo | Causa | Qué hacer |
 |---|---|---|
 | <span class="ci-ui">La cuenta de servicio no puede escribir junto a la carpeta del programa.</span> | La cuenta del servidor no puede crear carpetas ni cambiarles el nombre en la carpeta principal de la instalación. `ProtectSystem=strict` de la unidad systemd mantiene `/opt` en solo lectura, y en `C:\Program Files` solo pueden escribir los administradores. | Conceda a la cuenta su carpeta del programa: en Linux, `sudo chown -R contextindex: /opt/contextindex` y `ReadWritePaths=/opt/contextindex` en `systemctl edit contextindex`; en Windows, `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. O mantenga la carpeta en solo lectura y actualice manualmente. |
@@ -286,6 +299,19 @@ Un contenedor nunca se actualiza in situ, por diseño:
 Por ello, la página muestra los comandos (descargar la nueva etiqueta, volver a crear el contenedor) para Compose, Compose con PostgreSQL y `docker run`, y
 advierte: <span class="ci-ui">Nunca vuelva a crear el contenedor con una etiqueta de imagen anterior después de una actualización: la versión anterior rechaza una
 base de datos que la más reciente ha actualizado. Para volver atrás, restaure primero la copia de seguridad realizada antes de la actualización.</span>
+
+<Screenshot
+  name="updates/container"
+  alt="La sección de actualización en un contenedor: los comandos de Compose y la advertencia contra la vuelta a una versión anterior"
+  marks={[
+    {n: 1, region: 'compose'},
+    {n: 2, region: 'downgrade'},
+  ]}
+  pending
+/>
+
+1. Los comandos para Compose (debajo siguen Compose con PostgreSQL y docker run), cada uno con un botón para copiar.
+2. La advertencia de no volver a crear nunca el contenedor con una etiqueta de imagen anterior.
 
 ### Mensajes {#installation-messages}
 

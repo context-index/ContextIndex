@@ -244,6 +244,19 @@ ContextIndex önce neyin mümkün olduğunu denetler ve **hiçbir zaman kendili�
 her nedeni ayrıntılarıyla, bir yöneticinin çalıştırabileceği komutları (<span class="ci-ui">Bir yöneticinin değiştirebilecekleri (ContextIndex
 bunu asla kendiliğinden yapmaz)</span>) ve bu platformun <span class="ci-ui">Manuel yükseltme komutları</span> bölümünü gösterir.
 
+<Screenshot
+  name="updates/install"
+  alt="Kendisi kuramayan bir sunucuda uygulamadan kurma: çözümleriyle birlikte nedenler ve manuel yükseltme komutları"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. Bu sunucunun sürümü kendisi kuramamasının nedenleri; her biri ayrıntılarıyla ve bir yöneticinin neyi değiştirebileceğiyle birlikte.
+2. Bu platformda manuel yükseltme komutları; her biri bir kopyalama düğmesiyle.
+
 | Neden | Kaynağı | Yapılacak |
 |---|---|---|
 | <span class="ci-ui">Hizmet hesabı program klasörünün yanına yazamıyor.</span> | Sunucunun hesabı, kurulumun üst klasöründe klasör oluşturamıyor ve yeniden adlandıramıyor. systemd biriminin `ProtectSystem=strict` ayarı `/opt` dizinini salt okunur tutar ve `C:\Program Files` yalnızca yöneticiler için yazılabilirdir. | Hesaba program klasörünü verin: Linux'ta `sudo chown -R contextindex: /opt/contextindex` ve `systemctl edit contextindex` içinde `ReadWritePaths=/opt/contextindex`; Windows'ta `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Ya da klasörü salt okunur bırakıp manuel olarak yükseltin. |
@@ -285,6 +298,19 @@ Bir kapsayıcı, tasarım gereği hiçbir zaman yerinde güncellenmez:
 Bu nedenle sayfa, Compose, PostgreSQL ile Compose ve `docker run` için komutları (yeni etiketi çekme, kapsayıcıyı yeniden oluşturma) gösterir ve
 şu uyarıyı verir: <span class="ci-ui">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm,
 yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</span>
+
+<Screenshot
+  name="updates/container"
+  alt="Bir kapsayıcıdaki yükseltme bölümü: Compose komutları ve sürüm düşürme uyarısı"
+  marks={[
+    {n: 1, region: 'compose'},
+    {n: 2, region: 'downgrade'},
+  ]}
+  pending
+/>
+
+1. Compose komutları (altında PostgreSQL ile Compose ve docker run gelir); her biri bir kopyalama düğmesiyle.
+2. Kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmama uyarısı.
 
 ### Mesajlar {#installation-messages}
 

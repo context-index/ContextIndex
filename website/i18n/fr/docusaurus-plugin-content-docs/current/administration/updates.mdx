@@ -243,6 +243,19 @@ ContextIndex vérifie d'abord ce qui est possible et **ne demande jamais de lui-
 affiche <span class="ci-ui">Ce serveur ne peut pas installer les mises à jour lui-même. Effectuez la mise à niveau manuellement ou éliminez les causes ci-dessous :</span>, chaque cause avec ses détails, les commandes qu'un administrateur peut exécuter
 (<span class="ci-ui">Ce qu'un administrateur peut modifier (ContextIndex ne le fait jamais de lui-même)</span>) et les <span class="ci-ui">Commandes pour une mise à niveau manuelle</span> de cette plateforme.
 
+<Screenshot
+  name="updates/install"
+  alt="Installer depuis l'application sur un serveur qui ne peut pas installer lui-même : les raisons avec leur remède et les commandes d'une mise à niveau manuelle"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. Les raisons pour lesquelles ce serveur ne peut pas installer la version lui-même, chacune avec ses détails et ce qu'un administrateur peut changer.
+2. Les commandes d'une mise à niveau manuelle de cette plateforme, chacune avec un bouton de copie.
+
 | Raison | Cause | Que faire |
 |---|---|---|
 | <span class="ci-ui">Le compte de service ne peut pas écrire à côté du dossier de programme.</span> | Le compte du serveur ne peut pas créer ni renommer de dossiers dans le dossier parent de l'installation. Le paramètre `ProtectSystem=strict` de l'unité systemd maintient `/opt` en lecture seule, et `C:\Program Files` n'est accessible en écriture qu'aux administrateurs. | Donnez au compte son dossier de programme : Linux `sudo chown -R contextindex: /opt/contextindex` et `ReadWritePaths=/opt/contextindex` dans `systemctl edit contextindex` ; Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Ou conservez le dossier en lecture seule et effectuez la mise à niveau manuellement. |
@@ -280,6 +293,19 @@ Un conteneur n'est jamais mis à jour sur place, par conception :
 
 La page affiche donc les commandes (récupérer le nouveau tag, recréer le conteneur) pour Compose, Compose avec PostgreSQL et `docker run`, et
 avertit : <span class="ci-ui">Ne recréez jamais le conteneur avec un tag d'image plus ancien après une mise à niveau : l'ancienne version refuse une base de données que la nouvelle a mise à niveau. Pour revenir en arrière, restaurez d'abord la sauvegarde effectuée avant la mise à niveau.</span>
+
+<Screenshot
+  name="updates/container"
+  alt="La section de mise à niveau dans un conteneur : les commandes Compose et l'avertissement contre un retour à une version antérieure"
+  marks={[
+    {n: 1, region: 'compose'},
+    {n: 2, region: 'downgrade'},
+  ]}
+  pending
+/>
+
+1. Les commandes pour Compose (Compose avec PostgreSQL et docker run suivent en dessous), chacune avec un bouton de copie.
+2. L'avertissement de ne jamais recréer le conteneur avec un tag d'image plus ancien.
 
 ### Messages {#installation-messages}
 

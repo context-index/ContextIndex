@@ -244,6 +244,19 @@ ContextIndex prüft zuerst, was möglich ist, und **fordert nie von selbst mehr 
 Details, die Befehle, die ein Administrator ausführen kann (<span class="ci-ui">Was ein Administrator ändern kann (ContextIndex tut es nie selbst)</span>), und die
 <span class="ci-ui">Befehle für ein manuelles Upgrade</span> dieser Plattform.
 
+<Screenshot
+  name="updates/install"
+  alt="Aus der Anwendung installieren auf einem Server, der nicht selbst installieren kann: die Gründe mit ihrer Abhilfe und die Befehle für ein manuelles Upgrade"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. Die Gründe, warum dieser Server das Release nicht selbst installieren kann, jeweils mit Details und dem, was ein Administrator ändern kann.
+2. Die Befehle für ein manuelles Upgrade dieser Plattform, jeweils mit einer Kopierschaltfläche.
+
 | Grund | Ursache | Was zu tun ist |
 |---|---|---|
 | <span class="ci-ui">Das Dienstkonto kann neben dem Programmordner nicht schreiben.</span> | Das Konto des Servers kann im übergeordneten Ordner der Installation keine Ordner erstellen und umbenennen. `ProtectSystem=strict` der systemd-Unit hält `/opt` schreibgeschützt, und `C:\Program Files` ist nur für Administratoren beschreibbar. | Gib dem Konto seinen Programmordner: Linux `sudo chown -R contextindex: /opt/contextindex` und `ReadWritePaths=/opt/contextindex` in `systemctl edit contextindex`; Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Oder lass den Ordner schreibgeschützt und führe das Upgrade manuell durch. |
@@ -282,6 +295,19 @@ Ein Container wird absichtlich nie an Ort und Stelle aktualisiert:
 
 Deshalb zeigt die Seite die Befehle (den neuen Tag pullen, den Container neu erstellen) für Compose, Compose mit PostgreSQL und `docker run` und
 warnt: <span class="ci-ui">Erstelle den Container nach einem Upgrade nie mit einem älteren Image-Tag neu: Die ältere Version lehnt eine Datenbank ab, die die neuere aktualisiert hat. Um zurückzukehren, stelle zuerst die vor dem Upgrade erstellte Sicherung wieder her.</span>
+
+<Screenshot
+  name="updates/container"
+  alt="Der Upgrade-Abschnitt in einem Container: die Compose-Befehle und die Warnung vor einem Downgrade"
+  marks={[
+    {n: 1, region: 'compose'},
+    {n: 2, region: 'downgrade'},
+  ]}
+  pending
+/>
+
+1. Die Befehle für Compose (darunter folgen Compose mit PostgreSQL und docker run), jeweils mit einer Kopierschaltfläche.
+2. Die Warnung, den Container nie mit einem älteren Image-Tag neu zu erstellen.
 
 ### Meldungen {#installation-messages}
 

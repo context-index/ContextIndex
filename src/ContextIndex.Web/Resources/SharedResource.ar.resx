@@ -2434,6 +2434,17 @@
   <data name="Svc_UpdateInstallConfirmBackup" xml:space="preserve"><value>قاعدة بيانات الإدارة هي PostgreSQL: أكّد إنشاء نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump -Fc) قبل أن يرقّي الإصدار الجديد قواعد البيانات.</value></data>
   <data name="Svc_UpdateInstallRunning" xml:space="preserve"><value>يجري تثبيت تحديث بالفعل.</value></data>
   <data name="Svc_UpdateInstallNotPrepared" xml:space="preserve"><value>لا يوجد تحديث مجهَّز ينتظر إعادة التشغيل.</value></data>
+  <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>قيمة ContextIndex:Updates:Allowed هي false: التحقق من التحديثات وتنزيلها وتثبيتها متوقف.</value></data>
+  <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>قيمة ContextIndex:Updates:InAppInstall هي false: يتولى المشغّل تثبيت التحديثات (تثبيت مُدار).</value></data>
+  <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>يعمل هذا المثيل من صورة حاوية. لا تستطيع الحاوية استبدال صورتها، وستضيع ملفات البرنامج المعدَّلة عند إعادة إنشاء الحاوية في المرة القادمة (ويعود التطبيق إلى الإصدار القديم دون أي تنبيه). اسحب وسم الصورة الجديد ثم أعد إنشاء الحاوية.</value></data>
+  <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>هذا إصدار تطوير (بُني من الكود البرمجي المصدري)، ولم يُثبَّت من أرشيف إصدار.</value></data>
+  <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>لا يعمل البرنامج من أرشيف إصدار مستخرَج (مجلد يحتوي على web/ و cli/ و VERSION)، كأن يعمل عبر dotnet run أو كأداة .NET أو ببنية مخصصة. ثبّت الإصدار الجديد يدويًا.</value></data>
+  <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>لا يثبّت التحديثات إلا مضيف الويب (فهو يوقف نفسه ثم يعيد تشغيلها).</value></data>
+  <data name="Svc_UpdateBlockNotWritable" xml:space="preserve"><value>لا يستطيع الحساب '{0}' إنشاء مجلدات في '{1}' أو إعادة تسميتها، لذا لا يمكن وضع الإصدار الجديد بجوار الإصدار العامل. لا يطلب ContextIndex صلاحيات إضافية من تلقاء نفسه أبدًا؛ امنح هذه الصلاحيات أو نفّذ الترقية يدويًا.</value></data>
+  <data name="Svc_UpdateBlockRestartNotConfigured" xml:space="preserve"><value>لا يعيد مدير الخدمات تشغيل الخدمة {0} عندما تنتهي العملية برمز الخروج 75، لذا ستبقى متوقفة بعد التحديث.</value></data>
+  <data name="Svc_UpdateBlockHelperUnavailable" xml:space="preserve"><value>لم يُعثر على Windows PowerShell (powershell.exe). لا يمكن في Windows استبدال ملفات برنامج قيد التشغيل، لذلك يستبدلها برنامج مساعد في PowerShell بعد انتهاء عملية الخادم.</value></data>
+  <data name="Svc_UpdateBlockManualMigrations" xml:space="preserve"><value>قيمة ContextIndex:Database:Migrations:AutomaticUpgrade هي Never: يتولى المشغّل ترقية قاعدة البيانات (contextindex migrate)، لذا قد يرفض الإصدار الجديد بدء التشغيل. نفّذ الترقية يدويًا.</value></data>
+  <data name="Svc_UpdateBlockDiskSpace" xml:space="preserve"><value>لا توجد مساحة كافية على القرص بجوار التثبيت ({0}): المطلوب {1} MB، والمتاح {2} MB.</value></data>
   <data name="NavGraphExplorer" xml:space="preserve"><value>مستكشف البنية والرسم البياني</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>استكشف الملفات والبنية والمعرفة والعلاقات عبر المشاريع في رسوم بيانية تفاعلية، مبنية حصرًا على أدلة مفهرسة تستند إلى المصادر.</value></data>
   <data name="GxOpenView" xml:space="preserve"><value>فتح</value></data>

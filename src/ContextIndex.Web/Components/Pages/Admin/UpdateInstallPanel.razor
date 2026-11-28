@@ -69,7 +69,7 @@
             @if (Status.Progress.Phase == InstallPhase.Failed)
             {
                 <Callout Tone="Tone.Error" Icon="@Icons.ErrorCircle" data-testid="update-install-failed" data-ui-id="admin.updates.upgrade.install.failed">
-                    @L["UpdInstFailed", Status.Progress.Error ?? "–"]
+                    @L["UpdInstFailed", Status.Progress.Error is { } error ? L.Localize(error) : "–"]
                 </Callout>
             }
             @if (Status.Readiness.Possible)
@@ -97,7 +97,7 @@
                         {
                             <li data-testid="update-install-blocker" data-code="@blocker.Code">
                                 <strong>@BlockerText(blocker.Code)</strong>
-                                <span class="ci-muted ci-small"> @blocker.Detail</span>
+                                <span class="ci-muted ci-small"> @L.Localize(blocker.Detail)</span>
                             </li>
                         }
                     </ul>
@@ -155,8 +155,8 @@
     private string? LastText(InstallJournal last) => last.State switch
     {
         InstallStates.Installed => L["UpdInstLastInstalled", last.ToVersion, Ui.Date(last.CompletedAt), last.FromVersion, last.PreviousRoot].Value,
-        InstallStates.RolledBack => L["UpdInstLastRolledBack", last.ToVersion, last.FromVersion, last.Error ?? "–"].Value,
-        InstallStates.Failed => L["UpdInstLastFailed", last.ToVersion, last.Error ?? "–"].Value,
+        InstallStates.RolledBack => L["UpdInstLastRolledBack", last.ToVersion, last.FromVersion, last.Error is { } rolledBack ? L.Localize(rolledBack) : "–"].Value,
+        InstallStates.Failed => L["UpdInstLastFailed", last.ToVersion, last.Error is { } failed ? L.Localize(failed) : "–"].Value,
         _ => null,
     };
 
