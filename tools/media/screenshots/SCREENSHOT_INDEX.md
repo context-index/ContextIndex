@@ -6,9 +6,9 @@
 
 | Status | Variants |
 |---|---|
-| valid | 2869 |
+| valid | 2889 |
 | outdated | 0 |
-| missing | 65 |
+| missing | 45 |
 | failed | 9 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -354,7 +354,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugin-ui/home-section` | detail | `/` | Home | 33 | 346 | admin | 9/9 | administration/plugin-ui.mdx |
 | `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 19 | admin | 9/9 | user-guide/my-notifications.mdx |
 | `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 5 | 20 | admin | 9/9 | administration/notifications.mdx |
-| `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 57 | 349 | admin | 0/9 | administration/plugin-ui.mdx |
+| `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 57 | 349 | admin | 9/9 | administration/plugin-ui.mdx |
 | `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 43 | 300 | admin | 9/9 | administration/plugin-ui.mdx |
 | `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 10 | 16 | admin | 9/9 | administration/plugin-ui.mdx |
 | `plugin-ui/top-bar` | detail | `/` | TopBar | 19 | 46 | admin | 9/9 | administration/plugin-ui.mdx |
@@ -370,13 +370,13 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/cloud-artifacts` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-buy` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-downloads` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-license` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 8/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-license` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-purchase-completed` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-purchase-pending` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-recover` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-refund` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-subscriptions` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-trial` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 8/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-trial` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/data` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 9/9 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 9/9 | administration/plugin-data.mdx |
 | `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 9/9 | administration/plugin-data.mdx |
@@ -386,7 +386,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/page` | page | `/admin/plugins` | PluginsPage | 88 | 1022 | admin | 9/9 | administration/plugins.mdx |
-| `plugins/permission-endpoint` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 |  |
+| `plugins/permission-endpoint` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 9/9 |  |
 | `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/publishers` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 9/9 | administration/plugins.mdx |
@@ -911,10 +911,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/picker-vision` | all | missing | not generated yet |
 | `indexing/now` | all | failed | last generation failed: generator exited with -532462766 |
 | `license/page` | all | missing | not generated yet |
-| `plugin-ui/page` | all | missing | not generated yet |
-| `plugins/cloud-free-license` | de.light | missing | not generated yet |
 | `plugins/cloud-subscriptions` | all | missing | not generated yet |
-| `plugins/cloud-trial` | de.light | missing | not generated yet |
 | `plugins/incompatible-dialog` | all | missing | not generated yet |
-| `plugins/permission-endpoint` | all | missing | not generated yet |
 | `search/reranked` | all | missing | not generated yet |

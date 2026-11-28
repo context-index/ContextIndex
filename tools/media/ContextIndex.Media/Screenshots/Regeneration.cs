@@ -140,15 +140,19 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
             log($"generator: {string.Join(' ', PostgresAdmin is null ? args : args.Select(a => a == PostgresAdmin ? "<postgres-admin>" : a))}");
             var exit = (Generator ?? RunShowcase)(args);
             var compare = LoadCompare(Path.Combine(stagedImages, "compare.json"));
+            var ofRun = new List<VariantOutcome>();
             foreach (var variant in plan.Variants.Where(v => run.Names.Contains(v.Id) && run.Languages.Contains(v.Language) && run.Themes.Contains(v.Theme) && v.Action == run.Action))
-                outcomes.Add(exit != 0
+                ofRun.Add(exit != 0
                     ? new VariantOutcome(variant, VariantOutcome.Failed, $"generator exited with {exit}")
                     : Swap(variant, registry, current, stagedImages, compare));
+            outcomes.AddRange(ofRun);
+            // The metadata of this run's variants right after it: a later run of other themes rewrites the staged metadata of the same
+            // screenshots for its own themes only (a light-only run after the Dark Mode page's light and dark run).
+            MergeMetadata(ofRun.Where(o => o.Result != VariantOutcome.Failed).Select(o => o.Variant).ToList(), Path.Combine(stagedSite, "src", "data", "screenshots.json"));
         }
         foreach (var variant in plan.Variants.Where(v => outcomes.All(o => o.Variant != v)))
             outcomes.Add(new VariantOutcome(variant, VariantOutcome.Failed, "not covered by a generator run (unknown capture step)"));
 
-        MergeMetadata(outcomes.Where(o => o.Result != VariantOutcome.Failed).Select(o => o.Variant).ToList(), Path.Combine(stagedSite, "src", "data", "screenshots.json"));
         foreach (var outcome in outcomes.Where(o => o.Result == VariantOutcome.Failed))
             if (registry.Find(outcome.Variant.Id)?.Variants.GetValueOrDefault(outcome.Variant.Key) is { } entry)
             {
