@@ -42,8 +42,8 @@ public sealed class ExtensionPointManifestTests
             Assert.Contains(PluginManifestReader.Validate(Manifest($"\"content-analyzer\", \"{capability}\"", 4)), e => e.Contains("needs plugin API 1.5", StringComparison.Ordinal));
         }
         // 11 of the first release of plugin API 1.3, plus npu-acceleration (NPU plugins) and top-bar-indicators (GPU usage in
-        // the top bar); search-reranker and ui-contributions came with 1.6.
-        Assert.Equal(15, PluginExtensionPoints.All.Count);
+        // the top bar); search-reranker, ui-contributions and notification-types came with 1.6.
+        Assert.Equal(16, PluginExtensionPoints.All.Count);
         Assert.Equal(PluginExtensionPoints.All.Count, PluginExtensionPoints.All.Select(p => p.Name).Distinct().Count());
         var reranker = PluginExtensionPoints.Find(PluginExtensionPoints.SearchReranker)!;
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginCapabilities.RevisionOf(reranker.Name));
@@ -52,6 +52,11 @@ public sealed class ExtensionPointManifestTests
         Assert.Empty(PluginManifestReader.Validate(Manifest($"\"{reranker.Name}\"", 6)));
         Assert.Contains(PluginManifestReader.Validate(Manifest($"\"{reranker.Name}\"", 5)), e => e.Contains("needs plugin API 1.6", StringComparison.Ordinal));
         Assert.Equal(PluginApiRevisions.UiContributions, PluginCapabilities.RevisionOf(PluginExtensionPoints.UiContributions));
+        // notification-types is a point of plugin API 1.6 as well; any usable licence allows it.
+        Assert.Equal(PluginApiRevisions.NotificationTypes, PluginCapabilities.RevisionOf(PluginExtensionPoints.NotificationTypes));
+        Assert.True(PluginExtensionPoints.Find(PluginExtensionPoints.NotificationTypes)!.AllowsFeature(["anything"]));
+        Assert.Empty(PluginManifestReader.Validate(Manifest("\"notification-types\"", 6)));
+        Assert.Contains(PluginManifestReader.Validate(Manifest("\"notification-types\"", 5)), e => e.Contains("needs plugin API 1.6", StringComparison.Ordinal));
         foreach (var point in PluginExtensionPoints.All.Where(p => p.Revision == PluginApiRevisions.ExtensionPoints))
         {
             Assert.True(PluginCapabilities.IsKnown(point.Name), point.Name);
