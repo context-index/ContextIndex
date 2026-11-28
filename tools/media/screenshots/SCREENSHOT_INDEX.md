@@ -2,7 +2,7 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-325 screenshots, 2943 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `2381304f`.
+325 screenshots, 2943 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `7ef5f1b3`.
 
 | Status | Variants |
 |---|---|
@@ -155,8 +155,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 131 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 71 | 766 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 99 | 1061 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-incompatible` | detail | `/admin/models` | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-ok` | detail | `/admin/models` | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hf-installed` | detail | `/admin/models` | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hf-search` | detail | `/admin/models` | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/license` | detail | `/admin/models` | ModelsPage | 71 | 766 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
