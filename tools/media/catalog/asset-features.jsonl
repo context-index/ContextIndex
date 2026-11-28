@@ -6279,6 +6279,7 @@
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.vector-spaces.version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.vector-spaces.version.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.warnings", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:plugins/data", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins"}
 {"asset": "screenshot:plugins/data", "feature": "admin.plugins.data", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data", "feature": "admin.plugins.data.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data", "feature": "admin.plugins.data.details.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6300,6 +6301,7 @@
 {"asset": "screenshot:plugins/data", "feature": "admin.plugins.data.quota-dialog.save", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data", "feature": "admin.plugins.data.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data", "feature": "admin.plugins.data.table", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/data-details", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins"}
 {"asset": "screenshot:plugins/data-details", "feature": "admin.plugins.data", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data-details", "feature": "admin.plugins.data.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data-details", "feature": "admin.plugins.data.details.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6321,6 +6323,7 @@
 {"asset": "screenshot:plugins/data-details", "feature": "admin.plugins.data.quota-dialog.save", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data-details", "feature": "admin.plugins.data.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data-details", "feature": "admin.plugins.data.table", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/data-quota-dialog", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins"}
 {"asset": "screenshot:plugins/data-quota-dialog", "feature": "admin.plugins.data", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data-quota-dialog", "feature": "admin.plugins.data.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/data-quota-dialog", "feature": "admin.plugins.data.details.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

@@ -2,7 +2,7 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-266 screenshots, 4788 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `e4466093`.
+266 screenshots, 4788 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `07a1cd53`.
 
 | Status | Variants |
 |---|---|
@@ -328,9 +328,9 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 50 | 564 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/data` | detail |  | PluginDataSection | 26 | 104 | admin | 0/18 |  |
-| `plugins/data-details` | detail |  | PluginDataSection | 26 | 104 | admin | 0/18 |  |
-| `plugins/data-quota-dialog` | detail |  | PluginDataSection | 26 | 104 | admin | 0/18 |  |
+| `plugins/data` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/18 | administration/plugin-data.mdx |
+| `plugins/data-details` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/18 | administration/plugin-data.mdx |
+| `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/18 | administration/plugin-data.mdx |
 | `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 50 | 564 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 50 | 564 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 50 | 564 | admin | 0/18 | administration/plugins.mdx |
