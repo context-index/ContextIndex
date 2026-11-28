@@ -138,6 +138,8 @@ public static class DependencyInjection
         });
         services.AddSingleton<PluginLicenseMonitor>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
+        // The licence checks of the plugins loaded at startup run once the services exist (plugins that call the extension points: web and stdio MCP).
+        if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio) services.AddHostedService<PluginLicenseStartupChecks>();
         services.AddScoped<PluginPackageInstaller>();
         services.AddScoped<PluginAdministrationService>();
         // The plugin data store (plugin API 1.6): entries per plugin and project, quota, retention cleanup, export and delete.

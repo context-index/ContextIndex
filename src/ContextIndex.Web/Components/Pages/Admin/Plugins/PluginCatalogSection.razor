@@ -14,14 +14,16 @@
     <ChildContent>
         <div class="ci-section-inset" data-testid="plugin-catalog-settings">
             <p class="ci-help ci-m0">@L["PluginCatalogHint"]</p>
-            <Checkbox Switch="true" Value="@enabled" ValueChanged="v => enabled = v" Disabled="busy" Label="@L["PluginCatalogEnable"]"
+            <Checkbox Switch="true" Value="@enabled" ValueChanged="v => enabled = v" Disabled="@(busy || catalog?.EnabledLocked == true)" Label="@L["PluginCatalogEnable"]"
                       data-testid="plugin-catalog-enabled" data-ui-id="admin.plugins.catalog.enabled" />
             <TextField @bind-Value="url" Immediate="true" Label="@L["PluginCatalogUrl"]" Id="plugin-catalog-url" Mono="true" MaxLength="500"
-                       Error="@ErrorFor("url")" data-testid="plugin-catalog-url" data-ui-id="admin.plugins.catalog.url" ReadOnly="@(catalog?.UrlLocked == true)"
-                       HelperText="@(catalog?.UrlLocked == true ? L[catalog.UrlLockReason == "container" ? "PluginCatalogUrlLockedContainer" : "PluginCatalogUrlLockedConfiguration"].Value : null)" />
-            @if (catalog is { UrlLocked: true, Url: null })
+                       ReadOnly="@(catalog?.UrlLocked == true)" Error="@ErrorFor("url")" data-testid="plugin-catalog-url" data-ui-id="admin.plugins.catalog.url" />
+            @if (catalog is { } locked && (locked.EnabledLocked || locked.UrlLocked))
             {
-                <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-catalog-url-missing" data-ui-id="admin.plugins.catalog.url-missing">@L["PluginCatalogUrlNotConfigured"]</Callout>
+                @* Set by ContextIndex:Plugins:Catalog (or the address in the official container): read-only here. *@
+                <p class="ci-help ci-m0" data-testid="plugin-catalog-locked" data-ui-id="admin.plugins.catalog.locked" data-reason="@(locked.UrlLockReason ?? "configuration")">
+                    @(locked.UrlLockReason == PluginCatalogLockReasons.Container ? L["PluginCatalogLockedContainer"] : L["PluginCatalogLockedConfiguration"])
+                </p>
             }
             <div>
                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" OnClick="SaveAsync" Disabled="busy" data-testid="plugin-catalog-save"

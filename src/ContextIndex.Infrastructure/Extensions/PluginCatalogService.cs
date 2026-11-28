@@ -6,6 +6,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Plugins.Signing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Infrastructure.Extensions;
@@ -154,10 +155,42 @@ public sealed class PluginCatalogDocument
     /// <summary>For <c>unreachable</c>: <see cref="StoreConnectivity"/> (dns, timeout, tls, connection, http-&lt;status&gt;, too-large, network).</summary>
     public string? ErrorReason { get; set; }
     public List<PluginCatalogEntry> Entries { get; set; } = [];
-    /// <summary>The address is fixed by this server (<see cref="PluginCatalogLock"/>: the container image or the configuration); only on/off can be changed.</summary>
+    /// <summary>The on/off switch is set by <c>ContextIndex:Plugins:Catalog:Enabled</c> and cannot be changed here (filled on every read).</summary>
+    public bool EnabledLocked { get; set; }
+    /// <summary>
+    /// The address cannot be changed here (filled on every read): it is set by <c>ContextIndex:Plugins:Catalog:Url</c>, or ContextIndex runs in
+    /// the official container, where the address comes only from the configuration (or the built-in official address once one exists).
+    /// </summary>
     public bool UrlLocked { get; set; }
-    /// <summary><c>container</c> or <c>configuration</c> while <see cref="UrlLocked"/>.</summary>
+    /// <summary>Why the address is locked: <c>configuration</c> or <c>container</c>; null when administrators may change it.</summary>
     public string? UrlLockReason { get; set; }
+    /// <summary>
+    /// Development: <c>http://127.0.0.1</c>, <c>http://localhost</c> and <c>http://[::1]</c> addresses are accepted (the Development environment or
+    /// <c>ContextIndex:Plugins:Catalog:AllowLoopbackHttp</c>, never in the container; filled on every read). Otherwise only https.
+    /// </summary>
+    public bool LoopbackHttpAllowed { get; set; }
+}
+
+/// <summary>Why a catalog setting cannot be changed by administrators (<see cref="PluginCatalogLockedException"/>).</summary>
+public static class PluginCatalogLockReasons
+{
+    /// <summary>Set by <c>ContextIndex:Plugins:Catalog:*</c>.</summary>
+    public const string Configuration = "configuration";
+    /// <summary>ContextIndex runs in the official container (<c>DOTNET_RUNNING_IN_CONTAINER=true</c>): the address comes only from the configuration.</summary>
+    public const string Container = "container";
+}
+
+/// <summary>
+/// A change of a catalog setting that administrators cannot change here (HTTP 409 with the problem code <see cref="Code"/>, the
+/// <c>setting</c> and the <c>reason</c>).
+/// </summary>
+public sealed class PluginCatalogLockedException(string setting, string reason, string message) : InvalidOperationException(message)
+{
+    public const string Code = "plugin-catalog-locked";
+    /// <summary><c>enabled</c> or <c>url</c>.</summary>
+    public string Setting { get; } = setting;
+    /// <summary><see cref="PluginCatalogLockReasons"/>.</summary>
+    public string Reason { get; } = reason;
 }
 
 /// <summary>A catalog setting change.</summary>
@@ -170,7 +203,8 @@ public sealed record PluginCatalogSettingsRequest(bool Enabled, string? Url);
 /// approved as before. No request is made while the catalog is off.
 /// </summary>
 public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientFactory http, IServiceScopeFactory scopes, ILogger<PluginCatalogService> logger,
-    ExtensionUsageMeter? meter = null, TimeProvider? time = null, PluginCatalogLock? catalogLock = null)
+    ExtensionUsageMeter? meter = null, TimeProvider? time = null, Configuration.PluginOptions? options = null, IHostEnvironment? environment = null,
+    Microsoft.Extensions.Configuration.IConfiguration? configuration = null)
 {
     public const string Document = "catalog";
     public const string CatalogId = "contextindex.plugin-catalog";
@@ -179,69 +213,171 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     public const string FormatName = "contextindex-plugin-catalog";
     public const string DownloadClientName = "plugin-download";
 
+    /// <summary>The actor of the settings written from the configuration.</summary>
+    public const string ConfigurationActor = "configuration";
+    public const string EnabledKey = "ContextIndex:Plugins:Catalog:Enabled";
+    public const string UrlKey = "ContextIndex:Plugins:Catalog:Url";
+    public const string LoopbackKey = "ContextIndex:Plugins:Catalog:AllowLoopbackHttp";
+    /// <summary>The environment variable of the official container images.</summary>
+    public const string ContainerVariable = "DOTNET_RUNNING_IN_CONTAINER";
+    /// <summary>
+    /// The built-in official catalog address the container uses when <c>ContextIndex:Plugins:Catalog:Url</c> is not set. None yet: until the
+    /// official catalog is published, a container has no catalog address unless the configuration sets one.
+    /// </summary>
+    public const string? OfficialUrl = null;
+
     private readonly TimeProvider clock = time ?? TimeProvider.System;
+    private readonly SemaphoreSlim seedGate = new(1, 1);
+    private volatile bool seeded;
+
+    private Configuration.PluginCatalogOptions Configured => options?.Catalog ?? new Configuration.PluginCatalogOptions();
+    private string? ConfiguredUrl => string.IsNullOrWhiteSpace(Configured.Url) ? null : Configured.Url.Trim();
+
+    /// <summary>True in the official container (<c>DOTNET_RUNNING_IN_CONTAINER=true</c>, from the configuration or the process environment).</summary>
+    public bool InContainer => string.Equals(configuration?[ContainerVariable] ?? Environment.GetEnvironmentVariable(ContainerVariable), "true",
+        StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// <c>http://127.0.0.1</c>, <c>http://localhost</c> and <c>http://[::1]</c> are accepted (development only): in the Development environment or
+    /// with <c>ContextIndex:Plugins:Catalog:AllowLoopbackHttp</c>, never in the container. Production accepts https only.
+    /// </summary>
+    public bool LoopbackHttpAllowed => !InContainer && (Configured.AllowLoopbackHttp || environment?.IsDevelopment() == true);
+
+    /// <summary>The address administrators cannot change, and why (null: they can).</summary>
+    private string? UrlLockReason => ConfiguredUrl is not null ? PluginCatalogLockReasons.Configuration
+        : InContainer ? PluginCatalogLockReasons.Container : null;
+
+    /// <summary>The locked address: the configured one, in the container else the built-in official address (none yet).</summary>
+    private string? LockedUrl => ConfiguredUrl ?? (InContainer ? OfficialUrl : null);
+
+    /// <summary>True for an https address, or a loopback http address while <see cref="LoopbackHttpAllowed"/>.</summary>
+    public bool IsAllowedAddress(Uri uri) => uri.IsAbsoluteUri && string.IsNullOrEmpty(uri.UserInfo)
+        && (uri.Scheme == Uri.UriSchemeHttps || (LoopbackHttpAllowed && IsLoopbackHttp(uri)));
+
+    /// <summary>An http address on 127.0.0.1, localhost or [::1] (no user information).</summary>
+    public static bool IsLoopbackHttp(Uri uri) =>
+        uri.IsAbsoluteUri && uri.Scheme == Uri.UriSchemeHttp && string.IsNullOrEmpty(uri.UserInfo)
+        && (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || uri.Host == "127.0.0.1"
+            || (System.Net.IPAddress.TryParse(uri.DnsSafeHost, out var address) && address.Equals(System.Net.IPAddress.IPv6Loopback)));
+
+    private string AddressRule => LoopbackHttpAllowed
+        ? "The catalog address must be an https URL (or http on 127.0.0.1, localhost or [::1] for development)."
+        : "The catalog address must be an https URL.";
+
+    /// <summary>Null when <paramref name="url"/> is an accepted catalog address, else the reason.</summary>
+    private string? AddressProblem(string url) =>
+        !Uri.TryCreate(url, UriKind.Absolute, out var uri) || !IsAllowedAddress(uri) || url.Length > 500 ? AddressRule : null;
+
+    private static string LockMessage(string setting, string reason) => reason == PluginCatalogLockReasons.Container
+        ? $"ContextIndex runs in the official container: the catalog address comes only from the configuration ({UrlKey}) and cannot be changed here. " +
+          "Switching the catalog on or off stays allowed."
+        : $"Set by the configuration ({(setting == "enabled" ? EnabledKey : UrlKey)}): change it there and restart ContextIndex.";
 
     public async Task<PluginCatalogDocument> GetAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
-        return Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
+        return await LoadAsync(cancellationToken);
     }
-
-    /// <summary>The fixed address of this server, if any (<see cref="PluginCatalogLock"/>).</summary>
-    public PluginCatalogLock? Lock => catalogLock;
 
     /// <summary>
-    /// The document as this server uses it: with a fixed address (<see cref="PluginCatalogLock"/>) its address is the fixed one, whatever was
-    /// stored before (a stored catalog of another address is not shown), and it is on only when a fixed address exists. A copy; the stored
-    /// document is not changed.
+    /// The stored document with the configuration applied: a configured value (and in the container the address of the configuration or
+    /// the built-in official address) that differs from the stored one is written into the database first (once per process; audited as
+    /// <c>plugin.catalog.settings-configured</c> by the actor <c>configuration</c>), and the flags say which values are locked and why.
     /// </summary>
-    private PluginCatalogDocument Effective(PluginCatalogDocument document)
+    private async Task<PluginCatalogDocument> LoadAsync(CancellationToken cancellationToken)
     {
-        if (catalogLock is not { Locked: true } fixedAddress) return document;
-        var same = string.Equals(document.Url, fixedAddress.Url, StringComparison.Ordinal);
-        return new PluginCatalogDocument
+        var configured = Configured;
+        var urlLock = UrlLockReason;
+        var url = LockedUrl;
+        if (!seeded && (configured.Enabled is not null || urlLock is not null))
         {
-            Enabled = document.Enabled && fixedAddress.Url is not null,
-            Url = fixedAddress.Url,
-            FetchedAt = same ? document.FetchedAt : null,
-            CatalogVersion = same ? document.CatalogVersion : null,
-            Publisher = same ? document.Publisher : null,
-            Fingerprint = same ? document.Fingerprint : null,
-            Error = same ? document.Error : null,
-            ErrorKind = same ? document.ErrorKind : null,
-            ErrorReason = same ? document.ErrorReason : null,
-            Entries = same ? document.Entries : [],
-            UrlLocked = true,
-            UrlLockReason = fixedAddress.Reason,
-        };
+            await seedGate.WaitAsync(cancellationToken);
+            try
+            {
+                if (!seeded)
+                {
+                    (bool Enabled, string? Url) before = default;
+                    var changed = false;
+                    await state.UpdateAsync<PluginCatalogDocument>(Document, ConfigurationActor, document =>
+                    {
+                        before = (document.Enabled, document.Url);
+                        var address = urlLock is null ? document.Url : url;
+                        // Without an address the catalog cannot be on (a container whose configuration sets none).
+                        var enabled = (configured.Enabled ?? document.Enabled) && address is not null;
+                        if (enabled == document.Enabled && address == document.Url) return document;
+                        changed = true;
+                        if (document.Url != address) { document.Entries = []; document.FetchedAt = null; document.Error = null; document.Publisher = null; document.Fingerprint = null; }
+                        document.Enabled = enabled;
+                        document.Url = address;
+                        return document;
+                    }, cancellationToken);
+                    if (changed)
+                    {
+                        var after = await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken);
+                        var sources = string.Join(", ", new[]
+                        {
+                            configured.Enabled is null ? null : EnabledKey, ConfiguredUrl is null ? null : UrlKey,
+                            urlLock == PluginCatalogLockReasons.Container && ConfiguredUrl is null ? "container: built-in official address" : null,
+                        }.OfType<string>());
+                        using var services = scopes.CreateScope();
+                        await services.ServiceProvider.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent
+                        {
+                            Actor = ConfigurationActor, Action = "plugin.catalog.settings-configured", Target = "plugin catalog", Success = true,
+                            Details = PluginAccess.Limit((AuditChanges.Describe(("enabled", before.Enabled, after.Enabled), ("url", before.Url, after.Url)) ?? "")
+                                + $" (from {sources})", 2000),
+                        }, cancellationToken);
+                        meter?.Count("plugin-catalog.configured");
+                    }
+                    seeded = true;
+                }
+            }
+            finally
+            {
+                seedGate.Release();
+            }
+        }
+        var current = await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken);
+        current.EnabledLocked = configured.Enabled is not null;
+        current.UrlLocked = urlLock is not null;
+        current.UrlLockReason = urlLock;
+        current.LoopbackHttpAllowed = LoopbackHttpAllowed;
+        if (ConfiguredUrl is { } configuredUrl && AddressProblem(configuredUrl) is { } problem) current.Error = $"{UrlKey}: {problem}";
+        return current;
     }
 
-    /// <summary>Switches the catalog on or off and sets its address (https only). Audited.</summary>
+    /// <summary>
+    /// Switches the catalog on or off and sets its address (https only; loopback http for development, never in the container). Audited.
+    /// A locked value (set by the configuration; the address in the container) cannot be changed: <see cref="PluginCatalogLockedException"/>
+    /// (409, problem code <c>plugin-catalog-locked</c>; the refused attempt is audited). An empty address keeps a locked address.
+    /// </summary>
     public async Task<PluginCatalogDocument> SetAsync(AccessScope scope, PluginCatalogSettingsRequest request, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
         var url = string.IsNullOrWhiteSpace(request.Url) ? null : request.Url.Trim();
-        if (catalogLock is { Locked: true } fixedAddress)
+        var current = await LoadAsync(cancellationToken);
+        PluginCatalogLockedException? refused = null;
+        if (current.EnabledLocked && request.Enabled != current.Enabled)
+            refused = new PluginCatalogLockedException("enabled", PluginCatalogLockReasons.Configuration, LockMessage("enabled", PluginCatalogLockReasons.Configuration));
+        else if (current.UrlLocked && url is not null && url != current.Url)
+            refused = new PluginCatalogLockedException("url", current.UrlLockReason!, LockMessage("url", current.UrlLockReason!));
+        if (refused is not null)
         {
-            // The container image (or the configuration) fixes the address: it cannot be changed here, only the switch.
-            if (url is not null && !string.Equals(url, fixedAddress.Url, StringComparison.Ordinal))
-                throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]>
-                {
-                    ["url"] = [fixedAddress.Reason == "container"
-                        ? $"The catalog address is fixed in this container image ({PluginCatalogLock.UrlKey}) and cannot be changed here; only switching the catalog on or off is allowed."
-                        : $"The catalog address is set by the configuration ({PluginCatalogLock.UrlKey}) and cannot be changed here; only switching the catalog on or off is allowed."],
-                });
-            if (request.Enabled && fixedAddress.Url is null)
-                throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]>
-                {
-                    ["url"] = [$"No catalog address is configured for this container: set {PluginCatalogLock.UrlKey} when starting it."],
-                });
-            url = fixedAddress.Url;
+            using var audit = scopes.CreateScope();
+            await PluginAccess.AuditAsync(audit.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "plugin.catalog.settings-changed", "plugin catalog", false,
+                $"refused: {refused.Setting} is locked ({refused.Reason})" + (refused.Setting == "url" ? $"; requested url {Clip(url ?? "", 200)}" : ""), cancellationToken);
+            meter?.Count("plugin-catalog.locked." + refused.Reason);
+            throw refused;
         }
-        if (url is not null && (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || url.Length > 500))
-            throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["url"] = ["The catalog address must be an https URL."] });
+        if (current.UrlLocked) url = current.Url;
+        if (url is not null && !current.UrlLocked && AddressProblem(url) is { } problem)
+            throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["url"] = [problem] });
         if (request.Enabled && url is null)
-            throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["url"] = ["The catalog address is required to switch it on."] });
+            throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]>
+            {
+                ["url"] = [current.UrlLockReason == PluginCatalogLockReasons.Container
+                    ? $"ContextIndex runs in the official container: set the catalog address with {UrlKey}."
+                    : "The catalog address is required to switch it on."],
+            });
         (bool Enabled, string? Url) before = default;
         await state.UpdateAsync<PluginCatalogDocument>(Document, scope.DisplayName, document =>
         {
@@ -257,16 +393,18 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
             await PluginAccess.AuditAsync(services.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "plugin.catalog.settings-changed", "plugin catalog", true,
                 AuditChanges.Describe(("enabled", before.Enabled, request.Enabled), ("url", before.Url, url)) ?? "", cancellationToken);
             meter?.Count("plugin-catalog." + (request.Enabled ? "enabled" : "disabled"));
+            if (url is not null && Uri.TryCreate(url, UriKind.Absolute, out var address) && IsLoopbackHttp(address)) meter?.Count("plugin-catalog.loopback-http");
         }
-        return Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
+        return await LoadAsync(cancellationToken);
     }
 
     /// <summary>Fetches and verifies the catalog (only while it is on). Audited with the outcome.</summary>
     public async Task<PluginCatalogDocument> RefreshAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
-        var current = Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
+        var current = await LoadAsync(cancellationToken);
         if (!current.Enabled || current.Url is null) throw new InvalidOperationException("The plugin catalog is off; switch it on first.");
+        if (AddressProblem(current.Url) is { } addressProblem) throw new InvalidOperationException(addressProblem);
         using var services = scopes.CreateScope();
         var trust = await services.ServiceProvider.GetRequiredService<PluginTrustStore>().LookupAsync(cancellationToken);
         var (entries, verification, version, error, errorKind, errorReason) = await FetchAsync(current.Url, trust, cancellationToken);
@@ -289,14 +427,14 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         await PluginAccess.AuditAsync(services.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "plugin.catalog.refreshed", current.Url, error is null,
             error ?? $"{entries.Count} plugins; catalog {version}; publisher {verification?.Publisher}", cancellationToken);
         meter?.Count("plugin-catalog.refreshed." + (error is null ? "ok" : "failed"));
-        return Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
+        return await LoadAsync(cancellationToken);
     }
 
     /// <summary>The catalog's plugins with their verdict for this machine (compatible or not, and why), what is installed and whether each can be installed here.</summary>
     public async Task<IReadOnlyList<PluginCatalogItem>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
-        var document = Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
+        var document = await LoadAsync(cancellationToken);
         using var services = scopes.CreateScope();
         var runtime = services.ServiceProvider.GetService<PluginRuntime>();
         var installAvailable = runtime?.Options.Enabled == true && runtime.Options.PackageInstallAvailable;
@@ -412,9 +550,11 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
 
     private async Task<string> DownloadAsync(string url, string file, long maxBytes, CancellationToken cancellationToken)
     {
+        var requested = new Uri(url, UriKind.Absolute);
+        if (!IsAllowedAddress(requested)) throw new InvalidDataException("The download address is not https.");
         var client = http.CreateClient(DownloadClientName);
-        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        if (response.RequestMessage?.RequestUri is { } final && final.Scheme != Uri.UriSchemeHttps) throw new InvalidDataException("The download was redirected to a non-https address.");
+        using var response = await client.GetAsync(requested, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        EnsureNotRedirectedToHttp(requested, response);
         response.EnsureSuccessStatusCode();
         if (response.Content.Headers.ContentLength is > 0 and var length && length > maxBytes) throw new InvalidDataException($"The package is larger than {maxBytes / (1024 * 1024)} MB.");
         await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
@@ -483,8 +623,8 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
             return ([], verification, parsed.Version, "The catalog is not signed by a trusted publisher: " + verification.Detail, "signature", null);
         }
         var entries = (parsed.Plugins ?? []).Where(p => p.Id is { Length: > 0 and <= 100 } && p.Name is { Length: > 0 } && p.Version is { Length: > 0 }).Take(500)
-            .Select(p => new PluginCatalogEntry(p.Id!, Clip(p.Name!), Clip(p.Version!), p.Description is null ? null : Clip(p.Description, 2000), p.Publisher, Https(p.Url),
-                Https(p.Download), p.Sha256 is { Length: 64 } hash && hash.All(Uri.IsHexDigit) ? hash.ToLowerInvariant() : null,
+            .Select(p => new PluginCatalogEntry(p.Id!, Clip(p.Name!), Clip(p.Version!), p.Description is null ? null : Clip(p.Description, 2000), p.Publisher, Allowed(p.Url),
+                Allowed(p.Download), p.Sha256 is { Length: 64 } hash && hash.All(Uri.IsHexDigit) ? hash.ToLowerInvariant() : null,
                 (p.Capabilities ?? []).Where(PluginCapabilities.IsKnown).ToList(), p.PluginApi, p.HostMinVersion, p.Premium)
             {
                 Requirements = PluginPlatformCompatibility.Validate(p.Requirements).Count == 0 ? p.Requirements : null,
@@ -503,9 +643,12 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         return (entries, verification, parsed.Version, null, null, null);
     }
 
-    private static async Task<byte[]> ReadBoundedAsync(HttpClient client, string url, CancellationToken cancellationToken)
+    private async Task<byte[]> ReadBoundedAsync(HttpClient client, string url, CancellationToken cancellationToken)
     {
-        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        var requested = new Uri(url, UriKind.Absolute);
+        if (!IsAllowedAddress(requested)) throw new InvalidDataException("The catalog address is not https.");
+        using var response = await client.GetAsync(requested, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        EnsureNotRedirectedToHttp(requested, response);
         response.EnsureSuccessStatusCode();
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
         using var buffer = new MemoryStream();
@@ -520,6 +663,19 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     }
 
     internal static string? Https(string? url) => url is not null && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? url : null;
+    /// <summary>
+    /// A redirect never ends on http: the final address must be https, or the very loopback http address that was asked for (development).
+    /// </summary>
+    private void EnsureNotRedirectedToHttp(Uri requested, HttpResponseMessage response)
+    {
+        if (response.RequestMessage?.RequestUri is not { } final) return;
+        if (final.Scheme == Uri.UriSchemeHttps) return;
+        if (LoopbackHttpAllowed && IsLoopbackHttp(final) && final == requested) return;
+        meter?.Count("plugin-catalog.redirect-refused");
+        throw new InvalidDataException("The download was redirected to a non-https address.");
+    }
+
+    private string? Allowed(string? url) => url is not null && Uri.TryCreate(url, UriKind.Absolute, out var uri) && IsAllowedAddress(uri) ? url : null;
     private static string Clip(string text, int max = 300) => text.Length > max ? text[..max] : text;
 
     private sealed record CatalogIndex(string? Format, int FormatVersion, string? Version, List<CatalogPlugin>? Plugins);

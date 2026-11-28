@@ -242,10 +242,15 @@ La CLI nel container (`docker compose exec contextindex contextindex …`) vede 
 `localhost` e `127.0.0.1` in modalità locale, imposta `AllowedHosts`. Un server per il team viene eseguito in modalità centralizzata dietro un reverse proxy: vedi
 [Modalità di distribuzione](../administration/deployment-modes).
 
-**Catalogo dei plugin:** nel container l'indirizzo del catalogo dei plugin è fisso. Impostalo con `ContextIndex__Plugins__Catalog__Url`
-(un indirizzo https di `index.json`); l'interfaccia, l'API HTTP e la CLI non possono modificarlo, un amministratore può solo attivare o
-disattivare il catalogo. Senza la variabile il catalogo non può essere attivato nel container. Vedi
-[Plugin: Origine del catalogo](../administration/plugins#catalog-source).
+### Catalogo dei plugin {#plugin-catalog}
+
+Nell'immagine ufficiale (`DOTNET_RUNNING_IN_CONTAINER=true`) l'indirizzo del catalogo firmato dei plugin proviene solo dalla configurazione: impostare `ContextIndex__Plugins__Catalog__Url` (https). Lì gli amministratori non possono impostare né modificare l'indirizzo dall'interfaccia utente, dall'API o dalla CLI (`409`, codice di problema `plugin-catalog-locked`); attivare o disattivare il catalogo resta consentito, a meno che anche `ContextIndex__Plugins__Catalog__Enabled` non lo imposti. Gli indirizzi http locali per lo sviluppo non vengono mai accettati nel container. Vedere [Plugin](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
 
 ## Passaggi di versione, backup e aggiornamenti {#upgrades-backups-and-updates}
 

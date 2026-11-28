@@ -53,6 +53,8 @@ public sealed class PluginLicenseMonitor(IServiceScopeFactory scopes, INotificat
     public async Task<int> CheckAsync(CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
+        // Plugins whose licence check got no answer yet (or that were never checked) are checked again, with or without an installed licence.
+        if (scope.ServiceProvider.GetService<PluginRuntime>() is { } runtime) await runtime.RunUnreportedLicenseChecksAsync("hourly pass", cancellationToken);
         var service = scope.ServiceProvider.GetRequiredService<PluginLicenseService>();
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         var entries = await service.ListAsync(cancellationToken);
@@ -123,5 +125,35 @@ public sealed class PluginLicenseMonitor(IServiceScopeFactory scopes, INotificat
             DedupWindow = TimeSpan.FromDays(1),
             Data = new Dictionary<string, string> { ["plugin"] = pluginId, ["state"] = state },
         };
+    }
+}
+
+/// <summary>
+/// Runs the licence check of every plugin loaded at startup once the host's services exist (in the background; the host does not wait). Before
+/// this, a licensed plugin would stay unusable until its licence was uploaded or the hourly pass covered it; a free plugin with a licence guard
+/// needs no licence at all (<see cref="PluginRuntime.RequiresLicense"/>).
+/// </summary>
+public sealed class PluginLicenseStartupChecks(PluginRuntime runtime, ILogger<PluginLicenseStartupChecks> logger) : IHostedService
+{
+    // Not disposed: a token source without a timer holds nothing to release, and StopAsync may run after the container's disposal.
+    private readonly CancellationTokenSource stopping = new();
+    private Task? running;
+
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        if (!runtime.Options.Enabled) return Task.CompletedTask;
+        running = Task.Run(async () =>
+        {
+            try { await runtime.RunUnreportedLicenseChecksAsync("startup", stopping.Token); }
+            catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "The licence checks of the plugins loaded at startup failed"); }
+        }, CancellationToken.None);
+        return Task.CompletedTask;
+    }
+
+    public async Task StopAsync(CancellationToken cancellationToken)
+    {
+        await stopping.CancelAsync();
+        if (running is not null) await Task.WhenAny(running, Task.Delay(Timeout.Infinite, cancellationToken)).ConfigureAwait(false);
     }
 }

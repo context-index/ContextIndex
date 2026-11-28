@@ -3033,7 +3033,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Οποιαδήποτε εγκατάσταση</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>Λειτουργίες</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>Ελέγχθηκε</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Το πρόσθετο δεν έχει ελέγξει ακόμη την άδεια χρήσης του (το κάνει όταν εργάζεται για πρώτη φορά ή μετά από μεταφόρτωση).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Το πρόσθετο δεν έχει ελέγξει ακόμη την άδεια χρήσης του (το κάνει αμέσως μετά την ενεργοποίησή του, μετά από μεταφόρτωση και κάθε ώρα).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>Το {0} μεταφορτώθηκε από τον χρήστη {1} στις {2}</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>Μεταφόρτωση αρχείου άδειας χρήσης</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>Αντικατάσταση αρχείου άδειας χρήσης</value></data>
@@ -7450,7 +7450,6 @@
   <data name="PluginStoreManageInstalled" xml:space="preserve"><value>Εγκατεστημένα πρόσθετα</value></data>
   <data name="PluginStoreOpen" xml:space="preserve"><value>Άνοιγμα του καταστήματος προσθέτων</value></data>
   <data name="NavPluginStore" xml:space="preserve"><value>Κατάστημα προσθέτων</value></data>
-  <data name="PluginCatalogUrlLockedContainer" xml:space="preserve"><value>Ορίζεται σταθερά σε αυτήν την εικόνα κοντέινερ (ContextIndex:Plugins:Catalog:Url): η διεύθυνση δεν μπορεί να αλλάξει εδώ· ο κατάλογος προσθέτων μπορεί μόνο να ενεργοποιηθεί ή να απενεργοποιηθεί.</value></data>
-  <data name="PluginCatalogUrlLockedConfiguration" xml:space="preserve"><value>Ορίζεται από τη διαμόρφωση (ContextIndex:Plugins:Catalog:Url): η διεύθυνση δεν μπορεί να αλλάξει εδώ· ο κατάλογος προσθέτων μπορεί μόνο να ενεργοποιηθεί ή να απενεργοποιηθεί.</value></data>
-  <data name="PluginCatalogUrlNotConfigured" xml:space="preserve"><value>Δεν έχει διαμορφωθεί διεύθυνση καταλόγου για αυτό το κοντέινερ. Ορίστε το ContextIndex:Plugins:Catalog:Url κατά την εκκίνησή του για να χρησιμοποιήσετε τον κατάλογο προσθέτων.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Ο κατάλογος προσθέτων ορίζεται από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog): μόνο για ανάγνωση εδώ. Αλλάξτε τον εκεί και επανεκκινήστε το ContextIndex.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>Το ContextIndex εκτελείται στο επίσημο κοντέινερ: η διεύθυνση του καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog:Url) και δεν μπορεί να αλλάξει εδώ. Μπορείτε ακόμη να ενεργοποιείτε ή να απενεργοποιείτε τον κατάλογο.</value></data>
 </root>

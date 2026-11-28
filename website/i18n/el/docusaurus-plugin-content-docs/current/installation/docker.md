@@ -242,10 +242,15 @@ docker compose logs contextindex                                          # the 
 `localhost` και `127.0.0.1` στην τοπική λειτουργία, ορίστε το `AllowedHosts`. Ένας διακομιστής ομάδας εκτελείται στην κεντρική λειτουργία πίσω από αντίστροφο διακομιστή μεσολάβησης: ανατρέξτε στις
 [Λειτουργίες ανάπτυξης](../administration/deployment-modes).
 
-**Κατάλογος προσθέτων:** στο κοντέινερ η διεύθυνση του καταλόγου προσθέτων είναι σταθερή. Ορίστε την με το `ContextIndex__Plugins__Catalog__Url`
-(μια διεύθυνση https του `index.json`)· το UI, το HTTP API και το CLI δεν μπορούν να την αλλάξουν, ένας διαχειριστής μπορεί μόνο να
-ενεργοποιήσει ή να απενεργοποιήσει τον κατάλογο. Χωρίς τη μεταβλητή ο κατάλογος δεν μπορεί να ενεργοποιηθεί στο κοντέινερ. Δείτε
-[Πρόσθετα: Πηγή καταλόγου](../administration/plugins#catalog-source).
+### Κατάλογος προσθέτων {#plugin-catalog}
+
+Στην επίσημη εικόνα (`DOTNET_RUNNING_IN_CONTAINER=true`) η διεύθυνση του υπογεγραμμένου καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης: ορίστε το `ContextIndex__Plugins__Catalog__Url` (https). Οι διαχειριστές δεν μπορούν εκεί να ορίσουν ή να αλλάξουν τη διεύθυνση από το περιβάλλον χρήστη, το API ή το CLI (`409`, κωδικός προβλήματος `plugin-catalog-locked`)· η ενεργοποίηση και απενεργοποίηση του καταλόγου παραμένει επιτρεπτή, εκτός αν την ορίζει και το `ContextIndex__Plugins__Catalog__Enabled`. Τοπικές διευθύνσεις http για ανάπτυξη δεν γίνονται ποτέ δεκτές στο κοντέινερ. Δείτε [Πρόσθετα](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
 
 ## Αναβαθμίσεις, αντίγραφα ασφαλείας και ενημερώσεις {#upgrades-backups-and-updates}
 

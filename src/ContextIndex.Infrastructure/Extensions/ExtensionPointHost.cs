@@ -168,10 +168,10 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
     /// <summary>The licence verdict of a contribution for its extension point (null: usable).</summary>
     public string? LicenseProblem(PluginExtensionContribution contribution)
     {
-        if (!plugins.HasLicenseCheck(contribution.PluginId)) return null;
-        var status = plugins.LicenseStatus(contribution.PluginId);
-        if (status is null) return "The plugin has not reported its licence yet.";
-        if (!status.IsUsable) return $"The plugin's licence is {status.State}.";
+        // A free plugin (manifest pricing) needs no licence, even with a licence check; a paid one is refused with what to do.
+        if (plugins.LicenseRefusal(contribution.PluginId) is { } refusal) return refusal;
+        if (!plugins.RequiresLicense(contribution.PluginId)) return null;
+        var status = plugins.LicenseStatus(contribution.PluginId)!;
         var point = PluginExtensionPoints.Find(contribution.Point);
         if (status.Features is { Count: > 0 } features && point is not null && !point.AllowsFeature(features))
             return $"The plugin's licence does not include '{point.LicenseFeature}'.";

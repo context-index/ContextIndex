@@ -242,10 +242,15 @@ Die CLI im Container (`docker compose exec contextindex contextindex …`) sieht
 `localhost` und `127.0.0.1` die Einstellung `AllowedHosts`. Ein Teamserver läuft im Central-Modus hinter einem Reverse Proxy: siehe
 [Betriebsmodi](../administration/deployment-modes).
 
-**Plugin-Katalog:** Im Container ist die Adresse des Plugin-Katalogs festgelegt. Setze sie mit `ContextIndex__Plugins__Catalog__Url`
-(eine https-Adresse von `index.json`); die UI, die HTTP-API und die CLI können sie nicht ändern, ein Administrator kann den Katalog nur
-ein- oder ausschalten. Ohne die Variable kann der Katalog im Container nicht eingeschaltet werden. Siehe
-[Plugins: Katalogquelle](../administration/plugins#catalog-source).
+### Plugin-Katalog {#plugin-catalog}
+
+Im offiziellen Image (`DOTNET_RUNNING_IN_CONTAINER=true`) kommt die Adresse des signierten Plugin-Katalogs nur aus der Konfiguration: Setze `ContextIndex__Plugins__Catalog__Url` (https). Administratoren können die Adresse dort weder in der Benutzeroberfläche noch über die API oder die CLI setzen oder ändern (`409`, Problemcode `plugin-catalog-locked`); den Katalog ein- und ausschalten bleibt erlaubt, solange `ContextIndex__Plugins__Catalog__Enabled` das nicht ebenfalls festlegt. Lokale http-Adressen für die Entwicklung werden im Container nie akzeptiert. Siehe [Plugins](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
 
 ## Upgrades, Backups und Updates {#upgrades-backups-and-updates}
 
