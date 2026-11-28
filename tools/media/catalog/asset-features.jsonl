@@ -7053,6 +7053,15 @@
 {"asset": "screenshot:observability/export", "feature": "admin.observability.export.protocol", "relation": "shows", "origin": "auto", "rule": "string ObsProtocol"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.export.short-interval-confirm", "relation": "shows", "origin": "auto", "rule": "string ObsShortIntervalConfirmTitle"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.export.test", "relation": "shows", "origin": "auto", "rule": "string ObsTestConnection"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals.group", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals.group.metrics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals.inactive", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals.never-exported", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals.notes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals.pro-slot", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/export", "feature": "admin.observability.exported-signals.signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.header", "relation": "shows", "origin": "auto", "rule": "string NavObservability"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.header.open-logs", "relation": "shows", "origin": "auto", "rule": "string ObsOpenLogs"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.loading", "relation": "shows", "origin": "auto", "rule": "string ObsLoadFailed"}
@@ -7088,6 +7097,16 @@
 {"asset": "screenshot:observability/export", "feature": "admin.observability.traces.enabled", "relation": "shows", "origin": "auto", "rule": "string ObsTracesEnabled"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.traces.sample-ratio", "relation": "shows", "origin": "auto", "rule": "string ObsSampleRatio"}
 {"asset": "screenshot:observability/export", "feature": "admin.observability.validation", "relation": "shows", "origin": "auto", "rule": "string ValidationFailedMessage"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability", "relation": "shows", "origin": "auto", "rule": "route /admin/observability"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals.group", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals.group.metrics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals.inactive", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals.never-exported", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals.notes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals.pro-slot", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/exported", "feature": "admin.observability.exported-signals.signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability", "relation": "shows", "origin": "auto", "rule": "route /admin/observability"}
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability.export", "relation": "shows", "origin": "auto", "rule": "string ObsExportTitle"}
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability.export-status", "relation": "shows", "origin": "auto", "rule": "string ObsExportStatus"}
@@ -7103,6 +7122,15 @@
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability.export.protocol", "relation": "shows", "origin": "auto", "rule": "string ObsProtocol"}
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability.export.short-interval-confirm", "relation": "shows", "origin": "auto", "rule": "string ObsShortIntervalConfirmTitle"}
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability.export.test", "relation": "shows", "origin": "auto", "rule": "string ObsTestConnection"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals.group", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals.group.metrics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals.inactive", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals.never-exported", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals.notes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals.pro-slot", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/log-store", "feature": "admin.observability.exported-signals.signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability.header", "relation": "shows", "origin": "auto", "rule": "string NavObservability"}
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability.header.open-logs", "relation": "shows", "origin": "auto", "rule": "string ObsOpenLogs"}
 {"asset": "screenshot:observability/log-store", "feature": "admin.observability.loading", "relation": "shows", "origin": "auto", "rule": "string ObsLoadFailed"}
@@ -7153,6 +7181,15 @@
 {"asset": "screenshot:observability/metrics", "feature": "admin.observability.export.protocol", "relation": "shows", "origin": "auto", "rule": "string ObsProtocol"}
 {"asset": "screenshot:observability/metrics", "feature": "admin.observability.export.short-interval-confirm", "relation": "shows", "origin": "auto", "rule": "string ObsShortIntervalConfirmTitle"}
 {"asset": "screenshot:observability/metrics", "feature": "admin.observability.export.test", "relation": "shows", "origin": "auto", "rule": "string ObsTestConnection"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals.group", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals.group.metrics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals.inactive", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals.never-exported", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals.notes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals.pro-slot", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/metrics", "feature": "admin.observability.exported-signals.signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/metrics", "feature": "admin.observability.header", "relation": "shows", "origin": "auto", "rule": "string NavObservability"}
 {"asset": "screenshot:observability/metrics", "feature": "admin.observability.header.open-logs", "relation": "shows", "origin": "auto", "rule": "string ObsOpenLogs"}
 {"asset": "screenshot:observability/metrics", "feature": "admin.observability.loading", "relation": "shows", "origin": "auto", "rule": "string ObsLoadFailed"}
@@ -7203,6 +7240,15 @@
 {"asset": "screenshot:observability/page", "feature": "admin.observability.export.protocol", "relation": "shows", "origin": "auto", "rule": "string ObsProtocol"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.export.short-interval-confirm", "relation": "shows", "origin": "auto", "rule": "string ObsShortIntervalConfirmTitle"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.export.test", "relation": "shows", "origin": "auto", "rule": "string ObsTestConnection"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals.group", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals.group.metrics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals.inactive", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals.never-exported", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals.notes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals.pro-slot", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "admin.observability.exported-signals.signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.header", "relation": "shows", "origin": "auto", "rule": "string NavObservability"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.header.open-logs", "relation": "shows", "origin": "auto", "rule": "string ObsOpenLogs"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.loading", "relation": "shows", "origin": "auto", "rule": "string ObsLoadFailed"}
@@ -7277,6 +7323,15 @@
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability.export.protocol", "relation": "shows", "origin": "auto", "rule": "string ObsProtocol"}
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability.export.short-interval-confirm", "relation": "shows", "origin": "auto", "rule": "string ObsShortIntervalConfirmTitle"}
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability.export.test", "relation": "shows", "origin": "auto", "rule": "string ObsTestConnection"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals.group", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals.group.metrics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals.inactive", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals.never-exported", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals.notes", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals.pro-slot", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/status-failing", "feature": "admin.observability.exported-signals.signals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability.header", "relation": "shows", "origin": "auto", "rule": "string NavObservability"}
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability.header.open-logs", "relation": "shows", "origin": "auto", "rule": "string ObsOpenLogs"}
 {"asset": "screenshot:observability/status-failing", "feature": "admin.observability.loading", "relation": "shows", "origin": "auto", "rule": "string ObsLoadFailed"}
@@ -11651,14 +11706,18 @@
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
-{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
-{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.token-analytics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.token-analytics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
-{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11753,14 +11812,18 @@
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
-{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
-{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.token-analytics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.token-analytics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
-{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11855,14 +11918,18 @@
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
-{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
-{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.token-analytics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.token-analytics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
-{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11956,14 +12023,18 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.vector-index-defer-min-vectors", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
-{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
-{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.token-analytics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.token-analytics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
-{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -12081,14 +12152,18 @@
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
-{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
-{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.token-analytics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.token-analytics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
-{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -12129,6 +12204,11 @@
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:settings/privacy-scope", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
+{"asset": "screenshot:settings/privacy-scope", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy-scope", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy-scope", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy-scope", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -12183,14 +12263,18 @@
 {"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
-{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
-{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.token-analytics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.token-analytics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
-{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -12295,14 +12379,18 @@
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
-{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
-{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.token-analytics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.token-analytics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
-{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/token-analytics", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -12397,14 +12485,18 @@
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.vector-index-deferred-build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.indexing-performance.write-batch-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.loading", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "string PrivacyRetention"}
-{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "string AuditRetentionDays"}
-{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "string DiagnosticsRetentionDays"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.audit-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.diagnostics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.record-query-text", "relation": "shows", "origin": "auto", "rule": "string RecordQueryText"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.scope", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.scope.chat-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.scope.log-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.scope.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.token-analytics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.token-analytics-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "string UsageRetentionDays"}
-{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.usage-retention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.privacy-retention.usage-statistics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.background-priority", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.resource-limits.chat-cpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
