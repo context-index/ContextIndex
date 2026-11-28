@@ -264,6 +264,9 @@
             </div>
         </form>
     }
+
+    @* Free and always shown (also while the settings load): what leaves the server, from the registered meters. *@
+    <ExportedSignalsSection Signals="exported" Failed="exportedFailed" />
 </div>
 
 @code {
@@ -279,6 +282,8 @@
     private string? testError;
     private TelemetryConnectionTest? testResult;
     private LogFolderCheck? folderCheck;
+    private ExportedSignals? exported;
+    private bool exportedFailed;
 
     private static readonly string[] LogKeys =
     [
@@ -319,9 +324,25 @@
         newHeaders = null;
         removeHeaders = false;
         var ok = await TryAsync(async () => view = await QueryAdminAsync((sp, scope, ct) => sp.Get<ObservabilityAdministration>().GetAsync(scope, ct)));
-        if (!ok || view is null) { loadError ??= L["ObsLoadFailed"]; return; }
+        if (!ok || view is null) { loadError ??= L["ObsLoadFailed"]; await LoadExportedAsync(); return; }
         edit = view.Settings.Clone();
         saved = view.Settings.Clone();
+        await LoadExportedAsync();
+    }
+
+    /// <summary>What is exported now (after a save: the state of the saved settings).</summary>
+    private async Task LoadExportedAsync()
+    {
+        exportedFailed = false;
+        try
+        {
+            exported = await QueryAdminAsync((sp, scope, ct) => sp.Get<ExportedSignalsService>().GetAsync(scope, "ui", ct));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            exported = null;
+            exportedFailed = true;
+        }
     }
 
     private bool SetOn(TelemetrySet set) => edit!.Metrics.TryGetValue(set.Id, out var on) ? on : set.EnabledByDefault;

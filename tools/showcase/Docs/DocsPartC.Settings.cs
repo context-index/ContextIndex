@@ -63,12 +63,21 @@ public sealed partial class DocsPartC
             });
             await DetailAsync(page, variant, "settings/privacy", "section.ci-section:has(#settings-record-query-text)", new Regions
             {
+                { "scope", "[data-testid=settings-privacy-scope]" },
                 { "query-text", "label:has(#settings-record-query-text)" },
                 { "usage", ".ci-field:has(#settings-usage-retention-days)" },
                 { "audit", ".ci-field:has(#settings-audit-retention-days)" },
                 { "diagnostics", ".ci-field:has(#settings-diagnostics-retention-days)" },
                 { "statistics", "[data-testid=settings-usage-statistics]" },
             });
+            // The scope note at the top of Privacy & retention (what this server keeps locally vs. the anonymous usage statistics).
+            await DetailAsync(page, variant, "settings/privacy-scope", "[data-testid=settings-privacy-scope]", new Regions
+            {
+                { "local", "[data-testid=settings-privacy-scope-local]" },
+                { "who", "[data-testid=settings-privacy-scope-who]" },
+                { "shared", "[data-testid=settings-privacy-scope-shared]" },
+                { "usage-statistics", "[data-testid=settings-privacy-scope-usage-statistics]" },
+            }, pad: PanelPad);
             await DetailAsync(page, variant, "settings/token-analytics", "[data-testid=settings-token-analytics]", new Regions
             {
                 { "switch", "label:has(#settings-token-analytics-enabled)" },

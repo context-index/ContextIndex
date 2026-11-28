@@ -15,6 +15,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | إعدادات تصدير بيانات القياس عن بُعد ومخزن السجلات مع حالتها (لا تُرجَع قيم الترويسات أبدًا). | مسؤول |
 | [`PUT /api/v1/admin/observability`](#put-admin-observability) | حفظ الإعدادات؛ تُطبَّق فورًا (يُسجَّل في سجل التدقيق، مع إخفاء قيم الترويسات). headers: القيمة null تُبقي، و"" تُزيل، وأزواج name=value تستبدل. | مسؤول |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | إرسال إشارة اختبار لكل إشارة محددة إلى نقطة النهاية في الإعدادات المعطاة والإبلاغ عن النجاح أو الخطأ (يُسجَّل في سجل التدقيق). | مسؤول |
+| [`GET /api/v1/admin/observability/exported-signals`](#get-admin-observability-exported-signals) | ما يرسله تصدير القياس عن بُعد: حالة المقاييس والتتبّعات والسجلات وسجل الأمان، وكل مقياس مسجّل بحسب المجموعة (الاسم، والمقياس، والنوع، والوحدة، وأنه يُصدَّر أم لا)، وما لا يُصدَّر أبدًا. | مسؤول |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
@@ -217,9 +218,94 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/observability/test"
 ```
 
+## `GET /api/v1/admin/observability/exported-signals` {#get-admin-observability-exported-signals}
+
+ما يرسله تصدير القياس عن بُعد: حالة المقاييس والتتبّعات والسجلات وسجل الأمان، وكل مقياس مسجّل بحسب المجموعة (الاسم، والمقياس، والنوع، والوحدة، وأنه يُصدَّر أم لا)، وما لا يُصدَّر أبدًا.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ExportedSignals`](#schema-exportedsignals) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability/exported-signals"
+```
+
 ## المخططات {#schemas}
 
 كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `ExportedMetric` {#schema-exportedmetric}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية | نعم |  |
+| `meter` | سلسلة نصية | نعم |  |
+| `set` | سلسلة نصية | نعم |  |
+| `type` | سلسلة نصية | نعم |  |
+| `unit` | سلسلة نصية، يقبل null | نعم |  |
+| `description` | سلسلة نصية، يقبل null | نعم |  |
+| `exported` | قيمة منطقية | نعم |  |
+
+### `ExportedMetricGroup` {#schema-exportedmetricgroup}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `description` | سلسلة نصية | نعم |  |
+| `selected` | قيمة منطقية | نعم |  |
+| `exported` | قيمة منطقية | نعم |  |
+| `sets` | مصفوفة من [`ExportedMetricSet`](#schema-exportedmetricset) | نعم |  |
+| `metrics` | مصفوفة من [`ExportedMetric`](#schema-exportedmetric) | نعم |  |
+
+### `ExportedMetricSet` {#schema-exportedmetricset}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `selected` | قيمة منطقية | نعم |  |
+| `metrics` | عدد صحيح (int32) | نعم |  |
+
+### `ExportedSignalStates` {#schema-exportedsignalstates}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `exportActive` | قيمة منطقية | نعم |  |
+| `inactiveReason` | سلسلة نصية، يقبل null | نعم |  |
+| `metrics` | قيمة منطقية | نعم |  |
+| `traces` | قيمة منطقية | نعم |  |
+| `traceSampleRatio` | عدد (double) | نعم |  |
+| `logs` | قيمة منطقية | نعم |  |
+| `logMinimumLevel` | سلسلة نصية | نعم |  |
+| `securityLog` | سلسلة نصية | نعم |  |
+| `userNamesInMetrics` | قيمة منطقية | نعم |  |
+
+### `ExportedSignals` {#schema-exportedsignals}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `signals` | [`ExportedSignalStates`](#schema-exportedsignalstates) | نعم |  |
+| `groups` | مصفوفة من [`ExportedMetricGroup`](#schema-exportedmetricgroup) | نعم |  |
+| `neverExported` | مصفوفة من السلاسل النصية | نعم |  |
+| `notes` | مصفوفة من السلاسل النصية | نعم |  |
+| `metricCount` | عدد صحيح (int32) | لا |  |
+| `exportedMetricCount` | عدد صحيح (int32) | لا |  |
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 

@@ -208,6 +208,40 @@ e MCP seguono le analisi delle richieste: vengono registrate quando *Registra an
 ContextIndex non dispone di un endpoint `/metrics` senza autenticazione: Prometheus riceve le metriche tramite OTLP (il suo ricevitore OTLP oppure tramite un
 Collector o Alloy).
 
+## Cosa viene esportato {#what-is-exported}
+
+In fondo alla pagina un pannello gratuito, <span class="ci-ui">Cosa viene esportato</span>, risponde all'unica domanda che un amministratore si pone prima di attivare
+l'esportazione: *che cosa lascia davvero questo server?* È sempre visibile — anche mentre le impostazioni sopra stanno ancora
+caricando, e sia che l'esportazione sia attiva o no — ed è costruito dai meter che questo processo ha registrato, così un nuovo meter
+compare qui da solo, senza alcun elenco da mantenere.
+
+<Screenshot
+  name="observability/exported"
+  alt="Il pannello «Cosa viene esportato»: lo stato di ogni segnale, ciò che non viene mai esportato e un gruppo di metriche con le sue metriche registrate"
+  marks={[
+    {n: 1, region: 'signals'},
+    {n: 2, region: 'never-exported'},
+    {n: 3, region: 'group'},
+  ]}
+/>
+
+1. **Segnali.** Una riga per segnale — <span class="ci-ui">Metriche</span>, <span class="ci-ui">Tracce</span>, <span class="ci-ui">Log</span> e il <span class="ci-ui">Log di sicurezza</span> — ciascuno contrassegnato come <span class="ci-ui">Inviato</span> o
+   <span class="ci-ui">Non inviato</span> per le impostazioni salvate, con la frequenza di campionamento delle tracce, il livello minimo dei log e, per le
+   metriche, quante delle metriche registrate vengono inviate. Il log di sicurezza (eventi di audit e accessi) segue l'esportazione dei
+   log: esce per intero quando il livello minimo è Information o inferiore, solo i suoi problemi a un livello superiore, e resta sul
+   server quando i log non vengono esportati.
+2. **Mai esportato.** I dati che non lasciano mai il server, qualunque siano le impostazioni: <span class="ci-ui">Contenuti dei file indicizzati</span>, <span class="ci-ui">Prompt e domande della chat</span>, <span class="ci-ui">Risposte della chat</span>,
+   <span class="ci-ui">Testi di ricerca e query string</span> e <span class="ci-ui">Segreti e credenziali: password, chiavi API, token e valori delle intestazioni</span>. È l'elenco verificato sul codice (vedi [Privacy](#privacy)), non una promessa: le etichette delle
+   metriche sono identificatori a bassa cardinalità, le tracce eliminano la query string e i messaggi di log vengono oscurati.
+3. **Gruppi di metriche.** Ogni gruppo, con le sue metriche registrate dietro un elemento richiudibile — il nome di ogni metrica, il
+   tipo (contatore, istogramma, gauge, …) e l'unità, e se viene inviata ora. Un gruppo senza alcuna metrica registrata in questo
+   processo lo segnala.
+
+Quando l'esportazione è disattivata il pannello elenca comunque ogni metrica che *invierebbe* e tutto ciò che non invia mai, così la
+scelta è informata prima di attivare qualsiasi cosa. Gli stessi dati sono disponibili senza licenza tramite l'API HTTP
+(`GET /api/v1/admin/observability/exported-signals`, [riferimento API](../http-api/reference/observability)) e la CLI
+(`contextindex observability exported`, [riferimento CLI](../cli/reference)), così una revisione può essere automatizzata. Leggerli è
+un'azione riservata agli amministratori, conteggiata nelle [statistiche d'uso](./usage-statistics) ma non registrata nell'audit.
 ## Dashboard in tempo reale {#live-dashboards}
 
 «In tempo reale» corrisponde all'intervallo di esportazione più quello di aggiornamento della dashboard: con l'intervallo predefinito di 10 s e un aggiornamento ogni 10 s in Grafana, un valore risale al

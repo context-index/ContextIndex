@@ -5330,7 +5330,7 @@
   <data name="AuditChangedTo" xml:space="preserve"><value>geändert zu</value></data>
   <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Audit-Einträge automatisch löschen</value></data>
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>Audit-Einträge, die älter als {0} Tage sind, werden täglich endgültig gelöscht. Die Änderung und jede Bereinigung werden im Audit-Protokoll festgehalten. Willst du sie automatisch löschen?</value></data>
-  <data name="AuditRetentionHint" xml:space="preserve"><value>0 behält Audit-Einträge für immer (Standard). Das Löschen einzuschalten braucht eine zweite Bestätigung.</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>Audit-Einträge, die älter sind, werden täglich endgültig gelöscht. 0 behält sie für immer (Standard); das Löschen einzuschalten braucht eine zweite Bestätigung.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Audit-Einträge automatisch zu löschen braucht eine zweite Bestätigung: Einträge, die älter als die Aufbewahrungsfrist sind, werden täglich endgültig gelöscht.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Ersteinrichtung · Schritt 2 von 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Ersteinrichtung · Schritt 3 von 3 (optional)</value></data>
@@ -7298,7 +7298,7 @@
   <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Token-Analyse erfassen</value></data>
   <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Zahlen pro Suche, MCP-Tool-Aufruf, Chat-Antwort und API-Abfrage: zurückgegebene Tokens, die Schätzung ohne den Index, Ergebnisse, Dauer, Projekt, Benutzer und Client. Nie eine Anfrage, eine Passage oder ein Dateiname.</value></data>
   <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Einzelne Einträge der Token-Analyse (Tage)</value></data>
-  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 Tage (Standard 90). Die Tagessummen bleiben, bis du sie löschst.</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>Rohdatensätze, die älter sind, werden täglich gelöscht (7-3650, Standard 90); die Tagessummen bleiben, bis du sie löschst.</value></data>
   <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Token-Analyse öffnen</value></data>
   <data name="MyUsageTokens" xml:space="preserve"><value>Tokens</value></data>
   <data name="MyUsageTokensHint" xml:space="preserve"><value>Deine eigenen Suchen, MCP-Tool-Aufrufe, Chat-Antworten und API-Abfragen: der Kontext, den sie zurückgegeben haben, und die Tokens, die du ohne den Index gelesen hättest.</value></data>
@@ -7502,4 +7502,52 @@
   <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber noch nicht freigegeben. Gib ihn unter Plugin-Assemblys frei, um ihn zu nutzen.</value></data>
   <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Zuerst freigeben</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>Das heruntergeladene Paket passt nicht zum signierten Katalog (SHA-256), auch nachdem der Katalog neu geladen wurde; es wurde nichts installiert. Aktualisiere den Katalog und versuche es noch einmal; schlägt es weiter fehl, wurde das Paket auf dem Katalogserver nach dem Signieren des Katalogs geändert.</value></data>
+  <data name="PrivacyScopeTitle" xml:space="preserve"><value>Aufzeichnungen auf diesem Server</value></data>
+  <data name="PrivacyScopeLocal" xml:space="preserve"><value>Dieser Abschnitt legt fest, wie lange dieser Server seine eigenen Aufzeichnungen aufbewahrt: Nutzungsereignisse, Token-Analyse, Indexierungsdiagnosen und das Audit-Protokoll. Chatverlauf und Protokolldateien haben eine eigene Aufbewahrung (siehe unten). Alles bleibt in der Datenbank und im Protokollordner dieser Installation.</value></data>
+  <data name="PrivacyScopeWho" xml:space="preserve"><value>Wer sie sieht: Administratoren sehen das Audit-Protokoll, die Protokolle, die Diagnosen und die Nutzung aller; jeder Benutzer sieht seine eigenen Chats und seine eigene Nutzung unter Meine Nutzung.</value></data>
+  <data name="PrivacyScopeShared" xml:space="preserve"><value>Was anonym mit dem Entwickler geteilt wird, wenn du es erlaubst, ist eine eigene Einstellung: Nutzungsstatistik.</value></data>
+  <data name="PrivacyScopeChatRetention" xml:space="preserve"><value>Aufbewahrung Chats</value></data>
+  <data name="PrivacyScopeLogRetention" xml:space="preserve"><value>Aufbewahrung Protokolle</value></data>
+  <data name="UsageRetentionHint" xml:space="preserve"><value>Nutzungsdatensätze von Suche, API, MCP und Chat, die älter sind, werden täglich gelöscht.</value></data>
+  <data name="DiagnosticsRetentionHint" xml:space="preserve"><value>Indexierungsdiagnosen (übersprungene und fehlgeschlagene Dateien, Warnungen), die älter sind, werden täglich gelöscht.</value></data>
+  <data name="ObsExportedTitle" xml:space="preserve"><value>Was exportiert wird</value></data>
+  <data name="ObsExportedHint" xml:space="preserve"><value>Aus den Metern gelesen, die dieser Server registriert hat: Jede Metrik, die er senden kann, steht hier, ob der Export an ist oder aus.</value></data>
+  <data name="ObsExportedLoadFailed" xml:space="preserve"><value>Die Liste der exportierten Signale konnte nicht gelesen werden.</value></data>
+  <data name="ObsExportedInactive" xml:space="preserve"><value>Der Export ist aus: Keine Metriken, Traces oder Protokolle verlassen diesen Server. Unten stehen die Metriken, die er senden würde, und was er nie sendet.</value></data>
+  <data name="ObsExportedSignalsTitle" xml:space="preserve"><value>Signale</value></data>
+  <data name="ObsExportedSent" xml:space="preserve"><value>Wird gesendet</value></data>
+  <data name="ObsExportedNotSent" xml:space="preserve"><value>Wird nicht gesendet</value></data>
+  <data name="ObsExportedNotSelected" xml:space="preserve"><value>Nicht ausgewählt</value></data>
+  <data name="ObsExportedMetricCount" xml:space="preserve"><value>Gesendete registrierte Metriken: {0} von {1}</value></data>
+  <data name="ObsExportedTracesDetail" xml:space="preserve"><value>{0} % der Anfragen</value></data>
+  <data name="ObsExportedLogsDetail" xml:space="preserve"><value>Einträge ab {0}, Geheimnisse geschwärzt</value></data>
+  <data name="ObsExportedSecurityAll" xml:space="preserve"><value>Seine Einträge gehen mit den Protokollen hinaus (Audit-Ereignisse, Anmeldungen), samt Namen der Handelnden und IP-Adressen.</value></data>
+  <data name="ObsExportedSecurityPartial" xml:space="preserve"><value>Seine Einträge ab {0} gehen mit den Protokollen hinaus (fehlgeschlagene Audit-Ereignisse, Anmeldeprobleme).</value></data>
+  <data name="ObsExportedSecurityOff" xml:space="preserve"><value>Bleibt auf diesem Server (der Protokollexport ist aus).</value></data>
+  <data name="ObsNeverExportedTitle" xml:space="preserve"><value>Nie exportiert</value></data>
+  <data name="ObsNeverExported_file_contents" xml:space="preserve"><value>Inhalte indexierter Dateien</value></data>
+  <data name="ObsNeverExported_prompts" xml:space="preserve"><value>Prompts und Chatfragen</value></data>
+  <data name="ObsNeverExported_answers" xml:space="preserve"><value>Chatantworten</value></data>
+  <data name="ObsNeverExported_search_texts" xml:space="preserve"><value>Suchtexte und Query-Strings</value></data>
+  <data name="ObsNeverExported_secrets" xml:space="preserve"><value>Geheimnisse und Zugangsdaten: Passwörter, API-Schlüssel, Tokens und Header-Werte</value></data>
+  <data name="ObsExportedNotesTitle" xml:space="preserve"><value>Was die eingeschalteten Signale enthalten können</value></data>
+  <data name="ObsExportedNote_metric_labels" xml:space="preserve"><value>Metrik-Labels: Projekt-IDs, Modellnamen, Routen, Kanäle, API-Schlüssel-IDs und Ergebnisse.</value></data>
+  <data name="ObsExportedNote_user_names" xml:space="preserve"><value>Benutzernamen (user.name) in den Metriken der HTTP-API und von MCP, weil Benutzernamen in Metrik-Labels eingeschaltet ist.</value></data>
+  <data name="ObsExportedNote_trace_urls" xml:space="preserve"><value>Spans: Routenvorlagen statt Pfaden sowie Host und Pfad ausgehender Aufrufe; nie ein Query-String oder ein Anfragetext.</value></data>
+  <data name="ObsExportedNote_log_records" xml:space="preserve"><value>Protokolleinträge, auch die des Sicherheitsprotokolls, können Benutzernamen, IP-Adressen, Projekt-IDs und die Dateipfade von Indexierungsmeldungen enthalten; Geheimnisse werden geschwärzt.</value></data>
+  <data name="ObsExportedShowMetrics" xml:space="preserve"><value>Metriken ({0})</value></data>
+  <data name="ObsExportedNoMetrics" xml:space="preserve"><value>In diesem Prozess ist noch keine Metrik dieser Gruppe registriert.</value></data>
+  <data name="ObsExportedTableCaption" xml:space="preserve"><value>Metriken von {0}</value></data>
+  <data name="ObsExportedColName" xml:space="preserve"><value>Metrik</value></data>
+  <data name="ObsExportedColType" xml:space="preserve"><value>Typ</value></data>
+  <data name="ObsExportedColUnit" xml:space="preserve"><value>Einheit</value></data>
+  <data name="ObsExportedColDescription" xml:space="preserve"><value>Beschreibung</value></data>
+  <data name="ObsInstrument_counter" xml:space="preserve"><value>Zähler</value></data>
+  <data name="ObsInstrument_up_down_counter" xml:space="preserve"><value>Auf-/Ab-Zähler</value></data>
+  <data name="ObsInstrument_histogram" xml:space="preserve"><value>Histogramm</value></data>
+  <data name="ObsInstrument_gauge" xml:space="preserve"><value>Messgrösse</value></data>
+  <data name="ObsInstrument_observable_counter" xml:space="preserve"><value>Zähler (beobachtet)</value></data>
+  <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Auf-/Ab-Zähler (beobachtet)</value></data>
+  <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Messgrösse (beobachtet)</value></data>
+  <data name="ObsInstrument_other" xml:space="preserve"><value>Andere</value></data>
 </root>

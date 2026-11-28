@@ -5330,7 +5330,7 @@
   <data name="AuditChangedTo" xml:space="preserve"><value>تغيّر إلى</value></data>
   <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>حذف سجلات التدقيق تلقائيًا</value></data>
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>ستُحذف سجلات التدقيق الأقدم من {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} نهائيًا كل يوم. يُسجَّل هذا التغيير وكل عملية تنظيف في سجل التدقيق. هل تريد حذفها تلقائيًا؟</value></data>
-  <data name="AuditRetentionHint" xml:space="preserve"><value>القيمة 0 تحتفظ بسجلات التدقيق إلى الأبد (الافتراضي). يتطلب تفعيل الحذف تأكيدًا ثانيًا.</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>تُحذَف كل يوم نهائيًا سجلات التدقيق الأقدم من هذه المدة. القيمة 0 تحتفظ بها إلى الأبد (الافتراضي)، ويتطلب تفعيل الحذف تأكيدًا ثانيًا.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>يتطلب حذف سجلات التدقيق تلقائيًا تأكيدًا ثانيًا: تُحذف السجلات الأقدم من مدة الاحتفاظ نهائيًا كل يوم.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>التشغيل الأول · الخطوة 2 من 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>التشغيل الأول · الخطوة 3 من 3 (اختيارية)</value></data>
@@ -7298,7 +7298,7 @@
   <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>جمع تحليلات الوحدات النصية</value></data>
   <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>أعداد لكل عملية بحث واستدعاء أداة MCP وإجابة محادثة وقراءة API: الوحدات النصية المُعادة، والتقدير دون الفهرس، والنتائج، والمدة، والمشروع، والمستخدم، والعميل. ولا يُخزَّن أبدًا أي استعلام أو مقطع أو اسم ملف.</value></data>
   <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>السجلات الخام لتحليلات الوحدات النصية (بالأيام)</value></data>
-  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>من 7 إلى 3650 يومًا (الافتراضي 90). وتبقى المجاميع اليومية إلى أن تحذفها.</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>تُحذَف كل يوم السجلات الأولية الأقدم من هذه المدة (من 7 إلى 3650، والافتراضي 90)، وتبقى المجاميع اليومية إلى أن تحذفها.</value></data>
   <data name="TokenAnalyticsOpen" xml:space="preserve"><value>فتح تحليلات الوحدات النصية</value></data>
   <data name="MyUsageTokens" xml:space="preserve"><value>الوحدات النصية</value></data>
   <data name="MyUsageTokensHint" xml:space="preserve"><value>عمليات البحث واستدعاءات أدوات MCP وإجابات المحادثة وقراءات API الخاصة بك: السياق الذي أعادته، والوحدات النصية التي كنت ستقرؤها دون الفهرس.</value></data>
@@ -7502,4 +7502,52 @@
   <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>الوضع الداكن مثبّت، لكنه لم يُعتمد بعد. اعتمده ضمن تجميعات المكوّنات الإضافية لتتمكن من استخدامه.</value></data>
   <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>اعتمده أولًا</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>لا تطابق الحزمة المنزَّلة الدليل الموقَّع (SHA-256)، حتى بعد إعادة تحميل الدليل؛ لم يُثبَّت أي شيء. حدّث الدليل وحاول مرة أخرى؛ وإذا استمر الفشل، فقد تغيّرت الحزمة على خادم الدليل بعد توقيع الدليل.</value></data>
+  <data name="PrivacyScopeTitle" xml:space="preserve"><value>السجلات المحفوظة على هذا الخادم</value></data>
+  <data name="PrivacyScopeLocal" xml:space="preserve"><value>يحدّد هذا القسم المدة التي يحتفظ فيها هذا الخادم بسجلاته: أحداث الاستخدام وتحليلات الوحدات النصية وتشخيصات الفهرسة وسجل التدقيق. أما سجل المحادثات وملفات السجلات فلكلٍّ منهما مدة احتفاظ خاصة (انظر أدناه). وتبقى هذه البيانات كلها في قاعدة بيانات هذا التثبيت وفي مجلد سجلاته.</value></data>
+  <data name="PrivacyScopeWho" xml:space="preserve"><value>مَن يطّلع عليها: يطّلع المسؤولون على سجل التدقيق والسجلات والتشخيصات واستخدام جميع المستخدمين، ويطّلع كل مستخدم على محادثاته واستخدامه هو في صفحة «استخدامي».</value></data>
+  <data name="PrivacyScopeShared" xml:space="preserve"><value>أما ما يُشارَك مع المطوّر دون الكشف عن الهوية، إن سمحتَ بذلك، فله إعداد مستقل: إحصاءات الاستخدام.</value></data>
+  <data name="PrivacyScopeChatRetention" xml:space="preserve"><value>الاحتفاظ بالمحادثات</value></data>
+  <data name="PrivacyScopeLogRetention" xml:space="preserve"><value>الاحتفاظ بالسجلات</value></data>
+  <data name="UsageRetentionHint" xml:space="preserve"><value>تُحذَف كل يوم سجلات استخدام البحث وواجهة API وMCP والمحادثة الأقدم من هذه المدة.</value></data>
+  <data name="DiagnosticsRetentionHint" xml:space="preserve"><value>تُحذَف كل يوم تشخيصات الفهرسة (الملفات المتخطّاة والفاشلة والتحذيرات) الأقدم من هذه المدة.</value></data>
+  <data name="ObsExportedTitle" xml:space="preserve"><value>ما الذي يُصدَّر</value></data>
+  <data name="ObsExportedHint" xml:space="preserve"><value>تُقرأ القائمة من أدوات القياس التي سجّلها هذا الخادم، فتظهر فيها كل المقاييس التي يمكنه إرسالها، سواء أكان التصدير مفعّلًا أم متوقفًا.</value></data>
+  <data name="ObsExportedLoadFailed" xml:space="preserve"><value>تعذّرت قراءة قائمة الإشارات المُصدَّرة.</value></data>
+  <data name="ObsExportedInactive" xml:space="preserve"><value>التصدير متوقف: لا تغادر هذا الخادمَ أيُّ مقاييس أو تتبّعات أو سجلات. وتجد أدناه المقاييس التي سيرسلها وما لا يرسله أبدًا.</value></data>
+  <data name="ObsExportedSignalsTitle" xml:space="preserve"><value>الإشارات</value></data>
+  <data name="ObsExportedSent" xml:space="preserve"><value>يُرسَل</value></data>
+  <data name="ObsExportedNotSent" xml:space="preserve"><value>لا يُرسَل</value></data>
+  <data name="ObsExportedNotSelected" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="ObsExportedMetricCount" xml:space="preserve"><value>المقاييس المسجّلة المُرسَلة: {0} من {1}</value></data>
+  <data name="ObsExportedTracesDetail" xml:space="preserve"><value>{0} % من الطلبات</value></data>
+  <data name="ObsExportedLogsDetail" xml:space="preserve"><value>الإدخالات بمستوى {0} فما فوق مع حجب الأسرار</value></data>
+  <data name="ObsExportedSecurityAll" xml:space="preserve"><value>تُرسَل إدخالاته مع السجلات (أحداث التدقيق وعمليات تسجيل الدخول)، بما فيها أسماء المنفّذين وعناوين IP.</value></data>
+  <data name="ObsExportedSecurityPartial" xml:space="preserve"><value>تُرسَل مع السجلات إدخالاته بمستوى {0} فما فوق (أحداث التدقيق الفاشلة ومشكلات تسجيل الدخول).</value></data>
+  <data name="ObsExportedSecurityOff" xml:space="preserve"><value>يبقى على هذا الخادم (تصدير السجلات متوقف).</value></data>
+  <data name="ObsNeverExportedTitle" xml:space="preserve"><value>لا يُصدَّر أبدًا</value></data>
+  <data name="ObsNeverExported_file_contents" xml:space="preserve"><value>محتويات الملفات المفهرسة</value></data>
+  <data name="ObsNeverExported_prompts" xml:space="preserve"><value>الموجِّهات وأسئلة المحادثة</value></data>
+  <data name="ObsNeverExported_answers" xml:space="preserve"><value>إجابات المحادثة</value></data>
+  <data name="ObsNeverExported_search_texts" xml:space="preserve"><value>نصوص البحث وسلاسل الاستعلام</value></data>
+  <data name="ObsNeverExported_secrets" xml:space="preserve"><value>الأسرار وبيانات الاعتماد: كلمات المرور ومفاتيح API والرموز المميزة وقيم الترويسات</value></data>
+  <data name="ObsExportedNotesTitle" xml:space="preserve"><value>ما قد تحتويه الإشارات المفعّلة</value></data>
+  <data name="ObsExportedNote_metric_labels" xml:space="preserve"><value>تسميات المقاييس: معرّفات المشاريع وأسماء النماذج والمسارات والقنوات ومعرّفات مفاتيح API والنتائج.</value></data>
+  <data name="ObsExportedNote_user_names" xml:space="preserve"><value>أسماء المستخدمين (user.name) في مقاييس HTTP API وMCP، لأن خيار «أسماء المستخدمين في تسميات المقاييس» مفعّل.</value></data>
+  <data name="ObsExportedNote_trace_urls" xml:space="preserve"><value>النطاقات (spans): قوالب المسارات بدلًا من المسارات الفعلية، ومضيف الاستدعاءات الصادرة ومسارها، ولا تتضمن أبدًا سلسلة استعلام أو متن طلب.</value></data>
+  <data name="ObsExportedNote_log_records" xml:space="preserve"><value>قد تحتوي إدخالات السجلات، بما فيها سجل الأمان، على أسماء المستخدمين وعناوين IP ومعرّفات المشاريع ومسارات الملفات في رسائل الفهرسة، مع حجب الأسرار.</value></data>
+  <data name="ObsExportedShowMetrics" xml:space="preserve"><value>المقاييس ({0})</value></data>
+  <data name="ObsExportedNoMetrics" xml:space="preserve"><value>لم يُسجَّل بعدُ أي مقياس من هذه المجموعة في هذه العملية.</value></data>
+  <data name="ObsExportedTableCaption" xml:space="preserve"><value>مقاييس {0}</value></data>
+  <data name="ObsExportedColName" xml:space="preserve"><value>المقياس</value></data>
+  <data name="ObsExportedColType" xml:space="preserve"><value>النوع</value></data>
+  <data name="ObsExportedColUnit" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="ObsExportedColDescription" xml:space="preserve"><value>الوصف</value></data>
+  <data name="ObsInstrument_counter" xml:space="preserve"><value>عدّاد</value></data>
+  <data name="ObsInstrument_up_down_counter" xml:space="preserve"><value>عدّاد صاعد ونازل</value></data>
+  <data name="ObsInstrument_histogram" xml:space="preserve"><value>مدرّج تكراري</value></data>
+  <data name="ObsInstrument_gauge" xml:space="preserve"><value>مقياس لحظي</value></data>
+  <data name="ObsInstrument_observable_counter" xml:space="preserve"><value>عدّاد (مرصود)</value></data>
+  <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>عدّاد صاعد ونازل (مرصود)</value></data>
+  <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>مقياس لحظي (مرصود)</value></data>
+  <data name="ObsInstrument_other" xml:space="preserve"><value>أخرى</value></data>
 </root>

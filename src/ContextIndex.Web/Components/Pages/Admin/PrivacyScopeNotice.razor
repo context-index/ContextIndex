@@ -1,0 +1,27 @@
+@using ContextIndex.Core.Usage
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceProvider Services
+@* The top of Settings → Privacy & retention: what this section is about (records this server keeps locally, how long, who sees them) and
+   what it is not (the anonymous usage statistics shared with the developer, a separate setting). Owners mixed the two up. *@
+<Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Shield" Title="@L["PrivacyScopeTitle"]" data-testid="settings-privacy-scope" data-ui-id="admin.settings.privacy-retention.scope">
+    <ChildContent>
+        <p class="ci-m0" data-testid="settings-privacy-scope-local">@L["PrivacyScopeLocal"]</p>
+        <p class="ci-m0" data-testid="settings-privacy-scope-who">@L["PrivacyScopeWho"]</p>
+        <p class="ci-m0" data-testid="settings-privacy-scope-shared">@L["PrivacyScopeShared"]</p>
+    </ChildContent>
+    <Actions>
+        <div class="ci-cluster">
+            <Button Href="/admin/usage-statistics" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Chart" OnClick="@(() => Count("usage-statistics"))"
+                    data-testid="settings-privacy-scope-usage-statistics" data-ui-id="admin.settings.privacy-retention.scope.usage-statistics">@L["UsageStatsOpen"]</Button>
+            <Button Href="/admin/ai-models" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Chat" OnClick="@(() => Count("chat-retention"))"
+                    data-testid="settings-privacy-scope-chat" data-ui-id="admin.settings.privacy-retention.scope.chat-retention">@L["PrivacyScopeChatRetention"]</Button>
+            <Button Href="/admin/observability" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.FileText" OnClick="@(() => Count("log-retention"))"
+                    data-testid="settings-privacy-scope-logs" data-ui-id="admin.settings.privacy-retention.scope.log-retention">@L["PrivacyScopeLogRetention"]</Button>
+        </div>
+    </Actions>
+</Callout>
+
+@code {
+    /// <summary>Feature usage: which way out of the explanation an administrator takes (settings.privacy-scope.opened.*).</summary>
+    private void Count(string target) => Services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "settings.privacy-scope.opened." + target);
+}
