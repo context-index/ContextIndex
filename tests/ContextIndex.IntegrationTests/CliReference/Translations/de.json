@@ -741,5 +741,22 @@
   "The administrator's e-mail (only when the server is not linked).": "Die E-Mail des Administrators (nur wenn der Server nicht verknüpft ist).",
   "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.": "Die Lizenzen des verknüpften Kontos abrufen, neue und verlängerte Lizenzen installieren und ihre Plätze online aktivieren.",
   "The seats of the installed cloud licence of a plugin (free, taken, this installation) for the seat chooser.": "Die Plätze der installierten Cloud-Lizenz eines Plugins (frei, belegt, diese Installation) für die Platzauswahl.",
-  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Einen gewählten Platz mit 'contextindex plugins seat-activate-online <plugin-id> --seat <n>' aktivieren. Jedes Gerät kann zweimal im Jahr kostenlos umgezogen werden."
+  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Einen gewählten Platz mit 'contextindex plugins seat-activate-online <plugin-id> --seat <n>' aktivieren. Jedes Gerät kann zweimal im Jahr kostenlos umgezogen werden.",
+  "The data store of every plugin: entries, size, projects, quota and whether it may write (read-only after its licence ended).": "Der Datenspeicher jedes Plugins: Einträge, Größe, Projekte, Kontingent und ob es schreiben darf (schreibgeschützt nach dem Ende seiner Lizenz).",
+  "One plugin's data per project and per collection (with its retention), and its quota.": "Die Daten eines Plugins pro Projekt und pro Sammlung (mit ihrer Aufbewahrung) und sein Kontingent.",
+  "The entries of a plugin's data store (metadata only, never the values), in pages.": "Die Einträge des Datenspeichers eines Plugins (nur Metadaten, nie die Werte), seitenweise.",
+  "Export a plugin's data (all of it, or one project's) as JSON Lines, also after its subscription ended.": "Die Daten eines Plugins (alle oder die eines Projekts) als JSON Lines exportieren, auch nach dem Ende seines Abonnements.",
+  "Delete a plugin's data: all of it, or one project's with --project. Cannot be undone; export it first.": "Die Daten eines Plugins löschen: alle oder mit --project die eines Projekts. Lässt sich nicht rückgängig machen; exportiere sie zuerst.",
+  "Set the quota of a plugin's data store, or go back to the defaults with --default.": "Das Kontingent des Datenspeichers eines Plugins festlegen oder mit --default zu den Standardwerten zurückkehren.",
+  "The first line is the header (format contextindex.plugin-data, version 1); every further line is one entry with its metadata and its value (json for JSON values, base64 for binary values). The export is audited.": "Die erste Zeile ist der Kopf (Format contextindex.plugin-data, Version 1); jede weitere Zeile ist ein Eintrag mit seinen Metadaten und seinem Wert (json für JSON-Werte, base64 für binäre Werte). Der Export wird protokolliert.",
+  "Only this project's data.": "Nur die Daten dieses Projekts.",
+  "Only the plugin-wide entries (no project).": "Nur die Plugin-weiten Einträge (ohne Projekt).",
+  "Only this collection.": "Nur diese Sammlung.",
+  "Only keys starting with this text.": "Nur Schlüssel, die mit diesem Text beginnen.",
+  "Only entries with this tag.": "Nur Einträge mit diesem Tag.",
+  "Entries per page (1-500, default 100).": "Einträge pro Seite (1-500, Standard 100).",
+  "The next value of the previous page.": "Der next-Wert der vorherigen Seite.",
+  "Largest size in megabytes (1-1048576).": "Maximale Größe in Megabyte (1-1048576).",
+  "Largest number of entries (1-100000000).": "Maximale Anzahl Einträge (1-100000000).",
+  "Use the defaults of the server (ContextIndex:Plugins:DataStore).": "Die Standardwerte des Servers verwenden (ContextIndex:Plugins:DataStore)."
 }
