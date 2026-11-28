@@ -111,6 +111,7 @@ public sealed partial class MediaCli
                                            dry run: what a change affects (default: HEAD vs. the working tree)
               regenerate (--affected [--base rev] | --outdated | --missing | --id a,b | --component C | --force-all)
                          [--lang l,..] [--theme t,..] [--dry-run] --work dir --cache dir [--target dir] [--metadata file]
+                         [--postgres-admin "<connection string>"] (the setup step's PostgreSQL screenshots)
               find-by-source <file>...     screenshots and videos that depend on a file
               deps <id>                    the full dependencies of one screenshot
               validate [--published]       registry consistency (with --published: against the screenshot branch)
@@ -411,6 +412,7 @@ public sealed partial class MediaCli
             StagingDirectory = Path.GetFullPath(Value("--staging") ?? Path.Combine(work, "media-staging")),
             TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, "website", "screenshots")),
             MetadataFile = Path.GetFullPath(Value("--metadata") ?? Path.Combine(root, config.Screenshots.SiteMetadata)),
+            PostgresAdmin = Value("--postgres-admin") ?? Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_POSTGRES_ADMIN"),
         };
         var outcomes = regenerator.Run(plan, registry, set);
         foreach (var group in outcomes.GroupBy(o => o.Result))
