@@ -5194,12 +5194,14 @@
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "string RunningCount"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.sidebar.brand", "relation": "shows", "origin": "auto", "rule": "string BrandHome"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.sidebar.instance-card.remote-mcp", "relation": "shows", "origin": "auto", "rule": "string RemoteMcpEnabled"}
+{"asset": "screenshot:oauth-clients/consent", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "string NavPluginPages"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.sidebar.visibility", "relation": "shows", "origin": "auto", "rule": "string PrimaryNavigation"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.signed-out-shell", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.skip-link", "relation": "shows", "origin": "auto", "rule": "string SkipToContent"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.plugin-items", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
@@ -5221,12 +5223,14 @@
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "string RunningCount"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.sidebar.brand", "relation": "shows", "origin": "auto", "rule": "string BrandHome"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.sidebar.instance-card.remote-mcp", "relation": "shows", "origin": "auto", "rule": "string RemoteMcpEnabled"}
+{"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "string NavPluginPages"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.sidebar.visibility", "relation": "shows", "origin": "auto", "rule": "string PrimaryNavigation"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.signed-out-shell", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.skip-link", "relation": "shows", "origin": "auto", "rule": "string SkipToContent"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.plugin-items", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
@@ -5785,6 +5789,7 @@
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.supported-languages", "relation": "shows", "origin": "auto", "rule": "string SupportedLanguages"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.supported-languages.analysis-level", "relation": "shows", "origin": "auto", "rule": "string TreeSitterFallbackOff"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.supported-languages.tree-sitter-status", "relation": "shows", "origin": "auto", "rule": "string TreeSitterActive"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.ui-contributions", "relation": "shows", "origin": "auto", "rule": "string UiContribTitle"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.unload-pending", "relation": "shows", "origin": "auto", "rule": "string PluginUnloadPendingTitle"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.vector-spaces", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.vector-spaces.build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5877,6 +5882,7 @@
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.supported-languages", "relation": "shows", "origin": "auto", "rule": "string SupportedLanguages"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.supported-languages.analysis-level", "relation": "shows", "origin": "auto", "rule": "string TreeSitterFallbackOff"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.supported-languages.tree-sitter-status", "relation": "shows", "origin": "auto", "rule": "string TreeSitterActive"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.ui-contributions", "relation": "shows", "origin": "auto", "rule": "string UiContribTitle"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.unload-pending", "relation": "shows", "origin": "auto", "rule": "string PluginUnloadPendingTitle"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.vector-spaces", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.vector-spaces.build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5969,6 +5975,7 @@
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.supported-languages", "relation": "shows", "origin": "auto", "rule": "string SupportedLanguages"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.supported-languages.analysis-level", "relation": "shows", "origin": "auto", "rule": "string TreeSitterFallbackOff"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.supported-languages.tree-sitter-status", "relation": "shows", "origin": "auto", "rule": "string TreeSitterActive"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.ui-contributions", "relation": "shows", "origin": "auto", "rule": "string UiContribTitle"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.unload-pending", "relation": "shows", "origin": "auto", "rule": "string PluginUnloadPendingTitle"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.vector-spaces", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.vector-spaces.build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6061,6 +6068,7 @@
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.supported-languages", "relation": "shows", "origin": "auto", "rule": "string SupportedLanguages"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.supported-languages.analysis-level", "relation": "shows", "origin": "auto", "rule": "string TreeSitterFallbackOff"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.supported-languages.tree-sitter-status", "relation": "shows", "origin": "auto", "rule": "string TreeSitterActive"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.ui-contributions", "relation": "shows", "origin": "auto", "rule": "string UiContribTitle"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.unload-pending", "relation": "shows", "origin": "auto", "rule": "string PluginUnloadPendingTitle"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.vector-spaces", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.vector-spaces.build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6153,6 +6161,7 @@
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.supported-languages", "relation": "shows", "origin": "auto", "rule": "string SupportedLanguages"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.supported-languages.analysis-level", "relation": "shows", "origin": "auto", "rule": "string TreeSitterFallbackOff"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.supported-languages.tree-sitter-status", "relation": "shows", "origin": "auto", "rule": "string TreeSitterActive"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.ui-contributions", "relation": "shows", "origin": "auto", "rule": "string UiContribTitle"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.unload-pending", "relation": "shows", "origin": "auto", "rule": "string PluginUnloadPendingTitle"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.vector-spaces", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.vector-spaces.build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7842,12 +7851,14 @@
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "string RunningCount"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.sidebar.brand", "relation": "shows", "origin": "auto", "rule": "string BrandHome"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.sidebar.instance-card.remote-mcp", "relation": "shows", "origin": "auto", "rule": "string RemoteMcpEnabled"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "string NavPluginPages"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.sidebar.visibility", "relation": "shows", "origin": "auto", "rule": "string PrimaryNavigation"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.signed-out-shell", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.skip-link", "relation": "shows", "origin": "auto", "rule": "string SkipToContent"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.plugin-items", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
@@ -7880,12 +7891,14 @@
 {"asset": "screenshot:sign-in/recover", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "string RunningCount"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.sidebar.brand", "relation": "shows", "origin": "auto", "rule": "string BrandHome"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.sidebar.instance-card.remote-mcp", "relation": "shows", "origin": "auto", "rule": "string RemoteMcpEnabled"}
+{"asset": "screenshot:sign-in/recover", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "string NavPluginPages"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.sidebar.visibility", "relation": "shows", "origin": "auto", "rule": "string PrimaryNavigation"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.signed-out-shell", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.skip-link", "relation": "shows", "origin": "auto", "rule": "string SkipToContent"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.plugin-items", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
@@ -7916,12 +7929,14 @@
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "string RunningCount"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.sidebar.brand", "relation": "shows", "origin": "auto", "rule": "string BrandHome"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.sidebar.instance-card.remote-mcp", "relation": "shows", "origin": "auto", "rule": "string RemoteMcpEnabled"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "string NavPluginPages"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.sidebar.visibility", "relation": "shows", "origin": "auto", "rule": "string PrimaryNavigation"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.signed-out-shell", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.skip-link", "relation": "shows", "origin": "auto", "rule": "string SkipToContent"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.plugin-items", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
@@ -8099,12 +8114,14 @@
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "string RunningCount"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.sidebar.brand", "relation": "shows", "origin": "auto", "rule": "string BrandHome"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.sidebar.instance-card.remote-mcp", "relation": "shows", "origin": "auto", "rule": "string RemoteMcpEnabled"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "string NavPluginPages"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.sidebar.visibility", "relation": "shows", "origin": "auto", "rule": "string PrimaryNavigation"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.signed-out-shell", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.skip-link", "relation": "shows", "origin": "auto", "rule": "string SkipToContent"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.plugin-items", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.resource-indicator.npu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
@@ -9335,6 +9352,7 @@
 {"asset": "video:intro-footage", "feature": "layout.sidebar.monitoring.search-quality", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:intro-footage", "feature": "layout.sidebar.monitoring.system-monitor", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:intro-footage", "feature": "layout.sidebar.new-tab", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
+{"asset": "video:intro-footage", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:intro-footage", "feature": "layout.sidebar.visibility", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:intro-footage", "feature": "layout.sidebar.workspace", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:intro-footage", "feature": "layout.sidebar.workspace.ai-chat", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
@@ -9354,9 +9372,11 @@
 {"asset": "video:intro-footage", "feature": "layout.top-bar.language", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor.css"}
 {"asset": "video:intro-footage", "feature": "layout.top-bar.open-navigation", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor"}
 {"asset": "video:intro-footage", "feature": "layout.top-bar.phone-layout", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor.css"}
+{"asset": "video:intro-footage", "feature": "layout.top-bar.plugin-items", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Layout/MainLayout.razor"}
 {"asset": "video:intro-footage", "feature": "layout.top-bar.search-fallback", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor"}
 {"asset": "video:intro-footage", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor"}
 {"asset": "video:intro-footage", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Layout/MainLayout.razor"}
+{"asset": "video:intro-footage", "feature": "plugins.plugin-id.page-id", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Layout/MainLayout.razor"}
 {"asset": "video:intro-footage", "feature": "search", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.behavior", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.behavior.defaults", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
@@ -10106,6 +10126,7 @@
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.sidebar.monitoring.search-quality", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.sidebar.monitoring.system-monitor", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.sidebar.new-tab", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
+{"asset": "video:tutorial-load-chat-model", "feature": "layout.sidebar.plugin-pages", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.sidebar.visibility", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.sidebar.workspace", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.sidebar.workspace.ai-chat", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/SideNav.razor"}
@@ -10122,6 +10143,8 @@
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.top-bar.open-navigation", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor"}
+{"asset": "video:tutorial-load-chat-model", "feature": "layout.top-bar.plugin-items", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Layout/MainLayout.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.top-bar.search-fallback", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/UI/TopBar.razor"}
 {"asset": "video:tutorial-load-chat-model", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Layout/MainLayout.razor"}
+{"asset": "video:tutorial-load-chat-model", "feature": "plugins.plugin-id.page-id", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Layout/MainLayout.razor"}
