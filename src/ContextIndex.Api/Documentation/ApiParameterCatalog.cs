@@ -645,6 +645,65 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
+            Name = "name", In = "path", Routes = ["api/v1/admin/plugins/credentials/{pluginId}/{name}"],
+            Description = "Name of a credential the plugin declares (credential:<name> in GET /api/v1/admin/plugins/permissions/{pluginId}).",
+            Examples = [new("token", "An API token", "github-token")],
+        },
+        // Plugin data store (plugin API 1.6): the entry listing's filters and paging.
+        Flag("pluginWide", "Only the plugin-wide entries (not those of a project)."),
+        new()
+        {
+            Name = "collection", Routes = ["api/v1/admin/plugins/data/{pluginId}/entries"], Description = "Only entries of this collection.",
+            Examples = [new("collection", "A collection", "summaries")],
+        },
+        new()
+        {
+            Name = "prefix", Routes = ["api/v1/admin/plugins/data/{pluginId}/entries"], Description = "Only entries whose key starts with this text.",
+            Examples = [new("prefix", "Keys of one folder", "src/orders/")],
+        },
+        new()
+        {
+            Name = "tag", Routes = ["api/v1/admin/plugins/data/{pluginId}/entries"], Description = "Only entries with this tag.",
+            Examples = [new("tag", "A tag", "stale")],
+        },
+        new()
+        {
+            Name = "limit", Routes = ["api/v1/admin/plugins/data/{pluginId}/entries"], Description = "Entries per page (at most 500).", Default = "100", Minimum = 1, Maximum = 500,
+            Examples = [new("default", "100 entries", 100), new("large", "500 entries", 500)],
+        },
+        new()
+        {
+            Name = "after", Routes = ["api/v1/admin/plugins/data/{pluginId}/entries"], Description = "Paging cursor: next of the previous page; omit for the first page.",
+            Examples = [new("cursor", "The next page", "1042")],
+        },
+        // ContextIndex Cloud downloads
+        new()
+        {
+            Name = "pluginId", In = "query", Routes = ["api/v1/admin/cloud/artifacts"], Description = "Plugin id (id in the plugin manifest and the cloud store).",
+            Examples = [new("plugin", "A plugin id", "acme.search-boost")],
+        },
+        new()
+        {
+            Name = "kind", Routes = ["api/v1/admin/cloud/artifacts"], Description = "Only downloads of this kind; omit for every kind.", Closed = true,
+            Values =
+            [
+                new("plugin-package", "The plugin package of exactly this ContextIndex version"), new("index-bundle", "Prepared index bundles"),
+                new("model", "Model files"), new("other", "Other files"),
+            ],
+            Examples = [new("package", "The plugin package", "plugin-package"), new("model", "Models", "model")],
+        },
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/admin/cloud/downloads/{id}*"], Description = "Download id (id in GET /api/v1/admin/cloud/downloads).",
+            Examples = [new("download", "A download id", "dl_3f9c2a7e5b1d4c8e9a6f2d7b")],
+        },
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/admin/usage-statistics/sent/{id}"], Description = "Sent report id (id in GET /api/v1/admin/usage-statistics/sent).",
+            Minimum = 1, Examples = [new("report", "A sent report id", 12)],
+        },
+        new()
+        {
             Name = "type", In = "path", Description = "Connector type.", Values = [new("postgresql", "PostgreSQL server with pgvector.")],
             Examples = [new("postgresql", "PostgreSQL", "postgresql")],
         },

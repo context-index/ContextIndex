@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="100_documents_e302b5aa" xml:space="preserve"><value>100 documentos</value></data>
+  <data name="100_entries_1b3cde90" xml:space="preserve"><value>100 entradas</value></data>
   <data name="100_groups_0fc98f2d" xml:space="preserve"><value>100 grupos</value></data>
   <data name="100_lines_d2a7967d" xml:space="preserve"><value>100 líneas</value></data>
   <data name="100_nodes_46439499" xml:space="preserve"><value>100 nodos</value></data>
@@ -15,6 +16,7 @@
   <data name="400_lines_43d24436" xml:space="preserve"><value>400 líneas</value></data>
   <data name="4_bit_K_quant_7d9e5178" xml:space="preserve"><value>K-quant de 4 bits</value></data>
   <data name="500_documents_30c19d2d" xml:space="preserve"><value>500 documentos</value></data>
+  <data name="500_entries_a48ab8f8" xml:space="preserve"><value>500 entradas</value></data>
   <data name="50_runs_bb4f911b" xml:space="preserve"><value>50 ejecuciones</value></data>
   <data name="8_bit_928f7dab" xml:space="preserve"><value>8 bits</value></data>
   <data name="API_key_16f0ee47" xml:space="preserve"><value>Clave de API</value></data>
@@ -94,10 +96,12 @@
   <data name="Architecture_map_projects_modules_f7294cb6" xml:space="preserve"><value>Mapa de arquitectura: proyectos, módulos, servicios, endpoints, trabajos en segundo plano, puntos de entrada, bases de datos.</value></data>
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Hacer una pregunta</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Hacer una pregunta (o regenerate=true: sustituir la última respuesta); la respuesta se transmite como server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
+  <data name="At_most_512_MB_729a3a7d" xml:space="preserve"><value>Como máximo 512 MB y un millón de entradas</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Eventos de auditoría que se devuelven (primero los más recientes, 1-2000).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Autenticado, pero falta el rol, el permiso del proyecto, la sesión o el encabezado CSRF</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Automático</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Automático (GPU predeterminada)</value></data>
+  <data name="Back_to_the_defaults_9c7cb347" xml:space="preserve"><value>Volver a los valores predeterminados</value></data>
   <data name="BGE_M3_e839b222" xml:space="preserve"><value>BGE-M3</value></data>
   <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>Volver a una base de datos retirada</value></data>
   <data name="Back_to_the_administrator_921b6d6f" xml:space="preserve"><value>Volver a los valores predeterminados del administrador.</value></data>
@@ -170,7 +174,23 @@
   <data name="Created_d70b9e24" xml:space="preserve"><value>Creado</value></data>
   <data name="Cross_project_map_projects_5e19479a" xml:space="preserve"><value>Mapa entre proyectos: proyectos, sus bases de datos, vínculos entre proyectos y relaciones resueltas entre proyectos.</value></data>
   <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Recursos actuales del host, el proceso, el contenedor, la GPU, el disco, la red y los sensores.</value></data>
+  <data name="Deny_starting_processes_80ad7420" xml:space="preserve"><value>Denegar el inicio de procesos</value></data>
+  <data name="Download_id_id_in_6487bf1b" xml:space="preserve"><value>Id de la descarga (id en GET /api/v1/admin/cloud/downloads).</value></data>
+  <data name="Entries_per_page_at_3801e490" xml:space="preserve"><value>Entradas por página (como máximo 500).</value></data>
   <data name="Every_GPU_and_NPU_65e6a1f9" xml:space="preserve"><value>Todas las GPU y NPU del host, de cualquier fabricante (tipo, fabricante, controlador, uso por motor, memoria, temperatura, potencia), con el uso medio de cada dispositivo en la ventana (1-900 s, 60 por defecto).</value></data>
+  <data name="Grant_a_network_host_982977aa" xml:space="preserve"><value>Conceder un host de red y un punto de conexión de red en su dirección</value></data>
+  <data name="Model_files_802ee412" xml:space="preserve"><value>Archivos de modelos</value></data>
+  <data name="Models_d17d2d78" xml:space="preserve"><value>Modelos</value></data>
+  <data name="Name_of_a_credential_c9b577c0" xml:space="preserve"><value>Nombre de una credencial que declara el plugin (credential:&lt;name&gt; en GET /api/v1/admin/plugins/permissions/{pluginId}).</value></data>
+  <data name="Only_downloads_of_this_bef11dbc" xml:space="preserve"><value>Solo descargas de este tipo; omítalo para todos los tipos.</value></data>
+  <data name="Only_entries_of_this_28514df8" xml:space="preserve"><value>Solo entradas de esta colección.</value></data>
+  <data name="Only_entries_whose_key_604d8649" xml:space="preserve"><value>Solo entradas cuya clave empieza por este texto.</value></data>
+  <data name="Only_entries_with_this_37d05380" xml:space="preserve"><value>Solo entradas con esta etiqueta.</value></data>
+  <data name="Only_the_plugin_wide_c2d89722" xml:space="preserve"><value>Solo las entradas de todo el plugin (no las de un proyecto).</value></data>
+  <data name="Other_files_f456eff6" xml:space="preserve"><value>Otros archivos</value></data>
+  <data name="Paging_cursor_next_of_63f97b93" xml:space="preserve"><value>Cursor de paginación: next de la página anterior; omítalo para la primera página.</value></data>
+  <data name="Plugin_id_id_in_06e21dd9" xml:space="preserve"><value>Id del plugin (id en el manifiesto del plugin y en la tienda de la nube).</value></data>
+  <data name="Prepared_index_bundles_853b3bf8" xml:space="preserve"><value>Paquetes de índice preparados</value></data>
   <data name="Seconds_of_in_memory_567ce5d7" xml:space="preserve"><value>Segundos de muestras en memoria que abarca el uso medio de cada dispositivo (1-900).</value></data>
   <data name="Data_access_0ea0a945" xml:space="preserve"><value>Acceso a datos</value></data>
   <data name="Database_change_420dc166" xml:space="preserve"><value>Cambio de base de datos</value></data>
@@ -225,6 +245,10 @@
   <data name="Install_with_confirmed_PostgreSQL_a8cdf16a" xml:space="preserve"><value>Instalar con copias de seguridad de PostgreSQL confirmadas</value></data>
   <data name="Prepare_the_installation_of_00d111ba" xml:space="preserve"><value>Preparar la instalación de una versión más reciente: descargarla y verificarla cuando sea necesario, extraerla junto a la instalación y realizar un inicio de prueba. La versión en ejecución no cambia hasta el reinicio.</value></data>
   <data name="Restart_into_the_prepared_ef9d78cd" xml:space="preserve"><value>Reiniciar con la versión preparada: el servidor se detiene, intercambia las carpetas del programa e inicia la nueva versión, que se revierte por sí misma si no puede iniciarse.</value></data>
+  <data name="Sent_report_id_id_08fff64d" xml:space="preserve"><value>Id del informe enviado (id en GET /api/v1/admin/usage-statistics/sent).</value></data>
+  <data name="Store_an_API_token_bb58c55c" xml:space="preserve"><value>Guardar un token de API</value></data>
+  <data name="The_plugin_package_ef6673ce" xml:space="preserve"><value>El paquete del plugin</value></data>
+  <data name="The_plugin_package_of_73ffbb4b" xml:space="preserve"><value>El paquete del plugin para exactamente esta versión de ContextIndex</value></data>
   <data name="Whether_this_instance_can_66186955" xml:space="preserve"><value>Si esta instancia puede instalar una versión por sí misma (o por qué no, con la solución), el progreso, la última instalación y los comandos de actualización manual.</value></data>
   <data name="E_mail_2550d962" xml:space="preserve"><value>Correo electrónico</value></data>
   <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>Cada evento SSE lleva un ChatStreamEvent en JSON. La pregunta se almacena primero; la respuesta se almacena cuando termina el flujo (también cuando el cliente se desconecta o lo detiene: estado stopped). uiLanguage (opcional, código de dos letras) es el idioma para preguntas cortas o ambiguas; el idioma que pida el usuario se mantiene durante la conversación. Con projectSearch, las herramientas de proyecto de solo lectura añaden datos del proyecto ([D1], ...: proyectos del ámbito, estadísticas, entidades, archivos, extractos; eventos tool). Con showReasoning, los modelos que razonan transmiten su razonamiento como eventos reasoning (nunca forma parte de la respuesta). Lo que usa la respuesta depende de la conversación: chat general (siempre), projectSearch (pasajes de proyectos [P1], [P2], ...), webSearch (resultados web [W1], ...; solo mientras un administrador tenga habilitada la búsqueda web) y notas de memoria ([M1], [M2]). Las citas se validan con lo que se proporcionó al modelo; los ids desconocidos se enumeran en invalidCitations. El mensaje final incluye la atribución: el origen de cada párrafo (project, web, memory, model, mixed) con proyectos y dominios, y un resumen. Sin projectSearch, una pregunta sobre los propios proyectos del usuario no se pasa al modelo: el flujo termina con un evento consent-required (una solicitud de acceso que enumera los proyectos legibles y lo que se leería) y done; tras POST .../messages/{messageId}/consent, consentMessageId la responde. Los errores anteriores al inicio del flujo son respuestas problem (404 conversación desconocida, 409 chat deshabilitado / modelo no disponible / ya hay una generación en curso, 400 pregunta no válida).</value></data>
