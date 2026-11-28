@@ -246,6 +246,19 @@ ContextIndex checks first what is possible and **never asks for more rights by i
 details, the commands an administrator can run (<span class="ci-ui">What an administrator can change (ContextIndex never does it by
 itself)</span>) and the <span class="ci-ui">Commands for a manual upgrade</span> of this platform.
 
+<Screenshot
+  name="updates/install"
+  alt="Install from the application on a server that cannot install by itself: the reasons with their remedy and the commands for a manual upgrade"
+  marks={[
+    {n: 1, region: 'reasons'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. The reasons why this server cannot install the release itself, each with its details and what an administrator can change.
+2. The commands for a manual upgrade of this platform, each with a copy button.
+
 | Reason | Cause | What to do |
 |---|---|---|
 | <span class="ci-ui">The service account cannot write next to the program folder.</span> | The server's account cannot create and rename folders in the installation's parent folder. The systemd unit's `ProtectSystem=strict` keeps `/opt` read-only, and `C:\Program Files` is writable only for administrators. | Give the account its program folder: Linux `sudo chown -R contextindex: /opt/contextindex` and `ReadWritePaths=/opt/contextindex` in `systemctl edit contextindex`; Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Or keep the folder read-only and upgrade by hand. |
@@ -287,6 +300,19 @@ A container is never updated in place, by design:
 So the page shows the commands (pull the new tag, recreate the container) for Compose, Compose with PostgreSQL and `docker run`, and warns
 <span class="ci-ui">Never recreate the container with an older image tag after an upgrade: the older version refuses a database that the
 newer one upgraded. To go back, restore the backup made before the upgrade first.</span>
+
+<Screenshot
+  name="updates/container"
+  alt="The upgrade section in a container: the Compose commands and the downgrade warning"
+  marks={[
+    {n: 1, region: 'compose'},
+    {n: 2, region: 'downgrade'},
+  ]}
+  pending
+/>
+
+1. The commands for Compose (Compose with PostgreSQL and docker run follow below), each with a copy button.
+2. The warning never to recreate the container with an older image tag.
 
 ### Messages {#installation-messages}
 

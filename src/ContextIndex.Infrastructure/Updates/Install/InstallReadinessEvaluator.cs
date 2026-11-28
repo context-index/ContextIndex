@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 
@@ -38,55 +39,38 @@ public static class InstallReadinessEvaluator
     {
         var blockers = new List<InstallBlocker>();
         var warnings = new List<string>();
-        if (!env.AllowedByConfiguration)
-            blockers.Add(new(InstallBlockers.DisabledByConfiguration, "ContextIndex:Updates:Allowed is false: update checks, downloads and installations are off."));
-        if (!env.InAppInstallAllowed)
-            blockers.Add(new(InstallBlockers.DisabledByPolicy, "ContextIndex:Updates:InAppInstall is false: updates are installed by the operator (managed installation)."));
+        if (!env.AllowedByConfiguration) blockers.Add(new(InstallBlockers.DisabledByConfiguration, ServiceMessages.UpdateBlockDisabledByConfiguration));
+        if (!env.InAppInstallAllowed) blockers.Add(new(InstallBlockers.DisabledByPolicy, ServiceMessages.UpdateBlockDisabledByPolicy));
         if (env.Deployment == DeploymentKind.Container)
         {
-            blockers.Add(new(InstallBlockers.Container,
-                "This instance runs from a container image. A container cannot replace its own image, and changed program files would be lost (and the " +
-                "application silently downgraded) the next time the container is recreated. Pull the new image tag and recreate the container."));
+            blockers.Add(new(InstallBlockers.Container, ServiceMessages.UpdateBlockContainer));
             return Result(env, blockers, warnings);
         }
-        if (env.DevelopmentBuild)
-            blockers.Add(new(InstallBlockers.DevelopmentBuild, "This is a development build (built from source); it is not installed from a release archive."));
+        if (env.DevelopmentBuild) blockers.Add(new(InstallBlockers.DevelopmentBuild, ServiceMessages.UpdateBlockDevelopmentBuild));
         if (env.Layout is null)
         {
-            blockers.Add(new(InstallBlockers.UnknownLayout,
-                "The program does not run from an extracted release archive (a folder with web/, cli/ and VERSION), for example dotnet run, a .NET tool " +
-                "or a custom layout. Install the new version by hand."));
+            blockers.Add(new(InstallBlockers.UnknownLayout, ServiceMessages.UpdateBlockUnknownLayout));
             return Result(env, blockers, warnings);
         }
-        if (!env.RestartHostAvailable)
-            blockers.Add(new(InstallBlockers.NoRestartHost, "Only the web host installs updates (it stops and restarts itself)."));
+        if (!env.RestartHostAvailable) blockers.Add(new(InstallBlockers.NoRestartHost, ServiceMessages.UpdateBlockNoRestartHost));
         var parent = env.Layout.Parent;
         if (env.ParentWritable == false)
-            blockers.Add(new(InstallBlockers.NotWritable,
-                $"The account '{env.Account}' cannot create or rename folders in '{parent}', so the new version cannot be put next to the running one. " +
-                "ContextIndex never asks for more rights by itself; grant them, or upgrade by hand.", WritableRemedy(env, parent)));
+            blockers.Add(new(InstallBlockers.NotWritable, ServiceMessages.Format(ServiceMessages.UpdateBlockNotWritable, env.Account, parent), WritableRemedy(env, parent)));
         else if (env.ParentWritable == true && env.ServiceManager != UpdateServiceManager.None)
             warnings.Add(InstallWarnings.WritableProgramFolder);
         if (env.ServiceManager != UpdateServiceManager.None)
         {
             if (env.RestartConfigured == false)
                 blockers.Add(new(InstallBlockers.RestartNotConfigured,
-                    $"The service {env.ServiceName ?? "ContextIndex"} is not restarted by its service manager when the process ends with exit code 75, so it would " +
-                    "stay stopped after the update.", RestartRemedy(env)));
+                    ServiceMessages.Format(ServiceMessages.UpdateBlockRestartNotConfigured, env.ServiceName ?? "ContextIndex"), RestartRemedy(env)));
             else if (env.RestartConfigured is null)
                 warnings.Add(InstallWarnings.RestartUnverified);
         }
-        if (env.Windows && !env.HelperAvailable)
-            blockers.Add(new(InstallBlockers.HelperUnavailable,
-                "Windows PowerShell (powershell.exe) was not found. On Windows the files of a running program cannot be replaced; a PowerShell helper " +
-                "replaces them after the server process ended."));
-        if (env.AutomaticUpgrade == AutomaticUpgradeMode.Never)
-            blockers.Add(new(InstallBlockers.ManualMigrations,
-                "ContextIndex:Database:Migrations:AutomaticUpgrade is Never: database upgrades are run by the operator (contextindex migrate), so the new " +
-                "version could refuse to start. Upgrade by hand."));
+        if (env.Windows && !env.HelperAvailable) blockers.Add(new(InstallBlockers.HelperUnavailable, ServiceMessages.UpdateBlockHelperUnavailable));
+        if (env.AutomaticUpgrade == AutomaticUpgradeMode.Never) blockers.Add(new(InstallBlockers.ManualMigrations, ServiceMessages.UpdateBlockManualMigrations));
         if (env.FreeBytes is { } free && env.RequiredBytes is { } required && free < required)
             blockers.Add(new(InstallBlockers.DiskSpace,
-                $"Not enough free disk space next to the installation ({parent}): {required / (1024 * 1024)} MB needed, {free / (1024 * 1024)} MB available."));
+                ServiceMessages.Format(ServiceMessages.UpdateBlockDiskSpace, parent, required / (1024 * 1024), free / (1024 * 1024))));
         if (env.Provider == DatabaseProvider.PostgreSql && env.AutomaticUpgrade == AutomaticUpgradeMode.Always) warnings.Add(InstallWarnings.PostgresNoBackup);
         return Result(env, blockers, warnings);
     }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Bunit;
+using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Updates;
 using ContextIndex.Infrastructure.Updates.Install;
 using ContextIndex.Web.Components.Pages.Admin;
@@ -172,5 +173,44 @@ public sealed class UpdateInstallPanelTests : IAsyncDisposable
         var warnings = Dom.All(cut, "[data-testid=update-install-warning]");
         Assert.Equal([InstallWarnings.WritableProgramFolder, InstallWarnings.RestartUnverified], warnings.Select(w => w.GetAttribute("data-code")));
         Assert.Contains("a read-only program folder is safer", warnings[0].TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Arabic_explains_why_in_arabic_and_keeps_paths_and_commands_as_left_to_right_code()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ar");
+        var readiness = new InstallReadiness
+        {
+            Blockers =
+            [
+                new InstallBlocker(InstallBlockers.NotWritable,
+                    ServiceMessages.Format(ServiceMessages.UpdateBlockNotWritable, "contextindex", "/opt/contextindex"), "sudo chown -R contextindex: /opt/contextindex"),
+                new InstallBlocker(InstallBlockers.DiskSpace, ServiceMessages.Format(ServiceMessages.UpdateBlockDiskSpace, "/opt/contextindex", 900, 120)),
+            ],
+        };
+        var cut = Render(Status(readiness: readiness));
+        Assert.Contains("التثبيت من التطبيق", Dom.One(cut, "[data-testid=update-install] h3").TextContent, StringComparison.Ordinal);
+        var blockers = Dom.All(cut, "[data-testid=update-install-blocker]");
+        // The headline and the details are translated; the account, the folder and the sizes stay as they are.
+        Assert.Contains("لا يستطيع حساب الخدمة الكتابة بجوار مجلد البرنامج.", blockers[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("لا يستطيع الحساب 'contextindex' إنشاء مجلدات في '/opt/contextindex'", blockers[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("المطلوب 900 MB، والمتاح 120 MB", blockers[1].TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("cannot create or rename", cut.Markup, StringComparison.Ordinal);
+        // Commands are code blocks (left to right in a right-to-left page through css/rtl.css: .ci-codeblock, pre).
+        var remedy = Dom.One(cut, "[data-testid=update-install-remedy]");
+        Assert.Contains("ci-codeblock", remedy.ClassName, StringComparison.Ordinal);
+        Assert.Equal("sudo chown -R contextindex: /opt/contextindex", remedy.QuerySelector("pre code")!.TextContent);
+        Assert.Contains("أوامر الترقية اليدوية", Dom.One(cut, "[data-ui-id='admin.updates.upgrade.manual-commands']").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Service_messages_in_a_failure_are_shown_in_the_ui_language()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+        var error = ServiceMessages.Format(ServiceMessages.UpdateInstallNotPossible, ServiceMessages.UpdateBlockNoRestartHost);
+        var cut = Render(Status(InstallPhase.Failed, error: error));
+        Assert.Contains("Diese Instanz kann Updates nicht selbst installieren: Nur der Web-Host installiert Updates",
+            Dom.One(cut, "[data-testid=update-install-failed]").TextContent, StringComparison.Ordinal);
     }
 }

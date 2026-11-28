@@ -8,6 +8,7 @@
 @inject UpdateService Updates
 @inject UpdateDownloadService Downloads
 @inject InAppUpdateService Installer
+@inject IServiceProvider PageServices
 @* Administration → Updates: installed build facts, the optional update check (off until enabled), release notes of newer releases
    (rendered without HTML), and the upgrade path: for direct installations the in-app installation an administrator starts (prepare,
    restart, automatic rollback; UpdateInstallPanel) or the verified download and manual steps, for containers the image commands (a
@@ -146,7 +147,7 @@
                         {
                             <CodeBlock Language="@command.Language" Title="@ContainerCommandTitle(command.Kind)" Code="@command.Code" TestId="@("update-command-" + command.Kind)" />
                         }
-                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdContainerDowngradeWarning"]</Callout>
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="update-container-downgrade">@L["UpdContainerDowngradeWarning"]</Callout>
                         <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
                         <p class="ci-help">@L["UpdNoDockerSocket"]</p>
                     </div>
@@ -246,6 +247,26 @@
         Installer.Changed += OnInstallChanged;
         download = Downloads.Progress;
         await LoadAsync();
+        CountUpgradeView();
+    }
+
+    /// <summary>
+    /// Usage meters of the upgrade section (once per visit, only while a newer release is offered): container, in-app installation possible
+    /// or blocked, and every reason that blocks it.
+    /// </summary>
+    private void CountUpgradeView()
+    {
+        if (status is not { UpdateAvailable: true, Latest: not null } || install is null
+            || PageServices.GetService(typeof(ContextIndex.Core.Usage.FeatureUsageCounters)) is not ContextIndex.Core.Usage.FeatureUsageCounters usage)
+            return;
+        var feature = ContextIndex.Core.Usage.FeatureUsageKeys.Feature;
+        if (status.Deployment == DeploymentKind.Container)
+        {
+            usage.Count(feature, "updates.install.view.container");
+            return;
+        }
+        usage.Count(feature, install.Readiness.Possible ? "updates.install.view.possible" : "updates.install.view.blocked");
+        foreach (var blocker in install.Readiness.Blockers) usage.Count(feature, "updates.install.blocker." + blocker.Code);
     }
 
     private async Task LoadAsync()

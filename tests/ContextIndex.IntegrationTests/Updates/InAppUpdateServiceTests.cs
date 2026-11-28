@@ -168,6 +168,19 @@ public sealed class InAppUpdateServiceTests
         // Reported once: a second start of the same version writes nothing more.
         await setup.Installer.ConfirmStartedAsync();
         Assert.Single(await setup.AuditAsync(), a => a.Action == "updates.installed");
+
+        // Usage meters (feature-usage-keys.json): the start, how it installs and restarts, preparation, restart and the outcome.
+        var counts = setup.Env.Services.GetRequiredService<Core.Usage.FeatureUsageCounters>().Snapshot();
+        foreach (var key in new[]
+                 {
+                     "updates.install.started", "updates.install.strategy.swap", "updates.install.restart-mode.spawn", "updates.install.prepared",
+                     "updates.install.restart-requested", "updates.install.installed",
+                 })
+        {
+            Assert.True(Core.Usage.FeatureUsageKeys.IsAllowed("feature:" + key), key);
+            Assert.Equal(1, counts.GetValueOrDefault("feature:" + key));
+        }
+        Assert.False(counts.ContainsKey("feature:updates.install.backup-confirmed"));
     }
 
     [Fact]
@@ -237,6 +250,7 @@ public sealed class InAppUpdateServiceTests
         Assert.Equal(InstallPhase.Idle, setup.Installer.Progress.Phase);
         Assert.Contains(await setup.AuditAsync(), a => a.Action == "updates.install-cancelled");
         Assert.False(await setup.Installer.DiscardAsync("admin", null, CancellationToken.None));
+        Assert.Equal(1, setup.Env.Services.GetRequiredService<Core.Usage.FeatureUsageCounters>().Snapshot().GetValueOrDefault("feature:updates.install.discarded"));
     }
 
     [Fact]
