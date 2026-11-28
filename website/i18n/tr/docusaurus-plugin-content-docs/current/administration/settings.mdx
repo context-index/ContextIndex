@@ -170,7 +170,7 @@ Bir eklenti yeniden sıralayıcı sağladığı sürece <span class="ci-ui">Proj
 sağlar: <span class="ci-ui">Proje</span> ve <span class="ci-ui">Bu projenin yeniden sıralayıcısı</span> seçeneklerini belirleyin ya da yukarıdaki
 seçimi izlemek için <span class="ci-ui" data-quote="partial">Tüm projelerle aynı</span> seçeneğini seçin. <span class="ci-ui">Bir proje başka bir
 yeniden sıralayıcı kullanabilir. Birden çok projedeki arama yalnızca hepsi aynı yeniden sıralayıcıyı kullandığında yeniden sıralanır.</span> Aynı
-seçimler **Yönetim → Eklentiler → Genişletme noktaları** altında, `PUT /api/v1/admin/extension-points/search-reranker/selection` ile veya
+seçimler **Yönetim → Eklentiler → Genişletme noktaları** altında, `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) ile veya
 `contextindex extensions select search-reranker <key> [--project <id>]` ile yapılır. Yeniden sıralanmış bir aramanın görünümü:
 [Yeniden sıralama](../user-guide/search#reranking); eklenti geliştiricileri için: [Arama yeniden sıralayıcısı](../developer-guide/plugin-sdk.md#search-reranker).
 
