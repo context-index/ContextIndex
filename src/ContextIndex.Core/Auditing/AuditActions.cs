@@ -316,6 +316,7 @@ public static partial class AuditActions
         new("plugin.credential.set", "A credential a plugin declares was entered or replaced (encrypted; the value is never recorded)."),
         new("plugin.credential.removed", "A plugin credential was removed."),
         new("plugin.catalog.settings-changed", "The plugin catalog was switched on or off or its address changed (old → new)."),
+        new("plugin-store.favorite-changed", "An administrator marked or unmarked a plugin of the plugin store as a favourite (their own preference; old → new)."),
         new("plugin.catalog.settings-configured", "The plugin catalog setting was taken from the configuration (ContextIndex:Plugins:Catalog, or the official container's address rule) and written into the database (old → new); actor configuration."),
         new("plugin.catalog.refreshed", "The signed plugin catalog was fetched and verified (entries, publisher), or the fetch or the verification failed."),
         new("plugin.catalog.installed", "A plugin was downloaded from the verified catalog, checked against its SHA-256 and installed (it still needs an approval), or the download, the check or the install failed."),

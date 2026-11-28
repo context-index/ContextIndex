@@ -537,7 +537,7 @@ public sealed class ExtensionPointTests
             var service = new PluginCatalogService(env.Services.GetRequiredService<ExtensionStateStore>(), http, env.Services.GetRequiredService<IServiceScopeFactory>(),
                 NullLogger<PluginCatalogService>.Instance);
             var trusted = new TrustedPublisherKey("ContextIndex", PublisherKeys.ParsePublicKey(publisher.PublicKey));
-            var (entries, verification, version, error) = await service.FetchAsync("https://plugins.example.org/index.json",
+            var (entries, verification, version, error, _, _) = await service.FetchAsync("https://plugins.example.org/index.json",
                 f => f == PublisherKeys.Fingerprint(publisher.PublicKey) ? trusted : null, Ct);
             Assert.Null(error);
             Assert.Equal(PackageSignatureState.Trusted, verification!.State);

@@ -107,9 +107,12 @@ public sealed class NpuUiTests : IAsyncDisposable
         var usage = context.Services.GetRequiredService<Core.Usage.FeatureUsageCounters>();
         Assert.Contains(usage.Snapshot(), c => c.Key == "feature:plugins.upsell.npu.shown");
 
-        Assert.Equal(NpuPluginDialog.StoreLink, One(cut, "[data-testid=npu-plugin-open]").GetAttribute("href"));
+        // A real button (no link): it closes the dialog first, then opens the plugin's detail view in the plugin store.
+        Assert.Equal("BUTTON", One(cut, "[data-testid=npu-plugin-open]").TagName);
         One(cut, "[data-testid=npu-plugin-open]").Click();
         Assert.Contains(usage.Snapshot(), c => c.Key == "feature:plugins.upsell.npu.opened");
+        cut.WaitForAssertion(() => Assert.Empty(All(cut, "[data-testid=npu-plugin-text]")), TestHost.Wait);
+        Assert.EndsWith("/admin/plugins/store?plugin=contextindex.npu-acceleration", context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
     }
 
     [Fact]

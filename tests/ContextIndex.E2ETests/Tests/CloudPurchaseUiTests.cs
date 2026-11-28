@@ -26,7 +26,7 @@ public sealed class CloudPurchaseUiTests(CloudSalesServerFixture fixture, Playwr
     [Fact]
     public async Task An_administrator_buys_a_plugin_and_sees_the_licence_key()
     {
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/store");
         var cloud = Page.Locator("[data-ui-id='admin.plugins.cloud']");
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.refresh']").ClickAsync();
         var buy = cloud.Locator("[data-ui-id='admin.plugins.cloud.store.buy'][data-ui-key='contextindex.npu-acceleration']");

@@ -1,0 +1,147 @@
+---
+title: "Boutique de plugins"
+description: "La boutique de plugins de ContextIndex : une vue unique du catalogue de plugins signé et de la boutique ContextIndex Cloud, avec recherche, catégories, filtres, favoris, fiches de plugins et une vue détaillée avec captures d'écran, exigences, autorisations et Installer ou Mettre à jour."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+<span class="ci-ui" data-key="Administration">Administration</span> **→** [<span class="ci-ui" data-key="Plugins">Plugins</span>](./plugins) **→** <span class="ci-ui" data-key="PluginsTabStore">Boutique</span> (`/admin/plugins/store`).
+
+Filtrez les paquets installés ou les mises à jour disponibles. Après l’installation, vérifiez et approuvez le paquet dans le même volet.
+
+<Screenshot
+  name="plugins/store"
+  alt="La boutique de plugins : le champ de recherche, les filtres, le nombre et les fiches des plugins"
+  pending
+/>
+
+<span class="ci-ui" data-key="PluginStoreTitle">Boutique de plugins</span> est une vue unique des deux sources de plugins, comme la recherche
+Hugging Face des pages de modèles : les plugins du [catalogue de plugins](./plugins#plugin-catalog) signé (lorsqu'il est activé dans
+[Source du catalogue](./plugins#catalog-source)) et les plugins de la boutique [ContextIndex Cloud](./contextindex-cloud) (uniquement tant que
+ContextIndex Cloud est activé). Un plugin présent dans les deux n'apparaît qu'une fois, fusionné par son identifiant : le catalogue
+fournit l'installation, les textes, les images, les autorisations et la catégorie ; le cloud fournit les licences.
+Rien n'est installé ni exécuté avant que vous ne l'approuviez.
+
+Dans l’environnement de préproduction, liez l’instance au compte cloud autorisé à effectuer des tests, puis ouvrez la boutique d’extensions. Le badge « Test » identifie les extensions, les versions de paquets et les bases d’index prêtes à télécharger qui sont en test. Actualisez la boutique après la liaison. La dissociation masque le catalogue de test.
+
+## Rechercher et filtrer {#store-filters}
+
+
+<span class="ci-ui" data-key="PluginSortLabel">Trier par</span> — <span class="ci-ui" data-key="PluginStoreSortRecommended">Recommandés</span>, <span class="ci-ui" data-key="PluginSortName">Nom</span>, <span class="ci-ui" data-key="PluginStoreSortUpdated">Mis à jour récemment</span>.
+
+| Élément | Fonction |
+|---|---|
+| <span class="ci-ui" data-key="PluginStoreSearchLabel">Rechercher des plugins</span> | Filtre les fiches par nom, identifiant, description, éditeur et capacité au fil de la saisie. Rien n'est contacté : les entrées sont déjà sur le serveur. |
+| <span class="ci-ui" data-key="PluginCatalogFree">Gratuit</span> | Uniquement les plugins gratuits. Un nouveau clic affiche tous les plugins. |
+| <span class="ci-ui" data-key="PluginStoreCompatibleOnly">Compatible avec cet ordinateur</span> | Uniquement les plugins dont les exigences déclarées et la version conviennent à ce serveur. |
+| <span class="ci-ui" data-key="PluginStoreFavorites">Favoris</span> | Uniquement vos favoris (★, ci-dessous). |
+| Catégories | <span class="ci-ui" data-key="PluginStoreAllCategories">Toutes</span> et une puce par catégorie qui contient des plugins, avec leur nombre : Accélération, Recherche, Apparence, Analyses, Connecteurs, Indexation, Langues, Autres. La catégorie provient du catalogue (`storeCategory`) ou, à défaut, des capacités du plugin. |
+| **Afficher plus** | La boutique affiche d'abord neuf fiches ; chaque clic en ajoute neuf autres. Le bouton affiche <span class="ci-ui" data-key="PluginStoreShowMore">Afficher … plugins de plus</span> avec le nombre de plugins encore masqués. |
+
+Lorsque rien ne correspond : <span class="ci-ui" data-key="PluginStoreNoMatch">Aucun plugin ne correspond</span> avec
+<span class="ci-ui" data-key="PluginStoreClearFilters">Effacer les filtres</span>. Un lien avec `?plugin=<id>` (depuis la boîte de dialogue du
+mode sombre, l'option NPU ou l'accélération GPU) n'affiche que la fiche de ce plugin, avec <span class="ci-ui" data-key="PluginCatalogShowAll">Tout afficher</span>.
+
+## Les fiches {#store-cards}
+
+Chaque fiche affiche le logo (l'icône générique de prise lorsque le plugin n'en a pas ou que son image ne peut pas être vérifiée), le nom et
+la version, la description courte, l'éditeur avec le badge <span class="ci-ui" data-key="PluginStoreFirstParty">Par ContextIndex</span> pour
+les plugins officiels, et des badges pour :
+
+| Badge | Signification |
+|---|---|
+| Catégorie | La catégorie du plugin. |
+| Gratuit | <span class="ci-ui" data-key="PluginCatalogFree">Gratuit</span> pour un plugin gratuit (si un plugin a des [conditions de plugin gratuit](./plugins#free-plugin-terms), elles sont confirmées à l'installation). Un plugin gratuit reçoit automatiquement sa licence gratuite ; le panneau de licence du plugin affiche [son état](./plugins#free-licence). |
+| Compatibilité | <span class="ci-ui" data-key="PluginCatalogCompatible">Compatible</span> lorsque les exigences déclarées conviennent à ce serveur, <span class="ci-ui" data-key="PluginCatalogNotCompatible">Non compatible</span> avec la raison en info-bulle ; aucun badge lorsque le plugin n'indique aucune exigence. |
+| Statut | Après l’installation, vérifiez l’éditeur et les autorisations dans le volet de la boutique. L’onglet des extensions installées indique aussi l’action suivante pour chaque paquet. |
+
+## Favoris {#store-favourites}
+
+L'étoile de chaque fiche marque un plugin comme l'un de vos **favoris**
+(<span class="ci-ui" data-key="PluginStoreFavoriteShort">Ajouter aux favoris</span> /
+<span class="ci-ui" data-key="PluginStoreUnfavoriteShort">Retirer des favoris</span>), et la puce
+<span class="ci-ui" data-key="PluginStoreFavorites">Favoris</span> n'affiche qu'eux. Les favoris sont propres à chaque administrateur,
+conservés sur ce serveur (même hors ligne et avec ContextIndex Cloud désactivé) et audités comme une préférence
+(`plugin-store.favorite-changed`).
+
+Lorsque cette installation est [liée à un compte ContextIndex Cloud](./contextindex-cloud), les favoris de l'utilisateur dont l'adresse e-mail
+est celle du compte le suivent sur les autres installations liées à ce compte : les deux listes sont fusionnées (chaque favori de l'une ou de
+l'autre ; pour chaque plugin, la modification la plus récente l'emporte, de sorte qu'un retrait plus récent le retire), et **seuls les
+identifiants des plugins et les heures des modifications sont envoyés**. La boutique l'indique en une ligne. Tant que ContextIndex Cloud ne
+propose pas les favoris, ils restent sur ce serveur
+(<span class="ci-ui" data-key="PluginStoreFavoritesCloudUnavailable">Vos favoris restent sur ce serveur : ContextIndex Cloud ne conserve pas
+encore les favoris.</span>). Depuis l'API et la CLI : `GET /api/v1/admin/plugins/store/favorites`,
+`PUT|DELETE /api/v1/admin/plugins/store/favorites/{pluginId}` (`contextindex plugins favorites`, `favorite-add <id>`,
+`favorite-remove <id>`).
+
+## La vue détaillée {#store-detail}
+
+<Screenshot
+  name="plugins/store-detail"
+  alt="La vue détaillée d'un plugin : la description, les informations, les exigences et la compatibilité, les autorisations et les actions"
+  pending
+/>
+
+Cliquez sur une fiche pour ouvrir sa vue détaillée, un panneau latéral :
+
+- la description longue et, lorsque le catalogue en contient, jusqu'à sept **captures d'écran** : celle qui est sélectionnée en grand, les
+  miniatures en dessous (les touches fléchées passent de l'une à l'autre ; dans les langues qui s'écrivent de droite à gauche, précédent et
+  suivant pointent dans l'autre sens). Seules les captures du thème utilisé (clair ou sombre) et celles sans thème sont affichées . <span class="ci-ui" data-key="PluginStorePreviousScreenshot">Capture d'écran précédente</span> et <span class="ci-ui" data-key="PluginStoreNextScreenshot">Capture d'écran suivante</span> permettent de les parcourir et sont désactivés à chaque extrémité ; une miniature (<span class="ci-ui" data-key="PluginStoreShowScreenshot">Afficher la capture d'écran … : …</span>) affiche sa capture;
+- les informations : version, version installée, licence, la licence Personal gratuite lorsque le plugin en propose une, la licence
+  installée, taille, capacités et l'identifiant du plugin ;
+- <span class="ci-ui" data-key="PluginStoreRequirements">Exigences et compatibilité</span> : si le plugin convient à ce serveur ou pourquoi
+  il ne convient pas (la [compatibilité réelle](./plugins#version-lockstep) des plugins officiels, l'API des plugins des plugins tiers, le
+  système d'exploitation, l'architecture du processeur, la build Windows ou le matériel), les exigences déclarées et l'API des plugins ;
+- <span class="ci-ui" data-key="PluginStorePermissions">Autorisations</span> : ce que le plugin demande (hôtes et points de terminaison
+  réseau, identifiants, capacités sensibles ; obligatoires ou facultatives). Vous accordez ou refusez chacune lorsque vous approuvez le plugin
+  ([Autorisations](./plugins#permissions)) ;
+- les actions : <span class="ci-ui" data-key="PluginCatalogInstall">Installer</span> ou
+  <span class="ci-ui" data-key="PluginCatalogUpdate">Mettre à jour</span> depuis le catalogue (la boîte de dialogue d'installation avec les
+  [conditions des plugins gratuits](./plugins#free-plugin-terms) lorsqu'elles s'appliquent ; une version incompatible ouvre la boîte de
+  dialogue « non compatible » au lieu de télécharger quoi que ce soit), et depuis ContextIndex Cloud la licence Personal gratuite, <span class="ci-ui" data-key="CloudStoreDownload">Télécharger</span> et
+  <span class="ci-ui" data-key="CloudDownloadsTitle">Téléchargements</span> (les boîtes de dialogue de la section
+  [ContextIndex Cloud](./contextindex-cloud)).
+
+Les logos et les captures d'écran sont chargés par le serveur, jamais par votre navigateur : uniquement en https depuis l'hôte du catalogue
+lui-même ou l'hôte du paquet du plugin (aucun autre hôte, donc aucun traceur tiers), vérifiés par rapport au SHA-256 du catalogue signé et
+conservés dans un cache.
+
+## Vide, désactivée et hors ligne {#store-empty}
+
+<Screenshot
+  name="plugins/store-empty"
+  alt="La boutique de plugins lorsque le catalogue de plugins n'est pas configuré, avec le chemin vers Source du catalogue"
+  pending
+/>
+
+La boutique est toujours affichée et indique pourquoi elle ne liste rien et que faire :
+
+| Situation | Ce qu'affiche la boutique |
+|---|---|
+| Le chargement des plugins est désactivé | <span class="ci-ui" data-key="PluginStorePluginsOffTitle">Les plugins sont désactivés sur ce serveur.</span> Vous pouvez tout de même parcourir la boutique ; les plugins ne sont installés et exécutés qu'après l'activation de `ContextIndex:Plugins:Enabled` et le redémarrage de ContextIndex ([Chargement des plugins](./plugins#plugin-loading)). |
+| Le catalogue n'est pas configuré | <span class="ci-ui" data-key="PluginStoreEmpty_catalog-off">Le catalogue de plugins n'est pas configuré</span> avec <span class="ci-ui" data-key="PluginStoreOpenSource">Ouvrir Source du catalogue</span>. |
+| Le catalogue n'a pas encore été chargé, ou sa dernière actualisation a échoué | <span class="ci-ui" data-key="PluginStoreEmpty_not-loaded">Le catalogue de plugins n'a pas encore été chargé</span> ou <span class="ci-ui" data-key="PluginStoreEmpty_catalog-error">Le catalogue de plugins est inutilisable</span> avec l'erreur, et <span class="ci-ui" data-key="PluginCatalogRefresh">Consulter le catalogue</span>. |
+| Rien n'est publié | <span class="ci-ui" data-key="PluginStoreEmpty_nothing-published">Aucun plugin n'est encore publié</span>. |
+
+<Screenshot
+  name="plugins/store-offline"
+  alt="Ce serveur ne peut pas joindre la boutique de plugins : la raison par source et Réessayer"
+  pending
+/>
+
+**La boutique a besoin d'une connexion Internet sur le serveur**, l'ordinateur sur lequel ContextIndex s'exécute, et non sur votre propre
+ordinateur. Lorsque le serveur ne peut pas joindre le catalogue ou ContextIndex Cloud, la boutique affiche
+<span class="ci-ui" data-key="PluginStoreOfflineTitle">Ce serveur ne peut pas joindre la boutique de plugins.</span> avec la raison par
+source : le nom d'hôte n'a pas pu être résolu (DNS), aucune réponse dans le délai imparti, la connexion sécurisée a échoué (certificat ou
+protocole TLS), la connexion a été refusée, ou le statut HTTP par lequel l'hôte a répondu, ainsi que le texte de l'erreur. Il n'existe pas
+encore de site web distinct pour la boutique. Vérifiez le réseau, le proxy et le pare-feu du serveur, puis appuyez sur
+<span class="ci-ui" data-key="PluginStoreRetry">Réessayer</span>.
+
+## Pages connexes {#related-pages}
+
+- [Plugins](./plugins) : plugins installés, approbations, autorisations, licences et Source du catalogue.
+- [ContextIndex Cloud](./contextindex-cloud) : le compte, les licences gratuites et les téléchargements.

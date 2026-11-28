@@ -6644,7 +6644,7 @@
   <data name="OpenFinishedRun" xml:space="preserve"><value>فتح تشغيل {0}</value></data>
   <data name="PluginCatalogFiltered" xml:space="preserve"><value>يُعرض {0}. ثبّته من هنا، ثم اختره ضمن نقاط التوسعة.</value></data>
   <data name="PluginCatalogNotListed" xml:space="preserve"><value>لا يتضمن دليل المكوّنات الإضافية {0}. ثبّت حزمته ضمن «التثبيت»، أو اطلبها من ناشره.</value></data>
-  <data name="PluginCatalogOffFor" xml:space="preserve"><value>دليل المكوّنات الإضافية متوقف: فعّله أعلاه للعثور على {0}، أو ثبّت حزمته ضمن «التثبيت».</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>دليل المكوّنات الإضافية متوقف: فعّله ضمن الإدارة ← المكوّنات الإضافية ← مصدر الدليل للعثور على {0}، أو ثبّت حزمته ضمن الإدارة ← المكوّنات الإضافية ← التثبيت.</value></data>
   <data name="PluginCatalogShowAll" xml:space="preserve"><value>عرض الكل</value></data>
   <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>انتهت الفترة التجريبية</value></data>
   <data name="PluginTrialEnded" xml:space="preserve"><value>انتهت الفترة التجريبية. وتبقى إعداداته محفوظة، ويعود إلى العمل فور إضافة ترخيصه.</value></data>
@@ -6760,7 +6760,7 @@
   <data name="FreePluginTermsText" xml:space="preserve"><value>هذا المكوّن الإضافي مجاني اليوم، وقد يصبح مدفوعًا لاحقًا؛ ولا يمنح تنزيله الآن حقًا دائمًا في استخدامه إن أصبح مدفوعًا.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>متوافق</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>مجاني</value></data>
-  <data name="PluginCatalogHint" xml:space="preserve"><value>معطّل افتراضيًا. عند تفعيله ينزّل ContextIndex الدليل من العنوان أدناه ولا يعرضه إلا إذا وقّعه ناشر موثوق. ويبيّن كل مكوّن إضافي هل يلائم هذا الحاسوب، ويمكن تثبيت المكوّن الإضافي ذي التنزيل المُتحقَّق منه من هنا، ولا يعمل إلا بعد أن تعتمده.</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>معطّل افتراضيًا. عند تفعيله ينزّل ContextIndex الدليل من العنوان أدناه ولا يستخدمه إلا إذا وقّعه ناشر موثوق. وتُتصفَّح مكوّناته الإضافية في متجر المكوّنات الإضافية (الإدارة ← متجر المكوّنات الإضافية)، إذ يبيّن كل مكوّن إضافي هل يلائم هذا الحاسوب، ويُثبَّت من هناك المكوّن الإضافي ذو التنزيل المُتحقَّق منه، ولا يعمل إلا بعد أن تعتمده.</value></data>
   <data name="PluginCatalogInstall" xml:space="preserve"><value>تثبيت</value></data>
   <data name="PluginCatalogInstallButton" xml:space="preserve"><value>تنزيل وتثبيت</value></data>
   <data name="PluginCatalogInstallSize" xml:space="preserve"><value>حجم التنزيل: {0}</value></data>
@@ -7363,6 +7363,98 @@
   <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>قدّم المكوّن الإضافي ملفًا بلا محتوى.</value></data>
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>رابط التنزيل غير صالح أو انتهت صلاحيته. اضغط الزر مرة أخرى.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>لا يمكن تشغيل نوع الإشعار '{0}' ما دام مكوّنه الإضافي غير قابل للاستخدام.</value></data>
+  <data name="PluginStoreTitle" xml:space="preserve"><value>متجر المكوّنات الإضافية</value></data>
+  <data name="PluginStoreHint" xml:space="preserve"><value>تصفّح المكوّنات الإضافية في دليل المكوّنات الإضافية الموقَّع وفي متجر ContextIndex Cloud، واعرف هل يلائم كلٌّ منها هذا الحاسوب، ثم ثبّته أو حدّثه أو جرّبه أو اشترِه. ولا يعمل أي شيء قبل أن تعتمده.</value></data>
+  <data name="PluginStorePluginsOffTitle" xml:space="preserve"><value>المكوّنات الإضافية معطّلة على هذا الخادم.</value></data>
+  <data name="PluginStorePluginsOffText" xml:space="preserve"><value>يمكنك تصفّح المتجر، لكن المكوّنات الإضافية لا تُثبَّت ولا تعمل إلا بعد تفعيل تحميلها (ContextIndex:Plugins:Enabled) وإعادة تشغيل ContextIndex.</value></data>
+  <data name="PluginStoreOfflineTitle" xml:space="preserve"><value>يتعذّر على هذا الخادم الوصول إلى متجر المكوّنات الإضافية.</value></data>
+  <data name="PluginStoreOfflineText" xml:space="preserve"><value>متجر المكوّنات الإضافية مدمج في ContextIndex ويحتاج إلى اتصال بالإنترنت على الخادم الذي يعمل عليه ContextIndex، لا على حاسوبك. وهذا الخادم غير متصل أو يتعذّر عليه الوصول إلى الدليل. ولا يوجد بعدُ موقع ويب مستقل للمتجر.</value></data>
+  <data name="PluginStoreOfflineCatalog" xml:space="preserve"><value>دليل المكوّنات الإضافية ({0}): {1}.</value></data>
+  <data name="PluginStoreOfflineCloud" xml:space="preserve"><value>متجر ContextIndex Cloud:</value></data>
+  <data name="PluginStoreRetry" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="PluginStoreReason_dns" xml:space="preserve"><value>تعذّر على الخادم تحليل اسم المضيف (DNS)</value></data>
+  <data name="PluginStoreReason_timeout" xml:space="preserve"><value>لم يصل رد في الوقت المحدد (انتهت المهلة)</value></data>
+  <data name="PluginStoreReason_tls" xml:space="preserve"><value>فشل الاتصال الآمن (شهادة TLS أو بروتوكوله)</value></data>
+  <data name="PluginStoreReason_connection" xml:space="preserve"><value>رُفض الاتصال أو انقطع</value></data>
+  <data name="PluginStoreReason_too-large" xml:space="preserve"><value>كان الرد أكبر من الحد المسموح به</value></data>
+  <data name="PluginStoreReason_network" xml:space="preserve"><value>خطأ في الشبكة</value></data>
+  <data name="PluginStoreReason_http" xml:space="preserve"><value>ردّ مضيف الدليل برمز حالة HTTP {0}</value></data>
+  <data name="PluginStoreEmpty_catalog-off" xml:space="preserve"><value>دليل المكوّنات الإضافية غير مُعَدّ</value></data>
+  <data name="PluginStoreEmptyText_catalog-off" xml:space="preserve"><value>فعّل دليل المكوّنات الإضافية وأدخل عنوانه ضمن الإدارة ← المكوّنات الإضافية ← مصدر الدليل. وإلى ذلك الحين لا يجد المتجر ما يعرضه.</value></data>
+  <data name="PluginStoreEmpty_not-loaded" xml:space="preserve"><value>لم يُحمَّل دليل المكوّنات الإضافية بعد</value></data>
+  <data name="PluginStoreEmptyText_not-loaded" xml:space="preserve"><value>حمّله الآن: ينزّل الخادم الدليل الموقَّع ويتحقق من توقيعه.</value></data>
+  <data name="PluginStoreEmpty_catalog-error" xml:space="preserve"><value>يتعذّر استخدام دليل المكوّنات الإضافية</value></data>
+  <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>فشل التحديث الأخير: {0}</value></data>
+  <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>لا شيء للعرض ما دام الوصول إلى المتجر متعذرًا</value></data>
+  <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>تظهر المكوّنات الإضافية هنا فور تمكّن هذا الخادم من الوصول إلى الدليل مجددًا.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>لم تُنشر أي مكوّنات إضافية بعد</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>الدليل مُعَدّ ومُتحقَّق منه، لكنه لا يتضمن أي مكوّنات إضافية بعد. وتظهر المكوّنات الإضافية الجديدة هنا بعد التحديث التالي.</value></data>
+  <data name="PluginStoreOpenSource" xml:space="preserve"><value>فتح «مصدر الدليل»</value></data>
+  <data name="PluginStoreSearchLabel" xml:space="preserve"><value>البحث في المكوّنات الإضافية</value></data>
+  <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>الاسم أو الناشر أو الميزة</value></data>
+  <data name="PluginStorePriceFilter" xml:space="preserve"><value>السعر والتوافق</value></data>
+  <data name="PluginStoreCompatibleOnly" xml:space="preserve"><value>متوافق مع هذا الحاسوب</value></data>
+  <data name="PluginStoreCategories" xml:space="preserve"><value>الفئات</value></data>
+  <data name="PluginStoreAllCategories" xml:space="preserve"><value>الكل</value></data>
+  <data name="PluginStoreShowing" xml:space="preserve"><value>يُعرض {0} من أصل {1, plural, zero {# مكوّن إضافي} one {مكوّن إضافي واحد} two {مكوّنين إضافيين} few {# مكوّنات إضافية} many {# مكوّنًا إضافيًا} other {# مكوّن إضافي}}</value></data>
+  <data name="PluginStoreNoMatch" xml:space="preserve"><value>لا توجد مكوّنات إضافية مطابقة</value></data>
+  <data name="PluginStoreNoMatchText" xml:space="preserve"><value>جرّب بحثًا آخر أو أزل أحد عوامل التصفية.</value></data>
+  <data name="PluginStoreClearFilters" xml:space="preserve"><value>مسح عوامل التصفية</value></data>
+  <data name="PluginStoreGridLabel" xml:space="preserve"><value>المكوّنات الإضافية</value></data>
+  <data name="PluginStoreShowMore" xml:space="preserve"><value>عرض {0, plural, zero {# مكوّن إضافي آخر} one {مكوّن إضافي آخر} two {مكوّنين إضافيين آخرين} few {# مكوّنات إضافية أخرى} many {# مكوّنًا إضافيًا آخر} other {# مكوّن إضافي آخر}}</value></data>
+  <data name="PluginStoreUnknownPublisher" xml:space="preserve"><value>لم يُذكر الناشر</value></data>
+  <data name="PluginStoreFirstParty" xml:space="preserve"><value>من ContextIndex</value></data>
+  <data name="PluginStoreCategory_acceleration" xml:space="preserve"><value>التسريع</value></data>
+  <data name="PluginStoreCategory_search" xml:space="preserve"><value>البحث</value></data>
+  <data name="PluginStoreCategory_appearance" xml:space="preserve"><value>المظهر</value></data>
+  <data name="PluginStoreCategory_analytics" xml:space="preserve"><value>التحليلات</value></data>
+  <data name="PluginStoreCategory_connectors" xml:space="preserve"><value>الموصلات</value></data>
+  <data name="PluginStoreCategory_indexing" xml:space="preserve"><value>الفهرسة</value></data>
+  <data name="PluginStoreCategory_languages" xml:space="preserve"><value>اللغات</value></data>
+  <data name="PluginStoreCategory_other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>مجاني للاستخدام الشخصي</value></data>
+  <data name="PluginStorePriceFreeMayBecomePaid" xml:space="preserve"><value>مجاني، وقد يصبح مدفوعًا</value></data>
+  <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>مدفوع · فترة تجريبية مدتها {0, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}</value></data>
+  <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>مدفوع · مجاني للاستخدام الشخصي</value></data>
+  <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>يتوفر تحديث (الإصدار المثبَّت: {0})</value></data>
+  <data name="PluginStoreScreenshots" xml:space="preserve"><value>لقطات الشاشة</value></data>
+  <data name="PluginStoreScreenshotOf" xml:space="preserve"><value>لقطة الشاشة {0} من {1}</value></data>
+  <data name="PluginStorePreviousScreenshot" xml:space="preserve"><value>لقطة الشاشة السابقة</value></data>
+  <data name="PluginStoreNextScreenshot" xml:space="preserve"><value>لقطة الشاشة التالية</value></data>
+  <data name="PluginStoreShowScreenshot" xml:space="preserve"><value>عرض لقطة الشاشة {0}: {1}</value></data>
+  <data name="PluginStoreInstalledVersion" xml:space="preserve"><value>الإصدار المثبَّت</value></data>
+  <data name="PluginStoreLicence" xml:space="preserve"><value>الترخيص</value></data>
+  <data name="PluginStorePriceModel" xml:space="preserve"><value>السعر</value></data>
+  <data name="PluginStorePriceUnknown" xml:space="preserve"><value>غير مذكور</value></data>
+  <data name="PluginStoreFreeTermsHint" xml:space="preserve"><value>مجاني الآن، وقد يصبح مدفوعًا لاحقًا. وتؤكد موافقتك على شروط المكوّنات الإضافية المجانية عند تثبيته.</value></data>
+  <data name="PluginStoreTrialHint" xml:space="preserve"><value>يمكن بدء فترة تجريبية مدتها {0, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}} على هذا الخادم.</value></data>
+  <data name="PluginStoreRequirements" xml:space="preserve"><value>المتطلبات والتوافق</value></data>
+  <data name="PluginStoreFitsThisComputer" xml:space="preserve"><value>يلائم هذا الحاسوب (نظام التشغيل والمعالج والعتاد كما هو مُعلَن).</value></data>
+  <data name="PluginStoreRequiresOs" xml:space="preserve"><value>نظام التشغيل: {0}</value></data>
+  <data name="PluginStoreRequiresArchitecture" xml:space="preserve"><value>بنية المعالج: {0}</value></data>
+  <data name="PluginStoreRequiresWindowsBuild" xml:space="preserve"><value>رقم بناء Windows لا يقل عن {0}</value></data>
+  <data name="PluginStoreRequiresHardware" xml:space="preserve"><value>العتاد: {0} ({1})</value></data>
+  <data name="PluginStoreAnyVendor" xml:space="preserve"><value>أي شركة مصنّعة</value></data>
+  <data name="PluginStorePluginApi" xml:space="preserve"><value>واجهة API للمكوّنات الإضافية {0}</value></data>
+  <data name="PluginStorePermissions" xml:space="preserve"><value>الأذونات</value></data>
+  <data name="PluginStorePermissionsHint" xml:space="preserve"><value>ما يطلبه المكوّن الإضافي. وتمنح كل إذن أو ترفضه عند اعتماد المكوّن الإضافي.</value></data>
+  <data name="PluginStoreNoPermissions" xml:space="preserve"><value>لا يذكر الدليل أي أذونات لهذا المكوّن الإضافي.</value></data>
+  <data name="PluginsJumpLabel" xml:space="preserve"><value>أقسام هذه الصفحة</value></data>
+  <data name="PluginsGroupBrowse" xml:space="preserve"><value>تصفّح</value></data>
+  <data name="PluginsGroupInstalled" xml:space="preserve"><value>المثبَّتة</value></data>
+  <data name="PluginsGroupAdvanced" xml:space="preserve"><value>الإعدادات والخيارات المتقدمة</value></data>
+  <data name="PluginCatalogSourceTitle" xml:space="preserve"><value>مصدر الدليل</value></data>
+  <data name="PluginStoreFavorites" xml:space="preserve"><value>المفضلة</value></data>
+  <data name="PluginStoreFavorite" xml:space="preserve"><value>إضافة {0} إلى المفضلة</value></data>
+  <data name="PluginStoreUnfavorite" xml:space="preserve"><value>إزالة {0} من المفضلة</value></data>
+  <data name="PluginStoreFavoriteShort" xml:space="preserve"><value>إضافة إلى المفضلة</value></data>
+  <data name="PluginStoreUnfavoriteShort" xml:space="preserve"><value>إزالة من المفضلة</value></data>
+  <data name="PluginStoreFavoritesSynced" xml:space="preserve"><value>ترافقك مفضلتك عبر حساب ContextIndex Cloud المرتبط، ولا تُرسَل إلا معرّفات المكوّنات الإضافية.</value></data>
+  <data name="PluginStoreFavoritesCloudUnavailable" xml:space="preserve"><value>تبقى مفضلتك على هذا الخادم: لا يحفظ ContextIndex Cloud المفضلة بعد.</value></data>
+  <data name="PluginStoreFavoritesOtherAccount" xml:space="preserve"><value>تبقى مفضلتك على هذا الخادم: حساب ContextIndex Cloud المرتبط يخص مستخدمًا آخر.</value></data>
+  <data name="PluginStoreManageInstalled" xml:space="preserve"><value>المكوّنات الإضافية المثبَّتة</value></data>
+  <data name="PluginStoreOpen" xml:space="preserve"><value>فتح متجر المكوّنات الإضافية</value></data>
+  <data name="NavPluginStore" xml:space="preserve"><value>متجر المكوّنات الإضافية</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>تحدّد الإعدادات دليلَ المكوّنات الإضافية (ContextIndex:Plugins:Catalog)، لذا فهو للقراءة فقط هنا. غيّره هناك ثم أعد تشغيل ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>يعمل ContextIndex في الحاوية الرسمية: يأتي عنوان دليل المكوّنات الإضافية من الإعدادات وحدها (ContextIndex:Plugins:Catalog:Url) ولا يمكن تغييره هنا. ويظل بإمكانك تفعيل الدليل أو تعطيله.</value></data>
 </root>

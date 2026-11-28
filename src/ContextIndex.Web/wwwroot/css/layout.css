@@ -182,3 +182,6 @@
 a.ci-plugin-topbar { text-decoration: none; }
 /* The items stay flex children of the top bar's status cluster (the wrapper only carries the UI id). */
 .ci-plugin-topbar-items { display: contents; }
+
+/* The plugin store's detail view: a wider side sheet (description, gallery and facts), the whole width on phones. */
+dialog.ci-drawer.ci-store-drawer { width: min(760px, 100vw); }

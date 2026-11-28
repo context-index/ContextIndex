@@ -21,7 +21,7 @@ public sealed class AccelerationUiTests(PackageServerFixture fixture, Playwright
         await Expect(section).ToBeVisibleAsync();
         await Expect(section).ToHaveAttributeAsync("data-ui-id", "admin.plugins.acceleration");
         await Expect(section.GetByTestId("plugin-acceleration-none")).ToContainTextAsync("No acceleration pack is selected");
-        await Expect(section.Locator("a[href='/admin/plugins#plugin-catalog']")).ToHaveTextAsync("Open the catalog");
+        await Expect(section.Locator("a[href='/admin/plugins/store']")).ToHaveTextAsync("Open the catalog");
         // Whatever GPUs this machine has: without a pack each uses the built-in provider.
         var effective = section.GetByTestId("plugin-acceleration-effective");
         for (var i = 0; i < await effective.CountAsync(); i++) await Expect(effective.Nth(i)).ToContainTextAsync("Built-in");

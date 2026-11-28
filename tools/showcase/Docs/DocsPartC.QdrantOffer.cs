@@ -44,7 +44,7 @@ public sealed partial class DocsPartC
         await using (var context = await AdminCentralContextAsync(browser, target, DocsVariant.English, state))
         {
             var page = await context.NewPageAsync();
-            await GotoAsync(page, "/admin/plugins");
+            await GotoAsync(page, "/admin/plugins/store");
             await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
             await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").First.WaitForAsync(new() { Timeout = 30_000 });
         }
@@ -55,7 +55,7 @@ public sealed partial class DocsPartC
             {
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
-                await GotoAsync(page, "/admin/plugins");
+                await GotoAsync(page, "/admin/plugins/store");
                 const string comparison = "[data-ui-id='admin.plugins.vector-spaces.comparison']";
                 await page.Locator(comparison).WaitForAsync(new() { Timeout = 30_000 });
                 await SettleAsync(page, 300);
