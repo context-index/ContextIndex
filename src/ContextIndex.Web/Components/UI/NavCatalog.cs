@@ -48,6 +48,7 @@ public static class NavCatalog
             new("NavMcpAnalytics", "/monitoring/mcp", Icons.Terminal, AdminOnly: true),
             new("NavChatAnalytics", "/monitoring/chat", Icons.Chat, AdminOnly: true),
             new("NavApiAnalytics", "/monitoring/api", Icons.Code, AdminOnly: true),
+            new("NavTokenAnalytics", "/monitoring/tokens", Icons.Layers, AdminOnly: true),
             new("NavSearchQuality", "/monitoring/search", Icons.Search, AdminOnly: true),
             new("Reports", "/reports", Icons.Chart),
             new("NavMyUsage", "/account/usage", Icons.Activity),
