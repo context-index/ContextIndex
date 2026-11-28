@@ -110,7 +110,7 @@ public static class SystemCommands
              CliOption.Text("deny", "ids", "Deny these declared permissions (comma separated; a denied required permission keeps the plugin disabled)."),
              PluginPermissionCommands.AddressOption],
             "POST /api/v1/admin/plugins/approvals", ["plugin.approved", "plugin.permission.granted", "plugin.permission.denied"], PluginsApproveAsync,
-            Details: "A plugin that declares permissions (contextindex plugins permissions <plugin-id>) needs a decision on every pending one: --grant and --deny.");
+            Details: "A plugin that declares permissions (contextindex plugins permissions <plugin-id>) needs a decision on every pending one: --grant and --deny, and --address for a network endpoint.");
         yield return new("plugins revoke", "<plugin-id>", "Revoke a plugin's approval (it stops running).", CliModes.Remote, [], "DELETE /api/v1/admin/plugins/approvals/{sha256}",
             ["plugin.revoked"], PluginsRevokeAsync, Confirm: true);
         yield return Api.Send("plugins rescan", "", "Rescan the plugin directory.", "POST /api/v1/admin/plugins/rescan", ["plugin.rescanned"], _ => "api/v1/admin/plugins/rescan");

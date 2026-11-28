@@ -22,7 +22,7 @@ public static class PluginPermissionCommands
 
     public static IEnumerable<CliCommand> All()
     {
-        yield return new("plugins permissions", "[plugin-id]", "Declared plugin permissions (network hosts, credentials, sensitive capabilities) with the decisions.",
+        yield return new("plugins permissions", "[plugin-id]", "Declared plugin permissions (network hosts and endpoints, credentials, sensitive capabilities) with the decisions.",
             CliModes.Both, [], "GET /api/v1/admin/plugins/permissions, GET /api/v1/admin/plugins/permissions/{pluginId}", [], ListAsync,
             Details: "States: granted, denied, pending. A plugin whose required permission is pending or denied is not loaded; one with an optional " +
                      "permission that is not granted runs limited. Credentials show only whether a value is stored.");
