@@ -3,6 +3,7 @@ using ContextIndex.Core.Versioning;
 using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Plugins;
+using Microsoft.Extensions.Localization;
 
 namespace ContextIndex.Web.Components.Pages.Admin.Plugins;
 
@@ -158,7 +159,57 @@ public sealed record PluginStoreCloudRequest(CloudStoreItem Item, string Action)
 /// <summary>What the cloud section knows that the browse view shows: the store of this version, the link and a running purchase.</summary>
 /// <param name="Offline">The server could not reach the cloud at the last attempt (after the last successful contact).</param>
 /// <param name="OfflineReason">What failed (the cloud's last error), for administrators.</param>
-public sealed record PluginStoreCloudState(CloudStore? Store, bool Linked, bool PurchasePending, bool Offline = false, string? OfflineReason = null);
+/// <param name="ManagedPayments">The cloud sells through Stripe Managed Payments: Link (Stripe) is the seller of record, its receipts and tax invoices
+/// come from Link and the tax depends on the buyer's country.</param>
+public sealed record PluginStoreCloudState(CloudStore? Store, bool Linked, bool PurchasePending, bool Offline = false, string? OfflineReason = null,
+    bool ManagedPayments = false);
+
+/// <summary>
+/// The cloud prices as the store shows them: the amounts in CHF and USD (smallest unit → two decimals, CHF first), per interval (in the page's
+/// language), with "+ tax" when the cloud says the amounts exclude tax (<c>taxExclusive</c>): "CHF 10.00 · USD 11.00 per month + tax". One
+/// localized format string each (<c>CloudPricePer</c>, <c>CloudPricePerPlusTax</c>, <c>CloudPricePlusTax</c>), never concatenated.
+/// </summary>
+public static class CloudPriceText
+{
+    /// <summary>U+2068 FIRST STRONG ISOLATE and U+2069 POP DIRECTIONAL ISOLATE.</summary>
+    internal const char FirstStrongIsolate = (char)0x2068, PopDirectionalIsolate = (char)0x2069;
+
+    /// <summary>The amounts alone: "CHF 10.00 · USD 11.00" (<paramref name="quantity"/> seats).</summary>
+    public static string Amounts(IReadOnlyDictionary<string, long> amounts, int quantity = 1) =>
+        string.Join(" · ", amounts.OrderBy(a => a.Key == "chf" ? 0 : a.Key == "usd" ? 1 : 2).ThenBy(a => a.Key, StringComparer.Ordinal)
+            .Select(a => $"{a.Key.ToUpperInvariant()} {(a.Value * quantity / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}"));
+
+    /// <summary>
+    /// The amounts with the interval and "+ tax" when <paramref name="taxExclusive"/>. In a right-to-left language the amounts are a first-strong
+    /// isolate (U+2068 … U+2069), so "CHF 10.00 · USD 11.00" keeps its order inside the Arabic sentence.
+    /// </summary>
+    public static string Format(IStringLocalizer<SharedResource> L, IReadOnlyDictionary<string, long> amounts, string? interval, bool taxExclusive, int quantity = 1)
+    {
+        var text = Amounts(amounts, quantity);
+        if (System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft) text = FirstStrongIsolate + text + PopDirectionalIsolate;
+        if (interval is { Length: > 0 }) return L[taxExclusive ? "CloudPricePerPlusTax" : "CloudPricePer", text, Interval(L, interval)].Value;
+        return taxExclusive ? L["CloudPricePlusTax", text].Value : text;
+    }
+
+    /// <summary>The billing interval in the page's language (<c>CloudInterval_day|week|month|year</c>, Stripe's intervals); another one as the cloud sends it.</summary>
+    public static string Interval(IStringLocalizer<SharedResource> L, string interval) =>
+        L["CloudInterval_" + interval] is { ResourceNotFound: false } known ? known.Value : interval;
+
+    /// <summary>An edition's price (<paramref name="quantity"/> seats).</summary>
+    public static string Format(IStringLocalizer<SharedResource> L, CloudStorePrice price, int quantity = 1) =>
+        Format(L, price.Amounts, price.Interval, price.TaxExclusive, quantity);
+
+    /// <summary>
+    /// The short note next to a cloud purchase (the buy dialog, the store's detail view, the download-credit packs): with Stripe Managed Payments
+    /// Link (Stripe) is the seller, so the receipts and tax invoices come from Link and the tax depends on the buyer's country; without it, prices
+    /// that exclude tax say that the tax is added at checkout; null for prices that include tax (an older cloud).
+    /// </summary>
+    public static string? Note(IStringLocalizer<SharedResource> L, bool managedPayments, bool taxExclusive) =>
+        managedPayments ? L["CloudManagedPaymentsNote"].Value : taxExclusive ? L["CloudTaxAddedNote"].Value : null;
+
+    /// <summary>A pack of download credit (no interval).</summary>
+    public static string Format(IStringLocalizer<SharedResource> L, CloudTopUp pack) => Format(L, pack.Amounts, null, pack.TaxExclusive);
+}
 
 /// <summary>The ContextIndex Cloud store actions of the detail view (usage keys plugin-store.action.&lt;action&gt;).</summary>
 public static class PluginStoreCloudActions

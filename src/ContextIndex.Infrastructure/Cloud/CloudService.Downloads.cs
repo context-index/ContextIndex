@@ -126,12 +126,14 @@ public sealed partial class CloudService
         Count("commerce.download.quota-viewed");
         return new CloudQuotaInfo(
             (result.Value!.Quotas ?? []).Take(100).Select(q => new CloudQuota(Clip(q.SubscriptionId, 100), q.CycleStart, q.CycleEnd, q.QuotaBytes, q.UsedBytes, q.CreditBytes, q.CreditUsedBytes)).ToList(),
-            TopUps(result.Value.TopUps));
+            TopUps(result.Value.TopUps, state.Status?.PricesExcludeTax == true));
     }
 
-    private static List<CloudTopUp> TopUps(IEnumerable<CloudTopUpWire>? packs) =>
+    /// <summary>The credit packs; a pack without <c>taxExclusive</c> (a cloud before 2026-11-28) follows the status's <c>pricesExcludeTax</c>.</summary>
+    private static List<CloudTopUp> TopUps(IEnumerable<CloudTopUpWire>? packs, bool pricesExcludeTax) =>
         (packs ?? []).Take(20).Select(t => new CloudTopUp(Clip(t.PlanId, 100), Clip(t.Name, 200), t.Bytes,
-            t.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(t.Currency ?? "chf").ToLowerInvariant()] = t.Amount }, HttpsOrNull(t.BuyUrl))).ToList();
+            t.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(t.Currency ?? "chf").ToLowerInvariant()] = t.Amount }, HttpsOrNull(t.BuyUrl),
+            t.TaxExclusive ?? pricesExcludeTax)).ToList();
 
     /// <summary>The downloads of this server (newest first) with their progress.</summary>
     public async Task<IReadOnlyList<CloudDownloadInfo>> ListDownloadsAsync(AccessScope scope, CancellationToken cancellationToken)
