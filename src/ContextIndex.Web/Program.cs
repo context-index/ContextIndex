@@ -1,21 +1,62 @@
+using ContextIndex.Infrastructure.Updates.Install;
 using ContextIndex.Web;
 
 // The NPU preparation worker (Infrastructure/Npu/NpuPreparation.cs): this executable started again to compile a model for the NPU in its own
 // process, so that a vendor compiler that fails cannot end the server.
 if (args is [ContextIndex.Infrastructure.Npu.NpuPreparationWorker.Argument, var npuRequest]) return ContextIndex.Infrastructure.Npu.NpuPreparationWorker.Main(npuRequest);
 
+// The version of this build. The in-app installation test-starts a new version with it before it switches to it (Updates/Install).
+if (args is ["--version"])
+{
+    Console.WriteLine(ContextIndex.Core.Versioning.ProductInfo.Current.Version);
+    return 0;
+}
+
 // A restart (requested by the first-run setup after a database was chosen) builds a new host in the same process: the
 // management database is selected before the service container is built. Only when this assembly started the process;
 // test hosts (WebApplicationFactory) restart their own host. Under a Windows service or systemd the process ends with
 // ServiceDefinition.RestartExitCode instead, and the service manager starts a new one (HostRestart.ExitsProcess).
 var ownsProcess = System.Reflection.Assembly.GetEntryAssembly() == typeof(Program).Assembly;
+var version = ContextIndex.Core.Versioning.ProductInfo.Current.Version;
+var updateProcesses = new UpdateProcessRunner();
+
+// A version that was just installed from the application counts its start; after too many failed starts it puts the previous one back.
+if (ownsProcess && InAppUpdateBoot.OnProcessStart(AppContext.BaseDirectory, version, InAppUpdateHost.DetectBeforeHost(), updateProcesses,
+        OperatingSystem.IsWindows()) is { } rolledBack)
+    return rolledBack;
+
 while (true)
 {
-    var app = ContextIndexWebHost.Build(args);
-    var restart = app.Services.GetRequiredService<HostRestart>();
-    restart.StopsHost = ownsProcess;
-    await ContextIndexWebHost.InitializeAsync(app);
-    await app.RunAsync();
+    WebApplication app;
+    HostRestart restart;
+    InAppUpdateHost update;
+    InAppUpdateService installer;
+    try
+    {
+        app = ContextIndexWebHost.Build(args);
+        restart = app.Services.GetRequiredService<HostRestart>();
+        restart.StopsHost = ownsProcess;
+        update = app.Services.GetRequiredService<InAppUpdateHost>();
+        update.StopsHost = ownsProcess;
+        installer = app.Services.GetRequiredService<InAppUpdateService>();
+        await ContextIndexWebHost.InitializeAsync(app);
+        await app.RunAsync();
+    }
+    catch (Exception ex) when (ownsProcess && ex is not OperationCanceledException)
+    {
+        // A new version that fails before it serves requests puts the previous version back (no effect without an installation).
+        if (InAppUpdateBoot.OnStartFailed(AppContext.BaseDirectory, version, ex, InAppUpdateHost.DetectBeforeHost(), updateProcesses, OperatingSystem.IsWindows()) is { } code)
+            return code;
+        throw;
+    }
+    if (ownsProcess && update.Requested)
+    {
+        // An in-app installation: switch the program folders (Linux, macOS; Windows: the helper after this process ended) and start the new
+        // version. RunAsync disposed the host already, so its services and ports are released.
+        var exit = installer.CompleteAfterStop();
+        if (exit.Start is { } start) using (System.Diagnostics.Process.Start(start)) { }
+        return exit.ExitCode;
+    }
     if (!ownsProcess || !restart.Requested) break;
     if (restart.ExitsProcess) return ContextIndex.Infrastructure.Hosting.ServiceDefinition.RestartExitCode;
 }

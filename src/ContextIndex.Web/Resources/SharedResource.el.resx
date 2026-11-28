@@ -2339,6 +2339,53 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Εντολές (αρχεία Compose παραγωγής)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Η επαναφορά στην προηγούμενη έκδοση δεν αναιρεί τις μεταβάσεις της βάσης δεδομένων: επαναφέρετε το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση (βλ. docs/UPGRADING.md). Τα μόνιμα δεδομένα δεν διαγράφονται ποτέ από μια αναβάθμιση.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Η διεργασία web δεν έχει πρόσβαση στο socket του Docker· ένας διαχειριστής δημιουργεί ξανά το κοντέινερ.</value></data>
+  <data name="UpdContainerWhy" xml:space="preserve"><value>Το ContextIndex δεν εγκαθιστά ενημερώσεις μέσα σε κοντέινερ: η εικόνα είναι μόνο για ανάγνωση και τα αρχεία προγράμματος που αλλάζουν μέσα σε ένα κοντέινερ χάνονται όταν αυτό δημιουργηθεί ξανά, οπότε η παλιά εικόνα θα εκτελούνταν ξανά χωρίς καμία ένδειξη. Αλλάξτε αντί γι' αυτό την ετικέτα της εικόνας.</value></data>
+  <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Μην δημιουργείτε ποτέ ξανά το κοντέινερ με παλαιότερη ετικέτα εικόνας μετά από αναβάθμιση: η παλαιότερη έκδοση απορρίπτει μια βάση δεδομένων που αναβάθμισε η νεότερη. Για να επιστρέψετε, επαναφέρετε πρώτα το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση.</value></data>
+  <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose με PostgreSQL</value></data>
+  <data name="UpdCmdDocker" xml:space="preserve"><value>Docker χωρίς Compose</value></data>
+  <data name="UpdCmdLinuxSystemd" xml:space="preserve"><value>Linux (systemd, /opt/contextindex/current)</value></data>
+  <data name="UpdCmdWindows" xml:space="preserve"><value>Υπηρεσία Windows</value></data>
+  <data name="UpdCmdMacOs" xml:space="preserve"><value>macOS (launchd)</value></data>
+  <data name="UpdManualCommands" xml:space="preserve"><value>Εντολές για χειροκίνητη αναβάθμιση</value></data>
+  <data name="UpdInstTitle" xml:space="preserve"><value>Εγκατάσταση από την εφαρμογή</value></data>
+  <data name="UpdInstByHand" xml:space="preserve"><value>Εγκατάσταση με το χέρι</value></data>
+  <data name="UpdInstIntro" xml:space="preserve"><value>Το ContextIndex κατεβάζει και επαληθεύει την έκδοση {0}, την τοποθετεί δίπλα στην έκδοση που εκτελείται και την εκκινεί δοκιμαστικά. Τίποτα δεν αλλάζει μέχρι να κάνετε επανεκκίνηση· αν η νέα έκδοση δεν μπορεί να ξεκινήσει, η προηγούμενη επαναφέρεται αυτόματα.</value></data>
+  <data name="UpdInstButton" xml:space="preserve"><value>Εγκατάσταση ενημέρωσης</value></data>
+  <data name="UpdInstRetry" xml:space="preserve"><value>Δοκιμάστε ξανά</value></data>
+  <data name="UpdInstConfirmBackup" xml:space="preserve"><value>Έχω δημιουργήσει αντίγραφο ασφαλείας κάθε βάσης δεδομένων PostgreSQL (pg_dump)</value></data>
+  <data name="UpdInstConfirmBackupHint" xml:space="preserve"><value>Το ContextIndex δεν μπορεί να δημιουργήσει αντίγραφα ασφαλείας του PostgreSQL. Η νέα έκδοση αναβαθμίζει τις βάσεις δεδομένων στην πρώτη της εκκίνηση· μόνο το δικό σας αντίγραφο ασφαλείας μπορεί να το αναιρέσει.</value></data>
+  <data name="UpdInstDownloading" xml:space="preserve"><value>Λήψη της έκδοσης {0}…</value></data>
+  <data name="UpdInstVerifying" xml:space="preserve"><value>Επαλήθευση και προετοιμασία της έκδοσης {0}: άθροισμα ελέγχου, εξαγωγή και δοκιμαστική εκκίνηση των νέων προγραμμάτων…</value></data>
+  <data name="UpdInstReady" xml:space="preserve"><value>Το ContextIndex {0} είναι έτοιμο για εγκατάσταση. Η επανεκκίνηση σταματά τον διακομιστή για λίγο· οι εκτελέσεις ευρετηρίασης που βρίσκονται σε εξέλιξη διακόπτονται και συνεχίζονται μετά την εκκίνηση.</value></data>
+  <data name="UpdInstCarriedOver" xml:space="preserve"><value>Διατηρήθηκε η τοπική διαμόρφωση: {0}.</value></data>
+  <data name="UpdInstRestart" xml:space="preserve"><value>Επανεκκίνηση και εγκατάσταση</value></data>
+  <data name="UpdInstDiscard" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="UpdInstRestarting" xml:space="preserve"><value>Επανεκκίνηση στο ContextIndex {0}… Αυτή η σελίδα συνδέεται ξανά όταν ο διακομιστής είναι πάλι διαθέσιμος.</value></data>
+  <data name="UpdInstFailed" xml:space="preserve"><value>Η εγκατάσταση απέτυχε: {0}</value></data>
+  <data name="UpdInstBlocked" xml:space="preserve"><value>Αυτός ο διακομιστής δεν μπορεί να εγκαταστήσει μόνος του ενημερώσεις. Αναβαθμίστε χειροκίνητα ή εξαλείψτε τους παρακάτω λόγους:</value></data>
+  <data name="UpdInstRemedy" xml:space="preserve"><value>Τι μπορεί να αλλάξει ένας διαχειριστής (το ContextIndex δεν το κάνει ποτέ μόνο του)</value></data>
+  <data name="UpdInstRestartTitle" xml:space="preserve"><value>Επανεκκίνηση και εγκατάσταση της έκδοσης {0};</value></data>
+  <data name="UpdInstRestartMessage" xml:space="preserve"><value>Ο διακομιστής σταματά, μεταβαίνει στο ContextIndex {0} και ξεκινά ξανά. Οι χρήστες αποσυνδέονται για λίγο. Αν η νέα έκδοση δεν μπορεί να ξεκινήσει, επαναφέρεται το ContextIndex {1}.</value></data>
+  <data name="UpdInstLastInstalled" xml:space="preserve"><value>Το ContextIndex {0} εγκαταστάθηκε από την εφαρμογή στις {1}. Η προηγούμενη έκδοση {2} διατηρείται στο {3}.</value></data>
+  <data name="UpdInstLastRolledBack" xml:space="preserve"><value>Η εγκατάσταση του ContextIndex {0} απέτυχε και επαναφέρθηκε το ContextIndex {1}: {2}</value></data>
+  <data name="UpdInstLastFailed" xml:space="preserve"><value>Η εγκατάσταση του ContextIndex {0} απέτυχε: {1}</value></data>
+  <data name="UpdInstRestoredBackup" xml:space="preserve"><value>Η βάση δεδομένων επαναφέρθηκε από το {0}.</value></data>
+  <data name="UpdInstBlockDisabledByConfiguration" xml:space="preserve"><value>Οι ενημερώσεις είναι απενεργοποιημένες από τη διαμόρφωση του διακομιστή.</value></data>
+  <data name="UpdInstBlockDisabledByPolicy" xml:space="preserve"><value>Η εγκατάσταση από την εφαρμογή είναι απενεργοποιημένη από τη διαμόρφωση του διακομιστή (κεντρικά διαχειριζόμενη εγκατάσταση).</value></data>
+  <data name="UpdInstBlockContainer" xml:space="preserve"><value>Αυτή η εγκατάσταση εκτελείται σε κοντέινερ.</value></data>
+  <data name="UpdInstBlockDevelopmentBuild" xml:space="preserve"><value>Αυτή είναι έκδοση ανάπτυξης.</value></data>
+  <data name="UpdInstBlockUnknownLayout" xml:space="preserve"><value>Το πρόγραμμα δεν εκτελείται από αποσυμπιεσμένη αρχειοθήκη έκδοσης.</value></data>
+  <data name="UpdInstBlockNotWritable" xml:space="preserve"><value>Ο λογαριασμός υπηρεσίας δεν μπορεί να γράψει δίπλα στον φάκελο του προγράμματος.</value></data>
+  <data name="UpdInstBlockRestartNotConfigured" xml:space="preserve"><value>Η διαχείριση υπηρεσιών δεν θα επανεκκινούσε τον διακομιστή.</value></data>
+  <data name="UpdInstBlockHelperUnavailable" xml:space="preserve"><value>Το Windows PowerShell λείπει.</value></data>
+  <data name="UpdInstBlockManualMigrations" xml:space="preserve"><value>Τις αναβαθμίσεις της βάσης δεδομένων τις εκτελεί ο υπεύθυνος λειτουργίας.</value></data>
+  <data name="UpdInstBlockDiskSpace" xml:space="preserve"><value>Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο.</value></data>
+  <data name="UpdInstBlockNoRestartHost" xml:space="preserve"><value>Αυτή η διεργασία δεν μπορεί να επανεκκινήσει τον εαυτό της.</value></data>
+  <data name="UpdInstWarnRestartUnverified" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της ρύθμισης επανεκκίνησης της διαχείρισης υπηρεσιών. Η τεκμηριωμένη ρύθμιση της υπηρεσίας επανεκκινεί τον διακομιστή· ελέγξτε την αν ο διακομιστής παραμένει σταματημένος.</value></data>
+  <data name="UpdInstWarnPostgresNoBackup" xml:space="preserve"><value>PostgreSQL με AutomaticUpgrade=Always: το ContextIndex δεν δημιουργεί αντίγραφα ασφαλείας των βάσεων δεδομένων πριν τις αναβαθμίσει η νέα έκδοση. Βεβαιωθείτε ότι τα αντίγραφα ασφαλείας σας είναι ενημερωμένα.</value></data>
+  <data name="UpdInstWarnWritableProgramFolder" xml:space="preserve"><value>Ο λογαριασμός υπηρεσίας μπορεί να αλλάξει τον δικό του φάκελο προγράμματος. Η εγκατάσταση από την εφαρμογή το χρειάζεται αυτό· ένας φάκελος προγράμματος μόνο για ανάγνωση είναι ασφαλέστερος, οπότε εγκαθιστάτε τις ενημερώσεις χειροκίνητα.</value></data>
+  <data name="NotifyUpdateInstalled" xml:space="preserve"><value>Η ενημέρωση εγκαταστάθηκε: {0}</value></data>
+  <data name="NotifyUpdateInstallFailed" xml:space="preserve"><value>Η ενημέρωση απέτυχε: {0}</value></data>
   <data name="UpdNoAsset" xml:space="preserve"><value>Αυτή η έκδοση δεν έχει αρχειοθήκη για αυτήν την πλατφόρμα ({0}).</value></data>
   <data name="UpdNoChecksums" xml:space="preserve"><value>Αυτή η έκδοση δεν δημοσιεύει αρχείο SHA256SUMS, οπότε μια λήψη δεν θα μπορούσε να επαληθευτεί.</value></data>
   <data name="UpdArchive" xml:space="preserve"><value>Αρχειοθήκη</value></data>
@@ -2382,6 +2429,22 @@
   <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>Η έκδοση {0} δεν δημοσιεύει αρχείο SHA256SUMS· η λήψη δεν μπορεί να επαληθευτεί και δεν ξεκίνησε.</value></data>
   <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>Αυτή η εγκατάσταση εκτελείται σε κοντέινερ: ενημερώστε την αλλάζοντας την έκδοση της εικόνας (βλ. οδηγίες), όχι με λήψη αρχειοθήκης.</value></data>
   <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>Εκτελείται ήδη μια λήψη.</value></data>
+  <data name="Svc_UpdateInstallNotNewer" xml:space="preserve"><value>Η έκδοση '{0}' δεν είναι νεότερη από την εγκατεστημένη ή δεν ανήκει στο κανάλι του τελευταίου ελέγχου ενημερώσεων.</value></data>
+  <data name="Svc_UpdateInstallNotPossible" xml:space="preserve"><value>Αυτή η εγκατάσταση δεν μπορεί να εγκαταστήσει μόνη της ενημερώσεις: {0}</value></data>
+  <data name="Svc_UpdateInstallConfirmBackup" xml:space="preserve"><value>Η βάση δεδομένων διαχείρισης είναι PostgreSQL: επιβεβαιώστε ότι δημιουργήθηκε αντίγραφο ασφαλείας κάθε βάσης δεδομένων PostgreSQL (pg_dump -Fc) πριν τις αναβαθμίσει η νέα έκδοση.</value></data>
+  <data name="Svc_UpdateInstallRunning" xml:space="preserve"><value>Εγκαθίσταται ήδη μια ενημέρωση.</value></data>
+  <data name="Svc_UpdateInstallNotPrepared" xml:space="preserve"><value>Καμία προετοιμασμένη ενημέρωση δεν περιμένει την επανεκκίνηση.</value></data>
+  <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>Το ContextIndex:Updates:Allowed είναι false: οι έλεγχοι, οι λήψεις και οι εγκαταστάσεις ενημερώσεων είναι απενεργοποιημένοι.</value></data>
+  <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>Το ContextIndex:Updates:InAppInstall είναι false: τις ενημερώσεις τις εγκαθιστά ο υπεύθυνος λειτουργίας (διαχειριζόμενη εγκατάσταση).</value></data>
+  <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Αυτή η εγκατάσταση εκτελείται από εικόνα κοντέινερ. Ένα κοντέινερ δεν μπορεί να αντικαταστήσει τη δική του εικόνα, και τα αλλαγμένα αρχεία του προγράμματος θα χάνονταν (και η εφαρμογή θα επέστρεφε αθόρυβα στην παλιά έκδοση) την επόμενη φορά που θα δημιουργηθεί ξανά το κοντέινερ. Κατεβάστε τη νέα ετικέτα της εικόνας και δημιουργήστε ξανά το κοντέινερ.</value></data>
+  <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Πρόκειται για έκδοση ανάπτυξης (μεταγλωττισμένη από τον πηγαίο κώδικα)· δεν εγκαταστάθηκε από αρχειοθήκη έκδοσης.</value></data>
+  <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>Το πρόγραμμα δεν εκτελείται από αποσυμπιεσμένη αρχειοθήκη έκδοσης (φάκελο με web/, cli/ και VERSION), για παράδειγμα με dotnet run, ως εργαλείο .NET ή με δική σας διάταξη. Εγκαταστήστε τη νέα έκδοση χειροκίνητα.</value></data>
+  <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Μόνο ο web host εγκαθιστά ενημερώσεις (σταματά και επανεκκινείται μόνος του).</value></data>
+  <data name="Svc_UpdateBlockNotWritable" xml:space="preserve"><value>Ο λογαριασμός '{0}' δεν μπορεί να δημιουργήσει ή να μετονομάσει φακέλους στο '{1}', οπότε η νέα έκδοση δεν μπορεί να τοποθετηθεί δίπλα σε αυτήν που εκτελείται. Το ContextIndex δεν ζητά ποτέ από μόνο του περισσότερα δικαιώματα· παραχωρήστε τα ή αναβαθμίστε χειροκίνητα.</value></data>
+  <data name="Svc_UpdateBlockRestartNotConfigured" xml:space="preserve"><value>Η υπηρεσία {0} δεν επανεκκινείται από τη διαχείριση υπηρεσιών της όταν η διεργασία τερματίζεται με κωδικό εξόδου 75, οπότε θα έμενε σταματημένη μετά την ενημέρωση.</value></data>
+  <data name="Svc_UpdateBlockHelperUnavailable" xml:space="preserve"><value>Το Windows PowerShell (powershell.exe) δεν βρέθηκε. Στα Windows τα αρχεία ενός προγράμματος που εκτελείται δεν μπορούν να αντικατασταθούν· ένα βοηθητικό πρόγραμμα PowerShell τα αντικαθιστά αφού τερματιστεί η διεργασία του διακομιστή.</value></data>
+  <data name="Svc_UpdateBlockManualMigrations" xml:space="preserve"><value>Το ContextIndex:Database:Migrations:AutomaticUpgrade είναι Never: τις αναβαθμίσεις της βάσης δεδομένων τις εκτελεί ο υπεύθυνος λειτουργίας (contextindex migrate), οπότε η νέα έκδοση μπορεί να αρνηθεί να ξεκινήσει. Αναβαθμίστε χειροκίνητα.</value></data>
+  <data name="Svc_UpdateBlockDiskSpace" xml:space="preserve"><value>Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο δίπλα στην εγκατάσταση ({0}): χρειάζονται {1} MB, διαθέσιμα {2} MB.</value></data>
   <data name="NavGraphExplorer" xml:space="preserve"><value>Εξερευνητής αρχιτεκτονικής &amp; γράφων</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>Εξερευνήστε αρχεία, αρχιτεκτονική, γνώση και σχέσεις μεταξύ έργων ως διαδραστικούς γράφους, που βασίζονται αποκλειστικά σε ευρετηριασμένα τεκμήρια από τις πηγές.</value></data>
   <data name="GxOpenView" xml:space="preserve"><value>Άνοιγμα</value></data>

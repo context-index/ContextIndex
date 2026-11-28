@@ -204,6 +204,8 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<ExternalLogin>();
         builder.Services.AddSingleton<SetupState>();
         builder.Services.AddSingleton<HostRestart>();
+        builder.Services.AddSingleton<InAppUpdateHost>();
+        builder.Services.AddSingleton<Infrastructure.Updates.Install.IInAppUpdateHost>(sp => sp.GetRequiredService<InAppUpdateHost>());
         builder.Services.AddSingleton<SetupDatabaseResults>();
         builder.Services.AddSingleton<SetupEmailResults>();
         builder.Services.AddSingleton<SetupTokenAnnouncer>();
@@ -323,7 +325,23 @@ public static class ContextIndexWebHost
     public static async Task InitializeAsync(WebApplication app)
     {
         LogServiceHosting(app);
-        await app.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
+        // An in-app installation (Updates/Install): bring its journal up to date before the databases are opened (after a rollback: restore
+        // the SQLite database the new version upgraded), let the first start of a new version upgrade a PostgreSQL database whose backup the
+        // administrator confirmed, record whether this version upgraded the database (it decides how a rollback works), and confirm the
+        // installation once the host serves requests.
+        var installer = app.Services.GetRequiredService<Infrastructure.Updates.Install.InAppUpdateService>();
+        try
+        {
+            await installer.BeforeDatabaseAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            app.Logger.LogWarning(ex, "The state of the last in-app update could not be read");
+        }
+        var migration = await app.Services.GetRequiredService<DatabaseInitializer>()
+            .InitializeAsync(SchemaOwner.WebHost, CancellationToken.None, installer.WebHostMigrationRequest());
+        installer.DatabaseInitialized(migration);
+        app.Lifetime.ApplicationStarted.Register(() => _ = installer.ConfirmStartedAsync());
         // The NPU support of this host serves the embedding provider and the NPU evaluator (Infrastructure/Npu).
         ContextIndex.Infrastructure.Npu.NpuServices.UseNpuSupport(app.Services);
         await RecoverChatAnswersAsync(app);

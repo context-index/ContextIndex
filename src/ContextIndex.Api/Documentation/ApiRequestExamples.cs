@@ -208,6 +208,11 @@ public static class ApiRequestExamples
         [typeof(StorageConfirmationRequest)] = [new("confirm", "Confirm with the project name", new StorageConfirmationRequest("Shop backend"))],
         [typeof(UpdateSettings)] = [new("defaults", "Defaults", new UpdateSettings())],
         [typeof(UpdateDownloadRequest)] = [new("version", "Download a release", new UpdateDownloadRequest("0.9.0"))],
+        [typeof(UpdateInstallRequest)] =
+        [
+            new("sqlite", "Install a release", new UpdateInstallRequest("0.9.0")),
+            new("postgresql", "Install with confirmed PostgreSQL backups", new UpdateInstallRequest("0.9.0", ConfirmBackup: true)),
+        ],
         [typeof(MonitoringSettings)] = [new("defaults", "Defaults", new MonitoringSettings())],
         [typeof(ReferenceQueryRequest)] =
         [

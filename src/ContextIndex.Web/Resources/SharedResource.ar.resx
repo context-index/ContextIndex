@@ -2339,6 +2339,53 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>الأوامر (ملفات Compose للإنتاج)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>لا يؤدي الرجوع إلى الإصدار السابق إلى التراجع عن ترحيلات قاعدة البيانات: استعد النسخة الاحتياطية المأخوذة قبل الترقية (راجع docs/UPGRADING.md). لا تحذف الترقية البيانات الدائمة أبدًا.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>لا تملك عملية الويب حق الوصول إلى مقبس Docker، لذا يعيد أحد المسؤولين إنشاء الحاوية.</value></data>
+  <data name="UpdContainerWhy" xml:space="preserve"><value>لا يثبّت ContextIndex التحديثات داخل الحاوية: فالصورة للقراءة فقط، وملفات البرنامج التي تتغير داخل الحاوية تضيع عند إعادة إنشائها، فتعود الصورة القديمة إلى العمل دون أن يلاحظ أحد. غيّر وسم الصورة بدلًا من ذلك.</value></data>
+  <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث. للرجوع، استعد أولًا النسخة الاحتياطية المأخوذة قبل الترقية.</value></data>
+  <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose مع PostgreSQL</value></data>
+  <data name="UpdCmdDocker" xml:space="preserve"><value>Docker دون Compose</value></data>
+  <data name="UpdCmdLinuxSystemd" xml:space="preserve"><value>Linux (systemd، /opt/contextindex/current)</value></data>
+  <data name="UpdCmdWindows" xml:space="preserve"><value>خدمة Windows</value></data>
+  <data name="UpdCmdMacOs" xml:space="preserve"><value>macOS (launchd)</value></data>
+  <data name="UpdManualCommands" xml:space="preserve"><value>أوامر الترقية اليدوية</value></data>
+  <data name="UpdInstTitle" xml:space="preserve"><value>التثبيت من التطبيق</value></data>
+  <data name="UpdInstByHand" xml:space="preserve"><value>التثبيت يدويًا</value></data>
+  <data name="UpdInstIntro" xml:space="preserve"><value>ينزّل ContextIndex الإصدار {0} ويتحقق منه، ثم يضعه بجوار الإصدار قيد التشغيل ويشغّله تشغيلًا تجريبيًا. لا يتغير شيء حتى تعيد التشغيل؛ وإذا تعذّر بدء الإصدار الجديد، يُعاد الإصدار السابق تلقائيًا.</value></data>
+  <data name="UpdInstButton" xml:space="preserve"><value>تثبيت التحديث</value></data>
+  <data name="UpdInstRetry" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="UpdInstConfirmBackup" xml:space="preserve"><value>أنشأتُ نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump)</value></data>
+  <data name="UpdInstConfirmBackupHint" xml:space="preserve"><value>لا يستطيع ContextIndex إنشاء نسخة احتياطية من PostgreSQL. يرقّي الإصدار الجديد قواعد البيانات عند أول بدء له، ولا يمكن التراجع عن ذلك إلا بنسختك الاحتياطية.</value></data>
+  <data name="UpdInstDownloading" xml:space="preserve"><value>جارٍ تنزيل {0}…</value></data>
+  <data name="UpdInstVerifying" xml:space="preserve"><value>جارٍ التحقق من {0} وتجهيزه: المجموع الاختباري، والاستخراج، وتشغيل تجريبي للبرامج الجديدة…</value></data>
+  <data name="UpdInstReady" xml:space="preserve"><value>أصبح ContextIndex {0} جاهزًا للتثبيت. تؤدي إعادة التشغيل إلى إيقاف الخادم لفترة قصيرة؛ وتنقطع عمليات الفهرسة الجارية ثم تُستأنف بعد البدء.</value></data>
+  <data name="UpdInstCarriedOver" xml:space="preserve"><value>الإعدادات المحلية المحتفَظ بها: {0}.</value></data>
+  <data name="UpdInstRestart" xml:space="preserve"><value>إعادة التشغيل والتثبيت</value></data>
+  <data name="UpdInstDiscard" xml:space="preserve"><value>تجاهل</value></data>
+  <data name="UpdInstRestarting" xml:space="preserve"><value>جارٍ إعادة التشغيل بإصدار ContextIndex {0}… ستتصل هذه الصفحة مجددًا عند عودة الخادم.</value></data>
+  <data name="UpdInstFailed" xml:space="preserve"><value>فشل التثبيت: {0}</value></data>
+  <data name="UpdInstBlocked" xml:space="preserve"><value>لا يستطيع هذا الخادم تثبيت التحديثات بنفسه. نفّذ الترقية يدويًا، أو أزل الأسباب التالية:</value></data>
+  <data name="UpdInstRemedy" xml:space="preserve"><value>ما يمكن للمسؤول تغييره (لا يفعل ContextIndex ذلك بنفسه أبدًا)</value></data>
+  <data name="UpdInstRestartTitle" xml:space="preserve"><value>إعادة التشغيل وتثبيت {0}؟</value></data>
+  <data name="UpdInstRestartMessage" xml:space="preserve"><value>يتوقف الخادم، وينتقل إلى ContextIndex {0}، ثم يبدأ من جديد. ينقطع اتصال المستخدمين لفترة قصيرة. وإذا تعذّر بدء الإصدار الجديد، يُعاد ContextIndex {1}.</value></data>
+  <data name="UpdInstLastInstalled" xml:space="preserve"><value>ثُبّت ContextIndex {0} من التطبيق في {1}. ويُحتفظ بالإصدار السابق {2} في {3}.</value></data>
+  <data name="UpdInstLastRolledBack" xml:space="preserve"><value>فشل تثبيت ContextIndex {0}، وأُعيد ContextIndex {1}: {2}</value></data>
+  <data name="UpdInstLastFailed" xml:space="preserve"><value>فشل تثبيت ContextIndex {0}: {1}</value></data>
+  <data name="UpdInstRestoredBackup" xml:space="preserve"><value>استُعيدت قاعدة البيانات من {0}.</value></data>
+  <data name="UpdInstBlockDisabledByConfiguration" xml:space="preserve"><value>التحديثات معطَّلة في إعدادات الخادم.</value></data>
+  <data name="UpdInstBlockDisabledByPolicy" xml:space="preserve"><value>التثبيت من التطبيق معطَّل في إعدادات الخادم (تثبيت مُدار).</value></data>
+  <data name="UpdInstBlockContainer" xml:space="preserve"><value>يعمل هذا المثيل في حاوية.</value></data>
+  <data name="UpdInstBlockDevelopmentBuild" xml:space="preserve"><value>هذا بناء تطويري.</value></data>
+  <data name="UpdInstBlockUnknownLayout" xml:space="preserve"><value>لا يعمل البرنامج من أرشيف إصدار مستخرَج.</value></data>
+  <data name="UpdInstBlockNotWritable" xml:space="preserve"><value>لا يستطيع حساب الخدمة الكتابة بجوار مجلد البرنامج.</value></data>
+  <data name="UpdInstBlockRestartNotConfigured" xml:space="preserve"><value>لن يعيد مدير الخدمات تشغيل الخادم.</value></data>
+  <data name="UpdInstBlockHelperUnavailable" xml:space="preserve"><value>لم يُعثر على Windows PowerShell.</value></data>
+  <data name="UpdInstBlockManualMigrations" xml:space="preserve"><value>يتولى المشغّل تنفيذ ترقيات قاعدة البيانات.</value></data>
+  <data name="UpdInstBlockDiskSpace" xml:space="preserve"><value>لا توجد مساحة خالية كافية على القرص.</value></data>
+  <data name="UpdInstBlockNoRestartHost" xml:space="preserve"><value>لا تستطيع هذه العملية إعادة تشغيل نفسها.</value></data>
+  <data name="UpdInstWarnRestartUnverified" xml:space="preserve"><value>تعذّرت قراءة إعداد إعادة التشغيل في مدير الخدمات. يعيد إعداد الخدمة الموثَّق تشغيل الخادم؛ فتحقق منه إذا ظل الخادم متوقفًا.</value></data>
+  <data name="UpdInstWarnPostgresNoBackup" xml:space="preserve"><value>PostgreSQL مع AutomaticUpgrade=Always: لا ينشئ ContextIndex نسخة احتياطية من قواعد البيانات قبل أن يرقّيها الإصدار الجديد. تأكد من أن نسخك الاحتياطية حديثة.</value></data>
+  <data name="UpdInstWarnWritableProgramFolder" xml:space="preserve"><value>يستطيع حساب الخدمة تغيير مجلد برنامجه. يحتاج التثبيت من التطبيق إلى ذلك؛ أما مجلد البرنامج المخصَّص للقراءة فقط فهو أكثر أمانًا، وعندها تُثبَّت التحديثات يدويًا.</value></data>
+  <data name="NotifyUpdateInstalled" xml:space="preserve"><value>ثُبّت التحديث: {0}</value></data>
+  <data name="NotifyUpdateInstallFailed" xml:space="preserve"><value>فشل التحديث: {0}</value></data>
   <data name="UpdNoAsset" xml:space="preserve"><value>لا يحتوي هذا الإصدار على أرشيف لهذا النظام الأساسي ({0}).</value></data>
   <data name="UpdNoChecksums" xml:space="preserve"><value>لا ينشر هذا الإصدار ملف SHA256SUMS، لذا يتعذّر التحقق من التنزيل.</value></data>
   <data name="UpdArchive" xml:space="preserve"><value>الأرشيف</value></data>
@@ -2382,6 +2429,22 @@
   <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>لا ينشر الإصدار {0} ملف SHA256SUMS، فيتعذّر التحقق من التنزيل ولم يبدأ.</value></data>
   <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>يعمل هذا المثيل في حاوية: حدّثه بتغيير إصدار الصورة (راجع التعليمات)، لا بتنزيل أرشيف.</value></data>
   <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>يجري تنزيل بالفعل.</value></data>
+  <data name="Svc_UpdateInstallNotNewer" xml:space="preserve"><value>الإصدار '{0}' ليس أحدث من الإصدار المثبَّت، أو ليس ضمن قناة آخر تحقق من التحديثات.</value></data>
+  <data name="Svc_UpdateInstallNotPossible" xml:space="preserve"><value>لا يستطيع هذا المثيل تثبيت التحديثات بنفسه: {0}</value></data>
+  <data name="Svc_UpdateInstallConfirmBackup" xml:space="preserve"><value>قاعدة بيانات الإدارة هي PostgreSQL: أكّد إنشاء نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump -Fc) قبل أن يرقّي الإصدار الجديد قواعد البيانات.</value></data>
+  <data name="Svc_UpdateInstallRunning" xml:space="preserve"><value>يجري تثبيت تحديث بالفعل.</value></data>
+  <data name="Svc_UpdateInstallNotPrepared" xml:space="preserve"><value>لا يوجد تحديث مجهَّز ينتظر إعادة التشغيل.</value></data>
+  <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>قيمة ContextIndex:Updates:Allowed هي false: التحقق من التحديثات وتنزيلها وتثبيتها متوقف.</value></data>
+  <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>قيمة ContextIndex:Updates:InAppInstall هي false: يتولى المشغّل تثبيت التحديثات (تثبيت مُدار).</value></data>
+  <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>يعمل هذا المثيل من صورة حاوية. لا تستطيع الحاوية استبدال صورتها، وستضيع ملفات البرنامج المعدَّلة عند إعادة إنشاء الحاوية في المرة القادمة (ويعود التطبيق إلى الإصدار القديم دون أي تنبيه). اسحب وسم الصورة الجديد ثم أعد إنشاء الحاوية.</value></data>
+  <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>هذا إصدار تطوير (بُني من الكود البرمجي المصدري)، ولم يُثبَّت من أرشيف إصدار.</value></data>
+  <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>لا يعمل البرنامج من أرشيف إصدار مستخرَج (مجلد يحتوي على web/ و cli/ و VERSION)، كأن يعمل عبر dotnet run أو كأداة .NET أو ببنية مخصصة. ثبّت الإصدار الجديد يدويًا.</value></data>
+  <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>لا يثبّت التحديثات إلا مضيف الويب (فهو يوقف نفسه ثم يعيد تشغيلها).</value></data>
+  <data name="Svc_UpdateBlockNotWritable" xml:space="preserve"><value>لا يستطيع الحساب '{0}' إنشاء مجلدات في '{1}' أو إعادة تسميتها، لذا لا يمكن وضع الإصدار الجديد بجوار الإصدار العامل. لا يطلب ContextIndex صلاحيات إضافية من تلقاء نفسه أبدًا؛ امنح هذه الصلاحيات أو نفّذ الترقية يدويًا.</value></data>
+  <data name="Svc_UpdateBlockRestartNotConfigured" xml:space="preserve"><value>لا يعيد مدير الخدمات تشغيل الخدمة {0} عندما تنتهي العملية برمز الخروج 75، لذا ستبقى متوقفة بعد التحديث.</value></data>
+  <data name="Svc_UpdateBlockHelperUnavailable" xml:space="preserve"><value>لم يُعثر على Windows PowerShell (powershell.exe). لا يمكن في Windows استبدال ملفات برنامج قيد التشغيل، لذلك يستبدلها برنامج مساعد في PowerShell بعد انتهاء عملية الخادم.</value></data>
+  <data name="Svc_UpdateBlockManualMigrations" xml:space="preserve"><value>قيمة ContextIndex:Database:Migrations:AutomaticUpgrade هي Never: يتولى المشغّل ترقية قاعدة البيانات (contextindex migrate)، لذا قد يرفض الإصدار الجديد بدء التشغيل. نفّذ الترقية يدويًا.</value></data>
+  <data name="Svc_UpdateBlockDiskSpace" xml:space="preserve"><value>لا توجد مساحة كافية على القرص بجوار التثبيت ({0}): المطلوب {1} MB، والمتاح {2} MB.</value></data>
   <data name="NavGraphExplorer" xml:space="preserve"><value>مستكشف البنية والرسم البياني</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>استكشف الملفات والبنية والمعرفة والعلاقات عبر المشاريع في رسوم بيانية تفاعلية، مبنية حصرًا على أدلة مفهرسة تستند إلى المصادر.</value></data>
   <data name="GxOpenView" xml:space="preserve"><value>فتح</value></data>

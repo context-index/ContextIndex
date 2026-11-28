@@ -1,6 +1,6 @@
 ---
 title: "Aggiornamento"
-description: "Aggiorna ContextIndex a una nuova versione: i criteri di migrazione, i backup, la procedura per ogni tipo di installazione, il trasferimento del ruolo PostgreSQL in Docker, il ripristino della versione precedente, gli aggiornamenti interrotti e tutti i messaggi di rifiuto."
+description: "Aggiorna ContextIndex a una nuova versione: dall'applicazione o manualmente, i criteri di migrazione, i backup, la procedura per ogni tipo di installazione, il trasferimento del ruolo PostgreSQL in Docker, il ripristino della versione precedente, gli aggiornamenti interrotti e tutti i messaggi di rifiuto."
 ---
 
 Un aggiornamento sostituisce il **programma** e conserva i **dati**. La nuova versione aggiorna lo schema dei database quando necessario,
@@ -131,6 +131,29 @@ continuano a funzionare.
   file con l'analisi strutturale). *Amministrazione → Plugin → Linguaggi supportati* mostra il livello applicato
   ([Plugin](../administration/plugins#supported-languages)).
 
+## Dall'applicazione {#from-the-application}
+
+Un'installazione diretta (un archivio di rilascio estratto, come servizio Windows, servizio systemd, agente launchd o in una console) può
+installare da sola una release più recente: **Amministrazione → Aggiornamenti**, <span class="ci-ui">Installa aggiornamento</span>, quindi
+<span class="ci-ui">Riavvia e installa</span> (oppure `contextindex updates install <version>` e `contextindex updates install-restart`).
+Segue le stesse regole della procedura manuale descritta sotto, in modo automatizzato:
+
+| Passaggio manuale | Installazione dall'applicazione |
+|---|---|
+| Verificare il download | SHA-256 confrontato con `SHA256SUMS.txt` e con il digest di GitHub, quindi un avvio di prova di entrambi i nuovi programmi su questo computer. |
+| Installare accanto alla vecchia versione, mai sopra | Estratta in `<folder>.update-<version>` accanto all'installazione (struttura con collegamento Linux/macOS: `contextindex-<version>-<rid>` e il collegamento `current`). |
+| Eseguire il backup | La nuova versione esegue il backup (verificato) di SQLite prima dell'aggiornamento; PostgreSQL richiede il tuo `pg_dump` e la conferma <span class="ci-ui">Ho eseguito il backup di tutti i database PostgreSQL (pg_dump)</span>. |
+| Arrestare, puntare il servizio alla nuova cartella, avviare | Un solo riavvio: le cartelle vengono scambiate mentre non è in esecuzione alcun processo ContextIndex (Windows: uno script di supporto PowerShell dopo la fine del processo); il gestore dei servizi (codice di uscita 75) o ContextIndex avvia la nuova versione. |
+| Conservare la vecchia cartella per tornare indietro | Conservata come `<folder>.previous-<version>`; **ripristino automatico** quando la nuova versione non si avvia, incluso il database SQLite che ha aggiornato. |
+
+Cosa richiede e cosa non fa mai da sola: l'account del server deve poter creare e rinominare cartelle accanto all'installazione, e il gestore
+dei servizi deve riavviare il processo. L'unità systemd protetta predefinita mantiene `/opt` in sola lettura e un servizio Windows in
+`C:\Program Files` non può scrivervi, quindi la pagina spiega cosa manca e mostra i comandi che un amministratore può eseguire, oppure i comandi
+manuali riportati sotto. ContextIndex non modifica mai da solo autorizzazioni o servizi. Dettagli, tutti gli stati e i messaggi:
+[Aggiornamenti: Installare un aggiornamento](../administration/updates#installing-an-update).
+
+I container non vengono mai aggiornati dall'applicazione: vedi [Docker](#docker) sotto.
+
 ## Installazione diretta con SQLite {#direct-installation-with-sqlite}
 
 Questa è l'installazione locale predefinita (Windows, Linux, macOS).
@@ -205,6 +228,12 @@ Per i database gestiti con ripristino a un punto nel tempo puoi impostare `Conte
 - **Ripristinare un'immagine precedente non ripristina il database.** Ripristina il backup, poi avvia la versione precedente.
 
 ## Docker {#docker}
+
+L'immagine è la versione: aggiorna scaricando il nuovo tag e ricreando il container (i volumi vengono mantenuti). ContextIndex non modifica mai i
+file all'interno di un container: andrebbero persi alla ricreazione del container e la vecchia immagine verrebbe eseguita di nuovo senza che nessuno se ne
+accorga. La pagina **Aggiornamenti** mostra questi comandi per la tua versione con un pulsante di copia. Non ricreare mai il container con un tag
+**precedente** dopo un aggiornamento: la versione precedente rifiuta il database aggiornato; ripristina prima il backup eseguito prima dell'aggiornamento
+([Ripristino della versione precedente](#rollback)).
 
 ### SQLite (`compose.release.yaml`) {#sqlite-composereleaseyaml}
 

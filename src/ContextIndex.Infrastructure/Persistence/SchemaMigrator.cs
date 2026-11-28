@@ -195,7 +195,8 @@ public sealed class SchemaMigrator(IServiceScopeFactory scopes, IReadOnlyList<ID
                 throw new SchemaMigrationRefusedException(
                     $"The database schema needs {(status.IsNew ? "to be created" : "an upgrade")} (pending migrations: {pending}), and automatic migrations are disabled " +
                     "(ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.");
-            case SchemaOwner.WebHost when postgres && !status.IsNew && mode == AutomaticUpgradeMode.Safe:
+            // An administrator who installs a new version from the application confirms the PostgreSQL backup for its first start (Updates/Install).
+            case SchemaOwner.WebHost when postgres && !status.IsNew && mode == AutomaticUpgradeMode.Safe && !request.BackupConfirmed:
                 throw new SchemaMigrationRefusedException(
                     $"The PostgreSQL management database needs an upgrade to this ContextIndex version ({version}; pending migrations: {pending}). ContextIndex cannot " +
                     "back up PostgreSQL itself: back up the database (pg_dump -Fc), then run 'contextindex migrate --confirm-backup' (Docker: docker compose run --rm " +

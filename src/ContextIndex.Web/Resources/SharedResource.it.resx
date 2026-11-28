@@ -2339,6 +2339,53 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandi (file Compose di produzione)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Il ritorno alla versione precedente non annulla le migrazioni del database: ripristinare il backup eseguito prima dell'aggiornamento (vedere docs/UPGRADING.md). I dati persistenti non vengono mai eliminati da un aggiornamento.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Il processo web non ha accesso al socket Docker; un amministratore ricrea il container.</value></data>
+  <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex non installa aggiornamenti all'interno di un container: l'immagine è di sola lettura e i file del programma modificati in un container vanno persi quando il container viene ricreato, quindi verrebbe di nuovo eseguita, senza avviso, la vecchia immagine. Cambiare invece il tag dell'immagine.</value></data>
+  <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Non ricreare mai il container con un tag dell'immagine precedente dopo un aggiornamento: la versione precedente rifiuta un database aggiornato da quella più recente. Per tornare indietro, ripristinare innanzitutto il backup eseguito prima dell'aggiornamento.</value></data>
+  <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose con PostgreSQL</value></data>
+  <data name="UpdCmdDocker" xml:space="preserve"><value>Docker senza Compose</value></data>
+  <data name="UpdCmdLinuxSystemd" xml:space="preserve"><value>Linux (systemd, /opt/contextindex/current)</value></data>
+  <data name="UpdCmdWindows" xml:space="preserve"><value>Servizio Windows</value></data>
+  <data name="UpdCmdMacOs" xml:space="preserve"><value>macOS (launchd)</value></data>
+  <data name="UpdManualCommands" xml:space="preserve"><value>Comandi per un aggiornamento manuale</value></data>
+  <data name="UpdInstTitle" xml:space="preserve"><value>Installa dall'applicazione</value></data>
+  <data name="UpdInstByHand" xml:space="preserve"><value>Installa manualmente</value></data>
+  <data name="UpdInstIntro" xml:space="preserve"><value>ContextIndex scarica e verifica {0}, lo colloca accanto alla versione in esecuzione e ne esegue un avvio di prova. Nulla cambia fino al riavvio; se la nuova versione non riesce ad avviarsi, viene ripristinata automaticamente quella precedente.</value></data>
+  <data name="UpdInstButton" xml:space="preserve"><value>Installa aggiornamento</value></data>
+  <data name="UpdInstRetry" xml:space="preserve"><value>Riprova</value></data>
+  <data name="UpdInstConfirmBackup" xml:space="preserve"><value>Ho eseguito il backup di tutti i database PostgreSQL (pg_dump)</value></data>
+  <data name="UpdInstConfirmBackupHint" xml:space="preserve"><value>ContextIndex non può eseguire il backup di PostgreSQL. La nuova versione aggiorna i database al primo avvio; solo il tuo backup può annullare questa operazione.</value></data>
+  <data name="UpdInstDownloading" xml:space="preserve"><value>Download di {0} in corso…</value></data>
+  <data name="UpdInstVerifying" xml:space="preserve"><value>Verifica e preparazione di {0}: checksum, estrazione e avvio di prova dei nuovi programmi…</value></data>
+  <data name="UpdInstReady" xml:space="preserve"><value>ContextIndex {0} è pronto per l'installazione. Il riavvio arresta il server per breve tempo; le esecuzioni di indicizzazione in corso vengono interrotte e riprendono dopo l'avvio.</value></data>
+  <data name="UpdInstCarriedOver" xml:space="preserve"><value>Configurazione locale mantenuta: {0}.</value></data>
+  <data name="UpdInstRestart" xml:space="preserve"><value>Riavvia e installa</value></data>
+  <data name="UpdInstDiscard" xml:space="preserve"><value>Scarta</value></data>
+  <data name="UpdInstRestarting" xml:space="preserve"><value>Riavvio con ContextIndex {0} in corso… Questa pagina si riconnette quando il server è di nuovo disponibile.</value></data>
+  <data name="UpdInstFailed" xml:space="preserve"><value>L'installazione non è riuscita: {0}</value></data>
+  <data name="UpdInstBlocked" xml:space="preserve"><value>Questo server non può installare gli aggiornamenti autonomamente. Aggiornare manualmente oppure eliminare i motivi indicati sotto:</value></data>
+  <data name="UpdInstRemedy" xml:space="preserve"><value>Cosa può modificare un amministratore (ContextIndex non lo fa mai da solo)</value></data>
+  <data name="UpdInstRestartTitle" xml:space="preserve"><value>Riavviare e installare {0}?</value></data>
+  <data name="UpdInstRestartMessage" xml:space="preserve"><value>Il server si arresta, passa a ContextIndex {0} e si riavvia. Gli utenti vengono disconnessi per breve tempo. Se la nuova versione non riesce ad avviarsi, viene ripristinato ContextIndex {1}.</value></data>
+  <data name="UpdInstLastInstalled" xml:space="preserve"><value>ContextIndex {0} è stato installato dall'applicazione il {1}. La versione precedente {2} è conservata in {3}.</value></data>
+  <data name="UpdInstLastRolledBack" xml:space="preserve"><value>L'installazione di ContextIndex {0} non è riuscita ed è stato ripristinato ContextIndex {1}: {2}</value></data>
+  <data name="UpdInstLastFailed" xml:space="preserve"><value>L'installazione di ContextIndex {0} non è riuscita: {1}</value></data>
+  <data name="UpdInstRestoredBackup" xml:space="preserve"><value>Il database è stato ripristinato da {0}.</value></data>
+  <data name="UpdInstBlockDisabledByConfiguration" xml:space="preserve"><value>Gli aggiornamenti sono disattivati dalla configurazione del server.</value></data>
+  <data name="UpdInstBlockDisabledByPolicy" xml:space="preserve"><value>L'installazione dall'applicazione è disattivata dalla configurazione del server (installazione gestita).</value></data>
+  <data name="UpdInstBlockContainer" xml:space="preserve"><value>Questa istanza viene eseguita in un container.</value></data>
+  <data name="UpdInstBlockDevelopmentBuild" xml:space="preserve"><value>Questa è una build di sviluppo.</value></data>
+  <data name="UpdInstBlockUnknownLayout" xml:space="preserve"><value>Il programma non viene eseguito da un archivio di rilascio estratto.</value></data>
+  <data name="UpdInstBlockNotWritable" xml:space="preserve"><value>L'account di servizio non può scrivere accanto alla cartella del programma.</value></data>
+  <data name="UpdInstBlockRestartNotConfigured" xml:space="preserve"><value>Il gestore dei servizi non riavvierebbe il server.</value></data>
+  <data name="UpdInstBlockHelperUnavailable" xml:space="preserve"><value>Windows PowerShell non è presente.</value></data>
+  <data name="UpdInstBlockManualMigrations" xml:space="preserve"><value>Gli aggiornamenti del database vengono eseguiti dall'operatore.</value></data>
+  <data name="UpdInstBlockDiskSpace" xml:space="preserve"><value>Spazio libero su disco insufficiente.</value></data>
+  <data name="UpdInstBlockNoRestartHost" xml:space="preserve"><value>Questo processo non può riavviarsi da solo.</value></data>
+  <data name="UpdInstWarnRestartUnverified" xml:space="preserve"><value>Impossibile leggere l'impostazione di riavvio del gestore dei servizi. La configurazione del servizio documentata riavvia il server; controllarla se il server resta arrestato.</value></data>
+  <data name="UpdInstWarnPostgresNoBackup" xml:space="preserve"><value>PostgreSQL con AutomaticUpgrade=Always: ContextIndex non esegue il backup dei database prima che la nuova versione li aggiorni. Verificare che i backup siano aggiornati.</value></data>
+  <data name="UpdInstWarnWritableProgramFolder" xml:space="preserve"><value>L'account di servizio può modificare la propria cartella del programma. L'installazione dall'applicazione lo richiede; una cartella del programma di sola lettura è più sicura, ma in tal caso gli aggiornamenti vanno installati manualmente.</value></data>
+  <data name="NotifyUpdateInstalled" xml:space="preserve"><value>Aggiornamento installato: {0}</value></data>
+  <data name="NotifyUpdateInstallFailed" xml:space="preserve"><value>Aggiornamento non riuscito: {0}</value></data>
   <data name="UpdNoAsset" xml:space="preserve"><value>Questa release non contiene un archivio per questa piattaforma ({0}).</value></data>
   <data name="UpdNoChecksums" xml:space="preserve"><value>Questa release non pubblica un file SHA256SUMS, quindi non è possibile verificare un download.</value></data>
   <data name="UpdArchive" xml:space="preserve"><value>Archivio</value></data>
@@ -2382,6 +2429,22 @@
   <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>La release {0} non pubblica un file SHA256SUMS; il download non può essere verificato e non è stato avviato.</value></data>
   <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>Questa istanza viene eseguita in un container: aggiornarla cambiando la versione dell'immagine (vedere le istruzioni), non scaricando un archivio.</value></data>
   <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>È già in corso un download.</value></data>
+  <data name="Svc_UpdateInstallNotNewer" xml:space="preserve"><value>La release «{0}» non è più recente della versione installata o non appartiene al canale dell'ultima verifica degli aggiornamenti.</value></data>
+  <data name="Svc_UpdateInstallNotPossible" xml:space="preserve"><value>Questa istanza non può installare gli aggiornamenti autonomamente: {0}</value></data>
+  <data name="Svc_UpdateInstallConfirmBackup" xml:space="preserve"><value>Il database di gestione è PostgreSQL: confermare che è stato eseguito il backup di tutti i database PostgreSQL (pg_dump -Fc) prima che la nuova versione li aggiorni.</value></data>
+  <data name="Svc_UpdateInstallRunning" xml:space="preserve"><value>È già in corso l'installazione di un aggiornamento.</value></data>
+  <data name="Svc_UpdateInstallNotPrepared" xml:space="preserve"><value>Nessun aggiornamento preparato è in attesa del riavvio.</value></data>
+  <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed è false: controlli, download e installazioni degli aggiornamenti sono disattivati.</value></data>
+  <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall è false: gli aggiornamenti vengono installati dall'operatore (installazione gestita).</value></data>
+  <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Questa istanza viene eseguita da un'immagine container. Un container non può sostituire la propria immagine, e i file del programma modificati andrebbero persi (e l'applicazione tornerebbe senza avviso alla versione precedente) alla successiva ricreazione del container. Scaricare il nuovo tag dell'immagine e ricreare il container.</value></data>
+  <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Questa è una build di sviluppo (compilata dal codice sorgente); non è stata installata da un archivio di rilascio.</value></data>
+  <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>Il programma non viene eseguito da un archivio di rilascio estratto (una cartella con web/, cli/ e VERSION), ad esempio con dotnet run, come strumento .NET o con una struttura personalizzata. Installare la nuova versione manualmente.</value></data>
+  <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Solo l'host web installa gli aggiornamenti (si arresta e si riavvia da solo).</value></data>
+  <data name="Svc_UpdateBlockNotWritable" xml:space="preserve"><value>L'account '{0}' non può creare né rinominare cartelle in '{1}', quindi la nuova versione non può essere messa accanto a quella in esecuzione. ContextIndex non chiede mai di propria iniziativa più diritti; concederli oppure aggiornare manualmente.</value></data>
+  <data name="Svc_UpdateBlockRestartNotConfigured" xml:space="preserve"><value>Il servizio {0} non viene riavviato dal suo gestore dei servizi quando il processo termina con il codice di uscita 75, quindi resterebbe fermo dopo l'aggiornamento.</value></data>
+  <data name="Svc_UpdateBlockHelperUnavailable" xml:space="preserve"><value>Windows PowerShell (powershell.exe) non è stato trovato. Su Windows i file di un programma in esecuzione non possono essere sostituiti; un programma di supporto PowerShell li sostituisce dopo la fine del processo del server.</value></data>
+  <data name="Svc_UpdateBlockManualMigrations" xml:space="preserve"><value>ContextIndex:Database:Migrations:AutomaticUpgrade è Never: gli aggiornamenti del database vengono eseguiti dall'operatore (contextindex migrate), quindi la nuova versione potrebbe rifiutarsi di avviarsi. Aggiornare manualmente.</value></data>
+  <data name="Svc_UpdateBlockDiskSpace" xml:space="preserve"><value>Spazio libero su disco insufficiente accanto all'installazione ({0}): servono {1} MB, disponibili {2} MB.</value></data>
   <data name="NavGraphExplorer" xml:space="preserve"><value>Esplora architettura e grafi</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>Esplorare file, architettura, conoscenza e relazioni tra progetti come grafi interattivi, costruiti solo da evidenze indicizzate e supportate dalle sorgenti.</value></data>
   <data name="GxOpenView" xml:space="preserve"><value>Apri</value></data>

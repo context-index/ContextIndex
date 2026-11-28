@@ -25,7 +25,7 @@ public sealed class UpdateApiTests(UpdateApiTests.Fixture fixture) : IClassFixtu
         public async ValueTask InitializeAsync() => await EnsureAdminAsync();
     }
 
-    private static readonly string[] Paths = ["/api/v1/admin/updates", "/api/v1/admin/updates/download"];
+    private static readonly string[] Paths = ["/api/v1/admin/updates", "/api/v1/admin/updates/download", "/api/v1/admin/updates/install"];
 
     [Fact]
     public async Task Only_interactive_administrators_reach_the_update_api()
@@ -51,8 +51,30 @@ public sealed class UpdateApiTests(UpdateApiTests.Fixture fixture) : IClassFixtu
             Assert.NotEqual(HttpStatusCode.OK, (await client.PostAsync("/api/v1/admin/updates/check", null)).StatusCode);
             Assert.NotEqual(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/v1/admin/updates/settings", new UpdateSettings { Enabled = true })).StatusCode);
             Assert.NotEqual(HttpStatusCode.Accepted, (await client.PostAsJsonAsync("/api/v1/admin/updates/download", new { version = "1.2.0" })).StatusCode);
+            Assert.NotEqual(HttpStatusCode.Accepted, (await client.PostAsJsonAsync("/api/v1/admin/updates/install", new { version = "1.2.0" })).StatusCode);
+            Assert.NotEqual(HttpStatusCode.Accepted, (await client.PostAsync("/api/v1/admin/updates/install/restart", null)).StatusCode);
+            Assert.NotEqual(HttpStatusCode.NoContent, (await client.DeleteAsync("/api/v1/admin/updates/install")).StatusCode);
         }
         Assert.Equal(requestsBefore, fixture.GitHub.Requests.Count);
+    }
+
+    [Fact]
+    public async Task Administrators_see_why_this_host_cannot_install_and_nothing_is_installed()
+    {
+        using var admin = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
+        var status = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/updates/install");
+        // The test host runs from the build output (a development build, not an extracted release archive).
+        var codes = status.GetProperty("readiness").GetProperty("blockers").EnumerateArray().Select(b => b.GetProperty("code").GetString()).ToList();
+        Assert.Contains("development-build", codes);
+        Assert.False(status.GetProperty("readiness").GetProperty("possible").GetBoolean());
+        Assert.Equal("Idle", status.GetProperty("progress").GetProperty("phase").GetString());
+
+        var install = await admin.PostAsJsonAsync("/api/v1/admin/updates/install", new { version = "0.0.1" });
+        Assert.Equal(HttpStatusCode.BadRequest, install.StatusCode);
+        var restart = await admin.PostAsync("/api/v1/admin/updates/install/restart", null);
+        Assert.False(restart.IsSuccessStatusCode);
+        Assert.Contains("No prepared update", await restart.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.DeleteAsync("/api/v1/admin/updates/install")).StatusCode);
     }
 
     [Fact]

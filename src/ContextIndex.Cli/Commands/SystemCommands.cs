@@ -79,6 +79,21 @@ public static class SystemCommands
         yield return Api.Get("updates download-status", "", "Progress of the release download.", "GET /api/v1/admin/updates/download", _ => "api/v1/admin/updates/download");
         yield return Api.Send("updates download-cancel", "", "Cancel the release download.", "DELETE /api/v1/admin/updates/download",
             ["updates.download-cancel-requested", "updates.download-cancelled"], _ => "api/v1/admin/updates/download");
+        yield return Api.Get("updates install-status", "",
+            "Whether this server can install a release itself (or why not, with the remedy), the progress, the last installation and the manual commands.",
+            "GET /api/v1/admin/updates/install", _ => "api/v1/admin/updates/install");
+        yield return Api.Send("updates install", "<version>",
+            "Prepare the installation of a newer release: download, verify, extract next to the installation, test-start. Nothing running changes until install-restart.",
+            "POST /api/v1/admin/updates/install", ["updates.install-started", "updates.install-prepared", "updates.install-failed"], _ => "api/v1/admin/updates/install",
+            c => new JsonObject { ["version"] = c.Argument(0, "version"), ["confirmBackup"] = c.Has("confirm-backup") },
+            [CliOption.Flag("confirm-backup", "PostgreSQL (AutomaticUpgrade=Safe): every PostgreSQL database was backed up with pg_dump; the new version may upgrade them.")]);
+        yield return Api.Send("updates install-restart", "",
+            "Restart the server into the prepared release (it rolls back to the current version by itself when the new one cannot start).",
+            "POST /api/v1/admin/updates/install/restart", ["updates.restart-requested", "updates.installed", "updates.rolled-back"],
+            _ => "api/v1/admin/updates/install/restart",
+            confirm: _ => "The server stops and restarts into the prepared version; requests fail until it is back. Continue?");
+        yield return Api.Send("updates install-cancel", "", "Cancel the preparation, or discard the prepared release before the restart.", "DELETE /api/v1/admin/updates/install",
+            ["updates.install-cancelled"], _ => "api/v1/admin/updates/install");
 
         yield return Api.Get("usage-statistics show", "", "Whether anonymous usage statistics are on, what is counted and when it was sent.", "GET /api/v1/admin/usage-statistics",
             _ => "api/v1/admin/usage-statistics");

@@ -184,7 +184,10 @@ public static class DependencyInjection
         var upgrades = options.Database.Migrations.AutomaticUpgrade;
         services.AddSingleton(new KnowledgeSchemaPolicy(
             AllowUpgrade: host == ContextIndexHostKind.Web && upgrades != AutomaticUpgradeMode.Never,
-            AllowUpgradeWithoutBackup: host == ContextIndexHostKind.Web && upgrades == AutomaticUpgradeMode.Always));
+            AllowUpgradeWithoutBackup: host == ContextIndexHostKind.Web && (upgrades == AutomaticUpgradeMode.Always
+                // The first start of a version installed from the application, after the administrator confirmed the PostgreSQL backups.
+                || upgrades == AutomaticUpgradeMode.Safe && Updates.Install.InAppUpdateBoot.PostgresBackupConfirmed(AppContext.BaseDirectory,
+                    Core.Versioning.ProductInfo.Current.Version, OperatingSystem.IsWindows()))));
 
         // Shared services
         services.AddSingleton<ISettingsStore, SettingsStore>();
@@ -214,6 +217,12 @@ public static class DependencyInjection
         services.AddSingleton<Updates.GitHubReleaseClient>();
         services.AddSingleton<Updates.UpdateService>();
         services.AddSingleton<Updates.UpdateDownloadService>();
+        // In-app installation of a verified release (Updates/Install): the web host registers IInAppUpdateHost (stop and restart).
+        services.AddSingleton<Updates.Install.IUpdateProcessRunner, Updates.Install.UpdateProcessRunner>();
+        services.AddSingleton<Updates.Install.IInstallEnvironmentProbe>(sp => new Updates.Install.InstallEnvironmentProbe(sp.GetRequiredService<Updates.UpdateOptions>(),
+            sp.GetRequiredService<ContextIndexOptions>(), sp.GetRequiredService<EffectiveDatabase>(), sp.GetRequiredService<Updates.Install.IUpdateProcessRunner>(),
+            sp.GetService<Updates.Install.IInAppUpdateHost>()));
+        services.AddSingleton<Updates.Install.InAppUpdateService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<Updates.UpdateCheckBackgroundService>();
         // Anonymous usage statistics: collected from the stored telemetry, sent once a day by the web host to the receiver (HTTPS to public
         // addresses only, no redirects; nothing is sent while no receiver is configured).

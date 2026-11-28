@@ -1,6 +1,6 @@
 ---
 title: "Mise à niveau"
-description: "Mettez ContextIndex à niveau vers une nouvelle version : politique de migration, sauvegardes, procédure pour chaque type d'installation, transfert du rôle PostgreSQL dans Docker, retour à la version précédente, mises à niveau interrompues et tous les messages de refus."
+description: "Mettez ContextIndex à niveau vers une nouvelle version : depuis l'application ou manuellement, politique de migration, sauvegardes, procédure pour chaque type d'installation, transfert du rôle PostgreSQL dans Docker, retour à la version précédente, mises à niveau interrompues et tous les messages de refus."
 ---
 
 Une mise à niveau remplace le **programme** et conserve les **données**. La nouvelle version met à niveau le schéma des bases de données si nécessaire,
@@ -132,6 +132,29 @@ continuent de fonctionner.
   fichiers, de manière structurelle). *Administration → Plugins → Langages pris en charge* indique le niveau qui s'applique
   ([Plugins](../administration/plugins#supported-languages)).
 
+## Depuis l'application {#from-the-application}
+
+Une installation directe (une archive de version extraite, exécutée comme service Windows, service systemd, agent launchd ou dans une console)
+peut installer elle-même une version plus récente : **Administration → Mises à jour**, <span class="ci-ui">Installer la mise à jour</span>, puis
+<span class="ci-ui">Redémarrer et installer</span> (ou `contextindex updates install <version>` et `contextindex updates install-restart`).
+Elle suit les mêmes règles que la procédure manuelle ci-dessous, de manière automatisée :
+
+| Étape manuelle | Installation depuis l'application |
+|---|---|
+| Vérifier le téléchargement | SHA-256 comparé à `SHA256SUMS.txt` et à l'empreinte fournie par GitHub, puis démarrage de test des deux nouveaux programmes sur cette machine. |
+| Installer à côté de l'ancienne version, jamais par-dessus | Extraction dans `<folder>.update-<version>` à côté de l'installation (structure à lien sous Linux/macOS : `contextindex-<version>-<rid>` et le lien `current`). |
+| Sauvegarder | La nouvelle version sauvegarde SQLite (sauvegarde vérifiée) avant la mise à niveau ; PostgreSQL nécessite votre `pg_dump` et la confirmation <span class="ci-ui">J'ai sauvegardé chaque base de données PostgreSQL (pg_dump)</span>. |
+| Arrêter, faire pointer le service vers le nouveau dossier, démarrer | Un seul redémarrage : les dossiers sont permutés pendant qu'aucun processus ContextIndex ne s'exécute (Windows : un script PowerShell auxiliaire une fois le processus terminé) ; le gestionnaire de services (code de sortie 75) ou ContextIndex démarre la nouvelle version. |
+| Conserver l'ancien dossier pour pouvoir revenir en arrière | Conservé sous `<folder>.previous-<version>` ; **retour automatique à la version précédente** si la nouvelle version ne démarre pas, y compris pour la base de données SQLite qu'elle a mise à niveau. |
+
+Ce dont elle a besoin, et ce qu'elle ne fait jamais d'elle-même : le compte du serveur doit pouvoir créer et renommer des dossiers à côté de
+l'installation, et le gestionnaire de services doit redémarrer le processus. L'unité systemd renforcée par défaut maintient `/opt` en lecture
+seule et un service Windows sous `C:\Program Files` ne peut pas y écrire ; la page explique donc ce qui manque et affiche les commandes qu'un
+administrateur peut exécuter, ou les commandes manuelles ci-dessous. ContextIndex ne modifie jamais lui-même les autorisations ni les services.
+Détails, tous les états et messages : [Mises à jour : Installer une mise à jour](../administration/updates#installing-an-update).
+
+Les conteneurs ne sont jamais mis à jour depuis l'application : voir [Docker](#docker) ci-dessous.
+
 ## Installation directe avec SQLite {#direct-installation-with-sqlite}
 
 Il s'agit de l'installation locale par défaut (Windows, Linux, macOS).
@@ -206,6 +229,12 @@ Pour les bases de données gérées avec restauration à un instant donné, vous
 - **Revenir à une image précédente ne restaure pas la base de données.** Restaurez la sauvegarde, puis démarrez l'ancienne version.
 
 ## Docker {#docker}
+
+L'image est la version : effectuez la mise à niveau en récupérant le nouveau tag et en recréant le conteneur (les volumes sont conservés).
+ContextIndex ne modifie jamais les fichiers à l'intérieur d'un conteneur : ils seraient perdus lors de la recréation du conteneur, et l'ancienne
+image s'exécuterait à nouveau sans que personne ne le remarque. La page **Mises à jour** affiche ces commandes pour votre version avec un bouton
+de copie. Ne recréez jamais le conteneur avec un tag **plus ancien** après une mise à niveau : l'ancienne version refuse la base de données mise
+à niveau ; restaurez d'abord la sauvegarde effectuée avant la mise à niveau ([Retour à la version précédente](#rollback)).
 
 ### SQLite (`compose.release.yaml`) {#sqlite-composereleaseyaml}
 

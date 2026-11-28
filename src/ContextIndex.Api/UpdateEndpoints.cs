@@ -1,4 +1,5 @@
 using ContextIndex.Infrastructure.Updates;
+using ContextIndex.Infrastructure.Updates.Install;
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -8,10 +9,15 @@ namespace ContextIndex.Api;
 
 public sealed record UpdateDownloadRequest(string Version);
 
+/// <param name="Version">A newer release of the last update check.</param>
+/// <param name="ConfirmBackup">PostgreSQL with AutomaticUpgrade=Safe: every PostgreSQL database was backed up (pg_dump -Fc).</param>
+public sealed record UpdateInstallRequest(string Version, bool ConfirmBackup = false);
+
 /// <summary>
 /// Update administration under <c>/api/v1/admin/updates</c>: status (cached, no network), settings, "check now", and the verified
-/// download of the release archive for this platform. Interactive administrator sessions only (API keys and OAuth tokens never; the
-/// administrator role is re-checked per request), CSRF header for state changes. Nothing here installs software.
+/// download of the release archive for this platform, and its in-app installation (prepare, restart, discard; website/docs/administration/updates.mdx,
+/// "Installing an update"). Interactive administrator sessions only (API keys and OAuth tokens never; the administrator role is re-checked per
+/// request), CSRF header for state changes.
 /// </summary>
 public static class UpdateEndpoints
 {
@@ -55,6 +61,38 @@ public static class UpdateEndpoints
 
         updates.MapDelete("/download", (UpdateDownloadService downloads) => downloads.Cancel() ? Results.NoContent() : Results.Problem("No download is running.", statusCode: 409))
             .Audited("updates.download-cancel-requested", "updates").WithSummary("Cancel the running download (the partial file is deleted).").Produces(StatusCodes.Status204NoContent);
+
+        updates.MapGet("/install", async (HttpContext http, InAppUpdateService installer) => Results.Ok(await installer.GetStatusAsync(http.RequestAborted)))
+            .WithSummary("Whether this instance can install a release itself (or why not, with the remedy), the progress, the last installation and the manual upgrade commands.")
+            .Produces<InstallStatus>();
+
+        updates.MapPost("/install", async (HttpContext http, InAppUpdateService installer, UpdateInstallRequest request) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                return Results.Accepted("/api/v1/admin/updates/install",
+                    await installer.PrepareAsync(new InstallRequest(request.Version, request.ConfirmBackup), scope.DisplayName, scope.UserId, http.RequestAborted));
+            })
+            .Audited("updates.install-started", "updates")
+            .WithSummary("Prepare the installation of a newer release: download and verify it when needed, extract it next to the installation and test-start it. The running version is not changed until the restart.")
+            .Produces<InstallProgress>(StatusCodes.Status202Accepted);
+
+        updates.MapPost("/install/restart", async (HttpContext http, InAppUpdateService installer) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                return Results.Accepted("/api/v1/admin/updates/install", await installer.RequestRestartAsync(scope.DisplayName, scope.UserId, http.RequestAborted));
+            })
+            .Audited("updates.restart-requested", "updates")
+            .WithSummary("Restart into the prepared version: the server stops, switches the program folders and starts the new version, which rolls back by itself when it cannot start.")
+            .Produces<InstallProgress>(StatusCodes.Status202Accepted);
+
+        updates.MapDelete("/install", async (HttpContext http, InAppUpdateService installer) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                return await installer.DiscardAsync(scope.DisplayName, scope.UserId, http.RequestAborted)
+                    ? Results.NoContent() : Results.Problem("No update is being prepared or waiting for the restart.", statusCode: 409);
+            })
+            .Audited("updates.install-cancelled", "updates").WithSummary("Cancel the preparation, or discard the prepared version before the restart.")
+            .Produces(StatusCodes.Status204NoContent);
         return app;
     }
 }
