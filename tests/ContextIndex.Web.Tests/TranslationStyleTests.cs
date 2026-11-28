@@ -154,9 +154,10 @@ public sealed partial class TranslationStyleTests
 
     /// <summary>
     /// Never prose: code spans, URLs, &lt;tokens&gt;, placeholders ("{0}", "{1:N0}") and the syntax of plural arguments
-    /// ("{0, plural,", "one {", "#"; the forms themselves are prose).
+    /// ("{0, plural,", "one {", "#"; the forms themselves are prose), and the nullable type references of the API reference's member
+    /// documentation ("string? PluginNetworkPermission.Endpoint": a type, "?", then Type.Member).
     /// </summary>
-    [GeneratedRegex(@"`[^`]*`|https?://\S+|<[^<>\s]+>|\S*[/\\]\S*|\{\d+(?:[,:][^{}]*)?\}|\{\d+\s*,\s*plural\s*,|\b(?:zero|one|two|few|many|other)\s*\{|=\d+\s*\{|#")]
+    [GeneratedRegex(@"\b[A-Za-z_][\w.]*(?:&(?:amp;)?lt;[^?]*?&(?:amp;)?gt;|<[^<>]*>)?\?(?=\s+[A-Z]\w*\.[A-Z])|`[^`]*`|https?://\S+|<[^<>\s]+>|\S*[/\\]\S*|\{\d+(?:[,:][^{}]*)?\}|\{\d+\s*,\s*plural\s*,|\b(?:zero|one|two|few|many|other)\s*\{|=\d+\s*\{|#")]
     private static partial Regex NotProse();
 
     /// <summary>A plural form other than "other" (its text may contain placeholders such as "{1}").</summary>

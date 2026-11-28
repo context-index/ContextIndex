@@ -31,7 +31,7 @@
                 <Actions>
                     @if (PluginId is { Length: > 0 } trialPlugin)
                     {
-                        <a class="ci-link" href="@("/admin/plugins?plugin=" + Uri.EscapeDataString(trialPlugin) + "#plugin-catalog")" data-testid="plugin-license-buy"
+                        <a class="ci-link" href="@ContextIndex.Infrastructure.Extensions.PluginStoreLinks.For(trialPlugin)" data-testid="plugin-license-buy"
                            data-ui-id="admin.plugins.assemblies.card.license.trial-ended.buy">@L["NpuPluginOpen"]</a>
                     }
                 </Actions>

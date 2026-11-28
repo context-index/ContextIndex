@@ -1509,5 +1509,38 @@
   <data name="The_options_of_a_2ab1d34d" xml:space="preserve"><value>خيارات الاختيار الفردي أو المتعدد (فارغة للأرقام والنصوص).</value></data>
   <data name="The_url_of_download_bcd6fb2d" xml:space="preserve"><value>قيمة url في download ضمن نتيجة POST /api/v1/ui-contributions/actions: صالحة لمدة 5 دقائق وللمستخدم الذي ضغط الزر فقط. يُرسل دائمًا كمرفق (CSV أو JSON أو PDF أو نص أو Excel؛ لا يُعرض داخل الصفحة أبدًا) ولا يُخزَّن مؤقتًا. يُسجَّل كل تنزيل في سجل التدقيق مع المكوّن الإضافي واسم الملف وحجمه وقيمة SHA-256 الخاصة به. ‏404 عندما يكون الرابط غير معروف أو منتهي الصلاحية أو خاصًا بمستخدم آخر.</value></data>
   <data name="One_time_download_token_8d59e7bd" xml:space="preserve"><value>رمز تنزيل لمرة واحدة من الرابط الذي أعاده زر إحدى الإضافات؛ مرتبط بالمستخدم الذي ضغط الزر، وصالح لمدة 5 دقائق.</value></data>
+  <data name="Allowed_ports_empty_the_b1aff01a" xml:space="preserve"><value>المنافذ المسموح بها؛ فارغ: المنفذ الافتراضي لكل مخطط (443 لـ https، و80 لـ http). وبالنسبة إلى نقطة نهاية: المنافذ التي يجوز للمسؤول
+إدخالها؛ فارغ: أي منفذ.</value></data>
+  <data name="An_exact_host_name_2c1015ab" xml:space="preserve"><value>اسم مضيف مطابق تمامًا (`api.github.com`)، أو حرف بدل لنطاقاته الفرعية (`*.atlassian.net`: يطابق `acme.atlassian.net`
+والأسماء الأعمق، لا `atlassian.net` نفسه)، أو عنوان IPv4، أو عنوان IPv6 بين قوسين معقوفين. بأحرف صغيرة. اضبط هذا أو
+string? PluginNetworkPermission.Endpoint.</value></data>
+  <data name="An_example_address_of_af2591a7" xml:space="preserve"><value>عنوان مثال لـ string? PluginNetworkPermission.Endpoint يُعرض تلميحًا (`http://localhost:6333`).</value></data>
+  <data name="Hosts_the_plugin_connects_5039705d" xml:space="preserve"><value>المضيفات التي يتصل بها المكوّن الإضافي (أسماء مضيفات مطابقة تمامًا أو `*.domain`، مع المخططات والمنافذ).</value></data>
+  <data name="Instead_of_string_PluginNetworkPermissio_dfd91920" xml:space="preserve"><value>بديلًا عن string? PluginNetworkPermission.Host: الاسم الثابت لنقطة نهاية يهيّئها المسؤول (`qdrant`؛ أحرف صغيرة وأرقام
+تفصل بينها '.' أو '-'). يُدخل المسؤول عنوانها (`http://qdrant.internal:6333`) عند منحها ويمكنه تغييره
+لاحقًا، ويقرؤه المكوّن الإضافي عبر Uri? IPluginPermissions.GetEndpoint(string name)، ولا يصل عميل HTTP في المضيف إلا إلى هذا المخطط والمضيف
+والمنفذ تحديدًا. معرّف الإذن: `network:@&amp;lt;name&amp;gt;`.</value></data>
+  <data name="Mark_a_plugin_of_8592564c" xml:space="preserve"><value>إضافة مكوّن إضافي من المتجر إلى مفضلتك.</value></data>
+  <data name="Named_credentials_tokens_passwords_02e151fc" xml:space="preserve"><value>بيانات اعتماد مسمّاة (رموز مميزة وكلمات مرور) يطلبها المكوّن الإضافي من المسؤول.</value></data>
+  <data name="One_credential_the_plugin_59d8b720" xml:space="preserve"><value>بيانات اعتماد واحدة يطلب المكوّن الإضافي من المسؤول إدخالها (يخزّنها المضيف مشفّرة).</value></data>
+  <data name="One_network_permission_a_8bd32796" xml:space="preserve"><value>إذن شبكة واحد: string? PluginNetworkPermission.Host ثابت يتصل به المكوّن الإضافي دائمًا، أو string? PluginNetworkPermission.Endpoint مسمّى يُدخل
+المسؤول عنوانه عند منحه (خادم لا يمكن للمكوّن الإضافي معرفته مسبقًا، مثل Qdrant أو Jira أو GitLab مستضاف ذاتيًا).</value></data>
+  <data name="One_of_IReadOnlyList_lt_635abb27" xml:space="preserve"><value>أحد IReadOnlyList&amp;lt;string&amp;gt; PluginSensitiveCapabilities.All، أو اسم مخصص `x-&amp;lt;vendor&amp;gt;.&amp;lt;name&amp;gt;`.</value></data>
+  <data name="One_other_sensitive_capability_d4f114be" xml:space="preserve"><value>قدرة حساسة أخرى.</value></data>
+  <data name="Other_sensitive_capabilities_PluginSensi_7b88b5ae" xml:space="preserve"><value>قدرات حساسة أخرى (PluginSensitiveCapabilities، أو اسم مخصص يبدأ بـ `x-`).</value></data>
+  <data name="Remove_a_plugin_from_c15638b1" xml:space="preserve"><value>إزالة مكوّن إضافي من مفضلتك في المتجر.</value></data>
+  <data name="Stable_name_lower_case_ef21c200" xml:space="preserve"><value>اسم ثابت: أحرف صغيرة وأرقام تفصل بينها '.' أو '-'، بحد أقصى 64 حرفًا (`github-token`).</value></data>
+  <data name="The_label_of_an_946c3147" xml:space="preserve"><value>تسمية string? PluginNetworkPermission.Endpoint التي تُعرض للمسؤول (`Qdrant server`).</value></data>
+  <data name="The_label_shown_to_d78611cc" xml:space="preserve"><value>التسمية التي تُعرض للمسؤول (`GitHub personal access token`).</value></data>
+  <data name="The_permissions_a_plugin_e2d0e3a9" xml:space="preserve"><value>الأذونات التي يعلنها بيان المكوّن الإضافي (`permissions`، واجهة API للمكوّنات الإضافية 1.6). يعتمد المسؤول كل إذن أو يرفضه، ويطبّق المضيف
+القرارات حيث يكون ذلك قليل الكلفة وصادقًا: لا يصل HttpClient IPluginHost.CreateHttpClient() إلا
+إلى المضيفات المعتمدة، ولا يسلّم IPluginCredentials? IPluginHost.Credentials إلا بيانات الاعتماد المعتمدة، ويُسجَّل كل استخدام في سجل التدقيق. ومع ذلك تظل المكوّنات الإضافية
+تعمل داخل العملية نفسها بأذونات ContextIndex: فلا يُمنع مكوّن إضافي يفتح مقابسه الخاصة أو يقرأ الملفات مباشرة. وهذه
+الإعلانات طبقة اعتماد وسياسات، وليست بيئة معزولة (sandbox).</value></data>
+  <data name="The_plugin_works_without_629f5c12" xml:space="preserve"><value>يعمل المكوّن الإضافي من دونه (بصورة محدودة): رفضه يُبقي المكوّن الإضافي قيد التشغيل.</value></data>
+  <data name="True_when_nothing_is_bc2eff07" xml:space="preserve"><value>true عندما لا يُعلَن أي شيء.</value></data>
+  <data name="Why_the_plugin_needs_82d632d0" xml:space="preserve"><value>سبب حاجة المكوّن الإضافي إليه (يُعرض للمسؤول).</value></data>
+  <data name="Your_favourite_plugins_of_f69aa471" xml:space="preserve"><value>المكوّنات الإضافية المفضلة لديك في متجر المكوّنات الإضافية، وهل تتزامن مع حساب ContextIndex Cloud المرتبط.</value></data>
+  <data name="https_the_default_and_5c331982" xml:space="preserve"><value>`https` (الافتراضي) و/أو `http`. وبالنسبة إلى نقطة نهاية: المخططات التي يجوز للمسؤول إدخالها.</value></data>
   <data name="A_value_set_by_661e0d7f" xml:space="preserve"><value>لا يمكن هنا تغيير قيمة تحددها الإعدادات (ContextIndex:Plugins:Catalog:Enabled وContextIndex:Plugins:Catalog:Url)، وفي الحاوية الرسمية يأتي عنوان دليل المكوّنات الإضافية من الإعدادات وحدها: يُرفض مثل هذا التغيير بالرمز 409 ورمز المشكلة plugin-catalog-locked (مع setting وreason؛ ويعرض GET الحقول enabledLocked وurlLocked وurlLockReason). ويظل تفعيل الدليل أو تعطيله متاحًا ما لم تحدده الإعدادات. للتطوير: يُقبل http على 127.0.0.1 أو localhost أو [::1] في بيئة Development أو مع ContextIndex:Plugins:Catalog:AllowLoopbackHttp، ولا يُقبل أبدًا في الحاوية.</value></data>
 </root>

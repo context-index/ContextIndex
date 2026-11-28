@@ -1,0 +1,376 @@
+@inherits AppComponentBase
+@using System.Globalization
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Cloud
+@using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Infrastructure.Plugins
+@* The detail view of one store plugin (a side sheet, wide on large screens): logo, name, publisher and badges; the long description; the screenshot gallery (the
+   selected screenshot large, the thumbnails as buttons: arrow keys move between them, previous/next mirror in right-to-left pages); the facts
+   (version, licence, price and trial, installed version, size, capabilities); the requirements with the compatibility verdict and its
+   reason; the permissions the plugin declares (N03); and the actions of both sources: Install or Update from the catalog (the free-plugin
+   terms and the version-lockstep dialog are kept), Buy, Trial, the free Personal licence and the download of the ContextIndex Cloud store
+   (run by the cloud section, which owns those dialogs). *@
+<Drawer Open="Open" OpenChanged="OpenChanged" Title="@(Listing?.Name ?? "")" TestId="plugin-store-detail" LightDismiss="true" Class="ci-store-drawer">
+    <ChildContent>
+        @if (Listing is { } item)
+        {
+            <div class="ci-stack ci-store-detail" data-ui-id="admin.plugins.store.detail" data-plugin="@item.Id">
+                <div class="ci-store-detail-head">
+                    <span class="ci-store-logo ci-store-logo-lg" aria-hidden="true">
+                        @if (Logo is { } source)
+                        {
+                            <img src="@source" alt="" width="56" height="56" decoding="async" />
+                        }
+                        else
+                        {
+                            <Icon Path="@Icons.Plug" Size="28" />
+                        }
+                    </span>
+                    <div class="ci-stack-xs ci-store-detail-title">
+                        <p class="ci-m0 ci-small">
+                            <span data-testid="plugin-store-detail-publisher">@(item.Publisher ?? L["PluginStoreUnknownPublisher"])</span>
+                            @if (item.FirstParty)
+                            {
+                                <Badge Tone="Tone.Accent" Icon="@Icons.ShieldCheck">@L["PluginStoreFirstParty"]</Badge>
+                            }
+                        </p>
+                        <div class="ci-store-card-badges">
+                            <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline">@L["PluginStoreCategory_" + item.Category]</Badge>
+                            @if (PluginStoreCard.PriceLabel(L, item) is { } price)
+                            {
+                                <Badge Tone="@PluginStoreCard.PriceTone(item)" data-testid="plugin-store-detail-price">@price</Badge>
+                            }
+                            <Badge Tone="@(item.Compatible ? Tone.Success : Tone.Warning)" Icon="@(item.Compatible ? Icons.Check : Icons.Warning)"
+                                   data-testid="plugin-store-detail-compatible" data-compatible="@(item.Compatible ? "true" : "false")">
+                                @(item.Compatible ? item.RequirementsDeclared ? L["PluginCatalogCompatible"] : L["PluginCatalogUndeclared"] : L["PluginCatalogNotCompatible"])
+                            </Badge>
+                            @if (item.UpdateAvailable)
+                            {
+                                <Badge Tone="Tone.Info" Icon="@Icons.Refresh">@L["PluginStoreUpdateAvailable", item.InstalledVersion ?? ""]</Badge>
+                            }
+                            else if (item.Installed)
+                            {
+                                <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="plugin-store-detail-installed">@L["AiInstalled"]</Badge>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ci-stack-sm" data-testid="plugin-store-detail-description" data-ui-id="admin.plugins.store.detail.description">
+                    @foreach (var paragraph in Paragraphs(item.LongDescription ?? item.Description))
+                    {
+                        <p class="ci-m0">@paragraph</p>
+                    }
+                </div>
+
+                @if (item.ScreenshotsFor(Theme) is { Count: > 0 } shots)
+                {
+                    var current = Math.Clamp(selected, 0, shots.Count - 1);
+                    var (shotIndex, shot) = shots[current];
+                    <section class="ci-store-gallery" aria-label="@L["PluginStoreScreenshots"]" data-testid="plugin-store-gallery" data-ui-id="admin.plugins.store.detail.gallery">
+                        <figure class="ci-store-gallery-main ci-m0">
+                            @if (ScreenshotAt(shotIndex) is { } large)
+                            {
+                                <img src="@large" alt="@Alt(shot, current, shots.Count)" width="@shot.Width" height="@shot.Height" decoding="async" data-testid="plugin-store-gallery-image" />
+                            }
+                            else
+                            {
+                                <div class="ci-store-gallery-placeholder" role="img" aria-label="@Alt(shot, current, shots.Count)" data-testid="plugin-store-gallery-placeholder">
+                                    <Icon Path="@Icons.Image" Size="32" />
+                                </div>
+                            }
+                            <figcaption class="ci-xs ci-muted" data-testid="plugin-store-gallery-caption">@L["PluginStoreScreenshotOf", current + 1, shots.Count] · @Alt(shot, current, shots.Count)</figcaption>
+                        </figure>
+                        @if (shots.Count > 1)
+                        {
+                            <div class="ci-store-gallery-nav">
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.ChevronLeft" AriaLabel="@L["PluginStorePreviousScreenshot"]"
+                                        OnClick="() => Select(current - 1, shots.Count)" Disabled="@(current == 0)" data-testid="plugin-store-gallery-previous"
+                                        data-ui-id="admin.plugins.store.detail.gallery.previous" />
+                                <ul class="ci-store-thumbs" role="list" data-ci-roving="horizontal" aria-label="@L["PluginStoreScreenshots"]">
+                                    @for (var i = 0; i < shots.Count; i++)
+                                    {
+                                        var position = i;
+                                        var (thumbIndex, thumbImage) = shots[position];
+                                        <li>
+                                            <button type="button" class="ci-store-thumb @(position == current ? "is-selected" : null)" aria-pressed="@(position == current ? "true" : "false")"
+                                                    aria-label="@L["PluginStoreShowScreenshot", position + 1, Alt(thumbImage, position, shots.Count)]" tabindex="@(position == current ? "0" : "-1")"
+                                                    data-ci-roving-item @onclick="() => Select(position, shots.Count)" data-testid="plugin-store-gallery-thumb"
+                                                    data-ui-id="admin.plugins.store.detail.gallery.thumbnail" data-ui-key="@thumbIndex.ToString(CultureInfo.InvariantCulture)">
+                                                @if (ScreenshotAt(thumbIndex) is { } thumb)
+                                                {
+                                                    <img src="@thumb" alt="" decoding="async" />
+                                                }
+                                                else
+                                                {
+                                                    <Icon Path="@Icons.Image" Size="16" />
+                                                }
+                                            </button>
+                                        </li>
+                                    }
+                                </ul>
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.ChevronRight" AriaLabel="@L["PluginStoreNextScreenshot"]"
+                                        OnClick="() => Select(current + 1, shots.Count)" Disabled="@(current >= shots.Count - 1)" data-testid="plugin-store-gallery-next"
+                                        data-ui-id="admin.plugins.store.detail.gallery.next" />
+                            </div>
+                        }
+                    </section>
+                }
+
+                <dl class="ci-facts" data-testid="plugin-store-detail-facts" data-ui-id="admin.plugins.store.detail.facts">
+                    <div><dt>@L["Version"]</dt><dd class="ci-mono" data-testid="plugin-store-detail-version">@item.Version</dd></div>
+                    @if (item.InstalledVersion is { } installed)
+                    {
+                        <div><dt>@L["PluginStoreInstalledVersion"]</dt><dd class="ci-mono">@installed</dd></div>
+                    }
+                    <div><dt>@L["PluginStoreLicence"]</dt><dd data-testid="plugin-store-detail-licence">@(item.License ?? "–")</dd></div>
+                    <div>
+                        <dt>@L["PluginStorePriceModel"]</dt>
+                        <dd data-testid="plugin-store-detail-pricing" data-ui-id="admin.plugins.store.detail.licensing">
+                            <span>@(PluginStoreCard.PriceLabel(L, item) ?? L["PluginStorePriceUnknown"])</span>
+                            @if (item.Price == PluginStorePrices.FreeMayBecomePaid)
+                            {
+                                <div class="ci-help">@L["PluginStoreFreeTermsHint"]</div>
+                            }
+                            @if (item.TrialDays is { } days)
+                            {
+                                <div class="ci-help" data-testid="plugin-store-detail-trial">@L["PluginStoreTrialHint", days]</div>
+                            }
+                            @if (item.PersonalFree)
+                            {
+                                <div class="ci-help">@L["CloudEditionPersonalText"]</div>
+                            }
+                            @if (item.Cloud?.LicenseState is { } state)
+                            {
+                                <div class="ci-help" data-testid="plugin-store-detail-licence-state">@(item.Cloud.LicenseEdition ?? "–") · @L["PluginLicenseState_" + state]</div>
+                            }
+                            @if (item.Catalog?.TermsAccepted is { } accepted)
+                            {
+                                <div class="ci-help">@L["FreePluginTermsAccepted", Ui.Date(accepted.AcceptedAt), accepted.AcceptedBy, accepted.TermsVersion]</div>
+                            }
+                        </dd>
+                    </div>
+                    @if ((item.Catalog?.Entry.SizeBytes ?? item.Cloud?.PackageSizeBytes) is { } size)
+                    {
+                        <div><dt>@L["Size"]</dt><dd>@Ui.Bytes(size)</dd></div>
+                    }
+                    @if (item.Capabilities.Count > 0)
+                    {
+                        <div>
+                            <dt>@L["PluginCatalogCapabilities"]</dt>
+                            <dd class="ci-cluster">
+                                @foreach (var capability in item.Capabilities)
+                                {
+                                    <Badge Mono="true">@capability</Badge>
+                                }
+                            </dd>
+                        </div>
+                    }
+                    <div><dt>@L["Plugin"]</dt><dd class="ci-mono ci-break">@item.Id</dd></div>
+                </dl>
+
+                <section class="ci-stack-xs" aria-labelledby="@requirementsId" data-testid="plugin-store-detail-requirements" data-ui-id="admin.plugins.store.detail.requirements">
+                    <h3 id="@requirementsId" class="ci-store-detail-h">@L["PluginStoreRequirements"]</h3>
+                    @if (!item.Compatible)
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-store-detail-incompatible">
+                            <strong>@L["PluginCatalogNotCompatible"]</strong>
+                            <span>@L.Localize(item.IncompatibleReason ?? "")</span>
+                        </Callout>
+                    }
+                    else
+                    {
+                        <p class="ci-m0 ci-small">@(item.RequirementsDeclared ? L["PluginStoreFitsThisComputer"] : L["PluginCatalogUndeclared"])</p>
+                    }
+                    @if (item.Catalog?.Entry.Requirements is { } requirements)
+                    {
+                        <ul class="ci-m0 ci-small" data-testid="plugin-store-detail-requirement-list">
+                            @if (requirements.OperatingSystems is { Count: > 0 } systems)
+                            {
+                                <li>@L["PluginStoreRequiresOs", string.Join(", ", systems.Select(OsName))]</li>
+                            }
+                            @if (requirements.Architectures is { Count: > 0 } architectures)
+                            {
+                                <li>@L["PluginStoreRequiresArchitecture", string.Join(", ", architectures)]</li>
+                            }
+                            @if (requirements.MinWindowsBuild is { } build)
+                            {
+                                <li>@L["PluginStoreRequiresWindowsBuild", build]</li>
+                            }
+                            @foreach (var hardware in requirements.Hardware ?? [])
+                            {
+                                <li>@L["PluginStoreRequiresHardware", (hardware.Kind ?? "").ToUpperInvariant(), hardware.Vendors is { Count: > 0 } vendors ? string.Join(", ", vendors) : L["PluginStoreAnyVendor"].Value]</li>
+                            }
+                            @if (requirements.Note is { Length: > 0 } note)
+                            {
+                                <li>@note</li>
+                            }
+                        </ul>
+                    }
+                    @if (item.Catalog?.Entry.PluginApi is { } api)
+                    {
+                        <p class="ci-m0 ci-xs ci-muted">@L["PluginStorePluginApi", api]</p>
+                    }
+                </section>
+
+                <section class="ci-stack-xs" aria-labelledby="@permissionsId" data-testid="plugin-store-detail-permissions" data-ui-id="admin.plugins.store.detail.permissions">
+                    <h3 id="@permissionsId" class="ci-store-detail-h">@L["PluginStorePermissions"]</h3>
+                    @if (PluginPermissionRules.Enumerate(item.Catalog?.Entry.Permissions) is { Count: > 0 } permissions)
+                    {
+                        <p class="ci-m0 ci-xs ci-muted">@L["PluginStorePermissionsHint"]</p>
+                        <ul class="ci-m0 ci-small" data-testid="plugin-store-detail-permission-list">
+                            @foreach (var permission in permissions)
+                            {
+                                <li data-permission-id="@permission.Id">
+                                    <span>@L["PluginPermissionKind_" + permission.Kind]:</span> <span class="ci-mono">@permission.Name</span>
+                                    @if (permission.Scope.Length > 0) { <span class="ci-mono ci-xs ci-muted">(@permission.Scope)</span> }
+                                    <span class="ci-xs ci-muted">· @(permission.Optional ? L["PluginPermissionOptional"] : L["PluginPermissionRequired"])</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="ci-m0 ci-small ci-muted">@L["PluginStoreNoPermissions"]</p>
+                    }
+                </section>
+
+                @if (item.Catalog?.NotInstallable is { } why && CatalogEnabled && !item.Catalog.Installable && item.Catalog.Compatibility is not { Compatible: false })
+                {
+                    <p class="ci-m0 ci-small ci-muted" data-testid="plugin-catalog-not-installable">@L["PluginCatalogNotInstallable"]: @L.Localize(why)</p>
+                }
+                @if (item.Cloud is { Retired: true })
+                {
+                    <Callout Tone="Tone.Warning" Dense="true">@L["CloudRetiredText"]</Callout>
+                }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        @if (Listing is { } item)
+        {
+            <div class="ci-store-detail-actions" data-ui-id="admin.plugins.store.detail.actions">
+                <Button Variant="ButtonVariant.Secondary" OnClick="CloseAsync" data-testid="plugin-store-detail-close" data-ui-id="admin.plugins.store.detail.close">@L["Close"]</Button>
+                @if ((item.Catalog?.Entry.Url ?? item.Cloud?.StoreUrl ?? item.Cloud?.Url) is { } link)
+                {
+                    <Button Variant="ButtonVariant.Ghost" Href="@link" Target="_blank" IconEnd="@Icons.External" data-ui-id="admin.plugins.store.detail.website">@L["PluginCatalogDetails"]</Button>
+                }
+                @if (item.Cloud is { } cloud)
+                {
+                    @if (CloudLinked)
+                    {
+                        <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Download" OnClick="() => CloudAsync(cloud, PluginStoreCloudActions.Downloads)" Disabled="Busy"
+                                data-testid="plugin-store-detail-downloads" data-ui-id="admin.plugins.store.detail.downloads">@L["CloudDownloadsTitle"]</Button>
+                    }
+                    @if (cloud.PersonalAvailable)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Key" OnClick="() => CloudAsync(cloud, PluginStoreCloudActions.FreeLicense)" Disabled="Busy"
+                                data-testid="plugin-store-detail-free" data-ui-id="admin.plugins.store.detail.free-license">@L["CloudGetFree"]</Button>
+                    }
+                    @if (cloud.TrialAvailable)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="() => CloudAsync(cloud, PluginStoreCloudActions.Trial)" Disabled="Busy"
+                                data-testid="plugin-store-detail-trial-start" data-ui-id="admin.plugins.store.detail.trial">@L["CloudStartTrial", cloud.TrialDays ?? 0]</Button>
+                    }
+                    @if ((cloud.Downloadable || cloud.Compatibility is { Compatible: false }) && item.Catalog is not { Installable: true })
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => CloudAsync(cloud, PluginStoreCloudActions.Download)" Disabled="Busy"
+                                data-testid="plugin-store-detail-download" data-ui-id="admin.plugins.store.detail.download">@L["CloudStoreDownload"]</Button>
+                    }
+                    @if (cloud.ForSale && cloud.Prices.Count > 0)
+                    {
+                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Key" OnClick="() => CloudAsync(cloud, PluginStoreCloudActions.Buy)"
+                                Disabled="@(Busy || (PurchasePending && cloud.Compatibility is not { Compatible: false }))"
+                                data-testid="plugin-store-detail-buy" data-ui-id="admin.plugins.store.detail.buy">@L["CloudBuy"]</Button>
+                    }
+                }
+                @if (item.Catalog is { } catalogItem)
+                {
+                    @if (catalogItem.Installable)
+                    {
+                        <Button Variant="@(item.Cloud is { ForSale: true } ? ButtonVariant.Secondary : ButtonVariant.Primary)" Icon="@Icons.Download" OnClick="() => InstallAsync(catalogItem)"
+                                Disabled="Busy" data-testid="plugin-catalog-install" data-ui-id="admin.plugins.catalog.install" data-ui-key="@catalogItem.Entry.Id">
+                            @(catalogItem.InstalledVersion is null ? L["PluginCatalogInstall"] : L["PluginCatalogUpdate"])
+                        </Button>
+                    }
+                    else if (catalogItem.Compatibility is { Compatible: false } blocked && catalogItem.Entry.Download is not null && CatalogEnabled)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => OnIncompatible.InvokeAsync(blocked)"
+                                data-testid="plugin-catalog-install-incompatible" data-ui-id="admin.plugins.catalog.install" data-ui-key="@catalogItem.Entry.Id">
+                            @(catalogItem.InstalledVersion is null ? L["PluginCatalogInstall"] : L["PluginCatalogUpdate"])
+                        </Button>
+                    }
+                }
+            </div>
+        }
+    </Footer>
+</Drawer>
+
+@code {
+    private readonly string requirementsId = UiIds.Next("store-requirements");
+    private readonly string permissionsId = UiIds.Next("store-permissions");
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public PluginStoreListing? Listing { get; set; }
+    /// <summary>The verified logo (data: address), null: the plug icon.</summary>
+    [Parameter] public string? Logo { get; set; }
+    /// <summary>The verified screenshots (data: addresses) by index of <see cref="PluginStoreListing.Screenshots"/>; a missing one shows a placeholder.</summary>
+    [Parameter] public IReadOnlyDictionary<int, string>? Screenshots { get; set; }
+    /// <summary>The theme in effect (light or dark): the gallery shows the screenshots of that theme (and the untagged ones).</summary>
+    [Parameter] public string? Theme { get; set; }
+    /// <summary>The signed catalog is switched on (the "not installable" reasons and the blocked install mean something).</summary>
+    [Parameter] public bool CatalogEnabled { get; set; }
+    [Parameter] public bool CloudLinked { get; set; }
+    [Parameter] public bool PurchasePending { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    /// <summary>Install or update from the catalog (the browse view opens the install dialog with the free-plugin terms).</summary>
+    [Parameter] public EventCallback<PluginCatalogItem> OnInstall { get; set; }
+    /// <summary>The install of an incompatible version (the reason and what to do; nothing is downloaded).</summary>
+    [Parameter] public EventCallback<PluginCompatibilityInfo> OnIncompatible { get; set; }
+    /// <summary>A ContextIndex Cloud store action (run by the cloud section).</summary>
+    [Parameter] public EventCallback<PluginStoreCloudRequest> OnCloud { get; set; }
+
+    private int selected;
+    private string? shownId;
+
+    protected override void OnParametersSet()
+    {
+        if (Listing?.Id != shownId)
+        {
+            shownId = Listing?.Id;
+            selected = 0;
+        }
+    }
+
+    private string? ScreenshotAt(int index) => Screenshots?.GetValueOrDefault(index);
+
+    private string Alt(PluginCatalogImage image, int position, int count) =>
+        image.AltText(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, L["PluginStoreScreenshotOf", position + 1, count]);
+
+    private void Select(int position, int count)
+    {
+        if (position < 0 || position >= count || position == selected) return;
+        selected = position;
+        CountFeature("plugin-store.screenshot.opened");
+    }
+
+    private static IEnumerable<string> Paragraphs(string? text) =>
+        (text ?? "").Replace("\r\n", "\n", StringComparison.Ordinal).Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private static string OsName(string os) => os switch { "windows" => "Windows", "linux" => "Linux", "macos" => "macOS", _ => os };
+
+    private Task CloseAsync() => OpenChanged.InvokeAsync(false);
+
+    private async Task InstallAsync(PluginCatalogItem item)
+    {
+        CountFeature(item.InstalledVersion is null ? "plugin-store.action.install" : "plugin-store.action.update");
+        await OnInstall.InvokeAsync(item);
+    }
+
+    private async Task CloudAsync(CloudStoreItem item, string action)
+    {
+        CountFeature("plugin-store.action." + action);
+        await OnCloud.InvokeAsync(new PluginStoreCloudRequest(item, action));
+    }
+}

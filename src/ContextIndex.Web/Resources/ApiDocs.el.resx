@@ -1509,5 +1509,38 @@ strings, οι τιμές null παραλείπονται.
   <data name="The_options_of_a_2ab1d34d" xml:space="preserve"><value>Οι επιλογές μιας επιλογής ή πολλαπλής επιλογής (κενές για αριθμούς και κείμενα).</value></data>
   <data name="The_url_of_download_bcd6fb2d" xml:space="preserve"><value>Το url του download στο αποτέλεσμα του POST /api/v1/ui-contributions/actions: ισχύει για 5 λεπτά και μόνο για τον χρήστη που πάτησε το κουμπί. Πάντα ως συνημμένο (CSV, JSON, PDF, κείμενο ή Excel· ποτέ ενσωματωμένο), ποτέ στην προσωρινή μνήμη. Κάθε λήψη καταγράφεται με το πρόσθετο, το όνομα του αρχείου, το μέγεθός του και το SHA-256 του. 404 όταν ο σύνδεσμος είναι άγνωστος, έχει λήξει ή ανήκει σε άλλον χρήστη.</value></data>
   <data name="One_time_download_token_8d59e7bd" xml:space="preserve"><value>Διακριτικό λήψης μίας χρήσης από τον σύνδεσμο που επέστρεψε ένα κουμπί προσθέτου· δεσμεύεται στον χρήστη που πάτησε το κουμπί και ισχύει για 5 λεπτά.</value></data>
+  <data name="Allowed_ports_empty_the_b1aff01a" xml:space="preserve"><value>Επιτρεπόμενες θύρες· κενό: η προεπιλεγμένη θύρα κάθε σχήματος (443 για https, 80 για http). Για ένα τελικό σημείο: οι θύρες που μπορεί να
+εισαγάγει ο διαχειριστής· κενό: οποιαδήποτε θύρα.</value></data>
+  <data name="An_exact_host_name_2c1015ab" xml:space="preserve"><value>Ένα ακριβές όνομα κεντρικού υπολογιστή (`api.github.com`), ένας χαρακτήρας μπαλαντέρ για τους υποτομείς του (`*.atlassian.net`: ταιριάζει με το `acme.atlassian.net`
+και βαθύτερα ονόματα, όχι με το ίδιο το `atlassian.net`), μια διεύθυνση IPv4 ή μια διεύθυνση IPv6 σε αγκύλες. Με πεζά. Ορίστε είτε αυτό είτε το
+string? PluginNetworkPermission.Endpoint.</value></data>
+  <data name="An_example_address_of_af2591a7" xml:space="preserve"><value>Ένα παράδειγμα διεύθυνσης ενός string? PluginNetworkPermission.Endpoint που εμφανίζεται ως υπόδειξη (`http://localhost:6333`).</value></data>
+  <data name="Hosts_the_plugin_connects_5039705d" xml:space="preserve"><value>Κεντρικοί υπολογιστές στους οποίους συνδέεται το πρόσθετο (ακριβή ονόματα ή `*.domain`, με σχήματα και θύρες).</value></data>
+  <data name="Instead_of_string_PluginNetworkPermissio_dfd91920" xml:space="preserve"><value>Αντί για string? PluginNetworkPermission.Host: το σταθερό όνομα ενός τελικού σημείου που ρυθμίζει ο διαχειριστής (`qdrant`· πεζά γράμματα και ψηφία
+χωρισμένα με '.' ή '-'). Ο διαχειριστής εισάγει τη διεύθυνσή του (`http://qdrant.internal:6333`) όταν το παραχωρεί και μπορεί να την αλλάξει
+αργότερα· το πρόσθετο τη διαβάζει με Uri? IPluginPermissions.GetEndpoint(string name) και ο πελάτης HTTP του host φτάνει ακριβώς σε αυτό το σχήμα, τον κεντρικό υπολογιστή
+και τη θύρα. Αναγνωριστικό δικαιώματος: `network:@&amp;lt;name&amp;gt;`.</value></data>
+  <data name="Mark_a_plugin_of_8592564c" xml:space="preserve"><value>Σήμανση ενός προσθέτου του καταστήματος ως αγαπημένου σας.</value></data>
+  <data name="Named_credentials_tokens_passwords_02e151fc" xml:space="preserve"><value>Ονομασμένα διαπιστευτήρια (tokens, κωδικοί πρόσβασης) που ζητά το πρόσθετο από τον διαχειριστή.</value></data>
+  <data name="One_credential_the_plugin_59d8b720" xml:space="preserve"><value>Ένα διαπιστευτήριο που το πρόσθετο ζητά από τον διαχειριστή να εισαγάγει (αποθηκεύεται κρυπτογραφημένο από τον host).</value></data>
+  <data name="One_network_permission_a_8bd32796" xml:space="preserve"><value>Ένα δικαίωμα δικτύου: ένας σταθερός string? PluginNetworkPermission.Host στον οποίο συνδέεται πάντα το πρόσθετο ή ένα ονομασμένο string? PluginNetworkPermission.Endpoint του οποίου τη διεύθυνση
+εισάγει ο διαχειριστής όταν το παραχωρεί (ένας διακομιστής που το πρόσθετο δεν μπορεί να γνωρίζει εκ των προτέρων, όπως ένα αυτοφιλοξενούμενο Qdrant, Jira ή GitLab).</value></data>
+  <data name="One_of_IReadOnlyList_lt_635abb27" xml:space="preserve"><value>Ένα από τα IReadOnlyList&amp;lt;string&amp;gt; PluginSensitiveCapabilities.All ή ένα προσαρμοσμένο όνομα `x-&amp;lt;vendor&amp;gt;.&amp;lt;name&amp;gt;`.</value></data>
+  <data name="One_other_sensitive_capability_d4f114be" xml:space="preserve"><value>Μία ακόμη ευαίσθητη δυνατότητα.</value></data>
+  <data name="Other_sensitive_capabilities_PluginSensi_7b88b5ae" xml:space="preserve"><value>Άλλες ευαίσθητες δυνατότητες (PluginSensitiveCapabilities ή ένα προσαρμοσμένο όνομα `x-`).</value></data>
+  <data name="Remove_a_plugin_from_c15638b1" xml:space="preserve"><value>Αφαίρεση ενός προσθέτου από τα αγαπημένα σας στο κατάστημα.</value></data>
+  <data name="Stable_name_lower_case_ef21c200" xml:space="preserve"><value>Σταθερό όνομα: πεζά γράμματα και ψηφία χωρισμένα με '.' ή '-', έως 64 χαρακτήρες (`github-token`).</value></data>
+  <data name="The_label_of_an_946c3147" xml:space="preserve"><value>Η ετικέτα ενός string? PluginNetworkPermission.Endpoint που εμφανίζεται στον διαχειριστή (`Qdrant server`).</value></data>
+  <data name="The_label_shown_to_d78611cc" xml:space="preserve"><value>Η ετικέτα που εμφανίζεται στον διαχειριστή (`GitHub personal access token`).</value></data>
+  <data name="The_permissions_a_plugin_e2d0e3a9" xml:space="preserve"><value>Τα δικαιώματα που δηλώνει το manifest ενός προσθέτου (`permissions`, API προσθέτων 1.6). Ένας διαχειριστής εγκρίνει ή απορρίπτει το καθένα· ο host
+εφαρμόζει τις αποφάσεις όπου αυτό είναι φθηνό και ειλικρινές: το HttpClient IPluginHost.CreateHttpClient() φτάνει μόνο
+σε εγκεκριμένους κεντρικούς υπολογιστές, το IPluginCredentials? IPluginHost.Credentials παραδίδει μόνο εγκεκριμένα διαπιστευτήρια και κάθε χρήση καταγράφεται για έλεγχο. Τα πρόσθετα εξακολουθούν
+να εκτελούνται εντός της διεργασίας με τα δικαιώματα του ContextIndex: ένα πρόσθετο που ανοίγει δικές του υποδοχές (sockets) ή διαβάζει αρχεία απευθείας δεν σταματά. Οι
+δηλώσεις είναι ένα επίπεδο έγκρισης και πολιτικής, όχι sandbox.</value></data>
+  <data name="The_plugin_works_without_629f5c12" xml:space="preserve"><value>Το πρόσθετο λειτουργεί χωρίς αυτό (περιορισμένα): η άρνησή του αφήνει το πρόσθετο σε λειτουργία.</value></data>
+  <data name="True_when_nothing_is_bc2eff07" xml:space="preserve"><value>true όταν δεν δηλώνεται τίποτα.</value></data>
+  <data name="Why_the_plugin_needs_82d632d0" xml:space="preserve"><value>Γιατί το χρειάζεται το πρόσθετο (εμφανίζεται στον διαχειριστή).</value></data>
+  <data name="Your_favourite_plugins_of_f69aa471" xml:space="preserve"><value>Τα αγαπημένα σας πρόσθετα του καταστήματος προσθέτων και αν συγχρονίζονται με τον συνδεδεμένο λογαριασμό ContextIndex Cloud.</value></data>
+  <data name="https_the_default_and_5c331982" xml:space="preserve"><value>`https` (προεπιλογή) ή/και `http`. Για ένα τελικό σημείο: τα σχήματα που μπορεί να εισαγάγει ο διαχειριστής.</value></data>
   <data name="A_value_set_by_661e0d7f" xml:space="preserve"><value>Μια τιμή που ορίζεται από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog:Enabled, ContextIndex:Plugins:Catalog:Url) δεν μπορεί να αλλάξει εδώ, και στο επίσημο κοντέινερ η διεύθυνση του καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης: μια τέτοια αλλαγή απορρίπτεται με 409 και τον κωδικό προβλήματος plugin-catalog-locked (με setting και reason· το GET εμφανίζει τα enabledLocked, urlLocked και urlLockReason). Η ενεργοποίηση και απενεργοποίηση του καταλόγου παραμένει επιτρεπτή, εκτός αν την ορίζουν οι ρυθμίσεις διαμόρφωσης. Ανάπτυξη: το http σε 127.0.0.1, localhost ή [::1] γίνεται δεκτό στο περιβάλλον Development ή με ContextIndex:Plugins:Catalog:AllowLoopbackHttp, ποτέ στο κοντέινερ.</value></data>
 </root>

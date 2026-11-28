@@ -18,8 +18,8 @@
             @if (Copy && StaticCopy)
             {
                 @* Static server rendering (no circuit): js/ci.js copies the code of the referenced element. *@
-                <button type="button" class="ci-btn ci-btn-secondary ci-btn-sm" data-ci-copy-from="@codeId" data-copied="@L["Copied"]"
-                        aria-label="@($"{L["Copy"]}: {Title ?? Language ?? AriaLabel}")">@L["Copy"]</button>
+                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" data-ci-copy-from="@codeId" data-copied="@L["Copied"]"
+                        AriaLabel="@($"{L["Copy"]}: {Title ?? Language ?? AriaLabel}")">@L["Copy"]</Button>
             }
             else if (Copy)
             {

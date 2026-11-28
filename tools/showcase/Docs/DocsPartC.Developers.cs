@@ -320,6 +320,7 @@ public sealed partial class DocsPartC
             { "directory", ".ci-section-body > .ci-stack" },
         });
         await DetailAsync(page, variant, "plugins/install-unavailable", "[data-testid=plugin-install]");
+        await CapturePluginStoreAsync(page, variant);
         await DetailAsync(page, variant, "plugins/publishers", "[data-testid=plugin-publishers]", new Regions
         {
             { "add", "[data-testid=plugin-publisher-add]" },
@@ -441,6 +442,15 @@ public sealed partial class DocsPartC
             { "update", "[data-testid=plugin-host-version-update]" },
         });
 
+        // The incompatible plugins are in the plugin store (catalog cards, cloud table): an incompatible catalog plugin is installed from its
+        // detail view, so its card is opened first.
+        await GotoAsync(page, "/admin/plugins/store");
+        await SettleAsync(page);
+        if (await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").CountAsync() > 0)
+        {
+            await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").First.ClickAsync();
+            await page.Locator("[data-testid=plugin-store-detail-facts]").WaitForAsync();
+        }
         const string trigger = "[data-testid=plugin-catalog-install-incompatible], [data-testid=plugin-cloud-buy-incompatible], " +
                                "tr:has([data-testid=plugin-cloud-incompatible]) [data-testid=plugin-cloud-install]";
         if (await page.Locator(trigger).CountAsync() == 0)

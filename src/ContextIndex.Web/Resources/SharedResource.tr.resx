@@ -6644,7 +6644,7 @@
   <data name="OpenFinishedRun" xml:space="preserve"><value>Çalışmayı aç: {0}</value></data>
   <data name="PluginCatalogFiltered" xml:space="preserve"><value>Gösterilen: {0}. Buradan kurun, ardından Genişletme noktaları altında seçin.</value></data>
   <data name="PluginCatalogNotListed" xml:space="preserve"><value>Eklenti kataloğu şu eklentiyi listelemiyor: {0}. Paketini Kur altında kurun veya yayıncısına sorun.</value></data>
-  <data name="PluginCatalogOffFor" xml:space="preserve"><value>Eklenti kataloğu kapalı: aranan eklenti {0}. Bulmak için kataloğu yukarıdan açın veya paketini Kur altında kurun.</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>Eklenti kataloğu kapalı: {0} eklentisini bulmak için kataloğu Yönetim → Eklentiler → Katalog kaynağı altında açın veya paketini Yönetim → Eklentiler → Kur altında kurun.</value></data>
   <data name="PluginCatalogShowAll" xml:space="preserve"><value>Tümünü göster</value></data>
   <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Deneme süresi sona erdi</value></data>
   <data name="PluginTrialEnded" xml:space="preserve"><value>Deneme süresi sona erdi. Ayarları korunur; lisansı eklenir eklenmez yeniden çalışır.</value></data>
@@ -6760,7 +6760,7 @@
   <data name="FreePluginTermsText" xml:space="preserve"><value>Bu eklenti bugün ücretsizdir. İleride ücretli olabilir; şimdi indirmek, ücretli hâle gelirse onu kullanmak için kalıcı bir hak vermez.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>Uyumlu</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>Ücretsiz</value></data>
-  <data name="PluginCatalogHint" xml:space="preserve"><value>Varsayılan olarak kapalıdır. Açıldığında ContextIndex kataloğu aşağıdaki adresten indirir ve yalnızca güvenilen bir yayıncı imzaladıysa gösterir. Her eklenti bu bilgisayara uyup uymadığını gösterir; doğrulanmış bir indirmesi olan eklenti buradan kurulabilir ve yalnızca siz onayladıktan sonra çalışır.</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Varsayılan olarak kapalıdır. Açıldığında ContextIndex kataloğu aşağıdaki adresten indirir ve yalnızca güvenilen bir yayıncı imzaladıysa kullanır. Kataloğun eklentilerine eklenti mağazasında (Yönetim → Eklenti mağazası) göz atılır: her eklenti bu bilgisayara uyup uymadığını gösterir ve doğrulanmış bir indirmesi olan eklenti orada kurulur ve yalnızca siz onayladıktan sonra çalışır.</value></data>
   <data name="PluginCatalogInstall" xml:space="preserve"><value>Kur</value></data>
   <data name="PluginCatalogInstallButton" xml:space="preserve"><value>İndir ve kur</value></data>
   <data name="PluginCatalogInstallSize" xml:space="preserve"><value>İndirme boyutu: {0}</value></data>
@@ -7363,6 +7363,98 @@
   <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>Eklenti içeriği olmayan bir dosya sundu.</value></data>
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>İndirme bağlantısı geçersiz veya süresi dolmuş. Düğmeye yeniden basın.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>'{0}' bildirim türü, eklentisi kullanılamaz durumdayken açılamaz.</value></data>
+  <data name="PluginStoreTitle" xml:space="preserve"><value>Eklenti mağazası</value></data>
+  <data name="PluginStoreHint" xml:space="preserve"><value>İmzalı eklenti kataloğundaki ve ContextIndex Cloud mağazasındaki eklentilere göz atın, her birinin bu bilgisayara uyup uymadığını görün ve eklentiyi kurun, güncelleyin, deneyin veya satın alın. Siz onaylamadan hiçbir şey çalışmaz.</value></data>
+  <data name="PluginStorePluginsOffTitle" xml:space="preserve"><value>Bu sunucuda eklentiler kapalı.</value></data>
+  <data name="PluginStorePluginsOffText" xml:space="preserve"><value>Mağazaya göz atabilirsiniz, ancak eklentiler yalnızca eklenti yükleme açıldıktan (ContextIndex:Plugins:Enabled) ve ContextIndex yeniden başlatıldıktan sonra kurulur ve çalıştırılır.</value></data>
+  <data name="PluginStoreOfflineTitle" xml:space="preserve"><value>Bu sunucu eklenti mağazasına erişemiyor.</value></data>
+  <data name="PluginStoreOfflineText" xml:space="preserve"><value>Eklenti mağazası ContextIndex'e yerleşiktir ve sizin bilgisayarınızda değil, ContextIndex'in çalıştığı sunucuda internet bağlantısı gerektirir. Bu sunucu çevrimdışı veya kataloğa erişemiyor. Henüz ayrı bir mağaza web sitesi yok.</value></data>
+  <data name="PluginStoreOfflineCatalog" xml:space="preserve"><value>Eklenti kataloğu ({0}): {1}.</value></data>
+  <data name="PluginStoreOfflineCloud" xml:space="preserve"><value>ContextIndex Cloud mağazası:</value></data>
+  <data name="PluginStoreRetry" xml:space="preserve"><value>Yeniden dene</value></data>
+  <data name="PluginStoreReason_dns" xml:space="preserve"><value>sunucu ana bilgisayar adını çözümleyemedi (DNS)</value></data>
+  <data name="PluginStoreReason_timeout" xml:space="preserve"><value>zamanında yanıt gelmedi (zaman aşımı)</value></data>
+  <data name="PluginStoreReason_tls" xml:space="preserve"><value>güvenli bağlantı kurulamadı (TLS sertifikası veya protokolü)</value></data>
+  <data name="PluginStoreReason_connection" xml:space="preserve"><value>bağlantı reddedildi veya kesildi</value></data>
+  <data name="PluginStoreReason_too-large" xml:space="preserve"><value>yanıt izin verilenden büyüktü</value></data>
+  <data name="PluginStoreReason_network" xml:space="preserve"><value>bir ağ hatası</value></data>
+  <data name="PluginStoreReason_http" xml:space="preserve"><value>kataloğun ana bilgisayarı HTTP {0} durum koduyla yanıt verdi</value></data>
+  <data name="PluginStoreEmpty_catalog-off" xml:space="preserve"><value>Eklenti kataloğu ayarlanmamış</value></data>
+  <data name="PluginStoreEmptyText_catalog-off" xml:space="preserve"><value>Eklenti kataloğunu açın ve adresini Yönetim → Eklentiler → Katalog kaynağı altında girin. O zamana kadar mağazada gösterilecek bir şey yok.</value></data>
+  <data name="PluginStoreEmpty_not-loaded" xml:space="preserve"><value>Eklenti kataloğu henüz yüklenmedi</value></data>
+  <data name="PluginStoreEmptyText_not-loaded" xml:space="preserve"><value>Şimdi yükleyin: sunucu imzalı kataloğu indirir ve imzasını denetler.</value></data>
+  <data name="PluginStoreEmpty_catalog-error" xml:space="preserve"><value>Eklenti kataloğu kullanılamıyor</value></data>
+  <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>Son yenileme başarısız oldu: {0}</value></data>
+  <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>Mağazaya erişilemediği sürece gösterilecek bir şey yok</value></data>
+  <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>Bu sunucu kataloğa yeniden erişebildiği anda eklentiler burada görünür.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Henüz yayımlanmış eklenti yok</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>Katalog ayarlanmış ve doğrulanmış, ancak henüz hiçbir eklenti listelemiyor. Yeni eklentiler bir sonraki yenilemeden sonra burada görünür.</value></data>
+  <data name="PluginStoreOpenSource" xml:space="preserve"><value>Katalog kaynağını aç</value></data>
+  <data name="PluginStoreSearchLabel" xml:space="preserve"><value>Eklentilerde ara</value></data>
+  <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>Ad, yayıncı veya özellik</value></data>
+  <data name="PluginStorePriceFilter" xml:space="preserve"><value>Fiyat ve uyumluluk</value></data>
+  <data name="PluginStoreCompatibleOnly" xml:space="preserve"><value>Bu bilgisayarla uyumlu</value></data>
+  <data name="PluginStoreCategories" xml:space="preserve"><value>Kategoriler</value></data>
+  <data name="PluginStoreAllCategories" xml:space="preserve"><value>Tümü</value></data>
+  <data name="PluginStoreShowing" xml:space="preserve"><value>{1, plural, one {# eklentiden} other {# eklentiden}} {0} tanesi gösteriliyor</value></data>
+  <data name="PluginStoreNoMatch" xml:space="preserve"><value>Eşleşen eklenti yok</value></data>
+  <data name="PluginStoreNoMatchText" xml:space="preserve"><value>Başka bir arama deneyin veya bir filtreyi kaldırın.</value></data>
+  <data name="PluginStoreClearFilters" xml:space="preserve"><value>Filtreleri temizle</value></data>
+  <data name="PluginStoreGridLabel" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="PluginStoreShowMore" xml:space="preserve"><value>{0, plural, one {# eklenti daha} other {# eklenti daha}} göster</value></data>
+  <data name="PluginStoreUnknownPublisher" xml:space="preserve"><value>Yayıncı belirtilmemiş</value></data>
+  <data name="PluginStoreFirstParty" xml:space="preserve"><value>ContextIndex tarafından</value></data>
+  <data name="PluginStoreCategory_acceleration" xml:space="preserve"><value>Hızlandırma</value></data>
+  <data name="PluginStoreCategory_search" xml:space="preserve"><value>Arama</value></data>
+  <data name="PluginStoreCategory_appearance" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="PluginStoreCategory_analytics" xml:space="preserve"><value>Analiz</value></data>
+  <data name="PluginStoreCategory_connectors" xml:space="preserve"><value>Bağlayıcılar</value></data>
+  <data name="PluginStoreCategory_indexing" xml:space="preserve"><value>Dizinleme</value></data>
+  <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Diller</value></data>
+  <data name="PluginStoreCategory_other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Kişisel kullanım için ücretsiz</value></data>
+  <data name="PluginStorePriceFreeMayBecomePaid" xml:space="preserve"><value>Ücretsiz, ileride ücretli olabilir</value></data>
+  <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Ücretli · {0, plural, one {# günlük} other {# günlük}} deneme</value></data>
+  <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Ücretli · kişisel kullanım için ücretsiz</value></data>
+  <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Güncelleme mevcut (yüklü sürüm: {0})</value></data>
+  <data name="PluginStoreScreenshots" xml:space="preserve"><value>Ekran görüntüleri</value></data>
+  <data name="PluginStoreScreenshotOf" xml:space="preserve"><value>Ekran görüntüsü {0} / {1}</value></data>
+  <data name="PluginStorePreviousScreenshot" xml:space="preserve"><value>Önceki ekran görüntüsü</value></data>
+  <data name="PluginStoreNextScreenshot" xml:space="preserve"><value>Sonraki ekran görüntüsü</value></data>
+  <data name="PluginStoreShowScreenshot" xml:space="preserve"><value>{0}. ekran görüntüsünü göster: {1}</value></data>
+  <data name="PluginStoreInstalledVersion" xml:space="preserve"><value>Yüklü sürüm</value></data>
+  <data name="PluginStoreLicence" xml:space="preserve"><value>Lisans</value></data>
+  <data name="PluginStorePriceModel" xml:space="preserve"><value>Fiyat</value></data>
+  <data name="PluginStorePriceUnknown" xml:space="preserve"><value>Belirtilmemiş</value></data>
+  <data name="PluginStoreFreeTermsHint" xml:space="preserve"><value>Şimdilik ücretsiz; ileride ücretli olabilir. Ücretsiz eklenti koşullarını kurulum sırasında onaylarsınız.</value></data>
+  <data name="PluginStoreTrialHint" xml:space="preserve"><value>Bu sunucuda {0, plural, one {# günlük} other {# günlük}} bir deneme başlatılabilir.</value></data>
+  <data name="PluginStoreRequirements" xml:space="preserve"><value>Gereksinimler ve uyumluluk</value></data>
+  <data name="PluginStoreFitsThisComputer" xml:space="preserve"><value>Bu bilgisayara uyuyor (bildirilen işletim sistemi, işlemci ve donanım).</value></data>
+  <data name="PluginStoreRequiresOs" xml:space="preserve"><value>İşletim sistemi: {0}</value></data>
+  <data name="PluginStoreRequiresArchitecture" xml:space="preserve"><value>İşlemci mimarisi: {0}</value></data>
+  <data name="PluginStoreRequiresWindowsBuild" xml:space="preserve"><value>Windows derleme {0} veya üzeri</value></data>
+  <data name="PluginStoreRequiresHardware" xml:space="preserve"><value>Donanım: {0} ({1})</value></data>
+  <data name="PluginStoreAnyVendor" xml:space="preserve"><value>herhangi bir üretici</value></data>
+  <data name="PluginStorePluginApi" xml:space="preserve"><value>Eklenti API {0}</value></data>
+  <data name="PluginStorePermissions" xml:space="preserve"><value>İzinler</value></data>
+  <data name="PluginStorePermissionsHint" xml:space="preserve"><value>Eklentinin istedikleri. Eklentiyi onaylarken her izni verir veya reddedersiniz.</value></data>
+  <data name="PluginStoreNoPermissions" xml:space="preserve"><value>Katalog bu eklenti için izin listelemiyor.</value></data>
+  <data name="PluginsJumpLabel" xml:space="preserve"><value>Bu sayfanın bölümleri</value></data>
+  <data name="PluginsGroupBrowse" xml:space="preserve"><value>Göz at</value></data>
+  <data name="PluginsGroupInstalled" xml:space="preserve"><value>Yüklü</value></data>
+  <data name="PluginsGroupAdvanced" xml:space="preserve"><value>Ayarlar ve gelişmiş</value></data>
+  <data name="PluginCatalogSourceTitle" xml:space="preserve"><value>Katalog kaynağı</value></data>
+  <data name="PluginStoreFavorites" xml:space="preserve"><value>Favoriler</value></data>
+  <data name="PluginStoreFavorite" xml:space="preserve"><value>{0} eklentisini favorilerinize ekleyin</value></data>
+  <data name="PluginStoreUnfavorite" xml:space="preserve"><value>{0} eklentisini favorilerinizden kaldırın</value></data>
+  <data name="PluginStoreFavoriteShort" xml:space="preserve"><value>Favorilere ekle</value></data>
+  <data name="PluginStoreUnfavoriteShort" xml:space="preserve"><value>Favorilerden kaldır</value></data>
+  <data name="PluginStoreFavoritesSynced" xml:space="preserve"><value>Favorileriniz bağlı ContextIndex Cloud hesabı üzerinden sizinle gelir; yalnızca eklenti kimlikleri gönderilir.</value></data>
+  <data name="PluginStoreFavoritesCloudUnavailable" xml:space="preserve"><value>Favorileriniz bu sunucuda kalır: ContextIndex Cloud henüz favorileri saklamıyor.</value></data>
+  <data name="PluginStoreFavoritesOtherAccount" xml:space="preserve"><value>Favorileriniz bu sunucuda kalır: bağlı ContextIndex Cloud hesabı başka bir kullanıcıya ait.</value></data>
+  <data name="PluginStoreManageInstalled" xml:space="preserve"><value>Yüklü eklentiler</value></data>
+  <data name="PluginStoreOpen" xml:space="preserve"><value>Eklenti mağazasını aç</value></data>
+  <data name="NavPluginStore" xml:space="preserve"><value>Eklenti mağazası</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Eklenti kataloğu yapılandırma tarafından belirlenir (ContextIndex:Plugins:Catalog): burada salt okunurdur. Yapılandırmada değiştirin ve ContextIndex'i yeniden başlatın.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex resmî kapsayıcıda çalışıyor: eklenti kataloğunun adresi yalnızca yapılandırmadan (ContextIndex:Plugins:Catalog:Url) gelir ve burada değiştirilemez. Kataloğu yine de açıp kapatabilirsiniz.</value></data>
 </root>

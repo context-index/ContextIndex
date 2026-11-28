@@ -1,0 +1,27 @@
+/* The detail view of a store plugin: header, description, gallery, facts, requirements, permissions; actions in the footer. */
+.ci-store-detail { min-width: 0; overflow-wrap: anywhere; }
+.ci-store-detail-head { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.ci-store-detail-title { min-width: 0; flex: 1 1 auto; }
+.ci-store-logo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; overflow: hidden;
+                 background: var(--ci-accent-2-soft, var(--ci-accent-soft)); color: var(--ci-accent-2-text, var(--ci-accent-text)); }
+.ci-store-logo-lg { width: 56px; height: 56px; border-radius: 14px; }
+.ci-store-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ci-store-card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ci-store-detail-h { margin: 0; font-size: var(--ci-text-md); font-weight: 600; color: var(--ci-text-strong); }
+.ci-store-detail-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; }
+
+/* Gallery: the selected screenshot large, the thumbnails below (buttons; the selected one outlined). */
+.ci-store-gallery { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ci-store-gallery-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-store-gallery-main img { display: block; max-width: 100%; height: auto; max-height: 420px; object-fit: contain; border-radius: var(--ci-radius-md);
+                             border: 1px solid var(--ci-border); background: var(--ci-inset); margin-inline: auto; }
+.ci-store-gallery-placeholder { display: grid; place-items: center; min-height: 200px; border-radius: var(--ci-radius-md); border: 1px dashed var(--ci-border);
+                                background: var(--ci-inset); color: var(--ci-text-muted); }
+.ci-store-gallery-nav { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ci-store-thumbs { list-style: none; margin: 0; padding: 2px; display: flex; gap: 6px; overflow-x: auto; min-width: 0; flex: 1 1 auto; }
+.ci-store-thumb { width: 88px; height: 56px; flex: none; display: grid; place-items: center; padding: 0; overflow: hidden; cursor: pointer;
+                  border-radius: 8px; border: 1px solid var(--ci-border); background: var(--ci-inset); color: var(--ci-text-muted); }
+.ci-store-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ci-store-thumb.is-selected { border-color: var(--ci-accent); box-shadow: 0 0 0 2px var(--ci-accent-soft); }
+.ci-store-thumb:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; }
+@media (max-width: 599.98px) { .ci-store-detail-head { flex-direction: column; } .ci-store-detail-actions { justify-content: stretch; } }
