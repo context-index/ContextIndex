@@ -130,14 +130,14 @@
                 {
                     @* A first-party plugin built for another ContextIndex version (after an update): the matching version is offered under
                        "Plugins for this ContextIndex version". *@
-                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-host-version-flag" data-ui-id="admin.plugins.plugin.host-version-flag"
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-host-version-flag" data-ui-id="admin.plugins.assemblies.card.host-version-flag"
                              data-ui-key="@(plugin.PluginId ?? plugin.ExpectedPluginId)">
                         <ChildContent>
                             <strong>@L["PluginCatalogNotCompatible"]</strong>
                             <span>@L.Localize(lockstep.Message)</span>
                         </ChildContent>
                         <Actions>
-                            <a href="#plugin-host-version" data-ui-id="admin.plugins.plugin.host-version-flag.offer">@L["PluginHostVersionShowOffer"]</a>
+                            <a href="#plugin-host-version" data-ui-id="admin.plugins.assemblies.card.host-version-flag.offer">@L["PluginHostVersionShowOffer"]</a>
                         </Actions>
                     </Callout>
                 }

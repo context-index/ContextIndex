@@ -313,6 +313,41 @@ public sealed partial class DocsPartC
         await page.Locator($"{dialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
 
         await DetailAsync(page, variant, "plugins/analyzers", "[data-testid=analyzer-registry]");
+        await CapturePluginVersionLockstepAsync(page, variant);
+    }
+
+    /// <summary>
+    /// The version lockstep of first-party plugins: the section "Plugins for this ContextIndex version" (flags after an update, the matching
+    /// versions and the consented download) and the "not compatible" dialog that Download, Install, Trial or Buy of an incompatible plugin opens.
+    /// The dialog needs an incompatible plugin in the catalog or the cloud store of the run; without one it is reported and skipped.
+    /// </summary>
+    private async Task CapturePluginVersionLockstepAsync(IPage page, DocsVariant variant)
+    {
+        await page.Locator("[data-testid=plugin-host-version]").ScrollIntoViewIfNeededAsync();
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "plugins/host-version", "[data-testid=plugin-host-version]", new Regions
+        {
+            { "hint", ".ci-help" },
+            { "update", "[data-testid=plugin-host-version-update]" },
+        });
+
+        const string trigger = "[data-testid=plugin-catalog-install-incompatible], [data-testid=plugin-cloud-buy-incompatible], " +
+                               "tr:has([data-testid=plugin-cloud-incompatible]) [data-testid=plugin-cloud-install]";
+        if (await page.Locator(trigger).CountAsync() == 0)
+        {
+            log($"    plugins/incompatible-dialog [{variant}]: no incompatible plugin in the catalog or the cloud store of this run - skipped");
+            return;
+        }
+        await page.Locator(trigger).First.ClickAsync();
+        await page.Locator("[data-testid=plugin-incompatible-dialog]").WaitForAsync();
+        await SettleAsync(page, 300);
+        const string dialog = "dialog[data-testid=plugin-incompatible-dialog]";
+        await DetailAsync(page, variant, "plugins/incompatible-dialog", dialog, new Regions
+        {
+            { "message", "[data-testid=plugin-incompatible-message]" },
+            { "versions", "[data-testid=plugin-incompatible-versions]" },
+        });
+        await page.Locator("[data-testid=plugin-incompatible-close]").ClickAsync();
     }
 
     // ------------------------------------------------------------------ Updates (/admin/updates): no check is run (no network)
