@@ -69,6 +69,12 @@ public sealed partial class DocsPartC
                 { "diagnostics", ".ci-field:has(#settings-diagnostics-retention-days)" },
                 { "statistics", "[data-testid=settings-usage-statistics]" },
             });
+            await DetailAsync(page, variant, "settings/token-analytics", "[data-testid=settings-token-analytics]", new Regions
+            {
+                { "switch", "label:has(#settings-token-analytics-enabled)" },
+                { "retention", ".ci-field:has(#settings-token-analytics-retention)" },
+                { "open", "[data-testid=settings-token-analytics-link]" },
+            });
 
             // Search reranking (extension point search-reranker): without a reranker plugin the info callout and the defaults.
             await DetailAsync(page, variant, "settings/search-reranking", "[data-ui-id='admin.settings.search-reranking']", new Regions

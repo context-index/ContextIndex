@@ -42,6 +42,7 @@ public static class DocumentationLinks
         new("monitoring/mcp", "user-guide/mcp-analytics"),
         new("monitoring/chat", "user-guide/chat-analytics"),
         new("monitoring/api", "user-guide/api-analytics"),
+        new("monitoring/tokens", "user-guide/token-analytics"),
         new("monitoring/search", "user-guide/search-quality"),
         new("monitoring/models", "user-guide/model-performance"),
         new("reports", "user-guide/reports"),

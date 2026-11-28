@@ -89,6 +89,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         }
         ResourceLimitUsage.Count(scope.ServiceProvider.GetService<Core.Usage.FeatureUsageCounters>(), ResourceLimitUsage.SettingsChanges(previous, settings));
         ResourceLimitUsage.Count(scope.ServiceProvider.GetService<Core.Usage.FeatureUsageCounters>(), Core.Extensions.SearchRerankUsage.SettingsChanges(previous, settings));
+        TokenAnalytics.TokenAnalyticsUsage.CountSettingsChange(scope.ServiceProvider.GetService<Core.Usage.FeatureUsageCounters>(), previous, settings);
         var publisher = scope.ServiceProvider.GetService<IDomainEventPublisher>();
         if (publisher is not null) await publisher.PublishAsync(new SettingsChanged("system"), cancellationToken);
     }
@@ -149,6 +150,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         Check(s.UsageRetentionDays is >= 1 and <= 3650, nameof(s.UsageRetentionDays), ServiceMessages.SettingsRetentionRange);
         Check(s.AuditRetentionDays is 0 or (>= 30 and <= 3650), nameof(s.AuditRetentionDays), ServiceMessages.SettingsRetentionRange);
         Check(s.DiagnosticsRetentionDays is >= 1 and <= 3650, nameof(s.DiagnosticsRetentionDays), ServiceMessages.SettingsRetentionRange);
+        Check(s.TokenAnalyticsRawRetentionDays is >= 7 and <= 3650, nameof(s.TokenAnalyticsRawRetentionDays), ServiceMessages.Format(ServiceMessages.ChatRange, 7, 3650));
         foreach (var ext in s.DocumentationExtensions)
             Check(IsExtension(ext), nameof(s.DocumentationExtensions), ServiceMessages.Format(ServiceMessages.SettingsExtensionInvalid, ext));
         foreach (var ext in s.CodeExtensions)

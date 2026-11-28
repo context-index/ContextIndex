@@ -88,6 +88,33 @@ import Screenshot from '@site/src/components/Screenshot';
 Οι κλήσεις προσμετρώνται στον χρήστη που κατέχει το κλειδί API ή που εξουσιοδότησε τον πελάτη OAuth. Χωρίς κλήσεις εντός του εύρους, οι πίνακες εμφανίζουν
 <span class="ci-ui">Δεν υπάρχουν δεδομένα.</span>
 
+## Η καρτέλα Tokens {#the-tokens-tab}
+
+<Screenshot
+  name="my-usage/tokens"
+  pending
+  alt="Η καρτέλα Tokens: κλήσεις, tokens που επιστράφηκαν, η εκτίμηση χωρίς το ευρετήριο, tokens που εξοικονομήθηκαν, τα tokens ανά ημέρα και ο πίνακας ανά κανάλι"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'channels'},
+  ]}
+/>
+
+<span class="ci-ui">Οι δικές σας αναζητήσεις, κλήσεις εργαλείων MCP, απαντήσεις συνομιλίας και αναγνώσεις API: το περιεχόμενο που επέστρεψαν και τα tokens που θα είχατε διαβάσει χωρίς το ευρετήριο.</span>
+
+Η καρτέλα δείχνει τα [αναλυτικά στοιχεία tokens](./token-analytics) των δικών σας κλήσεων:
+
+1. <span class="ci-ui">Κλήσεις</span>, <span class="ci-ui">Tokens που επιστράφηκαν</span>, <span class="ci-ui">Χωρίς το ευρετήριο (εκτίμηση)</span>
+   και <span class="ci-ui">Tokens που εξοικονομήθηκαν (εκτίμηση)</span>.
+2. <span class="ci-ui">Tokens ανά ημέρα</span>.
+3. <span class="ci-ui">Ανά κανάλι</span>.
+
+Η ενότητα [Πώς μετρώνται τα tokens](./token-analytics#how-tokens-are-counted) εξηγεί τις εκτιμήσεις. Τα αναλυτικά στοιχεία tokens
+μετρούν ολόκληρες ημέρες UTC, γι' αυτό οι προεπιλογές <span class="ci-ui">1 ώρα</span> και <span class="ci-ui">24 ώρες</span> δείχνουν
+τη σημερινή ημέρα. Όταν ένας διαχειριστής έχει απενεργοποιήσει τη συλλογή, η καρτέλα το αναφέρει· τα προηγούμενα στοιχεία σας
+παραμένουν.
+
 ## Χρονικό εύρος {#time-range}
 
 <Screenshot

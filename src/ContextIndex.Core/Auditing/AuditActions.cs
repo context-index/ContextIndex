@@ -269,6 +269,10 @@ public static partial class AuditActions
         new("chat.model-placement-fell-back", "The preferred placement of a chat model could not be used."),
         new("chat.model-placement-strategy-changed", "The placement strategy of chat models was changed."),
 
+        // Token analytics (counts only: no query, passage or file name)
+        new("token-analytics.exported", "An administrator exported the token analytics (raw records or daily totals, CSV or JSON; period, filters, rows).", Read: true),
+        new("token-analytics.deleted", "An administrator deleted the token analytics of a period or all of it (raw records and daily totals; how many were removed)."),
+
         // Plugins
         new("plugin.approved", "A plugin was approved."),
         new("plugin.revoked", "A plugin approval was revoked."),

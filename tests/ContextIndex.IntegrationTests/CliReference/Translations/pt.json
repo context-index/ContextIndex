@@ -820,5 +820,21 @@
   "Fields that are left out keep their values. Settings of the installation need an administrator.": "Os campos omitidos mantêm os seus valores. As definições da instalação exigem um administrador.",
   "A field and its values (repeatable), e.g. --field period=30d.": "Um campo e os respetivos valores (repetível), por exemplo --field period=30d.",
   "Hide a UI contribution for everyone (administrators).": "Ocultar uma contribuição para a interface para todos (administradores).",
-  "Show a hidden UI contribution again (administrators).": "Voltar a mostrar uma contribuição para a interface oculta (administradores)."
+  "Show a hidden UI contribution again (administrators).": "Voltar a mostrar uma contribuição para a interface oculta (administradores).",
+  "The token analytics of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.": "A análise de tokens de um período: chamadas, tokens devolvidos, os tokens estimados sem o índice e os tokens poupados, por dia e canal.",
+  "7d, 30d (default), 90d, 365d or all (since the oldest day with data).": "7d, 30d (predefinição), 90d, 365d ou all (desde o dia mais antigo com dados).",
+  "First UTC day (yyyy-MM-dd, inclusive), together with --to.": "Primeiro dia UTC (yyyy-MM-dd, incluído), juntamente com --to.",
+  "Last UTC day (yyyy-MM-dd, inclusive), together with --from.": "Último dia UTC (yyyy-MM-dd, incluído), juntamente com --from.",
+  "Only the calls about this project.": "Apenas as chamadas sobre este projeto.",
+  "Only the calls of this user.": "Apenas as chamadas deste utilizador.",
+  "Only this kind of client: api-key, oauth, mcp-client, ui, chat, session, local or anonymous.": "Apenas este tipo de cliente: api-key, oauth, mcp-client, ui, chat, session, local ou anonymous.",
+  "Only this client: the API key id, the OAuth client id or the MCP client name.": "Apenas este cliente: o id da chave de API, o id do cliente OAuth ou o nome do cliente MCP.",
+  "Only this channel: ui, api, mcp or chat.": "Apenas este canal: ui, api, mcp ou chat.",
+  "Export the raw records or the daily totals of a period as CSV or JSON (audited).": "Exportar os registos em bruto ou os totais diários de um período como CSV ou JSON (auditado).",
+  "records (default: one row per call) or daily (the daily totals).": "records (predefinição: uma linha por chamada) ou daily (os totais diários).",
+  "Delete the raw records and the daily totals of a period (--from and --to), or everything (--all).": "Eliminar os registos em bruto e os totais diários de um período (--from e --to), ou tudo (--all).",
+  "First UTC day to delete (yyyy-MM-dd, inclusive).": "Primeiro dia UTC a eliminar (yyyy-MM-dd, incluído).",
+  "Last UTC day to delete (yyyy-MM-dd, inclusive).": "Último dia UTC a eliminar (yyyy-MM-dd, incluído).",
+  "Delete everything that was collected.": "Eliminar tudo o que foi recolhido.",
+  "Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved (the My usage page).": "A sua própria utilização de tokens de um período: chamadas, tokens devolvidos, os tokens estimados sem o índice e os tokens poupados (a página A minha utilização)."
 }

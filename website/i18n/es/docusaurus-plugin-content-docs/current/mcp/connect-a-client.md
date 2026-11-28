@@ -309,7 +309,7 @@ Si el host web utiliza PostgreSQL, el servidor local necesita la misma configura
 ## Probar la conexión {#test-the-connection}
 
 1. **Pida al agente** que enumere los proyectos de ContextIndex. Llama a `get_project_information` y responde con sus proyectos. En
-   Claude Code, `/mcp` muestra el servidor como conectado con sus 16 herramientas; `claude mcp list` comprueba todos los servidores.
+   Claude Code, `/mcp` muestra el servidor como conectado con sus 17 herramientas; `claude mcp list` comprueba todos los servidores.
 2. **Consulte las estadísticas.** La llamada aparece en <span class="ci-ui">Supervisión</span> → <span class="ci-ui">Análisis de
    MCP</span> (administradores), con el transporte `stdio` o `http`; consulte [Análisis de MCP](../user-guide/mcp-analytics.mdx).
 3. **Pruebe el servidor local manualmente.** Debe iniciarse sin errores y quedar a la espera de recibir datos:

@@ -10,8 +10,48 @@ Les points de terminaison du groupe *Account*. Comment lire cette page : [Réf�
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
+| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Votre propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal. | Lecture |
 | [`PUT /api/v1/account/language`](#put-account-language) | Définir la langue de l'interface et des notifications de l'appelant (audité). Le navigateur conserve son propre cookie de langue. | Session |
 | [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | Utilisation de MCP par l'appelant lui-même (outils, clients, erreurs, latence) sur une période, comme Mon utilisation (les clés d'API et les jetons OAuth comptent pour leur propriétaire). | Session |
+
+## `GET /api/v1/account/usage/tokens` {#get-account-usage-tokens}
+
+Votre propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal.
+
+range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indiquez from et to (yyyy-MM-dd, jours UTC, tous deux inclus) ; projectId la limite à un seul projet. Seuls vos propres appels sont comptés. Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.
+
+| | |
+|---|---|
+| Accès | Lecture : tout appelant authentifié. Seuls les projets que l'appelant est autorisé à lire sont visibles ; un autre projet renvoie `404`. |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `range` | requête | chaîne, l'une des valeurs `7d`, `30d`, `90d`, `365d`, `all` | non | `30d` | Période se terminant aujourd'hui (jours UTC), ou indiquez from et to à la place.<br/>Valeurs autorisées :<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `365d`: Dernière année<br/>- `all`: Depuis le jour le plus ancien avec des données |
+| `from` | requête | chaîne | non |  | Premier jour UTC (yyyy-MM-dd, inclus), avec to. |
+| `to` | requête | chaîne | non |  | Dernier jour UTC (yyyy-MM-dd, inclus), avec from. |
+| `projectId` | requête | chaîne | non |  | Uniquement les appels concernant ce seul projet. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`TokenAnalyticsSummary`](#schema-tokenanalyticssummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/usage/tokens"
+```
 
 ## `PUT /api/v1/account/language` {#put-account-language}
 
@@ -194,5 +234,67 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
 | `language` | chaîne | oui |  |
+
+### `TokenAnalyticsChannelTotals` {#schema-tokenanalyticschanneltotals}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `channel` | chaîne | oui |  |
+| `totals` | [`TokenAnalyticsTotals`](#schema-tokenanalyticstotals) | oui |  |
+
+### `TokenAnalyticsDay` {#schema-tokenanalyticsday}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `day` | chaîne (date) | oui |  |
+| `calls` | entier (int64) | oui |  |
+| `returnedTokens` | entier (int64) | oui |  |
+| `naiveTokens` | entier (int64) | oui |  |
+| `savedTokens` | entier (int64) | oui |  |
+
+### `TokenAnalyticsOverhead` {#schema-tokenanalyticsoverhead}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `recorded` | entier (int64) | oui |  |
+| `written` | entier (int64) | oui |  |
+| `dropped` | entier (int64) | oui |  |
+| `pending` | entier (int32) | oui |  |
+| `batches` | entier (int64) | oui |  |
+| `recordMicroseconds` | nombre (double) | oui |  |
+| `batchMilliseconds` | nombre (double) | oui |  |
+
+### `TokenAnalyticsSummary` {#schema-tokenanalyticssummary}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `range` | chaîne | oui |  |
+| `from` | chaîne (date) | non |  |
+| `to` | chaîne (date) | non |  |
+| `enabled` | booléen | non |  |
+| `rawRetentionDays` | entier (int32) | non |  |
+| `oldestDay` | chaîne (date), accepte null | non |  |
+| `ownOnly` | booléen | non |  |
+| `totals` | [`TokenAnalyticsTotals`](#schema-tokenanalyticstotals) | oui |  |
+| `byDay` | tableau de [`TokenAnalyticsDay`](#schema-tokenanalyticsday) | non |  |
+| `byChannel` | tableau de [`TokenAnalyticsChannelTotals`](#schema-tokenanalyticschanneltotals) | non |  |
+| `estimationMethod` | chaîne | non |  |
+| `estimationVersion` | entier (int32) | non |  |
+| `overhead` | [`TokenAnalyticsOverhead`](#schema-tokenanalyticsoverhead), accepte null | non |  |
+
+### `TokenAnalyticsTotals` {#schema-tokenanalyticstotals}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `calls` | entier (int64) | oui |  |
+| `returnedTokens` | entier (int64) | oui |  |
+| `naiveTokens` | entier (int64) | oui |  |
+| `naiveCalls` | entier (int64) | oui |  |
+| `naiveReturnedTokens` | entier (int64) | oui |  |
+| `results` | entier (int64) | oui |  |
+| `durationMs` | entier (int64) | oui |  |
+| `estimatedCalls` | entier (int64) | oui |  |
+| `savedTokens` | entier (int64) | non |  |
+| `savedPercent` | nombre (double), accepte null | non |  |
 
 {/* END GENERATED API REFERENCE */}

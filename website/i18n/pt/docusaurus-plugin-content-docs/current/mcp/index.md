@@ -7,7 +7,7 @@ O ContextIndex é um **servidor MCP**. Um agente de programação (Claude Code, 
 cliente MCP) liga-se a este servidor e chama as suas ferramentas em vez de ler milhares de ficheiros: pesquisa híbrida com referências a linhas, documentos
 completos, tabelas de base de dados, relações entre entidades, rastreios de dependências, análise de impacto, arquitetura e estrutura do projeto.
 
-As mesmas 16 ferramentas estão disponíveis através de dois transportes. Ambos são **só de leitura**: nenhuma ferramenta pode alterar um ficheiro de origem, a documentação, o histórico
+As mesmas 17 ferramentas estão disponíveis através de dois transportes. Ambos são **só de leitura**: nenhuma ferramenta pode alterar um ficheiro de origem, a documentação, o histórico
 do Git, o índice ou a configuração do ContextIndex.
 
 ## Local ou remoto {#local-or-remote}

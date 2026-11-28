@@ -1428,4 +1428,39 @@ Daha büyük dosyalar atlanır ve bildirilir (asla sessizce değil); ikili dosya
   <data name="Buttons_that_call_the_6632a06c" xml:space="preserve"><value>Sağlayıcının InvokeActionAsync yöntemini çağıran düğmeler (en fazla 6).</value></data>
   <data name="Optional_stable_key_within_f3178eb2" xml:space="preserve"><value>Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır.</value></data>
   <data name="The_action_id_passed_6eac3fbb" xml:space="preserve"><value>Sağlayıcının InvokeActionAsync yöntemine aktarılan eylem kimliği (küçük harfler, rakamlar, '-').</value></data>
+  <data name="AI_chat_answers_9ede34e3" xml:space="preserve"><value>Yapay zekâ sohbet yanıtları</value></data>
+  <data name="A_browser_session_calling_624476d3" xml:space="preserve"><value>API'yi çağıran bir tarayıcı oturumu</value></data>
+  <data name="An_API_key_da0b3c48" xml:space="preserve"><value>Bir API anahtarı</value></data>
+  <data name="An_MCP_client_without_5276702c" xml:space="preserve"><value>Kendi kimlik bilgisi olmayan bir MCP istemcisi (yerel stdio sunucusu)</value></data>
+  <data name="An_OAuth_client_16fe5c25" xml:space="preserve"><value>Bir OAuth istemcisi</value></data>
+  <data name="At_most_100000_rows_c9d827c6" xml:space="preserve"><value>En fazla 100000 satır. Özetle aynı dönem ve filtreler. Denetlenir (token-analytics.exported).</value></data>
+  <data name="Audited_token_analytics_deleted_4962901e" xml:space="preserve"><value>Kaldırılan kayıt ve günlük satır sayısıyla denetlenir (token-analytics.deleted).</value></data>
+  <data name="Daily_totals_f46f41c3" xml:space="preserve"><value>Günlük toplamlar</value></data>
+  <data name="Delete_the_raw_records_dd4dd761" xml:space="preserve"><value>Bir dönemin ham kayıtlarını ve günlük toplamlarını (from ve to, yyyy-MM-dd, ikisi de dahil) veya dönem verilmezse her şeyi silin.</value></data>
+  <data name="Export_the_raw_records_ca8df24c" xml:space="preserve"><value>Bir dönemin ham kayıtlarını (kind=records, varsayılan) veya günlük toplamlarını (kind=daily) CSV (varsayılan) ya da JSON olarak dışa aktarın.</value></data>
+  <data name="First_UTC_day_yyyy_84edc7fd" xml:space="preserve"><value>İlk UTC günü (yyyy-MM-dd, dahil), to ile birlikte.</value></data>
+  <data name="HTTP_API_calls_8bc0d4a6" xml:space="preserve"><value>HTTP API çağrıları</value></data>
+  <data name="Last_UTC_day_yyyy_ec62cced" xml:space="preserve"><value>Son UTC günü (yyyy-MM-dd, dahil), from ile birlikte.</value></data>
+  <data name="MCP_tool_calls_d1ce1880" xml:space="preserve"><value>MCP araç çağrıları</value></data>
+  <data name="Not_signed_in_491fc91c" xml:space="preserve"><value>Oturum açılmamış</value></data>
+  <data name="Only_the_calls_about_5eaaca69" xml:space="preserve"><value>Yalnızca bu tek projeyle ilgili çağrılar.</value></data>
+  <data name="Only_the_calls_of_5610445e" xml:space="preserve"><value>Yalnızca bu istemcinin çağrıları: API anahtarı kimliği, OAuth istemci kimliği veya MCP istemcisinin adı.</value></data>
+  <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Yalnızca bu kanalın çağrıları.</value></data>
+  <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Yalnızca bu türdeki istemcilerin çağrıları.</value></data>
+  <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Yalnızca bu kullanıcının çağrıları (yerel kullanıcı kimliği).</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönderin.</value></data>
+  <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Ham kayıtlar</value></data>
+  <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Web arayüzündeki aramalar</value></data>
+  <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Kurulumdan bu yana</value></data>
+  <data name="Since_the_oldest_day_297498eb" xml:space="preserve"><value>Verisi olan en eski günden bu yana</value></data>
+  <data name="The_AI_chat_5649332b" xml:space="preserve"><value>Yapay zekâ sohbeti</value></data>
+  <data name="The_CLI_in_local_faab8a07" xml:space="preserve"><value>Yerel moddaki CLI</value></data>
+  <data name="The_daily_totals_kept_9e96885b" xml:space="preserve"><value>Günlük toplamlar (silinene kadar saklanır)</value></data>
+  <data name="The_raw_records_one_0b9fb18c" xml:space="preserve"><value>Ham kayıtlar (çağrı başına bir satır; ham kayıt saklama süresi boyunca tutulur)</value></data>
+  <data name="The_token_analytics_of_427c9a3b" xml:space="preserve"><value>Bir dönemin token analizi: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.</value></data>
+  <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>Web arayüzü</value></data>
+  <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Dışa aktarılacak veri.</value></data>
+  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Bir dönemdeki kendi token kullanımınız: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to verin (yyyy-MM-dd, UTC günleri, ikisi de dahil). Filtreler: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (API anahtarı kimliği, OAuth istemci kimliği veya MCP istemci adı), channel (ui, api, mcp, chat). Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
+  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to verin (yyyy-MM-dd, UTC günleri, ikisi de dahil); projectId sonucu tek bir projeyle sınırlar. Yalnızca kendi çağrılarınız sayılır. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
 </root>

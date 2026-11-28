@@ -7209,4 +7209,78 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Ρυθμίσεις</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Θέμα</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>Η διεπαφή χρήστη που προσθέτουν τα πρόσθετα: σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις και θέματα.</value></data>
+  <data name="NavTokenAnalytics" xml:space="preserve"><value>Αναλυτικά στοιχεία tokens</value></data>
+  <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Πόσο περιεχόμενο επέστρεψε το ευρετήριο στους πελάτες AI και πόσα tokens θα είχαν διαβάσει χωρίς αυτό. Μόνο αριθμοί: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
+  <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Κλήσεις</value></data>
+  <data name="TokenAnalyticsCallsHint" xml:space="preserve"><value>Αναζητήσεις, κλήσεις εργαλείων MCP, απαντήσεις συνομιλίας και αναγνώσεις API που επέστρεψαν περιεχόμενο ({0} αποτελέσματα).</value></data>
+  <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Tokens που επιστράφηκαν</value></data>
+  <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Περιεχόμενο που επέστρεψε το ευρετήριο. {0} από {1} κλήσεις είναι εκτιμήσεις (χαρακτήρες / 4).</value></data>
+  <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Χωρίς το ευρετήριο (εκτίμηση)</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Τα πλήρη αρχεία των αποτελεσμάτων που θα είχε διαβάσει ένας πελάτης στη θέση τους (συντηρητική εκτίμηση, έκδοση μεθόδου {0}).</value></data>
+  <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Tokens που εξοικονομήθηκαν (εκτίμηση)</value></data>
+  <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} της εκτίμησης, σε σύγκριση με τις {1} κλήσεις που έχουν εκτίμηση.</value></data>
+  <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Tokens ανά ημέρα</value></data>
+  <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>Καμία κλήση δεν επέστρεψε περιεχόμενο σε αυτή την περίοδο.</value></data>
+  <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Ανά κανάλι</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Τα tokens μετρώνται σε αυτόν τον διακομιστή: οι απαντήσεις συνομιλίας με τον αριθμό tokens του μοντέλου συνομιλίας, όλα τα άλλα ως χαρακτήρες / 4 (εκτίμηση, επειδή κανένας tokenizer του μοντέλου του πελάτη AI σας δεν είναι διαθέσιμος εκτός σύνδεσης). Η εκτίμηση χωρίς το ευρετήριο μετρά τα πλήρη αρχεία από τα οποία προέρχονται τα αποσπάσματα που επιστράφηκαν, το καθένα μία φορά· η αναζήτησή τους δεν μετράται.</value></data>
+  <data name="TokenChannelUi" xml:space="preserve"><value>Διεπαφή web</value></data>
+  <data name="TokenChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="TokenChannelChat" xml:space="preserve"><value>Συνομιλία AI</value></data>
+  <data name="TokenAnalyticsExport" xml:space="preserve"><value>Εξαγωγή</value></data>
+  <data name="TokenAnalyticsExportRecordsCsv" xml:space="preserve"><value>Μεμονωμένες εγγραφές (CSV)</value></data>
+  <data name="TokenAnalyticsExportRecordsJson" xml:space="preserve"><value>Μεμονωμένες εγγραφές (JSON)</value></data>
+  <data name="TokenAnalyticsExportRecordsHint" xml:space="preserve"><value>Μία γραμμή ανά κλήση της περιόδου και των φίλτρων (με καταγραφή ελέγχου).</value></data>
+  <data name="TokenAnalyticsExportDailyCsv" xml:space="preserve"><value>Ημερήσια σύνολα (CSV)</value></data>
+  <data name="TokenAnalyticsExportDailyJson" xml:space="preserve"><value>Ημερήσια σύνολα (JSON)</value></data>
+  <data name="TokenAnalyticsExportDailyHint" xml:space="preserve"><value>Μία γραμμή ανά ημέρα και συνδυασμό καναλιού, λειτουργίας, έργου, χρήστη και πελάτη (με καταγραφή ελέγχου).</value></data>
+  <data name="TokenAnalyticsOffTitle" xml:space="preserve"><value>Η συλλογή είναι απενεργοποιημένη</value></data>
+  <data name="TokenAnalyticsOffText" xml:space="preserve"><value>Δεν καταγράφονται νέες κλήσεις. Τα δεδομένα που συλλέχθηκαν πριν παραμένουν μέχρι να τα διαγράψετε.</value></data>
+  <data name="TokenAnalyticsOpenSettings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
+  <data name="TokenAnalyticsAllChannels" xml:space="preserve"><value>Όλα τα κανάλια</value></data>
+  <data name="TokenAnalyticsClientKind" xml:space="preserve"><value>Πελάτης</value></data>
+  <data name="TokenAnalyticsAllClients" xml:space="preserve"><value>Όλοι οι πελάτες</value></data>
+  <data name="TokenClientApiKey" xml:space="preserve"><value>Κλειδί API</value></data>
+  <data name="TokenClientOAuth" xml:space="preserve"><value>Πελάτης OAuth</value></data>
+  <data name="TokenClientMcp" xml:space="preserve"><value>Πελάτης MCP (τοπικός)</value></data>
+  <data name="TokenClientUi" xml:space="preserve"><value>Διεπαφή web</value></data>
+  <data name="TokenClientChat" xml:space="preserve"><value>Συνομιλία AI</value></data>
+  <data name="TokenClientSession" xml:space="preserve"><value>Συνεδρία προγράμματος περιήγησης (API)</value></data>
+  <data name="TokenClientLocal" xml:space="preserve"><value>CLI (τοπικά)</value></data>
+  <data name="TokenClientAnonymous" xml:space="preserve"><value>Χωρίς σύνδεση</value></data>
+  <data name="TokenAnalyticsPeriod" xml:space="preserve"><value>Από {0} έως {1} (ημέρες UTC). Δεδομένα από {2}· οι μεμονωμένες εγγραφές διατηρούνται {3, plural, one {# ημέρα} other {# ημέρες}}, τα ημερήσια σύνολα μέχρι να τα διαγράψετε.</value></data>
+  <data name="TokenAnalyticsPeriodEmpty" xml:space="preserve"><value>Από {0} έως {1} (ημέρες UTC). Δεν έχει συλλεχθεί τίποτα ακόμη.</value></data>
+  <data name="TokenAnalyticsCollection" xml:space="preserve"><value>Συλλογή</value></data>
+  <data name="TokenAnalyticsCollectionHint" xml:space="preserve"><value>Μετρημένη επιβάρυνση από την εκκίνηση αυτού του διακομιστή. Οι κλήσεις μπαίνουν σε ουρά στη μνήμη και γράφονται σε δέσμες εκτός της διαδρομής του αιτήματος.</value></data>
+  <data name="TokenAnalyticsRecorded" xml:space="preserve"><value>Καταγεγραμμένες κλήσεις</value></data>
+  <data name="TokenAnalyticsWritten" xml:space="preserve"><value>Εγγραφές που γράφτηκαν</value></data>
+  <data name="TokenAnalyticsWrittenHint" xml:space="preserve"><value>Σε {0} δέσμες· {1} σε αναμονή.</value></data>
+  <data name="TokenAnalyticsDropped" xml:space="preserve"><value>Εγγραφές που απορρίφθηκαν</value></data>
+  <data name="TokenAnalyticsPerCall" xml:space="preserve"><value>Κόστος ανά κλήση</value></data>
+  <data name="TokenAnalyticsMicroseconds" xml:space="preserve"><value>{0} µs</value></data>
+  <data name="TokenAnalyticsPerCallHint" xml:space="preserve"><value>Μέσος χρόνος που αφιερώνει μια κλήση στην καταγραφή των αριθμών της.</value></data>
+  <data name="TokenAnalyticsPerBatch" xml:space="preserve"><value>Χρόνος ανά δέσμη</value></data>
+  <data name="TokenAnalyticsPerBatchHint" xml:space="preserve"><value>Μέσος χρόνος μίας εγγραφής στη βάση δεδομένων (εκτός της διαδρομής του αιτήματος).</value></data>
+  <data name="TokenAnalyticsStoredTitle" xml:space="preserve"><value>Τι αποθηκεύεται</value></data>
+  <data name="TokenAnalyticsStoredIntro" xml:space="preserve"><value>Μία εγγραφή ανά αναζήτηση, κλήση εργαλείου MCP, απάντηση συνομιλίας και κλήση API που επέστρεψε περιεχόμενο, μόνο με αριθμούς:</value></data>
+  <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Πότε: η ώρα και η ημέρα UTC της.</value></data>
+  <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Ποιος: το αναγνωριστικό του έργου (όταν η κλήση αφορούσε ένα έργο), το αναγνωριστικό του χρήστη, το είδος του πελάτη και το αναγνωριστικό του (αναγνωριστικό κλειδιού API, αναγνωριστικό πελάτη OAuth ή το όνομα του πελάτη MCP).</value></data>
+  <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>Τι: το κανάλι και η λειτουργία (η λειτουργία αναζήτησης, το όνομα του εργαλείου MCP, το πρότυπο διαδρομής του API ή 'answer').</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Αριθμοί: τα tokens που επιστράφηκαν και πώς μετρήθηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο με τη μέθοδο και την έκδοσή της, ο αριθμός των αποτελεσμάτων και η διάρκεια.</value></data>
+  <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Ποτέ: ερώτημα, ερώτηση, απάντηση, απόσπασμα, όνομα αρχείου ή διαδρομή.</value></data>
+  <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Οι μεμονωμένες εγγραφές διαγράφονται μετά από {0, plural, one {# ημέρα} other {# ημέρες}} (Ρυθμίσεις)· τα ημερήσια σύνολά τους παραμένουν μέχρι να τα διαγράψει ένας διαχειριστής.</value></data>
+  <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Διαγραφή αναλυτικών στοιχείων tokens</value></data>
+  <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Διαγράφει τις μεμονωμένες εγγραφές και τα ημερήσια σύνολα από {0} έως {1}. Αυτό δεν αναιρείται.</value></data>
+  <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Διαγράφει όλες τις μεμονωμένες εγγραφές και όλα τα ημερήσια σύνολα που συλλέχθηκαν από την εγκατάσταση. Αυτό δεν αναιρείται.</value></data>
+  <data name="TokenAnalyticsDeleteAll" xml:space="preserve"><value>Διαγραφή όλων, όχι μόνο της επιλεγμένης περιόδου</value></data>
+  <data name="TokenAnalyticsDeleted" xml:space="preserve"><value>Διαγράφηκαν {0} εγγραφές και {1} ημερήσια σύνολα.</value></data>
+  <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Συλλογή αναλυτικών στοιχείων tokens</value></data>
+  <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Αριθμοί ανά αναζήτηση, κλήση εργαλείου MCP, απάντηση συνομιλίας και ανάγνωση API: tokens που επιστράφηκαν, η εκτίμηση χωρίς το ευρετήριο, αποτελέσματα, διάρκεια, έργο, χρήστης και πελάτης. Ποτέ ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
+  <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Μεμονωμένες εγγραφές αναλυτικών στοιχείων tokens (ημέρες)</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 ημέρες (προεπιλογή 90). Τα ημερήσια σύνολα παραμένουν μέχρι να τα διαγράψετε.</value></data>
+  <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Άνοιγμα αναλυτικών στοιχείων tokens</value></data>
+  <data name="MyUsageTokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="MyUsageTokensHint" xml:space="preserve"><value>Οι δικές σας αναζητήσεις, κλήσεις εργαλείων MCP, απαντήσεις συνομιλίας και αναγνώσεις API: το περιεχόμενο που επέστρεψαν και τα tokens που θα είχατε διαβάσει χωρίς το ευρετήριο.</value></data>
+  <data name="MyUsageTokensOff" xml:space="preserve"><value>Ένας διαχειριστής απενεργοποίησε τα αναλυτικά στοιχεία tokens: δεν καταγράφονται νέες κλήσεις.</value></data>
+  <data name="Tool_get_token_usage_summary" xml:space="preserve"><value>Tokens που επέστρεψε και εξοικονόμησε το ευρετήριο, ανά ημέρα και κανάλι.</value></data>
 </root>

@@ -7209,4 +7209,78 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Paramètres</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Thème</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>L'interface utilisateur ajoutée par les plugins : pages, sections, cartes, éléments de la barre supérieure, paramètres et thèmes.</value></data>
+  <data name="NavTokenAnalytics" xml:space="preserve"><value>Analyse des jetons</value></data>
+  <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Combien de contexte l'index a renvoyé aux clients IA, et combien de jetons ils auraient lus sans lui. Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.</value></data>
+  <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Appels</value></data>
+  <data name="TokenAnalyticsCallsHint" xml:space="preserve"><value>Recherches, appels d'outils MCP, réponses du chat et lectures d'API qui ont renvoyé du contexte ({0} résultats).</value></data>
+  <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Jetons renvoyés</value></data>
+  <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Contexte renvoyé par l'index. {0} appels sur {1} sont estimés (caractères / 4).</value></data>
+  <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Sans l'index (estimation)</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Les fichiers entiers des résultats qu'un client aurait lus à la place (estimation prudente, version de la méthode {0}).</value></data>
+  <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Jetons économisés (estimation)</value></data>
+  <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} de l'estimation, comparé sur les {1} appels qui en ont une.</value></data>
+  <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Jetons par jour</value></data>
+  <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>Aucun appel n'a renvoyé de contexte sur cette période.</value></data>
+  <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Par canal</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Les jetons sont comptés sur ce serveur : les réponses du chat avec le nombre de jetons du modèle de chat, tout le reste en caractères / 4 (une estimation, car aucun tokeniseur du modèle de votre client IA n'est disponible hors ligne). L'estimation sans l'index compte les fichiers entiers dont proviennent les passages renvoyés, chacun une seule fois ; leur recherche n'est pas comptée.</value></data>
+  <data name="TokenChannelUi" xml:space="preserve"><value>Interface web</value></data>
+  <data name="TokenChannelApi" xml:space="preserve"><value>API HTTP</value></data>
+  <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="TokenChannelChat" xml:space="preserve"><value>Chat IA</value></data>
+  <data name="TokenAnalyticsExport" xml:space="preserve"><value>Exporter</value></data>
+  <data name="TokenAnalyticsExportRecordsCsv" xml:space="preserve"><value>Enregistrements bruts (CSV)</value></data>
+  <data name="TokenAnalyticsExportRecordsJson" xml:space="preserve"><value>Enregistrements bruts (JSON)</value></data>
+  <data name="TokenAnalyticsExportRecordsHint" xml:space="preserve"><value>Une ligne par appel de la période et des filtres (audité).</value></data>
+  <data name="TokenAnalyticsExportDailyCsv" xml:space="preserve"><value>Totaux journaliers (CSV)</value></data>
+  <data name="TokenAnalyticsExportDailyJson" xml:space="preserve"><value>Totaux journaliers (JSON)</value></data>
+  <data name="TokenAnalyticsExportDailyHint" xml:space="preserve"><value>Une ligne par jour et par combinaison de canal, d'opération, de projet, d'utilisateur et de client (audité).</value></data>
+  <data name="TokenAnalyticsOffTitle" xml:space="preserve"><value>La collecte est désactivée</value></data>
+  <data name="TokenAnalyticsOffText" xml:space="preserve"><value>Aucun nouvel appel n'est enregistré. Les données collectées auparavant restent jusqu'à ce que vous les supprimiez.</value></data>
+  <data name="TokenAnalyticsOpenSettings" xml:space="preserve"><value>Ouvrir les paramètres</value></data>
+  <data name="TokenAnalyticsAllChannels" xml:space="preserve"><value>Tous les canaux</value></data>
+  <data name="TokenAnalyticsClientKind" xml:space="preserve"><value>Client</value></data>
+  <data name="TokenAnalyticsAllClients" xml:space="preserve"><value>Tous les clients</value></data>
+  <data name="TokenClientApiKey" xml:space="preserve"><value>Clé d'API</value></data>
+  <data name="TokenClientOAuth" xml:space="preserve"><value>Client OAuth</value></data>
+  <data name="TokenClientMcp" xml:space="preserve"><value>Client MCP (local)</value></data>
+  <data name="TokenClientUi" xml:space="preserve"><value>Interface web</value></data>
+  <data name="TokenClientChat" xml:space="preserve"><value>Chat IA</value></data>
+  <data name="TokenClientSession" xml:space="preserve"><value>Session du navigateur (API)</value></data>
+  <data name="TokenClientLocal" xml:space="preserve"><value>CLI (en local)</value></data>
+  <data name="TokenClientAnonymous" xml:space="preserve"><value>Non connecté</value></data>
+  <data name="TokenAnalyticsPeriod" xml:space="preserve"><value>Du {0} au {1} (jours UTC). Données depuis le {2} ; les enregistrements bruts sont conservés {3, plural, one {# jour} other {# jours}}, les totaux journaliers jusqu'à ce que vous les supprimiez.</value></data>
+  <data name="TokenAnalyticsPeriodEmpty" xml:space="preserve"><value>Du {0} au {1} (jours UTC). Rien n'a encore été collecté.</value></data>
+  <data name="TokenAnalyticsCollection" xml:space="preserve"><value>Collecte</value></data>
+  <data name="TokenAnalyticsCollectionHint" xml:space="preserve"><value>Surcoût mesuré depuis le démarrage de ce serveur. Les appels sont mis en file d'attente en mémoire et écrits par lots, en dehors du traitement des requêtes.</value></data>
+  <data name="TokenAnalyticsRecorded" xml:space="preserve"><value>Appels enregistrés</value></data>
+  <data name="TokenAnalyticsWritten" xml:space="preserve"><value>Enregistrements écrits</value></data>
+  <data name="TokenAnalyticsWrittenHint" xml:space="preserve"><value>En {0} lots ; {1} en attente.</value></data>
+  <data name="TokenAnalyticsDropped" xml:space="preserve"><value>Enregistrements abandonnés</value></data>
+  <data name="TokenAnalyticsPerCall" xml:space="preserve"><value>Coût par appel</value></data>
+  <data name="TokenAnalyticsMicroseconds" xml:space="preserve"><value>{0} µs</value></data>
+  <data name="TokenAnalyticsPerCallHint" xml:space="preserve"><value>Temps moyen qu'un appel consacre à l'enregistrement de ses décomptes.</value></data>
+  <data name="TokenAnalyticsPerBatch" xml:space="preserve"><value>Temps par lot</value></data>
+  <data name="TokenAnalyticsPerBatchHint" xml:space="preserve"><value>Temps moyen d'une écriture en base de données (en dehors du traitement des requêtes).</value></data>
+  <data name="TokenAnalyticsStoredTitle" xml:space="preserve"><value>Ce qui est enregistré</value></data>
+  <data name="TokenAnalyticsStoredIntro" xml:space="preserve"><value>Un enregistrement par recherche, appel d'outil MCP, réponse du chat et appel d'API ayant renvoyé du contexte, avec uniquement des décomptes :</value></data>
+  <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Quand : l'heure et son jour UTC.</value></data>
+  <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Qui : l'identifiant du projet (lorsque l'appel portait sur un seul projet), l'identifiant de l'utilisateur, le type de client et son identifiant (identifiant de la clé d'API, identifiant du client OAuth ou nom du client MCP).</value></data>
+  <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>Quoi : le canal et l'opération (le mode de recherche, le nom de l'outil MCP, le modèle de route de l'API ou 'answer').</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Décomptes : les jetons renvoyés et leur mode de comptage, les jetons estimés sans l'index avec leur méthode et sa version, le nombre de résultats et la durée.</value></data>
+  <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Jamais : une requête, une question, une réponse, un passage, un nom de fichier ou un chemin.</value></data>
+  <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Les enregistrements bruts sont supprimés après {0, plural, one {# jour} other {# jours}} (Paramètres) ; leurs totaux journaliers restent jusqu'à ce qu'un administrateur les supprime.</value></data>
+  <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Supprimer l'analyse des jetons</value></data>
+  <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Supprime les enregistrements bruts et les totaux journaliers du {0} au {1}. Cette action est irréversible.</value></data>
+  <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Supprime tous les enregistrements bruts et tous les totaux journaliers collectés depuis l'installation. Cette action est irréversible.</value></data>
+  <data name="TokenAnalyticsDeleteAll" xml:space="preserve"><value>Tout supprimer, pas seulement la période sélectionnée</value></data>
+  <data name="TokenAnalyticsDeleted" xml:space="preserve"><value>{0} enregistrements et {1} totaux journaliers supprimés.</value></data>
+  <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Collecter l'analyse des jetons</value></data>
+  <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Décomptes par recherche, appel d'outil MCP, réponse du chat et lecture d'API : jetons renvoyés, estimation sans l'index, résultats, durée, projet, utilisateur et client. Jamais une requête, un passage ni un nom de fichier.</value></data>
+  <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Enregistrements bruts de l'analyse des jetons (jours)</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 jours (90 par défaut). Les totaux journaliers restent jusqu'à ce que vous les supprimiez.</value></data>
+  <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Ouvrir l'analyse des jetons</value></data>
+  <data name="MyUsageTokens" xml:space="preserve"><value>Jetons</value></data>
+  <data name="MyUsageTokensHint" xml:space="preserve"><value>Vos propres recherches, appels d'outils MCP, réponses du chat et lectures d'API : le contexte qu'ils ont renvoyé et les jetons que vous auriez lus sans l'index.</value></data>
+  <data name="MyUsageTokensOff" xml:space="preserve"><value>Un administrateur a désactivé l'analyse des jetons : aucun nouvel appel n'est enregistré.</value></data>
+  <data name="Tool_get_token_usage_summary" xml:space="preserve"><value>Jetons renvoyés et économisés par l'index, par jour et par canal.</value></data>
 </root>

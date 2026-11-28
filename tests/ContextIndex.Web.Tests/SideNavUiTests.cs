@@ -24,7 +24,7 @@ public sealed class SideNavUiTests : IAsyncDisposable
     private static readonly (string Section, string[] Hrefs)[] AdminLayout =
     [
         ("NavWorkspace", ["/", "/projects", "/search", "/explore", "/impact", "/graph", "/chat", "/support", "/release-notes"]),
-        ("Monitoring", ["/indexing", "/operations", "/monitoring/system", "/monitoring/mcp", "/monitoring/chat", "/monitoring/api", "/monitoring/search",
+        ("Monitoring", ["/indexing", "/operations", "/monitoring/system", "/monitoring/mcp", "/monitoring/chat", "/monitoring/api", "/monitoring/tokens", "/monitoring/search",
             "/reports", "/account/usage", "/account/notifications"]),
         ("NavAi", ["/admin/models", "/admin/ai-models", "/monitoring/models"]),
         ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys", "/admin/oauth-clients", "/admin/plugins"]),

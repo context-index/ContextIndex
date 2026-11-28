@@ -91,6 +91,32 @@ chat is counted here (tokens, time, ratings), without its text.</span>
 Calls are counted for the user who owns the API key or who authorized the OAuth client. With no calls in the range the tables say
 <span class="ci-ui">No data.</span>
 
+## The Tokens tab {#the-tokens-tab}
+
+<Screenshot
+  name="my-usage/tokens"
+  pending
+  alt="The Tokens tab: calls, tokens returned, the estimate without the index, tokens saved, the tokens per day and the table by channel"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'channels'},
+  ]}
+/>
+
+<span class="ci-ui">Your own searches, MCP tool calls, chat answers and API reads: the context they returned and the tokens you would have read without the index.</span>
+
+The tab shows the [token analytics](./token-analytics) of your own calls:
+
+1. <span class="ci-ui">Calls</span>, <span class="ci-ui">Tokens returned</span>, <span class="ci-ui">Without the index (estimate)</span>
+   and <span class="ci-ui">Tokens saved (estimate)</span>.
+2. <span class="ci-ui">Tokens per day</span>.
+3. <span class="ci-ui">By channel</span>.
+
+ [How tokens are counted](./token-analytics#how-tokens-are-counted) explains the estimates. The
+token analytics count whole UTC days, so the presets <span class="ci-ui">1 h</span> and <span class="ci-ui">24 h</span> show today.
+When an administrator turned the collection off, the tab says so; your earlier figures stay.
+
 ## Time range {#time-range}
 
 <Screenshot

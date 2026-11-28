@@ -1428,4 +1428,39 @@ strings, οι τιμές null παραλείπονται.
   <data name="Buttons_that_call_the_6632a06c" xml:space="preserve"><value>Κουμπιά που καλούν το InvokeActionAsync του παρόχου (το πολύ 6).</value></data>
   <data name="Optional_stable_key_within_f3178eb2" xml:space="preserve"><value>Προαιρετικό σταθερό κλειδί μέσα στο στοιχείο (πεζά γράμματα, ψηφία, '-'): το UI id του μπλοκ είναι το UI id του στοιχείου, μια τελεία και το κλειδί.</value></data>
   <data name="The_action_id_passed_6eac3fbb" xml:space="preserve"><value>Το αναγνωριστικό ενέργειας που μεταβιβάζεται στο InvokeActionAsync του παρόχου (πεζά γράμματα, ψηφία, '-').</value></data>
+  <data name="AI_chat_answers_9ede34e3" xml:space="preserve"><value>Απαντήσεις συνομιλίας AI</value></data>
+  <data name="A_browser_session_calling_624476d3" xml:space="preserve"><value>Μια συνεδρία προγράμματος περιήγησης που καλεί το API</value></data>
+  <data name="An_API_key_da0b3c48" xml:space="preserve"><value>Ένα κλειδί API</value></data>
+  <data name="An_MCP_client_without_5276702c" xml:space="preserve"><value>Ένας πελάτης MCP χωρίς δικά του διαπιστευτήρια (τοπικός διακομιστής stdio)</value></data>
+  <data name="An_OAuth_client_16fe5c25" xml:space="preserve"><value>Ένας πελάτης OAuth</value></data>
+  <data name="At_most_100000_rows_c9d827c6" xml:space="preserve"><value>Το πολύ 100000 γραμμές. Ίδια περίοδος και ίδια φίλτρα με τη σύνοψη. Με καταγραφή ελέγχου (token-analytics.exported).</value></data>
+  <data name="Audited_token_analytics_deleted_4962901e" xml:space="preserve"><value>Με καταγραφή ελέγχου (token-analytics.deleted) με τον αριθμό των εγγραφών και των ημερήσιων γραμμών που αφαιρέθηκαν.</value></data>
+  <data name="Daily_totals_f46f41c3" xml:space="preserve"><value>Ημερήσια σύνολα</value></data>
+  <data name="Delete_the_raw_records_dd4dd761" xml:space="preserve"><value>Διαγραφή των μεμονωμένων εγγραφών και των ημερήσιων συνόλων μιας περιόδου (from και to, yyyy-MM-dd, και τα δύο συμπεριλαμβάνονται) ή όλων χωρίς περίοδο.</value></data>
+  <data name="Export_the_raw_records_ca8df24c" xml:space="preserve"><value>Εξαγωγή των μεμονωμένων εγγραφών (kind=records, προεπιλογή) ή των ημερήσιων συνόλων (kind=daily) μιας περιόδου ως CSV (προεπιλογή) ή JSON.</value></data>
+  <data name="First_UTC_day_yyyy_84edc7fd" xml:space="preserve"><value>Πρώτη ημέρα UTC (yyyy-MM-dd, συμπεριλαμβάνεται), μαζί με το to.</value></data>
+  <data name="HTTP_API_calls_8bc0d4a6" xml:space="preserve"><value>Κλήσεις του HTTP API</value></data>
+  <data name="Last_UTC_day_yyyy_ec62cced" xml:space="preserve"><value>Τελευταία ημέρα UTC (yyyy-MM-dd, συμπεριλαμβάνεται), μαζί με το from.</value></data>
+  <data name="MCP_tool_calls_d1ce1880" xml:space="preserve"><value>Κλήσεις εργαλείων MCP</value></data>
+  <data name="Not_signed_in_491fc91c" xml:space="preserve"><value>Χωρίς σύνδεση</value></data>
+  <data name="Only_the_calls_about_5eaaca69" xml:space="preserve"><value>Μόνο οι κλήσεις για αυτό το ένα έργο.</value></data>
+  <data name="Only_the_calls_of_5610445e" xml:space="preserve"><value>Μόνο οι κλήσεις αυτού του πελάτη: το αναγνωριστικό του κλειδιού API, το αναγνωριστικό του πελάτη OAuth ή το όνομα του πελάτη MCP.</value></data>
+  <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Μόνο οι κλήσεις αυτού του καναλιού.</value></data>
+  <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Μόνο οι κλήσεις αυτού του είδους πελάτη.</value></data>
+  <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Μόνο οι κλήσεις αυτού του χρήστη (τοπικό αναγνωριστικό χρήστη).</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Περίοδος που τελειώνει σήμερα (ημέρες UTC) ή δώστε from και to αντί γι' αυτό.</value></data>
+  <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Μεμονωμένες εγγραφές</value></data>
+  <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Αναζητήσεις στη διεπαφή web</value></data>
+  <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Από την εγκατάσταση</value></data>
+  <data name="Since_the_oldest_day_297498eb" xml:space="preserve"><value>Από την παλαιότερη ημέρα με δεδομένα</value></data>
+  <data name="The_AI_chat_5649332b" xml:space="preserve"><value>Η συνομιλία AI</value></data>
+  <data name="The_CLI_in_local_faab8a07" xml:space="preserve"><value>Το CLI σε τοπική λειτουργία</value></data>
+  <data name="The_daily_totals_kept_9e96885b" xml:space="preserve"><value>Τα ημερήσια σύνολα (διατηρούνται μέχρι να διαγραφούν)</value></data>
+  <data name="The_raw_records_one_0b9fb18c" xml:space="preserve"><value>Οι μεμονωμένες εγγραφές (μία γραμμή ανά κλήση· διατηρούνται για την περίοδο διατήρησης των μεμονωμένων εγγραφών)</value></data>
+  <data name="The_token_analytics_of_427c9a3b" xml:space="preserve"><value>Τα αναλυτικά στοιχεία tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν, ανά ημέρα και κανάλι.</value></data>
+  <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>Η διεπαφή web</value></data>
+  <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Τι θα εξαχθεί.</value></data>
+  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Η δική σας χρήση tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν, ανά ημέρα και κανάλι.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>Το range είναι 7d, 30d (προεπιλογή), 90d, 365d ή all· ή δώστε from και to (yyyy-MM-dd, ημέρες UTC, και τα δύο συμπεριλαμβάνονται). Φίλτρα: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (αναγνωριστικό κλειδιού API, αναγνωριστικό πελάτη OAuth ή όνομα πελάτη MCP), channel (ui, api, mcp, chat). Μόνο αριθμοί: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
+  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>Το range είναι 7d, 30d (προεπιλογή), 90d, 365d ή all· ή δώστε from και to (yyyy-MM-dd, ημέρες UTC, και τα δύο συμπεριλαμβάνονται)· το projectId το περιορίζει σε ένα έργο. Μετρώνται μόνο οι δικές σας κλήσεις. Μόνο αριθμοί: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
 </root>

@@ -820,5 +820,21 @@
   "Fields that are left out keep their values. Settings of the installation need an administrator.": "Τα πεδία που παραλείπονται κρατούν τις τιμές τους. Οι ρυθμίσεις της εγκατάστασης απαιτούν διαχειριστή.",
   "A field and its values (repeatable), e.g. --field period=30d.": "Ένα πεδίο και οι τιμές του (επαναλαμβανόμενο), π.χ. --field period=30d.",
   "Hide a UI contribution for everyone (administrators).": "Απόκρυψη ενός στοιχείου διεπαφής για όλους (διαχειριστές).",
-  "Show a hidden UI contribution again (administrators).": "Εμφάνιση ξανά ενός κρυφού στοιχείου διεπαφής (διαχειριστές)."
+  "Show a hidden UI contribution again (administrators).": "Εμφάνιση ξανά ενός κρυφού στοιχείου διεπαφής (διαχειριστές).",
+  "The token analytics of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.": "Τα αναλυτικά στοιχεία tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν, ανά ημέρα και κανάλι.",
+  "7d, 30d (default), 90d, 365d or all (since the oldest day with data).": "7d, 30d (προεπιλογή), 90d, 365d ή all (από την παλαιότερη ημέρα με δεδομένα).",
+  "First UTC day (yyyy-MM-dd, inclusive), together with --to.": "Πρώτη ημέρα UTC (yyyy-MM-dd, συμπεριλαμβάνεται), μαζί με το --to.",
+  "Last UTC day (yyyy-MM-dd, inclusive), together with --from.": "Τελευταία ημέρα UTC (yyyy-MM-dd, συμπεριλαμβάνεται), μαζί με το --from.",
+  "Only the calls about this project.": "Μόνο οι κλήσεις για αυτό το έργο.",
+  "Only the calls of this user.": "Μόνο οι κλήσεις αυτού του χρήστη.",
+  "Only this kind of client: api-key, oauth, mcp-client, ui, chat, session, local or anonymous.": "Μόνο αυτό το είδος πελάτη: api-key, oauth, mcp-client, ui, chat, session, local ή anonymous.",
+  "Only this client: the API key id, the OAuth client id or the MCP client name.": "Μόνο αυτός ο πελάτης: το αναγνωριστικό του κλειδιού API, το αναγνωριστικό του πελάτη OAuth ή το όνομα του πελάτη MCP.",
+  "Only this channel: ui, api, mcp or chat.": "Μόνο αυτό το κανάλι: ui, api, mcp ή chat.",
+  "Export the raw records or the daily totals of a period as CSV or JSON (audited).": "Εξαγωγή των μεμονωμένων εγγραφών ή των ημερήσιων συνόλων μιας περιόδου ως CSV ή JSON (με καταγραφή ελέγχου).",
+  "records (default: one row per call) or daily (the daily totals).": "records (προεπιλογή: μία γραμμή ανά κλήση) ή daily (τα ημερήσια σύνολα).",
+  "Delete the raw records and the daily totals of a period (--from and --to), or everything (--all).": "Διαγραφή των μεμονωμένων εγγραφών και των ημερήσιων συνόλων μιας περιόδου (--from και --to) ή όλων (--all).",
+  "First UTC day to delete (yyyy-MM-dd, inclusive).": "Πρώτη ημέρα UTC προς διαγραφή (yyyy-MM-dd, συμπεριλαμβάνεται).",
+  "Last UTC day to delete (yyyy-MM-dd, inclusive).": "Τελευταία ημέρα UTC προς διαγραφή (yyyy-MM-dd, συμπεριλαμβάνεται).",
+  "Delete everything that was collected.": "Διαγραφή όλων όσων συλλέχθηκαν.",
+  "Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved (the My usage page).": "Η δική σας χρήση tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν (η σελίδα Η χρήση μου)."
 }
