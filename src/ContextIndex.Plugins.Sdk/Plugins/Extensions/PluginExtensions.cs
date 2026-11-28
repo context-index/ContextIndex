@@ -33,8 +33,14 @@ public static class PluginApiRevisions
     /// </summary>
     public const int Attachments = 5;
 
+    /// <summary>
+    /// 1.6: the <c>search-reranker</c> extension point (<see cref="ISearchReranker"/>: re-orders the leading search results after reciprocal-rank
+    /// fusion). Revision 1.6 also carries the other extension points added with it; a host older than 1.6 refuses such plugins.
+    /// </summary>
+    public const int SearchReranker = 6;
+
     /// <summary>The newest revision this SDK offers.</summary>
-    public const int Current = Attachments;
+    public const int Current = SearchReranker;
 }
 
 /// <summary>
@@ -86,6 +92,12 @@ public sealed record PluginExtensionPoint(string Name, Type Contract, int Contra
     /// of each vendor): a licence that lists features must list <see cref="LicenseFeature"/> or one of these.
     /// </summary>
     public IReadOnlyList<string> AlternativeLicenseFeatures { get; init; } = [];
+
+    /// <summary>
+    /// The plugin API revision that introduced the point (<see cref="PluginApiRevisions"/>; the points of plugin API 1.3 by default): a manifest
+    /// that declares the point's capability must ask for this revision at least.
+    /// </summary>
+    public int Revision { get; init; } = PluginApiRevisions.ExtensionPoints;
 
     /// <summary>Whether a licence's feature list allows this point.</summary>
     public bool AllowsFeature(IEnumerable<string> features) =>
@@ -175,6 +187,11 @@ public static partial class PluginExtensionPoints
             "The savings facts are measured and stored locally; only the API shows them."),
         new(TopBarIndicators, typeof(ITopBarIndicatorProvider), 1, ExtensionCardinality.Multiple, false, "top-bar-indicators",
             "The top bar shows the resource indicator only (CPU, RAM, the busiest GPU, the NPU while NPU acceleration is active)."),
+        new(SearchReranker, typeof(ISearchReranker), SearchRerankLimits.ContractVersion, ExtensionCardinality.Single, true, "search-reranking",
+            "Search results keep the order of reciprocal-rank fusion (with the definition and test-file priors).")
+        {
+            Revision = PluginApiRevisions.SearchReranker,
+        },
     ];
 
     /// <summary>The extension point of a capability name, or null.</summary>

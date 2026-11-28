@@ -13,8 +13,10 @@ public static partial class PluginCapabilities
 
     /// <summary>
     /// The plugin API revision that introduced a capability: <see cref="MinorVersionOf"/> for the capabilities of <see cref="All"/>,
-    /// <see cref="PluginApiRevisions.ExtensionPoints"/> for the extension points.
+    /// <see cref="PluginExtensionPoint.Revision"/> for the extension points (<see cref="PluginApiRevisions.ExtensionPoints"/> for those of 1.3).
     /// </summary>
     public static int RevisionOf(string capability) =>
-        ExtensionPoints.Contains(capability) && !All.Contains(capability) ? PluginApiRevisions.ExtensionPoints : MinorVersionOf(capability);
+        ExtensionPoints.Contains(capability) && !All.Contains(capability)
+            ? PluginExtensionPoints.Find(capability)?.Revision ?? PluginApiRevisions.ExtensionPoints
+            : MinorVersionOf(capability);
 }

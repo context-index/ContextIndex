@@ -2896,6 +2896,30 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Monorepo partitioning</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Project feature map</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Savings report</value></data>
+  <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Search reranker</value></data>
+  <data name="RerankTitle" xml:space="preserve"><value>Search reranking</value></data>
+  <data name="RerankHint" xml:space="preserve"><value>A reranker plugin re-orders the leading search results after the fused ranking, for example with a cross-encoder model.</value></data>
+  <data name="RerankNoPlugins" xml:space="preserve"><value>No active plugin provides a search reranker. Search results keep the fused order.</value></data>
+  <data name="RerankReranker" xml:space="preserve"><value>Reranker</value></data>
+  <data name="RerankRerankerHint" xml:space="preserve"><value>Used for every project without its own choice. The choice applies at once; top-k and the time limit apply when you save.</value></data>
+  <data name="RerankNone" xml:space="preserve"><value>None (fused order)</value></data>
+  <data name="RerankTopK" xml:space="preserve"><value>Results to rerank (top-k)</value></data>
+  <data name="RerankTopKHint" xml:space="preserve"><value>The leading results the reranker re-orders (2-200); the results after them keep the fused order.</value></data>
+  <data name="RerankTimeLimit" xml:space="preserve"><value>Time limit</value></data>
+  <data name="RerankTimeLimitHint" xml:space="preserve"><value>When the reranker takes longer (50-30000 ms), the search answers in the fused order.</value></data>
+  <data name="RerankProjectOverride" xml:space="preserve"><value>Per project</value></data>
+  <data name="RerankProjectOverrideHint" xml:space="preserve"><value>A project can use a different reranker. A search across several projects is reranked only when all of them use the same reranker.</value></data>
+  <data name="RerankProjectReranker" xml:space="preserve"><value>Reranker of this project</value></data>
+  <data name="RerankSameAsAll" xml:space="preserve"><value>Same as all projects ({0})</value></data>
+  <data name="RerankExplain" xml:space="preserve"><value>When the reranker is too slow, fails or gives an invalid answer, the search silently keeps the fused order and the audit log records the fallback (at most once an hour). The reranker uses the CPU and GPU limits of embedding and the background priority (Resource limits).</value></data>
+  <data name="SearchReranked" xml:space="preserve"><value>Reranked</value></data>
+  <data name="SearchRerankedHint" xml:space="preserve"><value>{0} re-ordered the top {1} results in {2} ms.</value></data>
+  <data name="SearchRerankFallback" xml:space="preserve"><value>Fused order</value></data>
+  <data name="SearchRerankFallbackHint" xml:space="preserve"><value>The reranker {0} was not used this time ({1}); the results keep the fused order.</value></data>
+  <data name="SearchRerankReasonTimeout" xml:space="preserve"><value>it did not answer in time</value></data>
+  <data name="SearchRerankReasonRefused" xml:space="preserve"><value>its licence is not usable</value></data>
+  <data name="SearchRerankReasonInvalid" xml:space="preserve"><value>its answer was invalid</value></data>
+  <data name="SearchRerankReasonFailed" xml:space="preserve"><value>it failed</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>Plugin catalog</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>Check catalog</value></data>
   <data name="PluginCatalogHint" xml:space="preserve"><value>Off by default. When on, ContextIndex downloads the catalog from the address below and shows it only if a trusted publisher signed it. Every plugin shows whether it fits this computer; a plugin with a verified download can be installed from here and runs only after you approve it.</value></data>

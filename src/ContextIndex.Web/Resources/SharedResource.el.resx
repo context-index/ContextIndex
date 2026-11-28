@@ -2882,6 +2882,30 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Διαμερισμός monorepo</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Χάρτης λειτουργιών του έργου</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Αναφορά εξοικονόμησης</value></data>
+  <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Αναταξινομητής αναζήτησης</value></data>
+  <data name="RerankTitle" xml:space="preserve"><value>Αναταξινόμηση αναζήτησης</value></data>
+  <data name="RerankHint" xml:space="preserve"><value>Ένα πρόσθετο αναταξινόμησης αναδιατάσσει τα πρώτα αποτελέσματα αναζήτησης μετά τη συγχωνευμένη κατάταξη, για παράδειγμα με ένα μοντέλο cross-encoder.</value></data>
+  <data name="RerankNoPlugins" xml:space="preserve"><value>Κανένα ενεργό πρόσθετο δεν παρέχει αναταξινομητή. Τα αποτελέσματα αναζήτησης κρατούν τη συγχωνευμένη σειρά.</value></data>
+  <data name="RerankReranker" xml:space="preserve"><value>Αναταξινομητής</value></data>
+  <data name="RerankRerankerHint" xml:space="preserve"><value>Χρησιμοποιείται σε κάθε έργο χωρίς δική του επιλογή. Η επιλογή ισχύει αμέσως· το top-k και το χρονικό όριο ισχύουν όταν αποθηκεύσετε.</value></data>
+  <data name="RerankNone" xml:space="preserve"><value>Κανένας (συγχωνευμένη σειρά)</value></data>
+  <data name="RerankTopK" xml:space="preserve"><value>Αποτελέσματα για αναταξινόμηση (top-k)</value></data>
+  <data name="RerankTopKHint" xml:space="preserve"><value>Τα πρώτα αποτελέσματα που αναδιατάσσει ο αναταξινομητής (2-200)· τα επόμενα κρατούν τη συγχωνευμένη σειρά.</value></data>
+  <data name="RerankTimeLimit" xml:space="preserve"><value>Χρονικό όριο</value></data>
+  <data name="RerankTimeLimitHint" xml:space="preserve"><value>Όταν ο αναταξινομητής αργεί περισσότερο (50-30000 ms), η αναζήτηση απαντά με τη συγχωνευμένη σειρά.</value></data>
+  <data name="RerankProjectOverride" xml:space="preserve"><value>Ανά έργο</value></data>
+  <data name="RerankProjectOverrideHint" xml:space="preserve"><value>Ένα έργο μπορεί να χρησιμοποιεί άλλον αναταξινομητή. Μια αναζήτηση σε πολλά έργα αναταξινομείται μόνο όταν όλα χρησιμοποιούν τον ίδιο αναταξινομητή.</value></data>
+  <data name="RerankProjectReranker" xml:space="preserve"><value>Αναταξινομητής αυτού του έργου</value></data>
+  <data name="RerankSameAsAll" xml:space="preserve"><value>Όπως όλα τα έργα ({0})</value></data>
+  <data name="RerankExplain" xml:space="preserve"><value>Όταν ο αναταξινομητής είναι πολύ αργός, αποτυγχάνει ή δίνει μη έγκυρη απάντηση, η αναζήτηση κρατά σιωπηλά τη συγχωνευμένη σειρά και το αρχείο ελέγχου καταγράφει την εναλλακτική λύση (το πολύ μία φορά την ώρα). Ο αναταξινομητής χρησιμοποιεί τα όρια CPU και GPU της ενσωμάτωσης και την προτεραιότητα παρασκηνίου (Όρια πόρων).</value></data>
+  <data name="SearchReranked" xml:space="preserve"><value>Αναταξινομήθηκε</value></data>
+  <data name="SearchRerankedHint" xml:space="preserve"><value>Ο {0} αναδιέταξε τα πρώτα {1} αποτελέσματα σε {2} ms.</value></data>
+  <data name="SearchRerankFallback" xml:space="preserve"><value>Συγχωνευμένη σειρά</value></data>
+  <data name="SearchRerankFallbackHint" xml:space="preserve"><value>Ο αναταξινομητής {0} δεν χρησιμοποιήθηκε αυτή τη φορά ({1})· τα αποτελέσματα κρατούν τη συγχωνευμένη σειρά.</value></data>
+  <data name="SearchRerankReasonTimeout" xml:space="preserve"><value>δεν απάντησε εγκαίρως</value></data>
+  <data name="SearchRerankReasonRefused" xml:space="preserve"><value>η άδειά του δεν είναι χρησιμοποιήσιμη</value></data>
+  <data name="SearchRerankReasonInvalid" xml:space="preserve"><value>η απάντησή του δεν ήταν έγκυρη</value></data>
+  <data name="SearchRerankReasonFailed" xml:space="preserve"><value>απέτυχε</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>Κατάλογος προσθέτων</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>Έλεγχος καταλόγου</value></data>
   <data name="PluginCatalogEnable" xml:space="preserve"><value>Χρήση του καταλόγου προσθέτων</value></data>

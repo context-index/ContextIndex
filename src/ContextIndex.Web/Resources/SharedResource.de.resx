@@ -2882,6 +2882,30 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Monorepo-Aufteilung</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Feature-Karte des Projekts</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Einsparungsbericht</value></data>
+  <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Reranker der Suche</value></data>
+  <data name="RerankTitle" xml:space="preserve"><value>Neuordnung der Suchergebnisse</value></data>
+  <data name="RerankHint" xml:space="preserve"><value>Ein Reranker-Plugin ordnet die vorderen Suchergebnisse nach der fusionierten Rangfolge neu, zum Beispiel mit einem Cross-Encoder-Modell.</value></data>
+  <data name="RerankNoPlugins" xml:space="preserve"><value>Kein aktives Plugin stellt einen Reranker bereit. Die Suchergebnisse behalten die fusionierte Reihenfolge.</value></data>
+  <data name="RerankReranker" xml:space="preserve"><value>Reranker</value></data>
+  <data name="RerankRerankerHint" xml:space="preserve"><value>Gilt für jedes Projekt ohne eigene Wahl. Die Wahl gilt sofort; Top-k und Zeitlimit gelten, sobald du speicherst.</value></data>
+  <data name="RerankNone" xml:space="preserve"><value>Keiner (fusionierte Reihenfolge)</value></data>
+  <data name="RerankTopK" xml:space="preserve"><value>Neu zu ordnende Ergebnisse (Top-k)</value></data>
+  <data name="RerankTopKHint" xml:space="preserve"><value>Die vorderen Ergebnisse, die der Reranker neu ordnet (2-200); die Ergebnisse danach behalten die fusionierte Reihenfolge.</value></data>
+  <data name="RerankTimeLimit" xml:space="preserve"><value>Zeitlimit</value></data>
+  <data name="RerankTimeLimitHint" xml:space="preserve"><value>Braucht der Reranker länger (50-30000 ms), antwortet die Suche in der fusionierten Reihenfolge.</value></data>
+  <data name="RerankProjectOverride" xml:space="preserve"><value>Pro Projekt</value></data>
+  <data name="RerankProjectOverrideHint" xml:space="preserve"><value>Ein Projekt kann einen anderen Reranker verwenden. Eine Suche über mehrere Projekte wird nur neu geordnet, wenn alle denselben Reranker verwenden.</value></data>
+  <data name="RerankProjectReranker" xml:space="preserve"><value>Reranker dieses Projekts</value></data>
+  <data name="RerankSameAsAll" xml:space="preserve"><value>Wie alle Projekte ({0})</value></data>
+  <data name="RerankExplain" xml:space="preserve"><value>Ist der Reranker zu langsam, schlägt er fehl oder antwortet er ungültig, behält die Suche still die fusionierte Reihenfolge, und das Audit-Protokoll hält den Rückfall fest (höchstens einmal pro Stunde). Der Reranker verwendet die CPU- und GPU-Limits für Embeddings und die Hintergrundpriorität (Ressourcenlimits).</value></data>
+  <data name="SearchReranked" xml:space="preserve"><value>Neu geordnet</value></data>
+  <data name="SearchRerankedHint" xml:space="preserve"><value>{0} hat die ersten {1} Ergebnisse in {2} ms neu geordnet.</value></data>
+  <data name="SearchRerankFallback" xml:space="preserve"><value>Fusionierte Reihenfolge</value></data>
+  <data name="SearchRerankFallbackHint" xml:space="preserve"><value>Der Reranker {0} wurde diesmal nicht verwendet ({1}); die Ergebnisse behalten die fusionierte Reihenfolge.</value></data>
+  <data name="SearchRerankReasonTimeout" xml:space="preserve"><value>er hat nicht rechtzeitig geantwortet</value></data>
+  <data name="SearchRerankReasonRefused" xml:space="preserve"><value>seine Lizenz ist nicht verwendbar</value></data>
+  <data name="SearchRerankReasonInvalid" xml:space="preserve"><value>seine Antwort war ungültig</value></data>
+  <data name="SearchRerankReasonFailed" xml:space="preserve"><value>er ist fehlgeschlagen</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>Plugin-Katalog</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>Katalog abrufen</value></data>
   <data name="PluginCatalogEnable" xml:space="preserve"><value>Plugin-Katalog verwenden</value></data>

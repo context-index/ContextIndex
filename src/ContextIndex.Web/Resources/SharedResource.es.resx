@@ -2882,6 +2882,30 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Partición de monorrepositorios</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Mapa de funcionalidades del proyecto</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Informe de ahorro</value></data>
+  <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Reordenador de búsqueda</value></data>
+  <data name="RerankTitle" xml:space="preserve"><value>Reordenación de la búsqueda</value></data>
+  <data name="RerankHint" xml:space="preserve"><value>Un plugin de reordenación reordena los primeros resultados de búsqueda después de la clasificación fusionada, por ejemplo con un modelo cross-encoder.</value></data>
+  <data name="RerankNoPlugins" xml:space="preserve"><value>Ningún plugin activo ofrece un reordenador. Los resultados de búsqueda mantienen el orden fusionado.</value></data>
+  <data name="RerankReranker" xml:space="preserve"><value>Reordenador</value></data>
+  <data name="RerankRerankerHint" xml:space="preserve"><value>Se usa en cada proyecto sin elección propia. La elección se aplica de inmediato; el top-k y el límite de tiempo se aplican al guardar.</value></data>
+  <data name="RerankNone" xml:space="preserve"><value>Ninguno (orden fusionado)</value></data>
+  <data name="RerankTopK" xml:space="preserve"><value>Resultados que reordenar (top-k)</value></data>
+  <data name="RerankTopKHint" xml:space="preserve"><value>Los primeros resultados que reordena el reordenador (2-200); los resultados siguientes mantienen el orden fusionado.</value></data>
+  <data name="RerankTimeLimit" xml:space="preserve"><value>Límite de tiempo</value></data>
+  <data name="RerankTimeLimitHint" xml:space="preserve"><value>Si el reordenador tarda más (50-30000 ms), la búsqueda responde en el orden fusionado.</value></data>
+  <data name="RerankProjectOverride" xml:space="preserve"><value>Por proyecto</value></data>
+  <data name="RerankProjectOverrideHint" xml:space="preserve"><value>Un proyecto puede usar otro reordenador. Una búsqueda en varios proyectos solo se reordena cuando todos usan el mismo reordenador.</value></data>
+  <data name="RerankProjectReranker" xml:space="preserve"><value>Reordenador de este proyecto</value></data>
+  <data name="RerankSameAsAll" xml:space="preserve"><value>Igual que todos los proyectos ({0})</value></data>
+  <data name="RerankExplain" xml:space="preserve"><value>Si el reordenador es demasiado lento, falla o da una respuesta no válida, la búsqueda mantiene en silencio el orden fusionado y el registro de auditoría anota la alternativa (como mucho una vez por hora). El reordenador usa los límites de CPU y GPU del embedding y la prioridad en segundo plano (Límites de recursos).</value></data>
+  <data name="SearchReranked" xml:space="preserve"><value>Reordenado</value></data>
+  <data name="SearchRerankedHint" xml:space="preserve"><value>{0} reordenó los {1} primeros resultados en {2} ms.</value></data>
+  <data name="SearchRerankFallback" xml:space="preserve"><value>Orden fusionado</value></data>
+  <data name="SearchRerankFallbackHint" xml:space="preserve"><value>El reordenador {0} no se usó esta vez ({1}); los resultados mantienen el orden fusionado.</value></data>
+  <data name="SearchRerankReasonTimeout" xml:space="preserve"><value>no respondió a tiempo</value></data>
+  <data name="SearchRerankReasonRefused" xml:space="preserve"><value>su licencia no es utilizable</value></data>
+  <data name="SearchRerankReasonInvalid" xml:space="preserve"><value>su respuesta no era válida</value></data>
+  <data name="SearchRerankReasonFailed" xml:space="preserve"><value>falló</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>Catálogo de plugins</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>Consultar el catálogo</value></data>
   <data name="PluginCatalogEnable" xml:space="preserve"><value>Usar el catálogo de plugins</value></data>

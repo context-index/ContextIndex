@@ -25,6 +25,8 @@ public static class ExtensionPointServices
         services.AddSingleton<VectorSearchDispatcher>();
         services.AddSingleton<IVectorSearchDispatcher>(sp => sp.GetRequiredService<VectorSearchDispatcher>());
         services.AddSingleton<IDomainEventHandler<IndexRunCompleted>>(sp => sp.GetRequiredService<VectorSearchDispatcher>());
+        services.AddSingleton<SearchRerankDispatcher>();
+        services.AddSingleton<ISearchRerankDispatcher>(sp => sp.GetRequiredService<SearchRerankDispatcher>());
         services.AddSingleton<ExecutionProviderHost>();
         services.AddSingleton<BrandingService>();
         services.AddSingleton<IndexRunAnalytics>();

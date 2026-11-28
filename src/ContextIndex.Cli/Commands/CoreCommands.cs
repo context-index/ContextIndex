@@ -197,7 +197,8 @@ public static class CoreCommands
                 ("includeLinked", c.Has("include-linked") ? true : null), ("page", c.IntValue("page")), ("pageSize", limit)));
             if (c.Json) { c.PrintNode(result); return 0; }
             foreach (var warning in result?["warnings"]?.AsArray() ?? []) c.Error.WriteLine("warning: " + warning);
-            c.Line($"{result?["totalResults"]} result(s), mode {result?["modeUsed"]}, {result?["elapsedMs"]} ms");
+            c.Line($"{result?["totalResults"]} result(s), mode {result?["modeUsed"]}, {result?["elapsedMs"]} ms" +
+                   RerankSummary(result?["reranking"]?["status"]?.GetValue<string>(), result?["reranking"]?["name"]?.GetValue<string>(), result?["reranking"]?["reason"]?.GetValue<string>()));
             foreach (var r in result?["results"]?.AsArray() ?? [])
             {
                 c.Line($"\n[{r?["score"]?.GetValue<double>():0.000}] {r?["projectId"]}:{r?["source"]}/{r?["path"]}:{r?["excerptStartLine"]}-{r?["excerptEndLine"]}  ({r?["matchedBy"]}) {r?["title"]}");
@@ -214,7 +215,8 @@ public static class CoreCommands
         }, CancellationToken.None);
         if (c.Json) { c.Print(local); return 0; }
         foreach (var warning in local.Warnings) c.Error.WriteLine("warning: " + warning);
-        c.Line($"{local.TotalResults} result(s), mode {local.ModeUsed}, {local.ElapsedMs} ms");
+        c.Line($"{local.TotalResults} result(s), mode {local.ModeUsed}, {local.ElapsedMs} ms" +
+               RerankSummary(local.Reranking?.Status, local.Reranking?.Name, local.Reranking?.Reason));
         foreach (var r in local.Results)
         {
             c.Line($"\n[{r.Score:0.000}] {r.ProjectId}:{r.Source}/{r.Path}:{r.ExcerptStartLine}-{r.ExcerptEndLine}  ({r.MatchedBy}) {r.Title}");
@@ -222,6 +224,14 @@ public static class CoreCommands
         }
         return 0;
     }
+
+    /// <summary>", reranked by X" / ", fused order (reranker X: timeout)" for the summary line of a search; empty without a reranker.</summary>
+    internal static string RerankSummary(string? status, string? name, string? reason) => status switch
+    {
+        Core.Extensions.SearchRerankStatuses.Applied => $", reranked by {name}",
+        Core.Extensions.SearchRerankStatuses.Fallback => $", fused order (reranker {name}: {reason})",
+        _ => "",
+    };
 
     private static async Task<int> SetupAdminAsync(CliContext c)
     {
