@@ -3500,6 +3500,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>Shared memory</value></data>
   <data name="MonPower" xml:space="preserve"><value>Power</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperature and power appear where the driver reports them: the temperature as in Task Manager, the power only with the vendor's driver library (NVIDIA: installed with the driver).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (Windows Subsystem for Linux): these are the GPUs of Windows, reached through the Windows graphics driver (/dev/dxg).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Sensors the operating system exposes without administrator rights, plus GPU temperatures.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Hottest sensor</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>No temperature sensors</value></data>
@@ -6582,6 +6583,9 @@
   <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Its project no longer exists (the deletion was interrupted).</value></data>
   <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Its project no longer exists and the file is already gone; only the record is closed.</value></data>
   <data name="OrphanFileWithoutRow" xml:space="preserve"><value>A file of this installation that no project uses.</value></data>
+  <data name="OrphanDeletionPending" xml:space="preserve"><value>Deleted at the next start</value></data>
+  <data name="OrphanDeletionPendingHint" xml:space="preserve"><value>A file was still in use when it was removed. It is marked and deleted the next time the server starts.</value></data>
+  <data name="OrphansRemoveScheduled" xml:space="preserve"><value>Removed: {0}. Still in use, deleted at the next start of the server: {1} ({2}).</value></data>
   <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>A PostgreSQL database of this installation that no project uses.</value></data>
   <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Leftover project databases need a cleanup</value></data>
   <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Leftover project databases need a cleanup</value></data>
@@ -6595,6 +6599,7 @@
   <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Type REMOVE to confirm.</value></data>
   <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Select at least one entry to remove.</value></data>
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' is not a leftover database of this installation (any more). Refresh the list.</value></data>
+  <data name="Svc_StorageCleanupScheduled" xml:space="preserve"><value>Still in use: marked for deletion, it is deleted at the next start of the server.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>The PostgreSQL server could not be checked for leftover project databases; see the server log.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Some PostgreSQL project databases could not be checked; see the server log.</value></data>
   <data name="ResLimTitle" xml:space="preserve"><value>Resource limits</value></data>

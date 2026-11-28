@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-338 screenshots, 3060 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `d270bc64`.
+340 screenshots, 3078 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `88fc47c9`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2367 |
-| missing | 693 |
+| missing | 711 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -45,7 +45,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `api-analytics/charts` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/9 | user-guide/api-analytics.mdx |
-| `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 52 | 324 | admin | 0/9 | user-guide/api-analytics.mdx |
+| `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 52 | 325 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage | 28 | 150 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/groups` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/page` | page | `/monitoring/api?range=1h` | ApiAnalyticsPage | 72 | 509 | admin | 0/9 | user-guide/api-analytics.mdx |
@@ -118,9 +118,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `database-connections/checks` | detail | `/admin/database-connections` | ConnectorChecks | 16 | 96 | admin | 0/9 | administration/database-connections.mdx |
-| `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 292 | admin | 0/9 | administration/database-connections.mdx |
-| `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 74 | 610 | admin | 0/9 | administration/database-connections.mdx |
-| `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 292 | admin | 0/9 | administration/database-connections.mdx |
+| `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 | administration/database-connections.mdx |
+| `database-connections/orphan-pending` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 |  |
+| `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 74 | 613 | admin | 0/9 | administration/database-connections.mdx |
+| `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 | administration/database-connections.mdx |
 | `database-connections/usage` | detail | `/admin/database-connections` | DatabaseConnectionUsage | 16 | 80 | admin | 0/9 | administration/database-connections.mdx |
 
 ### deployment
@@ -470,7 +471,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `search-quality/kpis` | detail | `/monitoring/search` | SearchQualityPage | 31 | 158 | admin | 0/9 | user-guide/search-quality.mdx |
-| `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 93 | 712 | admin | 0/9 | user-guide/search-quality.mdx |
+| `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 93 | 713 | admin | 0/9 | user-guide/search-quality.mdx |
 | `search-quality/reference` | detail | `/monitoring/search` | SearchQualityPage | 31 | 158 | admin | 0/9 | user-guide/search-quality.mdx |
 
 ### settings
@@ -548,10 +549,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `system-monitor/cpu` | detail | `/monitoring/system` | CpuPanel | 9 | 71 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/disks` | detail | `/monitoring/system` | DisksPanel | 18 | 88 | admin | 0/9 | user-guide/system-monitor.mdx |
-| `system-monitor/gpu` | detail | `/monitoring/system` | GpuPanel | 14 | 74 | admin | 0/9 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu` | detail | `/monitoring/system` | GpuPanel | 14 | 75 | admin | 0/9 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu-wsl2` | detail | `/monitoring/system` | GpuPanel | 14 | 75 | admin | 0/9 |  |
 | `system-monitor/memory` | detail | `/monitoring/system` | MemoryPanel | 10 | 56 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/network` | detail | `/monitoring/system` | NetworkPanel | 17 | 60 | admin | 0/9 | user-guide/system-monitor.mdx |
-| `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 90 | 649 | admin | 0/9 | user-guide/system-monitor.mdx |
+| `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 90 | 650 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/process` | detail | `/monitoring/system` | ProcessPanel | 7 | 53 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/sensors` | detail | `/monitoring/system` | SensorsPanel | 16 | 54 | admin | 0/9 | user-guide/system-monitor.mdx |
 
@@ -631,7 +633,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | CpuPanel | `system-monitor/cpu` |
 | DarkModePluginDialog | `interface/dark-mode-dialog`, `interface/dark-mode-dialog-installed`, `interface/dark-mode-dialog-not-approved` |
 | DatabaseConnectionUsage | `database-connections/usage` |
-| DatabaseConnectionsPage | `database-connections/form`, `database-connections/page`, `database-connections/project-databases` |
+| DatabaseConnectionsPage | `database-connections/form`, `database-connections/orphan-pending`, `database-connections/page`, `database-connections/project-databases` |
 | DatabasePage | `database/page`, `database/postgres-selected` |
 | DevelopersPage | `developers/http-api`, `developers/local`, `developers/page`, `developers/remote` |
 | DiagnosticsPage | `deployment/central-policy`, `deployment/central-system`, `diagnostics/page` |
@@ -643,7 +645,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | FileLimitsPanel | `projects/file-limits` |
 | FolderEditor | `projects/folder` |
 | GpuAccelerationStatus | `ai-models/gpu-panel`, `troubleshooting/gpu-off` |
-| GpuPanel | `system-monitor/gpu` |
+| GpuPanel | `system-monitor/gpu`, `system-monitor/gpu-wsl2` |
 | GraphCanvas | `graph/canvas-toolbar` |
 | GraphExplorerPage | `graph/architecture`, `graph/cross-project`, `graph/files`, `graph/knowledge`, `graph/landing`, `graph/table` |
 | GraphExplorerView | `graph/evidence`, `graph/mermaid`, `graph/toolbar` |
@@ -749,42 +751,42 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 338 |
-| Routes | 338 |
-| Icon | 336 |
-| Button | 317 |
-| FrameSweep | 317 |
-| Badge | 292 |
-| Callout | 292 |
-| Section | 251 |
-| ErrorState | 244 |
-| Skeleton | 231 |
-| LogoProgress | 228 |
-| BrandWordmark | 224 |
-| Orbit | 224 |
-| StatusChip | 224 |
-| Checkbox | 219 |
-| BrandedPageTitle | 215 |
-| CopyButton | 205 |
-| PageHeader | 188 |
+| App | 340 |
+| Routes | 340 |
+| Icon | 338 |
+| Button | 318 |
+| FrameSweep | 318 |
+| Badge | 294 |
+| Callout | 293 |
+| Section | 253 |
+| ErrorState | 245 |
+| Skeleton | 232 |
+| LogoProgress | 229 |
+| BrandWordmark | 225 |
+| Orbit | 225 |
+| StatusChip | 225 |
+| Checkbox | 220 |
+| BrandedPageTitle | 216 |
+| CopyButton | 206 |
+| PageHeader | 189 |
 | Dialog | 185 |
-| EmptyState | 182 |
-| Pagination | 179 |
-| TextField | 178 |
-| CodeBlock | 176 |
-| DataTable | 174 |
-| SortHeader | 174 |
+| EmptyState | 183 |
+| Pagination | 180 |
+| TextField | 179 |
+| CodeBlock | 177 |
+| DataTable | 175 |
+| SortHeader | 175 |
 | Card | 173 |
-| Select | 166 |
-| SelectOption | 166 |
+| Select | 167 |
+| SelectOption | 167 |
 | IndexScan | 153 |
 | Menu | 145 |
 | MenuItem | 145 |
 | Kbd | 121 |
-| RadioCards | 118 |
+| RadioCards | 119 |
 | BrandMark | 113 |
 | Drawer | 110 |
-| NumberField | 108 |
+| NumberField | 109 |
 | LanguageSwitch | 98 |
 | PluginSettingField | 98 |
 | MadeInSwitzerland | 97 |
@@ -814,28 +816,28 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ToastHost | 87 |
 | TopBar | 87 |
 | WhatsNewNotice | 87 |
-| TabBar | 85 |
-| TabPanel | 85 |
-| Tabs | 85 |
-| SegmentedControl | 83 |
-| ErrorSummary | 70 |
-| StatTile | 68 |
-| ProgressBar | 60 |
+| TabBar | 86 |
+| TabPanel | 86 |
+| Tabs | 86 |
+| SegmentedControl | 84 |
+| ErrorSummary | 71 |
+| StatTile | 69 |
+| ProgressBar | 61 |
 | FilterChip | 57 |
 | RowAction | 53 |
 | RowActions | 53 |
 | SearchField | 52 |
-| LineChart | 45 |
+| LineChart | 46 |
 | Breathe | 42 |
-| PgvectorSetupGuide | 37 |
-| ConnectorChecks | 35 |
+| PgvectorSetupGuide | 38 |
+| ConnectorChecks | 36 |
 | Truncated | 35 |
 | UsageStatisticsExplanation | 33 |
 | RunStatusChip | 31 |
 | Tooltip | 30 |
 | Disclosure | 29 |
 | InfoHint | 29 |
-| StorageBadge | 28 |
+| StorageBadge | 29 |
 | TimeRangePicker | 28 |
 | BarList | 27 |
 | Assemble | 26 |
@@ -954,8 +956,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `api-analytics/page` | all | outdated | changed: code, style, text, data, capture |
 | `api-analytics/totals` | all | outdated | changed: code, style, data, capture |
 | `api-docs/page` | all | outdated | changed: code, style, data, capture |
-| `audit/failures` | all | outdated | changed: code, style, text, data |
-| `audit/page` | all | outdated | changed: code, style, text, data |
+| `audit/failures` | all | outdated | changed: code, style, text, data, capture |
+| `audit/page` | all | outdated | changed: code, style, text, data, capture |
 | `chat-analytics/by-model` | all | outdated | changed: code, style, data, capture |
 | `chat-analytics/by-user` | all | outdated | changed: code, style, text, data, capture |
 | `chat-analytics/page` | all | outdated | changed: code, style, text, data, capture |
@@ -983,22 +985,23 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/welcome` | all | outdated | changed: code, style, text, data, capture |
 | `dark-mode/overview` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
 | `dark-mode/theme-switch` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
-| `database-connections/checks` | all | outdated | changed: code, style, text, data |
-| `database-connections/form` | all | outdated | changed: code, style, text, data |
-| `database-connections/page` | all | outdated | changed: code, style, text, data |
-| `database-connections/project-databases` | all | outdated | changed: code, style, text, data |
-| `database-connections/usage` | all | outdated | changed: code, style, data |
-| `database/page` | all | outdated | changed: code, style, text, data |
-| `database/postgres-selected` | all | outdated | changed: code, style, text, data |
-| `deployment/central-brand` | all | outdated | changed: code, style, text, data |
-| `deployment/central-policy` | all | outdated | changed: code, style, text, data |
-| `deployment/central-system` | all | outdated | changed: code, style, text, data |
+| `database-connections/checks` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/form` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/orphan-pending` | all | missing | not generated yet |
+| `database-connections/page` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/project-databases` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/usage` | all | outdated | changed: code, style, data, capture |
+| `database/page` | all | outdated | changed: code, style, text, data, capture |
+| `database/postgres-selected` | all | outdated | changed: code, style, text, data, capture |
+| `deployment/central-brand` | all | outdated | changed: code, style, text, data, capture |
+| `deployment/central-policy` | all | outdated | changed: code, style, text, data, capture |
+| `deployment/central-system` | all | outdated | changed: code, style, text, data, capture |
 | `developers/credentials` | all | outdated | changed: code, style, text, data, capture |
 | `developers/http-api` | all | outdated | changed: code, style, text, data, capture |
 | `developers/local` | all | outdated | changed: code, style, text, data, capture |
 | `developers/page` | all | outdated | changed: code, style, text, data, capture |
 | `developers/remote` | all | outdated | changed: code, style, text, data, capture |
-| `diagnostics/page` | all | outdated | changed: code, style, text, data |
+| `diagnostics/page` | all | outdated | changed: code, style, text, data, capture |
 | `embeddings/catalog-compatibility` | all | outdated | changed: code, style, text, data, capture |
 | `embeddings/change-model` | all | outdated | changed: code, style, data, capture |
 | `embeddings/downloading` | all | outdated | changed: code, style, text, data, capture |
@@ -1069,10 +1072,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `mcp-analytics/tools` | all | outdated | changed: code, style, data, capture |
 | `mcp-analytics/totals` | all | outdated | changed: code, style, data, capture |
 | `model-performance/page` | all | outdated | changed: code, style, text, data, capture |
-| `monitoring-settings/maintenance` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/page` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/retention` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/thresholds` | all | outdated | changed: code, style, text, data |
+| `monitoring-settings/maintenance` | all | outdated | changed: code, style, text, data, capture |
+| `monitoring-settings/page` | all | outdated | changed: code, style, text, data, capture |
+| `monitoring-settings/retention` | all | outdated | changed: code, style, text, data, capture |
+| `monitoring-settings/thresholds` | all | outdated | changed: code, style, text, data, capture |
 | `my-notifications/matrix` | all | outdated | changed: code, style, text, data, capture |
 | `my-notifications/page` | all | outdated | changed: code, style, text, data, capture |
 | `my-notifications/quiet-hours` | all | outdated | changed: code, style, data, capture |
@@ -1081,16 +1084,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `my-usage/page` | all | outdated | changed: code, style, text, data, capture |
 | `my-usage/range` | all | outdated | changed: code, style, text, data, capture |
 | `my-usage/tokens` | all | missing | not generated yet |
-| `notifications/channel-rules` | all | outdated | changed: code, style, text, data |
-| `notifications/delivery` | all | outdated | changed: code, style, text, data |
-| `notifications/email` | all | outdated | changed: code, style, text, data |
+| `notifications/channel-rules` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/delivery` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/email` | all | outdated | changed: code, style, text, data, capture |
 | `notifications/email-layout` | all | outdated | changed: code, style, data, capture |
-| `notifications/log` | all | outdated | changed: code, style, text, data |
-| `notifications/page` | all | outdated | changed: code, style, text, data |
-| `notifications/telegram` | all | outdated | changed: code, style, text, data |
-| `notifications/types` | all | outdated | changed: code, style, text, data |
-| `notifications/webhook-editor` | all | outdated | changed: code, style, text, data |
-| `notifications/webhooks` | all | outdated | changed: code, style, text, data |
+| `notifications/log` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/page` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/telegram` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/types` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/webhook-editor` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/webhooks` | all | outdated | changed: code, style, text, data, capture |
 | `oauth-clients/connection` | all | outdated | changed: code, style, text, data, capture |
 | `oauth-clients/consent` | all | outdated | changed: code, style, text, data, capture |
 | `oauth-clients/consent-dynamic` | all | outdated | changed: code, style, text, data, capture |
@@ -1232,11 +1235,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `sign-in/sign-in-link-confirm` | all | missing | not generated yet |
 | `sign-in/two-factor` | all | outdated | changed: code, style, text, data, capture |
 | `sign-in/two-factor-setup` | all | outdated | changed: code, style, text, data, capture |
-| `sso/login` | all | outdated | changed: code, style, text, data |
+| `sso/login` | all | outdated | changed: code, style, text, data, capture |
 | `support/page` | all | outdated | changed: code, style, text, data, capture |
 | `system-monitor/cpu` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/disks` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/gpu` | all | outdated | changed: code, style, text, data, capture |
+| `system-monitor/gpu-wsl2` | all | missing | not generated yet |
 | `system-monitor/memory` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/network` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/page` | all | outdated | changed: code, style, text, data, capture |
@@ -1264,9 +1268,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `usage-statistics/plugin-meters` | all | missing | not generated yet |
 | `usage-statistics/settings` | all | outdated | changed: code, style, text, data, capture |
 | `usage-statistics/status` | all | outdated | changed: code, style, text, data, capture |
-| `users/accounts` | all | outdated | changed: code, style, data |
-| `users/edit-user` | all | outdated | changed: code, style, text, data |
-| `users/new-user` | all | outdated | changed: code, style, text, data |
-| `users/page` | all | outdated | changed: code, style, text, data |
-| `users/permissions` | all | outdated | changed: code, style, text, data |
+| `users/accounts` | all | outdated | changed: code, style, data, capture |
+| `users/edit-user` | all | outdated | changed: code, style, text, data, capture |
+| `users/new-user` | all | outdated | changed: code, style, text, data, capture |
+| `users/page` | all | outdated | changed: code, style, text, data, capture |
+| `users/permissions` | all | outdated | changed: code, style, text, data, capture |
 | `users/sign-in-methods` | all | outdated | changed: code, style, text, data, capture |

@@ -19,6 +19,11 @@ internal sealed class GpuSources
     public Func<List<WindowsGpu.Adapter>?>? WindowsCounters { get; init; }
     public INvidiaLibrary? Nvidia { get; init; }
     public LinuxGpus? Linux { get; init; }
+    /// <summary>
+    /// Linux: the environment and the NVIDIA GPUs found without the DRM inventory (<see cref="LinuxGpuEnvironment"/>); the argument asks for
+    /// nvidia-smi too. Null: not read.
+    /// </summary>
+    public Func<bool, LinuxGpuReport>? LinuxEnvironment { get; init; }
     public IMacAccelerators? Mac { get; init; }
 }
 
@@ -31,7 +36,9 @@ internal sealed class GpuSources
 /// sizes); the GPU performance counters Task Manager reads give utilization (busiest engine per adapter LUID, per engine type) and
 /// dedicated / shared memory in use; the kernel adapter data the temperature; NVML adds power (and temperature where the kernel
 /// reports none) to NVIDIA GPUs, matched by PCI address, else by name, so a GPU is never listed twice.</item>
-/// <item>Linux: <see cref="LinuxGpus"/> (DRM cards, accel NPUs, fdinfo engine times) plus NVML for NVIDIA, matched by PCI address.</item>
+/// <item>Linux: <see cref="LinuxGpus"/> (DRM cards, accel NPUs, fdinfo engine times) plus NVML for NVIDIA, matched by PCI address. When
+/// neither lists an NVIDIA GPU (WSL 2 has no <c>/sys/class/drm</c>; a container or an image without NVML), the NVIDIA GPUs of
+/// <see cref="LinuxGpuEnvironment"/> (nvidia-smi, the kernel driver's procfs, WSL 2's driver library) are listed without utilization.</item>
 /// <item>macOS: the IOAccelerator statistics of IOKit (<see cref="MacGpus"/>).</item>
 /// </list>
 /// </summary>
@@ -43,6 +50,10 @@ internal sealed class GpuCollector(SystemMonitorOptions options, GpuSources sour
     private readonly Dictionary<string, (WindowsAdapterInfo? Adapter, DateTime At)> byLuid = new(StringComparer.Ordinal);
     private (IReadOnlyList<NvidiaDevice> Devices, DateTime At) nvidia = ([], DateTime.MinValue);
     private (Dictionary<string, double?> Values, DateTime At) temperatures = (new(StringComparer.Ordinal), DateTime.MinValue);
+    private (LinuxGpuReport Report, bool WithSmi, DateTime At)? linuxReport;
+
+    /// <summary>Linux: where the process runs (<see cref="GpuEnvironments"/>) after the first sample; null elsewhere.</summary>
+    public string? Environment { get; private set; }
 
     public (IReadOnlyList<GpuMetrics> Gpus, string Status) Sample(long timestamp)
     {
@@ -164,8 +175,26 @@ internal sealed class GpuCollector(SystemMonitorOptions options, GpuSources sour
     {
         var sysfs = sources.Linux is { } linux ? Safe(() => linux.Read(timestamp)) ?? [] : [];
         var list = MergeNvidia(sysfs.ToList(), Nvidia(windows: false), windows: false);
+        if (sources.LinuxEnvironment is { } read)
+        {
+            // nvidia-smi starts a process: asked at most once a minute, and only while nothing else lists an NVIDIA GPU.
+            var needSmi = list.All(g => g.Vendor != GpuVendorCodes.Nvidia);
+            if (linuxReport is not { } cached || DateTime.UtcNow - cached.At >= InventoryRefresh || (needSmi && !cached.WithSmi))
+                linuxReport = (Safe(() => read(needSmi)) ?? LinuxGpuReport.None, needSmi, DateTime.UtcNow);
+            var report = linuxReport.Value.Report;
+            Environment = report.Environment;
+            if (needSmi) list.AddRange(report.Nvidia.Select(FromReport));
+        }
         return (list, "available");
     }
+
+    /// <summary>An NVIDIA GPU of <see cref="LinuxGpuEnvironment"/>: listed with its size, without figures (they would be a minute old).</summary>
+    internal static GpuMetrics FromReport(LinuxNvidiaGpu gpu) => new()
+    {
+        Id = gpu.PciAddress is { } pci ? "pci:" + pci : gpu.Uuid is { } uuid ? "uuid:" + uuid : "nvidia:" + gpu.Index.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        Name = gpu.Name, Source = gpu.Source, Kind = GpuKinds.Gpu, DeviceType = GpuDeviceTypes.Discrete, Vendor = GpuVendorCodes.Nvidia, VendorId = 0x10DE,
+        DriverVersion = gpu.DriverVersion, HasUtilization = false, MemoryTotalBytes = gpu.MemoryTotalBytes, Uuid = gpu.Uuid, PciAddress = gpu.PciAddress,
+    };
 
     // ---------------------------------------------------------------- NVIDIA
 

@@ -3441,6 +3441,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>Memoria condivisa</value></data>
   <data name="MonPower" xml:space="preserve"><value>Potenza</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperatura e potenza compaiono dove il driver le fornisce: la temperatura come in Gestione attività, la potenza solo con la libreria del driver del produttore (NVIDIA: installata con il driver).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (Sottosistema Windows per Linux): queste sono le GPU di Windows, raggiunte tramite il driver grafico di Windows (/dev/dxg).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Sensori che il sistema operativo espone senza diritti di amministratore, più le temperature delle GPU.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Sensore più caldo</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>Nessun sensore di temperatura</value></data>
@@ -6512,6 +6513,9 @@
   <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Il progetto non esiste più (l'eliminazione è stata interrotta).</value></data>
   <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Il progetto non esiste più e il file non c'è già più; viene chiuso solo il record.</value></data>
   <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Un file di questa installazione non usato da alcun progetto.</value></data>
+  <data name="OrphanDeletionPending" xml:space="preserve"><value>Eliminato al prossimo avvio</value></data>
+  <data name="OrphanDeletionPendingHint" xml:space="preserve"><value>Un file era ancora in uso al momento della rimozione. È contrassegnato e verrà eliminato al prossimo avvio del server.</value></data>
+  <data name="OrphansRemoveScheduled" xml:space="preserve"><value>Rimossi: {0}. Ancora in uso, eliminati al prossimo avvio del server: {1} ({2}).</value></data>
   <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Un database PostgreSQL di questa installazione non usato da alcun progetto.</value></data>
   <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Database di progetto orfani da pulire</value></data>
   <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Database di progetto orfani da pulire</value></data>
@@ -6525,6 +6529,7 @@
   <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Digitare REMOVE per confermare.</value></data>
   <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Selezionare almeno una voce da rimuovere.</value></data>
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' non è (più) un database orfano di questa installazione. Aggiornare l'elenco.</value></data>
+  <data name="Svc_StorageCleanupScheduled" xml:space="preserve"><value>Ancora in uso: contrassegnato per l'eliminazione, verrà eliminato al prossimo avvio del server.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>Non è stato possibile controllare il server PostgreSQL alla ricerca di database di progetto orfani; vedere il log del server.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Non è stato possibile controllare alcuni database di progetto PostgreSQL; vedere il log del server.</value></data>
   <data name="ResLimTitle" xml:space="preserve"><value>Limiti delle risorse</value></data>

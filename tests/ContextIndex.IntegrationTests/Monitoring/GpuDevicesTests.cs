@@ -410,7 +410,7 @@ public sealed class GpuDevicesTests : IDisposable
     [Fact]
     public void Usage_counts_each_device_class_once_per_process_with_allow_listed_keys()
     {
-        Assert.Equal(36, GpuUsage.Names.Count());
+        Assert.Equal(42, GpuUsage.Names.Count());
         Assert.All(GpuUsage.Names, name => Assert.True(ContextIndex.Core.Usage.FeatureUsageKeys.IsAllowed("feature:" + name), name));
         var counters = new ContextIndex.Core.Usage.FeatureUsageCounters { Enabled = true };
         var counted = new HashSet<string>(StringComparer.Ordinal);

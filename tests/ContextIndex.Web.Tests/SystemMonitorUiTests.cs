@@ -269,6 +269,36 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void GpuPanel_says_when_the_GPUs_are_those_of_Windows_in_WSL_2_also_in_arabic()
+    {
+        var view = View();
+        Assert.Empty(All(context.Render<GpuPanel>(p => p.Add(c => c.View, view)), "[data-testid=gpu-environment]"));
+        var native = new MonitorView { Current = view.Current with { Platform = "linux", GpuEnvironment = GpuEnvironments.Native }, Live = view.Live };
+        Assert.Empty(All(context.Render<GpuPanel>(p => p.Add(c => c.View, native)), "[data-testid=gpu-environment]"));
+
+        // WSL 2: the note under the GPU cards (the NVIDIA GPU that only nvidia-smi listed, without utilization), and also without any GPU.
+        var wslGpu = new GpuMetrics
+        {
+            Id = "pci:0000:01:00.0", Name = "NVIDIA GeForce RTX 5080 Laptop GPU", Source = "nvidia-smi", DeviceType = GpuDeviceTypes.Discrete, Vendor = GpuVendorCodes.Nvidia,
+            VendorId = 0x10DE, DriverVersion = "591.84", HasUtilization = false, MemoryTotalBytes = 16303L << 20, PciAddress = "0000:01:00.0",
+        };
+        var wsl = new MonitorView { Current = view.Current with { Platform = "linux", GpuEnvironment = GpuEnvironments.Wsl2, Gpus = [wslGpu] }, Live = view.Live };
+        var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, wsl));
+        var note = One(cut, "[data-testid=gpu-environment]");
+        Assert.Equal("monitoring.system.gpu.environment", note.GetAttribute("data-ui-id"));
+        Assert.Contains("WSL 2 (Windows Subsystem for Linux)", note.TextContent, StringComparison.Ordinal);
+        Assert.Contains("/dev/dxg", note.TextContent, StringComparison.Ordinal);
+        Assert.Contains("NVIDIA GeForce RTX 5080 Laptop GPU", One(cut, "[data-testid=gpu-card]").TextContent, StringComparison.Ordinal);
+        var empty = context.Render<GpuPanel>(p => p.Add(c => c.View, new MonitorView { Current = wsl.Current with { Gpus = [], GpuStatus = "available" } }));
+        Assert.Single(All(empty, "[data-testid=gpu-environment]"));
+
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        var arabic = One(context.Render<GpuPanel>(p => p.Add(c => c.View, wsl)), "[data-testid=gpu-environment]").TextContent;
+        Assert.Contains("نظام Windows الفرعي لـ Linux", arabic, StringComparison.Ordinal);
+        Assert.Contains("/dev/dxg", arabic, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void GpuPanel_lists_every_vendor_with_kind_vendor_driver_and_devices_without_utilization()
     {
         var cut = context.Render<GpuPanel>(p => p.Add(c => c.View, View()));

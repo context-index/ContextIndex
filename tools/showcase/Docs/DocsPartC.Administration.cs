@@ -521,6 +521,11 @@ public sealed partial class DocsPartC
         else
             log("    no saved PostgreSQL connection: database-connections/checks is not captured");
         await DetailAsync(page, variant, "database-connections/project-databases", "[data-testid=project-databases]");
+        // A leftover file this process could not delete yet (another handle held open): staged only on a demo instance that has one.
+        if (await page.Locator("[data-testid=storage-cleanup-pending]").CountAsync() > 0)
+            await DetailAsync(page, variant, "database-connections/orphan-pending", "[data-testid=storage-cleanup-pending]", pad: PanelPad);
+        else
+            log("    no leftover file still in use: database-connections/orphan-pending is not captured");
         await DetailAsync(page, variant, "database-connections/usage", "[data-testid=connection-usage]", new Regions
         {
             { "sqlite", "[data-testid=sqlite-connections] dl" },

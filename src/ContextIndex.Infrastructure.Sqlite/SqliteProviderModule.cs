@@ -42,6 +42,8 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
             ? null : Path.GetFullPath(source);
     }
 
+    public void ReleasePooledConnections() => SqliteConnection.ClearAllPools();
+
     public Task<IAsyncDisposable> AcquireSchemaLockAsync(string connectionString, TimeSpan timeout, CancellationToken cancellationToken)
     {
         var file = DatabaseFile(connectionString);

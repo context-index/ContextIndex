@@ -279,28 +279,30 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
     }
 
     /// <summary>Removes a database created by ContextIndex (SQLite file or PostgreSQL database). Returns false when it could not be removed.</summary>
-    internal static async Task<bool> DropAsync(ProjectDatabase row, KnowledgeStorePool pool, ProjectDatabaseLocator locator, ILogger logger, bool throwOnError = false)
+    internal static async Task<bool> DropAsync(ProjectDatabase row, KnowledgeStorePool pool, ProjectDatabaseLocator locator, ILogger logger, bool throwOnError = false) =>
+        await DropAsync(row, pool, locator, logger, null, throwOnError) is not null;
+
+    /// <summary>
+    /// Removes a database created by ContextIndex. A SQLite file is deleted after this process released its handles (with retries); with
+    /// <paramref name="schedule"/> a file still in use is marked and deleted at the next start (<see cref="DatabaseRemovalOutcome.Scheduled"/>).
+    /// Returns null when it could not be removed (and <paramref name="throwOnError"/> is false).
+    /// </summary>
+    internal static async Task<DatabaseRemovalOutcome?> DropAsync(ProjectDatabase row, KnowledgeStorePool pool, ProjectDatabaseLocator locator, ILogger logger,
+        SqliteDeletionRequest? schedule, bool throwOnError)
     {
         try
         {
             await pool.CloseAsync(row.Id);
             if (row.Provider == StorageProviderKind.Sqlite)
-            {
-                var file = locator.SqliteFile(row);
-                ProjectStorageProvisioner.TryDeleteSqlite(file);
-                if (File.Exists(file)) throw new IOException("The database file is in use.");
-            }
-            else
-            {
-                var (connector, driver) = await locator.ConnectorAsync(row, CancellationToken.None);
-                await driver.DropDatabaseAsync(connector, row.Location, CancellationToken.None);
-            }
-            return true;
+                return await SqliteDatabaseFiles.RemoveAsync(locator.SqliteFile(row), pool, locator, logger, schedule);
+            var (connector, driver) = await locator.ConnectorAsync(row, CancellationToken.None);
+            await driver.DropDatabaseAsync(connector, row.Location, CancellationToken.None);
+            return DatabaseRemovalOutcome.Removed;
         }
         catch (Exception ex) when (!throwOnError)
         {
             logger.LogWarning(ex, "Removing the database {Location} of {Project} failed", row.Location, row.ProjectId);
-            return false;
+            return null;
         }
     }
 
