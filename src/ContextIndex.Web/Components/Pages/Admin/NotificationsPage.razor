@@ -295,7 +295,7 @@
                                 <SelectOption Value="@NotificationEventTypes.Test">@L["NtfType_notification_test"]</SelectOption>
                                 @foreach (var type in NotificationCatalog.Offered(TypeAvailability))
                                 {
-                                    <SelectOption Value="@type.Id">@NotificationUi.TypeName(L, type.Id)</SelectOption>
+                                    <SelectOption Value="@type.Id">@NotificationUi.TypeName(L, type)</SelectOption>
                                 }
                             </Select>
                         </div>
@@ -324,7 +324,7 @@
                             <RowTemplate>
                                 <td class="ci-nowrap"><time datetime="@context.CreatedAt.ToString("O")" title="@Ui.Date(context.CreatedAt)">@Ui.Relative(L, context.CreatedAt)</time></td>
                                 <td>
-                                    <div>@NotificationUi.TypeName(L, context.EventType)</div>
+                                    <div>@(TypeAvailability?.Find(context.EventType) is { PluginId: not null } pluginType ? NotificationUi.TypeName(L, pluginType) : NotificationUi.TypeName(L, context.EventType))</div>
                                     <div class="ci-cell-sub" dir="auto">@context.Title</div>
                                     <div class="ci-cell-sub ci-merge-lg"><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(context.Channel)" Size="12" /> @NotificationUi.ChannelName(L, context.Channel)</span></div>
                                     <div class="ci-cell-sub ci-mono ci-merge-md"><Truncated Text="@(context.UserName ?? context.Target)" Title="@context.Target" /></div>
@@ -416,13 +416,13 @@
             <Checkbox Switch="true" @bind-Value="hookAllTypes" Label="@L["NtfAllTypes"]" data-testid="ntf-hook-all-types" />
             @if (!hookAllTypes)
             {
-                @foreach (var group in NotificationGroups.All)
+                @foreach (var group in NotificationGroups.All.Where(g => NotificationCatalog.Offered(TypeAvailability).Any(t => t.Group == g)))
                 {
                     <div class="ci-ntf-type-group">
                         <p class="ci-small ci-text-2">@NotificationUi.GroupName(L, group)</p>
                         @foreach (var type in NotificationCatalog.Offered(TypeAvailability).Where(t => t.Group == group))
                         {
-                            <Checkbox Value="@hookTypes.Contains(type.Id)" ValueChanged="v => Toggle(hookTypes, type.Id, v)" Label="@NotificationUi.TypeName(L, type.Id)" />
+                            <Checkbox Value="@hookTypes.Contains(type.Id)" ValueChanged="v => Toggle(hookTypes, type.Id, v)" Label="@NotificationUi.TypeName(L, type)" />
                         }
                     </div>
                 }
@@ -586,20 +586,18 @@
         if (view is null) return;
         saving = true;
         var settings = view.Settings.Clone();
-        settings.Types = new Dictionary<string, TypePolicy>(StringComparer.Ordinal);
-        foreach (var type in NotificationCatalog.All)
+        // Types that are not in the matrix (ContextIndex Cloud with the release switch off, plugins that are gone) and plugin types whose plugin
+        // is not usable keep their stored policy.
+        settings.Types = new Dictionary<string, TypePolicy>(view.Settings.Types.Where(p => view.Types.All(t => t.Id != p.Key || !t.Available)), StringComparer.Ordinal);
+        foreach (var type in view.Types.Where(t => t.Available))
         {
-            // A type that is not offered here (ContextIndex Cloud with the release switch off) keeps its stored policy.
-            if (!rows.TryGetValue(type.Id, out var row))
-            {
-                if (view.Settings.Types.TryGetValue(type.Id, out var kept)) settings.Types[type.Id] = kept;
-                continue;
-            }
-            var sameChannels = row.Channels.SetEquals(type.DefaultChannels);
-            if (row.AdministratorsOnly == type.AdministratorsOnly && !row.Mandatory && sameChannels) continue;
+            if (!rows.TryGetValue(type.Id, out var row)) continue;
+            settings.Types.Remove(type.Id);
+            var sameChannels = row.Channels.SetEquals(type.CatalogDefaultChannels);
+            if (row.AdministratorsOnly == type.AdministratorsOnlyByDefault && !row.Mandatory && sameChannels) continue;
             settings.Types[type.Id] = new TypePolicy
             {
-                AdministratorsOnly = row.AdministratorsOnly == type.AdministratorsOnly ? null : row.AdministratorsOnly, Mandatory = row.Mandatory,
+                AdministratorsOnly = row.AdministratorsOnly == type.AdministratorsOnlyByDefault ? null : row.AdministratorsOnly, Mandatory = row.Mandatory,
                 Channels = sameChannels ? null : NotificationChannels.All.Where(row.Channels.Contains).ToList(),
             };
         }
@@ -614,8 +612,8 @@
 
     private void ResetMatrix()
     {
-        foreach (var type in NotificationCatalog.All)
-            rows[type.Id] = new NotificationTypeRow { AdministratorsOnly = type.AdministratorsOnly, Channels = new HashSet<string>(type.DefaultChannels, StringComparer.Ordinal) };
+        foreach (var type in view?.Types.Where(t => t.Available) ?? [])
+            rows[type.Id] = new NotificationTypeRow { AdministratorsOnly = type.AdministratorsOnlyByDefault, Channels = new HashSet<string>(type.CatalogDefaultChannels, StringComparer.Ordinal) };
         foreach (var channel in NotificationChannels.All) channels[channel] = NotificationSettings.DefaultChannelPolicy(channel);
     }
 

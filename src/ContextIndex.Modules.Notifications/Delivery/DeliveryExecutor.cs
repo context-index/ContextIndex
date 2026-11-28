@@ -15,12 +15,20 @@ public sealed class DeliveryExecutor(
     TelegramClient telegram,
     WebhookSender webhooks,
     NotificationBaseUrl baseUrl,
-    NotificationInstance? instance = null)
+    NotificationInstance? instance = null,
+    NotificationTypeAvailability? availability = null)
 {
     public async Task<DeliveryResult> ExecuteAsync(NotificationDelivery delivery, CancellationToken cancellationToken)
     {
         var settings = await settingsStore.GetAsync(cancellationToken);
-        var message = NotificationMessages.For(delivery, settings, localizer, baseUrl.Value, instance?.Name);
+        // A plugin's type is no longer delivered once its plugin is not usable (also deliveries already queued or waiting for a retry).
+        PluginNotificationTypeState? plugin = null;
+        if (NotificationCatalog.IsPluginType(delivery.EventType) && availability is not null)
+        {
+            plugin = availability.StateOf(delivery.EventType);
+            if (plugin is not { Usable: true }) return DeliveryResult.Fatal("The plugin of this notification type is not usable now (" + (plugin?.Reason ?? "unknown type") + ").");
+        }
+        var message = NotificationMessages.For(delivery, settings, localizer, baseUrl.Value, instance?.Name, plugin?.Type.TextFor(delivery.Culture).Name);
         await using var scope = scopeFactory.CreateAsyncScope();
         switch (delivery.Channel)
         {

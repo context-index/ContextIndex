@@ -22,7 +22,8 @@ public sealed class NotificationPublisher(
     NotificationSignal signal,
     NotificationOptions options,
     TimeProvider time,
-    ILogger<NotificationPublisher> logger) : INotificationPublisher
+    ILogger<NotificationPublisher> logger,
+    NotificationTypeAvailability? availability = null) : INotificationPublisher
 {
     private const int MaxPending = 200;
     private readonly ConcurrentQueue<NotificationEvent> pending = new();
@@ -62,10 +63,11 @@ public sealed class NotificationPublisher(
     {
         var settings = await settingsStore.GetAsync(cancellationToken);
         if (!settings.Enabled) return [];
-        var type = NotificationCatalog.Find(notification.Type);
+        // A plugin's type is delivered only while its plugin is usable (free, in trial or licensed).
+        var type = availability is null ? NotificationCatalog.Find(notification.Type) : availability.FindDeliverable(notification.Type);
         if (type is null)
         {
-            logger.LogDebug("Ignoring notification of unknown type {Type}", notification.Type);
+            logger.LogDebug("Ignoring notification of unknown or unavailable type {Type}", notification.Type);
             return [];
         }
         var policy = settings.TypePolicyFor(type);

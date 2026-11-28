@@ -1323,7 +1323,6 @@
   <data name="Stable_key_lower_case_ed273cc9" xml:space="preserve"><value>مفتاح ثابت (أحرف لاتينية صغيرة وأرقام و'-'؛ 40 حرفًا على الأكثر).</value></data>
   <data name="Stable_within_the_provider_8f4a0a8f" xml:space="preserve"><value>ثابت داخل المزوّد (أحرف لاتينية صغيرة وأرقام و'.' و'-'؛ 80 حرفًا على الأكثر)، مثل مفتاح الجهاز.</value></data>
   <data name="The_caller_s_settings_ced9e354" xml:space="preserve"><value>إعدادات المستدعي لمساهمة في الشريط العلوي: النموذج بحقوله وخياراته وقيمه الحالية.</value></data>
-  <data name="The_current_values_the_badfaed6" xml:space="preserve"><value>القيم الحالية (المخزّنة، أو القيم الافتراضية للمزوّد).</value></data>
   <data name="The_docs_folder_uses_4f1525fe" xml:space="preserve"><value>يعود مجلد docs إلى استخدام حدّ المشروع</value></data>
   <data name="The_figures_plugins_add_3545fbb3" xml:space="preserve"><value>الأرقام التي تضيفها المكوّنات الإضافية إلى الشريط العلوي للمستدعي (نقطة التوسعة top-bar-indicators)، مع الأرقام المدمجة التي تحل محلها.</value></data>
   <data name="The_result_of_the_89dd5fd3" xml:space="preserve"><value>نتيجة الحالة الثالثة عشرة</value></data>
@@ -1498,4 +1497,15 @@
   <data name="Needs_a_linked_account_e2da684f" xml:space="preserve"><value>يتطلب حسابًا مرتبطًا (جلسة تنزيل، والنطاق downloads). يُتحقَّق من الأجزاء وفق الكتالوج الموقَّع لهذا الإصدار (الأحجام وSHA-256) وتُثبَّت كما يُثبَّت الملف المرفوع. ويُرفض المكوّن الإضافي غير المتوافق مع بيان السبب ("هذا المكوّن الإضافي غير متوافق: إصدار ContextIndex لديك هو X، والمكوّن الإضافي يتطلب الإصدار Y ..."). ويتطلب المكوّن الإضافي المجاني الذي قد يصبح مدفوعًا الحقلَ acceptFreeTerms مع إصدار الشروط، ما لم تكن الشروط الحالية قد قُبلت له من قبل.</value></data>
   <data name="Only_one_plugin_fdeee226" xml:space="preserve"><value>مكوّن إضافي واحد فقط</value></data>
   <data name="consent_must_be_true_b022c2df" xml:space="preserve"><value>يجب أن تكون قيمة consent هي true (وافق المسؤول على التنزيلات). يحصر pluginIds التحديث في مكوّنات بعينها (الافتراضي: جميع المكوّنات الإضافية المُعلَّمة). تُنزَّل كل حزمة عبر جلسة تنزيل لحساب ContextIndex Cloud المرتبط، ويُتحقَّق منها وفق الكتالوج الموقَّع (الأحجام وSHA-256) وتُثبَّت كما يُثبَّت الملف المرفوع؛ ويبقى الإصدار العامل نشطًا حتى يُعتمد الإصدار الجديد. ويُبلَّغ عن كل مكوّن إضافي على حدة (محدَّث، أو دون تغيير، أو فاشل مع السبب).</value></data>
+  <data name="Download_the_file_a_6796789a" xml:space="preserve"><value>تنزيل الملف الذي أنشأه زر في مكوّن إضافي (الرابط في نتيجة الإجراء).</value></data>
+  <data name="Numbers_and_texts_an_3e3b77f6" xml:space="preserve"><value>الأرقام والنصوص: تُرفض القيمة الفارغة.</value></data>
+  <data name="Numbers_the_largest_value_136a2408" xml:space="preserve"><value>الأرقام: أكبر قيمة مسموح بها (null: بلا حد أعلى).</value></data>
+  <data name="Numbers_the_smallest_value_55696a86" xml:space="preserve"><value>الأرقام: أصغر قيمة مسموح بها (null: بلا حد أدنى).</value></data>
+  <data name="Numbers_the_step_between_e834efa6" xml:space="preserve"><value>الأرقام: الخطوة بين القيم المسموح بها، محسوبة من أصغر قيمة (أو 0)؛ مثل 1 للأعداد الصحيحة (null: أي قيمة).</value></data>
+  <data name="Numbers_the_unit_shown_5889b563" xml:space="preserve"><value>الأرقام: الوحدة المعروضة بعد حقل الإدخال والتي تقرؤها قارئات الشاشة معه ("tokens" و"%" و"MB"؛ 24 حرفًا على الأكثر).</value></data>
+  <data name="Texts_a_NET_regular_bd5cfd29" xml:space="preserve"><value>النصوص: تعبير نمطي من ‎.NET يجب أن تطابقه القيمة كاملة، مثل [A-Z]{3} (‏200 حرف على الأكثر؛ صِف الصيغة في نص المساعدة).</value></data>
+  <data name="Texts_the_longest_value_704cc38d" xml:space="preserve"><value>النصوص: أطول قيمة (من 1 إلى 2000 حرف؛ الافتراضي 200).</value></data>
+  <data name="The_current_values_the_6ce7b180" xml:space="preserve"><value>القيم الحالية (المحفوظة، أو القيمة الافتراضية للمزوّد)؛ للأرقام والنصوص قيمة واحدة على الأكثر.</value></data>
+  <data name="The_options_of_a_2ab1d34d" xml:space="preserve"><value>خيارات الاختيار الفردي أو المتعدد (فارغة للأرقام والنصوص).</value></data>
+  <data name="The_url_of_download_bcd6fb2d" xml:space="preserve"><value>قيمة url في download ضمن نتيجة POST /api/v1/ui-contributions/actions: صالحة لمدة 5 دقائق وللمستخدم الذي ضغط الزر فقط. يُرسل دائمًا كمرفق (CSV أو JSON أو PDF أو نص أو Excel؛ لا يُعرض داخل الصفحة أبدًا) ولا يُخزَّن مؤقتًا. يُسجَّل كل تنزيل في سجل التدقيق مع المكوّن الإضافي واسم الملف وحجمه وقيمة SHA-256 الخاصة به. ‏404 عندما يكون الرابط غير معروف أو منتهي الصلاحية أو خاصًا بمستخدم آخر.</value></data>
 </root>

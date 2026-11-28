@@ -664,6 +664,21 @@ public static class ServiceMessages
     public const string CloudPackageQuotaExceeded = "The download quota of the linked ContextIndex Cloud account is used up ({0} more needed); buy more download credit in the store.";
     public const string CloudPackageVersionMismatch = "The ContextIndex Cloud has no package of {0} for ContextIndex {1} (it offers version {2}).";
 
+    // ------------------------------------------------------------------ plugin settings fields, downloads and notification types (plugin API 1.6)
+    public const string PluginSettingRequired = "A value is required.";
+    public const string PluginSettingOneValue = "Enter one value at most.";
+    public const string PluginSettingNotANumber = "Enter a number.";
+    public const string PluginSettingMin = "The value must be at least {0}.";
+    public const string PluginSettingMax = "The value must be at most {0}.";
+    public const string PluginSettingStep = "The value must be in steps of {0} (from {1}).";
+    public const string PluginSettingTooLong = "Enter at most {0} characters.";
+    public const string PluginSettingPattern = "The value does not have the expected format.";
+    public const string PluginDownloadTooLarge = "The plugin's file is larger than {0} MB, so it is not offered.";
+    public const string PluginDownloadTypeRefused = "The plugin's file has a type that is not offered for download ({0}).";
+    public const string PluginDownloadEmpty = "The plugin offered a file without content.";
+    public const string PluginDownloadExpired = "The download link is invalid or has expired. Press the button again.";
+    public const string NtfPluginTypeUnavailable = "The notification type '{0}' cannot be switched on while its plugin is not usable.";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 

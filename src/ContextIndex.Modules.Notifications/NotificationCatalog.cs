@@ -26,8 +26,10 @@ public static class NotificationGroups
     public const string Security = "security";
     /// <summary>Plugin licenses: expiry warnings and license problems.</summary>
     public const string Licenses = "licenses";
+    /// <summary>The notification types of plugins (extension point notification-types) that name no other group.</summary>
+    public const string Plugins = "plugins";
 
-    public static readonly IReadOnlyList<string> All = [System, Resources, Usage, AiModels, Updates, Licenses, Security];
+    public static readonly IReadOnlyList<string> All = [System, Resources, Usage, AiModels, Updates, Licenses, Security, Plugins];
 }
 
 /// <summary>
@@ -41,7 +43,59 @@ public static class NotificationGroups
 /// <param name="Scope">What makes a user (not an administrator) eligible: "project" (readers of the event's project), "user" (the user it is about) or "system" (everyone the type is open to).</param>
 /// <param name="Commerce">A type of the ContextIndex Cloud: offered only with the release switch <c>ContextIndex:Commerce:Enabled</c> on.</param>
 public sealed record NotificationTypeDefinition(string Id, string Group, NotificationSeverity TypicalSeverity, bool AdministratorsOnly,
-    IReadOnlyList<string> DefaultChannels, string Scope, bool Commerce = false);
+    IReadOnlyList<string> DefaultChannels, string Scope, bool Commerce = false)
+{
+    /// <summary>A type of a plugin (extension point notification-types, plugin API 1.6): its plugin id; null for the built-in types.</summary>
+    public string? PluginId { get; init; }
+
+    /// <summary>The plugin's name (plugin types).</summary>
+    public string? PluginName { get; init; }
+
+    /// <summary>The plugin's English name and description of the type (plugin types; the built-in types have resources).</summary>
+    public string? Name { get; init; }
+
+    public string? Description { get; init; }
+
+    /// <summary>The plugin's names and descriptions in other languages: culture → (name, description).</summary>
+    public IReadOnlyDictionary<string, NotificationText>? Translations { get; init; }
+
+    /// <summary>The name and description in a UI culture ("pt-PT" falls back to "pt", then English).</summary>
+    public (string Name, string? Description) TextFor(string? culture)
+    {
+        if (Translations is { Count: > 0 } texts && culture is { Length: > 0 })
+        {
+            if (texts.TryGetValue(culture, out var exact)) return (exact.Title, exact.Body);
+            var language = culture.Split('-')[0];
+            if (texts.TryGetValue(language, out var neutral)) return (neutral.Title, neutral.Body);
+        }
+        return (Name ?? Id, Description);
+    }
+}
+
+/// <summary>Why a plugin's notification type is not offered now (<see cref="PluginNotificationTypeState.Reason"/>).</summary>
+public static class PluginNotificationUnavailable
+{
+    /// <summary>The plugin's licence or trial does not allow it now (expired, missing, ...): renew the licence or start a trial.</summary>
+    public const string Licence = "licence";
+
+    /// <summary>The plugin is installed but its notification types are not switched on (Administration → Plugins → Extension points).</summary>
+    public const string NotSelected = "not-selected";
+
+    /// <summary>The plugin is not installed, not approved or switched off.</summary>
+    public const string NotInstalled = "not-installed";
+}
+
+/// <summary>A plugin's notification type and whether it is usable now.</summary>
+/// <param name="Usable">The plugin is usable (free, in trial, or licensed): the type is listed, can be subscribed and is delivered.</param>
+/// <param name="Reason">Why not (<see cref="PluginNotificationUnavailable"/>), else null.</param>
+/// <param name="Detail">The English explanation (e.g. "The plugin's licence is expired."), else null.</param>
+public sealed record PluginNotificationTypeState(NotificationTypeDefinition Type, bool Usable, string? Reason = null, string? Detail = null);
+
+/// <summary>The notification types of plugins the host knows (the usable ones and the remembered ones of plugins that are not usable now).</summary>
+public interface IPluginNotificationTypeSource
+{
+    IReadOnlyList<PluginNotificationTypeState> Types();
+}
 
 /// <summary>
 /// Which optional event types this installation offers in the settings (the ContextIndex Cloud types only with the release switch on).
@@ -49,7 +103,28 @@ public sealed record NotificationTypeDefinition(string Id, string Group, Notific
 /// </summary>
 public sealed record NotificationTypeAvailability(bool Commerce)
 {
+    /// <summary>The notification types of plugins (plugin API 1.6), or null without plugin support (tests, other hosts).</summary>
+    public IPluginNotificationTypeSource? Plugins { get; init; }
+
     public bool Offers(NotificationTypeDefinition type) => !type.Commerce || Commerce;
+
+    /// <summary>The plugin types with their state (empty without plugins).</summary>
+    public IReadOnlyList<PluginNotificationTypeState> PluginTypes()
+    {
+        try { return Plugins?.Types() ?? []; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return []; }
+    }
+
+    /// <summary>A built-in or plugin type by id (plugin types also while their plugin is not usable), or null.</summary>
+    public NotificationTypeDefinition? Find(string? id) => NotificationCatalog.Find(id) ?? StateOf(id)?.Type;
+
+    /// <summary>The state of a plugin type, or null (a built-in or unknown type).</summary>
+    public PluginNotificationTypeState? StateOf(string? id) =>
+        id is null || !NotificationCatalog.IsPluginType(id) ? null : PluginTypes().FirstOrDefault(t => t.Type.Id == id);
+
+    /// <summary>A type that is delivered now: a built-in type, or a plugin type of a usable plugin.</summary>
+    public NotificationTypeDefinition? FindDeliverable(string? id) =>
+        NotificationCatalog.Find(id) ?? (StateOf(id) is { Usable: true } state ? state.Type : null);
 }
 
 /// <summary>The notification event types (docs/NOTIFICATIONS.md#event-types).</summary>
@@ -119,7 +194,21 @@ public static class NotificationCatalog
 
     public static NotificationTypeDefinition? Find(string? id) => id is not null && ById.TryGetValue(id, out var type) ? type : null;
 
-    /// <summary>The types listed in the settings of this installation (all of them when <paramref name="availability"/> is null).</summary>
+    /// <summary>The prefix of the plugins' type ids: <c>plugins.&lt;plugin id&gt;.&lt;type id&gt;</c>.</summary>
+    public const string PluginPrefix = "plugins.";
+
+    /// <summary>The id of a plugin's type.</summary>
+    public static string PluginTypeId(string pluginId, string typeId) => PluginPrefix + pluginId + "." + typeId;
+
+    /// <summary>Whether an id has the form of a plugin type (its settings are kept while the plugin is missing).</summary>
+    public static bool IsPluginType(string? id) =>
+        id is { Length: > 9 and <= 200 } && id.StartsWith(PluginPrefix, StringComparison.Ordinal)
+        && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c is '.' or '-' or '_') && !id.Contains("..", StringComparison.Ordinal) && !id.EndsWith('.');
+
+    /// <summary>
+    /// The types listed in the settings of this installation (all built-in ones when <paramref name="availability"/> is null), then the plugin
+    /// types the host knows - the usable ones and those of plugins that are not usable now (shown as unavailable, never delivered).
+    /// </summary>
     public static IEnumerable<NotificationTypeDefinition> Offered(NotificationTypeAvailability? availability) =>
-        availability is null ? All : All.Where(availability.Offers);
+        availability is null ? All : All.Where(availability.Offers).Concat(availability.PluginTypes().Select(t => t.Type));
 }

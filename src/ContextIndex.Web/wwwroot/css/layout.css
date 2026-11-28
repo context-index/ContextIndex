@@ -170,6 +170,11 @@
 .ci-plugin-card-icon { color: var(--ci-accent-text); flex: none; }
 .ci-plugin-origin { margin-block-start: var(--ci-space-3); }
 .ci-plugin-cards, .ci-plugin-sections { margin-block-start: var(--ci-space-4); }
+.ci-plugin-download { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ci-space-2); margin-block-start: var(--ci-space-3); padding: var(--ci-space-2) var(--ci-space-3); border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md); background: var(--ci-surface); }
+.ci-plugin-download-icon { color: var(--ci-accent-text); flex: none; }
+.ci-plugin-download-link { font-weight: 600; overflow-wrap: anywhere; }
+.ci-plugin-setting-number .ci-control, .ci-plugin-setting-text .ci-control { max-inline-size: 28rem; }
+.ci-plugin-setting-unit { flex: none; padding-inline: var(--ci-space-2); color: var(--ci-text-muted); font-size: var(--ci-text-sm); white-space: nowrap; }
 .ci-plugin-tone-success b, .ci-plugin-stat.ci-plugin-tone-success .ci-stat-value { color: var(--ci-success-text); }
 .ci-plugin-tone-warning b, .ci-plugin-stat.ci-plugin-tone-warning .ci-stat-value { color: var(--ci-warning-text); }
 .ci-plugin-tone-error b, .ci-plugin-stat.ci-plugin-tone-error .ci-stat-value { color: var(--ci-error-text); }

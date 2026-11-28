@@ -20,11 +20,46 @@ public interface ITokenAnalyticsReader
     Task<IReadOnlyList<TokenUsageRecordView>> ReadRecordsAsync(TokenAnalyticsFilter filter, CancellationToken cancellationToken);
 
     /// <summary>
-    /// The daily totals of the filter's period per day, channel, operation, project, user, client and counting method, oldest day first
-    /// (rollups for the completed days, today's totals computed from the raw records). <see cref="TokenAnalyticsFilter.AfterId"/> is ignored;
-    /// <see cref="TokenAnalyticsFilter.Limit"/> applies.
+    /// The daily totals of the filter's period per day, channel, operation, project, user, client and counting method, oldest day first and
+    /// within a day in a fixed order (rollups for the completed days, today's totals computed from the raw records), at most
+    /// <see cref="TokenAnalyticsFilter.Limit"/> rows after <see cref="TokenAnalyticsFilter.AfterCursor"/>: page with the last row's
+    /// <see cref="TokenUsageDailyView.Cursor"/> (plugin API 1.6). <see cref="TokenAnalyticsFilter.AfterId"/> is for records only.
     /// </summary>
     Task<IReadOnlyList<TokenUsageDailyView>> ReadDailyAsync(TokenAnalyticsFilter filter, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The display names of project ids, user ids, API key ids and OAuth client ids of the records, limited to what
+    /// <see cref="TokenNameQuery.ViewerUserId"/> may see (plugin API 1.6): projects the viewer can read; for administrators every user, API
+    /// key and OAuth client, for everyone else the own user name, the own API keys and the OAuth clients the viewer authorized. Ids that are
+    /// unknown (deleted) or not visible are missing from the answer. Only names: never a key, a key prefix, a secret, an e-mail address or a
+    /// redirect address. Without a viewer (null or an unknown or disabled user) nothing is resolved.
+    /// </summary>
+    Task<TokenAnalyticsNames> ResolveNamesAsync(TokenNameQuery query, CancellationToken cancellationToken) => Task.FromResult(TokenAnalyticsNames.Empty);
+}
+
+/// <summary>The ids whose display names a plugin needs (<see cref="ITokenAnalyticsReader.ResolveNamesAsync"/>; at most <see cref="MaxIds"/> of each kind).</summary>
+/// <param name="ViewerUserId">The user the names are shown to (<see cref="UiRequest.UserId"/>): names are limited to what this user may see.</param>
+public sealed record TokenNameQuery(string? ViewerUserId)
+{
+    /// <summary>The most ids of one kind per call (more are ignored).</summary>
+    public const int MaxIds = 1000;
+
+    public IReadOnlyCollection<string> ProjectIds { get; init; } = [];
+    public IReadOnlyCollection<string> UserIds { get; init; } = [];
+
+    /// <summary>The ids of API keys (<see cref="TokenUsageRecordView.ClientId"/> of <see cref="TokenClientKinds.ApiKey"/> records).</summary>
+    public IReadOnlyCollection<string> ApiKeyIds { get; init; } = [];
+
+    /// <summary>The OAuth client ids (<see cref="TokenUsageRecordView.ClientId"/> of <see cref="TokenClientKinds.OAuth"/> records).</summary>
+    public IReadOnlyCollection<string> OAuthClientIds { get; init; } = [];
+}
+
+/// <summary>Display names by id (plain text; only the ids the viewer may see are present).</summary>
+public sealed record TokenAnalyticsNames(IReadOnlyDictionary<string, string> Projects, IReadOnlyDictionary<string, string> Users,
+    IReadOnlyDictionary<string, string> ApiKeys, IReadOnlyDictionary<string, string> OAuthClients)
+{
+    public static TokenAnalyticsNames Empty { get; } = new(new Dictionary<string, string>(), new Dictionary<string, string>(), new Dictionary<string, string>(),
+        new Dictionary<string, string>());
 }
 
 /// <summary>A period (UTC days, both inclusive) and optional filters of the token analytics.</summary>
@@ -35,6 +70,12 @@ public interface ITokenAnalyticsReader
 public sealed record TokenAnalyticsFilter(DateOnly From, DateOnly To, string? ProjectId = null, string? UserId = null, string? ClientKind = null,
     string? ClientId = null, string? Channel = null, long AfterId = 0, int Limit = 1000)
 {
+    /// <summary>
+    /// Daily totals only (plugin API 1.6): the <see cref="TokenUsageDailyView.Cursor"/> of the last row of the previous page (null for the
+    /// first page). An invalid cursor is refused with an <see cref="ArgumentException"/>.
+    /// </summary>
+    public string? AfterCursor { get; init; }
+
     /// <summary>The longest period of one call.</summary>
     public const int MaxDays = 3660;
 
@@ -73,7 +114,15 @@ public sealed record TokenUsageRecordView(long Id, DateTimeOffset Timestamp, str
 /// <param name="NaiveTokens">The sum of the naive estimates of the calls that have one (<paramref name="NaiveCalls"/>).</param>
 /// <param name="NaiveReturnedTokens">The returned tokens of those same calls (to compare like with like).</param>
 public sealed record TokenUsageDailyView(DateOnly Day, string Channel, string Operation, string? ProjectId, string? UserId, string ClientKind, string? ClientId,
-    string? ClientName, string CountingMethod, long Calls, long ReturnedTokens, long NaiveTokens, long NaiveCalls, long NaiveReturnedTokens, long Results, long DurationMs);
+    string? ClientName, string CountingMethod, long Calls, long ReturnedTokens, long NaiveTokens, long NaiveCalls, long NaiveReturnedTokens, long Results, long DurationMs)
+{
+    /// <summary>
+    /// The row's position (plugin API 1.6): pass the last row's cursor as <see cref="TokenAnalyticsFilter.AfterCursor"/> for the next page.
+    /// Opaque; it stays valid when the day is rolled up between two pages.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Cursor { get; init; }
+}
 
 /// <summary>How the returned tokens of a record were counted.</summary>
 public static class TokenCountingMethods

@@ -7334,4 +7334,28 @@
   <data name="Svc_CloudPackageNotEntitled" xml:space="preserve"><value>لا يملك حساب ContextIndex Cloud المرتبط أي ترخيص يسمح بتنزيل {0}.</value></data>
   <data name="Svc_CloudPackageQuotaExceeded" xml:space="preserve"><value>نفدت حصة التنزيل في حساب ContextIndex Cloud المرتبط (ما زال يلزم {0})؛ اشترِ رصيد تنزيل إضافيًا من المتجر.</value></data>
   <data name="Svc_CloudPackageVersionMismatch" xml:space="preserve"><value>لا تتوفر في ContextIndex Cloud حزمة من {0} لإصدار ContextIndex {1} (المتاح هو الإصدار {2}).</value></data>
+  <data name="PluginSettingNumberRange" xml:space="preserve"><value>من {0} إلى {1}</value></data>
+  <data name="PluginSettingNumberMin" xml:space="preserve"><value>{0} على الأقل</value></data>
+  <data name="PluginSettingNumberMax" xml:space="preserve"><value>{0} على الأكثر</value></data>
+  <data name="PluginSettingTextLength" xml:space="preserve"><value>الطول الأقصى: {0}</value></data>
+  <data name="PluginDownloadReady" xml:space="preserve"><value>ملفك جاهز.</value></data>
+  <data name="PluginDownloadDetail" xml:space="preserve"><value>{0}، ويعمل الرابط حتى {1}</value></data>
+  <data name="NtfGroup_plugins" xml:space="preserve"><value>المكوّنات الإضافية</value></data>
+  <data name="NtfLockPluginUnavailable" xml:space="preserve"><value>غير متاح حاليًا</value></data>
+  <data name="NtfPluginUnavailableLicence" xml:space="preserve"><value>غير متاح: لا يسمح ترخيص {0} بذلك حاليًا. جدِّد الترخيص أو ابدأ فترة تجريبية لتتلقاه من جديد، وتبقى اختياراتك محفوظة.</value></data>
+  <data name="NtfPluginUnavailableNotSelected" xml:space="preserve"><value>غير متاح: أنواع الإشعارات الخاصة بـ {0} متوقفة في الإدارة ← المكوّنات الإضافية ← نقاط التوسعة، وتبقى اختياراتك محفوظة.</value></data>
+  <data name="NtfPluginUnavailableNotInstalled" xml:space="preserve"><value>غير متاح: المكوّن الإضافي {0} غير مثبّت أو غير معتمد أو متوقف، وتبقى اختياراتك محفوظة.</value></data>
+  <data name="Svc_PluginSettingRequired" xml:space="preserve"><value>القيمة مطلوبة.</value></data>
+  <data name="Svc_PluginSettingOneValue" xml:space="preserve"><value>أدخل قيمة واحدة على الأكثر.</value></data>
+  <data name="Svc_PluginSettingNotANumber" xml:space="preserve"><value>أدخل رقمًا.</value></data>
+  <data name="Svc_PluginSettingMin" xml:space="preserve"><value>يجب ألا تقل القيمة عن {0}.</value></data>
+  <data name="Svc_PluginSettingMax" xml:space="preserve"><value>يجب ألا تزيد القيمة على {0}.</value></data>
+  <data name="Svc_PluginSettingStep" xml:space="preserve"><value>يجب أن تكون القيمة بخطوات قدرها {0} (بدءًا من {1}).</value></data>
+  <data name="Svc_PluginSettingTooLong" xml:space="preserve"><value>أدخل ما لا يزيد على {0} من الأحرف.</value></data>
+  <data name="Svc_PluginSettingPattern" xml:space="preserve"><value>القيمة ليست بالصيغة المتوقعة.</value></data>
+  <data name="Svc_PluginDownloadTooLarge" xml:space="preserve"><value>ملف المكوّن الإضافي أكبر من {0} ميغابايت، لذا لا يُعرض للتنزيل.</value></data>
+  <data name="Svc_PluginDownloadTypeRefused" xml:space="preserve"><value>ملف المكوّن الإضافي من نوع لا يُعرض للتنزيل ({0}).</value></data>
+  <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>قدّم المكوّن الإضافي ملفًا بلا محتوى.</value></data>
+  <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>رابط التنزيل غير صالح أو انتهت صلاحيته. اضغط الزر مرة أخرى.</value></data>
+  <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>لا يمكن تشغيل نوع الإشعار '{0}' ما دام مكوّنه الإضافي غير قابل للاستخدام.</value></data>
 </root>
