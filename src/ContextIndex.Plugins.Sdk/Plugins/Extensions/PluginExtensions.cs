@@ -33,8 +33,14 @@ public static class PluginApiRevisions
     /// </summary>
     public const int Attachments = 5;
 
+    /// <summary>
+    /// 1.6: UI contribution points (the <c>ui-contributions</c> extension point, <see cref="IUiContributionProvider"/>: plugin pages, sections
+    /// and cards at named slots, top-bar items, settings sections and themes). Other contracts of the same release share this revision.
+    /// </summary>
+    public const int UiContributions = 6;
+
     /// <summary>The newest revision this SDK offers.</summary>
-    public const int Current = Attachments;
+    public const int Current = UiContributions;
 }
 
 /// <summary>
@@ -87,8 +93,17 @@ public sealed record PluginExtensionPoint(string Name, Type Contract, int Contra
     /// </summary>
     public IReadOnlyList<string> AlternativeLicenseFeatures { get; init; } = [];
 
+    /// <summary>The plugin API revision that introduced the point (<see cref="PluginApiRevisions.ExtensionPoints"/> for the points of 1.3).</summary>
+    public int Revision { get; init; } = PluginApiRevisions.ExtensionPoints;
+
+    /// <summary>
+    /// The point's contributions belong to many separately sold plugins (each with its own licence features): a usable licence is enough, and
+    /// the host asks the contribution itself whether it is available (<see cref="IUiContributionProvider.GetAvailabilityAsync"/>).
+    /// </summary>
+    public bool AnyLicenseFeature { get; init; }
+
     /// <summary>Whether a licence's feature list allows this point.</summary>
-    public bool AllowsFeature(IEnumerable<string> features) =>
+    public bool AllowsFeature(IEnumerable<string> features) => AnyLicenseFeature ||
         features.Any(f => string.Equals(f, LicenseFeature, StringComparison.Ordinal) || AlternativeLicenseFeatures.Contains(f, StringComparer.Ordinal));
 }
 
@@ -175,6 +190,12 @@ public static partial class PluginExtensionPoints
             "The savings facts are measured and stored locally; only the API shows them."),
         new(TopBarIndicators, typeof(ITopBarIndicatorProvider), 1, ExtensionCardinality.Multiple, false, "top-bar-indicators",
             "The top bar shows the resource indicator only (CPU, RAM, the busiest GPU, the NPU while NPU acceleration is active)."),
+        new(UiContributions, typeof(IUiContributionProvider), 1, ExtensionCardinality.Multiple, false, "ui-contributions",
+            "No plugin pages, sections, cards, top-bar items, settings sections or themes: the built-in pages and the light and dark themes only.")
+        {
+            Revision = PluginApiRevisions.UiContributions,
+            AnyLicenseFeature = true,
+        },
     ];
 
     /// <summary>The extension point of a capability name, or null.</summary>

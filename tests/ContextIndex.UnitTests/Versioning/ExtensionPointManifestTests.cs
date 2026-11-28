@@ -22,9 +22,10 @@ public sealed class ExtensionPointManifestTests
     {
         Assert.Equal(PluginApiRevisions.Current, PluginSdk.ApiMinorVersion);
         Assert.Equal(3, PluginApiRevisions.ExtensionPoints);
-        // 1.4 stays reserved for repository connectors (no capability has it); 1.5 (attachments) is the current revision.
+        // 1.4 stays reserved for repository connectors (no capability has it); 1.5 is attachments, 1.6 (UI contributions) the current revision.
         Assert.Equal(5, PluginApiRevisions.Attachments);
-        Assert.Equal(PluginApiRevisions.Attachments, PluginApiRevisions.Current);
+        Assert.Equal(6, PluginApiRevisions.UiContributions);
+        Assert.Equal(PluginApiRevisions.UiContributions, PluginApiRevisions.Current);
         Assert.True(PluginApiRevisions.RepositoryConnectors < PluginApiRevisions.Attachments);
         Assert.DoesNotContain(PluginCapabilities.Known, c => PluginCapabilities.RevisionOf(c) == PluginApiRevisions.RepositoryConnectors);
         foreach (var capability in new[] { PluginCapabilities.BinaryAnalyzer, PluginCapabilities.AttachmentText })
@@ -34,10 +35,11 @@ public sealed class ExtensionPointManifestTests
             Assert.Empty(PluginManifestReader.Validate(Manifest($"\"content-analyzer\", \"{capability}\"", 5)));
             Assert.Contains(PluginManifestReader.Validate(Manifest($"\"content-analyzer\", \"{capability}\"", 4)), e => e.Contains("needs plugin API 1.5", StringComparison.Ordinal));
         }
-        // 11 of the first release of plugin API 1.3, plus npu-acceleration (the NPU plugin) and top-bar-indicators (top-bar indicators).
-        Assert.Equal(13, PluginExtensionPoints.All.Count);
+        // 11 of the first release of plugin API 1.3, plus npu-acceleration (the NPU acceleration plugin), top-bar-indicators (GPU usage in the top bar)
+        // and ui-contributions (plugin API 1.6).
+        Assert.Equal(14, PluginExtensionPoints.All.Count);
         Assert.Equal(PluginExtensionPoints.All.Count, PluginExtensionPoints.All.Select(p => p.Name).Distinct().Count());
-        foreach (var point in PluginExtensionPoints.All)
+        foreach (var point in PluginExtensionPoints.All.Where(p => p.Name != PluginExtensionPoints.UiContributions))
         {
             Assert.True(PluginCapabilities.IsKnown(point.Name), point.Name);
             Assert.Equal(PluginApiRevisions.ExtensionPoints, PluginCapabilities.RevisionOf(point.Name));
@@ -47,6 +49,17 @@ public sealed class ExtensionPointManifestTests
             Assert.Empty(PluginManifestReader.Validate(Manifest($"\"{point.Name}\"", 3)));
             Assert.Contains(PluginManifestReader.Validate(Manifest($"\"{point.Name}\"", 2)), e => e.Contains("needs plugin API 1.3", StringComparison.Ordinal));
         }
+        // ui-contributions is a point of plugin API 1.6: a manifest needs pluginApiMinorVersion 6, and any usable licence allows it (the host asks the plugin).
+        var ui = PluginExtensionPoints.Find(PluginExtensionPoints.UiContributions)!;
+        Assert.Equal(PluginApiRevisions.UiContributions, PluginCapabilities.RevisionOf(ui.Name));
+        Assert.Equal(typeof(IUiContributionProvider), ui.Contract);
+        Assert.True(ui.AnyLicenseFeature);
+        Assert.True(ui.AllowsFeature(["dark-mode"]));
+        Assert.False(PluginExtensionPoints.Find(PluginExtensionPoints.TopBarIndicators)!.AllowsFeature(["dark-mode"]));
+        Assert.Empty(PluginManifestReader.Validate(Manifest("\"ui-contributions\"", 6)));
+        Assert.Contains(PluginManifestReader.Validate(Manifest("\"ui-contributions\"", 5)), e => e.Contains("needs plugin API 1.6", StringComparison.Ordinal));
+        Assert.Equal(["page", "section", "card", "top-bar", "settings", "theme"], UiContributionKinds.All);
+        Assert.All(UiContributionKinds.All, k => Assert.Equal(1, UiContributionKinds.Versions[k]));
         Assert.Equal(PluginApiRevisions.ModelPlacement, PluginCapabilities.RevisionOf(PluginCapabilities.ModelPlacement));
         Assert.Equal(0, PluginCapabilities.RevisionOf(PluginCapabilities.ContentAnalyzer));
         Assert.Contains(PluginManifestReader.Validate(Manifest("\"no-such-point\"", 3)), e => e.Contains("mcp-tools", StringComparison.Ordinal));

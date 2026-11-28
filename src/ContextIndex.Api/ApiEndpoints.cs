@@ -81,6 +81,7 @@ public static class ApiEndpoints
         app.MapParityApi();
         app.MapDiagnosticsApi();
         app.MapTopBarIndicators();
+        app.MapUiContributions();
         return app;
     }
 

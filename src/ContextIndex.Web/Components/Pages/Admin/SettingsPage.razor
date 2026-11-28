@@ -219,6 +219,8 @@
             </Section>
         </div>
         <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Info">@L["SettingsApplyHint"]</Callout>
+        @* The installation's settings of plugins (extension point ui-contributions, kind settings, scope global; saved per section). *@
+        <PluginSettingsSlot Scope="@ContextIndex.Core.Plugins.UiSettingsScopes.Global" UiId="admin.settings.plugin-settings" />
     }
 </div>
 

@@ -2896,6 +2896,35 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Monorepo partitioning</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Project feature map</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Savings report</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Plugin pages, sections, cards, settings and themes</value></data>
+  <data name="NavPluginPages" xml:space="preserve"><value>Plugin pages</value></data>
+  <data name="PluginContributedBy" xml:space="preserve"><value>From the plugin {0}</value></data>
+  <data name="PluginContributionFailed" xml:space="preserve"><value>This part could not be shown</value></data>
+  <data name="PluginContributionFailedDetail" xml:space="preserve"><value>The plugin {0} failed or did not answer in time. The rest of the page works; administrators find the details in the log and the audit log.</value></data>
+  <data name="PluginPageUnavailable" xml:space="preserve"><value>This plugin page is not available</value></data>
+  <data name="PluginPageUnavailableText" xml:space="preserve"><value>Its plugin is not active or not licensed, an administrator hid the page, or the page is for administrators only.</value></data>
+  <data name="ThemeSwitchLabel" xml:space="preserve"><value>Theme</value></data>
+  <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (plugin)</value></data>
+  <data name="UiContribTitle" xml:space="preserve"><value>UI contributions</value></data>
+  <data name="UiContribHint" xml:space="preserve"><value>The pages, sections, cards, top-bar items, settings and themes of the selected plugins. A hidden contribution is shown to nobody until you show it again; the plugin stays selected. Every change is audited.</value></data>
+  <data name="UiContribColumn" xml:space="preserve"><value>Contribution</value></data>
+  <data name="UiContribVisibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="UiContribHidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="UiContribShown" xml:space="preserve"><value>Shown</value></data>
+  <data name="UiContribUnavailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="UiContribHide" xml:space="preserve"><value>Hide</value></data>
+  <data name="UiContribShow" xml:space="preserve"><value>Show</value></data>
+  <data name="UiContribHideNamed" xml:space="preserve"><value>Hide {0}</value></data>
+  <data name="UiContribShowNamed" xml:space="preserve"><value>Show {0}</value></data>
+  <data name="UiContribHiddenToast" xml:space="preserve"><value>{0} is hidden for everyone.</value></data>
+  <data name="UiContribShownToast" xml:space="preserve"><value>{0} is shown again.</value></data>
+  <data name="UiContribKind_page" xml:space="preserve"><value>Page</value></data>
+  <data name="UiContribKind_section" xml:space="preserve"><value>Section</value></data>
+  <data name="UiContribKind_card" xml:space="preserve"><value>Card</value></data>
+  <data name="UiContribKind_top-bar" xml:space="preserve"><value>Top bar</value></data>
+  <data name="UiContribKind_settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="UiContribKind_theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Tool_list_ui_contributions" xml:space="preserve"><value>The user interface plugins add: pages, sections, cards, top-bar items, settings and themes.</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>Plugin catalog</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>Check catalog</value></data>
   <data name="PluginCatalogHint" xml:space="preserve"><value>Off by default. When on, ContextIndex downloads the catalog from the address below and shows it only if a trusted publisher signed it. Every plugin shows whether it fits this computer; a plugin with a verified download can be installed from here and runs only after you approve it.</value></data>

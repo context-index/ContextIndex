@@ -102,6 +102,9 @@ else
         <StatTile Label="@L["SearchLatencyP95"]" Value="@(stats.SearchRequests > 0 ? Durations.Milliseconds(L, stats.SearchP95Ms) : "–")" Hint="@L["SearchRequestsPeriod", stats.SearchRequests.ToString("N0"), stats.PeriodDays]" Icon="@Icons.Impact" />
     </div>
 
+    @* Cards of plugins (extension point ui-contributions, slot home): nothing without a plugin. *@
+    <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Card" Slot="@ContextIndex.Core.Plugins.UiSlots.Home" UiId="home.plugin-cards" />
+
     <div class="ci-overview-row">
         <Section Title="@L["IndexingThroughput"]" Description="@L["IndexingThroughputHint", throughput.Count]" Class="ci-overview-main" data-testid="throughput">
             <Actions>
@@ -210,6 +213,8 @@ else
             </Section>
         </div>
     </div>
+
+    <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.Home" UiId="home.plugin-sections" />
 }
 
 @code {

@@ -1,0 +1,47 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Extensions
+@using ContextIndex.Core.Plugins
+@* The sidebar's "Plugin pages" section (extension point ui-contributions, kind page): one entry per plugin page the user can open, in the
+   style of the catalog's entries (active entry with aria-current="page"). Nothing is rendered without a page, so the sidebar stays as it is
+   without plugins. Entries carry the page's UI id with the suffix ".nav". *@
+@if (pages.Count > 0)
+{
+    <div class="ci-sidenav-section" data-ui-id="layout.sidebar.plugin-pages" data-testid="nav-plugin-pages">
+        <div class="ci-sidenav-heading" id="nav-plugin-pages">@L["NavPluginPages"]</div>
+        <ul role="list" aria-labelledby="nav-plugin-pages">
+            @foreach (var entry in pages)
+            {
+                <li>
+                    <NavLink href="@entry.Route" Match="NavLinkMatch.Prefix" class="ci-nav-link" ActiveClass="ci-nav-active" title="@(Collapsed ? entry.Title : null)"
+                             data-ui-id="@(entry.UiId + ".nav")" data-testid="nav-plugin-page" @onclick="() => OnNavigate.InvokeAsync()">
+                        <Icon Path="@PluginUi.Icon(entry.Icon)" Size="17" Class="ci-nav-icon" />
+                        <span class="ci-nav-label">@entry.Title</span>
+                    </NavLink>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Collapsed { get; set; }
+    [Parameter] public EventCallback OnNavigate { get; set; }
+
+    private IReadOnlyList<UiContributionView> pages = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            pages = await QueryAsync((services, scope, ct) => services.GetService<IUiContributions>() is { } ui
+                ? ui.VisibleAsync(scope, UiContributionKinds.Page, null, null, ct)
+                : Task.FromResult<IReadOnlyList<UiContributionView>>([]));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            pages = [];
+        }
+        if (pages.Count > 0) StateHasChanged();
+    }
+}

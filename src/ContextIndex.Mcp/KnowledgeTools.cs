@@ -325,6 +325,13 @@ public sealed class KnowledgeTools(IServiceProvider services)
             Projects = projectIds, Focus = focusProjectId, MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
         }, cancellationToken), cancellationToken);
 
+    [McpServerTool(Name = "list_ui_contributions", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("The user interface plugins add to ContextIndex (extension point ui-contributions): pages, sections and cards on existing pages, top-bar items, settings sections and themes, with their keys, kinds, slots and stable UI ids. Administrators also see the contributions an administrator hid and those that are not available now (with the reason). Read-only: hiding and showing happen in the administration, the API or the CLI. Empty without a selected, licensed plugin.")]
+    public Task<IReadOnlyList<ContextIndex.Core.Extensions.UiContributionView>> ListUiContributions(CancellationToken cancellationToken = default) =>
+        RunAsync("list_ui_contributions", async (scope, sp) => sp.GetService<ContextIndex.Core.Extensions.IUiContributions>() is { } ui
+            ? await ui.ListAsync(scope, scope.IsAdministrator, cancellationToken)
+            : (IReadOnlyList<ContextIndex.Core.Extensions.UiContributionView>)[], cancellationToken);
+
     private const string MinimumCertaintyDescription =
         "Weakest certainty to include: verified, documented (default: verified + documented) or inferred. Overrides includeInferred when set.";
     private const string BranchDescription = "Only facts with evidence from documents indexed from this Git branch.";
