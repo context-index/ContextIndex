@@ -21,7 +21,9 @@
     --ci-border: #E3E6EC;
     --ci-border-subtle: #EBEEF2;
     --ci-border-strong: #CDD3DD;
-    --ci-border-focus: #8FA3C0;
+    /* Focus indicators and the outline of the current page in the sidebar: at least 3:1 against every surface (WCAG 1.4.11, 2.4.7;
+       3.46:1 on surface-3, 4.07:1 on surface). */
+    --ci-border-focus: #6B7F9E;
     /* Boundary of form controls: at least 3:1 against the surfaces (WCAG 1.4.11). */
     --ci-control-border: #7B8597;
     --ci-control-border-hover: #646E80;

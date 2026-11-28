@@ -220,9 +220,9 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "observability/metrics", "section:has(#obs-metrics-enabled)", new Regions
         {
             { "enabled", "label.ci-check:has(#obs-metrics-enabled)" },
-            { "group", "details.obs-group:has(#obs-group-http) > summary" },
-            { "sets", "details.obs-group:has(#obs-group-api) .obs-sets" },
-            { "count", "details.obs-group:has(#obs-group-api) .obs-group-count" },
+            { "group", ".obs-group:has(#obs-group-http) > .obs-group-head" },
+            { "sets", ".obs-group:has(#obs-group-api) .obs-sets" },
+            { "count", ".obs-group:has(#obs-group-api) .obs-group-count" },
         }, focus: true);
 
         // The local log store, after "Check folder" for the (default) folder.

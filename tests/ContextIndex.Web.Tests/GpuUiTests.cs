@@ -140,12 +140,15 @@ public sealed class GpuUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[data-testid=gpu-platform-text]"));
         var button = One(cut, "[data-testid=gpu-platform-info]");
         Assert.Equal("Which systems have GPU acceleration?", button.GetAttribute("aria-label"));
-        Assert.Equal("false", button.GetAttribute("aria-pressed"));
+        // A disclosure (aria-expanded); aria-controls names the note only while it is on the page (WCAG 4.1.2: no dangling id).
+        Assert.Equal("false", button.GetAttribute("aria-expanded"));
+        Assert.Null(button.GetAttribute("aria-pressed"));
+        Assert.Null(button.GetAttribute("aria-controls"));
 
         button.Click();
         var text = One(cut, "[data-testid=gpu-platform-text]");
         Assert.Contains("Windows and Linux on x64", text.TextContent, StringComparison.Ordinal);
-        Assert.Equal("true", One(cut, "[data-testid=gpu-platform-info]").GetAttribute("aria-pressed"));
+        Assert.Equal("true", One(cut, "[data-testid=gpu-platform-info]").GetAttribute("aria-expanded"));
         Assert.Equal(text.Id, One(cut, "[data-testid=gpu-platform-info]").GetAttribute("aria-controls"));
     }
 

@@ -16,11 +16,11 @@
 .obs-facts dt { color: var(--ci-text-2); font-size: var(--ci-text-sm, 0.875rem); }
 .obs-facts dd { margin: 0; min-width: 0; }
 @media (max-width: 560px) { .obs-facts { grid-template-columns: 1fr; } .obs-facts dd { margin-block-end: 6px; } }
-/* Metric groups: one checkbox per group, its sets underneath (expandable). */
+/* Metric groups: one checkbox per group, its sets underneath (a disclosure of its own, next to the checkbox, not around it). */
 .obs-groups { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
 .obs-group { border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md); padding: 10px 12px; background: var(--ci-surface); }
-.obs-group > summary { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; list-style: none; }
-.obs-group > summary::-webkit-details-marker { display: none; }
-.obs-group-head { flex: 1; min-width: 0; }
+.obs-group-head { min-width: 0; }
+.obs-group-sets { margin-block-start: 6px; }
+.obs-group-sets > summary { width: fit-content; cursor: pointer; padding-inline-start: 26px; border-radius: 4px; }
 .obs-group-count { white-space: nowrap; padding-block-start: 2px; }
 .obs-sets { display: grid; gap: 8px; margin-block-start: 10px; padding-inline-start: 28px; border-inline-start: 2px solid var(--ci-border); }
