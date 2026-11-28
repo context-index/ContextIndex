@@ -16,6 +16,7 @@ Every change and test is recorded in the [audit log](../../administration/securi
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | Telemetry export and log store settings with their state (header values are never returned). | Administrator |
 | [`PUT /api/v1/admin/observability`](#put-admin-observability) | Save the settings; they apply at once (audited, header values masked). headers: null keeps, "" removes, name=value pairs replace. | Administrator |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Send a test signal per selected signal to the endpoint of the given settings and report success or the error (audited). | Administrator |
+| [`GET /api/v1/admin/observability/exported-signals`](#get-admin-observability-exported-signals) | What the telemetry export sends: the state of metrics, traces, logs and the security log, every registered metric by group (name, meter, type, unit, exported or not) and what is never exported. | Administrator |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
@@ -218,9 +219,94 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/observability/test"
 ```
 
+## `GET /api/v1/admin/observability/exported-signals` {#get-admin-observability-exported-signals}
+
+What the telemetry export sends: the state of metrics, traces, logs and the security log, every registered metric by group (name, meter, type, unit, exported or not) and what is never exported.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExportedSignals`](#schema-exportedsignals) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability/exported-signals"
+```
+
 ## Schemas {#schemas}
 
 The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `ExportedMetric` {#schema-exportedmetric}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `meter` | string | yes |  |
+| `set` | string | yes |  |
+| `type` | string | yes |  |
+| `unit` | string, nullable | yes |  |
+| `description` | string, nullable | yes |  |
+| `exported` | boolean | yes |  |
+
+### `ExportedMetricGroup` {#schema-exportedmetricgroup}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+| `description` | string | yes |  |
+| `selected` | boolean | yes |  |
+| `exported` | boolean | yes |  |
+| `sets` | array of [`ExportedMetricSet`](#schema-exportedmetricset) | yes |  |
+| `metrics` | array of [`ExportedMetric`](#schema-exportedmetric) | yes |  |
+
+### `ExportedMetricSet` {#schema-exportedmetricset}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `selected` | boolean | yes |  |
+| `metrics` | integer (int32) | yes |  |
+
+### `ExportedSignalStates` {#schema-exportedsignalstates}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `exportActive` | boolean | yes |  |
+| `inactiveReason` | string, nullable | yes |  |
+| `metrics` | boolean | yes |  |
+| `traces` | boolean | yes |  |
+| `traceSampleRatio` | number (double) | yes |  |
+| `logs` | boolean | yes |  |
+| `logMinimumLevel` | string | yes |  |
+| `securityLog` | string | yes |  |
+| `userNamesInMetrics` | boolean | yes |  |
+
+### `ExportedSignals` {#schema-exportedsignals}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `signals` | [`ExportedSignalStates`](#schema-exportedsignalstates) | yes |  |
+| `groups` | array of [`ExportedMetricGroup`](#schema-exportedmetricgroup) | yes |  |
+| `neverExported` | array of string | yes |  |
+| `notes` | array of string | yes |  |
+| `metricCount` | integer (int32) | no |  |
+| `exportedMetricCount` | integer (int32) | no |  |
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 

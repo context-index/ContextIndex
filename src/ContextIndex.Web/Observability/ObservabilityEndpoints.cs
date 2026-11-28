@@ -124,6 +124,12 @@ public static class ObservabilityEndpoints
             .WithSummary("Send a test signal per selected signal to the endpoint of the given settings and report success or the error (audited).")
             .Produces<TelemetryConnectionTest>().ProducesValidationProblem().Audited("observability.connection-tested", "observability");
 
+        observability.MapGet("/exported-signals", async (HttpContext http, ExportedSignalsService signals) =>
+                Results.Ok(await signals.GetAsync(await http.GetAccessScopeAsync(), "api", http.RequestAborted)))
+            .WithSummary("What the telemetry export sends: the state of metrics, traces, logs and the security log, every registered metric by group " +
+                         "(name, meter, type, unit, exported or not) and what is never exported.")
+            .Produces<ExportedSignals>();
+
         var logs = Group(app, "/api/v1/admin/logs", "Logs");
         logs.MapGet("/", async (HttpContext http, LogStoreService service, string? stream, string? text, string? minLevel, DateTimeOffset? from, DateTimeOffset? to, string? category, string? traceId, string? requestId, string? userId, string? projectId, string? channel, string? cursor, int? pageSize) =>
                 Results.Ok(service.Query(await http.GetAccessScopeAsync(), new LogFilter(stream, text, minLevel, from, to, category, traceId, requestId, userId, projectId, channel).ToQuery(), cursor, pageSize ?? 100)))
