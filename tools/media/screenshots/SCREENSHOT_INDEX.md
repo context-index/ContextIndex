@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-320 screenshots, 2898 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `3b04cc93`.
+322 screenshots, 2916 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `b726b256`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2367 |
-| missing | 531 |
+| missing | 549 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -361,8 +361,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `plugins/acceleration` | detail | `/admin/plugins` | PluginAccelerationSection | 19 | 59 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 55 | 700 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/approve-permissions` | detail | `/admin/plugins` | PluginsPage | 55 | 700 | admin | 0/9 |  |
+| `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/approve-permissions` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 0/9 |  |
 | `plugins/cloud` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-artifacts` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-buy` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
@@ -379,14 +379,16 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
 | `plugins/host-version` | detail |  | PluginHostVersionSection | 16 | 51 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail |  | PluginIncompatibleDialog | 8 | 19 | admin | 0/9 |  |
-| `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 55 | 700 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 55 | 700 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 55 | 700 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/page` | page | `/admin/plugins` | PluginsPage | 85 | 990 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/page` | page | `/admin/plugins` | PluginsPage | 87 | 1018 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/permission-endpoint` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 |  |
 | `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publishers` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/vector-search-comparison` | detail | `/admin/plugins` | VectorBackendComparisonTable | 8 | 33 | admin | 0/9 |  |
+| `plugins/vector-search-offer` | detail | `/admin/plugins` | VectorSearchOfferDialog | 7 | 14 | admin | 0/9 |  |
 
 ### profile
 
@@ -715,6 +717,8 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | UsageStatisticsPanel | `usage-statistics/last-sent`, `usage-statistics/plugin-meters`, `usage-statistics/status` |
 | UserMenu | `interface/user-menu` |
 | UsersPage | `users/edit-user`, `users/new-user`, `users/page`, `users/permissions` |
+| VectorBackendComparisonTable | `plugins/vector-search-comparison` |
+| VectorSearchOfferDialog | `plugins/vector-search-offer` |
 
 ## Shared components
 
@@ -722,11 +726,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 320 |
-| Routes | 320 |
-| Icon | 318 |
-| Button | 301 |
-| FrameSweep | 301 |
+| App | 322 |
+| Routes | 322 |
+| Icon | 320 |
+| Button | 303 |
+| FrameSweep | 303 |
 | Badge | 277 |
 | Callout | 276 |
 | Section | 238 |
@@ -738,8 +742,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | StatusChip | 215 |
 | BrandedPageTitle | 214 |
 | Checkbox | 204 |
+| Dialog | 176 |
 | Pagination | 175 |
-| Dialog | 174 |
 | TextField | 173 |
 | DataTable | 172 |
 | SortHeader | 172 |
@@ -1105,6 +1109,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/permissions` | all | missing | not generated yet |
 | `plugins/publisher-dialog` | all | outdated | changed: code, style, text, data, capture |
 | `plugins/publishers` | all | outdated | changed: code, style, text, data, capture |
+| `plugins/vector-search-comparison` | all | missing | not generated yet |
+| `plugins/vector-search-offer` | all | missing | not generated yet |
 | `profile/recovery-codes` | all | outdated | changed: code, style, text, data, capture |
 | `profile/security` | all | outdated | changed: code, style, text, data, capture |
 | `projects/change-database` | all | outdated | changed: code, style, text, data, capture |

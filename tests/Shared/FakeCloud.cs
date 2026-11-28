@@ -67,6 +67,8 @@ public sealed class FakeCloud : HttpMessageHandler
     public List<Call> Calls { get; } = [];
     public bool Offline { get; set; }
     public bool SalesOpen { get; set; }
+    /// <summary>The status field <c>deployment</c> (null: production; <c>staging</c> for the test deployment).</summary>
+    public string? Deployment { get; set; }
     public bool TrialsOpen { get; set; } = true;
     public string AccountMode { get; set; } = "accounts";
     public string TermsVersion { get; set; } = "2026-11";
@@ -216,7 +218,7 @@ public sealed class FakeCloud : HttpMessageHandler
             {
                 ("GET", "/api/v1/status") => Json(new
                 {
-                    salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true, accountMode = AccountMode, catalogSource = "local", licenseProtocol = "1",
+                    salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true, deployment = Deployment, accountMode = AccountMode, catalogSource = "local", licenseProtocol = "1",
                     deviceFlow = AccountMode == "accounts", purchaseNeedsAccount = AccountMode == "accounts", freeLicenseNeedsAccount = false,
                 }),
                 ("POST", "/api/v1/device/code") => DeviceCode(body),

@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
@@ -120,18 +124,18 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         var spaces = context.Render<PluginVectorSpacesSection>();
         spaces.WaitForAssertion(() => Assert.NotEmpty(All(spaces, "[data-testid=vector-spaces-empty]")));
         Assert.Contains("needs a vector space builder plugin", One(spaces, "[data-testid=vector-spaces-no-builder]").TextContent, StringComparison.Ordinal);
-        Assert.True(One(spaces, "[data-ui-id='admin.plugins.vector-spaces.build']").HasAttribute("disabled"));
-        Assert.True(One(spaces, "[data-ui-id='admin.plugins.vector-spaces.rollback']").HasAttribute("disabled"));
-        // No vector search plugin: no per-project selection.
-        Assert.Empty(All(spaces, "[data-ui-id='admin.plugins.vector-spaces.search-backend']"));
+        Assert.True(One(spaces, "[data-ui-id='projects.id.vector-spaces.build']").HasAttribute("disabled"));
+        Assert.True(One(spaces, "[data-ui-id='projects.id.vector-spaces.rollback']").HasAttribute("disabled"));
+        // No vector search plugin: the selection shows only the built-in backend ("same as all projects").
+        Assert.Single(All(spaces, "[data-ui-id='projects.id.vector-spaces.search-backend'] option"));
         Assert.NotEmpty(All(spaces, "[data-testid=vector-spaces-empty]"));
         // Projects are offered by name, the first one selected.
         Assert.Equal(["shop-billing", "shop-orders"], All(spaces, "#vector-space-project option").Select(o => o.GetAttribute("value")));
 
         var compositions = context.Render<PluginCompositionsSection>();
         compositions.WaitForAssertion(() => Assert.NotEmpty(All(compositions, "[data-testid=compositions-no-plugin]")));
-        Assert.True(One(compositions, "[data-ui-id='admin.plugins.compositions.new']").HasAttribute("disabled"));
-        Assert.Empty(All(compositions, "[data-ui-id='admin.plugins.compositions.proposal']"));
+        Assert.True(One(compositions, "[data-ui-id='projects.id.compositions.new']").HasAttribute("disabled"));
+        Assert.Empty(All(compositions, "[data-ui-id='projects.id.compositions.proposal']"));
         Assert.NotEmpty(All(compositions, "[data-testid=compositions-empty]"));
     }
 
@@ -149,21 +153,21 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         // shop-orders uses "small"; build a vector space with "large".
         await cut.InvokeAsync(() => One(cut, "#vector-space-project").Change("shop-orders"));
         await cut.InvokeAsync(() => One(cut, "#vector-space-profile").Change("large"));
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.vector-spaces.build']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.vector-spaces.build']").Click());
         await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(30), Xunit.TestContext.Current.CancellationToken);
-        cut.WaitForAssertion(() => Assert.Equal(2, All(cut, "[data-ui-id='admin.plugins.vector-spaces.version']").Count));
+        cut.WaitForAssertion(() => Assert.Equal(2, All(cut, "[data-ui-id='projects.id.vector-spaces.version']").Count));
         // The space in use became version 1 (active); version 2 is being built.
         Assert.Equal(["Building", "Active"], All(cut, "[data-testid=vector-space-state]").Select(s => s.TextContent.Trim()));
         Assert.Contains(audit.Events, e => e.Action == "vector-space.version-created" && e.Details!.Contains("profile large", StringComparison.Ordinal));
 
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.vector-spaces.version.cancel'][data-ui-key='2']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.vector-spaces.version.cancel'][data-ui-key='2']").Click());
         await ConfirmAsync(confirm, "Cancel build");
         cut.WaitForAssertion(() => Assert.Equal(["Failed", "Active"], All(cut, "[data-testid=vector-space-state]").Select(s => s.TextContent.Trim())));
         Assert.Contains(audit.Events, e => e.Action == "vector-space.build-cancelled");
 
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.vector-spaces.version.remove'][data-ui-key='2']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.vector-spaces.version.remove'][data-ui-key='2']").Click());
         await ConfirmAsync(confirm, "Remove");
-        cut.WaitForAssertion(() => Assert.Single(All(cut, "[data-ui-id='admin.plugins.vector-spaces.version']")));
+        cut.WaitForAssertion(() => Assert.Single(All(cut, "[data-ui-id='projects.id.vector-spaces.version']")));
         Assert.Contains(audit.Events, e => e.Action == "vector-space.version-removed");
         Assert.DoesNotContain(Versions().Versions, v => v.Version == 2);
     }
@@ -188,7 +192,7 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Equal(["Ready", "Active"], All(cut, "[data-testid=vector-space-state]").Select(s => s.TextContent.Trim())));
         Assert.Contains("40 of 40 (100%)", cut.Markup, StringComparison.Ordinal);
 
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.vector-spaces.version.activate'][data-ui-key='2']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.vector-spaces.version.activate'][data-ui-key='2']").Click());
         await ConfirmAsync(confirm, "Activate");
         cut.WaitForAssertion(() => Assert.Equal(["Active", "Retired"], All(cut, "[data-testid=vector-space-state]").Select(s => s.TextContent.Trim())));
         Assert.Equal("large", ProfileOf("shop-orders"));
@@ -196,8 +200,8 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         Assert.Contains("small", activated.Details, StringComparison.Ordinal);
         Assert.Contains("large", activated.Details, StringComparison.Ordinal);
 
-        cut.WaitForAssertion(() => Assert.False(One(cut, "[data-ui-id='admin.plugins.vector-spaces.rollback']").HasAttribute("disabled")));
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.vector-spaces.rollback']").Click());
+        cut.WaitForAssertion(() => Assert.False(One(cut, "[data-ui-id='projects.id.vector-spaces.rollback']").HasAttribute("disabled")));
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.vector-spaces.rollback']").Click());
         await ConfirmAsync(confirm, "Roll back");
         cut.WaitForAssertion(() => Assert.Equal(["Retired", "Active"], All(cut, "[data-testid=vector-space-state]").Select(s => s.TextContent.Trim())));
         Assert.Equal("small", ProfileOf("shop-orders"));
@@ -236,36 +240,36 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         await SelectAsync(PluginExtensionPoints.ProjectPartitioning, partitioner.Id);
         var confirm = context.Render<ConfirmHost>();
         var cut = context.Render<PluginCompositionsSection>();
-        cut.WaitForAssertion(() => Assert.False(One(cut, "[data-ui-id='admin.plugins.compositions.new']").HasAttribute("disabled")));
+        cut.WaitForAssertion(() => Assert.False(One(cut, "[data-ui-id='projects.id.compositions.new']").HasAttribute("disabled")));
 
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.compositions.new']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.compositions.new']").Click());
         await cut.InvokeAsync(() => One(cut, "#composition-id").Input("shop"));
         await cut.InvokeAsync(() => One(cut, "#composition-name").Input("Shop"));
         // An empty member list is refused by the service and shown at the field.
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.compositions.editor.save']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.compositions.editor.save']").Click());
         cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "#composition-members-error")));
         foreach (var member in All(cut, "input[data-testid=composition-member]").ToList())
             await cut.InvokeAsync(() => member.Change(true));
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.compositions.editor.save']").Click());
-        cut.WaitForAssertion(() => Assert.Single(All(cut, "[data-ui-id='admin.plugins.compositions.composition']")));
-        Assert.Equal("shop", One(cut, "[data-ui-id='admin.plugins.compositions.composition']").GetAttribute("data-ui-key"));
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.compositions.editor.save']").Click());
+        cut.WaitForAssertion(() => Assert.Single(All(cut, "[data-ui-id='projects.id.compositions.composition']")));
+        Assert.Equal("shop", One(cut, "[data-ui-id='projects.id.compositions.composition']").GetAttribute("data-ui-key"));
         Assert.Contains("shop-billing", cut.Markup, StringComparison.Ordinal);
         var saved = Assert.Single(audit.Events, e => e.Action == "project-composition.saved");
         Assert.Contains("shop-billing, shop-orders", saved.Details, StringComparison.Ordinal);
 
         // Edit: the id stays, one member is removed.
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.compositions.composition.edit']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.compositions.composition.edit']").Click());
         Assert.True(One(cut, "#composition-id").HasAttribute("readonly"));
         await cut.InvokeAsync(() => All(cut, "input[data-testid=composition-member]")[0].Change(false));
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.compositions.editor.save']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.compositions.editor.save']").Click());
         cut.WaitForAssertion(() => Assert.Equal(2, audit.Events.Count(e => e.Action == "project-composition.saved")));
         Assert.Contains("→", audit.Events.Last(e => e.Action == "project-composition.saved").Details, StringComparison.Ordinal);
 
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.compositions.proposal.propose']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.compositions.proposal.propose']").Click());
         cut.WaitForAssertion(() => Assert.Single(All(cut, "[data-testid=composition-proposal]")));
         Assert.Contains("shop-billing-api", One(cut, "[data-testid=composition-proposal]").TextContent, StringComparison.Ordinal);
 
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.compositions.composition.delete']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='projects.id.compositions.composition.delete']").Click());
         await ConfirmAsync(confirm, "Delete");
         cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-testid=compositions-empty]")));
         Assert.Contains(audit.Events, e => e.Action == "project-composition.deleted" && e.Target == "composition shop");
@@ -278,16 +282,130 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         Contribute((PluginExtensionPoints.VectorSpaceBuilder, builder));
         var changes = 0;
         var cut = context.Render<PluginExtensionPointsSection>(p => p.Add(c => c.OnChanged, () => changes++));
-        var select = $"[data-ui-id='admin.plugins.extension-points.select'][data-ui-key='{PluginExtensionPoints.VectorSpaceBuilder}']";
+        var select = $"[data-ui-id='admin.plugins.features.choices'][data-ui-key='{PluginExtensionPoints.VectorSpaceBuilder}'] input[type=radio]:last-of-type";
         cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, select)));
 
-        await cut.InvokeAsync(() => One(cut, select).Change(PluginExtensionPoints.ContributionKey(Plugin, builder.Id)));
+        await cut.InvokeAsync(() => All(cut, select).Last().Change(true));
         cut.WaitForAssertion(() => Assert.Equal(1, changes));
         var point = (await context.Services.GetRequiredService<ExtensionPointHost>().DescribeAsync(AccessScope.LocalAdministrator("test"), CancellationToken.None))
             .Single(p => p.Name == PluginExtensionPoints.VectorSpaceBuilder);
         Assert.Equal([PluginExtensionPoints.ContributionKey(Plugin, builder.Id)], point.Effective);
         Assert.Contains(audit.Events, e => e.Action == "extension-point.selection-changed" && e.Target == PluginExtensionPoints.VectorSpaceBuilder);
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.features.undo']").Click());
+        cut.WaitForAssertion(() => Assert.Equal(2, changes), TestHost.Wait);
+        var restored = await context.Services.GetRequiredService<ExtensionPointHost>().DescribeAsync(AccessScope.LocalAdministrator("test"), CancellationToken.None);
+        Assert.Empty(restored.Single(p => p.Name == PluginExtensionPoints.VectorSpaceBuilder).Selected);
     }
+
+    [Fact]
+    public async Task Mcp_switch_requires_confirmation_and_undo_preserves_another_administrators_choice()
+    {
+        var provider = new WaitingBuilder();
+        Contribute((PluginExtensionPoints.McpTools, provider));
+        var confirm = context.Render<ConfirmHost>();
+        var cut = context.Render<PluginExtensionPointsSection>();
+        var toggle = cut.WaitForElement("[data-ui-id='admin.plugins.features.toggle']", TestHost.Wait);
+        toggle.Change(true);
+        await ConfirmAsync(confirm, "Cancel");
+        Assert.Empty(audit.Events);
+        toggle.Change(true);
+        await ConfirmAsync(confirm, "Enable");
+        cut.WaitForAssertion(() => Assert.Single(audit.Events), TestHost.Wait);
+        var host = context.Services.GetRequiredService<ExtensionPointHost>();
+        var scope = AccessScope.LocalAdministrator("test");
+        var ct = Xunit.TestContext.Current.CancellationToken;
+        await host.AddToSelectionAsync(scope, PluginExtensionPoints.McpTools, "my-blog/tools", ExtensionSelectionSources.Features, ct);
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.features.undo']").Click());
+        cut.WaitForAssertion(() => Assert.Equal(3, audit.Events.Count), TestHost.Wait);
+        var point = (await host.DescribeAsync(scope, ct)).Single(p => p.Name == PluginExtensionPoints.McpTools);
+        Assert.Equal(["my-blog/tools"], point.Selected);
+    }
+
+    [Fact]
+    public void A_features_row_keeps_the_price_badge_inline_in_the_row_not_as_a_bar_under_it()
+    {
+        Contribute((PluginExtensionPoints.McpTools, new WaitingBuilder()));
+        var cut = context.Render<PluginExtensionPointsSection>();
+        var row = cut.WaitForElement("[data-testid=extension-feature-row]", TestHost.Wait);
+        var badge = row.QuerySelector("[data-testid=extension-feature-price]")!;
+        Assert.Contains("ci-badge", badge.ClassName);
+        Assert.Contains("ci-feature-row", badge.ParentElement!.ClassName);
+        Assert.NotNull(row.QuerySelector("[data-ui-id='admin.plugins.features.toggle']"));
+    }
+
+    [Fact]
+    public void Every_extension_point_is_listed_on_one_page_with_its_title_and_its_built_in_behaviour()
+    {
+        var cut = context.Render<PluginExtensionPointsSection>();
+        var rows = "[data-ui-id='admin.plugins.features.point']";
+        cut.WaitForAssertion(() => Assert.Equal(PluginExtensionPoints.All.Count, All(cut, rows).Count));
+        // All 16 points in the order of the documentation, with no pager: a deep link always finds its row.
+        Assert.Equal(PluginExtensionPoints.All.Select(p => p.Name).Order(), All(cut, rows).Select(r => r.GetAttribute("data-ui-key")).Order());
+        Assert.Empty(All(cut, ".ci-table-pager"));
+        foreach (var row in All(cut, rows))
+        {
+            var name = row.GetAttribute("data-ui-key")!;
+            var title = row.QuerySelector("[data-testid=extension-point-title]")!.TextContent.Trim();
+            Assert.False(title.StartsWith("ExtensionPoint", StringComparison.Ordinal), $"{name} has no title resource");
+            Assert.StartsWith("Built in: ", row.QuerySelector("[data-testid=extension-point-default]")!.TextContent.Trim(), StringComparison.Ordinal);
+            // The technical key is no longer the sub-line (it stays in the row's anchor and data-ui-key).
+            Assert.Equal(PluginStoreLinks.PointId(name), row.Id);
+        }
+        Assert.Equal("NPU acceleration", Title(cut, PluginExtensionPoints.NpuAcceleration));
+        Assert.Equal("Top-bar indicators", Title(cut, PluginExtensionPoints.TopBarIndicators));
+        Assert.Equal("Notification types", Title(cut, PluginExtensionPoints.NotificationTypes));
+        // The row the Dark Mode dialog links to (it was on the second page of ten rows before).
+        var theme = cut.Find("#" + PluginStoreLinks.PointId(PluginExtensionPoints.UiContributions));
+        Assert.Equal(PluginExtensionPoints.UiContributions, theme.GetAttribute("data-ui-key"));
+        Assert.Contains("light theme", theme.QuerySelector("[data-testid=extension-point-default]")!.TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Each_single_choice_select_is_named_after_its_extension_point()
+    {
+        var builder = new WaitingBuilder();
+        var reranker = new Reranker();
+        Contribute((PluginExtensionPoints.VectorSpaceBuilder, builder), (PluginExtensionPoints.SearchReranker, reranker));
+        var cut = context.Render<PluginExtensionPointsSection>();
+        cut.WaitForAssertion(() => Assert.Equal(2, All(cut, "fieldset.ci-radio-cards").Count));
+        var names = All(cut, "fieldset.ci-radio-cards legend").Select(e => e.TextContent.Trim()).ToList();
+        Assert.Contains("Embedding model switch without downtime", names);
+        Assert.Contains("Search reranker", names);
+        Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Theory]
+    [InlineData("ar", "تسريع NPU", "مدمج: ")]
+    [InlineData("de", "NPU-Beschleunigung", "Eingebaut: ")]
+    public void The_extension_point_titles_and_built_in_texts_are_translated(string language, string npu, string builtIn)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language);
+        var cut = context.Render<PluginExtensionPointsSection>();
+        cut.WaitForAssertion(() => Assert.Equal(PluginExtensionPoints.All.Count, All(cut, "[data-ui-id='admin.plugins.features.point']").Count));
+        Assert.Equal(npu, Title(cut, PluginExtensionPoints.NpuAcceleration));
+        Assert.All(All(cut, "[data-testid=extension-point-default]"), d => Assert.StartsWith(builtIn, d.TextContent.Trim(), StringComparison.Ordinal));
+        Assert.DoesNotContain("Built in:", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_extension_point_has_a_title_and_a_built_in_text_in_all_nine_languages()
+    {
+        var resources = new System.Resources.ResourceManager("ContextIndex.Web.Resources.SharedResource", typeof(SharedResource).Assembly);
+        foreach (var language in new[] { "en", "ar", "de", "el", "es", "fr", "it", "pt", "tr" })
+        {
+            var set = resources.GetResourceSet(language == "en" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(language), true, tryParents: false);
+            Assert.NotNull(set);
+            foreach (var point in PluginExtensionPoints.All)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(set.GetString("ExtensionPoint_" + point.Name)), $"{language}: ExtensionPoint_{point.Name}");
+                Assert.False(string.IsNullOrWhiteSpace(set.GetString("ExtensionPointDefault_" + point.Name)), $"{language}: ExtensionPointDefault_{point.Name}");
+            }
+        }
+    }
+
+    private static string Title(IRenderedComponent<PluginExtensionPointsSection> cut, string point) =>
+        cut.Find($"[data-ui-id='admin.plugins.features.point'][data-ui-key='{point}'] [data-testid=extension-point-title]").TextContent.Trim();
 
     [Fact]
     public void Without_a_reranker_plugin_search_reranking_explains_it_and_keeps_the_choice_disabled()

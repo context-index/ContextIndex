@@ -53,6 +53,8 @@ public static class ExtensionPointServices
         if (host == ContextIndexHostKind.Web)
         {
             services.AddHostedService<VectorSpaceBuildService>();
+            services.AddSingleton<VectorSearchStartupService>();
+            services.AddHostedService(sp => sp.GetRequiredService<VectorSearchStartupService>());
             services.AddHostedService<SavingsMeterService>();
             services.AddHostedService<ExtensionUsageSnapshotService>();
         }

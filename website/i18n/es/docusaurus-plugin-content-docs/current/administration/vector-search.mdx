@@ -1,0 +1,23 @@
+---
+title: "Búsqueda vectorial"
+description: "Cómo busca vectores ContextIndex (integrado con SQLite y pgvector) y cómo elegir el motor por proyecto."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Las búsquedas semánticas e híbridas comparan el vector de la consulta con los vectores guardados de los proyectos. Cada almacenamiento de ContextIndex tiene una búsqueda vectorial integrada: **SQLite** busca de forma exacta (una copia int8 en memoria elige los candidatos y float32 los reordena), **PostgreSQL** usa **pgvector** (exacto por debajo de 5.000 vectores, HNSW por encima). Un plugin puede responder en su lugar la parte vectorial (punto de extensión `vector-search`), para todos los proyectos o por proyecto; la búsqueda integrada responde siempre que el plugin no pueda, y ContextIndex sigue guardando todos los vectores.
+
+## Elegir el motor {#choosing}
+
+**Administración → Plugins → Puntos de extensión → Búsqueda vectorial** elige el motor de todos los proyectos, **Espacios vectoriales → Búsqueda vectorial para este proyecto** el de un solo proyecto (`contextindex extensions select vector-search <key>|builtin [--project <id>]`). Cada cambio se audita (`extension-point.selection-changed`). Tras una ejecución de indexación, cuando se selecciona un motor y una vez poco después del arranque del servidor, ContextIndex pide al motor que actualice su índice de los proyectos (un proyecto indexado por la CLI mientras el servidor estaba detenido se sincroniza entonces).
+
+## Estadísticas de uso {#usage-statistics}
+
+Cuando las estadísticas de uso anónimas están activadas: `vector-search.backend.plugin`, `vector-search.backend.not-ready`, `vector-search.backend.startup-prepare`, las claves del punto de extensión (`extension-point.vector-search.core|plugin`, `extension-point.selected.vector-search`, `extension-point.fallback.vector-search`).
+
+## Páginas relacionadas {#related-pages}
+
+- [Plugins: puntos de extensión](./plugins.mdx#extension-points)
+- [Base de datos](./database.mdx)

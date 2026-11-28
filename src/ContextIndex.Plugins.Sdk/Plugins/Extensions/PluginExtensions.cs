@@ -211,8 +211,12 @@ public static partial class PluginExtensionPoints
             "Changing a project's embedding model re-embeds in place; search uses the new model as soon as it is selected."),
         new(EmbeddingCache, typeof(IEmbeddingCacheProvider), 1, ExtensionCardinality.Single, false, "embedding-cache",
             "Vectors are reused within each database by model and text hash (local, per installation)."),
+        // Several backends from separate plugins: a licence lists its own backend's feature.
         new(VectorSearch, typeof(IVectorSearchBackend), 1, ExtensionCardinality.Single, true, "gpu-vector-search",
-            "Exact search in SQLite, pgvector (HNSW or exact) in PostgreSQL."),
+            "Exact search in SQLite, pgvector (HNSW or exact) in PostgreSQL.")
+        {
+            AlternativeLicenseFeatures = ["qdrant-vector-search"],
+        },
         // Several packs together (NVIDIA, AMD, Intel); the provider is chosen per GPU (ExecutionProviderHost). Each pack may be sold on its
         // own: a licence lists its vendor's feature. The free packs have no licence check (usable like any approved plugin).
         new(ExecutionProviders, typeof(IExecutionProviderPack), 2, ExtensionCardinality.Multiple, false, "nvidia-acceleration",
