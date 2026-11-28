@@ -1,0 +1,169 @@
+---
+title: "Pages, cartes et thèmes des plugins"
+description: "Où les plugins ajoutent à ContextIndex des pages, des sections, des cartes, des éléments de la barre supérieure, des paramètres et des thèmes, ce que vous voyez lorsqu'un plugin échoue, et comment les administrateurs masquent des contributions individuelles pour tout le monde, dans l'interface, avec l'API et avec la CLI."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Les plugins peuvent ajouter leur propre interface à ContextIndex via le point d'extension **Contributions à l'interface** (`ui-contributions`) : une
+page avec sa propre entrée dans la barre latérale, des sections et des cartes sur des pages existantes, des éléments dans la barre supérieure, des
+sections de paramètres et des thèmes. ContextIndex dessine le tout avec ses propres composants : le contenu des plugins ressemble donc au reste de
+l'application, dans chaque thème, dans les langues qui s'écrivent de droite à gauche et avec le clavier ou un lecteur d'écran.
+
+**Sans plugin, rien ne change.** Une contribution n'est affichée que tant que son plugin est actif, sélectionné sous
+[Points d'extension](plugins.mdx#extension-points) et sous licence. Les captures d'écran de cette page montrent le plugin de démonstration
+*Example insights* de la documentation avec des valeurs d'exemple.
+
+## Où les contributions apparaissent {#where}
+
+| Contribution | Où |
+|---|---|
+| **Page** | Une page à part entière, listée dans la barre latérale sous **Pages des plugins**. |
+| **Carte** | Sur la **Vue d'ensemble** sous les indicateurs clés, ou sur le **Tableau de bord d'exploitation** (administrateurs). |
+| **Section** | À la fin de la **Vue d'ensemble**, du **Tableau de bord d'exploitation**, de la **page d'un projet** ou du **Moniteur système**. |
+| **Élément de la barre supérieure** | Dans la barre supérieure, avant la cloche de notification ; un clic ouvre la page du plugin. |
+| **Paramètres** | Les vôtres sur la page **Profil** ; ceux de l'installation sous **Administration → Paramètres** (administrateurs). |
+| **Thème** | Dans le sélecteur de thème de la barre supérieure, à côté du thème clair. |
+
+Certaines contributions sont réservées aux administrateurs ; une section de projet n'apparaît que sur les pages des projets que vous pouvez lire.
+Chaque contribution indique son plugin (*Du plugin …*).
+
+<Screenshot
+  name="plugin-ui/home-card"
+  alt="Une carte de plugin sur la vue d'ensemble : son titre, deux indicateurs clés, un lien vers la page du plugin et le nom du plugin"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'figures'},
+    {n: 3, region: 'link'},
+    {n: 4, region: 'origin'},
+  ]}
+/>
+
+1. Le titre de la carte avec l'icône du plugin.
+2. Des indicateurs clés dans les couleurs du thème actuel.
+3. Un lien vers la page du plugin.
+4. Le plugin dont provient la carte.
+
+<Screenshot name="plugin-ui/home-section" alt="Une section de plugin à la fin de la vue d'ensemble avec des barres horizontales" marks={[{n: 1, region: 'bars'}]} />
+
+## Pages des plugins {#pages}
+
+Une page de plugin a l'adresse `/plugins/<plugin id>/<page id>` et une entrée sous **Pages des plugins** dans la barre latérale. L'en-tête
+appartient à ContextIndex (le titre, le nom du plugin et sa description) ; le contenu appartient au plugin.
+
+<Screenshot
+  name="plugin-ui/page"
+  alt="Une page de plugin avec son entrée sous Pages des plugins dans la barre latérale, son en-tête, des indicateurs clés, un tableau, un bouton Refresh et la valeur du plugin dans la barre supérieure"
+  marks={[
+    {n: 1, region: 'nav'},
+    {n: 2, region: 'header'},
+    {n: 3, region: 'figures'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'actions'},
+    {n: 6, region: 'top-bar'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavPluginPages">Pages des plugins</span> : une entrée par page de plugin que vous pouvez ouvrir.
+2. L'en-tête avec <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Du plugin</span> et le nom du plugin.
+3. Des indicateurs clés.
+4. Un tableau.
+5. Les boutons exécutent une action du plugin ; elle est consignée dans le journal d'audit (`ui-contribution.action`).
+6. L'élément du plugin dans la barre supérieure.
+
+Lorsque l'adresse désigne une page que vous ne pouvez pas ouvrir (son plugin n'est pas actif ou n'a pas de licence, un administrateur l'a masquée,
+ou elle est réservée aux administrateurs), la page affiche <span class="ci-ui" data-key="PluginPageUnavailable">Cette page de plugin n'est pas disponible</span>
+au lieu d'une erreur.
+
+<Screenshot name="plugin-ui/top-bar" alt="La barre supérieure avec l'élément d'un plugin et le sélecteur de thème" marks={[{n: 1, region: 'item'}, {n: 2, region: 'theme'}]} />
+
+### État actuel des projets {#live-project-state}
+
+Avec la version 1.7 de l’API des plugins, un plugin peut appeler `UiRequest.GetProjectsAsync(cancellationToken)` lors d’un contrôle de disponibilité ou du rendu d’une page.
+Pour chaque projet que l’utilisateur peut lire, le résultat contient l’identifiant, le nom, le paramètre d’activation, le mode
+d’indexation configuré, l’heure de la dernière indexation réussie, l’état actuel de l’indexation et le nombre de documents. Les projets
+désactivés sont inclus si l’utilisateur peut les lire. L’heure reste absente jusqu’à ce qu’une exécution se termine avec succès ou
+avec des erreurs. Le nombre de documents reste absent si le magasin de connaissances est indisponible.
+
+Chaque appel lit l’état actuel. Un utilisateur non connecté reçoit une liste vide. Les plugins qui utilisent cette méthode en lecture
+seule doivent déclarer `pluginApiMinorVersion: 7` dans leur manifeste. Ils peuvent afficher les résultats dans un tableau `UiTable`
+avec les composants de ContextIndex.
+
+### Liens du projet actuel {#project-links}
+
+À partir de l’API de plugins 1.8, un plugin peut appeler `UiRequest.GetProjectLinksAsync(cancellationToken)` lors de la vérification de la disponibilité ou du rendu d’une section ou d’une carte dans l’emplacement de projet. Le résultat énumère les liens du projet pour lequel le contenu est affiché : l’identifiant de l’autre projet, le type de lien (`DependsOn`, `SharesDatabase` ou `Related`) et le sens (`Outgoing` lorsque le projet est lié à l’autre projet, `Incoming` lorsque l’autre projet est lié à lui). Seuls les liens de ce projet sont visibles, jamais les liens entre d’autres projets, et seuls les liens vers des projets que la personne peut lire sont listés. La liste est vide sans projet (par exemple sur une page de plugin) et pour une personne anonyme. La méthode est en lecture seule. Les plugins qui l’utilisent doivent déclarer `pluginApiMinorVersion: 8` dans leur manifeste. Les analyseurs lisent les mêmes informations via `LinkedProjects.Links` ([Analyseurs](../developer-guide/analyzers.md#project-links)).
+
+### Fichiers générés par un bouton {#downloads}
+
+Un bouton peut générer un fichier pour vous, par exemple un export CSV, PDF ou JSON. Le téléchargement démarre aussitôt ; sous le contenu,
+<span class="ci-ui" data-key="PluginDownloadReady">Votre fichier est prêt.</span> indique le nom du fichier avec sa taille et conserve le lien pendant cinq minutes
+pour une nouvelle tentative. Le lien ne fonctionne que pour vous, le fichier est toujours téléchargé (jamais ouvert dans la page) et chaque téléchargement est
+consigné dans le journal d'audit avec le plugin, le nom du fichier, sa taille et son SHA-256 (`ui-contribution.file-downloaded`). ContextIndex ne propose que des
+fichiers CSV, JSON, PDF, texte et Excel d'au plus 10 Mo.
+
+<Screenshot name="plugin-ui/download" alt="Une page de plugin après Export CSV : les boutons et la ligne avec le fichier, sa taille et la durée de validité du lien" marks={[{n: 1, region: 'button'}, {n: 2, region: 'link'}]} />
+
+## Paramètres {#settings}
+
+La section de paramètres d'un plugin présente les champs du plugin avec les commandes de ContextIndex : des choix, des choix multiples, des nombres (avec leur
+unité et la plage autorisée, par exemple <span class="ci-ui" data-key="PluginSettingNumberRange" data-quote="partial">De</span> 1 000 à 10 000 000)
+et des textes (avec leur longueur maximale). **Enregistrer** vérifie chaque valeur sur le serveur, n'accepte que ce que le plugin autorise (une option qu'il
+propose, un nombre dans sa plage et ses pas, un texte dans sa longueur et son format) et affiche sinon la raison au niveau du champ ; l'enregistrement est
+consigné dans le journal d'audit (`ui-contribution.settings-changed`, ancien → nouveau). Vos valeurs sur la page Profil
+n'appartiennent qu'à vous ; les valeurs sous **Administration → Paramètres** s'appliquent à toute l'installation. Les valeurs enregistrées sont
+conservées tant que le plugin est désactivé.
+
+<Screenshot name="plugin-ui/settings" alt="La section de paramètres d'un plugin sur la page Profil avec deux choix, un nombre avec son unité, un texte et Enregistrer" marks={[{n: 1, region: 'fields'}, {n: 2, region: 'number'}, {n: 3, region: 'text'}, {n: 4, region: 'save'}]} />
+
+## Thèmes {#themes}
+
+ContextIndex possède un seul thème qui lui est propre, le thème clair. Le sélecteur de thème de la barre supérieure liste
+<span class="ci-ui" data-key="ThemeLight">Thème clair</span> et chaque thème de plugin, signalé par *(plugin)* ; le thème sombre est le plugin
+[Dark Mode](../plugins/dark-mode.mdx). Un thème de plugin remplace les couleurs du thème clair ; ContextIndex écrit lui-même sa feuille de style et
+n'accepte que des couleurs. Votre choix est enregistré dans ce navigateur. Lorsque le plugin est supprimé, masqué ou n'a plus de licence, le thème
+clair s'applique ; le choix reste enregistré et revient avec le plugin. Le thème clair reste toujours disponible.
+
+<Screenshot name="plugin-ui/theme-switch" alt="Le sélecteur de thème avec le thème clair et un thème de plugin" />
+
+## Lorsqu'un plugin échoue {#errors}
+
+Un plugin qui échoue, répond par quelque chose d'invalide ou met plus de 5 secondes ne casse jamais la page. Sa contribution affiche
+<span class="ci-ui" data-key="PluginContributionFailed">Cette partie n'a pas pu être affichée</span> avec **Réessayer**, tandis que le reste de la
+page fonctionne. Les administrateurs trouvent les détails dans le journal et dans le journal d'audit (`extension-point.fell-back`, au plus une fois
+par heure par contribution et par raison). L'élément de la barre supérieure d'un plugin qui échoue est simplement omis.
+
+<Screenshot
+  name="plugin-ui/error-card"
+  alt="La carte d'erreur d'une carte de plugin en échec sur le tableau de bord d'exploitation, avec Réessayer"
+  marks={[{n: 1, region: 'message'}, {n: 2, region: 'retry'}]}
+/>
+
+## Masquer des contributions {#hiding}
+
+Dans l’onglet Fonctionnalités, cherchez le plugin sous la fonctionnalité concernée. Dépliez la liste si nécessaire. Vous pouvez masquer ou afficher chaque élément pour tout le monde en laissant le plugin activé. Chaque modification est enregistrée sous `ui-contribution.visibility-changed`.
+
+<Screenshot name="plugin-ui/admin-list" pending marks={[{n: 1, region: "item"}, {n: 2, region: "status"}, {n: 3, region: "toggle"}]} alt="Visibilité" />
+
+### Avec l'API et la CLI {#api}
+
+```bash
+# Every contribution with its key, kind, slot and status (administrators)
+contextindex ui-contributions all
+# Hide one for everyone, show it again
+contextindex ui-contributions hide example.insights/ui/token-savings
+contextindex ui-contributions unhide example.insights/ui/token-savings
+```
+
+La même chose via HTTP : `GET /api/v1/admin/ui-contributions` et `PUT /api/v1/admin/ui-contributions/hidden` avec
+`{"key": "example.insights/ui/token-savings", "hidden": true}`. L'outil MCP `list_ui_contributions` liste les contributions (en lecture seule).
+Voir la [référence de l'API HTTP](../http-api/reference/plugins.mdx) et la [référence de la CLI](../cli/reference.mdx).
+
+## Pages connexes {#related-pages}
+
+- [Plugins](plugins.mdx) : charger, approuver et sélectionner des plugins.
+- [Dark Mode](../plugins/dark-mode.mdx) : le thème sombre, un plugin de thème.
+- [Sécurité et audit](security-and-audit.mdx) : le journal d'audit.
