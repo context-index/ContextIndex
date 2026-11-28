@@ -173,9 +173,15 @@ public sealed class UpdateInstallTests(UpdateInstallServerFixture fixture, Playw
         await Expect(install).ToHaveAttributeAsync("data-phase", "restarting");
         await Expect(Page.GetByTestId("update-install-restarting")).ToContainTextAsync("This page reconnects when the server is back.");
 
-        // The test host only recorded the stop; the installation waits for the switch that Program does after the stop.
-        Assert.True(Fixture.Server.Services.GetRequiredService<ContextIndex.Web.InAppUpdateHost>().Requested);
-        Assert.True(Fixture.Server.Services.GetRequiredService<InAppUpdateService>().ExitPending);
+        // The test host only recorded the stop; the installation waits for the switch that Program does after the stop. The page shows
+        // "restarting" as soon as the phase changes; the service asks the host to stop only after it started the Windows helper and wrote
+        // the audit event, so wait for the request instead of reading it at once.
+        var host = Fixture.Server.Services.GetRequiredService<ContextIndex.Web.InAppUpdateHost>();
+        var updates = Fixture.Server.Services.GetRequiredService<InAppUpdateService>();
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (!(host.Requested && updates.ExitPending) && DateTime.UtcNow < deadline) await Task.Delay(100);
+        Assert.True(host.Requested, "The installation did not ask the host to stop within 30 seconds.");
+        Assert.True(updates.ExitPending);
         await AssertHealthyAsync();
     }
 }
