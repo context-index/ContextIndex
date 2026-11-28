@@ -295,6 +295,31 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.action.install"));
     }
 
+    [Theory]
+    [InlineData("0.9.0-dev", "0.9.0-dev", false)]
+    [InlineData("0.9.0-dev", "0.8.0", true)]
+    [InlineData("0.9.0", "1.0.0", false)]
+    public void The_detail_view_offers_an_update_only_for_a_newer_version_and_shows_installed_otherwise(string offered, string installed, bool update)
+    {
+        // The owner's Dark Mode: "Version 0.9.0-dev / Installed version 0.9.0-dev" offered an Update button.
+        var item = Catalog("contextindex.dark-mode", "Appearance: Dark Mode", version: offered, installed: installed, pricing: new PluginPricing("free", true));
+        var listing = new PluginStoreListing("contextindex.dark-mode", item, null);
+        Assert.Equal(update, listing.UpdateAvailable);
+        var cut = Detail(listing);
+
+        if (update)
+        {
+            Assert.Contains("Update", Dom.One(cut, "[data-testid=plugin-catalog-install]").TextContent, StringComparison.Ordinal);
+            Assert.Empty(Dom.All(cut, "[data-testid=plugin-store-detail-installed]"));
+        }
+        else
+        {
+            Assert.Empty(Dom.All(cut, "[data-testid=plugin-catalog-install]"));
+            Assert.Empty(Dom.All(cut, "[data-testid=plugin-catalog-install-incompatible]"));
+            Assert.Contains("Installed", Dom.One(cut, "[data-testid=plugin-store-detail-installed]").TextContent, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public void An_incompatible_plugin_shows_the_reason_and_its_install_opens_the_incompatible_dialog()
     {

@@ -5,10 +5,14 @@ using System.Text;
 using System.Text.Json;
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Extensions;
+using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Plugins.Licensing;
 using ContextIndex.Plugins.Signing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ContextIndex.IntegrationTests.Plugins;
 
@@ -57,7 +61,8 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
         {
             public string Id => "%ID%";
             public string DisplayName => "Night theme";
-            public string Version => "1.0.0";
+            // Stale on purpose (like Dark Mode 1.0.0): the manifest's version is the one the host shows and compares.
+            public string Version => "0.1.0-from-code";
 
             public void Register(IPluginRegistration registration)
             {
@@ -86,10 +91,22 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
 
             public async Task<UiAvailability> GetAvailabilityAsync(UiRequest request, CancellationToken cancellationToken)
             {
-                var free = host?.Pricing?.Model == PluginPricingModels.Free;
+                var free = %FREE%;
                 if (free) return UiAvailability.All;
                 var status = await guard.CheckAsync(cancellationToken: cancellationToken);
-                return status.IsUsable ? UiAvailability.All : new UiAvailability(false, Reason: "no usable licence (" + status.State + ")");
+                return status.IsUsable ? UiAvailability.All
+                    : new UiAvailability(false, Reason: "no usable licence (" + status.State + "); assembly location: '" + Location + "'");
+            }
+
+            public static string Location => typeof(Appearance).Assembly.Location;
+
+            // How Dark Mode 1.0.0 decided: the manifest next to the assembly (it is on disk, but the assembly has no location).
+            private static bool ManifestNextToAssemblySaysFree()
+            {
+                var folder = System.IO.Path.GetDirectoryName(Location);
+                if (string.IsNullOrEmpty(folder)) return false;
+                var path = System.IO.Path.Combine(folder, "contextindex-plugin.json");
+                return System.IO.File.Exists(path) && System.IO.File.ReadAllText(path).Contains("\"free\"", StringComparison.Ordinal);
             }
 
             public Task<UiContent> RenderAsync(UiRequest request, CancellationToken cancellationToken) => Task.FromResult(UiContent.Empty);
@@ -104,10 +121,15 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
         }
         """;
 
-    private byte[] Package(string id, string pricing)
+    /// <summary>Where the plugin reads whether it is free: the host (plugin API 1.6) or, like Dark Mode 1.0.0, the manifest next to its assembly.</summary>
+    private const string FromHost = "host?.Pricing?.Model == PluginPricingModels.Free";
+    private const string FromManifestFile = "ManifestNextToAssemblySaysFree()";
+
+    private byte[] Package(string id, string pricing, string free = FromHost)
     {
         var licensing = typeof(LicenseGuard).Assembly.Location;
-        var source = PluginSource.Replace("%ID%", id, StringComparison.Ordinal).Replace("%KEY%", publisher.PublicKey, StringComparison.Ordinal);
+        var source = PluginSource.Replace("%ID%", id, StringComparison.Ordinal).Replace("%KEY%", publisher.PublicKey, StringComparison.Ordinal)
+            .Replace("%FREE%", free, StringComparison.Ordinal);
         return TestPackages.Pack(new Dictionary<string, byte[]>
         {
             ["Test.Themes.dll"] = TestPackages.Compile("Test.Themes", source, licensing),
@@ -116,9 +138,9 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
         }, new PackageSigningKey(publisher.PrivateKeyPem, "Sample publisher"));
     }
 
-    private async Task InstallAndApproveAsync(string id, string pricing)
+    private async Task InstallAndApproveAsync(string id, string pricing, string free = FromHost)
     {
-        var content = new ByteArrayContent(Package(id, pricing));
+        var content = new ByteArrayContent(Package(id, pricing, free));
         content.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.contextindex.plugin-package");
         var upload = await admin.PostAsync("/api/v1/admin/plugins/packages?fileName=night.cipkg", content, Ct);
         Assert.True(upload.StatusCode == HttpStatusCode.OK, await upload.Content.ReadAsStringAsync(Ct));
@@ -177,6 +199,17 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
             }
             Assert.Equal(PluginLicenseStates.Missing, Runtime.LicenseStatus(id)!.State);
             Assert.Single(await Ui.ThemesAsync(Ct));
+
+            // One version everywhere: the verified manifest's (the store compares it with the catalog), not the plugin code's.
+            Assert.Equal("1.0.0", Runtime.Describe().Single(p => p.PluginId == id).Version);
+
+            // The licence check reaches the audit log by itself (the flusher keeps running), without anyone opening the plugins page.
+            var auditDeadline = DateTime.UtcNow.AddSeconds(30);
+            while (!(await factory.AuditAsync("plugin.license.checked")).Any(a => a.Details?.Contains("free plugin, no licence required", StringComparison.Ordinal) == true))
+            {
+                if (DateTime.UtcNow > auditDeadline) Assert.Fail("The licence check after the activation was not audited without opening the plugins page.");
+                await Task.Delay(100, Ct);
+            }
         }
         finally
         {
@@ -204,5 +237,63 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
         Assert.Equal((true, UiThemeWithheld.Licence), (state.Active, state.Withheld));
         Assert.Contains("needs a licence", state.Problem, StringComparison.Ordinal);
         Assert.DoesNotContain($"data-ci-theme=\"{id}/night\"", await StylesheetAsync(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// What a restart does (as in PluginRestartTests): read the database approvals before the container is built, then load; with the host's
+    /// extension points and UI contributions over the restarted runtime (the selection is the stored one). No licence check has run yet.
+    /// </summary>
+    private (PluginRuntime Runtime, UiContributionService Ui) Restart()
+    {
+        var database = factory.Services.GetRequiredService<EffectiveDatabase>();
+        var module = DatabaseBootstrap.Module(factory.Services.GetRequiredService<IReadOnlyList<IDatabaseProviderModule>>(), database.Provider);
+        var paths = factory.Services.GetRequiredService<DataPaths>();
+        var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, paths.PluginsDirectory, Path.Combine(factory.Root, "native-restart"), NullLogger.Instance);
+        runtime.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, NullLogger.Instance));
+        var state = factory.Services.GetRequiredService<ExtensionStateStore>();
+        var scopes = factory.Services.GetRequiredService<IServiceScopeFactory>();
+        var host = new ExtensionPointHost(runtime, state, scopes, NullLogger<ExtensionPointHost>.Instance);
+        return (runtime, new UiContributionService(host, state, scopes, NullLogger<UiContributionService>.Instance, plugins: runtime));
+    }
+
+    [Fact]
+    public async Task A_free_theme_plugin_loaded_at_startup_is_offered_before_any_licence_check_without_a_licence()
+    {
+        const string id = "acme.night-startup";
+        await InstallAndApproveAsync(id, """{ "model": "free", "mayBecomePaid": false }""");
+        await SelectAsync(id);
+
+        var (runtime, ui) = Restart();
+        using (runtime)
+        {
+            Assert.Equal(PluginRuntimeState.Active, runtime.Describe().Single(p => p.PluginId == id).State);
+            // The startup pass has not checked the licence: no status, and none is needed.
+            Assert.Null(runtime.LicenseStatus(id));
+            Assert.True(runtime.HasLicenseCheck(id));
+            Assert.Null(runtime.LicenseRefusal(id));
+            var theme = Assert.Single(await ui.ThemesAsync(Ct));
+            Assert.Equal(id + "/night", theme.Id);
+            Assert.Contains($":root[data-ci-theme=\"{id}/night\"]", (await ui.ThemeStylesheetAsync(Ct)).Css, StringComparison.Ordinal);
+            Assert.Equal(new UiThemePluginState(true, null, null), await ui.ThemePluginStateAsync(id, Ct));
+        }
+    }
+
+    [Fact]
+    public async Task A_plugin_that_reads_its_pricing_next_to_its_assembly_counts_itself_paid_and_withholds_its_theme()
+    {
+        // The owner's case (Dark Mode 1.0.0): free in its manifest, installed, approved, selected, the host needs no licence - but the plugin
+        // looks for its manifest next to its assembly, which the host loaded from verified bytes (no location), counts itself paid and says
+        // "unavailable" without a licence. Fixed in the plugin by IPluginHost.Pricing; the theme switch now says why instead of "install it".
+        const string id = "acme.night-file";
+        await InstallAndApproveAsync(id, """{ "model": "free", "mayBecomePaid": false }""", FromManifestFile);
+        await SelectAsync(id);
+        Assert.True(File.Exists(Path.Combine(factory.Plugins, id, PluginPackageArchive.ManifestFileName)), "the manifest is on disk next to the plugin");
+        Assert.Null(Runtime.LicenseRefusal(id));
+
+        Assert.Empty(await Ui.ThemesAsync(Ct));
+        var state = await Ui.ThemePluginStateAsync(id, Ct);
+        Assert.Equal((true, UiThemeWithheld.Unavailable), (state.Active, state.Withheld));
+        Assert.Contains("no usable licence", state.Problem, StringComparison.Ordinal);
+        Assert.Contains("assembly location: ''", state.Problem, StringComparison.Ordinal);
     }
 }

@@ -406,26 +406,31 @@ public sealed partial class PluginAdministrationService(
         return new PluginReindexResult(projects.Count, projects, fullRebuild);
     }
 
-    /// <summary>Writes plugin events recorded before the database was available (startup loads) to the audit log.</summary>
+    /// <summary>
+    /// Writes the plugin events the runtime queued (startup loads, the licence checks after an activation or at startup) to the audit log,
+    /// through <see cref="IAuditLog"/>: stored and mirrored to the structured log ("AUDIT plugin.license.checked ..."), like every other event.
+    /// Events not written yet are queued again when the database fails.
+    /// </summary>
     public async Task FlushRuntimeEventsAsync(CancellationToken cancellationToken)
     {
         var events = runtime.DrainEvents();
-        if (events.Count == 0) return;
-        try
+        for (var i = 0; i < events.Count; i++)
         {
-            foreach (var e in events)
-                db.AuditEvents.Add(new AuditEvent
+            var e = events[i];
+            try
+            {
+                await audit.WriteAsync(new AuditEvent
                 {
                     Timestamp = e.Timestamp, Actor = "system", Channel = AuditChannels.System, Action = e.Action, Target = Limit(e.Target, 512), Success = e.Success,
                     Details = Limit(AuditChanges.MaskDetails(e.Details) ?? "", 2000),
-                });
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
-        {
-            foreach (var entry in db.ChangeTracker.Entries<AuditEvent>().Where(e => e.State == EntityState.Added).ToList()) entry.State = EntityState.Detached;
-            runtime.RequeueEvents(events);
-            throw;
+                }, cancellationToken);
+            }
+            catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException or OperationCanceledException)
+            {
+                foreach (var entry in db.ChangeTracker.Entries<AuditEvent>().Where(a => a.State == EntityState.Added).ToList()) entry.State = EntityState.Detached;
+                runtime.RequeueEvents(events.Skip(i).ToList());
+                throw;
+            }
         }
     }
 
@@ -663,19 +668,26 @@ public sealed partial class PluginAdministrationService(
     private static partial Regex Sha256Pattern();
 }
 
-/// <summary>Writes plugin events of the startup (loads, failures) to the audit log once the database is available.</summary>
-public sealed class PluginAuditFlushService(IServiceScopeFactory scopeFactory, ILogger<PluginAuditFlushService> logger) : BackgroundService
+/// <summary>
+/// Writes the plugin events the runtime queues (startup loads and failures, the licence checks after an activation and at startup, which run
+/// in the background and may finish later) to the audit log: once the database is available, then every few seconds while the host runs (a
+/// drain of an empty queue costs nothing). Before, it wrote once after the start, so a startup licence check that finished later stayed queued
+/// until an administrator opened the plugins page, and never showed in the log.
+/// </summary>
+public sealed class PluginAuditFlushService(IServiceScopeFactory scopeFactory, ILogger<PluginAuditFlushService> logger, PluginRuntime? runtime = null) : BackgroundService
 {
+    public static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        for (var attempt = 0; attempt < 60 && !stoppingToken.IsCancellationRequested; attempt++)
+        for (var attempt = 0; !stoppingToken.IsCancellationRequested; attempt++)
         {
             try
             {
-                await Task.Delay(TimeSpan.FromSeconds(attempt == 0 ? 1 : 5), stoppingToken);
+                await Task.Delay(attempt == 0 ? TimeSpan.FromSeconds(1) : Interval, stoppingToken);
+                if (attempt > 0 && runtime is { HasPendingEvents: false }) continue;
                 await using var scope = scopeFactory.CreateAsyncScope();
                 await scope.ServiceProvider.GetRequiredService<PluginAdministrationService>().FlushRuntimeEventsAsync(stoppingToken);
-                return;
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

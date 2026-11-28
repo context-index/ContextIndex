@@ -443,6 +443,9 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         lock (sync) return entries.TryGetValue(sha256, out var entry) ? Describe(entry) : null;
     }
 
+    /// <summary>True while events wait for <see cref="DrainEvents"/> (the audit flusher checks it before it opens a scope).</summary>
+    public bool HasPendingEvents => !pendingEvents.IsEmpty;
+
     /// <summary>Plugin events not yet written to the audit log (startup loads happen before the database is available).</summary>
     public IReadOnlyList<PluginRuntimeEvent> DrainEvents()
     {
@@ -495,7 +498,9 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
             Loaded = loaded,
             PluginId = loaded?.PluginId ?? package.ExpectedPluginId,
             DisplayName = loaded?.Entries.FirstOrDefault()?.DisplayName ?? package.DisplayName,
-            Version = loaded?.Version ?? package.Version,
+            // The verified manifest's version first: the same version the store compares and shows as installed. The plugin's own
+            // IContextIndexPlugin.Version can be stale (Dark Mode 1.0.0 reported "1.0.0" in a package released as 0.9.0-dev).
+            Version = package.Manifest?.Version ?? loaded?.Version ?? package.Version,
             Contributions = loaded?.Contributions ?? [],
             HasServiceContributions = loaded?.HasServiceContributions ?? false,
             Free = package.Manifest?.Pricing?.Model == PluginPricingModels.Free,
