@@ -38,7 +38,9 @@ yalnızca onaylananlar, yalnızca commit edilenler) burada kullanılamaz.
 ```
 
 - İlk satır: eşleşmelerin **toplam** sayısı (yalnızca yazdırılanların değil), **kullanılan** mod ve milisaniye cinsinden
-  süre.
+  süre. Bir arama yeniden sıralama eklentisi seçiliyken satır `, reranked by <name>` ile veya yeniden sıralayıcı bu kez kullanılmadığında
+  `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`) ile biter. Bkz.
+  [Yeniden sıralama](../user-guide/search#reranking).
 - Her sonuç: `[score] project:source/path:start-end  (matched by) title`, ardından alıntının dört boşlukla girintilenmiş en fazla
   **altı satırı** gelir. `source`, kaynak klasörün adıdır; `start-end` ise alıntının satır aralığıdır. `(matched by)` bölümü `keyword`,
   `semantic` veya her ikisi de metni bulduğunda `hybrid` olur.

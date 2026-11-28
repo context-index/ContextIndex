@@ -152,8 +152,9 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 
 > Αναζητήστε ευρετηριασμένη τεκμηρίωση και πηγαίο κώδικα (υβριδική αναζήτηση με λέξεις-κλειδιά + σημασιολογική αναζήτηση από προεπιλογή) σε ένα, περισσότερα ή όλα τα προσβάσιμα έργα, ακόμη και
 > όταν χρησιμοποιούν διαφορετικές βάσεις δεδομένων. Κάθε αποτέλεσμα αναφέρει το έργο προέλευσής του (projectId, projectName), την πηγή, τη διαδρομή, τους ακριβείς αριθμούς
-> γραμμών και μια παραπομπή· το failedProjects παραθέτει τα έργα στις βάσεις δεδομένων των οποίων δεν ήταν δυνατή η αναζήτηση (μερικό αποτέλεσμα). Χρησιμοποιήστε το get_document για
-> το πλήρες κείμενο. Τα ερωτήματα μπορούν να είναι σε οποιαδήποτε γλώσσα υποστηρίζει το μοντέλο ενσωματώσεων (π.χ. Αγγλικά, Γερμανικά, Γαλλικά, Ιταλικά).
+> γραμμών και μια παραπομπή· το failedProjects παραθέτει τα έργα στις βάσεις δεδομένων των οποίων δεν ήταν δυνατή η αναζήτηση (μερικό αποτέλεσμα)· το reranking (υπάρχει όταν
+> έχει διαμορφωθεί αναταξινομητής αναζήτησης) δείχνει αν αναδιέταξε τα πρώτα αποτελέσματα (status applied, fallback ή skipped· τα αναταξινομημένα αποτελέσματα
+> φέρουν reranked και rerankScore). Χρησιμοποιήστε το get_document για το πλήρες κείμενο. Τα ερωτήματα μπορούν να είναι σε οποιαδήποτε γλώσσα υποστηρίζει το μοντέλο ενσωματώσεων (π.χ. Αγγλικά, Γερμανικά, Γαλλικά, Ιταλικά).
 
 | Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
 |---|---|---|---|
@@ -172,13 +173,16 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 
 **Αποτέλεσμα.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` ή `failed`, `error`),
-`failedProjects[]` (`projectId`, `reason`) και `partial`.
+`failedProjects[]` (`projectId`, `reason`), `partial` και, μόνο όσο είναι επιλεγμένος αναταξινομητής αναζήτησης για τα έργα, `reranking`
+(`status`: `applied`, `fallback` ή `skipped`· `reranker`, `name`, `candidates`, `durationMs`, `reason`· δείτε
+[Αναταξινόμηση](../user-guide/search#reranking)).
 
 Κάθε αποτέλεσμα: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` ή
 `shared-postgresql`), `source`, `path`, `title`, `kind`, `headingPath`, `startLine`, `endLine`, `excerpt` (έως 8 γραμμές),
 `excerptStartLine`, `excerptEndLine`, `score`, `matchedBy` (`keyword`, `semantic` ή `hybrid` και για τα δύο), `branch`, `commit`,
 `uncommitted`, `scope`, `otherMatchesInDocument`, `citation`, `alsoFoundIn[]` (`projectId`, `source`, `path`, `startLine`,
-`documentId`). `relatedEntities[]`: `key`, `kind`, `name`, `projectId`, `documentId`, `location` (`path:line`), `relations`.
+`documentId`) και, αφού ένας αναταξινομητής το αναδιέταξε, `reranked` (`true`) και `rerankScore` (η βαθμολογία του αναταξινομητή· το `score` παραμένει
+η συγχωνευμένη συνάφεια). `relatedEntities[]`: `key`, `kind`, `name`, `projectId`, `documentId`, `location` (`path:line`), `relations`.
 
 ```json
 {

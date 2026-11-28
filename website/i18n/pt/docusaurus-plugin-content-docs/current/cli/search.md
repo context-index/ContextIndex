@@ -38,7 +38,9 @@ apenas aprovados, apenas com commit) não estão disponíveis aqui.
 ```
 
 - A primeira linha: o número **total** de correspondências (não apenas as apresentadas), o modo **utilizado** e o tempo em
-  milissegundos.
+  milissegundos. Enquanto estiver selecionado um plugin reordenador de pesquisa, termina com `, reranked by <name>` ou, quando o reordenador não
+  foi usado desta vez, `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). Consulte
+  [Reordenação](../user-guide/search#reranking).
 - Cada resultado: `[score] project:source/path:start-end  (matched by) title`, seguido de até **seis linhas** do excerto, com um avanço
   de quatro espaços. `source` é o nome da pasta de origem, `start-end` é o intervalo de linhas do excerto. «Correspondência por» é `keyword`,
   `semantic` ou `hybrid` quando ambos encontraram a passagem.

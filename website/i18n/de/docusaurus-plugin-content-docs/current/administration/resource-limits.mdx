@@ -146,6 +146,7 @@ Embedding-Phase dauerte etwa ein Viertel länger, der ganze Lauf 4–24 % länge
 | Embedding auf dem Prozessor, Tokenisierung | Prozessor | CPU-Limit für die Indizierung, CPU-Limit des Projekts, des Modells, der Funktion Embedding oder des Prozessors, Hintergrundpriorität |
 | Chat-Antworten lokaler Modelle (llama.cpp) | GPU und Prozessor | GPU-Limit des Modells, der Funktion Chat oder des Geräts (eine Pause vor jedem Token), CPU-Limit (Generierungs-Threads) |
 | Suchanfragen, Anfrage-Embeddings, die Weboberfläche, MCP-Tools | Prozessor, GPU | Nie begrenzt (interaktiv); ihre GPU-Zeit zählt zum Anteil von ContextIndex |
+| Ein Reranker-Plugin für die Suche ([Neuordnung der Suchergebnisse](./settings#search-reranking)) | GPU, NPU oder Prozessor | Die GPU- und CPU-Limits der Funktion Embedding oder des Geräts (eine Wartezeit vor jedem Aufruf; gezählt als Funktion `reranking`), Hintergrundpriorität und sein eigenes Zeitlimit |
 | Laden von Modellen, Aufwärmen, der Selbsttest eines Chat-Modells, die Stichprobe des Vektorraums | GPU / Prozessor | Nicht begrenzt (wenige Sekunden) |
 | Embedding- und Chat-Server (Ollama, OpenAI-kompatibel) | Der andere Server | Nicht die Maschine von ContextIndex |
 | Aufbau von PostgreSQL-Vektorindizes | Der Datenbankserver | `maintenance_work_mem` ([Indizierungsleistung](./indexing-performance#postgresql-vector-index)) |
