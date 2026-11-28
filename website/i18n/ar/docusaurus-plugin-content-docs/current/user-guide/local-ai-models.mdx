@@ -521,6 +521,47 @@ import Screenshot from '@site/src/components/Screenshot';
 2. مدى ملاءمة النموذج لهذا الحاسوب (الذاكرة، وGPU)، ويُفحص ذلك قبل التنزيل.
 3. المراجعة المثبَّتة، وتاريخها، وما إذا جرى التحقق من التنزيل.
 
+
+### النماذج التي تقرأ الصور {#models-that-read-images}
+
+تقبل بعض نماذج المحادثة الصور إلى جانب النص. وتميّزها الشارة <span class="ci-ui" data-key="ModelReadsImages">يقرأ الصور</span> على بطاقات الكتالوج، وفي جدول
+النماذج المثبَّتة الأخرى، وفي نتائج Hugging Face. ويعرض عامل التصفية <span class="ci-ui" data-key="AiFilterReadsImages">يقرأ الصور</span> أعلى الكتالوج هذه النماذج وحدها، وإذا
+اجتمع مع <span class="ci-ui" data-key="AiFilterCanThink">يمكنه التفكير</span> طُبِّق الاثنان معًا.
+
+<Screenshot
+  name="ai-models/catalog-vision"
+  pending
+  alt="الكتالوج بعد تصفيته على النماذج التي تقرأ الصور: عامل التصفية، والعدّاد، وGemma 3 مع شارة يقرأ الصور"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'count'},
+    {n: 3, region: 'badge'},
+  ]}
+/>
+
+1. عامل التصفية <span class="ci-ui" data-key="AiFilterReadsImages">يقرأ الصور</span>.
+2. عدد نماذج الكتالوج المعروضة.
+3. الشارة، ويوضّح تلميحها مصدر هذه المعلومة.
+
+لا تظهر الشارة إلا عندما يذكر ذلك مصدرٌ ما، ولا تُستنتج أبدًا من اسم النموذج. وإذا لم يذكر أي مصدر شيئًا، تبقى القدرة مجهولة ولا تظهر
+أي شارة.
+
+| النموذج | المصدر | التلميح |
+|---|---|---|
+| نموذج GGUF محلي | ملف إسقاط متعدد الوسائط (`*mmproj*.gguf`) في مجلد النموذج، بجوار ملف النموذج | <span class="ci-ui" data-key="ModelReadsImagesHint_projector">يقبل الصور: ملف الإسقاط متعدد الوسائط (mmproj) موجود بجوار ملف النموذج.</span> |
+| نموذج من الكتالوج | الحقل `vision` في الكتالوج | <span class="ci-ui" data-key="ModelReadsImagesHint_catalog">يقبل الصور وفقًا لكتالوج النماذج، متى وُضع ملف الإسقاط متعدد الوسائط (mmproj) بجوار ملف النموذج.</span> |
+| نتيجة من Hugging Face | وسم خط المعالجة `image-text-to-text`، أو `vision_config` في إعدادات النموذج، أو ملف إسقاط في المستودع | <span class="ci-ui" data-key="ModelReadsImagesHint_huggingface">يقبل الصور وفقًا لـ Hugging Face (وسم خط المعالجة أو إعدادات النموذج أو ملف إسقاط في المستودع).</span> |
+| Ollama | قدرات النموذج من `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">يقبل الصور وفقًا لـ Ollama (قدرات النموذج).</span> |
+| نقطة نهاية متوافقة مع OpenAI | معلومات النموذج من `/v1/models` إن قدّمها الخادم (وسائط الإدخال، `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">يقبل الصور وفقًا لمعلومات النموذج التي تقدّمها نقطة النهاية.</span> |
+
+لا ينزّل الكتالوج إلا ملف النموذج. ويقرأ Gemma 3 الصور متى وُضع ملف الإسقاط الخاص به في مجلد النموذج: نزّل
+`mmproj-model-f16.gguf` من مستودع النموذج على Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) وانسخه بجوار ملف النموذج. وإلى أن يتم ذلك تعرض
+البطاقة <span class="ci-ui" data-key="ModelVisionNeedsProjector">ملف الإسقاط غير موجود</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">لا يقرأ هذا النموذج الصور إلا بملف الإسقاط متعدد الوسائط (mmproj)، وهو غير مثبّت: ضعه بجوار ملف النموذج في مجلد النموذج.</span>
+
+وتُرجع قوائم النماذج في واجهة HTTP البرمجية (`GET /api/v1/chat/status`، `GET /api/v1/admin/chat/models`) وفي سطر الأوامر (`contextindex chat
+status`، `contextindex chat models list`) المعلومة نفسها: `vision` (`true` أو `false` أو `null` عندما تكون مجهولة) و`visionSource` (`projector` أو
+`catalog` أو `huggingface` أو `ollama` أو `endpoint`). وتُرجع النماذج المثبَّتة أيضًا `projectorFileName`.
+
 ## الإعدادات المرتبطة بالبطاقات {#the-settings-behind-the-cards}
 
 تربط البطاقات بهذه الإعدادات الموجودة أسفل الصفحة (قسم *الإعدادات*، الذي تحفظه بزر <span class="ci-ui">حفظ</span> فيه):
