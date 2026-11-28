@@ -53,7 +53,8 @@ public sealed partial class DocsPartC
                 { "table", "[data-ui-id$='.insights.projects']" },
                 { "actions", "[data-ui-id$='.insights.actions']" },
                 { "top-bar", "[data-testid=plugin-top-bar-item]" },
-            });
+            // Down to the entry under "Plugin pages" at the end of the sidebar (the sidebar grew below the plugin's short page).
+            }, until: "[data-testid=nav-plugin-pages]", below: 24);
 
             // A button that generates a file: the download starts at once, the link stays below the content for five minutes.
             await page.Locator("[data-testid=plugin-action][data-ui-key=export-csv]").ClickAsync();
