@@ -430,6 +430,9 @@ public sealed class PluginPackageInstaller(
     /// <summary>Deletes a directory; retries briefly because virus scanners may hold freshly written files open for a moment.</summary>
     internal static void TryDeleteDirectory(string path) => Retry(() => { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); });
 
+    /// <summary>How long a deletion that still fails after the short retries keeps being retried in the background.</summary>
+    internal static readonly TimeSpan BackgroundRetryWindow = TimeSpan.FromSeconds(30);
+
     private static void Retry(Action action)
     {
         for (var attempt = 1; ; attempt++)
@@ -441,7 +444,22 @@ public sealed class PluginPackageInstaller(
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                if (attempt >= 5) return; // left for the clean-up of the next installation
+                if (attempt >= 5)
+                {
+                    // A scanner on a busy machine can hold a freshly extracted assembly longer: keep trying in the background for a while
+                    // (never on the caller's thread); what is still left goes to the clean-up of the next installation (older than an hour).
+                    _ = Task.Run(async () =>
+                    {
+                        var until = DateTime.UtcNow + BackgroundRetryWindow;
+                        while (DateTime.UtcNow < until)
+                        {
+                            await Task.Delay(TimeSpan.FromSeconds(1)).ConfigureAwait(false);
+                            try { action(); return; }
+                            catch (Exception retry) when (retry is IOException or UnauthorizedAccessException) { }
+                        }
+                    });
+                    return;
+                }
                 Thread.Sleep(100 * attempt);
             }
         }
