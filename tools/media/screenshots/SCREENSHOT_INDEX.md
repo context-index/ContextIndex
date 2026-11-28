@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 2583 |
+| valid | 2869 |
 | outdated | 0 |
-| missing | 306 |
-| failed | 54 |
+| missing | 65 |
+| failed | 9 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -347,17 +347,17 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugin-ui/admin-list` | detail | `/admin/plugins` | PluginUiContributionsSection | 13 | 41 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/download` | detail | `/` | PluginContribution | 14 | 29 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/error-card` | detail | `/operations` | OperationsDashboardPage | 33 | 164 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/home-card` | detail | `/` | Home | 33 | 346 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/home-section` | detail | `/` | Home | 33 | 346 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 19 | admin | 0/9 | user-guide/my-notifications.mdx |
-| `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 5 | 20 | admin | 0/9 | administration/notifications.mdx |
+| `plugin-ui/admin-list` | detail | `/admin/plugins` | PluginUiContributionsSection | 13 | 41 | admin | 9/9 | administration/plugin-ui.mdx |
+| `plugin-ui/download` | detail | `/` | PluginContribution | 14 | 29 | admin | 9/9 | administration/plugin-ui.mdx |
+| `plugin-ui/error-card` | detail | `/operations` | OperationsDashboardPage | 33 | 164 | admin | 9/9 | administration/plugin-ui.mdx |
+| `plugin-ui/home-card` | detail | `/` | Home | 33 | 346 | admin | 9/9 | administration/plugin-ui.mdx |
+| `plugin-ui/home-section` | detail | `/` | Home | 33 | 346 | admin | 9/9 | administration/plugin-ui.mdx |
+| `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 19 | admin | 9/9 | user-guide/my-notifications.mdx |
+| `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 5 | 20 | admin | 9/9 | administration/notifications.mdx |
 | `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 57 | 349 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 43 | 300 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 10 | 16 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/top-bar` | detail | `/` | TopBar | 19 | 46 | admin | 0/9 | administration/plugin-ui.mdx |
+| `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 43 | 300 | admin | 9/9 | administration/plugin-ui.mdx |
+| `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 10 | 16 | admin | 9/9 | administration/plugin-ui.mdx |
+| `plugin-ui/top-bar` | detail | `/` | TopBar | 19 | 46 | admin | 9/9 | administration/plugin-ui.mdx |
 
 ### plugins
 
@@ -365,33 +365,33 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `plugins/acceleration` | detail | `/admin/plugins` | PluginAccelerationSection | 19 | 59 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 9/9 | administration/plugins.mdx |
-| `plugins/approve-permissions` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 0/9 |  |
+| `plugins/approve-permissions` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 9/9 |  |
 | `plugins/cloud` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-buy` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-downloads` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-license` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-purchase-completed` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-purchase-pending` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-recover` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-refund` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-buy` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-downloads` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-license` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 8/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-purchase-completed` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-purchase-pending` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-recover` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-refund` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 9/9 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-subscriptions` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-trial` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/data` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
+| `plugins/cloud-trial` | detail | `/admin/plugins` | PluginCloudSection | 27 | 194 | admin | 8/9 | administration/contextindex-cloud.mdx |
+| `plugins/data` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 9/9 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 9/9 | administration/plugin-data.mdx |
-| `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
-| `plugins/host-version` | detail |  | PluginHostVersionSection | 16 | 51 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 9/9 | administration/plugin-data.mdx |
+| `plugins/host-version` | detail |  | PluginHostVersionSection | 16 | 51 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail |  | PluginIncompatibleDialog | 8 | 19 | admin | 0/9 |  |
 | `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 57 | 728 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/page` | page | `/admin/plugins` | PluginsPage | 88 | 1022 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/permission-endpoint` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 |  |
-| `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/publishers` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 9/9 | administration/plugins.mdx |
 | `plugins/vector-search-comparison` | detail | `/admin/plugins` | VectorBackendComparisonTable | 8 | 33 | admin | 9/9 |  |
-| `plugins/vector-search-offer` | detail | `/admin/plugins` | VectorSearchOfferDialog | 7 | 14 | admin | 0/9 |  |
+| `plugins/vector-search-offer` | detail | `/admin/plugins` | VectorSearchOfferDialog | 7 | 14 | admin | 9/9 |  |
 
 ### profile
 
@@ -569,20 +569,20 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `updates/container` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 9/9 | administration/updates.mdx |
 | `updates/install` | detail | `/admin/updates` | UpdateInstallPanel | 25 | 166 | admin | 9/9 | administration/updates.mdx |
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 61 | 478 | admin | 0/9 | administration/updates.mdx |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 61 | 478 | admin | 9/9 | administration/updates.mdx |
 | `updates/security-release` | page | `/admin/updates` | UpdatesPage | 61 | 478 | admin | 9/9 | administration/updates.mdx |
-| `updates/settings` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 0/9 | administration/updates.mdx |
+| `updates/settings` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 9/9 | administration/updates.mdx |
 
 ### usage-statistics
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 23 | 133 | admin | 9/9 | administration/usage-statistics.mdx |
-| `usage-statistics/last-sent` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/9 | administration/usage-statistics.mdx |
-| `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 61 | 451 | admin | 0/9 | administration/usage-statistics.mdx |
-| `usage-statistics/plugin-meters` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/9 |  |
-| `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 18 | 123 | admin | 0/9 | administration/usage-statistics.mdx |
-| `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/9 | administration/usage-statistics.mdx |
+| `usage-statistics/last-sent` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 9/9 | administration/usage-statistics.mdx |
+| `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 61 | 451 | admin | 9/9 | administration/usage-statistics.mdx |
+| `usage-statistics/plugin-meters` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 9/9 |  |
+| `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 18 | 123 | admin | 9/9 | administration/usage-statistics.mdx |
+| `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 9/9 | administration/usage-statistics.mdx |
 
 ### users
 
@@ -911,40 +911,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/picker-vision` | all | missing | not generated yet |
 | `indexing/now` | all | failed | last generation failed: generator exited with -532462766 |
 | `license/page` | all | missing | not generated yet |
-| `plugin-ui/admin-list` | all | missing | not generated yet |
-| `plugin-ui/download` | all | missing | not generated yet |
-| `plugin-ui/error-card` | all | missing | not generated yet |
-| `plugin-ui/home-card` | all | missing | not generated yet |
-| `plugin-ui/home-section` | all | missing | not generated yet |
-| `plugin-ui/notification-type` | all | missing | not generated yet |
-| `plugin-ui/notification-type-admin` | all | missing | not generated yet |
 | `plugin-ui/page` | all | missing | not generated yet |
-| `plugin-ui/settings` | all | missing | not generated yet |
-| `plugin-ui/theme-switch` | all | missing | not generated yet |
-| `plugin-ui/top-bar` | all | missing | not generated yet |
-| `plugins/approve-permissions` | all | missing | not generated yet |
-| `plugins/cloud-artifacts` | all | missing | not generated yet |
-| `plugins/cloud-buy` | all | missing | not generated yet |
-| `plugins/cloud-downloads` | all | missing | not generated yet |
-| `plugins/cloud-free-license` | all | missing | not generated yet |
-| `plugins/cloud-purchase-completed` | all | missing | not generated yet |
-| `plugins/cloud-purchase-pending` | all | missing | not generated yet |
-| `plugins/cloud-recover` | all | missing | not generated yet |
-| `plugins/cloud-refund` | all | missing | not generated yet |
+| `plugins/cloud-free-license` | de.light | missing | not generated yet |
 | `plugins/cloud-subscriptions` | all | missing | not generated yet |
-| `plugins/cloud-trial` | all | missing | not generated yet |
-| `plugins/data` | all | missing | not generated yet |
-| `plugins/data-quota-dialog` | all | missing | not generated yet |
-| `plugins/host-version` | all | missing | not generated yet |
+| `plugins/cloud-trial` | de.light | missing | not generated yet |
 | `plugins/incompatible-dialog` | all | missing | not generated yet |
 | `plugins/permission-endpoint` | all | missing | not generated yet |
-| `plugins/permissions` | all | missing | not generated yet |
-| `plugins/vector-search-offer` | all | missing | not generated yet |
 | `search/reranked` | all | missing | not generated yet |
-| `updates/page` | all | failed | last generation failed: generator exited with -532462766 |
-| `updates/settings` | all | failed | last generation failed: generator exited with -532462766 |
-| `usage-statistics/last-sent` | all | missing | not generated yet |
-| `usage-statistics/page` | all | failed | last generation failed: generator exited with -532462766 |
-| `usage-statistics/plugin-meters` | all | missing | not generated yet |
-| `usage-statistics/settings` | all | failed | last generation failed: generator exited with -532462766 |
-| `usage-statistics/status` | all | failed | last generation failed: generator exited with -532462766 |
