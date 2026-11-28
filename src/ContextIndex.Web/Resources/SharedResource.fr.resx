@@ -6854,4 +6854,54 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} ne propose pas d'essai.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Les essais ne sont pas disponibles.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Aucune connexion à ContextIndex Cloud {0}. Une connexion Internet est nécessaire : connectez ce serveur à Internet et réessayez.</value></data>
+  <data name="PluginDataTitle" xml:space="preserve"><value>Données des plugins</value></data>
+  <data name="PluginDataDescription" xml:space="preserve"><value>Ce que les plugins conservent dans leur magasin de données : les entrées par plugin et par projet, la taille par rapport au quota, l'export et la suppression. Lorsque la licence d'un plugin prend fin, ses données restent lisibles et exportables, et les écritures sont refusées.</value></data>
+  <data name="PluginDataEmpty" xml:space="preserve"><value>Aucun plugin ne stocke encore de données.</value></data>
+  <data name="PluginDataUsage" xml:space="preserve"><value>Occupation</value></data>
+  <data name="PluginDataUsageOf" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="PluginDataEntriesOf" xml:space="preserve"><value>Entrées : {0} sur {1}</value></data>
+  <data name="PluginDataProjectsCount" xml:space="preserve"><value>{0, plural, one {# projet} other {# projets}}</value></data>
+  <data name="PluginDataQuota" xml:space="preserve"><value>Quota</value></data>
+  <data name="PluginDataQuotaValue" xml:space="preserve"><value>{0} · {1} entrées au maximum</value></data>
+  <data name="PluginDataQuotaCustom" xml:space="preserve"><value>Défini par un administrateur</value></data>
+  <data name="PluginDataQuotaDefault" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="PluginDataWrites" xml:space="preserve"><value>Écritures</value></data>
+  <data name="PluginDataWritable" xml:space="preserve"><value>Accessible en écriture</value></data>
+  <data name="PluginDataReadOnly" xml:space="preserve"><value>Lecture seule</value></data>
+  <data name="PluginDataReadOnlyHint" xml:space="preserve"><value>La licence n'est pas utilisable : les données restent lisibles et exportables.</value></data>
+  <data name="PluginDataReadOnlyText" xml:space="preserve"><value>La licence du plugin n'est pas utilisable, ses données sont donc en lecture seule : vous pouvez toujours les consulter, les exporter et les supprimer, mais le plugin ne peut pas écrire.</value></data>
+  <data name="PluginDataNotActive" xml:space="preserve"><value>Inactif</value></data>
+  <data name="PluginDataProjects" xml:space="preserve"><value>Projets</value></data>
+  <data name="PluginDataProjectsNamed" xml:space="preserve"><value>Données de {0} par projet</value></data>
+  <data name="PluginDataExport" xml:space="preserve"><value>Exporter</value></data>
+  <data name="PluginDataExportNamed" xml:space="preserve"><value>Exporter les données de {0}</value></data>
+  <data name="PluginDataExportProjectNamed" xml:space="preserve"><value>Exporter les données du projet {0}</value></data>
+  <data name="PluginDataQuotaNamed" xml:space="preserve"><value>Modifier le quota de {0}</value></data>
+  <data name="PluginDataDelete" xml:space="preserve"><value>Supprimer les données</value></data>
+  <data name="PluginDataDeleteNamed" xml:space="preserve"><value>Supprimer les données de {0}</value></data>
+  <data name="PluginDataDeleteProjectNamed" xml:space="preserve"><value>Supprimer les données du projet {0}</value></data>
+  <data name="PluginDataDeleteTitle" xml:space="preserve"><value>Supprimer les données du plugin</value></data>
+  <data name="PluginDataDeleteConfirm" xml:space="preserve"><value>Supprimer toutes les données de {0} ({1, plural, one {# entrée} other {# entrées}}, {2}) ? Cette action est irréversible : exportez-les d'abord.</value></data>
+  <data name="PluginDataDeleteProjectConfirm" xml:space="preserve"><value>Supprimer les données que {0} a stockées pour le projet {1} ({2, plural, one {# entrée} other {# entrées}}, {3}) ? Cette action est irréversible.</value></data>
+  <data name="PluginDataDeleted" xml:space="preserve"><value>{0, plural, one {# entrée supprimée} other {# entrées supprimées}} ({1}).</value></data>
+  <data name="PluginDataEntries" xml:space="preserve"><value>Entrées</value></data>
+  <data name="PluginDataLastWrite" xml:space="preserve"><value>Dernière écriture</value></data>
+  <data name="PluginDataPluginWide" xml:space="preserve"><value>Plugin entier</value></data>
+  <data name="PluginDataProjectMissing" xml:space="preserve"><value>projet supprimé</value></data>
+  <data name="PluginDataCollections" xml:space="preserve"><value>Collections</value></data>
+  <data name="PluginDataRetention" xml:space="preserve"><value>Rétention</value></data>
+  <data name="PluginDataRetentionNone" xml:space="preserve"><value>Conservées jusqu'à leur suppression</value></data>
+  <data name="PluginDataRetentionDays" xml:space="preserve"><value>{0, plural, one {# jour} other {# jours}}</value></data>
+  <data name="PluginDataRetentionHours" xml:space="preserve"><value>{0, plural, one {# heure} other {# heures}}</value></data>
+  <data name="PluginDataRetentionMinutes" xml:space="preserve"><value>{0, plural, one {# minute} other {# minutes}}</value></data>
+  <data name="PluginDataRetentionSeconds" xml:space="preserve"><value>{0, plural, one {# seconde} other {# secondes}}</value></data>
+  <data name="PluginDataQuotaTitle" xml:space="preserve"><value>Quota de {0}</value></data>
+  <data name="PluginDataQuotaText" xml:space="preserve"><value>Le quota limite ce que le plugin peut stocker. Un quota plus petit conserve les données stockées ; les écritures suivantes sont refusées jusqu'à ce qu'elles tiennent à nouveau dans le quota.</value></data>
+  <data name="PluginDataQuotaDefaults" xml:space="preserve"><value>Valeurs par défaut : {0} et {1} entrées ; une valeur au maximum {2}.</value></data>
+  <data name="PluginDataQuotaUseDefaults" xml:space="preserve"><value>Utiliser les valeurs par défaut</value></data>
+  <data name="PluginDataQuotaMegabytes" xml:space="preserve"><value>Taille maximale</value></data>
+  <data name="PluginDataQuotaEntries" xml:space="preserve"><value>Nombre maximal d'entrées</value></data>
+  <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Quota enregistré.</value></data>
+  <data name="Tool_list_plugin_data" xml:space="preserve"><value>Ce que les plugins ont stocké dans leur magasin de données, par plugin ou entrée par entrée (lecture seule).</value></data>
+  <data name="Tool_export_plugin_data" xml:space="preserve"><value>Les entrées stockées d'un plugin avec leurs valeurs, par pages (lecture seule, journalisé dans l'audit).</value></data>
 </root>
