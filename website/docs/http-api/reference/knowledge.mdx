@@ -1649,6 +1649,17 @@ A reference: an entity (by key) or a document (by id or path), optionally a line
 | `uncommittedOnly` | boolean | no |  |
 | `localOnly` | boolean | no |  |
 
+### `SearchRerankInfo` {#schema-searchrerankinfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `status` | string | yes |  |
+| `reranker` | string, nullable | no |  |
+| `name` | string, nullable | no |  |
+| `candidates` | integer (int32) | no |  |
+| `durationMs` | integer (int64) | no |  |
+| `reason` | string, nullable | no |  |
+
 ### `SearchResponse` {#schema-searchresponse}
 
 | Property | Type | Required | Description |
@@ -1668,6 +1679,7 @@ A reference: an entity (by key) or a document (by id or path), optionally a line
 | `projects` | array of [`SearchedProject`](#schema-searchedproject) | no |  |
 | `failedProjects` | array of [`ProjectFailure`](#schema-projectfailure) | no |  |
 | `partial` | boolean | no |  |
+| `reranking` | [`SearchRerankInfo`](#schema-searchrerankinfo), nullable | no |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
@@ -1699,6 +1711,8 @@ A reference: an entity (by key) or a document (by id or path), optionally a line
 | `alsoFoundIn` | array of [`DuplicateLocation`](#schema-duplicatelocation) | no |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), nullable | no |  |
 | `attachments` | array of [`AttachmentReference`](#schema-attachmentreference) | no |  |
+| `reranked` | boolean, nullable | no |  |
+| `rerankScore` | number (double), nullable | no |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

@@ -38,7 +38,9 @@ approved only, committed only) are not available here.
 ```
 
 - The first line: the **total** number of matches (not only the printed ones), the mode that was **used** and the time in
-  milliseconds.
+  milliseconds. While a search reranker plugin is selected, it ends with `, reranked by <name>` or, when the reranker was not used this
+  time, `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). See
+  [Reranking](../user-guide/search#reranking).
 - Each result: `[score] project:source/path:start-end  (matched by) title`, followed by up to **six lines** of the excerpt, indented
   by four spaces. `source` is the name of the source folder, `start-end` the line range of the excerpt. "Matched by" is `keyword`,
   `semantic`, or `hybrid` when both found the passage.
