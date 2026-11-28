@@ -4916,6 +4916,12 @@
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Aperçu du prochain rapport</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Prochain rapport (aperçu)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Voici le JSON réel que le prochain envoi transmet. L'heure en cours est ajoutée une fois terminée.</value></data>
+  <data name="UsageStatsPluginMetersTitle" xml:space="preserve"><value>Compteurs des plugins dans ce rapport</value></data>
+  <data name="UsageStatsPluginMetersHint" xml:space="preserve"><value>Les comptages que les plugins ont enregistrés avec leurs compteurs d'utilisation. Les plugins de ContextIndex lui-même apparaissent par leur nom ; les autres plugins ne s'ajoutent qu'aux totaux plugin.third-party.*, jamais par leur nom.</value></data>
+  <data name="UsageStatsPluginMetersNone" xml:space="preserve"><value>Aucun plugin n'a encore enregistré de compteur pour ce rapport.</value></data>
+  <data name="UsageStatsPluginMetersOff" xml:space="preserve"><value>Les compteurs des plugins font partie de l'utilisation des fonctionnalités, que ce rapport n'inclut pas.</value></data>
+  <data name="UsageStatsPluginMeter" xml:space="preserve"><value>Compteur</value></data>
+  <data name="UsageStatsPluginMeterCount" xml:space="preserve"><value>Nombre</value></data>
   <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Retour à la configuration</value></data>
   <data name="UsageStatsEnable" xml:space="preserve"><value>Collecter et envoyer des statistiques d'utilisation anonymes</value></data>
   <data name="UsageStatsEnableHint" xml:space="preserve"><value>Désactivé arrête immédiatement la collecte et l'envoi. Les statistiques déjà enregistrées restent jusqu'à ce que vous les supprimiez.</value></data>

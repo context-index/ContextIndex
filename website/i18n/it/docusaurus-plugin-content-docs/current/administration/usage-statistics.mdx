@@ -2,6 +2,10 @@
 title: "Statistiche d'uso anonime"
 description: "Cosa contengono e cosa non contengono mai le statistiche d'uso anonime, ogni contatore e chiave di utilizzo delle funzionalità, l'anteprima esatta del rapporto, gli ultimi rapporti inviati con la risposta del ricevitore, i due interruttori, lo stato, Invia ora ed Elimina statistiche locali, come vengono protetti i dati e la configurazione."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 import Screenshot from '@site/src/components/Screenshot';
 
@@ -11,7 +15,7 @@ sistema operativo, categorie hardware, tipo di database). Servono a capire quali
 **esattamente** cosa verrebbe inviato, prima dell'invio, e disattivare la condivisione in qualsiasi momento. Questa pagina elenca tutto ciò che un rapporto può contenere.
 
 Apri la pagina dalla barra laterale in **Amministrazione → Statistiche d'uso** (indirizzo `/admin/usage-statistics`), oppure da
-**Amministrazione → Impostazioni** con il pulsante <span class="ci-ui">Statistiche d'uso</span>. Solo gli amministratori possono vederla.
+**Amministrazione → Impostazioni** con il pulsante <span class="ci-ui" data-key="NavUsageStatistics">Statistiche d'uso</span>. Solo gli amministratori possono vederla.
 
 <Screenshot
   name="usage-statistics/page"
@@ -25,22 +29,22 @@ Apri la pagina dalla barra laterale in **Amministrazione → Statistiche d'uso**
 />
 
 1. Cosa viene inviato, cosa non viene mai inviato e come vengono protetti i dati. Vedi [Cosa viene inviato](#what-is-sent).
-2. <span class="ci-ui">Raccogli e invia statistiche d'uso anonime</span> e <span class="ci-ui">Includi l'uso delle funzionalità</span>: i due
+2. <span class="ci-ui" data-key="UsageStatsEnable">Raccogli e invia statistiche d'uso anonime</span> e <span class="ci-ui" data-key="UsageStatsFeatureUsage">Includi l'uso delle funzionalità</span>: i due
    interruttori. Vedi [Gli interruttori](#the-switches).
-3. <span class="ci-ui">Stato</span>: il ricevitore, le ore memorizzate, il controllo di integrità e l'ultimo invio. Vedi [Stato](#status).
-4. <span class="ci-ui">Prossimo rapporto (anteprima)</span>: il JSON effettivo del prossimo rapporto. Vedi [L'anteprima](#the-preview).
+3. <span class="ci-ui" data-key="AiStatus">Stato</span>: il ricevitore, le ore memorizzate, il controllo di integrità e l'ultimo invio. Vedi [Stato](#status).
+4. <span class="ci-ui" data-key="UsageStatsPreviewTitle">Prossimo rapporto (anteprima)</span>: il JSON effettivo del prossimo rapporto. Vedi [L'anteprima](#the-preview).
 
-Tra lo stato e l'anteprima, <span class="ci-ui">Ultimo rapporto inviato</span> mostra cosa è stato davvero inviato l'ultima volta e cosa
+Tra lo stato e l'anteprima, <span class="ci-ui" data-key="UsageStatsLastSentTitle">Ultimo rapporto inviato</span> mostra cosa è stato davvero inviato l'ultima volta e cosa
 ha risposto il ricevitore. Vedi [Ultimo rapporto inviato](#last-sent-report).
 
-La pagina si intitola <span class="ci-ui">Statistiche d'uso anonime</span>: <span class="ci-ui">Conteggi anonimi che aiutano a migliorare ContextIndex. Puoi vedere esattamente cosa viene inviato e disattivarlo in qualsiasi momento.</span>
+La pagina si intitola <span class="ci-ui" data-key="UsageStatsTitle">Statistiche d'uso anonime</span>: <span class="ci-ui" data-key="UsageStatsSubtitle">Conteggi anonimi che aiutano a migliorare ContextIndex. Puoi vedere esattamente cosa viene inviato e disattivarlo in qualsiasi momento.</span>
 
 :::info[Attive per impostazione predefinita, con scelta durante la configurazione]
 
-La [configurazione al primo avvio](../getting-started/first-run-setup) propone <span class="ci-ui">Condividi statistiche d'uso anonime</span>
+La [configurazione al primo avvio](../getting-started/first-run-setup) propone <span class="ci-ui" data-key="UsageStatsSetupOption">Condividi statistiche d'uso anonime</span>
 (<span class="ci-ui">Consigliato. Puoi modificarlo in qualsiasi momento in Amministrazione → Statistiche d'uso.</span>) e
-<span class="ci-ui">Includi l'uso delle funzionalità</span> (<span class="ci-ui">Consigliato. Conta quali pagine e funzionalità vengono usate; nessun clic e nessun contenuto. Vale solo se le statistiche d'uso sono condivise.</span>), entrambe selezionate per impostazione predefinita. Il link
-<span class="ci-ui">Anteprima del prossimo rapporto</span> (`/account/setup/usage-statistics`) mostra il rapporto effettivo (ancora senza conteggi orari)
+<span class="ci-ui" data-key="UsageStatsFeatureUsage">Includi l'uso delle funzionalità</span> (<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Consigliato. Conta quali pagine e funzionalità vengono usate; nessun clic e nessun contenuto. Vale solo se le statistiche d'uso sono condivise.</span>), entrambe selezionate per impostazione predefinita. Il link
+<span class="ci-ui" data-key="UsageStatsPreviewLink">Anteprima del prossimo rapporto</span> (`/account/setup/usage-statistics`) mostra il rapporto effettivo (ancora senza conteggi orari)
 prima che tu decida. Se per un'installazione non è mai stata effettuata una scelta, le statistiche sono considerate **attive**.
 
 :::
@@ -58,14 +62,11 @@ prima che tu decida. Se per un'installazione non è mai stata effettuata una sce
   ]}
 />
 
-In alto: <span class="ci-ui">Usate solo per statistiche e per migliorare il prodotto.</span> <span class="ci-ui">ContextIndex conta localmente per ora e invia i conteggi una volta al giorno in un unico rapporto.</span>
+In alto: <span class="ci-ui" data-key="UsageStatsPurpose">Usate solo per statistiche e per migliorare il prodotto.</span> <span class="ci-ui" data-key="UsageStatsHow">ContextIndex conta localmente per ora e invia i conteggi una volta al giorno in un unico rapporto.</span>
 
-1. <span class="ci-ui">Cosa viene inviato</span>: <span class="ci-ui">Conteggi orari (ricerche per modalità, richieste API HTTP per area, chiamate agli strumenti MCP,
-   esecuzioni di indicizzazione, chunk per cui sono stati calcolati gli embedding e relativi token, risposte della chat e token generati), gli id di catalogo dei modelli in uso e categorie
-   relative a questa installazione: versione, sistema operativo, core del processore, memoria, produttore e categoria della GPU, tipo di database, numero di progetti e
-   totali approssimativi dei file indicizzati.</span> Subito sotto: <span class="ci-ui">Con l'uso delle funzionalità: quante volte è stata usata ogni pagina (come schema di indirizzo, senza id), funzionalità (ricerca per modalità, chat IA con un modello locale o remoto, esploratori, analisi d'impatto, report, esportazione PDF, indicizzazioni per attivazione), strumento MCP, area dell'API HTTP e comando della CLI, i tipi di errori mostrati, il tema e la lingua delle sessioni, e impostazioni come tipi e intervalli (SSO attivo o no, tipi di canali di notifica, numero di progetti, utenti e plugin).</span>
-2. <span class="ci-ui">Cosa non viene mai inviato</span>: <span class="ci-ui">Nessun dato personale, nessun contenuto di file, nessun nome di progetto o di file, nessun percorso, nessuna query di ricerca o prompt, nessun nome utente. Gli indirizzi IP non vengono memorizzati: il ricevitore ricava dalla connessione solo paese e continente.</span> <span class="ci-ui">Nessun tracciamento dei clic: nessuna posizione dei clic, nessuna registrazione delle sessioni, nessun orario di singole azioni, nessun indirizzo con id.</span>
-3. <span class="ci-ui">Le ore memorizzate sono concatenate tramite hash e ogni rapporto è firmato, quindi le modifiche alle statistiche memorizzate vengono rilevate. Un client il cui codice sorgente è pubblico non può essere reso del tutto a prova di manomissione; la vera protezione sono i controlli del ricevitore.</span>
+1. <span class="ci-ui" data-key="UsageStatsWhatTitle">Cosa viene inviato</span>: <span class="ci-ui" data-key="UsageStatsWhat">Conteggi orari (ricerche per modalità, richieste dell'API HTTP per area, chiamate di strumenti MCP, indicizzazioni, chunk con embedding e relativi token, risposte della chat e token generati, caricamenti dei modelli locali per posizionamento e classe di dimensione del modello, download di modelli di embedding per origine: catalogo o Hugging Face, classi di velocità degli embedding per classe di dispositivo, modello e precisione), gli id di catalogo dei modelli in uso (un modello di Hugging Face solo come "huggingface", mai con il suo nome) e classi di questa installazione: versione, sistema operativo, core del processore, memoria, produttore e classe della GPU, modelli di chat locali per impostazione di posizionamento, modelli di embedding locali per scelta dell'hardware, classe di dispositivo e motivo di un ripiego, tipo di database, numero di progetti e totali approssimativi dei file indicizzati.</span> Subito sotto: <span class="ci-ui" data-key="UsageStatsWhatFeatures">Con l'uso delle funzionalità: quante volte è stata usata ogni pagina (come schema di indirizzo, senza id), funzionalità (ricerca per modalità, chat IA con un modello locale o remoto, esploratori, analisi d'impatto, report, esportazione PDF, indicizzazioni per attivazione), strumento MCP, area dell'API HTTP e comando della CLI, i tipi di errori mostrati, il tema e la lingua delle sessioni, e impostazioni come tipi e intervalli (SSO attivo o no, tipi di canali di notifica, numero di progetti, utenti e plugin).</span>
+2. <span class="ci-ui" data-key="UsageStatsNeverTitle">Cosa non viene mai inviato</span>: <span class="ci-ui" data-key="UsageStatsNever">Nessun dato personale, nessun contenuto di file, nessun nome di progetto o di file, nessun percorso, nessuna query di ricerca o prompt, nessun nome utente. Gli indirizzi IP non vengono memorizzati: il ricevitore ricava dalla connessione solo paese e continente.</span> <span class="ci-ui" data-key="UsageStatsNeverFeatures">Nessun tracciamento dei clic: nessuna posizione dei clic, nessuna registrazione delle sessioni, nessun orario di singole azioni, nessun indirizzo con id.</span>
+3. <span class="ci-ui" data-key="UsageStatsHonesty">Le ore memorizzate sono concatenate tramite hash e ogni rapporto è firmato, quindi le modifiche alle statistiche memorizzate vengono rilevate. Un client il cui codice sorgente è pubblico non può essere reso del tutto a prova di manomissione; la vera protezione sono i controlli del ricevitore.</span>
 4. Gli interruttori (vedi [sotto](#the-switches)).
 
 ### Cosa non viene mai inviato {#what-is-never-sent}
@@ -191,7 +192,7 @@ di nomi, e ignorano i campi che non conoscono ancora.
 
 ### Uso delle funzionalità {#feature-usage}
 
-Con <span class="ci-ui">Includi l'uso delle funzionalità</span> attivo, un rapporto (schema 2) contiene anche i conteggi aggregati di un periodo. Provengono da
+Con <span class="ci-ui" data-key="UsageStatsFeatureUsage">Includi l'uso delle funzionalità</span> attivo, un rapporto (schema 2) contiene anche i conteggi aggregati di un periodo. Provengono da
 contatori in memoria a basso costo (senza una scrittura nel database a ogni utilizzo); ogni processo (host web, server MCP stdio, comando CLI) memorizza i propri conteggi nel
 database di gestione ogni cinque minuti e all'arresto. Il rapporto successivo li include; un rapporto inviato di nuovo dopo una risposta persa contiene
 esattamente la stessa sezione; una volta ricevuta la conferma del ricevitore, i conteggi vengono eliminati e inizia un nuovo periodo. Vengono conteggiate solo le chiavi di un
@@ -223,6 +224,39 @@ Non viene mai conteggiato altro. I test verificano che l'elenco includa ogni rou
 
 La modalità di distribuzione, il tipo di database e le lingue dell'interfaccia sono già presenti in `installation`; le ricerche per modalità, le esecuzioni di indicizzazione per causa di avvio e le risposte della chat per
 modello sono presenti anche nei contatori orari; la sezione delle funzionalità li conteggia indipendentemente dall'analisi delle richieste.
+
+#### Contatori dei plugin {#plugin-meters}
+
+I plugin possono conteggiare i propri utilizzi tramite il canale di utilizzo dei plugin (API dei plugin 1.6, [Plugin](./plugins)).
+I loro contatori fanno parte dell'uso delle funzionalità come quelli del core: non viene registrato nulla finché le statistiche o l'uso delle funzionalità
+sono disattivati, vengono memorizzati e inviati allo stesso modo e rientrano negli stessi limiti. Un plugin può conteggiare solo i nomi dichiarati nel suo
+manifesto, con una sintassi fissa (lettere minuscole, cifre, `.` e `-`); tutto il resto viene scartato.
+
+| Chiave | Quando viene conteggiata |
+|---|---|
+| `feature:plugin.<plugin>.<meter>` | Un plugin ufficiale (un pacchetto firmato con una chiave di editore di ContextIndex, con un ID `contextindex.<plugin>`) registra un contatore dell'elenco di autorizzazione, per esempio `feature:plugin.nvidia-acceleration.devices.1` o `feature:plugin.amd-acceleration.provider.migraphx.ready`. Gli stati giornalieri (come la modalità in uso) contano una volta al giorno. Un plugin che ha solo un ID `contextindex.*`, senza questa firma, viene contato come qualsiasi altro plugin: solo nei totali. |
+| `feature:plugin.third-party.count` | Un altro plugin registra un utilizzo di uno dei suoi contatori dichiarati (la somma di tutti). |
+| `feature:plugin.third-party.state` | Un altro plugin riporta uno stato giornaliero (una volta per plugin, contatore e classe al giorno). |
+| `feature:plugin.third-party.plugin-days` | Un altro plugin ha registrato qualcosa quel giorno (una volta per plugin al giorno). |
+| `feature:plugin-usage.dropped.<reason>` | Un contatore è stato scartato: `undeclared` (assente dal manifesto), `invalid` (nome o quantità non validi), `not-allow-listed` (un contatore ufficiale che questa versione non conosce), `limit` (più di 256 nomi di un solo plugin). |
+
+I nomi degli altri plugin e dei loro contatori non lasciano mai l'installazione. L'elenco di autorizzazione contiene i contatori dei plugin
+ufficiali; lo stato della licenza e le impostazioni in uso sono stati giornalieri:
+
+- `plugin.nvidia-acceleration.*`, `plugin.amd-acceleration.*`, `plugin.intel-acceleration.*` (i pacchetti di accelerazione GPU): le GPU del
+  produttore trovate per numero, lo stato di ogni provider di esecuzione e la sua provenienza (una libreria configurata o Windows ML) e, per
+  NVIDIA, la build CUDA di llama.cpp per i modelli di chat.
+
+In Amministrazione → Statistiche d'uso, la tabella <span class="ci-ui" data-key="UsageStatsPluginMetersTitle">Contatori dei plugin in questo rapporto</span>
+sotto l'anteprima elenca i conteggi `feature:plugin.*` del prossimo rapporto.
+
+#### Condivisione per plugin {#plugin-sharing}
+
+Ogni plugin segue le impostazioni qui sopra: finché le statistiche d'uso e l'uso delle funzionalità sono attivi, i suoi contatori fanno parte del rapporto. Ogni plugin installato ha anche un proprio interruttore, <span class="ci-ui" data-key="PluginUsageSharing">Condividi le statistiche d'uso di questo plugin</span>, sulla sua scheda in Amministrazione → Plugin e nella pagina del plugin. Disattivato, il plugin resta fuori da ogni rapporto: i suoi contatori non vengono più contati (un plugin di terze parti non si somma più ai totali `plugin.third-party.*`) e i conteggi già fatti, memorizzati o in attesa in un rapporto non ancora consegnato, vengono eliminati subito. Attivato, segue di nuovo l'impostazione globale. Gli interruttori globali prevalgono sempre: finché le statistiche d'uso o l'uso delle funzionalità sono disattivati, non viene inviato nulla per nessun plugin.
+
+Sotto l'anteprima, la tabella <span class="ci-ui" data-key="UsageStatsPluginSharingTitle">Statistiche d'uso per plugin</span> elenca ogni plugin con il suo stato nel prossimo rapporto (<span class="ci-ui" data-key="UsageStatsPluginSharingIncluded">Incluso</span>, <span class="ci-ui" data-key="UsageStatsPluginSharingExcluded">Escluso</span> oppure non inviato finché le impostazioni globali sono disattivate) e se i suoi contatori sono riportati con il nome o solo nei totali dei plugin di terze parti.
+
+Ogni modifica viene registrata nell'audit (`usage-statistics.plugin-usage-enabled`, `usage-statistics.plugin-usage-disabled`) con l'ID del plugin e il valore precedente e quello nuovo. Lo stesso interruttore è disponibile nell'API HTTP (`GET /api/v1/admin/usage-statistics/plugins`, `PUT /api/v1/admin/usage-statistics/plugins/{pluginId}`) e nella CLI (`contextindex usage-statistics plugins`, `contextindex usage-statistics plugin <plugin-id> <on|off>`). La modifica stessa viene contata senza alcun nome: `feature:plugins.usage-sharing.enabled` / `feature:plugins.usage-sharing.disabled`.
 
 ### Esempio {#example}
 
@@ -280,17 +314,17 @@ Un rapporto con schema 2 (abbreviato: un solo aggregato orario):
   ]}
 />
 
-1. <span class="ci-ui">Raccogli e invia statistiche d'uso anonime</span>: <span class="ci-ui">Disattivato interrompe subito raccolta e invio. Le statistiche già memorizzate restano finché non le elimini.</span> La conferma è <span class="ci-ui">Le statistiche d'uso sono attive.</span> oppure
-   <span class="ci-ui">Le statistiche d'uso sono disattivate.</span> Quando è disattivato: <span class="ci-ui">Le statistiche d'uso sono disattivate: non viene raccolto né inviato nulla.</span> Disattivandolo vengono eliminati anche i conteggi dell'uso delle funzionalità.
-2. <span class="ci-ui">Includi l'uso delle funzionalità</span>: <span class="ci-ui">Conta quante volte vengono usati pagine, funzionalità, strumenti MCP, aree dell'API e comandi della CLI. Disattivato, le statistiche di base continuano e i conteggi delle funzionalità vengono eliminati subito.</span> Puoi modificarlo solo quando le
-   statistiche sono attive; la conferma è <span class="ci-ui">L'uso delle funzionalità è incluso.</span> oppure <span class="ci-ui">L'uso delle funzionalità non è più incluso; i suoi conteggi sono stati eliminati.</span> Quando è disattivato, i rapporti usano lo schema 1 e non viene conteggiato nulla.
-3. <span class="ci-ui">Uso delle funzionalità contato dal</span> nello stato: l'inizio del periodo di conteggio corrente, oppure
-   <span class="ci-ui">Non incluso</span>.
+1. <span class="ci-ui" data-key="UsageStatsEnable">Raccogli e invia statistiche d'uso anonime</span>: <span class="ci-ui" data-key="UsageStatsEnableHint">Disattivato interrompe subito raccolta e invio. Le statistiche già memorizzate restano finché non le elimini.</span> La conferma è <span class="ci-ui" data-key="UsageStatsTurnedOn">Le statistiche d'uso sono attive.</span> oppure
+   <span class="ci-ui" data-key="UsageStatsTurnedOff">Le statistiche d'uso sono disattivate.</span> Quando è disattivato: <span class="ci-ui" data-key="UsageStatsDisabledNote">Le statistiche d'uso sono disattivate: non viene raccolto né inviato nulla.</span> Disattivandolo vengono eliminati anche i conteggi dell'uso delle funzionalità.
+2. <span class="ci-ui" data-key="UsageStatsFeatureUsage">Includi l'uso delle funzionalità</span>: <span class="ci-ui" data-key="UsageStatsFeatureUsageHint">Conta quante volte vengono usati pagine, funzionalità, strumenti MCP, aree dell'API e comandi della CLI. Disattivato, le statistiche di base continuano e i conteggi delle funzionalità vengono eliminati subito.</span> Puoi modificarlo solo quando le
+   statistiche sono attive; la conferma è <span class="ci-ui" data-key="UsageStatsFeatureUsageOn">L'uso delle funzionalità è incluso.</span> oppure <span class="ci-ui" data-key="UsageStatsFeatureUsageOffDone">L'uso delle funzionalità non è più incluso; i suoi conteggi sono stati eliminati.</span> Quando è disattivato, i rapporti usano lo schema 1 e non viene conteggiato nulla.
+3. <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">Uso delle funzionalità contato dal</span> nello stato: l'inizio del periodo di conteggio corrente, oppure
+   <span class="ci-ui" data-key="UsageStatsFeatureUsageOff">Non incluso</span>.
 
 | Interruttore | Valore predefinito | Effetto |
 |---|---|---|
-| <span class="ci-ui">Raccogli e invia statistiche d'uso anonime</span> | attivo | Disattivandolo, la raccolta e l'invio si interrompono subito e i conteggi dell'uso delle funzionalità vengono eliminati. I conteggi orari memorizzati restano fino a quando selezioni <span class="ci-ui">Elimina statistiche locali</span>. |
-| <span class="ci-ui">Includi l'uso delle funzionalità</span> | attivo (quando le statistiche sono attive) | Disattivandolo, le statistiche di base continuano (schema 1) e i conteggi dell'uso delle funzionalità vengono eliminati subito (sia quelli memorizzati sia quelli in memoria); non viene conteggiato nulla fino alla riattivazione. |
+| <span class="ci-ui" data-key="UsageStatsEnable">Raccogli e invia statistiche d'uso anonime</span> | attivo | Disattivandolo, la raccolta e l'invio si interrompono subito e i conteggi dell'uso delle funzionalità vengono eliminati. I conteggi orari memorizzati restano fino a quando selezioni <span class="ci-ui" data-key="UsageStatsDelete">Elimina statistiche locali</span>. |
+| <span class="ci-ui" data-key="UsageStatsFeatureUsage">Includi l'uso delle funzionalità</span> | attivo (quando le statistiche sono attive) | Disattivandolo, le statistiche di base continuano (schema 1) e i conteggi dell'uso delle funzionalità vengono eliminati subito (sia quelli memorizzati sia quelli in memoria); non viene conteggiato nulla fino alla riattivazione. |
 
 Riattivando le statistiche, il conteggio riprende dall'ora corrente; il periodo di disattivazione non viene mai recuperato in seguito. Ogni modifica viene
 registrata nel [registro di audit](./security-and-audit) ([sotto](#audit)).
@@ -317,48 +351,48 @@ schema 1, scarta i conteggi delle funzionalità di quel periodo e invia rapporti
   ]}
 />
 
-1. <span class="ci-ui">Ricevitore</span>: il nome host del ricevitore a cui vengono inviati i rapporti, oppure il motivo per cui non viene inviato nulla:
+1. <span class="ci-ui" data-key="UsageStatsReceiver">Ricevitore</span>: il nome host del ricevitore a cui vengono inviati i rapporti, oppure il motivo per cui non viene inviato nulla:
 
    | Testo | Significato |
    |---|---|
    | Un nome host | I rapporti vengono inviati a questo host una volta al giorno. Le build di rilascio inviano al ricevitore gestito dal progetto ContextIndex. |
-   | <span class="ci-ui">Questa build non ha ancora un ricevitore: non viene inviato nulla.</span> | Il ricevitore integrato non è configurato in questa versione. |
-   | <span class="ci-ui">Build di sviluppo: il ricevitore integrato non viene usato, non viene inviato nulla. Imposta ContextIndex:UsageStatistics:Endpoint per inviare.</span> | Una build dal codice sorgente (come negli screenshot). |
-   | <span class="ci-ui">L'invio è disattivato dalla configurazione (ContextIndex:UsageStatistics:Endpoint è vuoto): non viene inviato nulla.</span> | La configurazione ha disattivato l'invio. |
-   | <span class="ci-ui">Il ricevitore configurato (ContextIndex:UsageStatistics:Endpoint) non è un indirizzo HTTPS: non viene inviato nulla.</span> | Un indirizzo errato nella configurazione. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverPlaceholder">Questa build non ha ancora un ricevitore: non viene inviato nulla.</span> | Il ricevitore integrato non è configurato in questa versione. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverDevBuild">Build di sviluppo: il ricevitore integrato non viene usato, non viene inviato nulla. Imposta ContextIndex:UsageStatistics:Endpoint per inviare.</span> | Una build dal codice sorgente (come negli screenshot). |
+   | <span class="ci-ui" data-key="UsageStatsReceiverOff">L'invio è disattivato dalla configurazione (ContextIndex:UsageStatistics:Endpoint è vuoto): non viene inviato nulla.</span> | La configurazione ha disattivato l'invio. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverInvalid">Il ricevitore configurato (ContextIndex:UsageStatistics:Endpoint) non è un indirizzo HTTPS: non viene inviato nulla.</span> | Un indirizzo errato nella configurazione. |
 
-2. <span class="ci-ui">Ore in attesa di invio</span>: aggregati orari memorizzati ma non ancora inviati. Accanto: <span class="ci-ui">Id di installazione</span> (oppure <span class="ci-ui">Assegnato dal ricevitore al primo invio</span>), <span class="ci-ui">Raccolta dal</span>,
-   <span class="ci-ui">Uso delle funzionalità contato dal</span> e <span class="ci-ui">Ore inviate (conservate per … giorni)</span>.
-3. <span class="ci-ui">Controllo di integrità</span>: <span class="ci-ui">Integra</span>, oppure <span class="ci-ui">Interrotta all'ora n. …: le statistiche memorizzate sono state modificate e non vengono inviate. Elimina le statistiche locali per ricominciare.</span> Altre informazioni: <span class="ci-ui">Ultimo invio</span> (oppure <span class="ci-ui">Non ancora</span>), <span class="ci-ui">Risultato</span> e <span class="ci-ui">Prossimo invio</span>.
-4. <span class="ci-ui">Invia ora</span> invia subito tutte le ore in attesa (registrato nel registro di audit come `usage-statistics.sent`); *Risultato* mostra quindi
-   l'esito (i lettori di schermo annunciano <span class="ci-ui">Invio completato.</span>). <span class="ci-ui">Elimina statistiche locali</span> chiede <span class="ci-ui">Eliminare tutte le statistiche d'uso memorizzate su questo server? I rapporti già inviati restano presso il ricevitore.</span> e conferma con
-   <span class="ci-ui">Le statistiche d'uso locali sono state eliminate.</span> (registrato nel registro di audit come `usage-statistics.deleted`); inizia una nuova catena e
+2. <span class="ci-ui" data-key="UsageStatsPending">Ore in attesa di invio</span>: aggregati orari memorizzati ma non ancora inviati. Accanto: <span class="ci-ui" data-key="PluginInstanceId">Id di installazione</span> (oppure <span class="ci-ui" data-key="UsageStatsNotRegistered">Assegnato dal ricevitore al primo invio</span>), <span class="ci-ui" data-key="UsageStatsCollectingSince">Raccolta dal</span>,
+   <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">Uso delle funzionalità contato dal</span> e <span class="ci-ui">Ore inviate (conservate per … giorni)</span>.
+3. <span class="ci-ui" data-key="UsageStatsChain">Controllo di integrità</span>: <span class="ci-ui" data-key="UsageStatsChainOk">Integra</span>, oppure <span class="ci-ui">Interrotta all'ora n. …: le statistiche memorizzate sono state modificate e non vengono inviate. Elimina le statistiche locali per ricominciare.</span> Altre informazioni: <span class="ci-ui" data-key="UsageStatsLastSend">Ultimo invio</span> (oppure <span class="ci-ui" data-key="UsageStatsNotYet">Non ancora</span>), <span class="ci-ui" data-key="Result">Risultato</span> e <span class="ci-ui" data-key="UsageStatsNextSend">Prossimo invio</span>.
+4. <span class="ci-ui" data-key="UsageStatsSendNow">Invia ora</span> invia subito tutte le ore in attesa (registrato nel registro di audit come `usage-statistics.sent`); *Risultato* mostra quindi
+   l'esito (i lettori di schermo annunciano <span class="ci-ui" data-key="UsageStatsSendDone">Invio completato.</span>). <span class="ci-ui" data-key="UsageStatsDelete">Elimina statistiche locali</span> chiede <span class="ci-ui" data-key="UsageStatsDeleteConfirm">Eliminare tutte le statistiche d'uso memorizzate su questo server? I rapporti già inviati restano presso il ricevitore.</span> e conferma con
+   <span class="ci-ui" data-key="UsageStatsDeleted">Le statistiche d'uso locali sono state eliminate.</span> (registrato nel registro di audit come `usage-statistics.deleted`); inizia una nuova catena e
    vengono eliminati anche i conteggi delle funzionalità e la [cronologia degli ultimi invii](#last-sent-report).
-5. Perché <span class="ci-ui">Invia ora</span> è disabilitato: <span class="ci-ui">Attiva le statistiche d'uso per inviare.</span> oppure
-   <span class="ci-ui">«Invia ora» richiede un ricevitore (ContextIndex:UsageStatistics:Endpoint).</span>
+5. Perché <span class="ci-ui" data-key="UsageStatsSendNow">Invia ora</span> è disabilitato: <span class="ci-ui" data-key="UsageStatsSendNowDisabled">Attiva le statistiche d'uso per inviare.</span> oppure
+   <span class="ci-ui" data-key="UsageStatsSendNowNoReceiver">«Invia ora» richiede un ricevitore (ContextIndex:UsageStatistics:Endpoint).</span>
 
 I risultati di un invio:
 
 | Risultato | Significato |
 |---|---|
 | <span class="ci-ui">Inviato (… ore)</span> | Il ricevitore ha memorizzato il rapporto. |
-| <span class="ci-ui">Niente da inviare</span> | Nessuna ora era in attesa. |
-| <span class="ci-ui">Non inviato: le statistiche memorizzate sono state modificate</span> | Il controllo di integrità non è riuscito; elimina le statistiche locali. |
-| <span class="ci-ui">Non inviato: la registrazione presso il ricevitore non è riuscita; verrà ritentata più tardi</span> | Il primo contatto non è riuscito. |
-| <span class="ci-ui">Non inviato: il ricevitore non ha accettato la firma; ContextIndex si registra di nuovo</span> | Il ricevitore non riconosce più l'installazione. |
+| <span class="ci-ui" data-key="UsageStatsResultNothing">Niente da inviare</span> | Nessuna ora era in attesa. |
+| <span class="ci-ui" data-key="UsageStatsResultChainBroken">Non inviato: le statistiche memorizzate sono state modificate</span> | Il controllo di integrità non è riuscito; elimina le statistiche locali. |
+| <span class="ci-ui" data-key="UsageStatsResultRegistrationFailed">Non inviato: la registrazione presso il ricevitore non è riuscita; verrà ritentata più tardi</span> | Il primo contatto non è riuscito. |
+| <span class="ci-ui" data-key="UsageStatsResultUnauthorized">Non inviato: il ricevitore non ha accettato la firma; ContextIndex si registra di nuovo</span> | Il ricevitore non riconosce più l'installazione. |
 | <span class="ci-ui">Il ricevitore ha rifiutato un rapporto (…)</span> | Rifiutato definitivamente (schema, catena, plausibilità); non viene inviato di nuovo. |
 | <span class="ci-ui">Non inviato (…); le ore restano memorizzate e verranno inviate più tardi</span> | Errore di rete, timeout, limite di frequenza o errore del server. |
 
 ## L'anteprima {#the-preview}
 
-<span class="ci-ui">Questo è il JSON reale che il prossimo invio trasmette. L'ora in corso viene aggiunta quando è terminata.</span> L'anteprima viene
+<span class="ci-ui" data-key="UsageStatsPreviewHint">Questo è il JSON reale che il prossimo invio trasmette. L'ora in corso viene aggiunta quando è terminata.</span> L'anteprima viene
 generata a partire dalle ore memorizzate e dai conteggi attuali delle funzionalità, esattamente come un report reale (con il `batchId` di un report in attesa di
-un nuovo tentativo, altrimenti `null`). <span class="ci-ui">Aggiorna anteprima</span> la genera di nuovo. Leggila prima di decidere: ciò che vedi è tutto quello che
+un nuovo tentativo, altrimenti `null`). <span class="ci-ui" data-key="UsageStatsRefreshPreview">Aggiorna anteprima</span> la genera di nuovo. Leggila prima di decidere: ciò che vedi è tutto quello che
 viene inviato.
 
 ## Ultimo rapporto inviato {#last-sent-report}
 
-L'anteprima mostra cosa *verrà* inviato. <span class="ci-ui">Ultimo rapporto inviato</span> mostra cosa *è stato* inviato: <span class="ci-ui">Il rapporto esattamente come è stato inviato, quando è stato inviato e cosa ha risposto il ricevitore. Gli ultimi 10 invii restano solo su questo server; non viene inviato nient'altro.</span>
+L'anteprima mostra cosa *verrà* inviato. <span class="ci-ui" data-key="UsageStatsLastSentTitle">Ultimo rapporto inviato</span> mostra cosa *è stato* inviato: <span class="ci-ui" data-key="UsageStatsLastSentHint">Il rapporto esattamente come è stato inviato, quando è stato inviato e cosa ha risposto il ricevitore. Gli ultimi 10 invii restano solo su questo server; non viene inviato nient'altro.</span>
 
 <Screenshot
   name="usage-statistics/last-sent"
@@ -370,28 +404,28 @@ L'anteprima mostra cosa *verrà* inviato. <span class="ci-ui">Ultimo rapporto in
   ]}
 />
 
-1. <span class="ci-ui">Risposta del ricevitore</span>, con <span class="ci-ui">Inviato</span> (l'ora), <span class="ci-ui">Id rapporto</span>
-   (il `batchId`), <span class="ci-ui">Contenuto</span> (ore, schema e dimensione) e <span class="ci-ui">Inviato da</span>:
-   <span class="ci-ui">Invia ora su questa pagina</span>, <span class="ci-ui">Invia ora nell'API o nella CLI</span>,
-   <span class="ci-ui">L'invio dopo la riconnessione</span> o <span class="ci-ui">L'invio giornaliero</span>. La risposta è un badge con
+1. <span class="ci-ui" data-key="UsageStatsAnswer">Risposta del ricevitore</span>, con <span class="ci-ui" data-key="MonSent">Inviati</span> (l'ora), <span class="ci-ui" data-key="UsageStatsReportId">Id rapporto</span>
+   (il `batchId`), <span class="ci-ui" data-key="Content">Contenuto</span> (ore, schema e dimensione) e <span class="ci-ui" data-key="UsageStatsSentBy">Inviato da</span>:
+   <span class="ci-ui" data-key="UsageStatsSentByUi">Invia ora su questa pagina</span>, <span class="ci-ui" data-key="UsageStatsSentByApi">Invia ora nell'API o nella CLI</span>,
+   <span class="ci-ui" data-key="UsageStatsSentByReconnect">L'invio dopo la riconnessione</span> o <span class="ci-ui" data-key="UsageStatsSentBySystem">L'invio giornaliero</span>. La risposta è un badge con
    lo stato HTTP e il codice di errore del ricevitore:
 
    | Risposta | Significato |
    |---|---|
-   | <span class="ci-ui">Accettato</span> | Il ricevitore ha memorizzato il rapporto (`HTTP 200`). <span class="ci-ui">Il ricevitore aveva già memorizzato questo rapporto; è stato contato una sola volta.</span> quando era la ripetizione di un rapporto la cui risposta era andata persa. |
-   | <span class="ci-ui">Rifiutato</span> | <span class="ci-ui">Il ricevitore ha rifiutato queste ore in modo definitivo; non vengono inviate di nuovo.</span> (per esempio `HTTP 400 · invalid-schema` o `HTTP 422 · implausible`). |
-   | <span class="ci-ui">Firma rifiutata</span> | `HTTP 401`: il ricevitore non conosce più l'installazione; ContextIndex si registra di nuovo. |
-   | <span class="ci-ui">Id rapporto già in uso</span> | `HTTP 409`: il ricevitore ha un altro rapporto con questo id. |
-   | <span class="ci-ui">Non memorizzato</span> | Un errore del server, un limite di frequenza o <span class="ci-ui">Nessuna risposta (errore di rete o tempo scaduto)</span>. <span class="ci-ui">Le ore restano memorizzate e vengono inviate di nuovo più tardi.</span> |
+   | <span class="ci-ui" data-key="PathOk">Accettata</span> | Il ricevitore ha memorizzato il rapporto (`HTTP 200`). <span class="ci-ui" data-key="UsageStatsOutcomeDuplicateHint">Il ricevitore aveva già memorizzato questo rapporto; è stato contato una sola volta.</span> quando era la ripetizione di un rapporto la cui risposta era andata persa. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeRejected">Rifiutato</span> | <span class="ci-ui" data-key="UsageStatsOutcomeRejectedHint">Il ricevitore ha rifiutato queste ore in modo definitivo; non vengono inviate di nuovo.</span> (per esempio `HTTP 400 · invalid-schema` o `HTTP 422 · implausible`). |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeUnauthorized">Firma rifiutata</span> | `HTTP 401`: il ricevitore non conosce più l'installazione; ContextIndex si registra di nuovo. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeConflict">Id rapporto già in uso</span> | `HTTP 409`: il ricevitore ha un altro rapporto con questo id. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeNotStored">Non memorizzato</span> | Un errore del server, un limite di frequenza o <span class="ci-ui" data-key="UsageStatsNoAnswer">Nessuna risposta (errore di rete o tempo scaduto)</span>. <span class="ci-ui" data-key="UsageStatsOutcomeRetryHint">Le ore restano memorizzate e vengono inviate di nuovo più tardi.</span> |
 
-2. <span class="ci-ui">Contenuto come inviato</span>: il corpo della richiesta esattamente come è stato trasmesso. <span class="ci-ui">Mostrato con rientri per la lettura; è stato inviato come JSON compatto di …</span> L'API HTTP restituisce il corpo byte per byte.
+2. <span class="ci-ui" data-key="UsageStatsPayloadTitle">Contenuto come inviato</span>: il corpo della richiesta esattamente come è stato trasmesso. <span class="ci-ui">Mostrato con rientri per la lettura; è stato inviato come JSON compatto di …</span> L'API HTTP restituisce il corpo byte per byte.
 3. <span class="ci-ui">Ultimi invii (al massimo 10)</span>, dal più recente, con l'ora, la risposta, le ore e la dimensione.
-   <span class="ci-ui">Mostra</span> apre quel rapporto qui sopra. Un ricevitore che non accetta ancora l'utilizzo delle funzionalità
-   mostra due invii dello stesso rapporto: prima <span class="ci-ui">Rifiutato</span> con `invalid-schema`, poi le stesse ore senza
+   <span class="ci-ui" data-key="UiContribShow">Mostra</span> apre quel rapporto qui sopra. Un ricevitore che non accetta ancora l'utilizzo delle funzionalità
+   mostra due invii dello stesso rapporto: prima <span class="ci-ui" data-key="UsageStatsOutcomeRejected">Rifiutato</span> con `invalid-schema`, poi le stesse ore senza
    l'utilizzo delle funzionalità, accettate.
 
 La cronologia è una tabella del database di gestione (`ci_usage_sent_reports`). Contiene solo ciò che è già stato inviato, non viene mai
-inviata a sua volta, le voci più vecchie vengono eliminate dopo il decimo invio e <span class="ci-ui">Elimina statistiche locali</span> la
+inviata a sua volta, le voci più vecchie vengono eliminate dopo il decimo invio e <span class="ci-ui" data-key="UsageStatsDelete">Elimina statistiche locali</span> la
 elimina. La sua lettura non è registrata nel registro di audit (non cambia nulla). Gli stessi dati sono disponibili nell'API HTTP e nella
 CLI:
 
@@ -401,7 +435,7 @@ CLI:
 | L'ultimo rapporto con il suo contenuto esatto | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
 | Un rapporto della cronologia | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
 
-Prima del primo invio la sezione mostra <span class="ci-ui">Non è stato ancora inviato alcun rapporto.</span> e l'API risponde `404` con
+Prima del primo invio la sezione mostra <span class="ci-ui" data-key="UsageStatsLastSentNone">Non è stato ancora inviato alcun rapporto.</span> e l'API risponde `404` con
 il codice `usage-statistics-not-sent`.
 
 ## Come funziona {#how-it-works}
@@ -428,9 +462,9 @@ il codice `usage-statistics-not-sent`.
 
 Ogni modifica viene registrata nel [registro di audit](./security-and-audit) (destinazione `usage-statistics`, con il canale `ui`, `api`, `setup` o `system`):
 `usage-statistics.enabled` / `.disabled` e `.feature-usage-enabled` / `.feature-usage-disabled` (valore precedente → nuovo valore, conteggi delle funzionalità
-scartati), `.sent` / `.send-failed` (ogni invio che ha raggiunto il ricevitore, attribuito all'amministratore per <span class="ci-ui">Invia ora</span>, altrimenti
+scartati), `.sent` / `.send-failed` (ogni invio che ha raggiunto il ricevitore, attribuito all'amministratore per <span class="ci-ui" data-key="UsageStatsSendNow">Invia ora</span>, altrimenti
 a `system`; per ogni report, ID, ore, schema e conteggi delle funzionalità azzerati), `.registered` / `.registration-failed`, `.deleted`
-(<span class="ci-ui">Elimina statistiche locali</span>, con i conteggi delle funzionalità scartati) e `.pruned` (ore inviate rimosse al termine del
+(<span class="ci-ui" data-key="UsageStatsDelete">Elimina statistiche locali</span>, con i conteggi delle funzionalità scartati) e `.pruned` (ore inviate rimosse al termine del
 periodo di conservazione).
 
 ## Configurazione {#configuration}
@@ -453,7 +487,7 @@ Le stesse funzioni sono disponibili nell'API HTTP per gli amministratori (sessio
 
 | Messaggio | Soluzione |
 |---|---|
-| <span class="ci-ui">Impossibile caricare le statistiche d'uso.</span> | <span class="ci-ui">Riprova</span>; controlla il log del server. |
+| <span class="ci-ui" data-key="UsageStatsLoadFailed">Impossibile caricare le statistiche d'uso.</span> | <span class="ci-ui" data-key="AiRetry">Riprova</span>; controlla il log del server. |
 
 ## Pagine correlate {#related-pages}
 

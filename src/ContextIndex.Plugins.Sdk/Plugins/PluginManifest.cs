@@ -64,6 +64,12 @@ public sealed record PluginManifest
     /// </summary>
     public PluginPermissionDeclarations? Permissions { get; init; }
     /// <summary>
+    /// The plugin's own usage meters (plugin API 1.6, <see cref="IPluginHost.Usage"/>): meter names (<c>licence.valid</c>) and patterns for class
+    /// suffixes (<c>mode.*</c>), at most <see cref="PluginUsageMeters.MaxDeclared"/> entries (<see cref="PluginUsageMeters.Validate"/>). The host
+    /// drops every name that is not declared here. Empty: the plugin records no meters.
+    /// </summary>
+    public IReadOnlyList<string> UsageMeters { get; init; } = [];
+    /// <summary>
     /// Free-form metadata for future use (for example catalog or distribution information). The host ignores it; it must not carry
     /// secrets (no license keys or tokens - the host never evaluates entitlements).
     /// </summary>
@@ -210,6 +216,12 @@ public static partial class PluginManifestReader
             if (manifest.PluginApiMinorVersion < PluginApiRevisions.Permissions)
                 errors.Add($"permissions need plugin API {manifest.PluginApiVersion}.{PluginApiRevisions.Permissions}: set pluginApiMinorVersion to {PluginApiRevisions.Permissions} or higher.");
             errors.AddRange(PluginPermissionRules.Validate(permissions));
+        }
+        if (manifest.UsageMeters is { Count: > 0 } meters)
+        {
+            if (manifest.PluginApiMinorVersion < PluginApiRevisions.UsageMeters)
+                errors.Add($"usageMeters need plugin API {manifest.PluginApiVersion}.{PluginApiRevisions.UsageMeters}: set pluginApiMinorVersion to {PluginApiRevisions.UsageMeters} or higher.");
+            errors.AddRange(PluginUsageMeters.Validate(meters));
         }
         return errors;
     }

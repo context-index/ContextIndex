@@ -81,8 +81,9 @@ public sealed class ExtensionUsageMeter(FeatureUsageCounters counters)
     }
 }
 
-/// <summary>Counts the daily state meters of <see cref="ExtensionUsageMeter"/> (web host).</summary>
-public sealed class ExtensionUsageSnapshotService(ExtensionUsageMeter meter, PluginRuntime plugins, ExtensionPointHost host, ILogger<ExtensionUsageSnapshotService> logger)
+/// <summary>Counts the daily state meters of <see cref="ExtensionUsageMeter"/> and of the plugin usage channel (web host).</summary>
+public sealed class ExtensionUsageSnapshotService(ExtensionUsageMeter meter, PluginRuntime plugins, ExtensionPointHost host, ILogger<ExtensionUsageSnapshotService> logger,
+    PluginUsageChannel? pluginUsage = null)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -92,7 +93,12 @@ public sealed class ExtensionUsageSnapshotService(ExtensionUsageMeter meter, Plu
         using var timer = new PeriodicTimer(TimeSpan.FromDays(1));
         do
         {
-            try { meter.DailySnapshot(plugins, host); }
+            try
+            {
+                meter.DailySnapshot(plugins, host);
+                // The plugins' daily states (plugin API 1.6 usage channel) for the new day.
+                pluginUsage?.DailySnapshot();
+            }
             catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
             {
                 logger.LogDebug(ex, "The extension-point usage snapshot failed");
