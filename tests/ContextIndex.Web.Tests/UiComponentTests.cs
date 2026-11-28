@@ -229,6 +229,10 @@ public sealed class UiComponentTests : IAsyncDisposable
         toasts.Success("Saved.");
         toasts.Error("Failed.");
         cut.WaitForAssertion(() => Assert.Equal(2, All(cut, ".ci-toast").Count));
+        // The area is a named region landmark: a name on a <div> without a role is ignored by screen readers (audit finding A11Y-01).
+        var region = One(cut, ".ci-toast-region");
+        Assert.Equal("region", region.GetAttribute("role"));
+        Assert.False(string.IsNullOrWhiteSpace(region.GetAttribute("aria-label")));
         Assert.Contains("Saved.", One(cut, "[role=status][aria-live=polite]").TextContent, StringComparison.Ordinal);
         Assert.Contains("Failed.", One(cut, "[role=alert][aria-live=assertive]").TextContent, StringComparison.Ordinal);
 

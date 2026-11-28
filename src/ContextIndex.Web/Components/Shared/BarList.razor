@@ -1,7 +1,7 @@
 @inject IStringLocalizer<SharedResource> L
 @* Horizontal bars with labels and values (a list, readable by screen readers as "label: value"). The list holds only its items
    (WCAG 1.3.1, ARIA "list" owns "listitem" children only): the empty state and the "more items" note sit next to it, not inside. *@
-<div class="ci-bars">
+<div class="ci-bars" data-ui-id="monitoring.charts.bar-list" data-ui-key="@Title">
     @if (Items.Count == 0)
     {
         <p class="ci-muted ci-small">@L["NoData"]</p>

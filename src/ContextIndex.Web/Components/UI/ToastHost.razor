@@ -2,8 +2,9 @@
 @implements IDisposable
 @inject ToastService Toasts
 @inject IStringLocalizer<SharedResource> L
-@* Live regions for notifications: polite (info/success/warning) and assertive (errors). Errors stay until dismissed. *@
-<div class="ci-toast-region" aria-label="@L["Notifications"]" data-ui-id="layout.toasts">
+@* Live regions for notifications: polite (info/success/warning) and assertive (errors). Errors stay until dismissed. The area is a named
+   region landmark (role="region": ARIA allows a name only on an element with a role; accessibility audit finding A11Y-01). *@
+<div class="ci-toast-region" role="region" aria-label="@L["Notifications"]" data-ui-id="layout.toasts">
     @ChildContent
     <div role="status" aria-live="polite" aria-atomic="false" class="ci-toast-stack">
         @foreach (var toast in items.Where(t => t.Level != ToastLevel.Error))
