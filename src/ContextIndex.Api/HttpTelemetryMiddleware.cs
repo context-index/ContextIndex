@@ -20,10 +20,29 @@ public sealed partial class HttpTelemetryMiddleware(RequestDelegate next, Reques
     /// <summary>Claim carrying the OAuth client id of delegated access tokens (set by the OAuth token handler).</summary>
     public const string OAuthClientIdClaim = "contextindex:oauth_client";
 
+    /// <summary>
+    /// The API route groups whose reads return indexed context (documents, entities, graphs, hierarchies, structure, tables, features): a
+    /// successful GET is a token analytics record of its response size (characters / 4). Searches are measured by the search itself.
+    /// </summary>
+    public static readonly IReadOnlySet<string> ContextRouteGroups =
+        new HashSet<string>(["document", "documents", "entities", "features", "graph", "hierarchy", "structure", "tables"], StringComparer.Ordinal);
+
     public async Task InvokeAsync(HttpContext context)
     {
         var channel = ChannelOf(context.Request.Path);
-        if (channel is null || !telemetry.Enabled)
+        if (channel is null)
+        {
+            await next(context);
+            return;
+        }
+        // The caller of the token analytics records this request produces (claims are read only when a call is measured, after authentication).
+        using var client = channel is RequestChannels.Api or RequestChannels.McpHttp
+            ? ContextIndex.Core.Extensions.TokenUsageClientContext.Begin(() => TokenClient(context.User))
+            : null;
+        var savings = channel == RequestChannels.Api && HttpMethods.IsGet(context.Request.Method)
+            ? context.RequestServices.GetService(typeof(ContextIndex.Core.Extensions.ISavingsMeter)) as ContextIndex.Core.Extensions.ISavingsMeter
+            : null;
+        if (!telemetry.Enabled && savings is null)
         {
             await next(context);
             return;
@@ -59,8 +78,32 @@ public sealed partial class HttpTelemetryMiddleware(RequestDelegate next, Reques
         finally
         {
             if (originalBody is not null) context.Features.Set(originalBody);
-            Record(context, channel, started, failed, cancelled || context.RequestAborted.IsCancellationRequested, counter?.BytesWritten ?? 0);
+            if (telemetry.Enabled) Record(context, channel, started, failed, cancelled || context.RequestAborted.IsCancellationRequested, counter?.BytesWritten ?? 0);
+            if (savings is not null && !failed && !cancelled && context.Response.StatusCode == StatusCodes.Status200OK)
+                RecordContextRead(context, savings, started, counter?.BytesWritten ?? 0);
         }
+    }
+
+    /// <summary>A successful read of indexed context through the API: a token analytics record (response size / 4, an estimate).</summary>
+    private static void RecordContextRead(HttpContext context, ContextIndex.Core.Extensions.ISavingsMeter savings, long started, long responseBytes)
+    {
+        if ((context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText is not { } template) return;
+        var operation = "GET /" + template.TrimStart('/');
+        if (!ContextRouteGroups.Contains(ContextIndex.Infrastructure.UsageStatistics.UsageClasses.RouteGroup(operation))) return;
+        var user = context.User;
+        var authenticated = user.Identity?.IsAuthenticated == true;
+        savings.Record(new ContextIndex.Core.Extensions.SavingsObservation("api", operation, authenticated ? ProjectOf(context) : null,
+            authenticated ? user.FindFirstValue(ClaimTypes.NameIdentifier) : null, (responseBytes + 3) / 4, null,
+            (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds));
+    }
+
+    /// <summary>The token analytics caller of an API or MCP request: the API key, the OAuth client or the browser session.</summary>
+    internal static ContextIndex.Core.Extensions.TokenUsageClient TokenClient(ClaimsPrincipal user)
+    {
+        if (user.Identity?.IsAuthenticated != true) return new(ContextIndex.Core.Plugins.TokenClientKinds.Anonymous);
+        if (user.FindFirstValue(ContextIndexClaims.ApiKeyId) is { Length: > 0 } key) return new(ContextIndex.Core.Plugins.TokenClientKinds.ApiKey, key);
+        if (user.FindFirstValue(OAuthClientIdClaim) is { Length: > 0 } oauth) return new(ContextIndex.Core.Plugins.TokenClientKinds.OAuth, oauth);
+        return new(ContextIndex.Core.Plugins.TokenClientKinds.Session);
     }
 
     private void Record(HttpContext context, string channel, long started, bool failed, bool cancelled, long responseBytes)

@@ -272,7 +272,7 @@ public sealed class PluginSdkTests : IDisposable
     [Fact]
     public void Attachment_contracts_need_plugin_api_1_5_and_their_capability_and_older_hosts_refuse_them()
     {
-        Assert.Equal((1, 5, "1.5"), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion, PluginSdk.ApiVersionText));
+        Assert.Equal((1, 6, "1.6"), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion, PluginSdk.ApiVersionText));
         Assert.Equal(PluginApiRevisions.Attachments, PluginCapabilities.RevisionOf(PluginCapabilities.AttachmentText));
         Assert.Equal(PluginApiRevisions.Attachments, PluginCapabilities.RevisionOf(PluginCapabilities.BinaryAnalyzer));
         var assembly = CompilePlugin("Acme.Ocr", OcrPluginSource, SdkReference);

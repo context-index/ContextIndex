@@ -76,6 +76,7 @@ public static class ApiEndpoints
         app.MapUsageStatisticsAdministration();
         app.MapMonitoringApi();
         app.MapChatApi();
+        app.MapTokenAnalyticsApi();
         app.MapNotificationApi();
         app.MapIdentityAdministration();
         app.MapParityApi();

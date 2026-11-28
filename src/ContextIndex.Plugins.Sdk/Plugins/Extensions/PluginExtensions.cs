@@ -33,8 +33,14 @@ public static class PluginApiRevisions
     /// </summary>
     public const int Attachments = 5;
 
+    /// <summary>
+    /// 1.6: the token analytics data of the <c>savings-report</c> extension point (<see cref="ITokenAnalyticsReader"/> through
+    /// <see cref="ISavingsReportProvider.AttachTokenAnalytics"/>). Shares the revision with the other 1.6 contracts.
+    /// </summary>
+    public const int TokenAnalytics = 6;
+
     /// <summary>The newest revision this SDK offers.</summary>
-    public const int Current = Attachments;
+    public const int Current = TokenAnalytics;
 }
 
 /// <summary>

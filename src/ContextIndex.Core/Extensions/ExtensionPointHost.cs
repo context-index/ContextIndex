@@ -78,6 +78,9 @@ public interface ISavingsMeter
 }
 
 /// <param name="Channel">ui, api, mcp or chat.</param>
-/// <param name="Operation">The search mode, the MCP tool or <c>answer</c>.</param>
+/// <param name="Operation">The search mode, the MCP tool, <c>answer</c> or the API route template.</param>
 /// <param name="NaiveTokens">Tokens of reading the whole documents of the results, or null when not computable.</param>
-public sealed record SavingsObservation(string Channel, string Operation, string? ProjectId, string? UserId, long ContextTokens, long? NaiveTokens, long DurationMs);
+/// <param name="ResultCount">The results returned (passages, evidence), 0 when not countable.</param>
+/// <param name="CountingMethod">How <paramref name="ContextTokens"/> were counted (<see cref="Plugins.TokenCountingMethods"/>).</param>
+public sealed record SavingsObservation(string Channel, string Operation, string? ProjectId, string? UserId, long ContextTokens, long? NaiveTokens, long DurationMs,
+    int ResultCount = 0, string CountingMethod = Plugins.TokenCountingMethods.Chars4);

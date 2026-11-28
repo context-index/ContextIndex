@@ -22,9 +22,11 @@ public sealed class ExtensionPointManifestTests
     {
         Assert.Equal(PluginApiRevisions.Current, PluginSdk.ApiMinorVersion);
         Assert.Equal(3, PluginApiRevisions.ExtensionPoints);
-        // 1.4 stays reserved for repository connectors (no capability has it); 1.5 (attachments) is the current revision.
+        // 1.4 stays reserved for repository connectors (no capability has it); 1.5 brought attachments; 1.6 (token analytics and the other
+        // 1.6 contracts) is the current revision.
         Assert.Equal(5, PluginApiRevisions.Attachments);
-        Assert.Equal(PluginApiRevisions.Attachments, PluginApiRevisions.Current);
+        Assert.Equal(6, PluginApiRevisions.TokenAnalytics);
+        Assert.Equal(PluginApiRevisions.TokenAnalytics, PluginApiRevisions.Current);
         Assert.True(PluginApiRevisions.RepositoryConnectors < PluginApiRevisions.Attachments);
         Assert.DoesNotContain(PluginCapabilities.Known, c => PluginCapabilities.RevisionOf(c) == PluginApiRevisions.RepositoryConnectors);
         foreach (var capability in new[] { PluginCapabilities.BinaryAnalyzer, PluginCapabilities.AttachmentText })

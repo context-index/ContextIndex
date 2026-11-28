@@ -20,12 +20,13 @@ public sealed class SavingsDay
 }
 
 /// <summary>
-/// The free core metering of the savings report: aggregates <see cref="SavingsObservation"/>s in memory, merges them every few minutes into one
+/// The free core metering of the savings report: hands every <see cref="SavingsObservation"/> to the token analytics (one record per call,
+/// <see cref="TokenAnalytics.TokenAnalyticsRecorder"/>) and aggregates it in memory, merges the aggregates every few minutes into one
 /// document per day in the management database (no content, no queries; user ids stay local), deletes days older than the usage retention,
 /// delivers new aggregates to the <c>savings-report</c> plugins and answers the read API.
 /// </summary>
 public sealed class SavingsMeter(ExtensionStateStore state, IExtensionPointResolver resolver, IServiceScopeFactory scopes, ILogger<SavingsMeter> logger,
-    ExtensionUsageMeter? meter = null, TimeProvider? time = null) : ISavingsMeter
+    ExtensionUsageMeter? meter = null, TimeProvider? time = null, TokenAnalytics.TokenAnalyticsRecorder? tokens = null) : ISavingsMeter
 {
     public const string DocumentPrefix = "savings.";
     public const int MaxDays = 400;
@@ -41,6 +42,8 @@ public sealed class SavingsMeter(ExtensionStateStore state, IExtensionPointResol
 
     public void Record(SavingsObservation observation)
     {
+        // The per-request record of the token analytics (counts only; queued, written in batches off the request path).
+        tokens?.Record(observation, TokenUsageClientContext.For(observation.Channel, observation.UserId));
         var day = clock.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var key = (day, Clip(observation.Channel, 16), Clip(observation.Operation, 64), observation.ProjectId is null ? null : Clip(observation.ProjectId, 100),
             observation.UserId is null ? null : Clip(observation.UserId, 100));
