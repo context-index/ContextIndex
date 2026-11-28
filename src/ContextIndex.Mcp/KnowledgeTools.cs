@@ -37,7 +37,7 @@ public sealed class LocalMcpAccessContext : IMcpAccessContext
 /// All results are scoped to the projects the caller may read and carry source citations (path + lines).
 /// </summary>
 [McpServerToolType]
-public sealed class KnowledgeTools(IServiceProvider services)
+public sealed partial class KnowledgeTools(IServiceProvider services)
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {

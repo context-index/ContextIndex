@@ -234,6 +234,8 @@ public sealed class PluginOptions
     public PluginSigningOptions Signing { get; set; } = new();
     /// <summary>Activation of paid plugins' licenses (seats) against the publishers' license services.</summary>
     public PluginLicensingOptions Licensing { get; set; } = new();
+    /// <summary>The plugin data store (plugin API 1.6): the default quota per plugin, the largest value and the retention cleanup.</summary>
+    public PluginDataStoreOptions DataStore { get; set; } = new();
 
     /// <summary>The effective plugins directory (absolute).</summary>
     public string ResolveDirectory(DataPaths paths)
@@ -457,4 +459,25 @@ public sealed class NpuOptions
 
     /// <summary>Minutes a model's preparation for the NPU (compiling every input shape, checking the vectors) may take. Default 60.</summary>
     public int PrepareTimeoutMinutes { get; set; } = 60;
+}
+
+/// <summary>
+/// The plugin data store (<c>ContextIndex:Plugins:DataStore</c>, plugin API 1.6). The defaults apply to every plugin without its own quota
+/// (Administration → Plugins → Plugin data).
+/// </summary>
+public sealed class PluginDataStoreOptions
+{
+    /// <summary>Default quota of a plugin in megabytes (1-1048576).</summary>
+    public int DefaultQuotaMegabytes { get; set; } = 256;
+    /// <summary>Default largest number of entries of a plugin (1-100000000).</summary>
+    public int DefaultMaxEntries { get; set; } = 100_000;
+    /// <summary>Largest value of one entry in kilobytes (1-16384); a quota cannot raise it.</summary>
+    public int MaxValueKilobytes { get; set; } = 4096;
+    /// <summary>Minutes between two runs of the retention cleanup that removes expired entries (1-1440).</summary>
+    public int CleanupIntervalMinutes { get; set; } = 60;
+
+    public long DefaultQuotaBytes => Math.Clamp(DefaultQuotaMegabytes, 1, 1_048_576) * 1024L * 1024;
+    public long DefaultEntries => Math.Clamp(DefaultMaxEntries, 1, 100_000_000);
+    public long MaxValueBytes => Math.Clamp(MaxValueKilobytes, 1, 16_384) * 1024L;
+    public TimeSpan CleanupInterval => TimeSpan.FromMinutes(Math.Clamp(CleanupIntervalMinutes, 1, 1440));
 }

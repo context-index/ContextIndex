@@ -70,10 +70,14 @@ internal sealed partial class PluginHostServices : IPluginHost
         this.sha256 = sha256;
         PluginId = pluginId;
         ProtectedStore = new PluginProtectedStore(runtime, pluginId);
+        DataStore = new DeferredPluginDataStore(() => Services().GetRequiredService<Data.PluginDataService>().For(pluginId));
     }
 
     public string PluginId { get; }
     public IPluginProtectedStore ProtectedStore { get; }
+
+    /// <summary>Plugin API 1.6: the plugin's data store (usable once the host has started, like every host service).</summary>
+    public IPluginDataStore DataStore { get; }
     public TimeProvider Time => runtime.Services?.GetService<TimeProvider>() ?? TimeProvider.System;
 
     public async ValueTask<string> GetInstanceIdAsync(CancellationToken cancellationToken = default) =>
@@ -264,4 +268,21 @@ internal sealed partial class PluginProtectedStore(PluginRuntime runtime, string
 
     [GeneratedRegex("^[a-z0-9]+([.-][a-z0-9]+)*$")]
     private static partial Regex SafeId();
+}
+
+/// <summary>A data store whose host service is resolved on every call: a plugin may keep the reference from <c>Register</c>.</summary>
+internal sealed class DeferredPluginDataStore(Func<IPluginDataStore> resolve) : IPluginDataStore
+{
+    public Task<PluginDataEntry?> GetAsync(PluginDataKey key, CancellationToken cancellationToken = default) => resolve().GetAsync(key, cancellationToken);
+    public Task<PluginDataEntry> PutAsync(PluginDataWrite write, CancellationToken cancellationToken = default) => resolve().PutAsync(write, cancellationToken);
+    public Task<bool> DeleteAsync(PluginDataKey key, string? ifMatch = null, CancellationToken cancellationToken = default) => resolve().DeleteAsync(key, ifMatch, cancellationToken);
+    public Task<PluginDataPage> QueryAsync(PluginDataQuery query, CancellationToken cancellationToken = default) => resolve().QueryAsync(query, cancellationToken);
+    public Task SetCollectionRetentionAsync(string collection, TimeSpan? timeToLive, CancellationToken cancellationToken = default) =>
+        resolve().SetCollectionRetentionAsync(collection, timeToLive, cancellationToken);
+    public Task<PluginDataUsage> GetUsageAsync(CancellationToken cancellationToken = default) => resolve().GetUsageAsync(cancellationToken);
+    public IPluginDataStore ForUser(PluginDataUser user, bool requireManageForWrites = true)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        return new DeferredPluginDataStore(() => resolve().ForUser(user, requireManageForWrites));
+    }
 }
