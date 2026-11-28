@@ -543,7 +543,7 @@ public static class ParityCatalog
         R("Administration", "PluginsPage, PluginPermissionsPanel", "Declared plugin permissions (network hosts, credentials, sensitive capabilities) with the decisions", false,
             "PluginAdministrationService.ListPermissionsAsync / GetPermissionsAsync",
             "GET /api/v1/admin/plugins/permissions, GET /api/v1/admin/plugins/permissions/{pluginId}", "plugins permissions", Admin, "", "none",
-            Note: "Also the read-only MCP tool list_plugin_permissions (administrators); credentials show only whether a value is stored."),
+            Note: "Credentials show only whether a value is stored, never the value; not offered over MCP (MCP never acts as an administrator)."),
         R("Administration", "PluginsPage, PluginPermissionsPanel", "Grant or deny declared plugin permissions (with the approval or later)", true,
             "PluginAdministrationService.ApproveAsync / DecidePermissionsAsync", "POST /api/v1/admin/plugins/approvals, PUT /api/v1/admin/plugins/permissions/{pluginId}",
             "plugins approve, plugins permission-grant, plugins permission-deny", Admin, "plugin.permission.granted plugin.permission.denied", "none"),

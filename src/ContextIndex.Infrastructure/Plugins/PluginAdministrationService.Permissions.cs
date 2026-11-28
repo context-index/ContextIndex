@@ -62,7 +62,7 @@ public sealed record PluginPermissionsResult(PluginPermissionsInfo Plugin, strin
 
 public sealed partial class PluginAdministrationService
 {
-    /// <summary>The permissions of every installed plugin that declares any (administrators; also read-only API keys and MCP).</summary>
+    /// <summary>The permissions of every installed plugin that declares any (administrators; also API keys with the admin scope and MCP).</summary>
     public async Task<IReadOnlyList<PluginPermissionsInfo>> ListPermissionsAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministratorRead(scope);
@@ -100,7 +100,8 @@ public sealed partial class PluginAdministrationService
             var scan = runtime.Scan();
             var declarations = Declarations(scan, pluginId) ?? throw new NotFoundException($"No installed plugin '{pluginId}' declares permissions.");
             await runtime.Grants.ReloadAsync(db, DateTimeOffset.UtcNow, cancellationToken);
-            var changed = await ApplyDecisionsAsync(scope, pluginId, NewestVersion(scan, pluginId), declarations, decisions, "", cancellationToken);
+            var plan = await PlanDecisionsAsync(pluginId, declarations, decisions, cancellationToken);
+            var changed = await ApplyDecisionsAsync(scope, pluginId, NewestVersion(scan, pluginId), plan, "", cancellationToken);
             var (outcome, message) = changed ? await ReconcileAsync(scope, scan, pluginId, cancellationToken) : ("unchanged", (string?)null);
             return new PluginPermissionsResult(await DescribePermissionsAsync(scan, pluginId, cancellationToken), outcome, message);
         }
@@ -110,9 +111,15 @@ public sealed partial class PluginAdministrationService
         }
     }
 
-    /// <summary>Stores the decisions (validated against the declarations) and audits every change; returns whether anything changed.</summary>
-    private async Task<bool> ApplyDecisionsAsync(AccessScope scope, string pluginId, string? version, PluginPermissionDeclarations declarations,
-        IReadOnlyList<PluginPermissionDecision> decisions, string context, CancellationToken cancellationToken)
+    /// <summary>A validated decision that changes the stored state (<see cref="Scope"/>: scheme:port pairs, or an endpoint's address).</summary>
+    private sealed record PlannedDecision(string Id, bool Granted, string Scope, bool Optional, string OldState, string ScopeText, bool Endpoint);
+
+    /// <summary>
+    /// Validates the decisions against the declarations (unknown or repeated ids, endpoint addresses) without storing anything, so that the
+    /// approval is refused as a whole when one decision is wrong. Returns the decisions that change something.
+    /// </summary>
+    private async Task<IReadOnlyList<PlannedDecision>> PlanDecisionsAsync(string pluginId, PluginPermissionDeclarations declarations,
+        IReadOnlyList<PluginPermissionDecision> decisions, CancellationToken cancellationToken)
     {
         var declared = PluginPermissionRules.Enumerate(declarations).ToDictionary(d => d.Id, StringComparer.Ordinal);
         var unknown = decisions.Select(d => d.Id ?? "").Where(id => !declared.ContainsKey(id)).ToList();
@@ -124,47 +131,63 @@ public sealed partial class PluginAdministrationService
         if (decisions.FirstOrDefault(d => d.Address is not null && !endpoints.ContainsKey(d.Id)) is { } stray)
             throw ValidationException.For("address", $"Only network endpoints (network:@<name>) take an address, not {stray.Id}.");
         var before = PluginPermissionEvaluator.Evaluate(declarations, runtime.Grants.For(pluginId)).Items.ToDictionary(i => i.Id, i => i.State, StringComparer.Ordinal);
-        var rows = await db.PluginPermissionGrants.Where(g => g.PluginId == pluginId).ToListAsync(cancellationToken);
-        var now = DateTimeOffset.UtcNow;
-        var changes = new List<(string Id, string Old, string New, bool Optional, string ScopeText)>();
+        var rows = await db.PluginPermissionGrants.AsNoTracking().Where(g => g.PluginId == pluginId).ToListAsync(cancellationToken);
+        var plan = new List<PlannedDecision>();
         foreach (var decision in decisions)
         {
             var (id, _, _, optional, requestedScope) = declared[decision.Id];
             var row = rows.FirstOrDefault(r => r.PermissionId == id);
             var newState = decision.Granted ? PluginPermissionStates.Granted : PluginPermissionStates.Denied;
-            var oldAddress = endpoints.ContainsKey(id) && row is { Granted: true } ? row.Scope : null;
-            if (endpoints.TryGetValue(id, out var endpoint) && decision.Granted)
+            var isEndpoint = endpoints.TryGetValue(id, out var endpoint);
+            var oldAddress = isEndpoint && row is { Granted: true, Scope.Length: > 0 } ? row.Scope : null;
+            if (isEndpoint && decision.Granted)
             {
                 // An endpoint is granted for the address the administrator enters (or keeps the one it has).
-                var entered = decision.Address ?? (string.IsNullOrEmpty(oldAddress) ? null : oldAddress);
+                var entered = string.IsNullOrWhiteSpace(decision.Address) ? oldAddress : decision.Address;
                 if (entered is null)
-                    throw ValidationException.For("address", $"Enter the address of {id} ({endpoint.DisplayName ?? endpoint.Endpoint}) to grant it.");
-                requestedScope = PluginPermissionRules.NormalizeEndpointAddress(endpoint, entered, out var problem)
+                    throw ValidationException.For("address", $"Enter the address of {id} ({endpoint!.DisplayName ?? endpoint.Endpoint}) to grant it.");
+                requestedScope = PluginPermissionRules.NormalizeEndpointAddress(endpoint!, entered, out var problem)
                                  ?? throw ValidationException.For("address", $"{id}: {problem}");
             }
             if (row is not null && before[id] == newState && row.Scope == requestedScope) continue;
-            if (row is null) db.PluginPermissionGrants.Add(row = new PluginPermissionGrant { PluginId = pluginId, PermissionId = id });
+            var scopeText = isEndpoint
+                ? decision.Granted ? (oldAddress is not null && oldAddress != requestedScope ? $"; address {oldAddress} → {requestedScope}" : $"; address {requestedScope}") : ""
+                : requestedScope is { Length: > 0 } pairs ? $"; for {pairs}" : "";
+            plan.Add(new PlannedDecision(id, decision.Granted, requestedScope, optional, before[id], scopeText, isEndpoint));
+        }
+        return plan;
+    }
+
+    /// <summary>Stores planned decisions and audits every change (old → new); returns whether anything changed.</summary>
+    private async Task<bool> ApplyDecisionsAsync(AccessScope scope, string pluginId, string? version, IReadOnlyList<PlannedDecision> plan, string context,
+        CancellationToken cancellationToken)
+    {
+        if (plan.Count == 0) return false;
+        var rows = await db.PluginPermissionGrants.Where(g => g.PluginId == pluginId).ToListAsync(cancellationToken);
+        var now = DateTimeOffset.UtcNow;
+        foreach (var decision in plan)
+        {
+            var row = rows.FirstOrDefault(r => r.PermissionId == decision.Id);
+            if (row is null) db.PluginPermissionGrants.Add(row = new PluginPermissionGrant { PluginId = pluginId, PermissionId = decision.Id });
             row.Granted = decision.Granted;
-            row.Scope = requestedScope;
+            row.Scope = decision.Scope;
             row.PluginVersion = version;
             row.DecidedBy = scope.DisplayName;
             row.DecidedById = scope.UserId;
             row.DecidedAt = now;
-            var scopeText = endpoints.ContainsKey(id)
-                ? decision.Granted ? (oldAddress is { Length: > 0 } && oldAddress != requestedScope ? $"; address {oldAddress} → {requestedScope}" : $"; address {requestedScope}") : ""
-                : requestedScope is { Length: > 0 } pairs ? $"; for {pairs}" : "";
-            if (before[id] != newState || endpoints.ContainsKey(id)) changes.Add((id, before[id], newState, optional, scopeText));
         }
         await db.SaveChangesAsync(cancellationToken);
         await runtime.Grants.ReloadAsync(db, now, cancellationToken);
-        foreach (var (id, old, state, optional, scopeText) in changes)
+        foreach (var decision in plan)
         {
-            PluginPermissionUsage.Count(runtime.Services, state == PluginPermissionStates.Granted ? "plugin-permission.decided.granted" : "plugin-permission.decided.denied");
-            if (endpoints.ContainsKey(id) && state == PluginPermissionStates.Granted) PluginPermissionUsage.Count(runtime.Services, "plugin-permission.endpoint-address.set");
-            await WriteAuditAsync(scope, state == PluginPermissionStates.Granted ? "plugin.permission.granted" : "plugin.permission.denied", $"{pluginId} {id}", true,
-                $"{old} → {state}{scopeText}; {(optional ? "optional" : "required")}{(version is null ? "" : "; version " + version)}{context}", cancellationToken);
+            var state = decision.Granted ? PluginPermissionStates.Granted : PluginPermissionStates.Denied;
+            PluginPermissionUsage.Count(runtime.Services, decision.Granted ? "plugin-permission.decided.granted" : "plugin-permission.decided.denied");
+            if (decision.Endpoint && decision.Granted) PluginPermissionUsage.Count(runtime.Services, "plugin-permission.endpoint-address.set");
+            await WriteAuditAsync(scope, decision.Granted ? "plugin.permission.granted" : "plugin.permission.denied", $"{pluginId} {decision.Id}", true,
+                $"{decision.OldState} → {state}{decision.ScopeText}; {(decision.Optional ? "optional" : "required")}{(version is null ? "" : "; version " + version)}{context}",
+                cancellationToken);
         }
-        return changes.Count > 0;
+        return true;
     }
 
     /// <summary>Activates the approved versions of the plugin that may run now and deactivates the running ones that may not.</summary>
