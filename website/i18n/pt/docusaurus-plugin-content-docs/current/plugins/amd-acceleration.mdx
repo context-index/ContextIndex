@@ -1,0 +1,61 @@
+---
+title: Aceleração AMD
+description: Executar modelos de embedding locais em GPU AMD Radeon com MIGraphX, com o plugin gratuito Aceleração AMD. O que suporta em cada sistema operativo, como o fornecedor da AMD é instalado através do catálogo do Windows ML, Linux com ROCm, Docker, e o que foi observado numa Radeon 890M.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+O ContextIndex executa modelos de embedding locais em GPU AMD com o seu **DirectML** integrado (Windows). O plugin gratuito **Aceleração AMD**
+(`contextindex.amd-acceleration`) adiciona o fornecedor de execução **MIGraphX** da AMD.
+
+:::note[Termos de plugin gratuito]
+Antes da transferência, o ContextIndex mostra os [termos de plugin gratuito](../administration/plugins#free-plugin-terms) e guarda a sua
+confirmação com o registo de instalação.
+:::
+
+## Resumo {#at-a-glance}
+
+| | |
+|---|---|
+| **Preço** | Gratuito ([condições dos plugins gratuitos](../administration/plugins#free-plugin-terms)). |
+| **Compatibilidade** | Uma GPU AMD Radeon; Windows 11 24H2 ou posterior com o catálogo do Windows ML, ou Linux com ROCm e um fornecedor MIGraphX configurado: [O que suporta](#support). |
+| **Manifesto do pacote** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · AMD GPU Instale o pacote correspondente à [versão do servidor](../administration/plugins.mdx#version-lockstep). |
+| **Instalação** | A partir do [catálogo de plugins](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span>, confirmar as condições dos plugins gratuitos, aprovar o plugin. Detalhes: [Instalar e escolher](#install). |
+| **Definições** | Consulte [Instalar e escolher](#install). |
+| **Licença** | CISAL 1.0 · [Condições de utilização](../administration/plugins.mdx#free-plugin-terms) |
+| **Medições** | Consulte [Medido](#measurements). [Relatório de desempenho](https://performance.contextindex.ch/pt/). |
+| **Limitações** | [Medido](#measurements) |
+| **Estatísticas de utilização** | `plugin.amd-acceleration.*`, apenas quando as estatísticas de utilização estão ativadas ([Contadores de plugins](../administration/usage-statistics#plugin-meters)). |
+
+## O que suporta {#support}
+
+| | Windows 11 24H2 ou posterior | Windows mais antigo | Linux | macOS |
+|---|---|---|---|---|
+| **MIGraphX** para modelos de embedding | sim, onde o catálogo do Windows ML o oferece para a GPU | não | com ROCm e um fornecedor configurado | não |
+
+- **Windows**: o fornecedor da AMD certificado pela Microsoft, oferecido pelo **catálogo do Windows ML** para as GPU Radeon que a AMD suporta. *Instalar* em
+  *Administração → Plugins → Aceleração por GPU* transfere-o através da Microsoft Store (uma ação de administrador, auditada). O mesmo
+  pacote contém também o fornecedor AMDGPU, mais recente, da AMD; o ContextIndex usa o MIGraphX.
+- **Linux**: instale o **ROCm** e o fornecedor MIGraphX do ONNX Runtime compilado para a versão do ONNX Runtime deste ContextIndex (1.32.0), e indique
+  a sua biblioteca em `ContextIndex:Acceleration:ProviderLibraries:MIGraphXExecutionProvider`. O ROCm ocupa vários gigabytes e é instalado com os
+  pacotes da própria AMD; o ContextIndex não o instala. Um fornecedor compilado para outra versão do ONNX Runtime não pode ser carregado (um ONNX Runtime por
+  processo): o ContextIndex indica a falha do registo e mantém o processador.
+- **Docker**: use uma imagem com ROCm e passe os dispositivos da GPU (`/dev/kfd`, `/dev/dri`) ao contentor; indique a biblioteca do fornecedor como acima.
+
+## Instalar e escolher {#install}
+
+Instale o plugin a partir do catálogo de plugins (que mostra se é adequado a este computador), aprove-o e ative-o em *Pontos de extensão →
+Aceleração por hardware*; pode estar ativo em conjunto com os plugins NVIDIA, Intel e NPU. *Aceleração por GPU* mostra então as GPU Radeon, o
+componente MIGraphX com o seu estado e o fornecedor que cada GPU usa (automático, DirectML integrado ou MIGraphX).
+
+Quando o MIGraphX não consegue executar um modelo na GPU, o modelo é executado com o DirectML na mesma GPU, e o motivo é mostrado ao lado da GPU
+(o recurso do ponto de extensão é auditado).
+
+## Medido {#measurements}
+
+Numa Radeon 890M (Ryzen AI 9 HX 370, controlador 32.0.13062.3005, Windows 11 26300), o catálogo do Windows ML oferece MIGraphX e AMDGPU
+(pacote 2.2611.67.0), e ambos se instalam. A criação de uma sessão falha no runtime da AMD com *HIP failure 101: invalid device ordinal*: o runtime
+HIP do pacote não encontra nenhum dispositivo nesta GPU integrada. Por isso, o ContextIndex executa aí o modelo com o DirectML, com esse motivo. Nas
+GPU Radeon que o runtime HIP da AMD suporta, é usado o MIGraphX.

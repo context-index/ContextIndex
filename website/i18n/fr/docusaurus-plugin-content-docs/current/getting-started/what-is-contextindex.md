@@ -32,7 +32,7 @@ téléchargez un modèle, recherchez des mises à jour, utilisez la recherche we
 | **Serveur d'équipe** | Mode Central derrière HTTPS, PostgreSQL avec pgvector, connexion d'entreprise (OpenID Connect), rôles et autorisations par projet, clés d'API, journal d'audit, supervision et notifications. | [Modes de déploiement](../administration/deployment-modes) |
 
 L'interface web est disponible en neuf langues (anglais, allemand, français, espagnol, italien, portugais, turc, grec et arabe)
-avec un thème clair ; le thème sombre est le plugin [Dark Mode](../administration/dark-mode.mdx), gratuit depuis le catalogue de plugins.
+avec un thème clair ; le thème sombre est le plugin [Dark Mode](../plugins/dark-mode.mdx), gratuit depuis le catalogue de plugins.
 
 ## Ce que ContextIndex ne fait pas {#what-it-does-not-do}
 

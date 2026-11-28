@@ -1,0 +1,114 @@
+---
+title: Dark Mode
+description: Das dunkle Design von ContextIndex mit dem Plugin Dark Mode, kostenlos im Plugin-Katalog. Was ContextIndex ohne das Plugin zeigt, wie du es installierst, wie es dem Betriebssystem folgt, die Lizenz, was mit dem dunklen Design früherer Versionen geschieht und was kostenlos bleibt.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex bringt ein helles Design mit. Das Plugin **Dark Mode** (`contextindex.dark-mode`, *Appearance: Dark Mode* in der
+Plugin-Liste; kostenlos im Plugin-Katalog) fügt das **dunkle Design** hinzu: jede Farbe der Oberfläche in Dunkel, mit denselben Kontrastregeln wie das helle Design
+(jeder Text und jedes Steuerelement nach WCAG 2.2 AA geprüft). Es ist ein Design der [UI-Beitragspunkte](../administration/plugin-ui.mdx#themes), deshalb
+funktioniert es auf jeder Seite, in jeder Sprache, auch von rechts nach links, und auf den Anmeldeseiten.
+
+<Screenshot
+  name="dark-mode/overview"
+  alt="Die Übersicht von ContextIndex im Design der Website: hell oder, mit dem Plugin Dark Mode, dunkel"
+  marks={[
+    {n: 1, region: 'theme'},
+  ]}
+  pending
+/>
+
+1. Der Design-Umschalter in der oberen Leiste.
+
+## Auf einen Blick {#at-a-glance}
+
+| | |
+|---|---|
+| **Preis** | Kostenlos ([Bedingungen für kostenlose Plugins](../administration/plugins#free-plugin-terms)). |
+| **Kompatibilität** | Jedes Betriebssystem und jeder Browser, jede Sprache (auch von rechts nach links) und die Anmeldeseiten; es folgt der dunklen Einstellung des Betriebssystems, bis jemand ein Design wählt. |
+| **Paketmanifest** | ContextIndex ≥ 0.9.0 · API 1.6. Das Manifest schränkt Betriebssystem, Architektur und Hardware nicht ein. Installiere die Ausgabe für deine [Hostversion](../administration/plugins.mdx#version-lockstep). |
+| **Installieren** | Aus dem [Plugin-Katalog](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Installieren</span>, die Bedingungen für kostenlose Plugins bestätigen, das Plugin freigeben. Details: [Einrichten](#setup). |
+| **Einstellungen** | Siehe [Einrichten](#setup), [Für Administratoren](#administrators). |
+| **Lizenz** | CISAL 1.0 · [Nutzungsbedingungen](../administration/plugins.mdx#free-plugin-terms) |
+| **Gemessen** | Jeder Text und jedes Bedienelement gegen WCAG 2.2 AA geprüft, wie beim hellen Design. [Leistungsbericht](https://performance.contextindex.ch/de/). |
+| **Einschränkungen** | [Ohne das Plugin](#without-plugin) |
+| **Nutzungsstatistik** | Das Plugin zählt selbst nichts; ContextIndex zählt das verwendete Design (`theme:*`) sowie den Eintrag für das dunkle Design, seinen Dialog und seinen Hinweis (`theme.dark-mode-*`), nur wenn die Nutzungsstatistik eingeschaltet ist ([Plugin-Zähler](../administration/usage-statistics#plugin-meters)). |
+
+## Ohne das Plugin {#without-plugin}
+
+- ContextIndex zeigt sein **helles Design**, auch wenn das Betriebssystem Dunkel bevorzugt. Jede Seite bleibt vollständig lesbar: keine
+  dunklen Formularelemente oder Scrollleisten auf hellen Seiten, keine halbdunklen Farben.
+- Der Design-Umschalter listet <span class="ci-ui" data-key="ThemeLight">Helles Design</span> und
+  <span class="ci-ui" data-key="ThemeDark">Dunkles Design</span>. Das dunkle Design öffnet den Dialog
+  <span class="ci-ui" data-key="DarkModeDialogTitle_none">Hol dir das dunkle Design</span>: Administratoren erhalten
+  <span class="ci-ui" data-key="DarkModeDialogInstall">Dunkelmodus installieren</span> (den Eintrag des Plugins unter *Administration → Plugins → Shop*),
+  andere Benutzer werden gebeten, sich an einen Administrator zu wenden. Das funktioniert auch, solange der Store ausgeschaltet ist
+  (`ContextIndex:Commerce:Enabled`): Kostenlose Plugins kommen aus dem Plugin-Katalog.
+- Die Anmeldeseiten haben keine Design-Schaltfläche.
+- Ein Browser, in dem das eingebaute dunkle Design früherer Versionen gewählt war, zeigt das helle Design und einen [einmaligen
+  Hinweis](../user-guide/interface#dark-theme-of-earlier-versions).
+
+## Einrichten {#setup}
+
+1. Öffne den Eintrag des Plugins im Plugin-Katalog (*Administration → Plugins → Shop* oder **Dunkelmodus installieren** im Dialog des
+   Design-Umschalters) und installiere es. Du bestätigst die Bedingungen für kostenlose Plugins. Oder installiere sein Paket (*Administration → Plugins → Installiert → Paket hochladen*) und genehmige es.
+2. Schalte es ein: mit **Einschalten und verwenden** im Dialog des Design-Umschalters oder unter *Administration → Plugins → Installiert → Paket hochladen* (wie jeden UI-Beitrag).
+3. Das Design erscheint innerhalb weniger Sekunden im Design-Umschalter der oberen Leiste als **Dark Mode (Plugin)**, ohne Neustart. Auch bereits geöffnete Seiten übernehmen es: Der Design-Umschalter liest die Designs neu, wenn sich sein Menü öffnet.
+
+Zeigt der Design-Umschalter nach der Installation weiter <span class="ci-ui" data-key="ThemeDark">Dunkles Design</span>, zeigt sein Dialog die Schritte des Plugins (installiert, freigegeben, eingeschaltet), statt dich zu bitten, das Plugin zu installieren. Solange das Plugin freigegeben, aber nicht eingeschaltet ist, bekommen Administratorinnen und Administratoren <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Einschalten und verwenden</span>: Das macht das Design für alle auf dem Server verfügbar und wendet es für die Person an, die geklickt hat; alle anderen behalten ihre eigene Wahl. Die Änderung wird protokolliert (`extension-point.selection-changed`, *via: theme-dialog*), und der Dialog bietet <span class="ci-ui" data-key="DarkModeDialogUndo">Rückgängig machen</span> an. Ein ausgeblendetes Design bekommt <span class="ci-ui" data-key="DarkModeDialogShowAgain">Wieder einblenden</span>; bei einem Design, das seine Lizenz zurückhält, zeigt er den Grund und die Zeile des Plugins. <span class="ci-ui" data-key="DarkModeDialogWhere">Zeigen, wo das eingestellt wird</span> öffnet die Einstellung.
+
+<Screenshot
+  name="dark-mode/theme-switch"
+  alt="Der Design-Umschalter mit dem hellen Design und Dark Mode (Plugin)"
+  marks={[
+    {n: 1, region: 'light'},
+    {n: 2, region: 'dark'},
+  ]}
+  pending
+/>
+
+1. Das helle Design von ContextIndex.
+2. Das dunkle Design des Plugins.
+
+Jeder Benutzer wählt sein Design in seinem Browser; die Wahl wird dort gespeichert und angewendet, bevor die Seite erscheint. Bis ein
+Benutzer wählt, **folgt das dunkle Design dem Betriebssystem**: Mit einer dunklen Systemeinstellung startet ContextIndex dunkel, mit einer
+hellen hell, und es wechselt mit dem System. Auf den Anmeldeseiten wechselt eine Schaltfläche mit Sonne und Mond zwischen dem hellen und dem
+dunklen Design.
+
+## Lizenz {#licence}
+
+- **Kostenlos**: Dark Mode kostet nichts. Es wird aus dem Plugin-Katalog installiert, nachdem du die Bedingungen für kostenlose
+  Plugins bestätigt hast, und bekommt automatisch eine [kostenlose Lizenz für diesen Computer](../administration/plugins.mdx#free-licence)
+  (kommerzielle Nutzung inklusive). Ohne gültige Lizenz bleibt das dunkle Design aus; nach der Aktivierung funktioniert es auch offline,
+  bis die Lizenz abläuft, plus die Kulanzzeit.
+
+## Dunkles Design früherer Versionen {#earlier-versions}
+
+Frühere Versionen hatten ein eingebautes dunkles Design, und Dunkel war der Standard. Seit Dark Mode ein Plugin ist:
+
+- Ein Browser, in dem Dunkel gewählt war, wechselt ohne Hinweis zum Design des Plugins, wenn das Plugin installiert ist.
+- Ohne das Plugin zeigt er das helle Design und einmal den Hinweis
+  <span class="ci-ui" data-key="ThemeNoticeTitle">Der Dunkelmodus ist jetzt ein Plugin</span>, mit dem Katalogeintrag des Plugins für
+  Administratoren.
+- Ein Browser ohne gespeicherte Wahl folgt dem Betriebssystem wie oben beschrieben.
+
+## Was kostenlos bleibt {#free}
+
+- Das helle Design mit seinen Kontrastregeln, auf jeder Seite.
+- **Reduzierte Bewegung**: Mit *Bewegung reduzieren* im Betriebssystem stehen die Animationen still oder zeigen ihre ruhige Form.
+- **Hoher Kontrast**: Die Kontrastdesigns von Windows (erzwungene Farben) wenden in jedem Design die Systemfarben an.
+- Die Lesbarkeit bei einem dunklen Betriebssystem ohne das Plugin (siehe oben).
+
+## Für Administratoren {#administrators}
+
+Das Design ist ein UI-Beitrag des Plugins: Administratoren können es in der Liste der [UI-Beiträge](../administration/plugin-ui.mdx#hiding) (oder mit
+`contextindex ui-contributions hide contextindex.dark-mode/appearance/dark`) für alle ausblenden, ohne das Plugin auszuschalten; Browser, die
+es gewählt haben, zeigen dann das helle Design. Aus- und Einblenden werden protokolliert. Die anonyme [Nutzungsstatistik](../administration/usage-statistics.mdx)
+zählt, welches Design verwendet wird (hell, ein Plugin-Design mit dunkler oder heller Basis, dem System folgend), das im Umschalter gewählte
+Design, den angebotenen Eintrag für das dunkle Design, seinen angezeigten, zum Öffnen des Katalogs verwendeten und geschlossenen Dialog
+sowie den angezeigten, geschlossenen und zum Öffnen des Katalogs verwendeten Hinweis; nie, wer was gewählt hat.

@@ -1,0 +1,56 @@
+---
+title: Επιτάχυνση Intel
+description: "Εκτέλεση τοπικών μοντέλων ενσωματώσεων σε GPU της Intel (Arc, Iris Xe, γραφικά Core Ultra) με OpenVINO, με το δωρεάν πρόσθετο «Επιτάχυνση Intel». Τι υποστηρίζει ανά λειτουργικό σύστημα, πώς εγκαθίσταται ο πάροχος της Intel μέσω του καταλόγου Windows ML, Linux με το runtime του OpenVINO και Docker."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Το ContextIndex εκτελεί τοπικά μοντέλα ενσωματώσεων σε GPU της Intel με το ενσωματωμένο **DirectML** (Windows). Το δωρεάν πρόσθετο **Επιτάχυνση Intel**
+(`contextindex.intel-acceleration`) προσθέτει τον πάροχο εκτέλεσης **OpenVINO** της Intel για τη GPU.
+
+:::note[Όροι δωρεάν προσθέτων]
+Πριν από τη λήψη, το ContextIndex εμφανίζει τους [όρους δωρεάν προσθέτων](../administration/plugins#free-plugin-terms) και αποθηκεύει
+την επιβεβαίωσή σας με την εγγραφή της εγκατάστασης.
+:::
+
+## Με μια ματιά {#at-a-glance}
+
+| | |
+|---|---|
+| **Τιμή** | Δωρεάν ([όροι των δωρεάν προσθέτων](../administration/plugins#free-plugin-terms)). |
+| **Συμβατότητα** | Μια GPU Intel (Arc, Iris Xe, γραφικά Core Ultra)· Windows 11 24H2 ή νεότερα με τον κατάλογο του Windows ML, ή Linux με το runtime του OpenVINO και ρυθμισμένο πάροχο: [Τι υποστηρίζει](#support). |
+| **Δήλωση πακέτου** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · Intel GPU Εγκαταστήστε την έκδοση που αντιστοιχεί στην [έκδοση του κεντρικού υπολογιστή](../administration/plugins.mdx#version-lockstep). |
+| **Εγκατάσταση** | Από τον [κατάλογο προσθέτων](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Εγκατάσταση</span>, επιβεβαίωση των όρων των δωρεάν προσθέτων, έγκριση του πρόσθετου. Λεπτομέρειες: [Εγκατάσταση και επιλογή](#install). |
+| **Ρυθμίσεις** | Δείτε [Εγκατάσταση και επιλογή](#install). |
+| **Άδεια** | CISAL 1.0 · [Όροι χρήσης](../administration/plugins.mdx#free-plugin-terms) |
+| **Μετρήσεις** | Δεν έχει μετρηθεί ακόμη: οι υπολογιστές αναφοράς δεν έχουν GPU Intel. [Αναφορά επιδόσεων](https://performance.contextindex.ch/el/). |
+| **Περιορισμοί** | [Τι υποστηρίζει](#support) |
+| **Στατιστικά χρήσης** | `plugin.intel-acceleration.*`, μόνο όταν τα στατιστικά χρήσης είναι ενεργά ([Μετρητές προσθέτων](../administration/usage-statistics#plugin-meters)). |
+
+## Τι υποστηρίζει {#support}
+
+| | Windows 11 24H2 ή νεότερα | Παλαιότερα Windows | Linux | macOS |
+|---|---|---|---|---|
+| **OpenVINO** για μοντέλα ενσωματώσεων (GPU) | ναι, όπου το προσφέρει ο κατάλογος Windows ML | όχι | με το runtime του OpenVINO και ρυθμισμένο πάροχο | όχι |
+
+- **Windows**: ο πάροχος της Intel πιστοποιημένος από τη Microsoft, που προσφέρεται από τον **κατάλογο Windows ML** σε υπολογιστές με γραφικά Intel. Η
+  **Εγκατάσταση** στο *Διαχείριση → Πρόσθετα → Επιτάχυνση GPU* τον κατεβάζει μέσω του Microsoft Store (ενέργεια διαχειριστή, καταγράφεται). Το πρόσθετο
+  επιτάχυνσης NPU χρησιμοποιεί τον ίδιο πάροχο για τις NPU της Intel: καταχωρίζεται μία φορά στο ONNX Runtime του ContextIndex και εξυπηρετεί και τα δύο.
+  Τα μεταγλωττισμένα μοντέλα αποθηκεύονται προσωρινά στον κατάλογο δεδομένων.
+- **Linux**: εγκαταστήστε το runtime του OpenVINO και τον πάροχο OpenVINO του ONNX Runtime, μεταγλωττισμένο για την έκδοση του ONNX Runtime αυτού του
+  ContextIndex (1.32.0), και δηλώστε τη βιβλιοθήκη του στο `ContextIndex:Acceleration:ProviderLibraries:OpenVINOExecutionProvider`. Οι εκδόσεις του ONNX
+  Runtime με OpenVINO που δημοσιεύει η Intel είναι για Windows και για παλαιότερες εκδόσεις του ONNX Runtime· ένας πάροχος μεταγλωττισμένος για άλλη έκδοση
+  δεν μπορεί να φορτωθεί (ένα ONNX Runtime ανά διεργασία) και αναφέρεται με την αιτία.
+- **Docker**: χρησιμοποιήστε μια εικόνα με το runtime του OpenVINO και περάστε το `/dev/dri` στο κοντέινερ· δηλώστε τη βιβλιοθήκη του παρόχου όπως
+  παραπάνω.
+
+## Εγκατάσταση και επιλογή {#install}
+
+Εγκαταστήστε το πρόσθετο από τον κατάλογο προσθέτων (δείχνει αν ταιριάζει σε αυτόν τον υπολογιστή: Windows 11 24H2 και GPU της Intel, ή Linux), εγκρίνετέ
+το και ενεργοποιήστε το στο *Σημεία επέκτασης → Επιτάχυνση υλικού*· μπορεί να είναι ενεργό μαζί με τα πρόσθετα NVIDIA, AMD και NPU. Η *Επιτάχυνση GPU*
+εμφανίζει τότε τις GPU της Intel, το στοιχείο OpenVINO με την κατάστασή του και τον πάροχο που χρησιμοποιεί κάθε GPU (αυτόματα, ενσωματωμένο DirectML ή
+OpenVINO). Όταν το OpenVINO δεν μπορεί να εκτελέσει ένα μοντέλο, το εκτελεί το DirectML στην ίδια GPU και εμφανίζεται η αιτία.
+
+Δεν έχει μετρηθεί ακόμη: οι υπολογιστές αναφοράς δεν έχουν GPU της Intel.

@@ -1,0 +1,142 @@
+---
+title: NVIDIA hızlandırma
+description: Ücretsiz NVIDIA hızlandırma eklentisiyle yerel embedding modellerini NVIDIA GPU'larda CUDA veya TensorRT for RTX ile, sohbet modellerini llama.cpp'nin CUDA derlemesiyle çalıştırın. İşletim sistemine göre neyin desteklendiği, NVIDIA çalışma zamanlarının nasıl kurulduğu (üretici lisanslarıyla), Docker, çevrimdışı kurulumlar, sağlayıcının GPU başına seçilmesi ve ölçülenler.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+ContextIndex, yerel embedding modellerini herhangi bir GPU'da yerleşik **DirectML** ile (Windows) çalıştırır. NVIDIA GPU'larda ücretsiz
+**NVIDIA hızlandırma** eklentisi (`contextindex.nvidia-acceleration`), embedding modelleri için çok daha hızlı olan NVIDIA'nın kendi
+yürütme sağlayıcılarını ve sohbet modelleri için llama.cpp'nin **CUDA** derlemesini ekler.
+
+:::note[Ücretsiz eklenti koşulları]
+ContextIndex indirmeden önce [ücretsiz eklenti koşullarını](../administration/plugins#free-plugin-terms) gösterir ve onayınızı
+kurulum kaydıyla birlikte saklar.
+:::
+
+## Bir bakışta {#at-a-glance}
+
+| | |
+|---|---|
+| **Fiyat** | Ücretsiz ([ücretsiz eklenti koşulları](../administration/plugins#free-plugin-terms)). |
+| **Uyumluluk** | Güncel sürücüye sahip bir NVIDIA GPU; Windows (x64) veya Linux (x64); TensorRT for RTX için bir RTX GPU ve Windows 11 24H2 gerekir. macOS ve Arm64’te yok: [Neler destekleniyor](#support). |
+| **Paket bildirimi** | ContextIndex ≥ 0.9.0 · API 1.6. Windows / Linux · x64 · NVIDIA GPU [Ana bilgisayar sürümüne](../administration/plugins.mdx#version-lockstep) uygun paketi kurun. |
+| **Kurulum** | [Eklenti kataloğu](../administration/plugins#plugin-catalog) üzerinden: <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span>, ücretsiz eklenti koşullarını onaylayın, eklentiyi onaylayın. Ayrıntılar: [Kurulum](#install). |
+| **Ayarlar** | Bkz. [Sağlayıcıyı GPU başına seçme](#per-gpu), [İnternet olmadan](#offline). |
+| **Lisans** | CISAL 1.0 · [Kullanım koşulları](../administration/plugins.mdx#free-plugin-terms) |
+| **Ölçümler** | Bkz. [Ölçümler](#measurements). [Performans raporu](https://performance.contextindex.ch/tr/). |
+| **Sınırlamalar** | [Neler destekleniyor](#support) |
+| **Kullanım istatistikleri** | `plugin.nvidia-acceleration.*`, yalnızca kullanım istatistikleri açıkken ([Eklenti sayaçları](../administration/usage-statistics#plugin-meters)). |
+
+## Neler destekleniyor {#support}
+
+| | Windows 10/11 (x64) | Windows 11 24H2 veya sonrası (x64) | Linux (x64) | macOS |
+|---|---|---|---|---|
+| Embedding modelleri için **CUDA** | evet (CUDA 12 sürücüsü veya daha yenisi) | evet | evet (CUDA 13 sürücüsü: 580 veya daha yenisi); WSL 2'de değil | hayır |
+| Embedding modelleri için **TensorRT for RTX** | hayır | evet, RTX GPU'lar (Windows ML kataloğu) | hayır | hayır |
+| Sohbet modelleri için **llama.cpp CUDA** | evet | evet | evet; WSL 2'de değil | hayır |
+
+:::note[WSL 2]
+CUDA, WSL 2'de (Linux için Windows Alt Sistemi) kullanılamaz: ONNX Runtime'ın aygıt bulma mekanizması, WSL 2'de bulunmayan
+`/sys/class/drm`'yi okur (yalnızca `/dev/dxg` vardır), bu nedenle CUDA yürütme sağlayıcısı orada hiçbir GPU bulamaz. *GPU hızlandırma*,
+teklifi ve CUDA çalışma zamanı bileşenini bu nedenle **Kullanılamıyor** olarak işaretler ve çalışma zamanını (yaklaşık 0,7 GB) boş yere
+indirmez. GPU'da embedding için ContextIndex'i Windows'ta (DirectML yerleşiktir veya bu eklentinin CUDA'sı) ya da NVIDIA sürücüsüyle
+yerel Linux'ta çalıştırın. Sistem izleyicisi, WSL 2'deki NVIDIA GPU'yu listelemeye devam eder — `nvidia-smi`, NVIDIA çekirdek
+sürücüsünün `/proc/driver/nvidia`'sı veya Windows sürücüsünün `/usr/lib/wsl/lib` altındaki kitaplığı üzerinden — ve yanına ortamı
+**WSL 2** olarak işaretler. llama.cpp'nin sohbet modelleri için CUDA derlemesi de WSL 2'de sunulmaz (orada doğrulanmadı): sohbet modelleri işlemcide çalışır.
+:::
+
+Linux'ta, bu ContextIndex derlemesi yalnızca CPU için olan ONNX Runtime'ı içeriyorsa (CUDA sağlayıcısı onunla çalışamaz) *GPU hızlandırma*, CUDA'yı ContextIndex'i güncelleme önerisiyle birlikte **Kullanılamıyor** olarak gösterir; bu durumda hiçbir şey indirilmez.
+
+- **CUDA**, ONNX Runtime'ın tam olarak ContextIndex'in kullandığı ONNX Runtime sürümüne (Windows'ta 1.24.4, Linux'ta 1.32.0) ait CUDA
+  yürütme sağlayıcısıdır. ContextIndex'in kendi işleminde ve ONNX Runtime'ında çalışır: asla ikinci bir ONNX Runtime olmaz.
+  Linux'ta ContextIndex, aynı sürümün CUDA destekli çekirdeğini (`libonnxruntime.so` ve `Microsoft.ML.OnnxRuntime.Gpu.Linux` paketinden `libonnxruntime_providers_shared.so`, hiçbir CUDA kitaplığı olmadan) dağıtır; böylece sağlayıcı onunla eşleştirilebilir; eklenti olmadan ya da NVIDIA GPU'su olmadan aynı dosyalar CPU üzerinde çalışır.
+- **TensorRT for RTX**, NVIDIA'nın Microsoft sertifikalı ve GeForce RTX GPU'lar için **Windows ML kataloğu** tarafından sunulan
+  sağlayıcısıdır. Her oturum için bir motor derler: bir modelin ilk yüklenmesi daha uzun sürer (ölçümlere bakın); derlenmiş çekirdekler veri
+  dizininde önbelleğe alınır.
+- **TensorRT** (veri merkezi sağlayıcısı) sunulmaz: ONNX Runtime onu yalnızca kendi ana kitaplığının yanında durması gereken bir kitaplık
+  olarak yayımlar; bir eklenti bunu ikinci bir ONNX Runtime olmadan yapamaz. Çalıştırmak, ONNX Runtime'ın GPU derlemesiyle ayrı bir çalışan
+  işlem gerektirir; ihtiyacınız varsa isteyin.
+- Arm64 ve macOS: NVIDIA bunlar için ONNX Runtime'ın CUDA derlemesini yayımlamaz; Mac'te CoreML ContextIndex'te yerleşiktir.
+
+## Kurulum {#install}
+
+1. *Yönetim → Eklentiler → Eklenti kataloğu*: katalog her eklenti için bu bilgisayara uyup uymadığını (işletim sistemi, işlemci mimarisi,
+   bir NVIDIA GPU) ve neden uymadığını gösterir. *NVIDIA hızlandırma* üzerinde **Kur**'a tıklayın, ücretsiz eklenti koşullarını onaylayın,
+   ardından eklentiyi **onaylayın**.
+2. *Genişletme noktaları → Donanım hızlandırma*: *NVIDIA hızlandırma*'yı açın. Birden çok hızlandırma paketi birlikte açık olabilir (NVIDIA,
+   AMD, Intel); her biri kendi üreticisinin GPU'larına hizmet eder.
+3. *GPU hızlandırma* (aynı sayfa), eklentinin bu bilgisayarda neye ihtiyaç duyduğunu listeler:
+   - **CUDA çalışma zamanı** (Windows: yaklaşık 2,8 GB; Linux: yaklaşık 0,7 GB; WSL 2'de sunulmaz, bkz. [yukarıda](#support)): ONNX Runtime'ın CUDA sağlayıcısı ve NVIDIA'nın yeniden
+     dağıtılabilir CUDA çalışma zamanı, cuBLAS (Windows'ta ayrıca cuFFT ve cuDNN). **Kur**, NVIDIA lisanslarını (CUDA Toolkit EULA, cuDNN
+     lisansı) ve ONNX Runtime lisansını gösterir; bunları kabul ettikten sonra her şey NVIDIA'dan ve NuGet'ten veri dizinine
+     (`acceleration/contextindex.nvidia-acceleration/runtimes`) indirilir, her dosya eklentinin taşıdığı SHA-256 ile karşılaştırılarak
+     denetlenir ve sistem genelinde hiçbir şey kurulmaz. İndirme bir ilerleme çubuğuyla arka planda çalışır; lisansın kabulü ve sonuç
+     denetim günlüğüne kaydedilir.
+   - **NVIDIA TensorRT for RTX (Windows ML)**: Windows ML kataloğu üzerinden kurulur (Microsoft sertifikalı, Microsoft Store üzerinden
+     indirilen bir paket).
+   - Sohbet modelleri için **llama.cpp CUDA derlemesi** (yaklaşık 240 MB; Linux'ta gerektirdiği CUDA 12 çalışma zamanıyla). Sohbet
+     modelleri onu bir sonraki yeniden başlatmadan sonra kullanır. Linux'ta ayrıca işlemciniz için llama.cpp'nin CPU arka uç kitaplığını (`libggml-cpu.so`, yaklaşık 42 MB) kurar; CUDA paketinde bulunmayan bu kitaplık sayesinde sohbet modelleri GPU'da başlayabilir.
+
+NVIDIA ekran sürücüsünün kendisi ContextIndex tarafından asla kurulmaz. Eklenti, sürücünün hangi CUDA sürümünü desteklediğini denetler ve
+fazla eski olduğunda bunu söyler.
+
+## Sağlayıcıyı GPU başına seçme {#per-gpu}
+
+*GPU hızlandırma*, her GPU'yu **yürütme sağlayıcısıyla** listeler: **Otomatik** (onu kullanabilen ilk paket: bir NVIDIA GPU'da çalışma
+zamanı kuruluysa CUDA, değilse TensorRT for RTX), **Yerleşik** (DirectML) veya bir paketin sağlayıcısı. Değişiklik denetim kaydına alınır ve
+yüklü modeller yeniden planlanır. Hazır olmayan ya da bir modeli GPU'da çalıştıramayan bir sağlayıcı, nedeni GPU'nun yanında gösterilerek
+yerleşik sağlayıcıya geri döner; genişletme noktası geri dönüşü saatte bir kez denetim kaydına alınır.
+
+CUDA'nın vektörleri işlemcininkilerle eşleşir (multilingual-e5-small ile kosinüs 1,0000); TensorRT for RTX kendi çekirdeklerini ve
+hassasiyetlerini seçer (ölçülen kosinüs 0,996–1,000): vektör uzayı koruması farkı diğer her cihaz değişikliğinde olduğu gibi fark eder.
+
+## Docker {#docker}
+
+ContextIndex görüntüsü, kapsayıcı GPU'yu gördüğünde CUDA sağlayıcısını çalıştırır: ana makineye **NVIDIA Container Toolkit**'i kurun ve
+kapsayıcıyı GPU'larla başlatın (`--gpus all` veya Docker Compose'da `gpu` yeteneğiyle `deploy.resources.reservations.devices`). Araç seti
+sürücü kitaplığını kapsayıcıya bağlar; eklenti CUDA çalışma zamanını veri dizinine indirir, bu nedenle veri dizinini bir birimde tutun. Araç
+seti olmadan eklenti `libcuda.so.1` bulunamadığını bildirir.
+
+## İnternet olmadan {#offline}
+
+Üretici indirmelerini yasaklamak için `ContextIndex:Acceleration:AllowDownloads` değerini `false` yapın. CUDA çalışma zamanını çevrimdışı
+kurmak için eklentinin belirttiği arşivleri (dosya adı ve SHA-256 hatada gösterilir) veri dizinindeki
+`acceleration/contextindex.nvidia-acceleration/runtimes/downloads` klasörüne kopyalayın ve **Kur**'a tıklayın: arşivler denetlenir, indirme
+yerine kullanılır ve orada kalır. Alternatif olarak aynı ONNX Runtime sürümüne ait mevcut bir CUDA sağlayıcı kitaplığını
+`ContextIndex:Acceleration:ProviderLibraries:CUDAExecutionProvider` içinde belirtin (CUDA çalışma zamanı sistem tarafından bulunabilir
+olmalıdır).
+
+## Ölçümler {#measurements}
+
+RTX 5080 Laptop GPU (sürücü 591.84, CUDA 13.1), Windows 11, ContextIndex'in kendi embedding yolu, aynı derlem (kaynak dosyalardan 600
+karakterlik pasajlar), aynı oturum sayısı; tam bir ısınma geçişinden sonra üç tekrarın ortalaması, saniye başına pasaj ve tek bir arama
+sorgusunun medyan süresi (çalıştırmalar sırasında diğer programlar işlemcinin yaklaşık üçte birini kullandı):
+
+| Model | Oturumlar | DirectML (yerleşik) | CUDA | TensorRT for RTX |
+|---|---|---|---|---|
+| multilingual-e5-small fp16 | 1 | 323 (sorgu 57 ms) | 1.025 (sorgu 4,7 ms) | 1.137 (sorgu 0,5 ms) |
+| multilingual-e5-small fp16 | 2 | 599 (sorgu 54 ms) | 1.012 (sorgu 3,9 ms) | 786 (sorgu 1,0 ms) |
+| EmbeddingGemma 300M fp32 | 1 | 59 (sorgu 246 ms) | 150 (sorgu 22 ms) | kullanılamaz: DirectML'e geri döner |
+| EmbeddingGemma 300M fp32 | 2 | 77 (sorgu 260 ms) | 174 (sorgu 12 ms) | kullanılamaz: DirectML'e geri döner |
+
+- CUDA, dizinleme için DirectML'den 1,7-3 kat daha hızlıdır ve bir arama sorgusunu 10-20 kat hızlandırır; vektörleri işlemcininkilerle
+  aynıdır.
+- TensorRT for RTX, multilingual-e5-small sorgularında en hızlısıdır, ancak bir model yüklendiğinde her oturum için bir motor derler (ölçülen
+  24-50 sn; veri dizinindeki çekirdek önbelleği bunu pek kısaltmaz: 40 sn) ve EmbeddingGemma fp32 için oturum oluşturamaz (başarısız olur,
+  ContextIndex DirectML'i kullanır).
+- Bir modelin CUDA ile ilk kullanımı GPU için çekirdekleri derler (ilk oturum için 54 sn; sürücü bunları önbelleğe alır, sonra yaklaşık 5 sn).
+
+## API ve CLI {#api}
+
+- `GET /api/v1/admin/extension-points/execution-providers/detection` (`contextindex extensions acceleration`): GPU'lar, paketler, teklifler,
+  bileşenler, GPU başına seçim ve süren kurulumlar.
+- `PUT /api/v1/admin/extension-points/execution-providers/devices` (`contextindex extensions acceleration-device <device-id> <choice>`).
+- `POST /api/v1/admin/extension-points/execution-providers/install` (`contextindex extensions acceleration-install <key> <component> --accept-licenses`).
+- Eklenti kataloğu: `GET /api/v1/admin/plugins/catalog/plugins`, `POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install`
+  (`contextindex plugins catalog-plugins`, `contextindex plugins catalog-install <plugin-id> --accept-free-terms`).
+
+Denetim eylemleri: `execution-provider.device-selection-changed`, `execution-provider.license-accepted`,
+`execution-provider.component-installed`, `plugin.catalog.installed`, `plugin.free-terms.accepted`.
