@@ -22,7 +22,7 @@ namespace ContextIndex.Core.Resources;
 public static class ResourceLimitUsage
 {
     public static readonly IReadOnlyList<string> Buckets = ["lowered", "default", "raised", "unlimited"];
-    private static readonly string[] Features = ["indexing", "embedding", "chat"];
+    private static readonly string[] Features = ["indexing", "embedding", "chat", "reranking"];
 
     /// <summary>Every key this class can count (they are in feature-usage-keys.json; a test checks it).</summary>
     public static IEnumerable<string> Names =>

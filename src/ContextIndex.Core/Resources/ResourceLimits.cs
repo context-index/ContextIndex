@@ -12,6 +12,11 @@ public enum ResourceFeature
     Embedding = 1,
     /// <summary>Chat answers of the local chat models (llama.cpp).</summary>
     Chat = 2,
+    /// <summary>
+    /// Search rerankers (extension point <c>search-reranker</c>): a reranking model scores the leading results of a search. It has no limits
+    /// of its own: it uses the embedding limits (rerankers are embedding-type models), and appears on its own in the throttling statistics.
+    /// </summary>
+    Reranking = 3,
 }
 
 /// <summary>
@@ -209,7 +214,7 @@ public sealed record ResourceLimitPolicy
     public int? FeatureCpuPercent(ResourceFeature feature) => feature switch
     {
         ResourceFeature.Indexing => IndexingCpuPercent,
-        ResourceFeature.Embedding => EmbeddingCpuPercent,
+        ResourceFeature.Embedding or ResourceFeature.Reranking => EmbeddingCpuPercent,
         _ => ChatCpuPercent,
     };
 

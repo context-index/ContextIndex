@@ -116,7 +116,7 @@ public sealed class SearchWarmupService(
 
         // The keyword part of a real search over every enabled project, with a search service that records no usage.
         var search = ActivatorUtilities.CreateInstance<SearchService>(services, NoUsage.Instance);
-        await search.SearchAsync(administrator, new SearchRequest { Query = Query, Mode = SearchModes.Keyword, PageSize = 5 }, cancellationToken);
+        await search.SearchAsync(administrator, new SearchRequest { Query = Query, Mode = SearchModes.Keyword, PageSize = 5, Rerank = false }, cancellationToken);
         if (mode != SearchWarmUpMode.Auto) return new SearchWarmupResult(projects.Count, 0, 0, 0, stopwatch.Elapsed);
 
         // Local ONNX models of the projects (one per model key) with their projects' vectors.
