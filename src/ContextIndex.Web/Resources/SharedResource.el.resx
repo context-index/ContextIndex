@@ -6854,4 +6854,45 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>Το {0} δεν προσφέρει δοκιμαστική περίοδο.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Οι δοκιμαστικές περίοδοι δεν είναι διαθέσιμες.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Καμία σύνδεση με το ContextIndex Cloud {0}. Απαιτείται σύνδεση στο Διαδίκτυο: συνδέστε αυτόν τον διακομιστή στο Διαδίκτυο και δοκιμάστε ξανά.</value></data>
+  <data name="PluginPermissionsTitle" xml:space="preserve"><value>Δικαιώματα</value></data>
+  <data name="PluginPermissionsHint" xml:space="preserve"><value>Τι σας ζητά να επιτρέψετε το πρόσθετο. Ο πελάτης HTTP του διακομιστή φτάνει μόνο σε εγκεκριμένους κεντρικούς υπολογιστές, τα διαπιστευτήρια δίνονται μόνο όσο είναι εγκεκριμένα και κάθε χρήση καταγράφεται στο αρχείο ελέγχου. Τα πρόσθετα εξακολουθούν να εκτελούνται μέσα στο ContextIndex: πρόκειται για επίπεδο έγκρισης και πολιτικής, όχι για απομονωμένο περιβάλλον.</value></data>
+  <data name="PluginPermissionSummary_none" xml:space="preserve"><value>Χωρίς δικαιώματα</value></data>
+  <data name="PluginPermissionSummary_granted" xml:space="preserve"><value>Όλα εγκεκριμένα</value></data>
+  <data name="PluginPermissionSummary_limited" xml:space="preserve"><value>Περιορισμένο</value></data>
+  <data name="PluginPermissionSummary_pending" xml:space="preserve"><value>Απαιτείται απόφαση</value></data>
+  <data name="PluginPermissionSummary_denied" xml:space="preserve"><value>Απορρίφθηκε</value></data>
+  <data name="PluginPermissionState_granted" xml:space="preserve"><value>Εγκεκριμένο</value></data>
+  <data name="PluginPermissionState_denied" xml:space="preserve"><value>Απορρίφθηκε</value></data>
+  <data name="PluginPermissionState_pending" xml:space="preserve"><value>Εκκρεμεί</value></data>
+  <data name="PluginPermissionKind_network" xml:space="preserve"><value>Δίκτυο</value></data>
+  <data name="PluginPermissionKind_credential" xml:space="preserve"><value>Διαπιστευτήριο</value></data>
+  <data name="PluginPermissionKind_capability" xml:space="preserve"><value>Δυνατότητα</value></data>
+  <data name="PluginPermissionOptional" xml:space="preserve"><value>Προαιρετικό</value></data>
+  <data name="PluginPermissionRequired" xml:space="preserve"><value>Απαιτείται</value></data>
+  <data name="PluginPermissionScope" xml:space="preserve"><value>Σχήματα και θύρες:</value></data>
+  <data name="PluginPermissionDecidedBy" xml:space="preserve"><value>Αποφασίστηκε από {0} στις {1}</value></data>
+  <data name="PluginPermissionGrant" xml:space="preserve"><value>Έγκριση</value></data>
+  <data name="PluginPermissionDeny" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="PluginPermissionGrantNamed" xml:space="preserve"><value>Έγκριση {0}</value></data>
+  <data name="PluginPermissionDenyNamed" xml:space="preserve"><value>Απόρριψη {0}</value></data>
+  <data name="PluginPermissionDenyConfirm" xml:space="preserve"><value>Απόρριψη του {0}; Ένα απορριφθέν απαιτούμενο δικαίωμα κρατά το πρόσθετο απενεργοποιημένο· ένα απορριφθέν προαιρετικό το περιορίζει.</value></data>
+  <data name="PluginPermissionChanged" xml:space="preserve"><value>Το δικαίωμα ενημερώθηκε.</value></data>
+  <data name="PluginCredentialSet" xml:space="preserve"><value>Εισαγωγή τιμής</value></data>
+  <data name="PluginCredentialReplace" xml:space="preserve"><value>Αντικατάσταση τιμής</value></data>
+  <data name="PluginCredentialRemove" xml:space="preserve"><value>Αφαίρεση τιμής</value></data>
+  <data name="PluginCredentialSetNamed" xml:space="preserve"><value>Εισαγωγή της τιμής του {0}</value></data>
+  <data name="PluginCredentialRemoveNamed" xml:space="preserve"><value>Αφαίρεση της τιμής του {0}</value></data>
+  <data name="PluginCredentialStored" xml:space="preserve"><value>Η τιμή αποθηκεύτηκε από {0} στις {1}</value></data>
+  <data name="PluginCredentialNotSet" xml:space="preserve"><value>Δεν έχει αποθηκευτεί τιμή</value></data>
+  <data name="PluginCredentialDialogTitle" xml:space="preserve"><value>Διαπιστευτήριο {0}</value></data>
+  <data name="PluginCredentialDialogHint" xml:space="preserve"><value>Η τιμή κρυπτογραφείται αμέσως και δεν εμφανίζεται ξανά, δεν καταγράφεται ούτε γράφεται στο αρχείο ελέγχου. Το πρόσθετο τη διαβάζει μόνο όσο αυτό το διαπιστευτήριο είναι εγκεκριμένο.</value></data>
+  <data name="PluginCredentialValueLabel" xml:space="preserve"><value>Τιμή</value></data>
+  <data name="PluginCredentialSave" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="PluginCredentialSaved" xml:space="preserve"><value>Το διαπιστευτήριο αποθηκεύτηκε.</value></data>
+  <data name="PluginCredentialRemoveConfirm" xml:space="preserve"><value>Αφαίρεση της αποθηκευμένης τιμής του {0};</value></data>
+  <data name="PluginCredentialRemoved" xml:space="preserve"><value>Το διαπιστευτήριο αφαιρέθηκε.</value></data>
+  <data name="PluginApprovePermissionsTitle" xml:space="preserve"><value>Δικαιώματα που ζητά το πρόσθετο</value></data>
+  <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>Αποεπιλέξτε ό,τι δεν θέλετε να επιτρέψετε. Η απόρριψη ενός απαιτούμενου δικαιώματος κρατά το πρόσθετο απενεργοποιημένο· η απόρριψη ενός προαιρετικού το περιορίζει. Μπορείτε να αλλάξετε κάθε απόφαση αργότερα στην κάρτα του πρόσθετου.</value></data>
+  <data name="PluginState_permissions-pending" xml:space="preserve"><value>Απαιτούνται δικαιώματα</value></data>
+  <data name="PluginState_permissions-denied" xml:space="preserve"><value>Απενεργοποιημένο (απορρίφθηκε δικαίωμα)</value></data>
 </root>

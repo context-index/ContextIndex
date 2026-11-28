@@ -6854,4 +6854,45 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} bietet keine Testphase an.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Testphasen sind nicht verfügbar.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Keine Verbindung zur ContextIndex Cloud {0}. Dafür braucht es eine Internetverbindung: Verbinde diesen Server mit dem Internet und versuche es erneut.</value></data>
+  <data name="PluginPermissionsTitle" xml:space="preserve"><value>Berechtigungen</value></data>
+  <data name="PluginPermissionsHint" xml:space="preserve"><value>Was das Plugin von dir erlaubt haben möchte. Der HTTP-Client des Hosts erreicht nur erlaubte Hosts, Zugangsdaten werden nur herausgegeben, solange sie erlaubt sind, und jede Nutzung wird protokolliert. Plugins laufen weiterhin in ContextIndex: Das ist eine Freigabe- und Richtlinienebene, keine Sandbox.</value></data>
+  <data name="PluginPermissionSummary_none" xml:space="preserve"><value>Keine Berechtigungen</value></data>
+  <data name="PluginPermissionSummary_granted" xml:space="preserve"><value>Alle erlaubt</value></data>
+  <data name="PluginPermissionSummary_limited" xml:space="preserve"><value>Eingeschränkt</value></data>
+  <data name="PluginPermissionSummary_pending" xml:space="preserve"><value>Entscheidung nötig</value></data>
+  <data name="PluginPermissionSummary_denied" xml:space="preserve"><value>Abgelehnt</value></data>
+  <data name="PluginPermissionState_granted" xml:space="preserve"><value>Erlaubt</value></data>
+  <data name="PluginPermissionState_denied" xml:space="preserve"><value>Abgelehnt</value></data>
+  <data name="PluginPermissionState_pending" xml:space="preserve"><value>Offen</value></data>
+  <data name="PluginPermissionKind_network" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="PluginPermissionKind_credential" xml:space="preserve"><value>Zugangsdaten</value></data>
+  <data name="PluginPermissionKind_capability" xml:space="preserve"><value>Fähigkeit</value></data>
+  <data name="PluginPermissionOptional" xml:space="preserve"><value>Optional</value></data>
+  <data name="PluginPermissionRequired" xml:space="preserve"><value>Erforderlich</value></data>
+  <data name="PluginPermissionScope" xml:space="preserve"><value>Schemata und Ports:</value></data>
+  <data name="PluginPermissionDecidedBy" xml:space="preserve"><value>Entschieden von {0} am {1}</value></data>
+  <data name="PluginPermissionGrant" xml:space="preserve"><value>Erlauben</value></data>
+  <data name="PluginPermissionDeny" xml:space="preserve"><value>Ablehnen</value></data>
+  <data name="PluginPermissionGrantNamed" xml:space="preserve"><value>{0} erlauben</value></data>
+  <data name="PluginPermissionDenyNamed" xml:space="preserve"><value>{0} ablehnen</value></data>
+  <data name="PluginPermissionDenyConfirm" xml:space="preserve"><value>{0} ablehnen? Eine abgelehnte erforderliche Berechtigung lässt das Plugin deaktiviert; eine abgelehnte optionale schränkt es ein.</value></data>
+  <data name="PluginPermissionChanged" xml:space="preserve"><value>Die Berechtigung wurde aktualisiert.</value></data>
+  <data name="PluginCredentialSet" xml:space="preserve"><value>Wert eingeben</value></data>
+  <data name="PluginCredentialReplace" xml:space="preserve"><value>Wert ersetzen</value></data>
+  <data name="PluginCredentialRemove" xml:space="preserve"><value>Wert entfernen</value></data>
+  <data name="PluginCredentialSetNamed" xml:space="preserve"><value>Wert von {0} eingeben</value></data>
+  <data name="PluginCredentialRemoveNamed" xml:space="preserve"><value>Wert von {0} entfernen</value></data>
+  <data name="PluginCredentialStored" xml:space="preserve"><value>Wert gespeichert von {0} am {1}</value></data>
+  <data name="PluginCredentialNotSet" xml:space="preserve"><value>Kein Wert gespeichert</value></data>
+  <data name="PluginCredentialDialogTitle" xml:space="preserve"><value>Zugangsdaten {0}</value></data>
+  <data name="PluginCredentialDialogHint" xml:space="preserve"><value>Der Wert wird sofort verschlüsselt und nie wieder angezeigt, protokolliert oder ins Audit-Log geschrieben. Das Plugin liest ihn nur, solange diese Zugangsdaten erlaubt sind.</value></data>
+  <data name="PluginCredentialValueLabel" xml:space="preserve"><value>Wert</value></data>
+  <data name="PluginCredentialSave" xml:space="preserve"><value>Speichern</value></data>
+  <data name="PluginCredentialSaved" xml:space="preserve"><value>Die Zugangsdaten wurden gespeichert.</value></data>
+  <data name="PluginCredentialRemoveConfirm" xml:space="preserve"><value>Gespeicherten Wert von {0} entfernen?</value></data>
+  <data name="PluginCredentialRemoved" xml:space="preserve"><value>Die Zugangsdaten wurden entfernt.</value></data>
+  <data name="PluginApprovePermissionsTitle" xml:space="preserve"><value>Berechtigungen, die das Plugin anfordert</value></data>
+  <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>Entferne das Häkchen bei allem, was du nicht erlauben möchtest. Lehnst du eine erforderliche Berechtigung ab, bleibt das Plugin deaktiviert; lehnst du eine optionale ab, ist es eingeschränkt. Jede Entscheidung kannst du später auf der Plugin-Karte ändern.</value></data>
+  <data name="PluginState_permissions-pending" xml:space="preserve"><value>Berechtigungen nötig</value></data>
+  <data name="PluginState_permissions-denied" xml:space="preserve"><value>Deaktiviert (Berechtigung abgelehnt)</value></data>
 </root>

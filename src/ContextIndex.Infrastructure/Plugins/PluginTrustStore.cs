@@ -224,6 +224,12 @@ internal static class PluginAccess
             throw new AccessDeniedException("Administrator permission is required.");
     }
 
+    /// <summary>Read-only views (the permission listing): administrators, also with a read-only API key or over MCP.</summary>
+    public static void EnsureAdministratorRead(AccessScope scope)
+    {
+        if (!scope.IsAuthenticated || !scope.IsAdministrator) throw new AccessDeniedException("Administrator permission is required.");
+    }
+
     public static Task AuditAsync(IAuditLog audit, AccessScope scope, string action, string target, bool success, string details, CancellationToken cancellationToken) =>
         audit.WriteAsync(new AuditEvent
         {

@@ -48,6 +48,8 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<PluginPublisherKey> PluginPublisherKeys => Set<PluginPublisherKey>();
     public DbSet<PluginLicenseFile> PluginLicenses => Set<PluginLicenseFile>();
     public DbSet<PluginProtectedEntry> PluginProtectedValues => Set<PluginProtectedEntry>();
+    public DbSet<PluginPermissionGrant> PluginPermissionGrants => Set<PluginPermissionGrant>();
+    public DbSet<PluginCredentialEntry> PluginCredentials => Set<PluginCredentialEntry>();
     public DbSet<MetricSample> MetricSamples => Set<MetricSample>();
     public DbSet<RequestMetric> RequestMetrics => Set<RequestMetric>();
     public DbSet<MonitoringNotification> Notifications => Set<MonitoringNotification>();
@@ -631,6 +633,27 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(v => v.PluginId).HasMaxLength(100);
             e.Property(v => v.Key).HasMaxLength(64);
             e.Property(v => v.Value).IsRequired();
+        });
+        builder.Entity<PluginPermissionGrant>(e =>
+        {
+            e.ToTable("ci_plugin_permission_grants");
+            e.HasKey(g => new { g.PluginId, g.PermissionId });
+            e.Property(g => g.PluginId).HasMaxLength(100);
+            e.Property(g => g.PermissionId).HasMaxLength(300);
+            e.Property(g => g.Scope).HasMaxLength(400).IsRequired();
+            e.Property(g => g.PluginVersion).HasMaxLength(64);
+            e.Property(g => g.DecidedBy).HasMaxLength(256).IsRequired();
+            e.Property(g => g.DecidedById).HasMaxLength(450);
+        });
+        builder.Entity<PluginCredentialEntry>(e =>
+        {
+            e.ToTable("ci_plugin_credentials");
+            e.HasKey(c => new { c.PluginId, c.Name });
+            e.Property(c => c.PluginId).HasMaxLength(100);
+            e.Property(c => c.Name).HasMaxLength(64);
+            e.Property(c => c.ProtectedValue).IsRequired();
+            e.Property(c => c.UpdatedBy).HasMaxLength(256).IsRequired();
+            e.Property(c => c.UpdatedById).HasMaxLength(450);
         });
         UsageDbFunctionTranslations.Register(builder, IsSqlite);
     }

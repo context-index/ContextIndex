@@ -325,6 +325,19 @@ public sealed class KnowledgeTools(IServiceProvider services)
             Projects = projectIds, Focus = focusProjectId, MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
         }, cancellationToken), cancellationToken);
 
+    [McpServerTool(Name = "list_plugin_permissions", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Administrators only (read-only): the permissions installed plugins declare - network hosts with schemes and ports, credentials, sensitive capabilities - with the administrator's decision (granted, denied, pending) and a summary per plugin (none, granted, limited, pending, denied). Credentials show only whether a value is stored, never the value. Decisions are made in the administration, the HTTP API or the CLI, not over MCP.")]
+    public Task<object> ListPluginPermissions(
+        [Description("Plugin id (optional; default: every plugin that declares permissions).")] string? pluginId = null,
+        CancellationToken cancellationToken = default) =>
+        RunAsync<object>("list_plugin_permissions", async (scope, sp) =>
+        {
+            var service = sp.GetRequiredService<ContextIndex.Infrastructure.Plugins.PluginAdministrationService>();
+            return string.IsNullOrWhiteSpace(pluginId)
+                ? await service.ListPermissionsAsync(scope, cancellationToken)
+                : await service.GetPermissionsAsync(scope, pluginId.Trim(), cancellationToken);
+        }, cancellationToken);
+
     private const string MinimumCertaintyDescription =
         "Weakest certainty to include: verified, documented (default: verified + documented) or inferred. Overrides includeInferred when set.";
     private const string BranchDescription = "Only facts with evidence from documents indexed from this Git branch.";

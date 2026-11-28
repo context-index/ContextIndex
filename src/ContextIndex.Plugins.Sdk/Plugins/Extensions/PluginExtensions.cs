@@ -33,8 +33,15 @@ public static class PluginApiRevisions
     /// </summary>
     public const int Attachments = 5;
 
+    /// <summary>
+    /// 1.6: declared permissions (<see cref="PluginManifest.Permissions"/>: network hosts, credentials, other sensitive capabilities) that an
+    /// administrator approves, with the host services that apply them (<see cref="IPluginHost.CreateHttpClient"/>, <see cref="IPluginHost.Credentials"/>,
+    /// <see cref="IPluginHost.Permissions"/>). Revision 1.6 is shared with the other contracts that ship in the same release.
+    /// </summary>
+    public const int Permissions = 6;
+
     /// <summary>The newest revision this SDK offers.</summary>
-    public const int Current = Attachments;
+    public const int Current = Permissions;
 }
 
 /// <summary>
