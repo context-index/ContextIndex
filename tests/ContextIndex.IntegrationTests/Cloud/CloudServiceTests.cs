@@ -66,7 +66,7 @@ public sealed class CloudServiceTests
         }
     }
 
-    internal static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true)
+    internal static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true, Action<IServiceCollection>? configure = null)
     {
         var time = new ManualTime(DateTimeOffset.UtcNow);
         var cloud = new FakeCloud(CloudClient.HostVersion, time);
@@ -80,6 +80,7 @@ public sealed class CloudServiceTests
             services.AddHttpClient(CloudClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
             services.AddHttpClient(CloudDownloadManager.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
             services.AddHttpClient(LicenseServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
+            configure?.Invoke(services);
         }, settingsOverrides: new Dictionary<string, string?>
         {
             ["ContextIndex:Commerce:Enabled"] = enabled ? "true" : "false",

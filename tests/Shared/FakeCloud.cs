@@ -28,7 +28,7 @@ public sealed class FakeCloud : HttpMessageHandler
 
     /// <summary>A plugin of the catalog.</summary>
     public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
-        string Audience = "all", bool ForSale = false, string Licensing = "device");
+        string Audience = "all", bool ForSale = false, string Licensing = "device", DateTimeOffset? PublishedAt = null);
 
     /// <summary>An in-app purchase (POST /api/v1/purchases) and whether it was paid.</summary>
     public sealed record Purchase(string Id, string PollToken, string PluginId, string Edition, int Seats, int? UserSeats, string? Email, string? Currency, string? InstanceId,
@@ -217,6 +217,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("POST", "/api/v1/purchases") => PurchaseStart(body, authorized),
                 ("POST", "/api/v1/purchases/token") => PurchaseToken(body),
                 ("POST", "/api/v1/instances/recover") => Recover(body),
+                ("GET", "/api/v1/catalog/new") => NewPlugins(uri.Query),
                 ("GET", "/api/v1/artifacts") => Json(new
                 {
                     artifacts = Artifacts.Where(a => a.PluginId == Query(uri.Query, "pluginId") && (a.Kind != "plugin-package" || a.Version == Query(uri.Query, "hostVersion"))
@@ -455,6 +456,21 @@ public sealed class FakeCloud : HttpMessageHandler
 
     // ------------------------------------------------------------------------------------------------ catalog
 
+    private DateTimeOffset PublishedAtOf(Plugin p) => p.PublishedAt ?? CatalogGeneratedAt.AddDays(-10);
+
+    /// <summary><c>GET /api/v1/catalog/new?since=</c>: the active plugins published after <c>since</c> (the notification <c>plugin.new</c>).</summary>
+    private HttpResponseMessage NewPlugins(string query)
+    {
+        if (!DateTimeOffset.TryParse(Query(query, "since"), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var since))
+            return Problem(400, "request-invalid", "since must be an ISO 8601 time.");
+        return Json(new
+        {
+            since,
+            plugins = Plugins.Where(p => p.State == "active" && PublishedAtOf(p) > since)
+                .Select(p => new { id = p.Id, name = p.Name, version = HostVersion, description = p.Name + " for tests.", state = p.State, publishedAt = PublishedAtOf(p) }),
+        });
+    }
+
     public byte[] CatalogIndex()
     {
         var index = new
@@ -465,7 +481,7 @@ public sealed class FakeCloud : HttpMessageHandler
             {
                 id = p.Id, name = p.Name, version = HostVersion, description = p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
                 sha256 = new string('b', 64), capabilities = new[] { "analyzers" }, pluginApi = "1.5", hostMinVersion = (string?)null, premium = true,
-                state = p.State, audience = p.Audience, licensing = p.Licensing, category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = CatalogGeneratedAt.AddDays(-10),
+                state = p.State, audience = p.Audience, licensing = p.Licensing, category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = PublishedAtOf(p),
                 trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },
                 personal = new { available = p.Personal && !BecamePaid.Contains(p.Id) && p.State == "active", nonCommercialOnly = true, licenseDays = FreeLicenseDays },
                 compatibility = new { },

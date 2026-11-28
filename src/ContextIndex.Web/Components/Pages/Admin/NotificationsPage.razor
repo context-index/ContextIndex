@@ -3,6 +3,7 @@
 @inherits AppComponentBase
 @using ContextIndex.Modules.Notifications
 @using ContextIndex.Core.Notifications
+@inject IServiceProvider PageServices
 @* Administration → Notifications (docs/NOTIFICATIONS.md): channels (SMTP e-mail, Telegram bot, webhook policy and system webhooks)
    with test buttons, the event type matrix (audience, mandatory, default channels, channel policies) and the delivery log.
    Secrets are write-only: the page only shows whether they are set. *@
@@ -292,7 +293,7 @@
                             <Select TValue="string" Value="@logType" ValueChanged="v => FilterAsync(() => logType = v ?? string.Empty)" Label="@L["NtfEventType"]" Id="ntf-log-type">
                                 <SelectOption Value="@("")">@L["NtfAll"]</SelectOption>
                                 <SelectOption Value="@NotificationEventTypes.Test">@L["NtfType_notification_test"]</SelectOption>
-                                @foreach (var type in NotificationCatalog.All)
+                                @foreach (var type in NotificationCatalog.Offered(TypeAvailability))
                                 {
                                     <SelectOption Value="@type.Id">@NotificationUi.TypeName(L, type.Id)</SelectOption>
                                 }
@@ -419,7 +420,7 @@
                 {
                     <div class="ci-ntf-type-group">
                         <p class="ci-small ci-text-2">@NotificationUi.GroupName(L, group)</p>
-                        @foreach (var type in NotificationCatalog.All.Where(t => t.Group == group))
+                        @foreach (var type in NotificationCatalog.Offered(TypeAvailability).Where(t => t.Group == group))
                         {
                             <Checkbox Value="@hookTypes.Contains(type.Id)" ValueChanged="v => Toggle(hookTypes, type.Id, v)" Label="@NotificationUi.TypeName(L, type.Id)" />
                         }
@@ -436,6 +437,9 @@
 </div>
 
 @code {
+    /// <summary>The types this installation offers (the ContextIndex Cloud type plugin.new only with the release switch on); all when not registered.</summary>
+    private NotificationTypeAvailability? TypeAvailability => PageServices.GetService(typeof(NotificationTypeAvailability)) as NotificationTypeAvailability;
+
     private NotificationAdminView? view;
     private NotificationSettings? form;
     private readonly Dictionary<string, NotificationTypeRow> rows = new(StringComparer.Ordinal);
@@ -585,7 +589,12 @@
         settings.Types = new Dictionary<string, TypePolicy>(StringComparer.Ordinal);
         foreach (var type in NotificationCatalog.All)
         {
-            var row = rows[type.Id];
+            // A type that is not offered here (ContextIndex Cloud with the release switch off) keeps its stored policy.
+            if (!rows.TryGetValue(type.Id, out var row))
+            {
+                if (view.Settings.Types.TryGetValue(type.Id, out var kept)) settings.Types[type.Id] = kept;
+                continue;
+            }
             var sameChannels = row.Channels.SetEquals(type.DefaultChannels);
             if (row.AdministratorsOnly == type.AdministratorsOnly && !row.Mandatory && sameChannels) continue;
             settings.Types[type.Id] = new TypePolicy
