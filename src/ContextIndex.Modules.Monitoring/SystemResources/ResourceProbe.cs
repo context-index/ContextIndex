@@ -90,6 +90,7 @@ public sealed partial class ResourceProbe : IResourceProbe
             WindowsCounters = OperatingSystem.IsWindows() && pdh is PdhCounters { HasGpuCounters: true } counters ? counters.GpuAdapters : null,
             Nvidia = nvml,
             Linux = OperatingSystem.IsLinux() && collectGpu ? new LinuxGpus(linuxRoot) : null,
+            LinuxEnvironment = OperatingSystem.IsLinux() && collectGpu ? LinuxGpuEnvironment.Current : null,
             Mac = OperatingSystem.IsMacOS() && collectGpu ? new MacAcceleratorReader() : null,
         });
         using (var process = Process.GetCurrentProcess())
@@ -161,6 +162,7 @@ public sealed partial class ResourceProbe : IResourceProbe
                 Container = container,
                 Gpus = gpus,
                 GpuStatus = gpuStatus,
+                GpuEnvironment = gpuCollector.Environment,
                 Disk = dataVolume is null && volumeList is null ? null : new DiskMetrics
                 {
                     Volume = dataVolume?.Name ?? Path.GetPathRoot(Path.GetFullPath(dataDirectory)) ?? "",

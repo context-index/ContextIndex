@@ -3441,6 +3441,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>Gemeinsamer Speicher</value></data>
   <data name="MonPower" xml:space="preserve"><value>Leistung</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperatur und Leistung erscheinen, wo der Treiber sie meldet: die Temperatur wie im Task-Manager, die Leistung nur mit der Treiberbibliothek des Herstellers (NVIDIA: mit dem Treiber installiert).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (Windows-Subsystem für Linux): Das sind die GPUs von Windows, erreicht über den Grafiktreiber von Windows (/dev/dxg).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Sensoren, die das Betriebssystem ohne Administratorrechte bereitstellt, dazu die GPU-Temperaturen.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Heissester Sensor</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>Keine Temperatursensoren</value></data>

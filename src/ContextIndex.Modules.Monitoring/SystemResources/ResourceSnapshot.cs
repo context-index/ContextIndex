@@ -20,6 +20,11 @@ public sealed record ResourceSnapshot
     public IReadOnlyList<GpuMetrics> Gpus { get; init; } = [];
     /// <summary>"available", or why GPU metrics are unavailable.</summary>
     public string GpuStatus { get; init; } = "unavailable";
+    /// <summary>
+    /// Linux: where the process runs as far as the GPUs are concerned (<see cref="GpuEnvironments"/>: <c>native</c>, <c>wsl2</c> - the GPUs of
+    /// Windows through <c>/dev/dxg</c> - or <c>container</c>); null on other systems or before the first GPU sample.
+    /// </summary>
+    public string? GpuEnvironment { get; init; }
     /// <summary>The volume holding the data directory.</summary>
     public DiskMetrics? Disk { get; init; }
     /// <summary>Physical disks (block devices) with throughput, IOPS, active time and queue length.</summary>

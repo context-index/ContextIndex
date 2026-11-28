@@ -93,6 +93,26 @@ public sealed record ExecutionProviderDetectionRequest(IReadOnlyList<ExecutionDe
     public bool Container { get; init; }
     /// <summary>The administrators allow vendor downloads (<c>ContextIndex:Acceleration:AllowDownloads</c>); false: offline, only what is installed or configured.</summary>
     public bool DownloadsAllowed { get; init; } = true;
+    /// <summary>
+    /// Plugin API 1.6: where the host runs as far as the GPUs are concerned (<see cref="ExecutionEnvironments"/>): <c>native</c>, <c>wsl2</c>
+    /// (Windows Subsystem for Linux 2: the GPUs of Windows through <c>/dev/dxg</c>, no GPU kernel driver, no <c>/sys/class/drm</c>) or
+    /// <c>container</c>. Older hosts leave <c>native</c>.
+    /// </summary>
+    public string Environment { get; init; } = ExecutionEnvironments.Native;
+}
+
+/// <summary>The values of <see cref="ExecutionProviderDetectionRequest.Environment"/> (plugin API 1.6).</summary>
+public static class ExecutionEnvironments
+{
+    /// <summary>The operating system's own GPU drivers (Windows, macOS, Linux; also a virtual machine with a passed-through GPU).</summary>
+    public const string Native = "native";
+    /// <summary>
+    /// Windows Subsystem for Linux 2 (also Docker Desktop's containers on Windows): the GPUs are reached through <c>/dev/dxg</c> and the Windows
+    /// driver's libraries in <c>/usr/lib/wsl/lib</c>; ONNX Runtime's device discovery (which reads <c>/sys/class/drm</c>) finds no GPU there.
+    /// </summary>
+    public const string Wsl2 = "wsl2";
+    /// <summary>A container on a native Linux kernel (the GPU runtime comes from the image and the vendor's container toolkit).</summary>
+    public const string Container = "container";
 }
 
 /// <summary>The outcome of <see cref="IExecutionProviderPack.Detect"/>.</summary>
