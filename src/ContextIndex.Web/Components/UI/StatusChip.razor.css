@@ -1,5 +1,8 @@
-.ci-status { display: inline-flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: var(--ci-text-md); min-width: 0; }
-.ci-status-line { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ci-status { display: inline-flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: var(--ci-text-md); min-width: 0; max-width: 100%; }
+.ci-status-line { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; max-width: 100%; }
+/* The text keeps to one line while it fits and wraps in a box narrower than the status ("Enabled for approved assemblies" at 320 CSS
+   pixels widened the plugin page by 43 px; WCAG 1.4.10 reflow). The icon never wraps away from it. */
+.ci-status-line > span:last-child { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
 .ci-status-success { color: var(--ci-success-text); }
 .ci-status-info { color: var(--ci-info-text); }
 .ci-status-warning { color: var(--ci-warning-text); }

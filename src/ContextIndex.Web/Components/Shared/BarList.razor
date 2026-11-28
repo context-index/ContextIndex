@@ -1,21 +1,27 @@
 @inject IStringLocalizer<SharedResource> L
-@* Horizontal bars with labels and values (a list, readable by screen readers as "label: value"). *@
-<div class="ci-bars" role="list" aria-label="@Title">
+@* Horizontal bars with labels and values (a list, readable by screen readers as "label: value"). The list holds only its items
+   (WCAG 1.3.1, ARIA "list" owns "listitem" children only): the empty state and the "more items" note sit next to it, not inside. *@
+<div class="ci-bars">
     @if (Items.Count == 0)
     {
         <p class="ci-muted ci-small">@L["NoData"]</p>
     }
-    @foreach (var item in Items.Take(MaxItems))
+    else
     {
-        <div class="ci-bar-row" role="listitem">
-            <span class="ci-bar-label" title="@item.Label">@item.Label</span>
-            <div class="ci-bar-track" aria-hidden="true"><div class="ci-bar-fill" style="@($"width:{Percent(item.Value).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;{(Color is null ? "" : "background:" + Color)}")"></div></div>
-            <span class="ci-bar-value">@item.Value.ToString("N0")</span>
+        <div class="ci-bars-list" role="list" aria-label="@Title">
+            @foreach (var item in Items.Take(MaxItems))
+            {
+                <div class="ci-bar-row" role="listitem">
+                    <span class="ci-bar-label" title="@item.Label">@item.Label</span>
+                    <div class="ci-bar-track" aria-hidden="true"><div class="ci-bar-fill" style="@($"width:{Percent(item.Value).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;{(Color is null ? "" : "background:" + Color)}")"></div></div>
+                    <span class="ci-bar-value">@item.Value.ToString("N0")</span>
+                </div>
+            }
         </div>
-    }
-    @if (Items.Count > MaxItems)
-    {
-        <p class="ci-muted ci-xs">@L["MoreItems", Items.Count - MaxItems]</p>
+        @if (Items.Count > MaxItems)
+        {
+            <p class="ci-muted ci-xs">@L["MoreItems", Items.Count - MaxItems]</p>
+        }
     }
 </div>
 
