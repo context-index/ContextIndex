@@ -64,3 +64,68 @@ public static class SearchRerankReasons
     /// <summary>The requested page lies after the reranked top-k (its order is the fused one).</summary>
     public const string BeyondTopK = "beyond-top-k";
 }
+
+/// <summary>
+/// Anonymous usage counts of the search reranker (opt-in usage statistics, feature usage section). Never a query, a plugin name, a project or
+/// a value other than its bucket.
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><c>search-reranker.applied</c>: a search was reranked; <c>search-reranker.fallback.&lt;reason&gt;</c> (timeout, failed, refused,
+/// invalid-output): the reranker was not used; <c>search-reranker.skipped.&lt;reason&gt;</c> (mixed-selection, too-few-results, beyond-top-k):
+/// a reranker is selected but the search did not need it.</item>
+/// <item><c>search-reranker.candidates.&lt;bucket&gt;</c> (2-10, 11-50, 51-200) and <c>search-reranker.duration.&lt;bucket&gt;</c> (0-100ms,
+/// 101-500ms, 501-1500ms, 1501ms-plus): the size and the time of a reranker call (applied or fallen back).</item>
+/// <item><c>search-reranker.top-k.&lt;bucket&gt;</c> / <c>search-reranker.time-limit.&lt;bucket&gt;</c> (lowered, default, raised): an
+/// administrator changed the setting.</item>
+/// </list>
+/// </remarks>
+public static class SearchRerankUsage
+{
+    public const string Applied = "search-reranker.applied";
+    public static readonly IReadOnlyList<string> FallbackReasons =
+        [SearchRerankReasons.Timeout, SearchRerankReasons.Failed, SearchRerankReasons.Refused, SearchRerankReasons.InvalidOutput];
+    public static readonly IReadOnlyList<string> SkipReasons =
+        [SearchRerankReasons.MixedSelection, SearchRerankReasons.TooFewResults, SearchRerankReasons.BeyondTopK];
+    public static readonly IReadOnlyList<string> CandidateBuckets = ["2-10", "11-50", "51-200"];
+    public static readonly IReadOnlyList<string> DurationBuckets = ["0-100ms", "101-500ms", "501-1500ms", "1501ms-plus"];
+    public static readonly IReadOnlyList<string> SettingBuckets = ["lowered", "default", "raised"];
+
+    /// <summary>Every key this class can count (they are in feature-usage-keys.json; a test checks it).</summary>
+    public static IEnumerable<string> Names =>
+        new[] { Applied }
+            .Concat(FallbackReasons.Select(r => "search-reranker.fallback." + r))
+            .Concat(SkipReasons.Select(r => "search-reranker.skipped." + r))
+            .Concat(CandidateBuckets.Select(b => "search-reranker.candidates." + b))
+            .Concat(DurationBuckets.Select(b => "search-reranker.duration." + b))
+            .Concat(SettingBuckets.Select(b => "search-reranker.top-k." + b))
+            .Concat(SettingBuckets.Select(b => "search-reranker.time-limit." + b));
+
+    /// <summary>The keys of a search the reranker took part in: its status (with the reason), and for a call its size and time.</summary>
+    public static IReadOnlyList<string> Search(string status, string? reason, int candidates, long durationMs, bool called)
+    {
+        var keys = new List<string>(3);
+        switch (status)
+        {
+            case SearchRerankStatuses.Applied: keys.Add(Applied); break;
+            case SearchRerankStatuses.Fallback when reason is not null && FallbackReasons.Contains(reason): keys.Add("search-reranker.fallback." + reason); break;
+            case SearchRerankStatuses.Skipped when reason is not null && SkipReasons.Contains(reason): keys.Add("search-reranker.skipped." + reason); break;
+        }
+        if (!called) return keys;
+        keys.Add("search-reranker.candidates." + (candidates <= 10 ? "2-10" : candidates <= 50 ? "11-50" : "51-200"));
+        keys.Add("search-reranker.duration." + durationMs switch { <= 100 => "0-100ms", <= 500 => "101-500ms", <= 1500 => "501-1500ms", _ => "1501ms-plus" });
+        return keys;
+    }
+
+    /// <summary>The keys of the reranker settings that differ between two saved settings.</summary>
+    public static IReadOnlyList<string> SettingsChanges(Settings.SystemSettings before, Settings.SystemSettings after)
+    {
+        var keys = new List<string>(2);
+        if (before.SearchRerankTopK != after.SearchRerankTopK) keys.Add("search-reranker.top-k." + Bucket(after.SearchRerankTopK, SearchRerankLimits.DefaultTopK));
+        if (before.SearchRerankTimeoutMs != after.SearchRerankTimeoutMs)
+            keys.Add("search-reranker.time-limit." + Bucket(after.SearchRerankTimeoutMs, SearchRerankLimits.DefaultTimeoutMs));
+        return keys;
+    }
+
+    private static string Bucket(int value, int defaultValue) => value < defaultValue ? "lowered" : value == defaultValue ? "default" : "raised";
+}

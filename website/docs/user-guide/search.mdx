@@ -72,6 +72,7 @@ the evidence of the AI chat:
 5. **Test files** lose a share of their score when the query names a symbol that a source file defines ([below](#definitions-before-tests)).
 6. **One result per file**: the best passage of a file stands for it (<span class="ci-ui">+… more matches in this document</span>), and
    identical passages in several projects become one result when *Merge identical passages* is on.
+7. **Reranking** (only with a reranker plugin): a reranker may re-order the leading results ([below](#reranking)).
 
 The **score** shown on a result is relative: the best result of the search has `1.000`, the others their share of it. It orders the results
 of one search and cannot be compared between searches. The mode badge of a result says how it was found: <span class="ci-ui">Keyword</span>,
@@ -104,6 +105,24 @@ Test files are recognized by their path, with the conventions of the common lang
 
 Names such as `Latest.cs`, `Contest.java` or `AUDIT.md` are not test files: `Test`, `Spec` and `IT` count only as a word of their own
 at the end of a name.
+
+### Reranking {#reranking}
+
+An administrator can add a **search reranker**: a plugin that reads the query and the text of the leading results (by default the first
+50) and puts them in a better order, for example with a cross-encoder model. ContextIndex brings none of its own; without one the order
+above stays as it is. It is chosen under [Settings → Search reranking](../administration/settings#search-reranking), for all projects or
+per project.
+
+When a reranker re-ordered the results, a subtle badge <span class="ci-ui">Reranked</span> stands next to the mode that was used; its
+tooltip names the reranker, the number of results and the time (<span class="ci-ui" data-quote="partial">re-ordered the top</span>). The
+score of a result stays the fused relevance, so a reranked list need not be sorted by score. When the reranker was too slow, failed or
+answered with something invalid, the search does not fail: it shows the fused order with the badge <span class="ci-ui">Fused order</span>
+and the reason in its tooltip. A search over several projects is reranked only when all of them use the same reranker; pages after the
+reranked results and the global search's suggestions are never reranked.
+
+The HTTP API, MCP (`search_knowledge`) and the CLI report the same: `reranking` with `status` (`applied`, `fallback`, `skipped`), the
+reranker, the number of `candidates`, `durationMs` and the `reason`, and per result `reranked` and `rerankScore`. `contextindex search`
+adds `, reranked by …` or `, fused order (reranker …: …)` to its summary line.
 
 :::warning[Keyword-only results]
 
