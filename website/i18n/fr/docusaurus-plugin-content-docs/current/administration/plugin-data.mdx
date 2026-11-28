@@ -1,0 +1,151 @@
+---
+title: "Données des plugins"
+description: "Ce que les plugins conservent dans le magasin de données de l'API de plugins 1.6 : entrées par plugin et par projet, quotas, rétention, export en JSON Lines et suppression, depuis la page d'administration, l'API REST, la CLI et MCP (lecture seule). Les données restent lisibles et exportables après la fin de la licence d'un plugin ; chaque modification est auditée avec la taille et l'empreinte, jamais le contenu."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Les plugins conçus pour l'API de plugins **1.6** conservent leurs propres données dans le **magasin de données des plugins** de
+ContextIndex : notes d'un agent, références de règles, résultats d'analyse. Les entrées se trouvent dans la base de gestion (SQLite ou
+PostgreSQL) ; elles sont donc sauvegardées, restaurées et déplacées avec elle. Chaque entrée appartient à **un plugin** et soit au **plugin
+entier**, soit à **un projet** ; un plugin ne voit jamais les entrées d'un autre plugin.
+
+Ouvrez-le sous **Développeurs → Plugins**, section <span class="ci-ui" data-key="PluginDataTitle">Données des plugins</span> (adresse
+`/admin/plugins#plugin-data`). Seuls les administrateurs la voient.
+
+<Screenshot
+  name="plugins/data"
+  alt="La section Données des plugins : une ligne par plugin avec son occupation par rapport au quota, l'état d'écriture et les actions"
+  marks={[
+    {n: 1, region: 'usage'},
+    {n: 2, region: 'state'},
+    {n: 3, region: 'actions'},
+  ]}
+/>
+
+1. L'occupation : la taille par rapport au quota avec une barre (elle devient orange à partir de 80 % et rouge à partir de 95 % de la
+   taille ou du nombre d'entrées), le nombre d'entrées et de projets.
+2. <span class="ci-ui" data-key="PluginDataWritable">Accessible en écriture</span> ou <span class="ci-ui" data-key="PluginDataReadOnly">Lecture seule</span> :
+   voir [Après la fin d'une licence](#after-a-licence-ends).
+3. Les actions : <span class="ci-ui" data-key="PluginDataProjects">Projets</span>, <span class="ci-ui" data-key="PluginDataExport">Exporter</span>,
+   <span class="ci-ui" data-key="PluginDataQuota">Quota</span> et <span class="ci-ui" data-key="PluginDataDelete">Supprimer les données</span>.
+
+La section liste chaque plugin qui stocke des données, possède son propre quota ou est actif. Un plugin qui n'est plus installé garde sa
+ligne tant qu'il a des données : son nom affiche <span class="ci-ui" data-key="PluginDataNotActive">Inactif</span>.
+
+## Données par projet {#data-per-project}
+
+<span class="ci-ui" data-key="PluginDataProjects">Projets</span> ouvre les données du plugin par projet et par collection sous le tableau.
+
+<Screenshot
+  name="plugins/data-details"
+  alt="Les données d'un plugin : les entrées du plugin entier et chaque projet avec ses entrées, sa taille et sa dernière écriture, et les collections avec leur rétention"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'collections'},
+  ]}
+/>
+
+1. La première ligne, <span class="ci-ui" data-key="PluginDataPluginWide">Plugin entier</span>, contient les entrées qui n'appartiennent à
+   aucun projet (les paramètres propres du plugin, par exemple). Chaque ligne suivante est un projet avec ses entrées, sa taille et sa
+   dernière écriture, avec son propre export et sa propre suppression.
+2. Les collections utilisées par le plugin, avec leur rétention : une durée de vie que le plugin a définie pour la collection, ou
+   <span class="ci-ui" data-key="PluginDataRetentionNone">Conservées jusqu'à leur suppression</span>.
+
+Lorsqu'un projet est supprimé, les données que chaque plugin a stockées pour lui sont supprimées avec lui (auditées comme
+`plugin.data.purged` par le système) ; un nouveau projet portant le même identifiant démarre donc sans elles.
+
+## Quota {#quota}
+
+Chaque plugin a un quota : la taille maximale et le nombre maximal d'entrées qu'il peut stocker. Sans quota propre, il utilise les valeurs
+par défaut du serveur (256 Mo et 100 000 entrées). Une valeur fait au plus 4 Mo ; un quota ne peut pas relever cette limite.
+
+<Screenshot
+  name="plugins/data-quota-dialog"
+  alt="La boîte de dialogue du quota : les valeurs par défaut du serveur, Utiliser les valeurs par défaut, la taille maximale et le nombre maximal d'entrées"
+  marks={[
+    {n: 1, region: 'defaults'},
+    {n: 2, region: 'use-defaults'},
+    {n: 3, region: 'save'},
+  ]}
+/>
+
+1. Les valeurs par défaut du serveur.
+2. <span class="ci-ui" data-key="PluginDataQuotaUseDefaults">Utiliser les valeurs par défaut</span> : désactivé, les champs
+   <span class="ci-ui" data-key="PluginDataQuotaMegabytes">Taille maximale</span> (1 à 1 048 576 Mo) et
+   <span class="ci-ui" data-key="PluginDataQuotaEntries">Nombre maximal d'entrées</span> (1 à 100 000 000) s'appliquent.
+3. <span class="ci-ui" data-key="Save">Enregistrer</span> enregistre le quota ; la modification est auditée ancien → nouveau (`plugin.data.quota-changed`).
+
+Un quota plus petit que les données stockées conserve les données ; les écritures suivantes du plugin sont refusées jusqu'à ce qu'elles
+tiennent à nouveau. Les entrées expirées ne comptent pas : le magasin les supprime avant de refuser une écriture.
+
+Les valeurs par défaut sont des paramètres du serveur : `ContextIndex:Plugins:DataStore:DefaultQuotaMegabytes`, `DefaultMaxEntries`,
+`MaxValueKilobytes` et `CleanupIntervalMinutes` (voir la [référence de configuration](./configuration-reference)).
+
+## Rétention {#retention}
+
+Un plugin peut faire expirer des entrées : une entrée après sa propre durée de vie, ou chaque entrée d'une collection ce délai après sa
+dernière écriture. Les entrées expirées disparaissent aussitôt pour le plugin et des listes ; le nettoyage les supprime toutes les heures
+(`CleanupIntervalMinutes`) et écrit une entrée d'audit par plugin (`plugin.data.expired`, avec le nombre, la taille et les premières clés).
+
+## Après la fin d'une licence {#after-a-licence-ends}
+
+Tant que la licence d'un plugin n'est pas utilisable (expirée, révoquée, ou pas encore signalée par un plugin
+sous licence), ses données sont en **lecture seule** : le plugin peut les lire, mais pas écrire, supprimer ni modifier une rétention. Les
+données ne sont pas supprimées. Les administrateurs peuvent toujours les consulter, les exporter et les supprimer, ici, via l'API REST, la
+CLI et MCP. Un plugin gratuit sans vérification de licence écrit toujours.
+
+## Export {#export}
+
+<span class="ci-ui" data-key="PluginDataExport">Exporter</span> télécharge les données d'un plugin (toutes, ou celles d'un projet depuis
+sa ligne) au format **JSON Lines** : la première ligne est un en-tête (`format` `contextindex.plugin-data`, `version` 1, le plugin, le
+projet, la date et le nombre d'entrées), chaque ligne suivante une entrée avec son projet, sa collection, sa clé, son type, son type de
+média, ses étiquettes, sa version, son ETag, sa taille, son SHA-256, ses dates, qui l'a créée et modifiée en dernier, et sa valeur : les
+valeurs JSON dans `json`, les valeurs binaires en Base64 dans `base64`. Chaque export est audité (`plugin.data.exported`).
+
+## Suppression {#delete}
+
+<span class="ci-ui" data-key="PluginDataDelete">Supprimer les données</span> supprime, après confirmation, toutes les données d'un plugin,
+ou celles d'un projet depuis sa ligne. Cela fonctionne quel que soit l'état de la licence et que le plugin soit installé ou non. C'est
+irréversible : exportez donc les données d'abord. Chaque suppression est auditée avec le nombre d'entrées et la taille (`plugin.data.purged`).
+
+À partir de la version 1.7 de l’API des plugins, un plugin peut supprimer une entrée en passant l’`ETag` qu’il a lu à `IPluginDataStore.DeleteAsync`.
+La base de données ne supprime l’entrée que si la version correspond toujours. L’appel renvoie `true` si la suppression réussit et `false` si l’entrée
+est absente. Si une entrée existe avec un autre `ETag`, l’appel lève l’exception `PluginDataConflictException`. Les plugins qui mettent les ETags
+en cache doivent relire les entrées après une mise à niveau depuis la version 1.6 de l’API des plugins.
+Une entrée et son remplacement sous la même clé ont des ETag différents : un ETag lu avant une suppression suivie d’une recréation ne correspond donc jamais à la nouvelle entrée.
+
+## Audit {#audit}
+
+Chaque écriture et chaque suppression d'un plugin est auditée : l'auteur (l'utilisateur pour lequel le plugin agit, sinon le plugin
+lui-même), le plugin, le projet, la collection, la clé, la version ancien → nouveau et la valeur ancien → nouveau sous forme de **type,
+taille et SHA-256, jamais le contenu**, les étiquettes et l'expiration. Les données d'un plugin peuvent contenir n'importe quoi, et le
+journal d'audit est lu par tous les administrateurs. Voir [Sécurité et audit](./security-and-audit).
+
+## REST, CLI et MCP {#rest-cli-and-mcp}
+
+| Tâche | REST (administrateurs) | CLI |
+|---|---|---|
+| Occupation de chaque plugin | `GET /api/v1/admin/plugins/data` | `contextindex plugins data` |
+| Un plugin par projet et par collection | `GET /api/v1/admin/plugins/data/{pluginId}` | `contextindex plugins data-show <plugin-id>` |
+| Entrées (métadonnées, jamais les valeurs) | `GET /api/v1/admin/plugins/data/{pluginId}/entries` | `contextindex plugins data-entries <plugin-id>` |
+| Export en JSON Lines | `GET /api/v1/admin/plugins/data/{pluginId}/export` | `contextindex plugins data-export <plugin-id>` |
+| Suppression | `DELETE /api/v1/admin/plugins/data/{pluginId}` | `contextindex plugins data-delete <plugin-id>` |
+| Quota | `PUT /api/v1/admin/plugins/data/{pluginId}/quota` | `contextindex plugins data-quota <plugin-id>` |
+
+`projectId` (REST) et `--project` (CLI) limitent les entrées, l'export et la suppression à un projet. La liste des entrées filtre aussi par
+collection, préfixe de clé et étiquette, par pages (`after`).
+
+Via MCP, le magasin est en **lecture seule** : `list_plugin_data` liste l'occupation par plugin ou les entrées d'un plugin,
+`export_plugin_data` renvoie des entrées avec leurs valeurs, par pages (environ un mégaoctet de valeurs par appel ; audité comme un
+export). Les administrateurs voient chaque entrée ; les autres utilisateurs uniquement les entrées des projets qu'ils peuvent lire, jamais
+les entrées du plugin entier. Rien via MCP n'écrit ni ne supprime de données de plugins.
+
+## Pages connexes {#related-pages}
+
+- [Plugins](./plugins)
+- [Sécurité et audit](./security-and-audit)
