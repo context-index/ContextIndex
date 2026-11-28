@@ -54,10 +54,6 @@
                 <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Close" AriaLabel="@L["Close"]" OnClick="CloseAndReturnAsync"
                         Class="ci-mp-close" data-testid="chat-model-close" />
             </div>
-            @if (rows.Count == 0 && visionOnly)
-            {
-                <p class="ci-mp-empty" role="status" data-testid="chat-model-filter-empty">@L["ModelPickerNoVisionModels"]</p>
-            }
             <div @ref="listbox" id="@listId" class="ci-mp-list" role="listbox" tabindex="0" aria-labelledby="@headingId"
                  aria-activedescendant="@ActiveRow?.Id" @onkeydown="ListKeyAsync" data-ci-listbox data-testid="chat-model-list">
                 @for (var i = 0; i < rows.Count; i++)
