@@ -181,8 +181,7 @@ public sealed class PluginDataStoreTests
         var written = await setup.AuditAsync("plugin.data.written");
         Assert.Equal(3, written.Count);
         Assert.All(written, a => Assert.Equal("plugin:" + Memory, a.Actor));
-        var all = string.Join("
-", written.Select(a => a.Details));
+        var all = string.Join('\n', written.Select(a => a.Details));
         Assert.DoesNotContain("visible-text", all, StringComparison.Ordinal);
         Assert.DoesNotContain("fast", all, StringComparison.Ordinal);
         Assert.DoesNotContain("binary-secret", all, StringComparison.Ordinal);
