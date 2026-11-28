@@ -7283,4 +7283,44 @@
   <data name="MyUsageTokensHint" xml:space="preserve"><value>Le tue ricerche, chiamate agli strumenti MCP, risposte della chat e letture API: il contesto che hanno restituito e i token che avresti letto senza l'indice.</value></data>
   <data name="MyUsageTokensOff" xml:space="preserve"><value>Un amministratore ha disattivato l'analisi dei token: non vengono registrate nuove chiamate.</value></data>
   <data name="Tool_get_token_usage_summary" xml:space="preserve"><value>Token restituiti e risparmiati dall'indice, per giorno e canale.</value></data>
+  <data name="PluginIncompatibleTitle" xml:space="preserve"><value>Non compatibile: {0}</value></data>
+  <data name="PluginIncompatibleYourVersion" xml:space="preserve"><value>La tua versione di ContextIndex</value></data>
+  <data name="PluginIncompatibleRequired" xml:space="preserve"><value>Versione di ContextIndex richiesta</value></data>
+  <data name="PluginIncompatibleRequiredApi" xml:space="preserve"><value>API dei plugin richiesta</value></data>
+  <data name="PluginIncompatibleMatching" xml:space="preserve"><value>Versione per questa dashboard</value></data>
+  <data name="PluginIncompatibleBlocked" xml:space="preserve"><value>I download restano bloccati per questa versione.</value></data>
+  <data name="PluginHostVersionTitle" xml:space="preserve"><value>Plugin per questa versione di ContextIndex</value></data>
+  <data name="PluginHostVersionHint" xml:space="preserve"><value>I plugin ufficiali vengono rilasciati con ogni versione di ContextIndex con quella stessa versione, quindi con questa dashboard funziona solo la versione {0} del plugin. Dopo un aggiornamento di ContextIndex, scarica qui le versioni corrispondenti; ognuna richiede la tua approvazione prima di essere eseguita e, fino ad allora, la versione installata resta in esecuzione.</value></data>
+  <data name="PluginHostVersionNone" xml:space="preserve"><value>Nessun plugin ufficiale installato.</value></data>
+  <data name="PluginHostVersionAllMatch" xml:space="preserve"><value>Tutti i plugin ufficiali installati corrispondono a ContextIndex {0}.</value></data>
+  <data name="PluginHostVersionBuiltFor" xml:space="preserve"><value>Compilato per ContextIndex</value></data>
+  <data name="PluginHostVersionAvailable" xml:space="preserve"><value>Versione corrispondente</value></data>
+  <data name="PluginHostVersionMatches" xml:space="preserve"><value>Corrisponde</value></data>
+  <data name="PluginHostVersionNotOffered" xml:space="preserve"><value>Non ancora offerta</value></data>
+  <data name="PluginHostVersionUpdate" xml:space="preserve"><value>Scarica le versioni corrispondenti</value></data>
+  <data name="PluginHostVersionDialogTitle" xml:space="preserve"><value>Scarica le versioni corrispondenti dei plugin</value></data>
+  <data name="PluginHostVersionDialogText" xml:space="preserve"><value>Questi pacchetti per ContextIndex {0} vengono scaricati da ContextIndex Cloud, verificati rispetto al catalogo firmato e installati. Ognuno richiede la tua approvazione prima di essere eseguito.</value></data>
+  <data name="PluginHostVersionConsent" xml:space="preserve"><value>Accetto di scaricare questi pacchetti da ContextIndex Cloud.</value></data>
+  <data name="PluginHostVersionUpdatedToast" xml:space="preserve"><value>Versioni corrispondenti: {0} installate, {1} non riuscite. Approva le nuove versioni nell'elenco dei plugin.</value></data>
+  <data name="PluginHostVersionShowOffer" xml:space="preserve"><value>Mostra la versione corrispondente</value></data>
+  <data name="CloudStoreDownload" xml:space="preserve"><value>Scarica</value></data>
+  <data name="CloudStoreBuy" xml:space="preserve"><value>Acquista</value></data>
+  <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Scarica {0}</value></data>
+  <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} per ContextIndex {2} viene scaricato da ContextIndex Cloud, verificato rispetto al catalogo firmato e installato. Richiede la tua approvazione prima di essere eseguito.</value></data>
+  <data name="CloudStoreInstalledToast" xml:space="preserve"><value>{0} {1} è stato installato. Approvalo nell'elenco dei plugin per attivarlo.</value></data>
+  <data name="Svc_PluginIncompatibleUpdateHost" xml:space="preserve"><value>Questo plugin non è compatibile: la tua versione di ContextIndex è {0}, il plugin richiede la versione {1}. Aggiorna ContextIndex alla versione {1}.</value></data>
+  <data name="Svc_PluginIncompatibleUpdateHostOrDownload" xml:space="preserve"><value>Questo plugin non è compatibile: la tua versione di ContextIndex è {0}, il plugin richiede la versione {1}. Aggiorna ContextIndex alla versione {1} oppure scarica la versione {0} del plugin che corrisponde a questa dashboard.</value></data>
+  <data name="Svc_PluginIncompatibleDownload" xml:space="preserve"><value>Questo plugin non è compatibile: la tua versione di ContextIndex è {0}, il plugin richiede la versione {1}. Scarica la versione {0} del plugin che corrisponde a questa dashboard.</value></data>
+  <data name="Svc_PluginIncompatibleNotYet" xml:space="preserve"><value>Questo plugin non è compatibile: la tua versione di ContextIndex è {0}, il plugin richiede la versione {1}. La versione {0} del plugin non è ancora disponibile; ricontrolla lo store più tardi.</value></data>
+  <data name="Svc_PluginIncompatibleVersionMissing" xml:space="preserve"><value>Questo plugin non è compatibile: la tua versione di ContextIndex è {0} e il pacchetto non indica la versione di ContextIndex per cui è stato compilato (i plugin ufficiali vengono rilasciati con ogni versione di ContextIndex). Scarica la versione {0} del plugin che corrisponde a questa dashboard.</value></data>
+  <data name="Svc_PluginIncompatiblePluginApi" xml:space="preserve"><value>Questo plugin non è compatibile: la tua versione di ContextIndex è {0} con l'API dei plugin {1}, il plugin richiede l'API dei plugin {2}. Aggiorna ContextIndex oppure installa una versione del plugin compilata per l'API dei plugin {1}.</value></data>
+  <data name="Svc_PluginIncompatiblePlatform" xml:space="preserve"><value>Questo plugin non è compatibile con questo computer: {0}</value></data>
+  <data name="Svc_PluginHostVersionConsentRequired" xml:space="preserve"><value>Conferma prima il download delle versioni corrispondenti dei plugin.</value></data>
+  <data name="Svc_PluginHostVersionNothingToUpdate" xml:space="preserve"><value>Tutti i plugin ufficiali installati qui corrispondono già a ContextIndex {0}.</value></data>
+  <data name="Svc_CloudPackageMissing" xml:space="preserve"><value>Il catalogo cloud non pubblica alcun pacchetto di {0} per ContextIndex {1}.</value></data>
+  <data name="Svc_CloudPackageDownloadFailed" xml:space="preserve"><value>Impossibile scaricare il pacchetto di {0}: {1}</value></data>
+  <data name="Svc_CloudPackageDamaged" xml:space="preserve"><value>Il pacchetto scaricato di {0} non corrisponde al catalogo cloud firmato (dimensione o SHA-256); non è stato installato nulla.</value></data>
+  <data name="Svc_CloudPackageNotEntitled" xml:space="preserve"><value>L'account ContextIndex Cloud collegato non ha alcuna licenza che consenta di scaricare {0}.</value></data>
+  <data name="Svc_CloudPackageQuotaExceeded" xml:space="preserve"><value>La quota di download dell'account ContextIndex Cloud collegato è esaurita (mancano {0}); acquista altro credito di download nello store.</value></data>
+  <data name="Svc_CloudPackageVersionMismatch" xml:space="preserve"><value>ContextIndex Cloud non ha alcun pacchetto di {0} per ContextIndex {1} (offre la versione {2}).</value></data>
 </root>

@@ -7023,6 +7023,8 @@
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies", "relation": "shows", "origin": "auto", "rule": "string PluginAssemblies"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card", "relation": "shows", "origin": "auto", "rule": "string PluginPublisherLabel"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.approve", "relation": "shows", "origin": "auto", "rule": "string PluginApprove"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.host-version-flag", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.host-version-flag.offer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.auto-renewal", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.assemblies.card.license.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7136,6 +7138,12 @@
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.subscriptions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.subscriptions.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.subscriptions.refund", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.store.compatibility", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.store.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.store.install.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.store.install.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.store.install.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.switches", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.sync", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7188,7 +7196,17 @@
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.extension-points.point", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.extension-points.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.extension-points.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.host-version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.host-version.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.host-version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.host-version.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.host-version.consent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.host-version.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.host-version.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.host-version.update", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.how-to-approve", "relation": "shows", "origin": "auto", "rule": "string HowToApprovePlugin"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.incompatible", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.incompatible.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.install", "relation": "shows", "origin": "auto", "rule": "string PluginInstallSection"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/analyzers", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8199,6 +8217,16 @@
 {"asset": "screenshot:plugins/approve-permissions", "feature": "admin.plugins.vector-spaces.version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/approve-permissions", "feature": "admin.plugins.vector-spaces.version.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/approve-permissions", "feature": "admin.plugins.warnings", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:plugins/host-version", "feature": "admin.plugins.host-version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/host-version", "feature": "admin.plugins.host-version.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/host-version", "feature": "admin.plugins.host-version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/host-version", "feature": "admin.plugins.host-version.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/host-version", "feature": "admin.plugins.host-version.consent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/host-version", "feature": "admin.plugins.host-version.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/host-version", "feature": "admin.plugins.host-version.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/host-version", "feature": "admin.plugins.host-version.update", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/incompatible-dialog", "feature": "admin.plugins.incompatible", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/incompatible-dialog", "feature": "admin.plugins.incompatible.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.acceleration", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.acceleration.component.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8221,6 +8249,8 @@
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies", "relation": "shows", "origin": "auto", "rule": "string PluginAssemblies"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card", "relation": "shows", "origin": "auto", "rule": "string PluginPublisherLabel"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.approve", "relation": "shows", "origin": "auto", "rule": "string PluginApprove"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.host-version-flag", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.host-version-flag.offer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.auto-renewal", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.assemblies.card.license.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8334,6 +8364,12 @@
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.subscriptions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.subscriptions.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.subscriptions.refund", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.store.compatibility", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.store.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.store.install.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.store.install.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.store.install.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.switches", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.sync", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8386,7 +8422,17 @@
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.extension-points.point", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.extension-points.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.extension-points.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.host-version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.host-version.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.host-version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.host-version.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.host-version.consent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.host-version.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.host-version.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.host-version.update", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.how-to-approve", "relation": "shows", "origin": "auto", "rule": "string HowToApprovePlugin"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.incompatible", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.incompatible.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.install", "relation": "shows", "origin": "auto", "rule": "string PluginInstallSection"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8445,6 +8491,8 @@
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies", "relation": "shows", "origin": "auto", "rule": "string PluginAssemblies"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card", "relation": "shows", "origin": "auto", "rule": "string PluginPublisherLabel"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.approve", "relation": "shows", "origin": "auto", "rule": "string PluginApprove"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.host-version-flag", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.host-version-flag.offer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.auto-renewal", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.assemblies.card.license.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8558,6 +8606,12 @@
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.subscriptions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.subscriptions.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.subscriptions.refund", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.store.compatibility", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.store.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.store.install.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.store.install.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.store.install.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.switches", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.sync", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8610,7 +8664,17 @@
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.extension-points.point", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.extension-points.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.extension-points.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.host-version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.host-version.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.host-version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.host-version.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.host-version.consent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.host-version.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.host-version.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.host-version.update", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.how-to-approve", "relation": "shows", "origin": "auto", "rule": "string HowToApprovePlugin"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.incompatible", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/languages", "feature": "admin.plugins.incompatible.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.install", "relation": "shows", "origin": "auto", "rule": "string PluginInstallSection"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/languages", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8669,6 +8733,8 @@
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies", "relation": "shows", "origin": "auto", "rule": "string PluginAssemblies"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card", "relation": "shows", "origin": "auto", "rule": "string PluginPublisherLabel"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.approve", "relation": "shows", "origin": "auto", "rule": "string PluginApprove"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.host-version-flag", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.host-version-flag.offer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.auto-renewal", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.assemblies.card.license.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8782,6 +8848,12 @@
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.subscriptions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.subscriptions.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.subscriptions.refund", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.store.compatibility", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.store.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.store.install.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.store.install.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.store.install.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.switches", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.sync", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8834,7 +8906,17 @@
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.extension-points.point", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.extension-points.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.extension-points.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.host-version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.host-version.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.host-version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.host-version.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.host-version.consent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.host-version.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.host-version.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.host-version.update", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.how-to-approve", "relation": "shows", "origin": "auto", "rule": "string HowToApprovePlugin"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.incompatible", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/loading", "feature": "admin.plugins.incompatible.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.install", "relation": "shows", "origin": "auto", "rule": "string PluginInstallSection"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/loading", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8893,6 +8975,8 @@
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies", "relation": "shows", "origin": "auto", "rule": "string PluginAssemblies"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card", "relation": "shows", "origin": "auto", "rule": "string PluginPublisherLabel"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.approve", "relation": "shows", "origin": "auto", "rule": "string PluginApprove"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.host-version-flag", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.host-version-flag.offer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.auto-renewal", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.assemblies.card.license.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9006,6 +9090,12 @@
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.subscriptions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.subscriptions.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.subscriptions.refund", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.store.compatibility", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.store.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.store.install.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.store.install.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.store.install.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.switches", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.sync", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9058,7 +9148,17 @@
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.extension-points.point", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.extension-points.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.extension-points.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.host-version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.host-version.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.host-version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.host-version.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.host-version.consent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.host-version.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.host-version.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.host-version.update", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.how-to-approve", "relation": "shows", "origin": "auto", "rule": "string HowToApprovePlugin"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.incompatible", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "admin.plugins.incompatible.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.install", "relation": "shows", "origin": "auto", "rule": "string PluginInstallSection"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

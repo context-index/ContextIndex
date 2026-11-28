@@ -109,6 +109,12 @@ public static class CloudCommands
             ["cloud.download.cancelled"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}");
         yield return Send("cloud download-install", "<id>", "Install a downloaded plugin package (the same checks as an upload).", "POST /api/v1/admin/cloud/downloads/{id}/install",
             ["plugin.package.installed"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}/install");
+        yield return Send("cloud install", "<plugin-id>", "Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards).",
+            "POST /api/v1/admin/cloud/store/{pluginId}/install", ["cloud.package.installed"], c => $"{Base}/store/{E(c.Argument(0, "plugin id"))}/install",
+            c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? ExtensionPointCommands.FreeTermsVersion : null },
+            [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + ExtensionPointCommands.FreeTermsText)],
+            details: "Needs a linked account. A plugin that is not compatible with this ContextIndex is refused with the reason the store shows " +
+                     "(\"This plugin is not compatible: your ContextIndex version is X, the plugin requires version Y\" and what to do).");
         yield return Send("cloud licenses-sync", "", "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.",
             "POST /api/v1/admin/cloud/licenses/sync", ["cloud.licenses-synced"], _ => Base + "/licenses/sync",
             columns: ["received", "installed", "renewed", "unchanged", "skipped", "failed"]);

@@ -80,7 +80,8 @@ public sealed record PluginInfo(
     string? ActiveVersion = null,
     string? Publisher = null,
     string? PermissionSummary = null,
-    IReadOnlyList<PluginPermissionInfo>? Permissions = null);
+    IReadOnlyList<PluginPermissionInfo>? Permissions = null,
+    PluginCompatibilityInfo? Compatibility = null);
 
 public sealed record PluginOverview(
     bool LoadingEnabled,
@@ -436,13 +437,17 @@ public sealed partial class PluginAdministrationService(
         var pluginIds = scan.Packages.Select(p => p.Manifest?.Id ?? p.ExpectedPluginId).Concat(runtime.Describe().Select(r => r.PluginId).OfType<string>());
         var licenseInfos = await licenses.GetAllAsync(pluginIds, cancellationToken);
         var plugins = new List<PluginInfo>();
+        var compatibility = new PluginCompatibility(runtime.Options);
         foreach (var package in scan.Packages)
         {
             var info = Build(package, runtime.Evaluate(package, approvals), runtime.Describe(package.Sha256), approvals);
             var id = package.Manifest?.Id ?? package.ExpectedPluginId;
+            var verification = await VerifyAsync(package, lookup);
             plugins.Add(info with
             {
-                Verification = await VerifyAsync(package, lookup),
+                Verification = verification,
+                // First-party plugins built for another ContextIndex version (after an update of ContextIndex) are flagged here.
+                Compatibility = compatibility.IsFirstParty(verification) ? PluginCompatibility.FirstParty(package.Manifest?.HostVersion) : null,
                 License = licenseInfos.GetValueOrDefault(id),
                 Folder = Folder(package),
                 CanUninstall = Folder(package) is { } folder && scan.Packages.Where(p => Folder(p) == folder).All(p => (p.Manifest?.Id ?? p.ExpectedPluginId) == id),

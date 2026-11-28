@@ -100,6 +100,8 @@ public sealed record CloudDownloadState
     public DateTimeOffset? CompletedAt { get; init; }
     public string? FileName { get; init; }
     public bool Installed { get; init; }
+    /// <summary>A part kept failing its SHA-256 check: the download is damaged.</summary>
+    public bool Damaged { get; init; }
 }
 
 public sealed record CloudDownloadsState

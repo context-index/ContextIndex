@@ -27,8 +27,11 @@ public sealed class FakeCloud : HttpMessageHandler
     }
 
     /// <summary>A plugin of the catalog (<paramref name="Description"/>: the store text, by default "<c>Name</c> for tests.").</summary>
+    /// <param name="PackageVersion">The version of its package (default: the host version, the version lockstep of first-party plugins).</param>
+    /// <param name="Os">The only operating system it supports (catalog <c>compatibility.os</c>), null: every system.</param>
     public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
-        string Audience = "all", bool ForSale = false, string? Description = null, string Licensing = "device", DateTimeOffset? PublishedAt = null);
+        string Audience = "all", bool ForSale = false, string? Description = null, string Licensing = "device", DateTimeOffset? PublishedAt = null,
+        string? PackageVersion = null, string? Os = null);
 
     /// <summary>An in-app purchase (POST /api/v1/purchases) and whether it was paid.</summary>
     public sealed record Purchase(string Id, string PollToken, string PluginId, string Edition, int Seats, int? UserSeats, string? Email, string? Currency, string? InstanceId,
@@ -84,6 +87,16 @@ public sealed class FakeCloud : HttpMessageHandler
     public List<Plugin> Plugins { get; } = [];
     /// <summary>The account's licences (GET /api/v1/licenses).</summary>
     public List<byte[]> AccountLicenses { get; } = [];
+    /// <summary>
+    /// The packages the store sells (plugin id → .cipkg bytes): the catalog lists their size and SHA-256, a download session
+    /// (<c>POST /api/v1/downloads/sessions</c>, artifact <c>art_{plugin id}</c>) hands out storage links in parts of <see cref="PartSize"/> bytes.
+    /// </summary>
+    public Dictionary<string, byte[]> Packages { get; } = new(StringComparer.Ordinal);
+    public int PartSize { get; set; } = 64 * 1024;
+    /// <summary>The account may not download these plugins (<c>not-entitled</c>).</summary>
+    public HashSet<string> NotEntitled { get; } = new(StringComparer.Ordinal);
+    /// <summary>The storage serves modified bytes (the client must refuse them).</summary>
+    public bool TamperDownloads { get; set; }
 
     /// <summary>The in-app purchases in the order they were started.</summary>
     public List<Purchase> Purchases { get; } = [];
@@ -119,6 +132,13 @@ public sealed class FakeCloud : HttpMessageHandler
     private sealed record DownloadSession(string Id, string Key, string ArtifactId, DateTimeOffset CreatedAt);
 
     public List<Artifact> Artifacts { get; } = [];
+
+    /// <summary>The explicit <see cref="Artifacts"/> and the packages of <see cref="Packages"/> (<c>art_{plugin id}</c>, in parts of <see cref="PartSize"/> bytes).</summary>
+    private IEnumerable<Artifact> AllArtifacts() =>
+        Artifacts.Concat(Plugins.Where(p => Packages.ContainsKey(p.Id) && Artifacts.All(a => a.Id != "art_" + p.Id))
+            .Select(p => new Artifact("art_" + p.Id, p.Id, "plugin-package", p.PackageVersion ?? HostVersion, Packages[p.Id], PartSize)));
+
+    private Artifact? ArtifactOf(string? id) => AllArtifacts().FirstOrDefault(a => a.Id == id);
     public long QuotaBytes { get; set; } = 10_000_000;
     public long UsedBytes { get; set; }
     public long CreditBytes { get; set; }
@@ -222,7 +242,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("GET", "/api/v1/catalog/new") => NewPlugins(uri.Query),
                 ("GET", "/api/v1/artifacts") => Json(new
                 {
-                    artifacts = Artifacts.Where(a => a.PluginId == Query(uri.Query, "pluginId") && (a.Kind != "plugin-package" || a.Version == Query(uri.Query, "hostVersion"))
+                    artifacts = AllArtifacts().Where(a => a.PluginId == Query(uri.Query, "pluginId") && (a.Kind != "plugin-package" || a.Version == Query(uri.Query, "hostVersion"))
                                                      && (Query(uri.Query, "kind") is not { } k || a.Kind == k))
                         .Select(a => new { id = a.Id, version = a.Version, kind = a.Kind, access = "licensed", total_bytes = (long)a.Content.Length, os = (string?)null, arch = (string?)null,
                             release_notes = "Notes.", published_at = CatalogGeneratedAt }),
@@ -315,10 +335,11 @@ public sealed class FakeCloud : HttpMessageHandler
         if (key.Length < 8) return Problem(400, "request-invalid", "Idempotency-Key is required.");
         if (headers.GetValueOrDefault("ContextIndex-Version") is not { } version) return Problem(400, "host-version-required", "The host version is required.");
         var artifactId = JsonNode.Parse(body)?["artifactId"]?.GetValue<string>();
-        var artifact = Artifacts.FirstOrDefault(a => a.Id == artifactId);
+        var artifact = ArtifactOf(artifactId);
         if (artifact is null) return Problem(404, "artifact-unknown", "Unknown download.");
         if (artifact.Kind == "plugin-package" && artifact.Version != version)
             return Problem(409, "version-mismatch", "Another version.", new { packageVersion = artifact.Version, hostVersion = version });
+        if (NotEntitled.Contains(artifact.PluginId)) return Problem(403, "not-entitled", "No licence allows this download.");
         if (sessions.Values.FirstOrDefault(x => x.Key == key) is { } same) return SessionAnswer(same, artifact, 200, 0, 0);
         var size = (long)artifact.Content.Length;
         var fromQuota = Math.Min(size, Math.Max(0, QuotaBytes - UsedBytes));
@@ -341,7 +362,7 @@ public sealed class FakeCloud : HttpMessageHandler
         if (!sessions.TryGetValue(sessionId, out var session)) return Problem(404, "not-found", "Unknown session.");
         if (Now - session.CreatedAt > TimeSpan.FromHours(72)) return Problem(410, "session-expired", "The session expired.");
         LinksRenewed++;
-        return SessionAnswer(session, Artifacts.Single(a => a.Id == session.ArtifactId), 200, 0, 0);
+        return SessionAnswer(session, ArtifactOf(session.ArtifactId)!, 200, 0, 0);
     }
 
     private HttpResponseMessage SessionAnswer(DownloadSession session, Artifact artifact, int status, long cycle, long credit)
@@ -369,11 +390,12 @@ public sealed class FakeCloud : HttpMessageHandler
         if (segments.Length != 3 || !sessions.TryGetValue(segments[1], out var session)) return new HttpResponseMessage(HttpStatusCode.NotFound);
         if (long.TryParse(Query(uri.Query, "exp"), out var exp) && DateTimeOffset.FromUnixTimeSeconds(exp) < Now) return new HttpResponseMessage(HttpStatusCode.Forbidden);
         if (RefuseFirstLinkUse && usedLinks.Add(segments[1] + "/" + segments[2])) return new HttpResponseMessage(HttpStatusCode.Forbidden);
-        var part = Parts(Artifacts.Single(a => a.Id == session.ArtifactId))[int.Parse(segments[2], System.Globalization.CultureInfo.InvariantCulture)];
+        var part = Parts(ArtifactOf(session.ArtifactId)!)[int.Parse(segments[2], System.Globalization.CultureInfo.InvariantCulture)];
         var from = range?.Ranges.FirstOrDefault()?.From ?? 0;
         if (range is not null) RangeRequests.Add($"{segments[2]}:{from}-");
         if (from >= part.Length) return new HttpResponseMessage(HttpStatusCode.RequestedRangeNotSatisfiable);
         var bytes = part[(int)from..];
+        if (TamperDownloads && bytes.Length > 0) bytes[^1] ^= 0xFF;
         Stream stream = new MemoryStream(bytes);
         if (BreakNextPartAfter >= 0)
         {
@@ -481,12 +503,12 @@ public sealed class FakeCloud : HttpMessageHandler
             commerce = new { salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true },
             plugins = Plugins.Select(p => new
             {
-                id = p.Id, name = p.Name, version = HostVersion, description = p.Description ?? p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
+                id = p.Id, name = p.Name, version = p.PackageVersion ?? HostVersion, description = p.Description ?? p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
                 sha256 = new string('b', 64), capabilities = new[] { "analyzers" }, pluginApi = "1.5", hostMinVersion = (string?)null, premium = true,
                 state = p.State, audience = p.Audience, licensing = p.Licensing, category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = PublishedAtOf(p),
                 trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },
                 personal = new { available = p.Personal && !BecamePaid.Contains(p.Id) && p.State == "active", nonCommercialOnly = true, licenseDays = FreeLicenseDays },
-                compatibility = new { },
+                compatibility = p.Os is null ? (object)new { } : new { os = new[] { p.Os } },
                 prices = new[]
                 {
                     new { planId = "price_pro_" + p.Id, name = p.Name + " Professional", edition = "Professional", audience = "professional", lookupKey = "x.professional.monthly",
@@ -497,7 +519,9 @@ public sealed class FakeCloud : HttpMessageHandler
                           amounts = new Dictionary<string, long> { ["chf"] = 1900, ["usd"] = 2100 }, seats = 1, maxQuantity = 100 },
                 },
                 storeUrl = Origin + "/store/" + p.Id,
-                package = new { artifactId = "art_" + p.Id, version = HostVersion, sizeBytes = 123456L, parts = new[] { new { size = 123456L, sha256 = new string('b', 64) } } },
+                package = Packages.TryGetValue(p.Id, out var bytes)
+                    ? new { artifactId = "art_" + p.Id, version = p.PackageVersion ?? HostVersion, sizeBytes = (long)bytes.Length, parts = PartsOf(bytes).Select(x => new { size = x.Size, sha256 = x.Sha256 }).ToArray() }
+                    : new { artifactId = "art_" + p.Id, version = p.PackageVersion ?? HostVersion, sizeBytes = 123456L, parts = new[] { new { size = 123456L, sha256 = new string('b', 64) } } },
             }),
         };
         var bytes = JsonSerializer.SerializeToUtf8Bytes(index, new JsonSerializerOptions(JsonSerializerDefaults.Web));
@@ -509,6 +533,17 @@ public sealed class FakeCloud : HttpMessageHandler
         var index = TamperCatalog ? CatalogIndex()[..^1] : CatalogIndex();
         return PackageSigner.Sign(new Dictionary<string, string> { ["index.json"] = Convert.ToHexStringLower(SHA256.HashData(index)) },
             "contextindex.plugin-catalog", "20261127T120000Z", "ContextIndex", (CatalogKeyOverride ?? Key).PrivateKeyPem);
+    }
+
+    // ------------------------------------------------------------------------------------------------ downloads (contract §11)
+
+    private IEnumerable<(int Index, long Size, string Sha256, int Offset)> PartsOf(byte[] bytes)
+    {
+        for (int offset = 0, index = 0; offset < bytes.Length; offset += PartSize, index++)
+        {
+            var length = Math.Min(PartSize, bytes.Length - offset);
+            yield return (index, length, Convert.ToHexStringLower(SHA256.HashData(bytes.AsSpan(offset, length))), offset);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ free licences and trials

@@ -1,0 +1,60 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Plugins
+
+@* Shown when an administrator clicks Download, Install, Trial or the free licence of a plugin that is not compatible with this ContextIndex
+   (before anything is downloaded, licensed or bought): "This plugin is not compatible: your ContextIndex version is X, the plugin requires
+   version Y" with what to do (update ContextIndex, or download the matching version when one exists). The action stays blocked; the server
+   refuses it with the same reason (API and CLI alike). *@
+<Dialog Open="Open" OpenChanged="OpenChanged" Title="@L["PluginIncompatibleTitle", PluginName ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Warning"
+        TestId="plugin-incompatible-dialog">
+    <ChildContent>
+        @if (Compatibility is { } c)
+        {
+            <div class="ci-stack" data-ui-id="admin.plugins.incompatible" data-code="@c.Code">
+                <Callout Tone="Tone.Warning" Icon="@Icons.Warning" data-testid="plugin-incompatible-message">@L.Localize(c.Message)</Callout>
+                <dl class="ci-facts" data-testid="plugin-incompatible-versions">
+                    <div>
+                        <dt>@L["PluginIncompatibleYourVersion"]</dt>
+                        <dd class="ci-mono" data-testid="plugin-incompatible-host">@c.HostVersion</dd>
+                    </div>
+                    @if (c.RequiredVersion is { } required)
+                    {
+                        <div>
+                            <dt>@L[c.Code == PluginCompatibilityCodes.PluginApi ? "PluginIncompatibleRequiredApi" : "PluginIncompatibleRequired"]</dt>
+                            <dd class="ci-mono" data-testid="plugin-incompatible-required">@required</dd>
+                        </div>
+                    }
+                    @if (c.MatchingVersion is { } matching)
+                    {
+                        <div>
+                            <dt>@L["PluginIncompatibleMatching"]</dt>
+                            <dd class="ci-mono" data-testid="plugin-incompatible-matching">@matching</dd>
+                        </div>
+                    }
+                </dl>
+                <p class="ci-small ci-muted ci-m0">@L["PluginIncompatibleBlocked"]</p>
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Primary" OnClick="CloseAsync" data-testid="plugin-incompatible-close" data-ui-id="admin.plugins.incompatible.close">@L["Close"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public string? PluginName { get; set; }
+    [Parameter] public PluginCompatibilityInfo? Compatibility { get; set; }
+
+    private bool counted;
+
+    /// <summary>Counts each time the dialog opens, by the reason (usage statistics: plugin-compatibility.dialog.&lt;code&gt;).</summary>
+    protected override void OnParametersSet()
+    {
+        if (Open && !counted && Compatibility is { Compatible: false } c) CountFeature("plugin-compatibility.dialog." + c.Code);
+        counted = Open;
+    }
+
+    private Task CloseAsync() => OpenChanged.InvokeAsync(false);
+}
