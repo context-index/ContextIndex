@@ -106,13 +106,36 @@ public static class ExtensionPointCommands
         yield return Send("plugins catalog-refresh", "", "Fetch the catalog and verify its signature with the trusted publisher keys (nothing is installed).",
             "POST /api/v1/admin/plugins/catalog/refresh", ["plugin.catalog.refreshed"], _ => "api/v1/admin/plugins/catalog/refresh");
         yield return Get("plugins catalog-plugins", "", "The catalog's plugins with their verdict for this computer (compatible or not, and why) and whether each can be installed.",
-            "GET /api/v1/admin/plugins/catalog/plugins", _ => "api/v1/admin/plugins/catalog/plugins", ["entry.id", "entry.version", "platform.compatible", "installable", "installedVersion"]);
+            "GET /api/v1/admin/plugins/catalog/plugins", _ => "api/v1/admin/plugins/catalog/plugins",
+            ["entry.id", "entry.version", "compatibility.code", "platform.compatible", "installable", "installedVersion"],
+            details: "Incompatible plugins are listed with compatibility.message (the reason and what to do), never hidden; their install stays blocked.");
         yield return Send("plugins catalog-install", "<plugin-id>", "Download a plugin of the verified catalog, check its SHA-256 and install it (approve it afterwards).",
             "POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install", ["plugin.catalog.installed", "plugin.free-terms.accepted"],
             c => $"api/v1/admin/plugins/catalog/plugins/{E(c.Argument(0, "plugin id"))}/install",
             c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? FreeTermsVersion : null },
             [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + FreeTermsText)],
             details: "A free plugin that may become paid is installed only with --accept-free-terms. " + FreeTermsText);
+
+        // Version lockstep of first-party plugins (released with every ContextIndex version under that same version)
+        yield return Get("plugins host-version", "", "First-party plugins and this ContextIndex version: plugins built for another version and the matching versions offered.",
+            "GET /api/v1/admin/plugins/host-version", _ => "api/v1/admin/plugins/host-version",
+            details: "Each plugin shows its compatibility (code and message: \"This plugin is not compatible: your ContextIndex version is X, the plugin requires " +
+                     "version Y\" and what to do). Download the matching versions with 'contextindex plugins host-version-update --consent'.");
+        yield return Send("plugins host-version-update", "", "Download the plugin versions that match this ContextIndex from the cloud store and install them (approve them afterwards).",
+            "POST /api/v1/admin/plugins/host-version/update", ["plugin.host-version.updated", "cloud.package.installed"], _ => "api/v1/admin/plugins/host-version/update",
+            c =>
+            {
+                if (!c.Has("consent")) throw new CliException("Confirm the downloads from the ContextIndex Cloud with --consent.");
+                var body = new JsonObject { ["consent"] = true, ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? FreeTermsVersion : null };
+                if (c.Values("plugin").SelectMany(v => v.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToList() is { Count: > 0 } ids)
+                    body["pluginIds"] = new JsonArray(ids.Select(i => (JsonNode?)JsonValue.Create(i)).ToArray());
+                return body;
+            },
+            [CliOption.Flag("consent", "I agree to download the matching plugin packages from the ContextIndex Cloud."),
+             CliOption.Text("plugin", "id", "Only this plugin (repeatable; default: every plugin built for another version).", repeatable: true),
+             CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + FreeTermsText)],
+            columns: ["pluginId", "fromVersion", "toVersion", "outcome", "message"],
+            details: "The packages are checked against the signed cloud catalog of this version and installed like uploads; the running versions stay active until you approve the new ones.");
 
 
         // Feature map of a project (its readers)

@@ -65,7 +65,8 @@ public sealed class PluginPackageInstaller(
     ContextIndexDbContext db,
     IAuditLog audit,
     ILogger<PluginPackageInstaller> logger,
-    FreePluginTermsStore? terms = null)
+    FreePluginTermsStore? terms = null,
+    ContextIndex.Core.Usage.FeatureUsageCounters? usage = null)
 {
     public const string StagingFolder = ".staging";
     public const string TrashFolder = ".trash";
@@ -151,6 +152,16 @@ public sealed class PluginPackageInstaller(
             verification = PluginPackageVerificationInfo.From(PackageSigner.Verify(contents.Signature, contents.Hashes, manifest.Id, manifest.Version, lookup));
             if (verification.State == PluginPackageVerificationInfo.Invalid)
                 throw new PluginPackageException("The package signature is invalid - the package was modified after it was signed or the signature is damaged: " + verification.Detail);
+            // First-party plugins are released with every ContextIndex version under that same version: only the package built for exactly
+            // this version is accepted (third-party plugins keep the plugin API rule checked above).
+            var compatibility = new PluginCompatibility(runtime.Options);
+            if (compatibility.IsFirstParty(verification) && PluginCompatibility.FirstParty(manifest.HostVersion) is { Compatible: false } lockstep)
+            {
+                await PluginAccess.AuditAsync(audit, scope, "plugin.compatibility.blocked", $"{manifest.Id} {manifest.Version}", false,
+                    $"{lockstep.Code}: {lockstep.Message} ({source}, {name})", cancellationToken);
+                usage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "plugin-compatibility.blocked." + lockstep.Code);
+                throw new PluginPackageException(lockstep.Message!);
+            }
             if (!verification.IsVerified)
             {
                 var allowed = policy.UnverifiedAllowed || (allowUnverifiedOverride && !policy.RequireTrustedSignature);

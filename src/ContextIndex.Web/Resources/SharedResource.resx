@@ -6867,4 +6867,44 @@
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>The licence of {0} is not a ContextIndex Cloud licence.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>The ContextIndex Cloud sent a licence that cannot be read.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>The licence from the ContextIndex Cloud is for {0}, not for {1}.</value></data>
+  <data name="PluginIncompatibleTitle" xml:space="preserve"><value>Not compatible: {0}</value></data>
+  <data name="PluginIncompatibleYourVersion" xml:space="preserve"><value>Your ContextIndex version</value></data>
+  <data name="PluginIncompatibleRequired" xml:space="preserve"><value>Required ContextIndex version</value></data>
+  <data name="PluginIncompatibleRequiredApi" xml:space="preserve"><value>Required plugin API</value></data>
+  <data name="PluginIncompatibleMatching" xml:space="preserve"><value>Version for this dashboard</value></data>
+  <data name="PluginIncompatibleBlocked" xml:space="preserve"><value>Downloads stay blocked for this version.</value></data>
+  <data name="PluginHostVersionTitle" xml:space="preserve"><value>Plugins for this ContextIndex version</value></data>
+  <data name="PluginHostVersionHint" xml:space="preserve"><value>First-party plugins are released with every ContextIndex version under that same version, so only the plugin version {0} works with this dashboard. After an update of ContextIndex, download the matching versions here; each one needs your approval before it runs, and until then the installed version keeps running.</value></data>
+  <data name="PluginHostVersionNone" xml:space="preserve"><value>No first-party plugin is installed.</value></data>
+  <data name="PluginHostVersionAllMatch" xml:space="preserve"><value>Every installed first-party plugin matches ContextIndex {0}.</value></data>
+  <data name="PluginHostVersionBuiltFor" xml:space="preserve"><value>Built for ContextIndex</value></data>
+  <data name="PluginHostVersionAvailable" xml:space="preserve"><value>Matching version</value></data>
+  <data name="PluginHostVersionMatches" xml:space="preserve"><value>Matches</value></data>
+  <data name="PluginHostVersionNotOffered" xml:space="preserve"><value>Not offered yet</value></data>
+  <data name="PluginHostVersionUpdate" xml:space="preserve"><value>Download matching versions</value></data>
+  <data name="PluginHostVersionDialogTitle" xml:space="preserve"><value>Download the matching plugin versions</value></data>
+  <data name="PluginHostVersionDialogText" xml:space="preserve"><value>These packages for ContextIndex {0} are downloaded from the ContextIndex Cloud, checked against the signed catalog and installed. Each one needs your approval before it runs.</value></data>
+  <data name="PluginHostVersionConsent" xml:space="preserve"><value>I agree to download these packages from the ContextIndex Cloud.</value></data>
+  <data name="PluginHostVersionUpdatedToast" xml:space="preserve"><value>Matching versions: {0} installed, {1} failed. Approve the new versions in the plugin list.</value></data>
+  <data name="PluginHostVersionShowOffer" xml:space="preserve"><value>Show the matching version</value></data>
+  <data name="CloudStoreDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="CloudStoreBuy" xml:space="preserve"><value>Buy</value></data>
+  <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Download {0}</value></data>
+  <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} for ContextIndex {2} is downloaded from the ContextIndex Cloud, checked against the signed catalog and installed. It needs your approval before it runs.</value></data>
+  <data name="CloudStoreInstalledToast" xml:space="preserve"><value>{0} {1} was installed. Approve it in the plugin list to activate it.</value></data>
+  <data name="Svc_PluginIncompatibleUpdateHost" xml:space="preserve"><value>This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Update ContextIndex to version {1}.</value></data>
+  <data name="Svc_PluginIncompatibleUpdateHostOrDownload" xml:space="preserve"><value>This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Update ContextIndex to version {1}, or download version {0} of the plugin that matches this dashboard.</value></data>
+  <data name="Svc_PluginIncompatibleDownload" xml:space="preserve"><value>This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Download version {0} of the plugin that matches this dashboard.</value></data>
+  <data name="Svc_PluginIncompatibleNotYet" xml:space="preserve"><value>This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Version {0} of the plugin is not available yet; check the store again later.</value></data>
+  <data name="Svc_PluginIncompatibleVersionMissing" xml:space="preserve"><value>This plugin is not compatible: your ContextIndex version is {0}, and the package does not state the ContextIndex version it was built for (first-party plugins are released with every ContextIndex version). Download version {0} of the plugin that matches this dashboard.</value></data>
+  <data name="Svc_PluginIncompatiblePluginApi" xml:space="preserve"><value>This plugin is not compatible: your ContextIndex version is {0} with plugin API {1}, the plugin requires plugin API {2}. Update ContextIndex, or install a version of the plugin built for plugin API {1}.</value></data>
+  <data name="Svc_PluginIncompatiblePlatform" xml:space="preserve"><value>This plugin is not compatible with this computer: {0}</value></data>
+  <data name="Svc_PluginHostVersionConsentRequired" xml:space="preserve"><value>Confirm the download of the matching plugin versions first.</value></data>
+  <data name="Svc_PluginHostVersionNothingToUpdate" xml:space="preserve"><value>Every first-party plugin installed here already matches ContextIndex {0}.</value></data>
+  <data name="Svc_CloudPackageMissing" xml:space="preserve"><value>The cloud catalog publishes no package of {0} for ContextIndex {1}.</value></data>
+  <data name="Svc_CloudPackageDownloadFailed" xml:space="preserve"><value>The package of {0} could not be downloaded: {1}</value></data>
+  <data name="Svc_CloudPackageDamaged" xml:space="preserve"><value>The downloaded package of {0} does not match the signed cloud catalog (size or SHA-256); nothing was installed.</value></data>
+  <data name="Svc_CloudPackageNotEntitled" xml:space="preserve"><value>The linked ContextIndex Cloud account has no licence that allows downloading {0}.</value></data>
+  <data name="Svc_CloudPackageQuotaExceeded" xml:space="preserve"><value>The download quota of the linked ContextIndex Cloud account is used up ({0} more needed); buy more download credit in the store.</value></data>
+  <data name="Svc_CloudPackageVersionMismatch" xml:space="preserve"><value>The ContextIndex Cloud has no package of {0} for ContextIndex {1} (it offers version {2}).</value></data>
 </root>

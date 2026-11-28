@@ -2,6 +2,7 @@
 @using System.Globalization
 @using ContextIndex.Infrastructure.Cloud
 @using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Plugins
 @inject ContextIndexOptions ProductOptions
 
 @* The ContextIndex Cloud (release switch ContextIndex:Commerce:Enabled, off by default: then nothing is rendered and no request is made).
@@ -153,6 +154,18 @@
                             @if (context.Licensing == "device+users") { <Badge Tone="Tone.Neutral">@L["CloudPerUser"]</Badge> }
                             <div class="ci-cell-sub">@context.Description</div>
                             @if (context.Retired) { <div class="ci-xs ci-muted">@L["CloudRetiredText"]</div> }
+                            @if (context.Compatibility is { Compatible: false } incompatible)
+                            {
+                                @* Listed, never hidden: why it is not compatible and what to do; download, trial and free licence stay blocked. *@
+                                <div data-testid="plugin-cloud-incompatible" data-code="@incompatible.Code" data-ui-id="admin.plugins.cloud.store.compatibility" data-ui-key="@context.Id">
+                                    <Badge Tone="Tone.Warning">@L["PluginCatalogNotCompatible"]</Badge>
+                                    <div class="ci-cell-sub">@L.Localize(incompatible.Message)</div>
+                                </div>
+                            }
+                            else if (context.InstalledVersion is { } installedHere)
+                            {
+                                <Badge Tone="Tone.Neutral" data-testid="plugin-cloud-installed">@L["PluginCatalogInstalled", installedHere]</Badge>
+                            }
                         </td>
                         <td class="ci-small" data-testid="plugin-cloud-prices">
                             @if (context.PersonalAvailable)
@@ -179,18 +192,29 @@
                             }
                         </td>
                         <td class="ci-actions">
-                            @if (context.StoreUrl is { } storePage)
+                            @if (context.Compatibility is { Compatible: false } && context.ForSale)
+                            {
+                                @* A paid plugin that is not compatible: the reason is shown BEFORE the purchase (the store page, where it is bought, is not linked). *@
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => Guarded(context, () => Task.CompletedTask)" Disabled="busy"
+                                        data-testid="plugin-cloud-buy-incompatible" data-ui-id="admin.plugins.cloud.store.buy" data-ui-key="@context.Id">@L["CloudStoreBuy"]</Button>
+                            }
+                            else if (context.StoreUrl is { } storePage)
                             {
                                 <a href="@storePage" target="_blank" rel="noopener noreferrer">@L["PluginCatalogDetails"]</a>
                             }
+                            @if (context.Downloadable || context.Compatibility is { Compatible: false })
+                            {
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => OpenInstall(context)" Disabled="busy"
+                                        data-testid="plugin-cloud-install" data-ui-id="admin.plugins.cloud.store.install" data-ui-key="@context.Id">@L["CloudStoreDownload"]</Button>
+                            }
                             @if (context.PersonalAvailable)
                             {
-                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OpenFreeLicense(context.Id, context.Name)" Disabled="busy"
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => Guarded(context, () => OpenFreeLicense(context.Id, context.Name))" Disabled="busy"
                                         data-testid="plugin-cloud-free" data-ui-id="admin.plugins.cloud.store.free-license" data-ui-key="@context.Id">@L["CloudGetFree"]</Button>
                             }
                             @if (context.TrialAvailable)
                             {
-                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OpenTrial(context)" Disabled="busy"
+                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => Guarded(context, () => { OpenTrial(context); return Task.CompletedTask; })" Disabled="busy"
                                         data-testid="plugin-cloud-trial" data-ui-id="admin.plugins.cloud.store.trial" data-ui-key="@context.Id">@L["CloudStartTrial", context.TrialDays ?? 0]</Button>
                             }
                         </td>
@@ -233,6 +257,32 @@
         </Footer>
     </Dialog>
 
+    <Dialog @bind-Open="installOpen" Title="@L["CloudStoreInstallTitle", installItem?.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-cloud-install-dialog">
+        <ChildContent>
+            @if (installItem is { } item)
+            {
+                <div class="ci-stack" data-ui-id="admin.plugins.cloud.store.install.dialog">
+                    <p class="ci-small ci-m0">@L["CloudStoreInstallText", item.Name, item.Version, store?.HostVersion ?? ""]</p>
+                    @if (item.PackageSizeBytes is { } size) { <p class="ci-m0 ci-xs ci-muted">@L["PluginCatalogInstallSize", Ui.Bytes(size)]</p> }
+                    <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info">@L["FreePluginTermsText"]</Callout>
+                    <Checkbox @bind-Value="installTerms" Label="@L["FreePluginTermsAccept"]" data-testid="plugin-cloud-install-free-terms"
+                              data-ui-id="admin.plugins.cloud.store.install.accept-free-terms" />
+                    @foreach (var field in new[] { "pluginId", "cloud", "package", "acceptFreeTerms" })
+                    {
+                        @if (ErrorFor(field) is { } error) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-cloud-install-error">@error</Callout> }
+                    }
+                </div>
+            }
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.plugins.cloud.store.install.cancel">@L["Cancel"]</Button>
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" OnClick="InstallAsync" data-testid="plugin-cloud-install-confirm"
+                    data-ui-id="admin.plugins.cloud.store.install.confirm">@L["CloudStoreDownload"]</Button>
+        </Footer>
+    </Dialog>
+
+    <PluginIncompatibleDialog @bind-Open="incompatibleOpen" PluginName="@incompatibleName" Compatibility="incompatibleVerdict" />
+
     <Dialog @bind-Open="trialOpen" Title="@L["CloudTrialTitle", trialItem?.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Play" TestId="plugin-cloud-trial-dialog">
         <ChildContent>
             <div class="ci-stack" data-ui-id="admin.plugins.cloud.trial.dialog">
@@ -265,6 +315,10 @@
     private CloudStore? store;
     private CloudTerms? terms;
     private CloudStoreItem? trialItem;
+    private CloudStoreItem? installItem;
+    private bool installOpen, installTerms, incompatibleOpen;
+    private string? incompatibleName;
+    private PluginCompatibilityInfo? incompatibleVerdict;
     private string? licenseEmail, freePlugin, freeName, trialEmail;
     private bool busy, freeOpen, trialOpen, nonCommercial, polling, disposed;
 
@@ -439,6 +493,48 @@
         {
             trialOpen = false;
             Toast.Success(L["CloudTrialStartedToast", item.Name, result!.ExpiresAt is { } until ? Ui.Date(until) : "–"]);
+            await LoadAsync(refresh: false);
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    /// <summary>
+    /// A download, trial or free licence of a plugin that is not compatible shows why (before anything is downloaded, licensed or bought);
+    /// a compatible plugin continues with <paramref name="next"/>.
+    /// </summary>
+    private async Task Guarded(CloudStoreItem item, Func<Task> next)
+    {
+        if (item.Compatibility is { Compatible: false } verdict)
+        {
+            incompatibleName = item.Name;
+            incompatibleVerdict = verdict;
+            incompatibleOpen = true;
+            return;
+        }
+        await next();
+    }
+
+    private Task OpenInstall(CloudStoreItem item) => Guarded(item, () =>
+    {
+        FieldErrors.Clear();
+        installItem = item;
+        installTerms = false;
+        installOpen = true;
+        return Task.CompletedTask;
+    });
+
+    private async Task InstallAsync()
+    {
+        if (installItem is not { } item) return;
+        busy = true;
+        FieldErrors.Clear();
+        var request = new CloudPackageInstallRequest(installTerms, installTerms ? FreePluginTerms.Version : null);
+        PluginInstallResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudPackageDownloads>().InstallAsync(scope, item.Id, request, ct))))
+        {
+            installOpen = false;
+            Toast.Success(L["CloudStoreInstalledToast", item.Name, result!.Version]);
             await LoadAsync(refresh: false);
             await OnChanged.InvokeAsync();
         }

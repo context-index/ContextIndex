@@ -58,6 +58,12 @@ public static class CloudCommands
             "POST /api/v1/admin/cloud/store/{pluginId}/trial", ["cloud.trial.started"], c => $"{Base}/store/{E(c.Argument(0, "plugin id"))}/trial",
             c => new JsonObject { ["email"] = c.Value("email") }, [CliOption.Text("email", "e-mail", "The administrator's e-mail (only when the server is not linked).")],
             details: "Only hardware hashes are sent (with and without the installation id), never hardware values.");
+        yield return Send("cloud install", "<plugin-id>", "Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards).",
+            "POST /api/v1/admin/cloud/store/{pluginId}/install", ["cloud.package.installed"], c => $"{Base}/store/{E(c.Argument(0, "plugin id"))}/install",
+            c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? ExtensionPointCommands.FreeTermsVersion : null },
+            [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + ExtensionPointCommands.FreeTermsText)],
+            details: "Needs a linked account. A plugin that is not compatible with this ContextIndex is refused with the reason the store shows " +
+                     "(\"This plugin is not compatible: your ContextIndex version is X, the plugin requires version Y\" and what to do).");
         yield return Send("cloud licenses-sync", "", "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.",
             "POST /api/v1/admin/cloud/licenses/sync", ["cloud.licenses-synced"], _ => Base + "/licenses/sync",
             columns: ["received", "installed", "renewed", "unchanged", "skipped", "failed"]);

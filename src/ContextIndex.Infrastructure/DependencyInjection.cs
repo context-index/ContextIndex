@@ -117,6 +117,13 @@ public static class DependencyInjection
         services.AddHttpClient(Cloud.CloudClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
         services.AddScoped<Cloud.CloudService>();
+        // Version lockstep of first-party plugins: compatibility verdicts, the matching packages of this exact version from the cloud store
+        // (download sessions; the parts come from pre-signed storage links, HTTPS only, no redirects).
+        services.AddSingleton<PluginCompatibility>();
+        services.AddHttpClient(Cloud.CloudPackageDownloads.HttpClientName, c => c.Timeout = TimeSpan.FromMinutes(30))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+        services.AddScoped<Cloud.CloudPackageDownloads>();
+        services.AddScoped<PluginHostVersionService>();
         if (host == ContextIndexHostKind.Web && options.Commerce.Enabled) services.AddHostedService<Cloud.CloudBackgroundService>();
         services.AddSingleton<PluginLicenseMonitor>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<PluginLicenseMonitor>());
