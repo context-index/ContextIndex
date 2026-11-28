@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-280 screenshots, 5040 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `2257369e`.
+285 screenshots, 5130 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `d7223513`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 4734 |
-| missing | 306 |
+| missing | 396 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -337,14 +337,17 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `plugins/acceleration` | detail | `/admin/plugins` | PluginAccelerationSection | 19 | 59 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 47 | 515 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 50 | 564 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/cloud` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-free-license` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-trial` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 47 | 515 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 47 | 515 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 47 | 515 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/page` | page | `/admin/plugins` | PluginsPage | 73 | 795 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/data` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/18 | administration/plugin-data.mdx |
+| `plugins/data-details` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/18 | administration/plugin-data.mdx |
+| `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/18 | administration/plugin-data.mdx |
+| `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 50 | 564 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 50 | 564 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 50 | 564 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/page` | page | `/admin/plugins` | PluginsPage | 76 | 844 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/publishers` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/18 | administration/plugins.mdx |
 
@@ -401,9 +404,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `search/attachment` | page | `/documents/…` | DocumentPage | 53 | 370 | workspace | 0/18 | user-guide/attachments.md |
 | `search/document` | page | `/documents/…` | DocumentPage | 53 | 370 | workspace | 0/18 | user-guide/search.mdx |
-| `search/empty` | page | `/search` | SearchPage | 65 | 424 | workspace | 0/18 | user-guide/search.mdx |
-| `search/filters` | detail |  | SearchPage | 34 | 126 | workspace | 0/18 | user-guide/search.mdx |
-| `search/page` | page | `/search` | SearchPage | 65 | 424 | workspace | 0/18 | user-guide/search.mdx |
+| `search/empty` | page | `/search` | SearchPage | 66 | 432 | workspace | 0/18 | user-guide/search.mdx |
+| `search/filters` | detail |  | SearchPage | 35 | 134 | workspace | 0/18 | user-guide/search.mdx |
+| `search/page` | page | `/search` | SearchPage | 66 | 432 | workspace | 0/18 | user-guide/search.mdx |
+| `search/reranked` | detail |  | SearchRerankBadge | 5 | 12 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 4 | 4 | workspace | 0/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -418,13 +422,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `settings/file-types` | detail | `/admin/settings` | SettingsPage | 23 | 217 | admin | 0/18 | administration/settings.mdx |
-| `settings/graph` | detail | `/admin/settings` | SettingsPage | 23 | 217 | admin | 0/18 | administration/settings.mdx |
-| `settings/indexing` | detail | `/admin/settings` | SettingsPage | 23 | 217 | admin | 0/18 | administration/settings.mdx |
-| `settings/page` | page | `/admin/settings` | SettingsPage | 56 | 453 | admin | 0/18 | administration/settings.mdx |
-| `settings/privacy` | detail | `/admin/settings` | SettingsPage | 23 | 217 | admin | 0/18 | administration/settings.mdx |
-| `settings/search` | detail | `/admin/settings` | SettingsPage | 23 | 217 | admin | 0/18 | administration/settings.mdx |
-| `settings/validation` | detail | `/admin/settings` | SettingsPage | 23 | 217 | admin | 0/18 | administration/settings.mdx |
+| `settings/file-types` | detail | `/admin/settings` | SettingsPage | 24 | 235 | admin | 0/18 | administration/settings.mdx |
+| `settings/graph` | detail | `/admin/settings` | SettingsPage | 24 | 235 | admin | 0/18 | administration/settings.mdx |
+| `settings/indexing` | detail | `/admin/settings` | SettingsPage | 24 | 235 | admin | 0/18 | administration/settings.mdx |
+| `settings/page` | page | `/admin/settings` | SettingsPage | 57 | 471 | admin | 0/18 | administration/settings.mdx |
+| `settings/privacy` | detail | `/admin/settings` | SettingsPage | 24 | 235 | admin | 0/18 | administration/settings.mdx |
+| `settings/search` | detail | `/admin/settings` | SettingsPage | 24 | 235 | admin | 0/18 | administration/settings.mdx |
+| `settings/search-reranking` | detail | `/admin/settings` | SearchRerankingSection | 10 | 32 | admin | 0/18 | administration/settings.mdx |
+| `settings/validation` | detail | `/admin/settings` | SettingsPage | 24 | 235 | admin | 0/18 | administration/settings.mdx |
 | `settings/validation-summary` | detail | `/admin/settings` | ErrorSummary | 5 | 6 | admin | 0/18 | administration/settings.mdx |
 
 ### setup
@@ -604,6 +609,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | OperationsDashboardPage | `operations/health`, `operations/kpis`, `operations/page` |
 | PluginAccelerationSection | `plugins/acceleration` |
 | PluginCloudSection | `plugins/cloud`, `plugins/cloud-free-license`, `plugins/cloud-trial` |
+| PluginDataSection | `plugins/data`, `plugins/data-details`, `plugins/data-quota-dialog` |
 | PluginPublisherKeys | `plugins/publisher-dialog`, `plugins/publishers` |
 | PluginsPage | `plugins/analyzers`, `plugins/install-unavailable`, `plugins/languages`, `plugins/loading`, `plugins/page` |
 | ProcessPanel | `system-monitor/process` |
@@ -624,6 +630,8 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | RuntimeSettingsFields | `ai-models/model-editor` |
 | SearchPage | `search/empty`, `search/filters`, `search/page` |
 | SearchQualityPage | `search-quality/kpis`, `search-quality/page`, `search-quality/reference` |
+| SearchRerankBadge | `search/reranked` |
+| SearchRerankingSection | `settings/search-reranking` |
 | SearchResultCard | `search/result` |
 | Section | `my-notifications/matrix`, `my-notifications/quiet-hours`, `my-notifications/targets`, `users/accounts`, `users/sign-in-methods` |
 | SensorsPanel | `system-monitor/sensors` |
@@ -655,45 +663,45 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 280 |
-| Routes | 280 |
-| Icon | 278 |
-| Button | 263 |
-| FrameSweep | 263 |
-| Callout | 246 |
-| Badge | 243 |
-| Section | 208 |
+| App | 285 |
+| Routes | 285 |
+| Icon | 283 |
+| Button | 266 |
+| FrameSweep | 266 |
+| Callout | 250 |
+| Badge | 248 |
+| Section | 212 |
 | BrandWordmark | 203 |
-| ErrorState | 200 |
+| ErrorState | 203 |
+| LogoProgress | 200 |
 | BrandedPageTitle | 199 |
-| LogoProgress | 197 |
-| Orbit | 193 |
-| StatusChip | 193 |
-| Skeleton | 184 |
-| Checkbox | 177 |
-| EmptyState | 159 |
+| Orbit | 196 |
+| StatusChip | 196 |
+| Skeleton | 187 |
+| Checkbox | 180 |
+| EmptyState | 162 |
 | PageHeader | 154 |
 | TextField | 153 |
+| Pagination | 152 |
 | Card | 150 |
-| Pagination | 149 |
-| DataTable | 146 |
-| SortHeader | 146 |
+| DataTable | 149 |
+| SortHeader | 149 |
+| Dialog | 144 |
+| Select | 143 |
+| SelectOption | 143 |
 | CopyButton | 142 |
 | IndexScan | 142 |
-| Select | 142 |
-| SelectOption | 142 |
-| Dialog | 141 |
-| Menu | 124 |
-| MenuItem | 124 |
+| Menu | 127 |
+| MenuItem | 127 |
 | CodeBlock | 113 |
 | BrandMark | 104 |
 | Kbd | 100 |
 | RadioCards | 100 |
 | Drawer | 96 |
+| NumberField | 94 |
 | LanguageSwitch | 89 |
 | MadeInSwitzerland | 88 |
 | Avatar | 85 |
-| NumberField | 85 |
 | TabBar | 83 |
 | TabPanel | 83 |
 | Tabs | 83 |
@@ -719,10 +727,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | SegmentedControl | 65 |
 | StatTile | 55 |
 | FilterChip | 54 |
-| RowAction | 47 |
-| RowActions | 47 |
+| RowAction | 50 |
+| RowActions | 50 |
+| ProgressBar | 47 |
 | Breathe | 42 |
-| ProgressBar | 39 |
 | LineChart | 37 |
 | SearchField | 37 |
 | PgvectorSetupGuide | 36 |
@@ -989,6 +997,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/cloud` | all | missing | not generated yet |
 | `plugins/cloud-free-license` | all | missing | not generated yet |
 | `plugins/cloud-trial` | all | missing | not generated yet |
+| `plugins/data` | all | missing | not generated yet |
+| `plugins/data-details` | all | missing | not generated yet |
+| `plugins/data-quota-dialog` | all | missing | not generated yet |
 | `plugins/install-unavailable` | all | outdated | changed: code, style, text, capture |
 | `plugins/languages` | all | outdated | changed: code, style, text, capture |
 | `plugins/loading` | all | outdated | changed: code, style, text, capture |
@@ -1030,15 +1041,17 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `search/empty` | all | outdated | changed: code, style, text, capture |
 | `search/filters` | all | outdated | changed: code, style, text, capture |
 | `search/page` | all | outdated | changed: code, style, text, capture |
+| `search/reranked` | all | missing | not generated yet |
 | `search/result` | all | outdated | changed: code, capture |
-| `settings/file-types` | all | outdated | changed: code, style, text |
-| `settings/graph` | all | outdated | changed: code, style, text |
-| `settings/indexing` | all | outdated | changed: code, style, text |
-| `settings/page` | all | outdated | changed: code, style, text |
-| `settings/privacy` | all | outdated | changed: code, style, text |
-| `settings/search` | all | outdated | changed: code, style, text |
-| `settings/validation` | all | outdated | changed: code, style, text |
-| `settings/validation-summary` | all | outdated | changed: code |
+| `settings/file-types` | all | outdated | changed: code, style, text, capture |
+| `settings/graph` | all | outdated | changed: code, style, text, capture |
+| `settings/indexing` | all | outdated | changed: code, style, text, capture |
+| `settings/page` | all | outdated | changed: code, style, text, capture |
+| `settings/privacy` | all | outdated | changed: code, style, text, capture |
+| `settings/search` | all | outdated | changed: code, style, text, capture |
+| `settings/search-reranking` | all | missing | not generated yet |
+| `settings/validation` | all | outdated | changed: code, style, text, capture |
+| `settings/validation-summary` | all | outdated | changed: code, capture |
 | `setup/administrator` | all | outdated | changed: code, style, text, capture |
 | `setup/administrator-create` | all | outdated | changed: code, style, text, capture |
 | `setup/administrator-token` | all | outdated | changed: code, style, text, capture |

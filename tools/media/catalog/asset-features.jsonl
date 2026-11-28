@@ -9420,8 +9420,6 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
-{"asset": "screenshot:settings/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:settings/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9431,6 +9429,8 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
