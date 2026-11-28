@@ -246,6 +246,12 @@ El selector muestra el modelo de la conversación con un punto de color que indi
    class="ci-ui">Piensa paso a paso — Pensar está activado</span>, <span class="ci-ui">Puede pensar paso a paso — Pensar está desactivado</span>, <span
    class="ci-ui">Piensa siempre</span>; sin icono: <span class="ci-ui">No piensa paso a paso</span>) y <span class="ci-ui">Puede usar los datos del proyecto</span> para los modelos que llaman por sí mismos a las herramientas de proyecto.
 
+   Los modelos que leen imágenes muestran el icono de imagen; su información emergente indica de dónde procede el dato, por ejemplo
+   <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Acepta imágenes según Ollama (las capacidades del modelo).</span> (consulte [Modelos que leen imágenes](./local-ai-models#models-that-read-images)).
+
+Cuando al menos un modelo lee imágenes, <span class="ci-ui" data-key="ModelPickerFilterVision">Lee imágenes</span>, en la parte superior de la lista, muestra solo esos
+modelos. El modelo que eligió se queda en el botón.
+
 Los estados se actualizan cada 5 segundos mientras la pestaña está visible. El selector se puede manejar con el teclado: <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>,
 <kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, escribir las primeras letras, <kbd>Enter</kbd> o <kbd>Space</kbd> para elegir,
 <kbd>Esc</kbd> para cerrar. En teléfonos se abre como un panel que ocupa todo el ancho.

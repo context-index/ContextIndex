@@ -251,8 +251,13 @@ The picker shows the model of the conversation with a coloured state dot, its ca
 
 4. Further models the administrator activated, in the administrator's order. Their capability icons: the lightbulb for thinking (<span
    class="ci-ui">Thinks step by step — Think is on</span>, <span class="ci-ui">Can think step by step — Think is off</span>, <span
-   class="ci-ui">Thinks always</span>; no icon: <span class="ci-ui">Doesn't think step by step</span>) and <span class="ci-ui">Can use project
-   data</span> for models that call the project tools themselves.
+   class="ci-ui">Thinks always</span>; no icon: <span class="ci-ui">Doesn't think step by step</span>), <span class="ci-ui">Can use project
+   data</span> for models that call the project tools themselves, and the image for models that read images (its tooltip says where that
+   comes from, for example <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Accepts images according to Ollama (the model’s
+   capabilities).</span>; see [Models that read images](./local-ai-models#models-that-read-images)).
+
+When at least one model reads images, <span class="ci-ui" data-key="ModelPickerFilterVision">Reads images</span> at the top of the list
+shows only those models. The model you chose stays on the button.
 
 The states refresh every 5 seconds while the tab is visible. The picker works with the keyboard: <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>,
 <kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, typing the first letters, <kbd>Enter</kbd> or <kbd>Space</kbd> to choose,
