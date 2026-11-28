@@ -2995,6 +2995,11 @@
   <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Ask an administrator to install it from the plugin catalog (free).</value></data>
   <data name="DarkModeDialogText" xml:space="preserve"><value>Install it from the plugin catalog (free).</value></data>
   <data name="DarkModeDialogTitle" xml:space="preserve"><value>Dark Mode is a plugin</value></data>
+  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Dark Mode is installed, but its theme is not switched on yet: select it under Administration → Plugins → Extension points. The theme then appears here within a few seconds, without a restart.</value></data>
+  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Dark Mode is installed, but its theme is hidden for everyone. Show it again under Administration → Plugins → UI contributions.</value></data>
+  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Dark Mode is installed, but it does not offer its theme right now, for example because of its licence or a check that is still running. Its card under Administration → Plugins shows why.</value></data>
+  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Dark Mode is installed, but its theme is not available right now. Ask an administrator to check it under Administration → Plugins.</value></data>
+  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Open the plugin settings</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Free plugin from the plugin catalog</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Dark theme</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>UI contributions</value></data>
