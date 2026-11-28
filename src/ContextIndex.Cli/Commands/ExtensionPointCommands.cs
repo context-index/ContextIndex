@@ -116,6 +116,14 @@ public static class ExtensionPointCommands
             [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + FreeTermsText)],
             details: "A free plugin that may become paid is installed only with --accept-free-terms. " + FreeTermsText);
 
+        // Favourites of the plugin store (the caller's own)
+        yield return Get("plugins favorites", "", "Your favourite plugins of the plugin store and whether they are synced with the linked ContextIndex Cloud account.",
+            "GET /api/v1/admin/plugins/store/favorites", _ => "api/v1/admin/plugins/store/favorites", ["pluginIds", "sync", "syncedAt"]);
+        yield return Send("plugins favorite-add", "<plugin-id>", "Mark a plugin of the store as one of your favourites.", "PUT /api/v1/admin/plugins/store/favorites/{pluginId}",
+            ["plugin-store.favorite-changed"], c => $"api/v1/admin/plugins/store/favorites/{E(c.Argument(0, "plugin id"))}");
+        yield return Send("plugins favorite-remove", "<plugin-id>", "Remove a plugin from your favourites of the store.", "DELETE /api/v1/admin/plugins/store/favorites/{pluginId}",
+            ["plugin-store.favorite-changed"], c => $"api/v1/admin/plugins/store/favorites/{E(c.Argument(0, "plugin id"))}");
+
         // Version lockstep of first-party plugins (released with every ContextIndex version under that same version)
         yield return Get("plugins host-version", "", "First-party plugins and this ContextIndex version: plugins built for another version and the matching versions offered.",
             "GET /api/v1/admin/plugins/host-version", _ => "api/v1/admin/plugins/host-version",

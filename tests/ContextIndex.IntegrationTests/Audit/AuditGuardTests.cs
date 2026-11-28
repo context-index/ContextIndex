@@ -69,7 +69,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
     /// <summary>Literals in auditing code that look like action names but are not (settings keys, file names, model ids).</summary>
     private static readonly HashSet<string> NotActions = new(StringComparer.Ordinal)
     {
-        "area.action", "contextindex.running", "database.json", "download.json", "email.host", "email.password", "email.port", "email.security",
+        "area.action", "contextindex.running", "plugin-store.favorites.synced", "database.json", "download.json", "email.host", "email.password", "email.port", "email.security",
         "instance.id", "knowledge.read", "notifications.telegram.offset", "plugins.packages.allow-unverified", "requests.day", "requests.hour",
         "requests.minute", "resource.day", "resource.hour", "resource.minute", "setup-connector.json", "storage.defaults", "storage.installation-id",
         "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "update.security", "update.installed", "update.install-failed", "update.install", "updates.state",

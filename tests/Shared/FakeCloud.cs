@@ -73,6 +73,14 @@ public sealed class FakeCloud : HttpMessageHandler
     public string AccountMode { get; set; } = "accounts";
     public string TermsVersion { get; set; } = "2026-11";
     public string AccountEmail { get; set; } = "owner@example.org";
+    /// <summary>
+    /// The account's store favourites (the proposed <c>GET</c>/<c>PUT /api/v1/account/favourites</c>); not offered by the real cloud yet, so off by
+    /// default (404 like an unknown route).
+    /// </summary>
+    public bool FavouritesSupported { get; set; }
+    public List<FavouriteMark> Favourites { get; } = [];
+
+    public sealed record FavouriteMark(string PluginId, bool Favourite, DateTimeOffset ChangedAt);
     /// <summary>The name the cloud gives the linked instance.</summary>
     public string InstanceName { get; set; } = "ContextIndex test";
     public string Token { get; } = "cit_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
@@ -260,6 +268,10 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("POST", _) when path.StartsWith("/api/v1/downloads/sessions/", StringComparison.Ordinal) && path.EndsWith("/links", StringComparison.Ordinal) =>
                     authorized ? RenewLinks(path.Split('/')[5]) : Problem(401, "unauthorized", "An instance token is required."),
                 ("POST", "/api/v1/refunds") => authorized ? Refund(body) : Problem(401, "unauthorized", "An instance token is required."),
+                ("GET", "/api/v1/account/favourites") when FavouritesSupported => authorized
+                    ? Json(new { favourites = Favourites.Select(f => new { pluginId = f.PluginId, favourite = f.Favourite, changedAt = f.ChangedAt }) })
+                    : Problem(401, "unauthorized", "An instance token is required."),
+                ("PUT", "/api/v1/account/favourites") when FavouritesSupported => authorized ? PutFavourites(body) : Problem(401, "unauthorized", "An instance token is required."),
                 ("POST", "/license/v1/activations") => Activate(body, headers),
                 ("POST", "/license/v1/deactivations") => Deactivate(body),
                 _ => Problem(404, "not-found", $"{method} {path} is not part of the fake cloud."),
@@ -717,6 +729,15 @@ public sealed class FakeCloud : HttpMessageHandler
     private static Dictionary<string, string> Form(byte[] body) =>
         Encoding.UTF8.GetString(body).Split('&', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=', 2))
             .ToDictionary(p => Uri.UnescapeDataString(p[0].Replace('+', ' ')), p => p.Length > 1 ? Uri.UnescapeDataString(p[1].Replace('+', ' ')) : "", StringComparer.Ordinal);
+
+    private HttpResponseMessage PutFavourites(byte[] body)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(body);
+        Favourites.Clear();
+        foreach (var mark in document.RootElement.GetProperty("favourites").EnumerateArray())
+            Favourites.Add(new FavouriteMark(mark.GetProperty("pluginId").GetString()!, mark.GetProperty("favourite").GetBoolean(), mark.GetProperty("changedAt").GetDateTimeOffset()));
+        return Json(new { favourites = Favourites.Select(f => new { pluginId = f.PluginId, favourite = f.Favourite, changedAt = f.ChangedAt }) });
+    }
 
     private static HttpResponseMessage Json(object value, int status = 200) =>
         Raw(JsonSerializer.SerializeToUtf8Bytes(value, new JsonSerializerOptions(JsonSerializerDefaults.Web)), status);

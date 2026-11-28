@@ -35,8 +35,8 @@
                             }
                         </ChildContent>
                         <Actions>
-                            <a href="@NpuPluginDialog.StoreLink" class="ci-btn ci-btn-primary ci-btn-sm" @onclick="CountOpened" data-testid="npu-plugin-store"
-                               data-ui-id="admin.models.hardware-tab.npu.plugin.open"><Icon Path="@Icons.External" Size="14" StrokeWidth="2" /><span>@L["NpuPluginOpen"]</span></a>
+                            <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Href="@NpuPluginDialog.StoreLink" Icon="@Icons.Plug" OnClick="CountOpened"
+                                    data-testid="npu-plugin-store" data-ui-id="admin.models.hardware-tab.npu.plugin.open">@L["NpuPluginOpen"]</Button>
                         </Actions>
                     </Callout>
                 }

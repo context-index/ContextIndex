@@ -417,6 +417,12 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 Compatibility = compatibility,
                 Downloadable = !retired && p.Package?.ArtifactId is { Length: > 0 } && compatibility.Compatible && state.Linked,
                 Purchasable = !retired && p.ForSale && commerce?.SalesOpen != false && compatibility.Compatible,
+                StoreCategory = Extensions.PluginStoreCategories.Normalize(p.StoreCategory),
+                LongDescription = Clip(p.LongDescription, 8000),
+                License = Clip(p.License, 100),
+                Logo = Extensions.PluginCatalogImages.Parse(p.Logo),
+                Screenshots = Extensions.PluginCatalogImages.ParseScreenshots(p.Screenshots, Extensions.PluginCatalogImages.Parse(p.Logo) is not null),
+                ImageHost = Uri.TryCreate(client.BaseUri.ToString(), UriKind.Absolute, out var cloudUri) ? cloudUri.IdnHost : null,
             };
         }).ToList();
         return new CloudStore(version, catalog.HostVersion == version ? catalog.CatalogVersion : null, catalog.FetchedAt, catalog.Fingerprint, catalog.Error, commerce, items);

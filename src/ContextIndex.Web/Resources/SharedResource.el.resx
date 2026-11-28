@@ -6644,7 +6644,7 @@
   <data name="OpenFinishedRun" xml:space="preserve"><value>Άνοιγμα της εκτέλεσης για {0}</value></data>
   <data name="PluginCatalogFiltered" xml:space="preserve"><value>Εμφανίζεται το {0}. Εγκαταστήστε το από εδώ και έπειτα επιλέξτε το στα Σημεία επέκτασης.</value></data>
   <data name="PluginCatalogNotListed" xml:space="preserve"><value>Ο κατάλογος προσθέτων δεν περιλαμβάνει το {0}. Εγκαταστήστε το πακέτο του στην ενότητα «Εγκατάσταση ή ενημέρωση προσθέτου» ή ρωτήστε τον εκδότη του.</value></data>
-  <data name="PluginCatalogOffFor" xml:space="preserve"><value>Ο κατάλογος προσθέτων είναι απενεργοποιημένος: ενεργοποιήστε τον παραπάνω για να βρείτε το {0} ή εγκαταστήστε το πακέτο του στην ενότητα «Εγκατάσταση ή ενημέρωση προσθέτου».</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>Ο κατάλογος προσθέτων είναι απενεργοποιημένος: ενεργοποιήστε τον στην ενότητα Διαχείριση → Πρόσθετα → Πηγή καταλόγου για να βρείτε το {0} ή εγκαταστήστε το πακέτο του στην ενότητα Διαχείριση → Πρόσθετα → Εγκατάσταση ή ενημέρωση προσθέτου.</value></data>
   <data name="PluginCatalogShowAll" xml:space="preserve"><value>Εμφάνιση όλων</value></data>
   <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Η δοκιμαστική περίοδος έληξε</value></data>
   <data name="PluginTrialEnded" xml:space="preserve"><value>Η δοκιμαστική περίοδος έληξε. Οι ρυθμίσεις του διατηρούνται· λειτουργεί ξανά μόλις προστεθεί η άδεια χρήσης του.</value></data>
@@ -6760,7 +6760,7 @@
   <data name="FreePluginTermsText" xml:space="preserve"><value>Αυτό το πρόσθετο είναι σήμερα δωρεάν. Μπορεί αργότερα να γίνει επί πληρωμή· η λήψη του τώρα δεν παρέχει μόνιμο δικαίωμα χρήσης του αν γίνει επί πληρωμή.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>Συμβατό</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>Δωρεάν</value></data>
-  <data name="PluginCatalogHint" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή. Όταν είναι ενεργό, το ContextIndex κατεβάζει τον κατάλογο από την παρακάτω διεύθυνση και τον εμφανίζει μόνο αν τον έχει υπογράψει αξιόπιστος εκδότης. Κάθε πρόσθετο δείχνει αν ταιριάζει σε αυτόν τον υπολογιστή· ένα πρόσθετο με επαληθευμένη λήψη μπορεί να εγκατασταθεί από εδώ και εκτελείται μόνο αφού το εγκρίνετε.</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή. Όταν είναι ενεργό, το ContextIndex κατεβάζει τον κατάλογο από την παρακάτω διεύθυνση και τον χρησιμοποιεί μόνο αν τον έχει υπογράψει αξιόπιστος εκδότης. Στα πρόσθετά του περιηγείστε στο κατάστημα προσθέτων (Διαχείριση → Κατάστημα προσθέτων): κάθε πρόσθετο δείχνει αν ταιριάζει σε αυτόν τον υπολογιστή, και ένα πρόσθετο με επαληθευμένη λήψη εγκαθίσταται από εκεί και εκτελείται μόνο αφού το εγκρίνετε.</value></data>
   <data name="PluginCatalogInstall" xml:space="preserve"><value>Εγκατάσταση</value></data>
   <data name="PluginCatalogInstallButton" xml:space="preserve"><value>Λήψη και εγκατάσταση</value></data>
   <data name="PluginCatalogInstallSize" xml:space="preserve"><value>Μέγεθος λήψης: {0}</value></data>
@@ -7358,6 +7358,98 @@
   <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>Το πρόσθετο προσέφερε ένα αρχείο χωρίς περιεχόμενο.</value></data>
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>Ο σύνδεσμος λήψης δεν είναι έγκυρος ή έχει λήξει. Πατήστε ξανά το κουμπί.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>Ο τύπος ειδοποίησης '{0}' δεν μπορεί να ενεργοποιηθεί όσο το πρόσθετό του δεν είναι διαθέσιμο για χρήση.</value></data>
+  <data name="PluginStoreTitle" xml:space="preserve"><value>Κατάστημα προσθέτων</value></data>
+  <data name="PluginStoreHint" xml:space="preserve"><value>Περιηγηθείτε στα πρόσθετα του υπογεγραμμένου καταλόγου προσθέτων και του καταστήματος του ContextIndex Cloud, δείτε αν το καθένα ταιριάζει σε αυτόν τον υπολογιστή και εγκαταστήστε, ενημερώστε, δοκιμάστε ή αγοράστε το. Τίποτα δεν εκτελείται πριν το εγκρίνετε.</value></data>
+  <data name="PluginStorePluginsOffTitle" xml:space="preserve"><value>Τα πρόσθετα είναι απενεργοποιημένα σε αυτόν τον διακομιστή.</value></data>
+  <data name="PluginStorePluginsOffText" xml:space="preserve"><value>Μπορείτε να περιηγηθείτε στο κατάστημα, αλλά τα πρόσθετα εγκαθίστανται και εκτελούνται μόνο αφού ενεργοποιηθεί η φόρτωση προσθέτων (ContextIndex:Plugins:Enabled) και γίνει επανεκκίνηση του ContextIndex.</value></data>
+  <data name="PluginStoreOfflineTitle" xml:space="preserve"><value>Αυτός ο διακομιστής δεν έχει πρόσβαση στο κατάστημα προσθέτων.</value></data>
+  <data name="PluginStoreOfflineText" xml:space="preserve"><value>Το κατάστημα προσθέτων είναι ενσωματωμένο στο ContextIndex και χρειάζεται σύνδεση στο Διαδίκτυο στον διακομιστή όπου εκτελείται το ContextIndex, όχι στον υπολογιστή σας. Αυτός ο διακομιστής είναι εκτός σύνδεσης ή δεν έχει πρόσβαση στον κατάλογο. Δεν υπάρχει ακόμη ξεχωριστός ιστότοπος του καταστήματος.</value></data>
+  <data name="PluginStoreOfflineCatalog" xml:space="preserve"><value>Κατάλογος προσθέτων ({0}): {1}.</value></data>
+  <data name="PluginStoreOfflineCloud" xml:space="preserve"><value>Κατάστημα του ContextIndex Cloud:</value></data>
+  <data name="PluginStoreRetry" xml:space="preserve"><value>Νέα δοκιμή</value></data>
+  <data name="PluginStoreReason_dns" xml:space="preserve"><value>ο διακομιστής δεν μπόρεσε να επιλύσει το όνομα κεντρικού υπολογιστή (DNS)</value></data>
+  <data name="PluginStoreReason_timeout" xml:space="preserve"><value>καμία απάντηση εγκαίρως (λήξη χρονικού ορίου)</value></data>
+  <data name="PluginStoreReason_tls" xml:space="preserve"><value>η ασφαλής σύνδεση απέτυχε (πιστοποιητικό ή πρωτόκολλο TLS)</value></data>
+  <data name="PluginStoreReason_connection" xml:space="preserve"><value>η σύνδεση απορρίφθηκε ή διακόπηκε</value></data>
+  <data name="PluginStoreReason_too-large" xml:space="preserve"><value>η απάντηση ήταν μεγαλύτερη από το επιτρεπτό</value></data>
+  <data name="PluginStoreReason_network" xml:space="preserve"><value>σφάλμα δικτύου</value></data>
+  <data name="PluginStoreReason_http" xml:space="preserve"><value>ο κεντρικός υπολογιστής του καταλόγου απάντησε με κατάσταση HTTP {0}</value></data>
+  <data name="PluginStoreEmpty_catalog-off" xml:space="preserve"><value>Ο κατάλογος προσθέτων δεν έχει ρυθμιστεί</value></data>
+  <data name="PluginStoreEmptyText_catalog-off" xml:space="preserve"><value>Ενεργοποιήστε τον κατάλογο προσθέτων και εισαγάγετε τη διεύθυνσή του στην ενότητα Διαχείριση → Πρόσθετα → Πηγή καταλόγου. Μέχρι τότε το κατάστημα δεν έχει τίποτα να εμφανίσει.</value></data>
+  <data name="PluginStoreEmpty_not-loaded" xml:space="preserve"><value>Ο κατάλογος προσθέτων δεν έχει φορτωθεί ακόμη</value></data>
+  <data name="PluginStoreEmptyText_not-loaded" xml:space="preserve"><value>Φορτώστε τον τώρα: ο διακομιστής κατεβάζει τον υπογεγραμμένο κατάλογο και ελέγχει την υπογραφή του.</value></data>
+  <data name="PluginStoreEmpty_catalog-error" xml:space="preserve"><value>Ο κατάλογος προσθέτων δεν μπορεί να χρησιμοποιηθεί</value></data>
+  <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>Η τελευταία ανανέωση απέτυχε: {0}</value></data>
+  <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>Δεν υπάρχει τίποτα για εμφάνιση όσο το κατάστημα δεν είναι προσβάσιμο</value></data>
+  <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>Τα πρόσθετα εμφανίζονται εδώ μόλις αυτός ο διακομιστής αποκτήσει ξανά πρόσβαση στον κατάλογο.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Δεν έχουν δημοσιευτεί ακόμη πρόσθετα</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>Ο κατάλογος έχει ρυθμιστεί και επαληθευτεί, αλλά δεν περιλαμβάνει ακόμη πρόσθετα. Τα νέα πρόσθετα εμφανίζονται εδώ μετά την επόμενη ανανέωση.</value></data>
+  <data name="PluginStoreOpenSource" xml:space="preserve"><value>Άνοιγμα της ενότητας «Πηγή καταλόγου»</value></data>
+  <data name="PluginStoreSearchLabel" xml:space="preserve"><value>Αναζήτηση προσθέτων</value></data>
+  <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>Όνομα, εκδότης ή λειτουργία</value></data>
+  <data name="PluginStorePriceFilter" xml:space="preserve"><value>Τιμή και συμβατότητα</value></data>
+  <data name="PluginStoreCompatibleOnly" xml:space="preserve"><value>Συμβατά με αυτόν τον υπολογιστή</value></data>
+  <data name="PluginStoreCategories" xml:space="preserve"><value>Κατηγορίες</value></data>
+  <data name="PluginStoreAllCategories" xml:space="preserve"><value>Όλες</value></data>
+  <data name="PluginStoreShowing" xml:space="preserve"><value>Εμφανίζονται {0} από {1, plural, one {# πρόσθετο} other {# πρόσθετα}}</value></data>
+  <data name="PluginStoreNoMatch" xml:space="preserve"><value>Κανένα πρόσθετο δεν ταιριάζει</value></data>
+  <data name="PluginStoreNoMatchText" xml:space="preserve"><value>Δοκιμάστε άλλη αναζήτηση ή αφαιρέστε ένα φίλτρο.</value></data>
+  <data name="PluginStoreClearFilters" xml:space="preserve"><value>Εκκαθάριση φίλτρων</value></data>
+  <data name="PluginStoreGridLabel" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="PluginStoreShowMore" xml:space="preserve"><value>Εμφάνιση {0, plural, one {# ακόμη προσθέτου} other {# ακόμη προσθέτων}}</value></data>
+  <data name="PluginStoreUnknownPublisher" xml:space="preserve"><value>Ο εκδότης δεν αναφέρεται</value></data>
+  <data name="PluginStoreFirstParty" xml:space="preserve"><value>Από το ContextIndex</value></data>
+  <data name="PluginStoreCategory_acceleration" xml:space="preserve"><value>Επιτάχυνση</value></data>
+  <data name="PluginStoreCategory_search" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="PluginStoreCategory_appearance" xml:space="preserve"><value>Εμφάνιση</value></data>
+  <data name="PluginStoreCategory_analytics" xml:space="preserve"><value>Αναλύσεις</value></data>
+  <data name="PluginStoreCategory_connectors" xml:space="preserve"><value>Σύνδεσμοι</value></data>
+  <data name="PluginStoreCategory_indexing" xml:space="preserve"><value>Ευρετηρίαση</value></data>
+  <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Γλώσσες</value></data>
+  <data name="PluginStoreCategory_other" xml:space="preserve"><value>Άλλα</value></data>
+  <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Δωρεάν για προσωπική χρήση</value></data>
+  <data name="PluginStorePriceFreeMayBecomePaid" xml:space="preserve"><value>Δωρεάν, μπορεί να γίνει επί πληρωμή</value></data>
+  <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Επί πληρωμή · δοκιμή {0, plural, one {# ημέρας} other {# ημερών}}</value></data>
+  <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Επί πληρωμή · δωρεάν για προσωπική χρήση</value></data>
+  <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Διαθέσιμη ενημέρωση (εγκατεστημένη έκδοση: {0})</value></data>
+  <data name="PluginStoreScreenshots" xml:space="preserve"><value>Στιγμιότυπα οθόνης</value></data>
+  <data name="PluginStoreScreenshotOf" xml:space="preserve"><value>Στιγμιότυπο {0} από {1}</value></data>
+  <data name="PluginStorePreviousScreenshot" xml:space="preserve"><value>Προηγούμενο στιγμιότυπο</value></data>
+  <data name="PluginStoreNextScreenshot" xml:space="preserve"><value>Επόμενο στιγμιότυπο</value></data>
+  <data name="PluginStoreShowScreenshot" xml:space="preserve"><value>Εμφάνιση στιγμιότυπου {0}: {1}</value></data>
+  <data name="PluginStoreInstalledVersion" xml:space="preserve"><value>Εγκατεστημένη έκδοση</value></data>
+  <data name="PluginStoreLicence" xml:space="preserve"><value>Άδεια χρήσης</value></data>
+  <data name="PluginStorePriceModel" xml:space="preserve"><value>Τιμή</value></data>
+  <data name="PluginStorePriceUnknown" xml:space="preserve"><value>Δεν αναφέρεται</value></data>
+  <data name="PluginStoreFreeTermsHint" xml:space="preserve"><value>Δωρεάν προς το παρόν· μπορεί να γίνει επί πληρωμή αργότερα. Επιβεβαιώνετε τους όρους των δωρεάν προσθέτων κατά την εγκατάστασή του.</value></data>
+  <data name="PluginStoreTrialHint" xml:space="preserve"><value>Σε αυτόν τον διακομιστή μπορεί να ξεκινήσει δοκιμαστική περίοδος {0, plural, one {# ημέρας} other {# ημερών}}.</value></data>
+  <data name="PluginStoreRequirements" xml:space="preserve"><value>Απαιτήσεις και συμβατότητα</value></data>
+  <data name="PluginStoreFitsThisComputer" xml:space="preserve"><value>Ταιριάζει σε αυτόν τον υπολογιστή (λειτουργικό σύστημα, επεξεργαστής και υλικό όπως δηλώνονται).</value></data>
+  <data name="PluginStoreRequiresOs" xml:space="preserve"><value>Λειτουργικό σύστημα: {0}</value></data>
+  <data name="PluginStoreRequiresArchitecture" xml:space="preserve"><value>Αρχιτεκτονική επεξεργαστή: {0}</value></data>
+  <data name="PluginStoreRequiresWindowsBuild" xml:space="preserve"><value>Build {0} των Windows ή νεότερο</value></data>
+  <data name="PluginStoreRequiresHardware" xml:space="preserve"><value>Υλικό: {0} ({1})</value></data>
+  <data name="PluginStoreAnyVendor" xml:space="preserve"><value>οποιοσδήποτε κατασκευαστής</value></data>
+  <data name="PluginStorePluginApi" xml:space="preserve"><value>API προσθέτων {0}</value></data>
+  <data name="PluginStorePermissions" xml:space="preserve"><value>Δικαιώματα</value></data>
+  <data name="PluginStorePermissionsHint" xml:space="preserve"><value>Τι ζητά το πρόσθετο. Παραχωρείτε ή αρνείστε κάθε δικαίωμα όταν εγκρίνετε το πρόσθετο.</value></data>
+  <data name="PluginStoreNoPermissions" xml:space="preserve"><value>Ο κατάλογος δεν αναφέρει δικαιώματα για αυτό το πρόσθετο.</value></data>
+  <data name="PluginsJumpLabel" xml:space="preserve"><value>Τμήματα αυτής της σελίδας</value></data>
+  <data name="PluginsGroupBrowse" xml:space="preserve"><value>Περιήγηση</value></data>
+  <data name="PluginsGroupInstalled" xml:space="preserve"><value>Εγκατεστημένα</value></data>
+  <data name="PluginsGroupAdvanced" xml:space="preserve"><value>Ρυθμίσεις και σύνθετες επιλογές</value></data>
+  <data name="PluginCatalogSourceTitle" xml:space="preserve"><value>Πηγή καταλόγου</value></data>
+  <data name="PluginStoreFavorites" xml:space="preserve"><value>Αγαπημένα</value></data>
+  <data name="PluginStoreFavorite" xml:space="preserve"><value>Προσθήκη του {0} στα αγαπημένα σας</value></data>
+  <data name="PluginStoreUnfavorite" xml:space="preserve"><value>Αφαίρεση του {0} από τα αγαπημένα σας</value></data>
+  <data name="PluginStoreFavoriteShort" xml:space="preserve"><value>Προσθήκη στα αγαπημένα</value></data>
+  <data name="PluginStoreUnfavoriteShort" xml:space="preserve"><value>Αφαίρεση από τα αγαπημένα</value></data>
+  <data name="PluginStoreFavoritesSynced" xml:space="preserve"><value>Τα αγαπημένα σας σας ακολουθούν μέσω του συνδεδεμένου λογαριασμού ContextIndex Cloud· αποστέλλονται μόνο τα αναγνωριστικά των προσθέτων.</value></data>
+  <data name="PluginStoreFavoritesCloudUnavailable" xml:space="preserve"><value>Τα αγαπημένα σας παραμένουν σε αυτόν τον διακομιστή: το ContextIndex Cloud δεν διατηρεί ακόμη αγαπημένα.</value></data>
+  <data name="PluginStoreFavoritesOtherAccount" xml:space="preserve"><value>Τα αγαπημένα σας παραμένουν σε αυτόν τον διακομιστή: ο συνδεδεμένος λογαριασμός ContextIndex Cloud ανήκει σε άλλον χρήστη.</value></data>
+  <data name="PluginStoreManageInstalled" xml:space="preserve"><value>Εγκατεστημένα πρόσθετα</value></data>
+  <data name="PluginStoreOpen" xml:space="preserve"><value>Άνοιγμα του καταστήματος προσθέτων</value></data>
+  <data name="NavPluginStore" xml:space="preserve"><value>Κατάστημα προσθέτων</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Ο κατάλογος προσθέτων ορίζεται από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog): μόνο για ανάγνωση εδώ. Αλλάξτε τον εκεί και επανεκκινήστε το ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>Το ContextIndex εκτελείται στο επίσημο κοντέινερ: η διεύθυνση του καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog:Url) και δεν μπορεί να αλλάξει εδώ. Μπορείτε ακόμη να ενεργοποιείτε ή να απενεργοποιείτε τον κατάλογο.</value></data>
 </root>

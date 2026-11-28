@@ -1,0 +1,416 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Infrastructure.Plugins
+@inject ContextIndexOptions ProductOptions
+@inject IJSRuntime JS
+@inject IServiceProvider Services
+
+@* Administration → Plugin store (/admin/plugins/store): the browse view. One browse view over both sources, merged by plugin id: the signed plugin catalog
+   (PluginCatalogService; opt-in under Catalog source) and the ContextIndex Cloud store (only while commerce is on; its state comes from the
+   cloud section, which also runs the purchase, trial, free licence and download dialogs). Search, category, price and compatibility filters,
+   cards nine at a time, a detail view per plugin. The store needs an internet connection on the SERVER (not on the administrator's computer):
+   an unreachable catalog or cloud shows that notice with the reason and Retry. The area always renders: with plugin loading off, the
+   catalog not set up or nothing published, it says why and what to do. Logos and screenshots are verified images loaded by the server
+   (PluginCatalogImages). Favourites (★) per user (PluginStoreFavoritesService; synced with the linked ContextIndex Cloud account when the
+   cloud offers it). A catalog that is on but was never loaded is loaded on the first visit. Id "plugin-catalog": the links of the dark-mode,
+   NPU and acceleration offers land here (?plugin=<id> filters). *@
+<Section Flush="true" Id="plugin-catalog" data-testid="plugin-store" data-ui-id="admin.plugins.store.listing">
+    <TitleContent>@L["PluginStoreGridLabel"] <Badge>@listings.Count</Badge></TitleContent>
+    <Actions>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RetryAsync" Disabled="@(busy || !CanRefresh)"
+                data-testid="plugin-store-refresh" data-ui-id="admin.plugins.store.refresh">@L["PluginCatalogRefresh"]</Button>
+    </Actions>
+    <ChildContent>
+        <div class="ci-section-inset ci-stack">
+            @if (!PluginsEnabled)
+            {
+                <Callout Tone="Tone.Info" Icon="@Icons.Plug" data-testid="plugin-store-plugins-off" data-ui-id="admin.plugins.store.plugins-off">
+                    <strong>@L["PluginStorePluginsOffTitle"]</strong>
+                    <span>@L["PluginStorePluginsOffText"]</span>
+                    <CodeBlock Code="ContextIndex__Plugins__Enabled=true" Language="env" Title="@L["PluginEnvironmentVariable"]" />
+                </Callout>
+            }
+            @if (Offline)
+            {
+                <Callout Tone="Tone.Warning" Icon="@Icons.Globe" Live="true" data-testid="plugin-store-offline" data-ui-id="admin.plugins.store.offline">
+                    <ChildContent>
+                        <strong>@L["PluginStoreOfflineTitle"]</strong>
+                        <span>@L["PluginStoreOfflineText"]</span>
+                        <ul class="ci-m0 ci-small" data-testid="plugin-store-offline-reasons">
+                            @if (catalog is { Enabled: true, ErrorKind: "unreachable" } failed)
+                            {
+                                <li data-source="catalog" data-reason="@failed.ErrorReason">
+                                    @L["PluginStoreOfflineCatalog", Host(failed.Url), ReasonText(failed.ErrorReason)]
+                                    <span class="ci-xs ci-muted ci-break">@failed.Error</span>
+                                </li>
+                            }
+                            @if (Cloud is { Offline: true } cloudState)
+                            {
+                                <li data-source="cloud">
+                                    @L["PluginStoreOfflineCloud"]
+                                    <span class="ci-xs ci-muted ci-break">@(cloudState.OfflineReason ?? cloudState.Store?.Error)</span>
+                                </li>
+                            }
+                        </ul>
+                    </ChildContent>
+                    <Actions>
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RetryAsync" Disabled="busy" Loading="busy"
+                                data-testid="plugin-store-retry" data-ui-id="admin.plugins.store.offline.retry">@L["PluginStoreRetry"]</Button>
+                    </Actions>
+                </Callout>
+            }
+            @if (Highlight is { Length: > 0 } wanted)
+            {
+                <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-catalog-filter" data-plugin="@wanted" data-ui-id="admin.plugins.catalog.filter">
+                    <ChildContent>
+                        @if (Shown.Count > 0)
+                        {
+                            <span>@L["PluginCatalogFiltered", Shown[0].Name]</span>
+                        }
+                        else
+                        {
+                            <span data-testid="plugin-catalog-filter-missing">@L[catalog?.Enabled == true || Cloud?.Store is not null ? "PluginCatalogNotListed" : "PluginCatalogOffFor", wanted]</span>
+                        }
+                    </ChildContent>
+                    <Actions>
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="ShowAll" data-testid="plugin-catalog-show-all"
+                                data-ui-id="admin.plugins.catalog.filter.show-all">@L["PluginCatalogShowAll"]</Button>
+                    </Actions>
+                </Callout>
+            }
+            @if (loading && listings.Count == 0)
+            {
+                <Skeleton Lines="4" />
+            }
+            else if (listings.Count == 0)
+            {
+                <EmptyState Icon="@Icons.Plug" Title="@L["PluginStoreEmpty_" + EmptyReason]" Description="@EmptyText" data-testid="plugin-store-empty" data-reason="@EmptyReason"
+                            data-ui-id="admin.plugins.store.empty">
+                    <Actions>
+                        @if (EmptyReason is "catalog-off")
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Href="admin/plugins#plugin-catalog-source" Icon="@Icons.Sliders" OnClick="GoToSource"
+                                    data-testid="plugin-store-open-source" data-ui-id="admin.plugins.store.empty.source">@L["PluginStoreOpenSource"]</Button>
+                        }
+                        else if (EmptyReason is "not-loaded" or "catalog-error")
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Refresh" OnClick="RetryAsync" Disabled="busy"
+                                    data-testid="plugin-store-load" data-ui-id="admin.plugins.store.empty.load">@L["PluginCatalogRefresh"]</Button>
+                        }
+                    </Actions>
+                </EmptyState>
+            }
+            else
+            {
+                <PluginStoreGrid @key="@(Highlight ?? "")" Listings="Shown" Logos="logos" OnOpen="OpenAsync" OnVisibleChanged="LoadLogosAsync" Favorites="favorites"
+                                 OnToggleFavorite="ToggleFavoriteAsync" FavoritesHint="@FavoritesHint" />
+            }
+        </div>
+    </ChildContent>
+</Section>
+
+<PluginStoreDetail @bind-Open="detailOpen" Listing="detail" Logo="@(detail is null ? null : logos.GetValueOrDefault(detail.Id))" Screenshots="screenshots" Theme="@theme"
+                   CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
+                   OnInstall="OpenInstall" OnIncompatible="ShowIncompatible" OnCloud="CloudAsync" />
+
+<Dialog @bind-Open="installOpen" Title="@L["PluginCatalogInstallTitle", installing?.Entry.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-catalog-install-dialog">
+    <ChildContent>
+        @if (installing is { } item)
+        {
+            <div class="ci-stack" data-ui-id="admin.plugins.catalog.install.dialog">
+                <p class="ci-m0 ci-small">@L["PluginCatalogInstallText", item.Entry.Name, item.Entry.Version, item.Entry.Publisher ?? ""]</p>
+                @if (item.Entry.SizeBytes is { } size)
+                {
+                    <p class="ci-m0 ci-xs ci-muted">@L["PluginCatalogInstallSize", Ui.Bytes(size)]</p>
+                }
+                @if (item.Entry.FreeTermsRequired)
+                {
+                    <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info" data-testid="free-plugin-terms">@L["FreePluginTermsText"]</Callout>
+                    <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="free-plugin-terms-accept"
+                              data-ui-id="admin.plugins.catalog.install.accept-free-terms" />
+                    @if (ErrorFor("acceptFreeTerms") is { } termsError) { <p class="ci-error ci-small">@termsError</p> }
+                }
+                @if (ErrorFor("pluginId") is { } installError) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-catalog-install-error">@installError</Callout> }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.plugins.catalog.install.cancel">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(installing?.Entry.FreeTermsRequired == true && !termsAccepted)"
+                OnClick="InstallAsync" data-testid="plugin-catalog-install-confirm" data-ui-id="admin.plugins.catalog.install.confirm">@L["PluginCatalogInstallButton"]</Button>
+    </Footer>
+</Dialog>
+
+<PluginIncompatibleDialog @bind-Open="incompatibleOpen" PluginName="@detail?.Name" Compatibility="incompatibleVerdict" />
+
+@code {
+    /// <summary>Plugin loading is on (ContextIndex:Plugins:Enabled); off: the store still renders and says how to switch it on.</summary>
+    [Parameter] public bool PluginsEnabled { get; set; } = true;
+    /// <summary>Only this plugin is shown (?plugin=&lt;id&gt;, from the dark-mode, NPU and acceleration offers; cleared by "Show all").</summary>
+    [Parameter] public string? Highlight { get; set; }
+    [Parameter] public EventCallback<string?> HighlightChanged { get; set; }
+    /// <summary>The ContextIndex Cloud store as the cloud section knows it (null: commerce off or not loaded yet).</summary>
+    [Parameter] public PluginStoreCloudState? Cloud { get; set; }
+    /// <summary>Raised after a plugin was installed from the catalog (the page reloads its plugin list).</summary>
+    [Parameter] public EventCallback OnInstalled { get; set; }
+    /// <summary>A cloud store action (the page hands it to the cloud section).</summary>
+    [Parameter] public EventCallback<PluginStoreCloudRequest> OnCloudAction { get; set; }
+    /// <summary>After Retry refreshed the catalog: the page asks the cloud section to check the cloud again and the catalog source to show the result.</summary>
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    private PluginCatalogDocument? catalog;
+    private IReadOnlyList<PluginCatalogItem> items = [];
+    private IReadOnlyList<PluginStoreListing> listings = [];
+    private CloudStoreItemsKey cloudKey = new(null);
+    private readonly Dictionary<string, string> logos = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<int, string> screenshots = [];
+    private bool loading = true, busy, detailOpen, installOpen, termsAccepted, incompatibleOpen, emptyCounted;
+    private PluginStoreListing? detail;
+    private PluginCatalogItem? installing;
+    private PluginCompatibilityInfo? incompatibleVerdict;
+    private string? theme;
+    private IReadOnlySet<string> favorites = new HashSet<string>(StringComparer.Ordinal);
+    private string favoritesSync = PluginFavoritesSyncStates.Local;
+    private bool autoRefreshed;
+
+    /// <summary>Where the favourites are kept: shown only while the installation is linked (synced, or why they stay on this server).</summary>
+    private string? FavoritesHint => favoritesSync switch
+    {
+        PluginFavoritesSyncStates.Synced => L["PluginStoreFavoritesSynced"].Value,
+        PluginFavoritesSyncStates.Unavailable when Cloud?.Linked == true => L["PluginStoreFavoritesCloudUnavailable"].Value,
+        PluginFavoritesSyncStates.OtherAccount => L["PluginStoreFavoritesOtherAccount"].Value,
+        _ => null,
+    };
+
+    private sealed record CloudStoreItemsKey(object? Store);
+
+    private bool CanRefresh => catalog?.Enabled == true || Cloud is not null;
+
+    /// <summary>The catalog or the cloud could not be reached from this server.</summary>
+    private bool Offline => catalog is { Enabled: true, ErrorKind: "unreachable" } || Cloud is { Offline: true };
+
+    /// <summary>The listings shown: every listing, or the highlighted plugin's.</summary>
+    private IReadOnlyList<PluginStoreListing> Shown => Highlight is { Length: > 0 } id
+        ? listings.Where(l => string.Equals(l.Id, id, StringComparison.OrdinalIgnoreCase)).ToList()
+        : listings;
+
+    /// <summary>Why nothing is listed: catalog-off, not-loaded, catalog-error, offline or nothing-published.</summary>
+    private string EmptyReason =>
+        catalog is not { Enabled: true } && Cloud?.Store is null ? "catalog-off"
+        : Offline ? "offline"
+        : catalog is { Enabled: true, Error: not null } ? "catalog-error"
+        : catalog is { Enabled: true, FetchedAt: null } ? "not-loaded"
+        : "nothing-published";
+
+    private string EmptyText => EmptyReason switch
+    {
+        "catalog-error" => L["PluginStoreEmptyText_catalog-error", catalog?.Error ?? ""],
+        _ => L["PluginStoreEmptyText_" + EmptyReason],
+    };
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    /// <summary>A link that names a plugin (PluginStoreLinks.For: the Dark Mode dialog, the NPU hints) opens its details once.</summary>
+    private bool linkOpened;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (linkOpened || loading || Highlight is not { Length: > 0 } || Shown is not [var linked]) return;
+        linkOpened = true;
+        CountFeature("plugin-store.link.opened");
+        await OpenAsync(linked);
+        StateHasChanged();
+    }
+
+    protected override void OnParametersSet()
+    {
+        // The cloud section reloaded its store: merge again.
+        if (!ReferenceEquals(cloudKey.Store, Cloud?.Store))
+        {
+            cloudKey = new CloudStoreItemsKey(Cloud?.Store);
+            Merge();
+        }
+    }
+
+    /// <summary>Loads the catalog again (after its settings changed, a refresh or an install).</summary>
+    public async Task ReloadAsync()
+    {
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        await TryAsync(async () =>
+        {
+            catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().GetAsync(scope, ct));
+            // Switched on but never loaded (saved through the API or before the store loaded it): load it now, once, so the plugins appear.
+            if (catalog is { Enabled: true, FetchedAt: null, Url: not null } && !autoRefreshed)
+            {
+                autoRefreshed = true;
+                catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().RefreshAsync(scope, ct));
+            }
+            items = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().ListAsync(scope, ct));
+        });
+        await TryAsync(async () =>
+        {
+            var view = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginStoreFavoritesService>().GetAsync(scope, ct));
+            Apply(view);
+        });
+        loading = false;
+        Merge();
+    }
+
+    private void Apply(PluginFavoritesView view)
+    {
+        favorites = view.PluginIds.ToHashSet(StringComparer.Ordinal);
+        favoritesSync = view.Sync;
+    }
+
+    private async Task ToggleFavoriteAsync(PluginStoreListing listing)
+    {
+        var favorite = !favorites.Contains(listing.Id);
+        // Shown at once; the server's answer (merged with the cloud account when linked) replaces it.
+        favorites = new HashSet<string>(favorites.Where(id => id != listing.Id).Concat(favorite ? [listing.Id] : []), StringComparer.Ordinal);
+        await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginStoreFavoritesService>().SetAsync(scope, listing.Id, favorite, ct))));
+    }
+
+    private void Merge()
+    {
+        listings = PluginStoreListings.Merge(catalog?.Enabled == true ? items : [], ProductOptions.Commerce.Enabled ? Cloud?.Store?.Plugins : null);
+        if (detail is { } open) detail = listings.FirstOrDefault(l => l.Id == open.Id) ?? open;
+        if (!loading && listings.Count == 0 && !emptyCounted)
+        {
+            emptyCounted = true;
+            CountFeature("plugin-store.empty." + EmptyReason);
+        }
+        if (!PluginsEnabled && !loading && !emptyCounted)
+        {
+            emptyCounted = true;
+            CountFeature("plugin-store.empty.plugins-off");
+        }
+    }
+
+    /// <summary>The hosts the images of a listing may be loaded from: the catalog's and the package's, or the cloud's.</summary>
+    private IReadOnlySet<string> HostsOf(PluginStoreListing listing) => listing.ImagesFromCloud
+        ? new HashSet<string>(listing.Cloud?.ImageHost is { } host ? [host] : [], StringComparer.OrdinalIgnoreCase)
+        : PluginCatalogImages.AllowedHosts(catalog?.Url, listing.Catalog?.Entry.Download);
+
+    private async Task LoadLogosAsync(IReadOnlyList<PluginStoreListing> visible)
+    {
+        var images = Services.GetService<PluginCatalogImages>();
+        if (images is null) return;
+        foreach (var listing in visible.Where(l => l.Logo is not null && !logos.ContainsKey(l.Id)))
+        {
+            if (await images.LoadAsync(listing.Logo!, HostsOf(listing), logo: true, Aborted) is { } uri)
+            {
+                logos[listing.Id] = uri;
+            }
+        }
+    }
+
+    private async Task OpenAsync(PluginStoreListing listing)
+    {
+        detail = listing;
+        screenshots = [];
+        detailOpen = true;
+        try { theme = await JS.InvokeAsync<string?>("ci.theme.get"); }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or TaskCanceledException) { theme = null; }
+        theme ??= "light";
+        // The screenshots arrive one by one (each verified by the server); the dialog is open meanwhile.
+        _ = LoadScreenshotsAsync(listing, theme);
+    }
+
+    private async Task LoadScreenshotsAsync(PluginStoreListing listing, string? forTheme)
+    {
+        var images = Services.GetService<PluginCatalogImages>();
+        if (images is null) return;
+        var hosts = HostsOf(listing);
+        try
+        {
+            foreach (var (index, image) in listing.ScreenshotsFor(forTheme))
+            {
+                if (detail?.Id != listing.Id || !detailOpen) return;
+                if (await images.LoadAsync(image, hosts, logo: false, Aborted) is { } uri)
+                {
+                    await InvokeAsync(() =>
+                    {
+                        if (detail?.Id == listing.Id) screenshots = new Dictionary<int, string>(screenshots) { [index] = uri };
+                        StateHasChanged();
+                    });
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private async Task ShowAll()
+    {
+        Highlight = null;
+        await HighlightChanged.InvokeAsync(null);
+    }
+
+    private void GoToSource() => CountFeature("plugin-store.source.opened");
+
+    private async Task RetryAsync()
+    {
+        busy = true;
+        CountFeature("plugin-store.retry");
+        if (catalog?.Enabled == true)
+            await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().RefreshAsync(scope, ct)));
+        await OnRetry.InvokeAsync();
+        await LoadAsync();
+        busy = false;
+    }
+
+    private void OpenInstall(PluginCatalogItem item)
+    {
+        FieldErrors.Clear();
+        installing = item;
+        termsAccepted = false;
+        detailOpen = false;
+        installOpen = true;
+    }
+
+    private void ShowIncompatible(PluginCompatibilityInfo verdict)
+    {
+        incompatibleVerdict = verdict;
+        detailOpen = false;
+        incompatibleOpen = true;
+    }
+
+    private async Task CloudAsync(PluginStoreCloudRequest request)
+    {
+        detailOpen = false;
+        await OnCloudAction.InvokeAsync(request);
+    }
+
+    private async Task InstallAsync()
+    {
+        if (installing is not { } item) return;
+        busy = true;
+        FieldErrors.Clear();
+        var request = new PluginCatalogInstallRequest(item.Entry.FreeTermsRequired && termsAccepted, item.Entry.FreeTermsRequired && termsAccepted ? FreePluginTerms.Version : null);
+        PluginInstallResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().InstallAsync(scope, item.Entry.Id, request, ct))))
+        {
+            installOpen = false;
+            Toast.Success(result?.Message ?? L["PluginCatalogInstalledToast", item.Entry.Name, item.Entry.Version]);
+            await LoadAsync();
+            await OnInstalled.InvokeAsync();
+        }
+        busy = false;
+    }
+
+    private static string Host(string? url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : url ?? "";
+
+    private string ReasonText(string? reason) =>
+        reason is { } code && code.StartsWith(StoreConnectivity.HttpPrefix, StringComparison.Ordinal)
+            ? L["PluginStoreReason_http", code[StoreConnectivity.HttpPrefix.Length..]]
+            : L["PluginStoreReason_" + (reason ?? StoreConnectivity.Network)];
+}
