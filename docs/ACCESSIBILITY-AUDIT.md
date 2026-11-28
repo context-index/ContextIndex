@@ -68,7 +68,7 @@ moderate or minor on any page.
 | `nested-interactive` | serious | 4.1.2 | 2 / 30 | 0 / 0 | fixed (F-05) |
 | `color-contrast` (CPU core tiles) | serious | 1.4.3 | 2 / 33 | 0 / 0 | fixed (F-06) |
 | `link-in-text-block` | serious | 1.4.1 | 12 / 13 | 0 / 0 | fixed (F-07) |
-| `aria-prohibited-attr` (toast region) | serious | 4.1.2 | 120 / 120 | 124 / 124 | open, baseline (A11Y-01) |
+| `aria-prohibited-attr` (toast region) | serious | 4.1.2 | 120 / 120 | 124 / 124 at the audit; 0 after the merge | fixed at the merge (A11Y-01), baseline entry removed |
 | `color-contrast` (wordmark "Index") | serious | 1.4.3 | 120 / 120 | 124 / 124 | accepted, logo exception (A11Y-02) |
 | **Total** | | | **264 / 328** (8 critical) | **248 / 248** (0 critical), all in the baseline | |
 
@@ -83,7 +83,7 @@ that makes a task hard; moderate / minor: an advisory or a small barrier).
 
 | ID | Page(s) | WCAG criterion | Severity | State | File |
 |---|---|---|---|---|---|
-| A11Y-01 | every signed-in page | 4.1.2 Name, Role, Value | serious (axe); low impact: the toasts inside are announced | **open** (busy file) | `src/ContextIndex.Web/Components/UI/ToastHost.razor` |
+| A11Y-01 | every signed-in page | 4.1.2 Name, Role, Value | serious (axe); low impact: the toasts inside are announced | fixed (at the merge: `role="region"`) | `src/ContextIndex.Web/Components/UI/ToastHost.razor` |
 | A11Y-02 | every signed-in page (sidebar) | 1.4.3 Contrast (Minimum) | n/a: logotype exception | accepted | `src/ContextIndex.Web/Components/UI/BrandWordmark.razor`, brand tokens |
 | F-03 | `/monitoring/api`, `/monitoring/mcp`, `/reports` | 1.3.1 Info and Relationships | critical | fixed | `src/ContextIndex.Web/Components/Shared/BarList.razor` (+ `.razor.css`) |
 | F-04 | `/admin/ai-models` | 4.1.2 Name, Role, Value | critical | fixed | `src/ContextIndex.Web/Components/Shared/Chat/GpuAccelerationStatus.razor` |
@@ -120,7 +120,6 @@ that makes a task hard; moderate / minor: an advisory or a small barrier).
 
 | ID | Why it is open | Planned fix |
 |---|---|---|
-| A11Y-01 | `ToastHost.razor` is changed in another open branch right now (busy file). | `role="region"` on `.ci-toast-region` (a named landmark) or drop its `aria-label`; then remove the baseline entry. |
 | F-10 | Needs people and assistive technology. | NVDA + Firefox, JAWS + Chrome, VoiceOver + Safari (macOS, iOS), TalkBack + Chrome before the first public release; Arabic with NVDA. |
 | F-11 | Needs other fixtures. | A first-run fixture for setup, a user with an authenticator for the second step, a reset token, and a test plugin page. |
 | F-12 | The theme lives in the premium repository. | Run `AccessibilityTests` with the Dark Mode plugin installed; check its tokens with the same contrast rules. |
@@ -130,7 +129,7 @@ that makes a task hard; moderate / minor: an advisory or a small barrier).
 
 A: checked automatically in the browser (`AccessibilityTests`); R: reviewed through the shared shell and components (the same AppShell,
 TopBar, SideNav, Dialog, Drawer, Menu and form components on every page) without a page-specific browser check. "0 new" means no serious or
-critical axe violation outside the baseline; "A11Y-01, A11Y-02" are the two baseline entries.
+critical axe violation outside the baseline; "A11Y-01, A11Y-02" were the two baseline entries at the audit (A11Y-01 was fixed when the branch was merged: `role="region"` on the toast region, its baseline entry removed).
 
 Checks that hold for every page (shared shell, reviewed and tested on the representative pages):
 
@@ -265,7 +264,7 @@ These files were on the busy list of this ticket. Their findings are recorded he
 
 | File | Finding |
 |---|---|
-| `src/ContextIndex.Web/Components/UI/ToastHost.razor` | A11Y-01: `aria-label` on a `<div>` without a role. |
+| `src/ContextIndex.Web/Components/UI/ToastHost.razor` | A11Y-01: `aria-label` on a `<div>` without a role (fixed at the merge with `role="region"`). |
 | `src/ContextIndex.Web/Resources/SharedResource*.resx` | No new UI strings were added, so no fix depended on them. A future fix of F-13 or a better disclosure label for the observability groups ("Show the parts") needs a new key. |
 | `src/ContextIndex.Web/wwwroot/css/base.css` | `a { text-decoration: none }` is where links lose their underline; the in-text underline (F-07) is added in `utilities.css` instead. |
 | `src/ContextIndex.Web/Components/Pages/Admin/PluginsPage.razor` and the plugin sections | Only affected through shared components (F-07, F-09); no page-specific finding. |

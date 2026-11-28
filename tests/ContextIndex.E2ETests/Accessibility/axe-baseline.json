@@ -2,13 +2,6 @@
   "$comment": "Reviewed baseline of known serious or critical axe-core violations (AccessibilityTests, docs/ACCESSIBILITY-AUDIT.md). Each entry names the axe rule, the page (route template of AccessibilityTests, or * for every page), optionally the language (en, ar or *) and a part of the element's axe target selector, with the reason it is accepted for now and the planned fix. Remove an entry in the change that fixes it.",
   "entries": [
     {
-      "rule": "aria-prohibited-attr",
-      "page": "*",
-      "target": ".ci-toast-region",
-      "reason": "The toast region (Components/UI/ToastHost.razor) is a <div> with aria-label but no role: ARIA does not allow a name on a generic element, so screen readers ignore it. The toasts themselves are announced (role=status and role=alert inside). ToastHost.razor is being changed in another open branch, so it is not edited here (audit finding A11Y-01).",
-      "fix": "Give the region role=\"region\" (a named landmark) or drop the aria-label in ToastHost.razor once that branch is merged."
-    },
-    {
       "rule": "color-contrast",
       "page": "*",
       "target": ".ci-wordmark-accent",

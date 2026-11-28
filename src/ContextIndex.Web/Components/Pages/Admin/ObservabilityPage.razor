@@ -8,9 +8,9 @@
 
 <BrandedPageTitle>@L["NavObservability"]</BrandedPageTitle>
 
-<div class="ci-page">
-    <PageHeader Title="@L["NavObservability"]" Subtitle="@L["ObsSubtitle"]">
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.FileText" Href="/admin/logs" data-testid="obs-open-logs">@L["ObsOpenLogs"]</Button>
+<div class="ci-page" data-ui-id="admin.observability">
+    <PageHeader Title="@L["NavObservability"]" Subtitle="@L["ObsSubtitle"]" data-ui-id="admin.observability.header">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.FileText" Href="/admin/logs" data-testid="obs-open-logs" data-ui-id="admin.observability.header.open-logs">@L["ObsOpenLogs"]</Button>
     </PageHeader>
 
     @if (edit is null || view is null)
@@ -27,7 +27,7 @@
     else
     {
         <div class="ci-grid-2" data-testid="obs-status">
-            <Section Title="@L["ObsExportStatus"]">
+            <Section Title="@L["ObsExportStatus"]" data-ui-id="admin.observability.export-status">
                 <div class="ci-stack ci-stack-sm">
                     @if (view.Export.Active)
                     {
@@ -59,7 +59,7 @@
                     <p class="ci-help ci-m0">@(view.SavedInDashboard ? L["ObsSavedInDashboard"] : L["ObsFromConfiguration"])</p>
                 </div>
             </Section>
-            <Section Title="@L["ObsLogStoreStatus"]">
+            <Section Title="@L["ObsLogStoreStatus"]" data-ui-id="admin.observability.log-store-status">
                 <div class="ci-stack ci-stack-sm" data-testid="obs-log-status">
                     <StatusChip Kind="@LogStateKind" Label="@LogStateText" />
                     <dl class="obs-facts">
@@ -90,7 +90,7 @@
         <form class="ci-stack" novalidate @onsubmit="SaveAsync" @onsubmit:preventDefault data-testid="obs-form">
             <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
 
-            <Section Title="@L["ObsExportTitle"]" Description="@L["ObsExportHint"]" ErrorCount="@ErrorCountFor("Endpoint", "Protocol", "Headers", "ExportIntervalSeconds")">
+            <Section Title="@L["ObsExportTitle"]" Description="@L["ObsExportHint"]" data-ui-id="admin.observability.export" ErrorCount="@ErrorCountFor("Endpoint", "Protocol", "Headers", "ExportIntervalSeconds")">
                 <div class="ci-stack">
                     <Checkbox Switch="true" Label="@L["ObsExportEnabled"]" Description="@L["ObsExportEnabledHint"]" @bind-Value="edit.ExportEnabled" Id="obs-export-enabled" />
                     <div class="ci-form-grid" style="--ci-min:260px">
@@ -130,7 +130,7 @@
                         }
                     </div>
                     <div class="ci-cluster">
-                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Send" OnClick="TestAsync" Loading="testing" data-testid="obs-test">@L["ObsTestConnection"]</Button>
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Send" OnClick="TestAsync" Loading="testing" data-testid="obs-test" data-ui-id="admin.observability.export.test">@L["ObsTestConnection"]</Button>
                         <span class="ci-help">@L["ObsTestHint"]</span>
                     </div>
                     @if (testResult is { } test)
@@ -151,10 +151,10 @@
                 </div>
             </Section>
 
-            <Section Title="@L["ObsMetricsTitle"]" Description="@L["ObsMetricsHint"]">
+            <Section Title="@L["ObsMetricsTitle"]" Description="@L["ObsMetricsHint"]" data-ui-id="admin.observability.metrics">
                 <div class="ci-stack">
                     <Checkbox Switch="true" Label="@L["ObsMetricsEnabled"]" @bind-Value="edit.MetricsEnabled" Id="obs-metrics-enabled" />
-                    <div class="obs-groups" data-testid="obs-metric-groups">
+                    <div class="obs-groups" data-testid="obs-metric-groups" data-ui-id="admin.observability.metrics.groups">
                         @foreach (var group in TelemetryCatalog.Groups)
                         {
                             var groupOn = group.Sets.All(s => SetOn(s));
@@ -186,14 +186,14 @@
             </Section>
 
             <div class="ci-grid-2">
-                <Section Title="@L["ObsTracesTitle"]" Description="@L["ObsTracesHint"]" ErrorCount="@ErrorCountFor("TraceSampleRatio")">
+                <Section Title="@L["ObsTracesTitle"]" Description="@L["ObsTracesHint"]" data-ui-id="admin.observability.traces" ErrorCount="@ErrorCountFor("TraceSampleRatio")">
                     <div class="ci-stack">
                         <Checkbox Switch="true" Label="@L["ObsTracesEnabled"]" @bind-Value="edit.TracesEnabled" Id="obs-traces-enabled" />
                         <NumberField TValue="int" Label="@L["ObsSampleRatio"]" Value="SamplePercent" ValueChanged="@(v => edit.TraceSampleRatio = Math.Clamp(v, 1, 100) / 100.0)" Min="1" Max="100" Suffix="%"
                                      Id="obs-sample-ratio" HelperText="@L["ObsSampleRatioHint"]" Error="@ErrorFor("TraceSampleRatio")" Disabled="!edit.TracesEnabled" />
                     </div>
                 </Section>
-                <Section Title="@L["ObsOtlpLogsTitle"]" Description="@L["ObsOtlpLogsHint"]">
+                <Section Title="@L["ObsOtlpLogsTitle"]" Description="@L["ObsOtlpLogsHint"]" data-ui-id="admin.observability.otlp-logs">
                     <div class="ci-stack">
                         <Checkbox Switch="true" Label="@L["ObsOtlpLogsEnabled"]" @bind-Value="edit.LogsEnabled" Id="obs-logs-enabled" />
                         <Select TValue="string" Label="@L["ObsMinimumLevel"]" @bind-Value="edit.LogMinimumLevel" Id="obs-logs-level" Disabled="!edit.LogsEnabled" HelperText="@L["ObsMinimumLevelHint"]">
@@ -206,11 +206,11 @@
                 </Section>
             </div>
 
-            <Section Title="@L["ObsPrivacyTitle"]" Description="@L["ObsPrivacyHint"]">
+            <Section Title="@L["ObsPrivacyTitle"]" Description="@L["ObsPrivacyHint"]" data-ui-id="admin.observability.privacy">
                 <Checkbox Switch="true" Label="@L["ObsIncludeUserNames"]" Description="@L["ObsIncludeUserNamesHint"]" @bind-Value="edit.IncludeUserNames" Id="obs-user-names" />
             </Section>
 
-            <Section Title="@L["ObsLogStoreTitle"]" Description="@L["ObsLogStoreHint"]" ErrorCount="@ErrorCountFor(LogKeys)">
+            <Section Title="@L["ObsLogStoreTitle"]" Description="@L["ObsLogStoreHint"]" data-ui-id="admin.observability.log-store" ErrorCount="@ErrorCountFor(LogKeys)">
                 <div class="ci-stack">
                     <Checkbox Switch="true" Label="@L["ObsLogStoreEnabled"]" Description="@L["ObsLogStoreEnabledHint"]" @bind-Value="edit.LocalLogs.Enabled" Id="obs-store-enabled" />
                     <div class="ci-form-grid" style="--ci-min:240px">
@@ -228,7 +228,7 @@
                                      HelperText="@L["ObsDiskWarningHint"]" Error="@ErrorFor("LocalLogs.DiskFreeWarningMb")" />
                     </div>
                     <div class="ci-cluster">
-                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Folder" OnClick="CheckFolderAsync" Loading="checkingFolder" data-testid="obs-check-folder">@L["ObsCheckFolder"]</Button>
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Folder" OnClick="CheckFolderAsync" Loading="checkingFolder" data-testid="obs-check-folder" data-ui-id="admin.observability.log-store.check-folder">@L["ObsCheckFolder"]</Button>
                         @if (folderCheck is { } check)
                         {
                             <StatusChip Kind="@(check.Writable ? StatusKind.Success : StatusKind.Failed)" data-testid="obs-folder-result"
@@ -259,7 +259,7 @@
 
             <div class="ci-savebar" role="region" aria-label="@L["SaveChanges"]">
                 <Button Variant="ButtonVariant.Ghost" OnClick="LoadAsync" Class="ci-push">@L["DiscardChanges"]</Button>
-                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Save" Loading="saving" data-testid="obs-save">@L["Save"]</Button>
+                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Save" Loading="saving" data-testid="obs-save" data-ui-id="admin.observability.save-bar.save">@L["Save"]</Button>
             </div>
         </form>
     }

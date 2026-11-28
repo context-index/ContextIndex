@@ -3,10 +3,10 @@
 @* Where the local runtime computes: GPU (Vulkan) or CPU, the device, offloaded layers, video memory, threads, the self-test and - when the GPU
    is not used as configured - the reason, with "Retry GPU" for remembered failures. Effective once a model is loaded, else the plan for the
    next load. *@
-<div class="ci-stack-sm ci-gpu-status" data-testid="gpu-status" data-backend="@Status.Backend" data-effective="@(Status.Effective ? "true" : "false")">
+<div class="ci-stack-sm ci-gpu-status" data-testid="gpu-status" data-ui-id="admin.ai-models.status.gpu" data-backend="@Status.Backend" data-effective="@(Status.Effective ? "true" : "false")">
     <div class="ci-cluster">
         <StatusChip Kind="@(Status.UsesGpu ? StatusKind.Success : StatusKind.Neutral)" Label="@(Status.UsesGpu ? L["AiGpuBackendGpu"] : L["AiGpuBackendCpu"])"
-                    data-testid="gpu-backend" />
+                    data-testid="gpu-backend" data-ui-id="admin.ai-models.status.gpu.backend" />
         <span class="ci-help">@(Status.Effective ? L["AiGpuEffective"] : L["AiGpuPlanned"])</span>
         @if (!Unsupported)
         {
@@ -14,13 +14,13 @@
                aria-expanded, and aria-controls only while the note is there (an id that is not on the page is an invalid value, WCAG 4.1.2). *@
             <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Info" AriaLabel="@L["AiGpuPlatformInfo"]"
                     Title="@L["AiGpuPlatformInfo"]" aria-expanded="@(showPlatformInfo ? "true" : "false")" aria-controls="@(showPlatformInfo ? platformId : null)"
-                    OnClick="() => showPlatformInfo = !showPlatformInfo" data-testid="gpu-platform-info" />
+                    OnClick="() => showPlatformInfo = !showPlatformInfo" data-testid="gpu-platform-info" data-ui-id="admin.ai-models.status.gpu.platform-info" />
         }
     </div>
     @if (Unsupported && Status.Reason != GpuFallbackReasons.NoBackend)
     {
         @* macOS, ARM64, the container image: shown prominently (the no-backend reason below says the same when it is set). *@
-        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Info" data-testid="gpu-platform-unsupported">@L["AiGpuPlatformUnsupported"]</Callout>
+        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Info" data-testid="gpu-platform-unsupported" data-ui-id="admin.ai-models.status.gpu.platform-unsupported">@L["AiGpuPlatformUnsupported"]</Callout>
     }
     else if (!Unsupported && showPlatformInfo)
     {
@@ -29,14 +29,14 @@
     <dl class="ci-ai-facts">
         @if (Status.DeviceName is { } device)
         {
-            <div class="ci-ai-fact-wide"><dt>@L["AiGpuDeviceLabel"]</dt><dd data-testid="gpu-device">@device@(Status.DeviceKind is { } kind ? $" · {KindLabel(kind)}" : "")</dd></div>
+            <div class="ci-ai-fact-wide"><dt>@L["AiGpuDeviceLabel"]</dt><dd data-testid="gpu-device" data-ui-id="admin.ai-models.status.gpu.device">@device@(Status.DeviceKind is { } kind ? $" · {KindLabel(kind)}" : "")</dd></div>
         }
         @if (Status.UsesGpu)
         {
-            <div><dt>@L["AiGpuLayersLabel"]</dt><dd class="ci-mono" data-testid="gpu-layers">@(Status.TotalLayers > 0 ? L["AiGpuLayersValue", Status.LayersOffloaded, Status.TotalLayers].Value : L["AiGpuLayersAll"].Value)</dd></div>
+            <div><dt>@L["AiGpuLayersLabel"]</dt><dd class="ci-mono" data-testid="gpu-layers" data-ui-id="admin.ai-models.status.gpu.layers">@(Status.TotalLayers > 0 ? L["AiGpuLayersValue", Status.LayersOffloaded, Status.TotalLayers].Value : L["AiGpuLayersAll"].Value)</dd></div>
             <div class="ci-ai-fact-wide">
                 <dt>@L["AiGpuVram"]</dt>
-                <dd class="ci-mono" data-testid="gpu-vram">
+                <dd class="ci-mono" data-testid="gpu-vram" data-ui-id="admin.ai-models.status.gpu.vram">
                     @if (Status.VramUsedBytes is { } used)
                     {
                         @L["AiGpuVramValue", Ui.Bytes(used), Ui.Bytes(Status.VramFreeBytes ?? 0), Ui.Bytes(Status.VramTotalBytes ?? 0)]
@@ -54,16 +54,16 @@
         }
         @if (Status.Threads is { } threads)
         {
-            <div><dt>@L["AiGpuThreads"]</dt><dd class="ci-mono" data-testid="gpu-threads">@threads</dd></div>
+            <div><dt>@L["AiGpuThreads"]</dt><dd class="ci-mono" data-testid="gpu-threads" data-ui-id="admin.ai-models.status.gpu.threads">@threads</dd></div>
         }
         @if (Status.SelfTest is { } test)
         {
-            <div class="ci-ai-fact-wide"><dt>@L["AiGpuSelfTest"]</dt><dd class="ci-mono" data-testid="gpu-selftest">@L["AiGpuSelfTestValue", test.GpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture), test.CpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)]@(test.Model is { } tested ? $" · {tested}" : "")</dd></div>
+            <div class="ci-ai-fact-wide"><dt>@L["AiGpuSelfTest"]</dt><dd class="ci-mono" data-testid="gpu-selftest" data-ui-id="admin.ai-models.status.gpu.self-test">@L["AiGpuSelfTestValue", test.GpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture), test.CpuTokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)]@(test.Model is { } tested ? $" · {tested}" : "")</dd></div>
         }
     </dl>
     @if (Status.Reason is { } reason)
     {
-        <Callout Tone="@(reason == GpuFallbackReasons.Off ? Tone.Neutral : Status.UsesGpu ? Tone.Info : Tone.Warning)" Dense="true" Icon="@Icons.Info" data-testid="gpu-reason" data-reason="@reason">
+        <Callout Tone="@(reason == GpuFallbackReasons.Off ? Tone.Neutral : Status.UsesGpu ? Tone.Info : Tone.Warning)" Dense="true" Icon="@Icons.Info" data-testid="gpu-reason" data-ui-id="admin.ai-models.status.gpu.reason" data-reason="@reason">
             <span>@ReasonText(reason)</span>
             @if (!string.IsNullOrWhiteSpace(Status.ReasonDetail))
             {
@@ -73,11 +73,11 @@
     }
     else if (!Status.Probed && Status.Mode == GpuAccelerationModes.Auto && !Status.Effective)
     {
-        <p class="ci-help ci-m0" data-testid="gpu-not-probed">@L["AiGpuNotProbed"]</p>
+        <p class="ci-help ci-m0" data-testid="gpu-not-probed" data-ui-id="admin.ai-models.status.gpu.not-probed">@L["AiGpuNotProbed"]</p>
     }
     @if (Status.Devices.Count > 0)
     {
-        <details class="ci-gpu-devices" data-testid="gpu-devices">
+        <details class="ci-gpu-devices" data-testid="gpu-devices" data-ui-id="admin.ai-models.status.gpu.devices">
             <summary>@L["AiGpuDevices", Status.Devices.Count]</summary>
             <ul class="ci-m0">
                 @foreach (var gpu in Status.Devices)
@@ -93,7 +93,7 @@
     @if (Status.CanRetry && OnRetry.HasDelegate)
     {
         <div class="ci-cluster">
-            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => OnRetry.InvokeAsync()" Loading="Retrying" data-testid="gpu-retry">@L["AiGpuRetry"]</Button>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="() => OnRetry.InvokeAsync()" Loading="Retrying" data-testid="gpu-retry" data-ui-id="admin.ai-models.status.gpu.retry">@L["AiGpuRetry"]</Button>
         </div>
     }
 </div>
