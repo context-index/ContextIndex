@@ -16,6 +16,7 @@ Jede Änderung und jeder Test wird im [Audit-Protokoll](../../administration/sec
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | Einstellungen für Telemetrie-Export und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben). | Administrator |
 | [`PUT /api/v1/admin/observability`](#put-admin-observability) | Die Einstellungen speichern; sie gelten sofort (auditiert, Header-Werte maskiert). headers: null behält bei, "" entfernt, name=value-Paare ersetzen. | Administrator |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Pro ausgewähltem Signal ein Testsignal an den Endpunkt der übergebenen Einstellungen senden und Erfolg oder Fehler melden (auditiert). | Administrator |
+| [`GET /api/v1/admin/observability/exported-signals`](#get-admin-observability-exported-signals) | Was der Telemetrieexport sendet: der Zustand von Metriken, Traces, Protokollen und des Sicherheitsprotokolls, jede registrierte Metrik nach Gruppe (Name, Meter, Typ, Einheit, exportiert oder nicht) und was nie exportiert wird. | Administrator |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
@@ -218,9 +219,94 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/observability/test"
 ```
 
+## `GET /api/v1/admin/observability/exported-signals` {#get-admin-observability-exported-signals}
+
+Was der Telemetrieexport sendet: der Zustand von Metriken, Traces, Protokollen und des Sicherheitsprotokolls, jede registrierte Metrik nach Gruppe (Name, Meter, Typ, Einheit, exportiert oder nicht) und was nie exportiert wird.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExportedSignals`](#schema-exportedsignals) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability/exported-signals"
+```
+
 ## Schemas {#schemas}
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `ExportedMetric` {#schema-exportedmetric}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `meter` | Zeichenfolge | ja |  |
+| `set` | Zeichenfolge | ja |  |
+| `type` | Zeichenfolge | ja |  |
+| `unit` | Zeichenfolge, null zulässig | ja |  |
+| `description` | Zeichenfolge, null zulässig | ja |  |
+| `exported` | boolesch | ja |  |
+
+### `ExportedMetricGroup` {#schema-exportedmetricgroup}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `description` | Zeichenfolge | ja |  |
+| `selected` | boolesch | ja |  |
+| `exported` | boolesch | ja |  |
+| `sets` | Array von [`ExportedMetricSet`](#schema-exportedmetricset) | ja |  |
+| `metrics` | Array von [`ExportedMetric`](#schema-exportedmetric) | ja |  |
+
+### `ExportedMetricSet` {#schema-exportedmetricset}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `selected` | boolesch | ja |  |
+| `metrics` | Ganzzahl (int32) | ja |  |
+
+### `ExportedSignalStates` {#schema-exportedsignalstates}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `exportActive` | boolesch | ja |  |
+| `inactiveReason` | Zeichenfolge, null zulässig | ja |  |
+| `metrics` | boolesch | ja |  |
+| `traces` | boolesch | ja |  |
+| `traceSampleRatio` | Zahl (double) | ja |  |
+| `logs` | boolesch | ja |  |
+| `logMinimumLevel` | Zeichenfolge | ja |  |
+| `securityLog` | Zeichenfolge | ja |  |
+| `userNamesInMetrics` | boolesch | ja |  |
+
+### `ExportedSignals` {#schema-exportedsignals}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `signals` | [`ExportedSignalStates`](#schema-exportedsignalstates) | ja |  |
+| `groups` | Array von [`ExportedMetricGroup`](#schema-exportedmetricgroup) | ja |  |
+| `neverExported` | Array von Zeichenfolgen | ja |  |
+| `notes` | Array von Zeichenfolgen | ja |  |
+| `metricCount` | Ganzzahl (int32) | nein |  |
+| `exportedMetricCount` | Ganzzahl (int32) | nein |  |
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 

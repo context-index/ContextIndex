@@ -477,6 +477,7 @@
   "Only files before this day (yyyy-MM-dd).": "الملفات السابقة لهذا اليوم فقط (yyyy-MM-dd).",
   "Verify the hash chain of the security log.": "التحقق من سلسلة التجزئة لسجل الأمان.",
   "Telemetry export (OTLP) and log store settings with their state.": "إعدادات تصدير القياس عن بُعد (OTLP) ومخزن السجلات مع حالتها.",
+  "What the telemetry export sends: the signals that are on, every registered metric by group and what is never exported.": "ما يرسله تصدير القياس عن بُعد: الإشارات المفعّلة، وكل مقياس مسجّل بحسب المجموعة، وما لا يُصدَّر أبدًا.",
   "Change telemetry export or log store settings (--set name=value or --file); confirms short intervals and auto-delete.": "تغيير إعدادات تصدير القياس عن بُعد أو مخزن السجلات (--set name=value أو --file)؛ ويطلب تأكيد الفواصل الزمنية القصيرة والحذف التلقائي.",
   "Send a test signal to the saved OTLP endpoint and report the result per signal.": "إرسال إشارة تجريبية إلى نقطة نهاية OTLP المحفوظة، والإبلاغ عن النتيجة لكل إشارة.",
   "Store the OTLP headers (name=value pairs, e.g. an API key; value: prompt or CONTEXTINDEX_OTLP_HEADERS).": "تخزين ترويسات OTLP (أزواج name=value، مثل مفتاح API؛ القيمة: عبر مطالبة إدخال أو CONTEXTINDEX_OTLP_HEADERS).",
