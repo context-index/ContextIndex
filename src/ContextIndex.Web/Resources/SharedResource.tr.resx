@@ -6854,4 +6854,54 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} deneme sunmuyor.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Deneme kullanılamıyor.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>ContextIndex Cloud ({0}) ile bağlantı yok. Bu işlem internet bağlantısı gerektirir: bu sunucuyu internete bağlayın ve yeniden deneyin.</value></data>
+  <data name="PluginDataTitle" xml:space="preserve"><value>Eklenti verileri</value></data>
+  <data name="PluginDataDescription" xml:space="preserve"><value>Eklentilerin veri depolarında tuttukları: eklenti ve proje başına kayıtlar, kotaya göre boyut, dışa aktarma ve silme. Bir eklentinin lisansı sona erdiğinde verileri okunabilir ve dışa aktarılabilir kalır, yazma işlemleri reddedilir.</value></data>
+  <data name="PluginDataEmpty" xml:space="preserve"><value>Henüz hiçbir eklenti veri depolamıyor.</value></data>
+  <data name="PluginDataUsage" xml:space="preserve"><value>Kullanım</value></data>
+  <data name="PluginDataUsageOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="PluginDataEntriesOf" xml:space="preserve"><value>Kayıtlar: {0} / {1}</value></data>
+  <data name="PluginDataProjectsCount" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}}</value></data>
+  <data name="PluginDataQuota" xml:space="preserve"><value>Kota</value></data>
+  <data name="PluginDataQuotaValue" xml:space="preserve"><value>{0} · en fazla {1} kayıt</value></data>
+  <data name="PluginDataQuotaCustom" xml:space="preserve"><value>Bir yönetici tarafından belirlendi</value></data>
+  <data name="PluginDataQuotaDefault" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="PluginDataWrites" xml:space="preserve"><value>Yazma</value></data>
+  <data name="PluginDataWritable" xml:space="preserve"><value>Yazılabilir</value></data>
+  <data name="PluginDataReadOnly" xml:space="preserve"><value>Salt okunur</value></data>
+  <data name="PluginDataReadOnlyHint" xml:space="preserve"><value>Lisans kullanılamıyor: veriler okunabilir ve dışa aktarılabilir kalır.</value></data>
+  <data name="PluginDataReadOnlyText" xml:space="preserve"><value>Eklentinin lisansı kullanılamıyor, bu yüzden verileri salt okunurdur: verileri görüntülemeye, dışa aktarmaya ve silmeye devam edebilirsiniz, ancak eklenti yazamaz.</value></data>
+  <data name="PluginDataNotActive" xml:space="preserve"><value>Etkin değil</value></data>
+  <data name="PluginDataProjects" xml:space="preserve"><value>Projeler</value></data>
+  <data name="PluginDataProjectsNamed" xml:space="preserve"><value>{0} verileri, proje başına</value></data>
+  <data name="PluginDataExport" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="PluginDataExportNamed" xml:space="preserve"><value>{0} verilerini dışa aktar</value></data>
+  <data name="PluginDataExportProjectNamed" xml:space="preserve"><value>{0} projesinin verilerini dışa aktar</value></data>
+  <data name="PluginDataQuotaNamed" xml:space="preserve"><value>{0} kotasını değiştir</value></data>
+  <data name="PluginDataDelete" xml:space="preserve"><value>Verileri sil</value></data>
+  <data name="PluginDataDeleteNamed" xml:space="preserve"><value>{0} verilerini sil</value></data>
+  <data name="PluginDataDeleteProjectNamed" xml:space="preserve"><value>{0} projesinin verilerini sil</value></data>
+  <data name="PluginDataDeleteTitle" xml:space="preserve"><value>Eklenti verilerini sil</value></data>
+  <data name="PluginDataDeleteConfirm" xml:space="preserve"><value>{0} eklentisinin tüm verileri silinsin mi ({1, plural, one {# kayıt} other {# kayıt}}, {2})? Bu işlem geri alınamaz, bu yüzden önce verileri dışa aktarın.</value></data>
+  <data name="PluginDataDeleteProjectConfirm" xml:space="preserve"><value>{0} eklentisinin {1} projesi için depoladığı veriler silinsin mi ({2, plural, one {# kayıt} other {# kayıt}}, {3})? Bu işlem geri alınamaz.</value></data>
+  <data name="PluginDataDeleted" xml:space="preserve"><value>{0, plural, one {# kayıt silindi} other {# kayıt silindi}} ({1}).</value></data>
+  <data name="PluginDataEntries" xml:space="preserve"><value>Kayıtlar</value></data>
+  <data name="PluginDataLastWrite" xml:space="preserve"><value>Son yazma</value></data>
+  <data name="PluginDataPluginWide" xml:space="preserve"><value>Eklentinin tamamı</value></data>
+  <data name="PluginDataProjectMissing" xml:space="preserve"><value>proje silindi</value></data>
+  <data name="PluginDataCollections" xml:space="preserve"><value>Koleksiyonlar</value></data>
+  <data name="PluginDataRetention" xml:space="preserve"><value>Saklama</value></data>
+  <data name="PluginDataRetentionNone" xml:space="preserve"><value>Silinene kadar saklanır</value></data>
+  <data name="PluginDataRetentionDays" xml:space="preserve"><value>{0, plural, one {# gün} other {# gün}}</value></data>
+  <data name="PluginDataRetentionHours" xml:space="preserve"><value>{0, plural, one {# saat} other {# saat}}</value></data>
+  <data name="PluginDataRetentionMinutes" xml:space="preserve"><value>{0, plural, one {# dakika} other {# dakika}}</value></data>
+  <data name="PluginDataRetentionSeconds" xml:space="preserve"><value>{0, plural, one {# saniye} other {# saniye}}</value></data>
+  <data name="PluginDataQuotaTitle" xml:space="preserve"><value>{0} kotası</value></data>
+  <data name="PluginDataQuotaText" xml:space="preserve"><value>Kota, eklentinin ne kadar depolayabileceğini sınırlar. Daha küçük bir kota depolanmış verileri korur; sonraki yazma işlemleri veriler yeniden sığana kadar reddedilir.</value></data>
+  <data name="PluginDataQuotaDefaults" xml:space="preserve"><value>Varsayılanlar: {0} ve {1} kayıt; bir değer en fazla {2}.</value></data>
+  <data name="PluginDataQuotaUseDefaults" xml:space="preserve"><value>Varsayılanları kullan</value></data>
+  <data name="PluginDataQuotaMegabytes" xml:space="preserve"><value>En büyük boyut</value></data>
+  <data name="PluginDataQuotaEntries" xml:space="preserve"><value>En fazla kayıt sayısı</value></data>
+  <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Kota kaydedildi.</value></data>
+  <data name="Tool_list_plugin_data" xml:space="preserve"><value>Eklentilerin veri depolarında depoladıkları, eklenti başına veya kayıt kayıt (salt okunur).</value></data>
+  <data name="Tool_export_plugin_data" xml:space="preserve"><value>Bir eklentinin depolanmış kayıtları değerleriyle birlikte, sayfalar halinde (salt okunur, denetim kaydına yazılır).</value></data>
 </root>
