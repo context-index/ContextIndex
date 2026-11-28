@@ -121,11 +121,12 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             }
         }
         // Hosts of their own, one after the other: Central mode with single sign-on (the login page, the brand and system facts), the
-        // sign-in pages and second factors (a local instance opened as localhost, so passkeys are offered), and a notification e-mail.
+        // sign-in pages and second factors (a local instance opened as localhost, so passkeys are offered), a notification e-mail, and the
+        // declared permissions of a stand-in plugin (plugin loading enabled).
         foreach (var (area, capture) in new (string, Func<IBrowser, Task>)[]
                  {
                      ("central", CaptureCentralAsync), ("sign-in", CaptureSignInAsync), ("mail", CaptureEmailLayoutAsync),
-                     ("offline", CaptureLogEntryAsync),
+                     ("offline", CaptureLogEntryAsync), ("plugin-permissions", CapturePluginPermissionsAsync),
                  })
         {
             if (!Area(area) || Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is { } selected && !selected.Contains(area, StringComparison.Ordinal))

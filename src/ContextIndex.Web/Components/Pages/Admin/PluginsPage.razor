@@ -100,7 +100,7 @@
                         @if (plugin.CanApprove)
                         {
                             <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" OnClick="() => OpenApprove(plugin)" Disabled="busy"
-                                    AriaLabel="@L["PluginApproveNamed", plugin.ExpectedPluginId]">@L["PluginApprove"]</Button>
+                                    AriaLabel="@L["PluginApproveNamed", plugin.ExpectedPluginId]" data-testid="plugin-approve">@L["PluginApprove"]</Button>
                         }
                         @if (plugin.CanRevoke)
                         {
