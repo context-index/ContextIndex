@@ -1508,4 +1508,5 @@ I file più grandi vengono ignorati e riportati (mai in silenzio); i file binari
   <data name="The_current_values_the_6ce7b180" xml:space="preserve"><value>I valori attuali (quelli salvati o il valore predefinito del provider); numeri e testi ne hanno al massimo uno.</value></data>
   <data name="The_options_of_a_2ab1d34d" xml:space="preserve"><value>Le opzioni di una scelta o scelta multipla (vuote per numeri e testi).</value></data>
   <data name="The_url_of_download_bcd6fb2d" xml:space="preserve"><value>L'url di download nel risultato di POST /api/v1/ui-contributions/actions: valido per 5 minuti e solo per l'utente che ha premuto il pulsante. Sempre come allegato (CSV, JSON, PDF, testo o Excel; mai mostrato nella pagina), mai in cache. Ogni download è registrato nel log di audit con il plugin, il nome del file, la sua dimensione e il suo SHA-256. 404 se il link è sconosciuto, scaduto o di un altro utente.</value></data>
+  <data name="One_time_download_token_8d59e7bd" xml:space="preserve"><value>Token di download monouso dal link restituito dal pulsante di un plugin; legato all'utente che ha premuto il pulsante, valido per 5 minuti.</value></data>
 </root>

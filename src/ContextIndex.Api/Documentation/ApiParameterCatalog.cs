@@ -676,6 +676,11 @@ public static partial class ApiParameterCatalog
             Name = "after", Routes = ["api/v1/admin/plugins/data/{pluginId}/entries"], Description = "Paging cursor: next of the previous page; omit for the first page.",
             Examples = [new("cursor", "The next page", "1042")],
         },
+        new()
+        {
+            Name = "token", Routes = ["api/v1/ui-contributions/downloads/{token}"], Description = "One-time download token from the link a plugin button returned; bound to the user who pressed the button, valid for 5 minutes.",
+            Examples = [new("token", "A download link token", "dl_8f3c2a91b7e04d6a")],
+        },
         // ContextIndex Cloud downloads
         new()
         {
