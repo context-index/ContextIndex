@@ -3,7 +3,7 @@
 @* The conversation's model under the composer: its name and what it can do as icons (ModelCapabilityIcons: the lightbulb filled while it
    thinks, outline while Think is off, none when it cannot think; the wrench for the project tools; tooltips and aria-labels carry the words).
    Information, never an action. While Think is on for a model that thinks only on request, the note that answers take longer. *@
-<span class="ci-chat-model-chip" data-testid="chat-model-chip">
+<span class="ci-chat-model-chip" data-testid="chat-model-chip" data-ui-id="chat.composer.footer.model-chip">
     <AssistantMark Size="16" Simplified="true" />
     <span class="ci-chat-model-chip-name" title="@Model.Ref">@Model.DisplayName</span>
     <ModelCapabilityIcons Reasoning="Model.Reasoning" ReasoningSwitch="Model.ReasoningSwitch" Tools="Model.Tools" Vision="Model.Vision" VisionSource="@Model.VisionSource" ThinkOn="ThinkOn" Size="13" />
