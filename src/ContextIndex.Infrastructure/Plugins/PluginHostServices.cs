@@ -67,15 +67,17 @@ internal sealed partial class PluginHostServices : IPluginHost
     private readonly PluginPermissionsView permissions;
     private readonly Lazy<HttpMessageHandler> network;
 
+    /// <param name="signedFirstParty">The package is signed with a first-party publisher key (<see cref="PluginCompatibility.IsFirstParty(PluginPackage, string)"/>):
+    /// only then are its usage meters reported by name.</param>
     public PluginHostServices(PluginRuntime runtime, string pluginId, string sha256, PluginPermissionDeclarations? declarations = null,
-        IReadOnlyList<string>? usageMeters = null)
+        IReadOnlyList<string>? usageMeters = null, bool signedFirstParty = false)
     {
         this.runtime = runtime;
         this.sha256 = sha256;
         PluginId = pluginId;
         ProtectedStore = new PluginProtectedStore(runtime, pluginId);
         DataStore = new DeferredPluginDataStore(() => Services().GetRequiredService<Data.PluginDataService>().For(pluginId));
-        Usage = new DeferredPluginUsage(runtime, pluginId, usageMeters ?? []);
+        Usage = new DeferredPluginUsage(runtime, pluginId, usageMeters ?? [], signedFirstParty);
         permissions = new PluginPermissionsView(runtime, pluginId, declarations);
         Credentials = new PluginCredentialAccessor(runtime, pluginId, permissions);
         // One connection pool per plugin; redirects are followed by the policy handler (each hop is checked).
@@ -325,7 +327,7 @@ internal sealed class DeferredPluginDataStore(Func<IPluginDataStore> resolve) : 
 /// The usage channel of one plugin (<see cref="IPluginHost.Usage"/>): forwards to the host's <see cref="PluginUsageChannel"/> once the host has
 /// started. Meters recorded before that (from <c>Register</c>) are dropped, never thrown: a meter must not break the plugin.
 /// </summary>
-internal sealed class DeferredPluginUsage(PluginRuntime runtime, string pluginId, IReadOnlyList<string> declarations) : IPluginUsage
+internal sealed class DeferredPluginUsage(PluginRuntime runtime, string pluginId, IReadOnlyList<string> declarations, bool signedFirstParty) : IPluginUsage
 {
     private IPluginUsage? inner;
 
@@ -337,6 +339,6 @@ internal sealed class DeferredPluginUsage(PluginRuntime runtime, string pluginId
     {
         if (inner is { } known) return known;
         if (runtime.Services?.GetService<PluginUsageChannel>() is not { } channel) return null;
-        return inner = channel.For(pluginId, declarations);
+        return inner = channel.For(pluginId, declarations, signedFirstParty);
     }
 }

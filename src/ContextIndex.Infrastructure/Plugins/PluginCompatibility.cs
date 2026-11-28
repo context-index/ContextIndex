@@ -70,6 +70,26 @@ public sealed class PluginCompatibility(PluginOptions options)
         verification is { State: PluginPackageVerificationInfo.Trusted or PluginPackageVerificationInfo.Untrusted } && IsFirstParty(verification.Fingerprint);
 
     /// <summary>
+    /// Whether a discovered package is a first-party plugin: its signature file verifies (<see cref="PluginPackageSignatures.Verify"/>, over the
+    /// file hashes the approval binds) with a key whose fingerprint is a first-party fingerprint. The same rule as the version lockstep, so the
+    /// plugin usage channel reports a plugin by name only when it is signed by the ContextIndex publisher, never because of its id. False for
+    /// unsigned packages, invalid signatures and every other key; never throws.
+    /// </summary>
+    public bool IsFirstParty(PluginPackage package, string pluginsDirectory)
+    {
+        if (FirstPartyFingerprints.Count == 0) return false;
+        try
+        {
+            // No trust lookup: an intact signature yields the fingerprint of its embedded key, which is all the first-party rule checks.
+            return IsFirstParty(PluginPackageSignatures.Verify(package, pluginsDirectory, _ => null));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     /// The version lockstep of a first-party plugin built for <paramref name="builtFor"/>: compatible only for exactly this ContextIndex version.
     /// <paramref name="matchingVersion"/> is the plugin version for this ContextIndex the store offers (null: none), which decides the advice.
     /// </summary>
@@ -134,4 +154,36 @@ public sealed class PluginCompatibility(PluginOptions options)
     private static string? Clean(string? version) => SemanticVersion.TryParse(version, out var parsed) ? parsed.Core : null;
 
     private static string Clip(string value) => value.Length > 32 ? value[..32] : value;
+}
+
+/// <summary>The publisher signature of a discovered (installed) package, checked against the file hashes its approval binds.</summary>
+public static class PluginPackageSignatures
+{
+    /// <summary>
+    /// Verifies the package's <c>signature</c> file over the package files of its folder (the hashes of the scan; the signature file itself must
+    /// hash as scanned). Null for packages without a manifest file (root-level legacy packages).
+    /// </summary>
+    public static PluginPackageVerificationInfo? Verify(PluginPackage package, string pluginsDirectory, Func<string, TrustedPublisherKey?> lookup)
+    {
+        if (!package.HasManifestFile) return null;
+        var slash = package.RelativePath.LastIndexOf('/');
+        var prefix = slash < 0 ? "" : package.RelativePath[..(slash + 1)];
+        var files = new Dictionary<string, string>(StringComparer.Ordinal) { [package.RelativePath[prefix.Length..]] = package.Sha256 };
+        foreach (var file in package.Dependencies.Where(d => d.Path.StartsWith(prefix, StringComparison.Ordinal)))
+            files[file.Path[prefix.Length..]] = file.Sha256;
+        byte[]? signature = null;
+        if (files.Remove(PluginPackageArchive.SignatureFileName, out var signatureHash))
+        {
+            try
+            {
+                signature = File.ReadAllBytes(Path.Combine(pluginsDirectory, (prefix + PluginPackageArchive.SignatureFileName).Replace('/', Path.DirectorySeparatorChar)));
+                if (!string.Equals(PluginLoader.Hash(signature), signatureHash, StringComparison.Ordinal)) signature = [];
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                signature = [];
+            }
+        }
+        return PluginPackageVerificationInfo.From(PackageSigner.Verify(signature, files, package.Manifest?.Id, package.Manifest?.Version, lookup));
+    }
 }
