@@ -1,0 +1,51 @@
+@page "/admin/plugins/store"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Plugins
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
+@inject IServiceProvider Services
+
+@* Administration → Plugin store (owner decision 2026-11-28: a page of its own, like an app store). The browse view over the signed plugin
+   catalog and the ContextIndex Cloud store (PluginStoreBrowse: search, categories, filters, favourites, cards, the detail drawer) and,
+   while commerce is on, the ContextIndex Cloud section (account, licences, purchases, downloads; it runs the store's buy, trial, free licence
+   and download dialogs). Installed plugins, approvals and the catalog source stay on Administration → Plugins. Administrators only. *@
+<BrandedPageTitle>@L["PluginStoreTitle"]</BrandedPageTitle>
+
+<div class="ci-page" data-ui-id="admin.plugins.store">
+    <PageHeader Title="@L["PluginStoreTitle"]" Subtitle="@L["PluginStoreHint"]">
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Plug" Href="admin/plugins" OnClick="@(() => CountFeature("plugin-store.installed.opened"))"
+                data-testid="plugin-store-installed-link" data-ui-id="admin.plugins.store.installed-link">@L["PluginStoreManageInstalled"]</Button>
+    </PageHeader>
+
+    <PluginStoreBrowse @ref="storeBrowse" PluginsEnabled="@pluginsEnabled" @bind-Highlight="Plugin" Cloud="cloudState" OnInstalled="InstalledAsync"
+                       OnCloudAction="CloudActionAsync" OnRetry="RetryAsync" />
+    <PluginCloudSection @ref="cloudSection" OnChanged="ChangedAsync" OnStoreChanged="state => cloudState = state" />
+</div>
+
+@code {
+    /// <summary>A plugin to show (<c>?plugin=&lt;id&gt;</c>: the dark-mode, NPU and acceleration offers link to it).</summary>
+    [SupplyParameterFromQuery(Name = "plugin")] public string? Plugin { get; set; }
+
+    private PluginStoreBrowse? storeBrowse;
+    private PluginCloudSection? cloudSection;
+    private PluginStoreCloudState? cloudState;
+    private bool pluginsEnabled = true;
+
+    protected override void OnInitialized()
+    {
+        // Plugin loading of this deployment (ContextIndex:Plugins:Enabled): off, the store still renders and says how to switch it on.
+        pluginsEnabled = Services.GetService<PluginRuntime>()?.Options.Enabled ?? true;
+    }
+
+    private Task CloudActionAsync(PluginStoreCloudRequest request) => cloudSection?.RunAsync(request) ?? Task.CompletedTask;
+
+    private async Task RetryAsync()
+    {
+        if (cloudSection is not null) await cloudSection.RetryAsync();
+    }
+
+    private Task InstalledAsync() => Task.CompletedTask;
+
+    /// <summary>A licence or package of the cloud changed: the store shows the new installed versions and licences.</summary>
+    private Task ChangedAsync() => storeBrowse?.ReloadAsync() ?? Task.CompletedTask;
+}

@@ -26,7 +26,7 @@ public sealed class CloudDownloadUiTests(CloudDownloadServerFixture fixture, Pla
     [Fact]
     public async Task An_administrator_downloads_an_index_bundle_and_sees_the_quota()
     {
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/store");
         var cloud = Page.Locator("[data-ui-id='admin.plugins.cloud']");
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.link']").ClickAsync();
         await Expect(cloud.GetByTestId("plugin-cloud-user-code")).ToHaveTextAsync("BCDF-GHJK");

@@ -12,3 +12,11 @@
 .ci-language-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; font-size: var(--ci-text-xs); color: var(--ci-warning-text); }
 .ci-language-fallback-reason { flex-basis: 100%; overflow-wrap: anywhere; }
 .ci-language-features { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* The three groups of the page (Browse, Installed, Settings & advanced) and the jump links above them. */
+.ci-plugins-jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.ci-plugins-jump-count { display: inline-block; min-width: 1.5em; padding: 0 6px; border-radius: 999px; background: var(--ci-neutral-soft); color: var(--ci-text-2);
+                         font-size: var(--ci-text-xs); text-align: center; }
+.ci-plugins-group { scroll-margin-top: calc(var(--ci-topbar-h, 56px) + 12px); }
+.ci-plugins-group + .ci-plugins-group { padding-block-start: var(--ci-space-4); border-block-start: 1px solid var(--ci-border); }
+.ci-plugins-group-title { margin: 0; font-size: var(--ci-text-xl, 1.25rem); color: var(--ci-text-strong); }

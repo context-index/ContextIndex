@@ -66,7 +66,7 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
     [Fact]
     public async Task An_administrator_links_the_server_and_gets_a_free_personal_licence()
     {
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/store");
         var cloud = Page.Locator("[data-ui-id='admin.plugins.cloud']");
         await Expect(cloud).ToBeVisibleAsync();
         await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Not linked");

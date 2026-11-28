@@ -94,6 +94,10 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
         bool versioned = false) where T : class =>
         SendAsync<T>(HttpMethod.Post, path, body is null ? null : JsonContent(body), token, idempotencyKey, versioned, cancellationToken);
 
+    /// <summary>A PUT with a JSON body (the account's store favourites).</summary>
+    public Task<CloudResult<T>> PutAsync<T>(string path, object body, string? token, CancellationToken cancellationToken) where T : class =>
+        SendAsync<T>(HttpMethod.Put, path, JsonContent(body), token, null, false, cancellationToken);
+
     /// <summary>A form post (the RFC 8628 endpoints).</summary>
     public Task<CloudResult<T>> PostFormAsync<T>(string path, IReadOnlyDictionary<string, string> form, CancellationToken cancellationToken) where T : class =>
         SendAsync<T>(HttpMethod.Post, path, new FormUrlEncodedContent(form), null, null, false, cancellationToken);

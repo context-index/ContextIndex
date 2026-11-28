@@ -1,0 +1,143 @@
+---
+title: "Plugin store"
+description: "The plugin store of ContextIndex: one browse view over the signed plugin catalog and the ContextIndex Cloud store, with search, categories, filters, favourites, plugin cards and a detail view with screenshots, requirements, permissions and Install or Update."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+<span class="ci-ui" data-key="Administration">Administration</span> **→** [<span class="ci-ui" data-key="Plugins">Plugins</span>](./plugins) **→** <span class="ci-ui" data-key="PluginsTabStore">Store</span> (`/admin/plugins/store`).
+
+Filter by installed packages or available updates. After installing a package, review and approve it in the same drawer.
+
+<Screenshot
+  name="plugins/store"
+  alt="The plugin store: the search box, the filters, the count and the plugin cards"
+  pending
+/>
+
+<span class="ci-ui" data-key="PluginStoreTitle">Plugin store</span> is one browse view over both sources of plugins, like the Hugging Face
+search of the model pages: the plugins of the signed [plugin catalog](./plugins#plugin-catalog) (when it is switched on under
+[Catalog source](./plugins#catalog-source)) and the plugins of the [ContextIndex Cloud](./contextindex-cloud) store (only while the ContextIndex Cloud is switched on). A
+plugin listed by both appears once, merged by its id: the catalog supplies the install, the texts, the images, the permissions and the
+category; the cloud supplies the licences. Nothing is installed or run before you
+approve it.
+
+On staging, link your instance to the cloud account approved for testing and open the plugin store. The Test badge identifies a test plugin, a test package version or a ready-made index database in the downloads list. Refresh the store after linking. Unlinking hides the test catalog.
+
+## Searching and filtering {#store-filters}
+
+
+<span class="ci-ui" data-key="PluginSortLabel">Sort by</span> — <span class="ci-ui" data-key="PluginStoreSortRecommended">Recommended</span>, <span class="ci-ui" data-key="PluginSortName">Name</span>, <span class="ci-ui" data-key="PluginStoreSortUpdated">Recently updated</span>.
+
+| Element | What it does |
+|---|---|
+| <span class="ci-ui" data-key="PluginStoreSearchLabel">Search plugins</span> | Filters the cards by name, id, description, publisher and capability as you type. Nothing is contacted: the listings are already on the server. |
+| <span class="ci-ui" data-key="PluginCatalogFree">Free</span> | Only free plugins. Click again to show all. |
+| <span class="ci-ui" data-key="PluginStoreCompatibleOnly">Compatible with this computer</span> | Only plugins whose declared requirements and version fit this server. |
+| <span class="ci-ui" data-key="PluginStoreFavorites">Favourites</span> | Only your favourites (★, below). |
+| Categories | <span class="ci-ui" data-key="PluginStoreAllCategories">All</span> and one chip per category that has plugins, with its count: Acceleration, Search, Appearance, Analytics, Connectors, Indexing, Languages, Other. The category comes from the catalog (`storeCategory`) or, without one, from the plugin's capabilities. |
+| **Show more** | The store shows nine cards at first; each click adds nine more. The button reads <span class="ci-ui" data-key="PluginStoreShowMore">Show … more plugins</span> with the number of plugins that are still hidden. |
+
+When nothing matches: <span class="ci-ui" data-key="PluginStoreNoMatch">No plugins match</span> with
+<span class="ci-ui" data-key="PluginStoreClearFilters">Clear filters</span>. A link with `?plugin=<id>` (from the Dark Mode dialog, the NPU
+option or GPU acceleration) shows only that plugin's card, with <span class="ci-ui" data-key="PluginCatalogShowAll">Show all</span>.
+
+## The cards {#store-cards}
+
+Each card shows the logo (the generic plug icon when the plugin has none or its image cannot be verified), the name and the version, the
+short description, the publisher with the badge <span class="ci-ui" data-key="PluginStoreFirstParty">By ContextIndex</span> for first-party
+plugins, and badges for:
+
+| Badge | Meaning |
+|---|---|
+| Category | The plugin's category. |
+| Free | <span class="ci-ui" data-key="PluginCatalogFree">Free</span> for a free plugin (the [free-plugin terms](./plugins#free-plugin-terms) of a plugin that has them are confirmed on install). A free plugin gets its free licence automatically; the licence panel of the plugin shows [its state](./plugins#free-licence). |
+| Compatibility | <span class="ci-ui" data-key="PluginCatalogCompatible">Compatible</span> when the declared requirements fit this server, <span class="ci-ui" data-key="PluginCatalogNotCompatible">Not compatible</span> with the reason as its tooltip; no badge when the plugin states no requirements. |
+| Status | After installation, review the publisher and permissions in the store drawer. The Installed tab also shows the next action for each package. |
+
+## Favourites {#store-favourites}
+
+The star on every card marks a plugin as one of your **favourites**
+(<span class="ci-ui" data-key="PluginStoreFavoriteShort">Add to favourites</span> /
+<span class="ci-ui" data-key="PluginStoreUnfavoriteShort">Remove from favourites</span>), and the chip
+<span class="ci-ui" data-key="PluginStoreFavorites">Favourites</span> shows only them. Favourites are each administrator's own, kept on
+this server (also offline and with the ContextIndex Cloud off), and audited as a preference (`plugin-store.favorite-changed`).
+
+When this installation is [linked to a ContextIndex Cloud account](./contextindex-cloud), the favourites of the user whose e-mail is the
+account's follow them to the other installations linked to that account: both lists are merged (every favourite of either; for each
+plugin the newer change wins, so a newer removal removes it), and **only the plugin ids and the times of the changes are sent**. The store
+says so in one line. Until the ContextIndex Cloud offers favourites, they stay on this server
+(<span class="ci-ui" data-key="PluginStoreFavoritesCloudUnavailable">Your favourites stay on this server: the ContextIndex Cloud does not
+keep favourites yet.</span>). From the API and the CLI: `GET /api/v1/admin/plugins/store/favorites`,
+`PUT|DELETE /api/v1/admin/plugins/store/favorites/{pluginId}` (`contextindex plugins favorites`, `favorite-add <id>`,
+`favorite-remove <id>`).
+
+## The detail view {#store-detail}
+
+<Screenshot
+  name="plugins/store-detail"
+  alt="A plugin's detail view: the description, the facts, the requirements and compatibility, the permissions and the actions"
+  pending
+/>
+
+Click a card to open its detail view, a side sheet:
+
+- the long description and, when the catalog has them, up to seven **screenshots**: the selected one large, the thumbnails below (arrow
+  keys move between them; previous and next point the other way in right-to-left languages). Only the screenshots of the theme in use
+  (light or dark) and the untagged ones are shown. <span class="ci-ui" data-key="PluginStorePreviousScreenshot">Previous screenshot</span> and <span class="ci-ui" data-key="PluginStoreNextScreenshot">Next screenshot</span> step through them and are disabled at either end; a thumbnail (<span class="ci-ui" data-key="PluginStoreShowScreenshot">Show screenshot …: …</span>) shows its screenshot;
+- the facts: version, installed version, licence, the free Personal licence when the plugin offers one, the installed licence, size,
+  capabilities and the plugin id;
+- <span class="ci-ui" data-key="PluginStoreRequirements">Requirements and compatibility</span>: whether the plugin fits this server or why
+  not (the [real compatibility](./plugins#version-lockstep) of first-party plugins, the plugin API of third-party plugins, the operating system,
+  processor architecture, Windows build or hardware), the declared requirements and the plugin API;
+- <span class="ci-ui" data-key="PluginStorePermissions">Permissions</span>: what the plugin asks for (network hosts and endpoints,
+  credentials, sensitive capabilities; required or optional). You grant or deny each one when you approve the plugin
+  ([Permissions](./plugins#permissions));
+- the actions: <span class="ci-ui" data-key="PluginCatalogInstall">Install</span> or
+  <span class="ci-ui" data-key="PluginCatalogUpdate">Update</span> from the catalog (the install dialog with the
+  [free-plugin terms](./plugins#free-plugin-terms) where they apply; an incompatible version opens the "not compatible" dialog instead of downloading
+  anything), and from the ContextIndex Cloud the free Personal licence,
+  <span class="ci-ui" data-key="CloudStoreDownload">Download</span> and <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span>
+  (the dialogs of the [ContextIndex Cloud](./contextindex-cloud) section).
+
+The logos and screenshots are loaded by the server, never by your browser: only over https from the catalog's own host or the host of the
+plugin's package (no other host, so no third-party trackers), checked against the SHA-256 in the signed catalog and kept in a cache.
+
+## Empty, disabled and offline {#store-empty}
+
+<Screenshot
+  name="plugins/store-empty"
+  alt="The plugin store when the plugin catalog is not set up, with the way to Catalog source"
+  pending
+/>
+
+The store is always shown and says why it lists nothing and what to do:
+
+| Situation | What the store shows |
+|---|---|
+| Plugin loading is off | <span class="ci-ui" data-key="PluginStorePluginsOffTitle">Plugins are turned off on this server.</span> You can still browse; plugins are installed and run only after `ContextIndex:Plugins:Enabled` is switched on and ContextIndex is restarted ([Plugin loading](./plugins#plugin-loading)). |
+| The catalog is not set up | <span class="ci-ui" data-key="PluginStoreEmpty_catalog-off">The plugin catalog is not set up</span> with <span class="ci-ui" data-key="PluginStoreOpenSource">Open Catalog source</span>. |
+| The catalog was not loaded yet, or its last refresh failed | <span class="ci-ui" data-key="PluginStoreEmpty_not-loaded">The plugin catalog has not been loaded yet</span> or <span class="ci-ui" data-key="PluginStoreEmpty_catalog-error">The plugin catalog cannot be used</span> with the error, and <span class="ci-ui" data-key="PluginCatalogRefresh">Check catalog</span>. |
+| Nothing is published | <span class="ci-ui" data-key="PluginStoreEmpty_nothing-published">No plugins are published yet</span>. |
+
+<Screenshot
+  name="plugins/store-offline"
+  alt="This server cannot reach the plugin store: the reason per source and Retry"
+  pending
+/>
+
+**The store needs an internet connection on the server**, the computer where ContextIndex runs, not on your own computer. When the server
+cannot reach the catalog or the ContextIndex Cloud, the store shows <span class="ci-ui" data-key="PluginStoreOfflineTitle">This server
+cannot reach the plugin store.</span> with the reason per source: the host name could not be resolved (DNS), no answer in time, the secure
+connection failed (TLS certificate or protocol), the connection was refused, or the HTTP status the host answered with, and the error
+text. There is no separate store website yet. Check the server's network, proxy and firewall, then press
+<span class="ci-ui" data-key="PluginStoreRetry">Retry</span>.
+
+## Related pages {#related-pages}
+
+- [Plugins](./plugins): installed plugins, approvals, permissions, licences and Catalog source.
+- [ContextIndex Cloud](./contextindex-cloud): the account, the free licences and the downloads.

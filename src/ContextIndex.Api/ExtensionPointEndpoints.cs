@@ -162,6 +162,22 @@ public static class ExtensionPointEndpoints
             .Produces<Infrastructure.Plugins.PluginInstallResult>();
 
 
+        // Favourites of the plugin store (each administrator's own; synced with the linked ContextIndex Cloud account when it offers them)
+        var favorites = app.MapGroup("/api/v1/admin/plugins/store/favorites").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
+            .RequireRateLimiting(PluginEndpoints.RateLimitPolicy).WithTags("Administration").WithProblemResponses();
+        favorites.MapGet("", async (HttpContext http, PluginStoreFavoritesService service) => Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Your favourite plugins of the plugin store and whether they are synced with the linked ContextIndex Cloud account.")
+            .Produces<PluginFavoritesView>();
+        favorites.MapPut("/{pluginId}", async (HttpContext http, PluginStoreFavoritesService service, string pluginId) =>
+                Results.Ok(await service.SetAsync(await http.GetAccessScopeAsync(), pluginId, true, http.RequestAborted)))
+            .Audited("plugin-store.favorite-changed").WithSummary("Mark a plugin of the store as one of your favourites.")
+            .Produces<PluginFavoritesView>();
+        favorites.MapDelete("/{pluginId}", async (HttpContext http, PluginStoreFavoritesService service, string pluginId) =>
+                Results.Ok(await service.SetAsync(await http.GetAccessScopeAsync(), pluginId, false, http.RequestAborted)))
+            .Audited("plugin-store.favorite-changed").WithSummary("Remove a plugin from your favourites of the store.")
+            .Produces<PluginFavoritesView>();
+
         // Feature map of a project (its readers)
         var features = app.MapGroup("/api/v1/projects/{projectId}/features").RequireAuthorization(Policies.KnowledgeRead).AddEndpointFilter<DomainExceptionFilter>()
             .RequireRateLimiting("api").WithTags("Knowledge").WithProblemResponses();

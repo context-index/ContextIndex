@@ -6644,7 +6644,7 @@
   <data name="OpenFinishedRun" xml:space="preserve"><value>Abrir a execução de {0}</value></data>
   <data name="PluginCatalogFiltered" xml:space="preserve"><value>A mostrar {0}. Instale-o a partir daqui e, depois, selecione-o em Pontos de extensão.</value></data>
   <data name="PluginCatalogNotListed" xml:space="preserve"><value>O catálogo de plugins não lista {0}. Instale o respetivo pacote em Instalar ou contacte o editor.</value></data>
-  <data name="PluginCatalogOffFor" xml:space="preserve"><value>O catálogo de plugins está desativado: ative-o acima para encontrar {0} ou instale o respetivo pacote em Instalar.</value></data>
+  <data name="PluginCatalogOffFor" xml:space="preserve"><value>O catálogo de plugins está desativado: ative-o em Administração → Plugins → Origem do catálogo para encontrar {0} ou instale o respetivo pacote em Administração → Plugins → Instalar.</value></data>
   <data name="PluginCatalogShowAll" xml:space="preserve"><value>Mostrar todos</value></data>
   <data name="PluginLicenseState_trial-ended" xml:space="preserve"><value>Avaliação terminada</value></data>
   <data name="PluginTrialEnded" xml:space="preserve"><value>Avaliação terminada. As suas definições são mantidas; volta a funcionar assim que a licença for adicionada.</value></data>
@@ -6760,7 +6760,7 @@
   <data name="FreePluginTermsText" xml:space="preserve"><value>Este plugin é gratuito hoje. Pode passar a ser pago mais tarde; transferi-lo agora não dá um direito permanente de o usar se passar a ser pago.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>Compatível</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>Gratuito</value></data>
-  <data name="PluginCatalogHint" xml:space="preserve"><value>Desativado por predefinição. Quando ativado, o ContextIndex transfere o catálogo do endereço abaixo e só o mostra se um editor fidedigno o tiver assinado. Cada plugin mostra se é adequado a este computador; um plugin com uma transferência verificada pode ser instalado a partir daqui e só é executado depois de o aprovar.</value></data>
+  <data name="PluginCatalogHint" xml:space="preserve"><value>Desativado por predefinição. Quando ativado, o ContextIndex transfere o catálogo do endereço abaixo e só o utiliza se um editor fidedigno o tiver assinado. Os respetivos plugins são explorados na loja de plugins (Administração → Loja de plugins): cada plugin mostra se é adequado a este computador, e um plugin com uma transferência verificada é instalado aí e só é executado depois de o aprovar.</value></data>
   <data name="PluginCatalogInstall" xml:space="preserve"><value>Instalar</value></data>
   <data name="PluginCatalogInstallButton" xml:space="preserve"><value>Transferir e instalar</value></data>
   <data name="PluginCatalogInstallSize" xml:space="preserve"><value>Tamanho da transferência: {0}</value></data>
@@ -7358,6 +7358,98 @@
   <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>O plugin disponibilizou um ficheiro sem conteúdo.</value></data>
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>A ligação de transferência é inválida ou expirou. Prima o botão novamente.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>O tipo de notificação '{0}' não pode ser ativado enquanto o respetivo plugin não puder ser usado.</value></data>
+  <data name="PluginStoreTitle" xml:space="preserve"><value>Loja de plugins</value></data>
+  <data name="PluginStoreHint" xml:space="preserve"><value>Explore os plugins do catálogo de plugins assinado e da loja do ContextIndex Cloud, veja se cada um é adequado a este computador e instale-o, atualize-o, experimente-o ou compre-o. Nada é executado antes de o aprovar.</value></data>
+  <data name="PluginStorePluginsOffTitle" xml:space="preserve"><value>Os plugins estão desativados neste servidor.</value></data>
+  <data name="PluginStorePluginsOffText" xml:space="preserve"><value>Pode explorar a loja, mas os plugins só são instalados e executados depois de o carregamento de plugins ser ativado (ContextIndex:Plugins:Enabled) e de o ContextIndex ser reiniciado.</value></data>
+  <data name="PluginStoreOfflineTitle" xml:space="preserve"><value>Este servidor não consegue aceder à loja de plugins.</value></data>
+  <data name="PluginStoreOfflineText" xml:space="preserve"><value>A loja de plugins está integrada no ContextIndex e precisa de uma ligação à Internet no servidor onde o ContextIndex é executado, não no seu computador. Este servidor está offline ou não consegue aceder ao catálogo. Ainda não existe um site próprio da loja.</value></data>
+  <data name="PluginStoreOfflineCatalog" xml:space="preserve"><value>Catálogo de plugins ({0}): {1}.</value></data>
+  <data name="PluginStoreOfflineCloud" xml:space="preserve"><value>Loja do ContextIndex Cloud:</value></data>
+  <data name="PluginStoreRetry" xml:space="preserve"><value>Tentar novamente</value></data>
+  <data name="PluginStoreReason_dns" xml:space="preserve"><value>o servidor não conseguiu resolver o nome do anfitrião (DNS)</value></data>
+  <data name="PluginStoreReason_timeout" xml:space="preserve"><value>sem resposta a tempo (tempo limite esgotado)</value></data>
+  <data name="PluginStoreReason_tls" xml:space="preserve"><value>a ligação segura falhou (certificado ou protocolo TLS)</value></data>
+  <data name="PluginStoreReason_connection" xml:space="preserve"><value>a ligação foi recusada ou interrompida</value></data>
+  <data name="PluginStoreReason_too-large" xml:space="preserve"><value>a resposta era maior do que o permitido</value></data>
+  <data name="PluginStoreReason_network" xml:space="preserve"><value>um erro de rede</value></data>
+  <data name="PluginStoreReason_http" xml:space="preserve"><value>o anfitrião do catálogo respondeu com o estado HTTP {0}</value></data>
+  <data name="PluginStoreEmpty_catalog-off" xml:space="preserve"><value>O catálogo de plugins não está configurado</value></data>
+  <data name="PluginStoreEmptyText_catalog-off" xml:space="preserve"><value>Ative o catálogo de plugins e introduza o respetivo endereço em Administração → Plugins → Origem do catálogo. Até lá, a loja não tem nada para mostrar.</value></data>
+  <data name="PluginStoreEmpty_not-loaded" xml:space="preserve"><value>O catálogo de plugins ainda não foi carregado</value></data>
+  <data name="PluginStoreEmptyText_not-loaded" xml:space="preserve"><value>Carregue-o agora: o servidor transfere o catálogo assinado e verifica a respetiva assinatura.</value></data>
+  <data name="PluginStoreEmpty_catalog-error" xml:space="preserve"><value>O catálogo de plugins não pode ser utilizado</value></data>
+  <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>A última atualização falhou: {0}</value></data>
+  <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>Nada para mostrar enquanto a loja estiver inacessível</value></data>
+  <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>Os plugins aparecem aqui assim que este servidor conseguir voltar a aceder ao catálogo.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Ainda não há plugins publicados</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>O catálogo está configurado e verificado, mas ainda não lista plugins. Os novos plugins aparecem aqui após a próxima atualização.</value></data>
+  <data name="PluginStoreOpenSource" xml:space="preserve"><value>Abrir Origem do catálogo</value></data>
+  <data name="PluginStoreSearchLabel" xml:space="preserve"><value>Pesquisar plugins</value></data>
+  <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>Nome, editor ou funcionalidade</value></data>
+  <data name="PluginStorePriceFilter" xml:space="preserve"><value>Preço e compatibilidade</value></data>
+  <data name="PluginStoreCompatibleOnly" xml:space="preserve"><value>Compatível com este computador</value></data>
+  <data name="PluginStoreCategories" xml:space="preserve"><value>Categorias</value></data>
+  <data name="PluginStoreAllCategories" xml:space="preserve"><value>Todas</value></data>
+  <data name="PluginStoreShowing" xml:space="preserve"><value>A mostrar {0} de {1, plural, one {# plugin} other {# plugins}}</value></data>
+  <data name="PluginStoreNoMatch" xml:space="preserve"><value>Nenhum plugin corresponde</value></data>
+  <data name="PluginStoreNoMatchText" xml:space="preserve"><value>Experimente outra pesquisa ou remova um filtro.</value></data>
+  <data name="PluginStoreClearFilters" xml:space="preserve"><value>Limpar filtros</value></data>
+  <data name="PluginStoreGridLabel" xml:space="preserve"><value>Plugins</value></data>
+  <data name="PluginStoreShowMore" xml:space="preserve"><value>Mostrar mais {0, plural, one {# plugin} other {# plugins}}</value></data>
+  <data name="PluginStoreUnknownPublisher" xml:space="preserve"><value>Editor não indicado</value></data>
+  <data name="PluginStoreFirstParty" xml:space="preserve"><value>Do ContextIndex</value></data>
+  <data name="PluginStoreCategory_acceleration" xml:space="preserve"><value>Aceleração</value></data>
+  <data name="PluginStoreCategory_search" xml:space="preserve"><value>Pesquisa</value></data>
+  <data name="PluginStoreCategory_appearance" xml:space="preserve"><value>Aparência</value></data>
+  <data name="PluginStoreCategory_analytics" xml:space="preserve"><value>Análise</value></data>
+  <data name="PluginStoreCategory_connectors" xml:space="preserve"><value>Conectores</value></data>
+  <data name="PluginStoreCategory_indexing" xml:space="preserve"><value>Indexação</value></data>
+  <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Idiomas</value></data>
+  <data name="PluginStoreCategory_other" xml:space="preserve"><value>Outros</value></data>
+  <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Gratuito para uso pessoal</value></data>
+  <data name="PluginStorePriceFreeMayBecomePaid" xml:space="preserve"><value>Gratuito, pode passar a pago</value></data>
+  <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Pago · avaliação de {0, plural, one {# dia} other {# dias}}</value></data>
+  <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Pago · gratuito para uso pessoal</value></data>
+  <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Atualização disponível (versão instalada: {0})</value></data>
+  <data name="PluginStoreScreenshots" xml:space="preserve"><value>Capturas de ecrã</value></data>
+  <data name="PluginStoreScreenshotOf" xml:space="preserve"><value>Captura de ecrã {0} de {1}</value></data>
+  <data name="PluginStorePreviousScreenshot" xml:space="preserve"><value>Captura de ecrã anterior</value></data>
+  <data name="PluginStoreNextScreenshot" xml:space="preserve"><value>Captura de ecrã seguinte</value></data>
+  <data name="PluginStoreShowScreenshot" xml:space="preserve"><value>Mostrar a captura de ecrã {0}: {1}</value></data>
+  <data name="PluginStoreInstalledVersion" xml:space="preserve"><value>Versão instalada</value></data>
+  <data name="PluginStoreLicence" xml:space="preserve"><value>Licença</value></data>
+  <data name="PluginStorePriceModel" xml:space="preserve"><value>Preço</value></data>
+  <data name="PluginStorePriceUnknown" xml:space="preserve"><value>Não indicado</value></data>
+  <data name="PluginStoreFreeTermsHint" xml:space="preserve"><value>Gratuito por agora; pode passar a pago mais tarde. Confirma os termos dos plugins gratuitos ao instalá-lo.</value></data>
+  <data name="PluginStoreTrialHint" xml:space="preserve"><value>Pode ser iniciada neste servidor uma avaliação de {0, plural, one {# dia} other {# dias}}.</value></data>
+  <data name="PluginStoreRequirements" xml:space="preserve"><value>Requisitos e compatibilidade</value></data>
+  <data name="PluginStoreFitsThisComputer" xml:space="preserve"><value>É adequado a este computador (sistema operativo, processador e hardware conforme declarados).</value></data>
+  <data name="PluginStoreRequiresOs" xml:space="preserve"><value>Sistema operativo: {0}</value></data>
+  <data name="PluginStoreRequiresArchitecture" xml:space="preserve"><value>Arquitetura do processador: {0}</value></data>
+  <data name="PluginStoreRequiresWindowsBuild" xml:space="preserve"><value>Compilação {0} do Windows ou posterior</value></data>
+  <data name="PluginStoreRequiresHardware" xml:space="preserve"><value>Hardware: {0} ({1})</value></data>
+  <data name="PluginStoreAnyVendor" xml:space="preserve"><value>qualquer fabricante</value></data>
+  <data name="PluginStorePluginApi" xml:space="preserve"><value>API de plugins {0}</value></data>
+  <data name="PluginStorePermissions" xml:space="preserve"><value>Permissões</value></data>
+  <data name="PluginStorePermissionsHint" xml:space="preserve"><value>O que o plugin pede. Concede ou recusa cada permissão quando aprova o plugin.</value></data>
+  <data name="PluginStoreNoPermissions" xml:space="preserve"><value>O catálogo não lista permissões para este plugin.</value></data>
+  <data name="PluginsJumpLabel" xml:space="preserve"><value>Partes desta página</value></data>
+  <data name="PluginsGroupBrowse" xml:space="preserve"><value>Explorar</value></data>
+  <data name="PluginsGroupInstalled" xml:space="preserve"><value>Instalados</value></data>
+  <data name="PluginsGroupAdvanced" xml:space="preserve"><value>Definições e opções avançadas</value></data>
+  <data name="PluginCatalogSourceTitle" xml:space="preserve"><value>Origem do catálogo</value></data>
+  <data name="PluginStoreFavorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="PluginStoreFavorite" xml:space="preserve"><value>Adicionar {0} aos seus favoritos</value></data>
+  <data name="PluginStoreUnfavorite" xml:space="preserve"><value>Remover {0} dos seus favoritos</value></data>
+  <data name="PluginStoreFavoriteShort" xml:space="preserve"><value>Adicionar aos favoritos</value></data>
+  <data name="PluginStoreUnfavoriteShort" xml:space="preserve"><value>Remover dos favoritos</value></data>
+  <data name="PluginStoreFavoritesSynced" xml:space="preserve"><value>Os seus favoritos acompanham-no através da conta do ContextIndex Cloud associada; só são enviados os identificadores dos plugins.</value></data>
+  <data name="PluginStoreFavoritesCloudUnavailable" xml:space="preserve"><value>Os seus favoritos ficam neste servidor: o ContextIndex Cloud ainda não guarda favoritos.</value></data>
+  <data name="PluginStoreFavoritesOtherAccount" xml:space="preserve"><value>Os seus favoritos ficam neste servidor: a conta do ContextIndex Cloud associada pertence a outro utilizador.</value></data>
+  <data name="PluginStoreManageInstalled" xml:space="preserve"><value>Plugins instalados</value></data>
+  <data name="PluginStoreOpen" xml:space="preserve"><value>Abrir a loja de plugins</value></data>
+  <data name="NavPluginStore" xml:space="preserve"><value>Loja de plugins</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Definido pela configuração (ContextIndex:Plugins:Catalog): só de leitura aqui. Altere-o na configuração e reinicie o ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>O ContextIndex está a ser executado no contentor oficial: o endereço do catálogo vem apenas da configuração (ContextIndex:Plugins:Catalog:Url) e não pode ser alterado aqui. Pode continuar a ativar ou desativar o catálogo.</value></data>
 </root>
