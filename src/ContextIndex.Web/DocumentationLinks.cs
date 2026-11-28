@@ -45,6 +45,8 @@ public static class DocumentationLinks
         new("monitoring/search", "user-guide/search-quality"),
         new("monitoring/models", "user-guide/model-performance"),
         new("reports", "user-guide/reports"),
+        // A plugin's page (extension point ui-contributions): the page about plugin pages, cards and themes.
+        new("plugins", "administration/plugin-ui"),
         new("account/usage", "user-guide/my-usage"),
         new("account/notifications", "user-guide/my-notifications"),
         new("account/api-keys", "user-guide/api-access"),
