@@ -1645,6 +1645,17 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `uncommittedOnly` | قيمة منطقية | لا |  |
 | `localOnly` | قيمة منطقية | لا |  |
 
+### `SearchRerankInfo` {#schema-searchrerankinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `status` | سلسلة نصية | نعم |  |
+| `reranker` | سلسلة نصية، يقبل null | لا |  |
+| `name` | سلسلة نصية، يقبل null | لا |  |
+| `candidates` | عدد صحيح (int32) | لا |  |
+| `durationMs` | عدد صحيح (int64) | لا |  |
+| `reason` | سلسلة نصية، يقبل null | لا |  |
+
 ### `SearchResponse` {#schema-searchresponse}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1664,6 +1675,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `projects` | مصفوفة من [`SearchedProject`](#schema-searchedproject) | لا |  |
 | `failedProjects` | مصفوفة من [`ProjectFailure`](#schema-projectfailure) | لا |  |
 | `partial` | قيمة منطقية | لا |  |
+| `reranking` | [`SearchRerankInfo`](#schema-searchrerankinfo)، يقبل null | لا |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
@@ -1695,6 +1707,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `alsoFoundIn` | مصفوفة من [`DuplicateLocation`](#schema-duplicatelocation) | لا |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo)، يقبل null | لا |  |
 | `attachments` | مصفوفة من [`AttachmentReference`](#schema-attachmentreference) | لا |  |
+| `reranked` | قيمة منطقية، يقبل null | لا |  |
+| `rerankScore` | عدد (double)، يقبل null | لا |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 
