@@ -3441,6 +3441,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>الذاكرة المشتركة</value></data>
   <data name="MonPower" xml:space="preserve"><value>القدرة</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>تظهر درجة الحرارة والقدرة حيث يُبلغ عنهما برنامج التشغيل: درجة الحرارة كما في إدارة المهام، والقدرة فقط مع مكتبة برنامج تشغيل الشركة المصنِّعة (NVIDIA: تُثبَّت مع برنامج التشغيل).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (نظام Windows الفرعي لـ Linux): وحدات معالجة الرسومات هذه تابعة لـ Windows، ويجري الوصول إليها عبر برنامج تشغيل الرسومات في Windows (/dev/dxg).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>المستشعرات التي يتيحها نظام التشغيل دون صلاحيات المسؤول، إضافة إلى درجات حرارة GPU.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>أكثر المستشعرات حرارة</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>لا توجد مستشعرات حرارة</value></data>

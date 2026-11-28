@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-332 screenshots, 3006 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `e6d977a7`.
+333 screenshots, 3015 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `28735851`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2367 |
-| missing | 639 |
+| missing | 648 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -45,7 +45,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `api-analytics/charts` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/9 | user-guide/api-analytics.mdx |
-| `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 52 | 324 | admin | 0/9 | user-guide/api-analytics.mdx |
+| `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 52 | 325 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage | 28 | 150 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/groups` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/page` | page | `/monitoring/api?range=1h` | ApiAnalyticsPage | 72 | 507 | admin | 0/9 | user-guide/api-analytics.mdx |
@@ -464,7 +464,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `search-quality/kpis` | detail | `/monitoring/search` | SearchQualityPage | 31 | 158 | admin | 0/9 | user-guide/search-quality.mdx |
-| `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 93 | 710 | admin | 0/9 | user-guide/search-quality.mdx |
+| `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 93 | 711 | admin | 0/9 | user-guide/search-quality.mdx |
 | `search-quality/reference` | detail | `/monitoring/search` | SearchQualityPage | 31 | 158 | admin | 0/9 | user-guide/search-quality.mdx |
 
 ### settings
@@ -542,10 +542,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `system-monitor/cpu` | detail | `/monitoring/system` | CpuPanel | 9 | 71 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/disks` | detail | `/monitoring/system` | DisksPanel | 18 | 88 | admin | 0/9 | user-guide/system-monitor.mdx |
-| `system-monitor/gpu` | detail | `/monitoring/system` | GpuPanel | 14 | 74 | admin | 0/9 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu` | detail | `/monitoring/system` | GpuPanel | 14 | 75 | admin | 0/9 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu-wsl2` | detail | `/monitoring/system` | GpuPanel | 14 | 75 | admin | 0/9 |  |
 | `system-monitor/memory` | detail | `/monitoring/system` | MemoryPanel | 10 | 56 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/network` | detail | `/monitoring/system` | NetworkPanel | 17 | 60 | admin | 0/9 | user-guide/system-monitor.mdx |
-| `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 90 | 647 | admin | 0/9 | user-guide/system-monitor.mdx |
+| `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 90 | 648 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/process` | detail | `/monitoring/system` | ProcessPanel | 7 | 53 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/sensors` | detail | `/monitoring/system` | SensorsPanel | 16 | 54 | admin | 0/9 | user-guide/system-monitor.mdx |
 
@@ -637,7 +638,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | FileLimitsPanel | `projects/file-limits` |
 | FolderEditor | `projects/folder` |
 | GpuAccelerationStatus | `ai-models/gpu-panel`, `troubleshooting/gpu-off` |
-| GpuPanel | `system-monitor/gpu` |
+| GpuPanel | `system-monitor/gpu`, `system-monitor/gpu-wsl2` |
 | GraphCanvas | `graph/canvas-toolbar` |
 | GraphExplorerPage | `graph/architecture`, `graph/cross-project`, `graph/files`, `graph/knowledge`, `graph/landing`, `graph/table` |
 | GraphExplorerView | `graph/evidence`, `graph/mermaid`, `graph/toolbar` |
@@ -741,14 +742,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 332 |
-| Routes | 332 |
-| Icon | 330 |
+| App | 333 |
+| Routes | 333 |
+| Icon | 331 |
 | Button | 311 |
 | FrameSweep | 311 |
-| Badge | 287 |
+| Badge | 288 |
 | Callout | 287 |
-| Section | 249 |
+| Section | 250 |
 | ErrorState | 242 |
 | Skeleton | 227 |
 | LogoProgress | 224 |
@@ -760,7 +761,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | CopyButton | 202 |
 | PageHeader | 187 |
 | Dialog | 180 |
-| EmptyState | 178 |
+| EmptyState | 179 |
 | CodeBlock | 175 |
 | Pagination | 175 |
 | TextField | 175 |
@@ -809,14 +810,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | TabBar | 85 |
 | TabPanel | 85 |
 | Tabs | 85 |
-| SegmentedControl | 83 |
+| SegmentedControl | 84 |
 | ErrorSummary | 69 |
 | StatTile | 68 |
-| ProgressBar | 59 |
+| ProgressBar | 60 |
 | FilterChip | 57 |
 | RowAction | 51 |
 | RowActions | 51 |
-| LineChart | 45 |
+| LineChart | 46 |
 | SearchField | 43 |
 | Breathe | 42 |
 | PgvectorSetupGuide | 37 |
@@ -1220,6 +1221,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `system-monitor/cpu` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/disks` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/gpu` | all | outdated | changed: code, style, text, data, capture |
+| `system-monitor/gpu-wsl2` | all | missing | not generated yet |
 | `system-monitor/memory` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/network` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/page` | all | outdated | changed: code, style, text, data, capture |

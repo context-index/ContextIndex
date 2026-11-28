@@ -358,6 +358,7 @@ public static partial class AuditActions
         new("execution-provider.device-selection-changed", "The execution provider of a GPU changed: automatic, the built-in one or an acceleration pack's provider (old → new)."),
         new("execution-provider.license-accepted", "An administrator accepted the vendor licences of an acceleration pack's component before installing it (licence names and addresses, component and version)."),
         new("execution-provider.component-installed", "An acceleration pack installed a component (a vendor runtime downloaded and verified, a Windows ML provider), or the install failed and why."),
+        new("execution-provider.offer-state-changed", "The state of an acceleration pack's provider for a GPU changed (old → new, the environment and the pack's reason): for example CUDA unavailable in WSL 2, ready after an install, or failed."),
         new("plugin.mcp-tool-called", "A plugin's MCP tool was called (tool, plugin, effect, outcome and the changes it reported: old → new)."),
         new("plugin.mcp-tool-denied", "A call of a plugin's MCP tool was refused (switched off, unlicensed or the credential lacks the mcp:write scope)."),
         new("vector-space.version-created", "A new vector space version of a project was created for an embedding profile (built in the background by a plugin)."),

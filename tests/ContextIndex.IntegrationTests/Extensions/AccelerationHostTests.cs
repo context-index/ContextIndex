@@ -7,6 +7,7 @@ using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Npu;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,7 +28,7 @@ public sealed class AccelerationHostTests
     private static readonly DxgiAdapter Nvidia = new(0, "NVIDIA RTX", 0x10DE, 0x2C59, "0x00000000_0x00016cc4", 16L << 30, 0, false, "32.0.15.9184");
     private static readonly DxgiAdapter Radeon = new(1, "AMD Radeon", 0x1002, 0x150E, "0x00000000_0x00028dca", 288L << 20, 8L << 30, false, "32.0.13062.3005");
 
-    private static async Task<(TestEnvironment Env, FakeExtensionResolver Resolver, FakeRegistry Registry)> CreateAsync()
+    private static async Task<(TestEnvironment Env, FakeExtensionResolver Resolver, FakeRegistry Registry)> CreateAsync(IEmbeddingGpuDetector? detector = null)
     {
         var resolver = new FakeExtensionResolver();
         var registry = new FakeRegistry();
@@ -35,7 +36,7 @@ public sealed class AccelerationHostTests
         {
             s.AddSingleton<IExtensionPointResolver>(resolver);
             s.AddSingleton<IOrtEpRegistry>(registry);
-            s.AddSingleton<IEmbeddingGpuDetector>(new FixedDetector(Nvidia, Radeon));
+            s.AddSingleton<IEmbeddingGpuDetector>(detector ?? new FixedDetector(Nvidia, Radeon));
         });
         return (env, resolver, registry);
     }
@@ -143,6 +144,117 @@ public sealed class AccelerationHostTests
             Assert.Null(host.ConfigureEmbeddingSession(options, Gpu(device, Nvidia), "model"));
             Assert.Contains(resolver.Fallbacks, f => f.Reason.StartsWith("Detection failed", StringComparison.Ordinal));
             Assert.Contains("detection failed", host.Describe().Packs.Single().Problems.Single(), StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>
+    /// WSL 2 (faked report: /dev/dxg, the Windows driver's libcuda.so and nvidia-smi, no DRM card, no Vulkan device): the host lists the NVIDIA
+    /// GPU for the packs, tells them the environment, refuses to install a component the pack marks not installable, and audits the offer that
+    /// became unavailable once (with the reason), and again when it changes.
+    /// </summary>
+    [Fact]
+    public async Task In_WSL_2_the_host_lists_the_NVIDIA_GPU_passes_the_environment_and_audits_the_unavailable_offer()
+    {
+        // No real DXGI adapter in play here (Linux has none): the embedding hardware probe gets an empty detector too, else its own DI
+        // registration (the other tests' Nvidia + Radeon) would leak into the listed devices.
+        var (env, resolver, _) = await CreateAsync(new FixedDetector());
+        await using (env)
+        {
+            var gpu = new LinuxNvidiaGpu(0, "NVIDIA GeForce RTX 5080 Laptop GPU", "5f2c0d1e9a8b7c6d5e4f3a2b1c0d9e8f", "0000:01:00.0", 16303L << 20, null, null, "591.84", "nvidia-smi");
+            var report = new LinuxGpuReport(GpuEnvironments.Wsl2, true, "591.84", "/usr/lib/wsl/lib/libcuda.so.1", [gpu], ["dxg", "libcuda", "nvidia-smi"]);
+            var pack = new EnvironmentPack();
+            resolver.Add(PluginExtensionPoints.ExecutionProviders, pack, plugin: "acme.nvidia");
+            var host = new ExecutionProviderHost(resolver, new FixedDetector(), NullLogger<ExecutionProviderHost>.Instance, env.Services.GetService<ExtensionUsageMeter>(),
+                env.Services) { LinuxReport = () => report };
+
+            var described = await host.DescribeAsync(Ct);
+            Assert.Equal(ExecutionEnvironments.Wsl2, described.Environment);
+            var device = Assert.Single(described.Devices);
+            Assert.Equal(("nvidia:5f2c0d1e9a8b7c6d5e4f3a2b1c0d9e8f", "NVIDIA", 0x10DEu, "591.84"), (device.Id, device.Vendor, device.VendorId, device.DriverVersion));
+            Assert.Equal(ExecutionEnvironments.Wsl2, pack.Environment);
+            Assert.Equal(ExecutionProviderStates.Unavailable, described.Packs.Single().Offers.Single().State);
+
+            // The pack's component is not installable here: the host refuses before the pack is asked (no download starts).
+            var refused = await Assert.ThrowsAsync<ValidationException>(() =>
+                host.InstallAsync(TestEnvironment.Admin, new ExecutionProviderInstallRequestBody("acme.nvidia/nvidia", "runtime", true), Ct));
+            Assert.Contains("cannot be installed here", refused.Errors["component"].Single(), StringComparison.Ordinal);
+            Assert.Equal(0, pack.Installs);
+
+            // Audited once while the state stays (later detections of the same state write nothing), with the environment and the reason.
+            await WaitUntilAsync(() => AuditAsync(env, "execution-provider.offer-state-changed").GetAwaiter().GetResult().Count == 1);
+            await host.InvalidateAsync();
+            host.Describe();
+            await Task.Delay(200, Ct);
+            var audited = Assert.Single(await AuditAsync(env, "execution-provider.offer-state-changed"));
+            Assert.Equal(("system", "acme.nvidia/nvidia#cuda gpu " + device.Id), (audited.Actor, audited.Target));
+            Assert.Contains("unknown", audited.Details, StringComparison.Ordinal);
+            Assert.Contains("unavailable", audited.Details, StringComparison.Ordinal);
+            Assert.Contains("environment wsl2", audited.Details, StringComparison.Ordinal);
+            Assert.Contains("CUDA cannot be used in WSL 2", audited.Details, StringComparison.Ordinal);
+
+            // Native Linux (another report): a provider that can be installed is not audited when first seen; its change to unavailable is (old -> new).
+            var native = report with { Environment = GpuEnvironments.Native };
+            var nativeHost = new ExecutionProviderHost(resolver, new FixedDetector(), NullLogger<ExecutionProviderHost>.Instance, null, env.Services) { LinuxReport = () => native };
+            var nativeReport = nativeHost.Describe();
+            Assert.Equal(ExecutionEnvironments.Native, nativeReport.Environment);
+            Assert.Equal(ExecutionProviderStates.NotInstalled, nativeReport.Packs.Single().Offers.Single().State);
+            await Task.Delay(200, Ct);
+            Assert.Single(await AuditAsync(env, "execution-provider.offer-state-changed"));
+            pack.Unavailable = true;
+            await nativeHost.InvalidateAsync();
+            nativeHost.Describe();
+            await WaitUntilAsync(() => AuditAsync(env, "execution-provider.offer-state-changed").GetAwaiter().GetResult().Count == 2);
+            Assert.Contains(await AuditAsync(env, "execution-provider.offer-state-changed"),
+                a => a.Details!.Contains("not-installed", StringComparison.Ordinal) && a.Details.Contains("environment native", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public void Linux_NVIDIA_GPUs_of_the_report_are_added_only_when_no_listed_device_is_an_NVIDIA_GPU()
+    {
+        var gpu = new LinuxNvidiaGpu(0, "NVIDIA L4", null, "0000:00:03.0", 24L << 30, null, null, "580.95.05", "procfs");
+        var report = new LinuxGpuReport(GpuEnvironments.Native, true, "580.95.05", null, [gpu], ["procfs"]);
+        var added = Assert.Single(ExecutionProviderHost.WithLinuxNvidia([], report));
+        Assert.Equal(("nvidia:0", 24L << 30, -1), (added.Id, added.MemoryBytes, added.AdapterIndex));
+        var vulkan = new ExecutionDevice("vk:10de-27b8-0", "NVIDIA L4", "NVIDIA", -1, 24L << 30, false) { VendorId = 0x10DE };
+        Assert.Equal([vulkan], ExecutionProviderHost.WithLinuxNvidia([vulkan], report));
+        var amd = new ExecutionDevice("vk:1002-150e-0", "AMD Radeon", "AMD", -1, 0, true) { VendorId = 0x1002 };
+        Assert.Equal(2, ExecutionProviderHost.WithLinuxNvidia([amd], report).Count);
+        Assert.Equal([amd], ExecutionProviderHost.WithLinuxNvidia([amd], null));
+        Assert.Equal([amd], ExecutionProviderHost.WithLinuxNvidia([amd], LinuxGpuReport.None));
+    }
+
+    /// <summary>An NVIDIA pack that is unavailable in WSL 2 (and when told so), with a runtime it cannot install there.</summary>
+    private sealed class EnvironmentPack : IExecutionProviderPack
+    {
+        public string? Environment;
+        public bool Unavailable;
+        public int Installs;
+        public string Id => "nvidia";
+        public string DisplayName => "nvidia pack";
+        public int ContractVersion => 2;
+        public IReadOnlyList<string> Providers => ["cuda"];
+
+        public ExecutionProviderDetection Detect(ExecutionProviderDetectionRequest request)
+        {
+            Environment = request.Environment;
+            var wsl = request.Environment == ExecutionEnvironments.Wsl2 || Unavailable;
+            var detail = wsl ? "CUDA cannot be used in WSL 2: ONNX Runtime finds no GPU there." : null;
+            var mine = request.Devices.Where(d => d.VendorId == 0x10DE).ToList();
+            return new ExecutionProviderDetection(new Dictionary<string, string>(), detail is null ? [] : [detail])
+            {
+                Offers = mine.Select(d => new ExecutionProviderOffer(d.Id, "cuda", "CUDA", wsl ? ExecutionProviderStates.Unavailable : ExecutionProviderStates.NotInstalled, [], detail)).ToList(),
+                Components = [new ExecutionProviderComponent("runtime", "CUDA runtime", "download", wsl ? ExecutionProviderStates.Unavailable : ExecutionProviderStates.NotInstalled,
+                    "13.0", wsl ? 0 : 729L << 20, [new ExecutionProviderLicense("Vendor EULA", "https://example.org/eula")], true, CanInstall: !wsl, detail)],
+            };
+        }
+
+        public ExecutionProviderResult ConfigureEmbeddingSession(EmbeddingSessionRequest request) => ExecutionProviderResult.Declined;
+
+        public Task<ExecutionProviderDetection> InstallAsync(ExecutionProviderInstallRequest request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Installs);
+            return Task.FromResult(Detect(request.Detection));
         }
     }
 
