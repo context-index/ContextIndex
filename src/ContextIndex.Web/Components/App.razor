@@ -44,8 +44,9 @@
     }
     @if (themeTag is not null)
     {
-        @* Themes of plugins (extension point ui-contributions): --ci-* colour tokens under :root[data-ci-theme="<id>"], written by the host. *@
-        <link href="@($"plugin-themes.css?v={themeTag}")" rel="stylesheet" />
+        @* Themes of plugins (extension point ui-contributions): --ci-* colour tokens under :root[data-ci-theme="<id>"], written by the host.
+           data-ci-plugin-themes: ci.theme.offer (js/ci.js) replaces it when the themes change while the page is open. *@
+        <link href="@($"plugin-themes.css?v={themeTag}")" rel="stylesheet" data-ci-plugin-themes />
     }
     <ImportMap nonce="@ContextIndex.Web.Security.ContentSecurityPolicy.Nonce(HttpContext)" />
     <HeadOutlet @rendermode="PageRenderMode" />

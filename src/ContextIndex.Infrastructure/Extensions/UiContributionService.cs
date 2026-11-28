@@ -9,6 +9,7 @@ using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
 using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Plugins;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -37,8 +38,10 @@ public sealed class UiSettingsDocument
 /// contribution shows an error card and is reported as a fallback (logged and audited once an hour). Actions, settings and the hide list are
 /// audited.
 /// </summary>
+/// <param name="plugins">The plugin runtime (null in tests without plugins): which plugins are active, their licence verdict and the change
+/// notifications behind <see cref="Changed"/>.</param>
 public sealed partial class UiContributionService(IExtensionPointResolver resolver, ExtensionStateStore state, IServiceScopeFactory scopes,
-    ILogger<UiContributionService> logger, FeatureUsageCounters? usage = null, TimeProvider? time = null) : IUiContributions
+    ILogger<UiContributionService> logger, FeatureUsageCounters? usage = null, TimeProvider? time = null, PluginRuntime? plugins = null) : IUiContributions
 {
     public const string HiddenDocument = "ui-hidden";
     public const string SettingsDocument = "ui-settings";
@@ -346,6 +349,7 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
             await AuditAsync(scope, "ui-contribution.visibility-changed", key, true,
                 AuditChanges.Change("hidden", was ? "yes" : "no", request.Hidden ? "yes" : "no") ?? "", cancellationToken);
             usage?.Count(FeatureUsageKeys.Feature, request.Hidden ? "ui-contributions.hidden" : "ui-contributions.shown");
+            RaiseChanged();
         }
         return view with { Hidden = request.Hidden };
     }
@@ -369,6 +373,70 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
     }
 
     public void CountThemeChosen(bool pluginTheme) => usage?.Count(FeatureUsageKeys.Feature, pluginTheme ? "ui-contributions.theme-chosen" : "ui-contributions.built-in-theme-chosen");
+
+    public async Task<UiThemePluginState> ThemePluginStateAsync(string pluginId, CancellationToken cancellationToken)
+    {
+        if (plugins is null || string.IsNullOrWhiteSpace(pluginId)) return UiThemePluginState.NotActive;
+        try
+        {
+            if (!plugins.Describe().Any(p => p.PluginId == pluginId && p.State == PluginRuntimeState.Active && !p.RevokedPendingRestart))
+                return UiThemePluginState.NotActive;
+            // The host's licence verdict first (a paid plugin without a usable licence, or a check that is still running; free plugins pass).
+            if (plugins.LicenseRefusal(pluginId) is { } refusal) return new UiThemePluginState(true, UiThemeWithheld.Licence, Clip(refusal, 300));
+            var contributions = plugins.ExtensionContributions.Where(c => c.PluginId == pluginId && c.Point == PluginExtensionPoints.UiContributions).ToList();
+            if (contributions.Count == 0) return new UiThemePluginState(true, UiThemeWithheld.Unavailable, null);
+            IReadOnlyList<ActiveExtension<IUiContributionProvider>> resolved;
+            try { resolved = resolver.ResolveAll<IUiContributionProvider>(PluginExtensionPoints.UiContributions); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { resolved = []; }
+            if (!resolved.Any(r => r.PluginId == pluginId)) return new UiThemePluginState(true, UiThemeWithheld.NotSelected, null);
+            var themes = (await EntriesAsync(new AccessScope { IsAuthenticated = false, DisplayName = "theme" }, cancellationToken))
+                .Where(e => e.Provider.PluginId == pluginId && e.View.Kind == UiContributionKinds.Theme).Select(e => e.View).ToList();
+            if (themes.Count == 0) return new UiThemePluginState(true, UiThemeWithheld.Unavailable, null);
+            if (themes.Any(t => t.Available && !t.Hidden)) return new UiThemePluginState(true, null, null);
+            if (themes.Any(t => t.Available)) return new UiThemePluginState(true, UiThemeWithheld.Hidden, null);
+            return new UiThemePluginState(true, UiThemeWithheld.Unavailable, themes.Select(t => t.Problem).FirstOrDefault(p => p is not null));
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The state of the themes of plugin {Plugin} could not be read", pluginId);
+            return UiThemePluginState.NotActive;
+        }
+    }
+
+    private Action? changed;
+    private int listening;
+
+    public event Action? Changed
+    {
+        add
+        {
+            changed += value;
+            // Listens to the sources once, on the first subscriber (a singleton: the runtime and the extension-point host live as long).
+            if (Interlocked.Exchange(ref listening, 1) == 1) return;
+            if (plugins is not null) plugins.ExtensionsChanged += RaiseChanged;
+            if (resolver is ExtensionPointHost host) host.SelectionChanged += (point, _) =>
+            {
+                if (point == PluginExtensionPoints.UiContributions) RaiseChanged();
+            };
+        }
+        remove => changed -= value;
+    }
+
+    /// <summary>Tells the listeners (open theme switches) in the background; a failing listener is logged.</summary>
+    private void RaiseChanged()
+    {
+        var handlers = changed;
+        if (handlers is null) return;
+        _ = Task.Run(() =>
+        {
+            foreach (var handler in handlers.GetInvocationList().Cast<Action>())
+            {
+                try { handler(); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "A listener of the UI contributions failed"); }
+            }
+        });
+    }
 
     // ------------------------------------------------------------------------------------------------------------------------------ internals
 

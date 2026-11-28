@@ -706,16 +706,20 @@
                     </ul>
                 }
             </nav>
-            <div class="ci-chat-sidebar-foot">
-                @if (conversations.Count > 1)
-                {
-                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="DeleteAllAsync" data-testid="chat-delete-all">@L["ChatDeleteAll"]</Button>
-                }
-                @if (status is { RetentionDays: > 0 })
-                {
-                    <p class="ci-help ci-chat-retention">@L["ChatRetentionNote", status.RetentionDays]</p>
-                }
-            </div>
+            @* Outside the scrolling list (ChatPage.razor.css): it never covers an entry. Rendered only with something to show. *@
+            @if (conversations.Count > 1 || status is { RetentionDays: > 0 })
+            {
+                <div class="ci-chat-sidebar-foot" data-testid="chat-sidebar-foot">
+                    @if (conversations.Count > 1)
+                    {
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="DeleteAllAsync" data-testid="chat-delete-all">@L["ChatDeleteAll"]</Button>
+                    }
+                    @if (status is { RetentionDays: > 0 })
+                    {
+                        <p class="ci-help ci-chat-retention">@L["ChatRetentionNote", status.RetentionDays]</p>
+                    }
+                </div>
+            }
         </div>
     };
 

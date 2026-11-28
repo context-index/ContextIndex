@@ -331,7 +331,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
                     new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256, package.Manifest?.Permissions,
                         package.Manifest?.UsageMeters,
                         // Usage meters by name only for packages signed with a first-party publisher key (the version lockstep's rule), never by id.
-                        new PluginCompatibility(Options).IsFirstParty(package, PluginsDirectory)));
+                        new PluginCompatibility(Options).IsFirstParty(package, PluginsDirectory), package.Manifest?.Pricing));
             }
             catch (PluginLoadException ex)
             {
