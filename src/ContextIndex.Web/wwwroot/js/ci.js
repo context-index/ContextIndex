@@ -195,6 +195,35 @@ function focusElement(element, select) {
     return true;
 }
 
+/**
+ * Deep links to a row (PluginStoreLinks: an installed plugin's row, an extension point): waits until the page has rendered the element
+ * (pages load their data after the navigation), scrolls it to the middle, moves the focus there and highlights it for a moment
+ * (ci-reveal-flash; no animation with reduced motion). Gives up after the timeout. Returns at once.
+ */
+function reveal(id, timeoutMs = 10000) {
+    if (!id) return false;
+    const started = Date.now();
+    const attempt = () => {
+        const element = document.getElementById(id);
+        if (!element) {
+            if (Date.now() - started < timeoutMs) setTimeout(attempt, 100);
+            return;
+        }
+        setTimeout(() => {
+            const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            element.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+            if (!isFocusable(element)) element.setAttribute("tabindex", "-1");
+            element.focus({ preventScroll: true });
+            element.classList.remove("ci-reveal-flash");
+            void element.offsetWidth;
+            element.classList.add("ci-reveal-flash");
+            setTimeout(() => element.classList.remove("ci-reveal-flash"), 2600);
+        }, 80);
+    };
+    attempt();
+    return true;
+}
+
 function scrollToId(id) {
     const element = document.getElementById(id);
     if (!element) return false;
@@ -794,7 +823,7 @@ const palette = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
 
 // Popups of the page (menus such as the user menu, Components/UI/Menu; listboxes such as the chat's model picker; the language picker):
 // one shared way to close them. A component registers its open popup with ci.popup.bind(root, owner, trigger); a press (mouse, pen or
@@ -876,4 +905,4 @@ document.addEventListener("keydown", (event) => {
 window.ci.listbox = listbox;
 window.ci.popup = popup;
 
-export { theme, copyText, dialog, focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette, media };
+export { theme, copyText, dialog, focusElement, scrollToId, reveal, goToFragment, downloadText, measure, visibility, chat, form, palette, media };

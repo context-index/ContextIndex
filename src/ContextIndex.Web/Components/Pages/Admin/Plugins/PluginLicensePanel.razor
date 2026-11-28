@@ -5,7 +5,27 @@
 
 @* License of one plugin: the lifecycle state, the installed license file (format 1 or 2), renewal by upload or paste, removal and, for
    format-2 licenses, the customer, the account match and the seats. *@
-<div class="ci-pkg-license" data-testid="plugin-license" data-ui-id="admin.plugins.assemblies.card.license">
+<div class="ci-pkg-license" data-testid="plugin-license" data-ui-id="admin.plugins.assemblies.card.license" data-free="@(Free ? "true" : null)">
+    @if (Free && License?.Installed != true && !addLicence)
+    {
+        @* A free plugin (manifest pricing "free") needs no licence: no licence state, no activation warning, no upload buttons - only a quiet
+           link to add one, for a plugin that checks licences (one that may become paid later). *@
+        <div class="ci-cluster">
+            <span class="ci-label">@L["PluginLicenseTitle"]</span>
+            <StatusChip Kind="StatusKind.Success" Label="@L["PluginLicenseFree"]" data-testid="plugin-license-free" data-ui-id="admin.plugins.assemblies.card.license.free" />
+        </div>
+        @if (Pricing?.MayBecomePaid == true)
+        {
+            <p class="ci-xs ci-text-2 ci-m0" data-testid="plugin-license-free-may-become-paid">@L["PluginLicenseFreeMayBecomePaid"]</p>
+        }
+        @if (License?.Licensed == true)
+        {
+            <button type="button" class="ci-link ci-link-button ci-xs" @onclick="() => addLicence = true" data-testid="plugin-license-add"
+                    data-ui-id="admin.plugins.assemblies.card.license.add">@L["PluginLicenseAdd"]</button>
+        }
+    }
+    else
+    {
     <div class="ci-cluster">
         <span class="ci-label">@L["PluginLicenseTitle"]</span>
         <StatusChip Kind="@KindOf(State)" Label="@StateLabel(State)" data-testid="plugin-license-state" data-ui-id="admin.plugins.assemblies.card.license.state" />
@@ -42,7 +62,7 @@
     {
         <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-license-expiring">@L["PluginLicenseExpiringSoon", License.DaysLeft ?? 0, Ui.Date(soon)]</Callout>
     }
-    @if (UnusableMessage is { } unusable)
+    @if (!Free && UnusableMessage is { } unusable)
     {
         <p class="ci-small ci-error-text ci-break" data-testid="plugin-license-message">@unusable <span class="ci-text-2">@L["PluginLicenseDegraded"]</span></p>
     }
@@ -164,6 +184,7 @@
     {
         <PluginLicenseSeats PluginId="@PluginId" License="License" OnChanged="OnChanged" />
     }
+    }
 </div>
 
 <Dialog @bind-Open="pasteOpen" Title="@L["PluginLicensePasteTitle"]" Icon="@Icons.Copy" Size="DialogSize.Large" TestId="plugin-license-paste-dialog">
@@ -187,9 +208,23 @@
 
 @code {
     [Parameter, EditorRequired] public string PluginId { get; set; } = "";
+    /// <summary>The plugin's pricing from its manifest: a free plugin needs no licence (<see cref="Free"/>).</summary>
+    [Parameter] public PluginPricing? Pricing { get; set; }
 
-    /// <summary>Seats are activated online here (no offline activation arranged for the installed license): the warning is shown.</summary>
-    private bool InternetRequired => License?.Details?.Activation?.OfflineAvailable != true;
+    /// <summary>The manifest declares the plugin free: no licence is needed, nothing is disabled without one.</summary>
+    private bool Free => Pricing?.Model == PluginPricingModels.Free;
+
+    /// <summary>"Add a licence" was chosen for a free plugin: the upload and paste controls are shown.</summary>
+    private bool addLicence;
+
+    /// <summary>
+    /// The online-activation warning applies only when it matters: a paid plugin, no usable licence, a seat still to be activated on this
+    /// installation, and no offline activation arranged.
+    /// </summary>
+    private bool InternetRequired => !Free && !Usable && License?.Details?.Seats.ThisSeat is null && License?.Details?.Activation?.OfflineAvailable != true;
+
+    /// <summary>The plugin (else the host) considers the licence usable.</summary>
+    private bool Usable => License?.Status is { } status ? status.IsUsable : License?.HostState is { } host && PluginLicenseStates.IsUsable(host);
     [Parameter] public PluginLicenseInfo? License { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 

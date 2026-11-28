@@ -197,6 +197,17 @@ public sealed class PluginCatalogLockedException(string setting, string reason, 
 public sealed record PluginCatalogSettingsRequest(bool Enabled, string? Url);
 
 /// <summary>
+/// A catalog install whose download still does not match the signed catalog after the catalog was loaded again (HTTP 409 with the problem
+/// code <see cref="Code"/>): the catalog this server knows is out of date, or the package on the server was changed. Nothing was installed.
+/// </summary>
+public sealed class PluginCatalogStaleException(string message, string pluginId) : InvalidOperationException(message)
+{
+    public const string Code = "plugin-catalog-stale";
+    /// <summary>The plugin that was to be installed.</summary>
+    public string PluginId { get; } = pluginId;
+}
+
+/// <summary>
 /// The plugin store's signed catalog (opt-in, off by default): an index of plugins published on a static HTTPS address (GitHub Pages) with a
 /// detached signature in the package signature format. The index is shown only when it is signed by a publisher key trusted under
 /// Administration → Plugins (the official key or one an administrator added). Fetching never installs anything: a plugin is installed and
@@ -226,7 +237,17 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     /// </summary>
     public const string? OfficialUrl = null;
 
+    /// <summary>
+    /// How old the stored catalog may be when the plugin store opens: an older one is loaded again first (only while the catalog is on; an
+    /// unreachable server keeps the stored one). A stale catalog names package hashes the server no longer serves.
+    /// </summary>
+    public static readonly TimeSpan StoreRefreshAge = TimeSpan.FromHours(1);
+
     private readonly TimeProvider clock = time ?? TimeProvider.System;
+
+    /// <summary>True when the catalog is on and was never loaded or was loaded longer than <see cref="StoreRefreshAge"/> ago.</summary>
+    public bool NeedsRefresh(PluginCatalogDocument document) =>
+        document is { Enabled: true, Url: not null } && (document.FetchedAt is not { } fetched || clock.GetUtcNow() - fetched > StoreRefreshAge);
     private readonly SemaphoreSlim seedGate = new(1, 1);
     private volatile bool seeded;
 
@@ -501,24 +522,9 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         var target = $"{item.Entry.Id} {item.Entry.Version}";
         try
         {
-            string hash;
-            try
-            {
-                hash = await DownloadAsync(item.Entry.Download!, file, maxBytes, cancellationToken);
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException)
-            {
-                await PluginAccess.AuditAsync(audit, scope, "plugin.catalog.installed", target, false, "Download failed: " + Clip(ex.Message), cancellationToken);
-                meter?.Count("plugin-catalog.install.failed");
-                throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["pluginId"] = ["The package could not be downloaded: " + Clip(ex.Message)] });
-            }
+            var hash = await DownloadOrFailAsync(scope, item, file, maxBytes, audit, target, cancellationToken);
             if (!string.Equals(hash, item.Entry.Sha256, StringComparison.Ordinal))
-            {
-                await PluginAccess.AuditAsync(audit, scope, "plugin.catalog.installed", target, false,
-                    $"The downloaded package's SHA-256 {hash} is not the catalog's {item.Entry.Sha256}; nothing was installed.", cancellationToken);
-                meter?.Count("plugin-catalog.install.failed");
-                throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["pluginId"] = ["The downloaded package does not match the signed catalog (SHA-256); nothing was installed."] });
-            }
+                (item, hash, target) = await RetryWithFreshCatalogAsync(scope, item, request, hash, file, maxBytes, audit, cancellationToken);
             PluginInstallResult result;
             await using (var stream = File.OpenRead(file))
             {
@@ -545,6 +551,68 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
             try { if (File.Exists(file)) File.Delete(file); }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>
+    /// The download does not match the stored catalog: the catalog this server knows may be older than the package on the catalog server (the
+    /// catalog was rebuilt after it was loaded). Loads the signed catalog again, once, verifies it and retries with its entry; only a second
+    /// mismatch fails (<see cref="PluginCatalogStaleException"/>). Both outcomes are audited (<c>plugin.catalog.stale-retry</c>) and counted.
+    /// </summary>
+    private async Task<(PluginCatalogItem Item, string Hash, string Target)> RetryWithFreshCatalogAsync(AccessScope scope, PluginCatalogItem stale,
+        PluginCatalogInstallRequest request, string hash, string file, long maxBytes, IAuditLog audit, CancellationToken cancellationToken)
+    {
+        var target = $"{stale.Entry.Id} {stale.Entry.Version}";
+        var before = (await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken)).CatalogVersion;
+        var refreshed = await RefreshAsync(scope, cancellationToken);
+        var fresh = refreshed.Error is null
+            ? (await ListAsync(scope, cancellationToken)).Where(i => i.Entry.Id == stale.Entry.Id).OrderByDescending(i => i.Installable)
+                .ThenByDescending(i => i.Compatibility?.Compatible == true).FirstOrDefault()
+            : null;
+        var termsMissing = fresh is not null && fresh.Entry.FreeTermsRequired && (!request.AcceptFreeTerms || request.TermsVersion != FreePluginTerms.Version);
+        if (fresh is { Installable: true } && !termsMissing)
+        {
+            target = $"{fresh.Entry.Id} {fresh.Entry.Version}";
+            // The same address and the hash the new catalog names: the file already downloaded is the package; otherwise download the new entry.
+            if (!(fresh.Entry.Download == stale.Entry.Download && string.Equals(fresh.Entry.Sha256, hash, StringComparison.Ordinal)))
+                hash = await DownloadOrFailAsync(scope, fresh, file, maxBytes, audit, target, cancellationToken);
+        }
+        if (fresh is not { Installable: true } || termsMissing || !string.Equals(hash, fresh.Entry.Sha256, StringComparison.Ordinal))
+        {
+            var why = refreshed.Error is { } refreshError ? $"the catalog could not be loaded again ({Clip(refreshError, 200)})"
+                : fresh is null ? "the catalog no longer lists the plugin"
+                : !fresh.Installable ? "the plugin cannot be installed from the catalog any more: " + Clip(fresh.NotInstallable ?? "", 200)
+                : termsMissing ? "the plugin now needs the free-plugin terms accepted"
+                : $"the package's SHA-256 {hash} is still not the catalog's {fresh.Entry.Sha256}";
+            await PluginAccess.AuditAsync(audit, scope, "plugin.catalog.stale-retry", target, false,
+                $"The download did not match the stored catalog {before} (sha256 {stale.Entry.Sha256}); after loading it again {why}. Nothing was installed.", cancellationToken);
+            await PluginAccess.AuditAsync(audit, scope, "plugin.catalog.installed", target, false,
+                $"The downloaded package's SHA-256 {hash} does not match the signed catalog, also after loading the catalog again; nothing was installed.", cancellationToken);
+            meter?.Count("plugin-catalog.stale-retry.failed");
+            meter?.Count("plugin-catalog.install.failed");
+            throw new PluginCatalogStaleException(ContextIndex.Core.Text.ServiceMessages.PluginCatalogStale, stale.Entry.Id);
+        }
+        await PluginAccess.AuditAsync(audit, scope, "plugin.catalog.stale-retry", target, true,
+            $"The download did not match the stored catalog {before} (sha256 {stale.Entry.Sha256}); the catalog was loaded again " +
+            $"({refreshed.CatalogVersion}) and the package matches its entry (sha256 {hash}).", cancellationToken);
+        meter?.Count("plugin-catalog.stale-retry.ok");
+        return (fresh, hash, target);
+    }
+
+    /// <summary>Downloads the entry's package into <paramref name="file"/> (replacing it) and returns its SHA-256; a failed download is audited and refused.</summary>
+    private async Task<string> DownloadOrFailAsync(AccessScope scope, PluginCatalogItem item, string file, long maxBytes, IAuditLog audit, string target,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (File.Exists(file)) File.Delete(file);
+            return await DownloadAsync(item.Entry.Download!, file, maxBytes, cancellationToken);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException)
+        {
+            await PluginAccess.AuditAsync(audit, scope, "plugin.catalog.installed", target, false, "Download failed: " + Clip(ex.Message), cancellationToken);
+            meter?.Count("plugin-catalog.install.failed");
+            throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["pluginId"] = ["The package could not be downloaded: " + Clip(ex.Message)] });
         }
     }
 

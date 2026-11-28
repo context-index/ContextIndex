@@ -1,12 +1,14 @@
 @page "/admin/plugins"
 @attribute [Authorize(Policy = Policies.Administrator)]
-@inherits AppComponentBase
+@inherits PluginLiveComponent
 @using ContextIndex.Infrastructure.Plugins
+@using ContextIndex.Infrastructure.Extensions
 @using ContextIndex.Modules.Indexing.Analysis
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
 @using ContextIndex.Analyzers.Code
 @inject AnalyzerRegistry Registry
 @inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
+@inject IJSRuntime JS
 
 <BrandedPageTitle>@L["Plugins"]</BrandedPageTitle>
 
@@ -64,164 +66,32 @@
                                   InstanceId="@instanceId" HasPlugins="@(plugins.Count > 0)" />
         </Section>
 
-        <section class="ci-stack" aria-labelledby="plugin-list-title" data-testid="plugin-list">
-            <h2 id="plugin-list-title">@L["PluginAssemblies"] (@plugins.Count)</h2>
-            @if (loading && plugins.Count == 0)
-            {
-                <Card><Skeleton Lines="4" /></Card>
-            }
-            else if (plugins.Count == 0)
-            {
-                <EmptyState Compact="true" Icon="@Icons.Plug" Title="@L["NoPluginAssemblies"]" />
-            }
-            @foreach (var plugin in plugins)
-            {
-                <article class="ci-plugin" data-testid="plugin-card" data-plugin-path="@plugin.Path" aria-labelledby="@($"plugin-{plugin.Sha256}")">
-                    <div class="ci-plugin-head">
-                        <span class="ci-plugin-icon" aria-hidden="true"><Icon Path="@Icons.Plug" Size="18" /></span>
-                        <div class="ci-plugin-title">
-                            <h3 id="@($"plugin-{plugin.Sha256}")">@(plugin.DisplayName ?? plugin.ExpectedPluginId)</h3>
-                            <span class="ci-mono ci-small ci-muted">@(plugin.PluginId ?? plugin.ExpectedPluginId) @plugin.Version</span>
-                        </div>
-                        <div class="ci-cluster">
-                            <StatusChip Kind="@StatusKindOf(plugin.Status)" Label="@StatusLabel(plugin.Status)" data-testid="plugin-status" Class="ci-plugin-status" />
-                            @if (plugin.Verification is { } verification)
-                            {
-                                <StatusChip Kind="@VerificationKind(verification.State)" Label="@L["PluginVerification_" + verification.State]" data-testid="plugin-verification" />
-                            }
-                            @if (plugin.ApprovalSource == "configuration")
-                            {
-                                <Badge Variant="BadgeVariant.Outline">@L["PluginApprovedByConfiguration"]</Badge>
-                            }
-                            @if (plugin.CanApprove)
-                            {
-                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" OnClick="() => OpenApprove(plugin)" Disabled="busy"
-                                        AriaLabel="@L["PluginApproveNamed", plugin.ExpectedPluginId]" data-testid="plugin-approve">@L["PluginApprove"]</Button>
-                            }
-                            @if (plugin.CanRevoke)
-                            {
-                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Ban" OnClick="() => RevokeAsync(plugin.Sha256, plugin.PluginId ?? plugin.ExpectedPluginId)"
-                                        Disabled="busy" AriaLabel="@L["PluginRevokeNamed", plugin.ExpectedPluginId]">@L["Revoke"]</Button>
-                            }
-                            @if (plugin.CanUninstall)
-                            {
-                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="() => UninstallAsync(plugin)" Disabled="busy"
-                                        AriaLabel="@L["PluginUninstallNamed", plugin.ExpectedPluginId]" data-testid="plugin-uninstall">@L["PluginUninstall"]</Button>
-                            }
-                        </div>
-                    </div>
-                    @if (!string.IsNullOrEmpty(plugin.StatusDetail))
+        @if (pendingApproval.Count > 0)
+        {
+            @* Installed but not approved yet: say so where the administrator lands, with the way to each plugin's row. *@
+            <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.ShieldCheck" data-testid="plugin-approve-pending" data-ui-id="admin.plugins.approve-pending">
+                <ChildContent>
+                    @if (pendingApproval is [var single])
                     {
-                        <p class="ci-small ci-break @(plugin.Status is PluginStatuses.Failed or PluginStatuses.Changed ? "ci-error-text" : "ci-text-2")" data-testid="plugin-status-detail">@plugin.StatusDetail</p>
+                        <span>@L["PluginInstalledApproveHint", single.DisplayName ?? PluginInstalledList.IdOf(single)]</span>
                     }
-                    @if (plugin.Verification is { State: "untrusted" or "unsigned" })
+                    else
                     {
-                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-unverified-warning">@L["PluginUnverifiedWarning"]</Callout>
+                        <span>@L["PluginApprovePendingMany", pendingApproval.Count]</span>
                     }
-                    else if (plugin.Verification is { State: "invalid" } invalid)
+                </ChildContent>
+                <Actions>
+                    @foreach (var waiting in pendingApproval.Take(3))
                     {
-                        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-invalid-signature">@L["PluginInvalidSignatureWarning"] <span class="ci-break">@invalid.Detail</span></Callout>
+                        <a class="ci-link" href="@PluginStoreLinks.Installed(PluginInstalledList.IdOf(waiting))" data-testid="plugin-approve-pending-link"
+                           data-ui-id="admin.plugins.approve-pending.open" data-ui-key="@PluginInstalledList.IdOf(waiting)">@(pendingApproval.Count == 1 ? L["PluginApproveOpenRow"] : waiting.DisplayName ?? PluginInstalledList.IdOf(waiting))</a>
                     }
-                    @if (plugin.Compatibility is { Compatible: false } lockstep)
-                    {
-                        @* A first-party plugin built for another ContextIndex version (after an update): the matching version is offered under
-                           "Plugins for this ContextIndex version". *@
-                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-host-version-flag" data-ui-id="admin.plugins.assemblies.card.host-version-flag"
-                                 data-ui-key="@(plugin.PluginId ?? plugin.ExpectedPluginId)">
-                            <ChildContent>
-                                <strong>@L["PluginCatalogNotCompatible"]</strong>
-                                <span>@L.Localize(lockstep.Message)</span>
-                            </ChildContent>
-                            <Actions>
-                                <a href="#plugin-host-version" data-ui-id="admin.plugins.assemblies.card.host-version-flag.offer">@L["PluginHostVersionShowOffer"]</a>
-                            </Actions>
-                        </Callout>
-                    }
-                    <dl class="ci-facts">
-                        @if (plugin.Verification is { } signed)
-                        {
-                            <div>
-                                <dt>@L["PluginPublisherLabel"]</dt>
-                                <dd data-testid="plugin-publisher">
-                                    @(signed.Publisher ?? plugin.Publisher ?? "–")
-                                    @if (signed.FormattedFingerprint is { } fingerprint)
-                                    {
-                                        <div class="ci-hash-row"><span class="ci-xs ci-muted">@L["PluginFingerprintLabel"]</span> <span class="ci-mono ci-xs ci-break" data-testid="plugin-fingerprint">@fingerprint</span></div>
-                                    }
-                                </dd>
-                            </div>
-                        }
-                        @if (plugin.Status == PluginStatuses.UpdateAvailable && plugin.ActiveVersion is { } running)
-                        {
-                            <div><dt>@L["PluginActiveVersion"]</dt><dd class="ci-mono" data-testid="plugin-active-version">@running</dd></div>
-                        }
-                        <div><dt>@L["Path"]</dt><dd><span class="ci-mono ci-small ci-break">@plugin.Path</span>@(plugin.FileOnDisk ? "" : " – " + L["PluginFileMissing"])</dd></div>
-                        <div><dt>@L["Size"]</dt><dd>@(plugin.FileOnDisk ? Ui.Bytes(plugin.SizeBytes) : "–")</dd></div>
-                        <div>
-                            <dt>SHA-256</dt>
-                            <dd class="ci-hash-row">
-                                <span class="ci-mono ci-xs ci-break" data-testid="plugin-sha256">@plugin.Sha256</span>
-                                <CopyButton Text="@plugin.Sha256" IconOnly="true" Label="@L["CopyHash"]" Variant="ButtonVariant.Ghost" />
-                            </dd>
-                        </div>
-                        @if (!string.IsNullOrEmpty(plugin.ManifestSha256))
-                        {
-                            <div><dt>@L["PluginManifestHash"]</dt><dd><span class="ci-mono ci-xs ci-break">@plugin.ManifestSha256</span></dd></div>
-                        }
-                        @if (plugin.Contributions.Count > 0)
-                        {
-                            <div>
-                                <dt>@L["Contributions"]</dt>
-                                <dd data-testid="plugin-contributions">
-                                    <div class="ci-cluster">
-                                        @foreach (var contribution in plugin.Contributions)
-                                        {
-                                            <Badge Mono="true">@contribution</Badge>
-                                        }
-                                    </div>
-                                    @if (plugin.ContributesServices)
-                                    {
-                                        <div class="ci-help">@L["PluginServicesNeedRestart"]</div>
-                                    }
-                                </dd>
-                            </div>
-                        }
-                        @if (plugin.Approval is { } approval)
-                        {
-                            <div><dt>@L["PluginApproval"]</dt><dd>@L["PluginApprovedByAt", approval.ApprovedBy ?? "", Ui.Date(approval.ApprovedAt)]@(string.IsNullOrEmpty(approval.Note) ? "" : " – " + approval.Note)</dd></div>
-                        }
-                        <div>
-                            <dt>@L["PluginDependencies"] (@plugin.Dependencies.Count)</dt>
-                            <dd>
-                                @if (plugin.Dependencies.Count == 0)
-                                {
-                                    <span class="ci-muted">–</span>
-                                }
-                                @foreach (var dependency in plugin.Dependencies)
-                                {
-                                    <div class="ci-hash-row" data-testid="plugin-dependency">
-                                        <StatusChip Kind="@(dependency.Approved ? StatusKind.Success : StatusKind.Neutral)" Label="@(dependency.Approved ? L["Approved"] : L["NotApproved"])" />
-                                        <span class="ci-mono ci-small">@dependency.Path</span>
-                                        <span class="ci-muted ci-small">(@Ui.Bytes(dependency.SizeBytes))</span>
-                                        <span class="ci-mono ci-xs ci-muted ci-break">@dependency.Sha256</span>
-                                        <CopyButton Text="@dependency.Sha256" IconOnly="true" Label="@L["CopyHash"]" Variant="ButtonVariant.Ghost" />
-                                    </div>
-                                }
-                            </dd>
-                        </div>
-                    </dl>
-                    @if (plugin.Permissions is { Count: > 0 } declared)
-                    {
-                        <PluginPermissionsPanel PluginId="@plugin.ExpectedPluginId" Permissions="declared"
-                                                Summary="@(plugin.PermissionSummary ?? PluginPermissionSummaries.None)" OnChanged="LoadAsync" />
-                    }
-                    @if (plugin.License is { } license && (license.Licensed || license.Installed) && (plugin.PluginId ?? plugin.ExpectedPluginId) is { } licensedId)
-                    {
-                        <PluginLicensePanel PluginId="@licensedId" License="license" OnChanged="LoadAsync" />
-                    }
-                </article>
-            }
-        </section>
+                </Actions>
+            </Callout>
+        }
+
+        <PluginInstalledList Plugins="plugins" Updates="updates" Loading="loading" Busy="busy" Focus="@Installed" OnApprove="OpenApprove"
+                             OnRevoke="@(p => RevokeAsync(p.Sha256, p.PluginId ?? p.ExpectedPluginId))" OnUninstall="UninstallAsync" OnChanged="LoadAsync" />
 
         <PluginLicensesSection Licenses="licenseEntries" OnChanged="LoadAsync" />
 
@@ -274,7 +144,7 @@
 
         <PluginHostVersionSection OnUpdated="LoadAsync" />
         <PluginDataSection />
-        <PluginUiContributionsSection @key="@("ui-contributions-" + extensionSelections)" />
+        <PluginUiContributionsSection />
     </section>
 
     <section class="ci-stack ci-plugins-group" id="plugins-advanced" aria-labelledby="plugins-advanced-title" data-testid="plugins-advanced" data-ui-id="admin.plugins.advanced">
@@ -305,11 +175,12 @@
 
         @* Extension points of plugin API 1.3 (licensed plugins) and the vector spaces and compositions they manage (rebuilt when a selection
            changes, so they show whether their plugin is in use). *@
-        <PluginExtensionPointsSection OnChanged="() => extensionSelections++" />
+        @* Every section below updates live (PluginLiveComponent): after an install, approval, revocation, removal or a selection change. *@
+        <PluginExtensionPointsSection Focus="@Point" />
         <PluginDevicePoolSection />
-        <PluginAccelerationSection @key="@("acceleration-" + extensionSelections)" />
-        <PluginVectorSpacesSection @key="@("vector-spaces-" + extensionSelections)" />
-        <PluginCompositionsSection @key="@("compositions-" + extensionSelections)" />
+        <PluginAccelerationSection />
+        <PluginVectorSpacesSection />
+        <PluginCompositionsSection />
         <div class="ci-page-grid">
             <Section Flush="true" data-testid="analyzer-registry">
                 <TitleContent>@L["AnalyzerRegistry"] <Badge>@analyzers.Count</Badge></TitleContent>
@@ -510,6 +381,20 @@
     /// <summary>A plugin of an old link (<c>?plugin=&lt;id&gt;</c>): forwarded to the plugin store, which shows it.</summary>
     [SupplyParameterFromQuery(Name = "plugin")] public string? Plugin { get; set; }
 
+    /// <summary>An installed plugin to show (<see cref="PluginStoreLinks.Installed"/>): its row is opened, scrolled to and highlighted.</summary>
+    [SupplyParameterFromQuery(Name = PluginStoreLinks.InstalledParameter)] public string? Installed { get; set; }
+
+    /// <summary>An extension point to show (<see cref="PluginStoreLinks.ExtensionPoint"/>): its row is scrolled to and highlighted.</summary>
+    [SupplyParameterFromQuery(Name = PluginStoreLinks.PointParameter)] public string? Point { get; set; }
+
+    /// <summary>Installed plugins waiting for an approval (the hint above the list).</summary>
+    private IReadOnlyList<PluginInfo> pendingApproval = [];
+
+    /// <summary>Newer versions in the plugin catalog (plugin id → version).</summary>
+    private IReadOnlyDictionary<string, string> updates = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    private bool fragmentRevealed;
+
     private IReadOnlyList<ValidationIssue> ApprovalIssues(string pluginId) => IssuesFor(
         new("confirmPluginId", L["PluginConfirmIdLabel", pluginId], "approve-confirm-plugin-id"),
         new("note", L["PluginApprovalNote"], "approve-note"),
@@ -520,8 +405,6 @@
     private IReadOnlyList<PluginApprovalInfo> approvals = [];
     private IReadOnlyList<string> warnings = [];
     private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
-    /// <summary>Counts the extension-point selection changes; part of the keys of the sections that depend on them.</summary>
-    private int extensionSelections;
 
     private IReadOnlyList<LanguageAnalysis> languages = [];
     private bool treeSitterEnabled;
@@ -579,12 +462,42 @@
         loading = true;
         await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct))));
         await TryAsync(async () => licenseEntries = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ListAsync(ct)));
+        await LoadUpdatesAsync();
         loading = false;
+    }
+
+    /// <summary>A plugin was installed, approved, revoked or removed (here, in the store, another browser, the API): the list updates live.</summary>
+    protected override Task OnPluginsChangedAsync() => LoadAsync();
+
+    /// <summary>"Update available": a newer version of an installed plugin that the catalog can install here (the stored catalog; nothing is fetched).</summary>
+    private async Task LoadUpdatesAsync()
+    {
+        IReadOnlyList<PluginCatalogItem> items = [];
+        try { items = await QueryAdminAsync((sp, scope, ct) => sp.GetService<PluginCatalogService>() is { } catalog ? catalog.ListAsync(scope, ct) : Task.FromResult<IReadOnlyList<PluginCatalogItem>>([])); }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException) { items = []; }
+        updates = items.Where(i => i.Installable && i.InstalledVersion is { } have && ContextIndex.Core.Versioning.SemanticVersion.TryParse(have, out var installed)
+                                   && ContextIndex.Core.Versioning.SemanticVersion.TryParse(i.Entry.Version, out var offered) && offered.CompareTo(installed) > 0)
+            .GroupBy(i => i.Entry.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Entry.Version, StringComparer.Ordinal);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // A link to a section of the page (#plugin-ui-contributions, #plugin-host-version): scrolled to and highlighted once it is rendered.
+        if (fragmentRevealed || loading || Installed is { Length: > 0 } || Point is { Length: > 0 }) return;
+        fragmentRevealed = true;
+        var fragment = new Uri(Navigation.Uri).Fragment.TrimStart('#');
+        if (fragment.Length == 0 || fragment is "plugins-installed" or "plugins-advanced") return;
+        try { await JS.InvokeAsync<bool>("ci.reveal", Uri.UnescapeDataString(fragment)); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+        catch (TaskCanceledException) { }
     }
 
     private void Apply(PluginOverview overview)
     {
         plugins = overview.Plugins;
+        pendingApproval = overview.Plugins.Where(p => p.CanApprove && p.FileOnDisk).ToList();
         approvals = overview.Approvals;
         warnings = overview.Warnings;
         enabled = overview.LoadingEnabled;
@@ -700,21 +613,5 @@
             reindexRecommended = false;
         }
         busy = false;
-    }
-
-    private static StatusKind StatusKindOf(string status) => status switch
-    {
-        PluginStatuses.Active => StatusKind.Success,
-        PluginStatuses.Approved or PluginStatuses.RequiresRestart or PluginStatuses.UpdateAvailable => StatusKind.Info,
-        PluginStatuses.NotApproved or PluginStatuses.Changed or PluginStatuses.PermissionsPending => StatusKind.Warning,
-        PluginStatuses.PermissionsDenied => StatusKind.Disabled,
-        PluginStatuses.Failed => StatusKind.Failed,
-        _ => StatusKind.Neutral,
-    };
-
-    private string StatusLabel(string status)
-    {
-        var text = L["PluginState_" + status];
-        return text.ResourceNotFound ? status : text.Value;
     }
 }

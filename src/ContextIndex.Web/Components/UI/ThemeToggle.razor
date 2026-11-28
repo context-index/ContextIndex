@@ -174,7 +174,7 @@
         try
         {
             var state = ui is null ? null : await ui.ThemePluginStateAsync(DarkModePluginDialog.PluginId, CancellationToken.None);
-            installed = state is { Active: true } ? state : null;
+            installed = state is { Active: true } or { InstalledNotApproved: true } ? state : null;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

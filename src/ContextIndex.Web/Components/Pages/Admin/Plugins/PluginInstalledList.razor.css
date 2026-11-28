@@ -1,0 +1,34 @@
+/* Plugin assemblies: a toolbar (search and filters), then one compact row per plugin like the store's cards (surface, border, radius), the
+   expanded details below the row's head, a pager. Logical properties only (right-to-left), nothing may overflow at 390 px. */
+.ci-installed { min-width: 0; }
+.ci-installed-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; min-width: 0; }
+.ci-installed-search { flex: 1 1 240px; min-width: 0; max-width: 420px; }
+::deep .ci-installed-filter { flex: 0 1 180px; min-width: 140px; }
+.ci-installed-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ci-installed-row { border: 1px solid var(--ci-border); border-radius: var(--ci-radius-lg); background: var(--ci-surface); min-width: 0;
+                    scroll-margin-top: calc(var(--ci-topbar-h, 56px) + 16px); transition: border-color .15s var(--ci-ease, ease); }
+.ci-installed-row:hover, .ci-installed-row.is-open { border-color: var(--ci-border-strong, var(--ci-border)); }
+.ci-installed-row.is-highlighted { border-color: var(--ci-accent); }
+.ci-installed-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; min-width: 0; }
+.ci-installed-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--ci-accent-2-soft); color: var(--ci-accent-2-text); flex: none; }
+.ci-installed-title { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ci-installed-name { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; font-weight: 600;
+                     color: var(--ci-text-strong); text-align: start; cursor: pointer; }
+.ci-installed-name:hover .ci-installed-display { text-decoration: underline; text-underline-offset: 3px; }
+.ci-installed-name:focus-visible { outline: 2px solid var(--ci-focus, var(--ci-accent)); outline-offset: 2px; border-radius: 4px; }
+.ci-installed-display { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-installed-chevron { display: inline-flex; color: var(--ci-text-3, var(--ci-text-2)); transition: transform .15s var(--ci-ease, ease); }
+.ci-installed-row.is-open .ci-installed-chevron { transform: rotate(90deg); }
+/* Right to left the icon itself is mirrored (ci-icon-flip): it points to the start, and turns the other way to point down. */
+[dir="rtl"] .ci-installed-row.is-open .ci-installed-chevron { transform: rotate(-90deg); }
+.ci-installed-id { overflow-wrap: anywhere; padding-inline-start: 18px; }
+.ci-installed-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.ci-installed-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.ci-installed-details { padding: 4px 16px 14px; border-block-start: 1px solid var(--ci-border); }
+::deep .ci-installed-pager { margin-block-start: 4px; }
+@media (max-width: 599.98px) {
+    .ci-installed-head { padding: 10px; }
+    .ci-installed-chips { flex-basis: 100%; order: 3; }
+    .ci-installed-details { padding: 4px 10px 12px; }
+    ::deep .ci-installed-filter { flex: 1 1 140px; }
+}

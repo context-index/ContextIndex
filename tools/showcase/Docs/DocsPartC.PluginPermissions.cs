@@ -14,7 +14,7 @@ public sealed partial class DocsPartC
           "schemaVersion": 1, "id": "example.search-connector", "name": "Search service connector (example)", "version": "1.0.0",
           "description": "Stores and searches the vectors of the indexed projects in a Qdrant server.",
           "publisher": { "name": "Example Ltd" }, "license": "MIT",
-          "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" }, "capabilities": [ "content-analyzer" ],
+          "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" }, "capabilities": [ "content-analyzer", "vector-search" ],
           "activation": { "requiresRestart": false },
           "permissions": {
             "network": [
@@ -67,8 +67,37 @@ public sealed partial class DocsPartC
             await using var context = await AdminCentralContextAsync(browser, target, variant, state);
             var page = await context.NewPageAsync();
             await GotoAsync(page, "/admin/plugins");
-            await page.Locator("[data-testid=plugin-permissions]").WaitForAsync(new() { Timeout = 60_000 });
+            await page.Locator("[data-testid=plugin-card]").First.WaitForAsync(new() { Timeout = 60_000 });
             await SettleAsync(page);
+
+            // Plugin assemblies: the compact row of the installed, not yet approved plugin, the hint above the list, its details and the
+            // greyed-out entry under Extension points (the stand-in declares vector-search).
+            await DetailAsync(page, variant, "plugins/installed-list", "[data-testid=plugin-list]", new Regions
+            {
+                { "toolbar", "[data-ui-id='admin.plugins.assemblies.toolbar']" },
+                { "row", "[data-testid=plugin-card]" },
+                { "status", "[data-testid=plugin-card] [data-testid=plugin-status]" },
+                { "license", "[data-testid=plugin-card] [data-testid=plugin-license-short]" },
+                { "approve", "[data-testid=plugin-card] [data-testid=plugin-approve]" },
+                { "menu", "[data-testid=plugin-card] [data-testid=plugin-actions]" },
+            }, pad: PanelPad);
+            await DetailAsync(page, variant, "plugins/approve-pending", "[data-testid=plugin-approve-pending]", new Regions
+            {
+                { "open", "[data-testid=plugin-approve-pending-link]" },
+            }, pad: PanelPad);
+            await page.Locator("[data-testid=plugin-card] [data-testid=plugin-expand]").First.ClickAsync();
+            await page.Locator("[data-testid=plugin-permissions]").WaitForAsync(new() { Timeout = 60_000 });
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/installed-details", "[data-testid=plugin-card]", new Regions
+            {
+                { "hash", "[data-testid=plugin-sha256]" },
+                { "path", "[data-ui-id='admin.plugins.assemblies.card.details'] .ci-facts > div:nth-child(1)" },
+            }, pad: PanelPad);
+            await page.Locator("[data-ui-id='admin.plugins.extension-points.pending']").First.WaitForAsync(new() { Timeout = 60_000 });
+            await DetailAsync(page, variant, "plugins/extension-points-pending", "[data-ui-id='admin.plugins.extension-points.pending']", new Regions
+            {
+                { "open", "[data-testid=extension-pending-open]" },
+            }, pad: PanelPad);
             await DetailAsync(page, variant, "plugins/permissions", "[data-testid=plugin-permissions]", new Regions
             {
                 { "summary", "[data-testid=plugin-permissions-summary]" },

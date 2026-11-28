@@ -146,6 +146,26 @@ public sealed partial class DocsPartC
         {
             DocsUiContributions.DarkModeInstalledNotSelected = false;
         }
+
+        // Installed but not approved yet: the dialog leads to the plugin's row under Plugin assemblies ("Approve it first").
+        DocsUiContributions.DarkModeInstalledNotApproved = true;
+        try
+        {
+            await page.Locator("[data-testid=theme-toggle]").ClickAsync();
+            await page.Locator($"{ThemeMenu} [data-testid=theme-dark-mode]").ClickAsync();
+            await page.Locator($"{dialog} [data-testid=dark-mode-dialog-approve]").WaitForAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "interface/dark-mode-dialog-not-approved", dialog, new Regions
+            {
+                { "text", "[data-testid=dark-mode-dialog-text]" },
+                { "approve", "[data-testid=dark-mode-dialog-approve]" },
+            });
+            await page.Locator("[data-testid=dark-mode-dialog-cancel]").ClickAsync();
+        }
+        finally
+        {
+            DocsUiContributions.DarkModeInstalledNotApproved = false;
+        }
     }
 
     /// <summary>

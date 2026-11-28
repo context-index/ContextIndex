@@ -1,0 +1,5 @@
+/* The expanded details of an installed plugin: the dependency files are a plain list behind the summary; hashes wrap, never overflow. */
+.ci-installed-detail { padding-block-start: 10px; min-width: 0; }
+.ci-installed-dependencies { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ci-hash-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+::deep .ci-installed-ok { color: var(--ci-success-text, var(--ci-success)); margin-inline-start: 4px; }

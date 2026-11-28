@@ -299,6 +299,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
     {
         PluginAccess.EnsureAdministrator(scope);
         ValidatePluginId(pluginId);
+        using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Licence, pluginId);
         if (content.Length == 0 || content.Length > LicenseIssuer.MaxLicenseBytes)
             throw ValidationException.For("license", "A license file has 1 byte to 64 KB.");
         string text;
@@ -357,6 +358,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
     {
         PluginAccess.EnsureAdministrator(scope);
         ValidatePluginId(pluginId);
+        using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Licence, pluginId);
         var rows = await db.PluginLicenses.Where(l => l.PluginId == pluginId && l.RemovedAt == null).ToListAsync(cancellationToken);
         if (rows.Count == 0) throw new NotFoundException("No license is installed for this plugin.");
         foreach (var row in rows)
