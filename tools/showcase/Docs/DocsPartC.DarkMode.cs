@@ -27,6 +27,8 @@ public sealed partial class DocsPartC
     /// </summary>
     private async Task CaptureDarkModeAsync(IBrowser browser, string state, string[]? only)
     {
+        // A run that themes every capture (CONTEXTINDEX_DOCS_EVERY_THEME) keeps the stand-in offered after this step.
+        var wasEnabled = DocsDarkModePlugin.Enabled;
         DocsDarkModePlugin.Enabled = true;
         try
         {
@@ -65,7 +67,7 @@ public sealed partial class DocsPartC
         }
         finally
         {
-            DocsDarkModePlugin.Enabled = false;
+            DocsDarkModePlugin.Enabled = wasEnabled;
         }
     }
 
