@@ -1,4 +1,4 @@
-@inherits AppComponentBase
+@inherits PluginLiveComponent
 @using System.Globalization
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Infrastructure.Embeddings
@@ -168,4 +168,7 @@
         ? L["DevicePoolMeasured", rate.ToString("N0", CultureInfo.CurrentCulture), Math.Round(100 * (device.Share ?? 0)).ToString(CultureInfo.CurrentCulture),
             device.MeasuredAt is { } at ? Ui.Date(at) : "–"]
         : L["DevicePoolNotMeasured"];
+
+    /// <summary>A plugin was installed, approved, revoked or removed (or a selection changed): reload without a page reload.</summary>
+    protected override Task OnPluginsChangedAsync() => LoadAsync();
 }

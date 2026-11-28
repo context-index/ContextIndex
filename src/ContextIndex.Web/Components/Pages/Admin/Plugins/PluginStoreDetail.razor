@@ -56,6 +56,17 @@
                     </div>
                 </div>
 
+                @if (ApprovalPending)
+                {
+                    @* Installed but not approved yet: the next step is its row under Plugin assemblies (scrolled to and highlighted). *@
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.ShieldCheck" data-testid="plugin-store-detail-approve-hint" data-ui-id="admin.plugins.store.detail.approve-hint">
+                        <ChildContent>@L["PluginInstalledApproveHint", item.Name]</ChildContent>
+                        <Actions>
+                            <a class="ci-link" href="@PluginStoreLinks.Installed(item.Id)" data-testid="plugin-store-detail-approve-link"
+                               data-ui-id="admin.plugins.store.detail.approve-hint.open">@L["PluginApproveOpenRow"]</a>
+                        </Actions>
+                    </Callout>
+                }
                 <div class="ci-stack-sm" data-testid="plugin-store-detail-description" data-ui-id="admin.plugins.store.detail.description">
                     @foreach (var paragraph in Paragraphs(item.LongDescription ?? item.Description))
                     {
@@ -325,6 +336,8 @@
     [Parameter] public bool CloudLinked { get; set; }
     [Parameter] public bool PurchasePending { get; set; }
     [Parameter] public bool Busy { get; set; }
+    /// <summary>The plugin is installed here but not approved (not active): the detail view says to approve it and links to its row.</summary>
+    [Parameter] public bool ApprovalPending { get; set; }
     /// <summary>Install or update from the catalog (the browse view opens the install dialog with the free-plugin terms).</summary>
     [Parameter] public EventCallback<PluginCatalogItem> OnInstall { get; set; }
     /// <summary>The install of an incompatible version (the reason and what to do; nothing is downloaded).</summary>

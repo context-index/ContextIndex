@@ -31,5 +31,6 @@
 .ci-toast-error { --t-fg: var(--ci-error-text); --t-border: var(--ci-error-border); }
 .ci-toast ::deep .ci-toast-icon { color: var(--t-fg); margin-top: 1px; }
 .ci-toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ci-toast-link { margin-inline-start: 6px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ci-toast-close { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--ci-text-muted); }
 .ci-toast-close:hover { background: var(--ci-hover); color: var(--ci-text-strong); }

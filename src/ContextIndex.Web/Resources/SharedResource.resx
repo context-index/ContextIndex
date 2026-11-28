@@ -7470,4 +7470,44 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Plugin store</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Set by the configuration (ContextIndex:Plugins:Catalog): read-only here. Change it there and restart ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex runs in the official container: the catalog address comes only from the configuration (ContextIndex:Plugins:Catalog:Url) and cannot be changed here. You can still switch the catalog on or off.</value></data>
+  <data name="PluginLicenseFree" xml:space="preserve"><value>Free — no license needed</value></data>
+  <data name="PluginLicenseFreeMayBecomePaid" xml:space="preserve"><value>Free now; it may become paid later.</value></data>
+  <data name="PluginLicenseAdd" xml:space="preserve"><value>Add a license</value></data>
+  <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Search installed plugins</value></data>
+  <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Name, id or publisher</value></data>
+  <data name="PluginInstalledFilterStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="PluginInstalledFilterLicense" xml:space="preserve"><value>License</value></data>
+  <data name="PluginInstalledFilterPublisher" xml:space="preserve"><value>Publisher</value></data>
+  <data name="PluginInstalledFilterCapability" xml:space="preserve"><value>Capability</value></data>
+  <data name="PluginInstalledFilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="PluginInstalledStatus_active" xml:space="preserve"><value>Active</value></data>
+  <data name="PluginInstalledStatus_pending" xml:space="preserve"><value>Pending approval</value></data>
+  <data name="PluginInstalledStatus_restart" xml:space="preserve"><value>Restart or re-scan needed</value></data>
+  <data name="PluginInstalledStatus_disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="PluginInstalledStatus_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="PluginLicenseShort_free" xml:space="preserve"><value>Free</value></data>
+  <data name="PluginLicenseShort_licensed" xml:space="preserve"><value>Licensed</value></data>
+  <data name="PluginLicenseShort_trial" xml:space="preserve"><value>Trial</value></data>
+  <data name="PluginLicenseShort_needed" xml:space="preserve"><value>License needed</value></data>
+  <data name="PluginLicenseShortTrialDays" xml:space="preserve"><value>Trial · {0} days left</value></data>
+  <data name="PluginLicenseShortTrialOneDay" xml:space="preserve"><value>Trial · 1 day left</value></data>
+  <data name="PluginInstalledUpdate" xml:space="preserve"><value>Update available: {0}</value></data>
+  <data name="PluginInstalledActionsNamed" xml:space="preserve"><value>Actions for {0}</value></data>
+  <data name="PluginInstalledShowDetails" xml:space="preserve"><value>Show details</value></data>
+  <data name="PluginInstalledHideDetails" xml:space="preserve"><value>Hide details</value></data>
+  <data name="PluginInstalledShowing" xml:space="preserve"><value>{0} of {1, plural, one {# plugin} other {# plugins}} shown</value></data>
+  <data name="PluginInstalledNoMatch" xml:space="preserve"><value>No installed plugin matches the search and filters.</value></data>
+  <data name="PluginDependenciesAllApproved" xml:space="preserve"><value>{0, plural, one {# dependency file} other {# dependency files}} — all approved</value></data>
+  <data name="PluginDependenciesAllApprovedOne" xml:space="preserve"><value>1 dependency file — approved</value></data>
+  <data name="PluginDependenciesSomeNotApproved" xml:space="preserve"><value>{0, plural, one {# dependency file} other {# dependency files}} — {1} not approved</value></data>
+  <data name="PluginInstalledApproveHint" xml:space="preserve"><value>{0} is installed. Approve it under Plugin assemblies to use it.</value></data>
+  <data name="PluginApproveOpenRow" xml:space="preserve"><value>Show in Plugin assemblies</value></data>
+  <data name="PluginApprovePendingMany" xml:space="preserve"><value>{0, plural, one {# installed plugin waits} other {# installed plugins wait}} for an approval under Plugin assemblies.</value></data>
+  <data name="PluginCatalogInstallRefreshed" xml:space="preserve"><value>The catalog was loaded again. Install the plugin again.</value></data>
+  <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Installed, not active yet: approve the plugin first.</value></data>
+  <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Approved: active after a restart of ContextIndex.</value></data>
+  <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Installed, but the plugin failed to load: its row under Plugin assemblies says why.</value></data>
+  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Dark Mode is installed, but not approved yet. Approve it under Plugin assemblies to use it.</value></data>
+  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Approve it first</value></data>
+  <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>The downloaded package does not match the signed catalog (SHA-256), also after the catalog was loaded again; nothing was installed. Refresh the catalog and try again; if it still fails, the package on the catalog server was changed after the catalog was signed.</value></data>
 </root>

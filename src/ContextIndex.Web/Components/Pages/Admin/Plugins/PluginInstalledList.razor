@@ -1,0 +1,390 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Infrastructure.Plugins
+@inject IJSRuntime JS
+
+@* Administration → Plugins → Plugin assemblies: one compact row per installed plugin (built for hundreds) - icon, name, id and version, the
+   status, the publisher's verification, the licence in short (Free, Licensed, Trial, License needed), "Update available" and the actions
+   (Approve as a button while it waits; Details, Approve, Revoke, Remove in the row's menu). Search and filters (status, licence, publisher,
+   capability) and pages of 25 rows. A row expands to the technical details (PluginInstalledDetails: hashes shortened with a copy button, the
+   dependency files behind one summary, permissions, licence). A deep link (PluginStoreLinks.Installed: ?installed=<id>) clears the filters,
+   turns to the row's page, expands it, scrolls to it and highlights it. Counted: plugins.installed.search.used, .filter.<kind>, .page,
+   .details.opened, .deep-link. *@
+<section class="ci-stack ci-installed" id="plugin-assemblies" aria-labelledby="plugin-list-title" data-testid="plugin-list" data-ui-id="admin.plugins.assemblies">
+    <h2 id="plugin-list-title">@L["PluginAssemblies"] (@Plugins.Count)</h2>
+    @if (Loading && Plugins.Count == 0)
+    {
+        <Card><Skeleton Lines="4" /></Card>
+    }
+    else if (Plugins.Count == 0)
+    {
+        <EmptyState Compact="true" Icon="@Icons.Plug" Title="@L["NoPluginAssemblies"]" />
+    }
+    else
+    {
+        <div class="ci-installed-toolbar" data-ui-id="admin.plugins.assemblies.toolbar">
+            <div class="ci-installed-search" role="search" aria-label="@L["PluginInstalledSearchLabel"]">
+                <SearchField Label="@L["PluginInstalledSearchLabel"]" Value="@text" ValueChanged="SetTextAsync" Placeholder="@L["PluginInstalledSearchPlaceholder"]" Large="false"
+                             ShortcutTarget="false" MaxLength="100" data-testid="plugin-installed-search" data-ui-id="admin.plugins.assemblies.search" />
+            </div>
+            <Select TValue="string" Value="@status" ValueChanged="v => SetFilter(ref status, v, StatusFilter)" Label="@L["PluginInstalledFilterStatus"]"
+                    Class="ci-installed-filter" data-testid="plugin-installed-filter-status" data-ui-id="admin.plugins.assemblies.filter.status">
+                <SelectOption Value="@string.Empty">@L["PluginInstalledFilterAll"]</SelectOption>
+                @foreach (var group in StatusGroups)
+                {
+                    <SelectOption Value="@group">@L["PluginInstalledStatus_" + group] (@Plugins.Count(p => StatusGroup(p) == group))</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="@licence" ValueChanged="v => SetFilter(ref licence, v, LicenceFilter)" Label="@L["PluginInstalledFilterLicense"]"
+                    Class="ci-installed-filter" data-testid="plugin-installed-filter-license" data-ui-id="admin.plugins.assemblies.filter.license">
+                <SelectOption Value="@string.Empty">@L["PluginInstalledFilterAll"]</SelectOption>
+                @foreach (var state in LicenceStates)
+                {
+                    <SelectOption Value="@state">@L["PluginLicenseShort_" + state] (@Plugins.Count(p => LicenceState(p) == state))</SelectOption>
+                }
+            </Select>
+            @if (Publishers.Count > 1)
+            {
+                <Select TValue="string" Value="@publisher" ValueChanged="v => SetFilter(ref publisher, v, PublisherFilter)" Label="@L["PluginInstalledFilterPublisher"]"
+                        Class="ci-installed-filter" data-testid="plugin-installed-filter-publisher" data-ui-id="admin.plugins.assemblies.filter.publisher">
+                    <SelectOption Value="@string.Empty">@L["PluginInstalledFilterAll"]</SelectOption>
+                    @foreach (var name in Publishers)
+                    {
+                        <SelectOption Value="@name">@name</SelectOption>
+                    }
+                </Select>
+            }
+            @if (Capabilities.Count > 1)
+            {
+                <Select TValue="string" Value="@capability" ValueChanged="v => SetFilter(ref capability, v, CapabilityFilter)" Label="@L["PluginInstalledFilterCapability"]"
+                        Class="ci-installed-filter" data-testid="plugin-installed-filter-capability" data-ui-id="admin.plugins.assemblies.filter.capability">
+                    <SelectOption Value="@string.Empty">@L["PluginInstalledFilterAll"]</SelectOption>
+                    @foreach (var name in Capabilities)
+                    {
+                        <SelectOption Value="@name">@name</SelectOption>
+                    }
+                </Select>
+            }
+        </div>
+        <p class="ci-help ci-m0" role="status" data-testid="plugin-installed-count">@L["PluginInstalledShowing", Filtered.Count, Plugins.Count]</p>
+        @if (Filtered.Count == 0)
+        {
+            <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["PluginInstalledNoMatch"]" data-testid="plugin-installed-no-match" data-ui-id="admin.plugins.assemblies.no-match">
+                <Actions>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="ClearFilters" data-testid="plugin-installed-clear"
+                            data-ui-id="admin.plugins.assemblies.no-match.clear">@L["PluginStoreClearFilters"]</Button>
+                </Actions>
+            </EmptyState>
+        }
+        else
+        {
+            <ul class="ci-installed-list" role="list" aria-label="@L["PluginAssemblies"]" data-testid="plugin-installed-rows">
+                @foreach (var plugin in PageItems)
+                {
+                    var id = IdOf(plugin);
+                    var open = expanded.Contains(Key(plugin));
+                    <li @key="Key(plugin)" id="@PluginStoreLinks.RowId(id)" class="ci-installed-row @(open ? "is-open" : null) @(highlighted == id ? "is-highlighted" : null)"
+                        data-testid="plugin-card" data-plugin-path="@plugin.Path" data-plugin-id="@id" data-status="@plugin.Status"
+                        data-ui-id="admin.plugins.assemblies.card" data-ui-key="@id">
+                        <div class="ci-installed-head">
+                            <span class="ci-installed-icon" aria-hidden="true"><Icon Path="@Icons.Plug" Size="16" /></span>
+                            <div class="ci-installed-title">
+                                <button type="button" class="ci-installed-name" aria-expanded="@(open ? "true" : "false")" aria-controls="@DetailsId(plugin)"
+                                        @onclick="() => Toggle(plugin)" data-testid="plugin-expand" data-ui-id="admin.plugins.assemblies.card.open">
+                                    <span class="ci-installed-chevron" aria-hidden="true"><Icon Path="@Icons.ChevronRight" Size="14" StrokeWidth="2.2" /></span>
+                                    <span class="ci-installed-display" id="@($"plugin-{plugin.Sha256}")">@(plugin.DisplayName ?? plugin.ExpectedPluginId)</span>
+                                </button>
+                                <span class="ci-mono ci-xs ci-muted ci-installed-id" dir="ltr">@id @plugin.Version</span>
+                            </div>
+                            <div class="ci-installed-chips">
+                                <StatusChip Kind="@StatusKindOf(plugin.Status)" Label="@StatusLabel(plugin.Status)" data-testid="plugin-status" Class="ci-plugin-status"
+                                            data-ui-id="admin.plugins.assemblies.card.status" />
+                                @if (plugin.Verification is { } verification)
+                                {
+                                    <Badge Tone="@VerificationTone(verification.State)" Variant="BadgeVariant.Outline" Icon="@(verification.State == PluginPackageVerificationInfo.Trusted ? Icons.ShieldCheck : Icons.Warning)"
+                                           Title="@L["PluginVerification_" + verification.State]" data-testid="plugin-verification-chip" data-state="@verification.State"
+                                           data-ui-id="admin.plugins.assemblies.card.verification">
+                                        @(verification.Publisher ?? plugin.Publisher ?? L["PluginVerification_" + verification.State])
+                                    </Badge>
+                                }
+                                else if (plugin.Publisher is { } named)
+                                {
+                                    <Badge Variant="BadgeVariant.Outline" Tone="Tone.Neutral">@named</Badge>
+                                }
+                                @{ var licenceState = LicenceState(plugin); }
+                                <Badge Tone="@LicenceTone(licenceState)" data-testid="plugin-license-short" data-state="@licenceState" data-ui-id="admin.plugins.assemblies.card.license-short">
+                                    @LicenceLabel(plugin, licenceState)
+                                </Badge>
+                                @if (UpdateOf(plugin) is { } update)
+                                {
+                                    <Badge Tone="Tone.Info" Icon="@Icons.Refresh" data-testid="plugin-update-available" data-ui-id="admin.plugins.assemblies.card.update">@L["PluginInstalledUpdate", update]</Badge>
+                                }
+                            </div>
+                            <div class="ci-installed-actions">
+                                @if (plugin.CanApprove)
+                                {
+                                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" OnClick="() => OnApprove.InvokeAsync(plugin)" Disabled="Busy"
+                                            AriaLabel="@L["PluginApproveNamed", plugin.ExpectedPluginId]" data-testid="plugin-approve" data-ui-id="admin.plugins.assemblies.card.approve">@L["PluginApprove"]</Button>
+                                }
+                                <Menu AriaLabel="@L["PluginInstalledActionsNamed", plugin.DisplayName ?? id]" Title="@L["Actions"]" TriggerClass="ci-btn ci-btn-ghost ci-btn-sm ci-btn-icon"
+                                      TestId="plugin-actions">
+                                    <Trigger><Icon Path="@Icons.More" Size="14" StrokeWidth="2" /></Trigger>
+                                    <ChildContent>
+                                        <MenuItem Icon="@Icons.Info" OnClick="() => Toggle(plugin)" data-testid="plugin-menu-details" data-ui-id="admin.plugins.assemblies.card.actions.details">
+                                            @(open ? L["PluginInstalledHideDetails"] : L["PluginInstalledShowDetails"])
+                                        </MenuItem>
+                                        @if (plugin.CanApprove)
+                                        {
+                                            <MenuItem Icon="@Icons.ShieldCheck" OnClick="() => OnApprove.InvokeAsync(plugin)" Disabled="Busy" data-testid="plugin-menu-approve"
+                                                      data-ui-id="admin.plugins.assemblies.card.actions.approve">@L["PluginApprove"]</MenuItem>
+                                        }
+                                        @if (plugin.CanRevoke)
+                                        {
+                                            <MenuItem Icon="@Icons.Ban" Danger="true" OnClick="() => OnRevoke.InvokeAsync(plugin)" Disabled="Busy" data-testid="plugin-revoke"
+                                                      data-ui-id="admin.plugins.assemblies.card.revoke" aria-label="@L["PluginRevokeNamed", plugin.ExpectedPluginId]">@L["Revoke"]</MenuItem>
+                                        }
+                                        @if (plugin.CanUninstall)
+                                        {
+                                            <MenuItem Icon="@Icons.Trash" Danger="true" OnClick="() => OnUninstall.InvokeAsync(plugin)" Disabled="Busy" data-testid="plugin-uninstall"
+                                                      data-ui-id="admin.plugins.assemblies.card.uninstall" aria-label="@L["PluginUninstallNamed", plugin.ExpectedPluginId]">@L["PluginUninstall"]</MenuItem>
+                                        }
+                                    </ChildContent>
+                                </Menu>
+                            </div>
+                        </div>
+                        @if (open)
+                        {
+                            <div id="@DetailsId(plugin)" class="ci-installed-details">
+                                <PluginInstalledDetails Plugin="plugin" OnChanged="OnChanged" />
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (PageCount > 1)
+            {
+                <Pagination Page="page" PageCount="PageCount" TotalItems="Filtered.Count" PageSize="pageSize" PageChanged="GoTo" PageSizeChanged="ChangePageSize"
+                            PageSizeOptions="PageSizes" Label="@L["PluginAssemblies"]" Class="ci-installed-pager" />
+            }
+        }
+    }
+</section>
+
+@code {
+    /// <summary>The installed plugins (one row each).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PluginInfo> Plugins { get; set; } = [];
+    /// <summary>Newer versions the plugin catalog offers (plugin id → version): "Update available".</summary>
+    [Parameter] public IReadOnlyDictionary<string, string>? Updates { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    /// <summary>A plugin id to show (a deep link): the filters are cleared, its page is shown, its row opens, is scrolled to and highlighted.</summary>
+    [Parameter] public string? Focus { get; set; }
+    [Parameter] public EventCallback<PluginInfo> OnApprove { get; set; }
+    [Parameter] public EventCallback<PluginInfo> OnRevoke { get; set; }
+    [Parameter] public EventCallback<PluginInfo> OnUninstall { get; set; }
+    /// <summary>A licence or permission changed in the details (the page reloads).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    /// <summary>Rows per page by default; the pager offers <see cref="PageSizes"/>.</summary>
+    public const int DefaultPageSize = 25;
+    private static readonly IReadOnlyList<int> PageSizes = [25, 50, 100];
+
+    /// <summary>The status groups of the filter, in this order.</summary>
+    public static IReadOnlyList<string> StatusGroups { get; } = ["active", "pending", "restart", "disabled", "failed"];
+    /// <summary>The licence states in short, in this order.</summary>
+    public static IReadOnlyList<string> LicenceStates { get; } = ["free", "licensed", "trial", "needed"];
+
+    private const string StatusFilter = "status", LicenceFilter = "license", PublisherFilter = "publisher", CapabilityFilter = "capability";
+
+    private string? text, status, licence, publisher, capability;
+    private bool searchCounted;
+    private int page = 1;
+    private int pageSize = DefaultPageSize;
+    private readonly HashSet<string> expanded = new(StringComparer.Ordinal);
+    private string? focused;
+    private string? highlighted;
+    private bool reveal;
+
+    private IReadOnlyList<PluginInfo>? filtered;
+    private IReadOnlyList<PluginInfo>? filteredSource;
+    private string? filteredKey;
+
+    internal static string IdOf(PluginInfo plugin) => plugin.PluginId ?? plugin.ExpectedPluginId;
+    private static string Key(PluginInfo plugin) => plugin.Sha256 + "|" + plugin.Path;
+    private static string DetailsId(PluginInfo plugin) => "plugin-details-" + plugin.Sha256[..Math.Min(16, plugin.Sha256.Length)];
+
+    private IReadOnlyList<string> Publishers => Plugins.Select(PublisherOf).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase)
+        .Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    private IReadOnlyList<string> Capabilities => Plugins.SelectMany(CapabilitiesOf).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+
+    private static string? PublisherOf(PluginInfo plugin) => plugin.Verification?.Publisher ?? plugin.Publisher;
+
+    /// <summary>What a plugin contributes: its manifest's capabilities, else the kinds of its active contributions.</summary>
+    private static IEnumerable<string> CapabilitiesOf(PluginInfo plugin) =>
+        plugin.Capabilities is { Count: > 0 } declared ? declared : plugin.Contributions.Select(c => c.Split(':')[0]);
+
+    /// <summary>The rows after search and filters: pending plugins first (they need the administrator), then by name.</summary>
+    private IReadOnlyList<PluginInfo> Filtered
+    {
+        get
+        {
+            var key = string.Join("\u001f", text, status, licence, publisher, capability);
+            if (filtered is not null && ReferenceEquals(filteredSource, Plugins) && filteredKey == key) return filtered;
+            var words = (text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            filtered = Plugins
+                .Where(p => words.All(w => (p.DisplayName ?? "").Contains(w, StringComparison.CurrentCultureIgnoreCase) || IdOf(p).Contains(w, StringComparison.OrdinalIgnoreCase)
+                                           || (PublisherOf(p) ?? "").Contains(w, StringComparison.CurrentCultureIgnoreCase) || p.Path.Contains(w, StringComparison.OrdinalIgnoreCase)))
+                .Where(p => string.IsNullOrEmpty(status) || StatusGroup(p) == status)
+                .Where(p => string.IsNullOrEmpty(licence) || LicenceState(p) == licence)
+                .Where(p => string.IsNullOrEmpty(publisher) || string.Equals(PublisherOf(p), publisher, StringComparison.OrdinalIgnoreCase))
+                .Where(p => string.IsNullOrEmpty(capability) || CapabilitiesOf(p).Contains(capability, StringComparer.Ordinal))
+                .OrderBy(p => StatusGroup(p) == "pending" ? 0 : StatusGroup(p) == "failed" ? 1 : 2)
+                .ThenBy(p => p.DisplayName ?? IdOf(p), StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(p => p.Path, StringComparer.Ordinal)
+                .ToList();
+            filteredSource = Plugins;
+            filteredKey = key;
+            return filtered;
+        }
+    }
+
+    private int PageCount => Math.Max(1, (int)Math.Ceiling(Filtered.Count / (double)pageSize));
+    private IEnumerable<PluginInfo> PageItems => Filtered.Skip((page - 1) * pageSize).Take(pageSize);
+
+    protected override void OnParametersSet()
+    {
+        if (page > PageCount) page = PageCount;
+        // A deep link to a plugin: once per id, as soon as the plugin is listed.
+        if (Focus is { Length: > 0 } wanted && wanted != focused && Plugins.FirstOrDefault(p => IdOf(p) == wanted) is { } target)
+        {
+            focused = wanted;
+            text = status = licence = publisher = capability = null;
+            var index = Filtered.ToList().FindIndex(p => Key(p) == Key(target));
+            page = index < 0 ? 1 : index / pageSize + 1;
+            expanded.Add(Key(target));
+            highlighted = wanted;
+            reveal = true;
+            CountFeature("plugins.installed.deep-link");
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!reveal || highlighted is null) return;
+        reveal = false;
+        try { await JS.InvokeAsync<bool>("ci.reveal", PluginStoreLinks.RowId(highlighted)); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    private void Toggle(PluginInfo plugin)
+    {
+        if (!expanded.Remove(Key(plugin)))
+        {
+            expanded.Add(Key(plugin));
+            CountFeature("plugins.installed.details.opened");
+        }
+    }
+
+    private Task SetTextAsync(string? value)
+    {
+        text = value;
+        page = 1;
+        if (!searchCounted && !string.IsNullOrWhiteSpace(value))
+        {
+            searchCounted = true;
+            CountFeature("plugins.installed.search.used");
+        }
+        return Task.CompletedTask;
+    }
+
+    private void SetFilter(ref string? field, string? value, string kind)
+    {
+        field = string.IsNullOrEmpty(value) ? null : value;
+        page = 1;
+        if (field is not null) CountFeature("plugins.installed.filter." + kind);
+    }
+
+    private void ClearFilters()
+    {
+        text = status = licence = publisher = capability = null;
+        page = 1;
+    }
+
+    private void GoTo(int target)
+    {
+        page = Math.Clamp(target, 1, PageCount);
+        CountFeature("plugins.installed.page");
+    }
+
+    private void ChangePageSize(int size)
+    {
+        pageSize = Math.Clamp(size, 1, 100);
+        page = 1;
+    }
+
+    private string? UpdateOf(PluginInfo plugin) => Updates?.GetValueOrDefault(IdOf(plugin));
+
+    /// <summary>The filter group of a status: active, pending (needs an approval or a decision), restart, disabled, failed.</summary>
+    internal static string StatusGroup(PluginInfo plugin) => plugin.Status switch
+    {
+        PluginStatuses.Active => "active",
+        PluginStatuses.NotApproved or PluginStatuses.Changed or PluginStatuses.UpdateAvailable or PluginStatuses.PermissionsPending => "pending",
+        PluginStatuses.Approved or PluginStatuses.RequiresRestart => "restart",
+        PluginStatuses.Failed => "failed",
+        _ => "disabled",
+    };
+
+    /// <summary>
+    /// The licence in short: <c>free</c> (the manifest says free, or the plugin checks no licence and is not paid), <c>trial</c>, <c>licensed</c>
+    /// (a usable licence) or <c>needed</c> (a paid plugin, or one that checks licences, without a usable licence).
+    /// </summary>
+    internal static string LicenceState(PluginInfo plugin)
+    {
+        if (plugin.Free) return "free";
+        var licence = plugin.License;
+        if (licence?.Status is { } reported && reported.IsUsable) return reported.Trial ? "trial" : "licensed";
+        if (licence?.Status is null && licence?.HostState is { } host && PluginLicenseStates.IsUsable(host)) return "licensed";
+        if (licence is { Licensed: true } or { Installed: true } || plugin.Pricing?.Model == PluginPricingModels.Paid) return "needed";
+        return "free";
+    }
+
+    private string LicenceLabel(PluginInfo plugin, string state) =>
+        state == "trial" && plugin.License?.Status?.TrialDaysLeft(DateTimeOffset.UtcNow) is { } days
+            ? L[days == 1 ? "PluginLicenseShortTrialOneDay" : "PluginLicenseShortTrialDays", days]
+            : L["PluginLicenseShort_" + state];
+
+    private static Tone LicenceTone(string state) => state switch
+    {
+        "free" or "licensed" => Tone.Success,
+        "trial" => Tone.Info,
+        _ => Tone.Warning,
+    };
+
+    private static Tone VerificationTone(string state) => state switch
+    {
+        PluginPackageVerificationInfo.Trusted => Tone.Success,
+        PluginPackageVerificationInfo.Invalid => Tone.Error,
+        _ => Tone.Warning,
+    };
+
+    internal static StatusKind StatusKindOf(string status) => status switch
+    {
+        PluginStatuses.Active => StatusKind.Success,
+        PluginStatuses.Approved or PluginStatuses.RequiresRestart or PluginStatuses.UpdateAvailable => StatusKind.Info,
+        PluginStatuses.NotApproved or PluginStatuses.Changed or PluginStatuses.PermissionsPending => StatusKind.Warning,
+        PluginStatuses.PermissionsDenied => StatusKind.Disabled,
+        PluginStatuses.Failed => StatusKind.Failed,
+        _ => StatusKind.Neutral,
+    };
+
+    private string StatusLabel(string value)
+    {
+        var label = L["PluginState_" + value];
+        return label.ResourceNotFound ? value : label.Value;
+    }
+}
