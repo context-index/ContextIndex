@@ -3033,7 +3033,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Qualsiasi installazione</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>Funzionalità</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>Verificata</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Il plugin non ha ancora verificato la propria licenza (lo fa al primo lavoro o dopo un caricamento).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Il plugin non ha ancora verificato la propria licenza (lo fa subito dopo l'attivazione, dopo un caricamento e ogni ora).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} caricato da {1} il {2}</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>Carica file di licenza</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>Sostituisci file di licenza</value></data>
@@ -7358,4 +7358,6 @@
   <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>Il plugin ha offerto un file senza contenuto.</value></data>
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>Il link di download non è valido o è scaduto. Premi di nuovo il pulsante.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>Il tipo di notifica '{0}' non può essere attivato finché il suo plugin non è utilizzabile.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Impostato dalla configurazione (ContextIndex:Plugins:Catalog): sola lettura qui. Modificarlo nella configurazione e riavviare ContextIndex.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex è in esecuzione nel container ufficiale: l'indirizzo del catalogo proviene solo dalla configurazione (ContextIndex:Plugins:Catalog:Url) e non può essere modificato qui. È comunque possibile attivare o disattivare il catalogo.</value></data>
 </root>

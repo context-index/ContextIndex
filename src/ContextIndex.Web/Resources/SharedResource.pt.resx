@@ -3033,7 +3033,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Qualquer instalação</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>Funcionalidades</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>Verificada</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>O plugin ainda não verificou a sua licença (fá-lo quando trabalha pela primeira vez ou após um carregamento).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>O plugin ainda não verificou a sua licença (fá-lo logo após ser ativado, após um carregamento e a cada hora).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} carregado por {1} em {2}</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>Carregar ficheiro de licença</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>Substituir ficheiro de licença</value></data>
@@ -7358,4 +7358,6 @@
   <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>O plugin disponibilizou um ficheiro sem conteúdo.</value></data>
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>A ligação de transferência é inválida ou expirou. Prima o botão novamente.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>O tipo de notificação '{0}' não pode ser ativado enquanto o respetivo plugin não puder ser usado.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Definido pela configuração (ContextIndex:Plugins:Catalog): só de leitura aqui. Altere-o na configuração e reinicie o ContextIndex.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>O ContextIndex está a ser executado no contentor oficial: o endereço do catálogo vem apenas da configuração (ContextIndex:Plugins:Catalog:Url) e não pode ser alterado aqui. Pode continuar a ativar ou desativar o catálogo.</value></data>
 </root>

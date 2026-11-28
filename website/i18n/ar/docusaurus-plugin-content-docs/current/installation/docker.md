@@ -242,6 +242,16 @@ docker compose logs contextindex                                          # the 
 `localhost` و`127.0.0.1` في الوضع المحلي، اضبط `AllowedHosts`. يعمل خادم الفريق في الوضع المركزي خلف وكيل عكسي: راجع
 [أوضاع النشر](../administration/deployment-modes).
 
+### دليل المكوّنات الإضافية {#plugin-catalog}
+
+في الصورة الرسمية (`DOTNET_RUNNING_IN_CONTAINER=true`) يأتي عنوان دليل المكوّنات الإضافية الموقَّع من الإعدادات وحدها: عيّن `ContextIndex__Plugins__Catalog__Url` (عبر https). ولا يستطيع المسؤولون هناك تعيين العنوان أو تغييره من واجهة المستخدم أو الواجهة البرمجية أو سطر الأوامر (`409`، رمز المشكلة `plugin-catalog-locked`)؛ ويظل تفعيل الدليل أو تعطيله متاحًا ما لم يحدده `ContextIndex__Plugins__Catalog__Enabled` أيضًا. ولا تُقبل في الحاوية أبدًا عناوين http المحلية المخصصة للتطوير. راجع [المكوّنات الإضافية](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
+
 ## الترقيات والنسخ الاحتياطية والتحديثات {#upgrades-backups-and-updates}
 
 - **الترقية:** اضبط `CONTEXTINDEX_VERSION` على الإصدار الجديد، ثم نفّذ `pull` و`up -d`. تُنسخ قاعدة بيانات SQLite احتياطيًا وتُرقّى عند بدء التشغيل؛

@@ -242,6 +242,16 @@ docker compose logs contextindex                                          # the 
 `localhost` και `127.0.0.1` στην τοπική λειτουργία, ορίστε το `AllowedHosts`. Ένας διακομιστής ομάδας εκτελείται στην κεντρική λειτουργία πίσω από αντίστροφο διακομιστή μεσολάβησης: ανατρέξτε στις
 [Λειτουργίες ανάπτυξης](../administration/deployment-modes).
 
+### Κατάλογος προσθέτων {#plugin-catalog}
+
+Στην επίσημη εικόνα (`DOTNET_RUNNING_IN_CONTAINER=true`) η διεύθυνση του υπογεγραμμένου καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης: ορίστε το `ContextIndex__Plugins__Catalog__Url` (https). Οι διαχειριστές δεν μπορούν εκεί να ορίσουν ή να αλλάξουν τη διεύθυνση από το περιβάλλον χρήστη, το API ή το CLI (`409`, κωδικός προβλήματος `plugin-catalog-locked`)· η ενεργοποίηση και απενεργοποίηση του καταλόγου παραμένει επιτρεπτή, εκτός αν την ορίζει και το `ContextIndex__Plugins__Catalog__Enabled`. Τοπικές διευθύνσεις http για ανάπτυξη δεν γίνονται ποτέ δεκτές στο κοντέινερ. Δείτε [Πρόσθετα](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
+
 ## Αναβαθμίσεις, αντίγραφα ασφαλείας και ενημερώσεις {#upgrades-backups-and-updates}
 
 - **Αναβάθμιση:** ορίστε το `CONTEXTINDEX_VERSION` στη νέα έκδοση, `pull`, `up -d`. Κατά την εκκίνηση δημιουργείται αντίγραφο ασφαλείας του SQLite και γίνεται αναβάθμισή του·

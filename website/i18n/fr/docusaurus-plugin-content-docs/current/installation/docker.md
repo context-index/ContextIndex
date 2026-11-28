@@ -242,6 +242,16 @@ La CLI dans le conteneur (`docker compose exec contextindex contextindex …`) v
 `localhost` et `127.0.0.1` en mode Local, définissez `AllowedHosts`. Un serveur d'équipe s'exécute en mode Central derrière un proxy inverse : consultez
 [Modes de déploiement](../administration/deployment-modes).
 
+### Catalogue de plugins {#plugin-catalog}
+
+Dans l'image officielle (`DOTNET_RUNNING_IN_CONTAINER=true`), l'adresse du catalogue de plugins signé provient uniquement de la configuration : définissez `ContextIndex__Plugins__Catalog__Url` (https). Les administrateurs ne peuvent alors ni définir ni modifier l'adresse dans l'interface, l'API ou la CLI (`409`, code de problème `plugin-catalog-locked`) ; activer ou désactiver le catalogue reste possible, sauf si `ContextIndex__Plugins__Catalog__Enabled` le définit aussi. Les adresses http locales de développement ne sont jamais acceptées dans le conteneur. Voir [Plugins](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
+
 ## Mises à niveau, sauvegardes et mises à jour {#upgrades-backups-and-updates}
 
 - **Mise à niveau :** définissez `CONTEXTINDEX_VERSION` sur la nouvelle version, puis exécutez `pull` et `up -d`. SQLite est sauvegardé et mis à niveau au démarrage ;

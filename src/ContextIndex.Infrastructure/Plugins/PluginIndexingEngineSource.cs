@@ -10,9 +10,9 @@ public sealed class PluginIndexingEngineSource(PluginRuntime plugins) : IIndexin
 {
     public IReadOnlyList<EmbeddingSchedulerRegistration> Schedulers =>
         plugins.IndexingContributions.SelectMany(c => c.Schedulers.Select(s => new EmbeddingSchedulerRegistration(c.PluginId, c.PluginName, s,
-            plugins.HasLicenseCheck(c.PluginId), () => plugins.LicenseStatus(c.PluginId)))).ToList();
+            plugins.RequiresLicense(c.PluginId), () => plugins.LicenseStatus(c.PluginId)))).ToList();
 
     public IReadOnlyList<ProgressObserverRegistration> Observers =>
         plugins.IndexingContributions.SelectMany(c => c.Observers.Select(o => new ProgressObserverRegistration(c.PluginId, o,
-            plugins.HasLicenseCheck(c.PluginId), () => plugins.LicenseStatus(c.PluginId)))).ToList();
+            plugins.RequiresLicense(c.PluginId), () => plugins.LicenseStatus(c.PluginId)))).ToList();
 }
