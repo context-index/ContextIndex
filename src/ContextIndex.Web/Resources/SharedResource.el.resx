@@ -6895,4 +6895,16 @@
   <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>Αποεπιλέξτε ό,τι δεν θέλετε να επιτρέψετε. Η απόρριψη ενός απαιτούμενου δικαιώματος κρατά το πρόσθετο απενεργοποιημένο· η απόρριψη ενός προαιρετικού το περιορίζει. Μπορείτε να αλλάξετε κάθε απόφαση αργότερα στην κάρτα του πρόσθετου.</value></data>
   <data name="PluginState_permissions-pending" xml:space="preserve"><value>Απαιτούνται δικαιώματα</value></data>
   <data name="PluginState_permissions-denied" xml:space="preserve"><value>Απενεργοποιημένο (απορρίφθηκε δικαίωμα)</value></data>
+  <data name="PluginPermissionEndpoint" xml:space="preserve"><value>Τελικό σημείο</value></data>
+  <data name="PluginEndpointAddress" xml:space="preserve"><value>Διεύθυνση:</value></data>
+  <data name="PluginEndpointNoAddress" xml:space="preserve"><value>Δεν έχει εισαχθεί ακόμη διεύθυνση</value></data>
+  <data name="PluginEndpointChange" xml:space="preserve"><value>Αλλαγή διεύθυνσης</value></data>
+  <data name="PluginEndpointChangeNamed" xml:space="preserve"><value>Αλλαγή της διεύθυνσης του {0}</value></data>
+  <data name="PluginEndpointDialogTitle" xml:space="preserve"><value>Διεύθυνση του {0}</value></data>
+  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>Το πρόσθετο συνδέεται σε έναν διακομιστή που επιλέγετε εσείς. Ο πελάτης HTTP του φτάνει ακριβώς στο σχήμα, στον κεντρικό υπολογιστή και στη θύρα αυτής της διεύθυνσης. Εισαγάγετε ονόματα χρηστών, κωδικούς πρόσβασης και κλειδιά ως διαπιστευτήρια, όχι μέσα στη διεύθυνση.</value></data>
+  <data name="PluginEndpointAddressLabel" xml:space="preserve"><value>Διεύθυνση</value></data>
+  <data name="PluginEndpointAddressFor" xml:space="preserve"><value>Διεύθυνση του {0}</value></data>
+  <data name="PluginEndpointAllowed" xml:space="preserve"><value>Επιτρέπεται: {0}</value></data>
+  <data name="PluginEndpointExample" xml:space="preserve"><value>Για παράδειγμα {0} (επιτρέπεται: {1})</value></data>
+  <data name="PluginEndpointSave" xml:space="preserve"><value>Έγκριση για αυτή τη διεύθυνση</value></data>
 </root>
