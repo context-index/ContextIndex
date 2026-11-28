@@ -16,6 +16,7 @@ Cada cambio y cada prueba se registran en el [registro de auditoría](../../admi
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | Configuración de la exportación de telemetría y del almacén de registros con su estado (los valores de los encabezados nunca se devuelven). | Administrador |
 | [`PUT /api/v1/admin/observability`](#put-admin-observability) | Guardar la configuración; se aplica al instante (auditado, valores de los encabezados enmascarados). headers: null conserva, "" quita, los pares name=value sustituyen. | Administrador |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Enviar una señal de prueba por cada señal seleccionada al endpoint de la configuración indicada e informar del éxito o del error (auditado). | Administrador |
+| [`GET /api/v1/admin/observability/exported-signals`](#get-admin-observability-exported-signals) | Lo que envía la exportación de telemetría: el estado de las métricas, las trazas, los registros y el registro de seguridad, cada métrica registrada por grupo (nombre, medidor, tipo, unidad, si se exporta o no) y lo que nunca se exporta. | Administrador |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
@@ -218,9 +219,94 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/observability/test"
 ```
 
+## `GET /api/v1/admin/observability/exported-signals` {#get-admin-observability-exported-signals}
+
+Lo que envía la exportación de telemetría: el estado de las métricas, las trazas, los registros y el registro de seguridad, cada métrica registrada por grupo (nombre, medidor, tipo, unidad, si se exporta o no) y lo que nunca se exporta.
+
+| | |
+|---|---|
+| Acceso | Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `admin`; los tokens de acceso OAuth reciben `403` |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExportedSignals`](#schema-exportedsignals) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability/exported-signals"
+```
+
 ## Esquemas {#schemas}
 
 Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de las propiedades usan `camelCase`; las propiedades cuyo valor es `null` se omiten en las respuestas.
+
+### `ExportedMetric` {#schema-exportedmetric}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `name` | cadena | sí |  |
+| `meter` | cadena | sí |  |
+| `set` | cadena | sí |  |
+| `type` | cadena | sí |  |
+| `unit` | cadena, admite null | sí |  |
+| `description` | cadena, admite null | sí |  |
+| `exported` | booleano | sí |  |
+
+### `ExportedMetricGroup` {#schema-exportedmetricgroup}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | cadena | sí |  |
+| `name` | cadena | sí |  |
+| `description` | cadena | sí |  |
+| `selected` | booleano | sí |  |
+| `exported` | booleano | sí |  |
+| `sets` | matriz de [`ExportedMetricSet`](#schema-exportedmetricset) | sí |  |
+| `metrics` | matriz de [`ExportedMetric`](#schema-exportedmetric) | sí |  |
+
+### `ExportedMetricSet` {#schema-exportedmetricset}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | cadena | sí |  |
+| `selected` | booleano | sí |  |
+| `metrics` | entero (int32) | sí |  |
+
+### `ExportedSignalStates` {#schema-exportedsignalstates}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `exportActive` | booleano | sí |  |
+| `inactiveReason` | cadena, admite null | sí |  |
+| `metrics` | booleano | sí |  |
+| `traces` | booleano | sí |  |
+| `traceSampleRatio` | número (double) | sí |  |
+| `logs` | booleano | sí |  |
+| `logMinimumLevel` | cadena | sí |  |
+| `securityLog` | cadena | sí |  |
+| `userNamesInMetrics` | booleano | sí |  |
+
+### `ExportedSignals` {#schema-exportedsignals}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `signals` | [`ExportedSignalStates`](#schema-exportedsignalstates) | sí |  |
+| `groups` | matriz de [`ExportedMetricGroup`](#schema-exportedmetricgroup) | sí |  |
+| `neverExported` | matriz de cadenas | sí |  |
+| `notes` | matriz de cadenas | sí |  |
+| `metricCount` | entero (int32) | no |  |
+| `exportedMetricCount` | entero (int32) | no |  |
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 

@@ -16,6 +16,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | Ρυθμίσεις εξαγωγής τηλεμετρίας και αποθήκης αρχείων καταγραφής με την κατάστασή τους (οι τιμές των κεφαλίδων δεν επιστρέφονται ποτέ). | Διαχειριστής |
 | [`PUT /api/v1/admin/observability`](#put-admin-observability) | Αποθήκευση των ρυθμίσεων· ισχύουν αμέσως (με καταγραφή ελέγχου, οι τιμές κεφαλίδων αποκρύπτονται). headers: το null διατηρεί, το "" καταργεί, τα ζεύγη name=value αντικαθιστούν. | Διαχειριστής |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Αποστολή ενός δοκιμαστικού σήματος ανά επιλεγμένο σήμα στο τελικό σημείο των δοσμένων ρυθμίσεων και αναφορά της επιτυχίας ή του σφάλματος (με καταγραφή ελέγχου). | Διαχειριστής |
+| [`GET /api/v1/admin/observability/exported-signals`](#get-admin-observability-exported-signals) | Τι στέλνει η εξαγωγή τηλεμετρίας: η κατάσταση των μετρικών, των ιχνηλατήσεων, των καταγραφών και του αρχείου καταγραφής ασφαλείας, κάθε καταχωρημένη μετρική ανά ομάδα (όνομα, μετρητή, τύπο, μονάδα, αν εξάγεται ή όχι) και τι δεν εξάγεται ποτέ. | Διαχειριστής |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
@@ -218,9 +219,94 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/observability/test"
 ```
 
+## `GET /api/v1/admin/observability/exported-signals` {#get-admin-observability-exported-signals}
+
+Τι στέλνει η εξαγωγή τηλεμετρίας: η κατάσταση των μετρικών, των ιχνηλατήσεων, των καταγραφών και του αρχείου καταγραφής ασφαλείας, κάθε καταχωρημένη μετρική ανά ομάδα (όνομα, μετρητή, τύπο, μονάδα, αν εξάγεται ή όχι) και τι δεν εξάγεται ποτέ.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExportedSignals`](#schema-exportedsignals) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability/exported-signals"
+```
+
 ## Σχήματα {#schemas}
 
 Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `ExportedMetric` {#schema-exportedmetric}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά | ναι |  |
+| `meter` | συμβολοσειρά | ναι |  |
+| `set` | συμβολοσειρά | ναι |  |
+| `type` | συμβολοσειρά | ναι |  |
+| `unit` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `description` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `exported` | λογική τιμή | ναι |  |
+
+### `ExportedMetricGroup` {#schema-exportedmetricgroup}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `description` | συμβολοσειρά | ναι |  |
+| `selected` | λογική τιμή | ναι |  |
+| `exported` | λογική τιμή | ναι |  |
+| `sets` | πίνακας από [`ExportedMetricSet`](#schema-exportedmetricset) | ναι |  |
+| `metrics` | πίνακας από [`ExportedMetric`](#schema-exportedmetric) | ναι |  |
+
+### `ExportedMetricSet` {#schema-exportedmetricset}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `selected` | λογική τιμή | ναι |  |
+| `metrics` | ακέραιος (int32) | ναι |  |
+
+### `ExportedSignalStates` {#schema-exportedsignalstates}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `exportActive` | λογική τιμή | ναι |  |
+| `inactiveReason` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `metrics` | λογική τιμή | ναι |  |
+| `traces` | λογική τιμή | ναι |  |
+| `traceSampleRatio` | αριθμός (double) | ναι |  |
+| `logs` | λογική τιμή | ναι |  |
+| `logMinimumLevel` | συμβολοσειρά | ναι |  |
+| `securityLog` | συμβολοσειρά | ναι |  |
+| `userNamesInMetrics` | λογική τιμή | ναι |  |
+
+### `ExportedSignals` {#schema-exportedsignals}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `signals` | [`ExportedSignalStates`](#schema-exportedsignalstates) | ναι |  |
+| `groups` | πίνακας από [`ExportedMetricGroup`](#schema-exportedmetricgroup) | ναι |  |
+| `neverExported` | πίνακας συμβολοσειρών | ναι |  |
+| `notes` | πίνακας συμβολοσειρών | ναι |  |
+| `metricCount` | ακέραιος (int32) | όχι |  |
+| `exportedMetricCount` | ακέραιος (int32) | όχι |  |
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 

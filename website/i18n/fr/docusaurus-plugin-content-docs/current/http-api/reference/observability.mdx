@@ -16,6 +16,7 @@ Chaque modification et chaque test sont consignés dans le [journal d'audit](../
 | [`GET /api/v1/admin/observability`](#get-admin-observability) | Paramètres de l'export de télémétrie et du stockage des journaux, avec leur état (les valeurs des en-têtes ne sont jamais renvoyées). | Administrateur |
 | [`PUT /api/v1/admin/observability`](#put-admin-observability) | Enregistrer les paramètres ; ils s'appliquent immédiatement (audité, valeurs des en-têtes masquées). headers : null conserve, "" supprime, des paires name=value remplacent. | Administrateur |
 | [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Envoyer un signal de test par signal sélectionné au point de terminaison des paramètres fournis et signaler la réussite ou l'erreur (audité). | Administrateur |
+| [`GET /api/v1/admin/observability/exported-signals`](#get-admin-observability-exported-signals) | Ce qu'envoie l'export de télémétrie : l'état des métriques, des traces, des journaux et du journal de sécurité, chaque métrique enregistrée par groupe (nom, compteur, type, unité, exportée ou non) et ce qui n'est jamais exporté. | Administrateur |
 
 ## `GET /api/v1/admin/observability` {#get-admin-observability}
 
@@ -218,9 +219,94 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/observability/test"
 ```
 
+## `GET /api/v1/admin/observability/exported-signals` {#get-admin-observability-exported-signals}
+
+Ce qu'envoie l'export de télémétrie : l'état des métriques, des traces, des journaux et du journal de sécurité, chaque métrique enregistrée par groupe (nom, compteur, type, unité, exportée ou non) et ce qui n'est jamais exporté.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ExportedSignals`](#schema-exportedsignals) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability/exported-signals"
+```
+
 ## Schémas {#schemas}
 
 Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
+
+### `ExportedMetric` {#schema-exportedmetric}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `name` | chaîne | oui |  |
+| `meter` | chaîne | oui |  |
+| `set` | chaîne | oui |  |
+| `type` | chaîne | oui |  |
+| `unit` | chaîne, accepte null | oui |  |
+| `description` | chaîne, accepte null | oui |  |
+| `exported` | booléen | oui |  |
+
+### `ExportedMetricGroup` {#schema-exportedmetricgroup}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `name` | chaîne | oui |  |
+| `description` | chaîne | oui |  |
+| `selected` | booléen | oui |  |
+| `exported` | booléen | oui |  |
+| `sets` | tableau de [`ExportedMetricSet`](#schema-exportedmetricset) | oui |  |
+| `metrics` | tableau de [`ExportedMetric`](#schema-exportedmetric) | oui |  |
+
+### `ExportedMetricSet` {#schema-exportedmetricset}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `selected` | booléen | oui |  |
+| `metrics` | entier (int32) | oui |  |
+
+### `ExportedSignalStates` {#schema-exportedsignalstates}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `exportActive` | booléen | oui |  |
+| `inactiveReason` | chaîne, accepte null | oui |  |
+| `metrics` | booléen | oui |  |
+| `traces` | booléen | oui |  |
+| `traceSampleRatio` | nombre (double) | oui |  |
+| `logs` | booléen | oui |  |
+| `logMinimumLevel` | chaîne | oui |  |
+| `securityLog` | chaîne | oui |  |
+| `userNamesInMetrics` | booléen | oui |  |
+
+### `ExportedSignals` {#schema-exportedsignals}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `signals` | [`ExportedSignalStates`](#schema-exportedsignalstates) | oui |  |
+| `groups` | tableau de [`ExportedMetricGroup`](#schema-exportedmetricgroup) | oui |  |
+| `neverExported` | tableau de chaînes | oui |  |
+| `notes` | tableau de chaînes | oui |  |
+| `metricCount` | entier (int32) | non |  |
+| `exportedMetricCount` | entier (int32) | non |  |
 
 ### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
 

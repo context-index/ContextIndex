@@ -5390,7 +5390,7 @@
   <data name="AuditChangedTo" xml:space="preserve"><value>changed to</value></data>
   <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Delete audit entries automatically</value></data>
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>Audit entries older than {0} days will be deleted permanently every day. The change and every cleanup are recorded in the audit log. Delete them automatically?</value></data>
-  <data name="AuditRetentionHint" xml:space="preserve"><value>0 keeps audit entries forever (the default). Turning the deletion on needs a second confirmation.</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>Audit entries older than this are deleted permanently every day. 0 keeps them forever (the default); turning the deletion on needs a second confirmation.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Deleting audit entries automatically needs a second confirmation: entries older than the retention are deleted permanently every day.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>First run · step 2 of 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>First run · step 3 of 3 (optional)</value></data>
@@ -7321,7 +7321,7 @@
   <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>Collect token analytics</value></data>
   <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>Counts per search, MCP tool call, chat answer and API read: tokens returned, the estimate without the index, results, duration, project, user and client. Never a query, passage or file name.</value></data>
   <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>Token analytics raw records (days)</value></data>
-  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>7-3650 days (default 90). The daily totals stay until you delete them.</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>Raw records older than this are deleted every day (7-3650, default 90); the daily totals stay until you delete them.</value></data>
   <data name="TokenAnalyticsOpen" xml:space="preserve"><value>Open token analytics</value></data>
   <data name="MyUsageTokens" xml:space="preserve"><value>Tokens</value></data>
   <data name="MyUsageTokensHint" xml:space="preserve"><value>Your own searches, MCP tool calls, chat answers and API reads: the context they returned and the tokens you would have read without the index.</value></data>
@@ -7525,4 +7525,52 @@
   <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Dark Mode is installed, but not approved yet. Approve it under Plugin assemblies to use it.</value></data>
   <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Approve it first</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>The downloaded package does not match the signed catalog (SHA-256), also after the catalog was loaded again; nothing was installed. Refresh the catalog and try again; if it still fails, the package on the catalog server was changed after the catalog was signed.</value></data>
+  <data name="PrivacyScopeTitle" xml:space="preserve"><value>Records kept on this server</value></data>
+  <data name="PrivacyScopeLocal" xml:space="preserve"><value>This section sets how long this server keeps its own records: usage events, token analytics, indexing diagnostics and the audit log. Chat history and log files have their own retention (see below). Everything stays in this installation's database and log folder.</value></data>
+  <data name="PrivacyScopeWho" xml:space="preserve"><value>Who sees them: administrators see the audit log, the logs, the diagnostics and everyone's usage; every user sees their own chats and their own usage under My usage.</value></data>
+  <data name="PrivacyScopeShared" xml:space="preserve"><value>What is shared anonymously with the developer, if you allow it, is a separate setting: Usage statistics.</value></data>
+  <data name="PrivacyScopeChatRetention" xml:space="preserve"><value>Chat retention</value></data>
+  <data name="PrivacyScopeLogRetention" xml:space="preserve"><value>Log retention</value></data>
+  <data name="UsageRetentionHint" xml:space="preserve"><value>Search, API, MCP and chat usage records older than this are deleted every day.</value></data>
+  <data name="DiagnosticsRetentionHint" xml:space="preserve"><value>Indexing diagnostics (skipped and failed files, warnings) older than this are deleted every day.</value></data>
+  <data name="ObsExportedTitle" xml:space="preserve"><value>What is exported</value></data>
+  <data name="ObsExportedHint" xml:space="preserve"><value>Read from the meters this server registered, so every metric it can send is listed, whether the export is on or off.</value></data>
+  <data name="ObsExportedLoadFailed" xml:space="preserve"><value>The list of exported signals could not be read.</value></data>
+  <data name="ObsExportedInactive" xml:space="preserve"><value>The export is off: no metrics, traces or logs leave this server. Below are the metrics it would send and what it never sends.</value></data>
+  <data name="ObsExportedSignalsTitle" xml:space="preserve"><value>Signals</value></data>
+  <data name="ObsExportedSent" xml:space="preserve"><value>Sent</value></data>
+  <data name="ObsExportedNotSent" xml:space="preserve"><value>Not sent</value></data>
+  <data name="ObsExportedNotSelected" xml:space="preserve"><value>Not selected</value></data>
+  <data name="ObsExportedMetricCount" xml:space="preserve"><value>Registered metrics sent: {0} of {1}</value></data>
+  <data name="ObsExportedTracesDetail" xml:space="preserve"><value>{0} % of the requests</value></data>
+  <data name="ObsExportedLogsDetail" xml:space="preserve"><value>Entries at {0} and above, secrets redacted</value></data>
+  <data name="ObsExportedSecurityAll" xml:space="preserve"><value>Its entries go out with the logs (audit events, sign-ins), actor names and IP addresses included.</value></data>
+  <data name="ObsExportedSecurityPartial" xml:space="preserve"><value>Its entries at {0} and above go out with the logs (failed audit events, sign-in problems).</value></data>
+  <data name="ObsExportedSecurityOff" xml:space="preserve"><value>Stays on this server (the log export is off).</value></data>
+  <data name="ObsNeverExportedTitle" xml:space="preserve"><value>Never exported</value></data>
+  <data name="ObsNeverExported_file_contents" xml:space="preserve"><value>Contents of indexed files</value></data>
+  <data name="ObsNeverExported_prompts" xml:space="preserve"><value>Prompts and chat questions</value></data>
+  <data name="ObsNeverExported_answers" xml:space="preserve"><value>Chat answers</value></data>
+  <data name="ObsNeverExported_search_texts" xml:space="preserve"><value>Search texts and query strings</value></data>
+  <data name="ObsNeverExported_secrets" xml:space="preserve"><value>Secrets and credentials: passwords, API keys, tokens and header values</value></data>
+  <data name="ObsExportedNotesTitle" xml:space="preserve"><value>What the signals that are on can contain</value></data>
+  <data name="ObsExportedNote_metric_labels" xml:space="preserve"><value>Metric labels: project ids, model names, routes, channels, API key ids and outcomes.</value></data>
+  <data name="ObsExportedNote_user_names" xml:space="preserve"><value>User names (user.name) in the metrics of the HTTP API and MCP, because User names in metric labels is on.</value></data>
+  <data name="ObsExportedNote_trace_urls" xml:space="preserve"><value>Spans: route templates instead of paths and the host and path of outgoing calls; never a query string or a request body.</value></data>
+  <data name="ObsExportedNote_log_records" xml:space="preserve"><value>Log records, the security log included, can contain user names, IP addresses, project ids and the file paths of indexing messages; secrets are redacted.</value></data>
+  <data name="ObsExportedShowMetrics" xml:space="preserve"><value>Metrics ({0})</value></data>
+  <data name="ObsExportedNoMetrics" xml:space="preserve"><value>No metric of this group is registered in this process yet.</value></data>
+  <data name="ObsExportedTableCaption" xml:space="preserve"><value>Metrics of {0}</value></data>
+  <data name="ObsExportedColName" xml:space="preserve"><value>Metric</value></data>
+  <data name="ObsExportedColType" xml:space="preserve"><value>Type</value></data>
+  <data name="ObsExportedColUnit" xml:space="preserve"><value>Unit</value></data>
+  <data name="ObsExportedColDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="ObsInstrument_counter" xml:space="preserve"><value>Counter</value></data>
+  <data name="ObsInstrument_up_down_counter" xml:space="preserve"><value>Up-down counter</value></data>
+  <data name="ObsInstrument_histogram" xml:space="preserve"><value>Histogram</value></data>
+  <data name="ObsInstrument_gauge" xml:space="preserve"><value>Gauge</value></data>
+  <data name="ObsInstrument_observable_counter" xml:space="preserve"><value>Counter (observed)</value></data>
+  <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Up-down counter (observed)</value></data>
+  <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Gauge (observed)</value></data>
+  <data name="ObsInstrument_other" xml:space="preserve"><value>Other</value></data>
 </root>

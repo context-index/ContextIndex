@@ -225,6 +225,39 @@ ve MCP metrikleri istek analizini izler: *İstek analizini ve kaynak geçmişini
 ContextIndex'in kimlik doğrulama gerektirmeyen bir `/metrics` uç noktası yoktur: Prometheus, metrikleri OTLP üzerinden alır (kendi OTLP alıcısıyla veya bir
 Collector ya da Alloy aracılığıyla).
 
+## Neler dışa aktarılır {#what-is-exported}
+
+Sayfanın altında ücretsiz bir panel olan <span class="ci-ui">Neler dışa aktarılır</span>, bir yöneticinin dışa aktarmayı açmadan önce sorduğu tek soruyu yanıtlar: *bu
+sunucudan gerçekte ne çıkıyor?* Her zaman görünür — yukarıdaki ayarlar hâlâ yüklenirken de, dışa aktarma açık olsa da olmasa da — ve bu
+sürecin kaydettiği sayaçlardan oluşturulur; böylece yeni bir sayaç, bakımı gereken bir liste olmadan burada kendiliğinden belirir.
+
+<Screenshot
+  name="observability/exported"
+  alt="«Neler dışa aktarılır» paneli: her sinyalin durumu, hiçbir zaman dışa aktarılmayanlar ve kayıtlı metrikleriyle bir metrik grubu"
+  marks={[
+    {n: 1, region: 'signals'},
+    {n: 2, region: 'never-exported'},
+    {n: 3, region: 'group'},
+  ]}
+/>
+
+1. **Sinyaller.** Her sinyal için bir satır — <span class="ci-ui">Metrikler</span>, <span class="ci-ui">İzler</span>, <span class="ci-ui">Günlükler</span> ve <span class="ci-ui">Güvenlik günlüğü</span> — kaydedilmiş ayarlara göre her biri
+   <span class="ci-ui">Gönderilir</span> veya <span class="ci-ui">Gönderilmez</span> olarak işaretlenir; izler için örnekleme oranı, günlükler için en düşük düzey ve metrikler için kayıtlı
+   metriklerin kaçının gönderildiği belirtilir. Güvenlik günlüğü (denetim olayları ve oturum açmalar) günlük dışa aktarımını izler: en
+   düşük düzey Information veya daha düşükken tam olarak çıkar, daha yüksek bir düzeyde yalnızca sorunları çıkar ve günlükler dışa
+   aktarılmadığında sunucuda kalır.
+2. **Hiçbir zaman dışa aktarılmaz.** Ayarlar ne olursa olsun sunucudan asla çıkmayan veriler: <span class="ci-ui">Dizinlenen dosyaların içerikleri</span>, <span class="ci-ui">İstemler ve sohbet soruları</span>, <span class="ci-ui">Sohbet yanıtları</span>,
+   <span class="ci-ui">Arama metinleri ve sorgu dizeleri</span> ve <span class="ci-ui">Gizli bilgiler ve kimlik bilgileri: parolalar, API anahtarları, token'lar ve başlık değerleri</span>. Bu, kod üzerinde doğrulanmış listedir (bkz. [Gizlilik](#privacy)), bir söz değil: metrik etiketleri
+   düşük kardinaliteli kimliklerdir, izler sorgu dizesini atar ve günlük iletileri maskelenir.
+3. **Metrik grupları.** Her grup, kayıtlı metrikleriyle birlikte katlanabilir bir öğenin ardında — her metriğin adı, türü (sayaç,
+   histogram, gösterge, …) ve birimi ve şu anda gönderilip gönderilmediği. Bu süreçte kayıtlı metriği olmayan bir grup bunu belirtir.
+
+Dışa aktarma kapalıyken panel yine de *göndereceği* her metriği ve hiçbir zaman göndermediği her şeyi listeler; böylece herhangi bir şey
+açılmadan önce karar bilinçli verilir. Aynı veriler lisans olmadan HTTP API
+(`GET /api/v1/admin/observability/exported-signals`, [API başvurusu](../http-api/reference/observability)) ve CLI
+(`contextindex observability exported`, [CLI başvurusu](../cli/reference)) üzerinden erişilebilir; böylece bir inceleme betikle
+yapılabilir. Okunması yalnızca yöneticilere açık bir eylemdir, [kullanım istatistiklerinde](./usage-statistics) sayılır ama denetime
+yazılmaz.
 ## Canlı panolar {#live-dashboards}
 
 "Canlı", dışa aktarım aralığı ile panonun yenileme süresinin toplamıdır: varsayılan 10 s aralık ve Grafana'da 10 s yenileme süresiyle bir değer en

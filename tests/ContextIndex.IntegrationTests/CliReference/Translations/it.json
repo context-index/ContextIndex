@@ -477,6 +477,7 @@
   "Only files before this day (yyyy-MM-dd).": "Solo i file precedenti a questo giorno (yyyy-MM-dd).",
   "Verify the hash chain of the security log.": "Verifica la catena di hash del log di sicurezza.",
   "Telemetry export (OTLP) and log store settings with their state.": "Impostazioni dell'esportazione della telemetria (OTLP) e dell'archivio dei log con il loro stato.",
+  "What the telemetry export sends: the signals that are on, every registered metric by group and what is never exported.": "Cosa invia l'esportazione della telemetria: i segnali attivi, ogni metrica registrata per gruppo e cosa non viene mai esportato.",
   "Change telemetry export or log store settings (--set name=value or --file); confirms short intervals and auto-delete.": "Modifica le impostazioni dell'esportazione della telemetria o dell'archivio dei log (--set name=value o --file); conferma intervalli brevi ed eliminazione automatica.",
   "Send a test signal to the saved OTLP endpoint and report the result per signal.": "Invia un segnale di prova all'endpoint OTLP salvato e riporta il risultato per segnale.",
   "Store the OTLP headers (name=value pairs, e.g. an API key; value: prompt or CONTEXTINDEX_OTLP_HEADERS).": "Memorizza gli header OTLP (coppie name=value, ad es. una chiave API; valore: richiesta interattiva o CONTEXTINDEX_OTLP_HEADERS).",

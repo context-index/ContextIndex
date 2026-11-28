@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-340 screenshots, 3078 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `88fc47c9`.
+342 screenshots, 3096 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `1d32ff13`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2367 |
-| missing | 711 |
+| missing | 729 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -325,11 +325,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `observability/export` | detail | `/admin/observability` | ObservabilityPage | 25 | 162 | admin | 0/9 | administration/observability.mdx |
-| `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 25 | 162 | admin | 0/9 | administration/observability.mdx |
-| `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 25 | 162 | admin | 0/9 | administration/observability.mdx |
-| `observability/page` | page | `/admin/observability` | ObservabilityPage | 65 | 474 | admin | 0/9 | administration/observability.mdx |
-| `observability/status-failing` | detail | `/admin/observability` | ObservabilityPage | 25 | 162 | admin | 0/9 | administration/observability.mdx |
+| `observability/export` | detail | `/admin/observability` | ObservabilityPage | 27 | 187 | admin | 0/9 | administration/observability.mdx |
+| `observability/exported` | detail | `/admin/observability` | ExportedSignalsSection | 12 | 50 | admin | 0/9 | administration/observability.mdx |
+| `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 27 | 187 | admin | 0/9 | administration/observability.mdx |
+| `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 27 | 187 | admin | 0/9 | administration/observability.mdx |
+| `observability/page` | page | `/admin/observability` | ObservabilityPage | 67 | 499 | admin | 0/9 | administration/observability.mdx |
+| `observability/status-failing` | detail | `/admin/observability` | ObservabilityPage | 27 | 187 | admin | 0/9 | administration/observability.mdx |
 
 ### operations
 
@@ -478,15 +479,16 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `settings/file-types` | detail | `/admin/settings` | SettingsPage | 30 | 250 | admin | 0/9 | administration/settings.mdx |
-| `settings/graph` | detail | `/admin/settings` | SettingsPage | 30 | 250 | admin | 0/9 | administration/settings.mdx |
-| `settings/indexing` | detail | `/admin/settings` | SettingsPage | 30 | 250 | admin | 0/9 | administration/settings.mdx |
-| `settings/page` | page | `/admin/settings` | SettingsPage | 69 | 518 | admin | 0/9 | administration/settings.mdx |
-| `settings/privacy` | detail | `/admin/settings` | SettingsPage | 30 | 250 | admin | 0/9 | administration/settings.mdx |
-| `settings/search` | detail | `/admin/settings` | SettingsPage | 30 | 250 | admin | 0/9 | administration/settings.mdx |
+| `settings/file-types` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
+| `settings/graph` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
+| `settings/indexing` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
+| `settings/page` | page | `/admin/settings` | SettingsPage | 70 | 526 | admin | 0/9 | administration/settings.mdx |
+| `settings/privacy` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
+| `settings/privacy-scope` | detail | `/admin/settings` | PrivacyScopeNotice | 7 | 11 | admin | 0/9 | administration/settings.mdx |
+| `settings/search` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
 | `settings/search-reranking` | detail | `/admin/settings` | SearchRerankingSection | 10 | 32 | admin | 0/9 | administration/settings.mdx |
-| `settings/token-analytics` | detail | `/admin/settings` | SettingsPage | 30 | 250 | admin | 0/9 | administration/settings.mdx |
-| `settings/validation` | detail | `/admin/settings` | SettingsPage | 30 | 250 | admin | 0/9 | administration/settings.mdx |
+| `settings/token-analytics` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
+| `settings/validation` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
 | `settings/validation-summary` | detail | `/admin/settings` | ErrorSummary | 5 | 6 | admin | 0/9 | administration/settings.mdx |
 
 ### setup
@@ -642,6 +644,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | EntityPage | `explorer/entity` |
 | ErrorSummary | `settings/validation-summary` |
 | ExplorePage | `explorer/page` |
+| ExportedSignalsSection | `observability/exported` |
 | FileLimitsPanel | `projects/file-limits` |
 | FolderEditor | `projects/folder` |
 | GpuAccelerationStatus | `ai-models/gpu-panel`, `troubleshooting/gpu-off` |
@@ -694,6 +697,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | PluginStoreDetail | `plugins/store-detail`, `plugins/store-detail-prices` |
 | PluginUiContributionsSection | `plugin-ui/admin-list` |
 | PluginsPage | `plugins/analyzers`, `plugins/approve-pending`, `plugins/approve-permissions`, `plugins/install-unavailable`, `plugins/languages`, `plugins/loading`, `plugins/page` |
+| PrivacyScopeNotice | `settings/privacy-scope` |
 | ProcessPanel | `system-monitor/process` |
 | ProfilePage | `plugin-ui/settings`, `profile/recovery-codes` |
 | ProjectCreatePage | `projects/wizard-details`, `projects/wizard-errors`, `projects/wizard-filetypes`, `projects/wizard-indexing`, `projects/wizard-review`, `projects/wizard-sources` |
@@ -751,20 +755,20 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 340 |
-| Routes | 340 |
-| Icon | 338 |
-| Button | 318 |
-| FrameSweep | 318 |
-| Badge | 294 |
-| Callout | 293 |
-| Section | 253 |
+| App | 342 |
+| Routes | 342 |
+| Icon | 340 |
+| Button | 319 |
+| FrameSweep | 319 |
+| Badge | 295 |
+| Callout | 295 |
+| Section | 254 |
 | ErrorState | 245 |
 | Skeleton | 232 |
-| LogoProgress | 229 |
+| LogoProgress | 230 |
+| Orbit | 226 |
+| StatusChip | 226 |
 | BrandWordmark | 225 |
-| Orbit | 225 |
-| StatusChip | 225 |
 | Checkbox | 220 |
 | BrandedPageTitle | 216 |
 | CopyButton | 206 |
@@ -779,7 +783,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Card | 173 |
 | Select | 167 |
 | SelectOption | 167 |
-| IndexScan | 153 |
+| IndexScan | 154 |
 | Menu | 145 |
 | MenuItem | 145 |
 | Kbd | 121 |
@@ -831,11 +835,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Breathe | 42 |
 | PgvectorSetupGuide | 38 |
 | ConnectorChecks | 36 |
+| Disclosure | 35 |
 | Truncated | 35 |
 | UsageStatisticsExplanation | 33 |
 | RunStatusChip | 31 |
 | Tooltip | 30 |
-| Disclosure | 29 |
 | InfoHint | 29 |
 | StorageBadge | 29 |
 | TimeRangePicker | 28 |
@@ -1101,6 +1105,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `oauth-clients/list` | all | outdated | changed: code, style, text, data, capture |
 | `oauth-clients/page` | all | outdated | changed: code, style, text, data, capture |
 | `observability/export` | all | outdated | changed: code, style, text, data, capture |
+| `observability/exported` | all | missing | not generated yet |
 | `observability/log-store` | all | outdated | changed: code, style, text, data, capture |
 | `observability/metrics` | all | outdated | changed: code, style, text, data, capture |
 | `observability/page` | all | outdated | changed: code, style, text, data, capture |
@@ -1203,6 +1208,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `settings/indexing` | all | outdated | changed: code, style, text, data, capture |
 | `settings/page` | all | outdated | changed: code, style, text, data, capture |
 | `settings/privacy` | all | outdated | changed: code, style, text, data, capture |
+| `settings/privacy-scope` | all | missing | not generated yet |
 | `settings/search` | all | outdated | changed: code, style, text, data, capture |
 | `settings/search-reranking` | all | missing | not generated yet |
 | `settings/token-analytics` | all | missing | not generated yet |

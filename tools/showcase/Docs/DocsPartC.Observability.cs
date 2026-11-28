@@ -241,6 +241,17 @@ public sealed partial class DocsPartC
             { "security-retention", "union:h3:has(+ [data-testid=obs-retention-security]), [data-testid=obs-retention-security]" },
         });
 
+        // What is exported (free, always shown): the signals that are on and what never leaves the server, built from the registered
+        // meters. Captured while the export runs, so the signals read as "Sent".
+        await page.Locator("[data-testid=obs-exported-signals]").ScrollIntoViewIfNeededAsync();
+        await SettleAsync(page, 300);
+        await DetailAsync(page, variant, "observability/exported", "[data-testid=obs-exported]", new Regions
+        {
+            { "signals", "[data-testid=obs-exported-signals]" },
+            { "never-exported", "[data-testid=obs-never-exported]" },
+            { "group", "[data-testid=obs-exported-groups] [data-testid=obs-exported-group]:nth-child(1)" },
+        }, focus: true);
+
         // Nothing is exported during the rest of the run; endpoint and header stay saved.
         await SaveExportAsync(receiverPort, false, null);
     }
