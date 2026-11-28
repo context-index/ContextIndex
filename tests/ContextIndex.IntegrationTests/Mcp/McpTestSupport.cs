@@ -11,7 +11,7 @@ internal static class McpTestSupport
     [
         "search_knowledge", "get_document", "get_json_value", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
         "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
-        "get_architecture_map", "get_file_dependencies", "get_cross_project_map", "get_project_structure",
+        "get_architecture_map", "get_file_dependencies", "get_cross_project_map", "get_project_structure", "get_token_usage_summary",
     ];
 
     /// <summary>Required arguments per tool (from the JSON input schema).</summary>
@@ -33,6 +33,7 @@ internal static class McpTestSupport
         ["get_file_dependencies"] = ["projectId", "path"],
         ["get_cross_project_map"] = [],
         ["get_project_structure"] = [],
+        ["get_token_usage_summary"] = [],
     };
 
     public static CancellationToken Ct => TestContext.Current.CancellationToken;
