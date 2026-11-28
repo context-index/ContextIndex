@@ -1,0 +1,163 @@
+@using System.Globalization
+@using ContextIndex.Core.Diagnostics
+@using ContextIndex.Web.Observability
+@inject IStringLocalizer<SharedResource> L
+@* Administration → Observability → What is exported (free, always shown): built from the meters the process registered and the telemetry
+   catalog (ExportedSignalsCatalog), so a new meter appears here without a list to maintain. The signals that leave the server now, every metric
+   group with its metrics (collapsed), and what never leaves the server. *@
+<Section Title="@L["ObsExportedTitle"]" Description="@L["ObsExportedHint"]" data-testid="obs-exported" data-ui-id="admin.observability.exported-signals">
+    @if (Signals is null)
+    {
+        @if (Failed)
+        {
+            <Callout Tone="Tone.Warning" Dense="true" data-testid="obs-exported-failed">@L["ObsExportedLoadFailed"]</Callout>
+        }
+        else
+        {
+            <IndexScan Block="true" Size="32" />
+        }
+    }
+    else
+    {
+        var states = Signals.Signals;
+        <div class="ci-stack">
+            @if (!states.ExportActive)
+            {
+                <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Info" data-testid="obs-exported-inactive" data-ui-id="admin.observability.exported-signals.inactive">
+                    @L["ObsExportedInactive"]
+                </Callout>
+            }
+            <div class="ci-stack ci-stack-sm" data-testid="obs-exported-signals" data-ui-id="admin.observability.exported-signals.signals">
+                <h3 class="ci-subheading">@L["ObsExportedSignalsTitle"]</h3>
+                <dl class="obs-exported-facts">
+                    <dt>@L["ObsSignalMetrics"]</dt>
+                    <dd data-testid="obs-exported-signal-metrics">
+                        <StatusChip Kind="@Kind(states.Metrics)" Label="@Sent(states.Metrics)" />
+                        <span class="ci-help">@L["ObsExportedMetricCount", Signals.ExportedMetricCount, Signals.MetricCount]</span>
+                    </dd>
+                    <dt>@L["ObsSignalTraces"]</dt>
+                    <dd data-testid="obs-exported-signal-traces">
+                        <StatusChip Kind="@Kind(states.Traces)" Label="@Sent(states.Traces)" />
+                        @if (states.Traces)
+                        {
+                            <span class="ci-help">@L["ObsExportedTracesDetail", Math.Round(states.TraceSampleRatio * 100).ToString(CultureInfo.CurrentCulture)]</span>
+                        }
+                    </dd>
+                    <dt>@L["ObsSignalLogs"]</dt>
+                    <dd data-testid="obs-exported-signal-logs">
+                        <StatusChip Kind="@Kind(states.Logs)" Label="@Sent(states.Logs)" />
+                        @if (states.Logs)
+                        {
+                            <span class="ci-help">@L["ObsExportedLogsDetail", Level(states.LogMinimumLevel)]</span>
+                        }
+                    </dd>
+                    <dt>@L["ObsSecurityLog"]</dt>
+                    <dd data-testid="obs-exported-signal-security">
+                        <StatusChip Kind="@Kind(states.SecurityLog != "off")" Label="@Sent(states.SecurityLog != "off")" />
+                        <span class="ci-help">@SecurityText(states)</span>
+                    </dd>
+                </dl>
+            </div>
+
+            <Callout Tone="Tone.Success" Dense="true" Icon="@Icons.Lock" Title="@L["ObsNeverExportedTitle"]" data-testid="obs-never-exported"
+                     data-ui-id="admin.observability.exported-signals.never-exported">
+                <ul class="ci-m0 obs-exported-list">
+                    @foreach (var item in Signals.NeverExported)
+                    {
+                        <li data-ui-key="@item">@L["ObsNeverExported_" + item.Replace('-', '_')]</li>
+                    }
+                </ul>
+            </Callout>
+
+            @if (Signals.Notes.Count > 0)
+            {
+                <div class="ci-stack ci-stack-xs" data-testid="obs-exported-notes" data-ui-id="admin.observability.exported-signals.notes">
+                    <h3 class="ci-subheading">@L["ObsExportedNotesTitle"]</h3>
+                    <ul class="ci-m0 obs-exported-list ci-help">
+                        @foreach (var note in Signals.Notes)
+                        {
+                            <li data-ui-key="@note">@L["ObsExportedNote_" + note.Replace('-', '_')]</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <div class="obs-exported-groups" data-testid="obs-exported-groups" data-ui-id="admin.observability.exported-signals.groups">
+                @foreach (var group in Signals.Groups)
+                {
+                    <div class="obs-exported-group" data-testid="obs-exported-group" data-ui-id="admin.observability.exported-signals.group" data-ui-key="@group.Id">
+                        <div class="obs-exported-group-head">
+                            <div class="obs-exported-group-text">
+                                <strong>@L["ObsGroup_" + group.Id]</strong>
+                                <span class="ci-help">@L["ObsGroupHint_" + group.Id]</span>
+                            </div>
+                            <StatusChip Kind="@(group.Exported ? StatusKind.Success : StatusKind.Disabled)" Label="@GroupState(group)" data-testid="obs-exported-group-state" />
+                        </div>
+                        @if (group.Metrics.Count == 0)
+                        {
+                            <p class="ci-help ci-m0" data-testid="obs-exported-group-empty">@L["ObsExportedNoMetrics"]</p>
+                        }
+                        else
+                        {
+                            <Disclosure Summary="@L["ObsExportedShowMetrics", group.Metrics.Count]" TestId="@("obs-exported-metrics-" + group.Id)"
+                                        data-ui-id="admin.observability.exported-signals.group.metrics" data-ui-key="@group.Id">
+                                <div class="ci-table-scroll" tabindex="0" role="region" aria-label="@L["ObsExportedTableCaption", L["ObsGroup_" + group.Id]]">
+                                    <table class="ci-table ci-table-dense">
+                                        <caption class="visually-hidden">@L["ObsExportedTableCaption", L["ObsGroup_" + group.Id]]</caption>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">@L["ObsExportedColName"]</th>
+                                                <th scope="col">@L["ObsExportedColType"]</th>
+                                                <th scope="col">@L["ObsExportedColUnit"]</th>
+                                                <th scope="col">@L["ObsExportedColDescription"]</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var metric in group.Metrics)
+                                            {
+                                                <tr data-testid="obs-exported-metric" data-ui-key="@metric.Name">
+                                                    <td><code class="ci-break">@metric.Name</code>@if (metric.Meter != ContextIndexTelemetry.MeterName)
+                                                    {
+                                                        <span class="ci-help obs-exported-meter" dir="ltr">@metric.Meter</span>
+                                                    }</td>
+                                                    <td>@L["ObsInstrument_" + metric.Type.Replace('-', '_')]</td>
+                                                    <td><code>@(metric.Unit ?? "–")</code></td>
+                                                    @* The description of the code (English), not a UI text. *@
+                                                    <td lang="en" dir="ltr" class="obs-exported-description">@(metric.Description ?? "–")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </Disclosure>
+                        }
+                    </div>
+                }
+            </div>
+            @* Slot of the future "Observability Pro" teaser (a separate ticket builds the generic premium teaser component). *@
+            <div class="obs-pro-slot" data-testid="obs-pro-slot" data-ui-id="admin.observability.exported-signals.pro-slot"></div>
+        </div>
+    }
+</Section>
+
+@code {
+    /// <summary>What is exported; null while loading or after <see cref="Failed"/>.</summary>
+    [Parameter] public ExportedSignals? Signals { get; set; }
+    [Parameter] public bool Failed { get; set; }
+
+    private static StatusKind Kind(bool on) => on ? StatusKind.Success : StatusKind.Disabled;
+
+    private string Sent(bool on) => on ? L["ObsExportedSent"] : L["ObsExportedNotSent"];
+
+    private string Level(string level) => L["LogLevel_" + level];
+
+    private string GroupState(ExportedMetricGroup group) => group.Exported ? L["ObsExportedSent"]
+        : !group.Selected ? L["ObsExportedNotSelected"] : L["ObsExportedNotSent"];
+
+    private string SecurityText(ExportedSignalStates states) => states.SecurityLog switch
+    {
+        "all" => L["ObsExportedSecurityAll"],
+        "partial" => L["ObsExportedSecurityPartial", Level(states.LogMinimumLevel)],
+        _ => L["ObsExportedSecurityOff"],
+    };
+}
