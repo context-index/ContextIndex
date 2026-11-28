@@ -289,6 +289,7 @@ public static partial class AuditActions
         new("plugin.package.rejected", "A plugin package was rejected (signature, policy or content)."),
         new("plugin.package.uninstalled", "A plugin package was uninstalled."),
         new("plugin.license.uploaded", "A plugin license was uploaded."),
+        new("plugin.license.checked", "A plugin's licence check ran after its activation, at the start or in the hourly pass (the state it reported, or no answer; a free plugin needs no licence); actor system."),
         new("plugin.license.removed", "A plugin license was removed."),
         new("plugin.license.renewed", "A plugin license was renewed or extended without reinstalling the plugin (old → new license, expiry and seats)."),
         new("plugin.license.seat-activated", "A reserved seat of a plugin license was activated locally on this installation (offline activation only)."),
@@ -315,6 +316,7 @@ public static partial class AuditActions
         new("plugin.credential.set", "A credential a plugin declares was entered or replaced (encrypted; the value is never recorded)."),
         new("plugin.credential.removed", "A plugin credential was removed."),
         new("plugin.catalog.settings-changed", "The plugin catalog was switched on or off or its address changed (old → new)."),
+        new("plugin.catalog.settings-configured", "The plugin catalog setting was taken from the configuration (ContextIndex:Plugins:Catalog, or the official container's address rule) and written into the database (old → new); actor configuration."),
         new("plugin.catalog.refreshed", "The signed plugin catalog was fetched and verified (entries, publisher), or the fetch or the verification failed."),
         new("plugin.catalog.installed", "A plugin was downloaded from the verified catalog, checked against its SHA-256 and installed (it still needs an approval), or the download, the check or the install failed."),
         // ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled)

@@ -126,6 +126,26 @@ public sealed class PluginToolingTests : IDisposable
         Assert.Contains("export, import", inspect.Output, StringComparison.Ordinal);
         Assert.Equal(3, (await RunToolAsync("inspect-license", license, "--public-key", publicKey, "--instance", Guid.NewGuid().ToString())).ExitCode);
         Assert.Equal(2, (await RunToolAsync("issue-license", "--key", privateKey, "--plugin", "acme.tool", "--licensee", "X", "--out", license)).ExitCode);
+
+        // A development trial in the licensing library's trial format: trial, no grace period, ends after the given days.
+        var trial = Path.Combine(work, "acme-trial.cilic");
+        var issued = await RunToolAsync("issue-license", "--key", privateKey, "--plugin", "acme.tool", "--licensee", "dev@example.org", "--any-instance",
+            "--trial", "14", "--features", "export", "--out", trial);
+        Assert.True(issued.ExitCode == 0, issued.Error);
+        Assert.Contains("DEVELOPMENT trial licence", issued.Output, StringComparison.Ordinal);
+        var payload = ContextIndex.Plugins.Licensing.LicenseVerifier.Peek(File.ReadAllBytes(trial)).Payload!;
+        Assert.True(payload.IsTrial);
+        Assert.Equal(0, payload.GraceDays);
+        Assert.StartsWith("TRIAL-", payload.LicenseId, StringComparison.Ordinal);
+        Assert.Equal(14, (int)Math.Round((payload.ExpiresAt!.Value - payload.IssuedAt).TotalDays));
+        Assert.Equal(["export"], payload.Features);
+        Assert.Contains("Status:    valid", (await RunToolAsync("inspect-license", trial, "--public-key", publicKey)).Output, StringComparison.Ordinal);
+        Assert.Equal(2, (await RunToolAsync("issue-license", "--key", privateKey, "--plugin", "acme.tool", "--licensee", "X", "--any-instance", "--trial", "0",
+            "--out", trial)).ExitCode);
+        var conflicting = await RunToolAsync("issue-license", "--key", privateKey, "--plugin", "acme.tool", "--licensee", "X", "--any-instance", "--trial", "7",
+            "--grace-days", "3", "--out", trial);
+        Assert.Equal(2, conflicting.ExitCode);
+        Assert.Contains("--grace-days", conflicting.Error, StringComparison.Ordinal);
     }
 
     [Fact]

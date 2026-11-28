@@ -3033,7 +3033,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Toute installation</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>Fonctionnalités</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>Vérifiée le</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Le plugin n'a pas encore vérifié sa licence (il le fait lors de son premier traitement ou après un téléversement).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Le plugin n'a pas encore vérifié sa licence (il le fait dès son activation, après un téléversement et toutes les heures).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} téléversé par {1} le {2}</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>Téléverser le fichier de licence</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>Remplacer le fichier de licence</value></data>
@@ -7358,4 +7358,6 @@
   <data name="Svc_PluginDownloadEmpty" xml:space="preserve"><value>Le plugin a proposé un fichier sans contenu.</value></data>
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>Le lien de téléchargement est invalide ou a expiré. Appuyez de nouveau sur le bouton.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>Le type de notification '{0}' ne peut pas être activé tant que son plugin n'est pas utilisable.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Défini par la configuration (ContextIndex:Plugins:Catalog) : en lecture seule ici. Modifiez-le dans la configuration et redémarrez ContextIndex.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex s'exécute dans le conteneur officiel : l'adresse du catalogue provient uniquement de la configuration (ContextIndex:Plugins:Catalog:Url) et ne peut pas être modifiée ici. Vous pouvez toujours activer ou désactiver le catalogue.</value></data>
 </root>

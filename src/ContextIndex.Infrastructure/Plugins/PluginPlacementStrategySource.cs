@@ -10,6 +10,6 @@ namespace ContextIndex.Infrastructure.Plugins;
 public sealed class PluginPlacementStrategySource(PluginRuntime plugins) : IModelPlacementStrategySource
 {
     public IReadOnlyList<PlacementStrategyRegistration> Strategies =>
-        plugins.PlacementStrategies.Select(c => new PlacementStrategyRegistration(c.PluginId, c.PluginName, c.Strategy, c.Host, plugins.HasLicenseCheck(c.PluginId),
+        plugins.PlacementStrategies.Select(c => new PlacementStrategyRegistration(c.PluginId, c.PluginName, c.Strategy, c.Host, plugins.RequiresLicense(c.PluginId),
             () => plugins.LicenseStatus(c.PluginId))).ToList();
 }
