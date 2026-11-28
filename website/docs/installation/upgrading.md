@@ -1,6 +1,6 @@
 ---
 title: "Upgrading"
-description: "Upgrade ContextIndex to a new version: the migration policy, backups, the procedure for each installation type, the PostgreSQL role transfer in Docker, rolling back, interrupted upgrades and every refusal message."
+description: "Upgrade ContextIndex to a new version: from the application or by hand, the migration policy, backups, the procedure for each installation type, the PostgreSQL role transfer in Docker, rolling back, interrupted upgrades and every refusal message."
 ---
 
 An upgrade replaces the **program** and keeps the **data**. The new version upgrades the schema of the databases when it needs to,
@@ -130,6 +130,29 @@ clients keep working.
   files once more, structurally). *Administration → Plugins → Supported languages* shows the level that applies
   ([Plugins](../administration/plugins#supported-languages)).
 
+## From the application {#from-the-application}
+
+A direct installation (an extracted release archive, as a Windows service, a systemd service, a launchd agent or in a console) can
+install a newer release itself: **Administration → Updates**, <span class="ci-ui">Install update</span>, then
+<span class="ci-ui">Restart and install</span> (or `contextindex updates install <version>` and `contextindex updates install-restart`).
+It follows the same rules as the manual procedure below, automated:
+
+| Manual step | In-app installation |
+|---|---|
+| Verify the download | SHA-256 against `SHA256SUMS.txt` and GitHub's digest, then a test start of both new programs on this machine. |
+| Install next to the old version, never over it | Extracted to `<folder>.update-<version>` next to the installation (Linux/macOS link layout: `contextindex-<version>-<rid>` and the `current` link). |
+| Back up | The new version backs up SQLite (verified) before it upgrades; PostgreSQL needs your `pg_dump` and the confirmation <span class="ci-ui">I have backed up every PostgreSQL database (pg_dump)</span>. |
+| Stop, point the service at the new folder, start | One restart: the folders are switched while no ContextIndex process runs (Windows: a PowerShell helper after the process ended); the service manager (exit code 75) or ContextIndex starts the new version. |
+| Keep the old folder as the way back | Kept as `<folder>.previous-<version>`; **automatic rollback** when the new version does not start, including the SQLite database it upgraded. |
+
+What it needs, and what it never does by itself: the server's account must be able to create and rename folders next to the
+installation, and the service manager must restart the process. The default hardened systemd unit keeps `/opt` read-only and a Windows
+service under `C:\Program Files` cannot write there, so the page explains what is missing and shows the commands an administrator can run,
+or the manual commands below. ContextIndex never changes permissions or services itself. Details, every state and message:
+[Updates: Installing an update](../administration/updates#installing-an-update).
+
+Containers are never updated from the application: [Docker](#docker) below.
+
 ## Direct installation with SQLite {#direct-installation-with-sqlite}
 
 This is the default local installation (Windows, Linux, macOS).
@@ -204,6 +227,11 @@ Managed databases with point-in-time recovery may set `ContextIndex__Database__M
 - **Rolling back an image does not roll back the database.** Restore the backup, then start the old version.
 
 ## Docker {#docker}
+
+The image is the version: upgrade by pulling the new tag and recreating the container (the volumes are kept). ContextIndex never changes
+the files inside a container: they would be lost when the container is recreated, and the old image would run again unnoticed. The
+**Updates** page shows these commands for your version with a copy button. Never recreate the container with an **older** tag after an
+upgrade: the older version refuses the upgraded database; restore the backup made before the upgrade first ([Rollback](#rollback)).
 
 ### SQLite (`compose.release.yaml`) {#sqlite-composereleaseyaml}
 

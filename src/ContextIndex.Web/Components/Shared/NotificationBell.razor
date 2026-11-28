@@ -232,6 +232,8 @@
         "embedding.unavailable" when scope?.IsAdministrator == true => (MonitoringUi.ModelPerformanceUrl, L["NavModelPerformance"]),
         "storage.large_sqlite" when scope?.IsAdministrator == true && item.ProjectId is not null => (Ui.ProjectUrl(item.ProjectId) + "#project-database", L["ChangeDatabase"]),
         ContextIndex.Infrastructure.Updates.UpdateService.NotificationKind or ContextIndex.Infrastructure.Updates.UpdateService.SecurityNotificationKind
+            or ContextIndex.Infrastructure.Updates.Install.InAppUpdateService.InstalledNotificationKind
+            or ContextIndex.Infrastructure.Updates.Install.InAppUpdateService.FailedNotificationKind
             when scope?.IsAdministrator == true => ("/admin/updates", L["NavUpdates"]),
         _ => null,
     };

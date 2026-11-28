@@ -2339,6 +2339,53 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Befehle (Produktions-Compose-Dateien)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Ein Zurücksetzen auf die vorherige Version macht Datenbankmigrationen nicht rückgängig: Stelle die vor dem Upgrade erstellte Sicherung wieder her (siehe docs/UPGRADING.md). Ein Upgrade löscht nie persistente Daten.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Der Webprozess hat keinen Zugriff auf den Docker-Socket; ein Administrator erstellt den Container neu.</value></data>
+  <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex installiert keine Updates innerhalb eines Containers: Das Image ist schreibgeschützt, und in einem Container geänderte Programmdateien gehen verloren, wenn er neu erstellt wird, sodass unbemerkt wieder das alte Image laufen würde. Ändere stattdessen den Image-Tag.</value></data>
+  <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Erstelle den Container nach einem Upgrade nie mit einem älteren Image-Tag neu: Die ältere Version lehnt eine Datenbank ab, die die neuere aktualisiert hat. Um zurückzukehren, stelle zuerst die vor dem Upgrade erstellte Sicherung wieder her.</value></data>
+  <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose mit PostgreSQL</value></data>
+  <data name="UpdCmdDocker" xml:space="preserve"><value>Docker ohne Compose</value></data>
+  <data name="UpdCmdLinuxSystemd" xml:space="preserve"><value>Linux (systemd, /opt/contextindex/current)</value></data>
+  <data name="UpdCmdWindows" xml:space="preserve"><value>Windows-Dienst</value></data>
+  <data name="UpdCmdMacOs" xml:space="preserve"><value>macOS (launchd)</value></data>
+  <data name="UpdManualCommands" xml:space="preserve"><value>Befehle für ein manuelles Upgrade</value></data>
+  <data name="UpdInstTitle" xml:space="preserve"><value>Aus der Anwendung installieren</value></data>
+  <data name="UpdInstByHand" xml:space="preserve"><value>Manuell installieren</value></data>
+  <data name="UpdInstIntro" xml:space="preserve"><value>ContextIndex lädt {0} herunter und prüft es, legt es neben die laufende Version und startet es zur Probe. Bis zum Neustart ändert sich nichts; startet die neue Version nicht, wird die vorherige automatisch wiederhergestellt.</value></data>
+  <data name="UpdInstButton" xml:space="preserve"><value>Update installieren</value></data>
+  <data name="UpdInstRetry" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="UpdInstConfirmBackup" xml:space="preserve"><value>Ich habe jede PostgreSQL-Datenbank gesichert (pg_dump)</value></data>
+  <data name="UpdInstConfirmBackupHint" xml:space="preserve"><value>ContextIndex kann PostgreSQL nicht sichern. Die neue Version aktualisiert die Datenbanken bei ihrem ersten Start; nur deine Sicherung kann das rückgängig machen.</value></data>
+  <data name="UpdInstDownloading" xml:space="preserve"><value>{0} wird heruntergeladen…</value></data>
+  <data name="UpdInstVerifying" xml:space="preserve"><value>{0} wird geprüft und vorbereitet: Prüfsumme, Entpacken und ein Probestart der neuen Programme…</value></data>
+  <data name="UpdInstReady" xml:space="preserve"><value>ContextIndex {0} ist bereit zur Installation. Der Neustart hält den Server kurz an; laufende Indizierungsläufe werden unterbrochen und nach dem Start fortgesetzt.</value></data>
+  <data name="UpdInstCarriedOver" xml:space="preserve"><value>Übernommene lokale Konfiguration: {0}.</value></data>
+  <data name="UpdInstRestart" xml:space="preserve"><value>Neu starten und installieren</value></data>
+  <data name="UpdInstDiscard" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="UpdInstRestarting" xml:space="preserve"><value>Neustart in ContextIndex {0}… Diese Seite verbindet sich wieder, sobald der Server zurück ist.</value></data>
+  <data name="UpdInstFailed" xml:space="preserve"><value>Die Installation ist fehlgeschlagen: {0}</value></data>
+  <data name="UpdInstBlocked" xml:space="preserve"><value>Dieser Server kann Updates nicht selbst installieren. Führe das Upgrade manuell durch oder beseitige die folgenden Gründe:</value></data>
+  <data name="UpdInstRemedy" xml:space="preserve"><value>Was ein Administrator ändern kann (ContextIndex tut es nie selbst)</value></data>
+  <data name="UpdInstRestartTitle" xml:space="preserve"><value>Neu starten und {0} installieren?</value></data>
+  <data name="UpdInstRestartMessage" xml:space="preserve"><value>Der Server stoppt, wechselt zu ContextIndex {0} und startet erneut. Benutzer werden kurz getrennt. Startet die neue Version nicht, wird ContextIndex {1} wiederhergestellt.</value></data>
+  <data name="UpdInstLastInstalled" xml:space="preserve"><value>ContextIndex {0} wurde am {1} aus der Anwendung installiert. Die vorherige Version {2} wird in {3} aufbewahrt.</value></data>
+  <data name="UpdInstLastRolledBack" xml:space="preserve"><value>Die Installation von ContextIndex {0} ist fehlgeschlagen und ContextIndex {1} wurde wiederhergestellt: {2}</value></data>
+  <data name="UpdInstLastFailed" xml:space="preserve"><value>Die Installation von ContextIndex {0} ist fehlgeschlagen: {1}</value></data>
+  <data name="UpdInstRestoredBackup" xml:space="preserve"><value>Die Datenbank wurde aus {0} wiederhergestellt.</value></data>
+  <data name="UpdInstBlockDisabledByConfiguration" xml:space="preserve"><value>Updates sind durch die Serverkonfiguration deaktiviert.</value></data>
+  <data name="UpdInstBlockDisabledByPolicy" xml:space="preserve"><value>Die Installation aus der Anwendung ist durch die Serverkonfiguration deaktiviert (verwaltete Installation).</value></data>
+  <data name="UpdInstBlockContainer" xml:space="preserve"><value>Diese Instanz läuft in einem Container.</value></data>
+  <data name="UpdInstBlockDevelopmentBuild" xml:space="preserve"><value>Dies ist ein Entwicklungs-Build.</value></data>
+  <data name="UpdInstBlockUnknownLayout" xml:space="preserve"><value>Das Programm läuft nicht aus einem entpackten Release-Archiv.</value></data>
+  <data name="UpdInstBlockNotWritable" xml:space="preserve"><value>Das Dienstkonto kann neben dem Programmordner nicht schreiben.</value></data>
+  <data name="UpdInstBlockRestartNotConfigured" xml:space="preserve"><value>Die Dienstverwaltung würde den Server nicht neu starten.</value></data>
+  <data name="UpdInstBlockHelperUnavailable" xml:space="preserve"><value>Windows PowerShell fehlt.</value></data>
+  <data name="UpdInstBlockManualMigrations" xml:space="preserve"><value>Datenbank-Upgrades führt der Betreiber aus.</value></data>
+  <data name="UpdInstBlockDiskSpace" xml:space="preserve"><value>Nicht genügend freier Speicherplatz.</value></data>
+  <data name="UpdInstBlockNoRestartHost" xml:space="preserve"><value>Dieser Prozess kann sich nicht selbst neu starten.</value></data>
+  <data name="UpdInstWarnRestartUnverified" xml:space="preserve"><value>Die Neustart-Einstellung der Dienstverwaltung konnte nicht gelesen werden. Die dokumentierte Dienst-Einrichtung startet den Server neu; prüfe sie, falls der Server gestoppt bleibt.</value></data>
+  <data name="UpdInstWarnPostgresNoBackup" xml:space="preserve"><value>PostgreSQL mit AutomaticUpgrade=Always: ContextIndex sichert die Datenbanken nicht, bevor die neue Version sie aktualisiert. Stelle sicher, dass deine Sicherungen aktuell sind.</value></data>
+  <data name="UpdInstWarnWritableProgramFolder" xml:space="preserve"><value>Das Dienstkonto kann seinen eigenen Programmordner ändern. Die Installation aus der Anwendung benötigt das; ein schreibgeschützter Programmordner ist sicherer, dann installierst du Updates manuell.</value></data>
+  <data name="NotifyUpdateInstalled" xml:space="preserve"><value>Update installiert: {0}</value></data>
+  <data name="NotifyUpdateInstallFailed" xml:space="preserve"><value>Update fehlgeschlagen: {0}</value></data>
   <data name="UpdNoAsset" xml:space="preserve"><value>Dieses Release enthält kein Archiv für diese Plattform ({0}).</value></data>
   <data name="UpdNoChecksums" xml:space="preserve"><value>Dieses Release veröffentlicht keine SHA256SUMS-Datei, daher könnte ein Download nicht geprüft werden.</value></data>
   <data name="UpdArchive" xml:space="preserve"><value>Archiv</value></data>
@@ -2382,6 +2429,11 @@
   <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>Release {0} veröffentlicht keine SHA256SUMS-Datei; der Download kann nicht geprüft werden und wurde nicht gestartet.</value></data>
   <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>Diese Instanz läuft in einem Container: Aktualisiere sie, indem du die Image-Version änderst (siehe Anleitung), nicht durch Herunterladen eines Archivs.</value></data>
   <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>Ein Download läuft bereits.</value></data>
+  <data name="Svc_UpdateInstallNotNewer" xml:space="preserve"><value>Das Release '{0}' ist nicht neuer als die installierte Version oder nicht im Kanal der letzten Update-Prüfung.</value></data>
+  <data name="Svc_UpdateInstallNotPossible" xml:space="preserve"><value>Diese Instanz kann Updates nicht selbst installieren: {0}</value></data>
+  <data name="Svc_UpdateInstallConfirmBackup" xml:space="preserve"><value>Die Verwaltungsdatenbank ist PostgreSQL: Bestätige, dass jede PostgreSQL-Datenbank gesichert wurde (pg_dump -Fc), bevor die neue Version sie aktualisiert.</value></data>
+  <data name="Svc_UpdateInstallRunning" xml:space="preserve"><value>Es wird bereits ein Update installiert.</value></data>
+  <data name="Svc_UpdateInstallNotPrepared" xml:space="preserve"><value>Kein vorbereitetes Update wartet auf den Neustart.</value></data>
   <data name="NavGraphExplorer" xml:space="preserve"><value>Architektur- &amp; Graph-Explorer</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>Dateien, Architektur, Wissen und projektübergreifende Beziehungen als interaktive Graphen erkunden – ausschliesslich aus indizierten, belegten Fakten.</value></data>
   <data name="GxOpenView" xml:space="preserve"><value>Öffnen</value></data>

@@ -1,12 +1,13 @@
 ---
 title: "Güncellemeler"
-description: "Yüklü sürüm, GitHub Releases üzerinden isteğe bağlı güncelleme denetimi (varsayılan olarak kapalıdır, neler gönderir), ayarları, doğrulanmış indirme ile yükseltme talimatları, sürüm notları ve tüm mesajlar."
+description: "Yüklü sürüm, GitHub Releases üzerinden isteğe bağlı güncelleme denetimi (varsayılan olarak kapalıdır, neler gönderir), ayarları, uygulamadan güncelleme kurma (yeniden başlatma ve otomatik geri alma ile), kapsayıcı yükseltmesi, sürüm notları ve tüm mesajlar."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
 **Güncellemeler**, ContextIndex'in hangi sürümünün yüklü olduğunu ve yalnızca siz isterseniz daha yeni bir sürümün bulunup bulunmadığını, neler getirdiğini
-ve nasıl yükseltileceğini gösterir. ContextIndex **hiçbir zaman kendini güncellemez** ve bir yönetici denetimi etkinleştirene veya
+ve nasıl yükseltileceğini gösterir. ContextIndex **hiçbir zaman kendiliğinden güncellenmez**: her kurulumu bir yönetici başlatır
+([Güncelleme kurma](#installing-an-update)) ve ContextIndex, bir yönetici denetimi etkinleştirene veya
 <span class="ci-ui">Şimdi denetle</span> düğmesine basana kadar **güncellemeler için internete bağlantı kurmaz**.
 
 Kenar çubuğunda **Yönetim → Güncellemeler** altında açın (adres: `/admin/updates`). Yalnızca yöneticiler görebilir. Denetim daha yeni bir
@@ -146,7 +147,9 @@ saklanır; böylece sayfa ve *Yeni* işareti, yeniden başlatmanın ardından ye
 
 Daha yeni bir sürüm bulunduğunda <span class="ci-ui">… sürümüne yükseltme</span> bölümü görünür. Sundukları dağıtıma bağlıdır.
 
-**Doğrudan kurulum:**
+**Doğrudan kurulum** (çıkarılmış bir sürüm arşivi): önce <span class="ci-ui">Uygulamadan kur</span>, bkz.
+[Güncelleme kurma](#installing-an-update); onun altında, <span class="ci-ui">Manuel olarak kur</span> başlığı altında doğrulanmış indirme ve
+manuel adımlar:
 
 1. Bu platforma ait sürüm arşivinin <span class="ci-ui">Arşiv</span> ve <span class="ci-ui">Boyut</span> bilgileri.
 2. <span class="ci-ui">İndir ve doğrula</span>: <span class="ci-ui">Arşivi HTTPS üzerinden GitHub'dan veri dizinine indirir ve boyutunu ve SHA-256 değerini denetler. Hiçbir şey kurulmaz ve çalışan sürüm değiştirilmez.</span>
@@ -165,9 +168,21 @@ Daha yeni bir sürüm bulunduğunda <span class="ci-ui">… sürümüne yükselt
    İmza için `cosign verify-blob` komutu [İndirilen bir dosyayı doğrulama](../installation/verify-download#signature) sayfasındadır.
 
 **Kapsayıcı görüntüsü:** <span class="ci-ui">Bu örnek bir kapsayıcı görüntüsünden çalışıyor. Görüntü sürümünü değiştirerek yükseltin; ContextIndex, Docker'ı hiçbir zaman kendisi denetlemez.</span>
-<span class="ci-ui">Komutlar (üretim Compose dosyaları)</span>: `.env` dosyasında `CONTEXTINDEX_VERSION=<version>` ayarını yapın
-(açıkça belirtilmiş bir sürüm, asla `latest` kullanmayın), ardından kapsayıcı içinde `contextindex backup`, sonrasında `docker compose … pull`, `up -d` ve
-`logs` komutlarını çalıştırın. <span class="ci-ui">Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</span>
+<span class="ci-ui">ContextIndex, kapsayıcı içinde güncelleme kurmaz: görüntü salt okunurdur ve bir kapsayıcıda değiştirilen program dosyaları kapsayıcı
+yeniden oluşturulduğunda kaybolur; böylece eski görüntü fark edilmeden yeniden çalışır. Bunun yerine görüntü etiketini değiştirin.</span> Her biri
+kopyalama düğmeli üç komut kümesi (bkz. [Kapsayıcılar](#containers)):
+
+- <span class="ci-ui">Komutlar (üretim Compose dosyaları)</span>: `.env` dosyasında `CONTEXTINDEX_VERSION=<version>` ayarını yapın (açıkça
+  belirtilmiş bir sürüm, asla `latest` kullanmayın), ardından kapsayıcı içinde `contextindex backup`, sonrasında `docker compose … pull`, `up -d`
+  ve `logs` komutlarını çalıştırın.
+- <span class="ci-ui">PostgreSQL ile Docker Compose</span>: durdurun, her veritabanı için `pg_dump` çalıştırın, yeni görüntüyü çekin (`pull`), yeni
+  görüntüyle `migrate --confirm-backup` çalıştırın, `up -d`.
+- <span class="ci-ui">Compose olmadan Docker</span>: `docker pull <image>:<version>`, `contextindex backup`, kapsayıcıyı kaldırın (birimler kalır) ve
+  aynı seçenekler ve yeni etiketle yeniden başlatın.
+
+<span class="ci-ui">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm, yeni sürümün yükselttiği
+bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</span>
+<span class="ci-ui">Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</span>
 
 Her ikisi de şu uyarıyla biter: <span class="ci-ui">Önceki sürüme geri dönmek veritabanı taşımalarını geri almaz: yükseltmeden önce alınan yedeği geri yükleyin (bkz. docs/UPGRADING.md). Kalıcı veriler bir yükseltme ile asla silinmez.</span>
 Daha fazla bilgi:
@@ -179,6 +194,110 @@ Daha fazla bilgi:
 | <span class="ci-ui">Bu sürüm SHA256SUMS dosyası yayımlamıyor; bu nedenle bir indirme doğrulanamaz.</span> | Sürümün sağlama toplamı dosyası eksik. | Manuel olarak indirip doğrulayın. |
 | <span class="ci-ui">İndirme başarısız oldu ve atıldı: …</span> | Ağ, boyut, disk alanı veya sağlama toplamı sorunu. | Yeniden deneyin; gösterilen nedeni denetleyin. |
 | <span class="ci-ui">İndirme iptal edildi ve kısmi dosya silindi.</span> | *İptal* düğmesine bastınız. | — |
+
+## Güncelleme kurma {#installing-an-update}
+
+Doğrudan kurulumda <span class="ci-ui">Uygulamadan kur</span>, daha yeni sürümü terminal olmadan kurar: yönetici
+<span class="ci-ui">Güncellemeyi kur</span> düğmesine, ardından <span class="ci-ui">Yeniden başlat ve kur</span> düğmesine basar. Hiçbir şey
+kendiliğinden olmaz ve her adım denetim günlüğüne kaydedilir.
+
+1. **Güncellemeyi kur** (sunucu çalışmaya devam eder): bu platformun arşivi <span class="ci-ui">İndir ve doğrula</span> ile olduğu gibi indirilir
+   ve doğrulanır (daha önce doğrulanmış bir arşiv, SHA-256 değeri yeniden denetlendikten sonra yeniden kullanılır), kurulumun **yanına**
+   çıkarılır (`<folder>.update-<version>`; çalışan dosyaların üzerine asla yazılmaz), yapısı ve `VERSION` dosyası denetlenir ve her iki yeni
+   program bu makinede **deneme amaçlı başlatılır** (`ContextIndex.Web --version`, `contextindex --version`): yanlış bir mimari, eksik bir yerel
+   kitaplık veya eksik bir çalıştırma izni işlemi burada durdurur. `web/appsettings*.json` dosyalarınız yeni sürüme kopyalanır (yeni sürümün
+   kendi `appsettings.json` dosyası karşılaştırma için `appsettings.json.release` olarak saklanır). Sayfadaki adımlar:
+   <span class="ci-ui">… sürümü indiriliyor…</span>, ardından <span class="ci-ui">… sürümü doğrulanıyor ve hazırlanıyor: sağlama toplamı, çıkarma
+   ve yeni programların deneme başlatması…</span>, ardından <span class="ci-ui">ContextIndex … kurulmaya hazır.</span>
+   <span class="ci-ui">İptal</span> ve <span class="ci-ui">At</span> hazırlanan sürümü kaldırır; çalışan sürüm hiç değişmemiştir.
+2. **Yeniden başlat ve kur** (önce bir onay): sunucu durur (çalışan dizinleme çalıştırmaları kesintiye uğramış olarak sona erer ve başlangıçtan
+   sonra devam eder), program klasörleri değiştirilir ve yeni sürüm başlar: <span class="ci-ui">ContextIndex … ile yeniden başlatılıyor… Sunucu
+   yeniden erişilebilir olduğunda bu sayfa yeniden bağlanır.</span>
+   - Kurulum klasörü adını korur; önceki sürüm `<folder>.previous-<version>` olarak saklanır. Linux ve macOS'taki
+     `/opt/contextindex/current → contextindex-<version>-<rid>` yapısında yeni sürüm kendi klasörünü alır ve bunun yerine `current` bağlantısı
+     değiştirilir.
+   - Linux ve macOS klasörleri, duran işlemin kendisinde değiştirir. Windows çalışan bir programın dosyalarını kilitli tuttuğu için kısa bir
+     PowerShell yardımcısı (`<data>/updates/helper-<id>/apply-update.ps1` konumuna yazılır, yalnızca bu betik için `-ExecutionPolicy Bypass`
+     ile sunucunun hesabıyla çalıştırılır) sunucu işlemi sona erene kadar bekler ve klasörleri yeniden adlandırır.
+   - Yeni sürümü hizmet yöneticisi başlatır: işlem 75 çıkış koduyla sona erer (Windows hizmeti kurtarma eylemleri, systemd
+     `Restart=on-failure`, launchd `KeepAlive`). Hizmet yöneticisi yoksa ContextIndex yeni sürümü aynı bağımsız değişkenler ve çalışma
+     diziniyle kendisi başlatır.
+3. **Yeni sürüm başlangıcını onaylar.** Veritabanlarını her başlangıçta olduğu gibi yükseltir ([Yükseltme](../installation/upgrading#the-migration-policy):
+   SQLite doğrulanmış bir yedekten sonra) ve istekleri yanıtlamaya başladığında kurulumu kaydeder: <span class="ci-ui">ContextIndex …, … tarihinde
+   uygulamadan kuruldu. Önceki … sürümü … konumunda saklanıyor.</span> Bunun ardından daha eski önceki klasörler kaldırılır.
+4. **Otomatik geri alma.** Yeni sürüm istekleri yanıtlamadan önce başarısız olursa (başlangıçta bir özel durum veya hiç hazır duruma gelmeyen
+   art arda üç başlatma), önceki sürümü geri getirir ve hizmet yöneticisi onu başlatır. Yeni sürüm bir **SQLite** veritabanını zaten
+   yükseltmişse önceki sürüm, yeni sürümün hemen öncesinde aldığı doğrulanmış yedeği geri yükler (hiçbir şey kaybolmaz: yeni sürüm hiç istek
+   yanıtlamamıştır); yükseltilen dosya yanında `contextindex.db.rolled-back-<version>-<time>` olarak saklanır. Sayfa ardından
+   <span class="ci-ui">ContextIndex … kurulumu başarısız oldu ve ContextIndex … geri getirildi: …</span> mesajını, zil bir uyarıyı ve denetim
+   günlüğü nedeniyle birlikte `updates.rolled-back` kaydını gösterir. Yeni sürümün yükselttiği bir **PostgreSQL** veritabanı hiçbir zaman
+   otomatik olarak geri alınmaz (ContextIndex'in bunun bir yedeği yoktur): yeni sürüm çalışmaya ya da başarısız olmaya devam eder ve mesaj
+   `pg_dump` yedeğinizi geri yüklemenizi söyler.
+
+Durum ayrıca `GET /api/v1/admin/updates/install` ve `contextindex updates install-status` ile de alınabilir; `contextindex updates
+install <version>`, `updates install-restart` ve `updates install-cancel` düğmelerle aynı işi yapar.
+
+### Bir sunucu kendisi kuramadığında {#when-a-server-cannot-install-by-itself}
+
+ContextIndex önce neyin mümkün olduğunu denetler ve **hiçbir zaman kendiliğinden daha fazla hak istemez**. Bir şey eksik olduğunda sayfa
+<span class="ci-ui">Bu sunucu güncellemeleri kendisi kuramaz. Manuel olarak yükseltin veya aşağıdaki nedenleri ortadan kaldırın:</span> mesajını,
+her nedeni ayrıntılarıyla, bir yöneticinin çalıştırabileceği komutları (<span class="ci-ui">Bir yöneticinin değiştirebilecekleri (ContextIndex
+bunu asla kendiliğinden yapmaz)</span>) ve bu platformun <span class="ci-ui">Manuel yükseltme komutları</span> bölümünü gösterir.
+
+| Neden | Kaynağı | Yapılacak |
+|---|---|---|
+| <span class="ci-ui">Hizmet hesabı program klasörünün yanına yazamıyor.</span> | Sunucunun hesabı, kurulumun üst klasöründe klasör oluşturamıyor ve yeniden adlandıramıyor. systemd biriminin `ProtectSystem=strict` ayarı `/opt` dizinini salt okunur tutar ve `C:\Program Files` yalnızca yöneticiler için yazılabilirdir. | Hesaba program klasörünü verin: Linux'ta `sudo chown -R contextindex: /opt/contextindex` ve `systemctl edit contextindex` içinde `ReadWritePaths=/opt/contextindex`; Windows'ta `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Ya da klasörü salt okunur bırakıp manuel olarak yükseltin. |
+| <span class="ci-ui">Hizmet yöneticisi sunucuyu yeniden başlatmaz.</span> | Yeniden başlatma kurtarma eylemleri olmayan bir Windows hizmeti veya `Restart=no` ayarlı bir systemd birimi. | `sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000` ve `sc.exe failureflag ContextIndex 1` (`contextindex service install` komutunun ayarladığı değerler) veya `Restart=on-failure`. |
+| <span class="ci-ui">Program, çıkarılmış bir sürüm arşivinden çalışmıyor.</span> | `dotnet run`, bir .NET aracı, özel bir yapı. | Manuel olarak yükseltin. |
+| <span class="ci-ui">Bu bir geliştirme derlemesidir.</span> | Kaynaktan derlenmiş. | Manuel olarak yükseltin. |
+| <span class="ci-ui">Veritabanı yükseltmelerini operatör çalıştırır.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | Manuel olarak yükseltin ve `contextindex migrate` komutunu çalıştırın. |
+| <span class="ci-ui">Uygulama içi kurulum sunucu yapılandırması tarafından devre dışı bırakılmış (yönetilen kurulum).</span> | `ContextIndex:Updates:InAppInstall=false`. | Güncellemeleri operatörünüz kurar. |
+| <span class="ci-ui">Güncellemeler sunucu yapılandırması tarafından devre dışı bırakılmış.</span> | `ContextIndex:Updates:Allowed=false`. | — |
+| <span class="ci-ui">Windows PowerShell eksik.</span> | `powershell.exe` bulunamadı. | Manuel olarak yükseltin. |
+| <span class="ci-ui">Yeterli boş disk alanı yok.</span> | Yeni sürümün yanında yaklaşık kurulum boyutu kadar (veya arşivin üç katı) alana ihtiyacı vardır. | Yer açın. |
+| <span class="ci-ui">Bu örnek bir kapsayıcıda çalışıyor.</span> | Bkz. [Kapsayıcılar](#containers). | Görüntü etiketini değiştirin. |
+
+Kurulumu engellemeyen uyarılar: <span class="ci-ui">Hizmet hesabı kendi program klasörünü değiştirebilir. Uygulama içi kurulum için bu gereklidir;
+salt okunur bir program klasörü daha güvenlidir, bu durumda güncellemeleri manuel olarak kurun.</span> (bilinçli bir ödünleşim: ele geçirilmiş bir
+sunucu işlemi kendi programlarını değiştirebilir), <span class="ci-ui">Hizmet yöneticisinin yeniden başlatma ayarı okunamadı. Belgelenen hizmet
+kurulumu sunucuyu yeniden başlatır; sunucu durmuş kalırsa bu ayarı denetleyin.</span> ve `AutomaticUpgrade=Always` ile PostgreSQL için
+<span class="ci-ui">AutomaticUpgrade=Always ile PostgreSQL: ContextIndex, yeni sürüm veritabanlarını yükseltmeden önce onları yedeklemez.
+Yedeklerinizin güncel olduğundan emin olun.</span>
+
+Varsayılan `AutomaticUpgrade=Safe` ile **PostgreSQL**: ContextIndex PostgreSQL'i yedekleyemez; bu nedenle sayfa,
+<span class="ci-ui">Güncellemeyi kur</span> etkinleşmeden önce <span class="ci-ui">Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</span>
+onayını ister (API: `"confirmBackup": true`, CLI: `--confirm-backup`). Onay denetim günlüğüne kaydedilir ve `contextindex migrate --confirm-backup`
+gibi, veritabanlarını yalnızca kurulan sürümün **ilk başlangıcının** yükseltmesine izin verir.
+
+### Kapsayıcılar {#containers}
+
+Bir kapsayıcı, tasarım gereği hiçbir zaman yerinde güncellenmez:
+
+- Görüntü, sürümün kendisidir. Sürüm görüntüsü salt okunur çalışır (`read_only: true`) ve bir kapsayıcı içinde değiştirilen dosyalar yalnızca
+  kapsayıcı yeniden oluşturulana kadar yaşar; `docker compose up -d`, yeni bir kapsayıcıyla ana bilgisayarın yeniden başlatılması,
+  `docker compose pull` veya bir düzenleyici **eski** görüntüyü yeniden başlatır; bu, sessiz bir sürüm düşürmedir.
+- Eski bir sürüm, daha yeni bir sürümün yükselttiği bir veritabanını reddeder (<span class="ci-msg">The management database was upgraded by a newer
+  ContextIndex version: …</span>). Kapsayıcıyı yeniden oluşturarak yapılan bir sürüm düşürme verileri bozmak yerine hizmeti durdurur, ancak yine
+  de bir kesintidir.
+- Görüntünün imzası, kökeni ve SBOM'u sonradan değiştirilen dosyaları değil, görüntüyü tanımlar; ayrıca web işleminin Docker soketine erişimi
+  bilinçli olarak yoktur.
+
+Bu nedenle sayfa, Compose, PostgreSQL ile Compose ve `docker run` için komutları (yeni etiketi çekme, kapsayıcıyı yeniden oluşturma) gösterir ve
+şu uyarıyı verir: <span class="ci-ui">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm,
+yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</span>
+
+### Mesajlar {#installation-messages}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">'…' sürümü yüklü sürümden daha yeni değil veya son güncelleme denetiminin kanalında değil.</span> | Sunulan sürümden farklı bir sürüm istendi. | Güncellemeleri denetleyin, ardından sunulan sürümü kurun. |
+| <span class="ci-msg">Bu örnek güncellemeleri kendisi kuramaz: …</span> | Yukarıdaki nedenlerden biri. | Bkz. [yukarıdaki bölüm](#when-a-server-cannot-install-by-itself). |
+| <span class="ci-msg">Yönetim veritabanı PostgreSQL: yeni sürüm veritabanlarını yükseltmeden önce tüm PostgreSQL veritabanlarının yedeklendiğini (pg_dump -Fc) onaylayın.</span> | `AutomaticUpgrade=Safe` ile PostgreSQL, onay yok. | Yedekleyin, ardından onaylayın. |
+| <span class="ci-msg">Zaten bir güncelleme kuruluyor.</span> | Bir hazırlık veya yeniden başlatma devam ediyor. | Bekleyin. |
+| <span class="ci-msg">Yeniden başlatmayı bekleyen hazırlanmış bir güncelleme yok.</span> | Hazırlanmış bir sürüm olmadan yeniden başlatma. | Önce kurun. |
+| <span class="ci-ui">Kurulum başarısız oldu: …</span> | İndirme, sağlama toplamı, çıkarma, yapı, deneme başlatması veya yardımcı başarısız oldu. Çalışan hiçbir şey değiştirilmedi. | Nedeni okuyun; <span class="ci-ui">Yeniden dene</span> düğmesini veya manuel komutları kullanın. |
+| <span class="ci-ui">ContextIndex … kurulumu başarısız oldu ve ContextIndex … geri getirildi: …</span> | Yeni sürüm başlayamadı ve geri alındı. | Mesajdaki ve günlükteki nedeni okuyun; sorunu bildirin. |
+| <span class="ci-ui">ContextIndex … kurulumu başarısız oldu: …</span> | Dosyalar değiştirilemedi (Windows: hizmet, yardımcı klasörleri yeniden adlandıramadan yeniden başladı) veya geri alma mümkün olmadı. | Nedeni okuyun; manuel olarak yükseltin. |
 
 ## Denetim hataları {#check-errors}
 
@@ -204,13 +323,17 @@ Denetimlerin mümkün olup olmadığını dağıtım belirler (`ContextIndex:Upd
 | `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Sürüm arşivinin gelebileceği ana bilgisayarlar (yönlendirmelerden sonra). |
 | `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | İndirilebilecek en büyük arşiv. |
-| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Doğrulanmış arşivlerin saklandığı yer. |
+| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Doğrulanmış arşivlerin (ve son uygulama içi kurulumun `install.json` günlüğünün) saklandığı yer. |
+| `ContextIndex:Updates:InAppInstall` | `true` | `false`: yöneticiler uygulamadan sürüm kuramaz (merkezi olarak yönetilen kurulumlar); denetimler ve indirmeler `Allowed` ayarının belirlediği gibi kalır. |
 
 ## Kullanım senaryoları {#use-cases}
 
 - **Çevrimdışı bir kurulum.** Denetimi kapalı bırakın; emin olmak için `ContextIndex:Updates:Allowed` ayarını `false` olarak ayarlayın.
 - **Bir sürümün yayımlandığından haberdar olun.** *Düzenli olarak denetle* ve *Yöneticileri bilgilendir* seçeneklerini açın; *Yeni* işareti ve bir bildirim görünür.
 - **Sürüm adaylarını bir hazırlık sunucusunda test edin.** Orada *Ön sürüm*, üretimde ise *Kararlı* kanalını seçin.
+- **Bir Windows veya Linux hizmetini terminal olmadan güncelleyin.** Hizmet hesabına program klasörünü bir kez verin (bkz.
+  [yukarıdaki bölüm](#when-a-server-cannot-install-by-itself)), ardından *Güncellemeyi kur* ve *Yeniden başlat ve kur*.
+- **Yönetilen bir sunucu filosu.** `ContextIndex:Updates:InAppInstall` ayarını `false` yapın; sürümleri dağıtım araçlarınız kurar.
 
 ## İlgili sayfalar {#related-pages}
 

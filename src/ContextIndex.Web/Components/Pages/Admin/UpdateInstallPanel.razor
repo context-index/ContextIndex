@@ -1,0 +1,197 @@
+@inherits CultureAwareComponentBase
+@using ContextIndex.Infrastructure.Updates
+@using ContextIndex.Infrastructure.Updates.Install
+@inject IStringLocalizer<SharedResource> L
+
+@*
+    "Install from the application" of Administration -> Updates (direct installations): whether this server can install the release itself
+    (or why not, with the remedy), the steps downloading -> verifying -> ready to restart -> restarting, a failure with its reason, the
+    result of the last installation, and the commands of a manual upgrade. Presentational: the page runs the actions (UpdatesPage.razor).
+*@
+<div class="ci-stack" data-testid="update-install" data-ui-id="admin.updates.upgrade.install" data-phase="@Phase">
+    <h3 class="ci-upd-sub">@L["UpdInstTitle"]</h3>
+    @if (Status.Last is { } last && LastText(last) is { } lastText)
+    {
+        <Callout Tone="@(last.State == InstallStates.Installed ? Tone.Success : Tone.Warning)" Dense="true" Icon="@(last.State == InstallStates.Installed ? Icons.Check : Icons.Warning)"
+                 data-testid="update-install-last" data-ui-id="admin.updates.upgrade.install.last" data-state="@last.State">
+            @lastText
+            @if (last.RestoredBackup is { } restored)
+            {
+                <span> @L["UpdInstRestoredBackup", restored]</span>
+            }
+        </Callout>
+    }
+
+    @switch (Status.Progress.Phase)
+    {
+        case InstallPhase.Downloading:
+            <div data-testid="update-install-progress" data-ui-id="admin.updates.upgrade.install.progress">
+                <LogoProgress Value="@(Download.TotalBytes is > 0 && Download.Version == Target ? 100.0 * Download.BytesReceived / Download.TotalBytes.Value : null)"
+                              Title="@L["UpdInstDownloading", Target]" TestId="update-install-download" />
+                <p class="ci-help">@L["UpdInstDownloading", Target]</p>
+            </div>
+            <div class="ci-cluster">
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" OnClick="OnDiscard" Loading="Busy" data-testid="update-install-cancel"
+                        data-ui-id="admin.updates.upgrade.install.discard">@L["Cancel"]</Button>
+            </div>
+            break;
+        case InstallPhase.Verifying:
+            <div class="ci-cluster" data-testid="update-install-progress" data-ui-id="admin.updates.upgrade.install.progress">
+                <IndexScan Size="28" />
+                <span>@L["UpdInstVerifying", Target]</span>
+            </div>
+            <div class="ci-cluster">
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" OnClick="OnDiscard" Loading="Busy" data-testid="update-install-cancel"
+                        data-ui-id="admin.updates.upgrade.install.discard">@L["Cancel"]</Button>
+            </div>
+            break;
+        case InstallPhase.ReadyToRestart:
+            <Callout Tone="Tone.Success" Icon="@Icons.ShieldCheck" data-testid="update-install-ready" data-ui-id="admin.updates.upgrade.install.progress">
+                @L["UpdInstReady", Target]
+                @if (Status.Last is { State: InstallStates.Prepared, CarriedOver.Count: > 0 } prepared)
+                {
+                    <span> @L["UpdInstCarriedOver", string.Join(", ", prepared.CarriedOver)]</span>
+                }
+            </Callout>
+            <div class="ci-cluster">
+                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Refresh" OnClick="OnRestart" Loading="Busy" Disabled="@(!Status.Readiness.Possible)"
+                        data-testid="update-install-restart" data-ui-id="admin.updates.upgrade.install.restart">@L["UpdInstRestart"]</Button>
+                <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="OnDiscard" Disabled="Busy" data-testid="update-install-discard"
+                        data-ui-id="admin.updates.upgrade.install.discard">@L["UpdInstDiscard"]</Button>
+            </div>
+            break;
+        case InstallPhase.Restarting:
+            <Callout Tone="Tone.Info" Icon="@Icons.Refresh" Live="true" data-testid="update-install-restarting" data-ui-id="admin.updates.upgrade.install.progress">
+                @L["UpdInstRestarting", Target]
+            </Callout>
+            break;
+        default:
+            @if (Status.Progress.Phase == InstallPhase.Failed)
+            {
+                <Callout Tone="Tone.Error" Icon="@Icons.ErrorCircle" data-testid="update-install-failed" data-ui-id="admin.updates.upgrade.install.failed">
+                    @L["UpdInstFailed", Status.Progress.Error ?? "–"]
+                </Callout>
+            }
+            @if (Status.Readiness.Possible)
+            {
+                <p class="ci-help">@L["UpdInstIntro", Target]</p>
+                @if (Status.Readiness.BackupConfirmationRequired)
+                {
+                    <Checkbox Value="confirmBackup" ValueChanged="v => confirmBackup = v" Label="@L["UpdInstConfirmBackup"]" Description="@L["UpdInstConfirmBackupHint"]"
+                              data-testid="update-install-confirm-backup" data-ui-id="admin.updates.upgrade.install.confirm-backup" />
+                }
+                <div class="ci-cluster">
+                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="() => OnInstall.InvokeAsync(confirmBackup)" Loading="Busy"
+                            Disabled="@(Status.Readiness.BackupConfirmationRequired && !confirmBackup)" data-testid="update-install-start"
+                            data-ui-id="admin.updates.upgrade.install.start">
+                        @(Status.Progress.Phase == InstallPhase.Failed ? L["UpdInstRetry"] : L["UpdInstButton"])
+                    </Button>
+                </div>
+            }
+            else
+            {
+                <div class="ci-stack" data-testid="update-install-blocked" data-ui-id="admin.updates.upgrade.install.blocked">
+                    <Callout Tone="Tone.Neutral" Icon="@Icons.Ban">@L["UpdInstBlocked"]</Callout>
+                    <ul class="ci-upd-steps">
+                        @foreach (var blocker in Status.Readiness.Blockers)
+                        {
+                            <li data-testid="update-install-blocker" data-code="@blocker.Code">
+                                <strong>@BlockerText(blocker.Code)</strong>
+                                <span class="ci-muted ci-small"> @blocker.Detail</span>
+                            </li>
+                        }
+                    </ul>
+                    @foreach (var blocker in Status.Readiness.Blockers.Where(b => b.Remedy is not null))
+                    {
+                        <CodeBlock Language="@(blocker.Remedy!.Contains("icacls", StringComparison.Ordinal) || blocker.Remedy.Contains("sc.exe", StringComparison.Ordinal) ? "powershell" : "bash")"
+                                   Title="@L["UpdInstRemedy"]" Code="@blocker.Remedy" TestId="update-install-remedy" />
+                    }
+                </div>
+            }
+            break;
+    }
+
+    @foreach (var warning in Status.Readiness.Warnings)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="update-install-warning" data-code="@warning">@WarningText(warning)</Callout>
+    }
+
+    @if (Status.ManualCommands.Count > 0 && (Status.Progress.Phase == InstallPhase.Failed || !Status.Readiness.Possible
+                                              || Status.Last is { State: InstallStates.Failed or InstallStates.RolledBack }))
+    {
+        <div class="ci-stack" data-testid="update-manual-commands" data-ui-id="admin.updates.upgrade.manual-commands">
+            <h3 class="ci-upd-sub">@L["UpdManualCommands"]</h3>
+            @foreach (var command in Status.ManualCommands)
+            {
+                <CodeBlock Language="@command.Language" Title="@CommandTitle(command.Kind)" Code="@command.Code" TestId="@("update-command-" + command.Kind)" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool confirmBackup;
+
+    [Parameter, EditorRequired] public InstallStatus Status { get; set; } = default!;
+    /// <summary>The release being installed (the latest newer release of the selected channel).</summary>
+    [Parameter, EditorRequired] public string Target { get; set; } = "";
+    [Parameter] public DownloadProgress Download { get; set; } = new(DownloadState.Idle, null, null, 0, null, null, null, null, DateTimeOffset.UtcNow);
+    [Parameter] public bool Busy { get; set; }
+    /// <summary>Install (prepare); the argument is the PostgreSQL backup confirmation.</summary>
+    [Parameter] public EventCallback<bool> OnInstall { get; set; }
+    [Parameter] public EventCallback OnRestart { get; set; }
+    [Parameter] public EventCallback OnDiscard { get; set; }
+
+    private string Phase => Status.Progress.Phase switch
+    {
+        InstallPhase.Downloading => "downloading",
+        InstallPhase.Verifying => "verifying",
+        InstallPhase.ReadyToRestart => "ready-to-restart",
+        InstallPhase.Restarting => "restarting",
+        InstallPhase.Failed => "failed",
+        _ => Status.Readiness.Possible ? "idle" : "blocked",
+    };
+
+    private string? LastText(InstallJournal last) => last.State switch
+    {
+        InstallStates.Installed => L["UpdInstLastInstalled", last.ToVersion, Ui.Date(last.CompletedAt), last.FromVersion, last.PreviousRoot].Value,
+        InstallStates.RolledBack => L["UpdInstLastRolledBack", last.ToVersion, last.FromVersion, last.Error ?? "–"].Value,
+        InstallStates.Failed => L["UpdInstLastFailed", last.ToVersion, last.Error ?? "–"].Value,
+        _ => null,
+    };
+
+    private string BlockerText(string code) => code switch
+    {
+        InstallBlockers.DisabledByConfiguration => L["UpdInstBlockDisabledByConfiguration"],
+        InstallBlockers.DisabledByPolicy => L["UpdInstBlockDisabledByPolicy"],
+        InstallBlockers.Container => L["UpdInstBlockContainer"],
+        InstallBlockers.DevelopmentBuild => L["UpdInstBlockDevelopmentBuild"],
+        InstallBlockers.UnknownLayout => L["UpdInstBlockUnknownLayout"],
+        InstallBlockers.NotWritable => L["UpdInstBlockNotWritable"],
+        InstallBlockers.RestartNotConfigured => L["UpdInstBlockRestartNotConfigured"],
+        InstallBlockers.HelperUnavailable => L["UpdInstBlockHelperUnavailable"],
+        InstallBlockers.ManualMigrations => L["UpdInstBlockManualMigrations"],
+        InstallBlockers.DiskSpace => L["UpdInstBlockDiskSpace"],
+        InstallBlockers.NoRestartHost => L["UpdInstBlockNoRestartHost"],
+        _ => code,
+    };
+
+    private string WarningText(string code) => code switch
+    {
+        InstallWarnings.RestartUnverified => L["UpdInstWarnRestartUnverified"],
+        InstallWarnings.PostgresNoBackup => L["UpdInstWarnPostgresNoBackup"],
+        InstallWarnings.WritableProgramFolder => L["UpdInstWarnWritableProgramFolder"],
+        _ => code,
+    };
+
+    internal string CommandTitle(string kind) => kind switch
+    {
+        UpgradeCommandKinds.Compose => L["UpdContainerCommands"],
+        UpgradeCommandKinds.ComposePostgres => L["UpdCmdComposePostgres"],
+        UpgradeCommandKinds.Docker => L["UpdCmdDocker"],
+        UpgradeCommandKinds.LinuxSystemd => L["UpdCmdLinuxSystemd"],
+        UpgradeCommandKinds.Windows => L["UpdCmdWindows"],
+        UpgradeCommandKinds.MacOs => L["UpdCmdMacOs"],
+        _ => kind,
+    };
+}

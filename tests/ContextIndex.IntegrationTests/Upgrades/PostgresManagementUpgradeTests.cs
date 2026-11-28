@@ -72,6 +72,19 @@ public sealed class PostgresManagementUpgradeTests : IAsyncLifetime
     }
 
     [PostgresFact]
+    public async Task The_first_start_of_a_version_installed_from_the_application_upgrades_after_the_confirmed_backup()
+    {
+        // The administrator confirmed the pg_dump backups when installing (Updates/Install): the web host request carries the confirmation.
+        var known = await PopulatedAtPreviousMigrationAsync();
+        await using var host = Host();
+        var result = await host.Migrator.EnsureAsync(new MigrationRequest(SchemaOwner.WebHost, BackupConfirmed: true), CancellationToken.None);
+        Assert.Null(result.Backup);
+        Assert.Contains(result.Warnings, w => w.Contains("backup confirmed by the operator", StringComparison.Ordinal));
+        Assert.Equal(known, await host.AppliedMigrationsAsync());
+        Assert.Equal((1L, 1L, 1L, 1L), await host.CountsAsync());
+    }
+
+    [PostgresFact]
     public async Task Local_accounts_from_before_recovery_codes_save_a_set_at_their_next_sign_in()
     {
         // Populated at the migration before RecoveryCodes (not simply the previous one: later migrations follow it).

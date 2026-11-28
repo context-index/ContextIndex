@@ -386,6 +386,11 @@ public static class ServiceMessages
     public const string UpdateNoChecksums = "Release {0} publishes no SHA256SUMS file; the download cannot be verified and was not started.";
     public const string UpdateContainerDownload = "This instance runs in a container: update it by changing the image version (see the instructions), not by downloading an archive.";
     public const string UpdateDownloadRunning = "A download is already running.";
+    public const string UpdateInstallNotNewer = "The release '{0}' is not newer than the installed version, or not in the channel of the last update check.";
+    public const string UpdateInstallNotPossible = "This instance cannot install updates itself: {0}";
+    public const string UpdateInstallConfirmBackup = "The management database is PostgreSQL: confirm that every PostgreSQL database was backed up (pg_dump -Fc) before the new version upgrades them.";
+    public const string UpdateInstallRunning = "An update is already being installed.";
+    public const string UpdateInstallNotPrepared = "No prepared update is waiting for the restart.";
 
     // ------------------------------------------------------------------ AI chat and local models
     public const string ChatTemperatureRange = "The temperature must be between 0 and 2.";
