@@ -6,9 +6,9 @@
 
 | Status | Variants |
 |---|---|
-| valid | 0 |
-| outdated | 2367 |
-| missing | 576 |
+| valid | 108 |
+| outdated | 2277 |
+| missing | 558 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -19,17 +19,17 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `ai-models/card-generating` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/card-idle` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/card-loading` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 207 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/card-pinned` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 0/9 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
-| `ai-models/catalog-entry` | detail | `/admin/ai-models` | AiModelsPage | 58 | 746 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-vision` | detail | `/admin/ai-models` | AiModelsPage | 58 | 746 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 62 | 411 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/gpu-panel` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | models | 0/9 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
-| `ai-models/model-editor` | detail | `/admin/ai-models` | RuntimeSettingsFields | 21 | 129 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 89 | 1041 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/totals` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 207 | models | 0/9 | user-guide/local-ai-models.mdx |
+| `ai-models/card-generating` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 9/9 | user-guide/local-ai-models.mdx |
+| `ai-models/card-idle` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 9/9 | user-guide/local-ai-models.mdx |
+| `ai-models/card-loading` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 207 | models | 9/9 | user-guide/local-ai-models.mdx |
+| `ai-models/card-pinned` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 9/9 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
+| `ai-models/catalog-entry` | detail | `/admin/ai-models` | AiModelsPage | 58 | 746 | models | 9/9 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-vision` | detail | `/admin/ai-models` | AiModelsPage | 58 | 746 | models | 9/9 | user-guide/local-ai-models.mdx |
+| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 62 | 411 | models | 9/9 | user-guide/local-ai-models.mdx |
+| `ai-models/gpu-panel` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | models | 9/9 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
+| `ai-models/model-editor` | detail | `/admin/ai-models` | RuntimeSettingsFields | 21 | 129 | models | 9/9 | user-guide/local-ai-models.mdx |
+| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 89 | 1041 | models | 9/9 | user-guide/local-ai-models.mdx |
+| `ai-models/totals` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 207 | models | 9/9 | user-guide/local-ai-models.mdx |
 
 ### api-access
 
@@ -87,7 +87,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `chat/stop` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/unseen` | detail | `/chat` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 56 | 437 | models | 0/9 | user-guide/ai-chat.mdx |
+| `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 56 | 437 | models | 9/9 | user-guide/ai-chat.mdx |
 | `chat/welcome` | page | `/chat` | ChatPage | 90 | 731 | workspace | 0/9 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
@@ -908,17 +908,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `ai-models/card-generating` | all | outdated | changed: code, style, text, data, capture |
-| `ai-models/card-idle` | all | outdated | changed: code, style, text, data, capture |
-| `ai-models/card-loading` | all | outdated | changed: code, style, text, data, capture |
-| `ai-models/card-pinned` | all | outdated | changed: code, style, text, data, capture |
-| `ai-models/catalog-entry` | all | missing | not generated yet |
-| `ai-models/catalog-vision` | all | missing | not generated yet |
-| `ai-models/events` | all | outdated | changed: code, style, text, data, capture |
-| `ai-models/gpu-panel` | all | outdated | changed: code, style, data, capture |
-| `ai-models/model-editor` | all | outdated | changed: code, style, data, capture |
-| `ai-models/status` | all | outdated | changed: code, style, text, data, capture |
-| `ai-models/totals` | all | outdated | changed: code, style, text, data, capture |
 | `api-access/create` | all | outdated | changed: code, style, text, data, capture |
 | `api-access/list` | all | outdated | changed: code, style, text, data, capture |
 | `api-access/page` | all | outdated | changed: code, style, text, data, capture |
@@ -955,7 +944,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/stop` | all | outdated | changed: code, style, text, data, capture |
 | `chat/think-hint` | all | outdated | changed: code, style, text, data, capture |
 | `chat/unseen` | all | outdated | changed: code, style, text, data, capture |
-| `chat/warmup` | all | outdated | changed: code, style, text, data |
 | `chat/welcome` | all | outdated | changed: code, style, text, data, capture |
 | `dark-mode/overview` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
 | `dark-mode/theme-switch` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
