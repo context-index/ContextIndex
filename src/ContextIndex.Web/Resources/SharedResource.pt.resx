@@ -6854,4 +6854,33 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} não oferece nenhuma avaliação.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>As avaliações não estão disponíveis.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Sem ligação ao ContextIndex Cloud {0}. Isto precisa de uma ligação à Internet: ligue este servidor à Internet e tente novamente.</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Páginas, secções, cartões, definições e temas de plugins</value></data>
+  <data name="NavPluginPages" xml:space="preserve"><value>Páginas de plugins</value></data>
+  <data name="PluginContributedBy" xml:space="preserve"><value>Do plugin {0}</value></data>
+  <data name="PluginContributionFailed" xml:space="preserve"><value>Não foi possível mostrar esta parte</value></data>
+  <data name="PluginContributionFailedDetail" xml:space="preserve"><value>O plugin {0} falhou ou não respondeu a tempo. O resto da página funciona; os administradores encontram os detalhes no registo e no registo de auditoria.</value></data>
+  <data name="PluginPageUnavailable" xml:space="preserve"><value>Esta página do plugin não está disponível</value></data>
+  <data name="PluginPageUnavailableText" xml:space="preserve"><value>O seu plugin não está ativo ou não tem licença, um administrador ocultou a página ou a página é apenas para administradores.</value></data>
+  <data name="ThemeSwitchLabel" xml:space="preserve"><value>Tema</value></data>
+  <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (plugin)</value></data>
+  <data name="UiContribTitle" xml:space="preserve"><value>Contribuições para a interface</value></data>
+  <data name="UiContribHint" xml:space="preserve"><value>As páginas, secções, cartões, elementos da barra superior, definições e temas dos plugins selecionados. Uma contribuição oculta não é mostrada a ninguém até a voltar a mostrar; o plugin continua selecionado. Cada alteração fica no registo de auditoria.</value></data>
+  <data name="UiContribColumn" xml:space="preserve"><value>Contribuição</value></data>
+  <data name="UiContribVisibility" xml:space="preserve"><value>Visibilidade</value></data>
+  <data name="UiContribHidden" xml:space="preserve"><value>Oculta</value></data>
+  <data name="UiContribShown" xml:space="preserve"><value>Visível</value></data>
+  <data name="UiContribUnavailable" xml:space="preserve"><value>Não disponível</value></data>
+  <data name="UiContribHide" xml:space="preserve"><value>Ocultar</value></data>
+  <data name="UiContribShow" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="UiContribHideNamed" xml:space="preserve"><value>Ocultar {0}</value></data>
+  <data name="UiContribShowNamed" xml:space="preserve"><value>Mostrar {0}</value></data>
+  <data name="UiContribHiddenToast" xml:space="preserve"><value>{0} está oculto para todos.</value></data>
+  <data name="UiContribShownToast" xml:space="preserve"><value>{0} volta a ser mostrado.</value></data>
+  <data name="UiContribKind_page" xml:space="preserve"><value>Página</value></data>
+  <data name="UiContribKind_section" xml:space="preserve"><value>Secção</value></data>
+  <data name="UiContribKind_card" xml:space="preserve"><value>Cartão</value></data>
+  <data name="UiContribKind_top-bar" xml:space="preserve"><value>Barra superior</value></data>
+  <data name="UiContribKind_settings" xml:space="preserve"><value>Definições</value></data>
+  <data name="UiContribKind_theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Tool_list_ui_contributions" xml:space="preserve"><value>A interface de utilizador que os plugins acrescentam: páginas, secções, cartões, elementos da barra superior, definições e temas.</value></data>
 </root>

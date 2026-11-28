@@ -741,5 +741,18 @@
   "The administrator's e-mail (only when the server is not linked).": "البريد الإلكتروني للمسؤول (فقط عندما لا يكون الخادم مرتبطًا).",
   "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.": "جلب تراخيص الحساب المرتبط، وتثبيت الجديد والمجدَّد منها، وتفعيل مقاعدها عبر الإنترنت.",
   "The seats of the installed cloud licence of a plugin (free, taken, this installation) for the seat chooser.": "مقاعد ترخيص السحابة المثبَّت لمكوّن إضافي (شاغرة، ومشغولة، وهذا التثبيت) لأداة اختيار المقعد.",
-  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "فعِّل المقعد المختار باستخدام 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. ويمكن نقل كل جهاز مرتين في السنة مجانًا."
+  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "فعِّل المقعد المختار باستخدام 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. ويمكن نقل كل جهاز مرتين في السنة مجانًا.",
+  "The plugins' UI contributions you see now (pages, sections, cards, top-bar items, settings, themes).": "عناصر الواجهة من المكوّنات الإضافية التي تراها الآن (صفحات وأقسام وبطاقات وعناصر في الشريط العلوي وإعدادات وسمات).",
+  "Every UI contribution of the selected plugins, with the hidden and unavailable ones (administrators).": "جميع عناصر الواجهة من المكوّنات الإضافية المحدَّدة، بما فيها المخفية وغير المتاحة (للمسؤولين).",
+  "The content of a page, section, card or top-bar item.": "محتوى صفحة أو قسم أو بطاقة أو عنصر في الشريط العلوي.",
+  "The key is <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).": "المفتاح بصيغة <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).",
+  "The project of a project section.": "مشروع القسم الخاص بالمشروع.",
+  "Press a button of a contribution's content.": "الضغط على زر في محتوى عنصر.",
+  "Only the buttons the content offers now (contextindex ui-contributions show <key>).": "فقط الأزرار التي يعرضها المحتوى الآن (contextindex ui-contributions show <key>).",
+  "A plugin's settings section: its fields, options and stored values.": "قسم إعدادات من مكوّن إضافي: حقوله وخياراته وقيمه المحفوظة.",
+  "Change a plugin's settings section (only values its form offers).": "تغيير قسم إعدادات مكوّن إضافي (فقط القيم التي يعرضها نموذجه).",
+  "Fields that are left out keep their values. Settings of the installation need an administrator.": "تحتفظ الحقول غير المذكورة بقيمها. أما إعدادات التثبيت كله فتتطلب مسؤولًا.",
+  "A field and its values (repeatable), e.g. --field period=30d.": "حقل وقيمه (قابل للتكرار)، مثل --field period=30d.",
+  "Hide a UI contribution for everyone (administrators).": "إخفاء عنصر واجهة عن الجميع (للمسؤولين).",
+  "Show a hidden UI contribution again (administrators).": "إظهار عنصر واجهة مخفي من جديد (للمسؤولين)."
 }

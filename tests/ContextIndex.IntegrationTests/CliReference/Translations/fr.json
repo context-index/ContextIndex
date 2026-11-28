@@ -741,5 +741,18 @@
   "The administrator's e-mail (only when the server is not linked).": "L'e-mail de l'administrateur (uniquement lorsque le serveur n'est pas lié).",
   "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.": "Récupérer les licences du compte lié, installer les nouvelles et les renouvelées et activer leurs postes en ligne.",
   "The seats of the installed cloud licence of a plugin (free, taken, this installation) for the seat chooser.": "Les postes de la licence cloud installée d'un plugin (libres, occupés, cette installation) pour le sélecteur de poste.",
-  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Activez un poste choisi avec 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Chaque appareil peut être déplacé gratuitement deux fois par an."
+  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Activez un poste choisi avec 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Chaque appareil peut être déplacé gratuitement deux fois par an.",
+  "The plugins' UI contributions you see now (pages, sections, cards, top-bar items, settings, themes).": "Les contributions des plugins à l'interface que vous voyez actuellement (pages, sections, cartes, éléments de la barre supérieure, paramètres, thèmes).",
+  "Every UI contribution of the selected plugins, with the hidden and unavailable ones (administrators).": "Toutes les contributions à l'interface des plugins sélectionnés, y compris celles masquées et non disponibles (administrateurs).",
+  "The content of a page, section, card or top-bar item.": "Le contenu d'une page, d'une section, d'une carte ou d'un élément de la barre supérieure.",
+  "The key is <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).": "La clé est <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).",
+  "The project of a project section.": "Le projet d'une section de projet.",
+  "Press a button of a contribution's content.": "Appuyer sur un bouton du contenu d'une contribution.",
+  "Only the buttons the content offers now (contextindex ui-contributions show <key>).": "Uniquement les boutons que le contenu propose actuellement (contextindex ui-contributions show <key>).",
+  "A plugin's settings section: its fields, options and stored values.": "Une section de paramètres d'un plugin : ses champs, options et valeurs enregistrées.",
+  "Change a plugin's settings section (only values its form offers).": "Modifier une section de paramètres d'un plugin (uniquement les valeurs proposées par son formulaire).",
+  "Fields that are left out keep their values. Settings of the installation need an administrator.": "Les champs omis gardent leurs valeurs. Les paramètres de l'installation nécessitent un administrateur.",
+  "A field and its values (repeatable), e.g. --field period=30d.": "Un champ et ses valeurs (répétable), p. ex. --field period=30d.",
+  "Hide a UI contribution for everyone (administrators).": "Masquer une contribution à l'interface pour tout le monde (administrateurs).",
+  "Show a hidden UI contribution again (administrators).": "Afficher de nouveau une contribution à l'interface masquée (administrateurs)."
 }

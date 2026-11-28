@@ -1345,4 +1345,39 @@ strings, οι τιμές null παραλείπονται.
   <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>Πότε ο χρήστης επιβεβαίωσε τη μη εμπορική χρήση.</value></data>
   <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>Με refresh=true ανακτάται πρώτα η κατάσταση του cloud (ο απομακρυσμένος διακόπτης διάθεσής του). Όσο το ContextIndex:Commerce:Enabled είναι απενεργοποιημένο, επιστρέφεται μόνο enabled=false και δεν γίνεται κανένα αίτημα.</value></data>
   <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>Το nonCommercial πρέπει να είναι true και το termsVersion η έκδοση των όρων άδειας χρήσης που εμφανίστηκαν. Η άδεια ανανεώνεται αυτόματα κάθε 30 ημέρες όσο αυτός ο διακομιστής είναι online· χωρίς σύνδεση, το πρόσθετο σταματά τις νέες εργασίες όταν λήξει η άδεια, ενώ τα δεδομένα του διατηρούνται.</value></data>
+  <data name="A_bar_its_label_f639f647" xml:space="preserve"><value>Μια μπάρα: η ετικέτα της, το μήκος της (0-100) και η τιμή που εμφανίζεται δίπλα της.</value></data>
+  <data name="A_block_of_content_b798fe02" xml:space="preserve"><value>Ένα μπλοκ περιεχομένου. Ο κεντρικός υπολογιστής αποδίδει κάθε είδος με το δικό του στοιχείο.</value></data>
+  <data name="A_button_d5a42fd0" xml:space="preserve"><value>Ένα κουμπί.</value></data>
+  <data name="A_highlighted_message_UiTones_b40779dc" xml:space="preserve"><value>Ένα επισημασμένο μήνυμα (UiTones).</value></data>
+  <data name="A_key_figure_its_5a768cf7" xml:space="preserve"><value>Ένας βασικός δείκτης: η ετικέτα του, η τιμή του και μια προαιρετική υπόδειξη.</value></data>
+  <data name="A_link_a_path_d1611abf" xml:space="preserve"><value>Ένας σύνδεσμος: μια διαδρομή του ContextIndex ("/projects", "/plugins/acme.analytics/savings") ή μια διεύθυνση https (ανοίγει σε νέα καρτέλα).</value></data>
+  <data name="A_paragraph_at_most_9ac48a01" xml:space="preserve"><value>Μια παράγραφος (το πολύ 2000 χαρακτήρες· οι αλλαγές γραμμής διατηρούνται).</value></data>
+  <data name="A_question_the_user_166bdb19" xml:space="preserve"><value>Μια ερώτηση που επιβεβαιώνει ο χρήστης πριν εκτελεστεί η ενέργεια (null: χωρίς επιβεβαίωση).</value></data>
+  <data name="A_row_of_key_51497f56" xml:space="preserve"><value>Μια σειρά βασικών δεικτών (το πολύ 8).</value></data>
+  <data name="A_settings_section_of_fc2b8b8b" xml:space="preserve"><value>Μια ενότητα ρυθμίσεων ενός προσθέτου: τα πεδία, οι επιλογές και οι αποθηκευμένες τιμές της (οι δικές σας ή, για τους διαχειριστές, της εγκατάστασης).</value></data>
+  <data name="A_sub_heading_at_5ad27f99" xml:space="preserve"><value>Ένας υπότιτλος (το πολύ 120 χαρακτήρες).</value></data>
+  <data name="A_table_of_plain_5f66b326" xml:space="preserve"><value>Ένας πίνακας με κελιά απλού κειμένου (το πολύ 12 στήλες και 200 γραμμές· τα κελιά που λείπουν είναι κενά).</value></data>
+  <data name="At_most_40_blocks_15f858bd" xml:space="preserve"><value>Το πολύ 40 μπλοκ.</value></data>
+  <data name="Change_a_plugin_s_b2126ccf" xml:space="preserve"><value>Αλλαγή μιας ενότητας ρυθμίσεων ενός προσθέτου (μόνο τιμές που προσφέρει η φόρμα της· τα πεδία που παραλείπονται κρατούν τις τιμές τους).</value></data>
+  <data name="Empty_without_a_selected_0a41cd1a" xml:space="preserve"><value>Κενή χωρίς επιλεγμένο πρόσθετο ui-contributions με άδεια. Τα κρυφά, τα μη διαθέσιμα και τα στοιχεία για άλλο κοινό παραλείπονται.</value></data>
+  <data name="Every_UI_contribution_of_b0ce29ab" xml:space="preserve"><value>Όλα τα στοιχεία διεπαφής των επιλεγμένων προσθέτων με άδεια, μαζί με τα κρυφά και τα μη διαθέσιμα (και τις ενδείξεις του top-bar-indicators).</value></data>
+  <data name="Hide_a_UI_contribution_4132d890" xml:space="preserve"><value>Απόκρυψη ενός στοιχείου διεπαφής για όλους ή εκ νέου εμφάνισή του.</value></data>
+  <data name="Hide_a_card_for_cfbf3ee8" xml:space="preserve"><value>Απόκρυψη μιας κάρτας για όλους</value></data>
+  <data name="Horizontal_bars_e_g_d7d534f0" xml:space="preserve"><value>Οριζόντιες μπάρες, π.χ. ένα μερίδιο ανά μοντέλο (το πολύ 50).</value></data>
+  <data name="Plugins_9514b7ff" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="Press_a_button_of_96ec1da8" xml:space="preserve"><value>Πάτημα ενός κουμπιού ενός στοιχείου</value></data>
+  <data name="Press_a_button_of_56b516d5" xml:space="preserve"><value>Πάτημα ενός κουμπιού στο περιεχόμενο ενός στοιχείου (μόνο τα κουμπιά που προσφέρει τώρα το περιεχόμενό του).</value></data>
+  <data name="Show_it_again_42892e31" xml:space="preserve"><value>Εμφάνιση ξανά</value></data>
+  <data name="Shown_in_the_secondary_b21970ef" xml:space="preserve"><value>Εμφανίζεται με το δευτερεύον χρώμα κειμένου.</value></data>
+  <data name="The_button_text_39c27b4a" xml:space="preserve"><value>Το κείμενο του κουμπιού.</value></data>
+  <data name="The_content_of_a_28081e7a" xml:space="preserve"><value>Το περιεχόμενο ενός στοιχείου: μπλοκ με τη σειρά ανάγνωσης.</value></data>
+  <data name="The_content_of_a_7e941b69" xml:space="preserve"><value>Το περιεχόμενο μιας σελίδας, ενότητας, κάρτας ή στοιχείου της επάνω γραμμής: επικεφαλίδες, κείμενα, δείκτες, πίνακες, μπάρες, επισημάνσεις, σύνδεσμοι και κουμπιά.</value></data>
+  <data name="The_figure_of_a_0530e171" xml:space="preserve"><value>Η ένδειξη ενός στοιχείου της επάνω γραμμής: «Ετικέτα τιμή» με αναδυόμενη επεξήγηση.</value></data>
+  <data name="The_plugins_UI_contributions_504873a8" xml:space="preserve"><value>Τα στοιχεία διεπαφής των προσθέτων που βλέπει τώρα ο καλών (σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ενότητες ρυθμίσεων, θέματα).</value></data>
+  <data name="The_primary_button_of_4d999c91" xml:space="preserve"><value>Το κύριο κουμπί του μπλοκ.</value></data>
+  <data name="The_table_s_accessible_065a47b9" xml:space="preserve"><value>Το προσβάσιμο όνομα του πίνακα.</value></data>
+  <data name="key_is_plugin_id_6d7d234b" xml:space="preserve"><value>Το key είναι '&lt;plugin id&gt;/&lt;extension id&gt;/&lt;contribution id&gt;'. Το failed είναι true όταν το πρόσθετο απέτυχε ή ήταν πολύ αργό (η διεπαφή εμφανίζει κάρτα σφάλματος).</value></data>
+  <data name="Buttons_that_call_the_6632a06c" xml:space="preserve"><value>Κουμπιά που καλούν το InvokeActionAsync του παρόχου (το πολύ 6).</value></data>
+  <data name="Optional_stable_key_within_f3178eb2" xml:space="preserve"><value>Προαιρετικό σταθερό κλειδί μέσα στο στοιχείο (πεζά γράμματα, ψηφία, '-'): το UI id του μπλοκ είναι το UI id του στοιχείου, μια τελεία και το κλειδί.</value></data>
+  <data name="The_action_id_passed_6eac3fbb" xml:space="preserve"><value>Το αναγνωριστικό ενέργειας που μεταβιβάζεται στο InvokeActionAsync του παρόχου (πεζά γράμματα, ψηφία, '-').</value></data>
 </root>

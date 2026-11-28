@@ -6854,4 +6854,33 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} bietet keine Testphase an.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Testphasen sind nicht verfügbar.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Keine Verbindung zur ContextIndex Cloud {0}. Dafür braucht es eine Internetverbindung: Verbinde diesen Server mit dem Internet und versuche es erneut.</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Seiten, Abschnitte, Karten, Einstellungen und Designs von Plugins</value></data>
+  <data name="NavPluginPages" xml:space="preserve"><value>Plugin-Seiten</value></data>
+  <data name="PluginContributedBy" xml:space="preserve"><value>Vom Plugin {0}</value></data>
+  <data name="PluginContributionFailed" xml:space="preserve"><value>Dieser Teil konnte nicht angezeigt werden</value></data>
+  <data name="PluginContributionFailedDetail" xml:space="preserve"><value>Das Plugin {0} ist fehlgeschlagen oder hat nicht rechtzeitig geantwortet. Der Rest der Seite funktioniert; Administratoren finden die Details im Protokoll und im Audit-Protokoll.</value></data>
+  <data name="PluginPageUnavailable" xml:space="preserve"><value>Diese Plugin-Seite ist nicht verfügbar</value></data>
+  <data name="PluginPageUnavailableText" xml:space="preserve"><value>Das zugehörige Plugin ist nicht aktiv oder nicht lizenziert, ein Administrator hat die Seite ausgeblendet, oder die Seite ist nur für Administratoren.</value></data>
+  <data name="ThemeSwitchLabel" xml:space="preserve"><value>Design</value></data>
+  <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (Plugin)</value></data>
+  <data name="UiContribTitle" xml:space="preserve"><value>UI-Beiträge</value></data>
+  <data name="UiContribHint" xml:space="preserve"><value>Die Seiten, Abschnitte, Karten, Elemente der oberen Leiste, Einstellungen und Designs der ausgewählten Plugins. Ein ausgeblendeter Beitrag wird niemandem angezeigt, bis du ihn wieder einblendest; das Plugin bleibt ausgewählt. Jede Änderung wird im Audit-Protokoll festgehalten.</value></data>
+  <data name="UiContribColumn" xml:space="preserve"><value>Beitrag</value></data>
+  <data name="UiContribVisibility" xml:space="preserve"><value>Sichtbarkeit</value></data>
+  <data name="UiContribHidden" xml:space="preserve"><value>Ausgeblendet</value></data>
+  <data name="UiContribShown" xml:space="preserve"><value>Angezeigt</value></data>
+  <data name="UiContribUnavailable" xml:space="preserve"><value>Nicht verfügbar</value></data>
+  <data name="UiContribHide" xml:space="preserve"><value>Ausblenden</value></data>
+  <data name="UiContribShow" xml:space="preserve"><value>Einblenden</value></data>
+  <data name="UiContribHideNamed" xml:space="preserve"><value>{0} ausblenden</value></data>
+  <data name="UiContribShowNamed" xml:space="preserve"><value>{0} einblenden</value></data>
+  <data name="UiContribHiddenToast" xml:space="preserve"><value>{0} ist für alle ausgeblendet.</value></data>
+  <data name="UiContribShownToast" xml:space="preserve"><value>{0} wird wieder angezeigt.</value></data>
+  <data name="UiContribKind_page" xml:space="preserve"><value>Seite</value></data>
+  <data name="UiContribKind_section" xml:space="preserve"><value>Abschnitt</value></data>
+  <data name="UiContribKind_card" xml:space="preserve"><value>Karte</value></data>
+  <data name="UiContribKind_top-bar" xml:space="preserve"><value>Obere Leiste</value></data>
+  <data name="UiContribKind_settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="UiContribKind_theme" xml:space="preserve"><value>Design</value></data>
+  <data name="Tool_list_ui_contributions" xml:space="preserve"><value>Die Benutzeroberfläche, die Plugins hinzufügen: Seiten, Abschnitte, Karten, Elemente der oberen Leiste, Einstellungen und Designs.</value></data>
 </root>
