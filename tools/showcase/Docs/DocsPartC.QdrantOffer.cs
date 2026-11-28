@@ -68,7 +68,7 @@ public sealed partial class DocsPartC
                 // "external vector store (plugin)" in the global vector search selection opens the offer (nothing is selected).
                 await page.Locator("select[data-ui-id='admin.plugins.extension-points.select'][data-ui-key='vector-search']")
                     .SelectOptionAsync("offer:" + CloudPluginOffers.QdrantPluginId);
-                const string dialog = "dialog:has([data-testid=vector-search-offer-dialog])";
+                const string dialog = "dialog[data-testid=vector-search-offer-dialog]";
                 await page.Locator($"{dialog} [data-testid=vector-search-offer-gains]").WaitForAsync();
                 await SettleAsync(page, 300);
                 await DetailAsync(page, variant, "plugins/vector-search-offer", dialog, new Regions

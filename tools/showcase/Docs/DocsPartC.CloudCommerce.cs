@@ -56,7 +56,7 @@ public sealed partial class DocsPartC
                 var page = await context.NewPageAsync();
                 await GotoAsync(page, "/admin/plugins");
                 await page.Locator($"{section} [data-testid=plugin-cloud-recover]").ClickAsync();
-                const string recover = "dialog:has([data-testid=plugin-cloud-recover-dialog])";
+                const string recover = "dialog[data-testid=plugin-cloud-recover-dialog]";
                 await page.Locator($"{recover} [data-testid=plugin-cloud-recover-key]").FillAsync("CIK-0123-4567-89AB");
                 await page.Locator($"{recover} [data-testid=plugin-cloud-recover-email]").FillAsync("admin@example.org");
                 await SettleAsync(page, 300);
@@ -91,7 +91,7 @@ public sealed partial class DocsPartC
             {
                 var page = await CloudPageAsync(browser, target, variant, state, section);
                 await page.Locator($"{section} [data-testid=plugin-cloud-buy]").First.ClickAsync();
-                const string buy = "dialog:has([data-testid=plugin-cloud-buy-dialog])";
+                const string buy = "dialog[data-testid=plugin-cloud-buy-dialog]";
                 await page.Locator($"{buy} [data-testid=plugin-cloud-buy-total]").WaitForAsync();
                 await page.Locator($"{buy} input[data-ui-id='admin.plugins.cloud.purchase.seats']").FillAsync("3");
                 await page.Locator($"{buy} input[data-ui-id='admin.plugins.cloud.purchase.seats']").BlurAsync();
@@ -116,7 +116,7 @@ public sealed partial class DocsPartC
             var page = await context.NewPageAsync();
             await GotoAsync(page, "/admin/plugins");
             await page.Locator($"{section} [data-testid=plugin-cloud-buy]").First.ClickAsync();
-            const string buy = "dialog:has([data-testid=plugin-cloud-buy-dialog])";
+            const string buy = "dialog[data-testid=plugin-cloud-buy-dialog]";
             await page.Locator($"{buy} input[data-ui-id='admin.plugins.cloud.purchase.seats']").FillAsync("3");
             await page.Locator($"{buy} input[data-ui-id='admin.plugins.cloud.purchase.seats']").BlurAsync();
             await page.Locator($"{buy} input[data-ui-id='admin.plugins.cloud.purchase.email-confirm']").CheckAsync();
@@ -176,7 +176,7 @@ public sealed partial class DocsPartC
                 });
 
                 await page.Locator($"{section} [data-testid=plugin-cloud-refund]").First.ClickAsync();
-                const string refund = "dialog:has([data-testid=plugin-cloud-refund-dialog])";
+                const string refund = "dialog[data-testid=plugin-cloud-refund-dialog]";
                 await page.Locator($"{refund} [data-testid=plugin-cloud-refund-reason]").WaitForAsync();
                 await SettleAsync(page, 300);
                 await DetailAsync(page, variant, "plugins/cloud-refund", refund, new Regions
@@ -198,7 +198,7 @@ public sealed partial class DocsPartC
                 });
 
                 await page.Locator($"{section} [data-testid=plugin-cloud-artifacts]").First.ClickAsync();
-                const string artifacts = "dialog:has([data-testid=plugin-cloud-artifacts-dialog])";
+                const string artifacts = "dialog[data-testid=plugin-cloud-artifacts-dialog]";
                 await page.Locator($"{artifacts} [data-testid=plugin-cloud-artifact]").First.WaitForAsync(new() { Timeout = 30_000 });
                 await SettleAsync(page, 300);
                 await DetailAsync(page, variant, "plugins/cloud-artifacts", artifacts, new Regions
