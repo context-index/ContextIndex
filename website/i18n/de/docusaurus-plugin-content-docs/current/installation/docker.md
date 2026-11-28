@@ -242,6 +242,11 @@ Die CLI im Container (`docker compose exec contextindex contextindex …`) sieht
 `localhost` und `127.0.0.1` die Einstellung `AllowedHosts`. Ein Teamserver läuft im Central-Modus hinter einem Reverse Proxy: siehe
 [Betriebsmodi](../administration/deployment-modes).
 
+**Plugin-Katalog:** Im Container ist die Adresse des Plugin-Katalogs festgelegt. Setze sie mit `ContextIndex__Plugins__Catalog__Url`
+(eine https-Adresse von `index.json`); die UI, die HTTP-API und die CLI können sie nicht ändern, ein Administrator kann den Katalog nur
+ein- oder ausschalten. Ohne die Variable kann der Katalog im Container nicht eingeschaltet werden. Siehe
+[Plugins: Katalogquelle](../administration/plugins#catalog-source).
+
 ## Upgrades, Backups und Updates {#upgrades-backups-and-updates}
 
 - **Upgrade:** Setze `CONTEXTINDEX_VERSION` auf die neue Version, führe `pull` und `up -d` aus. SQLite wird beim Start gesichert und aktualisiert;

@@ -1,0 +1,7 @@
+/* The store's browse grid: search and chips on top, then cards (three columns on wide screens, one on phones). Nothing may overflow. */
+.ci-store { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ci-store-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-width: 0; }
+.ci-store-search { flex: 1 1 260px; min-width: 0; max-width: 520px; }
+.ci-store-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ci-store-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); min-width: 0; }
+.ci-store-more { display: flex; justify-content: center; }

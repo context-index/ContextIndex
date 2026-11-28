@@ -1,0 +1,90 @@
+namespace ContextIndex.Showcase.Docs;
+
+/// <summary>
+/// Administration → Plugin store (/admin/plugins/store). On the main documentation host the signed catalog and commerce are off, so the
+/// store shows its empty state (with the way to Catalog source); Catalog source is captured on Administration → Plugins; then, with the
+/// catalog switched on for an address that cannot resolve (<c>catalog.invalid</c>), the store's notice that this server cannot reach it
+/// (reason and Retry); the catalog is switched off again afterwards and the Plugins page is shown again for the following captures. The grid
+/// of cards and the detail drawer are captured on the cloud host (<see cref="CaptureCloudStoreAsync"/>), where the fake cloud lists plugins.
+/// </summary>
+public sealed partial class DocsPartC
+{
+    private const string StoreSection = "[data-testid=plugin-store]";
+
+    private async Task CapturePluginStoreAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/admin/plugins/store");
+        await page.Locator($"{StoreSection} [data-testid=plugin-store-empty]").WaitForAsync(new() { Timeout = 30_000 });
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "plugins/store-empty", StoreSection, new Regions
+        {
+            { "empty", "[data-testid=plugin-store-empty]" },
+            { "source", "[data-testid=plugin-store-open-source]" },
+        });
+
+        await GotoAsync(page, "/admin/plugins");
+        const string source = "[data-testid=plugin-catalog]";
+        await page.Locator(source).ScrollIntoViewIfNeededAsync();
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "plugins/catalog-source", source, new Regions
+        {
+            { "enable", "label:has([data-testid=plugin-catalog-enabled])" },
+            { "url", ".ci-field:has(#plugin-catalog-url)" },
+            { "save", "[data-testid=plugin-catalog-save]" },
+        });
+
+        // The server cannot reach the catalog: switch it on for an address that never resolves (Save loads it and fails), capture the store's
+        // notice, switch it off again.
+        await page.Locator("label:has([data-testid=plugin-catalog-enabled])").ClickAsync();
+        await page.Locator("#plugin-catalog-url").FillAsync("https://catalog.invalid/index.json");
+        await page.Locator("[data-testid=plugin-catalog-save]").ClickAsync();
+        await page.Locator($"{source} [data-testid=plugin-catalog-error]").WaitForAsync(new() { Timeout = 60_000 });
+        await GotoAsync(page, "/admin/plugins/store");
+        await page.Locator($"{StoreSection} [data-testid=plugin-store-offline]").WaitForAsync(new() { Timeout = 60_000 });
+        await SettleAsync(page, 300);
+        await DetailAsync(page, variant, "plugins/store-offline", StoreSection, new Regions
+        {
+            { "notice", "[data-testid=plugin-store-offline] .ci-callout-text > strong" },
+            { "reasons", "[data-testid=plugin-store-offline-reasons]" },
+            { "retry", "[data-testid=plugin-store-retry]" },
+        });
+        await GotoAsync(page, "/admin/plugins");
+        await page.Locator("label:has([data-testid=plugin-catalog-enabled])").ClickAsync();
+        await page.Locator("[data-testid=plugin-catalog-save]").ClickAsync();
+        await SettleAsync(page, 500);
+        await GotoAsync(page, "/admin/plugins");
+        await page.Locator("[data-testid=plugin-publishers] tbody tr").First.WaitForAsync();
+    }
+
+    /// <summary>The store's cards (the plugins of the fake cloud) and the detail drawer of the first one (nothing is bought or installed).</summary>
+    private async Task CaptureCloudStoreAsync(IPage page, DocsVariant variant)
+    {
+        await page.Locator($"{StoreSection} [data-testid=plugin-store-card]").First.WaitForAsync(new() { Timeout = 30_000 });
+        await page.Locator(StoreSection).ScrollIntoViewIfNeededAsync();
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "plugins/store", StoreSection, new Regions
+        {
+            { "search", "[data-testid=plugin-store-search]" },
+            { "filters", "[data-ui-id='admin.plugins.store.price']" },
+            { "count", "[data-testid=plugin-store-count]" },
+            { "card", "[data-testid=plugin-store-card]" },
+            { "favorite", "[data-testid=plugin-store-favorite]" },
+            { "badges", "[data-testid=plugin-store-card-badges]" },
+        });
+
+        await page.Locator($"{StoreSection} [data-testid=plugin-store-card-open]").First.ClickAsync();
+        const string detail = "dialog[data-testid=plugin-store-detail]";
+        await page.Locator($"{detail} [data-testid=plugin-store-detail-facts]").WaitForAsync();
+        await SettleAsync(page, 300);
+        await DetailAsync(page, variant, "plugins/store-detail", detail, new Regions
+        {
+            { "description", "[data-testid=plugin-store-detail-description]" },
+            { "facts", "[data-testid=plugin-store-detail-facts]" },
+            { "requirements", "[data-testid=plugin-store-detail-requirements]" },
+            { "permissions", "[data-testid=plugin-store-detail-permissions]" },
+            { "actions", "[data-ui-id='admin.plugins.store.detail.actions']" },
+        });
+        await page.Locator("[data-testid=plugin-store-detail-close]").ClickAsync();
+        await page.Locator(detail).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+    }
+}

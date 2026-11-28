@@ -1,0 +1,38 @@
+/* One store card. The name button covers the whole card (::after), so a click anywhere opens the detail view; the focus ring is the card's. */
+.ci-store-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-surface);
+    overflow-wrap: anywhere;
+    transition: border-color var(--ci-duration) var(--ci-ease), box-shadow var(--ci-duration) var(--ci-ease);
+}
+.ci-store-card:hover { border-color: var(--ci-border-strong); }
+.ci-store-card:focus-within { border-color: var(--ci-border-focus); box-shadow: 0 0 0 3px var(--ci-accent-soft); }
+.ci-store-card.is-incompatible { background: var(--ci-inset); }
+.ci-store-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ci-store-logo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; overflow: hidden;
+                 background: var(--ci-accent-2-soft, var(--ci-accent-soft)); color: var(--ci-accent-2-text, var(--ci-accent-text)); }
+.ci-store-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ci-store-card-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.ci-store-card-open { all: unset; cursor: pointer; text-align: start; min-width: 0; }
+.ci-store-card-open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.ci-store-card-open:focus-visible { outline: none; }
+.ci-store-card-name { font-size: 14.5px; font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
+.ci-store-card-description { margin: 0; color: var(--ci-text-2); font-size: var(--ci-text-sm); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3;
+                             -webkit-box-orient: vertical; overflow: hidden; }
+.ci-store-card-publisher { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-store-card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; margin-top: auto; }
+
+/* The favourite star sits above the card's open button (its own click target, a 32 px square). */
+.ci-store-fav { position: relative; z-index: 1; flex: none; width: 32px; height: 32px; display: grid; place-items: center; margin-inline-start: auto; padding: 0;
+                border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ci-text-muted); cursor: pointer; }
+.ci-store-fav:hover { background: var(--ci-hover); color: var(--ci-text); }
+.ci-store-fav:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 1px; }
+.ci-store-fav.is-on { color: var(--ci-warning); }
+.ci-store-fav.is-on ::deep path { fill: currentColor; }

@@ -1509,4 +1509,37 @@ I file più grandi vengono ignorati e riportati (mai in silenzio); i file binari
   <data name="The_options_of_a_2ab1d34d" xml:space="preserve"><value>Le opzioni di una scelta o scelta multipla (vuote per numeri e testi).</value></data>
   <data name="The_url_of_download_bcd6fb2d" xml:space="preserve"><value>L'url di download nel risultato di POST /api/v1/ui-contributions/actions: valido per 5 minuti e solo per l'utente che ha premuto il pulsante. Sempre come allegato (CSV, JSON, PDF, testo o Excel; mai mostrato nella pagina), mai in cache. Ogni download è registrato nel log di audit con il plugin, il nome del file, la sua dimensione e il suo SHA-256. 404 se il link è sconosciuto, scaduto o di un altro utente.</value></data>
   <data name="One_time_download_token_8d59e7bd" xml:space="preserve"><value>Token di download monouso dal link restituito dal pulsante di un plugin; legato all'utente che ha premuto il pulsante, valido per 5 minuti.</value></data>
+  <data name="Allowed_ports_empty_the_b1aff01a" xml:space="preserve"><value>Porte consentite; vuoto: la porta predefinita di ogni schema (443 per https, 80 per http). Per un endpoint: le porte che l'amministratore può
+inserire; vuoto: qualsiasi porta.</value></data>
+  <data name="An_exact_host_name_2c1015ab" xml:space="preserve"><value>Un nome host esatto (`api.github.com`), un carattere jolly per i suoi sottodomini (`*.atlassian.net`: corrisponde a `acme.atlassian.net`
+e a nomi più profondi, non ad `atlassian.net` stesso), un indirizzo IPv4 o un indirizzo IPv6 tra parentesi quadre. In minuscolo. Imposta questo oppure
+string? PluginNetworkPermission.Endpoint.</value></data>
+  <data name="An_example_address_of_af2591a7" xml:space="preserve"><value>Un indirizzo di esempio di uno string? PluginNetworkPermission.Endpoint, mostrato come suggerimento (`http://localhost:6333`).</value></data>
+  <data name="Hosts_the_plugin_connects_5039705d" xml:space="preserve"><value>Host a cui il plugin si connette (nomi host esatti o `*.domain`, con schemi e porte).</value></data>
+  <data name="Instead_of_string_PluginNetworkPermissio_dfd91920" xml:space="preserve"><value>Invece di string? PluginNetworkPermission.Host: il nome stabile di un endpoint che l'amministratore configura (`qdrant`; lettere minuscole e cifre
+separate da '.' o '-'). L'amministratore inserisce il suo indirizzo (`http://qdrant.internal:6333`) quando lo concede e può modificarlo
+in seguito; il plugin lo legge con Uri? IPluginPermissions.GetEndpoint(string name) e il client HTTP dell'host raggiunge esattamente quello schema, quell'host
+e quella porta. Id dell'autorizzazione: `network:@&amp;lt;name&amp;gt;`.</value></data>
+  <data name="Mark_a_plugin_of_8592564c" xml:space="preserve"><value>Segnare un plugin dello store come uno dei tuoi preferiti.</value></data>
+  <data name="Named_credentials_tokens_passwords_02e151fc" xml:space="preserve"><value>Credenziali con nome (token, password) che il plugin chiede all'amministratore.</value></data>
+  <data name="One_credential_the_plugin_59d8b720" xml:space="preserve"><value>Una credenziale che il plugin chiede all'amministratore di inserire (memorizzata cifrata dall'host).</value></data>
+  <data name="One_network_permission_a_8bd32796" xml:space="preserve"><value>Un'autorizzazione di rete: uno string? PluginNetworkPermission.Host fisso a cui il plugin si connette sempre, oppure uno string? PluginNetworkPermission.Endpoint con nome il cui indirizzo viene inserito
+dall'amministratore quando lo concede (un server che il plugin non può conoscere in anticipo, come un Qdrant, Jira o GitLab ospitato in proprio).</value></data>
+  <data name="One_of_IReadOnlyList_lt_635abb27" xml:space="preserve"><value>Uno di IReadOnlyList&amp;lt;string&amp;gt; PluginSensitiveCapabilities.All, oppure un nome personalizzato `x-&amp;lt;vendor&amp;gt;.&amp;lt;name&amp;gt;`.</value></data>
+  <data name="One_other_sensitive_capability_d4f114be" xml:space="preserve"><value>Un'altra funzionalità sensibile.</value></data>
+  <data name="Other_sensitive_capabilities_PluginSensi_7b88b5ae" xml:space="preserve"><value>Altre funzionalità sensibili (PluginSensitiveCapabilities, oppure un nome `x-` personalizzato).</value></data>
+  <data name="Remove_a_plugin_from_c15638b1" xml:space="preserve"><value>Rimuovere un plugin dai tuoi preferiti dello store.</value></data>
+  <data name="Stable_name_lower_case_ef21c200" xml:space="preserve"><value>Nome stabile: lettere minuscole e cifre separate da '.' o '-', al massimo 64 caratteri (`github-token`).</value></data>
+  <data name="The_label_of_an_946c3147" xml:space="preserve"><value>L'etichetta di uno string? PluginNetworkPermission.Endpoint mostrata all'amministratore (`Qdrant server`).</value></data>
+  <data name="The_label_shown_to_d78611cc" xml:space="preserve"><value>L'etichetta mostrata all'amministratore (`GitHub personal access token`).</value></data>
+  <data name="The_permissions_a_plugin_e2d0e3a9" xml:space="preserve"><value>Le autorizzazioni che il manifest di un plugin dichiara (`permissions`, API dei plugin 1.6). Un amministratore approva o nega ciascuna; l'host
+applica le decisioni dove è economico e onesto: l'HttpClient IPluginHost.CreateHttpClient() raggiunge solo
+gli host approvati, IPluginCredentials? IPluginHost.Credentials consegna solo le credenziali approvate e ogni uso viene registrato nell'audit. I plugin vengono comunque
+eseguiti nel processo con le autorizzazioni di ContextIndex: un plugin che apre i propri socket o legge direttamente i file non viene fermato. Le
+dichiarazioni sono un livello di approvazione e di policy, non una sandbox.</value></data>
+  <data name="The_plugin_works_without_629f5c12" xml:space="preserve"><value>Il plugin funziona senza di essa (in modo limitato): negarla lascia il plugin in esecuzione.</value></data>
+  <data name="True_when_nothing_is_bc2eff07" xml:space="preserve"><value>true quando non è dichiarato nulla.</value></data>
+  <data name="Why_the_plugin_needs_82d632d0" xml:space="preserve"><value>Perché il plugin ne ha bisogno (mostrato all'amministratore).</value></data>
+  <data name="Your_favourite_plugins_of_f69aa471" xml:space="preserve"><value>I tuoi plugin preferiti dello store dei plugin e se sono sincronizzati con l'account ContextIndex Cloud collegato.</value></data>
+  <data name="https_the_default_and_5c331982" xml:space="preserve"><value>`https` (predefinito) e/o `http`. Per un endpoint: gli schemi che l'amministratore può inserire.</value></data>
 </root>

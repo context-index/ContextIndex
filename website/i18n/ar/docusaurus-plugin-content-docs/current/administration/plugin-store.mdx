@@ -1,0 +1,140 @@
+---
+title: "متجر المكوّنات الإضافية"
+description: "متجر المكوّنات الإضافية في ContextIndex: عرض واحد يجمع دليل المكوّنات الإضافية الموقَّع ومتجر ContextIndex Cloud، مع البحث والفئات وعوامل التصفية، والمفضلة، وبطاقات المكوّنات الإضافية، وعرض تفصيلي يضم لقطات الشاشة والمتطلبات والأذونات وزرَّي التثبيت والتحديث."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+<span class="ci-ui" data-key="Administration">الإدارة</span> **←** [<span class="ci-ui" data-key="Plugins">المكوّنات الإضافية</span>](./plugins) **←** <span class="ci-ui" data-key="PluginsTabStore">المتجر</span> (`/admin/plugins/store`).
+
+يمكنك عرض الحزم المثبّتة أو التحديثات المتاحة. بعد تثبيت حزمة، راجعها واعتمدها في اللوحة الجانبية نفسها.
+
+<Screenshot
+  name="plugins/store"
+  alt="متجر المكوّنات الإضافية: مربع البحث، وعوامل التصفية، والعدد، وبطاقات المكوّنات الإضافية"
+  pending
+/>
+
+يقدّم <span class="ci-ui" data-key="PluginStoreTitle">متجر المكوّنات الإضافية</span> عرضًا واحدًا يجمع مصدرَي المكوّنات الإضافية، على غرار
+بحث Hugging Face في صفحات النماذج: المكوّنات الإضافية في [دليل المكوّنات الإضافية](./plugins#plugin-catalog) الموقَّع (عند تفعيله في
+[مصدر الدليل](./plugins#catalog-source))، والمكوّنات الإضافية في متجر [ContextIndex Cloud](./contextindex-cloud) (ما دامت ContextIndex Cloud
+مفعّلة فقط). ويظهر المكوّن الإضافي المدرج في المصدرين مرة واحدة، إذ يُدمَج حسب معرّفه: يوفّر الدليل التثبيت والنصوص والصور والأذونات
+والفئة، وتوفّر السحابة التراخيص. ولا يُثبَّت أي شيء ولا يُشغَّل قبل أن تعتمده.
+
+في بيئة الاختبار، اربط النسخة بحساب السحابة المعتمد للاختبار وافتح متجر الإضافات. تظهر شارة «تجريبي» على الإضافات التجريبية وإصدارات الحزم التجريبية وقواعد بيانات الفهرس التجريبية الجاهزة في قائمة التنزيلات. حدّث المتجر بعد الربط. عند إلغاء الربط يختفي الكتالوج التجريبي.
+
+## البحث والتصفية {#store-filters}
+
+
+<span class="ci-ui" data-key="PluginSortLabel">ترتيب حسب</span> — <span class="ci-ui" data-key="PluginStoreSortRecommended">الموصى بها</span>, <span class="ci-ui" data-key="PluginSortName">الاسم</span>, <span class="ci-ui" data-key="PluginStoreSortUpdated">المحدّثة مؤخرًا</span>.
+
+| العنصر | وظيفته |
+|---|---|
+| <span class="ci-ui" data-key="PluginStoreSearchLabel">البحث في المكوّنات الإضافية</span> | يصفّي البطاقات أثناء الكتابة حسب الاسم والمعرّف والوصف والناشر والإمكانية. ولا يُتَّصل بأي جهة، فالقوائم موجودة على الخادم أصلًا. |
+| <span class="ci-ui" data-key="PluginCatalogFree">مجاني</span> | المكوّنات الإضافية المجانية فقط. وتؤدي نقرة ثانية إلى عرض الكل. |
+| <span class="ci-ui" data-key="PluginStoreCompatibleOnly">متوافق مع هذا الحاسوب</span> | المكوّنات الإضافية التي تلائم متطلباتُها المعلنة ورقمُ إصدارها هذا الخادمَ فقط. |
+| <span class="ci-ui" data-key="PluginStoreFavorites">المفضلة</span> | مفضلتك فقط (★، انظر أدناه). |
+| الفئات | <span class="ci-ui" data-key="PluginStoreAllCategories">الكل</span> وشريحة لكل فئة تضم مكوّنات إضافية، مع عددها: التسريع، والبحث، والمظهر، والتحليلات، والموصلات، والفهرسة، واللغات، وأخرى. وتأتي الفئة من الدليل (`storeCategory`)، أو من إمكانات المكوّن الإضافي إن لم تُحدَّد. |
+| **عرض المزيد** | يعرض المتجر تسع بطاقات في البداية، وتضيف كل نقرة تسع بطاقات أخرى. ويحمل الزر النص <span class="ci-ui" data-key="PluginStoreShowMore">عرض … مكوّنات إضافية أخرى</span> مع عدد المكوّنات الإضافية التي ما زالت مخفية. |
+
+إذا لم يطابق أي شيء، تظهر الرسالة <span class="ci-ui" data-key="PluginStoreNoMatch">لا توجد مكوّنات إضافية مطابقة</span> مع الزر
+<span class="ci-ui" data-key="PluginStoreClearFilters">مسح عوامل التصفية</span>. ويعرض الرابط الذي يتضمن `?plugin=<id>` (من مربع حوار الوضع
+الداكن، أو خيار NPU، أو تسريع GPU) بطاقة ذلك المكوّن الإضافي وحدها، مع الزر <span class="ci-ui" data-key="PluginCatalogShowAll">عرض الكل</span>.
+
+## البطاقات {#store-cards}
+
+تعرض كل بطاقة الشعار (أيقونة القابس العامة إذا لم يكن للمكوّن الإضافي شعار أو تعذّر التحقق من صورته)، والاسم ورقم الإصدار، والوصف
+المختصر، والناشر مع الشارة <span class="ci-ui" data-key="PluginStoreFirstParty">من ContextIndex</span> للمكوّنات الإضافية الرسمية، وشارات
+تبيّن ما يلي:
+
+| الشارة | معناها |
+|---|---|
+| الفئة | فئة المكوّن الإضافي. |
+| مجاني | <span class="ci-ui" data-key="PluginCatalogFree">مجاني</span> للمكوّن الإضافي المجاني (إذا كان للمكوّن الإضافي [شروط المكوّنات الإضافية المجانية](./plugins#free-plugin-terms) فإنها تُؤكَّد عند التثبيت). يحصل المكوّن الإضافي المجاني على ترخيصه المجاني تلقائيًا؛ وتعرض لوحة ترخيص المكوّن الإضافي [حالته](./plugins#free-licence). |
+| التوافق | <span class="ci-ui" data-key="PluginCatalogCompatible">متوافق</span> عندما تلائم المتطلبات المعلنة هذا الخادم، أو <span class="ci-ui" data-key="PluginCatalogNotCompatible">غير متوافق</span> مع ذكر السبب في التلميح، ولا تظهر شارة إذا لم يذكر المكوّن الإضافي أي متطلبات. |
+| الحالة | بعد التثبيت، راجع بيانات الناشر والأذونات في اللوحة الجانبية للمتجر. ويعرض تبويب المكوّنات المثبّتة أيضًا الخطوة التالية لكل حزمة. |
+
+## المفضلة {#store-favourites}
+
+تضع النجمة الموجودة على كل بطاقة المكوّنَ الإضافي في **المفضلة**
+(<span class="ci-ui" data-key="PluginStoreFavoriteShort">إضافة إلى المفضلة</span> /
+<span class="ci-ui" data-key="PluginStoreUnfavoriteShort">إزالة من المفضلة</span>)، وتعرض الشريحة
+<span class="ci-ui" data-key="PluginStoreFavorites">المفضلة</span> هذه المكوّنات وحدها. ولكل مسؤول مفضلته الخاصة، وتُحفظ على هذا الخادم
+(حتى دون اتصال ومع إيقاف ContextIndex Cloud)، ويُسجَّل تغييرها في التدقيق بوصفه تفضيلًا (`plugin-store.favorite-changed`).
+
+عندما يكون هذا التثبيت [مرتبطًا بحساب في ContextIndex Cloud](./contextindex-cloud)، ترافق مفضلةُ المستخدم الذي يطابق بريده الإلكتروني بريدَ
+الحساب صاحبَها إلى التثبيتات الأخرى المرتبطة بالحساب نفسه: تُدمَج القائمتان (كل ما هو مفضل في أيٍّ منهما، ولكل مكوّن إضافي يسري التغيير
+الأحدث، فالإزالة الأحدث تزيله)، و**لا تُرسَل إلا معرّفات المكوّنات الإضافية وأوقات التغييرات**. ويوضح المتجر ذلك في سطر واحد. وإلى أن
+يوفّر ContextIndex Cloud المفضلة، تبقى على هذا الخادم
+(<span class="ci-ui" data-key="PluginStoreFavoritesCloudUnavailable">تبقى مفضلتك على هذا الخادم: لا يحفظ ContextIndex Cloud المفضلة
+بعد.</span>). ومن واجهة API وCLI: `GET /api/v1/admin/plugins/store/favorites`،
+و`PUT|DELETE /api/v1/admin/plugins/store/favorites/{pluginId}` (`contextindex plugins favorites`، و`favorite-add <id>`،
+و`favorite-remove <id>`).
+
+## العرض التفصيلي {#store-detail}
+
+<Screenshot
+  name="plugins/store-detail"
+  alt="العرض التفصيلي لمكوّن إضافي: الوصف، والمعلومات، والمتطلبات والتوافق، والأذونات، والإجراءات"
+  pending
+/>
+
+انقر بطاقة لفتح عرضها التفصيلي في لوحة جانبية، وفيها:
+
+- الوصف المفصّل، وما يصل إلى سبع **لقطات شاشة** إن وُجدت في الدليل: تظهر اللقطة المحددة بحجم كبير والصور المصغرة أسفلها (تنتقل مفاتيح
+  الأسهم بينها، ويُعكس اتجاه السابق والتالي في اللغات التي تُكتب من اليمين إلى اليسار). ولا تظهر إلا لقطات السمة المستخدمة (الفاتحة أو
+  الداكنة) واللقطات غير الموسومة بسمة. ينتقل <span class="ci-ui" data-key="PluginStorePreviousScreenshot">لقطة الشاشة السابقة</span> و<span class="ci-ui" data-key="PluginStoreNextScreenshot">لقطة الشاشة التالية</span> بينها ويتعطلان عند كل من الطرفين؛ وتعرض الصورة المصغرة (<span class="ci-ui" data-key="PluginStoreShowScreenshot">عرض لقطة الشاشة …: …</span>) لقطة الشاشة المقابلة؛
+- المعلومات: رقم الإصدار، ورقم الإصدار المثبَّت، والترخيص، وترخيص Personal المجاني إن كان المكوّن الإضافي يتيحه، والترخيص المثبَّت،
+  والحجم، والإمكانات، ومعرّف المكوّن الإضافي؛
+- <span class="ci-ui" data-key="PluginStoreRequirements">المتطلبات والتوافق</span>: هل يلائم المكوّن الإضافي هذا الخادم، وإن لم يلائمه
+  فلماذا ([التوافق الفعلي للمكوّنات الإضافية الرسمية](./plugins#version-lockstep)، أو واجهة API للمكوّنات الإضافية في مكوّنات الجهات
+  الخارجية، أو نظام التشغيل، أو بنية المعالج، أو بناء Windows، أو العتاد)، والمتطلبات المعلنة، وواجهة API للمكوّنات الإضافية؛
+- <span class="ci-ui" data-key="PluginStorePermissions">الأذونات</span>: ما يطلبه المكوّن الإضافي (مضيفو الشبكة ونقاط النهاية، وبيانات
+  الاعتماد، والإمكانات الحساسة؛ إلزامية أو اختيارية). وتمنح كل إذن أو ترفضه عند اعتماد المكوّن الإضافي ([الأذونات](./plugins#permissions))؛
+- الإجراءات: <span class="ci-ui" data-key="PluginCatalogInstall">تثبيت</span> أو
+  <span class="ci-ui" data-key="PluginCatalogUpdate">تحديث</span> من الدليل (مربع حوار التثبيت مع
+  [شروط المكوّنات الإضافية المجانية](./plugins#free-plugin-terms) حيث تنطبق، ويفتح الإصدار غير المتوافق مربع الحوار «غير متوافق» بدلًا من
+  تنزيل أي شيء)، ومن ContextIndex Cloud: ترخيص Personal المجاني،
+  و<span class="ci-ui" data-key="CloudStoreDownload">تنزيل</span> و<span class="ci-ui" data-key="CloudDownloadsTitle">التنزيلات</span>
+  (مربعات الحوار في قسم [ContextIndex Cloud](./contextindex-cloud)).
+
+يحمّل الخادمُ الشعاراتِ ولقطاتِ الشاشة، ولا يحمّلها متصفحك أبدًا: عبر https فقط ومن مضيف الدليل نفسه أو مضيف حزمة المكوّن الإضافي (دون أي
+مضيف آخر، فلا أدوات تتبّع لجهات خارجية)، بعد التحقق منها وفق قيمة SHA-256 في الدليل الموقَّع، ثم تُحفظ في ذاكرة تخزين مؤقت.
+
+## المتجر الفارغ والمعطَّل ودون اتصال {#store-empty}
+
+<Screenshot
+  name="plugins/store-empty"
+  alt="متجر المكوّنات الإضافية عندما لا يكون دليل المكوّنات الإضافية مُعَدًّا، مع الطريق إلى مصدر الدليل"
+  pending
+/>
+
+يظهر المتجر دائمًا، ويوضح سبب خلوّه من المكوّنات الإضافية وما ينبغي فعله:
+
+| الحالة | ما يعرضه المتجر |
+|---|---|
+| تحميل المكوّنات الإضافية معطَّل | <span class="ci-ui" data-key="PluginStorePluginsOffTitle">المكوّنات الإضافية معطّلة على هذا الخادم.</span> ويمكنك التصفح مع ذلك، لكن المكوّنات الإضافية لا تُثبَّت ولا تُشغَّل إلا بعد تفعيل `ContextIndex:Plugins:Enabled` وإعادة تشغيل ContextIndex ([تحميل المكوّنات الإضافية](./plugins#plugin-loading)). |
+| الدليل غير مُعَدّ | <span class="ci-ui" data-key="PluginStoreEmpty_catalog-off">دليل المكوّنات الإضافية غير مُعَدّ</span> مع الزر <span class="ci-ui" data-key="PluginStoreOpenSource">فتح «مصدر الدليل»</span>. |
+| لم يُحمَّل الدليل بعد، أو فشل آخر تحديث له | <span class="ci-ui" data-key="PluginStoreEmpty_not-loaded">لم يُحمَّل دليل المكوّنات الإضافية بعد</span> أو <span class="ci-ui" data-key="PluginStoreEmpty_catalog-error">يتعذّر استخدام دليل المكوّنات الإضافية</span> مع الخطأ، والزر <span class="ci-ui" data-key="PluginCatalogRefresh">تحقق من الدليل</span>. |
+| لم يُنشر أي شيء | <span class="ci-ui" data-key="PluginStoreEmpty_nothing-published">لم تُنشر أي مكوّنات إضافية بعد</span>. |
+
+<Screenshot
+  name="plugins/store-offline"
+  alt="يتعذّر على هذا الخادم الوصول إلى متجر المكوّنات الإضافية: السبب لكل مصدر وإعادة المحاولة"
+  pending
+/>
+
+**يحتاج المتجر إلى اتصال بالإنترنت على الخادم**، أي الحاسوب الذي يعمل عليه ContextIndex، لا على حاسوبك أنت. وعندما يتعذّر على الخادم الوصول
+إلى الدليل أو إلى ContextIndex Cloud، يعرض المتجر <span class="ci-ui" data-key="PluginStoreOfflineTitle">يتعذّر على هذا الخادم الوصول إلى
+متجر المكوّنات الإضافية.</span> مع السبب لكل مصدر: تعذّر تحليل اسم المضيف (DNS)، أو لم يصل رد في الوقت المحدد، أو فشل الاتصال الآمن (شهادة
+TLS أو البروتوكول)، أو رُفض الاتصال، أو رمز حالة HTTP الذي ردّ به المضيف، إضافةً إلى نص الخطأ. ولا يوجد موقع ويب مستقل للمتجر بعد. تحقّق من
+شبكة الخادم والوكيل والجدار الناري، ثم اضغط <span class="ci-ui" data-key="PluginStoreRetry">إعادة المحاولة</span>.
+
+## صفحات ذات صلة {#related-pages}
+
+- [المكوّنات الإضافية](./plugins): المكوّنات الإضافية المثبَّتة، والاعتمادات، والأذونات، والتراخيص، ومصدر الدليل.
+- [ContextIndex Cloud](./contextindex-cloud): الحساب، والتراخيص المجانية، والتنزيلات.

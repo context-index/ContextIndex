@@ -83,7 +83,8 @@
         @if (Static && RetestForm is not null)
         {
             <div class="ci-cluster">
-                <button type="submit" form="@RetestForm" name="@RetestName" value="@RetestValue" class="ci-btn ci-btn-secondary ci-btn-sm" data-testid="pgvector-retest">@L["PgvRetest"]</button>
+                <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" form="@RetestForm" name="@RetestName" value="@RetestValue"
+                        data-testid="pgvector-retest">@L["PgvRetest"]</Button>
                 <span class="ci-help">@L["PgvRetestPasswordHint"]</span>
             </div>
         }

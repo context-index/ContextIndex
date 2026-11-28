@@ -26,6 +26,96 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
 
     /// <summary>A free plugin that may become paid (<see cref="FreePluginTerms"/>).</summary>
     public bool FreeTermsRequired => FreePluginTerms.Required(Pricing);
+
+    /// <summary>
+    /// The store category (<see cref="PluginStoreCategories"/>): the catalog's <c>category</c> when it is a known one, otherwise derived from the
+    /// capabilities (<see cref="PluginStoreCategories.FromCapabilities"/>). Null in documents stored before the field existed (see <see cref="StoreCategory"/>).
+    /// </summary>
+    public string? Category { get; init; }
+    /// <summary>The long description of the store's detail view (plain text, paragraphs separated by blank lines; at most 8000 characters).</summary>
+    public string? LongDescription { get; init; }
+    /// <summary>The plugin's licence (an SPDX expression or a licence name, as the manifest's <c>license</c>).</summary>
+    public string? License { get; init; }
+    /// <summary>The permissions the plugin declares (copied from its manifest by the catalog's publisher; plugin API 1.6).</summary>
+    public PluginPermissionDeclarations? Permissions { get; init; }
+    /// <summary>The logo shown on the store card (PNG, JPEG or WebP; at most <see cref="PluginCatalogImages.MaxLogoBytes"/>).</summary>
+    public PluginCatalogImage? Logo { get; init; }
+    /// <summary>Up to <see cref="PluginCatalogImages.MaxScreenshots"/> screenshots of the detail view's gallery (with the logo at most 8 images).</summary>
+    public IReadOnlyList<PluginCatalogImage> Screenshots { get; init; } = [];
+
+    /// <summary>The store category, also for entries stored without one.</summary>
+    public string StoreCategory => PluginStoreCategories.Resolve(Category, Capabilities);
+}
+
+/// <summary>
+/// An image of a catalog entry (logo or screenshot). It is loaded by the server, never by the browser: only over https from the catalog's own
+/// host or the host of the entry's package download, without redirects, and only when its SHA-256 is the one in the signed catalog
+/// (<see cref="PluginCatalogImages"/>).
+/// </summary>
+/// <param name="Url">The https address.</param>
+/// <param name="Sha256">The SHA-256 of the file (64 hex digits, required).</param>
+/// <param name="Alt">The alternative text in English.</param>
+/// <param name="AltTranslations">The alternative text in other languages (two-letter code → text), optional.</param>
+/// <param name="Width">The width in pixels, optional (reserves the space before the image is loaded).</param>
+/// <param name="Height">The height in pixels, optional.</param>
+/// <param name="Theme"><c>light</c> or <c>dark</c>: the screenshot shows that theme (the gallery shows the variant of the current theme first); null: any.</param>
+public sealed record PluginCatalogImage(string Url, string Sha256, string? Alt = null, IReadOnlyDictionary<string, string>? AltTranslations = null, int? Width = null,
+    int? Height = null, string? Theme = null)
+{
+    /// <summary>The alternative text in <paramref name="language"/> (two-letter code), else English, else <paramref name="fallback"/>.</summary>
+    public string AltText(string language, string fallback) =>
+        AltTranslations?.GetValueOrDefault(language) is { Length: > 0 } translated ? translated : Alt is { Length: > 0 } english ? english : fallback;
+}
+
+/// <summary>
+/// The categories of the plugin store's browse view. A catalog entry names one in <c>category</c>; an entry without one (or with an unknown
+/// one) gets the category of its first capability that maps to one (<see cref="CapabilityMap"/>), else <see cref="Other"/>. Cloud store
+/// entries take the category of the catalog entry with the same id, else <see cref="Appearance"/> for UI plugins and <see cref="Other"/>.
+/// </summary>
+public static class PluginStoreCategories
+{
+    public const string Acceleration = "acceleration";
+    public const string Search = "search";
+    public const string Appearance = "appearance";
+    public const string Analytics = "analytics";
+    public const string Connectors = "connectors";
+    public const string Indexing = "indexing";
+    public const string Languages = "languages";
+    public const string Other = "other";
+
+    /// <summary>The categories in the order of the filter chips.</summary>
+    public static IReadOnlyList<string> All { get; } = [Acceleration, Search, Appearance, Analytics, Connectors, Indexing, Languages, Other];
+
+    /// <summary>The fallback mapping: capability → category, in this order of precedence.</summary>
+    public static IReadOnlyList<(string Capability, string Category)> CapabilityMap { get; } =
+    [
+        ("npu-acceleration", Acceleration), ("execution-providers", Acceleration), (PluginCapabilities.ModelPlacement, Acceleration),
+        (PluginCapabilities.EmbeddingPlacement, Acceleration), ("embedding-cache", Acceleration),
+        ("vector-search", Search), ("vector-space-builder", Search), ("search-reranker", Search), (PluginCapabilities.EmbeddingProvider, Search),
+        ("branding", Appearance), ("ui-contributions", Appearance), ("top-bar-indicators", Appearance),
+        ("indexing-analytics", Analytics), ("savings-report", Analytics), ("feature-map", Analytics),
+        (PluginCapabilities.SourceConnector, Connectors), ("mcp-tools", Connectors), ("notification-types", Connectors),
+        (PluginCapabilities.IndexingEngine, Indexing), ("indexing-schedule", Indexing), ("project-partitioning", Indexing), (PluginCapabilities.CorpusAnalyzer, Indexing),
+        (PluginCapabilities.FragmentAnalyzer, Indexing), (PluginCapabilities.DiagramParser, Indexing), (PluginCapabilities.BinaryAnalyzer, Indexing),
+        (PluginCapabilities.AttachmentText, Indexing),
+        (PluginCapabilities.ContentAnalyzer, Languages),
+    ];
+
+    /// <summary>The known category of <paramref name="category"/> (lower case), or null.</summary>
+    public static string? Normalize(string? category) =>
+        category?.Trim().ToLowerInvariant() is { Length: > 0 } lower && All.Contains(lower, StringComparer.Ordinal) ? lower : null;
+
+    /// <summary>The category of the first capability that maps to one, else <see cref="Other"/>.</summary>
+    public static string FromCapabilities(IEnumerable<string>? capabilities)
+    {
+        var declared = (capabilities ?? []).ToHashSet(StringComparer.Ordinal);
+        foreach (var (capability, category) in CapabilityMap)
+            if (declared.Contains(capability)) return category;
+        return Other;
+    }
+
+    /// <summary>The declared category when known, else the capability fallback.</summary>
+    public static string Resolve(string? category, IEnumerable<string>? capabilities) => Normalize(category) ?? FromCapabilities(capabilities);
 }
 
 /// <summary>A catalog entry with its verdict for this machine (the store's list).</summary>
@@ -35,7 +125,11 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
 /// <param name="Compatibility">Whether the plugin can be used with this ContextIndex and why not: first-party plugins (a catalog signed with a
 /// first-party key) by the version lockstep, third-party plugins by the plugin API, both by the platform. Incompatible entries are listed, never hidden.</param>
 public sealed record PluginCatalogItem(PluginCatalogEntry Entry, PluginPlatformVerdict Platform, bool Installable, string? NotInstallable, string? InstalledVersion,
-    FreePluginTermsAcceptance? TermsAccepted, PluginCompatibilityInfo? Compatibility = null);
+    FreePluginTermsAcceptance? TermsAccepted, PluginCompatibilityInfo? Compatibility = null)
+{
+    /// <summary>The catalog is signed with a first-party key: its plugins are published by ContextIndex (the store's first-party badge).</summary>
+    public bool FirstParty { get; init; }
+}
 
 /// <summary>An install from the catalog.</summary>
 /// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins that may become paid).</param>
@@ -52,7 +146,18 @@ public sealed class PluginCatalogDocument
     public string? Publisher { get; set; }
     public string? Fingerprint { get; set; }
     public string? Error { get; set; }
+    /// <summary>
+    /// Why the last refresh failed: <c>unreachable</c> (the server could not download the catalog; <see cref="ErrorReason"/> says why),
+    /// <c>signature</c> (not signed by a trusted publisher) or <c>format</c>; null after a successful refresh.
+    /// </summary>
+    public string? ErrorKind { get; set; }
+    /// <summary>For <c>unreachable</c>: <see cref="StoreConnectivity"/> (dns, timeout, tls, connection, http-&lt;status&gt;, too-large, network).</summary>
+    public string? ErrorReason { get; set; }
     public List<PluginCatalogEntry> Entries { get; set; } = [];
+    /// <summary>The address is fixed by this server (<see cref="PluginCatalogLock"/>: the container image or the configuration); only on/off can be changed.</summary>
+    public bool UrlLocked { get; set; }
+    /// <summary><c>container</c> or <c>configuration</c> while <see cref="UrlLocked"/>.</summary>
+    public string? UrlLockReason { get; set; }
 }
 
 /// <summary>A catalog setting change.</summary>
@@ -65,7 +170,7 @@ public sealed record PluginCatalogSettingsRequest(bool Enabled, string? Url);
 /// approved as before. No request is made while the catalog is off.
 /// </summary>
 public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientFactory http, IServiceScopeFactory scopes, ILogger<PluginCatalogService> logger,
-    ExtensionUsageMeter? meter = null, TimeProvider? time = null)
+    ExtensionUsageMeter? meter = null, TimeProvider? time = null, PluginCatalogLock? catalogLock = null)
 {
     public const string Document = "catalog";
     public const string CatalogId = "contextindex.plugin-catalog";
@@ -79,7 +184,36 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     public async Task<PluginCatalogDocument> GetAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
-        return await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken);
+        return Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
+    }
+
+    /// <summary>The fixed address of this server, if any (<see cref="PluginCatalogLock"/>).</summary>
+    public PluginCatalogLock? Lock => catalogLock;
+
+    /// <summary>
+    /// The document as this server uses it: with a fixed address (<see cref="PluginCatalogLock"/>) its address is the fixed one, whatever was
+    /// stored before (a stored catalog of another address is not shown), and it is on only when a fixed address exists. A copy; the stored
+    /// document is not changed.
+    /// </summary>
+    private PluginCatalogDocument Effective(PluginCatalogDocument document)
+    {
+        if (catalogLock is not { Locked: true } fixedAddress) return document;
+        var same = string.Equals(document.Url, fixedAddress.Url, StringComparison.Ordinal);
+        return new PluginCatalogDocument
+        {
+            Enabled = document.Enabled && fixedAddress.Url is not null,
+            Url = fixedAddress.Url,
+            FetchedAt = same ? document.FetchedAt : null,
+            CatalogVersion = same ? document.CatalogVersion : null,
+            Publisher = same ? document.Publisher : null,
+            Fingerprint = same ? document.Fingerprint : null,
+            Error = same ? document.Error : null,
+            ErrorKind = same ? document.ErrorKind : null,
+            ErrorReason = same ? document.ErrorReason : null,
+            Entries = same ? document.Entries : [],
+            UrlLocked = true,
+            UrlLockReason = fixedAddress.Reason,
+        };
     }
 
     /// <summary>Switches the catalog on or off and sets its address (https only). Audited.</summary>
@@ -87,6 +221,23 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     {
         PluginAccess.EnsureAdministrator(scope);
         var url = string.IsNullOrWhiteSpace(request.Url) ? null : request.Url.Trim();
+        if (catalogLock is { Locked: true } fixedAddress)
+        {
+            // The container image (or the configuration) fixes the address: it cannot be changed here, only the switch.
+            if (url is not null && !string.Equals(url, fixedAddress.Url, StringComparison.Ordinal))
+                throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]>
+                {
+                    ["url"] = [fixedAddress.Reason == "container"
+                        ? $"The catalog address is fixed in this container image ({PluginCatalogLock.UrlKey}) and cannot be changed here; only switching the catalog on or off is allowed."
+                        : $"The catalog address is set by the configuration ({PluginCatalogLock.UrlKey}) and cannot be changed here; only switching the catalog on or off is allowed."],
+                });
+            if (request.Enabled && fixedAddress.Url is null)
+                throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]>
+                {
+                    ["url"] = [$"No catalog address is configured for this container: set {PluginCatalogLock.UrlKey} when starting it."],
+                });
+            url = fixedAddress.Url;
+        }
         if (url is not null && (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || url.Length > 500))
             throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["url"] = ["The catalog address must be an https URL."] });
         if (request.Enabled && url is null)
@@ -107,22 +258,25 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 AuditChanges.Describe(("enabled", before.Enabled, request.Enabled), ("url", before.Url, url)) ?? "", cancellationToken);
             meter?.Count("plugin-catalog." + (request.Enabled ? "enabled" : "disabled"));
         }
-        return await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken);
+        return Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
     }
 
     /// <summary>Fetches and verifies the catalog (only while it is on). Audited with the outcome.</summary>
     public async Task<PluginCatalogDocument> RefreshAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
-        var current = await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken);
+        var current = Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
         if (!current.Enabled || current.Url is null) throw new InvalidOperationException("The plugin catalog is off; switch it on first.");
         using var services = scopes.CreateScope();
         var trust = await services.ServiceProvider.GetRequiredService<PluginTrustStore>().LookupAsync(cancellationToken);
-        var (entries, verification, version, error) = await FetchAsync(current.Url, trust, cancellationToken);
+        var (entries, verification, version, error, errorKind, errorReason) = await FetchAsync(current.Url, trust, cancellationToken);
         await state.UpdateAsync<PluginCatalogDocument>(Document, scope.DisplayName, document =>
         {
+            document.Url = current.Url;
             document.FetchedAt = clock.GetUtcNow();
             document.Error = error;
+            document.ErrorKind = error is null ? null : errorKind;
+            document.ErrorReason = error is null ? null : errorReason;
             if (error is null)
             {
                 document.Entries = entries;
@@ -135,14 +289,14 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         await PluginAccess.AuditAsync(services.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "plugin.catalog.refreshed", current.Url, error is null,
             error ?? $"{entries.Count} plugins; catalog {version}; publisher {verification?.Publisher}", cancellationToken);
         meter?.Count("plugin-catalog.refreshed." + (error is null ? "ok" : "failed"));
-        return await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken);
+        return Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
     }
 
     /// <summary>The catalog's plugins with their verdict for this machine (compatible or not, and why), what is installed and whether each can be installed here.</summary>
     public async Task<IReadOnlyList<PluginCatalogItem>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
-        var document = await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken);
+        var document = Effective(await state.GetAsync<PluginCatalogDocument>(Document, cancellationToken));
         using var services = scopes.CreateScope();
         var runtime = services.ServiceProvider.GetService<PluginRuntime>();
         var installAvailable = runtime?.Options.Enabled == true && runtime.Options.PackageInstallAvailable;
@@ -165,7 +319,10 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 : entry.Download is null || entry.Sha256 is null ? "The catalog publishes no verified download for this plugin; install its package by upload."
                 : !compatibility.Compatible ? compatibility.Message
                 : null;
-            return new PluginCatalogItem(entry, verdict, problem is null, problem, installed.GetValueOrDefault(entry.Id), terms?.Latest(entry.Id), compatibility);
+            return new PluginCatalogItem(entry, verdict, problem is null, problem, installed.GetValueOrDefault(entry.Id), terms?.Latest(entry.Id), compatibility)
+            {
+                FirstParty = firstParty,
+            };
         }).ToList();
     }
 
@@ -290,7 +447,8 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     }
 
     /// <summary>Downloads <c>&lt;url&gt;</c> and <c>&lt;url&gt;.sig</c>, verifies the signature with the trusted keys and parses the index.</summary>
-    internal async Task<(List<PluginCatalogEntry> Entries, PackageSignatureVerification? Verification, string? Version, string? Error)> FetchAsync(string url,
+    internal async Task<(List<PluginCatalogEntry> Entries, PackageSignatureVerification? Verification, string? Version, string? Error, string? ErrorKind,
+        string? ErrorReason)> FetchAsync(string url,
         Func<string, TrustedPublisherKey?> trust, CancellationToken cancellationToken)
     {
         byte[] index, signature;
@@ -303,17 +461,27 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException)
         {
             logger.LogWarning("Fetching the plugin catalog failed: {Message}", ex.Message);
-            return ([], null, null, "The catalog could not be downloaded: " + Clip(ex.Message));
+            return ([], null, null, "The catalog could not be downloaded: " + Clip(ex.Message), "unreachable", StoreConnectivity.Classify(ex));
         }
         CatalogIndex? parsed;
         try { parsed = JsonSerializer.Deserialize<CatalogIndex>(index, ExtensionStateStore.Json); }
-        catch (JsonException) { return ([], null, null, "The catalog is not valid JSON."); }
+        catch (JsonException ex)
+        {
+            logger.LogWarning("The plugin catalog at {Url} is not valid JSON: {Message}", url, ex.Message);
+            return ([], null, null, "The catalog is not valid JSON.", "format", null);
+        }
         if (parsed is null || parsed.Format != FormatName || parsed.FormatVersion != 1 || string.IsNullOrWhiteSpace(parsed.Version))
-            return ([], null, null, "The catalog has an unknown format.");
+        {
+            logger.LogWarning("The plugin catalog at {Url} has an unknown format ({Format} {FormatVersion}).", url, parsed?.Format, parsed?.FormatVersion);
+            return ([], null, null, "The catalog has an unknown format.", "format", null);
+        }
         var verification = PackageSigner.Verify(signature, new Dictionary<string, string>(StringComparer.Ordinal) { ["index.json"] = Convert.ToHexStringLower(SHA256.HashData(index)) },
             CatalogId, parsed.Version, trust);
         if (verification.State != PackageSignatureState.Trusted)
-            return ([], verification, parsed.Version, "The catalog is not signed by a trusted publisher: " + verification.Detail);
+        {
+            logger.LogWarning("The plugin catalog at {Url} is not signed by a trusted publisher ({State}): {Detail}", url, verification.State, verification.Detail);
+            return ([], verification, parsed.Version, "The catalog is not signed by a trusted publisher: " + verification.Detail, "signature", null);
+        }
         var entries = (parsed.Plugins ?? []).Where(p => p.Id is { Length: > 0 and <= 100 } && p.Name is { Length: > 0 } && p.Version is { Length: > 0 }).Take(500)
             .Select(p => new PluginCatalogEntry(p.Id!, Clip(p.Name!), Clip(p.Version!), p.Description is null ? null : Clip(p.Description, 2000), p.Publisher, Https(p.Url),
                 Https(p.Download), p.Sha256 is { Length: 64 } hash && hash.All(Uri.IsHexDigit) ? hash.ToLowerInvariant() : null,
@@ -322,9 +490,17 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 Requirements = PluginPlatformCompatibility.Validate(p.Requirements).Count == 0 ? p.Requirements : null,
                 Pricing = p.Pricing is { Model: PluginPricingModels.Free or PluginPricingModels.Paid } ? p.Pricing : null,
                 SizeBytes = p.Size is > 0 ? p.Size : null,
+                Category = PluginStoreCategories.Normalize(p.StoreCategory) ?? PluginStoreCategories.Resolve(p.Category, p.Capabilities),
+                LongDescription = p.LongDescription is { Length: > 0 } longText ? Clip(longText, 8000) : null,
+                License = p.License is { Length: > 0 } license ? Clip(license, 100) : null,
+                Permissions = p.Permissions is { IsEmpty: false } permissions && PluginPermissionRules.Validate(permissions).Count == 0 ? permissions : null,
+                Logo = PluginCatalogImages.Parse(p.Logo ?? p.Icon),
+                Screenshots = PluginCatalogImages.ParseScreenshots(p.Screenshots, hasLogo: PluginCatalogImages.Parse(p.Logo ?? p.Icon) is not null),
             })
             .ToList();
-        return (entries, verification, parsed.Version, null);
+        logger.LogInformation("The plugin catalog at {Url} (version {Version}, publisher {Publisher}) lists {Count} plugins.", url, parsed.Version,
+            verification.Publisher, entries.Count);
+        return (entries, verification, parsed.Version, null, null, null);
     }
 
     private static async Task<byte[]> ReadBoundedAsync(HttpClient client, string url, CancellationToken cancellationToken)
@@ -343,12 +519,18 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         return buffer.ToArray();
     }
 
-    private static string? Https(string? url) => url is not null && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? url : null;
+    internal static string? Https(string? url) => url is not null && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? url : null;
     private static string Clip(string text, int max = 300) => text.Length > max ? text[..max] : text;
 
     private sealed record CatalogIndex(string? Format, int FormatVersion, string? Version, List<CatalogPlugin>? Plugins);
 
+    /// <summary>
+    /// One plugin of the index. Unknown fields are ignored (an older ContextIndex reads a newer catalog); an invalid optional field is dropped,
+    /// the entry stays. <c>icon</c> is an alias of <c>logo</c>. The store category is <c>storeCategory</c> (the cloud catalog's <c>category</c> is
+    /// its licensing category <c>feature</c>/<c>ui</c>); a known store category in <c>category</c> is accepted too.
+    /// </summary>
     private sealed record CatalogPlugin(string? Id, string? Name, string? Version, string? Description, string? Publisher, string? Url, string? Download, string? Sha256,
         List<string>? Capabilities, string? PluginApi, string? HostMinVersion, bool Premium, PluginRequirements? Requirements = null, PluginPricing? Pricing = null,
-        long? Size = null);
+        long? Size = null, string? Category = null, string? StoreCategory = null, string? LongDescription = null, string? License = null, PluginPermissionDeclarations? Permissions = null,
+        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null);
 }

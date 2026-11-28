@@ -34,6 +34,9 @@ public static class ExtensionPointServices
         services.AddSingleton<ProjectCompositionService>();
         services.AddSingleton<IProjectCompositionExpander>(sp => sp.GetRequiredService<ProjectCompositionService>());
         services.AddSingleton<PluginCatalogService>();
+        services.AddSingleton<PluginCatalogImages>();
+        services.AddSingleton<PluginStoreFavoritesService>();
+        services.AddSingleton(sp => new PluginCatalogLock(sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>()));
         services.AddSingleton<FreePluginTermsStore>();
         services.AddSingleton<FeatureMapService>();
         services.AddSingleton<TokenAnalytics.TokenAnalyticsRecorder>();

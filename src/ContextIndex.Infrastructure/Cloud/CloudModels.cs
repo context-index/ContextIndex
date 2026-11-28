@@ -136,6 +136,17 @@ public sealed record CloudStoreItem(
     /// purchasable: the reason (<see cref="Compatibility"/>) is shown before any purchase or trial.
     /// </summary>
     public bool Purchasable { get; init; }
+
+    /// <summary>The store category of the browse view (a known <c>PluginStoreCategories</c> value), null when the cloud names none.</summary>
+    public string? StoreCategory { get; init; }
+    public string? LongDescription { get; init; }
+    public string? License { get; init; }
+    /// <summary>The logo (the first Stripe product image, mirrored on the cloud's origin), null without one.</summary>
+    public Extensions.PluginCatalogImage? Logo { get; init; }
+    /// <summary>The screenshots (the other Stripe product images; with the logo at most 8).</summary>
+    public IReadOnlyList<Extensions.PluginCatalogImage> Screenshots { get; init; } = [];
+    /// <summary>The host the images may be loaded from: the cloud's own host.</summary>
+    public string? ImageHost { get; init; }
 }
 
 /// <summary>A download and install from the cloud store (the package of exactly this ContextIndex version).</summary>
