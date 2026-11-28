@@ -18,7 +18,7 @@ namespace ContextIndex.IntegrationTests.Plugins;
 /// versioned JSON and binary entries per plugin and project, ETags for optimistic concurrency, prefix and tag queries in pages, isolation between
 /// plugins and by the project access of the user a plugin acts for, quotas, retention (entry and collection time to live, the cleanup), the
 /// licence gate (read-only after the subscription ended, still exportable), the administration (usage, export, delete, quota), the cleanup of a
-/// deleted project's data and the audit of every write and delete (large values as size and hash, never the content).
+/// deleted project's data and the audit of every write and delete (values as size and hash, never the content).
 /// </summary>
 public sealed class PluginDataStoreTests
 {
@@ -167,27 +167,38 @@ public sealed class PluginDataStoreTests
     }
 
     [Fact]
-    public async Task Writes_are_audited_with_small_values_old_to_new_and_large_values_as_size_and_hash()
+    public async Task Writes_and_deletes_are_audited_with_size_and_hash_but_never_the_content()
     {
         await using var setup = await CreateAsync();
         var store = setup.Store(Memory);
-        await store.PutAsync(PluginDataWrite.Json(Key("settings"), """{"mode":"fast","apiToken":"abc123"}"""), Ct);
-        await store.PutAsync(PluginDataWrite.Json(Key("settings"), """{"mode":"slow","apiToken":"abc123"}"""), Ct);
-        var secret = new string('s', 2000);
-        await store.PutAsync(PluginDataWrite.Json(Key("large"), JsonSerializer.Serialize(new { body = secret })), Ct);
-        await store.DeleteAsync(Key("large"), cancellationToken: Ct);
+        const string first = """{"mode":"fast","note":"visible-text"}""";
+        const string second = """{"mode":"slow","note":"visible-text"}""";
+        await store.PutAsync(PluginDataWrite.Json(Key("settings"), first) with { Tags = ["a"] }, Ct);
+        await store.PutAsync(PluginDataWrite.Json(Key("settings"), second) with { Tags = ["a", "b"] }, Ct);
+        await store.PutAsync(PluginDataWrite.Binary(Key("blob"), Encoding.UTF8.GetBytes("binary-secret")), Ct);
+        await store.DeleteAsync(Key("blob"), cancellationToken: Ct);
 
         var written = await setup.AuditAsync("plugin.data.written");
         Assert.Equal(3, written.Count);
         Assert.All(written, a => Assert.Equal("plugin:" + Memory, a.Actor));
+        var all = string.Join("
+", written.Select(a => a.Details));
+        Assert.DoesNotContain("visible-text", all, StringComparison.Ordinal);
+        Assert.DoesNotContain("fast", all, StringComparison.Ordinal);
+        Assert.DoesNotContain("binary-secret", all, StringComparison.Ordinal);
         Assert.Contains("version: 1 → 2", written[1].Details, StringComparison.Ordinal);
-        Assert.Contains("mode: fast → slow", written[1].Details, StringComparison.Ordinal);
-        Assert.DoesNotContain("abc123", string.Join("\n", written.Select(a => a.Details)), StringComparison.Ordinal);
-        Assert.Contains("sha256", written[2].Details, StringComparison.Ordinal);
-        Assert.DoesNotContain("ssssssss", written[2].Details, StringComparison.Ordinal);
+        Assert.Contains(Sha(first), written[1].Details, StringComparison.Ordinal);
+        Assert.Contains(Sha(second), written[1].Details, StringComparison.Ordinal);
+        Assert.Contains($"json {Encoding.UTF8.GetByteCount(second)} B", written[1].Details, StringComparison.Ordinal);
+        Assert.Contains("tags:", written[1].Details, StringComparison.Ordinal);
+        Assert.Contains("value: (none) → binary", written[2].Details, StringComparison.Ordinal);
         var deleted = Assert.Single(await setup.AuditAsync("plugin.data.deleted"));
         Assert.Contains("version: 1 → (deleted)", deleted.Details, StringComparison.Ordinal);
-        Assert.Equal($"plugin-data:{Memory}/-/memory/large", deleted.Target);
+        Assert.Contains(Sha("binary-secret") + " → (deleted)", deleted.Details, StringComparison.Ordinal);
+        Assert.DoesNotContain("binary-secret", deleted.Details, StringComparison.Ordinal);
+        Assert.Equal($"plugin-data:{Memory}/-/memory/blob", deleted.Target);
+
+        static string Sha(string text) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     }
 
     [Theory]

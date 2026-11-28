@@ -23,7 +23,7 @@
                 </HeaderContent>
                 <RowTemplate>
                     <td data-ui-id="admin.plugins.data.plugin" data-ui-key="@context.PluginId" data-testid="plugin-data-row">
-                        <span class="ci-cell-title ci-mono ci-break">@context.PluginId</span>
+                        <span class="ci-cell-title ci-mono ci-break" dir="ltr">@context.PluginId</span>
                         <div class="ci-cell-sub">@(context.DisplayName ?? L["PluginDataNotActive"].Value)</div>
                         <div class="ci-cell-sub ci-merge-sm"><StatusChip Kind="@WriteKind(context)" Label="@WriteLabel(context)" /></div>
                         <div class="ci-cell-sub ci-merge-md">@QuotaText(context)</div>
@@ -87,7 +87,7 @@
                             <span class="ci-cell-title">@(context.ProjectId is null ? L["PluginDataPluginWide"].Value : context.ProjectName ?? context.ProjectId)</span>
                             @if (context.ProjectId is { } pid)
                             {
-                                <div class="ci-cell-sub ci-mono">@pid@(context.ProjectMissing ? " · " + L["PluginDataProjectMissing"] : "")</div>
+                                <div class="ci-cell-sub"><span class="ci-mono" dir="ltr">@pid</span>@(context.ProjectMissing ? " · " + L["PluginDataProjectMissing"] : "")</div>
                             }
                             <div class="ci-cell-sub ci-merge-md">@Ui.Bytes(context.Bytes)</div>
                         </td>
@@ -120,7 +120,7 @@
                                 <th scope="col">@L["PluginDataRetention"]</th>
                             </HeaderContent>
                             <RowTemplate>
-                                <td><span class="ci-mono ci-break">@context.Collection</span><div class="ci-cell-sub ci-merge-sm">@Ui.Bytes(context.Bytes)</div></td>
+                                <td data-ui-id="admin.plugins.data.details.collections.collection" data-ui-key="@context.Collection"><span class="ci-mono ci-break" dir="ltr">@context.Collection</span><div class="ci-cell-sub ci-merge-sm">@Ui.Bytes(context.Bytes)</div></td>
                                 <td class="ci-nowrap">@N(context.Entries)</td>
                                 <td class="ci-nowrap ci-col-sm">@Ui.Bytes(context.Bytes)</td>
                                 <td>@Retention(context.TimeToLiveSeconds)</td>

@@ -1,3 +1,5 @@
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Plugins.Data;
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Builder;
@@ -44,7 +46,10 @@ public static class PluginDataEndpoints
 
         data.MapGet("/{pluginId}/export", async (HttpContext http, PluginDataService service, string pluginId, string? projectId) =>
             {
-                var export = await service.PrepareExportAsync(await http.GetAccessScopeAsync(), pluginId, projectId, http.RequestAborted);
+                // The download link of Administration → Plugins → Plugin data uses the browser session: counted and audited as the user interface.
+                var scope = await http.GetAccessScopeAsync();
+                if (http.User.FindFirst(ContextIndexClaims.AuthMethod)?.Value is not ("api_key" or "oauth")) scope = scope with { Channel = AuditChannels.Ui };
+                var export = await service.PrepareExportAsync(scope, pluginId, projectId, http.RequestAborted);
                 return Results.Stream(stream => export.WriteAsync(stream, http.RequestAborted), PluginDataExport.ContentType, export.FileName);
             })
             .Audited("plugin.data.exported")

@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
+using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Infrastructure.Plugins.Data;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Web.Security.OAuth;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +20,8 @@ public sealed partial class DocsPartC
 
     /// <summary>
     /// API keys of the administrator (scoped and used, unscoped and never used, expired), OAuth clients (two registered by the administrator,
-    /// one self-registered through dynamic client registration) and a trusted plugin publisher key (a real ECDSA P-256 key generated here).
+    /// one self-registered through dynamic client registration), a trusted plugin publisher key (a real ECDSA P-256 key generated here) and a
+    /// plugin's data store entries (<see cref="SeedPluginDataAsync"/>).
     /// No plugin package is installed: none is published, and the page shows exactly that state.
     /// </summary>
     private async Task SeedDevelopersAsync()
@@ -64,6 +67,28 @@ public sealed partial class DocsPartC
             await sp.GetRequiredService<PluginTrustStore>().AddAsync(scope,
                 new AddPublisherKeyRequest("Platform team (internal plugins)", pem, preview.Fingerprint, "Fingerprint confirmed by phone"), CancellationToken.None);
         });
+
+        await SeedPluginDataAsync();
+    }
+
+    /// <summary>The plugin id whose data store the plugin data section shows (written through the real data store service, as the plugin would).</summary>
+    private const string ShownDataPlugin = "acme.agent-memory";
+
+    /// <summary>
+    /// Plugin data (plugin API 1.6): a plugin's memory entries for two projects and plugin-wide settings, one collection with a retention,
+    /// written through the host's data store service exactly as the plugin would (no plugin package is installed; the data stays after it).
+    /// </summary>
+    private async Task SeedPluginDataAsync()
+    {
+        var store = host.Services.GetRequiredService<PluginDataService>().For(ShownDataPlugin);
+        await store.PutAsync(PluginDataWrite.Json(new PluginDataKey("settings", "defaults"), new { summaryLength = 400, language = "en" }), CancellationToken.None);
+        foreach (var (project, notes) in new[] { ("eshop", 12), ("spring-petclinic", 5) })
+            for (var i = 1; i <= notes; i++)
+                await store.PutAsync(PluginDataWrite.Json(new PluginDataKey("memory", $"agent/review/{i}", project),
+                    new { note = $"Review note {i}", files = new[] { "src/Program.cs" } }) with { Tags = ["review"] }, CancellationToken.None);
+        await store.PutAsync(PluginDataWrite.Binary(new PluginDataKey("baselines", "rules-2026-11", "eshop"), new byte[48 * 1024], "application/octet-stream"),
+            CancellationToken.None);
+        await store.SetCollectionRetentionAsync("memory", TimeSpan.FromDays(90), CancellationToken.None);
     }
 
     private async Task CaptureDevelopersAsync(IPage page, DocsVariant variant)
@@ -313,6 +338,40 @@ public sealed partial class DocsPartC
         await page.Locator($"{dialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
 
         await DetailAsync(page, variant, "plugins/analyzers", "[data-testid=analyzer-registry]");
+        await CapturePluginDataAsync(page, variant);
+    }
+
+    /// <summary>Administration → Plugins → Plugin data: the usage per plugin, the details per project and collection, the quota dialog.</summary>
+    private async Task CapturePluginDataAsync(IPage page, DocsVariant variant)
+    {
+        const string section = "section:has([data-testid=plugin-data])";
+        await GotoAsync(page, "/admin/plugins");
+        await page.Locator("[data-testid=plugin-data-row]").First.WaitForAsync(new() { Timeout = 60_000 });
+        await DetailAsync(page, variant, "plugins/data", section, new Regions
+        {
+            { "usage", "td:has([data-testid=plugin-data-usage])" },
+            { "state", "[data-testid=plugin-data-state]" },
+            { "actions", "td.ci-actions" },
+        });
+        await page.Locator($"[data-ui-id='admin.plugins.data.plugin.projects'][data-ui-key='{ShownDataPlugin}']").ClickAsync();
+        await page.Locator("[data-testid=plugin-data-details]").WaitForAsync();
+        await SettleAsync(page, 300);
+        await DetailAsync(page, variant, "plugins/data-details", "[data-testid=plugin-data-details]", new Regions
+        {
+            { "projects", "[data-testid=plugin-data-project]" },
+            { "collections", "[data-testid=plugin-data-collections]" },
+        });
+        await page.Locator($"[data-ui-id='admin.plugins.data.plugin.quota'][data-ui-key='{ShownDataPlugin}']").ClickAsync();
+        await page.Locator("[data-testid=plugin-data-quota-dialog]").WaitForAsync();
+        await SettleAsync(page, 300);
+        const string dialog = "dialog:has([data-testid=plugin-data-quota-dialog])";
+        await DetailAsync(page, variant, "plugins/data-quota-dialog", dialog, new Regions
+        {
+            { "defaults", "[data-testid=plugin-data-quota-defaults]" },
+            { "use-defaults", "[data-testid=plugin-data-quota-default]" },
+            { "save", "[data-testid=plugin-data-quota-save]" },
+        });
+        await page.Locator($"{dialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
     }
 
     // ------------------------------------------------------------------ Updates (/admin/updates): no check is run (no network)
