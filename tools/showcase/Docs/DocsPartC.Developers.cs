@@ -373,7 +373,7 @@ public sealed partial class DocsPartC
     /// <summary>Administration → Plugins → Plugin data: the usage per plugin, the details per project and collection, the quota dialog.</summary>
     private async Task CapturePluginDataAsync(IPage page, DocsVariant variant)
     {
-        const string section = "section:has([data-testid=plugin-data])";
+        const string section = "section[data-testid=plugin-data]";
         await GotoAsync(page, "/admin/plugins");
         await page.Locator("[data-testid=plugin-data-row]").First.WaitForAsync(new() { Timeout = 60_000 });
         await DetailAsync(page, variant, "plugins/data", section, new Regions
@@ -393,7 +393,7 @@ public sealed partial class DocsPartC
         await page.Locator($"[data-ui-id='admin.plugins.data.plugin.quota'][data-ui-key='{ShownDataPlugin}']").ClickAsync();
         await page.Locator("[data-testid=plugin-data-quota-dialog]").WaitForAsync();
         await SettleAsync(page, 300);
-        const string dialog = "dialog:has([data-testid=plugin-data-quota-dialog])";
+        const string dialog = "dialog[data-testid=plugin-data-quota-dialog]";
         await DetailAsync(page, variant, "plugins/data-quota-dialog", dialog, new Regions
         {
             { "defaults", "[data-testid=plugin-data-quota-defaults]" },
