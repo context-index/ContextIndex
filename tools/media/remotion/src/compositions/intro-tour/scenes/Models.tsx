@@ -16,7 +16,7 @@ export const Models: React.FC<{duration: number}> = ({duration}) => {
         cam={{x: 0, y: 0, zoom: 1}} top={150} height={SHOTS['ai-models-status'].h * (1060 / SHOTS['ai-models-status'].w) + TITLE_BAR} />
       <Card shot="ai-models-loading" at={30} x={1000} y={600} width={840} out={swap} tilt={-8} />
       <Card shot="ai-models-idle" at={70} x={1000} y={560} width={840} tilt={-8} glow="violet" />
-      <Caption index={8} kicker="Local AI models" lines={['Your CPU', {text: 'or your GPU.', accent: true}]}
+      <Caption index={6} kicker="Local AI models" lines={['Your CPU', {text: 'or your GPU.', accent: true}]}
         sub="You choose which models to load. Nothing leaves your machine." start={8} width={640} />
     </Stage>
   );

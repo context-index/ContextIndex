@@ -1,7 +1,7 @@
 """Voice track and scene timeline of the intro tour (no API calls).
 
 Reads public/intro-tour/voice-raw/<id>.mp3 (one ElevenLabs take per line of narration/intro-tour/narration.json), trims the silence
-at both ends, places the lines one after another, mixes them into public/intro-tour/voice.wav, levels the track to -16 LUFS
+at both ends, shortens long pauses inside a take to MAX_PAUSE, places the lines one after another, mixes them into public/intro-tour/voice.wav, levels the track to -16 LUFS
 integrated (two-pass loudnorm, true peak -1.5 dBTP) and writes src/compositions/intro-tour/timeline.json: one scene per line (v2's
 rule: a product scene starts SCENE_LEAD frames before its line, neighbouring scenes overlap by OVERLAP frames), each scene's pace (how
 much slower its choreography runs than written) and the pauses inside each line (choreography beats).
@@ -24,11 +24,12 @@ FPS = 30
 OVERLAP = 20            # frames two neighbouring scenes overlap (cross-fade with push and blur, as in v2)
 SCENE_LEAD = 16         # a product scene starts this many frames before its line
 END_LEAD = 26           # the end card starts this many frames before the closing line
-FIRST = 1.0             # the mark assembles alone for this long before the first word
-GAP = 0.75              # pause between two lines
-OPEN_TO_PRODUCT = 1.2   # pause after the opening line (the tagline holds) before the first product scene
-BEFORE_CLOSE = 0.9      # pause before the closing line
-TAIL = 2.6              # hold on the end card after the last word
+FIRST = 0.8             # the mark assembles alone for this long before the first word
+GAP = 0.5               # pause between two lines
+OPEN_TO_PRODUCT = 0.9   # pause after the opening line (the tagline holds) before the first product scene
+BEFORE_CLOSE = 0.7      # pause before the closing line
+TAIL = 2.3              # hold on the end card after the last word
+MAX_PAUSE = 0.4         # a pause inside a take (between sentences) is shortened to this length (owner: about 1.5 minutes)
 FADE_OUT = 0.8
 HOLD = 24               # a scene's choreography ends this many frames before its cross-fade starts
 MAX_PACE = 2.6
@@ -37,8 +38,7 @@ WORDS_PER_SECOND = 2.6  # estimate for --silent
 # Length of each scene's choreography in scene frames (the components in scenes/ are written in these frames; `pace` stretches them
 # to the scene's real length).
 ANIM = {
-    "opening": 80, "projects": 120, "indexing": 110, "overview": 110, "search": 140, "graph": 130,
-    "impact": 100, "chat": 140, "models": 110, "developers": 130, "team": 110, "end": 40,
+    "opening": 80, "sources": 130, "search": 130, "graph": 130, "impact": 100, "chat": 130, "models": 110, "agents": 150, "end": 40,
 }
 
 
@@ -50,6 +50,13 @@ def trim(src: Path, dst: Path) -> None:
     af = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,"
           "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", af, "-ar", "48000", "-ac", "1", str(dst)], check=True)
+    # Pauses inside the take longer than MAX_PAUSE: the middle of each is cut out, so MAX_PAUSE of quiet stays around the breath.
+    cuts = [(a + MAX_PAUSE / 2, b - MAX_PAUSE / 2) for a, b in silences(dst) if b - a > MAX_PAUSE and b < duration(dst) - 0.05]
+    if cuts:
+        keep = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in cuts)
+        tmp = dst.with_suffix(".tmp.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(dst), "-af", f"aselect='not({keep})',asetpts=N/SR/TB", str(tmp)], check=True)
+        tmp.replace(dst)
 
 
 def duration(p: Path) -> float:

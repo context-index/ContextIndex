@@ -36,7 +36,7 @@ export const Chat: React.FC<{duration: number}> = ({duration}) => {
       </Card>
       <Card shot="chat-sources" at={100} x={1000} y={640} width={700} tilt={-8} glow="violet" />
       <Caption
-        index={7}
+        index={5}
         kicker="AI chat"
         lines={['Ask your codebase.', {text: 'Answers with sources.', accent: true}]}
         sub="A local model answers from your own index and cites the files and lines it used."

@@ -66,7 +66,7 @@ export const Graph: React.FC<{duration: number}> = ({duration}) => {
         <Ring box={CERTAINTY} p={progress(f, 108, 10)} radius={14} pad={5} width={4} />
       </Card>
       <Caption
-        index={5}
+        index={3}
         kicker="Knowledge graph"
         lines={['How your code', {text: 'connects.', accent: true}]}
         sub="Services, classes, endpoints and tables, each relationship with a certainty."

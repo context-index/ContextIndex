@@ -94,8 +94,9 @@ export const Card: React.FC<{
         height,
         borderRadius: 18,
         overflow: 'hidden',
-        background: '#fff',
-        border: `1px solid ${C.borderStrong}`,
+        background: C.surface,
+        // A teal-tinted edge: the dark captures need it to stand out from the dark window behind them.
+        border: '1px solid rgba(94,234,212,0.28)',
         boxShadow: `0 50px 120px rgba(0,0,0,0.62), 0 16px 36px rgba(0,0,0,0.4), 0 0 80px ${halo}`,
         opacity: p,
         transform: `translateY(${(1 - p) * 70}px) scale(${0.94 + 0.06 * p}) rotateY(${tilt * (1 - 0.4 * p)}deg)`,
