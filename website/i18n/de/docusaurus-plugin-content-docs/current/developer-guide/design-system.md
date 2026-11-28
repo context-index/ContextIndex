@@ -5,13 +5,13 @@ description: "Die Bausteine der Weboberfläche: Stylesheets, Themes, Tokens, Kon
 
 Die Weboberfläche (`src/ContextIndex.Web`) ist eine Entwicklerkonsole aus reinem CSS und Razor-Komponenten, ohne UI-Framework.
 Diese Seite beschreibt ihre Bausteine und Regeln. Als Live-Referenz dient die nur für Administratoren zugängliche Seite **`/ui-kit`**,
-die jede Komponente im dunklen und im hellen Theme nebeneinander darstellt.
+die jede Komponente im geltenden Theme darstellt (dem hellen Theme oder dem im Theme-Umschalter gewählten Plugin-Theme).
 
 ## Dateien {#files}
 
 | Datei | Zweck |
 |---|---|
-| `wwwroot/css/tokens.css` | Design-Tokens (benutzerdefinierte Eigenschaften `--ci-*`) für das dunkle Standard-Theme und `[data-theme="light"]` |
+| `wwwroot/css/tokens.css` | Design-Tokens (benutzerdefinierte Eigenschaften `--ci-*`) des hellen Themes, des einzigen Themes von ContextIndex (`:root`, `[data-theme="light"]`) |
 | `wwwroot/css/fonts.css` | `@font-face`-Regeln der selbst gehosteten Schriftarten in `wwwroot/fonts` (SIL OFL 1.1, siehe [Lokalisierung: Schriftarten](./localization.md#fonts)) |
 | `wwwroot/css/base.css` | Elementvorgaben, Fokusring, Auswahl, Scrollleisten, reduzierte Bewegung (Animationen enden sofort, Übergänge sind ausgeschaltet), Sprunglink |
 | `wwwroot/css/layout.css` | Der Anwendungsrahmen (Seitenleiste, seitliches Panel, Kopfleiste), Seitencontainer, Seitenraster, Anmeldekarte, Druckregeln |
@@ -20,7 +20,7 @@ die jede Komponente im dunklen und im hellen Theme nebeneinander darstellt.
 | `wwwroot/css/tables.css` | [Responsive Tabellen](#responsive-tables): Spaltenprioritäten (`ci-col-*`), zusammengeführte Werte (`ci-merge-*`), abgeschnittene Werte (`Truncated`) und Zeilenaktionen (`RowActions`), abhängig von der Breite des Tabellencontainers |
 | `wwwroot/css/rtl.css` | Was logische Eigenschaften für Seiten mit Schreibrichtung von rechts nach links nicht ausdrücken können (siehe [Lokalisierung: Rechts nach links](./localization.md#right-to-left-arabic)) |
 | `wwwroot/css/motion.css` | Der [Bewegungskatalog](#motion): die fünfzehn Ladeanimationen, ihre Varianten mit reduzierter Bewegung und das Pausieren ausserhalb des sichtbaren Bereichs |
-| `wwwroot/js/theme-init.js` | Setzt `data-theme` auf `<html>` vor dem ersten Zeichnen (gespeicherte Auswahl, sonst `prefers-color-scheme`) und `ci-rm` bei `prefers-reduced-motion` |
+| `wwwroot/js/theme-init.js` | Wendet das Theme vor dem ersten Zeichnen an (`data-theme`, `data-ci-theme` auf `<html>`: die gespeicherte Auswahl, das dunkle Plugin-Theme bei dunklem Betriebssystem, sonst hell; die Migration der alten dunklen Auswahl) und setzt `ci-rm` bei `prefers-reduced-motion` |
 | `wwwroot/js/motion.js` | Hält `ci-rm` aktuell, pausiert Animationen ausserhalb des sichtbaren Bereichs (`data-offscreen`) oder in einem ausgeblendeten Tab (`ci-tab-hidden`), einschliesslich SMIL |
 | `wwwroot/js/ci.js` | ES-Modul: Theme, Zwischenablage, Hilfsfunktionen für `<dialog>`, Tastenkürzel, wandernder Fokus, Hilfsfunktionen für Listbox und Palette, Verschieben des Graphen |
 | `wwwroot/js/graph-explorer.js` | Der Graph-Explorer |
@@ -33,10 +33,24 @@ danach die gebündelten komponentenspezifischen Stile (`ContextIndex.Web.styles.
 
 ## Themes {#themes}
 
-Das dunkle Theme ist der Standard. Der Theme-Schalter in der Kopfleiste (und auf den Anmeldeseiten) speichert die Auswahl in
-`localStorage` (`ci-theme`); ohne gespeicherte Auswahl folgt `theme-init.js` dem Betriebssystem (`prefers-color-scheme: light` ergibt
-das helle Theme, alles andere das dunkle). Jedes Element kann `data-theme` setzen, um einen Teilbaum im anderen Theme darzustellen,
-wie es `/ui-kit` tut.
+ContextIndex hat ein einziges eigenes Theme, das **helle Theme** (`tokens.css`). Jedes andere Theme stammt von einem Plugin
+([UI-Beitragspunkte](./ui-contributions.md), Art `theme`), zum Beispiel vom Plugin [Dark Mode](../administration/dark-mode.mdx):
+Seine Farb-Tokens ersetzen die des hellen Themes auf `<html data-ci-theme="<plugin id>/<theme id>">` (`/plugin-themes.css`, vom Host
+geschrieben), und `data-theme` ist seine Basis (`light` oder `dark`). Deshalb ist jede Farbe, die sich zwischen Themes unterscheidet, ein
+Farb-Token, auch die Bestandteile der zusammengesetzten Werte (`glow-1`, `glow-2` von `--ci-glow`, `shadow-color` von `--ci-shadow-overlay`).
+
+`App.razor` schreibt die jetzt angebotenen Plugin-Themes auf `<html>` (`data-ci-themes="<id>=<base> …"`, `data-ci-dark-theme`: das erste
+mit dunkler Basis) und das Meta-Farbschema (`light` oder, mit einem dunklen Plugin-Theme, `light dark`). `theme-init.js` wendet vor dem
+ersten Zeichnen an: das gespeicherte Plugin-Theme (`localStorage` `ci-theme-plugin`, seine Basis in `ci-theme`), solange es angeboten wird;
+sonst, ohne ausdrückliche Auswahl, das dunkle Plugin-Theme bei dunklem Betriebssystem; sonst das helle Theme, auch bei dunklem
+Betriebssystem (keine dunklen Formularelemente oder Scrollleisten auf hellen Seiten). Ein gespeichertes Theme, das nicht angeboten wird,
+bleibt gespeichert. Das dunkle Theme früherer Versionen (`ci-theme` `dark` ohne Plugin-Theme) wechselt zum dunklen Plugin-Theme oder zum
+hellen Theme mit einem einmaligen Hinweis (`ci-theme-notice`, die Komponente `ThemeNotice`). Der Theme-Umschalter (`ThemeToggle`) listet das
+helle Theme und die Plugin-Themes und, ohne dunkles Plugin-Theme, *Dunkles Design*, das `DarkModePluginDialog` öffnet (für
+Administratoren den Eintrag des Plugins im Plugin-Katalog); die Schaltfläche der Anmeldeseiten (`StaticThemeToggle`) gibt es nur mit
+einem dunklen Plugin-Theme.
+
+Reduzierte Bewegung (`prefers-reduced-motion`, `ci-rm`) und erzwungene Farben (`forced-colors: active`) gelten in jedem Theme.
 
 ## Tokens {#tokens}
 
@@ -45,12 +59,13 @@ wie es `/ui-kit` tut.
 | Flächen | `bg`, `sidebar`, `surface`, `surface-2`, `surface-3`, `inset`, `hover`, `selected`; Rahmen `border`, `border-subtle`, `border-strong`, `border-focus`; `control-border` für Formularsteuerelemente |
 | Text | `text`, `text-strong`, `text-2`, `text-muted`, `text-dim` |
 | Akzent | `accent` (Petrol), `accent-2` (Violett, sparsam eingesetzt), `on-accent`, dezente Varianten und Rahmenvarianten, `inverse-*` |
-| Marke | Themeabhängige `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` (die dunkle oder helle Variante der Bild- und Wortmarke) und die feste Palette `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Nur die Markenkomponenten verwenden diese Tokens. |
+| Marke | Themeabhängige `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` (die helle Variante der Bild- und Wortmarke; ein dunkles Theme setzt die Farben der dunklen Variante) und die feste Palette `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Nur die Markenkomponenten verwenden diese Tokens. |
 | Status | `success`, `info`, `warning`, `error`, jeweils mit `-text`, `-soft` und `-border` |
 | Code und Belege | `code-bg`, `code-text`, `line-number`, `line-highlight`, `evidence-line`, `mark-*` |
 | Diagramme | `chart-1` … `chart-4`, `chart-error`, `chart-grid`, `chart-axis` |
 | Typografie | `font-ui` (Inter), `font-mono` (JetBrains Mono), `font-display` (Space Grotesk); Grössen `text-xs` … `text-xl` |
-| Abstände, Radius, Bewegung | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (der Lichtschimmer des Skeletts) und `motion-glow` (die Leuchtstärke der Aura für lange Aufgaben), themeabhängig |
+| Effekte | `grid-line`, `glow-1` und `glow-2` (die Farben von `glow`), `hero-bg`, `hero-border`, `scrim`, `shadow-color` (von `shadow-overlay`), `scrollbar` |
+| Abstände, Radius, Bewegung | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (der Lichtschimmer des Skeletts, themeabhängig) und `motion-glow` (die Leuchtstärke der Aura für lange Aufgaben) |
 | Layout | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
 Verwende in Komponentenstilen Tokens, niemals direkte Farbwerte.
@@ -58,21 +73,20 @@ Verwende in Komponentenstilen Tokens, niemals direkte Farbwerte.
 ### Kontrast (WCAG 2.2 AA) {#contrast}
 
 Jedes Text-Token wird auf jedem Flächen-Token geprüft (4.5:1), Nicht-Text-Elemente (Rahmen von Steuerelementen, Fokusring, Status- und
-Diagrammmarkierungen) auf den Flächen, auf denen sie liegen (3:1): 122 Paare pro Theme, keine Unterschreitungen. Die niedrigsten Werte:
+Diagrammmarkierungen) auf den Flächen, auf denen sie liegen (3:1): 122 Paare, keine Unterschreitungen. Die niedrigsten Werte:
 
 | Theme | Text (mindestens 4.5) | Nicht-Text (mindestens 3) |
 |---|---|---|
-| Dunkel | `text-dim` / `line-number` auf `surface-3`: 4.85 | `control-border` auf `surface-2`: 3.21 |
 | Hell | `text-dim` / `line-number` auf `surface-3`: 4.77 | `chart-1` auf `surface`: 3.30 |
 
-Fliesstext (`text` auf `bg`) erreicht im dunklen Theme 16:1. Prüfe die Paare erneut, wenn sich ein Token ändert.
+Prüfe die Paare erneut, wenn sich ein Token ändert. Ein Plugin-Theme prüft sein Plugin (das Plugin Dark Mode prüft dieselben Paare).
 
 ## Marke {#brand}
 
 Die Bildmarke, die Logo-Kombinationen und die Symbole liegen in `docs/brand` (dessen `README.md` ist der Markenleitfaden: Dateien,
 Farben, Wortmarke, Freiraum und Mindestgrössen). Verwende die Dateien unverändert; zeichne sie nicht neu und ändere weder Farben noch
-Proportionen. In der Oberfläche entsprechen die Markenfarben den Tokens `--ci-brand-*`, sodass die Bildmarke im dunklen Theme in der
-dunklen und im hellen Theme in der hellen Variante erscheint. Die Wortmarke verwendet Space Grotesk SemiBold, immer in lateinischer
+Proportionen. In der Oberfläche entsprechen die Markenfarben den Tokens `--ci-brand-*`, sodass die Bildmarke im hellen Theme in der
+hellen und in einem dunklen Plugin-Theme in der dunklen Variante erscheint. Die Wortmarke verwendet Space Grotesk SemiBold, immer in lateinischer
 Schrift, auch auf arabischen Seiten.
 
 Die von der Web-App ausgelieferten Rastergrafiken (`favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
@@ -161,7 +175,7 @@ Fünfzehn Animationen, jede mit **einer festen Bedeutung**: Dasselbe bewegt sich
 sich. Die Animationen basieren auf der tatsächlichen Geometrie der Bildmarke (`docs/brand/README.md` im Repository: das Raster mit
 64 Einheiten, die vereinfachte Favicon-Geometrie bei 32 px und kleiner) und den Tokens, in reinem CSS und SVG (SMIL nur für `Orbit`
 und `SparkMorph`), in `wwwroot/css/motion.css`, ausschliesslich über ihre Komponenten verwendet (`Components/UI`). Die
-Administratorseite `/ui-kit` zeigt jede Animation, live und mit reduzierter Bewegung, in beiden Themes.
+Administratorseite `/ui-kit` zeigt jede Animation, live und mit reduzierter Bewegung, im geltenden Theme.
 
 | # | Komponente | Bedeutung | Einsatzort |
 |---|---|---|---|
@@ -258,7 +272,7 @@ statt des Standarddialogs des Frameworks, der das Theme ignorierte (ein weisser 
   und beschrieben durch seine Meldung. Jeder Zustand wird einmal in einer höflichen Live-Region angesagt (der Countdown nicht), der Fokus
   geht zur Hauptaktion, Escape schliesst ihn nicht, solange die Verbindung fehlt, und logische Eigenschaften spiegeln ihn auf Arabisch.
 - **Tests.** `ReconnectModalTests` (bUnit: die Texte in allen neun Sprachen, die Countdown-Formen gegen die Pluralformatierung des
-  Servers) und `ReconnectDialogTests` (E2E: Der Browser verweigert die Verbindungen des Circuits; Kontrast in beiden Themes, Englisch und
+  Servers) und `ReconnectDialogTests` (E2E: Der Browser verweigert die Verbindungen des Circuits; Kontrast im hellen Theme, Englisch und
   Arabisch, der fehlgeschlagene Zustand und die Wiederherstellung).
 
 ## Content-Security-Policy {#content-security-policy}

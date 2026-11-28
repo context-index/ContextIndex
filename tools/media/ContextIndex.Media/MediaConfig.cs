@@ -183,7 +183,24 @@ public sealed class ScreenshotStorageConfig
     public string SiteMetadata { get; init; } = "website/src/data/screenshots.json";
     /// <summary>The documentation pages that show the screenshots (<c>&lt;Screenshot name="…"</c>).</summary>
     public string Docs { get; init; } = "website/docs/";
-    public List<string> Themes { get; init; } = ["light", "dark"];
+
+    /// <summary>
+    /// The themes every screenshot is taken in: ContextIndex has the light theme only (the dark theme is the Dark Mode plugin's).
+    /// </summary>
+    public List<string> Themes { get; init; } = ["light"];
+
+    /// <summary>
+    /// Areas whose screenshots are taken in more themes (area → themes): the Dark Mode plugin's page (<c>dark-mode/*</c>) in the light and
+    /// the dark theme, with the plugin's documentation stand-in (tools/showcase/Docs/DocsDarkModePlugin.cs).
+    /// </summary>
+    public Dictionary<string, List<string>> AreaThemes { get; init; } = new(StringComparer.Ordinal) { ["dark-mode"] = ["light", "dark"] };
+
+    /// <summary>Every theme a variant may have: <see cref="Themes"/> and those of <see cref="AreaThemes"/>, in that order.</summary>
+    [JsonIgnore]
+    public List<string> AllThemes => Themes.Concat(AreaThemes.Values.SelectMany(t => t)).Distinct(StringComparer.Ordinal).ToList();
+
+    /// <summary>The themes of the screenshots of <paramref name="area"/>: the area's own list, else null (<see cref="Themes"/>).</summary>
+    public List<string>? ThemesOf(string area) => AreaThemes.TryGetValue(area, out var themes) ? [.. themes] : null;
 }
 
 public sealed class VideoConfig

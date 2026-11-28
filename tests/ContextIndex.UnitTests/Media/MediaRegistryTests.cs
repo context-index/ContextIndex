@@ -341,4 +341,26 @@ public sealed class VideoDependencyTests
         public int Render(string repositoryRoot, RenderRequest request, Action<string> log) => 0;
         public System.Diagnostics.ProcessStartInfo Preview(string repositoryRoot, VideoProject project, VideoComposition? composition) => new("fake");
     }
+
+    [Fact]
+    public void Core_screenshots_are_light_only_and_the_dark_mode_page_also_dark()
+    {
+        var config = new MediaConfig();
+        Assert.Equal(["light"], config.Screenshots.Themes);
+        Assert.Equal(["light", "dark"], config.Screenshots.AllThemes);
+        Assert.Null(config.Screenshots.ThemesOf("overview"));
+        Assert.Equal(["light", "dark"], config.Screenshots.ThemesOf("dark-mode"));
+        var registry = new ScreenshotRegistry
+        {
+            Languages = [new LanguageInfo { Code = "en", Direction = "ltr" }, new LanguageInfo { Code = "ar", Direction = "rtl" }],
+            Themes = config.Screenshots.AllThemes,
+            DefaultThemes = [.. config.Screenshots.Themes],
+        };
+        var core = new ShotEntry { Id = "overview/page" };
+        var plugin = new ShotEntry { Id = "dark-mode/overview", Themes = config.Screenshots.ThemesOf("dark-mode") };
+        Assert.Equal([("en", "light"), ("ar", "light")], RegistryBuilder.NeededVariants(registry, core).ToList());
+        Assert.Equal([("en", "light"), ("en", "dark"), ("ar", "light"), ("ar", "dark")], RegistryBuilder.NeededVariants(registry, plugin).ToList());
+        // A registry written before the default themes existed: every theme.
+        Assert.Equal(4, RegistryBuilder.NeededVariants(new ScreenshotRegistry { Languages = registry.Languages, Themes = ["light", "dark"] }, core).Count());
+    }
 }

@@ -69,7 +69,7 @@ Actions, qui est activé lorsque le dépôt devient public.
 - **Avant la revue, la vérification complète est exécutée** sur la branche fusionnée avec la version actuelle de `main` : une compilation Release sans avertissement et les
   quatre suites de tests (unitaires, d'intégration incluant PostgreSQL, bUnit, de bout en bout ; [Tests](./testing.md)). Tant que GitHub Actions n'est pas utilisé,
   elle s'exécute localement et les résultats figurent dans la description de la pull request : nombres de tests, réexécutions des tests connus pour leur instabilité
-  ([politique](./testing.md#flaky-tests)), captures d'écran des modifications de l'interface en mode clair et sombre.
+  ([politique](./testing.md#flaky-tests)), captures d'écran des modifications de l'interface dans le thème clair.
 - **Le modèle de pull request** (`.github/pull_request_template.md`) demande un résumé, les vérifications et les informations sur les *Auteurs et
   la provenance* : les auteurs, tout employeur ou client susceptible de détenir des droits, les éléments provenant de tiers et ceux issus d'outils externes. Ses
   cases à cocher sont uniquement informatives ; elles ne constituent pas une acceptation du CCA.

@@ -68,7 +68,7 @@ herkese açık olduğunda etkinleştirilen GitHub Actions ile çalışır.
 - **İncelemeden önce tam doğrulama çalıştırılır**; bu işlem, güncel `main` dalıyla birleştirilmiş dal üzerinde yapılır: uyarısız bir Release derlemesi ve
   dört test paketi (birim, PostgreSQL dahil entegrasyon, bUnit, uçtan uca; [Testler](./testing.md)). GitHub Actions kullanılmadığı sürece
   doğrulama yerel olarak çalıştırılır ve sonuçlar çekme isteği açıklamasına eklenir: sayılar, zaman zaman başarısız olduğu bilinen testlerin yeniden çalıştırılması
-  ([politika](./testing.md#flaky-tests)), kullanıcı arayüzü değişikliklerinin açık ve koyu moddaki ekran görüntüleri.
+  ([politika](./testing.md#flaky-tests)), kullanıcı arayüzü değişikliklerinin açık temadaki ekran görüntüleri.
 - **Çekme isteği şablonu** (`.github/pull_request_template.md`), bir özet, doğrulama bilgileri ve *Yazarlık ve
   kaynak bilgisi* ister: yazarlar, hak sahibi olabilecek bir işveren veya müşteri, üçüncü taraf materyalleri, harici araçlardan gelen materyaller. Şablondaki
   onay kutuları yalnızca bilgi amaçlıdır; CCA'nın kabulü anlamına gelmez.

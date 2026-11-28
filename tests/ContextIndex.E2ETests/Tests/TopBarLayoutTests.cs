@@ -162,7 +162,7 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
         await Expect(help).ToHaveAccessibleNameAsync("Help: documentation for this page (opens in a new tab)");
         // Between the theme toggle and the user menu, the same size as the theme toggle.
         var order = await Page.Locator(".ci-topbar-tools > *").EvaluateAllAsync<string[]>("es => es.map(e => e.dataset.testid ?? e.className)");
-        Assert.Equal(Array.IndexOf(order, "theme-toggle") + 1, Array.IndexOf(order, "help-link"));
+        Assert.Equal(Array.IndexOf(order, "theme-switch") + 1, Array.IndexOf(order, "help-link"));
         var sizes = await Page.EvaluateAsync<double[]>("""
             () => ['help-link', 'theme-toggle'].flatMap(id => { const r = document.querySelector(`[data-testid=${id}]`).getBoundingClientRect(); return [r.width, r.height]; })
             """);

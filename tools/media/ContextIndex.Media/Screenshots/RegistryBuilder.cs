@@ -73,7 +73,8 @@ public sealed partial class RegistryBuilder(MediaConfig config, string repositor
         names.UnionWith(metadata.Select(p => p.Key));
 
         registry.Languages = model.Languages.Select(l => new LanguageInfo { Code = l.Code, Direction = l.Direction }).ToList();
-        registry.Themes = [.. config.Screenshots.Themes];
+        registry.Themes = config.Screenshots.AllThemes;
+        registry.DefaultThemes = [.. config.Screenshots.Themes];
         registry.Storage = new StorageInfo
         {
             Branch = config.Screenshots.Branch,
@@ -112,6 +113,8 @@ public sealed partial class RegistryBuilder(MediaConfig config, string repositor
             var deps = set.Deps.TryGetValue(id, out var d) ? d : ShotResolver.Resolve(model, id, call, shot.Evidence);
             var meta = metadata.GetValueOrDefault(id);
             shot.Area = id.Split('/')[0];
+            // Light only, except the areas taken in more themes (the Dark Mode plugin's page); a dropped theme's variants are removed below.
+            shot.Themes = config.Screenshots.ThemesOf(shot.Area);
             shot.Kind = call?.Kind ?? meta?.Kind ?? "detail";
             shot.Route = call?.Route;
             shot.Target = call?.Target ?? "";
@@ -194,7 +197,7 @@ public sealed partial class RegistryBuilder(MediaConfig config, string repositor
 
     public static IEnumerable<(string Language, string Theme)> NeededVariants(ScreenshotRegistry registry, ShotEntry shot) =>
         from l in shot.Languages ?? registry.Languages.Select(l => l.Code).ToList()
-        from t in shot.Themes ?? registry.Themes
+        from t in shot.Themes ?? registry.DefaultThemes ?? registry.Themes
         select (l, t);
 
     public string FileOf(string id, string language, string theme) =>

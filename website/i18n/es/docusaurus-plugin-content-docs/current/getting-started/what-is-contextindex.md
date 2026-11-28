@@ -32,7 +32,7 @@ descarga un modelo, busca actualizaciones, utiliza la búsqueda web opcional del
 | **Servidor para equipos** | Modo central detrás de HTTPS, PostgreSQL con pgvector, inicio de sesión corporativo (OpenID Connect), roles y permisos de proyecto, claves de API, un registro de auditoría, supervisión y notificaciones. | [Modos de implementación](../administration/deployment-modes) |
 
 La interfaz web está disponible en nueve idiomas (inglés, alemán, francés, español, italiano, portugués, turco, griego y árabe)
-con un tema claro y otro oscuro.
+con un tema claro; el tema oscuro es el plugin [Dark Mode](../administration/dark-mode.mdx), gratuito en el catálogo de plugins.
 
 ## Qué no hace {#what-it-does-not-do}
 

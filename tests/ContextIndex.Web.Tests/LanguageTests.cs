@@ -376,7 +376,7 @@ public sealed partial class LanguageTests : IAsyncDisposable
     {
         // App.razor renders <html lang dir> from UiLanguages.Current.
         var app = File.ReadAllText(Path.Combine(WebRoot, "Components", "App.razor"));
-        Assert.Contains("<html lang=\"@UiLanguages.Current.Code\" dir=\"@UiLanguages.Current.Direction\">", app, StringComparison.Ordinal);
+        Assert.Contains("<html lang=\"@UiLanguages.Current.Code\" dir=\"@UiLanguages.Current.Direction\" ", app, StringComparison.Ordinal);
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
         Assert.Equal(code, UiLanguages.Current.Code);
         Assert.Equal(direction, UiLanguages.Current.Direction);

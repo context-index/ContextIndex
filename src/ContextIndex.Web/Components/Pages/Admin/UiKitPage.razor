@@ -2,19 +2,15 @@
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inject IStringLocalizer<SharedResource> L
 
-@* Component gallery for design review (administrators only, not in the navigation): every component and state, rendered
-   side by side in the dark and the light theme. The values are placeholders that only illustrate the components. *@
+@* Component gallery for design review (administrators only, not in the navigation): every component and state in the theme in effect
+   (ContextIndex's light theme, or the plugin theme chosen in the theme switch). The values are placeholders that only illustrate the
+   components. *@
 <BrandedPageTitle>@L["UiKit"]</BrandedPageTitle>
 
 <div class="ci-page">
     <PageHeader Title="@L["UiKit"]" Subtitle="@L["UiKitSubtitle"]" />
     <div class="ci-kit">
-        <div class="ci-kit-pane" data-theme="dark" data-testid="ui-kit-dark">
-            <h2 class="ci-kit-theme">@L["ThemeDark"]</h2>
-            <UiKitGallery />
-        </div>
-        <div class="ci-kit-pane" data-theme="light" data-testid="ui-kit-light">
-            <h2 class="ci-kit-theme">@L["ThemeLight"]</h2>
+        <div class="ci-kit-pane" data-testid="ui-kit-pane" data-ui-id="ui-kit.themes">
             <UiKitGallery />
         </div>
     </div>

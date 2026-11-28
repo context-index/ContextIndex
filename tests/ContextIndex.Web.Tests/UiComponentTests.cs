@@ -237,19 +237,25 @@ public sealed class UiComponentTests : IAsyncDisposable
     }
 
     [Fact]
-    public void Theme_toggle_switches_and_labels_the_next_theme()
+    public void Theme_switch_without_plugins_lists_the_light_theme_and_keeps_it()
     {
         context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
-        context.JSInterop.Setup<string>("ci.theme.get").SetResult("dark");
-        var toggle = context.JSInterop.Setup<string>("ci.theme.toggle").SetResult("light");
+        // An earlier dark choice without the Dark Mode plugin: the light theme applies (js/theme-init.js), the switch shows it.
+        context.JSInterop.Setup<string>("ci.theme.get").SetResult("light");
         var cut = context.Render<ThemeToggle>();
 
-        var button = One(cut, "button");
-        Assert.Equal("Switch to light theme", button.GetAttribute("aria-label"));
-        button.Click();
-        cut.WaitForAssertion(() => Assert.Equal("Switch to dark theme", One(cut, "button").GetAttribute("aria-label")));
-        Assert.Single(toggle.Invocations);
-        Assert.Equal("light", One(cut, "button").GetAttribute("data-theme-current"));
+        var trigger = One(cut, "[data-testid=theme-toggle]");
+        Assert.Equal("Theme", trigger.GetAttribute("aria-label"));
+        Assert.Equal("light", One(cut, "[data-testid=theme-switch]").GetAttribute("data-theme-current"));
+        trigger.Click();
+        var options = All(cut, "[data-testid=theme-option]");
+        Assert.Single(options);
+        Assert.Contains("Light theme", options[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("ci-menu-item-selected", options[0].ClassList);
+        Assert.Single(All(cut, "[data-testid=theme-dark-mode]"));
+        options[0].Click();
+        cut.WaitForAssertion(() => Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.theme.setPlugin" && i.Arguments[0] is null));
+        Assert.Equal("light", One(cut, "[data-testid=theme-switch]").GetAttribute("data-theme-current"));
     }
 
     [Fact]

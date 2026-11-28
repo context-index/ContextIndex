@@ -27,19 +27,19 @@ About 64 s: the real UI captures animated in a browser window with brand motion,
 | Scene | Screenshots | Footage / audio | Components |
 |---|---|---|---|
 | opening: Opening (brand lockup, A6 Assemble) |  |  |  |
-| overview: 01 Dashboard | `overview/page` (en.dark, raw-capture (crop 0,0,2400,2700)), `system-monitor/page` (en.dark, raw-capture (crop 0,0,2400,1500)) |  |  |
-| indexing: 02 Indexing | `indexing/page` (en.dark, raw-capture (crop 0,0,2400,1900)) |  | IndexProgressView (recreated) |
-| search: 03 Search | `search/page` (en.dark, raw-capture (crop 0,0,2400,2600)) |  |  |
-| graph: 04 Knowledge graph | `graph/knowledge` (en.dark, raw-capture (crop 0,0,2400,3000)) |  |  |
-| impact: 05 Impact analysis | `impact/page` (en.dark, raw-capture (crop 0,0,2400,2494)) |  |  |
-| chat: 06 AI chat | `chat/page` (en.dark, raw-capture (crop 0,0,2400,1800)) |  | ChatAnswer (recreated), ChatSources (recreated) |
-| mcp: 07 MCP | `developers/page` (en.dark, raw-capture (crop 0,0,2400,3300)) |  |  |
-| hardware: 08 Hardware | `embeddings/hardware` (en.dark, raw-capture (crop 0,0,2400,1900)) |  | ModelWarmupMeter (recreated) |
+| overview: 01 Dashboard | `overview/page` (en.light, raw-capture (crop 0,0,2400,2700)), `system-monitor/page` (en.light, raw-capture (crop 0,0,2400,1500)) |  |  |
+| indexing: 02 Indexing | `indexing/page` (en.light, raw-capture (crop 0,0,2400,1900)) |  | IndexProgressView (recreated) |
+| search: 03 Search | `search/page` (en.light, raw-capture (crop 0,0,2400,2600)) |  |  |
+| graph: 04 Knowledge graph | `graph/knowledge` (en.light, raw-capture (crop 0,0,2400,3000)) |  |  |
+| impact: 05 Impact analysis | `impact/page` (en.light, raw-capture (crop 0,0,2400,2494)) |  |  |
+| chat: 06 AI chat | `chat/page` (en.light, raw-capture (crop 0,0,2400,1800)) |  | ChatAnswer (recreated), ChatSources (recreated) |
+| mcp: 07 MCP | `developers/page` (en.light, raw-capture (crop 0,0,2400,3300)) |  |  |
+| hardware: 08 Hardware | `embeddings/hardware` (en.light, raw-capture (crop 0,0,2400,1900)) |  | ModelWarmupMeter (recreated) |
 | end: End card |  |  |  |
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-animated.en.mp4` | outdated (changed: ui; screenshots not valid: overview/page en.dark, system-monitor/page en.dark, indexing/page en.dark, search/page en.dark, graph/knowledge en.dark, impact/page en.dark, chat/page en.dark, developers/page en.dark, embeddings/hardware en.dark) | `781ed613b133…` | 2026-11-25 | local, not yet a release asset: C:\Users\husam\Videos\ContextIndex\intro-v4\contextindex-intro-animated.mp4 |
+| en | `contextindex-intro-animated.en.mp4` | outdated (changed: inputs, ui; screenshots not valid: overview/page en.light, system-monitor/page en.light, indexing/page en.light, search/page en.light, graph/knowledge en.light, impact/page en.light, chat/page en.light, developers/page en.light, embeddings/hardware en.light) | `781ed613b133…` | 2026-11-25 | local, not yet a release asset: C:\Users\husam\Videos\ContextIndex\intro-v4\contextindex-intro-animated.mp4 |
 
 ## intro-footage: ContextIndex intro (recorded)
 
@@ -81,15 +81,15 @@ About 50 s: animated real UI captures with a caption column and the Kokoro voice
 | Scene | Screenshots | Footage / audio | Components |
 |---|---|---|---|
 | opening: Opening |  |  |  |
-| overview: Overview | `overview/page` (en.dark, raw-capture (crop 0,0,2400,2300)), `system-monitor/page` (en.dark, raw-capture (crop 0,0,2400,1500)) |  |  |
-| search: Search | `search/page` (en.dark, raw-capture (crop 0,0,2400,2160)) |  |  |
-| models: Local AI models | `ai-models/status` (en.dark, raw-capture (crop 0,0,2400,2362)) |  |  |
-| chat: AI chat | `chat/page` (en.dark, raw-capture (crop 0,0,2400,1800)) |  | ChatAnswer (recreated) |
+| overview: Overview | `overview/page` (en.light, raw-capture (crop 0,0,2400,2300)), `system-monitor/page` (en.light, raw-capture (crop 0,0,2400,1500)) |  |  |
+| search: Search | `search/page` (en.light, raw-capture (crop 0,0,2400,2160)) |  |  |
+| models: Local AI models | `ai-models/status` (en.light, raw-capture (crop 0,0,2400,2362)) |  |  |
+| chat: AI chat | `chat/page` (en.light, raw-capture (crop 0,0,2400,1800)) |  | ChatAnswer (recreated) |
 | end: End card |  |  |  |
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-v2.en.mp4` | outdated (changed: ui; screenshots not valid: overview/page en.dark, system-monitor/page en.dark, search/page en.dark, ai-models/status en.dark, chat/page en.dark) | `ae9ac99d975b…` | 2026-11-24 | local, not yet a release asset: C:\Users\husam\AppData\Local\Temp\claude\b16908465ce11c49\aa05190e-40aa-4c48-b196-482db55ba222\scratchpad\media-intro-v2\renders\v2\contextindex-intro-v2.mp4 |
+| en | `contextindex-intro-v2.en.mp4` | outdated (changed: inputs, ui; screenshots not valid: overview/page en.light, system-monitor/page en.light, search/page en.light, ai-models/status en.light, chat/page en.light) | `ae9ac99d975b…` | 2026-11-24 | local, not yet a release asset: C:\Users\husam\AppData\Local\Temp\claude\b16908465ce11c49\aa05190e-40aa-4c48-b196-482db55ba222\scratchpad\media-intro-v2\renders\v2\contextindex-intro-v2.mp4 |
 
 ## feature-clip: Feature clip: Overview (multilingual)
 
@@ -103,14 +103,14 @@ About 50 s: animated real UI captures with a caption column and the Kokoro voice
 | Scene | Screenshots | Footage / audio | Components |
 |---|---|---|---|
 | title: Title and subtitle of the page (UI strings) |  |  |  |
-| page: The Overview page, camera from the top down | `overview/page` ({lang}.dark, published) |  |  |
-| health: Close-up of the health panel | `overview/health` ({lang}.dark, published) |  |  |
+| page: The Overview page, camera from the top down | `overview/page` ({lang}.light, published) |  |  |
+| health: Close-up of the health panel | `overview/health` ({lang}.light, published) |  |  |
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| ar | `feature-clip-overview.ar.mp4` | outdated (screenshots not valid: overview/page ar.dark, overview/health ar.dark) | `af123fdc69cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4) |
-| de | `feature-clip-overview.de.mp4` | outdated (screenshots not valid: overview/page de.dark, overview/health de.dark) | `508246c1ad88…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4) |
-| en | `feature-clip-overview.en.mp4` | outdated (screenshots not valid: overview/page en.dark, overview/health en.dark) | `3dbbfe43e9cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4) |
+| ar | `feature-clip-overview.ar.mp4` | outdated (changed: inputs; screenshots not valid: overview/page ar.light, overview/health ar.light) | `af123fdc69cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4) |
+| de | `feature-clip-overview.de.mp4` | outdated (changed: inputs; screenshots not valid: overview/page de.light, overview/health de.light) | `508246c1ad88…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4) |
+| en | `feature-clip-overview.en.mp4` | outdated (changed: inputs; screenshots not valid: overview/page en.light, overview/health en.light) | `3dbbfe43e9cf…` | 2026-11-25 | release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4) |
 
 ## tutorial-load-chat-model: Tutorial: how to load a chat model
 

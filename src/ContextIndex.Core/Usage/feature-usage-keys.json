@@ -863,6 +863,14 @@
       "search.none",
       "search.semantic",
       "storage-cleanup.removed",
+      "theme.dark-mode-dialog.dismissed",
+      "theme.dark-mode-dialog.install-clicked",
+      "theme.dark-mode-dialog.shown",
+      "theme.dark-mode-entry.offered",
+      "theme.dark-mode-notice.catalog-opened",
+      "theme.dark-mode-notice.dismissed",
+      "theme.dark-mode-notice.shown",
+      "theme.legacy-dark.to-plugin",
       "token-analytics.collection.disabled",
       "token-analytics.collection.enabled",
       "token-analytics.counting.chars4",
@@ -1493,8 +1501,11 @@
       "validation"
     ],
     "theme": [
+      "auto",
       "dark",
-      "light"
+      "light",
+      "plugin",
+      "system-dark-unavailable"
     ],
     "language": [
       "ar",

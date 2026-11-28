@@ -73,7 +73,7 @@ public sealed class ReconnectDialogTests(ServerFixture fixture, PlaywrightFixtur
     {
         // The toggle's own function (js/ci.js): no server round trip, so it works while the connection is down.
         await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", Themes.Effective(theme));
     }
 
     /// <summary>WCAG contrast of the title, the message and every visible button against what they are drawn on.</summary>
@@ -100,8 +100,8 @@ public sealed class ReconnectDialogTests(ServerFixture fixture, PlaywrightFixtur
     {
         var contrast = await ContrastAsync();
         var luminance = contrast.GetProperty("backgroundLuminance").GetDouble();
-        // The dialog is drawn in the theme: a dark surface in the dark theme, a light one in the light theme (never white on dark).
-        Assert.True(theme == "dark" ? luminance < 0.05 : luminance > 0.8, $"{theme}: background {contrast}");
+        // The dialog is drawn in the theme in effect (never white on dark): without the Dark Mode plugin a dark request shows the light theme.
+        Assert.True(Themes.Effective(theme) == "dark" ? luminance < 0.05 : luminance > 0.8, $"{theme}: background {contrast}");
         Assert.True(contrast.GetProperty("title").GetDouble() >= 4.5, $"{theme}: title contrast {contrast}");
         Assert.True(contrast.GetProperty("message").GetDouble() >= 4.5, $"{theme}: message contrast {contrast}");
         Assert.True(contrast.GetProperty("buttons").GetDouble() >= 4.5, $"{theme}: button contrast {contrast}");

@@ -75,8 +75,8 @@ public sealed partial class DocsPartC
             });
 
             // The theme switch with the plugin's theme.
-            await page.Locator("[data-testid=theme-switch]").ClickAsync();
-            const string themes = ".ci-menu:has([data-testid=theme-switch]) .ci-menu-list";
+            await page.Locator("[data-testid=theme-toggle]").ClickAsync();
+            const string themes = "[data-testid=theme-switch] .ci-menu-list";
             await page.Locator(themes).WaitForAsync();
             await page.WaitForTimeoutAsync(300);
             await DetailAsync(page, variant, "plugin-ui/theme-switch", themes);

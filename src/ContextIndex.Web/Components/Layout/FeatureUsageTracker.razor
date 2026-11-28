@@ -38,13 +38,22 @@
         counters.Count(FeatureUsageKeys.Language, UiLanguages.Current.Code);
         try
         {
-            var theme = await JS.InvokeAsync<string>("ci.theme.get");
-            if (theme is "light" or "dark") counters.Count(FeatureUsageKeys.Theme, theme);
+            // The base in effect (light, or dark while a dark plugin theme applies), whether a plugin theme applies, whether it follows the
+            // operating system's dark preference, and a dark operating system without a dark plugin theme (the light theme applies).
+            var state = await JS.InvokeAsync<ThemeState?>("ci.theme.state");
+            if (state is null) return;
+            if (state.Theme is "light" or "dark") counters.Count(FeatureUsageKeys.Theme, state.Theme);
+            if (state.Plugin is not null) counters.Count(FeatureUsageKeys.Theme, "plugin");
+            if (state.Auto) counters.Count(FeatureUsageKeys.Theme, "auto");
+            if (state.OsDark && state.Dark is null) counters.Count(FeatureUsageKeys.Theme, "system-dark-unavailable");
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
         {
         }
     }
+
+    /// <summary>What <c>ci.theme.state</c> returns (js/ci.js).</summary>
+    internal sealed record ThemeState(string? Theme, string? Plugin, bool Auto, string? Dark, bool OsDark);
 
     /// <summary>The page's route template that matches <paramref name="path"/> (literal segments compared; parameters match any segment).</summary>
     internal static string? TemplateOf(Type pageType, string path)
