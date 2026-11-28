@@ -86,6 +86,11 @@
                 <p class="ci-xs ci-muted ci-m0" data-testid="gpu-driver-hint" data-ui-id="monitoring.system.gpu.driver-hint">@L["MonGpuCounterHint"]</p>
             }
         }
+        @if (View.Current.GpuEnvironment == GpuEnvironments.Wsl2)
+        {
+            @* WSL 2: no GPU kernel driver and no DRM devices; the GPUs are those of Windows (LinuxGpuEnvironment). *@
+            <p class="ci-xs ci-muted ci-m0" data-testid="gpu-environment" data-environment="wsl2" data-ui-id="monitoring.system.gpu.environment">@L["MonGpuEnvironmentWsl2"]</p>
+        }
     </ChildContent>
 </Section>
 

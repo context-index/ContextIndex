@@ -952,6 +952,7 @@
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.environment", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/custom-range", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11309,6 +11310,7 @@
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.environment", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -13165,12 +13167,27 @@
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.environment", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.row.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/gpu", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system", "relation": "shows", "origin": "auto", "rule": "route /monitoring/system"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.card.chart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.environment", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.row.trend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/gpu-wsl2", "feature": "monitoring.system.gpu.unavailable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/memory", "feature": "monitoring.system", "relation": "shows", "origin": "auto", "rule": "route /monitoring/system"}
 {"asset": "screenshot:system-monitor/memory", "feature": "monitoring.system.memory", "relation": "shows", "origin": "auto", "rule": "string MonMemory"}
 {"asset": "screenshot:system-monitor/memory", "feature": "monitoring.system.memory.breakdown", "relation": "shows", "origin": "auto", "rule": "string MonContextIndex"}
@@ -13227,6 +13244,7 @@
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.environment", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -14435,6 +14453,7 @@
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-animated", "feature": "monitoring.system.gpu.environment", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-animated", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
@@ -15408,6 +15427,7 @@
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.card.memory", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.card.no-utilization", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.driver-hint", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
+{"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.environment", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.more", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.row", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}
 {"asset": "video:intro-narrated", "feature": "monitoring.system.gpu.row.toggle", "relation": "shows", "origin": "auto", "rule": "via screenshot:system-monitor/page"}

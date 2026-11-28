@@ -280,6 +280,23 @@ public sealed partial class DocsPartC
             { "chart", gpu ? "[data-testid=gpu-device-chart]" : "[data-testid=gpu-unavailable]" },
             { "adapter", gpu ? "[data-testid=gpu-card] .ci-mon-gpu-side" : "[data-testid=gpu-unavailable]" },
         });
+        // WSL 2: the note under the GPUs (the samples report the environment wsl2 for this capture; live again for a few samples).
+        DocsResourceProbe.GpuEnvironment = "wsl2";
+        try
+        {
+            await page.Locator("[data-testid=pause-live]").ClickAsync();
+            await page.Locator("[data-ui-id='monitoring.system.gpu.environment']").WaitForAsync();
+            await page.Locator("[data-testid=pause-live]").ClickAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "system-monitor/gpu-wsl2", "[data-testid=gpu-facts]", new Regions
+            {
+                { "environment", "[data-ui-id='monitoring.system.gpu.environment']" },
+            });
+        }
+        finally
+        {
+            DocsResourceProbe.GpuEnvironment = null;
+        }
         await DetailAsync(page, variant, "system-monitor/sensors", "[data-testid=monitor-sensors]");
         await DetailAsync(page, variant, "system-monitor/process", "[data-testid=process-facts]", new Regions
         {

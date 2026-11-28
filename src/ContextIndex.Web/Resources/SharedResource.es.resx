@@ -3441,6 +3441,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>Memoria compartida</value></data>
   <data name="MonPower" xml:space="preserve"><value>Potencia</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>La temperatura y la potencia aparecen cuando el controlador las informa: la temperatura como en el Administrador de tareas, la potencia solo con la biblioteca del controlador del fabricante (NVIDIA: se instala con el controlador).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (Subsistema de Windows para Linux): estas son las GPU de Windows, a las que se accede a través del controlador gráfico de Windows (/dev/dxg).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Sensores que el sistema operativo ofrece sin derechos de administrador, además de las temperaturas de las GPU.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Sensor más caliente</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>No hay sensores de temperatura</value></data>

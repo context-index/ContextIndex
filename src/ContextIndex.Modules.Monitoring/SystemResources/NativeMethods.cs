@@ -270,7 +270,8 @@ internal sealed class Nvml : INvidiaLibrary
     {
         string[] candidates = OperatingSystem.IsWindows()
             ? ["nvml.dll", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVSMI", "nvml.dll")]
-            : OperatingSystem.IsLinux() ? ["libnvidia-ml.so.1", "libnvidia-ml.so"] : [];
+            // WSL 2: the Windows driver's library is in /usr/lib/wsl/lib (on the loader path through ld.wsl.conf, which not every image keeps).
+            : OperatingSystem.IsLinux() ? ["libnvidia-ml.so.1", "libnvidia-ml.so", "/usr/lib/wsl/lib/libnvidia-ml.so.1"] : [];
         foreach (var candidate in candidates)
         {
             try
