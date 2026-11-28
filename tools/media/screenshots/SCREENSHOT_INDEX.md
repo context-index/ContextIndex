@@ -933,12 +933,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `interface/topbar` | all | outdated | changed: code, style, text, capture |
 | `interface/user-menu` | all | outdated | changed: code, style, text, capture |
 | `license/page` | all | missing | not generated yet |
-| `logs/delete-dialog` | all | outdated | changed: code, style, text |
-| `logs/email-dialog` | all | outdated | changed: code, style, text |
+| `logs/delete-dialog` | all | outdated | changed: code, style, text, capture |
+| `logs/email-dialog` | all | outdated | changed: code, style, text, capture |
 | `logs/entry` | all | outdated | changed: code, style, text |
-| `logs/filters` | all | outdated | changed: code, style, text |
-| `logs/page` | all | outdated | changed: code, style, text |
-| `logs/security` | all | outdated | changed: code, style, text |
+| `logs/filters` | all | outdated | changed: code, style, text, capture |
+| `logs/page` | all | outdated | changed: code, style, text, capture |
+| `logs/security` | all | outdated | changed: code, style, text, capture |
 | `mcp-analytics/breakdowns` | all | outdated | changed: code, style, text, capture |
 | `mcp-analytics/filters` | all | outdated | changed: code, style, text, capture |
 | `mcp-analytics/page` | all | outdated | changed: code, style, text, capture |
@@ -960,7 +960,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `notifications/channel-rules` | all | outdated | changed: code, style, text |
 | `notifications/delivery` | all | outdated | changed: code, style, text |
 | `notifications/email` | all | outdated | changed: code, style, text |
-| `notifications/email-layout` | all | outdated | changed: code |
+| `notifications/email-layout` | all | outdated | changed: code, capture |
 | `notifications/log` | all | outdated | changed: code, style, text |
 | `notifications/page` | all | outdated | changed: code, style, text |
 | `notifications/telegram` | all | outdated | changed: code, style, text |
@@ -973,11 +973,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `oauth-clients/form` | all | outdated | changed: code, style, text, capture |
 | `oauth-clients/list` | all | outdated | changed: code, style, text, capture |
 | `oauth-clients/page` | all | outdated | changed: code, style, text, capture |
-| `observability/export` | all | outdated | changed: code, style, text |
-| `observability/log-store` | all | outdated | changed: code, style, text |
-| `observability/metrics` | all | outdated | changed: code, style, text |
-| `observability/page` | all | outdated | changed: code, style, text |
-| `observability/status-failing` | all | outdated | changed: code, style, text |
+| `observability/export` | all | outdated | changed: code, style, text, capture |
+| `observability/log-store` | all | outdated | changed: code, style, text, capture |
+| `observability/metrics` | all | outdated | changed: code, style, text, capture |
+| `observability/page` | all | outdated | changed: code, style, text, capture |
+| `observability/status-failing` | all | outdated | changed: code, style, text, capture |
 | `operations/health` | all | outdated | changed: code, style, text, capture |
 | `operations/kpis` | all | outdated | changed: code, style, text, capture |
 | `operations/page` | all | outdated | changed: code, style, text, capture |
@@ -989,7 +989,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/cloud-free-license` | all | missing | not generated yet |
 | `plugins/cloud-trial` | all | missing | not generated yet |
 | `plugins/install-unavailable` | all | outdated | changed: code, style, text, capture |
-| `plugins/languages` | all | outdated | changed: code, style, text |
+| `plugins/languages` | all | outdated | changed: code, style, text, capture |
 | `plugins/loading` | all | outdated | changed: code, style, text, capture |
 | `plugins/page` | all | outdated | changed: code, style, text, capture |
 | `plugins/publisher-dialog` | all | outdated | changed: code, text, capture |
@@ -1085,10 +1085,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `updates/page` | all | outdated | changed: code, style, text, capture |
 | `updates/security-release` | all | outdated | changed: code, style, text, capture |
 | `updates/settings` | all | outdated | changed: code, style, text, capture |
-| `usage-statistics/feature-usage` | all | outdated | changed: code, style, text |
+| `usage-statistics/feature-usage` | all | outdated | changed: code, style, text, capture |
 | `usage-statistics/page` | all | outdated | changed: code, style, text, capture |
-| `usage-statistics/settings` | all | outdated | changed: code, text, capture |
-| `usage-statistics/status` | all | outdated | changed: code, text, capture |
+| `usage-statistics/settings` | all | outdated | changed: code, style, text, capture |
+| `usage-statistics/status` | all | outdated | changed: code, style, text, capture |
 | `users/accounts` | all | outdated | changed: code |
 | `users/edit-user` | all | outdated | changed: code, style, text |
 | `users/new-user` | all | outdated | changed: code, style, text |
