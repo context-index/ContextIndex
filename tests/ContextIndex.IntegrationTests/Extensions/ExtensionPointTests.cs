@@ -297,6 +297,52 @@ public sealed class ExtensionPointTests
         }
     }
 
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task After_the_start_every_project_of_a_selected_vector_search_backend_is_prepared_once(TestDatabase database)
+    {
+        var (env, resolver) = await CreateAsync(database: database);
+        await using (env)
+        {
+            // Indexed while no server ran (here: before the backend is selected, so no indexing run prepared it).
+            await CreateIndexedAsync(env, "alpha", ("guide/shipping.md", "# Shipping\n\nParcels are shipped by the warehouse.\n"));
+            await CreateIndexedAsync(env, "beta", ("notes/billing.md", "# Billing\n\nInvoices are sent monthly.\n"));
+            var backend = new TestVectorBackend();
+            resolver.Add(PluginExtensionPoints.VectorSearch, backend, "alpha");
+            Assert.False(backend.Prepared.Task.IsCompleted);
+
+            var lifetime = new StartedLifetime();
+            var service = new VectorSearchStartupService(env.Services.GetRequiredService<VectorSearchDispatcher>(), lifetime,
+                NullLogger<VectorSearchStartupService>.Instance) { Delay = TimeSpan.Zero };
+            await service.StartAsync(Ct);
+            try
+            {
+                // Only alpha has a backend: one project is prepared, in the background.
+                Assert.Equal(1, await service.Completion.WaitAsync(TimeSpan.FromSeconds(30), Ct));
+                await backend.Prepared.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+                Assert.Equal(VectorBackendReadiness.Ready, backend.GetReadiness(new VectorSearchTarget("alpha",
+                    await env.WithScopeAsync(async sp => (await sp.GetRequiredService<IEmbeddingService>().GetProviderForProjectAsync("alpha", Ct))!.ModelKey))));
+            }
+            finally
+            {
+                await service.StopAsync(Ct);
+            }
+            // Without a selected backend nothing is prepared.
+            resolver.Clear(PluginExtensionPoints.VectorSearch);
+            Assert.Equal(0, await env.Services.GetRequiredService<VectorSearchDispatcher>().PrepareAtStartupAsync(Ct));
+        }
+    }
+
+    /// <summary>A host lifetime whose start has happened.</summary>
+    private sealed class StartedLifetime : Microsoft.Extensions.Hosting.IHostApplicationLifetime
+    {
+        public CancellationToken ApplicationStarted { get; } = new(canceled: true);
+        public CancellationToken ApplicationStopping => CancellationToken.None;
+        public CancellationToken ApplicationStopped => CancellationToken.None;
+        public void StopApplication() { }
+    }
+
     [Fact]
     public async Task A_schedule_policy_defers_a_run_once_with_an_audit_entry_and_caps_the_cpu_budget_while_it_runs()
     {

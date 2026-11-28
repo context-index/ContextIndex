@@ -150,6 +150,14 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail("cloud-commerce", ex); }
             shots.Save();
         }
+        // The offer of the paid Qdrant plugin (DocsPartC.QdrantOffer.cs; CONTEXTINDEX_DOCS_AREAS=qdrant-offer runs only this host).
+        if (Area("qdrant-offer") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var offerVariants
+            && (offerVariants is null || offerVariants.Contains("qdrant-offer", StringComparison.Ordinal)))
+        {
+            try { await CaptureQdrantOfferAsync(browser); }
+            catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail("qdrant-offer", ex); }
+            shots.Save();
+        }
         if (failures.Count > 0)
         {
             log($"  {failures.Count} capture(s) failed:");

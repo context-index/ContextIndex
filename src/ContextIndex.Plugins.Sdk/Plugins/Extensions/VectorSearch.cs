@@ -14,7 +14,9 @@ public interface IVectorSearchBackend : IPluginExtension
 
     /// <summary>
     /// Builds or refreshes the backend's index of a project's vectors. Called in the background when the backend is selected, after indexing
-    /// runs of the project and when vectors were removed.
+    /// runs of the project, when vectors were removed, and once for every project of a selected backend after the web host has started (so a
+    /// project indexed by another process, such as the CLI, while the server was down is synchronized). Must be cheap for an index that is
+    /// already current.
     /// </summary>
     Task PrepareAsync(VectorSearchTarget target, IVectorSource vectors, CancellationToken cancellationToken);
 

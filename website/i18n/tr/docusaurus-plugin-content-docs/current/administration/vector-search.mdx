@@ -1,0 +1,23 @@
+---
+title: "Vektör arama"
+description: "ContextIndex'in vektörleri nasıl aradığı (SQLite ve pgvector ile yerleşik) ve altyapının proje başına nasıl seçileceği."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Anlamsal ve karma aramalar sorgunun vektörünü projelerin saklanan vektörleriyle karşılaştırır. ContextIndex'in her depolamasında yerleşik bir vektör arama vardır: **SQLite** kesin arar (bellekteki bir int8 kopya adayları seçer, float32 onları yeniden sıralar), **PostgreSQL** **pgvector** kullanır (5.000 vektörün altında kesin, üstünde HNSW). Bunun yerine bir eklenti vektör kısmını yanıtlayabilir (`vector-search` uzantı noktası), tüm projeler için veya proje başına; eklentinin yanıt veremediği her durumda yerleşik arama yanıt verir ve ContextIndex her vektörü saklamaya devam eder.
+
+## Altyapıyı seçme {#choosing}
+
+**Yönetim → Eklentiler → Uzantı noktaları → Vektör arama** tüm projelerin altyapısını, **Vektör uzayları → Bu proje için vektör arama** tek bir projeninkini seçer (`contextindex extensions select vector-search <key>|builtin [--project <id>]`). Her değişiklik denetim kaydına yazılır (`extension-point.selection-changed`). Bir dizinleme çalıştırmasından sonra, bir altyapı seçildiğinde ve sunucu başladıktan kısa süre sonra bir kez ContextIndex altyapıdan projelerin dizinini güncellemesini ister (sunucu durmuşken CLI'nin dizinlediği bir proje o zaman eşitlenir).
+
+## Kullanım istatistikleri {#usage-statistics}
+
+Anonim kullanım istatistikleri açıkken: `vector-search.backend.plugin`, `vector-search.backend.not-ready`, `vector-search.backend.startup-prepare`, uzantı noktasının anahtarları (`extension-point.vector-search.core|plugin`, `extension-point.selected.vector-search`, `extension-point.fallback.vector-search`).
+
+## İlgili sayfalar {#related-pages}
+
+- [Eklentiler: uzantı noktaları](./plugins.mdx#extension-points)
+- [Veritabanı](./database.mdx)

@@ -1,0 +1,23 @@
+---
+title: "Vector search"
+description: "How ContextIndex searches vectors (built-in SQLite and pgvector) and how to choose a backend per project."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Semantic and hybrid searches compare the query's vector with the stored vectors of the projects. Every storage of ContextIndex has a built-in vector search: **SQLite** searches exactly (an int8 copy in memory picks the candidates, float32 re-ranks them), **PostgreSQL** uses **pgvector** (exact below 5,000 vectors, HNSW above). A plugin can answer the vector part instead (extension point `vector-search`), for all projects or per project; the built-in search answers whenever the plugin cannot, and ContextIndex keeps storing every vector.
+
+## Choosing the backend {#choosing}
+
+**Administration → Plugins → Extension points → Vector search** chooses the backend of all projects, **Vector spaces → Vector search for this project** the one of a single project (`contextindex extensions select vector-search <key>|builtin [--project <id>]`). Every change is audited (`extension-point.selection-changed`). After an indexing run, when a backend is selected, and once shortly after the server's start, ContextIndex asks the backend to update its index of the projects (a project the CLI indexed while the server was stopped is synchronized then).
+
+## Usage statistics {#usage-statistics}
+
+When anonymous usage statistics are on: `vector-search.backend.plugin`, `vector-search.backend.not-ready`, `vector-search.backend.startup-prepare`, the extension point's keys (`extension-point.vector-search.core|plugin`, `extension-point.selected.vector-search`, `extension-point.fallback.vector-search`).
+
+## Related pages {#related-pages}
+
+- [Plugins: extension points](./plugins.mdx#extension-points)
+- [Database](./database.mdx)
