@@ -1,6 +1,6 @@
 ---
 title: "Anonyme Nutzungsstatistik"
-description: "Was die anonyme Nutzungsstatistik enthält und nie enthält, jeder Zähler und Schlüssel der Funktionsnutzung, die genaue Berichtsvorschau, die beiden Schalter, der Status, Jetzt senden und Lokale Statistik löschen, wie die Daten geschützt werden und die Konfiguration."
+description: "Was die anonyme Nutzungsstatistik enthält und nie enthält, jeder Zähler und Schlüssel der Funktionsnutzung, die genaue Berichtsvorschau, die zuletzt gesendeten Berichte mit der Antwort des Empfängers, die beiden Schalter, der Status, Jetzt senden und Lokale Statistik löschen, wie die Daten geschützt werden und die Konfiguration."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -29,6 +29,9 @@ vor dem Versand **genau** sehen, was gesendet würde, und die Erfassung jederzei
    Schalter. Siehe [Die Schalter](#the-switches).
 3. <span class="ci-ui">Status</span>: der Empfänger, die gespeicherten Stunden, die Integritätsprüfung und der letzte Versand. Siehe [Status](#status).
 4. <span class="ci-ui">Nächster Bericht (Vorschau)</span>: das tatsächliche JSON des nächsten Berichts. Siehe [Die Vorschau](#the-preview).
+
+Zwischen dem Status und der Vorschau zeigt <span class="ci-ui">Zuletzt gesendeter Bericht</span>, was beim letzten Mal wirklich gesendet
+wurde und was der Empfänger geantwortet hat. Siehe [Zuletzt gesendeter Bericht](#last-sent-report).
 
 Die Seite trägt den Titel <span class="ci-ui">Anonyme Nutzungsstatistik</span>: <span class="ci-ui">Anonyme Zählungen, die helfen,
 ContextIndex zu verbessern. Du siehst genau, was gesendet wird, und kannst es jederzeit ausschalten.</span>
@@ -349,7 +352,7 @@ Schema 1, verwirft die Funktionszählungen dieses Zeitraums und sendet 7 Tage la
    Resultat an (Screenreader melden <span class="ci-ui">Versand abgeschlossen.</span>). <span class="ci-ui">Lokale Statistik löschen</span> fragt <span class="ci-ui">Alle auf diesem Server gespeicherten
    Nutzungsstatistiken löschen? Bereits gesendete Berichte bleiben beim Empfänger.</span> und bestätigt mit
    <span class="ci-ui">Die lokale Nutzungsstatistik wurde gelöscht.</span> (im Audit-Protokoll als `usage-statistics.deleted` erfasst); eine neue Kette beginnt und die
-   Funktionszählungen werden ebenfalls gelöscht.
+   Funktionszählungen und der [Verlauf der letzten Sendungen](#last-sent-report) werden ebenfalls gelöscht.
 5. Warum <span class="ci-ui">Jetzt senden</span> deaktiviert ist: <span class="ci-ui">Schalte die Nutzungsstatistik ein, um zu senden.</span> oder
    <span class="ci-ui">„Jetzt senden“ braucht einen Empfänger (ContextIndex:UsageStatistics:Endpoint).</span>
 
@@ -371,6 +374,53 @@ Die Ergebnisse eines Versands:
 aus den gespeicherten Stunden und den aktuellen Funktionszählungen genau wie ein echter Bericht erstellt (mit der `batchId` eines Berichts, der auf
 einen erneuten Versuch wartet, andernfalls `null`). <span class="ci-ui">Vorschau aktualisieren</span> erstellt sie erneut. Lies sie, bevor du entscheidest: Was du siehst, ist alles,
 was gesendet wird.
+
+## Zuletzt gesendeter Bericht {#last-sent-report}
+
+Die Vorschau zeigt, was gesendet *wird*. <span class="ci-ui">Zuletzt gesendeter Bericht</span> zeigt, was gesendet *wurde*: <span class="ci-ui">Der Bericht genau so, wie er gesendet wurde, wann er gesendet wurde und was der Empfänger geantwortet hat. Die letzten 10 Sendungen bleiben nur auf diesem Server; dafür wird nichts zusätzlich gesendet.</span>
+
+<Screenshot
+  name="usage-statistics/last-sent"
+  alt="Zuletzt gesendeter Bericht: die Zeit und die Antwort des Empfängers, die Nutzdaten wie gesendet und die Liste der letzten Sendungen"
+  marks={[
+    {n: 1, region: 'answer'},
+    {n: 2, region: 'payload'},
+    {n: 3, region: 'history'},
+  ]}
+/>
+
+1. <span class="ci-ui">Antwort des Empfängers</span>, mit <span class="ci-ui">Gesendet</span> (die Zeit), <span class="ci-ui">Berichts-ID</span>
+   (die `batchId`), <span class="ci-ui">Inhalt</span> (Stunden, Schema und Grösse) und <span class="ci-ui">Auslöser</span>:
+   <span class="ci-ui">Jetzt senden auf dieser Seite</span>, <span class="ci-ui">Jetzt senden in der API oder CLI</span>,
+   <span class="ci-ui">Versand nach der Wiederverbindung</span> oder <span class="ci-ui">Täglicher Versand</span>. Die Antwort ist ein
+   Badge mit dem HTTP-Status und dem Fehlercode des Empfängers:
+
+   | Antwort | Bedeutung |
+   |---|---|
+   | <span class="ci-ui">Angenommen</span> | Der Empfänger hat den Bericht gespeichert (`HTTP 200`). <span class="ci-ui">Der Empfänger hatte diesen Bericht schon gespeichert; er wurde einmal gezählt.</span>, wenn es die Wiederholung eines Berichts war, dessen Antwort verloren ging. |
+   | <span class="ci-ui">Abgelehnt</span> | <span class="ci-ui">Der Empfänger hat diese Stunden endgültig abgelehnt; sie werden nicht noch einmal gesendet.</span> (zum Beispiel `HTTP 400 · invalid-schema` oder `HTTP 422 · implausible`). |
+   | <span class="ci-ui">Signatur abgelehnt</span> | `HTTP 401`: Der Empfänger kennt die Installation nicht mehr; ContextIndex registriert sich neu. |
+   | <span class="ci-ui">Berichts-ID vergeben</span> | `HTTP 409`: Der Empfänger hat einen anderen Bericht mit dieser ID. |
+   | <span class="ci-ui">Nicht gespeichert</span> | Ein Serverfehler, eine Ratenbegrenzung oder <span class="ci-ui">Keine Antwort (Netzwerkfehler oder Zeitüberschreitung)</span>. <span class="ci-ui">Die Stunden bleiben gespeichert und werden später noch einmal gesendet.</span> |
+
+2. <span class="ci-ui">Nutzdaten wie gesendet</span>: der Request-Body genau so, wie er übertragen wurde. <span class="ci-ui">Zum Lesen eingerückt angezeigt; gesendet wurde kompaktes JSON von …</span> Die HTTP-API liefert den Body Byte für Byte.
+3. <span class="ci-ui">Letzte Sendungen (höchstens 10)</span>, neueste zuerst, mit der Zeit, der Antwort, den Stunden und der Grösse.
+   <span class="ci-ui">Anzeigen</span> öffnet diesen Bericht oben. Nimmt ein Empfänger noch keine Funktionsnutzung an, zeigt die Liste
+   zwei Sendungen desselben Berichts: zuerst <span class="ci-ui">Abgelehnt</span> mit `invalid-schema`, dann dieselben Stunden ohne
+   Funktionsnutzung, angenommen.
+
+Der Verlauf ist eine Tabelle der Verwaltungsdatenbank (`ci_usage_sent_reports`). Er enthält nur, was schon gesendet wurde, wird selbst nie
+gesendet, ältere Einträge werden nach der zehnten Sendung gelöscht, und <span class="ci-ui">Lokale Statistik löschen</span> löscht ihn.
+Das Lesen wird nicht im Audit-Protokoll erfasst (es ändert nichts). Dieselben Daten gibt es in der HTTP-API und in der CLI:
+
+| Zweck | HTTP-API | CLI |
+|---|---|---|
+| Die letzten Sendungen (ohne die Nutzdaten) | `GET /api/v1/admin/usage-statistics/sent` | `contextindex usage-statistics sent` |
+| Der letzte Bericht mit seinen genauen Nutzdaten | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
+| Ein Bericht aus dem Verlauf | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
+
+Vor der ersten Sendung zeigt der Abschnitt <span class="ci-ui">Es wurde noch kein Bericht gesendet.</span>, und die API antwortet mit
+`404` und dem Code `usage-statistics-not-sent`.
 
 ## So funktioniert es {#how-it-works}
 
@@ -415,7 +465,7 @@ Ob Statistik und Funktionsnutzung erfasst werden, legt der Administrator auf die
 Installation nie etwas sendet, setze `ContextIndex__UsageStatistics__Endpoint=off`.
 
 Dieselben Funktionen stehen Administratoren in der HTTP-API zur Verfügung (Browsersitzung, jede Änderung im Audit-Protokoll erfasst):
-`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` mit
+`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `GET …/sent`, `GET …/sent/last`, `GET …/sent/{id}`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` mit
 `usage-statistics-disabled` oder `usage-statistics-no-endpoint`) und `DELETE …/data`. Siehe die
 [API-Referenz](../http-api/reference/administration).
 

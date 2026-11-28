@@ -16,7 +16,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126221626_LargeFileLimits";
+    public override string LastMigrationId => "20261127234322_UsageSentReportHistory";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1148,6 +1148,60 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("SentAt", "Sequence");
 
                 b.ToTable("ci_usage_buckets");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.UsageSentReport", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("BatchId")
+                    .IsRequired()
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Buckets")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Channel")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("Duplicate")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Outcome")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("PayloadBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Schema")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("SentAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("StatusCode")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SentAt");
+
+                b.ToTable("ci_usage_sent_reports");
             });
 
         modelBuilder.Entity("ContextIndex.Modules.Chat.Conversations.ChatConversation", b =>

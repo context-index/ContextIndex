@@ -403,5 +403,19 @@ public sealed partial class DocsPartC
             { "actions", ".ci-cluster" },
             { "hint", "[data-testid=usage-send-now-hint]" },
         });
+        // "Last sent report": the newest send with its answer and exact payload, and the history of the last sends (seeded in
+        // SeedSentUsageReportsAsync).
+        const string lastSent = "[data-testid=usage-last-sent]";
+        if (await page.Locator("[data-testid=usage-last-sent-payload]").CountAsync() == 0)
+        {
+            log("    usage statistics: no sent report in the history; usage-statistics/last-sent skipped");
+            return;
+        }
+        await DetailAsync(page, variant, "usage-statistics/last-sent", lastSent, new Regions
+        {
+            { "answer", "div:has(> dd[data-testid=usage-last-sent-answer])" },
+            { "payload", "[data-testid=usage-last-sent-payload]" },
+            { "history", "[data-testid=usage-sent-history]" },
+        });
     }
 }

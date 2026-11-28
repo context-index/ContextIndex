@@ -1,6 +1,6 @@
 ---
 title: "إحصاءات استخدام مجهولة الهوية"
-description: "ما تتضمنه إحصاءات الاستخدام المجهولة وما لا تتضمنه أبدًا، وكل عدّاد ومفتاح لاستخدام الميزات، والمعاينة الدقيقة للتقرير، ومفتاحا التبديل، والحالة، وإرسال الآن وحذف الإحصاءات المحلية، وكيفية حماية البيانات، والإعدادات."
+description: "ما تتضمنه إحصاءات الاستخدام المجهولة وما لا تتضمنه أبدًا، وكل عدّاد ومفتاح لاستخدام الميزات، والمعاينة الدقيقة للتقرير، وآخر التقارير المُرسَلة مع إجابة المستقبِل، ومفتاحا التبديل، والحالة، وإرسال الآن وحذف الإحصاءات المحلية، وكيفية حماية البيانات، والإعدادات."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -26,6 +26,9 @@ import Screenshot from '@site/src/components/Screenshot';
    التبديل. انظر [مفتاحا التبديل](#the-switches).
 3. <span class="ci-ui">الحالة</span>: المستقبِل، والساعات المخزَّنة، وفحص السلامة، وآخر إرسال. انظر [الحالة](#status).
 4. <span class="ci-ui">التقرير التالي (معاينة)</span>: محتوى JSON الفعلي للتقرير التالي. انظر [المعاينة](#the-preview).
+
+وبين الحالة والمعاينة يعرض قسم <span class="ci-ui">آخر تقرير أُرسِل</span> ما أُرسِل فعلًا في المرة الأخيرة، وبماذا أجاب المستقبِل.
+انظر [آخر تقرير أُرسِل](#last-sent-report).
 
 عنوان الصفحة هو <span class="ci-ui">إحصاءات استخدام مجهولة الهوية</span>: <span class="ci-ui">إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex. يمكنك رؤية ما يُرسَل بالضبط وإيقافه في أي وقت.</span>
 
@@ -302,7 +305,7 @@ import Screenshot from '@site/src/components/Screenshot';
 4. يرسل <span class="ci-ui">إرسال الآن</span> جميع الساعات المنتظرة فورًا (ويُسجَّل في التدقيق باسم `usage-statistics.sent`)؛ ثم تعرض *النتيجة*
    ما حدث (وتعلن قارئات الشاشة <span class="ci-ui">اكتمل الإرسال.</span>). يعرض <span class="ci-ui">حذف الإحصاءات المحلية</span> السؤال <span class="ci-ui">هل تريد حذف كل إحصاءات الاستخدام المخزَّنة على هذا الخادم؟ تبقى التقارير المرسَلة سابقًا لدى المستقبِل.</span> ويؤكّد بالرسالة
    <span class="ci-ui">حُذفت إحصاءات الاستخدام المحلية.</span> (ويُسجَّل في التدقيق باسم `usage-statistics.deleted`)؛ وتبدأ سلسلة جديدة وتُحذف
-   أعداد استخدام الميزات أيضًا.
+   أعداد استخدام الميزات و[سجل آخر عمليات الإرسال](#last-sent-report) أيضًا.
 5. سبب تعطيل <span class="ci-ui">إرسال الآن</span>: <span class="ci-ui">فعّل إحصاءات الاستخدام لتتمكن من الإرسال.</span> أو
    <span class="ci-ui">يتطلب «إرسال الآن» مستقبِلًا (ContextIndex:UsageStatistics:Endpoint).</span>
 
@@ -324,6 +327,53 @@ import Screenshot from '@site/src/components/Screenshot';
 من الساعات المخزَّنة وأعداد استخدام الميزات الحالية بالطريقة نفسها تمامًا التي يُنشَأ بها التقرير الفعلي (مع قيمة `batchId` لتقرير ينتظر
 إعادة المحاولة، وإلا فتكون `null`). يعيد <span class="ci-ui">تحديث المعاينة</span> إنشاءها. اقرأها قبل أن تقرّر: ما تراه هو كل ما
 يُرسَل.
+
+## آخر تقرير أُرسِل {#last-sent-report}
+
+تعرض المعاينة ما *سيُرسَل*، أما <span class="ci-ui">آخر تقرير أُرسِل</span> فيعرض ما *أُرسِل*: <span class="ci-ui">التقرير كما أُرسِل تمامًا، ووقت إرساله، وما أجاب به المستقبِل. تُحفَظ آخر 10 عمليات إرسال على هذا الخادم فقط، ولا يُرسَل أي شيء إضافي.</span>
+
+<Screenshot
+  name="usage-statistics/last-sent"
+  alt="آخر تقرير أُرسِل: وقت الإرسال وإجابة المستقبِل، والمحتوى كما أُرسِل، وقائمة آخر عمليات الإرسال"
+  marks={[
+    {n: 1, region: 'answer'},
+    {n: 2, region: 'payload'},
+    {n: 3, region: 'history'},
+  ]}
+/>
+
+1. <span class="ci-ui">إجابة المستقبِل</span>، ومعها <span class="ci-ui">وقت الإرسال</span>، و<span class="ci-ui">معرّف التقرير</span>
+   (قيمة `batchId`)، و<span class="ci-ui">المحتوى</span> (عدد الساعات والمخطط والحجم)، و<span class="ci-ui">مصدر الإرسال</span>:
+   <span class="ci-ui">زر «إرسال الآن» في هذه الصفحة</span>، أو <span class="ci-ui">«إرسال الآن» عبر واجهة API أو سطر الأوامر</span>،
+   أو <span class="ci-ui">الإرسال بعد استعادة الاتصال</span>، أو <span class="ci-ui">الإرسال اليومي</span>. وتظهر الإجابة شارةً
+   مع رمز حالة HTTP ورمز الخطأ الذي أعاده المستقبِل:
+
+   | الإجابة | المعنى |
+   |---|---|
+   | <span class="ci-ui">مقبول</span> | خزّن المستقبِل التقرير (`HTTP 200`). وتظهر العبارة <span class="ci-ui">كان المستقبِل قد خزّن هذا التقرير من قبل، فاحتُسِب مرة واحدة.</span> حين يكون الإرسال تكرارًا لتقرير ضاعت إجابته. |
+   | <span class="ci-ui">مرفوض</span> | <span class="ci-ui">رفض المستقبِل هذه الساعات نهائيًا، فلن تُرسَل مرة أخرى.</span> (مثل `HTTP 400 · invalid-schema` أو `HTTP 422 · implausible`). |
+   | <span class="ci-ui">رُفِض التوقيع</span> | `HTTP 401`: لم يعد المستقبِل يعرف هذا التثبيت، فيعيد ContextIndex التسجيل. |
+   | <span class="ci-ui">معرّف التقرير مستخدَم</span> | `HTTP 409`: لدى المستقبِل تقرير آخر يحمل المعرّف نفسه. |
+   | <span class="ci-ui">لم يُخزَّن</span> | خطأ في الخادم، أو تجاوز لحد معدل الطلبات، أو <span class="ci-ui">لا إجابة (خطأ في الشبكة أو انتهاء المهلة)</span>. <span class="ci-ui">تبقى الساعات مخزَّنة وتُرسَل مرة أخرى لاحقًا.</span> |
+
+2. <span class="ci-ui">المحتوى كما أُرسِل</span>: نص الطلب كما نُقِل تمامًا. <span class="ci-ui">يُعرَض بمسافات بادئة لتسهيل القراءة، وقد أُرسِل بصيغة JSON مضغوطة حجمها …</span> وتُعيد واجهة HTTP API النص نفسه بايتًا بايتًا.
+3. <span class="ci-ui">آخر عمليات الإرسال (10 كحد أقصى)</span>، الأحدث أولًا، مع الوقت والإجابة وعدد الساعات والحجم.
+   ويفتح زر <span class="ci-ui">عرض</span> ذلك التقرير في الأعلى. وإذا كان المستقبِل لا يقبل بيانات استخدام الميزات بعد، تظهر عمليتا
+   إرسال للتقرير نفسه: الأولى <span class="ci-ui">مرفوض</span> مع `invalid-schema`، ثم الساعات نفسها دون بيانات استخدام الميزات، وقد
+   قُبِلت.
+
+السجل جدول في قاعدة بيانات الإدارة (`ci_usage_sent_reports`). لا يحتوي إلا على ما أُرسِل من قبل، ولا يُرسَل هو نفسه أبدًا، وتُحذف
+الإدخالات الأقدم بعد عملية الإرسال العاشرة، ويحذفه <span class="ci-ui">حذف الإحصاءات المحلية</span>. ولا تُسجَّل قراءته في التدقيق
+(لأنها لا تغيّر شيئًا). وتتوفر البيانات نفسها في واجهة HTTP API وفي سطر الأوامر:
+
+| الغرض | واجهة HTTP API | سطر الأوامر |
+|---|---|---|
+| آخر عمليات الإرسال (دون المحتوى) | `GET /api/v1/admin/usage-statistics/sent` | `contextindex usage-statistics sent` |
+| آخر تقرير مع محتواه الدقيق | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
+| تقرير واحد من السجل | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
+
+وقبل أول عملية إرسال يعرض القسم <span class="ci-ui">لم يُرسَل أي تقرير بعد.</span>، وتجيب الواجهة بالرمز `404` مع الرمز
+`usage-statistics-not-sent`.
 
 ## آلية العمل {#how-it-works}
 
@@ -368,7 +418,7 @@ import Screenshot from '@site/src/components/Screenshot';
 أي شيء مطلقًا، اضبط `ContextIndex__UsageStatistics__Endpoint=off`.
 
 تتوفر الوظائف نفسها في HTTP API للمسؤولين (بجلسة متصفح، مع تسجيل كل تغيير في التدقيق):
-`GET /api/v1/admin/usage-statistics`، و`GET …/preview`، و`PUT …/enabled`، و`PUT …/feature-usage`، و`POST …/send` (بالرمز `409` مع
+`GET /api/v1/admin/usage-statistics`، و`GET …/preview`، و`GET …/sent`، و`GET …/sent/last`، و`GET …/sent/{id}`، و`PUT …/enabled`، و`PUT …/feature-usage`، و`POST …/send` (بالرمز `409` مع
 `usage-statistics-disabled` أو `usage-statistics-no-endpoint`) و`DELETE …/data`. راجع
 [مرجع API](../http-api/reference/administration).
 

@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -31,7 +32,8 @@ namespace ContextIndex.Showcase.Docs;
 // - the log store of the copied installation (indexing, chats, the sign-ins and the failed sign-in of the administration seed), plus one
 //   example error with a real exception (a refused connection to 127.0.0.1:4999), logged through the app's own logging inside a trace
 //   with two information entries, so the entry drawer shows an exception and "Show related entries";
-// - usage statistics with feature usage on (no receiver is configured in a development build: nothing is sent);
+// - usage statistics with feature usage on (no receiver is configured in a development build: nothing is sent), and a history of three
+//   sent reports for "Last sent report" (real report bodies of this installation, staged answers);
 // - the e-mail layout: a fresh host whose e-mail channel points at LocalMailbox (in memory, nothing leaves the machine); the real alert
 //   "Embedding model … unavailable" (warning) is raised and delivered by e-mail to one administrator per language of the run; the received
 //   HTML is shown in the browser as the recipient sees it.
@@ -68,6 +70,48 @@ public sealed partial class DocsPartC
             var status = await usage.GetStatusAsync(CancellationToken.None);
             if (!status.Enabled) status = await usage.SetEnabledAsync(true, scope.DisplayName, scope.UserId, UsageAuditChannels.Ui, CancellationToken.None);
             if (!status.FeatureUsage) await usage.SetFeatureUsageAsync(true, scope.DisplayName, scope.UserId, UsageAuditChannels.Ui, CancellationToken.None);
+        });
+        await SeedSentUsageReportsAsync();
+    }
+
+    /// <summary>
+    /// "Last sent report": a development build has no receiver, so the history of the last sends is written directly: three reports built
+    /// by the product's own report code (the real preview with a report id), the newest accepted, one earlier send without an answer and
+    /// one accepted the day before. Only the answers are staged; the payloads are real reports of this installation.
+    /// </summary>
+    private async Task SeedSentUsageReportsAsync()
+    {
+        await host.WithScopeAsync(async sp =>
+        {
+            var usage = sp.GetRequiredService<UsageStatisticsService>();
+            var db = sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>();
+            if (await db.UsageSentReports.AnyAsync()) return;
+            var preview = await usage.PreviewAsync(CancellationToken.None);
+            var now = DateTimeOffset.UtcNow;
+            (TimeSpan Ago, string Outcome, int Status, string? Code, string Channel)[] sends =
+            [
+                (TimeSpan.FromHours(26), UsageSentReportOutcomes.Accepted, 200, null, UsageAuditChannels.System),
+                (TimeSpan.FromHours(2), UsageSentReportOutcomes.Transient, 0, "network", UsageAuditChannels.System),
+                (TimeSpan.FromMinutes(5), UsageSentReportOutcomes.Accepted, 200, null, UsageAuditChannels.Ui),
+            ];
+            string? retried = null;
+            foreach (var (ago, outcome, status, code, channel) in sends)
+            {
+                // The send after the missing answer repeats the same report id (the receiver counts it once).
+                var batchId = retried ?? Guid.NewGuid().ToString();
+                retried = outcome == UsageSentReportOutcomes.Transient ? batchId : null;
+                var body = UsageReportJson.Serialize(preview with
+                {
+                    BatchId = batchId, CreatedAt = (now - ago).ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
+                });
+                db.UsageSentReports.Add(new UsageSentReport
+                {
+                    SentAt = now - ago, BatchId = batchId, Schema = preview.Schema, Buckets = preview.Buckets.Count,
+                    Payload = System.Text.Encoding.UTF8.GetString(body), PayloadBytes = body.Length, Outcome = outcome, StatusCode = status, Code = code,
+                    Channel = channel,
+                });
+            }
+            await db.SaveChangesAsync();
         });
     }
 

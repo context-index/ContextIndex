@@ -7,7 +7,7 @@
 
 <BrandedPageTitle>@L["UsageStatsTitle"]</BrandedPageTitle>
 
-<div class="ci-page" data-testid="usage-statistics-page">
+<div class="ci-page" data-testid="usage-statistics-page" data-ui-id="admin.usage-statistics">
     <PageHeader Title="@L["UsageStatsTitle"]" Subtitle="@L["UsageStatsSubtitle"]" />
     <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">@announcement</div>
     @if (status is null)
@@ -24,7 +24,8 @@
     else
     {
         <UsageStatisticsPanel Status="status" PreviewJson="@preview" Saving="saving" Sending="sending" Deleting="deleting" LoadingPreview="loadingPreview"
-                              EnabledChanged="SetEnabledAsync" FeatureUsageChanged="SetFeatureUsageAsync" SendNow="SendNowAsync" DeleteData="DeleteAsync" RefreshPreview="RefreshPreviewAsync" />
+                              EnabledChanged="SetEnabledAsync" FeatureUsageChanged="SetFeatureUsageAsync" SendNow="SendNowAsync" DeleteData="DeleteAsync" RefreshPreview="RefreshPreviewAsync"
+                              SentReports="sentReports" SelectedSent="selectedSent" LoadingSentId="loadingSentId" SelectSent="SelectSentAsync" />
     }
 </div>
 
@@ -37,6 +38,10 @@
     private bool deleting;
     private bool loadingPreview;
     private string? announcement;
+    private IReadOnlyList<UsageSentReportSummary>? sentReports;
+    private UsageSentReportDetail? selectedSent;
+    private long? loadingSentId;
+    private bool lastSentCounted;
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
@@ -49,7 +54,38 @@
             status = await Usage.GetStatusAsync(Aborted);
         });
         loadFailed = !ok;
-        if (ok) await RefreshPreviewAsync();
+        if (!ok) return;
+        await LoadSentAsync();
+        await RefreshPreviewAsync();
+    }
+
+    /// <summary>The history of the last sends and the newest one with its payload ("Last sent report").</summary>
+    private async Task LoadSentAsync()
+    {
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            sentReports = await Usage.ListSentReportsAsync(Aborted);
+            selectedSent = sentReports.Count == 0 ? null : await Usage.GetSentReportAsync(sentReports[0].Id, Aborted);
+        });
+        if (selectedSent is not null && !lastSentCounted)
+        {
+            lastSentCounted = true;
+            CountFeature("usage-statistics.last-sent.view");
+        }
+    }
+
+    private async Task SelectSentAsync(long id)
+    {
+        loadingSentId = id;
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            if (await Usage.GetSentReportAsync(id, Aborted) is { } report) selectedSent = report;
+            else sentReports = await Usage.ListSentReportsAsync(Aborted); // pruned meanwhile: show the current history
+        });
+        loadingSentId = null;
+        CountFeature("usage-statistics.sent-report.select");
     }
 
     private async Task RefreshPreviewAsync()
@@ -98,6 +134,7 @@
             announcement = L["UsageStatsSendDone"];
         });
         sending = false;
+        await LoadSentAsync();
         await RefreshPreviewAsync();
     }
 
@@ -112,6 +149,7 @@
             status = await Usage.GetStatusAsync(Aborted);
         }, L["UsageStatsDeleted"]);
         deleting = false;
+        await LoadSentAsync();
         await RefreshPreviewAsync();
     }
 }

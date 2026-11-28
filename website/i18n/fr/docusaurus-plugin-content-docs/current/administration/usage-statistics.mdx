@@ -1,6 +1,6 @@
 ---
 title: "Statistiques d'utilisation anonymes"
-description: "Ce que les statistiques d'utilisation anonymes contiennent et ne contiennent jamais, chaque compteur et clé d'utilisation des fonctionnalités, l'aperçu exact du rapport, les deux interrupteurs, l'état, les actions Envoyer maintenant et Supprimer les statistiques locales, la protection des données et la configuration."
+description: "Ce que les statistiques d'utilisation anonymes contiennent et ne contiennent jamais, chaque compteur et clé d'utilisation des fonctionnalités, l'aperçu exact du rapport, les derniers rapports envoyés avec la réponse du récepteur, les deux interrupteurs, l'état, les actions Envoyer maintenant et Supprimer les statistiques locales, la protection des données et la configuration."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -28,6 +28,9 @@ Ouvrez la page dans la barre latérale sous **Administration → Statistiques d'
    interrupteurs. Voir [Les interrupteurs](#the-switches).
 3. <span class="ci-ui">État</span> : le récepteur, les heures enregistrées, le contrôle d'intégrité et le dernier envoi. Voir [État](#status).
 4. <span class="ci-ui">Prochain rapport (aperçu)</span> : le JSON réel du prochain rapport. Voir [L'aperçu](#the-preview).
+
+Entre l'état et l'aperçu, <span class="ci-ui">Dernier rapport envoyé</span> montre ce qui a réellement été envoyé la dernière fois et ce
+que le récepteur a répondu. Voir [Dernier rapport envoyé](#last-sent-report).
 
 La page s'intitule <span class="ci-ui">Statistiques d'utilisation anonymes</span> : <span class="ci-ui">Des comptages anonymes qui aident à améliorer ContextIndex. Vous voyez exactement ce qui est envoyé et pouvez le désactiver à tout moment.</span>
 
@@ -342,7 +345,7 @@ schéma 1, supprime les comptages des fonctionnalités de cette période et envo
    résultat de l'opération (les lecteurs d'écran annoncent <span class="ci-ui">Envoi terminé.</span>). <span class="ci-ui">Supprimer les statistiques locales</span> demande <span class="ci-ui">Supprimer toutes les statistiques
    d'utilisation enregistrées sur ce serveur ? Les rapports déjà envoyés restent chez le récepteur.</span> et confirme avec
    <span class="ci-ui">Les statistiques d'utilisation locales ont été supprimées.</span> (consigné sous `usage-statistics.deleted`) ; une nouvelle chaîne commence et les
-   comptages des fonctionnalités sont aussi supprimés.
+   comptages des fonctionnalités ainsi que l'[historique des derniers envois](#last-sent-report) sont aussi supprimés.
 5. Pourquoi <span class="ci-ui">Envoyer maintenant</span> est désactivé : <span class="ci-ui">Activez les statistiques d'utilisation pour envoyer.</span> ou
    <span class="ci-ui">« Envoyer maintenant » nécessite un récepteur (ContextIndex:UsageStatistics:Endpoint).</span>
 
@@ -364,6 +367,54 @@ Les résultats d'un envoi :
 construit à partir des heures enregistrées et des comptages actuels des fonctionnalités, exactement comme un rapport réel (avec le `batchId` d'un rapport en attente
 d'une nouvelle tentative, sinon `null`). <span class="ci-ui">Actualiser l'aperçu</span> le reconstruit. Lisez-le avant de décider : ce que vous voyez constitue la totalité de ce
 qui est envoyé.
+
+## Dernier rapport envoyé {#last-sent-report}
+
+L'aperçu montre ce qui *sera* envoyé. <span class="ci-ui">Dernier rapport envoyé</span> montre ce qui *a été* envoyé : <span class="ci-ui">Le rapport exactement tel qu'il a été envoyé, quand il a été envoyé et ce que le récepteur a répondu. Les 10 derniers envois sont conservés sur ce serveur uniquement ; rien de plus n'est envoyé.</span>
+
+<Screenshot
+  name="usage-statistics/last-sent"
+  alt="Dernier rapport envoyé : l'heure et la réponse du récepteur, le contenu tel qu'envoyé et la liste des derniers envois"
+  marks={[
+    {n: 1, region: 'answer'},
+    {n: 2, region: 'payload'},
+    {n: 3, region: 'history'},
+  ]}
+/>
+
+1. <span class="ci-ui">Réponse du récepteur</span>, avec <span class="ci-ui">Envoyé</span> (l'heure), <span class="ci-ui">Identifiant du rapport</span>
+   (le `batchId`), <span class="ci-ui">Contenu</span> (heures, schéma et taille) et <span class="ci-ui">Envoyé par</span> :
+   <span class="ci-ui">Envoyer maintenant sur cette page</span>, <span class="ci-ui">Envoyer maintenant dans l'API ou la CLI</span>,
+   <span class="ci-ui">L'envoi après la reconnexion</span> ou <span class="ci-ui">L'envoi quotidien</span>. La réponse est un badge avec
+   le statut HTTP et le code d'erreur du récepteur :
+
+   | Réponse | Signification |
+   |---|---|
+   | <span class="ci-ui">Accepté</span> | Le récepteur a enregistré le rapport (`HTTP 200`). <span class="ci-ui">Le récepteur avait déjà enregistré ce rapport ; il n'a été compté qu'une fois.</span> lorsqu'il s'agissait de la répétition d'un rapport dont la réponse avait été perdue. |
+   | <span class="ci-ui">Refusé</span> | <span class="ci-ui">Le récepteur a refusé ces heures définitivement ; elles ne sont pas renvoyées.</span> (par exemple `HTTP 400 · invalid-schema` ou `HTTP 422 · implausible`). |
+   | <span class="ci-ui">Signature refusée</span> | `HTTP 401` : le récepteur ne connaît plus l'installation ; ContextIndex s'enregistre à nouveau. |
+   | <span class="ci-ui">Identifiant de rapport déjà utilisé</span> | `HTTP 409` : le récepteur a un autre rapport avec cet identifiant. |
+   | <span class="ci-ui">Non enregistré</span> | Une erreur du serveur, une limite de débit ou <span class="ci-ui">Aucune réponse (erreur réseau ou délai dépassé)</span>. <span class="ci-ui">Les heures restent enregistrées et sont renvoyées plus tard.</span> |
+
+2. <span class="ci-ui">Contenu tel qu'envoyé</span> : le corps de la requête exactement tel qu'il a été transmis. <span class="ci-ui">Affiché indenté pour la lecture ; il a été envoyé en JSON compact de …</span> L'API HTTP renvoie le corps octet par octet.
+3. <span class="ci-ui">Derniers envois (10 au maximum)</span>, du plus récent au plus ancien, avec l'heure, la réponse, les heures et la taille.
+   <span class="ci-ui">Afficher</span> ouvre ce rapport ci-dessus. Un récepteur qui n'accepte pas encore l'utilisation des fonctionnalités
+   montre deux envois du même rapport : d'abord <span class="ci-ui">Refusé</span> avec `invalid-schema`, puis les mêmes heures sans
+   l'utilisation des fonctionnalités, acceptées.
+
+L'historique est une table de la base de données de gestion (`ci_usage_sent_reports`). Il ne contient que ce qui a déjà été envoyé, il
+n'est lui-même jamais envoyé, les entrées les plus anciennes sont supprimées après le dixième envoi, et
+<span class="ci-ui">Supprimer les statistiques locales</span> le supprime. Sa lecture n'est pas consignée dans l'audit (elle ne change
+rien). Les mêmes données sont disponibles dans l'API HTTP et la CLI :
+
+| Objectif | API HTTP | CLI |
+|---|---|---|
+| Les derniers envois (sans le contenu) | `GET /api/v1/admin/usage-statistics/sent` | `contextindex usage-statistics sent` |
+| Le dernier rapport avec son contenu exact | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
+| Un rapport de l'historique | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
+
+Avant le premier envoi, la section affiche <span class="ci-ui">Aucun rapport n'a encore été envoyé.</span> et l'API répond `404` avec le
+code `usage-statistics-not-sent`.
 
 ## Fonctionnement {#how-it-works}
 
@@ -408,7 +459,7 @@ La collecte des statistiques et de l'utilisation des fonctionnalités dépend du
 installation n'envoie jamais rien, définissez `ContextIndex__UsageStatistics__Endpoint=off`.
 
 Les mêmes fonctions sont disponibles dans l'API HTTP pour les administrateurs (session du navigateur, chaque modification étant consignée dans le journal d'audit) :
-`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` avec
+`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `GET …/sent`, `GET …/sent/last`, `GET …/sent/{id}`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` avec
 `usage-statistics-disabled` ou `usage-statistics-no-endpoint`) et `DELETE …/data`. Consultez la
 [référence de l'API](../http-api/reference/administration).
 

@@ -141,6 +141,8 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     public static readonly TimeSpan SendInterval = TimeSpan.FromHours(24);
     /// <summary>After a receiver refused schema 2, reports are sent as schema 1 this long before schema 2 is tried again.</summary>
     public static readonly TimeSpan FeatureRetryAfter = TimeSpan.FromDays(7);
+    /// <summary>The number of sent reports kept locally (exact body and answer; "Last sent report" on the page). Older ones are deleted.</summary>
+    public const int SentReportHistory = 10;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly Lazy<IDataProtector> protector = new(() =>
@@ -369,7 +371,10 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     public Task DeleteLocalDataAsync(string actor, string? actorId, CancellationToken cancellationToken) =>
         DeleteLocalDataAsync(actor, actorId, UsageAuditChannels.System, cancellationToken);
 
-    /// <summary>"Delete local statistics": removes every stored bucket (sent or not) and the feature usage counts and starts a new chain (audited).</summary>
+    /// <summary>
+    /// "Delete local statistics": removes every stored bucket (sent or not), the feature usage counts and the history of sent reports and starts a
+    /// new chain (audited).
+    /// </summary>
     public async Task DeleteLocalDataAsync(string actor, string? actorId, string channel, CancellationToken cancellationToken)
     {
         await gate.WaitAsync(cancellationToken);
@@ -378,6 +383,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
             var deleted = await db.UsageBuckets.ExecuteDeleteAsync(cancellationToken);
+            var history = await db.UsageSentReports.ExecuteDeleteAsync(cancellationToken);
             var discarded = await DiscardFeaturesAsync(cancellationToken);
             var state = await GetStateAsync(cancellationToken);
             var settings = await GetSettingsAsync(cancellationToken);
@@ -391,7 +397,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
                 FeaturesSince = enabled && settings.FeatureUsage ? now : null, PendingFeaturesBatchId = null, PendingFeatures = null,
             }, actor, cancellationToken);
             await AuditAsync(actor, actorId, "usage-statistics.deleted",
-                Describe(channel, $"{deleted} buckets", $"feature usage counts discarded: {discarded} keys"), true, cancellationToken);
+                Describe(channel, $"{deleted} buckets", $"feature usage counts discarded: {discarded} keys", $"sent reports deleted: {history}"), true, cancellationToken);
         }
         finally
         {
@@ -519,7 +525,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
         try
         {
             await SealCoreAsync(cancellationToken);
-            var (result, details) = await SendCoreAsync(endpoint, cancellationToken);
+            var (result, details) = await SendCoreAsync(endpoint, channel, cancellationToken);
             var ok = result is UsageSendResults.Sent or UsageSendResults.NothingToSend;
             // A background send with nothing to send changed nothing; everything else is recorded.
             if (manual || result != UsageSendResults.NothingToSend)
@@ -560,7 +566,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     }
 
     /// <summary>One send; returns the result and the audit details (batches, buckets, schema, feature counts moved out, fallback).</summary>
-    private async Task<(string Result, string? Details)> SendCoreAsync(Uri endpoint, CancellationToken cancellationToken)
+    private async Task<(string Result, string? Details)> SendCoreAsync(Uri endpoint, string channel, CancellationToken cancellationToken)
     {
         var notes = new List<string>();
         var now = Clock.GetUtcNow();
@@ -615,7 +621,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
                         features = current.PendingFeatures;
                     }
                     var report = await BuildReportAsync(scope.ServiceProvider, rows, batchId, state.InstallationId, true, features, cancellationToken);
-                    var outcome = await receiver.SendAsync(endpoint, state.InstallationId!, secret, UsageReportJson.Serialize(report), cancellationToken);
+                    var outcome = await TransmitAsync(db, endpoint, state.InstallationId!, secret, report, rows.Count, channel, cancellationToken);
                     lastBatch = batchId;
                     DateTimeOffset? refusedUntil = null;
                     if (features is not null && outcome.Outcome == UsageSendOutcome.Rejected)
@@ -623,8 +629,8 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
                         // A receiver that knows only schema 1 refuses schema 2 ("invalid-schema"): the same report goes again as schema 1, the
                         // feature counts of this period are dropped, and schema 2 is tried again after FeatureRetryAfter.
                         logger.LogInformation("The usage statistics receiver refused report {BatchId} with feature usage ({Code}); it is sent without", batchId, outcome.Code);
-                        outcome = await receiver.SendAsync(endpoint, state.InstallationId!, secret,
-                            UsageReportJson.Serialize(report with { Schema = UsageReport.BasicSchema, Features = null }), cancellationToken);
+                        outcome = await TransmitAsync(db, endpoint, state.InstallationId!, secret, report with { Schema = UsageReport.BasicSchema, Features = null },
+                            rows.Count, channel, cancellationToken);
                         refusedUntil = Clock.GetUtcNow() + FeatureRetryAfter;
                         takeFeatures = false;
                     }
@@ -691,6 +697,74 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             LastBatchBuckets = sentBuckets > 0 ? sentBuckets : state.LastBatchBuckets, ConsecutiveFailures = failures, NextAttemptAt = nextAttempt,
         }, "system", cancellationToken);
         return (result, notes.Count == 0 ? null : string.Join("; ", notes));
+    }
+
+    /// <summary>
+    /// Sends one report and records it in the local history of sent reports: the exact body, the time and the receiver's answer (the
+    /// history keeps the last <see cref="SentReportHistory"/>; it never leaves this server).
+    /// </summary>
+    private async Task<UsageSendResult> TransmitAsync(ContextIndexDbContext db, Uri endpoint, string installationId, string secret, UsageReport report, int buckets,
+        string channel, CancellationToken cancellationToken)
+    {
+        var body = UsageReportJson.Serialize(report);
+        var sentAt = Clock.GetUtcNow();
+        var outcome = await receiver.SendAsync(endpoint, installationId, secret, body, cancellationToken);
+        var entry = new UsageSentReport
+        {
+            SentAt = sentAt, BatchId = report.BatchId ?? "", Schema = report.Schema, Buckets = buckets, Payload = System.Text.Encoding.UTF8.GetString(body),
+            PayloadBytes = body.Length, Outcome = UsageSentReportOutcomes.Of(outcome.Outcome), StatusCode = outcome.StatusCode,
+            Code = outcome.Code is { } code ? code[..Math.Min(code.Length, UsageSentReport.CodeLength)] : null, Duplicate = outcome.Duplicate,
+            Channel = SentChannel(channel),
+        };
+        try
+        {
+            db.UsageSentReports.Add(entry);
+            await db.SaveChangesAsync(cancellationToken);
+            var pruned = await db.UsageSentReports.OrderByDescending(r => r.SentAt).ThenByDescending(r => r.Id).Skip(SentReportHistory).Select(r => r.Id)
+                .ToListAsync(cancellationToken);
+            if (pruned.Count > 0) await db.UsageSentReports.Where(r => pruned.Contains(r.Id)).ExecuteDeleteAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            // The history is a convenience: a failure to record it never changes what was sent.
+            logger.LogWarning(ex, "Could not record the sent usage statistics report {BatchId}", report.BatchId);
+        }
+        finally
+        {
+            // Never tracked beyond this call: a failed insert must not be retried by the send's next SaveChanges (the buckets' SentAt).
+            db.Entry(entry).State = EntityState.Detached;
+        }
+        return outcome;
+    }
+
+    /// <summary>The channel of a send as stored in the history: ui, api, setup, system or reconnect (the reconnect reason is dropped).</summary>
+    internal static string SentChannel(string channel)
+    {
+        var colon = channel.IndexOf(':');
+        var name = (colon < 0 ? channel : channel[..colon]).Trim();
+        return name is UsageAuditChannels.Ui or UsageAuditChannels.Api or UsageAuditChannels.Setup or UsageAuditChannels.Reconnect ? name : UsageAuditChannels.System;
+    }
+
+    /// <summary>The last sent reports, newest first (at most <see cref="SentReportHistory"/>; without their payload).</summary>
+    public async Task<IReadOnlyList<UsageSentReportSummary>> ListSentReportsAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var rows = await db.UsageSentReports.AsNoTracking().OrderByDescending(r => r.SentAt).ThenByDescending(r => r.Id).Take(SentReportHistory)
+            .ToListAsync(cancellationToken);
+        return rows.Select(UsageSentReportSummary.From).ToList();
+    }
+
+    /// <summary>One sent report with its exact payload; <paramref name="id"/> null: the last one. Null when there is none.</summary>
+    public async Task<UsageSentReportDetail?> GetSentReportAsync(long? id, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var query = db.UsageSentReports.AsNoTracking();
+        var row = id is { } wanted
+            ? await query.FirstOrDefaultAsync(r => r.Id == wanted, cancellationToken)
+            : await query.OrderByDescending(r => r.SentAt).ThenByDescending(r => r.Id).FirstOrDefaultAsync(cancellationToken);
+        return row is null ? null : UsageSentReportDetail.From(row);
     }
 
     /// <summary>Retry delay after <paramref name="failures"/> failed attempts: 15 min doubling to 12 h, with up to 25 % jitter.</summary>

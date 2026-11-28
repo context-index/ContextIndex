@@ -4939,6 +4939,36 @@
   <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Not sent: the receiver did not accept the signature; ContextIndex registers again</value></data>
   <data name="UsageStatsResultRejected" xml:space="preserve"><value>The receiver rejected a report ({0})</value></data>
   <data name="UsageStatsResultFailed" xml:space="preserve"><value>Not sent ({0}); the hours stay stored and are sent later</value></data>
+  <data name="UsageStatsLastSentTitle" xml:space="preserve"><value>Last sent report</value></data>
+  <data name="UsageStatsLastSentHint" xml:space="preserve"><value>The report exactly as it was sent, when it was sent and what the receiver answered. The last 10 sends are kept on this server only; nothing extra is sent.</value></data>
+  <data name="UsageStatsLastSentNone" xml:space="preserve"><value>No report has been sent yet.</value></data>
+  <data name="UsageStatsSentAt" xml:space="preserve"><value>Sent</value></data>
+  <data name="UsageStatsAnswer" xml:space="preserve"><value>Receiver's answer</value></data>
+  <data name="UsageStatsOutcomeAccepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="UsageStatsOutcomeRejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="UsageStatsOutcomeUnauthorized" xml:space="preserve"><value>Signature refused</value></data>
+  <data name="UsageStatsOutcomeConflict" xml:space="preserve"><value>Report id in use</value></data>
+  <data name="UsageStatsOutcomeNotStored" xml:space="preserve"><value>Not stored</value></data>
+  <data name="UsageStatsHttpStatus" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="UsageStatsNoAnswer" xml:space="preserve"><value>No answer (network error or timeout)</value></data>
+  <data name="UsageStatsOutcomeDuplicateHint" xml:space="preserve"><value>The receiver had already stored this report; it was counted once.</value></data>
+  <data name="UsageStatsOutcomeRejectedHint" xml:space="preserve"><value>The receiver refused these hours for good; they are not sent again.</value></data>
+  <data name="UsageStatsOutcomeRetryHint" xml:space="preserve"><value>The hours stay stored and are sent again later.</value></data>
+  <data name="UsageStatsReportId" xml:space="preserve"><value>Report id</value></data>
+  <data name="UsageStatsReportContent" xml:space="preserve"><value>Content</value></data>
+  <data name="UsageStatsReportContentValue" xml:space="preserve"><value>{0, plural, one {# hour} other {# hours}}, schema {1}, {2}</value></data>
+  <data name="UsageStatsReportHours" xml:space="preserve"><value>Hours</value></data>
+  <data name="UsageStatsSentBy" xml:space="preserve"><value>Sent by</value></data>
+  <data name="UsageStatsSentByUi" xml:space="preserve"><value>Send now on this page</value></data>
+  <data name="UsageStatsSentByApi" xml:space="preserve"><value>Send now in the API or CLI</value></data>
+  <data name="UsageStatsSentByReconnect" xml:space="preserve"><value>The send after reconnecting</value></data>
+  <data name="UsageStatsSentBySystem" xml:space="preserve"><value>The daily send</value></data>
+  <data name="UsageStatsPayloadTitle" xml:space="preserve"><value>Payload as sent</value></data>
+  <data name="UsageStatsPayloadHint" xml:space="preserve"><value>Shown indented for reading; it was sent as compact JSON of {0}.</value></data>
+  <data name="UsageStatsHistoryTitle" xml:space="preserve"><value>Last sends (at most {0})</value></data>
+  <data name="UsageStatsHistoryShow" xml:space="preserve"><value>Show</value></data>
+  <data name="UsageStatsHistoryShowNamed" xml:space="preserve"><value>Show the report sent at {0}</value></data>
+  <data name="UsageStatsHistoryShown" xml:space="preserve"><value>Shown</value></data>
   <data name="UsageStatsSendNow" xml:space="preserve"><value>Send now</value></data>
   <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>Send now needs a receiver (ContextIndex:UsageStatistics:Endpoint).</value></data>
   <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Turn usage statistics on to send.</value></data>
