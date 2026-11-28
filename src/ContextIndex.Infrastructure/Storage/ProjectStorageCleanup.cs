@@ -43,6 +43,8 @@ public sealed record StorageOrphan
     public long? SizeBytes { get; init; }
     /// <summary>When the row was created or the file last written.</summary>
     public DateTimeOffset? CreatedAt { get; init; }
+    /// <summary>A file was still in use when it was removed: it is marked and deleted at the next start of the server (SQLite only).</summary>
+    public bool DeletionPending { get; init; }
 }
 
 /// <summary>Leftovers of project deletions: unfinished deletions and orphaned databases.</summary>
@@ -54,14 +56,28 @@ public sealed record StorageCleanupReport(IReadOnlyList<ProjectDeletionStatus> U
 /// <summary>Removal request: the keys of <see cref="StorageCleanupReport.Orphans"/> (or all of them) and the typed confirmation REMOVE.</summary>
 public sealed record StorageCleanupRequest(IReadOnlyList<string>? Keys, bool All, string? Confirmation);
 
-/// <param name="Outcome">removed or failed.</param>
+/// <summary>Outcomes of <see cref="StorageCleanupOutcome"/>.</summary>
+public static class StorageCleanupOutcomes
+{
+    public const string Removed = "removed";
+    /// <summary>A file is still in use: it is marked and deleted at the next start of the server.</summary>
+    public const string Scheduled = "scheduled";
+    public const string Failed = "failed";
+}
+
+/// <param name="Outcome">removed, scheduled (deleted at the next start: a file is still in use) or failed (<see cref="StorageCleanupOutcomes"/>).</param>
 public sealed record StorageCleanupOutcome(string Key, string Location, string Outcome, string? Error);
 
 public sealed record StorageCleanupResult(IReadOnlyList<StorageCleanupOutcome> Outcomes)
 {
-    public int Removed => Outcomes.Count(o => o.Outcome == "removed");
-    public int Failed => Outcomes.Count(o => o.Outcome == "failed");
+    public int Removed => Outcomes.Count(o => o.Outcome == StorageCleanupOutcomes.Removed);
+    /// <summary>Deleted at the next start of the server (a file was still in use).</summary>
+    public int Scheduled => Outcomes.Count(o => o.Outcome == StorageCleanupOutcomes.Scheduled);
+    public int Failed => Outcomes.Count(o => o.Outcome == StorageCleanupOutcomes.Failed);
 }
+
+/// <summary>What the startup check did with the databases marked for deletion.</summary>
+public sealed record PendingDeletionResult(int Removed, int StillInUse, int Stale);
 
 /// <summary>
 /// Finds and removes what interrupted project deletions of earlier versions left behind: rows of <c>ci_project_databases</c> without a project,
@@ -82,8 +98,16 @@ public sealed class ProjectStorageCleanupService(
     Core.Usage.FeatureUsageCounters? usage = null)
 {
     public const string Confirmation = "REMOVE";
+    /// <summary>Audit action: a database file still in use was marked for deletion at the next start.</summary>
+    public const string DeletionScheduledAction = "project.storage.deletion-scheduled";
+    /// <summary>Audit action: the startup check deleted (or could not yet delete) a database marked for deletion.</summary>
+    public const string PendingDeletionAction = "project.storage.pending-deletion-completed";
+    /// <summary>Feature usage key (category feature): a file was marked for deletion at the next start.</summary>
+    public const string ScheduledUsageKey = "storage-cleanup.scheduled";
+    /// <summary>Feature usage key (category feature): the startup check deleted a database marked for deletion.</summary>
+    public const string PendingRemovedUsageKey = "storage-cleanup.pending-removed";
     private const int ExtraGenerations = 64;
-    private static readonly string[] SqliteCompanions = ["-wal", "-shm", "-journal", ".schema.lock"];
+    private static readonly IReadOnlyList<string> SqliteCompanions = SqliteDatabaseFiles.Companions;
 
     public async Task<StorageCleanupReport> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -110,6 +134,7 @@ public sealed class ProjectStorageCleanupService(
             {
                 Key = "row:" + row.Id.ToString("D"), Kind = StorageOrphanKinds.RowWithoutProject, Provider = ProjectStorageProviders.For(row.Provider),
                 Location = row.Location, ProjectId = row.ProjectId, State = row.State, Exists = exists, SizeBytes = size, CreatedAt = row.CreatedAt,
+                DeletionPending = row.Provider == StorageProviderKind.Sqlite && SqliteDatabaseFiles.IsPending(locator.SqliteFile(row)),
             });
         }
 
@@ -129,13 +154,17 @@ public sealed class ProjectStorageCleanupService(
                 unrecognized++;
                 continue;
             }
-            // A file written in the last minutes may belong to a project being created right now; a project being deleted removes its own files.
-            if (IsRecent(file) || deleting.Contains(owner.Value.ProjectId)) continue;
             var path = Path.Combine(locator.SqliteDirectory, file);
+            // A file written in the last minutes may belong to a project being created right now (unless it was marked for deletion); a project
+            // being deleted removes its own files.
+            var pending = SqliteDatabaseFiles.IsPending(path);
+            if ((!pending && IsRecent(file)) || deleting.Contains(owner.Value.ProjectId)) continue;
+            // Only the marker is left (the files were deleted, the marker could not be): the next start removes it.
+            if (pending && SqliteDatabaseFiles.Existing(path).Count == 0) continue;
             orphans.Add(new StorageOrphan
             {
                 Key = "sqlite:" + file, Kind = StorageOrphanKinds.FileWithoutRow, Provider = ProjectStorageProviders.Sqlite, Location = file,
-                ProjectId = owner.Value.ProjectId, Exists = File.Exists(path), SizeBytes = SqliteSize(path), CreatedAt = LastWrite(path),
+                ProjectId = owner.Value.ProjectId, Exists = File.Exists(path), SizeBytes = SqliteSize(path), CreatedAt = LastWrite(path), DeletionPending = pending,
             });
         }
 
@@ -207,8 +236,21 @@ public sealed class ProjectStorageCleanupService(
         {
             try
             {
-                await RemoveOneAsync(orphan, cancellationToken);
-                outcomes.Add(new StorageCleanupOutcome(orphan.Key, orphan.Location, "removed", null));
+                if (await RemoveOneAsync(orphan, scope, cancellationToken) == DatabaseRemovalOutcome.Scheduled)
+                {
+                    var path = Path.Combine(locator.SqliteDirectory, Path.GetFileName(orphan.Location));
+                    var held = string.Join(", ", SqliteDatabaseFiles.Existing(path).Select(Path.GetFileName));
+                    outcomes.Add(new StorageCleanupOutcome(orphan.Key, orphan.Location, StorageCleanupOutcomes.Scheduled, ServiceMessages.StorageCleanupScheduled));
+                    await audit.WriteAsync(new AuditEvent
+                    {
+                        Actor = scope.DisplayName, ActorId = scope.UserId, Action = DeletionScheduledAction, Target = orphan.ProjectId ?? orphan.Location,
+                        Details = $"{orphan.Provider} {orphan.Location}" + (orphan.SizeBytes is { } bytes ? $" ({ProjectStorageRemoval.FormatSize(bytes)})" : "") +
+                                  $" ({orphan.Kind}{(orphan.State is null ? "" : ", row " + orphan.State + " → deleted")}): present → deleted at the next start (still in use: {held})",
+                    }, CancellationToken.None);
+                    usage?.Count("feature", ScheduledUsageKey);
+                    continue;
+                }
+                outcomes.Add(new StorageCleanupOutcome(orphan.Key, orphan.Location, StorageCleanupOutcomes.Removed, null));
                 await audit.WriteAsync(new AuditEvent
                 {
                     Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.storage.orphan-removed", Target = orphan.ProjectId ?? orphan.Location,
@@ -221,7 +263,7 @@ public sealed class ProjectStorageCleanupService(
             {
                 logger.LogWarning(ex, "Removing the leftover database {Location} failed", orphan.Location);
                 var reason = ex is IOException or UnauthorizedAccessException ? "the file is in use or not writable" : SafeErrors.MessageFor(ex);
-                outcomes.Add(new StorageCleanupOutcome(orphan.Key, orphan.Location, "failed", reason));
+                outcomes.Add(new StorageCleanupOutcome(orphan.Key, orphan.Location, StorageCleanupOutcomes.Failed, reason));
                 await audit.WriteAsync(new AuditEvent
                 {
                     Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.storage.orphan-removed", Target = orphan.ProjectId ?? orphan.Location,
@@ -233,37 +275,109 @@ public sealed class ProjectStorageCleanupService(
         return new StorageCleanupResult(outcomes);
     }
 
-    private async Task RemoveOneAsync(StorageOrphan orphan, CancellationToken cancellationToken)
+    private async Task<DatabaseRemovalOutcome> RemoveOneAsync(StorageOrphan orphan, AccessScope scope, CancellationToken cancellationToken)
     {
+        // A SQLite file this process (or another one) still holds open after its handles were released is marked and deleted at the next start.
+        var schedule = new SqliteDeletionRequest(scope.DisplayName, $"Removed by the storage cleanup ({orphan.Kind}).");
         switch (orphan.Kind)
         {
             case StorageOrphanKinds.RowWithoutProject:
             {
                 var id = Guid.Parse(orphan.Key["row:".Length..]);
                 var row = await db.ProjectDatabases.FirstAsync(d => d.Id == id, cancellationToken);
-                if (orphan.Exists) await StorageJobRunner.DropAsync(row, pool, locator, logger, throwOnError: true);
+                var outcome = DatabaseRemovalOutcome.Removed;
+                if (orphan.Exists || (row.Provider == StorageProviderKind.Sqlite && SqliteDatabaseFiles.Existing(locator.SqliteFile(row)).Count > 0))
+                    outcome = await StorageJobRunner.DropAsync(row, pool, locator, logger, schedule, throwOnError: true) ?? DatabaseRemovalOutcome.Removed;
                 if (row.Provider == StorageProviderKind.Sqlite) ProjectStorageProvisioner.DeleteSchemaLock(locator.SqliteFile(row));
                 row.State = ProjectDatabaseStates.Deleted;
                 row.RetiredAt ??= DateTimeOffset.UtcNow;
-                row.RetiredReason = "Removed by the storage cleanup: the project no longer exists.";
+                row.RetiredReason = outcome == DatabaseRemovalOutcome.Scheduled
+                    ? "Removed by the storage cleanup: the project no longer exists; its file was still in use and is deleted at the next start."
+                    : "Removed by the storage cleanup: the project no longer exists.";
                 await db.SaveChangesAsync(CancellationToken.None);
-                break;
+                return outcome;
             }
             case StorageOrphanKinds.FileWithoutRow:
             {
-                // The name was proven to be this installation's; it is resolved inside the project database directory only.
+                // The name was proven to be this installation's; it is resolved inside the project database directory only. Its row may have been
+                // closed while this process still holds the database open: the removal releases it by file, not by row.
                 var path = Path.Combine(locator.SqliteDirectory, Path.GetFileName(orphan.Location));
-                foreach (var file in SqliteCompanions.Select(s => path + s).Prepend(path).Where(File.Exists)) File.Delete(file);
-                break;
+                return await SqliteDatabaseFiles.RemoveAsync(path, pool, locator, logger, schedule);
             }
             case StorageOrphanKinds.DatabaseWithoutRow:
             {
                 var connector = await connectors.GetSettingsAsync(ConnectorTypes.PostgreSql, cancellationToken)
                                 ?? throw new InvalidOperationException(ServiceMessages.StoragePostgresNotConfigured);
+                // A store this process still has open on it (its row was closed) is closed first: its pool would only hold dead connections.
+                await pool.ClosePostgresDatabaseAsync(orphan.Location);
                 await connectors.Driver(ConnectorTypes.PostgreSql).DropDatabaseAsync(connector, orphan.Location, CancellationToken.None);
-                break;
+                return DatabaseRemovalOutcome.Removed;
+            }
+            default:
+                throw new ArgumentException(ServiceMessages.Format(ServiceMessages.StorageCleanupUnknown, orphan.Key));
+        }
+    }
+
+    /// <summary>
+    /// At startup: deletes the SQLite databases marked for deletion (<see cref="SqliteDatabaseFiles.PendingSuffix"/>: a file that was still in
+    /// use when the storage cleanup or a project deletion removed it, or a removal that was interrupted); nothing has opened them yet. A marker
+    /// next to a database an existing project still uses is stale: only the marker is removed. Each deletion is audited
+    /// (<see cref="PendingDeletionAction"/>); a file still in use stays marked for the next start.
+    /// </summary>
+    public async Task<PendingDeletionResult> CompletePendingDeletionsAsync(CancellationToken cancellationToken)
+    {
+        var directory = locator.SqliteDirectory;
+        if (!Directory.Exists(directory)) return new PendingDeletionResult(0, 0, 0);
+        var markers = new DirectoryInfo(directory).EnumerateFiles("*" + SqliteDatabaseFiles.PendingSuffix)
+            .Where(f => !f.Attributes.HasFlag(FileAttributes.ReparsePoint)).Select(f => f.Name[..^SqliteDatabaseFiles.PendingSuffix.Length])
+            .Where(name => DatabaseNames.SqlitePattern.IsMatch(name)).ToList();
+        if (markers.Count == 0) return new PendingDeletionResult(0, 0, 0);
+        var projects = (await db.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
+        var deleting = (await db.ProjectDeletions.AsNoTracking().Where(d => ProjectDeletionStates.Unfinished.Contains(d.State)).Select(d => d.ProjectId)
+            .ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
+        int removed = 0, inUse = 0, stale = 0;
+        foreach (var name in markers)
+        {
+            var path = Path.Combine(directory, name);
+            var marker = SqliteDatabaseFiles.ReadPending(path);
+            // Never delete a database an existing project still uses (a stale marker): only the marker goes.
+            var users = await db.ProjectDatabases.AsNoTracking().Where(d => d.Location == name && d.State != ProjectDatabaseStates.Deleted)
+                .Select(d => d.ProjectId).ToListAsync(cancellationToken);
+            if (users.Any(p => projects.Contains(p) && !deleting.Contains(p)))
+            {
+                logger.LogWarning("The deletion mark of {Location} is stale (an existing project uses the database); the database is kept", name);
+                SqliteDatabaseFiles.DeletePending(path);
+                stale++;
+                continue;
+            }
+            var size = SqliteSize(path);
+            var outcome = await SqliteDatabaseFiles.RemoveAsync(path, pool, locator, logger,
+                new SqliteDeletionRequest(marker?.RequestedBy ?? "system", marker?.Reason ?? "marked for deletion"));
+            var target = users.FirstOrDefault() ?? DatabaseNames.GuessProjectIds(name, StorageProviderKind.Sqlite).FirstOrDefault() ?? name;
+            var requested = marker is null ? "" : $" (marked {marker.RequestedAt:u} by {marker.RequestedBy}: {marker.Reason})";
+            if (outcome == DatabaseRemovalOutcome.Removed)
+            {
+                removed++;
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Action = PendingDeletionAction, Target = target,
+                    Details = $"sqlite {name}" + (size is { } bytes ? $" ({ProjectStorageRemoval.FormatSize(bytes)})" : "") + $": marked for deletion → removed at startup{requested}",
+                }, CancellationToken.None);
+                usage?.Count("feature", PendingRemovedUsageKey);
+            }
+            else
+            {
+                inUse++;
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Action = PendingDeletionAction, Target = target, Success = false,
+                    Details = $"sqlite {name}: still in use at startup ({string.Join(", ", SqliteDatabaseFiles.Existing(path).Select(Path.GetFileName))}); " +
+                              $"it stays marked for the next start{requested}",
+                }, CancellationToken.None);
             }
         }
+        if (removed + inUse + stale > 0) catalog.Invalidate();
+        return new PendingDeletionResult(removed, inUse, stale);
     }
 
     /// <summary>SQLite database file names in the project database directory (a .db file, or the companions of a .db file that is gone).</summary>
@@ -276,7 +390,7 @@ public sealed class ProjectStorageCleanupService(
         {
             if (info.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
             var name = info.Name;
-            foreach (var suffix in SqliteCompanions)
+            foreach (var suffix in SqliteDatabaseFiles.GroupSuffixes)
                 if (name.EndsWith(suffix, StringComparison.Ordinal)) name = name[..^suffix.Length];
             if (DatabaseNames.SqlitePattern.IsMatch(name)) names.Add(name);
         }
@@ -359,6 +473,11 @@ public sealed class StorageSelfCheckService(IServiceScopeFactory scopeFactory, I
     public static async Task<StorageCleanupReport> RunAsync(IServiceScopeFactory scopeFactory, ILogger logger, CancellationToken cancellationToken)
     {
         await using var scope = scopeFactory.CreateAsyncScope();
+        // Files that were still in use when they were removed (or whose removal was interrupted) go first: nothing has opened them yet.
+        var pending = await scope.ServiceProvider.GetRequiredService<ProjectStorageCleanupService>().CompletePendingDeletionsAsync(cancellationToken);
+        if (pending.Removed + pending.StillInUse > 0)
+            logger.LogWarning("{Removed} project database(s) marked for deletion removed at startup, {InUse} still in use (retried at the next start)",
+                pending.Removed, pending.StillInUse);
         var resumed = await scope.ServiceProvider.GetRequiredService<ProjectService>().ResumeDeletionsAsync(cancellationToken);
         if (resumed > 0) logger.LogWarning("{Count} unfinished project deletion(s) resumed", resumed);
         var report = await scope.ServiceProvider.GetRequiredService<ProjectStorageCleanupService>().InspectAsync(cancellationToken);

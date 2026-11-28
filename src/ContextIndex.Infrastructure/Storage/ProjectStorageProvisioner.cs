@@ -101,7 +101,8 @@ public sealed class ProjectStorageProvisioner(
     StorageCatalog catalog,
     KnowledgeStorePool pool,
     IAuditLog audit,
-    ILogger<ProjectStorageProvisioner> logger) : IProjectStorageProvisioner
+    ILogger<ProjectStorageProvisioner> logger,
+    Core.Usage.FeatureUsageCounters? usage = null) : IProjectStorageProvisioner
 {
     public async Task<IProvisionedProjectStorage> PrepareAsync(string projectId, string actor, string? actorId, ProjectStorageRequest? request,
         CancellationToken cancellationToken)
@@ -245,6 +246,9 @@ public sealed class ProjectStorageProvisioner(
     /// <summary>The reason recorded on the databases of a deleted project.</summary>
     public const string DeletedProjectReason = "The project was deleted.";
 
+    /// <summary>The reason recorded on a database of a deleted project whose file was still in use (deleted at the next start).</summary>
+    public const string DeletedProjectPendingReason = "The project was deleted; its file was still in use and is deleted at the next start.";
+
     public async Task<ProjectStorageRemoval> RemoveProjectStorageAsync(string projectId, CancellationToken cancellationToken)
     {
         // Open database changes of the project end first: their target database is one of the rows removed below.
@@ -273,9 +277,12 @@ public sealed class ProjectStorageProvisioner(
         {
             cancellationToken.ThrowIfCancellationRequested();
             var size = await SizeAsync(row);
+            DatabaseRemovalOutcome outcome;
             try
             {
-                await StorageJobRunner.DropAsync(row, pool, locator, logger, throwOnError: true);
+                // A SQLite file still in use (another process, a long read) is marked and deleted at the next start: the deletion completes.
+                outcome = await StorageJobRunner.DropAsync(row, pool, locator, logger,
+                    new SqliteDeletionRequest("project deletion", $"The project '{projectId}' was deleted."), throwOnError: true) ?? DatabaseRemovalOutcome.Removed;
                 if (row.Provider == StorageProviderKind.Sqlite) DeleteSchemaLock(locator.SqliteFile(row));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -291,11 +298,22 @@ public sealed class ProjectStorageProvisioner(
                 };
                 throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectDeletionStorageFailed, row.Location, reason), ex);
             }
+            var pending = outcome == DatabaseRemovalOutcome.Scheduled;
             row.State = ProjectDatabaseStates.Deleted;
             row.RetiredAt ??= DateTimeOffset.UtcNow;
-            row.RetiredReason = DeletedProjectReason;
+            row.RetiredReason = pending ? DeletedProjectPendingReason : DeletedProjectReason;
             await db.SaveChangesAsync(CancellationToken.None);
-            removed.Add(new RemovedProjectDatabase(ProjectStorageProviders.For(row.Provider), row.Location, size));
+            removed.Add(new RemovedProjectDatabase(ProjectStorageProviders.For(row.Provider), row.Location, size, pending));
+            if (pending)
+            {
+                await Audit.WriteAsync(new AuditEvent
+                {
+                    Action = ProjectStorageCleanupService.DeletionScheduledAction, Target = projectId,
+                    Details = $"{ProjectStorageProviders.For(row.Provider)} {row.Location}" + (size is { } bytes ? $" ({ProjectStorageRemoval.FormatSize(bytes)})" : "") +
+                              $" (project deletion): present → deleted at the next start (still in use: {string.Join(", ", SqliteDatabaseFiles.Existing(locator.SqliteFile(row)).Select(Path.GetFileName))})",
+                }, CancellationToken.None);
+                usage?.Count("feature", ProjectStorageCleanupService.ScheduledUsageKey);
+            }
         }
         catalog.Invalidate();
         return new ProjectStorageRemoval(removed);

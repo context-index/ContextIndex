@@ -420,7 +420,8 @@ public static class SystemCommands
         }
         if (c.Json) { c.Print(result); return result.Failed == 0 ? 0 : CliExitCodes.Negative; }
         foreach (var outcome in result.Outcomes) c.Line($"{outcome.Key}: {outcome.Outcome}" + (outcome.Error is { } e ? $" ({e})" : ""));
-        c.Line($"Removed {result.Removed}, failed {result.Failed}.");
+        c.Line($"Removed {result.Removed}, failed {result.Failed}." +
+               (result.Scheduled > 0 ? $" {result.Scheduled} still in use: deleted at the next start of the server." : ""));
         return result.Failed == 0 ? 0 : CliExitCodes.Negative;
     }
 }

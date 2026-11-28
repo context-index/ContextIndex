@@ -6583,6 +6583,9 @@
   <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Its project no longer exists (the deletion was interrupted).</value></data>
   <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Its project no longer exists and the file is already gone; only the record is closed.</value></data>
   <data name="OrphanFileWithoutRow" xml:space="preserve"><value>A file of this installation that no project uses.</value></data>
+  <data name="OrphanDeletionPending" xml:space="preserve"><value>Deleted at the next start</value></data>
+  <data name="OrphanDeletionPendingHint" xml:space="preserve"><value>A file was still in use when it was removed. It is marked and deleted the next time the server starts.</value></data>
+  <data name="OrphansRemoveScheduled" xml:space="preserve"><value>Removed: {0}. Still in use, deleted at the next start of the server: {1} ({2}).</value></data>
   <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>A PostgreSQL database of this installation that no project uses.</value></data>
   <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Leftover project databases need a cleanup</value></data>
   <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Leftover project databases need a cleanup</value></data>
@@ -6596,6 +6599,7 @@
   <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Type REMOVE to confirm.</value></data>
   <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Select at least one entry to remove.</value></data>
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' is not a leftover database of this installation (any more). Refresh the list.</value></data>
+  <data name="Svc_StorageCleanupScheduled" xml:space="preserve"><value>Still in use: marked for deletion, it is deleted at the next start of the server.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>The PostgreSQL server could not be checked for leftover project databases; see the server log.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Some PostgreSQL project databases could not be checked; see the server log.</value></data>
   <data name="ResLimTitle" xml:space="preserve"><value>Resource limits</value></data>

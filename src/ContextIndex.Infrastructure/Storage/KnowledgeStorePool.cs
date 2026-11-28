@@ -24,6 +24,12 @@ public sealed class ProjectDatabaseLocator(DataPaths paths, ContextIndexOptions 
     public bool IsAvailable(StorageProviderKind provider) =>
         providers.Any(p => p.Provider == (provider == StorageProviderKind.PostgreSql ? DatabaseProvider.PostgreSql : DatabaseProvider.Sqlite));
 
+    /// <summary>Closes the idle pooled connections of every provider in this process (before a database file is deleted).</summary>
+    public void ReleasePooledConnections()
+    {
+        foreach (var provider in providers) provider.ReleasePooledConnections();
+    }
+
     public static string SqliteConnectionString(string file) =>
         new DbConnectionStringBuilder { ["Data Source"] = file, ["Foreign Keys"] = "True" }.ConnectionString;
 
@@ -168,6 +174,35 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
         var deadline = time.GetUtcNow() + (wait ?? TimeSpan.FromSeconds(30));
         while (entry.Leases > 0 && time.GetUtcNow() < deadline) await Task.Delay(50);
         await entry.CloseAsync(logger);
+    }
+
+    /// <summary>
+    /// Closes every open database stored in the SQLite file <paramref name="file"/>, whatever its row (the storage cleanup removes files whose
+    /// row was closed or is gone while the server may still hold them open). Waits for running leases up to the timeout.
+    /// </summary>
+    public async Task CloseFileAsync(string file, TimeSpan? wait = null)
+    {
+        var path = Path.GetFullPath(file);
+        List<Guid> ids;
+        lock (gate)
+        {
+            ids = entries.Values.Where(e => e.Database.Provider == StorageProviderKind.Sqlite &&
+                                            string.Equals(Path.GetFullPath(locator.SqliteFile(e.Database)), path, SqliteDatabaseFiles.PathComparison))
+                .Select(e => e.Database.Id).ToList();
+        }
+        foreach (var id in ids) await CloseAsync(id, wait);
+    }
+
+    /// <summary>Closes every open PostgreSQL database named <paramref name="database"/>, whatever its row (before the storage cleanup drops it).</summary>
+    public async Task ClosePostgresDatabaseAsync(string database, TimeSpan? wait = null)
+    {
+        List<Guid> ids;
+        lock (gate)
+        {
+            ids = entries.Values.Where(e => e.Database.Provider == StorageProviderKind.PostgreSql && string.Equals(e.Database.Location, database, StringComparison.Ordinal))
+                .Select(e => e.Database.Id).ToList();
+        }
+        foreach (var id in ids) await CloseAsync(id, wait);
     }
 
     private async Task TrimAsync()
