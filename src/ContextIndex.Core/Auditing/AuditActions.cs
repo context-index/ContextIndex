@@ -310,6 +310,9 @@ public static partial class AuditActions
         new("cloud.free-license.requested", "A free Personal licence was requested from the ContextIndex Cloud with the non-commercial confirmation (terms version), installed and its seat activated (old → new licence, expiry, renewal), or the cloud refused it (code)."),
         new("cloud.free-license.renewed", "A free Personal licence was renewed automatically while online (old → new licence and expiry), or the renewal failed (no connection, re-confirmation needed, plugin became paid)."),
         new("cloud.trial.started", "A trial licence was requested from the ContextIndex Cloud (hardware hashes only), installed and its seat activated, or the cloud refused it (code)."),
+        new("cloud.package.installed", "The plugin package of exactly this ContextIndex version was downloaded from the ContextIndex Cloud store (download session, parts checked against the signed catalog) and installed (it still needs an approval), or the session, the download, the check or the install failed."),
+        new("plugin.compatibility.blocked", "A download, install, trial or free licence of a plugin that is not compatible with this ContextIndex (version lockstep of first-party plugins, plugin API, operating system, architecture or hardware) was refused with the reason."),
+        new("plugin.host-version.updated", "After the administrator's consent, the plugin versions that match this ContextIndex were downloaded from the ContextIndex Cloud and installed (per plugin: from → to and the outcome)."),
         new("cloud.licenses-synced", "The licences of the linked ContextIndex Cloud account were fetched and installed or renewed (counts and outcome per licence), or the fetch failed."),
         new("plugin.free-terms.accepted", "An administrator accepted the free-plugin terms (a free plugin that may become paid later) before installing it: the terms version and text, upload or catalog."),
 
