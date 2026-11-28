@@ -1353,6 +1353,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `reasoning` | mantıksal | hayır |  |
 | `reasoningSwitch` | mantıksal | hayır |  |
 | `tools` | mantıksal | hayır |  |
+| `vision` | mantıksal, null olabilir | hayır |  |
 | `reasoningTemperature` | sayı (double), null olabilir | hayır |  |
 | `reasoningTopP` | sayı (double), null olabilir | hayır |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | hayır |  |
@@ -1729,6 +1730,9 @@ Tür: şu değerlerden biri: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`
 | `lastModified` | dize (date-time), null olabilir | hayır |  |
 | `languages` | dize dizisi | hayır |  |
 | `baseModel` | dize, null olabilir | hayır |  |
+| `vision` | mantıksal, null olabilir | hayır |  |
+| `visionSource` | dize, null olabilir | hayır |  |
+| `hasProjector` | mantıksal | hayır |  |
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
@@ -1749,6 +1753,9 @@ Tür: şu değerlerden biri: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`
 | `baseModel` | dize, null olabilir | hayır |  |
 | `chat` | mantıksal | hayır |  |
 | `permissive` | mantıksal | hayır |  |
+| `vision` | mantıksal, null olabilir | hayır |  |
+| `visionSource` | dize, null olabilir | hayır |  |
+| `hasProjector` | mantıksal | hayır |  |
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
@@ -1779,6 +1786,9 @@ Tür: şu değerlerden biri: `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`
 | `licenseAcceptedAt` | dize (date-time), null olabilir | hayır |  |
 | `installedAt` | dize (date-time) | hayır |  |
 | `quantization` | dize, null olabilir | hayır |  |
+| `projectorFileName` | dize, null olabilir | hayır |  |
+| `vision` | mantıksal, null olabilir | hayır |  |
+| `visionSource` | dize, null olabilir | hayır |  |
 | `ref` | dize | hayır |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}

@@ -1353,6 +1353,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `reasoning` | boolean | no |  |
 | `reasoningSwitch` | boolean | no |  |
 | `tools` | boolean | no |  |
+| `vision` | boolean, nullable | no |  |
 | `reasoningTemperature` | number (double), nullable | no |  |
 | `reasoningTopP` | number (double), nullable | no |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | no |  |
@@ -1729,6 +1730,9 @@ Type: one of `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `lastModified` | string (date-time), nullable | no |  |
 | `languages` | array of string | no |  |
 | `baseModel` | string, nullable | no |  |
+| `vision` | boolean, nullable | no |  |
+| `visionSource` | string, nullable | no |  |
+| `hasProjector` | boolean | no |  |
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
@@ -1749,6 +1753,9 @@ Type: one of `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `baseModel` | string, nullable | no |  |
 | `chat` | boolean | no |  |
 | `permissive` | boolean | no |  |
+| `vision` | boolean, nullable | no |  |
+| `visionSource` | string, nullable | no |  |
+| `hasProjector` | boolean | no |  |
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
@@ -1779,6 +1786,9 @@ Type: one of `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `licenseAcceptedAt` | string (date-time), nullable | no |  |
 | `installedAt` | string (date-time) | no |  |
 | `quantization` | string, nullable | no |  |
+| `projectorFileName` | string, nullable | no |  |
+| `vision` | boolean, nullable | no |  |
+| `visionSource` | string, nullable | no |  |
 | `ref` | string | no |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}

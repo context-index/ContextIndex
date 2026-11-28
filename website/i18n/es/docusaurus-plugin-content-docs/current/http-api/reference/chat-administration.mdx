@@ -1353,6 +1353,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `reasoning` | booleano | no |  |
 | `reasoningSwitch` | booleano | no |  |
 | `tools` | booleano | no |  |
+| `vision` | booleano, admite null | no |  |
 | `reasoningTemperature` | número (double), admite null | no |  |
 | `reasoningTopP` | número (double), admite null | no |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | no |  |
@@ -1729,6 +1730,9 @@ Tipo: uno de los valores `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `lastModified` | cadena (date-time), admite null | no |  |
 | `languages` | matriz de cadenas | no |  |
 | `baseModel` | cadena, admite null | no |  |
+| `vision` | booleano, admite null | no |  |
+| `visionSource` | cadena, admite null | no |  |
+| `hasProjector` | booleano | no |  |
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
@@ -1749,6 +1753,9 @@ Tipo: uno de los valores `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `baseModel` | cadena, admite null | no |  |
 | `chat` | booleano | no |  |
 | `permissive` | booleano | no |  |
+| `vision` | booleano, admite null | no |  |
+| `visionSource` | cadena, admite null | no |  |
+| `hasProjector` | booleano | no |  |
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
@@ -1779,6 +1786,9 @@ Tipo: uno de los valores `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `licenseAcceptedAt` | cadena (date-time), admite null | no |  |
 | `installedAt` | cadena (date-time) | no |  |
 | `quantization` | cadena, admite null | no |  |
+| `projectorFileName` | cadena, admite null | no |  |
+| `vision` | booleano, admite null | no |  |
+| `visionSource` | cadena, admite null | no |  |
 | `ref` | cadena | no |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}

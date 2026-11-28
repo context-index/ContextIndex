@@ -312,6 +312,14 @@ public sealed record ChatModelOption
     public bool ReasoningSwitch { get; init; }
     /// <summary>The model can call the read-only project tools itself (function calling); other models get the project data looked up beforehand.</summary>
     public bool Tools { get; init; }
+    /// <summary>
+    /// The model accepts images: true, false (known not to) or null (unknown: nothing says so, never guessed). Local GGUF models: a multimodal
+    /// projector file (<c>mmproj</c>) next to the model file; Ollama: the capabilities of <c>/api/show</c>; OpenAI-compatible endpoints: the model
+    /// metadata where the server reports it.
+    /// </summary>
+    public bool? Vision { get; init; }
+    /// <summary>Where <see cref="Vision"/> comes from (<see cref="Models.VisionSources"/>: projector, catalog, huggingface, ollama, endpoint); null when unknown.</summary>
+    public string? VisionSource { get; init; }
     /// <summary>Loaded, loading or not, and its current load (null: the runtime has not seen the model yet, i.e. not loaded).</summary>
     public Runtime.ModelLoadState? Load { get; init; }
 }

@@ -6,7 +6,8 @@
    "Download <quantization> · <size>" for the recommended runnable file opens the license step. A repository without a runnable GGUF file
    says so (with a search for its GGUF version). A download of this repository shows its progress here; an installed file shows "Installed".
    Sizes are estimates ("≈") until the repository's file list is known, then the real size of the file is shown. *@
-<li class="ci-hf-hit @(Selected ? "is-selected" : null)" data-testid="ai-hf-hit" data-repo="@Hit.Id" data-selected="@(Selected ? "true" : "false")">
+<li class="ci-hf-hit @(Selected ? "is-selected" : null)" data-testid="ai-hf-hit" data-repo="@Hit.Id" data-selected="@(Selected ? "true" : "false")"
+    data-ui-id="admin.ai-models.hugging-face.find-model.hit" data-ui-key="@Hit.Id">
     <div class="ci-hf-hit-head">
         <div class="ci-hf-hit-title">
             <button type="button" id="@SelectId" class="ci-hf-hit-select" aria-pressed="@(Selected ? "true" : "false")" @onclick="() => OnSelect.InvokeAsync(false)"
@@ -16,7 +17,7 @@
             <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.External" Href="@($"https://huggingface.co/{Hit.Id}")" Target="_blank"
                     AriaLabel="@($"{L["AiHfOpenOnHub"]}: {Hit.Id}")" Title="@L["AiHfOpenOnHub"]" data-testid="ai-hf-hub-link" />
         </div>
-        <div class="ci-hf-hit-badges">
+        <div class="ci-hf-hit-badges" data-ui-id="admin.ai-models.hugging-face.find-model.hit.badges" data-ui-key="@Hit.Id">
             @if (Installed)
             {
                 <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="ai-hf-installed">@L["AiInstalled"]</Badge>
@@ -37,7 +38,8 @@
             {
                 <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
             }
-            <ModelCapabilityBadges Reasoning="Capabilities.Reasoning" ReasoningSwitch="Capabilities.ReasoningSwitch" Tools="Capabilities.Tools" />
+            <ModelCapabilityBadges Reasoning="Capabilities.Reasoning" ReasoningSwitch="Capabilities.ReasoningSwitch" Tools="Capabilities.Tools" Vision="Hit.Vision"
+                                   VisionSource="@Hit.VisionSource" ModelKey="@Hit.Id" />
         </div>
     </div>
     <dl class="ci-hf-specs" data-testid="ai-hf-specs">

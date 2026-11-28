@@ -2,8 +2,10 @@
 @* What a chat model can do, as icons (the chat composer and its model picker; the admin model lists keep the text badges of
    ModelCapabilityBadges). One visual language: the lightbulb filled when the model thinks (Think on, or a model that always thinks), outline
    when it can think but Think is off, absent when it cannot think (screen readers get "Doesn't think step by step" instead); the wrench
-   for models that use the project tools. Information, never a tab stop: each icon has a tooltip on hover and its words as aria-label. *@
-<span class="ci-model-icons @Class" data-testid="model-capability-icons" data-think="@ThinkKey" data-tools="@(Tools ? "true" : "false")">
+   for models that use the project tools; the image for models that accept images (only when a source says so; the tooltip names it).
+   Information, never a tab stop: each icon has a tooltip on hover and its words as aria-label. *@
+<span class="ci-model-icons @Class" data-testid="model-capability-icons" data-think="@ThinkKey" data-tools="@(Tools ? "true" : "false")"
+      data-vision="@(Vision == true ? "true" : "false")">
     @if (Reasoning)
     {
         <Tooltip Text="@ThinkLabel" Placement="@Placement" Class="ci-model-icon-tip">
@@ -24,6 +26,15 @@
             </span>
         </Tooltip>
     }
+    @if (Vision == true)
+    {
+        <Tooltip Text="@VisionLabel" Placement="@Placement" Class="ci-model-icon-tip">
+            <span class="ci-model-icon ci-model-icon-vision" role="img" aria-label="@VisionLabel" data-testid="model-capability-vision" data-vision-source="@VisionSource"
+                  data-ui-id="admin.ai-models.capabilities.icons.vision">
+                <Icon Path="@Icons.Image" Size="@Size" StrokeWidth="2" />
+            </span>
+        </Tooltip>
+    }
 </span>
 
 @code {
@@ -38,6 +49,12 @@
     [Parameter] public string Placement { get; set; } = "top";
     [Parameter] public int Size { get; set; } = 14;
     [Parameter] public string? Class { get; set; }
+    /// <summary>The model accepts images (only true shows the icon).</summary>
+    [Parameter] public bool? Vision { get; set; }
+    [Parameter] public string? VisionSource { get; set; }
+
+    /// <summary>"Reads images" and what says so (the tooltip and the accessible name).</summary>
+    private string VisionLabel => ModelPickerInfo.VisionLabel(L, VisionSource);
 
     private string ThinkKey => ModelPickerInfo.ThinkKey(Reasoning, ReasoningSwitch, ThinkOn);
 

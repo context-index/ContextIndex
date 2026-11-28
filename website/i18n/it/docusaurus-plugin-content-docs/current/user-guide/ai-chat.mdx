@@ -247,6 +247,12 @@ Il selettore mostra il modello della conversazione con un indicatore di stato co
    class="ci-ui">Ragiona sempre</span>; nessuna icona: <span class="ci-ui">Non ragiona passo per passo</span>) e <span class="ci-ui">Può usare i dati del progetto</span>
    per i modelli che chiamano autonomamente gli strumenti del progetto.
 
+   I modelli che leggono le immagini mostrano l’icona dell’immagine; il suo tooltip indica da dove proviene l’informazione, ad esempio
+   <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Accetta immagini secondo Ollama (le capacità del modello).</span> (vedi [Modelli che leggono le immagini](./local-ai-models#models-that-read-images)).
+
+Quando almeno un modello legge le immagini, <span class="ci-ui" data-key="ModelPickerFilterVision">Legge le immagini</span> in cima all’elenco mostra solo quei modelli. Il
+modello che hai scelto resta sul pulsante.
+
 Gli stati si aggiornano ogni 5 secondi mentre la scheda è visibile. Il selettore si può usare con la tastiera: <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>,
 <kbd>End</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, digitando le prime lettere, <kbd>Enter</kbd> o <kbd>Space</kbd> per selezionare,
 <kbd>Esc</kbd> per chiudere. Sui telefoni si apre come un pannello a tutta larghezza.

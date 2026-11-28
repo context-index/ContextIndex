@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-277 screenshots, 4986 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `3599ce02`.
+279 screenshots, 5022 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `4494cd2c`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 4734 |
-| missing | 252 |
+| missing | 288 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -23,11 +23,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/card-idle` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/card-loading` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 207 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/card-pinned` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 0/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
-| `ai-models/catalog-entry` | detail | `/admin/ai-models` | AiModelsPage | 58 | 698 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-entry` | detail | `/admin/ai-models` | AiModelsPage | 58 | 746 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-vision` | detail | `/admin/ai-models` | AiModelsPage | 58 | 746 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 57 | 396 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/gpu-panel` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | models | 0/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
 | `ai-models/model-editor` | detail | `/admin/ai-models` | RuntimeSettingsFields | 21 | 129 | models | 0/18 | user-guide/local-ai-models.mdx |
-| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 84 | 978 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 84 | 1026 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/totals` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 207 | models | 0/18 | user-guide/local-ai-models.mdx |
 
 ### api-access
@@ -68,25 +69,26 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 22 | 106 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/background` | detail | `/chat` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/composer` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/background` | detail | `/chat` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/composer` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
 | `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 54 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/header` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/memory` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/options` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/page` | page | `/chat` | ChatPage | 84 | 707 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 9 | 62 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 9 | 62 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/header` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/memory` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/options` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/page` | page | `/chat` | ChatPage | 85 | 716 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 71 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 0/18 |  |
 | `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 23 | 109 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/scope` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/sources` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/stop` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/unseen` | detail | `/chat` | ChatPage | 55 | 428 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 55 | 428 | models | 0/18 | user-guide/ai-chat.mdx |
-| `chat/welcome` | page | `/chat` | ChatPage | 84 | 707 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/scope` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/sources` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/stop` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/unseen` | detail | `/chat` | ChatPage | 56 | 437 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 56 | 437 | models | 0/18 | user-guide/ai-chat.mdx |
+| `chat/welcome` | page | `/chat` | ChatPage | 85 | 716 | workspace | 0/18 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
 
@@ -539,7 +541,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | Component | Screenshots |
 |---|---|
 | AiModelEventsPage | `ai-models/events` |
-| AiModelsPage | `ai-models/catalog-entry`, `ai-models/status` |
+| AiModelsPage | `ai-models/catalog-entry`, `ai-models/catalog-vision`, `ai-models/status` |
 | ApiAnalyticsPage | `api-analytics/filters`, `api-analytics/page` |
 | ApiKeysPage | `api-access/create`, `api-access/list`, `api-access/page`, `api-access/secret` |
 | AppShell | `interface/sidenav` |
@@ -548,7 +550,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ChatAnalyticsPage | `chat-analytics/by-user`, `chat-analytics/page` |
 | ChatAnswer | `chat/answer`, `chat/queued`, `chat/warmup` |
 | ChatConsentCard | `chat/consent` |
-| ChatModelPicker | `chat/picker`, `chat/picker-busy` |
+| ChatModelPicker | `chat/picker`, `chat/picker-busy`, `chat/picker-vision` |
 | ChatPage | `chat/background`, `chat/composer`, `chat/header`, `chat/memory`, `chat/model-issue`, `chat/options`, `chat/page`, `chat/scope`, `chat/sidebar`, `chat/sources`, `chat/stop`, `chat/think-hint`, `chat/unseen`, `chat/warmup`, `chat/welcome` |
 | ChatUsageView | `chat-analytics/by-model`, `chat-analytics/totals` |
 | ConnectorChecks | `database-connections/checks`, `setup/checks-no-createdb`, `setup/checks-no-pgvector`, `troubleshooting/checks-auth-failed`, `troubleshooting/checks-ready`, `troubleshooting/checks-refused` |
@@ -652,45 +654,45 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 277 |
-| Routes | 277 |
-| Icon | 275 |
-| Button | 260 |
-| FrameSweep | 260 |
-| Callout | 244 |
-| Badge | 240 |
-| Section | 206 |
-| BrandWordmark | 202 |
-| BrandedPageTitle | 198 |
-| ErrorState | 196 |
-| LogoProgress | 196 |
-| Orbit | 192 |
-| StatusChip | 192 |
-| Skeleton | 182 |
-| Checkbox | 175 |
-| EmptyState | 158 |
-| PageHeader | 153 |
-| TextField | 152 |
-| Card | 149 |
-| Pagination | 143 |
-| IndexScan | 141 |
-| Select | 141 |
-| SelectOption | 141 |
-| CopyButton | 140 |
-| DataTable | 140 |
-| Dialog | 140 |
-| SortHeader | 140 |
+| App | 279 |
+| Routes | 279 |
+| Icon | 277 |
+| Button | 262 |
+| FrameSweep | 262 |
+| Callout | 245 |
+| Badge | 242 |
+| Section | 207 |
+| BrandWordmark | 203 |
+| BrandedPageTitle | 199 |
+| ErrorState | 197 |
+| LogoProgress | 197 |
+| Orbit | 193 |
+| StatusChip | 193 |
+| Skeleton | 183 |
+| Checkbox | 176 |
+| EmptyState | 159 |
+| PageHeader | 154 |
+| TextField | 153 |
+| Card | 150 |
+| Pagination | 144 |
+| IndexScan | 142 |
+| Select | 142 |
+| SelectOption | 142 |
+| CopyButton | 141 |
+| DataTable | 141 |
+| Dialog | 141 |
+| SortHeader | 141 |
 | Menu | 124 |
 | MenuItem | 124 |
-| CodeBlock | 111 |
+| CodeBlock | 112 |
 | BrandMark | 104 |
+| Kbd | 100 |
 | RadioCards | 100 |
-| Kbd | 99 |
 | Drawer | 96 |
 | LanguageSwitch | 89 |
 | MadeInSwitzerland | 88 |
 | Avatar | 85 |
-| NumberField | 84 |
+| NumberField | 85 |
 | TabBar | 83 |
 | TabPanel | 83 |
 | Tabs | 83 |
@@ -713,49 +715,50 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ToastHost | 78 |
 | WhatsNewNotice | 78 |
 | ErrorSummary | 66 |
-| SegmentedControl | 64 |
+| SegmentedControl | 65 |
 | StatTile | 55 |
+| FilterChip | 54 |
 | RowAction | 47 |
 | RowActions | 47 |
-| Breathe | 41 |
-| ProgressBar | 38 |
+| Breathe | 42 |
+| ProgressBar | 39 |
 | LineChart | 37 |
+| SearchField | 37 |
 | PgvectorSetupGuide | 36 |
-| SearchField | 36 |
-| FilterChip | 35 |
 | Truncated | 35 |
 | ConnectorChecks | 34 |
 | RunStatusChip | 31 |
+| Tooltip | 30 |
 | UsageStatisticsExplanation | 30 |
 | InfoHint | 29 |
-| Tooltip | 29 |
 | StorageBadge | 28 |
 | BarList | 26 |
 | Assemble | 25 |
 | Setup | 25 |
+| ThinkingShimmer | 25 |
+| TypingIndicator | 25 |
 | UsageStatisticsSetupOption | 25 |
-| ThinkingShimmer | 24 |
-| TypingIndicator | 24 |
+| LiveDeviceMark | 23 |
+| ModelLoadProgressBar | 23 |
+| ModelStateChip | 23 |
+| ModelWarmupMeter | 23 |
 | AttachmentCard | 22 |
 | EmbeddingModelPicker | 22 |
-| LiveDeviceMark | 22 |
-| ModelLoadProgressBar | 22 |
-| ModelStateChip | 22 |
-| ModelWarmupMeter | 22 |
 | BarChart | 21 |
 | TimeRangePicker | 21 |
+| NpuPluginDialog | 20 |
 | SourceRef | 20 |
-| NpuPluginDialog | 19 |
 | AssistantMark | 18 |
 | AttachmentList | 18 |
 | AuthLayout | 18 |
 | BrandLogo | 18 |
+| ChatModelPicker | 18 |
+| ModelCapabilityIcons | 18 |
 | RequestAnalyticsView | 18 |
 | StaticThemeToggle | 18 |
 | AuraBorder | 17 |
 | ChatAnswer | 17 |
-| ChatModelPicker | 17 |
-| ModelCapabilityIcons | 17 |
+| HfSearchStart | 17 |
 | SourcesFlyIn | 17 |
 | SparkMorph | 17 |
 | StreamCaret | 17 |
@@ -763,7 +766,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ChatConsentCard | 16 |
 | ChatQueueHint | 16 |
 | Consent | 16 |
-| HfSearchStart | 16 |
 | ChatConversationState | 15 |
 | ChatMemoryEditor | 15 |
 | ChatModelChip | 15 |
@@ -786,10 +788,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | LocationLink | 14 |
 | ModelHardwareCompatibility | 14 |
 | ResolutionBadge | 14 |
+| ModelResourceLimits | 13 |
+| ModelResourceLimitsDialog | 13 |
 | Constellation | 12 |
 | FolderEditor | 12 |
-| ModelResourceLimits | 12 |
-| ModelResourceLimitsDialog | 12 |
 | PathInput | 12 |
 | ProjectEmbeddingsPanel | 12 |
 | RunsTable | 12 |
@@ -819,6 +821,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `ai-models/card-loading` | all | outdated | changed: code, style, text, capture |
 | `ai-models/card-pinned` | all | outdated | changed: code, style, text, capture |
 | `ai-models/catalog-entry` | all | missing | not generated yet |
+| `ai-models/catalog-vision` | all | missing | not generated yet |
 | `ai-models/events` | all | outdated | changed: code, style, text, capture |
 | `ai-models/gpu-panel` | all | outdated | changed: code, capture |
 | `ai-models/model-editor` | all | outdated | changed: code, capture |
@@ -850,8 +853,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/model-issue` | all | outdated | changed: code, style, text, capture |
 | `chat/options` | all | outdated | changed: code, style, text, capture |
 | `chat/page` | all | outdated | changed: code, style, text, capture |
-| `chat/picker` | all | outdated | changed: code, text, capture |
-| `chat/picker-busy` | all | outdated | changed: code, text, capture |
+| `chat/picker` | all | outdated | changed: code, style, text, capture |
+| `chat/picker-busy` | all | outdated | changed: code, style, text, capture |
+| `chat/picker-vision` | all | missing | not generated yet |
 | `chat/queued` | all | outdated | changed: code, style, text, capture |
 | `chat/scope` | all | outdated | changed: code, style, text, capture |
 | `chat/sidebar` | all | outdated | changed: code, style, text, capture |

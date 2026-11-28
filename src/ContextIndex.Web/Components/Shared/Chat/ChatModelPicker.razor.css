@@ -90,6 +90,7 @@
 }
 .ci-mp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 7px; border-bottom: 1px solid var(--ci-border-subtle); }
 .ci-mp-heading { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--ci-text-muted); }
+.ci-mp-head ::deep .ci-mp-filter { margin-inline-start: auto; }
 .ci-mp-head ::deep .ci-mp-close { display: none; }
 .ci-mp-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 5px; outline: none; }
 .ci-mp-list:focus-visible { box-shadow: inset 0 0 0 2px var(--ci-accent); border-radius: var(--ci-radius-md); }

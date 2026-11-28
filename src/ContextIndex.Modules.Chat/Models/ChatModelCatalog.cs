@@ -44,6 +44,12 @@ public sealed record ChatCatalogModel
     public bool ReasoningSwitch { get; init; }
     /// <summary>Function calling in the Hermes/Qwen format (the read-only project tools).</summary>
     public bool Tools { get; init; }
+    /// <summary>
+    /// The model accepts images through its multimodal projector (<c>mmproj</c>) file: true (it does, as the model card says), false (a text-only
+    /// model) or null (unknown; operator entries without the field). The catalog pins the model file only: installed, the model reads images once
+    /// its projector file is next to the model file (<see cref="ModelVision.OfInstalled"/>).
+    /// </summary>
+    public bool? Vision { get; init; }
     /// <summary>Sampling while reasoning (Qwen3 thinking mode: temperature 0.6, top-p 0.95, top-k 20).</summary>
     public double? ReasoningTemperature { get; init; }
     public double? ReasoningTopP { get; init; }
@@ -136,6 +142,7 @@ public static class ChatModelCatalog
             Repository = "https://huggingface.co/Qwen/Qwen3-4B-GGUF", Revision = "bc640142c66e1fdd12af0bd68f40445458f3869b",
             FileName = "Qwen3-4B-Q4_K_M.gguf", Sha256 = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5", SizeBytes = 2_497_280_256,
             ContextLength = 32768, Languages = "119 languages and dialects (incl. English and German)",
+            Vision = false,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE",
             Layers = 36, KeyValueHeads = 8, HeadDimension = 128, Recommended = true, Reasoning = true, ReasoningSwitch = true, Tools = true,
             // Qwen3 model card, non-thinking mode: temperature 0.7, top-p 0.8, top-k 20, min-p 0; thinking mode: 0.6, 0.95, 20, 0.
@@ -149,6 +156,7 @@ public static class ChatModelCatalog
             Repository = "https://huggingface.co/Qwen/Qwen3-8B-GGUF", Revision = "7c41481f57cb95916b40956ab2f0b139b296d974",
             FileName = "Qwen3-8B-Q4_K_M.gguf", Sha256 = "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785", SizeBytes = 5_027_783_488,
             ContextLength = 32768, Languages = "119 languages and dialects (incl. English and German)",
+            Vision = false,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE",
             // config.json: 36 layers, 8 key/value heads, head size 128.
             Layers = 36, KeyValueHeads = 8, HeadDimension = 128, Reasoning = true, ReasoningSwitch = true, Tools = true,
@@ -163,6 +171,7 @@ public static class ChatModelCatalog
             Repository = "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF", Revision = "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
             FileName = "Qwen3-1.7B-Q8_0.gguf", Sha256 = "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a", SizeBytes = 1_834_426_016,
             ContextLength = 32768, Languages = "119 languages and dialects (incl. English and German)",
+            Vision = false,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen3-1.7B/blob/main/LICENSE",
             // config.json: 28 layers, 8 key/value heads, head size 128.
             Layers = 28, KeyValueHeads = 8, HeadDimension = 128, Reasoning = true, ReasoningSwitch = true, Tools = true,
@@ -177,6 +186,8 @@ public static class ChatModelCatalog
             Repository = "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF", Revision = "d0976223747697cb51e056d85c532013931fe52e",
             FileName = "gemma-3-4b-it-Q4_K_M.gguf", Sha256 = "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863", SizeBytes = 2_489_757_856,
             ContextLength = 131072, Languages = "over 140 languages",
+            // Gemma 3 reads images with its SigLIP projector (mmproj-model-f16.gguf in the same repository; the catalog pins the model file only).
+            Vision = true,
             License = "Gemma Terms of Use", LicenseUrl = "https://ai.google.dev/gemma/terms", SpecialLicenseTerms = true,
             Layers = 34, KeyValueHeads = 4, HeadDimension = 256, SlidingWindow = 1024, SlidingWindowLayerShare = 5.0 / 6,
             // Gemma 3 generation config: temperature 1.0, top-k 64, top-p 0.95 (slightly cooler for the 4-bit quantization).
@@ -193,6 +204,7 @@ public static class ChatModelCatalog
             Repository = "https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF", Revision = "78eb92a46fc37e6b524df991ed9aca9bc6aa7b80",
             FileName = "Phi-4-mini-instruct-Q4_K_M.gguf", Sha256 = "88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a", SizeBytes = 2_491_874_272,
             ContextLength = 131072,
+            Vision = false,
             Languages = "23 languages (Arabic, Chinese, Czech, Danish, Dutch, English, Finnish, French, German, Hebrew, Hungarian, Italian, Japanese, Korean, " +
                         "Norwegian, Polish, Portuguese, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian)",
             License = "MIT", LicenseUrl = "https://huggingface.co/microsoft/Phi-4-mini-instruct/blob/main/LICENSE",
@@ -206,6 +218,7 @@ public static class ChatModelCatalog
             Repository = "https://huggingface.co/ibm-granite/granite-4.0-micro-GGUF", Revision = "55cded3dcb8ab9f0fdd5373f4e960ffb7fda1c61",
             FileName = "granite-4.0-micro-Q4_K_M.gguf", Sha256 = "97c417dcc0534b0737c74016fb2af083cb17c3b51eaac621192d23961b7024eb", SizeBytes = 2_099_502_528,
             ContextLength = 131072, Languages = GraniteLanguages,
+            Vision = false,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/ibm-granite/granite-4.0-micro/blob/main/LICENSE",
             Layers = 40, KeyValueHeads = 8, HeadDimension = 64, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05, RepeatPenalty = 1.05,
         },
@@ -216,6 +229,7 @@ public static class ChatModelCatalog
             Repository = "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct-GGUF", Revision = "7cdf86ccd1f1bb3491c9b7017b033f2e51367397",
             FileName = "granite-3.3-2b-instruct-Q4_K_M.gguf", Sha256 = "ac71e9e32c0bea919b409c5918f69ca74339854b0319c5065e4e9fb6d95c4852", SizeBytes = 1_545_303_328,
             ContextLength = 131072, Languages = GraniteLanguages,
+            Vision = false,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/ibm-granite/granite-3.3-2b-instruct/blob/main/LICENSE",
             Layers = 40, KeyValueHeads = 8, HeadDimension = 64, ChatTemperature = 0.6, TopP = 0.9, TopK = 40, MinP = 0.05, RepeatPenalty = 1.05,
         },
@@ -226,6 +240,7 @@ public static class ChatModelCatalog
             Repository = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF", Revision = "9217f5db79a29953eb74d5343926648285ec7e67",
             FileName = "qwen2.5-0.5b-instruct-q4_k_m.gguf", Sha256 = "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db", SizeBytes = 491_400_032,
             ContextLength = 32768, Languages = "over 29 languages (incl. English and German)",
+            Vision = false,
             License = "Apache-2.0", LicenseUrl = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/LICENSE",
             Layers = 24, KeyValueHeads = 2, HeadDimension = 64, Tools = true,
             // Qwen2.5 generation config: temperature 0.7, top-p 0.8, top-k 20, repetition penalty 1.05. The tiny model drifts easily: cooler, and a

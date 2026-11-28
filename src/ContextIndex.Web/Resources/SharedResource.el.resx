@@ -3669,6 +3669,20 @@
   <data name="AiFilterCanThink" xml:space="preserve"><value>Μπορεί να σκεφτεί</value></data>
   <data name="AiCatalogShown" xml:space="preserve"><value>{0} από {1, plural, one {# μοντέλο} other {# μοντέλα}}</value></data>
   <data name="AiNoThinkingModels" xml:space="preserve"><value>Κανένα από αυτά τα μοντέλα δεν μπορεί να σκεφτεί.</value></data>
+  <data name="ModelReadsImages" xml:space="preserve"><value>Διαβάζει εικόνες</value></data>
+  <data name="ModelReadsImagesHint" xml:space="preserve"><value>Δέχεται εικόνες ως είσοδο.</value></data>
+  <data name="ModelReadsImagesHint_projector" xml:space="preserve"><value>Δέχεται εικόνες: το αρχείο πολυτροπικού προβολέα του (mmproj) βρίσκεται δίπλα στο αρχείο του μοντέλου.</value></data>
+  <data name="ModelReadsImagesHint_catalog" xml:space="preserve"><value>Δέχεται εικόνες σύμφωνα με τον κατάλογο μοντέλων, μόλις το αρχείο πολυτροπικού προβολέα του (mmproj) βρίσκεται δίπλα στο αρχείο του μοντέλου.</value></data>
+  <data name="ModelReadsImagesHint_huggingface" xml:space="preserve"><value>Δέχεται εικόνες σύμφωνα με το Hugging Face (ετικέτα pipeline, ρύθμιση του μοντέλου ή αρχείο προβολέα στο αποθετήριο).</value></data>
+  <data name="ModelReadsImagesHint_ollama" xml:space="preserve"><value>Δέχεται εικόνες σύμφωνα με το Ollama (οι δυνατότητες του μοντέλου).</value></data>
+  <data name="ModelReadsImagesHint_endpoint" xml:space="preserve"><value>Δέχεται εικόνες σύμφωνα με τις πληροφορίες μοντέλου του τελικού σημείου.</value></data>
+  <data name="ModelVisionNeedsProjector" xml:space="preserve"><value>Λείπει ο προβολέας</value></data>
+  <data name="ModelVisionNeedsProjectorHint" xml:space="preserve"><value>Αυτό το μοντέλο διαβάζει εικόνες μόνο με το αρχείο πολυτροπικού προβολέα του (mmproj), το οποίο δεν είναι εγκατεστημένο: τοποθέτησέ το δίπλα στο αρχείο του μοντέλου, στον φάκελο του μοντέλου.</value></data>
+  <data name="AiFilterReadsImages" xml:space="preserve"><value>Διαβάζει εικόνες</value></data>
+  <data name="AiFilterReadsImagesHint" xml:space="preserve"><value>Μόνο μοντέλα που δέχονται εικόνες: σύμφωνα με τον κατάλογο ή εγκατεστημένα μαζί με το αρχείο προβολέα τους.</value></data>
+  <data name="AiNoVisionModels" xml:space="preserve"><value>Κανένα από αυτά τα μοντέλα δεν διαβάζει εικόνες.</value></data>
+  <data name="AiNoMatchingModels" xml:space="preserve"><value>Κανένα από αυτά τα μοντέλα δεν ταιριάζει με τα φίλτρα.</value></data>
+  <data name="ModelPickerFilterVision" xml:space="preserve"><value>Διαβάζει εικόνες</value></data>
   <data name="AiHfOpenSearch" xml:space="preserve"><value>Εύρεση μοντέλου στο Hugging Face</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>Λήψη {0} · {1}</value></data>
   <data name="AiHfNoGguf" xml:space="preserve"><value>Δεν υπάρχει αρχείο GGUF — αυτό το αποθετήριο δεν μπορεί να εκτελεστεί τοπικά.</value></data>

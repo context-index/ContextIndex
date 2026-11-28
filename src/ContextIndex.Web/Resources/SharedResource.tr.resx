@@ -3669,6 +3669,20 @@
   <data name="AiFilterCanThink" xml:space="preserve"><value>Düşünebilir</value></data>
   <data name="AiCatalogShown" xml:space="preserve"><value>{0} / {1, plural, one {# model} other {# model}}</value></data>
   <data name="AiNoThinkingModels" xml:space="preserve"><value>Bu modellerin hiçbiri düşünemez.</value></data>
+  <data name="ModelReadsImages" xml:space="preserve"><value>Görselleri okur</value></data>
+  <data name="ModelReadsImagesHint" xml:space="preserve"><value>Girdi olarak görselleri kabul eder.</value></data>
+  <data name="ModelReadsImagesHint_projector" xml:space="preserve"><value>Görselleri kabul eder: çok modlu projektör dosyası (mmproj) model dosyasının yanında.</value></data>
+  <data name="ModelReadsImagesHint_catalog" xml:space="preserve"><value>Model kataloğuna göre görselleri kabul eder; bunun için çok modlu projektör dosyasının (mmproj) model dosyasının yanında olması gerekir.</value></data>
+  <data name="ModelReadsImagesHint_huggingface" xml:space="preserve"><value>Hugging Face’e göre görselleri kabul eder (pipeline etiketi, model yapılandırması veya depodaki bir projektör dosyası).</value></data>
+  <data name="ModelReadsImagesHint_ollama" xml:space="preserve"><value>Ollama’ya göre görselleri kabul eder (modelin yetenekleri).</value></data>
+  <data name="ModelReadsImagesHint_endpoint" xml:space="preserve"><value>Uç noktanın model bilgilerine göre görselleri kabul eder.</value></data>
+  <data name="ModelVisionNeedsProjector" xml:space="preserve"><value>Projektör eksik</value></data>
+  <data name="ModelVisionNeedsProjectorHint" xml:space="preserve"><value>Bu model görselleri yalnızca kurulu olmayan çok modlu projektör dosyasıyla (mmproj) okur: dosyayı modelin klasöründe model dosyasının yanına koyun.</value></data>
+  <data name="AiFilterReadsImages" xml:space="preserve"><value>Görselleri okur</value></data>
+  <data name="AiFilterReadsImagesHint" xml:space="preserve"><value>Yalnızca görselleri kabul eden modeller: kataloğa göre veya projektör dosyasıyla birlikte kurulu olanlar.</value></data>
+  <data name="AiNoVisionModels" xml:space="preserve"><value>Bu modellerin hiçbiri görselleri okumuyor.</value></data>
+  <data name="AiNoMatchingModels" xml:space="preserve"><value>Bu modellerin hiçbiri filtrelere uymuyor.</value></data>
+  <data name="ModelPickerFilterVision" xml:space="preserve"><value>Görselleri okur</value></data>
   <data name="AiHfOpenSearch" xml:space="preserve"><value>Hugging Face'te model bul</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>{0} indir · {1}</value></data>
   <data name="AiHfNoGguf" xml:space="preserve"><value>GGUF dosyası yok — bu depo yerel olarak çalışamaz.</value></data>
