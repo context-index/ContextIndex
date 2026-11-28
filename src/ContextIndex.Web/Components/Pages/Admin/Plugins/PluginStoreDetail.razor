@@ -284,7 +284,8 @@
                                 data-testid="plugin-store-detail-buy" data-ui-id="admin.plugins.store.detail.buy">@L["CloudBuy"]</Button>
                     }
                 }
-                @if (item.Catalog is { } catalogItem)
+                @* Installed in the version on offer (or a newer one): nothing to install or update; the header shows "Installed". *@
+                @if (item.Catalog is { } catalogItem && (catalogItem.InstalledVersion is null || item.UpdateAvailable))
                 {
                     @if (catalogItem.Installable)
                     {

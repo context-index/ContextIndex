@@ -11,7 +11,8 @@ namespace ContextIndex.Showcase.Docs;
 /// <item>the one-time notice of the migration (<c>interface/dark-mode-notice</c>): a browser that had chosen the built-in dark theme of
 /// earlier versions, without the plugin;</item>
 /// <item>the theme switch without the plugin (<c>interface/theme-switch</c>) and the dialog its dark entry opens
-/// (<c>interface/dark-mode-dialog</c>), as administrators see them, with the store switched off.</item>
+/// (<c>interface/dark-mode-dialog</c>), as administrators see them, with the store switched off; and the same dialog while the plugin is
+/// installed but not selected under Extension points (<c>interface/dark-mode-dialog-installed</c>).</item>
 /// </list>
 /// </summary>
 public sealed partial class DocsPartC
@@ -124,6 +125,27 @@ public sealed partial class DocsPartC
             { "open", "[data-testid=dark-mode-dialog-open]" },
         });
         await page.Locator("[data-testid=dark-mode-dialog-cancel]").ClickAsync();
+        await page.Locator(dialog).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+
+        // The plugin is installed but not selected under Extension points: the dialog says so instead of asking to install it.
+        DocsUiContributions.DarkModeInstalledNotSelected = true;
+        try
+        {
+            await page.Locator("[data-testid=theme-toggle]").ClickAsync();
+            await page.Locator($"{ThemeMenu} [data-testid=theme-dark-mode]").ClickAsync();
+            await page.Locator($"{dialog} [data-testid=dark-mode-dialog-settings]").WaitForAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "interface/dark-mode-dialog-installed", dialog, new Regions
+            {
+                { "text", "[data-testid=dark-mode-dialog-text]" },
+                { "settings", "[data-testid=dark-mode-dialog-settings]" },
+            });
+            await page.Locator("[data-testid=dark-mode-dialog-cancel]").ClickAsync();
+        }
+        finally
+        {
+            DocsUiContributions.DarkModeInstalledNotSelected = false;
+        }
     }
 
     /// <summary>

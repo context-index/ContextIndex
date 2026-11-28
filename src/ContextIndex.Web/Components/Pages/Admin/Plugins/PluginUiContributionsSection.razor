@@ -6,7 +6,7 @@
    for everyone (audited ui-contribution.visibility-changed); the plugin stays selected. Rendered only while a plugin contributes something. *@
 @if (contributions.Count > 0)
 {
-    <Section Flush="true" data-testid="plugin-ui-contributions" data-ui-id="admin.plugins.ui-contributions">
+    <Section Flush="true" data-testid="plugin-ui-contributions" data-ui-id="admin.plugins.ui-contributions" Id="plugin-ui-contributions">
         <TitleContent>@L["UiContribTitle"] <Badge>@contributions.Count(c => !c.Hidden)</Badge></TitleContent>
         <ChildContent>
             <div class="ci-section-inset"><p class="ci-help ci-m0">@L["UiContribHint"]</p></div>

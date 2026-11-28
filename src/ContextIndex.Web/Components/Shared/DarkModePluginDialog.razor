@@ -1,3 +1,4 @@
+@using ContextIndex.Core.Extensions
 @using ContextIndex.Core.Usage
 @inject IStringLocalizer<SharedResource> L
 @inject IServiceProvider Services
@@ -5,18 +6,39 @@
 @* Shown when someone picks the dark theme in the theme switch and no plugin offers one: ContextIndex has the light theme only, the dark
    theme is the Dark Mode plugin (free from the plugin catalog, it may become paid later). Administrators get the plugin's entry in the
    plugin catalog (Administration → Plugins, filtered to the plugin; the free-plugin terms are confirmed there on install); other users are
-   asked to turn to an administrator. Works with the store switched off (free plugins come from the catalog) and shows no prices. Nothing is
-   changed; counted (theme.dark-mode-dialog.shown / .install-clicked / .dismissed), not audited. *@
+   asked to turn to an administrator. Works with the store switched off (free plugins come from the catalog) and shows no prices.
+   When the plugin is installed and active but its theme is not offered (Installed: not selected under Extension points, its licence, its
+   own answer, hidden), it never asks to install it: administrators read why and get the place to change it, other users are asked to turn
+   to an administrator. Nothing is changed; counted (theme.dark-mode-dialog.shown / .install-clicked / .dismissed, .installed-shown.<reason>,
+   .settings-opened), not audited. *@
 <Dialog Open="Open" OpenChanged="OpenChangedAsync" Title="@L["DarkModeDialogTitle"]" Icon="@Icons.Moon" Size="DialogSize.Small" TestId="dark-mode-dialog">
     <ChildContent>
-        <div class="ci-stack-sm" data-testid="dark-mode-dialog-text" data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog">
-            <p class="ci-m0">@L[Administrator ? "DarkModeDialogText" : "DarkModeDialogAskAdmin"]</p>
+        <div class="ci-stack-sm" data-testid="dark-mode-dialog-text" data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog"
+             data-installed="@(Installed is { Active: true } ? Installed.Withheld ?? "offered" : null)">
+            @if (Installed is { Active: true } state)
+            {
+                <p class="ci-m0">@L[InstalledText(state)]</p>
+                @if (Administrator && state.Problem is { Length: > 0 } problem)
+                {
+                    <p class="ci-m0 ci-small ci-text-2" data-testid="dark-mode-dialog-reason">@problem</p>
+                }
+            }
+            else
+            {
+                <p class="ci-m0">@L[Administrator ? "DarkModeDialogText" : "DarkModeDialogAskAdmin"]</p>
+            }
         </div>
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Secondary" OnClick="CancelAsync" data-testid="dark-mode-dialog-cancel"
                 data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.cancel">@L["Cancel"]</Button>
-        @if (Administrator)
+        @if (Administrator && Installed is { Active: true } active)
+        {
+            @* Like the store button: closes the dialog first, then opens the place to change it (counted). *@
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plug" OnClick="() => OpenSettingsAsync(active.Withheld)" data-testid="dark-mode-dialog-settings"
+                    data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.settings">@L["DarkModeDialogOpenSettings"]</Button>
+        }
+        else if (Administrator)
         {
             @* The primary button: closes the dialog first, then opens the plugin's detail view in the plugin store (counted). *@
             <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plug" OnClick="OpenStoreAsync" data-testid="dark-mode-dialog-open"
@@ -32,13 +54,33 @@
     /// <summary>The plugin's detail view in the plugin store (Administration › Plugin store).</summary>
     public static string CatalogLink => ContextIndex.Infrastructure.Extensions.PluginStoreLinks.For(PluginId);
 
+    /// <summary>
+    /// Where an administrator changes why the installed plugin offers no theme: the selection under Extension points, the hide list under UI
+    /// contributions, or the plugin's card (its licence, its own answer).
+    /// </summary>
+    public static string SettingsLink(string? withheld) => "/admin/plugins?plugin=" + Uri.EscapeDataString(PluginId) + withheld switch
+    {
+        UiThemeWithheld.NotSelected => "#plugin-extension-points",
+        UiThemeWithheld.Hidden => "#plugin-ui-contributions",
+        _ => "",
+    };
+
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     /// <summary>Administrators get the catalog button; other users are asked to turn to an administrator.</summary>
     [Parameter] public bool Administrator { get; set; }
+    /// <summary>The state of the installed plugin (null or not active: it is not installed, the dialog offers the plugin catalog).</summary>
+    [Parameter] public UiThemePluginState? Installed { get; set; }
 
     private bool shown;
     private bool installed;
+
+    private string InstalledText(UiThemePluginState state) => !Administrator ? "DarkModeDialogInstalledAskAdmin" : state.Withheld switch
+    {
+        UiThemeWithheld.NotSelected => "DarkModeDialogNotSelected",
+        UiThemeWithheld.Hidden => "DarkModeDialogHidden",
+        _ => "DarkModeDialogWithheld",
+    };
 
     protected override void OnParametersSet()
     {
@@ -46,8 +88,9 @@
         {
             installed = false;
             Count("theme.dark-mode-dialog.shown");
+            if (Installed is { Active: true } state) Count("theme.dark-mode-dialog.installed-shown." + (state.Withheld ?? "offered"));
         }
-        // Closed without opening the catalog (Cancel, Escape, the close button).
+        // Closed without opening the catalog or the plugin's settings (Cancel, Escape, the close button).
         if (!Open && shown && !installed) Count("theme.dark-mode-dialog.dismissed");
         shown = Open;
     }
@@ -64,5 +107,13 @@
         Count("theme.dark-mode-dialog.install-clicked");
         await OpenChanged.InvokeAsync(false);
         Navigation.NavigateTo(CatalogLink);
+    }
+
+    private async Task OpenSettingsAsync(string? withheld)
+    {
+        installed = true;
+        Count("theme.dark-mode-dialog.settings-opened");
+        await OpenChanged.InvokeAsync(false);
+        Navigation.NavigateTo(SettingsLink(withheld));
     }
 }

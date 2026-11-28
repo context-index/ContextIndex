@@ -70,6 +70,35 @@ public sealed record UiThemeView(string Id, string Title, string Base, string Ui
     public static UiThemeView? DarkOf(IEnumerable<UiThemeView> themes) => themes.FirstOrDefault(t => t.Base == "dark");
 }
 
+/// <summary>Why an active plugin's themes are not in the theme switch (<see cref="UiThemePluginState.Withheld"/>).</summary>
+public static class UiThemeWithheld
+{
+    /// <summary>The plugin's ui-contributions provider is not selected under Extension points.</summary>
+    public const string NotSelected = "not-selected";
+
+    /// <summary>The host refuses the plugin for its licence (a paid plugin without a usable licence, or a check that is still running).</summary>
+    public const string Licence = "licence";
+
+    /// <summary>The plugin answered that its themes are not available (its own reason in <see cref="UiThemePluginState.Problem"/>).</summary>
+    public const string Unavailable = "unavailable";
+
+    /// <summary>An administrator hid the plugin's themes for everyone.</summary>
+    public const string Hidden = "hidden";
+}
+
+/// <summary>
+/// The state of a plugin's themes for the theme switch (its dialog about the Dark Mode plugin): whether the plugin is active (installed,
+/// approved, loaded), and why its themes are not offered now.
+/// </summary>
+/// <param name="Active">The plugin is active. False: not installed, not approved or deactivated (the dialog offers the plugin catalog).</param>
+/// <param name="Withheld">Why an active plugin's themes are not offered (<see cref="UiThemeWithheld"/>); null when they are offered.</param>
+/// <param name="Problem">The reason in plain text (the host's licence verdict or the plugin's own answer; administrators only), or null.</param>
+public sealed record UiThemePluginState(bool Active, string? Withheld, string? Problem)
+{
+    /// <summary>The plugin is not active.</summary>
+    public static UiThemePluginState NotActive { get; } = new(false, null, null);
+}
+
 /// <summary>
 /// The host side of the extension point <c>ui-contributions</c>: which contributions a user sees (selected, licensed, available according to
 /// the plugin, not hidden, in the audience), their checked content, their actions (audited), their settings (validated, stored, audited), the
@@ -118,4 +147,20 @@ public interface IUiContributions
 
     /// <summary>Counts a theme chosen in the theme switch (usage statistics; no state change).</summary>
     void CountThemeChosen(bool pluginTheme);
+
+    /// <summary>
+    /// Whether a plugin is active and why its themes are not offered now (the theme switch's dialog about the Dark Mode plugin, so that it does
+    /// not ask to install a plugin that is installed). Never throws for a failing plugin.
+    /// </summary>
+    Task<UiThemePluginState> ThemePluginStateAsync(string pluginId, CancellationToken cancellationToken) => Task.FromResult(UiThemePluginState.NotActive);
+
+    /// <summary>
+    /// Raised (on a background thread) after the contributions may have changed: a plugin was activated, revoked or unloaded, a selection
+    /// under Extension points or the hide list changed. Open pages read the themes again (the theme switch), without a reload.
+    /// </summary>
+    event Action? Changed
+    {
+        add { }
+        remove { }
+    }
 }
