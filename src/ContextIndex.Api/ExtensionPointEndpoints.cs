@@ -139,12 +139,18 @@ public static class ExtensionPointEndpoints
         catalog.MapPut("", async (HttpContext http, PluginCatalogService service, PluginCatalogSettingsRequest request) =>
                 Results.Ok(await service.SetAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
             .Audited("plugin.catalog.settings-changed").WithSummary("Switch the signed plugin catalog on or off and set its https address (off by default).")
+            .WithDescription("A value set by the configuration (ContextIndex:Plugins:Catalog:Enabled, ContextIndex:Plugins:Catalog:Url) cannot be changed here, and in " +
+                             "the official container the address comes only from the configuration: such a change is refused with 409 and the problem code " +
+                             "plugin-catalog-locked (with setting and reason; GET shows enabledLocked, urlLocked and urlLockReason). Switching the catalog on or " +
+                             "off stays allowed unless the configuration sets it. Development: http on 127.0.0.1, localhost or [::1] is accepted in the " +
+                             "Development environment or with ContextIndex:Plugins:Catalog:AllowLoopbackHttp, never in the container.")
             .Produces<PluginCatalogDocument>();
         catalog.MapPost("/refresh", async (HttpContext http, PluginCatalogService service) =>
                 Results.Ok(await service.RefreshAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("plugin.catalog.refreshed")
             .WithSummary("Fetch the catalog and its signature and verify them with the trusted publisher keys (nothing is installed).")
-            .Produces<PluginCatalogDocument>();        catalog.MapGet("/plugins", async (HttpContext http, PluginCatalogService service) => Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .Produces<PluginCatalogDocument>();
+        catalog.MapGet("/plugins", async (HttpContext http, PluginCatalogService service) => Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("The catalog's plugins with their verdict for this computer (compatible or not, and why), the installed version and whether each can be installed here.")
             .Produces<IReadOnlyList<PluginCatalogItem>>();
         catalog.MapPost("/plugins/{pluginId}/install", async (HttpContext http, PluginCatalogService service, string pluginId, PluginCatalogInstallRequest request) =>
@@ -155,6 +161,22 @@ public static class ExtensionPointEndpoints
                              "(the acceptance is stored with the plugin's install record and audited).")
             .Produces<Infrastructure.Plugins.PluginInstallResult>();
 
+
+        // Favourites of the plugin store (each administrator's own; synced with the linked ContextIndex Cloud account when it offers them)
+        var favorites = app.MapGroup("/api/v1/admin/plugins/store/favorites").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
+            .RequireRateLimiting(PluginEndpoints.RateLimitPolicy).WithTags("Administration").WithProblemResponses();
+        favorites.MapGet("", async (HttpContext http, PluginStoreFavoritesService service) => Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Your favourite plugins of the plugin store and whether they are synced with the linked ContextIndex Cloud account.")
+            .Produces<PluginFavoritesView>();
+        favorites.MapPut("/{pluginId}", async (HttpContext http, PluginStoreFavoritesService service, string pluginId) =>
+                Results.Ok(await service.SetAsync(await http.GetAccessScopeAsync(), pluginId, true, http.RequestAborted)))
+            .Audited("plugin-store.favorite-changed").WithSummary("Mark a plugin of the store as one of your favourites.")
+            .Produces<PluginFavoritesView>();
+        favorites.MapDelete("/{pluginId}", async (HttpContext http, PluginStoreFavoritesService service, string pluginId) =>
+                Results.Ok(await service.SetAsync(await http.GetAccessScopeAsync(), pluginId, false, http.RequestAborted)))
+            .Audited("plugin-store.favorite-changed").WithSummary("Remove a plugin from your favourites of the store.")
+            .Produces<PluginFavoritesView>();
 
         // Feature map of a project (its readers)
         var features = app.MapGroup("/api/v1/projects/{projectId}/features").RequireAuthorization(Policies.KnowledgeRead).AddEndpointFilter<DomainExceptionFilter>()

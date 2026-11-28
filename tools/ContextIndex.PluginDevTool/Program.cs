@@ -30,7 +30,10 @@ public static class Program
               Validates a package like ContextIndex does and reports its signature state.
           issue-license --key <private.pem> --plugin <id> --licensee <name> (--instance <installation-id> | --any-instance)
                         --out <license.cilic> [--expires yyyy-MM-dd] [--not-before yyyy-MM-dd] [--grace-days n] [--features a,b]
-                        [--license-id id] [--refresh-url https://... --max-offline-days n] [--password-env VAR]
+                        [--license-id id] [--refresh-url https://... --max-offline-days n] [--trial <days>] [--password-env VAR]
+              --trial issues a development trial licence (trial: true, no grace period, expires after <days> days from now) in the
+              licensing library's trial format, as the licence service issues trials; not with --expires, --not-before,
+              --grace-days or --refresh-url. For development and tests only: customers get trials from the licence service.
           inspect-license <license.cilic> [--public-key <public-key-file>] [--plugin <id>] [--instance <id>]
               issue-license and inspect-license handle format-1 licenses (one installation); new licenses use 'license'.
 
@@ -209,6 +212,22 @@ public static class Program
         var instance = a.Value("instance");
         if (anyInstance == (instance is not null)) return Fail("Give exactly one of --instance <installation-id> and --any-instance.");
         var refreshUrl = a.Value("refresh-url");
+        if (a.Value("trial") is { } trialDays)
+        {
+            if (!int.TryParse(trialDays, NumberStyles.None, CultureInfo.InvariantCulture, out var days) || days is < 1 or > 365)
+                return Fail("--trial takes the number of days (1-365).");
+            if (new[] { "expires", "not-before", "grace-days", "refresh-url", "max-offline-days" }.FirstOrDefault(a.Has) is { } conflicting)
+                return Fail($"--trial sets the end itself (no grace period): it cannot be combined with --{conflicting}.");
+            var trial = LicenseTrials.Payload(a.Required("plugin"), a.Required("licensee"), instance, DateTimeOffset.UtcNow, days,
+                (a.Value("features") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+            if (a.Value("license-id") is { } trialId) trial = trial with { LicenseId = trialId };
+            var trialOutput = Path.GetFullPath(a.Required("out"));
+            File.WriteAllBytes(trialOutput, LicenseIssuer.Issue(trial, File.ReadAllText(a.Required("key")), Password(a)));
+            Console.WriteLine($"{trialOutput}: DEVELOPMENT trial licence {trial.LicenseId} for '{trial.Licensee}', plugin {trial.PluginId}, " +
+                              (trial.InstanceId is null ? "any installation" : "installation " + trial.InstanceId) + $", ends {trial.ExpiresAt:yyyy-MM-dd HH:mm}Z " +
+                              $"({days} day(s), no grace period)");
+            return 0;
+        }
         var payload = new LicensePayload
         {
             LicenseId = a.Value("license-id") ?? "LIC-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),

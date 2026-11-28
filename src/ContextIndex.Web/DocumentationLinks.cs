@@ -60,6 +60,7 @@ public static class DocumentationLinks
         new("developers", "user-guide/integrations"),
         new("api/docs", "user-guide/api-docs"),
         new("admin/oauth-clients", "administration/oauth-clients"),
+        new("admin/plugins/store", "administration/plugin-store"),
         new("admin/plugins", "administration/plugins"),
         new("admin/users", "administration/users-and-access"),
         new("admin/sign-in", "administration/sign-in-methods"),

@@ -148,6 +148,12 @@ public sealed class DomainExceptionFilter : IEndpointFilter
             // A validation problem naming the parameter when the message or ParamName identifies one ("groupBy must be one of ...").
             return ApiProblems.FromArgumentException(context.HttpContext, ex);
         }
+        catch (Infrastructure.Extensions.PluginCatalogLockedException ex)
+        {
+            // A catalog setting set by the configuration (or the address in the official container): administrators cannot change it.
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Catalog setting locked",
+                extensions: new Dictionary<string, object?> { ["code"] = Infrastructure.Extensions.PluginCatalogLockedException.Code, ["setting"] = ex.Setting, ["reason"] = ex.Reason });
+        }
         catch (InvalidOperationException ex) when (SafeErrors.IsUserFacing(ex))
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Conflict");

@@ -42,6 +42,8 @@
     [Parameter] public string? TriggerClass { get; set; }
     [Parameter] public string? TestId { get; set; }
     [Parameter] public string? Class { get; set; }
+    /// <summary>Called when the menu opens (after it is shown), for menus whose items can change while the page is open.</summary>
+    [Parameter] public EventCallback OnOpen { get; set; }
 
     internal void Register(MenuItem item)
     {
@@ -59,6 +61,7 @@
         }
         open = true;
         focusFirst = true;
+        await OnOpen.InvokeAsync();
     }
 
     protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
@@ -106,6 +109,7 @@
         {
             open = true;
             focusFirst = true;
+            await OnOpen.InvokeAsync();
         }
     }
 

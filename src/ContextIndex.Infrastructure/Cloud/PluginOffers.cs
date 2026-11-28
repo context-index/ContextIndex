@@ -45,7 +45,7 @@ public sealed class CloudPluginOffers(ContextIndexDbContext db, CloudStateStore 
         if (plugin is not { ForSale: true, Name.Length: > 0 } || plugin.State is not ("active" or "live")) return null;
         if (!CloudService.CompatibilityOf(plugin).Compatible || Installed(pluginId)) return null;
         return new PluginOffer(pluginId, plugin.Name.Length > 200 ? plugin.Name[..200] : plugin.Name,
-            "/admin/plugins?plugin=" + Uri.EscapeDataString(pluginId) + "#plugin-cloud");
+            Extensions.PluginStoreLinks.For(pluginId));
     }
 
     /// <summary>A production deployment of the cloud (the status of a staging deployment says <c>"deployment": "staging"</c>).</summary>

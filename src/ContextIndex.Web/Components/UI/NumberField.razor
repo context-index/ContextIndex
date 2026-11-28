@@ -9,7 +9,7 @@
     <div class="ci-control @(ShownError is not null ? "ci-control-invalid" : "") @(Disabled ? "ci-control-disabled" : "") @(ReadOnly ? "ci-control-readonly" : "")">
         <input id="@InputId" type="number" class="ci-input" inputmode="numeric" placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly" required="@Required"
                min="@Min" max="@Max" step="@Step" aria-invalid="@(ShownError is not null ? "true" : null)" aria-describedby="@DescribedBy"
-               value="@text" @onchange="OnChange" @attributes="AdditionalAttributes" />
+               value="@text" @onchange="OnChange" @oninput="OnInput" @attributes="AdditionalAttributes" />
         @if (!string.IsNullOrEmpty(Suffix))
         {
             <span class="ci-help">@Suffix</span>
@@ -46,6 +46,8 @@
     [Parameter] public bool Required { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public bool ReadOnly { get; set; }
+    /// <summary>Report each valid number while typing (oninput), not only when the field loses focus.</summary>
+    [Parameter] public bool Immediate { get; set; }
     [Parameter] public string? Id { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
@@ -61,6 +63,20 @@
         shown = Value;
         text = BindConverter.FormatValue(Value, System.Globalization.CultureInfo.InvariantCulture)?.ToString();
         parseError = null;
+    }
+
+    private async Task OnInput(ChangeEventArgs args)
+    {
+        if (!Immediate) return;
+        var typed = args.Value?.ToString();
+        // Partial input (empty, "-") is left for the change event, which reports the parse error.
+        if (!BindConverter.TryConvertTo<TValue>(typed, System.Globalization.CultureInfo.InvariantCulture, out var value)) return;
+        text = typed;
+        parseError = null;
+        if (EqualityComparer<TValue?>.Default.Equals(shown, value)) return;
+        shown = value;
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
     }
 
     private async Task OnChange(ChangeEventArgs args)

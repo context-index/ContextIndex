@@ -54,7 +54,7 @@ public sealed partial class DocsPartC
         await using (var context = await AdminCentralContextAsync(browser, target, DocsVariant.English, state))
         {
             var page = await context.NewPageAsync();
-            await GotoAsync(page, "/admin/plugins");
+            await GotoAsync(page, "/admin/plugins/store");
             await page.Locator($"{section} [data-testid=plugin-cloud-link]").ClickAsync();
             await page.Locator($"{section} [data-testid=plugin-cloud-user-code]").WaitForAsync();
             cloud.ApproveLink();
@@ -67,7 +67,7 @@ public sealed partial class DocsPartC
             {
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
-                await GotoAsync(page, "/admin/plugins");
+                await GotoAsync(page, "/admin/plugins/store");
                 await page.Locator($"{section} [data-testid=plugin-cloud-account]").WaitForAsync(new() { Timeout = 30_000 });
                 if (await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").CountAsync() == 0)
                     await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
@@ -82,6 +82,7 @@ public sealed partial class DocsPartC
                     { "prices", "[data-testid=plugin-cloud-prices]" },
                     { "actions", "[data-testid=plugin-cloud-free]" },
                 });
+                await CaptureCloudStoreAsync(page, variant);
 
                 // The free Personal licence: the terms, the internet note and the non-commercial confirmation (not confirmed).
                 await page.Locator($"{section} [data-testid=plugin-cloud-free]").First.ClickAsync();

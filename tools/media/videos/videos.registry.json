@@ -207,7 +207,7 @@
         "reference": "voices and settings: voice-over/README.md of the private repository context-index/ContextIndex-Media-Production"
       },
       "outputs": {
-        "en": { "file": "contextindex-intro-animated.en.mp4", "sha256": "781ed613b13381fac32b76193609fd781156d4a32a81d6c54671a27af46dc9e0", "bytes": 26272701, "fingerprint": "5d97d21688ee.87c82ef2d176.1cd753751868.fde3603f6a09", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: inputs, ui", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\contextindex-intro-animated.mp4" }
+        "en": { "file": "contextindex-intro-animated.en.mp4", "sha256": "781ed613b13381fac32b76193609fd781156d4a32a81d6c54671a27af46dc9e0", "bytes": 26272701, "fingerprint": "5d97d21688ee.87c82ef2d176.1cd753751868.fde3603f6a09", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: inputs, ui; screenshots not valid: overview/page en.light, system-monitor/page en.light, indexing/page en.light, search/page en.light, graph/knowledge en.light, impact/page en.light, chat/page en.light, developers/page en.light, embeddings/hardware en.light", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\contextindex-intro-animated.mp4" }
       },
       "notes": "Imported from the scratchpad project media-intro-v5 (render of 2026-11-25); the import only moved shared code to src/shared and renamed the composition."
     },
@@ -561,7 +561,7 @@
         "text": ["tools/media/remotion/narration/intro-narrated/NARRATION.md", "tools/media/remotion/narration/intro-narrated/narration.json"]
       },
       "outputs": {
-        "en": { "file": "contextindex-intro-v2.en.mp4", "sha256": "ae9ac99d975bafd68721caa896b89884cf4f789d2c30f2a856c371ed36f67034", "bytes": 13702805, "fingerprint": "57953138cc8e.45d79c2e9cb0.3b0435d2ad3f.3772641d52fa", "rendered": "2026-11-24", "status": "outdated", "reason": "changed: inputs, ui", "location": "local, not yet a release asset: C:\\Users\\husam\\AppData\\Local\\Temp\\claude\\b16908465ce11c49\\aa05190e-40aa-4c48-b196-482db55ba222\\scratchpad\\media-intro-v2\\renders\\v2\\contextindex-intro-v2.mp4" }
+        "en": { "file": "contextindex-intro-v2.en.mp4", "sha256": "ae9ac99d975bafd68721caa896b89884cf4f789d2c30f2a856c371ed36f67034", "bytes": 13702805, "fingerprint": "57953138cc8e.45d79c2e9cb0.3b0435d2ad3f.3772641d52fa", "rendered": "2026-11-24", "status": "outdated", "reason": "changed: inputs, ui; screenshots not valid: overview/page en.light, system-monitor/page en.light, search/page en.light, ai-models/status en.light, chat/page en.light", "location": "local, not yet a release asset: C:\\Users\\husam\\AppData\\Local\\Temp\\claude\\b16908465ce11c49\\aa05190e-40aa-4c48-b196-482db55ba222\\scratchpad\\media-intro-v2\\renders\\v2\\contextindex-intro-v2.mp4" }
       },
       "notes": "Imported from the scratchpad project media-intro-v2; superseded by intro-animated and kept for reference."
     },
@@ -641,9 +641,9 @@
       ],
       "keys": ["NavOverview", "OverviewSubtitle"],
       "outputs": {
-        "ar": { "file": "feature-clip-overview.ar.mp4", "sha256": "af123fdc69cf12259a4d88320d293b461bc95deac0b5e1de4d2851493b05e633", "bytes": 4048119, "fingerprint": "d3c75c8c7649.8ae8e0a16783.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: inputs", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4)" },
-        "de": { "file": "feature-clip-overview.de.mp4", "sha256": "508246c1ad886ac421a8ce8d37cac5cfc7ef8bee4c780ee682ce09e5b4b8cab8", "bytes": 4590847, "fingerprint": "d3c75c8c7649.ac6bcb9d169c.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: inputs", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4)" },
-        "en": { "file": "feature-clip-overview.en.mp4", "sha256": "3dbbfe43e9cf60597b30295539fd73373e68e7d93dc645d910453f616546c803", "bytes": 4247594, "fingerprint": "d3c75c8c7649.02c47ae18c8d.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: inputs", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4)" }
+        "ar": { "file": "feature-clip-overview.ar.mp4", "sha256": "af123fdc69cf12259a4d88320d293b461bc95deac0b5e1de4d2851493b05e633", "bytes": 4048119, "fingerprint": "d3c75c8c7649.8ae8e0a16783.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: inputs; screenshots not valid: overview/page ar.light, overview/health ar.light", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.ar.mp4)" },
+        "de": { "file": "feature-clip-overview.de.mp4", "sha256": "508246c1ad886ac421a8ce8d37cac5cfc7ef8bee4c780ee682ce09e5b4b8cab8", "bytes": 4590847, "fingerprint": "d3c75c8c7649.ac6bcb9d169c.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: inputs; screenshots not valid: overview/page de.light, overview/health de.light", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.de.mp4)" },
+        "en": { "file": "feature-clip-overview.en.mp4", "sha256": "3dbbfe43e9cf60597b30295539fd73373e68e7d93dc645d910453f616546c803", "bytes": 4247594, "fingerprint": "d3c75c8c7649.02c47ae18c8d.e3b0c44298fc.d5921eb29954", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: inputs; screenshots not valid: overview/page en.light, overview/health en.light", "location": "release media-renders (local: artifacts/media/renders/feature-clip-overview.en.mp4)" }
       }
     },
     {
