@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="100_documents_e302b5aa" xml:space="preserve"><value>100 مستند</value></data>
+  <data name="100_entries_1b3cde90" xml:space="preserve"><value>100 إدخال</value></data>
   <data name="100_groups_0fc98f2d" xml:space="preserve"><value>100 مجموعة</value></data>
   <data name="100_lines_d2a7967d" xml:space="preserve"><value>100 سطر</value></data>
   <data name="100_nodes_46439499" xml:space="preserve"><value>100 عقدة</value></data>
@@ -15,6 +16,7 @@
   <data name="400_lines_43d24436" xml:space="preserve"><value>400 سطر</value></data>
   <data name="4_bit_K_quant_7d9e5178" xml:space="preserve"><value>K-quant بدقة 4 بت</value></data>
   <data name="500_documents_30c19d2d" xml:space="preserve"><value>500 مستند</value></data>
+  <data name="500_entries_a48ab8f8" xml:space="preserve"><value>500 إدخال</value></data>
   <data name="50_runs_bb4f911b" xml:space="preserve"><value>50 تشغيلًا</value></data>
   <data name="8_bit_928f7dab" xml:space="preserve"><value>8 بت</value></data>
   <data name="API_key_16f0ee47" xml:space="preserve"><value>مفتاح API</value></data>
@@ -94,10 +96,12 @@
   <data name="Architecture_map_projects_modules_f7294cb6" xml:space="preserve"><value>خريطة البنية: المشاريع، والوحدات، والخدمات، ونقاط النهاية، والعمّال (workers)، ونقاط الدخول، وقواعد البيانات.</value></data>
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>طرح سؤال</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>طرح سؤال (أو regenerate=true: استبدال الإجابة الأخيرة)؛ تُبَث الإجابة على هيئة أحداث مرسَلة من الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done | error).</value></data>
+  <data name="At_most_512_MB_729a3a7d" xml:space="preserve"><value>512 ميغابايت ومليون إدخال كحد أقصى</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>أحداث التدقيق المطلوب إرجاعها (الأحدث أولًا، 1-2000).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>نجحت المصادقة، لكن الدور أو إذن المشروع أو الجلسة أو ترويسة CSRF مفقود</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>تلقائي (GPU الافتراضية)</value></data>
+  <data name="Back_to_the_defaults_9c7cb347" xml:space="preserve"><value>العودة إلى القيم الافتراضية</value></data>
   <data name="BGE_M3_e839b222" xml:space="preserve"><value>BGE-M3</value></data>
   <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>العودة إلى قاعدة بيانات متقاعدة</value></data>
   <data name="Back_to_the_administrator_921b6d6f" xml:space="preserve"><value>العودة إلى الإعدادات الافتراضية للمسؤول.</value></data>
@@ -170,7 +174,23 @@
   <data name="Created_d70b9e24" xml:space="preserve"><value>تم الإنشاء</value></data>
   <data name="Cross_project_map_projects_5e19479a" xml:space="preserve"><value>خريطة عابرة للمشاريع: المشاريع، وقواعد بياناتها، وروابط المشاريع، والعلاقات المحلولة بين المشاريع.</value></data>
   <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>الموارد الحالية للمضيف والعملية والحاوية وGPU والقرص والشبكة والمستشعرات.</value></data>
+  <data name="Deny_starting_processes_80ad7420" xml:space="preserve"><value>رفض تشغيل العمليات</value></data>
+  <data name="Download_id_id_in_6487bf1b" xml:space="preserve"><value>معرّف التنزيل (قيمة id في GET /api/v1/admin/cloud/downloads).</value></data>
+  <data name="Entries_per_page_at_3801e490" xml:space="preserve"><value>عدد الإدخالات في الصفحة (500 كحد أقصى).</value></data>
   <data name="Every_GPU_and_NPU_65e6a1f9" xml:space="preserve"><value>جميع وحدات GPU وNPU في المضيف، أيًّا كانت الشركة المصنّعة (النوع، والشركة المصنّعة، وبرنامج التشغيل، والاستخدام لكل محرك، والذاكرة، ودرجة الحرارة، والقدرة)، مع متوسط استخدام كل جهاز خلال النافذة الزمنية (1-900 ث، والافتراضي 60).</value></data>
+  <data name="Grant_a_network_host_982977aa" xml:space="preserve"><value>منح الإذن لمضيف في الشبكة ولنقطة اتصال في الشبكة على عنوانها</value></data>
+  <data name="Model_files_802ee412" xml:space="preserve"><value>ملفات النماذج</value></data>
+  <data name="Models_d17d2d78" xml:space="preserve"><value>النماذج</value></data>
+  <data name="Name_of_a_credential_c9b577c0" xml:space="preserve"><value>اسم بيانات اعتماد يعلنها المكوّن الإضافي (credential:&lt;name&gt; في GET /api/v1/admin/plugins/permissions/{pluginId}).</value></data>
+  <data name="Only_downloads_of_this_bef11dbc" xml:space="preserve"><value>التنزيلات من هذا النوع فقط؛ احذفه لتشمل كل الأنواع.</value></data>
+  <data name="Only_entries_of_this_28514df8" xml:space="preserve"><value>إدخالات هذه المجموعة فقط.</value></data>
+  <data name="Only_entries_whose_key_604d8649" xml:space="preserve"><value>الإدخالات التي يبدأ مفتاحها بهذا النص فقط.</value></data>
+  <data name="Only_entries_with_this_37d05380" xml:space="preserve"><value>الإدخالات التي تحمل هذا الوسم فقط.</value></data>
+  <data name="Only_the_plugin_wide_c2d89722" xml:space="preserve"><value>إدخالات المكوّن الإضافي بأكمله فقط (لا إدخالات مشروع بعينه).</value></data>
+  <data name="Other_files_f456eff6" xml:space="preserve"><value>ملفات أخرى</value></data>
+  <data name="Paging_cursor_next_of_63f97b93" xml:space="preserve"><value>مؤشر التقسيم إلى صفحات: قيمة next من الصفحة السابقة؛ احذفه للصفحة الأولى.</value></data>
+  <data name="Plugin_id_id_in_06e21dd9" xml:space="preserve"><value>معرّف المكوّن الإضافي (قيمة id في بيان المكوّن الإضافي وفي متجر السحابة).</value></data>
+  <data name="Prepared_index_bundles_853b3bf8" xml:space="preserve"><value>حزم فهارس مُعدّة مسبقًا</value></data>
   <data name="Seconds_of_in_memory_567ce5d7" xml:space="preserve"><value>عدد ثواني العينات المحفوظة في الذاكرة التي يُحسب عليها متوسط استخدام كل جهاز (1-900).</value></data>
   <data name="Data_access_0ea0a945" xml:space="preserve"><value>الوصول إلى البيانات</value></data>
   <data name="Database_change_420dc166" xml:space="preserve"><value>تغيير قاعدة البيانات</value></data>
@@ -225,6 +245,10 @@
   <data name="Install_with_confirmed_PostgreSQL_a8cdf16a" xml:space="preserve"><value>التثبيت مع تأكيد النسخ الاحتياطية لقواعد بيانات PostgreSQL</value></data>
   <data name="Prepare_the_installation_of_00d111ba" xml:space="preserve"><value>تجهيز تثبيت إصدار أحدث: تنزيله والتحقق منه عند الحاجة، واستخراجه بجوار التثبيت، وتشغيله تشغيلًا تجريبيًا. لا يتغير الإصدار قيد التشغيل حتى إعادة التشغيل.</value></data>
   <data name="Restart_into_the_prepared_ef9d78cd" xml:space="preserve"><value>إعادة التشغيل بالإصدار المجهَّز: يتوقف الخادم، ويبدّل مجلدات البرنامج، ويبدأ الإصدار الجديد الذي يتراجع من تلقاء نفسه إذا تعذّر بدؤه.</value></data>
+  <data name="Sent_report_id_id_08fff64d" xml:space="preserve"><value>معرّف التقرير المُرسَل (قيمة id في GET /api/v1/admin/usage-statistics/sent).</value></data>
+  <data name="Store_an_API_token_bb58c55c" xml:space="preserve"><value>تخزين رمز API</value></data>
+  <data name="The_plugin_package_ef6673ce" xml:space="preserve"><value>حزمة المكوّن الإضافي</value></data>
+  <data name="The_plugin_package_of_73ffbb4b" xml:space="preserve"><value>حزمة المكوّن الإضافي لرقم الإصدار هذا تحديدًا من ContextIndex</value></data>
   <data name="Whether_this_instance_can_66186955" xml:space="preserve"><value>ما إذا كان هذا المثيل يستطيع تثبيت إصدار بنفسه (أو سبب تعذّر ذلك مع طريقة المعالجة)، والتقدم، وآخر تثبيت، وأوامر الترقية اليدوية.</value></data>
   <data name="E_mail_2550d962" xml:space="preserve"><value>البريد الإلكتروني</value></data>
   <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>يحمل كل حدث SSE كائن ChatStreamEvent بتنسيق JSON. يُخزَّن السؤال أولًا؛ وتُخزَّن الإجابة عند انتهاء البث (وكذلك عندما يقطع العميل الاتصال أو يوقفه: الحالة stopped). uiLanguage (اختياري، رمز من حرفين) هو اللغة المعتمدة للأسئلة القصيرة أو الملتبسة؛ وتُحفَظ اللغة التي يطلبها المستخدم طوال المحادثة. مع projectSearch تضيف أدوات المشروع للقراءة فقط بيانات المشروع ([D1]، ...: المشاريع ضمن النطاق، والإحصاءات، والكيانات، والملفات، والمقتطفات؛ أحداث tool). مع showReasoning تبث النماذج التي تستدل تفكيرها على هيئة أحداث reasoning (ولا يكون جزءًا من الإجابة أبدًا). ما تستخدمه الإجابة يتبع إعدادات المحادثة: المحادثة العامة (دائمًا)، وprojectSearch (مقاطع المشروع [P1]، [P2]، ...)، وwebSearch (نتائج الويب [W1]، ... - فقط ما دام أحد المسؤولين قد فعّل البحث على الويب)، وملاحظات الذاكرة ([M1]، [M2]). يُتحقَّق من الاستشهادات مقابل ما قُدِّم للنموذج؛ وتُدرَج المعرّفات غير المعروفة في invalidCitations. تحمل الرسالة الأخيرة الإسناد: منشأ كل فقرة (project، web، memory، model، mixed) مع المشاريع وأسماء النطاقات، وملخصًا. بدون projectSearch لا يُقدَّم للنموذج سؤال يتعلق بمشاريع المستخدم نفسه: ينتهي البث بحدث consent-required (طلب وصول يسرد المشاريع القابلة للقراءة وما سيُقرأ) ثم done؛ وبعد POST .../messages/{messageId}/consent يجيب consentMessageId عنه. الأخطاء التي تقع قبل بدء البث استجابات مشكلة (404 محادثة غير معروفة، 409 محادثة معطَّلة / نموذج غير متاح / توليد جارٍ بالفعل، 400 سؤال غير صالح).</value></data>

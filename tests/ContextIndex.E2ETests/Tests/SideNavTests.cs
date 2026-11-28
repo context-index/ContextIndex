@@ -51,7 +51,7 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
         await GotoAsync("/");
         Assert.Equal(AdminSections.Select(k => Text(k)), await Headings.AllTextContentsAsync());
         var monitoring = Navigation.GetByRole(AriaRole.List, new() { Name = "Monitoring", Exact = true });
-        Assert.Equal(["Indexing Jobs", "Operations dashboard", "System monitor", "MCP analytics", "AI chat analytics", "API analytics", "Search quality",
+        Assert.Equal(["Indexing Jobs", "Operations dashboard", "System monitor", "MCP analytics", "AI chat analytics", "API analytics", "Token analytics", "Search quality",
             "Reports", "My usage", "My notifications"], (await monitoring.Locator(".ci-nav-label").AllTextContentsAsync()).Select(t => t.Trim()));
         var ai = Navigation.GetByRole(AriaRole.List, new() { Name = Text("NavAi"), Exact = true });
         Assert.Equal(["Models & Embeddings", "Local AI models", "Model performance"], (await ai.Locator(".ci-nav-label").AllTextContentsAsync()).Select(t => t.Trim()));
