@@ -40,7 +40,7 @@
                             }
                             else
                             {
-                                <NavLink href="@entry.Href" Match="@entry.Match" class="ci-nav-link" ActiveClass="ci-nav-active" title="@(Collapsed ? L[entry.LabelKey].Value : null)"
+                                <CatalogNavLink href="@entry.Href" Match="@entry.Match" class="ci-nav-link" ActiveClass="ci-nav-active" title="@(Collapsed ? L[entry.LabelKey].Value : null)"
                                          @onclick="() => OnNavigate.InvokeAsync()">
                                     <Icon Path="@entry.Icon" Size="17" Class="ci-nav-icon" />
                                     <span class="ci-nav-label">@L[entry.LabelKey]</span>
@@ -48,7 +48,7 @@
                                     {
                                         <span class="ci-nav-badge">@badge</span>
                                     }
-                                </NavLink>
+                                </CatalogNavLink>
                             }
                         </li>
                     }
