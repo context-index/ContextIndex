@@ -242,6 +242,16 @@ The CLI in the container (`docker compose exec contextindex contextindex …`) s
 `localhost` and `127.0.0.1` in Local mode, set `AllowedHosts`. A team server runs in Central mode behind a reverse proxy: see
 [Deployment modes](../administration/deployment-modes).
 
+### Plugin catalog {#plugin-catalog}
+
+In the official image (`DOTNET_RUNNING_IN_CONTAINER=true`) the address of the signed plugin catalog comes only from the configuration: set `ContextIndex__Plugins__Catalog__Url` (https). Administrators cannot set or change the address there in the UI, the API or the CLI (`409`, problem code `plugin-catalog-locked`); switching the catalog on or off stays allowed unless `ContextIndex__Plugins__Catalog__Enabled` sets it too. Loopback http addresses for development are never accepted in the container. See [Plugins](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
+
 ## Upgrades, backups and updates {#upgrades-backups-and-updates}
 
 - **Upgrade:** set `CONTEXTINDEX_VERSION` to the new version, `pull`, `up -d`. SQLite is backed up and upgraded at the start;

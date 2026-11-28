@@ -69,12 +69,14 @@ internal sealed partial class PluginHostServices : IPluginHost
 
     /// <param name="signedFirstParty">The package is signed with a first-party publisher key (<see cref="PluginCompatibility.IsFirstParty(PluginPackage, string)"/>):
     /// only then are its usage meters reported by name.</param>
+    /// <param name="pricing">The manifest's pricing (plugin API 1.6, <see cref="IPluginHost.Pricing"/>).</param>
     public PluginHostServices(PluginRuntime runtime, string pluginId, string sha256, PluginPermissionDeclarations? declarations = null,
-        IReadOnlyList<string>? usageMeters = null, bool signedFirstParty = false)
+        IReadOnlyList<string>? usageMeters = null, bool signedFirstParty = false, PluginPricing? pricing = null)
     {
         this.runtime = runtime;
         this.sha256 = sha256;
         PluginId = pluginId;
+        Pricing = pricing;
         ProtectedStore = new PluginProtectedStore(runtime, pluginId);
         DataStore = new DeferredPluginDataStore(() => Services().GetRequiredService<Data.PluginDataService>().For(pluginId));
         Usage = new DeferredPluginUsage(runtime, pluginId, usageMeters ?? [], signedFirstParty);
@@ -89,6 +91,9 @@ internal sealed partial class PluginHostServices : IPluginHost
 
     public string PluginId { get; }
     public IPluginProtectedStore ProtectedStore { get; }
+
+    /// <summary>Plugin API 1.6: the pricing of the verified package's manifest (null: none declared).</summary>
+    public PluginPricing? Pricing { get; }
 
     /// <summary>Plugin API 1.6: the plugin's data store (usable once the host has started, like every host service).</summary>
     public IPluginDataStore DataStore { get; }

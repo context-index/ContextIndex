@@ -68,6 +68,34 @@ const theme = {
         }
         return resolveTheme().plugin;
     },
+    /**
+     * The plugin themes the host offers now, while the page is open (the theme switch reads them again when a plugin is activated or
+     * selected, and when its menu opens): writes what App.razor writes on a page load - data-ci-themes ("<id>=<base>" pairs, null: none),
+     * data-ci-dark-theme (null: none), the meta colour scheme and the link to the themes' style sheet (href with its version tag, null:
+     * none) - and applies the theme again (a stored choice of a theme that is offered again comes back). Returns the theme in effect.
+     */
+    offer(list, dark, href) {
+        const root = document.documentElement;
+        if (list) root.setAttribute("data-ci-themes", list);
+        else root.removeAttribute("data-ci-themes");
+        if (dark) root.setAttribute("data-ci-dark-theme", dark);
+        else root.removeAttribute("data-ci-dark-theme");
+        const scheme = document.querySelector('meta[name="color-scheme"]');
+        if (scheme) scheme.setAttribute("content", dark ? "light dark" : "light");
+        let link = document.querySelector("link[data-ci-plugin-themes]");
+        if (href && /^plugin-themes\.css(\?v=[A-Za-z0-9]+)?$/.test(href)) {
+            if (!link) {
+                link = document.createElement("link");
+                link.rel = "stylesheet";
+                link.setAttribute("data-ci-plugin-themes", "");
+                document.head.appendChild(link);
+            }
+            if (link.getAttribute("href") !== href) link.setAttribute("href", href);
+        } else if (!href && link) {
+            link.remove();
+        }
+        return resolveTheme().theme;
+    },
     /** The sign-in pages' button: the light theme and the dark plugin theme (when there is one) in turn. */
     toggle() {
         return theme.set(theme.get() === "dark" ? "light" : "dark");

@@ -54,7 +54,7 @@ public sealed partial class DocsPartC
             {
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
-                await GotoAsync(page, "/admin/plugins");
+                await GotoAsync(page, "/admin/plugins/store");
                 await page.Locator($"{section} [data-testid=plugin-cloud-recover]").ClickAsync();
                 const string recover = "dialog[data-testid=plugin-cloud-recover-dialog]";
                 await page.Locator($"{recover} [data-testid=plugin-cloud-recover-key]").FillAsync("CIK-0123-4567-89AB");
@@ -75,7 +75,7 @@ public sealed partial class DocsPartC
         await using (var context = await AdminCentralContextAsync(browser, target, DocsVariant.English, state))
         {
             var page = await context.NewPageAsync();
-            await GotoAsync(page, "/admin/plugins");
+            await GotoAsync(page, "/admin/plugins/store");
             await page.Locator($"{section} [data-testid=plugin-cloud-link]").ClickAsync();
             await page.Locator($"{section} [data-testid=plugin-cloud-user-code]").WaitForAsync();
             cloud.ApproveLink();
@@ -114,7 +114,7 @@ public sealed partial class DocsPartC
         await using (var context = await AdminCentralContextAsync(browser, target, DocsVariant.English, state))
         {
             var page = await context.NewPageAsync();
-            await GotoAsync(page, "/admin/plugins");
+            await GotoAsync(page, "/admin/plugins/store");
             await page.Locator($"{section} [data-testid=plugin-cloud-buy]").First.ClickAsync();
             const string buy = "dialog[data-testid=plugin-cloud-buy-dialog]";
             await page.Locator($"{buy} input[data-ui-id='admin.plugins.cloud.purchase.seats']").FillAsync("3");
@@ -146,7 +146,7 @@ public sealed partial class DocsPartC
         await using (var context = await AdminCentralContextAsync(browser, target, DocsVariant.English, state))
         {
             var page = await context.NewPageAsync();
-            await GotoAsync(page, "/admin/plugins");
+            await GotoAsync(page, "/admin/plugins/store");
             await page.Locator($"{section} [data-testid=plugin-cloud-licence-key]").WaitForAsync(new() { Timeout = 30_000 });
             await page.Locator($"{section} [data-testid=plugin-cloud-artifacts]").First.ClickAsync();
             await page.Locator("[data-ui-id='admin.plugins.cloud.artifacts.download'][data-ui-key='art_parallel_bundle']").ClickAsync();
@@ -218,7 +218,7 @@ public sealed partial class DocsPartC
     {
         var context = await AdminCentralContextAsync(browser, target, variant, state);
         var page = await context.NewPageAsync();
-        await GotoAsync(page, "/admin/plugins");
+        await GotoAsync(page, "/admin/plugins/store");
         await page.Locator($"{section} [data-testid=plugin-cloud-account]").WaitForAsync(new() { Timeout = 30_000 });
         if (await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").CountAsync() == 0)
             await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();

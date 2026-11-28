@@ -28,7 +28,7 @@ public sealed class SideNavUiTests : IAsyncDisposable
             "/reports", "/account/usage", "/account/notifications"]),
         ("NavAi", ["/admin/models", "/admin/ai-models", "/monitoring/models"]),
         ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys", "/admin/oauth-clients", "/admin/plugins"]),
-        ("Administration", ["/admin/users", "/admin/sign-in", "/admin/audit", "/admin/diagnostics", "/admin/monitoring", "/admin/observability", "/admin/logs", "/admin/notifications", "/admin/database-connections",
+        ("Administration", ["/admin/plugins/store", "/admin/users", "/admin/sign-in", "/admin/audit", "/admin/diagnostics", "/admin/monitoring", "/admin/observability", "/admin/logs", "/admin/notifications", "/admin/database-connections",
             "/admin/database", "/admin/settings", "/admin/usage-statistics", "/admin/updates"]),
     ];
 
@@ -102,6 +102,18 @@ public sealed class SideNavUiTests : IAsyncDisposable
         Assert.Null(link.GetAttribute("aria-current"));
         // The only new-tab entry; the application's pages stay router links.
         Assert.Single(All(cut, "a.ci-nav-link[target]"));
+    }
+
+    [Fact]
+    public void Only_the_most_specific_entry_is_active_on_the_plugin_store_and_the_plugins_page()
+    {
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/admin/plugins/store?plugin=contextindex.dark-mode");
+        var cut = Render(administrator: true);
+        Assert.Equal(["/admin/plugins/store"], All(cut, "a.ci-nav-active").Select(a => a.GetAttribute("href")));
+        navigation.NavigateTo("/admin/plugins?tab=installed#plugin-catalog");
+        cut.Render();
+        Assert.Equal(["/admin/plugins"], All(cut, "a.ci-nav-active").Select(a => a.GetAttribute("href")));
     }
 
     [Fact]

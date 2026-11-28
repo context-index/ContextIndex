@@ -88,6 +88,14 @@ public interface IPluginHost
     /// the totals <c>feature:plugin.third-party.*</c>. Hosts before 1.6 return <see cref="PluginUsageMeters.Disabled"/>, which records nothing.
     /// </summary>
     IPluginUsage Usage => PluginUsageMeters.Disabled;
+
+    /// <summary>
+    /// Plugin API 1.6: the <c>pricing</c> of the plugin's manifest as the host read it from the verified package (the same value the host uses to
+    /// decide whether the plugin needs a licence: <c>free</c> needs none), or null when the manifest declares no pricing or the host is older.
+    /// The host loads a plugin's assemblies from verified bytes, so <c>Assembly.Location</c> is empty and a manifest next to the assembly cannot
+    /// be found: read the pricing here.
+    /// </summary>
+    PluginPricing? Pricing => null;
 }
 
 /// <summary>

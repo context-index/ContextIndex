@@ -1,16 +1,12 @@
 @inherits AppComponentBase
-@using ContextIndex.Core.Plugins
 @using ContextIndex.Infrastructure.Extensions
-@using ContextIndex.Infrastructure.Plugins
 
-@* The plugin store's signed catalog (opt-in, off by default): fetched only when switched on, shown only when signed by a trusted publisher.
-   Every plugin shows whether it fits this computer (operating system, architecture, hardware; from its declared requirements) and why not.
-   A plugin with a verified download is installed from here (SHA-256 checked against the signed catalog; it runs only after its approval);
-   a free plugin that may become paid needs the free-plugin terms confirmed before the download (stored with the install record, audited).
-   A flush section (the entries table touches the card's edges); the description, settings, status and filter keep the section padding
-   (ci-section-inset). *@
-<Section Flush="true" data-testid="plugin-catalog" data-ui-id="admin.plugins.catalog" Id="plugin-catalog">
-    <TitleContent>@L["PluginCatalogTitle"] <Badge>@(catalog?.Entries.Count ?? 0)</Badge></TitleContent>
+@* Catalog source (Administration → Plugins → Settings & advanced): where the store's signed plugin catalog comes from (opt-in, off by
+   default): the switch, the https address, Save and Refresh, and the result of the last refresh (verified by which publisher, or why not).
+   The catalog is fetched only when switched on and shown only when signed by a trusted publisher; its plugins are browsed and installed in
+   the store (Browse, PluginStoreBrowse). Raises OnChanged after a save or refresh (the store reloads). *@
+<Section Flush="true" data-testid="plugin-catalog" data-ui-id="admin.plugins.catalog" Id="plugin-catalog-source">
+    <TitleContent>@L["PluginCatalogSourceTitle"] <Badge>@(catalog?.Entries.Count ?? 0)</Badge></TitleContent>
     <Actions>
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RefreshAsync" Disabled="@(busy || catalog?.Enabled != true)"
                 data-testid="plugin-catalog-refresh" data-ui-id="admin.plugins.catalog.refresh">@L["PluginCatalogRefresh"]</Button>
@@ -18,10 +14,17 @@
     <ChildContent>
         <div class="ci-section-inset" data-testid="plugin-catalog-settings">
             <p class="ci-help ci-m0">@L["PluginCatalogHint"]</p>
-            <Checkbox Switch="true" Value="@enabled" ValueChanged="v => enabled = v" Disabled="busy" Label="@L["PluginCatalogEnable"]"
+            <Checkbox Switch="true" Value="@enabled" ValueChanged="v => enabled = v" Disabled="@(busy || catalog?.EnabledLocked == true)" Label="@L["PluginCatalogEnable"]"
                       data-testid="plugin-catalog-enabled" data-ui-id="admin.plugins.catalog.enabled" />
             <TextField @bind-Value="url" Immediate="true" Label="@L["PluginCatalogUrl"]" Id="plugin-catalog-url" Mono="true" MaxLength="500"
-                       Error="@ErrorFor("url")" data-testid="plugin-catalog-url" data-ui-id="admin.plugins.catalog.url" />
+                       ReadOnly="@(catalog?.UrlLocked == true)" Error="@ErrorFor("url")" data-testid="plugin-catalog-url" data-ui-id="admin.plugins.catalog.url" />
+            @if (catalog is { } locked && (locked.EnabledLocked || locked.UrlLocked))
+            {
+                @* Set by ContextIndex:Plugins:Catalog (or the address in the official container): read-only here. *@
+                <p class="ci-help ci-m0" data-testid="plugin-catalog-locked" data-ui-id="admin.plugins.catalog.locked" data-reason="@(locked.UrlLockReason ?? "configuration")">
+                    @(locked.UrlLockReason == PluginCatalogLockReasons.Container ? L["PluginCatalogLockedContainer"] : L["PluginCatalogLockedConfiguration"])
+                </p>
+            }
             <div>
                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" OnClick="SaveAsync" Disabled="busy" data-testid="plugin-catalog-save"
                         data-ui-id="admin.plugins.catalog.save">@L["Save"]</Button>
@@ -34,178 +37,34 @@
             {
                 <p class="ci-small ci-muted">@L["PluginCatalogVerified", catalog.Publisher ?? "", Ui.Date(fetched)]</p>
             }
-            @if (Highlight is { Length: > 0 } wanted)
-            {
-                <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-catalog-filter" data-plugin="@wanted" data-ui-id="admin.plugins.catalog.filter">
-                    <ChildContent>
-                        @if (Entries.Count > 0)
-                        {
-                            <span>@L["PluginCatalogFiltered", Entries[0].Entry.Name]</span>
-                        }
-                        else
-                        {
-                            <span data-testid="plugin-catalog-filter-missing">@L[catalog?.Enabled == true ? "PluginCatalogNotListed" : "PluginCatalogOffFor", wanted]</span>
-                        }
-                    </ChildContent>
-                    <Actions>
-                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => Highlight = null" data-testid="plugin-catalog-show-all"
-                                data-ui-id="admin.plugins.catalog.filter.show-all">@L["PluginCatalogShowAll"]</Button>
-                    </Actions>
-                </Callout>
-            }
+            <p class="ci-small ci-m0">
+                <a href="admin/plugins/store" class="ci-link" data-testid="plugin-catalog-open-store" data-ui-id="admin.plugins.catalog.open-store">@L["PluginStoreOpen"]</a>
+            </p>
         </div>
-        @if (Entries.Count > 0)
-        {
-            <DataTable Items="Entries" Caption="@L["PluginCatalogTitle"]" MinWidth="760px">
-                <HeaderContent>
-                    <th scope="col">@L["Plugin"]</th>
-                    <th scope="col">@L["PluginCatalogThisComputer"]</th>
-                    <th scope="col">@L["PluginCatalogCapabilities"]</th>
-                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
-                </HeaderContent>
-                <RowTemplate>
-                    <td data-testid="plugin-catalog-entry" data-plugin="@context.Entry.Id">
-                        <span class="ci-cell-title">@context.Entry.Name</span> <span class="ci-mono ci-xs">@context.Entry.Version</span>
-                        @if (context.Entry.Premium) { <Badge Tone="Tone.Info">@L["PluginCatalogPremium"]</Badge> }
-                        @if (context.Entry.Pricing?.Model == PluginPricingModels.Free)
-                        {
-                            <Badge Tone="Tone.Success" data-testid="plugin-catalog-free">@L["PluginCatalogFree"]</Badge>
-                        }
-                        else if (context.Entry.Pricing?.Model == PluginPricingModels.Paid)
-                        {
-                            <Badge Tone="Tone.Info">@L["PluginCatalogPaid"]</Badge>
-                        }
-                        @if (context.Compatibility is null && !context.Entry.Compatible) { <Badge Tone="Tone.Warning">@L["PluginCatalogIncompatible"]</Badge> }
-                        @if (context.InstalledVersion is { } installed) { <Badge Tone="Tone.Neutral" data-testid="plugin-catalog-installed">@L["PluginCatalogInstalled", installed]</Badge> }
-                        <div class="ci-cell-sub">@context.Entry.Description</div>
-                        @if (context.TermsAccepted is { } accepted)
-                        {
-                            <div class="ci-xs ci-muted" data-testid="plugin-catalog-terms-accepted">@L["FreePluginTermsAccepted", Ui.Date(accepted.AcceptedAt), accepted.AcceptedBy, accepted.TermsVersion]</div>
-                        }
-                    </td>
-                    <td data-testid="plugin-catalog-platform" data-compatible="@(context.Platform.Compatible ? "true" : "false")" data-ui-id="admin.plugins.catalog.platform" data-ui-key="@context.Entry.Id">
-                        @if (context.Compatibility is { Compatible: false } incompatible && incompatible.Code != PluginCompatibilityCodes.Platform)
-                        {
-                            @* Listed, never hidden: the version lockstep (first-party) or the plugin API (third-party), with what to do. *@
-                            <Badge Tone="Tone.Warning" data-testid="plugin-catalog-incompatible" data-code="@incompatible.Code">@L["PluginCatalogNotCompatible"]</Badge>
-                            <div class="ci-cell-sub" data-testid="plugin-catalog-incompatible-reason">@L.Localize(incompatible.Message)</div>
-                        }
-                        else if (!context.Platform.Compatible)
-                        {
-                            <Badge Tone="Tone.Warning">@L["PluginCatalogNotCompatible"]</Badge>
-                            <div class="ci-cell-sub" data-testid="plugin-catalog-platform-reasons">@string.Join(" ", context.Platform.Reasons)</div>
-                        }
-                        else if (context.Platform.Declared)
-                        {
-                            <Badge Tone="Tone.Success">@L["PluginCatalogCompatible"]</Badge>
-                            @if (context.Entry.Requirements?.Note is { Length: > 0 } note) { <div class="ci-cell-sub">@note</div> }
-                        }
-                        else
-                        {
-                            <span class="ci-xs ci-muted">@L["PluginCatalogUndeclared"]</span>
-                        }
-                    </td>
-                    <td class="ci-mono ci-xs">@string.Join(", ", context.Entry.Capabilities)</td>
-                    <td class="ci-actions">
-                        @if (context.Entry.Url is { } link)
-                        {
-                            <a href="@link" target="_blank" rel="noopener noreferrer">@L["PluginCatalogDetails"]</a>
-                        }
-                        @if (context.Installable)
-                        {
-                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => OpenInstall(context)" Disabled="busy"
-                                    data-testid="plugin-catalog-install" data-ui-id="admin.plugins.catalog.install" data-ui-key="@context.Entry.Id">
-                                @(context.InstalledVersion is null ? L["PluginCatalogInstall"] : L["PluginCatalogUpdate"])
-                            </Button>
-                        }
-                        else if (context.Compatibility is { Compatible: false } blocked && context.Entry.Download is not null && catalog?.Enabled == true)
-                        {
-                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => ShowIncompatible(context.Entry.Name, blocked)"
-                                    data-testid="plugin-catalog-install-incompatible" data-ui-id="admin.plugins.catalog.install" data-ui-key="@context.Entry.Id">
-                                @(context.InstalledVersion is null ? L["PluginCatalogInstall"] : L["PluginCatalogUpdate"])
-                            </Button>
-                        }
-                        else if (context.NotInstallable is { } why && catalog?.Enabled == true)
-                        {
-                            <span class="ci-xs ci-muted" title="@why" data-testid="plugin-catalog-not-installable">@L["PluginCatalogNotInstallable"]</span>
-                        }
-                    </td>
-                </RowTemplate>
-            </DataTable>
-        }
     </ChildContent>
 </Section>
 
-<Dialog @bind-Open="installOpen" Title="@L["PluginCatalogInstallTitle", installing?.Entry.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-catalog-install-dialog">
-    <ChildContent>
-        @if (installing is { } item)
-        {
-            <div class="ci-stack" data-ui-id="admin.plugins.catalog.install.dialog">
-                <p class="ci-m0 ci-small">@L["PluginCatalogInstallText", item.Entry.Name, item.Entry.Version, item.Entry.Publisher ?? ""]</p>
-                @if (item.Entry.SizeBytes is { } size)
-                {
-                    <p class="ci-m0 ci-xs ci-muted">@L["PluginCatalogInstallSize", Ui.Bytes(size)]</p>
-                }
-                @if (item.Entry.FreeTermsRequired)
-                {
-                    <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info" data-testid="free-plugin-terms">@L["FreePluginTermsText"]</Callout>
-                    <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="free-plugin-terms-accept"
-                              data-ui-id="admin.plugins.catalog.install.accept-free-terms" />
-                    @if (ErrorFor("acceptFreeTerms") is { } termsError) { <p class="ci-error ci-small">@termsError</p> }
-                }
-                @if (ErrorFor("pluginId") is { } installError) { <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-catalog-install-error">@installError</Callout> }
-            </div>
-        }
-    </ChildContent>
-    <Footer>
-        <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.plugins.catalog.install.cancel">@L["Cancel"]</Button>
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(installing?.Entry.FreeTermsRequired == true && !termsAccepted)"
-                OnClick="InstallAsync" data-testid="plugin-catalog-install-confirm" data-ui-id="admin.plugins.catalog.install.confirm">@L["PluginCatalogInstallButton"]</Button>
-    </Footer>
-</Dialog>
-
-<PluginIncompatibleDialog @bind-Open="incompatibleOpen" PluginName="@incompatibleName" Compatibility="incompatibleVerdict" />
-
 @code {
-    /// <summary>Only this plugin's entry is shown (cleared by "Show all").</summary>
-    [Parameter] public string? Highlight { get; set; }
-
-    /// <summary>Raised after a plugin was installed from the catalog (the page reloads its plugin list).</summary>
-    [Parameter] public EventCallback OnInstalled { get; set; }
-
-    /// <summary>The entries shown: every entry, or the highlighted plugin's.</summary>
-    private IReadOnlyList<PluginCatalogItem> Entries => items is not { } all ? []
-        : Highlight is { Length: > 0 } id ? all.Where(e => string.Equals(e.Entry.Id, id, StringComparison.OrdinalIgnoreCase)).ToList() : all;
+    /// <summary>Raised after the settings were saved or the catalog was refreshed (the store reloads its listings).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
 
     private PluginCatalogDocument? catalog;
-    private IReadOnlyList<PluginCatalogItem>? items;
     private bool enabled;
     private string? url;
     private bool busy;
-    private bool installOpen;
-    private bool termsAccepted;
-    private PluginCatalogItem? installing;
-    private bool incompatibleOpen;
-    private string? incompatibleName;
-    private PluginCompatibilityInfo? incompatibleVerdict;
-
-    /// <summary>Install of an incompatible version: the reason and what to do, nothing is downloaded.</summary>
-    private void ShowIncompatible(string name, PluginCompatibilityInfo verdict)
-    {
-        incompatibleName = name;
-        incompatibleVerdict = verdict;
-        incompatibleOpen = true;
-    }
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
+    /// <summary>Shows the result of a refresh made in the store (Retry).</summary>
+    public async Task ReloadAsync()
+    {
+        await LoadAsync();
+        StateHasChanged();
+    }
+
     private async Task LoadAsync()
     {
-        await TryAsync(async () =>
-        {
-            catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().GetAsync(scope, ct));
-            items = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().ListAsync(scope, ct));
-        });
+        await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().GetAsync(scope, ct)));
         enabled = catalog?.Enabled ?? false;
         url = catalog?.Url;
     }
@@ -216,7 +75,13 @@
         FieldErrors.Clear();
         var request = new PluginCatalogSettingsRequest(enabled, url);
         if (await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().SetAsync(scope, request, ct)), L["PluginCatalogSaved"]))
+        {
+            // Switched on: load it right away (a failure is shown below with its reason), so the store lists the plugins without another click.
+            if (catalog is { Enabled: true, Url: not null })
+                await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().RefreshAsync(scope, ct)));
             await LoadAsync();
+            await OnChanged.InvokeAsync();
+        }
         busy = false;
     }
 
@@ -224,31 +89,9 @@
     {
         busy = true;
         if (await TryAsync(async () => catalog = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().RefreshAsync(scope, ct))))
-            await LoadAsync();
-        busy = false;
-    }
-
-    private void OpenInstall(PluginCatalogItem item)
-    {
-        FieldErrors.Clear();
-        installing = item;
-        termsAccepted = false;
-        installOpen = true;
-    }
-
-    private async Task InstallAsync()
-    {
-        if (installing is not { } item) return;
-        busy = true;
-        FieldErrors.Clear();
-        var request = new PluginCatalogInstallRequest(item.Entry.FreeTermsRequired && termsAccepted, item.Entry.FreeTermsRequired && termsAccepted ? FreePluginTerms.Version : null);
-        PluginInstallResult? result = null;
-        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().InstallAsync(scope, item.Entry.Id, request, ct))))
         {
-            installOpen = false;
-            Toast.Success(result?.Message ?? L["PluginCatalogInstalledToast", item.Entry.Name, item.Entry.Version]);
             await LoadAsync();
-            await OnInstalled.InvokeAsync();
+            await OnChanged.InvokeAsync();
         }
         busy = false;
     }

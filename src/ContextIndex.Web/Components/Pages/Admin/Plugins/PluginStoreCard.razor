@@ -1,0 +1,101 @@
+@inject IStringLocalizer<SharedResource> L
+@* One plugin of the store's browse grid: the logo (the generic plug icon until a verified logo is loaded, or without one), the name and the
+   version (the button that opens the detail view; it covers the whole card), the short description, the publisher with the first-party
+   badge, and the badges: category, price model, compatibility with this computer, installed and update available. *@
+<li class="ci-store-card @(Listing.Compatible ? null : "is-incompatible")" data-testid="plugin-store-card" data-plugin="@Listing.Id" data-favorite="@(Favorite ? "true" : "false")"
+    data-compatible="@(Listing.Compatible ? "true" : "false")" data-ui-id="admin.plugins.store.card" data-ui-key="@Listing.Id">
+    <div class="ci-store-card-head">
+        <span class="ci-store-logo" aria-hidden="true" data-testid="plugin-store-logo" data-loaded="@(Logo is null ? "false" : "true")">
+            @if (Logo is { } source)
+            {
+                <img src="@source" alt="" width="40" height="40" loading="lazy" decoding="async" />
+            }
+            else
+            {
+                <Icon Path="@Icons.Plug" Size="20" />
+            }
+        </span>
+        <div class="ci-store-card-title">
+            <button type="button" class="ci-store-card-open" aria-haspopup="dialog" @onclick="() => OnOpen.InvokeAsync(Listing)" data-testid="plugin-store-card-open"
+                    data-ui-id="admin.plugins.store.card.open" data-ui-key="@Listing.Id">
+                <span class="ci-store-card-name">@Listing.Name</span>
+            </button>
+            <span class="ci-mono ci-xs ci-muted" dir="ltr">@Listing.Version</span>
+        </div>
+        @if (OnToggleFavorite.HasDelegate)
+        {
+            <button type="button" class="ci-store-fav @(Favorite ? "is-on" : null)" aria-pressed="@(Favorite ? "true" : "false")"
+                    aria-label="@(Favorite ? L["PluginStoreUnfavorite", Listing.Name] : L["PluginStoreFavorite", Listing.Name])"
+                    title="@(Favorite ? L["PluginStoreUnfavoriteShort"] : L["PluginStoreFavoriteShort"])" @onclick="() => OnToggleFavorite.InvokeAsync(Listing)"
+                    data-testid="plugin-store-favorite" data-ui-id="admin.plugins.store.card.favorite" data-ui-key="@Listing.Id">
+                <Icon Path="@Icons.Star" Size="18" />
+            </button>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(Listing.Description))
+    {
+        <p class="ci-store-card-description" data-testid="plugin-store-card-description">@Listing.Description</p>
+    }
+    <p class="ci-store-card-publisher" data-testid="plugin-store-card-publisher">
+        <span>@(Listing.Publisher ?? L["PluginStoreUnknownPublisher"])</span>
+        @if (Listing.FirstParty)
+        {
+            <Badge Tone="Tone.Accent" Icon="@Icons.ShieldCheck" data-testid="plugin-store-first-party">@L["PluginStoreFirstParty"]</Badge>
+        }
+    </p>
+    <div class="ci-store-card-badges" data-testid="plugin-store-card-badges">
+        <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline" data-testid="plugin-store-category-badge" data-category="@Listing.Category">@L["PluginStoreCategory_" + Listing.Category]</Badge>
+        @if (PriceLabel(L, Listing) is { } price)
+        {
+            <Badge Tone="@PriceTone(Listing)" data-testid="plugin-store-price" data-price="@Listing.Price">@price</Badge>
+        }
+        @if (!Listing.Compatible)
+        {
+            <Badge Tone="Tone.Warning" Icon="@Icons.Warning" Title="@Listing.IncompatibleReason" data-testid="plugin-catalog-platform" data-compatible="false"
+                   data-ui-id="admin.plugins.catalog.platform" data-ui-key="@Listing.Id">@L["PluginCatalogNotCompatible"]</Badge>
+        }
+        else if (Listing.RequirementsDeclared)
+        {
+            <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="plugin-catalog-platform" data-compatible="true" data-ui-id="admin.plugins.catalog.platform"
+                   data-ui-key="@Listing.Id">@L["PluginCatalogCompatible"]</Badge>
+        }
+        @if (Listing.UpdateAvailable)
+        {
+            <Badge Tone="Tone.Info" Icon="@Icons.Refresh" data-testid="plugin-store-update-available">@L["PluginStoreUpdateAvailable", Listing.InstalledVersion ?? ""]</Badge>
+        }
+        else if (Listing.Installed)
+        {
+            <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="plugin-store-installed">@L["AiInstalled"]</Badge>
+        }
+    </div>
+</li>
+
+@code {
+    [Parameter, EditorRequired] public PluginStoreListing Listing { get; set; } = default!;
+    /// <summary>The verified logo as a data: address, null: the plug icon.</summary>
+    [Parameter] public string? Logo { get; set; }
+    [Parameter] public EventCallback<PluginStoreListing> OnOpen { get; set; }
+    /// <summary>One of the caller's favourites (★ filled).</summary>
+    [Parameter] public bool Favorite { get; set; }
+    /// <summary>The ★ button (above the card's open button); without a handler no button is shown.</summary>
+    [Parameter] public EventCallback<PluginStoreListing> OnToggleFavorite { get; set; }
+
+    /// <summary>The price model of a listing ("Free", "Free, may become paid", "Paid · 30-day trial", ...), null when the catalog does not say.</summary>
+    internal static string? PriceLabel(IStringLocalizer<SharedResource> L, PluginStoreListing listing) => listing.Price switch
+    {
+        PluginStorePrices.Free when listing.Cloud is { PersonalAvailable: true } && listing.Catalog?.Entry.Pricing is null => L["PluginStorePriceFreePersonal"].Value,
+        PluginStorePrices.Free => L["PluginCatalogFree"].Value,
+        PluginStorePrices.FreeMayBecomePaid => L["PluginStorePriceFreeMayBecomePaid"].Value,
+        PluginStorePrices.Paid when listing.TrialDays is { } days => L["PluginStorePricePaidTrial", days].Value,
+        PluginStorePrices.Paid when listing.PersonalFree => L["PluginStorePricePaidPersonal"].Value,
+        PluginStorePrices.Paid => L["PluginCatalogPaid"].Value,
+        _ => null,
+    };
+
+    internal static Tone PriceTone(PluginStoreListing listing) => listing.Price switch
+    {
+        PluginStorePrices.Free => Tone.Success,
+        PluginStorePrices.FreeMayBecomePaid => Tone.Info,
+        _ => Tone.Accent,
+    };
+}

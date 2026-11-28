@@ -320,6 +320,7 @@ public sealed partial class DocsPartC
             { "directory", ".ci-section-body > .ci-stack" },
         });
         await DetailAsync(page, variant, "plugins/install-unavailable", "[data-testid=plugin-install]");
+        await CapturePluginStoreAsync(page, variant);
         await DetailAsync(page, variant, "plugins/publishers", "[data-testid=plugin-publishers]", new Regions
         {
             { "add", "[data-testid=plugin-publisher-add]" },
@@ -368,6 +369,29 @@ public sealed partial class DocsPartC
         });
         await CapturePluginDataAsync(page, variant);
         await CapturePluginVersionLockstepAsync(page, variant);
+        await CapturePluginCatalogLockedAsync(page, variant);
+    }
+
+    /// <summary>
+    /// The plugin catalog settings locked by the configuration (ContextIndex:Plugins:Catalog:Url / :Enabled) or by the official container: the
+    /// read-only switch and address with the note why. Needs a run whose host sets the catalog configuration; without it, reported and skipped.
+    /// </summary>
+    private async Task CapturePluginCatalogLockedAsync(IPage page, DocsVariant variant)
+    {
+        const string locked = "[data-testid=plugin-catalog-locked]";
+        if (await page.Locator(locked).CountAsync() == 0)
+        {
+            log($"    plugins/catalog-locked [{variant}]: the catalog of this run is not set by the configuration - skipped");
+            return;
+        }
+        await page.Locator("[data-testid=plugin-catalog]").ScrollIntoViewIfNeededAsync();
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "plugins/catalog-locked", "[data-testid=plugin-catalog-settings]", new Regions
+        {
+            { "enabled", "label:has([data-testid=plugin-catalog-enabled])" },
+            { "url", ".ci-field:has([data-testid=plugin-catalog-url])" },
+            { "note", locked },
+        });
     }
 
     /// <summary>Administration → Plugins → Plugin data: the usage per plugin, the details per project and collection, the quota dialog.</summary>
@@ -418,6 +442,15 @@ public sealed partial class DocsPartC
             { "update", "[data-testid=plugin-host-version-update]" },
         });
 
+        // The incompatible plugins are in the plugin store (catalog cards, cloud table): an incompatible catalog plugin is installed from its
+        // detail view, so its card is opened first.
+        await GotoAsync(page, "/admin/plugins/store");
+        await SettleAsync(page);
+        if (await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").CountAsync() > 0)
+        {
+            await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").First.ClickAsync();
+            await page.Locator("[data-testid=plugin-store-detail-facts]").WaitForAsync();
+        }
         const string trigger = "[data-testid=plugin-catalog-install-incompatible], [data-testid=plugin-cloud-buy-incompatible], " +
                                "tr:has([data-testid=plugin-cloud-incompatible]) [data-testid=plugin-cloud-install]";
         if (await page.Locator(trigger).CountAsync() == 0)

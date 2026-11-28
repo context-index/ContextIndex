@@ -6,6 +6,9 @@
 @inject ContextIndexOptions ProductOptions
 
 @* The ContextIndex Cloud (release switch ContextIndex:Commerce:Enabled, off by default: then nothing is rendered and no request is made).
+   Its store entries are also browsed in the plugin store (PluginStoreBrowse, merged with the catalog by plugin id): the section reports its
+   store, link, running purchase and reachability (OnStoreChanged) and runs the store's buy, trial, free licence and download actions (RunAsync)
+   with its own dialogs.
    The connection (device-flow link to an account, the licence e-mail, the account's licences), the cloud's remote switches, and the store of the
    signed cloud catalog of exactly this version: free Personal licences (non-commercial confirmation with the licence terms, renewed automatically
    while online), trials (the cloud's length) and the editions with their CHF/USD prices. Every change is audited (cloud.*). *@
@@ -610,6 +613,53 @@
 @code {
     /// <summary>Raised after a licence was installed (the page reloads its plugins and licences).</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
+
+    /// <summary>Raised when the store, the link, a running purchase or the reachability changed (the plugin store's browse view shows them).</summary>
+    [Parameter] public EventCallback<PluginStoreCloudState> OnStoreChanged { get; set; }
+
+    private PluginStoreCloudState? reported;
+
+    /// <summary>What the browse view shows of the cloud: the store of this version, the link, a running purchase, and whether the cloud was unreachable.</summary>
+    private PluginStoreCloudState? StoreState => overview is null && store is null ? null
+        : new PluginStoreCloudState(store, overview?.Linked == true, overview?.PendingPurchase is not null,
+            overview is { LastFailureAt: { } failed } o && (o.LastContactAt is null || failed > o.LastContactAt), overview?.LastError);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!ProductOptions.Commerce.Enabled || !OnStoreChanged.HasDelegate || StoreState is not { } now || now == reported) return;
+        reported = now;
+        await OnStoreChanged.InvokeAsync(now);
+    }
+
+    /// <summary>
+    /// Runs a store action of the browse view's detail view with this section's dialogs (an incompatible plugin shows its reason first):
+    /// <see cref="PluginStoreCloudActions"/>.
+    /// </summary>
+    public async Task RunAsync(PluginStoreCloudRequest request)
+    {
+        var item = store?.Plugins.FirstOrDefault(p => p.Id == request.Item.Id) ?? request.Item;
+        await (request.Action switch
+        {
+            PluginStoreCloudActions.Buy => Guarded(item, () => { OpenBuy(item); return Task.CompletedTask; }),
+            PluginStoreCloudActions.Trial => Guarded(item, () => { OpenTrial(item); return Task.CompletedTask; }),
+            PluginStoreCloudActions.FreeLicense => Guarded(item, () => OpenFreeLicense(item.Id, item.Name)),
+            PluginStoreCloudActions.Download => OpenInstall(item),
+            PluginStoreCloudActions.Downloads => OpenArtifactsAsync(item),
+            _ => Task.CompletedTask,
+        });
+        StateHasChanged();
+    }
+
+    /// <summary>Retry of the browse view: asks the cloud again and refreshes the store of this version.</summary>
+    public async Task RetryAsync()
+    {
+        busy = true;
+        FieldErrors.Clear();
+        await LoadAsync(refresh: true);
+        await TryAsync(async () => store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().RefreshCatalogAsync(scope, ct)));
+        busy = false;
+        StateHasChanged();
+    }
 
     private CloudOverview? overview;
     private CloudStore? store;

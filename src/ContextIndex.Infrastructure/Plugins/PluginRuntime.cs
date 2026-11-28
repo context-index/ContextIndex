@@ -97,6 +97,12 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     private readonly ConcurrentDictionary<string, PluginLicenseStatus> licenseStatuses = new(StringComparer.Ordinal);
     /// <summary>License-check delegates of loaded plugins (by package SHA-256); dropped when the plugin is unloaded.</summary>
     private readonly ConcurrentDictionary<string, (string PluginId, Func<CancellationToken, Task<PluginLicenseStatus>> Check)> licenseChecks = new(StringComparer.Ordinal);
+    /// <summary>One licence check per plugin at a time (by plugin id).</summary>
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> checkGates = new(StringComparer.Ordinal);
+    /// <summary>Licence checks running or scheduled per plugin id.</summary>
+    private readonly ConcurrentDictionary<string, int> runningChecks = new(StringComparer.Ordinal);
+    /// <summary>Cancelled when the runtime is disposed (background licence checks stop).</summary>
+    private readonly CancellationTokenSource lifetime = new();
 
     private sealed record PendingUnload(string Sha256, string? PluginId, string? Version, WeakReference Context, DateTimeOffset Since);
 
@@ -114,6 +120,8 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         public bool HasServiceContributions { get; set; }
         public bool RevokedPendingRestart { get; set; }
         public bool LoadedAtStartup { get; set; }
+        /// <summary>The manifest declares the plugin free (<c>pricing.model</c> <c>free</c>): it needs no licence, even with a licence check.</summary>
+        public bool Free { get; set; }
         public string? Error { get; set; }
         public DateTimeOffset ChangedAt { get; set; } = DateTimeOffset.UtcNow;
     }
@@ -277,6 +285,10 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         var result = ActivateLocked(package, approvedDependencyHashes, startup, replacing);
         if (result.Outcome is PluginActivationOutcome.Activated or PluginActivationOutcome.Failed)
             ContextIndex.Core.Diagnostics.ProductMetrics.PluginLoad(result.Outcome == PluginActivationOutcome.Activated, reload: replacing is { Count: > 0 });
+        // The licence check the plugin registered runs once right after the activation, in the background (at startup once the host's services
+        // exist: RunUnreportedLicenseChecksAsync). A licence installed before the approval is evaluated here.
+        if (result.Outcome == PluginActivationOutcome.Activated && !startup && result.Runtime?.PluginId is { } activated)
+            ScheduleLicenseCheck(activated, "activation");
         return result;
     }
 
@@ -319,7 +331,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
                     new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256, package.Manifest?.Permissions,
                         package.Manifest?.UsageMeters,
                         // Usage meters by name only for packages signed with a first-party publisher key (the version lockstep's rule), never by id.
-                        new PluginCompatibility(Options).IsFirstParty(package, PluginsDirectory)));
+                        new PluginCompatibility(Options).IsFirstParty(package, PluginsDirectory), package.Manifest?.Pricing));
             }
             catch (PluginLoadException ex)
             {
@@ -431,6 +443,9 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         lock (sync) return entries.TryGetValue(sha256, out var entry) ? Describe(entry) : null;
     }
 
+    /// <summary>True while events wait for <see cref="DrainEvents"/> (the audit flusher checks it before it opens a scope).</summary>
+    public bool HasPendingEvents => !pendingEvents.IsEmpty;
+
     /// <summary>Plugin events not yet written to the audit log (startup loads happen before the database is available).</summary>
     public IReadOnlyList<PluginRuntimeEvent> DrainEvents()
     {
@@ -483,9 +498,12 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
             Loaded = loaded,
             PluginId = loaded?.PluginId ?? package.ExpectedPluginId,
             DisplayName = loaded?.Entries.FirstOrDefault()?.DisplayName ?? package.DisplayName,
-            Version = loaded?.Version ?? package.Version,
+            // The verified manifest's version first: the same version the store compares and shows as installed. The plugin's own
+            // IContextIndexPlugin.Version can be stale (Dark Mode 1.0.0 reported "1.0.0" in a package released as 0.9.0-dev).
+            Version = package.Manifest?.Version ?? loaded?.Version ?? package.Version,
             Contributions = loaded?.Contributions ?? [],
             HasServiceContributions = loaded?.HasServiceContributions ?? false,
+            Free = package.Manifest?.Pricing?.Model == PluginPricingModels.Free,
             Error = error,
         };
         entries[package.Sha256] = entry;
@@ -559,6 +577,100 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     /// <summary>The latest license status a plugin reported (null when it never reported one).</summary>
     public PluginLicenseStatus? LicenseStatus(string pluginId) => licenseStatuses.TryGetValue(pluginId, out var status) ? status : null;
 
+    /// <summary>True when the active plugin with this id declares itself free in its manifest (<c>pricing.model</c> <c>free</c>).</summary>
+    public bool IsFree(string pluginId)
+    {
+        lock (sync)
+            return entries.Values.Any(e => e.PluginId == pluginId && e.State == PluginRuntimeState.Active && e.Free);
+    }
+
+    /// <summary>
+    /// True when the plugin's work depends on its licence: it registered a licence check and is not free. A free plugin with a licence guard
+    /// (it may become paid later) is usable without a licence; its check still runs and reports its state.
+    /// </summary>
+    public bool RequiresLicense(string pluginId) => HasLicenseCheck(pluginId) && !IsFree(pluginId);
+
+    /// <summary>True while a licence check of the plugin runs (after its activation, an upload, the hourly pass).</summary>
+    public bool IsCheckingLicense(string pluginId) => runningChecks.TryGetValue(pluginId, out var count) && count > 0;
+
+    /// <summary>
+    /// Why a licensed plugin may not work now (null: it may): no licence yet (with what to do), a trial that ended, another state, or a check
+    /// that is still running or got no answer. Free plugins and plugins without a licence check always may.
+    /// </summary>
+    public string? LicenseRefusal(string pluginId)
+    {
+        if (!RequiresLicense(pluginId)) return null;
+        var status = LicenseStatus(pluginId);
+        if (status is null)
+            return IsCheckingLicense(pluginId)
+                ? "The plugin's licence is being checked."
+                : "The plugin's licence has not been checked yet: it is checked after the start and every hour (a check that got no answer is repeated).";
+        if (status.IsUsable) return null;
+        return status.State switch
+        {
+            PluginLicenseStates.Missing => "The plugin needs a licence: install a licence file or start a trial on its card under Administration → Plugins.",
+            PluginLicenseStates.TrialEnded => "The plugin's trial ended: install a licence to use it again (every setting is kept).",
+            _ => $"The plugin's licence is {status.State}.",
+        };
+    }
+
+    /// <summary>
+    /// Runs the licence check of every active plugin that has not reported a licence state yet (startup, once the host's services exist; the
+    /// hourly licence pass). Returns the number of checks run.
+    /// </summary>
+    public async Task<int> RunUnreportedLicenseChecksAsync(string trigger, CancellationToken cancellationToken)
+    {
+        List<string> ids;
+        lock (sync)
+            ids = licenseChecks.Where(c => entries.TryGetValue(c.Key, out var e) && e.State == PluginRuntimeState.Active).Select(c => c.Value.PluginId)
+                .Distinct(StringComparer.Ordinal).Where(id => LicenseStatus(id) is null).ToList();
+        // Every plugin of the pass counts as being checked until its own check has run.
+        foreach (var id in ids) runningChecks.AddOrUpdate(id, 1, (_, c) => c + 1);
+        try
+        {
+            foreach (var id in ids)
+            {
+                try
+                {
+                    if (!cancellationToken.IsCancellationRequested) await CheckAndRecordAsync(id, trigger, cancellationToken).ConfigureAwait(false);
+                }
+                finally
+                {
+                    runningChecks.AddOrUpdate(id, 0, (_, c) => Math.Max(0, c - 1));
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        return ids.Count;
+    }
+
+    private void ScheduleLicenseCheck(string pluginId, string trigger)
+    {
+        if (!HasLicenseCheck(pluginId)) return;
+        var token = lifetime.Token;
+        runningChecks.AddOrUpdate(pluginId, 1, (_, c) => c + 1);
+        _ = Task.Run(async () =>
+        {
+            try { await CheckAndRecordAsync(pluginId, trigger, token).ConfigureAwait(false); }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "The licence check of plugin {Plugin} after its activation failed", pluginId); }
+            finally { runningChecks.AddOrUpdate(pluginId, 0, (_, c) => Math.Max(0, c - 1)); }
+        }, CancellationToken.None);
+    }
+
+    /// <summary>Runs the check and records an audit event (actor system) and a usage meter with the outcome.</summary>
+    private async Task CheckAndRecordAsync(string pluginId, string trigger, CancellationToken cancellationToken)
+    {
+        var status = await RunLicenseCheckAsync(pluginId, cancellationToken).ConfigureAwait(false);
+        var free = IsFree(pluginId);
+        var outcome = status is null ? "no-answer" : free ? "free" : status.IsUsable ? (status.Trial ? "trial" : "usable") : status.State == PluginLicenseStates.Missing ? "missing" : "refused";
+        pendingEvents.Enqueue(new PluginRuntimeEvent("plugin.license.checked", pluginId, status is not null,
+            $"licence check after {trigger}: {(status is null ? "no answer within 10 seconds" : status.State + (status.Trial ? " (trial)" : ""))}" +
+            (free ? "; free plugin, no licence required" : ""), DateTimeOffset.UtcNow));
+        (services?.GetService(typeof(ContextIndex.Core.Usage.FeatureUsageCounters)) as ContextIndex.Core.Usage.FeatureUsageCounters)
+            ?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "plugin-license.activation-check." + outcome);
+    }
+
     /// <summary>True when an active plugin with this id registered a license check (it is a licensed plugin).</summary>
     public bool HasLicenseCheck(string pluginId)
     {
@@ -577,6 +689,23 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
             check = licenseChecks.Where(c => c.Value.PluginId == pluginId && entries.TryGetValue(c.Key, out var e) && e.State == PluginRuntimeState.Active)
                 .Select(c => c.Value.Check).FirstOrDefault();
         if (check is null) return null;
+        // Checks of one plugin run one after another: the result of the latest trigger (an upload after the activation) is the one recorded.
+        var gate = checkGates.GetOrAdd(pluginId, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        runningChecks.AddOrUpdate(pluginId, 1, (_, c) => c + 1);
+        try
+        {
+            return await RunCheckAsync(pluginId, check, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            runningChecks.AddOrUpdate(pluginId, 0, (_, c) => Math.Max(0, c - 1));
+            gate.Release();
+        }
+    }
+
+    private async Task<PluginLicenseStatus?> RunCheckAsync(string pluginId, Func<CancellationToken, Task<PluginLicenseStatus>> check, CancellationToken cancellationToken)
+    {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
         try
@@ -617,6 +746,8 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     /// </summary>
     public void Dispose()
     {
+        try { lifetime.Cancel(); }
+        catch (ObjectDisposedException) { }
         forwardingLogger.Detach();
         services = null;
         logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;

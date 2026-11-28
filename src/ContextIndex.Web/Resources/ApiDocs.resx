@@ -1509,4 +1509,39 @@ server and answered with a generic **500**.</value></data>
   <data name="The_current_values_the_6ce7b180" xml:space="preserve"><value>The current values (the stored ones, or the provider's default); numbers and texts have at most one.</value></data>
   <data name="The_options_of_a_2ab1d34d" xml:space="preserve"><value>The options of a choice or multiple choice (empty for numbers and texts).</value></data>
   <data name="The_url_of_download_bcd6fb2d" xml:space="preserve"><value>The url of download in the outcome of POST /api/v1/ui-contributions/actions: valid for 5 minutes and only for the user who pressed the button. Always an attachment (CSV, JSON, PDF, text or Excel; never shown inline), never cached. Every download is audited with the plugin, the file name, its size and its SHA-256. 404 when the link is unknown, expired or another user's.</value></data>
+  <data name="One_time_download_token_8d59e7bd" xml:space="preserve"><value>One-time download token from the link a plugin button returned; bound to the user who pressed the button, valid for 5 minutes.</value></data>
+  <data name="Allowed_ports_empty_the_b1aff01a" xml:space="preserve"><value>Allowed ports; empty: the default port of each scheme (443 for https, 80 for http). For an endpoint: the ports the administrator may
+enter; empty: any port.</value></data>
+  <data name="An_exact_host_name_2c1015ab" xml:space="preserve"><value>An exact host name (`api.github.com`), a wildcard for its subdomains (`*.atlassian.net`: matches `acme.atlassian.net`
+and deeper names, not `atlassian.net` itself), an IPv4 address or a bracketed IPv6 address. Lower case. Set either this or
+string? PluginNetworkPermission.Endpoint.</value></data>
+  <data name="An_example_address_of_af2591a7" xml:space="preserve"><value>An example address of an string? PluginNetworkPermission.Endpoint shown as a hint (`http://localhost:6333`).</value></data>
+  <data name="Hosts_the_plugin_connects_5039705d" xml:space="preserve"><value>Hosts the plugin connects to (exact host names or `*.domain`, with schemes and ports).</value></data>
+  <data name="Instead_of_string_PluginNetworkPermissio_dfd91920" xml:space="preserve"><value>Instead of string? PluginNetworkPermission.Host: the stable name of an endpoint the administrator configures (`qdrant`; lower-case letters and digits
+separated by '.' or '-'). The administrator enters its address (`http://qdrant.internal:6333`) when granting it and can change it
+later; the plugin reads it with Uri? IPluginPermissions.GetEndpoint(string name) and the host HTTP client reaches exactly that scheme, host
+and port. Permission id: `network:@&amp;lt;name&amp;gt;`.</value></data>
+  <data name="Mark_a_plugin_of_8592564c" xml:space="preserve"><value>Mark a plugin of the store as one of your favourites.</value></data>
+  <data name="Named_credentials_tokens_passwords_02e151fc" xml:space="preserve"><value>Named credentials (tokens, passwords) the plugin asks the administrator for.</value></data>
+  <data name="One_credential_the_plugin_59d8b720" xml:space="preserve"><value>One credential the plugin asks the administrator to enter (stored encrypted by the host).</value></data>
+  <data name="One_network_permission_a_8bd32796" xml:space="preserve"><value>One network permission: a fixed string? PluginNetworkPermission.Host the plugin always connects to, or a named string? PluginNetworkPermission.Endpoint whose address the
+administrator enters when granting it (a server the plugin cannot know in advance, such as a self-hosted Qdrant, Jira or GitLab).</value></data>
+  <data name="One_of_IReadOnlyList_lt_635abb27" xml:space="preserve"><value>One of IReadOnlyList&amp;lt;string&amp;gt; PluginSensitiveCapabilities.All, or a custom name `x-&amp;lt;vendor&amp;gt;.&amp;lt;name&amp;gt;`.</value></data>
+  <data name="One_other_sensitive_capability_d4f114be" xml:space="preserve"><value>One other sensitive capability.</value></data>
+  <data name="Other_sensitive_capabilities_PluginSensi_7b88b5ae" xml:space="preserve"><value>Other sensitive capabilities (PluginSensitiveCapabilities, or a custom `x-` name).</value></data>
+  <data name="Remove_a_plugin_from_c15638b1" xml:space="preserve"><value>Remove a plugin from your favourites of the store.</value></data>
+  <data name="Stable_name_lower_case_ef21c200" xml:space="preserve"><value>Stable name: lower-case letters and digits separated by '.' or '-', at most 64 characters (`github-token`).</value></data>
+  <data name="The_label_of_an_946c3147" xml:space="preserve"><value>The label of an string? PluginNetworkPermission.Endpoint shown to the administrator (`Qdrant server`).</value></data>
+  <data name="The_label_shown_to_d78611cc" xml:space="preserve"><value>The label shown to the administrator (`GitHub personal access token`).</value></data>
+  <data name="The_permissions_a_plugin_e2d0e3a9" xml:space="preserve"><value>The permissions a plugin manifest declares (`permissions`, plugin API 1.6). An administrator approves or denies each one; the host
+applies the decisions where that is cheap and honest: the HttpClient IPluginHost.CreateHttpClient() only
+reaches approved hosts, IPluginCredentials? IPluginHost.Credentials only hands out approved credentials, and every use is audited. Plugins still
+run in-process with the permissions of ContextIndex: a plugin that opens its own sockets or reads files directly is not stopped. The
+declarations are an approval and policy layer, not a sandbox.</value></data>
+  <data name="The_plugin_works_without_629f5c12" xml:space="preserve"><value>The plugin works without it (limited): denying it keeps the plugin running.</value></data>
+  <data name="True_when_nothing_is_bc2eff07" xml:space="preserve"><value>True when nothing is declared.</value></data>
+  <data name="Why_the_plugin_needs_82d632d0" xml:space="preserve"><value>Why the plugin needs it (shown to the administrator).</value></data>
+  <data name="Your_favourite_plugins_of_f69aa471" xml:space="preserve"><value>Your favourite plugins of the plugin store and whether they are synced with the linked ContextIndex Cloud account.</value></data>
+  <data name="https_the_default_and_5c331982" xml:space="preserve"><value>`https` (the default) and/or `http`. For an endpoint: the schemes the administrator may enter.</value></data>
+  <data name="A_value_set_by_661e0d7f" xml:space="preserve"><value>A value set by the configuration (ContextIndex:Plugins:Catalog:Enabled, ContextIndex:Plugins:Catalog:Url) cannot be changed here, and in the official container the address comes only from the configuration: such a change is refused with 409 and the problem code plugin-catalog-locked (with setting and reason; GET shows enabledLocked, urlLocked and urlLockReason). Switching the catalog on or off stays allowed unless the configuration sets it. Development: http on 127.0.0.1, localhost or [::1] is accepted in the Development environment or with ContextIndex:Plugins:Catalog:AllowLoopbackHttp, never in the container.</value></data>
 </root>

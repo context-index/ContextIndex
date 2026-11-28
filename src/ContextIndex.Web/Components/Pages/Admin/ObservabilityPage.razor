@@ -103,7 +103,7 @@
                             <SelectOption TValue="string" Value="@OtlpProtocols.Grpc">@L["ObsProtocolGrpc"]</SelectOption>
                             <SelectOption TValue="string" Value="@OtlpProtocols.HttpProtobuf">@L["ObsProtocolHttp"]</SelectOption>
                         </Select>
-                        <NumberField TValue="int" Label="@L["ObsInterval"]" @bind-Value="edit.ExportIntervalSeconds" Min="1" Max="60" Suffix="@L["SecondsShort"]" Id="obs-interval"
+                        <NumberField TValue="int" Label="@L["ObsInterval"]" @bind-Value="edit.ExportIntervalSeconds" Min="1" Max="60" Suffix="@L["SecondsShort"]" Id="obs-interval" Immediate="true"
                                      HelperText="@L["ObsIntervalHint"]" Error="@ErrorFor("ExportIntervalSeconds")" />
                     </div>
                     @if (edit.ExportIntervalSeconds < ObservabilitySettingsStore.ShortIntervalSeconds)
@@ -348,7 +348,7 @@
         }
         // Owner rules (docs/OBSERVABILITY.md): a short export interval and automatic deletion of logs need a second confirmation.
         if (candidate.ExportIntervalSeconds < ObservabilitySettingsStore.ShortIntervalSeconds && candidate.ExportIntervalSeconds != saved.ExportIntervalSeconds
-            && !await Confirm.AskAsync(L["ObsShortIntervalConfirmTitle"], L["ObsShortIntervalConfirm", candidate.ExportIntervalSeconds], L["ObsConfirmShortInterval"], L["Cancel"], destructive: true))
+            && !await Confirm.AskAsync(L["ObsShortIntervalConfirmTitle", candidate.ExportIntervalSeconds], L["ObsShortIntervalConfirm", candidate.ExportIntervalSeconds], L["ObsConfirmShortInterval"], L["Cancel"], destructive: true))
             return;
         if (ObservabilitySettings.EnablesAutoDelete(saved, candidate)
             && !await Confirm.AskAsync(L["ObsAutoDeleteConfirmTitle"], L["ObsAutoDeleteConfirm"], L["ObsConfirmAutoDelete"], L["Cancel"], destructive: true))
