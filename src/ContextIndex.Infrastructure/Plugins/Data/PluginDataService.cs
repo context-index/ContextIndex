@@ -768,7 +768,7 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         {
             $"plugin: {pluginId}", $"project: {key.ProjectId ?? "(plugin-wide)"}", $"collection: {key.Collection}", $"key: {key.Key}",
             $"version: {before?.Version.ToString(CultureInfo.InvariantCulture) ?? "(none)"} → {after?.Version.ToString(CultureInfo.InvariantCulture) ?? "(deleted)"}",
-            $"value: {Summary(before, after is null)} → {Summary(after, false)}",
+            $"value: {(before is null ? "(none)" : Summary(before))} → {(after is null ? "(deleted)" : Summary(after))}",
         };
         if (AuditChanges.Change("tags", SplitTags(before?.Tags ?? "").ToList(), SplitTags(after?.Tags ?? "").ToList()) is { } tags) parts.Add(tags);
         if (after?.ExpiresAt is { } expires) parts.Add($"expires: {expires.ToUniversalTime():yyyy-MM-dd HH:mm:ss}Z");
@@ -776,8 +776,7 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
     }
 
     /// <summary>"json 12 B, sha256 &lt;64 hex digits&gt;": what the audit records of a value.</summary>
-    private static string Summary(PluginDataRecord? row, bool deleted) =>
-        row is null ? deleted ? "(deleted)" : "(none)" : $"{row.Kind} {FileSizeLimits.FormatBytes(row.Size)}, sha256 {row.Sha256}";
+    private static string Summary(PluginDataRecord row) => $"{row.Kind} {FileSizeLimits.FormatBytes(row.Size)}, sha256 {row.Sha256}";
 
     private static string? Seconds(long? seconds) => seconds is { } s ? TimeSpan.FromSeconds(s).ToString("c", CultureInfo.InvariantCulture) : null;
 
