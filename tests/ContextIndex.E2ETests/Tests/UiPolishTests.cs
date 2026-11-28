@@ -98,7 +98,7 @@ public sealed class UiPolishTests(UiPolishFixture fixture, PlaywrightFixture pla
     private async Task SetThemeAsync(string theme)
     {
         await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", ContextIndex.E2ETests.Infrastructure.Themes.Effective(theme));
         await Page.WaitForTimeoutAsync(200);
     }
 

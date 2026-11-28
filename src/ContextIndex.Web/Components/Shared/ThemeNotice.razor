@@ -1,0 +1,81 @@
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+@inject IServiceProvider Services
+@* One-time notice of the theme migration, above the toasts: the built-in dark theme of earlier versions is the Dark Mode plugin now.
+   A browser that had chosen it shows the light theme (js/theme-init.js marks the notice; ci.theme.takeNotice returns it once), and this
+   notice says so once, with the plugin's catalog entry for administrators (free plugins come from the plugin catalog, also while the store
+   is switched off). A browser whose dark choice moved to the dark theme of an installed plugin gets no notice (only counted). *@
+@if (visible)
+{
+    <div class="ci-theme-notice" role="status" data-testid="theme-notice" data-ui-id="layout.theme-notice">
+        <span class="ci-theme-notice-icon" aria-hidden="true"><Icon Path="@Icons.Moon" Size="18" /></span>
+        <div class="ci-theme-notice-text">
+            <span class="ci-theme-notice-title">@L["ThemeNoticeTitle"]</span>
+            <span>@L["ThemeNoticeText"]</span>
+            @if (administrator)
+            {
+                <a href="@DarkModePluginDialog.CatalogLink" class="ci-theme-notice-link" @onclick="CountCatalog" data-testid="theme-notice-catalog"
+                   data-ui-id="layout.theme-notice.catalog">@L["DarkModeDialogOpen"]</a>
+            }
+        </div>
+        <button type="button" class="ci-theme-notice-close" aria-label="@L["Dismiss"]" title="@L["Dismiss"]" @onclick="Dismiss"
+                data-testid="theme-notice-dismiss" data-ui-id="layout.theme-notice.dismiss">
+            <Icon Path="@Icons.Close" Size="14" StrokeWidth="2" />
+        </button>
+    </div>
+}
+
+@code {
+    private bool visible;
+    private bool administrator;
+    private ContextIndex.Core.Usage.FeatureUsageCounters? usage;
+
+    [CascadingParameter] private Task<AuthenticationState>? Authentication { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !RendererInfo.IsInteractive) return;
+        usage = RenderServices.Optional<ContextIndex.Core.Usage.FeatureUsageCounters>(Services);
+        string? notice;
+        try
+        {
+            notice = await JS.InvokeAsync<string?>("ci.theme.takeNotice");
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+            return;
+        }
+        if (notice == "migrated")
+        {
+            usage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "theme.legacy-dark.to-plugin");
+            return;
+        }
+        if (notice != "dark-mode") return;
+        if (Authentication is not null)
+        {
+            try
+            {
+                administrator = (await Authentication).User.IsInRole(Roles.Administrator);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                administrator = false;
+            }
+        }
+        visible = true;
+        usage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "theme.dark-mode-notice.shown");
+        StateHasChanged();
+    }
+
+    private void Dismiss()
+    {
+        visible = false;
+        usage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "theme.dark-mode-notice.dismissed");
+    }
+
+    private void CountCatalog()
+    {
+        visible = false;
+        usage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "theme.dark-mode-notice.catalog-opened");
+    }
+}

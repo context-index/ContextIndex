@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-@* Language and writing direction of the UI culture (Arabic: dir="rtl", docs/LOCALIZATION.md). *@
-<html lang="@UiLanguages.Current.Code" dir="@UiLanguages.Current.Direction">
+@* Language and writing direction of the UI culture (Arabic: dir="rtl", docs/LOCALIZATION.md). The plugin themes offered now (extension point
+   ui-contributions, kind theme) for js/theme-init.js: data-ci-themes ("<id>=<base>" pairs) and data-ci-dark-theme (the first one with a dark
+   base, which follows the operating system's dark preference); without a plugin theme ContextIndex shows its light theme. *@
+<html lang="@UiLanguages.Current.Code" dir="@UiLanguages.Current.Direction" data-ci-themes="@themeList" data-ci-dark-theme="@darkTheme">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
+    @* The light theme only, unless a plugin offers a dark theme (no dark form controls or scroll bars on the light theme). *@
+    <meta name="color-scheme" content="@ColorScheme" />
     <base href="/" />
     <title>@(Brand.ProductName ?? "ContextIndex")</title>
     @* Brand icons (docs/brand): the SVG favicon for current browsers, favicon.ico (16/32/48 px) for the others, the touch icon
@@ -18,7 +21,7 @@
         @* The icon of the branding plugin (extension point branding) replaces the brand icons. *@
         <link rel="icon" href="branding/favicon" />
     }
-    @* Applies the stored (or system) theme before the first paint. *@
+    @* Applies the theme (the stored choice, the dark plugin theme on a dark operating system, else light) before the first paint. *@
     <script src="@Assets["js/theme-init.js"]"></script>
     <link rel="preload" href="@Assets["fonts/inter-latin.woff2"]" as="font" type="font/woff2" crossorigin />
     @* Space Grotesk: the wordmark in the sidebar and on the sign-in pages (and display headings). *@
@@ -70,18 +73,33 @@
     /// <summary>The version tag of the plugins' theme style sheet (null: no plugin theme).</summary>
     private string? themeTag;
 
+    /// <summary>The plugin themes offered now as "<id>=<base>" pairs (null: none).</summary>
+    private string? themeList;
+
+    /// <summary>The first plugin theme with a dark base (null: none, the light theme applies on a dark operating system too).</summary>
+    private string? darkTheme;
+
+    /// <summary>The meta colour scheme: light only, unless a plugin offers a dark theme (a CSS value, not a text).</summary>
+    private string ColorScheme => darkTheme is null ? LightScheme : LightAndDarkScheme;
+
+    private const string LightScheme = "light";
+    private const string LightAndDarkScheme = "light dark";
+
     protected override async Task OnInitializedAsync()
     {
         if (Services.GetService(typeof(ContextIndex.Core.Extensions.IUiContributions)) is not ContextIndex.Core.Extensions.IUiContributions ui) return;
         try
         {
-            if ((await ui.ThemesAsync(HttpContext.RequestAborted)).Count == 0) return;
+            var themes = await ui.ThemesAsync(HttpContext.RequestAborted);
+            if (themes.Count == 0) return;
             themeTag = (await ui.ThemeStylesheetAsync(HttpContext.RequestAborted)).ETag.Trim('"');
+            themeList = string.Join(' ', themes.Select(t => t.Id + "=" + t.Base));
+            darkTheme = ContextIndex.Core.Extensions.UiThemeView.DarkOf(themes)?.Id;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            // A failing plugin never breaks the page: the built-in themes apply.
-            themeTag = null;
+            // A failing plugin never breaks the page: the light theme applies.
+            (themeTag, themeList, darkTheme) = (null, null, null);
         }
     }
 

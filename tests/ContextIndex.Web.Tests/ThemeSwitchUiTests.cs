@@ -1,0 +1,341 @@
+using static ContextIndex.Web.Tests.Dom;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Extensions;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Web.Components.Shared;
+using ContextIndex.Web.Components.UI;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Web.Tests;
+
+/// <summary>
+/// ContextIndex has the light theme only; dark is the Dark Mode plugin's theme (extension point ui-contributions, kind theme; free from the
+/// plugin catalog). The theme switch lists the light theme and the plugin themes; without a dark theme its "Dark theme" entry opens the
+/// dialog about the plugin (the catalog for administrators, also with the store off), and the one-time notice tells a browser that had
+/// chosen the built-in dark theme of earlier versions.
+/// The design tokens and the scripts have no dark theme of their own; reduced motion and forced colours stay free. Right-to-left in Arabic.
+/// </summary>
+public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
+{
+    private readonly BunitContext context = TestHost.Create();
+    private readonly FakeThemes ui = new();
+    private readonly FeatureUsageCounters usage = new();
+    private readonly ContextIndexOptions options = new();
+    private readonly CultureInfo previousUi = CultureInfo.CurrentUICulture;
+    private readonly CultureInfo previous = CultureInfo.CurrentCulture;
+
+    public ThemeSwitchUiTests()
+    {
+        UseCulture("en");
+        context.Services.AddSingleton<IUiContributions>(ui);
+        context.Services.AddSingleton(usage);
+        context.Services.AddSingleton(options);
+        context.JSInterop.Setup<string>("ci.theme.get").SetResult("light");
+    }
+
+    private static void UseCulture(string code)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(code);
+    }
+
+    private static string Repo(params string[] path) => File.ReadAllText(Path.Combine([TestHost.RepositoryRoot(), .. path]));
+
+    private void SignIn(bool administrator)
+    {
+        var authorization = context.AddAuthorization();
+        authorization.SetAuthorized("alice");
+        if (administrator) authorization.SetRoles(Roles.Administrator);
+    }
+
+    private void Interactive() => context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+
+    private IRenderedComponent<ThemeToggle> OpenSwitch()
+    {
+        Interactive();
+        var cut = context.Render<ThemeToggle>();
+        cut.WaitForAssertion(() => Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.theme.plugin"), TestHost.Wait);
+        One(cut, "[data-testid=theme-toggle]").Click();
+        return cut;
+    }
+
+    private static readonly UiThemeView DarkMode = new("contextindex.dark-mode/dark", "Dark Mode", "dark", "plugins.contextindex.dark-mode.dark");
+
+    // ------------------------------------------------------------------ the theme switch
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Without_a_dark_theme_the_dark_entry_opens_the_dialog_about_the_free_Dark_Mode_plugin_also_with_the_store_off(bool commerce)
+    {
+        options.Commerce.Enabled = commerce;
+        SignIn(administrator: true);
+        var cut = OpenSwitch();
+
+        cut.WaitForAssertion(() => One(cut, "[data-testid=theme-dark-mode]"), TestHost.Wait);
+        var entry = One(cut, "[data-testid=theme-dark-mode]");
+        Assert.Equal("layout.top-bar.theme.switch.dark-mode", entry.GetAttribute("data-ui-id"));
+        Assert.Contains("Dark theme", entry.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Free plugin from the plugin catalog", entry.TextContent, StringComparison.Ordinal);
+        Assert.Single(All(cut, "[data-testid=theme-option]"));
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-entry.offered"));
+
+        entry.Click();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=dark-mode-dialog-text]"), TestHost.Wait);
+        var dialog = One(cut, "[data-testid=dark-mode-dialog]");
+        Assert.Contains("Dark Mode is a plugin", dialog.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Install it from the plugin catalog (free).", dialog.TextContent, StringComparison.Ordinal);
+        // No prices, and nothing of the paid store.
+        Assert.DoesNotMatch(@"\d+([.,]\d+)?\s*(USD|CHF|\$)", dialog.TextContent);
+        var open = One(cut, "[data-testid=dark-mode-dialog-open]");
+        Assert.Equal("/admin/plugins?plugin=contextindex.dark-mode#plugin-catalog", open.GetAttribute("href"));
+        Assert.Equal(DarkModePluginDialog.CatalogLink, open.GetAttribute("href"));
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.shown"));
+        open.Click();
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.install-clicked"));
+        // No theme was applied: the dark entry only explains where the dark theme comes from.
+        Assert.DoesNotContain(context.JSInterop.Invocations, i => i.Identifier == "ci.theme.setPlugin");
+    }
+
+    [Fact]
+    public void Other_users_are_asked_to_turn_to_an_administrator_and_dismissing_is_counted()
+    {
+        SignIn(administrator: false);
+        var cut = OpenSwitch();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=theme-dark-mode]"), TestHost.Wait);
+        One(cut, "[data-testid=theme-dark-mode]").Click();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=dark-mode-dialog-text]"), TestHost.Wait);
+        Assert.Contains("Ask an administrator to install it from the plugin catalog (free).", One(cut, "[data-testid=dark-mode-dialog-text]").TextContent,
+            StringComparison.Ordinal);
+        Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-open]"));
+
+        One(cut, "[data-testid=dark-mode-dialog-cancel]").Click();
+        cut.WaitForAssertion(() => Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-text]")), TestHost.Wait);
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.dismissed"));
+        Assert.Equal(0, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.install-clicked"));
+    }
+
+    [Fact]
+    public void With_the_Dark_Mode_plugin_the_switch_offers_its_theme_and_no_dark_entry()
+    {
+        options.Commerce.Enabled = true;
+        SignIn(administrator: true);
+        ui.Themes.Add(DarkMode);
+        context.JSInterop.Setup<string>("ci.theme.get").SetResult("dark");
+        context.JSInterop.Setup<string?>("ci.theme.plugin").SetResult(DarkMode.Id);
+        var cut = OpenSwitch();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, All(cut, "[data-testid=theme-option]").Count), TestHost.Wait);
+        Assert.Empty(All(cut, "[data-testid=theme-dark-mode]"));
+        var dark = All(cut, "[data-testid=theme-option]")[1];
+        Assert.Equal((DarkMode.Id, DarkMode.UiId), (dark.GetAttribute("data-ui-key"), dark.GetAttribute("data-ui-id")));
+        Assert.Contains("Dark Mode (plugin)", dark.TextContent, StringComparison.Ordinal);
+        Assert.Contains("ci-menu-item-selected", dark.ClassList);
+        Assert.Equal("dark", One(cut, "[data-testid=theme-switch]").GetAttribute("data-theme-current"));
+
+        All(cut, "[data-testid=theme-option]")[0].Click();
+        cut.WaitForAssertion(() => Assert.Equal("light", One(cut, "[data-testid=theme-switch]").GetAttribute("data-theme-current")), TestHost.Wait);
+        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.theme.setPlugin" && i.Arguments[0] is null && i.Arguments[1] is null);
+    }
+
+    [Fact]
+    public void A_plugin_theme_that_is_not_offered_now_shows_the_light_theme_and_stays_stored()
+    {
+        // The trial ended or the plugin was removed: the stored choice comes back with the plugin, the switch shows the light theme meanwhile.
+        context.JSInterop.Setup<string>("ci.theme.get").SetResult("dark");
+        context.JSInterop.Setup<string?>("ci.theme.plugin").SetResult(DarkMode.Id);
+        var cut = OpenSwitch();
+
+        cut.WaitForAssertion(() => Assert.Equal("light", One(cut, "[data-testid=theme-switch]").GetAttribute("data-theme-current")), TestHost.Wait);
+        Assert.Null(One(cut, "[data-testid=theme-switch]").GetAttribute("data-theme-plugin"));
+        Assert.Contains("ci-menu-item-selected", One(cut, "[data-testid=theme-option]").ClassList);
+        Assert.DoesNotContain(context.JSInterop.Invocations, i => i.Identifier == "ci.theme.setPlugin");
+    }
+
+    [Fact]
+    public void The_switch_is_in_Arabic_right_to_left()
+    {
+        UseCulture("ar");
+        options.Commerce.Enabled = true;
+        SignIn(administrator: true);
+        var cut = OpenSwitch();
+
+        cut.WaitForAssertion(() => One(cut, "[data-testid=theme-dark-mode]"), TestHost.Wait);
+        Assert.Equal("السمة", One(cut, "[data-testid=theme-toggle]").GetAttribute("aria-label"));
+        Assert.Contains("السمة الفاتحة", One(cut, "[data-testid=theme-option]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("السمة الداكنة", One(cut, "[data-testid=theme-dark-mode]").TextContent, StringComparison.Ordinal);
+        One(cut, "[data-testid=theme-dark-mode]").Click();
+        cut.WaitForAssertion(() => Assert.Contains("الوضع الداكن مكوّن إضافي", One(cut, "[data-testid=dark-mode-dialog]").TextContent, StringComparison.Ordinal),
+            TestHost.Wait);
+        // Mirrored by the logical properties of the menu: no physical left/right in the switch's markup or style sheet.
+        Assert.DoesNotMatch(PhysicalSide(), cut.Markup);
+        Assert.DoesNotMatch(PhysicalSide(), Repo("src", "ContextIndex.Web", "Components", "UI", "ThemeToggle.razor.css"));
+        Assert.DoesNotMatch(PhysicalSide(), Repo("src", "ContextIndex.Web", "Components", "Shared", "ThemeNotice.razor.css"));
+        Assert.DoesNotMatch(PhysicalSide(), Repo("src", "ContextIndex.Web", "Components", "Shared", "DarkModePluginDialog.razor"));
+    }
+
+    // ------------------------------------------------------------------ the one-time notice
+
+    [Fact]
+    public void The_notice_tells_once_that_Dark_Mode_is_a_plugin_now_with_the_catalog_for_administrators()
+    {
+        SignIn(administrator: true);
+        context.JSInterop.Setup<string?>("ci.theme.takeNotice").SetResult("dark-mode");
+        Interactive();
+        var cut = context.Render<ThemeNotice>();
+
+        cut.WaitForAssertion(() => One(cut, "[data-testid=theme-notice]"), TestHost.Wait);
+        var notice = One(cut, "[data-testid=theme-notice]");
+        Assert.Equal("layout.theme-notice", notice.GetAttribute("data-ui-id"));
+        Assert.Equal("status", notice.GetAttribute("role"));
+        Assert.Contains("Dark Mode is now a plugin", notice.TextContent, StringComparison.Ordinal);
+        Assert.Contains("ContextIndex shows its light theme. The dark theme is now the Dark Mode plugin, free from the plugin catalog.", notice.TextContent,
+            StringComparison.Ordinal);
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-notice.shown"));
+
+        // The store is switched off (the default): the free plugin comes from the plugin catalog.
+        var catalog = One(cut, "[data-testid=theme-notice-catalog]");
+        Assert.Equal(DarkModePluginDialog.CatalogLink, catalog.GetAttribute("href"));
+        catalog.Click();
+        Assert.Empty(All(cut, "[data-testid=theme-notice]"));
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-notice.catalog-opened"));
+    }
+
+    [Fact]
+    public void The_notice_has_no_catalog_link_for_other_users_and_is_dismissed()
+    {
+        SignIn(administrator: false);
+        context.JSInterop.Setup<string?>("ci.theme.takeNotice").SetResult("dark-mode");
+        Interactive();
+        var cut = context.Render<ThemeNotice>();
+
+        cut.WaitForAssertion(() => One(cut, "[data-testid=theme-notice]"), TestHost.Wait);
+        Assert.Empty(All(cut, "[data-testid=theme-notice-catalog]"));
+        One(cut, "[data-testid=theme-notice-dismiss]").Click();
+        Assert.Empty(All(cut, "[data-testid=theme-notice]"));
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-notice.dismissed"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("migrated")]
+    public void Without_a_pending_notice_nothing_shows(string? notice)
+    {
+        context.JSInterop.Setup<string?>("ci.theme.takeNotice").SetResult(notice);
+        Interactive();
+        var cut = context.Render<ThemeNotice>();
+
+        cut.WaitForAssertion(() => Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.theme.takeNotice"), TestHost.Wait);
+        Assert.Empty(All(cut, "[data-testid=theme-notice]"));
+        // A dark choice that moved to the dark theme of an installed plugin is only counted.
+        cut.WaitForAssertion(() => Assert.Equal(notice == "migrated" ? 1 : 0, usage.Snapshot().GetValueOrDefault("feature:theme.legacy-dark.to-plugin")), TestHost.Wait);
+    }
+
+    // ------------------------------------------------------------------ tokens and scripts
+
+    [Fact]
+    public void The_design_tokens_have_the_light_theme_only_and_every_themed_colour_is_a_colour_token()
+    {
+        var tokens = Repo("src", "ContextIndex.Web", "wwwroot", "css", "tokens.css");
+        Assert.DoesNotContain("[data-theme=\"dark\"]", tokens, StringComparison.Ordinal);
+        Assert.DoesNotContain("prefers-color-scheme", tokens, StringComparison.Ordinal);
+        Assert.Contains(":root,\n[data-theme=\"light\"] {\n    color-scheme: light;", tokens.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        // The composites follow a plugin theme's colours: a theme sets --ci-glow-1, --ci-glow-2 and --ci-shadow-color (colour values only).
+        Assert.Contains("--ci-glow: radial-gradient(circle, var(--ci-glow-1), var(--ci-glow-2) 40%, transparent 68%);", tokens, StringComparison.Ordinal);
+        Assert.Contains("--ci-shadow-overlay: 0 16px 48px var(--ci-shadow-color), 0 0 0 1px var(--ci-border-strong);", tokens, StringComparison.Ordinal);
+        // No dark theme in any style sheet of the product (the colour scheme stays light without a dark plugin theme).
+        var web = Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web");
+        foreach (var sheet in Directory.EnumerateFiles(Path.Combine(web, "Components"), "*.css", SearchOption.AllDirectories)
+                     .Concat(Directory.EnumerateFiles(Path.Combine(web, "wwwroot", "css"), "*.css")))
+            Assert.False(Regex.IsMatch(File.ReadAllText(sheet), @"data-theme=""dark""|prefers-color-scheme:\s*dark"), sheet);
+    }
+
+    [Fact]
+    public void Reduced_motion_and_forced_colours_stay_free()
+    {
+        var init = Repo("src", "ContextIndex.Web", "wwwroot", "js", "theme-init.js");
+        Assert.Contains("prefers-reduced-motion: reduce", init, StringComparison.Ordinal);
+        Assert.Contains("classList.add(\"ci-rm\")", init, StringComparison.Ordinal);
+        var motion = Repo("src", "ContextIndex.Web", "wwwroot", "css", "motion.css");
+        Assert.Contains("@media (forced-colors: active)", motion, StringComparison.Ordinal);
+        Assert.Contains("prefers-reduced-motion", motion, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_scripts_apply_the_light_theme_unless_a_plugin_theme_is_offered_and_migrate_the_old_dark_choice()
+    {
+        var init = Repo("src", "ContextIndex.Web", "wwwroot", "js", "theme-init.js");
+        Assert.Contains("data-ci-themes", init, StringComparison.Ordinal);
+        Assert.Contains("data-ci-dark-theme", init, StringComparison.Ordinal);
+        Assert.Contains("root.setAttribute(\"data-theme\", theme);", init, StringComparison.Ordinal);
+        Assert.Contains("var theme = plugin ? themes[plugin] : \"light\";", init, StringComparison.Ordinal);
+        Assert.Contains("write(\"ci-theme-notice\", \"pending\")", init, StringComparison.Ordinal);
+        Assert.DoesNotContain("prefers-color-scheme: light", init, StringComparison.Ordinal);
+        var ci = Repo("src", "ContextIndex.Web", "wwwroot", "js", "ci.js");
+        Assert.Contains("takeNotice()", ci, StringComparison.Ordinal);
+        Assert.DoesNotContain("prefers-color-scheme: light", ci, StringComparison.Ordinal);
+        // The host writes the offered themes on <html> and keeps the light colour scheme without a dark plugin theme.
+        var app = Repo("src", "ContextIndex.Web", "Components", "App.razor");
+        Assert.Contains("data-ci-themes=\"@themeList\" data-ci-dark-theme=\"@darkTheme\"", app, StringComparison.Ordinal);
+        Assert.Contains("<meta name=\"color-scheme\" content=\"@ColorScheme\" />", app, StringComparison.Ordinal);
+        Assert.Contains("private string ColorScheme => darkTheme is null ? LightScheme : LightAndDarkScheme;", app, StringComparison.Ordinal);
+        // The sign-in pages' button exists only while a plugin offers a dark theme.
+        var staticToggle = Repo("src", "ContextIndex.Web", "Components", "UI", "StaticThemeToggle.razor.css");
+        Assert.Contains(":root[data-ci-dark-theme] .ci-static-theme { display: inline-grid; }", staticToggle, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_dark_theme_of_the_switch_is_the_first_one_with_a_dark_base()
+    {
+        UiThemeView light = new("example.insights/paper", "Paper", "light", "plugins.example.insights.paper");
+        UiThemeView contrast = new("example.insights/high-contrast", "High contrast", "dark", "plugins.example.insights.high-contrast");
+        Assert.Null(UiThemeView.DarkOf([]));
+        Assert.Null(UiThemeView.DarkOf([light]));
+        Assert.Equal(DarkMode, UiThemeView.DarkOf([light, DarkMode, contrast]));
+    }
+
+    [GeneratedRegex(@"\b(margin|padding|border)-(left|right)\b|\btext-align:\s*(left|right)\b|\b(left|right):\s*\d")]
+    private static partial Regex PhysicalSide();
+
+    public async ValueTask DisposeAsync()
+    {
+        CultureInfo.CurrentUICulture = previousUi;
+        CultureInfo.CurrentCulture = previous;
+        await context.DisposeAsync();
+    }
+
+    /// <summary>The themes only (the other members are not used by the theme switch).</summary>
+    private sealed class FakeThemes : IUiContributions
+    {
+        public List<UiThemeView> Themes { get; } = [];
+
+        public Task<IReadOnlyList<UiThemeView>> ThemesAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<UiThemeView>>(Themes.ToList());
+
+        public Task<(string Css, string ETag)> ThemeStylesheetAsync(CancellationToken cancellationToken) => Task.FromResult(("", "\"0\""));
+
+        public void CountThemeChosen(bool pluginTheme)
+        {
+        }
+
+        public Task<IReadOnlyList<UiContributionView>> ListAsync(AccessScope scope, bool all, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<UiContributionView>> VisibleAsync(AccessScope scope, string kind, string? slot, string? projectId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<UiRenderedContribution> RenderAsync(AccessScope scope, string key, string? projectId, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<UiActionOutcome> InvokeAsync(AccessScope scope, UiActionRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<TopBarSettingsView> GetSettingsAsync(AccessScope scope, string key, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<TopBarSettingsView> SaveSettingsAsync(AccessScope scope, TopBarSettingsRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<UiContributionView> SetHiddenAsync(AccessScope scope, UiVisibilityRequest request, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public IReadOnlySet<string> HiddenKeys() => new HashSet<string>();
+    }
+}

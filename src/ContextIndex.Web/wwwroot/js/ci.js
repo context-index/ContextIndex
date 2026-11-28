@@ -3,77 +3,97 @@
 // Exposed as window.ci for Blazor JS interop (e.g. JS.InvokeAsync<bool>("ci.copyText", text)).
 
 const THEME_KEY = "ci-theme";
-// A plugin's theme (extension point ui-contributions): the value of data-ci-theme, applied on top of the stored base theme.
+// A plugin's theme (extension point ui-contributions): the value of data-ci-theme, its colour tokens over the light theme's.
 const PLUGIN_THEME_KEY = "ci-theme-plugin";
 const PLUGIN_THEME_ID = /^[a-z0-9][a-z0-9.\/-]{0,200}$/;
+// One-time notice: the built-in dark theme of earlier versions is the Dark Mode plugin now (js/theme-init.js sets it).
+const NOTICE_KEY = "ci-theme-notice";
+const MIGRATED_KEY = "ci-theme-migrated";
 
-function storedPluginTheme() {
+function store(key, value) {
     try {
-        const value = localStorage.getItem(PLUGIN_THEME_KEY);
-        return value && PLUGIN_THEME_ID.test(value) ? value : null;
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+    } catch { /* storage unavailable */ }
+}
+
+function stored(key) {
+    try {
+        return localStorage.getItem(key);
     } catch {
         return null;
     }
 }
 
-function applyPluginTheme(id) {
-    if (id) document.documentElement.setAttribute("data-ci-theme", id);
-    else document.documentElement.removeAttribute("data-ci-theme");
+/** Works out and applies the theme again (js/theme-init.js); returns { theme, plugin, auto, dark, osDark }. */
+function resolveTheme() {
+    if (typeof window.ciThemeResolve === "function") return window.ciThemeResolve();
+    document.documentElement.setAttribute("data-theme", "light");
+    return { theme: "light", plugin: null, auto: false, dark: null, osDark: false };
 }
 
-function systemTheme() {
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-}
-
-function storedTheme() {
-    try {
-        const value = localStorage.getItem(THEME_KEY);
-        return value === "light" || value === "dark" ? value : null;
-    } catch {
-        return null;
-    }
-}
-
-function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
+/** The dark plugin theme the host offers (data-ci-dark-theme), or null. */
+function darkTheme() {
+    return document.documentElement.getAttribute("data-ci-dark-theme") || null;
 }
 
 const theme = {
-    /** The theme in effect ("light" or "dark"). */
+    /** The base of the theme in effect: "light", or "dark" while a plugin theme with a dark base applies. */
     get() {
-        return document.documentElement.getAttribute("data-theme") || storedTheme() || systemTheme();
+        return document.documentElement.getAttribute("data-theme") || "light";
     },
-    /** Applies and stores an explicit choice (the built-in light or dark theme: a plugin's theme is left). */
+    /**
+     * Applies and stores an explicit choice: "light" is ContextIndex's own theme. "dark" is the dark plugin theme when the host offers one
+     * (Dark Mode plugin); without one the light theme applies (ContextIndex has no dark theme of its own). Returns the theme in effect.
+     */
     set(value) {
-        if (value !== "light" && value !== "dark") return theme.get();
-        applyTheme(value);
-        applyPluginTheme(null);
-        try {
-            localStorage.setItem(THEME_KEY, value);
-            localStorage.removeItem(PLUGIN_THEME_KEY);
-        } catch { /* storage unavailable */ }
-        return value;
+        if (value === "dark" && darkTheme()) return theme.setPlugin(darkTheme(), "dark") ? "dark" : theme.get();
+        store(THEME_KEY, "light");
+        store(PLUGIN_THEME_KEY, null);
+        return resolveTheme().theme;
     },
     /** The plugin theme in effect (the data-ci-theme value) or null. */
     plugin() {
         return document.documentElement.getAttribute("data-ci-theme") || null;
     },
-    /** Applies and stores a plugin's theme on top of its base theme ("light" or "dark"); null id: back to the base theme only. */
+    /** Applies and stores a plugin's theme with its base ("light" or "dark"); null id: back to the light theme. Returns the plugin theme in effect. */
     setPlugin(id, base) {
         if (id !== null && !PLUGIN_THEME_ID.test(id || "")) return theme.plugin();
-        if (base === "light" || base === "dark") {
-            applyTheme(base);
-            try { localStorage.setItem(THEME_KEY, base); } catch { /* storage unavailable */ }
+        if (id === null) {
+            store(THEME_KEY, "light");
+            store(PLUGIN_THEME_KEY, null);
+        } else {
+            store(THEME_KEY, base === "dark" ? "dark" : "light");
+            store(PLUGIN_THEME_KEY, id);
         }
-        applyPluginTheme(id);
-        try {
-            if (id) localStorage.setItem(PLUGIN_THEME_KEY, id);
-            else localStorage.removeItem(PLUGIN_THEME_KEY);
-        } catch { /* storage unavailable */ }
-        return id;
+        return resolveTheme().plugin;
     },
+    /** The sign-in pages' button: the light theme and the dark plugin theme (when there is one) in turn. */
     toggle() {
         return theme.set(theme.get() === "dark" ? "light" : "dark");
+    },
+    /** What applies and why, for the usage meters: { theme, plugin, auto (follows the system), dark (the dark plugin theme), osDark }. */
+    state() {
+        const root = document.documentElement;
+        return {
+            theme: theme.get(), plugin: theme.plugin(), auto: root.hasAttribute("data-ci-theme-auto"), dark: darkTheme(),
+            osDark: !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches),
+        };
+    },
+    /**
+     * The one-time notice of the migration: "dark-mode" once when the built-in dark theme of earlier versions fell back to the light theme
+     * (then "shown"), "migrated" once when it moved to the dark plugin theme, else null.
+     */
+    takeNotice() {
+        if (stored(NOTICE_KEY) === "pending") {
+            store(NOTICE_KEY, "shown");
+            return "dark-mode";
+        }
+        if (stored(MIGRATED_KEY) === "plugin") {
+            store(MIGRATED_KEY, "counted");
+            return "migrated";
+        }
+        return null;
     },
 };
 
@@ -465,17 +485,14 @@ document.documentElement.addEventListener("click", (event) => {
     goToFragment(id);
 });
 
-// Follow operating-system changes until the user picks a theme explicitly.
+// Follow operating-system changes until the user picks a theme explicitly (the dark plugin theme, when the host offers one).
 if (window.matchMedia) {
-    window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
-        if (!storedTheme()) applyTheme(systemTheme());
-    });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => resolveTheme());
 }
 
 // Enhanced navigation of static pages may replace the <html> attributes: re-apply the theme.
 function reapplyTheme() {
-    applyTheme(storedTheme() || systemTheme());
-    applyPluginTheme(storedPluginTheme());
+    resolveTheme();
 }
 if (window.Blazor && typeof window.Blazor.addEventListener === "function") {
     window.Blazor.addEventListener("enhancedload", reapplyTheme);

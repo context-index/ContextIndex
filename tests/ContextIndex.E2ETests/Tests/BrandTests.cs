@@ -12,7 +12,6 @@ namespace ContextIndex.E2ETests.Tests;
 public sealed class BrandE2ETests(ServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<ServerFixture>(fixture, playwright), IClassFixture<ServerFixture>
 {
-    private const string DarkFrame = "rgb(94, 234, 212)";
     private const string LightFrame = "rgb(14, 143, 126)";
 
     [Theory]
@@ -57,7 +56,8 @@ public sealed class BrandE2ETests(ServerFixture fixture, PlaywrightFixture playw
             "async () => { await document.fonts.ready; return [...document.fonts].some(f => f.family.includes('Space Grotesk') && f.status === 'loaded'); }"));
         Assert.Equal("600", await brand.Locator(".ci-wordmark").EvaluateAsync<string>("e => getComputedStyle(e).fontWeight"));
 
-        foreach (var (theme, frame) in new[] { ("dark", DarkFrame), ("light", LightFrame) })
+        // The light theme (ContextIndex's only one) also under data-theme="dark" without a dark plugin theme: no half-dark brand colours.
+        foreach (var (theme, frame) in new[] { ("dark", LightFrame), ("light", LightFrame) })
         {
             await Page.EvaluateAsync("t => document.documentElement.setAttribute('data-theme', t)", theme);
             Assert.Equal(frame, await StrokeAsync(brand.Locator(".ci-brand-frame")));
@@ -87,10 +87,10 @@ public sealed class BrandE2ETests(ServerFixture fixture, PlaywrightFixture playw
         await Expect(mark).ToBeVisibleAsync();
         await Expect(wordmark).ToHaveTextAsync("ContextIndex");
 
-        foreach (var (theme, frame) in new[] { ("light", LightFrame), ("dark", DarkFrame) })
+        foreach (var (theme, frame) in new[] { ("light", LightFrame), ("dark", LightFrame) })
         {
             await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
-            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", Themes.Effective(theme));
             Assert.Equal(frame, await StrokeAsync(mark.Locator(".ci-brand-frame")));
         }
 

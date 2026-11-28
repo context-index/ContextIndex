@@ -19,8 +19,8 @@ bir bağlantısı yoktur; bu projeler veya yazarları ContextIndex'i onaylamaz v
 ## Ekran görüntüleri nasıl oluşturulur {#how-the-screenshots-are-made}
 
 Ekran görüntüleri, arayüz taslaklarından değil, gerçek uygulamadan alınır. Depodaki bir oluşturucu (`tools/showcase`, `docs`
-senaryosu), bu projeleri yukarıdaki sürümlerde klonlar, ContextIndex'i yeni bir veri diziniyle başlatır, projeleri dizinler, açık ve
-koyu modda, İngilizce ve Arapça ekran görüntüleri alır ve bunları bu siteye yazar. Projeler değiştirilmez ve yeniden dağıtılmaz:
+senaryosu), bu projeleri yukarıdaki sürümlerde klonlar, ContextIndex'i yeni bir veri diziniyle başlatır, projeleri dizinler, ekran
+görüntülerini açık temada (Dark Mode sayfasında koyu temada da) ve her dilde alır ve bunları bu siteye yazar. Projeler değiştirilmez ve yeniden dağıtılmaz:
 geçici bir klondan okunur ve ekran görüntüleri yalnızca ContextIndex'in bu projeler hakkında gösterdiklerini içerir (dosya
 adları, kısa alıntılar, sayısal veriler).
 

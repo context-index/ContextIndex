@@ -5,13 +5,13 @@ description: "Web arayüzünün yapı taşları: stil sayfaları, temalar, token
 
 Web arayüzü (`src/ContextIndex.Web`), bir UI çatısı kullanılmadan yalın CSS ve Razor bileşenleriyle oluşturulmuş bir geliştirici
 konsoludur. Bu sayfa, arayüzün yapı taşlarını ve kurallarını açıklar. Canlı başvuru kaynağı, yalnızca yöneticilere açık olan **`/ui-kit`**
-sayfasıdır; bu sayfa her bileşeni koyu ve açık temada yan yana gösterir.
+sayfasıdır; bu sayfa her bileşeni geçerli temada (açık tema veya tema değiştiricide seçilen eklenti teması) gösterir.
 
 ## Dosyalar {#files}
 
 | Dosya | Amaç |
 |---|---|
-| `wwwroot/css/tokens.css` | Varsayılan koyu tema ve `[data-theme="light"]` için tasarım token'ları (`--ci-*` özel özellikleri) |
+| `wwwroot/css/tokens.css` | ContextIndex'in tek teması olan açık temanın tasarım token'ları (`--ci-*` özel özellikleri; `:root`, `[data-theme="light"]`) |
 | `wwwroot/css/fonts.css` | `wwwroot/fonts` içindeki uygulamanın kendisinin sunduğu yazı tiplerinin `@font-face` kuralları (SIL OFL 1.1, bkz. [Yerelleştirme: Yazı tipleri](./localization.md#fonts)) |
 | `wwwroot/css/base.css` | Öğe varsayılanları, odak halkası, seçim, kaydırma çubukları, azaltılmış hareket (animasyonlar hemen sona erer, geçişler kapatılır), içeriğe atlama bağlantısı |
 | `wwwroot/css/layout.css` | Uygulama kabuğu (kenar çubuğu, çekmece, üst çubuk), sayfa sarmalayıcısı, sayfa ızgaraları, oturum açma kartı, yazdırma kuralları |
@@ -20,7 +20,7 @@ sayfasıdır; bu sayfa her bileşeni koyu ve açık temada yan yana gösterir.
 | `wwwroot/css/tables.css` | [Duyarlı tablolar](#responsive-tables): tablonun kutusunun genişliğine göre sütun öncelikleri (`ci-col-*`), birleştirilmiş değerler (`ci-merge-*`), kesilen değerler (`Truncated`) ve satır eylemleri (`RowActions`) |
 | `wwwroot/css/rtl.css` | Sağdan sola sayfalarda mantıksal özelliklerle ifade edilemeyenler (bkz. [Yerelleştirme: Sağdan sola](./localization.md#right-to-left-arabic)) |
 | `wwwroot/css/motion.css` | [Hareket kataloğu](#motion): on beş yükleme animasyonu, bunların azaltılmış hareket sürümleri ve ekran dışındayken duraklatma |
-| `wwwroot/js/theme-init.js` | İlk çizimden önce `<html>` üzerinde `data-theme` değerini (kayıtlı seçim, yoksa `prefers-color-scheme`) ve `prefers-reduced-motion` altında `ci-rm` sınıfını ayarlar |
+| `wwwroot/js/theme-init.js` | Temayı ilk çizimden önce uygular (`<html>` üzerinde `data-theme`, `data-ci-theme`: kayıtlı seçim, koyu bir işletim sisteminde koyu eklenti teması, aksi hâlde açık tema; eski koyu seçimin taşınması) ve `prefers-reduced-motion` altında `ci-rm` sınıfını ayarlar |
 | `wwwroot/js/motion.js` | `ci-rm` sınıfını güncel tutar, SMIL dahil ekran dışında (`data-offscreen`) veya gizli bir sekmede (`ci-tab-hidden`) bulunan animasyonları duraklatır |
 | `wwwroot/js/ci.js` | ES modülü: tema, pano, `<dialog>` yardımcıları, klavye kısayolları, gezinen odak, liste kutusu ve palet yardımcıları, grafı kaydırma |
 | `wwwroot/js/graph-explorer.js` | Graf gezgini |
@@ -33,9 +33,23 @@ paketlenmiş kapsamlı stilleri (`ContextIndex.Web.styles.css`) ve son olarak `r
 
 ## Temalar {#themes}
 
-Varsayılan tema koyudur. Üst çubuktaki (ve oturum açma sayfalarındaki) tema anahtarı, seçimi `localStorage` içinde (`ci-theme`) saklar;
-kayıtlı bir seçim yoksa `theme-init.js`, işletim sistemini izler (`prefers-color-scheme: light` açık temayı, diğer tüm değerler koyu temayı
-verir). Herhangi bir öğe, `/ui-kit` sayfasının yaptığı gibi bir alt ağacı diğer temada göstermek için `data-theme` değerini ayarlayabilir.
+ContextIndex'in kendine ait tek bir teması vardır: **açık tema** (`tokens.css`). Diğer tüm temalar bir eklentiye aittir
+([Arayüz katkı noktaları](./ui-contributions.md), `theme` türü); örneğin [Dark Mode](../administration/dark-mode.mdx) eklentisi:
+renk token'ları `<html data-ci-theme="<plugin id>/<theme id>">` üzerinde açık temanınkilerin yerini alır (`/plugin-themes.css`, ana
+uygulama tarafından yazılır) ve `data-theme` temanın tabanıdır (`light` veya `dark`). Bu nedenle temalar arasında farklılık gösteren her
+renk, bileşik değerlerin parçaları da dahil (`--ci-glow` için `glow-1`, `glow-2`; `--ci-shadow-overlay` için `shadow-color`), bir renk
+token'ıdır.
+
+`App.razor`, şu anda sunulan eklenti temalarını `<html>` üzerine yazar (`data-ci-themes="<id>=<base> …"`, `data-ci-dark-theme`: koyu
+tabanlı ilk tema) ve meta renk düzenini belirler (`light` veya koyu bir eklenti temasıyla `light dark`). `theme-init.js` ilk çizimden önce
+şunu uygular: sunulduğu sürece kayıtlı eklenti teması (`localStorage` `ci-theme-plugin`, tabanı `ci-theme` içinde); yoksa, açık bir seçim
+yapılmamışsa, koyu bir işletim sisteminde koyu eklenti teması; aksi hâlde koyu bir işletim sisteminde de açık tema (açık sayfalarda koyu
+form denetimleri veya kaydırma çubukları olmaz). Sunulmayan kayıtlı bir tema kayıtlı kalır. Önceki sürümlerin koyu teması (eklenti teması
+olmadan `ci-theme` `dark`) koyu eklenti temasına ya da tek seferlik bir bildirimle (`ci-theme-notice`, `ThemeNotice` bileşeni) açık temaya
+geçer. Tema değiştirici (`ThemeToggle`) açık temayı ve eklenti temalarını, koyu bir eklenti teması yoksa da `DarkModePluginDialog`
+iletişim kutusunu açan (yöneticiler için eklentinin eklenti kataloğundaki girişi) *Koyu tema* seçeneğini listeler; oturum açma sayfalarının düğmesi (`StaticThemeToggle`) yalnızca koyu bir eklenti temasıyla bulunur.
+
+Azaltılmış hareket (`prefers-reduced-motion`, `ci-rm`) ve zorunlu renkler (`forced-colors: active`) her temada geçerlidir.
 
 ## Token'lar {#tokens}
 
@@ -44,12 +58,13 @@ verir). Herhangi bir öğe, `/ui-kit` sayfasının yaptığı gibi bir alt ağac
 | Yüzeyler | `bg`, `sidebar`, `surface`, `surface-2`, `surface-3`, `inset`, `hover`, `selected`; kenarlıklar `border`, `border-subtle`, `border-strong`, `border-focus`; form denetimleri için `control-border` |
 | Metin | `text`, `text-strong`, `text-2`, `text-muted`, `text-dim` |
 | Vurgu | `accent` (petrol yeşili), `accent-2` (mor, ölçülü kullanılır), `on-accent`, yumuşak ve kenarlık varyantları, `inverse-*` |
-| Marka | Temaya uyarlanan `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` (amblem ve yazı logosunun koyu veya açık varyantı) ve sabit palet `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Bunları yalnızca marka bileşenleri kullanır. |
+| Marka | Temaya uyarlanan `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` (amblem ve yazı logosunun açık varyantı; koyu bir tema koyu varyantın renklerini ayarlar) ve sabit palet `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Bunları yalnızca marka bileşenleri kullanır. |
 | Durum | Her biri `-text`, `-soft` ve `-border` ile birlikte `success`, `info`, `warning`, `error` |
 | Kod ve kanıt | `code-bg`, `code-text`, `line-number`, `line-highlight`, `evidence-line`, `mark-*` |
 | Grafikler | `chart-1` … `chart-4`, `chart-error`, `chart-grid`, `chart-axis` |
 | Tipografi | `font-ui` (Inter), `font-mono` (JetBrains Mono), `font-display` (Space Grotesk); boyutlar `text-xs` … `text-xl` |
-| Boşluk, yarıçap, hareket | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; temaya uyarlanan `motion-shine` (iskelet parıltısı) ve `motion-glow` (uzun görev halesinin parlama gücü) |
+| Efektler | `grid-line`, `glow-1` ve `glow-2` (`glow` renkleri), `hero-bg`, `hero-border`, `scrim`, `shadow-color` (`shadow-overlay` rengi), `scrollbar` |
+| Boşluk, yarıçap, hareket | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (iskelet parıltısı, temaya uyarlanır) ve `motion-glow` (uzun görev halesinin parlama gücü) |
 | Yerleşim | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
 Bileşen stillerinde doğrudan renk değerleri yerine daima token'ları kullanın.
@@ -57,20 +72,20 @@ Bileşen stillerinde doğrudan renk değerleri yerine daima token'ları kullanı
 ### Kontrast (WCAG 2.2 AA) {#contrast}
 
 Her metin token'ı her yüzey token'ı üzerinde (4,5:1), metin dışı öğeler (denetim kenarlıkları, odak halkası, durum ve grafik
-işaretleri) ise bulundukları yüzeylere karşı (3:1) denetlenir: tema başına 122 çift, hiçbir başarısızlık yoktur. En düşük değerler:
+işaretleri) ise bulundukları yüzeylere karşı (3:1) denetlenir: 122 çift, hiçbir başarısızlık yoktur. En düşük değerler:
 
 | Tema | Metin (en az 4,5) | Metin dışı (en az 3) |
 |---|---|---|
-| Koyu | `surface-3` üzerinde `text-dim` / `line-number`: 4,85 | `surface-2` üzerinde `control-border`: 3,21 |
 | Açık | `surface-3` üzerinde `text-dim` / `line-number`: 4,77 | `surface` üzerinde `chart-1`: 3,30 |
 
-Gövde metninin (`bg` üzerinde `text`) kontrastı koyu temada 16:1'dir. Bir token değiştiğinde çiftleri yeniden denetleyin.
+Bir token değiştiğinde çiftleri yeniden denetleyin. Bir eklenti teması kendi eklentisi tarafından denetlenir (Dark Mode eklentisi aynı
+çiftleri denetler).
 
 ## Marka {#brand}
 
 Amblem, logo düzenlemeleri ve simgeler `docs/brand` içindedir (buradaki `README.md` marka kılavuzudur: dosyalar, renkler, yazı logosu, boş alan ve
 minimum boyutlar). Dosyaları oldukları gibi kullanın; yeniden çizmeyin, renklendirmeyin veya oranlarını değiştirmeyin. Arayüzde marka renkleri
-`--ci-brand-*` token'larıdır; böylece koyu temada amblemin koyu varyantı, açık temada açık varyantı kullanılır. Yazı logosu
+`--ci-brand-*` token'larıdır; böylece açık temada amblemin açık varyantı, koyu bir eklenti temasında koyu varyantı kullanılır. Yazı logosu
 Space Grotesk SemiBold'dur ve Arapça sayfalarda da daima Latin harfleriyle yazılır.
 
 Web uygulamasının sunduğu raster dosyalar (`wwwroot` içindeki `favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
@@ -152,7 +167,7 @@ kendi arama alanı olmayan sayfalarda `/`) bu alana odaklanır.
 Her biri **tek bir sabit anlam** taşıyan on beş animasyon: aynı şey daima aynı şekilde hareket eder, başka hiçbir şey hareket etmez. Animasyonlar,
 gerçek amblem geometrisinden (depodaki `docs/brand/README.md`: 64 birimlik ızgara, 32 px ve altında basitleştirilmiş favicon geometrisi) ve token'lardan,
 yalın CSS ve SVG ile (SMIL yalnızca `Orbit` ve `SparkMorph` için) `wwwroot/css/motion.css` içinde oluşturulur ve yalnızca bileşenleri
-(`Components/UI`) aracılığıyla kullanılır. Yönetici sayfası `/ui-kit`, her birini normal ve azaltılmış hareketle, her iki temada canlı olarak gösterir.
+(`Components/UI`) aracılığıyla kullanılır. Yönetici sayfası `/ui-kit`, her birini normal ve azaltılmış hareketle, geçerli temada canlı olarak gösterir.
 
 | # | Bileşen | Anlam | Nerede |
 |---|---|---|---|
@@ -244,7 +259,7 @@ iletişim kutusu (koyu temanın açık renkli metniyle beyaz bir kutu) yerine ka
   Her durum kibar bir canlı bölgede bir kez duyurulur (geri sayım duyurulmaz), odak ana eyleme geçer, bağlantı yokken Escape onu
   kapatmaz ve mantıksal özellikler onu Arapçada yansıtır.
 - **Testler.** `ReconnectModalTests` (bUnit: dokuz dilin tümünde metinler, sunucunun çoğul biçimlendirmesine karşı geri sayım
-  biçimleri) ve `ReconnectDialogTests` (E2E: tarayıcı devrenin bağlantılarını reddeder; iki temada karşıtlık, İngilizce ve Arapça,
+  biçimleri) ve `ReconnectDialogTests` (E2E: tarayıcı devrenin bağlantılarını reddeder; açık temada karşıtlık, İngilizce ve Arapça,
   başarısız durum ve toparlanma).
 
 ## Content-Security-Policy {#content-security-policy}

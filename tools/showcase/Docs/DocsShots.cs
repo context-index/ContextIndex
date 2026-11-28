@@ -12,37 +12,47 @@ public sealed record DocsVariant(string Language, string Theme)
     /// </summary>
     public static readonly IReadOnlyList<string> Languages = ["en", "de", "fr", "es", "it", "pt", "tr", "el", "ar"];
 
-    /// <summary>The themes of the documentation screenshots.</summary>
-    public static readonly IReadOnlyList<string> Themes = ["light", "dark"];
+    /// <summary>
+    /// The themes of the documentation screenshots: ContextIndex has the light theme only, so every screenshot is light. The dark theme is
+    /// the Dark Mode plugin's: only the screenshots of its documentation page (<see cref="PluginThemed"/>) are taken in the light and
+    /// the dark theme, with the plugin's stand-in (<see cref="DocsDarkModePlugin"/>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> Themes = ["light"];
 
-    private static IReadOnlyList<string> themes = Themes;
+    /// <summary>Every theme a capture may have (<c>--themes</c> accepts these): the light theme and the Dark Mode plugin's dark theme.</summary>
+    public static readonly IReadOnlyList<string> KnownThemes = ["light", "dark"];
 
-    private static IReadOnlyList<DocsVariant> all = Of(Languages);
+    private static IReadOnlyList<string> themes = KnownThemes;
 
-    /// <summary>The variants of this run: every language (or the <c>--langs</c> of the run) in light and dark.</summary>
-    public static IReadOnlyList<DocsVariant> All => all;
+    private static IReadOnlyList<string> languages = Languages;
+
+    /// <summary>The variants of this run: every language (or the <c>--langs</c> of the run) in the light theme (unless <c>--themes</c> leaves it out).</summary>
+    public static IReadOnlyList<DocsVariant> All => Of(languages, Themes);
+
+    /// <summary>The variants of the Dark Mode plugin's screenshots: every language of the run in the light and the dark theme (or <c>--themes</c>).</summary>
+    public static IReadOnlyList<DocsVariant> PluginThemed => Of(languages, KnownThemes);
 
     /// <summary>The English light variant: the browser context of actions that type into or click English labels (sign-ins, set-ups).</summary>
     public static DocsVariant English { get; } = new("en", "light");
 
     /// <summary>Limits the run to some languages (<c>--langs de,fr</c>); the captures of the other languages are kept.</summary>
-    public static void Limit(IReadOnlyCollection<string> languages)
+    public static void Limit(IReadOnlyCollection<string> selected)
     {
-        var unknown = languages.Where(l => !Languages.Contains(l)).ToArray();
+        var unknown = selected.Where(l => !Languages.Contains(l)).ToArray();
         if (unknown.Length > 0) throw new ArgumentException($"--langs: unknown language(s) {string.Join(", ", unknown)}; known: {string.Join(", ", Languages)}.");
-        all = Of(Languages.Where(languages.Contains));
+        languages = Languages.Where(selected.Contains).ToArray();
     }
 
-    /// <summary>Limits the run to some themes (<c>--themes dark</c>); the captures of the other theme are kept.</summary>
+    /// <summary>Limits the run to some themes (<c>--themes dark</c>: the Dark Mode page's dark variants only); the captures of the other theme are kept.</summary>
     public static void LimitThemes(IReadOnlyCollection<string> selected)
     {
-        var unknown = selected.Where(t => !Themes.Contains(t)).ToArray();
-        if (unknown.Length > 0) throw new ArgumentException($"--themes: unknown theme(s) {string.Join(", ", unknown)}; known: {string.Join(", ", Themes)}.");
-        themes = Themes.Where(selected.Contains).ToArray();
-        all = Of(all.Select(v => v.Language).Distinct());
+        var unknown = selected.Where(t => !KnownThemes.Contains(t)).ToArray();
+        if (unknown.Length > 0) throw new ArgumentException($"--themes: unknown theme(s) {string.Join(", ", unknown)}; known: {string.Join(", ", KnownThemes)}.");
+        themes = KnownThemes.Where(selected.Contains).ToArray();
     }
 
-    private static DocsVariant[] Of(IEnumerable<string> languages) => languages.SelectMany(l => themes.Select(t => new DocsVariant(l, t))).ToArray();
+    private static DocsVariant[] Of(IEnumerable<string> languages, IEnumerable<string> wanted) =>
+        languages.SelectMany(l => wanted.Where(themes.Contains).Select(t => new DocsVariant(l, t))).ToArray();
 
     /// <summary>Right-to-left (Arabic): the page has <c>dir="rtl"</c>, the composition mirrors the markers.</summary>
     public bool RightToLeft => Language == "ar";

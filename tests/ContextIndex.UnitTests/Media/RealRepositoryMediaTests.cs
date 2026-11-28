@@ -86,7 +86,9 @@ public sealed class RealRepositoryMediaTests
             "<data name=\"NavOverview\" xml:space=\"preserve\"><value>لوحة المعلومات</value></data>");
         Assert.NotEmpty(report.Variants);
         Assert.All(report.Variants, v => Assert.Equal("ar", v.Language));
-        Assert.Contains(report.Variants, v => v.Id == "overview/page" && v.Theme == "dark");
+        // ContextIndex has the light theme only: core screenshots have light variants only.
+        Assert.Contains(report.Variants, v => v.Id == "overview/page" && v.Theme == "light");
+        Assert.DoesNotContain(report.Variants, v => v.Theme == "dark" && !v.Id.StartsWith("dark-mode/", StringComparison.Ordinal));
         Assert.All(report.Variants, v => Assert.Equal(["text"], v.Parts));
     }
 }

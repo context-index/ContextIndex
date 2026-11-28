@@ -140,7 +140,7 @@ public sealed class BrandTests : IAsyncDisposable
         var layout = File.ReadAllText(Path.Combine(WebRoot, "Components", "Layout", "AuthLayout.razor"));
         Assert.Contains("<div class=\"ci-auth-brand\"><BrandLogo /></div>", layout, StringComparison.Ordinal);
 
-        // Theme-aware colours: the dark variant in the dark theme, the light variant in the light theme.
+        // The light theme (ContextIndex's only one) uses the light variant; a dark plugin theme (Dark Mode) sets the dark variant's colours.
         var tokens = File.ReadAllText(Path.Combine(StaticRoot, "css", "tokens.css"));
         var light = tokens.IndexOf("[data-theme=\"light\"] {", StringComparison.Ordinal);
         Assert.True(light > 0);
@@ -152,15 +152,10 @@ public sealed class BrandTests : IAsyncDisposable
             // Themed tokens refer to the brand palette (theme-independent :root block).
             return value.StartsWith("var(", StringComparison.Ordinal) ? Value(value[4..^1], 0) : value;
         }
-        string Token(string name, bool inLight)
-        {
-            if (!inLight) Assert.True(tokens.IndexOf(name + ":", StringComparison.Ordinal) < light, name);
-            return Value(name, inLight ? light : 0);
-        }
-        Assert.Equal(["#5EEAD4", "#E6E8EE", "#A78BFA", "#5EEAD4"],
-            new[] { "--ci-brand-frame", "--ci-brand-lines", "--ci-brand-dot", "--ci-brand-word-accent" }.Select(t => Token(t, false)));
         Assert.Equal(["#0E8F7E", "#0F1420", "#6D4FD8", "#0E8F7E"],
-            new[] { "--ci-brand-frame", "--ci-brand-lines", "--ci-brand-dot", "--ci-brand-word-accent" }.Select(t => Token(t, true)));
+            new[] { "--ci-brand-frame", "--ci-brand-lines", "--ci-brand-dot", "--ci-brand-word-accent" }.Select(t => Value(t, light)));
+        // The palette of the dark variant stays available to the mark's dark rendering (BrandTheme.Dark) and to plugin themes.
+        Assert.Equal(["#5EEAD4", "#E6E8EE", "#A78BFA"], new[] { "--ci-brand-mint", "--ci-brand-paper", "--ci-brand-violet" }.Select(t => Value(t, 0)));
         // The wordmark keeps its letter spacing on right-to-left pages.
         Assert.Contains(".ci-wordmark", File.ReadAllText(Path.Combine(StaticRoot, "css", "rtl.css")), StringComparison.Ordinal);
     }

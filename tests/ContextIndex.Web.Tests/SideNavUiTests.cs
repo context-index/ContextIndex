@@ -155,7 +155,6 @@ public sealed class SideNavUiTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData("dark")]
     [InlineData("light")]
     public void Accent_heading_text_meets_wcag_aa_on_the_sidebar(string theme)
     {

@@ -20,7 +20,8 @@ né riceve da loro approvazione o sponsorizzazione. I nomi e il codice apparteng
 
 Le schermate provengono dall'applicazione reale, non da mockup. Un generatore nel repository (`tools/showcase`, scenario
 `docs`) clona questi progetti alle versioni indicate sopra, avvia ContextIndex con una nuova directory dei dati, li indicizza, acquisisce le
-schermate in modalità chiara e scura, in inglese e in arabo, e le salva in questo sito. I progetti non vengono modificati né
+schermate nel tema chiaro (la pagina Dark Mode anche nel tema scuro), in tutte le lingue, e le salva in questo sito. I progetti non
+vengono modificati né
 ridistribuiti: vengono letti da un clone temporaneo e le schermate mostrano solo ciò che ContextIndex visualizza al riguardo (nomi
 dei file, brevi estratti, dati numerici).
 

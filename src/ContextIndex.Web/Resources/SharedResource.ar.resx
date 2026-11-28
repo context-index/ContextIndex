@@ -22,8 +22,7 @@
   <data name="KitStatus" xml:space="preserve"><value>الحالة ودرجة اليقين والشارات</value></data>
   <data name="KitButtons" xml:space="preserve"><value>الأزرار والهوية</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>السمة الفاتحة</value></data>
-  <data name="ThemeDark" xml:space="preserve"><value>السمة الداكنة</value></data>
-  <data name="UiKitSubtitle" xml:space="preserve"><value>كل مكوّن وكل حالة في السمتين، لمراجعة التصميم. قيم توضيحية فقط.</value></data>
+  <data name="UiKitSubtitle" xml:space="preserve"><value>كل مكوّن وكل حالة في السمة المطبّقة، لمراجعة التصميم. قيم توضيحية فقط.</value></data>
   <data name="UiKit" xml:space="preserve"><value>مجموعة واجهة المستخدم</value></data>
   <data name="PathNestedHint" xml:space="preserve"><value>يقع داخل المجلد '{0}' ({1})، فملفاته مشمولة هناك أيضًا.</value></data>
   <data name="PathDuplicateHint" xml:space="preserve"><value>مطابق للمجلد '{0}': أزل أحدهما.</value></data>
@@ -226,8 +225,6 @@
   <data name="Updated" xml:space="preserve"><value>تاريخ التحديث</value></data>
   <data name="TryAgain" xml:space="preserve"><value>إعادة المحاولة</value></data>
   <data name="SystemHealth" xml:space="preserve"><value>صحة النظام</value></data>
-  <data name="SwitchToLightTheme" xml:space="preserve"><value>التبديل إلى السمة الفاتحة</value></data>
-  <data name="SwitchToDarkTheme" xml:space="preserve"><value>التبديل إلى السمة الداكنة</value></data>
   <data name="SwitchProject" xml:space="preserve"><value>تبديل المشروع</value></data>
   <data name="StepCompleted" xml:space="preserve"><value>مكتملة</value></data>
   <data name="StatusUnsupported" xml:space="preserve"><value>غير مدعوم</value></data>
@@ -7189,6 +7186,14 @@
   <data name="PluginPageUnavailableText" xml:space="preserve"><value>مكوّنها الإضافي غير نشط أو غير مرخَّص، أو أخفى أحد المسؤولين الصفحة، أو أن الصفحة مخصّصة للمسؤولين فقط.</value></data>
   <data name="ThemeSwitchLabel" xml:space="preserve"><value>السمة</value></data>
   <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (مكوّن إضافي)</value></data>
+  <data name="ThemeNoticeText" xml:space="preserve"><value>يعرض ContextIndex السمة الفاتحة. أصبحت السمة الداكنة الآن المكوّن الإضافي Dark Mode، وهو مجاني في دليل المكوّنات الإضافية.</value></data>
+  <data name="ThemeNoticeTitle" xml:space="preserve"><value>أصبح الوضع الداكن مكوّنًا إضافيًا</value></data>
+  <data name="DarkModeDialogOpen" xml:space="preserve"><value>فتح دليل المكوّنات الإضافية</value></data>
+  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>اطلب من أحد المسؤولين تثبيته من دليل المكوّنات الإضافية (مجانًا).</value></data>
+  <data name="DarkModeDialogText" xml:space="preserve"><value>ثبّته من دليل المكوّنات الإضافية (مجانًا).</value></data>
+  <data name="DarkModeDialogTitle" xml:space="preserve"><value>الوضع الداكن مكوّن إضافي</value></data>
+  <data name="ThemeDarkModeHint" xml:space="preserve"><value>مكوّن إضافي مجاني من دليل المكوّنات الإضافية</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>السمة الداكنة</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>عناصر الواجهة من المكوّنات الإضافية</value></data>
   <data name="UiContribHint" xml:space="preserve"><value>الصفحات والأقسام والبطاقات وعناصر الشريط العلوي والإعدادات والسمات التي تضيفها المكوّنات الإضافية المحدَّدة. لا يُعرض العنصر المخفي لأحد حتى تُظهره مجددًا، ويبقى المكوّن الإضافي محدَّدًا. ويُسجَّل كل تغيير في سجل التدقيق.</value></data>
   <data name="UiContribColumn" xml:space="preserve"><value>العنصر</value></data>

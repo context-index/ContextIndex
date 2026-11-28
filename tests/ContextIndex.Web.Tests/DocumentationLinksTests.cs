@@ -169,7 +169,7 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
         Assert.Equal("noopener noreferrer", link.GetAttribute("rel"));
         Assert.Equal(title, link.GetAttribute("title"));
         Assert.Equal($"{title} {newTab}", link.GetAttribute("aria-label"));
-        // Looks like the theme toggle next to it: a secondary icon button with the question mark (the glyph is not mirrored in Arabic).
+        // Looks like the icon buttons of the top bar: a secondary icon button with the question mark (the glyph is not mirrored in Arabic).
         Assert.Contains("ci-btn-secondary", link.ClassName, StringComparison.Ordinal);
         Assert.Contains("ci-btn-icon", link.ClassName, StringComparison.Ordinal);
         Assert.Equal(Icons.Help, One(cut, "a[data-testid=help-link] svg path").GetAttribute("d"));
@@ -250,7 +250,7 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
             .Add(c => c.DocumentationBaseUrl, Site));
         var tools = One(cut, ".ci-topbar-tools").Children.Select(e => e.GetAttribute("data-testid") ?? e.ClassName).ToList();
         var help = tools.IndexOf("help-link");
-        Assert.True(help > tools.IndexOf("theme-toggle") && help >= 0, string.Join(", ", tools));
+        Assert.True(tools.IndexOf("theme-switch") >= 0 && help > tools.IndexOf("theme-switch"), string.Join(", ", tools));
         Assert.Equal(Site + "docs/user-guide/models-and-embeddings", One(cut, "[data-testid=help-link]").GetAttribute("href"));
 
         var hidden = context.Render<TopBar>(p => p.Add(c => c.Crumbs, [new Crumb("AI")]).Add(c => c.UserName, "alice").Add(c => c.DocumentationBaseUrl, ""));
