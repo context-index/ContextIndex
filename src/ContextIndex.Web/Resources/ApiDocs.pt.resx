@@ -1345,4 +1345,39 @@ Os ficheiros maiores são ignorados e indicados (nunca em silêncio); os ficheir
   <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>Quando o utilizador confirmou a utilização não comercial.</value></data>
   <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>Com refresh=true, o estado da nuvem (o respetivo interruptor de lançamento remoto) é obtido primeiro. Enquanto ContextIndex:Commerce:Enabled estiver desativado, só é devolvido enabled=false e não é feito nenhum pedido.</value></data>
   <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>nonCommercial tem de ser true e termsVersion a versão dos termos de licença que foram apresentados. A licença é renovada automaticamente a cada 30 dias enquanto este servidor estiver online; offline, o plugin deixa de fazer trabalho novo quando a licença expira e os respetivos dados são mantidos.</value></data>
+  <data name="A_bar_its_label_f639f647" xml:space="preserve"><value>Uma barra: o seu rótulo, o seu comprimento (0-100) e o valor mostrado ao lado.</value></data>
+  <data name="A_block_of_content_b798fe02" xml:space="preserve"><value>Um bloco de conteúdo. O anfitrião mostra cada tipo com o seu próprio componente.</value></data>
+  <data name="A_button_d5a42fd0" xml:space="preserve"><value>Um botão.</value></data>
+  <data name="A_highlighted_message_UiTones_b40779dc" xml:space="preserve"><value>Uma mensagem destacada (UiTones).</value></data>
+  <data name="A_key_figure_its_5a768cf7" xml:space="preserve"><value>Um valor-chave: o seu rótulo, o seu valor e uma indicação opcional.</value></data>
+  <data name="A_link_a_path_d1611abf" xml:space="preserve"><value>Uma ligação: um caminho do ContextIndex ("/projects", "/plugins/acme.analytics/savings") ou um endereço https (aberto num novo separador).</value></data>
+  <data name="A_paragraph_at_most_9ac48a01" xml:space="preserve"><value>Um parágrafo (no máximo 2000 caracteres; as quebras de linha são mantidas).</value></data>
+  <data name="A_question_the_user_166bdb19" xml:space="preserve"><value>Uma pergunta que o utilizador confirma antes de a ação ser executada (null: sem confirmação).</value></data>
+  <data name="A_row_of_key_51497f56" xml:space="preserve"><value>Uma linha de valores-chave (no máximo 8).</value></data>
+  <data name="A_settings_section_of_fc2b8b8b" xml:space="preserve"><value>Uma secção de definições de um plugin: os seus campos, opções e valores guardados (os seus ou, para os administradores, os da instalação).</value></data>
+  <data name="A_sub_heading_at_5ad27f99" xml:space="preserve"><value>Um subtítulo (no máximo 120 caracteres).</value></data>
+  <data name="A_table_of_plain_5f66b326" xml:space="preserve"><value>Uma tabela de células de texto simples (no máximo 12 colunas e 200 linhas; as células em falta ficam vazias).</value></data>
+  <data name="At_most_40_blocks_15f858bd" xml:space="preserve"><value>No máximo 40 blocos.</value></data>
+  <data name="Change_a_plugin_s_b2126ccf" xml:space="preserve"><value>Alterar uma secção de definições de um plugin (apenas valores que o seu formulário oferece; os campos omitidos mantêm os seus valores).</value></data>
+  <data name="Empty_without_a_selected_0a41cd1a" xml:space="preserve"><value>Vazia sem um plugin de ui-contributions selecionado e licenciado. As contribuições ocultas, indisponíveis e destinadas a outros públicos são omitidas.</value></data>
+  <data name="Every_UI_contribution_of_b0ce29ab" xml:space="preserve"><value>Todas as contribuições para a interface dos plugins selecionados e licenciados, incluindo as ocultas e as indisponíveis (e os valores de top-bar-indicators).</value></data>
+  <data name="Hide_a_UI_contribution_4132d890" xml:space="preserve"><value>Ocultar uma contribuição para a interface para todos, ou voltar a mostrá-la.</value></data>
+  <data name="Hide_a_card_for_cfbf3ee8" xml:space="preserve"><value>Ocultar um cartão para todos</value></data>
+  <data name="Horizontal_bars_e_g_d7d534f0" xml:space="preserve"><value>Barras horizontais, p. ex. uma parte por modelo (no máximo 50).</value></data>
+  <data name="Plugins_9514b7ff" xml:space="preserve"><value>Plugins</value></data>
+  <data name="Press_a_button_of_96ec1da8" xml:space="preserve"><value>Premir um botão de uma contribuição</value></data>
+  <data name="Press_a_button_of_56b516d5" xml:space="preserve"><value>Premir um botão do conteúdo de uma contribuição (apenas os botões que o seu conteúdo oferece agora).</value></data>
+  <data name="Show_it_again_42892e31" xml:space="preserve"><value>Voltar a mostrá-la</value></data>
+  <data name="Shown_in_the_secondary_b21970ef" xml:space="preserve"><value>Mostrado na cor de texto secundária.</value></data>
+  <data name="The_button_text_39c27b4a" xml:space="preserve"><value>O texto do botão.</value></data>
+  <data name="The_content_of_a_28081e7a" xml:space="preserve"><value>O conteúdo de uma contribuição: blocos por ordem de leitura.</value></data>
+  <data name="The_content_of_a_7e941b69" xml:space="preserve"><value>O conteúdo de uma página, secção, cartão ou elemento da barra superior: títulos, textos, valores, tabelas, barras, avisos, ligações e botões.</value></data>
+  <data name="The_figure_of_a_0530e171" xml:space="preserve"><value>O valor de um elemento da barra superior: "Rótulo valor" com uma dica.</value></data>
+  <data name="The_plugins_UI_contributions_504873a8" xml:space="preserve"><value>As contribuições dos plugins para a interface que o chamador vê agora (páginas, secções, cartões, elementos da barra superior, secções de definições, temas).</value></data>
+  <data name="The_primary_button_of_4d999c91" xml:space="preserve"><value>O botão principal do bloco.</value></data>
+  <data name="The_table_s_accessible_065a47b9" xml:space="preserve"><value>O nome acessível da tabela.</value></data>
+  <data name="key_is_plugin_id_6d7d234b" xml:space="preserve"><value>key é '&lt;plugin id&gt;/&lt;extension id&gt;/&lt;contribution id&gt;'. failed é true quando o plugin falhou ou foi demasiado lento (a interface mostra um cartão de erro).</value></data>
+  <data name="Buttons_that_call_the_6632a06c" xml:space="preserve"><value>Botões que chamam InvokeActionAsync do fornecedor (no máximo 6).</value></data>
+  <data name="Optional_stable_key_within_f3178eb2" xml:space="preserve"><value>Chave estável opcional dentro da contribuição (minúsculas, dígitos, '-'): o id de interface do bloco é o id de interface da contribuição, um ponto e a chave.</value></data>
+  <data name="The_action_id_passed_6eac3fbb" xml:space="preserve"><value>O id da ação passado a InvokeActionAsync do fornecedor (minúsculas, dígitos, '-').</value></data>
 </root>

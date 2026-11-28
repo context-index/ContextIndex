@@ -741,5 +741,18 @@
   "The administrator's e-mail (only when the server is not linked).": "Yöneticinin e-postası (yalnızca sunucu bağlı değilken).",
   "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.": "Bağlı hesabın lisanslarını getirir, yeni ve yenilenmiş olanları kurar ve koltuklarını çevrimiçi etkinleştirir.",
   "The seats of the installed cloud licence of a plugin (free, taken, this installation) for the seat chooser.": "Koltuk seçici için bir eklentinin kurulu bulut lisansının koltukları (boş, kullanımda, bu kurulum).",
-  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Seçilen koltuğu 'contextindex plugins seat-activate-online <plugin-id> --seat <n>' ile etkinleştirin. Her cihaz yılda iki kez ücretsiz taşınabilir."
+  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Seçilen koltuğu 'contextindex plugins seat-activate-online <plugin-id> --seat <n>' ile etkinleştirin. Her cihaz yılda iki kez ücretsiz taşınabilir.",
+  "The plugins' UI contributions you see now (pages, sections, cards, top-bar items, settings, themes).": "Şu anda gördüğünüz eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayarlar, temalar).",
+  "Every UI contribution of the selected plugins, with the hidden and unavailable ones (administrators).": "Seçili eklentilerin tüm arayüz katkıları; gizlenenler ve kullanılamayanlar dahil (yöneticiler).",
+  "The content of a page, section, card or top-bar item.": "Bir sayfanın, bölümün, kartın veya üst çubuk öğesinin içeriği.",
+  "The key is <plugin id>/<extension id>/<contribution id> (contextindex ui-contributions list).": "Anahtar <plugin id>/<extension id>/<contribution id> biçimindedir (contextindex ui-contributions list).",
+  "The project of a project section.": "Bir proje bölümünün projesi.",
+  "Press a button of a contribution's content.": "Bir katkının içeriğindeki bir düğmeye basar.",
+  "Only the buttons the content offers now (contextindex ui-contributions show <key>).": "Yalnızca içeriğin şu anda sunduğu düğmeler (contextindex ui-contributions show <key>).",
+  "A plugin's settings section: its fields, options and stored values.": "Bir eklentinin ayarlar bölümü: alanları, seçenekleri ve kayıtlı değerleri.",
+  "Change a plugin's settings section (only values its form offers).": "Bir eklentinin ayarlar bölümünü değiştirir (yalnızca formunun sunduğu değerler).",
+  "Fields that are left out keep their values. Settings of the installation need an administrator.": "Belirtilmeyen alanlar değerlerini korur. Kurulumun ayarları için yönetici gerekir.",
+  "A field and its values (repeatable), e.g. --field period=30d.": "Bir alan ve değerleri (tekrarlanabilir), ör. --field period=30d.",
+  "Hide a UI contribution for everyone (administrators).": "Bir arayüz katkısını herkes için gizler (yöneticiler).",
+  "Show a hidden UI contribution again (administrators).": "Gizlenen bir arayüz katkısını yeniden gösterir (yöneticiler)."
 }

@@ -239,7 +239,7 @@ public sealed record UiContent(IReadOnlyList<UiBlock> Blocks)
 [JsonDerivedType(typeof(UiButtons), "buttons")]
 public abstract record UiBlock
 {
-    /// <summary>Optional stable key within the contribution (lower-case letters, digits, '-'): the UI id becomes <c>plugins.&lt;plugin&gt;.&lt;contribution&gt;.&lt;key&gt;</c>.</summary>
+    /// <summary>Optional stable key within the contribution (lower-case letters, digits, '-'): the block's UI id is the contribution's UI id, a dot and the key.</summary>
     public string? Key { get; init; }
 }
 
@@ -278,11 +278,11 @@ public sealed record UiCallout(string Tone, string Text) : UiBlock
 /// <summary>A link: a path of ContextIndex ("/projects", "/plugins/acme.analytics/savings") or an https address (opened in a new tab).</summary>
 public sealed record UiLink(string Text, string Href) : UiBlock;
 
-/// <summary>Buttons that call <see cref="IUiContributionProvider.InvokeActionAsync"/> (at most 6).</summary>
+/// <summary>Buttons that call the provider's InvokeActionAsync (at most 6).</summary>
 public sealed record UiButtons(IReadOnlyList<UiButton> Items) : UiBlock;
 
 /// <summary>A button.</summary>
-/// <param name="Id">The action id passed to <see cref="IUiContributionProvider.InvokeActionAsync"/> (lower-case letters, digits, '-').</param>
+/// <param name="Id">The action id passed to the provider's InvokeActionAsync (lower-case letters, digits, '-').</param>
 /// <param name="Label">The button text.</param>
 public sealed record UiButton(string Id, string Label)
 {

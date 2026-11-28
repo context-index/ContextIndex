@@ -6854,4 +6854,33 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>{0} ne propose pas d'essai.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Les essais ne sont pas disponibles.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Aucune connexion à ContextIndex Cloud {0}. Une connexion Internet est nécessaire : connectez ce serveur à Internet et réessayez.</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Pages, sections, cartes, paramètres et thèmes des plugins</value></data>
+  <data name="NavPluginPages" xml:space="preserve"><value>Pages des plugins</value></data>
+  <data name="PluginContributedBy" xml:space="preserve"><value>Du plugin {0}</value></data>
+  <data name="PluginContributionFailed" xml:space="preserve"><value>Cette partie n'a pas pu être affichée</value></data>
+  <data name="PluginContributionFailedDetail" xml:space="preserve"><value>Le plugin {0} a échoué ou n'a pas répondu à temps. Le reste de la page fonctionne ; les administrateurs trouvent les détails dans le journal et le journal d'audit.</value></data>
+  <data name="PluginPageUnavailable" xml:space="preserve"><value>Cette page de plugin n'est pas disponible</value></data>
+  <data name="PluginPageUnavailableText" xml:space="preserve"><value>Son plugin n'est pas actif ou n'a pas de licence, un administrateur a masqué la page, ou la page est réservée aux administrateurs.</value></data>
+  <data name="ThemeSwitchLabel" xml:space="preserve"><value>Thème</value></data>
+  <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (plugin)</value></data>
+  <data name="UiContribTitle" xml:space="preserve"><value>Contributions à l'interface</value></data>
+  <data name="UiContribHint" xml:space="preserve"><value>Les pages, sections, cartes, éléments de la barre supérieure, paramètres et thèmes des plugins sélectionnés. Une contribution masquée n'est affichée à personne jusqu'à ce que vous l'affichiez de nouveau ; le plugin reste sélectionné. Chaque modification est consignée dans le journal d'audit.</value></data>
+  <data name="UiContribColumn" xml:space="preserve"><value>Contribution</value></data>
+  <data name="UiContribVisibility" xml:space="preserve"><value>Visibilité</value></data>
+  <data name="UiContribHidden" xml:space="preserve"><value>Masquée</value></data>
+  <data name="UiContribShown" xml:space="preserve"><value>Affichée</value></data>
+  <data name="UiContribUnavailable" xml:space="preserve"><value>Non disponible</value></data>
+  <data name="UiContribHide" xml:space="preserve"><value>Masquer</value></data>
+  <data name="UiContribShow" xml:space="preserve"><value>Afficher</value></data>
+  <data name="UiContribHideNamed" xml:space="preserve"><value>Masquer {0}</value></data>
+  <data name="UiContribShowNamed" xml:space="preserve"><value>Afficher {0}</value></data>
+  <data name="UiContribHiddenToast" xml:space="preserve"><value>{0} est masqué pour tout le monde.</value></data>
+  <data name="UiContribShownToast" xml:space="preserve"><value>{0} est de nouveau affiché.</value></data>
+  <data name="UiContribKind_page" xml:space="preserve"><value>Page</value></data>
+  <data name="UiContribKind_section" xml:space="preserve"><value>Section</value></data>
+  <data name="UiContribKind_card" xml:space="preserve"><value>Carte</value></data>
+  <data name="UiContribKind_top-bar" xml:space="preserve"><value>Barre supérieure</value></data>
+  <data name="UiContribKind_settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="UiContribKind_theme" xml:space="preserve"><value>Thème</value></data>
+  <data name="Tool_list_ui_contributions" xml:space="preserve"><value>L'interface utilisateur ajoutée par les plugins : pages, sections, cartes, éléments de la barre supérieure, paramètres et thèmes.</value></data>
 </root>
