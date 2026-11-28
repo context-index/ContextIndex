@@ -50,10 +50,12 @@ public sealed class ObservabilityTests(SeededServerFixture fixture, PlaywrightFi
 
         var interval = Page.Locator("#obs-interval");
         await interval.FillAsync("2");
-        await interval.BlurAsync();
+        // The warning shows while typing, before the field loses focus.
         await Expect(Page.GetByTestId("obs-interval-warning")).ToBeVisibleAsync();
+        await interval.BlurAsync();
         await Page.GetByTestId("obs-save").ClickAsync();
-        // The second confirmation: cancel keeps the stored value.
+        // The second confirmation names the interval (no raw placeholder); cancel keeps the stored value.
+        await Expect(Dialog.Last).ToContainTextAsync("Export every 2 seconds?");
         await ConfirmDialogAsync("Cancel");
         Assert.Equal(10, (await Store().GetAsync()).ExportIntervalSeconds);
         await Page.GetByTestId("obs-save").ClickAsync();
