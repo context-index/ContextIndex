@@ -109,6 +109,14 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     private readonly string work = Path.Combine(Path.GetTempPath(), "ci-e2e-pkg-" + Guid.NewGuid().ToString("N")[..8]);
 
     private ILocator CardOf(string id) => Page.Locator("[data-testid=plugin-card]").Filter(new() { Has = Page.Locator($"text={id}") });
+
+    /// <summary>Opens a row's details (Plugin assemblies lists compact rows; verification, versions and the licence are in the details).</summary>
+    private async Task ExpandAsync(ILocator card)
+    {
+        var toggle = card.GetByTestId("plugin-expand");
+        if (await toggle.GetAttributeAsync("aria-expanded") != "true") await toggle.ClickAsync();
+        await Expect(card.GetByTestId("plugin-details")).ToBeVisibleAsync();
+    }
     private ILocator Upload => Page.GetByTestId("plugin-upload-input");
     private ILocator Registry => Page.Locator("[data-testid=analyzer-registry] tbody tr");
 
@@ -217,6 +225,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await ExpectSnackbarAsync("The plugin is active.");
         var card = CardOf("acme.lines");
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
+        await ExpandAsync(card);
         await Expect(card.GetByTestId("plugin-verification")).ToHaveTextAsync("Unsigned – unverified publisher");
         await Expect(card.GetByTestId("plugin-unverified-warning")).ToBeVisibleAsync();
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
@@ -226,6 +235,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await ExpectSnackbarAsync("Version 2.0.0 of acme.lines was installed.");
         await Page.Locator("dialog[open]").GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Update installed – approve to switch");
+        await ExpandAsync(card);
         await Expect(card.GetByTestId("plugin-active-version")).ToHaveTextAsync("1.0.0");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
         await ScreenshotAsync("update-available");
@@ -236,7 +246,8 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("2.0.0");
 
-        // Remove: deactivated and deleted at runtime.
+        // Remove (in the row's menu): deactivated and deleted at runtime.
+        await card.GetByTestId("plugin-actions").ClickAsync();
         await card.GetByTestId("plugin-uninstall").ClickAsync();
         await ConfirmDialogAsync("Remove");
         await ExpectSnackbarAsync("acme.lines was removed without a restart.");
@@ -285,8 +296,11 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await ApproveInDialogAsync("sample-licensed-gherkin");
         var card = CardOf("sample-licensed-gherkin");
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
+        await Expect(card.GetByTestId("plugin-verification-chip")).ToHaveTextAsync("Sample Publisher");
+        await ExpandAsync(card);
         await Expect(card.GetByTestId("plugin-verification")).ToHaveTextAsync("Verified publisher");
-        await Expect(card.GetByTestId("plugin-fingerprint")).ToHaveTextAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
+        // Shortened in the details; the full fingerprint is its data-value (and what its copy button copies).
+        await Expect(card.GetByTestId("plugin-fingerprint")).ToHaveAttributeAsync("data-value", PublisherKeys.FormatFingerprint(publisher.Fingerprint));
         await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("No license");
 
         // A license for another installation is installed but reported by the plugin.

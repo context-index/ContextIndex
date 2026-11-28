@@ -1,4 +1,4 @@
-@inherits AppComponentBase
+@inherits PluginLiveComponent
 @using ContextIndex.Core.Extensions
 @using ContextIndex.Core.Plugins
 @* The plugins' UI contributions (extension points ui-contributions and top-bar-indicators): every page, section, card, top-bar item, settings
@@ -87,4 +87,7 @@
             await LoadAsync();
         busy = false;
     }
+
+    /// <summary>A plugin was installed, approved, revoked or removed (or a selection changed): reload without a page reload.</summary>
+    protected override Task OnPluginsChangedAsync() => LoadAsync();
 }

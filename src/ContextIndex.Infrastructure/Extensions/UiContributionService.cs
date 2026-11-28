@@ -380,7 +380,8 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
         try
         {
             if (!plugins.Describe().Any(p => p.PluginId == pluginId && p.State == PluginRuntimeState.Active && !p.RevokedPendingRestart))
-                return UiThemePluginState.NotActive;
+                // Installed (a package with this id is on disk) but not active: approve it first. Otherwise it is not installed.
+                return Installed(pluginId) ? UiThemePluginState.InstalledNotActive : UiThemePluginState.NotActive;
             // The host's licence verdict first (a paid plugin without a usable licence, or a check that is still running; free plugins pass).
             if (plugins.LicenseRefusal(pluginId) is { } refusal) return new UiThemePluginState(true, UiThemeWithheld.Licence, Clip(refusal, 300));
             var contributions = plugins.ExtensionContributions.Where(c => c.PluginId == pluginId && c.Point == PluginExtensionPoints.UiContributions).ToList();
@@ -402,6 +403,13 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
             logger.LogDebug(ex, "The state of the themes of plugin {Plugin} could not be read", pluginId);
             return UiThemePluginState.NotActive;
         }
+    }
+
+    /// <summary>A package of the plugin is in the plugins directory (whatever its approval).</summary>
+    private bool Installed(string pluginId)
+    {
+        try { return plugins!.Scan().Packages.Any(p => (p.Manifest?.Id ?? p.ExpectedPluginId) == pluginId); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { return false; }
     }
 
     private Action? changed;

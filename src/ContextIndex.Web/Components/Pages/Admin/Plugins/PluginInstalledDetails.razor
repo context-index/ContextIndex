@@ -1,0 +1,164 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Plugins
+
+@* The technical details of one installed plugin (an expanded row of Plugin assemblies): the status detail and the signature warnings, the
+   version flag, the facts (publisher with its verification and key fingerprint, running version, path, size, SHA-256 and package SHA-256 -
+   shortened to their first and last characters with a copy button for the full value - contributions, approval), the dependency files behind
+   one summary ("8 dependency files - all approved"), then the permissions and the licence. *@
+<div class="ci-stack ci-installed-detail" data-ui-id="admin.plugins.assemblies.card.details" data-testid="plugin-details">
+    @if (!string.IsNullOrEmpty(Plugin.StatusDetail))
+    {
+        <p class="ci-small ci-break ci-m0 @(Plugin.Status is PluginStatuses.Failed or PluginStatuses.Changed ? "ci-error-text" : "ci-text-2")" data-testid="plugin-status-detail">@Plugin.StatusDetail</p>
+    }
+    @if (Plugin.Verification is { State: "untrusted" or "unsigned" })
+    {
+        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-unverified-warning">@L["PluginUnverifiedWarning"]</Callout>
+    }
+    else if (Plugin.Verification is { State: "invalid" } invalid)
+    {
+        <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-invalid-signature">@L["PluginInvalidSignatureWarning"] <span class="ci-break">@invalid.Detail</span></Callout>
+    }
+    @if (Plugin.Compatibility is { Compatible: false } lockstep)
+    {
+        @* A first-party plugin built for another ContextIndex version (after an update): the matching version is offered under
+           "Plugins for this ContextIndex version". *@
+        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-host-version-flag" data-ui-id="admin.plugins.assemblies.card.host-version-flag"
+                 data-ui-key="@Id">
+            <ChildContent>
+                <strong>@L["PluginCatalogNotCompatible"]</strong>
+                <span>@L.Localize(lockstep.Message)</span>
+            </ChildContent>
+            <Actions>
+                <a href="#plugin-host-version" data-ui-id="admin.plugins.assemblies.card.host-version-flag.offer">@L["PluginHostVersionShowOffer"]</a>
+            </Actions>
+        </Callout>
+    }
+    <dl class="ci-facts">
+        @if (Plugin.Verification is { } signed)
+        {
+            <div>
+                <dt>@L["PluginPublisherLabel"]</dt>
+                <dd>
+                    <span class="ci-cluster">
+                        <span data-testid="plugin-publisher">@(signed.Publisher ?? Plugin.Publisher ?? "–")</span>
+                        <StatusChip Kind="@VerificationKind(signed.State)" Label="@L["PluginVerification_" + signed.State]" data-testid="plugin-verification" />
+                    </span>
+                    @if (signed.FormattedFingerprint is { } fingerprint)
+                    {
+                        <div class="ci-hash-row"><span class="ci-xs ci-muted">@L["PluginFingerprintLabel"]</span> @Hash(fingerprint, "plugin-fingerprint")</div>
+                    }
+                </dd>
+            </div>
+        }
+        @if (Plugin.ActiveVersion is { } running && Plugin.Status == PluginStatuses.UpdateAvailable)
+        {
+            <div><dt>@L["PluginActiveVersion"]</dt><dd class="ci-mono" data-testid="plugin-active-version">@running</dd></div>
+        }
+        <div><dt>@L["Path"]</dt><dd><span class="ci-mono ci-small ci-break" dir="ltr">@Plugin.Path</span>@(Plugin.FileOnDisk ? "" : " – " + L["PluginFileMissing"])</dd></div>
+        <div><dt>@L["Size"]</dt><dd>@(Plugin.FileOnDisk ? Ui.Bytes(Plugin.SizeBytes) : "–")</dd></div>
+        <div><dt>SHA-256</dt><dd class="ci-hash-row">@Hash(Plugin.Sha256, "plugin-sha256")</dd></div>
+        @if (!string.IsNullOrEmpty(Plugin.ManifestSha256))
+        {
+            <div><dt>@L["PluginManifestHash"]</dt><dd class="ci-hash-row">@Hash(Plugin.ManifestSha256, "plugin-manifest-sha256")</dd></div>
+        }
+        @if (Plugin.Contributions.Count > 0)
+        {
+            <div>
+                <dt>@L["Contributions"]</dt>
+                <dd data-testid="plugin-contributions">
+                    <div class="ci-cluster">
+                        @foreach (var contribution in Plugin.Contributions)
+                        {
+                            <Badge Mono="true">@contribution</Badge>
+                        }
+                    </div>
+                    @if (Plugin.ContributesServices)
+                    {
+                        <div class="ci-help">@L["PluginServicesNeedRestart"]</div>
+                    }
+                </dd>
+            </div>
+        }
+        @if (Plugin.ApprovalSource == "configuration")
+        {
+            <div><dt>@L["PluginApproval"]</dt><dd><Badge Variant="BadgeVariant.Outline">@L["PluginApprovedByConfiguration"]</Badge></dd></div>
+        }
+        else if (Plugin.Approval is { } approval)
+        {
+            <div><dt>@L["PluginApproval"]</dt><dd>@L["PluginApprovedByAt", approval.ApprovedBy ?? "", Ui.Date(approval.ApprovedAt)]@(string.IsNullOrEmpty(approval.Note) ? "" : " – " + approval.Note)</dd></div>
+        }
+        <div>
+            <dt>@L["PluginDependencies"]</dt>
+            <dd>
+                @if (Plugin.Dependencies.Count == 0)
+                {
+                    <span class="ci-muted">–</span>
+                }
+                else
+                {
+                    var unapproved = Plugin.Dependencies.Count(d => !d.Approved);
+                    <Disclosure TestId="plugin-dependencies" data-ui-id="admin.plugins.assemblies.card.dependencies" data-unapproved="@unapproved">
+                        <SummaryContent>
+                            <span data-testid="plugin-dependencies-summary">
+                                @(unapproved == 0
+                                    ? L[Plugin.Dependencies.Count == 1 ? "PluginDependenciesAllApprovedOne" : "PluginDependenciesAllApproved", Plugin.Dependencies.Count]
+                                    : L["PluginDependenciesSomeNotApproved", Plugin.Dependencies.Count, unapproved])
+                            </span>
+                            @if (unapproved == 0)
+                            {
+                                <Icon Path="@Icons.Check" Size="14" StrokeWidth="2.2" Class="ci-installed-ok" />
+                            }
+                        </SummaryContent>
+                        <ChildContent>
+                            <ul class="ci-installed-dependencies" role="list">
+                                @foreach (var dependency in Plugin.Dependencies)
+                                {
+                                    <li class="ci-hash-row" data-testid="plugin-dependency">
+                                        <StatusChip Kind="@(dependency.Approved ? StatusKind.Success : StatusKind.Neutral)" Label="@(dependency.Approved ? L["Approved"] : L["NotApproved"])" />
+                                        <span class="ci-mono ci-small ci-break" dir="ltr">@dependency.Path</span>
+                                        <span class="ci-muted ci-small">(@Ui.Bytes(dependency.SizeBytes))</span>
+                                        @Hash(dependency.Sha256, "plugin-dependency-sha256")
+                                    </li>
+                                }
+                            </ul>
+                        </ChildContent>
+                    </Disclosure>
+                }
+            </dd>
+        </div>
+    </dl>
+    @if (Plugin.Permissions is { Count: > 0 } declared)
+    {
+        <PluginPermissionsPanel PluginId="@Plugin.ExpectedPluginId" Permissions="declared"
+                                Summary="@(Plugin.PermissionSummary ?? PluginPermissionSummaries.None)" OnChanged="OnChanged" />
+    }
+    @if ((Plugin.Free || Plugin.License is { Licensed: true } or { Installed: true }) && Id is { Length: > 0 } licensedId)
+    {
+        <PluginLicensePanel PluginId="@licensedId" License="Plugin.License" Pricing="Plugin.Pricing" OnChanged="OnChanged" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PluginInfo Plugin { get; set; } = default!;
+    /// <summary>A licence or a permission changed (the page reloads).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private string Id => Plugin.PluginId ?? Plugin.ExpectedPluginId;
+
+    /// <summary>The first and last characters of a hash or fingerprint (the full value in the tooltip, the copy button and <c>data-value</c>).</summary>
+    public static string Short(string value) => value.Length <= 20 ? value : value[..8] + "…" + value[^8..];
+
+    private RenderFragment Hash(string value, string testId) => __builder =>
+    {
+        <span class="ci-mono ci-xs" dir="ltr" title="@value" data-value="@value" data-testid="@testId">@Short(value)</span>
+        <CopyButton Text="@value" IconOnly="true" Label="@L["CopyHash"]" Variant="ButtonVariant.Ghost" />
+    };
+
+    private static StatusKind VerificationKind(string state) => state switch
+    {
+        PluginPackageVerificationInfo.Trusted => StatusKind.Success,
+        PluginPackageVerificationInfo.Invalid => StatusKind.Failed,
+        _ => StatusKind.Warning,
+    };
+}

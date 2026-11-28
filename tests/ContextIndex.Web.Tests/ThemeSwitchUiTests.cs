@@ -263,11 +263,13 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData(UiThemeWithheld.NotSelected, "its theme is not switched on yet", "#plugin-extension-points")]
-    [InlineData(UiThemeWithheld.Hidden, "its theme is hidden for everyone", "#plugin-ui-contributions")]
-    [InlineData(UiThemeWithheld.Licence, "it does not offer its theme right now", "")]
-    [InlineData(UiThemeWithheld.Unavailable, "it does not offer its theme right now", "")]
-    public void With_the_plugin_installed_the_dialog_says_why_its_theme_is_missing_and_never_asks_to_install_it(string withheld, string text, string anchor)
+    // Each state leads to the exact place (PluginStoreLinks; the page scrolls there and highlights it): the ui-contributions selector under
+    // Extension points, the hide list under UI contributions, or the plugin's row under Plugin assemblies.
+    [InlineData(UiThemeWithheld.NotSelected, "its theme is not switched on yet", "/admin/plugins?point=ui-contributions#plugin-extension-point-ui-contributions")]
+    [InlineData(UiThemeWithheld.Hidden, "its theme is hidden for everyone", "/admin/plugins#plugin-ui-contributions")]
+    [InlineData(UiThemeWithheld.Licence, "it does not offer its theme right now", "/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode")]
+    [InlineData(UiThemeWithheld.Unavailable, "it does not offer its theme right now", "/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode")]
+    public void With_the_plugin_installed_the_dialog_says_why_its_theme_is_missing_and_never_asks_to_install_it(string withheld, string text, string link)
     {
         SignIn(administrator: true);
         ui.State = new UiThemePluginState(true, withheld, withheld == UiThemeWithheld.Licence ? "The plugin's licence is being checked." : null);
@@ -288,7 +290,7 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
             Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-reason]"));
 
         var settings = One(cut, "[data-testid=dark-mode-dialog-settings]");
-        Assert.Equal("/admin/plugins?plugin=contextindex.dark-mode" + anchor, DarkModePluginDialog.SettingsLink(withheld));
+        Assert.Equal(link, DarkModePluginDialog.SettingsLink(withheld));
         Assert.Contains("Open the plugin settings", settings.TextContent, StringComparison.Ordinal);
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.installed-shown." + withheld));
         settings.Click();
@@ -297,6 +299,50 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-text]")), TestHost.Wait);
         Assert.EndsWith(DarkModePluginDialog.SettingsLink(withheld), context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
         Assert.Equal(0, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.install-clicked"));
+    }
+
+    [Fact]
+    public void Installed_but_not_approved_the_dialog_leads_administrators_to_the_plugins_row_to_approve_it_first()
+    {
+        SignIn(administrator: true);
+        ui.State = UiThemePluginState.InstalledNotActive;
+        var cut = OpenSwitch();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=theme-dark-mode]"), TestHost.Wait);
+        One(cut, "[data-testid=theme-dark-mode]").Click();
+
+        cut.WaitForAssertion(() => One(cut, "[data-testid=dark-mode-dialog-text]"), TestHost.Wait);
+        Assert.Equal(UiThemeWithheld.NotApproved, One(cut, "[data-testid=dark-mode-dialog-text]").GetAttribute("data-installed"));
+        Assert.Equal("Dark Mode is installed, but not approved yet. Approve it under Plugin assemblies to use it.",
+            One(cut, "[data-testid=dark-mode-dialog-text]").TextContent.Trim());
+        // Not the store (it is installed) and not the settings (nothing to switch on before the approval).
+        Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-open]"));
+        Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-settings]"));
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.installed-shown.not-approved"));
+
+        var approve = One(cut, "[data-testid=dark-mode-dialog-approve]");
+        Assert.Equal("Approve it first", approve.TextContent.Trim());
+        approve.Click();
+        // The dialog closes first, then the row opens (scrolled to and highlighted by the page).
+        cut.WaitForAssertion(() => Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-text]")), TestHost.Wait);
+        Assert.EndsWith("/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode",
+            context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.approve-opened"));
+        Assert.Equal(0, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.dismissed"));
+    }
+
+    [Fact]
+    public void Installed_but_not_approved_other_users_are_asked_to_turn_to_an_administrator()
+    {
+        SignIn(administrator: false);
+        ui.State = UiThemePluginState.InstalledNotActive;
+        var cut = OpenSwitch();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=theme-dark-mode]"), TestHost.Wait);
+        One(cut, "[data-testid=theme-dark-mode]").Click();
+
+        cut.WaitForAssertion(() => One(cut, "[data-testid=dark-mode-dialog-text]"), TestHost.Wait);
+        Assert.Contains("Ask an administrator", One(cut, "[data-testid=dark-mode-dialog-text]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-approve]"));
+        Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-open]"));
     }
 
     [Fact]
