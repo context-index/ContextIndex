@@ -79,8 +79,9 @@ public static class McpTelemetry
             finally
             {
                 if (telemetry is { Enabled: true }) Record(telemetry, transport, context, result, started, status, failed, cancelled);
-                // Savings facts (free core metering): the text returned by the tool (search_knowledge is measured by the search itself).
-                if (!failed && !cancelled && context.Params?.Name is { } tool && tool != "search_knowledge"
+                // Savings facts and token analytics (free core metering): the text returned by the tool (search_knowledge is measured by the
+                // search itself; the token usage summary returns analytics, not context).
+                if (!failed && !cancelled && context.Params?.Name is { } tool && tool is not ("search_knowledge" or "get_token_usage_summary")
                     && context.Services?.GetService<ContextIndex.Core.Extensions.ISavingsMeter>() is { } savings)
                 {
                     var authenticated = context.User?.Identity?.IsAuthenticated == true;
