@@ -697,6 +697,64 @@ public static partial class ApiParameterCatalog
             Values = [new("1h", "Last hour"), new("24h", "Last 24 hours"), new("7d", "Last 7 days"), new("30d", "Last 30 days"), new("90d", "Last 90 days"), new("365d", "Last year")],
             Examples = [new("month", "Last 30 days", "30d"), new("week", "Last 7 days", "7d")],
         },
+        // ------------------------------------------------------------------ token analytics (counts only)
+        new()
+        {
+            Name = "range", Routes = ["api/v1/admin/token-analytics*", "api/v1/account/usage/tokens"], Description = "Period ending today (UTC days), or pass from and to instead.",
+            Default = "30d", Closed = true, Aliases = ["1y"],
+            Values = [new("7d", "Last 7 days"), new("30d", "Last 30 days"), new("90d", "Last 90 days"), new("365d", "Last year"), new("all", "Since the oldest day with data")],
+            Examples = [new("month", "Last 30 days", "30d"), new("all", "Since the installation", "all")],
+        },
+        new()
+        {
+            Name = "from", Routes = ["api/v1/admin/token-analytics*", "api/v1/account/usage/tokens"], Description = "First UTC day (yyyy-MM-dd, inclusive), together with to.",
+            Examples = [new("month", "From the first of the month", "2026-11-01")],
+        },
+        new()
+        {
+            Name = "to", Routes = ["api/v1/admin/token-analytics*", "api/v1/account/usage/tokens"], Description = "Last UTC day (yyyy-MM-dd, inclusive), together with from.",
+            Examples = [new("month", "Until the end of the month", "2026-11-30")],
+        },
+        new()
+        {
+            Name = "projectId", In = "query", Routes = ["api/v1/admin/token-analytics*", "api/v1/account/usage/tokens"], Description = "Only the calls about this one project.",
+            Examples = [new("project", "One project", "my-blog")],
+        },
+        new()
+        {
+            Name = "userId", Routes = ["api/v1/admin/token-analytics*"], Description = "Only the calls of this user (local user id).",
+            Examples = [new("user", "One user", "3f2c9a4e-0b1d-4c5e-9f6a-7b8c9d0e1f2a")],
+        },
+        new()
+        {
+            Name = "clientKind", Routes = ["api/v1/admin/token-analytics*"], Description = "Only the calls of this kind of client.", Closed = true,
+            Values = [new("api-key", "An API key"), new("oauth", "An OAuth client"), new("mcp-client", "An MCP client without its own credential (local stdio server)"),
+                new("ui", "The web UI"), new("chat", "The AI chat"), new("session", "A browser session calling the API"), new("local", "The CLI in local mode"),
+                new("anonymous", "Not signed in")],
+            Examples = [new("key", "API keys", "api-key")],
+        },
+        new()
+        {
+            Name = "clientId", Routes = ["api/v1/admin/token-analytics*"], Description = "Only the calls of this client: the API key id, the OAuth client id or the MCP client name.",
+            Examples = [new("client", "An MCP client", "claude-code")],
+        },
+        new()
+        {
+            Name = "channel", Routes = ["api/v1/admin/token-analytics*"], Description = "Only the calls of this channel.", Closed = true,
+            Values = [new("ui", "Searches in the web UI"), new("api", "HTTP API calls"), new("mcp", "MCP tool calls"), new("chat", "AI chat answers")],
+            Examples = [new("mcp", "MCP tool calls", "mcp")],
+        },
+        new()
+        {
+            Name = "kind", Routes = ["api/v1/admin/token-analytics/export"], Description = "What to export.", Default = "records", Closed = true,
+            Values = [new("records", "The raw records (one row per call; kept for the raw retention)"), new("daily", "The daily totals (kept until deleted)")],
+            Examples = [new("records", "Raw records", "records"), new("daily", "Daily totals", "daily")],
+        },
+        new()
+        {
+            Name = "format", Routes = ["api/v1/admin/token-analytics/export"], Description = "Export format.", Default = "csv", Closed = true,
+            Values = [new("csv", "CSV with a header row"), new("json", "JSON")], Examples = [new("csv", "CSV", "csv")],
+        },
         new()
         {
             Name = "groupBy", Description = "Dimension to group by.", Default = "operation",

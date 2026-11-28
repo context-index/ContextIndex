@@ -16,7 +16,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126221626_LargeFileLimits";
+    public override string LastMigrationId => "20261128005753_TokenAnalytics";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1083,6 +1083,162 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("\"Status\" IN ('queued', 'running', 'validating')");
 
                 b.ToTable("ci_storage_jobs");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.TokenAnalytics.TokenUsageDaily", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("Calls")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Channel")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ClientId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ClientKind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ClientName")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("CountingMethod")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Day")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("DurationMs")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("NaiveCalls")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("NaiveReturnedTokens")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("NaiveTokens")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Operation")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ProjectId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Results")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("ReturnedTokens")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Day");
+
+                b.HasIndex("UserId", "Day");
+
+                b.ToTable("ci_token_usage_daily");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.TokenAnalytics.TokenUsageRecord", b =>
+            {
+                b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Channel")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ClientId")
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ClientKind")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ClientName")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("CountingMethod")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Day")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("DurationMs")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("EstimationMethod")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("EstimationVersion")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("NaiveTokens")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Operation")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ProjectId")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("ResultCount")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("ReturnedTokens")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("Timestamp")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("UserId")
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Day", "Id");
+
+                b.HasIndex("UserId", "Day");
+
+                b.ToTable("ci_token_usage");
             });
 
         modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.FeatureUsageCount", b =>
