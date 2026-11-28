@@ -1,6 +1,6 @@
 ---
 title: "Anonim kullanım istatistikleri"
-description: "Anonim kullanım istatistiklerinin neler içerdiği ve asla içermediği, tüm sayaçlar ve özellik kullanımı anahtarları, raporun tam önizlemesi, iki anahtar, durum, Şimdi gönder ve Yerel istatistikleri sil, verilerin nasıl korunduğu ve yapılandırma."
+description: "Anonim kullanım istatistiklerinin neler içerdiği ve asla içermediği, tüm sayaçlar ve özellik kullanımı anahtarları, raporun tam önizlemesi, alıcının yanıtıyla birlikte son gönderilen raporlar, iki anahtar, durum, Şimdi gönder ve Yerel istatistikleri sil, verilerin nasıl korunduğu ve yapılandırma."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -30,6 +30,9 @@ Kenar çubuğunda **Yönetim → Kullanım istatistikleri** altında (`/admin/us
    anahtar. Bkz. [Anahtarlar](#the-switches).
 3. <span class="ci-ui">Durum</span>: alıcı, saklanan saatler, bütünlük denetimi ve son gönderim. Bkz. [Durum](#status).
 4. <span class="ci-ui">Sonraki rapor (önizleme)</span>: sonraki raporun gerçek JSON içeriği. Bkz. [Önizleme](#the-preview).
+
+Durum ile önizleme arasında <span class="ci-ui">Son gönderilen rapor</span>, son seferde gerçekte neyin gönderildiğini ve alıcının ne
+yanıt verdiğini gösterir. Bkz. [Son gönderilen rapor](#last-sent-report).
 
 Sayfanın başlığı <span class="ci-ui">Anonim kullanım istatistikleri</span>: <span class="ci-ui">ContextIndex'i geliştirmeye yardımcı olan
 anonim sayımlar. Neyin gönderildiğini tam olarak görebilir ve istediğiniz zaman kapatabilirsiniz.</span>
@@ -344,7 +347,7 @@ Yalnızca şema 1 kabul eden bir alıcı, şema 2 kullanan bir raporu reddeder. 
 4. <span class="ci-ui">Şimdi gönder</span>, bekleyen tüm saatleri tek seferde gönderir (denetim günlüğüne `usage-statistics.sent` olarak kaydedilir); ardından *Sonuç*
    işlemin sonucunu gösterir (ekran okuyucular <span class="ci-ui">Gönderim tamamlandı.</span> duyurusunu yapar). <span class="ci-ui">Yerel istatistikleri sil</span>, <span class="ci-ui">Bu sunucuda saklanan tüm kullanım istatistikleri silinsin mi? Zaten gönderilmiş raporlar alıcıda kalır.</span> sorusunu sorar ve
    <span class="ci-ui">Yerel kullanım istatistikleri silindi.</span> ile onaylar (denetim günlüğüne `usage-statistics.deleted` olarak kaydedilir); yeni bir zincir başlar ve
-   özellik sayımları da silinir.
+   özellik sayımları ile [son gönderimlerin geçmişi](#last-sent-report) de silinir.
 5. <span class="ci-ui">Şimdi gönder</span> düğmesinin neden devre dışı olduğu: <span class="ci-ui">Göndermek için kullanım istatistiklerini açın.</span> veya
    <span class="ci-ui">“Şimdi gönder” için bir alıcı gerekir (ContextIndex:UsageStatistics:Endpoint).</span>
 
@@ -366,6 +369,53 @@ Gönderim sonuçları:
 saklanan saatlerden ve geçerli özellik sayımlarından, gerçek bir raporla tam olarak aynı şekilde oluşturulur (yeniden denemeyi bekleyen
 bir rapor varsa o raporun `batchId` değeriyle, yoksa `null` ile). <span class="ci-ui">Önizlemeyi yenile</span> bunu yeniden oluşturur. Karar vermeden önce okuyun: gönderilenlerin tamamı
 gördüklerinizden ibarettir.
+
+## Son gönderilen rapor {#last-sent-report}
+
+Önizleme neyin *gönderileceğini* gösterir. <span class="ci-ui">Son gönderilen rapor</span> ise neyin *gönderildiğini* gösterir: <span class="ci-ui">Raporun tam olarak gönderildiği hali, ne zaman gönderildiği ve alıcının yanıtı. Son 10 gönderim yalnızca bu sunucuda saklanır; ek olarak hiçbir şey gönderilmez.</span>
+
+<Screenshot
+  name="usage-statistics/last-sent"
+  alt="Son gönderilen rapor: zaman ve alıcının yanıtı, gönderildiği haliyle içerik ve son gönderimlerin listesi"
+  marks={[
+    {n: 1, region: 'answer'},
+    {n: 2, region: 'payload'},
+    {n: 3, region: 'history'},
+  ]}
+/>
+
+1. <span class="ci-ui">Alıcının yanıtı</span>; yanında <span class="ci-ui">Gönderildi</span> (zaman), <span class="ci-ui">Rapor kimliği</span>
+   (`batchId`), <span class="ci-ui">İçerik</span> (saatler, şema ve boyut) ve <span class="ci-ui">Gönderen</span>:
+   <span class="ci-ui">Bu sayfadaki Şimdi gönder</span>, <span class="ci-ui">API veya CLI'daki Şimdi gönder</span>,
+   <span class="ci-ui">Yeniden bağlandıktan sonraki gönderim</span> veya <span class="ci-ui">Günlük gönderim</span>. Yanıt, HTTP durumunu
+   ve alıcının hata kodunu içeren bir rozettir:
+
+   | Yanıt | Anlamı |
+   |---|---|
+   | <span class="ci-ui">Kabul edildi</span> | Alıcı raporu sakladı (`HTTP 200`). Yanıtı kaybolan bir raporun tekrarıysa <span class="ci-ui">Alıcı bu raporu zaten saklamıştı; yalnızca bir kez sayıldı.</span> |
+   | <span class="ci-ui">Reddedildi</span> | <span class="ci-ui">Alıcı bu saatleri kesin olarak reddetti; yeniden gönderilmezler.</span> (örneğin `HTTP 400 · invalid-schema` veya `HTTP 422 · implausible`). |
+   | <span class="ci-ui">İmza reddedildi</span> | `HTTP 401`: alıcı kurulumu artık tanımıyor; ContextIndex yeniden kaydolur. |
+   | <span class="ci-ui">Rapor kimliği kullanımda</span> | `HTTP 409`: alıcıda bu kimliğe sahip başka bir rapor var. |
+   | <span class="ci-ui">Saklanmadı</span> | Bir sunucu hatası, bir hız sınırı veya <span class="ci-ui">Yanıt yok (ağ hatası veya zaman aşımı)</span>. <span class="ci-ui">Saatler saklı kalır ve daha sonra yeniden gönderilir.</span> |
+
+2. <span class="ci-ui">Gönderildiği haliyle içerik</span>: isteğin gövdesi, tam olarak iletildiği haliyle. <span class="ci-ui">Okumak için girintili gösterilir; … boyutunda sıkıştırılmış JSON olarak gönderildi.</span> HTTP API gövdeyi bayt bayt aynı şekilde döndürür.
+3. <span class="ci-ui">Son gönderimler (en fazla 10)</span>, en yenisi önce; zaman, yanıt, saatler ve boyutla birlikte.
+   <span class="ci-ui">Göster</span> o raporu yukarıda açar. Özellik kullanımını henüz kabul etmeyen bir alıcıda aynı raporun iki
+   gönderimi görünür: önce `invalid-schema` ile <span class="ci-ui">Reddedildi</span>, ardından özellik kullanımı olmadan aynı saatler,
+   kabul edilmiş olarak.
+
+Geçmiş, yönetim veritabanındaki bir tablodur (`ci_usage_sent_reports`). Yalnızca zaten gönderilmiş olanı içerir, kendisi hiçbir zaman
+gönderilmez, onuncu gönderimden sonra eski kayıtlar silinir ve <span class="ci-ui">Yerel istatistikleri sil</span> onu siler. Okunması
+denetim günlüğüne kaydedilmez (hiçbir şeyi değiştirmez). Aynı veriler HTTP API'de ve CLI'da da vardır:
+
+| Amaç | HTTP API | CLI |
+|---|---|---|
+| Son gönderimler (içerik olmadan) | `GET /api/v1/admin/usage-statistics/sent` | `contextindex usage-statistics sent` |
+| Tam içeriğiyle son rapor | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
+| Geçmişten tek bir rapor | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
+
+İlk gönderimden önce bölüm <span class="ci-ui">Henüz hiçbir rapor gönderilmedi.</span> gösterir ve API, `usage-statistics-not-sent`
+koduyla `404` yanıtını verir.
 
 ## Nasıl çalışır {#how-it-works}
 
@@ -410,7 +460,7 @@ gönderilmiş saatler).
 kurulumun hiçbir zaman hiçbir şey göndermemesini sağlamak için `ContextIndex__UsageStatistics__Endpoint=off` ayarını yapın.
 
 Aynı işlevler yöneticiler için HTTP API üzerinden de kullanılabilir (tarayıcı oturumu, her değişiklik denetim günlüğüne kaydedilir):
-`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`usage-statistics-disabled`
+`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `GET …/sent`, `GET …/sent/last`, `GET …/sent/{id}`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`usage-statistics-disabled`
 veya `usage-statistics-no-endpoint` ile `409`) ve `DELETE …/data`. Bkz.
 [API başvurusu](../http-api/reference/administration).
 
