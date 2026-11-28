@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126221636_LargeFileLimits";
+    public override string LastMigrationId => "20261127234347_UsageSentReportHistory";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1161,6 +1161,62 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("SentAt", "Sequence");
 
                 b.ToTable("ci_usage_buckets");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.UsageSentReport", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("BatchId")
+                    .IsRequired()
+                    .HasMaxLength(36)
+                    .HasColumnType("character varying(36)");
+
+                b.Property<int>("Buckets")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Channel")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<bool>("Duplicate")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Outcome")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("PayloadBytes")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Schema")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("SentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("StatusCode")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SentAt");
+
+                b.ToTable("ci_usage_sent_reports");
             });
 
         modelBuilder.Entity("ContextIndex.Modules.Chat.Conversations.ChatConversation", b =>

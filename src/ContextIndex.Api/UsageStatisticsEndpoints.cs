@@ -12,6 +12,7 @@ public sealed record UsageStatisticsFeatureUsageRequest(bool Enabled);
 
 /// <summary>
 /// Anonymous usage statistics under <c>/api/v1/admin/usage-statistics</c>: status, the preview of the next report (the real pending JSON),
+/// the last sent reports (exact payload and the receiver's answer),
 /// on/off, "Include feature usage" on/off, "send now" and deleting the local statistics. Interactive administrator sessions only, CSRF header for state changes; changes
 /// are audited.
 /// </summary>
@@ -31,6 +32,20 @@ public static class UsageStatisticsEndpoints
                 Results.Text(await service.PreviewJsonAsync(http.RequestAborted), "application/json; charset=utf-8"))
             .WithSummary("The next report exactly as it would be sent: counters, classes and catalog ids only (no names, paths, queries or prompts).")
             .Produces<UsageReport>(StatusCodes.Status200OK, "application/json");
+
+        usage.MapGet("/sent", async (HttpContext http, UsageStatisticsService service) => Results.Ok(await service.ListSentReportsAsync(http.RequestAborted)))
+            .WithSummary("The last reports actually sent to the receiver (at most 10, newest first): time, report id, hours, size and the receiver's answer. Kept on this server only.")
+            .Produces<IReadOnlyList<UsageSentReportSummary>>();
+
+        usage.MapGet("/sent/last", async (HttpContext http, UsageStatisticsService service) =>
+                await service.GetSentReportAsync(null, http.RequestAborted) is { } last ? Results.Ok(last) : NoSentReport())
+            .WithSummary("The last report actually sent: the exact payload as it was transmitted, the time and the receiver's answer (accepted or rejected, with the HTTP status). 404 usage-statistics-not-sent before the first send.")
+            .Produces<UsageSentReportDetail>().ProducesProblem(StatusCodes.Status404NotFound);
+
+        usage.MapGet("/sent/{id:long}", async (HttpContext http, UsageStatisticsService service, long id) =>
+                await service.GetSentReportAsync(id, http.RequestAborted) is { } report ? Results.Ok(report) : NoSentReport())
+            .WithSummary("One of the last sent reports with its exact payload and the receiver's answer. 404 usage-statistics-not-sent when it is not in the history.")
+            .Produces<UsageSentReportDetail>().ProducesProblem(StatusCodes.Status404NotFound);
 
         usage.MapPut("/enabled", async (HttpContext http, UsageStatisticsService service, UsageStatisticsEnabledRequest request) =>
             {
@@ -74,4 +89,7 @@ public static class UsageStatisticsEndpoints
             .Produces(StatusCodes.Status204NoContent);
         return app;
     }
+
+    private static IResult NoSentReport() => Results.Problem("No such report was sent (the history keeps the last 10 sends).", statusCode: StatusCodes.Status404NotFound,
+        title: "Report not found", extensions: new Dictionary<string, object?> { ["code"] = "usage-statistics-not-sent" });
 }

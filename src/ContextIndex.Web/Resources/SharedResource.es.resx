@@ -4844,6 +4844,36 @@
   <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>No enviado: el receptor no aceptó la firma; ContextIndex se registra de nuevo</value></data>
   <data name="UsageStatsResultRejected" xml:space="preserve"><value>El receptor rechazó un informe ({0})</value></data>
   <data name="UsageStatsResultFailed" xml:space="preserve"><value>No enviado ({0}); las horas siguen almacenadas y se enviarán más tarde</value></data>
+  <data name="UsageStatsLastSentTitle" xml:space="preserve"><value>Último informe enviado</value></data>
+  <data name="UsageStatsLastSentHint" xml:space="preserve"><value>El informe exactamente como se envió, cuándo se envió y qué respondió el receptor. Los últimos 10 envíos se guardan solo en este servidor; no se envía nada más.</value></data>
+  <data name="UsageStatsLastSentNone" xml:space="preserve"><value>Todavía no se ha enviado ningún informe.</value></data>
+  <data name="UsageStatsSentAt" xml:space="preserve"><value>Enviado</value></data>
+  <data name="UsageStatsAnswer" xml:space="preserve"><value>Respuesta del receptor</value></data>
+  <data name="UsageStatsOutcomeAccepted" xml:space="preserve"><value>Aceptado</value></data>
+  <data name="UsageStatsOutcomeRejected" xml:space="preserve"><value>Rechazado</value></data>
+  <data name="UsageStatsOutcomeUnauthorized" xml:space="preserve"><value>Firma rechazada</value></data>
+  <data name="UsageStatsOutcomeConflict" xml:space="preserve"><value>Id de informe en uso</value></data>
+  <data name="UsageStatsOutcomeNotStored" xml:space="preserve"><value>No almacenado</value></data>
+  <data name="UsageStatsHttpStatus" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="UsageStatsNoAnswer" xml:space="preserve"><value>Sin respuesta (error de red o tiempo de espera agotado)</value></data>
+  <data name="UsageStatsOutcomeDuplicateHint" xml:space="preserve"><value>El receptor ya había almacenado este informe; se contó una sola vez.</value></data>
+  <data name="UsageStatsOutcomeRejectedHint" xml:space="preserve"><value>El receptor rechazó estas horas de forma definitiva; no se vuelven a enviar.</value></data>
+  <data name="UsageStatsOutcomeRetryHint" xml:space="preserve"><value>Las horas siguen almacenadas y se vuelven a enviar más tarde.</value></data>
+  <data name="UsageStatsReportId" xml:space="preserve"><value>Id del informe</value></data>
+  <data name="UsageStatsReportContent" xml:space="preserve"><value>Contenido</value></data>
+  <data name="UsageStatsReportContentValue" xml:space="preserve"><value>{0, plural, one {# hora} other {# horas}}, esquema {1}, {2}</value></data>
+  <data name="UsageStatsReportHours" xml:space="preserve"><value>Horas</value></data>
+  <data name="UsageStatsSentBy" xml:space="preserve"><value>Enviado por</value></data>
+  <data name="UsageStatsSentByUi" xml:space="preserve"><value>Enviar ahora en esta página</value></data>
+  <data name="UsageStatsSentByApi" xml:space="preserve"><value>Enviar ahora en la API o la CLI</value></data>
+  <data name="UsageStatsSentByReconnect" xml:space="preserve"><value>El envío tras la reconexión</value></data>
+  <data name="UsageStatsSentBySystem" xml:space="preserve"><value>El envío diario</value></data>
+  <data name="UsageStatsPayloadTitle" xml:space="preserve"><value>Contenido tal como se envió</value></data>
+  <data name="UsageStatsPayloadHint" xml:space="preserve"><value>Se muestra con sangría para leerlo; se envió como JSON compacto de {0}.</value></data>
+  <data name="UsageStatsHistoryTitle" xml:space="preserve"><value>Últimos envíos (como máximo {0})</value></data>
+  <data name="UsageStatsHistoryShow" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="UsageStatsHistoryShowNamed" xml:space="preserve"><value>Mostrar el informe enviado el {0}</value></data>
+  <data name="UsageStatsHistoryShown" xml:space="preserve"><value>Mostrado</value></data>
   <data name="UsageStatsSendNow" xml:space="preserve"><value>Enviar ahora</value></data>
   <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>«Enviar ahora» necesita un receptor (ContextIndex:UsageStatistics:Endpoint).</value></data>
   <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Active las estadísticas de uso para enviar.</value></data>

@@ -4844,6 +4844,36 @@
   <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Gönderilmedi: alıcı imzayı kabul etmedi; ContextIndex yeniden kaydoluyor</value></data>
   <data name="UsageStatsResultRejected" xml:space="preserve"><value>Alıcı bir raporu reddetti ({0})</value></data>
   <data name="UsageStatsResultFailed" xml:space="preserve"><value>Gönderilmedi ({0}); saatler saklı kalır ve daha sonra gönderilir</value></data>
+  <data name="UsageStatsLastSentTitle" xml:space="preserve"><value>Son gönderilen rapor</value></data>
+  <data name="UsageStatsLastSentHint" xml:space="preserve"><value>Raporun tam olarak gönderildiği hali, ne zaman gönderildiği ve alıcının yanıtı. Son 10 gönderim yalnızca bu sunucuda saklanır; ek olarak hiçbir şey gönderilmez.</value></data>
+  <data name="UsageStatsLastSentNone" xml:space="preserve"><value>Henüz hiçbir rapor gönderilmedi.</value></data>
+  <data name="UsageStatsSentAt" xml:space="preserve"><value>Gönderildi</value></data>
+  <data name="UsageStatsAnswer" xml:space="preserve"><value>Alıcının yanıtı</value></data>
+  <data name="UsageStatsOutcomeAccepted" xml:space="preserve"><value>Kabul edildi</value></data>
+  <data name="UsageStatsOutcomeRejected" xml:space="preserve"><value>Reddedildi</value></data>
+  <data name="UsageStatsOutcomeUnauthorized" xml:space="preserve"><value>İmza reddedildi</value></data>
+  <data name="UsageStatsOutcomeConflict" xml:space="preserve"><value>Rapor kimliği kullanımda</value></data>
+  <data name="UsageStatsOutcomeNotStored" xml:space="preserve"><value>Saklanmadı</value></data>
+  <data name="UsageStatsHttpStatus" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="UsageStatsNoAnswer" xml:space="preserve"><value>Yanıt yok (ağ hatası veya zaman aşımı)</value></data>
+  <data name="UsageStatsOutcomeDuplicateHint" xml:space="preserve"><value>Alıcı bu raporu zaten saklamıştı; yalnızca bir kez sayıldı.</value></data>
+  <data name="UsageStatsOutcomeRejectedHint" xml:space="preserve"><value>Alıcı bu saatleri kesin olarak reddetti; yeniden gönderilmezler.</value></data>
+  <data name="UsageStatsOutcomeRetryHint" xml:space="preserve"><value>Saatler saklı kalır ve daha sonra yeniden gönderilir.</value></data>
+  <data name="UsageStatsReportId" xml:space="preserve"><value>Rapor kimliği</value></data>
+  <data name="UsageStatsReportContent" xml:space="preserve"><value>İçerik</value></data>
+  <data name="UsageStatsReportContentValue" xml:space="preserve"><value>{0, plural, one {# saat} other {# saat}}, şema {1}, {2}</value></data>
+  <data name="UsageStatsReportHours" xml:space="preserve"><value>Saatler</value></data>
+  <data name="UsageStatsSentBy" xml:space="preserve"><value>Gönderen</value></data>
+  <data name="UsageStatsSentByUi" xml:space="preserve"><value>Bu sayfadaki Şimdi gönder</value></data>
+  <data name="UsageStatsSentByApi" xml:space="preserve"><value>API veya CLI'daki Şimdi gönder</value></data>
+  <data name="UsageStatsSentByReconnect" xml:space="preserve"><value>Yeniden bağlandıktan sonraki gönderim</value></data>
+  <data name="UsageStatsSentBySystem" xml:space="preserve"><value>Günlük gönderim</value></data>
+  <data name="UsageStatsPayloadTitle" xml:space="preserve"><value>Gönderildiği haliyle içerik</value></data>
+  <data name="UsageStatsPayloadHint" xml:space="preserve"><value>Okumak için girintili gösterilir; {0} boyutunda sıkıştırılmış JSON olarak gönderildi.</value></data>
+  <data name="UsageStatsHistoryTitle" xml:space="preserve"><value>Son gönderimler (en fazla {0})</value></data>
+  <data name="UsageStatsHistoryShow" xml:space="preserve"><value>Göster</value></data>
+  <data name="UsageStatsHistoryShowNamed" xml:space="preserve"><value>{0} tarihinde gönderilen raporu göster</value></data>
+  <data name="UsageStatsHistoryShown" xml:space="preserve"><value>Gösteriliyor</value></data>
   <data name="UsageStatsSendNow" xml:space="preserve"><value>Şimdi gönder</value></data>
   <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>“Şimdi gönder” için bir alıcı gerekir (ContextIndex:UsageStatistics:Endpoint).</value></data>
   <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Göndermek için kullanım istatistiklerini açın.</value></data>
