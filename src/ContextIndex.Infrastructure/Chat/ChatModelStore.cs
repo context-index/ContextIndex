@@ -83,9 +83,11 @@ public sealed class ChatModelStore(DataPaths paths, ContextIndexOptions options,
                 manifest = JsonSerializer.Deserialize<ChatModelManifest>(File.ReadAllText(manifestFile.FullName), Json);
             FileInfo? file = null;
             if (manifest is not null && IsPlainName(manifest.FileName)) file = new FileInfo(Path.Combine(directory.FullName, manifest.FileName));
-            file ??= directory.EnumerateFiles("*.gguf").Where(f => !f.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            // A multimodal projector (mmproj) is a helper of the model, never the model itself.
+            file ??= directory.EnumerateFiles("*.gguf").Where(f => !f.Attributes.HasFlag(FileAttributes.ReparsePoint) && !ModelVision.IsProjectorFile(f.Name))
                 .OrderByDescending(f => f.Length).FirstOrDefault();
             if (file is null || !file.Exists || file.Attributes.HasFlag(FileAttributes.ReparsePoint)) return null;
+            var projector = Projector(directory, file.Name);
             if (manifest is not null && manifest.SizeBytes == file.Length)
             {
                 return new InstalledChatModel
@@ -94,6 +96,7 @@ public sealed class ChatModelStore(DataPaths paths, ContextIndexOptions options,
                     Source = manifest.Source, CatalogId = manifest.CatalogId, Repository = manifest.Repository, Revision = manifest.Revision, Sha256 = manifest.Sha256,
                     Verified = true, License = manifest.License, LicenseUrl = manifest.LicenseUrl, LicenseAcceptedBy = manifest.LicenseAcceptedBy,
                     LicenseAcceptedAt = manifest.LicenseAcceptedAt, InstalledAt = manifest.InstalledAt, Quantization = manifest.Quantization,
+                    ProjectorFileName = projector,
                 };
             }
             // Manual installation: matched to the catalog by file name and size only (verify computes the checksum).
@@ -104,7 +107,7 @@ public sealed class ChatModelStore(DataPaths paths, ContextIndexOptions options,
                 Id = directory.Name, DisplayName = catalog?.DisplayName ?? Path.GetFileNameWithoutExtension(file.Name), FileName = file.Name, FilePath = file.FullName,
                 SizeBytes = file.Length, Source = ChatModelSources.Manual, CatalogId = catalog?.Id, Repository = catalog?.Repository, Revision = catalog?.Revision,
                 Sha256 = catalog?.Sha256, Verified = false, License = catalog?.License, LicenseUrl = catalog?.LicenseUrl, InstalledAt = file.CreationTimeUtc,
-                Quantization = catalog?.Quantization,
+                Quantization = catalog?.Quantization, ProjectorFileName = projector,
             };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
@@ -112,6 +115,24 @@ public sealed class ChatModelStore(DataPaths paths, ContextIndexOptions options,
             logger.LogWarning(ex, "Chat model folder {Folder} could not be read", directory.FullName);
             return null;
         }
+    }
+
+    /// <summary>
+    /// The multimodal projector next to the model file: a regular <c>*mmproj*.gguf</c> file in the model's folder (links are not followed); with
+    /// several, the one whose name shares the most with the model file's name, then the largest. Null when there is none.
+    /// </summary>
+    internal static string? Projector(DirectoryInfo directory, string modelFileName) =>
+        directory.EnumerateFiles("*.gguf")
+            .Where(f => !f.Attributes.HasFlag(FileAttributes.ReparsePoint) && ModelVision.IsProjectorFile(f.Name) && f.Length > 0
+                        && !string.Equals(f.Name, modelFileName, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(f => CommonPrefix(f.Name, modelFileName)).ThenByDescending(f => f.Length).ThenBy(f => f.Name, StringComparer.Ordinal)
+            .Select(f => f.Name).FirstOrDefault();
+
+    private static int CommonPrefix(string a, string b)
+    {
+        var length = 0;
+        while (length < a.Length && length < b.Length && char.ToLowerInvariant(a[length]) == char.ToLowerInvariant(b[length])) length++;
+        return length;
     }
 
     internal static bool IsPlainName(string? name) =>

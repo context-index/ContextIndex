@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Text;
 using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Chat.Models;
 
 namespace ContextIndex.Infrastructure.Chat;
 
@@ -25,6 +26,15 @@ public sealed record HfRepositoryHit(string Id, long Downloads, long Likes, stri
     public bool Chat { get; init; }
     /// <summary>The license is a standard permissive license (Apache-2.0, MIT, BSD, ...).</summary>
     public bool Permissive => HuggingFaceClient.IsPermissive(License);
+    /// <summary>
+    /// The model accepts images according to Hugging Face (<see cref="HuggingFaceClient.VisionOf"/>): true, or null when nothing says so (never
+    /// false: a missing tag is no proof).
+    /// </summary>
+    public bool? Vision { get; init; }
+    /// <summary><see cref="VisionSources.HuggingFace"/> when <see cref="Vision"/> is known.</summary>
+    public string? VisionSource => Vision is null ? null : VisionSources.HuggingFace;
+    /// <summary>The repository has a multimodal projector file (<c>mmproj</c>): needed next to the model file to read images locally.</summary>
+    public bool HasProjector { get; init; }
 }
 
 /// <summary>A GGUF file of a search hit with its quantization (supported: a single-file chat model, not split, not a projector).</summary>
@@ -72,6 +82,11 @@ public sealed record HfRepository(string Id, string Commit, string? License, str
     public DateTimeOffset? LastModified { get; init; }
     public IReadOnlyList<string> Languages { get; init; } = [];
     public string? BaseModel { get; init; }
+    /// <summary>The model accepts images according to Hugging Face (true), or null when nothing says so.</summary>
+    public bool? Vision { get; init; }
+    public string? VisionSource => Vision is null ? null : VisionSources.HuggingFace;
+    /// <summary>The repository has a multimodal projector file (<c>mmproj</c>).</summary>
+    public bool HasProjector { get; init; }
 }
 
 /// <summary>
@@ -120,7 +135,7 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
         };
         var url = new System.Text.StringBuilder($"api/models?search={Uri.EscapeDataString(query)}&filter=gguf&sort={sort}&direction=-1&limit=100");
         if (request.Language is { Length: > 0 } language && LanguagePattern().IsMatch(language)) url.Append("&filter=").Append(Uri.EscapeDataString(language.ToLowerInvariant()));
-        foreach (var expand in new[] { "downloads", "likes", "lastModified", "gguf", "cardData", "tags", "gated", "pipeline_tag", "siblings" })
+        foreach (var expand in new[] { "downloads", "likes", "lastModified", "gguf", "cardData", "tags", "gated", "pipeline_tag", "siblings", "config" })
             url.Append("&expand%5B%5D=").Append(expand);
         using var document = await GetJsonAsync(url.ToString(), cancellationToken) ?? throw new HttpRequestException("No response.");
         var hits = new List<HfRepositoryHit>();
@@ -163,13 +178,14 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
             if (gguf.TryGetProperty("context_length", out var ctx) && ctx.TryGetInt32(out var length) && length is > 0 and <= 10_000_000) context = length;
         }
         var variants = new List<HfFileVariant>();
+        var projector = false;
         if (item.TryGetProperty("siblings", out var siblings) && siblings.ValueKind == JsonValueKind.Array)
             foreach (var sibling in siblings.EnumerateArray())
             {
                 var name = sibling.TryGetProperty("rfilename", out var file) ? file.GetString() : null;
                 if (name is null || !name.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase) || name.Length > 300) continue;
-                variants.Add(new HfFileVariant(name, Quantization(name), FileProblem(name) is null));
-                if (variants.Count >= 200) break;
+                projector |= ModelVision.IsProjectorFile(System.IO.Path.GetFileName(name));
+                if (variants.Count < 200) variants.Add(new HfFileVariant(name, Quantization(name), FileProblem(name) is null));
             }
         parameters = ReconcileParameters(parameters, ParametersFromName(id));
         var pipeline = item.TryGetProperty("pipeline_tag", out var pipelineValue) ? pipelineValue.GetString() : null;
@@ -184,7 +200,25 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
             Parameters = parameters, Architecture = architecture, ContextLength = context, Variants = variants,
             Languages = languages.Select(l => l.Trim().ToLowerInvariant()).Where(LanguageCodes.Contains).Distinct(StringComparer.Ordinal).Take(40).ToList(),
             BaseModel = baseModel is not null && RepositoryIdPattern().IsMatch(baseModel) ? baseModel : null, Chat = chat,
+            Vision = VisionOf(pipeline, tags, projector, item.TryGetProperty("config", out var config) ? config : default), HasProjector = projector,
         };
+    }
+
+    /// <summary>Pipeline tags of models that take images and text and answer in text.</summary>
+    private static readonly HashSet<string> ImagePipelines = new(StringComparer.OrdinalIgnoreCase) { "image-text-to-text", "visual-question-answering", "image-to-text" };
+
+    /// <summary>
+    /// Whether a repository's model accepts images, from what Hugging Face says about it: the pipeline tag (or a tag) <c>image-text-to-text</c>,
+    /// a <c>vision_config</c> in its configuration, or a multimodal projector file (<c>mmproj</c>) among its files. True when one of them says so;
+    /// otherwise null (unknown), never false: a text-generation tag does not prove that the model ignores images.
+    /// </summary>
+    public static bool? VisionOf(string? pipelineTag, IReadOnlyCollection<string> tags, bool hasProjector, JsonElement config = default)
+    {
+        if (pipelineTag is not null && ImagePipelines.Contains(pipelineTag)) return true;
+        if (tags.Any(ImagePipelines.Contains)) return true;
+        if (hasProjector) return true;
+        if (config.ValueKind == JsonValueKind.Object && config.TryGetProperty("vision_config", out var vision) && vision.ValueKind == JsonValueKind.Object) return true;
+        return null;
     }
 
     /// <summary>Two-letter language codes (tags like "llm" or "moe" are not languages).</summary>
@@ -325,6 +359,8 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
         {
             ModelCard = modelCard, Parameters = ParametersFromFiles(files) is { } fromFiles && !Plausible(hit?.Parameters, fromFiles) ? fromFiles : hit?.Parameters, Architecture = hit?.Architecture, ContextLength = hit?.ContextLength,
             Downloads = hit?.Downloads ?? 0, Likes = hit?.Likes ?? 0, LastModified = hit?.LastModified, Languages = hit?.Languages ?? [], BaseModel = hit?.BaseModel,
+            Vision = hit?.Vision ?? (files.Any(f => ModelVision.IsProjectorFile(System.IO.Path.GetFileName(f.Path))) ? true : null),
+            HasProjector = hit?.HasProjector == true || files.Any(f => ModelVision.IsProjectorFile(System.IO.Path.GetFileName(f.Path))),
         };
     }
 
