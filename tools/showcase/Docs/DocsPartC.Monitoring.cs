@@ -192,6 +192,7 @@ public sealed partial class DocsPartC
         await CaptureApiAnalyticsAsync(page, variant);
         await CaptureMcpAnalyticsAsync(page, variant);
         await CaptureChatAnalyticsAsync(page, variant);
+        await CaptureTokenAnalyticsAsync(page, variant);
         await CaptureSearchQualityAsync(page, variant);
     }
 
@@ -426,6 +427,46 @@ public sealed partial class DocsPartC
         }, pad: PanelPad);
         await DetailAsync(page, variant, "chat-analytics/by-model", "[data-testid=chat-usage] > .ci-grid-2", pad: PanelPad);
         await DetailAsync(page, variant, "chat-analytics/by-user", "[data-testid=chat-usage-by-user]");
+    }
+
+    private async Task CaptureTokenAnalyticsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/monitoring/tokens");
+        await page.Locator("[data-testid=token-analytics-totals]").WaitForAsync();
+        await SettleAsync(page, 600);
+        await PageAsync(page, variant, "token-analytics/page", "/monitoring/tokens", new Regions
+        {
+            { "header", ".ci-page-header-actions" },
+            { "filters", "[data-testid=token-analytics-filters]" },
+            { "period", "[data-testid=token-analytics-period]" },
+            { "totals", "[data-testid=token-analytics-totals]" },
+            { "chart", "[data-ui-id='monitoring.tokens.summary.per-day']" },
+        }, until: "[data-ui-id='monitoring.tokens.summary.per-day']", below: 40, fade: true);
+        await DetailAsync(page, variant, "token-analytics/totals", "[data-testid=token-analytics-totals]", new Regions
+        {
+            { "calls", MonChild(1) },
+            { "returned", MonChild(2) },
+            { "naive", MonChild(3) },
+            { "saved", MonChild(4) },
+        }, pad: PanelPad);
+        await DetailAsync(page, variant, "token-analytics/by-channel", "[data-testid=token-analytics-channels]");
+        await DetailAsync(page, variant, "token-analytics/collection", "[data-testid=token-analytics-overhead]");
+        await page.Locator("[data-testid=token-analytics-stored] summary").ClickAsync();
+        await SettleAsync(page, 300);
+        await DetailAsync(page, variant, "token-analytics/stored", "[data-testid=token-analytics-stored]");
+
+        // The delete dialog, opened and cancelled.
+        var dialog = page.Locator("[data-testid=token-analytics-delete-dialog]");
+        await page.Locator("[data-testid=token-analytics-delete]").ClickAsync();
+        await dialog.WaitForAsync();
+        await page.WaitForTimeoutAsync(400);
+        await DetailAsync(page, variant, "token-analytics/delete", "[data-testid=token-analytics-delete-dialog]", new Regions
+        {
+            { "all", "label:has([data-testid=token-analytics-delete-all])" },
+            { "delete", "[data-testid=token-analytics-delete-confirm]" },
+        });
+        await dialog.Locator(".ci-dialog-foot button").First.ClickAsync();
+        await page.WaitForTimeoutAsync(300);
     }
 
     private async Task CaptureSearchQualityAsync(IPage page, DocsVariant variant)

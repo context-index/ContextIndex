@@ -69,6 +69,12 @@ public sealed partial class DocsPartC
                 { "diagnostics", ".ci-field:has(#settings-diagnostics-retention-days)" },
                 { "statistics", "[data-testid=settings-usage-statistics]" },
             });
+            await DetailAsync(page, variant, "settings/token-analytics", "[data-testid=settings-token-analytics]", new Regions
+            {
+                { "switch", "label:has(#settings-token-analytics-enabled)" },
+                { "retention", ".ci-field:has(#settings-token-analytics-retention)" },
+                { "open", "[data-testid=settings-token-analytics-link]" },
+            });
 
             // A rule between two values: a default page size above the maximum is refused at Save, on the default page size.
             await page.Locator("#settings-search-max-page-size").FillAsync("10");

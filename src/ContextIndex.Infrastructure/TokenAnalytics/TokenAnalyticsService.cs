@@ -310,7 +310,7 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
         var yesterday = Today.AddDays(-1).DayNumber;
         var methods = await db.TokenUsageDaily.AsNoTracking().Where(d => d.Day == yesterday).GroupBy(d => d.CountingMethod)
             .Select(g => new { Method = g.Key, Calls = g.Sum(d => d.Calls) }).ToListAsync(cancellationToken);
-        Count("token-analytics.daily-calls." + FeatureUsageKeys.Range(methods.Sum(m => m.Calls)));
+        Count("token-analytics.daily-calls." + CallsBucket(methods.Sum(m => m.Calls)));
         foreach (var method in methods.Where(m => m.Calls > 0 && TokenCountingMethods.All.Contains(m.Method))) Count("token-analytics.counting." + method.Method);
         logger.LogDebug("Token analytics: {Days} day(s) rolled up, {Records} raw record(s) older than the retention deleted", rolled, purged);
     }
@@ -522,6 +522,17 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
         r.ClientName, r.ReturnedTokens, r.NaiveTokens, r.EstimationMethod, r.EstimationVersion, r.CountingMethod, r.ResultCount, r.DurationMs);
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>The calls of a day as a range (0, 1-10, 11-100, 101-1k, 1k-10k, 10k-plus).</summary>
+    internal static string CallsBucket(long calls) => calls switch
+    {
+        <= 0 => "0",
+        <= 10 => "1-10",
+        <= 100 => "11-100",
+        <= 1000 => "101-1k",
+        <= 10_000 => "1k-10k",
+        _ => "10k-plus",
+    };
 
     internal static string RetentionBucket(int days) => days switch
     {

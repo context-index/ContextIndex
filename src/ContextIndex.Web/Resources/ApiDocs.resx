@@ -1346,4 +1346,39 @@ server and answered with a generic **500**.</value></data>
   <data name="When_the_user_confirmed_857db6b4" xml:space="preserve"><value>When the user confirmed the non-commercial use.</value></data>
   <data name="With_refresh_true_the_69eec55e" xml:space="preserve"><value>With refresh=true the cloud's status (its remote release switch) is fetched first. While ContextIndex:Commerce:Enabled is off, only enabled=false is returned and no request is made.</value></data>
   <data name="nonCommercial_must_be_true_14df36f7" xml:space="preserve"><value>nonCommercial must be true and termsVersion the version of the licence terms that were shown. The licence renews automatically every 30 days while this server is online; offline the plugin stops new work when it expires, its data stays.</value></data>
+  <data name="AI_chat_answers_9ede34e3" xml:space="preserve"><value>AI chat answers</value></data>
+  <data name="A_browser_session_calling_624476d3" xml:space="preserve"><value>A browser session calling the API</value></data>
+  <data name="An_API_key_da0b3c48" xml:space="preserve"><value>An API key</value></data>
+  <data name="An_MCP_client_without_5276702c" xml:space="preserve"><value>An MCP client without its own credential (local stdio server)</value></data>
+  <data name="An_OAuth_client_16fe5c25" xml:space="preserve"><value>An OAuth client</value></data>
+  <data name="At_most_100000_rows_c9d827c6" xml:space="preserve"><value>At most 100000 rows. Same period and filters as the summary. Audited (token-analytics.exported).</value></data>
+  <data name="Audited_token_analytics_deleted_4962901e" xml:space="preserve"><value>Audited (token-analytics.deleted) with the number of records and daily rows removed.</value></data>
+  <data name="Daily_totals_f46f41c3" xml:space="preserve"><value>Daily totals</value></data>
+  <data name="Delete_the_raw_records_dd4dd761" xml:space="preserve"><value>Delete the raw records and the daily totals of a period (from and to, yyyy-MM-dd, both inclusive), or everything without a period.</value></data>
+  <data name="Export_the_raw_records_ca8df24c" xml:space="preserve"><value>Export the raw records (kind=records, default) or the daily totals (kind=daily) of a period as CSV (default) or JSON.</value></data>
+  <data name="First_UTC_day_yyyy_84edc7fd" xml:space="preserve"><value>First UTC day (yyyy-MM-dd, inclusive), together with to.</value></data>
+  <data name="HTTP_API_calls_8bc0d4a6" xml:space="preserve"><value>HTTP API calls</value></data>
+  <data name="Last_UTC_day_yyyy_ec62cced" xml:space="preserve"><value>Last UTC day (yyyy-MM-dd, inclusive), together with from.</value></data>
+  <data name="MCP_tool_calls_d1ce1880" xml:space="preserve"><value>MCP tool calls</value></data>
+  <data name="Not_signed_in_491fc91c" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="Only_the_calls_about_5eaaca69" xml:space="preserve"><value>Only the calls about this one project.</value></data>
+  <data name="Only_the_calls_of_5610445e" xml:space="preserve"><value>Only the calls of this client: the API key id, the OAuth client id or the MCP client name.</value></data>
+  <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Only the calls of this channel.</value></data>
+  <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Only the calls of this kind of client.</value></data>
+  <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Only the calls of this user (local user id).</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Period ending today (UTC days), or pass from and to instead.</value></data>
+  <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Raw records</value></data>
+  <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Searches in the web UI</value></data>
+  <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Since the installation</value></data>
+  <data name="Since_the_oldest_day_297498eb" xml:space="preserve"><value>Since the oldest day with data</value></data>
+  <data name="The_AI_chat_5649332b" xml:space="preserve"><value>The AI chat</value></data>
+  <data name="The_CLI_in_local_faab8a07" xml:space="preserve"><value>The CLI in local mode</value></data>
+  <data name="The_daily_totals_kept_9e96885b" xml:space="preserve"><value>The daily totals (kept until deleted)</value></data>
+  <data name="The_raw_records_one_0b9fb18c" xml:space="preserve"><value>The raw records (one row per call; kept for the raw retention)</value></data>
+  <data name="The_token_analytics_of_427c9a3b" xml:space="preserve"><value>The token analytics of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.</value></data>
+  <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>The web UI</value></data>
+  <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>What to export.</value></data>
+  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range is 7d, 30d (default), 90d, 365d or all; or give from and to (yyyy-MM-dd, UTC days, both inclusive). Filters: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (API key id, OAuth client id or MCP client name), channel (ui, api, mcp, chat). Counts only: no query, passage or file name is stored.</value></data>
+  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range is 7d, 30d (default), 90d, 365d or all; or give from and to (yyyy-MM-dd, UTC days, both inclusive); projectId limits it to one project. Only your own calls are counted. Counts only: no query, passage or file name is stored.</value></data>
 </root>
