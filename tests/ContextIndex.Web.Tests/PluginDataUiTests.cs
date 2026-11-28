@@ -158,9 +158,9 @@ public sealed class PluginDataUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-ui-id='admin.plugins.data.quota-dialog']")));
         Assert.Contains("256.0 MB", One(cut, "[data-testid=plugin-data-quota-defaults]").TextContent, StringComparison.Ordinal);
 
-        await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-default] input").Change(false));
-        await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-mb] input").Change("8"));
-        await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-entries] input").Change("50"));
+        await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-default]").Change(false));
+        await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-mb]").Change("8"));
+        await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-entries]").Change("50"));
         await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-save]").Click());
         cut.WaitForAssertion(() => Assert.Contains("8.0 MB", All(cut, "[data-testid=plugin-data-usage]")[0].TextContent, StringComparison.Ordinal));
         var summary = (await Data.GetOverviewAsync(AccessScope.LocalAdministrator("test"), Ct)).Plugins.Single(p => p.PluginId == Memory);
@@ -169,7 +169,7 @@ public sealed class PluginDataUiTests : IAsyncDisposable
         Assert.Contains("maxEntries: 100000 → 50", changed.Details, StringComparison.Ordinal);
 
         await cut.InvokeAsync(() => One(cut, $"[data-ui-id='admin.plugins.data.plugin.quota'][data-ui-key='{Memory}']").Click());
-        await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-default] input").Change(true));
+        await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-default]").Change(true));
         await cut.InvokeAsync(() => One(cut, "[data-testid=plugin-data-quota-save]").Click());
         cut.WaitForAssertion(() => Assert.Equal(2, audit.Events.Count(e => e.Action == "plugin.data.quota-changed")));
         Assert.False((await Data.GetOverviewAsync(AccessScope.LocalAdministrator("test"), Ct)).Plugins.Single(p => p.PluginId == Memory).CustomQuota);
