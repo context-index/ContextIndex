@@ -3500,6 +3500,7 @@
   <data name="MonSharedMemory" xml:space="preserve"><value>Shared memory</value></data>
   <data name="MonPower" xml:space="preserve"><value>Power</value></data>
   <data name="MonGpuCounterHint" xml:space="preserve"><value>Temperature and power appear where the driver reports them: the temperature as in Task Manager, the power only with the vendor's driver library (NVIDIA: installed with the driver).</value></data>
+  <data name="MonGpuEnvironmentWsl2" xml:space="preserve"><value>WSL 2 (Windows Subsystem for Linux): these are the GPUs of Windows, reached through the Windows graphics driver (/dev/dxg).</value></data>
   <data name="MonSensorsHint" xml:space="preserve"><value>Sensors the operating system exposes without administrator rights, plus GPU temperatures.</value></data>
   <data name="MonHottestSensor" xml:space="preserve"><value>Hottest sensor</value></data>
   <data name="MonNoSensors" xml:space="preserve"><value>No temperature sensors</value></data>
