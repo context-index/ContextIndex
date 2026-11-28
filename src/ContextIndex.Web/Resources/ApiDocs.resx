@@ -6,6 +6,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="100_documents_e302b5aa" xml:space="preserve"><value>100 documents</value></data>
+  <data name="100_entries_1b3cde90" xml:space="preserve"><value>100 entries</value></data>
   <data name="100_groups_0fc98f2d" xml:space="preserve"><value>100 groups</value></data>
   <data name="100_lines_d2a7967d" xml:space="preserve"><value>100 lines</value></data>
   <data name="100_nodes_46439499" xml:space="preserve"><value>100 nodes</value></data>
@@ -19,6 +20,7 @@
   <data name="400_lines_43d24436" xml:space="preserve"><value>400 lines</value></data>
   <data name="4_bit_K_quant_7d9e5178" xml:space="preserve"><value>4-bit K-quant</value></data>
   <data name="500_documents_30c19d2d" xml:space="preserve"><value>500 documents</value></data>
+  <data name="500_entries_a48ab8f8" xml:space="preserve"><value>500 entries</value></data>
   <data name="50_children_3f8940aa" xml:space="preserve"><value>50 children</value></data>
   <data name="50_runs_bb4f911b" xml:space="preserve"><value>50 runs</value></data>
   <data name="8_bit_928f7dab" xml:space="preserve"><value>8-bit</value></data>
@@ -100,10 +102,12 @@
   <data name="Architecture_map_projects_modules_f7294cb6" xml:space="preserve"><value>Architecture map: projects, modules, services, endpoints, workers, entry points, databases.</value></data>
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Ask a question</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Ask a question (or regenerate=true: replace the last answer); the answer streams as server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
+  <data name="At_most_512_MB_729a3a7d" xml:space="preserve"><value>At most 512 MB and one million entries</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Audit events to return (newest first, 1-2000).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Authenticated, but the role, project permission, session or CSRF header is missing</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Automatic</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Automatic (default GPU)</value></data>
+  <data name="Back_to_the_defaults_9c7cb347" xml:space="preserve"><value>Back to the defaults</value></data>
   <data name="BGE_M3_e839b222" xml:space="preserve"><value>BGE-M3</value></data>
   <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>Back to a retired database</value></data>
   <data name="Back_to_the_administrator_921b6d6f" xml:space="preserve"><value>Back to the administrator's defaults.</value></data>
@@ -177,16 +181,32 @@
   <data name="Created_d70b9e24" xml:space="preserve"><value>Created</value></data>
   <data name="Cross_project_map_projects_5e19479a" xml:space="preserve"><value>Cross-project map: projects, their databases, project links and resolved cross-project relations.</value></data>
   <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Current host, process, container, GPU, disk, network and sensor resources.</value></data>
+  <data name="Deny_starting_processes_80ad7420" xml:space="preserve"><value>Deny starting processes</value></data>
   <data name="Document_id_of_an_26351ce0" xml:space="preserve"><value>Document id of an indexed JSON document (documentId in search results).</value></data>
+  <data name="Download_id_id_in_6487bf1b" xml:space="preserve"><value>Download id (id in GET /api/v1/admin/cloud/downloads).</value></data>
+  <data name="Entries_per_page_at_3801e490" xml:space="preserve"><value>Entries per page (at most 500).</value></data>
   <data name="Every_GPU_and_NPU_65e6a1f9" xml:space="preserve"><value>Every GPU and NPU of the host, of any vendor (kind, vendor, driver, utilization per engine, memory, temperature, power), with each device's average utilization over the window (1-900 s, default 60).</value></data>
   <data name="Files_a_run_skipped_61be68eb" xml:space="preserve"><value>Files a run skipped or indexed with a limit, by reason, with the maximum file size of each folder and the limit that would include a skipped file.</value></data>
   <data name="Files_the_project_s_0f04d49b" xml:space="preserve"><value>Files the project's latest finished run skipped or indexed with a limit (size, binary, generated, encoding, analyzer, embedding) and the maximum file size of each folder.</value></data>
+  <data name="Grant_a_network_host_982977aa" xml:space="preserve"><value>Grant a network host and a network endpoint at its address</value></data>
   <data name="JSON_Pointer_RFC_6901_1d4f2841" xml:space="preserve"><value>JSON Pointer (RFC 6901) of the value: /cases/12/result; ~1 is a slash and ~0 a tilde in a key. Empty for the whole document.</value></data>
   <data name="Maximum_size_of_a_9aad8d7d" xml:space="preserve"><value>Maximum size of a file this folder indexes, in KB (1 KB to 4 GB); 0 (the default): the project's limit, else the server default.
 Larger files are skipped and reported (never silently); binary files are excluded by their content, not by their size.</value></data>
+  <data name="Model_files_802ee412" xml:space="preserve"><value>Model files</value></data>
+  <data name="Models_d17d2d78" xml:space="preserve"><value>Models</value></data>
+  <data name="Name_of_a_credential_c9b577c0" xml:space="preserve"><value>Name of a credential the plugin declares (credential:&lt;name&gt; in GET /api/v1/admin/plugins/permissions/{pluginId}).</value></data>
   <data name="No_children_b981c215" xml:space="preserve"><value>No children</value></data>
+  <data name="Only_downloads_of_this_bef11dbc" xml:space="preserve"><value>Only downloads of this kind; omit for every kind.</value></data>
+  <data name="Only_entries_of_this_28514df8" xml:space="preserve"><value>Only entries of this collection.</value></data>
+  <data name="Only_entries_whose_key_604d8649" xml:space="preserve"><value>Only entries whose key starts with this text.</value></data>
+  <data name="Only_entries_with_this_37d05380" xml:space="preserve"><value>Only entries with this tag.</value></data>
+  <data name="Only_the_plugin_wide_c2d89722" xml:space="preserve"><value>Only the plugin-wide entries (not those of a project).</value></data>
+  <data name="Other_files_f456eff6" xml:space="preserve"><value>Other files</value></data>
+  <data name="Paging_cursor_next_of_63f97b93" xml:space="preserve"><value>Paging cursor: next of the previous page; omit for the first page.</value></data>
   <data name="Path_of_an_indexed_c76fd8bc" xml:space="preserve"><value>Path of an indexed JSON document: source/relative/path or relative/path within the project.</value></data>
+  <data name="Plugin_id_id_in_06e21dd9" xml:space="preserve"><value>Plugin id (id in the plugin manifest and the cloud store).</value></data>
   <data name="Pointers_of_the_value_da54ba15" xml:space="preserve"><value>Pointers of the value's first members or elements to list (default 50, at most 500).</value></data>
+  <data name="Prepared_index_bundles_853b3bf8" xml:space="preserve"><value>Prepared index bundles</value></data>
   <data name="Raise_the_limit_of_583d64e5" xml:space="preserve"><value>Raise the limit of the docs folder to 512 MB</value></data>
   <data name="Read_one_value_of_7b20b061" xml:space="preserve"><value>Read one value of an indexed JSON document by JSON Pointer (read-only).</value></data>
   <data name="Read_one_value_of_8813b5a7" xml:space="preserve"><value>Read one value of an indexed JSON document by project, path and JSON Pointer (read-only).</value></data>
@@ -244,6 +264,10 @@ Larger files are skipped and reported (never silently); binary files are exclude
   <data name="Install_with_confirmed_PostgreSQL_a8cdf16a" xml:space="preserve"><value>Install with confirmed PostgreSQL backups</value></data>
   <data name="Prepare_the_installation_of_00d111ba" xml:space="preserve"><value>Prepare the installation of a newer release: download and verify it when needed, extract it next to the installation and test-start it. The running version is not changed until the restart.</value></data>
   <data name="Restart_into_the_prepared_ef9d78cd" xml:space="preserve"><value>Restart into the prepared version: the server stops, switches the program folders and starts the new version, which rolls back by itself when it cannot start.</value></data>
+  <data name="Sent_report_id_id_08fff64d" xml:space="preserve"><value>Sent report id (id in GET /api/v1/admin/usage-statistics/sent).</value></data>
+  <data name="Store_an_API_token_bb58c55c" xml:space="preserve"><value>Store an API token</value></data>
+  <data name="The_plugin_package_ef6673ce" xml:space="preserve"><value>The plugin package</value></data>
+  <data name="The_plugin_package_of_73ffbb4b" xml:space="preserve"><value>The plugin package of exactly this ContextIndex version</value></data>
   <data name="Whether_this_instance_can_66186955" xml:space="preserve"><value>Whether this instance can install a release itself (or why not, with the remedy), the progress, the last installation and the manual upgrade commands.</value></data>
   <data name="E_mail_2550d962" xml:space="preserve"><value>E-mail</value></data>
   <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>Each SSE event carries a JSON ChatStreamEvent. The question is stored first; the answer is stored when the stream ends (also when the client disconnects or stops it: status stopped). uiLanguage (optional, two-letter code) is the language for short or ambiguous questions; a language the user asks for is kept for the conversation. With projectSearch the read-only project tools add project data ([D1], ...: projects in scope, statistics, entities, files, excerpts; tool events). With showReasoning, models that reason stream their thinking as reasoning events (never part of the answer). What the answer uses follows the conversation: general chat (always), projectSearch (project passages [P1], [P2], ...), webSearch (web results [W1], ... - only while an administrator enabled web search) and memory notes ([M1], [M2]). Citations are validated against what was given to the model; unknown ids are listed as invalidCitations. The final message carries attribution: the origin of every paragraph (project, web, memory, model, mixed) with projects and domains, and a summary. Without projectSearch, a question about the user's own projects is not given to the model: the stream ends with a consent-required event (an access request listing the readable projects and what would be read) and done; after POST .../messages/{messageId}/consent, consentMessageId answers it. Errors before the stream starts are problem responses (404 unknown conversation, 409 disabled chat / unavailable model / a generation already running, 400 invalid question).</value></data>

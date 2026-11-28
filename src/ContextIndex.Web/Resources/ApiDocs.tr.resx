@@ -5,6 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="100_documents_e302b5aa" xml:space="preserve"><value>100 belge</value></data>
+  <data name="100_entries_1b3cde90" xml:space="preserve"><value>100 kayıt</value></data>
   <data name="100_groups_0fc98f2d" xml:space="preserve"><value>100 grup</value></data>
   <data name="100_lines_d2a7967d" xml:space="preserve"><value>100 satır</value></data>
   <data name="100_nodes_46439499" xml:space="preserve"><value>100 düğüm</value></data>
@@ -15,6 +16,7 @@
   <data name="400_lines_43d24436" xml:space="preserve"><value>400 satır</value></data>
   <data name="4_bit_K_quant_7d9e5178" xml:space="preserve"><value>4 bit K-quant</value></data>
   <data name="500_documents_30c19d2d" xml:space="preserve"><value>500 belge</value></data>
+  <data name="500_entries_a48ab8f8" xml:space="preserve"><value>500 kayıt</value></data>
   <data name="50_runs_bb4f911b" xml:space="preserve"><value>50 çalışma</value></data>
   <data name="8_bit_928f7dab" xml:space="preserve"><value>8 bit</value></data>
   <data name="API_key_16f0ee47" xml:space="preserve"><value>API anahtarı</value></data>
@@ -94,10 +96,12 @@
   <data name="Architecture_map_projects_modules_f7294cb6" xml:space="preserve"><value>Mimari haritası: projeler, modüller, hizmetler, uç noktalar, arka plan hizmetleri, giriş noktaları, veritabanları.</value></data>
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Soru sor</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Bir soru sor (veya regenerate=true: son yanıtı değiştir); yanıt server-sent events olarak akış hâlinde gelir (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
+  <data name="At_most_512_MB_729a3a7d" xml:space="preserve"><value>En fazla 512 MB ve bir milyon kayıt</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Döndürülecek denetim olayları (en yenisi önce, 1-2000).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Kimlik doğrulandı, ancak rol, proje izni, oturum veya CSRF başlığı eksik</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Otomatik</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Otomatik (varsayılan GPU)</value></data>
+  <data name="Back_to_the_defaults_9c7cb347" xml:space="preserve"><value>Varsayılanlara dön</value></data>
   <data name="BGE_M3_e839b222" xml:space="preserve"><value>BGE-M3</value></data>
   <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>Kullanımdan kaldırılmış bir veritabanına geri dön</value></data>
   <data name="Back_to_the_administrator_921b6d6f" xml:space="preserve"><value>Yöneticinin varsayılanlarına geri dön.</value></data>
@@ -170,7 +174,23 @@
   <data name="Created_d70b9e24" xml:space="preserve"><value>Oluşturuldu</value></data>
   <data name="Cross_project_map_projects_5e19479a" xml:space="preserve"><value>Projeler arası harita: projeler, veritabanları, proje bağlantıları ve çözümlenmiş projeler arası ilişkiler.</value></data>
   <data name="Current_host_process_container_2709ff07" xml:space="preserve"><value>Ana bilgisayar, işlem, kapsayıcı, GPU, disk, ağ ve sensör kaynaklarının güncel durumu.</value></data>
+  <data name="Deny_starting_processes_80ad7420" xml:space="preserve"><value>İşlem başlatmayı reddet</value></data>
+  <data name="Download_id_id_in_6487bf1b" xml:space="preserve"><value>İndirme kimliği (GET /api/v1/admin/cloud/downloads içindeki id).</value></data>
+  <data name="Entries_per_page_at_3801e490" xml:space="preserve"><value>Sayfa başına kayıt (en fazla 500).</value></data>
   <data name="Every_GPU_and_NPU_65e6a1f9" xml:space="preserve"><value>Ana bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun (tür, üretici, sürücü, motor başına kullanım, bellek, sıcaklık, güç), her aygıtın pencere boyunca ortalama kullanımıyla (1-900 sn, varsayılan 60).</value></data>
+  <data name="Grant_a_network_host_982977aa" xml:space="preserve"><value>Bir ağ ana bilgisayarına ve adresindeki bir ağ uç noktasına izin ver</value></data>
+  <data name="Model_files_802ee412" xml:space="preserve"><value>Model dosyaları</value></data>
+  <data name="Models_d17d2d78" xml:space="preserve"><value>Modeller</value></data>
+  <data name="Name_of_a_credential_c9b577c0" xml:space="preserve"><value>Eklentinin bildirdiği bir kimlik bilgisinin adı (GET /api/v1/admin/plugins/permissions/{pluginId} içindeki credential:&lt;name&gt;).</value></data>
+  <data name="Only_downloads_of_this_bef11dbc" xml:space="preserve"><value>Yalnızca bu türdeki indirmeler; tüm türler için boş bırakın.</value></data>
+  <data name="Only_entries_of_this_28514df8" xml:space="preserve"><value>Yalnızca bu koleksiyonun kayıtları.</value></data>
+  <data name="Only_entries_whose_key_604d8649" xml:space="preserve"><value>Yalnızca anahtarı bu metinle başlayan kayıtlar.</value></data>
+  <data name="Only_entries_with_this_37d05380" xml:space="preserve"><value>Yalnızca bu etikete sahip kayıtlar.</value></data>
+  <data name="Only_the_plugin_wide_c2d89722" xml:space="preserve"><value>Yalnızca eklentinin tamamına ait kayıtlar (bir projeninkiler değil).</value></data>
+  <data name="Other_files_f456eff6" xml:space="preserve"><value>Diğer dosyalar</value></data>
+  <data name="Paging_cursor_next_of_63f97b93" xml:space="preserve"><value>Sayfalama imleci: önceki sayfanın next değeri; ilk sayfa için boş bırakın.</value></data>
+  <data name="Plugin_id_id_in_06e21dd9" xml:space="preserve"><value>Eklenti kimliği (eklenti manifestindeki ve bulut mağazasındaki id).</value></data>
+  <data name="Prepared_index_bundles_853b3bf8" xml:space="preserve"><value>Hazır dizin paketleri</value></data>
   <data name="Seconds_of_in_memory_567ce5d7" xml:space="preserve"><value>Her aygıtın ortalama kullanımının kapsadığı, bellekteki örneklerin saniyesi (1-900).</value></data>
   <data name="Data_access_0ea0a945" xml:space="preserve"><value>Veri erişimi</value></data>
   <data name="Database_change_420dc166" xml:space="preserve"><value>Veritabanı değişikliği</value></data>
@@ -225,6 +245,10 @@
   <data name="Install_with_confirmed_PostgreSQL_a8cdf16a" xml:space="preserve"><value>Onaylanmış PostgreSQL yedekleriyle kur</value></data>
   <data name="Prepare_the_installation_of_00d111ba" xml:space="preserve"><value>Daha yeni bir sürümün kurulumunu hazırla: gerektiğinde indir ve doğrula, kurulumun yanına çıkar ve deneme amaçlı başlat. Çalışan sürüm yeniden başlatmaya kadar değiştirilmez.</value></data>
   <data name="Restart_into_the_prepared_ef9d78cd" xml:space="preserve"><value>Hazırlanan sürümle yeniden başlat: sunucu durur, program klasörlerini değiştirir ve yeni sürümü başlatır; yeni sürüm başlayamazsa kendiliğinden geri alınır.</value></data>
+  <data name="Sent_report_id_id_08fff64d" xml:space="preserve"><value>Gönderilen raporun kimliği (GET /api/v1/admin/usage-statistics/sent içindeki id).</value></data>
+  <data name="Store_an_API_token_bb58c55c" xml:space="preserve"><value>Bir API belirteci kaydet</value></data>
+  <data name="The_plugin_package_ef6673ce" xml:space="preserve"><value>Eklenti paketi</value></data>
+  <data name="The_plugin_package_of_73ffbb4b" xml:space="preserve"><value>Tam olarak bu ContextIndex sürümüne ait eklenti paketi</value></data>
   <data name="Whether_this_instance_can_66186955" xml:space="preserve"><value>Bu örneğin bir sürümü kendisi kurup kuramayacağı (kuramıyorsa nedeni ve çözümüyle), ilerleme, son kurulum ve manuel yükseltme komutları.</value></data>
   <data name="E_mail_2550d962" xml:space="preserve"><value>E-posta</value></data>
   <data name="Each_SSE_event_carries_f011c029" xml:space="preserve"><value>Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt akış bittiğinde kaydedilir (istemci bağlantıyı kestiğinde veya akışı durdurduğunda da: status stopped). uiLanguage (isteğe bağlı, iki harfli kod) kısa veya belirsiz sorular için kullanılan dildir; kullanıcının istediği bir dil konuşma boyunca korunur. projectSearch ile salt okunur proje araçları proje verisi ekler ([D1], ...: kapsamdaki projeler, istatistikler, varlıklar, dosyalar, alıntılar; tool olayları). showReasoning ile akıl yürüten modeller düşünme sürecini reasoning olayları olarak akıtır (bu süreç asla yanıtın parçası değildir). Yanıtın neleri kullandığı konuşmaya bağlıdır: genel sohbet (her zaman), projectSearch (proje pasajları [P1], [P2], ...), webSearch (web sonuçları [W1], ... - yalnızca bir yönetici web aramasını etkinleştirdiyse) ve hafıza notları ([M1], [M2]). Atıflar, modele verilen içeriğe göre doğrulanır; bilinmeyen kimlikler invalidCitations olarak listelenir. Son mesaj attribution bilgisini taşır: her paragrafın kaynağı (project, web, memory, model, mixed), ilgili projeler ve alan adlarıyla birlikte, ayrıca bir özet. projectSearch olmadan, kullanıcının kendi projeleri hakkındaki bir soru modele verilmez: akış bir consent-required olayı (okunabilir projeleri ve nelerin okunacağını listeleyen bir erişim isteği) ve done ile biter; POST .../messages/{messageId}/consent çağrısından sonra consentMessageId bu isteği yanıtlar. Akış başlamadan önceki hatalar problem yanıtlarıdır (404 bilinmeyen konuşma, 409 devre dışı sohbet / kullanılamayan model / zaten devam eden bir üretim, 400 geçersiz soru).</value></data>

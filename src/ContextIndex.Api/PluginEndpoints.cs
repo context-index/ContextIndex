@@ -123,7 +123,8 @@ public static class PluginEndpoints
                 await credentials.RemoveAsync(await http.GetAccessScopeAsync(), pluginId, name, http.RequestAborted);
                 return Results.NoContent();
             })
-            .Audited("plugin.credential.removed").WithSummary("Remove a stored plugin credential.");
+            .Audited("plugin.credential.removed").WithSummary("Remove a stored plugin credential.")
+            .Produces(StatusCodes.Status204NoContent);
 
         var pluginOptions = app.ServiceProvider.GetRequiredService<Infrastructure.Configuration.PluginOptions>();
         var maxPackageBytes = Math.Clamp(pluginOptions.MaxPackageSizeMegabytes, 1, 512) * 1024L * 1024;

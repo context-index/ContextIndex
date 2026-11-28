@@ -151,6 +151,21 @@ public static class ApiRequestExamples
             new("signed", "Only signed packages (recommended)", new PluginPackagePolicyRequest(false)),
             new("unverified", "Also unsigned packages", new PluginPackagePolicyRequest(true)),
         ],
+        [typeof(DecidePluginPermissionsRequest)] =
+        [
+            new("grant", "Grant a network host and a network endpoint at its address", new DecidePluginPermissionsRequest(
+            [
+                new PluginPermissionDecision("network:api.github.com", true),
+                new PluginPermissionDecision("network:@qdrant", true, "http://qdrant.internal:6333"),
+            ])),
+            new("deny", "Deny starting processes", new DecidePluginPermissionsRequest([new PluginPermissionDecision("capability:process.start", false)])),
+        ],
+        [typeof(SetPluginCredentialRequest)] = [new("token", "Store an API token", new SetPluginCredentialRequest("ghp_0123456789abcdefghijklmnopqrstuvwxyz"))],
+        [typeof(ContextIndex.Infrastructure.Plugins.Data.PluginDataQuotaRequest)] =
+        [
+            new("limit", "At most 512 MB and one million entries", new ContextIndex.Infrastructure.Plugins.Data.PluginDataQuotaRequest(512, 1_000_000)),
+            new("defaults", "Back to the defaults", new ContextIndex.Infrastructure.Plugins.Data.PluginDataQuotaRequest(null, null)),
+        ],
         [typeof(DatabaseConnectorRequest)] =
         [
             new("tls", "PostgreSQL with TLS and a separate runtime role", new DatabaseConnectorRequest

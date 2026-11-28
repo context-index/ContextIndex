@@ -157,7 +157,7 @@ PostgreSQL، ونطاق التضمين الاختياري للمستودعات �
 <span class="ci-ui">المشروع</span> ثم <span class="ci-ui">مُعيد ترتيب هذا المشروع</span>، أو <span class="ci-ui" data-quote="partial">مثل جميع
 المشاريع</span> ليتبع الاختيار أعلاه. <span class="ci-ui">يمكن أن يستخدم المشروع مُعيد ترتيب آخر. لا يُعاد ترتيب البحث في عدة مشاريع إلا إذا
 استخدمت جميعها مُعيد الترتيب نفسه.</span> وتُجرى الاختيارات نفسها من **الإدارة ← المكوّنات الإضافية ← نقاط التوسعة**، أو باستخدام
-`PUT /api/v1/admin/extension-points/search-reranker/selection` أو `contextindex extensions select search-reranker <key>
+`PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) أو `contextindex extensions select search-reranker <key>
 [--project <id>]`. وللاطلاع على شكل البحث المعاد ترتيبه: [إعادة الترتيب](../user-guide/search#reranking)؛ ولمطوّري المكوّنات الإضافية:
 [مُعيد ترتيب البحث](../developer-guide/plugin-sdk.md#search-reranker).
 
