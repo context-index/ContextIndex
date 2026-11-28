@@ -26,8 +26,19 @@ public sealed record DocsVariant(string Language, string Theme)
 
     private static IReadOnlyList<string> languages = Languages;
 
-    /// <summary>The variants of this run: every language (or the <c>--langs</c> of the run) in the light theme (unless <c>--themes</c> leaves it out).</summary>
-    public static IReadOnlyList<DocsVariant> All => Of(languages, Themes);
+    private static bool everyCaptureThemed;
+
+    /// <summary>
+    /// The variants of this run: every language (or the <c>--langs</c> of the run) in the light theme (unless <c>--themes</c> leaves it out);
+    /// after <see cref="ThemeEveryCapture"/> in the light and the dark theme.
+    /// </summary>
+    public static IReadOnlyList<DocsVariant> All => Of(languages, everyCaptureThemed ? KnownThemes : Themes);
+
+    /// <summary>
+    /// Every capture of the run also in the Dark Mode plugin's theme (<c>CONTEXTINDEX_DOCS_EVERY_THEME=1</c>, for the product videos, which
+    /// show the app in the dark theme); with <c>--themes dark</c> only in that theme. Not for the documentation images, which are light.
+    /// </summary>
+    public static void ThemeEveryCapture() => everyCaptureThemed = true;
 
     /// <summary>The variants of the Dark Mode plugin's screenshots: every language of the run in the light and the dark theme (or <c>--themes</c>).</summary>
     public static IReadOnlyList<DocsVariant> PluginThemed => Of(languages, KnownThemes);

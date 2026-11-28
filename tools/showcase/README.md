@@ -107,6 +107,11 @@ step's areas can be limited with `CONTEXTINDEX_DOCS_AREAS` (`user guide`, `monit
 `mail`, `offline`, `cloud`), its variants with
 `CONTEXTINDEX_DOCS_VARIANTS` (`en.light`, …); the other captures are kept.
 
+**Dark captures for the product videos** (`CONTEXTINDEX_DOCS_EVERY_THEME=1`): every capture of the run is also taken in the Dark Mode
+plugin's theme (with `--themes dark` only in it), with the plugin's stand-in offered to every host of the run. The documentation images
+stay light; the raw dark captures (`<work>/docs-captures/<name>.<lang>.dark.png`) feed the videos (for example
+`tools/media/remotion/scripts/intro-tour/prepare-assets.py`). Use a work folder and a `--site` of their own: do not publish them.
+
 **Adding a screenshot:** add `shots.PageAsync` or `shots.DetailAsync` with the name `<area>/<shot>` and its `Regions` to the step's
 capture code (`Docs/DocsScenario.cs`, `Docs/DocsPartC*.cs` or `Docs/DocsWorkspace.cs`); run that step with `--only <area>/<shot>`;
 use it in the page with `<Screenshot name="<area>/<shot>" marks={[{n: 1, region: '…'}, …]} />` followed by a numbered list in the same
