@@ -18,15 +18,12 @@ namespace ContextIndex.Infrastructure.Plugins.Data;
 /// <summary>
 /// The plugin data store of the host (plugin API 1.6): the operations behind <see cref="IPluginDataStore"/> (one plugin, optionally acting for a
 /// user) and the administration of every plugin's data (usage, quota, export, delete). Writes are refused while the plugin's licence is not
-/// usable; reads and exports never depend on the licence. Every write and delete is audited (who, what, old → new; values larger than
-/// <see cref="InlineAuditBytes"/> and binary values as size and SHA-256).
+/// usable; reads and exports never depend on the licence. Every write and delete is audited (who, what, old → new) with the value's size and
+/// SHA-256 instead of its content: a plugin's data never reaches the audit log.
 /// </summary>
 public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime runtime, ContextIndexOptions options, FeatureUsageCounters? counters = null,
     TimeProvider? time = null)
 {
-    /// <summary>JSON values up to this size are written into the audit entry (secret-like names masked); larger ones as size and hash.</summary>
-    public const int InlineAuditBytes = 256;
-
     /// <summary>The most entries a page of the administration listing returns.</summary>
     public const int MaxListLimit = 500;
 
@@ -64,7 +61,9 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         var row = await Find(db, pluginId, key).AsNoTracking().FirstOrDefaultAsync(cancellationToken);
         if (row is null) return null;
         var ttl = await CollectionTtlAsync(db, pluginId, cancellationToken);
-        return IsExpired(row, ttl, clock.GetUtcNow()) ? null : ToEntry(row, ttl, true);
+        if (IsExpired(row, ttl, clock.GetUtcNow())) return null;
+        Count("plugin-data.read");
+        return ToEntry(row, ttl, true);
     }
 
     internal async Task<PluginDataEntry> PutAsync(string pluginId, PluginDataUser? user, bool requireManage, PluginDataWrite write, CancellationToken cancellationToken)
@@ -221,6 +220,7 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         }
         var page = await PageAsync(db, rows, pluginId, query.Collection, query.KeyPrefix, query.Tag, query.Limit, query.After, cancellationToken);
         var ttl = await CollectionTtlAsync(db, pluginId, cancellationToken);
+        Count("plugin-data.queried");
         return new PluginDataPage(page.Rows.Select(r => ToEntry(r, ttl, query.IncludeValues)).ToList(), page.Next);
     }
 
@@ -758,37 +758,26 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         ExpiresAt = row.ExpiresAt, TimeToLiveSeconds = row.TimeToLiveSeconds, CreatedBy = row.CreatedBy, UpdatedBy = row.UpdatedBy,
     };
 
-    /// <summary>The audit details of a write or delete: the address, the version and the value old → new (small JSON values as JSON, else size and hash).</summary>
+    /// <summary>
+    /// The audit details of a write or delete: the address, the version and the value old → new as kind, size and SHA-256 (never the content:
+    /// a plugin's data may hold anything, and the audit log is read by every administrator), the tags old → new and the expiry.
+    /// </summary>
     internal static string Describe(string pluginId, PluginDataKey key, PluginDataRecord? before, PluginDataRecord? after)
     {
         var parts = new List<string>
         {
             $"plugin: {pluginId}", $"project: {key.ProjectId ?? "(plugin-wide)"}", $"collection: {key.Collection}", $"key: {key.Key}",
             $"version: {before?.Version.ToString(CultureInfo.InvariantCulture) ?? "(none)"} → {after?.Version.ToString(CultureInfo.InvariantCulture) ?? "(deleted)"}",
+            $"value: {Summary(before, after is null)} → {Summary(after, false)}",
         };
-        if (before is not null && after is not null && before.Kind == PluginDataKinds.Json && after.Kind == PluginDataKinds.Json
-            && before.Size <= InlineAuditBytes && after.Size <= InlineAuditBytes)
-        {
-            parts.Add("value: " + (AuditChanges.DescribeJson(Encoding.UTF8.GetString(before.Value), Encoding.UTF8.GetString(after.Value)) ?? "unchanged"));
-        }
-        else parts.Add($"value: {Summary(before, after is null)} → {Summary(after, false)}");
         if (AuditChanges.Change("tags", SplitTags(before?.Tags ?? "").ToList(), SplitTags(after?.Tags ?? "").ToList()) is { } tags) parts.Add(tags);
         if (after?.ExpiresAt is { } expires) parts.Add($"expires: {expires.ToUniversalTime():yyyy-MM-dd HH:mm:ss}Z");
         return string.Join("; ", parts);
     }
 
-    private static string Summary(PluginDataRecord? row, bool deleted)
-    {
-        if (row is null) return deleted ? "(deleted)" : "(none)";
-        if (row.Kind == PluginDataKinds.Json && row.Size <= InlineAuditBytes)
-        {
-            var text = Encoding.UTF8.GetString(row.Value);
-            // Secret-like members are masked by name (the same rule as every other audit entry).
-            return AuditChanges.DescribeJson(null, text) is { } values && values.Contains(AuditChanges.Masked, StringComparison.Ordinal)
-                ? $"json {FileSizeLimits.FormatBytes(row.Size)}, sha256 {row.Sha256[..12]} (masked)" : text;
-        }
-        return $"{row.Kind} {FileSizeLimits.FormatBytes(row.Size)}, sha256 {row.Sha256[..12]}";
-    }
+    /// <summary>"json 12 B, sha256 &lt;64 hex digits&gt;": what the audit records of a value.</summary>
+    private static string Summary(PluginDataRecord? row, bool deleted) =>
+        row is null ? deleted ? "(deleted)" : "(none)" : $"{row.Kind} {FileSizeLimits.FormatBytes(row.Size)}, sha256 {row.Sha256}";
 
     private static string? Seconds(long? seconds) => seconds is { } s ? TimeSpan.FromSeconds(s).ToString("c", CultureInfo.InvariantCulture) : null;
 
