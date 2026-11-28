@@ -91,12 +91,24 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         Assert.Contains("Install it from the plugin catalog (free).", dialog.TextContent, StringComparison.Ordinal);
         // No prices, and nothing of the paid store.
         Assert.DoesNotMatch(@"\d+([.,]\d+)?\s*(USD|CHF|\$)", dialog.TextContent);
+        // The footer: two real buttons of the same size (one height, one line): a secondary Cancel and the primary button with its icon inline.
         var open = One(cut, "[data-testid=dark-mode-dialog-open]");
-        Assert.Equal("/admin/plugins/store?plugin=contextindex.dark-mode#plugin-catalog", open.GetAttribute("href"));
-        Assert.Equal(DarkModePluginDialog.CatalogLink, open.GetAttribute("href"));
+        var cancel = One(cut, "[data-testid=dark-mode-dialog-cancel]");
+        Assert.Equal(["BUTTON", "BUTTON"], new[] { cancel.TagName, open.TagName });
+        Assert.Contains("ci-btn-secondary", cancel.ClassList);
+        Assert.Contains("ci-btn-primary", open.ClassList);
+        Assert.All(new[] { cancel, open }, b => Assert.Contains("ci-btn-md", b.ClassList));
+        Assert.Equal(["svg", "span"], open.Children.Select(c => c.LocalName));
+        Assert.Same(open.ParentElement, cancel.ParentElement);
+        Assert.Contains("ci-dialog-foot", open.ParentElement!.ClassList);
+        Assert.Equal("/admin/plugins/store?plugin=contextindex.dark-mode", DarkModePluginDialog.CatalogLink);
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.shown"));
         open.Click();
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.install-clicked"));
+        // The dialog closes first, then the plugin store opens on the plugin's detail view (not counted as dismissed).
+        cut.WaitForAssertion(() => Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-text]")), TestHost.Wait);
+        Assert.EndsWith(DarkModePluginDialog.CatalogLink, context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
+        Assert.Equal(0, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.dismissed"));
         // No theme was applied: the dark entry only explains where the dark theme comes from.
         Assert.DoesNotContain(context.JSInterop.Invocations, i => i.Identifier == "ci.theme.setPlugin");
     }
