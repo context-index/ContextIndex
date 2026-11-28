@@ -181,7 +181,7 @@ The response (shortened):
   `collapseDuplicates`.
 - While a search reranker plugin is selected for the projects, `reranking` says whether it re-ordered the leading results (`status`
   `applied`, `fallback` or `skipped`, with `reranker`, `name`, `candidates`, `durationMs` and `reason`); reranked results carry
-  `reranked` and `rerankScore`. See [Reranking](../user-guide/search#reranking).
+  `reranked` and `rerankScore`. See [Reranking](./user-guide/search#reranking).
 
 ### Read a document {#example-document}
 

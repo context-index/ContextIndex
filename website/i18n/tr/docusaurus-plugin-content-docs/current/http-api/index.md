@@ -180,7 +180,7 @@ Yanıt (kısaltılmış):
   `collapseDuplicates`.
 - Projeler için bir arama yeniden sıralayıcısı seçiliyken `reranking`, öndeki sonuçları yeniden sıralayıp sıralamadığını belirtir (`status`
   `applied`, `fallback` veya `skipped`; `reranker`, `name`, `candidates`, `durationMs` ve `reason` ile); yeniden sıralanan sonuçlar
-  `reranked` ve `rerankScore` taşır. Bkz. [Yeniden sıralama](../user-guide/search#reranking).
+  `reranked` ve `rerankScore` taşır. Bkz. [Yeniden sıralama](./user-guide/search#reranking).
 
 ### Bir belgeyi okuma {#example-document}
 
