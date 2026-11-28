@@ -1353,6 +1353,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `reasoning` | قيمة منطقية | لا |  |
 | `reasoningSwitch` | قيمة منطقية | لا |  |
 | `tools` | قيمة منطقية | لا |  |
+| `vision` | قيمة منطقية، يقبل null | لا |  |
 | `reasoningTemperature` | عدد (double)، يقبل null | لا |  |
 | `reasoningTopP` | عدد (double)، يقبل null | لا |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | لا |  |
@@ -1729,6 +1730,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `lastModified` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `languages` | مصفوفة من السلاسل النصية | لا |  |
 | `baseModel` | سلسلة نصية، يقبل null | لا |  |
+| `vision` | قيمة منطقية، يقبل null | لا |  |
+| `visionSource` | سلسلة نصية، يقبل null | لا |  |
+| `hasProjector` | قيمة منطقية | لا |  |
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
@@ -1749,6 +1753,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `baseModel` | سلسلة نصية، يقبل null | لا |  |
 | `chat` | قيمة منطقية | لا |  |
 | `permissive` | قيمة منطقية | لا |  |
+| `vision` | قيمة منطقية، يقبل null | لا |  |
+| `visionSource` | سلسلة نصية، يقبل null | لا |  |
+| `hasProjector` | قيمة منطقية | لا |  |
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
@@ -1779,6 +1786,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `licenseAcceptedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `installedAt` | سلسلة نصية (date-time) | لا |  |
 | `quantization` | سلسلة نصية، يقبل null | لا |  |
+| `projectorFileName` | سلسلة نصية، يقبل null | لا |  |
+| `vision` | قيمة منطقية، يقبل null | لا |  |
+| `visionSource` | سلسلة نصية، يقبل null | لا |  |
 | `ref` | سلسلة نصية | لا |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}

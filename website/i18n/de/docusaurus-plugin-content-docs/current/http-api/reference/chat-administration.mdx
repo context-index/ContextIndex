@@ -1353,6 +1353,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `reasoning` | boolesch | nein |  |
 | `reasoningSwitch` | boolesch | nein |  |
 | `tools` | boolesch | nein |  |
+| `vision` | boolesch, null zulässig | nein |  |
 | `reasoningTemperature` | Zahl (double), null zulässig | nein |  |
 | `reasoningTopP` | Zahl (double), null zulässig | nein |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | nein |  |
@@ -1729,6 +1730,9 @@ Typ: einer der Werte `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `lastModified` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `languages` | Array von Zeichenfolgen | nein |  |
 | `baseModel` | Zeichenfolge, null zulässig | nein |  |
+| `vision` | boolesch, null zulässig | nein |  |
+| `visionSource` | Zeichenfolge, null zulässig | nein |  |
+| `hasProjector` | boolesch | nein |  |
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
@@ -1749,6 +1753,9 @@ Typ: einer der Werte `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `baseModel` | Zeichenfolge, null zulässig | nein |  |
 | `chat` | boolesch | nein |  |
 | `permissive` | boolesch | nein |  |
+| `vision` | boolesch, null zulässig | nein |  |
+| `visionSource` | Zeichenfolge, null zulässig | nein |  |
+| `hasProjector` | boolesch | nein |  |
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
@@ -1779,6 +1786,9 @@ Typ: einer der Werte `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `licenseAcceptedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `installedAt` | Zeichenfolge (date-time) | nein |  |
 | `quantization` | Zeichenfolge, null zulässig | nein |  |
+| `projectorFileName` | Zeichenfolge, null zulässig | nein |  |
+| `vision` | boolesch, null zulässig | nein |  |
+| `visionSource` | Zeichenfolge, null zulässig | nein |  |
 | `ref` | Zeichenfolge | nein |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}

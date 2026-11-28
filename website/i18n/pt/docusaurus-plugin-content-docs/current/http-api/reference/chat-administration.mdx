@@ -1353,6 +1353,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `reasoning` | booleano | não |  |
 | `reasoningSwitch` | booleano | não |  |
 | `tools` | booleano | não |  |
+| `vision` | booleano, anulável | não |  |
 | `reasoningTemperature` | número (double), anulável | não |  |
 | `reasoningTopP` | número (double), anulável | não |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | não |  |
@@ -1729,6 +1730,9 @@ Tipo: um dos valores `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `lastModified` | cadeia de caracteres (date-time), anulável | não |  |
 | `languages` | array de cadeias de caracteres | não |  |
 | `baseModel` | cadeia de caracteres, anulável | não |  |
+| `vision` | booleano, anulável | não |  |
+| `visionSource` | cadeia de caracteres, anulável | não |  |
+| `hasProjector` | booleano | não |  |
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
@@ -1749,6 +1753,9 @@ Tipo: um dos valores `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `baseModel` | cadeia de caracteres, anulável | não |  |
 | `chat` | booleano | não |  |
 | `permissive` | booleano | não |  |
+| `vision` | booleano, anulável | não |  |
+| `visionSource` | cadeia de caracteres, anulável | não |  |
+| `hasProjector` | booleano | não |  |
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
@@ -1779,6 +1786,9 @@ Tipo: um dos valores `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `licenseAcceptedAt` | cadeia de caracteres (date-time), anulável | não |  |
 | `installedAt` | cadeia de caracteres (date-time) | não |  |
 | `quantization` | cadeia de caracteres, anulável | não |  |
+| `projectorFileName` | cadeia de caracteres, anulável | não |  |
+| `vision` | booleano, anulável | não |  |
+| `visionSource` | cadeia de caracteres, anulável | não |  |
 | `ref` | cadeia de caracteres | não |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}

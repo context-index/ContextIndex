@@ -1353,6 +1353,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `reasoning` | λογική τιμή | όχι |  |
 | `reasoningSwitch` | λογική τιμή | όχι |  |
 | `tools` | λογική τιμή | όχι |  |
+| `vision` | λογική τιμή, με δυνατότητα null | όχι |  |
 | `reasoningTemperature` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `reasoningTopP` | αριθμός (double), με δυνατότητα null | όχι |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | όχι |  |
@@ -1729,6 +1730,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `lastModified` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `languages` | πίνακας συμβολοσειρών | όχι |  |
 | `baseModel` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `vision` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `visionSource` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `hasProjector` | λογική τιμή | όχι |  |
 
 ### `HfRepositoryHit` {#schema-hfrepositoryhit}
 
@@ -1749,6 +1753,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `baseModel` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `chat` | λογική τιμή | όχι |  |
 | `permissive` | λογική τιμή | όχι |  |
+| `vision` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `visionSource` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `hasProjector` | λογική τιμή | όχι |  |
 
 ### `HfSearchResult` {#schema-hfsearchresult}
 
@@ -1779,6 +1786,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `licenseAcceptedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `installedAt` | συμβολοσειρά (date-time) | όχι |  |
 | `quantization` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `projectorFileName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `vision` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `visionSource` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `ref` | συμβολοσειρά | όχι |  |
 
 ### `LoadModelRequest` {#schema-loadmodelrequest}
