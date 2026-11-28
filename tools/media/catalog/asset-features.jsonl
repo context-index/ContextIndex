@@ -8786,9 +8786,11 @@
 {"asset": "screenshot:search/empty", "feature": "search.results.mode-used", "relation": "shows", "origin": "auto", "rule": "string ModeUsed"}
 {"asset": "screenshot:search/empty", "feature": "search.results.pagination", "relation": "shows", "origin": "auto", "rule": "string SearchResultPages"}
 {"asset": "screenshot:search/empty", "feature": "search.results.partial", "relation": "shows", "origin": "auto", "rule": "string PartialResultsTitle"}
+{"asset": "screenshot:search/empty", "feature": "search.results.reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/empty", "feature": "search.results.summary", "relation": "shows", "origin": "auto", "rule": "string ResultsSummary"}
 {"asset": "screenshot:search/empty", "feature": "search.results.type-tabs", "relation": "shows", "origin": "auto", "rule": "string ResultTypes"}
 {"asset": "screenshot:search/filters", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "string DegradedModeTitle"}
+{"asset": "screenshot:search/filters", "feature": "search.results.reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/page", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "string DegradedModeTitle"}
 {"asset": "screenshot:search/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8854,8 +8856,10 @@
 {"asset": "screenshot:search/page", "feature": "search.results.mode-used", "relation": "shows", "origin": "auto", "rule": "string ModeUsed"}
 {"asset": "screenshot:search/page", "feature": "search.results.pagination", "relation": "shows", "origin": "auto", "rule": "string SearchResultPages"}
 {"asset": "screenshot:search/page", "feature": "search.results.partial", "relation": "shows", "origin": "auto", "rule": "string PartialResultsTitle"}
+{"asset": "screenshot:search/page", "feature": "search.results.reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/page", "feature": "search.results.summary", "relation": "shows", "origin": "auto", "rule": "string ResultsSummary"}
 {"asset": "screenshot:search/page", "feature": "search.results.type-tabs", "relation": "shows", "origin": "auto", "rule": "string ResultTypes"}
+{"asset": "screenshot:search/reranked", "feature": "search.results.reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8946,6 +8950,15 @@
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking.project-override", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking.project-override.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking.project-override.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/file-types", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/file-types", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
@@ -9037,6 +9050,15 @@
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking.project-override", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking.project-override.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking.project-override.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/graph", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/graph", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
@@ -9128,6 +9150,15 @@
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking.project-override", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking.project-override.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking.project-override.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/indexing", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/indexing", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
@@ -9220,6 +9251,15 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.project-override", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.project-override.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.project-override.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9319,6 +9359,15 @@
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.project-override", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.project-override.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.project-override.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/privacy", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/privacy", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
@@ -9410,7 +9459,26 @@
 {"asset": "screenshot:settings/search", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking.project-override", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking.project-override.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking.project-override.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/search", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking.project-override", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking.project-override.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking.project-override.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/search-reranking", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.apply-hint", "relation": "shows", "origin": "auto", "rule": "string SettingsApplyHint"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9501,6 +9569,15 @@
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking.explanation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking.no-plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking.project-override", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking.project-override.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking.project-override.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking.reranker", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking.time-limit", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/validation", "feature": "admin.settings.search-reranking.top-k", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/validation", "feature": "admin.settings.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:settings/validation-summary", "feature": "admin.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/settings"}
 {"asset": "screenshot:setup/administrator", "feature": "account.setup", "relation": "shows", "origin": "auto", "rule": "route /account/setup"}
@@ -11258,6 +11335,7 @@
 {"asset": "video:intro-animated", "feature": "search.results.mode-used", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.pagination", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.partial", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-animated", "feature": "search.results.reranking", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.summary", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-animated", "feature": "search.results.type-tabs", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-footage", "feature": "admin.models", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/ModelsPage.razor"}
@@ -11764,6 +11842,7 @@
 {"asset": "video:intro-footage", "feature": "search.results.mode-used", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.pagination", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.partial", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
+{"asset": "video:intro-footage", "feature": "search.results.reranking", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.summary", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.type-tabs", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
 {"asset": "video:intro-footage", "feature": "search.results.warnings", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor"}
@@ -12207,6 +12286,7 @@
 {"asset": "video:intro-narrated", "feature": "search.results.mode-used", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.pagination", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.partial", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-narrated", "feature": "search.results.reranking", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.summary", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:intro-narrated", "feature": "search.results.type-tabs", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
 {"asset": "video:tutorial-load-chat-model", "feature": "admin.ai-models", "relation": "shows", "origin": "auto", "rule": "records or recreates src/ContextIndex.Web/Components/Pages/Admin/AiModelsPage.razor"}

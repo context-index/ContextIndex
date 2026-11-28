@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
@@ -31,7 +32,8 @@ public sealed class SearchService(
     ContextIndex.Core.Extensions.IVectorSearchDispatcher? vectorSearch = null,
     ContextIndex.Core.Extensions.ISavingsMeter? savings = null,
     Attachments.AttachmentLookup? attachments = null,
-    ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null)
+    ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null,
+    ContextIndex.Core.Extensions.ISearchRerankDispatcher? reranking = null)
 {
     private const int RrfK = 60;
     private const int MaxOffset = 1000;
@@ -139,9 +141,26 @@ public sealed class SearchService(
             var total = grouped.Count;
             // Hybrid results whose best hit was found by only one retriever are a weak (low-confidence) answer.
             lowConfidence = modeUsed == SearchModes.Hybrid && grouped.Count > 0 && !(grouped[0].Keyword && grouped[0].Semantic);
+            // The fused relevance is normalized by the best fused score (a reranker may move another result first).
+            var maxScore = grouped.Count > 0 ? grouped[0].Score : 1;
+            // Search reranker (extension point search-reranker): re-orders the leading results. Without a selection this is one cached lookup.
+            SearchRerankInfo? rerankInfo = null;
+            Dictionary<long, ChunkRecord>? rerankChunks = null;
+            if (reranking is not null && request.Rerank && reranking.Resolve(projects) is { } resolution)
+            {
+                (rerankInfo, rerankChunks, known) = await RerankAsync(resolution, query, modeUsed, projects, grouped, page, pageSize, settings, known, authorized, cancellationToken);
+                if (featureUsage is not null)
+                    foreach (var key in SearchRerankUsage.Search(rerankInfo.Status, rerankInfo.Reason, rerankInfo.Candidates, rerankInfo.DurationMs,
+                                 called: rerankInfo.Status != SearchRerankStatuses.Skipped))
+                        featureUsage.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, key);
+            }
             var pageItems = grouped.Skip((page - 1) * pageSize).Take(pageSize).ToList();
             var duplicateChunks = pageItems.SelectMany(p => duplicates.GetValueOrDefault(p.ChunkId) ?? []).ToList();
-            var chunks = (await reader.GetChunksAsync(pageItems.Select(p => p.ChunkId).Concat(duplicateChunks).ToList(), cancellationToken)).ToDictionary(c => c.Id);
+            var wanted = pageItems.Select(p => p.ChunkId).Concat(duplicateChunks).Where(id => rerankChunks?.ContainsKey(id) != true).ToList();
+            var chunks = (wanted.Count > 0 ? await reader.GetChunksAsync(wanted, cancellationToken) : Array.Empty<ChunkRecord>()).ToDictionary(c => c.Id);
+            if (rerankChunks is not null)
+                foreach (var id in pageItems.Select(p => p.ChunkId).Concat(duplicateChunks))
+                    if (rerankChunks.TryGetValue(id, out var cached)) chunks.TryAdd(id, cached);
             var documentIds = pageItems.Select(p => p.DocumentId).Concat(chunks.Values.Select(c => c.DocumentId)).Distinct().ToList();
             var missing = known is null ? documentIds : documentIds.Where(id => !known.ContainsKey(id)).ToList();
             var documents = (missing.Count > 0 ? await reader.GetDocumentsAsync(missing, cancellationToken) : Array.Empty<DocumentRecord>())
@@ -152,7 +171,6 @@ public sealed class SearchService(
             var storage = storageDirectory is null ? new Dictionary<string, ProjectStorageInfo>()
                 : await storageDirectory.GetManyAsync(projects, cancellationToken);
             var terms = ExcerptBuilder.Terms(query);
-            var maxScore = grouped.Count > 0 ? grouped[0].Score : 1;
             var results = new List<SearchResultItem>(pageItems.Count);
             foreach (var hit in pageItems)
             {
@@ -173,6 +191,7 @@ public sealed class SearchService(
                         .Select(id => chunks.GetValueOrDefault(id) is { } c && documents.GetValueOrDefault(c.DocumentId) is { } d
                             ? new DuplicateLocation(d.ProjectId, d.SourceName, d.Path, c.StartLine, d.Id) : null)
                         .OfType<DuplicateLocation>().ToList(),
+                    Reranked = hit.Reranked ? true : null, RerankScore = hit.RerankScore,
                 });
             }
             if (attachments is not null && results.Count > 0) results = await DecorateAttachmentsAsync(results, documents.Values, authorized, cancellationToken);
@@ -190,7 +209,7 @@ public sealed class SearchService(
             {
                 Query = query, ModeRequested = mode, ModeUsed = modeUsed, Page = page, PageSize = pageSize, TotalResults = total,
                 HasMore = page * pageSize < total, ProjectsSearched = projects, Results = results, RelatedEntities = related,
-                Warnings = warnings, ElapsedMs = stopwatch.ElapsedMilliseconds, FailedProjects = failed,
+                Warnings = warnings, ElapsedMs = stopwatch.ElapsedMilliseconds, FailedProjects = failed, Reranking = rerankInfo,
                 Projects = projects.Select(p => new SearchedProject
                 {
                     Id = p, Name = names.GetValueOrDefault(p), Storage = storage.GetValueOrDefault(p)?.Label,
@@ -448,6 +467,76 @@ public sealed class SearchService(
         return results;
     }
 
+    /// <summary>
+    /// Hands the leading <see cref="SystemSettings.SearchRerankTopK"/> results (with their passage text) to the reranker and re-orders
+    /// <paramref name="grouped"/> in place by its answer; the results after the top-k keep the fused order. Skipped when the page lies after
+    /// the top-k (its order does not change) or there are fewer than two results; any failure of the reranker keeps the fused order.
+    /// </summary>
+    /// <returns>The info of the response, the chunks and the documents read for the candidates (reused for the page).</returns>
+    private async Task<(SearchRerankInfo Info, Dictionary<long, ChunkRecord>? Chunks, Dictionary<long, DocumentRecord>? Documents)> RerankAsync(
+        SearchRerankResolution resolution, string query, string mode, IReadOnlyList<string> projects, List<FusedHit> grouped, int page, int pageSize,
+        SystemSettings settings, Dictionary<long, DocumentRecord>? known, HashSet<string> authorized, CancellationToken cancellationToken)
+    {
+        if (resolution.Reranker is not { } reranker)
+            return (new SearchRerankInfo { Status = SearchRerankStatuses.Skipped, Reason = SearchRerankReasons.MixedSelection }, null, known);
+        SearchRerankInfo Skipped(string reason, int candidates = 0) => new()
+        {
+            Status = SearchRerankStatuses.Skipped, Reranker = reranker.Key, Name = reranker.Extension.DisplayName, Candidates = candidates, Reason = reason,
+        };
+        var topK = Math.Clamp(settings.SearchRerankTopK, SearchRerankLimits.MinTopK, SearchRerankLimits.MaxTopK);
+        if (grouped.Count < 2) return (Skipped(SearchRerankReasons.TooFewResults), null, known);
+        if ((page - 1) * pageSize >= topK) return (Skipped(SearchRerankReasons.BeyondTopK), null, known);
+
+        var top = grouped.Take(topK).ToList();
+        var chunks = (await reader.GetChunksAsync(top.Select(h => h.ChunkId).ToList(), cancellationToken)).ToDictionary(c => c.Id);
+        var documents = known ?? [];
+        var missing = top.Select(h => h.DocumentId).Distinct().Where(id => !documents.ContainsKey(id)).ToList();
+        if (missing.Count > 0)
+            foreach (var document in await reader.GetDocumentsAsync(missing, cancellationToken)) documents.TryAdd(document.Id, document);
+        var candidates = new List<SearchRerankCandidate>(top.Count);
+        var byId = new Dictionary<string, FusedHit>(top.Count, StringComparer.Ordinal);
+        for (var i = 0; i < top.Count; i++)
+        {
+            var hit = top[i];
+            // Only passages of the authorized projects leave the search (also towards a plugin).
+            if (!chunks.TryGetValue(hit.ChunkId, out var chunk) || !documents.TryGetValue(hit.DocumentId, out var document) || !authorized.Contains(document.ProjectId)) continue;
+            var id = hit.ChunkId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            byId[id] = hit;
+            candidates.Add(new SearchRerankCandidate
+            {
+                Id = id, ChunkId = chunk.Id, DocumentId = document.Id, ProjectId = document.ProjectId, Source = document.SourceName, Path = document.Path,
+                Title = document.Title, Kind = document.Kind, HeadingPath = chunk.HeadingPath, StartLine = chunk.StartLine, EndLine = chunk.EndLine,
+                Text = chunk.Text.Length > SearchRerankLimits.MaxCandidateTextCharacters ? chunk.Text[..SearchRerankLimits.MaxCandidateTextCharacters] : chunk.Text,
+                FusedScore = hit.Score, FusedRank = i + 1, MatchedByKeyword = hit.Keyword, MatchedBySemantic = hit.Semantic,
+            });
+        }
+        if (candidates.Count < 2) return (Skipped(SearchRerankReasons.TooFewResults, candidates.Count), chunks, documents);
+
+        var timeLimit = TimeSpan.FromMilliseconds(Math.Clamp(settings.SearchRerankTimeoutMs, SearchRerankLimits.MinTimeoutMs, SearchRerankLimits.MaxTimeoutMs));
+        var outcome = await reranking!.RerankAsync(reranker, new SearchRerankRequest(query, mode, projects, candidates, timeLimit), cancellationToken);
+        var info = new SearchRerankInfo
+        {
+            Status = outcome.Applied ? SearchRerankStatuses.Applied : SearchRerankStatuses.Fallback, Reranker = reranker.Key, Name = reranker.Extension.DisplayName,
+            Candidates = candidates.Count, DurationMs = outcome.DurationMs, Reason = outcome.FallbackReason,
+        };
+        if (outcome.Order is not { } order) return (info, chunks, documents);
+        // The reranked candidates take the leading positions in the reranker's order; the top-k hits without a candidate (not readable) and
+        // the rest follow unchanged.
+        var reordered = new List<FusedHit>(grouped.Count);
+        foreach (var id in order)
+        {
+            var hit = byId[id];
+            hit.Reranked = true;
+            hit.RerankScore = outcome.Scores.TryGetValue(id, out var score) ? Math.Round(score, 6) : null;
+            reordered.Add(hit);
+        }
+        reordered.AddRange(top.Where(h => !h.Reranked));
+        reordered.AddRange(grouped.Skip(top.Count));
+        grouped.Clear();
+        grouped.AddRange(reordered);
+        return (info, chunks, documents);
+    }
+
     private static SearchResponse Empty(string query, string mode, int page, int pageSize, List<string> warnings, Stopwatch stopwatch) => new()
     {
         Query = query, ModeRequested = mode, ModeUsed = mode, Page = page, PageSize = pageSize, Warnings = warnings, ElapsedMs = stopwatch.ElapsedMilliseconds,
@@ -461,5 +550,7 @@ public sealed class SearchService(
         public bool Keyword { get; set; }
         public bool Semantic { get; set; }
         public int OtherMatches { get; set; }
+        public bool Reranked { get; set; }
+        public double? RerankScore { get; set; }
     }
 }

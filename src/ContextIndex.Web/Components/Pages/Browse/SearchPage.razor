@@ -124,6 +124,8 @@
                 <div class="ci-cluster">
                     <h2 class="ci-results-summary" aria-live="polite">@L["ResultsSummary", response.TotalResults, response.Query]</h2>
                     <Badge Tone="Tone.Accent" Title="@L["ModeUsed"]">@ModeLabel(response.ModeUsed)</Badge>
+                    @* The search reranker's part (extension point search-reranker): subtle, only when a reranker is selected. *@
+                    <SearchRerankBadge Reranking="response.Reranking" />
                 </div>
                 @if (!string.Equals(response.ModeRequested, response.ModeUsed, StringComparison.OrdinalIgnoreCase))
                 {

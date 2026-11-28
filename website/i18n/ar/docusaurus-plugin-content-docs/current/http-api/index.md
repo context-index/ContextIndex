@@ -154,6 +154,9 @@ $r.results | Select-Object citation, excerpt
 - تكون قيمة `mode` هي `hybrid` (الافتراضية) أو `keyword` أو `semantic`. يوضّح `modeUsed` ما استُخدم فعليًا: من دون نموذج تضمين، يستخدم البحث الهجين البحث بالكلمات المفتاحية.
 - من دون `project`، يجري البحث في كل المشاريع التي يمكنك قراءتها، كلٌّ في قاعدة بياناته الخاصة. عندما تتعذّر قراءة قاعدة بيانات مشروع، يظل البحث يعيد استجابة: يُدرَج ذلك المشروع في `failedProjects`، ويحمل إدخاله في `projects` القيمة `"status": "failed"`، وتكون قيمة `partial` هي `true`.
 - عوامل تصفية إضافية: `kind` (أنواع المستندات، ويمكن تكرارها)، و`branch`، و`pathPrefix`، و`approvedOnly`، و`committedOnly`، و`includeLinked`، و`collapseDuplicates`.
+- ما دام مُعيد ترتيب للبحث مختارًا للمشاريع، يوضّح `reranking` ما إذا كان قد أعاد ترتيب أوائل النتائج (`status` إما
+  `applied` أو `fallback` أو `skipped`، مع `reranker`، و`name`، و`candidates`، و`durationMs`، و`reason`)؛ وتحمل النتائج المعاد ترتيبها
+  `reranked` و`rerankScore`. راجع [إعادة الترتيب](../user-guide/search#reranking).
 
 ### قراءة مستند {#example-document}
 

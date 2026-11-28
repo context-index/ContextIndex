@@ -2945,6 +2945,30 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>تقسيم المستودع الأحادي</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>خريطة ميزات المشروع</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>تقرير التوفير</value></data>
+  <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>مُعيد ترتيب نتائج البحث</value></data>
+  <data name="RerankTitle" xml:space="preserve"><value>إعادة ترتيب نتائج البحث</value></data>
+  <data name="RerankHint" xml:space="preserve"><value>يعيد مكوّن إضافي لإعادة الترتيب ترتيبَ أوائل نتائج البحث بعد الترتيب المدمج، مثلًا باستخدام نموذج cross-encoder.</value></data>
+  <data name="RerankNoPlugins" xml:space="preserve"><value>لا يوفّر أي مكوّن إضافي نشط مُعيدَ ترتيب. تحتفظ نتائج البحث بالترتيب المدمج.</value></data>
+  <data name="RerankReranker" xml:space="preserve"><value>مُعيد الترتيب</value></data>
+  <data name="RerankRerankerHint" xml:space="preserve"><value>يُستخدم لكل مشروع ليس له اختيار خاص به. يسري الاختيار فورًا، ويسري top-k والحد الزمني عند الحفظ.</value></data>
+  <data name="RerankNone" xml:space="preserve"><value>لا شيء (الترتيب المدمج)</value></data>
+  <data name="RerankTopK" xml:space="preserve"><value>النتائج المراد إعادة ترتيبها (top-k)</value></data>
+  <data name="RerankTopKHint" xml:space="preserve"><value>أوائل النتائج التي يعيد مُعيد الترتيب ترتيبها (2-200)، وتحتفظ النتائج التالية بالترتيب المدمج.</value></data>
+  <data name="RerankTimeLimit" xml:space="preserve"><value>الحد الزمني</value></data>
+  <data name="RerankTimeLimitHint" xml:space="preserve"><value>إذا استغرق مُعيد الترتيب وقتًا أطول (50-30000 ms)، يجيب البحث بالترتيب المدمج.</value></data>
+  <data name="RerankProjectOverride" xml:space="preserve"><value>لكل مشروع</value></data>
+  <data name="RerankProjectOverrideHint" xml:space="preserve"><value>يمكن أن يستخدم المشروع مُعيد ترتيب آخر. لا يُعاد ترتيب البحث في عدة مشاريع إلا إذا استخدمت جميعها مُعيد الترتيب نفسه.</value></data>
+  <data name="RerankProjectReranker" xml:space="preserve"><value>مُعيد ترتيب هذا المشروع</value></data>
+  <data name="RerankSameAsAll" xml:space="preserve"><value>مثل جميع المشاريع ({0})</value></data>
+  <data name="RerankExplain" xml:space="preserve"><value>إذا كان مُعيد الترتيب بطيئًا جدًا أو أخفق أو أعطى إجابة غير صالحة، يحتفظ البحث بصمت بالترتيب المدمج ويسجّل سجل التدقيق هذا الرجوع (مرة واحدة في الساعة على الأكثر). يستخدم مُعيد الترتيب حدود المعالج وGPU الخاصة بالتضمين وأولوية الخلفية (حدود الموارد).</value></data>
+  <data name="SearchReranked" xml:space="preserve"><value>أُعيد ترتيبها</value></data>
+  <data name="SearchRerankedHint" xml:space="preserve"><value>أعاد {0} ترتيب أول {1} نتيجة في {2} ms.</value></data>
+  <data name="SearchRerankFallback" xml:space="preserve"><value>الترتيب المدمج</value></data>
+  <data name="SearchRerankFallbackHint" xml:space="preserve"><value>لم يُستخدم مُعيد الترتيب {0} هذه المرة ({1})، وتحتفظ النتائج بالترتيب المدمج.</value></data>
+  <data name="SearchRerankReasonTimeout" xml:space="preserve"><value>لم يُجب في الوقت المحدد</value></data>
+  <data name="SearchRerankReasonRefused" xml:space="preserve"><value>ترخيصه غير صالح للاستخدام</value></data>
+  <data name="SearchRerankReasonInvalid" xml:space="preserve"><value>كانت إجابته غير صالحة</value></data>
+  <data name="SearchRerankReasonFailed" xml:space="preserve"><value>أخفق</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>دليل المكوّنات الإضافية</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>تحقق من الدليل</value></data>
   <data name="PluginCatalogEnable" xml:space="preserve"><value>استخدام دليل المكوّنات الإضافية</value></data>

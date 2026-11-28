@@ -137,6 +137,7 @@ dörtte bir daha uzun sürdü, tüm çalıştırma %4–24 daha uzun (diğer aş
 | İşlemcide embedding, token'lara ayırma | İşlemci | Dizinleme CPU sınırı; projenin, modelin, Embedding özelliğinin veya işlemcinin CPU sınırı; arka plan önceliği |
 | Yerel modellerin sohbet yanıtları (llama.cpp) | GPU ve işlemci | Modelin, Sohbet özelliğinin veya cihazın GPU sınırı (her token'dan önce bir duraklama), CPU sınırı (üretim iş parçacıkları) |
 | Arama sorguları, sorgu embedding'leri, web arayüzü, MCP araçları | İşlemci, GPU | Asla sınırlanmaz (etkileşimli); GPU süreleri ContextIndex'in payına sayılır |
+| Bir arama yeniden sıralama eklentisi ([Aramayı yeniden sıralama](./settings#search-reranking)) | GPU, NPU veya işlemci | Embedding özelliğinin veya cihazın GPU ve CPU sınırları (her çağrıdan önce bir bekleme; `reranking` özelliği olarak sayılır), arka plan önceliği ve kendi süre sınırı |
 | Model yükleme, ısınma, bir sohbet modelinin öz testi, vektör uzayı örnek denetimi | GPU / işlemci | Sınırlanmaz (birkaç saniye) |
 | Embedding ve sohbet sunucuları (Ollama, OpenAI uyumlu) | Diğer sunucu | ContextIndex'in makinesi değil |
 | PostgreSQL vektör dizini oluşturma | Veritabanı sunucusu | `maintenance_work_mem` ([Dizinleme performansı](./indexing-performance#postgresql-vector-index)) |

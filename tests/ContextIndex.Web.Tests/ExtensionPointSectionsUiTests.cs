@@ -289,6 +289,108 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         Assert.Contains(audit.Events, e => e.Action == "extension-point.selection-changed" && e.Target == PluginExtensionPoints.VectorSpaceBuilder);
     }
 
+    [Fact]
+    public void Without_a_reranker_plugin_search_reranking_explains_it_and_keeps_the_choice_disabled()
+    {
+        var settings = new SystemSettings();
+        var cut = context.Render<ContextIndex.Web.Components.Shared.SearchRerankingSection>(p => p.Add(c => c.Settings, settings));
+        cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-ui-id='admin.settings.search-reranking.no-plugins']")));
+        Assert.Equal("No active plugin provides a search reranker. Search results keep the fused order.",
+            One(cut, "[data-ui-id='admin.settings.search-reranking.no-plugins']").TextContent.Trim());
+        Assert.True(One(cut, "#settings-search-reranker").HasAttribute("disabled"));
+        Assert.Equal("None (fused order)", One(cut, "#settings-search-reranker option").TextContent.Trim());
+        // Top-k and the time limit are part of the settings the page saves (defaults 50 and 1500 ms).
+        Assert.Equal("50", One(cut, "#settings-search-rerank-top-k").GetAttribute("value"));
+        Assert.Equal("1500", One(cut, "#settings-search-rerank-timeout").GetAttribute("value"));
+        Assert.Empty(All(cut, "[data-ui-id='admin.settings.search-reranking.project-override']"));
+        foreach (var id in new[] { "admin.settings.search-reranking", "admin.settings.search-reranking.reranker", "admin.settings.search-reranking.top-k",
+                     "admin.settings.search-reranking.time-limit", "admin.settings.search-reranking.explanation" })
+            Assert.NotEmpty(All(cut, $"[data-ui-id='{id}']"));
+    }
+
+    [Fact]
+    public async Task A_reranker_is_chosen_for_all_projects_and_for_one_project_and_each_choice_is_audited()
+    {
+        var reranker = new Reranker();
+        Contribute((PluginExtensionPoints.SearchReranker, reranker));
+        var key = PluginExtensionPoints.ContributionKey(Plugin, reranker.Id);
+        var settings = new SystemSettings();
+        var cut = context.Render<ContextIndex.Web.Components.Shared.SearchRerankingSection>(p => p.Add(c => c.Settings, settings));
+        cut.WaitForAssertion(() => Assert.False(One(cut, "#settings-search-reranker").HasAttribute("disabled")));
+        Assert.Empty(All(cut, "[data-ui-id='admin.settings.search-reranking.no-plugins']"));
+        Assert.Equal(["", key], All(cut, "#settings-search-reranker option").Select(o => o.GetAttribute("value")));
+
+        await cut.InvokeAsync(() => One(cut, "#settings-search-reranker").Change(key));
+        cut.WaitForAssertion(() => Assert.Contains(audit.Events, e => e.Action == "extension-point.selection-changed" && e.Target == PluginExtensionPoints.SearchReranker));
+        var host = context.Services.GetRequiredService<ExtensionPointHost>();
+        Assert.Equal(key, host.Resolve<ISearchReranker>(PluginExtensionPoints.SearchReranker, "shop-orders")?.Key);
+        // The per-project choice names what all projects use; the projects are offered by name.
+        cut.WaitForAssertion(() => Assert.Equal("Same as all projects (Test reranker)", One(cut, "#settings-search-rerank-project-reranker option").TextContent.Trim()));
+        Assert.Equal(["shop-billing", "shop-orders"], All(cut, "#settings-search-rerank-project option").Select(o => o.GetAttribute("value")));
+
+        // shop-billing gets its own choice, then follows the choice of all projects again.
+        await cut.InvokeAsync(() => One(cut, "#settings-search-rerank-project-reranker").Change(key));
+        cut.WaitForAssertion(() => Assert.Contains(audit.Events, e => e.Action == "extension-point.selection-changed"
+            && e.Target == PluginExtensionPoints.SearchReranker + " (project shop-billing)"));
+        var point = (await host.DescribeAsync(AccessScope.LocalAdministrator("test"), CancellationToken.None)).Single(p => p.Name == PluginExtensionPoints.SearchReranker);
+        Assert.Equal([key], point.ProjectSelections["shop-billing"]);
+        await cut.InvokeAsync(() => One(cut, "#settings-search-rerank-project-reranker").Change(""));
+        cut.WaitForAssertion(() => Assert.Equal(3, audit.Events.Count(e => e.Action == "extension-point.selection-changed")));
+
+        // Back to none for all projects.
+        await cut.InvokeAsync(() => One(cut, "#settings-search-reranker").Change(""));
+        cut.WaitForAssertion(() => Assert.Equal(4, audit.Events.Count(e => e.Action == "extension-point.selection-changed")));
+        Assert.Null(host.Resolve<ISearchReranker>(PluginExtensionPoints.SearchReranker, "shop-orders"));
+    }
+
+    [Fact]
+    public void Search_reranking_renders_in_arabic()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        var cut = context.Render<ContextIndex.Web.Components.Shared.SearchRerankingSection>(p => p.Add(c => c.Settings, new SystemSettings()));
+        cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-ui-id='admin.settings.search-reranking.no-plugins']")));
+        Assert.Contains("إعادة ترتيب نتائج البحث", cut.Markup, StringComparison.Ordinal);
+        Assert.Equal("لا شيء (الترتيب المدمج)", One(cut, "#settings-search-reranker option").TextContent.Trim());
+        Assert.DoesNotContain("No active plugin", cut.Markup, StringComparison.Ordinal);
+    }
+
+    public static TheoryData<string, string, string> Badges => new()
+    {
+        { "en", "applied", "Reranked" },
+        { "en", "fallback", "Fused order" },
+        { "ar", "applied", "أُعيد ترتيبها" },
+        { "ar", "fallback", "الترتيب المدمج" },
+        { "de", "applied", "Neu geordnet" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Badges))]
+    public void The_search_badge_says_whether_a_reranker_ordered_the_results(string language, string status, string label)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var info = new ContextIndex.Modules.Knowledge.SearchRerankInfo
+        {
+            Status = status, Reranker = "acme.premium/reranker", Name = "Test reranker", Candidates = 50, DurationMs = 42,
+            Reason = status == SearchRerankStatuses.Fallback ? SearchRerankReasons.Timeout : null,
+        };
+        var cut = context.Render<ContextIndex.Web.Components.Shared.SearchRerankBadge>(p => p.Add(c => c.Reranking, info));
+        var badge = One(cut, "[data-ui-id='search.results.reranking']");
+        Assert.Equal(status, badge.GetAttribute("data-ui-key"));
+        Assert.Equal(label, badge.TextContent.Trim());
+        var title = badge.GetAttribute("title") ?? "";
+        Assert.Contains("Test reranker", title, StringComparison.Ordinal);
+        if (status == SearchRerankStatuses.Applied) Assert.Contains("42", title, StringComparison.Ordinal);
+        if (language == "en" && status == SearchRerankStatuses.Fallback) Assert.Contains("it did not answer in time", title, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Without_a_reranker_or_when_it_was_not_needed_the_search_shows_no_badge()
+    {
+        Assert.Empty(context.Render<ContextIndex.Web.Components.Shared.SearchRerankBadge>(p => p.Add(c => c.Reranking, null)).Markup.Trim());
+        var skipped = new ContextIndex.Modules.Knowledge.SearchRerankInfo { Status = SearchRerankStatuses.Skipped, Reason = SearchRerankReasons.BeyondTopK };
+        Assert.Empty(context.Render<ContextIndex.Web.Components.Shared.SearchRerankBadge>(p => p.Add(c => c.Reranking, skipped)).Markup.Trim());
+    }
+
     private string? ProfileOf(string projectId)
     {
         using var scope = context.Services.GetRequiredService<IServiceScopeFactory>().CreateScope();
@@ -354,6 +456,14 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         public VectorBackendReadiness GetReadiness(VectorSearchTarget target) => default;
         public Task PrepareAsync(VectorSearchTarget target, IVectorSource vectors, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task<IReadOnlyList<VectorSearchHit>> SearchAsync(VectorSearchQuery query, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<VectorSearchHit>>([]);
+    }
+
+    private sealed class Reranker : ISearchReranker
+    {
+        public string Id => "reranker";
+        public string DisplayName => "Test reranker";
+        public Task<SearchRerankResult> RerankAsync(SearchRerankRequest request, ISearchRerankResources resources, CancellationToken cancellationToken) =>
+            Task.FromResult(new SearchRerankResult([]));
     }
 
     private sealed class Partitioner : IProjectPartitioner

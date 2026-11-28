@@ -178,6 +178,9 @@ The response (shortened):
   `true`.
 - Further filters: `kind` (document kinds, repeatable), `branch`, `pathPrefix`, `approvedOnly`, `committedOnly`, `includeLinked`,
   `collapseDuplicates`.
+- While a search reranker plugin is selected for the projects, `reranking` says whether it re-ordered the leading results (`status`
+  `applied`, `fallback` or `skipped`, with `reranker`, `name`, `candidates`, `durationMs` and `reason`); reranked results carry
+  `reranked` and `rerankScore`. See [Reranking](../user-guide/search#reranking).
 
 ### Read a document {#example-document}
 

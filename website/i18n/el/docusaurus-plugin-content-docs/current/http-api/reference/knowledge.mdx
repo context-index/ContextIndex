@@ -1649,6 +1649,17 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `uncommittedOnly` | λογική τιμή | όχι |  |
 | `localOnly` | λογική τιμή | όχι |  |
 
+### `SearchRerankInfo` {#schema-searchrerankinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `status` | συμβολοσειρά | ναι |  |
+| `reranker` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `name` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `candidates` | ακέραιος (int32) | όχι |  |
+| `durationMs` | ακέραιος (int64) | όχι |  |
+| `reason` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
 ### `SearchResponse` {#schema-searchresponse}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -1668,6 +1679,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `projects` | πίνακας από [`SearchedProject`](#schema-searchedproject) | όχι |  |
 | `failedProjects` | πίνακας από [`ProjectFailure`](#schema-projectfailure) | όχι |  |
 | `partial` | λογική τιμή | όχι |  |
+| `reranking` | [`SearchRerankInfo`](#schema-searchrerankinfo), με δυνατότητα null | όχι |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
@@ -1699,6 +1711,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `alsoFoundIn` | πίνακας από [`DuplicateLocation`](#schema-duplicatelocation) | όχι |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), με δυνατότητα null | όχι |  |
 | `attachments` | πίνακας από [`AttachmentReference`](#schema-attachmentreference) | όχι |  |
+| `reranked` | λογική τιμή, με δυνατότητα null | όχι |  |
+| `rerankScore` | αριθμός (double), με δυνατότητα null | όχι |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

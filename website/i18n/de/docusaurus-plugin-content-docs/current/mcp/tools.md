@@ -152,8 +152,10 @@ Administratoren (siehe [Einstellungen](../administration/settings.mdx)).
 
 > Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even
 > when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line
-> numbers and a citation; failedProjects lists projects whose database could not be searched (partial result). Use get_document for
-> full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).
+> numbers and a citation; failedProjects lists projects whose database could not be searched (partial result); reranking (present when a
+> search reranker is configured) tells whether it re-ordered the leading results (status applied, fallback or skipped; reranked results
+> carry reranked and rerankScore). Use get_document for full text. Queries may be in any language supported by the embedding model (e.g.
+> English, German, French, Italian).
 
 | Argument | Typ | Standardwert | Regeln |
 |---|---|---|---|
@@ -172,13 +174,16 @@ Administratoren (siehe [Einstellungen](../administration/settings.mdx)).
 
 **Ergebnis.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` oder `failed`, `error`),
-`failedProjects[]` (`projectId`, `reason`) und `partial`.
+`failedProjects[]` (`projectId`, `reason`), `partial` und, nur solange für die Projekte ein Such-Reranker ausgewählt ist, `reranking`
+(`status`: `applied`, `fallback` oder `skipped`; `reranker`, `name`, `candidates`, `durationMs`, `reason`; siehe
+[Neuordnung](../user-guide/search#reranking)).
 
 Jedes Ergebnis: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` oder
 `shared-postgresql`), `source`, `path`, `title`, `kind`, `headingPath`, `startLine`, `endLine`, `excerpt` (höchstens 8 Zeilen),
 `excerptStartLine`, `excerptEndLine`, `score`, `matchedBy` (`keyword`, `semantic` oder `hybrid` für beides), `branch`, `commit`,
 `uncommitted`, `scope`, `otherMatchesInDocument`, `citation`, `alsoFoundIn[]` (`projectId`, `source`, `path`, `startLine`,
-`documentId`). `relatedEntities[]`: `key`, `kind`, `name`, `projectId`, `documentId`, `location` (`path:line`), `relations`.
+`documentId`) und, nachdem ein Reranker es neu geordnet hat, `reranked` (`true`) und `rerankScore` (die Bewertung des Rerankers; `score` bleibt
+die fusionierte Relevanz). `relatedEntities[]`: `key`, `kind`, `name`, `projectId`, `documentId`, `location` (`path:line`), `relations`.
 
 ```json
 {

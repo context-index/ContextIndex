@@ -82,6 +82,8 @@
                 <p class="ci-help">@L["ChunkingHint"]</p>
             </Section>
         </div>
+        @* The search reranker (extension point search-reranker): which one, for all projects and per project, its top-k and time limit. *@
+        <SearchRerankingSection Settings="settings" FieldError="ErrorFor" ErrorCount="@ErrorCountFor("SearchRerankTopK", "SearchRerankTimeoutMs")" />
         @* CPU and GPU limits of every consumer (system → feature → device), with the live use per device and the warnings above 80 %. *@
         <ResourceLimitsPanel Settings="settings" FieldError="ErrorFor"
                              ErrorCount="@ErrorCountFor("GpuLimitPercent", "CpuLimitPercent", "EmbeddingGpuLimitPercent", "EmbeddingCpuLimitPercent", "ChatGpuLimitPercent", "ChatCpuLimitPercent", "GpuDeviceLimits", "ModelResourceLimits")" />
@@ -272,6 +274,8 @@
         new("SearchDefaultPageSize", L["DefaultPageSize"], "settings-search-default-page-size"),
         new("SearchMaxPageSize", L["MaxPageSize"], "settings-search-max-page-size"),
         new("SearchTestFilePenaltyPercent", L["TestFilePenalty"], "settings-search-test-file-penalty"),
+        new("SearchRerankTopK", L["RerankTopK"], "settings-search-rerank-top-k"),
+        new("SearchRerankTimeoutMs", L["RerankTimeLimit"], "settings-search-rerank-timeout"),
         new("ChunkTargetCharacters", L["ChunkTargetCharacters"], "settings-chunk-target-characters"),
         new("ChunkMaxCharacters", L["ChunkMaxCharacters"], "settings-chunk-max-characters"),
         new("DocumentationExtensions", L["DocumentationExtensions"], "settings-documentation-extensions"),

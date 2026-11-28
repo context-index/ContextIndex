@@ -1649,6 +1649,17 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `uncommittedOnly` | mantıksal | hayır |  |
 | `localOnly` | mantıksal | hayır |  |
 
+### `SearchRerankInfo` {#schema-searchrerankinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `status` | dize | evet |  |
+| `reranker` | dize, null olabilir | hayır |  |
+| `name` | dize, null olabilir | hayır |  |
+| `candidates` | tam sayı (int32) | hayır |  |
+| `durationMs` | tam sayı (int64) | hayır |  |
+| `reason` | dize, null olabilir | hayır |  |
+
 ### `SearchResponse` {#schema-searchresponse}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -1668,6 +1679,7 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `projects` | [`SearchedProject`](#schema-searchedproject) dizisi | hayır |  |
 | `failedProjects` | [`ProjectFailure`](#schema-projectfailure) dizisi | hayır |  |
 | `partial` | mantıksal | hayır |  |
+| `reranking` | [`SearchRerankInfo`](#schema-searchrerankinfo), null olabilir | hayır |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
@@ -1699,6 +1711,8 @@ Bir başvuru: bir varlık (anahtarla) veya bir belge (kimlik ya da yolla), iste�
 | `alsoFoundIn` | [`DuplicateLocation`](#schema-duplicatelocation) dizisi | hayır |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null olabilir | hayır |  |
 | `attachments` | [`AttachmentReference`](#schema-attachmentreference) dizisi | hayır |  |
+| `reranked` | mantıksal, null olabilir | hayır |  |
+| `rerankScore` | sayı (double), null olabilir | hayır |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

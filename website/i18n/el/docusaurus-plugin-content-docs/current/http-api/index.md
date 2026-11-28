@@ -178,6 +178,9 @@ $r.results | Select-Object citation, excerpt
   `true`.
 - Πρόσθετα φίλτρα: `kind` (είδη εγγράφων, μπορεί να επαναληφθεί), `branch`, `pathPrefix`, `approvedOnly`, `committedOnly`, `includeLinked`,
   `collapseDuplicates`.
+- Όσο είναι επιλεγμένο ένα πρόσθετο αναταξινόμησης αναζήτησης για τα έργα, το `reranking` δείχνει αν αναδιέταξε τα πρώτα αποτελέσματα (`status`
+  `applied`, `fallback` ή `skipped`, με `reranker`, `name`, `candidates`, `durationMs` και `reason`)· τα αναταξινομημένα αποτελέσματα φέρουν
+  `reranked` και `rerankScore`. Δείτε [Αναταξινόμηση](../user-guide/search#reranking).
 
 ### Ανάγνωση εγγράφου {#example-document}
 

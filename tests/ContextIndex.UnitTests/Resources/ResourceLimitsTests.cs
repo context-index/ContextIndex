@@ -174,7 +174,7 @@ public sealed class ResourceLimitsTests : IDisposable
         var withModel = new SystemSettings { UseNpu = true, ModelResourceLimits = [new ModelResourceLimit { Kind = ModelKinds.Chat, Model = "local:a", UseNpu = false }] };
         Assert.Equal(["resource-limits.npu.on", "resource-limits.model.chat", "resource-limits.model.npu.off"], ResourceLimitUsage.SettingsChanges(new SystemSettings(), withModel));
         Assert.All(ResourceLimitUsage.Names, name => Assert.True(FeatureUsageKeys.IsAllowed("feature:" + name), name));
-        Assert.Equal(27, ResourceLimitUsage.Names.Count());
+        Assert.Equal(28, ResourceLimitUsage.Names.Count());
         var before = new SystemSettings();
         var after = new SystemSettings
         {

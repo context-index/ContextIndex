@@ -2945,6 +2945,30 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Monorepo bölümleme</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Proje özellik haritası</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Tasarruf raporu</value></data>
+  <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Arama yeniden sıralayıcısı</value></data>
+  <data name="RerankTitle" xml:space="preserve"><value>Aramayı yeniden sıralama</value></data>
+  <data name="RerankHint" xml:space="preserve"><value>Bir yeniden sıralama eklentisi, birleştirilmiş sıralamadan sonra öndeki arama sonuçlarını yeniden sıralar; örneğin bir cross-encoder modeliyle.</value></data>
+  <data name="RerankNoPlugins" xml:space="preserve"><value>Hiçbir etkin eklenti yeniden sıralayıcı sağlamıyor. Arama sonuçları birleştirilmiş sırayı korur.</value></data>
+  <data name="RerankReranker" xml:space="preserve"><value>Yeniden sıralayıcı</value></data>
+  <data name="RerankRerankerHint" xml:space="preserve"><value>Kendi seçimi olmayan her projede kullanılır. Seçim hemen geçerli olur; top-k ve süre sınırı kaydettiğinizde geçerli olur.</value></data>
+  <data name="RerankNone" xml:space="preserve"><value>Yok (birleştirilmiş sıra)</value></data>
+  <data name="RerankTopK" xml:space="preserve"><value>Yeniden sıralanacak sonuçlar (top-k)</value></data>
+  <data name="RerankTopKHint" xml:space="preserve"><value>Yeniden sıralayıcının yeniden sıraladığı öndeki sonuçlar (2-200); sonrakiler birleştirilmiş sırayı korur.</value></data>
+  <data name="RerankTimeLimit" xml:space="preserve"><value>Süre sınırı</value></data>
+  <data name="RerankTimeLimitHint" xml:space="preserve"><value>Yeniden sıralayıcı daha uzun sürerse (50-30000 ms), arama birleştirilmiş sırayla yanıt verir.</value></data>
+  <data name="RerankProjectOverride" xml:space="preserve"><value>Proje başına</value></data>
+  <data name="RerankProjectOverrideHint" xml:space="preserve"><value>Bir proje başka bir yeniden sıralayıcı kullanabilir. Birden çok projedeki arama yalnızca hepsi aynı yeniden sıralayıcıyı kullandığında yeniden sıralanır.</value></data>
+  <data name="RerankProjectReranker" xml:space="preserve"><value>Bu projenin yeniden sıralayıcısı</value></data>
+  <data name="RerankSameAsAll" xml:space="preserve"><value>Tüm projelerle aynı ({0})</value></data>
+  <data name="RerankExplain" xml:space="preserve"><value>Yeniden sıralayıcı çok yavaşsa, başarısız olursa veya geçersiz yanıt verirse arama sessizce birleştirilmiş sırayı korur ve denetim günlüğü geri dönüşü kaydeder (saatte en fazla bir kez). Yeniden sıralayıcı, embedding için CPU ve GPU sınırlarını ve arka plan önceliğini kullanır (Kaynak sınırları).</value></data>
+  <data name="SearchReranked" xml:space="preserve"><value>Yeniden sıralandı</value></data>
+  <data name="SearchRerankedHint" xml:space="preserve"><value>{0}, ilk {1} sonucu {2} ms içinde yeniden sıraladı.</value></data>
+  <data name="SearchRerankFallback" xml:space="preserve"><value>Birleştirilmiş sıra</value></data>
+  <data name="SearchRerankFallbackHint" xml:space="preserve"><value>{0} yeniden sıralayıcısı bu kez kullanılmadı ({1}); sonuçlar birleştirilmiş sırayı korur.</value></data>
+  <data name="SearchRerankReasonTimeout" xml:space="preserve"><value>zamanında yanıt vermedi</value></data>
+  <data name="SearchRerankReasonRefused" xml:space="preserve"><value>lisansı kullanılabilir değil</value></data>
+  <data name="SearchRerankReasonInvalid" xml:space="preserve"><value>yanıtı geçersizdi</value></data>
+  <data name="SearchRerankReasonFailed" xml:space="preserve"><value>başarısız oldu</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>Eklenti kataloğu</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>Kataloğu denetle</value></data>
   <data name="PluginCatalogEnable" xml:space="preserve"><value>Eklenti kataloğunu kullan</value></data>

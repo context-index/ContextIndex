@@ -1649,6 +1649,17 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 | `uncommittedOnly` | boolesch | nein |  |
 | `localOnly` | boolesch | nein |  |
 
+### `SearchRerankInfo` {#schema-searchrerankinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `status` | Zeichenfolge | ja |  |
+| `reranker` | Zeichenfolge, null zulässig | nein |  |
+| `name` | Zeichenfolge, null zulässig | nein |  |
+| `candidates` | Ganzzahl (int32) | nein |  |
+| `durationMs` | Ganzzahl (int64) | nein |  |
+| `reason` | Zeichenfolge, null zulässig | nein |  |
+
 ### `SearchResponse` {#schema-searchresponse}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -1668,6 +1679,7 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 | `projects` | Array von [`SearchedProject`](#schema-searchedproject) | nein |  |
 | `failedProjects` | Array von [`ProjectFailure`](#schema-projectfailure) | nein |  |
 | `partial` | boolesch | nein |  |
+| `reranking` | [`SearchRerankInfo`](#schema-searchrerankinfo), null zulässig | nein |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
@@ -1699,6 +1711,8 @@ Ein Verweis: eine Entität (per Schlüssel) oder ein Dokument (per ID oder Pfad)
 | `alsoFoundIn` | Array von [`DuplicateLocation`](#schema-duplicatelocation) | nein |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null zulässig | nein |  |
 | `attachments` | Array von [`AttachmentReference`](#schema-attachmentreference) | nein |  |
+| `reranked` | boolesch, null zulässig | nein |  |
+| `rerankScore` | Zahl (double), null zulässig | nein |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

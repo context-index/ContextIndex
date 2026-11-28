@@ -42,6 +42,11 @@ public sealed record SearchRequest
     /// typeahead of the global search records <c>quick_search</c>, so that its keystrokes do not count as searches.
     /// </summary>
     public string UsageOperation { get; init; } = "search";
+    /// <summary>
+    /// Let the selected search reranker (extension point <c>search-reranker</c>) re-order the leading results. On by default; the typeahead of
+    /// the global search and the search warm-up turn it off.
+    /// </summary>
+    public bool Rerank { get; init; } = true;
 }
 
 public sealed record SearchResultItem
@@ -79,6 +84,13 @@ public sealed record SearchResultItem
     public AttachmentInfo? Attachment { get; init; }
     /// <summary>Images and files the passage shows or links (Markdown, HTML), with the indexed attachment when it is in the index.</summary>
     public IReadOnlyList<AttachmentReference> Attachments { get; init; } = [];
+    /// <summary>
+    /// True when the search reranker placed this result (it was among the reranked top-k); null otherwise. <see cref="Score"/> stays the
+    /// fused relevance.
+    /// </summary>
+    public bool? Reranked { get; init; }
+    /// <summary>The reranker's own score of the result, when it gave one (higher is better; comparable within one search only).</summary>
+    public double? RerankScore { get; init; }
 }
 
 /// <summary>An identical passage found in another project.</summary>
@@ -118,6 +130,28 @@ public sealed record SearchResponse
     /// <summary>Projects whose database failed or timed out: their results are missing (partial result).</summary>
     public IReadOnlyList<ProjectFailure> FailedProjects { get; init; } = [];
     public bool Partial => FailedProjects.Count > 0;
+    /// <summary>What the search reranker did (extension point <c>search-reranker</c>); null when no reranker is selected for the projects.</summary>
+    public SearchRerankInfo? Reranking { get; init; }
+}
+
+/// <summary>The search reranker's part in a search.</summary>
+public sealed record SearchRerankInfo
+{
+    /// <summary>applied (the reranker ordered the leading results), fallback (it was not used this time) or skipped (not needed).</summary>
+    public required string Status { get; init; }
+    /// <summary>The reranker's key (<c>&lt;plugin id&gt;/&lt;extension id&gt;</c>); null when the projects use different rerankers.</summary>
+    public string? Reranker { get; init; }
+    /// <summary>The reranker's display name.</summary>
+    public string? Name { get; init; }
+    /// <summary>The results handed to the reranker (at most the setting SearchRerankTopK).</summary>
+    public int Candidates { get; init; }
+    /// <summary>Time of the reranker's call in milliseconds.</summary>
+    public long DurationMs { get; init; }
+    /// <summary>
+    /// Why the fused order was kept: timeout, failed, refused, invalid-output (fallback), mixed-selection, too-few-results or beyond-top-k
+    /// (skipped); null when applied.
+    /// </summary>
+    public string? Reason { get; init; }
 }
 
 // ---------------------------------------------------------------- Documents

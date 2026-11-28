@@ -88,6 +88,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
             }, cancellationToken);
         }
         ResourceLimitUsage.Count(scope.ServiceProvider.GetService<Core.Usage.FeatureUsageCounters>(), ResourceLimitUsage.SettingsChanges(previous, settings));
+        ResourceLimitUsage.Count(scope.ServiceProvider.GetService<Core.Usage.FeatureUsageCounters>(), Core.Extensions.SearchRerankUsage.SettingsChanges(previous, settings));
         var publisher = scope.ServiceProvider.GetService<IDomainEventPublisher>();
         if (publisher is not null) await publisher.PublishAsync(new SettingsChanged("system"), cancellationToken);
     }
@@ -139,6 +140,8 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         Check(s.SearchDefaultPageSize is >= 1 and <= 50 && s.SearchDefaultPageSize <= s.SearchMaxPageSize, nameof(s.SearchDefaultPageSize), ServiceMessages.SettingsPageSizeRange);
         Check(s.DefaultSearchMode is "hybrid" or "keyword" or "semantic", nameof(s.DefaultSearchMode), ServiceMessages.SettingsSearchModeInvalid);
         Check(s.SearchTestFilePenaltyPercent is >= 0 and <= 50, nameof(s.SearchTestFilePenaltyPercent), ServiceMessages.SettingsTestFilePenaltyRange);
+        Range(s.SearchRerankTopK, SearchRerankLimits.MinTopK, SearchRerankLimits.MaxTopK, nameof(s.SearchRerankTopK));
+        Range(s.SearchRerankTimeoutMs, SearchRerankLimits.MinTimeoutMs, SearchRerankLimits.MaxTimeoutMs, nameof(s.SearchRerankTimeoutMs));
         Check(s.GraphMaxDepth is >= 1 and <= 20, nameof(s.GraphMaxDepth), ServiceMessages.SettingsGraphDepthInvalid);
         Check(s.GraphDefaultDepth >= 1 && s.GraphDefaultDepth <= s.GraphMaxDepth, nameof(s.GraphDefaultDepth), ServiceMessages.SettingsGraphDepthInvalid);
         Check(s.GraphMaxNodeLimit is >= 1 and <= 5000, nameof(s.GraphMaxNodeLimit), ServiceMessages.SettingsGraphNodesInvalid);

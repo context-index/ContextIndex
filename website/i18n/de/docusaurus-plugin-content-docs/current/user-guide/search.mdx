@@ -72,6 +72,7 @@ bei den Belegen des KI-Chats:
 5. **Testdateien** verlieren einen Teil ihrer Bewertung, wenn die Suchanfrage ein Symbol nennt, das eine Quelldatei definiert ([siehe unten](#definitions-before-tests)).
 6. **Ein Ergebnis pro Datei**: Die beste Passage einer Datei steht für die gesamte Datei (<span class="ci-ui">+… weitere Treffer in diesem Dokument</span>).
    Identische Passagen in mehreren Projekten werden zu einem Ergebnis zusammengefasst, wenn *Identische Passagen zusammenfassen* aktiviert ist.
+7. **Neuordnung** (nur mit einem Reranker-Plugin): Ein Reranker kann die vorderen Ergebnisse neu ordnen ([siehe unten](#reranking)).
 
 Die **Bewertung**, die bei einem Ergebnis angezeigt wird, ist relativ: Das beste Ergebnis der Suche hat `1.000`, die anderen ihren jeweiligen Anteil daran. Die Bewertung bestimmt die Reihenfolge der Ergebnisse
 einer Suche und lässt sich nicht zwischen Suchen vergleichen. Die Moduskennzeichnung eines Ergebnisses zeigt, wie es gefunden wurde: <span class="ci-ui">Stichwort</span>,
@@ -104,6 +105,24 @@ Testdateien werden anhand ihres Pfads erkannt, nach den Konventionen der gängig
 
 Namen wie `Latest.cs`, `Contest.java` oder `AUDIT.md` bezeichnen keine Testdateien: `Test`, `Spec` und `IT` zählen nur als eigenständiges Wort
 am Ende eines Namens.
+
+### Neuordnung {#reranking}
+
+Ein Administrator kann einen **Such-Reranker** hinzufügen: ein Plugin, das die Suchanfrage und den Text der vorderen Ergebnisse liest (standardmässig
+die ersten 50) und sie in eine bessere Reihenfolge bringt, zum Beispiel mit einem Cross-Encoder-Modell. ContextIndex bringt keinen eigenen mit; ohne
+Reranker bleibt die Reihenfolge oben unverändert. Er wird unter [Einstellungen → Neuordnung der Suchergebnisse](../administration/settings#search-reranking)
+ausgewählt, für alle Projekte oder pro Projekt.
+
+Hat ein Reranker die Ergebnisse neu geordnet, steht neben dem verwendeten Modus ein dezentes Badge <span class="ci-ui">Neu geordnet</span>; sein
+Tooltip nennt den Reranker, die Anzahl der Ergebnisse und die Dauer (<span class="ci-ui" data-quote="partial">hat die ersten</span>). Die Bewertung
+eines Ergebnisses bleibt die fusionierte Relevanz, eine neu geordnete Liste muss also nicht nach Bewertung sortiert sein. War der Reranker zu langsam,
+ist er fehlgeschlagen oder hat er etwas Ungültiges zurückgegeben, schlägt die Suche nicht fehl: Die Suche zeigt dann die fusionierte Reihenfolge mit dem Badge
+<span class="ci-ui">Fusionierte Reihenfolge</span> und dem Grund in dessen Tooltip. Eine Suche über mehrere Projekte wird nur neu geordnet, wenn alle
+denselben Reranker verwenden; Seiten nach den neu geordneten Ergebnissen und die Vorschläge der globalen Suche werden nie neu geordnet.
+
+Die HTTP-API, MCP (`search_knowledge`) und die CLI melden dasselbe: `reranking` mit `status` (`applied`, `fallback`, `skipped`), dem Reranker, der
+Anzahl der `candidates`, `durationMs` und dem `reason`, sowie pro Ergebnis `reranked` und `rerankScore`. `contextindex search` ergänzt seine
+Zusammenfassungszeile um `, reranked by …` oder `, fused order (reranker …: …)`.
 
 :::warning[Nur Stichworttreffer]
 

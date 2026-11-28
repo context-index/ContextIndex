@@ -72,6 +72,7 @@ Her mod, arama sayfası, genel arama, HTTP API, MCP ve yapay zekâ sohbetinin ka
 5. **Test dosyaları**, sorguda bir kaynak dosyanın tanımladığı bir simgenin adı geçtiğinde puanlarının bir kısmını kaybeder ([aşağıda](#definitions-before-tests)).
 6. **Dosya başına tek sonuç**: bir dosyayı en iyi pasajı temsil eder (<span class="ci-ui">Bu belgede +… eşleşme daha</span>) ve
    *Aynı pasajları birleştir* açıkken birden fazla projedeki aynı pasajlar tek sonuç hâline gelir.
+7. **Yeniden sıralama** (yalnızca bir yeniden sıralama eklentisiyle): bir yeniden sıralayıcı öndeki sonuçları yeniden sıralayabilir ([aşağıda](#reranking)).
 
 Bir sonuçta gösterilen **puan** görecelidir: aramanın en iyi sonucu `1.000` değerini alır, diğerleri ise buna oranlarını. Tek bir aramanın
 sonuçlarını sıralar ve farklı aramalar arasında karşılaştırılamaz. Bir sonucun mod rozeti, nasıl bulunduğunu belirtir: <span class="ci-ui">Anahtar kelime</span>,
@@ -104,6 +105,24 @@ Test dosyaları, yaygın dillerin ve test çerçevelerinin kurallarına göre yo
 
 `Latest.cs`, `Contest.java` veya `AUDIT.md` gibi adlar test dosyası değildir: `Test`, `Spec` ve `IT` yalnızca adın sonunda
 bağımsız bir sözcük olarak yer aldıklarında sayılır.
+
+### Yeniden sıralama {#reranking}
+
+Bir yönetici bir **arama yeniden sıralayıcısı** ekleyebilir: sorguyu ve öndeki sonuçların metnini (varsayılan olarak ilk 50) okuyan ve bunları
+daha iyi bir sıraya koyan bir eklenti; örneğin bir cross-encoder modeliyle. ContextIndex kendi yeniden sıralayıcısını getirmez; yeniden sıralayıcı
+olmadan yukarıdaki sıra olduğu gibi kalır. [Ayarlar → Aramayı yeniden sıralama](../administration/settings#search-reranking) altında, tüm projeler
+için veya proje başına seçilir.
+
+Bir yeniden sıralayıcı sonuçları yeniden sıraladığında, kullanılan modun yanında göze batmayan bir <span class="ci-ui">Yeniden sıralandı</span>
+rozeti bulunur; ipucu yeniden sıralayıcının adını, sonuç sayısını ve süreyi belirtir (<span class="ci-ui" data-quote="partial">yeniden sıraladı</span>).
+Bir sonucun puanı birleştirilmiş alaka değeri olarak kalır; bu nedenle yeniden sıralanmış bir listenin puana göre sıralı olması gerekmez. Yeniden
+sıralayıcı çok yavaş kaldığında, başarısız olduğunda veya geçersiz bir yanıt verdiğinde arama başarısız olmaz: birleştirilmiş sırayı
+<span class="ci-ui">Birleştirilmiş sıra</span> rozetiyle ve ipucunda nedeniyle gösterir. Birden çok projedeki bir arama yalnızca hepsi aynı yeniden
+sıralayıcıyı kullandığında yeniden sıralanır; yeniden sıralanan sonuçlardan sonraki sayfalar ve genel aramanın önerileri hiçbir zaman yeniden sıralanmaz.
+
+HTTP API, MCP (`search_knowledge`) ve CLI aynısını bildirir: `status` (`applied`, `fallback`, `skipped`), yeniden sıralayıcı, `candidates` sayısı,
+`durationMs` ve `reason` ile `reranking`; sonuç başına da `reranked` ve `rerankScore`. `contextindex search`, özet satırına `, reranked by …`
+veya `, fused order (reranker …: …)` ekler.
 
 :::warning[Yalnızca anahtar kelime sonuçları]
 

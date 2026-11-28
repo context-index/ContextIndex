@@ -38,7 +38,9 @@ Pfadpräfix, nur freigegebene, nur committete) sind hier nicht verfügbar.
 ```
 
 - Die erste Zeile: die **Gesamtzahl** der Treffer (nicht nur der ausgegebenen), der **verwendete** Modus und die Zeit in
-  Millisekunden.
+  Millisekunden. Solange ein Such-Reranker-Plugin ausgewählt ist, endet sie mit `, reranked by <name>` oder, wenn der Reranker diesmal nicht
+  verwendet wurde, mit `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). Siehe
+  [Neuordnung](../user-guide/search#reranking).
 - Jedes Ergebnis: `[score] project:source/path:start-end  (matched by) title`, gefolgt von bis zu **sechs Zeilen** des Auszugs, eingerückt
   um vier Leerzeichen. `source` ist der Name des Quellordners, `start-end` der Zeilenbereich des Auszugs. „Gefunden durch“ ist `keyword`,
   `semantic` oder `hybrid`, wenn beide die Textstelle gefunden haben.

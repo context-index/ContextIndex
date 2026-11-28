@@ -310,6 +310,16 @@ public sealed class SystemSettings
     /// tests that use it. Queries about tests are not affected; 0 turns it off. Range 0-50, default 10.
     /// </summary>
     public int SearchTestFilePenaltyPercent { get; set; } = 10;
+    /// <summary>
+    /// The leading results a search reranker (extension point <c>search-reranker</c>) re-orders after reciprocal-rank fusion; the results
+    /// after them keep the fused order. Range 2-200, default 50. Used only while a reranker is selected.
+    /// </summary>
+    public int SearchRerankTopK { get; set; } = Plugins.SearchRerankLimits.DefaultTopK;
+    /// <summary>
+    /// The time limit of a search reranker's answer in milliseconds; when it is over, the search answers in the fused order (a fallback).
+    /// Range 50-30000, default 1500.
+    /// </summary>
+    public int SearchRerankTimeoutMs { get; set; } = Plugins.SearchRerankLimits.DefaultTimeoutMs;
     /// <summary>Store query text in usage metrics. Off by default for privacy; only counts and timings are kept.</summary>
     public bool RecordQueryText { get; set; }
     public int UsageRetentionDays { get; set; } = 90;

@@ -38,7 +38,9 @@ solo aprobados, solo con commit) no están disponibles aquí.
 ```
 
 - La primera línea: el número **total** de coincidencias (no solo las que se muestran), el modo **utilizado** y el tiempo en
-  milisegundos.
+  milisegundos. Mientras hay un plugin reordenador de búsqueda seleccionado, termina con `, reranked by <name>` o, cuando el reordenador no se
+  usó esta vez, `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). Consulte
+  [Reordenación](../user-guide/search#reranking).
 - Cada resultado: `[score] project:source/path:start-end  (matched by) title`, seguido de un máximo de **seis líneas** del extracto, con una sangría
   de cuatro espacios. `source` es el nombre de la carpeta de origen y `start-end`, el intervalo de líneas del extracto. «Matched by» es `keyword`,
   `semantic` o `hybrid` cuando ambos métodos han encontrado el pasaje.

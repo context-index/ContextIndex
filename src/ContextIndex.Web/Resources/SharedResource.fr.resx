@@ -2945,6 +2945,30 @@
   <data name="ExtensionPoint_project-partitioning" xml:space="preserve"><value>Partitionnement de monorepo</value></data>
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Carte des fonctionnalités du projet</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Rapport d'économies</value></data>
+  <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Réordonnanceur de recherche</value></data>
+  <data name="RerankTitle" xml:space="preserve"><value>Réordonnancement de la recherche</value></data>
+  <data name="RerankHint" xml:space="preserve"><value>Un plugin de réordonnancement réordonne les premiers résultats de recherche après le classement fusionné, par exemple avec un modèle cross-encoder.</value></data>
+  <data name="RerankNoPlugins" xml:space="preserve"><value>Aucun plugin actif ne fournit de réordonnanceur. Les résultats de recherche gardent l'ordre fusionné.</value></data>
+  <data name="RerankReranker" xml:space="preserve"><value>Réordonnanceur</value></data>
+  <data name="RerankRerankerHint" xml:space="preserve"><value>Utilisé pour chaque projet sans choix propre. Le choix s'applique immédiatement ; le top-k et la limite de temps s'appliquent à l'enregistrement.</value></data>
+  <data name="RerankNone" xml:space="preserve"><value>Aucun (ordre fusionné)</value></data>
+  <data name="RerankTopK" xml:space="preserve"><value>Résultats à réordonner (top-k)</value></data>
+  <data name="RerankTopKHint" xml:space="preserve"><value>Les premiers résultats que le réordonnanceur réordonne (2-200) ; les résultats suivants gardent l'ordre fusionné.</value></data>
+  <data name="RerankTimeLimit" xml:space="preserve"><value>Limite de temps</value></data>
+  <data name="RerankTimeLimitHint" xml:space="preserve"><value>Si le réordonnanceur prend plus de temps (50-30000 ms), la recherche répond dans l'ordre fusionné.</value></data>
+  <data name="RerankProjectOverride" xml:space="preserve"><value>Par projet</value></data>
+  <data name="RerankProjectOverrideHint" xml:space="preserve"><value>Un projet peut utiliser un autre réordonnanceur. Une recherche sur plusieurs projets n'est réordonnée que si tous utilisent le même réordonnanceur.</value></data>
+  <data name="RerankProjectReranker" xml:space="preserve"><value>Réordonnanceur de ce projet</value></data>
+  <data name="RerankSameAsAll" xml:space="preserve"><value>Comme tous les projets ({0})</value></data>
+  <data name="RerankExplain" xml:space="preserve"><value>Si le réordonnanceur est trop lent, échoue ou donne une réponse invalide, la recherche garde sans bruit l'ordre fusionné et le journal d'audit enregistre le repli (au plus une fois par heure). Le réordonnanceur utilise les limites CPU et GPU de l'embedding et la priorité d'arrière-plan (Limites de ressources).</value></data>
+  <data name="SearchReranked" xml:space="preserve"><value>Réordonné</value></data>
+  <data name="SearchRerankedHint" xml:space="preserve"><value>{0} a réordonné les {1} premiers résultats en {2} ms.</value></data>
+  <data name="SearchRerankFallback" xml:space="preserve"><value>Ordre fusionné</value></data>
+  <data name="SearchRerankFallbackHint" xml:space="preserve"><value>Le réordonnanceur {0} n'a pas été utilisé cette fois ({1}) ; les résultats gardent l'ordre fusionné.</value></data>
+  <data name="SearchRerankReasonTimeout" xml:space="preserve"><value>il n'a pas répondu à temps</value></data>
+  <data name="SearchRerankReasonRefused" xml:space="preserve"><value>sa licence n'est pas utilisable</value></data>
+  <data name="SearchRerankReasonInvalid" xml:space="preserve"><value>sa réponse était invalide</value></data>
+  <data name="SearchRerankReasonFailed" xml:space="preserve"><value>il a échoué</value></data>
   <data name="PluginCatalogTitle" xml:space="preserve"><value>Catalogue de plugins</value></data>
   <data name="PluginCatalogRefresh" xml:space="preserve"><value>Consulter le catalogue</value></data>
   <data name="PluginCatalogEnable" xml:space="preserve"><value>Utiliser le catalogue de plugins</value></data>

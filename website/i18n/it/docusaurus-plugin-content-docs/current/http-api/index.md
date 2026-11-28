@@ -178,6 +178,9 @@ La risposta (abbreviata):
   `true`.
 - Altri filtri: `kind` (tipi di documento, ripetibile), `branch`, `pathPrefix`, `approvedOnly`, `committedOnly`, `includeLinked`,
   `collapseDuplicates`.
+- Quando per i progetti è selezionato un plugin di riordinamento della ricerca, `reranking` indica se ha riordinato i primi risultati (`status`
+  `applied`, `fallback` o `skipped`, con `reranker`, `name`, `candidates`, `durationMs` e `reason`); i risultati riordinati riportano
+  `reranked` e `rerankScore`. Vedi [Riordinamento](../user-guide/search#reranking).
 
 ### Leggi un documento {#example-document}
 

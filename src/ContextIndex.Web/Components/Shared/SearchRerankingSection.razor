@@ -1,0 +1,119 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Plugins
+@using ContextIndex.Core.Projects
+@using ContextIndex.Core.Settings
+@using ContextIndex.Infrastructure.Extensions
+
+@* Search reranking (Administration → Settings; extension point search-reranker, plugin API 1.6): which reranker re-orders the leading search
+   results, for all projects and per project (applied at once through the extension point host, audited as extension-point.selection-changed),
+   and how many results it re-orders and how long it may take (part of the settings the page saves, audited as settings.updated). Without a
+   plugin that provides a reranker the results keep the fused order. *@
+<Section Title="@L["RerankTitle"]" Description="@L["RerankHint"]" Id="search-reranking" data-testid="settings-search-reranking"
+         data-ui-id="admin.settings.search-reranking" ErrorCount="@ErrorCount">
+    @if (point is { Contributions.Count: 0 })
+    {
+        <Callout Tone="Tone.Info" Dense="true" data-testid="search-reranking-no-plugins" data-ui-id="admin.settings.search-reranking.no-plugins">@L["RerankNoPlugins"]</Callout>
+    }
+    @foreach (var problem in point?.Contributions.Where(c => !c.Usable) ?? [])
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-testid="search-reranking-licence">@L["ExtensionPointLicenceProblem", problem.DisplayName, problem.LicenseProblem ?? ""]</Callout>
+    }
+    <div class="ci-form-grid" style="--ci-min:200px">
+        <Select TValue="string" Value="@GlobalSelection" ValueChanged="SelectGlobalAsync" Disabled="@(busy || point is not { Contributions.Count: > 0 })"
+                Label="@L["RerankReranker"]" HelperText="@L["RerankRerankerHint"]" Id="settings-search-reranker"
+                data-testid="search-reranker" data-ui-id="admin.settings.search-reranking.reranker">
+            <SelectOption Value="@string.Empty">@L["RerankNone"]</SelectOption>
+            @foreach (var contribution in point?.Contributions ?? [])
+            {
+                <SelectOption Value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</SelectOption>
+            }
+        </Select>
+        <NumberField TValue="int" @bind-Value="Settings.SearchRerankTopK" Id="settings-search-rerank-top-k" Error="@FieldError("SearchRerankTopK")"
+                     Label="@L["RerankTopK"]" HelperText="@L["RerankTopKHint"]" Min="2" Max="200"
+                     data-testid="search-rerank-top-k" data-ui-id="admin.settings.search-reranking.top-k" />
+        <NumberField TValue="int" @bind-Value="Settings.SearchRerankTimeoutMs" Id="settings-search-rerank-timeout" Error="@FieldError("SearchRerankTimeoutMs")"
+                     Label="@L["RerankTimeLimit"]" HelperText="@L["RerankTimeLimitHint"]" Suffix="ms" Step="50"
+                     Min="50" Max="30000"
+                     data-testid="search-rerank-time-limit" data-ui-id="admin.settings.search-reranking.time-limit" />
+    </div>
+    @if (point is { Contributions.Count: > 0 } && projects.Count > 0)
+    {
+        <h3 class="ci-settings-sub">@L["RerankProjectOverride"]</h3>
+        <p class="ci-help">@L["RerankProjectOverrideHint"]</p>
+        <div class="ci-form-row" data-testid="search-reranking-project" data-ui-id="admin.settings.search-reranking.project-override">
+            <Select TValue="string" @bind-Value="project" Disabled="busy" Label="@L["Project"]" Id="settings-search-rerank-project"
+                    data-ui-id="admin.settings.search-reranking.project-override.project">
+                @foreach (var p in projects)
+                {
+                    <SelectOption Value="@p.Id">@p.Name (@p.Id)</SelectOption>
+                }
+            </Select>
+            <Select TValue="string" Value="@ProjectSelection" ValueChanged="SelectProjectAsync" Disabled="busy" Label="@L["RerankProjectReranker"]"
+                    Id="settings-search-rerank-project-reranker" data-testid="search-reranker-project"
+                    data-ui-id="admin.settings.search-reranking.project-override.reranker">
+                <SelectOption Value="@string.Empty">@L["RerankSameAsAll", GlobalName]</SelectOption>
+                @foreach (var contribution in point.Contributions)
+                {
+                    <SelectOption Value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</SelectOption>
+                }
+            </Select>
+        </div>
+    }
+    <p class="ci-help ci-small" data-testid="search-reranking-explanation" data-ui-id="admin.settings.search-reranking.explanation">@L["RerankExplain"]</p>
+</Section>
+
+@code {
+    /// <summary>The settings being edited (the page saves top-k and the time limit).</summary>
+    [Parameter, EditorRequired] public SystemSettings Settings { get; set; } = default!;
+
+    /// <summary>The page's validation message of a setting.</summary>
+    [Parameter] public Func<string, string?> FieldError { get; set; } = _ => null;
+
+    /// <summary>Validation messages in this section (the section's error badge).</summary>
+    [Parameter] public int ErrorCount { get; set; }
+
+    private ExtensionPointInfo? point;
+    private IReadOnlyList<Project> projects = [];
+    private string? project;
+    private bool busy;
+
+    /// <summary>The reranker selected for all projects ("" = none).</summary>
+    private string GlobalSelection => point?.Selected.FirstOrDefault() ?? "";
+
+    /// <summary>The selected project's own reranker ("" = the one of all projects).</summary>
+    private string ProjectSelection =>
+        project is not null && point?.ProjectSelections.GetValueOrDefault(project) is { Count: > 0 } own ? own[0] : "";
+
+    /// <summary>What the projects without their own selection use.</summary>
+    private string GlobalName =>
+        point?.Effective.FirstOrDefault() is { } key ? point.Contributions.FirstOrDefault(c => c.Key == key)?.DisplayName ?? key : L["RerankNone"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        await TryAsync(async () =>
+            projects = (await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct)))
+                .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList());
+        project = projects.FirstOrDefault()?.Id;
+    }
+
+    private async Task LoadAsync() =>
+        await TryAsync(async () =>
+            point = (await QueryAdminAsync((sp, scope, ct) => sp.Get<ExtensionPointHost>().DescribeAsync(scope, ct)))
+                .FirstOrDefault(p => p.Name == PluginExtensionPoints.SearchReranker));
+
+    private Task SelectGlobalAsync(string? key) => SelectAsync(key, null);
+
+    private Task SelectProjectAsync(string? key) => project is { } id ? SelectAsync(key, id) : Task.CompletedTask;
+
+    private async Task SelectAsync(string? key, string? projectId)
+    {
+        busy = true;
+        IReadOnlyList<string> keys = string.IsNullOrEmpty(key) ? [] : [key];
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) =>
+                sp.Get<ExtensionPointHost>().SelectAsync(scope, PluginExtensionPoints.SearchReranker, new ExtensionSelectionRequest(keys, projectId), ct)),
+                L["ExtensionPointSaved"]))
+            await LoadAsync();
+        busy = false;
+    }
+}

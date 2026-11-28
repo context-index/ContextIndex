@@ -31,26 +31,47 @@ public sealed class ExtensionStateStore(IServiceScopeFactory scopes, TimeProvide
         return Deserialize<T>(json);
     }
 
-    /// <summary>The cached document without waiting for the database when the cache is fresh (hot paths: searches, embedding calls).</summary>
+    /// <summary>
+    /// The cached document without waiting for the database when the cache is fresh (hot paths: searches, embedding calls). The document is
+    /// shared by every caller until its JSON changes (it is parsed once per change, not per call): read it, never change it.
+    /// </summary>
     public T GetCached<T>(string name) where T : class, new()
     {
         if (cache.TryGetValue(name, out var entry))
         {
             // Stale: answer with the cached copy and refresh it in the background (one refresh at a time per document).
-            if (clock.GetUtcNow() - entry.At >= CacheLifetime && refreshing.TryAdd(name, 0))
-                _ = Task.Run(async () =>
-                {
-                    try { await ReadAsync(name, CancellationToken.None, force: true); }
-                    catch (Exception ex) when (ex is not OutOfMemoryException) { /* keep the cached copy */ }
-                    finally { refreshing.TryRemove(name, out _); }
-                });
-            return Deserialize<T>(entry.Value);
+            if (clock.GetUtcNow() - entry.At >= CacheLifetime && refreshing.TryAdd(name, 0)) Refresh(name);
+            if (parsed.TryGetValue((name, typeof(T)), out var known) && string.Equals(known.Json, entry.Value, StringComparison.Ordinal)) return (T)known.Value;
+            var document = Deserialize<T>(entry.Value);
+            parsed[(name, typeof(T))] = (entry.Value, document);
+            return document;
         }
+        return ReadNow<T>(name);
+    }
+
+    /// <summary>The first read of a document (not cached yet), waiting for the database (its own method for the reason of <see cref="Refresh"/>).</summary>
+    private T ReadNow<T>(string name) where T : class, new()
+    {
         try { return Task.Run(() => GetAsync<T>(name, CancellationToken.None)).GetAwaiter().GetResult(); }
         catch (Exception ex) when (ex is not OutOfMemoryException) { return new T(); }
     }
 
     private readonly ConcurrentDictionary<string, byte> refreshing = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Reads a stale document again in the background. A method of its own: a lambda in <see cref="GetCached{T}"/> that captures the name would
+    /// allocate its closure on every call, also on the hot path that only reads the cache.
+    /// </summary>
+    private void Refresh(string name) =>
+        _ = Task.Run(async () =>
+        {
+            try { await ReadAsync(name, CancellationToken.None, force: true); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { /* keep the cached copy */ }
+            finally { refreshing.TryRemove(name, out _); }
+        });
+
+    /// <summary>The parsed documents of <see cref="GetCached{T}"/> with the JSON they were parsed from.</summary>
+    private readonly ConcurrentDictionary<(string Name, Type Type), (string? Json, object Value)> parsed = new();
 
     /// <summary>
     /// Changes a document under a process-wide lock: <paramref name="change"/> gets the current document and returns the new one (or null to
@@ -85,7 +106,11 @@ public sealed class ExtensionStateStore(IServiceScopeFactory scopes, TimeProvide
     }
 
     /// <summary>Drops the cached copies (tests; after a change signalled by another process).</summary>
-    public void Invalidate() => cache.Clear();
+    public void Invalidate()
+    {
+        cache.Clear();
+        parsed.Clear();
+    }
 
     private async Task<string?> ReadAsync(string name, CancellationToken cancellationToken, bool force = false)
     {

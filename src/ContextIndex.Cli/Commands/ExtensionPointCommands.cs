@@ -23,7 +23,7 @@ public static class ExtensionPointCommands
             {
                 ["keys"] = Keys(c.Argument(1, "keys")),
                 ["projectId"] = c.Value("project"),
-            }, [CliOption.Text("project", "id", "Only for this project (project-scoped points: vector-search).")],
+            }, [CliOption.Text("project", "id", "Only for this project (project-scoped points: vector-search, search-reranker).")],
             details: "Keys are <plugin id>/<extension id> (contextindex extensions list). Nothing changes until a contribution is selected.");
 
         // Vector space versions (zero-downtime embedding model switch)

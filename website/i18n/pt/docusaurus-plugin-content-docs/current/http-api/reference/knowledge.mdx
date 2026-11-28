@@ -1649,6 +1649,17 @@ Uma referência: uma entidade (por chave) ou um documento (por id ou caminho), o
 | `uncommittedOnly` | booleano | não |  |
 | `localOnly` | booleano | não |  |
 
+### `SearchRerankInfo` {#schema-searchrerankinfo}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `status` | cadeia de caracteres | sim |  |
+| `reranker` | cadeia de caracteres, anulável | não |  |
+| `name` | cadeia de caracteres, anulável | não |  |
+| `candidates` | inteiro (int32) | não |  |
+| `durationMs` | inteiro (int64) | não |  |
+| `reason` | cadeia de caracteres, anulável | não |  |
+
 ### `SearchResponse` {#schema-searchresponse}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
@@ -1668,6 +1679,7 @@ Uma referência: uma entidade (por chave) ou um documento (por id ou caminho), o
 | `projects` | array de [`SearchedProject`](#schema-searchedproject) | não |  |
 | `failedProjects` | array de [`ProjectFailure`](#schema-projectfailure) | não |  |
 | `partial` | booleano | não |  |
+| `reranking` | [`SearchRerankInfo`](#schema-searchrerankinfo), anulável | não |  |
 
 ### `SearchResultItem` {#schema-searchresultitem}
 
@@ -1699,6 +1711,8 @@ Uma referência: uma entidade (por chave) ou um documento (por id ou caminho), o
 | `alsoFoundIn` | array de [`DuplicateLocation`](#schema-duplicatelocation) | não |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), anulável | não |  |
 | `attachments` | array de [`AttachmentReference`](#schema-attachmentreference) | não |  |
+| `reranked` | booleano, anulável | não |  |
+| `rerankScore` | número (double), anulável | não |  |
 
 ### `SearchedProject` {#schema-searchedproject}
 

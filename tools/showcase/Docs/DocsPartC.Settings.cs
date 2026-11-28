@@ -70,6 +70,16 @@ public sealed partial class DocsPartC
                 { "statistics", "[data-testid=settings-usage-statistics]" },
             });
 
+            // Search reranking (extension point search-reranker): without a reranker plugin the info callout and the defaults.
+            await DetailAsync(page, variant, "settings/search-reranking", "[data-ui-id='admin.settings.search-reranking']", new Regions
+            {
+                { "no-plugins", "[data-ui-id='admin.settings.search-reranking.no-plugins']" },
+                { "reranker", ".ci-field:has(#settings-search-reranker)" },
+                { "top-k", ".ci-field:has(#settings-search-rerank-top-k)" },
+                { "time-limit", ".ci-field:has(#settings-search-rerank-timeout)" },
+                { "explanation", "[data-ui-id='admin.settings.search-reranking.explanation']" },
+            });
+
             // A rule between two values: a default page size above the maximum is refused at Save, on the default page size.
             await page.Locator("#settings-search-max-page-size").FillAsync("10");
             await page.Locator("#settings-search-max-page-size").BlurAsync();
