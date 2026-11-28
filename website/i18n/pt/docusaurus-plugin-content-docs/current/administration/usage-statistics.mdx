@@ -1,6 +1,6 @@
 ---
 title: "Estatísticas de utilização anónimas"
-description: "O que as estatísticas de utilização anónimas contêm e nunca contêm, todos os contadores e chaves de utilização de funcionalidades, a pré-visualização exata do relatório, os dois interruptores, o estado, Enviar agora e Eliminar estatísticas locais, como os dados são protegidos e a configuração."
+description: "O que as estatísticas de utilização anónimas contêm e nunca contêm, todos os contadores e chaves de utilização de funcionalidades, a pré-visualização exata do relatório, os últimos relatórios enviados com a resposta do recetor, os dois interruptores, o estado, Enviar agora e Eliminar estatísticas locais, como os dados são protegidos e a configuração."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -28,6 +28,9 @@ Abra a página na barra lateral em **Administração → Estatísticas de utiliz
    interruptores. Consulte [Os interruptores](#the-switches).
 3. <span class="ci-ui">Estado</span>: o recetor, as horas guardadas, a verificação de integridade e o último envio. Consulte [Estado](#status).
 4. <span class="ci-ui">Próximo relatório (pré-visualização)</span>: o JSON real do próximo relatório. Consulte [A pré-visualização](#the-preview).
+
+Entre o estado e a pré-visualização, <span class="ci-ui">Último relatório enviado</span> mostra o que foi realmente enviado da última vez e
+o que o recetor respondeu. Consulte [Último relatório enviado](#last-sent-report).
 
 A página tem o título <span class="ci-ui">Estatísticas de utilização anónimas</span>: <span class="ci-ui">Contagens anónimas que ajudam a melhorar o ContextIndex. Pode ver exatamente o que é enviado e desativá-lo a qualquer momento.</span>
 
@@ -336,7 +339,7 @@ esquema 1, descarta as contagens de funcionalidades desse período e envia o esq
    resultado do envio (os leitores de ecrã anunciam <span class="ci-ui">Envio concluído.</span>). <span class="ci-ui">Eliminar estatísticas locais</span> pergunta <span class="ci-ui">Eliminar todas as estatísticas de
    utilização guardadas neste servidor? Os relatórios já enviados ficam no recetor.</span> e confirma com
    <span class="ci-ui">As estatísticas de utilização locais foram eliminadas.</span> (registado na auditoria como `usage-statistics.deleted`); começa uma nova cadeia e as
-   contagens de funcionalidades também são eliminadas.
+   contagens de funcionalidades e o [histórico dos últimos envios](#last-sent-report) também são eliminados.
 5. Motivo pelo qual <span class="ci-ui">Enviar agora</span> está desativado: <span class="ci-ui">Ative as estatísticas de utilização para enviar.</span> ou
    <span class="ci-ui">«Enviar agora» precisa de um recetor (ContextIndex:UsageStatistics:Endpoint).</span>
 
@@ -358,6 +361,53 @@ Os resultados de um envio:
 gerada a partir das horas guardadas e das contagens de funcionalidades atuais, exatamente como um relatório real (com o `batchId` de um relatório que aguarda
 uma nova tentativa, ou `null` nos restantes casos). <span class="ci-ui">Atualizar pré-visualização</span> volta a gerá-la. Leia-a antes de decidir: o que vê é tudo o que
 é enviado.
+
+## Último relatório enviado {#last-sent-report}
+
+A pré-visualização mostra o que *será* enviado. <span class="ci-ui">Último relatório enviado</span> mostra o que *foi* enviado: <span class="ci-ui">O relatório exatamente como foi enviado, quando foi enviado e o que o recetor respondeu. Os últimos 10 envios ficam guardados apenas neste servidor; nada mais é enviado.</span>
+
+<Screenshot
+  name="usage-statistics/last-sent"
+  alt="Último relatório enviado: a hora e a resposta do recetor, o conteúdo tal como enviado e a lista dos últimos envios"
+  marks={[
+    {n: 1, region: 'answer'},
+    {n: 2, region: 'payload'},
+    {n: 3, region: 'history'},
+  ]}
+/>
+
+1. <span class="ci-ui">Resposta do recetor</span>, com <span class="ci-ui">Enviado</span> (a hora), <span class="ci-ui">Id do relatório</span>
+   (o `batchId`), <span class="ci-ui">Conteúdo</span> (horas, esquema e tamanho) e <span class="ci-ui">Enviado por</span>:
+   <span class="ci-ui">Enviar agora nesta página</span>, <span class="ci-ui">Enviar agora na API ou na CLI</span>,
+   <span class="ci-ui">O envio após a nova ligação</span> ou <span class="ci-ui">O envio diário</span>. A resposta é um distintivo com o
+   estado HTTP e o código de erro do recetor:
+
+   | Resposta | Significado |
+   |---|---|
+   | <span class="ci-ui">Aceite</span> | O recetor guardou o relatório (`HTTP 200`). <span class="ci-ui">O recetor já tinha guardado este relatório; foi contado uma única vez.</span> quando era a repetição de um relatório cuja resposta se perdeu. |
+   | <span class="ci-ui">Rejeitado</span> | <span class="ci-ui">O recetor recusou estas horas definitivamente; não voltam a ser enviadas.</span> (por exemplo `HTTP 400 · invalid-schema` ou `HTTP 422 · implausible`). |
+   | <span class="ci-ui">Assinatura recusada</span> | `HTTP 401`: o recetor já não conhece a instalação; o ContextIndex regista-se de novo. |
+   | <span class="ci-ui">Id de relatório em uso</span> | `HTTP 409`: o recetor tem outro relatório com este id. |
+   | <span class="ci-ui">Não guardado</span> | Um erro do servidor, um limite de pedidos ou <span class="ci-ui">Sem resposta (erro de rede ou tempo esgotado)</span>. <span class="ci-ui">As horas ficam guardadas e voltam a ser enviadas mais tarde.</span> |
+
+2. <span class="ci-ui">Conteúdo tal como enviado</span>: o corpo do pedido exatamente como foi transmitido. <span class="ci-ui">Mostrado com indentação para leitura; foi enviado como JSON compacto de …</span> A API HTTP devolve o corpo byte a byte.
+3. <span class="ci-ui">Últimos envios (no máximo 10)</span>, do mais recente para o mais antigo, com a hora, a resposta, as horas e o tamanho.
+   <span class="ci-ui">Mostrar</span> abre esse relatório acima. Um recetor que ainda não aceita a utilização de funcionalidades mostra
+   dois envios do mesmo relatório: primeiro <span class="ci-ui">Rejeitado</span> com `invalid-schema` e depois as mesmas horas sem a
+   utilização de funcionalidades, aceites.
+
+O histórico é uma tabela da base de dados de gestão (`ci_usage_sent_reports`). Contém apenas o que já foi enviado, nunca é enviado, as
+entradas mais antigas são eliminadas após o décimo envio e <span class="ci-ui">Eliminar estatísticas locais</span> elimina-o. A sua
+leitura não é registada na auditoria (não altera nada). Os mesmos dados estão disponíveis na API HTTP e na CLI:
+
+| Finalidade | API HTTP | CLI |
+|---|---|---|
+| Os últimos envios (sem o conteúdo) | `GET /api/v1/admin/usage-statistics/sent` | `contextindex usage-statistics sent` |
+| O último relatório com o conteúdo exato | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
+| Um relatório do histórico | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
+
+Antes do primeiro envio, a secção mostra <span class="ci-ui">Ainda não foi enviado nenhum relatório.</span> e a API responde `404` com o
+código `usage-statistics-not-sent`.
 
 ## Como funciona {#how-it-works}
 
@@ -403,7 +453,7 @@ A recolha de estatísticas e de utilização de funcionalidades é determinada p
 instalação nunca envia nada, defina `ContextIndex__UsageStatistics__Endpoint=off`.
 
 As mesmas funções estão disponíveis na HTTP API para administradores (sessão do navegador, com cada alteração registada na auditoria):
-`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` com
+`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `GET …/sent`, `GET …/sent/last`, `GET …/sent/{id}`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` com
 `usage-statistics-disabled` ou `usage-statistics-no-endpoint`) e `DELETE …/data`. Consulte a
 [referência da API](../http-api/reference/administration).
 
