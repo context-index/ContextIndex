@@ -342,6 +342,17 @@ public sealed partial class DocsPartC
             { "analytics", "[data-testid=request-analytics]" },
             { "clients", "[data-testid=my-mcp-by-client]" },
         });
+
+        // The Tokens tab: the own token analytics.
+        await page.Locator(".ci-tabset > [role=tablist] [role=tab]").Nth(2).ClickAsync();
+        await page.Locator("[data-testid=my-token-usage]").WaitForAsync();
+        await SettleAsync(page);
+        await PageAsync(page, variant, "my-usage/tokens", "/account/usage", new Regions
+        {
+            { "totals", "[data-testid=my-tokens-totals]" },
+            { "chart", "[data-ui-id='account.usage.tokens.summary.per-day']" },
+            { "channels", "[data-testid=my-tokens-channels]" },
+        });
     }
 
     // ------------------------------------------------------------------ my notifications

@@ -10,8 +10,48 @@ The endpoints of the group *Account*. How to read this page: [API reference](../
 
 | Endpoint | Summary | Access |
 |---|---|---|
+| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel. | Read |
 | [`PUT /api/v1/account/language`](#put-account-language) | Set the caller's language of the interface and of their notifications (audited). The browser keeps its own language cookie. | Session |
 | [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | The caller's own MCP usage (tools, clients, errors, latency) in a range, like My usage (API keys and OAuth tokens count for their owner). | Session |
+
+## `GET /api/v1/account/usage/tokens` {#get-account-usage-tokens}
+
+Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.
+
+range is 7d, 30d (default), 90d, 365d or all; or give from and to (yyyy-MM-dd, UTC days, both inclusive); projectId limits it to one project. Only your own calls are counted. Counts only: no query, passage or file name is stored.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `range` | query | string, one of `7d`, `30d`, `90d`, `365d`, `all` | no | `30d` | Period ending today (UTC days), or pass from and to instead.<br/>Allowed values:<br/>- `7d`: Last 7 days<br/>- `30d`: Last 30 days<br/>- `90d`: Last 90 days<br/>- `365d`: Last year<br/>- `all`: Since the oldest day with data |
+| `from` | query | string | no |  | First UTC day (yyyy-MM-dd, inclusive), together with to. |
+| `to` | query | string | no |  | Last UTC day (yyyy-MM-dd, inclusive), together with from. |
+| `projectId` | query | string | no |  | Only the calls about this one project. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`TokenAnalyticsSummary`](#schema-tokenanalyticssummary) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/usage/tokens"
+```
 
 ## `PUT /api/v1/account/language` {#put-account-language}
 
@@ -194,5 +234,67 @@ The JSON objects of the requests and responses on this page. Property names are 
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `language` | string | yes |  |
+
+### `TokenAnalyticsChannelTotals` {#schema-tokenanalyticschanneltotals}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `channel` | string | yes |  |
+| `totals` | [`TokenAnalyticsTotals`](#schema-tokenanalyticstotals) | yes |  |
+
+### `TokenAnalyticsDay` {#schema-tokenanalyticsday}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `day` | string (date) | yes |  |
+| `calls` | integer (int64) | yes |  |
+| `returnedTokens` | integer (int64) | yes |  |
+| `naiveTokens` | integer (int64) | yes |  |
+| `savedTokens` | integer (int64) | yes |  |
+
+### `TokenAnalyticsOverhead` {#schema-tokenanalyticsoverhead}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `recorded` | integer (int64) | yes |  |
+| `written` | integer (int64) | yes |  |
+| `dropped` | integer (int64) | yes |  |
+| `pending` | integer (int32) | yes |  |
+| `batches` | integer (int64) | yes |  |
+| `recordMicroseconds` | number (double) | yes |  |
+| `batchMilliseconds` | number (double) | yes |  |
+
+### `TokenAnalyticsSummary` {#schema-tokenanalyticssummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `range` | string | yes |  |
+| `from` | string (date) | no |  |
+| `to` | string (date) | no |  |
+| `enabled` | boolean | no |  |
+| `rawRetentionDays` | integer (int32) | no |  |
+| `oldestDay` | string (date), nullable | no |  |
+| `ownOnly` | boolean | no |  |
+| `totals` | [`TokenAnalyticsTotals`](#schema-tokenanalyticstotals) | yes |  |
+| `byDay` | array of [`TokenAnalyticsDay`](#schema-tokenanalyticsday) | no |  |
+| `byChannel` | array of [`TokenAnalyticsChannelTotals`](#schema-tokenanalyticschanneltotals) | no |  |
+| `estimationMethod` | string | no |  |
+| `estimationVersion` | integer (int32) | no |  |
+| `overhead` | [`TokenAnalyticsOverhead`](#schema-tokenanalyticsoverhead), nullable | no |  |
+
+### `TokenAnalyticsTotals` {#schema-tokenanalyticstotals}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `calls` | integer (int64) | yes |  |
+| `returnedTokens` | integer (int64) | yes |  |
+| `naiveTokens` | integer (int64) | yes |  |
+| `naiveCalls` | integer (int64) | yes |  |
+| `naiveReturnedTokens` | integer (int64) | yes |  |
+| `results` | integer (int64) | yes |  |
+| `durationMs` | integer (int64) | yes |  |
+| `estimatedCalls` | integer (int64) | yes |  |
+| `savedTokens` | integer (int64) | no |  |
+| `savedPercent` | number (double), nullable | no |  |
 
 {/* END GENERATED API REFERENCE */}

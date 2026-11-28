@@ -210,6 +210,11 @@ public sealed class TestSavingsReport() : TestExtension("savings"), ISavingsRepo
 {
     public ConcurrentQueue<SavingsFact> Facts { get; } = new();
 
+    /// <summary>The token analytics readers the host attached (plugin API 1.6).</summary>
+    public ConcurrentQueue<ITokenAnalyticsReader> Readers { get; } = new();
+
+    public void AttachTokenAnalytics(ITokenAnalyticsReader reader) => Readers.Enqueue(reader);
+
     public Task OnFactsAsync(IReadOnlyList<SavingsFact> facts, CancellationToken cancellationToken)
     {
         foreach (var fact in facts) Facts.Enqueue(fact);

@@ -1428,4 +1428,39 @@ Les fichiers plus grands sont ignorés et signalés (jamais en silence) ; les f
   <data name="Buttons_that_call_the_6632a06c" xml:space="preserve"><value>Boutons qui appellent InvokeActionAsync du fournisseur (6 au plus).</value></data>
   <data name="Optional_stable_key_within_f3178eb2" xml:space="preserve"><value>Clé stable facultative au sein de la contribution (minuscules, chiffres, '-') : l'id d'interface du bloc est l'id d'interface de la contribution, un point et la clé.</value></data>
   <data name="The_action_id_passed_6eac3fbb" xml:space="preserve"><value>L'id de l'action transmis à InvokeActionAsync du fournisseur (minuscules, chiffres, '-').</value></data>
+  <data name="AI_chat_answers_9ede34e3" xml:space="preserve"><value>Réponses du chat IA</value></data>
+  <data name="A_browser_session_calling_624476d3" xml:space="preserve"><value>Une session de navigateur qui appelle l'API</value></data>
+  <data name="An_API_key_da0b3c48" xml:space="preserve"><value>Une clé d'API</value></data>
+  <data name="An_MCP_client_without_5276702c" xml:space="preserve"><value>Un client MCP sans identifiants propres (serveur stdio local)</value></data>
+  <data name="An_OAuth_client_16fe5c25" xml:space="preserve"><value>Un client OAuth</value></data>
+  <data name="At_most_100000_rows_c9d827c6" xml:space="preserve"><value>Au plus 100000 lignes. Même période et mêmes filtres que le résumé. Audité (token-analytics.exported).</value></data>
+  <data name="Audited_token_analytics_deleted_4962901e" xml:space="preserve"><value>Audité (token-analytics.deleted) avec le nombre d'enregistrements et de lignes journalières supprimés.</value></data>
+  <data name="Daily_totals_f46f41c3" xml:space="preserve"><value>Totaux journaliers</value></data>
+  <data name="Delete_the_raw_records_dd4dd761" xml:space="preserve"><value>Supprimer les enregistrements bruts et les totaux journaliers d'une période (from et to, yyyy-MM-dd, tous deux inclus), ou tout sans période.</value></data>
+  <data name="Export_the_raw_records_ca8df24c" xml:space="preserve"><value>Exporter les enregistrements bruts (kind=records, par défaut) ou les totaux journaliers (kind=daily) d'une période en CSV (par défaut) ou en JSON.</value></data>
+  <data name="First_UTC_day_yyyy_84edc7fd" xml:space="preserve"><value>Premier jour UTC (yyyy-MM-dd, inclus), avec to.</value></data>
+  <data name="HTTP_API_calls_8bc0d4a6" xml:space="preserve"><value>Appels de l'API HTTP</value></data>
+  <data name="Last_UTC_day_yyyy_ec62cced" xml:space="preserve"><value>Dernier jour UTC (yyyy-MM-dd, inclus), avec from.</value></data>
+  <data name="MCP_tool_calls_d1ce1880" xml:space="preserve"><value>Appels d'outils MCP</value></data>
+  <data name="Not_signed_in_491fc91c" xml:space="preserve"><value>Non connecté</value></data>
+  <data name="Only_the_calls_about_5eaaca69" xml:space="preserve"><value>Uniquement les appels concernant ce seul projet.</value></data>
+  <data name="Only_the_calls_of_5610445e" xml:space="preserve"><value>Uniquement les appels de ce client : l'identifiant de la clé d'API, l'identifiant du client OAuth ou le nom du client MCP.</value></data>
+  <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Uniquement les appels de ce canal.</value></data>
+  <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Uniquement les appels de ce type de client.</value></data>
+  <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Uniquement les appels de cet utilisateur (identifiant d'utilisateur local).</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Période se terminant aujourd'hui (jours UTC), ou indiquez from et to à la place.</value></data>
+  <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Enregistrements bruts</value></data>
+  <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Recherches dans l'interface web</value></data>
+  <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Depuis l'installation</value></data>
+  <data name="Since_the_oldest_day_297498eb" xml:space="preserve"><value>Depuis le jour le plus ancien avec des données</value></data>
+  <data name="The_AI_chat_5649332b" xml:space="preserve"><value>Le chat IA</value></data>
+  <data name="The_CLI_in_local_faab8a07" xml:space="preserve"><value>La CLI en mode local</value></data>
+  <data name="The_daily_totals_kept_9e96885b" xml:space="preserve"><value>Les totaux journaliers (conservés jusqu'à leur suppression)</value></data>
+  <data name="The_raw_records_one_0b9fb18c" xml:space="preserve"><value>Les enregistrements bruts (une ligne par appel ; conservés pendant la durée de rétention des données brutes)</value></data>
+  <data name="The_token_analytics_of_427c9a3b" xml:space="preserve"><value>L'analyse des jetons d'une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal.</value></data>
+  <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>L'interface web</value></data>
+  <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Ce qu'il faut exporter.</value></data>
+  <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Votre propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indiquez from et to (yyyy-MM-dd, jours UTC, tous deux inclus). Filtres : projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (identifiant de la clé d'API, identifiant du client OAuth ou nom du client MCP), channel (ui, api, mcp, chat). Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.</value></data>
+  <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indiquez from et to (yyyy-MM-dd, jours UTC, tous deux inclus) ; projectId la limite à un seul projet. Seuls vos propres appels sont comptés. Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.</value></data>
 </root>

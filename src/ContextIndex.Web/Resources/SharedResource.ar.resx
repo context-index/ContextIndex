@@ -7209,4 +7209,78 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>سمة</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>واجهة المستخدم التي تضيفها المكوّنات الإضافية: الصفحات والأقسام والبطاقات وعناصر الشريط العلوي والإعدادات والسمات.</value></data>
+  <data name="NavTokenAnalytics" xml:space="preserve"><value>تحليلات الوحدات النصية</value></data>
+  <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>حجم السياق الذي أعاده الفهرس إلى عملاء الذكاء الاصطناعي، وعدد الوحدات النصية التي كانوا سيقرؤونها دونه. أعداد فقط: لا يُخزَّن أي استعلام أو مقطع أو اسم ملف.</value></data>
+  <data name="TokenAnalyticsCalls" xml:space="preserve"><value>الاستدعاءات</value></data>
+  <data name="TokenAnalyticsCallsHint" xml:space="preserve"><value>عمليات البحث واستدعاءات أدوات MCP وإجابات المحادثة وقراءات API التي أعادت سياقًا (عدد النتائج: {0}).</value></data>
+  <data name="TokenAnalyticsReturned" xml:space="preserve"><value>الوحدات النصية المُعادة</value></data>
+  <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>السياق الذي أعاده الفهرس. الاستدعاءات المقدّرة (الأحرف / 4): {0} من أصل {1}.</value></data>
+  <data name="TokenAnalyticsNaive" xml:space="preserve"><value>دون الفهرس (تقديريًا)</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>الملفات الكاملة للنتائج التي كان العميل سيقرؤها بدلًا من ذلك (تقدير متحفّظ، رقم إصدار الطريقة {0}).</value></data>
+  <data name="TokenAnalyticsSaved" xml:space="preserve"><value>الوحدات النصية الموفَّرة (تقديريًا)</value></data>
+  <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} من التقدير، بالمقارنة على الاستدعاءات التي لها تقدير (عددها {1}).</value></data>
+  <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>الوحدات النصية يوميًا</value></data>
+  <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>لم يُعِد أي استدعاء سياقًا في هذه الفترة.</value></data>
+  <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>حسب القناة</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>تُحسب الوحدات النصية على هذا الخادم: إجابات المحادثة بعدد الوحدات النصية الذي يذكره نموذج المحادثة، وكل ما عداها بقسمة عدد الأحرف على 4 (تقدير، إذ لا يتوفر دون اتصال أي مُقسِّم لنموذج عميل الذكاء الاصطناعي الذي تستخدمه). ويحسب التقدير دون الفهرس الملفات الكاملة التي تأتي منها المقاطع المُعادة، كل ملف مرة واحدة؛ أما البحث عنها فلا يُحتسب.</value></data>
+  <data name="TokenChannelUi" xml:space="preserve"><value>واجهة الويب</value></data>
+  <data name="TokenChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="TokenChannelChat" xml:space="preserve"><value>محادثة الذكاء الاصطناعي</value></data>
+  <data name="TokenAnalyticsExport" xml:space="preserve"><value>تصدير</value></data>
+  <data name="TokenAnalyticsExportRecordsCsv" xml:space="preserve"><value>السجلات الخام (CSV)</value></data>
+  <data name="TokenAnalyticsExportRecordsJson" xml:space="preserve"><value>السجلات الخام (JSON)</value></data>
+  <data name="TokenAnalyticsExportRecordsHint" xml:space="preserve"><value>صف لكل استدعاء ضمن الفترة وعوامل التصفية (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="TokenAnalyticsExportDailyCsv" xml:space="preserve"><value>المجاميع اليومية (CSV)</value></data>
+  <data name="TokenAnalyticsExportDailyJson" xml:space="preserve"><value>المجاميع اليومية (JSON)</value></data>
+  <data name="TokenAnalyticsExportDailyHint" xml:space="preserve"><value>صف لكل يوم ولكل تركيبة من القناة والعملية والمشروع والمستخدم والعميل (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="TokenAnalyticsOffTitle" xml:space="preserve"><value>الجمع متوقف</value></data>
+  <data name="TokenAnalyticsOffText" xml:space="preserve"><value>لا تُسجَّل أي استدعاءات جديدة. وتبقى البيانات المجموعة من قبل إلى أن تحذفها.</value></data>
+  <data name="TokenAnalyticsOpenSettings" xml:space="preserve"><value>فتح الإعدادات</value></data>
+  <data name="TokenAnalyticsAllChannels" xml:space="preserve"><value>جميع القنوات</value></data>
+  <data name="TokenAnalyticsClientKind" xml:space="preserve"><value>العميل</value></data>
+  <data name="TokenAnalyticsAllClients" xml:space="preserve"><value>جميع العملاء</value></data>
+  <data name="TokenClientApiKey" xml:space="preserve"><value>مفتاح API</value></data>
+  <data name="TokenClientOAuth" xml:space="preserve"><value>عميل OAuth</value></data>
+  <data name="TokenClientMcp" xml:space="preserve"><value>عميل MCP (محلي)</value></data>
+  <data name="TokenClientUi" xml:space="preserve"><value>واجهة الويب</value></data>
+  <data name="TokenClientChat" xml:space="preserve"><value>محادثة الذكاء الاصطناعي</value></data>
+  <data name="TokenClientSession" xml:space="preserve"><value>جلسة متصفح (API)</value></data>
+  <data name="TokenClientLocal" xml:space="preserve"><value>سطر الأوامر (محلي)</value></data>
+  <data name="TokenClientAnonymous" xml:space="preserve"><value>دون تسجيل دخول</value></data>
+  <data name="TokenAnalyticsPeriod" xml:space="preserve"><value>من {0} إلى {1} (أيام بتوقيت UTC). البيانات متوفرة منذ {2}؛ تُحفظ السجلات الخام لمدة {3, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، والمجاميع اليومية إلى أن تحذفها.</value></data>
+  <data name="TokenAnalyticsPeriodEmpty" xml:space="preserve"><value>من {0} إلى {1} (أيام بتوقيت UTC). لم يُجمع شيء بعد.</value></data>
+  <data name="TokenAnalyticsCollection" xml:space="preserve"><value>الجمع</value></data>
+  <data name="TokenAnalyticsCollectionHint" xml:space="preserve"><value>العبء المُقاس منذ بدء تشغيل هذا الخادم. توضع الاستدعاءات في طابور داخل الذاكرة وتُكتب على دفعات خارج مسار الطلب.</value></data>
+  <data name="TokenAnalyticsRecorded" xml:space="preserve"><value>الاستدعاءات المسجَّلة</value></data>
+  <data name="TokenAnalyticsWritten" xml:space="preserve"><value>السجلات المكتوبة</value></data>
+  <data name="TokenAnalyticsWrittenHint" xml:space="preserve"><value>عدد الدفعات: {0}؛ في الانتظار: {1}.</value></data>
+  <data name="TokenAnalyticsDropped" xml:space="preserve"><value>السجلات المُسقَطة</value></data>
+  <data name="TokenAnalyticsPerCall" xml:space="preserve"><value>الكلفة لكل استدعاء</value></data>
+  <data name="TokenAnalyticsMicroseconds" xml:space="preserve"><value>{0} µs</value></data>
+  <data name="TokenAnalyticsPerCallHint" xml:space="preserve"><value>متوسط الوقت الذي يستغرقه الاستدعاء في تسجيل أعداده.</value></data>
+  <data name="TokenAnalyticsPerBatch" xml:space="preserve"><value>الوقت لكل دفعة</value></data>
+  <data name="TokenAnalyticsPerBatchHint" xml:space="preserve"><value>متوسط وقت الكتابة الواحدة في قاعدة البيانات (خارج مسار الطلب).</value></data>
+  <data name="TokenAnalyticsStoredTitle" xml:space="preserve"><value>ما الذي يُخزَّن</value></data>
+  <data name="TokenAnalyticsStoredIntro" xml:space="preserve"><value>سجل واحد لكل عملية بحث واستدعاء أداة MCP وإجابة محادثة واستدعاء API أعاد سياقًا، يتضمن الأعداد فقط:</value></data>
+  <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>متى: الوقت واليوم بتوقيت UTC.</value></data>
+  <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>مَن: معرّف المشروع (عندما يخص الاستدعاء مشروعًا واحدًا)، ومعرّف المستخدم، ونوع العميل ومعرّفه (معرّف مفتاح API أو معرّف عميل OAuth أو الاسم الذي يذكره عميل MCP).</value></data>
+  <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>ماذا: القناة والعملية (وضع البحث أو اسم أداة MCP أو قالب مسار API أو 'answer').</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>الأعداد: الوحدات النصية المُعادة وطريقة عدّها، والوحدات النصية المقدّرة دون الفهرس مع طريقتها ورقم إصدارها، وعدد النتائج والمدة.</value></data>
+  <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>لا يُخزَّن أبدًا: أي استعلام أو سؤال أو إجابة أو مقطع أو اسم ملف أو مسار.</value></data>
+  <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>تُحذف السجلات الخام بعد {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} (الإعدادات)؛ وتبقى مجاميعها اليومية إلى أن يحذفها أحد المسؤولين.</value></data>
+  <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>حذف تحليلات الوحدات النصية</value></data>
+  <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>يحذف السجلات الخام والمجاميع اليومية من {0} إلى {1}. لا يمكن التراجع عن ذلك.</value></data>
+  <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>يحذف كل السجلات الخام وكل المجاميع اليومية المجموعة منذ التثبيت. لا يمكن التراجع عن ذلك.</value></data>
+  <data name="TokenAnalyticsDeleteAll" xml:space="preserve"><value>حذف كل شيء، لا الفترة المحددة وحدها</value></data>
+  <data name="TokenAnalyticsDeleted" xml:space="preserve"><value>حُذفت السجلات ({0}) والمجاميع اليومية ({1}).</value></data>
+  <data name="TokenAnalyticsEnabled" xml:space="preserve"><value>جمع تحليلات الوحدات النصية</value></data>
+  <data name="TokenAnalyticsEnabledHint" xml:space="preserve"><value>أعداد لكل عملية بحث واستدعاء أداة MCP وإجابة محادثة وقراءة API: الوحدات النصية المُعادة، والتقدير دون الفهرس، والنتائج، والمدة، والمشروع، والمستخدم، والعميل. ولا يُخزَّن أبدًا أي استعلام أو مقطع أو اسم ملف.</value></data>
+  <data name="TokenAnalyticsRawRetentionDays" xml:space="preserve"><value>السجلات الخام لتحليلات الوحدات النصية (بالأيام)</value></data>
+  <data name="TokenAnalyticsRawRetentionHint" xml:space="preserve"><value>من 7 إلى 3650 يومًا (الافتراضي 90). وتبقى المجاميع اليومية إلى أن تحذفها.</value></data>
+  <data name="TokenAnalyticsOpen" xml:space="preserve"><value>فتح تحليلات الوحدات النصية</value></data>
+  <data name="MyUsageTokens" xml:space="preserve"><value>الوحدات النصية</value></data>
+  <data name="MyUsageTokensHint" xml:space="preserve"><value>عمليات البحث واستدعاءات أدوات MCP وإجابات المحادثة وقراءات API الخاصة بك: السياق الذي أعادته، والوحدات النصية التي كنت ستقرؤها دون الفهرس.</value></data>
+  <data name="MyUsageTokensOff" xml:space="preserve"><value>أوقف أحد المسؤولين تحليلات الوحدات النصية: لا تُسجَّل أي استدعاءات جديدة.</value></data>
+  <data name="Tool_get_token_usage_summary" xml:space="preserve"><value>الوحدات النصية التي أعادها الفهرس ووفّرها، يوميًا وحسب القناة.</value></data>
 </root>

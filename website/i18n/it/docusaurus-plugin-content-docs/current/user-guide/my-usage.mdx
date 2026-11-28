@@ -83,6 +83,32 @@ Se non ci sono domande nell'intervallo: <span class="ci-ui">Nessun utilizzo dell
 Le chiamate vengono conteggiate per l'utente che possiede la chiave API o che ha autorizzato il client OAuth. Se non ci sono chiamate nell'intervallo, le tabelle mostrano
 <span class="ci-ui">Nessun dato.</span>
 
+## La scheda Token {#the-tokens-tab}
+
+<Screenshot
+  name="my-usage/tokens"
+  pending
+  alt="La scheda Token: chiamate, token restituiti, stima senza l'indice, token risparmiati, token al giorno e la tabella per canale"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'channels'},
+  ]}
+/>
+
+<span class="ci-ui">Le tue ricerche, chiamate agli strumenti MCP, risposte della chat e letture API: il contesto che hanno restituito e i token che avresti letto senza l'indice.</span>
+
+La scheda mostra l'[analisi dei token](./token-analytics) delle tue chiamate:
+
+1. <span class="ci-ui">Chiamate</span>, <span class="ci-ui">Token restituiti</span>, <span class="ci-ui">Senza l'indice (stima)</span>
+   e <span class="ci-ui">Token risparmiati (stima)</span>.
+2. <span class="ci-ui">Token al giorno</span>.
+3. <span class="ci-ui">Per canale</span>.
+
+[Come vengono contati i token](./token-analytics#how-tokens-are-counted) spiega le stime. L'analisi
+dei token conta giorni UTC interi, quindi gli intervalli <span class="ci-ui">1 h</span> e <span class="ci-ui">24 h</span> mostrano la giornata di oggi.
+Quando un amministratore ha disattivato la raccolta, la scheda lo indica; i tuoi dati precedenti restano.
+
 ## Intervallo di tempo {#time-range}
 
 <Screenshot

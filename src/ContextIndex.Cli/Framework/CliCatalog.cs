@@ -19,6 +19,7 @@ public static class CliCatalog
         all.AddRange(UserCommands.All());
         all.AddRange(EmbeddingCommands.All());
         all.AddRange(ChatCommands.All());
+        all.AddRange(TokenAnalyticsCommands.All());
         all.AddRange(MonitoringCommands.All());
         all.AddRange(SystemCommands.All());
         all.AddRange(PluginLicenseCommands.All());

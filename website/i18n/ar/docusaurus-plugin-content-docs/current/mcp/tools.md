@@ -28,6 +28,7 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 | [`get_architecture_map`](#get_architecture_map) | الوحدات والخدمات ووحدات التحكم والوصول إلى البيانات والتواصل بينها | «اعرض بنية الواجهة الخلفية.» |
 | [`get_file_dependencies`](#get_file_dependencies) | ما يعتمد عليه ملف واحد، وما يعتمد على هذا الملف | «ما الذي يستخدم Orders.cs؟» |
 | [`get_cross_project_map`](#get_cross_project_map) | العلاقات بين المشاريع | «كيف يتصل تطبيق الأجهزة المحمولة بواجهة API؟» |
+| [`get_token_usage_summary`](#get_token_usage_summary) | الوحدات النصية التي أعادها الفهرس والوحدات النصية التي كان العميل سيقرؤها من دونه، يوميًا وحسب القناة | «كم وحدة نصية وفّر الفهرس هذا الشهر؟» |
 
 لا توجد موارد MCP ولا موجّهات.
 
@@ -540,6 +541,25 @@ ContextIndex**، وهي ليست المشاريع الفرعية للمشروع.
 **النتيجة.** [رسم بياني للمستكشف](#shared-objects) مع `view: "cross-project"`؛ وتحمل عقد المشاريع `storage` و`status` و`counts`
 (`documents` و`entities` و`relations`). إذا كان هناك مشروع واحد فقط قابل للقراءة، تظهر الملاحظة <span class="ci-msg">Only one project is readable
 or selected: there are no cross-project relations to show.</span>
+
+## get_token_usage_summary {#get_token_usage_summary}
+
+> ملخص استخدام الوحدات النصية (للقراءة فقط): لفترة محددة، عدد عمليات البحث واستدعاءات الأدوات وإجابات المحادثة وقراءات API التي أعادت
+> سياقًا، والوحدات النصية التي أعادتها، والوحدات النصية التي كان العميل سيقرؤها من دون الفهرس (الملفات الكاملة للنتائج، وهو تقدير متحفّظ)،
+> والوحدات النصية الموفَّرة، يوميًا وحسب القناة. يعرض استخدامك أنت؛ ويرى المسؤولون التثبيت كله ويمكنهم التصفية حسب المشروع. أعداد فقط:
+> لا يُخزَّن أي استعلام أو مقطع أو اسم ملف.
+
+| الوسيطة | النوع | القيمة الافتراضية | القواعد |
+|---|---|---|---|
+| `range` | سلسلة نصية | `30d` | `7d` أو `30d` أو `90d` أو `365d` أو `all` (منذ أقدم يوم تتوفر له بيانات) |
+| `projectId` | سلسلة نصية | كل المشاريع | للمسؤولين فقط |
+
+**النتيجة.** `range` و`from` و`to` (أيام بتوقيت UTC)، و`enabled` (هل الجمع مفعَّل)، و`rawRetentionDays` و`oldestDay` و`ownOnly`،
+و`totals` (`calls`، و`returnedTokens`، و`naiveTokens`، و`naiveCalls`، و`naiveReturnedTokens`، و`savedTokens`، و`savedPercent`،
+و`results`، و`durationMs`، و`estimatedCalls`)، و`byDay[]` (`day`، و`calls`، و`returnedTokens`، و`naiveTokens`، و`savedTokens`)،
+و`byChannel[]` (`channel`، و`totals`)، و`estimationMethod` و`estimationVersion`؛ وللمسؤولين أيضًا `overhead` (التكلفة المقيسة للجمع).
+تُحسب `returnedTokens` بقسمة عدد الأحرف على 4 (تقدير)، باستثناء إجابات المحادثة التي عدّها نموذج المحادثة. راجع
+[تحليلات الوحدات النصية](../user-guide/token-analytics) لمعرفة طريقة حساب الأرقام وما يُخزَّن. ولا تُسجَّل استدعاءات هذه الأداة نفسها.
 
 ## الأخطاء {#errors}
 

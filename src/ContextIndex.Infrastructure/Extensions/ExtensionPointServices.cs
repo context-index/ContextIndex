@@ -36,6 +36,8 @@ public static class ExtensionPointServices
         services.AddSingleton<PluginCatalogService>();
         services.AddSingleton<FreePluginTermsStore>();
         services.AddSingleton<FeatureMapService>();
+        services.AddSingleton<TokenAnalytics.TokenAnalyticsRecorder>();
+        services.AddSingleton<TokenAnalytics.TokenAnalyticsService>();
         services.AddSingleton<SavingsMeter>();
         services.AddSingleton<ISavingsMeter>(sp => sp.GetRequiredService<SavingsMeter>());
         services.AddSingleton<TopBarIndicatorService>();
@@ -54,6 +56,12 @@ public static class ExtensionPointServices
             services.AddHostedService<SavingsMeterService>();
             services.AddHostedService<ExtensionUsageSnapshotService>();
         }
+        // The token analytics records are written by every host that measures calls (the web host and the local stdio MCP server); only the
+        // web host rolls them up and applies the retention.
+        if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio)
+            services.AddHostedService(sp => new TokenAnalytics.TokenAnalyticsWriterService(sp.GetRequiredService<TokenAnalytics.TokenAnalyticsRecorder>(),
+                sp.GetRequiredService<TokenAnalytics.TokenAnalyticsService>(), sp.GetRequiredService<IServiceScopeFactory>(),
+                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<TokenAnalytics.TokenAnalyticsWriterService>>(), maintain: host == ContextIndexHostKind.Web));
         return services;
     }
 }

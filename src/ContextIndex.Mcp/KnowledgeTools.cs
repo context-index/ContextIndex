@@ -283,6 +283,16 @@ public sealed partial class KnowledgeTools(IServiceProvider services)
         CancellationToken cancellationToken = default) =>
         RunAsync("get_indexing_status", (scope, sp) => sp.GetRequiredService<IndexStatusService>().GetAsync(scope, projectId, 10, cancellationToken), cancellationToken);
 
+    [McpServerTool(Name = "get_token_usage_summary", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Token usage summary (read-only): for a period, how many searches, tool calls, chat answers and API reads returned context, the tokens they returned, the tokens a client would have read without the index (the whole files of the hits, a conservative estimate) and the tokens saved, per day and per channel. Your own usage; administrators see the whole installation and may filter by project. Counts only: no query, passage or file name is stored. returnedTokens are characters / 4 (an estimate) except chat answers, which the chat model counted.")]
+    public Task<ContextIndex.Infrastructure.TokenAnalytics.TokenAnalyticsSummary> GetTokenUsageSummary(
+        [Description("7d, 30d (default), 90d, 365d or all.")] string? range = null,
+        [Description("Only this project (administrators).")] string? projectId = null,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("get_token_usage_summary", (scope, sp) => sp.GetRequiredService<ContextIndex.Infrastructure.TokenAnalytics.TokenAnalyticsService>()
+            .SummaryAsync(scope, new ContextIndex.Infrastructure.TokenAnalytics.TokenAnalyticsQuery { Range = range, ProjectId = projectId }, "mcp", cancellationToken),
+            cancellationToken);
+
     [McpServerTool(Name = "get_architecture_map", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Architecture map of one or more projects as a graph: applications, modules (top-level folders and the sub-projects from build manifests), services, workers, API controllers with their endpoints, entry points, data access, database objects and features, with the communication between them (aggregated relations with counts and evidence). Roles are labelled verified (resolved framework base type), documented or inferred (naming convention); crossBoundary marks communication between modules or projects. Bounded; large modules are collapsed (pass their ids in expand). For a compact list of sub-projects, their dependencies, entry points and tests use get_project_structure.")]
     public Task<ExplorerGraph> GetArchitectureMap(

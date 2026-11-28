@@ -38,6 +38,8 @@ public static class McpTelemetry
         builder.WithRequestFilters(filters => filters.AddCallToolFilter(next => async (context, cancellationToken) =>
         {
             var telemetry = context.Services?.GetService<RequestTelemetry>();
+            // The caller of the token analytics records of this call (resolved only when a call is measured).
+            using var client = ContextIndex.Core.Extensions.TokenUsageClientContext.Begin(() => TokenClient(context, transport));
             var started = Stopwatch.GetTimestamp();
             CallToolResult? result = null;
             var status = 200;
@@ -77,8 +79,9 @@ public static class McpTelemetry
             finally
             {
                 if (telemetry is { Enabled: true }) Record(telemetry, transport, context, result, started, status, failed, cancelled);
-                // Savings facts (free core metering): the text returned by the tool (search_knowledge is measured by the search itself).
-                if (!failed && !cancelled && context.Params?.Name is { } tool && tool != "search_knowledge"
+                // Savings facts and token analytics (free core metering): the text returned by the tool (search_knowledge is measured by the
+                // search itself; the token usage summary returns analytics, not context).
+                if (!failed && !cancelled && context.Params?.Name is { } tool && tool is not ("search_knowledge" or "get_token_usage_summary")
                     && context.Services?.GetService<ContextIndex.Core.Extensions.ISavingsMeter>() is { } savings)
                 {
                     var authenticated = context.User?.Identity?.IsAuthenticated == true;
@@ -130,6 +133,23 @@ public static class McpTelemetry
             Failed = failed,
             Cancelled = cancelled,
         });
+    }
+
+    /// <summary>The token analytics caller of a tool call: the credential (API key, OAuth client) or the MCP client, with the client's name.</summary>
+    internal static ContextIndex.Core.Extensions.TokenUsageClient TokenClient(RequestContext<CallToolRequestParams> context, string transport)
+    {
+        var user = context.User;
+        var name = Label(SafeClientName(context));
+        if (user?.Identity?.IsAuthenticated == true)
+        {
+            if (user.FindFirstValue(ContextIndexClaims.ApiKeyId) is { Length: > 0 } key)
+                return new(ContextIndex.Core.Plugins.TokenClientKinds.ApiKey, key, name);
+            if (user.FindFirstValue(OAuthClientIdClaim) is { Length: > 0 } oauth)
+                return new(ContextIndex.Core.Plugins.TokenClientKinds.OAuth, oauth, name);
+        }
+        return name is not null || transport == "stdio"
+            ? new(ContextIndex.Core.Plugins.TokenClientKinds.McpClient, name ?? transport, name)
+            : new(user?.Identity?.IsAuthenticated == true ? ContextIndex.Core.Plugins.TokenClientKinds.Session : ContextIndex.Core.Plugins.TokenClientKinds.Anonymous);
     }
 
     private static string? SafeClientName(RequestContext<CallToolRequestParams> context)

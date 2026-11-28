@@ -820,5 +820,21 @@
   "Fields that are left out keep their values. Settings of the installation need an administrator.": "Belirtilmeyen alanlar değerlerini korur. Kurulumun ayarları için yönetici gerekir.",
   "A field and its values (repeatable), e.g. --field period=30d.": "Bir alan ve değerleri (tekrarlanabilir), ör. --field period=30d.",
   "Hide a UI contribution for everyone (administrators).": "Bir arayüz katkısını herkes için gizler (yöneticiler).",
-  "Show a hidden UI contribution again (administrators).": "Gizlenen bir arayüz katkısını yeniden gösterir (yöneticiler)."
+  "Show a hidden UI contribution again (administrators).": "Gizlenen bir arayüz katkısını yeniden gösterir (yöneticiler).",
+  "The token analytics of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.": "Bir dönemin token analizi: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.",
+  "7d, 30d (default), 90d, 365d or all (since the oldest day with data).": "7d, 30d (varsayılan), 90d, 365d veya all (verisi olan en eski günden bu yana).",
+  "First UTC day (yyyy-MM-dd, inclusive), together with --to.": "İlk UTC günü (yyyy-MM-dd, dahil), --to ile birlikte.",
+  "Last UTC day (yyyy-MM-dd, inclusive), together with --from.": "Son UTC günü (yyyy-MM-dd, dahil), --from ile birlikte.",
+  "Only the calls about this project.": "Yalnızca bu projeyle ilgili çağrılar.",
+  "Only the calls of this user.": "Yalnızca bu kullanıcının çağrıları.",
+  "Only this kind of client: api-key, oauth, mcp-client, ui, chat, session, local or anonymous.": "Yalnızca bu türdeki istemciler: api-key, oauth, mcp-client, ui, chat, session, local veya anonymous.",
+  "Only this client: the API key id, the OAuth client id or the MCP client name.": "Yalnızca bu istemci: API anahtarı kimliği, OAuth istemci kimliği veya MCP istemci adı.",
+  "Only this channel: ui, api, mcp or chat.": "Yalnızca bu kanal: ui, api, mcp veya chat.",
+  "Export the raw records or the daily totals of a period as CSV or JSON (audited).": "Bir dönemin ham kayıtlarını veya günlük toplamlarını CSV ya da JSON olarak dışa aktarın (denetlenir).",
+  "records (default: one row per call) or daily (the daily totals).": "records (varsayılan: çağrı başına bir satır) veya daily (günlük toplamlar).",
+  "Delete the raw records and the daily totals of a period (--from and --to), or everything (--all).": "Bir dönemin ham kayıtlarını ve günlük toplamlarını (--from ve --to) veya her şeyi (--all) silin.",
+  "First UTC day to delete (yyyy-MM-dd, inclusive).": "Silinecek ilk UTC günü (yyyy-MM-dd, dahil).",
+  "Last UTC day to delete (yyyy-MM-dd, inclusive).": "Silinecek son UTC günü (yyyy-MM-dd, dahil).",
+  "Delete everything that was collected.": "Toplanan her şeyi silin.",
+  "Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved (the My usage page).": "Bir dönemdeki kendi token kullanımınız: çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar (Kullanımım sayfası)."
 }

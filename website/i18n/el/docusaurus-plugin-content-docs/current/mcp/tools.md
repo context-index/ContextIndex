@@ -28,6 +28,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 | [`get_architecture_map`](#get_architecture_map) | Μονάδες, υπηρεσίες, ελεγκτές, πρόσβαση σε δεδομένα και η μεταξύ τους επικοινωνία | «Εμφανίστε την αρχιτεκτονική του backend.» |
 | [`get_file_dependencies`](#get_file_dependencies) | Από τι εξαρτάται ένα αρχείο και τι εξαρτάται από αυτό | «Ποιος χρησιμοποιεί το Orders.cs;» |
 | [`get_cross_project_map`](#get_cross_project_map) | Σχέσεις μεταξύ έργων | «Πώς συνδέονται η εφαρμογή για κινητά και το API;» |
+| [`get_token_usage_summary`](#get_token_usage_summary) | Τα tokens που επέστρεψε το ευρετήριο και τα tokens που θα διάβαζε ένας πελάτης χωρίς αυτό, ανά ημέρα και κανάλι | «Πόσα tokens εξοικονόμησε το ευρετήριο αυτόν τον μήνα;» |
 
 Δεν υπάρχουν πόροι MCP ούτε προτροπές.
 
@@ -544,6 +545,26 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 **Αποτέλεσμα.** Ένας [γράφος εξερεύνησης](#shared-objects) με `view: "cross-project"`· οι κόμβοι έργων περιλαμβάνουν `storage`, `status` και `counts`
 (`documents`, `entities`, `relations`). Με ένα μόνο αναγνώσιμο έργο, μια σημείωση αναφέρει <span class="ci-msg">Only one project is readable
 or selected: there are no cross-project relations to show.</span>
+
+## get_token_usage_summary {#get_token_usage_summary}
+
+> Σύνοψη χρήσης tokens (μόνο ανάγνωση): για μια περίοδο, πόσες αναζητήσεις, κλήσεις εργαλείων, απαντήσεις συνομιλίας και αναγνώσεις API
+> επέστρεψαν πλαίσιο, τα tokens που επέστρεψαν, τα tokens που θα διάβαζε ένας πελάτης χωρίς το ευρετήριο (τα πλήρη αρχεία των αποτελεσμάτων,
+> μια συντηρητική εκτίμηση) και τα tokens που εξοικονομήθηκαν, ανά ημέρα και ανά κανάλι. Η δική σας χρήση· οι διαχειριστές βλέπουν όλη την
+> εγκατάσταση και μπορούν να φιλτράρουν ανά έργο. Μόνο πλήθη: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.
+
+| Όρισμα | Τύπος | Προεπιλογή | Κανόνες |
+|---|---|---|---|
+| `range` | string | `30d` | `7d`, `30d`, `90d`, `365d` ή `all` (από την παλαιότερη ημέρα με δεδομένα) |
+| `projectId` | string | όλα τα έργα | μόνο διαχειριστές |
+
+**Αποτέλεσμα.** `range`, `from`, `to` (ημέρες UTC), `enabled` (αν η συλλογή είναι ενεργή), `rawRetentionDays`, `oldestDay`, `ownOnly`,
+`totals` (`calls`, `returnedTokens`, `naiveTokens`, `naiveCalls`, `naiveReturnedTokens`, `savedTokens`, `savedPercent`, `results`,
+`durationMs`, `estimatedCalls`), `byDay[]` (`day`, `calls`, `returnedTokens`, `naiveTokens`, `savedTokens`), `byChannel[]` (`channel`,
+`totals`), `estimationMethod` και `estimationVersion`· για τους διαχειριστές επίσης `overhead` (το μετρημένο κόστος της συλλογής).
+Τα `returnedTokens` είναι χαρακτήρες / 4 (εκτίμηση), εκτός από τις απαντήσεις συνομιλίας, τις οποίες μέτρησε το μοντέλο συνομιλίας. Δείτε την
+[Ανάλυση tokens](../user-guide/token-analytics) για τον τρόπο υπολογισμού των αριθμών και για το τι αποθηκεύεται. Οι κλήσεις αυτού του
+εργαλείου δεν καταγράφονται οι ίδιες.
 
 ## Σφάλματα {#errors}
 

@@ -65,6 +65,8 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<ChatUserSettings> ChatUserSettings => Set<ChatUserSettings>();
     public DbSet<ChatUsageRecord> ChatUsage => Set<ChatUsageRecord>();
+    public DbSet<TokenAnalytics.TokenUsageRecord> TokenUsage => Set<TokenAnalytics.TokenUsageRecord>();
+    public DbSet<TokenAnalytics.TokenUsageDaily> TokenUsageDaily => Set<TokenAnalytics.TokenUsageDaily>();
     public DbSet<ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord> ChatModelEvents => Set<ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord>();
     public DbSet<NotificationDelivery> NotificationDeliveries => Set<NotificationDelivery>();
     public DbSet<NotificationWebhook> NotificationWebhooks => Set<NotificationWebhook>();
@@ -503,6 +505,39 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.HasIndex(u => u.Timestamp);
             e.HasIndex(u => new { u.UserId, u.Timestamp });
             e.HasIndex(u => u.MessageId);
+        });
+        // Token analytics: counts per measured request (no content), and their daily rollups (kept after the raw retention).
+        builder.Entity<TokenAnalytics.TokenUsageRecord>(e =>
+        {
+            e.ToTable("ci_token_usage");
+            e.HasKey(u => u.Id);
+            e.Property(u => u.Channel).HasMaxLength(TokenAnalytics.TokenUsageRecord.ChannelLength).IsRequired();
+            e.Property(u => u.Operation).HasMaxLength(TokenAnalytics.TokenUsageRecord.OperationLength).IsRequired();
+            e.Property(u => u.ProjectId).HasMaxLength(TokenAnalytics.TokenUsageRecord.ProjectLength);
+            e.Property(u => u.UserId).HasMaxLength(TokenAnalytics.TokenUsageRecord.UserLength);
+            e.Property(u => u.ClientKind).HasMaxLength(TokenAnalytics.TokenUsageRecord.ClientKindLength).IsRequired();
+            e.Property(u => u.ClientId).HasMaxLength(TokenAnalytics.TokenUsageRecord.ClientIdLength);
+            e.Property(u => u.ClientName).HasMaxLength(TokenAnalytics.TokenUsageRecord.ClientNameLength);
+            e.Property(u => u.EstimationMethod).HasMaxLength(TokenAnalytics.TokenUsageRecord.MethodLength).IsRequired();
+            e.Property(u => u.CountingMethod).HasMaxLength(TokenAnalytics.TokenUsageRecord.MethodLength).IsRequired();
+            // The day leads: the rollup, the retention and every period read one key range.
+            e.HasIndex(u => new { u.Day, u.Id });
+            e.HasIndex(u => new { u.UserId, u.Day });
+        });
+        builder.Entity<TokenAnalytics.TokenUsageDaily>(e =>
+        {
+            e.ToTable("ci_token_usage_daily");
+            e.HasKey(d => d.Id);
+            e.Property(d => d.Channel).HasMaxLength(TokenAnalytics.TokenUsageRecord.ChannelLength).IsRequired();
+            e.Property(d => d.Operation).HasMaxLength(TokenAnalytics.TokenUsageRecord.OperationLength).IsRequired();
+            e.Property(d => d.ProjectId).HasMaxLength(TokenAnalytics.TokenUsageRecord.ProjectLength).IsRequired();
+            e.Property(d => d.UserId).HasMaxLength(TokenAnalytics.TokenUsageRecord.UserLength).IsRequired();
+            e.Property(d => d.ClientKind).HasMaxLength(TokenAnalytics.TokenUsageRecord.ClientKindLength).IsRequired();
+            e.Property(d => d.ClientId).HasMaxLength(TokenAnalytics.TokenUsageRecord.ClientIdLength).IsRequired();
+            e.Property(d => d.ClientName).HasMaxLength(TokenAnalytics.TokenUsageRecord.ClientNameLength).IsRequired();
+            e.Property(d => d.CountingMethod).HasMaxLength(TokenAnalytics.TokenUsageRecord.MethodLength).IsRequired();
+            e.HasIndex(d => d.Day);
+            e.HasIndex(d => new { d.UserId, d.Day });
         });
         // The model runtime's events, kept for the audit until the chat settings' retention deletes them (never by default).
         builder.Entity<ContextIndex.Modules.Chat.Runtime.ChatModelEventRecord>(e =>

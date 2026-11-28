@@ -1,0 +1,197 @@
+---
+title: Token analytics
+description: How much context the index returned to AI clients and how many tokens they would have read without it, per day and channel, collected as counts only, with export, deletion and exactly what is stored.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Token analytics** shows how much context ContextIndex returned to AI clients, and how many tokens those clients would have read
+without the index. Every search, MCP tool call, AI chat answer and HTTP API call that returns context is recorded once, with **counts
+only**: no query, question, answer, passage, file name or path is stored.
+
+Open it in the sidebar under **Monitoring → Token analytics** (address `/monitoring/tokens`). Only administrators see it; they see the
+whole installation. Every user sees the same summary for their own calls on [My usage](./my-usage#the-tokens-tab).
+
+The collection is part of the free core and is **on by default**, so the history starts with the installation.
+
+## The page {#the-page}
+
+<Screenshot
+  name="token-analytics/page"
+  pending
+  alt="Token analytics: the header with export and delete, the filters, the period, the key figures and the tokens per day"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'period'},
+    {n: 4, region: 'totals'},
+    {n: 5, region: 'chart'},
+  ]}
+/>
+
+1. The header: <span class="ci-ui" data-key="LogsExport">Export</span>, <span class="ci-ui" data-key="Delete">Delete</span> and <span class="ci-ui" data-key="Refresh">Refresh</span>. The
+   page does not refresh by itself.
+2. The filters:
+
+   | Filter | Values | Effect |
+   |---|---|---|
+   | <span class="ci-ui" data-key="TimeRange">Time range</span> | <span class="ci-ui" data-key="Range7d">7 days</span>, <span class="ci-ui" data-key="Range30d">30 days</span>, <span class="ci-ui" data-key="Range90d">90 days</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 year</span> or <span class="ci-ui" data-key="RangeCustom">Custom</span> | Default 30 days. The figures count whole UTC days. |
+   | <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="AuditAllChannels">All channels</span>, <span class="ci-ui" data-key="LogsChannel_ui">Web UI</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> or <span class="ci-ui" data-key="MyUsageChat">AI chat</span> | Only the calls of this channel. |
+   | <span class="ci-ui" data-key="Client">Client</span> | <span class="ci-ui" data-key="TokenAnalyticsAllClients">All clients</span> or a kind of client | <span class="ci-ui" data-key="ApiKey">API key</span>, <span class="ci-ui" data-key="GroupBy_client">OAuth client</span>, <span class="ci-ui" data-key="TokenClientMcp">MCP client (local)</span> (the local stdio server), <span class="ci-ui" data-key="LogsChannel_ui">Web UI</span>, <span class="ci-ui" data-key="MyUsageChat">AI chat</span>, <span class="ci-ui" data-key="TokenClientSession">Browser session (API)</span>, <span class="ci-ui" data-key="TokenClientLocal">CLI (local)</span> or <span class="ci-ui" data-key="TokenClientAnonymous">Not signed in</span>. |
+   | <span class="ci-ui" data-key="GroupBy_user">User</span> | <span class="ci-ui" data-key="AllUsers">All users</span> or one user | Only the calls of this user. |
+   | <span class="ci-ui" data-key="GroupBy_project">Project</span> | <span class="ci-ui" data-key="AllProjects">All projects</span> or one project | Only the calls about this one project (a search of several projects has no project). |
+
+   Every change applies at once.
+3. The period: the first and last day, since when data exist and how long the raw records are kept.
+4. The [key figures](#the-figures).
+5. <span class="ci-ui" data-key="TokenAnalyticsPerDay">Tokens per day</span>: the tokens returned, the estimate without the index and the tokens saved, one point per
+   day. Below it <span class="ci-ui" data-key="TokenAnalyticsByChannel">By channel</span>: the same figures per channel.
+
+When the collection is turned off, the page says <span class="ci-ui" data-key="TokenAnalyticsOffTitle">The collection is off</span> with a link to the settings; the
+data collected before stays until you delete it.
+
+## The figures {#the-figures}
+
+<Screenshot
+  name="token-analytics/totals"
+  pending
+  alt="The key figures: calls, tokens returned, the estimate without the index and the tokens saved"
+  marks={[
+    {n: 1, region: 'calls'},
+    {n: 2, region: 'returned'},
+    {n: 3, region: 'naive'},
+    {n: 4, region: 'saved'},
+  ]}
+/>
+
+| # | Figure | Shows |
+|---|---|---|
+| 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Calls</span> | Searches, MCP tool calls, chat answers and API reads that returned context, with the number of results. |
+| 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens returned</span> | The tokens of the context the index returned: the passages of a search, the text of an MCP tool result, the response of an API read, the prompt of a chat answer. Below: how many of the calls are estimated. |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Without the index (estimate)</span> | The tokens a client would have read instead: the whole files of the hits ([how it is estimated](#how-tokens-are-counted)). |
+| 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens saved (estimate)</span> | The estimate without the index minus the tokens returned, on the calls that have an estimate, and the share of the estimate. |
+
+<Screenshot name="token-analytics/by-channel" pending alt="By channel: calls, tokens returned, the estimate without the index and the tokens saved per channel" />
+
+Only searches have an estimate without the index: for an MCP graph tool, a chat answer or an API read there is no sensible "file a
+client would have read instead", so those calls count for <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens returned</span> only and show "–" in the other
+columns of <span class="ci-ui" data-key="TokenAnalyticsByChannel">By channel</span>.
+
+## How tokens are counted {#how-tokens-are-counted}
+
+Everything is counted on your server; nothing is sent anywhere.
+
+- **Tokens returned** are counted as **characters / 4** and labelled as an estimate (`chars4`): no tokenizer of your AI client's model
+  (for example Claude or GPT) is available offline. **Chat answers** use the token count the chat model reported for its prompt
+  (`model`), an actual count. Every record stores which method was used.
+- **The estimate without the index** (method `whole-files`, version 1) adds up the size of every distinct document the returned
+  passages come from, once, in bytes / 4. It is conservative: a client without the index would at least have opened those files;
+  the files it would have opened while searching for them are not counted. Every record stores the method and its version, so a later,
+  better method does not mix with older figures.
+
+## Export {#export}
+
+<span class="ci-ui" data-key="LogsExport">Export</span> downloads the period and the filters of the page:
+
+| Entry | File |
+|---|---|
+| <span class="ci-ui" data-key="TokenAnalyticsExportRecordsCsv">Raw records (CSV)</span>, <span class="ci-ui" data-key="TokenAnalyticsExportRecordsJson">Raw records (JSON)</span> | One row per call (at most 100,000 rows), with every field listed under [What is stored](#what-is-stored). |
+| <span class="ci-ui" data-key="TokenAnalyticsExportDailyCsv">Daily totals (CSV)</span>, <span class="ci-ui" data-key="TokenAnalyticsExportDailyJson">Daily totals (JSON)</span> | One row per day and combination of channel, operation, project, user, client and counting method. |
+
+Every export is audited (`token-analytics.exported`) with its format, kind, period, filters and number of rows. In a CSV file a value
+that starts with `=`, `+`, `-` or `@` is prefixed with `'`, so a spreadsheet does not run it as a formula.
+
+## Delete {#delete}
+
+<Screenshot
+  name="token-analytics/delete"
+  pending
+  alt="Delete token analytics: the period, the option to delete everything and the Delete button"
+  marks={[
+    {n: 1, region: 'all'},
+    {n: 2, region: 'delete'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="Delete">Delete</span> opens <span class="ci-ui" data-key="TokenAnalyticsDeleteTitle">Delete token analytics</span>: it deletes the raw records and the daily
+totals of the selected period, or, with <span class="ci-ui" data-key="TokenAnalyticsDeleteAll">Delete everything, not only the selected period</span> (1), everything
+collected since the installation, when you press <span class="ci-ui" data-key="Delete">Delete</span> (2). It cannot be undone. The deletion is audited (`token-analytics.deleted`) with the period and the
+number of records and daily totals removed.
+
+## Collection {#collection}
+
+<Screenshot
+  name="token-analytics/collection"
+  pending
+  alt="Collection: calls recorded, records written, records dropped, cost per call and time per batch"
+/>
+
+<span class="ci-ui" data-key="Collection">Collection</span> shows the measured overhead since the server started: <span class="ci-ui" data-key="TokenAnalyticsRecorded">Calls
+recorded</span>, <span class="ci-ui" data-key="TokenAnalyticsWritten">Records written</span> (in how many batches, and how many wait), <span class="ci-ui" data-key="TokenAnalyticsDropped">Records
+dropped</span>, <span class="ci-ui" data-key="TokenAnalyticsPerCall">Cost per call</span> (the mean time a call spends on recording its counts, a few microseconds) and
+<span class="ci-ui" data-key="TokenAnalyticsPerBatch">Time per batch</span> (one database write, off the request path).
+
+A call never waits for the database: its record goes into a queue in memory, and a background writer stores the queue about once a
+second in batches of up to 500 records. When the queue holds 20,000 records (the database is unreachable for a long time), further
+calls are not recorded until it caught up; they are counted as dropped.
+
+## What is stored {#what-is-stored}
+
+<Screenshot name="token-analytics/stored" pending alt="What is stored: the fields of a record and what is never stored" />
+
+The page lists it under <span class="ci-ui" data-key="TokenAnalyticsStoredTitle">What is stored</span>. Each record (table `ci_token_usage`) holds exactly these fields:
+
+| Field | Content |
+|---|---|
+| Time, day | The time of the call and its UTC day. |
+| Channel | `ui`, `api`, `mcp` or `chat`. |
+| Operation | The search mode (`search-hybrid`), the MCP tool name (`get_document`; `plugin-tool` for plugin tools), the API route template (`GET /api/v1/projects/{projectId}/documents`) or `answer`. Never the request's values. |
+| Project | The project id, when the call was about one project. |
+| User | The local user id; none for anonymous calls. |
+| Client kind, client id, client name | `api-key` with the API key's id, `oauth` with the OAuth client id, `mcp-client` with the MCP client's name, or `ui`, `chat`, `session`, `local`, `anonymous`. The client name is what the MCP client says about itself (printable ASCII, at most 64 characters). |
+| Tokens returned, counting method | See [How tokens are counted](#how-tokens-are-counted). |
+| Tokens without the index, method, version | The estimate, or none. |
+| Results, duration | The number of results (passages, evidence) and the time of the call in milliseconds. |
+
+**Never stored:** a query, a question, an answer, a passage, a file name, a path, request parameters, IP addresses or secrets.
+
+The daily totals (table `ci_token_usage_daily`) hold the same fields without the time, summed per day.
+
+## Retention and the switch {#retention}
+
+In the [settings](../administration/settings#privacy-and-retention), under <span class="ci-ui" data-key="PrivacyRetention">Privacy &amp; retention</span>:
+
+| Setting | Default | Range | Effect |
+|---|---|---|---|
+| <span class="ci-ui" data-key="TokenAnalyticsEnabled">Collect token analytics</span> | on | on / off | Off: no new calls are recorded, at once; the data collected before stays until you delete it. |
+| <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">Token analytics raw records (days)</span> | 90 | 7–3650 | Raw records older than this are deleted. Their daily totals stay until an administrator deletes them, so the history since the installation stays small. |
+
+Both changes are audited (`settings.updated`). The maintenance rolls up the completed days and applies the retention every six hours; a
+raw record is never deleted before its day is rolled up.
+
+## HTTP API, CLI and MCP {#http-api-cli-and-mcp}
+
+| | HTTP API | CLI |
+|---|---|---|
+| Summary (administrators) | `GET /api/v1/admin/token-analytics/summary` | `contextindex token-analytics summary` |
+| Export (administrators, audited) | `GET /api/v1/admin/token-analytics/export?kind=records&format=csv` | `contextindex token-analytics export --kind daily --format json` |
+| Delete (administrators, audited) | `DELETE /api/v1/admin/token-analytics?from=2026-11-01&to=2026-11-30` | `contextindex token-analytics delete --from 2026-11-01 --to 2026-11-30` (or `--all`) |
+| Your own usage | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
+
+The periods are `range` (`7d`, `30d`, `90d`, `365d` or `all`) or `from` and `to` (UTC days, both inclusive); the filters are
+`projectId`, `userId`, `clientKind`, `clientId` and `channel`. See the [HTTP API reference](../http-api/reference/administration)
+and the [CLI reference](../cli/reference).
+
+AI clients can ask the read-only MCP tool `get_token_usage_summary` for the same summary: their own usage, or the whole installation for
+administrators.
+
+## Related pages {#related-pages}
+
+- [My usage](./my-usage): your own token usage.
+- [MCP analytics](./mcp-analytics): every MCP tool call with its latency and errors.
+- [AI chat analytics](./chat-analytics): the chat's tokens, speed and ratings.
+- [Settings](../administration/settings#privacy-and-retention): the switch and the retention.

@@ -324,6 +324,14 @@ public sealed class SystemSettings
     public bool RecordQueryText { get; set; }
     public int UsageRetentionDays { get; set; } = 90;
     /// <summary>
+    /// Collect the token analytics: per search, MCP tool call, chat answer and context-returning API call the counts only (tokens returned, the
+    /// estimated tokens without the index, results, duration, project, user and client), never a query, a passage or a file name. On by
+    /// default; turning it off stops new records at once (the kept data stay until deleted). Changes are audited (settings.updated).
+    /// </summary>
+    public bool TokenAnalyticsEnabled { get; set; } = true;
+    /// <summary>Days the raw token analytics records are kept (7-3650, default 90); their daily rollups stay until an administrator deletes them.</summary>
+    public int TokenAnalyticsRawRetentionDays { get; set; } = 90;
+    /// <summary>
     /// Days after which audit entries are deleted by the daily maintenance; 0 (the default) keeps them forever. Turning the cleanup on
     /// or shortening it needs a second confirmation and is audited (settings.updated), every cleanup as well (audit.purged).
     /// </summary>

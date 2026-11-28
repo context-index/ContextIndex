@@ -1060,8 +1060,10 @@ public sealed class ChatService(
             });
             Record(scope, projects, stopwatch, evidence.Count + webSources.Count, success: status != ChatMessageStatus.Error);
             if (status != ChatMessageStatus.Error)
+                // The context given to the model: its prompt tokens as the chat model counted them ("model"; 0 and "chars4" when the backend reported none).
                 savings?.Record(new ContextIndex.Core.Extensions.SavingsObservation("chat", "answer", projects.Count == 1 ? projects[0] : null, conversation.UserId,
-                    message.PromptTokens, null, message.DurationMs));
+                    message.PromptTokens, null, message.DurationMs, evidence.Count + webSources.Count,
+                    stats.PromptTokens > 0 ? ContextIndex.Core.Plugins.TokenCountingMethods.Model : ContextIndex.Core.Plugins.TokenCountingMethods.Chars4));
             ContextIndex.Core.Diagnostics.ProductMetrics.ChatAnswer(modelText, scope.Channel is { Length: > 0 and <= 16 } metricChannel ? metricChannel : "ui", status, message.PromptTokens,
                 message.CompletionTokens, message.DurationMs, firstTokenMs, firstAnswer, evidence.Count + webSources.Count, projectData.Count(d => d.Trigger != ChatToolTriggers.Context), web ? 1 : 0);
             // The model answered that it cannot see the user's projects although the question was about them: offer access after the answer.

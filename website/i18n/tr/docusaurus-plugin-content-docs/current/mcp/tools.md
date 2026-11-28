@@ -27,6 +27,7 @@ Bu sayfa, her bağımsız değişkeni ve her sonuç alanını sunucudaki uygulam
 | [`get_architecture_map`](#get_architecture_map) | Modüller, hizmetler, denetleyiciler, veri erişimi ve bunlar arasındaki iletişim | "Arka ucun mimarisini gösterin." |
 | [`get_file_dependencies`](#get_file_dependencies) | Bir dosyanın nelere bağımlı olduğu ve nelerin ona bağımlı olduğu | "Orders.cs dosyasını kim kullanıyor?" |
 | [`get_cross_project_map`](#get_cross_project_map) | Projeler arasındaki ilişkiler | "Mobil uygulama ile API nasıl bağlantı kuruyor?" |
+| [`get_token_usage_summary`](#get_token_usage_summary) | Dizinin döndürdüğü token'lar ve bir istemcinin dizin olmadan okuyacağı token'lar, gün ve kanal başına | "Dizin bu ay kaç token tasarruf sağladı?" |
 
 MCP kaynakları ve istemleri yoktur.
 
@@ -542,6 +543,25 @@ vektörü var), `progress` (süren çalışma: `phase`, `overallPercent`, `etaSe
 **Sonuç.** `view: "cross-project"` içeren bir [gezgin grafı](#shared-objects); proje düğümleri `storage`, `status` ve `counts`
 (`documents`, `entities`, `relations`) alanlarını taşır. Yalnızca bir okunabilir proje olduğunda şu not gösterilir: <span class="ci-msg">Only one project is readable
 or selected: there are no cross-project relations to show.</span>
+
+## get_token_usage_summary {#get_token_usage_summary}
+
+> Token usage summary (read-only): for a period, how many searches, tool calls, chat answers and API reads returned context, the tokens
+> they returned, the tokens a client would have read without the index (the whole files of the hits, a conservative estimate) and the
+> tokens saved, per day and per channel. Your own usage; administrators see the whole installation and may filter by project. Counts
+> only: no query, passage or file name is stored.
+
+| Bağımsız değişken | Tür | Varsayılan | Kurallar |
+|---|---|---|---|
+| `range` | string | `30d` | `7d`, `30d`, `90d`, `365d` veya `all` (verisi olan en eski günden beri) |
+| `projectId` | string | tüm projeler | yalnızca yöneticiler |
+
+**Sonuç.** `range`, `from`, `to` (UTC günleri), `enabled` (toplamanın açık olup olmadığı), `rawRetentionDays`, `oldestDay`, `ownOnly`,
+`totals` (`calls`, `returnedTokens`, `naiveTokens`, `naiveCalls`, `naiveReturnedTokens`, `savedTokens`, `savedPercent`, `results`,
+`durationMs`, `estimatedCalls`), `byDay[]` (`day`, `calls`, `returnedTokens`, `naiveTokens`, `savedTokens`), `byChannel[]` (`channel`,
+`totals`), `estimationMethod` ve `estimationVersion`; yöneticiler için ayrıca `overhead` (toplamanın ölçülen maliyeti).
+`returnedTokens` karakter / 4'tür (bir tahmin); yalnızca sohbet yanıtlarını sohbet modeli saymıştır. Değerlerin nasıl hesaplandığı ve
+nelerin saklandığı için [Token analizi](../user-guide/token-analytics) sayfasına bakın. Bu aracın çağrıları kendileri kaydedilmez.
 
 ## Hatalar {#errors}
 
