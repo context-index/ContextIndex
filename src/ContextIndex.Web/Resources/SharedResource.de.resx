@@ -4921,6 +4921,36 @@
   <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Nicht gesendet: Der Empfänger hat die Signatur nicht akzeptiert; ContextIndex registriert sich neu</value></data>
   <data name="UsageStatsResultRejected" xml:space="preserve"><value>Der Empfänger hat einen Bericht abgelehnt ({0})</value></data>
   <data name="UsageStatsResultFailed" xml:space="preserve"><value>Nicht gesendet ({0}); die Stunden bleiben gespeichert und werden später gesendet</value></data>
+  <data name="UsageStatsLastSentTitle" xml:space="preserve"><value>Zuletzt gesendeter Bericht</value></data>
+  <data name="UsageStatsLastSentHint" xml:space="preserve"><value>Der Bericht genau so, wie er gesendet wurde, wann er gesendet wurde und was der Empfänger geantwortet hat. Die letzten 10 Sendungen bleiben nur auf diesem Server; dafür wird nichts zusätzlich gesendet.</value></data>
+  <data name="UsageStatsLastSentNone" xml:space="preserve"><value>Es wurde noch kein Bericht gesendet.</value></data>
+  <data name="UsageStatsSentAt" xml:space="preserve"><value>Gesendet</value></data>
+  <data name="UsageStatsAnswer" xml:space="preserve"><value>Antwort des Empfängers</value></data>
+  <data name="UsageStatsOutcomeAccepted" xml:space="preserve"><value>Angenommen</value></data>
+  <data name="UsageStatsOutcomeRejected" xml:space="preserve"><value>Abgelehnt</value></data>
+  <data name="UsageStatsOutcomeUnauthorized" xml:space="preserve"><value>Signatur abgelehnt</value></data>
+  <data name="UsageStatsOutcomeConflict" xml:space="preserve"><value>Berichts-ID vergeben</value></data>
+  <data name="UsageStatsOutcomeNotStored" xml:space="preserve"><value>Nicht gespeichert</value></data>
+  <data name="UsageStatsHttpStatus" xml:space="preserve"><value>HTTP {0}</value></data>
+  <data name="UsageStatsNoAnswer" xml:space="preserve"><value>Keine Antwort (Netzwerkfehler oder Zeitüberschreitung)</value></data>
+  <data name="UsageStatsOutcomeDuplicateHint" xml:space="preserve"><value>Der Empfänger hatte diesen Bericht schon gespeichert; er wurde einmal gezählt.</value></data>
+  <data name="UsageStatsOutcomeRejectedHint" xml:space="preserve"><value>Der Empfänger hat diese Stunden endgültig abgelehnt; sie werden nicht noch einmal gesendet.</value></data>
+  <data name="UsageStatsOutcomeRetryHint" xml:space="preserve"><value>Die Stunden bleiben gespeichert und werden später noch einmal gesendet.</value></data>
+  <data name="UsageStatsReportId" xml:space="preserve"><value>Berichts-ID</value></data>
+  <data name="UsageStatsReportContent" xml:space="preserve"><value>Inhalt</value></data>
+  <data name="UsageStatsReportContentValue" xml:space="preserve"><value>{0, plural, one {# Stunde} other {# Stunden}}, Schema {1}, {2}</value></data>
+  <data name="UsageStatsReportHours" xml:space="preserve"><value>Stunden</value></data>
+  <data name="UsageStatsSentBy" xml:space="preserve"><value>Auslöser</value></data>
+  <data name="UsageStatsSentByUi" xml:space="preserve"><value>Jetzt senden auf dieser Seite</value></data>
+  <data name="UsageStatsSentByApi" xml:space="preserve"><value>Jetzt senden in der API oder CLI</value></data>
+  <data name="UsageStatsSentByReconnect" xml:space="preserve"><value>Versand nach der Wiederverbindung</value></data>
+  <data name="UsageStatsSentBySystem" xml:space="preserve"><value>Täglicher Versand</value></data>
+  <data name="UsageStatsPayloadTitle" xml:space="preserve"><value>Nutzdaten wie gesendet</value></data>
+  <data name="UsageStatsPayloadHint" xml:space="preserve"><value>Zum Lesen eingerückt angezeigt; gesendet wurde kompaktes JSON von {0}.</value></data>
+  <data name="UsageStatsHistoryTitle" xml:space="preserve"><value>Letzte Sendungen (höchstens {0})</value></data>
+  <data name="UsageStatsHistoryShow" xml:space="preserve"><value>Anzeigen</value></data>
+  <data name="UsageStatsHistoryShowNamed" xml:space="preserve"><value>Den am {0} gesendeten Bericht anzeigen</value></data>
+  <data name="UsageStatsHistoryShown" xml:space="preserve"><value>Angezeigt</value></data>
   <data name="UsageStatsSendNow" xml:space="preserve"><value>Jetzt senden</value></data>
   <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>„Jetzt senden“ braucht einen Empfänger (ContextIndex:UsageStatistics:Endpoint).</value></data>
   <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Schalte die Nutzungsstatistik ein, um zu senden.</value></data>

@@ -67,6 +67,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<NotificationUserSettings> NotificationUserSettings => Set<NotificationUserSettings>();
     public DbSet<UsageStatistics.UsageBucket> UsageBuckets => Set<UsageStatistics.UsageBucket>();
     public DbSet<UsageStatistics.FeatureUsageCount> FeatureUsage => Set<UsageStatistics.FeatureUsageCount>();
+    public DbSet<UsageStatistics.UsageSentReport> UsageSentReports => Set<UsageStatistics.UsageSentReport>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -310,6 +311,18 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(b => b.BatchId).HasMaxLength(UsageStatistics.UsageBucket.BatchIdLength);
             e.HasIndex(b => b.Sequence).IsUnique();
             e.HasIndex(b => new { b.SentAt, b.Sequence });
+        });
+        // The last reports actually sent to the usage statistics receiver (exact body and answer), kept locally only, never sent.
+        builder.Entity<UsageStatistics.UsageSentReport>(e =>
+        {
+            e.ToTable("ci_usage_sent_reports");
+            e.HasKey(r => r.Id);
+            e.Property(r => r.BatchId).HasMaxLength(UsageStatistics.UsageSentReport.BatchIdLength).IsRequired();
+            e.Property(r => r.Payload).IsRequired();
+            e.Property(r => r.Outcome).HasMaxLength(UsageStatistics.UsageSentReport.OutcomeLength).IsRequired();
+            e.Property(r => r.Code).HasMaxLength(UsageStatistics.UsageSentReport.CodeLength);
+            e.Property(r => r.Channel).HasMaxLength(UsageStatistics.UsageSentReport.ChannelLength).IsRequired();
+            e.HasIndex(r => r.SentAt);
         });
         // Feature usage counts of the anonymous usage statistics: one row per allow-listed key, added to atomically, removed once reported.
         builder.Entity<UsageStatistics.FeatureUsageCount>(e =>

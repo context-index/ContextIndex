@@ -1,6 +1,6 @@
 ---
 title: "Statistiche d'uso anonime"
-description: "Cosa contengono e cosa non contengono mai le statistiche d'uso anonime, ogni contatore e chiave di utilizzo delle funzionalità, l'anteprima esatta del rapporto, i due interruttori, lo stato, Invia ora ed Elimina statistiche locali, come vengono protetti i dati e la configurazione."
+description: "Cosa contengono e cosa non contengono mai le statistiche d'uso anonime, ogni contatore e chiave di utilizzo delle funzionalità, l'anteprima esatta del rapporto, gli ultimi rapporti inviati con la risposta del ricevitore, i due interruttori, lo stato, Invia ora ed Elimina statistiche locali, come vengono protetti i dati e la configurazione."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -29,6 +29,9 @@ Apri la pagina dalla barra laterale in **Amministrazione → Statistiche d'uso**
    interruttori. Vedi [Gli interruttori](#the-switches).
 3. <span class="ci-ui">Stato</span>: il ricevitore, le ore memorizzate, il controllo di integrità e l'ultimo invio. Vedi [Stato](#status).
 4. <span class="ci-ui">Prossimo rapporto (anteprima)</span>: il JSON effettivo del prossimo rapporto. Vedi [L'anteprima](#the-preview).
+
+Tra lo stato e l'anteprima, <span class="ci-ui">Ultimo rapporto inviato</span> mostra cosa è stato davvero inviato l'ultima volta e cosa
+ha risposto il ricevitore. Vedi [Ultimo rapporto inviato](#last-sent-report).
 
 La pagina si intitola <span class="ci-ui">Statistiche d'uso anonime</span>: <span class="ci-ui">Conteggi anonimi che aiutano a migliorare ContextIndex. Puoi vedere esattamente cosa viene inviato e disattivarlo in qualsiasi momento.</span>
 
@@ -330,7 +333,7 @@ schema 1, scarta i conteggi delle funzionalità di quel periodo e invia rapporti
 4. <span class="ci-ui">Invia ora</span> invia subito tutte le ore in attesa (registrato nel registro di audit come `usage-statistics.sent`); *Risultato* mostra quindi
    l'esito (i lettori di schermo annunciano <span class="ci-ui">Invio completato.</span>). <span class="ci-ui">Elimina statistiche locali</span> chiede <span class="ci-ui">Eliminare tutte le statistiche d'uso memorizzate su questo server? I rapporti già inviati restano presso il ricevitore.</span> e conferma con
    <span class="ci-ui">Le statistiche d'uso locali sono state eliminate.</span> (registrato nel registro di audit come `usage-statistics.deleted`); inizia una nuova catena e
-   vengono eliminati anche i conteggi delle funzionalità.
+   vengono eliminati anche i conteggi delle funzionalità e la [cronologia degli ultimi invii](#last-sent-report).
 5. Perché <span class="ci-ui">Invia ora</span> è disabilitato: <span class="ci-ui">Attiva le statistiche d'uso per inviare.</span> oppure
    <span class="ci-ui">«Invia ora» richiede un ricevitore (ContextIndex:UsageStatistics:Endpoint).</span>
 
@@ -352,6 +355,54 @@ I risultati di un invio:
 generata a partire dalle ore memorizzate e dai conteggi attuali delle funzionalità, esattamente come un report reale (con il `batchId` di un report in attesa di
 un nuovo tentativo, altrimenti `null`). <span class="ci-ui">Aggiorna anteprima</span> la genera di nuovo. Leggila prima di decidere: ciò che vedi è tutto quello che
 viene inviato.
+
+## Ultimo rapporto inviato {#last-sent-report}
+
+L'anteprima mostra cosa *verrà* inviato. <span class="ci-ui">Ultimo rapporto inviato</span> mostra cosa *è stato* inviato: <span class="ci-ui">Il rapporto esattamente come è stato inviato, quando è stato inviato e cosa ha risposto il ricevitore. Gli ultimi 10 invii restano solo su questo server; non viene inviato nient'altro.</span>
+
+<Screenshot
+  name="usage-statistics/last-sent"
+  alt="Ultimo rapporto inviato: l'ora e la risposta del ricevitore, il contenuto come inviato e l'elenco degli ultimi invii"
+  marks={[
+    {n: 1, region: 'answer'},
+    {n: 2, region: 'payload'},
+    {n: 3, region: 'history'},
+  ]}
+/>
+
+1. <span class="ci-ui">Risposta del ricevitore</span>, con <span class="ci-ui">Inviato</span> (l'ora), <span class="ci-ui">Id rapporto</span>
+   (il `batchId`), <span class="ci-ui">Contenuto</span> (ore, schema e dimensione) e <span class="ci-ui">Inviato da</span>:
+   <span class="ci-ui">Invia ora su questa pagina</span>, <span class="ci-ui">Invia ora nell'API o nella CLI</span>,
+   <span class="ci-ui">L'invio dopo la riconnessione</span> o <span class="ci-ui">L'invio giornaliero</span>. La risposta è un badge con
+   lo stato HTTP e il codice di errore del ricevitore:
+
+   | Risposta | Significato |
+   |---|---|
+   | <span class="ci-ui">Accettato</span> | Il ricevitore ha memorizzato il rapporto (`HTTP 200`). <span class="ci-ui">Il ricevitore aveva già memorizzato questo rapporto; è stato contato una sola volta.</span> quando era la ripetizione di un rapporto la cui risposta era andata persa. |
+   | <span class="ci-ui">Rifiutato</span> | <span class="ci-ui">Il ricevitore ha rifiutato queste ore in modo definitivo; non vengono inviate di nuovo.</span> (per esempio `HTTP 400 · invalid-schema` o `HTTP 422 · implausible`). |
+   | <span class="ci-ui">Firma rifiutata</span> | `HTTP 401`: il ricevitore non conosce più l'installazione; ContextIndex si registra di nuovo. |
+   | <span class="ci-ui">Id rapporto già in uso</span> | `HTTP 409`: il ricevitore ha un altro rapporto con questo id. |
+   | <span class="ci-ui">Non memorizzato</span> | Un errore del server, un limite di frequenza o <span class="ci-ui">Nessuna risposta (errore di rete o tempo scaduto)</span>. <span class="ci-ui">Le ore restano memorizzate e vengono inviate di nuovo più tardi.</span> |
+
+2. <span class="ci-ui">Contenuto come inviato</span>: il corpo della richiesta esattamente come è stato trasmesso. <span class="ci-ui">Mostrato con rientri per la lettura; è stato inviato come JSON compatto di …</span> L'API HTTP restituisce il corpo byte per byte.
+3. <span class="ci-ui">Ultimi invii (al massimo 10)</span>, dal più recente, con l'ora, la risposta, le ore e la dimensione.
+   <span class="ci-ui">Mostra</span> apre quel rapporto qui sopra. Un ricevitore che non accetta ancora l'utilizzo delle funzionalità
+   mostra due invii dello stesso rapporto: prima <span class="ci-ui">Rifiutato</span> con `invalid-schema`, poi le stesse ore senza
+   l'utilizzo delle funzionalità, accettate.
+
+La cronologia è una tabella del database di gestione (`ci_usage_sent_reports`). Contiene solo ciò che è già stato inviato, non viene mai
+inviata a sua volta, le voci più vecchie vengono eliminate dopo il decimo invio e <span class="ci-ui">Elimina statistiche locali</span> la
+elimina. La sua lettura non è registrata nel registro di audit (non cambia nulla). Gli stessi dati sono disponibili nell'API HTTP e nella
+CLI:
+
+| Scopo | API HTTP | CLI |
+|---|---|---|
+| Gli ultimi invii (senza il contenuto) | `GET /api/v1/admin/usage-statistics/sent` | `contextindex usage-statistics sent` |
+| L'ultimo rapporto con il suo contenuto esatto | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
+| Un rapporto della cronologia | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
+
+Prima del primo invio la sezione mostra <span class="ci-ui">Non è stato ancora inviato alcun rapporto.</span> e l'API risponde `404` con
+il codice `usage-statistics-not-sent`.
 
 ## Come funziona {#how-it-works}
 
@@ -396,7 +447,7 @@ La raccolta delle statistiche e dei dati sull'utilizzo delle funzionalità dipen
 un'installazione non invii mai nulla, imposta `ContextIndex__UsageStatistics__Endpoint=off`.
 
 Le stesse funzioni sono disponibili nell'API HTTP per gli amministratori (sessione del browser, ogni modifica registrata nel registro di audit):
-`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` con
+`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `GET …/sent`, `GET …/sent/last`, `GET …/sent/{id}`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` con
 `usage-statistics-disabled` o `usage-statistics-no-endpoint`) e `DELETE …/data`. Consulta la
 [documentazione di riferimento dell'API](../http-api/reference/administration).
 

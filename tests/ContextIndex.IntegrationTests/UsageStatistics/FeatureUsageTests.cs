@@ -351,7 +351,7 @@ public sealed partial class FeatureUsageTests
         await env.Services.GetRequiredService<FeatureUsageStore>().FlushAsync(CancellationToken.None);
         await service.DeleteLocalDataAsync("admin", null, UsageAuditChannels.Api, CancellationToken.None);
         Assert.Equal(0, await StoredKeysAsync(env));
-        Assert.Equal("channel: api; 0 buckets; feature usage counts discarded: 1 keys", Assert.Single(await AuditAsync(env, "usage-statistics.deleted")).Details);
+        Assert.Equal("channel: api; 0 buckets; feature usage counts discarded: 1 keys; sent reports deleted: 0", Assert.Single(await AuditAsync(env, "usage-statistics.deleted")).Details);
     }
 
     [Fact]
