@@ -2,6 +2,10 @@
 title: تحليلات الوحدات النصية
 description: حجم السياق الذي أعاده الفهرس إلى عملاء الذكاء الاصطناعي وعدد الوحدات النصية التي كانوا سيقرؤونها دونه، لكل يوم وقناة، مجموعةً على شكل أعداد فقط، مع التصدير والحذف وبيان دقيق لما يُخزَّن.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 import Screenshot from '@site/src/components/Screenshot';
 
@@ -12,9 +16,7 @@ import Screenshot from '@site/src/components/Screenshot';
 افتح الصفحة من الشريط الجانبي ضمن **المراقبة ← تحليلات الوحدات النصية** (العنوان `/monitoring/tokens`). لا يراها إلا المسؤولون، وهم
 يرون التثبيت كله. ويرى كل مستخدم الملخص نفسه لاستدعاءاته على صفحة [استخدامي](./my-usage#the-tokens-tab).
 
-الجمع جزء من النواة المجانية وهو **مفعَّل افتراضيًا**، فيبدأ السجل مع التثبيت. ويمكن لمكوّن مدفوع لتحليلات الوحدات النصية أن يعرض لاحقًا
-تفاصيل لكل عميل ووكيل، وسجلات أطول، والأسعار؛ ويقرأ هذا المكوّن السجلات نفسها عبر
-[حزمة تطوير المكوّنات](../developer-guide/plugin-sdk#token-analytics).
+الجمع جزء من النواة المجانية وهو **مفعَّل افتراضيًا**، فيبدأ السجل مع التثبيت.
 
 ## الصفحة {#the-page}
 
@@ -31,25 +33,25 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. الترويسة: <span class="ci-ui">تصدير</span> و<span class="ci-ui">حذف</span> و<span class="ci-ui">تحديث</span>. ولا تتحدث
+1. الترويسة: <span class="ci-ui" data-key="LogsExport">تصدير</span> و<span class="ci-ui" data-key="Delete">حذف</span> و<span class="ci-ui" data-key="Refresh">تحديث</span>. ولا تتحدث
    الصفحة من تلقاء نفسها.
 2. عوامل التصفية:
 
    | عامل التصفية | القيم | التأثير |
    |---|---|---|
-   | <span class="ci-ui">النطاق الزمني</span> | <span class="ci-ui">7 أيام</span> أو <span class="ci-ui">30 يومًا</span> أو <span class="ci-ui">90 يومًا</span> أو <span class="ci-ui">سنة واحدة</span> أو <span class="ci-ui">مخصص</span> | القيمة الافتراضية 30 يومًا. تحسب الأرقام أيامًا كاملة بتوقيت UTC. |
-   | <span class="ci-ui">القناة</span> | <span class="ci-ui">جميع القنوات</span> أو <span class="ci-ui">واجهة الويب</span> أو <span class="ci-ui">HTTP API</span> أو <span class="ci-ui">MCP</span> أو <span class="ci-ui">محادثة الذكاء الاصطناعي</span> | استدعاءات هذه القناة فقط. |
-   | <span class="ci-ui">العميل</span> | <span class="ci-ui">جميع العملاء</span> أو نوع من العملاء | <span class="ci-ui">مفتاح API</span> أو <span class="ci-ui">عميل OAuth</span> أو <span class="ci-ui">عميل MCP (محلي)</span> (خادم stdio المحلي) أو <span class="ci-ui">واجهة الويب</span> أو <span class="ci-ui">محادثة الذكاء الاصطناعي</span> أو <span class="ci-ui">جلسة متصفح (API)</span> أو <span class="ci-ui">سطر الأوامر (محلي)</span> أو <span class="ci-ui">دون تسجيل دخول</span>. |
-   | <span class="ci-ui">المستخدم</span> | <span class="ci-ui">جميع المستخدمين</span> أو مستخدم واحد | استدعاءات هذا المستخدم فقط. |
-   | <span class="ci-ui">المشروع</span> | <span class="ci-ui">جميع المشاريع</span> أو مشروع واحد | الاستدعاءات التي تخص هذا المشروع وحده فقط (البحث في عدة مشاريع لا يُنسب إلى مشروع). |
+   | <span class="ci-ui" data-key="TimeRange">النطاق الزمني</span> | <span class="ci-ui" data-key="Range7d">7 أيام</span> أو <span class="ci-ui" data-key="Range30d">30 يومًا</span> أو <span class="ci-ui" data-key="Range90d">90 يومًا</span> أو <span class="ci-ui" data-key="AiEventKeep1Year">سنة واحدة</span> أو <span class="ci-ui" data-key="RangeCustom">مخصص</span> | القيمة الافتراضية 30 يومًا. تحسب الأرقام أيامًا كاملة بتوقيت UTC. |
+   | <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="AuditAllChannels">كل القنوات</span> أو <span class="ci-ui" data-key="LogsChannel_ui">واجهة الويب</span> أو <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> أو <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> أو <span class="ci-ui" data-key="MyUsageChat">محادثة الذكاء الاصطناعي</span> | استدعاءات هذه القناة فقط. |
+   | <span class="ci-ui" data-key="Client">العميل</span> | <span class="ci-ui" data-key="TokenAnalyticsAllClients">جميع العملاء</span> أو نوع من العملاء | <span class="ci-ui" data-key="ApiKey">مفتاح API</span> أو <span class="ci-ui" data-key="GroupBy_client">عميل OAuth</span> أو <span class="ci-ui" data-key="TokenClientMcp">عميل MCP (محلي)</span> (خادم stdio المحلي) أو <span class="ci-ui" data-key="LogsChannel_ui">واجهة الويب</span> أو <span class="ci-ui" data-key="MyUsageChat">محادثة الذكاء الاصطناعي</span> أو <span class="ci-ui" data-key="TokenClientSession">جلسة متصفح (API)</span> أو <span class="ci-ui" data-key="TokenClientLocal">سطر الأوامر (محلي)</span> أو <span class="ci-ui" data-key="TokenClientAnonymous">دون تسجيل دخول</span>. |
+   | <span class="ci-ui" data-key="GroupBy_user">المستخدم</span> | <span class="ci-ui" data-key="AllUsers">جميع المستخدمين</span> أو مستخدم واحد | استدعاءات هذا المستخدم فقط. |
+   | <span class="ci-ui" data-key="GroupBy_project">المشروع</span> | <span class="ci-ui" data-key="AllProjects">جميع المشاريع</span> أو مشروع واحد | الاستدعاءات التي تخص هذا المشروع وحده فقط (البحث في عدة مشاريع لا يُنسب إلى مشروع). |
 
    يُطبَّق كل تغيير فورًا.
 3. الفترة: اليوم الأول والأخير، ومنذ متى تتوفر البيانات، ومدة الاحتفاظ بالسجلات الخام.
 4. [الأرقام الرئيسية](#the-figures).
-5. <span class="ci-ui">الوحدات النصية يوميًا</span>: الوحدات النصية المُعادة، والتقدير دون الفهرس، والوحدات النصية الموفَّرة، بنقطة واحدة لكل
-   يوم. وتحته <span class="ci-ui">حسب القناة</span>: الأرقام نفسها لكل قناة.
+5. <span class="ci-ui" data-key="TokenAnalyticsPerDay">الوحدات النصية يوميًا</span>: الوحدات النصية المُعادة، والتقدير دون الفهرس، والوحدات النصية الموفَّرة، بنقطة واحدة لكل
+   يوم. وتحته <span class="ci-ui" data-key="TokenAnalyticsByChannel">حسب القناة</span>: الأرقام نفسها لكل قناة.
 
-عند إيقاف الجمع، تعرض الصفحة <span class="ci-ui">الجمع متوقف</span> مع رابط إلى الإعدادات؛ وتبقى البيانات المجموعة من قبل إلى أن
+عند إيقاف الجمع، تعرض الصفحة <span class="ci-ui" data-key="TokenAnalyticsOffTitle">الجمع متوقف</span> مع رابط إلى الإعدادات؛ وتبقى البيانات المجموعة من قبل إلى أن
 تحذفها.
 
 ## الأرقام {#the-figures}
@@ -68,16 +70,16 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | الرقم | ما يعرضه |
 |---|---|---|
-| 1 | <span class="ci-ui">الاستدعاءات</span> | عمليات البحث واستدعاءات أدوات MCP وإجابات المحادثة وقراءات API التي أعادت سياقًا، مع عدد النتائج. |
-| 2 | <span class="ci-ui">الوحدات النصية المُعادة</span> | الوحدات النصية للسياق الذي أعاده الفهرس: مقاطع عملية البحث، ونص نتيجة أداة MCP، واستجابة قراءة API، ومُوجِّه إجابة المحادثة. وتحته: عدد الاستدعاءات المقدّرة. |
-| 3 | <span class="ci-ui">دون الفهرس (تقديريًا)</span> | الوحدات النصية التي كان العميل سيقرؤها بدلًا من ذلك: الملفات الكاملة للنتائج ([طريقة التقدير](#how-tokens-are-counted)). |
-| 4 | <span class="ci-ui">الوحدات النصية الموفَّرة (تقديريًا)</span> | التقدير دون الفهرس مطروحًا منه الوحدات النصية المُعادة، على الاستدعاءات التي لها تقدير، ونسبتها من التقدير. |
+| 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">الاستدعاءات</span> | عمليات البحث واستدعاءات أدوات MCP وإجابات المحادثة وقراءات API التي أعادت سياقًا، مع عدد النتائج. |
+| 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">الوحدات النصية المُعادة</span> | الوحدات النصية للسياق الذي أعاده الفهرس: مقاطع عملية البحث، ونص نتيجة أداة MCP، واستجابة قراءة API، ومُوجِّه إجابة المحادثة. وتحته: عدد الاستدعاءات المقدّرة. |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">دون الفهرس (تقديريًا)</span> | الوحدات النصية التي كان العميل سيقرؤها بدلًا من ذلك: الملفات الكاملة للنتائج ([طريقة التقدير](#how-tokens-are-counted)). |
+| 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">الوحدات النصية الموفَّرة (تقديريًا)</span> | التقدير دون الفهرس مطروحًا منه الوحدات النصية المُعادة، على الاستدعاءات التي لها تقدير، ونسبتها من التقدير. |
 
 <Screenshot name="token-analytics/by-channel" pending alt="حسب القناة: الاستدعاءات، والوحدات النصية المُعادة، والتقدير دون الفهرس، والوحدات النصية الموفَّرة لكل قناة" />
 
 عمليات البحث وحدها لها تقدير دون الفهرس: فلا يوجد لأداة رسم بياني في MCP أو لإجابة محادثة أو لقراءة API «ملف كان العميل سيقرؤه بدلًا
-من ذلك» على نحو معقول، ولذلك لا تُحتسب هذه الاستدعاءات إلا في <span class="ci-ui">الوحدات النصية المُعادة</span>، وتظهر "–" في الأعمدة
-الأخرى من <span class="ci-ui">حسب القناة</span>.
+من ذلك» على نحو معقول، ولذلك لا تُحتسب هذه الاستدعاءات إلا في <span class="ci-ui" data-key="TokenAnalyticsReturned">الوحدات النصية المُعادة</span>، وتظهر "–" في الأعمدة
+الأخرى من <span class="ci-ui" data-key="TokenAnalyticsByChannel">حسب القناة</span>.
 
 ## كيف تُحسب الوحدات النصية {#how-tokens-are-counted}
 
@@ -92,12 +94,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## التصدير {#export}
 
-ينزّل <span class="ci-ui">تصدير</span> الفترة وعوامل التصفية المحددة في الصفحة:
+ينزّل <span class="ci-ui" data-key="LogsExport">تصدير</span> الفترة وعوامل التصفية المحددة في الصفحة:
 
 | الإدخال | الملف |
 |---|---|
-| <span class="ci-ui">السجلات الخام (CSV)</span>، <span class="ci-ui">السجلات الخام (JSON)</span> | صف لكل استدعاء (100,000 صف على الأكثر)، مع كل حقل مذكور تحت [ما الذي يُخزَّن](#what-is-stored). |
-| <span class="ci-ui">المجاميع اليومية (CSV)</span>، <span class="ci-ui">المجاميع اليومية (JSON)</span> | صف لكل يوم ولكل تركيبة من القناة والعملية والمشروع والمستخدم والعميل وطريقة العدّ. |
+| <span class="ci-ui" data-key="TokenAnalyticsExportRecordsCsv">السجلات الخام (CSV)</span>، <span class="ci-ui" data-key="TokenAnalyticsExportRecordsJson">السجلات الخام (JSON)</span> | صف لكل استدعاء (100,000 صف على الأكثر)، مع كل حقل مذكور تحت [ما الذي يُخزَّن](#what-is-stored). |
+| <span class="ci-ui" data-key="TokenAnalyticsExportDailyCsv">المجاميع اليومية (CSV)</span>، <span class="ci-ui" data-key="TokenAnalyticsExportDailyJson">المجاميع اليومية (JSON)</span> | صف لكل يوم ولكل تركيبة من القناة والعملية والمشروع والمستخدم والعميل وطريقة العدّ. |
 
 يُسجَّل كل تصدير في سجل التدقيق (`token-analytics.exported`) مع تنسيقه ونوعه وفترته وعوامل التصفية وعدد الصفوف. وفي ملف CSV تُسبق كل
 قيمة تبدأ بـ `=` أو `+` أو `-` أو `@` بالرمز `'`، حتى لا ينفّذها برنامج الجداول الحسابية بوصفها صيغة.
@@ -114,9 +116,9 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-يفتح <span class="ci-ui">حذف</span> نافذة <span class="ci-ui">حذف تحليلات الوحدات النصية</span>: فتحذف السجلات الخام والمجاميع
-اليومية للفترة المحددة، أو مع <span class="ci-ui">حذف كل شيء، لا الفترة المحددة وحدها</span> (1) كل ما جُمع منذ التثبيت، عند الضغط
-على <span class="ci-ui">حذف</span> (2). ولا يمكن التراجع عن ذلك. ويُسجَّل الحذف في سجل التدقيق (`token-analytics.deleted`) مع الفترة
+يفتح <span class="ci-ui" data-key="Delete">حذف</span> نافذة <span class="ci-ui" data-key="TokenAnalyticsDeleteTitle">حذف تحليلات الوحدات النصية</span>: فتحذف السجلات الخام والمجاميع
+اليومية للفترة المحددة، أو مع <span class="ci-ui" data-key="TokenAnalyticsDeleteAll">حذف كل شيء، لا الفترة المحددة وحدها</span> (1) كل ما جُمع منذ التثبيت، عند الضغط
+على <span class="ci-ui" data-key="Delete">حذف</span> (2). ولا يمكن التراجع عن ذلك. ويُسجَّل الحذف في سجل التدقيق (`token-analytics.deleted`) مع الفترة
 وعدد السجلات والمجاميع اليومية المحذوفة.
 
 ## الجمع {#collection}
@@ -127,10 +129,10 @@ import Screenshot from '@site/src/components/Screenshot';
   alt="الجمع: الاستدعاءات المسجَّلة، والسجلات المكتوبة، والسجلات المُسقَطة، والكلفة لكل استدعاء، والوقت لكل دفعة"
 />
 
-يعرض <span class="ci-ui">الجمع</span> العبء المُقاس منذ بدء تشغيل الخادم: <span class="ci-ui">الاستدعاءات المسجَّلة</span>،
-و<span class="ci-ui">السجلات المكتوبة</span> (في كم دفعة، وكم سجلًا ينتظر)، و<span class="ci-ui">السجلات المُسقَطة</span>،
-و<span class="ci-ui">الكلفة لكل استدعاء</span> (متوسط الوقت الذي يستغرقه الاستدعاء في تسجيل أعداده، بضع ميكروثوانٍ)،
-و<span class="ci-ui">الوقت لكل دفعة</span> (كتابة واحدة في قاعدة البيانات، خارج مسار الطلب).
+يعرض <span class="ci-ui" data-key="Collection">الجمع</span> العبء المُقاس منذ بدء تشغيل الخادم: <span class="ci-ui" data-key="TokenAnalyticsRecorded">الاستدعاءات المسجَّلة</span>،
+و<span class="ci-ui" data-key="TokenAnalyticsWritten">السجلات المكتوبة</span> (في كم دفعة، وكم سجلًا ينتظر)، و<span class="ci-ui" data-key="TokenAnalyticsDropped">السجلات المُسقَطة</span>،
+و<span class="ci-ui" data-key="TokenAnalyticsPerCall">الكلفة لكل استدعاء</span> (متوسط الوقت الذي يستغرقه الاستدعاء في تسجيل أعداده، بضع ميكروثوانٍ)،
+و<span class="ci-ui" data-key="TokenAnalyticsPerBatch">الوقت لكل دفعة</span> (كتابة واحدة في قاعدة البيانات، خارج مسار الطلب).
 
 لا ينتظر أي استدعاء قاعدة البيانات أبدًا: إذ يوضع سجله في طابور داخل الذاكرة، ويخزّن كاتب يعمل في الخلفية الطابور نحو مرة في الثانية على
 دفعات تصل إلى 500 سجل. وعندما يحوي الطابور 20,000 سجل (لتعذّر الوصول إلى قاعدة البيانات مدة طويلة)، لا تُسجَّل الاستدعاءات التالية إلى
@@ -140,7 +142,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot name="token-analytics/stored" pending alt="ما الذي يُخزَّن: حقول السجل وما لا يُخزَّن أبدًا" />
 
-تعرض الصفحة ذلك تحت <span class="ci-ui">ما الذي يُخزَّن</span>. ويحوي كل سجل (الجدول `ci_token_usage`) هذه الحقول تحديدًا:
+تعرض الصفحة ذلك تحت <span class="ci-ui" data-key="TokenAnalyticsStoredTitle">ما الذي يُخزَّن</span>. ويحوي كل سجل (الجدول `ci_token_usage`) هذه الحقول تحديدًا:
 
 | الحقل | المحتوى |
 |---|---|
@@ -160,12 +162,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## مدة الاحتفاظ ومفتاح التشغيل {#retention}
 
-في [الإعدادات](../administration/settings#privacy-and-retention)، ضمن <span class="ci-ui">الخصوصية والاحتفاظ بالبيانات</span>:
+في [الإعدادات](../administration/settings#privacy-and-retention)، ضمن <span class="ci-ui" data-key="PrivacyRetention">الخصوصية والاحتفاظ بالبيانات</span>:
 
 | الإعداد | الافتراضي | النطاق | التأثير |
 |---|---|---|---|
-| <span class="ci-ui">جمع تحليلات الوحدات النصية</span> | مفعَّل | مفعَّل / معطَّل | عند التعطيل: لا تُسجَّل أي استدعاءات جديدة، فورًا؛ وتبقى البيانات المجموعة من قبل إلى أن تحذفها. |
-| <span class="ci-ui">السجلات الخام لتحليلات الوحدات النصية (بالأيام)</span> | 90 | 7–3650 | تُحذف السجلات الخام الأقدم من ذلك. وتبقى مجاميعها اليومية إلى أن يحذفها أحد المسؤولين، فيظل السجل منذ التثبيت صغير الحجم. |
+| <span class="ci-ui" data-key="TokenAnalyticsEnabled">جمع تحليلات الوحدات النصية</span> | مفعَّل | مفعَّل / معطَّل | عند التعطيل: لا تُسجَّل أي استدعاءات جديدة، فورًا؛ وتبقى البيانات المجموعة من قبل إلى أن تحذفها. |
+| <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">السجلات الخام لتحليلات الوحدات النصية (بالأيام)</span> | 90 | 7–3650 | تُحذف السجلات الخام الأقدم من ذلك. وتبقى مجاميعها اليومية إلى أن يحذفها أحد المسؤولين، فيظل السجل منذ التثبيت صغير الحجم. |
 
 يُسجَّل التغييران كلاهما في سجل التدقيق (`settings.updated`). وتجمّع الصيانة الأيام المكتملة وتطبّق مدة الاحتفاظ كل ست ساعات؛ ولا يُحذف أي
 سجل خام قبل تجميع يومه.
