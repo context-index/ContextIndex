@@ -28,6 +28,7 @@ que les agents reçoivent dans `tools/list`.
 | [`get_architecture_map`](#get_architecture_map) | Modules, services, contrôleurs, accès aux données et leurs communications | « Affichez l'architecture du backend. » |
 | [`get_file_dependencies`](#get_file_dependencies) | Les éléments dont dépend un fichier et ceux qui en dépendent | « Quels éléments utilisent Orders.cs ? » |
 | [`get_cross_project_map`](#get_cross_project_map) | Relations entre projets | « Comment l'application mobile et l'API sont-elles reliées ? » |
+| [`get_token_usage_summary`](#get_token_usage_summary) | Les jetons renvoyés par l'index et les jetons qu'un client aurait lus sans lui, par jour et par canal | « Combien de jetons l'index a-t-il économisés ce mois-ci ? » |
 
 Il n'y a ni ressources MCP ni prompts.
 
@@ -539,6 +540,26 @@ un `projectId` : `modelKey`, `dimensions`, `state`, `vectors`), `lastRun`, `las
 **Résultat.** Un [graphe de l'explorateur](#shared-objects) avec `view: "cross-project"` ; les nœuds de projet portent `storage`, `status` et `counts`
 (`documents`, `entities`, `relations`). Avec un seul projet accessible en lecture, une note indique <span class="ci-msg">Only one project is readable
 or selected: there are no cross-project relations to show.</span>
+
+## get_token_usage_summary {#get_token_usage_summary}
+
+> Token usage summary (read-only): for a period, how many searches, tool calls, chat answers and API reads returned context, the tokens
+> they returned, the tokens a client would have read without the index (the whole files of the hits, a conservative estimate) and the
+> tokens saved, per day and per channel. Your own usage; administrators see the whole installation and may filter by project. Counts
+> only: no query, passage or file name is stored.
+
+| Argument | Type | Valeur par défaut | Règles |
+|---|---|---|---|
+| `range` | chaîne | `30d` | `7d`, `30d`, `90d`, `365d` ou `all` (depuis le plus ancien jour avec des données) |
+| `projectId` | chaîne | tous les projets | administrateurs uniquement |
+
+**Résultat.** `range`, `from`, `to` (jours UTC), `enabled` (si la collecte est activée), `rawRetentionDays`, `oldestDay`, `ownOnly`,
+`totals` (`calls`, `returnedTokens`, `naiveTokens`, `naiveCalls`, `naiveReturnedTokens`, `savedTokens`, `savedPercent`, `results`,
+`durationMs`, `estimatedCalls`), `byDay[]` (`day`, `calls`, `returnedTokens`, `naiveTokens`, `savedTokens`), `byChannel[]` (`channel`,
+`totals`), `estimationMethod` et `estimationVersion` ; pour les administrateurs aussi `overhead` (le coût mesuré de la collecte).
+`returnedTokens` correspond aux caractères / 4 (une estimation), sauf pour les réponses du chat, comptées par le modèle de chat. Voir
+[Analyse des jetons](../user-guide/token-analytics) pour le calcul des chiffres et ce qui est stocké. Les appels de cet outil ne sont pas
+eux-mêmes enregistrés.
 
 ## Erreurs {#errors}
 

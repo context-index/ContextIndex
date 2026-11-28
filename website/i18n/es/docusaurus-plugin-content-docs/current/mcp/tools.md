@@ -28,6 +28,7 @@ reciben los agentes en `tools/list`.
 | [`get_architecture_map`](#get_architecture_map) | Módulos, servicios, controladores, acceso a datos y su comunicación | «Muestre la arquitectura del backend.» |
 | [`get_file_dependencies`](#get_file_dependencies) | De qué depende un archivo y qué depende de él | «¿Qué elementos utilizan Orders.cs?» |
 | [`get_cross_project_map`](#get_cross_project_map) | Relaciones entre proyectos | «¿Cómo se conectan la aplicación móvil y la API?» |
+| [`get_token_usage_summary`](#get_token_usage_summary) | Los tokens que devolvió el índice y los tokens que un cliente habría leído sin él, por día y canal | «¿Cuántos tokens ahorró el índice este mes?» |
 
 No hay recursos MCP ni prompts.
 
@@ -539,6 +540,26 @@ fragmento tiene un vector), `progress` (la ejecución en curso: `phase`, `overal
 **Resultado.** Un [grafo del explorador](#shared-objects) con `view: "cross-project"`; los nodos de proyectos contienen `storage`, `status` y `counts`
 (`documents`, `entities`, `relations`). Si solo hay un proyecto con acceso de lectura, una nota indica <span class="ci-msg">Only one project is readable or selected:
 there are no cross-project relations to show.</span>
+
+## get_token_usage_summary {#get_token_usage_summary}
+
+> Token usage summary (read-only): for a period, how many searches, tool calls, chat answers and API reads returned context, the tokens
+> they returned, the tokens a client would have read without the index (the whole files of the hits, a conservative estimate) and the
+> tokens saved, per day and per channel. Your own usage; administrators see the whole installation and may filter by project. Counts
+> only: no query, passage or file name is stored.
+
+| Argumento | Tipo | Predeterminado | Reglas |
+|---|---|---|---|
+| `range` | string | `30d` | `7d`, `30d`, `90d`, `365d` o `all` (desde el día más antiguo con datos) |
+| `projectId` | string | todos los proyectos | solo administradores |
+
+**Resultado.** `range`, `from`, `to` (días UTC), `enabled` (si la recopilación está activada), `rawRetentionDays`, `oldestDay`, `ownOnly`,
+`totals` (`calls`, `returnedTokens`, `naiveTokens`, `naiveCalls`, `naiveReturnedTokens`, `savedTokens`, `savedPercent`, `results`,
+`durationMs`, `estimatedCalls`), `byDay[]` (`day`, `calls`, `returnedTokens`, `naiveTokens`, `savedTokens`), `byChannel[]` (`channel`,
+`totals`), `estimationMethod` y `estimationVersion`; para los administradores también `overhead` (el coste medido de la recopilación).
+`returnedTokens` son caracteres / 4 (una estimación), salvo en las respuestas del chat, que contó el modelo de chat. Consulte
+[Analítica de tokens](../user-guide/token-analytics) para saber cómo se calculan las cifras y qué se almacena. Las llamadas a esta
+herramienta no se registran.
 
 ## Errores {#errors}
 
