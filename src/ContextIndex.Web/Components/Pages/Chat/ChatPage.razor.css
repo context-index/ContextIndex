@@ -26,7 +26,10 @@
     border-inline-end: 1px solid var(--ci-border);
     background: var(--ci-sidebar);
 }
-.ci-chat-sidebar-inner { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px 10px; overflow-y: auto; }
+/* The new button and the search stay at the top, the footer (delete all, the retention note) at the bottom; only the conversation list
+   between them scrolls, so the footer never covers an entry and the last entry scrolls fully into view. */
+.ci-chat-sidebar-inner { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 10px 0; overflow: hidden; }
+.ci-chat-sidebar-inner > * { flex: none; }
 .ci-chat-sidebar-inner ::deep .ci-chat-new { justify-content: center; font-weight: 600; }
 .ci-chat-search {
     display: flex;
@@ -42,7 +45,19 @@
 .ci-chat-search:focus-within { border-color: var(--ci-accent); box-shadow: 0 0 0 3px var(--ci-accent-soft); }
 .ci-chat-search-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ci-text); font: inherit; font-size: 13px; }
 .ci-chat-search-input::placeholder { color: var(--ci-text-muted); }
-.ci-chat-history { display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+.ci-chat-history {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Room for the focus ring of the entries inside the scroll area. */
+    margin-inline: -6px;
+    padding: 2px 6px 10px;
+}
+.ci-chat-sidebar-inner > .ci-chat-history { flex: 1 1 auto; }
 .ci-chat-history-empty { margin: 8px 6px; }
 .ci-chat-sidebar-title {
     margin: 10px 8px 4px;
@@ -53,7 +68,15 @@
     color: var(--ci-text-muted);
 }
 .ci-chat-conversations { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
-.ci-chat-conversation { position: relative; display: flex; align-items: center; border-radius: var(--ci-radius-md); }
+/* --ci-chat-actions: the width of the rename and delete buttons; the title ends with an ellipsis before them on hover and focus. */
+.ci-chat-conversation {
+    --ci-chat-actions: calc(var(--ci-control-h-sm) * 2 + 8px);
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    border-radius: var(--ci-radius-md);
+}
 .ci-chat-conversation > a {
     flex: 1;
     min-width: 0;
@@ -69,11 +92,13 @@
 .ci-chat-conversation:hover > a { background: var(--ci-hover); color: var(--ci-text-strong); }
 .ci-chat-conversation.is-active > a { background: var(--ci-accent-soft); color: var(--ci-accent-text); font-weight: 600; }
 .ci-chat-conversation.is-active > a ::deep .ci-icon { color: var(--ci-accent-text); }
-.ci-chat-conversation-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-chat-conversation-title { flex: 1 1 auto; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ci-chat-conversation-actions {
     position: absolute;
+    inset-block: 0;
     inset-inline-end: 4px;
     display: flex;
+    align-items: center;
     border-radius: var(--ci-radius-sm);
     background: var(--ci-hover);
     opacity: 0;
@@ -82,13 +107,21 @@
 .ci-chat-conversation.is-active .ci-chat-conversation-actions { background: var(--ci-accent-soft); }
 .ci-chat-conversation:hover .ci-chat-conversation-actions,
 .ci-chat-conversation:focus-within .ci-chat-conversation-actions { opacity: 1; }
-.ci-chat-conversation:hover > a, .ci-chat-conversation:focus-within > a { padding-inline-end: 64px; }
+.ci-chat-conversation:hover > a, .ci-chat-conversation:focus-within > a { padding-inline-end: calc(var(--ci-chat-actions) + 4px); }
 @media (hover: none) {
     .ci-chat-conversation-actions { opacity: 1; }
-    .ci-chat-conversation > a { padding-inline-end: 64px; }
+    .ci-chat-conversation > a { padding-inline-end: calc(var(--ci-chat-actions) + 4px); }
 }
 .ci-chat-conversation-rename { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; }
-.ci-chat-sidebar-foot { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 10px; }
+.ci-chat-sidebar-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-inline: -10px;
+    padding: 10px 10px 12px;
+    border-top: 1px solid var(--ci-border);
+}
 .ci-chat-retention { margin: 0 6px; font-size: 11.5px; }
 
 /* Main column */
