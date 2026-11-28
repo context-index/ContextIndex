@@ -2,13 +2,17 @@
 title: "إحصاءات استخدام مجهولة الهوية"
 description: "ما تتضمنه إحصاءات الاستخدام المجهولة وما لا تتضمنه أبدًا، وكل عدّاد ومفتاح لاستخدام الميزات، والمعاينة الدقيقة للتقرير، وآخر التقارير المُرسَلة مع إجابة المستقبِل، ومفتاحا التبديل، والحالة، وإرسال الآن وحذف الإحصاءات المحلية، وكيفية حماية البيانات، والإعدادات."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 import Screenshot from '@site/src/components/Screenshot';
 
 يمكن لـ ContextIndex إرسال **إحصاءات استخدام مجهولة الهوية**: أعداد تعكس كيفية استخدامه (عمليات البحث، وطلبات API وMCP، وتشغيلات الفهرسة، وإجابات المحادثة، والوحدات النصية (tokens) للنماذج والتضمين، واختياريًا الصفحات والميزات المستخدمة)، وفئات تصف هذا التثبيت (الإصدار، ونظام التشغيل، وفئات العتاد، ونوع قاعدة البيانات). تساعد هذه الإحصاءات على معرفة الميزات والمنصات المهمة، ولا تُستخدم لأي غرض آخر. يمكنك الاطلاع **بالضبط** على ما سيُرسَل قبل إرساله، وإيقاف الإرسال في أي وقت. تسرد هذه الصفحة كل ما يمكن أن يتضمنه التقرير.
 
 افتح الصفحة من الشريط الجانبي ضمن **الإدارة ← إحصاءات الاستخدام** (العنوان `/admin/usage-statistics`)، أو من
-**الإدارة ← الإعدادات** باستخدام الزر <span class="ci-ui">إحصاءات الاستخدام</span>. لا تظهر إلا للمسؤولين.
+**الإدارة ← الإعدادات** باستخدام الزر <span class="ci-ui" data-key="NavUsageStatistics">إحصاءات الاستخدام</span>. لا تظهر إلا للمسؤولين.
 
 <Screenshot
   name="usage-statistics/page"
@@ -22,22 +26,22 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. ما يُرسَل، وما لا يُرسَل أبدًا، وكيفية حمايته. انظر [ما الذي يُرسَل](#what-is-sent).
-2. <span class="ci-ui">جمع إحصاءات الاستخدام المجهولة وإرسالها</span> و<span class="ci-ui">تضمين استخدام الميزات</span>: مفتاحا
+2. <span class="ci-ui" data-key="UsageStatsEnable">جمع إحصاءات الاستخدام المجهولة وإرسالها</span> و<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>: مفتاحا
    التبديل. انظر [مفتاحا التبديل](#the-switches).
-3. <span class="ci-ui">الحالة</span>: المستقبِل، والساعات المخزَّنة، وفحص السلامة، وآخر إرسال. انظر [الحالة](#status).
-4. <span class="ci-ui">التقرير التالي (معاينة)</span>: محتوى JSON الفعلي للتقرير التالي. انظر [المعاينة](#the-preview).
+3. <span class="ci-ui" data-key="AiStatus">الحالة</span>: المستقبِل، والساعات المخزَّنة، وفحص السلامة، وآخر إرسال. انظر [الحالة](#status).
+4. <span class="ci-ui" data-key="UsageStatsPreviewTitle">التقرير التالي (معاينة)</span>: محتوى JSON الفعلي للتقرير التالي. انظر [المعاينة](#the-preview).
 
-وبين الحالة والمعاينة يعرض قسم <span class="ci-ui">آخر تقرير أُرسِل</span> ما أُرسِل فعلًا في المرة الأخيرة، وبماذا أجاب المستقبِل.
+وبين الحالة والمعاينة يعرض قسم <span class="ci-ui" data-key="UsageStatsLastSentTitle">آخر تقرير أُرسِل</span> ما أُرسِل فعلًا في المرة الأخيرة، وبماذا أجاب المستقبِل.
 انظر [آخر تقرير أُرسِل](#last-sent-report).
 
-عنوان الصفحة هو <span class="ci-ui">إحصاءات استخدام مجهولة الهوية</span>: <span class="ci-ui">إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex. يمكنك رؤية ما يُرسَل بالضبط وإيقافه في أي وقت.</span>
+عنوان الصفحة هو <span class="ci-ui" data-key="UsageStatsTitle">إحصاءات استخدام مجهولة الهوية</span>: <span class="ci-ui" data-key="UsageStatsSubtitle">إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex. يمكنك رؤية ما يُرسَل بالضبط وإيقافه في أي وقت.</span>
 
 :::info[مفعَّل افتراضيًا، ويُختار أثناء الإعداد]
 
-يقدّم [إعداد التشغيل الأول](../getting-started/first-run-setup) الخيار <span class="ci-ui">مشاركة إحصاءات استخدام مجهولة الهوية</span>
+يقدّم [إعداد التشغيل الأول](../getting-started/first-run-setup) الخيار <span class="ci-ui" data-key="UsageStatsSetupOption">مشاركة إحصاءات استخدام مجهولة الهوية</span>
 (<span class="ci-ui">موصى به. يمكنك تغيير ذلك في أي وقت من الإدارة ← إحصاءات الاستخدام.</span>) والخيار
-<span class="ci-ui">تضمين استخدام الميزات</span> (<span class="ci-ui">موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</span>)، وكلاهما محدَّد افتراضيًا. يعرض الرابط
-<span class="ci-ui">معاينة التقرير التالي</span> (`/account/setup/usage-statistics`) التقرير الفعلي (دون أعداد الساعات بعد)
+<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span> (<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</span>)، وكلاهما محدَّد افتراضيًا. يعرض الرابط
+<span class="ci-ui" data-key="UsageStatsPreviewLink">معاينة التقرير التالي</span> (`/account/setup/usage-statistics`) التقرير الفعلي (دون أعداد الساعات بعد)
 قبل أن تقرر. يُعدّ الخيار **مفعَّلًا** في أي تثبيت لم يُحدَّد فيه اختيار قط.
 
 :::
@@ -55,11 +59,11 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-في الأعلى: <span class="ci-ui">تُستخدم للإحصاء وتحسين المنتج فقط.</span> <span class="ci-ui">يحسب ContextIndex الأعداد محليًا لكل ساعة، ويرسلها مرة واحدة يوميًا في تقرير واحد.</span>
+في الأعلى: <span class="ci-ui" data-key="UsageStatsPurpose">تُستخدم للإحصاء وتحسين المنتج فقط.</span> <span class="ci-ui" data-key="UsageStatsHow">يحسب ContextIndex الأعداد محليًا لكل ساعة، ويرسلها مرة واحدة يوميًا في تقرير واحد.</span>
 
-1. <span class="ci-ui">ما الذي يُرسَل</span>: <span class="ci-ui">أعداد كل ساعة (عمليات البحث حسب الوضع، وطلبات HTTP API حسب المجال، واستدعاءات أدوات MCP، وتشغيلات الفهرسة، والمقاطع المضمَّنة ووحداتها النصية، وإجابات المحادثة والوحدات النصية المولَّدة، وعمليات تحميل النماذج المحلية حسب التوزيع وفئة حجم النموذج، وتنزيلات نماذج التضمين حسب المصدر: الكتالوج أو Hugging Face، وفئات سرعة التضمين حسب فئة الجهاز والنموذج والدقة)، ومعرّفات الكتالوج للنماذج المستخدمة (ويظهر النموذج من Hugging Face بالقيمة "huggingface" فقط، دون اسمه أبدًا)، وفئات هذا التثبيت: الإصدار، ونظام التشغيل، وأنوية المعالج، والذاكرة، والشركة المصنّعة للمعالج الرسومي وفئته، ونماذج المحادثة المحلية حسب إعداد التوزيع، ونماذج التضمين المحلية حسب اختيار العتاد وفئة الجهاز وسبب التراجع، ونوع قاعدة البيانات، وعدد المشاريع، والمجاميع التقريبية للملفات المفهرسة.</span> وأسفله: <span class="ci-ui">مع استخدام الميزات: عدد مرات استخدام كل صفحة (بصيغة نمط العنوان دون معرّفات)، وكل ميزة (البحث حسب الوضع، ومحادثة الذكاء الاصطناعي بنموذج محلي أو بعيد، والمستكشفات، وتحليل الأثر، والتقارير، والتصدير إلى PDF، وتشغيلات الفهرسة حسب المشغِّل)، وكل أداة MCP، وكل مجال في HTTP API، وكل أمر CLI، وأنواع الأخطاء المعروضة، وسمة الجلسات ولغتها، والإعدادات في صورة أنواع ونطاقات (تفعيل SSO أو عدمه، وأنواع قنوات الإشعارات، وأعداد المشاريع والمستخدمين والمكوّنات الإضافية).</span>
-2. <span class="ci-ui">ما الذي لا يُرسَل أبدًا</span>: <span class="ci-ui">لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو موجّهات، ولا أسماء مستخدمين. لا تُخزَّن عناوين IP: يستنتج المستقبِل من الاتصال البلد والقارة فقط.</span> <span class="ci-ui">لا تتبّع للنقرات: لا مواضع نقر، ولا تسجيل للجلسات، ولا أوقات للإجراءات الفردية، ولا عناوين تحتوي على معرّفات.</span>
-3. <span class="ci-ui">الساعات المخزَّنة مرتبطة بسلسلة تجزئة وكل تقرير موقَّع، لذا تُكتشف أي تعديلات على الإحصاءات المخزَّنة. لكن لا يمكن تحصين عميل كوده المصدري علني تحصينًا تامًا من العبث، فالحماية الحقيقية هي فحوص المستقبِل.</span>
+1. <span class="ci-ui" data-key="UsageStatsWhatTitle">ما الذي يُرسَل</span>: <span class="ci-ui" data-key="UsageStatsWhat">أعداد كل ساعة (عمليات البحث حسب الوضع، وطلبات HTTP API حسب المجال، واستدعاءات أدوات MCP، وتشغيلات الفهرسة، والمقاطع المضمَّنة ووحداتها النصية، وإجابات المحادثة والوحدات النصية المولَّدة، وعمليات تحميل النماذج المحلية حسب التوزيع وفئة حجم النموذج، وتنزيلات نماذج التضمين حسب المصدر: الكتالوج أو Hugging Face، وفئات سرعة التضمين حسب فئة الجهاز والنموذج والدقة)، ومعرّفات الكتالوج للنماذج المستخدمة (ويظهر النموذج من Hugging Face بالقيمة "huggingface" فقط، دون اسمه أبدًا)، وفئات هذا التثبيت: الإصدار، ونظام التشغيل، وأنوية المعالج، والذاكرة، والشركة المصنّعة للمعالج الرسومي وفئته، ونماذج المحادثة المحلية حسب إعداد التوزيع، ونماذج التضمين المحلية حسب اختيار العتاد وفئة الجهاز وسبب التراجع، ونوع قاعدة البيانات، وعدد المشاريع، والمجاميع التقريبية للملفات المفهرسة.</span> وأسفله: <span class="ci-ui" data-key="UsageStatsWhatFeatures">مع استخدام الميزات: عدد مرات استخدام كل صفحة (بصيغة نمط العنوان دون معرّفات)، وكل ميزة (البحث حسب الوضع، ومحادثة الذكاء الاصطناعي بنموذج محلي أو بعيد، والمستكشفات، وتحليل الأثر، والتقارير، والتصدير إلى PDF، وتشغيلات الفهرسة حسب المشغِّل)، وكل أداة MCP، وكل مجال في HTTP API، وكل أمر CLI، وأنواع الأخطاء المعروضة، وسمة الجلسات ولغتها، والإعدادات في صورة أنواع ونطاقات (تفعيل SSO أو عدمه، وأنواع قنوات الإشعارات، وأعداد المشاريع والمستخدمين والمكوّنات الإضافية).</span>
+2. <span class="ci-ui" data-key="UsageStatsNeverTitle">ما الذي لا يُرسَل أبدًا</span>: <span class="ci-ui" data-key="UsageStatsNever">لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو موجّهات، ولا أسماء مستخدمين. لا تُخزَّن عناوين IP: يستنتج المستقبِل من الاتصال البلد والقارة فقط.</span> <span class="ci-ui" data-key="UsageStatsNeverFeatures">لا تتبّع للنقرات: لا مواضع نقر، ولا تسجيل للجلسات، ولا أوقات للإجراءات الفردية، ولا عناوين تحتوي على معرّفات.</span>
+3. <span class="ci-ui" data-key="UsageStatsHonesty">الساعات المخزَّنة مرتبطة بسلسلة تجزئة وكل تقرير موقَّع، لذا تُكتشف أي تعديلات على الإحصاءات المخزَّنة. لكن لا يمكن تحصين عميل كوده المصدري علني تحصينًا تامًا من العبث، فالحماية الحقيقية هي فحوص المستقبِل.</span>
 4. مفتاحا التبديل (انظر [أدناه](#the-switches)).
 
 ### ما الذي لا يُرسَل أبدًا {#what-is-never-sent}
@@ -166,7 +170,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ### استخدام الميزات {#feature-usage}
 
-عند تفعيل <span class="ci-ui">تضمين استخدام الميزات</span>، يتضمن التقرير (المخطط 2) أيضًا أعدادًا مجمَّعة لفترة زمنية. تأتي هذه الأعداد من عدّادات قليلة الكلفة في الذاكرة (دون كتابة في قاعدة البيانات مع كل استخدام)؛ وتخزّن كل عملية (مضيف الويب، أو خادم MCP عبر stdio، أو أمر CLI) أعدادها في قاعدة بيانات الإدارة كل خمس دقائق وعند توقّفها. يضمّها التقرير التالي؛ ويحمل التقرير الذي يُعاد إرساله بعد فقدان الاستجابة القسم نفسه تمامًا؛ وبمجرد تأكيد الجهة المستقبِلة استلامه، تُحذف الأعداد وتبدأ فترة جديدة. لا تُحتسب إلا مفاتيح قائمة سماح مدمجة (بحد أقصى 4,096 مفتاحًا، وبسقف 1,000,000,000 لكل مفتاح).
+عند تفعيل <span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>، يتضمن التقرير (المخطط 2) أيضًا أعدادًا مجمَّعة لفترة زمنية. تأتي هذه الأعداد من عدّادات قليلة الكلفة في الذاكرة (دون كتابة في قاعدة البيانات مع كل استخدام)؛ وتخزّن كل عملية (مضيف الويب، أو خادم MCP عبر stdio، أو أمر CLI) أعدادها في قاعدة بيانات الإدارة كل خمس دقائق وعند توقّفها. يضمّها التقرير التالي؛ ويحمل التقرير الذي يُعاد إرساله بعد فقدان الاستجابة القسم نفسه تمامًا؛ وبمجرد تأكيد الجهة المستقبِلة استلامه، تُحذف الأعداد وتبدأ فترة جديدة. لا تُحتسب إلا مفاتيح قائمة سماح مدمجة (بحد أقصى 4,096 مفتاحًا، وبسقف 1,000,000,000 لكل مفتاح).
 
 | الحقل | المحتوى |
 |---|---|
@@ -193,6 +197,38 @@ import Screenshot from '@site/src/components/Screenshot';
 | `language:` | عند بدء جلسة تفاعلية، بحسب لغة واجهتها. | `ar`, `de`, `el`, `en`, `es`, `fr`, `it`, `pt`, `tr` |
 
 وضع النشر ونوع قاعدة البيانات ولغات الواجهة مدرجة بالفعل في `installation`، كما تُدرج عمليات البحث بحسب الوضع وتشغيلات الفهرسة بحسب المحفّز وإجابات المحادثة لكل نموذج في العدّادات بالساعة؛ ويحتسبها قسم الميزات بصورة مستقلة عن تحليلات الطلبات.
+
+#### عدّادات المكوّنات الإضافية {#plugin-meters}
+
+يمكن للمكوّنات الإضافية أن تحصي استخدامها عبر قناة الاستخدام المخصّصة لها (واجهة API للمكوّنات الإضافية 1.6، [الإضافات](./plugins)).
+وعدّاداتها جزء من استخدام الميزات مثل عدّادات النواة: لا يُسجَّل أي شيء ما دامت الإحصاءات أو استخدام الميزات متوقفة، وتُخزَّن وتُرسَل بالطريقة نفسها،
+وتُحتسب ضمن الحدود نفسها. ولا يمكن للمكوّن الإضافي أن يحصي إلا الأسماء التي يصرّح بها ملف البيان، وفق صياغة ثابتة (أحرف لاتينية صغيرة، وأرقام، و`.`
+و`-`)؛ ويُهمَل كل ما عدا ذلك.
+
+| المفتاح | متى يُحتسب الاستخدام |
+|---|---|
+| `feature:plugin.<plugin>.<meter>` | عندما يسجّل مكوّن إضافي رسمي (حزمته موقّعة بمفتاح ناشر تابع لـ ContextIndex ومعرّفه `contextindex.<plugin>`) عدّادًا مدرجًا في قائمة السماح، مثل `feature:plugin.nvidia-acceleration.devices.1` أو `feature:plugin.amd-acceleration.provider.migraphx.ready`. وتُحتسب الحالات اليومية (مثل الوضع المستخدم) مرة واحدة في اليوم. أما المكوّن الإضافي الذي يحمل معرّفًا `contextindex.*` دون هذا التوقيع، فيُحتسب مثل أي مكوّن إضافي آخر: ضمن المجاميع فقط. |
+| `feature:plugin.third-party.count` | عندما يسجّل أي مكوّن إضافي آخر استخدامًا لأحد العدّادات التي صرّح بها (مجموعها كلها). |
+| `feature:plugin.third-party.state` | عندما يبلّغ أي مكوّن إضافي آخر عن حالة يومية (مرة واحدة يوميًا لكل مكوّن إضافي وعدّاد وفئة). |
+| `feature:plugin.third-party.plugin-days` | عندما يسجّل أي مكوّن إضافي آخر شيئًا في ذلك اليوم (مرة واحدة يوميًا لكل مكوّن إضافي). |
+| `feature:plugin-usage.dropped.<reason>` | عند إهمال عدّاد: `undeclared` (غير مصرَّح به في ملف البيان)، و`invalid` (اسم أو مقدار غير صحيح الصياغة)، و`not-allow-listed` (عدّاد لمكوّن إضافي رسمي لا يعرفه هذا الإصدار)، و`limit` (أكثر من 256 اسمًا لمكوّن إضافي واحد). |
+
+لا تغادر أسماء المكوّنات الإضافية الأخرى ولا أسماء عدّاداتها بيئة التثبيت أبدًا. وتضم قائمة السماح عدّادات المكوّنات الإضافية الرسمية، وتُعدّ
+حالة الترخيص والإعدادات المستخدمة حالاتٍ يومية:
+
+- `plugin.nvidia-acceleration.*` و`plugin.amd-acceleration.*` و`plugin.intel-acceleration.*` (حزم تسريع GPU): عدد وحدات GPU التي عُثر عليها
+  من الشركة المصنّعة، وحالة كل مزوّد تنفيذ ومصدره (مكتبة مهيّأة أو Windows ML)، وبالنسبة إلى NVIDIA إصدار CUDA من llama.cpp لنماذج المحادثة.
+
+ضمن الإدارة ← إحصاءات الاستخدام، يسرد الجدول <span class="ci-ui" data-key="UsageStatsPluginMetersTitle">عدّادات المكوّنات في هذا التقرير</span>
+أسفل المعاينة أعداد `feature:plugin.*` في التقرير التالي.
+
+#### المشاركة لكل مكوّن إضافي {#plugin-sharing}
+
+يتبع كل مكوّن إضافي الإعدادات أعلاه: ما دامت إحصاءات الاستخدام واستخدام الميزات مفعّلتين، تكون عدّاداته جزءًا من التقرير. ولكل مكوّن إضافي مثبّت أيضًا مفتاحه الخاص، <span class="ci-ui" data-key="PluginUsageSharing">مشاركة إحصاءات استخدام هذا المكوّن الإضافي</span>، في بطاقته ضمن الإدارة ← المكوّنات الإضافية وفي صفحة المكوّن الإضافي. عند إيقافه يبقى المكوّن الإضافي خارج كل تقرير: لا تُحتسب عدّاداته بعد ذلك (ولا يُضاف المكوّن الإضافي الخارجي إلى مجاميع `plugin.third-party.*`)، وتُحذف فورًا الأعداد التي سجّلها من قبل، سواء كانت مخزّنة أو تنتظر في تقرير لم يُسلَّم بعد. وعند تفعيله يتبع الإعداد العام من جديد. تتقدّم المفاتيح العامة دائمًا: ما دامت إحصاءات الاستخدام أو استخدام الميزات متوقفة، لا يُرسَل شيء عن أي مكوّن إضافي.
+
+أسفل المعاينة يعرض الجدول <span class="ci-ui" data-key="UsageStatsPluginSharingTitle">إحصاءات الاستخدام لكل مكوّن إضافي</span> كل مكوّن إضافي مع حالته في التقرير التالي (<span class="ci-ui" data-key="UsageStatsPluginSharingIncluded">مشمول</span>، <span class="ci-ui" data-key="UsageStatsPluginSharingExcluded">مستبعد</span>، أو لا يُرسَل ما دامت الإعدادات العامة متوقفة)، وهل تُذكر عدّاداته بالاسم أم ضمن مجاميع المكوّنات الإضافية الخارجية فقط.
+
+يُدقَّق كل تغيير في سجل التدقيق (`usage-statistics.plugin-usage-enabled`, `usage-statistics.plugin-usage-disabled`) مع معرّف المكوّن الإضافي والقيمة القديمة والجديدة. والمفتاح نفسه متاح في واجهة HTTP API (`GET /api/v1/admin/usage-statistics/plugins`, `PUT /api/v1/admin/usage-statistics/plugins/{pluginId}`) وفي واجهة CLI (`contextindex usage-statistics plugins`, `contextindex usage-statistics plugin <plugin-id> <on|off>`). ويُحتسب التغيير نفسه دون أي اسم: `feature:plugins.usage-sharing.enabled` / `feature:plugins.usage-sharing.disabled`.
 
 ### مثال {#example}
 
@@ -250,17 +286,17 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">جمع إحصاءات الاستخدام المجهولة وإرسالها</span>: <span class="ci-ui">عند الإيقاف يتوقف الجمع والإرسال فورًا، وتبقى الإحصاءات المخزَّنة إلى أن تحذفها.</span> يظهر التأكيد <span class="ci-ui">إحصاءات الاستخدام مفعّلة.</span> أو
-   <span class="ci-ui">إحصاءات الاستخدام متوقفة.</span> وعندما يكون متوقفًا: <span class="ci-ui">إحصاءات الاستخدام متوقفة: لا يُجمَع ولا يُرسَل أي شيء.</span> يؤدي إيقافه أيضًا إلى حذف أعداد استخدام الميزات.
-2. <span class="ci-ui">تضمين استخدام الميزات</span>: <span class="ci-ui">يعدّ مرات استخدام الصفحات والميزات وأدوات MCP ومجالات واجهة API وأوامر CLI. عند الإيقاف تستمر الإحصاءات الأساسية وتُحذف أعداد الميزات فورًا.</span> لا يمكنك تغييره إلا عندما تكون
-   الإحصاءات مفعّلة، ويظهر التأكيد <span class="ci-ui">استخدام الميزات مضمَّن.</span> أو <span class="ci-ui">لم يعد استخدام الميزات مضمَّنًا؛ حُذفت أعداده.</span> عندما يكون متوقفًا، تستخدم التقارير المخطط 1 ولا يُعدّ أي استخدام للميزات.
-3. <span class="ci-ui">يُعدّ استخدام الميزات منذ</span> في الحالة: بداية فترة العدّ الحالية، أو
-   <span class="ci-ui">غير مضمَّن</span>.
+1. <span class="ci-ui" data-key="UsageStatsEnable">جمع إحصاءات الاستخدام المجهولة وإرسالها</span>: <span class="ci-ui" data-key="UsageStatsEnableHint">عند الإيقاف يتوقف الجمع والإرسال فورًا، وتبقى الإحصاءات المخزَّنة إلى أن تحذفها.</span> يظهر التأكيد <span class="ci-ui" data-key="UsageStatsTurnedOn">إحصاءات الاستخدام مفعّلة.</span> أو
+   <span class="ci-ui" data-key="UsageStatsTurnedOff">إحصاءات الاستخدام متوقفة.</span> وعندما يكون متوقفًا: <span class="ci-ui" data-key="UsageStatsDisabledNote">إحصاءات الاستخدام متوقفة: لا يُجمَع ولا يُرسَل أي شيء.</span> يؤدي إيقافه أيضًا إلى حذف أعداد استخدام الميزات.
+2. <span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>: <span class="ci-ui" data-key="UsageStatsFeatureUsageHint">يعدّ مرات استخدام الصفحات والميزات وأدوات MCP ومجالات واجهة API وأوامر CLI. عند الإيقاف تستمر الإحصاءات الأساسية وتُحذف أعداد الميزات فورًا.</span> لا يمكنك تغييره إلا عندما تكون
+   الإحصاءات مفعّلة، ويظهر التأكيد <span class="ci-ui" data-key="UsageStatsFeatureUsageOn">استخدام الميزات مضمَّن.</span> أو <span class="ci-ui" data-key="UsageStatsFeatureUsageOffDone">لم يعد استخدام الميزات مضمَّنًا؛ حُذفت أعداده.</span> عندما يكون متوقفًا، تستخدم التقارير المخطط 1 ولا يُعدّ أي استخدام للميزات.
+3. <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">يُعدّ استخدام الميزات منذ</span> في الحالة: بداية فترة العدّ الحالية، أو
+   <span class="ci-ui" data-key="UsageStatsFeatureUsageOff">غير مضمَّن</span>.
 
 | مفتاح التبديل | افتراضي | التأثير |
 |---|---|---|
-| <span class="ci-ui">جمع إحصاءات الاستخدام المجهولة وإرسالها</span> | مفعَّل | يوقف التعطيل الجمع والإرسال فورًا ويحذف أعداد استخدام الميزات. تبقى الأعداد المخزَّنة لكل ساعة حتى تختار <span class="ci-ui">حذف الإحصاءات المحلية</span>. |
-| <span class="ci-ui">تضمين استخدام الميزات</span> | مفعَّل (عندما تكون الإحصاءات مفعّلة) | يُبقي التعطيل الإحصاءات الأساسية (المخطط 1) ويحذف أعداد استخدام الميزات فورًا (المخزَّنة والموجودة في الذاكرة)؛ ولا يُعدّ أي استخدام للميزات حتى تفعّله مجددًا. |
+| <span class="ci-ui" data-key="UsageStatsEnable">جمع إحصاءات الاستخدام المجهولة وإرسالها</span> | مفعَّل | يوقف التعطيل الجمع والإرسال فورًا ويحذف أعداد استخدام الميزات. تبقى الأعداد المخزَّنة لكل ساعة حتى تختار <span class="ci-ui" data-key="UsageStatsDelete">حذف الإحصاءات المحلية</span>. |
+| <span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span> | مفعَّل (عندما تكون الإحصاءات مفعّلة) | يُبقي التعطيل الإحصاءات الأساسية (المخطط 1) ويحذف أعداد استخدام الميزات فورًا (المخزَّنة والموجودة في الذاكرة)؛ ولا يُعدّ أي استخدام للميزات حتى تفعّله مجددًا. |
 
 يبدأ العدّ من الساعة الحالية عند تفعيل الإحصاءات مجددًا؛ ولا تُستكمل لاحقًا بيانات الفترة التي كانت فيها متوقفة. يُسجَّل كل تغيير في
 [سجل التدقيق](./security-and-audit) ([أدناه](#audit)).
@@ -287,50 +323,50 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">المستقبِل</span>: اسم مضيف المستقبِل الذي تُرسَل إليه التقارير، أو سبب عدم إرسال أي شيء:
+1. <span class="ci-ui" data-key="UsageStatsReceiver">المستقبِل</span>: اسم مضيف المستقبِل الذي تُرسَل إليه التقارير، أو سبب عدم إرسال أي شيء:
 
    | نص | المعنى |
    |---|---|
    | اسم مضيف | تُرسَل التقارير إليه مرة يوميًا. ترسل نُسخ الإصدار إلى المستقبِل الذي يديره مشروع ContextIndex. |
-   | <span class="ci-ui">لا يحتوي هذا البناء على مستقبِل بعد، فلا يُرسَل أي شيء.</span> | لم يُعَدّ المستقبِل المدمج في هذا الإصدار. |
-   | <span class="ci-ui">بناء تطويري: لا يُستخدم المستقبِل المدمج، فلا يُرسَل أي شيء. اضبط ContextIndex:UsageStatistics:Endpoint للإرسال.</span> | بناء من الكود المصدري (كما في لقطات الشاشة). |
-   | <span class="ci-ui">الإرسال متوقف في الإعدادات (قيمة ContextIndex:UsageStatistics:Endpoint فارغة)، فلا يُرسَل أي شيء.</span> | عطّلت الإعدادات الإرسال. |
-   | <span class="ci-ui">المستقبِل المضبوط (ContextIndex:UsageStatistics:Endpoint) ليس عنوان HTTPS، فلا يُرسَل أي شيء.</span> | عنوان غير صحيح في الإعدادات. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverPlaceholder">لا يحتوي هذا البناء على مستقبِل بعد، فلا يُرسَل أي شيء.</span> | لم يُعَدّ المستقبِل المدمج في هذا الإصدار. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverDevBuild">بناء تطويري: لا يُستخدم المستقبِل المدمج، فلا يُرسَل أي شيء. اضبط ContextIndex:UsageStatistics:Endpoint للإرسال.</span> | بناء من الكود المصدري (كما في لقطات الشاشة). |
+   | <span class="ci-ui" data-key="UsageStatsReceiverOff">الإرسال متوقف في الإعدادات (قيمة ContextIndex:UsageStatistics:Endpoint فارغة)، فلا يُرسَل أي شيء.</span> | عطّلت الإعدادات الإرسال. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverInvalid">المستقبِل المضبوط (ContextIndex:UsageStatistics:Endpoint) ليس عنوان HTTPS، فلا يُرسَل أي شيء.</span> | عنوان غير صحيح في الإعدادات. |
 
-2. <span class="ci-ui">ساعات بانتظار الإرسال</span>: مجموعات بيانات لكل ساعة، مخزَّنة ولم تُرسَل بعد. وبجانبها: <span class="ci-ui">معرّف التثبيت</span>
-   (أو <span class="ci-ui">يعيّنه المستقبِل عند أول إرسال</span>)، و<span class="ci-ui">الجمع منذ</span>،
-   و<span class="ci-ui">يُعدّ استخدام الميزات منذ</span> و<span class="ci-ui">الساعات المرسَلة (تُحفَظ … أيام)</span>.
-3. <span class="ci-ui">فحص السلامة</span>: <span class="ci-ui">سليمة</span>، أو <span class="ci-ui">منقطعة عند الساعة رقم …: عُدِّلت الإحصاءات المخزَّنة ولن تُرسَل. احذف الإحصاءات المحلية للبدء من جديد.</span> معلومات أخرى: <span class="ci-ui">آخر إرسال</span>
-   (أو <span class="ci-ui">ليس بعد</span>)، و<span class="ci-ui">النتيجة</span> و<span class="ci-ui">الإرسال التالي</span>.
-4. يرسل <span class="ci-ui">إرسال الآن</span> جميع الساعات المنتظرة فورًا (ويُسجَّل في التدقيق باسم `usage-statistics.sent`)؛ ثم تعرض *النتيجة*
-   ما حدث (وتعلن قارئات الشاشة <span class="ci-ui">اكتمل الإرسال.</span>). يعرض <span class="ci-ui">حذف الإحصاءات المحلية</span> السؤال <span class="ci-ui">هل تريد حذف كل إحصاءات الاستخدام المخزَّنة على هذا الخادم؟ تبقى التقارير المرسَلة سابقًا لدى المستقبِل.</span> ويؤكّد بالرسالة
-   <span class="ci-ui">حُذفت إحصاءات الاستخدام المحلية.</span> (ويُسجَّل في التدقيق باسم `usage-statistics.deleted`)؛ وتبدأ سلسلة جديدة وتُحذف
+2. <span class="ci-ui" data-key="UsageStatsPending">ساعات بانتظار الإرسال</span>: مجموعات بيانات لكل ساعة، مخزَّنة ولم تُرسَل بعد. وبجانبها: <span class="ci-ui" data-key="PluginInstanceId">معرّف التثبيت</span>
+   (أو <span class="ci-ui" data-key="UsageStatsNotRegistered">يعيّنه المستقبِل عند أول إرسال</span>)، و<span class="ci-ui" data-key="UsageStatsCollectingSince">الجمع منذ</span>،
+   و<span class="ci-ui" data-key="UsageStatsFeatureUsageSince">يُعدّ استخدام الميزات منذ</span> و<span class="ci-ui">الساعات المرسَلة (تُحفَظ … أيام)</span>.
+3. <span class="ci-ui" data-key="UsageStatsChain">فحص السلامة</span>: <span class="ci-ui" data-key="UsageStatsChainOk">سليمة</span>، أو <span class="ci-ui">منقطعة عند الساعة رقم …: عُدِّلت الإحصاءات المخزَّنة ولن تُرسَل. احذف الإحصاءات المحلية للبدء من جديد.</span> معلومات أخرى: <span class="ci-ui" data-key="UsageStatsLastSend">آخر إرسال</span>
+   (أو <span class="ci-ui" data-key="UsageStatsNotYet">ليس بعد</span>)، و<span class="ci-ui" data-key="Result">النتيجة</span> و<span class="ci-ui" data-key="UsageStatsNextSend">الإرسال التالي</span>.
+4. يرسل <span class="ci-ui" data-key="UsageStatsSendNow">إرسال الآن</span> جميع الساعات المنتظرة فورًا (ويُسجَّل في التدقيق باسم `usage-statistics.sent`)؛ ثم تعرض *النتيجة*
+   ما حدث (وتعلن قارئات الشاشة <span class="ci-ui" data-key="UsageStatsSendDone">اكتمل الإرسال.</span>). يعرض <span class="ci-ui" data-key="UsageStatsDelete">حذف الإحصاءات المحلية</span> السؤال <span class="ci-ui" data-key="UsageStatsDeleteConfirm">هل تريد حذف كل إحصاءات الاستخدام المخزَّنة على هذا الخادم؟ تبقى التقارير المرسَلة سابقًا لدى المستقبِل.</span> ويؤكّد بالرسالة
+   <span class="ci-ui" data-key="UsageStatsDeleted">حُذفت إحصاءات الاستخدام المحلية.</span> (ويُسجَّل في التدقيق باسم `usage-statistics.deleted`)؛ وتبدأ سلسلة جديدة وتُحذف
    أعداد استخدام الميزات و[سجل آخر عمليات الإرسال](#last-sent-report) أيضًا.
-5. سبب تعطيل <span class="ci-ui">إرسال الآن</span>: <span class="ci-ui">فعّل إحصاءات الاستخدام لتتمكن من الإرسال.</span> أو
-   <span class="ci-ui">يتطلب «إرسال الآن» مستقبِلًا (ContextIndex:UsageStatistics:Endpoint).</span>
+5. سبب تعطيل <span class="ci-ui" data-key="UsageStatsSendNow">إرسال الآن</span>: <span class="ci-ui" data-key="UsageStatsSendNowDisabled">فعّل إحصاءات الاستخدام لتتمكن من الإرسال.</span> أو
+   <span class="ci-ui" data-key="UsageStatsSendNowNoReceiver">يتطلب «إرسال الآن» مستقبِلًا (ContextIndex:UsageStatistics:Endpoint).</span>
 
 نتائج الإرسال:
 
 | النتيجة | المعنى |
 |---|---|
 | <span class="ci-ui">أُرسِل (… ساعات)</span> | خزَّن المستقبِل التقرير. |
-| <span class="ci-ui">لا شيء للإرسال</span> | لم تكن هناك أي ساعة بانتظار الإرسال. |
-| <span class="ci-ui">لم يُرسَل: عُدِّلت الإحصاءات المخزَّنة</span> | فشل فحص السلامة؛ احذف الإحصاءات المحلية. |
-| <span class="ci-ui">لم يُرسَل: فشل التسجيل لدى المستقبِل؛ ستُعاد المحاولة لاحقًا</span> | فشل الاتصال الأول. |
-| <span class="ci-ui">لم يُرسَل: لم يقبل المستقبِل التوقيع؛ سيسجّل ContextIndex من جديد</span> | لم يعد المستقبِل يتعرّف على التثبيت. |
+| <span class="ci-ui" data-key="UsageStatsResultNothing">لا شيء للإرسال</span> | لم تكن هناك أي ساعة بانتظار الإرسال. |
+| <span class="ci-ui" data-key="UsageStatsResultChainBroken">لم يُرسَل: عُدِّلت الإحصاءات المخزَّنة</span> | فشل فحص السلامة؛ احذف الإحصاءات المحلية. |
+| <span class="ci-ui" data-key="UsageStatsResultRegistrationFailed">لم يُرسَل: فشل التسجيل لدى المستقبِل؛ ستُعاد المحاولة لاحقًا</span> | فشل الاتصال الأول. |
+| <span class="ci-ui" data-key="UsageStatsResultUnauthorized">لم يُرسَل: لم يقبل المستقبِل التوقيع؛ سيسجّل ContextIndex من جديد</span> | لم يعد المستقبِل يتعرّف على التثبيت. |
 | <span class="ci-ui">رفض المستقبِل تقريرًا (…)</span> | رُفض نهائيًا (بسبب المخطط أو السلسلة أو معقولية البيانات)؛ ولن يُرسَل مجددًا. |
 | <span class="ci-ui">لم يُرسَل (…)؛ تبقى الساعات مخزَّنة وتُرسَل لاحقًا</span> | خطأ في الشبكة، أو انتهاء المهلة، أو تجاوز حدّ معدل الطلبات، أو خطأ في الخادم. |
 
 ## المعاينة {#the-preview}
 
-<span class="ci-ui">هذا هو JSON الفعلي الذي سيُرسَل في المرة القادمة، وتُضاف الساعة الجارية بعد انتهائها.</span> تُنشَأ المعاينة
+<span class="ci-ui" data-key="UsageStatsPreviewHint">هذا هو JSON الفعلي الذي سيُرسَل في المرة القادمة، وتُضاف الساعة الجارية بعد انتهائها.</span> تُنشَأ المعاينة
 من الساعات المخزَّنة وأعداد استخدام الميزات الحالية بالطريقة نفسها تمامًا التي يُنشَأ بها التقرير الفعلي (مع قيمة `batchId` لتقرير ينتظر
-إعادة المحاولة، وإلا فتكون `null`). يعيد <span class="ci-ui">تحديث المعاينة</span> إنشاءها. اقرأها قبل أن تقرّر: ما تراه هو كل ما
+إعادة المحاولة، وإلا فتكون `null`). يعيد <span class="ci-ui" data-key="UsageStatsRefreshPreview">تحديث المعاينة</span> إنشاءها. اقرأها قبل أن تقرّر: ما تراه هو كل ما
 يُرسَل.
 
 ## آخر تقرير أُرسِل {#last-sent-report}
 
-تعرض المعاينة ما *سيُرسَل*، أما <span class="ci-ui">آخر تقرير أُرسِل</span> فيعرض ما *أُرسِل*: <span class="ci-ui">التقرير كما أُرسِل تمامًا، ووقت إرساله، وما أجاب به المستقبِل. تُحفَظ آخر 10 عمليات إرسال على هذا الخادم فقط، ولا يُرسَل أي شيء إضافي.</span>
+تعرض المعاينة ما *سيُرسَل*، أما <span class="ci-ui" data-key="UsageStatsLastSentTitle">آخر تقرير أُرسِل</span> فيعرض ما *أُرسِل*: <span class="ci-ui" data-key="UsageStatsLastSentHint">التقرير كما أُرسِل تمامًا، ووقت إرساله، وما أجاب به المستقبِل. تُحفَظ آخر 10 عمليات إرسال على هذا الخادم فقط، ولا يُرسَل أي شيء إضافي.</span>
 
 <Screenshot
   name="usage-statistics/last-sent"
@@ -342,28 +378,28 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">إجابة المستقبِل</span>، ومعها <span class="ci-ui">وقت الإرسال</span>، و<span class="ci-ui">معرّف التقرير</span>
-   (قيمة `batchId`)، و<span class="ci-ui">المحتوى</span> (عدد الساعات والمخطط والحجم)، و<span class="ci-ui">مصدر الإرسال</span>:
-   <span class="ci-ui">زر «إرسال الآن» في هذه الصفحة</span>، أو <span class="ci-ui">«إرسال الآن» عبر واجهة API أو سطر الأوامر</span>،
-   أو <span class="ci-ui">الإرسال بعد استعادة الاتصال</span>، أو <span class="ci-ui">الإرسال اليومي</span>. وتظهر الإجابة شارةً
+1. <span class="ci-ui" data-key="UsageStatsAnswer">إجابة المستقبِل</span>، ومعها <span class="ci-ui" data-key="MonSent">المرسَل</span> (الوقت)، و<span class="ci-ui" data-key="UsageStatsReportId">معرّف التقرير</span>
+   (قيمة `batchId`)، و<span class="ci-ui" data-key="Content">المحتوى</span> (عدد الساعات والمخطط والحجم)، و<span class="ci-ui" data-key="UsageStatsSentBy">مصدر الإرسال</span>:
+   <span class="ci-ui" data-key="UsageStatsSentByUi">زر «إرسال الآن» في هذه الصفحة</span>، أو <span class="ci-ui" data-key="UsageStatsSentByApi">«إرسال الآن» عبر واجهة API أو سطر الأوامر</span>،
+   أو <span class="ci-ui" data-key="UsageStatsSentByReconnect">الإرسال بعد استعادة الاتصال</span>، أو <span class="ci-ui" data-key="UsageStatsSentBySystem">الإرسال اليومي</span>. وتظهر الإجابة شارةً
    مع رمز حالة HTTP ورمز الخطأ الذي أعاده المستقبِل:
 
    | الإجابة | المعنى |
    |---|---|
-   | <span class="ci-ui">مقبول</span> | خزّن المستقبِل التقرير (`HTTP 200`). وتظهر العبارة <span class="ci-ui">كان المستقبِل قد خزّن هذا التقرير من قبل، فاحتُسِب مرة واحدة.</span> حين يكون الإرسال تكرارًا لتقرير ضاعت إجابته. |
-   | <span class="ci-ui">مرفوض</span> | <span class="ci-ui">رفض المستقبِل هذه الساعات نهائيًا، فلن تُرسَل مرة أخرى.</span> (مثل `HTTP 400 · invalid-schema` أو `HTTP 422 · implausible`). |
-   | <span class="ci-ui">رُفِض التوقيع</span> | `HTTP 401`: لم يعد المستقبِل يعرف هذا التثبيت، فيعيد ContextIndex التسجيل. |
-   | <span class="ci-ui">معرّف التقرير مستخدَم</span> | `HTTP 409`: لدى المستقبِل تقرير آخر يحمل المعرّف نفسه. |
-   | <span class="ci-ui">لم يُخزَّن</span> | خطأ في الخادم، أو تجاوز لحد معدل الطلبات، أو <span class="ci-ui">لا إجابة (خطأ في الشبكة أو انتهاء المهلة)</span>. <span class="ci-ui">تبقى الساعات مخزَّنة وتُرسَل مرة أخرى لاحقًا.</span> |
+   | <span class="ci-ui" data-key="PathOk">مقبول</span> | خزّن المستقبِل التقرير (`HTTP 200`). وتظهر العبارة <span class="ci-ui" data-key="UsageStatsOutcomeDuplicateHint">كان المستقبِل قد خزّن هذا التقرير من قبل، فاحتُسِب مرة واحدة.</span> حين يكون الإرسال تكرارًا لتقرير ضاعت إجابته. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeRejected">مرفوض</span> | <span class="ci-ui" data-key="UsageStatsOutcomeRejectedHint">رفض المستقبِل هذه الساعات نهائيًا، فلن تُرسَل مرة أخرى.</span> (مثل `HTTP 400 · invalid-schema` أو `HTTP 422 · implausible`). |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeUnauthorized">رُفِض التوقيع</span> | `HTTP 401`: لم يعد المستقبِل يعرف هذا التثبيت، فيعيد ContextIndex التسجيل. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeConflict">معرّف التقرير مستخدَم</span> | `HTTP 409`: لدى المستقبِل تقرير آخر يحمل المعرّف نفسه. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeNotStored">لم يُخزَّن</span> | خطأ في الخادم، أو تجاوز لحد معدل الطلبات، أو <span class="ci-ui" data-key="UsageStatsNoAnswer">لا إجابة (خطأ في الشبكة أو انتهاء المهلة)</span>. <span class="ci-ui" data-key="UsageStatsOutcomeRetryHint">تبقى الساعات مخزَّنة وتُرسَل مرة أخرى لاحقًا.</span> |
 
-2. <span class="ci-ui">المحتوى كما أُرسِل</span>: نص الطلب كما نُقِل تمامًا. <span class="ci-ui">يُعرَض بمسافات بادئة لتسهيل القراءة، وقد أُرسِل بصيغة JSON مضغوطة حجمها …</span> وتُعيد واجهة HTTP API النص نفسه بايتًا بايتًا.
+2. <span class="ci-ui" data-key="UsageStatsPayloadTitle">المحتوى كما أُرسِل</span>: نص الطلب كما نُقِل تمامًا. <span class="ci-ui">يُعرَض بمسافات بادئة لتسهيل القراءة، وقد أُرسِل بصيغة JSON مضغوطة حجمها …</span> وتُعيد واجهة HTTP API النص نفسه بايتًا بايتًا.
 3. <span class="ci-ui">آخر عمليات الإرسال (10 كحد أقصى)</span>، الأحدث أولًا، مع الوقت والإجابة وعدد الساعات والحجم.
-   ويفتح زر <span class="ci-ui">عرض</span> ذلك التقرير في الأعلى. وإذا كان المستقبِل لا يقبل بيانات استخدام الميزات بعد، تظهر عمليتا
-   إرسال للتقرير نفسه: الأولى <span class="ci-ui">مرفوض</span> مع `invalid-schema`، ثم الساعات نفسها دون بيانات استخدام الميزات، وقد
+   ويفتح زر <span class="ci-ui" data-key="UiContribShow">إظهار</span> ذلك التقرير في الأعلى. وإذا كان المستقبِل لا يقبل بيانات استخدام الميزات بعد، تظهر عمليتا
+   إرسال للتقرير نفسه: الأولى <span class="ci-ui" data-key="UsageStatsOutcomeRejected">مرفوض</span> مع `invalid-schema`، ثم الساعات نفسها دون بيانات استخدام الميزات، وقد
    قُبِلت.
 
 السجل جدول في قاعدة بيانات الإدارة (`ci_usage_sent_reports`). لا يحتوي إلا على ما أُرسِل من قبل، ولا يُرسَل هو نفسه أبدًا، وتُحذف
-الإدخالات الأقدم بعد عملية الإرسال العاشرة، ويحذفه <span class="ci-ui">حذف الإحصاءات المحلية</span>. ولا تُسجَّل قراءته في التدقيق
+الإدخالات الأقدم بعد عملية الإرسال العاشرة، ويحذفه <span class="ci-ui" data-key="UsageStatsDelete">حذف الإحصاءات المحلية</span>. ولا تُسجَّل قراءته في التدقيق
 (لأنها لا تغيّر شيئًا). وتتوفر البيانات نفسها في واجهة HTTP API وفي سطر الأوامر:
 
 | الغرض | واجهة HTTP API | سطر الأوامر |
@@ -372,7 +408,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | آخر تقرير مع محتواه الدقيق | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
 | تقرير واحد من السجل | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
 
-وقبل أول عملية إرسال يعرض القسم <span class="ci-ui">لم يُرسَل أي تقرير بعد.</span>، وتجيب الواجهة بالرمز `404` مع الرمز
+وقبل أول عملية إرسال يعرض القسم <span class="ci-ui" data-key="UsageStatsLastSentNone">لم يُرسَل أي تقرير بعد.</span>، وتجيب الواجهة بالرمز `404` مع الرمز
 `usage-statistics-not-sent`.
 
 ## آلية العمل {#how-it-works}
@@ -399,9 +435,9 @@ import Screenshot from '@site/src/components/Screenshot';
 
 يُسجَّل كل تغيير في [سجل التدقيق](./security-and-audit) (الهدف `usage-statistics`، مع القناة `ui` أو `api` أو `setup` أو `system`):
 `usage-statistics.enabled` / `.disabled` و`.feature-usage-enabled` / `.feature-usage-disabled` (القيمة القديمة ← القيمة الجديدة، وأعداد استخدام الميزات
-المتخلَّص منها)، و`.sent` / `.send-failed` (كل إرسال وصل إلى المستقبِل، ويُنسب إلى المسؤول عند استخدام <span class="ci-ui">إرسال الآن</span>، وإلا
+المتخلَّص منها)، و`.sent` / `.send-failed` (كل إرسال وصل إلى المستقبِل، ويُنسب إلى المسؤول عند استخدام <span class="ci-ui" data-key="UsageStatsSendNow">إرسال الآن</span>، وإلا
 فإلى `system`؛ ويُسجَّل لكل تقرير معرّفه وساعاته ومخططه وأعداد استخدام الميزات التي أُعيد ضبطها)، و`.registered` / `.registration-failed`، و`.deleted`
-(<span class="ci-ui">حذف الإحصاءات المحلية</span>، مع أعداد استخدام الميزات المتخلَّص منها) و`.pruned` (الساعات المرسَلة التي أُزيلت بعد انتهاء
+(<span class="ci-ui" data-key="UsageStatsDelete">حذف الإحصاءات المحلية</span>، مع أعداد استخدام الميزات المتخلَّص منها) و`.pruned` (الساعات المرسَلة التي أُزيلت بعد انتهاء
 مدة الاحتفاظ).
 
 ## إعدادات التكوين {#configuration}
@@ -424,7 +460,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الرسالة | الحل |
 |---|---|
-| <span class="ci-ui">تعذّر تحميل إحصاءات الاستخدام.</span> | اختر <span class="ci-ui">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم. |
+| <span class="ci-ui" data-key="UsageStatsLoadFailed">تعذّر تحميل إحصاءات الاستخدام.</span> | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم. |
 
 ## صفحات ذات صلة {#related-pages}
 

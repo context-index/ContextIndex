@@ -185,7 +185,9 @@ public sealed class PluginSdkTests : IDisposable
                           "IPluginCredentials", "PluginSecret", "PluginPermissionDeniedException", "PluginPermissionRules",
                           // The token analytics reader of the savings-report point (plugin API 1.6) was added to the SDK only.
                           "ITokenAnalyticsReader", "TokenAnalyticsFilter", "TokenAnalyticsInfo", "TokenUsageRecordView", "TokenUsageDailyView",
-                          "TokenCountingMethods", "TokenEstimationMethods", "TokenClientKinds"];
+                          "TokenCountingMethods", "TokenEstimationMethods", "TokenClientKinds",
+                          // The plugin usage channel (plugin API 1.6) was added to the SDK only.
+                          "IPluginUsage", "PluginUsageMeters"];
         // The generic extension points (plugin API 1.3) were added to the SDK only.
         added = [.. added, .. ExtensionPointContracts];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();

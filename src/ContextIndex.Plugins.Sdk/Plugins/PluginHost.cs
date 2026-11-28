@@ -80,6 +80,14 @@ public interface IPluginHost
     void ReportCapabilityUse(string capability, string? detail = null)
     {
     }
+
+    /// <summary>
+    /// The plugin's usage meters for the anonymous usage statistics (plugin API 1.6; <see cref="IPluginUsage"/>): <c>Count(name, by)</c> and the
+    /// daily state <c>Set(name, classValue)</c> of the names the manifest declares (<see cref="PluginManifest.UsageMeters"/>). Recorded only while
+    /// the administrator has usage statistics on; first-party plugins appear as <c>feature:plugin.&lt;id&gt;.&lt;name&gt;</c>, other plugins only in
+    /// the totals <c>feature:plugin.third-party.*</c>. Hosts before 1.6 return <see cref="PluginUsageMeters.Disabled"/>, which records nothing.
+    /// </summary>
+    IPluginUsage Usage => PluginUsageMeters.Disabled;
 }
 
 /// <summary>

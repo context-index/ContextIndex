@@ -12723,7 +12723,8 @@
 {"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.last-sent.payload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.last-sent.response", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.loading", "relation": "shows", "origin": "auto", "rule": "string UsageStatsLoadFailed"}
-{"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPreviewTitle"}
+{"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.schedule", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.settings", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:usage-statistics/feature-usage", "feature": "admin.usage-statistics.settings.enabled", "relation": "shows", "origin": "auto", "rule": "string UsageStatsEnable"}
@@ -12743,7 +12744,8 @@
 {"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.last-sent.history.show", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.last-sent.payload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.last-sent.response", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPreviewTitle"}
+{"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.schedule", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.settings", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:usage-statistics/last-sent", "feature": "admin.usage-statistics.settings.enabled", "relation": "shows", "origin": "auto", "rule": "string UsageStatsEnable"}
@@ -12763,7 +12765,8 @@
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.last-sent.payload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.last-sent.response", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.loading", "relation": "shows", "origin": "auto", "rule": "string UsageStatsLoadFailed"}
-{"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPreviewTitle"}
+{"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.settings.enabled", "relation": "shows", "origin": "auto", "rule": "string UsageStatsEnable"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.settings.feature-refused", "relation": "shows", "origin": "auto", "rule": "string UsageStatsFeatureRefused"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.settings.feature-usage", "relation": "shows", "origin": "auto", "rule": "string UsageStatsFeatureUsage"}
@@ -12785,6 +12788,27 @@
 {"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.search.no-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.search.searching", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.theme.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics", "relation": "shows", "origin": "auto", "rule": "route /admin/usage-statistics"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.cli", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.explanation", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPurpose"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.header", "relation": "shows", "origin": "auto", "rule": "string UsageStatsTitle"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.last-sent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.last-sent.empty", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.last-sent.history", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.last-sent.history.show", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.last-sent.payload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.last-sent.response", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.schedule", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.settings", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.settings.enabled", "relation": "shows", "origin": "auto", "rule": "string UsageStatsEnable"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.settings.feature-refused", "relation": "shows", "origin": "auto", "rule": "string UsageStatsFeatureRefused"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.settings.feature-usage", "relation": "shows", "origin": "auto", "rule": "string UsageStatsFeatureUsage"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.status", "relation": "shows", "origin": "auto", "rule": "string UsageStatsStatusTitle"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.status.delete", "relation": "shows", "origin": "auto", "rule": "string UsageStatsDelete"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.status.result", "relation": "shows", "origin": "auto", "rule": "string UsageStatsResultSent"}
+{"asset": "screenshot:usage-statistics/plugin-meters", "feature": "admin.usage-statistics.status.send-now", "relation": "shows", "origin": "auto", "rule": "string UsageStatsSendNow"}
 {"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics", "relation": "shows", "origin": "auto", "rule": "route /admin/usage-statistics"}
 {"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics.explanation", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPurpose"}
 {"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics.last-sent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -12793,6 +12817,8 @@
 {"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics.last-sent.history.show", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics.last-sent.payload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics.last-sent.response", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/settings", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics", "relation": "shows", "origin": "auto", "rule": "route /admin/usage-statistics"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.cli", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.explanation", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPurpose"}
@@ -12803,7 +12829,8 @@
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.last-sent.history.show", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.last-sent.payload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.last-sent.response", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "string UsageStatsPreviewTitle"}
+{"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.preview.plugin-meters", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.schedule", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.settings", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:usage-statistics/status", "feature": "admin.usage-statistics.settings.enabled", "relation": "shows", "origin": "auto", "rule": "string UsageStatsEnable"}

@@ -4916,6 +4916,12 @@
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>معاينة التقرير التالي</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>التقرير التالي (معاينة)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>هذا هو JSON الفعلي الذي سيُرسَل في المرة القادمة، وتُضاف الساعة الجارية بعد انتهائها.</value></data>
+  <data name="UsageStatsPluginMetersTitle" xml:space="preserve"><value>عدّادات المكوّنات في هذا التقرير</value></data>
+  <data name="UsageStatsPluginMetersHint" xml:space="preserve"><value>الأعداد التي سجّلتها المكوّنات عبر عدّادات الاستخدام الخاصة بها. تظهر مكوّنات ContextIndex نفسها بأسمائها، أما المكوّنات الأخرى فتُضاف إلى المجاميع plugin.third-party.* فقط ولا تظهر أسماؤها أبدًا.</value></data>
+  <data name="UsageStatsPluginMetersNone" xml:space="preserve"><value>لم يسجّل أي مكوّن عدّادًا لهذا التقرير بعد.</value></data>
+  <data name="UsageStatsPluginMetersOff" xml:space="preserve"><value>عدّادات المكوّنات جزء من استخدام الميزات، وهذا التقرير لا يتضمّنه.</value></data>
+  <data name="UsageStatsPluginMeter" xml:space="preserve"><value>العدّاد</value></data>
+  <data name="UsageStatsPluginMeterCount" xml:space="preserve"><value>العدد</value></data>
   <data name="UsageStatsBackToSetup" xml:space="preserve"><value>العودة إلى الإعداد</value></data>
   <data name="UsageStatsEnable" xml:space="preserve"><value>جمع إحصاءات الاستخدام المجهولة وإرسالها</value></data>
   <data name="UsageStatsEnableHint" xml:space="preserve"><value>عند الإيقاف يتوقف الجمع والإرسال فورًا، وتبقى الإحصاءات المخزَّنة إلى أن تحذفها.</value></data>

@@ -4963,6 +4963,12 @@
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Preview the next report</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Next report (preview)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>This is the real JSON the next send transmits. The hour in progress is added once it has ended.</value></data>
+  <data name="UsageStatsPluginMetersTitle" xml:space="preserve"><value>Plugin meters in this report</value></data>
+  <data name="UsageStatsPluginMetersHint" xml:space="preserve"><value>Counts that plugins recorded with their usage meters. ContextIndex's own plugins appear by name; other plugins only add to the totals plugin.third-party.*, never by name.</value></data>
+  <data name="UsageStatsPluginMetersNone" xml:space="preserve"><value>No plugin has recorded a meter for this report yet.</value></data>
+  <data name="UsageStatsPluginMetersOff" xml:space="preserve"><value>Plugin meters are part of the feature usage, which this report does not include.</value></data>
+  <data name="UsageStatsPluginMeter" xml:space="preserve"><value>Meter</value></data>
+  <data name="UsageStatsPluginMeterCount" xml:space="preserve"><value>Count</value></data>
   <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Back to the setup</value></data>
   <data name="UsageStatsEnable" xml:space="preserve"><value>Collect and send anonymous usage statistics</value></data>
   <data name="UsageStatsEnableHint" xml:space="preserve"><value>Off stops collecting and sending at once. Statistics already stored stay until you delete them.</value></data>

@@ -67,13 +67,15 @@ internal sealed partial class PluginHostServices : IPluginHost
     private readonly PluginPermissionsView permissions;
     private readonly Lazy<HttpMessageHandler> network;
 
-    public PluginHostServices(PluginRuntime runtime, string pluginId, string sha256, PluginPermissionDeclarations? declarations = null)
+    public PluginHostServices(PluginRuntime runtime, string pluginId, string sha256, PluginPermissionDeclarations? declarations = null,
+        IReadOnlyList<string>? usageMeters = null)
     {
         this.runtime = runtime;
         this.sha256 = sha256;
         PluginId = pluginId;
         ProtectedStore = new PluginProtectedStore(runtime, pluginId);
         DataStore = new DeferredPluginDataStore(() => Services().GetRequiredService<Data.PluginDataService>().For(pluginId));
+        Usage = new DeferredPluginUsage(runtime, pluginId, usageMeters ?? []);
         permissions = new PluginPermissionsView(runtime, pluginId, declarations);
         Credentials = new PluginCredentialAccessor(runtime, pluginId, permissions);
         // One connection pool per plugin; redirects are followed by the policy handler (each hop is checked).
@@ -94,6 +96,9 @@ internal sealed partial class PluginHostServices : IPluginHost
     public IPluginPermissions Permissions => permissions;
 
     public IPluginCredentials Credentials { get; }
+
+    /// <summary>Plugin API 1.6: the plugin's usage meters (the names the manifest declares; nothing before the host has started).</summary>
+    public IPluginUsage Usage { get; }
 
     /// <summary>A client of the shared, policy-checked handler (plugin API 1.6).</summary>
     public HttpClient CreateHttpClient() => new(network.Value, disposeHandler: false);
@@ -313,5 +318,25 @@ internal sealed class DeferredPluginDataStore(Func<IPluginDataStore> resolve) : 
     {
         ArgumentNullException.ThrowIfNull(user);
         return new DeferredPluginDataStore(() => resolve().ForUser(user, requireManageForWrites));
+    }
+}
+
+/// <summary>
+/// The usage channel of one plugin (<see cref="IPluginHost.Usage"/>): forwards to the host's <see cref="PluginUsageChannel"/> once the host has
+/// started. Meters recorded before that (from <c>Register</c>) are dropped, never thrown: a meter must not break the plugin.
+/// </summary>
+internal sealed class DeferredPluginUsage(PluginRuntime runtime, string pluginId, IReadOnlyList<string> declarations) : IPluginUsage
+{
+    private IPluginUsage? inner;
+
+    public bool IsEnabled => Inner()?.IsEnabled ?? false;
+    public void Count(string name, long by = 1) => Inner()?.Count(name, by);
+    public void Set(string name, string classValue) => Inner()?.Set(name, classValue);
+
+    private IPluginUsage? Inner()
+    {
+        if (inner is { } known) return known;
+        if (runtime.Services?.GetService<PluginUsageChannel>() is not { } channel) return null;
+        return inner = channel.For(pluginId, declarations);
     }
 }

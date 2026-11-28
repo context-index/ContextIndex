@@ -316,7 +316,8 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
             {
                 loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, forwardingLogger,
                     TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)),
-                    new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256, package.Manifest?.Permissions));
+                    new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256, package.Manifest?.Permissions,
+                        package.Manifest?.UsageMeters));
             }
             catch (PluginLoadException ex)
             {

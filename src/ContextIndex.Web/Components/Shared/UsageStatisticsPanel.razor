@@ -128,7 +128,7 @@
     }
 </Section>
 
-<Section Title="@L["UsageStatsPreviewTitle"]" Description="@L["UsageStatsPreviewHint"]">
+<Section Title="@L["UsageStatsPreviewTitle"]" Description="@L["UsageStatsPreviewHint"]" data-ui-id="admin.usage-statistics.preview">
     <div class="ci-cluster">
         <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="RefreshPreview" Loading="LoadingPreview"
                 data-testid="usage-preview-refresh">@L["UsageStatsRefreshPreview"]</Button>
@@ -136,6 +136,34 @@
     @if (PreviewJson is { } json)
     {
         <CodeBlock Code="@json" Language="json" Title="@L["UsageStatsPreviewTitle"]" TestId="usage-preview" MaxHeight="560px" />
+        @* The plugins' own meters (plugin API 1.6 usage channel) of the same preview, so an administrator sees them without searching the JSON. *@
+        var meters = PluginMeters;
+        <div class="ci-stack ci-stack-xs" data-testid="usage-plugin-meters" data-ui-id="admin.usage-statistics.preview.plugin-meters">
+            <strong>@L["UsageStatsPluginMetersTitle"]</strong>
+            <p class="ci-help">@L["UsageStatsPluginMetersHint"]</p>
+            @if (meters is null)
+            {
+                <p class="ci-muted" data-testid="usage-plugin-meters-off">@L["UsageStatsPluginMetersOff"]</p>
+            }
+            else if (meters.Count == 0)
+            {
+                <p class="ci-muted" data-testid="usage-plugin-meters-empty">@L["UsageStatsPluginMetersNone"]</p>
+            }
+            else
+            {
+                <DataTable Items="meters" Caption="@L["UsageStatsPluginMetersTitle"]" Paginate="false" Dense="true" TestId="usage-plugin-meters-table"
+                           RowTestId="usage-plugin-meter" Key="@(m => m.Key)">
+                    <HeaderContent>
+                        <th scope="col">@L["UsageStatsPluginMeter"]</th>
+                        <th scope="col" class="ci-num">@L["UsageStatsPluginMeterCount"]</th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td class="ci-mono ci-break" dir="ltr" data-testid="usage-plugin-meter-key">@context.Key</td>
+                        <td class="ci-num" data-testid="usage-plugin-meter-count">@context.Value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</td>
+                    </RowTemplate>
+                </DataTable>
+            }
+        </div>
     }
     else
     {
@@ -162,6 +190,26 @@
     /// <summary>The history entry whose payload is being loaded.</summary>
     [Parameter] public long? LoadingSentId { get; set; }
     [Parameter] public EventCallback<long> SelectSent { get; set; }
+
+    private string? metersFor;
+    private IReadOnlyList<KeyValuePair<string, long>>? pluginMeters;
+
+    /// <summary>
+    /// The plugin meters (<c>feature:plugin.*</c>, the plugin usage channel) of the previewed report's feature section, computed once per preview;
+    /// null when the preview has no feature section (feature usage off or refused).
+    /// </summary>
+    private IReadOnlyList<KeyValuePair<string, long>>? PluginMeters
+    {
+        get
+        {
+            if (!ReferenceEquals(metersFor, PreviewJson))
+            {
+                metersFor = PreviewJson;
+                pluginMeters = UsagePluginMeters.FromReportJson(PreviewJson);
+            }
+            return pluginMeters;
+        }
+    }
 
     private UsageSentReportDetail? prettyFor;
     private string prettyPayload = "";

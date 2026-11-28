@@ -129,6 +129,7 @@ public sealed partial class DocsPartC
         await CaptureObservabilityPageAsync(page, variant);
         await CaptureLogsAsync(page, variant);
         await CaptureFeatureUsageAsync(page, variant);
+        await CapturePluginMetersAsync(page, variant);
         await CaptureSupportedLanguagesAsync(page, variant);
     }
 
@@ -371,6 +372,23 @@ public sealed partial class DocsPartC
             { "enable", "label.ci-check:has([data-testid=usage-enabled])" },
             { "feature-usage", "label.ci-check:has([data-testid=usage-feature-usage])" },
             { "feature-since", "[data-testid=usage-status] > div:has([data-testid=usage-feature-since])" },
+        }, pad: PanelPad, focus: true);
+    }
+
+    // ------------------------------------------------------------------ Usage statistics: plugin meters of the next report (plugin API 1.6)
+
+    private async Task CapturePluginMetersAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/admin/usage-statistics");
+        if (await page.Locator("[data-testid=usage-statistics-page]").CountAsync() == 0) return;
+        var meters = page.Locator("[data-ui-id='admin.usage-statistics.preview.plugin-meters']");
+        try { await meters.WaitForAsync(new() { Timeout = 60_000 }); }
+        catch (TimeoutException) { log($"    usage-statistics/plugin-meters [{variant}]: the preview did not load"); return; }
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "usage-statistics/plugin-meters", "[data-ui-id='admin.usage-statistics.preview.plugin-meters']", new Regions
+        {
+            // The table of the meters, or the note that there are none (or that the feature usage is not included).
+            { "meters", "[data-testid=usage-plugin-meters] > :last-child" },
         }, pad: PanelPad, focus: true);
     }
 

@@ -72,8 +72,16 @@ public static class PluginApiRevisions
     public const int HostVersionLockstep = 6;
 
     /// <summary>
+    /// 1.6: the plugin usage channel (<see cref="IPluginHost.Usage"/>, <see cref="IPluginUsage"/>) and the manifest member <c>usageMeters</c>
+    /// (<see cref="PluginManifest.UsageMeters"/>): a plugin's own meters for the anonymous usage statistics. The other 1.6 contracts ship in the
+    /// same revision.
+    /// </summary>
+    public const int UsageMeters = 6;
+
+    /// <summary>
     /// The newest revision this SDK offers: 1.6, one revision for every 1.6 contract (<see cref="SearchReranker"/>, <see cref="DataStore"/>,
-    /// <see cref="Permissions"/>, <see cref="UiContributions"/>, <see cref="TokenAnalytics"/>, <see cref="HostVersionLockstep"/>).
+    /// <see cref="Permissions"/>, <see cref="UiContributions"/>, <see cref="TokenAnalytics"/>, <see cref="HostVersionLockstep"/>,
+    /// <see cref="UsageMeters"/>).
     /// </summary>
     public const int Current = 6;
 }
