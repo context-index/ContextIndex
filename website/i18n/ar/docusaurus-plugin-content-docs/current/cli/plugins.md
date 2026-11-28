@@ -2,30 +2,34 @@
 title: "contextindex plugins"
 description: "عرض حزم المكوّنات الإضافية وتثبيتها وتحديثها وإلغاء تثبيتها من سطر الأوامر، مع التحقق نفسه وسياسة التوقيع نفسها وسجل التدقيق نفسه كما في الإدارة ← المكوّنات الإضافية."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ينفّذ `contextindex plugins` عمليات الحزم المتاحة في *الإدارة ← المكوّنات الإضافية* للمشغّلين الذين لديهم وصول إلى الخادم، مع التحقق نفسه وسياسة التوقيع نفسها وسجل التدقيق نفسه. وهو مفيد عند نشر الحزم باستخدام البرامج النصية، أو عندما لا ترغب في رفعها عبر المتصفح.
 
 ```text
 contextindex plugins [list]
-contextindex plugins install <package.cipkg> [--allow-unverified]
+contextindex plugins install <package.cipkg>
 contextindex plugins uninstall <plugin-id>
 ```
 
 أي أمر فرعي آخر، أو وسيطة مفقودة، يؤدي إلى طباعة <span class="ci-msg">error: Usage: contextindex plugins list | install
-&lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> (رمز الخروج `2`).
+&lt;package.cipkg&gt; | uninstall &lt;plugin-id&gt;</span> (رمز الخروج `2`).
 
 :::danger[تعمل المكوّنات الإضافية بأذونات ContextIndex]
 
-المكوّن الإضافي كود برمجي بلغة .NET يعمل داخل ContextIndex، ويتمتع بوصوله إلى دليل البيانات وقاعدة البيانات والمصادر. ثبّت الحزم من الناشرين الذين تثق بهم فقط. لا يؤدي التثبيت أبدًا إلى تشغيل المكوّن الإضافي؛ فهو لا يعمل إلا بعد أن **يعتمده** مسؤول ضمن *الإدارة ← المكوّنات الإضافية*.
+يقبل ContextIndex الإضافات التي وقّعها ContextIndex فقط. يراجع المسؤول الأذونات المطلوبة ويوافق على التثبيت أو التحديث قبل تشغيل الإضافة. لا يُسمح بالإضافات غير الموقّعة إلا في بيئة `Development`.
 
 :::
 
 ## plugins list {#plugins-list}
 
 ```text
-Plugin loading: disabled (ContextIndex__Plugins__Enabled=true); directory: /srv/contextindex/plugins
+Plugin loading: enabled; directory: /srv/contextindex/plugins
 Installation id: fc535d39-c8b6-4e56-88a7-157cc5ab74f3
-acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.Proto.dll
+acme.proto  1.2.0  not-approved  publisher: trusted ContextIndex  acme.proto/Acme.Proto.dll
 ```
 
 - السطر 1: ما إذا كان تحميل المكوّنات الإضافية مفعَّلًا. إن لم يكن كذلك، يعرض السطر المتغير الذي يفعّله. ثم يعرض مجلد المكوّنات الإضافية.
@@ -59,7 +63,6 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 | الوسيطة / الخيار | التأثير |
 |---|---|
 | `<package.cipkg>` | مسار ملف الحزمة (تُحدَّد المسارات النسبية انطلاقًا من المجلد الحالي). |
-| `--allow-unverified` | قبول حزمة غير موقَّعة أو موقَّعة بمفتاح لا يثق به هذا التثبيت، ما لم يشترط الخادم توقيعات موثوقة (`ContextIndex:Plugins:Signing:RequireTrustedSignature`). |
 
 تُفحَص الحزمة تمامًا كما تُفحَص عند رفعها في تطبيق الويب: حد الحجم، وملف البيان، ومطابقة SHA-256 لكل ملف مع ملف البيان، ووجود تجميعة مكوّن إضافي واحدة في جذر الحزمة بمعرّف ثابت يطابق ملف البيان، والتوافق مع هذا الإصدار من ContextIndex، وتوقيع الناشر. ثم تُنقَل الملفات إلى `<plugins>/<plugin-id>/`. يعرض تطبيق الويب قيد التشغيل الحزمة فورًا، دون إعادة تشغيل.
 
@@ -67,7 +70,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 
 ```text
 installed: acme.proto 1.2.0
-Publisher: trusted 'Acme Corp', key 1a2b …
+Publisher: trusted 'ContextIndex', key 1a2b …
 SHA-256: 3f…
 Acme Proto 1.2.0 was installed. Review and approve it to activate it.
 Approve it under Administration → Plugins; it runs only after the approval.
@@ -86,10 +89,6 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 | الرسالة | السبب والحل |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | مسار الملف غير صحيح. |
-| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | اضبط `ContextIndex__Plugins__Enabled=true` لكلٍّ من CLI **و**تطبيق الويب. |
-| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | حزمة غير موقَّعة. أضف الناشر إلى الموثوق بهم، أو اسمح بالحزم غير المتحقق منها، أو استخدم `--allow-unverified`. |
-| <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | كما سبق، لكن لتوقيع بمفتاح غير معروف. |
-| <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | لا يقبل الخادم سوى التوقيعات الموثوقة؛ لن يفيد `--allow-unverified`. |
 | <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | عُدِّلت الحزمة أو تعرضت للتلف. احصل عليها مجددًا من الناشر. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | يحتاج المكوّن الإضافي إلى إصدار آخر من API المكوّنات الإضافية أو من ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | ملف تالف أو كبير جدًا. |
@@ -111,6 +110,33 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 | <span class="ci-msg">error: No installed plugin has this id.</span> | المعرّف غير صحيح؛ يعرض `plugins list` المعرّفات. |
 | <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | مكوّن إضافي نُسخ يدويًا إلى جذر المجلد. |
 | <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | تتشارك عدة مكوّنات إضافية مجلدًا واحدًا. |
+
+## الأذونات وبيانات الاعتماد {#permissions-and-credentials}
+
+الأذونات التي يعلنها المكوّن الإضافي (واجهة API للمكوّنات الإضافية 1.6: مضيفات الشبكة، ونقاط الاتصال في الشبكة، وبيانات الاعتماد، والقدرات
+الحساسة)، بعمليات التحقق نفسها وسجل التدقيق نفسه المستخدمَين في *الإدارة ← المكوّنات الإضافية* ([الأذونات](../administration/plugins.mdx#permissions)).
+وتعمل محليًا على دليل البيانات، أو تعمل مع الخيار `--server` على خادم قيد التشغيل.
+
+```text
+contextindex plugins permissions [plugin-id] [--json]
+contextindex plugins permission-grant <plugin-id> <permission-id[,permission-id…]|all> [--address <url>|network:@<name>=<url>,…]
+contextindex plugins permission-deny <plugin-id> <permission-id[,permission-id…]|all> [--yes]
+contextindex plugins credential-set <plugin-id> <name>
+contextindex plugins credential-remove <plugin-id> <name> [--yes]
+contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--address <url>]
+```
+
+| الأمر | ما يفعله |
+|---|---|
+| `permissions` | كتلة لكل مكوّن إضافي: ملخّصه (`none` أو `granted` أو `limited` أو `pending` أو `denied`)، ثم سطر لكل إذن يتضمن حالته، ومعرّفه (`network:<host>` أو `network:@<endpoint>` أو `credential:<name>` أو `capability:<name>`)، والمخططات والمنافذ أو عنوان نقطة الاتصال، وما إذا كانت لبيانات الاعتماد قيمة مخزّنة (دون القيمة نفسها أبدًا)، والغرض. |
+| `permission-grant` | يسمح بأذونات؛ وتحتاج نقطة الاتصال في الشبكة إلى عنوانها (`--address http://search.internal:8080`؛ ولنقلها إلى خادم آخر شغّل الأمر مجددًا بعنوان آخر). ويُنشَّط المكوّن الإضافي الذي أصبحت جميع أذوناته الإلزامية مسموحًا بها عندما يكون معتمدًا. |
+| `permission-deny` | يرفض أذونات (بعد طلب التأكيد)؛ ويُبقي الإذن الإلزامي المرفوض المكوّن الإضافي معطَّلًا. |
+| `credential-set` | يُدخل بيانات اعتماد أو يستبدلها: تأتي القيمة من مطالبة إدخال (دون عرض ما يُكتب) أو من `CONTEXTINDEX_SECRET`، وتُشفَّر على الخادم ولا تُطبع أبدًا. |
+| `credential-remove` | يزيل بيانات اعتماد مخزّنة (بعد طلب التأكيد). |
+| `approve --grant/--deny/--address` | يبتّ في الأذونات مع الاعتماد؛ ويحتاج كل إذن ينتظر القرار إلى قرار. |
+
+تُطبع الأخطاء بالصيغة `error: …` مع رمز خروج غير صفري، مثل `error: Grant or deny every permission the plugin asks for: …`
+أو `error: Enter the address of network:@search (Search service) to grant it.` راجع [الإضافات](../administration/plugins).
 
 ## التراخيص والمقاعد {#licenses-and-seats}
 
@@ -153,7 +179,6 @@ contextindex plugins seat-import <plugin-id> <seat.ciseat>
 ## أمثلة {#examples}
 
 ```bash
-export ContextIndex__Plugins__Enabled=true
 contextindex plugins install ./acme-proto-1.2.0.cipkg
 contextindex plugins list
 contextindex plugins uninstall acme.proto
@@ -162,12 +187,10 @@ contextindex plugins uninstall acme.proto
 PowerShell:
 
 ```powershell
-$env:ContextIndex__Plugins__Enabled = "true"
 contextindex plugins install .\acme-proto-1.2.0.cipkg
 ```
 
 ## صفحات ذات صلة {#related-pages}
 
-- [المكوّنات الإضافية](../administration/plugins.mdx): الاعتماد والناشرون الموثوق بهم والتراخيص في تطبيق الويب.
-- [SDK للمكوّنات الإضافية](../developer-guide/plugin-sdk.md): إنشاء الحزم وتوقيعها (لمطوّري المكوّنات الإضافية المخوّلين).
+- [المكوّنات الإضافية](../administration/plugins.mdx)
 - [مرجع CLI](./index.md).
