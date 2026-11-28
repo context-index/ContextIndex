@@ -2,7 +2,7 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-325 screenshots, 2943 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `7ef5f1b3`.
+325 screenshots, 2943 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `0462352d`.
 
 | Status | Variants |
 |---|---|
@@ -103,8 +103,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `dark-mode/overview` | page | `/` | Home | 67 | 475 | admin | 18/18 | administration/dark-mode.mdx |
-| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 10 | 16 | admin | 18/18 | administration/dark-mode.mdx |
+| `dark-mode/overview` | page | `/` | Home | 67 | 475 | admin | 18/18 | plugins/dark-mode.mdx |
+| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 10 | 16 | admin | 18/18 | plugins/dark-mode.mdx |
 
 ### database
 
