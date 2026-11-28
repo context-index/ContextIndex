@@ -174,7 +174,11 @@ public sealed class PluginSdkTests : IDisposable
                           "PluginPlatformCompatibility",
                           // Attachments (binary analyzers, text contributors such as OCR) were added to the SDK only.
                           "BinarySourceFile", "BinaryAnalysisLimits", "BinaryDocumentAnalysis", "BinarySkipReasons", "IBinaryContentAnalyzer", "AttachmentAnchor",
-                          "IAttachmentTextContributor", "AttachmentTextContribution", "AttachmentTextRegion"];
+                          "IAttachmentTextContributor", "AttachmentTextContribution", "AttachmentTextRegion",
+                          // The plugin data store (plugin API 1.6) was added to the SDK only.
+                          "IPluginDataStore", "PluginDataKey", "PluginDataValueKind", "PluginDataWrite", "PluginDataEntry", "PluginDataQuery", "PluginDataPage",
+                          "PluginDataUsage", "PluginDataUser", "PluginDataLimits", "PluginDataConflictException", "PluginDataQuotaExceededException",
+                          "PluginDataReadOnlyException", "PluginDataAccessDeniedException"];
         // The generic extension points (plugin API 1.3) were added to the SDK only.
         added = [.. added, .. ExtensionPointContracts];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();
