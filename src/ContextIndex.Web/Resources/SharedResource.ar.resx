@@ -6895,4 +6895,16 @@
   <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>أزل التحديد عمّا لا تريد السماح به. رفض إذن مطلوب يُبقي المكوّن الإضافي معطَّلًا، ورفض إذن اختياري يحدّ من عمله. يمكنك تغيير كل قرار لاحقًا في بطاقة المكوّن الإضافي.</value></data>
   <data name="PluginState_permissions-pending" xml:space="preserve"><value>يلزم البتّ في الأذونات</value></data>
   <data name="PluginState_permissions-denied" xml:space="preserve"><value>معطَّل (رُفض إذن)</value></data>
+  <data name="PluginPermissionEndpoint" xml:space="preserve"><value>نقطة اتصال</value></data>
+  <data name="PluginEndpointAddress" xml:space="preserve"><value>العنوان:</value></data>
+  <data name="PluginEndpointNoAddress" xml:space="preserve"><value>لم يُدخَل عنوان بعد</value></data>
+  <data name="PluginEndpointChange" xml:space="preserve"><value>تغيير العنوان</value></data>
+  <data name="PluginEndpointChangeNamed" xml:space="preserve"><value>تغيير عنوان {0}</value></data>
+  <data name="PluginEndpointDialogTitle" xml:space="preserve"><value>عنوان {0}</value></data>
+  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>يتصل المكوّن الإضافي بخادم تختاره أنت. لا يصل عميل HTTP الخاص به إلا إلى البروتوكول والمضيف والمنفذ المحددة في هذا العنوان بالضبط. أدخل أسماء المستخدمين وكلمات المرور والمفاتيح بوصفها بيانات اعتماد، لا ضمن العنوان.</value></data>
+  <data name="PluginEndpointAddressLabel" xml:space="preserve"><value>العنوان</value></data>
+  <data name="PluginEndpointAddressFor" xml:space="preserve"><value>عنوان {0}</value></data>
+  <data name="PluginEndpointAllowed" xml:space="preserve"><value>المسموح به: {0}</value></data>
+  <data name="PluginEndpointExample" xml:space="preserve"><value>مثال: {0} (المسموح به: {1})</value></data>
+  <data name="PluginEndpointSave" xml:space="preserve"><value>السماح لهذا العنوان</value></data>
 </root>

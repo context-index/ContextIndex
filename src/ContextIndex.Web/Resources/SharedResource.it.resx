@@ -6895,4 +6895,16 @@
   <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>Deseleziona ciò che non vuoi consentire. Negare un'autorizzazione obbligatoria lascia il plugin disattivato; negarne una facoltativa lo limita. Puoi modificare ogni decisione in seguito nella scheda del plugin.</value></data>
   <data name="PluginState_permissions-pending" xml:space="preserve"><value>Autorizzazioni necessarie</value></data>
   <data name="PluginState_permissions-denied" xml:space="preserve"><value>Disattivato (autorizzazione negata)</value></data>
+  <data name="PluginPermissionEndpoint" xml:space="preserve"><value>Endpoint</value></data>
+  <data name="PluginEndpointAddress" xml:space="preserve"><value>Indirizzo:</value></data>
+  <data name="PluginEndpointNoAddress" xml:space="preserve"><value>Nessun indirizzo inserito</value></data>
+  <data name="PluginEndpointChange" xml:space="preserve"><value>Cambia indirizzo</value></data>
+  <data name="PluginEndpointChangeNamed" xml:space="preserve"><value>Cambia l’indirizzo di {0}</value></data>
+  <data name="PluginEndpointDialogTitle" xml:space="preserve"><value>Indirizzo di {0}</value></data>
+  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>Il plugin si connette a un server scelto da te. Il suo client HTTP raggiunge esattamente lo schema, l’host e la porta di questo indirizzo. Inserisci nomi utente, password e chiavi come credenziali, non nell’indirizzo.</value></data>
+  <data name="PluginEndpointAddressLabel" xml:space="preserve"><value>Indirizzo</value></data>
+  <data name="PluginEndpointAddressFor" xml:space="preserve"><value>Indirizzo di {0}</value></data>
+  <data name="PluginEndpointAllowed" xml:space="preserve"><value>Consentito: {0}</value></data>
+  <data name="PluginEndpointExample" xml:space="preserve"><value>Ad esempio {0} (consentito: {1})</value></data>
+  <data name="PluginEndpointSave" xml:space="preserve"><value>Concedi per questo indirizzo</value></data>
 </root>
