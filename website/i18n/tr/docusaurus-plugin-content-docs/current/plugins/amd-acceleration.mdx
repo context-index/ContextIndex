@@ -1,0 +1,62 @@
+---
+title: AMD hızlandırma
+description: Ücretsiz AMD hızlandırma eklentisiyle yerel embedding modellerini AMD Radeon GPU'larda MIGraphX ile çalıştırın. İşletim sistemine göre neyin desteklendiği, AMD'nin sağlayıcısının Windows ML kataloğu üzerinden nasıl kurulduğu, ROCm ile Linux, Docker ve bir Radeon 890M üzerinde neler bulunduğu.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+ContextIndex, yerel embedding modellerini AMD GPU'larda yerleşik **DirectML** ile (Windows) çalıştırır. Ücretsiz **AMD hızlandırma**
+eklentisi (`contextindex.amd-acceleration`), AMD'nin **MIGraphX** yürütme sağlayıcısını ekler.
+
+:::note[Ücretsiz eklenti koşulları]
+ContextIndex indirmeden önce [ücretsiz eklenti koşullarını](../administration/plugins#free-plugin-terms) gösterir ve onayınızı
+kurulum kaydıyla birlikte saklar.
+:::
+
+## Bir bakışta {#at-a-glance}
+
+| | |
+|---|---|
+| **Fiyat** | Ücretsiz ([ücretsiz eklenti koşulları](../administration/plugins#free-plugin-terms)). |
+| **Uyumluluk** | Bir AMD Radeon GPU; Windows ML kataloğuyla Windows 11 24H2 veya üstü ya da ROCm ve yapılandırılmış bir MIGraphX sağlayıcısıyla Linux: [Neler destekleniyor](#support). |
+| **Paket bildirimi** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · AMD GPU [Ana bilgisayar sürümüne](../administration/plugins.mdx#version-lockstep) uygun paketi kurun. |
+| **Kurulum** | [Eklenti kataloğu](../administration/plugins#plugin-catalog) üzerinden: <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span>, ücretsiz eklenti koşullarını onaylayın, eklentiyi onaylayın. Ayrıntılar: [Kurma ve seçme](#install). |
+| **Ayarlar** | Bkz. [Kurma ve seçme](#install). |
+| **Lisans** | CISAL 1.0 · [Kullanım koşulları](../administration/plugins.mdx#free-plugin-terms) |
+| **Ölçümler** | Bkz. [Ölçülenler](#measurements). [Performans raporu](https://performance.contextindex.ch/tr/). |
+| **Sınırlamalar** | [Ölçülenler](#measurements) |
+| **Kullanım istatistikleri** | `plugin.amd-acceleration.*`, yalnızca kullanım istatistikleri açıkken ([Eklenti sayaçları](../administration/usage-statistics#plugin-meters)). |
+
+## Neler destekleniyor {#support}
+
+| | Windows 11 24H2 veya sonrası | Daha eski Windows | Linux | macOS |
+|---|---|---|---|---|
+| Embedding modelleri için **MIGraphX** | evet, Windows ML kataloğunun GPU için sunduğu yerlerde | hayır | ROCm ve yapılandırılmış bir sağlayıcıyla | hayır |
+
+- **Windows**: AMD'nin Microsoft sertifikalı sağlayıcısı, AMD'nin desteklediği Radeon GPU'lar için **Windows ML kataloğu** tarafından
+  sunulur. *Yönetim → Eklentiler → GPU hızlandırma* altındaki *Kur*, onu Microsoft Store üzerinden indirir (bir yönetici eylemidir, denetim
+  kaydına alınır). Aynı paket AMD'nin daha yeni AMDGPU sağlayıcısını da içerir; ContextIndex MIGraphX'i kullanır.
+- **Linux**: **ROCm**'u ve ONNX Runtime'ın bu ContextIndex'in ONNX Runtime sürümü (1.32.0) için derlenmiş MIGraphX sağlayıcısını kurun ve
+  kitaplığını `ContextIndex:Acceleration:ProviderLibraries:MIGraphXExecutionProvider` içinde belirtin. ROCm birkaç gigabayttır ve AMD'nin
+  kendi paketleriyle kurulur; ContextIndex onu kurmaz. Başka bir ONNX Runtime sürümü için derlenmiş bir sağlayıcı yüklenemez (işlem başına
+  bir ONNX Runtime): ContextIndex kayıt hatasını bildirir ve işlemciyi kullanmaya devam eder.
+- **Docker**: ROCm içeren bir görüntü kullanın ve GPU cihazlarını (`/dev/kfd`, `/dev/dri`) kapsayıcıya aktarın; sağlayıcı kitaplığını
+  yukarıdaki gibi belirtin.
+
+## Kurma ve seçme {#install}
+
+Eklentiyi eklenti kataloğundan kurun (katalog bu bilgisayara uyup uymadığını gösterir), onaylayın ve *Genişletme noktaları → Donanım
+hızlandırma* altında açın; NVIDIA, Intel ve NPU eklentileriyle birlikte açık olabilir. Ardından *GPU hızlandırma*, Radeon GPU'ları,
+durumuyla birlikte MIGraphX bileşenini ve her GPU'nun kullandığı sağlayıcıyı (otomatik, yerleşik DirectML veya MIGraphX) gösterir.
+
+MIGraphX bir modeli GPU'da çalıştıramadığında model bunun yerine aynı GPU'da DirectML ile çalışır ve neden GPU'nun yanında gösterilir
+(genişletme noktası geri dönüşü denetim kaydına alınır).
+
+## Ölçülenler {#measurements}
+
+Bir Radeon 890M üzerinde (Ryzen AI 9 HX 370, sürücü 32.0.13062.3005, Windows 11 26300) Windows ML kataloğu MIGraphX ve AMDGPU'yu
+(paket 2.2611.67.0) sunar ve ikisi de kurulur. Oturum oluşturma AMD'nin çalışma zamanında *HIP failure 101: invalid device ordinal* hatasıyla
+başarısız olur: paketin HIP çalışma zamanı bu tümleşik GPU'da hiçbir cihaz bulamaz. Bu yüzden ContextIndex modeli orada, bu nedeni göstererek
+DirectML ile çalıştırır. AMD'nin HIP çalışma zamanının desteklediği Radeon GPU'larda MIGraphX kullanılır.
