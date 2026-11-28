@@ -91,6 +91,32 @@ burada sayılır (token, süre, değerlendirme), metni olmadan.</span>
 Çağrılar, API anahtarının sahibi olan veya OAuth istemcisine yetki veren kullanıcı için sayılır. Aralıkta çağrı yoksa tablolarda
 <span class="ci-ui">Veri yok.</span> gösterilir.
 
+## Token sekmesi {#the-tokens-tab}
+
+<Screenshot
+  name="my-usage/tokens"
+  pending
+  alt="Token sekmesi: çağrılar, döndürülen token'lar, dizin olmadan tahmin, tasarruf edilen token'lar, günlük token'lar ve kanala göre tablo"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'channels'},
+  ]}
+/>
+
+<span class="ci-ui">Kendi aramalarınız, MCP araç çağrılarınız, sohbet yanıtlarınız ve API okumalarınız: döndürdükleri bağlam ve dizin olmadan okuyacağınız token'lar.</span>
+
+Sekme, kendi çağrılarınızın [token analizini](./token-analytics) gösterir:
+
+1. <span class="ci-ui">Çağrılar</span>, <span class="ci-ui">Döndürülen token</span>, <span class="ci-ui">Dizin olmadan (tahmini)</span>
+   ve <span class="ci-ui">Tasarruf edilen token (tahmini)</span>.
+2. <span class="ci-ui">Günlük token</span>.
+3. <span class="ci-ui">Kanala göre</span>.
+
+[Token'lar nasıl sayılır](./token-analytics#how-tokens-are-counted) bölümü tahminleri açıklar. Token analizi tam UTC günlerini sayar;
+bu nedenle <span class="ci-ui">1 sa</span> ve <span class="ci-ui">24 sa</span> hazır aralıkları bugünü gösterir.
+Bir yönetici toplamayı kapattığında sekme bunu belirtir; önceki göstergeleriniz kalır.
+
 ## Zaman aralığı {#time-range}
 
 <Screenshot

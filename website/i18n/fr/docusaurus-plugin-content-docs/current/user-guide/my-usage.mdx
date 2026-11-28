@@ -91,6 +91,32 @@ est comptée ici (jetons, durée, évaluations), sans son texte.</span>
 Les appels sont comptabilisés pour l'utilisateur qui possède la clé d'API ou qui a autorisé le client OAuth. Sans appel sur la période, les tableaux affichent
 <span class="ci-ui">Aucune donnée.</span>
 
+## L'onglet Jetons {#the-tokens-tab}
+
+<Screenshot
+  name="my-usage/tokens"
+  pending
+  alt="L'onglet Jetons : appels, jetons renvoyés, estimation sans l'index, jetons économisés, jetons par jour et le tableau par canal"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'channels'},
+  ]}
+/>
+
+<span class="ci-ui">Vos propres recherches, appels d'outils MCP, réponses du chat et lectures d'API : le contexte qu'ils ont renvoyé et les jetons que vous auriez lus sans l'index.</span>
+
+L'onglet affiche l'[analyse des jetons](./token-analytics) de vos propres appels :
+
+1. <span class="ci-ui">Appels</span>, <span class="ci-ui">Jetons renvoyés</span>, <span class="ci-ui">Sans l'index (estimation)</span>
+   et <span class="ci-ui">Jetons économisés (estimation)</span>.
+2. <span class="ci-ui">Jetons par jour</span>.
+3. <span class="ci-ui">Par canal</span>.
+
+[Comment les jetons sont comptés](./token-analytics#how-tokens-are-counted) explique les estimations. L'analyse
+des jetons compte des jours UTC entiers : les plages <span class="ci-ui">1 h</span> et <span class="ci-ui">24 h</span> affichent donc la journée en cours.
+Lorsqu'un administrateur a désactivé la collecte, l'onglet l'indique ; vos chiffres précédents restent.
+
 ## Période {#time-range}
 
 <Screenshot

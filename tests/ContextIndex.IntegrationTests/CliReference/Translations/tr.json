@@ -741,5 +741,21 @@
   "The administrator's e-mail (only when the server is not linked).": "Yöneticinin e-postası (yalnızca sunucu bağlı değilken).",
   "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.": "Bağlı hesabın lisanslarını getirir, yeni ve yenilenmiş olanları kurar ve koltuklarını çevrimiçi etkinleştirir.",
   "The seats of the installed cloud licence of a plugin (free, taken, this installation) for the seat chooser.": "Koltuk seçici için bir eklentinin kurulu bulut lisansının koltukları (boş, kullanımda, bu kurulum).",
-  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Seçilen koltuğu 'contextindex plugins seat-activate-online <plugin-id> --seat <n>' ile etkinleştirin. Her cihaz yılda iki kez ücretsiz taşınabilir."
+  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Seçilen koltuğu 'contextindex plugins seat-activate-online <plugin-id> --seat <n>' ile etkinleştirin. Her cihaz yılda iki kez ücretsiz taşınabilir.",
+  "The token analytics of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.": "Bir dönemin token analizi: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.",
+  "7d, 30d (default), 90d, 365d or all (since the oldest day with data).": "7d, 30d (varsayılan), 90d, 365d veya all (verisi olan en eski günden bu yana).",
+  "First UTC day (yyyy-MM-dd, inclusive), together with --to.": "İlk UTC günü (yyyy-MM-dd, dahil), --to ile birlikte.",
+  "Last UTC day (yyyy-MM-dd, inclusive), together with --from.": "Son UTC günü (yyyy-MM-dd, dahil), --from ile birlikte.",
+  "Only the calls about this project.": "Yalnızca bu projeyle ilgili çağrılar.",
+  "Only the calls of this user.": "Yalnızca bu kullanıcının çağrıları.",
+  "Only this kind of client: api-key, oauth, mcp-client, ui, chat, session, local or anonymous.": "Yalnızca bu türdeki istemciler: api-key, oauth, mcp-client, ui, chat, session, local veya anonymous.",
+  "Only this client: the API key id, the OAuth client id or the MCP client name.": "Yalnızca bu istemci: API anahtarı kimliği, OAuth istemci kimliği veya MCP istemci adı.",
+  "Only this channel: ui, api, mcp or chat.": "Yalnızca bu kanal: ui, api, mcp veya chat.",
+  "Export the raw records or the daily totals of a period as CSV or JSON (audited).": "Bir dönemin ham kayıtlarını veya günlük toplamlarını CSV ya da JSON olarak dışa aktarın (denetlenir).",
+  "records (default: one row per call) or daily (the daily totals).": "records (varsayılan: çağrı başına bir satır) veya daily (günlük toplamlar).",
+  "Delete the raw records and the daily totals of a period (--from and --to), or everything (--all).": "Bir dönemin ham kayıtlarını ve günlük toplamlarını (--from ve --to) veya her şeyi (--all) silin.",
+  "First UTC day to delete (yyyy-MM-dd, inclusive).": "Silinecek ilk UTC günü (yyyy-MM-dd, dahil).",
+  "Last UTC day to delete (yyyy-MM-dd, inclusive).": "Silinecek son UTC günü (yyyy-MM-dd, dahil).",
+  "Delete everything that was collected.": "Toplanan her şeyi silin.",
+  "Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved (the My usage page).": "Bir dönemdeki kendi token kullanımınız: çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar (Kullanımım sayfası)."
 }

@@ -741,5 +741,21 @@
   "The administrator's e-mail (only when the server is not linked).": "L'e-mail dell'amministratore (solo se il server non è collegato).",
   "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.": "Recupera le licenze dell'account collegato, installa quelle nuove e rinnovate e attivane online le postazioni.",
   "The seats of the installed cloud licence of a plugin (free, taken, this installation) for the seat chooser.": "Le postazioni della licenza cloud installata di un plugin (libere, occupate, questa installazione) per il selettore di postazione.",
-  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Attiva una postazione scelta con 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Ogni dispositivo può essere spostato gratuitamente due volte all'anno."
+  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Attiva una postazione scelta con 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Ogni dispositivo può essere spostato gratuitamente due volte all'anno.",
+  "The token analytics of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved, per day and channel.": "L'analisi dei token di un periodo: chiamate, token restituiti, token stimati senza l'indice e token risparmiati, per giorno e canale.",
+  "7d, 30d (default), 90d, 365d or all (since the oldest day with data).": "7d, 30d (predefinito), 90d, 365d o all (dal giorno più vecchio con dati).",
+  "First UTC day (yyyy-MM-dd, inclusive), together with --to.": "Primo giorno UTC (yyyy-MM-dd, incluso), insieme a --to.",
+  "Last UTC day (yyyy-MM-dd, inclusive), together with --from.": "Ultimo giorno UTC (yyyy-MM-dd, incluso), insieme a --from.",
+  "Only the calls about this project.": "Solo le chiamate relative a questo progetto.",
+  "Only the calls of this user.": "Solo le chiamate di questo utente.",
+  "Only this kind of client: api-key, oauth, mcp-client, ui, chat, session, local or anonymous.": "Solo questo tipo di client: api-key, oauth, mcp-client, ui, chat, session, local o anonymous.",
+  "Only this client: the API key id, the OAuth client id or the MCP client name.": "Solo questo client: l'id della chiave API, l'id del client OAuth o il nome del client MCP.",
+  "Only this channel: ui, api, mcp or chat.": "Solo questo canale: ui, api, mcp o chat.",
+  "Export the raw records or the daily totals of a period as CSV or JSON (audited).": "Esporta i record grezzi o i totali giornalieri di un periodo in CSV o JSON (registrato nell'audit).",
+  "records (default: one row per call) or daily (the daily totals).": "records (predefinito: una riga per chiamata) o daily (i totali giornalieri).",
+  "Delete the raw records and the daily totals of a period (--from and --to), or everything (--all).": "Elimina i record grezzi e i totali giornalieri di un periodo (--from e --to), oppure tutto (--all).",
+  "First UTC day to delete (yyyy-MM-dd, inclusive).": "Primo giorno UTC da eliminare (yyyy-MM-dd, incluso).",
+  "Last UTC day to delete (yyyy-MM-dd, inclusive).": "Ultimo giorno UTC da eliminare (yyyy-MM-dd, incluso).",
+  "Delete everything that was collected.": "Elimina tutto ciò che è stato raccolto.",
+  "Your own token usage of a period: calls, tokens returned, the estimated tokens without the index and the tokens saved (the My usage page).": "Il tuo utilizzo dei token in un periodo: chiamate, token restituiti, token stimati senza l'indice e token risparmiati (la pagina Il mio utilizzo)."
 }

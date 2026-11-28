@@ -1,0 +1,201 @@
+---
+title: Análise de tokens
+description: Quanto contexto o índice devolveu aos clientes de IA e quantos tokens estes teriam lido sem ele, por dia e canal, recolhido apenas como contagens, com exportação, eliminação e exatamente o que é guardado.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+A **Análise de tokens** mostra quanto contexto o ContextIndex devolveu aos clientes de IA e quantos tokens esses clientes teriam lido
+sem o índice. Cada pesquisa, chamada de ferramenta MCP, resposta do Chat de IA e chamada à API HTTP que devolve contexto é registada uma
+vez, **apenas com contagens**: nenhuma consulta, pergunta, resposta, passagem, nome de ficheiro ou caminho é guardado.
+
+Abra a página na barra lateral em **Monitorização → Análise de tokens** (endereço `/monitoring/tokens`). Apenas os administradores a
+veem, e veem toda a instalação. Cada utilizador vê o mesmo resumo das suas próprias chamadas em
+[A minha utilização](./my-usage#the-tokens-tab).
+
+A recolha faz parte do núcleo gratuito e está **ativada por predefinição**, pelo que o histórico começa com a instalação.
+
+## A página {#the-page}
+
+<Screenshot
+  name="token-analytics/page"
+  pending
+  alt="Análise de tokens: o cabeçalho com exportar e eliminar, os filtros, o período, os indicadores principais e os tokens por dia"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'period'},
+    {n: 4, region: 'totals'},
+    {n: 5, region: 'chart'},
+  ]}
+/>
+
+1. O cabeçalho: <span class="ci-ui" data-key="LogsExport">Exportar</span>, <span class="ci-ui" data-key="Delete">Eliminar</span> e <span class="ci-ui" data-key="Refresh">Atualizar</span>. A
+   página não se atualiza sozinha.
+2. Os filtros:
+
+   | Filtro | Valores | Efeito |
+   |---|---|---|
+   | <span class="ci-ui" data-key="TimeRange">Intervalo de tempo</span> | <span class="ci-ui" data-key="Range7d">7 dias</span>, <span class="ci-ui" data-key="Range30d">30 dias</span>, <span class="ci-ui" data-key="Range90d">90 dias</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 ano</span> ou <span class="ci-ui" data-key="RangeCustom">Personalizado</span> | 30 dias por predefinição. Os indicadores contam dias UTC completos. |
+   | <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="AuditAllChannels">Todos os canais</span>, <span class="ci-ui" data-key="LogsChannel_ui">Interface web</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> ou <span class="ci-ui" data-key="MyUsageChat">Chat de IA</span> | Apenas as chamadas deste canal. |
+   | <span class="ci-ui" data-key="Client">Cliente</span> | <span class="ci-ui" data-key="TokenAnalyticsAllClients">Todos os clientes</span> ou um tipo de cliente | <span class="ci-ui" data-key="ApiKey">Chave de API</span>, <span class="ci-ui" data-key="GroupBy_client">Cliente OAuth</span>, <span class="ci-ui" data-key="TokenClientMcp">Cliente MCP (local)</span> (o servidor stdio local), <span class="ci-ui" data-key="LogsChannel_ui">Interface web</span>, <span class="ci-ui" data-key="MyUsageChat">Chat de IA</span>, <span class="ci-ui" data-key="TokenClientSession">Sessão do navegador (API)</span>, <span class="ci-ui" data-key="TokenClientLocal">CLI (local)</span> ou <span class="ci-ui" data-key="TokenClientAnonymous">Sem sessão iniciada</span>. |
+   | <span class="ci-ui" data-key="GroupBy_user">Utilizador</span> | <span class="ci-ui" data-key="AllUsers">Todos os utilizadores</span> ou um utilizador | Apenas as chamadas deste utilizador. |
+   | <span class="ci-ui" data-key="GroupBy_project">Projeto</span> | <span class="ci-ui" data-key="AllProjects">Todos os projetos</span> ou um projeto | Apenas as chamadas sobre este único projeto (uma pesquisa em vários projetos não tem projeto). |
+
+   Cada alteração é aplicada de imediato.
+3. O período: o primeiro e o último dia, desde quando existem dados e durante quanto tempo os registos em bruto são guardados.
+4. Os [indicadores principais](#the-figures).
+5. <span class="ci-ui" data-key="TokenAnalyticsPerDay">Tokens por dia</span>: os tokens devolvidos, a estimativa sem o índice e os tokens poupados, um ponto por dia.
+   Por baixo, <span class="ci-ui" data-key="TokenAnalyticsByChannel">Por canal</span>: os mesmos indicadores por canal.
+
+Quando a recolha está desativada, a página indica <span class="ci-ui" data-key="TokenAnalyticsOffTitle">A recolha está desativada</span> com uma ligação para as
+definições; os dados recolhidos antes ficam guardados até os eliminar.
+
+## Os indicadores {#the-figures}
+
+<Screenshot
+  name="token-analytics/totals"
+  pending
+  alt="Os indicadores principais: chamadas, tokens devolvidos, a estimativa sem o índice e os tokens poupados"
+  marks={[
+    {n: 1, region: 'calls'},
+    {n: 2, region: 'returned'},
+    {n: 3, region: 'naive'},
+    {n: 4, region: 'saved'},
+  ]}
+/>
+
+| # | Indicador | Mostra |
+|---|---|---|
+| 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Chamadas</span> | Pesquisas, chamadas de ferramentas MCP, respostas do chat e leituras da API que devolveram contexto, com o número de resultados. |
+| 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens devolvidos</span> | Os tokens do contexto que o índice devolveu: as passagens de uma pesquisa, o texto do resultado de uma ferramenta MCP, a resposta de uma leitura da API, o prompt de uma resposta do chat. Por baixo: quantas das chamadas são estimadas. |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Sem o índice (estimativa)</span> | Os tokens que um cliente teria lido em vez disso: os ficheiros completos dos resultados ([como é estimado](#how-tokens-are-counted)). |
+| 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens poupados (estimativa)</span> | A estimativa sem o índice menos os tokens devolvidos, nas chamadas que têm uma estimativa, e a percentagem da estimativa. |
+
+<Screenshot name="token-analytics/by-channel" pending alt="Por canal: chamadas, tokens devolvidos, a estimativa sem o índice e os tokens poupados por canal" />
+
+Apenas as pesquisas têm uma estimativa sem o índice: para uma ferramenta de grafos MCP, uma resposta do chat ou uma leitura da API não
+existe um «ficheiro que um cliente teria lido em vez disso» que faça sentido, pelo que essas chamadas contam apenas para
+<span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens devolvidos</span> e mostram «–» nas outras colunas de <span class="ci-ui" data-key="TokenAnalyticsByChannel">Por canal</span>.
+
+## Como os tokens são contados {#how-tokens-are-counted}
+
+Tudo é contado no seu servidor; nada é enviado para lado nenhum.
+
+- **Os tokens devolvidos** são contados como **caracteres / 4** e marcados como estimativa (`chars4`): nenhum tokenizador do modelo do
+  seu cliente de IA (por exemplo, Claude ou GPT) está disponível offline. **As respostas do chat** usam a contagem de tokens que o modelo
+  de chat indicou para o seu prompt (`model`), uma contagem real. Cada registo guarda o método utilizado.
+- **A estimativa sem o índice** (método `whole-files`, versão 1) soma o tamanho de cada documento distinto de onde provêm as passagens
+  devolvidas, uma vez, em bytes / 4. É conservadora: um cliente sem o índice teria pelo menos aberto esses ficheiros; os ficheiros que
+  teria aberto enquanto os procurava não são contados. Cada registo guarda o método e a respetiva versão, para que um método posterior e
+  melhor não se misture com indicadores mais antigos.
+
+## Exportar {#export}
+
+<span class="ci-ui" data-key="LogsExport">Exportar</span> transfere o período e os filtros da página:
+
+| Entrada | Ficheiro |
+|---|---|
+| <span class="ci-ui" data-key="TokenAnalyticsExportRecordsCsv">Registos em bruto (CSV)</span>, <span class="ci-ui" data-key="TokenAnalyticsExportRecordsJson">Registos em bruto (JSON)</span> | Uma linha por chamada (no máximo 100 000 linhas), com cada campo indicado em [O que é guardado](#what-is-stored). |
+| <span class="ci-ui" data-key="TokenAnalyticsExportDailyCsv">Totais diários (CSV)</span>, <span class="ci-ui" data-key="TokenAnalyticsExportDailyJson">Totais diários (JSON)</span> | Uma linha por dia e combinação de canal, operação, projeto, utilizador, cliente e método de contagem. |
+
+Cada exportação é registada na auditoria (`token-analytics.exported`) com o formato, o tipo, o período, os filtros e o número de linhas.
+Num ficheiro CSV, um valor que começa por `=`, `+`, `-` ou `@` é precedido de `'`, para que uma folha de cálculo não o execute como
+fórmula.
+
+## Eliminar {#delete}
+
+<Screenshot
+  name="token-analytics/delete"
+  pending
+  alt="Eliminar a análise de tokens: o período, a opção de eliminar tudo e o botão Eliminar"
+  marks={[
+    {n: 1, region: 'all'},
+    {n: 2, region: 'delete'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="Delete">Eliminar</span> abre <span class="ci-ui" data-key="TokenAnalyticsDeleteTitle">Eliminar a análise de tokens</span>: elimina os registos em bruto e os
+totais diários do período selecionado ou, com <span class="ci-ui" data-key="TokenAnalyticsDeleteAll">Eliminar tudo, não apenas o período selecionado</span> (1), tudo o
+que foi recolhido desde a instalação, quando prime <span class="ci-ui" data-key="Delete">Eliminar</span> (2). Esta ação não pode ser anulada. A
+eliminação é registada na auditoria (`token-analytics.deleted`) com o período e o número de registos e totais diários removidos.
+
+## Recolha {#collection}
+
+<Screenshot
+  name="token-analytics/collection"
+  pending
+  alt="Recolha: chamadas registadas, registos escritos, registos descartados, custo por chamada e tempo por lote"
+/>
+
+<span class="ci-ui" data-key="Collection">Recolha</span> mostra a sobrecarga medida desde o arranque do servidor: <span class="ci-ui" data-key="TokenAnalyticsRecorded">Chamadas registadas</span>,
+<span class="ci-ui" data-key="TokenAnalyticsWritten">Registos escritos</span> (em quantos lotes e quantos aguardam), <span class="ci-ui" data-key="TokenAnalyticsDropped">Registos descartados</span>,
+<span class="ci-ui" data-key="TokenAnalyticsPerCall">Custo por chamada</span> (o tempo médio que uma chamada gasta a registar as suas contagens, alguns microssegundos) e
+<span class="ci-ui" data-key="TokenAnalyticsPerBatch">Tempo por lote</span> (uma escrita na base de dados, fora do processamento do pedido).
+
+Uma chamada nunca espera pela base de dados: o seu registo entra numa fila em memória e um processo de escrita em segundo plano guarda a
+fila cerca de uma vez por segundo, em lotes de até 500 registos. Quando a fila contém 20 000 registos (a base de dados está inacessível
+durante muito tempo), as chamadas seguintes não são registadas até a fila recuperar o atraso; são contadas como descartadas.
+
+## O que é guardado {#what-is-stored}
+
+<Screenshot name="token-analytics/stored" pending alt="O que é guardado: os campos de um registo e o que nunca é guardado" />
+
+A página indica-o em <span class="ci-ui" data-key="TokenAnalyticsStoredTitle">O que é guardado</span>. Cada registo (tabela `ci_token_usage`) contém exatamente estes
+campos:
+
+| Campo | Conteúdo |
+|---|---|
+| Hora, dia | A hora da chamada e o respetivo dia UTC. |
+| Canal | `ui`, `api`, `mcp` ou `chat`. |
+| Operação | O modo de pesquisa (`search-hybrid`), o nome da ferramenta MCP (`get_document`; `plugin-tool` para ferramentas de plugins), o modelo de rota da API (`GET /api/v1/projects/{projectId}/documents`) ou `answer`. Nunca os valores do pedido. |
+| Projeto | O id do projeto, quando a chamada dizia respeito a um único projeto. |
+| Utilizador | O id do utilizador local; nenhum para chamadas anónimas. |
+| Tipo, id e nome do cliente | `api-key` com o id da chave de API, `oauth` com o id do cliente OAuth, `mcp-client` com o nome do cliente MCP, ou `ui`, `chat`, `session`, `local`, `anonymous`. O nome do cliente é o que o cliente MCP diz de si próprio (ASCII imprimível, no máximo 64 caracteres). |
+| Tokens devolvidos, método de contagem | Consulte [Como os tokens são contados](#how-tokens-are-counted). |
+| Tokens sem o índice, método, versão | A estimativa, ou nenhuma. |
+| Resultados, duração | O número de resultados (passagens, evidências) e a duração da chamada em milissegundos. |
+
+**Nunca é guardado:** uma consulta, uma pergunta, uma resposta, uma passagem, um nome de ficheiro, um caminho, parâmetros do pedido,
+endereços IP ou segredos.
+
+Os totais diários (tabela `ci_token_usage_daily`) contêm os mesmos campos sem a hora, somados por dia.
+
+## Retenção e o interruptor {#retention}
+
+Nas [definições](../administration/settings#privacy-and-retention), em <span class="ci-ui" data-key="PrivacyRetention">Privacidade e retenção</span>:
+
+| Definição | Predefinição | Intervalo | Efeito |
+|---|---|---|---|
+| <span class="ci-ui" data-key="TokenAnalyticsEnabled">Recolher a análise de tokens</span> | ativado | ativado / desativado | Desativado: não são registadas chamadas novas, de imediato; os dados recolhidos antes ficam guardados até os eliminar. |
+| <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">Registos em bruto da análise de tokens (dias)</span> | 90 | 7–3650 | Os registos em bruto mais antigos do que este período são eliminados. Os respetivos totais diários ficam guardados até um administrador os eliminar, pelo que o histórico desde a instalação ocupa pouco espaço. |
+
+Ambas as alterações são registadas na auditoria (`settings.updated`). A manutenção consolida os dias concluídos e aplica a retenção a
+cada seis horas; um registo em bruto nunca é eliminado antes de o seu dia ser consolidado.
+
+## API HTTP, CLI e MCP {#http-api-cli-and-mcp}
+
+| | API HTTP | CLI |
+|---|---|---|
+| Resumo (administradores) | `GET /api/v1/admin/token-analytics/summary` | `contextindex token-analytics summary` |
+| Exportação (administradores, auditada) | `GET /api/v1/admin/token-analytics/export?kind=records&format=csv` | `contextindex token-analytics export --kind daily --format json` |
+| Eliminação (administradores, auditada) | `DELETE /api/v1/admin/token-analytics?from=2026-11-01&to=2026-11-30` | `contextindex token-analytics delete --from 2026-11-01 --to 2026-11-30` (ou `--all`) |
+| A sua própria utilização | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
+
+Os períodos são `range` (`7d`, `30d`, `90d`, `365d` ou `all`) ou `from` e `to` (dias UTC, ambos incluídos); os filtros são
+`projectId`, `userId`, `clientKind`, `clientId` e `channel`. Consulte a [referência da API HTTP](../http-api/reference/administration)
+e a [referência da CLI](../cli/reference).
+
+Os clientes de IA podem pedir o mesmo resumo à ferramenta MCP só de leitura `get_token_usage_summary`: a sua própria utilização ou, para
+os administradores, toda a instalação.
+
+## Páginas relacionadas {#related-pages}
+
+- [A minha utilização](./my-usage): a sua própria utilização de tokens.
+- [Análise de MCP](./mcp-analytics): cada chamada de ferramenta MCP com a respetiva latência e erros.
+- [Análise do chat de IA](./chat-analytics): os tokens, a velocidade e as avaliações do chat.
+- [Definições](../administration/settings#privacy-and-retention): o interruptor e a retenção.

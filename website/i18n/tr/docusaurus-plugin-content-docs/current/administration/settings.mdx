@@ -230,6 +230,27 @@ Silme işlemleri, sunucu başladıktan beş dakika sonra ve ardından günde bir
 projenin kullanmadığı embedding modellerinin vektörlerini de kaldırır. Kaynak ve istek geçmişinin, bildirimlerin ve dizinleme çalışmalarının
 saklama süresi [İzleme ayarları](./monitoring) altında; sohbet konuşmalarının saklama süresi ise Yapay zekâ sohbeti ayarlarında belirlenir.
 
+### Token analizi {#token-analytics}
+
+<Screenshot
+  name="settings/token-analytics"
+  pending
+  alt="Ayarlarda token analizi: açma/kapama düğmesi, ham kayıtların saklama süresi ve sayfaya giden düğme"
+  marks={[
+    {n: 1, region: 'switch'},
+    {n: 2, region: 'retention'},
+    {n: 3, region: 'open'},
+  ]}
+/>
+
+| # | Ayar | Varsayılan | Aralık | Etki |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Token analizi topla</span> | açık | açık / kapalı | Bağlam döndüren her arama, MCP araç çağrısı, sohbet yanıtı ve API okumasının sayılarını kaydeder: döndürülen token'lar, dizin olmadan tahmin, sonuçlar, süre, proje, kullanıcı ve istemci; asla sorgu, metin parçası veya dosya adı kaydetmez ([neler saklanır](../user-guide/token-analytics#what-is-stored)). Kapalı konum yeni kayıtları hemen durdurur; daha önce toplanan veriler siz silene kadar kalır. |
+| 2 | <span class="ci-ui">Token analizi ham kayıtları (gün)</span> | 90 | 7–3650 | Bundan eski ham token analizi kayıtları silinir; günlük toplamları bir yönetici silene kadar kalır. |
+
+<span class="ci-ui">Token analizini aç</span> (3), [Token analizi](../user-guide/token-analytics) sayfasını açar. Her iki değişiklik de
+denetlenir (`settings.updated`).
+
 ## Mesajlar {#messages}
 
 | Mesaj | Alan | Çözüm |

@@ -1,0 +1,205 @@
+---
+title: Αναλυτικά στοιχεία tokens
+description: Πόσο περιεχόμενο επέστρεψε το ευρετήριο στους πελάτες AI και πόσα tokens θα είχαν διαβάσει χωρίς αυτό, ανά ημέρα και κανάλι, με συλλογή μόνο αριθμών, με εξαγωγή, διαγραφή και ακριβώς τι αποθηκεύεται.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Τα **Αναλυτικά στοιχεία tokens** δείχνουν πόσο περιεχόμενο επέστρεψε το ContextIndex στους πελάτες AI και πόσα tokens θα είχαν διαβάσει
+αυτοί οι πελάτες χωρίς το ευρετήριο. Κάθε αναζήτηση, κλήση εργαλείου MCP, απάντηση της συνομιλίας AI και κλήση του HTTP API που
+επιστρέφει περιεχόμενο καταγράφεται μία φορά, **μόνο με αριθμούς**: δεν αποθηκεύεται κανένα ερώτημα, ερώτηση, απάντηση, απόσπασμα,
+όνομα αρχείου ή διαδρομή.
+
+Ανοίξτε τη σελίδα από την πλαϊνή στήλη, στην ενότητα **Παρακολούθηση → Αναλυτικά στοιχεία tokens** (διεύθυνση `/monitoring/tokens`).
+Μόνο οι διαχειριστές τη βλέπουν· βλέπουν ολόκληρη την εγκατάσταση. Κάθε χρήστης βλέπει την ίδια σύνοψη για τις δικές του κλήσεις στη
+σελίδα [Η χρήση μου](./my-usage#the-tokens-tab).
+
+Η συλλογή είναι μέρος του δωρεάν πυρήνα και είναι **ενεργή από προεπιλογή**, ώστε το ιστορικό να ξεκινά με την εγκατάσταση.
+
+## Η σελίδα {#the-page}
+
+<Screenshot
+  name="token-analytics/page"
+  pending
+  alt="Αναλυτικά στοιχεία tokens: η κεφαλίδα με εξαγωγή και διαγραφή, τα φίλτρα, η περίοδος, οι βασικοί αριθμοί και τα tokens ανά ημέρα"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'period'},
+    {n: 4, region: 'totals'},
+    {n: 5, region: 'chart'},
+  ]}
+/>
+
+1. Η κεφαλίδα: <span class="ci-ui" data-key="LogsExport">Εξαγωγή</span>, <span class="ci-ui" data-key="Delete">Διαγραφή</span> και <span class="ci-ui" data-key="Refresh">Ανανέωση</span>. Η
+   σελίδα δεν ανανεώνεται μόνη της.
+2. Τα φίλτρα:
+
+   | Φίλτρο | Τιμές | Αποτέλεσμα |
+   |---|---|---|
+   | <span class="ci-ui" data-key="TimeRange">Χρονικό εύρος</span> | <span class="ci-ui" data-key="Range7d">7 ημέρες</span>, <span class="ci-ui" data-key="Range30d">30 ημέρες</span>, <span class="ci-ui" data-key="Range90d">90 ημέρες</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 έτος</span> ή <span class="ci-ui" data-key="RangeCustom">Προσαρμοσμένο</span> | Από προεπιλογή 30 ημέρες. Οι αριθμοί μετρούν ολόκληρες ημέρες UTC. |
+   | <span class="ci-ui" data-key="Channel">Κανάλι</span> | <span class="ci-ui" data-key="AuditAllChannels">Όλα τα κανάλια</span>, <span class="ci-ui" data-key="LogsChannel_ui">Διεπαφή web</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> ή <span class="ci-ui" data-key="MyUsageChat">Συνομιλία AI</span> | Μόνο οι κλήσεις αυτού του καναλιού. |
+   | <span class="ci-ui" data-key="Client">Πελάτης</span> | <span class="ci-ui" data-key="TokenAnalyticsAllClients">Όλοι οι πελάτες</span> ή ένα είδος πελάτη | <span class="ci-ui" data-key="ApiKey">Κλειδί API</span>, <span class="ci-ui" data-key="GroupBy_client">Πελάτης OAuth</span>, <span class="ci-ui" data-key="TokenClientMcp">Πελάτης MCP (τοπικός)</span> (ο τοπικός διακομιστής stdio), <span class="ci-ui" data-key="LogsChannel_ui">Διεπαφή web</span>, <span class="ci-ui" data-key="MyUsageChat">Συνομιλία AI</span>, <span class="ci-ui" data-key="TokenClientSession">Συνεδρία προγράμματος περιήγησης (API)</span>, <span class="ci-ui" data-key="TokenClientLocal">CLI (τοπικά)</span> ή <span class="ci-ui" data-key="TokenClientAnonymous">Χωρίς σύνδεση</span>. |
+   | <span class="ci-ui" data-key="GroupBy_user">Χρήστης</span> | <span class="ci-ui" data-key="AllUsers">Όλοι οι χρήστες</span> ή ένας χρήστης | Μόνο οι κλήσεις αυτού του χρήστη. |
+   | <span class="ci-ui" data-key="GroupBy_project">Έργο</span> | <span class="ci-ui" data-key="AllProjects">Όλα τα έργα</span> ή ένα έργο | Μόνο οι κλήσεις για αυτό το ένα έργο (μια αναζήτηση σε πολλά έργα δεν έχει έργο). |
+
+   Κάθε αλλαγή εφαρμόζεται αμέσως.
+3. Η περίοδος: η πρώτη και η τελευταία ημέρα, από πότε υπάρχουν δεδομένα και για πόσο διατηρούνται οι μεμονωμένες εγγραφές.
+4. Οι [βασικοί αριθμοί](#the-figures).
+5. <span class="ci-ui" data-key="TokenAnalyticsPerDay">Tokens ανά ημέρα</span>: τα tokens που επιστράφηκαν, η εκτίμηση χωρίς το ευρετήριο και τα tokens που
+   εξοικονομήθηκαν, ένα σημείο ανά ημέρα. Από κάτω το <span class="ci-ui" data-key="TokenAnalyticsByChannel">Ανά κανάλι</span>: οι ίδιοι αριθμοί ανά κανάλι.
+
+Όταν η συλλογή είναι απενεργοποιημένη, η σελίδα εμφανίζει το <span class="ci-ui" data-key="TokenAnalyticsOffTitle">Η συλλογή είναι απενεργοποιημένη</span> με σύνδεσμο
+προς τις ρυθμίσεις· τα δεδομένα που συλλέχθηκαν πριν παραμένουν μέχρι να τα διαγράψετε.
+
+## Οι αριθμοί {#the-figures}
+
+<Screenshot
+  name="token-analytics/totals"
+  pending
+  alt="Οι βασικοί αριθμοί: κλήσεις, tokens που επιστράφηκαν, η εκτίμηση χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν"
+  marks={[
+    {n: 1, region: 'calls'},
+    {n: 2, region: 'returned'},
+    {n: 3, region: 'naive'},
+    {n: 4, region: 'saved'},
+  ]}
+/>
+
+| # | Αριθμός | Δείχνει |
+|---|---|---|
+| 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Κλήσεις</span> | Αναζητήσεις, κλήσεις εργαλείων MCP, απαντήσεις συνομιλίας και αναγνώσεις API που επέστρεψαν περιεχόμενο, με τον αριθμό των αποτελεσμάτων. |
+| 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens που επιστράφηκαν</span> | Τα tokens του περιεχομένου που επέστρεψε το ευρετήριο: τα αποσπάσματα μιας αναζήτησης, το κείμενο ενός αποτελέσματος εργαλείου MCP, η απόκριση μιας ανάγνωσης API, η προτροπή μιας απάντησης συνομιλίας. Από κάτω: πόσες από τις κλήσεις είναι εκτιμήσεις. |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Χωρίς το ευρετήριο (εκτίμηση)</span> | Τα tokens που θα είχε διαβάσει ένας πελάτης στη θέση τους: τα πλήρη αρχεία των αποτελεσμάτων ([πώς γίνεται η εκτίμηση](#how-tokens-are-counted)). |
+| 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens που εξοικονομήθηκαν (εκτίμηση)</span> | Η εκτίμηση χωρίς το ευρετήριο μείον τα tokens που επιστράφηκαν, στις κλήσεις που έχουν εκτίμηση, και το ποσοστό της εκτίμησης. |
+
+<Screenshot name="token-analytics/by-channel" pending alt="Ανά κανάλι: κλήσεις, tokens που επιστράφηκαν, η εκτίμηση χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν ανά κανάλι" />
+
+Μόνο οι αναζητήσεις έχουν εκτίμηση χωρίς το ευρετήριο: για ένα εργαλείο γραφήματος MCP, μια απάντηση συνομιλίας ή μια ανάγνωση API δεν
+υπάρχει λογικό «αρχείο που θα είχε διαβάσει ένας πελάτης στη θέση της», γι' αυτό οι κλήσεις αυτές μετρούν μόνο για τα
+<span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens που επιστράφηκαν</span> και δείχνουν «–» στις άλλες στήλες του <span class="ci-ui" data-key="TokenAnalyticsByChannel">Ανά κανάλι</span>.
+
+## Πώς μετρώνται τα tokens {#how-tokens-are-counted}
+
+Όλα μετρώνται στον διακομιστή σας· τίποτα δεν αποστέλλεται πουθενά.
+
+- Τα **tokens που επιστράφηκαν** μετρώνται ως **χαρακτήρες / 4** και επισημαίνονται ως εκτίμηση (`chars4`): κανένας tokenizer του
+  μοντέλου του πελάτη AI σας (για παράδειγμα Claude ή GPT) δεν είναι διαθέσιμος εκτός σύνδεσης. Οι **απαντήσεις συνομιλίας**
+  χρησιμοποιούν τον αριθμό tokens που ανέφερε το μοντέλο συνομιλίας για την προτροπή του (`model`), μια πραγματική μέτρηση. Κάθε
+  εγγραφή αποθηκεύει ποια μέθοδος χρησιμοποιήθηκε.
+- Η **εκτίμηση χωρίς το ευρετήριο** (μέθοδος `whole-files`, έκδοση 1) αθροίζει το μέγεθος κάθε διαφορετικού εγγράφου από το οποίο
+  προέρχονται τα αποσπάσματα που επιστράφηκαν, μία φορά, σε bytes / 4. Είναι συντηρητική: ένας πελάτης χωρίς το ευρετήριο θα είχε
+  ανοίξει τουλάχιστον αυτά τα αρχεία· τα αρχεία που θα είχε ανοίξει ενώ τα αναζητούσε δεν μετρώνται. Κάθε εγγραφή αποθηκεύει τη μέθοδο
+  και την έκδοσή της, ώστε μια μεταγενέστερη, καλύτερη μέθοδος να μην αναμειγνύεται με παλαιότερους αριθμούς.
+
+## Εξαγωγή {#export}
+
+Η <span class="ci-ui" data-key="LogsExport">Εξαγωγή</span> κατεβάζει την περίοδο και τα φίλτρα της σελίδας:
+
+| Καταχώριση | Αρχείο |
+|---|---|
+| <span class="ci-ui" data-key="TokenAnalyticsExportRecordsCsv">Μεμονωμένες εγγραφές (CSV)</span>, <span class="ci-ui" data-key="TokenAnalyticsExportRecordsJson">Μεμονωμένες εγγραφές (JSON)</span> | Μία γραμμή ανά κλήση (το πολύ 100.000 γραμμές), με κάθε πεδίο που παρατίθεται στην ενότητα [Τι αποθηκεύεται](#what-is-stored). |
+| <span class="ci-ui" data-key="TokenAnalyticsExportDailyCsv">Ημερήσια σύνολα (CSV)</span>, <span class="ci-ui" data-key="TokenAnalyticsExportDailyJson">Ημερήσια σύνολα (JSON)</span> | Μία γραμμή ανά ημέρα και συνδυασμό καναλιού, λειτουργίας, έργου, χρήστη, πελάτη και μεθόδου μέτρησης. |
+
+Κάθε εξαγωγή καταγράφεται στο αρχείο ελέγχου (`token-analytics.exported`) με τη μορφή, το είδος, την περίοδο, τα φίλτρα και τον
+αριθμό γραμμών. Σε ένα αρχείο CSV, μια τιμή που αρχίζει με `=`, `+`, `-` ή `@` λαμβάνει μπροστά το `'`, ώστε ένα υπολογιστικό φύλλο
+να μην την εκτελέσει ως τύπο.
+
+## Διαγραφή {#delete}
+
+<Screenshot
+  name="token-analytics/delete"
+  pending
+  alt="Διαγραφή αναλυτικών στοιχείων tokens: η περίοδος, η επιλογή διαγραφής όλων και το κουμπί Διαγραφή"
+  marks={[
+    {n: 1, region: 'all'},
+    {n: 2, region: 'delete'},
+  ]}
+/>
+
+Η <span class="ci-ui" data-key="Delete">Διαγραφή</span> ανοίγει το <span class="ci-ui" data-key="TokenAnalyticsDeleteTitle">Διαγραφή αναλυτικών στοιχείων tokens</span>: διαγράφει τις
+μεμονωμένες εγγραφές και τα ημερήσια σύνολα της επιλεγμένης περιόδου ή, με το <span class="ci-ui" data-key="TokenAnalyticsDeleteAll">Διαγραφή όλων, όχι μόνο της
+επιλεγμένης περιόδου</span> (1), όλα όσα συλλέχθηκαν από την εγκατάσταση, όταν πατήσετε <span class="ci-ui" data-key="Delete">Διαγραφή</span> (2). Δεν
+αναιρείται. Η διαγραφή καταγράφεται στο αρχείο ελέγχου (`token-analytics.deleted`) με την περίοδο και τον αριθμό των εγγραφών και των
+ημερήσιων συνόλων που αφαιρέθηκαν.
+
+## Συλλογή {#collection}
+
+<Screenshot
+  name="token-analytics/collection"
+  pending
+  alt="Συλλογή: καταγεγραμμένες κλήσεις, εγγραφές που γράφτηκαν, εγγραφές που απορρίφθηκαν, κόστος ανά κλήση και χρόνος ανά δέσμη"
+/>
+
+Η <span class="ci-ui" data-key="Collection">Συλλογή</span> δείχνει τη μετρημένη επιβάρυνση από την εκκίνηση του διακομιστή: <span class="ci-ui" data-key="TokenAnalyticsRecorded">Καταγεγραμμένες
+κλήσεις</span>, <span class="ci-ui" data-key="TokenAnalyticsWritten">Εγγραφές που γράφτηκαν</span> (σε πόσες δέσμες και πόσες περιμένουν), <span class="ci-ui" data-key="TokenAnalyticsDropped">Εγγραφές
+που απορρίφθηκαν</span>, <span class="ci-ui" data-key="TokenAnalyticsPerCall">Κόστος ανά κλήση</span> (ο μέσος χρόνος που αφιερώνει μια κλήση στην καταγραφή των αριθμών
+της, λίγα μικροδευτερόλεπτα) και <span class="ci-ui" data-key="TokenAnalyticsPerBatch">Χρόνος ανά δέσμη</span> (μία εγγραφή στη βάση δεδομένων, εκτός της διαδρομής του
+αιτήματος).
+
+Μια κλήση δεν περιμένει ποτέ τη βάση δεδομένων: η εγγραφή της μπαίνει σε μια ουρά στη μνήμη και μια διεργασία παρασκηνίου αποθηκεύει
+την ουρά περίπου μία φορά το δευτερόλεπτο σε δέσμες έως 500 εγγραφών. Όταν η ουρά περιέχει 20.000 εγγραφές (η βάση δεδομένων δεν είναι
+προσβάσιμη για πολύ καιρό), οι επόμενες κλήσεις δεν καταγράφονται μέχρι να καλύψει τη διαφορά· μετρώνται ως απορριφθείσες.
+
+## Τι αποθηκεύεται {#what-is-stored}
+
+<Screenshot name="token-analytics/stored" pending alt="Τι αποθηκεύεται: τα πεδία μιας εγγραφής και τι δεν αποθηκεύεται ποτέ" />
+
+Η σελίδα το παραθέτει στην ενότητα <span class="ci-ui" data-key="TokenAnalyticsStoredTitle">Τι αποθηκεύεται</span>. Κάθε εγγραφή (πίνακας `ci_token_usage`) περιέχει
+ακριβώς αυτά τα πεδία:
+
+| Πεδίο | Περιεχόμενο |
+|---|---|
+| Ώρα, ημέρα | Η ώρα της κλήσης και η ημέρα UTC της. |
+| Κανάλι | `ui`, `api`, `mcp` ή `chat`. |
+| Λειτουργία | Η λειτουργία αναζήτησης (`search-hybrid`), το όνομα του εργαλείου MCP (`get_document`· `plugin-tool` για εργαλεία προσθέτων), το πρότυπο διαδρομής του API (`GET /api/v1/projects/{projectId}/documents`) ή `answer`. Ποτέ οι τιμές του αιτήματος. |
+| Έργο | Το αναγνωριστικό του έργου, όταν η κλήση αφορούσε ένα έργο. |
+| Χρήστης | Το τοπικό αναγνωριστικό του χρήστη· κανένα για ανώνυμες κλήσεις. |
+| Είδος, αναγνωριστικό και όνομα πελάτη | `api-key` με το αναγνωριστικό του κλειδιού API, `oauth` με το αναγνωριστικό του πελάτη OAuth, `mcp-client` με το όνομα του πελάτη MCP, ή `ui`, `chat`, `session`, `local`, `anonymous`. Το όνομα του πελάτη είναι ό,τι δηλώνει ο πελάτης MCP για τον εαυτό του (εκτυπώσιμοι χαρακτήρες ASCII, το πολύ 64). |
+| Tokens που επιστράφηκαν, μέθοδος μέτρησης | Δείτε [Πώς μετρώνται τα tokens](#how-tokens-are-counted). |
+| Tokens χωρίς το ευρετήριο, μέθοδος, έκδοση | Η εκτίμηση ή καμία. |
+| Αποτελέσματα, διάρκεια | Ο αριθμός των αποτελεσμάτων (αποσπάσματα, τεκμήρια) και η διάρκεια της κλήσης σε χιλιοστά του δευτερολέπτου. |
+
+**Δεν αποθηκεύονται ποτέ:** ερώτημα, ερώτηση, απάντηση, απόσπασμα, όνομα αρχείου, διαδρομή, παράμετροι αιτήματος, διευθύνσεις IP ή
+μυστικά.
+
+Τα ημερήσια σύνολα (πίνακας `ci_token_usage_daily`) περιέχουν τα ίδια πεδία χωρίς την ώρα, αθροισμένα ανά ημέρα.
+
+## Διατήρηση και διακόπτης {#retention}
+
+Στις [ρυθμίσεις](../administration/settings#privacy-and-retention), στην ενότητα <span class="ci-ui" data-key="PrivacyRetention">Απόρρητο &amp; διατήρηση</span>:
+
+| Ρύθμιση | Προεπιλογή | Εύρος | Αποτέλεσμα |
+|---|---|---|---|
+| <span class="ci-ui" data-key="TokenAnalyticsEnabled">Συλλογή αναλυτικών στοιχείων tokens</span> | ενεργό | ενεργό / ανενεργό | Ανενεργό: δεν καταγράφονται αμέσως νέες κλήσεις· τα δεδομένα που συλλέχθηκαν πριν παραμένουν μέχρι να τα διαγράψετε. |
+| <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">Μεμονωμένες εγγραφές αναλυτικών στοιχείων tokens (ημέρες)</span> | 90 | 7–3650 | Οι παλαιότερες μεμονωμένες εγγραφές διαγράφονται. Τα ημερήσια σύνολά τους παραμένουν μέχρι να τα διαγράψει ένας διαχειριστής, ώστε το ιστορικό από την εγκατάσταση να παραμένει μικρό. |
+
+Και οι δύο αλλαγές καταγράφονται στο αρχείο ελέγχου (`settings.updated`). Η συντήρηση συγκεντρώνει τις ολοκληρωμένες ημέρες και
+εφαρμόζει τη διατήρηση κάθε έξι ώρες· μια μεμονωμένη εγγραφή δεν διαγράφεται ποτέ πριν συγκεντρωθεί η ημέρα της.
+
+## HTTP API, CLI και MCP {#http-api-cli-and-mcp}
+
+| | HTTP API | CLI |
+|---|---|---|
+| Σύνοψη (διαχειριστές) | `GET /api/v1/admin/token-analytics/summary` | `contextindex token-analytics summary` |
+| Εξαγωγή (διαχειριστές, με καταγραφή ελέγχου) | `GET /api/v1/admin/token-analytics/export?kind=records&format=csv` | `contextindex token-analytics export --kind daily --format json` |
+| Διαγραφή (διαχειριστές, με καταγραφή ελέγχου) | `DELETE /api/v1/admin/token-analytics?from=2026-11-01&to=2026-11-30` | `contextindex token-analytics delete --from 2026-11-01 --to 2026-11-30` (ή `--all`) |
+| Η δική σας χρήση | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
+
+Οι περίοδοι είναι `range` (`7d`, `30d`, `90d`, `365d` ή `all`) ή `from` και `to` (ημέρες UTC, και οι δύο συμπεριλαμβάνονται)· τα
+φίλτρα είναι `projectId`, `userId`, `clientKind`, `clientId` και `channel`. Δείτε την [αναφορά του HTTP API](../http-api/reference/administration)
+και την [αναφορά του CLI](../cli/reference).
+
+Οι πελάτες AI μπορούν να ζητήσουν την ίδια σύνοψη από το εργαλείο MCP μόνο για ανάγνωση `get_token_usage_summary`: τη δική τους χρήση
+ή, για διαχειριστές, ολόκληρη την εγκατάσταση.
+
+## Σχετικές σελίδες {#related-pages}
+
+- [Η χρήση μου](./my-usage): η δική σας χρήση tokens.
+- [Αναλυτικά στοιχεία MCP](./mcp-analytics): κάθε κλήση εργαλείου MCP με τον χρόνο απόκρισης και τα σφάλματά της.
+- [Αναλυτικά συνομιλίας AI](./chat-analytics): τα tokens, η ταχύτητα και οι αξιολογήσεις της συνομιλίας.
+- [Ρυθμίσεις](../administration/settings#privacy-and-retention): ο διακόπτης και η διατήρηση.

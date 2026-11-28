@@ -10,8 +10,48 @@ toc_max_heading_level: 2
 
 | نقطة النهاية | الملخص | الوصول |
 |---|---|---|
+| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | استخدامك أنت للوحدات النصية في فترة ما: الاستدعاءات، والوحدات النصية المُعادة، والوحدات النصية المقدّرة دون الفهرس، والوحدات النصية الموفَّرة، لكل يوم وقناة. | قراءة |
 | [`PUT /api/v1/account/language`](#put-account-language) | ضبط لغة الواجهة ولغة الإشعارات للمستخدم المستدعي (يُسجَّل في سجل التدقيق). يحتفظ المتصفح بملف تعريف الارتباط الخاص بلغته. | جلسة |
 | [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | استخدام المستدعي نفسه لـ MCP (الأدوات، والعملاء، والأخطاء، وزمن الاستجابة) ضمن نطاق زمني، كما في صفحة استخدامي (تُحتسب مفاتيح API ورموز OAuth لمالكها). | جلسة |
+
+## `GET /api/v1/account/usage/tokens` {#get-account-usage-tokens}
+
+استخدامك أنت للوحدات النصية في فترة ما: الاستدعاءات، والوحدات النصية المُعادة، والوحدات النصية المقدّرة دون الفهرس، والوحدات النصية الموفَّرة، لكل يوم وقناة.
+
+قيمة range هي 7d أو 30d (الافتراضي) أو 90d أو 365d أو all؛ أو حدّد from وto (yyyy-MM-dd، أيام بتوقيت UTC، وكلاهما مشمول)؛ ويحصر projectId النتائج في مشروع واحد. لا تُحتسب إلا استدعاءاتك أنت. أعداد فقط: لا يُخزَّن أي استعلام أو مقطع أو اسم ملف.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `range` | الاستعلام | سلسلة نصية، إحدى القيم `7d`، `30d`، `90d`، `365d`، `all` | لا | `30d` | فترة تنتهي اليوم (أيام بتوقيت UTC)، أو مرّر from وto بدلًا من ذلك.<br/>القيم المسموح بها:<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة<br/>- `all`: منذ أقدم يوم تتوفر له بيانات |
+| `from` | الاستعلام | سلسلة نصية | لا |  | أول يوم بتوقيت UTC (yyyy-MM-dd، مشمول)، مع to. |
+| `to` | الاستعلام | سلسلة نصية | لا |  | آخر يوم بتوقيت UTC (yyyy-MM-dd، مشمول)، مع from. |
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | الاستدعاءات التي تخص هذا المشروع وحده فقط. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`TokenAnalyticsSummary`](#schema-tokenanalyticssummary) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/usage/tokens"
+```
 
 ## `PUT /api/v1/account/language` {#put-account-language}
 
@@ -194,5 +234,67 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
 | `language` | سلسلة نصية | نعم |  |
+
+### `TokenAnalyticsChannelTotals` {#schema-tokenanalyticschanneltotals}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `channel` | سلسلة نصية | نعم |  |
+| `totals` | [`TokenAnalyticsTotals`](#schema-tokenanalyticstotals) | نعم |  |
+
+### `TokenAnalyticsDay` {#schema-tokenanalyticsday}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `day` | سلسلة نصية (date) | نعم |  |
+| `calls` | عدد صحيح (int64) | نعم |  |
+| `returnedTokens` | عدد صحيح (int64) | نعم |  |
+| `naiveTokens` | عدد صحيح (int64) | نعم |  |
+| `savedTokens` | عدد صحيح (int64) | نعم |  |
+
+### `TokenAnalyticsOverhead` {#schema-tokenanalyticsoverhead}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `recorded` | عدد صحيح (int64) | نعم |  |
+| `written` | عدد صحيح (int64) | نعم |  |
+| `dropped` | عدد صحيح (int64) | نعم |  |
+| `pending` | عدد صحيح (int32) | نعم |  |
+| `batches` | عدد صحيح (int64) | نعم |  |
+| `recordMicroseconds` | عدد (double) | نعم |  |
+| `batchMilliseconds` | عدد (double) | نعم |  |
+
+### `TokenAnalyticsSummary` {#schema-tokenanalyticssummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `range` | سلسلة نصية | نعم |  |
+| `from` | سلسلة نصية (date) | لا |  |
+| `to` | سلسلة نصية (date) | لا |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `rawRetentionDays` | عدد صحيح (int32) | لا |  |
+| `oldestDay` | سلسلة نصية (date)، يقبل null | لا |  |
+| `ownOnly` | قيمة منطقية | لا |  |
+| `totals` | [`TokenAnalyticsTotals`](#schema-tokenanalyticstotals) | نعم |  |
+| `byDay` | مصفوفة من [`TokenAnalyticsDay`](#schema-tokenanalyticsday) | لا |  |
+| `byChannel` | مصفوفة من [`TokenAnalyticsChannelTotals`](#schema-tokenanalyticschanneltotals) | لا |  |
+| `estimationMethod` | سلسلة نصية | لا |  |
+| `estimationVersion` | عدد صحيح (int32) | لا |  |
+| `overhead` | [`TokenAnalyticsOverhead`](#schema-tokenanalyticsoverhead)، يقبل null | لا |  |
+
+### `TokenAnalyticsTotals` {#schema-tokenanalyticstotals}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `calls` | عدد صحيح (int64) | نعم |  |
+| `returnedTokens` | عدد صحيح (int64) | نعم |  |
+| `naiveTokens` | عدد صحيح (int64) | نعم |  |
+| `naiveCalls` | عدد صحيح (int64) | نعم |  |
+| `naiveReturnedTokens` | عدد صحيح (int64) | نعم |  |
+| `results` | عدد صحيح (int64) | نعم |  |
+| `durationMs` | عدد صحيح (int64) | نعم |  |
+| `estimatedCalls` | عدد صحيح (int64) | نعم |  |
+| `savedTokens` | عدد صحيح (int64) | لا |  |
+| `savedPercent` | عدد (double)، يقبل null | لا |  |
 
 {/* END GENERATED API REFERENCE */}
