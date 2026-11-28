@@ -115,7 +115,7 @@
 </Section>
 
 <PluginStoreDetail @bind-Open="detailOpen" Listing="detail" Logo="@(detail is null ? null : logos.GetValueOrDefault(detail.Id))" Screenshots="screenshots" Theme="@theme"
-                   CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
+                   CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" ManagedPayments="@(Cloud?.ManagedPayments == true)" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
                    ApprovalPending="@(detail is not null && notActive.ContainsKey(detail.Id))"
                    OnInstall="OpenInstall" OnIncompatible="ShowIncompatible" OnCloud="CloudAsync" />
 

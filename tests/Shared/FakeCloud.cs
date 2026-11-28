@@ -70,6 +70,12 @@ public sealed class FakeCloud : HttpMessageHandler
     /// <summary>The status field <c>deployment</c> (null: production; <c>staging</c> for the test deployment).</summary>
     public string? Deployment { get; set; }
     public bool TrialsOpen { get; set; } = true;
+    /// <summary>The status field <c>managedPayments</c> (Stripe Managed Payments, contract §2, 2026-11-28); null leaves it out like an older cloud.</summary>
+    public bool? ManagedPayments { get; set; }
+    /// <summary>The status field <c>pricesExcludeTax</c>; null leaves it out like an older cloud.</summary>
+    public bool? PricesExcludeTax { get; set; }
+    /// <summary><c>taxExclusive</c> of every catalog price and download-credit pack; null leaves it out like an older cloud.</summary>
+    public bool? TaxExclusive { get; set; }
     public string AccountMode { get; set; } = "accounts";
     public string TermsVersion { get; set; } = "2026-11";
     public string AccountEmail { get; set; } = "owner@example.org";
@@ -224,11 +230,11 @@ public sealed class FakeCloud : HttpMessageHandler
         {
             return (method, path) switch
             {
-                ("GET", "/api/v1/status") => Json(new
+                ("GET", "/api/v1/status") => Json(With(new
                 {
                     salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true, deployment = Deployment, accountMode = AccountMode, catalogSource = "local", licenseProtocol = "1",
                     deviceFlow = AccountMode == "accounts", purchaseNeedsAccount = AccountMode == "accounts", freeLicenseNeedsAccount = false,
-                }),
+                }, ("managedPayments", ManagedPayments), ("pricesExcludeTax", PricesExcludeTax))),
                 ("POST", "/api/v1/device/code") => DeviceCode(body),
                 ("POST", "/api/v1/device/token") => DeviceToken(body),
                 ("DELETE", "/api/v1/me") => authorized ? new HttpResponseMessage(HttpStatusCode.NoContent) : Problem(401, "unauthorized", "Unknown token."),
@@ -340,8 +346,17 @@ public sealed class FakeCloud : HttpMessageHandler
             .Select(p => Uri.UnescapeDataString(p.Length > 1 ? p[1] : "")).FirstOrDefault();
 
     private object[] TopUps() =>
-        [new { planId = "topup_10gb", name = "10 GB download credit", bytes = 10_000_000_000L, amount = 500L, currency = "chf",
-               amounts = new Dictionary<string, long> { ["chf"] = 500, ["usd"] = 550 }, buyUrl = Origin + "/buy/topup_10gb" }];
+        [With(new { planId = "topup_10gb", name = "10 GB download credit", bytes = 10_000_000_000L, amount = 500L, currency = "chf",
+               amounts = new Dictionary<string, long> { ["chf"] = 500, ["usd"] = 550 }, buyUrl = Origin + "/buy/topup_10gb" }, ("taxExclusive", TaxExclusive))];
+
+    /// <summary><paramref name="value"/> with the optional members that are set (a member left out stands for an older cloud).</summary>
+    private static JsonObject With(object value, params (string Name, bool? Value)[] optional)
+    {
+        var node = JsonSerializer.SerializeToNode(value, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject();
+        foreach (var (name, set) in optional)
+            if (set is { } flag) node[name] = flag;
+        return node;
+    }
 
     private HttpResponseMessage StartSession(byte[] body, IReadOnlyDictionary<string, string> headers)
     {
@@ -538,7 +553,10 @@ public sealed class FakeCloud : HttpMessageHandler
                     : new { artifactId = "art_" + p.Id, version = p.PackageVersion ?? HostVersion, sizeBytes = 123456L, parts = new[] { new { size = 123456L, sha256 = new string('b', 64) } } },
             }),
         };
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(index, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var node = JsonSerializer.SerializeToNode(index, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        if (TaxExclusive is { } taxExclusive)
+            foreach (var price in node["plugins"]!.AsArray().SelectMany(p => p!["prices"]!.AsArray())) price!["taxExclusive"] = taxExclusive;
+        var bytes = Encoding.UTF8.GetBytes(node.ToJsonString());
         return TamperCatalog ? [.. bytes, (byte)' '] : bytes;
     }
 

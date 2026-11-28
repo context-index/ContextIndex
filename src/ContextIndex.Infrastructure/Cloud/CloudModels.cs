@@ -157,8 +157,9 @@ public sealed record CloudPackageInstallRequest(bool AcceptFreeTerms = false, st
 
 /// <summary>One edition's price: amounts in the smallest currency unit (CHF and USD).</summary>
 /// <param name="PlanId">The cloud's plan of this price (sent with the purchase).</param>
+/// <param name="TaxExclusive">The amounts exclude tax: the tax of the buyer's country is added at checkout (shown as "CHF 10.00 per month + tax").</param>
 public sealed record CloudStorePrice(string Edition, string? Name, string? Interval, string SeatType, int Seats, int MaxQuantity,
-    IReadOnlyDictionary<string, long> Amounts, IReadOnlyDictionary<string, long>? SaleAmounts, DateTimeOffset? SaleEndsAt, string? PlanId = null);
+    IReadOnlyDictionary<string, long> Amounts, IReadOnlyDictionary<string, long>? SaleAmounts, DateTimeOffset? SaleEndsAt, string? PlanId = null, bool TaxExclusive = false);
 
 /// <summary>The cloud store: the verified catalog of this ContextIndex version and its plugins.</summary>
 public sealed record CloudStore(string HostVersion, string? CatalogVersion, DateTimeOffset? FetchedAt, string? Fingerprint, string? Error, CloudCommerce? Commerce,

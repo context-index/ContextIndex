@@ -85,6 +85,13 @@ public sealed record CloudStatus
     public bool DeviceFlow { get; init; }
     public bool PurchaseNeedsAccount { get; init; }
     public bool FreeLicenseNeedsAccount { get; init; }
+    /// <summary>
+    /// Stripe Managed Payments (2026-11-28): Stripe / Link is the seller of record, so receipts and tax invoices come from Link and the tax depends on the
+    /// buyer's country. False when an older cloud does not send it.
+    /// </summary>
+    public bool ManagedPayments { get; init; }
+    /// <summary>The listed prices exclude tax: the tax of the buyer's country is added at checkout ("CHF 10 per month + tax"). False when an older cloud does not send it.</summary>
+    public bool PricesExcludeTax { get; init; }
 }
 
 /// <summary>The <c>commerce</c> object of the signed catalog (the same switch as the status).</summary>
@@ -261,6 +268,8 @@ public sealed record CloudCatalogPrice
     public DateTimeOffset? SaleEndsAt { get; init; }
     public int Seats { get; init; } = 1;
     public int MaxQuantity { get; init; } = 1;
+    /// <summary>The amounts exclude tax, which is added at checkout (2026-11-28); null when an older cloud does not send it (the status's <c>pricesExcludeTax</c> decides).</summary>
+    public bool? TaxExclusive { get; init; }
 }
 
 public sealed record CloudCatalogPackage(string? ArtifactId, string? Version, long SizeBytes, IReadOnlyList<CloudCatalogPart>? Parts);

@@ -6915,6 +6915,16 @@
   <data name="CloudPendingText" xml:space="preserve"><value>Ouvrez la page d'approbation, connectez-vous avec le code reçu par e-mail et approuvez ce code (valide jusqu'au {0}) :</value></data>
   <data name="CloudPerUser" xml:space="preserve"><value>Par utilisateur</value></data>
   <data name="CloudPricePer" xml:space="preserve"><value>{0} par {1}</value></data>
+  <data name="CloudPricePerPlusTax" xml:space="preserve"><value>{0} par {1} + taxes</value></data>
+  <data name="CloudPricePlusTax" xml:space="preserve"><value>{0} + taxes</value></data>
+  <data name="CloudInterval_day" xml:space="preserve"><value>jour</value></data>
+  <data name="CloudInterval_week" xml:space="preserve"><value>semaine</value></data>
+  <data name="CloudInterval_month" xml:space="preserve"><value>mois</value></data>
+  <data name="CloudInterval_year" xml:space="preserve"><value>an</value></data>
+  <data name="CloudManagedPaymentsNote" xml:space="preserve"><value>Le vendeur est Link (Stripe) : les reçus et les factures fiscales proviennent de Link. Les taxes dépendent de votre pays et sont ajoutées lors du paiement.</value></data>
+  <data name="CloudTaxAddedNote" xml:space="preserve"><value>Prix hors taxes : les taxes de votre pays sont ajoutées lors du paiement.</value></data>
+  <data name="CloudEditionBusinessTextManaged" xml:space="preserve"><value>Business : pour les entreprises, avec plusieurs postes d'appareil.</value></data>
+  <data name="PluginStoreEditionPrice" xml:space="preserve"><value>{0} : {1}</value></data>
   <data name="CloudPromotionCode" xml:space="preserve"><value>Code promotionnel : {0}</value></data>
   <data name="CloudReconfirm" xml:space="preserve"><value>Confirmer à nouveau</value></data>
   <data name="CloudReconfirmText" xml:space="preserve"><value>Confirmez à nouveau l'usage non commercial (une fois par an ; échéance le {0}).</value></data>
