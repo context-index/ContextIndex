@@ -24,7 +24,7 @@ versione. `GET /api/v1/health` (anonimo) indica quale versione è in esecuzione 
 :::warning[Beta pubblica: versioni 0.x]
 
 Finché la versione principale è `0` (`0.9.0`, `0.10.0`, …), ContextIndex è in beta pubblica: sono ancora possibili modifiche incompatibili in un rilascio
-MINOR. Queste modifiche sono segnalate nel CHANGELOG (nell'app: <span class="ci-ui">Note di rilascio</span>). Le regole sopra si applicano dalla versione
+MINOR. Queste modifiche sono segnalate nel CHANGELOG (nell'app: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Note di rilascio</span>). Le regole sopra si applicano dalla versione
 `1.0.0` in poi.
 
 :::

@@ -47,7 +47,7 @@ Linux'ta birkaç sistem kitaplığı kullanılır:
 | Git | Git bilgilerini kullanan dizinleme: dallar, commit'ler, commit edilmemiş değişiklikler, Git ref'leri ve uzak yansılar (isteğe bağlı, önerilir) | `git` |
 
 Git, Windows ve macOS'ta da isteğe bağlıdır. Git olmadan klasörler sıradan klasörler olarak okunur; sayfada şu metin gösterilir:
-<span class="ci-ui">Git ref'lerini dizinlemek ve depo bilgilerini göstermek için Git'i yükleyin ve PATH üzerinde kullanılabilir hale getirin.</span>
+<span class="ci-ui" data-key="GitNotAvailableHint">Git ref'lerini dizinlemek ve depo bilgilerini göstermek için Git'i yükleyin ve PATH üzerinde kullanılabilir hale getirin.</span>
 
 ## İşlemci {#processor}
 
@@ -57,7 +57,7 @@ AVX-512, AVX2, AVX veya bunların hiçbirini kullanmayan sürüm; ARM64 için ay
 İşlemcinin kullanımı:
 
 - **Dizinleme**, işlemci iş parçacıklarının en fazla belirli bir oranını kullanır; varsayılan oran **%50** değeridir (Yönetim → Ayarlar
-  altındaki <span class="ci-ui">Dizinleme CPU sınırı</span> ayarı, %10 ila %100). Arama, sohbet ve arayüz sınırlandırılmaz; böylece
+  altındaki <span class="ci-ui" data-key="IndexingMaxCpuPercent">Dizinleme CPU sınırı</span> ayarı, %10 ila %100). Arama, sohbet ve arayüz sınırlandırılmaz; böylece
   büyük bir depo dizinlenirken makine yanıt vermeye devam eder.
 - **Embedding** (anlamsal arama için vektörlerin hesaplanması) CPU ile sınırlıdır ve bu sınır dahilinde her fiziksel çekirdek için bir işçi çalıştırır.
 - **Yerel yapay zekâ sohbeti**, mantıksal işlemci sayısı 4'ten fazlaysa varsayılan olarak bunların yarısını kullanır (*İş parçacıkları* ayarı).
@@ -103,10 +103,10 @@ için tahminler:
 - ContextIndex'in kendisiyle birlikte 4B modeller için **16 GB RAM**, rahat kullanım sağlayan bir asgari miktardır; Qwen3 8B için 16 GB veya daha fazlası gerekir.
 - Bir modelin her ek paralel sohbeti için bir bağlam önbelleği daha gerekir (örneğin, 8.192 token bağlamında Qwen3 1.7B için 0,75 GB).
 - ContextIndex, bir modeli yüklemeden önce belleği kontrol eder. Varsayılan olarak yüklenen modeller belleğin **%75** kadarını kullanabilir
-  (<span class="ci-ui">Modeller için bellek bütçesi</span> ayarı, %20 ila %95); aynı anda en fazla 2 model yüklenir. Kapsayıcı içinde,
+  (<span class="ci-ui" data-key="AiRtBudget">Modeller için bellek bütçesi</span> ayarı, %20 ila %95); aynı anda en fazla 2 model yüklenir. Kapsayıcı içinde,
   ana makinenin belleği değil, kapsayıcının bellek sınırı esas alınır.
-- Model kataloğu her modeli <span class="ci-ui">Bu makineye uygun</span>, <span class="ci-ui">Bellek sınırda</span>
-  (kullanılabilir belleğin %75'inden fazlası) veya <span class="ci-ui">Bu makine için çok büyük</span> olarak işaretler.
+- Model kataloğu her modeli <span class="ci-ui" data-key="AiFits">Bu makineye uygun</span>, <span class="ci-ui" data-key="AiTight">Bellek sınırda</span>
+  (kullanılabilir belleğin %75'inden fazlası) veya <span class="ci-ui" data-key="AiTooLarge">Bu makine için çok büyük</span> olarak işaretler.
 
 ## GPU (isteğe bağlı) {#gpu-optional}
 

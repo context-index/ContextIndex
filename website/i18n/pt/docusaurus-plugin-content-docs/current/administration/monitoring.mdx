@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Em **Definições de monitorização**, um administrador ajusta a monitorização integrada: o que é registado, durante quanto tempo os dados são mantidos e quando são
 emitidos alertas. A página também apresenta os limites em vigor e disponibiliza o pacote de diagnóstico para suporte. Abra-a na barra lateral em
-**Administração → Definições de monitorização** (endereço `/admin/monitoring`). Só os administradores a veem. Subtítulo: <span class="ci-ui">Amostragem,
+**Administração → Definições de monitorização** (endereço `/admin/monitoring`). Só os administradores a veem. Subtítulo: <span class="ci-ui" data-key="MonitoringSettingsSubtitle">Amostragem,
 retenção e limiares de alerta da monitorização integrada; orçamentos em vigor; pacote de diagnóstico.</span>
 
 A monitorização é local: os dados permanecem na base de dados da aplicação e nada sai da máquina, a menos que esteja configurado um endpoint OpenTelemetry
@@ -25,34 +25,34 @@ O registo da aplicação também é mantido em disco e pode ser pesquisado em [R
   ]}
 />
 
-1. <span class="ci-ui">Transferir pacote de diagnóstico</span> com <span class="ci-ui">Outros formatos</span>
+1. <span class="ci-ui" data-key="DownloadDiagnosticsPackage">Transferir pacote de diagnóstico</span> com <span class="ci-ui" data-key="DiagnosticsOtherFormats">Outros formatos</span>
    ([abaixo](#the-diagnostics-package)).
-2. <span class="ci-ui">Recolha</span>: o que é registado ([abaixo](#collection)).
-3. <span class="ci-ui">Retenção</span>: durante quanto tempo os dados são mantidos ([abaixo](#retention)).
+2. <span class="ci-ui" data-key="Collection">Recolha</span>: o que é registado ([abaixo](#collection)).
+3. <span class="ci-ui" data-key="PluginDataRetention">Retenção</span>: durante quanto tempo os dados são mantidos ([abaixo](#retention)).
 
-Mais abaixo: <span class="ci-ui">Limiares de alerta</span>, a barra para guardar, <span class="ci-ui">Manutenção</span> e
-<span class="ci-ui">Orçamentos de utilização e de recursos</span>.
+Mais abaixo: <span class="ci-ui" data-key="AlertThresholds">Limiares de alerta</span>, a barra para guardar, <span class="ci-ui" data-key="MaintenanceActions">Manutenção</span> e
+<span class="ci-ui" data-key="Budgets">Orçamentos de utilização e de recursos</span>.
 
-<span class="ci-ui">Guardar</span> na barra inferior guarda as três secções em conjunto (<span class="ci-ui">Definições de monitorização
-guardadas.</span>); <span class="ci-ui">Descartar alterações</span> volta a carregá-las. Um valor fora do intervalo é assinalado no respetivo campo com
-<span class="ci-msg">Introduza um valor entre … e ….</span> e a notificação <span class="ci-msg">Corrija os campos
+<span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> na barra inferior guarda as três secções em conjunto (<span class="ci-ui" data-key="MonitoringSettingsSaved">Definições de monitorização
+guardadas.</span>); <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> volta a carregá-las. Um valor fora do intervalo é assinalado no respetivo campo com
+<span class="ci-msg">Introduza um valor entre … e ….</span> e a notificação <span class="ci-msg" data-key="ValidationFailedMessage">Corrija os campos
 assinalados.</span>; nesse caso, nada é guardado. Cada gravação é registada no registo de auditoria (`monitoring-settings.updated`, com cada alteração no formato
-`Name: old → new`). Se não for possível ler as definições, a página apresenta <span class="ci-msg">Não foi possível carregar as definições de
+`Name: old → new`). Se não for possível ler as definições, a página apresenta <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">Não foi possível carregar as definições de
 monitorização.</span> com um botão para tentar novamente.
 
 ## Recolha {#collection}
 
-<span class="ci-ui">O que é registado. Nada sai desta máquina, a menos que esteja configurado um endpoint OpenTelemetry.</span>
+<span class="ci-ui" data-key="CollectionHint">O que é registado. Nada sai desta máquina, a menos que esteja configurado um endpoint OpenTelemetry.</span>
 
 | Definição | Predefinição | Intervalo | Efeito |
 |---|---|---|---|
-| <span class="ci-ui">Registar análises de pedidos e histórico de recursos</span> | ativado | | <span class="ci-ui">Desativado: não é registado nada de novo; os dados existentes são mantidos até a retenção os remover.</span> |
-| <span class="ci-ui">Armazenar etiquetas de clientes MCP</span> | ativado | | <span class="ci-ui">O nome clientInfo indicado pelos clientes MCP (autodeclarado, não fidedigno).</span> Agrupa as análises de MCP por cliente. |
-| <span class="ci-ui">Intervalo de amostragem de recursos</span> | 1 s | 1–300 s | <span class="ci-ui">1 s dá gráficos em direto por segundo (como o Gestor de Tarefas); o monitor do sistema mostra o custo da medição.</span> |
+| <span class="ci-ui" data-key="CollectionEnabled">Registar análises de pedidos e histórico de recursos</span> | ativado | | <span class="ci-ui" data-key="CollectionEnabledHint">Desativado: não é registado nada de novo; os dados existentes são mantidos até a retenção os remover.</span> |
+| <span class="ci-ui" data-key="StoreMcpClientLabels">Armazenar etiquetas de clientes MCP</span> | ativado | | <span class="ci-ui" data-key="StoreMcpClientLabelsHint">O nome clientInfo indicado pelos clientes MCP (autodeclarado, não fidedigno).</span> Agrupa as análises de MCP por cliente. |
+| <span class="ci-ui" data-key="SampleInterval">Intervalo de amostragem de recursos</span> | 1 s | 1–300 s | <span class="ci-ui" data-key="SampleIntervalHint">1 s dá gráficos em direto por segundo (como o Gestor de Tarefas); o monitor do sistema mostra o custo da medição.</span> |
 
 ## Retenção {#retention}
 
-<span class="ci-ui">Durante quanto tempo os dados de monitorização são mantidos; a manutenção diária aplica-a.</span>
+<span class="ci-ui" data-key="RetentionHint">Durante quanto tempo os dados de monitorização são mantidos; a manutenção diária aplica-a.</span>
 
 <Screenshot
   name="monitoring-settings/retention"
@@ -66,14 +66,14 @@ monitorização.</span> com um botão para tentar novamente.
   ]}
 />
 
-1. <span class="ci-ui">Histórico de recursos</span>: <span class="ci-ui">As amostras (a cada segundo por predefinição) ficam uma hora em memória
+1. <span class="ci-ui" data-key="RetentionResourceHistory">Histórico de recursos</span>: <span class="ci-ui" data-key="RetentionTiersHint">As amostras (a cada segundo por predefinição) ficam uma hora em memória
    e são guardadas por minuto; os agregados horários e diários mantêm durante mais tempo a média, o mínimo, o máximo e o percentil 95. Os intervalos longos
    são lidos dos agregados.</span>
-2. <span class="ci-ui">Análises de API e MCP</span>: os mesmos três níveis para as análises de pedidos.
-3. <span class="ci-ui">Registos</span>: execuções de indexação, notificações resolvidas e texto das consultas registado.
-4. <span class="ci-ui">Armazenamento estimado</span>: por tipo de dados, <span class="ci-ui">Linhas por dia</span> (medidas nos últimos dias;
-   `~` indica uma estimativa), <span class="ci-ui">Mantido</span> e <span class="ci-ui">Tamanho estimado</span>. Altera-se à medida que escreve.
-   Os dados cuja retenção é definida noutro local têm uma ligação para esse local com <span class="ci-ui">Alterar nas respetivas definições</span>.
+2. <span class="ci-ui" data-key="RetentionRequestAnalytics">Análises de API e MCP</span>: os mesmos três níveis para as análises de pedidos.
+3. <span class="ci-ui" data-key="RetentionRecords">Registos</span>: execuções de indexação, notificações resolvidas e texto das consultas registado.
+4. <span class="ci-ui" data-key="StorageEstimateTitle">Armazenamento estimado</span>: por tipo de dados, <span class="ci-ui" data-key="StorageRowsPerDay">Linhas por dia</span> (medidas nos últimos dias;
+   `~` indica uma estimativa), <span class="ci-ui" data-key="StorageKept">Mantido</span> e <span class="ci-ui" data-key="StorageEstimated">Tamanho estimado</span>. Altera-se à medida que escreve.
+   Os dados cuja retenção é definida noutro local têm uma ligação para esse local com <span class="ci-ui" data-key="StorageEditElsewhere">Alterar nas respetivas definições</span>.
 5. O total: <span class="ci-ui">Total de cerca de … (…). As estimativas incluem os índices; após eliminações, o ficheiro da base de dados só diminui
    quando é compactado.</span>
 
@@ -81,18 +81,18 @@ Por baixo de cada campo de nível, <span class="ci-ui">… com cerca de … linh
 
 | Definição | Predefinição | Intervalo |
 |---|---|---|
-| Histórico de recursos · <span class="ci-ui">Intervalos por minuto</span> | 7 dias | 1–365 |
-| Histórico de recursos · <span class="ci-ui">Agregações por hora</span> | 365 dias | pelo menos a retenção dos intervalos por minuto, no máximo 3650 |
-| Histórico de recursos · <span class="ci-ui">Agregados diários</span> | 1825 dias | pelo menos a retenção dos agregados horários, no máximo 3650 |
-| Análises de API e MCP · <span class="ci-ui">Intervalos por minuto</span> | 7 dias | 1–365 |
-| Análises de API e MCP · <span class="ci-ui">Agregações por hora</span> | 90 dias | pelo menos a retenção dos intervalos por minuto, no máximo 3650 |
-| Análises de API e MCP · <span class="ci-ui">Agregados diários</span> | 1825 dias | pelo menos a retenção dos agregados horários, no máximo 3650 |
-| <span class="ci-ui">Execuções de indexação</span> | 365 dias | 7–3650. A execução mais recente e a execução bem-sucedida mais recente de cada projeto são sempre mantidas. |
-| <span class="ci-ui">Notificações resolvidas</span> | 90 dias | 1–3650 |
-| <span class="ci-ui">Texto das consultas registado</span> | 7 dias | 1–365. Só se aplica quando o texto das consultas é registado ([Definições](./settings)). |
+| Histórico de recursos · <span class="ci-ui" data-key="RawMetricsRetention">Intervalos por minuto</span> | 7 dias | 1–365 |
+| Histórico de recursos · <span class="ci-ui" data-key="RollupRetention">Agregações por hora</span> | 365 dias | pelo menos a retenção dos intervalos por minuto, no máximo 3650 |
+| Histórico de recursos · <span class="ci-ui" data-key="DayRollupRetention">Agregados diários</span> | 1825 dias | pelo menos a retenção dos agregados horários, no máximo 3650 |
+| Análises de API e MCP · <span class="ci-ui" data-key="RawMetricsRetention">Intervalos por minuto</span> | 7 dias | 1–365 |
+| Análises de API e MCP · <span class="ci-ui" data-key="RollupRetention">Agregações por hora</span> | 90 dias | pelo menos a retenção dos intervalos por minuto, no máximo 3650 |
+| Análises de API e MCP · <span class="ci-ui" data-key="DayRollupRetention">Agregados diários</span> | 1825 dias | pelo menos a retenção dos agregados horários, no máximo 3650 |
+| <span class="ci-ui" data-key="IndexRunRetention">Execuções de indexação</span> | 365 dias | 7–3650. A execução mais recente e a execução bem-sucedida mais recente de cada projeto são sempre mantidas. |
+| <span class="ci-ui" data-key="NotificationRetention">Notificações resolvidas</span> | 90 dias | 1–3650 |
+| <span class="ci-ui" data-key="QueryTextRetention">Texto das consultas registado</span> | 7 dias | 1–365. Só se aplica quando o texto das consultas é registado ([Definições](./settings)). |
 
-Um período de retenção dos agregados inferior ao do nível abaixo é recusado: <span class="ci-msg">Introduza, pelo menos, a retenção dos intervalos por minuto e, no máximo, 3650
-dias.</span> ou <span class="ci-msg">Introduza pelo menos a retenção dos agregados horários e no máximo 3650 dias.</span> O período de retenção mais longo
+Um período de retenção dos agregados inferior ao do nível abaixo é recusado: <span class="ci-msg" data-key="RollupRetentionError">Introduza, pelo menos, a retenção dos intervalos por minuto e, no máximo, 3650
+dias.</span> ou <span class="ci-msg" data-key="DayRollupRetentionError">Introduza pelo menos a retenção dos agregados horários e no máximo 3650 dias.</span> O período de retenção mais longo
 também limita até quando as páginas de monitorização podem recuar ao apresentar um intervalo personalizado.
 
 A estimativa de armazenamento também inclui dados mantidos por outras definições: eventos de utilização, o registo de auditoria, a utilização do Chat de IA e as conversas. A respetiva
@@ -102,7 +102,7 @@ retenção de auditoria (com confirmação dupla, consulte [Segurança e auditor
 
 ## Limiares de alerta {#alert-thresholds}
 
-<span class="ci-ui">Avaliados a cada minuto; as notificações são resolvidas automaticamente quando a condição deixa de se verificar.</span>
+<span class="ci-ui" data-key="AlertThresholdsHint">Avaliados a cada minuto; as notificações são resolvidas automaticamente quando a condição deixa de se verificar.</span>
 
 <Screenshot
   name="monitoring-settings/thresholds"
@@ -111,23 +111,23 @@ retenção de auditoria (com confirmação dupla, consulte [Segurança e auditor
 
 | Definição | Predefinição | Intervalo | Alerta emitido |
 |---|---|---|---|
-| <span class="ci-ui">Emitir alertas</span> | ativado | | Desativado: sem novos alertas. |
-| <span class="ci-ui">CPU do anfitrião (média de 5 minutos)</span> | 90 % | 1–100 | Utilização elevada da CPU |
-| <span class="ci-ui">Memória do anfitrião</span> | 90 % | 1–100 | Utilização elevada de memória |
-| <span class="ci-ui">Espaço livre em disco abaixo de</span> | 10 % | 0–99 | Pouco espaço em disco (o volume do diretório de dados) |
-| <span class="ci-ui">Verificar o espaço livre em todos os volumes</span> | desativado | | <span class="ci-ui">Aplica o limiar de espaço livre a cada volume fixo, não só ao que contém o diretório de dados.</span> |
-| <span class="ci-ui">Aviso de tempo ativo do disco</span> | 0 (desativado) | 0–100 % | Disco ocupado (média de 5 minutos) |
-| <span class="ci-ui">Aviso de erros de rede</span> | 0 (desativado) | 0–1 000 000 /min | Erros de rede (receção e envio, média de 5 minutos) |
-| <span class="ci-ui">Aviso de memória da GPU</span> | 0 (desativado) | 0–100 % | Memória da GPU quase cheia. Desativado por predefinição: os modelos de IA locais preenchem frequentemente a memória da GPU de forma intencional. |
-| <span class="ci-ui">Aviso de temperatura</span> | 0 (desativado) | 0–150 °C | Temperatura elevada (qualquer sensor ou GPU, média de 5 minutos) |
-| <span class="ci-ui">Taxa de erros da API HTTP (15 min)</span> | 10 % | 1–100 | Pico de erros da HTTP API (5xx e tempos limite excedidos) |
-| <span class="ci-ui">Mínimo de pedidos para a taxa de erros</span> | 20 | 1–1 000 000 | A taxa de erros só é avaliada acima deste número de pedidos em 15 minutos. |
-| <span class="ci-ui">Pedidos MCP rejeitados (15 min)</span> | 20 | 1–1 000 000 | Pedidos MCP rejeitados (401/403) |
-| <span class="ci-ui">Pedidos limitados (15 min)</span> | 100 | 0–1 000 000 | Limites de pedidos atingidos. <span class="ci-ui">Número de pedidos de API e MCP rejeitados pelos limites de pedidos a partir do qual é gerado um alerta (0 = desativado).</span> |
-| <span class="ci-ui">Limiar de pedido lento (P95)</span> | 3000 ms | 10–600 000 | Sem alerta: as páginas de análise assinalam as operações cujo percentil 95 é mais lento. |
-| <span class="ci-ui">O índice fica desatualizado após</span> | 72 h | 1–87 600 | Índice desatualizado, para projetos com indexação agendada ou por monitorização de alterações cuja última execução bem-sucedida é mais antiga. |
+| <span class="ci-ui" data-key="AlertsEnabled">Emitir alertas</span> | ativado | | Desativado: sem novos alertas. |
+| <span class="ci-ui" data-key="CpuWarning">CPU do anfitrião (média de 5 minutos)</span> | 90 % | 1–100 | Utilização elevada da CPU |
+| <span class="ci-ui" data-key="HostMemory">Memória do anfitrião</span> | 90 % | 1–100 | Utilização elevada de memória |
+| <span class="ci-ui" data-key="DiskFreeWarning">Espaço livre em disco abaixo de</span> | 10 % | 0–99 | Pouco espaço em disco (o volume do diretório de dados) |
+| <span class="ci-ui" data-key="DiskFreeAllVolumes">Verificar o espaço livre em todos os volumes</span> | desativado | | <span class="ci-ui" data-key="DiskFreeAllVolumesHint">Aplica o limiar de espaço livre a cada volume fixo, não só ao que contém o diretório de dados.</span> |
+| <span class="ci-ui" data-key="DiskActiveWarning">Aviso de tempo ativo do disco</span> | 0 (desativado) | 0–100 % | Disco ocupado (média de 5 minutos) |
+| <span class="ci-ui" data-key="NetworkErrorsWarning">Aviso de erros de rede</span> | 0 (desativado) | 0–1 000 000 /min | Erros de rede (receção e envio, média de 5 minutos) |
+| <span class="ci-ui" data-key="GpuMemoryWarning">Aviso de memória da GPU</span> | 0 (desativado) | 0–100 % | Memória da GPU quase cheia. Desativado por predefinição: os modelos de IA locais preenchem frequentemente a memória da GPU de forma intencional. |
+| <span class="ci-ui" data-key="TemperatureWarning">Aviso de temperatura</span> | 0 (desativado) | 0–150 °C | Temperatura elevada (qualquer sensor ou GPU, média de 5 minutos) |
+| <span class="ci-ui" data-key="ApiErrorRateWarning">Taxa de erros da API HTTP (15 min)</span> | 10 % | 1–100 | Pico de erros da HTTP API (5xx e tempos limite excedidos) |
+| <span class="ci-ui" data-key="ApiErrorMinimumRequests">Mínimo de pedidos para a taxa de erros</span> | 20 | 1–1 000 000 | A taxa de erros só é avaliada acima deste número de pedidos em 15 minutos. |
+| <span class="ci-ui" data-key="McpAuthFailureWarning">Pedidos MCP rejeitados (15 min)</span> | 20 | 1–1 000 000 | Pedidos MCP rejeitados (401/403) |
+| <span class="ci-ui" data-key="NtfRateLimitedWarning">Pedidos limitados (15 min)</span> | 100 | 0–1 000 000 | Limites de pedidos atingidos. <span class="ci-ui" data-key="NtfRateLimitedWarningHint">Número de pedidos de API e MCP rejeitados pelos limites de pedidos a partir do qual é gerado um alerta (0 = desativado).</span> |
+| <span class="ci-ui" data-key="SlowRequestWarning">Limiar de pedido lento (P95)</span> | 3000 ms | 10–600 000 | Sem alerta: as páginas de análise assinalam as operações cujo percentil 95 é mais lento. |
+| <span class="ci-ui" data-key="StaleIndexHours">O índice fica desatualizado após</span> | 72 h | 1–87 600 | Índice desatualizado, para projetos com indexação agendada ou por monitorização de alterações cuja última execução bem-sucedida é mais antiga. |
 
-<span class="ci-ui">0 desativa este alerta.</span> identifica os limiares que podem ser desativados. Os alertas aparecem no
+<span class="ci-ui" data-key="ZeroIsOff">0 desativa este alerta.</span> identifica os limiares que podem ser desativados. Os alertas aparecem no
 sino de notificações e no [Painel de operações](../user-guide/operations-dashboard) e são enviados por correio eletrónico, Telegram ou
 webhooks, conforme configurado em [Notificações](./notifications) (grupos de eventos *Recursos* e *Utilização*).
 
@@ -143,45 +143,45 @@ webhooks, conforme configurado em [Notificações](./notifications) (grupos de e
   ]}
 />
 
-1. <span class="ci-ui">Executar retenção agora</span>: <span class="ci-ui">Aplicar os períodos de retenção agora, em vez de aguardar pela manutenção
-   diária.</span> Pede confirmação com <span class="ci-ui">Eliminar agora os dados de monitorização mais antigos do que os períodos de retenção? Esta ação não pode ser
+1. <span class="ci-ui" data-key="RunRetentionNow">Executar retenção agora</span>: <span class="ci-ui" data-key="RunRetentionHint">Aplicar os períodos de retenção agora, em vez de aguardar pela manutenção
+   diária.</span> Pede confirmação com <span class="ci-ui" data-key="RunRetentionConfirm">Eliminar agora os dados de monitorização mais antigos do que os períodos de retenção? Esta ação não pode ser
    anulada.</span> e depois apresenta <span class="ci-ui">Removidos … intervalos por minuto, … agregados horários e … diários, … notificações e …
    execuções de indexação; limpos … textos de consultas.</span> (ação de auditoria `monitoring.retention-completed`).
-2. <span class="ci-ui">Avaliar alertas agora</span>: verifica os limiares de imediato (<span class="ci-ui">Alertas avaliados.</span>). Com a
-   monitorização desativada pela configuração: <span class="ci-msg">Os alertas estão desativados pela configuração.</span>
-3. <span class="ci-ui">Orçamentos de utilização e de recursos</span>: <span class="ci-ui">Limites em vigor (só de leitura).</span> A descrição
+2. <span class="ci-ui" data-key="EvaluateAlertsNow">Avaliar alertas agora</span>: verifica os limiares de imediato (<span class="ci-ui" data-key="AlertsEvaluated">Alertas avaliados.</span>). Com a
+   monitorização desativada pela configuração: <span class="ci-msg" data-key="AlertsDisabledByConfiguration">Os alertas estão desativados pela configuração.</span>
+3. <span class="ci-ui" data-key="Budgets">Orçamentos de utilização e de recursos</span>: <span class="ci-ui" data-key="BudgetsHint">Limites em vigor (só de leitura).</span> A descrição
    indica o modo, as pausas de limitação da indexação até ao momento, a CPU e o conjunto de trabalho do processo.
 
-| Orçamento | Predefinição | <span class="ci-ui">Configurado por</span> |
+| Orçamento | Predefinição | <span class="ci-ui" data-key="ConfigurationSource">Configurado por</span> |
 |---|---|---|
-| <span class="ci-ui">Execuções de indexação simultâneas</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
-| <span class="ci-ui">Orçamento de CPU da indexação</span> | <span class="ci-ui">Ilimitado</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (a indexação em segundo plano faz pausas entre ficheiros enquanto o processo utiliza uma percentagem da CPU superior ao limite) |
-| <span class="ci-ui">Orçamento de memória da indexação</span> | <span class="ci-ui">Ilimitado</span> | `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` |
-| <span class="ci-ui">Tamanho máximo de ficheiro</span> | das Definições | Definições do sistema (MaxFileSizeKb) |
-| <span class="ci-ui">Workers de embedding (sessões ONNX locais)</span> | número de processadores | integrado |
-| <span class="ci-ui">Resultados de pesquisa por página</span>, <span class="ci-ui">Nós do grafo por resposta</span>, <span class="ci-ui">Profundidade de percurso do grafo</span> | das Definições | Definições do sistema |
-| <span class="ci-ui">Linhas de documento por resposta</span> | 2000 | integrado |
-| <span class="ci-ui">Pedidos à API e ao MCP por minuto</span> | 240 por autor da chamada | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (predefinição: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
-| <span class="ci-ui">Pico de pedidos à API e ao MCP</span> | o limite por minuto (240): um minuto inteiro de uma só vez | `ContextIndex:RateLimiting:ApiBurst` |
-| <span class="ci-ui">Pedidos em fila por autor da chamada</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
-| <span class="ci-ui">Operações simultâneas na IU por utilizador</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
-| <span class="ci-ui">Tentativas de início de sessão por janela</span> | 10 por 5 minutos e endereço | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
-| <span class="ci-ui">Pedidos de administração de plugins</span> | 30 por minuto e utilizador | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
+| <span class="ci-ui" data-key="BudgetConcurrentRuns">Execuções de indexação simultâneas</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
+| <span class="ci-ui" data-key="BudgetIndexingCpu">Orçamento de CPU da indexação</span> | <span class="ci-ui" data-key="Unlimited">Ilimitado</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (a indexação em segundo plano faz pausas entre ficheiros enquanto o processo utiliza uma percentagem da CPU superior ao limite) |
+| <span class="ci-ui" data-key="BudgetIndexingMemory">Orçamento de memória da indexação</span> | <span class="ci-ui" data-key="Unlimited">Ilimitado</span> | `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` |
+| <span class="ci-ui" data-key="BudgetMaxFileSize">Tamanho máximo de ficheiro</span> | das Definições | Definições do sistema (MaxFileSizeKb) |
+| <span class="ci-ui" data-key="BudgetEmbeddingWorkers">Workers de embedding (sessões ONNX locais)</span> | número de processadores | integrado |
+| <span class="ci-ui" data-key="BudgetSearchPageSize">Resultados de pesquisa por página</span>, <span class="ci-ui" data-key="BudgetGraphNodes">Nós do grafo por resposta</span>, <span class="ci-ui" data-key="BudgetGraphDepth">Profundidade de percurso do grafo</span> | das Definições | Definições do sistema |
+| <span class="ci-ui" data-key="BudgetDocumentLines">Linhas de documento por resposta</span> | 2000 | integrado |
+| <span class="ci-ui" data-key="BudgetRequestsPerMinute">Pedidos à API e ao MCP por minuto</span> | 240 por autor da chamada | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (predefinição: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
+| <span class="ci-ui" data-key="BudgetBurst">Pico de pedidos à API e ao MCP</span> | o limite por minuto (240): um minuto inteiro de uma só vez | `ContextIndex:RateLimiting:ApiBurst` |
+| <span class="ci-ui" data-key="BudgetQueue">Pedidos em fila por autor da chamada</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
+| <span class="ci-ui" data-key="BudgetUiConcurrency">Operações simultâneas na IU por utilizador</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
+| <span class="ci-ui" data-key="BudgetSignIn">Tentativas de início de sessão por janela</span> | 10 por 5 minutos e endereço | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
+| <span class="ci-ui" data-key="BudgetPluginAdmin">Pedidos de administração de plugins</span> | 30 por minuto e utilizador | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
 Altere estes valores na configuração e reinicie; consulte a [referência de configuração](./configuration-reference) e
 [Definições](./settings).
 
 ## O pacote de diagnóstico {#the-diagnostics-package}
 
-<span class="ci-ui">Transferir pacote de diagnóstico</span> transfere um ficheiro ZIP. <span class="ci-ui">Outros formatos</span> disponibiliza:
+<span class="ci-ui" data-key="DownloadDiagnosticsPackage">Transferir pacote de diagnóstico</span> transfere um ficheiro ZIP. <span class="ci-ui" data-key="DiagnosticsOtherFormats">Outros formatos</span> disponibiliza:
 
 | Formato | Conteúdo |
 |---|---|
-| <span class="ci-ui">Pacote ZIP</span> | <span class="ci-ui">diagnostics.json e ficheiros CSV para suporte</span> |
-| <span class="ci-ui">Relatório HTML</span> | <span class="ci-ui">Uma página autónoma para qualquer navegador</span> |
-| <span class="ci-ui">Relatório PDF</span> | <span class="ci-ui">O mesmo relatório para imprimir ou anexar</span> |
+| <span class="ci-ui" data-key="DiagnosticsZip">Pacote ZIP</span> | <span class="ci-ui" data-key="DiagnosticsZipHint">diagnostics.json e ficheiros CSV para suporte</span> |
+| <span class="ci-ui" data-key="DiagnosticsHtml">Relatório HTML</span> | <span class="ci-ui" data-key="DiagnosticsHtmlHint">Uma página autónoma para qualquer navegador</span> |
+| <span class="ci-ui" data-key="DiagnosticsPdf">Relatório PDF</span> | <span class="ci-ui" data-key="DiagnosticsPdfHint">O mesmo relatório para imprimir ou anexar</span> |
 
-<span class="ci-ui">O pacote de diagnóstico (ZIP) contém versões, fornecedores, estado, recursos, definições e erros recentes
+<span class="ci-ui" data-key="DiagnosticsPackageHint">O pacote de diagnóstico (ZIP) contém versões, fornecedores, estado, recursos, definições e erros recentes
 sanitizados – sem segredos, tokens, cadeias de ligação, conteúdos de documentos, textos de consultas nem caminhos do servidor. As transferências são auditadas.</span>
 Entre outros dados, contém a versão, o modo, o sistema operativo, o fornecedor e o tamanho da base de dados, os perfis de embedding, as
 definições do sistema e de monitorização, as notificações em aberto, um resumo dos recursos e as constatações da configuração (por exemplo,

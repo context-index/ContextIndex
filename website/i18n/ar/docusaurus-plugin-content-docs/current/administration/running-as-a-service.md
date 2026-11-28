@@ -30,7 +30,7 @@ description: "شغّل مضيف الويب في ContextIndex بوصفه خدمة
 | launchd | ملف السجل المحدد في plist (`StandardOutPath` / `StandardErrorPath`) |
 | Docker | `docker logs <container>` أو `docker compose logs contextindex` |
 
-يبقى الرمز صالحًا لمدة 30 دقيقة. وللحصول على رمز جديد، اختر <span class="ci-ui">طلب رمز جديد</span> في صفحة الإعداد (يظهر الرمز في السجل)، أو أصدِر رمزًا على الخادم **باستخدام حساب الخدمة**، مع دليل بيانات الخدمة، كي يُصدَر للتثبيت الصحيح:
+يبقى الرمز صالحًا لمدة 30 دقيقة. وللحصول على رمز جديد، اختر <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span> في صفحة الإعداد (يظهر الرمز في السجل)، أو أصدِر رمزًا على الخادم **باستخدام حساب الخدمة**، مع دليل بيانات الخدمة، كي يُصدَر للتثبيت الصحيح:
 
 ```bash
 sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex   # Linux

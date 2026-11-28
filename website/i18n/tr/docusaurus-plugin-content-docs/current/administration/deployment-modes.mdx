@@ -34,7 +34,7 @@ Ortam değişkenleriyle aynı yapılandırma (Docker ve hizmetler için): `Conte
   alt="Merkezi kurulumun kenar çubuğunun üst kısmı: logo ve Merkezi · ekip örneği etiketi"
 />
 
-Kenar çubuğunda logonun altındaki etikette <span class="ci-ui">Yerel örnek</span> veya <span class="ci-ui">Merkezi · ekip
+Kenar çubuğunda logonun altındaki etikette <span class="ci-ui" data-key="InstanceLocal">Yerel örnek</span> veya <span class="ci-ui" data-key="InstanceCentral">Merkezi · ekip
 örneği</span> yazar. Yöneticiler modu **Yönetim → Tanılama** sayfasında da görebilir:
 
 <Screenshot
@@ -48,12 +48,12 @@ Kenar çubuğunda logonun altındaki etikette <span class="ci-ui">Yerel örnek</
   ]}
 />
 
-1. <span class="ci-ui">Dağıtım modu</span>: `Local` veya `Central`.
-2. <span class="ci-ui">Genel temel URL</span>: `ContextIndex:PublicBaseUrl` veya ayarlanmamışsa `–`.
-3. <span class="ci-ui">Uzak MCP (Streamable HTTP)</span>: `/mcp` uç noktasının sunulup sunulmadığı (`ContextIndex:RemoteMcp:Enabled`) ve
+1. <span class="ci-ui" data-key="DeploymentMode">Dağıtım modu</span>: `Local` veya `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">Genel temel URL</span>: `ContextIndex:PublicBaseUrl` veya ayarlanmamışsa `–`.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">Uzak MCP (Streamable HTTP)</span>: `/mcp` uç noktasının sunulup sunulmadığı (`ContextIndex:RemoteMcp:Enabled`) ve
    sınırı; örneğin <span class="ci-ui">Etkin · 240 istek/dakika</span>.
-4. <span class="ci-ui">Harici oturum açma (OIDC)</span>: <span class="ci-ui">Devre dışı</span> veya düğme metni ve kimlik sağlayıcısıyla
-   birlikte <span class="ci-ui">Etkin</span> (bkz. [Tek oturum açma](./single-sign-on)).
+4. <span class="ci-ui" data-key="ExternalSignIn">Harici oturum açma (OIDC)</span>: <span class="ci-ui" data-key="Disabled">Devre dışı</span> veya düğme metni ve kimlik sağlayıcısıyla
+   birlikte <span class="ci-ui" data-key="Enabled">Etkin</span> (bkz. [Tek oturum açma](./single-sign-on)).
 
 **Yönetim → İzleme ayarları** sayfasındaki kullanım ve kaynak bütçeleri de modla başlar; örneğin
 <span class="ci-ui">Merkezi mod · 0 dizinleme kısıtlama duraklaması · …</span>.
@@ -71,7 +71,7 @@ Kenar çubuğunda logonun altındaki etikette <span class="ci-ui">Yerel örnek</
 | Ters proxy üst bilgileri | Yok sayılır. | Güvenilir proxy'lerden gelen `X-Forwarded-For`, `X-Forwarded-Proto` ve `X-Forwarded-Host` (aşağıya bakın). |
 | Kaynak klasörler | `AllowedSourceRoots` olmadan: makinenin yerel sabit sürücüsündeki herhangi bir klasör (veri dizini hariç). | Yalnızca `AllowedSourceRoots` altındaki klasörler. Kökler belirtilmediğinde hiçbir yerel klasör dizinlenemez. |
 | Tek bir projede Git çalışma ağaçlarını karıştırma ("Otomatik") | İzin verilir ve uyarı gösterilir. | Engellenir. Bkz. [Ayarlar](./settings). |
-| Proje sihirbazı | <span class="ci-ui">Yerel mod: bu makinedeki klasörler</span> | <span class="ci-ui">Merkezi mod: sunucu yolları</span> (<span class="ci-ui">Yollar, bilgisayarınızdaki değil ContextIndex sunucusundaki klasörlerdir. Yalnızca AllowedSourceRoots içindeki klasörler eklenebilir.</span>) |
+| Proje sihirbazı | <span class="ci-ui" data-key="LocalPathsTitle">Yerel mod: bu makinedeki klasörler</span> | <span class="ci-ui" data-key="CentralPathsTitle">Merkezi mod: sunucu yolları</span> (<span class="ci-ui" data-key="CentralPathsText">Yollar, bilgisayarınızdaki değil ContextIndex sunucusundaki klasörlerdir. Yalnızca AllowedSourceRoots içindeki klasörler eklenebilir.</span>) |
 | API ve MCP hız sınırları | <span class="ci-ui">Yerel mod: sunucu yalnızca geri döngü adresinde dinler; hız sınırları, kontrolden çıkan yerel istemcilere karşı koruma sağlar.</span> | <span class="ci-ui">Merkezi mod: API ve MCP sınırları önce API anahtarı başına, ardından kullanıcı başına, sonra istemci adresi başına uygulanır.</span> |
 | Uzak MCP istemcileri için OAuth sunucusu | Geri döngü üzerinden çalışır. | `ContextIndex:PublicBaseUrl` (veya açıkça belirtilmiş bir `AllowedHosts` listesi) gerektirir; aşağıya bakın. |
 
@@ -100,15 +100,15 @@ recommended for concurrent users and indexing.</span> mesajını bildirir. SQLit
 
 **Yönetim → Tanılama → Kaynak klasör politikası**, bu sunucunun neleri dizinleyebileceğini gösterir:
 
-1. <span class="ci-ui">Dağıtım modu</span>.
-2. <span class="ci-ui">İzin verilen kaynak kökleri</span>: `ContextIndex:AllowedSourceRoots`. Kökler belirtilmediğinde Yerel modda
-   <span class="ci-ui">herhangi bir yerel sabit yol (yerel mod, ContextIndex:AllowedSourceRoots boş)</span>, Merkezi modda ise
-   <span class="ci-msg">Hiçbiri yapılandırılmamış: merkezi bir sunucu, ContextIndex:AllowedSourceRoots ayarlanana kadar hiçbir yerel klasörü dizinlemez.</span>
+1. <span class="ci-ui" data-key="DeploymentMode">Dağıtım modu</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">İzin verilen kaynak kökleri</span>: `ContextIndex:AllowedSourceRoots`. Kökler belirtilmediğinde Yerel modda
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">herhangi bir yerel sabit yol (yerel mod, ContextIndex:AllowedSourceRoots boş)</span>, Merkezi modda ise
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">Hiçbiri yapılandırılmamış: merkezi bir sunucu, ContextIndex:AllowedSourceRoots ayarlanana kadar hiçbir yerel klasörü dizinlemez.</span>
    yazar.
-3. <span class="ci-ui">Asla dizinlenmez</span>: veri dizini; <span class="ci-ui">veri dizini, üst klasörleri ve alt klasörleri</span>
+3. <span class="ci-ui" data-key="SourcePolicyDenied">Asla dizinlenmez</span>: veri dizini; <span class="ci-ui" data-key="SourcePolicyDeniedHint">veri dizini, üst klasörleri ve alt klasörleri</span>
    notuyla birlikte.
-4. <span class="ci-ui">İzin verilen uzak ana bilgisayarlar</span>: uzak Git yansıları için `ContextIndex:Git:AllowedRemoteHosts` veya
-   <span class="ci-ui">herhangi bir ana bilgisayar</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">İzin verilen uzak ana bilgisayarlar</span>: uzak Git yansıları için `ContextIndex:Git:AllowedRemoteHosts` veya
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">herhangi bir ana bilgisayar</span>.
 
 Ağ (UNC) yolları yalnızca kendisi de UNC yolu olan bir kökün altında kabul edilir. Politika uygulanmadan önce kaydedilmiş klasörler,
 bunlara izin verecek yapılandırmayla birlikte aynı sayfada listelenir; bkz. [Tanılama](./diagnostics#source-folder-policy).

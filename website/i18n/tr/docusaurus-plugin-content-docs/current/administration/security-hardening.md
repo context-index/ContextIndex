@@ -68,8 +68,8 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 - Ekip sunucusu için PostgreSQL kullanın ve ContextIndex'e süper kullanıcı yerine kendine ait bir rol verin.
 - Proje veritabanları için `CREATEDB` yetkisine sahip bir hazırlık rolü (süper kullanıcı olmayan) ve bu yetkiye sahip olmayan ayrı bir **çalışma zamanı rolü** kullanın
   ([Veritabanı bağlantıları](./database-connections)). ContextIndex, proje veritabanlarını yalnızca çalışma zamanı rolüyle okur ve yazar.
-- Veritabanı sunucusuna bağlantıyı şifreleyin: <span class="ci-ui">SSL/TLS modu</span> için *Zorunlu*,
-  <span class="ci-ui">Sertifika doğrulama</span> için *Sertifika yetkilisi ve ana bilgisayar adı* seçeneğini kullanın ve sunucunun kök sertifikası
+- Veritabanı sunucusuna bağlantıyı şifreleyin: <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> için *Zorunlu*,
+  <span class="ci-ui" data-key="CertificateValidation">Sertifika doğrulama</span> için *Sertifika yetkilisi ve ana bilgisayar adı* seçeneğini kullanın ve sunucunun kök sertifikası
   sistemin güven deposunda bulunmuyorsa sertifikayı `<data>/certificates` dizinine yerleştirin.
 - Bağlantı dizesini bir ortam değişkeninde veya gizli bilgi deposunda tutun; hiçbir zaman sürüm kontrolü altındaki `appsettings.json` dosyasında tutmayın.
 - `ContextIndex:Database:Migrations:AutomaticUpgrade` ayarını `Safe` değerinde tutun; böylece PostgreSQL şeması yalnızca bir yedeklemeyi

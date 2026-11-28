@@ -61,7 +61,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 Öffne **http://127.0.0.1:5184** und schliesse die [Ersteinrichtung](../getting-started/first-run-setup) ab. Wenn du das Konsolenfenster schliesst (oder
-<kbd>Ctrl</kbd>+<kbd>C</kbd> drückst), wird ContextIndex beendet; laufende Indizierungsläufe werden als <span class="ci-ui">Unterbrochen</span> markiert und beim nächsten
+<kbd>Ctrl</kbd>+<kbd>C</kbd> drückst), wird ContextIndex beendet; laufende Indizierungsläufe werden als <span class="ci-ui" data-key="ChatStatusInterrupted">Unterbrochen</span> markiert und beim nächsten
 Start inkrementell fortgesetzt.
 
 ### SmartScreen {#smartscreen}

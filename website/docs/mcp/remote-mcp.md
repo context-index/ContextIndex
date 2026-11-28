@@ -11,7 +11,7 @@ callers authenticate, what the limits are and what each error means.
 
 | | |
 |---|---|
-| Address | `<base URL>/mcp`, for example `https://contextindex.example.org/mcp`. The <span class="ci-ui">Endpoint</span> on the [Integrations &amp; MCP](./connect-a-client.md#remote-http-tab) page shows yours. |
+| Address | `<base URL>/mcp`, for example `https://contextindex.example.org/mcp`. The <span class="ci-ui" data-key="Endpoint">Endpoint</span> on the [Integrations &amp; MCP](./connect-a-client.md#remote-http-tab) page shows yours. |
 | Methods | `POST` only (stateless; `GET` and `DELETE` answer `405`) |
 | Request headers | `Content-Type: application/json`, `Accept: application/json, text/event-stream`, and the credentials |
 | Response | `text/event-stream` with one `message` event per request |
@@ -39,7 +39,7 @@ seconds.
 ### API keys {#api-keys}
 
 API keys are the simplest credential for agents. Each user creates their own on the page
-[API Access](../user-guide/api-access.mdx) (side navigation <span class="ci-ui">Developers</span> → <span class="ci-ui">API
+[API Access](../user-guide/api-access.mdx) (side navigation <span class="ci-ui" data-key="NavDevelopers">Developers</span> → <span class="ci-ui" data-key="NavApiAccess">API
 Access</span>), or with `POST /api/v1/account/api-keys` from a browser session.
 
 | Property | Rule |
@@ -115,37 +115,37 @@ browser and refresh their tokens themselves. No key is copied by hand. The serve
 
 | Scope | Shown on the consent page as | Meaning |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">search and read knowledge of your projects</span> | The read scope. Always granted, also when the client does not ask for it. Required on every token. |
-| `mcp:write` | <span class="ci-ui">change data in the projects you manage through plugin MCP tools</span> | Only when requested and consented. On `/mcp` only, for plugin MCP tools that change data; the HTTP API stays read-only. |
-| `openid` | <span class="ci-ui">confirm your identity</span> | OpenID Connect sign-in |
-| `profile` | <span class="ci-ui">your user name</span> | The user name in the identity token |
-| `offline_access` | <span class="ci-ui">stay connected until revoked (refresh tokens)</span> | Issues a refresh token |
+| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">search and read knowledge of your projects</span> | The read scope. Always granted, also when the client does not ask for it. Required on every token. |
+| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">change data in the projects you manage through plugin MCP tools</span> | Only when requested and consented. On `/mcp` only, for plugin MCP tools that change data; the HTTP API stays read-only. |
+| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">confirm your identity</span> | OpenID Connect sign-in |
+| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">your user name</span> | The user name in the identity token |
+| `offline_access` | <span class="ci-ui" data-key="OAuthScopeOffline">stay connected until revoked (refresh tokens)</span> | Issues a refresh token |
 
 Other requested scopes are ignored. Clients registered before `mcp:write` existed may request it too: ContextIndex adds the scope to
 every client when it starts (audited as `oauth.client-updated`); the user still decides on the consent page.
 
 #### The consent page {#consent}
 
-After signing in, the user sees <span class="ci-ui">Authorize application</span>:
+After signing in, the user sees <span class="ci-ui" data-key="OAuthConsentTitle">Authorize application</span>:
 
 - <span class="ci-ui">&lt;client name&gt; requests access to ContextIndex as &lt;user&gt;.</span>
 - <span class="ci-ui">Client ID &lt;id&gt;; you will be returned to &lt;address&gt;.</span>: check that the address is the one of your
   tool (for a local agent, `http://127.0.0.1:…` or `http://localhost:…`).
-- For self-registered clients, a warning: <span class="ci-ui">This application registered itself and was not reviewed by an
+- For self-registered clients, a warning: <span class="ci-ui" data-key="OAuthConsentDynamicWarning">This application registered itself and was not reviewed by an
   administrator. Only continue if you started this sign-in yourself.</span>
 - The requested scopes with their meaning (table above).
-- <span class="ci-ui">Access is read-only: the application can search and read the projects you can access, but can never change
+- <span class="ci-ui" data-key="OAuthConsentReadOnly">Access is read-only: the application can search and read the projects you can access, but can never change
   data or administer ContextIndex. It ends when you change your password or an administrator removes the application.</span>
-  When the client asks for `mcp:write`, a warning replaces it: <span class="ci-ui">The application also asks to change data: MCP tools
+  When the client asks for `mcp:write`, a warning replaces it: <span class="ci-ui" data-key="OAuthConsentMcpWrite">The application also asks to change data: MCP tools
   of plugins may create, change or delete content in the projects you may manage, on your behalf. Every call is recorded in the audit
   log. Approve only applications you trust.</span>
-- The buttons <span class="ci-ui">Deny</span> and <span class="ci-ui">Allow read-only access</span> (with `mcp:write`:
-  <span class="ci-ui">Allow access</span>).
+- The buttons <span class="ci-ui" data-key="OAuthConsentDeny">Deny</span> and <span class="ci-ui" data-key="OAuthConsentApprove">Allow read-only access</span> (with `mcp:write`:
+  <span class="ci-ui" data-key="OAuthConsentApproveWrite">Allow access</span>).
 
 The decision is remembered per user, client and scopes: the next sign-in of the same client skips the page, unless it asks for a scope
-not consented yet (such as `mcp:write`), asks for the page again (`prompt=consent`) or registered itself (self-registered clients always ask). <span class="ci-ui">Deny</span> returns the
+not consented yet (such as `mcp:write`), asks for the page again (`prompt=consent`) or registered itself (self-registered clients always ask). <span class="ci-ui" data-key="OAuthConsentDeny">Deny</span> returns the
 OAuth error `access_denied` to the client. When the request is broken or the client is unknown, the page shows
-<span class="ci-msg">This authorization request is invalid or the application is not registered.</span>
+<span class="ci-msg" data-key="OAuthConsentInvalid">This authorization request is invalid or the application is not registered.</span>
 
 #### Tokens {#tokens}
 
@@ -159,7 +159,7 @@ OAuth error `access_denied` to the client. When the request is broken or the cli
   and on the read endpoints of the [HTTP API](../http-api/authentication.md), never on management or administration endpoints.
 - Every request re-checks the user. **Disabling, locking or deleting the account, a password change or a role change** invalidates all
   of the user's tokens and refresh tokens at once (the token carries a fingerprint of the account's security stamp).
-- **Deleting the client** under <span class="ci-ui">OAuth clients</span> revokes its consents and all its tokens.
+- **Deleting the client** under <span class="ci-ui" data-key="OAuthClients">OAuth clients</span> revokes its consents and all its tokens.
 - Clients can revoke their own tokens at `/connect/revoke`.
 - Tokens are signed and encrypted with RSA keys that ContextIndex generates once and stores in `<data directory>/keys/oauth-*.key`,
   encrypted with ASP.NET Core Data Protection. Operators can supply PKCS#12 certificates instead (`ContextIndex:OAuth:SigningCertificatePath`,
@@ -167,7 +167,7 @@ OAuth error `access_denied` to the client. When the request is broken or the cli
 
 #### Registered clients {#registered-clients}
 
-An administrator registers OAuth clients under <span class="ci-ui">Developers</span> → <span class="ci-ui">OAuth clients</span>
+An administrator registers OAuth clients under <span class="ci-ui" data-key="NavDevelopers">Developers</span> → <span class="ci-ui" data-key="OAuthClients">OAuth clients</span>
 (`/admin/oauth-clients`, see [OAuth clients](../administration/oauth-clients.mdx)) or with `POST /api/v1/admin/oauth-clients`. Clients
 are **public** (no secret), must use PKCE and may only use the authorization code and refresh token grants.
 
@@ -235,7 +235,7 @@ Every tool call, on both transports, is recorded for [MCP analytics](../user-gui
 (characters ÷ 4), and the project when the call names exactly one. The caller is identified only from the authenticated credential:
 user id, API key **id**, OAuth client id and the authentication method. **Arguments and results are never stored.**
 
-The `clientInfo` name that a client reports about itself is kept as an untrusted label while <span class="ci-ui">Store MCP client
+The `clientInfo` name that a client reports about itself is kept as an untrusted label while <span class="ci-ui" data-key="StoreMcpClientLabels">Store MCP client
 labels</span> is on (Monitoring settings; printable ASCII, at most 64 characters). Rejected MCP requests (401/403) raise a warning
 notification when there are at least 20 in 15 minutes (`mcpAuthFailureWarningCount`).
 

@@ -134,15 +134,15 @@ continuam a funcionar.
 ## A partir da aplicação {#from-the-application}
 
 Uma instalação direta (um arquivo de versão extraído, como serviço do Windows, serviço systemd, agente launchd ou numa consola) pode
-instalar ela própria uma versão mais recente: **Administração → Atualizações**, <span class="ci-ui">Instalar atualização</span> e depois
-<span class="ci-ui">Reiniciar e instalar</span> (ou `contextindex updates install <version>` e `contextindex updates install-restart`).
+instalar ela própria uma versão mais recente: **Administração → Atualizações**, <span class="ci-ui" data-key="UpdInstButton">Instalar atualização</span> e depois
+<span class="ci-ui" data-key="UpdInstRestart">Reiniciar e instalar</span> (ou `contextindex updates install <version>` e `contextindex updates install-restart`).
 Segue as mesmas regras do procedimento manual abaixo, de forma automatizada:
 
 | Passo manual | Instalação a partir da aplicação |
 |---|---|
 | Verificar a transferência | SHA-256 face a `SHA256SUMS.txt` e ao resumo criptográfico do GitHub e, em seguida, um arranque de teste dos dois novos programas nesta máquina. |
 | Instalar junto à versão antiga, nunca por cima dela | Extraída para `<folder>.update-<version>` junto à instalação (estrutura de ligação de Linux/macOS: `contextindex-<version>-<rid>` e a ligação `current`). |
-| Fazer uma cópia de segurança | A nova versão faz uma cópia de segurança do SQLite (verificada) antes de o atualizar; o PostgreSQL precisa do seu `pg_dump` e da confirmação <span class="ci-ui">Fiz uma cópia de segurança de todas as bases de dados PostgreSQL (pg_dump)</span>. |
+| Fazer uma cópia de segurança | A nova versão faz uma cópia de segurança do SQLite (verificada) antes de o atualizar; o PostgreSQL precisa do seu `pg_dump` e da confirmação <span class="ci-ui" data-key="UpdInstConfirmBackup">Fiz uma cópia de segurança de todas as bases de dados PostgreSQL (pg_dump)</span>. |
 | Parar, apontar o serviço para a nova pasta, iniciar | Um único reinício: as pastas são trocadas enquanto nenhum processo do ContextIndex está em execução (Windows: um auxiliar PowerShell depois de o processo terminar); o gestor de serviços (código de saída 75) ou o ContextIndex arranca a nova versão. |
 | Manter a pasta antiga como caminho de regresso | Mantida como `<folder>.previous-<version>`; **reversão automática** quando a nova versão não arranca, incluindo a base de dados SQLite que atualizou. |
 
@@ -268,7 +268,7 @@ e o superutilizador `postgres` tem a sua própria palavra-passe (`CONTEXTINDEX_D
 
 Os volumes criados **antes** desta alteração continuam a funcionar, mas neles o ContextIndex continua a ligar-se como o superutilizador `contextindex` (o
 superutilizador de inicialização da imagem; o PostgreSQL não lhe pode retirar o direito de superutilizador, e os scripts de inicialização nunca são executados num volume existente). A
-verificação <span class="ci-ui">Privilégio de criação de bases de dados</span> da ligação guardada apresenta então
+verificação <span class="ci-ui" data-key="CheckCreateDatabase">Privilégio de criação de bases de dados</span> da ligação guardada apresenta então
 <span class="ci-ui">'contextindex' é um superutilizador (uma função apenas com CREATEDB é suficiente e mais segura).</span> Para mudar um volume destes para uma
 função de aplicação separada, por exemplo `contextindex_app`:
 
@@ -296,8 +296,8 @@ Em seguida:
    `CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (o superutilizador `contextindex` mantém a sua palavra-passe; a
    variável só é lida quando um volume é inicializado).
 2. Inicie novamente: `docker compose $F up -d`.
-3. Edite a ligação PostgreSQL guardada (**Administração → Ligações de base de dados**): <span class="ci-ui">Utilizador de aprovisionamento</span>
-   `contextindex_app` com a nova palavra-passe e, em seguida, <span class="ci-ui">Testar novamente a ligação guardada</span>. Todas as verificações são bem-sucedidas, e a
+3. Edite a ligação PostgreSQL guardada (**Administração → Ligações de base de dados**): <span class="ci-ui" data-key="ProvisioningUser">Utilizador de aprovisionamento</span>
+   `contextindex_app` com a nova palavra-passe e, em seguida, <span class="ci-ui" data-key="RetestConnection">Testar novamente a ligação guardada</span>. Todas as verificações são bem-sucedidas, e a
    nota sobre o superutilizador desaparece.
 4. Opcionalmente, altere a palavra-passe do superutilizador (`ALTER ROLE contextindex PASSWORD '…'`), uma vez que o ContextIndex a conhecia até agora.
 

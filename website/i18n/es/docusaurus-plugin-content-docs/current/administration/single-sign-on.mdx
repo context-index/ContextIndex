@@ -19,7 +19,7 @@ Google Workspace, Authentik, ADFS y otros). Las cuentas locales siguen funcionan
   ]}
 />
 
-1. El formulario de inicio de sesión local (<span class="ci-ui">Nombre de usuario</span>, <span class="ci-ui">Contraseña</span>, <span class="ci-ui">Iniciar sesión</span>):
+1. El formulario de inicio de sesión local (<span class="ci-ui" data-key="NtfSmtpUser">Nombre de usuario</span>, <span class="ci-ui" data-key="NtfSmtpPassword">Contraseña</span>, <span class="ci-ui" data-key="MailLinkButton">Iniciar sesión</span>):
    para cuentas locales, también cuando el inicio de sesión único está activado.
 2. El botón del proveedor de identidad, con el texto de `ContextIndex:Oidc:DisplayName` (valor predeterminado: `Company sign-in`). Solo se muestra
    cuando el inicio de sesión único está habilitado.
@@ -103,8 +103,8 @@ proveedor permita al usuario iniciar sesión) o elimínelo del proveedor.
 
 :::
 
-Las cuentas de inicio de sesión único llevan la etiqueta <span class="ci-ui">externa</span> en Usuarios y acceso y no tienen contraseña ni
-botón <span class="ci-ui">Restablecer contraseña</span>.
+Las cuentas de inicio de sesión único llevan la etiqueta <span class="ci-ui" data-key="ExternalAccount">externa</span> en Usuarios y acceso y no tienen contraseña ni
+botón <span class="ci-ui" data-key="ResetPassword">Restablecer contraseña</span>.
 
 ## Sesiones {#sessions}
 
@@ -118,7 +118,7 @@ deshabilitados, los cambios de rol y los restablecimientos de contraseña ponen 
 
 ## Mensajes y soluciones {#messages-and-solutions}
 
-Cualquier fallo lleva a la página de inicio de sesión con el mensaje <span class="ci-msg">El inicio de sesión externo ha fallado o no está permitido.</span> El
+Cualquier fallo lleva a la página de inicio de sesión con el mensaje <span class="ci-msg" data-key="LoginExternalFailed">El inicio de sesión externo ha fallado o no está permitido.</span> El
 [registro de auditoría](./security-and-audit) indica el motivo:
 
 | Acción de auditoría | Causa | Solución |
@@ -130,7 +130,7 @@ Cualquier fallo lleva a la página de inicio de sesión con el mensaje <span cla
 | `login.external-succeeded` | Un inicio de sesión correcto. | |
 | `user.provisioned-external` | Se ha creado una cuenta en el primer inicio de sesión (*Detalles*: el rol). | |
 
-**Administración → Diagnóstico** muestra <span class="ci-ui">Inicio de sesión externo (OIDC)</span> con el texto del botón y la autoridad,
+**Administración → Diagnóstico** muestra <span class="ci-ui" data-key="ExternalSignIn">Inicio de sesión externo (OIDC)</span> con el texto del botón y la autoridad,
 lo que confirma qué ha leído el servidor de su configuración. Más ayuda: [Problemas de inicio de sesión](../troubleshooting/sign-in-problems).
 
 ## Casos de uso {#use-cases}

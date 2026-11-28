@@ -22,21 +22,21 @@ unter **Administration → Datenbankverbindungen → Testen**) enthalten zwei Ze
   ]}
 />
 
-1. <span class="ci-ui">pgvector verfügbar</span>: Ist die Erweiterung auf dem Server installiert?
-2. <span class="ci-ui">pgvector in neuen Datenbanken</span>: Kann eine neue Projektdatenbank sie aktivieren?
+1. <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector verfügbar</span>: Ist die Erweiterung auf dem Server installiert?
+2. <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector in neuen Datenbanken</span>: Kann eine neue Projektdatenbank sie aktivieren?
 
 Die genauen Meldungen und ihre jeweilige Bedeutung:
 
 | Prüfung | Status | Meldung | Bedeutung |
 |---|---|---|---|
-| pgvector verfügbar | <span class="ci-ui">Fehlgeschlagen</span> | <span class="ci-msg">Die Erweiterung pgvector ist auf dem Server nicht installiert. Installiere das pgvector-Paket für diese PostgreSQL-Version.</span> | Auf dem Server fehlen die pgvector-Dateien. [Installiere pgvector](#install-pgvector). |
-| pgvector in neuen Datenbanken | <span class="ci-ui">Unbekannt – nicht geprüft</span> | <span class="ci-msg">Nicht geprüft (pgvector ist nicht verfügbar).</span> | Ergibt sich aus der Zeile darüber. |
-| pgvector verfügbar | <span class="ci-ui">Bestätigt</span> | <span class="ci-msg">pgvector 0.8.7 ist verfügbar.</span> | Installiert (die Version auf dem Server). |
-| pgvector in neuen Datenbanken | <span class="ci-ui">Bestätigt</span> | <span class="ci-msg">pgvector 0.8.7 ist in template1 installiert: Neue Projektdatenbanken übernehmen es.</span> | Der empfohlene Zustand für eine Rolle mit CREATEDB. |
-| pgvector in neuen Datenbanken | <span class="ci-ui">Bestätigt</span> | <span class="ci-msg">Superuser können pgvector in neuen Datenbanken aktivieren.</span> | Der Benutzer für die Bereitstellung ist ein Superuser. |
-| pgvector in neuen Datenbanken | <span class="ci-ui">Bestätigt</span> | <span class="ci-msg">pgvector ist eine vertrauenswürdige Erweiterung: Der Eigentümer einer neuen Projektdatenbank kann sie aktivieren.</span> | Die Erweiterung wurde auf diesem Server als vertrauenswürdig markiert. |
-| pgvector in neuen Datenbanken | <span class="ci-ui">Nicht erlaubt</span> | <span class="ci-msg">pgvector ist auf diesem Server keine vertrauenswürdige Erweiterung: Nur ein Superuser kann sie aktivieren. Installiere sie in template1 (neue Datenbanken übernehmen sie) oder markiere sie als vertrauenswürdig.</span> | Installiert, aber eine Rolle, die nur CREATEDB hat, kann sie nicht aktivieren. [Aktiviere sie in template1](#enable-pgvector-for-new-databases-template1). |
-| pgvector in neuen Datenbanken | <span class="ci-ui">Nicht erlaubt</span> | <span class="ci-msg">pgvector ist vertrauenswürdig, aber diese Rolle kann keine Datenbanken anlegen (und besitzen).</span> | Erteile der Rolle CREATEDB: `ALTER ROLE "name" CREATEDB;` |
+| pgvector verfügbar | <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span> | <span class="ci-msg" data-key="Svc_PgVectorMissing">Die Erweiterung pgvector ist auf dem Server nicht installiert. Installiere das pgvector-Paket für diese PostgreSQL-Version.</span> | Auf dem Server fehlen die pgvector-Dateien. [Installiere pgvector](#install-pgvector). |
+| pgvector in neuen Datenbanken | <span class="ci-ui" data-key="CheckUnknown">Unbekannt – nicht geprüft</span> | <span class="ci-msg" data-key="Svc_PgVectorNotTested">Nicht geprüft (pgvector ist nicht verfügbar).</span> | Ergibt sich aus der Zeile darüber. |
+| pgvector verfügbar | <span class="ci-ui" data-key="CheckVerified">Bestätigt</span> | <span class="ci-msg">pgvector 0.8.7 ist verfügbar.</span> | Installiert (die Version auf dem Server). |
+| pgvector in neuen Datenbanken | <span class="ci-ui" data-key="CheckVerified">Bestätigt</span> | <span class="ci-msg">pgvector 0.8.7 ist in template1 installiert: Neue Projektdatenbanken übernehmen es.</span> | Der empfohlene Zustand für eine Rolle mit CREATEDB. |
+| pgvector in neuen Datenbanken | <span class="ci-ui" data-key="CheckVerified">Bestätigt</span> | <span class="ci-msg" data-key="Svc_PgVectorSuperuser">Superuser können pgvector in neuen Datenbanken aktivieren.</span> | Der Benutzer für die Bereitstellung ist ein Superuser. |
+| pgvector in neuen Datenbanken | <span class="ci-ui" data-key="CheckVerified">Bestätigt</span> | <span class="ci-msg" data-key="Svc_PgVectorTrusted">pgvector ist eine vertrauenswürdige Erweiterung: Der Eigentümer einer neuen Projektdatenbank kann sie aktivieren.</span> | Die Erweiterung wurde auf diesem Server als vertrauenswürdig markiert. |
+| pgvector in neuen Datenbanken | <span class="ci-ui" data-key="CheckNotPermitted">Nicht erlaubt</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector ist auf diesem Server keine vertrauenswürdige Erweiterung: Nur ein Superuser kann sie aktivieren. Installiere sie in template1 (neue Datenbanken übernehmen sie) oder markiere sie als vertrauenswürdig.</span> | Installiert, aber eine Rolle, die nur CREATEDB hat, kann sie nicht aktivieren. [Aktiviere sie in template1](#enable-pgvector-for-new-databases-template1). |
+| pgvector in neuen Datenbanken | <span class="ci-ui" data-key="CheckNotPermitted">Nicht erlaubt</span> | <span class="ci-msg" data-key="Svc_PgVectorTrustedNoCreate">pgvector ist vertrauenswürdig, aber diese Rolle kann keine Datenbanken anlegen (und besitzen).</span> | Erteile der Rolle CREATEDB: `ALTER ROLE "name" CREATEDB;` |
 
 Wenn die Verwaltungsdatenbank selbst geprüft wird (Administration → Datenbank), lauten die Meldungen
 <span class="ci-msg">… ist erreichbar, aber die Erweiterung pgvector ist auf dem Server nicht installiert.</span> oder
@@ -164,7 +164,7 @@ Verbinde dich als Superuser (zum Beispiel `postgres`) mit `template1` und führe
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-Teste die Verbindung in ContextIndex erneut: Bei <span class="ci-ui">pgvector in neuen Datenbanken</span> steht jetzt
+Teste die Verbindung in ContextIndex erneut: Bei <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector in neuen Datenbanken</span> steht jetzt
 <span class="ci-msg">pgvector 0.8.7 ist in template1 installiert: Neue Projektdatenbanken übernehmen es.</span>
 
 :::caution[Die Erweiterung als vertrauenswürdig markieren]
@@ -197,8 +197,8 @@ SELECT extversion FROM pg_extension WHERE extname = 'vector';
 SELECT rolname, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = 'contextindex';
 ```
 
-Wähle danach in ContextIndex erneut <span class="ci-ui">Verbindung testen</span>. In beiden pgvector-Zeilen sollte
-<span class="ci-ui">Bestätigt</span> stehen.
+Wähle danach in ContextIndex erneut <span class="ci-ui" data-key="ObsTestConnection">Verbindung testen</span>. In beiden pgvector-Zeilen sollte
+<span class="ci-ui" data-key="CheckVerified">Bestätigt</span> stehen.
 
 ## pgvector später aktualisieren {#updating-pgvector-later}
 
@@ -250,7 +250,7 @@ Prüfe jeden Befehl, bevor du ihn ausführst, und führe die Befehle nach Mögli
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
-| Installiert, aber <span class="ci-ui">pgvector verfügbar</span> schlägt weiterhin fehl | pgvector wurde für eine **andere** PostgreSQL-Version kompiliert oder installiert (mehrere Versionen auf dem Rechner). | Installiere es für die Version, die `SELECT version();` meldet (`PGROOT` unter Windows, `PG_CONFIG` unter Linux und macOS, das Paket mit der richtigen Nummer). |
+| Installiert, aber <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector verfügbar</span> schlägt weiterhin fehl | pgvector wurde für eine **andere** PostgreSQL-Version kompiliert oder installiert (mehrere Versionen auf dem Rechner). | Installiere es für die Version, die `SELECT version();` meldet (`PGROOT` unter Windows, `PG_CONFIG` unter Linux und macOS, das Paket mit der richtigen Nummer). |
 | `could not open extension control file ".../vector.control"` beim Ausführen von `CREATE EXTENSION` | Wie oben: Die Dateien liegen nicht im Erweiterungsordner dieses Servers. | Wie oben. |
 | `permission denied to create extension "vector"` | Die Rolle ist kein Superuser und pgvector ist nicht vertrauenswürdig. | [Aktiviere es in template1](#enable-pgvector-for-new-databases-template1) als Superuser. |
 | Docker: Auch nach dem Wechsel des Images fehlt pgvector weiterhin | Der Container läuft noch mit dem alten Image. | Erstelle den Container neu (`docker compose up -d --force-recreate`) und behalte dabei das Daten-Volume bei. |

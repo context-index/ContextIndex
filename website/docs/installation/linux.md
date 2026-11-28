@@ -219,7 +219,7 @@ Central mode are in [Deployment modes](../administration/deployment-modes) and [
 
 Git refuses to work in a repository owned by another operating system user (*dubious ownership*). When the service user indexes
 repositories it does not own, Git-aware indexing does not work for them: a working-tree folder is then read as plain files (no branch,
-no commit, no uncommitted-change flags), and a folder with the Git mode <span class="ci-ui">Branch / tag / commit</span> fails. Either
+no commit, no uncommitted-change flags), and a folder with the Git mode <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> fails. Either
 let the service user own (or clone) the repositories, or, **for trusted repositories only**, set
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` for the service (Git's ownership check is then disabled for ContextIndex).
 

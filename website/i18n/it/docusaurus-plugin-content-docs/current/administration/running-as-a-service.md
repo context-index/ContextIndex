@@ -44,7 +44,7 @@ nel suo registro:
 | launchd | il file di log indicato nel plist (`StandardOutPath` / `StandardErrorPath`) |
 | Docker | `docker logs <container>` oppure `docker compose logs contextindex` |
 
-Il token è valido per 30 minuti. Per ottenerne uno nuovo, seleziona <span class="ci-ui">Richiedi un nuovo token</span> nella pagina di configurazione (il token appare
+Il token è valido per 30 minuti. Per ottenerne uno nuovo, seleziona <span class="ci-ui" data-key="SetupTokenRequest">Richiedi un nuovo token</span> nella pagina di configurazione (il token appare
 nel registro), oppure generane uno sul server **con l'account del servizio**, specificando la directory dei dati del servizio, in modo da raggiungere
 l'installazione corretta:
 

@@ -19,7 +19,7 @@ Google Workspace, Authentik, ADFS e outros). As contas locais continuam a funcio
   ]}
 />
 
-1. O formulário de início de sessão local (<span class="ci-ui">Nome de utilizador</span>, <span class="ci-ui">Palavra-passe</span>, <span class="ci-ui">Iniciar
+1. O formulário de início de sessão local (<span class="ci-ui" data-key="NtfSmtpUser">Nome de utilizador</span>, <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span>, <span class="ci-ui" data-key="MailLinkButton">Iniciar
    sessão</span>): para contas locais, mesmo quando o início de sessão único está ativado.
 2. O botão do fornecedor de identidade, com o texto de `ContextIndex:Oidc:DisplayName` (predefinição: `Company sign-in`). Só é apresentado
    quando o início de sessão único está ativado.
@@ -103,8 +103,8 @@ fornecedor o permita) ou remova essa pessoa no fornecedor.
 
 :::
 
-As contas de início de sessão único apresentam o distintivo <span class="ci-ui">externa</span> em Utilizadores e acesso e não têm palavra-passe nem
-botão <span class="ci-ui">Repor palavra-passe</span>.
+As contas de início de sessão único apresentam o distintivo <span class="ci-ui" data-key="ExternalAccount">externa</span> em Utilizadores e acesso e não têm palavra-passe nem
+botão <span class="ci-ui" data-key="ResetPassword">Repor palavra-passe</span>.
 
 ## Sessões {#sessions}
 
@@ -118,7 +118,7 @@ utilizadores, a alteração de funções e a reposição de palavras-passe termi
 
 ## Mensagens e soluções {#messages-and-solutions}
 
-Qualquer falha termina na página de início de sessão com <span class="ci-msg">O início de sessão externo falhou ou não é permitido.</span> O
+Qualquer falha termina na página de início de sessão com <span class="ci-msg" data-key="LoginExternalFailed">O início de sessão externo falhou ou não é permitido.</span> O
 [registo de auditoria](./security-and-audit) indica o motivo:
 
 | Ação de auditoria | Causa | Solução |
@@ -130,7 +130,7 @@ Qualquer falha termina na página de início de sessão com <span class="ci-msg"
 | `login.external-succeeded` | Um início de sessão bem-sucedido. | |
 | `user.provisioned-external` | Foi criada uma conta no primeiro início de sessão (*Detalhes*: a função). | |
 
-**Administração → Diagnóstico** apresenta <span class="ci-ui">Início de sessão externo (OIDC)</span> com o texto do botão e a autoridade,
+**Administração → Diagnóstico** apresenta <span class="ci-ui" data-key="ExternalSignIn">Início de sessão externo (OIDC)</span> com o texto do botão e a autoridade,
 o que confirma os valores que o servidor leu da configuração. Mais ajuda: [Problemas de início de sessão](../troubleshooting/sign-in-problems).
 
 ## Casos de utilização {#use-cases}

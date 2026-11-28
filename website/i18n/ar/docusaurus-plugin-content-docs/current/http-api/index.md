@@ -17,7 +17,7 @@ description: واجهة HTTP API ذات الإصدارات ضمن /api/v1، وم
 
 ## المرجع التفاعلي: /api/docs {#the-interactive-reference-apidocs}
 
-افتح **`http(s)://<your host>/api/docs`** في المتصفح، مثل `http://127.0.0.1:5184/api/docs` في تثبيت محلي. في واجهة الويب، يفتح عنصر التنقل الجانبي <span class="ci-ui">توثيق API</span> والزر الذي يحمل الاسم نفسه في صفحة <span class="ci-ui">المطورون</span> المرجع في علامة تبويب جديدة.
+افتح **`http(s)://<your host>/api/docs`** في المتصفح، مثل `http://127.0.0.1:5184/api/docs` في تثبيت محلي. في واجهة الويب، يفتح عنصر التنقل الجانبي <span class="ci-ui" data-key="NavApiDocs">توثيق API</span> والزر الذي يحمل الاسم نفسه في صفحة <span class="ci-ui" data-key="NavDevelopers">المطورون</span> المرجع في علامة تبويب جديدة.
 
 | الخاصية | السلوك |
 |---|---|
@@ -52,7 +52,7 @@ description: واجهة HTTP API ذات الإصدارات ضمن /api/v1، وم
 | الوصول | أي مستدعٍ اجتاز المصادقة: جلسة متصفح أو مفتاح API أو رمز وصول OAuth. تتلقى الطلبات المجهولة الحالة `401`. |
 | النطاق | واجهة HTTP API ضمن `/api/v1` فقط. لا يشمل نقاط نهاية نماذج المتصفح ضمن `/account` و`/culture`، ولا نقطة نهاية MCP على `/mcp`، ولا نقاط نهاية OAuth ضمن `/connect`. |
 
-في صفحة <span class="ci-ui">المطورون</span>، يفتح الزر <span class="ci-ui">OpenAPI (JSON)</span> المستند في المتصفح. نزّله لاستخدامه مع مولّد عميل:
+في صفحة <span class="ci-ui" data-key="NavDevelopers">المطورون</span>، يفتح الزر <span class="ci-ui">OpenAPI (JSON)</span> المستند في المتصفح. نزّله لاستخدامه مع مولّد عميل:
 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" -o contextindex-openapi.json http://127.0.0.1:5184/openapi/v1.json
@@ -119,7 +119,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" -o contextindex-openapi.json http://127.0
 
 ## أمثلة {#examples}
 
-تستخدم الأمثلة مفتاح API في متغير البيئة `CONTEXTINDEX_KEY` ونسخة محلية على `http://127.0.0.1:5184`. أنشئ المفتاح ضمن <span class="ci-ui">الوصول عبر API</span> في واجهة الويب (راجع [الوصول عبر API](../user-guide/api-access.mdx))؛ تُعرَض القيمة السرية مرة واحدة.
+تستخدم الأمثلة مفتاح API في متغير البيئة `CONTEXTINDEX_KEY` ونسخة محلية على `http://127.0.0.1:5184`. أنشئ المفتاح ضمن <span class="ci-ui" data-key="NavApiAccess">الوصول عبر API</span> في واجهة الويب (راجع [الوصول عبر API](../user-guide/api-access.mdx))؛ تُعرَض القيمة السرية مرة واحدة.
 
 ### البحث {#example-search}
 

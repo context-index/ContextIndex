@@ -6,7 +6,7 @@ description: Les nouveautés de ContextIndex, version par version, dans l'applic
 import Screenshot from '@site/src/components/Screenshot';
 
 **Notes de version** présente les modifications de ContextIndex, version par version, jusqu'à la version installée sur ce serveur. Les notes font partie
-du build : rien n'est téléchargé. Ouvrez <span class="ci-ui">Notes de version</span> dans la barre latérale, dans le menu utilisateur ou en cliquant sur la
+du build : rien n'est téléchargé. Ouvrez <span class="ci-ui" data-key="ChatOriginReleaseNotes">Notes de version</span> dans la barre latérale, dans le menu utilisateur ou en cliquant sur la
 version dans la carte de l'instance de la barre latérale (adresse `/release-notes`).
 
 <Screenshot
@@ -20,34 +20,34 @@ version dans la carte de l'instance de la barre latérale (adresse `/release-not
   ]}
 />
 
-<span class="ci-ui">Les nouveautés de ContextIndex, version par version.</span>
+<span class="ci-ui" data-key="RnSubtitle">Les nouveautés de ContextIndex, version par version.</span>
 
-1. **La version installée** : <span class="ci-ui">Vous utilisez v…</span> et son type (<span class="ci-ui">Stable</span>, <span
-   class="ci-ui">Bêta</span>, <span class="ci-ui">Version candidate</span>, <span class="ci-ui">Préversion</span> ou <span
-   class="ci-ui">Développement</span>), avec <span class="ci-ui">Les notes de toutes les versions jusqu'à celle installée ici. Elles font partie de ce
+1. **La version installée** : <span class="ci-ui">Vous utilisez v…</span> et son type (<span class="ci-ui" data-key="RnKindStable">Stable</span>, <span
+   class="ci-ui" data-key="RnKindBeta">Bêta</span>, <span class="ci-ui" data-key="RnKindRc">Version candidate</span>, <span class="ci-ui" data-key="RnKindPrerelease">Préversion</span> ou <span
+   class="ci-ui" data-key="RnKindDevelopment">Développement</span>), avec <span class="ci-ui" data-key="RnInstalledHint">Les notes de toutes les versions jusqu'à celle installée ici. Elles font partie de ce
    build : rien n'est téléchargé.</span> Un build de développement affiche à la place <span class="ci-ui">Un build de développement : « En développement » liste ce qui a
    changé depuis la dernière version publiée. …</span>
-2. <span class="ci-ui">Rechercher dans les notes de version</span> : les correspondances sont signalées dans le texte ; les versions sans correspondance sont masquées.
-3. <span class="ci-ui">Filtrer par section</span> : une pastille par section présente (<span class="ci-ui">Points forts</span>, <span
-   class="ci-ui">Ajouts</span>, <span class="ci-ui">Modifications</span>, <span class="ci-ui">Corrections</span>, <span class="ci-ui">Sécurité</span>, <span
-   class="ci-ui">Obsolète</span>, <span class="ci-ui">Suppressions</span>, <span class="ci-ui">Autres modifications</span>). Les pastilles activées affichent uniquement les
+2. <span class="ci-ui" data-key="RnSearchLabel">Rechercher dans les notes de version</span> : les correspondances sont signalées dans le texte ; les versions sans correspondance sont masquées.
+3. <span class="ci-ui" data-key="RnFilterLabel">Filtrer par section</span> : une pastille par section présente (<span class="ci-ui" data-key="RnSectionHighlights">Points forts</span>, <span
+   class="ci-ui" data-key="RnSectionAdded">Ajouts</span>, <span class="ci-ui" data-key="RnSectionChanged">Modifications</span>, <span class="ci-ui" data-key="RnSectionFixed">Corrections</span>, <span class="ci-ui" data-key="NtfGroup_security">Sécurité</span>, <span
+   class="ci-ui" data-key="RnSectionDeprecated">Obsolète</span>, <span class="ci-ui" data-key="RnSectionRemoved">Suppressions</span>, <span class="ci-ui" data-key="RnSectionOther">Autres modifications</span>). Les pastilles activées affichent uniquement les
    sections correspondantes.
-4. Une **version**, de la plus récente à la plus ancienne : le numéro de version (<span class="ci-ui">En développement</span> pour les modifications non publiées), son type, <span
-   class="ci-ui">Installée ici</span> pour la version de ce serveur et la date (<span class="ci-ui">Pas encore publiée</span>, <span
-   class="ci-ui">Sans date</span>).
+4. Une **version**, de la plus récente à la plus ancienne : le numéro de version (<span class="ci-ui" data-key="RnInDevelopment">En développement</span> pour les modifications non publiées), son type, <span
+   class="ci-ui" data-key="RnThisVersion">Installée ici</span> pour la version de ce serveur et la date (<span class="ci-ui" data-key="RnNotReleased">Pas encore publiée</span>, <span
+   class="ci-ui" data-key="RnNoDate">Sans date</span>).
 
-Chaque version commence par ses <span class="ci-ui">Points forts</span>, rédigés dans un langage accessible. <span class="ci-ui">Toutes les modifications (…)</span> déplie les
-sections techniques, chacune avec un badge et son nombre d'entrées : <span class="ci-ui">Ajouts</span> (<span class="ci-ui">Nouveau</span>), <span
-class="ci-ui">Modifications</span> (<span class="ci-ui">Amélioration</span>), <span class="ci-ui">Corrections</span> (<span class="ci-ui">Correctif</span>), <span
-class="ci-ui">Sécurité</span>, <span class="ci-ui">Obsolète</span> (<span class="ci-ui">Bientôt retiré</span>) et <span class="ci-ui">Suppressions</span>
-(<span class="ci-ui">Plus disponible</span>). Lors d'une recherche ou d'un filtrage, toutes les sections correspondantes sont dépliées.
+Chaque version commence par ses <span class="ci-ui" data-key="RnSectionHighlights">Points forts</span>, rédigés dans un langage accessible. <span class="ci-ui">Toutes les modifications (…)</span> déplie les
+sections techniques, chacune avec un badge et son nombre d'entrées : <span class="ci-ui" data-key="RnSectionAdded">Ajouts</span> (<span class="ci-ui" data-key="RnBadgeNew">Nouveau</span>), <span
+class="ci-ui" data-key="RnSectionChanged">Modifications</span> (<span class="ci-ui" data-key="RnBadgeImproved">Amélioration</span>), <span class="ci-ui" data-key="RnSectionFixed">Corrections</span> (<span class="ci-ui" data-key="RnBadgeFix">Correctif</span>), <span
+class="ci-ui" data-key="NtfGroup_security">Sécurité</span>, <span class="ci-ui" data-key="RnSectionDeprecated">Obsolète</span> (<span class="ci-ui" data-key="RnBadgeDeprecated">Bientôt retiré</span>) et <span class="ci-ui" data-key="RnSectionRemoved">Suppressions</span>
+(<span class="ci-ui" data-key="RnBadgeRemoved">Plus disponible</span>). Lors d'une recherche ou d'un filtrage, toutes les sections correspondantes sont dépliées.
 
-Lorsqu'une recherche ou un filtre est actif : <span class="ci-ui">Entrées correspondantes : … (versions : …)</span> et <span class="ci-ui">Effacer la recherche et les
-filtres</span> ; sans correspondance : <span class="ci-ui">Aucune entrée correspondante</span> — <span class="ci-ui">Essayez d'autres mots ou une autre section.</span>
+Lorsqu'une recherche ou un filtre est actif : <span class="ci-ui">Entrées correspondantes : … (versions : …)</span> et <span class="ci-ui" data-key="RnClearFilters">Effacer la recherche et les
+filtres</span> ; sans correspondance : <span class="ci-ui" data-key="RnNoMatchTitle">Aucune entrée correspondante</span> — <span class="ci-ui" data-key="RnNoMatchText">Essayez d'autres mots ou une autre section.</span>
 
 :::info[En anglais uniquement]
 
-Les notes de version sont rédigées en anglais. Dans les autres langues de l'interface, la page indique <span class="ci-ui">Les notes de version sont
+Les notes de version sont rédigées en anglais. Dans les autres langues de l'interface, la page indique <span class="ci-ui" data-key="RnEnglishOnly">Les notes de version sont
 rédigées en anglais.</span> Les liens des notes s'ouvrent dans le navigateur ; le texte est affiché sous forme de Markdown sécurisé (sans images ni scripts).
 
 :::
@@ -55,19 +55,19 @@ rédigées en anglais.</span> Les liens des notes s'ouvrent dans le navigateur 
 ## Une version plus récente {#newer-release}
 
 Les administrateurs voient <span class="ci-ui">Une version plus récente est disponible : v…. Ses notes et les étapes de mise à niveau se trouvent sur la page Mises à jour.</span> avec
-<span class="ci-ui">Ouvrir les mises à jour</span> lorsque la dernière vérification des mises à jour en a trouvé une. La page elle-même ne vérifie rien sur Internet ; consultez
+<span class="ci-ui" data-key="RnOpenUpdates">Ouvrir les mises à jour</span> lorsque la dernière vérification des mises à jour en a trouvé une. La page elle-même ne vérifie rien sur Internet ; consultez
 [Mises à jour](../administration/updates).
 
 ## Après une mise à jour {#after-an-update}
 
 Après une mise à jour, ContextIndex vous invite à consulter cette page jusqu'à ce que vous l'ouvriez : un avis <span class="ci-ui">ContextIndex a été mis à jour vers v…</span> avec
-<span class="ci-ui">Découvrir les nouveautés</span>, un point sur le bouton de votre compte et <span class="ci-ui">Nouveau</span> dans la barre latérale et le menu utilisateur. Consultez
+<span class="ci-ui" data-key="RnNoticeOpen">Découvrir les nouveautés</span>, un point sur le bouton de votre compte et <span class="ci-ui" data-key="RnBadgeNew">Nouveau</span> dans la barre latérale et le menu utilisateur. Consultez
 [Les nouveautés après une mise à jour](./interface#whats-new). L'ouverture de cette page efface ces indicateurs.
 
 ### Nouveau pour vous {#new-for-you}
 
 Lors de votre première visite de la page après une mise à niveau, les versions postérieures à la dernière que vous avez consultée (jusqu'à la version installée) portent le
-badge <span class="ci-ui">Nouveau pour vous</span>, et leurs modifications techniques sont dépliées. Un résumé au-dessus indique
+badge <span class="ci-ui" data-key="RnNewForYou">Nouveau pour vous</span>, et leurs modifications techniques sont dépliées. Un résumé au-dessus indique
 <span class="ci-ui">Nouveautés depuis votre dernière visite : les notes des versions postérieures à … sont signalées ci-dessous. Nouvelles versions : ….</span> Les indicateurs restent
 jusqu'à votre prochaine session. Comme le reste de la page, cette fonctionnalité fonctionne hors ligne : les notes proviennent du build lui-même. Pour un nouveau compte, ou lors de la première
 version comportant cette page, la version de départ est enregistrée sans notification : personne ne reçoit d'avis sur la version avec laquelle il a commencé.
@@ -86,17 +86,17 @@ version comportant cette page, la version de départ est enregistrée sans notif
 1. <span class="ci-ui">Nouveautés depuis votre dernière visite : …</span> : les versions nouvelles pour vous.
 2. La version installée (<span class="ci-ui">Vous utilisez v…</span>).
 3. La recherche et les filtres par section.
-4. Le badge <span class="ci-ui">Nouveau pour vous</span> sur une version.
+4. Le badge <span class="ci-ui" data-key="RnNewForYou">Nouveau pour vous</span> sur une version.
 
-Une version comportant une section `Security` affiche la section <span class="ci-ui">Sécurité</span> avec son badge comme les autres ; les administrateurs
+Une version comportant une section `Security` affiche la section <span class="ci-ui" data-key="NtfGroup_security">Sécurité</span> avec son badge comme les autres ; les administrateurs
 sont avertis de la disponibilité d'une [version de sécurité](../administration/updates#security-releases) plus récente sur la page Mises à jour et dans la cloche de notifications.
 
 ## Messages {#messages}
 
 | Message | Signification |
 |---|---|
-| <span class="ci-msg">Aucune note de version</span> · <span class="ci-msg">Il n'y a pas encore de notes pour la version de ce build.</span> | Le build ne contient aucune note pour sa version. |
-| <span class="ci-msg">Ce build ne contient pas les notes de version.</span> | Un build créé sans le journal des modifications. |
+| <span class="ci-msg" data-key="RnEmptyTitle">Aucune note de version</span> · <span class="ci-msg" data-key="RnEmptyText">Il n'y a pas encore de notes pour la version de ce build.</span> | Le build ne contient aucune note pour sa version. |
+| <span class="ci-msg" data-key="RnNotEmbedded">Ce build ne contient pas les notes de version.</span> | Un build créé sans le journal des modifications. |
 
 Le [Chat IA](./ai-chat#project-data) répond aux questions sur ContextIndex lui-même à partir de ces notes (*Quelles sont les nouveautés de cette version ?*).
 

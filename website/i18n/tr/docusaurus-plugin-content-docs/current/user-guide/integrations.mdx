@@ -25,14 +25,14 @@ OAuth istemcileri bağlantısı yalnızca yöneticilere gösterilir.
   ]}
 />
 
-1. <span class="ci-ui">Tüm araçlar depolarınız için salt okunurdur</span>: sunucunun her MCP aracı salt okunur olarak işaretlendiği
+1. <span class="ci-ui" data-key="AllToolsReadOnly">Tüm araçlar depolarınız için salt okunurdur</span>: sunucunun her MCP aracı salt okunur olarak işaretlendiği
    için gösterilir.
 2. İki sekmeli **MCP kurulum kartı**: [Yerel · stdio](#local-stdio) ve [Uzak · HTTP](#remote-http).
-3. <span class="ci-ui">Kimlik bilgileriniz</span>: etkin API anahtarlarınız. Bkz. [Kimlik bilgileriniz](#your-credentials).
-4. <span class="ci-ui">HTTP API</span>: temel URL, etkileşimli belgeler ve kimlik doğrulama yöntemi. Bkz. [HTTP API](#http-api).
-5. <span class="ci-ui">MCP araçları</span>: bir ajanın çağırabileceği tüm araçlar. Bkz. [MCP araçları](#mcp-tools).
+3. <span class="ci-ui" data-key="YourCredentials">Kimlik bilgileriniz</span>: etkin API anahtarlarınız. Bkz. [Kimlik bilgileriniz](#your-credentials).
+4. <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>: temel URL, etkileşimli belgeler ve kimlik doğrulama yöntemi. Bkz. [HTTP API](#http-api).
+5. <span class="ci-ui" data-key="McpTools">MCP araçları</span>: bir ajanın çağırabileceği tüm araçlar. Bkz. [MCP araçları](#mcp-tools).
 
-Sayfanın başlığı <span class="ci-ui">Kodlama ajanlarınızı bağlayın</span>, alt başlığı ise <span class="ci-ui">MCP uyumlu ajanlara depolarınıza
+Sayfanın başlığı <span class="ci-ui" data-key="ConnectAgentsTitle">Kodlama ajanlarınızı bağlayın</span>, alt başlığı ise <span class="ci-ui" data-key="ConnectAgentsSubtitle">MCP uyumlu ajanlara depolarınıza
 dokunmalarına izin vermeden kesin, kaynak gösterilmiş bağlam sağlayın.</span> şeklindedir.
 
 :::info[Yerel mi uzak mı: hangisi?]
@@ -46,7 +46,7 @@ dokunmalarına izin vermeden kesin, kaynak gösterilmiş bağlam sağlayın.</sp
 
 ## Yerel · stdio {#local-stdio}
 
-<span class="ci-ui">ContextIndex'i bu makinede bir stdio MCP sunucusu olarak çalıştırır. Ağ erişimi ve API anahtarı gerekmez.</span>
+<span class="ci-ui" data-key="LocalMcpHint">ContextIndex'i bu makinede bir stdio MCP sunucusu olarak çalıştırır. Ağ erişimi ve API anahtarı gerekmez.</span>
 
 <Screenshot
   name="developers/local"
@@ -60,17 +60,17 @@ dokunmalarına izin vermeden kesin, kaynak gösterilmiş bağlam sağlayın.</sp
   ]}
 />
 
-1. <span class="ci-ui">İstemci</span>: 2. adımda gösterilecek yapılandırma: <span class="ci-ui">Claude Code</span> (varsayılan),
-   <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">Herhangi bir MCP istemcisi (JSON)</span> veya <span class="ci-ui">Kaynaktan (dotnet run)</span>.
-2. <span class="ci-ui">ContextIndex CLI'yi kullanın</span>: <span class="ci-ui">MCP sunucusu, CLI'nin "mcp" komutu olarak ajanınızın
-   çalıştığı makinede çalışır.</span> <span class="ci-ui">Bu sunucudaki ContextIndex CLI</span> kutusu, web uygulamasıyla birlikte
+1. <span class="ci-ui" data-key="Client">İstemci</span>: 2. adımda gösterilecek yapılandırma: <span class="ci-ui">Claude Code</span> (varsayılan),
+   <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Herhangi bir MCP istemcisi (JSON)</span> veya <span class="ci-ui" data-key="FromSource">Kaynaktan (dotnet run)</span>.
+2. <span class="ci-ui" data-key="StepUseCli">ContextIndex CLI'yi kullanın</span>: <span class="ci-ui" data-key="StepUseCliHint">MCP sunucusu, CLI'nin "mcp" komutu olarak ajanınızın
+   çalıştığı makinede çalışır.</span> <span class="ci-ui" data-key="CliLocation">Bu sunucudaki ContextIndex CLI</span> kutusu, web uygulamasıyla birlikte
    yüklenen CLI'nin tam yolunu gösterir: web uygulamasının yanında, onun `cli/` alt klasöründe veya sürüm arşivinde `web/` klasörünün
    yanındaki `cli/` klasöründe (`cli/contextindex`, Windows'ta `cli\contextindex.exe`). Sonraki adımlardaki komutlar bu yolu kullanır;
    bu nedenle CLI'nin `PATH` üzerinde bulunması gerekmez. Burada CLI bulunamadığında (.NET aracı, kapsayıcı görüntüsü), kutuda yalnızca
    `contextindex` ve şu not gösterilir: <span class="ci-ui">Bu sunucunun yanında CLI bulunamadı; bu nedenle komutlar PATH'teki contextindex'i çağırır. CLI'yi bir .NET aracı olarak yükleyin (sürümün ContextIndex.Cli paketleri, bkz. DEPLOYMENT.md) veya contextindex yerine sürüm arşivindeki cli/contextindex yolunu yazın.</span>
    ([Nereden edinilir](../cli/index.md#where-to-get-it)).
-3. <span class="ci-ui">Sunucuyu istemcinize kaydedin</span>: seçilen istemcinin yapılandırması (aşağıdaki tabloya bakın).
-4. <span class="ci-ui">Doğrula</span>: <span class="ci-ui">Ajanınızdan ContextIndex projelerini listelemesini isteyin (get_project_information).
+3. <span class="ci-ui" data-key="StepRegisterServer">Sunucuyu istemcinize kaydedin</span>: seçilen istemcinin yapılandırması (aşağıdaki tabloya bakın).
+4. <span class="ci-ui" data-key="AiVerify">Doğrula</span>: <span class="ci-ui" data-key="StepVerifyHint">Ajanınızdan ContextIndex projelerini listelemesini isteyin (get_project_information).
    Çağrı, MCP istek istatistiklerinde görünür.</span>
 5. <span class="ci-ui">Yerel sunucu, dizini … konumunda okur (salt okunur, tüm projeler).</span>: bu kurulumun veri dizini.
    Yerel sunucu bunu doğrudan okuduğu için kurulumdaki tüm projeleri görür.
@@ -78,9 +78,9 @@ dokunmalarına izin vermeden kesin, kaynak gösterilmiş bağlam sağlayın.</sp
 | İstemci | Gösterilen içerik | Nereye eklenir |
 |---|---|---|
 | <span class="ci-ui">Claude Code</span> | `claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` | Bir terminalde bir kez çalıştırın; Claude Code sunucuyu kaydeder. |
-| <span class="ci-ui">Codex CLI</span> | `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` komutu (<span class="ci-ui">Codex CLI (komut satırı)</span> kutusu) ve aynı kaydın `command`, `args = ["mcp"]` ve `[mcp_servers.contextindex.env]` içeren bir `[mcp_servers.contextindex]` tablosu olarak gösterimi (`~/.codex/config.toml` kutusu). Windows yolları, tek tırnak içindeki TOML değişmez dizeleridir. | Komutu bir kez çalıştırın veya tabloyu `~/.codex/config.toml` dosyasına yapıştırın (güvenilen bir projede `.codex/config.toml` dosyasına da ekleyebilirsiniz). |
-| <span class="ci-ui">Herhangi bir MCP istemcisi (JSON)</span> | `command` (CLI), `args: ["mcp"]` ve `env: { "ContextIndex__DataDirectory": "<data directory>" }` içeren bir `mcpServers` kaydı: `contextindex` | Bir projenin `.mcp.json` dosyası veya `claude_desktop_config.json` dosyası ya da istemcinizin MCP ayarları. |
-| <span class="ci-ui">Kaynaktan (dotnet run)</span> | `command: "dotnet"` ve `args: ["run", "--project", "src/ContextIndex.Cli", "--", "mcp"]` içeren aynı kayıt ve <span class="ci-ui">Kaynak kod çalışma kopyasından</span> notu | ContextIndex deposunun bir çalışma kopyasındaki `.mcp.json` dosyası (geliştiriciler için). |
+| <span class="ci-ui">Codex CLI</span> | `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` komutu (<span class="ci-ui" data-key="CodexCommand">Codex CLI (komut satırı)</span> kutusu) ve aynı kaydın `command`, `args = ["mcp"]` ve `[mcp_servers.contextindex.env]` içeren bir `[mcp_servers.contextindex]` tablosu olarak gösterimi (`~/.codex/config.toml` kutusu). Windows yolları, tek tırnak içindeki TOML değişmez dizeleridir. | Komutu bir kez çalıştırın veya tabloyu `~/.codex/config.toml` dosyasına yapıştırın (güvenilen bir projede `.codex/config.toml` dosyasına da ekleyebilirsiniz). |
+| <span class="ci-ui" data-key="AnyMcpClientJson">Herhangi bir MCP istemcisi (JSON)</span> | `command` (CLI), `args: ["mcp"]` ve `env: { "ContextIndex__DataDirectory": "<data directory>" }` içeren bir `mcpServers` kaydı: `contextindex` | Bir projenin `.mcp.json` dosyası veya `claude_desktop_config.json` dosyası ya da istemcinizin MCP ayarları. |
+| <span class="ci-ui" data-key="FromSource">Kaynaktan (dotnet run)</span> | `command: "dotnet"` ve `args: ["run", "--project", "src/ContextIndex.Cli", "--", "mcp"]` içeren aynı kayıt ve <span class="ci-ui" data-key="McpJsonFromSource">Kaynak kod çalışma kopyasından</span> notu | ContextIndex deposunun bir çalışma kopyasındaki `.mcp.json` dosyası (geliştiriciler için). |
 
 Her kod kutusunda bir kopyalama düğmesi bulunur. Boşluk içeren yollar, Claude Code komutunda tırnak içine alınır.
 
@@ -94,7 +94,7 @@ hizmet olarak çalıştığında). Bkz. [Veri dizini](../administration/data-dir
 
 ## Uzak · HTTP {#remote-http}
 
-<span class="ci-ui">Diğer makinelerdeki yapay zekâ asistanları için Streamable HTTP uç noktası. Kişisel bir API anahtarıyla kimlik doğrulayın.</span>
+<span class="ci-ui" data-key="RemoteMcpHint">Diğer makinelerdeki yapay zekâ asistanları için Streamable HTTP uç noktası. Kişisel bir API anahtarıyla kimlik doğrulayın.</span>
 
 <Screenshot
   name="developers/remote"
@@ -107,22 +107,22 @@ hizmet olarak çalıştığında). Bkz. [Veri dizini](../administration/data-dir
   ]}
 />
 
-1. <span class="ci-ui">Uç nokta</span>: bu sunucunun MCP adresi, `<base URL>/mcp` ve <span class="ci-ui">URL'yi kopyala</span> düğmesi.
+1. <span class="ci-ui" data-key="Endpoint">Uç nokta</span>: bu sunucunun MCP adresi, `<base URL>/mcp` ve <span class="ci-ui" data-key="CopyUrl">URL'yi kopyala</span> düğmesi.
    Temel URL, yapılandırılmışsa `ContextIndex:PublicBaseUrl` değeridir; aksi hâlde sayfayı açmak için kullandığınız adrestir.
-2. <span class="ci-ui">İstemci</span>: <span class="ci-ui">Claude Code</span> (varsayılan), <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span> veya
+2. <span class="ci-ui" data-key="Client">İstemci</span>: <span class="ci-ui">Claude Code</span> (varsayılan), <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span> veya
    <span class="ci-ui">Cursor</span>.
-3. <span class="ci-ui">API anahtarı oluşturun</span>: <span class="ci-ui">cix_YOUR_API_KEY değerini API anahtarları sayfasındaki bir anahtarla değiştirin veya bir ortam değişkeninde tutun.</span>
-   <span class="ci-ui">API anahtarı oluştur</span> düğmesi [API Erişimi](./api-access) sayfasını açar. OAuth sunucusu açıkken
-   (varsayılan), ardından <span class="ci-ui">OAuth destekleyen istemciler anahtar kullanmak yerine oturum açabilir.</span>
+3. <span class="ci-ui" data-key="StepCreateKey">API anahtarı oluşturun</span>: <span class="ci-ui" data-key="RemoteMcpKeyHint">cix_YOUR_API_KEY değerini API anahtarları sayfasındaki bir anahtarla değiştirin veya bir ortam değişkeninde tutun.</span>
+   <span class="ci-ui" data-key="CreateApiKey">API anahtarı oluştur</span> düğmesi [API Erişimi](./api-access) sayfasını açar. OAuth sunucusu açıkken
+   (varsayılan), ardından <span class="ci-ui" data-key="OAuthAlternative">OAuth destekleyen istemciler anahtar kullanmak yerine oturum açabilir.</span>
    notu gelir: bkz. [OAuth istemcileri](../administration/oauth-clients).
-4. <span class="ci-ui">Sunucuyu istemcinize kaydedin</span>: seçilen istemcinin yapılandırması. 3. adım olan
-   <span class="ci-ui">Doğrula</span>, yerel sunucudakiyle aynıdır.
+4. <span class="ci-ui" data-key="StepRegisterServer">Sunucuyu istemcinize kaydedin</span>: seçilen istemcinin yapılandırması. 3. adım olan
+   <span class="ci-ui" data-key="AiVerify">Doğrula</span>, yerel sunucudakiyle aynıdır.
 
 | İstemci | Gösterilen içerik |
 |---|---|
 | <span class="ci-ui">Claude Code</span> | `claude mcp add --transport http contextindex <endpoint> --header "Authorization: Bearer cix_YOUR_API_KEY"` komutu (*bash / PowerShell* kutusu) ve üst bilgisi anahtarı `CONTEXTINDEX_API_KEY` ortam değişkeninden okuyan (`Bearer ${CONTEXTINDEX_API_KEY}`), `http` türünde eşdeğer bir `.mcp.json` kaydı. |
 | <span class="ci-ui">VS Code</span> | `contextindex-api-key` girdisi (VS Code anahtarı bir kez, parola olarak sorar) ve `http` türündeki `contextindex` sunucusunu içeren `.vscode/mcp.json` dosyası. |
-| <span class="ci-ui">Codex CLI</span> | `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` komutu ve `url` ile `bearer_token_env_var = "CONTEXTINDEX_API_KEY"` içeren aynı `~/.codex/config.toml` tablosu; şu ipucuyla birlikte: <span class="ci-ui">Codex API anahtarını CONTEXTINDEX_API_KEY ortam değişkeninden okur ve bearer token olarak gönderir; böylece anahtar hiçbir zaman config.toml dosyasına kaydedilmez. Değişkeni Codex'i başlatan ortamda tanımlayın.</span> |
+| <span class="ci-ui">Codex CLI</span> | `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` komutu ve `url` ile `bearer_token_env_var = "CONTEXTINDEX_API_KEY"` içeren aynı `~/.codex/config.toml` tablosu; şu ipucuyla birlikte: <span class="ci-ui" data-key="CodexRemoteKeyHint">Codex API anahtarını CONTEXTINDEX_API_KEY ortam değişkeninden okur ve bearer token olarak gönderir; böylece anahtar hiçbir zaman config.toml dosyasına kaydedilmez. Değişkeni Codex'i başlatan ortamda tanımlayın.</span> |
 | <span class="ci-ui">Cursor</span> | Uç noktayı ve `Authorization: Bearer cix_YOUR_API_KEY` üst bilgisini içeren `.cursor/mcp.json` dosyası. |
 
 :::warning[Anahtarı depoda tutmayın]
@@ -132,7 +132,7 @@ okuyan veya sorarak alan seçenekleri kullanın (Claude Code'un JSON yapılandı
 
 :::
 
-Uzak uç nokta kapatıldığında sekmenin başında <span class="ci-msg">Uzak MCP uç noktası devre dışı (ContextIndex:RemoteMcp:Enabled = false).</span>
+Uzak uç nokta kapatıldığında sekmenin başında <span class="ci-msg" data-key="RemoteMcpDisabled">Uzak MCP uç noktası devre dışı (ContextIndex:RemoteMcp:Enabled = false).</span>
 uyarısı gösterilir. Bu durumda sunucuda uç nokta bulunmaz; yalnızca yapılandırma üzerinden yeniden açılabilir
 (bkz. [yapılandırma başvurusu](../administration/configuration-reference)).
 
@@ -147,22 +147,22 @@ uyarısı gösterilir. Bu durumda sunucuda uç nokta bulunmaz; yalnızca yapıla
   ]}
 />
 
-<span class="ci-ui">Uzak MCP ve HTTP API için kullanabileceğiniz etkin API anahtarları.</span>
+<span class="ci-ui" data-key="YourCredentialsHint">Uzak MCP ve HTTP API için kullanabileceğiniz etkin API anahtarları.</span>
 
 1. En son kullanılan ilk sırada olacak şekilde **etkin anahtarlarınızdan** en fazla beşi. Her biri adını, herkese açık önekini
-   (`cix_…`, anahtarın ilk 12 karakteri), erişiminin sınırlandığı projeleri (veya <span class="ci-ui">Tüm projeler</span>) ve son
-   kullanıldığı zamanı (<span class="ci-ui">… kullanıldı</span> veya <span class="ci-ui">Hiç kullanılmadı</span>; kullanılan anahtarların
-   noktası vurgulanır) gösterir. İptal edilen ve süresi dolan anahtarlar listelenmez. Anahtar yoksa <span class="ci-ui">Henüz API anahtarı yok</span>
-   metni ve <span class="ci-ui">API anahtarı oluştur</span> düğmesi gösterilir.
-2. <span class="ci-ui">API anahtarlarını yönet</span>, [API Erişimi](./api-access) sayfasını açar; yöneticilere ayrıca
-   <span class="ci-ui">OAuth istemcileri</span> bağlantısı gösterilir.
+   (`cix_…`, anahtarın ilk 12 karakteri), erişiminin sınırlandığı projeleri (veya <span class="ci-ui" data-key="AllProjects">Tüm projeler</span>) ve son
+   kullanıldığı zamanı (<span class="ci-ui">… kullanıldı</span> veya <span class="ci-ui" data-key="NeverUsed">Hiç kullanılmadı</span>; kullanılan anahtarların
+   noktası vurgulanır) gösterir. İptal edilen ve süresi dolan anahtarlar listelenmez. Anahtar yoksa <span class="ci-ui" data-key="NoApiKeysYet">Henüz API anahtarı yok</span>
+   metni ve <span class="ci-ui" data-key="CreateApiKey">API anahtarı oluştur</span> düğmesi gösterilir.
+2. <span class="ci-ui" data-key="ManageApiKeys">API anahtarlarını yönet</span>, [API Erişimi](./api-access) sayfasını açar; yöneticilere ayrıca
+   <span class="ci-ui" data-key="OAuthClients">OAuth istemcileri</span> bağlantısı gösterilir.
 
-Listenin altındaki notta <span class="ci-ui">Gizli anahtarlar yalnızca bir kez, anahtar oluşturulduğunda gösterilir. Anahtarlar salt okunurdur:
+Listenin altındaki notta <span class="ci-ui" data-key="SecretsShownOnce">Gizli anahtarlar yalnızca bir kez, anahtar oluşturulduğunda gösterilir. Anahtarlar salt okunurdur:
 proje yapılandırmasını değiştiremez ve sunucu yollarını göremezler.</span> yazılıdır.
 
 ## HTTP API {#http-api}
 
-<span class="ci-ui">Bu sunucunun REST API'si (arama, belgeler, bilgi grafı ve daha fazlası). OpenAPI belgesi her uç noktayı açıklar.</span>
+<span class="ci-ui" data-key="DevApiDescription">Bu sunucunun REST API'si (arama, belgeler, bilgi grafı ve daha fazlası). OpenAPI belgesi her uç noktayı açıklar.</span>
 
 <Screenshot
   name="developers/http-api"
@@ -175,42 +175,42 @@ proje yapılandırmasını değiştiremez ve sunucu yollarını göremezler.</sp
   ]}
 />
 
-1. <span class="ci-ui">Temel URL</span>: `<base URL>/api/v1`. API'nin her uç noktası bu adresin altındadır.
-2. <span class="ci-ui">Etkileşimli belgeler</span>: `<base URL>/api/docs`, [API belgeleri](./api-docs) sayfası.
-3. <span class="ci-ui">İstekler X-Api-Key başlığında bir API anahtarı gerektirir (veya Authorization: Bearer cix_…).</span> metni ve
-   <span class="ci-ui">API anahtarı oluştur</span> bağlantısı.
-4. <span class="ci-ui">API belgeleri</span>, API başvurusunu yeni bir sekmede açar; <span class="ci-ui">OpenAPI (JSON)</span>,
+1. <span class="ci-ui" data-key="DevApiBaseUrl">Temel URL</span>: `<base URL>/api/v1`. API'nin her uç noktası bu adresin altındadır.
+2. <span class="ci-ui" data-key="DevApiDocsUrl">Etkileşimli belgeler</span>: `<base URL>/api/docs`, [API belgeleri](./api-docs) sayfası.
+3. <span class="ci-ui" data-key="DevApiKeyHint">İstekler X-Api-Key başlığında bir API anahtarı gerektirir (veya Authorization: Bearer cix_…).</span> metni ve
+   <span class="ci-ui" data-key="CreateApiKey">API anahtarı oluştur</span> bağlantısı.
+4. <span class="ci-ui" data-key="NavApiDocs">API belgeleri</span>, API başvurusunu yeni bir sekmede açar; <span class="ci-ui">OpenAPI (JSON)</span>,
    `/openapi/v1.json` OpenAPI belgesini açar (kod üreticileri ve API araçları için).
 
-Sayfanın ilerleyen kısmında <span class="ci-ui">HTTP API örnekleri</span>, bu sunucu için iki hazır örnek gösterir: **curl** (hibrit arama,
+Sayfanın ilerleyen kısmında <span class="ci-ui" data-key="HttpApiExamples">HTTP API örnekleri</span>, bu sunucu için iki hazır örnek gösterir: **curl** (hibrit arama,
 bir belgenin ana hattıyla birlikte 1–200. satırlarının okunması, `table:dbo.orders` için etki analizi) ve **C# · HttpClient**
 (`CONTEXTINDEX_API_KEY` ortam değişkenindeki anahtarı kullanarak her sonucun projesini, yolunu, başlangıç satırını ve alıntısını yazdıran
 bir arama). `cix_YOUR_API_KEY` değerini kendi anahtarınızla değiştirin.
 
 ## MCP araçları {#mcp-tools}
 
-<span class="ci-ui">Tüm araçlar salt okunurdur ve çağıranın proje izinlerine uyar.</span> Araç dizini doğrudan sunucudan okunduğu için
-her zaman tam olarak ajanın gördüğü araçları listeler. Her araç için adı, <span class="ci-ui">salt okunur</span> rozeti ve
+<span class="ci-ui" data-key="McpToolsHint">Tüm araçlar salt okunurdur ve çağıranın proje izinlerine uyar.</span> Araç dizini doğrudan sunucudan okunduğu için
+her zaman tam olarak ajanın gördüğü araçları listeler. Her araç için adı, <span class="ci-ui" data-key="ReadOnly">salt okunur</span> rozeti ve
 kısa bir açıklama gösterilir:
 
 | Araç | Sayfadaki açıklama |
 |---|---|
-| `search_knowledge` | <span class="ci-ui">Alıntılar, yollar ve satır numaralarıyla hibrit/anahtar kelime/anlamsal arama.</span> |
-| `get_document` | <span class="ci-ui">Satır aralığı sayfalaması ve isteğe bağlı ana hatla bir belgeyi okur.</span> |
-| `get_document_hierarchy` | <span class="ci-ui">Başlık numaralandırmasından sorun algılamalı bölüm hiyerarşisi.</span> |
-| `get_table_details` | <span class="ci-ui">Bir tablonun sütunları, anahtarları, indeksleri, tetikleyicileri, kullanımları ve dokümantasyonu.</span> |
-| `find_entities` | <span class="ci-ui">Tabloları, sınıfları, metotları, uç noktaları, özellikleri ve daha fazlasını ada göre bulur.</span> |
-| `get_entity_relationships` | <span class="ci-ui">Bir varlığın tanımları ve doğrudan ilişkileri; kesinlik ve kanıtla birlikte.</span> |
-| `trace_dependencies` | <span class="ci-ui">Çok düzeyli aşağı/yukarı akış bağımlılık gezinmesi.</span> |
-| `analyze_impact` | <span class="ci-ui">Bir varlığın değiştirilmesinden nelerin etkilenebileceği, türe göre gruplanmış.</span> |
-| `get_impact_diagram` | <span class="ci-ui">Mermaid diyagramı olarak etki veya bağımlılık grafı.</span> |
+| `search_knowledge` | <span class="ci-ui" data-key="Tool_search_knowledge">Alıntılar, yollar ve satır numaralarıyla hibrit/anahtar kelime/anlamsal arama.</span> |
+| `get_document` | <span class="ci-ui" data-key="Tool_get_document">Satır aralığı sayfalaması ve isteğe bağlı ana hatla bir belgeyi okur.</span> |
+| `get_document_hierarchy` | <span class="ci-ui" data-key="Tool_get_document_hierarchy">Başlık numaralandırmasından sorun algılamalı bölüm hiyerarşisi.</span> |
+| `get_table_details` | <span class="ci-ui" data-key="Tool_get_table_details">Bir tablonun sütunları, anahtarları, indeksleri, tetikleyicileri, kullanımları ve dokümantasyonu.</span> |
+| `find_entities` | <span class="ci-ui" data-key="Tool_find_entities">Tabloları, sınıfları, metotları, uç noktaları, özellikleri ve daha fazlasını ada göre bulur.</span> |
+| `get_entity_relationships` | <span class="ci-ui" data-key="Tool_get_entity_relationships">Bir varlığın tanımları ve doğrudan ilişkileri; kesinlik ve kanıtla birlikte.</span> |
+| `trace_dependencies` | <span class="ci-ui" data-key="Tool_trace_dependencies">Çok düzeyli aşağı/yukarı akış bağımlılık gezinmesi.</span> |
+| `analyze_impact` | <span class="ci-ui" data-key="Tool_analyze_impact">Bir varlığın değiştirilmesinden nelerin etkilenebileceği, türe göre gruplanmış.</span> |
+| `get_impact_diagram` | <span class="ci-ui" data-key="Tool_get_impact_diagram">Mermaid diyagramı olarak etki veya bağımlılık grafı.</span> |
 | `get_project_structure` | Bir projenin alt projeleri, bağımlılıkları, giriş noktaları, testleri ve klasör ağacı. |
-| `get_project_information` | <span class="ci-ui">Projeler, kaynak klasörler, istatistikler ve dizinleme durumu.</span> |
-| `get_indexing_status` | <span class="ci-ui">Devam eden ve son dizinleme çalışmaları ile sorunları.</span> |
+| `get_project_information` | <span class="ci-ui" data-key="Tool_get_project_information">Projeler, kaynak klasörler, istatistikler ve dizinleme durumu.</span> |
+| `get_indexing_status` | <span class="ci-ui" data-key="Tool_get_indexing_status">Devam eden ve son dizinleme çalışmaları ile sorunları.</span> |
 | `get_architecture_map` | Bir veya daha fazla projenin graf olarak mimarisi. |
 | `get_file_dependencies` | Bir dosyanın dosya düzeyindeki bağımlılıkları. |
 | `get_cross_project_map` | Projeler arasındaki bağlantılar ve çözümlenmiş ilişkiler. |
-| `get_token_usage_summary` | <span class="ci-ui">Dizinin döndürdüğü ve tasarruf ettiği token'lar, gün ve kanala göre.</span> |
+| `get_token_usage_summary` | <span class="ci-ui" data-key="Tool_get_token_usage_summary">Dizinin döndürdüğü ve tasarruf ettiği token'lar, gün ve kanala göre.</span> |
 
 Son dört aracın arayüzde henüz kısa açıklaması yoktur; sayfa, sunucunun ajana verdiği tam İngilizce açıklamayı gösterir.
 Listenin altında sayfa, MCP sunucusunun her ajana gönderdiği talimatları gösterir (`search_knowledge` ile başlama, tam metni
@@ -225,7 +225,7 @@ sonuçları: [Araç başvurusu](../mcp/tools).
 | Ajan, uzak uç noktadan `401` alıyor. | Anahtar yok, yanlış yazılmış veya iptal edilmiş ya da süresi dolmuş. | [API Erişimi](./api-access) sayfasında yeni bir anahtar oluşturun ve tamamını kopyalayın. |
 | Ajan, tarayıcıda gördüğünüzden daha az proje buluyor. | Anahtar bazı projelerle sınırlı veya diğer projeleri okuma izniniz yok. | Proje sınırı olmayan bir anahtar oluşturun veya bir yöneticiden erişim isteyin. |
 | Merkezi sunucuda gösterilen uç nokta `http://127.0.0.1:…` şeklinde. | `ContextIndex:PublicBaseUrl` ayarlanmamış ve sayfayı sunucunun kendisinde açmışsınız. | Genel temel URL'yi ayarlayın veya kopyalanan yapılandırmadaki ana bilgisayar adını değiştirin. |
-| Uzak sekmesi <span class="ci-msg">Uzak MCP uç noktası devre dışı (ContextIndex:RemoteMcp:Enabled = false).</span> mesajını gösteriyor. | Yönetici uzak MCP'yi kapatmış. | Yerel sunucuyu kullanın veya yöneticiye başvurun. |
+| Uzak sekmesi <span class="ci-msg" data-key="RemoteMcpDisabled">Uzak MCP uç noktası devre dışı (ContextIndex:RemoteMcp:Enabled = false).</span> mesajını gösteriyor. | Yönetici uzak MCP'yi kapatmış. | Yerel sunucuyu kullanın veya yöneticiye başvurun. |
 
 ## Kullanım senaryoları {#use-cases}
 

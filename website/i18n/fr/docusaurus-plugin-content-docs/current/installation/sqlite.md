@@ -54,7 +54,7 @@ elle est refusée lorsque le disque est trop plein (le message indique l'espace 
 SQLite convient à une utilisation sur une seule machine et aux projets de petite et moyenne taille. ContextIndex recommande PostgreSQL avec pgvector lorsqu'un
 projet dépasse **50 000 fragments** ou que le fichier de sa base de données dépasse **1 Go** :
 
-- la page du projet affiche <span class="ci-ui">Projet volumineux sur SQLite</span> : <span class="ci-ui">Ce projet compte … fragments dans une base SQLite de …. Pour des projets de cette taille, PostgreSQL avec pgvector est recommandé : les vecteurs restent dans la base avec un index HNSW au lieu d'être chargés en mémoire pour la recherche sémantique.</span>
+- la page du projet affiche <span class="ci-ui" data-key="LargeSqliteHintTitle">Projet volumineux sur SQLite</span> : <span class="ci-ui">Ce projet compte … fragments dans une base SQLite de …. Pour des projets de cette taille, PostgreSQL avec pgvector est recommandé : les vecteurs restent dans la base avec un index HNSW au lieu d'être chargés en mémoire pour la recherche sémantique.</span>
 - les administrateurs reçoivent une notification unique, <span class="ci-ui">Le projet … est volumineux pour SQLite</span>.
 
 Les seuils sont `ContextIndex:Storage:LargeSqliteProjectChunks` (valeur par défaut `50000`) et `LargeSqliteProjectSizeMb` (valeur par défaut `1024` ; `0`
@@ -67,13 +67,13 @@ vecteurs), et FTS5 classe chaque fragment correspondant à un terme courant. Mes
 
 ### Transférer un projet {#move-one-project}
 
-Sur la page du projet, le panneau <span class="ci-ui">Base de connaissances</span> propose <span class="ci-ui">Changer de base de données</span> :
-<span class="ci-ui">Déplace les connaissances du projet vers une nouvelle base de données. La base de données actuelle reste utilisée jusqu'à la validation de la nouvelle, et est conservée ensuite.</span> Deux méthodes :
+Sur la page du projet, le panneau <span class="ci-ui" data-key="KnowledgeDatabase">Base de connaissances</span> propose <span class="ci-ui" data-key="ChangeDatabase">Changer de base de données</span> :
+<span class="ci-ui" data-key="ChangeDatabaseHint">Déplace les connaissances du projet vers une nouvelle base de données. La base de données actuelle reste utilisée jusqu'à la validation de la nouvelle, et est conservée ensuite.</span> Deux méthodes :
 
 | Méthode | Fonctionnement |
 |---|---|
-| <span class="ci-ui">Migrer les données existantes</span> | Copie les documents, fragments, faits, relations, l'état des analyseurs et les vecteurs ; les identifiants sont conservés dans la nouvelle base de données. |
-| <span class="ci-ui">Réindexer depuis les sources</span> | Reconstruit l'ensemble à partir des dossiers sources. Les connaissances que les sources actuelles ne permettent pas de reproduire ne sont pas transférées. |
+| <span class="ci-ui" data-key="MethodCopy">Migrer les données existantes</span> | Copie les documents, fragments, faits, relations, l'état des analyseurs et les vecteurs ; les identifiants sont conservés dans la nouvelle base de données. |
+| <span class="ci-ui" data-key="MethodReindex">Réindexer depuis les sources</span> | Reconstruit l'ensemble à partir des dossiers sources. Les connaissances que les sources actuelles ne permettent pas de reproduire ne sont pas transférées. |
 
 Un serveur PostgreSQL doit d'abord être enregistré sous Administration → Connexions aux bases de données ([PostgreSQL avec pgvector](./postgresql)).
 

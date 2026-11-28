@@ -10,8 +10,8 @@ import Screenshot from '@site/src/components/Screenshot';
 λεπτομέρειες.
 
 Ανοίξτε τον από την πλαϊνή στήλη, στην ενότητα **Παρακολούθηση → Πίνακας ελέγχου λειτουργιών** (διεύθυνση `/operations`). Μόνο οι διαχειριστές μπορούν να τον δουν. Ανανεώνεται
-αυτόματα κάθε 30 δευτερόλεπτα όσο η καρτέλα του προγράμματος περιήγησης είναι ορατή· η επιλογή <span class="ci-ui">Ανανέωση</span> ανακτά αμέσως τα δεδομένα του και
-η επιλογή <span class="ci-ui">Επισκόπηση</span> επιστρέφει στην [Επισκόπηση](./overview).
+αυτόματα κάθε 30 δευτερόλεπτα όσο η καρτέλα του προγράμματος περιήγησης είναι ορατή· η επιλογή <span class="ci-ui" data-key="Refresh">Ανανέωση</span> ανακτά αμέσως τα δεδομένα του και
+η επιλογή <span class="ci-ui" data-key="NavOverview">Επισκόπηση</span> επιστρέφει στην [Επισκόπηση](./overview).
 
 ## Η σελίδα {#the-page}
 
@@ -31,30 +31,30 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. Τα [πλακίδια](#tiles).
-2. <span class="ci-ui">Χρήση πόρων</span> (<span class="ci-ui">Τελευταία ώρα</span>): <span class="ci-ui">CPU συστήματος υποδοχής</span>,
-   <span class="ci-ui">CPU του ContextIndex</span> και <span class="ci-ui">Μνήμη συστήματος υποδοχής</span> σε ποσοστό. Η επιλογή <span class="ci-ui">Παρακολούθηση συστήματος</span> ανοίγει την [Παρακολούθηση συστήματος](./system-monitor).
-3. <span class="ci-ui">Δραστηριότητα ευρετηρίασης</span> (<span class="ci-ui">Αρχεία που άλλαξαν ανά εκτέλεση · τελευταίες … εκτελέσεις · όλα τα έργα που μπορείτε να διαβάσετε</span>): μία ράβδος ανά εκτέλεση για τις τελευταίες 24 εκτελέσεις, με τα αρχεία <span class="ci-ui">Άλλαξαν</span> (αρχεία που προστέθηκαν, άλλαξαν, διαγράφηκαν και μετονομάστηκαν)
-   και <span class="ci-ui">Απέτυχε</span>· μια εκτέλεση που βρίσκεται σε εξέλιξη επισημαίνεται. Η επιλογή <span class="ci-ui">Εργασίες ευρετηρίασης</span> ανοίγει τις
+2. <span class="ci-ui" data-key="ResourceUsage">Χρήση πόρων</span> (<span class="ci-ui" data-key="LastHour">Τελευταία ώρα</span>): <span class="ci-ui" data-key="HostCpu">CPU συστήματος υποδοχής</span>,
+   <span class="ci-ui" data-key="MonProcessCpuChart">CPU του ContextIndex</span> και <span class="ci-ui" data-key="HostMemory">Μνήμη συστήματος υποδοχής</span> σε ποσοστό. Η επιλογή <span class="ci-ui" data-key="NavSystemMonitor">Παρακολούθηση συστήματος</span> ανοίγει την [Παρακολούθηση συστήματος](./system-monitor).
+3. <span class="ci-ui" data-key="IndexingActivity">Δραστηριότητα ευρετηρίασης</span> (<span class="ci-ui">Αρχεία που άλλαξαν ανά εκτέλεση · τελευταίες … εκτελέσεις · όλα τα έργα που μπορείτε να διαβάσετε</span>): μία ράβδος ανά εκτέλεση για τις τελευταίες 24 εκτελέσεις, με τα αρχεία <span class="ci-ui" data-key="FilesChangedShort">Άλλαξαν</span> (αρχεία που προστέθηκαν, άλλαξαν, διαγράφηκαν και μετονομάστηκαν)
+   και <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>· μια εκτέλεση που βρίσκεται σε εξέλιξη επισημαίνεται. Η επιλογή <span class="ci-ui" data-key="NavIndexingJobs">Εργασίες ευρετηρίασης</span> ανοίγει τις
    [Εργασίες ευρετηρίασης](./indexing-jobs).
-4. <span class="ci-ui">Τάσεις API και MCP</span> (<span class="ci-ui">Τελευταίες 24 ώρες</span>): <span class="ci-ui">Αιτήματα ανά
-   ώρα</span> για το <span class="ci-ui">HTTP API</span> και τις <span class="ci-ui">Κλήσεις εργαλείων MCP</span>, καθώς και οι
-   <span class="ci-ui">Αποτυχίες</span> τους. Τα κουμπιά ανοίγουν τα [Αναλυτικά στοιχεία MCP](./mcp-analytics) και τα [Αναλυτικά στοιχεία API](./api-analytics).
+4. <span class="ci-ui" data-key="McpApiTrends">Τάσεις API και MCP</span> (<span class="ci-ui" data-key="Last24Hours">Τελευταίες 24 ώρες</span>): <span class="ci-ui" data-key="RequestsPerBucket">Αιτήματα ανά
+   ώρα</span> για το <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> και τις <span class="ci-ui" data-key="ChannelMcpTools">Κλήσεις εργαλείων MCP</span>, καθώς και οι
+   <span class="ci-ui" data-key="Failures">Αποτυχίες</span> τους. Τα κουμπιά ανοίγουν τα [Αναλυτικά στοιχεία MCP](./mcp-analytics) και τα [Αναλυτικά στοιχεία API](./api-analytics).
 5. [Υγεία υπηρεσιών](#service-health).
-6. <span class="ci-ui">Σφάλματα ευρετηρίασης</span>: τα οκτώ πιο πρόσφατα σφάλματα όλων των εκτελέσεων: <span class="ci-ui">Ώρα</span>,
-   <span class="ci-ui">Έργο</span> (ανοίγει την εκτέλεση) και <span class="ci-ui">Μήνυμα</span> (το αρχείο ή το στάδιο ευρετηρίασης και το
-   σφάλμα). Εμφανίζεται το μήνυμα <span class="ci-ui">Δεν υπάρχουν σφάλματα ευρετηρίασης.</span> όταν δεν υπάρχει κανένα. Η επιλογή <span class="ci-ui">Διαγνωστικά ευρετηρίασης</span> ανοίγει τις
+6. <span class="ci-ui" data-key="IndexingErrors">Σφάλματα ευρετηρίασης</span>: τα οκτώ πιο πρόσφατα σφάλματα όλων των εκτελέσεων: <span class="ci-ui" data-key="NtfTime">Ώρα</span>,
+   <span class="ci-ui" data-key="GroupBy_project">Έργο</span> (ανοίγει την εκτέλεση) και <span class="ci-ui" data-key="LogsMessage">Μήνυμα</span> (το αρχείο ή το στάδιο ευρετηρίασης και το
+   σφάλμα). Εμφανίζεται το μήνυμα <span class="ci-ui" data-key="NoIndexingErrors">Δεν υπάρχουν σφάλματα ευρετηρίασης.</span> όταν δεν υπάρχει κανένα. Η επιλογή <span class="ci-ui" data-key="DiagnosticsTitle">Διαγνωστικά ευρετηρίασης</span> ανοίγει τις
    [Εργασίες ευρετηρίασης](./indexing-jobs).
-7. <span class="ci-ui">Πρόσφατα συμβάντα</span>: οι πέντε ειδοποιήσεις που ενημερώθηκαν πιο πρόσφατα και δεν έχουν επιλυθεί ακόμη (σοβαρότητα, τίτλος, χρόνος·
+7. <span class="ci-ui" data-key="RecentEvents">Πρόσφατα συμβάντα</span>: οι πέντε ειδοποιήσεις που ενημερώθηκαν πιο πρόσφατα και δεν έχουν επιλυθεί ακόμη (σοβαρότητα, τίτλος, χρόνος·
    οι ειδοποιήσεις των οποίων η λήψη έχει επιβεβαιωθεί παραμένουν εδώ μέχρι να επιλυθούν) και έπειτα οι τελευταίες έξι ολοκληρωμένες
-   εκτελέσεις: <span class="ci-ui">… · …</span> (κατάσταση και έργο) με <span class="ci-ui">… αρχεία άλλαξαν · … τμήματα με ενσωμάτωση · …</span> (η διάρκεια). Κάθε εκτέλεση ανοίγει τις λεπτομέρειές της. Σε μια νέα εγκατάσταση εμφανίζεται το μήνυμα <span class="ci-ui">Δεν υπάρχουν ακόμη ολοκληρωμένες εκτελέσεις.</span>
-8. <span class="ci-ui">Αποθηκευτικός χώρος</span>: <span class="ci-ui">Πάροχος βάσης δεδομένων</span>, <span class="ci-ui">Μέγεθος βάσης δεδομένων και ευρετηρίου</span>,
-   <span class="ci-ui">Μοντέλα</span> (το μέγεθος του φακέλου μοντέλων), <span class="ci-ui">Ελεύθερος χώρος στον τόμο δεδομένων</span>
-   και <span class="ci-ui">Μέγεθος περιεχομένου</span> (το κείμενο όλων των ευρετηριασμένων εγγράφων, με <span class="ci-ui">… από … τμήματα με ενσωμάτωση</span>).
+   εκτελέσεις: <span class="ci-ui">… · …</span> (κατάσταση και έργο) με <span class="ci-ui">… αρχεία άλλαξαν · … τμήματα με ενσωμάτωση · …</span> (η διάρκεια). Κάθε εκτέλεση ανοίγει τις λεπτομέρειές της. Σε μια νέα εγκατάσταση εμφανίζεται το μήνυμα <span class="ci-ui" data-key="NoRecentEvents">Δεν υπάρχουν ακόμη ολοκληρωμένες εκτελέσεις.</span>
+8. <span class="ci-ui" data-key="Storage">Αποθηκευτικός χώρος</span>: <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span>, <span class="ci-ui" data-key="DatabaseIndexSize">Μέγεθος βάσης δεδομένων και ευρετηρίου</span>,
+   <span class="ci-ui" data-key="AiEndpointModels">Μοντέλα</span> (το μέγεθος του φακέλου μοντέλων), <span class="ci-ui" data-key="DataVolumeFree">Ελεύθερος χώρος στον τόμο δεδομένων</span>
+   και <span class="ci-ui" data-key="ContentSize">Μέγεθος περιεχομένου</span> (το κείμενο όλων των ευρετηριασμένων εγγράφων, με <span class="ci-ui">… από … τμήματα με ενσωμάτωση</span>).
 
 Η γραμμή κάτω από τον τίτλο αναγράφει <span class="ci-ui">Έκδοση … · λειτουργία … · σε λειτουργία … · ενημερώθηκε …</span>: την έκδοση του ContextIndex, τη
 [λειτουργία ανάπτυξης](../administration/deployment-modes) (Τοπική ή Κεντρική), πόσο χρόνο εκτελείται η διεργασία και πότε ανακτήθηκαν τα δεδομένα του
 πίνακα ελέγχου. Όταν η συλλογή είναι απενεργοποιημένη στις [ρυθμίσεις παρακολούθησης](../administration/monitoring), εμφανίζεται η σημείωση
-<span class="ci-ui">Η παρακολούθηση είναι απενεργοποιημένη</span> — <span class="ci-ui">Δεν καταγράφονται νέες μετρήσεις. Ενεργοποιήστε τη συλλογή στις
+<span class="ci-ui" data-key="MonitoringDisabledTitle">Η παρακολούθηση είναι απενεργοποιημένη</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">Δεν καταγράφονται νέες μετρήσεις. Ενεργοποιήστε τη συλλογή στις
 ρυθμίσεις παρακολούθησης.</span>
 
 ## Πλακίδια {#tiles}
@@ -74,12 +74,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | Πλακίδιο | Τιμή | Από κάτω | Ανοίγει |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Έργα</span> | Όλα τα έργα | <span class="ci-ui">… ευρετηριασμένα · … παρωχημένα · … με αποτυχίες</span> | [Έργα](./projects) |
-| 2 | <span class="ci-ui">Έγγραφα</span> | Ευρετηριασμένα έγγραφα όλων των έργων | <span class="ci-ui">… οντότητες · … σχέσεις</span> (του γράφου γνώσης) | |
-| 3 | <span class="ci-ui">Υγεία ευρετηρίου (24 ώρες)</span> | <span class="ci-ui">… απέτυχαν</span> εκτελέσεις τις τελευταίες 24 ώρες | <span class="ci-ui">… εκτελέσεις · … σφάλματα αρχείων · … ενσωματώσεις σε εκκρεμότητα</span> | [Εργασίες ευρετηρίασης](./indexing-jobs) |
-| 4 | <span class="ci-ui">Κλήσεις MCP (1 ώρα)</span> | Κλήσεις εργαλείων MCP την τελευταία ώρα | <span class="ci-ui">… σε 24 ώρες · … πελάτες HTTP · … ενεργές συνεδρίες stdio</span> | [Αναλυτικά στοιχεία MCP](./mcp-analytics) |
-| 5 | <span class="ci-ui">Αιτήματα API (1 ώρα)</span> | Αιτήματα HTTP API την τελευταία ώρα | <span class="ci-ui">… σε 24 ώρες · ποσοστό σφαλμάτων …</span> | [Αναλυτικά στοιχεία API](./api-analytics) |
-| 6 | <span class="ci-ui">CPU · RAM</span> | CPU και μνήμη του υπολογιστή, σε ποσοστό | <span class="ci-ui">… από … μνήμη σε χρήση</span> | [Παρακολούθηση συστήματος](./system-monitor) |
+| 1 | <span class="ci-ui" data-key="DiagRptProjects">Έργα</span> | Όλα τα έργα | <span class="ci-ui">… ευρετηριασμένα · … παρωχημένα · … με αποτυχίες</span> | [Έργα](./projects) |
+| 2 | <span class="ci-ui" data-key="Documents">Έγγραφα</span> | Ευρετηριασμένα έγγραφα όλων των έργων | <span class="ci-ui">… οντότητες · … σχέσεις</span> (του γράφου γνώσης) | |
+| 3 | <span class="ci-ui" data-key="IndexHealth">Υγεία ευρετηρίου (24 ώρες)</span> | <span class="ci-ui">… απέτυχαν</span> εκτελέσεις τις τελευταίες 24 ώρες | <span class="ci-ui">… εκτελέσεις · … σφάλματα αρχείων · … ενσωματώσεις σε εκκρεμότητα</span> | [Εργασίες ευρετηρίασης](./indexing-jobs) |
+| 4 | <span class="ci-ui" data-key="McpActivity">Κλήσεις MCP (1 ώρα)</span> | Κλήσεις εργαλείων MCP την τελευταία ώρα | <span class="ci-ui">… σε 24 ώρες · … πελάτες HTTP · … ενεργές συνεδρίες stdio</span> | [Αναλυτικά στοιχεία MCP](./mcp-analytics) |
+| 5 | <span class="ci-ui" data-key="ApiActivity">Αιτήματα API (1 ώρα)</span> | Αιτήματα HTTP API την τελευταία ώρα | <span class="ci-ui">… σε 24 ώρες · ποσοστό σφαλμάτων …</span> | [Αναλυτικά στοιχεία API](./api-analytics) |
+| 6 | <span class="ci-ui" data-key="CpuRam">CPU · RAM</span> | CPU και μνήμη του υπολογιστή, σε ποσοστό | <span class="ci-ui">… από … μνήμη σε χρήση</span> | [Παρακολούθηση συστήματος](./system-monitor) |
 
 Τι σημαίνουν οι αριθμοί των έργων:
 
@@ -98,12 +98,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | Γραμμή | Κατάσταση | Λεπτομέρεια | Ανοίγει |
 |---|---|---|---|
-| <span class="ci-ui">Βάση δεδομένων</span> | <span class="ci-ui">Προσβάσιμο</span> | Ο πάροχος (SQLite ή PostgreSQL) | [Βάση δεδομένων](../administration/database) |
-| <span class="ci-ui">Παρακολούθηση</span> | <span class="ci-ui">Ενεργοποιημένο</span> ή <span class="ci-ui">Απενεργοποιημένο</span> | <span class="ci-ui">Πόροι: …</span> — <span class="ci-ui">εντός ορίων</span>, <span class="ci-ui">υπέρβαση ορίου</span> (προειδοποίηση) ή <span class="ci-ui">δεν υπάρχει ακόμη δείγμα</span> | [Ρυθμίσεις παρακολούθησης](../administration/monitoring) |
-| <span class="ci-ui">Εκτελέσεις ευρετηρίασης</span> | <span class="ci-ui">Υγιές</span> ή <span class="ci-ui">… με αποτυχίες</span> (έργα των οποίων η τελευταία εκτέλεση απέτυχε) | <span class="ci-ui">… σε εκτέλεση · … σε αναμονή</span> | [Εργασίες ευρετηρίασης](./indexing-jobs) |
-| <span class="ci-ui">Επικαιρότητα ευρετηρίου</span> | <span class="ci-ui">Ενημερωμένο</span> ή <span class="ci-ui">… παρωχημένα</span> | <span class="ci-ui">Τελευταία επιτυχής ευρετηρίαση …</span> | [Έργα](./projects) |
-| <span class="ci-ui">Εκκρεμείς ενσωματώσεις</span> | <span class="ci-ui">Κενό</span> ή <span class="ci-ui">… τμήματα</span> | <span class="ci-ui">… από … τμήματα με ενσωμάτωση</span> | [Απόδοση μοντέλων](./model-performance) |
-| <span class="ci-ui">Ανοιχτές ειδοποιήσεις</span> | <span class="ci-ui">Καμία ανοιχτή</span> ή <span class="ci-ui">… ανοιχτές</span>: ειδοποιήσεις που δεν έχουν επιλυθεί ακόμη, είτε έχει επιβεβαιωθεί η λήψη τους είτε όχι (κόκκινο όταν μία είναι κρίσιμη) | <span class="ci-ui">… κρίσιμες · … προειδοποιήσεις</span> | |
+| <span class="ci-ui" data-key="Database">Βάση δεδομένων</span> | <span class="ci-ui" data-key="Reachable">Προσβάσιμο</span> | Ο πάροχος (SQLite ή PostgreSQL) | [Βάση δεδομένων](../administration/database) |
+| <span class="ci-ui" data-key="Monitoring">Παρακολούθηση</span> | <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span> ή <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span> | <span class="ci-ui">Πόροι: …</span> — <span class="ci-ui" data-key="ResourceStatusOk">εντός ορίων</span>, <span class="ci-ui" data-key="ResourceStatusWarning">υπέρβαση ορίου</span> (προειδοποίηση) ή <span class="ci-ui" data-key="ResourceStatusUnknown">δεν υπάρχει ακόμη δείγμα</span> | [Ρυθμίσεις παρακολούθησης](../administration/monitoring) |
+| <span class="ci-ui" data-key="IndexRunRetention">Εκτελέσεις ευρετηρίασης</span> | <span class="ci-ui" data-key="Healthy">Υγιές</span> ή <span class="ci-ui">… με αποτυχίες</span> (έργα των οποίων η τελευταία εκτέλεση απέτυχε) | <span class="ci-ui">… σε εκτέλεση · … σε αναμονή</span> | [Εργασίες ευρετηρίασης](./indexing-jobs) |
+| <span class="ci-ui" data-key="IndexFreshness">Επικαιρότητα ευρετηρίου</span> | <span class="ci-ui" data-key="Fresh">Ενημερωμένο</span> ή <span class="ci-ui">… παρωχημένα</span> | <span class="ci-ui">Τελευταία επιτυχής ευρετηρίαση …</span> | [Έργα](./projects) |
+| <span class="ci-ui" data-key="EmbeddingBacklog">Εκκρεμείς ενσωματώσεις</span> | <span class="ci-ui" data-key="BacklogEmpty">Κενό</span> ή <span class="ci-ui">… τμήματα</span> | <span class="ci-ui">… από … τμήματα με ενσωμάτωση</span> | [Απόδοση μοντέλων](./model-performance) |
+| <span class="ci-ui" data-key="DiagRptOpenAlerts">Ανοιχτές ειδοποιήσεις</span> | <span class="ci-ui" data-key="NoneOpen">Καμία ανοιχτή</span> ή <span class="ci-ui">… ανοιχτές</span>: ειδοποιήσεις που δεν έχουν επιλυθεί ακόμη, είτε έχει επιβεβαιωθεί η λήψη τους είτε όχι (κόκκινο όταν μία είναι κρίσιμη) | <span class="ci-ui">… κρίσιμες · … προειδοποιήσεις</span> | |
 
 Η ένδειξη *υπέρβαση ορίου* σημαίνει ότι το τρέχον δείγμα βρίσκεται σε ένα από τα όρια ειδοποιήσεων των ρυθμίσεων παρακολούθησης ή το υπερβαίνει (CPU,
 μνήμη, ελεύθερος χώρος δίσκου και τα όρια θερμοκρασίας και μνήμης GPU, όταν έχουν οριστεί). Η ίδια κατάσταση καθορίζει το χρώμα της τιμής CPU στην
@@ -113,14 +113,14 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">Δεν ήταν δυνατή η φόρτωση του πίνακα ελέγχου λειτουργιών.</span> | Δεν ήταν δυνατή η ανάγνωση της βάσης δεδομένων. | <span class="ci-ui">Δοκιμάστε ξανά</span>· ελέγξτε το αρχείο καταγραφής του διακομιστή και τα [Διαγνωστικά](../administration/diagnostics). Μια αυτόματη ανανέωση που αποτυγχάνει διατηρεί την τελευταία εικόνα του πίνακα ελέγχου και επιχειρεί ξανά 30 δευτερόλεπτα αργότερα. |
-| <span class="ci-ui">Δεν υπάρχουν ακόμη δείγματα σε αυτήν την περίοδο.</span> | Δεν υπάρχουν δείγματα πόρων την τελευταία ώρα (η παρακολούθηση μόλις ξεκίνησε ή είναι απενεργοποιημένη). | Περιμένετε ένα λεπτό· ελέγξτε ότι η παρακολούθηση είναι ενεργοποιημένη. |
-| <span class="ci-ui">Δεν υπάρχουν αιτήματα σε αυτήν την περίοδο.</span> | Δεν υπάρχουν αιτήματα API ή κλήσεις MCP τις τελευταίες 24 ώρες. | Αναμενόμενο μέχρι να συνδεθεί μια εφαρμογή πελάτη: δείτε τη [Σύνδεση πελάτη](../mcp/connect-a-client). |
+| <span class="ci-msg" data-key="OperationsLoadFailed">Δεν ήταν δυνατή η φόρτωση του πίνακα ελέγχου λειτουργιών.</span> | Δεν ήταν δυνατή η ανάγνωση της βάσης δεδομένων. | <span class="ci-ui" data-key="AiRetry">Δοκιμάστε ξανά</span>· ελέγξτε το αρχείο καταγραφής του διακομιστή και τα [Διαγνωστικά](../administration/diagnostics). Μια αυτόματη ανανέωση που αποτυγχάνει διατηρεί την τελευταία εικόνα του πίνακα ελέγχου και επιχειρεί ξανά 30 δευτερόλεπτα αργότερα. |
+| <span class="ci-ui" data-key="HistoryEmpty">Δεν υπάρχουν ακόμη δείγματα σε αυτήν την περίοδο.</span> | Δεν υπάρχουν δείγματα πόρων την τελευταία ώρα (η παρακολούθηση μόλις ξεκίνησε ή είναι απενεργοποιημένη). | Περιμένετε ένα λεπτό· ελέγξτε ότι η παρακολούθηση είναι ενεργοποιημένη. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Δεν υπάρχουν αιτήματα σε αυτήν την περίοδο.</span> | Δεν υπάρχουν αιτήματα API ή κλήσεις MCP τις τελευταίες 24 ώρες. | Αναμενόμενο μέχρι να συνδεθεί μια εφαρμογή πελάτη: δείτε τη [Σύνδεση πελάτη](../mcp/connect-a-client). |
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Ο πρωινός έλεγχος.** *Υγεία ευρετηρίου* με <span class="ci-ui">0 απέτυχαν</span>, *Επικαιρότητα ευρετηρίου* με <span class="ci-ui">Ενημερωμένο</span>,
-  *Ανοιχτές ειδοποιήσεις* με <span class="ci-ui">Καμία ανοιχτή</span>: δεν απαιτείται καμία ενέργεια.
+- **Ο πρωινός έλεγχος.** *Υγεία ευρετηρίου* με <span class="ci-ui">0 απέτυχαν</span>, *Επικαιρότητα ευρετηρίου* με <span class="ci-ui" data-key="Fresh">Ενημερωμένο</span>,
+  *Ανοιχτές ειδοποιήσεις* με <span class="ci-ui" data-key="NoneOpen">Καμία ανοιχτή</span>: δεν απαιτείται καμία ενέργεια.
 - **Ένα έργο αποτυγχάνει.** Επιλέξτε *Έργα* ή τη γραμμή *Εκτελέσεις ευρετηρίασης*, ανοίξτε την αποτυχημένη εκτέλεση και διαβάστε τα διαγνωστικά της (δείτε τα
   [Προβλήματα ευρετηρίασης](../troubleshooting/indexing-problems)).
 - **Η αναζήτηση δεν βρίσκει νέα έγγραφα.** Η ένδειξη *Εκκρεμείς ενσωματώσεις* δεν είναι κενή: οι ενσωματώσεις υπολογίζονται ακόμη· παρακολουθήστε την εξέλιξη στην [Απόδοση

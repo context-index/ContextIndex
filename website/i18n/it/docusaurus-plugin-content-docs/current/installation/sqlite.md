@@ -54,7 +54,7 @@ viene rifiutato se il disco è troppo pieno (il messaggio indica quanto spazio s
 SQLite è la scelta giusta per una singola macchina e per progetti piccoli e medi. ContextIndex consiglia PostgreSQL con pgvector quando un
 progetto supera i **50.000 chunk** o il file del database supera **1 GB**:
 
-- la pagina del progetto mostra <span class="ci-ui">Progetto grande su SQLite</span>: <span class="ci-ui">Questo progetto ha … chunk in un database
+- la pagina del progetto mostra <span class="ci-ui" data-key="LargeSqliteHintTitle">Progetto grande su SQLite</span>: <span class="ci-ui">Questo progetto ha … chunk in un database
   SQLite di … . Per progetti di queste dimensioni è consigliato PostgreSQL con pgvector: i vettori rimangono nel database con un indice HNSW
   anziché essere caricati in memoria per la ricerca semantica.</span>
 - gli amministratori ricevono una sola notifica, <span class="ci-ui">Il progetto … è grande per SQLite</span>.
@@ -69,13 +69,13 @@ vettori) e FTS5 calcola il punteggio di ogni chunk che corrisponde a un termine 
 
 ### Spostare un progetto {#move-one-project}
 
-Nella pagina del progetto, il pannello <span class="ci-ui">Database della conoscenza</span> contiene <span class="ci-ui">Cambia database</span>:
-<span class="ci-ui">Sposta la conoscenza del progetto in un nuovo database. Il database attuale resta in uso finché il nuovo non è convalidato e viene conservato in seguito.</span> Due metodi:
+Nella pagina del progetto, il pannello <span class="ci-ui" data-key="KnowledgeDatabase">Database della conoscenza</span> contiene <span class="ci-ui" data-key="ChangeDatabase">Cambia database</span>:
+<span class="ci-ui" data-key="ChangeDatabaseHint">Sposta la conoscenza del progetto in un nuovo database. Il database attuale resta in uso finché il nuovo non è convalidato e viene conservato in seguito.</span> Due metodi:
 
 | Metodo | Cosa fa |
 |---|---|
-| <span class="ci-ui">Migra i dati esistenti</span> | Copia documenti, chunk, fatti, relazioni, stato degli analizzatori e vettori; gli identificatori vengono mantenuti nel nuovo database. |
-| <span class="ci-ui">Reindicizza dalle sorgenti</span> | Ricostruisce tutto a partire dalle cartelle sorgenti. La conoscenza che le sorgenti attuali non possono riprodurre non viene trasferita. |
+| <span class="ci-ui" data-key="MethodCopy">Migra i dati esistenti</span> | Copia documenti, chunk, fatti, relazioni, stato degli analizzatori e vettori; gli identificatori vengono mantenuti nel nuovo database. |
+| <span class="ci-ui" data-key="MethodReindex">Reindicizza dalle sorgenti</span> | Ricostruisce tutto a partire dalle cartelle sorgenti. La conoscenza che le sorgenti attuali non possono riprodurre non viene trasferita. |
 
 Devi prima salvare un server PostgreSQL in Amministrazione → Connessioni ai database ([PostgreSQL con pgvector](./postgresql)).
 

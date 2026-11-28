@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Ο **Εξερευνητής αρχιτεκτονικής & γράφων** αποτυπώνει όσα γνωρίζει το ContextIndex ως διαδραστικούς γράφους: πώς επικοινωνούν μεταξύ τους τα μέρη
 μιας εφαρμογής, ποια αρχεία εισάγουν ποια άλλα, τη γειτονιά μιας οντότητας και πώς σχετίζονται τα έργα. Κάθε γραμμή υποστηρίζεται από τεκμήρια στις
-πηγές. Ανοίξτε τον <span class="ci-ui">Εξερευνητής αρχιτεκτονικής & γράφων</span> στην πλαϊνή στήλη (διεύθυνση `/graph`).
+πηγές. Ανοίξτε τον <span class="ci-ui" data-key="NavGraphExplorer">Εξερευνητής αρχιτεκτονικής & γράφων</span> στην πλαϊνή στήλη (διεύθυνση `/graph`).
 
 <Screenshot
   name="graph/landing"
@@ -20,16 +20,16 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">Εξερευνήστε αρχεία, αρχιτεκτονική, γνώση και σχέσεις μεταξύ έργων ως διαδραστικούς γράφους, που βασίζονται αποκλειστικά σε ευρετηριασμένα τεκμήρια από τις πηγές.</span> Κάθε κάρτα ανοίγει μια προβολή με το <span class="ci-ui">Άνοιγμα</span>:
+<span class="ci-ui" data-key="GxLandingSubtitle">Εξερευνήστε αρχεία, αρχιτεκτονική, γνώση και σχέσεις μεταξύ έργων ως διαδραστικούς γράφους, που βασίζονται αποκλειστικά σε ευρετηριασμένα τεκμήρια από τις πηγές.</span> Κάθε κάρτα ανοίγει μια προβολή με το <span class="ci-ui" data-key="AiOpen">Άνοιγμα</span>:
 
-1. <span class="ci-ui">Χάρτης αρχιτεκτονικής</span>: <span class="ci-ui">Έργα, λειτουργικές μονάδες, υπηρεσίες, τελικά σημεία, workers, σημεία εισόδου και βάσεις δεδομένων, και ο τρόπος με τον οποίο επικοινωνούν.</span>
-2. <span class="ci-ui">Γράφος αρχείων</span>: <span class="ci-ui">Κατάλογοι και αρχεία ενός έργου με εισαγωγές, αναφορές, κλήσεις, χρήση βάσεων
+1. <span class="ci-ui" data-key="GxArchitectureTitle">Χάρτης αρχιτεκτονικής</span>: <span class="ci-ui" data-key="GxArchitectureDescription">Έργα, λειτουργικές μονάδες, υπηρεσίες, τελικά σημεία, workers, σημεία εισόδου και βάσεις δεδομένων, και ο τρόπος με τον οποίο επικοινωνούν.</span>
+2. <span class="ci-ui" data-key="GxFilesTitle">Γράφος αρχείων</span>: <span class="ci-ui" data-key="GxFilesDescription">Κατάλογοι και αρχεία ενός έργου με εισαγωγές, αναφορές, κλήσεις, χρήση βάσεων
    δεδομένων και συνδέσμους τεκμηρίωσης.</span>
-3. <span class="ci-ui">Γράφος γνώσης</span>: <span class="ci-ui">Η γειτονιά μιας οντότητας: λειτουργίες, έγγραφα, κλάσεις, μέθοδοι, πίνακες, στήλες, κλειδιά, εναύσματα, τελικά σημεία και διαγράμματα.</span>
-4. <span class="ci-ui">Χάρτης μεταξύ έργων</span>: <span class="ci-ui">Έργα στις δικές τους βάσεις δεδομένων, διαμορφωμένες συνδέσεις έργων και σχέσεις
+3. <span class="ci-ui" data-key="GxKnowledgeTitle">Γράφος γνώσης</span>: <span class="ci-ui" data-key="GxKnowledgeDescription">Η γειτονιά μιας οντότητας: λειτουργίες, έγγραφα, κλάσεις, μέθοδοι, πίνακες, στήλες, κλειδιά, εναύσματα, τελικά σημεία και διαγράμματα.</span>
+4. <span class="ci-ui" data-key="GxCrossProjectTitle">Χάρτης μεταξύ έργων</span>: <span class="ci-ui" data-key="GxCrossProjectDescription">Έργα στις δικές τους βάσεις δεδομένων, διαμορφωμένες συνδέσεις έργων και σχέσεις
    που επιλύονται μεταξύ τους.</span>
 
-<span class="ci-ui">Κάθε σχέση συνδέεται με τα τεκμήριά της (αρχείο, γραμμές, βεβαιότητα). Οι επαληθευμένες, τεκμηριωμένες και συναγόμενες σχέσεις σχεδιάζονται
+<span class="ci-ui" data-key="GxEvidenceNote">Κάθε σχέση συνδέεται με τα τεκμήριά της (αρχείο, γραμμές, βεβαιότητα). Οι επαληθευμένες, τεκμηριωμένες και συναγόμενες σχέσεις σχεδιάζονται
 διαφορετικά· η απουσία ακμής δεν αποδεικνύει την απουσία εξάρτησης.</span>
 
 ## Μια προβολή {#a-view}
@@ -49,14 +49,14 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. Οι τέσσερις προβολές ως καρτέλες· η τρέχουσα επισημαίνεται.
-2. Οι [παράμετροι](#parameters)· ο γράφος υπολογίζεται στον διακομιστή με το <span class="ci-ui">Εμφάνιση γράφου</span>.
+2. Οι [παράμετροι](#parameters)· ο γράφος υπολογίζεται στον διακομιστή με το <span class="ci-ui" data-key="GxShowGraph">Εμφάνιση γράφου</span>.
 3. Η [γραμμή εργαλείων](#the-toolbar): εύρεση, ομαδοποίηση, φιλτράρισμα, σύμπτυξη, εξαγωγή, γράφος ή πίνακας.
-4. Τα **φίλτρα** <span class="ci-ui">Είδη</span> και <span class="ci-ui">Έργα</span> (εμφανίζονται όταν υπάρχουν περισσότερα από ένα): όταν ένα κουμπί επιλογής
+4. Τα **φίλτρα** <span class="ci-ui" data-key="GxEntityKinds">Είδη</span> και <span class="ci-ui" data-key="DiagRptProjects">Έργα</span> (εμφανίζονται όταν υπάρχουν περισσότερα από ένα): όταν ένα κουμπί επιλογής
    είναι πατημένο, το αντίστοιχο είδος ή έργο εμφανίζεται· ένα κλικ το αποκρύπτει.
 5. Ο [καμβάς](#canvas-controls).
-6. Το [πλαίσιο τεκμηρίων](#the-evidence-panel): <span class="ci-ui">Επιλέξτε έναν κόμβο ή μια σχέση για να δείτε τα τεκμήριά τους.</span>
-7. Το **υπόμνημα**: <span class="ci-ui">Επαληθευμένη ακμή</span>, <span class="ci-ui">Μόνο τεκμηριωμένη</span>, <span class="ci-ui">Συναγόμενη</span>,
-   <span class="ci-ui">Διαμορφωμένη σύνδεση έργων</span>, <span class="ci-ui">Σε κύκλο</span>, <span class="ci-ui">Συμπτυγμένη ομάδα</span> και
+6. Το [πλαίσιο τεκμηρίων](#the-evidence-panel): <span class="ci-ui" data-key="GxEvidenceEmpty">Επιλέξτε έναν κόμβο ή μια σχέση για να δείτε τα τεκμήριά τους.</span>
+7. Το **υπόμνημα**: <span class="ci-ui" data-key="LegendVerified">Επαληθευμένη ακμή</span>, <span class="ci-ui" data-key="LegendDocumented">Μόνο τεκμηριωμένη</span>, <span class="ci-ui" data-key="LegendInferred">Συναγόμενη</span>,
+   <span class="ci-ui" data-key="GxLegendDeclared">Διαμορφωμένη σύνδεση έργων</span>, <span class="ci-ui" data-key="GxLegendCycle">Σε κύκλο</span>, <span class="ci-ui" data-key="GxCollapsedGroup">Συμπτυγμένη ομάδα</span> και
    <span class="ci-ui">Εμφανίζονται … κόμβοι · … σχέσεις</span> (<span class="ci-ui">… κόμβοι · … σχέσεις κρυφές λόγω φίλτρων</span>).
 
 Κάτω από την προβολή: <span class="ci-ui">Υπολογίστηκε σε … ms από … σχέσεις.</span> Κάθε προβολή είναι σύνδεσμος: η διεύθυνση περιέχει την προβολή και όλες τις
@@ -66,18 +66,18 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | Παράμετρος | Προβολές | Σημασία |
 |---|---|---|
-| <span class="ci-ui">Έργο</span> | Όλες | Ένα έργο ή <span class="ci-ui">Όλα τα αναγνώσιμα έργα</span> (δεν ισχύει για τον γράφο αρχείων) |
-| <span class="ci-ui">Οντότητα-στόχος</span> | Γράφος γνώσης | Το κλειδί ή το ακριβές όνομα της οντότητας στο κέντρο (`table:sales.orders`, `OrderService`) |
-| <span class="ci-ui">Φάκελος</span>, <span class="ci-ui">Αρχείο</span> | Γράφος αρχείων | Ένας φάκελος (<span class="ci-ui">source/folder (προαιρετικά)</span>) και ένα αρχείο για εστίαση (<span class="ci-ui">source/path/file.cs (προαιρετικά)</span>) |
-| <span class="ci-ui">Σχέσεις του έργου</span> | Χάρτης μεταξύ έργων | <span class="ci-ui">Μόνο επισκόπηση</span> ή ένα έργο του οποίου παρατίθενται οι σχέσεις με άλλα έργα |
-| <span class="ci-ui">Μέγιστο βάθος</span> | Γράφος γνώσης | Η απόσταση από τον στόχο σε αριθμό σχέσεων (προεπιλογή 2) |
-| <span class="ci-ui">Κατεύθυνση γράφου</span> | Γράφος γνώσης, γράφος αρχείων | <span class="ci-ui">Και οι δύο κατευθύνσεις</span>, <span class="ci-ui">Εξερχόμενες</span>, <span class="ci-ui">Εισερχόμενες</span> |
-| <span class="ci-ui">Ελάχιστη βεβαιότητα</span> | Όλες | <span class="ci-ui">επαληθευμένο</span>, <span class="ci-ui">τεκμηριωμένο</span> ή <span class="ci-ui">συναγόμενο</span>. Προεπιλογή *συναγόμενο* για τους χάρτες αρχιτεκτονικής και μεταξύ έργων, *τεκμηριωμένο* για τις υπόλοιπες |
-| <span class="ci-ui">Κλάδος</span> | Όλες | <span class="ci-ui">Οποιοσδήποτε κλάδος</span> ή ένας από τους ευρετηριασμένους κλάδους |
-| <span class="ci-ui">Μέγ. κόμβοι</span> | Όλες | Από 10 έως το όριο του διαχειριστή (όρια γράφων στις [Ρυθμίσεις](../administration/settings)), με βήμα 10· προεπιλογή 150 ή η διαμορφωμένη προεπιλεγμένη τιμή |
-| <span class="ci-ui">Συμπερίληψη δομής</span> | Γράφος γνώσης | <span class="ci-ui">Ακολουθείται επίσης η σχέση περιεχομένου: πίνακας → στήλες, κλάση → μέλη.</span> |
+| <span class="ci-ui" data-key="GroupBy_project">Έργο</span> | Όλες | Ένα έργο ή <span class="ci-ui" data-key="GxAllProjects">Όλα τα αναγνώσιμα έργα</span> (δεν ισχύει για τον γράφο αρχείων) |
+| <span class="ci-ui" data-key="TargetEntity">Οντότητα-στόχος</span> | Γράφος γνώσης | Το κλειδί ή το ακριβές όνομα της οντότητας στο κέντρο (`table:sales.orders`, `OrderService`) |
+| <span class="ci-ui" data-key="GxFolder">Φάκελος</span>, <span class="ci-ui" data-key="AiFile">Αρχείο</span> | Γράφος αρχείων | Ένας φάκελος (<span class="ci-ui" data-key="GxFolderPlaceholder">source/folder (προαιρετικά)</span>) και ένα αρχείο για εστίαση (<span class="ci-ui" data-key="GxFilePlaceholder">source/path/file.cs (προαιρετικά)</span>) |
+| <span class="ci-ui" data-key="GxDetailsFor">Σχέσεις του έργου</span> | Χάρτης μεταξύ έργων | <span class="ci-ui" data-key="GxNoDetails">Μόνο επισκόπηση</span> ή ένα έργο του οποίου παρατίθενται οι σχέσεις με άλλα έργα |
+| <span class="ci-ui" data-key="GraphMaxDepth">Μέγιστο βάθος</span> | Γράφος γνώσης | Η απόσταση από τον στόχο σε αριθμό σχέσεων (προεπιλογή 2) |
+| <span class="ci-ui" data-key="GraphDirection">Κατεύθυνση γράφου</span> | Γράφος γνώσης, γράφος αρχείων | <span class="ci-ui" data-key="DirectionBoth">Και οι δύο κατευθύνσεις</span>, <span class="ci-ui" data-key="GxOutgoing">Εξερχόμενες</span>, <span class="ci-ui" data-key="GxIncoming">Εισερχόμενες</span> |
+| <span class="ci-ui" data-key="MinimumCertainty">Ελάχιστη βεβαιότητα</span> | Όλες | <span class="ci-ui" data-key="CertaintyVerified">επαληθευμένο</span>, <span class="ci-ui" data-key="CertaintyDocumented">τεκμηριωμένο</span> ή <span class="ci-ui" data-key="CertaintyInferred">συναγόμενο</span>. Προεπιλογή *συναγόμενο* για τους χάρτες αρχιτεκτονικής και μεταξύ έργων, *τεκμηριωμένο* για τις υπόλοιπες |
+| <span class="ci-ui" data-key="Branch">Κλάδος</span> | Όλες | <span class="ci-ui" data-key="GxAnyBranch">Οποιοσδήποτε κλάδος</span> ή ένας από τους ευρετηριασμένους κλάδους |
+| <span class="ci-ui" data-key="GxMaxNodes">Μέγ. κόμβοι</span> | Όλες | Από 10 έως το όριο του διαχειριστή (όρια γράφων στις [Ρυθμίσεις](../administration/settings)), με βήμα 10· προεπιλογή 150 ή η διαμορφωμένη προεπιλεγμένη τιμή |
+| <span class="ci-ui" data-key="GxIncludeStructure">Συμπερίληψη δομής</span> | Γράφος γνώσης | <span class="ci-ui" data-key="GxIncludeStructureHint">Ακολουθείται επίσης η σχέση περιεχομένου: πίνακας → στήλες, κλάση → μέλη.</span> |
 
-Κατά τον υπολογισμό ενός γράφου, η <span class="ci-ui">Ακύρωση</span> τον σταματά (<span class="ci-ui">Η φόρτωση του γράφου ακυρώθηκε.</span>). Μετά από
+Κατά τον υπολογισμό ενός γράφου, η <span class="ci-ui" data-key="Cancel">Ακύρωση</span> τον σταματά (<span class="ci-ui" data-key="GxLoadCancelled">Η φόρτωση του γράφου ακυρώθηκε.</span>). Μετά από
 αναπτύξεις (δείτε παρακάτω), το <span class="ci-ui">Επαναφορά … αναπτύξεων</span> επαναφέρει τον υπολογισμένο γράφο.
 
 ## Η γραμμή εργαλείων {#the-toolbar}
@@ -96,18 +96,18 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Εύρεση κόμβου</span> (<span class="ci-ui">Όνομα, κλειδί ή διαδρομή</span>) και <span class="ci-ui">Εύρεση</span>: οι αντιστοιχίσεις
+1. <span class="ci-ui" data-key="GxFindNode">Εύρεση κόμβου</span> (<span class="ci-ui" data-key="GxFindPlaceholder">Όνομα, κλειδί ή διαδρομή</span>) και <span class="ci-ui" data-key="GxFind">Εύρεση</span>: οι αντιστοιχίσεις
    επισημαίνονται, <span class="ci-ui">… αντιστοιχίες</span>.
-2. <span class="ci-ui">Ομαδοποίηση κατά</span>: <span class="ci-ui">Δομή (φάκελοι, λειτουργικές μονάδες)</span>, <span class="ci-ui">Έργο</span>, <span
-   class="ci-ui">Είδος</span> ή <span class="ci-ui">Χωρίς ομαδοποίηση</span>. Οι ομάδες είναι πλαίσια γύρω από τους κόμβους τους.
-3. <span class="ci-ui">Εμφάνιση σχέσεων</span>: <span class="ci-ui">Όλες οι φορτωμένες</span>, <span class="ci-ui">Επαληθευμένες, τεκμηριωμένες,
-   συναγόμενες</span>, <span class="ci-ui">Επαληθευμένες και τεκμηριωμένες</span> ή <span class="ci-ui">Μόνο επαληθευμένες</span>. Αυτό φιλτράρει ό,τι έχει ήδη
+2. <span class="ci-ui" data-key="GroupBy">Ομαδοποίηση κατά</span>: <span class="ci-ui" data-key="GxGroupStructure">Δομή (φάκελοι, λειτουργικές μονάδες)</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>, <span
+   class="ci-ui" data-key="GxGroupKind">Είδος</span> ή <span class="ci-ui" data-key="GxGroupNone">Χωρίς ομαδοποίηση</span>. Οι ομάδες είναι πλαίσια γύρω από τους κόμβους τους.
+3. <span class="ci-ui" data-key="GxShowCertainty">Εμφάνιση σχέσεων</span>: <span class="ci-ui" data-key="GxCertaintyAllLoaded">Όλες οι φορτωμένες</span>, <span class="ci-ui" data-key="GxCertaintyUpToInferred">Επαληθευμένες, τεκμηριωμένες,
+   συναγόμενες</span>, <span class="ci-ui" data-key="GxCertaintyUpToDocumented">Επαληθευμένες και τεκμηριωμένες</span> ή <span class="ci-ui" data-key="GxCertaintyVerifiedOnly">Μόνο επαληθευμένες</span>. Αυτό φιλτράρει ό,τι έχει ήδη
    φορτωθεί, χωρίς νέο αίτημα στον διακομιστή.
-4. <span class="ci-ui">Σύμπτυξη όλων</span>: κάθε ομάδα γίνεται ένα πλαίσιο (<span class="ci-ui">Συμπτυγμένη ομάδα</span>), με τις σχέσεις της
+4. <span class="ci-ui" data-key="CollapseAll">Σύμπτυξη όλων</span>: κάθε ομάδα γίνεται ένα πλαίσιο (<span class="ci-ui" data-key="GxCollapsedGroup">Συμπτυγμένη ομάδα</span>), με τις σχέσεις της
    συνδυασμένες.
-5. <span class="ci-ui">Ανάπτυξη όλων</span>: ανοίγει όλες τις συμπτυγμένες ομάδες.
-6. <span class="ci-ui">Εξαγωγή Mermaid</span>: δείτε [παρακάτω](#mermaid-export).
-7. <span class="ci-ui">Γράφος</span> ή <span class="ci-ui">Πίνακας</span>.
+5. <span class="ci-ui" data-key="ExpandAll">Ανάπτυξη όλων</span>: ανοίγει όλες τις συμπτυγμένες ομάδες.
+6. <span class="ci-ui" data-key="GxExportMermaid">Εξαγωγή Mermaid</span>: δείτε [παρακάτω](#mermaid-export).
+7. <span class="ci-ui" data-key="GraphTab">Γράφος</span> ή <span class="ci-ui" data-key="GxTableTab">Πίνακας</span>.
 
 Η ομαδοποίηση, το φιλτράρισμα και η σύμπτυξη εκτελούνται στο πρόγραμμα περιήγησης και εφαρμόζονται αμέσως.
 
@@ -127,11 +127,11 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Σμίκρυνση</span>, 2. το επίπεδο ζουμ ως ποσοστό, 3. <span class="ci-ui">Μεγέθυνση</span> (επίσης με τον τροχό του ποντικιού).
-4. <span class="ci-ui">Προσαρμογή στην προβολή</span>: ολόκληρος ο γράφος στον καμβά.
-5. <span class="ci-ui">Νέα διάταξη</span>: τοποθετεί ξανά τους κόμβους.
-6. <span class="ci-ui">Ετικέτες ακμών</span>: αναγράφει τη σχέση (*καλεί*, *εισάγει*, *διαβάζει*, …) σε κάθε γραμμή.
-7. <span class="ci-ui">Τα πλήκτρα βέλους επιλέγουν, το Enter αναπτύσσει, τα + / - κάνουν ζουμ, το 0 προσαρμόζει.</span>
+1. <span class="ci-ui" data-key="ZoomOut">Σμίκρυνση</span>, 2. το επίπεδο ζουμ ως ποσοστό, 3. <span class="ci-ui" data-key="ZoomIn">Μεγέθυνση</span> (επίσης με τον τροχό του ποντικιού).
+4. <span class="ci-ui" data-key="FitToView">Προσαρμογή στην προβολή</span>: ολόκληρος ο γράφος στον καμβά.
+5. <span class="ci-ui" data-key="GxRelayout">Νέα διάταξη</span>: τοποθετεί ξανά τους κόμβους.
+6. <span class="ci-ui" data-key="GxEdgeLabels">Ετικέτες ακμών</span>: αναγράφει τη σχέση (*καλεί*, *εισάγει*, *διαβάζει*, …) σε κάθε γραμμή.
+7. <span class="ci-ui" data-key="GxKeyboardHint">Τα πλήκτρα βέλους επιλέγουν, το Enter αναπτύσσει, τα + / - κάνουν ζουμ, το 0 προσαρμόζει.</span>
 
 Με το ποντίκι: σύρετε το φόντο για να μετακινήσετε τον γράφο, σύρετε έναν κόμβο για να τον μετακινήσετε, κάντε κλικ σε έναν κόμβο ή μια γραμμή για να τα επιλέξετε, κάντε διπλό κλικ σε έναν κόμβο για να
 τον αναπτύξετε. Με το πληκτρολόγιο (κάντε πρώτα κλικ στον καμβά): τα πλήκτρα βέλους μετακινούν την επιλογή στον πλησιέστερο κόμβο προς την αντίστοιχη κατεύθυνση, το <kbd>Enter</kbd>
@@ -141,7 +141,7 @@ import Screenshot from '@site/src/components/Screenshot';
 διάταξη βάσει δυνάμεων που διατηρεί τα μέλη κάθε ομάδας μαζί. Ένας γράφος γνώσης χωρίς ομάδες διατάσσεται σε δακτυλίους γύρω από την
 οντότητα-στόχο. Οι θέσεις απομνημονεύονται ανά προβολή και έργο όσο παραμένετε στην καρτέλα του προγράμματος περιήγησης, ώστε η επιστροφή σε μια προβολή να εμφανίζει την ίδια εικόνα.
 
-Ο καμβάς χρειάζεται ένα πλατύ παράθυρο· σε ένα στενό εμφανίζεται το μήνυμα <span class="ci-ui">Ο γράφος απαιτεί ευρύτερη οθόνη· οι ίδιες σχέσεις παρατίθενται παρακάτω.</span> με το <span class="ci-ui">Εμφάνιση πίνακα</span>. Αν ο καμβάς δεν μπορεί να εκκινηθεί στο πρόγραμμα περιήγησης: <span class="ci-ui">Δεν ήταν δυνατή η εκκίνηση του καμβά γράφου σε αυτό το πρόγραμμα περιήγησης· χρησιμοποιήστε την προβολή πίνακα.</span>
+Ο καμβάς χρειάζεται ένα πλατύ παράθυρο· σε ένα στενό εμφανίζεται το μήνυμα <span class="ci-ui" data-key="GraphNarrowFallback">Ο γράφος απαιτεί ευρύτερη οθόνη· οι ίδιες σχέσεις παρατίθενται παρακάτω.</span> με το <span class="ci-ui" data-key="GxShowTable">Εμφάνιση πίνακα</span>. Αν ο καμβάς δεν μπορεί να εκκινηθεί στο πρόγραμμα περιήγησης: <span class="ci-ui" data-key="GxCanvasUnavailable">Δεν ήταν δυνατή η εκκίνηση του καμβά γράφου σε αυτό το πρόγραμμα περιήγησης· χρησιμοποιήστε την προβολή πίνακα.</span>
 
 ## Η προβολή πίνακα {#the-table-view}
 
@@ -154,11 +154,11 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Κόμβοι (…)</span> με <span class="ci-ui">Όνομα</span>, <span class="ci-ui">Είδος</span>, <span class="ci-ui">Ομάδα</span>,
-   <span class="ci-ui">Έργο</span>, <span class="ci-ui">Σχέσεις</span>, <span class="ci-ui">Βεβαιότητα</span> και <span
-   class="ci-ui">Τοποθεσία</span>, έπειτα <span class="ci-ui">Σχέσεις (…)</span> με <span class="ci-ui">Από</span>, <span
-   class="ci-ui">Σχέση</span>, <span class="ci-ui">Προς</span>, <span class="ci-ui">Πλήθος</span> και βεβαιότητα. Ο στόχος επισημαίνεται με <span
-   class="ci-ui">Εστίαση</span>. Ένα κλικ σε ένα όνομα το επιλέγει, όπως στον καμβά.
+1. <span class="ci-ui">Κόμβοι (…)</span> με <span class="ci-ui" data-key="DiagRptName">Όνομα</span>, <span class="ci-ui" data-key="GxGroupKind">Είδος</span>, <span class="ci-ui" data-key="GxGroup">Ομάδα</span>,
+   <span class="ci-ui" data-key="GroupBy_project">Έργο</span>, <span class="ci-ui" data-key="GxDegree">Σχέσεις</span>, <span class="ci-ui" data-key="Certainty">Βεβαιότητα</span> και <span
+   class="ci-ui" data-key="Location">Τοποθεσία</span>, έπειτα <span class="ci-ui">Σχέσεις (…)</span> με <span class="ci-ui" data-key="AiRtFrom">Από</span>, <span
+   class="ci-ui" data-key="RelationKind">Σχέση</span>, <span class="ci-ui" data-key="LogsEmailTo">Προς</span>, <span class="ci-ui" data-key="GxRelationCountHeader">Πλήθος</span> και βεβαιότητα. Ο στόχος επισημαίνεται με <span
+   class="ci-ui" data-key="GxFocus">Εστίαση</span>. Ένα κλικ σε ένα όνομα το επιλέγει, όπως στον καμβά.
 2. Τα τεκμήρια της επιλογής.
 
 Οι πίνακες εμφανίζουν ακριβώς ό,τι και ο καμβάς, με δυνατότητα ταξινόμησης και 25 γραμμές ανά σελίδα· αποτελούν τον προσβάσιμο τρόπο περιήγησης σε οποιονδήποτε γράφο.
@@ -170,24 +170,24 @@ import Screenshot from '@site/src/components/Screenshot';
   alt="Το πλαίσιο τεκμηρίων ενός επιλεγμένου κόμβου: στοιχεία, σχέσεις στην προβολή και ενέργειες"
 />
 
-Για έναν **κόμβο**: το όνομα και το είδος του, ο ρόλος του με τον βαθμό βεβαιότητας (<span class="ci-ui">Ρόλος: …</span>), <span class="ci-ui">Ανεπίλυτα</span> ή <span
-class="ci-ui">Η βάση δεδομένων δεν είναι διαθέσιμη</span> όπου ισχύει, τα στοιχεία (<span class="ci-ui">Ορίζεται σε</span>, <span class="ci-ui">Κλειδί</span>,
-<span class="ci-ui">Βάση δεδομένων</span>, <span class="ci-ui">Μέλη</span>), τα περιεχόμενα μιας ομάδας και <span class="ci-ui">Σχέσεις στην προβολή
+Για έναν **κόμβο**: το όνομα και το είδος του, ο ρόλος του με τον βαθμό βεβαιότητας (<span class="ci-ui">Ρόλος: …</span>), <span class="ci-ui" data-key="Unresolved">Ανεπίλυτα</span> ή <span
+class="ci-ui" data-key="GxProjectFailed">Η βάση δεδομένων δεν είναι διαθέσιμη</span> όπου ισχύει, τα στοιχεία (<span class="ci-ui" data-key="GxDefinedIn">Ορίζεται σε</span>, <span class="ci-ui" data-key="GxKey">Κλειδί</span>,
+<span class="ci-ui" data-key="Database">Βάση δεδομένων</span>, <span class="ci-ui" data-key="Children">Μέλη</span>), τα περιεχόμενα μιας ομάδας και <span class="ci-ui">Σχέσεις στην προβολή
 (…)</span>. Οι ενέργειες:
 
 | Ενέργεια | Τι κάνει |
 |---|---|
-| <span class="ci-ui">Ανάπτυξη εξερχόμενων</span> / <span class="ci-ui">Ανάπτυξη εισερχόμενων</span> | Φορτώνει επιπλέον σχέσεις του κόμβου στον γράφο (έως 40 αναπτύξεις: <span class="ci-ui">Μπορούν να αναπτυχθούν έως 40 κόμβοι. Επαναφέρετε τις αναπτύξεις ή εστιάστε σε έναν κόμβο.</span>) |
-| <span class="ci-ui">Φόρτωση περιεχομένων</span> | Φορτώνει τα μέλη μιας ομάδας (τα αρχεία ενός φακέλου, τα μέλη μιας κλάσης) |
-| <span class="ci-ui">Σύμπτυξη ομάδας</span> / <span class="ci-ui">Ανάπτυξη ομάδας</span> | Συμπτύσσει ή ανοίγει αυτή την ομάδα |
-| <span class="ci-ui">Εστίαση εδώ</span> | Ορίζει τον κόμβο ως κέντρο ενός νέου γράφου |
-| <span class="ci-ui">Άνοιγμα αρχείου</span> | Το [έγγραφο](./search#the-document-view) στη θέση του ορισμού |
-| <span class="ci-ui">Άνοιγμα οντότητας</span> | Η οντότητα στον [Εξερευνητή γνώσης](./knowledge-explorer#an-entity) |
-| <span class="ci-ui">Γράφος γνώσης</span> | Ο γράφος γνώσης γύρω από αυτόν τον κόμβο |
+| <span class="ci-ui" data-key="GxExpandOutgoing">Ανάπτυξη εξερχόμενων</span> / <span class="ci-ui" data-key="GxExpandIncoming">Ανάπτυξη εισερχόμενων</span> | Φορτώνει επιπλέον σχέσεις του κόμβου στον γράφο (έως 40 αναπτύξεις: <span class="ci-ui">Μπορούν να αναπτυχθούν έως 40 κόμβοι. Επαναφέρετε τις αναπτύξεις ή εστιάστε σε έναν κόμβο.</span>) |
+| <span class="ci-ui" data-key="GxLoadMembers">Φόρτωση περιεχομένων</span> | Φορτώνει τα μέλη μιας ομάδας (τα αρχεία ενός φακέλου, τα μέλη μιας κλάσης) |
+| <span class="ci-ui" data-key="GxCollapseGroup">Σύμπτυξη ομάδας</span> / <span class="ci-ui" data-key="GxExpandGroup">Ανάπτυξη ομάδας</span> | Συμπτύσσει ή ανοίγει αυτή την ομάδα |
+| <span class="ci-ui" data-key="GxFocusHere">Εστίαση εδώ</span> | Ορίζει τον κόμβο ως κέντρο ενός νέου γράφου |
+| <span class="ci-ui" data-key="OpenSourceFile">Άνοιγμα αρχείου</span> | Το [έγγραφο](./search#the-document-view) στη θέση του ορισμού |
+| <span class="ci-ui" data-key="OpenEntity">Άνοιγμα οντότητας</span> | Η οντότητα στον [Εξερευνητή γνώσης](./knowledge-explorer#an-entity) |
+| <span class="ci-ui" data-key="GxKnowledgeTitle">Γράφος γνώσης</span> | Ο γράφος γνώσης γύρω από αυτόν τον κόμβο |
 
-Για μια **σχέση**: <span class="ci-ui">… σχέσεις</span> που συνδυάζονται σε αυτή τη γραμμή, σημάνσεις (<span class="ci-ui">Διαμορφωμένη σύνδεση</span>,
-<span class="ci-ui">μεταξύ έργων</span>, <span class="ci-ui">Κύκλος</span>, <span class="ci-ui">Συγκεντρωτικό</span>, <span class="ci-ui">Διασχίζει όριο</span>), <span class="ci-ui">Ισχυρότερο τεκμήριο: …. Κάθε γραμμή παρακάτω είναι ένα σημείο όπου βρέθηκε η σχέση.</span> και οι
-γραμμές τεκμηρίων με αρχείο, αριθμούς γραμμών και απόσπασμα. Μια διαμορφωμένη σύνδεση έργου δεν έχει γραμμές: <span class="ci-ui">Αυτή τη σύνδεση έργων τη διαμόρφωσε ένας διαχειριστής· δεν έχει τεκμήρια από τις πηγές.</span> Περισσότερες γραμμές από όσες παρατίθενται: <span class="ci-ui">Δεν παρατίθενται άλλες … γραμμές τεκμηρίων.</span>
+Για μια **σχέση**: <span class="ci-ui">… σχέσεις</span> που συνδυάζονται σε αυτή τη γραμμή, σημάνσεις (<span class="ci-ui" data-key="GxDeclaredLink">Διαμορφωμένη σύνδεση</span>,
+<span class="ci-ui" data-key="CrossProject">μεταξύ έργων</span>, <span class="ci-ui" data-key="GxInCycle">Κύκλος</span>, <span class="ci-ui" data-key="GxAggregated">Συγκεντρωτικό</span>, <span class="ci-ui" data-key="GxCrossBoundary">Διασχίζει όριο</span>), <span class="ci-ui">Ισχυρότερο τεκμήριο: …. Κάθε γραμμή παρακάτω είναι ένα σημείο όπου βρέθηκε η σχέση.</span> και οι
+γραμμές τεκμηρίων με αρχείο, αριθμούς γραμμών και απόσπασμα. Μια διαμορφωμένη σύνδεση έργου δεν έχει γραμμές: <span class="ci-ui" data-key="GxDeclaredHint">Αυτή τη σύνδεση έργων τη διαμόρφωσε ένας διαχειριστής· δεν έχει τεκμήρια από τις πηγές.</span> Περισσότερες γραμμές από όσες παρατίθενται: <span class="ci-ui">Δεν παρατίθενται άλλες … γραμμές τεκμηρίων.</span>
 
 ## Οι τέσσερις προβολές {#the-four-views}
 
@@ -195,8 +195,8 @@ class="ci-ui">Η βάση δεδομένων δεν είναι διαθέσιμ�
 
 Τα μέρη μιας εφαρμογής και ο τρόπος επικοινωνίας τους: έργα, λειτουργικές μονάδες (για το .NET, τα έργα μιας λύσης), υπηρεσίες, τελικά σημεία,
 workers, σημεία εισόδου και βάσεις δεδομένων. Οι σχέσεις συγκεντρώνονται: μία γραμμή μεταξύ δύο λειτουργικών μονάδων αντιπροσωπεύει όλες τις κλήσεις ή αναφορές μεταξύ
-των μελών τους (<span class="ci-ui">Συγκεντρωτικό</span>). Η ενότητα [Δομή](./projects#structure) ενός έργου τον ανοίγει με το <span
-class="ci-ui">Χάρτης αρχιτεκτονικής</span>. Η προεπιλεγμένη ελάχιστη βεβαιότητα είναι *συναγόμενο*, επομένως εμφανίζονται και οι συνδέσεις μεταξύ μερών που βασίζονται σε ονόματα·
+των μελών τους (<span class="ci-ui" data-key="GxAggregated">Συγκεντρωτικό</span>). Η ενότητα [Δομή](./projects#structure) ενός έργου τον ανοίγει με το <span
+class="ci-ui" data-key="GxArchitectureTitle">Χάρτης αρχιτεκτονικής</span>. Η προεπιλεγμένη ελάχιστη βεβαιότητα είναι *συναγόμενο*, επομένως εμφανίζονται και οι συνδέσεις μεταξύ μερών που βασίζονται σε ονόματα·
 επιλέξτε *επαληθευμένο* για όσα αποδεικνύει ο κώδικας.
 
 ### Γράφος αρχείων {#file-graph}
@@ -212,8 +212,8 @@ class="ci-ui">Χάρτης αρχιτεκτονικής</span>. Η προεπι�
 />
 
 Κατάλογοι και αρχεία ενός έργου (ξεκινά με το [τρέχον έργο](./interface#the-project-switcher)): εισαγωγές, αναφορές, κλήσεις,
-χρήση βάσεων δεδομένων και σύνδεσμοι τεκμηρίωσης μεταξύ αρχείων. Συμπληρώστε το πεδίο <span class="ci-ui">Φάκελος</span> για να εξετάσετε ένα μέρος ενός μεγάλου έργου και το
-πεδίο <span class="ci-ui">Αρχείο</span> για να εστιάσετε σε αυτό. Χωρίς έργο διαθέσιμο για ανάγνωση: <span class="ci-msg">Δεν υπάρχει διαθέσιμο αναγνώσιμο έργο για τον γράφο αρχείων.</span>
+χρήση βάσεων δεδομένων και σύνδεσμοι τεκμηρίωσης μεταξύ αρχείων. Συμπληρώστε το πεδίο <span class="ci-ui" data-key="GxFolder">Φάκελος</span> για να εξετάσετε ένα μέρος ενός μεγάλου έργου και το
+πεδίο <span class="ci-ui" data-key="AiFile">Αρχείο</span> για να εστιάσετε σε αυτό. Χωρίς έργο διαθέσιμο για ανάγνωση: <span class="ci-msg" data-key="GxNoProjects">Δεν υπάρχει διαθέσιμο αναγνώσιμο έργο για τον γράφο αρχείων.</span>
 
 ### Γράφος γνώσης {#knowledge-graph}
 
@@ -228,13 +228,13 @@ class="ci-ui">Χάρτης αρχιτεκτονικής</span>. Η προεπι�
   ]}
 />
 
-Η γειτονιά μιας οντότητας έως το επιλεγμένο βάθος. Χωρίς στόχο: <span class="ci-ui">Δεν υπάρχει ακόμη γράφος</span> — <span class="ci-ui">Εισαγάγετε κλειδί ή όνομα οντότητας (για παράδειγμα table:sales.orders ή OrderService) για να εξερευνήσετε τη γειτονιά της.</span> Όταν το όνομα αντιστοιχεί σε πολλές
+Η γειτονιά μιας οντότητας έως το επιλεγμένο βάθος. Χωρίς στόχο: <span class="ci-ui" data-key="GxEmptyTitle">Δεν υπάρχει ακόμη γράφος</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Εισαγάγετε κλειδί ή όνομα οντότητας (για παράδειγμα table:sales.orders ή OrderService) για να εξερευνήσετε τη γειτονιά της.</span> Όταν το όνομα αντιστοιχεί σε πολλές
 οντότητες, επιλέξτε μία από τη λίστα.
 
 ### Χάρτης μεταξύ έργων {#cross-project-map}
 
-Όλα τα έργα σας, οι [συνδέσεις](./projects#linked-projects) που διαμόρφωσε ένας διαχειριστής (διακεκομμένες, <span class="ci-ui">Διαμορφωμένη σύνδεση έργων</span>) και οι σχέσεις που εντόπισε το ContextIndex μεταξύ έργων (ένας πελάτης που καλεί ένα τελικό σημείο του backend, ένας κοινόχρηστος πίνακας). Το <span
-class="ci-ui">Σχέσεις του έργου</span> παραθέτει αναλυτικά τις σχέσεις ενός έργου με άλλα έργα.
+Όλα τα έργα σας, οι [συνδέσεις](./projects#linked-projects) που διαμόρφωσε ένας διαχειριστής (διακεκομμένες, <span class="ci-ui" data-key="GxLegendDeclared">Διαμορφωμένη σύνδεση έργων</span>) και οι σχέσεις που εντόπισε το ContextIndex μεταξύ έργων (ένας πελάτης που καλεί ένα τελικό σημείο του backend, ένας κοινόχρηστος πίνακας). Το <span
+class="ci-ui" data-key="GxDetailsFor">Σχέσεις του έργου</span> παραθέτει αναλυτικά τις σχέσεις ενός έργου με άλλα έργα.
 
 ## Πληρότητα {#completeness}
 
@@ -244,17 +244,17 @@ class="ci-ui">Σχέσεις του έργου</span> παραθέτει ανα�
 |---|---|
 | <span class="ci-msg">Παραλείφθηκαν … κόμβοι λόγω του ορίου κόμβων …. Αναπτύξτε λιγότερους κόμβους, φιλτράρετε ή αυξήστε το όριο.</span> | Συμπληρώθηκε το όριο *Μέγ. κόμβοι*. |
 | <span class="ci-msg">Παραλείφθηκαν … σχέσεις (όριο ακμών … ή κόμβοι που παραλείφθηκαν).</span> | |
-| <span class="ci-msg">Συμπληρώθηκε ένα όριο σάρωσης στον διακομιστή για αυτό το μεγάλο έργο· ανοίξτε έναν φάκελο ή εστιάστε σε ένα αρχείο για να δείτε περισσότερα.</span> | Χρησιμοποιήστε το *Φάκελος* ή το *Αρχείο*. |
-| <span class="ci-msg">Συμπληρώθηκε το όριο βάθους· ενδέχεται να υπάρχουν πιο απομακρυσμένες σχέσεις.</span> | |
+| <span class="ci-msg" data-key="GxScanLimit">Συμπληρώθηκε ένα όριο σάρωσης στον διακομιστή για αυτό το μεγάλο έργο· ανοίξτε έναν φάκελο ή εστιάστε σε ένα αρχείο για να δείτε περισσότερα.</span> | Χρησιμοποιήστε το *Φάκελος* ή το *Αρχείο*. |
+| <span class="ci-msg" data-key="GxDepthLimit">Συμπληρώθηκε το όριο βάθους· ενδέχεται να υπάρχουν πιο απομακρυσμένες σχέσεις.</span> | |
 | <span class="ci-msg">… αναφορές δεν ήταν δυνατό να επιλυθούν σε ευρετηριασμένη οντότητα και δεν εμφανίζονται.</span> | |
 | <span class="ci-msg">Εξαιρούνται … συναγόμενες (πιθανές) σχέσεις· επιλέξτε «Συναγόμενη» ως ελάχιστη βεβαιότητα για να τις ελέγξετε.</span> | |
 | <span class="ci-msg">… κόμβοι είναι κρυφοί λόγω του φίλτρου είδους.</span> | |
 | <span class="ci-msg">Εντοπίστηκαν … κύκλοι εξαρτήσεων (επισημαίνονται).</span> | Οι κύκλοι σχεδιάζονται με ξεχωριστό χρώμα. |
 | <span class="ci-msg">Δεν ήταν δυνατή η ανάγνωση του έργου … (…)· το τμήμα του στον γράφο λείπει.</span> | Μια βάση δεδομένων έργου δεν αποκρίθηκε. |
-| <span class="ci-ui">Δεν υπάρχει τίποτα για εμφάνιση</span> · <span class="ci-ui">Τα φίλτρα κρύβουν όλους τους κόμβους ή τίποτα δεν ταιριάζει με τις παραμέτρους.</span> | Χαλαρώστε τα φίλτρα. |
-| <span class="ci-ui">Αυτή η προβολή του εξερευνητή δεν υπάρχει.</span> | Λανθασμένη διεύθυνση. |
+| <span class="ci-ui" data-key="GxNoNodes">Δεν υπάρχει τίποτα για εμφάνιση</span> · <span class="ci-ui" data-key="GxNoNodesHint">Τα φίλτρα κρύβουν όλους τους κόμβους ή τίποτα δεν ταιριάζει με τις παραμέτρους.</span> | Χαλαρώστε τα φίλτρα. |
+| <span class="ci-ui" data-key="GxUnknownView">Αυτή η προβολή του εξερευνητή δεν υπάρχει.</span> | Λανθασμένη διεύθυνση. |
 
-Όταν δεν είναι δυνατός ο υπολογισμός ενός γράφου (άγνωστο αρχείο, οντότητα ή έργο), το μήνυμα εμφανίζεται μαζί με το <span class="ci-ui">Ελέγξτε το έργο, το αρχείο ή την
+Όταν δεν είναι δυνατός ο υπολογισμός ενός γράφου (άγνωστο αρχείο, οντότητα ή έργο), το μήνυμα εμφανίζεται μαζί με το <span class="ci-ui" data-key="GxErrorHint">Ελέγξτε το έργο, το αρχείο ή την
 οντότητα και δοκιμάστε ξανά.</span>
 
 ## Εξαγωγή Mermaid {#mermaid-export}
@@ -264,8 +264,8 @@ class="ci-ui">Σχέσεις του έργου</span> παραθέτει ανα�
   alt="Το παράθυρο διαλόγου εξαγωγής Mermaid με τον πηγαίο κώδικα του διαγράμματος ροής, την Αντιγραφή Mermaid και τη Λήψη Mermaid"
 />
 
-<span class="ci-ui">Διάγραμμα ροής ακριβώς όσων εμφανίζονται (οι ομάδες γίνονται υπογράφοι). Επικολλήστε το σε Markdown ή σε επεξεργαστή Mermaid.</span> Το <span
-class="ci-ui">Αντιγραφή Mermaid</span> το αντιγράφει, ενώ το <span class="ci-ui">Λήψη Mermaid</span> το αποθηκεύει ως αρχείο.
+<span class="ci-ui" data-key="GxMermaidHint">Διάγραμμα ροής ακριβώς όσων εμφανίζονται (οι ομάδες γίνονται υπογράφοι). Επικολλήστε το σε Markdown ή σε επεξεργαστή Mermaid.</span> Το <span
+class="ci-ui" data-key="CopyMermaid">Αντιγραφή Mermaid</span> το αντιγράφει, ενώ το <span class="ci-ui" data-key="DownloadMermaid">Λήψη Mermaid</span> το αποθηκεύει ως αρχείο.
 
 ## Περιπτώσεις χρήσης {#use-cases}
 

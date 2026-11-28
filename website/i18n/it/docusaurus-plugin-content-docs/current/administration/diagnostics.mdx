@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Diagnostica** risponde alla domanda «che cos'è questa installazione e funziona correttamente?» in un'unica pagina: versione e runtime, modalità configurata e
 accesso, cartelle e database, criteri per le cartelle sorgente e ultimi errori di indicizzazione. Aprila dalla barra laterale sotto
-**Amministrazione → Diagnostica** (indirizzo `/admin/diagnostics`). È visibile solo agli amministratori. Sottotitolo: <span class="ci-ui">Versione, ambiente, archiviazione ed errori recenti.</span>
+**Amministrazione → Diagnostica** (indirizzo `/admin/diagnostics`). È visibile solo agli amministratori. Sottotitolo: <span class="ci-ui" data-key="DiagnosticsSubtitle">Versione, ambiente, archiviazione ed errori recenti.</span>
 
 <Screenshot
   name="diagnostics/page"
@@ -21,60 +21,60 @@ accesso, cartelle e database, criteri per le cartelle sorgente e ultimi errori d
   ]}
 />
 
-1. I conteggi: <span class="ci-ui">Utenti</span>, <span class="ci-ui">Chiavi API attive</span>, <span class="ci-ui">Progetti</span> (con
-   <span class="ci-ui">… cartelle sorgente</span>) ed <span class="ci-ui">Eventi di audit</span>. Ogni riquadro apre la pagina corrispondente.
-2. <span class="ci-ui">Sistema</span> ([sotto](#system)).
-3. <span class="ci-ui">Archiviazione e strumenti</span> ([sotto](#storage-and-tools)).
-4. <span class="ci-ui">Criteri per le cartelle sorgente</span> ([sotto](#source-folder-policy)).
-5. <span class="ci-ui">Errori di indicizzazione recenti</span> ([sotto](#recent-indexing-errors)).
+1. I conteggi: <span class="ci-ui" data-key="CloudUserSeats">Utenti</span>, <span class="ci-ui" data-key="ActiveApiKeys">Chiavi API attive</span>, <span class="ci-ui" data-key="DiagRptProjects">Progetti</span> (con
+   <span class="ci-ui">… cartelle sorgente</span>) ed <span class="ci-ui" data-key="AuditEvents">Eventi di audit</span>. Ogni riquadro apre la pagina corrispondente.
+2. <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span> ([sotto](#system)).
+3. <span class="ci-ui" data-key="StorageAndTools">Archiviazione e strumenti</span> ([sotto](#storage-and-tools)).
+4. <span class="ci-ui" data-key="SourcePolicyTitle">Criteri per le cartelle sorgente</span> ([sotto](#source-folder-policy)).
+5. <span class="ci-ui" data-key="RecentErrors">Errori di indicizzazione recenti</span> ([sotto](#recent-indexing-errors)).
 
-L'intestazione contiene <span class="ci-ui">Aggiorna</span> (la pagina non si aggiorna automaticamente) ed <span class="ci-ui">Endpoint di stato</span>, che apre `/health` in una nuova scheda.
+L'intestazione contiene <span class="ci-ui" data-key="Refresh">Aggiorna</span> (la pagina non si aggiorna automaticamente) ed <span class="ci-ui" data-key="HealthEndpoint">Endpoint di stato</span>, che apre `/health` in una nuova scheda.
 
 ## Sistema {#system}
 
 | Dato | Cosa mostra |
 |---|---|
-| <span class="ci-ui">Versione</span> | La versione e la build di ContextIndex. |
-| <span class="ci-ui">Runtime</span> | Il runtime .NET, ad esempio `.NET 11.0.0`. |
-| <span class="ci-ui">Sistema operativo</span> | Il sistema operativo e l'architettura del processore. |
-| <span class="ci-ui">Macchina</span> | Il nome del computer. (Gli screenshot mostrano invece il nome dell'istanza.) |
-| <span class="ci-ui">Tempo di attività</span> | Da quanto tempo è in esecuzione il processo del server. |
-| <span class="ci-ui">Memoria</span> | La memoria del processo (working set) e del relativo heap gestito (`GC`). |
-| <span class="ci-ui">Processori</span> | I processori logici che il processo può usare. |
-| <span class="ci-ui">Modalità di distribuzione</span> | `Local` o `Central` ([Modalità locale e centralizzata](./deployment-modes)). |
-| <span class="ci-ui">URL di base pubblico</span> | `ContextIndex:PublicBaseUrl` o `–`. |
-| <span class="ci-ui">MCP remoto (Streamable HTTP)</span> | Attivato o Disattivato, con <span class="ci-ui">… richieste/minuto</span>. |
-| <span class="ci-ui">Accesso esterno (OIDC)</span> | Disattivato oppure Attivato con il testo del pulsante e l'autorità ([Single sign-on](./single-sign-on)). |
-| <span class="ci-ui">Plugin</span> | Se il caricamento dei plugin è attivato (`ContextIndex:Plugins:Enabled`; vedi [Plugin](./plugins)). |
+| <span class="ci-ui" data-key="DiagRptVersion">Versione</span> | La versione e la build di ContextIndex. |
+| <span class="ci-ui" data-key="DiagRptRuntime">Runtime</span> | Il runtime .NET, ad esempio `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="DiagRptOperatingSystem">Sistema operativo</span> | Il sistema operativo e l'architettura del processore. |
+| <span class="ci-ui" data-key="MachineName">Macchina</span> | Il nome del computer. (Gli screenshot mostrano invece il nome dell'istanza.) |
+| <span class="ci-ui" data-key="ProcessUptime">Tempo di attività</span> | Da quanto tempo è in esecuzione il processo del server. |
+| <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span> | La memoria del processo (working set) e del relativo heap gestito (`GC`). |
+| <span class="ci-ui" data-key="Processors">Processori</span> | I processori logici che il processo può usare. |
+| <span class="ci-ui" data-key="DeploymentMode">Modalità di distribuzione</span> | `Local` o `Central` ([Modalità locale e centralizzata](./deployment-modes)). |
+| <span class="ci-ui" data-key="PublicBaseUrl">URL di base pubblico</span> | `ContextIndex:PublicBaseUrl` o `–`. |
+| <span class="ci-ui" data-key="RemoteMcpTitle">MCP remoto (Streamable HTTP)</span> | Attivato o Disattivato, con <span class="ci-ui">… richieste/minuto</span>. |
+| <span class="ci-ui" data-key="ExternalSignIn">Accesso esterno (OIDC)</span> | Disattivato oppure Attivato con il testo del pulsante e l'autorità ([Single sign-on](./single-sign-on)). |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugin</span> | Se il caricamento dei plugin è attivato (`ContextIndex:Plugins:Enabled`; vedi [Plugin](./plugins)). |
 
 ## Archiviazione e strumenti {#storage-and-tools}
 
 | Dato | Cosa mostra | Se il valore non è corretto |
 |---|---|---|
-| <span class="ci-ui">Directory dei dati</span> | La cartella con il database, le chiavi e i modelli ([La directory dei dati](./data-directory)). | Imposta `ContextIndex:DataDirectory` o `CONTEXTINDEX_DATA`. |
-| <span class="ci-ui">Modelli</span> | I modelli di embedding (`<data>/models`). | |
-| <span class="ci-ui">Plugin</span> | La cartella dei plugin (`<data>/plugins` salvo diversa configurazione). | |
-| <span class="ci-ui">Mirror Git</span> | Cloni dei repository remoti (`<data>/git-mirrors`). | |
-| <span class="ci-ui">Provider del database</span> | `Sqlite` o `PostgreSql` e dove è configurato: `configuration`, `database.json` (scelto nella pagina [Database](./database)) o `default`. | |
-| <span class="ci-ui">Stringa di connessione</span> | La stringa di connessione del database di gestione con la password sostituita. | |
-| <span class="ci-ui">Stato del database</span> | <span class="ci-ui">Integro</span> con il tempo di esecuzione di una query di prova, oppure <span class="ci-ui">Non integro</span> con l'errore. | Vedi [Connessione PostgreSQL](../troubleshooting/postgresql-connection). |
-| Git | <span class="ci-ui">Disponibile</span> o <span class="ci-ui">Non disponibile</span>: <span class="ci-ui">Installare Git e renderlo disponibile nel PATH per indicizzare i ref Git e mostrare le informazioni sul repository.</span> | Installa Git; riavvia ContextIndex. |
-| <span class="ci-ui">Esecuzioni di indicizzazione in corso</span> | Le esecuzioni attualmente in corso. | Vedi [Processi di indicizzazione](../user-guide/indexing-jobs). |
+| <span class="ci-ui" data-key="DataDirectory">Directory dei dati</span> | La cartella con il database, le chiavi e i modelli ([La directory dei dati](./data-directory)). | Imposta `ContextIndex:DataDirectory` o `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui" data-key="AiEndpointModels">Modelli</span> | I modelli di embedding (`<data>/models`). | |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugin</span> | La cartella dei plugin (`<data>/plugins` salvo diversa configurazione). | |
+| <span class="ci-ui" data-key="GitMirrorsDirectory">Mirror Git</span> | Cloni dei repository remoti (`<data>/git-mirrors`). | |
+| <span class="ci-ui" data-key="DatabaseProvider">Provider del database</span> | `Sqlite` o `PostgreSql` e dove è configurato: `configuration`, `database.json` (scelto nella pagina [Database](./database)) o `default`. | |
+| <span class="ci-ui" data-key="ConnectionString">Stringa di connessione</span> | La stringa di connessione del database di gestione con la password sostituita. | |
+| <span class="ci-ui" data-key="DatabaseHealth">Stato del database</span> | <span class="ci-ui" data-key="DatabaseHealthy">Integro</span> con il tempo di esecuzione di una query di prova, oppure <span class="ci-ui" data-key="Unhealthy">Non integro</span> con l'errore. | Vedi [Connessione PostgreSQL](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui" data-key="Available">Disponibile</span> o <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponibile</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Installare Git e renderlo disponibile nel PATH per indicizzare i ref Git e mostrare le informazioni sul repository.</span> | Installa Git; riavvia ContextIndex. |
+| <span class="ci-ui" data-key="RunningIndexRuns">Esecuzioni di indicizzazione in corso</span> | Le esecuzioni attualmente in corso. | Vedi [Processi di indicizzazione](../user-guide/indexing-jobs). |
 
 ## Criteri per le cartelle sorgente {#source-folder-policy}
 
-Le regole effettive per le cartelle sorgente: la modalità di distribuzione, <span class="ci-ui">Radici delle sorgenti consentite</span>,
-<span class="ci-ui">Mai indicizzate</span> (la directory dei dati, le sue cartelle superiori e le sue sottocartelle) e
-<span class="ci-ui">Host remoti consentiti</span>. Le regole sono spiegate in [Modalità locale e centralizzata](./deployment-modes#the-source-policy).
+Le regole effettive per le cartelle sorgente: la modalità di distribuzione, <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Radici delle sorgenti consentite</span>,
+<span class="ci-ui" data-key="SourcePolicyDenied">Mai indicizzate</span> (la directory dei dati, le sue cartelle superiori e le sue sottocartelle) e
+<span class="ci-ui" data-key="SourcePolicyRemoteHosts">Host remoti consentiti</span>. Le regole sono spiegate in [Modalità locale e centralizzata](./deployment-modes#the-source-policy).
 
-Quando tutte le cartelle registrate rispettano i criteri: <span class="ci-ui">Tutte le cartelle registrate rispettano i criteri sulle sorgenti.</span>
+Quando tutte le cartelle registrate rispettano i criteri: <span class="ci-ui" data-key="SourcePolicyNoViolations">Tutte le cartelle registrate rispettano i criteri sulle sorgenti.</span>
 
 Altrimenti, un avviso le elenca: <span class="ci-ui">… cartelle registrate violano i criteri sulle sorgenti e non vengono indicizzate</span> —
-<span class="ci-ui">Queste cartelle sono state registrate prima che si applicassero i criteri attuali (ad esempio prima dell'aggiornamento alla 1.0) oppure la configurazione è cambiata. Ogni esecuzione di indicizzazione le salta e segnala un errore. Aggiungere le radici indicate sotto alla configurazione e riavviare il server, oppure spostare o rimuovere le cartelle.</span> La tabella mostra <span class="ci-ui">Progetto</span>, <span class="ci-ui">Nome della cartella</span>, <span class="ci-ui">Percorso</span>, <span class="ci-ui">Motivo e soluzione</span> e <span class="ci-ui">Ultima segnalazione dell'indicizzazione</span> (<span class="ci-ui">ancora nessuna esecuzione</span> prima dell'esecuzione successiva).
+<span class="ci-ui" data-key="SourcePolicyViolationsHint">Queste cartelle sono state registrate prima che si applicassero i criteri attuali (ad esempio prima dell'aggiornamento alla 1.0) oppure la configurazione è cambiata. Ogni esecuzione di indicizzazione le salta e segnala un errore. Aggiungere le radici indicate sotto alla configurazione e riavviare il server, oppure spostare o rimuovere le cartelle.</span> La tabella mostra <span class="ci-ui" data-key="GroupBy_project">Progetto</span>, <span class="ci-ui" data-key="FolderName">Nome della cartella</span>, <span class="ci-ui" data-key="GxFact_path">Percorso</span>, <span class="ci-ui" data-key="SourcePolicyReason">Motivo e soluzione</span> e <span class="ci-ui" data-key="SourcePolicyLastReported">Ultima segnalazione dell'indicizzazione</span> (<span class="ci-ui" data-key="SourcePolicyNotReported">ancora nessuna esecuzione</span> prima dell'esecuzione successiva).
 
-Sotto la tabella, <span class="ci-ui">Configurazione che consente le cartelle</span> fornisce gli elenchi completi in formato `appsettings.json` e come
-<span class="ci-ui">Variabili d'ambiente</span> (<span class="ci-ui">Elenchi completi, incluse le radici già configurate (gli array di configurazione vengono uniti per indice). Usare una sola forma, quindi riavviare il server.</span>). Per una posizione che la configurazione non può
-consentire, viene mostrato <span class="ci-ui">La configurazione non può consentire questa posizione: modificare il percorso della cartella o rimuovere la cartella.</span>
+Sotto la tabella, <span class="ci-ui" data-key="SourcePolicyFixTitle">Configurazione che consente le cartelle</span> fornisce gli elenchi completi in formato `appsettings.json` e come
+<span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">Variabili d'ambiente</span> (<span class="ci-ui" data-key="SourcePolicyFixHint">Elenchi completi, incluse le radici già configurate (gli array di configurazione vengono uniti per indice). Usare una sola forma, quindi riavviare il server.</span>). Per una posizione che la configurazione non può
+consentire, viene mostrato <span class="ci-ui" data-key="SourcePolicyNotFixable">La configurazione non può consentire questa posizione: modificare il percorso della cartella o rimuovere la cartella.</span>
 
 | Motivo (estratto) | Soluzione |
 |---|---|
@@ -88,10 +88,10 @@ consentire, viene mostrato <span class="ci-ui">La configurazione non può consen
 
 ## Errori di indicizzazione recenti {#recent-indexing-errors}
 
-Gli ultimi 25 errori delle esecuzioni di indicizzazione: <span class="ci-ui">Ora</span>, <span class="ci-ui">Progetto</span>,
-<span class="ci-ui">Fase</span> (con l'analizzatore o il componente), <span class="ci-ui">Percorso</span> (file e riga) e
-<span class="ci-ui">Messaggio</span>. <span class="ci-ui">Processi di indicizzazione</span> apre le esecuzioni. In assenza di errori:
-<span class="ci-ui">Nessun errore di indicizzazione recente.</span> Vengono conservati per il periodo consentito dalla conservazione dei dati diagnostici in [Impostazioni](./settings).
+Gli ultimi 25 errori delle esecuzioni di indicizzazione: <span class="ci-ui" data-key="NtfTime">Ora</span>, <span class="ci-ui" data-key="GroupBy_project">Progetto</span>,
+<span class="ci-ui" data-key="Stage">Fase</span> (con l'analizzatore o il componente), <span class="ci-ui" data-key="GxFact_path">Percorso</span> (file e riga) e
+<span class="ci-ui" data-key="LogsMessage">Messaggio</span>. <span class="ci-ui" data-key="NavIndexingJobs">Processi di indicizzazione</span> apre le esecuzioni. In assenza di errori:
+<span class="ci-ui" data-key="NoRecentErrors">Nessun errore di indicizzazione recente.</span> Vengono conservati per il periodo consentito dalla conservazione dei dati diagnostici in [Impostazioni](./settings).
 Cause e soluzioni: [Problemi di indicizzazione](../troubleshooting/indexing-problems).
 
 ## L'endpoint di stato {#the-health-endpoint}
@@ -105,7 +105,7 @@ pensato per bilanciatori di carico, controlli di integrità di Docker e sistemi 
   [pacchetto diagnostico](./monitoring#the-diagnostics-package), che contiene tutte queste informazioni senza segreti.
 - **Dopo un aggiornamento.** Controlla la versione, lo stato del database e i criteri per le cartelle sorgente: le cartelle registrate prima della 1.0 possono
   violarli.
-- **«I ref Git non vengono indicizzati.»** Controlla la voce Git: <span class="ci-ui">Non disponibile</span> significa che Git non è presente nel PATH del server.
+- **«I ref Git non vengono indicizzati.»** Controlla la voce Git: <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponibile</span> significa che Git non è presente nel PATH del server.
 
 ## Pagine correlate {#related-pages}
 

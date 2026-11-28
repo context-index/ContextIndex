@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Günlükler**, bir olayın gerçekleştikten sonra sunucunun kendisinde ve başka araçlara gerek kalmadan incelenebilmesi için ContextIndex'in
 diskte tuttuğu günlüğü gösterir. Kenar çubuğunda **Yönetim → Günlükler** altından açın (adres: `/admin/logs`). Yalnızca yöneticiler görebilir.
-Alt başlık: <span class="ci-ui">Saklanan günlüklerde arama yapın, onları canlı izleyin ve dışa aktarın. Güvenlik günlüğü oturum açmaları, izin değişikliklerini ve diğer
+Alt başlık: <span class="ci-ui" data-key="LogsSubtitle">Saklanan günlüklerde arama yapın, onları canlı izleyin ve dışa aktarın. Güvenlik günlüğü oturum açmaları, izin değişikliklerini ve diğer
 denetim olaylarını içerir.</span>
 
 Günlük deposu varsayılan olarak açıktır; klasörü, düzeyi, döndürme ayarları ve sınırları [Gözlemlenebilirlik](./observability#local-log-store) sayfasında belirlenir.
@@ -25,24 +25,24 @@ Buradaki ayarlar ne olursa olsun günlük konsola, Windows Olay Günlüğü'ne (
   ]}
 />
 
-1. <span class="ci-ui">Canlı izle</span>, <span class="ci-ui">Dışa aktar</span>, <span class="ci-ui">E-postayla gönder</span> ve
-   <span class="ci-ui">Sil</span> ([aşağıda](#live-tail)).
-2. <span class="ci-ui">Uygulama günlüğü</span> ve <span class="ci-ui">Güvenlik günlüğü</span> ([iki günlük](#the-two-logs)). Sekmelerin
+1. <span class="ci-ui" data-key="LogsLiveTail">Canlı izle</span>, <span class="ci-ui" data-key="LogsExport">Dışa aktar</span>, <span class="ci-ui" data-key="LogsEmail">E-postayla gönder</span> ve
+   <span class="ci-ui" data-key="Delete">Sil</span> ([aşağıda](#live-tail)).
+2. <span class="ci-ui" data-key="ObsAppRetention">Uygulama günlüğü</span> ve <span class="ci-ui" data-key="ObsSecurityLog">Güvenlik günlüğü</span> ([iki günlük](#the-two-logs)). Sekmelerin
    altında: klasör, günlüğün boyutu, en eski kaydı ve boş alan (<span class="ci-ui">Klasör … · … · en eski kayıt … · …
-   boş</span>) ile <span class="ci-ui">Ayarlar</span> bağlantısı. Günlük deposu kapalıyken: <span class="ci-msg">Günlük deposu
+   boş</span>) ile <span class="ci-ui" data-key="AiSettings">Ayarlar</span> bağlantısı. Günlük deposu kapalıyken: <span class="ci-msg" data-key="ObsLogStoreOff">Günlük deposu
    kapalı.</span>
 3. Filtreler ([aşağıda](#filters)).
-4. <span class="ci-ui">Kayıtlar</span>, en yenisi önce gösterilir: <span class="ci-ui">Zaman</span> (sunucunun saat dilimi), <span class="ci-ui">Düzey</span>,
-   <span class="ci-ui">Kategori</span> (son iki bölümü) ve <span class="ci-ui">Mesaj</span> (denetim kayıtları için: eylem, gerçekleştiren ve
+4. <span class="ci-ui" data-key="LogsEntries">Kayıtlar</span>, en yenisi önce gösterilir: <span class="ci-ui" data-key="LogsTimeRange">Zaman</span> (sunucunun saat dilimi), <span class="ci-ui" data-key="Level">Düzey</span>,
+   <span class="ci-ui" data-key="LogsCategory">Kategori</span> (son iki bölümü) ve <span class="ci-ui" data-key="LogsMessage">Mesaj</span> (denetim kayıtları için: eylem, gerçekleştiren ve
    mesaj). Kaydı açmak için bir mesaja tıklayın ([aşağıda](#an-entry)).
-5. <span class="ci-ui">… kayıt gösteriliyor</span> ve daha fazla kayıt varsa <span class="ci-ui">Daha eski kayıtları yükle</span>.
+5. <span class="ci-ui">… kayıt gösteriliyor</span> ve daha fazla kayıt varsa <span class="ci-ui" data-key="LogsLoadOlder">Daha eski kayıtları yükle</span>.
 
 ## İki günlük {#the-two-logs}
 
 | Günlük | İçerik |
 |---|---|
-| <span class="ci-ui">Uygulama günlüğü</span> | Sunucunun, deponun *Minimum düzey* ayarında belirtilen düzeyde veya üzerinde (varsayılan: Bilgi) günlüğe kaydettiği her şey: dizinleme, arama, sohbet, model yüklemeleri, eklentiler, özel durumlarıyla birlikte hatalar. |
-| <span class="ci-ui">Güvenlik günlüğü</span> | Her [denetim olayı](./security-and-audit) (oturum açmalar ve başarısız girişimler, kilitlemeler ve kilit açmalar, parola ve kurtarma kodu değişiklikleri, rol ve izin değişiklikleri, API anahtarı ve OAuth token olayları, kurulum olayları, ayar değişiklikleri) ve ASP.NET Core Identity mesajları. Minimum düzey ne olursa olsun her zaman saklanır. Her kayıt; eylemi, gerçekleştireni, hedefi, sonucu ve istemci adresini içerir. |
+| <span class="ci-ui" data-key="ObsAppRetention">Uygulama günlüğü</span> | Sunucunun, deponun *Minimum düzey* ayarında belirtilen düzeyde veya üzerinde (varsayılan: Bilgi) günlüğe kaydettiği her şey: dizinleme, arama, sohbet, model yüklemeleri, eklentiler, özel durumlarıyla birlikte hatalar. |
+| <span class="ci-ui" data-key="ObsSecurityLog">Güvenlik günlüğü</span> | Her [denetim olayı](./security-and-audit) (oturum açmalar ve başarısız girişimler, kilitlemeler ve kilit açmalar, parola ve kurtarma kodu değişiklikleri, rol ve izin değişiklikleri, API anahtarı ve OAuth token olayları, kurulum olayları, ayar değişiklikleri) ve ASP.NET Core Identity mesajları. Minimum düzey ne olursa olsun her zaman saklanır. Her kayıt; eylemi, gerçekleştireni, hedefi, sonucu ve istemci adresini içerir. |
 
 Güvenlik günlüğü, kendi sınırları ve bir **hash zinciri** olan ayrı bir akıştır: her satır, kendisinden önceki satırın hash değerini
 (`prev`) ve kendi SHA-256 değerini (`hash`) içerir; böylece değiştirilen, kaldırılan veya sırası değiştirilen bir satır zinciri bozar. Veritabanındaki denetim günlüğü
@@ -63,23 +63,23 @@ referans olmaya devam eder; her denetim olayı, güvenlik günlüğünde bir kay
   ]}
 />
 
-1. <span class="ci-ui">Metin ara</span>: mesajın, özel durumun veya başka bir alanın bir bölümü.
-2. <span class="ci-ui">Düzey</span>: <span class="ci-ui">Tüm düzeyler</span> veya bir minimum düzey (İzleme, Hata ayıklama, Bilgi, Uyarı, Hata,
+1. <span class="ci-ui" data-key="LogsText">Metin ara</span>: mesajın, özel durumun veya başka bir alanın bir bölümü.
+2. <span class="ci-ui" data-key="Level">Düzey</span>: <span class="ci-ui" data-key="LogsAllLevels">Tüm düzeyler</span> veya bir minimum düzey (İzleme, Hata ayıklama, Bilgi, Uyarı, Hata,
    Kritik).
-3. <span class="ci-ui">Zaman</span>: 1 sa, 24 sa (varsayılan), 7 gün, 30 gün, <span class="ci-ui">Tüm zamanlar</span> veya <span class="ci-ui">Başlangıç</span>
-   ve <span class="ci-ui">Bitiş</span> ile <span class="ci-ui">Özel aralık</span>.
-4. <span class="ci-ui">Diğer filtreler</span>: <span class="ci-ui">Kategori</span> (örneğin `ContextIndex.Modules.Indexing`),
-   <span class="ci-ui">İz kimliği</span> (tek bir istek), <span class="ci-ui">Kullanıcı</span> (kullanıcı kimliği) ve <span class="ci-ui">Proje</span>
+3. <span class="ci-ui" data-key="LogsTimeRange">Zaman</span>: 1 sa, 24 sa (varsayılan), 7 gün, 30 gün, <span class="ci-ui" data-key="LogsAllTime">Tüm zamanlar</span> veya <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span>
+   ve <span class="ci-ui" data-key="LogsTo">Bitiş</span> ile <span class="ci-ui" data-key="LogsCustomRange">Özel aralık</span>.
+4. <span class="ci-ui" data-key="LogsMoreFilters">Diğer filtreler</span>: <span class="ci-ui" data-key="LogsCategory">Kategori</span> (örneğin `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui" data-key="LogsTraceId">İz kimliği</span> (tek bir istek), <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span> (kullanıcı kimliği) ve <span class="ci-ui" data-key="GroupBy_project">Proje</span>
    (proje kimliği).
-5. <span class="ci-ui">Kanal</span>: <span class="ci-ui">Web arayüzü</span>, <span class="ci-ui">HTTP API</span>, <span class="ci-ui">MCP</span>,
-   <span class="ci-ui">OAuth</span> veya <span class="ci-ui">Arka plan</span> (zamanlayıcı, dizinleme, bakım).
-6. <span class="ci-ui">Ara</span> filtreleri uygular, <span class="ci-ui">Filtreleri sıfırla</span> filtreleri temizler.
+5. <span class="ci-ui" data-key="Channel">Kanal</span>: <span class="ci-ui" data-key="LogsChannel_ui">Web arayüzü</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>,
+   <span class="ci-ui" data-key="LogsChannel_oauth">OAuth</span> veya <span class="ci-ui" data-key="LogsChannel_background">Arka plan</span> (zamanlayıcı, dizinleme, bakım).
+6. <span class="ci-ui" data-key="Search">Ara</span> filtreleri uygular, <span class="ci-ui" data-key="LogsReset">Filtreleri sıfırla</span> filtreleri temizler.
 
 Arama sırasında bir günlüğün tamamı hiçbir zaman belleğe yüklenmez: dosyalar en yenisi önce okunur, zaman aralığı dışındaki günlere ait dosyalar atlanır ve
 kayıtlar akış hâlinde işlenir. Tarama bütçesine (yaklaşık üç milyon satır veya sekiz saniye) ulaşıldığında arama durur; bu durumda sayım alanında
-<span class="ci-ui">arama erken durdu; devam etmek için daha eski kayıtları yükleyin</span> yazar. Eşleşme yoksa: <span class="ci-ui">Kayıt
-yok</span> – <span class="ci-ui">Filtreleri veya zaman aralığını değiştirin.</span> Dosyalar okunamadığında:
-<span class="ci-msg">Günlükler okunamadı.</span> mesajı ve yeniden deneme düğmesi gösterilir.
+<span class="ci-ui" data-key="LogsTruncated">arama erken durdu; devam etmek için daha eski kayıtları yükleyin</span> yazar. Eşleşme yoksa: <span class="ci-ui" data-key="LogsNoEntries">Kayıt
+yok</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Filtreleri veya zaman aralığını değiştirin.</span> Dosyalar okunamadığında:
+<span class="ci-msg" data-key="LogsLoadFailed">Günlükler okunamadı.</span> mesajı ve yeniden deneme düğmesi gösterilir.
 
 ## Bir kayıt {#an-entry}
 
@@ -97,25 +97,25 @@ yok</span> – <span class="ci-ui">Filtreleri veya zaman aralığını değişti
 1. Alanlar: UTC (ve sunucunun saat diliminde) zaman, düzey, kategori, olay, iz kimliği, istek kimliği, kullanıcı, proje, kanal; denetim kayıtları için
    eylem, gerçekleştiren, hedef, sonuç ve IP adresi; diğer kapsam değerleri; güvenlik günlüğü için hash değeri ve kaydın okunduğu dosya ile
    satır.
-2. <span class="ci-ui">Mesaj</span>.
-3. <span class="ci-ui">Özel durum</span>: varsa yığın iziyle birlikte özel durum.
-4. <span class="ci-ui">İlgili kayıtları göster</span>, aynı iz kimliğine sahip tüm kayıtları listeler (aynı isteğin günlüğe kaydettiği her şey);
-   <span class="ci-ui">JSON olarak kopyala</span>, kaydı saklandığı biçimde kopyalar.
+2. <span class="ci-ui" data-key="LogsMessage">Mesaj</span>.
+3. <span class="ci-ui" data-key="LogsException">Özel durum</span>: varsa yığın iziyle birlikte özel durum.
+4. <span class="ci-ui" data-key="LogsRelated">İlgili kayıtları göster</span>, aynı iz kimliğine sahip tüm kayıtları listeler (aynı isteğin günlüğe kaydettiği her şey);
+   <span class="ci-ui" data-key="LogsCopyJson">JSON olarak kopyala</span>, kaydı saklandığı biçimde kopyalar.
 
 ## Canlı izleme {#live-tail}
 
-<span class="ci-ui">Canlı izle</span>, filtrelerle eşleşen yeni kayıtları 2 saniyede bir, en yenileri en üstte olacak şekilde ve bir "canlı" göstergesiyle ekler.
-<span class="ci-ui">Canlı izlemeyi durdur</span> bu işlemi durdurur.
+<span class="ci-ui" data-key="LogsLiveTail">Canlı izle</span>, filtrelerle eşleşen yeni kayıtları 2 saniyede bir, en yenileri en üstte olacak şekilde ve bir "canlı" göstergesiyle ekler.
+<span class="ci-ui" data-key="LogsStopTail">Canlı izlemeyi durdur</span> bu işlemi durdurur.
 
 ## Dışa aktarma {#export}
 
-<span class="ci-ui">Dışa aktar</span> ile şunlar indirilir:
+<span class="ci-ui" data-key="LogsExport">Dışa aktar</span> ile şunlar indirilir:
 
 | Seçim | Elde edilen içerik |
 |---|---|
-| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Filtrelenen kayıtlar, satır başına bir JSON nesnesi</span> – araçlar için. |
-| <span class="ci-ui">CSV</span> | <span class="ci-ui">Excel ve diğer elektronik tablolar için filtrelenen kayıtlar</span>. Formül karakteriyle başlayan hücreler etkisizleştirilir. |
-| <span class="ci-ui">ZIP olarak dosyalar</span> | Geçerli günlüğün <span class="ci-ui">Seçilen günlerin dosyalarının tamamı</span>, saklandıkları biçimde (filtrelerdeki zaman aralığı). |
+| <span class="ci-ui" data-key="LogsExportJsonl">JSON Lines</span> | <span class="ci-ui" data-key="LogsExportJsonlHint">Filtrelenen kayıtlar, satır başına bir JSON nesnesi</span> – araçlar için. |
+| <span class="ci-ui" data-key="LogsExportCsv">CSV</span> | <span class="ci-ui" data-key="LogsExportCsvHint">Excel ve diğer elektronik tablolar için filtrelenen kayıtlar</span>. Formül karakteriyle başlayan hücreler etkisizleştirilir. |
+| <span class="ci-ui" data-key="LogsExportZip">ZIP olarak dosyalar</span> | Geçerli günlüğün <span class="ci-ui" data-key="LogsExportZipHint">Seçilen günlerin dosyalarının tamamı</span>, saklandıkları biçimde (filtrelerdeki zaman aralığı). |
 
 ## E-postayla gönderme {#send-by-e-mail}
 
@@ -129,13 +129,13 @@ yok</span> – <span class="ci-ui">Filtreleri veya zaman aralığını değişti
   ]}
 />
 
-<span class="ci-ui">Yönetim → Bildirimler altındaki SMTP sunucusuyla gönderilen bir ZIP eki (en fazla 10 MB). Günlüklerdeki hassas bilgiler gizlenir, ancak
+<span class="ci-ui" data-key="LogsEmailHint">Yönetim → Bildirimler altındaki SMTP sunucusuyla gönderilen bir ZIP eki (en fazla 10 MB). Günlüklerdeki hassas bilgiler gizlenir, ancak
 dosya yolları ve kullanıcı kimlikleri içerebilirler.</span>
 
-1. <span class="ci-ui">Alıcı</span>: alıcı, örneğin incelemeyi yapan kişi.
-2. <span class="ci-ui">İçerik</span>: <span class="ci-ui">Filtrelenen kayıtlar</span> veya <span class="ci-ui">Zaman aralığındaki dosyaların
+1. <span class="ci-ui" data-key="LogsEmailTo">Alıcı</span>: alıcı, örneğin incelemeyi yapan kişi.
+2. <span class="ci-ui" data-key="Content">İçerik</span>: <span class="ci-ui" data-key="LogsEmailFiltered">Filtrelenen kayıtlar</span> veya <span class="ci-ui" data-key="LogsEmailFiles">Zaman aralığındaki dosyaların
    tamamı</span>.
-3. <span class="ci-ui">Gönder</span>: <span class="ci-msg">Gönderildi (… ek).</span> veya gönderilememe nedeni:
+3. <span class="ci-ui" data-key="ChatSend">Gönder</span>: <span class="ci-msg">Gönderildi (… ek).</span> veya gönderilememe nedeni:
 
 | Mesaj | Çözüm |
 |---|---|
@@ -156,17 +156,17 @@ dosya yolları ve kullanıcı kimlikleri içerebilirler.</span>
   ]}
 />
 
-<span class="ci-ui">Sil</span>, geçerli sekmedeki günlüğün dosyalarını siler: <span class="ci-ui">Silinen günlük dosyaları geri
+<span class="ci-ui" data-key="Delete">Sil</span>, geçerli sekmedeki günlüğün dosyalarını siler: <span class="ci-ui" data-key="LogsDeleteHint">Silinen günlük dosyaları geri
 yüklenemez. Silme işlemi denetim günlüğüne kaydedilir.</span>
 
-1. <span class="ci-ui">Ne silinsin</span>: <span class="ci-ui">Belirli bir günden önceki dosyalar</span> veya <span class="ci-ui">Tümü</span>.
-2. <span class="ci-ui">Şu tarihten önceki günlerin dosyalarını sil</span>: saklanacak ilk gün (önerilen: 30 gün öncesi).
+1. <span class="ci-ui" data-key="LogsDeleteRange">Ne silinsin</span>: <span class="ci-ui" data-key="LogsDeleteOlder">Belirli bir günden önceki dosyalar</span> veya <span class="ci-ui" data-key="LogsDeleteAll">Tümü</span>.
+2. <span class="ci-ui" data-key="LogsDeleteBefore">Şu tarihten önceki günlerin dosyalarını sil</span>: saklanacak ilk gün (önerilen: 30 gün öncesi).
 3. <span class="ci-ui">Onaylamak için DELETE yazın</span>: `DELETE` tam olarak yazılana kadar düğme devre dışı kalır.
-4. <span class="ci-ui">Sil</span> ikinci kez sorar (<span class="ci-ui">… tarihinden önceki günlerin tüm günlük dosyaları gerçekten silinsin mi?</span>
-   veya <span class="ci-ui">Bu günlüğün tüm dosyaları gerçekten silinsin mi?</span>), ardından <span class="ci-msg">… kayıt içeren … dosya
+4. <span class="ci-ui" data-key="Delete">Sil</span> ikinci kez sorar (<span class="ci-ui">… tarihinden önceki günlerin tüm günlük dosyaları gerçekten silinsin mi?</span>
+   veya <span class="ci-ui" data-key="LogsDeleteSecondAll">Bu günlüğün tüm dosyaları gerçekten silinsin mi?</span>), ardından <span class="ci-msg">… kayıt içeren … dosya
    silindi.</span> mesajını gösterir.
 
-Güvenlik günlüğü için iletişim kutusunun adı <span class="ci-ui">Güvenlik günlüklerini sil</span> olur: <span class="ci-ui">Silinen güvenlik günlükleri geri
+Güvenlik günlüğü için iletişim kutusunun adı <span class="ci-ui" data-key="LogsDeleteSecurityTitle">Güvenlik günlüklerini sil</span> olur: <span class="ci-ui" data-key="LogsDeleteSecurityHint">Silinen güvenlik günlükleri geri
 yüklenemez. Silme işlemi; aralık, kayıt sayısı ve silinen son kaydın hash değeriyle birlikte denetim günlüğüne
 kaydedilir.</span> Bu denetim kaydı aynı zamanda yeni güvenlik günlüğünün ilk kaydıdır; böylece zincir, kayıt altına alınmış bir noktadan yeniden başlar.
 Günlük silme işlemi, veritabanındaki denetim günlüğüne hiçbir zaman dokunmaz.
@@ -186,8 +186,8 @@ seçeneğini etkinleştirmedikçe hiçbir şey otomatik olarak silinmez; bu işl
   ]}
 />
 
-1. <span class="ci-ui">Güvenlik günlüğü</span> sekmesi.
-2. <span class="ci-ui">Bütünlüğü doğrula</span>, her satırın hash değerini yeniden hesaplar ve zincirle karşılaştırır.
+1. <span class="ci-ui" data-key="ObsSecurityLog">Güvenlik günlüğü</span> sekmesi.
+2. <span class="ci-ui" data-key="LogsVerifyChain">Bütünlüğü doğrula</span>, her satırın hash değerini yeniden hesaplar ve zincirle karşılaştırır.
 3. Sonuç: <span class="ci-msg">Güvenlik günlüğü bozulmamış: … kayıt denetlendi.</span> veya ilk kopmaların dosyası ve satırıyla birlikte <span class="ci-msg">Güvenlik günlüğü
    değiştirilmiş: … kayıt eşleşmiyor (…).</span>
 
@@ -211,11 +211,11 @@ Günlüklerin saklanması gerekiyorsa günlük klasörünü yedeklerinize dahil 
 
 ## Bir olayı inceleme {#investigating-an-incident}
 
-1. **Günlükler** sayfasını açın, olayın zaman aralığını ve düzey olarak <span class="ci-ui">Uyarı</span> seçeneğini seçin.
-2. Bir hatayı açın: özel durum, isteğin iz kimliği, kullanıcı ve proje gösterilir. <span class="ci-ui">İlgili kayıtları
+1. **Günlükler** sayfasını açın, olayın zaman aralığını ve düzey olarak <span class="ci-ui" data-key="HfEmbLevelWarning">Uyarı</span> seçeneğini seçin.
+2. Bir hatayı açın: özel durum, isteğin iz kimliği, kullanıcı ve proje gösterilir. <span class="ci-ui" data-key="LogsRelated">İlgili kayıtları
    göster</span>, bu isteğin hatadan önce günlüğe kaydettiklerini listeler.
 3. **Güvenlik günlüğü** içinde kullanıcıya veya metne (`login.failed`) göre filtreleyerek oturum açmaları, kilitlemeleri ve yönetim değişikliklerini görün;
-   <span class="ci-ui">Bütünlüğü doğrula</span>, günlüğün değiştirilmediğini doğrular.
+   <span class="ci-ui" data-key="LogsVerifyChain">Bütünlüğü doğrula</span>, günlüğün değiştirilmediğini doğrular.
 4. Kayıtları dışa aktarın (elektronik tablo için CSV, araçlar için JSON Lines) veya incelemeyi yapan kişiye e-postayla gönderin.
 5. İzler dışa aktarılmışsa ([Gözlemlenebilirlik](./observability)), her adımın zamanlamasını görmek için aynı iz kimliğini Tempo veya Grafana Cloud içinde
    arayın.

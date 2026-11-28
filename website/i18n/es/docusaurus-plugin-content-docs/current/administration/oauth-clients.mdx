@@ -23,12 +23,12 @@ página [Integraciones y MCP](../user-guide/integrations#your-credentials) inclu
   ]}
 />
 
-1. <span class="ci-ui">Registrar cliente</span> (o <span class="ci-ui">Editar cliente</span>): el formulario. Consulte
+1. <span class="ci-ui" data-key="OAuthNewClient">Registrar cliente</span> (o <span class="ci-ui" data-key="OAuthEditClient">Editar cliente</span>): el formulario. Consulte
    [Registrar un cliente](#registering-a-client).
-2. <span class="ci-ui">Conexión de clientes MCP</span>: las direcciones que necesita un cliente. Consulte [Conexión de clientes MCP](#connecting-mcp-clients).
-3. <span class="ci-ui">Clientes registrados</span>: todos los clientes, con sus URI de redirección. Consulte [Clientes registrados](#registered-clients).
+2. <span class="ci-ui" data-key="OAuthConnectionInfo">Conexión de clientes MCP</span>: las direcciones que necesita un cliente. Consulte [Conexión de clientes MCP](#connecting-mcp-clients).
+3. <span class="ci-ui" data-key="OAuthRegisteredClients">Clientes registrados</span>: todos los clientes, con sus URI de redirección. Consulte [Clientes registrados](#registered-clients).
 
-El subtítulo indica <span class="ci-ui">Aplicaciones (clientes MCP, agentes de CLI, extensiones de IDE) que pueden solicitar acceso de solo lectura en
+El subtítulo indica <span class="ci-ui" data-key="OAuthClientsSubtitle">Aplicaciones (clientes MCP, agentes de CLI, extensiones de IDE) que pueden solicitar acceso de solo lectura en
 nombre de los usuarios.</span>
 
 :::info[¿Clave de API u OAuth?]
@@ -54,10 +54,10 @@ cuando el usuario cambia la contraseña o un administrador quita el cliente. Con
 
 | # | Campo | Valores | Efecto |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Nombre para mostrar</span> | Obligatorio, 1–100 caracteres | Lo que ven los usuarios en la página de consentimiento (<span class="ci-ui">… solicita acceso a ContextIndex como …</span>). |
-| 2 | <span class="ci-ui">ID de cliente</span> | <span class="ci-ui">Opcional. Se genera si se deja vacío.</span> 3–100 caracteres: letras, dígitos, `.`, `_`, `:`, `-` | El identificador que envía el cliente (`client_id`). Los identificadores generados tienen el formato `mcp-` seguido de 20 caracteres hexadecimales. No se puede modificar tras guardar (el campo se deshabilita al editar). |
-| 3 | <span class="ci-ui">URI de redirección</span> | Obligatorio, una por línea, como máximo 10 | Donde el cliente recibe el resultado del inicio de sesión. <span class="ci-ui">Uno por línea. HTTPS, HTTP de bucle invertido (p. ej., http://127.0.0.1/callback — sin puerto se acepta cualquier puerto) o un esquema de dominio inverso.</span> |
-| 4 | <span class="ci-ui">Guardar</span> | | Se habilita cuando se introducen un nombre y una URI de redirección. Se confirma con <span class="ci-ui">Cliente … guardado.</span> Al editar, <span class="ci-ui">Cancelar</span> vacía el formulario. |
+| 1 | <span class="ci-ui" data-key="DisplayName">Nombre para mostrar</span> | Obligatorio, 1–100 caracteres | Lo que ven los usuarios en la página de consentimiento (<span class="ci-ui">… solicita acceso a ContextIndex como …</span>). |
+| 2 | <span class="ci-ui" data-key="OAuthClientId">ID de cliente</span> | <span class="ci-ui" data-key="OAuthClientIdHint">Opcional. Se genera si se deja vacío.</span> 3–100 caracteres: letras, dígitos, `.`, `_`, `:`, `-` | El identificador que envía el cliente (`client_id`). Los identificadores generados tienen el formato `mcp-` seguido de 20 caracteres hexadecimales. No se puede modificar tras guardar (el campo se deshabilita al editar). |
+| 3 | <span class="ci-ui" data-key="OAuthRedirectUris">URI de redirección</span> | Obligatorio, una por línea, como máximo 10 | Donde el cliente recibe el resultado del inicio de sesión. <span class="ci-ui" data-key="OAuthRedirectUrisHint">Uno por línea. HTTPS, HTTP de bucle invertido (p. ej., http://127.0.0.1/callback — sin puerto se acepta cualquier puerto) o un esquema de dominio inverso.</span> |
+| 4 | <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> | | Se habilita cuando se introducen un nombre y una URI de redirección. Se confirma con <span class="ci-ui">Cliente … guardado.</span> Al editar, <span class="ci-ui" data-key="Cancel">Cancelar</span> vacía el formulario. |
 
 **URI de redirección permitidas:**
 
@@ -86,13 +86,13 @@ Siempre se solicita el consentimiento del usuario. La creación, modificación y
   ]}
 />
 
-<span class="ci-ui">Los clientes descubren el servidor de autorización a partir del endpoint MCP e inician sesión con PKCE. Los tokens son de solo lectura.</span>
+<span class="ci-ui" data-key="OAuthConnectionHint">Los clientes descubren el servidor de autorización a partir del endpoint MCP e inician sesión con PKCE. Los tokens son de solo lectura.</span>
 
-1. <span class="ci-ui">Endpoint MCP</span>: `<base URL>/mcp`. Es todo lo que necesitan la mayoría de los clientes: descubren el resto por sí mismos.
-2. <span class="ci-ui">Metadatos del servidor de autorización</span>: `<base URL>/.well-known/oauth-authorization-server`, para los clientes que se
+1. <span class="ci-ui" data-key="OAuthMcpUrl">Endpoint MCP</span>: `<base URL>/mcp`. Es todo lo que necesitan la mayoría de los clientes: descubren el resto por sí mismos.
+2. <span class="ci-ui" data-key="OAuthDiscovery">Metadatos del servidor de autorización</span>: `<base URL>/.well-known/oauth-authorization-server`, para los clientes que se
    configuran manualmente.
-3. El estado del **registro dinámico de clientes**: <span class="ci-ui">El registro dinámico de clientes está deshabilitado; registre los clientes
-   aquí.</span> (predeterminado) o, cuando la configuración lo permite, <span class="ci-ui">El registro dinámico de clientes está habilitado (solo URI de redirección de bucle invertido/HTTPS).</span> (como advertencia).
+3. El estado del **registro dinámico de clientes**: <span class="ci-ui" data-key="OAuthDcrDisabled">El registro dinámico de clientes está deshabilitado; registre los clientes
+   aquí.</span> (predeterminado) o, cuando la configuración lo permite, <span class="ci-ui" data-key="OAuthDcrEnabled">El registro dinámico de clientes está habilitado (solo URI de redirección de bucle invertido/HTTPS).</span> (como advertencia).
 
 La URL base es `ContextIndex:PublicBaseUrl` si se ha establecido; de lo contrario, es la dirección con la que se abrió la página.
 
@@ -102,7 +102,7 @@ Si `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` está establecido en 
 (RFC 7591) sin intervención de un administrador. Estos clientes:
 
 - solo pueden usar URI de redirección HTTPS o HTTP de bucle invertido (sin esquemas de uso privado), y solo se aceptan clientes públicos sin secreto;
-- aparecen en la lista con la etiqueta <span class="ci-ui">dinámico</span> (siguen apareciendo cuando se vuelve a desactivar el registro); el registro de auditoría incluye
+- aparecen en la lista con la etiqueta <span class="ci-ui" data-key="OAuthDynamicClient">dinámico</span> (siguen apareciendo cuando se vuelve a desactivar el registro); el registro de auditoría incluye
   `oauth.client-registered` con el actor `anonymous`;
 - siempre muestran la página de consentimiento, con una advertencia (véase más abajo), y nunca se recuerda que se les ha permitido el acceso.
 
@@ -121,17 +121,17 @@ Mantenerlo desactivado es la opción más segura: cualquiera que pueda acceder a
   ]}
 />
 
-Las columnas son <span class="ci-ui">Nombre para mostrar</span>, <span class="ci-ui">ID de cliente</span>, <span class="ci-ui">URI de redirección</span>
-y <span class="ci-ui">Creado</span>, ordenadas por nombre para mostrar.
+Las columnas son <span class="ci-ui" data-key="DisplayName">Nombre para mostrar</span>, <span class="ci-ui" data-key="OAuthClientId">ID de cliente</span>, <span class="ci-ui" data-key="OAuthRedirectUris">URI de redirección</span>
+y <span class="ci-ui" data-key="Created">Creado</span>, ordenadas por nombre para mostrar.
 
-1. <span class="ci-ui">dinámico</span>: el cliente se ha registrado por sí mismo.
-2. <span class="ci-ui">ID de cliente</span>.
-3. <span class="ci-ui">URI de redirección</span>, una por línea.
+1. <span class="ci-ui" data-key="OAuthDynamicClient">dinámico</span>: el cliente se ha registrado por sí mismo.
+2. <span class="ci-ui" data-key="OAuthClientId">ID de cliente</span>.
+3. <span class="ci-ui" data-key="OAuthRedirectUris">URI de redirección</span>, una por línea.
 4. **Editar** (lápiz) carga el cliente en el formulario: se pueden modificar el nombre para mostrar y las URI de redirección. **Eliminar** (papelera) pregunta
    <span class="ci-ui">¿Eliminar …? Sus consentimientos y tokens se revocan inmediatamente.</span> y se confirma con <span class="ci-ui">Cliente …
    eliminado.</span> Las sesiones de todos los usuarios iniciadas a través de este cliente finalizan de inmediato.
 
-Si no hay clientes: <span class="ci-ui">No hay clientes OAuth registrados.</span>
+Si no hay clientes: <span class="ci-ui" data-key="OAuthNoClients">No hay clientes OAuth registrados.</span>
 
 ## Lo que ve el usuario: la página de consentimiento {#the-consent-page}
 
@@ -153,12 +153,12 @@ Encima de las marcas: <span class="ci-ui">… solicita acceso a ContextIndex com
 
 1. <span class="ci-ui">ID de cliente …; se le redirigirá a ….</span>: el identificador del cliente y el origen de la URI de redirección. Si no es la
    aplicación que ha iniciado, deniegue el acceso.
-2. Los ámbitos, cada uno con su significado: `contextindex.read` <span class="ci-ui">buscar y leer el conocimiento de sus proyectos</span>, `openid`
-   <span class="ci-ui">confirmar su identidad</span>, `profile` <span class="ci-ui">su nombre de usuario</span>, `offline_access`
-   <span class="ci-ui">permanecer conectado hasta que se revoque (tokens de actualización)</span>. `contextindex.read` siempre forma parte de la solicitud.
-3. <span class="ci-ui">El acceso es de solo lectura: la aplicación puede buscar y leer los proyectos a los que usted tiene acceso, pero nunca puede cambiar datos ni
+2. Los ámbitos, cada uno con su significado: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">buscar y leer el conocimiento de sus proyectos</span>, `openid`
+   <span class="ci-ui" data-key="OAuthScopeOpenId">confirmar su identidad</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">su nombre de usuario</span>, `offline_access`
+   <span class="ci-ui" data-key="OAuthScopeOffline">permanecer conectado hasta que se revoque (tokens de actualización)</span>. `contextindex.read` siempre forma parte de la solicitud.
+3. <span class="ci-ui" data-key="OAuthConsentReadOnly">El acceso es de solo lectura: la aplicación puede buscar y leer los proyectos a los que usted tiene acceso, pero nunca puede cambiar datos ni
    administrar ContextIndex. Finaliza cuando usted cambie su contraseña o un administrador elimine la aplicación.</span>
-4. <span class="ci-ui">Denegar</span> o <span class="ci-ui">Permitir acceso de solo lectura</span>.
+4. <span class="ci-ui" data-key="OAuthConsentDeny">Denegar</span> o <span class="ci-ui" data-key="OAuthConsentApprove">Permitir acceso de solo lectura</span>.
 
 Un cliente que se ha registrado por sí mismo recibe una advertencia adicional:
 
@@ -168,11 +168,11 @@ Un cliente que se ha registrado por sí mismo recibe una advertencia adicional:
   marks={[{n: 1, region: 'warning'}]}
 />
 
-1. <span class="ci-ui">Esta aplicación se registró por sí misma y ningún administrador la ha revisado. Continúe solo si usted mismo inició este
+1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Esta aplicación se registró por sí misma y ningún administrador la ha revisado. Continúe solo si usted mismo inició este
    inicio de sesión.</span>
 
 Para los clientes registrados por un administrador, ContextIndex recuerda la decisión: en un inicio de sesión posterior con los mismos ámbitos no vuelve a preguntar.
-Si el cliente es desconocido o la URI de redirección no está registrada, se muestra <span class="ci-msg">Esta solicitud de autorización no es válida o la
+Si el cliente es desconocido o la URI de redirección no está registrada, se muestra <span class="ci-msg" data-key="OAuthConsentInvalid">Esta solicitud de autorización no es válida o la
 aplicación no está registrada.</span> La denegación se registra en el registro de auditoría (`oauth.consent-denied`).
 
 ## Tokens {#tokens}
@@ -192,7 +192,7 @@ se elimina el cliente. Las claves de firma y cifrado se generan una sola vez y s
 
 | Lo que ve | Causa | Solución |
 |---|---|---|
-| <span class="ci-ui">OAuth está deshabilitado</span>: <span class="ci-ui">El servidor de autorización OAuth está deshabilitado (ContextIndex:OAuth:Enabled=false).</span> | La configuración ha desactivado el servidor OAuth. En ese caso, los clientes MCP solo usan claves de API. | Establezca `ContextIndex:OAuth:Enabled` en `true` y reinicie. |
+| <span class="ci-ui" data-key="OAuthDisabledTitle">OAuth está deshabilitado</span>: <span class="ci-ui" data-key="OAuthDisabledHint">El servidor de autorización OAuth está deshabilitado (ContextIndex:OAuth:Enabled=false).</span> | La configuración ha desactivado el servidor OAuth. En ese caso, los clientes MCP solo usan claves de API. | Establezca `ContextIndex:OAuth:Enabled` en `true` y reinicie. |
 | Los clientes reciben un error de `/connect/…` en un servidor central: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo central sin una URL base pública. | Establezca `ContextIndex:PublicBaseUrl` (por ejemplo, `https://contextindex.example.org`) y reinicie. |
 | El inicio de sesión falla a través de HTTP sin cifrar desde otro equipo. | Los endpoints OAuth requieren HTTPS, excepto desde el mismo equipo (bucle invertido). | Use HTTPS o, si está detrás de un proxy que termina TLS, establezca `ContextIndex:AllowInsecureHttp`. |
 

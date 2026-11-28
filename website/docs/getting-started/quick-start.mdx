@@ -100,8 +100,8 @@ Open **http://127.0.0.1:5184** in your browser. Every page opens the first-run s
 
 1. **Database**: keep SQLite. Nothing to enter.
 2. **Administrator**: keep the user name `admin`, enter a password of at least 12 characters (with at least 4 different
-   characters) twice, copy the <span class="ci-ui">Setup token</span> from the terminal, and select
-   <span class="ci-ui">Create administrator</span>.
+   characters) twice, copy the <span class="ci-ui" data-key="SetupToken">Setup token</span> from the terminal, and select
+   <span class="ci-ui" data-key="CreateAdministrator">Create administrator</span>.
 
 Then save the 10 **recovery codes** of the administrator (download, copy or print them: they are the way back in when the password is
 forgotten), and set up e-mail or skip that step. You are signed in and see the Overview.
@@ -112,30 +112,30 @@ Every field and message of this page: [First-run setup](./first-run-setup).
 Keyword search works without a model. For semantic and hybrid search, download the default embedding model once:
 
 1. Open **AI → Models & Embeddings** in the navigation.
-2. In the model catalog, select <span class="ci-ui">Download</span> for **multilingual-e5-small** (about 135 MB; the file is verified
+2. In the model catalog, select <span class="ci-ui" data-key="AiDownload">Download</span> for **multilingual-e5-small** (about 135 MB; the file is verified
    by SHA-256).
 
 Do this before you index: projects that are indexed after the download are embedded right away. Projects indexed earlier are
-embedded automatically by the next indexing run after the download (setting <span class="ci-ui">Index automatically after a model
+embedded automatically by the next indexing run after the download (setting <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Index automatically after a model
 download</span>, on by default).
 
 ## 5. Add a project and index it {#5-add-a-project-and-index-it}
 
-1. Open **Projects** and select <span class="ci-ui">New project</span>. The wizard has four steps:
-   <span class="ci-ui">Details</span>, <span class="ci-ui">Sources</span>, <span class="ci-ui">Indexing</span> and
-   <span class="ci-ui">Review</span>.
-2. **Details**: a <span class="ci-ui">Project id</span> (lower-case letters, digits, `-` or `_`; it cannot be changed later) and a
-   <span class="ci-ui">Name</span>.
-3. **Sources**: under <span class="ci-ui">Code folders</span> or <span class="ci-ui">Documentation folders</span>, select
-   <span class="ci-ui">Add folder</span> and enter a <span class="ci-ui">Folder name</span> (a short slug such as `src` or `docs`)
-   and the <span class="ci-ui">Absolute path</span> of a folder on this machine, for example `C:\src\my-service` or
+1. Open **Projects** and select <span class="ci-ui" data-key="NewProject">New project</span>. The wizard has four steps:
+   <span class="ci-ui" data-key="Details">Details</span>, <span class="ci-ui" data-key="ChatSourcesTitle">Sources</span>, <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexing</span> and
+   <span class="ci-ui" data-key="ReviewProject">Review</span>.
+2. **Details**: a <span class="ci-ui" data-key="ProjectId">Project id</span> (lower-case letters, digits, `-` or `_`; it cannot be changed later) and a
+   <span class="ci-ui" data-key="DiagRptName">Name</span>.
+3. **Sources**: under <span class="ci-ui" data-key="CodeFolders">Code folders</span> or <span class="ci-ui" data-key="DocumentationFolders">Documentation folders</span>, select
+   <span class="ci-ui" data-key="AddFolder">Add folder</span> and enter a <span class="ci-ui" data-key="FolderName">Folder name</span> (a short slug such as `src` or `docs`)
+   and the <span class="ci-ui" data-key="AbsolutePath">Absolute path</span> of a folder on this machine, for example `C:\src\my-service` or
    `/home/me/src/my-service`. A Git repository is recognized automatically. The folder is only read, never modified.
-4. **Indexing**: keep the schedule <span class="ci-ui">System default</span> (out of the box every 30 minutes, only changed files)
-   or choose <span class="ci-ui">On change</span> to index shortly after every change.
-5. **Review**: select <span class="ci-ui">Create and start indexing</span>.
+4. **Indexing**: keep the schedule <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">System default</span> (out of the box every 30 minutes, only changed files)
+   or choose <span class="ci-ui" data-key="ScheduleOnChange">On change</span> to index shortly after every change.
+5. **Review**: select <span class="ci-ui" data-key="CreateAndIndex">Create and start indexing</span>.
 
 Follow the progress under **Monitoring → Indexing Jobs**: files, embeddings and errors are counted live. When the run reads
-<span class="ci-ui">Succeeded</span>, the project is searchable. <span class="ci-ui">Completed with errors</span> means it is
+<span class="ci-ui" data-key="RunStatus_Succeeded">Succeeded</span>, the project is searchable. <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completed with errors</span> means it is
 searchable, but some files or folders could not be read: the diagnostics say which (see
 [Indexing problems](../troubleshooting/indexing-problems)).
 
@@ -150,7 +150,7 @@ keyword and semantic search. See [Search](../user-guide/search).
 Your coding agent starts ContextIndex's local MCP server itself (`contextindex mcp`, stdio) and reads the same index. The web host does
 not need to run for this, but it keeps the index up to date.
 
-Open **Developers → Integrations & MCP**. The tab <span class="ci-ui">Local · stdio</span> shows ready-made snippets with the path of
+Open **Developers → Integrations & MCP**. The tab <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> shows ready-made snippets with the path of
 your data directory. Use the **absolute path** of `cli/contextindex` (`cli\contextindex.exe` on Windows) in the folder you extracted.
 
 **Claude Code:**
@@ -192,7 +192,7 @@ your project. From now on it can search your code and documentation, trace depen
 :::tip[Remote agents]
 
 An agent on another computer connects over HTTP to `http(s)://<host>/mcp` with an API key (**Developers → API Access**) or OAuth.
-The tab <span class="ci-ui">Remote · HTTP</span> of the same page has the snippets. See [Connect a client](../mcp/connect-a-client).
+The tab <span class="ci-ui" data-key="RemoteHttpTab">Remote · HTTP</span> of the same page has the snippets. See [Connect a client](../mcp/connect-a-client).
 
 :::
 

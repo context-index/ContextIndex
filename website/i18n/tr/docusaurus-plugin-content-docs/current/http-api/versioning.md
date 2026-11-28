@@ -24,7 +24,7 @@ bir derlemenin web arayüzü, HTTP API, her iki MCP taşıma yöntemi, CLI ve ka
 :::warning[Herkese açık beta: 0.x sürümleri]
 
 Ana sürüm `0` olduğu sürece (`0.9.0`, `0.10.0`, …) ContextIndex herkese açık beta aşamasındadır: MINOR sürümlerde hâlâ uyumsuz değişiklikler
-yapılabilir. Bunlar CHANGELOG içinde (uygulamada: <span class="ci-ui">Sürüm notları</span>) belirtilir. Yukarıdaki kurallar
+yapılabilir. Bunlar CHANGELOG içinde (uygulamada: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>) belirtilir. Yukarıdaki kurallar
 `1.0.0` sürümünden itibaren geçerlidir.
 
 :::

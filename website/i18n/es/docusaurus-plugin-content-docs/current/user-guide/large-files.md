@@ -17,9 +17,9 @@ De forma predeterminada se indexan archivos de hasta **256 MB**. El límite tien
 
 | Nivel | Dónde | Valor predeterminado | Intervalo |
 |---|---|---|---|
-| Servidor | Administración → Configuración → <span class="ci-ui">Tamaño máximo de archivo (KB)</span> | 262144 KB (256 MB) | de 1 KB a 4 GB |
-| Proyecto | Página del proyecto → *Rendimiento de la indexación* → <span class="ci-ui">Archivos grandes</span> | vacío: el valor predeterminado del servidor | de 1 KB a 4 GB |
-| Carpeta | El <span class="ci-ui">Tamaño máximo de archivo (KB)</span> de la carpeta | 0: el límite del proyecto o del servidor | 0, o de 1 KB a 4 GB |
+| Servidor | Administración → Configuración → <span class="ci-ui" data-key="MaxFileSizeKb">Tamaño máximo de archivo (KB)</span> | 262144 KB (256 MB) | de 1 KB a 4 GB |
+| Proyecto | Página del proyecto → *Rendimiento de la indexación* → <span class="ci-ui" data-key="LargeFilesTitle">Archivos grandes</span> | vacío: el valor predeterminado del servidor | de 1 KB a 4 GB |
+| Carpeta | El <span class="ci-ui" data-key="MaxFileSizeKb">Tamaño máximo de archivo (KB)</span> de la carpeta | 0: el límite del proyecto o del servidor | 0, o de 1 KB a 4 GB |
 
 Por qué 256 MB: cubre con margen manuales grandes, pruebas exportadas y archivos de datos generados, mientras que un volcado accidental de
 gigabytes (una exportación de base de datos, un archivo de registros) queda fuera del índice hasta que alguien sube el límite para él. La
@@ -91,17 +91,17 @@ cualquier ejecución.
 
 ## Archivos omitidos y limitados {#skipped-and-limited-files}
 
-Cada archivo que una ejecución omitió o indexó con un límite es un diagnóstico con su motivo y su tamaño, listado en <span class="ci-ui">Archivos omitidos y
+Cada archivo que una ejecución omitió o indexó con un límite es un diagnóstico con su motivo y su tamaño, listado en <span class="ci-ui" data-key="FileLimitsTitle">Archivos omitidos y
 limitados</span> en la página de la ejecución y en la pestaña de calidad del proyecto (*Estadísticas y calidad → Calidad del conocimiento*):
 
 | Motivo | Significado |
 |---|---|
-| <span class="ci-ui">Demasiado grande</span> | Mayor que el tamaño máximo de archivo; <span class="ci-ui">Subir a …</span> junto a la carpeta establece el límite de la carpeta en la siguiente potencia de dos que lo incluye |
-| <span class="ci-ui">Binario</span>, <span class="ci-ui">Generado</span> | Excluido por su contenido |
-| <span class="ci-ui">Codificación</span> | No es UTF-8 válido; se lee como Windows-1252 |
-| <span class="ci-ui">Límite del analizador</span> | Estructura registrada en parte (entidades JSON, esquema), o código fuente de más de 16 MB indexado como texto |
-| <span class="ci-ui">Límite de embeddings</span> | Los fragmentos que superan el límite de embeddings por archivo solo se encuentran por palabras clave |
-| <span class="ci-ui">Archivo grande</span> | Leído como flujo (información: tamaño, fragmentos, líneas) |
+| <span class="ci-ui" data-key="AiHfTooLarge">Demasiado grande</span> | Mayor que el tamaño máximo de archivo; <span class="ci-ui">Subir a …</span> junto a la carpeta establece el límite de la carpeta en la siguiente potencia de dos que lo incluye |
+| <span class="ci-ui" data-key="FileLimitReason_binary">Binario</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Generado</span> | Excluido por su contenido |
+| <span class="ci-ui" data-key="FileLimitReason_encoding">Codificación</span> | No es UTF-8 válido; se lee como Windows-1252 |
+| <span class="ci-ui" data-key="FileLimitReason_analyzer">Límite del analizador</span> | Estructura registrada en parte (entidades JSON, esquema), o código fuente de más de 16 MB indexado como texto |
+| <span class="ci-ui" data-key="FileLimitReason_embedding">Límite de embeddings</span> | Los fragmentos que superan el límite de embeddings por archivo solo se encuentran por palabras clave |
+| <span class="ci-ui" data-key="FileLimitReason_streamed">Archivo grande</span> | Leído como flujo (información: tamaño, fragmentos, líneas) |
 
 <Screenshot
   name="projects/file-limits"

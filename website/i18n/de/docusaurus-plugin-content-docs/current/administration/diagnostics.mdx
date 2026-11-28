@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Diagnose** beantwortet die Frage „Was ist diese Installation und ist sie fehlerfrei?“ auf einer Seite: Version und Laufzeitumgebung, der konfigurierte Modus und
 die Anmeldung, die Ordner und die Datenbank, die Richtlinie für Quellordner und die neuesten Indizierungsfehler. Öffne die Seite in der Seitenleiste unter
-**Administration → Diagnose** (Adresse `/admin/diagnostics`). Nur Administratoren sehen sie. Untertitel: <span class="ci-ui">Version,
+**Administration → Diagnose** (Adresse `/admin/diagnostics`). Nur Administratoren sehen sie. Untertitel: <span class="ci-ui" data-key="DiagnosticsSubtitle">Version,
 Umgebung, Speicher und aktuelle Fehler.</span>
 
 <Screenshot
@@ -22,66 +22,66 @@ Umgebung, Speicher und aktuelle Fehler.</span>
   ]}
 />
 
-1. Die Anzahlen: <span class="ci-ui">Benutzer</span>, <span class="ci-ui">Aktive API-Schlüssel</span>, <span class="ci-ui">Projekte</span> (mit
-   <span class="ci-ui">… Quellordner</span>) und <span class="ci-ui">Audit-Ereignisse</span>. Jede Kachel öffnet die zugehörige Seite.
-2. <span class="ci-ui">System</span> ([unten](#system)).
-3. <span class="ci-ui">Speicher & Werkzeuge</span> ([unten](#storage-and-tools)).
-4. <span class="ci-ui">Richtlinie für Quellordner</span> ([unten](#source-folder-policy)).
-5. <span class="ci-ui">Aktuelle Indizierungsfehler</span> ([unten](#recent-indexing-errors)).
+1. Die Anzahlen: <span class="ci-ui" data-key="CloudUserSeats">Benutzer</span>, <span class="ci-ui" data-key="ActiveApiKeys">Aktive API-Schlüssel</span>, <span class="ci-ui" data-key="DiagRptProjects">Projekte</span> (mit
+   <span class="ci-ui">… Quellordner</span>) und <span class="ci-ui" data-key="AuditEvents">Audit-Ereignisse</span>. Jede Kachel öffnet die zugehörige Seite.
+2. <span class="ci-ui" data-key="AuditChannelSystem">System</span> ([unten](#system)).
+3. <span class="ci-ui" data-key="StorageAndTools">Speicher & Werkzeuge</span> ([unten](#storage-and-tools)).
+4. <span class="ci-ui" data-key="SourcePolicyTitle">Richtlinie für Quellordner</span> ([unten](#source-folder-policy)).
+5. <span class="ci-ui" data-key="RecentErrors">Aktuelle Indizierungsfehler</span> ([unten](#recent-indexing-errors)).
 
-Die Kopfzeile enthält <span class="ci-ui">Aktualisieren</span> (die Seite wird nicht automatisch aktualisiert) und <span class="ci-ui">Health-Endpunkt</span>,
+Die Kopfzeile enthält <span class="ci-ui" data-key="Refresh">Aktualisieren</span> (die Seite wird nicht automatisch aktualisiert) und <span class="ci-ui" data-key="HealthEndpoint">Health-Endpunkt</span>,
 womit du `/health` in einem neuen Tab öffnest.
 
 ## System {#system}
 
 | Angabe | Zeigt |
 |---|---|
-| <span class="ci-ui">Version</span> | Die Version und den Build von ContextIndex. |
-| <span class="ci-ui">Laufzeitumgebung</span> | Die .NET-Laufzeitumgebung, zum Beispiel `.NET 11.0.0`. |
-| <span class="ci-ui">Betriebssystem</span> | Das Betriebssystem und die Prozessorarchitektur. |
-| <span class="ci-ui">Rechner</span> | Den Computernamen. (Die Screenshots zeigen stattdessen den Instanznamen.) |
-| <span class="ci-ui">Laufzeit</span> | Wie lange der Serverprozess läuft. |
-| <span class="ci-ui">Arbeitsspeicher</span> | Den Arbeitsspeicher des Prozesses (Working Set) und seines verwalteten Heaps (`GC`). |
-| <span class="ci-ui">Prozessoren</span> | Die logischen Prozessoren, die der Prozess verwenden darf. |
-| <span class="ci-ui">Betriebsmodus</span> | `Local` oder `Central` ([Local- und Central-Modus](./deployment-modes)). |
-| <span class="ci-ui">Öffentliche Basis-URL</span> | `ContextIndex:PublicBaseUrl` oder `–`. |
-| <span class="ci-ui">Remote-MCP (Streamable HTTP)</span> | Aktiviert oder deaktiviert, mit <span class="ci-ui">… Anfragen/Minute</span>. |
-| <span class="ci-ui">Externe Anmeldung (OIDC)</span> | Deaktiviert oder aktiviert mit dem Schaltflächentext und der Authority ([Single Sign-on](./single-sign-on)). |
-| <span class="ci-ui">Plugins</span> | Ob das Laden von Plugins aktiviert ist (`ContextIndex:Plugins:Enabled`; siehe [Plugins](./plugins)). |
+| <span class="ci-ui" data-key="DiagRptVersion">Version</span> | Die Version und den Build von ContextIndex. |
+| <span class="ci-ui" data-key="Runtime">Laufzeitumgebung</span> | Die .NET-Laufzeitumgebung, zum Beispiel `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="DiagRptOperatingSystem">Betriebssystem</span> | Das Betriebssystem und die Prozessorarchitektur. |
+| <span class="ci-ui" data-key="MachineName">Rechner</span> | Den Computernamen. (Die Screenshots zeigen stattdessen den Instanznamen.) |
+| <span class="ci-ui" data-key="DiagRptRuntime">Laufzeit</span> | Wie lange der Serverprozess läuft. |
+| <span class="ci-ui" data-key="Memory">Arbeitsspeicher</span> | Den Arbeitsspeicher des Prozesses (Working Set) und seines verwalteten Heaps (`GC`). |
+| <span class="ci-ui" data-key="Processors">Prozessoren</span> | Die logischen Prozessoren, die der Prozess verwenden darf. |
+| <span class="ci-ui" data-key="DeploymentMode">Betriebsmodus</span> | `Local` oder `Central` ([Local- und Central-Modus](./deployment-modes)). |
+| <span class="ci-ui" data-key="PublicBaseUrl">Öffentliche Basis-URL</span> | `ContextIndex:PublicBaseUrl` oder `–`. |
+| <span class="ci-ui" data-key="RemoteMcpTitle">Remote-MCP (Streamable HTTP)</span> | Aktiviert oder deaktiviert, mit <span class="ci-ui">… Anfragen/Minute</span>. |
+| <span class="ci-ui" data-key="ExternalSignIn">Externe Anmeldung (OIDC)</span> | Deaktiviert oder aktiviert mit dem Schaltflächentext und der Authority ([Single Sign-on](./single-sign-on)). |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | Ob das Laden von Plugins aktiviert ist (`ContextIndex:Plugins:Enabled`; siehe [Plugins](./plugins)). |
 
 ## Speicher & Werkzeuge {#storage-and-tools}
 
 | Angabe | Zeigt | Bei falschen Angaben |
 |---|---|---|
-| <span class="ci-ui">Datenverzeichnis</span> | Den Ordner mit der Datenbank, den Schlüsseln und den Modellen ([Das Datenverzeichnis](./data-directory)). | Lege `ContextIndex:DataDirectory` oder `CONTEXTINDEX_DATA` fest. |
-| <span class="ci-ui">Modelle</span> | Die Embedding-Modelle (`<data>/models`). | |
-| <span class="ci-ui">Plugins</span> | Den Plugin-Ordner (`<data>/plugins`, sofern nicht anders konfiguriert). | |
-| <span class="ci-ui">Git-Spiegel</span> | Klone von Remote-Repositorys (`<data>/git-mirrors`). | |
-| <span class="ci-ui">Datenbankanbieter</span> | `Sqlite` oder `PostgreSql` und wo dies konfiguriert ist: `configuration`, `database.json` (unter [Datenbank](./database) ausgewählt) oder `default`. | |
-| <span class="ci-ui">Verbindungszeichenfolge</span> | Die Verbindungszeichenfolge der Verwaltungsdatenbank mit ersetztem Passwort. | |
-| <span class="ci-ui">Datenbankzustand</span> | <span class="ci-ui">Erreichbar</span> mit der Dauer einer Testabfrage oder <span class="ci-ui">Fehlerhaft</span> mit dem Fehler. | Siehe [PostgreSQL-Verbindung](../troubleshooting/postgresql-connection). |
-| Git | <span class="ci-ui">Verfügbar</span> oder <span class="ci-ui">Nicht verfügbar</span>: <span class="ci-ui">Installiere Git und stelle es im PATH bereit, um Git-Referenzen zu indizieren und Repository-Informationen anzuzeigen.</span> | Installiere Git; starte ContextIndex neu. |
-| <span class="ci-ui">Laufende Indizierungen</span> | Die aktuell laufenden Indizierungsläufe. | Siehe [Indizierungsjobs](../user-guide/indexing-jobs). |
+| <span class="ci-ui" data-key="DataDirectory">Datenverzeichnis</span> | Den Ordner mit der Datenbank, den Schlüsseln und den Modellen ([Das Datenverzeichnis](./data-directory)). | Lege `ContextIndex:DataDirectory` oder `CONTEXTINDEX_DATA` fest. |
+| <span class="ci-ui" data-key="AiEndpointModels">Modelle</span> | Die Embedding-Modelle (`<data>/models`). | |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | Den Plugin-Ordner (`<data>/plugins`, sofern nicht anders konfiguriert). | |
+| <span class="ci-ui" data-key="GitMirrorsDirectory">Git-Spiegel</span> | Klone von Remote-Repositorys (`<data>/git-mirrors`). | |
+| <span class="ci-ui" data-key="DatabaseProvider">Datenbankanbieter</span> | `Sqlite` oder `PostgreSql` und wo dies konfiguriert ist: `configuration`, `database.json` (unter [Datenbank](./database) ausgewählt) oder `default`. | |
+| <span class="ci-ui" data-key="ConnectionString">Verbindungszeichenfolge</span> | Die Verbindungszeichenfolge der Verwaltungsdatenbank mit ersetztem Passwort. | |
+| <span class="ci-ui" data-key="DatabaseHealth">Datenbankzustand</span> | <span class="ci-ui" data-key="DatabaseHealthy">Erreichbar</span> mit der Dauer einer Testabfrage oder <span class="ci-ui" data-key="Unhealthy">Fehlerhaft</span> mit dem Fehler. | Siehe [PostgreSQL-Verbindung](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui" data-key="Available">Verfügbar</span> oder <span class="ci-ui" data-key="AccelerationState_unavailable">Nicht verfügbar</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Installiere Git und stelle es im PATH bereit, um Git-Referenzen zu indizieren und Repository-Informationen anzuzeigen.</span> | Installiere Git; starte ContextIndex neu. |
+| <span class="ci-ui" data-key="RunningIndexRuns">Laufende Indizierungen</span> | Die aktuell laufenden Indizierungsläufe. | Siehe [Indizierungsjobs](../user-guide/indexing-jobs). |
 
 ## Richtlinie für Quellordner {#source-folder-policy}
 
-Die wirksamen Regeln für Quellordner: der Betriebsmodus, <span class="ci-ui">Erlaubte Quell-Stammordner</span>,
-<span class="ci-ui">Nie indiziert</span> (das Datenverzeichnis, seine übergeordneten Ordner und seine Unterordner) und
-<span class="ci-ui">Erlaubte Remote-Hosts</span>. Die Regeln werden unter [Local- und Central-Modus](./deployment-modes#the-source-policy) erläutert.
+Die wirksamen Regeln für Quellordner: der Betriebsmodus, <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Erlaubte Quell-Stammordner</span>,
+<span class="ci-ui" data-key="SourcePolicyDenied">Nie indiziert</span> (das Datenverzeichnis, seine übergeordneten Ordner und seine Unterordner) und
+<span class="ci-ui" data-key="SourcePolicyRemoteHosts">Erlaubte Remote-Hosts</span>. Die Regeln werden unter [Local- und Central-Modus](./deployment-modes#the-source-policy) erläutert.
 
-Wenn jeder registrierte Ordner den Regeln entspricht: <span class="ci-ui">Alle registrierten Ordner entsprechen der Quellrichtlinie.</span>
+Wenn jeder registrierte Ordner den Regeln entspricht: <span class="ci-ui" data-key="SourcePolicyNoViolations">Alle registrierten Ordner entsprechen der Quellrichtlinie.</span>
 
 Andernfalls werden die betroffenen Ordner in einer Warnung aufgelistet: <span class="ci-ui">… registrierte Ordner verletzen die Quellrichtlinie und werden nicht indiziert</span> –
-<span class="ci-ui">Diese Ordner wurden registriert, bevor die aktuelle Richtlinie galt (zum Beispiel vor dem Upgrade auf 1.0), oder die Konfiguration wurde geändert.
+<span class="ci-ui" data-key="SourcePolicyViolationsHint">Diese Ordner wurden registriert, bevor die aktuelle Richtlinie galt (zum Beispiel vor dem Upgrade auf 1.0), oder die Konfiguration wurde geändert.
 Jeder Indizierungslauf überspringt sie und meldet einen Fehler. Trage die unten stehenden Stammordner in die Konfiguration ein und starte den Server neu,
-oder verschiebe bzw. entferne die Ordner.</span> Die Tabelle zeigt <span class="ci-ui">Projekt</span>, <span class="ci-ui">Ordnername</span>,
-<span class="ci-ui">Pfad</span>, <span class="ci-ui">Grund und Abhilfe</span> und <span class="ci-ui">Zuletzt von der Indizierung gemeldet</span>
-(<span class="ci-ui">noch kein Lauf</span> vor dem nächsten Lauf).
+oder verschiebe bzw. entferne die Ordner.</span> Die Tabelle zeigt <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span class="ci-ui" data-key="FolderName">Ordnername</span>,
+<span class="ci-ui" data-key="GxFact_path">Pfad</span>, <span class="ci-ui" data-key="SourcePolicyReason">Grund und Abhilfe</span> und <span class="ci-ui" data-key="SourcePolicyLastReported">Zuletzt von der Indizierung gemeldet</span>
+(<span class="ci-ui" data-key="SourcePolicyNotReported">noch kein Lauf</span> vor dem nächsten Lauf).
 
-Unterhalb der Tabelle enthält <span class="ci-ui">Konfiguration, die die Ordner erlaubt</span> die vollständigen Listen als `appsettings.json` und als
-<span class="ci-ui">Umgebungsvariablen</span> (<span class="ci-ui">Vollständige Listen einschliesslich der bereits konfigurierten Stammordner
+Unterhalb der Tabelle enthält <span class="ci-ui" data-key="SourcePolicyFixTitle">Konfiguration, die die Ordner erlaubt</span> die vollständigen Listen als `appsettings.json` und als
+<span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">Umgebungsvariablen</span> (<span class="ci-ui" data-key="SourcePolicyFixHint">Vollständige Listen einschliesslich der bereits konfigurierten Stammordner
 (Konfigurations-Arrays werden nach Index zusammengeführt). Verwende eine der Formen und starte dann den Server neu.</span>). Bei einem Ort, den die Konfiguration nicht
-erlauben kann, steht <span class="ci-ui">Die Konfiguration kann diesen Ort nicht erlauben: Ändere den
+erlauben kann, steht <span class="ci-ui" data-key="SourcePolicyNotFixable">Die Konfiguration kann diesen Ort nicht erlauben: Ändere den
 Ordnerpfad oder entferne den Ordner.</span>
 
 | Grund (Auszug) | Abhilfe |
@@ -96,10 +96,10 @@ Ordnerpfad oder entferne den Ordner.</span>
 
 ## Aktuelle Indizierungsfehler {#recent-indexing-errors}
 
-Die 25 neuesten Fehler aus Indizierungsläufen: <span class="ci-ui">Zeit</span>, <span class="ci-ui">Projekt</span>,
-<span class="ci-ui">Phase</span> (mit dem Analyzer oder der Komponente), <span class="ci-ui">Pfad</span> (Datei und Zeile) und
-<span class="ci-ui">Meldung</span>. <span class="ci-ui">Indizierungsjobs</span> öffnet die Läufe. Wenn keine Fehler vorliegen:
-<span class="ci-ui">Keine aktuellen Indizierungsfehler.</span> Die Fehler werden so lange aufbewahrt, wie es die Aufbewahrungsdauer für Diagnosedaten unter [Einstellungen](./settings)
+Die 25 neuesten Fehler aus Indizierungsläufen: <span class="ci-ui" data-key="LogsTimeRange">Zeit</span>, <span class="ci-ui" data-key="GroupBy_project">Projekt</span>,
+<span class="ci-ui" data-key="Stage">Phase</span> (mit dem Analyzer oder der Komponente), <span class="ci-ui" data-key="GxFact_path">Pfad</span> (Datei und Zeile) und
+<span class="ci-ui" data-key="LogsMessage">Meldung</span>. <span class="ci-ui" data-key="NavIndexingJobs">Indizierungsjobs</span> öffnet die Läufe. Wenn keine Fehler vorliegen:
+<span class="ci-ui" data-key="NoRecentErrors">Keine aktuellen Indizierungsfehler.</span> Die Fehler werden so lange aufbewahrt, wie es die Aufbewahrungsdauer für Diagnosedaten unter [Einstellungen](./settings)
 zulässt. Ursachen und Lösungen: [Indizierungsprobleme](../troubleshooting/indexing-problems).
 
 ## Der Health-Endpunkt {#the-health-endpoint}
@@ -113,7 +113,7 @@ ist für Load Balancer, Docker-Healthchecks und Überwachungssysteme vorgesehen.
   [Diagnosepaket](./monitoring#the-diagnostics-package) herunter, das all diese Angaben ohne Geheimnisse enthält.
 - **Nach einem Upgrade.** Prüfe die Version, den Datenbankzustand und die Richtlinie für Quellordner: Ordner, die vor 1.0 registriert wurden, können
   gegen die Richtlinie verstossen.
-- **„Git-Referenzen werden nicht indiziert.“** Prüfe den Eintrag Git: <span class="ci-ui">Nicht verfügbar</span> bedeutet, dass Git im PATH des Servers fehlt.
+- **„Git-Referenzen werden nicht indiziert.“** Prüfe den Eintrag Git: <span class="ci-ui" data-key="AccelerationState_unavailable">Nicht verfügbar</span> bedeutet, dass Git im PATH des Servers fehlt.
 
 ## Verwandte Seiten {#related-pages}
 

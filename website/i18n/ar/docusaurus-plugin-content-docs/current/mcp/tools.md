@@ -4,7 +4,7 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 ---
 
 يسجّل ContextIndex **16 أداة للقراءة فقط**. وهي الأدوات نفسها على خادم stdio المحلي وعلى نقطة النهاية عن بُعد `/mcp`، وتسردها
-صفحة [عمليات التكامل وMCP](./connect-a-client.md#the-integrations-mcp-page) ضمن <span class="ci-ui">أدوات MCP</span>.
+صفحة [عمليات التكامل وMCP](./connect-a-client.md#the-integrations-mcp-page) ضمن <span class="ci-ui" data-key="McpTools">أدوات MCP</span>.
 تصف هذه الصفحة كل وسيط وكل حقل في النتائج كما ينفّذها الخادم. أوصاف الأدوات الواردة بين علامتَي اقتباس هي الأوصاف
 التي يتلقاها الوكلاء في `tools/list`.
 
@@ -232,7 +232,7 @@ the request.</span>
 للصور والملفات التي يعرضها مقطع Markdown أو HTML أو يربط إليها.
 
 الأخطاء: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span>
+<span class="ci-msg" data-key="DocumentNotFound">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -255,7 +255,7 @@ the request.</span>
 قبله). وتُقرأ القيمة من الفهرس تدفقيًا: فلا يُحمَّل ملف JSON بحجم 45 MB دفعة واحدة أبدًا. للقراءة فقط.
 
 الأخطاء: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span>
+<span class="ci-msg" data-key="DocumentNotFound">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -518,7 +518,7 @@ ContextIndex**، وهي ليست المشاريع الفرعية للمشروع.
 |---|---|---|---|
 | `projectId` | سلسلة نصية | **مطلوب** | |
 | `path` | سلسلة نصية | **مطلوب** | `source/path` أو مسار أو مفتاح مستند. |
-| `direction` | سلسلة نصية | `both` | `both` أو `outgoing` (وكذلك `downstream`) أو `incoming` (وكذلك `upstream`). بخلاف ذلك: <span class="ci-msg">يجب أن تكون قيمة direction إحدى القيم both أو outgoing أو incoming.</span> |
+| `direction` | سلسلة نصية | `both` | `both` أو `outgoing` (وكذلك `downstream`) أو `incoming` (وكذلك `upstream`). بخلاف ذلك: <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">يجب أن تكون قيمة direction إحدى القيم both أو outgoing أو incoming.</span> |
 | `maxNodes` | عدد صحيح | `150` | تُقيَّد القيمة بالنطاق 1–1000. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | راجع أعلاه. |
 
@@ -577,10 +577,10 @@ or selected: there are no cross-project relations to show.</span>
 | <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | قيمة `mode` غير صالحة. |
 | <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | قيمة `page` تتجاوز الحد المتاح. |
 | <span class="ci-msg">direction must be downstream, upstream or both.</span> | قيمة `direction` غير صالحة (`trace_dependencies` و`get_impact_diagram`). |
-| <span class="ci-msg">يجب أن تكون قيمة direction إحدى القيم both أو outgoing أو incoming.</span> | قيمة `direction` غير صالحة (`get_file_dependencies`). |
-| <span class="ci-msg">يجب أن تكون قيمة minimumCertainty إحدى القيم verified أو documented أو inferred.</span> | قيمة `minimumCertainty` غير صالحة. |
+| <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">يجب أن تكون قيمة direction إحدى القيم both أو outgoing أو incoming.</span> | قيمة `direction` غير صالحة (`get_file_dependencies`). |
+| <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">يجب أن تكون قيمة minimumCertainty إحدى القيم verified أو documented أو inferred.</span> | قيمة `minimumCertainty` غير صالحة. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | استدعاء `get_document` دون تحديد مستند. |
-| <span class="ci-msg">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span> | المستند غير معروف أو غير قابل للقراءة. |
+| <span class="ci-msg" data-key="DocumentNotFound">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span> | المستند غير معروف أو غير قابل للقراءة. |
 | <span class="ci-msg">Authentication is required.</span> | أصبح حساب المستدعي غير قابل للاستخدام (بسبب قفله مثلًا)، مع بقاء بيانات الاعتماد مقبولة. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | خطأ غير متوقع في الخادم؛ لا تتوفّر التفاصيل إلا في سجل الخادم. |
 

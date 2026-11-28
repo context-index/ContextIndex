@@ -9,7 +9,7 @@ Ogni progetto ha un proprio **database di progetto** con il suo indice. Può ess
 un server PostgreSQL con pgvector. La pagina **Connessioni ai database** contiene l'unica connessione PostgreSQL che crea e apre questi database,
 permette di scegliere il database dei nuovi progetti ed elenca tutti i database di progetto con il relativo stato di integrità. Aprila dalla barra laterale, sotto
 **Amministrazione → Connessioni ai database** (indirizzo `/admin/database-connections`). È visibile solo agli amministratori. Sottotitolo:
-<span class="ci-ui">La connessione PostgreSQL che effettua il provisioning dei database di progetto, il database dei nuovi progetti e tutti i database di progetto.</span>
+<span class="ci-ui" data-key="DatabaseConnectionsSubtitle">La connessione PostgreSQL che effettua il provisioning dei database di progetto, il database dei nuovi progetti e tutti i database di progetto.</span>
 
 <Screenshot
   name="database-connections/page"
@@ -21,19 +21,19 @@ permette di scegliere il database dei nuovi progetti ed elenca tutti i database 
   ]}
 />
 
-1. <span class="ci-ui">Connessione PostgreSQL</span>: il server, i ruoli e TLS ([più avanti](#the-postgresql-connection)). L'indicatore
-   a destra mostra <span class="ci-ui">Non configurato</span>, <span class="ci-ui">Non ancora verificata</span> oppure <span class="ci-ui">Verificata
+1. <span class="ci-ui" data-key="PostgresConnection">Connessione PostgreSQL</span>: il server, i ruoli e TLS ([più avanti](#the-postgresql-connection)). L'indicatore
+   a destra mostra <span class="ci-ui" data-key="NotConfigured">Non configurato</span>, <span class="ci-ui" data-key="ConnectionNotTested">Non ancora verificata</span> oppure <span class="ci-ui">Verificata
    …</span> (verde se l'ultimo test è riuscito).
-2. <span class="ci-ui">Nuovi progetti</span>: <span class="ci-ui">Il database usato dalla procedura guidata dei progetti e dall'API quando non viene scelto alcun provider.</span> ([più avanti](#new-projects)).
-3. <span class="ci-ui">Database di gestione</span>: <span class="ci-ui">Utenti, progetti, permessi, impostazioni, audit e processi sono memorizzati separatamente dai database di progetto.</span> <span class="ci-ui">Impostazioni del database di gestione</span> apre
+2. <span class="ci-ui" data-key="NewProjectDefaults">Nuovi progetti</span>: <span class="ci-ui" data-key="NewProjectDefaultsHint">Il database usato dalla procedura guidata dei progetti e dall'API quando non viene scelto alcun provider.</span> ([più avanti](#new-projects)).
+3. <span class="ci-ui" data-key="DbPoolManagement">Database di gestione</span>: <span class="ci-ui" data-key="ManagementDatabaseHint">Utenti, progetti, permessi, impostazioni, audit e processi sono memorizzati separatamente dai database di progetto.</span> <span class="ci-ui" data-key="ManagementDatabaseOpen">Impostazioni del database di gestione</span> apre
    [Database](./database).
 
-Più in basso: <span class="ci-ui">Database di progetto</span> e <span class="ci-ui">Connessioni</span>.
+Più in basso: <span class="ci-ui" data-key="DbPoolProjects">Database di progetto</span> e <span class="ci-ui" data-key="DbConnUsage">Connessioni</span>.
 
 ## La connessione PostgreSQL {#the-postgresql-connection}
 
-<span class="ci-ui">Server, credenziali e impostazioni TLS usati per creare e accedere ai database di progetto.</span>
-<span class="ci-ui">ContextIndex mantiene esattamente una connessione per tipo di database. Modificarla o sostituirla qui; non è possibile creare una seconda connessione PostgreSQL.</span>
+<span class="ci-ui" data-key="PostgresConnectorHint">Server, credenziali e impostazioni TLS usati per creare e accedere ai database di progetto.</span>
+<span class="ci-ui" data-key="OneProfilePerConnector">ContextIndex mantiene esattamente una connessione per tipo di database. Modificarla o sostituirla qui; non è possibile creare una seconda connessione PostgreSQL.</span>
 
 <Screenshot
   name="database-connections/form"
@@ -56,33 +56,33 @@ Più in basso: <span class="ci-ui">Database di progetto</span> e <span class="ci
 
 | # | Campo | Valore predefinito | Note |
 |---|---|---|---|
-| | <span class="ci-ui">Nome della connessione</span> | `PostgreSQL` | Sola lettura: <span class="ci-ui">Esiste esattamente una connessione PostgreSQL; può effettuare il provisioning di molti database di progetto.</span> |
-| 1 | <span class="ci-ui">Nome host o indirizzo IP</span> | | Obbligatorio, al massimo 253 caratteri. |
-| 2 | <span class="ci-ui">Porta</span> | 5432 | 1–65535. |
-| 3 | <span class="ci-ui">Utente di provisioning</span> | | <span class="ci-ui">Richiede CREATEDB; è proprietario dei database di progetto e del relativo schema.</span> Un superutente funziona, ma è sconsigliato. |
-| 4 | <span class="ci-ui">Password</span> | | <span class="ci-ui">Memorizzata in forma crittografata; non viene mai più mostrata.</span> Dopo il salvataggio: <span class="ci-ui">•••••• (memorizzata)</span> e <span class="ci-ui">Lasciare vuoto per mantenere la password memorizzata. Le password salvate non vengono mai più mostrate.</span> |
-| 5 | <span class="ci-ui">Utente di runtime (consigliato)</span> e <span class="ci-ui">Password di runtime</span> | vuoto | <span class="ci-ui">Un ruolo con privilegi limitati, senza CREATEDB, per tutte le letture e scritture; vuoto = l'utente di provisioning.</span> Deve essere diverso dall'utente di provisioning. |
-| 6 | <span class="ci-ui">Modalità SSL/TLS</span> | <span class="ci-ui">Richiedi</span> | <span class="ci-ui">Preferisci (TLS se offerto)</span>, <span class="ci-ui">Disattiva (non crittografato)</span>. <span class="ci-ui">Richiedere TLS per i server raggiunti tramite rete.</span> |
-| 7 | <span class="ci-ui">Convalida del certificato</span> | <span class="ci-ui">Autorità di certificazione e nome host</span> | <span class="ci-ui">Autorità di certificazione</span>, <span class="ci-ui">Nessuna (solo crittografia)</span>. Solo con Richiedi. |
-| 8 | <span class="ci-ui">Certificato radice</span> | <span class="ci-ui">Archivio certificati attendibili del sistema operativo</span> | <span class="ci-ui">Certificati (.crt, .pem, .cer) nella cartella dei certificati della directory dei dati.</span> |
-| 9 | <span class="ci-ui">Timeout di connessione</span> | 15 s | 1–300 s. |
-| 10 | <span class="ci-ui">Database di manutenzione</span> | `postgres` | <span class="ci-ui">Usato per le verifiche a livello di server e per CREATE DATABASE (di solito postgres).</span> |
-| 11 | <span class="ci-ui">Autorizza un test di provisioning</span> | disattivato | <span class="ci-ui">Il test crea un database temporaneo (ci_probe_…), attiva pgvector, crea e usa una tabella e poi rimuove il database. Senza questa autorizzazione il server non viene mai modificato.</span> Prima chiede: <span class="ci-ui">Il test crea un database temporaneo sul server e poi lo rimuove. Continuare?</span> |
-| 12 | I pulsanti | | <span class="ci-ui">Verifica connessione</span> (i valori nel modulo, non salvati), <span class="ci-ui">Salva modifiche</span> e, dopo il salvataggio, <span class="ci-ui">Verifica di nuovo la connessione salvata</span> e <span class="ci-ui">Rimuovi connessione</span>. |
+| | <span class="ci-ui" data-key="ConnectionName">Nome della connessione</span> | `PostgreSQL` | Sola lettura: <span class="ci-ui" data-key="ConnectionNameFixed">Esiste esattamente una connessione PostgreSQL; può effettuare il provisioning di molti database di progetto.</span> |
+| 1 | <span class="ci-ui" data-key="HostOrIp">Nome host o indirizzo IP</span> | | Obbligatorio, al massimo 253 caratteri. |
+| 2 | <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> | 5432 | 1–65535. |
+| 3 | <span class="ci-ui" data-key="ProvisioningUser">Utente di provisioning</span> | | <span class="ci-ui" data-key="ProvisioningUserHint">Richiede CREATEDB; è proprietario dei database di progetto e del relativo schema.</span> Un superutente funziona, ma è sconsigliato. |
+| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | | <span class="ci-ui" data-key="PasswordRequiredHint">Memorizzata in forma crittografata; non viene mai più mostrata.</span> Dopo il salvataggio: <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (memorizzata)</span> e <span class="ci-ui" data-key="PasswordKeepHint">Lasciare vuoto per mantenere la password memorizzata. Le password salvate non vengono mai più mostrate.</span> |
+| 5 | <span class="ci-ui" data-key="RuntimeUser">Utente di runtime (consigliato)</span> e <span class="ci-ui" data-key="RuntimePassword">Password di runtime</span> | vuoto | <span class="ci-ui" data-key="RuntimeUserHint">Un ruolo con privilegi limitati, senza CREATEDB, per tutte le letture e scritture; vuoto = l'utente di provisioning.</span> Deve essere diverso dall'utente di provisioning. |
+| 6 | <span class="ci-ui" data-key="TlsMode">Modalità SSL/TLS</span> | <span class="ci-ui" data-key="TlsRequire">Richiedi</span> | <span class="ci-ui" data-key="TlsPrefer">Preferisci (TLS se offerto)</span>, <span class="ci-ui" data-key="TlsDisable">Disattiva (non crittografato)</span>. <span class="ci-ui" data-key="TlsModeHint">Richiedere TLS per i server raggiunti tramite rete.</span> |
+| 7 | <span class="ci-ui" data-key="CertificateValidation">Convalida del certificato</span> | <span class="ci-ui" data-key="ValidateFull">Autorità di certificazione e nome host</span> | <span class="ci-ui" data-key="ValidateCa">Autorità di certificazione</span>, <span class="ci-ui" data-key="ValidateNone">Nessuna (solo crittografia)</span>. Solo con Richiedi. |
+| 8 | <span class="ci-ui" data-key="RootCertificate">Certificato radice</span> | <span class="ci-ui" data-key="SystemTrustStore">Archivio certificati attendibili del sistema operativo</span> | <span class="ci-ui" data-key="RootCertificateHint">Certificati (.crt, .pem, .cer) nella cartella dei certificati della directory dei dati.</span> |
+| 9 | <span class="ci-ui" data-key="ConnectionTimeout">Timeout di connessione</span> | 15 s | 1–300 s. |
+| 10 | <span class="ci-ui" data-key="MaintenanceDatabase">Database di manutenzione</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Usato per le verifiche a livello di server e per CREATE DATABASE (di solito postgres).</span> |
+| 11 | <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizza un test di provisioning</span> | disattivato | <span class="ci-ui" data-key="AllowProvisioningProbeHint">Il test crea un database temporaneo (ci_probe_…), attiva pgvector, crea e usa una tabella e poi rimuove il database. Senza questa autorizzazione il server non viene mai modificato.</span> Prima chiede: <span class="ci-ui" data-key="ProvisioningProbeConfirm">Il test crea un database temporaneo sul server e poi lo rimuove. Continuare?</span> |
+| 12 | I pulsanti | | <span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span> (i valori nel modulo, non salvati), <span class="ci-ui" data-key="SaveChanges">Salva modifiche</span> e, dopo il salvataggio, <span class="ci-ui" data-key="RetestConnection">Verifica di nuovo la connessione salvata</span> e <span class="ci-ui" data-key="RemoveConnection">Rimuovi connessione</span>. |
 
 Le modalità TLS sono spiegate in [Configurazione al primo avvio](../getting-started/first-run-setup#tls-modes).
 
 **Il salvataggio esegue prima un test.** Una nuova connessione viene salvata solo se il suo utente di provisioning può creare database; in caso contrario
 compare <span class="ci-msg">La connessione PostgreSQL non è stata salvata. '…' non può creare database. Ogni progetto può avere un proprio database PostgreSQL,
 quindi questo ruolo richiede CREATEDB. Concedilo con: ALTER ROLE … CREATEDB;</span> e i controlli mostrano come risolvere il problema. Dopo il salvataggio:
-<span class="ci-ui">La connessione PostgreSQL è stata salvata.</span>
+<span class="ci-ui" data-key="ConnectionSaved">La connessione PostgreSQL è stata salvata.</span>
 
 Sotto i pulsanti: <span class="ci-ui">Ultimo controllo … (…): ….</span>, ad esempio *Ultimo controllo 5 min fa (automatico): pronto a creare i database dei progetti.*
-(<span class="ci-ui">automatico</span>, <span class="ci-ui">al salvataggio</span> o <span class="ci-ui">test manuale</span>;
-<span class="ci-ui">pronto a creare i database dei progetti</span> oppure <span class="ci-ui">non pronto (vedi i controlli)</span>),
+(<span class="ci-ui" data-key="ConnectorTriggerScheduled">automatico</span>, <span class="ci-ui" data-key="ConnectorTriggerSave">al salvataggio</span> o <span class="ci-ui" data-key="ConnectorTriggerManual">test manuale</span>;
+<span class="ci-ui" data-key="ConnectorLastCheckPassed">pronto a creare i database dei progetti</span> oppure <span class="ci-ui" data-key="ConnectorLastCheckFailed">non pronto (vedi i controlli)</span>),
 e <span class="ci-ui">Controllata automaticamente ogni … minuti; gli amministratori ricevono una notifica se un controllo fallisce.</span>
 L'intervallo è `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (valore predefinito 60, minimo 5); con 0:
-<span class="ci-ui">I controlli automatici sono disattivati (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> Un controllo automatico non riuscito
+<span class="ci-ui" data-key="ConnectorCheckScheduleOff">I controlli automatici sono disattivati (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> Un controllo automatico non riuscito
 genera la notifica *Controllo della connessione PostgreSQL non riuscito* ([Notifiche](./notifications#event-types)).
 
 ### I controlli {#the-checks}
@@ -100,38 +100,38 @@ database di progetto esistenti e — se autorizzato — test di provisioning. Og
 ### La guida «Come risolvere» per pgvector {#the-pgvector-how-to-fix-guide}
 
 Quando un test rileva che pgvector manca o non può essere attivato nei nuovi database, sotto il controllo non riuscito compare una guida espandibile
-<span class="ci-ui">Come risolvere</span>:
+<span class="ci-ui" data-key="PgvGuideTitle">Come risolvere</span>:
 
 1. <span class="ci-ui">Rilevato: PostgreSQL … su ….</span> con l'indicazione se il ruolo con cui è stato effettuato l'accesso è un superutente (i dati sul server
    rilevati dal test).
-2. <span class="ci-ui">1. Installare pgvector sul server</span>, quando pgvector non è installato: una scheda per ogni metodo — Windows,
+2. <span class="ci-ui" data-key="PgvStepInstall">1. Installare pgvector sul server</span>, quando pgvector non è installato: una scheda per ogni metodo — Windows,
    Debian/Ubuntu, RHEL/Fedora, macOS, Docker, un servizio cloud gestito e la richiesta a un assistente IA — con
    <span class="ci-ui">Consigliato per questo server: …</span> per primo e i comandi per la versione di PostgreSQL rilevata.
-   <span class="ci-ui">Altre piattaforme (FreeBSD, Alpine, conda, compilazione dai sorgenti): vedere le note di installazione di pgvector:</span>
+   <span class="ci-ui" data-key="PgvOtherPlatforms">Altre piattaforme (FreeBSD, Alpine, conda, compilazione dai sorgenti): vedere le note di installazione di pgvector:</span>
    rimanda al README di pgvector.
-3. <span class="ci-ui">2. Attivarlo per i nuovi database di progetto</span>: <span class="ci-ui">Come superutente, creare una volta l'estensione nel database template1. Ogni nuovo database viene copiato da template1 e la eredita:</span> con le istruzioni SQL, il comando `psql` per
-   questo server e una query per verificare il risultato (<span class="ci-ui">Verificare il risultato in template1:</span>). Quando pgvector è installato
+3. <span class="ci-ui" data-key="PgvStepEnableNumbered">2. Attivarlo per i nuovi database di progetto</span>: <span class="ci-ui" data-key="PgvEnableHint">Come superutente, creare una volta l'estensione nel database template1. Ogni nuovo database viene copiato da template1 e la eredita:</span> con le istruzioni SQL, il comando `psql` per
+   questo server e una query per verificare il risultato (<span class="ci-ui" data-key="PgvVerify">Verificare il risultato in template1:</span>). Quando pgvector è installato
    ma non utilizzabile: <span class="ci-ui">pgvector … è installato sul server, ma i nuovi database di progetto non possono ancora attivarlo: non è
    un'estensione attendibile, il ruolo … non è un superutente e template1 non lo contiene.</span>
-4. <span class="ci-ui">Verifica di nuovo</span> esegue nuovamente il test.
+4. <span class="ci-ui" data-key="PgvRetest">Verifica di nuovo</span> esegue nuovamente il test.
 
 Gli stessi passaggi, con maggiori spiegazioni, sono disponibili in [pgvector non è disponibile](../troubleshooting/pgvector-not-available).
 
 ### Rimuovere la connessione {#remove-the-connection}
 
-<span class="ci-ui">Rimuovi connessione</span> chiede <span class="ci-ui">Rimuovere la connessione PostgreSQL? Può essere rimossa solo se nessun progetto usa un database PostgreSQL.</span> Se è ancora usata da progetti: <span class="ci-msg">Il profilo di connessione è usato da … progetti (…). Spostarli prima in un altro database.</span> Dopo la rimozione: <span class="ci-ui">La connessione PostgreSQL è stata rimossa.</span>
+<span class="ci-ui" data-key="RemoveConnection">Rimuovi connessione</span> chiede <span class="ci-ui" data-key="RemoveConnectionConfirm">Rimuovere la connessione PostgreSQL? Può essere rimossa solo se nessun progetto usa un database PostgreSQL.</span> Se è ancora usata da progetti: <span class="ci-msg">Il profilo di connessione è usato da … progetti (…). Spostarli prima in un altro database.</span> Dopo la rimozione: <span class="ci-ui" data-key="ConnectionRemoved">La connessione PostgreSQL è stata rimossa.</span>
 
 ## Nuovi progetti {#new-projects}
 
-<span class="ci-ui">Database dei nuovi progetti</span>:
+<span class="ci-ui" data-key="DefaultDatabaseProvider">Database dei nuovi progetti</span>:
 
 | Opzione | Suggerimento |
 |---|---|
-| <span class="ci-ui">SQLite</span> (predefinito) | <span class="ci-ui">Un file SQLite gestito nella directory dei dati; nessuna configurazione necessaria.</span> |
-| <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">Un database separato sul server PostgreSQL (pgvector, indicizzazione simultanea).</span> Disattivato finché non viene salvata una connessione il cui utente può creare database. |
-| <span class="ci-ui">Database condiviso</span> | <span class="ci-ui">Modalità di compatibilità: le tabelle condivise del database di gestione.</span> Solo con `ContextIndex:Storage:AllowSharedStorage=true`; altrimenti: <span class="ci-ui">Il database condiviso è disponibile per i nuovi progetti solo in modalità di compatibilità (ContextIndex:Storage:AllowSharedStorage).</span> |
+| <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (predefinito) | <span class="ci-ui" data-key="NewProjectSqliteHint">Un file SQLite gestito nella directory dei dati; nessuna configurazione necessaria.</span> |
+| <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> | <span class="ci-ui" data-key="NewProjectPostgresHint">Un database separato sul server PostgreSQL (pgvector, indicizzazione simultanea).</span> Disattivato finché non viene salvata una connessione il cui utente può creare database. |
+| <span class="ci-ui" data-key="StorageShared">Database condiviso</span> | <span class="ci-ui" data-key="NewProjectSharedHint">Modalità di compatibilità: le tabelle condivise del database di gestione.</span> Solo con `ContextIndex:Storage:AllowSharedStorage=true`; altrimenti: <span class="ci-ui" data-key="SharedStorageDisabledHint">Il database condiviso è disponibile per i nuovi progetti solo in modalità di compatibilità (ContextIndex:Storage:AllowSharedStorage).</span> |
 
-<span class="ci-ui">Salva predefinito</span> salva la scelta (<span class="ci-ui">Salvato.</span>, azione di audit `storage.defaults-updated`).
+<span class="ci-ui" data-key="SaveDefaults">Salva predefinito</span> salva la scelta (<span class="ci-ui" data-key="Saved">Salvato.</span>, azione di audit `storage.defaults-updated`).
 Se scegli PostgreSQL, viene prima verificata la connessione. Nella procedura guidata dei progetti puoi comunque scegliere un altro database per ciascun progetto.
 
 ## Database di progetto {#project-databases}
@@ -141,23 +141,23 @@ Se scegli PostgreSQL, viene prima verificata la connessione. Nella procedura gui
   alt="L'elenco dei database di progetto con provider, stato, file, data e ora di creazione e stato di integrità"
 />
 
-<span class="ci-ui">Database attivi e database conservati dopo un cambio di database.</span>
+<span class="ci-ui" data-key="ProjectDatabasesHint">Database attivi e database conservati dopo un cambio di database.</span>
 
 | Colonna | Contenuto |
 |---|---|
-| <span class="ci-ui">Progetto</span> | L'ID del progetto (apre il progetto). |
-| <span class="ci-ui">Provider del database</span> | SQLite, PostgreSQL o Condiviso. |
-| <span class="ci-ui">Stato</span> | <span class="ci-ui">Attivo</span>, <span class="ci-ui">In preparazione</span>, <span class="ci-ui">Provisioning in corso</span>, <span class="ci-ui">Dismesso</span> (conservato dopo un cambio di database o l'eliminazione del progetto) oppure <span class="ci-ui">Non riuscito</span>. |
-| <span class="ci-ui">File o nome del database</span> | Il file SQLite o il nome del database PostgreSQL. |
-| <span class="ci-ui">Creato</span> | Quando è stato creato. |
-| <span class="ci-ui">Stato del database</span> | <span class="ci-ui">Integro</span>, <span class="ci-ui">Non disponibile</span> (l'errore compare come suggerimento al passaggio del mouse) oppure <span class="ci-ui">Non verificato</span>. |
+| <span class="ci-ui" data-key="GroupBy_project">Progetto</span> | L'ID del progetto (apre il progetto). |
+| <span class="ci-ui" data-key="DatabaseProvider">Provider del database</span> | SQLite, PostgreSQL o Condiviso. |
+| <span class="ci-ui" data-key="AiStatus">Stato</span> | <span class="ci-ui" data-key="DatabaseActive">Attivo</span>, <span class="ci-ui" data-key="DatabasePreparing">In preparazione</span>, <span class="ci-ui" data-key="DatabaseProvisioning">Provisioning in corso</span>, <span class="ci-ui" data-key="DatabaseRetired">Dismesso</span> (conservato dopo un cambio di database o l'eliminazione del progetto) oppure <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>. |
+| <span class="ci-ui" data-key="DatabaseLocation">File o nome del database</span> | Il file SQLite o il nome del database PostgreSQL. |
+| <span class="ci-ui" data-key="Created">Creato</span> | Quando è stato creato. |
+| <span class="ci-ui" data-key="DatabaseHealth">Stato del database</span> | <span class="ci-ui" data-key="DatabaseHealthy">Integro</span>, <span class="ci-ui" data-key="DatabaseUnhealthy">Non disponibile</span> (l'errore compare come suggerimento al passaggio del mouse) oppure <span class="ci-ui" data-key="NotChecked">Non verificato</span>. |
 
-Senza progetti: <span class="ci-ui">Ancora nessun database di progetto.</span> Puoi spostare un progetto in un altro database con *Cambia database* nella
+Senza progetti: <span class="ci-ui" data-key="NoProjectDatabases">Ancora nessun database di progetto.</span> Puoi spostare un progetto in un altro database con *Cambia database* nella
 sua pagina ([Progetti](../user-guide/projects)).
 
 ## Pulizia dell'archiviazione {#storage-cleanup}
 
-<span class="ci-ui">Residui di eliminazioni di progetti: eliminazioni non completate e database di progetto senza progetto. Vengono elencati solo i database creati da questa installazione.</span>
+<span class="ci-ui" data-key="StorageCleanupHint">Residui di eliminazioni di progetti: eliminazioni non completate e database di progetto senza progetto. Vengono elencati solo i database creati da questa installazione.</span>
 
 L'eliminazione di un progetto viene eseguita in background sul server: annulla le indicizzazioni del progetto, rimuove i suoi database
 (il file SQLite con i file `-wal`, `-shm` e `.schema.lock`, oppure il database PostgreSQL), poi il progetto e i suoi permessi. Chiudere
@@ -167,8 +167,8 @@ per un nuovo progetto. I database dismessi vengono conservati solo dopo un cambi
 
 | Parte | Contenuto |
 |---|---|
-| <span class="ci-ui">Eliminazioni non completate</span> | Progetto, stato (<span class="ci-ui">In attesa</span>, <span class="ci-ui">In corso</span>, <span class="ci-ui">Non riuscita</span> con il motivo), chi l'ha richiesta e quando. <span class="ci-ui">Riprova eliminazione</span> elimina di nuovo il progetto. |
-| <span class="ci-ui">Database orfani</span> | Database il cui progetto non esiste più (lasciati da un'eliminazione interrotta di una versione precedente) e file SQLite o database PostgreSQL di questa installazione non usati da alcun progetto. Selezionarli e scegliere <span class="ci-ui">Rimuovi selezionati</span>; la conferma elenca cosa viene rimosso. Ogni rimozione viene registrata (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="UnfinishedDeletions">Eliminazioni non completate</span> | Progetto, stato (<span class="ci-ui" data-key="DeletionPending">In attesa</span>, <span class="ci-ui" data-key="DeletionRunning">In corso</span>, <span class="ci-ui" data-key="ChatStatusError">Non riuscita</span> con il motivo), chi l'ha richiesta e quando. <span class="ci-ui" data-key="RetryDeletion">Riprova eliminazione</span> elimina di nuovo il progetto. |
+| <span class="ci-ui" data-key="OrphanedDatabases">Database orfani</span> | Database il cui progetto non esiste più (lasciati da un'eliminazione interrotta di una versione precedente) e file SQLite o database PostgreSQL di questa installazione non usati da alcun progetto. Selezionarli e scegliere <span class="ci-ui">Rimuovi selezionati</span>; la conferma elenca cosa viene rimosso. Ogni rimozione viene registrata (`project.storage.orphan-removed`). |
 
 Un file o un database appartiene a questa installazione solo se il suo nome corrisponde esattamente al nome che ContextIndex genera per
 uno dei suoi progetti (il nome contiene un hash dell'ID dell'installazione). I file di altre installazioni o programmi non vengono mai
@@ -186,7 +186,7 @@ API HTTP: `GET /api/v1/admin/storage/orphans`, `POST /api/v1/admin/storage/orpha
 |---|---|---|
 | <span class="ci-msg">Un progetto precedente con ID '…' ha lasciato database ancora contrassegnati come attivi (…).</span> | Un'eliminazione di una versione precedente si è fermata a metà. | Rimuovere qui i residui, poi creare il progetto. |
 | <span class="ci-msg">L'ID '…' potrà essere riutilizzato al termine dell'eliminazione del progetto precedente con questo ID.</span> | Il progetto con questo ID è ancora in fase di eliminazione. | Attendere o ritentare un'eliminazione non riuscita. |
-| <span class="ci-msg">L'eliminazione del progetto '…' non è riuscita: …</span> | Un file di database è in uso (ad esempio aperto da un altro programma) oppure il server PostgreSQL ha rifiutato. | Chiudere l'altro programma, poi scegliere <span class="ci-ui">Riprova eliminazione</span>. |
+| <span class="ci-msg">L'eliminazione del progetto '…' non è riuscita: …</span> | Un file di database è in uso (ad esempio aperto da un altro programma) oppure il server PostgreSQL ha rifiutato. | Chiudere l'altro programma, poi scegliere <span class="ci-ui" data-key="RetryDeletion">Riprova eliminazione</span>. |
 
 ## Connessioni {#connections}
 
@@ -200,29 +200,29 @@ API HTTP: `GET /api/v1/admin/storage/orphans`, `POST /api/v1/admin/storage/orpha
   ]}
 />
 
-<span class="ci-ui">Pool di connessioni di questo processo, connessioni in uso e limiti del server. Password e stringhe di connessione non vengono mai mostrate.</span> <span class="ci-ui">Aggiorna</span> ne ripete la lettura.
+<span class="ci-ui" data-key="DbConnUsageHint">Pool di connessioni di questo processo, connessioni in uso e limiti del server. Password e stringhe di connessione non vengono mai mostrate.</span> <span class="ci-ui" data-key="Refresh">Aggiorna</span> ne ripete la lettura.
 
-1. <span class="ci-ui">Database di gestione SQLite</span>: <span class="ci-ui">File</span>, <span class="ci-ui">Dimensione</span>,
-   <span class="ci-ui">Timeout di blocco</span>, <span class="ci-ui">Timeout dei comandi</span> e <span class="ci-ui">Database di progetto SQLite</span>
-   (numero e cartella). <span class="ci-ui">SQLite non ha un limite di connessioni del server. In modalità WAL le ricerche continuano a leggere mentre l'indicizzazione scrive; un database bloccato viene ritentato finché i timeout non scadono.</span>
-2. <span class="ci-ui">Modalità journal</span>: il valore previsto è `WAL` (verde); qualsiasi altro valore viene mostrato in ambra.
-3. <span class="ci-ui">Nessun server PostgreSQL in uso: il database di gestione e i database di progetto sono file SQLite.</span>
+1. <span class="ci-ui" data-key="DbConnSqliteTitle">Database di gestione SQLite</span>: <span class="ci-ui" data-key="AiFile">File</span>, <span class="ci-ui" data-key="ObsSet_database_size">Dimensione</span>,
+   <span class="ci-ui" data-key="DbConnBusyTimeout">Timeout di blocco</span>, <span class="ci-ui" data-key="DbConnCommandTimeout">Timeout dei comandi</span> e <span class="ci-ui" data-key="DbConnSqliteProjects">Database di progetto SQLite</span>
+   (numero e cartella). <span class="ci-ui" data-key="DbConnSqliteHint">SQLite non ha un limite di connessioni del server. In modalità WAL le ricerche continuano a leggere mentre l'indicizzazione scrive; un database bloccato viene ritentato finché i timeout non scadono.</span>
+2. <span class="ci-ui" data-key="DbConnJournalMode">Modalità journal</span>: il valore previsto è `WAL` (verde); qualsiasi altro valore viene mostrato in ambra.
+3. <span class="ci-ui" data-key="DbConnNoPostgres">Nessun server PostgreSQL in uso: il database di gestione e i database di progetto sono file SQLite.</span>
 
 Quando PostgreSQL è in uso, ogni server ha un blocco <span class="ci-ui">Server PostgreSQL …</span> con la relativa versione:
 
 | Parte | Contenuto |
 |---|---|
-| <span class="ci-ui">Processi ContextIndex</span> | <span class="ci-ui">Host web, comandi CLI e server MCP stdio connessi contemporaneamente. Ogni processo ha i propri pool; le sue attività in background li condividono.</span> Inserisci quanti processi vengono eseguiti contemporaneamente (1–1000); il calcolo delle connessioni riportato sotto usa questo valore. |
-| Riquadri | <span class="ci-ui">Connessioni massime</span> (`max_connections`), <span class="ci-ui">Connessioni riservate</span>, <span class="ci-ui">Connessioni disponibili</span>, <span class="ci-ui">In uso sul server</span> (<span class="ci-ui">di cui … di ContextIndex</span>) e <span class="ci-ui">Caso peggiore per processo</span>. |
-| <span class="ci-ui">Pool di connessioni</span> | Per ogni pool (<span class="ci-ui">Database di gestione</span>, <span class="ci-ui">Tabelle di conoscenza condivise</span>, <span class="ci-ui">Database di progetto</span>, <span class="ci-ui">Proprietario dello schema (solo DDL)</span>): pool, dimensione, timeout, durata di inattività, multiplexing, nome dell'applicazione, connessioni in uso / inattive e caso peggiore. |
-| <span class="ci-ui">Sessioni del server</span> | <span class="ci-ui">Sessioni dei database di ContextIndex per applicazione e stato, da tutti i processi (pg_stat_activity).</span> Senza il permesso necessario: <span class="ci-ui">Questo ruolo non vede lo stato delle sessioni di altri ruoli. Concedigli pg_read_all_stats per vederlo.</span> |
+| <span class="ci-ui" data-key="DbConnProcesses">Processi ContextIndex</span> | <span class="ci-ui" data-key="DbConnProcessesHint">Host web, comandi CLI e server MCP stdio connessi contemporaneamente. Ogni processo ha i propri pool; le sue attività in background li condividono.</span> Inserisci quanti processi vengono eseguiti contemporaneamente (1–1000); il calcolo delle connessioni riportato sotto usa questo valore. |
+| Riquadri | <span class="ci-ui" data-key="DbConnMaxConnections">Connessioni massime</span> (`max_connections`), <span class="ci-ui" data-key="DbConnReserved">Connessioni riservate</span>, <span class="ci-ui" data-key="DbConnAvailable">Connessioni disponibili</span>, <span class="ci-ui" data-key="DbConnServerNow">In uso sul server</span> (<span class="ci-ui">di cui … di ContextIndex</span>) e <span class="ci-ui" data-key="DbConnWorstCase">Caso peggiore per processo</span>. |
+| <span class="ci-ui" data-key="DbConnPools">Pool di connessioni</span> | Per ogni pool (<span class="ci-ui" data-key="DbPoolManagement">Database di gestione</span>, <span class="ci-ui" data-key="DbPoolShared">Tabelle di conoscenza condivise</span>, <span class="ci-ui" data-key="DbPoolProjects">Database di progetto</span>, <span class="ci-ui" data-key="DbPoolSchemaOwner">Proprietario dello schema (solo DDL)</span>): pool, dimensione, timeout, durata di inattività, multiplexing, nome dell'applicazione, connessioni in uso / inattive e caso peggiore. |
+| <span class="ci-ui" data-key="DbConnActivity">Sessioni del server</span> | <span class="ci-ui" data-key="DbConnActivityHint">Sessioni dei database di ContextIndex per applicazione e stato, da tutti i processi (pg_stat_activity).</span> Senza il permesso necessario: <span class="ci-ui" data-key="DbConnStatesHidden">Questo ruolo non vede lo stato delle sessioni di altri ruoli. Concedigli pg_read_all_stats per vederlo.</span> |
 
 | Messaggio | Soluzione |
 |---|---|
 | <span class="ci-ui">Caso peggiore … connessioni per … processi; il server ne accetta ….</span> | Nessuna azione necessaria. |
-| <span class="ci-ui">Il server può esaurire le connessioni</span> — <span class="ci-ui">Nel caso peggiore … processi richiedono … connessioni, ma il server ne accetta solo … (max_connections meno le connessioni riservate). Le nuove connessioni falliscono allora con «too many clients».</span> | <span class="ci-ui">Riduci Maximum Pool Size nella stringa di connessione del database di gestione (ad esempio Maximum Pool Size=20).</span> / <span class="ci-ui">Riduci ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (ora …) o ContextIndex:Storage:PostgresMaxOpenDatabases (ora …).</span> / <span class="ci-ui">Aumenta max_connections sul server (ora …) o metti davanti un pooler di connessioni come PgBouncer.</span> / <span class="ci-ui">Esegui meno processi ContextIndex contemporaneamente su questo server.</span> |
+| <span class="ci-ui" data-key="DbConnBudgetExceeded">Il server può esaurire le connessioni</span> — <span class="ci-ui">Nel caso peggiore … processi richiedono … connessioni, ma il server ne accetta solo … (max_connections meno le connessioni riservate). Le nuove connessioni falliscono allora con «too many clients».</span> | <span class="ci-ui" data-key="DbConnFixManagementPool">Riduci Maximum Pool Size nella stringa di connessione del database di gestione (ad esempio Maximum Pool Size=20).</span> / <span class="ci-ui">Riduci ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (ora …) o ContextIndex:Storage:PostgresMaxOpenDatabases (ora …).</span> / <span class="ci-ui">Aumenta max_connections sul server (ora …) o metti davanti un pooler di connessioni come PgBouncer.</span> / <span class="ci-ui" data-key="DbConnFixProcesses">Esegui meno processi ContextIndex contemporaneamente su questo server.</span> |
 | <span class="ci-ui">… delle … connessioni disponibili del server sono in uso adesso.</span> | L'80 % o più delle connessioni è in uso: controlla gli altri client del server. |
-| <span class="ci-ui">Non è stato possibile leggere le statistiche di connessione del server. I dettagli sono nel log del server.</span> | Controlla il log del server. |
+| <span class="ci-ui" data-key="DbConnServerUnavailable">Non è stato possibile leggere le statistiche di connessione del server. I dettagli sono nel log del server.</span> | Controlla il log del server. |
 
 Con i valori predefiniti, un processo usa al massimo 14 database di progetto × (5 connessioni nel pool + 1) = 84 connessioni per i database di progetto
 (`ContextIndex:Storage:PostgresMaxOpenDatabases` = 14, `PostgresMaxPoolSizePerDatabase` = 5), rimanendo, insieme al database di gestione,
@@ -232,16 +232,16 @@ al di sotto del valore predefinito di PostgreSQL di 100 per `max_connections`.
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">Inserire un nome host o un indirizzo IP.</span> | Host vuoto o non valido. | |
-| <span class="ci-msg">Inserire un nome di ruolo PostgreSQL valido.</span> | Nome utente non valido. | Al massimo 63 caratteri. |
-| <span class="ci-msg">È richiesta una password.</span> | Una nuova connessione senza password. | |
-| <span class="ci-msg">Il ruolo di runtime deve essere diverso dal ruolo di provisioning (oppure essere lasciato vuoto).</span> | I due utenti coincidono. | Lascia vuoto l'utente di runtime o usa un altro ruolo. |
-| <span class="ci-msg">Selezionare un file di certificato dalla cartella dei certificati della directory dei dati.</span> | Il file del certificato radice non esiste. | Inserisci il file in `<data>/certificates` e ricarica. |
-| <span class="ci-msg">Il timeout di connessione deve essere compreso tra 1 e 300 secondi.</span> | | |
-| <span class="ci-msg">Inserire un nome di database valido.</span> | Database di manutenzione non valido. | |
+| <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Inserire un nome host o un indirizzo IP.</span> | Host vuoto o non valido. | |
+| <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Inserire un nome di ruolo PostgreSQL valido.</span> | Nome utente non valido. | Al massimo 63 caratteri. |
+| <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">È richiesta una password.</span> | Una nuova connessione senza password. | |
+| <span class="ci-msg" data-key="Svc_ConnectorRuntimeRoleSame">Il ruolo di runtime deve essere diverso dal ruolo di provisioning (oppure essere lasciato vuoto).</span> | I due utenti coincidono. | Lascia vuoto l'utente di runtime o usa un altro ruolo. |
+| <span class="ci-msg" data-key="Svc_ConnectorCertificateMissing">Selezionare un file di certificato dalla cartella dei certificati della directory dei dati.</span> | Il file del certificato radice non esiste. | Inserisci il file in `<data>/certificates` e ricarica. |
+| <span class="ci-msg" data-key="Svc_ConnectorConnectTimeoutRange">Il timeout di connessione deve essere compreso tra 1 e 300 secondi.</span> | | |
+| <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Inserire un nome di database valido.</span> | Database di manutenzione non valido. | |
 | <span class="ci-msg">Esiste già un profilo di connessione …. Modificarlo o sostituirlo; non è consentito un secondo profilo.</span> | Due amministratori ne hanno creato uno contemporaneamente. | Ricarica la pagina. |
-| <span class="ci-msg">Il profilo di connessione è stato modificato da un altro utente. Ricaricarlo e applicare di nuovo le modifiche.</span> | Una modifica simultanea. | Ricarica. |
-| <span class="ci-msg">Per gestire le connessioni ai database è richiesto il permesso di amministratore.</span> | L'utente non è un amministratore. | |
+| <span class="ci-msg" data-key="Svc_ConnectorChangedConcurrently">Il profilo di connessione è stato modificato da un altro utente. Ricaricarlo e applicare di nuovo le modifiche.</span> | Una modifica simultanea. | Ricarica. |
+| <span class="ci-msg" data-key="Svc_ConnectorAdministratorRequired">Per gestire le connessioni ai database è richiesto il permesso di amministratore.</span> | L'utente non è un amministratore. | |
 
 ## Casi d'uso {#use-cases}
 

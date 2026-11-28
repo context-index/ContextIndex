@@ -10,17 +10,17 @@ página explica cómo averiguar por qué una ejecución no ha hecho lo que esper
 
 | Lugar | Qué muestra |
 |---|---|
-| **Supervisión → Trabajos de indexación** | <span class="ci-ui">Indexando ahora</span> (progreso en tiempo real: archivos, embeddings, errores), <span class="ci-ui">Estado del proyecto</span>, <span class="ci-ui">Cola e historial de ejecuciones</span> (<span class="ci-ui">Haga clic en una ejecución para mostrar su diagnóstico.</span>) y <span class="ci-ui">Diagnóstico de indexación</span>. |
-| La página del proyecto | <span class="ci-ui">Ejecuciones recientes</span>, <span class="ci-ui">Indexar ahora</span>, <span class="ci-ui">Reconstrucción completa</span>, advertencias sobre las carpetas. |
-| El Resumen | Elementos que requieren atención, como <span class="ci-ui">La última ejecución de indexación falló · …</span>, <span class="ci-ui">… archivos con errores · …</span>, <span class="ci-ui">… aún no se ha indexado</span>, <span class="ci-ui">… fragmentos están esperando embeddings</span>, con <span class="ci-ui">Abrir trabajo y reintentar</span>. |
+| **Supervisión → Trabajos de indexación** | <span class="ci-ui" data-key="IndexingNow">Indexando ahora</span> (progreso en tiempo real: archivos, embeddings, errores), <span class="ci-ui" data-key="ProjectStatus">Estado del proyecto</span>, <span class="ci-ui" data-key="RunHistory">Cola e historial de ejecuciones</span> (<span class="ci-ui" data-key="RunHistoryHint">Haga clic en una ejecución para mostrar su diagnóstico.</span>) y <span class="ci-ui" data-key="DiagnosticsTitle">Diagnóstico de indexación</span>. |
+| La página del proyecto | <span class="ci-ui" data-key="RecentRuns">Ejecuciones recientes</span>, <span class="ci-ui" data-key="IndexNow">Indexar ahora</span>, <span class="ci-ui" data-key="FullRebuild">Reconstrucción completa</span>, advertencias sobre las carpetas. |
+| El Resumen | Elementos que requieren atención, como <span class="ci-ui">La última ejecución de indexación falló · …</span>, <span class="ci-ui">… archivos con errores · …</span>, <span class="ci-ui">… aún no se ha indexado</span>, <span class="ci-ui">… fragmentos están esperando embeddings</span>, con <span class="ci-ui" data-key="OpenJobAndRetry">Abrir trabajo y reintentar</span>. |
 | Notificaciones | <span class="ci-ui">Error en la indexación de …</span>, <span class="ci-ui">Han fallado … archivos de …</span>, <span class="ci-ui">El índice de … está desactualizado</span>, <span class="ci-ui">Modelo de embeddings '…' no disponible</span>. |
 | El registro del servidor | Problemas de supervisión de archivos, disponibilidad de Git y todo lo demás que no esté vinculado a una ejecución concreta. |
 
 :::tip[Los diagnósticos de información están ocultos de forma predeterminada]
 
-La lista de diagnósticos comienza con <span class="ci-ui">Gravedad mínima</span> = advertencia. Los archivos omitidos (binarios, generados) son diagnósticos de *información*:
+La lista de diagnósticos comienza con <span class="ci-ui" data-key="MinimumSeverity">Gravedad mínima</span> = advertencia. Los archivos omitidos (binarios, generados) son diagnósticos de *información*:
 seleccione una ejecución en el historial (la lista pasa entonces a mostrar los de información) o establezca la gravedad mínima en
-<span class="ci-ui">Información</span>.
+<span class="ci-ui" data-key="SeverityInfo">Información</span>.
 
 :::
 
@@ -28,13 +28,13 @@ seleccione una ejecución en el historial (la lista pasa entonces a mostrar los 
 
 | Estado | Significado | Qué hacer |
 |---|---|---|
-| <span class="ci-ui">En cola</span> | En espera: hay otra ejecución del mismo proyecto, demasiadas ejecuciones simultáneas u otro proceso está indexando el proyecto. | Espere. Consulte [Permanece en cola](#stays-queued). |
-| <span class="ci-ui">En ejecución</span> | En curso; la fase indica en qué punto: <span class="ci-ui">Examinando</span>, <span class="ci-ui">Indexando archivos</span>, <span class="ci-ui">Analizando código</span>, <span class="ci-ui">Vinculando</span>, <span class="ci-ui">Generando embeddings</span>. | – |
-| <span class="ci-ui">Correcto</span> | Se ha leído todo; puede haber advertencias. | – |
-| <span class="ci-ui">Completado con errores</span> | Se pueden realizar búsquedas en el proyecto, pero al menos un archivo o una carpeta ha fallado. Una carpeta rechazada por la directiva de origen o que no existe en el disco también da lugar a este estado, a menudo con *0 failed*. | Abra el diagnóstico de la ejecución; en la siguiente ejecución se vuelve a intentar procesar los archivos fallidos. |
-| <span class="ci-ui">Error</span> | La ejecución se ha detenido con un error (se muestra como error de la ejecución y como diagnóstico de la etapa *run*). | Lea el error; corríjalo; <span class="ci-ui">Indexar ahora</span>. |
-| <span class="ci-ui">Cancelado</span> | Cancelada por un usuario (*Cancelled.* o *Cancelled before start.* si estaba en cola) o porque se ha eliminado el proyecto. | – |
-| <span class="ci-ui">Interrumpido</span> | ContextIndex se ha detenido durante la ejecución (*Interrupted by an application restart.*). | Nada: la siguiente ejecución continúa de forma incremental; con <span class="ci-ui">Indexar al iniciar</span> se inicia automáticamente. |
+| <span class="ci-ui" data-key="JobQueued">En cola</span> | En espera: hay otra ejecución del mismo proyecto, demasiadas ejecuciones simultáneas u otro proceso está indexando el proyecto. | Espere. Consulte [Permanece en cola](#stays-queued). |
+| <span class="ci-ui" data-key="JobRunning">En ejecución</span> | En curso; la fase indica en qué punto: <span class="ci-ui" data-key="Phase_scanning">Examinando</span>, <span class="ci-ui" data-key="Phase_indexing">Indexando archivos</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Analizando código</span>, <span class="ci-ui" data-key="Phase_linking">Vinculando</span>, <span class="ci-ui" data-key="Phase_embedding">Generando embeddings</span>. | – |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span> | Se ha leído todo; puede haber advertencias. | – |
+| <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span> | Se pueden realizar búsquedas en el proyecto, pero al menos un archivo o una carpeta ha fallado. Una carpeta rechazada por la directiva de origen o que no existe en el disco también da lugar a este estado, a menudo con *0 failed*. | Abra el diagnóstico de la ejecución; en la siguiente ejecución se vuelve a intentar procesar los archivos fallidos. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Error</span> | La ejecución se ha detenido con un error (se muestra como error de la ejecución y como diagnóstico de la etapa *run*). | Lea el error; corríjalo; <span class="ci-ui" data-key="IndexNow">Indexar ahora</span>. |
+| <span class="ci-ui" data-key="JobCancelled">Cancelado</span> | Cancelada por un usuario (*Cancelled.* o *Cancelled before start.* si estaba en cola) o porque se ha eliminado el proyecto. | – |
+| <span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span> | ContextIndex se ha detenido durante la ejecución (*Interrupted by an application restart.*). | Nada: la siguiente ejecución continúa de forma incremental; con <span class="ci-ui" data-key="IndexOnStartup">Indexar al iniciar</span> se inicia automáticamente. |
 
 El resumen de una ejecución indica, por ejemplo, `12 added, 3 changed, 0 renamed, 1 deleted, 5402 unchanged, 0 failed; 17 unresolved
 relations; 340 chunks embedded` (con `, … pending` cuando aún faltan embeddings).
@@ -64,7 +64,7 @@ la ejecución informa de un error:
 Las raíces se leen al iniciar: reinicie después de cambiarlas. **Administración → Diagnóstico → Directiva de carpetas de origen** enumera todas las
 carpetas registradas que incumplen la directiva (<span class="ci-ui">… carpetas registradas infringen la directiva de orígenes y no se
 indexan</span>) junto con la entrada de configuración que permitiría indexarlas. Las ubicaciones que ninguna configuración puede permitir muestran
-<span class="ci-ui">La configuración no puede permitir esta ubicación: cambie la ruta de la carpeta o quite la carpeta.</span>
+<span class="ci-ui" data-key="SourcePolicyNotFixable">La configuración no puede permitir esta ubicación: cambie la ruta de la carpeta o quite la carpeta.</span>
 
 ### La carpeta no existe o no se puede leer {#the-folder-is-missing-or-unreadable}
 
@@ -74,11 +74,11 @@ indexan</span>) junto con la entrada de configuración que permitiría indexarla
 | `Scanning '<name>' failed after <n> attempt(s): <message>` | No se ha podido enumerar el contenido de la carpeta tras los reintentos (3 de forma predeterminada). | Lea el mensaje interno (a continuación). |
 | `Cannot read directory '<path>': Access to the path '…' is denied.` (advertencia) | No hay permiso de lectura para una subcarpeta. | Conceda acceso de lectura a la cuenta que ejecuta ContextIndex. Mientras el examen esté incompleto, los archivos que falten **no** se quitan del índice: `The scan was incomplete; <n> missing file(s) were kept in the index for safety.` |
 | `Could not read file: …` (error, con el número de intentos) | No se ha podido leer un archivo, por ejemplo, porque otro programa lo ha bloqueado o no hay permiso. Su versión anterior sigue disponible para búsquedas. | Corrija el permiso; la siguiente ejecución volverá a intentarlo. |
-| `The project has no enabled source folders.` | Todas las carpetas están deshabilitadas o no existe ninguna. | Añada o habilite una carpeta (<span class="ci-ui">Añada al menos una carpeta de origen para indexar este proyecto.</span>). |
+| `The project has no enabled source folders.` | Todas las carpetas están deshabilitadas o no existe ninguna. | Añada o habilite una carpeta (<span class="ci-ui" data-key="NoFoldersHint">Añada al menos una carpeta de origen para indexar este proyecto.</span>). |
 
-Al guardar una carpeta, se comprueba la ruta: <span class="ci-msg">La carpeta no existe o el servidor no puede acceder a ella.</span>
+Al guardar una carpeta, se comprueba la ruta: <span class="ci-msg" data-key="SourcePathDoesNotExist">La carpeta no existe o el servidor no puede acceder a ella.</span>
 Recuerde que la ruta está **en el servidor** (en Docker: la ruta dentro del contenedor, `/sources/...`). ContextIndex no examina la carpeta
-antes de que la guarde: <span class="ci-ui">ContextIndex no examina las carpetas antes de guardar: el número de archivos, los archivos omitidos y los errores se
+antes de que la guarde: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex no examina las carpetas antes de guardar: el número de archivos, los archivos omitidos y los errores se
 notifican en la primera ejecución de indexación.</span>
 
 ### Git {#git}
@@ -88,11 +88,11 @@ notifican en la primera ejecución de indexación.</span>
 | `Git is not installed or not on PATH.`, o en el registro `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Falta Git. Las carpetas del árbol de trabajo se leen como carpetas normales; las carpetas con una referencia de Git o una réplica remota no se pueden leer. | Instale Git y añádalo al `PATH` de la cuenta que ejecuta ContextIndex (también para servicios y agentes de inicio). |
 | No aparecen la rama, el commit ni los indicadores de cambios sin confirmar de un repositorio | Git rechaza el repositorio porque pertenece a otro usuario (*dubious ownership*); la carpeta se lee como archivos normales. | Ejecute ContextIndex como propietario o, para los repositorios de confianza, establezca `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
 | `Git ref '<ref>' was not found: …` | La rama, la etiqueta o el commit no existe (o Git ha rechazado el repositorio; consulte más arriba). | Corrija la referencia; obténgala en el repositorio. |
-| `'<path>' is no longer a Git working tree.` | La carpeta `.git` se ha quitado o movido. | Corrija el repositorio o establezca el modo Git en <span class="ci-ui">Solo sistema de archivos</span>. |
+| `'<path>' is no longer a Git working tree.` | La carpeta `.git` se ha quitado o movido. | Corrija el repositorio o establezca el modo Git en <span class="ci-ui" data-key="GitModeNone">Solo sistema de archivos</span>. |
 | `Cloning the remote mirror failed: …` | URL incorrecta, sin conexión de red o fallo de autenticación. ContextIndex nunca solicita credenciales (no muestra solicitudes interactivas ni utiliza un agente SSH). | Use una URL sin credenciales incorporadas, configure una clave SSH con `ContextIndex:Git:SshCommand` (por ejemplo, `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) y permita el host. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (advertencia) | No se ha podido acceder al repositorio remoto en esta ocasión. | Se indexa el último estado obtenido; corrija la conexión de red o las credenciales. |
 | `git … exceeded <n> s.` | Git ha tardado más de 5 minutos (enumeración) o 30 minutos (clonación u obtención). | Compruebe el repositorio y la conexión de red; los repositorios muy grandes pueden requerir una primera clonación manual. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Dos carpetas son worktrees o ramas diferentes del mismo repositorio y la opción <span class="ci-ui">Mezcla de worktrees/ramas de un mismo repositorio en un proyecto</span> lo bloquea (de forma predeterminada en modo central). | Coloque cada worktree en su propio proyecto, indexe la otra rama como una instantánea (modo Git <span class="ci-ui">Rama / etiqueta / commit</span>) o deshabilite una carpeta. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Dos carpetas son worktrees o ramas diferentes del mismo repositorio y la opción <span class="ci-ui" data-key="WorktreeMixingPolicy">Mezcla de worktrees/ramas de un mismo repositorio en un proyecto</span> lo bloquea (de forma predeterminada en modo central). | Coloque cada worktree en su propio proyecto, indexe la otra rama como una instantánea (modo Git <span class="ci-ui" data-key="GitModeRef">Rama / etiqueta / commit</span>) o deshabilite una carpeta. |
 
 ## Archivos que faltan en el índice {#files-that-are-missing-from-the-index}
 
@@ -100,14 +100,14 @@ La mayoría de las exclusiones son intencionadas y no generan mensajes. Comprué
 
 | Motivo | Detalles | Qué cambiar |
 |---|---|---|
-| La extensión no está incluida | Carpetas de documentación: `.md .markdown .txt .html .htm .mmd .mermaid .svg` y `.sql`. Carpetas de código: las extensiones de código y configuración de los lenguajes compatibles, además de `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` y `.adoc` no se incluyen de forma predeterminada. La lista <span class="ci-ui">Extensiones incluidas</span> de una carpeta sustituye por completo los valores predeterminados. | Administración → Configuración: <span class="ci-ui">Extensiones de archivos de documentación</span>, <span class="ci-ui">Extensiones de archivos de código</span>; o la lista de la carpeta; o el tipo de carpeta <span class="ci-ui">Mixto</span>. |
-| Coincide un patrón de exclusión | Los <span class="ci-ui">Patrones de exclusión globales</span> excluyen `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` y más, además de archivos generados y de bloqueo (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Quite el patrón en Configuración o compruebe los <span class="ci-ui">Patrones de exclusión</span> de la carpeta. |
-| `.gitignore` | Con <span class="ci-ui">Respetar .gitignore</span> (activado de forma predeterminada), los archivos ignorados por Git no se indexan. Los archivos bajo seguimiento se indexan aunque coincidan con `.gitignore`. | Desactive esta opción para la carpeta si necesita los archivos ignorados. |
-| Demasiado grande | Los archivos que superan el <span class="ci-ui">Tamaño máximo de archivo (KB)</span> vigente (el de la carpeta; si no, el del proyecto; si no, el predeterminado del servidor de 256 MB; como máximo 4 GB) se omiten y se notifican: un diagnóstico de advertencia *Skipped: … is larger than the maximum file size of …* y una entrada en <span class="ci-ui">Archivos omitidos y limitados</span> en la página de la ejecución y en la pestaña de calidad del proyecto. Un archivo que crezca hasta superar el límite se quita del índice en la siguiente ejecución. | <span class="ci-ui">Subir a …</span> junto a la carpeta (un clic, auditado), o los límites de la página del proyecto y de Configuración. Consulte [Archivos grandes](../user-guide/large-files.md). |
+| La extensión no está incluida | Carpetas de documentación: `.md .markdown .txt .html .htm .mmd .mermaid .svg` y `.sql`. Carpetas de código: las extensiones de código y configuración de los lenguajes compatibles, además de `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` y `.adoc` no se incluyen de forma predeterminada. La lista <span class="ci-ui" data-key="IncludeExtensions">Extensiones incluidas</span> de una carpeta sustituye por completo los valores predeterminados. | Administración → Configuración: <span class="ci-ui" data-key="DocumentationExtensions">Extensiones de archivos de documentación</span>, <span class="ci-ui" data-key="CodeExtensions">Extensiones de archivos de código</span>; o la lista de la carpeta; o el tipo de carpeta <span class="ci-ui" data-key="KindMixed">Mixto</span>. |
+| Coincide un patrón de exclusión | Los <span class="ci-ui" data-key="GlobalExcludePatterns">Patrones de exclusión globales</span> excluyen `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` y más, además de archivos generados y de bloqueo (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Quite el patrón en Configuración o compruebe los <span class="ci-ui" data-key="ExcludePatterns">Patrones de exclusión</span> de la carpeta. |
+| `.gitignore` | Con <span class="ci-ui" data-key="RespectGitIgnore">Respetar .gitignore</span> (activado de forma predeterminada), los archivos ignorados por Git no se indexan. Los archivos bajo seguimiento se indexan aunque coincidan con `.gitignore`. | Desactive esta opción para la carpeta si necesita los archivos ignorados. |
+| Demasiado grande | Los archivos que superan el <span class="ci-ui" data-key="MaxFileSizeKb">Tamaño máximo de archivo (KB)</span> vigente (el de la carpeta; si no, el del proyecto; si no, el predeterminado del servidor de 256 MB; como máximo 4 GB) se omiten y se notifican: un diagnóstico de advertencia *Skipped: … is larger than the maximum file size of …* y una entrada en <span class="ci-ui" data-key="FileLimitsTitle">Archivos omitidos y limitados</span> en la página de la ejecución y en la pestaña de calidad del proyecto. Un archivo que crezca hasta superar el límite se quita del índice en la siguiente ejecución. | <span class="ci-ui">Subir a …</span> junto a la carpeta (un clic, auditado), o los límites de la página del proyecto y de Configuración. Consulte [Archivos grandes](../user-guide/large-files.md). |
 | Un archivo con secretos | **Nunca** se indexan `.env` y `.env.*` (excepto plantillas como `.env.example`), claves y certificados (`.pem`, `.key`, `.pfx`, `.p12`, …), archivos de credenciales (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), cualquier archivo bajo `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/` y archivos de configuración con *secret* en el nombre. | No es configurable, por diseño. |
-| Binario o generado | *Skipped binary file.* (un byte NUL o muchos caracteres de control al principio) y *Skipped generated file.* (marcadores como `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) son diagnósticos de información y se listan con su motivo en <span class="ci-ui">Archivos omitidos y limitados</span>. El tipo se detecta por el contenido, nunca por el tamaño. | No es configurable. |
+| Binario o generado | *Skipped binary file.* (un byte NUL o muchos caracteres de control al principio) y *Skipped generated file.* (marcadores como `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) son diagnósticos de información y se listan con su motivo en <span class="ci-ui" data-key="FileLimitsTitle">Archivos omitidos y limitados</span>. El tipo se detecta por el contenido, nunca por el tamaño. | No es configurable. |
 | Un enlace simbólico | No se siguen los enlaces ni los puntos de reanálisis dentro de una carpeta. Se omiten los submódulos de Git. | Registre el destino del enlace o el submódulo como una carpeta independiente. |
-| Todavía no se ha indexado | La programación es <span class="ci-ui">Manual</span> o aún no ha transcurrido el siguiente intervalo. | <span class="ci-ui">Indexar ahora</span>. |
+| Todavía no se ha indexado | La programación es <span class="ci-ui" data-key="IndexingModeManual">Manual</span> o aún no ha transcurrido el siguiente intervalo. | <span class="ci-ui" data-key="IndexNow">Indexar ahora</span>. |
 
 Los archivos de texto que no son UTF-8 válido se leen como Windows-1252 y se listan con el motivo *Codificación*. Si hay demasiados patrones o alguno no es válido, se informa mediante
 `Invalid pattern '<pattern>': <reason>`.
@@ -125,7 +125,7 @@ Los embeddings se calculan después de indexar los archivos. Los problemas en es
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | Un servidor externo de embeddings (Ollama o compatible con OpenAI) no está disponible. | Inícielo o cambie el perfil. |
 | <span class="ci-ui">Modelo de embeddings '…' no disponible</span>: *La búsqueda semántica recurre a la búsqueda por palabras clave y no se generan embeddings para los fragmentos nuevos.* | Lo mismo, como notificación. | Igual que arriba. |
 
-Al cambiar el modelo o el perfil de un proyecto, se vuelven a generar los embeddings de todo el proyecto en su siguiente ejecución (<span class="ci-ui">Cambiar el modelo vuelve a generar los embeddings del proyecto
+Al cambiar el modelo o el perfil de un proyecto, se vuelven a generar los embeddings de todo el proyecto en su siguiente ejecución (<span class="ci-ui" data-key="EmbeddingProfileHint">Cambiar el modelo vuelve a generar los embeddings del proyecto
 en la siguiente ejecución de indexación.</span>); nunca se mezclan vectores de modelos diferentes.
 
 ## Permanece en cola {#stays-queued}
@@ -143,15 +143,15 @@ deja un bloqueo obsoleto.
 
 No hay un límite de tiempo para una ejecución completa, pero sus partes sí tienen límites: un analizador se detiene tras 60 s por archivo
 (`Analyzer '<id>' timed out after 60 s.`) y se pausa durante el resto de la ejecución tras 25 fallos consecutivos
-(`Analyzer '<id>' is disabled for this run after repeated failures.`, se muestra como <span class="ci-ui">En pausa (errores repetidos)</span>);
+(`Analyzer '<id>' is disabled for this run after repeated failures.`, se muestra como <span class="ci-ui" data-key="CircuitOpen">En pausa (errores repetidos)</span>);
 los comandos de Git se detienen tras 5 o 30 minutos.
 
 - **La primera ejecución de un repositorio grande** tarda varios minutos (medición: unos 3 minutos para 5500 archivos sin embeddings), más el tiempo de
   los embeddings. Las ejecuciones posteriores solo leen los cambios.
-- **El límite de CPU**: la indexación utiliza como máximo el <span class="ci-ui">Límite de CPU para la indexación</span> (de forma predeterminada, el 50 % de los hilos del procesador,
+- **El límite de CPU**: la indexación utiliza como máximo el <span class="ci-ui" data-key="IndexingMaxCpuPercent">Límite de CPU para la indexación</span> (de forma predeterminada, el 50 % de los hilos del procesador,
   Administración → Configuración). Auméntelo para acelerar la indexación en un equipo en el que no trabaje.
 - **Soluciones de C# grandes**: si el código C# es muy grande, solo se analiza su sintaxis (`C# corpus too large for semantic analysis …`), lo que es más rápido.
-- **Cancele** una ejecución con <span class="ci-ui">Cancelar ejecución</span> en el historial de ejecuciones; se detiene al llegar al siguiente archivo.
+- **Cancele** una ejecución con <span class="ci-ui" data-key="CancelRun">Cancelar ejecución</span> en el historial de ejecuciones; se detiene al llegar al siguiente archivo.
 
 ## Bases de datos {#databases}
 
@@ -191,7 +191,7 @@ sigue en curso, la marca como Interrumpido.
 Si una carpeta de un proyecto en modo de supervisión no se puede supervisar o su supervisor se detiene con un error, el problema ya no pasa inadvertido (las versiones
 anteriores solo lo escribían en el registro y los cambios dejaban de indexarse sin aviso):
 
-- La **página del proyecto** muestra la advertencia <span class="ci-ui">Los cambios no se supervisan.</span> con el motivo, por ejemplo,
+- La **página del proyecto** muestra la advertencia <span class="ci-ui" data-key="WatchProblemTitle">Los cambios no se supervisan.</span> con el motivo, por ejemplo,
   <span class="ci-msg">La carpeta '…' no se puede supervisar: se ha alcanzado el límite de supervisiones de archivos del sistema operativo (Linux: aumente
   fs.inotify.max_user_watches y fs.inotify.max_user_instances). Hasta que se supervise, los cambios se indexan con ejecuciones manuales.</span>, o
   <span class="ci-msg">La carpeta '…' no se puede supervisar: …</span> y <span class="ci-msg">Se detuvo la supervisión de cambios
@@ -201,7 +201,7 @@ anteriores solo lo escribían en el registro y los cambios dejaban de indexarse 
   funcionar.</span> Se resuelve automáticamente cuando la carpeta vuelve a supervisarse.
 - Un supervisor que se haya detenido se vuelve a configurar en el siguiente ciclo del programador, por lo que los problemas transitorios se resuelven por sí solos.
 
-Hasta entonces, inicie las ejecuciones manualmente (<span class="ci-ui">Indexar ahora</span>) o cambie el proyecto al modo *Intervalo*. En **Linux**, la
+Hasta entonces, inicie las ejecuciones manualmente (<span class="ci-ui" data-key="IndexNow">Indexar ahora</span>) o cambie el proyecto al modo *Intervalo*. En **Linux**, la
 causa habitual en repositorios grandes es el límite de inotify del núcleo: cada carpeta supervisada necesita una vigilancia y cada proceso que supervisa, una
 instancia. Compruebe y aumente los límites (como root):
 

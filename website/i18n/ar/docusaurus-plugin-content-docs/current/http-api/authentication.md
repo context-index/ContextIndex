@@ -81,7 +81,7 @@ X-Requested-With: ContextIndex
 
 ## مفاتيح API {#api-keys}
 
-مفاتيح API مخصّصة للبرامج النصية، ومهام CI، وعملاء MCP الذين يقتصر عملهم على القراءة. أنشئها وأبطلها ضمن <span class="ci-ui">الوصول عبر API</span> في
+مفاتيح API مخصّصة للبرامج النصية، ومهام CI، وعملاء MCP الذين يقتصر عملهم على القراءة. أنشئها وأبطلها ضمن <span class="ci-ui" data-key="NavApiAccess">الوصول عبر API</span> في
 واجهة الويب (انظر [الوصول عبر API](../user-guide/api-access.mdx))، أو باستخدام API نفسها.
 
 ### التنسيق والتخزين {#key-format}
@@ -145,16 +145,16 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 
 | الرسالة | الحالة | السبب | الحل |
 |---|---|---|---|
-| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (الحقل `name`) | الاسم فارغ أو يزيد على 100 حرف | أعطِ المفتاح اسمًا قصيرًا. |
-| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (الحقل `expiresInDays`) | قيمة `expiresInDays` أقل من 1 أو أكبر من 3650 | استخدم قيمة من 1 إلى 3650، أو احذف الحقل لعدم تحديد انتهاء صلاحية. |
-| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (الحقل `projectIds`) | أحد معرّفات المشاريع في القائمة غير موجود | استخدم معرّفات المشاريع المعروضة ضمن <span class="ci-ui">المشاريع</span>. |
-| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | تتضمن القائمة مشروعًا لا يمكنك قراءته | أزله، أو اطلب من مسؤول منحك إذن القراءة. |
-| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | أُرسل الطلب باستخدام رمز OAuth أو مفتاح API لا يملك النطاق `admin` | أنشئ المفاتيح باستخدام جلسة المتصفح أو مفتاح بالنطاق `admin`. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">يلزم اسم يتكون من 1 إلى 100 حرف.</span> | 400 (الحقل `name`) | الاسم فارغ أو يزيد على 100 حرف | أعطِ المفتاح اسمًا قصيرًا. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">يجب أن تكون مدة الصلاحية بين 1 و3650 يومًا.</span> | 400 (الحقل `expiresInDays`) | قيمة `expiresInDays` أقل من 1 أو أكبر من 3650 | استخدم قيمة من 1 إلى 3650، أو احذف الحقل لعدم تحديد انتهاء صلاحية. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (الحقل `projectIds`) | أحد معرّفات المشاريع في القائمة غير موجود | استخدم معرّفات المشاريع المعروضة ضمن <span class="ci-ui" data-key="DiagRptProjects">المشاريع</span>. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">لا يمكنك قصر نطاق المفاتيح إلا على المشاريع التي يمكنك قراءتها.</span> | 403 | تتضمن القائمة مشروعًا لا يمكنك قراءته | أزله، أو اطلب من مسؤول منحك إذن القراءة. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">لا يُنشئ مفاتيح API إلا المستخدمون الذين سجّلوا الدخول.</span> | 403 | أُرسل الطلب باستخدام رمز OAuth أو مفتاح API لا يملك النطاق `admin` | أنشئ المفاتيح باستخدام جلسة المتصفح أو مفتاح بالنطاق `admin`. |
 | <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (الحقل `scopes`) | نطاق غير `read` و`write` و`admin` | استخدم أحد هذه النطاقات الثلاثة. |
-| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (الحقل `scopes`) | المالك ليس مسؤولًا | استخدم `write`، أو أصدر المفتاح لمسؤول. |
-| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (الحقل `projectIds`) | النطاق `admin` مع قائمة مشاريع | احذف القائمة. |
-| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | طلب مفتاح بالنطاق `admin` نطاقات تفوق ما يملكه | اطلب نطاقات أقل. |
-| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | إنشاء مفتاح لمستخدم آخر من دون دور مسؤول | اطلب ذلك من مسؤول. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">لا يمكن أن يحمل نطاق admin إلا مفاتيح المسؤولين.</span> | 400 (الحقل `scopes`) | المالك ليس مسؤولًا | استخدم `write`، أو أصدر المفتاح لمسؤول. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">لا يمكن قصر المفاتيح ذات نطاق admin على مشاريع بعينها.</span> | 400 (الحقل `projectIds`) | النطاق `admin` مع قائمة مشاريع | احذف القائمة. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">لا يمكن لمفتاح API إنشاء مفتاح بنطاقات أكثر مما يملكه هو نفسه.</span> | 403 | طلب مفتاح بالنطاق `admin` نطاقات تفوق ما يملكه | اطلب نطاقات أقل. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">لا يمكن إلا للمسؤولين إنشاء مفاتيح لمستخدمين آخرين.</span> | 403 | إنشاء مفتاح لمستخدم آخر من دون دور مسؤول | اطلب ذلك من مسؤول. |
 
 ### عرض المفاتيح وإبطالها {#listing-and-revoking}
 
@@ -164,7 +164,7 @@ curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 | `GET /api/v1/account/api-keys?all=true` | للمسؤولين: مفاتيح جميع المستخدمين. |
 | `DELETE /api/v1/account/api-keys/{id}` | يُبطل المفتاح فورًا (`204`). يمكنك إبطال مفاتيحك؛ ويمكن للمسؤولين إبطال أي مفتاح. ويؤدي إبطال مفتاح مُبطَل بالفعل إلى الاستجابة `204` أيضًا. |
 
-رسائل الإبطال: <span class="ci-msg">API key not found.</span> (`404`)، <span class="ci-msg">You cannot revoke this key.</span>
+رسائل الإبطال: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">لم يُعثر على مفتاح API.</span> (`404`)، <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">لا يمكنك إبطال هذا المفتاح.</span>
 (`403`، المفتاح يخص مستخدمًا آخر وأنت لست مسؤولًا).
 
 يُردّ على المفاتيح غير المعروفة، والمنتهية الصلاحية، والمُبطَلة بالحالة `401`، كما في حالة غياب بيانات الاعتماد. تُسجَّل عمليات إنشاء المفاتيح وإبطالها في سجل

@@ -80,7 +80,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 افتح **http://127.0.0.1:5184**. تصل الطلبات إلى الحاوية عبر ربط المنافذ في Docker، لذلك لا تُعدّ محلية أبدًا:
 يطلب إعداد التشغيل الأول رمز الإعداد، كما يحدث في كل إعداد تشغيل أول. انسخه من اللافتة المؤطّرة أو من سطر السجل
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. ويظل صالحًا 30 دقيقة. وللحصول على
-رمز جديد: اختر <span class="ci-ui">طلب رمز جديد</span> في صفحة الإعداد، أو استخدم
+رمز جديد: اختر <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span> في صفحة الإعداد، أو استخدم
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (يتوقف الرمز السابق عن العمل). راجع
 [رمز الإعداد](../getting-started/first-run-setup#the-setup-token).
 
@@ -189,16 +189,16 @@ docker compose $F logs contextindex          # the setup token
 
 | الحقل | القيمة |
 |---|---|
-| <span class="ci-ui">اسم المضيف أو عنوان IP</span> | `postgres` (اسم الخدمة في شبكة Compose) |
-| <span class="ci-ui">المنفذ</span> | `5432` |
-| <span class="ci-ui">مستخدم التهيئة</span> | `contextindex` (دور التطبيق) |
-| <span class="ci-ui">كلمة المرور</span> | `CONTEXTINDEX_DB_PASSWORD` |
-| <span class="ci-ui">مستخدم وقت التشغيل (موصى به)</span> | `contextindex_runtime` إذا أنشأته، وإلا فاتركه فارغًا |
-| <span class="ci-ui">وضع SSL/TLS</span> | <span class="ci-ui">تعطيل (غير مشفّر)</span>: تبقى حركة البيانات داخل شبكة Compose |
-| <span class="ci-ui">قاعدة بيانات الصيانة</span> | `postgres` |
+| <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | `postgres` (اسم الخدمة في شبكة Compose) |
+| <span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> | `5432` |
+| <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span> | `contextindex` (دور التطبيق) |
+| <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="RuntimeUser">مستخدم وقت التشغيل (موصى به)</span> | `contextindex_runtime` إذا أنشأته، وإلا فاتركه فارغًا |
+| <span class="ci-ui" data-key="TlsMode">وضع SSL/TLS</span> | <span class="ci-ui" data-key="TlsDisable">تعطيل (غير مشفّر)</span>: تبقى حركة البيانات داخل شبكة Compose |
+| <span class="ci-ui" data-key="MaintenanceDatabase">قاعدة بيانات الصيانة</span> | `postgres` |
 
-اختر <span class="ci-ui">اختبار الاتصال</span>: ينبغي أن يعرض كل فحص <span class="ci-ui">متحقَّق منه</span> (يعرض TLS
-<span class="ci-ui">غير معروف – لم يُختبر</span> عند تعطيل TLS). ثم اختر PostgreSQL ليكون الخيار الافتراضي للمشاريع الجديدة في
+اختر <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span>: ينبغي أن يعرض كل فحص <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> (يعرض TLS
+<span class="ci-ui" data-key="CheckUnknown">غير معروف – لم يُختبر</span> عند تعطيل TLS). ثم اختر PostgreSQL ليكون الخيار الافتراضي للمشاريع الجديدة في
 الصفحة نفسها. راجع [PostgreSQL مع pgvector](./postgresql) و[فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection).
 
 لا يُنشر منفذ PostgreSQL على المضيف. أدِر الخادم عبر الحاوية:
@@ -267,8 +267,8 @@ docker compose logs contextindex                                          # the 
 | العَرَض | السبب | الحل |
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` أو `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | المتغير غير موجود في `.env`. | أضفه؛ يجب أن يكون الملف بجوار ملفات Compose (أو استخدم `--env-file`). |
-| <span class="ci-msg">رمز الإعداد غير صالح.</span> | استُبدل الرمز بآخر أحدث، أو أُخطئ في كتابته. | انسخ أحدث رمز من السجل، أو أصدر رمزًا: `docker compose $F exec contextindex contextindex setup-token --new`. |
-| <span class="ci-msg">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> | مضى على إصدار الرمز أكثر من 30 دقيقة. | اختر <span class="ci-ui">طلب رمز جديد</span> في صفحة الإعداد وانسخه من السجل. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">رمز الإعداد غير صالح.</span> | استُبدل الرمز بآخر أحدث، أو أُخطئ في كتابته. | انسخ أحدث رمز من السجل، أو أصدر رمزًا: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg" data-key="SetupTokenExpired">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> | مضى على إصدار الرمز أكثر من 30 دقيقة. | اختر <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span> في صفحة الإعداد وانسخه من السجل. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` في سجل `postgres` | كلمتا المرور متطابقتان. | اختر كلمتَي مرور مختلفتين، وأزل وحدة التخزين (`docker volume rm <project>_contextindex-postgres`، فقط إذا كانت جديدة وفارغة)، ثم ابدأ مجددًا. |
 | يظل ContextIndex ينتظر `postgres` إلى ما لا نهاية | فشل برنامج التهيئة النصي، لذلك لا ينجح فحص السلامة أبدًا. | نفّذ `docker compose $F logs postgres`، وصحّح المتغيرات، ثم أزل وحدة التخزين غير المكتملة التي تتركها التهيئة الفاشلة. |
 | يمنع تغيير `CONTEXTINDEX_DB_PASSWORD` اتصال ContextIndex | ضُبطت كلمة مرور الدور مرة واحدة عند التهيئة. | غيّرها في PostgreSQL أيضًا: `ALTER ROLE contextindex PASSWORD '…'` (بصفتك `postgres`)، ثم أعد التشغيل. |

@@ -81,7 +81,7 @@ La referencia de la API en `/api/docs` rellena de antemano el encabezado para la
 
 ## Claves de API {#api-keys}
 
-Las claves de API están destinadas a scripts, trabajos de CI y clientes MCP que solo realizan lecturas. Créelas y revóquelas en <span class="ci-ui">Acceso a la API</span> en
+Las claves de API están destinadas a scripts, trabajos de CI y clientes MCP que solo realizan lecturas. Créelas y revóquelas en <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span> en
 la interfaz web (consulte [Acceso a la API](../user-guide/api-access.mdx)) o mediante la propia API.
 
 ### Formato y almacenamiento {#key-format}
@@ -146,16 +146,16 @@ emite una clave sin navegador ([modo remoto de la CLI](../cli/remote-mode.md)). 
 
 | Mensaje | Estado | Causa | Solución |
 |---|---|---|---|
-| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (campo `name`) | El nombre está vacío o tiene más de 100 caracteres | Asigne un nombre corto a la clave. |
-| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (campo `expiresInDays`) | `expiresInDays` es inferior a 1 o superior a 3650 | Utilice un valor de 1 a 3650 u omítalo para que no caduque. |
-| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un identificador de proyecto de la lista no existe | Utilice los identificadores de proyecto que se muestran en <span class="ci-ui">Proyectos</span>. |
-| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | La lista contiene un proyecto que no puede leer | Quítelo o solicite acceso de lectura a un administrador. |
-| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | La solicitud se ha realizado con un token OAuth o con una clave de API sin el ámbito `admin` | Cree las claves con una sesión del navegador o con una clave `admin`. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Se requiere un nombre de 1 a 100 caracteres.</span> | 400 (campo `name`) | El nombre está vacío o tiene más de 100 caracteres | Asigne un nombre corto a la clave. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">La caducidad debe estar entre 1 y 3650 días.</span> | 400 (campo `expiresInDays`) | `expiresInDays` es inferior a 1 o superior a 3650 | Utilice un valor de 1 a 3650 u omítalo para que no caduque. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un identificador de proyecto de la lista no existe | Utilice los identificadores de proyecto que se muestran en <span class="ci-ui" data-key="DiagRptProjects">Proyectos</span>. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Solo puede limitar las claves a proyectos que puede leer.</span> | 403 | La lista contiene un proyecto que no puede leer | Quítelo o solicite acceso de lectura a un administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">Solo los usuarios que han iniciado sesión pueden crear claves de API.</span> | 403 | La solicitud se ha realizado con un token OAuth o con una clave de API sin el ámbito `admin` | Cree las claves con una sesión del navegador o con una clave `admin`. |
 | <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (campo `scopes`) | Un ámbito distinto de `read`, `write` y `admin` | Utilice esos tres. |
-| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (campo `scopes`) | El propietario no es administrador | Utilice `write` o emita la clave para un administrador. |
-| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (campo `projectIds`) | `admin` junto con una lista de proyectos | Omita la lista. |
-| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | Una clave `admin` ha solicitado más de lo que tiene | Solicite menos ámbitos. |
-| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Se intenta crear una clave para otro usuario sin el rol de administrador | Solicítelo a un administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Solo las claves de administradores pueden tener el ámbito admin.</span> | 400 (campo `scopes`) | El propietario no es administrador | Utilice `write` o emita la clave para un administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">Las claves con el ámbito admin no pueden limitarse a proyectos.</span> | 400 (campo `projectIds`) | `admin` junto con una lista de proyectos | Omita la lista. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Una clave de API no puede crear una clave con más ámbitos de los que tiene ella misma.</span> | 403 | Una clave `admin` ha solicitado más de lo que tiene | Solicite menos ámbitos. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Solo los administradores pueden crear claves para otros usuarios.</span> | 403 | Se intenta crear una clave para otro usuario sin el rol de administrador | Solicítelo a un administrador. |
 
 ### Listar y revocar {#listing-and-revoking}
 
@@ -165,7 +165,7 @@ emite una clave sin navegador ([modo remoto de la CLI](../cli/remote-mode.md)). 
 | `GET /api/v1/account/api-keys?all=true` | Administradores: las claves de todos los usuarios. |
 | `DELETE /api/v1/account/api-keys/{id}` | Revoca la clave inmediatamente (`204`). Los usuarios pueden revocar sus propias claves; los administradores, cualquier clave. Revocar una clave ya revocada también devuelve `204`. |
 
-Mensajes de revocación: <span class="ci-msg">API key not found.</span> (`404`), <span class="ci-msg">You cannot revoke this key.</span>
+Mensajes de revocación: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Clave de API no encontrada.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">No puede revocar esta clave.</span>
 (`403`, la clave pertenece a otro usuario y usted no es administrador).
 
 Las claves desconocidas, caducadas y revocadas reciben una respuesta `401`, igual que cuando falta una credencial. La creación y la revocación de claves se registran en el registro

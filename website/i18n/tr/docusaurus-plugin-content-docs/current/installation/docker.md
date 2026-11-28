@@ -80,7 +80,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 **http://127.0.0.1:5184** adresini açın. İstekler kapsayıcıya Docker'ın port eşlemesi üzerinden ulaştığı için hiçbir zaman yerel sayılmaz:
 ilk çalıştırma kurulumu, her ilk çalıştırma kurulumunda olduğu gibi kurulum token'ını ister. Token'ı çerçeveli başlık alanından veya
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)` günlük satırından kopyalayın. Token 30 dakika geçerlidir;
-yeni bir token için kurulum sayfasında <span class="ci-ui">Yeni token iste</span> seçeneğini kullanın veya
+yeni bir token için kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullanın veya
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` komutunu çalıştırın (önceki token artık çalışmaz).
 [Kurulum token'ı](../getting-started/first-run-setup#the-setup-token) bölümüne bakın.
 
@@ -189,16 +189,16 @@ kaydedene kadar yeni projeler için `/data` içinde SQLite veritabanları oluşt
 
 | Alan | Değer |
 |---|---|
-| <span class="ci-ui">Ana bilgisayar adı veya IP adresi</span> | `postgres` (Compose ağındaki hizmet adı) |
-| <span class="ci-ui">Port</span> | `5432` |
-| <span class="ci-ui">Hazırlık kullanıcısı</span> | `contextindex` (uygulama rolü) |
-| <span class="ci-ui">Parola</span> | `CONTEXTINDEX_DB_PASSWORD` |
-| <span class="ci-ui">Çalışma zamanı kullanıcısı (önerilir)</span> | Oluşturduysanız `contextindex_runtime`, aksi hâlde boş |
-| <span class="ci-ui">SSL/TLS modu</span> | <span class="ci-ui">Devre dışı (şifresiz)</span>: trafik Compose ağı içinde kalır |
-| <span class="ci-ui">Bakım veritabanı</span> | `postgres` |
+| <span class="ci-ui" data-key="HostOrIp">Ana bilgisayar adı veya IP adresi</span> | `postgres` (Compose ağındaki hizmet adı) |
+| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | `5432` |
+| <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span> | `contextindex` (uygulama rolü) |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="RuntimeUser">Çalışma zamanı kullanıcısı (önerilir)</span> | Oluşturduysanız `contextindex_runtime`, aksi hâlde boş |
+| <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> | <span class="ci-ui" data-key="TlsDisable">Devre dışı (şifresiz)</span>: trafik Compose ağı içinde kalır |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Bakım veritabanı</span> | `postgres` |
 
-<span class="ci-ui">Bağlantıyı test et</span> seçeneğini seçin: her kontrolde <span class="ci-ui">Doğrulandı</span> yazmalıdır (TLS devre dışıyken TLS kontrolünde
-<span class="ci-ui">Bilinmiyor – test edilmedi</span> yazar). Ardından aynı sayfada yeni projeler için varsayılan olarak PostgreSQL'i seçin.
+<span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> seçeneğini seçin: her kontrolde <span class="ci-ui" data-key="CheckVerified">Doğrulandı</span> yazmalıdır (TLS devre dışıyken TLS kontrolünde
+<span class="ci-ui" data-key="CheckUnknown">Bilinmiyor – test edilmedi</span> yazar). Ardından aynı sayfada yeni projeler için varsayılan olarak PostgreSQL'i seçin.
 [pgvector ile PostgreSQL](./postgresql) ve [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection) bölümlerine bakın.
 
 PostgreSQL portu ana makinede yayımlanmaz. Sunucuyu kapsayıcı üzerinden yönetin:
@@ -267,8 +267,8 @@ Resmî imajda (`DOTNET_RUNNING_IN_CONTAINER=true`) imzalı eklenti kataloğunun 
 | Belirti | Neden | Çözüm |
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` veya `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | `.env` dosyasında değişken eksik. | Değişkeni ekleyin; dosya Compose dosyalarının yanında olmalıdır (veya `--env-file` kullanın). |
-| <span class="ci-msg">Kurulum token'ı geçersiz.</span> | Token daha yenisiyle değiştirilmiş veya yanlış girilmiş. | En yeni token'ı günlükten kopyalayın veya yeni bir token oluşturun: `docker compose $F exec contextindex contextindex setup-token --new`. |
-| <span class="ci-msg">Kurulum token'ının süresi doldu. Yenisini isteyip girin.</span> | Token 30 dakikadan eski. | Kurulum sayfasında <span class="ci-ui">Yeni token iste</span> seçeneğini kullanın ve token'ı günlükten kopyalayın. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">Kurulum token'ı geçersiz.</span> | Token daha yenisiyle değiştirilmiş veya yanlış girilmiş. | En yeni token'ı günlükten kopyalayın veya yeni bir token oluşturun: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Kurulum token'ının süresi doldu. Yenisini isteyip girin.</span> | Token 30 dakikadan eski. | Kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullanın ve token'ı günlükten kopyalayın. |
 | `postgres` günlüğünde `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` | İki parola aynı. | İki farklı parola seçin, birimi kaldırın (`docker volume rm <project>_contextindex-postgres`, yalnızca yeni ve boşsa) ve yeniden başlatın. |
 | ContextIndex sürekli `postgres` hizmetini bekliyor | Başlatma betiği başarısız olduğu için sağlık kontrolü hiçbir zaman başarılı olmuyor. | `docker compose $F logs postgres` komutunu çalıştırın; değişkenleri düzeltin; başarısız bir başlatma işlemi eksik bir birim bırakır, bu birimi kaldırın. |
 | `CONTEXTINDEX_DB_PASSWORD` değerini değiştirmek ContextIndex'in erişimini engelliyor | Rolün parolası, ilk başlatmada bir kez ayarlanmış. | PostgreSQL'de de değiştirin: `ALTER ROLE contextindex PASSWORD '…'` (`postgres` olarak), ardından yeniden başlatın. |

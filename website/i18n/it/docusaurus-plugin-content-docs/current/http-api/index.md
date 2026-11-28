@@ -22,8 +22,8 @@ interattivo sulla **tua istanza** in `/api/docs`, generato dal codice della vers
 ## Il riferimento interattivo: /api/docs {#the-interactive-reference-apidocs}
 
 Apri **`http(s)://<your host>/api/docs`** nel browser, ad esempio `http://127.0.0.1:5184/api/docs` per un'installazione locale. Nell'interfaccia
-web, la voce <span class="ci-ui">Documentazione API</span> del menu laterale e il pulsante con lo stesso nome nella pagina
-<span class="ci-ui">Sviluppatori</span> lo aprono in una nuova scheda.
+web, la voce <span class="ci-ui" data-key="NavApiDocs">Documentazione API</span> del menu laterale e il pulsante con lo stesso nome nella pagina
+<span class="ci-ui" data-key="NavDevelopers">Sviluppatori</span> lo aprono in una nuova scheda.
 
 | Proprietà | Comportamento |
 |---|---|
@@ -61,7 +61,7 @@ mostra gli stessi messaggi del servizio tradotti.
 | Accesso | Qualsiasi chiamante autenticato: sessione del browser, chiave API o token di accesso OAuth. Le richieste anonime ricevono `401`. |
 | Ambito | Solo l'API HTTP sotto `/api/v1`. Gli endpoint dei moduli del browser sotto `/account` e `/culture`, l'endpoint MCP `/mcp` e gli endpoint OAuth sotto `/connect` non ne fanno parte. |
 
-Nella pagina <span class="ci-ui">Sviluppatori</span>, il pulsante <span class="ci-ui">OpenAPI (JSON)</span> lo apre nel browser. Scaricalo
+Nella pagina <span class="ci-ui" data-key="NavDevelopers">Sviluppatori</span>, il pulsante <span class="ci-ui">OpenAPI (JSON)</span> lo apre nel browser. Scaricalo
 per usarlo con un generatore di client:
 
 ```bash
@@ -138,7 +138,7 @@ Tutti i valori predefiniti e massimi: [Versionamento e limiti](./versioning.md#p
 ## Esempi {#examples}
 
 Gli esempi usano una chiave API nella variabile d'ambiente `CONTEXTINDEX_KEY` e un'istanza locale su `http://127.0.0.1:5184`. Crea la
-chiave in <span class="ci-ui">Accesso API</span> nell'interfaccia web (vedi [Accesso API](../user-guide/api-access.mdx)); il segreto viene mostrato
+chiave in <span class="ci-ui" data-key="NavApiAccess">Accesso API</span> nell'interfaccia web (vedi [Accesso API](../user-guide/api-access.mdx)); il segreto viene mostrato
 una sola volta.
 
 ### Ricerca {#example-search}

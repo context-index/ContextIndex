@@ -54,7 +54,7 @@ it is refused when the disk is too full (the message says how much space is need
 SQLite is the right choice for one machine and for small and medium projects. ContextIndex recommends PostgreSQL with pgvector when a
 project grows past **50,000 chunks** or a **1 GB** database file:
 
-- the project page shows <span class="ci-ui">Large project on SQLite</span>: <span class="ci-ui">This project has … chunks in a …
+- the project page shows <span class="ci-ui" data-key="LargeSqliteHintTitle">Large project on SQLite</span>: <span class="ci-ui">This project has … chunks in a …
   SQLite database. For projects of this size PostgreSQL with pgvector is recommended: the vectors stay in the database with an HNSW
   index instead of being loaded into memory for semantic search.</span>
 - administrators get one notification, <span class="ci-ui">Project … is large for SQLite</span>.
@@ -69,14 +69,14 @@ vectors), and FTS5 ranks every chunk that matches a common term. Measured on the
 
 ### Move one project {#move-one-project}
 
-On the project page, the panel <span class="ci-ui">Knowledge database</span> has <span class="ci-ui">Change database</span>:
-<span class="ci-ui">Moves the project's knowledge into a new database. The current database stays in use until the new one is
+On the project page, the panel <span class="ci-ui" data-key="KnowledgeDatabase">Knowledge database</span> has <span class="ci-ui" data-key="ChangeDatabase">Change database</span>:
+<span class="ci-ui" data-key="ChangeDatabaseHint">Moves the project's knowledge into a new database. The current database stays in use until the new one is
 validated and is kept afterwards.</span> Two methods:
 
 | Method | What it does |
 |---|---|
-| <span class="ci-ui">Migrate existing data</span> | Copies documents, chunks, facts, relationships, analyzer state and vectors; identifiers are kept inside the new database. |
-| <span class="ci-ui">Reindex from source</span> | Rebuilds everything from the source folders. Knowledge that the current sources cannot reproduce is not carried over. |
+| <span class="ci-ui" data-key="MethodCopy">Migrate existing data</span> | Copies documents, chunks, facts, relationships, analyzer state and vectors; identifiers are kept inside the new database. |
+| <span class="ci-ui" data-key="MethodReindex">Reindex from source</span> | Rebuilds everything from the source folders. Knowledge that the current sources cannot reproduce is not carried over. |
 
 A PostgreSQL server must be saved under Administration → Database connections first ([PostgreSQL with pgvector](./postgresql)).
 

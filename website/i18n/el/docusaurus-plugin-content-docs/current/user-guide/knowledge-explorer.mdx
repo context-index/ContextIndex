@@ -10,7 +10,7 @@ import Screenshot from '@site/src/components/Screenshot';
 μεταξύ τους: *καλεί*, *εισάγει*, *κληρονομεί*, *διαβάζει*, *γράφει*, *περιγράφει*, *αναφέρει* και άλλες. Ο **Εξερευνητής γνώσης** σάς επιτρέπει να
 τις βρείτε και να ακολουθήσετε τις σχέσεις τους, καθεμία από τις οποίες τεκμηριώνεται με το αρχείο και τη γραμμή όπου εντοπίστηκε.
 
-Ανοίξτε τον <span class="ci-ui">Εξερευνητής γνώσης</span> στην πλαϊνή στήλη (διεύθυνση `/explore`).
+Ανοίξτε τον <span class="ci-ui" data-key="NavKnowledgeExplorer">Εξερευνητής γνώσης</span> στην πλαϊνή στήλη (διεύθυνση `/explore`).
 
 <Screenshot
   name="explorer/page"
@@ -24,33 +24,33 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Εύρεση οντοτήτων</span>:
-   - <span class="ci-ui">Όνομα ή κλειδί</span> (<span class="ci-ui">Orders, OrderService, dbo.Orders</span>): μέρος του ονόματος ή ένα πλήρες
+1. <span class="ci-ui" data-key="FindEntities">Εύρεση οντοτήτων</span>:
+   - <span class="ci-ui" data-key="EntityName">Όνομα ή κλειδί</span> (<span class="ci-ui" data-key="EntityNamePlaceholder">Orders, OrderService, dbo.Orders</span>): μέρος του ονόματος ή ένα πλήρες
      κλειδί, όπως `table:owners`. Αφήστε το κενό για να εμφανιστούν οντότητες ανά είδος ή έργο.
-   - <span class="ci-ui">Ακριβές όνομα</span>: μόνο οντότητες με ακριβώς αυτό το όνομα.
-   - <span class="ci-ui">Μόνο εγκεκριμένη γνώση</span> και <span class="ci-ui">Εξαίρεση αλλαγών χωρίς commit</span>, όπως στην
+   - <span class="ci-ui" data-key="ExactName">Ακριβές όνομα</span>: μόνο οντότητες με ακριβώς αυτό το όνομα.
+   - <span class="ci-ui" data-key="ApprovedOnly">Μόνο εγκεκριμένη γνώση</span> και <span class="ci-ui" data-key="CommittedOnly">Εξαίρεση αλλαγών χωρίς commit</span>, όπως στην
      [Αναζήτηση](./search#filters).
-   - <span class="ci-ui">Είδη οντοτήτων</span> (<span class="ci-ui">Κενό = όλα τα είδη</span>): `application`, `feature`, `service`,
+   - <span class="ci-ui" data-key="EntityKinds">Είδη οντοτήτων</span> (<span class="ci-ui" data-key="AllKindsWhenEmpty">Κενό = όλα τα είδη</span>): `application`, `feature`, `service`,
      `module`, `endpoint`, `class`, `interface`, `record`, `struct`, `enum`, `widget`, `method`, `function`, `table`, `view`, `column`,
      `trigger`, `procedure` και άλλα. Ένα πατημένο πλακίδιο επιλογής είναι ενεργό.
-   - <span class="ci-ui">Έργα</span> (<span class="ci-ui">Κενό = όλα τα έργα που μπορείτε να διαβάσετε</span>), εμφανίζεται όταν υπάρχουν περισσότερα από ένα έργα.
-2. <span class="ci-ui">Ανάλυση επιπτώσεων</span>: <span class="ci-ui">Τι χαλάει αν αλλάξει ένας πίνακας, μια κλάση ή μια λειτουργία; Η επιβεβαιωμένη και η πιθανή επίπτωση εμφανίζονται χωριστά.</span> με <span class="ci-ui">Άνοιγμα ανάλυσης επιπτώσεων</span>.
-3. <span class="ci-ui">Ιεραρχία τεκμηρίωσης</span>: <span class="ci-ui">Κεφάλαια που προκύπτουν από την αρίθμηση των επικεφαλίδων (π.χ. 1.2.3) με γονικά στοιχεία που λείπουν ή είναι αμφίσημα.</span> Επιλέξτε το έργο και <span class="ci-ui">Άνοιγμα</span>. Δείτε [παρακάτω](#documentation-hierarchy).
-4. <span class="ci-ui">Λεπτομέρειες πίνακα</span>: <span class="ci-ui">Στήλες, κλειδιά, ευρετήρια, εναύσματα, χρήσεις και τεκμηρίωση ενός πίνακα
-   ή μιας προβολής βάσης δεδομένων.</span> Εισαγάγετε το <span class="ci-ui">Όνομα πίνακα</span> (`dbo.Orders`) και επιλέξτε <span class="ci-ui">Άνοιγμα</span>. Δείτε την [προβολή
+   - <span class="ci-ui" data-key="DiagRptProjects">Έργα</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Κενό = όλα τα έργα που μπορείτε να διαβάσετε</span>), εμφανίζεται όταν υπάρχουν περισσότερα από ένα έργα.
+2. <span class="ci-ui" data-key="AnalyzeImpact">Ανάλυση επιπτώσεων</span>: <span class="ci-ui" data-key="ImpactEntryHint">Τι χαλάει αν αλλάξει ένας πίνακας, μια κλάση ή μια λειτουργία; Η επιβεβαιωμένη και η πιθανή επίπτωση εμφανίζονται χωριστά.</span> με <span class="ci-ui" data-key="OpenImpactAnalysis">Άνοιγμα ανάλυσης επιπτώσεων</span>.
+3. <span class="ci-ui" data-key="DocumentationHierarchy">Ιεραρχία τεκμηρίωσης</span>: <span class="ci-ui" data-key="DocumentationHierarchyHint">Κεφάλαια που προκύπτουν από την αρίθμηση των επικεφαλίδων (π.χ. 1.2.3) με γονικά στοιχεία που λείπουν ή είναι αμφίσημα.</span> Επιλέξτε το έργο και <span class="ci-ui" data-key="AiOpen">Άνοιγμα</span>. Δείτε [παρακάτω](#documentation-hierarchy).
+4. <span class="ci-ui" data-key="TableDetails">Λεπτομέρειες πίνακα</span>: <span class="ci-ui" data-key="TableDetailsHint">Στήλες, κλειδιά, ευρετήρια, εναύσματα, χρήσεις και τεκμηρίωση ενός πίνακα
+   ή μιας προβολής βάσης δεδομένων.</span> Εισαγάγετε το <span class="ci-ui" data-key="TableName">Όνομα πίνακα</span> (`dbo.Orders`) και επιλέξτε <span class="ci-ui" data-key="AiOpen">Άνοιγμα</span>. Δείτε την [προβολή
    πίνακα](#the-table-view).
-5. <span class="ci-ui">Αποτελέσματα</span>, 25 ανά σελίδα (<span class="ci-ui">Σελίδα …</span> με ‹ ›):
+5. <span class="ci-ui" data-key="Results">Αποτελέσματα</span>, 25 ανά σελίδα (<span class="ci-ui">Σελίδα …</span> με ‹ ›):
 
    | Στήλη | Εμφανίζει |
    |---|---|
-   | <span class="ci-ui">Όνομα</span> | Την οντότητα (σύνδεσμος προς τη σελίδα της), <span class="ci-ui">χωρίς commit</span> όταν υπάρχει μόνο σε αρχεία χωρίς commit, ένα κουμπί προβολής πίνακα για πίνακες και προβολές και το πλήρως προσδιορισμένο όνομα από κάτω |
-   | <span class="ci-ui">Είδος</span> | `class`, `table`, `method`, … |
-   | <span class="ci-ui">Έργα</span> | Πού ορίζεται |
-   | <span class="ci-ui">Βεβαιότητα</span> | Πώς είναι γνωστή, δείτε [Βεβαιότητα](#certainty) |
-   | <span class="ci-ui">Ορισμοί</span> | Πόσα σημεία την ορίζουν (μια μερική κλάση, ένας πίνακας που δημιουργείται σε δύο script) |
-   | <span class="ci-ui">Τοποθεσία</span> | Το αρχείο και τη γραμμή του πρώτου ορισμού |
+   | <span class="ci-ui" data-key="DiagRptName">Όνομα</span> | Την οντότητα (σύνδεσμος προς τη σελίδα της), <span class="ci-ui" data-key="Uncommitted">χωρίς commit</span> όταν υπάρχει μόνο σε αρχεία χωρίς commit, ένα κουμπί προβολής πίνακα για πίνακες και προβολές και το πλήρως προσδιορισμένο όνομα από κάτω |
+   | <span class="ci-ui" data-key="GxGroupKind">Είδος</span> | `class`, `table`, `method`, … |
+   | <span class="ci-ui" data-key="DiagRptProjects">Έργα</span> | Πού ορίζεται |
+   | <span class="ci-ui" data-key="Certainty">Βεβαιότητα</span> | Πώς είναι γνωστή, δείτε [Βεβαιότητα](#certainty) |
+   | <span class="ci-ui" data-key="Definitions">Ορισμοί</span> | Πόσα σημεία την ορίζουν (μια μερική κλάση, ένας πίνακας που δημιουργείται σε δύο script) |
+   | <span class="ci-ui" data-key="Location">Τοποθεσία</span> | Το αρχείο και τη γραμμή του πρώτου ορισμού |
 
-   Χωρίς αποτελέσματα: <span class="ci-ui">Δεν βρέθηκαν οντότητες.</span>
+   Χωρίς αποτελέσματα: <span class="ci-ui" data-key="NoEntitiesFound">Δεν βρέθηκαν οντότητες.</span>
 
 Η αναζήτηση αποτελεί μέρος της διεύθυνσης (`/explore?q=Owner&kind=class&project=spring-petclinic`). Το <kbd>/</kbd> τοποθετεί τον δρομέα στο πεδίο
 ονόματος.
@@ -61,12 +61,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | Βεβαιότητα | Σημασία |
 |---|---|
-| <span class="ci-ui">επαληθευμένο</span> (<span class="ci-ui">Επαληθευμένο στον κώδικα</span>) | <span class="ci-ui">Αποδεικνύεται από parser ή μεταγλωττιστή από ένα αρχείο πηγής.</span> |
-| <span class="ci-ui">τεκμηριωμένο</span> | <span class="ci-ui">Αναφέρεται ρητά στην τεκμηρίωση (πίνακες, διαγράμματα, τεκμηριωμένο DDL, σύνδεσμοι).</span> |
-| <span class="ci-ui">συναγόμενο</span> | <span class="ci-ui">Προκύπτει ευρετικά (αντιστοιχίες ονομάτων, αναφορές στο κείμενο). Μόνο πιθανή σχέση.</span> |
-| <span class="ci-ui">άγνωστο</span> | <span class="ci-ui">Δεν ήταν δυνατό να προσδιοριστεί ο στόχος ή η φύση της σχέσης.</span> |
+| <span class="ci-ui" data-key="CertaintyVerified">επαληθευμένο</span> (<span class="ci-ui" data-key="CertaintyVerifiedLong">Επαληθευμένο στον κώδικα</span>) | <span class="ci-ui" data-key="CertaintyVerifiedHint">Αποδεικνύεται από parser ή μεταγλωττιστή από ένα αρχείο πηγής.</span> |
+| <span class="ci-ui" data-key="CertaintyDocumented">τεκμηριωμένο</span> | <span class="ci-ui" data-key="CertaintyDocumentedHint">Αναφέρεται ρητά στην τεκμηρίωση (πίνακες, διαγράμματα, τεκμηριωμένο DDL, σύνδεσμοι).</span> |
+| <span class="ci-ui" data-key="CertaintyInferred">συναγόμενο</span> | <span class="ci-ui" data-key="CertaintyInferredHint">Προκύπτει ευρετικά (αντιστοιχίες ονομάτων, αναφορές στο κείμενο). Μόνο πιθανή σχέση.</span> |
+| <span class="ci-ui" data-key="CertaintyUnknown">άγνωστο</span> | <span class="ci-ui" data-key="CertaintyUnknownHint">Δεν ήταν δυνατό να προσδιοριστεί ο στόχος ή η φύση της σχέσης.</span> |
 
-Οι συναγόμενες σχέσεις αποκρύπτονται από προεπιλογή όπου θα μπορούσαν να παραπλανήσουν· ενεργοποιήστε τη <span class="ci-ui">Συμπερίληψη συναγόμενων</span> για να τις δείτε.
+Οι συναγόμενες σχέσεις αποκρύπτονται από προεπιλογή όπου θα μπορούσαν να παραπλανήσουν· ενεργοποιήστε τη <span class="ci-ui" data-key="IncludeInferred">Συμπερίληψη συναγόμενων</span> για να τις δείτε.
 
 ## Μια οντότητα {#an-entity}
 
@@ -87,42 +87,42 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. Το όνομα, το είδος, η βεβαιότητα, το πλήρως προσδιορισμένο όνομα ή κλειδί και <span class="ci-ui">Έργα: …</span>.
-2. <span class="ci-ui">Αντιγραφή κλειδιού</span>, <span class="ci-ui">Προβολή πίνακα</span> (πίνακες και προβολές) και <span class="ci-ui">Ανάλυση επιπτώσεων</span>.
-3. <span class="ci-ui">Φίλτρα τεκμηρίων</span>: <span class="ci-ui">Συμπερίληψη συναγόμενων</span>, <span class="ci-ui">Μόνο εγκεκριμένη γνώση</span>,
-   <span class="ci-ui">Εξαίρεση αλλαγών χωρίς commit</span>.
-4. Οι καρτέλες <span class="ci-ui">Σχέσεις</span> (με τον αριθμό τους), <span class="ci-ui">Ιχνηλάτηση</span>, <span class="ci-ui">Επίπτωση</span>
-   και <span class="ci-ui">Διάγραμμα</span>.
-5. <span class="ci-ui">Εξερχόμενες</span>: <span class="ci-ui">Οντότητες από τις οποίες εξαρτάται ή στις οποίες παραπέμπει αυτή.</span>
-6. <span class="ci-ui">Εισερχόμενες</span>: <span class="ci-ui">Οντότητες που αναφέρονται σε αυτήν.</span> Κάθε σχέση περιλαμβάνει τη <span
-   class="ci-ui">Σχέση</span>, την άλλη οντότητα (<span class="ci-ui">μεταξύ έργων</span> όταν βρίσκεται σε άλλο έργο), τη <span
-   class="ci-ui">Βεβαιότητα</span>, την <span class="ci-ui">Επίλυση</span> και τα <span class="ci-ui">Τεκμήρια</span> (αρχείο και γραμμή).
-7. <span class="ci-ui">Ορισμοί</span>: κάθε σημείο που ορίζει την οντότητα, με βεβαιότητα, προέλευση, τοποθεσία, υπογραφή,
-   περιγραφή και τις ιδιότητές της. Η λίστα <span class="ci-ui">Μέλη</span> εμφανίζει όσα περιέχει (τις μεθόδους μιας κλάσης, τις στήλες ενός
+2. <span class="ci-ui" data-key="CopyKey">Αντιγραφή κλειδιού</span>, <span class="ci-ui" data-key="OpenTableView">Προβολή πίνακα</span> (πίνακες και προβολές) και <span class="ci-ui" data-key="AnalyzeImpact">Ανάλυση επιπτώσεων</span>.
+3. <span class="ci-ui" data-key="EvidenceFilters">Φίλτρα τεκμηρίων</span>: <span class="ci-ui" data-key="IncludeInferred">Συμπερίληψη συναγόμενων</span>, <span class="ci-ui" data-key="ApprovedOnly">Μόνο εγκεκριμένη γνώση</span>,
+   <span class="ci-ui" data-key="CommittedOnly">Εξαίρεση αλλαγών χωρίς commit</span>.
+4. Οι καρτέλες <span class="ci-ui" data-key="Edges">Σχέσεις</span> (με τον αριθμό τους), <span class="ci-ui" data-key="LogLevel_Trace">Ιχνηλάτηση</span>, <span class="ci-ui" data-key="Impact">Επίπτωση</span>
+   και <span class="ci-ui" data-key="Diagram">Διάγραμμα</span>.
+5. <span class="ci-ui" data-key="GxOutgoing">Εξερχόμενες</span>: <span class="ci-ui" data-key="OutgoingHint">Οντότητες από τις οποίες εξαρτάται ή στις οποίες παραπέμπει αυτή.</span>
+6. <span class="ci-ui" data-key="GxIncoming">Εισερχόμενες</span>: <span class="ci-ui" data-key="IncomingHint">Οντότητες που αναφέρονται σε αυτήν.</span> Κάθε σχέση περιλαμβάνει τη <span
+   class="ci-ui" data-key="RelationKind">Σχέση</span>, την άλλη οντότητα (<span class="ci-ui" data-key="CrossProject">μεταξύ έργων</span> όταν βρίσκεται σε άλλο έργο), τη <span
+   class="ci-ui" data-key="Certainty">Βεβαιότητα</span>, την <span class="ci-ui" data-key="Resolution">Επίλυση</span> και τα <span class="ci-ui" data-key="ChatEvidenceTitle">Τεκμήρια</span> (αρχείο και γραμμή).
+7. <span class="ci-ui" data-key="Definitions">Ορισμοί</span>: κάθε σημείο που ορίζει την οντότητα, με βεβαιότητα, προέλευση, τοποθεσία, υπογραφή,
+   περιγραφή και τις ιδιότητές της. Η λίστα <span class="ci-ui" data-key="Children">Μέλη</span> εμφανίζει όσα περιέχει (τις μεθόδους μιας κλάσης, τις στήλες ενός
    πίνακα) με τη γραμμή τους.
 
-Όταν υπάρχουν πολλές σχέσεις: <span class="ci-ui">Εμφανίζονται μόνο οι πρώτες σχέσεις.</span>
+Όταν υπάρχουν πολλές σχέσεις: <span class="ci-ui" data-key="RelationshipsTruncated">Εμφανίζονται μόνο οι πρώτες σχέσεις.</span>
 
 ### Ιχνηλάτηση, Επίπτωση και Διάγραμμα {#trace-impact-diagram}
 
 | Καρτέλα | Τι κάνει |
 |---|---|
-| <span class="ci-ui">Ιχνηλάτηση</span> | Ακολουθεί σχέσεις από την οντότητα: <span class="ci-ui">Κατεύθυνση</span> (<span class="ci-ui">Προς τα κάτω (εξαρτάται από)</span>, <span class="ci-ui">Προς τα πάνω (χρησιμοποιείται από)</span>, <span class="ci-ui">Και οι δύο κατευθύνσεις</span>), <span class="ci-ui">Βάθος</span>, <span class="ci-ui">Είδη σχέσεων</span>, <span class="ci-ui">Συμπερίληψη ανεπίλυτων</span> και έπειτα <span class="ci-ui">Ιχνηλάτηση</span>. Το αποτέλεσμα παραθέτει τις οντότητες με την <span class="ci-ui">Απόσταση</span> τους, τις σχέσεις, τους <span class="ci-ui">Κύκλοι</span> και τις <span class="ci-ui">Ανεπίλυτες αναφορές</span>. |
-| <span class="ci-ui">Επίπτωση</span> | <span class="ci-ui">Βάθος</span>, <span class="ci-ui">Συμπερίληψη συναγόμενων</span> και <span class="ci-ui">Ανάλυση επιπτώσεων</span>: η [αναφορά επιπτώσεων](./impact-analysis#the-report) εδώ· το <span class="ci-ui">Άνοιγμα ανάλυσης επιπτώσεων</span> ανοίγει την πλήρη σελίδα. |
-| <span class="ci-ui">Διάγραμμα</span> | Κατεύθυνση και βάθος και έπειτα <span class="ci-ui">Απόδοση διαγράμματος</span>: ένας διαδραστικός <span class="ci-ui">Γράφος εξαρτήσεων</span> (<span class="ci-ui">Κάντε κλικ σε έναν κόμβο για να ανοίξετε την οντότητα. Οι διακεκομμένες γραμμές είναι συναγόμενες ή ανεπίλυτες σχέσεις.</span>) και η <span class="ci-ui">Πηγή Mermaid</span> του για αντιγραφή. Η πηγή υπόκειται σε όριο: <span class="ci-ui">Η πηγή Mermaid περιορίζεται σε … κόμβους.</span> |
+| <span class="ci-ui" data-key="LogLevel_Trace">Ιχνηλάτηση</span> | Ακολουθεί σχέσεις από την οντότητα: <span class="ci-ui" data-key="Direction">Κατεύθυνση</span> (<span class="ci-ui" data-key="DirectionDownstream">Προς τα κάτω (εξαρτάται από)</span>, <span class="ci-ui" data-key="DirectionUpstream">Προς τα πάνω (χρησιμοποιείται από)</span>, <span class="ci-ui" data-key="DirectionBoth">Και οι δύο κατευθύνσεις</span>), <span class="ci-ui" data-key="Depth">Βάθος</span>, <span class="ci-ui" data-key="RelationKinds">Είδη σχέσεων</span>, <span class="ci-ui" data-key="IncludeUnresolved">Συμπερίληψη ανεπίλυτων</span> και έπειτα <span class="ci-ui" data-key="LogLevel_Trace">Ιχνηλάτηση</span>. Το αποτέλεσμα παραθέτει τις οντότητες με την <span class="ci-ui" data-key="Distance">Απόσταση</span> τους, τις σχέσεις, τους <span class="ci-ui" data-key="Cycles">Κύκλοι</span> και τις <span class="ci-ui" data-key="UnresolvedReferences">Ανεπίλυτες αναφορές</span>. |
+| <span class="ci-ui" data-key="Impact">Επίπτωση</span> | <span class="ci-ui" data-key="Depth">Βάθος</span>, <span class="ci-ui" data-key="IncludeInferred">Συμπερίληψη συναγόμενων</span> και <span class="ci-ui" data-key="AnalyzeImpact">Ανάλυση επιπτώσεων</span>: η [αναφορά επιπτώσεων](./impact-analysis#the-report) εδώ· το <span class="ci-ui" data-key="OpenImpactAnalysis">Άνοιγμα ανάλυσης επιπτώσεων</span> ανοίγει την πλήρη σελίδα. |
+| <span class="ci-ui" data-key="Diagram">Διάγραμμα</span> | Κατεύθυνση και βάθος και έπειτα <span class="ci-ui" data-key="RenderDiagram">Απόδοση διαγράμματος</span>: ένας διαδραστικός <span class="ci-ui" data-key="DependencyGraph">Γράφος εξαρτήσεων</span> (<span class="ci-ui" data-key="DiagramHint">Κάντε κλικ σε έναν κόμβο για να ανοίξετε την οντότητα. Οι διακεκομμένες γραμμές είναι συναγόμενες ή ανεπίλυτες σχέσεις.</span>) και η <span class="ci-ui" data-key="MermaidSource">Πηγή Mermaid</span> του για αντιγραφή. Η πηγή υπόκειται σε όριο: <span class="ci-ui">Η πηγή Mermaid περιορίζεται σε … κόμβους.</span> |
 
 Το μέγιστο βάθος ορίζεται από έναν διαχειριστή ([Ρυθμίσεις](../administration/settings), όρια γράφου). Κάθε αποτέλεσμα δηλώνει αν είναι
-πλήρες: <span class="ci-ui">Πλήρες εντός των επιλεγμένων ορίων.</span> ή <span class="ci-ui">Το αποτέλεσμα ενδέχεται να είναι ελλιπές</span> με
-τους λόγους (<span class="ci-ui">Συμπληρώθηκε το όριο κόμβων ή βάθους.</span>, <span class="ci-ui">… αναφορές δεν ήταν δυνατό να επιλυθούν σε
+πλήρες: <span class="ci-ui" data-key="GraphComplete">Πλήρες εντός των επιλεγμένων ορίων.</span> ή <span class="ci-ui" data-key="GraphIncomplete">Το αποτέλεσμα ενδέχεται να είναι ελλιπές</span> με
+τους λόγους (<span class="ci-ui" data-key="GraphTruncated">Συμπληρώθηκε το όριο κόμβων ή βάθους.</span>, <span class="ci-ui">… αναφορές δεν ήταν δυνατό να επιλυθούν σε
 ευρετηριασμένες οντότητες.</span>, <span class="ci-ui">… αμφίσημες αναφορές δεν ήταν δυνατό να αντιστοιχιστούν σε μία μόνο οντότητα.</span>, <span
-class="ci-ui">… συναγόμενες σχέσεις εξαιρέθηκαν.</span>, <span class="ci-ui">Εντοπίστηκαν κύκλοι· κάθε κύκλος εμφανίζεται μία φορά.</span>).
+class="ci-ui">… συναγόμενες σχέσεις εξαιρέθηκαν.</span>, <span class="ci-ui" data-key="GraphCyclesDetected">Εντοπίστηκαν κύκλοι· κάθε κύκλος εμφανίζεται μία φορά.</span>).
 
 ### Όταν η οντότητα δεν βρίσκεται {#not-found}
 
 | Μήνυμα | Σημασία |
 |---|---|
-| <span class="ci-msg">Δεν καθορίστηκε οντότητα. Βρείτε μία στον εξερευνητή γνώσης.</span> | Η διεύθυνση δεν περιέχει κλειδί. |
-| <span class="ci-msg">Δεν βρέθηκε οντότητα με αυτό το κλειδί ή όνομα.</span> | Δεν έχει ευρετηριαστεί ή βρίσκεται σε έργο που δεν μπορείτε να διαβάσετε. Η <span class="ci-ui">Αναζήτηση παρόμοιων οντοτήτων</span> ανοίγει τον εξερευνητή με το όνομα. |
-| <span class="ci-ui">Περισσότερες από μία οντότητες ταιριάζουν με αυτό το όνομα.</span> · <span class="ci-ui">Ταιριάζουν … οντότητες. Επιλέξτε αυτήν που εννοείτε:</span> | Ένα όνομα αντί για κλειδί αντιστοιχίστηκε σε περισσότερες από μία οντότητες· επιλέξτε μία. |
+| <span class="ci-msg" data-key="EntityKeyMissing">Δεν καθορίστηκε οντότητα. Βρείτε μία στον εξερευνητή γνώσης.</span> | Η διεύθυνση δεν περιέχει κλειδί. |
+| <span class="ci-msg" data-key="EntityNotFound">Δεν βρέθηκε οντότητα με αυτό το κλειδί ή όνομα.</span> | Δεν έχει ευρετηριαστεί ή βρίσκεται σε έργο που δεν μπορείτε να διαβάσετε. Η <span class="ci-ui" data-key="SearchSimilarEntities">Αναζήτηση παρόμοιων οντοτήτων</span> ανοίγει τον εξερευνητή με το όνομα. |
+| <span class="ci-ui" data-key="AmbiguousEntity">Περισσότερες από μία οντότητες ταιριάζουν με αυτό το όνομα.</span> · <span class="ci-ui">Ταιριάζουν … οντότητες. Επιλέξτε αυτήν που εννοείτε:</span> | Ένα όνομα αντί για κλειδί αντιστοιχίστηκε σε περισσότερες από μία οντότητες· επιλέξτε μία. |
 
 ## Η προβολή πίνακα {#the-table-view}
 
@@ -133,16 +133,16 @@ class="ci-ui">… συναγόμενες σχέσεις εξαιρέθηκαν.<
 
 Ένας πίνακας ή μια προβολή βάσης δεδομένων (`/explore/table?name=owners`) από την SQL ενός έργου, με:
 
-- <span class="ci-ui">Προβολή οντότητας</span> και <span class="ci-ui">Ανάλυση επιπτώσεων</span> και τα φίλτρα τεκμηρίων·
-- <span class="ci-ui">Στήλες</span>: <span class="ci-ui">Όνομα</span>, <span class="ci-ui">Τύπος δεδομένων</span>, <span class="ci-ui">Επιτρέπει NULL</span>
-  (<span class="ci-ui">Ναι</span> / <span class="ci-ui">Όχι</span>), <span class="ci-ui">Κλειδιά</span> (PK <span class="ci-ui">Πρωτεύον κλειδί</span>, FK
-  <span class="ci-ui">Ξένο κλειδί</span>), <span class="ci-ui">Περιγραφή</span> και <span class="ci-ui">Πηγές</span>·
-- <span class="ci-ui">Ξένα κλειδιά</span> (με τον <span class="ci-ui">Πίνακας αναφοράς</span>), <span class="ci-ui">Αναφέρεται από</span>, <span
-  class="ci-ui">Ευρετήρια</span> και <span class="ci-ui">Εναύσματα</span>·
-- <span class="ci-ui">Χρησιμοποιείται από</span>: <span class="ci-ui">Κώδικας, SQL και διαδικασίες που διαβάζουν ή γράφουν σε αυτόν τον πίνακα.</span>·
-- <span class="ci-ui">Τεκμηρίωση</span> που τον περιγράφει και οι <span class="ci-ui">Ορισμοί</span> του.
+- <span class="ci-ui" data-key="OpenEntityView">Προβολή οντότητας</span> και <span class="ci-ui" data-key="AnalyzeImpact">Ανάλυση επιπτώσεων</span> και τα φίλτρα τεκμηρίων·
+- <span class="ci-ui" data-key="Columns">Στήλες</span>: <span class="ci-ui" data-key="DiagRptName">Όνομα</span>, <span class="ci-ui" data-key="DataType">Τύπος δεδομένων</span>, <span class="ci-ui" data-key="Nullable">Επιτρέπει NULL</span>
+  (<span class="ci-ui" data-key="DiagRptYes">Ναι</span> / <span class="ci-ui" data-key="DiagRptNo">Όχι</span>), <span class="ci-ui" data-key="Keys">Κλειδιά</span> (PK <span class="ci-ui" data-key="PrimaryKey">Πρωτεύον κλειδί</span>, FK
+  <span class="ci-ui" data-key="ForeignKey">Ξένο κλειδί</span>), <span class="ci-ui" data-key="Description">Περιγραφή</span> και <span class="ci-ui" data-key="ChatSourcesTitle">Πηγές</span>·
+- <span class="ci-ui" data-key="ForeignKeys">Ξένα κλειδιά</span> (με τον <span class="ci-ui" data-key="ReferencedTable">Πίνακας αναφοράς</span>), <span class="ci-ui" data-key="ReferencedBy">Αναφέρεται από</span>, <span
+  class="ci-ui" data-key="Indexes">Ευρετήρια</span> και <span class="ci-ui" data-key="Triggers">Εναύσματα</span>·
+- <span class="ci-ui" data-key="Consumer">Χρησιμοποιείται από</span>: <span class="ci-ui" data-key="UsedByHint">Κώδικας, SQL και διαδικασίες που διαβάζουν ή γράφουν σε αυτόν τον πίνακα.</span>·
+- <span class="ci-ui" data-key="Documentation">Τεκμηρίωση</span> που τον περιγράφει και οι <span class="ci-ui" data-key="Definitions">Ορισμοί</span> του.
 
-Χωρίς αντιστοιχία: <span class="ci-msg">Δεν βρέθηκε πίνακας ή προβολή με αυτό το όνομα.</span> — <span class="ci-msg">Ο πίνακας ενδέχεται να μην έχει ευρετηριαστεί ακόμη ή ορίζεται σε έργο που δεν μπορείτε να διαβάσετε.</span>· χωρίς στήλες: <span class="ci-ui">Δεν είναι γνωστές στήλες για αυτόν τον πίνακα.</span>
+Χωρίς αντιστοιχία: <span class="ci-msg" data-key="TableNotFound">Δεν βρέθηκε πίνακας ή προβολή με αυτό το όνομα.</span> — <span class="ci-msg" data-key="TableNotFoundHint">Ο πίνακας ενδέχεται να μην έχει ευρετηριαστεί ακόμη ή ορίζεται σε έργο που δεν μπορείτε να διαβάσετε.</span>· χωρίς στήλες: <span class="ci-ui" data-key="NoColumns">Δεν είναι γνωστές στήλες για αυτόν τον πίνακα.</span>
 
 ## Ιεραρχία τεκμηρίωσης {#documentation-hierarchy}
 
@@ -154,17 +154,17 @@ class="ci-ui">… συναγόμενες σχέσεις εξαιρέθηκαν.<
 Η αριθμημένη τεκμηρίωση (`1`, `1.2`, `1.2.3` …) σχηματίζει κεφάλαια, ακόμη και σε διαφορετικά αρχεία (επίπεδη εξαγωγή ενός wiki, ένα αρχείο ανά κεφάλαιο). Η
 σελίδα ιεραρχίας (`/explore/hierarchy?project=…`) ανακατασκευάζει αυτό το δέντρο:
 
-- <span class="ci-ui">Έργο</span>, <span class="ci-ui">Πρόθεμα αρίθμησης</span> (για παράδειγμα `1.2`: μόνο αυτό το κεφάλαιο), <span
-  class="ci-ui">Μέγιστο βάθος</span> (1 έως 20), <span class="ci-ui">Συμπερίληψη επικεφαλίδων χωρίς αρίθμηση</span> και, στη συνέχεια, <span class="ci-ui">Εμφάνιση ιεραρχίας</span>.
-- <span class="ci-ui">Ενότητες</span> (<span class="ci-ui">… από … ενότητες</span>) ως δέντρο με <span class="ci-ui">Ανάπτυξη όλων</span> και
-  <span class="ci-ui">Σύμπτυξη όλων</span>. Η ένδειξη <span class="ci-ui">Το γονικό κεφάλαιο βρέθηκε σε άλλο έγγραφο.</span> επισημαίνει ένα γονικό κεφάλαιο σε
+- <span class="ci-ui" data-key="GroupBy_project">Έργο</span>, <span class="ci-ui" data-key="NumberingPrefix">Πρόθεμα αρίθμησης</span> (για παράδειγμα `1.2`: μόνο αυτό το κεφάλαιο), <span
+  class="ci-ui" data-key="GraphMaxDepth">Μέγιστο βάθος</span> (1 έως 20), <span class="ci-ui" data-key="IncludeUnnumbered">Συμπερίληψη επικεφαλίδων χωρίς αρίθμηση</span> και, στη συνέχεια, <span class="ci-ui" data-key="ShowHierarchy">Εμφάνιση ιεραρχίας</span>.
+- <span class="ci-ui" data-key="MonSections">Ενότητες</span> (<span class="ci-ui">… από … ενότητες</span>) ως δέντρο με <span class="ci-ui" data-key="ExpandAll">Ανάπτυξη όλων</span> και
+  <span class="ci-ui" data-key="CollapseAll">Σύμπτυξη όλων</span>. Η ένδειξη <span class="ci-ui" data-key="ParentResolvedAcrossDocuments">Το γονικό κεφάλαιο βρέθηκε σε άλλο έγγραφο.</span> επισημαίνει ένα γονικό κεφάλαιο σε
   άλλο αρχείο.
-- <span class="ci-ui">Προβλήματα ιεραρχίας</span>: <span class="ci-ui">λείπει γονικό στοιχείο</span> (`1.2.3` χωρίς `1.2`), <span
-  class="ci-ui">ασαφές γονικό στοιχείο</span> και <span class="ci-ui">διπλή αρίθμηση</span>, με τους <span class="ci-ui">Υποψήφιοι</span>·
-  ή <span class="ci-ui">Δεν βρέθηκαν προβλήματα ιεραρχίας.</span>
+- <span class="ci-ui" data-key="HierarchyIssues">Προβλήματα ιεραρχίας</span>: <span class="ci-ui" data-key="HierarchyIssue_missing-parent">λείπει γονικό στοιχείο</span> (`1.2.3` χωρίς `1.2`), <span
+  class="ci-ui" data-key="HierarchyIssue_ambiguous-parent">αμφίσημο γονικό στοιχείο</span> και <span class="ci-ui" data-key="HierarchyIssue_duplicate-numbering">διπλή αρίθμηση</span>, με τους <span class="ci-ui" data-key="Candidates">Υποψήφιοι</span>·
+  ή <span class="ci-ui" data-key="NoHierarchyIssues">Δεν βρέθηκαν προβλήματα ιεραρχίας.</span>
 
-Τα έργα χωρίς αριθμημένες επικεφαλίδες εμφανίζουν την ένδειξη <span class="ci-ui">Δεν βρέθηκαν αριθμημένες ενότητες.</span>· όταν το δέντρο περικόπτεται: <span
-class="ci-ui">Δεν εμφανίζονται όλες οι ενότητες. Αυξήστε το βάθος ή φιλτράρετε βάσει αρίθμησης.</span>
+Τα έργα χωρίς αριθμημένες επικεφαλίδες εμφανίζουν την ένδειξη <span class="ci-ui" data-key="NoSections">Δεν βρέθηκαν αριθμημένες ενότητες.</span>· όταν το δέντρο περικόπτεται: <span
+class="ci-ui" data-key="HierarchyTruncated">Δεν εμφανίζονται όλες οι ενότητες. Αυξήστε το βάθος ή φιλτράρετε κατά αρίθμηση.</span>
 
 ## Περιπτώσεις χρήσης {#use-cases}
 

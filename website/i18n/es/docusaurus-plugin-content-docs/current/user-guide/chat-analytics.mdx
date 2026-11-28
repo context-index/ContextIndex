@@ -29,19 +29,19 @@ usuario ve las mismas cifras de sus propios chats en [Mi uso](./my-usage).
 
    | Filtro | Valores | Efecto |
    |---|---|---|
-   | <span class="ci-ui">Intervalo de tiempo</span> | Opciones predefinidas y <span class="ci-ui">Personalizado</span> | Valor predeterminado: <span class="ci-ui">30 días</span>. Consulte [El intervalo de tiempo](./api-analytics#the-time-range). Puede abarcar todo el tiempo durante el que se conservan los datos de uso. |
-   | <span class="ci-ui">Usuario</span> | <span class="ci-ui">Todos los usuarios</span> o un usuario | Solo las respuestas de este usuario. |
-   | <span class="ci-ui">Modelo</span> | <span class="ci-ui">Todos los modelos</span> o un modelo que haya respondido en el intervalo | Solo las respuestas de este modelo, por ejemplo `local:granite-3.3-2b-instruct-q4km`. |
+   | <span class="ci-ui" data-key="TimeRange">Intervalo de tiempo</span> | Opciones predefinidas y <span class="ci-ui" data-key="ChatOptionCustom">Personalizado</span> | Valor predeterminado: <span class="ci-ui" data-key="Range30d">30 días</span>. Consulte [El intervalo de tiempo](./api-analytics#the-time-range). Puede abarcar todo el tiempo durante el que se conservan los datos de uso. |
+   | <span class="ci-ui" data-key="GroupBy_user">Usuario</span> | <span class="ci-ui" data-key="AllUsers">Todos los usuarios</span> o un usuario | Solo las respuestas de este usuario. |
+   | <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> | <span class="ci-ui" data-key="ChatUsageAllModels">Todos los modelos</span> o un modelo que haya respondido en el intervalo | Solo las respuestas de este modelo, por ejemplo `local:granite-3.3-2b-instruct-q4km`. |
 
    Cada cambio se aplica de inmediato.
 2. <span class="ci-ui">Del … al …. Los datos de uso se conservan … días (retención de uso).</span> La retención de datos de uso se establece en
-   <span class="ci-ui">Retención de datos de uso (días)</span>, en la [configuración](../administration/settings) (valor predeterminado: 90); las respuestas más antiguas se
+   <span class="ci-ui" data-key="UsageRetentionDays">Retención de datos de uso (días)</span>, en la [configuración](../administration/settings) (valor predeterminado: 90); las respuestas más antiguas se
    eliminan de los análisis.
 3. Las [cifras clave](#the-figures).
-4. <span class="ci-ui">Tokens a lo largo del tiempo</span>: tokens de prompt y de respuesta, apilados, con un punto por hora para intervalos de hasta dos días
+4. <span class="ci-ui" data-key="ChatUsageTokensPerDay">Tokens a lo largo del tiempo</span>: tokens de prompt y de respuesta, apilados, con un punto por hora para intervalos de hasta dos días
    y por día para intervalos más largos.
 
-El encabezado incluye <span class="ci-ui">Exportar CSV</span> y <span class="ci-ui">Actualizar</span>. La página no se actualiza automáticamente.
+El encabezado incluye <span class="ci-ui" data-key="ExportCsv">Exportar CSV</span> y <span class="ci-ui" data-key="Refresh">Actualizar</span>. La página no se actualiza automáticamente.
 
 ## Las cifras {#the-figures}
 
@@ -65,37 +65,37 @@ Estas cifras, gráficos y tablas también aparecen en [Mi uso](./my-usage), dond
 
 | # | Cifra | Qué muestra |
 |---|---|---|
-| 1 | <span class="ci-ui">Conversaciones</span> | Conversaciones con al menos una respuesta en el intervalo. |
-| 2 | <span class="ci-ui">Preguntas</span> | Respuestas en el intervalo (una por pregunta, incluso si falló o se detuvo). |
-| 3 | <span class="ci-ui">Tokens</span> | Tokens de prompt y de respuesta sumados; debajo: <span class="ci-ui">… prompt · … respuesta</span>. El prompt contiene la pregunta, la conversación hasta ese momento y los pasajes que el chat encontró en los proyectos, por lo que suele ser mucho más extenso que la respuesta. |
-| 4 | <span class="ci-ui">Velocidad</span> | <span class="ci-ui">tokens/s</span> de respuesta durante la escritura: los tokens de respuesta posteriores al primero, divididos por el tiempo transcurrido desde el primer token hasta el final. No se cuentan la espera en la cola ni la lectura del prompt. |
-| 5 | <span class="ci-ui">Tiempo de respuesta</span> | El tiempo medio desde la pregunta hasta el final de la respuesta; debajo: <span class="ci-ui">p95 … · primer token …</span> (el percentil 95 y el tiempo medio hasta que apareció la primera palabra). |
-| 6 | <span class="ci-ui">Errores</span> | Respuestas que terminaron con un error; debajo: <span class="ci-ui">… detenidas</span> (respuestas que el usuario detuvo). |
-| 7 | <span class="ci-ui">Útil / no útil</span> | Las valoraciones de las respuestas por parte de los usuarios (<span class="ci-ui">Valoraciones de las respuestas</span>). |
-| 8 | <span class="ci-ui">Llamadas a herramientas</span> | Las llamadas a herramientas que realiza el modelo durante sus respuestas (búsqueda en proyectos, documentos, relaciones, etc.); debajo: <span class="ci-ui">… búsquedas web</span>. |
-| 9 | <span class="ci-ui">Usuarios activos</span> | Usuarios con al menos una respuesta en el intervalo (solo en esta página). |
+| 1 | <span class="ci-ui" data-key="ChatConversations">Conversaciones</span> | Conversaciones con al menos una respuesta en el intervalo. |
+| 2 | <span class="ci-ui" data-key="ChatUsageQuestions">Preguntas</span> | Respuestas en el intervalo (una por pregunta, incluso si falló o se detuvo). |
+| 3 | <span class="ci-ui" data-key="ChatUsageTokens">Tokens</span> | Tokens de prompt y de respuesta sumados; debajo: <span class="ci-ui">… prompt · … respuesta</span>. El prompt contiene la pregunta, la conversación hasta ese momento y los pasajes que el chat encontró en los proyectos, por lo que suele ser mucho más extenso que la respuesta. |
+| 4 | <span class="ci-ui" data-key="ChatUsageSpeed">Velocidad</span> | <span class="ci-ui" data-key="ChatTokensPerSecond">tokens/s</span> de respuesta durante la escritura: los tokens de respuesta posteriores al primero, divididos por el tiempo transcurrido desde el primer token hasta el final. No se cuentan la espera en la cola ni la lectura del prompt. |
+| 5 | <span class="ci-ui" data-key="ChatUsageLatency">Tiempo de respuesta</span> | El tiempo medio desde la pregunta hasta el final de la respuesta; debajo: <span class="ci-ui">p95 … · primer token …</span> (el percentil 95 y el tiempo medio hasta que apareció la primera palabra). |
+| 6 | <span class="ci-ui" data-key="ChatUsageErrors">Errores</span> | Respuestas que terminaron con un error; debajo: <span class="ci-ui">… detenidas</span> (respuestas que el usuario detuvo). |
+| 7 | <span class="ci-ui" data-key="ChatUsageFeedback">Útil / no útil</span> | Las valoraciones de las respuestas por parte de los usuarios (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Valoraciones de las respuestas</span>). |
+| 8 | <span class="ci-ui" data-key="ChatUsageTools">Llamadas a herramientas</span> | Las llamadas a herramientas que realiza el modelo durante sus respuestas (búsqueda en proyectos, documentos, relaciones, etc.); debajo: <span class="ci-ui">… búsquedas web</span>. |
+| 9 | <span class="ci-ui" data-key="ChatUsageUsers">Usuarios activos</span> | Usuarios con al menos una respuesta en el intervalo (solo en esta página). |
 
 ### Gráficos y tablas {#charts-and-tables}
 
 <Screenshot name="chat-analytics/by-model" alt="Por modelo: tokens y preguntas por modelo, y las preguntas y los errores a lo largo del tiempo" />
 
-- <span class="ci-ui">Por modelo</span> (gráfico de barras): tokens y preguntas de los ocho modelos con más tokens.
-- <span class="ci-ui">Preguntas y errores a lo largo del tiempo</span>: por hora o por día, como en el gráfico de tokens.
+- <span class="ci-ui" data-key="ChatUsageByModel">Por modelo</span> (gráfico de barras): tokens y preguntas de los ocho modelos con más tokens.
+- <span class="ci-ui" data-key="ChatUsageQuestionsPerDay">Preguntas y errores a lo largo del tiempo</span>: por hora o por día, como en el gráfico de tokens.
 
 <Screenshot name="chat-analytics/by-user" alt="La tabla Por usuario con conversaciones, preguntas, tokens de prompt y de respuesta, velocidad, tiempo de respuesta, errores, valoraciones y llamadas a herramientas" />
 
-Las tablas <span class="ci-ui">Por usuario</span> y <span class="ci-ui">Por modelo</span> tienen una fila por usuario o modelo (primero los que tienen más
-tokens, se pueden ordenar por cualquier columna, 10 filas por página): <span class="ci-ui">Conversaciones</span>,
-<span class="ci-ui">Preguntas</span>, <span class="ci-ui">Tokens de prompt</span>, <span class="ci-ui">Tokens de respuesta</span>,
-<span class="ci-ui">Velocidad</span>, <span class="ci-ui">Tiempo de respuesta</span>, <span class="ci-ui">Errores</span>,
-<span class="ci-ui">Útil / no útil</span> y <span class="ci-ui">Llamadas a herramientas</span>.
+Las tablas <span class="ci-ui" data-key="ByUser">Por usuario</span> y <span class="ci-ui" data-key="ChatUsageByModel">Por modelo</span> tienen una fila por usuario o modelo (primero los que tienen más
+tokens, se pueden ordenar por cualquier columna, 10 filas por página): <span class="ci-ui" data-key="ChatConversations">Conversaciones</span>,
+<span class="ci-ui" data-key="ChatUsageQuestions">Preguntas</span>, <span class="ci-ui" data-key="ChatUsagePromptTokens">Tokens de prompt</span>, <span class="ci-ui" data-key="ChatUsageAnswerTokens">Tokens de respuesta</span>,
+<span class="ci-ui" data-key="ChatUsageSpeed">Velocidad</span>, <span class="ci-ui" data-key="ChatUsageLatency">Tiempo de respuesta</span>, <span class="ci-ui" data-key="ChatUsageErrors">Errores</span>,
+<span class="ci-ui" data-key="ChatUsageFeedback">Útil / no útil</span> y <span class="ci-ui" data-key="ChatUsageTools">Llamadas a herramientas</span>.
 
-Si no hay respuestas en el intervalo, los gráficos y las tablas se sustituyen por <span class="ci-ui">No hay uso del chat en este periodo</span> —
-<span class="ci-ui">Aquí se cuenta cada respuesta del chat de IA (tokens, tiempo, valoraciones), sin su texto.</span>
+Si no hay respuestas en el intervalo, los gráficos y las tablas se sustituyen por <span class="ci-ui" data-key="ChatUsageEmpty">No hay uso del chat en este periodo</span> —
+<span class="ci-ui" data-key="ChatUsageEmptyHint">Aquí se cuenta cada respuesta del chat de IA (tokens, tiempo, valoraciones), sin su texto.</span>
 
 ## Exportar {#export}
 
-<span class="ci-ui">Exportar CSV</span> descarga los datos del intervalo, usuario y modelo seleccionados desde `GET /api/v1/admin/chat/analytics.csv`:
+<span class="ci-ui" data-key="ExportCsv">Exportar CSV</span> descarga los datos del intervalo, usuario y modelo seleccionados desde `GET /api/v1/admin/chat/analytics.csv`:
 una fila por día, usuario y modelo con las columnas `day`, `user`, `model`, `conversations`, `questions`, `prompt_tokens`,
 `completion_tokens`, `tokens_per_second`, `avg_latency_ms`, `errors`, `stopped`, `feedback_up`, `feedback_down`, `tool_calls` y
 `web_searches`. No contiene ningún texto de los chats.
@@ -104,15 +104,15 @@ una fila por día, usuario y modelo con las columnas `day`, `user`, `model`, `co
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">No se pudieron cargar los análisis.</span> | No se pudo leer la base de datos o el intervalo no es válido. | <span class="ci-ui">Reintentar</span>; consulte el registro del servidor. |
-| <span class="ci-ui">No hay uso del chat en este periodo</span> | Nadie utilizó el chat en el intervalo o los filtros excluyen todos los datos. | Seleccione un intervalo más largo, <span class="ci-ui">Todos los usuarios</span> y <span class="ci-ui">Todos los modelos</span>. El chat está desactivado hasta que un administrador lo active en [Modelos de IA locales](./local-ai-models#enable-the-ai-chat). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">No se pudieron cargar los análisis.</span> | No se pudo leer la base de datos o el intervalo no es válido. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; consulte el registro del servidor. |
+| <span class="ci-ui" data-key="ChatUsageEmpty">No hay uso del chat en este periodo</span> | Nadie utilizó el chat en el intervalo o los filtros excluyen todos los datos. | Seleccione un intervalo más largo, <span class="ci-ui" data-key="AllUsers">Todos los usuarios</span> y <span class="ci-ui" data-key="ChatUsageAllModels">Todos los modelos</span>. El chat está desactivado hasta que un administrador lo active en [Modelos de IA locales](./local-ai-models#enable-the-ai-chat). |
 | <span class="ci-ui">Este periodo tiene más de 200 000 respuestas: las cifras abarcan las primeras 200 000. Seleccione un periodo más corto para obtener cifras completas.</span> | Las cifras se calculan a partir de un máximo de 200 000 respuestas por solicitud. | Seleccione un intervalo más corto. |
 
 ## Casos de uso {#use-cases}
 
-- **¿Se utiliza el chat?** <span class="ci-ui">Usuarios activos</span> y <span class="ci-ui">Preguntas</span> durante
-  <span class="ci-ui">90 días</span>.
-- **Un modelo lento.** Compare la <span class="ci-ui">Velocidad</span> de los modelos en *Por modelo*. Una velocidad baja suele indicar que el modelo se ejecuta en
+- **¿Se utiliza el chat?** <span class="ci-ui" data-key="ChatUsageUsers">Usuarios activos</span> y <span class="ci-ui" data-key="ChatUsageQuestions">Preguntas</span> durante
+  <span class="ci-ui" data-key="Range90d">90 días</span>.
+- **Un modelo lento.** Compare la <span class="ci-ui" data-key="ChatUsageSpeed">Velocidad</span> de los modelos en *Por modelo*. Una velocidad baja suele indicar que el modelo se ejecuta en
   la CPU o con solo parte de sus capas en la GPU: consulte [Modelos de IA locales](./local-ai-models) y [Rendimiento de los
   modelos](./model-performance). Un tiempo de <span class="ci-ui">primer token</span> largo con una velocidad normal indica que los prompts son largos o que
   las preguntas están esperando a que quede una plaza libre.

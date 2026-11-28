@@ -22,10 +22,10 @@ kendisine verilen sunucuyu Veritabanı bağlantıları altına da kaydeder; böy
 
 | Gereksinim | Nedeni | Denetleyen |
 |---|---|---|
-| PostgreSQL **13 veya üzeri** | Şemanın gerektirdiği özellikler | <span class="ci-ui">PostgreSQL sürümü</span> |
-| Sunucuda **pgvector** uzantısının kurulu olması | Vektörler ve bunların HNSW dizini | <span class="ci-ui">pgvector kullanılabilir</span> |
-| `template1` içinde pgvector etkin olması (veya bir süper kullanıcı ya da pgvector uzantısının güvenilir olarak işaretlenmiş olması) | Yeni bir proje veritabanı pgvector uzantısını etkinleştirebilmelidir; pgvector güvenilir bir uzantı değildir | <span class="ci-ui">Yeni veritabanlarında pgvector</span> |
-| **CREATEDB** yetkisine sahip bir rol (hazırlık kullanıcısı) | Her proje, bu rolün oluşturduğu ve sahibi olduğu ayrı bir veritabanı alır | <span class="ci-ui">Veritabanı oluşturma ayrıcalığı</span> |
+| PostgreSQL **13 veya üzeri** | Şemanın gerektirdiği özellikler | <span class="ci-ui" data-key="CheckServerVersion">PostgreSQL sürümü</span> |
+| Sunucuda **pgvector** uzantısının kurulu olması | Vektörler ve bunların HNSW dizini | <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector kullanılabilir</span> |
+| `template1` içinde pgvector etkin olması (veya bir süper kullanıcı ya da pgvector uzantısının güvenilir olarak işaretlenmiş olması) | Yeni bir proje veritabanı pgvector uzantısını etkinleştirebilmelidir; pgvector güvenilir bir uzantı değildir | <span class="ci-ui" data-key="CheckPgvectorInstallable">Yeni veritabanlarında pgvector</span> |
+| **CREATEDB** yetkisine sahip bir rol (hazırlık kullanıcısı) | Her proje, bu rolün oluşturduğu ve sahibi olduğu ayrı bir veritabanı alır | <span class="ci-ui" data-key="CheckCreateDatabase">Veritabanı oluşturma ayrıcalığı</span> |
 | Yeterli sayıda bağlantı (`max_connections`) | Her ContextIndex süreci bağlantı havuzları tutar | Veritabanı bağlantıları sayfasının *Bağlantılar* bölümü |
 
 Windows, Debian/Ubuntu, Red Hat, macOS, Docker ve yönetilen bulut hizmetlerinde pgvector kurulumu,
@@ -90,12 +90,12 @@ ve `template1` veritabanına bağlandığı için `all` değeri gereklidir. Ard�
 
 | Mod | Anlamı |
 |---|---|
-| <span class="ci-ui">Zorunlu</span> | Şifreli. Sertifika doğrulaması <span class="ci-ui">Sertifika yetkilisi ve ana bilgisayar adı</span> (varsayılan), <span class="ci-ui">Sertifika yetkilisi</span> veya <span class="ci-ui">Yok (yalnızca şifrele)</span> olabilir. |
-| <span class="ci-ui">Tercih et (sunulduğunda TLS)</span> | Sunucu TLS sunuyorsa şifreli; sertifika doğrulanmaz. |
-| <span class="ci-ui">Devre dışı (şifresiz)</span> | TLS kullanılmaz. Yalnızca aynı makinede veya bir Docker ağı içinde. |
+| <span class="ci-ui" data-key="TlsRequire">Zorunlu</span> | Şifreli. Sertifika doğrulaması <span class="ci-ui" data-key="ValidateFull">Sertifika yetkilisi ve ana bilgisayar adı</span> (varsayılan), <span class="ci-ui" data-key="ValidateCa">Sertifika yetkilisi</span> veya <span class="ci-ui" data-key="ValidateNone">Yok (yalnızca şifrele)</span> olabilir. |
+| <span class="ci-ui" data-key="TlsPrefer">Tercih et (sunulduğunda TLS)</span> | Sunucu TLS sunuyorsa şifreli; sertifika doğrulanmaz. |
+| <span class="ci-ui" data-key="TlsDisable">Devre dışı (şifresiz)</span> | TLS kullanılmaz. Yalnızca aynı makinede veya bir Docker ağı içinde. |
 
 Kendi sertifika yetkilinizden alınmış bir sunucu sertifikası için kök sertifikayı (`.crt`, `.pem` veya `.cer`),
-[veri dizininin](../administration/data-directory) `certificates` klasörüne koyun ve <span class="ci-ui">Kök sertifika</span>
+[veri dizininin](../administration/data-directory) `certificates` klasörüne koyun ve <span class="ci-ui" data-key="RootCertificate">Kök sertifika</span>
 olarak seçin. Aksi takdirde işletim sisteminin güven deposu kullanılır. İlk çalıştırma kurulumu, işletim sisteminin güven deposuna karşı tam doğrulamayla
 üç modu sunar; kök sertifika daha sonra Veritabanı bağlantıları altında seçilebilir.
 
@@ -103,8 +103,8 @@ olarak seçin. Aksi takdirde işletim sisteminin güven deposu kullanılır. İl
 
 ### İlk çalıştırma kurulumunda {#in-the-first-run-setup}
 
-<span class="ci-ui">Bunun yerine PostgreSQL kullan</span> seçeneğini seçin; ana bilgisayarı, portu, hazırlık kullanıcısını, parolasını, yönetim
-veritabanının adını ve TLS modunu girin, ardından <span class="ci-ui">Test et ve PostgreSQL kullan</span> seçeneğini seçin. Her alan ve denetim,
+<span class="ci-ui" data-key="SetupUsePostgres">Bunun yerine PostgreSQL kullan</span> seçeneğini seçin; ana bilgisayarı, portu, hazırlık kullanıcısını, parolasını, yönetim
+veritabanının adını ve TLS modunu girin, ardından <span class="ci-ui" data-key="SetupUsePostgresSubmit">Test et ve PostgreSQL kullan</span> seçeneğini seçin. Her alan ve denetim,
 [İlk çalıştırma kurulumu](../getting-started/first-run-setup#postgresql) sayfasında açıklanır.
 
 ### Yapılandırmayla {#by-configuration}
@@ -126,26 +126,26 @@ ortam değişkenlerinde veya bir gizli bilgi deposunda tutun. CLI aynı ortam de
 
 | Alan | Varsayılan | Anlamı |
 |---|---|---|
-| <span class="ci-ui">Ana bilgisayar adı veya IP adresi</span> | – | Sunucu |
-| <span class="ci-ui">Port</span> | 5432 | 1 ile 65535 arası |
-| <span class="ci-ui">Hazırlık kullanıcısı</span> | – | <span class="ci-ui">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> |
-| <span class="ci-ui">Parola</span> | – | <span class="ci-ui">Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</span> Düzenleme sırasında boş bırakılırsa kayıtlı parola korunur. |
-| <span class="ci-ui">Çalışma zamanı kullanıcısı (önerilir)</span> | boş | <span class="ci-ui">Tüm okuma ve yazma işlemleri için CREATEDB yetkisi olmayan kısıtlı bir rol; boş = hazırlık kullanıcısı.</span> |
-| <span class="ci-ui">Çalışma zamanı parolası</span> | – | Çalışma zamanı kullanıcısı girildiğinde etkinleşir |
-| <span class="ci-ui">SSL/TLS modu</span> | Zorunlu | <span class="ci-ui">Ağ üzerinden erişilen sunucular için TLS zorunlu tutun.</span> |
-| <span class="ci-ui">Sertifika doğrulama</span> | Sertifika yetkilisi ve ana bilgisayar adı | Yalnızca Zorunlu modunda |
-| <span class="ci-ui">Kök sertifika</span> | İşletim sisteminin güven deposu | `certificates` klasöründeki dosyalar |
-| <span class="ci-ui">Bağlantı zaman aşımı</span> | 15 s | 1 ile 300 s arası |
-| <span class="ci-ui">Bakım veritabanı</span> | `postgres` | <span class="ci-ui">Sunucu düzeyindeki denetimler ve CREATE DATABASE için kullanılır (genellikle postgres).</span> |
+| <span class="ci-ui" data-key="HostOrIp">Ana bilgisayar adı veya IP adresi</span> | – | Sunucu |
+| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 5432 | 1 ile 65535 arası |
+| <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</span> Düzenleme sırasında boş bırakılırsa kayıtlı parola korunur. |
+| <span class="ci-ui" data-key="RuntimeUser">Çalışma zamanı kullanıcısı (önerilir)</span> | boş | <span class="ci-ui" data-key="RuntimeUserHint">Tüm okuma ve yazma işlemleri için CREATEDB yetkisi olmayan kısıtlı bir rol; boş = hazırlık kullanıcısı.</span> |
+| <span class="ci-ui" data-key="RuntimePassword">Çalışma zamanı parolası</span> | – | Çalışma zamanı kullanıcısı girildiğinde etkinleşir |
+| <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> | Zorunlu | <span class="ci-ui" data-key="TlsModeHint">Ağ üzerinden erişilen sunucular için TLS zorunlu tutun.</span> |
+| <span class="ci-ui" data-key="CertificateValidation">Sertifika doğrulama</span> | Sertifika yetkilisi ve ana bilgisayar adı | Yalnızca Zorunlu modunda |
+| <span class="ci-ui" data-key="RootCertificate">Kök sertifika</span> | İşletim sisteminin güven deposu | `certificates` klasöründeki dosyalar |
+| <span class="ci-ui" data-key="ConnectionTimeout">Bağlantı zaman aşımı</span> | 15 s | 1 ile 300 s arası |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Bakım veritabanı</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Sunucu düzeyindeki denetimler ve CREATE DATABASE için kullanılır (genellikle postgres).</span> |
 
-<span class="ci-ui">Bağlantıyı test et</span> on bir denetim çalıştırır ve sunucuda hiçbir şeyi değiştirmez. <span class="ci-ui">Bir hazırlık testine izin ver</span>
+<span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> on bir denetim çalıştırır ve sunucuda hiçbir şeyi değiştirmez. <span class="ci-ui" data-key="AllowProvisioningProbe">Bir hazırlık testine izin ver</span>
 ayrıca geçici bir `ci_probe_…` veritabanı oluşturur, pgvector uzantısını etkinleştirir, bir tablo kullanır (çalışma zamanı kullanıcısı olarak)
-ve geçici veritabanını tekrar kaldırır. <span class="ci-ui">Değişiklikleri kaydet</span> önce test eder ve CREATEDB yetkisi olmayan bir hazırlık kullanıcısını kaydetmeyi reddeder.
+ve geçici veritabanını tekrar kaldırır. <span class="ci-ui" data-key="SaveChanges">Değişiklikleri kaydet</span> önce test eder ve CREATEDB yetkisi olmayan bir hazırlık kullanıcısını kaydetmeyi reddeder.
 Her denetim ve mesaj ile bunların çözümleri: [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection). Sayfanın
 kendisi: [Veritabanı bağlantıları](../administration/database-connections).
 
 Ardından aynı sayfanın *Yeni projeler* bölümünde yeni projeler için varsayılan olarak PostgreSQL seçin veya proje
-sihirbazında proje bazında seçin (<span class="ci-ui">Bilgi veritabanı</span>).
+sihirbazında proje bazında seçin (<span class="ci-ui" data-key="KnowledgeDatabase">Bilgi veritabanı</span>).
 
 ## Bağlantı bütçesi {#the-connection-budget}
 
@@ -158,7 +158,7 @@ Her ContextIndex sürecinin (web sunucusu, her CLI komutu ve her yerel MCP sunuc
 
 PostgreSQL varsayılan olarak 100 bağlantı kabul eder (`max_connections`); bunların 3 tanesi süper kullanıcılar için ayrılmıştır. Birden fazla süreç bu sınırı
 aşabilir; bu durumda yeni bağlantılar `sorry, too many clients already` hatasıyla başarısız olur. Veritabanı bağlantıları sayfası, yapılandırmanızın en kötü durumunu
-*Bağlantılar* bölümünde (<span class="ci-ui">Sunucunun bağlantıları tükenebilir</span>) ve yapılması gereken değişiklikleri gösterir:
+*Bağlantılar* bölümünde (<span class="ci-ui" data-key="DbConnBudgetExceeded">Sunucunun bağlantıları tükenebilir</span>) ve yapılması gereken değişiklikleri gösterir:
 
 - yönetim veritabanının bağlantı dizesinde `Maximum Pool Size=20` (veya benzer bir değer) ayarlayın;
 - `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` veya `ContextIndex:Storage:PostgresMaxOpenDatabases` değerini düşürün;

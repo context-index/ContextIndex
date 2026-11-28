@@ -133,15 +133,15 @@ clients keep working.
 ## From the application {#from-the-application}
 
 A direct installation (an extracted release archive, as a Windows service, a systemd service, a launchd agent or in a console) can
-install a newer release itself: **Administration → Updates**, <span class="ci-ui">Install update</span>, then
-<span class="ci-ui">Restart and install</span> (or `contextindex updates install <version>` and `contextindex updates install-restart`).
+install a newer release itself: **Administration → Updates**, <span class="ci-ui" data-key="UpdInstButton">Install update</span>, then
+<span class="ci-ui" data-key="UpdInstRestart">Restart and install</span> (or `contextindex updates install <version>` and `contextindex updates install-restart`).
 It follows the same rules as the manual procedure below, automated:
 
 | Manual step | In-app installation |
 |---|---|
 | Verify the download | SHA-256 against `SHA256SUMS.txt` and GitHub's digest, then a test start of both new programs on this machine. |
 | Install next to the old version, never over it | Extracted to `<folder>.update-<version>` next to the installation (Linux/macOS link layout: `contextindex-<version>-<rid>` and the `current` link). |
-| Back up | The new version backs up SQLite (verified) before it upgrades; PostgreSQL needs your `pg_dump` and the confirmation <span class="ci-ui">I have backed up every PostgreSQL database (pg_dump)</span>. |
+| Back up | The new version backs up SQLite (verified) before it upgrades; PostgreSQL needs your `pg_dump` and the confirmation <span class="ci-ui" data-key="UpdInstConfirmBackup">I have backed up every PostgreSQL database (pg_dump)</span>. |
 | Stop, point the service at the new folder, start | One restart: the folders are switched while no ContextIndex process runs (Windows: a PowerShell helper after the process ended); the service manager (exit code 75) or ContextIndex starts the new version. |
 | Keep the old folder as the way back | Kept as `<folder>.previous-<version>`; **automatic rollback** when the new version does not start, including the SQLite database it upgraded. |
 
@@ -267,7 +267,7 @@ and the superuser `postgres` has its own password (`CONTEXTINDEX_DB_SUPERUSER_PA
 
 Volumes created **before** this change keep working, but there ContextIndex still connects as the superuser `contextindex` (the
 image's bootstrap superuser; PostgreSQL cannot take its superuser right away, and init scripts never run on an existing volume). The
-check <span class="ci-ui">Database creation privilege</span> of the saved connection then reads
+check <span class="ci-ui" data-key="CheckCreateDatabase">Database creation privilege</span> of the saved connection then reads
 <span class="ci-ui">'contextindex' is a superuser (a role with only CREATEDB is sufficient and safer).</span> To switch such a volume to a
 separate application role, for example `contextindex_app`:
 
@@ -295,8 +295,8 @@ Then:
    `CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (the superuser `contextindex` keeps its password; the
    variable is only read when a volume is initialized).
 2. Start again: `docker compose $F up -d`.
-3. Edit the saved PostgreSQL connection (**Administration → Database connections**): <span class="ci-ui">Provisioning user</span>
-   `contextindex_app` with the new password, then <span class="ci-ui">Re-test saved connection</span>. All checks pass, and the
+3. Edit the saved PostgreSQL connection (**Administration → Database connections**): <span class="ci-ui" data-key="ProvisioningUser">Provisioning user</span>
+   `contextindex_app` with the new password, then <span class="ci-ui" data-key="RetestConnection">Re-test saved connection</span>. All checks pass, and the
    superuser note is gone.
 4. Optionally change the superuser's password (`ALTER ROLE contextindex PASSWORD '…'`), since ContextIndex knew it until now.
 

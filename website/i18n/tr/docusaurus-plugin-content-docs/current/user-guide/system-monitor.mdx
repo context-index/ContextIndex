@@ -28,28 +28,28 @@ Kenar çubuğunda **İzleme → Sistem izleyicisi** altından açın (adres `/mo
   ]}
 />
 
-1. [Zaman aralığı](#time-range-and-history): <span class="ci-ui">Canlı (5 dk)</span> (varsayılan) veya kayıtlı bir aralık.
-2. <span class="ci-ui">Görünüm</span>: <span class="ci-ui">Grafikler</span> veya <span class="ci-ui">Tablolar</span>. *Tablolar*, her
+1. [Zaman aralığı](#time-range-and-history): <span class="ci-ui" data-key="RangeLive5m">Canlı (5 dk)</span> (varsayılan) veya kayıtlı bir aralık.
+2. <span class="ci-ui" data-key="MonViewMode">Görünüm</span>: <span class="ci-ui" data-key="MonViewCharts">Grafikler</span> veya <span class="ci-ui" data-key="MonViewTables">Tablolar</span>. *Tablolar*, her
    grafiğin altına değerleri içeren bir tablo ekler (kesin değerleri okumak ve ekran okuyucular için yararlıdır).
-3. <span class="ci-ui">Duraklat</span> / <span class="ci-ui">Sürdür</span> (yalnızca canlı görünümde): değerleri okuyabilmeniz için
-   canlı güncellemeyi durdurur; bu sırada alınan ölçümler saklanır ve *Sürdür* seçeneği tüm pencereyi yeniden gösterir. Yanındaki <span class="ci-ui">Ayarlar</span>
+3. <span class="ci-ui" data-key="MonPause">Duraklat</span> / <span class="ci-ui" data-key="MonResume">Sürdür</span> (yalnızca canlı görünümde): değerleri okuyabilmeniz için
+   canlı güncellemeyi durdurur; bu sırada alınan ölçümler saklanır ve *Sürdür* seçeneği tüm pencereyi yeniden gösterir. Yanındaki <span class="ci-ui" data-key="AiSettings">Ayarlar</span>
    seçeneği [izleme ayarlarını](../administration/monitoring) açar.
 4. Durum satırı: <span class="ci-ui">Örnekleme: …</span> ve ardından <span class="ci-ui">canlı, her … sn'de bir ölçüm (bu sekme
-   gizliyken duraklatılır)</span>, <span class="ci-ui">canlı görünüm duraklatıldı</span> veya <span class="ci-ui">kayıtlı geçmiş</span>. Nokta,
+   gizliyken duraklatılır)</span>, <span class="ci-ui" data-key="MonStatusPaused">canlı görünüm duraklatıldı</span> veya <span class="ci-ui" data-key="MonStatusHistory">kayıtlı geçmiş</span>. Nokta,
    canlı görünüm çalışırken yeşildir.
 5. Her biri son dakikanın eğilimini ve kendi bölümüne bir bağlantıyı içeren kutucuklar:
 
    | Kutucuk | Değer | Altında |
    |---|---|---|
-   | <span class="ci-ui">CPU</span> | Tüm bilgisayar | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui">Bellek</span> | Kullanımdaki bellek | <span class="ci-ui">… / …</span> |
-   | <span class="ci-ui">Diskler</span> | En meşgul diskin etkin süresi | <span class="ci-ui">En meşgul disk · okuma … · yazma …</span> |
-   | <span class="ci-ui">Ağ</span> | Alınan ve gönderilen toplamı | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui">GPU</span> | En meşgul GPU'nun en meşgul motoru veya <span class="ci-ui">Kullanılamıyor</span> | <span class="ci-ui">… GPU, en meşgul motor</span> veya <span class="ci-ui">Nedeni aşağıdaki bölümde açıklanıyor</span> |
-   | <span class="ci-ui">Sıcaklıklar</span> | En sıcak sensör | <span class="ci-ui">En sıcak sensör</span> veya <span class="ci-ui">Nedeni aşağıdaki bölümde açıklanıyor</span> |
+   | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Tüm bilgisayar | <span class="ci-ui">ContextIndex: …</span> |
+   | <span class="ci-ui" data-key="AiRtMemoryColumn">Bellek</span> | Kullanımdaki bellek | <span class="ci-ui">… / …</span> |
+   | <span class="ci-ui" data-key="MonDisks">Diskler</span> | En meşgul diskin etkin süresi | <span class="ci-ui">En meşgul disk · okuma … · yazma …</span> |
+   | <span class="ci-ui" data-key="MonNetwork">Ağ</span> | Alınan ve gönderilen toplamı | <span class="ci-ui">↓ … · ↑ …</span> |
+   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | En meşgul GPU'nun en meşgul motoru veya <span class="ci-ui" data-key="DatabaseUnhealthy">Kullanılamıyor</span> | <span class="ci-ui">… GPU, en meşgul motor</span> veya <span class="ci-ui" data-key="MonSeeReason">Nedeni aşağıdaki bölümde açıklanıyor</span> |
+   | <span class="ci-ui" data-key="MonSensors">Sıcaklıklar</span> | En sıcak sensör | <span class="ci-ui" data-key="DiagRptTemperature">En sıcak sensör</span> veya <span class="ci-ui" data-key="MonSeeReason">Nedeni aşağıdaki bölümde açıklanıyor</span> |
 
 6. Bölümlere bağlantılar: [CPU](#cpu), [Bellek](#memory), [Diskler](#disks), [Ağ](#network), [GPU](#gpu),
-   [Sıcaklıklar](#temperatures), <span class="ci-ui">Kapsayıcı sınırları</span> (yalnızca bir [kapsayıcıda](#container-limits)) ve
+   [Sıcaklıklar](#temperatures), <span class="ci-ui" data-key="ContainerLimits">Kapsayıcı sınırları</span> (yalnızca bir [kapsayıcıda](#container-limits)) ve
    [ContextIndex işlemi](#contextindex-process).
 
 Bir değer [izleme ayarlarındaki](../administration/monitoring) alarm eşiklerinin dışındayken kutucukların üzerinde
@@ -57,11 +57,11 @@ uyarılar görünür:
 
 | Uyarı | Ne zaman |
 |---|---|
-| <span class="ci-ui">Yüksek CPU kullanımı</span> — <span class="ci-msg">Bilgisayarın CPU'su … düzeyinde (eşik …); bunun … kadarını ContextIndex kullanıyor.</span> | CPU kullanımı CPU eşiğinde veya üzerindeyken (varsayılan %90). |
-| <span class="ci-ui">Yüksek bellek kullanımı</span> — <span class="ci-msg">Ana bilgisayar bellek kullanımı … (eşik …).</span> | Bellek kullanımı bellek eşiğinde veya üzerindeyken (varsayılan %90). |
-| <span class="ci-ui">Düşük disk alanı</span> — <span class="ci-msg">Veri biriminin yalnızca … kadarı boş (eşik …).</span> | Veri dizininin bulunduğu birimin boş alanı eşikte veya altındayken (varsayılan %10). |
-| <span class="ci-ui">Kapsayıcı bellek sınırına neredeyse ulaşıldı</span> — <span class="ci-msg">Kapsayıcı, … sınırının … kadarını kullanıyor.</span> | Bir kapsayıcıda, bellek kullanımı kendi sınırına göre hesaplanan bellek eşiğinde veya üzerindeyken. |
-| <span class="ci-ui">Yüksek sıcaklık</span> — <span class="ci-msg">En sıcak sensör … bildiriyor (eşik …).</span> | Bir sıcaklık eşiği ayarlanmışsa (varsayılan olarak kapalı) ve bu eşiğe ulaşılmışsa. |
+| <span class="ci-ui" data-key="HighCpuTitle">Yüksek CPU kullanımı</span> — <span class="ci-msg">Bilgisayarın CPU'su … düzeyinde (eşik …); bunun … kadarını ContextIndex kullanıyor.</span> | CPU kullanımı CPU eşiğinde veya üzerindeyken (varsayılan %90). |
+| <span class="ci-ui" data-key="HighMemoryTitle">Yüksek bellek kullanımı</span> — <span class="ci-msg">Ana bilgisayar bellek kullanımı … (eşik …).</span> | Bellek kullanımı bellek eşiğinde veya üzerindeyken (varsayılan %90). |
+| <span class="ci-ui" data-key="LowDiskTitle">Düşük disk alanı</span> — <span class="ci-msg">Veri biriminin yalnızca … kadarı boş (eşik …).</span> | Veri dizininin bulunduğu birimin boş alanı eşikte veya altındayken (varsayılan %10). |
+| <span class="ci-ui" data-key="ContainerMemoryTitle">Kapsayıcı bellek sınırına neredeyse ulaşıldı</span> — <span class="ci-msg">Kapsayıcı, … sınırının … kadarını kullanıyor.</span> | Bir kapsayıcıda, bellek kullanımı kendi sınırına göre hesaplanan bellek eşiğinde veya üzerindeyken. |
+| <span class="ci-ui" data-key="NotifyTemperatureHigh">Yüksek sıcaklık</span> — <span class="ci-msg">En sıcak sensör … bildiriyor (eşik …).</span> | Bir sıcaklık eşiği ayarlanmışsa (varsayılan olarak kapalı) ve bu eşiğe ulaşılmışsa. |
 
 Bu uyarılar, gösterilen ölçümü açıklar. Alarmlar (yöneticilere gönderilen bildirimler) sunucu tarafından ayrı olarak değerlendirilir:
 [Bildirimler](../administration/notifications) sayfasına bakın.
@@ -80,22 +80,22 @@ Bu uyarılar, gösterilen ölçümü açıklar. Alarmlar (yöneticilere gönderi
   ]}
 />
 
-1. <span class="ci-ui">Tüm bilgisayar</span>, <span class="ci-ui">ContextIndex</span>, <span class="ci-ui">Diğer programlar</span>
-   ve <span class="ci-ui">Saat hızı</span> (geçerli saat hızı, biliniyorsa <span class="ci-ui">temel …</span> ile birlikte). Bölümün
+1. <span class="ci-ui" data-key="MonWholeComputer">Tüm bilgisayar</span>, <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>, <span class="ci-ui" data-key="MonOtherPrograms">Diğer programlar</span>
+   ve <span class="ci-ui" data-key="MonClock">Saat hızı</span> (geçerli saat hızı, biliniyorsa <span class="ci-ui">temel …</span> ile birlikte). Bölümün
    alt başlığı işlemci modelidir.
-2. <span class="ci-ui">CPU kullanımı</span>: ContextIndex, diğer programlar ve <span class="ci-ui">Boşta</span> olarak bölünmüş tek bir çubuk;
-   beraberinde şu not bulunur: <span class="ci-ui">Diğer programlar = tüm bilgisayar eksi ContextIndex. Tüm değerler, Görev Yöneticisi'nin
+2. <span class="ci-ui" data-key="MonCpuShare">CPU kullanımı</span>: ContextIndex, diğer programlar ve <span class="ci-ui" data-key="LuIdle">Boşta</span> olarak bölünmüş tek bir çubuk;
+   beraberinde şu not bulunur: <span class="ci-ui" data-key="MonCpuShareHint">Diğer programlar = tüm bilgisayar eksi ContextIndex. Tüm değerler, Görev Yöneticisi'nin
    gösterdiği gibi işlemci süresinin paylarıdır (saat hızı sayılmaz).</span>
-3. Zaman aralığı boyunca <span class="ci-ui">CPU kullanımı: tüm bilgisayar ve ContextIndex</span>; CPU alarm eşiği
-   <span class="ci-ui">Uyarı eşiği</span> çizgisi olarak gösterilir.
-4. <span class="ci-ui">Mantıksal işlemciler</span>: her mantıksal işlemci için yüküne göre doldurulan ve renklendirilen, numarasını
+3. Zaman aralığı boyunca <span class="ci-ui" data-key="MonCpuChart">CPU kullanımı: tüm bilgisayar ve ContextIndex</span>; CPU alarm eşiği
+   <span class="ci-ui" data-key="WarningThreshold">Uyarı eşiği</span> çizgisi olarak gösterilir.
+4. <span class="ci-ui" data-key="DiagRptProcessors">Mantıksal işlemciler</span>: her mantıksal işlemci için yüküne göre doldurulan ve renklendirilen, numarasını
    ve değerini içeren bir kutucuk (biliniyorsa araç ipucunda saat hızı da gösterilir).
-5. Bilgiler: <span class="ci-ui">Model</span>, <span class="ci-ui">Çekirdekler</span> (<span class="ci-ui">… fiziksel · … mantıksal
-   çekirdek</span>), <span class="ci-ui">En yüksek saat hızı</span>, <span class="ci-ui">Moda göre CPU süresi</span> (<span class="ci-ui">kullanıcı …
+5. Bilgiler: <span class="ci-ui" data-key="AiRtModelColumn">Model</span>, <span class="ci-ui" data-key="MonCores">Çekirdekler</span> (<span class="ci-ui">… fiziksel · … mantıksal
+   çekirdek</span>), <span class="ci-ui" data-key="MonMaxClock">En yüksek saat hızı</span>, <span class="ci-ui" data-key="MonCpuModes">Moda göre CPU süresi</span> (<span class="ci-ui">kullanıcı …
    · çekirdek … · kesmeler …</span>, Linux'ta ayrıca <span class="ci-ui">G/Ç bekleme … · steal …</span>),
-   <span class="ci-ui">İşlemler · iş parçacıkları · tanıtıcılar</span>, <span class="ci-ui">Ortalama yük (1 · 5 · 15 dk)</span> (Linux ve
-   macOS), <span class="ci-ui">Sistem çalışma süresi</span>, <span class="ci-ui">Mimari</span>, <span class="ci-ui">İşletim
-   sistemi</span> ve <span class="ci-ui">Çalışma zamanı</span>.
+   <span class="ci-ui" data-key="MonProcessesThreads">İşlemler · iş parçacıkları · tanıtıcılar</span>, <span class="ci-ui" data-key="MonLoadAverage">Ortalama yük (1 · 5 · 15 dk)</span> (Linux ve
+   macOS), <span class="ci-ui" data-key="MonSystemUptime">Sistem çalışma süresi</span>, <span class="ci-ui" data-key="AiHfArchitecture">Mimari</span>, <span class="ci-ui" data-key="DiagRptOperatingSystem">İşletim
+   sistemi</span> ve <span class="ci-ui" data-key="DiagRptRuntime">Çalışma zamanı</span>.
 
 ### CPU değeri nasıl ölçülür {#how-the-cpu-value-is-measured}
 
@@ -130,14 +130,14 @@ her biri %0,1'e aşağı yuvarlanmış işlem satırlarını gösterildikleri h�
   ]}
 />
 
-1. Tüm bellek için tek bir çubuk: <span class="ci-ui">ContextIndex</span>, <span class="ci-ui">Diğer programlar</span>,
-   <span class="ci-ui">Önbellek (kullanılabilir)</span> (sistemin önbellek olarak kullandığı ve hemen geri verdiği bellek) ve
-   <span class="ci-ui">Boş</span>.
-2. <span class="ci-ui">Bellek: kullanımda ve kullanılabilir önbellek</span>, yığılmış olarak, GB cinsinden.
-3. Bilgiler: <span class="ci-ui">Ana bilgisayar toplamı</span>, <span class="ci-ui">Kullanımda</span>, <span class="ci-ui">Ana bilgisayarda kullanılabilir</span>,
-   <span class="ci-ui">Önbellekte (işletim sistemine göre)</span>, <span class="ci-ui">Boş</span>, <span class="ci-ui">Kaydedilmiş</span>
-   (sınırına göre ayrılmış bellek miktarı), <span class="ci-ui">Takas / disk belleği dosyası</span> (veya <span class="ci-ui">Takas alanı
-   yapılandırılmamış</span>) ve <span class="ci-ui">ContextIndex</span> (<span class="ci-ui">çalışma kümesi … · özel … · GC yığını
+1. Tüm bellek için tek bir çubuk: <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>, <span class="ci-ui" data-key="MonOtherPrograms">Diğer programlar</span>,
+   <span class="ci-ui" data-key="MonCacheAvailable">Önbellek (kullanılabilir)</span> (sistemin önbellek olarak kullandığı ve hemen geri verdiği bellek) ve
+   <span class="ci-ui" data-key="MonFree">Boş</span>.
+2. <span class="ci-ui" data-key="MonMemoryChart">Bellek: kullanımda ve kullanılabilir önbellek</span>, yığılmış olarak, GB cinsinden.
+3. Bilgiler: <span class="ci-ui" data-key="HostTotal">Ana bilgisayar toplamı</span>, <span class="ci-ui" data-key="AccelerationInEffect">Kullanımda</span>, <span class="ci-ui" data-key="HostAvailable">Ana bilgisayarda kullanılabilir</span>,
+   <span class="ci-ui" data-key="MonCachedOs">Önbellekte (işletim sistemine göre)</span>, <span class="ci-ui" data-key="MonFree">Boş</span>, <span class="ci-ui" data-key="MonCommitted">Kaydedilmiş</span>
+   (sınırına göre ayrılmış bellek miktarı), <span class="ci-ui" data-key="MonSwap">Takas / disk belleği dosyası</span> (veya <span class="ci-ui" data-key="MonSwapNone">Takas alanı
+   yapılandırılmamış</span>) ve <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">çalışma kümesi … · özel … · GC yığını
    …</span>).
 
 ## Diskler {#disks}
@@ -153,19 +153,19 @@ her biri %0,1'e aşağı yuvarlanmış işlem satırlarını gösterildikleri h�
   ]}
 />
 
-<span class="ci-ui">Fiziksel diskler (Görev Yöneticisi'nin etkin süresiyle) ve birimler; veri dizini işaretlidir.</span>
+<span class="ci-ui" data-key="MonDisksHint">Fiziksel diskler (Görev Yöneticisi'nin etkin süresiyle) ve birimler; veri dizini işaretlidir.</span>
 
-1. <span class="ci-ui">Disk aktarım hızı (ana bilgisayar)</span> (okuma ve yazma) ve <span class="ci-ui">En meşgul diskin etkin
+1. <span class="ci-ui" data-key="DiskThroughput">Disk aktarım hızı (ana bilgisayar)</span> (okuma ve yazma) ve <span class="ci-ui" data-key="MonDiskActiveChart">En meşgul diskin etkin
    süresi</span>; ayarlanmışsa disk etkin süresi eşiğiyle birlikte.
-2. <span class="ci-ui">Fiziksel diskler</span>: <span class="ci-ui">Disk</span> (veri dizinini barındıran diskte <span class="ci-ui">Veri
-   dizini</span> rozetiyle), <span class="ci-ui">Etkin süre</span>, <span class="ci-ui">Okuma</span>,
-   <span class="ci-ui">Yazma</span>, <span class="ci-ui">İşlem/sn (okuma / yazma)</span>, <span class="ci-ui">Kuyruk</span>,
-   <span class="ci-ui">Gecikme</span> ve <span class="ci-ui">Son dakika</span>.
-3. <span class="ci-ui">Birimler</span>: <span class="ci-ui">Birim</span> (ad, etiket, veri dizini işaretli),
-   <span class="ci-ui">Kullanılan</span> (boş alan eşiğine yakınken uyarı rengine döner), <span class="ci-ui">Boş disk
-   alanı</span>, <span class="ci-ui">Kapasite</span> ve <span class="ci-ui">Dosya sistemi</span>.
-4. ContextIndex'in <span class="ci-ui">İşlem G/Ç</span> değerleri (<span class="ci-ui">Okuma … · yazma …</span>),
-   <span class="ci-ui">Veritabanı sağlayıcısı</span> ve <span class="ci-ui">Veritabanı ve dizin boyutu</span> (veritabanı bildiremediğinde <span class="ci-ui">Boyut bu
+2. <span class="ci-ui" data-key="MonPhysicalDisks">Fiziksel diskler</span>: <span class="ci-ui" data-key="MonDisk">Disk</span> (veri dizinini barındıran diskte <span class="ci-ui" data-key="DataDirectory">Veri
+   dizini</span> rozetiyle), <span class="ci-ui" data-key="MonActiveTime">Etkin süre</span>, <span class="ci-ui" data-key="AccessRead">Okuma</span>,
+   <span class="ci-ui" data-key="DiskWrite">Yazma</span>, <span class="ci-ui" data-key="MonIops">İşlem/sn (okuma / yazma)</span>, <span class="ci-ui" data-key="MonQueue">Kuyruk</span>,
+   <span class="ci-ui" data-key="MonLatency">Gecikme</span> ve <span class="ci-ui" data-key="MonLastMinute">Son dakika</span>.
+3. <span class="ci-ui" data-key="MonVolumes">Birimler</span>: <span class="ci-ui" data-key="MonNetworkUnit">Birim</span> (ad, etiket, veri dizini işaretli),
+   <span class="ci-ui" data-key="MonUsedSpace">Kullanılan</span> (boş alan eşiğine yakınken uyarı rengine döner), <span class="ci-ui" data-key="DiskFree">Boş disk
+   alanı</span>, <span class="ci-ui" data-key="Capacity">Kapasite</span> ve <span class="ci-ui" data-key="MonFileSystem">Dosya sistemi</span>.
+4. ContextIndex'in <span class="ci-ui" data-key="ProcessDiskIo">İşlem G/Ç</span> değerleri (<span class="ci-ui">Okuma … · yazma …</span>),
+   <span class="ci-ui" data-key="DatabaseProvider">Veritabanı sağlayıcısı</span> ve <span class="ci-ui" data-key="DatabaseIndexSize">Veritabanı ve dizin boyutu</span> (veritabanı bildiremediğinde <span class="ci-ui" data-key="SizeUnknown">Boyut bu
    sağlayıcı tarafından bildirilmiyor</span>).
 
 ## Ağ {#network}
@@ -180,16 +180,16 @@ her biri %0,1'e aşağı yuvarlanmış işlem satırlarını gösterildikleri h�
   ]}
 />
 
-<span class="ci-ui">Etkin arabirimler; aksi yapılandırılmadıkça loopback, tüneller ve sanal bağdaştırıcılar gizlenir.</span>
+<span class="ci-ui" data-key="MonNetworkHint">Etkin arabirimler; aksi yapılandırılmadıkça loopback, tüneller ve sanal bağdaştırıcılar gizlenir.</span>
 
-1. <span class="ci-ui">Birim</span>: <span class="ci-ui">bit/sn</span> (varsayılan, ağ bağlantılarının hızları bu birimle belirtilir) veya
-   <span class="ci-ui">bayt/sn</span>.
-2. <span class="ci-ui">Ağ trafiği (gösterilen tüm arabirimler)</span>: alınan ve gönderilen.
-3. <span class="ci-ui">Ağ arabirimleri</span>: <span class="ci-ui">Arabirim</span> (ad, tür olarak <span class="ci-ui">Ethernet</span>,
-   <span class="ci-ui">Wi-Fi</span>, <span class="ci-ui">Mobil</span>, <span class="ci-ui">Sanal</span> veya <span class="ci-ui">Diğer</span>
-   ve bağdaştırıcının açıklaması), <span class="ci-ui">Alınan</span>, <span class="ci-ui">Gönderilen</span>,
-   <span class="ci-ui">Paket/sn (giriş / çıkış)</span>, <span class="ci-ui">Hata/sn · atılan/sn</span> (hata oluştuğunda vurgulanır),
-   <span class="ci-ui">Bağlantı hızı</span> ve <span class="ci-ui">Son dakika</span>.
+1. <span class="ci-ui" data-key="MonNetworkUnit">Birim</span>: <span class="ci-ui" data-key="MonUnitBits">bit/sn</span> (varsayılan, ağ bağlantılarının hızları bu birimle belirtilir) veya
+   <span class="ci-ui" data-key="MonUnitBytes">bayt/sn</span>.
+2. <span class="ci-ui" data-key="MonNetworkChart">Ağ trafiği (gösterilen tüm arabirimler)</span>: alınan ve gönderilen.
+3. <span class="ci-ui" data-key="MonInterfaces">Ağ arabirimleri</span>: <span class="ci-ui" data-key="MonInterface">Arabirim</span> (ad, tür olarak <span class="ci-ui" data-key="MonNicEthernet">Ethernet</span>,
+   <span class="ci-ui" data-key="MonNicWifi">Wi-Fi</span>, <span class="ci-ui" data-key="MonNicCellular">Mobil</span>, <span class="ci-ui" data-key="MonNicVirtual">Sanal</span> veya <span class="ci-ui" data-key="AuthMethodOther">Diğer</span>
+   ve bağdaştırıcının açıklaması), <span class="ci-ui" data-key="MonReceived">Alınan</span>, <span class="ci-ui" data-key="MonSent">Gönderilen</span>,
+   <span class="ci-ui" data-key="MonPackets">Paket/sn (giriş / çıkış)</span>, <span class="ci-ui" data-key="MonErrorsDrops">Hata/sn · atılan/sn</span> (hata oluştuğunda vurgulanır),
+   <span class="ci-ui" data-key="MonLinkSpeed">Bağlantı hızı</span> ve <span class="ci-ui" data-key="MonLastMinute">Son dakika</span>.
 
 Sanal bağdaştırıcılar (Hyper-V, WSL, Docker köprüleri, VPN ve tünel bağdaştırıcıları)
 `ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces=true` ayarıyla gösterilir; tek tek arabirimler
@@ -206,21 +206,21 @@ Sanal bağdaştırıcılar (Hyper-V, WSL, Docker köprüleri, VPN ve tünel bağ
   ]}
 />
 
-<span class="ci-ui">Bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun. Kullanım, en meşgul motorun kullanımıdır (Görev Yöneticisi'ndeki gibi); ayrılmış bellek aygıtın kendi belleği, paylaşılan bellek ise kullandığı sistem belleğidir.</span>
+<span class="ci-ui" data-key="MonGpuHint">Bilgisayardaki tüm GPU ve NPU'lar, hangi üreticiden olursa olsun. Kullanım, en meşgul motorun kullanımıdır (Görev Yöneticisi'ndeki gibi); ayrılmış bellek aygıtın kendi belleği, paylaşılan bellek ise kullandığı sistem belleğidir.</span>
 
-1. Her aygıt için, sayfanın aralığı boyunca iki çizgili bir çizgi grafiği: <span class="ci-ui">İşlem</span> (kullanım, en meşgul motor) ve kullanılan bellek –
-   harici bir GPU için <span class="ci-ui">Kullanılan ayrılmış bellek</span>, tümleşik bir GPU veya bir NPU için <span class="ci-ui">Kullanılan paylaşılan bellek</span> (bunların ayrılmış belleği
+1. Her aygıt için, sayfanın aralığı boyunca iki çizgili bir çizgi grafiği: <span class="ci-ui" data-key="MonGpuSeriesProcessing">İşlem</span> (kullanım, en meşgul motor) ve kullanılan bellek –
+   harici bir GPU için <span class="ci-ui" data-key="MonGpuSeriesDedicated">Kullanılan ayrılmış bellek</span>, tümleşik bir GPU veya bir NPU için <span class="ci-ui" data-key="MonGpuSeriesShared">Kullanılan paylaşılan bellek</span> (bunların ayrılmış belleği
    yalnızca küçük bir ayrılmış penceredir). Canlı görünüm son beş dakikayı gösterir; 1 sa, 24 sa, 7 g ve özel aralıklar aygıtın kendi kayıtlı geçmişini gösterir
-   (bu sürümden itibaren saklanır; daha eski bir aralıkta <span class="ci-ui">Bu aralıkta bu aygıta ait kayıtlı değer henüz yok.</span> yazar).
+   (bu sürümden itibaren saklanır; daha eski bir aralıkta <span class="ci-ui" data-key="MonGpuHistoryEmpty">Bu aralıkta bu aygıta ait kayıtlı değer henüz yok.</span> yazar).
 2. Grafiğin yanında, aygıt başına – her üreticinin tümleşik ve harici GPU'ları ile sinirsel işlem birimleri (bir dGPU'nun yanında bir iGPU, birden çok kart,
-   tek başına bir NPU): adı, türü: <span class="ci-ui">Tümleşik GPU</span>, <span class="ci-ui">Harici GPU</span>, <span class="ci-ui">GPU, türü bilinmiyor</span> (işletim sistemi bildirmediğinde; asla tahmin edilmez) veya <span class="ci-ui">NPU · yapay zekâ hızlandırıcısı</span> (ekran çıkışı yok), değerlerin
-   kaynağı (örneğin `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Kullanım</span>, <span class="ci-ui">Sıcaklık</span>, <span class="ci-ui">Güç</span>, tam "kullanılan / toplam" değerleriyle
-   <span class="ci-ui">Ayrılmış bellek</span> ve <span class="ci-ui">Paylaşılan bellek</span> çubukları, her motor için bir çubuk (<span class="ci-ui">3D</span>, <span class="ci-ui">Hesaplama</span>, <span class="ci-ui">Kopyalama</span>,
-   <span class="ci-ui">Video kod çözme</span>, <span class="ci-ui">Video kodlama</span>, <span class="ci-ui">Diğer</span>), <span class="ci-ui">Üretici</span> ve <span class="ci-ui">Sürücü sürümü</span>. İşletim sisteminin kullanım değeri olmadan listelediği bir aygıt, sayfada
-   <span class="ci-ui">Bu sistemde kullanım verisi yok</span> ifadesiyle kalır.
+   tek başına bir NPU): adı, türü: <span class="ci-ui" data-key="MonGpuIntegrated">Tümleşik GPU</span>, <span class="ci-ui" data-key="MonGpuDiscrete">Harici GPU</span>, <span class="ci-ui" data-key="MonGpuKindUnknown">GPU, türü bilinmiyor</span> (işletim sistemi bildirmediğinde; asla tahmin edilmez) veya <span class="ci-ui" data-key="MonGpuKindNpu">NPU · yapay zekâ hızlandırıcısı</span> (ekran çıkışı yok), değerlerin
+   kaynağı (örneğin `dxcore+pdh+kmt+nvml`), <span class="ci-ui" data-key="GpuUtilization">Kullanım</span>, <span class="ci-ui" data-key="ChatTemperature">Sıcaklık</span>, <span class="ci-ui" data-key="MonPower">Güç</span>, tam "kullanılan / toplam" değerleriyle
+   <span class="ci-ui" data-key="MonDedicatedMemory">Ayrılmış bellek</span> ve <span class="ci-ui" data-key="MonSharedMemory">Paylaşılan bellek</span> çubukları, her motor için bir çubuk (<span class="ci-ui" data-key="MonEngine3d">3D</span>, <span class="ci-ui" data-key="MonEngineCompute">Hesaplama</span>, <span class="ci-ui" data-key="MonEngineCopy">Kopyalama</span>,
+   <span class="ci-ui" data-key="MonEngineVideoDecode">Video kod çözme</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Video kodlama</span>, <span class="ci-ui" data-key="AuthMethodOther">Diğer</span>), <span class="ci-ui" data-key="MonGpuVendor">Üretici</span> ve <span class="ci-ui" data-key="MonGpuDriver">Sürücü sürümü</span>. İşletim sisteminin kullanım değeri olmadan listelediği bir aygıt, sayfada
+   <span class="ci-ui" data-key="MonGpuNoUtilization">Bu sistemde kullanım verisi yok</span> ifadesiyle kalır.
 
-İkiden fazla aygıt olduğunda <span class="ci-ui">Aygıtları sırala</span> onları <span class="ci-ui">En meşgul</span> (varsayılan; son dakikanın veya aralığın ortalaması,
-böylece sıra her örnekte zıplamaz), <span class="ci-ui">Kullanılan bellek</span> veya <span class="ci-ui">Ad</span> ölçütüne göre sıralar. İlk ikisi kart olarak gösterilir; diğerleri
+İkiden fazla aygıt olduğunda <span class="ci-ui" data-key="MonGpuSort">Aygıtları sırala</span> onları <span class="ci-ui" data-key="MonGpuSortBusiest">En meşgul</span> (varsayılan; son dakikanın veya aralığın ortalaması,
+böylece sıra her örnekte zıplamaz), <span class="ci-ui" data-key="DiagRptMemory">Kullanılan bellek</span> veya <span class="ci-ui" data-key="DiagRptName">Ad</span> ölçütüne göre sıralar. İlk ikisi kart olarak gösterilir; diğerleri
 <span class="ci-ui">Diğer aygıtlar</span> altında türleri, kullanımları, bellekleri ve eğilimleriyle sıkı satırlar olarak listelenir ve bir tıklamayla tam karta açılır.
 
 ### Değerler nereden gelir {#gpu-sources}
@@ -237,8 +237,8 @@ Engine'i için herkese açık bir kullanım arayüzü yoktur ve listelenmez. Ayn
 kullanımı ve geçmiş anahtarıyla: `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent` ve `…memory_used_percent`
 aygıtın kayıtlı serisini döndürür) ve aygıt başına OpenTelemetry metrikleri `hw.gpu.*` olarak da sunulur.
 
-<span class="ci-ui">Sıcaklık ve güç, sürücü bildirdiğinde görünür: sıcaklık Görev Yöneticisi'ndeki gibi, güç yalnızca üreticinin sürücü kitaplığıyla (NVIDIA: sürücüyle kurulur).</span>
-Hiç aygıt yoksa bölüm, <span class="ci-ui">GPU metriği yok</span> ile birlikte <span class="ci-ui">GPU bulunamadı.</span> veya <span class="ci-ui">Kullanılamıyor: …</span> ve nedenini gösterir (örneğin
+<span class="ci-ui" data-key="MonGpuCounterHint">Sıcaklık ve güç, sürücü bildirdiğinde görünür: sıcaklık Görev Yöneticisi'ndeki gibi, güç yalnızca üreticinin sürücü kitaplığıyla (NVIDIA: sürücüyle kurulur).</span>
+Hiç aygıt yoksa bölüm, <span class="ci-ui" data-key="GpuUnavailable">GPU metriği yok</span> ile birlikte <span class="ci-ui" data-key="EmbHwReasonNoDevice">GPU bulunamadı.</span> veya <span class="ci-ui">Kullanılamıyor: …</span> ve nedenini gösterir (örneğin
 `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false` ile). Bunlar işletim sisteminin değerleridir; [yerel yapay zekâ modellerinin](./local-ai-models#the-gpu-vulkan-panel) bir GPU
 kullanıp kullanamayacağı kendi sayfalarında gösterilir.
 
@@ -250,23 +250,23 @@ hiçbir zaman).
 
 <Screenshot name="system-monitor/sensors" alt="Sıcaklıklar bölümü: zaman içinde en sıcak sensör ve sensörler tablosu veya sensör bulunmamasının nedeni" />
 
-<span class="ci-ui">İşletim sisteminin yönetici hakları olmadan sunduğu sensörler ve GPU sıcaklıkları.</span> Grafik,
-<span class="ci-ui">En sıcak sensör</span> değerini gösterir; tabloda <span class="ci-ui">Ad</span>, <span class="ci-ui">Kaynak</span>
-(`acpi`, `hwmon`, `thermal` veya GPU'nun kaynağı), <span class="ci-ui">Sıcaklık</span> (kritik değere 5 °C veya daha yakın olduğunda
-vurgulanır) ve <span class="ci-ui">Kritik</span> listelenir. Windows'ta: <span class="ci-ui">Windows anakartın ACPI termal bölgelerini bildirir;
+<span class="ci-ui" data-key="MonSensorsHint">İşletim sisteminin yönetici hakları olmadan sunduğu sensörler ve GPU sıcaklıkları.</span> Grafik,
+<span class="ci-ui" data-key="DiagRptTemperature">En sıcak sensör</span> değerini gösterir; tabloda <span class="ci-ui" data-key="DiagRptName">Ad</span>, <span class="ci-ui" data-key="AiSource">Kaynak</span>
+(`acpi`, `hwmon`, `thermal` veya GPU'nun kaynağı), <span class="ci-ui" data-key="ChatTemperature">Sıcaklık</span> (kritik değere 5 °C veya daha yakın olduğunda
+vurgulanır) ve <span class="ci-ui" data-key="LogLevel_Critical">Kritik</span> listelenir. Windows'ta: <span class="ci-ui" data-key="MonAcpiHint">Windows anakartın ACPI termal bölgelerini bildirir;
 bunlar CPU çekirdek sıcaklığı olmak zorunda değildir.</span>
 
-Sensör yoksa bölümde <span class="ci-ui">Sıcaklık sensörü yok</span> ve nedeni belirtilir — bu durum genellikle macOS'ta, bir kapsayıcıda veya
+Sensör yoksa bölümde <span class="ci-ui" data-key="MonNoSensors">Sıcaklık sensörü yok</span> ve nedeni belirtilir — bu durum genellikle macOS'ta, bir kapsayıcıda veya
 ACPI termal bölgeleri olmayan bir Windows bilgisayarda görülür. `ContextIndex:Monitoring:SystemMonitor:CollectSensors=false` ayarı bunları kapatır.
 
 ## Kapsayıcı sınırları {#container-limits}
 
-Yalnızca ContextIndex bir Linux denetim grubunda (Docker, Podman, Kubernetes, systemd) çalışırken: <span class="ci-ui">ContextIndex bir
+Yalnızca ContextIndex bir Linux denetim grubunda (Docker, Podman, Kubernetes, systemd) çalışırken: <span class="ci-ui" data-key="MonContainerHint">ContextIndex bir
 Linux denetim grubunda (kapsayıcı) çalışıyor. Sınırları ana makinenin değerlerinin yanında gösterilir; diğer bölümler tüm ana makineyi gösterir.</span>
-Bilgiler: <span class="ci-ui">cgroup sürümü</span>, <span class="ci-ui">CPU sınırı</span> ve <span class="ci-ui">Bellek sınırı</span>
-(her biri <span class="ci-ui">… (ana makine: …)</span> veya <span class="ci-ui">Sınırsız</span>), <span class="ci-ui">Kapsayıcının kullandığı
-CPU</span>, <span class="ci-ui">Kapsayıcı belleği</span> ve <span class="ci-ui">İşlemler ve iş parçacıkları</span>; şu notla birlikte:
-<span class="ci-ui">Bir kapsayıcının içinde sıcaklıklar, diğer işlemler ve ana makinenin diskleri genellikle görünmez.</span>
+Bilgiler: <span class="ci-ui" data-key="CgroupVersion">cgroup sürümü</span>, <span class="ci-ui" data-key="CpuLimit">CPU sınırı</span> ve <span class="ci-ui" data-key="MemoryLimit">Bellek sınırı</span>
+(her biri <span class="ci-ui">… (ana makine: …)</span> veya <span class="ci-ui" data-key="Unlimited">Sınırsız</span>), <span class="ci-ui" data-key="MonContainerCpu">Kapsayıcının kullandığı
+CPU</span>, <span class="ci-ui" data-key="ContainerMemory">Kapsayıcı belleği</span> ve <span class="ci-ui" data-key="MonContainerPids">İşlemler ve iş parçacıkları</span>; şu notla birlikte:
+<span class="ci-ui" data-key="MonContainerLimitations">Bir kapsayıcının içinde sıcaklıklar, diğer işlemler ve ana makinenin diskleri genellikle görünmez.</span>
 
 ## ContextIndex işlemi {#contextindex-process}
 
@@ -280,23 +280,23 @@ CPU</span>, <span class="ci-ui">Kapsayıcı belleği</span> ve <span class="ci-u
   ]}
 />
 
-<span class="ci-ui">ContextIndex'in kendisinin kullandıkları (diğer bölümler tüm bilgisayarı gösterir).</span>
+<span class="ci-ui" data-key="MonProcessHint">ContextIndex'in kendisinin kullandıkları (diğer bölümler tüm bilgisayarı gösterir).</span>
 
-1. Zaman aralığı boyunca <span class="ci-ui">ContextIndex CPU'su</span> ve <span class="ci-ui">ContextIndex belleği</span> (çalışma kümesi, özel baytlar,
+1. Zaman aralığı boyunca <span class="ci-ui" data-key="MonProcessCpuChart">ContextIndex CPU'su</span> ve <span class="ci-ui" data-key="MonProcessMemoryChart">ContextIndex belleği</span> (çalışma kümesi, özel baytlar,
    yönetilen yığın).
-2. Bilgiler: <span class="ci-ui">ContextIndex CPU</span>, <span class="ci-ui">İşlem çalışma kümesi</span>,
-   <span class="ci-ui">İşleme özel baytlar</span>, <span class="ci-ui">Yönetilen yığın</span> (<span class="ci-ui">ayrılan
-   …</span>), <span class="ci-ui">İş parçacıkları</span>, <span class="ci-ui">Tanıtıcılar</span>, <span class="ci-ui">İş parçacığı havuzu</span>
-   (<span class="ci-ui">… iş parçacığı · kuyrukta … iş öğesi</span>), <span class="ci-ui">Çöp toplamalar</span>,
-   <span class="ci-ui">GC duraklama süresi</span> (bellek ayırma hızıyla birlikte), <span class="ci-ui">İşlem G/Ç</span>,
-   <span class="ci-ui">Çalışma süresi</span>, <span class="ci-ui">İşlem kimliği</span>, <span class="ci-ui">Sürüm</span> ve
-   <span class="ci-ui">Etkin dizinleme çalışmaları</span> (her biri projesi ve ilerlemesiyle birlikte, çalışmaya bağlantılı).
-3. <span class="ci-ui">İzleme maliyeti</span>: <span class="ci-ui">ölçüm başına …, her … sn'de</span> — son ölçümün
+2. Bilgiler: <span class="ci-ui" data-key="ProcessCpu">ContextIndex CPU</span>, <span class="ci-ui" data-key="ProcessWorkingSet">İşlem çalışma kümesi</span>,
+   <span class="ci-ui" data-key="ProcessPrivateBytes">İşleme özel baytlar</span>, <span class="ci-ui" data-key="GcHeap">Yönetilen yığın</span> (<span class="ci-ui">ayrılan
+   …</span>), <span class="ci-ui" data-key="Threads">İş parçacıkları</span>, <span class="ci-ui" data-key="MonHandles">Tanıtıcılar</span>, <span class="ci-ui" data-key="ThreadPool">İş parçacığı havuzu</span>
+   (<span class="ci-ui">… iş parçacığı · kuyrukta … iş öğesi</span>), <span class="ci-ui" data-key="GarbageCollections">Çöp toplamalar</span>,
+   <span class="ci-ui" data-key="MonGcPause">GC duraklama süresi</span> (bellek ayırma hızıyla birlikte), <span class="ci-ui" data-key="ProcessDiskIo">İşlem G/Ç</span>,
+   <span class="ci-ui" data-key="ProcessUptime">Çalışma süresi</span>, <span class="ci-ui" data-key="ProcessId">İşlem kimliği</span>, <span class="ci-ui" data-key="DiagRptVersion">Sürüm</span> ve
+   <span class="ci-ui" data-key="ActiveIndexingRuns">Etkin dizinleme çalışmaları</span> (her biri projesi ve ilerlemesiyle birlikte, çalışmaya bağlantılı).
+3. <span class="ci-ui" data-key="MonCollectionCost">İzleme maliyeti</span>: <span class="ci-ui">ölçüm başına …, her … sn'de</span> — son ölçümün
    aldığı süre. Saniyede bir ölçüm alındığında bu süre birkaç milisaniyedir; tek bir işlemcinin yüzde birinin çok altındadır.
 
 ## Zaman aralığı ve geçmiş {#time-range-and-history}
 
-<span class="ci-ui">Canlı (5 dk)</span> son beş dakikayı gösterir ve her yeni ölçüm, alındığı anda sayfaya
+<span class="ci-ui" data-key="RangeLive5m">Canlı (5 dk)</span> son beş dakikayı gösterir ve her yeni ölçüm, alındığı anda sayfaya
 iletilir (periyodik sorgulama yapılmaz). Tarayıcı sekmesi gizliyken canlı görünüm kendiliğinden duraklar. Diğer tüm aralıklar kayıtlı
 geçmişten gelir ve dakikada bir yenilenir; bu durumda bölümlerin üzerindeki satırda <span class="ci-ui">… – … · … · örnek …</span>
 (aralık, çözünürlük, örnek) görünür. Seçicinin kendisi [Zaman aralığı](./api-analytics#the-time-range) bölümünde açıklanır.
@@ -304,15 +304,15 @@ geçmişten gelir ve dakikada bir yenilenir; bu durumda bölümlerin üzerindeki
 | Aralık | Bir noktanın temsil ettiği | Saklama süresi (varsayılan) |
 |---|---|---|
 | 1 saate kadar | <span class="ci-ui">Ham örnekler (… sn'de bir)</span> (bu işlem saatin tamamında çalışmışsa bellekten) | 1 saat, yalnızca bellekte |
-| 2 güne kadar | <span class="ci-ui">Dakikalık ortalamalar</span> | 7 gün |
-| 60 güne kadar | <span class="ci-ui">Saatlik ortalamalar</span> | 365 gün |
-| Daha uzun | <span class="ci-ui">Günlük ortalamalar</span> | 1825 gün (5 yıl) |
+| 2 güne kadar | <span class="ci-ui" data-key="ResolutionMinuteAverages">Dakikalık ortalamalar</span> | 7 gün |
+| 60 güne kadar | <span class="ci-ui" data-key="ResolutionHourlyAverages">Saatlik ortalamalar</span> | 365 gün |
+| Daha uzun | <span class="ci-ui" data-key="ResolutionDailyAverages">Günlük ortalamalar</span> | 1825 gün (5 yıl) |
 
 Bir aralığın daha ayrıntılı verileri artık saklanmıyorsa bir sonraki daha düşük çözünürlüklü veriler kullanılır. Ölçüm aralığı (varsayılan 1 saniye, 1–300)
 ve saklama süresi [izleme ayarlarında](../administration/monitoring) belirlenir. Kayıtlı bir aralığın araç ipuçları ayrıca
 her noktanın en düşük, en yüksek ve 95. yüzdelik dilim değerini gösterir; böylece bir saniyelik zirveler ortalamalarda kaybolmaz.
 
-Birden fazla ContextIndex örneği aynı veritabanına yazdığında (merkezi mod), bölümlerin altındaki <span class="ci-ui">Örnek</span> listesi
+Birden fazla ContextIndex örneği aynı veritabanına yazdığında (merkezi mod), bölümlerin altındaki <span class="ci-ui" data-key="GroupBy_instance">Örnek</span> listesi
 hangi örneğin geçmişinin gösterileceğini seçer. Canlı görünüm her zaman bu sunucuya aittir. Örnek adı
 `ContextIndex:Monitoring:InstanceName` ayarıdır (varsayılan: bilgisayarın adı).
 
@@ -320,17 +320,17 @@ hangi örneğin geçmişinin gösterileceğini seçer. Canlı görünüm her zam
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-ui">İzleme devre dışı</span> — <span class="ci-msg">Kaynak izleme yapılandırma ile kapatılmış (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Ayarı kaldırın veya `true` değerine ayarlayıp yeniden başlatın. |
-| <span class="ci-msg">Kaynak verileri yüklenemedi.</span> | İlk ölçüm veya ayarlar okunamadı. | <span class="ci-ui">Yeniden dene</span> seçeneğini kullanın; sunucu günlüğünü kontrol edin. |
-| <span class="ci-msg">Kaynak geçmişi yüklenemedi.</span> | Kayıtlı geçmiş okunamadı. | <span class="ci-ui">Yeniden dene</span> seçeneğini kullanın veya başka bir aralık seçin. |
-| <span class="ci-msg">Son otomatik yenileme başarısız oldu; gösterilen değerler güncel olmayabilir.</span> | Canlı bir güncelleme yönetici rolünü yeniden kontrol edemedi veya bilgileri okuyamadı. | Sayfayı yeniden yükleyin; sunucunun çalıştığını kontrol edin. |
-| <span class="ci-ui">Örnekler bekleniyor…</span> | Canlı pencere hâlâ boş. | Bir saniye bekleyin. |
-| <span class="ci-ui">Bu işletim sisteminde kullanılamıyor.</span> | Değer bu platformda mevcut değil (örneğin Windows'ta ortalama yük). | Beklenen bir durumdur. |
-| <span class="ci-ui">Bu kapsayıcının içinden görünmüyor.</span> | Kapsayıcı bunu gizliyor. | Beklenen bir durumdur. |
-| <span class="ci-ui">İşletim sistemi hiçbir şey bildirmiyor.</span> | Bu türde hiçbir şey yok (takas alanı veya sensör yok). | Beklenen bir durumdur. |
-| <span class="ci-ui">Yapılandırmada kapatılmış.</span> | `CollectGpu` veya `CollectSensors` ayarı `false` değerinde. | Değerlere ihtiyacınız varsa `true` değerine ayarlayın. |
-| <span class="ci-ui">İkinci ölçüm bekleniyor (hızlar için iki ölçüm gerekir).</span> | Hızlar için iki ölçüm gerekir. | Bir sonraki ölçümü bekleyin. |
-| <span class="ci-ui">Okunamadı.</span> | İşletim sistemi arayüzü başarısız oldu. | Sunucu günlüğünü kontrol edin. |
+| <span class="ci-ui" data-key="MonitoringDisabledTitle">İzleme devre dışı</span> — <span class="ci-msg" data-key="MonitoringDisabledText">Kaynak izleme yapılandırma ile kapatılmış (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Ayarı kaldırın veya `true` değerine ayarlayıp yeniden başlatın. |
+| <span class="ci-msg" data-key="SystemMonitorLoadFailed">Kaynak verileri yüklenemedi.</span> | İlk ölçüm veya ayarlar okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğini kullanın; sunucu günlüğünü kontrol edin. |
+| <span class="ci-msg" data-key="ResourceHistoryLoadFailed">Kaynak geçmişi yüklenemedi.</span> | Kayıtlı geçmiş okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğini kullanın veya başka bir aralık seçin. |
+| <span class="ci-msg" data-key="MonitorRefreshFailed">Son otomatik yenileme başarısız oldu; gösterilen değerler güncel olmayabilir.</span> | Canlı bir güncelleme yönetici rolünü yeniden kontrol edemedi veya bilgileri okuyamadı. | Sayfayı yeniden yükleyin; sunucunun çalıştığını kontrol edin. |
+| <span class="ci-ui" data-key="LiveUsageEmpty">Örnekler bekleniyor…</span> | Canlı pencere hâlâ boş. | Bir saniye bekleyin. |
+| <span class="ci-ui" data-key="MonNaPlatform">Bu işletim sisteminde kullanılamıyor.</span> | Değer bu platformda mevcut değil (örneğin Windows'ta ortalama yük). | Beklenen bir durumdur. |
+| <span class="ci-ui" data-key="MonNaContainer">Bu kapsayıcının içinden görünmüyor.</span> | Kapsayıcı bunu gizliyor. | Beklenen bir durumdur. |
+| <span class="ci-ui" data-key="MonNaNone">İşletim sistemi hiçbir şey bildirmiyor.</span> | Bu türde hiçbir şey yok (takas alanı veya sensör yok). | Beklenen bir durumdur. |
+| <span class="ci-ui" data-key="MonNaDisabled">Yapılandırmada kapatılmış.</span> | `CollectGpu` veya `CollectSensors` ayarı `false` değerinde. | Değerlere ihtiyacınız varsa `true` değerine ayarlayın. |
+| <span class="ci-ui" data-key="MonNaWarmup">İkinci ölçüm bekleniyor (hızlar için iki ölçüm gerekir).</span> | Hızlar için iki ölçüm gerekir. | Bir sonraki ölçümü bekleyin. |
+| <span class="ci-ui" data-key="MonNaError">Okunamadı.</span> | İşletim sistemi arayüzü başarısız oldu. | Sunucu günlüğünü kontrol edin. |
 
 ## Gizlilik {#privacy}
 
@@ -347,7 +347,7 @@ yalnızca yöneticilere gösterilir.
   başvurusuna](../administration/configuration-reference) bakın).
 - **Disk doluyor.** *Birimler*, veri dizininin bulunduğu birimi işaretler; [İşlemler panosu](./operations-dashboard) da
   boş alanı gösterir ve eşiğe ulaşıldığında bir alarm oluşturulur.
-- **Geçen haftanın zirvesi.** <span class="ci-ui">7 gün</span> seçeneğini seçin ve imleci zirvenin üzerine getirin: araç ipucu o noktanın en yüksek değerini gösterir.
+- **Geçen haftanın zirvesi.** <span class="ci-ui" data-key="Range7d">7 gün</span> seçeneğini seçin ve imleci zirvenin üzerine getirin: araç ipucu o noktanın en yüksek değerini gösterir.
 
 ## İlgili sayfalar {#related-pages}
 

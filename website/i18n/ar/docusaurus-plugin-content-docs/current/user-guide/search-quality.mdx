@@ -27,17 +27,17 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. النطاق الزمني: <span class="ci-ui">24 ساعة</span>، أو <span class="ci-ui">7 أيام</span> (الافتراضي)، أو <span class="ci-ui">30 يومًا</span>، أو <span class="ci-ui">90 يومًا</span>، أو <span class="ci-ui">سنة واحدة</span>، أو <span class="ci-ui">مخصص</span>، بقدر ما تمتد إليه بيانات الاستخدام المحتفَظ بها (<span class="ci-ui">مدة الاحتفاظ ببيانات الاستخدام (بالأيام)</span> في [الإعدادات](../administration/settings)، والقيمة الافتراضية 90). راجع [النطاق الزمني](./api-analytics#the-time-range). يعيد زر <span class="ci-ui">تحديث</span> المجاور تحميل بيانات الصفحة.
+1. النطاق الزمني: <span class="ci-ui" data-key="Range24h">24 ساعة</span>، أو <span class="ci-ui" data-key="Range7d">7 أيام</span> (الافتراضي)، أو <span class="ci-ui" data-key="Range30d">30 يومًا</span>، أو <span class="ci-ui" data-key="Range90d">90 يومًا</span>، أو <span class="ci-ui" data-key="AiEventKeep1Year">سنة واحدة</span>، أو <span class="ci-ui" data-key="ChatOptionCustom">مخصص</span>، بقدر ما تمتد إليه بيانات الاستخدام المحتفَظ بها (<span class="ci-ui" data-key="UsageRetentionDays">مدة الاحتفاظ ببيانات الاستخدام (بالأيام)</span> في [الإعدادات](../administration/settings)، والقيمة الافتراضية 90). راجع [النطاق الزمني](./api-analytics#the-time-range). يعيد زر <span class="ci-ui" data-key="Refresh">تحديث</span> المجاور تحميل بيانات الصفحة.
 2. [المؤشرات](#figures).
-3. <span class="ci-ui">عمليات البحث يوميًا</span>: عمليات البحث، وعمليات البحث بلا نتائج، وذات الثقة المنخفضة، والمتدهورة
-   (<span class="ci-ui">مجاميع يومية</span>، لكل يوم بتوقيت UTC).
-4. <span class="ci-ui">زمن الاستجابة حسب الوضع</span> (`hybrid`، `keyword`، `semantic`) و<span class="ci-ui">زمن الاستجابة حسب القناة</span>
-   (<span class="ci-ui">واجهة الويب</span>، و<span class="ci-ui">HTTP API</span>، و<span class="ci-ui">MCP (وكلاء الذكاء الاصطناعي)</span>، و<span class="ci-ui">سطر الأوامر (CLI)</span>، و<span class="ci-ui">تقييم جودة البحث</span> للاستعلامات المرجعية): <span class="ci-ui">الطلبات</span>،
-   و<span class="ci-ui">المتوسط</span>، و<span class="ci-ui">P50</span>، و<span class="ci-ui">P95</span>. تُحسب هذه القيم المئينية حسابًا دقيقًا.
-5. <span class="ci-ui">الاستعلامات الأكثر تكرارًا بلا نتائج</span>: أكثر 20 استعلامًا تكرارًا لم يعثر على شيء، مع عدد مرات كل منها
+3. <span class="ci-ui" data-key="SearchSignalsPerDay">عمليات البحث يوميًا</span>: عمليات البحث، وعمليات البحث بلا نتائج، وذات الثقة المنخفضة، والمتدهورة
+   (<span class="ci-ui" data-key="ResolutionDailyTotals">مجاميع يومية</span>، لكل يوم بتوقيت UTC).
+4. <span class="ci-ui" data-key="LatencyByMode">زمن الاستجابة حسب الوضع</span> (`hybrid`، `keyword`، `semantic`) و<span class="ci-ui" data-key="LatencyByChannel">زمن الاستجابة حسب القناة</span>
+   (<span class="ci-ui" data-key="UsageChannelUi">واجهة الويب</span>، و<span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>، و<span class="ci-ui" data-key="UsageChannelMcp">MCP (وكلاء الذكاء الاصطناعي)</span>، و<span class="ci-ui" data-key="UsageChannelCli">سطر الأوامر (CLI)</span>، و<span class="ci-ui" data-key="UsageChannelEvaluation">تقييم جودة البحث</span> للاستعلامات المرجعية): <span class="ci-ui" data-key="BudgetCategoryRequests">الطلبات</span>،
+   و<span class="ci-ui" data-key="DiagRptAverage">المتوسط</span>، و<span class="ci-ui" data-key="LatencyP50">P50</span>، و<span class="ci-ui" data-key="LatencyP95">P95</span>. تُحسب هذه القيم المئينية حسابًا دقيقًا.
+5. <span class="ci-ui" data-key="TopZeroResultQueries">الاستعلامات الأكثر تكرارًا بلا نتائج</span>: أكثر 20 استعلامًا تكرارًا لم يعثر على شيء، مع عدد مرات كل منها
    (تُقارَن دون مراعاة حالة الأحرف أو المسافات في البداية والنهاية). تظهر فقط أثناء تسجيل نص الاستعلامات، راجع [أدناه](#query-text).
-6. <span class="ci-ui">حداثة الفهرس</span>: لكل مشروع، <span class="ci-ui">آخر فهرسة ناجحة</span> وحالته:
-   <span class="ci-ui">مفهرس</span>، أو <span class="ci-ui">قديم</span>، أو <span class="ci-ui">لم يُفهرس قط</span>. يفتح معرّف المشروع إحصاءاته. يرد شرح حالة *قديم* في [لوحة معلومات العمليات](./operations-dashboard#tiles).
+6. <span class="ci-ui" data-key="IndexFreshness">حداثة الفهرس</span>: لكل مشروع، <span class="ci-ui" data-key="LastSuccessfulIndex">آخر فهرسة ناجحة</span> وحالته:
+   <span class="ci-ui" data-key="StatusIndexed">مفهرس</span>، أو <span class="ci-ui" data-key="StatusStale">قديم</span>، أو <span class="ci-ui" data-key="NeverIndexed">لم يُفهرس قط</span>. يفتح معرّف المشروع إحصاءاته. يرد شرح حالة *قديم* في [لوحة معلومات العمليات](./operations-dashboard#tiles).
 7. [الاستعلامات المرجعية](#reference-queries).
 
 ## المؤشرات {#figures}
@@ -55,22 +55,22 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | المؤشر | ما يعرضه | ما يخبرك به |
 |---|---|---|---|
-| 1 | <span class="ci-ui">عمليات البحث</span> | جميع عمليات البحث ضمن النطاق، مع <span class="ci-ui">… فاشل</span> (عمليات البحث التي انتهت بخطأ) | |
-| 2 | <span class="ci-ui">بلا نتائج</span> | عمليات البحث الناجحة التي لم تعثر على شيء، ونسبتها | يبحث المستخدمون عن شيء غير مفهرس، أو يستخدمون كلمات لا تستخدمها المستندات. اطّلع على [الاستعلامات بلا نتائج](#query-text). |
-| 3 | <span class="ci-ui">ثقة منخفضة</span> | <span class="ci-ui">… من عمليات البحث الهجين التي جاءت أفضل نتيجة فيها من مسترجِع واحد فقط</span> | في البحث الهجين، يتفق البحث بالكلمات المفتاحية والبحث الدلالي على أفضل نتيجة عندما تكون النتيجة موثوقة. وعندما يعثر عليها أحدهما فقط، تكون النتيجة أقل يقينًا: غالبًا ما يكون الاستعلام اسمًا نادرًا (الكلمات المفتاحية فقط) أو سؤالًا مبهمًا (البحث الدلالي فقط). |
-| 4 | <span class="ci-ui">متدهورة</span> | <span class="ci-ui">لم يكن البحث الدلالي متاحًا</span>: عمليات بحث أُجيب عنها بوضع أضعف من المطلوب | كان نموذج التضمين مفقودًا أو تعذّر تشغيله، فلجأ البحث الهجين أو الدلالي إلى الكلمات المفتاحية. راجع [النماذج والتضمينات](./models-and-embeddings). |
+| 1 | <span class="ci-ui" data-key="Searches">عمليات البحث</span> | جميع عمليات البحث ضمن النطاق، مع <span class="ci-ui">… فاشل</span> (عمليات البحث التي انتهت بخطأ) | |
+| 2 | <span class="ci-ui" data-key="ZeroResults">بلا نتائج</span> | عمليات البحث الناجحة التي لم تعثر على شيء، ونسبتها | يبحث المستخدمون عن شيء غير مفهرس، أو يستخدمون كلمات لا تستخدمها المستندات. اطّلع على [الاستعلامات بلا نتائج](#query-text). |
+| 3 | <span class="ci-ui" data-key="LowConfidence">ثقة منخفضة</span> | <span class="ci-ui">… من عمليات البحث الهجين التي جاءت أفضل نتيجة فيها من مسترجِع واحد فقط</span> | في البحث الهجين، يتفق البحث بالكلمات المفتاحية والبحث الدلالي على أفضل نتيجة عندما تكون النتيجة موثوقة. وعندما يعثر عليها أحدهما فقط، تكون النتيجة أقل يقينًا: غالبًا ما يكون الاستعلام اسمًا نادرًا (الكلمات المفتاحية فقط) أو سؤالًا مبهمًا (البحث الدلالي فقط). |
+| 4 | <span class="ci-ui" data-key="DegradedSearches">متدهورة</span> | <span class="ci-ui" data-key="DegradedHint">لم يكن البحث الدلالي متاحًا</span>: عمليات بحث أُجيب عنها بوضع أضعف من المطلوب | كان نموذج التضمين مفقودًا أو تعذّر تشغيله، فلجأ البحث الهجين أو الدلالي إلى الكلمات المفتاحية. راجع [النماذج والتضمينات](./models-and-embeddings). |
 
 ## نص الاستعلام {#query-text}
 
-لا يُسجَّل نص الاستعلام إلا عندما يفعّل مسؤول <span class="ci-ui">تسجيل نص استعلامات البحث</span> في
-[الإعدادات](../administration/settings) (<span class="ci-ui">معطَّل افتراضيًا: لا يُحتفظ إلا بالأعداد والأزمنة.</span>). وحتى ذلك الحين، تعرض اللوحة <span class="ci-ui">لا يُسجَّل نص الاستعلام</span> —
-<span class="ci-ui">فعّل "تسجيل نص استعلامات البحث" في إعدادات النظام لرؤية الاستعلامات التي بلا نتائج (يُحتفظ بها فقط طوال مدة الاحتفاظ المُعدّة).</span> مع رابط إلى <span class="ci-ui">الإعدادات</span>.
+لا يُسجَّل نص الاستعلام إلا عندما يفعّل مسؤول <span class="ci-ui" data-key="RecordQueryText">تسجيل نص استعلامات البحث</span> في
+[الإعدادات](../administration/settings) (<span class="ci-ui" data-key="RecordQueryTextHint">معطَّل افتراضيًا: لا يُحتفظ إلا بالأعداد والأزمنة.</span>). وحتى ذلك الحين، تعرض اللوحة <span class="ci-ui" data-key="QueryTextNotRecorded">لا يُسجَّل نص الاستعلام</span> —
+<span class="ci-ui">فعّل "تسجيل نص استعلامات البحث" في إعدادات النظام لرؤية الاستعلامات التي بلا نتائج (يُحتفظ بها فقط طوال مدة الاحتفاظ المُعدّة).</span> مع رابط إلى <span class="ci-ui" data-key="AiSettings">الإعدادات</span>.
 
-يُحذف نص الاستعلام المسجَّل بعد عدد الأيام المحدد في <span class="ci-ui">نص الاستعلامات المسجَّل</span> ضمن [إعدادات المراقبة](../administration/monitoring) (الافتراضي 7، والنطاق 1–365)؛ وتبقى الأعداد. لا يتوفر نص إلا لعمليات البحث التي أُجريت أثناء تفعيل المفتاح. وهو مفعَّل في لقطات الشاشة، لذا تظهر عمليات البحث بالكلمات المفتاحية عن مصطلحات لا يحتوي عليها أي من المشاريع النموذجية.
+يُحذف نص الاستعلام المسجَّل بعد عدد الأيام المحدد في <span class="ci-ui" data-key="QueryTextRetention">نص الاستعلامات المسجَّل</span> ضمن [إعدادات المراقبة](../administration/monitoring) (الافتراضي 7، والنطاق 1–365)؛ وتبقى الأعداد. لا يتوفر نص إلا لعمليات البحث التي أُجريت أثناء تفعيل المفتاح. وهو مفعَّل في لقطات الشاشة، لذا تظهر عمليات البحث بالكلمات المفتاحية عن مصطلحات لا يحتوي عليها أي من المشاريع النموذجية.
 
 ## الاستعلامات المرجعية {#reference-queries}
 
-<span class="ci-ui">استعلامات مقرونة بالمستند الذي ينبغي أن تجده، وتُقيَّم على الفهرس المباشر (الترتيب ضمن أفضل 10).</span>
+<span class="ci-ui" data-key="ReferenceQueriesHint">استعلامات مقرونة بالمستند الذي ينبغي أن تجده، وتُقيَّم على الفهرس المباشر (الترتيب ضمن أفضل 10).</span>
 
 <Screenshot
   name="search-quality/reference"
@@ -83,49 +83,49 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. يشغّل <span class="ci-ui">التقييم الآن</span> كل استعلام مرجعي مرة واحدة (أفضل 10 نتائج، وفق أذوناتك) ويحفظ ترتيبه وزمنه: <span class="ci-ui">قُيّمت الاستعلامات المرجعية.</span> يكون معطَّلًا عند عدم وجود استعلامات مرجعية.
+1. يشغّل <span class="ci-ui" data-key="EvaluateNow">التقييم الآن</span> كل استعلام مرجعي مرة واحدة (أفضل 10 نتائج، وفق أذوناتك) ويحفظ ترتيبه وزمنه: <span class="ci-ui" data-key="ReferenceEvaluationDone">قُيّمت الاستعلامات المرجعية.</span> يكون معطَّلًا عند عدم وجود استعلامات مرجعية.
    لا يُشغَّل شيء تلقائيًا: أجرِ التقييم بعد تغيير المشاريع أو نموذج التضمين أو الإعدادات، ثم قارن.
 2. ملخص آخر تقييم:
 
    | المؤشر | ما يعرضه |
    |---|---|
-   | <span class="ci-ui">Hit@1</span>، <span class="ci-ui">Hit@3</span>، <span class="ci-ui">Hit@10</span> | نسبة الاستعلامات التي ظهر مستندها المتوقع في النتيجة الأولى، أو ضمن النتائج الثلاث الأولى، أو ضمن النتائج العشر الأولى. |
-   | <span class="ci-ui">متوسط الترتيب العكسي</span> | متوسط 1 ÷ الترتيب (1 للترتيب 1، و0.5 للترتيب 2، و…، و0 إذا لم يكن ضمن أفضل 10): رقم واحد للمجموعة بأكملها، والقيمة 1.000 مثالية. |
-   | <span class="ci-ui">متوسط زمن الاستجابة</span> | متوسط زمن الاستعلام، مع <span class="ci-ui">قُيّم … من … استعلامات</span>. |
+   | <span class="ci-ui" data-key="HitAt1">Hit@1</span>، <span class="ci-ui" data-key="HitAt3">Hit@3</span>، <span class="ci-ui" data-key="HitAt10">Hit@10</span> | نسبة الاستعلامات التي ظهر مستندها المتوقع في النتيجة الأولى، أو ضمن النتائج الثلاث الأولى، أو ضمن النتائج العشر الأولى. |
+   | <span class="ci-ui" data-key="MeanReciprocalRank">متوسط الترتيب العكسي</span> | متوسط 1 ÷ الترتيب (1 للترتيب 1، و0.5 للترتيب 2، و…، و0 إذا لم يكن ضمن أفضل 10): رقم واحد للمجموعة بأكملها، والقيمة 1.000 مثالية. |
+   | <span class="ci-ui" data-key="AverageLatency">متوسط زمن الاستجابة</span> | متوسط زمن الاستعلام، مع <span class="ci-ui">قُيّم … من … استعلامات</span>. |
 
 3. نموذج إضافة استعلام:
 
    | الحقل | القيم | ملاحظات |
    |---|---|---|
-   | <span class="ci-ui">الاستعلام</span> | 1–500 حرف، مطلوب | ما قد يسأل عنه المستخدم. |
-   | <span class="ci-ui">مسار المستند المتوقع</span> | 1–512 حرفًا، مطلوب، مثل `docs/orders.md` | مسار المستند الذي يجب العثور عليه، نسبةً إلى مجلد مصدره، ويمكن أن يسبقه اسم المصدر. تُحتسب النتيجة عندما **يبدأ** مسارها بهذا النص، لذا يقبل مسار المجلد (`src/Basket.API/`) أي مستند داخله. |
-   | <span class="ci-ui">المشروع</span> | <span class="ci-ui">جميع المشاريع</span> أو مشروع واحد | نطاق بحث الاستعلام. |
-   | <span class="ci-ui">الوضع</span> | <span class="ci-ui">هجين</span> (الافتراضي)، <span class="ci-ui">كلمات مفتاحية</span>، <span class="ci-ui">دلالي</span> | وضع البحث للاستعلام. |
+   | <span class="ci-ui" data-key="Query">الاستعلام</span> | 1–500 حرف، مطلوب | ما قد يسأل عنه المستخدم. |
+   | <span class="ci-ui" data-key="ExpectedPath">مسار المستند المتوقع</span> | 1–512 حرفًا، مطلوب، مثل `docs/orders.md` | مسار المستند الذي يجب العثور عليه، نسبةً إلى مجلد مصدره، ويمكن أن يسبقه اسم المصدر. تُحتسب النتيجة عندما **يبدأ** مسارها بهذا النص، لذا يقبل مسار المجلد (`src/Basket.API/`) أي مستند داخله. |
+   | <span class="ci-ui" data-key="GroupBy_project">المشروع</span> | <span class="ci-ui" data-key="AllProjects">جميع المشاريع</span> أو مشروع واحد | نطاق بحث الاستعلام. |
+   | <span class="ci-ui" data-key="Mode">الوضع</span> | <span class="ci-ui" data-key="ModeHybrid">هجين</span> (الافتراضي)، <span class="ci-ui" data-key="ModeKeyword">كلمات مفتاحية</span>، <span class="ci-ui" data-key="ModeSemantic">دلالي</span> | وضع البحث للاستعلام. |
 
-   يضيفه <span class="ci-ui">إضافة استعلام مرجعي</span> (<span class="ci-ui">أُضيف الاستعلام المرجعي.</span>)؛ ويُقيَّم عند استخدام *التقييم الآن* في المرة التالية.
-4. الجدول: <span class="ci-ui">الاستعلام</span>، و<span class="ci-ui">مسار المستند المتوقع</span>، و<span class="ci-ui">المشروع</span>،
-   و<span class="ci-ui">الوضع</span>، و<span class="ci-ui">آخر ترتيب</span> (`#1` بالأخضر، و`#2`–`#3` بالأزرق، والترتيبات التالية بالكهرماني،
-   و<span class="ci-ui">ليس ضمن أفضل 10</span> بالأحمر، و`–` قبل التقييم الأول)، و<span class="ci-ui">آخر زمن استجابة</span>،
-   و<span class="ci-ui">آخر تقييم</span>، وزر الحذف. عند الحذف، يظهر السؤال <span class="ci-ui">هل تريد حذف الاستعلام المرجعي "…"؟</span>، ويؤكَّد الحذف برسالة <span class="ci-ui">حُذف الاستعلام المرجعي.</span>
+   يضيفه <span class="ci-ui" data-key="AddReferenceQuery">إضافة استعلام مرجعي</span> (<span class="ci-ui" data-key="ReferenceQueryAdded">أُضيف الاستعلام المرجعي.</span>)؛ ويُقيَّم عند استخدام *التقييم الآن* في المرة التالية.
+4. الجدول: <span class="ci-ui" data-key="Query">الاستعلام</span>، و<span class="ci-ui" data-key="ExpectedPath">مسار المستند المتوقع</span>، و<span class="ci-ui" data-key="GroupBy_project">المشروع</span>،
+   و<span class="ci-ui" data-key="Mode">الوضع</span>، و<span class="ci-ui" data-key="LastRank">آخر ترتيب</span> (`#1` بالأخضر، و`#2`–`#3` بالأزرق، والترتيبات التالية بالكهرماني،
+   و<span class="ci-ui" data-key="NotInTop10">ليس ضمن أفضل 10</span> بالأحمر، و`–` قبل التقييم الأول)، و<span class="ci-ui" data-key="LastLatency">آخر زمن استجابة</span>،
+   و<span class="ci-ui" data-key="LastEvaluated">آخر تقييم</span>، وزر الحذف. عند الحذف، يظهر السؤال <span class="ci-ui">هل تريد حذف الاستعلام المرجعي "…"؟</span>، ويؤكَّد الحذف برسالة <span class="ci-ui" data-key="ReferenceQueryDeleted">حُذف الاستعلام المرجعي.</span>
 
 تُسجَّل إضافة الاستعلامات المرجعية وحذفها في [سجل التدقيق](../administration/security-and-audit)
 (`reference-query.created`، `reference-query.deleted`). يمكن الاحتفاظ بما يصل إلى 200 استعلام مرجعي.
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">أدخل الاستعلام.</span> | حقل *الاستعلام* فارغ. | أدخل الاستعلام. |
-| <span class="ci-msg">أدخل مسار المستند الذي ينبغي أن يظهر في النتائج.</span> | حقل *مسار المستند المتوقع* فارغ. | أدخل المسار كما يظهر في نتائج البحث. |
+| <span class="ci-msg" data-key="ReferenceQueryRequired">أدخل الاستعلام.</span> | حقل *الاستعلام* فارغ. | أدخل الاستعلام. |
+| <span class="ci-msg" data-key="ExpectedPathRequired">أدخل مسار المستند الذي ينبغي أن يظهر في النتائج.</span> | حقل *مسار المستند المتوقع* فارغ. | أدخل المسار كما يظهر في نتائج البحث. |
 | <span class="ci-msg">The query must contain 1-500 characters.</span>، <span class="ci-msg">The expected path must contain 1-512 characters.</span> | إحدى القيم أطول من المسموح. | اختصرها. |
 | <span class="ci-msg">At most 200 reference queries are supported.</span> | بلغت المجموعة الحد الأقصى. | احذف الاستعلامات التي لم تعد بحاجة إليها. |
-| <span class="ci-msg">لم يُعثر على الاستعلام المرجعي.</span> | حذفه شخص آخر في هذه الأثناء. | لا يلزم اتخاذ أي إجراء. |
-| <span class="ci-ui">لا توجد استعلامات مرجعية بعد</span> — <span class="ci-ui">أضف الاستعلامات التي يطرحها مستخدموك، مع المستند الذي يتوقعونه، لتتبّع جودة الاسترجاع بمرور الوقت.</span> | المجموعة فارغة. | أضف الأسئلة التي يطرحها مستخدموك فعلًا. |
+| <span class="ci-msg" data-key="ReferenceQueryNotFound">لم يُعثر على الاستعلام المرجعي.</span> | حذفه شخص آخر في هذه الأثناء. | لا يلزم اتخاذ أي إجراء. |
+| <span class="ci-ui" data-key="NoReferenceQueries">لا توجد استعلامات مرجعية بعد</span> — <span class="ci-ui" data-key="NoReferenceQueriesHint">أضف الاستعلامات التي يطرحها مستخدموك، مع المستند الذي يتوقعونه، لتتبّع جودة الاسترجاع بمرور الوقت.</span> | المجموعة فارغة. | أضف الأسئلة التي يطرحها مستخدموك فعلًا. |
 
 ## الرسائل {#messages}
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">تعذّر تحميل تقرير جودة البحث.</span> | تعذّرت قراءة قاعدة البيانات. | اختر <span class="ci-ui">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم. |
-| <span class="ci-ui">لا توجد عمليات بحث في هذه الفترة.</span> | لم يُجرِ أحد بحثًا ضمن النطاق. | اختر نطاقًا زمنيًا أطول. |
+| <span class="ci-msg" data-key="SearchQualityLoadFailed">تعذّر تحميل تقرير جودة البحث.</span> | تعذّرت قراءة قاعدة البيانات. | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم. |
+| <span class="ci-ui" data-key="NoSearchesInPeriod">لا توجد عمليات بحث في هذه الفترة.</span> | لم يُجرِ أحد بحثًا ضمن النطاق. | اختر نطاقًا زمنيًا أطول. |
 
 ## حالات الاستخدام {#use-cases}
 

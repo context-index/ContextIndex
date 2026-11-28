@@ -171,6 +171,10 @@ public static partial class TranslationCatalog
         foreach (var f in DocsQuotes.Check(quotes, strings))
             findings.Add(new Finding("error", $"{f.Quote.File}:{f.Quote.Line}: quote of {f.Quote.Key} ({f.Quote.Language}) {f.Problem}: \"{f.Quote.Text}\""
                                               + (f.Expected is null ? "" : $", the {f.Quote.Language} text is \"{f.Expected}\"")));
+        // An unkeyed quote of a translated page that stands for a keyed English quote is checked against that key too (every language).
+        foreach (var a in DocsQuotes.Align(quotes, strings).Drifted)
+            findings.Add(new Finding("error", $"{a.Quote.File}:{a.Quote.Line}: unkeyed quote ({a.Quote.Language}) stands for {a.Key} of the English page (line {a.English.Line}) "
+                                              + $"but differs: \"{a.Quote.Text}\", the {a.Quote.Language} text is \"{a.Expected}\" (media translations docs annotate --fix --write)"));
         return findings;
     }
 
