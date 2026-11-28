@@ -39,7 +39,7 @@ About 64 s: the real UI captures animated in a browser window with brand motion,
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-animated.en.mp4` | outdated (changed: inputs, ui; screenshots not valid: search/page en.light) | `781ed613b133…` | 2026-11-25 | local, not yet a release asset: C:\Users\husam\Videos\ContextIndex\intro-v4\contextindex-intro-animated.mp4 |
+| en | `contextindex-intro-animated.en.mp4` | outdated (changed: inputs, ui) | `781ed613b133…` | 2026-11-25 | local, not yet a release asset: C:\Users\husam\Videos\ContextIndex\intro-v4\contextindex-intro-animated.mp4 |
 
 ## intro-footage: ContextIndex intro (recorded)
 
@@ -89,7 +89,7 @@ About 50 s: animated real UI captures with a caption column and the Kokoro voice
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-v2.en.mp4` | outdated (changed: inputs, ui; screenshots not valid: search/page en.light) | `ae9ac99d975b…` | 2026-11-24 | local, not yet a release asset: C:\Users\husam\AppData\Local\Temp\claude\b16908465ce11c49\aa05190e-40aa-4c48-b196-482db55ba222\scratchpad\media-intro-v2\renders\v2\contextindex-intro-v2.mp4 |
+| en | `contextindex-intro-v2.en.mp4` | outdated (changed: inputs, ui) | `ae9ac99d975b…` | 2026-11-24 | local, not yet a release asset: C:\Users\husam\AppData\Local\Temp\claude\b16908465ce11c49\aa05190e-40aa-4c48-b196-482db55ba222\scratchpad\media-intro-v2\renders\v2\contextindex-intro-v2.mp4 |
 
 ## feature-clip: Feature clip: Overview (multilingual)
 
