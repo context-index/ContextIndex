@@ -6,8 +6,8 @@
 @using ContextIndex.Infrastructure.Plugins
 @* The detail view of one store plugin (a side sheet, wide on large screens): logo, name, publisher and badges; the long description; the screenshot gallery (the
    selected screenshot large, the thumbnails as buttons: arrow keys move between them, previous/next mirror in right-to-left pages); the facts
-   (version, licence, price and trial, installed version, size, capabilities); the requirements with the compatibility verdict and its
-   reason; the permissions the plugin declares (N03); and the actions of both sources: Install or Update from the catalog (the free-plugin
+   (version, licence, price model and trial, the cloud prices with "+ tax" and the Managed Payments note, installed version, size,
+   capabilities); the requirements with the compatibility verdict and its reason; the permissions the plugin declares (N03); and the actions of both sources: Install or Update from the catalog (the free-plugin
    terms and the version-lockstep dialog are kept), Buy, Trial, the free Personal licence and the download of the ContextIndex Cloud store
    (run by the cloud section, which owns those dialogs). *@
 <Drawer Open="Open" OpenChanged="OpenChanged" Title="@(Listing?.Name ?? "")" TestId="plugin-store-detail" LightDismiss="true" Class="ci-store-drawer">
@@ -150,6 +150,20 @@
                             @if (item.PersonalFree)
                             {
                                 <div class="ci-help">@L["CloudEditionPersonalText"]</div>
+                            }
+                            @if (item.Cloud is { ForSale: true, Prices.Count: > 0 } offer)
+                            {
+                                <ul class="ci-store-prices" data-testid="plugin-store-detail-prices" data-ui-id="admin.plugins.store.detail.prices">
+                                    @foreach (var edition in offer.Prices)
+                                    {
+                                        <li class="ci-small" data-testid="plugin-store-detail-price-line" data-edition="@edition.Edition"
+                                            data-tax-exclusive="@(edition.TaxExclusive ? "true" : "false")">@L["PluginStoreEditionPrice", edition.Edition, CloudPriceText.Format(L, edition)]</li>
+                                    }
+                                </ul>
+                                @if (CloudPriceText.Note(L, ManagedPayments, offer.Prices.Any(p => p.TaxExclusive)) is { } taxNote)
+                                {
+                                    <p class="ci-help" data-testid="plugin-store-detail-tax-note" data-ui-id="admin.plugins.store.detail.tax-note">@taxNote</p>
+                                }
                             }
                             @if (item.Cloud?.LicenseState is { } state)
                             {
@@ -325,6 +339,8 @@
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public PluginStoreListing? Listing { get; set; }
+    /// <summary>The cloud sells through Stripe Managed Payments: the note under the prices says that the receipts and tax invoices come from Link.</summary>
+    [Parameter] public bool ManagedPayments { get; set; }
     /// <summary>The verified logo (data: address), null: the plug icon.</summary>
     [Parameter] public string? Logo { get; set; }
     /// <summary>The verified screenshots (data: addresses) by index of <see cref="PluginStoreListing.Screenshots"/>; a missing one shows a placeholder.</summary>

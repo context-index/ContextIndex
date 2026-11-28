@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-337 screenshots, 3051 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `28735851`.
+338 screenshots, 3060 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `f01035ba`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2367 |
-| missing | 684 |
+| missing | 693 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -398,10 +398,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publishers` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/store` | detail |  | PluginStoreBrowse | 23 | 131 | admin | 0/9 | administration/plugin-store.mdx |
-| `plugins/store-detail` | detail |  | PluginStoreDetail | 10 | 78 | admin | 0/9 | administration/plugin-store.mdx |
-| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 131 | admin | 0/9 | administration/plugin-store.mdx |
-| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 131 | admin | 0/9 | administration/plugin-store.mdx |
+| `plugins/store` | detail |  | PluginStoreBrowse | 23 | 132 | admin | 0/9 | administration/plugin-store.mdx |
+| `plugins/store-detail` | detail |  | PluginStoreDetail | 10 | 79 | admin | 0/9 | administration/plugin-store.mdx |
+| `plugins/store-detail-prices` | detail | `/admin/plugins/store` | PluginStoreDetail | 10 | 79 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 132 | admin | 0/9 | administration/plugin-store.mdx |
+| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 132 | admin | 0/9 | administration/plugin-store.mdx |
 | `plugins/vector-search-comparison` | detail | `/admin/plugins/store` | VectorBackendComparisonTable | 8 | 33 | admin | 0/9 |  |
 | `plugins/vector-search-offer` | detail | `/admin/plugins/store` | VectorSearchOfferDialog | 7 | 14 | admin | 0/9 |  |
 
@@ -688,7 +689,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | PluginPermissionsPanel | `plugins/permission-endpoint`, `plugins/permissions` |
 | PluginPublisherKeys | `plugins/publisher-dialog`, `plugins/publishers` |
 | PluginStoreBrowse | `plugins/store`, `plugins/store-empty`, `plugins/store-offline` |
-| PluginStoreDetail | `plugins/store-detail` |
+| PluginStoreDetail | `plugins/store-detail`, `plugins/store-detail-prices` |
 | PluginUiContributionsSection | `plugin-ui/admin-list` |
 | PluginsPage | `plugins/analyzers`, `plugins/approve-pending`, `plugins/approve-permissions`, `plugins/install-unavailable`, `plugins/languages`, `plugins/loading`, `plugins/page` |
 | ProcessPanel | `system-monitor/process` |
@@ -748,13 +749,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 337 |
-| Routes | 337 |
-| Icon | 335 |
-| Button | 316 |
-| FrameSweep | 316 |
-| Badge | 291 |
-| Callout | 291 |
+| App | 338 |
+| Routes | 338 |
+| Icon | 336 |
+| Button | 317 |
+| FrameSweep | 317 |
+| Badge | 292 |
+| Callout | 292 |
 | Section | 251 |
 | ErrorState | 244 |
 | Skeleton | 231 |
@@ -782,7 +783,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Kbd | 121 |
 | RadioCards | 118 |
 | BrandMark | 113 |
-| Drawer | 109 |
+| Drawer | 110 |
 | NumberField | 108 |
 | LanguageSwitch | 98 |
 | PluginSettingField | 98 |
@@ -1152,6 +1153,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/publishers` | all | outdated | changed: code, style, text, data, capture |
 | `plugins/store` | all | missing | not generated yet |
 | `plugins/store-detail` | all | missing | not generated yet |
+| `plugins/store-detail-prices` | all | missing | not generated yet |
 | `plugins/store-empty` | all | missing | not generated yet |
 | `plugins/store-offline` | all | missing | not generated yet |
 | `plugins/vector-search-comparison` | all | missing | not generated yet |

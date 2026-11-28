@@ -393,6 +393,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var installed = InstalledVersions();
         var licenseInfos = await licenses.GetAllAsync(plugins.Select(p => p.Id!), cancellationToken);
         var commerce = catalog.Commerce ?? (state.Status is { } status ? new CloudCommerce(status.SalesOpen, status.TrialsOpen, status.SignupOpen) : null);
+        // A price without taxExclusive (a cloud before 2026-11-28): the status's pricesExcludeTax decides, false when the status does not say either.
+        var pricesExcludeTax = state.Status?.PricesExcludeTax == true;
         var now = Now;
         var items = plugins.Select(p =>
         {
@@ -403,7 +405,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var prices = (p.Prices ?? []).Where(x => x.Edition is { Length: > 0 }).Select(x => new CloudStorePrice(x.Edition!, x.Name, x.Interval, x.SeatType ?? "device",
                 Math.Max(1, x.Seats), Math.Max(1, x.MaxQuantity),
                 x.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(x.Currency ?? "chf").ToLowerInvariant()] = x.Amount }, x.SaleAmounts, x.SaleEndsAt,
-                Clip(x.PlanId, 100)))
+                Clip(x.PlanId, 100), x.TaxExclusive ?? pricesExcludeTax))
                 .Where(x => !(business && x.Edition == LicenseEditions.Professional)).ToList();
             return new CloudStoreItem(p.Id!, Clip(p.Name, 200)!, Clip(p.Version, 64) ?? "", Clip(p.Description, 2000), Clip(p.Publisher, 200), HttpsOrNull(p.Url),
                 HttpsOrNull(p.StoreUrl), p.Category == "ui" ? "ui" : "feature", business ? "business" : "all", p.Licensing == "device+users" ? "device+users" : "device", retired,

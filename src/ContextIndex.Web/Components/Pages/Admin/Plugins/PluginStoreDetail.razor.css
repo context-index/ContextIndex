@@ -25,3 +25,6 @@
 .ci-store-thumb.is-selected { border-color: var(--ci-accent); box-shadow: 0 0 0 2px var(--ci-accent-soft); }
 .ci-store-thumb:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; }
 @media (max-width: 599.98px) { .ci-store-detail-head { flex-direction: column; } .ci-store-detail-actions { justify-content: stretch; } }
+
+/* The cloud prices of the editions under the price model ("Business: CHF 19.00 · USD 21.00 per month + tax"); logical padding for right to left. */
+.ci-store-prices { list-style: none; margin: 4px 0 0; padding-inline-start: 0; }
