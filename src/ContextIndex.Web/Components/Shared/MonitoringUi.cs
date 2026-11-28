@@ -167,6 +167,8 @@ public static class MonitoringUi
         "embedding.unavailable" => localizer["NotifyEmbeddingUnavailable"],
         "update.available" => localizer["NotifyUpdateAvailable", fallback],
         "update.security" => localizer["NotifySecurityUpdateAvailable", fallback],
+        "update.installed" => localizer["NotifyUpdateInstalled", fallback],
+        "update.install-failed" => localizer["NotifyUpdateInstallFailed", fallback],
         "database.unreachable" => localizer["NotifyDatabaseUnreachable"],
         "resource.cpu" => localizer["NotifyCpuHigh"],
         "resource.memory" => localizer["NotifyMemoryHigh"],

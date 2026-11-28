@@ -3,12 +3,16 @@
 @inherits AppComponentBase
 @using ContextIndex.Core.Auditing
 @using ContextIndex.Infrastructure.Updates
+@using ContextIndex.Infrastructure.Updates.Install
 @using ContextIndex.Core.Versioning
 @inject UpdateService Updates
 @inject UpdateDownloadService Downloads
+@inject InAppUpdateService Installer
+@inject IServiceProvider PageServices
 @* Administration → Updates: installed build facts, the optional update check (off until enabled), release notes of newer releases
-   (rendered without HTML), and the honest upgrade path: a verified archive download for direct installations (never installed
-   automatically) or the image-version change for containers. No demo data: everything comes from the last real check. *@
+   (rendered without HTML), and the upgrade path: for direct installations the in-app installation an administrator starts (prepare,
+   restart, automatic rollback; UpdateInstallPanel) or the verified download and manual steps, for containers the image commands (a
+   container never replaces its own files). No demo data: everything comes from the last real check. *@
 
 <BrandedPageTitle>@L["NavUpdates"]</BrandedPageTitle>
 
@@ -136,13 +140,26 @@
             <Section Title="@L["UpdHowToUpgrade", target.Version]" data-testid="update-upgrade">
                 @if (status.Deployment == DeploymentKind.Container)
                 {
-                    <p>@L["UpdContainerIntro"]</p>
-                    <CodeBlock Language="bash" Title="@L["UpdContainerCommands"]" Code="@ContainerCommands(target.Version)" />
-                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
-                    <p class="ci-help">@L["UpdNoDockerSocket"]</p>
+                    <div class="ci-stack" data-testid="update-container" data-ui-id="admin.updates.upgrade.container">
+                        <p>@L["UpdContainerIntro"]</p>
+                        <p class="ci-help">@L["UpdContainerWhy"]</p>
+                        @foreach (var command in install?.ManualCommands ?? [])
+                        {
+                            <CodeBlock Language="@command.Language" Title="@ContainerCommandTitle(command.Kind)" Code="@command.Code" TestId="@("update-command-" + command.Kind)" />
+                        }
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="update-container-downgrade">@L["UpdContainerDowngradeWarning"]</Callout>
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
+                        <p class="ci-help">@L["UpdNoDockerSocket"]</p>
+                    </div>
                 }
                 else
                 {
+                    @if (install is not null)
+                    {
+                        <UpdateInstallPanel Status="install" Target="@target.Version" Download="download" Busy="installBusy" OnInstall="InstallAsync"
+                                            OnRestart="RestartAsync" OnDiscard="DiscardInstallAsync" />
+                        <h3 class="ci-upd-sub">@L["UpdInstByHand"]</h3>
+                    }
                     var assetName = UpdateDownloadService.ArchiveName(target.Version, status.RuntimeIdentifier);
                     var asset = target.Assets.FirstOrDefault(a => a.Name == assetName);
                     var hasChecksums = target.Assets.Any(a => a.Name == UpdateDownloadService.ChecksumsAssetName);
@@ -221,12 +238,35 @@
     private bool saving;
     private bool starting;
     private string? announcement;
+    private InstallStatus? install;
+    private bool installBusy;
 
     protected override async Task OnInitializedAsync()
     {
         Downloads.Changed += OnDownloadChanged;
+        Installer.Changed += OnInstallChanged;
         download = Downloads.Progress;
         await LoadAsync();
+        CountUpgradeView();
+    }
+
+    /// <summary>
+    /// Usage meters of the upgrade section (once per visit, only while a newer release is offered): container, in-app installation possible
+    /// or blocked, and every reason that blocks it.
+    /// </summary>
+    private void CountUpgradeView()
+    {
+        if (status is not { UpdateAvailable: true, Latest: not null } || install is null
+            || PageServices.GetService(typeof(ContextIndex.Core.Usage.FeatureUsageCounters)) is not ContextIndex.Core.Usage.FeatureUsageCounters usage)
+            return;
+        var feature = ContextIndex.Core.Usage.FeatureUsageKeys.Feature;
+        if (status.Deployment == DeploymentKind.Container)
+        {
+            usage.Count(feature, "updates.install.view.container");
+            return;
+        }
+        usage.Count(feature, install.Readiness.Possible ? "updates.install.view.possible" : "updates.install.view.blocked");
+        foreach (var blocker in install.Readiness.Blockers) usage.Count(feature, "updates.install.blocker." + blocker.Code);
     }
 
     private async Task LoadAsync()
@@ -236,6 +276,7 @@
         {
             await RequireAdministratorAsync();
             Bind(await Updates.GetStatusAsync(Aborted));
+            install = await Installer.GetStatusAsync(Aborted);
         });
         loadFailed = !ok;
     }
@@ -324,7 +365,81 @@
         StateHasChanged();
     });
 
-    protected override void OnDispose() => Downloads.Changed -= OnDownloadChanged;
+    protected override void OnDispose()
+    {
+        Downloads.Changed -= OnDownloadChanged;
+        Installer.Changed -= OnInstallChanged;
+    }
+
+    /// <summary>Install (prepare) the latest newer release: download when needed, verify, extract next to the installation, test-start.</summary>
+    private async Task InstallAsync(bool confirmBackup)
+    {
+        if (status?.Latest is not { } latest) return;
+        installBusy = true;
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            await Installer.PrepareAsync(new InstallRequest(latest.Version, confirmBackup), scope.DisplayName, scope.UserId, Aborted);
+            install = await Installer.GetStatusAsync(Aborted);
+        });
+        installBusy = false;
+    }
+
+    private async Task RestartAsync()
+    {
+        if (status?.Latest is not { } latest) return;
+        if (!await Confirm.AskAsync(L["UpdInstRestartTitle", latest.Version], L["UpdInstRestartMessage", latest.Version, status.Installed.Version], L["UpdInstRestart"],
+                destructive: false))
+            return;
+        installBusy = true;
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            await Installer.RequestRestartAsync(scope.DisplayName, scope.UserId, Aborted);
+            install = await Installer.GetStatusAsync(Aborted);
+        });
+        installBusy = false;
+    }
+
+    private async Task DiscardInstallAsync()
+    {
+        installBusy = true;
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            await Installer.DiscardAsync(scope.DisplayName, scope.UserId, Aborted);
+            install = await Installer.GetStatusAsync(Aborted);
+        });
+        installBusy = false;
+    }
+
+    private void OnInstallChanged(InstallProgress value) => _ = InvokeAsync(async () =>
+    {
+        try
+        {
+            install = await Installer.GetStatusAsync(Aborted);
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
+        {
+            return;
+        }
+        announcement = value.Phase switch
+        {
+            InstallPhase.ReadyToRestart => L["UpdInstReady", value.Version ?? "–"],
+            InstallPhase.Restarting => L["UpdInstRestarting", value.Version ?? "–"],
+            InstallPhase.Failed => L["UpdInstFailed", value.Error ?? "–"],
+            _ => announcement,
+        };
+        StateHasChanged();
+    });
+
+    private string ContainerCommandTitle(string kind) => kind switch
+    {
+        UpgradeCommandKinds.Compose => L["UpdContainerCommands"],
+        UpgradeCommandKinds.ComposePostgres => L["UpdCmdComposePostgres"],
+        UpgradeCommandKinds.Docker => L["UpdCmdDocker"],
+        _ => kind,
+    };
 
     private string ChannelName(string value) => value switch
     {
@@ -359,15 +474,6 @@
         UpdateWarnings.SkippedReleases => L["UpdWarnSkipped"],
         _ => warning,
     };
-
-    private static string ContainerCommands(string version) =>
-        $"""
-        # .env: CONTEXTINDEX_VERSION={version}  (explicit version, never "latest")
-        docker compose -f compose.release.yaml exec contextindex contextindex backup
-        docker compose -f compose.release.yaml pull
-        docker compose -f compose.release.yaml up -d
-        docker compose -f compose.release.yaml logs contextindex
-        """;
 
     private static string VerifyCommands(string repository, string asset) =>
         $"""

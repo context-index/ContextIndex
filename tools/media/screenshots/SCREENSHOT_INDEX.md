@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-275 screenshots, 4950 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `6dfb0c56`.
+277 screenshots, 4986 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `3599ce02`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 4734 |
-| missing | 216 |
+| missing | 252 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -23,7 +23,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/card-idle` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/card-loading` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 207 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/card-pinned` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 0/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
-| `ai-models/catalog-entry` | detail | `/admin/ai-models` | AiModelsPage | 58 | 698 | models | 0/18 |  |
+| `ai-models/catalog-entry` | detail | `/admin/ai-models` | AiModelsPage | 58 | 698 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 57 | 396 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/gpu-panel` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | models | 0/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
 | `ai-models/model-editor` | detail | `/admin/ai-models` | RuntimeSettingsFields | 21 | 129 | models | 0/18 | user-guide/local-ai-models.mdx |
@@ -223,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `license/page` | page | `/license` | LicensePage | 49 | 336 | admin | 0/18 |  |
+| `license/page` | page | `/license` | LicensePage | 49 | 336 | admin | 0/18 | user-guide/interface.mdx |
 
 ### logs
 
@@ -334,11 +334,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugins/acceleration` | detail | `/admin/plugins` | PluginAccelerationSection | 19 | 59 | admin | 0/18 |  |
+| `plugins/acceleration` | detail | `/admin/plugins` | PluginAccelerationSection | 19 | 59 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 47 | 515 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/cloud` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 |  |
-| `plugins/cloud-free-license` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 |  |
-| `plugins/cloud-trial` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 |  |
+| `plugins/cloud` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-license` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-trial` | detail | `/admin/plugins` | PluginCloudSection | 20 | 112 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 47 | 515 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 47 | 515 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 47 | 515 | admin | 0/18 | administration/plugins.mdx |
@@ -360,7 +360,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `projects/change-database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 118 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 118 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 76 | 703 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 14 | 57 | workspace | 0/18 |  |
+| `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 14 | 57 | workspace | 0/18 | user-guide/large-files.md |
 | `projects/folder` | detail | `/projects/fastapi` | FolderEditor | 16 | 87 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/links` | detail | `/projects/fastapi` | ProjectDetailPage | 52 | 431 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/list` | page | `/projects` | ProjectListPage | 57 | 366 | workspace | 0/18 | user-guide/projects.mdx |
@@ -397,7 +397,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `search/attachment` | page | `/documents/…` | DocumentPage | 53 | 370 | workspace | 0/18 |  |
+| `search/attachment` | page | `/documents/…` | DocumentPage | 53 | 370 | workspace | 0/18 | user-guide/attachments.md |
 | `search/document` | page | `/documents/…` | DocumentPage | 53 | 370 | workspace | 0/18 | user-guide/search.mdx |
 | `search/empty` | page | `/search` | SearchPage | 65 | 424 | workspace | 0/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 34 | 126 | workspace | 0/18 | user-guide/search.mdx |
@@ -444,7 +444,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | Setup | 22 | 172 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 30 | 199 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/token` | detail | `/account/setup` | Setup | 22 | 172 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 36 | setup | 0/18 |  |
+| `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
 
 ### sign-in
 
@@ -454,9 +454,9 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `sign-in/page` | page | `/account/login` | Login | 29 | 193 | admin | 0/18 | user-guide/signing-in.mdx |
 | `sign-in/recover` | detail |  | AuthLayout, MainLayout | 64 | 527 | admin | 0/18 | user-guide/signing-in.mdx |
 | `sign-in/recovery-codes` | page | `/account/recovery-codes` | RecoveryCodes | 30 | 199 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 63 | 499 | admin | 0/18 |  |
-| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 62 | 486 | admin | 0/18 |  |
-| `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 50 | 333 | admin | 0/18 |  |
+| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 63 | 499 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 62 | 486 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 50 | 333 | admin | 0/18 | user-guide/signing-in.mdx |
 | `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 61 | 499 | admin | 0/18 | user-guide/signing-in.mdx |
 | `sign-in/two-factor-setup` | page | `/account/two-factor/setup` | TwoFactorSetup | 31 | 212 | admin | 0/18 | user-guide/signing-in.mdx |
 
@@ -506,9 +506,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 55 | 418 | admin | 0/18 | administration/updates.mdx |
-| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 55 | 418 | admin | 0/18 | administration/updates.mdx |
-| `updates/settings` | detail | `/admin/updates` | UpdatesPage | 24 | 121 | admin | 0/18 | administration/updates.mdx |
+| `updates/container` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 0/18 | administration/updates.mdx |
+| `updates/install` | detail | `/admin/updates` | UpdateInstallPanel | 25 | 166 | admin | 0/18 | administration/updates.mdx |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 56 | 463 | admin | 0/18 | administration/updates.mdx |
+| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 56 | 463 | admin | 0/18 | administration/updates.mdx |
+| `updates/settings` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 0/18 | administration/updates.mdx |
 
 ### usage-statistics
 
@@ -636,7 +638,8 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | TablePage | `explorer/table` |
 | TopBar | `interface/topbar` |
 | TwoFactorSetup | `sign-in/two-factor-setup` |
-| UpdatesPage | `updates/page`, `updates/security-release`, `updates/settings` |
+| UpdateInstallPanel | `updates/install` |
+| UpdatesPage | `updates/container`, `updates/page`, `updates/security-release`, `updates/settings` |
 | UsageStatisticsExplanation | `usage-statistics/settings` |
 | UsageStatisticsPage | `usage-statistics/feature-usage`, `usage-statistics/page` |
 | UsageStatisticsPanel | `usage-statistics/status` |
@@ -649,37 +652,37 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 275 |
-| Routes | 275 |
-| Icon | 273 |
-| Button | 258 |
-| FrameSweep | 258 |
-| Callout | 242 |
-| Badge | 238 |
-| Section | 204 |
-| BrandWordmark | 200 |
-| BrandedPageTitle | 196 |
-| ErrorState | 194 |
-| LogoProgress | 194 |
+| App | 277 |
+| Routes | 277 |
+| Icon | 275 |
+| Button | 260 |
+| FrameSweep | 260 |
+| Callout | 244 |
+| Badge | 240 |
+| Section | 206 |
+| BrandWordmark | 202 |
+| BrandedPageTitle | 198 |
+| ErrorState | 196 |
+| LogoProgress | 196 |
 | Orbit | 192 |
 | StatusChip | 192 |
 | Skeleton | 182 |
-| Checkbox | 173 |
-| EmptyState | 156 |
+| Checkbox | 175 |
+| EmptyState | 158 |
+| PageHeader | 153 |
 | TextField | 152 |
-| PageHeader | 151 |
-| Card | 147 |
+| Card | 149 |
 | Pagination | 143 |
+| IndexScan | 141 |
+| Select | 141 |
+| SelectOption | 141 |
+| CopyButton | 140 |
 | DataTable | 140 |
 | Dialog | 140 |
 | SortHeader | 140 |
-| IndexScan | 139 |
-| Select | 139 |
-| SelectOption | 139 |
-| CopyButton | 138 |
 | Menu | 124 |
 | MenuItem | 124 |
-| CodeBlock | 109 |
+| CodeBlock | 111 |
 | BrandMark | 104 |
 | RadioCards | 100 |
 | Kbd | 99 |
@@ -687,10 +690,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | LanguageSwitch | 89 |
 | MadeInSwitzerland | 88 |
 | Avatar | 85 |
+| NumberField | 84 |
 | TabBar | 83 |
 | TabPanel | 83 |
 | Tabs | 83 |
-| NumberField | 82 |
 | SideNav | 80 |
 | TopBarSettingsDialog | 80 |
 | UserMenu | 80 |
@@ -874,16 +877,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `developers/page` | all | outdated | changed: code, style, text, capture |
 | `developers/remote` | all | outdated | changed: code, style, text, capture |
 | `diagnostics/page` | all | outdated | changed: code, style, text |
-| `embeddings/catalog-compatibility` | all | outdated | changed: code, style, text |
+| `embeddings/catalog-compatibility` | all | outdated | changed: code, style, text, capture |
 | `embeddings/change-model` | all | outdated | changed: code, style |
 | `embeddings/downloading` | all | outdated | changed: code, style, text |
-| `embeddings/hardware` | all | outdated | changed: code, style, text |
-| `embeddings/hf-check-incompatible` | all | outdated | changed: code, style, text |
-| `embeddings/hf-check-ok` | all | outdated | changed: code, style, text |
-| `embeddings/hf-installed` | all | outdated | changed: code, style, text |
-| `embeddings/hf-search` | all | outdated | changed: code, style, text |
+| `embeddings/hardware` | all | outdated | changed: code, style, text, capture |
+| `embeddings/hf-check-incompatible` | all | outdated | changed: code, style, text, capture |
+| `embeddings/hf-check-ok` | all | outdated | changed: code, style, text, capture |
+| `embeddings/hf-installed` | all | outdated | changed: code, style, text, capture |
+| `embeddings/hf-search` | all | outdated | changed: code, style, text, capture |
 | `embeddings/license` | all | outdated | changed: code, style, text |
-| `embeddings/live-usage` | all | outdated | changed: code, style, text |
+| `embeddings/live-usage` | all | outdated | changed: code, style, text, capture |
 | `embeddings/model-card` | all | outdated | changed: code, style, text |
 | `embeddings/page` | all | outdated | changed: code, style, text |
 | `embeddings/profile-editor` | all | outdated | changed: code, style, text |
@@ -906,7 +909,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `graph/toolbar` | all | outdated | changed: code, text, capture |
 | `impact/page` | all | outdated | changed: code, style, text, capture |
 | `impact/report` | all | outdated | changed: code, capture |
-| `indexing/all-running` | all | outdated | changed: code, style, text |
+| `indexing/all-running` | all | outdated | changed: code, style, text, capture |
 | `indexing/diagnostics` | all | outdated | changed: code, style, text |
 | `indexing/now` | all | outdated | changed: code, style, text |
 | `indexing/page` | all | outdated | changed: code, style, text |
@@ -1010,7 +1013,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/wizard-indexing` | all | outdated | changed: code, style, text, capture |
 | `projects/wizard-review` | all | outdated | changed: code, style, text, capture |
 | `projects/wizard-sources` | all | outdated | changed: code, style, text, capture |
-| `release-notes/new-for-you` | all | outdated | changed: code, style, text |
+| `release-notes/new-for-you` | all | outdated | changed: code, style, text, capture |
 | `release-notes/page` | all | outdated | changed: code, style, text, capture |
 | `reports/page` | all | outdated | changed: code, style, text |
 | `reports/tiles` | all | outdated | changed: code, style, text |
@@ -1073,8 +1076,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `troubleshooting/checks-refused` | all | outdated | changed: code, text |
 | `troubleshooting/gpu-off` | all | outdated | changed: code |
 | `troubleshooting/sign-in-locked` | all | outdated | changed: code, style, text |
+| `updates/container` | all | missing | not generated yet |
+| `updates/install` | all | missing | not generated yet |
 | `updates/page` | all | outdated | changed: code, style, text, capture |
-| `updates/security-release` | all | outdated | changed: code, style, text |
+| `updates/security-release` | all | outdated | changed: code, style, text, capture |
 | `updates/settings` | all | outdated | changed: code, style, text, capture |
 | `usage-statistics/feature-usage` | all | outdated | changed: code, style, text |
 | `usage-statistics/page` | all | outdated | changed: code, style, text, capture |

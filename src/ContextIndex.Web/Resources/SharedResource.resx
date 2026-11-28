@@ -2350,6 +2350,53 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Commands (production Compose files)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Rolling back to the previous version does not roll back database migrations: restore the backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never deleted by an upgrade.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>The web process has no access to the Docker socket; an administrator recreates the container.</value></data>
+  <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex does not install updates inside a container: the image is read-only, and program files changed in a container are lost when it is recreated, so the old image would silently run again. Change the image tag instead.</value></data>
+  <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Never recreate the container with an older image tag after an upgrade: the older version refuses a database that the newer one upgraded. To go back, restore the backup made before the upgrade first.</value></data>
+  <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose with PostgreSQL</value></data>
+  <data name="UpdCmdDocker" xml:space="preserve"><value>Docker without Compose</value></data>
+  <data name="UpdCmdLinuxSystemd" xml:space="preserve"><value>Linux (systemd, /opt/contextindex/current)</value></data>
+  <data name="UpdCmdWindows" xml:space="preserve"><value>Windows service</value></data>
+  <data name="UpdCmdMacOs" xml:space="preserve"><value>macOS (launchd)</value></data>
+  <data name="UpdManualCommands" xml:space="preserve"><value>Commands for a manual upgrade</value></data>
+  <data name="UpdInstTitle" xml:space="preserve"><value>Install from the application</value></data>
+  <data name="UpdInstByHand" xml:space="preserve"><value>Install by hand</value></data>
+  <data name="UpdInstIntro" xml:space="preserve"><value>ContextIndex downloads and verifies {0}, puts it next to the running version and test-starts it. Nothing changes until you restart; if the new version cannot start, the previous one is put back automatically.</value></data>
+  <data name="UpdInstButton" xml:space="preserve"><value>Install update</value></data>
+  <data name="UpdInstRetry" xml:space="preserve"><value>Try again</value></data>
+  <data name="UpdInstConfirmBackup" xml:space="preserve"><value>I have backed up every PostgreSQL database (pg_dump)</value></data>
+  <data name="UpdInstConfirmBackupHint" xml:space="preserve"><value>ContextIndex cannot back up PostgreSQL. The new version upgrades the databases at its first start; only your backup can undo that.</value></data>
+  <data name="UpdInstDownloading" xml:space="preserve"><value>Downloading {0}…</value></data>
+  <data name="UpdInstVerifying" xml:space="preserve"><value>Verifying and preparing {0}: checksum, extraction and a test start of the new programs…</value></data>
+  <data name="UpdInstReady" xml:space="preserve"><value>ContextIndex {0} is ready to install. Restarting stops the server for a short time; running indexing runs are interrupted and continue after the start.</value></data>
+  <data name="UpdInstCarriedOver" xml:space="preserve"><value>Kept local configuration: {0}.</value></data>
+  <data name="UpdInstRestart" xml:space="preserve"><value>Restart and install</value></data>
+  <data name="UpdInstDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="UpdInstRestarting" xml:space="preserve"><value>Restarting into ContextIndex {0}… This page reconnects when the server is back.</value></data>
+  <data name="UpdInstFailed" xml:space="preserve"><value>The installation failed: {0}</value></data>
+  <data name="UpdInstBlocked" xml:space="preserve"><value>This server cannot install updates itself. Upgrade by hand, or remove the reasons below:</value></data>
+  <data name="UpdInstRemedy" xml:space="preserve"><value>What an administrator can change (ContextIndex never does it by itself)</value></data>
+  <data name="UpdInstRestartTitle" xml:space="preserve"><value>Restart and install {0}?</value></data>
+  <data name="UpdInstRestartMessage" xml:space="preserve"><value>The server stops, switches to ContextIndex {0} and starts again. Users are disconnected for a short time. If the new version cannot start, ContextIndex {1} is put back.</value></data>
+  <data name="UpdInstLastInstalled" xml:space="preserve"><value>ContextIndex {0} was installed from the application on {1}. The previous version {2} is kept in {3}.</value></data>
+  <data name="UpdInstLastRolledBack" xml:space="preserve"><value>Installing ContextIndex {0} failed and ContextIndex {1} was put back: {2}</value></data>
+  <data name="UpdInstLastFailed" xml:space="preserve"><value>Installing ContextIndex {0} failed: {1}</value></data>
+  <data name="UpdInstRestoredBackup" xml:space="preserve"><value>The database was restored from {0}.</value></data>
+  <data name="UpdInstBlockDisabledByConfiguration" xml:space="preserve"><value>Updates are disabled by the server configuration.</value></data>
+  <data name="UpdInstBlockDisabledByPolicy" xml:space="preserve"><value>In-app installation is disabled by the server configuration (managed installation).</value></data>
+  <data name="UpdInstBlockContainer" xml:space="preserve"><value>This instance runs in a container.</value></data>
+  <data name="UpdInstBlockDevelopmentBuild" xml:space="preserve"><value>This is a development build.</value></data>
+  <data name="UpdInstBlockUnknownLayout" xml:space="preserve"><value>The program does not run from an extracted release archive.</value></data>
+  <data name="UpdInstBlockNotWritable" xml:space="preserve"><value>The service account cannot write next to the program folder.</value></data>
+  <data name="UpdInstBlockRestartNotConfigured" xml:space="preserve"><value>The service manager would not restart the server.</value></data>
+  <data name="UpdInstBlockHelperUnavailable" xml:space="preserve"><value>Windows PowerShell is missing.</value></data>
+  <data name="UpdInstBlockManualMigrations" xml:space="preserve"><value>Database upgrades are run by the operator.</value></data>
+  <data name="UpdInstBlockDiskSpace" xml:space="preserve"><value>Not enough free disk space.</value></data>
+  <data name="UpdInstBlockNoRestartHost" xml:space="preserve"><value>This process cannot restart itself.</value></data>
+  <data name="UpdInstWarnRestartUnverified" xml:space="preserve"><value>The service manager's restart setting could not be read. The documented service setup restarts the server; check it if the server stays stopped.</value></data>
+  <data name="UpdInstWarnPostgresNoBackup" xml:space="preserve"><value>PostgreSQL with AutomaticUpgrade=Always: ContextIndex does not back up the databases before the new version upgrades them. Make sure your backups are current.</value></data>
+  <data name="UpdInstWarnWritableProgramFolder" xml:space="preserve"><value>The service account can change its own program folder. In-app installation needs this; a read-only program folder is safer, then install updates by hand.</value></data>
+  <data name="NotifyUpdateInstalled" xml:space="preserve"><value>Update installed: {0}</value></data>
+  <data name="NotifyUpdateInstallFailed" xml:space="preserve"><value>Update failed: {0}</value></data>
   <data name="UpdNoAsset" xml:space="preserve"><value>This release has no archive for this platform ({0}).</value></data>
   <data name="UpdNoChecksums" xml:space="preserve"><value>This release publishes no SHA256SUMS file, so a download could not be verified.</value></data>
   <data name="UpdArchive" xml:space="preserve"><value>Archive</value></data>
@@ -2393,6 +2440,22 @@
   <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>Release {0} publishes no SHA256SUMS file; the download cannot be verified and was not started.</value></data>
   <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>This instance runs in a container: update it by changing the image version (see the instructions), not by downloading an archive.</value></data>
   <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>A download is already running.</value></data>
+  <data name="Svc_UpdateInstallNotNewer" xml:space="preserve"><value>The release '{0}' is not newer than the installed version, or not in the channel of the last update check.</value></data>
+  <data name="Svc_UpdateInstallNotPossible" xml:space="preserve"><value>This instance cannot install updates itself: {0}</value></data>
+  <data name="Svc_UpdateInstallConfirmBackup" xml:space="preserve"><value>The management database is PostgreSQL: confirm that every PostgreSQL database was backed up (pg_dump -Fc) before the new version upgrades them.</value></data>
+  <data name="Svc_UpdateInstallRunning" xml:space="preserve"><value>An update is already being installed.</value></data>
+  <data name="Svc_UpdateInstallNotPrepared" xml:space="preserve"><value>No prepared update is waiting for the restart.</value></data>
+  <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed is false: update checks, downloads and installations are off.</value></data>
+  <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall is false: updates are installed by the operator (managed installation).</value></data>
+  <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>This instance runs from a container image. A container cannot replace its own image, and changed program files would be lost (and the application silently downgraded) the next time the container is recreated. Pull the new image tag and recreate the container.</value></data>
+  <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>This is a development build (built from source); it is not installed from a release archive.</value></data>
+  <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>The program does not run from an extracted release archive (a folder with web/, cli/ and VERSION), for example dotnet run, a .NET tool or a custom layout. Install the new version by hand.</value></data>
+  <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Only the web host installs updates (it stops and restarts itself).</value></data>
+  <data name="Svc_UpdateBlockNotWritable" xml:space="preserve"><value>The account '{0}' cannot create or rename folders in '{1}', so the new version cannot be put next to the running one. ContextIndex never asks for more rights by itself; grant them, or upgrade by hand.</value></data>
+  <data name="Svc_UpdateBlockRestartNotConfigured" xml:space="preserve"><value>The service {0} is not restarted by its service manager when the process ends with exit code 75, so it would stay stopped after the update.</value></data>
+  <data name="Svc_UpdateBlockHelperUnavailable" xml:space="preserve"><value>Windows PowerShell (powershell.exe) was not found. On Windows the files of a running program cannot be replaced; a PowerShell helper replaces them after the server process ended.</value></data>
+  <data name="Svc_UpdateBlockManualMigrations" xml:space="preserve"><value>ContextIndex:Database:Migrations:AutomaticUpgrade is Never: database upgrades are run by the operator (contextindex migrate), so the new version could refuse to start. Upgrade by hand.</value></data>
+  <data name="Svc_UpdateBlockDiskSpace" xml:space="preserve"><value>Not enough free disk space next to the installation ({0}): {1} MB needed, {2} MB available.</value></data>
   <!-- Architecture & graph explorer -->
   <data name="NavGraphExplorer" xml:space="preserve"><value>Architecture &amp; graph explorer</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>Explore files, architecture, knowledge and cross-project relationships as interactive graphs, built only from indexed, source-backed evidence.</value></data>

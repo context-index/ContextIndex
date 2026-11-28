@@ -2339,6 +2339,53 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Komutlar (üretim Compose dosyaları)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Önceki sürüme geri dönmek veritabanı taşımalarını geri almaz: yükseltmeden önce alınan yedeği geri yükleyin (bkz. docs/UPGRADING.md). Kalıcı veriler bir yükseltme ile asla silinmez.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</value></data>
+  <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex, kapsayıcı içinde güncelleme kurmaz: görüntü salt okunurdur ve bir kapsayıcıda değiştirilen program dosyaları kapsayıcı yeniden oluşturulduğunda kaybolur; böylece eski görüntü fark edilmeden yeniden çalışır. Bunun yerine görüntü etiketini değiştirin.</value></data>
+  <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm, yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</value></data>
+  <data name="UpdCmdComposePostgres" xml:space="preserve"><value>PostgreSQL ile Docker Compose</value></data>
+  <data name="UpdCmdDocker" xml:space="preserve"><value>Compose olmadan Docker</value></data>
+  <data name="UpdCmdLinuxSystemd" xml:space="preserve"><value>Linux (systemd, /opt/contextindex/current)</value></data>
+  <data name="UpdCmdWindows" xml:space="preserve"><value>Windows hizmeti</value></data>
+  <data name="UpdCmdMacOs" xml:space="preserve"><value>macOS (launchd)</value></data>
+  <data name="UpdManualCommands" xml:space="preserve"><value>Manuel yükseltme komutları</value></data>
+  <data name="UpdInstTitle" xml:space="preserve"><value>Uygulamadan kur</value></data>
+  <data name="UpdInstByHand" xml:space="preserve"><value>Manuel olarak kur</value></data>
+  <data name="UpdInstIntro" xml:space="preserve"><value>ContextIndex {0} sürümünü indirir ve doğrular, çalışan sürümün yanına yerleştirir ve deneme amaçlı başlatır. Siz yeniden başlatana kadar hiçbir şey değişmez; yeni sürüm başlayamazsa önceki sürüm otomatik olarak geri getirilir.</value></data>
+  <data name="UpdInstButton" xml:space="preserve"><value>Güncellemeyi kur</value></data>
+  <data name="UpdInstRetry" xml:space="preserve"><value>Yeniden dene</value></data>
+  <data name="UpdInstConfirmBackup" xml:space="preserve"><value>Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</value></data>
+  <data name="UpdInstConfirmBackupHint" xml:space="preserve"><value>ContextIndex PostgreSQL'i yedekleyemez. Yeni sürüm veritabanlarını ilk başlangıcında yükseltir; bunu yalnızca sizin yedeğiniz geri alabilir.</value></data>
+  <data name="UpdInstDownloading" xml:space="preserve"><value>{0} sürümü indiriliyor…</value></data>
+  <data name="UpdInstVerifying" xml:space="preserve"><value>{0} sürümü doğrulanıyor ve hazırlanıyor: sağlama toplamı, çıkarma ve yeni programların deneme başlatması…</value></data>
+  <data name="UpdInstReady" xml:space="preserve"><value>ContextIndex {0} kurulmaya hazır. Yeniden başlatma sunucuyu kısa bir süre durdurur; çalışan dizinleme çalıştırmaları kesintiye uğrar ve başlangıçtan sonra devam eder.</value></data>
+  <data name="UpdInstCarriedOver" xml:space="preserve"><value>Korunan yerel yapılandırma: {0}.</value></data>
+  <data name="UpdInstRestart" xml:space="preserve"><value>Yeniden başlat ve kur</value></data>
+  <data name="UpdInstDiscard" xml:space="preserve"><value>At</value></data>
+  <data name="UpdInstRestarting" xml:space="preserve"><value>ContextIndex {0} ile yeniden başlatılıyor… Sunucu yeniden erişilebilir olduğunda bu sayfa yeniden bağlanır.</value></data>
+  <data name="UpdInstFailed" xml:space="preserve"><value>Kurulum başarısız oldu: {0}</value></data>
+  <data name="UpdInstBlocked" xml:space="preserve"><value>Bu sunucu güncellemeleri kendisi kuramaz. Manuel olarak yükseltin veya aşağıdaki nedenleri ortadan kaldırın:</value></data>
+  <data name="UpdInstRemedy" xml:space="preserve"><value>Bir yöneticinin değiştirebilecekleri (ContextIndex bunu asla kendiliğinden yapmaz)</value></data>
+  <data name="UpdInstRestartTitle" xml:space="preserve"><value>Yeniden başlatılıp {0} sürümü kurulsun mu?</value></data>
+  <data name="UpdInstRestartMessage" xml:space="preserve"><value>Sunucu durur, ContextIndex {0} sürümüne geçer ve yeniden başlar. Kullanıcıların bağlantısı kısa bir süre kesilir. Yeni sürüm başlayamazsa ContextIndex {1} geri getirilir.</value></data>
+  <data name="UpdInstLastInstalled" xml:space="preserve"><value>ContextIndex {0}, {1} tarihinde uygulamadan kuruldu. Önceki {2} sürümü {3} konumunda saklanıyor.</value></data>
+  <data name="UpdInstLastRolledBack" xml:space="preserve"><value>ContextIndex {0} kurulumu başarısız oldu ve ContextIndex {1} geri getirildi: {2}</value></data>
+  <data name="UpdInstLastFailed" xml:space="preserve"><value>ContextIndex {0} kurulumu başarısız oldu: {1}</value></data>
+  <data name="UpdInstRestoredBackup" xml:space="preserve"><value>Veritabanı {0} yedeğinden geri yüklendi.</value></data>
+  <data name="UpdInstBlockDisabledByConfiguration" xml:space="preserve"><value>Güncellemeler sunucu yapılandırması tarafından devre dışı bırakılmış.</value></data>
+  <data name="UpdInstBlockDisabledByPolicy" xml:space="preserve"><value>Uygulama içi kurulum sunucu yapılandırması tarafından devre dışı bırakılmış (yönetilen kurulum).</value></data>
+  <data name="UpdInstBlockContainer" xml:space="preserve"><value>Bu örnek bir kapsayıcıda çalışıyor.</value></data>
+  <data name="UpdInstBlockDevelopmentBuild" xml:space="preserve"><value>Bu bir geliştirme derlemesidir.</value></data>
+  <data name="UpdInstBlockUnknownLayout" xml:space="preserve"><value>Program, çıkarılmış bir sürüm arşivinden çalışmıyor.</value></data>
+  <data name="UpdInstBlockNotWritable" xml:space="preserve"><value>Hizmet hesabı program klasörünün yanına yazamıyor.</value></data>
+  <data name="UpdInstBlockRestartNotConfigured" xml:space="preserve"><value>Hizmet yöneticisi sunucuyu yeniden başlatmaz.</value></data>
+  <data name="UpdInstBlockHelperUnavailable" xml:space="preserve"><value>Windows PowerShell eksik.</value></data>
+  <data name="UpdInstBlockManualMigrations" xml:space="preserve"><value>Veritabanı yükseltmelerini operatör çalıştırır.</value></data>
+  <data name="UpdInstBlockDiskSpace" xml:space="preserve"><value>Yeterli boş disk alanı yok.</value></data>
+  <data name="UpdInstBlockNoRestartHost" xml:space="preserve"><value>Bu işlem kendini yeniden başlatamaz.</value></data>
+  <data name="UpdInstWarnRestartUnverified" xml:space="preserve"><value>Hizmet yöneticisinin yeniden başlatma ayarı okunamadı. Belgelenen hizmet kurulumu sunucuyu yeniden başlatır; sunucu durmuş kalırsa bu ayarı denetleyin.</value></data>
+  <data name="UpdInstWarnPostgresNoBackup" xml:space="preserve"><value>AutomaticUpgrade=Always ile PostgreSQL: ContextIndex, yeni sürüm veritabanlarını yükseltmeden önce onları yedeklemez. Yedeklerinizin güncel olduğundan emin olun.</value></data>
+  <data name="UpdInstWarnWritableProgramFolder" xml:space="preserve"><value>Hizmet hesabı kendi program klasörünü değiştirebilir. Uygulama içi kurulum için bu gereklidir; salt okunur bir program klasörü daha güvenlidir, bu durumda güncellemeleri manuel olarak kurun.</value></data>
+  <data name="NotifyUpdateInstalled" xml:space="preserve"><value>Güncelleme kuruldu: {0}</value></data>
+  <data name="NotifyUpdateInstallFailed" xml:space="preserve"><value>Güncelleme başarısız oldu: {0}</value></data>
   <data name="UpdNoAsset" xml:space="preserve"><value>Bu sürümde bu platform ({0}) için arşiv yok.</value></data>
   <data name="UpdNoChecksums" xml:space="preserve"><value>Bu sürüm SHA256SUMS dosyası yayımlamıyor; bu nedenle bir indirme doğrulanamaz.</value></data>
   <data name="UpdArchive" xml:space="preserve"><value>Arşiv</value></data>
@@ -2382,6 +2429,22 @@
   <data name="Svc_UpdateNoChecksums" xml:space="preserve"><value>{0} sürümü SHA256SUMS dosyası yayımlamıyor; indirme doğrulanamaz ve başlatılmadı.</value></data>
   <data name="Svc_UpdateContainerDownload" xml:space="preserve"><value>Bu örnek bir kapsayıcıda çalışıyor: arşiv indirerek değil, görüntü sürümünü değiştirerek güncelleyin (talimatlara bakın).</value></data>
   <data name="Svc_UpdateDownloadRunning" xml:space="preserve"><value>Zaten devam eden bir indirme var.</value></data>
+  <data name="Svc_UpdateInstallNotNewer" xml:space="preserve"><value>'{0}' sürümü yüklü sürümden daha yeni değil veya son güncelleme denetiminin kanalında değil.</value></data>
+  <data name="Svc_UpdateInstallNotPossible" xml:space="preserve"><value>Bu örnek güncellemeleri kendisi kuramaz: {0}</value></data>
+  <data name="Svc_UpdateInstallConfirmBackup" xml:space="preserve"><value>Yönetim veritabanı PostgreSQL: yeni sürüm veritabanlarını yükseltmeden önce tüm PostgreSQL veritabanlarının yedeklendiğini (pg_dump -Fc) onaylayın.</value></data>
+  <data name="Svc_UpdateInstallRunning" xml:space="preserve"><value>Zaten bir güncelleme kuruluyor.</value></data>
+  <data name="Svc_UpdateInstallNotPrepared" xml:space="preserve"><value>Yeniden başlatmayı bekleyen hazırlanmış bir güncelleme yok.</value></data>
+  <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed değeri false: güncelleme denetimleri, indirmeler ve kurulumlar kapalı.</value></data>
+  <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall değeri false: güncellemeleri operatör kurar (yönetilen kurulum).</value></data>
+  <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Bu örnek bir kapsayıcı görüntüsünden çalışıyor. Bir kapsayıcı kendi görüntüsünü değiştiremez; değiştirilen program dosyaları kapsayıcı bir sonraki sefer yeniden oluşturulduğunda kaybolur (ve uygulama fark ettirmeden eski sürüme döner). Yeni görüntü etiketini çekin ve kapsayıcıyı yeniden oluşturun.</value></data>
+  <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Bu bir geliştirme derlemesidir (kaynak koddan derlendi); bir sürüm arşivinden kurulmadı.</value></data>
+  <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>Program, çıkarılmış bir sürüm arşivinden (web/, cli/ ve VERSION içeren bir klasör) çalışmıyor; örneğin dotnet run ile, bir .NET aracı olarak veya özel bir düzenle çalışıyor. Yeni sürümü manuel olarak kurun.</value></data>
+  <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Güncellemeleri yalnızca web ana bilgisayarı kurar (kendini durdurur ve yeniden başlatır).</value></data>
+  <data name="Svc_UpdateBlockNotWritable" xml:space="preserve"><value>'{0}' hesabı '{1}' içinde klasör oluşturamıyor veya yeniden adlandıramıyor; bu nedenle yeni sürüm çalışan sürümün yanına konamaz. ContextIndex hiçbir zaman kendiliğinden daha fazla yetki istemez; yetkileri verin veya manuel olarak yükseltin.</value></data>
+  <data name="Svc_UpdateBlockRestartNotConfigured" xml:space="preserve"><value>{0} hizmeti, işlem 75 çıkış koduyla sona erdiğinde hizmet yöneticisi tarafından yeniden başlatılmıyor; bu nedenle güncellemeden sonra durmuş olarak kalır.</value></data>
+  <data name="Svc_UpdateBlockHelperUnavailable" xml:space="preserve"><value>Windows PowerShell (powershell.exe) bulunamadı. Windows'ta çalışan bir programın dosyaları değiştirilemez; sunucu işlemi sona erdikten sonra bir PowerShell yardımcısı bunları değiştirir.</value></data>
+  <data name="Svc_UpdateBlockManualMigrations" xml:space="preserve"><value>ContextIndex:Database:Migrations:AutomaticUpgrade değeri Never: veritabanı yükseltmelerini operatör çalıştırır (contextindex migrate), bu nedenle yeni sürüm başlamayı reddedebilir. Manuel olarak yükseltin.</value></data>
+  <data name="Svc_UpdateBlockDiskSpace" xml:space="preserve"><value>Kurulumun yanında yeterli boş disk alanı yok ({0}): {1} MB gerekli, {2} MB kullanılabilir.</value></data>
   <data name="NavGraphExplorer" xml:space="preserve"><value>Mimari ve graf gezgini</value></data>
   <data name="GxLandingSubtitle" xml:space="preserve"><value>Dosyaları, mimariyi, bilgiyi ve projeler arası ilişkileri, yalnızca dizinlenmiş ve kaynağa dayalı kanıtlardan oluşturulan etkileşimli graflar olarak keşfedin.</value></data>
   <data name="GxOpenView" xml:space="preserve"><value>Aç</value></data>

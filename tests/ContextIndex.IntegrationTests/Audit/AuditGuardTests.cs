@@ -72,7 +72,8 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "area.action", "contextindex.running", "database.json", "download.json", "email.host", "email.password", "email.port", "email.security",
         "instance.id", "knowledge.read", "notifications.telegram.offset", "plugins.packages.allow-unverified", "requests.day", "requests.hour",
         "requests.minute", "resource.day", "resource.hour", "resource.minute", "setup-connector.json", "storage.defaults", "storage.installation-id",
-        "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "update.security", "updates.state", "usage-statistics.state", "monitoring.rollups",
+        "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "update.security", "update.installed", "update.install-failed", "update.install", "updates.state",
+        "updates.install.prepared", "updates.install.installed", "updates.install.failed", "updates.install.rolled-back", "usage-statistics.state", "monitoring.rollups",
         "notifications.email.last-test", "sign-in.sms.last-test",
         // Feature usage keys counted next to audited code (not audit actions).
         "oauth.consent.mcp-write",

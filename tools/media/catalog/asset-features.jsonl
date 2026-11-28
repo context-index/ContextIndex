@@ -374,6 +374,8 @@
 {"asset": "screenshot:ai-models/events", "feature": "admin.ai-models.events.table.model", "relation": "shows", "origin": "auto", "rule": "string ChatModel"}
 {"asset": "screenshot:ai-models/events", "feature": "admin.ai-models.events.table.time", "relation": "shows", "origin": "auto", "rule": "string Time"}
 {"asset": "screenshot:ai-models/events", "feature": "admin.ai-models.events.table.what", "relation": "shows", "origin": "auto", "rule": "string AiEventsEvent"}
+{"asset": "screenshot:ai-models/events", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/events", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/events", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/events", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/events", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -568,6 +570,8 @@
 {"asset": "screenshot:ai-models/status", "feature": "admin.ai-models.web-consent", "relation": "shows", "origin": "auto", "rule": "string AiWebConsentTitle"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.models.hardware-tab.profiles.hardware-limits", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/status", "feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/status", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/status", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/status", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/status", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -677,6 +681,8 @@
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.show-revoked", "relation": "shows", "origin": "auto", "rule": "string ShowRevokedKeys"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.secret", "relation": "shows", "origin": "auto", "rule": "string ApiKeyCreated"}
+{"asset": "screenshot:api-access/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-access/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-access/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-access/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-access/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -800,6 +806,8 @@
 {"asset": "screenshot:api-analytics/groups", "feature": "monitoring.api.view.slowest", "relation": "shows", "origin": "auto", "rule": "string SlowestGroups"}
 {"asset": "screenshot:api-analytics/groups", "feature": "monitoring.api.view.status-codes", "relation": "shows", "origin": "auto", "rule": "string StatusDistribution"}
 {"asset": "screenshot:api-analytics/groups", "feature": "monitoring.api.view.warnings", "relation": "shows", "origin": "auto", "rule": "string WarnErrorRate"}
+{"asset": "screenshot:api-analytics/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:api-analytics/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -893,6 +901,8 @@
 {"asset": "screenshot:audit/page", "feature": "admin.audit.table.details", "relation": "shows", "origin": "auto", "rule": "string Details"}
 {"asset": "screenshot:audit/page", "feature": "admin.audit.table.empty", "relation": "shows", "origin": "auto", "rule": "string NoAuditEvents"}
 {"asset": "screenshot:audit/page", "feature": "admin.audit.table.result", "relation": "shows", "origin": "auto", "rule": "string Result"}
+{"asset": "screenshot:audit/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:audit/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:audit/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:audit/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:audit/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -928,6 +938,8 @@
 {"asset": "screenshot:chat-analytics/by-user", "feature": "monitoring.chat.usage.questions-chart", "relation": "shows", "origin": "auto", "rule": "string ChatUsageQuestionsPerDay"}
 {"asset": "screenshot:chat-analytics/by-user", "feature": "monitoring.chat.usage.tokens-chart", "relation": "shows", "origin": "auto", "rule": "string ChatUsageTokensPerDay"}
 {"asset": "screenshot:chat-analytics/by-user", "feature": "monitoring.chat.usage.truncated", "relation": "shows", "origin": "auto", "rule": "string ChatUsageTruncated"}
+{"asset": "screenshot:chat-analytics/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat-analytics/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1189,6 +1201,8 @@
 {"asset": "screenshot:chat/page", "feature": "chat.welcome.mode-cards", "relation": "shows", "origin": "auto", "rule": "string ChatModeGroup"}
 {"asset": "screenshot:chat/page", "feature": "chat.welcome.suggestions", "relation": "shows", "origin": "auto", "rule": "string ChatSuggestions"}
 {"asset": "screenshot:chat/page", "feature": "chat.welcome.web-setup-card", "relation": "shows", "origin": "auto", "rule": "string ChatWebSetup"}
+{"asset": "screenshot:chat/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1570,6 +1584,8 @@
 {"asset": "screenshot:chat/welcome", "feature": "chat.welcome.mode-cards", "relation": "shows", "origin": "auto", "rule": "string ChatModeGroup"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.welcome.suggestions", "relation": "shows", "origin": "auto", "rule": "string ChatSuggestions"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.welcome.web-setup-card", "relation": "shows", "origin": "auto", "rule": "string ChatWebSetup"}
+{"asset": "screenshot:chat/welcome", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1670,6 +1686,8 @@
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.orphans.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.unrecognized", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1752,6 +1770,8 @@
 {"asset": "screenshot:database/page", "feature": "admin.database.current-database", "relation": "shows", "origin": "auto", "rule": "string CurrentDatabase"}
 {"asset": "screenshot:database/page", "feature": "admin.database.current-database.pending", "relation": "shows", "origin": "auto", "rule": "string PendingSelection"}
 {"asset": "screenshot:database/page", "feature": "admin.database.pgvector-guide", "relation": "shows", "origin": "auto", "rule": "string PgvGuideTitle"}
+{"asset": "screenshot:database/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1896,6 +1916,8 @@
 {"asset": "screenshot:developers/page", "feature": "developers.remote.create-key", "relation": "shows", "origin": "auto", "rule": "string CreateApiKey"}
 {"asset": "screenshot:developers/page", "feature": "developers.tools", "relation": "shows", "origin": "auto", "rule": "string McpTools"}
 {"asset": "screenshot:developers/page", "feature": "developers.transport", "relation": "shows", "origin": "auto", "rule": "string McpTransport"}
+{"asset": "screenshot:developers/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:developers/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:developers/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:developers/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:developers/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1928,6 +1950,8 @@
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.storage", "relation": "shows", "origin": "auto", "rule": "string StorageAndTools"}
 {"asset": "screenshot:diagnostics/page", "feature": "admin.diagnostics.system", "relation": "shows", "origin": "auto", "rule": "string System"}
+{"asset": "screenshot:diagnostics/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:diagnostics/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:diagnostics/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:diagnostics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:diagnostics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2291,6 +2315,8 @@
 {"asset": "screenshot:embeddings/hardware", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/hardware", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/hardware", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3047,6 +3073,8 @@
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.resources", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.system-monitor", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "indexing.indexing-now.overall.totals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3530,6 +3558,8 @@
 {"asset": "screenshot:explorer/entity", "feature": "explore.entity.trace.entities", "relation": "shows", "origin": "auto", "rule": "string NodesCount"}
 {"asset": "screenshot:explorer/entity", "feature": "explore.entity.trace.run", "relation": "shows", "origin": "auto", "rule": "string RunTrace"}
 {"asset": "screenshot:explorer/entity", "feature": "explore.entity.trace.unresolved", "relation": "shows", "origin": "auto", "rule": "string UnresolvedReferences"}
+{"asset": "screenshot:explorer/entity", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:explorer/entity", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/entity", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/entity", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/entity", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3553,6 +3583,8 @@
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy.sections.empty", "relation": "shows", "origin": "auto", "rule": "string NoSections"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy.sections.expand-all", "relation": "shows", "origin": "auto", "rule": "string ExpandAll"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "explore.hierarchy.sections.truncated", "relation": "shows", "origin": "auto", "rule": "string HierarchyTruncated"}
+{"asset": "screenshot:explorer/hierarchy", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:explorer/hierarchy", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/hierarchy", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3580,6 +3612,8 @@
 {"asset": "screenshot:explorer/page", "feature": "explore.results.location", "relation": "shows", "origin": "auto", "rule": "string Location"}
 {"asset": "screenshot:explorer/page", "feature": "explore.results.name", "relation": "shows", "origin": "auto", "rule": "string Name"}
 {"asset": "screenshot:explorer/page", "feature": "explore.table-entry", "relation": "shows", "origin": "auto", "rule": "string TableDetails"}
+{"asset": "screenshot:explorer/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:explorer/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3605,6 +3639,8 @@
 {"asset": "screenshot:explorer/table", "feature": "explore.table.referenced-by", "relation": "shows", "origin": "auto", "rule": "string ReferencedBy"}
 {"asset": "screenshot:explorer/table", "feature": "explore.table.triggers", "relation": "shows", "origin": "auto", "rule": "string Triggers"}
 {"asset": "screenshot:explorer/table", "feature": "explore.table.used-by", "relation": "shows", "origin": "auto", "rule": "string UsedBy"}
+{"asset": "screenshot:explorer/table", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:explorer/table", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/table", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/table", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/table", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3614,6 +3650,8 @@
 {"asset": "screenshot:explorer/table", "feature": "layout.top-bar.search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/table", "feature": "layout.top-bar.search.no-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:explorer/table", "feature": "layout.top-bar.search.searching", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3623,6 +3661,8 @@
 {"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.search.no-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/architecture", "feature": "layout.top-bar.search.searching", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3632,6 +3672,8 @@
 {"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.search.no-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/cross-project", "feature": "layout.top-bar.search.searching", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/files", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/files", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/files", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/files", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/files", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3642,6 +3684,8 @@
 {"asset": "screenshot:graph/files", "feature": "layout.top-bar.search.no-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/files", "feature": "layout.top-bar.search.searching", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/knowledge", "feature": "graph.canvas", "relation": "shows", "origin": "manual"}
+{"asset": "screenshot:graph/knowledge", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/knowledge", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/knowledge", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/knowledge", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/knowledge", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3685,6 +3729,8 @@
 {"asset": "screenshot:graph/landing", "feature": "graph.unknown-view", "relation": "shows", "origin": "auto", "rule": "string GxUnknownView"}
 {"asset": "screenshot:graph/landing", "feature": "graph.view-nav", "relation": "shows", "origin": "auto", "rule": "string GxViews"}
 {"asset": "screenshot:graph/landing", "feature": "graph.workbench.empty", "relation": "shows", "origin": "auto", "rule": "string GxEmptyTitle"}
+{"asset": "screenshot:graph/landing", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/landing", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/landing", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/landing", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/landing", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3696,6 +3742,8 @@
 {"asset": "screenshot:graph/landing", "feature": "layout.top-bar.search.searching", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/mermaid", "feature": "graph.workbench.mermaid-dialog", "relation": "shows", "origin": "manual"}
 {"asset": "screenshot:graph/table", "feature": "graph.table", "relation": "shows", "origin": "manual"}
+{"asset": "screenshot:graph/table", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:graph/table", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/table", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/table", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:graph/table", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3720,6 +3768,8 @@
 {"asset": "screenshot:impact/page", "feature": "impact.parameters.depth", "relation": "shows", "origin": "auto", "rule": "string MaxDepth"}
 {"asset": "screenshot:impact/page", "feature": "impact.parameters.minimum-certainty", "relation": "shows", "origin": "auto", "rule": "string MinimumCertainty"}
 {"asset": "screenshot:impact/page", "feature": "impact.parameters.target", "relation": "shows", "origin": "auto", "rule": "string TargetEntity"}
+{"asset": "screenshot:impact/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:impact/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:impact/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:impact/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:impact/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3946,6 +3996,8 @@
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.loading", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "string RecentRuns"}
 {"asset": "screenshot:indexing/page", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "string ShowDiagnostics"}
+{"asset": "screenshot:indexing/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -3997,6 +4049,8 @@
 {"asset": "screenshot:indexing/run", "feature": "indexing.runs.run-id.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "indexing.runs.run-id.results", "relation": "shows", "origin": "auto", "rule": "string RunResults"}
 {"asset": "screenshot:indexing/run", "feature": "indexing.runs.run-id.retry-result", "relation": "shows", "origin": "auto", "rule": "string RetryQueuedTitle"}
+{"asset": "screenshot:indexing/run", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:indexing/run", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:indexing/run", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4159,6 +4213,8 @@
 {"asset": "screenshot:interface/collapsed", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:interface/collapsed", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/collapsed", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/collapsed", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/collapsed", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/collapsed", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4172,8 +4228,8 @@
 {"asset": "screenshot:interface/language", "feature": "layout.top-bar.language", "relation": "shows", "origin": "auto", "rule": "string Language"}
 {"asset": "screenshot:interface/language", "feature": "layout.top-bar.language.persistence", "relation": "shows", "origin": "auto", "rule": "string Language"}
 {"asset": "screenshot:interface/notifications", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
-{"asset": "screenshot:interface/notifications", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "string Notifications"}
-{"asset": "screenshot:interface/notifications", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "string NotificationsWithCount"}
+{"asset": "screenshot:interface/notifications", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/notifications", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/notifications", "feature": "layout.top-bar.notifications.panel", "relation": "shows", "origin": "auto", "rule": "string Notifications"}
 {"asset": "screenshot:interface/notifications", "feature": "layout.top-bar.notifications.panel.acknowledge", "relation": "shows", "origin": "auto", "rule": "string Acknowledge"}
 {"asset": "screenshot:interface/notifications", "feature": "layout.top-bar.notifications.panel.empty", "relation": "shows", "origin": "auto", "rule": "string NoNotifications"}
@@ -4319,6 +4375,8 @@
 {"asset": "screenshot:interface/search", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/search", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/search", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:interface/search", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/search", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/search", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/search", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/search", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4374,6 +4432,8 @@
 {"asset": "screenshot:interface/shell", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/shell", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/shell", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:interface/shell", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/shell", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/shell", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/shell", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/shell", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4420,6 +4480,8 @@
 {"asset": "screenshot:interface/user-menu", "feature": "layout.top-bar.user-menu.release-notes", "relation": "shows", "origin": "auto", "rule": "string NavReleaseNotes"}
 {"asset": "screenshot:interface/user-menu", "feature": "layout.top-bar.user-menu.sign-out", "relation": "shows", "origin": "auto", "rule": "string SignOut"}
 {"asset": "screenshot:interface/user-menu", "feature": "layout.top-bar.user-menu.trigger", "relation": "shows", "origin": "auto", "rule": "string UserMenuFor"}
+{"asset": "screenshot:license/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:license/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:license/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:license/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:license/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4564,6 +4626,8 @@
 {"asset": "screenshot:logs/page", "feature": "admin.logs.header.live-tail", "relation": "shows", "origin": "auto", "rule": "string LogsLiveTail"}
 {"asset": "screenshot:logs/page", "feature": "admin.logs.store-facts", "relation": "shows", "origin": "auto", "rule": "string LogsStoreFacts"}
 {"asset": "screenshot:logs/page", "feature": "admin.logs.tabs", "relation": "shows", "origin": "auto", "rule": "string ObsApplicationLog"}
+{"asset": "screenshot:logs/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:logs/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:logs/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:logs/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:logs/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4598,6 +4662,8 @@
 {"asset": "screenshot:logs/security", "feature": "admin.logs.header.live-tail", "relation": "shows", "origin": "auto", "rule": "string LogsLiveTail"}
 {"asset": "screenshot:logs/security", "feature": "admin.logs.store-facts", "relation": "shows", "origin": "auto", "rule": "string LogsStoreFacts"}
 {"asset": "screenshot:logs/security", "feature": "admin.logs.tabs", "relation": "shows", "origin": "auto", "rule": "string ObsApplicationLog"}
+{"asset": "screenshot:logs/security", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:logs/security", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:logs/security", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:logs/security", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:logs/security", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4631,6 +4697,8 @@
 {"asset": "screenshot:mcp-analytics/filters", "feature": "monitoring.mcp.header.refresh", "relation": "shows", "origin": "auto", "rule": "string Refresh"}
 {"asset": "screenshot:mcp-analytics/filters", "feature": "monitoring.mcp.sessions", "relation": "shows", "origin": "auto", "rule": "string ActiveStdioSessions"}
 {"asset": "screenshot:mcp-analytics/filters", "feature": "monitoring.mcp.view", "relation": "shows", "origin": "auto", "rule": "string ChannelMcpTools"}
+{"asset": "screenshot:mcp-analytics/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:mcp-analytics/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:mcp-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:mcp-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:mcp-analytics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4665,6 +4733,8 @@
 {"asset": "screenshot:mcp-analytics/sessions", "feature": "monitoring.mcp.view", "relation": "shows", "origin": "auto", "rule": "string ChannelMcpTools"}
 {"asset": "screenshot:mcp-analytics/tools", "feature": "monitoring.mcp", "relation": "shows", "origin": "auto", "rule": "route /monitoring/mcp"}
 {"asset": "screenshot:mcp-analytics/totals", "feature": "monitoring.mcp", "relation": "shows", "origin": "auto", "rule": "route /monitoring/mcp"}
+{"asset": "screenshot:model-performance/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:model-performance/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:model-performance/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:model-performance/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:model-performance/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4791,6 +4861,8 @@
 {"asset": "screenshot:monitoring-settings/page", "feature": "admin.monitoring.save-bar.discard", "relation": "shows", "origin": "auto", "rule": "string DiscardChanges"}
 {"asset": "screenshot:monitoring-settings/page", "feature": "admin.monitoring.save-bar.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:monitoring-settings/page", "feature": "admin.monitoring.validation", "relation": "shows", "origin": "auto", "rule": "string RangeError"}
+{"asset": "screenshot:monitoring-settings/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:monitoring-settings/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:monitoring-settings/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:monitoring-settings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:monitoring-settings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4933,6 +5005,8 @@
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.targets.telegram.disconnect", "relation": "shows", "origin": "auto", "rule": "string NtfDisconnect"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.targets.telegram.send-test", "relation": "shows", "origin": "auto", "rule": "string NtfSendTest"}
 {"asset": "screenshot:my-notifications/page", "feature": "account.notifications.targets.telegram.steps", "relation": "shows", "origin": "auto", "rule": "string NtfTelegramStep1"}
+{"asset": "screenshot:my-notifications/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:my-notifications/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-notifications/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-notifications/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-notifications/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4955,6 +5029,8 @@
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage.mcp.view", "relation": "shows", "origin": "auto", "rule": "string GroupBy_operation"}
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage.range", "relation": "shows", "origin": "auto", "rule": "string TimeRange"}
 {"asset": "screenshot:my-usage/mcp", "feature": "account.usage.tabs", "relation": "shows", "origin": "auto", "rule": "string MyUsageChat"}
+{"asset": "screenshot:my-usage/mcp", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:my-usage/mcp", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/mcp", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/mcp", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/mcp", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4975,6 +5051,8 @@
 {"asset": "screenshot:my-usage/page", "feature": "account.usage.mcp.view", "relation": "shows", "origin": "auto", "rule": "string GroupBy_operation"}
 {"asset": "screenshot:my-usage/page", "feature": "account.usage.range", "relation": "shows", "origin": "auto", "rule": "string TimeRange"}
 {"asset": "screenshot:my-usage/page", "feature": "account.usage.tabs", "relation": "shows", "origin": "auto", "rule": "string MyUsageChat"}
+{"asset": "screenshot:my-usage/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:my-usage/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:my-usage/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5462,6 +5540,8 @@
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.webhook-dialog.signing-key", "relation": "shows", "origin": "auto", "rule": "string NtfSigningKey"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.webhook-dialog.teams-hint", "relation": "shows", "origin": "auto", "rule": "string NtfTeamsHint"}
 {"asset": "screenshot:notifications/page", "feature": "admin.notifications.webhook-dialog.url", "relation": "shows", "origin": "auto", "rule": "string NtfWebhookUrl"}
+{"asset": "screenshot:notifications/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:notifications/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:notifications/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5792,6 +5872,8 @@
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5827,6 +5909,8 @@
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/consent-dynamic", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5872,6 +5956,8 @@
 {"asset": "screenshot:oauth-clients/page", "feature": "admin.oauth-clients.list", "relation": "shows", "origin": "auto", "rule": "string OAuthRegisteredClients"}
 {"asset": "screenshot:oauth-clients/page", "feature": "admin.oauth-clients.list.delete", "relation": "shows", "origin": "auto", "rule": "string Delete"}
 {"asset": "screenshot:oauth-clients/page", "feature": "admin.oauth-clients.list.edit", "relation": "shows", "origin": "auto", "rule": "string Edit"}
+{"asset": "screenshot:oauth-clients/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:oauth-clients/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:oauth-clients/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6081,6 +6167,8 @@
 {"asset": "screenshot:observability/page", "feature": "admin.observability.traces.enabled", "relation": "shows", "origin": "auto", "rule": "string ObsTracesEnabled"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.traces.sample-ratio", "relation": "shows", "origin": "auto", "rule": "string ObsSampleRatio"}
 {"asset": "screenshot:observability/page", "feature": "admin.observability.validation", "relation": "shows", "origin": "auto", "rule": "string ValidationFailedMessage"}
+{"asset": "screenshot:observability/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:observability/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:observability/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6208,6 +6296,8 @@
 {"asset": "screenshot:operations/kpis", "feature": "operations.storage", "relation": "shows", "origin": "auto", "rule": "string Storage"}
 {"asset": "screenshot:operations/kpis", "feature": "operations.trends", "relation": "shows", "origin": "auto", "rule": "string McpApiTrends"}
 {"asset": "screenshot:operations/kpis", "feature": "operations.trends.chart", "relation": "shows", "origin": "auto", "rule": "string RequestsPerBucket"}
+{"asset": "screenshot:operations/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:operations/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:operations/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:operations/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:operations/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6337,6 +6427,8 @@
 {"asset": "screenshot:overview/page", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:overview/page", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:overview/page", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:overview/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7180,6 +7272,8 @@
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.vector-spaces.version.activate", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.vector-spaces.version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "admin.plugins.vector-spaces.version.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7286,6 +7380,8 @@
 {"asset": "screenshot:projects/detail", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/detail", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/detail", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/detail", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7466,6 +7562,8 @@
 {"asset": "screenshot:projects/links", "feature": "projects.id.save-bar.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.stats", "relation": "shows", "origin": "auto", "rule": "string Documents"}
 {"asset": "screenshot:projects/links", "feature": "projects.id.watch-problem", "relation": "shows", "origin": "auto", "rule": "string WatchProblemTitle"}
+{"asset": "screenshot:projects/list", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/list", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/list", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/list", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/list", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7720,6 +7818,8 @@
 {"asset": "screenshot:projects/statistics", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/statistics", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/statistics", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/statistics", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7788,6 +7888,8 @@
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7869,6 +7971,8 @@
 {"asset": "screenshot:projects/wizard-errors", "feature": "indexing.indexing-now.progress.stage.workers", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "indexing.indexing-now.progress.whole-run", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "indexing.indexing-now.progress.whole-run.hint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-errors", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-errors", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-errors", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7989,6 +8093,8 @@
 {"asset": "screenshot:projects/wizard-folder", "feature": "projects.new.folder-row.folder-name", "relation": "shows", "origin": "auto", "rule": "string FolderName"}
 {"asset": "screenshot:projects/wizard-folder", "feature": "projects.new.folder-row.path-state", "relation": "shows", "origin": "auto", "rule": "string PathChecking"}
 {"asset": "screenshot:projects/wizard-folder", "feature": "projects.new.folder-row.remove", "relation": "shows", "origin": "auto", "rule": "string RemoveFolder"}
+{"asset": "screenshot:projects/wizard-indexing", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-indexing", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8041,6 +8147,8 @@
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new.sources.deployment-hint", "relation": "shows", "origin": "auto", "rule": "string LocalPathsTitle"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new.stepper", "relation": "shows", "origin": "auto", "rule": "string ProjectSetupSteps"}
 {"asset": "screenshot:projects/wizard-indexing", "feature": "projects.new.summary", "relation": "shows", "origin": "auto", "rule": "string ProjectSummary"}
+{"asset": "screenshot:projects/wizard-review", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-review", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-review", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-review", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-review", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8093,6 +8201,8 @@
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new.sources.deployment-hint", "relation": "shows", "origin": "auto", "rule": "string LocalPathsTitle"}
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new.stepper", "relation": "shows", "origin": "auto", "rule": "string ProjectSetupSteps"}
 {"asset": "screenshot:projects/wizard-review", "feature": "projects.new.summary", "relation": "shows", "origin": "auto", "rule": "string ProjectSummary"}
+{"asset": "screenshot:projects/wizard-sources", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:projects/wizard-sources", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8145,6 +8255,8 @@
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new.sources.deployment-hint", "relation": "shows", "origin": "auto", "rule": "string LocalPathsTitle"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new.stepper", "relation": "shows", "origin": "auto", "rule": "string ProjectSetupSteps"}
 {"asset": "screenshot:projects/wizard-sources", "feature": "projects.new.summary", "relation": "shows", "origin": "auto", "rule": "string ProjectSummary"}
+{"asset": "screenshot:release-notes/new-for-you", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:release-notes/new-for-you", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8169,6 +8281,8 @@
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes.release.sections", "relation": "shows", "origin": "auto", "rule": "string RnSectionAdded"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes.result", "relation": "shows", "origin": "auto", "rule": "string RnMatchCount"}
 {"asset": "screenshot:release-notes/new-for-you", "feature": "release-notes.search", "relation": "shows", "origin": "auto", "rule": "string RnSearchLabel"}
+{"asset": "screenshot:release-notes/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:release-notes/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:release-notes/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:release-notes/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:release-notes/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8193,6 +8307,8 @@
 {"asset": "screenshot:release-notes/page", "feature": "release-notes.release.sections", "relation": "shows", "origin": "auto", "rule": "string RnSectionAdded"}
 {"asset": "screenshot:release-notes/page", "feature": "release-notes.result", "relation": "shows", "origin": "auto", "rule": "string RnMatchCount"}
 {"asset": "screenshot:release-notes/page", "feature": "release-notes.search", "relation": "shows", "origin": "auto", "rule": "string RnSearchLabel"}
+{"asset": "screenshot:reports/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:reports/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:reports/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:reports/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:reports/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8245,6 +8361,8 @@
 {"asset": "screenshot:search-quality/kpis", "feature": "monitoring.search.reference-queries.table", "relation": "shows", "origin": "auto", "rule": "string Query"}
 {"asset": "screenshot:search-quality/kpis", "feature": "monitoring.search.reference-queries.table.delete", "relation": "shows", "origin": "auto", "rule": "string DeleteReferenceQuery"}
 {"asset": "screenshot:search-quality/kpis", "feature": "monitoring.search.zero-result-queries", "relation": "shows", "origin": "auto", "rule": "string TopZeroResultQueries"}
+{"asset": "screenshot:search-quality/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search-quality/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search-quality/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8335,6 +8453,8 @@
 {"asset": "screenshot:search/attachment", "feature": "documents.id.outline", "relation": "shows", "origin": "auto", "rule": "string Outline"}
 {"asset": "screenshot:search/attachment", "feature": "documents.id.toolbar", "relation": "shows", "origin": "auto", "rule": "string ShowingLines"}
 {"asset": "screenshot:search/attachment", "feature": "documents.id.toolbar.load-earlier", "relation": "shows", "origin": "auto", "rule": "string LoadEarlierLines"}
+{"asset": "screenshot:search/attachment", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/attachment", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/attachment", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/attachment", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/attachment", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8366,6 +8486,8 @@
 {"asset": "screenshot:search/document", "feature": "documents.id.outline", "relation": "shows", "origin": "auto", "rule": "string Outline"}
 {"asset": "screenshot:search/document", "feature": "documents.id.toolbar", "relation": "shows", "origin": "auto", "rule": "string ShowingLines"}
 {"asset": "screenshot:search/document", "feature": "documents.id.toolbar.load-earlier", "relation": "shows", "origin": "auto", "rule": "string LoadEarlierLines"}
+{"asset": "screenshot:search/document", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/document", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/document", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/document", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/document", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8376,6 +8498,8 @@
 {"asset": "screenshot:search/document", "feature": "layout.top-bar.search.no-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/document", "feature": "layout.top-bar.search.searching", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/empty", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "string DegradedModeTitle"}
+{"asset": "screenshot:search/empty", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/empty", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/empty", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/empty", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/empty", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8442,6 +8566,8 @@
 {"asset": "screenshot:search/empty", "feature": "search.results.type-tabs", "relation": "shows", "origin": "auto", "rule": "string ResultTypes"}
 {"asset": "screenshot:search/filters", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "string DegradedModeTitle"}
 {"asset": "screenshot:search/page", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "string DegradedModeTitle"}
+{"asset": "screenshot:search/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8868,6 +8994,8 @@
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.default-search-mode", "relation": "shows", "origin": "auto", "rule": "string DefaultSearchMode"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.max-page-size", "relation": "shows", "origin": "auto", "rule": "string MaxPageSize"}
 {"asset": "screenshot:settings/page", "feature": "admin.settings.search-defaults.test-file-penalty", "relation": "shows", "origin": "auto", "rule": "string TestFilePenalty"}
+{"asset": "screenshot:settings/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:settings/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:settings/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9419,6 +9547,8 @@
 {"asset": "screenshot:sign-in-methods/page", "feature": "admin.sign-in.sms.provider", "relation": "shows", "origin": "auto", "rule": "string SmsProvider"}
 {"asset": "screenshot:sign-in-methods/page", "feature": "admin.sign-in.sms.test", "relation": "shows", "origin": "auto", "rule": "string SmsTestTo"}
 {"asset": "screenshot:sign-in-methods/page", "feature": "admin.sign-in.sms.twilio", "relation": "shows", "origin": "auto", "rule": "string SmsTwilioAccountSid"}
+{"asset": "screenshot:sign-in-methods/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in-methods/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in-methods/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in-methods/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in-methods/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9472,6 +9602,8 @@
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/forgot-password", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9520,6 +9652,8 @@
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/recover", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9566,6 +9700,8 @@
 {"asset": "screenshot:sign-in/reset-password", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/reset-password", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/reset-password", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9602,6 +9738,8 @@
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9637,6 +9775,8 @@
 {"asset": "screenshot:sign-in/sign-in-link-confirm", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/sign-in-link-confirm", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/sign-in-link-confirm", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/sign-in-link-confirm", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/sign-in-link-confirm", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link-confirm", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link-confirm", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/sign-in-link-confirm", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9672,6 +9812,8 @@
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:sign-in/two-factor", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9704,6 +9846,8 @@
 {"asset": "screenshot:sso/login", "feature": "account.login.password-changed", "relation": "shows", "origin": "auto", "rule": "string PasswordChangedSignIn"}
 {"asset": "screenshot:sso/login", "feature": "account.login.recovery-code-link", "relation": "shows", "origin": "auto", "rule": "string UseRecoveryCode"}
 {"asset": "screenshot:sso/login", "feature": "account.login.sign-in-link-offer", "relation": "shows", "origin": "auto", "rule": "string SignInLinkOffer"}
+{"asset": "screenshot:support/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:support/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:support/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:support/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:support/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9758,6 +9902,8 @@
 {"asset": "screenshot:system-monitor/network", "feature": "monitoring.system.network.chart", "relation": "shows", "origin": "auto", "rule": "string MonNetworkChart"}
 {"asset": "screenshot:system-monitor/network", "feature": "monitoring.system.network.interfaces", "relation": "shows", "origin": "auto", "rule": "string MonInterfaces"}
 {"asset": "screenshot:system-monitor/network", "feature": "monitoring.system.network.unit", "relation": "shows", "origin": "auto", "rule": "string MonNetworkUnit"}
+{"asset": "screenshot:system-monitor/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:system-monitor/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:system-monitor/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9880,6 +10026,8 @@
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar", "relation": "shows", "origin": "auto", "rule": "string GsLabel"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.breadcrumbs", "relation": "shows", "origin": "auto", "rule": "string NavWorkspace"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.collapse-navigation", "relation": "shows", "origin": "auto", "rule": "string CollapseNavigation"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9892,6 +10040,56 @@
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.support-heart", "relation": "shows", "origin": "auto", "rule": "string TopBarSupport"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.top-bar.theme.static", "relation": "shows", "origin": "auto", "rule": "string ToggleTheme"}
 {"asset": "screenshot:troubleshooting/sign-in-locked", "feature": "layout.whats-new-notice", "relation": "shows", "origin": "auto", "rule": "string RnNoticeTitle"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates", "relation": "shows", "origin": "auto", "rule": "route /admin/updates"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.announcer", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.availability", "relation": "shows", "origin": "auto", "rule": "string UpdDisabledByConfiguration"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.availability.errors", "relation": "shows", "origin": "auto", "rule": "string UpdErrorOffline"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.availability.warnings", "relation": "shows", "origin": "auto", "rule": "string UpdWarnDevelopment"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.check", "relation": "shows", "origin": "auto", "rule": "string UpdCheckSection"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.check-now", "relation": "shows", "origin": "auto", "rule": "string UpdCheckNow"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.installed", "relation": "shows", "origin": "auto", "rule": "string UpdInstalled"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.installed.release-notes-link", "relation": "shows", "origin": "auto", "rule": "string RnInstalledNotesLink"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.loading", "relation": "shows", "origin": "auto", "rule": "string UpdLoadFailed"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.release-notes", "relation": "shows", "origin": "auto", "rule": "string UpdReleaseNotes"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings", "relation": "shows", "origin": "auto", "rule": "string UpdSettings"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.channel", "relation": "shows", "origin": "auto", "rule": "string UpdChannelSetting"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.enabled", "relation": "shows", "origin": "auto", "rule": "string UpdEnable"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.interval", "relation": "shows", "origin": "auto", "rule": "string UpdInterval"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.notify", "relation": "shows", "origin": "auto", "rule": "string UpdNotify"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.settings.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade", "relation": "shows", "origin": "auto", "rule": "string UpdHowToUpgrade"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.archive", "relation": "shows", "origin": "auto", "rule": "string UpdArchive"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.download", "relation": "shows", "origin": "auto", "rule": "string UpdDownload"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.failed", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadFailed"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.blocked", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.confirm-backup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.discard", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.failed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.last", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.restart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.install.start", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.manual-commands", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.manual-steps", "relation": "shows", "origin": "auto", "rule": "string UpdManualSteps"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.progress", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadProgress"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.rollback-warning", "relation": "shows", "origin": "auto", "rule": "string UpdRollbackWarning"}
+{"asset": "screenshot:updates/container", "feature": "admin.updates.upgrade.verified", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadVerified"}
+{"asset": "screenshot:updates/container", "feature": "release-notes.update-check-timeline", "relation": "shows", "origin": "auto", "rule": "string UpdNoReleases"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates", "relation": "shows", "origin": "auto", "rule": "route /admin/updates"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install.blocked", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install.confirm-backup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install.discard", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install.failed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install.last", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install.restart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.install.start", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/install", "feature": "admin.updates.upgrade.manual-commands", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates", "relation": "shows", "origin": "auto", "rule": "route /admin/updates"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.availability", "relation": "shows", "origin": "auto", "rule": "string UpdDisabledByConfiguration"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.availability.errors", "relation": "shows", "origin": "auto", "rule": "string UpdErrorOffline"}
@@ -9911,13 +10109,25 @@
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade", "relation": "shows", "origin": "auto", "rule": "string UpdHowToUpgrade"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.archive", "relation": "shows", "origin": "auto", "rule": "string UpdArchive"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "string UpdContainerIntro"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.download", "relation": "shows", "origin": "auto", "rule": "string UpdDownload"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.failed", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadFailed"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install.blocked", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install.confirm-backup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install.discard", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install.failed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install.last", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install.restart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.install.start", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.manual-commands", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.manual-steps", "relation": "shows", "origin": "auto", "rule": "string UpdManualSteps"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.progress", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadProgress"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.rollback-warning", "relation": "shows", "origin": "auto", "rule": "string UpdRollbackWarning"}
 {"asset": "screenshot:updates/page", "feature": "admin.updates.upgrade.verified", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadVerified"}
+{"asset": "screenshot:updates/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9947,13 +10157,25 @@
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade", "relation": "shows", "origin": "auto", "rule": "string UpdHowToUpgrade"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.archive", "relation": "shows", "origin": "auto", "rule": "string UpdArchive"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "string UpdContainerIntro"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.download", "relation": "shows", "origin": "auto", "rule": "string UpdDownload"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.failed", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadFailed"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install.blocked", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install.confirm-backup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install.discard", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install.failed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install.last", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install.restart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.install.start", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.manual-commands", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.manual-steps", "relation": "shows", "origin": "auto", "rule": "string UpdManualSteps"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.progress", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadProgress"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.rollback-warning", "relation": "shows", "origin": "auto", "rule": "string UpdRollbackWarning"}
 {"asset": "screenshot:updates/security-release", "feature": "admin.updates.upgrade.verified", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadVerified"}
+{"asset": "screenshot:updates/security-release", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/security-release", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/security-release", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/security-release", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/security-release", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9984,9 +10206,19 @@
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade", "relation": "shows", "origin": "auto", "rule": "string UpdHowToUpgrade"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.archive", "relation": "shows", "origin": "auto", "rule": "string UpdArchive"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "string UpdContainerIntro"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.container", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.download", "relation": "shows", "origin": "auto", "rule": "string UpdDownload"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.failed", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadFailed"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install.blocked", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install.confirm-backup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install.discard", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install.failed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install.last", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install.progress", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install.restart", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.install.start", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.manual-commands", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.manual-steps", "relation": "shows", "origin": "auto", "rule": "string UpdManualSteps"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.progress", "relation": "shows", "origin": "auto", "rule": "string UpdDownloadProgress"}
 {"asset": "screenshot:updates/settings", "feature": "admin.updates.upgrade.rollback-warning", "relation": "shows", "origin": "auto", "rule": "string UpdRollbackWarning"}
@@ -10019,6 +10251,8 @@
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.status.delete", "relation": "shows", "origin": "auto", "rule": "string UsageStatsDelete"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.status.result", "relation": "shows", "origin": "auto", "rule": "string UsageStatsResultSent"}
 {"asset": "screenshot:usage-statistics/page", "feature": "admin.usage-statistics.status.send-now", "relation": "shows", "origin": "auto", "rule": "string UsageStatsSendNow"}
+{"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:usage-statistics/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10126,6 +10360,8 @@
 {"asset": "screenshot:users/page", "feature": "admin.users.user-dialog.enabled", "relation": "shows", "origin": "auto", "rule": "string Enabled"}
 {"asset": "screenshot:users/page", "feature": "admin.users.user-dialog.role", "relation": "shows", "origin": "auto", "rule": "string Role"}
 {"asset": "screenshot:users/page", "feature": "admin.users.user-dialog.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
+{"asset": "screenshot:users/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:users/page", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/page", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/page", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:users/page", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10208,6 +10444,8 @@
 {"asset": "video:feature-clip", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
 {"asset": "video:feature-clip", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
 {"asset": "video:feature-clip", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/health"}
+{"asset": "video:feature-clip", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
+{"asset": "video:feature-clip", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:feature-clip", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:feature-clip", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:feature-clip", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
@@ -10617,6 +10855,8 @@
 {"asset": "video:intro-animated", "feature": "indexing.runs.table", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "indexing.runs.table.show-diagnostics", "relation": "shows", "origin": "auto", "rule": "via screenshot:indexing/page"}
 {"asset": "video:intro-animated", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-animated", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
+{"asset": "video:intro-animated", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
 {"asset": "video:intro-animated", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "via screenshot:chat/page"}
@@ -11562,6 +11802,8 @@
 {"asset": "video:intro-narrated", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:intro-narrated", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "via screenshot:overview/page"}
 {"asset": "video:intro-narrated", "feature": "layout.degraded-mode-notice", "relation": "shows", "origin": "auto", "rule": "via screenshot:search/page"}
+{"asset": "video:intro-narrated", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
+{"asset": "video:intro-narrated", "feature": "layout.top-bar.notifications.count", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "layout.top-bar.resource-indicator.contribution", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "layout.top-bar.resource-indicator.contribution.settings", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}
 {"asset": "video:intro-narrated", "feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "relation": "shows", "origin": "auto", "rule": "via screenshot:ai-models/status"}

@@ -1,6 +1,6 @@
 ---
 title: "Upgrade"
-description: "ContextIndex auf eine neue Version aktualisieren: die Migrationsrichtlinie, Backups, das Vorgehen für jede Installationsart, die Übertragung der PostgreSQL-Rolle in Docker, das Zurücksetzen, unterbrochene Upgrades und alle Ablehnungsmeldungen."
+description: "ContextIndex auf eine neue Version aktualisieren: aus der Anwendung oder manuell, die Migrationsrichtlinie, Backups, das Vorgehen für jede Installationsart, die Übertragung der PostgreSQL-Rolle in Docker, das Zurücksetzen, unterbrochene Upgrades und alle Ablehnungsmeldungen."
 ---
 
 Ein Upgrade ersetzt das **Programm** und behält die **Daten** bei. Die neue Version aktualisiert bei Bedarf das Schema der Datenbanken,
@@ -131,6 +131,29 @@ weiterhin funktionieren.
   Dateien dann noch einmal strukturell). *Administration → Plugins → Unterstützte Sprachen* zeigt die geltende Stufe
   ([Plugins](../administration/plugins#supported-languages)).
 
+## Aus der Anwendung {#from-the-application}
+
+Eine direkte Installation (ein entpacktes Release-Archiv, als Windows-Dienst, als systemd-Dienst, als launchd-Agent oder in einer Konsole) kann
+ein neueres Release selbst installieren: **Administration → Updates**, <span class="ci-ui">Update installieren</span>, dann
+<span class="ci-ui">Neu starten und installieren</span> (oder `contextindex updates install <version>` und `contextindex updates install-restart`).
+Dabei gelten dieselben Regeln wie beim manuellen Vorgehen unten, nur automatisiert:
+
+| Manueller Schritt | Installation aus der Anwendung |
+|---|---|
+| Den Download prüfen | SHA-256 gegen `SHA256SUMS.txt` und den Digest von GitHub, dann ein Probestart beider neuen Programme auf diesem Rechner. |
+| Neben der alten Version installieren, nie darüber | Entpackt nach `<folder>.update-<version>` neben der Installation (Link-Aufbau unter Linux/macOS: `contextindex-<version>-<rid>` und der Link `current`). |
+| Backup erstellen | Die neue Version sichert SQLite (geprüft), bevor sie aktualisiert; PostgreSQL braucht dein `pg_dump` und die Bestätigung <span class="ci-ui">Ich habe jede PostgreSQL-Datenbank gesichert (pg_dump)</span>. |
+| Stoppen, den Dienst auf den neuen Ordner umstellen, starten | Ein einziger Neustart: Die Ordner werden gewechselt, während kein ContextIndex-Prozess läuft (Windows: ein PowerShell-Hilfsskript, nachdem der Prozess beendet ist); die Dienstverwaltung (Exit-Code 75) oder ContextIndex startet die neue Version. |
+| Den alten Ordner als Weg zurück behalten | Aufbewahrt als `<folder>.previous-<version>`; **automatisches Zurücksetzen**, wenn die neue Version nicht startet, einschliesslich der SQLite-Datenbank, die sie aktualisiert hat. |
+
+Was dafür nötig ist und was ContextIndex nie von selbst tut: Das Konto des Servers muss neben der Installation Ordner erstellen und umbenennen
+können, und die Dienstverwaltung muss den Prozess neu starten. Die standardmässig gehärtete systemd-Unit hält `/opt` schreibgeschützt, und ein
+Windows-Dienst unter `C:\Program Files` kann dort nicht schreiben; deshalb erklärt die Seite, was fehlt, und zeigt die Befehle, die ein
+Administrator ausführen kann, oder die manuellen Befehle unten. ContextIndex ändert Berechtigungen oder Dienste nie selbst. Details, alle Zustände
+und Meldungen: [Updates: Ein Update installieren](../administration/updates#installing-an-update).
+
+Container werden nie aus der Anwendung aktualisiert: siehe [Docker](#docker) unten.
+
 ## Direkte Installation mit SQLite {#direct-installation-with-sqlite}
 
 Dies ist die standardmässige lokale Installation (Windows, Linux, macOS).
@@ -205,6 +228,12 @@ Bei verwalteten Datenbanken mit zeitpunktbezogener Wiederherstellung kann anstel
 - **Das Zurücksetzen eines Images setzt die Datenbank nicht zurück.** Stelle das Backup wieder her und starte dann die alte Version.
 
 ## Docker {#docker}
+
+Das Image ist die Version: Aktualisiere, indem du den neuen Tag pullst und den Container neu erstellst (die Volumes bleiben erhalten). ContextIndex
+ändert nie die Dateien in einem Container: Beim Neuerstellen des Containers gingen sie verloren, und unbemerkt liefe wieder das alte Image. Die
+Seite **Updates** zeigt diese Befehle für deine Version mit einer Schaltfläche zum Kopieren. Erstelle den Container nach einem Upgrade nie mit
+einem **älteren** Tag neu: Die ältere Version lehnt die aktualisierte Datenbank ab; stelle zuerst das vor dem Upgrade erstellte Backup wieder
+her ([Zurücksetzen](#rollback)).
 
 ### SQLite (`compose.release.yaml`) {#sqlite-composereleaseyaml}
 

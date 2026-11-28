@@ -294,6 +294,46 @@ public sealed partial class DocsPartC
             { "latest", "[data-testid=update-latest]" },
             { "installed", "[data-testid=installed-version]" },
         }, until: "section:has([data-testid=update-check])", below: 40, fade: true);
+        // "Install from the application" (website/docs/administration/updates.mdx, "When a server cannot install by itself"): the showcase runs
+        // from a build output, so the panel shows why this server cannot install the release itself and the manual commands.
+        if (await page.Locator("[data-ui-id='admin.updates.upgrade.install']").CountAsync() > 0)
+            await DetailAsync(page, variant, "updates/install", "[data-ui-id='admin.updates.upgrade.install']", new Regions
+            {
+                { "reasons", "[data-ui-id='admin.updates.upgrade.install.blocked']" },
+                { "commands", "[data-ui-id='admin.updates.upgrade.manual-commands']" },
+            });
+        await CaptureContainerUpgradeAsync(page, variant);
+    }
+
+    /// <summary>
+    /// The same section in a container ("Updating a container" of website/docs/administration/updates.mdx): the Compose and docker commands
+    /// and the downgrade warning. The showcase runs from a build output, so this process reads as a container (DOTNET_RUNNING_IN_CONTAINER,
+    /// evaluated on every status read) for this one page load only.
+    /// </summary>
+    private async Task CaptureContainerUpgradeAsync(IPage page, DocsVariant variant)
+    {
+        const string containerVariable = "DOTNET_RUNNING_IN_CONTAINER";
+        var before = Environment.GetEnvironmentVariable(containerVariable);
+        Environment.SetEnvironmentVariable(containerVariable, "true");
+        try
+        {
+            await GotoAsync(page, "/admin/updates");
+            if (await page.Locator("[data-ui-id='admin.updates.upgrade.container']").CountAsync() == 0)
+            {
+                log($"    updates/container [{variant}]: no newer release in the last check; the previous capture is kept");
+                return;
+            }
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "updates/container", "[data-ui-id='admin.updates.upgrade.container']", new Regions
+            {
+                { "compose", "[data-testid=update-command-compose]" },
+                { "downgrade", "[data-testid=update-container-downgrade]" },
+            });
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(containerVariable, before);
+        }
     }
 
     // ------------------------------------------------------------------ release notes: new since the last visit

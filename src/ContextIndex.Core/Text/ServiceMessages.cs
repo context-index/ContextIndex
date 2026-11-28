@@ -386,6 +386,29 @@ public static class ServiceMessages
     public const string UpdateNoChecksums = "Release {0} publishes no SHA256SUMS file; the download cannot be verified and was not started.";
     public const string UpdateContainerDownload = "This instance runs in a container: update it by changing the image version (see the instructions), not by downloading an archive.";
     public const string UpdateDownloadRunning = "A download is already running.";
+    public const string UpdateInstallNotNewer = "The release '{0}' is not newer than the installed version, or not in the channel of the last update check.";
+    public const string UpdateInstallNotPossible = "This instance cannot install updates itself: {0}";
+    public const string UpdateInstallConfirmBackup = "The management database is PostgreSQL: confirm that every PostgreSQL database was backed up (pg_dump -Fc) before the new version upgrades them.";
+    public const string UpdateInstallRunning = "An update is already being installed.";
+    public const string UpdateInstallNotPrepared = "No prepared update is waiting for the restart.";
+    // Why a server cannot install an update itself (InstallReadinessEvaluator; the UI shows a translated headline above each).
+    public const string UpdateBlockDisabledByConfiguration = "ContextIndex:Updates:Allowed is false: update checks, downloads and installations are off.";
+    public const string UpdateBlockDisabledByPolicy = "ContextIndex:Updates:InAppInstall is false: updates are installed by the operator (managed installation).";
+    public const string UpdateBlockContainer = "This instance runs from a container image. A container cannot replace its own image, and changed program files would be lost (and the " +
+                                               "application silently downgraded) the next time the container is recreated. Pull the new image tag and recreate the container.";
+    public const string UpdateBlockDevelopmentBuild = "This is a development build (built from source); it is not installed from a release archive.";
+    public const string UpdateBlockUnknownLayout = "The program does not run from an extracted release archive (a folder with web/, cli/ and VERSION), for example dotnet run, a .NET tool " +
+                                                   "or a custom layout. Install the new version by hand.";
+    public const string UpdateBlockNoRestartHost = "Only the web host installs updates (it stops and restarts itself).";
+    public const string UpdateBlockNotWritable = "The account '{0}' cannot create or rename folders in '{1}', so the new version cannot be put next to the running one. " +
+                                                 "ContextIndex never asks for more rights by itself; grant them, or upgrade by hand.";
+    public const string UpdateBlockRestartNotConfigured = "The service {0} is not restarted by its service manager when the process ends with exit code 75, so it would " +
+                                                          "stay stopped after the update.";
+    public const string UpdateBlockHelperUnavailable = "Windows PowerShell (powershell.exe) was not found. On Windows the files of a running program cannot be replaced; a PowerShell helper " +
+                                                       "replaces them after the server process ended.";
+    public const string UpdateBlockManualMigrations = "ContextIndex:Database:Migrations:AutomaticUpgrade is Never: database upgrades are run by the operator (contextindex migrate), so the new " +
+                                                      "version could refuse to start. Upgrade by hand.";
+    public const string UpdateBlockDiskSpace = "Not enough free disk space next to the installation ({0}): {1} MB needed, {2} MB available.";
 
     // ------------------------------------------------------------------ AI chat and local models
     public const string ChatTemperatureRange = "The temperature must be between 0 and 2.";
