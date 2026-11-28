@@ -1,0 +1,578 @@
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Extensions;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Usage;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.Infrastructure.Extensions;
+
+/// <summary>The contributions administrators hid (document <c>extension-points.ui-hidden</c>): contribution keys.</summary>
+public sealed class UiHiddenDocument
+{
+    public List<string> Hidden { get; set; } = [];
+}
+
+/// <summary>
+/// The stored values of the plugins' settings sections (document <c>extension-points.ui-settings</c>): user id → contribution key → field →
+/// values, and contribution key → field → values for the installation. Kept while a plugin is inactive or unlicensed.
+/// </summary>
+public sealed class UiSettingsDocument
+{
+    public Dictionary<string, Dictionary<string, Dictionary<string, List<string>>>> Users { get; set; } = new(StringComparer.Ordinal);
+    public Dictionary<string, Dictionary<string, List<string>>> Global { get; set; } = new(StringComparer.Ordinal);
+}
+
+/// <summary>
+/// The host side of the extension point <c>ui-contributions</c> (<see cref="IUiContributions"/>). The host asks every selected, licensed
+/// provider what it contributes and whether it is available for the user (cached for a few seconds), checks and shortens every answer, renders
+/// the content with its own components (the Web project) and keeps the plugin out of the page when it refuses, fails or is too slow: a failing
+/// contribution shows an error card and is reported as a fallback (logged and audited once an hour). Actions, settings and the hide list are
+/// audited.
+/// </summary>
+public sealed partial class UiContributionService(IExtensionPointResolver resolver, ExtensionStateStore state, IServiceScopeFactory scopes,
+    ILogger<UiContributionService> logger, FeatureUsageCounters? usage = null, TimeProvider? time = null) : IUiContributions
+{
+    public const string HiddenDocument = "ui-hidden";
+    public const string SettingsDocument = "ui-settings";
+    public const int MaxContributions = 50;
+    public const int MaxBlocks = 40;
+    public static readonly TimeSpan AvailabilityTimeout = TimeSpan.FromSeconds(2);
+    public static readonly TimeSpan CallTimeout = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan AvailabilityLifetime = TimeSpan.FromSeconds(5);
+
+    private readonly TimeProvider clock = time ?? TimeProvider.System;
+    private readonly ConcurrentDictionary<string, (DateTimeOffset At, Availability Value)> availability = new(StringComparer.Ordinal);
+
+    private sealed record Availability(bool Available, IReadOnlySet<string> Unavailable, string? Reason);
+
+    /// <summary>A checked contribution of a provider.</summary>
+    private sealed record Entry(ActiveExtension<IUiContributionProvider> Provider, UiContribution Contribution, UiContributionView View);
+
+    /// <summary>The hidden keys of a state store (also read by <see cref="TopBarIndicatorService"/>).</summary>
+    public static IReadOnlySet<string> Hidden(ExtensionStateStore store)
+    {
+        try { return store.GetCached<UiHiddenDocument>(HiddenDocument).Hidden.ToHashSet(StringComparer.Ordinal); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return new HashSet<string>(StringComparer.Ordinal); }
+    }
+
+    public IReadOnlySet<string> HiddenKeys() => Hidden(state);
+
+    public async Task<IReadOnlyList<UiContributionView>> ListAsync(AccessScope scope, bool all, CancellationToken cancellationToken)
+    {
+        if (all) EnsureAdministrator(scope);
+        var entries = await EntriesAsync(scope, cancellationToken);
+        var views = entries.Select(e => e.View).Where(v => all || Visible(v, scope)).ToList();
+        if (all) views.AddRange(TopBarIndicatorViews());
+        return Sorted(views);
+    }
+
+    public async Task<IReadOnlyList<UiContributionView>> VisibleAsync(AccessScope scope, string kind, string? slot, string? projectId, CancellationToken cancellationToken)
+    {
+        if (!scope.IsAuthenticated) return [];
+        if (kind == UiContributionKinds.Section && slot == UiSlots.Project && (projectId is null || !scope.CanRead(projectId))) return [];
+        var entries = await EntriesAsync(scope, cancellationToken, projectId);
+        return Sorted(entries.Select(e => e.View).Where(v => v.Kind == kind && (slot is null || v.Slot == slot) && Visible(v, scope)));
+    }
+
+    public async Task<UiRenderedContribution> RenderAsync(AccessScope scope, string key, string? projectId, CancellationToken cancellationToken)
+    {
+        var entry = await FindAsync(scope, key, projectId, cancellationToken);
+        if (entry.View.Kind is UiContributionKinds.Settings or UiContributionKinds.Theme)
+            throw new NotFoundException("Settings sections and themes have no content; read the settings form or the theme style sheet instead.");
+        var request = await RequestAsync(scope, entry, projectId, cancellationToken);
+        var (content, failed) = await CallAsync(entry, p => p.RenderAsync(request, CancellationToken.None), cancellationToken);
+        if (entry.View.Kind == UiContributionKinds.Page) usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.page-viewed");
+        if (failed) usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.render-failed");
+        return new UiRenderedContribution(entry.View, failed || content is null ? UiContent.Empty : Check(content, entry.View.Kind), failed);
+    }
+
+    public async Task<UiActionOutcome> InvokeAsync(AccessScope scope, UiActionRequest request, CancellationToken cancellationToken)
+    {
+        EnsureWriter(scope);
+        var actionId = request.ActionId?.Trim() ?? "";
+        var entry = await FindAsync(scope, request.Key, request.ProjectId, cancellationToken);
+        var uiRequest = await RequestAsync(scope, entry, request.ProjectId, cancellationToken);
+        // Only a button of the contribution's current content can be pressed (a plugin never receives action ids it did not offer).
+        var (content, failed) = await CallAsync(entry, p => p.RenderAsync(uiRequest, CancellationToken.None), cancellationToken);
+        var offered = failed || content is null ? [] : Check(content, entry.View.Kind).Blocks.OfType<UiButtons>().SelectMany(b => b.Items).Select(b => b.Id).ToHashSet(StringComparer.Ordinal);
+        if (!offered.Contains(actionId)) throw new NotFoundException("The contribution does not offer this action now.");
+        UiActionResult? result = null;
+        string? error = null;
+        try
+        {
+            result = await Task.Run(() => entry.Provider.Extension.InvokeActionAsync(uiRequest, actionId, CancellationToken.None), CancellationToken.None)
+                .WaitAsync(CallTimeout, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (PluginWorkRefusedException) { error = "The plugin is not available (licence)."; }
+        catch (TimeoutException) { error = $"The plugin did not answer within {CallTimeout.TotalSeconds:0} s."; }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "Action {Action} of UI contribution {Key} failed", actionId, entry.View.Key);
+            error = "The plugin's action failed.";
+        }
+        var succeeded = error is null && result is { Failed: false };
+        var message = error ?? (result?.Message is { } m ? TopBarIndicatorService.Ellipsis(TopBarIndicatorService.Plain(m), 300) : null);
+        var changes = (result?.Changes ?? []).Where(c => c is not null && !string.IsNullOrWhiteSpace(c.Field)).Take(20)
+            .Select(c => AuditChanges.Change(Clip(c.Field, 80), Clip(c.Before ?? "", 200), Clip(c.After ?? "", 200))).Where(c => c is not null).ToList();
+        await AuditAsync(scope, "ui-contribution.action", entry.View.Key, succeeded,
+            $"action: {actionId}" + (changes.Count > 0 ? "; " + string.Join("; ", changes) : "") + (error is null ? "" : "; " + error), cancellationToken);
+        usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.action-invoked");
+        return new UiActionOutcome(entry.View.Key, actionId, succeeded, message);
+    }
+
+    public async Task<TopBarSettingsView> GetSettingsAsync(AccessScope scope, string key, CancellationToken cancellationToken)
+    {
+        var entry = await SettingsEntryAsync(scope, key, cancellationToken);
+        var form = await FormAsync(scope, entry, cancellationToken);
+        return new TopBarSettingsView(entry.View.Key, entry.View.Title, form);
+    }
+
+    public async Task<TopBarSettingsView> SaveSettingsAsync(AccessScope scope, TopBarSettingsRequest request, CancellationToken cancellationToken)
+    {
+        EnsureWriter(scope);
+        var entry = await SettingsEntryAsync(scope, request.Key, cancellationToken);
+        var global = entry.View.SettingsScope == UiSettingsScopes.Global;
+        if (!global && scope.UserId is not { Length: > 0 }) throw new AccessDeniedException("These settings belong to a user account.");
+        var form = await FormAsync(scope, entry, cancellationToken);
+        var submitted = request.Values ?? new Dictionary<string, IReadOnlyList<string>>();
+        var errors = TopBarIndicatorService.Validate(form, submitted);
+        if (errors.Count > 0) throw new ContextIndex.Modules.Projects.ValidationException(errors);
+        Dictionary<string, List<string>> before = new(StringComparer.Ordinal), after = new(StringComparer.Ordinal);
+        await state.UpdateAsync<UiSettingsDocument>(SettingsDocument, scope.DisplayName, document =>
+        {
+            var target = Values(document, global ? null : scope.UserId, create: true)!;
+            var current = target.GetValueOrDefault(entry.View.Key) ?? new(StringComparer.Ordinal);
+            before = current.ToDictionary(p => p.Key, p => p.Value.ToList(), StringComparer.Ordinal);
+            var next = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var field in form.Fields)
+            {
+                if (submitted.TryGetValue(field.Key, out var values)) next[field.Key] = TopBarIndicatorService.Normalize(field, values ?? []);
+                else if (current.TryGetValue(field.Key, out var stored)) next[field.Key] = stored;
+            }
+            after = next;
+            target[entry.View.Key] = next;
+            return document;
+        }, cancellationToken);
+        var changes = form.Fields
+            .Select(f => AuditChanges.Change(f.Label, TopBarIndicatorService.Describe(f, before.GetValueOrDefault(f.Key) ?? f.Values.ToList()),
+                TopBarIndicatorService.Describe(f, after.GetValueOrDefault(f.Key) ?? f.Values.ToList())))
+            .Where(c => c is not null).ToList();
+        if (changes.Count > 0)
+        {
+            await AuditAsync(scope, "ui-contribution.settings-changed", entry.View.Key + (global ? " (installation)" : ""), true, string.Join("; ", changes), cancellationToken);
+            usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.settings-saved");
+        }
+        return new TopBarSettingsView(entry.View.Key, entry.View.Title, await FormAsync(scope, entry, cancellationToken));
+    }
+
+    public async Task<UiContributionView> SetHiddenAsync(AccessScope scope, UiVisibilityRequest request, CancellationToken cancellationToken)
+    {
+        EnsureAdministrator(scope);
+        EnsureWriter(scope);
+        var key = request.Key?.Trim() ?? "";
+        var view = (await ListAsync(scope, all: true, cancellationToken)).FirstOrDefault(v => v.Key == key)
+                   ?? throw new NotFoundException("No UI contribution with this key is in use (installed, selected and licensed).");
+        var was = false;
+        await state.UpdateAsync<UiHiddenDocument>(HiddenDocument, scope.DisplayName, document =>
+        {
+            was = document.Hidden.Contains(key, StringComparer.Ordinal);
+            document.Hidden.RemoveAll(k => k == key);
+            if (request.Hidden) document.Hidden.Add(key);
+            document.Hidden.Sort(StringComparer.Ordinal);
+            return document;
+        }, cancellationToken);
+        if (was != request.Hidden)
+        {
+            await AuditAsync(scope, "ui-contribution.visibility-changed", key, true,
+                AuditChanges.Change("hidden", was ? "yes" : "no", request.Hidden ? "yes" : "no") ?? "", cancellationToken);
+            usage?.Count(FeatureUsageKeys.Feature, request.Hidden ? "ui-contributions.hidden" : "ui-contributions.shown");
+        }
+        return view with { Hidden = request.Hidden };
+    }
+
+    public async Task<IReadOnlyList<UiThemeView>> ThemesAsync(CancellationToken cancellationToken) =>
+        (await ThemeEntriesAsync(cancellationToken)).Select(e => new UiThemeView(e.View.ThemeId!, e.View.Title, e.View.ThemeBase!, e.View.UiId)).ToList();
+
+    public async Task<(string Css, string ETag)> ThemeStylesheetAsync(CancellationToken cancellationToken)
+    {
+        var css = new StringBuilder("/* Themes of plugins (extension point ui-contributions): --ci-* colour tokens only, written by the host. */\n");
+        foreach (var entry in await ThemeEntriesAsync(cancellationToken))
+        {
+            var theme = entry.Contribution.Theme!;
+            css.Append(":root[data-ci-theme=\"").Append(entry.View.ThemeId).Append("\"] { color-scheme: ").Append(entry.View.ThemeBase).Append(';');
+            foreach (var (name, value) in (theme.Tokens ?? new Dictionary<string, string>()).Take(200))
+                if (BrandingService.IsColorToken(name, value?.Trim())) css.Append(' ').Append(name).Append(": ").Append(value!.Trim()).Append(';');
+            css.Append(" }\n");
+        }
+        var text = css.ToString();
+        return (text, "\"" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16] + "\"");
+    }
+
+    public void CountThemeChosen(bool pluginTheme) => usage?.Count(FeatureUsageKeys.Feature, pluginTheme ? "ui-contributions.theme-chosen" : "ui-contributions.built-in-theme-chosen");
+
+    // ------------------------------------------------------------------------------------------------------------------------------ internals
+
+    private async Task<List<Entry>> ThemeEntriesAsync(CancellationToken cancellationToken)
+    {
+        // Themes are not personal: the style sheet is the same for every visitor (also on the sign-in pages).
+        var anonymous = new AccessScope { IsAuthenticated = false, DisplayName = "theme" };
+        return (await EntriesAsync(anonymous, cancellationToken))
+            .Where(e => e.View.Kind == UiContributionKinds.Theme && e.View.Available && !e.View.Hidden).OrderBy(e => e.View.Order).ThenBy(e => e.View.Title, StringComparer.CurrentCulture).ToList();
+    }
+
+    private static List<UiContributionView> Sorted(IEnumerable<UiContributionView> views) =>
+        views.OrderBy(v => v.Order).ThenBy(v => v.Title, StringComparer.CurrentCulture).ThenBy(v => v.Key, StringComparer.Ordinal).ToList();
+
+    /// <summary>Whether the user sees a contribution: not hidden, available and in the audience.</summary>
+    private static bool Visible(UiContributionView view, AccessScope scope)
+    {
+        if (view.Hidden || !view.Available) return false;
+        if (view.Kind == UiContributionKinds.Theme) return true;
+        if (!scope.IsAuthenticated) return false;
+        return view.Audience != UiAudiences.Administrators || scope.IsAdministrator;
+    }
+
+    private async Task<Entry> FindAsync(AccessScope scope, string? key, string? projectId, CancellationToken cancellationToken)
+    {
+        if (!scope.IsAuthenticated) throw new AccessDeniedException("Sign in to see the plugins' contributions.");
+        var entries = await EntriesAsync(scope, cancellationToken, projectId);
+        var entry = entries.FirstOrDefault(e => e.View.Key == key?.Trim() && Visible(e.View, scope))
+                    ?? throw new NotFoundException("No UI contribution with this key is available to you.");
+        if (entry.View.Slot == UiSlots.Project && entry.View.Kind == UiContributionKinds.Section && (projectId is null || !scope.CanRead(projectId)))
+            throw new NotFoundException("The project is not readable for you.");
+        return entry;
+    }
+
+    private async Task<Entry> SettingsEntryAsync(AccessScope scope, string? key, CancellationToken cancellationToken)
+    {
+        var entry = await FindAsync(scope, key, null, cancellationToken);
+        if (entry.View.Kind != UiContributionKinds.Settings) throw new NotFoundException("This UI contribution is not a settings section.");
+        return entry;
+    }
+
+    private async Task<TopBarSettingsForm> FormAsync(AccessScope scope, Entry entry, CancellationToken cancellationToken)
+    {
+        var request = await RequestAsync(scope, entry, null, cancellationToken);
+        var (form, failed) = await CallAsync(entry, p => p.GetSettingsAsync(request, CancellationToken.None), cancellationToken);
+        if (failed || form is null) throw new NotFoundException("The plugin offers no settings now (not licensed, failed or too slow).");
+        return TopBarIndicatorService.Check(form);
+    }
+
+    /// <summary>The checked contributions of every selected, licensed provider, with their availability for this user.</summary>
+    private async Task<List<Entry>> EntriesAsync(AccessScope scope, CancellationToken cancellationToken, string? projectId = null)
+    {
+        IReadOnlyList<ActiveExtension<IUiContributionProvider>> providers;
+        try { providers = resolver.ResolveAll<IUiContributionProvider>(PluginExtensionPoints.UiContributions); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The UI contributions could not be resolved");
+            return [];
+        }
+        if (providers.Count == 0) return [];
+        var hidden = Hidden(state);
+        var entries = new List<Entry>();
+        var ids = new HashSet<(string Plugin, string Id)>();
+        foreach (var provider in providers)
+        {
+            IReadOnlyList<UiContribution>? contributions;
+            try { contributions = provider.Extension.GetContributions(); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogDebug(ex, "UI contribution provider {Key} failed to list its contributions", provider.Key);
+                resolver.ReportFallback(PluginExtensionPoints.UiContributions, provider.Key, "GetContributions: " + ex.GetType().Name);
+                continue;
+            }
+            var checkedOnes = (contributions ?? []).Select(Check).Where(c => c is not null).Select(c => c!).Take(MaxContributions)
+                .Where(c => ids.Add((provider.PluginId, c.Id))).ToList();
+            if (checkedOnes.Count == 0) continue;
+            var available = await AvailabilityAsync(scope, provider, projectId, cancellationToken);
+            foreach (var contribution in checkedOnes)
+                entries.Add(new Entry(provider, contribution, View(provider, contribution, checkedOnes, hidden, available)));
+        }
+        return entries;
+    }
+
+    private static UiContributionView View(ActiveExtension<IUiContributionProvider> provider, UiContribution c, IReadOnlyList<UiContribution> siblings,
+        IReadOnlySet<string> hidden, Availability available)
+    {
+        var key = provider.Key + "/" + c.Id;
+        var adminsOnly = c.Audience == UiAudiences.Administrators || c.Slot is UiSlots.Operations or UiSlots.SystemMonitor
+                         || (c.Kind == UiContributionKinds.Settings && c.SettingsScope == UiSettingsScopes.Global);
+        string? route = c.Kind switch
+        {
+            UiContributionKinds.Page => PageRoute(provider.PluginId, c.Id),
+            UiContributionKinds.TopBar when c.Opens is { } target && siblings.Any(s => s.Id == target && s.Kind == UiContributionKinds.Page) => PageRoute(provider.PluginId, target),
+            _ => null,
+        };
+        var isAvailable = available.Available && !available.Unavailable.Contains(c.Id);
+        return new UiContributionView(key, PluginExtensionPoints.UiContributions, provider.PluginId, Clip(provider.PluginName ?? provider.PluginId, 120), c.Id, c.Kind,
+            c.Title, c.Description, c.Slot, adminsOnly ? UiAudiences.Administrators : UiAudiences.Everyone, c.Icon, UiId(provider.PluginId, c.Id), route, c.Order,
+            hidden.Contains(key), isAvailable, isAvailable ? null : available.Reason ?? "The plugin reports that it is not available.")
+        {
+            SettingsScope = c.Kind == UiContributionKinds.Settings ? c.SettingsScope : null,
+            ThemeId = c.Kind == UiContributionKinds.Theme ? provider.PluginId + "/" + c.Id : null,
+            ThemeBase = c.Kind == UiContributionKinds.Theme ? c.Theme!.Base : null,
+        };
+    }
+
+    /// <summary>The figures of <c>top-bar-indicators</c> in the administrators' list (so that they can be hidden like the others).</summary>
+    private IEnumerable<UiContributionView> TopBarIndicatorViews()
+    {
+        IReadOnlyList<ActiveExtension<ITopBarIndicatorProvider>> providers;
+        try { providers = resolver.ResolveAll<ITopBarIndicatorProvider>(PluginExtensionPoints.TopBarIndicators); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return []; }
+        var hidden = Hidden(state);
+        return providers.Select(p =>
+        {
+            var id = p.Key[(p.Key.IndexOf('/', StringComparison.Ordinal) + 1)..];
+            string title;
+            try { title = TopBarIndicatorService.Ellipsis(TopBarIndicatorService.Plain(p.Extension.DisplayName ?? id), 80); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { title = id; }
+            return new UiContributionView(p.Key, PluginExtensionPoints.TopBarIndicators, p.PluginId, Clip(p.PluginName ?? p.PluginId, 120), id, UiContributionKinds.TopBar,
+                title, null, null, UiAudiences.Administrators, "chip", UiId(p.PluginId, id.Replace('/', '.')), "/monitoring/system", 0, hidden.Contains(p.Key), true, null);
+        });
+    }
+
+    public static string PageRoute(string pluginId, string id) => "/plugins/" + pluginId + "/" + id;
+
+    /// <summary>The stable UI id of a contribution (<c>data-ui-id</c>, feature catalog).</summary>
+    public static string UiId(string pluginId, string id) => "plugins." + pluginId + "." + id;
+
+    private async Task<Availability> AvailabilityAsync(AccessScope scope, ActiveExtension<IUiContributionProvider> provider, string? projectId,
+        CancellationToken cancellationToken)
+    {
+        var cacheKey = provider.Key + "|" + (scope.UserId ?? (scope.IsAuthenticated ? "-" : "anonymous")) + "|" + scope.IsAdministrator + "|" + projectId
+                       + "|" + CultureInfo.CurrentUICulture.Name;
+        var now = clock.GetUtcNow();
+        if (availability.TryGetValue(cacheKey, out var cached) && now - cached.At < AvailabilityLifetime) return cached.Value;
+        Availability value;
+        try
+        {
+            var request = new UiRequest(null, scope.UserId, scope.IsAdministrator, Culture(), Rtl(), projectId, await SettingsAsync(scope, provider.Key, cancellationToken));
+            var answer = await Task.Run(() => provider.Extension.GetAvailabilityAsync(request, CancellationToken.None), CancellationToken.None)
+                .WaitAsync(AvailabilityTimeout, cancellationToken);
+            value = answer is null
+                ? new Availability(false, new HashSet<string>(), "The plugin gave no answer.")
+                : new Availability(answer.Available, (answer.Unavailable ?? []).Where(u => u is not null).ToHashSet(StringComparer.Ordinal),
+                    answer.Reason is null ? null : TopBarIndicatorService.Ellipsis(TopBarIndicatorService.Plain(answer.Reason), 300));
+            if (answer is null) resolver.ReportFallback(PluginExtensionPoints.UiContributions, provider.Key, "no availability answer");
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (PluginWorkRefusedException)
+        {
+            value = new Availability(false, new HashSet<string>(), "Not licensed.");
+        }
+        catch (TimeoutException)
+        {
+            resolver.ReportFallback(PluginExtensionPoints.UiContributions, provider.Key, $"availability slower than {AvailabilityTimeout.TotalSeconds:0} s");
+            value = new Availability(false, new HashSet<string>(), "The plugin is too slow.");
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Availability of UI contribution provider {Key} failed", provider.Key);
+            resolver.ReportFallback(PluginExtensionPoints.UiContributions, provider.Key, "availability: " + ex.GetType().Name + ": " + Clip(ex.Message, 200));
+            value = new Availability(false, new HashSet<string>(), "The plugin failed.");
+        }
+        availability[cacheKey] = (now, value);
+        if (availability.Count > 2000)
+            foreach (var old in availability.Where(a => now - a.Value.At >= AvailabilityLifetime).Select(a => a.Key).ToList()) availability.TryRemove(old, out _);
+        return value;
+    }
+
+    private async Task<UiRequest> RequestAsync(AccessScope scope, Entry entry, string? projectId, CancellationToken cancellationToken) =>
+        new(entry.Contribution.Id, scope.UserId, scope.IsAdministrator, Culture(), Rtl(), entry.View.Slot == UiSlots.Project ? projectId : null,
+            await SettingsAsync(scope, entry.Provider.Key, cancellationToken));
+
+    /// <summary>The stored values of every settings section of a provider: the user's own and the installation's.</summary>
+    private async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>> SettingsAsync(AccessScope scope, string providerKey,
+        CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>(StringComparer.Ordinal);
+        try
+        {
+            var document = await state.GetAsync<UiSettingsDocument>(SettingsDocument, cancellationToken);
+            void Add(Dictionary<string, Dictionary<string, List<string>>>? values)
+            {
+                foreach (var (key, fields) in values ?? [])
+                    if (key.StartsWith(providerKey + "/", StringComparison.Ordinal))
+                        result[key[(providerKey.Length + 1)..]] = fields.ToDictionary(f => f.Key, f => (IReadOnlyList<string>)f.Value.ToList(), StringComparer.Ordinal);
+            }
+            Add(document.Global);
+            if (scope.UserId is { Length: > 0 } userId) Add(document.Users.GetValueOrDefault(userId));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The settings of the UI contributions could not be read");
+        }
+        return result;
+    }
+
+    private static Dictionary<string, Dictionary<string, List<string>>>? Values(UiSettingsDocument document, string? userId, bool create)
+    {
+        if (userId is null) return document.Global;
+        if (!document.Users.TryGetValue(userId, out var mine) && create) document.Users[userId] = mine = new(StringComparer.Ordinal);
+        return mine;
+    }
+
+    /// <summary>One call of a provider on the thread pool with <see cref="CallTimeout"/>: a failure, a timeout or no answer is reported as a fallback.</summary>
+    private async Task<(T? Result, bool Failed)> CallAsync<T>(Entry entry, Func<IUiContributionProvider, Task<T>> call, CancellationToken cancellationToken) where T : class
+    {
+        try
+        {
+            var result = await Task.Run(() => call(entry.Provider.Extension), CancellationToken.None).WaitAsync(CallTimeout, cancellationToken);
+            if (result is null) resolver.ReportFallback(PluginExtensionPoints.UiContributions, entry.View.Key, "no answer");
+            return (result, result is null);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (PluginWorkRefusedException)
+        {
+            // Not licensed any more: not available from now on (the next list shows nothing of the provider).
+            foreach (var key in availability.Keys.Where(k => k.StartsWith(entry.Provider.Key + "|", StringComparison.Ordinal)).ToList()) availability.TryRemove(key, out _);
+            throw new NotFoundException("The plugin is not available (licence).");
+        }
+        catch (TimeoutException)
+        {
+            resolver.ReportFallback(PluginExtensionPoints.UiContributions, entry.View.Key, $"slower than {CallTimeout.TotalSeconds:0} s");
+            return (null, true);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "UI contribution {Key} failed", entry.View.Key);
+            resolver.ReportFallback(PluginExtensionPoints.UiContributions, entry.View.Key, ex.GetType().Name + ": " + Clip(ex.Message, 200));
+            return (null, true);
+        }
+    }
+
+    private async Task AuditAsync(AccessScope scope, string action, string target, bool success, string details, CancellationToken cancellationToken)
+    {
+        using var services = scopes.CreateScope();
+        if (services.ServiceProvider.GetService<IAuditLog>() is { } audit)
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = action, Target = Clip(target, 512), Success = success, Details = Clip(details, 2000),
+            }, cancellationToken);
+    }
+
+    private static void EnsureAdministrator(AccessScope scope)
+    {
+        if (!scope.IsAuthenticated || !scope.IsAdministrator) throw new AccessDeniedException("Administrator permission is required.");
+    }
+
+    private static void EnsureWriter(AccessScope scope)
+    {
+        if (!scope.IsAuthenticated) throw new AccessDeniedException("Sign in first.");
+        if (scope.IsReadOnlyApiKey) throw new AccessDeniedException("A read-only API key cannot change anything.");
+    }
+
+    private static string Culture() => CultureInfo.CurrentUICulture.Name.Length > 0 ? CultureInfo.CurrentUICulture.Name : "en";
+
+    private static bool Rtl() => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    // ------------------------------------------------------------------------------------------------------------------------------ checks
+
+    /// <summary>A contribution with a valid id, kind, version, slot and theme, its texts made plain and shortened; null: left out.</summary>
+    internal static UiContribution? Check(UiContribution? c)
+    {
+        if (c is null || c.Id is not { Length: <= 60 } || !ContributionId().IsMatch(c.Id)) return null;
+        if (c.Kind is null || !UiContributionKinds.Versions.TryGetValue(c.Kind, out var version) || c.KindVersion < 1 || c.KindVersion > version) return null;
+        if (string.IsNullOrWhiteSpace(c.Title)) return null;
+        if (c.Kind == UiContributionKinds.Section && !UiSlots.Sections.Contains(c.Slot ?? "")) return null;
+        if (c.Kind == UiContributionKinds.Card && !UiSlots.Cards.Contains(c.Slot ?? "")) return null;
+        if (c.Kind == UiContributionKinds.Theme && (c.Theme is null || c.Theme.Base is not ("light" or "dark"))) return null;
+        return c with
+        {
+            Title = TopBarIndicatorService.Ellipsis(TopBarIndicatorService.Plain(c.Title), 80),
+            Description = c.Description is null ? null : TopBarIndicatorService.Ellipsis(TopBarIndicatorService.Plain(c.Description), 400),
+            Slot = c.Kind is UiContributionKinds.Section or UiContributionKinds.Card ? c.Slot : null,
+            Audience = c.Audience == UiAudiences.Administrators ? UiAudiences.Administrators : UiAudiences.Everyone,
+            Icon = UiIcons.All.Contains(c.Icon ?? "") ? c.Icon : "plug",
+            Opens = c.Kind == UiContributionKinds.TopBar && c.Opens is { } opens && ContributionId().IsMatch(opens) ? opens : null,
+            SettingsScope = c.SettingsScope == UiSettingsScopes.Global ? UiSettingsScopes.Global : UiSettingsScopes.User,
+            Order = Math.Clamp(c.Order, -10_000, 10_000),
+        };
+    }
+
+    /// <summary>The content with known block kinds only, plain texts within their limits, safe links and valid keys.</summary>
+    internal static UiContent Check(UiContent content, string kind)
+    {
+        var blocks = new List<UiBlock>();
+        foreach (var block in content.Blocks ?? [])
+        {
+            if (Block(block) is { } ok) blocks.Add(ok);
+            if (blocks.Count == MaxBlocks) break;
+        }
+        var figure = kind == UiContributionKinds.TopBar && content.Figure is { } f && !string.IsNullOrWhiteSpace(f.Label)
+            ? new UiFigure(Short(f.Label, 32), Short(f.Value ?? "–", 24), f.Detail is null ? null : Short(f.Detail, 400), Tone(f.Tone))
+            : null;
+        return new UiContent(blocks) { Figure = figure };
+    }
+
+    private static UiBlock? Block(UiBlock? block)
+    {
+        var key = block?.Key is { Length: <= 40 } k && ContributionId().IsMatch(k) ? k : null;
+        UiBlock? result = block switch
+        {
+            UiHeading h when !string.IsNullOrWhiteSpace(h.Text) => new UiHeading(Short(h.Text, 120)),
+            UiText t when !string.IsNullOrWhiteSpace(t.Text) => new UiText(Multiline(t.Text, 2000)) { Muted = t.Muted },
+            UiStats s => (s.Items ?? []).Where(i => i is not null && !string.IsNullOrWhiteSpace(i.Label)).Take(8)
+                .Select(i => new UiStat(Short(i.Label, 60), Short(i.Value ?? "–", 40), i.Hint is null ? null : Short(i.Hint, 120), Tone(i.Tone))).ToList() is { Count: > 0 } stats
+                ? new UiStats(stats) : null,
+            UiTable t when (t.Columns ?? []).Count > 0 => Table(t),
+            UiBars b => (b.Items ?? []).Where(i => i is not null && !string.IsNullOrWhiteSpace(i.Label)).Take(50)
+                .Select(i => new UiBar(Short(i.Label, 80), double.IsFinite(i.Percent) ? Math.Clamp(i.Percent, 0, 100) : 0, i.Value is null ? null : Short(i.Value, 40)))
+                .ToList() is { Count: > 0 } bars ? new UiBars(bars) : null,
+            UiCallout c when !string.IsNullOrWhiteSpace(c.Text) => new UiCallout(Tone(c.Tone) ?? UiTones.Info, Multiline(c.Text, 1000)) { Title = c.Title is null ? null : Short(c.Title, 120) },
+            UiLink l when !string.IsNullOrWhiteSpace(l.Text) && SafeHref(l.Href) is { } href => new UiLink(Short(l.Text, 120), href),
+            UiButtons b => (b.Items ?? []).Where(i => i is not null && i.Id is { Length: <= 40 } && ContributionId().IsMatch(i.Id) && !string.IsNullOrWhiteSpace(i.Label))
+                .DistinctBy(i => i.Id).Take(6)
+                .Select(i => new UiButton(i.Id, Short(i.Label, 60)) { Primary = i.Primary, Confirm = i.Confirm is null ? null : Short(i.Confirm, 300) }).ToList() is { Count: > 0 } buttons
+                ? new UiButtons(buttons) : null,
+            _ => null,
+        };
+        return result is null ? null : result with { Key = key };
+    }
+
+    private static UiTable Table(UiTable table)
+    {
+        var columns = table.Columns.Take(12).Select(c => Short(c ?? "", 60)).ToList();
+        var rows = (table.Rows ?? []).Where(r => r is not null).Take(200)
+            .Select(r => (IReadOnlyList<string>)Enumerable.Range(0, columns.Count).Select(i => i < r.Count ? Short(r[i] ?? "", 300) : "").ToList()).ToList();
+        return new UiTable(Short(table.Caption ?? "", 120), columns, rows);
+    }
+
+    /// <summary>A path of this application ("/…", not "//…") or an https address; anything else (javascript:, data:, http:) is dropped.</summary>
+    internal static string? SafeHref(string? href)
+    {
+        if (href is not { Length: > 0 and <= 500 } || href.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c is '\\' or '"' or '<' or '>')) return null;
+        if (href.StartsWith('/') && !href.StartsWith("//", StringComparison.Ordinal)) return href;
+        return Uri.TryCreate(href, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && string.IsNullOrEmpty(uri.UserInfo) ? uri.AbsoluteUri : null;
+    }
+
+    private static string? Tone(string? tone) => UiTones.All.Contains(tone ?? "") ? tone : null;
+
+    private static string Short(string text, int max) => TopBarIndicatorService.Ellipsis(TopBarIndicatorService.Plain(text), max);
+
+    /// <summary>Plain text that keeps its line breaks (at most three in a row).</summary>
+    private static string Multiline(string text, int max)
+    {
+        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Select(TopBarIndicatorService.Plain);
+        var joined = BlankLines().Replace(string.Join("\n", lines), "\n\n").Trim();
+        return TopBarIndicatorService.Ellipsis(joined, max);
+    }
+
+    private static string Clip(string value, int max) => value.Length > max ? value[..max] : value;
+
+    [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
+    private static partial Regex ContributionId();
+
+    [GeneratedRegex(@"\n{3,}")]
+    private static partial Regex BlankLines();
+}

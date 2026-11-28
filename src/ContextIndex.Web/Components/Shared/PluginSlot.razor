@@ -1,0 +1,50 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Extensions
+@using ContextIndex.Core.Plugins
+@* A named slot of a page where plugins add sections or cards (extension point ui-contributions, UiSlots). Renders nothing at all without a
+   visible contribution, so a page without plugins looks exactly as before. Cards share one responsive grid; sections follow each other. The
+   slot carries the host's UI id (<page>.plugin-cards or <page>.plugin-sections), each contribution its own (plugins.<plugin id>.<id>). *@
+@if (contributions.Count > 0)
+{
+    <div class="@(Kind == UiContributionKinds.Card ? "ci-grid ci-plugin-cards" : "ci-stack ci-plugin-sections")" style="@(Kind == UiContributionKinds.Card ? "--ci-min:260px;--ci-gap:12px" : null)"
+         data-ui-id="@UiId" data-testid="plugin-slot" data-slot="@Slot" data-kind="@Kind">
+        @foreach (var contribution in contributions)
+        {
+            <PluginContribution @key="contribution.Key" Contribution="contribution" ProjectId="@ProjectId" OnGone="() => Remove(contribution.Key)" />
+        }
+    </div>
+}
+
+@code {
+    /// <summary><see cref="UiContributionKinds.Section"/> or <see cref="UiContributionKinds.Card"/>.</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = UiContributionKinds.Section;
+    /// <summary>The slot (<see cref="UiSlots"/>).</summary>
+    [Parameter, EditorRequired] public string Slot { get; set; } = UiSlots.Home;
+    /// <summary>The slot's UI id (feature catalog).</summary>
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    /// <summary>The project of the page (slot project).</summary>
+    [Parameter] public string? ProjectId { get; set; }
+
+    private IReadOnlyList<UiContributionView> contributions = [];
+    private string? loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Prerendering || loaded == Kind + "|" + Slot + "|" + ProjectId) return;
+        loaded = Kind + "|" + Slot + "|" + ProjectId;
+        try
+        {
+            contributions = RenderServices.Optional<IUiContributions>(Services) is null ? [] :
+                await QueryAsync((services, scope, ct) => services.GetRequiredService<IUiContributions>().VisibleAsync(scope, Kind, Slot, ProjectId, ct));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+        {
+            // Hosts without the extension point, a failing resolver: the page stays as it is.
+            contributions = [];
+        }
+    }
+
+    private void Remove(string key) => contributions = contributions.Where(c => c.Key != key).ToList();
+
+    [Inject] private IServiceProvider Services { get; set; } = default!;
+}

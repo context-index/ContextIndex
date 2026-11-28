@@ -1,0 +1,130 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Extensions
+@using ContextIndex.Core.Plugins
+@* One UI contribution of a plugin (a section, a card or the body of a plugin page): its content from the host (IUiContributions.RenderAsync,
+   checked and shortened), framed like the page's own sections and cards with the plugin's name, and carrying the contribution's UI id. A
+   plugin that fails, is too slow or answers with something invalid shows an error card here, never a broken page (the host logs and audits
+   the fallback); an exception while rendering is caught by the error boundary the same way. A contribution that is no longer available
+   (licence ended, hidden) disappears. Buttons call the plugin's action (audited). *@
+@if (!gone)
+{
+    <ErrorBoundary @ref="boundary">
+        <ChildContent>
+            @if (Frame == "page")
+            {
+                <div data-ui-id="@Contribution.UiId" data-ui-key="@Contribution.Key" data-testid="plugin-contribution" data-kind="@Contribution.Kind">@Body</div>
+            }
+            else if (Contribution.Kind == UiContributionKinds.Card)
+            {
+                <Card Class="ci-plugin-card" data-ui-id="@Contribution.UiId" data-ui-key="@Contribution.Key" data-testid="plugin-contribution" data-kind="card">
+                    <div class="ci-plugin-card-head">
+                        <Icon Path="@PluginUi.Icon(Contribution.Icon)" Size="16" StrokeWidth="2" Class="ci-plugin-card-icon" />
+                        <h2 class="ci-plugin-card-title">@Contribution.Title</h2>
+                    </div>
+                    @Body
+                    <p class="ci-m0 ci-xs ci-muted ci-plugin-origin">@L["PluginContributedBy", Contribution.PluginName]</p>
+                </Card>
+            }
+            else
+            {
+                <Section Title="@Contribution.Title" Description="@L["PluginContributedBy", Contribution.PluginName]" data-ui-id="@Contribution.UiId"
+                         data-ui-key="@Contribution.Key" data-testid="plugin-contribution" data-kind="section">
+                    <ChildContent>@Body</ChildContent>
+                </Section>
+            }
+        </ChildContent>
+        <ErrorContent>@Failure</ErrorContent>
+    </ErrorBoundary>
+}
+
+@code {
+    [Parameter, EditorRequired] public UiContributionView Contribution { get; set; } = default!;
+    /// <summary>The project of a project section.</summary>
+    [Parameter] public string? ProjectId { get; set; }
+    /// <summary>"page": no frame (the plugin page has its own header); otherwise a card or a section by the contribution's kind.</summary>
+    [Parameter] public string? Frame { get; set; }
+    /// <summary>Raised when the contribution is not available any more (the page shows its own state).</summary>
+    [Parameter] public EventCallback OnGone { get; set; }
+
+    private ErrorBoundary? boundary;
+    private UiRenderedContribution? rendered;
+    private bool gone;
+    private string? busy;
+    private string? loadedKey;
+
+    private RenderFragment Body => __builder =>
+    {
+        if (rendered is null)
+        {
+            <Skeleton Lines="3" />
+        }
+        else if (rendered.Failed)
+        {
+            @Failure
+        }
+        else
+        {
+            <PluginContent Content="rendered.Content" UiId="@Contribution.UiId" OnAction="RunAsync" Busy="@busy" />
+        }
+    };
+
+    private RenderFragment Failure => __builder =>
+    {
+        <div class="ci-plugin-failed" role="alert" data-testid="plugin-contribution-failed" data-ui-id="@(Contribution.UiId + ".failed")">
+            <ErrorState Title="@L["PluginContributionFailed"]" Message="@L["PluginContributionFailedDetail", Contribution.PluginName]" OnRetry="RetryAsync" />
+        </div>
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (loadedKey == Contribution.Key + "|" + ProjectId) return;
+        loadedKey = Contribution.Key + "|" + ProjectId;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            rendered = await QueryAsync((services, scope, ct) => services.GetRequiredService<IUiContributions>().RenderAsync(scope, Contribution.Key, ProjectId, ct));
+        }
+        catch (NotFoundException)
+        {
+            gone = true;
+            await OnGone.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+        {
+            rendered = new UiRenderedContribution(Contribution, UiContent.Empty, true);
+        }
+    }
+
+    private async Task RetryAsync()
+    {
+        rendered = null;
+        boundary?.Recover();
+        await LoadAsync();
+    }
+
+    private async Task RunAsync(UiButton button)
+    {
+        if (button.Confirm is { } question && !await Confirm.AskAsync(Contribution.Title, question, L["Continue"], destructive: false)) return;
+        busy = button.Id;
+        try
+        {
+            var outcome = await QueryAsync((services, scope, ct) =>
+                services.GetRequiredService<IUiContributions>().InvokeAsync(scope, new UiActionRequest(Contribution.Key, button.Id, ProjectId), ct));
+            if (outcome.Succeeded) Toast.Success(outcome.Message ?? L["Saved"]);
+            else Toast.Error(outcome.Message ?? L["PluginContributionFailed"]);
+            await LoadAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+        {
+            Toast.Error(ex is NotFoundException or AccessDeniedException ? ex.Message : L["PluginContributionFailed"]);
+        }
+        finally
+        {
+            busy = null;
+        }
+    }
+}

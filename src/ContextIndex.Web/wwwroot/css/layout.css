@@ -160,3 +160,18 @@
 .ci-shell:has(.ci-page-fullbleed) { height: 100dvh; min-height: 480px; overflow: hidden; }
 .ci-shell:has(.ci-page-fullbleed) .ci-shell-sidebar { min-height: 0; overflow: hidden; }
 .ci-shell:has(.ci-page-fullbleed) .ci-shell-sidebar-inner { position: static; height: 100%; max-height: 100%; }
+
+/* UI contributions of plugins (extension point ui-contributions, Components/Shared/Plugin*.razor): the host's own look for the plugins'
+   declarative content. Texts keep their line breaks; tones use the status tokens (light and dark); logical properties (right-to-left). */
+.ci-plugin-text { white-space: pre-line; overflow-wrap: anywhere; }
+.ci-plugin-heading { margin: 0; font-size: var(--ci-text-lg); font-weight: 600; color: var(--ci-text-strong); }
+.ci-plugin-card-head { display: flex; align-items: center; gap: var(--ci-space-2); margin-block-end: var(--ci-space-3); }
+.ci-plugin-card-title { margin: 0; font-size: var(--ci-text-md); font-weight: 600; color: var(--ci-text-strong); }
+.ci-plugin-card-icon { color: var(--ci-accent-text); flex: none; }
+.ci-plugin-origin { margin-block-start: var(--ci-space-3); }
+.ci-plugin-cards, .ci-plugin-sections { margin-block-start: var(--ci-space-4); }
+.ci-plugin-tone-success b, .ci-plugin-stat.ci-plugin-tone-success .ci-stat-value { color: var(--ci-success-text); }
+.ci-plugin-tone-warning b, .ci-plugin-stat.ci-plugin-tone-warning .ci-stat-value { color: var(--ci-warning-text); }
+.ci-plugin-tone-error b, .ci-plugin-stat.ci-plugin-tone-error .ci-stat-value { color: var(--ci-error-text); }
+.ci-plugin-tone-info b, .ci-plugin-stat.ci-plugin-tone-info .ci-stat-value { color: var(--ci-info-text); }
+a.ci-plugin-topbar { text-decoration: none; }

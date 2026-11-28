@@ -1,27 +1,78 @@
 @inject IJSRuntime JS
 @inject IStringLocalizer<SharedResource> L
-@* Switches between dark and light; the choice is stored in this browser (js/ci.js) and applied before the first paint. *@
-<Button Variant="ButtonVariant.Secondary" IconOnly="true" Icon="@(theme == "light" ? Icons.Moon : Icons.Sun)" AriaLabel="@Label" Title="@Label"
-        OnClick="ToggleAsync" Class="@Class" data-testid="theme-toggle" data-theme-current="@theme" />
+@inject IServiceProvider Services
+@* Switches between dark and light; the choice is stored in this browser (js/ci.js) and applied before the first paint. With themes of plugins
+   (extension point ui-contributions, kind theme) the button opens the theme switch instead: the dark and the light theme and every plugin
+   theme (its colour tokens on top of its base theme, /plugin-themes.css). *@
+@if (themes.Count == 0)
+{
+    <Button Variant="ButtonVariant.Secondary" IconOnly="true" Icon="@(theme == Light ? Icons.Moon : Icons.Sun)" AriaLabel="@Label" Title="@Label"
+            OnClick="ToggleAsync" Class="@Class" data-testid="theme-toggle" data-theme-current="@theme" />
+}
+else
+{
+    <span class="ci-theme-switch @Class" data-ui-id="layout.top-bar.theme.switch" data-theme-current="@theme" data-theme-plugin="@plugin">
+        <Menu AriaLabel="@L["ThemeSwitchLabel"]" Title="@L["ThemeSwitchLabel"]" TriggerClass="ci-theme-switch-trigger" TestId="theme-switch">
+            <Trigger><Icon Path="@(theme == Light ? Icons.Sun : Icons.Moon)" Size="16" StrokeWidth="2" /></Trigger>
+            <ChildContent>
+                <MenuItem Icon="@Icons.Moon" Selected="@(plugin is null && theme == Dark)" OnClick="() => ChooseAsync(null, Dark)" data-testid="theme-option" data-ui-key="dark">@L["ThemeDark"]</MenuItem>
+                <MenuItem Icon="@Icons.Sun" Selected="@(plugin is null && theme == Light)" OnClick="() => ChooseAsync(null, Light)" data-testid="theme-option" data-ui-key="light">@L["ThemeLight"]</MenuItem>
+                @foreach (var option in themes)
+                {
+                    <MenuItem Icon="@(option.Base == Light ? Icons.Sun : Icons.Moon)" Selected="@(plugin == option.Id)" OnClick="() => ChooseAsync(option.Id, option.Base)"
+                              data-testid="theme-option" data-ui-key="@option.Id" data-ui-id="@option.UiId">@L["ThemeFromPlugin", option.Title]</MenuItem>
+                }
+            </ChildContent>
+        </Menu>
+    </span>
+}
 
 @code {
-    private string theme = "dark";
+    private const string Light = "light";
+    private const string Dark = "dark";
+    private string theme = Dark;
+    private string? plugin;
+    private IReadOnlyList<ContextIndex.Core.Extensions.UiThemeView> themes = [];
+    private ContextIndex.Core.Extensions.IUiContributions? ui;
 
     [Parameter] public string? Class { get; set; }
 
-    private string Label => theme == "light" ? L["SwitchToDarkTheme"] : L["SwitchToLightTheme"];
+    private string Label => theme == Light ? L["SwitchToDarkTheme"] : L["SwitchToLightTheme"];
+
+    protected override void OnInitialized() => ui = RenderServices.Optional<ContextIndex.Core.Extensions.IUiContributions>(Services);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || !RendererInfo.IsInteractive) return;
         try
         {
-            var current = await JS.InvokeAsync<string>("ci.theme.get");
-            if (current != theme)
-            {
-                theme = current;
-                StateHasChanged();
-            }
+            if (ui is not null) themes = await ui.ThemesAsync(CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            themes = [];
+        }
+        try
+        {
+            theme = await JS.InvokeAsync<string>("ci.theme.get");
+            plugin = await JS.InvokeAsync<string?>("ci.theme.plugin");
+            // The stored plugin theme is gone (plugin removed, hidden, not licensed): back to its base theme only.
+            if (plugin is not null && themes.All(t => t.Id != plugin)) plugin = await JS.InvokeAsync<string?>("ci.theme.setPlugin", null, null);
+        }
+        catch (JSException)
+        {
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        StateHasChanged();
+    }
+
+    private async Task ToggleAsync()
+    {
+        try
+        {
+            theme = await JS.InvokeAsync<string>("ci.theme.toggle");
         }
         catch (JSException)
         {
@@ -31,11 +82,18 @@
         }
     }
 
-    private async Task ToggleAsync()
+    private async Task ChooseAsync(string? id, string baseTheme)
     {
         try
         {
-            theme = await JS.InvokeAsync<string>("ci.theme.toggle");
+            if (id is null) theme = await JS.InvokeAsync<string>("ci.theme.set", baseTheme);
+            else
+            {
+                await JS.InvokeAsync<string?>("ci.theme.setPlugin", id, baseTheme);
+                theme = baseTheme;
+            }
+            plugin = id;
+            ui?.CountThemeChosen(id is not null);
         }
         catch (JSException)
         {

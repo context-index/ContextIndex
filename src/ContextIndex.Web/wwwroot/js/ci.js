@@ -3,6 +3,23 @@
 // Exposed as window.ci for Blazor JS interop (e.g. JS.InvokeAsync<bool>("ci.copyText", text)).
 
 const THEME_KEY = "ci-theme";
+// A plugin's theme (extension point ui-contributions): the value of data-ci-theme, applied on top of the stored base theme.
+const PLUGIN_THEME_KEY = "ci-theme-plugin";
+const PLUGIN_THEME_ID = /^[a-z0-9][a-z0-9.\/-]{0,200}$/;
+
+function storedPluginTheme() {
+    try {
+        const value = localStorage.getItem(PLUGIN_THEME_KEY);
+        return value && PLUGIN_THEME_ID.test(value) ? value : null;
+    } catch {
+        return null;
+    }
+}
+
+function applyPluginTheme(id) {
+    if (id) document.documentElement.setAttribute("data-ci-theme", id);
+    else document.documentElement.removeAttribute("data-ci-theme");
+}
 
 function systemTheme() {
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
@@ -26,12 +43,34 @@ const theme = {
     get() {
         return document.documentElement.getAttribute("data-theme") || storedTheme() || systemTheme();
     },
-    /** Applies and stores an explicit choice. */
+    /** Applies and stores an explicit choice (the built-in light or dark theme: a plugin's theme is left). */
     set(value) {
         if (value !== "light" && value !== "dark") return theme.get();
         applyTheme(value);
-        try { localStorage.setItem(THEME_KEY, value); } catch { /* storage unavailable */ }
+        applyPluginTheme(null);
+        try {
+            localStorage.setItem(THEME_KEY, value);
+            localStorage.removeItem(PLUGIN_THEME_KEY);
+        } catch { /* storage unavailable */ }
         return value;
+    },
+    /** The plugin theme in effect (the data-ci-theme value) or null. */
+    plugin() {
+        return document.documentElement.getAttribute("data-ci-theme") || null;
+    },
+    /** Applies and stores a plugin's theme on top of its base theme ("light" or "dark"); null id: back to the base theme only. */
+    setPlugin(id, base) {
+        if (id !== null && !PLUGIN_THEME_ID.test(id || "")) return theme.plugin();
+        if (base === "light" || base === "dark") {
+            applyTheme(base);
+            try { localStorage.setItem(THEME_KEY, base); } catch { /* storage unavailable */ }
+        }
+        applyPluginTheme(id);
+        try {
+            if (id) localStorage.setItem(PLUGIN_THEME_KEY, id);
+            else localStorage.removeItem(PLUGIN_THEME_KEY);
+        } catch { /* storage unavailable */ }
+        return id;
     },
     toggle() {
         return theme.set(theme.get() === "dark" ? "light" : "dark");
@@ -434,7 +473,10 @@ if (window.matchMedia) {
 }
 
 // Enhanced navigation of static pages may replace the <html> attributes: re-apply the theme.
-function reapplyTheme() { applyTheme(storedTheme() || systemTheme()); }
+function reapplyTheme() {
+    applyTheme(storedTheme() || systemTheme());
+    applyPluginTheme(storedPluginTheme());
+}
 if (window.Blazor && typeof window.Blazor.addEventListener === "function") {
     window.Blazor.addEventListener("enhancedload", reapplyTheme);
 } else {

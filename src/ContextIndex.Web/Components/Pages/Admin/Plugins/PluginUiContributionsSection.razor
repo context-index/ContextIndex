@@ -1,0 +1,90 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Extensions
+@using ContextIndex.Core.Plugins
+@* The plugins' UI contributions (extension points ui-contributions and top-bar-indicators): every page, section, card, top-bar item, settings
+   section and theme of the selected, licensed plugins, where it appears and whether it is shown. An administrator hides a single contribution
+   for everyone (audited ui-contribution.visibility-changed); the plugin stays selected. Rendered only while a plugin contributes something. *@
+@if (contributions.Count > 0)
+{
+    <Section Flush="true" data-testid="plugin-ui-contributions" data-ui-id="admin.plugins.ui-contributions">
+        <TitleContent>@L["UiContribTitle"] <Badge>@contributions.Count(c => !c.Hidden)</Badge></TitleContent>
+        <ChildContent>
+            <div class="ci-section-inset"><p class="ci-help ci-m0">@L["UiContribHint"]</p></div>
+            <DataTable Items="contributions" Caption="@L["UiContribTitle"]" MinWidth="720px" Key="c => c.Key">
+                <HeaderContent>
+                    <th scope="col">@L["UiContribColumn"]</th>
+                    <th scope="col">@L["Kind"]</th>
+                    <th scope="col">@L["Status"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["UiContribVisibility"]</span></th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td data-ui-id="admin.plugins.ui-contributions.item" data-ui-key="@context.Key">
+                        <span class="ci-cell-title">@context.Title</span>
+                        <div class="ci-cell-sub">@context.PluginName · <span class="ci-mono">@context.UiId</span></div>
+                    </td>
+                    <td>
+                        @L["UiContribKind_" + context.Kind]
+                        @if (context.Slot is { } slot)
+                        {
+                            <div class="ci-cell-sub ci-mono">@slot</div>
+                        }
+                    </td>
+                    <td>
+                        @if (context.Hidden)
+                        {
+                            <Badge Variant="BadgeVariant.Outline" data-testid="ui-contribution-hidden">@L["UiContribHidden"]</Badge>
+                        }
+                        else if (!context.Available)
+                        {
+                            <Badge Tone="Tone.Warning">@L["UiContribUnavailable"]</Badge>
+                            @if (context.Problem is { Length: > 0 } problem)
+                            {
+                                <div class="ci-help">@problem</div>
+                            }
+                        }
+                        else
+                        {
+                            <Badge Tone="Tone.Success">@L["UiContribShown"]</Badge>
+                        }
+                    </td>
+                    <td class="ci-text-end">
+                        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@(context.Hidden ? Icons.Eye : Icons.Ban)" Disabled="busy"
+                                OnClick="() => ToggleAsync(context)" data-testid="ui-contribution-toggle" data-ui-id="admin.plugins.ui-contributions.toggle"
+                                data-ui-key="@context.Key" AriaLabel="@(context.Hidden ? L["UiContribShowNamed", context.Title] : L["UiContribHideNamed", context.Title])">
+                            @(context.Hidden ? L["UiContribShow"] : L["UiContribHide"])
+                        </Button>
+                    </td>
+                </RowTemplate>
+            </DataTable>
+        </ChildContent>
+    </Section>
+}
+
+@code {
+    private IReadOnlyList<UiContributionView> contributions = [];
+    private bool busy;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+        if (contributions.Count > 0) StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        try { contributions = await QueryAdminAsync((services, scope, ct) => services.GetRequiredService<IUiContributions>().ListAsync(scope, true, ct)); }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException) { contributions = []; }
+    }
+
+    private async Task ToggleAsync(UiContributionView contribution)
+    {
+        busy = true;
+        var hide = !contribution.Hidden;
+        if (await TryAsync(() => ExecuteAdminAsync((services, scope, ct) =>
+                services.GetRequiredService<IUiContributions>().SetHiddenAsync(scope, new UiVisibilityRequest(contribution.Key, hide), ct)),
+                hide ? L["UiContribHiddenToast", contribution.Title] : L["UiContribShownToast", contribution.Title]))
+            await LoadAsync();
+        busy = false;
+    }
+}

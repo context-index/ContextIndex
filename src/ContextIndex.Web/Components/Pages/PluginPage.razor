@@ -1,0 +1,62 @@
+@page "/plugins/{PluginId}/{PageId}"
+@attribute [Authorize(Policy = ContextIndex.Modules.Identity.Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Core.Extensions
+@using ContextIndex.Core.Plugins
+@* A plugin's page (extension point ui-contributions, kind page) at /plugins/<plugin id>/<page id>, with its entry in the sidebar's plugin
+   section. The header is the host's (title, description, the plugin's name); the body is the plugin's declarative content, rendered by the host.
+   A page that is not available (plugin inactive, not licensed, hidden, another audience) shows that state instead of an error. *@
+<BrandedPageTitle>@(current?.Title ?? L["NavPluginPages"])</BrandedPageTitle>
+
+@if (current is not null && !gone)
+{
+    <PageHeader Title="@current.Title" Subtitle="@L["PluginContributedBy", current.PluginName]" data-ui-id="@current.UiId">
+        <Description>
+            @if (!string.IsNullOrEmpty(current.Description))
+            {
+                <p class="ci-m0">@current.Description</p>
+            }
+        </Description>
+    </PageHeader>
+    <PluginContribution Contribution="current" Frame="page" OnGone="() => gone = true" />
+}
+else if (missing || gone)
+{
+    <EmptyState Icon="@Icons.Plug" Title="@L["PluginPageUnavailable"]" Description="@L["PluginPageUnavailableText"]" data-testid="plugin-page-unavailable"
+                data-ui-id="plugins.page-unavailable">
+        <Actions><Button Href="/" Variant="ButtonVariant.Secondary" Icon="@Icons.Overview">@L["NavOverview"]</Button></Actions>
+    </EmptyState>
+}
+else
+{
+    <Skeleton Lines="4" />
+}
+
+@code {
+    [Parameter] public string PluginId { get; set; } = "";
+    [Parameter] public string PageId { get; set; } = "";
+
+    private UiContributionView? current;
+    private bool missing;
+    private bool gone;
+    private string? loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Prerendering || loaded == PluginId + "/" + PageId) return;
+        loaded = PluginId + "/" + PageId;
+        current = null;
+        missing = gone = false;
+        try
+        {
+            var pages = await QueryAsync((services, scope, ct) => services.GetRequiredService<IUiContributions>().VisibleAsync(scope, UiContributionKinds.Page, null, null, ct));
+            current = pages.FirstOrDefault(p => p.PluginId == PluginId && p.Id == PageId);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
+        {
+            current = null;
+        }
+        missing = current is null;
+        Shell.SetCrumbs(current?.Title ?? L["PluginPageUnavailable"]);
+    }
+}
