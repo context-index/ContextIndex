@@ -34,11 +34,9 @@
                 data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.cancel">@L["Cancel"]</Button>
         @if (Administrator && Installed is { Active: true } active)
         {
-            <a href="@SettingsLink(active.Withheld)" class="ci-btn ci-btn-primary ci-btn-md" @onclick="CountSettings" data-testid="dark-mode-dialog-settings"
-               data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.settings">
-                <Icon Path="@Icons.Plug" Size="16" StrokeWidth="2" />
-                <span>@L["DarkModeDialogOpenSettings"]</span>
-            </a>
+            @* Like the store button: closes the dialog first, then opens the place to change it (counted). *@
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plug" OnClick="() => OpenSettingsAsync(active.Withheld)" data-testid="dark-mode-dialog-settings"
+                    data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.settings">@L["DarkModeDialogOpenSettings"]</Button>
         }
         else if (Administrator)
         {
@@ -111,9 +109,11 @@
         Navigation.NavigateTo(CatalogLink);
     }
 
-    private void CountSettings()
+    private async Task OpenSettingsAsync(string? withheld)
     {
         installed = true;
         Count("theme.dark-mode-dialog.settings-opened");
+        await OpenChanged.InvokeAsync(false);
+        Navigation.NavigateTo(SettingsLink(withheld));
     }
 }

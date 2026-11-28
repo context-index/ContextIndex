@@ -54,6 +54,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             StandIns.Register(services);
             // The plugin UI contribution points: an example plugin, offered only during its own captures (plugin-ui/*).
             DocsUiPlugin.Register(services);
+            DocsUiContributions.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, new Dictionary<string, string>
         {
