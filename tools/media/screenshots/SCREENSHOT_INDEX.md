@@ -2,7 +2,7 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-332 screenshots, 3006 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `db98882d`.
+332 screenshots, 3006 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `7e43e314`.
 
 | Status | Variants |
 |---|---|
@@ -393,10 +393,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publishers` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/store` | detail |  | PluginStoreBrowse | 23 | 128 | admin | 0/9 | administration/plugin-store.mdx |
-| `plugins/store-detail` | detail |  | PluginStoreDetail | 10 | 75 | admin | 0/9 | administration/plugin-store.mdx |
-| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 128 | admin | 0/9 | administration/plugin-store.mdx |
-| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 128 | admin | 0/9 | administration/plugin-store.mdx |
+| `plugins/store` | detail |  | PluginStoreBrowse | 23 | 129 | admin | 0/9 | administration/plugin-store.mdx |
+| `plugins/store-detail` | detail |  | PluginStoreDetail | 10 | 76 | admin | 0/9 | administration/plugin-store.mdx |
+| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 129 | admin | 0/9 | administration/plugin-store.mdx |
+| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 129 | admin | 0/9 | administration/plugin-store.mdx |
 | `plugins/vector-search-comparison` | detail | `/admin/plugins/store` | VectorBackendComparisonTable | 8 | 33 | admin | 0/9 |  |
 | `plugins/vector-search-offer` | detail | `/admin/plugins/store` | VectorSearchOfferDialog | 7 | 14 | admin | 0/9 |  |
 
