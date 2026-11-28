@@ -157,7 +157,7 @@ $r.results | Select-Object citation, excerpt
 - عوامل تصفية إضافية: `kind` (أنواع المستندات، ويمكن تكرارها)، و`branch`، و`pathPrefix`، و`approvedOnly`، و`committedOnly`، و`includeLinked`، و`collapseDuplicates`.
 - ما دام مُعيد ترتيب للبحث مختارًا للمشاريع، يوضّح `reranking` ما إذا كان قد أعاد ترتيب أوائل النتائج (`status` إما
   `applied` أو `fallback` أو `skipped`، مع `reranker`، و`name`، و`candidates`، و`durationMs`، و`reason`)؛ وتحمل النتائج المعاد ترتيبها
-  `reranked` و`rerankScore`. راجع [إعادة الترتيب](../user-guide/search#reranking).
+  `reranked` و`rerankScore`. راجع [إعادة الترتيب](./user-guide/search#reranking).
 
 ### قراءة مستند {#example-document}
 
