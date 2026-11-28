@@ -566,6 +566,192 @@
       "notes": "Imported from the scratchpad project media-intro-v2; superseded by intro-animated and kept for reference."
     },
     {
+      "id": "intro-tour",
+      "title": "ContextIndex intro tour (narrated, about 1.7 minutes)",
+      "description": "About 1.7 minutes in the style of intro v2: fresh captures of the current build in the dark theme, animated in a tilted browser window with detail cards and brand motion; built-in features only; narrated. No burned-in narration text.",
+      "project": "remotion",
+      "compositionId": "IntroTour",
+      "source": "tools/media/remotion/src/compositions/intro-tour/index.tsx",
+      "publicDir": "public/intro-tour",
+      "kind": "product intro",
+      "languages": ["en"],
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationSeconds": 102.7,
+      "render": {
+        "codec": "h264",
+        "crf": 18,
+        "props": { "voice": false },
+        "muxAudio": "voice.wav",
+        "fadeOutSeconds": 0.8,
+        "output": "contextindex-intro-tour.{lang}.mp4"
+      },
+      "scenes": [
+        {
+          "id": "opening",
+          "title": "Opening (brand lockup, A6 Assemble)",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/Opening.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "sources",
+          "title": "01 Projects and indexing",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/Sources.tsx",
+          "screenshots": [
+            { "id": "projects/list", "variant": "en.light", "use": "raw-capture, dark theme (crop 500,140,2400,2000)" },
+            { "id": "projects/wizard-sources", "variant": "en.light", "use": "raw-capture, dark theme (crop 559,186,2334,350)" },
+            { "id": "projects/wizard-sources", "variant": "en.light", "use": "raw-capture, dark theme (crop 562,1039,1462,1791)" },
+            { "id": "indexing/run", "variant": "en.light", "use": "raw-capture, dark theme (crop 560,180,2340,1966)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "search",
+          "title": "02 Search",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/Search.tsx",
+          "screenshots": [
+            { "id": "search/page", "variant": "en.light", "use": "raw-capture, dark theme (crop 500,140,2400,2400)" },
+            { "id": "search/filters", "variant": "en.light", "use": "raw-capture, dark theme" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "graph",
+          "title": "03 Knowledge graph",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/Graph.tsx",
+          "screenshots": [
+            { "id": "graph/knowledge", "variant": "en.light", "use": "raw-capture, dark theme (crop 500,140,2400,2400)" },
+            { "id": "explorer/entity", "variant": "en.light", "use": "raw-capture, dark theme (crop 500,140,2400,1500)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "impact",
+          "title": "04 Impact analysis",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/Impact.tsx",
+          "screenshots": [
+            { "id": "impact/page", "variant": "en.light", "use": "raw-capture, dark theme (crop 500,140,2400,2400)" },
+            { "id": "impact/report", "variant": "en.light", "use": "raw-capture, dark theme (crop 0,0,1776,1300)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "chat",
+          "title": "05 AI chat",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/Chat.tsx",
+          "screenshots": [
+            { "id": "chat/page", "variant": "en.light", "use": "raw-capture, dark theme (crop 500,140,2400,1800)" },
+            { "id": "chat/answer", "variant": "en.light", "use": "raw-capture, dark theme (crop 0,0,1228,1160)" },
+            { "id": "chat/answer", "variant": "en.light", "use": "raw-capture, dark theme (crop 60,1330,1228,2006)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "models",
+          "title": "06 Local AI models",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/Models.tsx",
+          "screenshots": [
+            { "id": "ai-models/status", "variant": "en.light", "use": "raw-capture, dark theme (crop 500,140,2400,1500)" },
+            { "id": "ai-models/card-loading", "variant": "en.light", "use": "raw-capture, dark theme (crop 0,0,1692,185)" },
+            { "id": "ai-models/card-idle", "variant": "en.light", "use": "raw-capture, dark theme (crop 0,0,1692,390)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "agents",
+          "title": "07 Agents and teams (MCP, HTTP API, CLI; users and audit log)",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/Agents.tsx",
+          "screenshots": [
+            { "id": "developers/page", "variant": "en.light", "use": "raw-capture, dark theme (crop 500,140,2400,2330)" },
+            { "id": "developers/page", "variant": "en.light", "use": "raw-capture, dark theme (crop 540,2340,2360,3180)" },
+            { "id": "users/page", "variant": "en.light", "use": "raw-capture, dark theme (crop 562,530,2335,1568)" },
+            { "id": "audit/page", "variant": "en.light", "use": "raw-capture, dark theme (crop 560,1985,2340,3000)" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "end",
+          "title": "End card",
+          "file": "tools/media/remotion/src/compositions/intro-tour/scenes/EndCard.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        }
+      ],
+      "inputs": [
+        { "path": "shots/projects-list.webp", "source": "assets-branch", "from": "intro-tour/shots/projects-list.webp", "sha256": "b77e186810f0ae7aa14eb26f7a243b4bb504bb3eb423dbf56d8c85926e78123a", "bytes": 141182, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/projects-wizard.webp", "source": "assets-branch", "from": "intro-tour/shots/projects-wizard.webp", "sha256": "ce12eb5a0033d2882cda51711484fe1ac27915a16746d716cc864ad86e41cdb9", "bytes": 21520, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/projects-sources.webp", "source": "assets-branch", "from": "intro-tour/shots/projects-sources.webp", "sha256": "df586392fba93702178530b10e45527abd006d00acedef29bdf854fdf80f0073", "bytes": 48648, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/indexing-run.webp", "source": "assets-branch", "from": "intro-tour/shots/indexing-run.webp", "sha256": "b52698232103905a210a054be299e75a29cbf440985eea42c150f228608527bd", "bytes": 122506, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/search-page.webp", "source": "assets-branch", "from": "intro-tour/shots/search-page.webp", "sha256": "ed6c0eac0e8fc100a3d49e31ecaff869c5d4633106a523b3a2edc8955c9021d2", "bytes": 280444, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/search-filters.webp", "source": "assets-branch", "from": "intro-tour/shots/search-filters.webp", "sha256": "c8d3f37af9b2ba3556a60bfba0b7f0c6a8e8a17443fb70577a5df6e30dd456e5", "bytes": 136420, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/graph-knowledge.webp", "source": "assets-branch", "from": "intro-tour/shots/graph-knowledge.webp", "sha256": "4a128b377e0ff8a75de8021a33d049b61bd1ef15a244d68ea4a6a7fe439bddf2", "bytes": 253038, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/explorer-entity.webp", "source": "assets-branch", "from": "intro-tour/shots/explorer-entity.webp", "sha256": "c00b294a5ebcd0371622a50bb82e123e4dc0c7acb2b5de9cf948caa5b078762e", "bytes": 151902, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/impact-page.webp", "source": "assets-branch", "from": "intro-tour/shots/impact-page.webp", "sha256": "eea2072fe6ea2419f1fb5b39ba01a957fe38aba8930ddf4bff8f99e424e68126", "bytes": 275454, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/impact-report.webp", "source": "assets-branch", "from": "intro-tour/shots/impact-report.webp", "sha256": "52ac7edc6432dab0ddb9cda2d66126ea6e2c404ba591c28e4ef3ab215a482b99", "bytes": 161884, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/chat-page.webp", "source": "assets-branch", "from": "intro-tour/shots/chat-page.webp", "sha256": "82d3bdc0d7700016328909634c2960ebecd3ce2d097dbd72dd1c8fbaea3ab95b", "bytes": 182454, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/chat-answer.webp", "source": "assets-branch", "from": "intro-tour/shots/chat-answer.webp", "sha256": "0c047de0a15fd4051f2d9ea0980ada983a38fd0177e2ee1ff0eb85c1ef6f451e", "bytes": 136460, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/chat-sources.webp", "source": "assets-branch", "from": "intro-tour/shots/chat-sources.webp", "sha256": "14c64e94f0b7f6dc1e31fd11c14474dccccb6c1a812088e17c5b42fd3a00a8d4", "bytes": 43102, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/ai-models-status.webp", "source": "assets-branch", "from": "intro-tour/shots/ai-models-status.webp", "sha256": "ce2415dc8846fc271fa1c240f4732a972f22a7a2c50823916b40f2c3ea2c92ca", "bytes": 149702, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/ai-models-loading.webp", "source": "assets-branch", "from": "intro-tour/shots/ai-models-loading.webp", "sha256": "50c2a03016d4c4f6a2580b97d243bdc40f99a88bd850100593e64c5dc46f7ae9", "bytes": 23100, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/ai-models-idle.webp", "source": "assets-branch", "from": "intro-tour/shots/ai-models-idle.webp", "sha256": "02b2f6fe1e4b19636a01e084e0b663809617e6e4e066ed4afd1d909d5163ffe9", "bytes": 26564, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/developers-page.webp", "source": "assets-branch", "from": "intro-tour/shots/developers-page.webp", "sha256": "4b33b0a552e014318f1d5c2f0b13b15fcb5aa33496aaaacb983f5d15fc91f0f5", "bytes": 297036, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/developers-tools.webp", "source": "assets-branch", "from": "intro-tour/shots/developers-tools.webp", "sha256": "474e869fd188783af56fce1323947633f580212d6a832d714fb2bc3569c0764a", "bytes": 144694, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/users-accounts.webp", "source": "assets-branch", "from": "intro-tour/shots/users-accounts.webp", "sha256": "f1ff57270f6d2dd31fd62fe1d93b57667640fb8a675e6197d12ba89fc7359271", "bytes": 96850, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "shots/audit-rows.webp", "source": "assets-branch", "from": "intro-tour/shots/audit-rows.webp", "sha256": "f590cf6e71f6bf864feafac9f004b1008398ee31b0102f42873235c0733fcd11", "bytes": 78286, "note": "cropped from a fresh raw English capture of the current build in the dark theme (scripts/intro-tour/prepare-assets.py)" },
+        { "path": "voice.wav", "source": "assets-branch", "from": "intro-tour/voice.wav", "sha256": "1cd7c6b98c05e95a2fee0970a9604bc9771c952f0b6f1612d34e299ad3794777", "bytes": 19716750, "note": "built from voice-raw/ by scripts/intro-tour/build-timeline.py" },
+        { "path": "voice-raw/open.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/open.mp3", "sha256": "ffcecb58685907aabd38dfb48f3eedccb0fe94626b8f03c58fd0f5dfbd49b73c", "bytes": 128774, "note": "ElevenLabs take" },
+        { "path": "voice-raw/sources.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/sources.mp3", "sha256": "63ec6eb66ed723ac8529d81d92078b392cf7e12f0175ef3e3a424b9a5cafee5f", "bytes": 241205, "note": "ElevenLabs take" },
+        { "path": "voice-raw/search.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/search.mp3", "sha256": "be09cdd851fcad7f5989cf0d7180805df4dbed86eda08c537c3989813096b528", "bytes": 198155, "note": "ElevenLabs take" },
+        { "path": "voice-raw/graph.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/graph.mp3", "sha256": "04369c3d0a435141efd1c8c9c4c3948b604cdd7afda06ca4757a198a7c5b3bbe", "bytes": 226158, "note": "ElevenLabs take" },
+        { "path": "voice-raw/impact.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/impact.mp3", "sha256": "39973c605033e0a6c8189d25af368f427a35826b2d2aa8694dc1cdd5e285e785", "bytes": 142149, "note": "ElevenLabs take" },
+        { "path": "voice-raw/chat.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/chat.mp3", "sha256": "60a5fcc9c3f9e560611b6c4c71e10b4812425266b9d37d37dd4fe902fb994286", "bytes": 148000, "note": "ElevenLabs take" },
+        { "path": "voice-raw/models.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/models.mp3", "sha256": "38d362072c2b8ce1019d50f8a18726c1e0dd16dfb03dc53b22a45f49a185185d", "bytes": 150508, "note": "ElevenLabs take" },
+        { "path": "voice-raw/agents.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/agents.mp3", "sha256": "9a006d544922f10cd76c08ee1c04cbb79fb3efdb3060eed14c3eac5da212f27d", "bytes": 343605, "note": "ElevenLabs take" },
+        { "path": "voice-raw/close.mp3", "source": "assets-branch", "from": "intro-tour/voice-raw/close.mp3", "sha256": "dd6c9ccb9caa24e2d72e1d2db3f177b5e4652b151878a6fb8d0607760b80a1c4", "bytes": 69424, "note": "ElevenLabs take" },
+        { "path": "brand/contextindex-mark-dark.svg", "source": "repository", "from": "docs/brand/contextindex-mark-dark.svg", "sha256": "7d39decb3c4c73a0144759945a652d518e4c04e5e3d8c6e30a0d6f4c263a097f", "bytes": 381 },
+        { "path": "brand/contextindex-lockup-horizontal-dark.svg", "source": "repository", "from": "docs/brand/contextindex-lockup-horizontal-dark.svg", "sha256": "a4a3ef6d2a471ff07e10567d74d2f1372720c25c53093b86dfe692449266acd4", "bytes": 4407 },
+        { "path": "fonts/space-grotesk-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/space-grotesk-latin.woff2", "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d", "bytes": 22288 },
+        { "path": "fonts/inter-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/inter-latin.woff2", "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62", "bytes": 48256 },
+        { "path": "fonts/jetbrains-mono-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin.woff2", "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be", "bytes": 31432 },
+        { "path": "fonts/OFL-SpaceGrotesk.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-SpaceGrotesk.txt", "sha256": "c9a6f76d065b19ee383e42c8a114915e733bcbaed9759de41f4016b64d502cd5", "bytes": 4494 },
+        { "path": "fonts/OFL-Inter.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-Inter.txt", "sha256": "d7cee39dfa656bffe74385c76debffe635788a83c00ce4370718c99d4c2650ff", "bytes": 4469 },
+        { "path": "fonts/OFL-JetBrainsMono.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-JetBrainsMono.txt", "sha256": "ef2870fd9ccb5f68d6b89aba72c3b30a27ab66f317b41d8c2c048693236bee01", "bytes": 4492 },
+        { "path": "fonts/noto-sans-arabic.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/noto-sans-arabic.woff2", "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669", "bytes": 165960, "note": "not shown: the bundle also loads the Arabic font of the feature clip, so every static folder of the project needs it" },
+        { "path": "fonts/OFL-NotoSansArabic.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-NotoSansArabic.txt", "sha256": "3b7e321615e412e5fbb9eab5bf1c0a4cb84c732d3d5a9e9e3822972d5fb70b97", "bytes": 4475, "note": "not shown: the bundle also loads the Arabic font of the feature clip, so every static folder of the project needs it" }
+      ],
+      "keys": [],
+      "narration": {
+        "voice": "ElevenLabs \"Jesse – Elearning\" (4N8zjn9tVNuDEBFWVHAq), eleven_multilingual_v2, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to -16 LUFS",
+        "text": ["tools/media/remotion/narration/intro-tour/NARRATION.md", "tools/media/remotion/narration/intro-tour/narration.json", "tools/media/remotion/narration/intro-tour/STORYBOARD.md"],
+        "reference": "scripts/intro-tour/eleven.py (one take per line), scripts/intro-tour/build-timeline.py (track and timeline)"
+      },
+      "outputs": {
+        "en": { "file": "contextindex-intro-tour.en.mp4", "sha256": "16aa669e7119b99880f686b603e4763082e35d1c0eed9ad0abeb2dc5a03dce8f", "bytes": 28587123, "fingerprint": "c79f726d9b42.4ef78884e43a.e3b0c44298fc.dde9aba7f9fc", "rendered": "2026-11-28", "commit": "e8a54d6cbc89", "status": "outdated", "reason": "screenshots not valid: projects/list en.light, projects/wizard-sources en.light, indexing/run en.light, search/page en.light, search/filters en.light, graph/knowledge en.light, explorer/entity en.light, impact/page en.light, impact/report en.light, chat/page en.light, chat/answer en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, developers/page en.light, users/page en.light, audit/page en.light", "location": "release media-renders (local: artifacts/media/renders/contextindex-intro-tour.en.mp4)" }
+      },
+      "notes": "Approved by the owner on 2026-11-28: English, dark theme, voice Jesse, 1:43 (102.7 s). Captures taken for this video from the current build in the dark theme (CONTEXTINDEX_DOCS_EVERY_THEME=1 tools/showcase --scenario docs --langs en --themes dark, steps models, admin and workspace); every page cropped to its content area. Built-in features only; the dark theme (Dark Mode plugin, free) accepted by the owner on 2026-11-28. The screenshots are tracked through their light variants."
+    },
+    {
       "id": "feature-clip",
       "title": "Feature clip: Overview (multilingual)",
       "description": "10 s, no voice: the Overview page's title and subtitle in the UI language, the published Overview screenshot with a camera move, and the health panel. One render per language; right-to-left for Arabic.",

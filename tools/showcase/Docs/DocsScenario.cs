@@ -40,6 +40,9 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
     private DocsShots shots = default!;
     private string reposRoot = default!;
 
+    /// <summary>Every capture of the run also in the Dark Mode theme (<c>CONTEXTINDEX_DOCS_EVERY_THEME=1</c>, for the product videos).</summary>
+    private bool everyTheme;
+
     private bool Runs(string step) => options.DocsSteps is null || options.DocsSteps.Contains(step);
 
     public async Task RunAsync()
@@ -55,6 +58,15 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
         if (options.Languages is { } languages) DocsVariant.Limit(languages);
         if (options.Themes is { } themes) DocsVariant.LimitThemes(themes);
+        // The product videos show the app in the dark theme: every capture of the run in the Dark Mode plugin's theme too, with its stand-in
+        // offered to the host for the whole run (tools/media/remotion/scripts/intro-tour/prepare-assets.py).
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_EVERY_THEME") == "1")
+        {
+            everyTheme = true;
+            DocsVariant.ThemeEveryCapture();
+            DocsDarkModePlugin.Enabled = true;
+            log("Every capture also in the Dark Mode theme (CONTEXTINDEX_DOCS_EVERY_THEME=1)");
+        }
         // The generating machine's own disk, CPU and memory raise no alerts in the documented installation (QuietResourceAlerts).
         DemoHost.AfterStart = QuietResourceAlerts.For(log);
         log($"Languages: {string.Join(", ", DocsVariant.All.Select(v => v.Language).Distinct())}");
@@ -716,6 +728,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var host = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
             DocsResourceProbe.Register(services);
+            // Every capture themed: the hosts of these steps offer the Dark Mode stand-in too (the admin step's host always can).
+            if (everyTheme) DocsUiPlugin.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, all);
         log($"  app running at {host.BaseUrl} (data: {dataName})");

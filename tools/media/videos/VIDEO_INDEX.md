@@ -2,7 +2,7 @@
 
 <!-- Generated from videos.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-5 compositions in 1 project(s), 7 language outputs (0 valid, 7 outdated, 0 missing).
+6 compositions in 1 project(s), 8 language outputs (0 valid, 8 outdated, 0 missing).
 
 - Project `remotion`: renderer `remotion` 4.0.546, `tools/media/remotion/` (entry `src/index.ts`). Remotion licence: free for individuals and for-profit organisations of up to 3 people; larger organisations need a Company License (tools/media/README.md).
 
@@ -11,6 +11,7 @@
 | `intro-animated` | ContextIndex intro (animated) | product intro | en | 1920×1080 @ 30 | 64.1 s | `overview/page`, `system-monitor/page`, `indexing/page`, `search/page`, `graph/knowledge`, `impact/page`, `chat/page`, `developers/page`, `embeddings/hardware` | IndexProgressView, ChatAnswer, ChatSources, ModelWarmupMeter | en: outdated |
 | `intro-footage` | ContextIndex intro (recorded) | product intro | en | 1920×1080 @ 30 | 63.7 s | – | – | en: outdated |
 | `intro-narrated` | ContextIndex intro v2 (narrated, Kokoro) | product intro | en | 1920×1080 @ 30 | 50 s | `overview/page`, `system-monitor/page`, `search/page`, `ai-models/status`, `chat/page` | ChatAnswer | en: outdated |
+| `intro-tour` | ContextIndex intro tour (narrated, about 1.7 minutes) | product intro | en | 1920×1080 @ 30 | 102.7 s | `projects/list`, `projects/wizard-sources`, `indexing/run`, `search/page`, `search/filters`, `graph/knowledge`, `explorer/entity`, `impact/page`, `impact/report`, `chat/page`, `chat/answer`, `ai-models/status`, `ai-models/card-loading`, `ai-models/card-idle`, `developers/page`, `users/page`, `audit/page` | – | en: outdated |
 | `feature-clip` | Feature clip: Overview (multilingual) | feature explanation | en, de, ar | 1920×1080 @ 30 | 10 s | `overview/page`, `overview/health` | – | ar: outdated, de: outdated, en: outdated |
 | `tutorial-load-chat-model` | Tutorial: how to load a chat model | tutorial | en | 1920×1080 @ 30 | 74.6 s | – | ModelDeviceSelect: the device list of its native <select> | en: outdated |
 
@@ -90,6 +91,32 @@ About 50 s: animated real UI captures with a caption column and the Kokoro voice
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
 | en | `contextindex-intro-v2.en.mp4` | outdated (changed: inputs, ui; screenshots not valid: overview/page en.light, system-monitor/page en.light, search/page en.light, ai-models/status en.light, chat/page en.light) | `ae9ac99d975b…` | 2026-11-24 | local, not yet a release asset: C:\Users\husam\AppData\Local\Temp\claude\b16908465ce11c49\aa05190e-40aa-4c48-b196-482db55ba222\scratchpad\media-intro-v2\renders\v2\contextindex-intro-v2.mp4 |
+
+## intro-tour: ContextIndex intro tour (narrated, about 1.7 minutes)
+
+About 1.7 minutes in the style of intro v2: fresh captures of the current build in the dark theme, animated in a tilted browser window with detail cards and brand motion; built-in features only; narrated. No burned-in narration text.
+
+- Composition `IntroTour` of project `remotion`, entry `tools/media/remotion/src/compositions/intro-tour/index.tsx`, inputs in `public/intro-tour`.
+- Render: h264 CRF 18, voice `voice.wav` muxed after a muted render; output `contextindex-intro-tour.{lang}.mp4`.
+- Source files (29): `tools/media/remotion/package-lock.json`, `tools/media/remotion/package.json`, `tools/media/remotion/remotion.config.ts`, `tools/media/remotion/src/compositions/intro-tour/Intro.tsx`, `tools/media/remotion/src/compositions/intro-tour/components/Motion.tsx`, `tools/media/remotion/src/compositions/intro-tour/components/Tour.tsx`, `tools/media/remotion/src/compositions/intro-tour/index.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/Agents.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/Chat.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/EndCard.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/Graph.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/Impact.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/Models.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/Opening.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/Search.tsx`, `tools/media/remotion/src/compositions/intro-tour/scenes/Sources.tsx`, `tools/media/remotion/src/compositions/intro-tour/shots.ts`, `tools/media/remotion/src/compositions/intro-tour/timeline.json`, `tools/media/remotion/src/shared/anim.ts`, `tools/media/remotion/src/shared/brand.ts`, `tools/media/remotion/src/shared/components/Backdrop.tsx`, `tools/media/remotion/src/shared/components/Brand.tsx`, `tools/media/remotion/src/shared/components/Caption.tsx`, `tools/media/remotion/src/shared/components/Pace.tsx`, `tools/media/remotion/src/shared/components/Scene.tsx`, `tools/media/remotion/src/shared/components/Window.tsx`, `tools/media/remotion/src/shared/fonts.ts`, `tools/media/remotion/src/shared/theme.ts`, `tools/media/remotion/tsconfig.json`.
+- Narration: ElevenLabs "Jesse – Elearning" (4N8zjn9tVNuDEBFWVHAq), eleven_multilingual_v2, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to -16 LUFS; text `tools/media/remotion/narration/intro-tour/NARRATION.md`, `tools/media/remotion/narration/intro-tour/narration.json`, `tools/media/remotion/narration/intro-tour/STORYBOARD.md`; scripts/intro-tour/eleven.py (one take per line), scripts/intro-tour/build-timeline.py (track and timeline).
+- Notes: Approved by the owner on 2026-11-28: English, dark theme, voice Jesse, 1:43 (102.7 s). Captures taken for this video from the current build in the dark theme (CONTEXTINDEX_DOCS_EVERY_THEME=1 tools/showcase --scenario docs --langs en --themes dark, steps models, admin and workspace); every page cropped to its content area. Built-in features only; the dark theme (Dark Mode plugin, free) accepted by the owner on 2026-11-28. The screenshots are tracked through their light variants.
+
+| Scene | Screenshots | Footage / audio | Components |
+|---|---|---|---|
+| opening: Opening (brand lockup, A6 Assemble) |  |  |  |
+| sources: 01 Projects and indexing | `projects/list` (en.light, raw-capture, dark theme (crop 500,140,2400,2000)), `projects/wizard-sources` (en.light, raw-capture, dark theme (crop 559,186,2334,350)), `projects/wizard-sources` (en.light, raw-capture, dark theme (crop 562,1039,1462,1791)), `indexing/run` (en.light, raw-capture, dark theme (crop 560,180,2340,1966)) |  |  |
+| search: 02 Search | `search/page` (en.light, raw-capture, dark theme (crop 500,140,2400,2400)), `search/filters` (en.light, raw-capture, dark theme) |  |  |
+| graph: 03 Knowledge graph | `graph/knowledge` (en.light, raw-capture, dark theme (crop 500,140,2400,2400)), `explorer/entity` (en.light, raw-capture, dark theme (crop 500,140,2400,1500)) |  |  |
+| impact: 04 Impact analysis | `impact/page` (en.light, raw-capture, dark theme (crop 500,140,2400,2400)), `impact/report` (en.light, raw-capture, dark theme (crop 0,0,1776,1300)) |  |  |
+| chat: 05 AI chat | `chat/page` (en.light, raw-capture, dark theme (crop 500,140,2400,1800)), `chat/answer` (en.light, raw-capture, dark theme (crop 0,0,1228,1160)), `chat/answer` (en.light, raw-capture, dark theme (crop 60,1330,1228,2006)) |  |  |
+| models: 06 Local AI models | `ai-models/status` (en.light, raw-capture, dark theme (crop 500,140,2400,1500)), `ai-models/card-loading` (en.light, raw-capture, dark theme (crop 0,0,1692,185)), `ai-models/card-idle` (en.light, raw-capture, dark theme (crop 0,0,1692,390)) |  |  |
+| agents: 07 Agents and teams (MCP, HTTP API, CLI; users and audit log) | `developers/page` (en.light, raw-capture, dark theme (crop 500,140,2400,2330)), `developers/page` (en.light, raw-capture, dark theme (crop 540,2340,2360,3180)), `users/page` (en.light, raw-capture, dark theme (crop 562,530,2335,1568)), `audit/page` (en.light, raw-capture, dark theme (crop 560,1985,2340,3000)) |  |  |
+| end: End card |  |  |  |
+
+| Language | File | Status | SHA-256 | Rendered | Location |
+|---|---|---|---|---|---|
+| en | `contextindex-intro-tour.en.mp4` | outdated (screenshots not valid: projects/list en.light, projects/wizard-sources en.light, indexing/run en.light, search/page en.light, search/filters en.light, graph/knowledge en.light, explorer/entity en.light, impact/page en.light, impact/report en.light, chat/page en.light, chat/answer en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, developers/page en.light, users/page en.light, audit/page en.light) | `16aa669e7119…` | 2026-11-28 | release media-renders (local: artifacts/media/renders/contextindex-intro-tour.en.mp4) |
 
 ## feature-clip: Feature clip: Overview (multilingual)
 
