@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-314 screenshots, 5652 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `a5618ea5`.
+315 screenshots, 5670 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `docs-screenshots`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `website/src/data/screenshots.json`. Sources scanned at `8f6feeee`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 4734 |
-| missing | 918 |
+| missing | 936 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -562,11 +562,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 23 | 127 | admin | 0/18 | administration/usage-statistics.mdx |
-| `usage-statistics/last-sent` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 117 | admin | 0/18 | administration/usage-statistics.mdx |
-| `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 58 | 436 | admin | 0/18 | administration/usage-statistics.mdx |
-| `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 18 | 117 | admin | 0/18 | administration/usage-statistics.mdx |
-| `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 117 | admin | 0/18 | administration/usage-statistics.mdx |
+| `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 23 | 133 | admin | 0/18 | administration/usage-statistics.mdx |
+| `usage-statistics/last-sent` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/18 | administration/usage-statistics.mdx |
+| `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 58 | 442 | admin | 0/18 | administration/usage-statistics.mdx |
+| `usage-statistics/plugin-meters` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/18 |  |
+| `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 18 | 123 | admin | 0/18 | administration/usage-statistics.mdx |
+| `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/18 | administration/usage-statistics.mdx |
 
 ### users
 
@@ -699,7 +700,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | UpdatesPage | `updates/container`, `updates/page`, `updates/security-release`, `updates/settings` |
 | UsageStatisticsExplanation | `usage-statistics/settings` |
 | UsageStatisticsPage | `usage-statistics/feature-usage`, `usage-statistics/page` |
-| UsageStatisticsPanel | `usage-statistics/last-sent`, `usage-statistics/status` |
+| UsageStatisticsPanel | `usage-statistics/last-sent`, `usage-statistics/plugin-meters`, `usage-statistics/status` |
 | UserMenu | `interface/user-menu` |
 | UsersPage | `users/edit-user`, `users/new-user`, `users/page`, `users/permissions` |
 
@@ -709,37 +710,37 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 314 |
-| Routes | 314 |
-| Icon | 312 |
-| Button | 295 |
-| FrameSweep | 295 |
-| Badge | 275 |
-| Callout | 274 |
-| Section | 236 |
-| ErrorState | 234 |
+| App | 315 |
+| Routes | 315 |
+| Icon | 313 |
+| Button | 296 |
+| FrameSweep | 296 |
+| Badge | 276 |
+| Callout | 275 |
+| Section | 237 |
+| ErrorState | 235 |
 | LogoProgress | 218 |
+| Skeleton | 218 |
 | BrandWordmark | 217 |
-| Skeleton | 217 |
 | Orbit | 214 |
 | StatusChip | 214 |
 | BrandedPageTitle | 213 |
-| Checkbox | 202 |
-| Pagination | 173 |
+| Checkbox | 203 |
+| Pagination | 174 |
 | TextField | 173 |
-| DataTable | 170 |
-| SortHeader | 170 |
+| DataTable | 171 |
+| SortHeader | 171 |
 | EmptyState | 169 |
 | Card | 168 |
 | PageHeader | 168 |
 | Dialog | 167 |
 | Select | 162 |
 | SelectOption | 162 |
-| CopyButton | 157 |
+| CopyButton | 158 |
 | IndexScan | 147 |
 | Menu | 138 |
 | MenuItem | 138 |
-| CodeBlock | 117 |
+| CodeBlock | 118 |
 | RadioCards | 113 |
 | BrandMark | 107 |
 | NumberField | 107 |
@@ -784,7 +785,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PgvectorSetupGuide | 37 |
 | ConnectorChecks | 35 |
 | Truncated | 35 |
-| UsageStatisticsExplanation | 32 |
+| UsageStatisticsExplanation | 33 |
 | RunStatusChip | 31 |
 | Tooltip | 30 |
 | InfoHint | 29 |
@@ -1187,6 +1188,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `usage-statistics/feature-usage` | all | outdated | changed: code, style, text, capture |
 | `usage-statistics/last-sent` | all | missing | not generated yet |
 | `usage-statistics/page` | all | outdated | changed: code, style, text, capture |
+| `usage-statistics/plugin-meters` | all | missing | not generated yet |
 | `usage-statistics/settings` | all | outdated | changed: code, style, text, capture |
 | `usage-statistics/status` | all | outdated | changed: code, style, text, capture |
 | `users/accounts` | all | outdated | changed: code |

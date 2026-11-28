@@ -4916,6 +4916,12 @@
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Vorschau des nächsten Berichts</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Nächster Bericht (Vorschau)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Das ist das echte JSON, das der nächste Versand überträgt. Die laufende Stunde kommt hinzu, sobald sie vorbei ist.</value></data>
+  <data name="UsageStatsPluginMetersTitle" xml:space="preserve"><value>Plugin-Zähler in diesem Bericht</value></data>
+  <data name="UsageStatsPluginMetersHint" xml:space="preserve"><value>Zählungen, die Plugins mit ihren Nutzungszählern erfasst haben. Die Plugins von ContextIndex selbst erscheinen mit Namen; andere Plugins zählen nur in die Summen plugin.third-party.*, nie mit Namen.</value></data>
+  <data name="UsageStatsPluginMetersNone" xml:space="preserve"><value>Noch kein Plugin hat für diesen Bericht einen Zähler erfasst.</value></data>
+  <data name="UsageStatsPluginMetersOff" xml:space="preserve"><value>Plugin-Zähler gehören zur Funktionsnutzung, die dieser Bericht nicht einbezieht.</value></data>
+  <data name="UsageStatsPluginMeter" xml:space="preserve"><value>Zähler</value></data>
+  <data name="UsageStatsPluginMeterCount" xml:space="preserve"><value>Anzahl</value></data>
   <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Zurück zur Einrichtung</value></data>
   <data name="UsageStatsEnable" xml:space="preserve"><value>Anonyme Nutzungsstatistik erfassen und senden</value></data>
   <data name="UsageStatsEnableHint" xml:space="preserve"><value>Aus beendet Erfassung und Versand sofort. Bereits gespeicherte Statistik bleibt, bis du sie löschst.</value></data>

@@ -252,6 +252,9 @@ public static class DependencyInjection
         // (CLI commands store theirs when they end); kept apart from the OpenTelemetry metrics.
         services.AddSingleton<ContextIndex.Core.Usage.FeatureUsageCounters>();
         services.AddSingleton<UsageStatistics.FeatureUsageStore>();
+        // The plugin usage channel (plugin API 1.6): plugins' own meters become feature usage counts (declared names only).
+        services.AddSingleton(sp => new Plugins.PluginUsageChannel(sp.GetRequiredService<ContextIndex.Core.Usage.FeatureUsageCounters>(),
+            sp.GetService<TimeProvider>(), sp.GetService<Microsoft.Extensions.Logging.ILogger<Plugins.PluginUsageChannel>>()));
         if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio) services.AddHostedService<UsageStatistics.FeatureUsageFlushService>();
         services.AddSingleton<ContextIndex.Core.Events.IDomainEventHandler<ContextIndex.Core.Events.IndexRunCompleted>, UsageStatistics.FeatureUsageIndexRunCounter>();
         // Which release notes each user has seen (the in-app "What's new"; no network).
