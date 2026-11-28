@@ -70,6 +70,13 @@ mark { background: var(--ci-mark-bg); color: var(--ci-mark-text); border-radius:
 /* Motion: the meter stripes and small hover transitions; the loading animations (one meaning each) are in css/motion.css. */
 @keyframes ci-stripe { from { background-position: 0 0; } to { background-position: 28px 0; } }
 @keyframes ci-indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+/* A row opened by a deep link (ci.reveal: an installed plugin's row, an extension point): briefly highlighted. */
+.ci-reveal-flash { border-radius: var(--ci-radius-md, 8px); animation: ci-reveal-flash 2.4s var(--ci-ease) 1; outline: none; }
+@keyframes ci-reveal-flash {
+    0%, 60% { box-shadow: 0 0 0 3px var(--ci-accent-ring, var(--ci-accent)); background-color: var(--ci-accent-soft); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .ci-reveal-flash { animation: none; box-shadow: 0 0 0 3px var(--ci-accent); } }
 /* A field opened from the global search (ci.palette.focusWhenReady): briefly outlined so the eye finds it. */
 .ci-field-flash { border-radius: var(--ci-radius-sm); animation: ci-field-flash 1.8s var(--ci-ease) 1; }
 @keyframes ci-field-flash {

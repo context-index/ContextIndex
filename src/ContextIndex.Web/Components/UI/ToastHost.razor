@@ -3,7 +3,7 @@
 @inject ToastService Toasts
 @inject IStringLocalizer<SharedResource> L
 @* Live regions for notifications: polite (info/success/warning) and assertive (errors). Errors stay until dismissed. *@
-<div class="ci-toast-region" aria-label="@L["Notifications"]">
+<div class="ci-toast-region" aria-label="@L["Notifications"]" data-ui-id="layout.toasts">
     @ChildContent
     <div role="status" aria-live="polite" aria-atomic="false" class="ci-toast-stack">
         @foreach (var toast in items.Where(t => t.Level != ToastLevel.Error))
@@ -65,7 +65,13 @@
     {
         <div class="ci-toast ci-toast-@toast.Level.ToString().ToLowerInvariant()" data-level="@toast.Level.ToString().ToLowerInvariant()" @key="toast.Id">
             <Icon Path="@IconOf(toast.Level)" Size="16" StrokeWidth="2" Class="ci-toast-icon" />
-            <span class="ci-toast-text">@toast.Message</span>
+            <span class="ci-toast-text">
+                @toast.Message
+                @if (toast.LinkHref is { } href && toast.LinkText is { Length: > 0 } text)
+                {
+                    <a class="ci-toast-link" href="@href" data-testid="toast-link" data-ui-id="layout.toasts.link" @onclick="() => Toasts.Dismiss(toast.Id)">@text</a>
+                }
+            </span>
             <button type="button" class="ci-toast-close" aria-label="@L["Dismiss"]" @onclick="() => Toasts.Dismiss(toast.Id)">
                 <Icon Path="@Icons.Close" Size="14" StrokeWidth="2" />
             </button>

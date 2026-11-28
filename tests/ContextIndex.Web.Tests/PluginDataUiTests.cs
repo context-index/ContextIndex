@@ -110,6 +110,36 @@ public sealed class PluginDataUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task After_an_approval_the_section_shows_the_plugins_data_without_a_page_reload_and_stops_listening_when_it_is_disposed()
+    {
+        var cut = context.Render<PluginDataSection>();
+        cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-testid=plugin-data-empty]")));
+
+        // The plugin is approved (on this page, in another browser or through the API) and writes its data: the runtime tells the open
+        // sections, which reload - no reload of the page.
+        await SeedAsync();
+        runtime.NotifyStateChanged(PluginChangeReasons.Approved, Memory);
+        WaitForRows(cut, 2);
+        Assert.Empty(All(cut, "[data-testid=plugin-data-empty]"));
+        Assert.Equal(1, cut.Instance.LiveReloads);
+
+        // Several changes in a row (the approval activates the plugin and publishes its contributions) reload once.
+        runtime.NotifyStateChanged(PluginChangeReasons.Approved, Memory);
+        runtime.NotifyStateChanged(PluginChangeReasons.Extensions);
+        runtime.NotifyStateChanged(PluginChangeReasons.Selection);
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.Instance.LiveReloads));
+        await Task.Delay(PluginLiveComponent.Debounce * 3, Ct);
+        Assert.Equal(2, cut.Instance.LiveReloads);
+
+        // Disposed (the page was left): the subscription ends.
+        var section = cut.Instance;
+        await context.DisposeComponentsAsync().WaitAsync(TestHost.Wait, Ct);
+        runtime.NotifyStateChanged(PluginChangeReasons.Revoked, Memory);
+        await Task.Delay(PluginLiveComponent.Debounce * 3, Ct);
+        Assert.Equal(2, section.LiveReloads);
+    }
+
+    [Fact]
     public void Without_plugin_data_the_section_says_so()
     {
         var cut = context.Render<PluginDataSection>();

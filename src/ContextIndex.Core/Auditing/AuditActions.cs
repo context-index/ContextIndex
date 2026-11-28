@@ -320,6 +320,7 @@ public static partial class AuditActions
         new("plugin.catalog.settings-configured", "The plugin catalog setting was taken from the configuration (ContextIndex:Plugins:Catalog, or the official container's address rule) and written into the database (old → new); actor configuration."),
         new("plugin.catalog.refreshed", "The signed plugin catalog was fetched and verified (entries, publisher), or the fetch or the verification failed."),
         new("plugin.catalog.installed", "A plugin was downloaded from the verified catalog, checked against its SHA-256 and installed (it still needs an approval), or the download, the check or the install failed."),
+        new("plugin.catalog.stale-retry", "A catalog download did not match the stored catalog: the catalog was loaded again and the install retried with its entry (success), or it still did not match (failed; nothing was installed)."),
         // ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled)
         new("cloud.link-started", "Linking the installation to a ContextIndex Cloud account was started (device flow: the user code and the approval address, never the device code), or the cloud refused it."),
         new("cloud.linked", "The installation was linked to a ContextIndex Cloud account (old → new account, scopes; the instance token is stored encrypted and never recorded)."),

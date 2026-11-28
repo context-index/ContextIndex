@@ -195,6 +195,20 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
         }
     }
 
+    private bool inlineValidation;
+
+    /// <summary>
+    /// Like <see cref="TryAsync"/>, for a dialog that shows the validation messages itself (<see cref="ErrorFor"/> next to its controls): a
+    /// validation error is shown there only - no toast, so a message that names no form field is neither prefixed with "Please correct the
+    /// highlighted fields" nor shown twice. Other errors are reported as toasts as usual.
+    /// </summary>
+    protected async Task<bool> TryInlineAsync(Func<Task> action, string? successMessage = null)
+    {
+        inlineValidation = true;
+        try { return await TryAsync(action, successMessage); }
+        finally { inlineValidation = false; }
+    }
+
     /// <summary>
     /// Executes <paramref name="action"/> and reports failures as toasts. Validation errors are also stored per field
     /// in <see cref="FieldErrors"/>. Returns true on success.
@@ -220,7 +234,7 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
             foreach (var (key, messages) in ex.Errors) FieldErrors[key] = messages.Select(m => L.Localize(m)).ToArray();
             ValidationAttempt++;
             CountError("validation");
-            Toast.Error(L["ValidationFailedMessage"] + " " + string.Join(" ", FieldErrors.Values.SelectMany(v => v).Distinct()));
+            if (!inlineValidation) Toast.Error(L["ValidationFailedMessage"] + " " + string.Join(" ", FieldErrors.Values.SelectMany(v => v).Distinct()));
         }
         catch (OperationCanceledException) when (disposed || Aborted.IsCancellationRequested)
         {

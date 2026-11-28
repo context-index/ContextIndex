@@ -93,6 +93,7 @@ public sealed partial class PluginAdministrationService
     public async Task<PluginPermissionsResult> DecidePermissionsAsync(AccessScope scope, string pluginId, DecidePluginPermissionsRequest request, CancellationToken cancellationToken)
     {
         EnsureAdministrator(scope);
+        using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Permissions, pluginId);
         if (request.Decisions is not { Count: > 0 } decisions) throw ValidationException.For("decisions", "Give at least one decision (permission id and granted).");
         await runtime.OperationGate.WaitAsync(cancellationToken);
         try

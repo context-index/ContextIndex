@@ -15,13 +15,18 @@ public sealed class DocsUiContributions(UiContributionService inner) : IUiContri
     /// <summary>Set around the capture of the dialog for an installed plugin only.</summary>
     public static volatile bool DarkModeInstalledNotSelected;
 
+    /// <summary>Set around the capture of the dialog for an installed plugin that is not approved yet (<c>interface/dark-mode-dialog-not-approved</c>).</summary>
+    public static volatile bool DarkModeInstalledNotApproved;
+
     public static void Register(IServiceCollection services) =>
         services.AddSingleton<IUiContributions>(sp => new DocsUiContributions(sp.GetRequiredService<UiContributionService>()));
 
     public Task<UiThemePluginState> ThemePluginStateAsync(string pluginId, CancellationToken cancellationToken) =>
         DarkModeInstalledNotSelected && pluginId == DocsDarkModePlugin.PluginId
             ? Task.FromResult(new UiThemePluginState(true, UiThemeWithheld.NotSelected, null))
-            : inner.ThemePluginStateAsync(pluginId, cancellationToken);
+            : DarkModeInstalledNotApproved && pluginId == DocsDarkModePlugin.PluginId
+                ? Task.FromResult(UiThemePluginState.InstalledNotActive)
+                : inner.ThemePluginStateAsync(pluginId, cancellationToken);
 
     public event Action? Changed
     {

@@ -81,7 +81,13 @@ public sealed record PluginInfo(
     string? Publisher = null,
     string? PermissionSummary = null,
     IReadOnlyList<PluginPermissionInfo>? Permissions = null,
-    PluginCompatibilityInfo? Compatibility = null);
+    PluginCompatibilityInfo? Compatibility = null,
+    PluginPricing? Pricing = null,
+    IReadOnlyList<string>? Capabilities = null)
+{
+    /// <summary>The manifest declares the plugin free (<c>pricing.model</c> <c>free</c>): it needs no licence.</summary>
+    public bool Free => Pricing?.Model == PluginPricingModels.Free;
+}
 
 public sealed record PluginOverview(
     bool LoadingEnabled,
@@ -152,6 +158,7 @@ public sealed partial class PluginAdministrationService(
     {
         EnsureAdministrator(scope);
         Validate(request);
+        using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Approved, request.ConfirmPluginId);
         if (!runtime.Options.Enabled)
             throw new InvalidOperationException("Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.");
         await runtime.OperationGate.WaitAsync(cancellationToken);
@@ -301,6 +308,7 @@ public sealed partial class PluginAdministrationService(
         EnsureAdministrator(scope);
         if (!Sha256Pattern().IsMatch(sha256 ?? "")) throw ValidationException.For("sha256", "A SHA-256 hash has 64 hexadecimal characters.");
         var hash = sha256!.ToLowerInvariant();
+        using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Revoked);
         await runtime.OperationGate.WaitAsync(cancellationToken);
         try
         {
@@ -361,6 +369,7 @@ public sealed partial class PluginAdministrationService(
     public async Task<PluginOverview> RescanAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         EnsureAdministrator(scope);
+        using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Rescanned);
         await runtime.OperationGate.WaitAsync(cancellationToken);
         try
         {
@@ -561,7 +570,9 @@ public sealed partial class PluginAdministrationService(
             CanRevoke: approvals.Any(x => x.IsActive && x.Sha256 == package.Sha256),
             ActiveVersion: RunningOtherVersion(package)?.Version ?? (state is { State: PluginRuntimeState.Active } ? state.Version : null),
             Publisher: package.Manifest?.Publisher?.Name,
-            PermissionSummary: ManifestOf(package) is null ? null : runtime.EvaluatePermissions(package).Summary);
+            PermissionSummary: ManifestOf(package) is null ? null : runtime.EvaluatePermissions(package).Summary,
+            Pricing: package.Manifest?.Pricing,
+            Capabilities: package.Manifest?.Capabilities);
     }
 
     /// <summary>The permission details of the packages (declarations, decisions, whether credentials are set; never their values).</summary>
