@@ -469,7 +469,11 @@ public sealed class PluginPackageTests : IAsyncLifetime
         await RejectedAsync(large, HttpStatusCode.RequestEntityTooLarge);
         // Nothing reached the plugins directory.
         Assert.DoesNotContain(Directory.EnumerateDirectories(factory.Plugins), d => !Path.GetFileName(d).StartsWith('.'));
-        var leftovers = Directory.EnumerateFileSystemEntries(Path.Combine(factory.Plugins, PluginPackageInstaller.StagingFolder)).ToList();
+        // The staging files are removed; a scanner that still holds a freshly extracted file delays that (retried in the background).
+        var staging = Path.Combine(factory.Plugins, PluginPackageInstaller.StagingFolder);
+        var deadline = DateTime.UtcNow + PluginPackageInstaller.BackgroundRetryWindow;
+        while (Directory.EnumerateFileSystemEntries(staging).Any() && DateTime.UtcNow < deadline) await Task.Delay(200, Ct);
+        var leftovers = Directory.EnumerateFileSystemEntries(staging).ToList();
         Assert.True(leftovers.Count == 0, "Staging leftovers: " + string.Join(", ", leftovers.Select(Path.GetFileName)));
         Assert.True((await factory.AuditAsync("plugin.package.rejected")).Count >= 8);
     }
