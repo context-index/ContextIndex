@@ -467,7 +467,7 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
         // The resource limits: the effective limit per feature and every device of the list with its limit and use (any hardware).
         var limits = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/monitoring/resources/limits", TestContext.Current.CancellationToken);
         Assert.InRange(limits.GetProperty("gpuLimitPercent").GetInt32(), 10, 100);
-        Assert.Equal(["indexing", "embedding", "chat"], limits.GetProperty("features").EnumerateArray().Select(f => f.GetProperty("feature").GetString()));
+        Assert.Equal(["indexing", "embedding", "chat", "reranking"], limits.GetProperty("features").EnumerateArray().Select(f => f.GetProperty("feature").GetString()));
         Assert.Equal(gpus.GetProperty("devices").GetArrayLength(), limits.GetProperty("devices").EnumerateArray()
             .Count(d => gpus.GetProperty("devices").EnumerateArray().Any(g => g.GetProperty("id").GetString() == d.GetProperty("id").GetString())));
         Assert.Equal(JsonValueKind.Array, limits.GetProperty("warnings").ValueKind);

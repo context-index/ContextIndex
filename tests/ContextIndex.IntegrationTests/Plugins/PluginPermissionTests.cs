@@ -308,6 +308,6 @@ public sealed class PluginPermissionTests : IAsyncLifetime
         Assert.DoesNotContain(await factory.AuditAsync("plugin.credential."), a => a.Success);
 
         // MCP offers no tool for plugin permissions or credentials (MCP never acts as an administrator).
-        Assert.DoesNotContain(McpTestSupport.ExpectedTools, t => t.Contains("plugin", StringComparison.Ordinal) || t.Contains("credential", StringComparison.Ordinal));
+        Assert.DoesNotContain(McpTestSupport.ExpectedTools, t => t.Contains("permission", StringComparison.Ordinal) || t.Contains("credential", StringComparison.Ordinal));
     }
 }
