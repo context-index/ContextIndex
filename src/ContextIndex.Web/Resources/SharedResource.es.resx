@@ -7457,4 +7457,44 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Tienda de plugins</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Lo establece la configuración (ContextIndex:Plugins:Catalog): solo lectura aquí. Cámbielo allí y reinicie ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex se ejecuta en el contenedor oficial: la dirección del catálogo solo procede de la configuración (ContextIndex:Plugins:Catalog:Url) y no se puede cambiar aquí. Puede seguir activando o desactivando el catálogo.</value></data>
+  <data name="PluginLicenseFree" xml:space="preserve"><value>Gratuito: no necesita licencia</value></data>
+  <data name="PluginLicenseFreeMayBecomePaid" xml:space="preserve"><value>Gratuito por ahora; puede pasar a ser de pago más adelante.</value></data>
+  <data name="PluginLicenseAdd" xml:space="preserve"><value>Añadir una licencia</value></data>
+  <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Buscar plugins instalados</value></data>
+  <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Nombre, id o editor</value></data>
+  <data name="PluginInstalledFilterStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="PluginInstalledFilterLicense" xml:space="preserve"><value>Licencia</value></data>
+  <data name="PluginInstalledFilterPublisher" xml:space="preserve"><value>Editor</value></data>
+  <data name="PluginInstalledFilterCapability" xml:space="preserve"><value>Capacidad</value></data>
+  <data name="PluginInstalledFilterAll" xml:space="preserve"><value>Todos</value></data>
+  <data name="PluginInstalledStatus_active" xml:space="preserve"><value>Activos</value></data>
+  <data name="PluginInstalledStatus_pending" xml:space="preserve"><value>Pendientes de aprobación</value></data>
+  <data name="PluginInstalledStatus_restart" xml:space="preserve"><value>Requieren reinicio o nuevo análisis</value></data>
+  <data name="PluginInstalledStatus_disabled" xml:space="preserve"><value>Desactivados</value></data>
+  <data name="PluginInstalledStatus_failed" xml:space="preserve"><value>Con errores</value></data>
+  <data name="PluginLicenseShort_free" xml:space="preserve"><value>Gratuito</value></data>
+  <data name="PluginLicenseShort_licensed" xml:space="preserve"><value>Con licencia</value></data>
+  <data name="PluginLicenseShort_trial" xml:space="preserve"><value>Prueba</value></data>
+  <data name="PluginLicenseShort_needed" xml:space="preserve"><value>Necesita licencia</value></data>
+  <data name="PluginLicenseShortTrialDays" xml:space="preserve"><value>Prueba · quedan {0} días</value></data>
+  <data name="PluginLicenseShortTrialOneDay" xml:space="preserve"><value>Prueba · queda 1 día</value></data>
+  <data name="PluginInstalledUpdate" xml:space="preserve"><value>Actualización disponible: {0}</value></data>
+  <data name="PluginInstalledActionsNamed" xml:space="preserve"><value>Acciones de {0}</value></data>
+  <data name="PluginInstalledShowDetails" xml:space="preserve"><value>Mostrar detalles</value></data>
+  <data name="PluginInstalledHideDetails" xml:space="preserve"><value>Ocultar detalles</value></data>
+  <data name="PluginInstalledShowing" xml:space="preserve"><value>Se muestran {0} de {1, plural, one {# plugin} other {# plugins}}</value></data>
+  <data name="PluginInstalledNoMatch" xml:space="preserve"><value>Ningún plugin instalado coincide con la búsqueda y los filtros.</value></data>
+  <data name="PluginDependenciesAllApproved" xml:space="preserve"><value>{0, plural, one {# archivo de dependencia} other {# archivos de dependencia}}: todos aprobados</value></data>
+  <data name="PluginDependenciesAllApprovedOne" xml:space="preserve"><value>1 archivo de dependencia: aprobado</value></data>
+  <data name="PluginDependenciesSomeNotApproved" xml:space="preserve"><value>{0, plural, one {# archivo de dependencia} other {# archivos de dependencia}}: {1} sin aprobar</value></data>
+  <data name="PluginInstalledApproveHint" xml:space="preserve"><value>{0} está instalado. Apruébelo en Ensamblados de plugins para usarlo.</value></data>
+  <data name="PluginApproveOpenRow" xml:space="preserve"><value>Mostrar en Ensamblados de plugins</value></data>
+  <data name="PluginApprovePendingMany" xml:space="preserve"><value>{0, plural, one {# plugin instalado espera} other {# plugins instalados esperan}} su aprobación en Ensamblados de plugins.</value></data>
+  <data name="PluginCatalogInstallRefreshed" xml:space="preserve"><value>El catálogo se ha vuelto a cargar. Instale el plugin de nuevo.</value></data>
+  <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Instalado, pero aún no activo: apruebe primero el plugin.</value></data>
+  <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Aprobado: activo tras reiniciar ContextIndex.</value></data>
+  <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Instalado, pero el plugin no se pudo cargar: su fila en Ensamblados de plugins indica el motivo.</value></data>
+  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>El modo oscuro está instalado, pero aún no está aprobado. Apruébelo en Ensamblados de plugins para usarlo.</value></data>
+  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Aprobarlo primero</value></data>
+  <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>El paquete descargado no coincide con el catálogo firmado (SHA-256), incluso después de volver a cargar el catálogo; no se ha instalado nada. Actualice el catálogo e inténtelo de nuevo; si sigue fallando, el paquete del servidor del catálogo se modificó después de firmar el catálogo.</value></data>
 </root>

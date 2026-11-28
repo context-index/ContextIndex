@@ -237,6 +237,25 @@ public sealed class UiComponentTests : IAsyncDisposable
     }
 
     [Fact]
+    public void A_toast_can_link_to_where_the_user_goes_next_on_this_site_only()
+    {
+        var toasts = context.Services.GetRequiredService<ToastService>();
+        var cut = context.Render<ToastHost>();
+
+        toasts.Add("Dark Mode is installed. Approve it under Plugin assemblies to use it.", ToastLevel.Success, "Show in Plugin assemblies",
+            "/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode");
+        toasts.Add("Elsewhere.", ToastLevel.Info, "Phish", "https://example.org/");
+        toasts.Add("Protocol-relative.", ToastLevel.Info, "Phish", "//example.org/");
+        cut.WaitForAssertion(() => Assert.Equal(3, All(cut, ".ci-toast").Count));
+        var link = One(cut, "[data-testid=toast-link]");
+        Assert.Single(All(cut, "[data-testid=toast-link]"));
+        Assert.Equal("Show in Plugin assemblies", link.TextContent.Trim());
+        Assert.Equal("/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode", link.GetAttribute("href"));
+        Assert.Equal("layout.toasts.link", link.GetAttribute("data-ui-id"));
+        Assert.NotNull(One(cut, "[data-ui-id='layout.toasts']"));
+    }
+
+    [Fact]
     public void Theme_switch_without_plugins_lists_the_light_theme_and_keeps_it()
     {
         context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));

@@ -1,7 +1,9 @@
 namespace ContextIndex.Web.Components.UI;
 
 /// <summary>A notification shown by <see cref="ToastHost"/>.</summary>
-public sealed record Toast(long Id, string Message, ToastLevel Level);
+/// <param name="LinkText">An optional link after the message (where to go next, e.g. the plugin's row to approve it).</param>
+/// <param name="LinkHref">The link's address (same-site paths only).</param>
+public sealed record Toast(long Id, string Message, ToastLevel Level, string? LinkText = null, string? LinkHref = null);
 
 /// <summary>
 /// Notifications (per circuit). Messages are announced in a polite live region; errors in
@@ -23,12 +25,16 @@ public sealed class ToastService
         }
     }
 
-    public void Add(string message, ToastLevel level = ToastLevel.Info)
+    public void Add(string message, ToastLevel level = ToastLevel.Info) => Add(message, level, null, null);
+
+    /// <summary>A notification with a link to where the user goes next (a same-site path; other addresses are dropped).</summary>
+    public void Add(string message, ToastLevel level, string? linkText, string? linkHref)
     {
         if (string.IsNullOrWhiteSpace(message)) return;
+        if (linkHref is not null && !(linkHref.StartsWith('/') && !linkHref.StartsWith("//", StringComparison.Ordinal))) linkHref = null;
         lock (gate)
         {
-            items.Add(new Toast(++next, message, level));
+            items.Add(new Toast(++next, message, level, linkHref is null ? null : linkText, linkHref));
             if (items.Count > 5) items.RemoveAt(0);
         }
         Changed?.Invoke();

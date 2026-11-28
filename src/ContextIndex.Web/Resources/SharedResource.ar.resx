@@ -7457,4 +7457,44 @@
   <data name="NavPluginStore" xml:space="preserve"><value>متجر المكوّنات الإضافية</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>تحدّد الإعدادات دليلَ المكوّنات الإضافية (ContextIndex:Plugins:Catalog)، لذا فهو للقراءة فقط هنا. غيّره هناك ثم أعد تشغيل ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>يعمل ContextIndex في الحاوية الرسمية: يأتي عنوان دليل المكوّنات الإضافية من الإعدادات وحدها (ContextIndex:Plugins:Catalog:Url) ولا يمكن تغييره هنا. ويظل بإمكانك تفعيل الدليل أو تعطيله.</value></data>
+  <data name="PluginLicenseFree" xml:space="preserve"><value>مجاني — لا حاجة إلى ترخيص</value></data>
+  <data name="PluginLicenseFreeMayBecomePaid" xml:space="preserve"><value>مجاني الآن، وقد يصبح مدفوعًا لاحقًا.</value></data>
+  <data name="PluginLicenseAdd" xml:space="preserve"><value>إضافة ترخيص</value></data>
+  <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>البحث في المكوّنات الإضافية المثبّتة</value></data>
+  <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>الاسم أو المعرّف أو الناشر</value></data>
+  <data name="PluginInstalledFilterStatus" xml:space="preserve"><value>الحالة</value></data>
+  <data name="PluginInstalledFilterLicense" xml:space="preserve"><value>الترخيص</value></data>
+  <data name="PluginInstalledFilterPublisher" xml:space="preserve"><value>الناشر</value></data>
+  <data name="PluginInstalledFilterCapability" xml:space="preserve"><value>الإمكانية</value></data>
+  <data name="PluginInstalledFilterAll" xml:space="preserve"><value>الكل</value></data>
+  <data name="PluginInstalledStatus_active" xml:space="preserve"><value>نشط</value></data>
+  <data name="PluginInstalledStatus_pending" xml:space="preserve"><value>بانتظار الاعتماد</value></data>
+  <data name="PluginInstalledStatus_restart" xml:space="preserve"><value>يلزم إعادة التشغيل أو إعادة الفحص</value></data>
+  <data name="PluginInstalledStatus_disabled" xml:space="preserve"><value>معطّل</value></data>
+  <data name="PluginInstalledStatus_failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="PluginLicenseShort_free" xml:space="preserve"><value>مجاني</value></data>
+  <data name="PluginLicenseShort_licensed" xml:space="preserve"><value>مرخّص</value></data>
+  <data name="PluginLicenseShort_trial" xml:space="preserve"><value>فترة تجريبية</value></data>
+  <data name="PluginLicenseShort_needed" xml:space="preserve"><value>يلزم ترخيص</value></data>
+  <data name="PluginLicenseShortTrialDays" xml:space="preserve"><value>فترة تجريبية · الأيام المتبقية {0}</value></data>
+  <data name="PluginLicenseShortTrialOneDay" xml:space="preserve"><value>فترة تجريبية · بقي يوم واحد</value></data>
+  <data name="PluginInstalledUpdate" xml:space="preserve"><value>يتوفر تحديث: {0}</value></data>
+  <data name="PluginInstalledActionsNamed" xml:space="preserve"><value>إجراءات {0}</value></data>
+  <data name="PluginInstalledShowDetails" xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="PluginInstalledHideDetails" xml:space="preserve"><value>إخفاء التفاصيل</value></data>
+  <data name="PluginInstalledShowing" xml:space="preserve"><value>يُعرض {0} من أصل {1, plural, zero {# مكوّن إضافي} one {مكوّن إضافي واحد} two {مكوّنين إضافيين} few {# مكوّنات إضافية} many {# مكوّنًا إضافيًا} other {# مكوّن إضافي}}</value></data>
+  <data name="PluginInstalledNoMatch" xml:space="preserve"><value>لا يطابق أي مكوّن إضافي مثبّت البحث وعوامل التصفية.</value></data>
+  <data name="PluginDependenciesAllApproved" xml:space="preserve"><value>{0, plural, zero {لا توجد ملفات تبعيات} one {ملف تبعيات واحد} two {ملفا تبعيات} few {# ملفات تبعيات} many {# ملف تبعيات} other {# ملف تبعيات}} — جميعها معتمدة</value></data>
+  <data name="PluginDependenciesAllApprovedOne" xml:space="preserve"><value>ملف تبعيات واحد — معتمد</value></data>
+  <data name="PluginDependenciesSomeNotApproved" xml:space="preserve"><value>{0, plural, zero {لا توجد ملفات تبعيات} one {ملف تبعيات واحد} two {ملفا تبعيات} few {# ملفات تبعيات} many {# ملف تبعيات} other {# ملف تبعيات}} — غير المعتمد منها: {1}</value></data>
+  <data name="PluginInstalledApproveHint" xml:space="preserve"><value>تم تثبيت {0}. اعتمده ضمن تجميعات المكوّنات الإضافية لتتمكن من استخدامه.</value></data>
+  <data name="PluginApproveOpenRow" xml:space="preserve"><value>العرض في تجميعات المكوّنات الإضافية</value></data>
+  <data name="PluginApprovePendingMany" xml:space="preserve"><value>{0, plural, zero {لا توجد مكوّنات إضافية مثبّتة} one {مكوّن إضافي مثبّت واحد} two {مكوّنان إضافيان مثبّتان} few {# مكوّنات إضافية مثبّتة} many {# مكوّنًا إضافيًا مثبّتًا} other {# مكوّن إضافي مثبّت}} بانتظار الاعتماد ضمن تجميعات المكوّنات الإضافية.</value></data>
+  <data name="PluginCatalogInstallRefreshed" xml:space="preserve"><value>أُعيد تحميل الدليل. ثبّت المكوّن الإضافي مرة أخرى.</value></data>
+  <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>مثبّت، لكنه غير نشط بعد: اعتمد المكوّن الإضافي أولًا.</value></data>
+  <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>معتمد: يصبح نشطًا بعد إعادة تشغيل ContextIndex.</value></data>
+  <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>مثبّت، لكن تعذّر تحميل المكوّن الإضافي: يوضح صفه ضمن تجميعات المكوّنات الإضافية السبب.</value></data>
+  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>الوضع الداكن مثبّت، لكنه لم يُعتمد بعد. اعتمده ضمن تجميعات المكوّنات الإضافية لتتمكن من استخدامه.</value></data>
+  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>اعتمده أولًا</value></data>
+  <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>لا تطابق الحزمة المنزَّلة الدليل الموقَّع (SHA-256)، حتى بعد إعادة تحميل الدليل؛ لم يُثبَّت أي شيء. حدّث الدليل وحاول مرة أخرى؛ وإذا استمر الفشل، فقد تغيّرت الحزمة على خادم الدليل بعد توقيع الدليل.</value></data>
 </root>

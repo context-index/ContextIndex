@@ -86,6 +86,14 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
 {
     private ILocator Card => Page.Locator($"[data-testid=plugin-card][data-plugin-path='{PluginFiles.RelativePath}']");
     private ILocator Registry => Page.Locator("[data-testid=analyzer-registry] tbody tr");
+
+    /// <summary>Opens the row's details (Plugin assemblies lists compact rows; the hashes, files and approval are in the details).</summary>
+    private async Task ExpandAsync()
+    {
+        var toggle = Card.GetByTestId("plugin-expand");
+        if (await toggle.GetAttributeAsync("aria-expanded") != "true") await toggle.ClickAsync();
+        await Expect(Card.GetByTestId("plugin-details")).ToBeVisibleAsync();
+    }
     private ILocator EntityRows => Page.GetByTestId("entity-table").Locator("tbody tr");
 
     [Fact]
@@ -97,7 +105,10 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(Page.GetByText("Enabled for approved assemblies")).ToBeVisibleAsync();
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Not approved");
         await Expect(Card).ToContainTextAsync("Protocol Buffers (sample plugin)");
-        await Expect(Card.Locator("[data-testid=plugin-sha256]")).ToHaveTextAsync(hash);
+        await ExpandAsync();
+        // The hash is shortened in the row's details; the full value is its data-value, its tooltip and what the copy button copies.
+        await Expect(Card.Locator("[data-testid=plugin-sha256]")).ToHaveAttributeAsync("data-value", hash);
+        await Expect(Card.Locator("[data-testid=plugin-sha256]")).ToHaveTextAsync(hash[..8] + "…" + hash[^8..]);
         // Installing packages is not offered yet (ContextIndex:Plugins:PackageInstallAvailable off): the section says so, the present plugin works.
         var install = Page.Locator("[data-testid=plugin-install]");
         await Expect(install.Locator("[data-testid=plugin-install-unavailable]")).ToContainTextAsync("Plugins are not available yet");
@@ -134,6 +145,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
 
         // Active immediately: no restart, the analyzer is in the registry.
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Active");
+        await ExpandAsync();
         await Expect(Card.Locator("[data-testid=plugin-contributions]")).ToContainTextAsync("content-analyzer:proto");
         await Expect(Card).ToContainTextAsync("Approved by Administrator");
         await Expect(Card).ToContainTextAsync("Reviewed in E2E");
@@ -153,9 +165,10 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await SearchEntitiesAsync("OrderRequest");
         await Expect(EntityRows.Filter(new() { HasText = "OrderRequest" }).First).ToBeVisibleAsync();
 
-        // Revoke: deactivated immediately, the next run removes the plugin's entities.
+        // Revoke (in the row's menu): deactivated immediately, the next run removes the plugin's entities.
         await GotoAsync("/admin/plugins");
-        await Card.GetByRole(AriaRole.Button, new() { Name = "Revoke plugin sample-proto" }).ClickAsync();
+        await Card.GetByTestId("plugin-actions").ClickAsync();
+        await Card.GetByTestId("plugin-revoke").ClickAsync();
         await ConfirmDialogAsync("Revoke");
         await ExpectSnackbarAsync("The plugin was deactivated");
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Not approved");
@@ -168,6 +181,63 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await SearchEntitiesAsync("OrderService");
         await Expect(EntityRows.Filter(new() { HasText = "OrderService" })).ToHaveCountAsync(0);
         await AssertHealthyAsync();
+    }
+
+    /// <summary>
+    /// Plugin assemblies at desktop and phone width, left to right and right to left: the row and its opened details stay inside the page
+    /// (no sideways scrolling), the name, the chips and the actions stay inside the row, and the hashes are shortened. Screenshots of both
+    /// themes with CONTEXTINDEX_E2E_SCREENSHOTS.
+    /// </summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ar")]
+    public async Task Plugin_assemblies_fit_the_page_at_desktop_and_phone_width_in_both_directions(string culture)
+    {
+        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
+        await Expect(Card).ToBeVisibleAsync();
+        if (culture == "ar") await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await ExpandAsync();
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        foreach (var width in new[] { 1280, 390 })
+        {
+            await Page.SetViewportSizeAsync(width, 1400);
+            await Card.ScrollIntoViewIfNeededAsync();
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+                foreach (var theme in new[] { "light", "dark" })
+                {
+                    await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                    await Page.WaitForTimeoutAsync(400);
+                    await Page.Locator("[data-testid=plugin-list]").ScreenshotAsync(new() { Path = Path.Combine(directory, $"plugin-assemblies-{culture}-{width}-{theme}.png") });
+                }
+            }
+            var layout = await Page.EvaluateAsync<AssembliesLayout>("""
+                () => {
+                  const row = document.querySelector('[data-testid=plugin-card]').getBoundingClientRect();
+                  const inside = s => [...document.querySelectorAll('[data-testid=plugin-card] ' + s)].every(e => {
+                    const r = e.getBoundingClientRect();
+                    return r.width === 0 || (r.left >= row.left - 1 && r.right <= row.right + 1);
+                  });
+                  return {
+                    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                    inside: inside('[data-testid=plugin-expand]') && inside('[data-testid=plugin-status]') && inside('[data-testid=plugin-actions]')
+                      && inside('[data-testid=plugin-sha256]') && inside('[data-testid=plugin-license-short]'),
+                  };
+                }
+                """);
+            Assert.True(layout.Overflow <= 0, $"The page scrolls sideways by {layout.Overflow} px at {width} px ({culture}).");
+            Assert.True(layout.Inside, $"A part of the plugin row leaves the row at {width} px ({culture}).");
+        }
+        await Expect(Card.GetByTestId("plugin-sha256")).ToContainTextAsync("…");
+        await Page.SetViewportSizeAsync(1280, 900);
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
+    }
+
+    private sealed class AssembliesLayout
+    {
+        public double Overflow { get; set; }
+        public bool Inside { get; set; }
     }
 
     private async Task SearchEntitiesAsync(string name)
@@ -214,6 +284,7 @@ public sealed class PluginConfigurationTests(ServerFixture fixture, PlaywrightFi
         await GotoAsync("/admin/plugins");
         await Expect(Page.GetByText("1 hash approved by configuration")).ToBeVisibleAsync();
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Active");
+        await Card.GetByTestId("plugin-expand").ClickAsync();
         await Expect(Card).ToContainTextAsync("Approved by configuration");
         await Expect(Card).ToContainTextAsync("Loaded at startup.");
         await Expect(Card.GetByRole(AriaRole.Button, new() { Name = "Revoke plugin sample-proto" })).ToHaveCountAsync(0);
