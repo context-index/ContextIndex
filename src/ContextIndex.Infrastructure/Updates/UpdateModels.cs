@@ -17,6 +17,12 @@ public sealed class UpdateOptions
     public long MaxDownloadBytes { get; set; } = 1024L * 1024 * 1024;
     /// <summary>Where verified downloads are stored; default <c>&lt;data&gt;/updates</c>.</summary>
     public string? DownloadDirectory { get; set; }
+    /// <summary>
+    /// False: administrators cannot install a release from the application (centrally managed or air-gapped installations; the check and the
+    /// download stay as <see cref="Allowed"/> says). True (default): an archive installation can install a verified release and restart itself
+    /// when its folder, service manager and database policy allow it (website/docs/administration/updates.mdx, "Installing an update").
+    /// </summary>
+    public bool InAppInstall { get; set; } = true;
 }
 
 /// <summary>The administrator's update-check settings (stored in the management database; the check is off until enabled).</summary>

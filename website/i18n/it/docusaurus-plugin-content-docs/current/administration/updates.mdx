@@ -1,12 +1,13 @@
 ---
 title: "Aggiornamenti"
-description: "La versione installata, la verifica facoltativa degli aggiornamenti su GitHub Releases (disattivata per impostazione predefinita e quali dati invia), le relative impostazioni, le istruzioni di aggiornamento con download verificato, le note di rilascio e tutti i messaggi."
+description: "La versione installata, la verifica facoltativa degli aggiornamenti su GitHub Releases (disattivata per impostazione predefinita e quali dati invia), le relative impostazioni, l'installazione di un aggiornamento dall'applicazione (con riavvio e ripristino automatico della versione precedente), l'aggiornamento dei container, le note di rilascio e tutti i messaggi."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
 **Aggiornamenti** mostra quale versione di ContextIndex è installata e, solo se lo desideri, se esiste una release più recente, quali novità introduce
-e come aggiornare. ContextIndex **non si aggiorna mai da solo** e **non si connette a Internet per gli aggiornamenti** finché un
+e come aggiornare. ContextIndex **non si aggiorna mai di propria iniziativa**: ogni installazione viene avviata da un amministratore
+([Installare un aggiornamento](#installing-an-update)), e ContextIndex **non si connette a Internet per gli aggiornamenti** finché un
 amministratore non attiva la verifica o preme <span class="ci-ui">Verifica ora</span>.
 
 Apri la pagina dalla barra laterale in **Amministrazione → Aggiornamenti** (indirizzo `/admin/updates`). Solo gli amministratori possono vederla. Quando la verifica rileva una
@@ -145,7 +146,9 @@ di gestione, quindi la pagina e l'indicatore *Nuovo* funzionano dopo un riavvio 
 
 Quando esiste una release più recente, compare la sezione <span class="ci-ui">Aggiornamento a …</span>. Le opzioni disponibili dipendono dalla distribuzione.
 
-**Installazione diretta:**
+**Installazione diretta** (un archivio di rilascio estratto): prima <span class="ci-ui">Installa dall'applicazione</span>, vedi
+[Installare un aggiornamento](#installing-an-update); sotto, in <span class="ci-ui">Installa manualmente</span>, il download verificato e i
+passaggi manuali:
 
 1. <span class="ci-ui">Archivio</span> e <span class="ci-ui">Dimensione</span> dell'archivio di rilascio per questa piattaforma.
 2. <span class="ci-ui">Scarica e verifica</span>: <span class="ci-ui">Scarica l'archivio tramite HTTPS da GitHub nella directory dei dati e ne verifica dimensione e SHA-256. Non viene installato nulla e la versione in esecuzione non viene modificata.</span> La barra di avanzamento
@@ -162,9 +165,20 @@ Quando esiste una release più recente, compare la sezione <span class="ci-ui">A
    digest dell'asset fornito da GitHub, quando disponibile); la provenienza della build e la firma Sigstore di `SHA256SUMS.txt` non vengono verificate dal server. Il
    comando `cosign verify-blob` per la firma si trova in [Verificare un download](../installation/verify-download#signature).
 
-**Immagine container:** <span class="ci-ui">Questa istanza viene eseguita da un'immagine container. Aggiornare cambiando la versione dell'immagine; ContextIndex non controlla mai Docker direttamente.</span> <span class="ci-ui">Comandi (file Compose di produzione)</span>: imposta `CONTEXTINDEX_VERSION=<version>`
-in `.env` (una versione esplicita, mai `latest`), quindi esegui `contextindex backup` all'interno del container, `docker compose … pull`, `up -d` e
-`logs`. <span class="ci-ui">Il processo web non ha accesso al socket Docker; un amministratore ricrea il container.</span>
+**Immagine container:** <span class="ci-ui">Questa istanza viene eseguita da un'immagine container. Aggiornare cambiando la versione dell'immagine; ContextIndex non controlla mai Docker direttamente.</span> <span class="ci-ui">ContextIndex non installa aggiornamenti all'interno di un container: l'immagine
+è di sola lettura e i file del programma modificati in un container vanno persi quando il container viene ricreato, quindi verrebbe di nuovo eseguita, senza
+avviso, la vecchia immagine. Cambiare invece il tag dell'immagine.</span> Tre gruppi di comandi, ciascuno con un pulsante di copia (vedi [Container](#containers)):
+
+- <span class="ci-ui">Comandi (file Compose di produzione)</span>: imposta `CONTEXTINDEX_VERSION=<version>` in `.env` (una versione esplicita,
+  mai `latest`), quindi esegui `contextindex backup` all'interno del container, `docker compose … pull`, `up -d` e `logs`.
+- <span class="ci-ui">Docker Compose con PostgreSQL</span>: arresta i servizi, esegui `pg_dump` di ogni database, scarica la nuova immagine, esegui
+  `migrate --confirm-backup` con la nuova immagine, infine `up -d`.
+- <span class="ci-ui">Docker senza Compose</span>: `docker pull <image>:<version>`, `contextindex backup`, rimuovi il container (i volumi restano)
+  e avvialo di nuovo con le stesse opzioni e il nuovo tag.
+
+<span class="ci-ui">Non ricreare mai il container con un tag dell'immagine precedente dopo un aggiornamento: la versione precedente rifiuta un database aggiornato
+da quella più recente. Per tornare indietro, ripristinare innanzitutto il backup eseguito prima dell'aggiornamento.</span>
+<span class="ci-ui">Il processo web non ha accesso al socket Docker; un amministratore ricrea il container.</span>
 
 Entrambe le modalità terminano con l'avviso <span class="ci-ui">Il ritorno alla versione precedente non annulla le migrazioni del database: ripristinare il backup eseguito prima dell'aggiornamento (vedere docs/UPGRADING.md). I dati persistenti non vengono mai eliminati da un aggiornamento.</span> Per saperne di più:
 [Aggiornamento](../installation/upgrading).
@@ -175,6 +189,109 @@ Entrambe le modalità terminano con l'avviso <span class="ci-ui">Il ritorno alla
 | <span class="ci-ui">Questa release non pubblica un file SHA256SUMS, quindi non è possibile verificare un download.</span> | La release non contiene il file dei checksum. | Scarica e verifica manualmente. |
 | <span class="ci-ui">Il download non è riuscito e il file è stato eliminato: …</span> | Problema di rete, dimensione, spazio su disco o checksum. | Riprova; controlla il motivo indicato. |
 | <span class="ci-ui">Il download è stato annullato e il file parziale eliminato.</span> | Hai premuto *Annulla*. | — |
+
+## Installare un aggiornamento {#installing-an-update}
+
+In un'installazione diretta, <span class="ci-ui">Installa dall'applicazione</span> installa la release più recente senza terminale:
+l'amministratore preme <span class="ci-ui">Installa aggiornamento</span>, quindi <span class="ci-ui">Riavvia e installa</span>. Nulla avviene
+automaticamente e ogni passaggio viene registrato nell'audit.
+
+1. **Installa aggiornamento** (il server resta in esecuzione): l'archivio di questa piattaforma viene scaricato e verificato come con
+   <span class="ci-ui">Scarica e verifica</span> (un archivio verificato in precedenza viene riutilizzato dopo un nuovo controllo del suo SHA-256), estratto
+   **accanto** all'installazione (`<folder>.update-<version>`; mai sopra i file in esecuzione), ne vengono controllati la struttura e il file `VERSION`, ed
+   entrambi i nuovi programmi vengono **avviati in prova** su questo computer (`ContextIndex.Web --version`, `contextindex --version`): un'architettura errata,
+   una libreria nativa mancante o un permesso di esecuzione mancante interrompono il processo a questo punto. I tuoi file `web/appsettings*.json` vengono copiati
+   nella nuova versione (il file `appsettings.json` della nuova versione viene conservato come `appsettings.json.release` per il confronto). Passaggi nella pagina:
+   <span class="ci-ui">Download di … in corso…</span>, poi <span class="ci-ui">Verifica e preparazione di …: checksum, estrazione e avvio di prova
+   dei nuovi programmi…</span>, infine <span class="ci-ui">ContextIndex … è pronto per l'installazione.</span>
+   <span class="ci-ui">Annulla</span> e <span class="ci-ui">Scarta</span> rimuovono la versione preparata; quella in esecuzione non è mai stata modificata.
+2. **Riavvia e installa** (prima viene chiesta una conferma): il server si arresta (le esecuzioni di indicizzazione in corso terminano come interrotte e
+   riprendono dopo l'avvio), le cartelle del programma vengono scambiate e la nuova versione si avvia: <span class="ci-ui">Riavvio con ContextIndex … in corso…
+   Questa pagina si riconnette quando il server è di nuovo disponibile.</span>
+   - La cartella di installazione mantiene il suo nome; la versione precedente viene conservata come `<folder>.previous-<version>`. Con la struttura Linux e
+     macOS `/opt/contextindex/current → contextindex-<version>-<rid>` la nuova versione riceve una propria cartella e viene invece cambiato il collegamento `current`.
+   - Linux e macOS scambiano le cartelle nel processo stesso che si arresta. Windows mantiene bloccati i file di un programma in esecuzione, quindi un breve
+     script di supporto PowerShell (scritto in `<data>/updates/helper-<id>/apply-update.ps1` ed eseguito con l'account del server con
+     `-ExecutionPolicy Bypass` solo per quello script) attende che il processo del server sia terminato e rinomina le cartelle.
+   - Il gestore dei servizi avvia la nuova versione: il processo termina con il codice di uscita 75 (azioni di ripristino del servizio Windows, systemd
+     `Restart=on-failure`, launchd `KeepAlive`). Senza gestore dei servizi, ContextIndex avvia da solo la nuova versione con gli stessi
+     argomenti e la stessa directory di lavoro.
+3. **La nuova versione conferma il proprio avvio.** Aggiorna i database come a ogni avvio ([Aggiornamento](../installation/upgrading#the-migration-policy):
+   SQLite dopo un backup verificato) e, non appena gestisce le richieste, registra l'installazione: <span class="ci-ui">ContextIndex … è stato
+   installato dall'applicazione il …. La versione precedente … è conservata in ….</span> A quel punto vengono rimosse le cartelle precedenti più vecchie.
+4. **Ripristino automatico della versione precedente.** Se la nuova versione non riesce prima di gestire le richieste (un'eccezione all'avvio, oppure tre
+   avvii consecutivi che non sono mai arrivati a essere pronti), rimette al suo posto la versione precedente e il gestore dei servizi la avvia. Se la nuova
+   versione aveva già aggiornato un database **SQLite**, la versione precedente ripristina il backup verificato eseguito poco prima dalla nuova versione (non
+   si perde nulla: la nuova versione non ha mai gestito una richiesta); il file aggiornato viene conservato accanto come
+   `contextindex.db.rolled-back-<version>-<time>`. La pagina mostra quindi <span class="ci-ui">L'installazione di ContextIndex … non è riuscita ed è stato
+   ripristinato ContextIndex …: …</span>, la campanella un avviso e il log di audit `updates.rolled-back` con il motivo. Un database **PostgreSQL** aggiornato
+   dalla nuova versione non viene mai riportato indietro automaticamente (ContextIndex non ne ha un backup): la nuova versione continua a essere eseguita o a
+   non riuscire, e il messaggio indica di ripristinare il tuo backup `pg_dump`.
+
+Lo stato è disponibile anche tramite `GET /api/v1/admin/updates/install` e `contextindex updates install-status`; `contextindex updates
+install <version>`, `updates install-restart` e `updates install-cancel` fanno lo stesso dei pulsanti.
+
+### Quando un server non può installare da solo {#when-a-server-cannot-install-by-itself}
+
+ContextIndex verifica prima cosa è possibile e **non chiede mai da solo diritti aggiuntivi**. Quando manca qualcosa, la pagina mostra
+<span class="ci-ui">Questo server non può installare gli aggiornamenti autonomamente. Aggiornare manualmente oppure eliminare i motivi indicati sotto:</span>,
+ogni motivo con i relativi dettagli, i comandi che un amministratore può eseguire (<span class="ci-ui">Cosa può modificare un amministratore (ContextIndex non
+lo fa mai da solo)</span>) e i <span class="ci-ui">Comandi per un aggiornamento manuale</span> di questa piattaforma.
+
+| Motivo | Causa | Cosa fare |
+|---|---|---|
+| <span class="ci-ui">L'account di servizio non può scrivere accanto alla cartella del programma.</span> | L'account del server non può creare e rinominare cartelle nella cartella superiore dell'installazione. `ProtectSystem=strict` dell'unità systemd mantiene `/opt` in sola lettura, e in `C:\Program Files` possono scrivere solo gli amministratori. | Assegna all'account la sua cartella del programma: Linux `sudo chown -R contextindex: /opt/contextindex` e `ReadWritePaths=/opt/contextindex` in `systemctl edit contextindex`; Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Oppure mantieni la cartella in sola lettura e aggiorna manualmente. |
+| <span class="ci-ui">Il gestore dei servizi non riavvierebbe il server.</span> | Un servizio Windows senza azioni di ripristino con riavvio, oppure un'unità systemd con `Restart=no`. | `sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000` e `sc.exe failureflag ContextIndex 1` (ciò che imposta `contextindex service install`), oppure `Restart=on-failure`. |
+| <span class="ci-ui">Il programma non viene eseguito da un archivio di rilascio estratto.</span> | `dotnet run`, uno strumento .NET, una struttura personalizzata. | Aggiorna manualmente. |
+| <span class="ci-ui">Questa è una build di sviluppo.</span> | Compilata dal codice sorgente. | Aggiorna manualmente. |
+| <span class="ci-ui">Gli aggiornamenti del database vengono eseguiti dall'operatore.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | Aggiorna manualmente ed esegui `contextindex migrate`. |
+| <span class="ci-ui">L'installazione dall'applicazione è disattivata dalla configurazione del server (installazione gestita).</span> | `ContextIndex:Updates:InAppInstall=false`. | Gli aggiornamenti vengono installati dal tuo operatore. |
+| <span class="ci-ui">Gli aggiornamenti sono disattivati dalla configurazione del server.</span> | `ContextIndex:Updates:Allowed=false`. | — |
+| <span class="ci-ui">Windows PowerShell non è presente.</span> | `powershell.exe` non è stato trovato. | Aggiorna manualmente. |
+| <span class="ci-ui">Spazio libero su disco insufficiente.</span> | La nuova versione richiede accanto all'installazione circa lo spazio dell'installazione stessa (o tre volte quello dell'archivio). | Libera spazio. |
+| <span class="ci-ui">Questa istanza viene eseguita in un container.</span> | Vedi [Container](#containers). | Cambia il tag dell'immagine. |
+
+Avvisi che non impediscono l'installazione: <span class="ci-ui">L'account di servizio può modificare la propria cartella del programma. L'installazione
+dall'applicazione lo richiede; una cartella del programma di sola lettura è più sicura, ma in tal caso gli aggiornamenti vanno installati manualmente.</span>
+(un compromesso consapevole: un processo del server compromesso potrebbe modificare i propri programmi), <span class="ci-ui">Impossibile leggere
+l'impostazione di riavvio del gestore dei servizi. La configurazione del servizio documentata riavvia il server; controllarla se il server resta
+arrestato.</span> e, per PostgreSQL con `AutomaticUpgrade=Always`, <span class="ci-ui">PostgreSQL con AutomaticUpgrade=Always: ContextIndex non esegue il
+backup dei database prima che la nuova versione li aggiorni. Verificare che i backup siano aggiornati.</span>
+
+**PostgreSQL** con il valore predefinito `AutomaticUpgrade=Safe`: ContextIndex non può eseguire il backup di PostgreSQL, quindi la pagina richiede
+<span class="ci-ui">Ho eseguito il backup di tutti i database PostgreSQL (pg_dump)</span> prima che <span class="ci-ui">Installa aggiornamento</span> venga
+attivato (API: `"confirmBackup": true`, CLI: `--confirm-backup`). La conferma viene registrata nell'audit e consente solo al **primo avvio** della versione
+installata di aggiornare i database, come `contextindex migrate --confirm-backup`.
+
+### Container {#containers}
+
+Un container non viene mai aggiornato sul posto, per scelta progettuale:
+
+- L'immagine è la versione. L'immagine di rilascio viene eseguita in sola lettura (`read_only: true`), e i file modificati all'interno di un container
+  esistono solo finché il container non viene ricreato; `docker compose up -d`, un riavvio dell'host con un nuovo container, `docker compose pull` o un
+  orchestratore avvierebbero di nuovo la **vecchia** immagine: un downgrade silenzioso.
+- Una versione precedente rifiuta un database aggiornato da una più recente (<span class="ci-msg">The management database was upgraded by a newer
+  ContextIndex version: …</span>). Un downgrade dovuto alla ricreazione del container arresterebbe il servizio invece di danneggiare i dati, ma si tratterebbe
+  comunque di un'interruzione del servizio.
+- La firma, la provenienza e lo SBOM dell'immagine descrivono l'immagine, non i file modificati in seguito; inoltre il processo web, deliberatamente, non ha
+  accesso al socket Docker.
+
+Per questo la pagina mostra i comandi (scaricare il nuovo tag, ricreare il container) per Compose, Compose con PostgreSQL e `docker run`, e avverte:
+<span class="ci-ui">Non ricreare mai il container con un tag dell'immagine precedente dopo un aggiornamento: la versione precedente rifiuta un database
+aggiornato da quella più recente. Per tornare indietro, ripristinare innanzitutto il backup eseguito prima dell'aggiornamento.</span>
+
+### Messaggi {#installation-messages}
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg">La release «…» non è più recente della versione installata o non appartiene al canale dell'ultima verifica degli aggiornamenti.</span> | È stata richiesta una versione diversa da quella proposta. | Verifica la disponibilità di aggiornamenti, quindi installa la versione proposta. |
+| <span class="ci-msg">Questa istanza non può installare gli aggiornamenti autonomamente: …</span> | Uno dei motivi indicati sopra. | Vedi [sopra](#when-a-server-cannot-install-by-itself). |
+| <span class="ci-msg">Il database di gestione è PostgreSQL: confermare che è stato eseguito il backup di tutti i database PostgreSQL (pg_dump -Fc) prima che la nuova versione li aggiorni.</span> | PostgreSQL con `AutomaticUpgrade=Safe`, senza conferma. | Esegui il backup, quindi conferma. |
+| <span class="ci-msg">È già in corso l'installazione di un aggiornamento.</span> | È in corso una preparazione o un riavvio. | Attendi. |
+| <span class="ci-msg">Nessun aggiornamento preparato è in attesa del riavvio.</span> | Riavvio senza una versione preparata. | Esegui prima l'installazione. |
+| <span class="ci-ui">L'installazione non è riuscita: …</span> | Non è riuscito il download, il checksum, l'estrazione, il controllo della struttura, l'avvio di prova o lo script di supporto. Nulla di ciò che è in esecuzione è stato modificato. | Leggi il motivo; usa <span class="ci-ui">Riprova</span> o i comandi manuali. |
+| <span class="ci-ui">L'installazione di ContextIndex … non è riuscita ed è stato ripristinato ContextIndex …: …</span> | La nuova versione non è riuscita ad avviarsi ed è stata ripristinata quella precedente. | Leggi il motivo nel messaggio e nel log; segnalalo. |
+| <span class="ci-ui">L'installazione di ContextIndex … non è riuscita: …</span> | Non è stato possibile scambiare i file (Windows: il servizio si è riavviato prima che lo script di supporto potesse rinominare le cartelle), oppure non è stato possibile ripristinare la versione precedente. | Leggi il motivo; aggiorna manualmente. |
 
 ## Errori di verifica {#check-errors}
 
@@ -200,13 +317,17 @@ La distribuzione determina se le verifiche sono consentite (`ContextIndex:Update
 | `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Host da cui può provenire un archivio di rilascio (dopo i reindirizzamenti). |
 | `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | La dimensione massima dell'archivio da scaricare. |
-| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Dove vengono memorizzati gli archivi verificati. |
+| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Dove vengono memorizzati gli archivi verificati (e il registro `install.json` dell'ultima installazione dall'applicazione). |
+| `ContextIndex:Updates:InAppInstall` | `true` | `false`: gli amministratori non possono installare una release dall'applicazione (installazioni gestite centralmente); verifiche e download restano come stabilito da `Allowed`. |
 
 ## Casi d'uso {#use-cases}
 
 - **Un'installazione offline.** Lascia la verifica disattivata; per sicurezza, imposta `ContextIndex:Updates:Allowed` su `false`.
 - **Sapere quando è disponibile una nuova versione.** Attiva *Verifica periodicamente* e *Notifica gli amministratori*; compaiono l'indicatore *Nuovo* e una notifica.
 - **Testare le versioni candidate al rilascio su un server di staging.** Scegli il canale *Versione preliminare* su quel server e *Stabile* in produzione.
+- **Aggiornare un servizio Windows o Linux senza terminale.** Assegna una volta all'account di servizio la sua cartella del programma (vedi
+  [sopra](#when-a-server-cannot-install-by-itself)), quindi usa *Installa aggiornamento* e *Riavvia e installa*.
+- **Un parco di server gestito.** Imposta `ContextIndex:Updates:InAppInstall` su `false`; i tuoi strumenti di distribuzione installano le release.
 
 ## Pagine correlate {#related-pages}
 

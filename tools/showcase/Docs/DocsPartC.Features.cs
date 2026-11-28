@@ -294,6 +294,14 @@ public sealed partial class DocsPartC
             { "latest", "[data-testid=update-latest]" },
             { "installed", "[data-testid=installed-version]" },
         }, until: "section:has([data-testid=update-check])", below: 40, fade: true);
+        // "Install from the application" (website/docs/administration/updates.mdx, "When a server cannot install by itself"): the showcase runs
+        // from a build output, so the panel shows why this server cannot install the release itself and the manual commands.
+        if (await page.Locator("[data-ui-id='admin.updates.upgrade.install']").CountAsync() > 0)
+            await DetailAsync(page, variant, "updates/install", "[data-ui-id='admin.updates.upgrade.install']", new Regions
+            {
+                { "reasons", "[data-ui-id='admin.updates.upgrade.install.blocked']" },
+                { "commands", "[data-ui-id='admin.updates.upgrade.manual-commands']" },
+            });
     }
 
     // ------------------------------------------------------------------ release notes: new since the last visit

@@ -1,6 +1,6 @@
 ---
 title: "Yükseltme"
-description: "ContextIndex'i yeni bir sürüme yükseltme: geçiş politikası, yedekler, her kurulum türü için prosedür, Docker'da PostgreSQL rol aktarımı, geri alma, kesintiye uğrayan yükseltmeler ve tüm ret mesajları."
+description: "ContextIndex'i yeni bir sürüme yükseltme: uygulamadan veya manuel olarak, geçiş politikası, yedekler, her kurulum türü için prosedür, Docker'da PostgreSQL rol aktarımı, geri alma, kesintiye uğrayan yükseltmeler ve tüm ret mesajları."
 ---
 
 Bir yükseltme **programı** değiştirir ve **verileri** korur. Yeni sürüm, gerektiğinde veritabanlarının şemasını yükseltir,
@@ -128,6 +128,29 @@ istemcileri çalışmaya devam eder.
   dosyaları yapısal olarak bir kez daha analiz eder). *Yönetim → Eklentiler → Desteklenen diller* geçerli düzeyi gösterir
   ([Eklentiler](../administration/plugins#supported-languages)).
 
+## Uygulamadan {#from-the-application}
+
+Doğrudan bir kurulum (Windows hizmeti, systemd hizmeti, launchd aracısı olarak veya bir konsolda çalışan, çıkarılmış bir sürüm arşivi) daha
+yeni bir sürümü kendisi kurabilir: **Yönetim → Güncellemeler**, <span class="ci-ui">Güncellemeyi kur</span>, ardından
+<span class="ci-ui">Yeniden başlat ve kur</span> (veya `contextindex updates install <version>` ve `contextindex updates install-restart`).
+Aşağıdaki manuel prosedürle aynı kuralları otomatik olarak izler:
+
+| Manuel adım | Uygulama içi kurulum |
+|---|---|
+| İndirmeyi doğrulayın | `SHA256SUMS.txt` dosyasına ve GitHub'ın özetine karşı SHA-256, ardından her iki yeni programın bu makinede deneme amaçlı başlatılması. |
+| Eski sürümün yanına kurun, asla üzerine değil | Kurulumun yanında `<folder>.update-<version>` klasörüne çıkarılır (Linux/macOS bağlantı yapısı: `contextindex-<version>-<rid>` ve `current` bağlantısı). |
+| Yedek alın | Yeni sürüm, yükseltmeden önce SQLite'ı yedekler (doğrulanmış); PostgreSQL için sizin `pg_dump` yedeğiniz ve <span class="ci-ui">Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</span> onayı gerekir. |
+| Durdurun, hizmeti yeni klasöre yönlendirin, başlatın | Tek bir yeniden başlatma: klasörler hiçbir ContextIndex işlemi çalışmazken değiştirilir (Windows: işlem sona erdikten sonra bir PowerShell yardımcısı); yeni sürümü hizmet yöneticisi (çıkış kodu 75) veya ContextIndex başlatır. |
+| Eski klasörü geri dönüş yolu olarak saklayın | `<folder>.previous-<version>` olarak saklanır; yeni sürüm başlamazsa, yükselttiği SQLite veritabanı dahil **otomatik geri alma**. |
+
+Neye ihtiyaç duyduğu ve hiçbir zaman kendiliğinden ne yapmadığı: sunucunun hesabı kurulumun yanında klasör oluşturup yeniden
+adlandırabilmeli ve hizmet yöneticisi işlemi yeniden başlatmalıdır. Varsayılan sıkılaştırılmış systemd birimi `/opt` dizinini salt okunur tutar ve
+`C:\Program Files` altındaki bir Windows hizmeti oraya yazamaz; bu nedenle sayfa neyin eksik olduğunu açıklar ve bir yöneticinin
+çalıştırabileceği komutları ya da aşağıdaki manuel komutları gösterir. ContextIndex izinleri veya hizmetleri hiçbir zaman kendisi değiştirmez.
+Ayrıntılar, tüm durumlar ve mesajlar: [Güncellemeler: Güncelleme kurma](../administration/updates#installing-an-update).
+
+Kapsayıcılar hiçbir zaman uygulamadan güncellenmez: aşağıdaki [Docker](#docker) bölümüne bakın.
+
 ## SQLite ile doğrudan kurulum {#direct-installation-with-sqlite}
 
 Bu, varsayılan yerel kurulumdur (Windows, Linux, macOS).
@@ -201,6 +224,12 @@ Belirli bir zamana geri yükleme özelliği olan yönetilen veritabanlarında 3.
 - **Bir görüntüyü geri almak veritabanını geri almaz.** Yedeği geri yükleyin, ardından eski sürümü başlatın.
 
 ## Docker {#docker}
+
+Görüntü, sürümün kendisidir: yeni etiketi çekip kapsayıcıyı yeniden oluşturarak yükseltin (birimler korunur). ContextIndex bir kapsayıcının
+içindeki dosyaları hiçbir zaman değiştirmez: bu dosyalar kapsayıcı yeniden oluşturulduğunda kaybolur ve eski görüntü fark edilmeden yeniden
+çalışır. **Güncellemeler** sayfası bu komutları sürümünüz için bir kopyalama düğmesiyle gösterir. Bir yükseltmeden sonra kapsayıcıyı asla
+**daha eski** bir etiketle yeniden oluşturmayın: eski sürüm yükseltilmiş veritabanını reddeder; önce yükseltmeden önce alınan yedeği geri yükleyin
+([Geri alma](#rollback)).
 
 ### SQLite (`compose.release.yaml`) {#sqlite-composereleaseyaml}
 

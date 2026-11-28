@@ -1,12 +1,13 @@
 ---
 title: "Atualizações"
-description: "A versão instalada, a verificação opcional de atualizações no GitHub Releases (desativada por predefinição, o que envia), as suas definições, as instruções de atualização com a transferência verificada, as notas de versão e todas as mensagens."
+description: "A versão instalada, a verificação opcional de atualizações no GitHub Releases (desativada por predefinição, o que envia), as suas definições, a instalação de uma atualização a partir da aplicação (com reinício e reversão automática), a atualização de contentores, as notas de versão e todas as mensagens."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
 **Atualizações** mostra qual a versão do ContextIndex instalada e, apenas se o pretender, se existe uma versão mais recente, o que inclui
-e como atualizar. O ContextIndex **nunca se atualiza automaticamente** e **não estabelece nenhuma ligação à Internet para atualizações** até que um
+e como atualizar. O ContextIndex **nunca se atualiza por iniciativa própria**: um administrador inicia cada instalação
+([Instalar uma atualização](#installing-an-update)), e o ContextIndex **não estabelece nenhuma ligação à Internet para atualizações** até que um
 administrador ative a verificação ou prima <span class="ci-ui">Verificar agora</span>.
 
 Abra a página na barra lateral em **Administração → Atualizações** (endereço `/admin/updates`). Só os administradores a veem. Quando a verificação deteta uma
@@ -145,7 +146,9 @@ de gestão, pelo que a página e a marca *Novo* funcionam após um reinício sem
 
 Quando existe uma versão mais recente, aparece a secção <span class="ci-ui">Atualizar para …</span>. O que disponibiliza depende da implementação.
 
-**Instalação direta:**
+**Instalação direta** (um arquivo de versão extraído): primeiro <span class="ci-ui">Instalar a partir da aplicação</span>, consulte
+[Instalar uma atualização](#installing-an-update); abaixo, em <span class="ci-ui">Instalar manualmente</span>, a transferência verificada e os
+passos manuais:
 
 1. <span class="ci-ui">Arquivo</span> e <span class="ci-ui">Tamanho</span> do arquivo da versão para esta plataforma.
 2. <span class="ci-ui">Transferir e verificar</span>: <span class="ci-ui">Transfere o arquivo por HTTPS a partir do GitHub para o diretório de dados e verifica o tamanho e o SHA-256. Nada é instalado e a versão em execução não é alterada.</span> A barra
@@ -162,9 +165,20 @@ Quando existe uma versão mais recente, aparece a secção <span class="ci-ui">A
    resumo criptográfico do recurso no GitHub, quando é indicado); a proveniência da compilação e a assinatura Sigstore de `SHA256SUMS.txt` não são verificadas pelo servidor. O
    comando `cosign verify-blob` para a assinatura encontra-se em [Verificar uma transferência](../installation/verify-download#signature).
 
-**Imagem de contentor:** <span class="ci-ui">Esta instância é executada a partir de uma imagem de contentor. Atualize alterando a versão da imagem; o ContextIndex nunca controla o próprio Docker.</span> <span class="ci-ui">Comandos (ficheiros Compose de produção)</span>: defina `CONTEXTINDEX_VERSION=<version>`
-em `.env` (uma versão explícita, nunca `latest`), depois execute `contextindex backup` dentro do contentor, `docker compose … pull`, `up -d` e
-`logs`. <span class="ci-ui">O processo web não tem acesso ao socket do Docker; um administrador recria o contentor.</span>
+**Imagem de contentor:** <span class="ci-ui">Esta instância é executada a partir de uma imagem de contentor. Atualize alterando a versão da imagem; o ContextIndex nunca controla o próprio Docker.</span> <span class="ci-ui">O ContextIndex não instala atualizações dentro de um contentor: a imagem é só de leitura,
+e os ficheiros do programa alterados num contentor perdem-se quando este é recriado, pelo que a imagem antiga voltaria a ser executada sem aviso. Altere antes a etiqueta
+da imagem.</span> Três conjuntos de comandos, cada um com um botão de cópia (consulte [Contentores](#containers)):
+
+- <span class="ci-ui">Comandos (ficheiros Compose de produção)</span>: defina `CONTEXTINDEX_VERSION=<version>` em `.env` (uma versão explícita,
+  nunca `latest`), depois execute `contextindex backup` dentro do contentor, `docker compose … pull`, `up -d` e `logs`.
+- <span class="ci-ui">Docker Compose com PostgreSQL</span>: parar, `pg_dump` de todas as bases de dados, obter a nova imagem (`pull`), `migrate --confirm-backup` com a nova
+  imagem, `up -d`.
+- <span class="ci-ui">Docker sem Compose</span>: `docker pull <image>:<version>`, `contextindex backup`, remover o contentor (os volumes permanecem)
+  e voltar a iniciá-lo com as mesmas opções e a nova etiqueta.
+
+<span class="ci-ui">Nunca recrie o contentor com uma etiqueta de imagem mais antiga após uma atualização: a versão mais antiga recusa uma base de dados que a
+versão mais recente atualizou. Para voltar atrás, restaure primeiro a cópia de segurança feita antes da atualização.</span>
+<span class="ci-ui">O processo web não tem acesso ao socket do Docker; um administrador recria o contentor.</span>
 
 Ambos terminam com o aviso <span class="ci-ui">Reverter para a versão anterior não reverte as migrações da base de dados: restaure a cópia de segurança feita antes da atualização (consulte docs/UPGRADING.md). Os dados persistentes nunca são eliminados por uma atualização.</span> Mais informações:
 [Atualização](../installation/upgrading).
@@ -175,6 +189,111 @@ Ambos terminam com o aviso <span class="ci-ui">Reverter para a versão anterior 
 | <span class="ci-ui">Esta versão não publica nenhum ficheiro SHA256SUMS, pelo que não seria possível verificar uma transferência.</span> | Falta o ficheiro de somas de verificação da versão. | Transfira e verifique manualmente. |
 | <span class="ci-ui">A transferência falhou e foi descartada: …</span> | Problema de rede, tamanho, espaço em disco ou soma de verificação. | Tente novamente; verifique o motivo apresentado. |
 | <span class="ci-ui">A transferência foi cancelada e o ficheiro parcial foi eliminado.</span> | Premiu *Cancelar*. | — |
+
+## Instalar uma atualização {#installing-an-update}
+
+Numa instalação direta, <span class="ci-ui">Instalar a partir da aplicação</span> instala a versão mais recente sem terminal: o
+administrador prime <span class="ci-ui">Instalar atualização</span> e depois <span class="ci-ui">Reiniciar e instalar</span>. Nada acontece
+automaticamente, e cada passo é auditado.
+
+1. **Instalar atualização** (o servidor continua em execução): o arquivo desta plataforma é transferido e verificado como em
+   <span class="ci-ui">Transferir e verificar</span> (um arquivo verificado anteriormente é reutilizado depois de o respetivo SHA-256 ser novamente verificado),
+   extraído **junto à** instalação (`<folder>.update-<version>`; nunca por cima dos ficheiros em execução), a sua estrutura e o `VERSION` são
+   verificados, e os dois novos programas são **arrancados em teste** nesta máquina (`ContextIndex.Web --version`, `contextindex --version`): uma
+   arquitetura errada, uma biblioteca nativa em falta ou uma permissão de execução em falta interrompem o processo aqui. Os seus ficheiros
+   `web/appsettings*.json` são copiados para a nova versão (o `appsettings.json` próprio da nova versão é mantido como `appsettings.json.release`
+   para comparação). Passos na página: <span class="ci-ui">A transferir a versão ……</span>, depois <span class="ci-ui">A verificar e preparar a
+   versão …: soma de verificação, extração e um arranque de teste dos novos programas…</span>, depois <span class="ci-ui">O ContextIndex … está
+   pronto para ser instalado.</span> <span class="ci-ui">Cancelar</span> e <span class="ci-ui">Descartar</span> removem a versão preparada; a
+   versão em execução nunca foi alterada.
+2. **Reiniciar e instalar** (primeiro uma confirmação): o servidor para (as execuções de indexação em curso terminam como interrompidas e
+   continuam após o arranque), as pastas do programa são trocadas e a nova versão arranca: <span class="ci-ui">A reiniciar com o ContextIndex
+   …… Esta página volta a ligar-se quando o servidor estiver de novo disponível.</span>
+   - A pasta de instalação mantém o nome; a versão anterior é mantida como `<folder>.previous-<version>`. Com a estrutura de Linux e macOS
+     `/opt/contextindex/current → contextindex-<version>-<rid>`, a nova versão recebe a sua própria pasta e, em vez disso, é trocada a
+     ligação `current`.
+   - Em Linux e macOS, as pastas são trocadas pelo próprio processo que está a parar. O Windows mantém bloqueados os ficheiros de um programa
+     em execução, pelo que um pequeno auxiliar PowerShell (escrito em `<data>/updates/helper-<id>/apply-update.ps1`, executado com a conta do
+     servidor com `-ExecutionPolicy Bypass` apenas para esse script) aguarda que o processo do servidor termine e muda o nome das pastas.
+   - O gestor de serviços arranca a nova versão: o processo termina com o código de saída 75 (ações de recuperação do serviço do Windows,
+     systemd `Restart=on-failure`, launchd `KeepAlive`). Sem gestor de serviços, o próprio ContextIndex arranca a nova versão com os mesmos
+     argumentos e o mesmo diretório de trabalho.
+3. **A nova versão confirma o seu arranque.** Atualiza as bases de dados como em cada arranque ([Atualização](../installation/upgrading#the-migration-policy):
+   SQLite após uma cópia de segurança verificada) e, assim que atende pedidos, regista a instalação: <span class="ci-ui">O ContextIndex … foi
+   instalado a partir da aplicação em …. A versão anterior … é mantida em ….</span> As pastas anteriores mais antigas são então removidas.
+4. **Reversão automática.** Se a nova versão falhar antes de atender pedidos (uma exceção no arranque, ou três arranques seguidos que nunca
+   ficaram prontos), repõe a versão anterior e o gestor de serviços arranca-a. Quando a nova versão já tinha atualizado uma base de dados
+   **SQLite**, a versão anterior restaura a cópia de segurança verificada que a nova versão fez imediatamente antes (nada se perde: a nova
+   versão nunca atendeu um pedido); o ficheiro atualizado é mantido ao lado como `contextindex.db.rolled-back-<version>-<time>`. A página
+   mostra então <span class="ci-ui">A instalação do ContextIndex … falhou e o ContextIndex … foi reposto: …</span>, o sino um aviso, e o
+   registo de auditoria `updates.rolled-back` com o motivo. Uma base de dados **PostgreSQL** que a nova versão atualizou nunca é revertida
+   automaticamente (o ContextIndex não tem nenhuma cópia de segurança dela): a nova versão continua em execução ou a falhar, e a mensagem
+   indica que deve restaurar a sua cópia de segurança `pg_dump`.
+
+O estado também está disponível como `GET /api/v1/admin/updates/install` e `contextindex updates install-status`; `contextindex updates
+install <version>`, `updates install-restart` e `updates install-cancel` fazem o mesmo que os botões.
+
+### Quando um servidor não consegue instalar por si próprio {#when-a-server-cannot-install-by-itself}
+
+O ContextIndex verifica primeiro o que é possível e **nunca pede mais direitos por si próprio**. Quando falta algo, a página mostra
+<span class="ci-ui">Este servidor não consegue instalar atualizações por si próprio. Atualize manualmente ou elimine os motivos abaixo:</span>,
+cada motivo com os respetivos detalhes, os comandos que um administrador pode executar (<span class="ci-ui">O que um administrador pode alterar
+(o ContextIndex nunca o faz por si próprio)</span>) e os <span class="ci-ui">Comandos para uma atualização manual</span> desta plataforma.
+
+| Motivo | Causa | O que fazer |
+|---|---|---|
+| <span class="ci-ui">A conta de serviço não consegue escrever junto à pasta do programa.</span> | A conta do servidor não consegue criar nem mudar o nome de pastas na pasta-mãe da instalação. O `ProtectSystem=strict` da unidade systemd mantém `/opt` só de leitura, e em `C:\Program Files` só os administradores podem escrever. | Atribua à conta a sua pasta do programa: Linux `sudo chown -R contextindex: /opt/contextindex` e `ReadWritePaths=/opt/contextindex` em `systemctl edit contextindex`; Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. Ou mantenha a pasta só de leitura e atualize manualmente. |
+| <span class="ci-ui">O gestor de serviços não reiniciaria o servidor.</span> | Um serviço do Windows sem ações de recuperação de reinício, ou uma unidade systemd com `Restart=no`. | `sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000` e `sc.exe failureflag ContextIndex 1` (o que `contextindex service install` define), ou `Restart=on-failure`. |
+| <span class="ci-ui">O programa não é executado a partir de um arquivo de versão extraído.</span> | `dotnet run`, uma ferramenta .NET, uma estrutura personalizada. | Atualize manualmente. |
+| <span class="ci-ui">Esta é uma compilação de desenvolvimento.</span> | Compilada a partir do código-fonte. | Atualize manualmente. |
+| <span class="ci-ui">As atualizações da base de dados são executadas pelo operador.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | Atualize manualmente e execute `contextindex migrate`. |
+| <span class="ci-ui">A instalação a partir da aplicação está desativada pela configuração do servidor (instalação gerida).</span> | `ContextIndex:Updates:InAppInstall=false`. | O operador instala as atualizações. |
+| <span class="ci-ui">As atualizações estão desativadas pela configuração do servidor.</span> | `ContextIndex:Updates:Allowed=false`. | — |
+| <span class="ci-ui">Falta o Windows PowerShell.</span> | `powershell.exe` não foi encontrado. | Atualize manualmente. |
+| <span class="ci-ui">Espaço livre em disco insuficiente.</span> | A nova versão precisa, ao lado da instalação, de cerca do tamanho da instalação (ou do triplo do arquivo). | Liberte espaço. |
+| <span class="ci-ui">Esta instância é executada num contentor.</span> | Consulte [Contentores](#containers). | Altere a etiqueta da imagem. |
+
+Avisos que não impedem a instalação: <span class="ci-ui">A conta de serviço pode alterar a sua própria pasta do programa. A instalação a partir
+da aplicação precisa disso; uma pasta do programa só de leitura é mais segura, e nesse caso as atualizações são instaladas manualmente.</span>
+(um compromisso deliberado: um processo de servidor comprometido poderia alterar os seus próprios programas), <span class="ci-ui">Não foi possível
+ler a definição de reinício do gestor de serviços. A configuração de serviço documentada reinicia o servidor; verifique-a se o servidor permanecer
+parado.</span> e, para PostgreSQL com `AutomaticUpgrade=Always`, <span class="ci-ui">PostgreSQL com AutomaticUpgrade=Always: o ContextIndex não
+faz cópias de segurança das bases de dados antes de a nova versão as atualizar. Certifique-se de que as cópias de segurança estão em dia.</span>
+
+**PostgreSQL** com a predefinição `AutomaticUpgrade=Safe`: o ContextIndex não consegue fazer cópias de segurança do PostgreSQL, pelo que a página
+pede <span class="ci-ui">Fiz uma cópia de segurança de todas as bases de dados PostgreSQL (pg_dump)</span> antes de
+<span class="ci-ui">Instalar atualização</span> ficar ativo (API: `"confirmBackup": true`, CLI: `--confirm-backup`). A confirmação é auditada e
+permite apenas ao **primeiro arranque** da versão instalada atualizar as bases de dados, tal como `contextindex migrate --confirm-backup`.
+
+### Contentores {#containers}
+
+Um contentor nunca é atualizado no local, por conceção:
+
+- A imagem é a versão. A imagem da versão é executada só de leitura (`read_only: true`), e os ficheiros alterados dentro de um contentor só
+  existem até este ser recriado; `docker compose up -d`, um reinício do anfitrião com um novo contentor, `docker compose pull` ou um
+  orquestrador voltariam a arrancar a imagem **antiga**, um regresso silencioso a uma versão anterior.
+- Uma versão mais antiga recusa uma base de dados que uma versão mais recente atualizou (<span class="ci-msg">The management database was upgraded
+  by a newer ContextIndex version: …</span>). Um regresso a uma versão anterior por recriação do contentor pararia o serviço em vez de
+  corromper dados, mas continua a ser uma interrupção.
+- A assinatura, a proveniência e o SBOM da imagem descrevem a imagem, não ficheiros alterados posteriormente; e o processo web não tem,
+  deliberadamente, acesso ao socket do Docker.
+
+Por isso, a página mostra os comandos (obter a nova etiqueta, recriar o contentor) para Compose, Compose com PostgreSQL e `docker run`, e avisa
+<span class="ci-ui">Nunca recrie o contentor com uma etiqueta de imagem mais antiga após uma atualização: a versão mais antiga recusa uma base de
+dados que a versão mais recente atualizou. Para voltar atrás, restaure primeiro a cópia de segurança feita antes da atualização.</span>
+
+### Mensagens {#installation-messages}
+
+| Mensagem | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg">A versão «…» não é mais recente do que a versão instalada, ou não pertence ao canal da última verificação de atualizações.</span> | Foi pedida uma versão diferente da oferecida. | Verifique se há atualizações e instale a versão oferecida. |
+| <span class="ci-msg">Esta instância não consegue instalar atualizações por si própria: …</span> | Um dos motivos acima. | Consulte [acima](#when-a-server-cannot-install-by-itself). |
+| <span class="ci-msg">A base de dados de gestão é PostgreSQL: confirme que foi feita uma cópia de segurança de todas as bases de dados PostgreSQL (pg_dump -Fc) antes de a nova versão as atualizar.</span> | PostgreSQL com `AutomaticUpgrade=Safe`, sem confirmação. | Faça a cópia de segurança e confirme. |
+| <span class="ci-msg">Já está a ser instalada uma atualização.</span> | Está em curso uma preparação ou um reinício. | Aguarde. |
+| <span class="ci-msg">Nenhuma atualização preparada aguarda o reinício.</span> | Reinício sem uma versão preparada. | Instale primeiro. |
+| <span class="ci-ui">A instalação falhou: …</span> | Falhou a transferência, a soma de verificação, a extração, a estrutura, o arranque de teste ou o auxiliar. Nada do que está em execução foi alterado. | Leia o motivo; utilize <span class="ci-ui">Tentar novamente</span> ou os comandos manuais. |
+| <span class="ci-ui">A instalação do ContextIndex … falhou e o ContextIndex … foi reposto: …</span> | A nova versão não conseguiu arrancar e foi revertida. | Leia o motivo na mensagem e no registo; comunique-o. |
+| <span class="ci-ui">A instalação do ContextIndex … falhou: …</span> | Não foi possível trocar os ficheiros (Windows: o serviço reiniciou antes de o auxiliar conseguir mudar o nome das pastas), ou não foi possível reverter. | Leia o motivo; atualize manualmente. |
 
 ## Erros de verificação {#check-errors}
 
@@ -200,13 +319,17 @@ A implementação determina se as verificações são possíveis (`ContextIndex:
 | `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Anfitriões de onde pode provir um arquivo de versão (após redirecionamentos). |
 | `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | O tamanho máximo do arquivo a transferir. |
-| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Onde são guardados os arquivos verificados. |
+| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Onde são guardados os arquivos verificados (e o diário `install.json` da última instalação a partir da aplicação). |
+| `ContextIndex:Updates:InAppInstall` | `true` | `false`: os administradores não podem instalar uma versão a partir da aplicação (instalações geridas centralmente); as verificações e as transferências continuam a seguir o que `Allowed` indica. |
 
 ## Casos de utilização {#use-cases}
 
 - **Uma instalação offline.** Deixe a verificação desativada; para garantir, defina `ContextIndex:Updates:Allowed` como `false`.
 - **Saber quando é publicada uma versão.** Ative *Verificar periodicamente* e *Notificar os administradores*; aparecem a marca *Novo* e uma notificação.
 - **Testar versões candidatas num servidor de pré-produção.** Escolha o canal *Pré-lançamento* nesse servidor e *Estável* em produção.
+- **Atualizar um serviço do Windows ou Linux sem terminal.** Atribua uma vez à conta de serviço a sua pasta do programa (consulte
+  [acima](#when-a-server-cannot-install-by-itself)) e depois utilize *Instalar atualização* e *Reiniciar e instalar*.
+- **Uma frota gerida.** Defina `ContextIndex:Updates:InAppInstall` como `false`; as ferramentas de implementação instalam as versões.
 
 ## Páginas relacionadas {#related-pages}
 
