@@ -175,7 +175,12 @@ internal static class MediaFixture
         </root>
         """;
 
-    public static MediaConfig Config() => new();
+    /// <summary>
+    /// The tool's configuration for the synthetic repository: every screenshot in the light and the dark theme, so the theme-specific
+    /// change detection is exercised (the real configuration takes core screenshots in the light theme only, see
+    /// <see cref="MediaRegistryTests"/> for the area themes).
+    /// </summary>
+    public static MediaConfig Config() => new() { Screenshots = new ScreenshotStorageConfig { Themes = ["light", "dark"] } };
 
     public static ScreenshotRegistry Registry(IRepoFiles files)
     {

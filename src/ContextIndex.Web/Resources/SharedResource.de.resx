@@ -22,8 +22,7 @@
   <data name="KitStatus" xml:space="preserve"><value>Status, Sicherheit und Badges</value></data>
   <data name="KitButtons" xml:space="preserve"><value>Schaltflächen und Identität</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Helles Design</value></data>
-  <data name="ThemeDark" xml:space="preserve"><value>Dunkles Design</value></data>
-  <data name="UiKitSubtitle" xml:space="preserve"><value>Alle Komponenten und Zustände in beiden Designs zur Designprüfung. Nur Platzhalterwerte.</value></data>
+  <data name="UiKitSubtitle" xml:space="preserve"><value>Alle Komponenten und Zustände im aktuellen Design zur Designprüfung. Nur Platzhalterwerte.</value></data>
   <data name="UiKit" xml:space="preserve"><value>UI-Kit</value></data>
   <data name="PathNestedHint" xml:space="preserve"><value>Innerhalb des Ordners „{0}“ ({1}): Die Dateien werden dort ebenfalls erfasst.</value></data>
   <data name="PathDuplicateHint" xml:space="preserve"><value>Derselbe Ordner wie „{0}“: Entferne einen davon.</value></data>
@@ -226,8 +225,6 @@
   <data name="Updated" xml:space="preserve"><value>Aktualisiert</value></data>
   <data name="TryAgain" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="SystemHealth" xml:space="preserve"><value>Systemzustand</value></data>
-  <data name="SwitchToLightTheme" xml:space="preserve"><value>Zum hellen Design wechseln</value></data>
-  <data name="SwitchToDarkTheme" xml:space="preserve"><value>Zum dunklen Design wechseln</value></data>
   <data name="SwitchProject" xml:space="preserve"><value>Projekt wechseln</value></data>
   <data name="StepCompleted" xml:space="preserve"><value>abgeschlossen</value></data>
   <data name="StatusUnsupported" xml:space="preserve"><value>Nicht unterstützt</value></data>
@@ -7195,6 +7192,14 @@
   <data name="PluginPageUnavailableText" xml:space="preserve"><value>Das zugehörige Plugin ist nicht aktiv oder nicht lizenziert, ein Administrator hat die Seite ausgeblendet, oder die Seite ist nur für Administratoren.</value></data>
   <data name="ThemeSwitchLabel" xml:space="preserve"><value>Design</value></data>
   <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (Plugin)</value></data>
+  <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex zeigt sein helles Design. Das dunkle Design ist jetzt das Plugin Dark Mode, kostenlos im Plugin-Katalog.</value></data>
+  <data name="ThemeNoticeTitle" xml:space="preserve"><value>Der Dunkelmodus ist jetzt ein Plugin</value></data>
+  <data name="DarkModeDialogOpen" xml:space="preserve"><value>Plugin-Katalog öffnen</value></data>
+  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Bitte eine Administratorin oder einen Administrator, ihn aus dem Plugin-Katalog zu installieren (kostenlos).</value></data>
+  <data name="DarkModeDialogText" xml:space="preserve"><value>Installiere ihn aus dem Plugin-Katalog (kostenlos).</value></data>
+  <data name="DarkModeDialogTitle" xml:space="preserve"><value>Der Dunkelmodus ist ein Plugin</value></data>
+  <data name="ThemeDarkModeHint" xml:space="preserve"><value>Kostenloses Plugin aus dem Plugin-Katalog</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dunkles Design</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>UI-Beiträge</value></data>
   <data name="UiContribHint" xml:space="preserve"><value>Die Seiten, Abschnitte, Karten, Elemente der oberen Leiste, Einstellungen und Designs der ausgewählten Plugins. Ein ausgeblendeter Beitrag wird niemandem angezeigt, bis du ihn wieder einblendest; das Plugin bleibt ausgewählt. Jede Änderung wird im Audit-Protokoll festgehalten.</value></data>
   <data name="UiContribColumn" xml:space="preserve"><value>Beitrag</value></data>

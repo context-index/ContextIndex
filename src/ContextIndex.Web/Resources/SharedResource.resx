@@ -22,8 +22,7 @@
   <data name="KitStatus" xml:space="preserve"><value>Status, certainty and badges</value></data>
   <data name="KitButtons" xml:space="preserve"><value>Buttons and identity</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Light theme</value></data>
-  <data name="ThemeDark" xml:space="preserve"><value>Dark theme</value></data>
-  <data name="UiKitSubtitle" xml:space="preserve"><value>Every component and state in both themes, for design review. Placeholder values only.</value></data>
+  <data name="UiKitSubtitle" xml:space="preserve"><value>Every component and state in the theme in effect, for design review. Placeholder values only.</value></data>
   <data name="UiKit" xml:space="preserve"><value>UI kit</value></data>
   <data name="PathNestedHint" xml:space="preserve"><value>Inside folder '{0}' ({1}): its files are also covered there.</value></data>
   <data name="PathDuplicateHint" xml:space="preserve"><value>Same folder as '{0}': remove one of them.</value></data>
@@ -226,8 +225,6 @@
   <data name="Updated" xml:space="preserve"><value>Updated</value></data>
   <data name="TryAgain" xml:space="preserve"><value>Try again</value></data>
   <data name="SystemHealth" xml:space="preserve"><value>System health</value></data>
-  <data name="SwitchToLightTheme" xml:space="preserve"><value>Switch to light theme</value></data>
-  <data name="SwitchToDarkTheme" xml:space="preserve"><value>Switch to dark theme</value></data>
   <data name="SwitchProject" xml:space="preserve"><value>Switch project</value></data>
   <data name="StepCompleted" xml:space="preserve"><value>completed</value></data>
   <data name="StatusUnsupported" xml:space="preserve"><value>Unsupported</value></data>
@@ -2992,6 +2989,14 @@
   <data name="PluginPageUnavailableText" xml:space="preserve"><value>Its plugin is not active or not licensed, an administrator hid the page, or the page is for administrators only.</value></data>
   <data name="ThemeSwitchLabel" xml:space="preserve"><value>Theme</value></data>
   <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (plugin)</value></data>
+  <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex shows its light theme. The dark theme is now the Dark Mode plugin, free from the plugin catalog.</value></data>
+  <data name="ThemeNoticeTitle" xml:space="preserve"><value>Dark Mode is now a plugin</value></data>
+  <data name="DarkModeDialogOpen" xml:space="preserve"><value>Open the plugin catalog</value></data>
+  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Ask an administrator to install it from the plugin catalog (free).</value></data>
+  <data name="DarkModeDialogText" xml:space="preserve"><value>Install it from the plugin catalog (free).</value></data>
+  <data name="DarkModeDialogTitle" xml:space="preserve"><value>Dark Mode is a plugin</value></data>
+  <data name="ThemeDarkModeHint" xml:space="preserve"><value>Free plugin from the plugin catalog</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark theme</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>UI contributions</value></data>
   <data name="UiContribHint" xml:space="preserve"><value>The pages, sections, cards, top-bar items, settings and themes of the selected plugins. A hidden contribution is shown to nobody until you show it again; the plugin stays selected. Every change is audited.</value></data>
   <data name="UiContribColumn" xml:space="preserve"><value>Contribution</value></data>

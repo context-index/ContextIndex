@@ -22,8 +22,7 @@
   <data name="KitStatus" xml:space="preserve"><value>Estado, certeza e insignias</value></data>
   <data name="KitButtons" xml:space="preserve"><value>Botones e identidad</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Tema claro</value></data>
-  <data name="ThemeDark" xml:space="preserve"><value>Tema oscuro</value></data>
-  <data name="UiKitSubtitle" xml:space="preserve"><value>Todos los componentes y estados en ambos temas, para la revisión de diseño. Solo valores de ejemplo.</value></data>
+  <data name="UiKitSubtitle" xml:space="preserve"><value>Todos los componentes y estados en el tema actual, para la revisión de diseño. Solo valores de ejemplo.</value></data>
   <data name="UiKit" xml:space="preserve"><value>Kit de interfaz</value></data>
   <data name="PathNestedHint" xml:space="preserve"><value>Dentro de la carpeta «{0}» ({1}): sus archivos ya se incluyen allí.</value></data>
   <data name="PathDuplicateHint" xml:space="preserve"><value>Misma carpeta que «{0}»: elimine una de las dos.</value></data>
@@ -226,8 +225,6 @@
   <data name="Updated" xml:space="preserve"><value>Actualizado</value></data>
   <data name="TryAgain" xml:space="preserve"><value>Reintentar</value></data>
   <data name="SystemHealth" xml:space="preserve"><value>Estado del sistema</value></data>
-  <data name="SwitchToLightTheme" xml:space="preserve"><value>Cambiar al tema claro</value></data>
-  <data name="SwitchToDarkTheme" xml:space="preserve"><value>Cambiar al tema oscuro</value></data>
   <data name="SwitchProject" xml:space="preserve"><value>Cambiar de proyecto</value></data>
   <data name="StepCompleted" xml:space="preserve"><value>completado</value></data>
   <data name="StatusUnsupported" xml:space="preserve"><value>No compatible</value></data>
@@ -7195,6 +7192,14 @@
   <data name="PluginPageUnavailableText" xml:space="preserve"><value>Su plugin no está activo o no tiene licencia, un administrador ha ocultado la página o la página es solo para administradores.</value></data>
   <data name="ThemeSwitchLabel" xml:space="preserve"><value>Tema</value></data>
   <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (plugin)</value></data>
+  <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex muestra su tema claro. El tema oscuro es ahora el plugin Dark Mode, gratuito en el catálogo de plugins.</value></data>
+  <data name="ThemeNoticeTitle" xml:space="preserve"><value>El modo oscuro ahora es un plugin</value></data>
+  <data name="DarkModeDialogOpen" xml:space="preserve"><value>Abrir el catálogo de plugins</value></data>
+  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Pida a un administrador que lo instale desde el catálogo de plugins (gratis).</value></data>
+  <data name="DarkModeDialogText" xml:space="preserve"><value>Instálelo desde el catálogo de plugins (gratis).</value></data>
+  <data name="DarkModeDialogTitle" xml:space="preserve"><value>El modo oscuro es un plugin</value></data>
+  <data name="ThemeDarkModeHint" xml:space="preserve"><value>Plugin gratuito del catálogo de plugins</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Tema oscuro</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Aportaciones a la interfaz</value></data>
   <data name="UiContribHint" xml:space="preserve"><value>Las páginas, secciones, tarjetas, elementos de la barra superior, ajustes y temas de los plugins seleccionados. Una aportación oculta no se muestra a nadie hasta que la vuelva a mostrar; el plugin sigue seleccionado. Cada cambio queda en el registro de auditoría.</value></data>
   <data name="UiContribColumn" xml:space="preserve"><value>Aportación</value></data>

@@ -20,7 +20,8 @@ ni approuvé ou parrainé par eux. Leurs noms et leur code appartiennent à leur
 
 Les captures d'écran proviennent de l'application réelle, et non de maquettes. Un générateur dans le dépôt (`tools/showcase`, scénario
 `docs`) clone ces projets aux versions indiquées ci-dessus, démarre ContextIndex avec un nouveau répertoire de données, les indexe, réalise les
-captures d'écran en mode clair et sombre, en anglais et en arabe, puis les enregistre sur ce site. Les projets ne sont ni modifiés ni
+captures d'écran dans le thème clair (la page Dark Mode également dans le thème sombre), dans toutes les langues, puis les enregistre
+sur ce site. Les projets ne sont ni modifiés ni
 redistribués : ils sont lus à partir d'un clone temporaire, et les captures d'écran montrent uniquement ce que ContextIndex affiche à leur sujet (noms
 de fichiers, courts extraits, données chiffrées).
 

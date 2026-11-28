@@ -15,7 +15,10 @@ public sealed class ScreenshotRegistry
     public string About { get; set; } =
         "Generated and maintained by tools/media (dotnet run --project tools/media/ContextIndex.Media -- scan|status|regenerate). Do not edit variants by hand; see tools/media/README.md.";
     public List<LanguageInfo> Languages { get; set; } = [];
+    /// <summary>Every theme a variant may have (the light theme, and the dark theme of the Dark Mode plugin's page).</summary>
     public List<string> Themes { get; set; } = [];
+    /// <summary>The themes of a screenshot without a list of its own (<see cref="ShotEntry.Themes"/>); null: every theme of <see cref="Themes"/>.</summary>
+    public List<string>? DefaultThemes { get; set; }
     public StorageInfo Storage { get; set; } = new();
     public CaptureSettings Capture { get; set; } = new();
     /// <summary>The commit whose sources the fingerprints were last computed from (<c>scan</c>).</summary>
@@ -111,7 +114,7 @@ public sealed class ShotEntry
     /// <summary>Video compositions that use the screenshot (from the video registry).</summary>
     public List<string> Videos { get; set; } = [];
     public string Command { get; set; } = "";
-    /// <summary>The variants this screenshot needs (null: every language and theme of the registry).</summary>
+    /// <summary>The variants this screenshot needs (null: every language of the registry; its default themes).</summary>
     public List<string>? Languages { get; set; }
     public List<string>? Themes { get; set; }
     public SortedDictionary<string, VariantEntry> Variants { get; set; } = new(StringComparer.Ordinal);

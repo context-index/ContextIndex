@@ -36,7 +36,7 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
     private async Task SetThemeAsync(string theme)
     {
         await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", theme);
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-theme", Themes.Effective(theme));
     }
 
     /// <summary>The colour, top border and padding of every section heading and section.</summary>
@@ -112,7 +112,7 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
             await Expect(Headings.First).ToBeVisibleAsync();
             var styles = await SectionStylesAsync();
             Assert.Equal(AdminSections.Length, styles.Length);
-            Assert.All(styles, s => Assert.Equal(AccentText[theme], s[0]));
+            Assert.All(styles, s => Assert.Equal(AccentText[Themes.Effective(theme)], s[0]));
             Assert.Equal("0px", styles[0][1]);
             Assert.All(styles.Skip(1), s => Assert.Equal(("1px", "solid"), (s[1], s[2])));
         }

@@ -20,7 +20,7 @@ diesen Projekten oder ihren Autoren weder verbunden noch wird es von ihnen empfo
 
 Die Screenshots stammen aus der tatsächlichen Anwendung, nicht aus Mock-ups. Ein Generator im Repository (`tools/showcase`, Szenario
 `docs`) klont diese Projekte in den oben angegebenen Versionen, startet ContextIndex mit einem neuen Datenverzeichnis, indiziert die Projekte,
-erstellt die Screenshots im hellen und dunklen Modus auf Englisch und Arabisch und schreibt sie auf diese Website. Die Projekte werden weder verändert noch
+erstellt die Screenshots im hellen Design (die Seite Dark Mode auch im dunklen Design) in jeder Sprache und schreibt sie auf diese Website. Die Projekte werden weder verändert noch
 weiterverbreitet: Der Generator liest sie aus einem temporären Klon, und die Screenshots zeigen nur, was ContextIndex über sie anzeigt (Dateinamen,
 kurze Auszüge, Zahlen).
 

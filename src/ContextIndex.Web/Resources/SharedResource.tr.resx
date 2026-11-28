@@ -22,8 +22,7 @@
   <data name="KitStatus" xml:space="preserve"><value>Durum, kesinlik ve rozetler</value></data>
   <data name="KitButtons" xml:space="preserve"><value>Düğmeler ve kimlik</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Açık tema</value></data>
-  <data name="ThemeDark" xml:space="preserve"><value>Koyu tema</value></data>
-  <data name="UiKitSubtitle" xml:space="preserve"><value>Tasarım incelemesi için her iki temada tüm bileşenler ve durumlar. Yalnızca yer tutucu değerler.</value></data>
+  <data name="UiKitSubtitle" xml:space="preserve"><value>Tasarım incelemesi için geçerli temada tüm bileşenler ve durumlar. Yalnızca yer tutucu değerler.</value></data>
   <data name="UiKit" xml:space="preserve"><value>UI kiti</value></data>
   <data name="PathNestedHint" xml:space="preserve"><value>'{0}' klasörünün ({1}) içinde: dosyaları orada da kapsanıyor.</value></data>
   <data name="PathDuplicateHint" xml:space="preserve"><value>'{0}' ile aynı klasör: birini kaldırın.</value></data>
@@ -226,8 +225,6 @@
   <data name="Updated" xml:space="preserve"><value>Güncellendi</value></data>
   <data name="TryAgain" xml:space="preserve"><value>Yeniden dene</value></data>
   <data name="SystemHealth" xml:space="preserve"><value>Sistem durumu</value></data>
-  <data name="SwitchToLightTheme" xml:space="preserve"><value>Açık temaya geç</value></data>
-  <data name="SwitchToDarkTheme" xml:space="preserve"><value>Koyu temaya geç</value></data>
   <data name="SwitchProject" xml:space="preserve"><value>Proje değiştir</value></data>
   <data name="StepCompleted" xml:space="preserve"><value>tamamlandı</value></data>
   <data name="StatusUnsupported" xml:space="preserve"><value>Desteklenmiyor</value></data>
@@ -7195,6 +7192,14 @@
   <data name="PluginPageUnavailableText" xml:space="preserve"><value>Eklentisi etkin değil veya lisanslı değil, bir yönetici sayfayı gizledi ya da sayfa yalnızca yöneticiler içindir.</value></data>
   <data name="ThemeSwitchLabel" xml:space="preserve"><value>Tema</value></data>
   <data name="ThemeFromPlugin" xml:space="preserve"><value>{0} (eklenti)</value></data>
+  <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex açık temasını gösteriyor. Koyu tema artık Dark Mode eklentisi ve eklenti kataloğunda ücretsiz.</value></data>
+  <data name="ThemeNoticeTitle" xml:space="preserve"><value>Koyu mod artık bir eklenti</value></data>
+  <data name="DarkModeDialogOpen" xml:space="preserve"><value>Eklenti kataloğunu aç</value></data>
+  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Eklenti kataloğundan yüklemesi için bir yöneticiye başvurun (ücretsiz).</value></data>
+  <data name="DarkModeDialogText" xml:space="preserve"><value>Eklenti kataloğundan yükleyin (ücretsiz).</value></data>
+  <data name="DarkModeDialogTitle" xml:space="preserve"><value>Koyu mod bir eklentidir</value></data>
+  <data name="ThemeDarkModeHint" xml:space="preserve"><value>Eklenti kataloğundan ücretsiz eklenti</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Koyu tema</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Arayüz katkıları</value></data>
   <data name="UiContribHint" xml:space="preserve"><value>Seçili eklentilerin sayfaları, bölümleri, kartları, üst çubuk öğeleri, ayarları ve temaları. Gizlenen bir katkı, siz yeniden gösterene kadar kimseye gösterilmez; eklenti seçili kalır. Her değişiklik denetim günlüğüne kaydedilir.</value></data>
   <data name="UiContribColumn" xml:space="preserve"><value>Katkı</value></data>

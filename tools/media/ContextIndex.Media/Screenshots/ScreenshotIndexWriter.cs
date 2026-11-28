@@ -16,7 +16,9 @@ public static class ScreenshotIndexWriter
         b.AppendLine();
         b.AppendLine($"{registry.Shots.Count} screenshots, {variants.Count} variants ({registry.Languages.Count} languages: "
                      + string.Join(", ", registry.Languages.Select(l => l.Direction == "rtl" ? l.Code + " (RTL)" : l.Code))
-                     + $"; themes: {string.Join(", ", registry.Themes)}). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; "
+                     + $"; themes: {string.Join(", ", registry.DefaultThemes ?? registry.Themes)}"
+                     + (registry.DefaultThemes is { } defaults && registry.Themes.Except(defaults).Any() ? $", {string.Join(", ", registry.Themes.Except(defaults))} on the pages that need it" : "")
+                     + "). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; "
                      + $"metadata: `{registry.Storage.Metadata}`. Sources scanned at `{registry.ScannedAt?[..Math.Min(8, registry.ScannedAt.Length)] ?? "?"}`.");
         b.AppendLine();
         b.AppendLine($"| Status | Variants |");
@@ -80,7 +82,8 @@ public static class ScreenshotIndexWriter
             foreach (var group in outdated.GroupBy(o => (o.Id, o.Value.Status, o.Value.Reason)).OrderBy(g => g.Key.Id, StringComparer.Ordinal))
             {
                 var keys = group.Select(g => g.Key).ToList();
-                var shown = keys.Count == registry.Languages.Count * registry.Themes.Count ? "all" : string.Join(", ", keys);
+                var shown = keys.Count == registry.Languages.Count * (registry.DefaultThemes ?? registry.Themes).Count
+                            && keys.All(k => (registry.DefaultThemes ?? registry.Themes).Contains(RegistryBuilder.Split(k).Theme)) ? "all" : string.Join(", ", keys);
                 b.AppendLine($"| `{group.Key.Id}` | {shown} | {group.Key.Status} | {Escape(group.Key.Reason ?? "")} |");
             }
         }

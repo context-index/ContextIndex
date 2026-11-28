@@ -57,8 +57,11 @@ and magnifier bindings: `<img data-shot="dashboard">`, `data-theme="other"`, `da
 ## Documentation screenshots (`--scenario docs`)
 
 The screenshots of the documentation site (`website/`) come from the same real application, with real public example projects, real
-local chat models and real failure states. Every screenshot exists in the nine UI languages (en, de, fr, es, it, pt, tr, el, ar), light
-and dark, as `img/docs/<name>.<lang>.<theme>.webp` on the orphan branch `docs-screenshots` (WebP quality 0.80, rendered at device scale
+local chat models and real failure states. Every screenshot exists in the nine UI languages (en, de, fr, es, it, pt, tr, el, ar), in the
+light theme (ContextIndex's only theme: the dark theme is the Dark Mode plugin's), as `img/docs/<name>.<lang>.<theme>.webp` on the
+orphan branch `docs-screenshots`; only the screenshots of the Dark Mode page (`dark-mode/*`) also exist in the dark theme, taken with the
+plugin's documentation stand-in `Docs/DocsDarkModePlugin.cs` (the same theme id, title and colour tokens, offered to the host only during
+those captures, like the UI-contribution stand-in `Docs/DocsUiPlugin.cs`). The images are WebP quality 0.80, rendered at device scale
 factor 2; not in main), with its size and numbered marks in `website/src/data/screenshots.json` on main. The generator writes the images
 into a worktree of that branch, `website/screenshots` by default (`npm run fetch-screenshots -- --worktree` in `website/`;
 `--screenshots <dir>` for another one); commit them there, push the branch, then commit `screenshots.json` in main.
@@ -100,7 +103,8 @@ another work folder instead of cloned again.
 that are explained together, such as server, port and security of a mail server). E-mail is set up against `Docs/LocalMailbox.cs`, a
 local SMTP server in the role of MailDev that keeps the messages in memory (the notification e-mail is shown as received). The admin
 step's areas can be limited with `CONTEXTINDEX_DOCS_AREAS` (`user guide`, `monitoring`, `developers`, `administration`, `settings`,
-`observability`, or `main` for all of them; the hosts of their own: `central`, `sign-in`, `mail`, `offline`, `cloud`), its variants with
+`observability`, or `main` for all of them; `dark-mode` and `theme-notice` for the themes; the hosts of their own: `central`, `sign-in`,
+`mail`, `offline`, `cloud`), its variants with
 `CONTEXTINDEX_DOCS_VARIANTS` (`en.light`, …); the other captures are kept.
 
 **Adding a screenshot:** add `shots.PageAsync` or `shots.DetailAsync` with the name `<area>/<shot>` and its `Regions` to the step's
@@ -122,7 +126,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --compose-only
 
 **Selective runs for the media tool** (`tools/media`, which plans and starts these runs; see its README): `--only <names>` also skips the
 capture calls of the other screenshots (their captures and metadata stay as they are; the composer neither composes nor removes them),
-`--themes dark` limits a run to one theme like `--langs` to languages, and `--compare-with <dir>` compares every composed image with the
+`--themes dark` limits a run to one theme like `--langs` to languages (`dark`: the Dark Mode page's dark variants only), and `--compare-with <dir>` compares every composed image with the
 previous one at the same path in that folder (pixel by pixel in the browser) and writes the result to `<screenshots>/compare.json`.
 Every capture also records the test ids, classes, data attributes and visible texts inside the picture (`evidence` in
 `docs-captures/manifest.json`), which `media ingest` turns into the screenshot's runtime dependencies. `dotnet run --project

@@ -1,6 +1,8 @@
 @inject IStringLocalizer<SharedResource> L
-@* Theme switch for static server-rendered pages (handled by js/ci.js, no circuit needed). *@
-<button type="button" class="ci-static-theme" data-ci-theme-toggle aria-label="@L["ToggleTheme"]" title="@L["ToggleTheme"]">
+@* Theme switch for static server-rendered pages (handled by js/ci.js, no circuit needed): the light theme and the dark theme of a plugin
+   (for example the Dark Mode plugin) in turn. Hidden while no plugin offers a dark theme (StaticThemeToggle.razor.css). *@
+<button type="button" class="ci-static-theme" data-ci-theme-toggle aria-label="@L["ToggleTheme"]" title="@L["ToggleTheme"]" data-testid="static-theme-toggle"
+        data-ui-id="account.auth-layout.theme-toggle">
     <Icon Path="@Icons.Sun" Size="17" Class="ci-static-theme-sun" />
     <Icon Path="@Icons.Moon" Size="17" Class="ci-static-theme-moon" />
 </button>

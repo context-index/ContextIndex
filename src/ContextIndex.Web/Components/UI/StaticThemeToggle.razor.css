@@ -1,13 +1,15 @@
+/* Shown only while a plugin offers a dark theme (App.razor sets data-ci-dark-theme on <html>): ContextIndex itself has the light theme only. */
 .ci-static-theme {
     width: var(--ci-control-h);
     height: var(--ci-control-h);
-    display: inline-grid;
+    display: none;
     place-items: center;
     border-radius: 9px;
     border: 1px solid var(--ci-border-strong);
     background: var(--ci-surface-2);
     color: var(--ci-text-2);
 }
+:root[data-ci-dark-theme] .ci-static-theme { display: inline-grid; }
 .ci-static-theme:hover { color: var(--ci-text-strong); border-color: var(--ci-control-border); }
 .ci-static-theme ::deep .ci-static-theme-moon { display: none; }
 [data-theme="light"] .ci-static-theme ::deep .ci-static-theme-sun { display: none; }

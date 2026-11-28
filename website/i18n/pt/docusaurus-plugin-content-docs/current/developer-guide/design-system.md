@@ -5,13 +5,13 @@ description: "Os elementos fundamentais da interface web: folhas de estilo, tema
 
 A interface web (`src/ContextIndex.Web`) é uma consola para programadores construída com CSS simples e componentes Razor, sem uma framework de
 interface. Esta página descreve os seus elementos fundamentais e regras. A referência em funcionamento é a página **`/ui-kit`**, exclusiva para administradores, que
-apresenta cada componente nos temas escuro e claro, lado a lado.
+apresenta cada componente no tema em vigor (o tema claro ou o tema de plugin escolhido no seletor de temas).
 
 ## Ficheiros {#files}
 
 | Ficheiro | Finalidade |
 |---|---|
-| `wwwroot/css/tokens.css` | Tokens de design (propriedades personalizadas `--ci-*`) para o tema escuro predefinido e `[data-theme="light"]` |
+| `wwwroot/css/tokens.css` | Tokens de design (propriedades personalizadas `--ci-*`) do tema claro, o único tema do ContextIndex (`:root`, `[data-theme="light"]`) |
 | `wwwroot/css/fonts.css` | Regras `@font-face` dos tipos de letra alojados localmente em `wwwroot/fonts` (SIL OFL 1.1, consulte [Localização: Tipos de letra](./localization.md#fonts)) |
 | `wwwroot/css/base.css` | Predefinições dos elementos, contorno de foco, seleção, barras de deslocamento, movimento reduzido (as animações terminam de imediato, as transições são desativadas), ligação para saltar para o conteúdo |
 | `wwwroot/css/layout.css` | A estrutura da aplicação (barra lateral, painel deslizante, barra superior), contentor da página, grelhas das páginas, cartão de início de sessão, regras de impressão |
@@ -20,7 +20,7 @@ apresenta cada componente nos temas escuro e claro, lado a lado.
 | `wwwroot/css/tables.css` | [Tabelas adaptáveis](#responsive-tables): prioridades das colunas (`ci-col-*`), valores combinados (`ci-merge-*`), valores truncados (`Truncated`) e ações das linhas (`RowActions`), em função da largura da caixa da tabela |
 | `wwwroot/css/rtl.css` | O que as propriedades lógicas não conseguem expressar nas páginas da direita para a esquerda (consulte [Localização: Da direita para a esquerda](./localization.md#right-to-left-arabic)) |
 | `wwwroot/css/motion.css` | O [catálogo de movimento](#motion): as quinze animações de carregamento, as respetivas versões de movimento reduzido e a pausa fora do ecrã |
-| `wwwroot/js/theme-init.js` | Define `data-theme` em `<html>` antes da primeira renderização (escolha guardada ou, na sua ausência, `prefers-color-scheme`) e `ci-rm` quando se aplica `prefers-reduced-motion` |
+| `wwwroot/js/theme-init.js` | Aplica o tema antes da primeira renderização (`data-theme`, `data-ci-theme` em `<html>`: a escolha guardada, o tema de plugin escuro num sistema operativo escuro, caso contrário o claro; a migração da antiga escolha escura) e `ci-rm` quando se aplica `prefers-reduced-motion` |
 | `wwwroot/js/motion.js` | Mantém `ci-rm` atualizado, pausa as animações fora do ecrã (`data-offscreen`) ou num separador oculto (`ci-tab-hidden`), incluindo SMIL |
 | `wwwroot/js/ci.js` | Módulo ES: tema, área de transferência, auxiliares de `<dialog>`, atalhos de teclado, foco itinerante, auxiliares de caixas de lista e da paleta, deslocamento do grafo |
 | `wwwroot/js/graph-explorer.js` | O explorador de grafos |
@@ -33,9 +33,23 @@ os estilos com âmbito limitado agrupados (`ContextIndex.Web.styles.css`) e, por
 
 ## Temas {#themes}
 
-O tema escuro é o predefinido. O seletor de tema na barra superior (e nas páginas de início de sessão) guarda a escolha em `localStorage` (`ci-theme`);
-sem uma escolha guardada, `theme-init.js` segue o sistema operativo (`prefers-color-scheme: light` aplica o tema claro; qualquer outro
-valor aplica o escuro). Qualquer elemento pode definir `data-theme` para apresentar uma subárvore no outro tema, como faz `/ui-kit`.
+O ContextIndex tem um único tema próprio, o **tema claro** (`tokens.css`). Qualquer outro tema pertence a um plugin
+([Pontos de contribuição para a interface](./ui-contributions.md), tipo `theme`), por exemplo o plugin [Dark Mode](../administration/dark-mode.mdx):
+os seus tokens de cor substituem os do tema claro em `<html data-ci-theme="<plugin id>/<theme id>">` (`/plugin-themes.css`, escrito pelo
+anfitrião), e `data-theme` é a sua base (`light` ou `dark`). Por isso, cada cor que difere entre temas é um token de cor, incluindo as
+partes dos tokens compostos (`glow-1`, `glow-2` de `--ci-glow`, `shadow-color` de `--ci-shadow-overlay`).
+
+`App.razor` escreve em `<html>` os temas de plugin disponíveis no momento (`data-ci-themes="<id>=<base> …"`, `data-ci-dark-theme`: o primeiro
+com base escura) e o esquema de cores da meta (`light`, ou `light dark` com um tema de plugin escuro). `theme-init.js` aplica, antes da primeira
+renderização: o tema de plugin guardado (`localStorage` `ci-theme-plugin`, a sua base em `ci-theme`) enquanto estiver disponível; caso
+contrário, sem uma escolha explícita, o tema de plugin escuro num sistema operativo escuro; caso contrário, o tema claro, também num sistema
+operativo escuro (sem controlos de formulário nem barras de deslocamento escuros em páginas claras). Um tema guardado que não esteja
+disponível continua guardado. O tema escuro das versões anteriores (`ci-theme` `dark` sem tema de plugin) passa para o tema de plugin escuro,
+ou para o tema claro com um aviso único (`ci-theme-notice`, o componente `ThemeNotice`). O seletor de temas (`ThemeToggle`) lista o tema
+claro e os temas de plugin e, sem um tema de plugin escuro, *Tema escuro*, que abre `DarkModePluginDialog` (a entrada do plugin no
+catálogo de plugins para os administradores); o botão das páginas de início de sessão (`StaticThemeToggle`) só existe com um tema de plugin escuro.
+
+O movimento reduzido (`prefers-reduced-motion`, `ci-rm`) e as cores forçadas (`forced-colors: active`) aplicam-se em todos os temas.
 
 ## Tokens {#tokens}
 
@@ -44,12 +58,13 @@ valor aplica o escuro). Qualquer elemento pode definir `data-theme` para apresen
 | Superfícies | `bg`, `sidebar`, `surface`, `surface-2`, `surface-3`, `inset`, `hover`, `selected`; contornos `border`, `border-subtle`, `border-strong`, `border-focus`; `control-border` para controlos de formulário |
 | Texto | `text`, `text-strong`, `text-2`, `text-muted`, `text-dim` |
 | Destaque | `accent` (verde-azulado), `accent-2` (violeta, usado com moderação), `on-accent`, variantes suaves e de contorno, `inverse-*` |
-| Marca | `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` adaptados ao tema (a variante escura ou clara do símbolo e do logótipo tipográfico) e a paleta fixa `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Apenas os componentes da marca os utilizam. |
+| Marca | `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` adaptados ao tema (a variante clara do símbolo e do logótipo tipográfico; um tema escuro define as cores da variante escura) e a paleta fixa `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Apenas os componentes da marca os utilizam. |
 | Estado | `success`, `info`, `warning`, `error`, cada um com `-text`, `-soft` e `-border` |
 | Código e evidências | `code-bg`, `code-text`, `line-number`, `line-highlight`, `evidence-line`, `mark-*` |
 | Gráficos | `chart-1` … `chart-4`, `chart-error`, `chart-grid`, `chart-axis` |
 | Tipografia | `font-ui` (Inter), `font-mono` (JetBrains Mono), `font-display` (Space Grotesk); tamanhos `text-xs` … `text-xl` |
-| Espaçamento, raio, movimento | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (o brilho do esqueleto) e `motion-glow` (a intensidade do brilho da aura das tarefas longas), adaptados ao tema |
+| Efeitos | `grid-line`, `glow-1` e `glow-2` (as cores de `glow`), `hero-bg`, `hero-border`, `scrim`, `shadow-color` (de `shadow-overlay`), `scrollbar` |
+| Espaçamento, raio, movimento | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (o brilho do esqueleto, adaptado ao tema) e `motion-glow` (a intensidade do brilho da aura das tarefas longas) |
 | Disposição | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
 Utilize tokens, nunca cores literais, nos estilos dos componentes.
@@ -57,20 +72,20 @@ Utilize tokens, nunca cores literais, nos estilos dos componentes.
 ### Contraste (WCAG 2.2 AA) {#contrast}
 
 Cada token de texto é verificado sobre cada token de superfície (4.5:1), e os elementos não textuais (contornos dos controlos, contorno de foco, indicadores de estado e marcas dos
-gráficos) sobre as superfícies em que se encontram (3:1): 122 pares por tema, sem falhas. Os valores mais baixos:
+gráficos) sobre as superfícies em que se encontram (3:1): 122 pares, sem falhas. Os valores mais baixos:
 
 | Tema | Texto (pelo menos 4.5) | Elementos não textuais (pelo menos 3) |
 |---|---|---|
-| Escuro | `text-dim` / `line-number` sobre `surface-3`: 4.85 | `control-border` sobre `surface-2`: 3.21 |
 | Claro | `text-dim` / `line-number` sobre `surface-3`: 4.77 | `chart-1` sobre `surface`: 3.30 |
 
-O texto do corpo (`text` sobre `bg`) tem um contraste de 16:1 no tema escuro. Quando um token mudar, verifique novamente os pares.
+Quando um token mudar, verifique novamente os pares. Um tema de plugin é verificado pelo seu plugin (o plugin Dark Mode verifica os mesmos
+pares).
 
 ## Marca {#brand}
 
 O símbolo, as composições e os ícones encontram-se em `docs/brand` (o respetivo `README.md` é o guia da marca: ficheiros, cores, logótipo tipográfico, área de proteção e
 tamanhos mínimos). Utilize os ficheiros tal como estão; não os redesenhe, não altere as cores nem as proporções. Na interface, as cores da marca são os
-tokens `--ci-brand-*`, pelo que o símbolo usa a variante escura no tema escuro e a variante clara no tema claro. O logótipo tipográfico usa
+tokens `--ci-brand-*`, pelo que o símbolo usa a variante clara no tema claro e a variante escura num tema de plugin escuro. O logótipo tipográfico usa
 Space Grotesk SemiBold, sempre em caracteres latinos, incluindo nas páginas em árabe.
 
 As imagens raster que a aplicação web disponibiliza (`favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
@@ -152,7 +167,7 @@ páginas sem um campo de pesquisa próprio) coloca o foco nesse campo.
 Quinze animações, cada uma com **um significado fixo**: a mesma coisa move-se sempre da mesma forma e nada mais se move. São construídas a partir da
 geometria real do símbolo (`docs/brand/README.md` no repositório: a grelha de 64 unidades, a geometria simplificada do favicon a 32 px ou menos) e dos tokens,
 em CSS e SVG simples (SMIL apenas para `Orbit` e `SparkMorph`), em `wwwroot/css/motion.css`, utilizadas apenas através dos respetivos componentes
-(`Components/UI`). A página de administrador `/ui-kit` apresenta cada uma, em movimento e na versão reduzida, nos dois temas.
+(`Components/UI`). A página de administrador `/ui-kit` apresenta cada uma, em movimento e na versão reduzida, no tema em vigor.
 
 | # | Componente | Significado | Onde |
 |---|---|---|---|
@@ -245,7 +260,7 @@ vez do predefinido da framework, que ignorava o tema (uma caixa branca com o tex
   mensagem. Cada estado é anunciado uma vez numa região dinâmica cortês (a contagem decrescente não), o foco passa para a ação principal,
   Escape não o fecha enquanto faltar a ligação e as propriedades lógicas espelham-no em árabe.
 - **Testes.** `ReconnectModalTests` (bUnit: os textos nos nove idiomas, as formas da contagem decrescente comparadas com a formatação de
-  plurais do servidor) e `ReconnectDialogTests` (E2E: o navegador recusa as ligações do circuito; contraste nos dois temas, inglês e
+  plurais do servidor) e `ReconnectDialogTests` (E2E: o navegador recusa as ligações do circuito; contraste no tema claro, inglês e
   árabe, o estado de falha e a recuperação).
 
 ## Content-Security-Policy {#content-security-policy}
