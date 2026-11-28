@@ -58,6 +58,57 @@ public static class CloudCommands
             "POST /api/v1/admin/cloud/store/{pluginId}/trial", ["cloud.trial.started"], c => $"{Base}/store/{E(c.Argument(0, "plugin id"))}/trial",
             c => new JsonObject { ["email"] = c.Value("email") }, [CliOption.Text("email", "e-mail", "The administrator's e-mail (only when the server is not linked).")],
             details: "Only hardware hashes are sent (with and without the installation id), never hardware values.");
+        yield return new CliCommand("cloud buy", "<plugin-id>", "Buy a plugin: Business (default) or Professional; prints the Stripe Checkout address to open in the browser.",
+            CliModes.Remote,
+            [CliOption.Text("edition", "Business|Professional", "Business (companies, the default) or Professional (one person working commercially, one seat)."),
+             CliOption.Text("seats", "n", "Device seats (Business; default 1)."),
+             CliOption.Text("user-seats", "n", "Number of users (required for plugins licensed per device and per user)."),
+             CliOption.Text("currency", "chf|usd", "Pay in CHF or USD (default: chosen at checkout)."),
+             CliOption.Text("email", "e-mail", "The e-mail of the licence; Checkout is prefilled with it."),
+             CliOption.Flag("confirm-email", "Confirm that --email is the e-mail of the licence (required)."),
+             CliOption.Flag("wait", "Wait until the payment arrived, then print the licence key (polls at the cloud's interval).")],
+            "POST /api/v1/admin/cloud/store/{pluginId}/purchase, POST /api/v1/admin/cloud/purchase/poll", ["cloud.purchase.started", "cloud.purchase.completed"], BuyAsync,
+            Details: "Paid plugins need a linked ContextIndex Cloud account (contextindex cloud link). If this server already holds a seat of the plugin, the answer says so " +
+                     "(deviceAlreadyLicensed): the new seat is for another device. Keep the licence key: it links a reinstalled server again (contextindex cloud recover).");
+        yield return Send("cloud buy-poll", "", "Check once whether the purchase was paid; then the licences are installed and the licence key is printed once.",
+            "POST /api/v1/admin/cloud/purchase/poll", ["cloud.purchase.completed"], _ => Base + "/purchase/poll");
+        yield return Send("cloud buy-clear", "", "Forget the purchase in progress and dismiss the licence key of the last purchase.", "DELETE /api/v1/admin/cloud/purchase",
+            ["cloud.purchase.cleared"], _ => Base + "/purchase");
+        yield return Send("cloud recover", "", "Link the server again with a licence key and the e-mail used at checkout, and install the account's licences.",
+            "POST /api/v1/admin/cloud/recover", ["cloud.recovered"], _ => Base + "/recover",
+            c => new JsonObject
+            {
+                ["licenceKey"] = c.Value("licence-key") ?? throw new CliException("Give the licence key with --licence-key."),
+                ["email"] = c.Value("email") ?? throw new CliException("Give the e-mail used at checkout with --email."),
+            },
+            [CliOption.Text("licence-key", "key", "The licence key shown after the purchase (also on the receipts)."),
+             CliOption.Text("email", "e-mail", "The e-mail used at checkout.")],
+            columns: ["completed"]);
+        yield return Get("cloud subscriptions", "", "The paid subscriptions of the server: grace period, free device moves left, refund window and state.",
+            "GET /api/v1/admin/cloud/subscriptions", _ => Base + "/subscriptions",
+            details: "Each device can be moved twice a year for free. Refunds are a goodwill offer within 3 days of the first payment; every request is reviewed.");
+        yield return Send("cloud refund", "<plugin-id>", "Request a refund of the plugin's subscription (reviewed; the answer comes by e-mail).",
+            "POST /api/v1/admin/cloud/licenses/{pluginId}/refund", ["cloud.refund.requested"], c => $"{Base}/licenses/{E(c.Argument(0, "plugin id"))}/refund",
+            c => new JsonObject { ["reason"] = c.Value("reason") }, [CliOption.Text("reason", "text", "Optional: why you ask for a refund (goes to the reviewer).")],
+            confirm: c => $"Request a refund of the subscription of {c.Argument(0, "plugin id")}?",
+            details: "The plugin keeps working until the licence is revoked. With automatic refunds on, a request inside the window is refunded at once and the licence is removed.");
+        yield return Get("cloud artifacts", "<plugin-id>", "The downloads of a plugin: its package of this ContextIndex version, index bundles, models and other files.",
+            "GET /api/v1/admin/cloud/artifacts", c => $"{Base}/artifacts?pluginId={E(c.Argument(0, "plugin id"))}" + (c.Value("kind") is { } kind ? "&kind=" + E(kind) : ""),
+            columns: ["id", "kind", "version", "sizeBytes"], options: [CliOption.Text("kind", "kind", "plugin-package, index-bundle, model or other.")]);
+        yield return Get("cloud quota", "", "The download quota of each subscription in this billing cycle, the download credit and the credit packs to buy.",
+            "GET /api/v1/admin/cloud/downloads/quota", _ => Base + "/downloads/quota",
+            details: "The quota of a billing cycle does not roll over; download credit does not expire. Buy credit packs in the browser (buyUrl).");
+        yield return Get("cloud downloads", "", "The downloads of the server with their progress.", "GET /api/v1/admin/cloud/downloads", _ => Base + "/downloads",
+            columns: ["id", "artifactId", "kind", "status", "receivedBytes", "totalBytes"]);
+        yield return Send("cloud download", "<artifact-id>", "Start a download; the server downloads and verifies the parts in the background.", "POST /api/v1/admin/cloud/downloads",
+            ["cloud.download.started"], _ => Base + "/downloads",
+            c => new JsonObject { ["artifactId"] = c.Argument(0, "artifact id"), ["pluginId"] = c.Value("plugin") },
+            [CliOption.Text("plugin", "plugin-id", "The plugin the download belongs to (shown in the list).")],
+            details: "The session is charged once (quota, then download credit). Parts resume with HTTP Range after an interruption; expired links are renewed without a new charge.");
+        yield return Send("cloud download-cancel", "<id>", "Cancel a download or remove a finished one from the list (its files are deleted).", "DELETE /api/v1/admin/cloud/downloads/{id}",
+            ["cloud.download.cancelled"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}");
+        yield return Send("cloud download-install", "<id>", "Install a downloaded plugin package (the same checks as an upload).", "POST /api/v1/admin/cloud/downloads/{id}/install",
+            ["plugin.package.installed"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}/install");
         yield return Send("cloud licenses-sync", "", "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.",
             "POST /api/v1/admin/cloud/licenses/sync", ["cloud.licenses-synced"], _ => Base + "/licenses/sync",
             columns: ["received", "installed", "renewed", "unchanged", "skipped", "failed"]);
@@ -65,6 +116,56 @@ public static class CloudCommands
             "GET /api/v1/admin/cloud/licenses/{pluginId}/seats", c => $"{Base}/licenses/{E(c.Argument(0, "plugin id"))}/seats",
             details: "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.");
     }
+
+    private static async Task<int> BuyAsync(CliContext c)
+    {
+        var pluginId = c.Argument(0, "plugin id");
+        if (!c.Has("confirm-email")) throw new CliException("Confirm the licence e-mail with --email <e-mail> --confirm-email (Checkout is prefilled with it).");
+        var body = new JsonObject
+        {
+            ["edition"] = c.Value("edition"), ["seats"] = Number(c, "seats") ?? 1, ["userSeats"] = Number(c, "user-seats"), ["currency"] = c.Value("currency"),
+            ["email"] = c.Value("email") ?? throw new CliException("Give the licence e-mail with --email."), ["emailConfirmed"] = true,
+        };
+        var started = await c.Remote.SendAsync(HttpMethod.Post, $"{Base}/store/{E(pluginId)}/purchase", body);
+        var pending = started?["pending"];
+        if (c.Json && !c.Has("wait") || pending is null)
+        {
+            c.PrintNode(started);
+            return 0;
+        }
+        if (pending["deviceAlreadyLicensed"]?.GetValue<bool>() == true)
+            c.Line("This server already holds a seat of the plugin: the new seat is for another device.");
+        c.Line($"Open {pending["checkoutUrl"]?.GetValue<string>()} and complete the payment.");
+        if (!c.Has("wait"))
+        {
+            c.Line("Then run: contextindex cloud buy-poll");
+            return 0;
+        }
+        var interval = Math.Clamp(pending["interval"]?.GetValue<int>() ?? 5, 1, 60);
+        var expires = pending["expiresAt"]?.GetValue<DateTimeOffset>() ?? DateTimeOffset.UtcNow.AddDays(1);
+        while (DateTimeOffset.UtcNow < expires)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(interval));
+            var polled = await c.Remote.SendAsync(HttpMethod.Post, Base + "/purchase/poll", null);
+            if (polled?["completed"]?.GetValue<bool>() == true)
+            {
+                if (c.Json) c.PrintNode(polled);
+                else
+                {
+                    c.Line("Paid. The licences are installed.");
+                    if (polled["licenceKey"]?.GetValue<string>() is { } key) c.Line($"Licence key (keep it; it is also on the receipts): {key}");
+                }
+                return 0;
+            }
+            interval = Math.Clamp(polled?["pending"]?["interval"]?.GetValue<int>() ?? interval, 1, 120);
+        }
+        throw new CliException("The checkout expired before the payment; run 'contextindex cloud buy' again.");
+    }
+
+    private static int? Number(CliContext c, string option) =>
+        c.Value(option) is not { } text ? null
+        : int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n
+        : throw new CliException($"--{option} must be a whole number.");
 
     private static async Task<int> LinkAsync(CliContext c)
     {

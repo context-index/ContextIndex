@@ -7035,4 +7035,96 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Quota guardada.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>O que os plugins armazenaram no seu armazenamento de dados, por plugin ou entrada a entrada (só de leitura).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>As entradas armazenadas de um plugin com os seus valores, por páginas (só de leitura, auditado).</value></data>
+  <data name="CloudArtifactsNone" xml:space="preserve"><value>Sem transferências para esta versão.</value></data>
+  <data name="CloudArtifactsTitle" xml:space="preserve"><value>Transferências de {0}</value></data>
+  <data name="CloudBuy" xml:space="preserve"><value>Comprar</value></data>
+  <data name="CloudBuyCredit" xml:space="preserve"><value>Comprar mais crédito de transferência:</value></data>
+  <data name="CloudBuyTitle" xml:space="preserve"><value>Comprar {0}</value></data>
+  <data name="CloudCheckout" xml:space="preserve"><value>Continuar para o pagamento</value></data>
+  <data name="CloudCheckoutEmail" xml:space="preserve"><value>E-mail usado no pagamento</value></data>
+  <data name="CloudCurrency" xml:space="preserve"><value>Moeda</value></data>
+  <data name="CloudCurrencyCheckout" xml:space="preserve"><value>Escolhida no pagamento</value></data>
+  <data name="CloudDeviceAlreadyLicensed" xml:space="preserve"><value>Este dispositivo já tem uma licença de {0}: um novo lugar destina-se a outro dispositivo.</value></data>
+  <data name="CloudDownloadInstall" xml:space="preserve"><value>Instalar</value></data>
+  <data name="CloudDownloadInstalledToast" xml:space="preserve"><value>O pacote de plugin foi instalado.</value></data>
+  <data name="CloudDownloadKind_index-bundle" xml:space="preserve"><value>Pacote de índice</value></data>
+  <data name="CloudDownloadKind_model" xml:space="preserve"><value>Modelo</value></data>
+  <data name="CloudDownloadKind_other" xml:space="preserve"><value>Outro ficheiro</value></data>
+  <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Pacote de plugin</value></data>
+  <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} de {1} · parte {2} de {3}</value></data>
+  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>Transferência de {0} iniciada.</value></data>
+  <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>Cancelada</value></data>
+  <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Concluída</value></data>
+  <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Com falha</value></data>
+  <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Interrompida: é retomada enquanto estiver online</value></data>
+  <data name="CloudDownloadStatus_running" xml:space="preserve"><value>A transferir</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>Este servidor transfere os pacotes, os pacotes de índice e os modelos da conta vinculada diretamente do armazenamento, parte a parte, e verifica cada parte. Uma transferência interrompida é retomada enquanto o servidor estiver online. A quota de um ciclo de faturação não transita para o seguinte; o crédito de transferência não expira.</value></data>
+  <data name="CloudDownloadsTitle" xml:space="preserve"><value>Transferências</value></data>
+  <data name="CloudEdition" xml:space="preserve"><value>Edição</value></data>
+  <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: para empresas, com vários lugares de dispositivo; o número de identificação fiscal e o nome da empresa são introduzidos no pagamento.</value></data>
+  <data name="CloudEditionProfessionalText" xml:space="preserve"><value>Professional: para uma pessoa que trabalha comercialmente, com um lugar.</value></data>
+  <data name="CloudFreeMoves" xml:space="preserve"><value>Este dispositivo pode ser transferido gratuitamente mais {0, plural, one {# vez} other {# vezes}} (o período termina em {1}).</value></data>
+  <data name="CloudLicenceKey" xml:space="preserve"><value>Chave de licença</value></data>
+  <data name="CloudLicenceKeyKeep" xml:space="preserve"><value>Guarde esta chave de licença: permite vincular novamente um servidor reinstalado. Também consta dos recibos e das faturas.</value></data>
+  <data name="CloudOpenCheckout" xml:space="preserve"><value>Abrir a página de pagamento</value></data>
+  <data name="CloudPurchaseCompleted" xml:space="preserve"><value>{0} ({1}) foi pago em {2}; as licenças estão instaladas.</value></data>
+  <data name="CloudPurchaseEmail" xml:space="preserve"><value>E-mail da licença</value></data>
+  <data name="CloudPurchaseEmailConfirm" xml:space="preserve"><value>Este é o e-mail da licença</value></data>
+  <data name="CloudPurchaseEmailHint" xml:space="preserve"><value>O Stripe Checkout é pré-preenchido com este e-mail; a licença, os recibos e as faturas são enviados para ele.</value></data>
+  <data name="CloudPurchasePaidToast" xml:space="preserve"><value>{0} está pago; as licenças estão instaladas.</value></data>
+  <data name="CloudPurchasePending" xml:space="preserve"><value>A aguardar o pagamento de {0} ({1}, {2, plural, one {# lugar de dispositivo} other {# lugares de dispositivo}}) até {3}. Conclua-o na página de pagamento; esta página deteta-o em poucos segundos.</value></data>
+  <data name="CloudPurchaseTotal" xml:space="preserve"><value>Total: {0}</value></data>
+  <data name="CloudQuotaCheck" xml:space="preserve"><value>Verificar a quota</value></data>
+  <data name="CloudQuotaLine" xml:space="preserve"><value>Quota de transferência: {0} de {1} utilizados neste ciclo de faturação (até {2}); crédito de transferência restante: {3}.</value></data>
+  <data name="CloudRecover" xml:space="preserve"><value>Recuperar com uma chave de licença</value></data>
+  <data name="CloudRecoverText" xml:space="preserve"><value>Reinstalou o servidor? Introduza a chave de licença da compra (também consta dos recibos) e o e-mail usado no pagamento. O servidor é novamente vinculado a essa conta e as respetivas licenças são instaladas.</value></data>
+  <data name="CloudRecoverTitle" xml:space="preserve"><value>Vincular novamente com uma chave de licença</value></data>
+  <data name="CloudRecoveredToast" xml:space="preserve"><value>Vinculado novamente; {0, plural, one {# licença instalada} other {# licenças instaladas}}.</value></data>
+  <data name="CloudRefund" xml:space="preserve"><value>Pedir um reembolso</value></data>
+  <data name="CloudRefundDoneToast" xml:space="preserve"><value>Reembolsado; a licença de {0} foi removida.</value></data>
+  <data name="CloudRefundPending" xml:space="preserve"><value>Reembolso pedido em {0}: em revisão</value></data>
+  <data name="CloudRefundReason" xml:space="preserve"><value>Motivo (opcional)</value></data>
+  <data name="CloudRefundRefunded" xml:space="preserve"><value>Reembolsado em {0}</value></data>
+  <data name="CloudRefundSentToast" xml:space="preserve"><value>O seu pedido de reembolso está a ser revisto; responderemos por e-mail.</value></data>
+  <data name="CloudRefundText" xml:space="preserve"><value>Os reembolsos são um gesto de boa vontade no prazo de {0} dias após o primeiro pagamento: renunciou ao direito legal de livre resolução no pagamento. Cada pedido é revisto e respondido por e-mail. O plugin continua a funcionar até a licença ser revogada.</value></data>
+  <data name="CloudRefundTitle" xml:space="preserve"><value>Pedir um reembolso de {0}</value></data>
+  <data name="CloudRefundWindow" xml:space="preserve"><value>Prazo de reembolso até {0}</value></data>
+  <data name="CloudSeats" xml:space="preserve"><value>Lugares de dispositivo</value></data>
+  <data name="CloudSubscriptionInGrace" xml:space="preserve"><value>Período de tolerância até {0}: a renovação ainda não chegou</value></data>
+  <data name="CloudSubscriptionSeats" xml:space="preserve"><value>{0, plural, one {# lugar de dispositivo} other {# lugares de dispositivo}}</value></data>
+  <data name="CloudSubscriptionUntil" xml:space="preserve"><value>Válida até {0}, com tolerância até {1}</value></data>
+  <data name="CloudSubscriptionUserSeats" xml:space="preserve"><value>{0, plural, one {# lugar de utilizador} other {# lugares de utilizador}}</value></data>
+  <data name="CloudSubscriptionsHint" xml:space="preserve"><value>As licenças pagas deste servidor. Uma licença continua a funcionar durante {0} dias de tolerância após o fim enquanto a renovação é obtida. Os reembolsos são um gesto de boa vontade no prazo de {1} dias após o primeiro pagamento.</value></data>
+  <data name="CloudSubscriptionsTitle" xml:space="preserve"><value>Subscrições</value></data>
+  <data name="CloudUserSeats" xml:space="preserve"><value>Utilizadores</value></data>
+  <data name="CloudUserSeatsHint" xml:space="preserve"><value>{0} tem licença por dispositivo e por utilizador: o número de pessoas que o utilizam.</value></data>
+  <data name="NtfBody_plugin_new" xml:space="preserve"><value>{0} está agora disponível na loja do ContextIndex Cloud. {1}</value></data>
+  <data name="NtfTitle_plugin_new" xml:space="preserve"><value>Novo na loja: {0}</value></data>
+  <data name="NtfType_plugin_new" xml:space="preserve"><value>Novo plugin na loja</value></data>
+  <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>Escolha CHF ou USD, ou deixe a escolha da moeda para o pagamento.</value></data>
+  <data name="Svc_CloudDownloadChecksum" xml:space="preserve"><value>A parte {0} da transferência não corresponde à respetiva soma de verificação, mesmo depois de a transferir novamente.</value></data>
+  <data name="Svc_CloudDownloadInterrupted" xml:space="preserve"><value>A transferência foi interrompida ({0}); é retomada na próxima verificação enquanto o servidor estiver online.</value></data>
+  <data name="Svc_CloudDownloadKindInvalid" xml:space="preserve"><value>O tipo de transferência é plugin-package, index-bundle, model ou other.</value></data>
+  <data name="Svc_CloudDownloadNotEntitled" xml:space="preserve"><value>Nenhuma licença da conta vinculada inclui esta transferência.</value></data>
+  <data name="Svc_CloudDownloadNotFinished" xml:space="preserve"><value>A transferência ainda não está concluída.</value></data>
+  <data name="Svc_CloudDownloadNotFound" xml:space="preserve"><value>Não existe nenhuma transferência {0}.</value></data>
+  <data name="Svc_CloudDownloadNotPackage" xml:space="preserve"><value>Só pode ser instalado um pacote de plugin transferido.</value></data>
+  <data name="Svc_CloudDownloadQuotaExceeded" xml:space="preserve"><value>A quota de transferência está esgotada: são necessários {0} bytes e restam {1} bytes. Compre mais crédito de transferência (não expira) ou aguarde o próximo ciclo de faturação ({2}).</value></data>
+  <data name="Svc_CloudDownloadSessionExpired" xml:space="preserve"><value>A sessão de transferência expirou (após 72 horas); inicie novamente a transferência (é cobrada novamente).</value></data>
+  <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>O ContextIndex Cloud não conhece esta transferência.</value></data>
+  <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Esta transferência destina-se ao ContextIndex {0}, não a esta versão {1}.</value></data>
+  <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} não tem nenhuma edição {1} à venda; escolha Business ou Professional.</value></data>
+  <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Introduza a chave de licença e o e-mail usado no pagamento.</value></data>
+  <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Nenhuma licença corresponde a esta chave e a este endereço de e-mail.</value></data>
+  <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>Não há nenhuma compra em curso.</value></data>
+  <data name="Svc_CloudNotForSale" xml:space="preserve"><value>{0} não está à venda.</value></data>
+  <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>Introduza o e-mail da licença e confirme-o: o Stripe Checkout é pré-preenchido com ele e a licença e os respetivos recibos são enviados para ele.</value></data>
+  <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>A sessão de pagamento terminou sem pagamento; inicie novamente a compra.</value></data>
+  <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>Os plugins pagos precisam de uma conta do ContextIndex Cloud: vincule primeiro esta instalação a uma conta.</value></data>
+  <data name="Svc_CloudPurchaseSeats" xml:space="preserve"><value>Escolha entre 1 e {0} lugares de dispositivo.</value></data>
+  <data name="Svc_CloudRefundAlreadyRequested" xml:space="preserve"><value>Já foi pedido um reembolso para esta subscrição; a resposta chega por e-mail.</value></data>
+  <data name="Svc_CloudRefundNotPaid" xml:space="preserve"><value>{0} não tem nenhuma licença paga do ContextIndex Cloud neste servidor que possa ser reembolsada.</value></data>
+  <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>Não está disponível nenhum reembolso para esta subscrição.</value></data>
+  <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>As compras não estão disponíveis.</value></data>
+  <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>{0} tem licença por dispositivo e por utilizador: introduza o número de utilizadores (1-{1}).</value></data>
 </root>

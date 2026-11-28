@@ -10,8 +10,8 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ContextIndex.E2ETests.Tests;
 
-/// <summary>A server with the release switch on, talking to a local fake ContextIndex Cloud (no network).</summary>
-public sealed class CloudServerFixture : ServerFixture
+/// <summary>A server with the release switch on, talking to a local fake ContextIndex Cloud (no network); subclasses choose the cloud's plugins.</summary>
+public abstract class CloudServerFixtureBase : ServerFixture
 {
     public FakeCloud Cloud { get; } = new(CloudClient.HostVersion);
 
@@ -27,18 +27,31 @@ public sealed class CloudServerFixture : ServerFixture
         ConfigureServices = services =>
         {
             services.AddHttpClient(CloudClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Cloud);
+            services.AddHttpClient(CloudDownloadManager.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Cloud);
             services.AddHttpClient(LicenseServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Cloud);
         },
     };
 
+    /// <summary>The cloud's plugins and switches.</summary>
+    protected abstract void Configure(FakeCloud cloud);
+
     protected override async Task SeedAsync(AppServer app)
     {
-        Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 3));
-        Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.old-plugin", "Old plugin", State: "retired"));
+        Configure(Cloud);
         await using var scope = app.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var admin = await users.FindByNameAsync(AppServer.AdminUser);
         await users.SetEmailAsync(admin!, "admin@example.org");
+    }
+}
+
+/// <summary>A cloud with a plugin that has a free Personal licence and a retired plugin.</summary>
+public sealed class CloudServerFixture : CloudServerFixtureBase
+{
+    protected override void Configure(FakeCloud cloud)
+    {
+        cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 3));
+        cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.old-plugin", "Old plugin", State: "retired"));
     }
 }
 

@@ -172,6 +172,8 @@ public static class NotificationEventTypes
     public const string PluginLicenseExpiring = "plugin.license_expiring";
     /// <summary>A plugin license is not fully valid: grace period, expired, no seat, e-mail mismatch, clock turned back, invalid signature.</summary>
     public const string PluginLicenseProblem = "plugin.license_problem";
+    /// <summary>A new plugin became available in the ContextIndex Cloud store (only with the release switch on; administrators).</summary>
+    public const string PluginNew = "plugin.new";
 
     // ---------------------------------------------------------------- security
     public const string SignInLockout = "security.lockout";

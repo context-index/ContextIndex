@@ -7035,4 +7035,96 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Το όριο αποθηκεύτηκε.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>Ό,τι αποθήκευσαν τα πρόσθετα στον χώρο αποθήκευσης δεδομένων τους, ανά πρόσθετο ή ανά καταχώριση (μόνο για ανάγνωση).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>Οι αποθηκευμένες καταχωρίσεις ενός πρόσθετου με τις τιμές τους, σε σελίδες (μόνο για ανάγνωση, με καταγραφή ελέγχου).</value></data>
+  <data name="CloudArtifactsNone" xml:space="preserve"><value>Δεν υπάρχουν λήψεις για αυτή την έκδοση.</value></data>
+  <data name="CloudArtifactsTitle" xml:space="preserve"><value>Λήψεις του {0}</value></data>
+  <data name="CloudBuy" xml:space="preserve"><value>Αγορά</value></data>
+  <data name="CloudBuyCredit" xml:space="preserve"><value>Αγορά επιπλέον πίστωσης λήψεων:</value></data>
+  <data name="CloudBuyTitle" xml:space="preserve"><value>Αγορά του {0}</value></data>
+  <data name="CloudCheckout" xml:space="preserve"><value>Συνέχεια στην πληρωμή</value></data>
+  <data name="CloudCheckoutEmail" xml:space="preserve"><value>E-mail που χρησιμοποιήθηκε στην πληρωμή</value></data>
+  <data name="CloudCurrency" xml:space="preserve"><value>Νόμισμα</value></data>
+  <data name="CloudCurrencyCheckout" xml:space="preserve"><value>Επιλέγεται κατά την πληρωμή</value></data>
+  <data name="CloudDeviceAlreadyLicensed" xml:space="preserve"><value>Αυτή η συσκευή έχει ήδη άδεια για το {0}: μια νέα θέση προορίζεται για άλλη συσκευή.</value></data>
+  <data name="CloudDownloadInstall" xml:space="preserve"><value>Εγκατάσταση</value></data>
+  <data name="CloudDownloadInstalledToast" xml:space="preserve"><value>Το πακέτο προσθέτου εγκαταστάθηκε.</value></data>
+  <data name="CloudDownloadKind_index-bundle" xml:space="preserve"><value>Πακέτο ευρετηρίου</value></data>
+  <data name="CloudDownloadKind_model" xml:space="preserve"><value>Μοντέλο</value></data>
+  <data name="CloudDownloadKind_other" xml:space="preserve"><value>Άλλο αρχείο</value></data>
+  <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Πακέτο προσθέτου</value></data>
+  <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} από {1} · τμήμα {2} από {3}</value></data>
+  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>Η λήψη του {0} ξεκίνησε.</value></data>
+  <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Ολοκληρώθηκε</value></data>
+  <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Διακόπηκε: συνεχίζεται όσο υπάρχει σύνδεση</value></data>
+  <data name="CloudDownloadStatus_running" xml:space="preserve"><value>Λήψη σε εξέλιξη</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>Αυτός ο διακομιστής κατεβάζει τα πακέτα, τα πακέτα ευρετηρίου και τα μοντέλα του συνδεδεμένου λογαριασμού απευθείας από τον χώρο αποθήκευσης, τμήμα προς τμήμα, και επαληθεύει κάθε τμήμα. Μια λήψη που διακόπηκε συνεχίζεται όσο ο διακομιστής είναι online. Το όριο ενός κύκλου χρέωσης δεν μεταφέρεται στον επόμενο· η πίστωση λήψεων δεν λήγει.</value></data>
+  <data name="CloudDownloadsTitle" xml:space="preserve"><value>Λήψεις</value></data>
+  <data name="CloudEdition" xml:space="preserve"><value>Έκδοση</value></data>
+  <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: για εταιρείες, με πολλές θέσεις συσκευών· ο αριθμός φορολογικού μητρώου και η επωνυμία της εταιρείας εισάγονται κατά την πληρωμή.</value></data>
+  <data name="CloudEditionProfessionalText" xml:space="preserve"><value>Professional: για ένα άτομο που εργάζεται εμπορικά, με μία θέση.</value></data>
+  <data name="CloudFreeMoves" xml:space="preserve"><value>Αυτή η συσκευή μπορεί να μεταφερθεί δωρεάν ακόμη {0} φορά(ές) (η περίοδος λήγει στις {1}).</value></data>
+  <data name="CloudLicenceKey" xml:space="preserve"><value>Κλειδί άδειας</value></data>
+  <data name="CloudLicenceKeyKeep" xml:space="preserve"><value>Φυλάξτε αυτό το κλειδί άδειας: συνδέει ξανά έναν διακομιστή που επανεγκαταστάθηκε. Υπάρχει επίσης στις αποδείξεις και στα τιμολόγια.</value></data>
+  <data name="CloudOpenCheckout" xml:space="preserve"><value>Άνοιγμα σελίδας πληρωμής</value></data>
+  <data name="CloudPurchaseCompleted" xml:space="preserve"><value>Το {0} ({1}) πληρώθηκε στις {2}· οι άδειες εγκαταστάθηκαν.</value></data>
+  <data name="CloudPurchaseEmail" xml:space="preserve"><value>E-mail άδειας</value></data>
+  <data name="CloudPurchaseEmailConfirm" xml:space="preserve"><value>Αυτό είναι το e-mail της άδειας</value></data>
+  <data name="CloudPurchaseEmailHint" xml:space="preserve"><value>Η σελίδα πληρωμής προσυμπληρώνεται με αυτό το e-mail· η άδεια, οι αποδείξεις και τα τιμολόγια αποστέλλονται σε αυτό.</value></data>
+  <data name="CloudPurchasePaidToast" xml:space="preserve"><value>Το {0} πληρώθηκε· οι άδειες εγκαταστάθηκαν.</value></data>
+  <data name="CloudPurchasePending" xml:space="preserve"><value>Αναμονή για την πληρωμή του {0} ({1}, {2} θέση(εις) συσκευής) έως {3}. Ολοκληρώστε τη στη σελίδα πληρωμής· αυτή η σελίδα την αντιλαμβάνεται μέσα σε λίγα δευτερόλεπτα.</value></data>
+  <data name="CloudPurchaseTotal" xml:space="preserve"><value>Σύνολο: {0}</value></data>
+  <data name="CloudQuotaCheck" xml:space="preserve"><value>Έλεγχος ορίου</value></data>
+  <data name="CloudQuotaLine" xml:space="preserve"><value>Όριο λήψεων: χρησιμοποιήθηκαν {0} από {1} σε αυτόν τον κύκλο χρέωσης (έως {2})· υπόλοιπη πίστωση λήψεων: {3}.</value></data>
+  <data name="CloudRecover" xml:space="preserve"><value>Ανάκτηση με κλειδί άδειας</value></data>
+  <data name="CloudRecoverText" xml:space="preserve"><value>Επανεγκαταστήσατε τον διακομιστή; Εισαγάγετε το κλειδί άδειας της αγοράς (υπάρχει και στις αποδείξεις) και το e-mail που χρησιμοποιήθηκε στην πληρωμή. Ο διακομιστής συνδέεται ξανά με εκείνον τον λογαριασμό και οι άδειές του εγκαθίστανται.</value></data>
+  <data name="CloudRecoverTitle" xml:space="preserve"><value>Νέα σύνδεση με κλειδί άδειας</value></data>
+  <data name="CloudRecoveredToast" xml:space="preserve"><value>Έγινε νέα σύνδεση· εγκαταστάθηκαν {0} άδεια(ες).</value></data>
+  <data name="CloudRefund" xml:space="preserve"><value>Αίτηση επιστροφής χρημάτων</value></data>
+  <data name="CloudRefundDoneToast" xml:space="preserve"><value>Τα χρήματα επιστράφηκαν· η άδεια του {0} αφαιρέθηκε.</value></data>
+  <data name="CloudRefundPending" xml:space="preserve"><value>Αίτηση επιστροφής χρημάτων στις {0}: υπό έλεγχο</value></data>
+  <data name="CloudRefundReason" xml:space="preserve"><value>Αιτία (προαιρετικό)</value></data>
+  <data name="CloudRefundRefunded" xml:space="preserve"><value>Επιστροφή χρημάτων στις {0}</value></data>
+  <data name="CloudRefundSentToast" xml:space="preserve"><value>Το αίτημα επιστροφής χρημάτων σας ελέγχεται· θα απαντήσουμε μέσω e-mail.</value></data>
+  <data name="CloudRefundText" xml:space="preserve"><value>Οι επιστροφές χρημάτων είναι προσφορά καλής θέλησης εντός {0} ημερών από την πρώτη πληρωμή: κατά την πληρωμή παραιτηθήκατε από το νόμιμο δικαίωμα υπαναχώρησης. Κάθε αίτημα ελέγχεται και απαντάται μέσω e-mail. Το πρόσθετο συνεχίζει να λειτουργεί μέχρι να ανακληθεί η άδεια.</value></data>
+  <data name="CloudRefundTitle" xml:space="preserve"><value>Αίτηση επιστροφής χρημάτων για το {0}</value></data>
+  <data name="CloudRefundWindow" xml:space="preserve"><value>Προθεσμία επιστροφής χρημάτων έως {0}</value></data>
+  <data name="CloudSeats" xml:space="preserve"><value>Θέσεις συσκευών</value></data>
+  <data name="CloudSubscriptionInGrace" xml:space="preserve"><value>Περίοδος χάριτος έως {0}: η ανανέωση δεν έχει φτάσει ακόμη</value></data>
+  <data name="CloudSubscriptionSeats" xml:space="preserve"><value>{0} θέση(εις) συσκευής</value></data>
+  <data name="CloudSubscriptionUntil" xml:space="preserve"><value>Ισχύει έως {0}, με περίοδο χάριτος έως {1}</value></data>
+  <data name="CloudSubscriptionUserSeats" xml:space="preserve"><value>{0} θέση(εις) χρήστη</value></data>
+  <data name="CloudSubscriptionsHint" xml:space="preserve"><value>Οι άδειες επί πληρωμή αυτού του διακομιστή. Μια άδεια συνεχίζει να λειτουργεί για {0} ημέρες περιόδου χάριτος μετά τη λήξη της, όσο ανακτάται η ανανέωση. Οι επιστροφές χρημάτων είναι προσφορά καλής θέλησης εντός {1} ημερών από την πρώτη πληρωμή.</value></data>
+  <data name="CloudSubscriptionsTitle" xml:space="preserve"><value>Συνδρομές</value></data>
+  <data name="CloudUserSeats" xml:space="preserve"><value>Χρήστες</value></data>
+  <data name="CloudUserSeatsHint" xml:space="preserve"><value>Το {0} αδειοδοτείται ανά συσκευή και ανά χρήστη: ο αριθμός των ατόμων που το χρησιμοποιούν.</value></data>
+  <data name="NtfBody_plugin_new" xml:space="preserve"><value>Το {0} είναι πλέον διαθέσιμο στο κατάστημα του ContextIndex Cloud. {1}</value></data>
+  <data name="NtfTitle_plugin_new" xml:space="preserve"><value>Νέο στο κατάστημα: {0}</value></data>
+  <data name="NtfType_plugin_new" xml:space="preserve"><value>Νέο πρόσθετο στο κατάστημα</value></data>
+  <data name="Svc_CloudCurrencyInvalid" xml:space="preserve"><value>Επιλέξτε CHF ή USD ή αφήστε την επιλογή του νομίσματος στη σελίδα πληρωμής.</value></data>
+  <data name="Svc_CloudDownloadChecksum" xml:space="preserve"><value>Το τμήμα {0} της λήψης δεν αντιστοιχεί στο άθροισμα ελέγχου του, ακόμη και μετά από νέα λήψη.</value></data>
+  <data name="Svc_CloudDownloadInterrupted" xml:space="preserve"><value>Η λήψη διακόπηκε ({0})· συνεχίζεται με τον επόμενο έλεγχο όσο ο διακομιστής είναι online.</value></data>
+  <data name="Svc_CloudDownloadKindInvalid" xml:space="preserve"><value>Το είδος της λήψης είναι plugin-package, index-bundle, model ή other.</value></data>
+  <data name="Svc_CloudDownloadNotEntitled" xml:space="preserve"><value>Καμία άδεια του συνδεδεμένου λογαριασμού δεν περιλαμβάνει αυτή τη λήψη.</value></data>
+  <data name="Svc_CloudDownloadNotFinished" xml:space="preserve"><value>Η λήψη δεν έχει ολοκληρωθεί ακόμη.</value></data>
+  <data name="Svc_CloudDownloadNotFound" xml:space="preserve"><value>Δεν υπάρχει λήψη {0}.</value></data>
+  <data name="Svc_CloudDownloadNotPackage" xml:space="preserve"><value>Μόνο ένα ληφθέν πακέτο προσθέτου μπορεί να εγκατασταθεί.</value></data>
+  <data name="Svc_CloudDownloadQuotaExceeded" xml:space="preserve"><value>Το όριο λήψεων εξαντλήθηκε: χρειάζονται {0} bytes, απομένουν {1} bytes. Αγοράστε επιπλέον πίστωση λήψεων (δεν λήγει) ή περιμένετε τον επόμενο κύκλο χρέωσης ({2}).</value></data>
+  <data name="Svc_CloudDownloadSessionExpired" xml:space="preserve"><value>Η συνεδρία λήψης έληξε (μετά από 72 ώρες)· ξεκινήστε ξανά τη λήψη (χρεώνεται ξανά).</value></data>
+  <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>Το ContextIndex Cloud δεν γνωρίζει αυτή τη λήψη.</value></data>
+  <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Αυτή η λήψη είναι για το ContextIndex {0}, όχι για αυτή την έκδοση {1}.</value></data>
+  <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>Το {0} δεν διαθέτει προς πώληση έκδοση {1}· επιλέξτε Business ή Professional.</value></data>
+  <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Εισαγάγετε το κλειδί άδειας και το e-mail που χρησιμοποιήθηκε στην πληρωμή.</value></data>
+  <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Καμία άδεια δεν αντιστοιχεί σε αυτό το κλειδί και αυτή τη διεύθυνση e-mail.</value></data>
+  <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>Δεν υπάρχει αγορά σε εξέλιξη.</value></data>
+  <data name="Svc_CloudNotForSale" xml:space="preserve"><value>Το {0} δεν διατίθεται προς πώληση.</value></data>
+  <data name="Svc_CloudPurchaseEmailRequired" xml:space="preserve"><value>Εισαγάγετε το e-mail της άδειας και επιβεβαιώστε το: η σελίδα πληρωμής προσυμπληρώνεται με αυτό και η άδεια και οι αποδείξεις της αποστέλλονται σε αυτό.</value></data>
+  <data name="Svc_CloudPurchaseExpired" xml:space="preserve"><value>Η σελίδα πληρωμής έκλεισε χωρίς πληρωμή· ξεκινήστε ξανά την αγορά.</value></data>
+  <data name="Svc_CloudPurchaseNeedsLink" xml:space="preserve"><value>Τα πρόσθετα επί πληρωμή χρειάζονται λογαριασμό ContextIndex Cloud: συνδέστε πρώτα αυτή την εγκατάσταση με έναν λογαριασμό.</value></data>
+  <data name="Svc_CloudPurchaseSeats" xml:space="preserve"><value>Επιλέξτε από 1 έως {0} θέση(εις) συσκευής.</value></data>
+  <data name="Svc_CloudRefundAlreadyRequested" xml:space="preserve"><value>Έχει ήδη υποβληθεί αίτηση επιστροφής χρημάτων για αυτή τη συνδρομή· η απάντηση θα σταλεί μέσω e-mail.</value></data>
+  <data name="Svc_CloudRefundNotPaid" xml:space="preserve"><value>Το {0} δεν έχει σε αυτόν τον διακομιστή άδεια επί πληρωμή του ContextIndex Cloud για την οποία μπορεί να γίνει επιστροφή χρημάτων.</value></data>
+  <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>Δεν είναι διαθέσιμη επιστροφή χρημάτων για αυτή τη συνδρομή.</value></data>
+  <data name="Svc_CloudSalesClosed" xml:space="preserve"><value>Οι αγορές δεν είναι διαθέσιμες.</value></data>
+  <data name="Svc_CloudUserSeatsRequired" xml:space="preserve"><value>Το {0} αδειοδοτείται ανά συσκευή και ανά χρήστη: εισαγάγετε τον αριθμό των χρηστών (1-{1}).</value></data>
 </root>

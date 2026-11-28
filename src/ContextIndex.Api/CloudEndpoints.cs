@@ -77,6 +77,68 @@ public static class CloudEndpoints
             .WithSummary("Start a trial of a plugin (its length is the cloud's) and activate its seat; sends hardware hashes only, never hardware values.")
             .Produces<CloudLicenseResult>();
 
+        cloud.MapPost("/store/{pluginId}/purchase", async (HttpContext http, CloudService service, string pluginId, CloudPurchaseRequest request) =>
+                Results.Ok(await service.StartPurchaseAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)))
+            .Audited("cloud.purchase.started")
+            .WithSummary("Buy a plugin: Business (default) or Professional, seats, user seats, currency; returns the Stripe Checkout address to open in the browser.")
+            .WithDescription("email is the licence e-mail Checkout is prefilled with; emailConfirmed must be true. In accounts mode the installation must be linked first. " +
+                             "deviceAlreadyLicensed in the answer: this device already holds a seat of the plugin, the new seat is for another device. Then poll POST /api/v1/admin/cloud/purchase/poll.")
+            .Produces<CloudPurchaseResult>();
+        cloud.MapPost("/purchase/poll", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.PollPurchaseAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .Audited("cloud.purchase.completed")
+            .WithSummary("Check once whether the purchase was paid (respects the cloud's interval); when it was, the licences are installed and the licence key is returned once.")
+            .Produces<CloudPurchaseResult>();
+        cloud.MapDelete("/purchase", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.ClearPurchaseAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .Audited("cloud.purchase.cleared")
+            .WithSummary("Forget the purchase in progress and dismiss the licence key of the last purchase.")
+            .Produces<CloudOverview>();
+        cloud.MapPost("/recover", async (HttpContext http, CloudService service, CloudRecoverRequest request) =>
+                Results.Ok(await service.RecoverAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("cloud.recovered")
+            .WithSummary("Link this installation again with a licence key and the e-mail used at checkout, and install the account's licences.")
+            .Produces<CloudPurchaseResult>();
+
+        cloud.MapGet("/subscriptions", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.GetSubscriptionsAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The paid subscriptions of this server: the licence with its grace period, the free device moves left and the refund window and state.")
+            .Produces<CloudSubscriptions>();
+        cloud.MapPost("/licenses/{pluginId}/refund", async (HttpContext http, CloudService service, string pluginId, CloudRefundRequest request) =>
+                Results.Ok(await service.RequestRefundAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)))
+            .Audited("cloud.refund.requested")
+            .WithSummary("Request a refund of the plugin's subscription (voluntary window of 3 days after the first payment; every request is reviewed).")
+            .WithDescription("Normally the request is pending review and the plugin keeps working until the licence is revoked; with automatic refunds on, a request inside the window is refunded at once and the licence is removed.")
+            .Produces<CloudSubscriptions>();
+        cloud.MapGet("/artifacts", async (HttpContext http, CloudService service, string pluginId, string? kind) =>
+                Results.Ok(await service.ListArtifactsAsync(await http.GetAccessScopeAsync(), pluginId, kind, http.RequestAborted)))
+            .WithSummary("The downloads of a plugin: its package of exactly this ContextIndex version, index bundles, models and other files.")
+            .WithDescription("kind: plugin-package, index-bundle, model or other (optional).")
+            .Produces<IReadOnlyList<CloudArtifact>>();
+        cloud.MapGet("/downloads/quota", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.GetQuotaAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The download quota of each subscription in this billing cycle and the account's download credit, with the credit packs to buy.")
+            .Produces<CloudQuotaInfo>();
+        cloud.MapGet("/downloads", async (HttpContext http, CloudService service) =>
+                Results.Ok(await service.ListDownloadsAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("The downloads of this server with their progress (running, interrupted, completed, failed).")
+            .Produces<IReadOnlyList<CloudDownloadInfo>>();
+        cloud.MapPost("/downloads", async (HttpContext http, CloudService service, CloudDownloadRequest request) =>
+                Results.Ok(await service.StartDownloadAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("cloud.download.started")
+            .WithSummary("Start a download: the session is charged once (quota, then download credit); the parts are downloaded in the background and verified.")
+            .WithDescription("Parts resume with HTTP Range after an interruption or a restart; expired links are renewed without a new charge. A used-up quota answers 400 with the needed and the remaining bytes (see GET /api/v1/admin/cloud/downloads/quota for the credit packs).")
+            .Produces<CloudDownloadInfo>();
+        cloud.MapDelete("/downloads/{id}", async (HttpContext http, CloudService service, string id) =>
+                Results.Ok(await service.CancelDownloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .Audited("cloud.download.cancelled")
+            .WithSummary("Cancel a download or remove a finished one from the list; its files are deleted.")
+            .Produces<IReadOnlyList<CloudDownloadInfo>>();
+        cloud.MapPost("/downloads/{id}/install", async (HttpContext http, CloudService service, string id) =>
+                Results.Ok(await service.InstallDownloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .Audited("plugin.package.installed")
+            .WithSummary("Install a downloaded plugin package (the same signature, policy and licence checks as an upload).")
+            .Produces<ContextIndex.Infrastructure.Plugins.PluginInstallResult>();
         cloud.MapPost("/licenses/sync", async (HttpContext http, CloudService service) =>
                 Results.Ok(await service.SyncLicensesAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("cloud.licenses-synced")
@@ -99,6 +161,17 @@ public static class CloudEndpoints
         ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudFreeLicenseRequest),
             [new("confirm", "Non-commercial use confirmed for the shown terms", new CloudFreeLicenseRequest(true, "2026-11"))]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudPurchaseRequest),
+        [
+            new("business", "Business with three device seats, prefilled e-mail", new CloudPurchaseRequest("Business", 3, null, null, "admin@example.org", true)),
+            new("professional", "Professional (one person, one seat) in CHF", new CloudPurchaseRequest("Professional", 1, null, "chf", "admin@example.org", true)),
+        ]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudRecoverRequest),
+            [new("recover", "Licence key and the e-mail used at checkout", new CloudRecoverRequest("CIK-0123-4567-89AB", "admin@example.org"))]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudRefundRequest),
+            [new("reason", "With a reason for the reviewer", new CloudRefundRequest("The plugin does not support our GPU."))]);
+        Documentation.ApiRequestExamples.Register(typeof(CloudDownloadRequest),
+            [new("package", "The plugin package of this version", new CloudDownloadRequest("art_contextindex.npu-acceleration", "contextindex.npu-acceleration"))]);
         Documentation.ApiRequestExamples.Register(typeof(CloudTrialRequest),
         [
             new("linked", "This installation is linked to an account", new CloudTrialRequest()),

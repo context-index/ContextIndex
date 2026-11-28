@@ -48,6 +48,52 @@ public sealed record CloudFreeLicenseState
     public string? PromotionCode { get; init; }
 }
 
+/// <summary>An in-app purchase waiting for the payment in Stripe Checkout (the poll token is encrypted).</summary>
+public sealed record CloudPendingPurchaseState
+{
+    public string ProtectedPollToken { get; init; } = "";
+    public string PurchaseId { get; init; } = "";
+    public string PluginId { get; init; } = "";
+    public string? PluginName { get; init; }
+    public string Edition { get; init; } = "";
+    public string PlanId { get; init; } = "";
+    public int Seats { get; init; } = 1;
+    public int? UserSeats { get; init; }
+    public string? Currency { get; init; }
+    public string? Email { get; init; }
+    public string CheckoutUrl { get; init; } = "";
+    public DateTimeOffset StartedAt { get; init; }
+    public string StartedBy { get; init; } = "";
+    public DateTimeOffset ExpiresAt { get; init; }
+    public int Interval { get; init; } = 5;
+    public DateTimeOffset? NextPollAt { get; init; }
+    public bool DeviceAlreadyLicensed { get; init; }
+}
+
+/// <summary>A completed purchase; the licence key (encrypted) is shown until the administrator dismisses it.</summary>
+public sealed record CloudCompletedPurchaseState
+{
+    public string PluginId { get; init; } = "";
+    public string? PluginName { get; init; }
+    public string Edition { get; init; } = "";
+    public int Seats { get; init; } = 1;
+    public DateTimeOffset CompletedAt { get; init; }
+    public string? ProtectedLicenceKey { get; init; }
+    public string? Licenses { get; init; }
+}
+
+/// <summary>A refund request of a subscription.</summary>
+public sealed record CloudRefundState
+{
+    public string RefundId { get; init; } = "";
+    public string PluginId { get; init; } = "";
+    public string Status { get; init; } = "pending-review";
+    public bool WithinWindow { get; init; }
+    public DateTimeOffset? WindowEndsAt { get; init; }
+    public DateTimeOffset RequestedAt { get; init; }
+    public string RequestedBy { get; init; } = "";
+}
+
 /// <summary>The cloud connection of this installation (ci_settings key <c>cloud.connection</c>). The instance token is encrypted with Data Protection.</summary>
 public sealed record CloudConnectionState
 {
@@ -69,6 +115,12 @@ public sealed record CloudConnectionState
     public string? LastLicenseSyncResult { get; init; }
     public DateTimeOffset? LastReconnectAt { get; init; }
     public Dictionary<string, CloudFreeLicenseState> FreeLicenses { get; init; } = new(StringComparer.Ordinal);
+    public CloudPendingPurchaseState? PendingPurchase { get; init; }
+    public CloudCompletedPurchaseState? CompletedPurchase { get; init; }
+    /// <summary>Refund requests per subscription id.</summary>
+    public Dictionary<string, CloudRefundState> Refunds { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>The last successful check for new plugins (<c>GET /api/v1/catalog/new?since=</c>); null = never (the first check only sets the mark).</summary>
+    public DateTimeOffset? NewPluginsCheckedAt { get; init; }
 
     [JsonIgnore] public bool Linked => ProtectedToken is not null;
 }
@@ -121,6 +173,34 @@ public sealed class CloudStateStore(IServiceProvider services)
         var updated = change(await ReadConnectionAsync(db, cancellationToken));
         await WriteConnectionAsync(db, updated, actor, cancellationToken);
         return updated;
+    }
+
+    public const string DownloadsKey = "cloud.downloads";
+    private static readonly SemaphoreSlim DownloadsGate = new(1, 1);
+
+    public Task<CloudDownloadsState> ReadDownloadsAsync(ContextIndexDbContext db, CancellationToken cancellationToken) =>
+        ReadAsync<CloudDownloadsState>(db, DownloadsKey, cancellationToken);
+
+    /// <summary>Changes one download (serialized: several downloads run at once); null from <paramref name="change"/> removes it.</summary>
+    public async Task<CloudDownloadState?> UpdateDownloadAsync(ContextIndexDbContext db, string id, Func<CloudDownloadState?, CloudDownloadState?> change, CancellationToken cancellationToken)
+    {
+        await DownloadsGate.WaitAsync(cancellationToken);
+        try
+        {
+            var state = await ReadDownloadsAsync(db, cancellationToken);
+            var updated = change(state.Downloads.GetValueOrDefault(id));
+            var all = new Dictionary<string, CloudDownloadState>(state.Downloads, StringComparer.Ordinal);
+            if (updated is null) all.Remove(id);
+            else all[id] = updated;
+            // Keep the newest 50 downloads.
+            var kept = all.Values.OrderByDescending(d => d.StartedAt).Take(50).ToDictionary(d => d.Id, StringComparer.Ordinal);
+            await WriteAsync(db, DownloadsKey, new CloudDownloadsState { Downloads = kept }, "system", cancellationToken);
+            return updated;
+        }
+        finally
+        {
+            DownloadsGate.Release();
+        }
     }
 
     public Task<CloudCatalogState> ReadCatalogAsync(ContextIndexDbContext db, CancellationToken cancellationToken) =>

@@ -74,7 +74,8 @@ public sealed class NotificationAdminService(
     TelegramClient telegram,
     NotificationBaseUrl baseUrl,
     IAuditLog audit,
-    TimeProvider time)
+    TimeProvider time,
+    NotificationTypeAvailability? availability = null)
 {
     public async Task<NotificationAdminView> GetAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -88,7 +89,7 @@ public sealed class NotificationAdminService(
             HasSmtpPassword = await settingsStore.HasSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken),
             HasTelegramToken = await settingsStore.HasSecretAsync(NotificationSecrets.TelegramBotToken, cancellationToken),
             ConfiguredBaseUrl = baseUrl.Value,
-            Types = TypeViews(settings),
+            Types = TypeViews(settings, availability),
             Webhooks = hooks.Select(WebhookManager.ToView).ToList(),
             PendingDeliveries = await db.NotificationDeliveries.CountAsync(d => d.Status == DeliveryStatus.Pending || d.Status == DeliveryStatus.Retrying
                                                                              || d.Status == DeliveryStatus.Sending, cancellationToken),
@@ -96,7 +97,7 @@ public sealed class NotificationAdminService(
         };
     }
 
-    public static IReadOnlyList<NotificationTypeView> TypeViews(NotificationSettings settings) => NotificationCatalog.All.Select(t =>
+    public static IReadOnlyList<NotificationTypeView> TypeViews(NotificationSettings settings, NotificationTypeAvailability? availability = null) => NotificationCatalog.Offered(availability).Select(t =>
     {
         var policy = settings.TypePolicyFor(t);
         return new NotificationTypeView(t.Id, t.Group, t.TypicalSeverity.ToId(), policy.AdministratorsOnly, t.AdministratorsOnly, policy.Mandatory,

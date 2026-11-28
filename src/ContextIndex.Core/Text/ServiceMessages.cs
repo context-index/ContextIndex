@@ -614,6 +614,32 @@ public static class ServiceMessages
     public const string CloudLicenseNotFromCloud = "The licence of {0} is not a ContextIndex Cloud licence.";
     public const string CloudLicenseInvalidFile = "The ContextIndex Cloud sent a licence that cannot be read.";
     public const string CloudLicenseOtherPlugin = "The licence from the ContextIndex Cloud is for {0}, not for {1}.";
+    public const string CloudPurchaseNeedsLink = "Paid plugins need a ContextIndex Cloud account: link this installation to an account first.";
+    public const string CloudSalesClosed = "Purchases are not available.";
+    public const string CloudNotForSale = "{0} is not for sale.";
+    public const string CloudEditionUnavailable = "{0} has no {1} edition for sale; choose Business or Professional.";
+    public const string CloudPurchaseSeats = "Choose between 1 and {0} device seat(s).";
+    public const string CloudUserSeatsRequired = "{0} is licensed per device and per user: enter the number of users (1-{1}).";
+    public const string CloudCurrencyInvalid = "Choose CHF or USD, or leave the currency to the checkout.";
+    public const string CloudPurchaseEmailRequired = "Enter the e-mail of the licence and confirm it: Checkout is prefilled with it, and the licence and its receipts go to it.";
+    public const string CloudNoPendingPurchase = "No purchase is in progress.";
+    public const string CloudPurchaseExpired = "The checkout ended without a payment; start the purchase again.";
+    public const string CloudLicenceKeyRequired = "Enter the licence key and the e-mail used at checkout.";
+    public const string CloudLicenceKeyUnknown = "No licence matches this key and e-mail address.";
+    public const string CloudRefundNotPaid = "{0} has no paid ContextIndex Cloud licence on this server to refund.";
+    public const string CloudRefundUnavailable = "No refund is available for this subscription.";
+    public const string CloudRefundAlreadyRequested = "A refund was already requested for this subscription; the answer comes by e-mail.";
+    public const string CloudDownloadKindInvalid = "The kind of download is plugin-package, index-bundle, model or other.";
+    public const string CloudDownloadUnknown = "The ContextIndex Cloud does not know this download.";
+    public const string CloudDownloadQuotaExceeded = "The download quota is used up: {0} bytes are needed, {1} bytes are left. Buy more download credit (it does not expire) or wait for the next billing cycle ({2}).";
+    public const string CloudDownloadNotEntitled = "No licence of the linked account includes this download.";
+    public const string CloudDownloadVersionMismatch = "This download is for ContextIndex {0}, not for this version {1}.";
+    public const string CloudDownloadSessionExpired = "The download session expired (after 72 hours); start the download again (it is charged again).";
+    public const string CloudDownloadChecksum = "Part {0} of the download does not match its checksum, also after downloading it again.";
+    public const string CloudDownloadInterrupted = "The download was interrupted ({0}); it resumes with the next check while the server is online.";
+    public const string CloudDownloadNotFound = "There is no download {0}.";
+    public const string CloudDownloadNotFinished = "The download is not finished yet.";
+    public const string CloudDownloadNotPackage = "Only a downloaded plugin package can be installed.";
 
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
