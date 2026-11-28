@@ -133,6 +133,7 @@ stage took about a quarter longer, the whole run 4–24 % longer (the other stag
 | Embedding on the processor, tokenizing | Processor | Indexing CPU limit, CPU limit of the project, the model, the Embedding feature or the processor, background priority |
 | Chat answers of local models (llama.cpp) | GPU and processor | GPU limit of the model, the Chat feature or the device (a pause before each token), CPU limit (generation threads) |
 | Search queries, query embeddings, the web interface, MCP tools | Processor, GPU | Never limited (interactive); their GPU time counts towards ContextIndex's share |
+| A search reranker plugin ([Search reranking](./settings#search-reranking)) | GPU, NPU or processor | The GPU and CPU limits of the Embedding feature or the device (a wait before each call; counted as the feature `reranking`), background priority, and its own time limit |
 | Model loading, warm-up, the self-test of a chat model, the vector-space spot check | GPU / processor | Not limited (a few seconds) |
 | Embedding and chat servers (Ollama, OpenAI-compatible) | The other server | Not ContextIndex's machine |
 | PostgreSQL vector index builds | The database server | `maintenance_work_mem` ([Indexing performance](./indexing-performance#postgresql-vector-index)) |

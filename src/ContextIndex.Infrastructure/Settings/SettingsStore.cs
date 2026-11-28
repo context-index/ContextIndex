@@ -88,6 +88,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
             }, cancellationToken);
         }
         ResourceLimitUsage.Count(scope.ServiceProvider.GetService<Core.Usage.FeatureUsageCounters>(), ResourceLimitUsage.SettingsChanges(previous, settings));
+        ResourceLimitUsage.Count(scope.ServiceProvider.GetService<Core.Usage.FeatureUsageCounters>(), Core.Extensions.SearchRerankUsage.SettingsChanges(previous, settings));
         var publisher = scope.ServiceProvider.GetService<IDomainEventPublisher>();
         if (publisher is not null) await publisher.PublishAsync(new SettingsChanged("system"), cancellationToken);
     }

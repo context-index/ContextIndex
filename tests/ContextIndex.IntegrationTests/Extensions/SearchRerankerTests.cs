@@ -342,6 +342,53 @@ public sealed class SearchRerankerTests
     }
 
     [Fact]
+    public async Task Searches_and_setting_changes_are_counted_by_outcome_and_bucket_only()
+    {
+        var (env, resolver) = await CreateAsync(topK: 3);
+        await using (env)
+        {
+            var counters = env.Services.GetRequiredService<ContextIndex.Core.Usage.FeatureUsageCounters>();
+            counters.Enabled = true;
+            counters.Clear();
+            var reranker = new TestReranker(request => new SearchRerankResult(request.Candidates.Reverse().Select(c => new SearchRerankedCandidate(c.Id)).ToList()));
+            resolver.Add(PluginExtensionPoints.SearchReranker, reranker);
+            await SearchAsync(env);
+            await SearchAsync(env, page: 2, pageSize: 3);
+            await SearchAsync(env, projects: ["beta"]);
+            resolver.Clear(PluginExtensionPoints.SearchReranker);
+            resolver.Add(PluginExtensionPoints.SearchReranker, new TestReranker(_ => throw new InvalidOperationException("model crashed")));
+            await SearchAsync(env);
+            var snapshot = counters.Snapshot();
+            Assert.Equal(1, snapshot["feature:search-reranker.applied"]);
+            Assert.Equal(1, snapshot["feature:search-reranker.skipped.beyond-top-k"]);
+            Assert.Equal(1, snapshot["feature:search-reranker.skipped.too-few-results"]);
+            Assert.Equal(1, snapshot["feature:search-reranker.fallback.failed"]);
+            // Two calls (applied and failed) with three candidates each; their time in one of the duration buckets.
+            Assert.Equal(2, snapshot["feature:search-reranker.candidates.2-10"]);
+            Assert.Equal(2, snapshot.Where(k => k.Key.StartsWith("feature:search-reranker.duration.", StringComparison.Ordinal)).Sum(k => k.Value));
+            Assert.DoesNotContain(snapshot.Keys, k => k.Contains(Query, StringComparison.OrdinalIgnoreCase) || k.Contains("test.plugin", StringComparison.Ordinal));
+
+            // Setting changes: the bucket against the default, never the value.
+            counters.Clear();
+            await env.WithScopeAsync(async sp =>
+            {
+                var store = sp.GetRequiredService<ISettingsStore>();
+                var settings = await store.GetAsync(Ct);
+                settings.SearchRerankTopK = 120;
+                settings.SearchRerankTimeoutMs = 500;
+                await store.SaveAsync(settings, "test", Ct);
+                return 0;
+            });
+            snapshot = counters.Snapshot();
+            Assert.Equal(1, snapshot["feature:search-reranker.top-k.raised"]);
+            Assert.Equal(1, snapshot["feature:search-reranker.time-limit.lowered"]);
+            // Every key the reranker can count is on the allow-list of the usage report (and so in the receiver's copy).
+            Assert.All(SearchRerankUsage.Names, name => Assert.True(ContextIndex.Core.Usage.FeatureUsageKeys.IsAllowed("feature:" + name), name));
+            Assert.Equal(21, SearchRerankUsage.Names.Count());
+        }
+    }
+
+    [Fact]
     public void The_dispatcher_validates_answers()
     {
         SearchRerankCandidate Candidate(string id) => new() { Id = id, ProjectId = "p", Source = "s", Path = id, Title = id, Kind = "markdown", Text = id };

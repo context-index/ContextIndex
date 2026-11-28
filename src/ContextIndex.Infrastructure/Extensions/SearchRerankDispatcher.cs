@@ -12,7 +12,7 @@ namespace ContextIndex.Infrastructure.Extensions;
 /// per reranker and reason (<see cref="IExtensionPointResolver.ReportFallback"/>: log, usage count and the audit entry
 /// <c>extension-point.fell-back</c>).
 /// </summary>
-public sealed class SearchRerankDispatcher(IExtensionPointResolver resolver, ExtensionUsageMeter? meter = null) : ISearchRerankDispatcher
+public sealed class SearchRerankDispatcher(IExtensionPointResolver resolver) : ISearchRerankDispatcher
 {
     public SearchRerankResolution? Resolve(IReadOnlyList<string> projectIds)
     {
@@ -35,11 +35,9 @@ public sealed class SearchRerankDispatcher(IExtensionPointResolver resolver, Ext
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(request.TimeLimit);
             var result = await Task.Run(() => reranker.Extension.RerankAsync(request, Resources.Instance, timeout.Token), timeout.Token).WaitAsync(timeout.Token);
+            // The usage counts of the outcome are the search service's (SearchRerankUsage).
             if (Validate(request.Candidates, result) is { } order)
-            {
-                meter?.Count("search-reranker.applied");
                 return new SearchRerankOutcome(order.Order, order.Scores, null, stopwatch.ElapsedMilliseconds);
-            }
             (reason, detail) = (SearchRerankReasons.InvalidOutput, "The reranker answered with an invalid order.");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

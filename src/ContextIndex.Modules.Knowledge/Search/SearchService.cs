@@ -147,7 +147,13 @@ public sealed class SearchService(
             SearchRerankInfo? rerankInfo = null;
             Dictionary<long, ChunkRecord>? rerankChunks = null;
             if (reranking is not null && request.Rerank && reranking.Resolve(projects) is { } resolution)
+            {
                 (rerankInfo, rerankChunks, known) = await RerankAsync(resolution, query, modeUsed, projects, grouped, page, pageSize, settings, known, authorized, cancellationToken);
+                if (featureUsage is not null)
+                    foreach (var key in SearchRerankUsage.Search(rerankInfo.Status, rerankInfo.Reason, rerankInfo.Candidates, rerankInfo.DurationMs,
+                                 called: rerankInfo.Status != SearchRerankStatuses.Skipped))
+                        featureUsage.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, key);
+            }
             var pageItems = grouped.Skip((page - 1) * pageSize).Take(pageSize).ToList();
             var duplicateChunks = pageItems.SelectMany(p => duplicates.GetValueOrDefault(p.ChunkId) ?? []).ToList();
             var wanted = pageItems.Select(p => p.ChunkId).Concat(duplicateChunks).Where(id => rerankChunks?.ContainsKey(id) != true).ToList();
