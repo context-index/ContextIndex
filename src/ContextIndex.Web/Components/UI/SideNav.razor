@@ -55,6 +55,7 @@
                 </ul>
             </div>
         }
+        @Extra
     </nav>
     @if (Footer is not null)
     {
@@ -73,5 +74,7 @@
     [Parameter] public IReadOnlyDictionary<string, string>? Badges { get; set; }
     [Parameter] public RenderFragment? Switcher { get; set; }
     [Parameter] public RenderFragment? Footer { get; set; }
+    /// <summary>Further sections after the catalog's (the plugins' pages, PluginNavSection).</summary>
+    [Parameter] public RenderFragment? Extra { get; set; }
     [Parameter] public EventCallback OnNavigate { get; set; }
 }

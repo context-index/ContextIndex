@@ -1,0 +1,89 @@
+@using ContextIndex.Core.Plugins
+@inject IStringLocalizer<SharedResource> L
+@* The content of a plugin's UI contribution (extension point ui-contributions), rendered with the design system's own components: the
+   plugin describes headings, texts, key figures, tables, bars, callouts, links and buttons as data (checked and shortened by the host,
+   UiContributionService) and never ships markup, so light and dark, right-to-left and accessibility are the host's. Blocks with a key carry
+   the UI id <contribution ui id>.<key>. *@
+<div class="ci-stack ci-plugin-content" data-testid="plugin-content">
+    @foreach (var block in Content.Blocks)
+    {
+        var id = PluginUi.BlockId(UiId, block);
+        switch (block)
+        {
+            case UiHeading heading:
+                <h3 class="ci-plugin-heading" data-ui-id="@id">@heading.Text</h3>
+                break;
+            case UiText text:
+                <p class="ci-m0 ci-plugin-text @(text.Muted ? "ci-muted" : "")" data-ui-id="@id">@text.Text</p>
+                break;
+            case UiStats stats:
+                <div class="ci-grid" style="--ci-min:150px;--ci-gap:12px" data-ui-id="@id" data-testid="plugin-stats">
+                    @foreach (var stat in stats.Items)
+                    {
+                        <StatTile Label="@stat.Label" Value="@stat.Value" Hint="@stat.Hint" Class="@($"ci-plugin-stat ci-plugin-tone-{PluginUi.ToneClass(stat.Tone)}")" />
+                    }
+                </div>
+                break;
+            case UiTable table:
+                <div class="ci-table-block" data-ui-id="@id" data-testid="plugin-table">
+                    <div class="ci-table-scroll" tabindex="0" role="region" aria-label="@table.Caption">
+                        <table class="ci-table ci-table-dense">
+                            <caption class="visually-hidden">@table.Caption</caption>
+                            <thead><tr>@foreach (var column in table.Columns) { <th scope="col">@column</th> }</tr></thead>
+                            <tbody>
+                                @foreach (var row in table.Rows)
+                                {
+                                    <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                break;
+            case UiBars bars:
+                <div class="ci-bars" role="list" data-ui-id="@id" data-testid="plugin-bars">
+                    @foreach (var bar in bars.Items)
+                    {
+                        <div class="ci-bar-row" role="listitem">
+                            <span class="ci-bar-label" title="@bar.Label">@bar.Label</span>
+                            <div class="ci-bar-track" aria-hidden="true"><div class="ci-bar-fill" style="@($"width:{bar.Percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div></div>
+                            <span class="ci-bar-value">@(bar.Value ?? MonitoringUi.Percent(bar.Percent))</span>
+                        </div>
+                    }
+                </div>
+                break;
+            case UiCallout callout:
+                <Callout Tone="@PluginUi.Tone(callout.Tone)" Title="@callout.Title" Dense="true" data-ui-id="@id"><span class="ci-plugin-text">@callout.Text</span></Callout>
+                break;
+            case UiLink link:
+                @if (PluginUi.External(link.Href))
+                {
+                    <a href="@link.Href" target="_blank" rel="noopener noreferrer" class="ci-cluster" data-ui-id="@id">@link.Text <Icon Path="@Icons.External" Size="13" /><span class="ci-sr-only"> @L["ChatOpensInNewTab"]</span></a>
+                }
+                else
+                {
+                    <a href="@link.Href" class="ci-cluster" data-ui-id="@id">@link.Text <Icon Path="@Icons.ArrowRight" Size="14" StrokeWidth="2" /></a>
+                }
+                break;
+            case UiButtons buttons:
+                <div class="ci-cluster" data-ui-id="@id">
+                    @foreach (var button in buttons.Items)
+                    {
+                        <Button Variant="@(button.Primary ? ButtonVariant.Primary : ButtonVariant.Secondary)" Size="ControlSize.Small" Loading="@(Busy == button.Id)"
+                                Disabled="@(Busy is not null)" OnClick="() => OnAction.InvokeAsync(button)" data-testid="plugin-action" data-ui-key="@button.Id">@button.Label</Button>
+                    }
+                </div>
+                break;
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public UiContent Content { get; set; } = UiContent.Empty;
+    /// <summary>The contribution's UI id (<c>plugins.&lt;plugin id&gt;.&lt;contribution id&gt;</c>).</summary>
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    /// <summary>A button was pressed.</summary>
+    [Parameter] public EventCallback<UiButton> OnAction { get; set; }
+    /// <summary>The action that is running (its button shows a spinner, the others are disabled).</summary>
+    [Parameter] public string? Busy { get; set; }
+}

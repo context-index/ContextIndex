@@ -103,6 +103,7 @@ API o token OAuth); «Sessione» indica una sessione del browser autenticata. De
 | [Amministrazione delle notifiche](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Sessione di amministratore | Canali, webhook, invii |
 | [Connettori di database](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Sessione di amministratore | La connessione PostgreSQL per i database di progetto |
 | [Database di gestione](./http-api/reference/management-database) | `/api/v1/admin/database…` | Sessione di amministratore | Il database di utenti, impostazioni e progetti |
+| [Plugin](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Lettura, Sessione | Pagine, sezioni, schede, elementi della barra superiore, impostazioni e temi dei plugin: contenuto, pulsanti e impostazioni ([Punti di contributo all'interfaccia](../developer-guide/ui-contributions.md)) |
 
 Gli endpoint OAuth 2.1 (`/.well-known/…`, `/connect/authorize`, `/connect/token`, `/connect/revoke`, `/connect/register`) servono i client
 MCP; sono descritti in [MCP remoto tramite HTTP](../mcp/remote-mcp.md).

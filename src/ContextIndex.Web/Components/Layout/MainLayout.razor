@@ -21,6 +21,7 @@
                          Hidden="@(Options.Support.Enabled ? null : SupportHidden)"
                          OnNavigate="() => drawerOpen = false">
                     <Switcher><ProjectSwitcher /></Switcher>
+                    <Extra><PluginNavSection Collapsed="navCollapsed" OnNavigate="() => drawerOpen = false" /></Extra>
                     <Footer>
                         <InstanceCard RemoteMcpEnabled="@Options.RemoteMcp.Enabled" OAuthEnabled="@Options.OAuth.Enabled" />
                     </Footer>
@@ -36,6 +37,7 @@
                         {
                             <SystemIndicator />
                         }
+                        <PluginTopBarItems />
                         <NotificationBell />
                     </Status>
                 </TopBar>
@@ -102,6 +104,12 @@
                     crumbs.AddRange(Shell.Trail);
                     if (Shell.Leaf is not null) crumbs.Add(new Crumb(Shell.Leaf));
                 }
+            }
+            else if (relative.StartsWith("plugins/", StringComparison.OrdinalIgnoreCase))
+            {
+                // A plugin's page (extension point ui-contributions): "Plugin pages / <title>".
+                crumbs.Add(new Crumb(L["NavPluginPages"]));
+                if (Shell.Leaf is not null) crumbs.Add(new Crumb(Shell.Leaf));
             }
             else
             {

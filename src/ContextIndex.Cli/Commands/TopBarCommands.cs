@@ -29,7 +29,7 @@ public static class TopBarCommands
             details: "Fields that are left out keep their values; an empty value list (--field devices=) clears a multiple choice.");
     }
 
-    private static JsonObject Values(IReadOnlyList<string> fields)
+    internal static JsonObject Values(IReadOnlyList<string> fields)
     {
         var values = new JsonObject();
         foreach (var field in fields)

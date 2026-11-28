@@ -26,6 +26,7 @@ public static class CliCatalog
         all.AddRange(PluginPermissionCommands.All());
         all.AddRange(ExtensionPointCommands.All());
         all.AddRange(TopBarCommands.All());
+        all.AddRange(UiContributionCommands.All());
         all.AddRange(CloudCommands.All());
         all = InfrastructureCommands.Localize(all).ToList();
         var duplicates = all.GroupBy(c => c.Name).Where(g => g.Count() > 1).Select(g => g.Key).ToList();

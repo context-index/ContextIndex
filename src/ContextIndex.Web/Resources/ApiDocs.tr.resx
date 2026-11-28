@@ -1393,4 +1393,39 @@ Daha büyük dosyalar atlanır ve bildirilir (asla sessizce değil); ikili dosya
   <data name="The_declared_permissions_of_8ec57f62" xml:space="preserve"><value>Bir eklentinin bildirdiği izinler ve verilen kararlar.</value></data>
   <data name="The_permissions_every_installed_c4b9b240" xml:space="preserve"><value>Kurulu her eklentinin bildirdiği izinler (ağ ana bilgisayarları ve uç noktaları, kimlik bilgileri, hassas yetenekler) ve verilen kararlar.</value></data>
   <data name="decisions_id_network_api_1a8e6539" xml:space="preserve"><value>decisions: [{ id: 'network:api.github.com', granted: true }, { id: 'network:@qdrant', granted: true, address: 'http://qdrant.internal:6333' }]. Bir ağ uç noktası (network:@&lt;name&gt;) verilen adres için izinlendirilir: kullanıcı adı, parola, sorgu veya parça içermeyen mutlak bir http veya https URL'si. Her değişiklik denetlenir (plugin.permission.granted, plugin.permission.denied, eski → yeni). İsteğe bağlı izinler ve uç nokta adresleri çalışan eklentiye hemen uygulanır.</value></data>
+  <data name="A_bar_its_label_f639f647" xml:space="preserve"><value>Bir çubuk: etiketi, uzunluğu (0-100) ve yanında gösterilen değer.</value></data>
+  <data name="A_block_of_content_b798fe02" xml:space="preserve"><value>Bir içerik bloğu. Ana uygulama her türü kendi bileşeniyle gösterir.</value></data>
+  <data name="A_button_d5a42fd0" xml:space="preserve"><value>Bir düğme.</value></data>
+  <data name="A_highlighted_message_UiTones_b40779dc" xml:space="preserve"><value>Vurgulanan bir mesaj (UiTones).</value></data>
+  <data name="A_key_figure_its_5a768cf7" xml:space="preserve"><value>Bir temel gösterge: etiketi, değeri ve isteğe bağlı bir ipucu.</value></data>
+  <data name="A_link_a_path_d1611abf" xml:space="preserve"><value>Bir bağlantı: ContextIndex içinde bir yol ("/projects", "/plugins/acme.analytics/savings") veya bir https adresi (yeni bir sekmede açılır).</value></data>
+  <data name="A_paragraph_at_most_9ac48a01" xml:space="preserve"><value>Bir paragraf (en fazla 2000 karakter; satır sonları korunur).</value></data>
+  <data name="A_question_the_user_166bdb19" xml:space="preserve"><value>Eylem çalışmadan önce kullanıcının onayladığı bir soru (null: onay yok).</value></data>
+  <data name="A_row_of_key_51497f56" xml:space="preserve"><value>Bir temel gösterge satırı (en fazla 8).</value></data>
+  <data name="A_settings_section_of_fc2b8b8b" xml:space="preserve"><value>Bir eklentinin ayarlar bölümü: alanları, seçenekleri ve kayıtlı değerleri (sizinkiler veya yöneticiler için kurulumunkiler).</value></data>
+  <data name="A_sub_heading_at_5ad27f99" xml:space="preserve"><value>Bir alt başlık (en fazla 120 karakter).</value></data>
+  <data name="A_table_of_plain_5f66b326" xml:space="preserve"><value>Düz metin hücrelerinden oluşan bir tablo (en fazla 12 sütun ve 200 satır; eksik hücreler boş kalır).</value></data>
+  <data name="At_most_40_blocks_15f858bd" xml:space="preserve"><value>En fazla 40 blok.</value></data>
+  <data name="Change_a_plugin_s_b2126ccf" xml:space="preserve"><value>Bir eklentinin ayarlar bölümünü değiştirir (yalnızca formunun sunduğu değerler; belirtilmeyen alanlar değerlerini korur).</value></data>
+  <data name="Empty_without_a_selected_0a41cd1a" xml:space="preserve"><value>Seçili ve lisanslı bir ui-contributions eklentisi yoksa boştur. Gizlenen, kullanılamayan ve başka kitlelere yönelik katkılar dahil edilmez.</value></data>
+  <data name="Every_UI_contribution_of_b0ce29ab" xml:space="preserve"><value>Seçili ve lisanslı eklentilerin tüm arayüz katkıları; gizlenenler ve kullanılamayanlar dahil (ve top-bar-indicators göstergeleri).</value></data>
+  <data name="Hide_a_UI_contribution_4132d890" xml:space="preserve"><value>Bir arayüz katkısını herkes için gizler veya yeniden gösterir.</value></data>
+  <data name="Hide_a_card_for_cfbf3ee8" xml:space="preserve"><value>Bir kartı herkes için gizle</value></data>
+  <data name="Horizontal_bars_e_g_d7d534f0" xml:space="preserve"><value>Yatay çubuklar, ör. model başına bir pay (en fazla 50).</value></data>
+  <data name="Plugins_9514b7ff" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="Press_a_button_of_96ec1da8" xml:space="preserve"><value>Bir katkının düğmesine bas</value></data>
+  <data name="Press_a_button_of_56b516d5" xml:space="preserve"><value>Bir katkının içeriğindeki bir düğmeye basar (yalnızca içeriğin şu anda sunduğu düğmeler).</value></data>
+  <data name="Show_it_again_42892e31" xml:space="preserve"><value>Yeniden göster</value></data>
+  <data name="Shown_in_the_secondary_b21970ef" xml:space="preserve"><value>İkincil metin renginde gösterilir.</value></data>
+  <data name="The_button_text_39c27b4a" xml:space="preserve"><value>Düğme metni.</value></data>
+  <data name="The_content_of_a_28081e7a" xml:space="preserve"><value>Bir katkının içeriği: okuma sırasına göre bloklar.</value></data>
+  <data name="The_content_of_a_7e941b69" xml:space="preserve"><value>Bir sayfanın, bölümün, kartın veya üst çubuk öğesinin içeriği: başlıklar, metinler, göstergeler, tablolar, çubuklar, uyarılar, bağlantılar ve düğmeler.</value></data>
+  <data name="The_figure_of_a_0530e171" xml:space="preserve"><value>Bir üst çubuk öğesinin göstergesi: araç ipucuyla birlikte "Etiket değer".</value></data>
+  <data name="The_plugins_UI_contributions_504873a8" xml:space="preserve"><value>Çağıranın şu anda gördüğü eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayar bölümleri, temalar).</value></data>
+  <data name="The_primary_button_of_4d999c91" xml:space="preserve"><value>Bloğun birincil düğmesi.</value></data>
+  <data name="The_table_s_accessible_065a47b9" xml:space="preserve"><value>Tablonun erişilebilir adı.</value></data>
+  <data name="key_is_plugin_id_6d7d234b" xml:space="preserve"><value>key, '&lt;plugin id&gt;/&lt;extension id&gt;/&lt;contribution id&gt;' biçimindedir. Eklenti başarısız olduğunda veya çok yavaş kaldığında failed true olur (arayüz bir hata kartı gösterir).</value></data>
+  <data name="Buttons_that_call_the_6632a06c" xml:space="preserve"><value>Sağlayıcının InvokeActionAsync yöntemini çağıran düğmeler (en fazla 6).</value></data>
+  <data name="Optional_stable_key_within_f3178eb2" xml:space="preserve"><value>Katkı içinde isteğe bağlı sabit anahtar (küçük harfler, rakamlar, '-'): bloğun arayüz kimliği, katkının arayüz kimliği, bir nokta ve anahtardır.</value></data>
+  <data name="The_action_id_passed_6eac3fbb" xml:space="preserve"><value>Sağlayıcının InvokeActionAsync yöntemine aktarılan eylem kimliği (küçük harfler, rakamlar, '-').</value></data>
 </root>

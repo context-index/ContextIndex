@@ -54,8 +54,14 @@ public static class PluginApiRevisions
     public const int Permissions = 6;
 
     /// <summary>
+    /// 1.6: UI contribution points (the <c>ui-contributions</c> extension point, <see cref="IUiContributionProvider"/>: plugin pages, sections
+    /// and cards at named slots, top-bar items, settings sections and themes). Other contracts of the same release share this revision.
+    /// </summary>
+    public const int UiContributions = 6;
+
+    /// <summary>
     /// The newest revision this SDK offers: 1.6, one revision for every 1.6 contract (<see cref="SearchReranker"/>, <see cref="DataStore"/>,
-    /// <see cref="Permissions"/>).
+    /// <see cref="Permissions"/>, <see cref="UiContributions"/>).
     /// </summary>
     public const int Current = 6;
 }
@@ -116,8 +122,14 @@ public sealed record PluginExtensionPoint(string Name, Type Contract, int Contra
     /// </summary>
     public int Revision { get; init; } = PluginApiRevisions.ExtensionPoints;
 
+    /// <summary>
+    /// The point's contributions belong to many separately sold plugins (each with its own licence features): a usable licence is enough, and
+    /// the host asks the contribution itself whether it is available (<see cref="IUiContributionProvider.GetAvailabilityAsync"/>).
+    /// </summary>
+    public bool AnyLicenseFeature { get; init; }
+
     /// <summary>Whether a licence's feature list allows this point.</summary>
-    public bool AllowsFeature(IEnumerable<string> features) =>
+    public bool AllowsFeature(IEnumerable<string> features) => AnyLicenseFeature ||
         features.Any(f => string.Equals(f, LicenseFeature, StringComparison.Ordinal) || AlternativeLicenseFeatures.Contains(f, StringComparer.Ordinal));
 }
 
@@ -208,6 +220,12 @@ public static partial class PluginExtensionPoints
             "Search results keep the order of reciprocal-rank fusion (with the definition and test-file priors).")
         {
             Revision = PluginApiRevisions.SearchReranker,
+        },
+        new(UiContributions, typeof(IUiContributionProvider), 1, ExtensionCardinality.Multiple, false, "ui-contributions",
+            "No plugin pages, sections, cards, top-bar items, settings sections or themes: the built-in pages and the light and dark themes only.")
+        {
+            Revision = PluginApiRevisions.UiContributions,
+            AnyLicenseFeature = true,
         },
     ];
 

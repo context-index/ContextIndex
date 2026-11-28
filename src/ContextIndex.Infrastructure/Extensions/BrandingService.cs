@@ -149,6 +149,10 @@ public sealed partial class BrandingService(IExtensionPointResolver resolver, Ex
         return css.ToString();
     }
 
+    /// <summary>A <c>--ci-*</c> design token with a colour value (hex, rgb(a), hsl(a)): what branding and plugin themes may set.</summary>
+    internal static bool IsColorToken(string? name, string? value) =>
+        TokenName().IsMatch(name ?? "") && (HexColor().IsMatch(value ?? "") || FunctionColor().IsMatch(value ?? ""));
+
     private static string Rules(IReadOnlyDictionary<string, string>? tokens, List<string> problems)
     {
         var rules = new StringBuilder();

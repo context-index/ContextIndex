@@ -1,0 +1,7 @@
+/* The plugins' pages in the sidebar: the same look as the catalog's sections (UI/SideNav.razor.css; the links are styled there with ::deep). */
+.ci-sidenav-section ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ci-sidenav-section + .ci-sidenav-section { border-top: 1px solid var(--ci-border); padding-top: 6px; }
+.ci-sidenav-heading { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ci-accent-text); padding: 10px 10px 6px; font-weight: 600; }
+[dir="rtl"] .ci-sidenav-heading { font-size: 12px; }
+.ci-sidenav-collapsed .ci-sidenav-section + .ci-sidenav-section { border-top: 0; padding-top: 0; }
+.ci-sidenav-collapsed .ci-sidenav-heading { height: 1px; padding: 0; margin: 8px 6px; overflow: hidden; color: transparent; background: var(--ci-border); }
