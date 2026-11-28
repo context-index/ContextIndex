@@ -125,16 +125,7 @@
                     <h2 class="ci-results-summary" aria-live="polite">@L["ResultsSummary", response.TotalResults, response.Query]</h2>
                     <Badge Tone="Tone.Accent" Title="@L["ModeUsed"]">@ModeLabel(response.ModeUsed)</Badge>
                     @* The search reranker's part (extension point search-reranker): subtle, only when a reranker is selected. *@
-                    @if (response.Reranking is { Status: ContextIndex.Core.Extensions.SearchRerankStatuses.Applied } applied)
-                    {
-                        <Badge Variant="BadgeVariant.Outline" Title="@L["SearchRerankedHint", applied.Name ?? applied.Reranker ?? "", applied.Candidates, applied.DurationMs]"
-                               data-testid="search-reranked" data-ui-id="search.results.reranking" data-ui-key="applied">@L["SearchReranked"]</Badge>
-                    }
-                    else if (response.Reranking is { Status: ContextIndex.Core.Extensions.SearchRerankStatuses.Fallback } fallback)
-                    {
-                        <Badge Variant="BadgeVariant.Dashed" Title="@L["SearchRerankFallbackHint", fallback.Name ?? fallback.Reranker ?? "", RerankReason(fallback.Reason)]"
-                               data-testid="search-rerank-fallback" data-ui-id="search.results.reranking" data-ui-key="fallback">@L["SearchRerankFallback"]</Badge>
-                    }
+                    <SearchRerankBadge Reranking="response.Reranking" />
                 </div>
                 @if (!string.Equals(response.ModeRequested, response.ModeUsed, StringComparison.OrdinalIgnoreCase))
                 {
@@ -564,15 +555,6 @@
 
     private static string Citation(SearchResultItem result) =>
         $"{result.ProjectId}/{result.Source}/{result.Path}:{Ui.Lines(result.StartLine, result.EndLine)}{(string.IsNullOrEmpty(result.Commit) ? "" : $" @ {Ui.ShortCommit(result.Commit)}")}";
-
-    /// <summary>Why the reranker was not used, in the user's language.</summary>
-    private string RerankReason(string? reason) => reason switch
-    {
-        ContextIndex.Core.Extensions.SearchRerankReasons.Timeout => L["SearchRerankReasonTimeout"],
-        ContextIndex.Core.Extensions.SearchRerankReasons.Refused => L["SearchRerankReasonRefused"],
-        ContextIndex.Core.Extensions.SearchRerankReasons.InvalidOutput => L["SearchRerankReasonInvalid"],
-        _ => L["SearchRerankReasonFailed"],
-    };
 
     private string ModeLabel(string? value) => value switch
     {
