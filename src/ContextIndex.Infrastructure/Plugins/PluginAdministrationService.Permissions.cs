@@ -14,12 +14,15 @@ namespace ContextIndex.Infrastructure.Plugins;
 /// <param name="Purpose">Why the plugin needs it (from the manifest).</param>
 /// <param name="Optional">The plugin works without it (limited).</param>
 /// <param name="State">granted, denied or pending.</param>
-/// <param name="Scope">Network: the scheme:port pairs the manifest asks for (<c>https:443</c>).</param>
+/// <param name="Scope">Network host: the scheme:port pairs the manifest asks for (<c>https:443</c>); endpoint: the schemes (and ports) the address may use.</param>
 /// <param name="DecidedBy">Who made the stored decision.</param>
 /// <param name="DecidedAt">When.</param>
 /// <param name="CredentialSet">Credentials: whether a value is stored.</param>
 /// <param name="CredentialUpdatedBy">Credentials: who entered the stored value.</param>
 /// <param name="CredentialUpdatedAt">Credentials: when.</param>
+/// <param name="Endpoint">Network: the administrator enters the address (an endpoint, id <c>network:@&lt;name&gt;</c>), no fixed host.</param>
+/// <param name="Address">A granted endpoint: the address the administrator entered (also the stored one while it is pending again).</param>
+/// <param name="ExampleAddress">An endpoint's example address from the manifest.</param>
 public sealed record PluginPermissionInfo(
     string Id,
     string Kind,
@@ -33,7 +36,10 @@ public sealed record PluginPermissionInfo(
     DateTimeOffset? DecidedAt,
     bool? CredentialSet = null,
     string? CredentialUpdatedBy = null,
-    DateTimeOffset? CredentialUpdatedAt = null);
+    DateTimeOffset? CredentialUpdatedAt = null,
+    bool Endpoint = false,
+    string? Address = null,
+    string? ExampleAddress = null);
 
 /// <summary>The permissions of one plugin (all its installed versions; the newest version's declaration of each permission applies).</summary>
 /// <param name="Summary">none, granted, limited, pending or denied (<see cref="PluginPermissionSummaries"/>).</param>
@@ -41,7 +47,11 @@ public sealed record PluginPermissionInfo(
 public sealed record PluginPermissionsInfo(string PluginId, string? DisplayName, string? Version, string Summary, bool Active, IReadOnlyList<PluginPermissionInfo> Permissions);
 
 /// <summary>A decision on one declared permission.</summary>
-public sealed record PluginPermissionDecision(string Id, bool Granted);
+/// <param name="Address">
+/// Granting a network endpoint (<c>network:@&lt;name&gt;</c>): its address (<c>http://qdrant.internal:6333</c>); may be left out when the
+/// endpoint is already granted with an address that stays.
+/// </param>
+public sealed record PluginPermissionDecision(string Id, bool Granted, string? Address = null);
 
 /// <summary>Grant or deny declared permissions of a plugin.</summary>
 public sealed record DecidePluginPermissionsRequest(IReadOnlyList<PluginPermissionDecision>? Decisions);
@@ -110,15 +120,28 @@ public sealed partial class PluginAdministrationService
             throw ValidationException.For("permissions", $"The plugin '{pluginId}' does not declare {string.Join(", ", unknown.Take(5))}.");
         if (decisions.GroupBy(d => d.Id, StringComparer.Ordinal).Any(g => g.Count() > 1))
             throw ValidationException.For("permissions", "Decide each permission once.");
+        var endpoints = declarations.Network.Where(n => n.Endpoint is not null).ToDictionary(n => PluginPermissionRules.EndpointId(n.Endpoint!), StringComparer.Ordinal);
+        if (decisions.FirstOrDefault(d => d.Address is not null && !endpoints.ContainsKey(d.Id)) is { } stray)
+            throw ValidationException.For("address", $"Only network endpoints (network:@<name>) take an address, not {stray.Id}.");
         var before = PluginPermissionEvaluator.Evaluate(declarations, runtime.Grants.For(pluginId)).Items.ToDictionary(i => i.Id, i => i.State, StringComparer.Ordinal);
         var rows = await db.PluginPermissionGrants.Where(g => g.PluginId == pluginId).ToListAsync(cancellationToken);
         var now = DateTimeOffset.UtcNow;
-        var changes = new List<(string Id, string Old, string New, bool Optional)>();
+        var changes = new List<(string Id, string Old, string New, bool Optional, string ScopeText)>();
         foreach (var decision in decisions)
         {
             var (id, _, _, optional, requestedScope) = declared[decision.Id];
             var row = rows.FirstOrDefault(r => r.PermissionId == id);
             var newState = decision.Granted ? PluginPermissionStates.Granted : PluginPermissionStates.Denied;
+            var oldAddress = endpoints.ContainsKey(id) && row is { Granted: true } ? row.Scope : null;
+            if (endpoints.TryGetValue(id, out var endpoint) && decision.Granted)
+            {
+                // An endpoint is granted for the address the administrator enters (or keeps the one it has).
+                var entered = decision.Address ?? (string.IsNullOrEmpty(oldAddress) ? null : oldAddress);
+                if (entered is null)
+                    throw ValidationException.For("address", $"Enter the address of {id} ({endpoint.DisplayName ?? endpoint.Endpoint}) to grant it.");
+                requestedScope = PluginPermissionRules.NormalizeEndpointAddress(endpoint, entered, out var problem)
+                                 ?? throw ValidationException.For("address", $"{id}: {problem}");
+            }
             if (row is not null && before[id] == newState && row.Scope == requestedScope) continue;
             if (row is null) db.PluginPermissionGrants.Add(row = new PluginPermissionGrant { PluginId = pluginId, PermissionId = id });
             row.Granted = decision.Granted;
@@ -127,14 +150,17 @@ public sealed partial class PluginAdministrationService
             row.DecidedBy = scope.DisplayName;
             row.DecidedById = scope.UserId;
             row.DecidedAt = now;
-            if (before[id] != newState) changes.Add((id, before[id], newState, optional));
+            var scopeText = endpoints.ContainsKey(id)
+                ? decision.Granted ? (oldAddress is { Length: > 0 } && oldAddress != requestedScope ? $"; address {oldAddress} → {requestedScope}" : $"; address {requestedScope}") : ""
+                : requestedScope is { Length: > 0 } pairs ? $"; for {pairs}" : "";
+            if (before[id] != newState || endpoints.ContainsKey(id)) changes.Add((id, before[id], newState, optional, scopeText));
         }
         await db.SaveChangesAsync(cancellationToken);
         await runtime.Grants.ReloadAsync(db, now, cancellationToken);
-        foreach (var (id, old, state, optional) in changes)
+        foreach (var (id, old, state, optional, scopeText) in changes)
         {
             PluginPermissionUsage.Count(runtime.Services, state == PluginPermissionStates.Granted ? "plugin-permission.decided.granted" : "plugin-permission.decided.denied");
-            var scopeText = declared[id].Scope is { Length: > 0 } pairs ? $"; for {pairs}" : "";
+            if (endpoints.ContainsKey(id) && state == PluginPermissionStates.Granted) PluginPermissionUsage.Count(runtime.Services, "plugin-permission.endpoint-address.set");
             await WriteAuditAsync(scope, state == PluginPermissionStates.Granted ? "plugin.permission.granted" : "plugin.permission.denied", $"{pluginId} {id}", true,
                 $"{old} → {state}{scopeText}; {(optional ? "optional" : "required")}{(version is null ? "" : "; version " + version)}{context}", cancellationToken);
         }
@@ -199,14 +225,24 @@ public sealed partial class PluginAdministrationService
             var row = rows.FirstOrDefault(r => r.PermissionId == item.Id);
             string? display = null, purpose = null, scope = "";
             bool? set = null;
-            string? setBy = null;
+            string? setBy = null, address = null, example = null;
             DateTimeOffset? setAt = null;
+            var endpoint = false;
             switch (item.Kind)
             {
                 case PluginPermissionKinds.Network:
-                    var network = declarations.Network.First(n => n.Host == item.Name);
+                    var network = declarations.Network.First(n => PluginPermissionRules.IdOf(n) == item.Id);
                     purpose = network.Purpose;
-                    scope = PluginPermissionRules.Scope(network);
+                    if (network.Endpoint is not null)
+                    {
+                        endpoint = true;
+                        display = network.DisplayName;
+                        example = network.ExampleAddress;
+                        address = item.Address ?? (row is { Granted: true, Scope.Length: > 0 } ? row.Scope : null);
+                        scope = string.Join(",", network.Schemes.Count == 0 ? ["https"] : network.Schemes) +
+                                (network.Ports.Count > 0 ? "; ports " + string.Join(",", network.Ports) : "");
+                    }
+                    else scope = PluginPermissionRules.Scope(network);
                     break;
                 case PluginPermissionKinds.Credential:
                     var credential = declarations.Credentials.First(c => c.Name == item.Name);
@@ -219,7 +255,8 @@ public sealed partial class PluginAdministrationService
                     purpose = declarations.Capabilities.First(c => c.Name == item.Name).Purpose;
                     break;
             }
-            list.Add(new PluginPermissionInfo(item.Id, item.Kind, item.Name, display, purpose, item.Optional, item.State, scope, row?.DecidedBy, row?.DecidedAt, set, setBy, setAt));
+            list.Add(new PluginPermissionInfo(item.Id, item.Kind, item.Name, display, purpose, item.Optional, item.State, scope, row?.DecidedBy, row?.DecidedAt, set, setBy, setAt,
+                endpoint, address, example));
         }
         return list;
     }
@@ -235,7 +272,7 @@ public sealed partial class PluginAdministrationService
         var all = manifests.Select(m => m.Permissions).OfType<PluginPermissionDeclarations>().ToList();
         return new PluginPermissionDeclarations
         {
-            Network = all.SelectMany(p => p.Network).Where(n => n.Host is not null).DistinctBy(n => n.Host).ToList(),
+            Network = all.SelectMany(p => p.Network).Where(n => PluginPermissionRules.IdOf(n) is not null).DistinctBy(PluginPermissionRules.IdOf).ToList(),
             Credentials = all.SelectMany(p => p.Credentials).Where(c => c.Name is not null).DistinctBy(c => c.Name).ToList(),
             Capabilities = all.SelectMany(p => p.Capabilities).Where(c => c.Name is not null).DistinctBy(c => c.Name).ToList(),
         };

@@ -26,7 +26,7 @@ public static class PluginPermissionSummaries
     public const string Denied = "denied";
 }
 
-/// <summary>A stored decision as the runtime uses it.</summary>
+/// <summary>A stored decision as the runtime uses it (<see cref="Scope"/>: scheme:port pairs of a host, or the address of an endpoint).</summary>
 public sealed record PluginGrantRecord(bool Granted, string Scope);
 
 /// <summary>The declared permissions of a manifest with the decisions that apply to them.</summary>
@@ -38,27 +38,35 @@ public sealed record PluginPermissionEvaluation(IReadOnlyList<PluginPermissionSt
     public bool Loadable => Summary is PluginPermissionSummaries.None or PluginPermissionSummaries.Granted or PluginPermissionSummaries.Limited;
 
     public bool IsGranted(string permissionId) => Items.Any(i => i.Id == permissionId && i.IsGranted);
+
+    /// <summary>The granted address of a network endpoint, or null.</summary>
+    public string? EndpointAddress(string name) =>
+        Items.FirstOrDefault(i => i.Id == PluginPermissionRules.EndpointId(name) && i.IsGranted)?.Address;
 }
 
 /// <summary>Applies stored decisions to declared permissions.</summary>
 public static class PluginPermissionEvaluator
 {
     /// <summary>
-    /// A permission is granted when a stored grant covers what the manifest asks for now (a network permission's scheme:port pairs), denied
-    /// when it was denied, and pending otherwise - also when it was granted for less than an update asks for.
+    /// A permission is granted when a stored grant covers what the manifest asks for now (a network host's scheme:port pairs; a network
+    /// endpoint's address must still be allowed by its declared schemes and ports), denied when it was denied, and pending otherwise - also
+    /// when it was granted for less than an update asks for.
     /// </summary>
     public static PluginPermissionEvaluation Evaluate(PluginPermissionDeclarations? declarations, IReadOnlyDictionary<string, PluginGrantRecord> grants)
     {
         var declared = PluginPermissionRules.Enumerate(declarations);
         if (declared.Count == 0) return PluginPermissionEvaluation.Empty;
+        var endpoints = (declarations?.Network ?? []).Where(n => n.Endpoint is not null).ToDictionary(n => PluginPermissionRules.EndpointId(n.Endpoint!), StringComparer.Ordinal);
         var items = new List<PluginPermissionStatus>(declared.Count);
         foreach (var (id, kind, name, optional, scope) in declared)
         {
-            var state = grants.TryGetValue(id, out var grant)
-                ? !grant.Granted ? PluginPermissionStates.Denied
-                : PluginPermissionRules.Covers(grant.Scope, scope) ? PluginPermissionStates.Granted : PluginPermissionStates.Pending
-                : PluginPermissionStates.Pending;
-            items.Add(new PluginPermissionStatus(id, kind, name, optional, state));
+            var endpoint = endpoints.GetValueOrDefault(id);
+            var covered = grants.TryGetValue(id, out var grant) && grant.Granted &&
+                          (endpoint is null ? PluginPermissionRules.Covers(grant.Scope, scope) : PluginPermissionRules.EndpointAddressAllowed(endpoint, grant.Scope));
+            var state = grant is null ? PluginPermissionStates.Pending
+                : !grant.Granted ? PluginPermissionStates.Denied
+                : covered ? PluginPermissionStates.Granted : PluginPermissionStates.Pending;
+            items.Add(new PluginPermissionStatus(id, kind, name, optional, state, endpoint is not null && covered ? grant!.Scope : null));
         }
         var summary = items.Any(i => !i.Optional && i.State == PluginPermissionStates.Denied) ? PluginPermissionSummaries.Denied
             : items.Any(i => !i.Optional && i.State == PluginPermissionStates.Pending) ? PluginPermissionSummaries.Pending
@@ -223,13 +231,22 @@ internal sealed class PluginPermissionsView(PluginRuntime runtime, string plugin
 
     public bool IsLimited => Evaluate().Summary == PluginPermissionSummaries.Limited;
 
-    /// <summary>The declared network permission that allows the URI (granted), or the permission id it would need.</summary>
+    public Uri? GetEndpoint(string name) =>
+        Evaluate().EndpointAddress(name) is { } address && Uri.TryCreate(address, UriKind.Absolute, out var uri) ? uri : null;
+
+    /// <summary>
+    /// The declared network permission that allows the URI (a granted fixed host, or a granted endpoint whose address has the URI's scheme,
+    /// host and port), or the permission id it would need.
+    /// </summary>
     public (bool Allowed, string PermissionId) CheckNetwork(Uri uri)
     {
         var host = uri.IsAbsoluteUri ? PluginPermissionRules.NormalizeHost(uri) : "";
-        var matching = (declarations?.Network ?? []).Where(n => uri.IsAbsoluteUri && PluginPermissionRules.Matches(n, uri)).ToList();
-        if (matching.Count == 0) return (false, PluginPermissionRules.NetworkId(host));
         var evaluation = Evaluate();
+        if (uri.IsAbsoluteUri)
+            foreach (var endpoint in evaluation.Items.Where(i => i.Address is not null && i.IsGranted))
+                if (PluginPermissionRules.MatchesEndpoint(endpoint.Address!, uri)) return (true, endpoint.Id);
+        var matching = (declarations?.Network ?? []).Where(n => n.Host is not null && uri.IsAbsoluteUri && PluginPermissionRules.Matches(n, uri)).ToList();
+        if (matching.Count == 0) return (false, PluginPermissionRules.NetworkId(host));
         var granted = matching.FirstOrDefault(n => evaluation.IsGranted(PluginPermissionRules.NetworkId(n.Host!)));
         return granted is null ? (false, PluginPermissionRules.NetworkId(matching[0].Host!)) : (true, PluginPermissionRules.NetworkId(granted.Host!));
     }

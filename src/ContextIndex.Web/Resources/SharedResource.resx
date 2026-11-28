@@ -6908,4 +6908,16 @@
   <data name="PluginApprovePermissionsHint" xml:space="preserve"><value>Untick what you do not want to allow. Denying a required permission keeps the plugin disabled; denying an optional one limits it. You can change every decision later on the plugin card.</value></data>
   <data name="PluginState_permissions-pending" xml:space="preserve"><value>Permissions needed</value></data>
   <data name="PluginState_permissions-denied" xml:space="preserve"><value>Disabled (permission denied)</value></data>
+  <data name="PluginPermissionEndpoint" xml:space="preserve"><value>Endpoint</value></data>
+  <data name="PluginEndpointAddress" xml:space="preserve"><value>Address:</value></data>
+  <data name="PluginEndpointNoAddress" xml:space="preserve"><value>No address entered yet</value></data>
+  <data name="PluginEndpointChange" xml:space="preserve"><value>Change address</value></data>
+  <data name="PluginEndpointChangeNamed" xml:space="preserve"><value>Change the address of {0}</value></data>
+  <data name="PluginEndpointDialogTitle" xml:space="preserve"><value>Address of {0}</value></data>
+  <data name="PluginEndpointDialogHint" xml:space="preserve"><value>The plugin connects to a server you choose. Its HTTP client reaches exactly the scheme, host and port of this address. Enter user names, passwords and keys as credentials, not in the address.</value></data>
+  <data name="PluginEndpointAddressLabel" xml:space="preserve"><value>Address</value></data>
+  <data name="PluginEndpointAddressFor" xml:space="preserve"><value>Address of {0}</value></data>
+  <data name="PluginEndpointAllowed" xml:space="preserve"><value>Allowed: {0}</value></data>
+  <data name="PluginEndpointExample" xml:space="preserve"><value>For example {0} (allowed: {1})</value></data>
+  <data name="PluginEndpointSave" xml:space="preserve"><value>Grant for this address</value></data>
 </root>
