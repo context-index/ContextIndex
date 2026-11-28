@@ -288,11 +288,14 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
             Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-reason]"));
 
         var settings = One(cut, "[data-testid=dark-mode-dialog-settings]");
-        Assert.Equal("/admin/plugins?plugin=contextindex.dark-mode" + anchor, settings.GetAttribute("href"));
+        Assert.Equal("/admin/plugins?plugin=contextindex.dark-mode" + anchor, DarkModePluginDialog.SettingsLink(withheld));
         Assert.Contains("Open the plugin settings", settings.TextContent, StringComparison.Ordinal);
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.installed-shown." + withheld));
         settings.Click();
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.settings-opened"));
+        // The dialog closes, then the place to change it opens.
+        cut.WaitForAssertion(() => Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-text]")), TestHost.Wait);
+        Assert.EndsWith(DarkModePluginDialog.SettingsLink(withheld), context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
         Assert.Equal(0, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.install-clicked"));
     }
 
