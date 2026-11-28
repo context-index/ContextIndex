@@ -112,6 +112,7 @@ public sealed partial class MediaCli
               regenerate (--affected [--base rev] | --outdated | --missing | --id a,b | --component C | --force-all)
                          [--lang l,..] [--theme t,..] [--dry-run] --work dir --cache dir [--target dir] [--metadata file]
                          [--postgres-admin "<connection string>"] (the setup step's PostgreSQL screenshots)
+                         [--compose-only] (compose again from the captures in the work folder)
               find-by-source <file>...     screenshots and videos that depend on a file
               deps <id>                    the full dependencies of one screenshot
               validate [--published]       registry consistency (with --published: against the screenshot branch)
@@ -396,6 +397,9 @@ public sealed partial class MediaCli
                 return 1;
             }
         }
+        // --compose-only: compose every selected variant again from the captures already in the work folder (for example after a run whose
+        // captures were taken but whose generator stopped before composing them); a variant without a capture there fails.
+        if (Has("--compose-only")) variants = variants.Select(v => v with { Action = "recompose" }).ToList();
         var plan = RegenerationPlanner.Plan(registry, variants, config);
         PrintPlan(plan);
         if (plan.Variants.Count == 0)

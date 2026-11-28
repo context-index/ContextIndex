@@ -33,6 +33,8 @@ Every command that writes something has `--dry-run`.
 | Regenerate what a change affects | `media regenerate --affected [--base main] --work <dir> --cache <dir>` |
 | Regenerate outdated or failed variants | `media regenerate --outdated --work <dir> --cache <dir>` |
 | Generate missing variants (new screenshots) | `media regenerate --missing --work <dir> --cache <dir>` |
+| Compose again from the captures already in the work folder (a run that captured but stopped before composing) | add `--compose-only` to any selection |
+| The setup step's PostgreSQL screenshots | add `--postgres-admin "<connection string>"` (or `CONTEXTINDEX_DOCS_POSTGRES_ADMIN`) |
 | One screenshot / all screenshots of a component | `media regenerate --id overview/page …` / `media regenerate --component TopBar [--primary] …` |
 | One language / one theme | add `--lang ar` / `--theme dark` to any selection |
 | Everything (never the default) | `media regenerate --force-all --work <dir> --cache <dir>` |
