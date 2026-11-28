@@ -24,18 +24,37 @@ public sealed class ChatUserSettingsConcurrencyTests
         IsAuthenticated = true, UserId = id, DisplayName = id, ReadableProjects = new HashSet<string>(), ManageableProjects = new HashSet<string>(),
     };
 
-    /// <summary>Runs <paramref name="count"/> calls at the same moment, each in its own scope (as separate requests do).</summary>
+    /// <summary>
+    /// Runs <paramref name="count"/> calls at the same moment, each in its own scope (as separate requests do). The database connection of each
+    /// scope is opened before, one after the other: the calls race on the rows, not on opening <paramref name="count"/> physical connections at
+    /// once. A fresh PostgreSQL database starts with an empty connection pool, and 24 simultaneous connection handshakes on a loaded machine
+    /// (the full suite) took longer than Npgsql's 15-second connect timeout - the flaky failure of these tests, not a race in the product.
+    /// </summary>
     private static async Task<T[]> AllAtOnceAsync<T>(TestEnvironment env, int count, Func<IServiceProvider, int, Task<T>> call)
     {
-        using var start = new ManualResetEventSlim(false);
-        var tasks = Enumerable.Range(0, count).Select(i => Task.Run(async () =>
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var scopes = new List<AsyncServiceScope>(count);
+        try
         {
-            await using var scope = env.Services.CreateAsyncScope();
-            start.Wait(TestContext.Current.CancellationToken);
-            return await call(scope.ServiceProvider, i);
-        })).ToArray();
-        start.Set();
-        return await Task.WhenAll(tasks);
+            for (var i = 0; i < count; i++)
+            {
+                var scope = env.Services.CreateAsyncScope();
+                scopes.Add(scope);
+                await scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>().Database.OpenConnectionAsync(cancellationToken);
+            }
+            using var start = new ManualResetEventSlim(false);
+            var tasks = scopes.Select((scope, i) => Task.Run(async () =>
+            {
+                start.Wait(cancellationToken);
+                return await call(scope.ServiceProvider, i);
+            }, cancellationToken)).ToArray();
+            start.Set();
+            return await Task.WhenAll(tasks);
+        }
+        finally
+        {
+            foreach (var scope in scopes) await scope.DisposeAsync();
+        }
     }
 
     [Theory]
