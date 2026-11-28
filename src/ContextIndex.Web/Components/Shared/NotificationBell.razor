@@ -11,12 +11,13 @@
    sheet with the list. Project alerts are visible to readers of the project, system alerts to administrators; acknowledging
    needs manage permission (project) or the administrator role (system). Personal notifications (the in-app channel of the
    notification system, docs/NOTIFICATIONS.md) are shown to their recipient only, who acknowledges them. New alerts are announced in a live region. *@
-<div class="ci-bell">
+<div class="ci-bell" data-ui-id="layout.top-bar.notifications">
     <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Bell" AriaLabel="@ButtonName" Title="@ButtonName" OnClick="OpenAsync"
             aria-haspopup="dialog" aria-expanded="@(open ? "true" : "false")" data-testid="notification-bell" />
     @if (Unacknowledged > 0)
     {
-        <span class="ci-bell-count ci-bell-count-@(list?.Critical > 0 ? "critical" : "warning")" aria-hidden="true" data-testid="notification-count">@(Unacknowledged > 99 ? "99+" : Unacknowledged.ToString(System.Globalization.CultureInfo.CurrentCulture))</span>
+        <span class="ci-bell-count ci-bell-count-@(list?.Critical > 0 ? "critical" : "warning")" aria-hidden="true" data-testid="notification-count"
+          data-ui-id="layout.top-bar.notifications.count">@(Unacknowledged > 99 ? "99+" : Unacknowledged.ToString(System.Globalization.CultureInfo.CurrentCulture))</span>
     }
     <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="notification-announcer">@announcement</div>
     <div class="visually-hidden" role="alert" aria-atomic="true">@criticalAnnouncement</div>
