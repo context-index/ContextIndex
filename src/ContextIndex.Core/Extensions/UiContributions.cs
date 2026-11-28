@@ -84,6 +84,12 @@ public static class UiThemeWithheld
 
     /// <summary>An administrator hid the plugin's themes for everyone.</summary>
     public const string Hidden = "hidden";
+
+    /// <summary>
+    /// The plugin is installed but not active (<see cref="UiThemePluginState.Active"/> false): it is not approved yet (or waits for its
+    /// permissions, a restart or failed to load) - its row under Plugin assemblies says which and approves it.
+    /// </summary>
+    public const string NotApproved = "not-approved";
 }
 
 /// <summary>
@@ -97,6 +103,12 @@ public sealed record UiThemePluginState(bool Active, string? Withheld, string? P
 {
     /// <summary>The plugin is not active.</summary>
     public static UiThemePluginState NotActive { get; } = new(false, null, null);
+
+    /// <summary>The plugin is installed but not active (<see cref="UiThemeWithheld.NotApproved"/>).</summary>
+    public static UiThemePluginState InstalledNotActive { get; } = new(false, UiThemeWithheld.NotApproved, null);
+
+    /// <summary>Installed but not approved (or not loaded): the dialog leads to the plugin's row to approve it, not to the store.</summary>
+    public bool InstalledNotApproved => !Active && Withheld == UiThemeWithheld.NotApproved;
 }
 
 /// <summary>

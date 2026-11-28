@@ -154,6 +154,12 @@ public sealed class DomainExceptionFilter : IEndpointFilter
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Catalog setting locked",
                 extensions: new Dictionary<string, object?> { ["code"] = Infrastructure.Extensions.PluginCatalogLockedException.Code, ["setting"] = ex.Setting, ["reason"] = ex.Reason });
         }
+        catch (Infrastructure.Extensions.PluginCatalogStaleException ex)
+        {
+            // The download does not match the signed catalog, also after the catalog was loaded again: refresh the catalog and try again.
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Catalog out of date",
+                extensions: new Dictionary<string, object?> { ["code"] = Infrastructure.Extensions.PluginCatalogStaleException.Code, ["pluginId"] = ex.PluginId });
+        }
         catch (InvalidOperationException ex) when (SafeErrors.IsUserFacing(ex))
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Conflict");

@@ -80,6 +80,7 @@ public sealed class PluginPackageInstaller(
         CancellationToken cancellationToken, string? acceptedFreeTermsVersion = null, string source = "upload")
     {
         PluginAccess.EnsureAdministrator(scope);
+        using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Installed);
         if (!runtime.Options.Enabled)
             throw new InvalidOperationException("Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.");
         var name = CleanFileName(fileName);
@@ -268,6 +269,7 @@ public sealed class PluginPackageInstaller(
     {
         PluginAccess.EnsureAdministrator(scope);
         if (string.IsNullOrWhiteSpace(pluginId) || pluginId.Length > 200) throw ValidationException.For("pluginId", "The plugin id is required.");
+        using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Uninstalled, pluginId);
         await runtime.OperationGate.WaitAsync(cancellationToken);
         try
         {

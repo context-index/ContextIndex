@@ -30,7 +30,18 @@ public sealed record ExtensionContributionInfo(string Key, string ExtensionId, s
 /// <param name="Effective">The contributions in use now (empty: the built-in behaviour).</param>
 public sealed record ExtensionPointInfo(string Name, int ContractVersion, string Cardinality, bool ProjectScoped, string LicenseFeature, string Default,
     IReadOnlyList<ExtensionContributionInfo> Contributions, IReadOnlyList<string> Selected, IReadOnlyDictionary<string, IReadOnlyList<string>> ProjectSelections,
-    IReadOnlyList<string> Effective);
+    IReadOnlyList<string> Effective)
+{
+    /// <summary>
+    /// Installed plugins that declare this point in their manifest but are not active (not approved yet, waiting for a restart, failed to
+    /// load): listed greyed out with the way to approve them, never silently left out.
+    /// </summary>
+    public IReadOnlyList<PendingExtensionContribution> Pending { get; init; } = [];
+}
+
+/// <summary>An installed plugin whose manifest declares an extension point, while the plugin is not active.</summary>
+/// <param name="Status"><c>not-approved</c> (not loaded: approve it, or decide its permissions), <c>requires-restart</c> or <c>failed</c>.</param>
+public sealed record PendingExtensionContribution(string PluginId, string PluginName, string? Version, string Status);
 
 /// <summary>A selection change (API, UI, CLI).</summary>
 /// <param name="Keys">The contribution keys (empty: the built-in behaviour). Single points take at most one.</param>
@@ -106,6 +117,7 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
     {
         PluginAccess.EnsureAdministrator(scope);
         var selections = await state.GetAsync<ExtensionSelections>(SelectionsDocument, cancellationToken);
+        var pending = PendingPackages();
         return PluginExtensionPoints.All.Select(point =>
         {
             var contributions = plugins.ExtensionContributions.Where(c => c.Point == point.Name).Select(c => Describe(point, c)).ToList();
@@ -114,8 +126,46 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
                              ?? new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
             var effective = selected.Where(k => contributions.Any(c => c.Key == k && c.Usable)).Take(point.Cardinality == ExtensionCardinality.Single ? 1 : int.MaxValue).ToList();
             return new ExtensionPointInfo(point.Name, point.ContractVersion, point.Cardinality == ExtensionCardinality.Single ? "single" : "multiple", point.ProjectScoped,
-                point.LicenseFeature, point.Default, contributions, selected, perProject, effective);
+                point.LicenseFeature, point.Default, contributions, selected, perProject, effective)
+            {
+                Pending = pending.Where(p => p.Points.Contains(point.Name, StringComparer.Ordinal)).Select(p => p.Contribution).ToList(),
+            };
         }).ToList();
+    }
+
+    /// <summary>
+    /// The installed packages with a manifest whose plugin is not active (no version of it is), with the extension points their manifests
+    /// declare. A plugin directory that cannot be read lists none.
+    /// </summary>
+    private List<(PendingExtensionContribution Contribution, IReadOnlyList<string> Points)> PendingPackages()
+    {
+        try
+        {
+            var running = plugins.Describe();
+            var active = running.Where(r => r.State == PluginRuntimeState.Active && !r.RevokedPendingRestart).Select(r => r.PluginId).OfType<string>()
+                .ToHashSet(StringComparer.Ordinal);
+            return plugins.Scan().Packages
+                .Where(p => p.Manifest is { Id: { Length: > 0 } } && !active.Contains(p.Manifest.Id))
+                .Select(p =>
+                {
+                    var state = running.FirstOrDefault(r => r.Sha256 == p.Sha256)?.State;
+                    var status = state switch
+                    {
+                        PluginRuntimeState.Failed => "failed",
+                        PluginRuntimeState.PendingRestart => "requires-restart",
+                        _ => "not-approved",
+                    };
+                    return (new PendingExtensionContribution(p.Manifest!.Id!, p.Manifest.Name ?? p.DisplayName ?? p.Manifest.Id!, p.Manifest.Version, status),
+                        (IReadOnlyList<string>)p.Manifest.Capabilities);
+                })
+                .GroupBy(p => p.Item1.PluginId, StringComparer.Ordinal).Select(g => g.First())
+                .ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            logger.LogDebug(ex, "The installed plugin packages could not be read for the extension points");
+            return [];
+        }
     }
 
     /// <summary>Changes the selection of an extension point (administrators only; audited; empty keys: the built-in behaviour).</summary>
@@ -158,6 +208,7 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
                 cancellationToken);
             usage?.Count(FeatureUsageKeys.Feature, keys.Count == 0 ? "extension-point.built-in." + point : "extension-point.selected." + point);
             SelectionChanged?.Invoke(point, projectId);
+            plugins.NotifyStateChanged(PluginChangeReasons.Selection);
         }
         return (await DescribeAsync(scope, cancellationToken)).First(p => p.Name == point);
     }

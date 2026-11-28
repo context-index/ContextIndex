@@ -132,9 +132,10 @@ public sealed class FreePluginTermsTests : IAsyncLifetime
         Assert.Contains(await factory.AuditAsync("plugin.catalog.installed"), a => a.Success && a.Details!.Contains(sha, StringComparison.Ordinal));
         Assert.Equal("1.0.0", Item2(await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/plugins/catalog/plugins", Ct), "acme.catalog").GetProperty("installedVersion").GetString());
 
-        // A download that does not match the signed catalog is refused before anything is installed.
+        // A download that does not match the signed catalog is refused before anything is installed: the catalog is loaded again once (here
+        // it cannot be reached), then the install fails with 409 plugin-catalog-stale (PluginCatalogStaleRetryTests covers the retry).
         var tampered = await admin.PostAsJsonAsync("/api/v1/admin/plugins/catalog/plugins/acme.tampered/install", new PluginCatalogInstallRequest(false, null), Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, tampered.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, tampered.StatusCode);
         Assert.Contains("does not match the signed catalog", await tampered.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
         Assert.Contains(await factory.AuditAsync("plugin.catalog.installed"), a => !a.Success);
     }
