@@ -92,6 +92,33 @@ public sealed class VectorSearchDispatcher(IExtensionPointResolver resolver, ISe
         });
     }
 
+    /// <summary>
+    /// At the start of the web host: every enabled project with a selected, usable vector search backend is prepared once in the background, so
+    /// projects indexed by another process (the CLI) while the server was down are synchronized. Returns the number of projects started.
+    /// </summary>
+    public async Task<int> PrepareAtStartupAsync(CancellationToken cancellationToken)
+    {
+        List<string> ids;
+        using (var scope = scopes.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<Persistence.ContextIndexDbContext>();
+            ids = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+                Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(db.Projects).Where(p => p.Enabled).OrderBy(p => p.Id).Select(p => p.Id),
+                cancellationToken);
+        }
+        var started = 0;
+        foreach (var id in ids)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (resolver.Resolve<IVectorSearchBackend>(PluginExtensionPoints.VectorSearch, id) is null) continue;
+            Prepare(id);
+            started++;
+        }
+        if (started > 0) meter?.Count("vector-search.backend.startup-prepare");
+        if (started > 0) logger.LogInformation("Preparing {Count} project(s) with their vector search backend after the start", started);
+        return started;
+    }
+
     /// <summary>The stored vectors of a project in pages (read access for the backend).</summary>
     private sealed class Source(IServiceScopeFactory scopes) : IVectorSource
     {

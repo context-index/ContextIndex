@@ -69,6 +69,12 @@ public sealed class ExtensionPointManifestTests
         Assert.True(ui.AnyLicenseFeature);
         Assert.True(ui.AllowsFeature(["dark-mode"]));
         Assert.False(PluginExtensionPoints.Find(PluginExtensionPoints.TopBarIndicators)!.AllowsFeature(["dark-mode"]));
+        // Several plugins contribute to the vector-search point: a licence of one of them lists its own feature only.
+        var vectorSearch = PluginExtensionPoints.Find(PluginExtensionPoints.VectorSearch)!;
+        Assert.True(vectorSearch.AllowsFeature(["qdrant-vector-search"]));
+        Assert.True(vectorSearch.AllowsFeature(["gpu-vector-search"]));
+        Assert.False(vectorSearch.AllowsFeature(["dark-mode"]));
+        Assert.False(vectorSearch.AnyLicenseFeature);
         Assert.Empty(PluginManifestReader.Validate(Manifest("\"ui-contributions\"", 6)));
         Assert.Contains(PluginManifestReader.Validate(Manifest("\"ui-contributions\"", 5)), e => e.Contains("needs plugin API 1.6", StringComparison.Ordinal));
         Assert.Equal(["page", "section", "card", "top-bar", "settings", "theme"], UiContributionKinds.All);
