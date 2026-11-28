@@ -15,7 +15,7 @@
   "themes": ["light", "dark"],
   "storage": { "branch": "docs-screenshots", "pattern": "img/docs/{name}.{lang}.{theme}.webp", "metadata": "website/src/data/screenshots.json", "policy": "Images are binaries and live on the orphan branch only (one commit per language); sources, registries and the site metadata are on main." },
   "capture": { "browser": "Chromium of Microsoft.Playwright (version pinned in Directory.Packages.props), headless", "viewport": "1200 x 900 CSS px (a page view grows to its content, a wide table widens it up to 2000 px)", "deviceScaleFactor": 2, "timeZone": "Europe/Zurich; browser locale of the language (pt-PT for pt)", "motion": "reduced motion; animations disabled in the screenshot; readiness: interactive marker, document.fonts.ready, settle delay", "fonts": "the product's self-hosted fonts (src/ContextIndex.Web/wwwroot/fonts), no system fonts in the UI", "data": "fresh data directories, public example repositories at pinned commits, local chat models from the catalog", "format": "WebP quality 0.80, composed with frame and numbered marks (tools/showcase/templates/docs)" },
-  "scannedAt": "e44660932ad1d8738d8be67d7035fa72a2491124",
+  "scannedAt": "07a1cd5324a2e9f330ca0abbba57f41bdffe8ca3",
   "shots": [
     {
       "id": "ai-models/card-generating",
@@ -8753,12 +8753,13 @@
     {
       "id": "plugins/data",
       "area": "plugins",
-      "description": "Detail view plugins/data",
+      "description": "The plugin data section: one row per plugin with its usage against the quota, the write state and the actions",
       "kind": "detail",
+      "route": "/admin/plugins",
       "target": "section:has([data-testid=plugin-data])",
       "selectorKind": "testid",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 349, "method": "CapturePluginDataAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 350, "method": "CapturePluginDataAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["usage", "state", "actions"],
       "components": {
@@ -8778,7 +8779,7 @@
         "assets": [],
         "evidence": "static"
       },
-      "docs": [],
+      "docs": ["website/docs/administration/plugin-data.mdx"],
       "videos": [],
       "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id plugins/data",
       "variants": {
@@ -8805,12 +8806,13 @@
     {
       "id": "plugins/data-details",
       "area": "plugins",
-      "description": "Detail view plugins/data-details",
+      "description": "One plugin's data: the plugin-wide entries and each project with entries, size and last write, and the collections with their retention",
       "kind": "detail",
+      "route": "/admin/plugins",
       "target": "[data-testid=plugin-data-details]",
       "selectorKind": "testid",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 358, "method": "CapturePluginDataAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 359, "method": "CapturePluginDataAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["projects", "collections"],
       "components": {
@@ -8830,7 +8832,7 @@
         "assets": [],
         "evidence": "static"
       },
-      "docs": [],
+      "docs": ["website/docs/administration/plugin-data.mdx"],
       "videos": [],
       "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id plugins/data-details",
       "variants": {
@@ -8857,12 +8859,13 @@
     {
       "id": "plugins/data-quota-dialog",
       "area": "plugins",
-      "description": "Detail view plugins/data-quota-dialog",
+      "description": "The quota dialog: the server defaults, Use the defaults, the largest size and the largest number of entries",
       "kind": "detail",
+      "route": "/admin/plugins",
       "target": "dialog:has([data-testid=plugin-data-quota-dialog])",
       "selectorKind": "testid",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 367, "method": "CapturePluginDataAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 368, "method": "CapturePluginDataAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["defaults", "use-defaults", "save"],
       "components": {
@@ -8882,7 +8885,7 @@
         "assets": [],
         "evidence": "static"
       },
-      "docs": [],
+      "docs": ["website/docs/administration/plugin-data.mdx"],
       "videos": [],
       "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id plugins/data-quota-dialog",
       "variants": {
@@ -13497,7 +13500,7 @@
       "target": "/admin/updates",
       "selectorKind": "route",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 383, "method": "CaptureUpdatesAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 384, "method": "CaptureUpdatesAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["availability", "installed", "check", "settings", "notes"],
       "components": {
@@ -13605,7 +13608,7 @@
       "target": "section:has([data-testid=update-enabled])",
       "selectorKind": "testid",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 391, "method": "CaptureUpdatesAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 392, "method": "CaptureUpdatesAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["enable", "notify", "channel", "interval", "save"],
       "components": {
@@ -13711,7 +13714,7 @@
       "target": "/admin/usage-statistics",
       "selectorKind": "route",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 415, "method": "CaptureUsageStatisticsAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 416, "method": "CaptureUsageStatisticsAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["explanation", "switch", "status", "preview"],
       "components": {
@@ -13765,7 +13768,7 @@
       "target": "section:has([data-testid=usage-statistics-explanation])",
       "selectorKind": "testid",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 422, "method": "CaptureUsageStatisticsAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 423, "method": "CaptureUsageStatisticsAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["what", "never", "honesty", "switch"],
       "components": {
@@ -13818,7 +13821,7 @@
       "target": "section:has([data-testid=usage-status])",
       "selectorKind": "testid",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 429, "method": "CaptureUsageStatisticsAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.Developers.cs", "line": 430, "method": "CaptureUsageStatisticsAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["receiver", "pending", "chain", "actions", "hint"],
       "components": {
