@@ -286,6 +286,8 @@ public static class PluginEndpoints
         app.MapExtensionPoints();
         // The ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled, off by default).
         app.MapCloud();
+        // The plugin data store of plugin API 1.6: usage, quota, export and delete per plugin and project.
+        app.MapPluginData();
         return app;
     }
 

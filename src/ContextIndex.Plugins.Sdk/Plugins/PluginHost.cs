@@ -25,6 +25,13 @@ public interface IPluginHost
     /// <summary>Per-plugin storage encrypted by the host, kept in more than one place (see <see cref="IPluginProtectedStore"/>).</summary>
     IPluginProtectedStore ProtectedStore { get; }
 
+    /// <summary>
+    /// Plugin API 1.6: the plugin's data store - versioned JSON and binary entries per plugin and per project, with tags, queries, a quota,
+    /// retention and audited writes (see <see cref="IPluginDataStore"/>). Hosts older than 1.6 throw <see cref="NotSupportedException"/>;
+    /// declare <c>pluginApiMinorVersion</c> 6 in the manifest to use it.
+    /// </summary>
+    IPluginDataStore DataStore => throw new NotSupportedException("The plugin data store needs plugin API 1.6.");
+
     /// <summary>The license file an administrator uploaded for this plugin (Administration → Plugins), or null.</summary>
     ValueTask<byte[]?> ReadLicenseFileAsync(CancellationToken cancellationToken = default);
 

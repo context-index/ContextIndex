@@ -1,0 +1,258 @@
+@inherits AppComponentBase
+@using System.Globalization
+@using ContextIndex.Infrastructure.Plugins.Data
+
+@* The plugin data store of plugin API 1.6 (Administration → Plugins → Plugin data): per plugin the entries, the size against the quota and
+   whether it may write (read-only while its licence is not usable: the data stays readable and exportable), the quota dialog, the export
+   (JSON Lines, a download of the administration API with this session) and the deletion, per plugin and per project. Everything is audited. *@
+<Section Flush="true" Description="@L["PluginDataDescription"]" data-testid="plugin-data" data-ui-id="admin.plugins.data">
+    <TitleContent><span id="plugin-data">@L["PluginDataTitle"]</span> <Badge>@(overview?.Plugins.Count ?? 0)</Badge></TitleContent>
+    <Actions>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Disabled="busy"
+                data-testid="plugin-data-refresh" data-ui-id="admin.plugins.data.refresh">@L["Refresh"]</Button>
+    </Actions>
+    <ChildContent>
+        <div data-ui-id="admin.plugins.data.table" data-testid="plugin-data-table">
+            <DataTable Items="Plugins" Caption="@L["PluginDataTitle"]" Loading="loading" Key="p => p.PluginId" Paginate="false" MinWidth="320px">
+                <HeaderContent>
+                    <th scope="col">@L["Plugin"]</th>
+                    <th scope="col">@L["PluginDataUsage"]</th>
+                    <th scope="col" class="ci-col-md">@L["PluginDataQuota"]</th>
+                    <th scope="col" class="ci-col-sm">@L["PluginDataWrites"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td data-ui-id="admin.plugins.data.plugin" data-ui-key="@context.PluginId" data-testid="plugin-data-row">
+                        <span class="ci-cell-title ci-mono ci-break" dir="ltr">@context.PluginId</span>
+                        <div class="ci-cell-sub">@(context.DisplayName ?? L["PluginDataNotActive"].Value)</div>
+                        <div class="ci-cell-sub ci-merge-sm"><StatusChip Kind="@WriteKind(context)" Label="@WriteLabel(context)" /></div>
+                        <div class="ci-cell-sub ci-merge-md">@QuotaText(context)</div>
+                    </td>
+                    <td>
+                        <span data-testid="plugin-data-usage">@L["PluginDataUsageOf", Ui.Bytes(context.Bytes), Ui.Bytes(context.MaxBytes)]</span>
+                        <ProgressBar Value="@Percent(context.Bytes, context.MaxBytes)" Size="ControlSize.Small" Animated="false" Tone="@UsageTone(context)"
+                                     Label="@L["PluginDataUsage"]" ValueText="@L["PluginDataUsageOf", Ui.Bytes(context.Bytes), Ui.Bytes(context.MaxBytes)]" />
+                        <div class="ci-cell-sub">@L["PluginDataEntriesOf", N(context.Entries), N(context.MaxEntries)] · @L["PluginDataProjectsCount", context.Projects]</div>
+                    </td>
+                    <td class="ci-col-md">
+                        @QuotaText(context)
+                        <div class="ci-cell-sub">@(context.CustomQuota ? L["PluginDataQuotaCustom"] : L["PluginDataQuotaDefault"])</div>
+                    </td>
+                    <td class="ci-col-sm">
+                        <StatusChip Kind="@WriteKind(context)" Label="@WriteLabel(context)" data-testid="plugin-data-state" />
+                        @if (context.ReadOnlyReason is { } reason)
+                        {
+                            <div class="ci-cell-sub" data-testid="plugin-data-read-only-reason">@L["PluginDataReadOnlyHint"]</div>
+                        }
+                    </td>
+                    <td class="ci-actions">
+                        <RowActions LabelsFrom="lg">
+                            <RowAction Icon="@Icons.Folder" Label="@L["PluginDataProjects"]" OnClick="() => ShowAsync(context.PluginId)" Disabled="busy"
+                                       AriaLabel="@L["PluginDataProjectsNamed", context.PluginId]" data-ui-id="admin.plugins.data.plugin.projects" data-ui-key="@context.PluginId" />
+                            <RowAction Icon="@Icons.Download" Label="@L["PluginDataExport"]" Href="@ExportUrl(context.PluginId, null)" Disabled="@(context.Entries == 0)"
+                                       AriaLabel="@L["PluginDataExportNamed", context.PluginId]" data-ui-id="admin.plugins.data.plugin.export" data-ui-key="@context.PluginId" />
+                            <RowAction Icon="@Icons.Gauge" Label="@L["PluginDataQuota"]" OnClick="() => OpenQuota(context)" Disabled="busy"
+                                       AriaLabel="@L["PluginDataQuotaNamed", context.PluginId]" data-ui-id="admin.plugins.data.plugin.quota" data-ui-key="@context.PluginId" />
+                            <RowAction Icon="@Icons.Trash" Label="@L["PluginDataDelete"]" Variant="ButtonVariant.Danger" OnClick="() => DeleteAsync(context, null)"
+                                       Disabled="@(busy || context.Entries == 0)" AriaLabel="@L["PluginDataDeleteNamed", context.PluginId]"
+                                       data-ui-id="admin.plugins.data.plugin.delete" data-ui-key="@context.PluginId" />
+                        </RowActions>
+                    </td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Database" Title="@L["PluginDataEmpty"]" data-testid="plugin-data-empty" /></EmptyContent>
+            </DataTable>
+        </div>
+        @if (details is { } d)
+        {
+            <div class="ci-stack ci-pad" data-ui-id="admin.plugins.data.details" data-testid="plugin-data-details">
+                <div class="ci-cluster ci-between">
+                    <h4 class="ci-m0">@L["PluginDataProjectsNamed", d.Summary.PluginId]</h4>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Close" OnClick="() => details = null"
+                            data-ui-id="admin.plugins.data.details.close">@L["Close"]</Button>
+                </div>
+                @if (d.Summary.ReadOnlyReason is { } why)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" data-testid="plugin-data-read-only">@L["PluginDataReadOnlyText"]</Callout>
+                }
+                <DataTable Items="d.Projects" Caption="@L["PluginDataProjectsNamed", d.Summary.PluginId]" Key="p => p.ProjectId ?? string.Empty" Paginate="false" MinWidth="320px">
+                    <HeaderContent>
+                        <th scope="col">@L["Project"]</th>
+                        <th scope="col">@L["PluginDataEntries"]</th>
+                        <th scope="col" class="ci-col-md">@L["Size"]</th>
+                        <th scope="col" class="ci-col-lg">@L["PluginDataLastWrite"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td data-ui-id="admin.plugins.data.details.project" data-ui-key="@(context.ProjectId ?? "-")" data-testid="plugin-data-project">
+                            <span class="ci-cell-title">@(context.ProjectId is null ? L["PluginDataPluginWide"].Value : context.ProjectName ?? context.ProjectId)</span>
+                            @if (context.ProjectId is { } pid)
+                            {
+                                <div class="ci-cell-sub"><span class="ci-mono" dir="ltr">@pid</span>@(context.ProjectMissing ? " · " + L["PluginDataProjectMissing"] : "")</div>
+                            }
+                            <div class="ci-cell-sub ci-merge-md">@Ui.Bytes(context.Bytes)</div>
+                        </td>
+                        <td class="ci-nowrap">@N(context.Entries)</td>
+                        <td class="ci-nowrap ci-col-md">@Ui.Bytes(context.Bytes)</td>
+                        <td class="ci-nowrap ci-col-lg">@Ui.Date(context.LastWriteAt)</td>
+                        <td class="ci-actions">
+                            @if (context.ProjectId is { } project)
+                            {
+                                <RowActions LabelsFrom="lg">
+                                    <RowAction Icon="@Icons.Download" Label="@L["PluginDataExport"]" Href="@ExportUrl(d.Summary.PluginId, project)"
+                                               AriaLabel="@L["PluginDataExportProjectNamed", project]" data-ui-id="admin.plugins.data.details.project.export" data-ui-key="@project" />
+                                    <RowAction Icon="@Icons.Trash" Label="@L["PluginDataDelete"]" Variant="ButtonVariant.Danger" OnClick="() => DeleteProjectAsync(d.Summary, context)"
+                                               Disabled="busy" AriaLabel="@L["PluginDataDeleteProjectNamed", project]"
+                                               data-ui-id="admin.plugins.data.details.project.delete" data-ui-key="@project" />
+                                </RowActions>
+                            }
+                        </td>
+                    </RowTemplate>
+                    <EmptyContent><EmptyState Compact="true" Icon="@Icons.Database" Title="@L["PluginDataEmpty"]" /></EmptyContent>
+                </DataTable>
+                @if (d.Collections.Count > 0)
+                {
+                    <div data-ui-id="admin.plugins.data.details.collections" data-testid="plugin-data-collections">
+                        <DataTable Items="d.Collections" Caption="@L["PluginDataCollections"]" Key="c => c.Collection" Paginate="false" MinWidth="280px">
+                            <HeaderContent>
+                                <th scope="col">@L["PluginDataCollections"]</th>
+                                <th scope="col">@L["PluginDataEntries"]</th>
+                                <th scope="col" class="ci-col-sm">@L["Size"]</th>
+                                <th scope="col">@L["PluginDataRetention"]</th>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td data-ui-id="admin.plugins.data.details.collections.collection" data-ui-key="@context.Collection"><span class="ci-mono ci-break" dir="ltr">@context.Collection</span><div class="ci-cell-sub ci-merge-sm">@Ui.Bytes(context.Bytes)</div></td>
+                                <td class="ci-nowrap">@N(context.Entries)</td>
+                                <td class="ci-nowrap ci-col-sm">@Ui.Bytes(context.Bytes)</td>
+                                <td>@Retention(context.TimeToLiveSeconds)</td>
+                            </RowTemplate>
+                        </DataTable>
+                    </div>
+                }
+            </div>
+        }
+    </ChildContent>
+</Section>
+
+<Dialog @bind-Open="quotaOpen" Title="@L["PluginDataQuotaTitle", quotaFor?.PluginId ?? ""]" Size="DialogSize.Small" Icon="@Icons.Gauge" TestId="plugin-data-quota-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.plugins.data.quota-dialog">
+            <p class="ci-small ci-m0">@L["PluginDataQuotaText"]</p>
+            @if (overview?.Defaults is { } defaults)
+            {
+                <p class="ci-xs ci-muted ci-m0" data-testid="plugin-data-quota-defaults">@L["PluginDataQuotaDefaults", Ui.Bytes(defaults.MaxBytes), N(defaults.MaxEntries), Ui.Bytes(defaults.MaxValueBytes)]</p>
+            }
+            <Checkbox @bind-Value="quotaDefault" Label="@L["PluginDataQuotaUseDefaults"]" data-testid="plugin-data-quota-default" data-ui-id="admin.plugins.data.quota-dialog.default" />
+            <div class="ci-form-grid" style="--ci-min:180px">
+                <NumberField TValue="int?" @bind-Value="quotaMegabytes" Label="@L["PluginDataQuotaMegabytes"]" Min="1" Max="1048576" Step="1" Suffix="MB" Disabled="quotaDefault"
+                             Error="@ErrorFor("maxMegabytes")" data-testid="plugin-data-quota-mb" data-ui-id="admin.plugins.data.quota-dialog.max-mb" />
+                <NumberField TValue="long?" @bind-Value="quotaEntries" Label="@L["PluginDataQuotaEntries"]" Min="1" Max="100000000" Step="1" Disabled="quotaDefault"
+                             Error="@ErrorFor("maxEntries")" data-testid="plugin-data-quota-entries" data-ui-id="admin.plugins.data.quota-dialog.max-entries" />
+            </div>
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => quotaOpen = false" data-ui-id="admin.plugins.data.quota-dialog.cancel">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" Loading="busy" OnClick="SaveQuotaAsync" data-testid="plugin-data-quota-save"
+                data-ui-id="admin.plugins.data.quota-dialog.save">@L["Save"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private PluginDataOverview? overview;
+    private PluginDataDetails? details;
+    private PluginDataSummary? quotaFor;
+    private bool quotaOpen, quotaDefault, busy, loading;
+    private int? quotaMegabytes;
+    private long? quotaEntries;
+
+    private IReadOnlyList<PluginDataSummary> Plugins => overview?.Plugins ?? [];
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginDataService>().GetOverviewAsync(scope, ct)));
+        if (details is { } open) await ShowAsync(open.Summary.PluginId);
+        loading = false;
+    }
+
+    private async Task ShowAsync(string pluginId) =>
+        await TryAsync(async () => details = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginDataService>().GetPluginAsync(scope, pluginId, ct)));
+
+    private void OpenQuota(PluginDataSummary plugin)
+    {
+        FieldErrors.Clear();
+        quotaFor = plugin;
+        quotaDefault = !plugin.CustomQuota;
+        quotaMegabytes = (int)Math.Max(1, plugin.MaxBytes / (1024 * 1024));
+        quotaEntries = plugin.MaxEntries;
+        quotaOpen = true;
+    }
+
+    private async Task SaveQuotaAsync()
+    {
+        if (quotaFor is not { } plugin) return;
+        FieldErrors.Clear();
+        busy = true;
+        var request = quotaDefault ? new PluginDataQuotaRequest(null, null) : new PluginDataQuotaRequest(quotaMegabytes, quotaEntries);
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<PluginDataService>().SetQuotaAsync(scope, plugin.PluginId, request, ct)), L["PluginDataQuotaSaved"]))
+        {
+            quotaOpen = false;
+            await LoadAsync();
+        }
+        busy = false;
+    }
+
+    private async Task DeleteAsync(PluginDataSummary plugin, string? projectId)
+    {
+        if (!await Confirm.AskAsync(L["PluginDataDeleteTitle"], L["PluginDataDeleteConfirm", plugin.PluginId, plugin.Entries, Ui.Bytes(plugin.Bytes)],
+                L["PluginDataDelete"], L["Cancel"])) return;
+        await RunDeleteAsync(plugin.PluginId, projectId);
+    }
+
+    private async Task DeleteProjectAsync(PluginDataSummary plugin, PluginDataProjectUsage project)
+    {
+        if (!await Confirm.AskAsync(L["PluginDataDeleteTitle"], L["PluginDataDeleteProjectConfirm", plugin.PluginId, project.ProjectName ?? project.ProjectId ?? "", project.Entries,
+                Ui.Bytes(project.Bytes)], L["PluginDataDelete"], L["Cancel"])) return;
+        await RunDeleteAsync(plugin.PluginId, project.ProjectId);
+    }
+
+    private async Task RunDeleteAsync(string pluginId, string? projectId)
+    {
+        busy = true;
+        PluginDataDeleteResult? result = null;
+        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginDataService>().DeleteDataAsync(scope, pluginId, projectId, ct))) && result is not null)
+        {
+            Toast.Success(L["PluginDataDeleted", result.Entries, Ui.Bytes(result.Bytes)]);
+            await LoadAsync();
+        }
+        busy = false;
+    }
+
+    private static string ExportUrl(string pluginId, string? projectId) =>
+        $"/api/v1/admin/plugins/data/{Uri.EscapeDataString(pluginId)}/export" + (projectId is null ? "" : "?projectId=" + Uri.EscapeDataString(projectId));
+
+    private string QuotaText(PluginDataSummary plugin) => L["PluginDataQuotaValue", Ui.Bytes(plugin.MaxBytes), N(plugin.MaxEntries)];
+
+    private string WriteLabel(PluginDataSummary plugin) => plugin.Writable ? L["PluginDataWritable"] : L["PluginDataReadOnly"];
+
+    private static StatusKind WriteKind(PluginDataSummary plugin) => plugin.Writable ? StatusKind.Success : StatusKind.Warning;
+
+    private static Tone UsageTone(PluginDataSummary plugin) =>
+        Math.Max(Percent(plugin.Bytes, plugin.MaxBytes), Percent(plugin.Entries, plugin.MaxEntries)) switch { >= 95 => Tone.Error, >= 80 => Tone.Warning, _ => Tone.Info };
+
+    private static double Percent(long part, long total) => total <= 0 ? 0 : Math.Clamp(100.0 * part / total, 0, 100);
+
+    /// <summary>The collection's time to live in its largest whole unit ("30 days", "12 hours"), or that entries are kept.</summary>
+    private string Retention(long? seconds) => seconds switch
+    {
+        null => L["PluginDataRetentionNone"],
+        { } s when s % 86400 == 0 => L["PluginDataRetentionDays", s / 86400],
+        { } s when s % 3600 == 0 => L["PluginDataRetentionHours", s / 3600],
+        { } s when s % 60 == 0 => L["PluginDataRetentionMinutes", s / 60],
+        { } s => L["PluginDataRetentionSeconds", s],
+    };
+
+    private static string N(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
+}

@@ -1,0 +1,149 @@
+---
+title: "Plugin data"
+description: "What plugins keep in the data store of plugin API 1.6: entries per plugin and per project, quotas, retention, export as JSON Lines and delete, from the administration page, the REST API, the CLI and MCP (read-only). The data stays readable and exportable after a plugin's licence ends; every change is audited with size and hash, never the content."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Plugins built for plugin API **1.6** keep their own data in the **plugin data store** of ContextIndex: notes of an agent, rule
+baselines, analysis results. The entries live in the management database (SQLite or PostgreSQL), so they are backed up, restored and
+moved with it. Every entry belongs to **one plugin** and either to the **whole plugin** or to **one project**; a plugin never sees another
+plugin's entries.
+
+Open it under **Developers → Plugins**, section <span class="ci-ui" data-key="PluginDataTitle">Plugin data</span> (address
+`/admin/plugins#plugin-data`). Only administrators see it.
+
+<Screenshot
+  name="plugins/data"
+  alt="The plugin data section: one row per plugin with its usage against the quota, the write state and the actions"
+  marks={[
+    {n: 1, region: 'usage'},
+    {n: 2, region: 'state'},
+    {n: 3, region: 'actions'},
+  ]}
+/>
+
+1. The usage: the size against the quota with a bar (it turns orange from 80 % and red from 95 % of the size or the number of
+   entries), the number of entries and of projects.
+2. <span class="ci-ui" data-key="PluginDataWritable">Writable</span> or <span class="ci-ui" data-key="PluginDataReadOnly">Read-only</span>:
+   see [After a licence ends](#after-a-licence-ends).
+3. The actions: <span class="ci-ui" data-key="PluginDataProjects">Projects</span>, <span class="ci-ui" data-key="PluginDataExport">Export</span>,
+   <span class="ci-ui" data-key="PluginDataQuota">Quota</span> and <span class="ci-ui" data-key="PluginDataDelete">Delete data</span>.
+
+The section lists every plugin that stores data, has its own quota or is active. A plugin that is no longer installed keeps its row while
+it has data: its name shows <span class="ci-ui" data-key="PluginDataNotActive">Not active</span>.
+
+## Data per project {#data-per-project}
+
+<span class="ci-ui" data-key="PluginDataProjects">Projects</span> opens the plugin's data per project and per collection below the table.
+
+<Screenshot
+  name="plugins/data-details"
+  alt="One plugin's data: the plugin-wide entries and each project with entries, size and last write, and the collections with their retention"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'collections'},
+  ]}
+/>
+
+1. The first row, <span class="ci-ui" data-key="PluginDataPluginWide">Whole plugin</span>, holds the entries that belong to no project
+   (the plugin's own settings, for example). Every further row is one project with its entries, size and last write, and its own export
+   and delete.
+2. The collections the plugin uses, with their retention: a time to live the plugin set for the collection, or
+   <span class="ci-ui" data-key="PluginDataRetentionNone">Kept until deleted</span>.
+
+When a project is deleted, the data every plugin stored for it is deleted with it (audited as `plugin.data.purged` by the system), so a new
+project with the same id starts without it.
+
+## Quota {#quota}
+
+Every plugin has a quota: the largest size and the largest number of entries it may store. Without a quota of its own it uses the server
+defaults (256 MB and 100,000 entries). One value is at most 4 MB; a quota cannot raise that limit.
+
+<Screenshot
+  name="plugins/data-quota-dialog"
+  alt="The quota dialog: the server defaults, Use the defaults, the largest size and the largest number of entries"
+  marks={[
+    {n: 1, region: 'defaults'},
+    {n: 2, region: 'use-defaults'},
+    {n: 3, region: 'save'},
+  ]}
+/>
+
+1. The defaults of the server.
+2. <span class="ci-ui" data-key="PluginDataQuotaUseDefaults">Use the defaults</span>: off, the fields
+   <span class="ci-ui" data-key="PluginDataQuotaMegabytes">Largest size</span> (1 to 1,048,576 MB) and
+   <span class="ci-ui" data-key="PluginDataQuotaEntries">Largest number of entries</span> (1 to 100,000,000) apply.
+3. <span class="ci-ui" data-key="Save">Save</span> stores the quota; the change is audited old → new (`plugin.data.quota-changed`).
+
+A quota smaller than the stored data keeps the data; the plugin's further writes are refused until it fits again. Expired entries do not
+count: the store removes them before it refuses a write.
+
+The defaults are server settings: `ContextIndex:Plugins:DataStore:DefaultQuotaMegabytes`, `DefaultMaxEntries`, `MaxValueKilobytes` and
+`CleanupIntervalMinutes` (see the [configuration reference](./configuration-reference)).
+
+## Retention {#retention}
+
+A plugin can let entries expire: one entry after a time to live of its own, or every entry of a collection that long after its last write.
+Expired entries disappear at once for the plugin and from the lists; the cleanup removes them every hour (`CleanupIntervalMinutes`) and
+writes one audit entry per plugin (`plugin.data.expired`, with the number, the size and the first keys).
+
+## After a licence ends {#after-a-licence-ends}
+
+While a plugin's licence is not usable (expired, revoked, or not reported yet by a licensed plugin), its data is
+**read-only**: the plugin can read it but not write, delete or change a retention. The data is not deleted. Administrators can still view,
+export and delete it, here, over the REST API, the CLI and MCP. A free plugin without a licence check always writes.
+
+## Export {#export}
+
+<span class="ci-ui" data-key="PluginDataExport">Export</span> downloads a plugin's data (all of it, or one project's from its row) as
+**JSON Lines**: the first line is a header (`format` `contextindex.plugin-data`, `version` 1, the plugin, the project, the time and the
+number of entries), every further line one entry with its project, collection, key, kind, media type, tags, version, ETag, size, SHA-256,
+times, who created and last changed it, and its value: JSON values as `json`, binary values as Base64 in `base64`. Every export is audited
+(`plugin.data.exported`).
+
+## Delete {#delete}
+
+<span class="ci-ui" data-key="PluginDataDelete">Delete data</span> deletes all of a plugin's data, or one project's from its row, after a
+confirmation. It works whatever the licence says and whether the plugin is installed. It cannot be undone, so export the data first. Every
+deletion is audited with the number of entries and the size (`plugin.data.purged`).
+
+Starting with plugin API 1.7, a plugin can delete one entry by passing the `ETag` it read to `IPluginDataStore.DeleteAsync`. The database
+deletes the entry only if that version still matches. The call returns `true` for a successful delete and `false` if the entry is absent.
+If an entry with a different `ETag` exists, the call raises `PluginDataConflictException`. Plugins that cache ETags should read the
+entries again after an upgrade from plugin API 1.6.
+An entry and its replacement under the same key have different ETags, so an ETag read before a delete and re-create never matches the new entry.
+
+## Audit {#audit}
+
+Every write and delete of a plugin is audited: who (the user the plugin acts for, else the plugin itself), the plugin, the project, the
+collection, the key, the version old → new and the value old → new as **kind, size and SHA-256, never the content**, the tags and the
+expiry. A plugin's data may hold anything, and the audit log is read by every administrator. See
+[Security and audit](./security-and-audit).
+
+## REST, CLI and MCP {#rest-cli-and-mcp}
+
+| Task | REST (administrators) | CLI |
+|---|---|---|
+| Usage of every plugin | `GET /api/v1/admin/plugins/data` | `contextindex plugins data` |
+| One plugin per project and collection | `GET /api/v1/admin/plugins/data/{pluginId}` | `contextindex plugins data-show <plugin-id>` |
+| Entries (metadata, never values) | `GET /api/v1/admin/plugins/data/{pluginId}/entries` | `contextindex plugins data-entries <plugin-id>` |
+| Export as JSON Lines | `GET /api/v1/admin/plugins/data/{pluginId}/export` | `contextindex plugins data-export <plugin-id>` |
+| Delete | `DELETE /api/v1/admin/plugins/data/{pluginId}` | `contextindex plugins data-delete <plugin-id>` |
+| Quota | `PUT /api/v1/admin/plugins/data/{pluginId}/quota` | `contextindex plugins data-quota <plugin-id>` |
+
+`projectId` (REST) and `--project` (CLI) limit the entries, the export and the deletion to one project. The entry listing also filters by
+collection, key prefix and tag, in pages (`after`).
+
+Over MCP the store is **read-only**: `list_plugin_data` lists the usage per plugin or the entries of one plugin, `export_plugin_data` returns
+entries with their values in pages (about one megabyte of values per call; audited as an export). Administrators see every entry; other
+users only the entries of the projects they may read, never a plugin's plugin-wide entries. Nothing over MCP writes or deletes plugin data.
+
+## Related pages {#related-pages}
+
+- [Plugins](./plugins)
+- [Security and audit](./security-and-audit)

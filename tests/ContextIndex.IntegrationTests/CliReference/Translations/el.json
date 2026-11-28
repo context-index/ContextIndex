@@ -749,5 +749,22 @@
   "The administrator's e-mail (only when the server is not linked).": "Το e-mail του διαχειριστή (μόνο όταν ο διακομιστής δεν είναι συνδεδεμένος).",
   "Fetch the licences of the linked account, install new and renewed ones and activate their seats online.": "Ανάκτηση των αδειών του συνδεδεμένου λογαριασμού, εγκατάσταση των νέων και των ανανεωμένων και ενεργοποίηση των θέσεών τους online.",
   "The seats of the installed cloud licence of a plugin (free, taken, this installation) for the seat chooser.": "Οι θέσεις της εγκατεστημένης άδειας cloud ενός προσθέτου (ελεύθερες, κατειλημμένες, αυτή η εγκατάσταση) για την επιλογή θέσης.",
-  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Ενεργοποιήστε μια επιλεγμένη θέση με 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Κάθε συσκευή μπορεί να μεταφερθεί δωρεάν δύο φορές τον χρόνο."
+  "Activate a chosen seat with 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Each device can be moved twice a year for free.": "Ενεργοποιήστε μια επιλεγμένη θέση με 'contextindex plugins seat-activate-online <plugin-id> --seat <n>'. Κάθε συσκευή μπορεί να μεταφερθεί δωρεάν δύο φορές τον χρόνο.",
+  "The data store of every plugin: entries, size, projects, quota and whether it may write (read-only after its licence ended).": "Ο χώρος αποθήκευσης δεδομένων κάθε πρόσθετου: καταχωρίσεις, μέγεθος, έργα, όριο και αν μπορεί να γράψει (μόνο για ανάγνωση μετά τη λήξη της άδειάς του).",
+  "One plugin's data per project and per collection (with its retention), and its quota.": "Τα δεδομένα ενός πρόσθετου ανά έργο και ανά συλλογή (με τη διατήρησή της), και το όριό του.",
+  "The entries of a plugin's data store (metadata only, never the values), in pages.": "Οι καταχωρίσεις του χώρου αποθήκευσης δεδομένων ενός πρόσθετου (μόνο μεταδεδομένα, ποτέ οι τιμές), σε σελίδες.",
+  "Export a plugin's data (all of it, or one project's) as JSON Lines, also after its subscription ended.": "Εξαγωγή των δεδομένων ενός πρόσθετου (όλων, ή ενός έργου) ως JSON Lines, και μετά τη λήξη της συνδρομής του.",
+  "Delete a plugin's data: all of it, or one project's with --project. Cannot be undone; export it first.": "Διαγραφή των δεδομένων ενός πρόσθετου: όλων, ή ενός έργου με --project. Δεν αναιρείται· εξαγάγετέ τα πρώτα.",
+  "Set the quota of a plugin's data store, or go back to the defaults with --default.": "Ορισμός του ορίου του χώρου αποθήκευσης δεδομένων ενός πρόσθετου, ή επιστροφή στις προεπιλογές με --default.",
+  "The first line is the header (format contextindex.plugin-data, version 1); every further line is one entry with its metadata and its value (json for JSON values, base64 for binary values). The export is audited.": "Η πρώτη γραμμή είναι η κεφαλίδα (μορφή contextindex.plugin-data, έκδοση 1)· κάθε επόμενη γραμμή είναι μία καταχώριση με τα μεταδεδομένα και την τιμή της (json για τιμές JSON, base64 για δυαδικές τιμές). Η εξαγωγή καταγράφεται στον έλεγχο.",
+  "Only this project's data.": "Μόνο τα δεδομένα αυτού του έργου.",
+  "Only the plugin-wide entries (no project).": "Μόνο οι καταχωρίσεις ολόκληρου του πρόσθετου (χωρίς έργο).",
+  "Only this collection.": "Μόνο αυτή η συλλογή.",
+  "Only keys starting with this text.": "Μόνο κλειδιά που αρχίζουν με αυτό το κείμενο.",
+  "Only entries with this tag.": "Μόνο καταχωρίσεις με αυτή την ετικέτα.",
+  "Entries per page (1-500, default 100).": "Καταχωρίσεις ανά σελίδα (1-500, προεπιλογή 100).",
+  "The next value of the previous page.": "Η τιμή next της προηγούμενης σελίδας.",
+  "Largest size in megabytes (1-1048576).": "Μέγιστο μέγεθος σε megabyte (1-1048576).",
+  "Largest number of entries (1-100000000).": "Μέγιστος αριθμός καταχωρίσεων (1-100000000).",
+  "Use the defaults of the server (ContextIndex:Plugins:DataStore).": "Χρήση των προεπιλογών του διακομιστή (ContextIndex:Plugins:DataStore)."
 }

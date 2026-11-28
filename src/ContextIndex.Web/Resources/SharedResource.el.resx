@@ -6985,4 +6985,54 @@
   <data name="Svc_CloudTrialUnavailable" xml:space="preserve"><value>Το {0} δεν προσφέρει δοκιμαστική περίοδο.</value></data>
   <data name="Svc_CloudTrialsClosed" xml:space="preserve"><value>Οι δοκιμαστικές περίοδοι δεν είναι διαθέσιμες.</value></data>
   <data name="Svc_CloudUnreachable" xml:space="preserve"><value>Καμία σύνδεση με το ContextIndex Cloud {0}. Απαιτείται σύνδεση στο Διαδίκτυο: συνδέστε αυτόν τον διακομιστή στο Διαδίκτυο και δοκιμάστε ξανά.</value></data>
+  <data name="PluginDataTitle" xml:space="preserve"><value>Δεδομένα πρόσθετων</value></data>
+  <data name="PluginDataDescription" xml:space="preserve"><value>Ό,τι κρατούν τα πρόσθετα στον χώρο αποθήκευσης δεδομένων τους: καταχωρίσεις ανά πρόσθετο και ανά έργο, το μέγεθος σε σχέση με το όριο, εξαγωγή και διαγραφή. Όταν λήξει η άδεια ενός πρόσθετου, τα δεδομένα του παραμένουν αναγνώσιμα και εξαγώγιμα, και οι εγγραφές απορρίπτονται.</value></data>
+  <data name="PluginDataEmpty" xml:space="preserve"><value>Κανένα πρόσθετο δεν αποθηκεύει ακόμη δεδομένα.</value></data>
+  <data name="PluginDataUsage" xml:space="preserve"><value>Χρήση</value></data>
+  <data name="PluginDataUsageOf" xml:space="preserve"><value>{0} από {1}</value></data>
+  <data name="PluginDataEntriesOf" xml:space="preserve"><value>Καταχωρίσεις: {0} από {1}</value></data>
+  <data name="PluginDataProjectsCount" xml:space="preserve"><value>{0, plural, one {# έργο} other {# έργα}}</value></data>
+  <data name="PluginDataQuota" xml:space="preserve"><value>Όριο</value></data>
+  <data name="PluginDataQuotaValue" xml:space="preserve"><value>{0} · έως {1} καταχωρίσεις</value></data>
+  <data name="PluginDataQuotaCustom" xml:space="preserve"><value>Ορίστηκε από διαχειριστή</value></data>
+  <data name="PluginDataQuotaDefault" xml:space="preserve"><value>Προεπιλογή</value></data>
+  <data name="PluginDataWrites" xml:space="preserve"><value>Εγγραφές</value></data>
+  <data name="PluginDataWritable" xml:space="preserve"><value>Εγγράψιμο</value></data>
+  <data name="PluginDataReadOnly" xml:space="preserve"><value>Μόνο για ανάγνωση</value></data>
+  <data name="PluginDataReadOnlyHint" xml:space="preserve"><value>Η άδεια δεν είναι χρησιμοποιήσιμη: τα δεδομένα παραμένουν αναγνώσιμα και εξαγώγιμα.</value></data>
+  <data name="PluginDataReadOnlyText" xml:space="preserve"><value>Η άδεια του πρόσθετου δεν είναι χρησιμοποιήσιμη, οπότε τα δεδομένα του είναι μόνο για ανάγνωση: μπορείτε ακόμη να τα δείτε, να τα εξαγάγετε και να τα διαγράψετε, αλλά το πρόσθετο δεν μπορεί να γράψει.</value></data>
+  <data name="PluginDataNotActive" xml:space="preserve"><value>Μη ενεργό</value></data>
+  <data name="PluginDataProjects" xml:space="preserve"><value>Έργα</value></data>
+  <data name="PluginDataProjectsNamed" xml:space="preserve"><value>Δεδομένα του {0} ανά έργο</value></data>
+  <data name="PluginDataExport" xml:space="preserve"><value>Εξαγωγή</value></data>
+  <data name="PluginDataExportNamed" xml:space="preserve"><value>Εξαγωγή των δεδομένων του {0}</value></data>
+  <data name="PluginDataExportProjectNamed" xml:space="preserve"><value>Εξαγωγή των δεδομένων του έργου {0}</value></data>
+  <data name="PluginDataQuotaNamed" xml:space="preserve"><value>Αλλαγή του ορίου του {0}</value></data>
+  <data name="PluginDataDelete" xml:space="preserve"><value>Διαγραφή δεδομένων</value></data>
+  <data name="PluginDataDeleteNamed" xml:space="preserve"><value>Διαγραφή των δεδομένων του {0}</value></data>
+  <data name="PluginDataDeleteProjectNamed" xml:space="preserve"><value>Διαγραφή των δεδομένων του έργου {0}</value></data>
+  <data name="PluginDataDeleteTitle" xml:space="preserve"><value>Διαγραφή δεδομένων πρόσθετου</value></data>
+  <data name="PluginDataDeleteConfirm" xml:space="preserve"><value>Διαγραφή όλων των δεδομένων του {0} ({1, plural, one {# καταχώριση} other {# καταχωρίσεις}}, {2}); Η ενέργεια δεν αναιρείται, γι' αυτό εξαγάγετέ τα πρώτα.</value></data>
+  <data name="PluginDataDeleteProjectConfirm" xml:space="preserve"><value>Διαγραφή των δεδομένων που αποθήκευσε το {0} για το έργο {1} ({2, plural, one {# καταχώριση} other {# καταχωρίσεις}}, {3}); Η ενέργεια δεν αναιρείται.</value></data>
+  <data name="PluginDataDeleted" xml:space="preserve"><value>{0, plural, one {Διαγράφηκε # καταχώριση} other {Διαγράφηκαν # καταχωρίσεις}} ({1}).</value></data>
+  <data name="PluginDataEntries" xml:space="preserve"><value>Καταχωρίσεις</value></data>
+  <data name="PluginDataLastWrite" xml:space="preserve"><value>Τελευταία εγγραφή</value></data>
+  <data name="PluginDataPluginWide" xml:space="preserve"><value>Ολόκληρο το πρόσθετο</value></data>
+  <data name="PluginDataProjectMissing" xml:space="preserve"><value>το έργο διαγράφηκε</value></data>
+  <data name="PluginDataCollections" xml:space="preserve"><value>Συλλογές</value></data>
+  <data name="PluginDataRetention" xml:space="preserve"><value>Διατήρηση</value></data>
+  <data name="PluginDataRetentionNone" xml:space="preserve"><value>Διατηρούνται μέχρι τη διαγραφή</value></data>
+  <data name="PluginDataRetentionDays" xml:space="preserve"><value>{0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
+  <data name="PluginDataRetentionHours" xml:space="preserve"><value>{0, plural, one {# ώρα} other {# ώρες}}</value></data>
+  <data name="PluginDataRetentionMinutes" xml:space="preserve"><value>{0, plural, one {# λεπτό} other {# λεπτά}}</value></data>
+  <data name="PluginDataRetentionSeconds" xml:space="preserve"><value>{0, plural, one {# δευτερόλεπτο} other {# δευτερόλεπτα}}</value></data>
+  <data name="PluginDataQuotaTitle" xml:space="preserve"><value>Όριο του {0}</value></data>
+  <data name="PluginDataQuotaText" xml:space="preserve"><value>Το όριο περιορίζει πόσα μπορεί να αποθηκεύσει το πρόσθετο. Ένα μικρότερο όριο κρατά τα αποθηκευμένα δεδομένα· οι επόμενες εγγραφές απορρίπτονται μέχρι να χωρούν ξανά.</value></data>
+  <data name="PluginDataQuotaDefaults" xml:space="preserve"><value>Προεπιλογές: {0} και {1} καταχωρίσεις· μία τιμή έως {2}.</value></data>
+  <data name="PluginDataQuotaUseDefaults" xml:space="preserve"><value>Χρήση των προεπιλογών</value></data>
+  <data name="PluginDataQuotaMegabytes" xml:space="preserve"><value>Μέγιστο μέγεθος</value></data>
+  <data name="PluginDataQuotaEntries" xml:space="preserve"><value>Μέγιστος αριθμός καταχωρίσεων</value></data>
+  <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Το όριο αποθηκεύτηκε.</value></data>
+  <data name="Tool_list_plugin_data" xml:space="preserve"><value>Ό,τι αποθήκευσαν τα πρόσθετα στον χώρο αποθήκευσης δεδομένων τους, ανά πρόσθετο ή ανά καταχώριση (μόνο για ανάγνωση).</value></data>
+  <data name="Tool_export_plugin_data" xml:space="preserve"><value>Οι αποθηκευμένες καταχωρίσεις ενός πρόσθετου με τις τιμές τους, σε σελίδες (μόνο για ανάγνωση, με καταγραφή ελέγχου).</value></data>
 </root>
