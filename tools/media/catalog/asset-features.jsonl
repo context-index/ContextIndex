@@ -2132,10 +2132,56 @@
 {"asset": "screenshot:database-connections/form", "feature": "admin.database-connections.storage-cleanup.deletions.retry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/form", "feature": "admin.database-connections.storage-cleanup.empty", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/form", "feature": "admin.database-connections.storage-cleanup.orphans", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/form", "feature": "admin.database-connections.storage-cleanup.orphans.pending", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/form", "feature": "admin.database-connections.storage-cleanup.orphans.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/form", "feature": "admin.database-connections.storage-cleanup.orphans.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/form", "feature": "admin.database-connections.storage-cleanup.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/form", "feature": "admin.database-connections.storage-cleanup.unrecognized", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections", "relation": "shows", "origin": "auto", "rule": "route /admin/database-connections"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.connection-usage", "relation": "shows", "origin": "auto", "rule": "string DbConnUsage"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.connector-checks", "relation": "shows", "origin": "auto", "rule": "string ConnectorReady"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.management-database", "relation": "shows", "origin": "auto", "rule": "string ManagementDatabase"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.management-database.open", "relation": "shows", "origin": "auto", "rule": "string ManagementDatabaseOpen"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.new-project-defaults", "relation": "shows", "origin": "auto", "rule": "string NewProjectDefaults"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.new-project-defaults.default-provider", "relation": "shows", "origin": "auto", "rule": "string DefaultDatabaseProvider"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.new-project-defaults.save", "relation": "shows", "origin": "auto", "rule": "string SaveDefaults"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.new-project-defaults.shared-hint", "relation": "shows", "origin": "auto", "rule": "string SharedStorageDisabledHint"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection", "relation": "shows", "origin": "auto", "rule": "string PostgresConnection"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.allow-probe", "relation": "shows", "origin": "auto", "rule": "string AllowProvisioningProbe"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.certificate-validation", "relation": "shows", "origin": "auto", "rule": "string CertificateValidation"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.connect-timeout", "relation": "shows", "origin": "auto", "rule": "string ConnectionTimeout"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.connection-name", "relation": "shows", "origin": "auto", "rule": "string ConnectionName"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.host", "relation": "shows", "origin": "auto", "rule": "string HostOrIp"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.last-check", "relation": "shows", "origin": "auto", "rule": "string ConnectorLastCheck"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.maintenance-database", "relation": "shows", "origin": "auto", "rule": "string MaintenanceDatabase"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.not-available", "relation": "shows", "origin": "auto", "rule": "string PostgresNotAvailable"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.password", "relation": "shows", "origin": "auto", "rule": "string Password"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.port", "relation": "shows", "origin": "auto", "rule": "string Port"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.provisioning-user", "relation": "shows", "origin": "auto", "rule": "string ProvisioningUser"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.remove", "relation": "shows", "origin": "auto", "rule": "string RemoveConnection"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.retest", "relation": "shows", "origin": "auto", "rule": "string RetestConnection"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.root-certificate", "relation": "shows", "origin": "auto", "rule": "string RootCertificate"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.runtime-password", "relation": "shows", "origin": "auto", "rule": "string RuntimePassword"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.runtime-user", "relation": "shows", "origin": "auto", "rule": "string RuntimeUser"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.save", "relation": "shows", "origin": "auto", "rule": "string SaveChanges"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.status-badge", "relation": "shows", "origin": "auto", "rule": "string NotConfigured"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.test", "relation": "shows", "origin": "auto", "rule": "string TestConnection"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.tls-mode", "relation": "shows", "origin": "auto", "rule": "string TlsMode"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.postgres-connection.validation-summary", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.project-databases", "relation": "shows", "origin": "auto", "rule": "string ProjectDatabases"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.project-databases.health", "relation": "shows", "origin": "auto", "rule": "string DatabaseHealth"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.project-databases.status", "relation": "shows", "origin": "auto", "rule": "string DatabaseActive"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.project-databases.table", "relation": "shows", "origin": "auto", "rule": "string Project"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.deletions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.deletions.retry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.empty", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.orphans", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.orphans.pending", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.orphans.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.orphans.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/orphan-pending", "feature": "admin.database-connections.storage-cleanup.unrecognized", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections", "relation": "shows", "origin": "auto", "rule": "route /admin/database-connections"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.connection-usage", "relation": "shows", "origin": "auto", "rule": "string DbConnUsage"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.connector-checks", "relation": "shows", "origin": "auto", "rule": "string ConnectorReady"}
@@ -2175,6 +2221,7 @@
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.deletions.retry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.empty", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.orphans", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.orphans.pending", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.orphans.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.orphans.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/page", "feature": "admin.database-connections.storage-cleanup.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -2243,6 +2290,7 @@
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.storage-cleanup.deletions.retry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.storage-cleanup.empty", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.storage-cleanup.orphans", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.storage-cleanup.orphans.pending", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.storage-cleanup.orphans.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.storage-cleanup.orphans.select", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:database-connections/project-databases", "feature": "admin.database-connections.storage-cleanup.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

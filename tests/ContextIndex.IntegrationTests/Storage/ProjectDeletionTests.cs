@@ -286,13 +286,11 @@ public sealed class ProjectDeletionTests
                 (await db.ProjectDatabases.FirstAsync(d => d.Id == beta.Id)).State = ProjectDatabaseStates.Deleted;
                 return await db.SaveChangesAsync();
             });
-            await env.Services.GetRequiredService<KnowledgeStorePool>().CloseAsync(alpha.Id);
-            await env.Services.GetRequiredService<KnowledgeStorePool>().CloseAsync(beta.Id);
+            // Both databases stay open in this process (store pool, pooled connections): the cleanup releases them itself.
             env.Services.GetRequiredService<StorageCatalog>().Invalidate();
             if (beta.Provider == StorageProviderKind.Sqlite)
             {
                 // Files written in the last minutes are not reported (a project may be being created right then).
-                Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
                 foreach (var file in new[] { "", "-wal", "-shm" }.Select(s => SqliteFile(env, beta) + s).Where(File.Exists))
                     File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddHours(-1));
             }

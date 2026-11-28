@@ -204,7 +204,14 @@
                                         <td>
                                             <Checkbox Label="@context.Location" Value="@selectedOrphans.Contains(context.Key)" ValueChanged="(bool on) => ToggleOrphan(context.Key, on)"
                                                       data-testid="storage-cleanup-select" data-ui-id="admin.database-connections.storage-cleanup.orphans.select" data-ui-key="@context.Key" />
-                                            <div class="ci-cluster"><StorageBadge Storage="@context.Provider" /></div>
+                                            <div class="ci-cluster">
+                                                <StorageBadge Storage="@context.Provider" />
+                                                @if (context.DeletionPending)
+                                                {
+                                                    <Badge Tone="Tone.Warning" Title="@L["OrphanDeletionPendingHint"]" data-testid="storage-cleanup-pending"
+                                                           data-ui-id="admin.database-connections.storage-cleanup.orphans.pending" data-ui-key="@context.Key">@L["OrphanDeletionPending"]</Badge>
+                                                }
+                                            </div>
                                             <div class="ci-cell-sub ci-merge-lg">@OrphanReason(context)</div>
                                         </td>
                                         <td class="ci-col-md ci-mono">@(context.ProjectId ?? "–")</td>
@@ -332,8 +339,12 @@
         if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) =>
                 sp.Get<ProjectStorageCleanupService>().RemoveAsync(scope, new StorageCleanupRequest(keys, false, ProjectStorageCleanupService.Confirmation), ct))) && result is not null)
         {
-            if (result.Failed == 0) Toast.Success(L["OrphansRemoved", result.Removed]);
-            else Toast.Error(L["OrphansRemoveFailed", result.Removed, result.Failed, string.Join("; ", result.Outcomes.Where(o => o.Error is not null).Select(o => $"{o.Location}: {o.Error}"))]);
+            if (result.Failed > 0)
+                Toast.Error(L["OrphansRemoveFailed", result.Removed, result.Failed, string.Join("; ", result.Outcomes.Where(o => o.Outcome == StorageCleanupOutcomes.Failed).Select(o => $"{o.Location}: {o.Error}"))]);
+            else if (result.Scheduled == 0) Toast.Success(L["OrphansRemoved", result.Removed]);
+            // A file still in use (another process, a long read) is deleted at the next start of the server.
+            if (result.Scheduled > 0)
+                Toast.Warning(L["OrphansRemoveScheduled", result.Removed, result.Scheduled, string.Join(", ", result.Outcomes.Where(o => o.Outcome == StorageCleanupOutcomes.Scheduled).Select(o => o.Location))]);
             selectedOrphans.Clear();
             await ExecuteAdminAsync(async (sp, _, ct) => await StorageSelfCheckService.NotifyAsync(sp, await sp.Get<ProjectStorageCleanupService>().InspectAsync(ct),
                 sp.Get<Microsoft.Extensions.Logging.ILogger<ProjectStorageCleanupService>>(), ct));

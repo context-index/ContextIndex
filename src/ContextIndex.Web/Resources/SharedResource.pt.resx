@@ -6512,6 +6512,9 @@
   <data name="OrphanRowWithoutProject" xml:space="preserve"><value>O projeto já não existe (a eliminação foi interrompida).</value></data>
   <data name="OrphanRowWithoutFile" xml:space="preserve"><value>O projeto já não existe e o ficheiro já desapareceu; só o registo é fechado.</value></data>
   <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Um ficheiro desta instalação que nenhum projeto usa.</value></data>
+  <data name="OrphanDeletionPending" xml:space="preserve"><value>Eliminada no próximo arranque</value></data>
+  <data name="OrphanDeletionPendingHint" xml:space="preserve"><value>Um ficheiro ainda estava em uso quando foi removido. Está marcado e será eliminado no próximo arranque do servidor.</value></data>
+  <data name="OrphansRemoveScheduled" xml:space="preserve"><value>Removidas: {0}. Ainda em uso, eliminadas no próximo arranque do servidor: {1} ({2}).</value></data>
   <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Uma base de dados PostgreSQL desta instalação que nenhum projeto usa.</value></data>
   <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Há bases de dados de projetos órfãs para limpar</value></data>
   <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Há bases de dados de projetos órfãs para limpar</value></data>
@@ -6525,6 +6528,7 @@
   <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Escreva REMOVE para confirmar.</value></data>
   <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Selecione pelo menos uma entrada para remover.</value></data>
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>'{0}' não é (ou já não é) uma base de dados órfã desta instalação. Atualize a lista.</value></data>
+  <data name="Svc_StorageCleanupScheduled" xml:space="preserve"><value>Ainda em uso: marcado para eliminação, será eliminado no próximo arranque do servidor.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>Não foi possível verificar o servidor PostgreSQL quanto a bases de dados de projetos órfãs; consulte o registo do servidor.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Não foi possível verificar algumas bases de dados de projetos PostgreSQL; consulte o registo do servidor.</value></data>
   <data name="ResLimTitle" xml:space="preserve"><value>Limites de recursos</value></data>

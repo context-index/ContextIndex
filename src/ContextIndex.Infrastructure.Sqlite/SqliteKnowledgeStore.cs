@@ -96,9 +96,14 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     private static readonly ConditionalWeakTable<SQLitePCL.sqlite3, object> Configured = new();
     private static readonly object ConfiguredMarker = new();
 
+    /// <summary>Set by <see cref="DisposeAsync"/>: work that outlives the store opens unpooled connections from then on.</summary>
+    private volatile bool released;
+
     private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
     {
-        var connection = new SqliteConnection(connectionString);
+        // A vector refresh or a statistics computation that outlives its request may still open a connection after the store was closed
+        // (before the file is moved or deleted): a pooled one would go back to a new pool and keep the file open for as long as the process runs.
+        var connection = new SqliteConnection(released ? new SqliteConnectionStringBuilder(connectionString) { Pooling = false }.ToString() : connectionString);
         await connection.OpenAsync(cancellationToken);
         // Federated reads open many pooled connections per request: apply the per-connection settings once per native handle.
         if (connection.Handle is { } handle && Configured.TryGetValue(handle, out _)) return connection;
@@ -121,6 +126,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     /// <summary>Releases pooled connections (the file can then be moved or deleted) and the in-memory vector snapshots.</summary>
     public ValueTask DisposeAsync()
     {
+        released = true;
         vectors.Invalidate();
         statistics.Clear();
         pendingCounts.Clear();

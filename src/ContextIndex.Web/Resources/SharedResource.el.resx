@@ -6512,6 +6512,9 @@
   <data name="OrphanRowWithoutProject" xml:space="preserve"><value>Το έργο της δεν υπάρχει πλέον (η διαγραφή διακόπηκε).</value></data>
   <data name="OrphanRowWithoutFile" xml:space="preserve"><value>Το έργο της δεν υπάρχει πλέον και το αρχείο έχει ήδη χαθεί· κλείνει μόνο η εγγραφή.</value></data>
   <data name="OrphanFileWithoutRow" xml:space="preserve"><value>Αρχείο αυτής της εγκατάστασης που δεν χρησιμοποιεί κανένα έργο.</value></data>
+  <data name="OrphanDeletionPending" xml:space="preserve"><value>Διαγράφεται στην επόμενη εκκίνηση</value></data>
+  <data name="OrphanDeletionPendingHint" xml:space="preserve"><value>Ένα αρχείο ήταν ακόμη σε χρήση κατά την αφαίρεση. Επισημάνθηκε και θα διαγραφεί την επόμενη φορά που θα ξεκινήσει ο διακομιστής.</value></data>
+  <data name="OrphansRemoveScheduled" xml:space="preserve"><value>Αφαιρέθηκαν: {0}. Ακόμη σε χρήση, θα διαγραφούν στην επόμενη εκκίνηση του διακομιστή: {1} ({2}).</value></data>
   <data name="OrphanDatabaseWithoutRow" xml:space="preserve"><value>Βάση δεδομένων PostgreSQL αυτής της εγκατάστασης που δεν χρησιμοποιεί κανένα έργο.</value></data>
   <data name="NotifyStorageCleanupNeeded" xml:space="preserve"><value>Ορφανές βάσεις δεδομένων έργων χρειάζονται εκκαθάριση</value></data>
   <data name="NtfTitle_storage_cleanup_needed" xml:space="preserve"><value>Ορφανές βάσεις δεδομένων έργων χρειάζονται εκκαθάριση</value></data>
@@ -6525,6 +6528,7 @@
   <data name="Svc_StorageCleanupConfirm" xml:space="preserve"><value>Πληκτρολογήστε REMOVE για επιβεβαίωση.</value></data>
   <data name="Svc_StorageCleanupNothingSelected" xml:space="preserve"><value>Επιλέξτε τουλάχιστον μία εγγραφή για αφαίρεση.</value></data>
   <data name="Svc_StorageCleanupUnknown" xml:space="preserve"><value>Το '{0}' δεν είναι (πλέον) ορφανή βάση δεδομένων αυτής της εγκατάστασης. Ανανεώστε τη λίστα.</value></data>
+  <data name="Svc_StorageCleanupScheduled" xml:space="preserve"><value>Ακόμη σε χρήση: επισημάνθηκε για διαγραφή και θα διαγραφεί στην επόμενη εκκίνηση του διακομιστή.</value></data>
   <data name="Svc_StorageCleanupPostgresUnchecked" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος του διακομιστή PostgreSQL για ορφανές βάσεις δεδομένων έργων· δείτε το αρχείο καταγραφής του διακομιστή.</value></data>
   <data name="Svc_StorageCleanupPostgresPartial" xml:space="preserve"><value>Δεν ήταν δυνατός ο έλεγχος ορισμένων βάσεων δεδομένων έργων PostgreSQL· δείτε το αρχείο καταγραφής του διακομιστή.</value></data>
   <data name="ResLimTitle" xml:space="preserve"><value>Όρια πόρων</value></data>
