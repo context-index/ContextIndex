@@ -34,6 +34,28 @@ Every axe run writes its findings (all impacts) to `tests/ContextIndex.E2ETests/
 A new serious or critical violation fails the test unless `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json` lists it (rule, page,
 optional language and element) with a reason and a planned fix. Remove the entry in the change that fixes it.
 
+### How to check accessibility yourself
+
+**WCAG** (Web Content Accessibility Guidelines, W3C) is the international standard that makes software usable for people with low
+vision, keyboard-only users, colour-blind users and screen-reader users; the Swiss standard eCH-0059 (version 3) is based on WCAG 2.1 AA.
+Checks anyone can do, without tools, on every page and dialog a change touches:
+
+1. **Keyboard only:** Tab / Shift+Tab to move, Enter to open or activate, Escape to close dialogs, menus and side sheets (the focus returns
+   to the control that opened them). A visible focus frame must always be shown, and the focus must never get stuck.
+2. **Screen reader:** Windows Narrator (Ctrl+Win+Enter), macOS VoiceOver (Cmd+F5), Linux Orca. Every button, field and message is read
+   out with a meaningful name; toasts and progress are announced.
+3. **Zoom and reflow:** zoom to 200 % (Ctrl/Cmd and +) or make the window 320 px wide: nothing may disappear, be cut off or overlap, and
+   the page must not scroll sideways (wide tables and code scroll in their own box).
+4. **Automatic scan:** the free browser extension *axe DevTools*, "Scan all of my page" (the same engine as `AccessibilityTests`).
+
+**For developers:** run the commands under [Re-running](#re-running) (the `--filter-class` syntax of this repository). The reviewed
+baseline `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json` lists the serious or critical axe violations accepted for now, each
+with the rule, the page (route template or `*`), optionally the language and a part of the element's target selector, the reason and the
+planned fix. Anything else fails the test; the change that fixes a baseline entry removes it, so the baseline only shrinks.
+
+**Report problems:** GitHub issues in context-index/ContextIndex with the label `accessibility`. The public statement
+(`website/docs/about/accessibility.md`, section "Check accessibility yourself") has the same guide for users in all nine languages.
+
 ## axe-core numbers
 
 Violations are counted as rule × page × language (an "instance"), with the number of elements ("nodes"). axe found no violation of impact
