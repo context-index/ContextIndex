@@ -89,7 +89,7 @@ About 50 s: animated real UI captures with a caption column and the Kokoro voice
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-v2.en.mp4` | outdated (changed: inputs, ui; screenshots not valid: overview/page en.light, system-monitor/page en.light, search/page en.light, ai-models/status en.light, chat/page en.light) | `ae9ac99d975b…` | 2026-11-24 | local, not yet a release asset: C:\Users\husam\AppData\Local\Temp\claude\b16908465ce11c49\aa05190e-40aa-4c48-b196-482db55ba222\scratchpad\media-intro-v2\renders\v2\contextindex-intro-v2.mp4 |
+| en | `contextindex-intro-v2.en.mp4` | outdated (changed: inputs, ui; screenshots not valid: overview/page en.light, system-monitor/page en.light, search/page en.light, chat/page en.light) | `ae9ac99d975b…` | 2026-11-24 | local, not yet a release asset: C:\Users\husam\AppData\Local\Temp\claude\b16908465ce11c49\aa05190e-40aa-4c48-b196-482db55ba222\scratchpad\media-intro-v2\renders\v2\contextindex-intro-v2.mp4 |
 
 ## feature-clip: Feature clip: Overview (multilingual)
 
