@@ -89,7 +89,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
 
     /// <summary>
     /// The NPU option without the paid NPU acceleration plugin: on a computer with an NPU it is offered, and switching it on shows where to get
-    /// the plugin (the plugin catalog filtered to it) without changing the setting; without an NPU it is disabled. The Hardware tab of the
+    /// the plugin (the plugin store page, PluginStoreLinks.For, filtered to it) without changing the setting; without an NPU it is disabled. The Hardware tab of the
     /// embedding models has its NPU section either way.
     /// </summary>
     [Fact]
@@ -113,7 +113,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
             await Expect(option).Not.ToBeCheckedAsync();
             await Page.GetByTestId("npu-plugin-open").ClickAsync();
             // Blazor navigates within the page (no load event to wait for under load): the address and the filtered catalog are what count.
-            await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/plugins\?plugin=contextindex\.npu-acceleration"), new() { Timeout = 30_000 });
+            await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/plugins/store\?plugin=contextindex\.npu-acceleration"), new() { Timeout = 30_000 });
             await WaitForInteractiveAsync();
             await Expect(Page.GetByTestId("plugin-catalog-filter")).ToHaveAttributeAsync("data-plugin", "contextindex.npu-acceleration");
         }

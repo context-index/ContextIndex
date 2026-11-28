@@ -263,6 +263,8 @@ public sealed class PluginDataStoreTests
         var store = setup.Store(Memory);
         await store.PutAsync(PluginDataWrite.Json(Key("note", "advanced-calculator"), """{"n":1}"""), Ct);
         await store.PutAsync(PluginDataWrite.Binary(Key("blob"), [1, 2, 3]), Ct);
+        // A licensed plugin (it checks its licence; plugins without a check and free plugins are never gated).
+        setup.Runtime.RegisterLicensedPluginForTests("sha-" + Memory, Memory);
         setup.Runtime.RecordLicenseStatus(Memory, new PluginLicenseStatus(PluginLicenseStates.Valid, null, setup.Time.Now));
         await store.PutAsync(PluginDataWrite.Json(Key("while-valid"), "1"), Ct);
 
@@ -309,11 +311,26 @@ public sealed class PluginDataStoreTests
     public async Task A_licensed_plugin_that_has_not_reported_its_licence_cannot_write_yet_and_a_free_plugin_can()
     {
         await using var setup = await CreateAsync();
-        Assert.Null(setup.Data.ReadOnlyReason(Memory));
+        // A plugin without a licence check is never gated, whatever it reports.
+        Assert.Null(setup.Data.ReadOnlyReason(Other));
+        setup.Runtime.RecordLicenseStatus(Other, new PluginLicenseStatus(PluginLicenseStates.TrialEnded, null, setup.Time.Now));
+        Assert.Null(setup.Data.ReadOnlyReason(Other));
+
+        // A licensed plugin that has not reported its licence yet cannot write; in grace it can, after the trial it cannot.
+        setup.Runtime.RegisterLicensedPluginForTests("sha-" + Memory, Memory);
+        Assert.NotNull(setup.Data.ReadOnlyReason(Memory));
+        await Assert.ThrowsAsync<PluginDataReadOnlyException>(() => setup.Store(Memory).PutAsync(PluginDataWrite.Json(Key("too-early"), "1"), Ct));
         setup.Runtime.RecordLicenseStatus(Memory, new PluginLicenseStatus(PluginLicenseStates.Grace, null, setup.Time.Now));
         await setup.Store(Memory).PutAsync(PluginDataWrite.Json(Key("in-grace"), "1"), Ct);
         setup.Runtime.RecordLicenseStatus(Memory, new PluginLicenseStatus(PluginLicenseStates.TrialEnded, null, setup.Time.Now));
         Assert.NotNull(setup.Data.ReadOnlyReason(Memory));
+
+        // A free plugin with a licence guard (it may become paid later) writes without a licence.
+        const string Free = "acme.free";
+        setup.Runtime.RegisterLicensedPluginForTests("sha-" + Free, Free, free: true);
+        setup.Runtime.RecordLicenseStatus(Free, new PluginLicenseStatus(PluginLicenseStates.Missing, null, setup.Time.Now));
+        Assert.Null(setup.Data.ReadOnlyReason(Free));
+        await setup.Store(Free).PutAsync(PluginDataWrite.Json(Key("free"), "1"), Ct);
     }
 
     [Fact]
