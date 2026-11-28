@@ -242,6 +242,16 @@ Kapsayıcıdaki CLI (`docker compose exec contextindex contextindex …`) aynı 
 `localhost` ve `127.0.0.1` dışındaki ana bilgisayar adları için `AllowedHosts` ayarını belirleyin. Bir ekip sunucusu, ters proxy arkasında Merkezi modda çalışır:
 [Dağıtım modları](../administration/deployment-modes) bölümüne bakın.
 
+### Eklenti kataloğu {#plugin-catalog}
+
+Resmî imajda (`DOTNET_RUNNING_IN_CONTAINER=true`) imzalı eklenti kataloğunun adresi yalnızca yapılandırmadan gelir: `ContextIndex__Plugins__Catalog__Url` (https) değerini ayarlayın. Yöneticiler orada adresi arayüzden, API'den veya CLI'dan ayarlayamaz ya da değiştiremez (`409`, sorun kodu `plugin-catalog-locked`); `ContextIndex__Plugins__Catalog__Enabled` de belirlemediği sürece kataloğu açıp kapatmak serbesttir. Geliştirme için yerel http adresleri kapsayıcıda hiçbir zaman kabul edilmez. Bkz. [Eklentiler](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
+
 ## Sürüm yükseltmeleri, yedekler ve güncellemeler {#upgrades-backups-and-updates}
 
 - **Sürüm yükseltme:** `CONTEXTINDEX_VERSION` değerini yeni sürüme ayarlayın, `pull` ve `up -d` komutlarını çalıştırın. SQLite başlangıçta yedeklenir ve sürümü yükseltilir;

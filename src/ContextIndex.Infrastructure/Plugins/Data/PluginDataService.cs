@@ -45,9 +45,11 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
     /// <summary>Why writes of the plugin are refused now (its licence), or null when they are allowed.</summary>
     public string? ReadOnlyReason(string pluginId)
     {
+        if (!runtime.RequiresLicense(pluginId)) return null;
         var status = runtime.LicenseStatus(pluginId);
         if (status is null)
-            return runtime.HasLicenseCheck(pluginId) ? "The plugin has not reported its licence yet; its data is read-only until it does." : null;
+            return runtime.IsCheckingLicense(pluginId) ? "The plugin's licence is being checked; its data is read-only until the check has run."
+                : "The plugin's licence has not been checked yet; its data is read-only until it is.";
         return status.IsUsable ? null : $"The plugin's licence is {status.State}: its data stays readable and exportable, writes are refused.";
     }
 

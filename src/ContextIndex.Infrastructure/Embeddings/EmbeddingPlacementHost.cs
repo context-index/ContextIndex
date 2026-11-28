@@ -25,7 +25,7 @@ public interface IEmbeddingPlacementStrategySource
 public sealed class PluginEmbeddingPlacementStrategySource(PluginRuntime plugins) : IEmbeddingPlacementStrategySource
 {
     public IReadOnlyList<EmbeddingPlacementRegistration> Strategies =>
-        plugins.EmbeddingPlacementStrategies.Select(c => new EmbeddingPlacementRegistration(c.PluginId, c.PluginName, c.Strategy, c.Host, plugins.HasLicenseCheck(c.PluginId),
+        plugins.EmbeddingPlacementStrategies.Select(c => new EmbeddingPlacementRegistration(c.PluginId, c.PluginName, c.Strategy, c.Host, plugins.RequiresLicense(c.PluginId),
             () => plugins.LicenseStatus(c.PluginId))).ToList();
 }
 
