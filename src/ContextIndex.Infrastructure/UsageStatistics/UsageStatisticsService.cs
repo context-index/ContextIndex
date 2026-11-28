@@ -709,24 +709,30 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
         var body = UsageReportJson.Serialize(report);
         var sentAt = Clock.GetUtcNow();
         var outcome = await receiver.SendAsync(endpoint, installationId, secret, body, cancellationToken);
+        var entry = new UsageSentReport
+        {
+            SentAt = sentAt, BatchId = report.BatchId ?? "", Schema = report.Schema, Buckets = buckets, Payload = System.Text.Encoding.UTF8.GetString(body),
+            PayloadBytes = body.Length, Outcome = UsageSentReportOutcomes.Of(outcome.Outcome), StatusCode = outcome.StatusCode,
+            Code = outcome.Code is { } code ? code[..Math.Min(code.Length, UsageSentReport.CodeLength)] : null, Duplicate = outcome.Duplicate,
+            Channel = SentChannel(channel),
+        };
         try
         {
-            db.UsageSentReports.Add(new UsageSentReport
-            {
-                SentAt = sentAt, BatchId = report.BatchId ?? "", Schema = report.Schema, Buckets = buckets, Payload = System.Text.Encoding.UTF8.GetString(body),
-                PayloadBytes = body.Length, Outcome = UsageSentReportOutcomes.Of(outcome.Outcome), StatusCode = outcome.StatusCode,
-                Code = outcome.Code is { } code ? code[..Math.Min(code.Length, UsageSentReport.CodeLength)] : null, Duplicate = outcome.Duplicate,
-                Channel = SentChannel(channel),
-            });
+            db.UsageSentReports.Add(entry);
             await db.SaveChangesAsync(cancellationToken);
-            var keep = await db.UsageSentReports.OrderByDescending(r => r.SentAt).ThenByDescending(r => r.Id).Skip(SentReportHistory).Select(r => r.Id)
+            var pruned = await db.UsageSentReports.OrderByDescending(r => r.SentAt).ThenByDescending(r => r.Id).Skip(SentReportHistory).Select(r => r.Id)
                 .ToListAsync(cancellationToken);
-            if (keep.Count > 0) await db.UsageSentReports.Where(r => keep.Contains(r.Id)).ExecuteDeleteAsync(cancellationToken);
+            if (pruned.Count > 0) await db.UsageSentReports.Where(r => pruned.Contains(r.Id)).ExecuteDeleteAsync(cancellationToken);
         }
         catch (DbUpdateException ex)
         {
             // The history is a convenience: a failure to record it never changes what was sent.
             logger.LogWarning(ex, "Could not record the sent usage statistics report {BatchId}", report.BatchId);
+        }
+        finally
+        {
+            // Never tracked beyond this call: a failed insert must not be retried by the send's next SaveChanges (the buckets' SentAt).
+            db.Entry(entry).State = EntityState.Detached;
         }
         return outcome;
     }
