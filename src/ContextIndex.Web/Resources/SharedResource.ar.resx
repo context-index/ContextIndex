@@ -3606,6 +3606,21 @@
   <data name="AiFilterCanThink" xml:space="preserve"><value>يمكنه التفكير</value></data>
   <data name="AiCatalogShown" xml:space="preserve"><value>{0} من {1, plural, zero {# نموذج} one {نموذج واحد} two {نموذجين} few {# نماذج} many {# نموذجًا} other {# نموذج}}</value></data>
   <data name="AiNoThinkingModels" xml:space="preserve"><value>لا يستطيع أي من هذه النماذج التفكير.</value></data>
+  <data name="ModelReadsImages" xml:space="preserve"><value>يقرأ الصور</value></data>
+  <data name="ModelReadsImagesHint" xml:space="preserve"><value>يقبل الصور مدخلاتٍ.</value></data>
+  <data name="ModelReadsImagesHint_projector" xml:space="preserve"><value>يقبل الصور: ملف الإسقاط متعدد الوسائط (mmproj) موجود بجوار ملف النموذج.</value></data>
+  <data name="ModelReadsImagesHint_catalog" xml:space="preserve"><value>يقبل الصور وفقًا لكتالوج النماذج، متى وُضع ملف الإسقاط متعدد الوسائط (mmproj) بجوار ملف النموذج.</value></data>
+  <data name="ModelReadsImagesHint_huggingface" xml:space="preserve"><value>يقبل الصور وفقًا لـ Hugging Face (وسم خط المعالجة أو إعدادات النموذج أو ملف إسقاط في المستودع).</value></data>
+  <data name="ModelReadsImagesHint_ollama" xml:space="preserve"><value>يقبل الصور وفقًا لـ Ollama (قدرات النموذج).</value></data>
+  <data name="ModelReadsImagesHint_endpoint" xml:space="preserve"><value>يقبل الصور وفقًا لمعلومات النموذج التي تقدّمها نقطة النهاية.</value></data>
+  <data name="ModelVisionNeedsProjector" xml:space="preserve"><value>ملف الإسقاط غير موجود</value></data>
+  <data name="ModelVisionNeedsProjectorHint" xml:space="preserve"><value>لا يقرأ هذا النموذج الصور إلا بملف الإسقاط متعدد الوسائط (mmproj)، وهو غير مثبّت: ضعه بجوار ملف النموذج في مجلد النموذج.</value></data>
+  <data name="AiFilterReadsImages" xml:space="preserve"><value>يقرأ الصور</value></data>
+  <data name="AiFilterReadsImagesHint" xml:space="preserve"><value>النماذج التي تقبل الصور فقط: وفقًا للكتالوج، أو المثبّتة مع ملف الإسقاط.</value></data>
+  <data name="AiNoVisionModels" xml:space="preserve"><value>لا يقرأ أي من هذه النماذج الصور.</value></data>
+  <data name="AiNoMatchingModels" xml:space="preserve"><value>لا يطابق أي من هذه النماذج عوامل التصفية.</value></data>
+  <data name="ModelPickerFilterVision" xml:space="preserve"><value>يقرأ الصور</value></data>
+  <data name="ModelPickerNoVisionModels" xml:space="preserve"><value>لا يقرأ أي من النماذج المتاحة هنا الصور.</value></data>
   <data name="AiHfOpenSearch" xml:space="preserve"><value>ابحث عن نموذج في Hugging Face</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>تنزيل {0} · {1}</value></data>
   <data name="AiHfNoGguf" xml:space="preserve"><value>لا يوجد ملف GGUF — لا يمكن تشغيل هذا المستودع محليًا.</value></data>

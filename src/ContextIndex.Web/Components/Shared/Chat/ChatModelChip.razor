@@ -6,7 +6,7 @@
 <span class="ci-chat-model-chip" data-testid="chat-model-chip">
     <AssistantMark Size="16" Simplified="true" />
     <span class="ci-chat-model-chip-name" title="@Model.Ref">@Model.DisplayName</span>
-    <ModelCapabilityIcons Reasoning="Model.Reasoning" ReasoningSwitch="Model.ReasoningSwitch" Tools="Model.Tools" ThinkOn="ThinkOn" Size="13" />
+    <ModelCapabilityIcons Reasoning="Model.Reasoning" ReasoningSwitch="Model.ReasoningSwitch" Tools="Model.Tools" Vision="Model.Vision" VisionSource="@Model.VisionSource" ThinkOn="ThinkOn" Size="13" />
     @if (Busy)
     {
         @* B6 typing indicator: the model is writing an answer of this conversation. *@

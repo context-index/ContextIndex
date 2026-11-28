@@ -1,4 +1,5 @@
 using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Runtime;
 using Microsoft.Extensions.Localization;
 
@@ -43,6 +44,8 @@ public sealed record ModelPickerInfo
     public string Think { get; init; } = "none";
     /// <summary>"Can use project data" for models that call the project tools; null otherwise.</summary>
     public string? ToolsText { get; init; }
+    /// <summary>"Reads images" for models that accept images (a source says so); null otherwise (also when unknown).</summary>
+    public string? VisionText { get; init; }
     /// <summary>Muted second line: device and memory, the expected memory of a model that is not loaded, or why it cannot be chosen.</summary>
     public string? Secondary { get; init; }
     public bool Selectable { get; init; }
@@ -73,7 +76,7 @@ public sealed record ModelPickerInfo
     public bool StartsNow => Slots is ModelSlots.Free or ModelSlots.Last;
 
     /// <summary>Everything in one sentence list (the row's accessible description, the trigger's tooltip).</summary>
-    public string Description => string.Join(". ", new[] { StateText, SlotsText, ThinkText, ToolsText }.Where(t => !string.IsNullOrEmpty(t)));
+    public string Description => string.Join(". ", new[] { StateText, SlotsText, ThinkText, ToolsText, VisionText }.Where(t => !string.IsNullOrEmpty(t)));
 
     /// <summary>
     /// The one visual language of the thinking icon (picker rows, picker button, composer): "on" filled (a switchable model with Think on),
@@ -91,6 +94,20 @@ public sealed record ModelPickerInfo
         _ => localizer["ModelIconNoThink"],
     };
 
+    /// <summary>
+    /// The tooltip of "Reads images" (badge and icon): what says so - the projector file, the catalog, Hugging Face, Ollama or the endpoint's
+    /// model information.
+    /// </summary>
+    public static string VisionLabel(IStringLocalizer localizer, string? source) => source switch
+    {
+        VisionSources.Projector => localizer["ModelReadsImagesHint_projector"],
+        VisionSources.Catalog => localizer["ModelReadsImagesHint_catalog"],
+        VisionSources.HuggingFace => localizer["ModelReadsImagesHint_huggingface"],
+        VisionSources.Ollama => localizer["ModelReadsImagesHint_ollama"],
+        VisionSources.Endpoint => localizer["ModelReadsImagesHint_endpoint"],
+        _ => localizer["ModelReadsImagesHint"],
+    };
+
     public static ModelPickerInfo Describe(IStringLocalizer localizer, ChatModelOption option, ModelLoadState? load, bool thinkOn = false)
     {
         var state = load?.State ?? ModelRuntimeStates.NotLoaded;
@@ -106,6 +123,7 @@ public sealed record ModelPickerInfo
         var thinkKey = ThinkKey(option.Reasoning, option.ReasoningSwitch, thinkOn);
         var think = option.Reasoning ? ThinkLabel(localizer, thinkKey) : null;
         var tools = option.Tools ? localizer["ModelPickerTools"].Value : null;
+        var vision = option.Vision == true ? localizer["ModelReadsImages"].Value : null;
         var size = load?.MemoryBytes is long bytes and > 0 ? Isolated(Ui.Bytes(bytes)) : null;
 
         if (!option.Available)
@@ -114,7 +132,7 @@ public sealed record ModelPickerInfo
             return new ModelPickerInfo
             {
                 Dot = ModelDot.NotLoaded, State = state, StateText = localizer["ModelPickerUnavailable"], Slots = ModelSlots.Unavailable, SlotsText = reason,
-                Total = total, ThinkText = think, Think = thinkKey, ToolsText = tools, Secondary = reason, Selectable = false,
+                Total = total, ThinkText = think, Think = thinkKey, ToolsText = tools, VisionText = vision, Secondary = reason, Selectable = false,
             };
         }
 
@@ -202,7 +220,7 @@ public sealed record ModelPickerInfo
         return new ModelPickerInfo
         {
             Dot = dot, State = state, StateText = stateText ?? "", Slots = slots, SlotsText = slotsText, SlotsShort = slotsShort, Total = total, Busy = busy, Free = free,
-            Queued = queued, Position = position, ThinkText = think, Think = thinkKey, ToolsText = tools, Secondary = secondary, Selectable = true,
+            Queued = queued, Position = position, ThinkText = think, Think = thinkKey, ToolsText = tools, VisionText = vision, Secondary = secondary, Selectable = true,
             LoadPercent = progress?.Percent, LoadPercentText = percentText,
         };
     }

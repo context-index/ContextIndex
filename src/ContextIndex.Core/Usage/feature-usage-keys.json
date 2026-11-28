@@ -75,6 +75,7 @@
       "/ui-kit"
     ],
     "feature": [
+      "ai-models.filter-vision",
       "api-key.admin",
       "api-key.mcp-write",
       "api-key.read",
@@ -90,6 +91,8 @@
       "chat.attachment-sources",
       "chat.local",
       "chat.model-load-cancelled",
+      "chat.model-picker.filter-vision",
+      "chat.model-picker.vision-model-chosen",
       "chat.remote",
       "commerce.catalog.refreshed.failed",
       "commerce.catalog.refreshed.ok",

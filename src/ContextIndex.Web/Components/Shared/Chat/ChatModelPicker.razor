@@ -4,13 +4,15 @@
 @implements IAsyncDisposable
 @inject IStringLocalizer<SharedResource> L
 @inject IJSRuntime JS
+@inject IServiceProvider Services
 @* The chat composer's model picker: a compact button with the selected model (state dot, thinking icon, live chat slots) that opens a listbox
    (ARIA listbox pattern: ↑/↓, Home/End, PageUp/PageDown, Enter or Space chooses, Escape closes, type-ahead, aria-activedescendant; the focus
    moves into the list and back to the button). Each model is one row: the state dot, the name with a "Default" badge on the default model
    (choosing it follows the default, as before; never a second entry), icons for what it can do and its live slots, each with a tooltip,
    and a muted line with device and memory. The active row spells everything out, and the same text is the row's accessible description,
    so nothing is conveyed by color or icon alone. When the selected model is full, "Free now: …" offers a model that answers at once.
-   A full-width sheet on phones. The states come from the page's refresh (5 s, paused while the tab is hidden); nothing here polls. *@
+   A full-width sheet on phones. The states come from the page's refresh (5 s, paused while the tab is hidden); nothing here polls.
+   When some models accept images, the filter "Reads images" in the list's head shows only those (the selected model stays on the button). *@
 <div @ref="root" class="ci-mp @(open ? "is-open" : null) @Class" data-testid="chat-model-picker">
     @* The button: name and icons only (no capability text); hovering an icon shows its own tooltip, keyboard focus shows the summary. *@
     <Tooltip Text="@(string.IsNullOrEmpty(TriggerDescription) ? SelectedName : TriggerDescription)" Placement="top" Class="ci-mp-trigger-tip">
@@ -28,7 +30,8 @@
             <span class="ci-mp-trigger-name" dir="auto">@SelectedName</span>
             @if (SelectedOption is { } option)
             {
-                <ModelCapabilityIcons Reasoning="option.Reasoning" ReasoningSwitch="option.ReasoningSwitch" Tools="option.Tools" ThinkOn="ThinkOn" Size="13" />
+                <ModelCapabilityIcons Reasoning="option.Reasoning" ReasoningSwitch="option.ReasoningSwitch" Tools="option.Tools" Vision="option.Vision"
+                                      VisionSource="@option.VisionSource" ThinkOn="ThinkOn" Size="13" />
             }
             @if (SelectedInfo is { } slots)
             {
@@ -43,9 +46,18 @@
         <div class="ci-mp-popover" data-testid="chat-model-popover">
             <div class="ci-mp-head">
                 <span id="@headingId" class="ci-mp-heading">@L["ModelPickerChoose"]</span>
+                @if (ShowVisionFilter)
+                {
+                    <FilterChip Label="@L["ModelPickerFilterVision"]" Icon="@Icons.Image" Pressed="visionOnly" OnClick="ToggleVisionFilter" Class="ci-mp-filter"
+                                data-testid="chat-model-filter-vision" data-ui-id="chat.composer.model-picker.filter-reads-images" />
+                }
                 <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Close" AriaLabel="@L["Close"]" OnClick="CloseAndReturnAsync"
                         Class="ci-mp-close" data-testid="chat-model-close" />
             </div>
+            @if (rows.Count == 0 && visionOnly)
+            {
+                <p class="ci-mp-empty" role="status" data-testid="chat-model-filter-empty">@L["ModelPickerNoVisionModels"]</p>
+            }
             <div @ref="listbox" id="@listId" class="ci-mp-list" role="listbox" tabindex="0" aria-labelledby="@headingId"
                  aria-activedescendant="@ActiveRow?.Id" @onkeydown="ListKeyAsync" data-ci-listbox data-testid="chat-model-list">
                 @for (var i = 0; i < rows.Count; i++)
@@ -92,8 +104,8 @@
                             <span class="ci-mp-icons">
                                 @if (row.Option is { } model)
                                 {
-                                    <ModelCapabilityIcons Reasoning="model.Reasoning" ReasoningSwitch="model.ReasoningSwitch" Tools="model.Tools" ThinkOn="ThinkOn"
-                                                          AnnounceNone="false" Placement="@place" />
+                                    <ModelCapabilityIcons Reasoning="model.Reasoning" ReasoningSwitch="model.ReasoningSwitch" Tools="model.Tools" Vision="model.Vision"
+                                                          VisionSource="@model.VisionSource" ThinkOn="ThinkOn" AnnounceNone="false" Placement="@place" />
                                 }
                                 <Tooltip Text="@info.SlotsText" Placement="@place" Class="ci-mp-tip">@Meter(info, false)</Tooltip>
                             </span>
@@ -125,7 +137,11 @@
     private ElementReference trigger;
     private ElementReference listbox;
     private DotNetObjectReference<ChatModelPicker>? reference;
+    /// <summary>Every row; <see cref="rows"/> are the rows shown (the vision filter applied).</summary>
+    private List<Row> allRows = [];
     private List<Row> rows = [];
+    /// <summary>The filter "Reads images": only models that accept images are listed.</summary>
+    private bool visionOnly;
     private bool open;
     private bool focusList;
     private bool focusTrigger;
@@ -171,11 +187,33 @@
             list.Add(new Row($"{baseId}-{i}", isDefault ? "" : model.Ref, model.Ref, model.DisplayName, isDefault, model,
                 ModelPickerInfo.Describe(L, model, States is { } live ? live.GetValueOrDefault(model.Ref) ?? model.Load : model.Load, ThinkOn)));
         }
-        rows = list;
-        if (open && ActiveRow is null) activeValue = (SelectedRow ?? rows.FirstOrDefault())?.Value;
+        allRows = list;
+        if (!ShowVisionFilter) visionOnly = false;
+        rows = Filtered(list);
+        if (open && ActiveRow is null) activeValue = (SelectedVisibleRow ?? rows.FirstOrDefault())?.Value;
     }
 
-    private Row? SelectedRow => rows.FirstOrDefault(IsSelected);
+    /// <summary>The filter is offered when at least one model accepts images.</summary>
+    private bool ShowVisionFilter => Models.Any(m => m.Vision == true);
+
+    private List<Row> Filtered(List<Row> list) => visionOnly ? list.Where(r => r.Option?.Vision == true).ToList() : list;
+
+    private void ToggleVisionFilter()
+    {
+        visionOnly = !visionOnly;
+        rows = Filtered(allRows);
+        if (ActiveRow is null) activeValue = (SelectedVisibleRow ?? rows.FirstOrDefault())?.Value;
+        revealActive = true;
+        focusList = rows.Count > 0;
+        // Usage statistics: how often the filter is turned on (allow-listed key; nothing about the models).
+        if (visionOnly) (Services.GetService(typeof(ContextIndex.Core.Usage.FeatureUsageCounters)) as ContextIndex.Core.Usage.FeatureUsageCounters)
+            ?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "chat.model-picker.filter-vision");
+    }
+
+    /// <summary>The selected model, also when the filter hides its row (the button keeps showing it).</summary>
+    private Row? SelectedRow => allRows.FirstOrDefault(IsSelected);
+
+    private Row? SelectedVisibleRow => rows.FirstOrDefault(IsSelected);
 
     private Row? ActiveRow => activeValue is null ? null : rows.FirstOrDefault(r => r.Value == activeValue);
 
@@ -208,7 +246,7 @@
 
     /// <summary>The selected model is full: the first model in the list that would answer at once.</summary>
     private Row? Suggestion => SelectedInfo is { Slots: ModelSlots.Full }
-        ? rows.FirstOrDefault(r => !IsSelected(r) && r.Info is { StartsNow: true, Selectable: true })
+        ? allRows.FirstOrDefault(r => !IsSelected(r) && r.Info is { StartsNow: true, Selectable: true })
         : null;
 
     private string? SecondaryOf(Row row, bool selected)
@@ -277,7 +315,7 @@
         {
             1 => rows.FirstOrDefault(),
             -1 => rows.LastOrDefault(),
-            _ => SelectedRow ?? rows.FirstOrDefault(),
+            _ => SelectedVisibleRow ?? rows.FirstOrDefault(),
         };
         activeValue = start?.Value;
         typed = "";
@@ -307,7 +345,13 @@
     {
         if (!row.Selectable) return;
         await CloseAsync(true);
-        if (row.Value != Value) await ValueChanged.InvokeAsync(row.Value);
+        if (row.Value != Value)
+        {
+            // Usage statistics: a model that accepts images was chosen (how many conversations could use image input).
+            if (row.Option?.Vision == true) (Services.GetService(typeof(ContextIndex.Core.Usage.FeatureUsageCounters)) as ContextIndex.Core.Usage.FeatureUsageCounters)
+                ?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "chat.model-picker.vision-model-chosen");
+            await ValueChanged.InvokeAsync(row.Value);
+        }
     }
 
     // ------------------------------------------------------------------ keyboard
