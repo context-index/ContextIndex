@@ -39,8 +39,18 @@ public static class NotificationGroups
 /// <param name="AdministratorsOnly">Default audience: true = only administrators may receive it (an administrator can open it to users).</param>
 /// <param name="DefaultChannels">Channels a recipient receives it on until they change their subscription.</param>
 /// <param name="Scope">What makes a user (not an administrator) eligible: "project" (readers of the event's project), "user" (the user it is about) or "system" (everyone the type is open to).</param>
+/// <param name="Commerce">A type of the ContextIndex Cloud: offered only with the release switch <c>ContextIndex:Commerce:Enabled</c> on.</param>
 public sealed record NotificationTypeDefinition(string Id, string Group, NotificationSeverity TypicalSeverity, bool AdministratorsOnly,
-    IReadOnlyList<string> DefaultChannels, string Scope);
+    IReadOnlyList<string> DefaultChannels, string Scope, bool Commerce = false);
+
+/// <summary>
+/// Which optional event types this installation offers in the settings (the ContextIndex Cloud types only with the release switch on).
+/// Hidden types keep their stored settings; they are just not listed.
+/// </summary>
+public sealed record NotificationTypeAvailability(bool Commerce)
+{
+    public bool Offers(NotificationTypeDefinition type) => !type.Commerce || Commerce;
+}
 
 /// <summary>The notification event types (docs/NOTIFICATIONS.md#event-types).</summary>
 public static class NotificationCatalog
@@ -97,6 +107,8 @@ public static class NotificationCatalog
         // Plugin licenses
         new(NotificationEventTypes.PluginLicenseExpiring, NotificationGroups.Licenses, NotificationSeverity.Warning, true, InAppEmail, ScopeSystem),
         new(NotificationEventTypes.PluginLicenseProblem, NotificationGroups.Licenses, NotificationSeverity.Critical, true, InAppEmail, ScopeSystem),
+        // New plugins in the ContextIndex Cloud store (GET /api/v1/catalog/new; only with the release switch on)
+        new(NotificationEventTypes.PluginNew, NotificationGroups.Updates, NotificationSeverity.Info, true, InApp, ScopeSystem, Commerce: true),
         // Security
         new(NotificationEventTypes.SignInLockout, NotificationGroups.Security, NotificationSeverity.Warning, true, InAppEmail, ScopeUser),
         new(NotificationEventTypes.ApiKeyCreated, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),
@@ -106,4 +118,8 @@ public static class NotificationCatalog
     private static readonly Dictionary<string, NotificationTypeDefinition> ById = All.ToDictionary(t => t.Id, StringComparer.Ordinal);
 
     public static NotificationTypeDefinition? Find(string? id) => id is not null && ById.TryGetValue(id, out var type) ? type : null;
+
+    /// <summary>The types listed in the settings of this installation (all of them when <paramref name="availability"/> is null).</summary>
+    public static IEnumerable<NotificationTypeDefinition> Offered(NotificationTypeAvailability? availability) =>
+        availability is null ? All : All.Where(availability.Offers);
 }

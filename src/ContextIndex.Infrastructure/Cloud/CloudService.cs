@@ -836,7 +836,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             }
         }
         if (state.Linked) await ResumeDownloadsAsync(cancellationToken);
-        return new CloudMaintenance(renewed, failed, synced, statusRefreshed);
+        var newPlugins = await AnnounceNewPluginsAsync(state, now, cancellationToken);
+        return new CloudMaintenance(renewed, failed, synced, statusRefreshed, newPlugins);
     }
 
     private async Task<bool> LicenseSyncDueAsync(CloudConnectionState state, DateTimeOffset now, CancellationToken cancellationToken)

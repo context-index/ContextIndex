@@ -119,6 +119,8 @@ public sealed record CloudConnectionState
     public CloudCompletedPurchaseState? CompletedPurchase { get; init; }
     /// <summary>Refund requests per subscription id.</summary>
     public Dictionary<string, CloudRefundState> Refunds { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>The last successful check for new plugins (<c>GET /api/v1/catalog/new?since=</c>); null = never (the first check only sets the mark).</summary>
+    public DateTimeOffset? NewPluginsCheckedAt { get; init; }
 
     [JsonIgnore] public bool Linked => ProtectedToken is not null;
 }
