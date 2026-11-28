@@ -3033,7 +3033,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>أي تثبيت</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>الميزات</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>وقت التحقق</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>لم يتحقق المكوّن الإضافي من ترخيصه بعد (يتحقق منه عندما يبدأ العمل أول مرة أو بعد رفع ملف ترخيص).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>لم يتحقق المكوّن الإضافي من ترخيصه بعد (يتحقق منه فور تفعيله، وبعد رفع ملف ترخيص، وكل ساعة).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} – رفعه {1} في {2}</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>رفع ملف الترخيص</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>استبدال ملف الترخيص</value></data>
@@ -7450,7 +7450,6 @@
   <data name="PluginStoreManageInstalled" xml:space="preserve"><value>المكوّنات الإضافية المثبَّتة</value></data>
   <data name="PluginStoreOpen" xml:space="preserve"><value>فتح متجر المكوّنات الإضافية</value></data>
   <data name="NavPluginStore" xml:space="preserve"><value>متجر المكوّنات الإضافية</value></data>
-  <data name="PluginCatalogUrlLockedContainer" xml:space="preserve"><value>مثبَّت في صورة الحاوية هذه (ContextIndex:Plugins:Catalog:Url): لا يمكن تغيير العنوان من هنا، ولا يمكن إلا تفعيل دليل المكوّنات الإضافية أو تعطيله.</value></data>
-  <data name="PluginCatalogUrlLockedConfiguration" xml:space="preserve"><value>محدَّد في الإعدادات (ContextIndex:Plugins:Catalog:Url): لا يمكن تغيير العنوان من هنا، ولا يمكن إلا تفعيل دليل المكوّنات الإضافية أو تعطيله.</value></data>
-  <data name="PluginCatalogUrlNotConfigured" xml:space="preserve"><value>لم يُضبط عنوان للدليل في هذه الحاوية. اضبط ContextIndex:Plugins:Catalog:Url عند تشغيلها لاستخدام دليل المكوّنات الإضافية.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>تحدّد الإعدادات دليلَ المكوّنات الإضافية (ContextIndex:Plugins:Catalog)، لذا فهو للقراءة فقط هنا. غيّره هناك ثم أعد تشغيل ContextIndex.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>يعمل ContextIndex في الحاوية الرسمية: يأتي عنوان دليل المكوّنات الإضافية من الإعدادات وحدها (ContextIndex:Plugins:Catalog:Url) ولا يمكن تغييره هنا. ويظل بإمكانك تفعيل الدليل أو تعطيله.</value></data>
 </root>

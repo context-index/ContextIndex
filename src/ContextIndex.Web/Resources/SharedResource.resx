@@ -3085,7 +3085,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Any installation</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>Features</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>Checked</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>The plugin has not checked its license yet (it does when it first works or after an upload).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>The plugin has not checked its license yet (it does right after it is activated, after an upload and every hour).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} uploaded by {1} on {2}</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>Upload license file</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>Replace license file</value></data>
@@ -7463,7 +7463,6 @@
   <data name="PluginStoreManageInstalled" xml:space="preserve"><value>Installed plugins</value></data>
   <data name="PluginStoreOpen" xml:space="preserve"><value>Open the plugin store</value></data>
   <data name="NavPluginStore" xml:space="preserve"><value>Plugin store</value></data>
-  <data name="PluginCatalogUrlLockedContainer" xml:space="preserve"><value>Fixed in this container image (ContextIndex:Plugins:Catalog:Url): the address cannot be changed here; the catalog can only be switched on or off.</value></data>
-  <data name="PluginCatalogUrlLockedConfiguration" xml:space="preserve"><value>Set by the configuration (ContextIndex:Plugins:Catalog:Url): the address cannot be changed here; the catalog can only be switched on or off.</value></data>
-  <data name="PluginCatalogUrlNotConfigured" xml:space="preserve"><value>No catalog address is configured for this container. Set ContextIndex:Plugins:Catalog:Url when you start it to use the plugin catalog.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Set by the configuration (ContextIndex:Plugins:Catalog): read-only here. Change it there and restart ContextIndex.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex runs in the official container: the catalog address comes only from the configuration (ContextIndex:Plugins:Catalog:Url) and cannot be changed here. You can still switch the catalog on or off.</value></data>
 </root>

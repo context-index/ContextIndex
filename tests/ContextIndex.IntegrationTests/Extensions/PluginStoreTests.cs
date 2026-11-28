@@ -18,8 +18,7 @@ namespace ContextIndex.IntegrationTests.Extensions;
 
 /// <summary>
 /// The plugin store's server side: the catalog format additions (store category, long description, licence, permissions, logo and at most
-/// seven screenshots; unknown fields ignored, invalid ones dropped), the reason when the server cannot reach the catalog, the catalog address
-/// fixed in a container image, the verified images (own hosts, SHA-256, type, cache) and the per-user favourites with the cloud sync.
+/// seven screenshots; unknown fields ignored, invalid ones dropped), the reason when the server cannot reach the catalog, the verified images (own hosts, SHA-256, type, cache) and the per-user favourites with the cloud sync.
 /// </summary>
 public sealed class PluginStoreTests
 {
@@ -54,9 +53,8 @@ public sealed class PluginStoreTests
         return (index, signature, key);
     }
 
-    private static PluginCatalogService Service(TestEnvironment env, IHttpClientFactory http, PluginCatalogLock? catalogLock = null) =>
-        new(env.Services.GetRequiredService<ExtensionStateStore>(), http, env.Services.GetRequiredService<IServiceScopeFactory>(), NullLogger<PluginCatalogService>.Instance,
-            catalogLock: catalogLock);
+    private static PluginCatalogService Service(TestEnvironment env, IHttpClientFactory http) =>
+        new(env.Services.GetRequiredService<ExtensionStateStore>(), http, env.Services.GetRequiredService<IServiceScopeFactory>(), NullLogger<PluginCatalogService>.Instance);
 
     [Fact]
     public async Task The_catalog_reads_the_store_fields_ignores_unknown_ones_and_drops_invalid_images()
@@ -111,31 +109,6 @@ public sealed class PluginStoreTests
         Assert.Equal(StoreConnectivity.Timeout, StoreConnectivity.Classify(new TaskCanceledException()));
         Assert.Equal(StoreConnectivity.Tls, StoreConnectivity.Classify(new HttpRequestException(HttpRequestError.SecureConnectionError, "TLS")));
         Assert.Equal(StoreConnectivity.Connection, StoreConnectivity.Classify(new HttpRequestException(HttpRequestError.ConnectionError, "refused")));
-    }
-
-    [Fact]
-    public async Task In_a_container_the_catalog_address_cannot_be_changed_but_the_catalog_can_be_switched()
-    {
-        await using var env = await TestEnvironment.CreateAsync();
-        var http = new Http(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
-        var locked = Service(env, http, new PluginCatalogLock("https://official.example.org/index.json", container: true));
-        var error = await Assert.ThrowsAsync<ValidationException>(() => locked.SetAsync(TestEnvironment.Admin, new PluginCatalogSettingsRequest(true, Url), Ct));
-        Assert.Contains("fixed in this container image", string.Join(" ", error.Errors["url"]), StringComparison.Ordinal);
-        var on = await locked.SetAsync(TestEnvironment.Admin, new PluginCatalogSettingsRequest(true, null), Ct);
-        Assert.True(on.Enabled);
-        Assert.True(on.UrlLocked);
-        Assert.Equal("container", on.UrlLockReason);
-        Assert.Equal("https://official.example.org/index.json", on.Url);
-        Assert.False((await locked.SetAsync(TestEnvironment.Admin, new PluginCatalogSettingsRequest(false, "https://official.example.org/index.json"), Ct)).Enabled);
-
-        var none = Service(env, http, new PluginCatalogLock(null, container: true));
-        await Assert.ThrowsAsync<ValidationException>(() => none.SetAsync(TestEnvironment.Admin, new PluginCatalogSettingsRequest(true, null), Ct));
-
-        // Outside a container (no configured address) the address stays the administrator's choice.
-        var developer = Service(env, http, new PluginCatalogLock(null, container: false));
-        var dev = await developer.SetAsync(TestEnvironment.Admin, new PluginCatalogSettingsRequest(true, "https://localhost:5199/dev/index.json"), Ct);
-        Assert.Equal("https://localhost:5199/dev/index.json", dev.Url);
-        Assert.False(dev.UrlLocked);
     }
 
     [Fact]

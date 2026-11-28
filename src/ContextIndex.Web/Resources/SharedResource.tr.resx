@@ -3033,7 +3033,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Herhangi bir kurulum</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>Özellikler</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>Kontrol zamanı</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Eklenti lisansını henüz kontrol etmedi (bunu ilk çalıştığında veya bir karşıya yüklemeden sonra yapar).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Eklenti lisansını henüz kontrol etmedi (bunu etkinleştirildikten hemen sonra, bir karşıya yüklemeden sonra ve saatte bir yapar).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} – {2} tarihinde {1} tarafından karşıya yüklendi</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>Lisans dosyasını karşıya yükle</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>Lisans dosyasını değiştir</value></data>
@@ -7450,7 +7450,6 @@
   <data name="PluginStoreManageInstalled" xml:space="preserve"><value>Yüklü eklentiler</value></data>
   <data name="PluginStoreOpen" xml:space="preserve"><value>Eklenti mağazasını aç</value></data>
   <data name="NavPluginStore" xml:space="preserve"><value>Eklenti mağazası</value></data>
-  <data name="PluginCatalogUrlLockedContainer" xml:space="preserve"><value>Bu kapsayıcı görüntüsünde sabitlenmiş (ContextIndex:Plugins:Catalog:Url): adres burada değiştirilemez; eklenti kataloğu yalnızca açılıp kapatılabilir.</value></data>
-  <data name="PluginCatalogUrlLockedConfiguration" xml:space="preserve"><value>Yapılandırma tarafından belirlenmiş (ContextIndex:Plugins:Catalog:Url): adres burada değiştirilemez; eklenti kataloğu yalnızca açılıp kapatılabilir.</value></data>
-  <data name="PluginCatalogUrlNotConfigured" xml:space="preserve"><value>Bu kapsayıcı için yapılandırılmış bir katalog adresi yok. Eklenti kataloğunu kullanmak için kapsayıcıyı başlatırken ContextIndex:Plugins:Catalog:Url değerini ayarlayın.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Eklenti kataloğu yapılandırma tarafından belirlenir (ContextIndex:Plugins:Catalog): burada salt okunurdur. Yapılandırmada değiştirin ve ContextIndex'i yeniden başlatın.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex resmî kapsayıcıda çalışıyor: eklenti kataloğunun adresi yalnızca yapılandırmadan (ContextIndex:Plugins:Catalog:Url) gelir ve burada değiştirilemez. Kataloğu yine de açıp kapatabilirsiniz.</value></data>
 </root>

@@ -139,12 +139,18 @@ public static class ExtensionPointEndpoints
         catalog.MapPut("", async (HttpContext http, PluginCatalogService service, PluginCatalogSettingsRequest request) =>
                 Results.Ok(await service.SetAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
             .Audited("plugin.catalog.settings-changed").WithSummary("Switch the signed plugin catalog on or off and set its https address (off by default).")
+            .WithDescription("A value set by the configuration (ContextIndex:Plugins:Catalog:Enabled, ContextIndex:Plugins:Catalog:Url) cannot be changed here, and in " +
+                             "the official container the address comes only from the configuration: such a change is refused with 409 and the problem code " +
+                             "plugin-catalog-locked (with setting and reason; GET shows enabledLocked, urlLocked and urlLockReason). Switching the catalog on or " +
+                             "off stays allowed unless the configuration sets it. Development: http on 127.0.0.1, localhost or [::1] is accepted in the " +
+                             "Development environment or with ContextIndex:Plugins:Catalog:AllowLoopbackHttp, never in the container.")
             .Produces<PluginCatalogDocument>();
         catalog.MapPost("/refresh", async (HttpContext http, PluginCatalogService service) =>
                 Results.Ok(await service.RefreshAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .Audited("plugin.catalog.refreshed")
             .WithSummary("Fetch the catalog and its signature and verify them with the trusted publisher keys (nothing is installed).")
-            .Produces<PluginCatalogDocument>();        catalog.MapGet("/plugins", async (HttpContext http, PluginCatalogService service) => Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .Produces<PluginCatalogDocument>();
+        catalog.MapGet("/plugins", async (HttpContext http, PluginCatalogService service) => Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("The catalog's plugins with their verdict for this computer (compatible or not, and why), the installed version and whether each can be installed here.")
             .Produces<IReadOnlyList<PluginCatalogItem>>();
         catalog.MapPost("/plugins/{pluginId}/install", async (HttpContext http, PluginCatalogService service, string pluginId, PluginCatalogInstallRequest request) =>

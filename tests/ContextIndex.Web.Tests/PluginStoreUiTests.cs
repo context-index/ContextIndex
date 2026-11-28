@@ -399,20 +399,4 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.Equal(4, merged.Count);
     }
 
-    [Fact]
-    public void In_a_container_the_catalog_address_is_fixed_and_outside_it_stays_adjustable()
-    {
-        var container = new PluginCatalogLock("https://catalog.example.org/index.json", container: true);
-        Assert.True(container.Locked);
-        Assert.Equal("container", container.Reason);
-        Assert.Equal("https://catalog.example.org/index.json", container.Url);
-        var unconfigured = new PluginCatalogLock(null, container: true);
-        Assert.True(unconfigured.Locked);
-        Assert.Equal(PluginCatalogLock.OfficialUrl, unconfigured.Url);
-        var configured = new PluginCatalogLock("https://catalog.example.org/index.json", container: false);
-        Assert.Equal("configuration", configured.Reason);
-        var developer = new PluginCatalogLock(null, container: false);
-        Assert.False(developer.Locked);
-        Assert.Null(new PluginCatalogLock("http://insecure.example.org/index.json", container: false).ConfiguredUrl);
-    }
 }

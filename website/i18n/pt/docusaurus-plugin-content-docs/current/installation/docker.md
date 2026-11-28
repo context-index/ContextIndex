@@ -242,10 +242,15 @@ A CLI no contentor (`docker compose exec contextindex contextindex …`) tem ace
 `localhost` e `127.0.0.1` no modo Local, defina `AllowedHosts`. Um servidor de equipa é executado no modo Central atrás de um proxy inverso: consulte
 [Modos de implementação](../administration/deployment-modes).
 
-**Catálogo de plugins:** no contentor, o endereço do catálogo de plugins é fixo. Defina-o com `ContextIndex__Plugins__Catalog__Url`
-(um endereço https de `index.json`); a interface, a API HTTP e a CLI não o podem alterar, e um administrador só pode ativar ou desativar o
-catálogo. Sem a variável, o catálogo não pode ser ativado no contentor. Consulte
-[Plugins: Origem do catálogo](../administration/plugins#catalog-source).
+### Catálogo de plugins {#plugin-catalog}
+
+Na imagem oficial (`DOTNET_RUNNING_IN_CONTAINER=true`) o endereço do catálogo de plugins assinado vem apenas da configuração: defina `ContextIndex__Plugins__Catalog__Url` (https). Aí os administradores não podem definir nem alterar o endereço na interface, na API ou na CLI (`409`, código de problema `plugin-catalog-locked`); ativar ou desativar o catálogo continua permitido, a menos que `ContextIndex__Plugins__Catalog__Enabled` também o defina. Os endereços http locais para desenvolvimento nunca são aceites no contentor. Consulte [Plugins](../administration/plugins#plugin-catalog-by-configuration).
+
+```yaml
+    environment:
+      ContextIndex__Plugins__Catalog__Url: https://plugins.example.org/index.json
+      ContextIndex__Plugins__Catalog__Enabled: "true"
+```
 
 ## Atualizações de versão, cópias de segurança e atualizações {#upgrades-backups-and-updates}
 

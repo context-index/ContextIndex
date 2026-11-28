@@ -3033,7 +3033,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Cualquier instalación</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>Funcionalidades</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>Comprobada</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>El plugin aún no ha comprobado su licencia (lo hace la primera vez que trabaja o tras una carga).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>El plugin aún no ha comprobado su licencia (lo hace justo después de activarse, tras una carga y cada hora).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} subido por {1} el {2}</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>Subir archivo de licencia</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>Sustituir archivo de licencia</value></data>
@@ -7450,7 +7450,6 @@
   <data name="PluginStoreManageInstalled" xml:space="preserve"><value>Plugins instalados</value></data>
   <data name="PluginStoreOpen" xml:space="preserve"><value>Abrir la tienda de plugins</value></data>
   <data name="NavPluginStore" xml:space="preserve"><value>Tienda de plugins</value></data>
-  <data name="PluginCatalogUrlLockedContainer" xml:space="preserve"><value>Fijada en esta imagen de contenedor (ContextIndex:Plugins:Catalog:Url): la dirección no se puede cambiar aquí; el catálogo solo se puede activar o desactivar.</value></data>
-  <data name="PluginCatalogUrlLockedConfiguration" xml:space="preserve"><value>Establecida por la configuración (ContextIndex:Plugins:Catalog:Url): la dirección no se puede cambiar aquí; el catálogo solo se puede activar o desactivar.</value></data>
-  <data name="PluginCatalogUrlNotConfigured" xml:space="preserve"><value>No hay ninguna dirección de catálogo configurada para este contenedor. Establezca ContextIndex:Plugins:Catalog:Url al iniciarlo para usar el catálogo de plugins.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Lo establece la configuración (ContextIndex:Plugins:Catalog): solo lectura aquí. Cámbielo allí y reinicie ContextIndex.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex se ejecuta en el contenedor oficial: la dirección del catálogo solo procede de la configuración (ContextIndex:Plugins:Catalog:Url) y no se puede cambiar aquí. Puede seguir activando o desactivando el catálogo.</value></data>
 </root>

@@ -3033,7 +3033,7 @@
   <data name="PluginLicenseAnyInstallation" xml:space="preserve"><value>Beliebige Installation</value></data>
   <data name="PluginLicenseFeatures" xml:space="preserve"><value>Funktionen</value></data>
   <data name="PluginLicenseChecked" xml:space="preserve"><value>Geprüft</value></data>
-  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Das Plugin hat seine Lizenz noch nicht geprüft (es prüft bei der ersten Arbeit oder nach einem Upload).</value></data>
+  <data name="PluginLicenseNotChecked" xml:space="preserve"><value>Das Plugin hat seine Lizenz noch nicht geprüft (es prüft gleich nach der Aktivierung, nach einem Upload und stündlich).</value></data>
   <data name="PluginLicenseUploadedBy" xml:space="preserve"><value>{0} hochgeladen von {1} am {2}</value></data>
   <data name="PluginLicenseUpload" xml:space="preserve"><value>Lizenzdatei hochladen</value></data>
   <data name="PluginLicenseReplace" xml:space="preserve"><value>Lizenzdatei ersetzen</value></data>
@@ -7450,7 +7450,6 @@
   <data name="PluginStoreManageInstalled" xml:space="preserve"><value>Installierte Plugins</value></data>
   <data name="PluginStoreOpen" xml:space="preserve"><value>Plugin-Store öffnen</value></data>
   <data name="NavPluginStore" xml:space="preserve"><value>Plugin-Store</value></data>
-  <data name="PluginCatalogUrlLockedContainer" xml:space="preserve"><value>In diesem Container-Image festgelegt (ContextIndex:Plugins:Catalog:Url): Die Adresse lässt sich hier nicht ändern; der Katalog kann nur ein- oder ausgeschaltet werden.</value></data>
-  <data name="PluginCatalogUrlLockedConfiguration" xml:space="preserve"><value>Durch die Konfiguration festgelegt (ContextIndex:Plugins:Catalog:Url): Die Adresse lässt sich hier nicht ändern; der Katalog kann nur ein- oder ausgeschaltet werden.</value></data>
-  <data name="PluginCatalogUrlNotConfigured" xml:space="preserve"><value>Für diesen Container ist keine Katalogadresse konfiguriert. Setze beim Start ContextIndex:Plugins:Catalog:Url, um den Plugin-Katalog zu verwenden.</value></data>
+  <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Durch die Konfiguration festgelegt (ContextIndex:Plugins:Catalog): hier schreibgeschützt. Ändere es dort und starte ContextIndex neu.</value></data>
+  <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex läuft im offiziellen Container: Die Katalogadresse kommt nur aus der Konfiguration (ContextIndex:Plugins:Catalog:Url) und kann hier nicht geändert werden. Du kannst den Katalog weiterhin ein- und ausschalten.</value></data>
 </root>
