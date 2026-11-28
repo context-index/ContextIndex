@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-332 screenshots, 3006 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `e6d977a7`.
+333 screenshots, 3015 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `28735851`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2367 |
-| missing | 639 |
+| missing | 648 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -118,9 +118,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `database-connections/checks` | detail | `/admin/database-connections` | ConnectorChecks | 16 | 96 | admin | 0/9 | administration/database-connections.mdx |
-| `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 292 | admin | 0/9 | administration/database-connections.mdx |
-| `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 74 | 608 | admin | 0/9 | administration/database-connections.mdx |
-| `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 292 | admin | 0/9 | administration/database-connections.mdx |
+| `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 | administration/database-connections.mdx |
+| `database-connections/orphan-pending` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 |  |
+| `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 74 | 611 | admin | 0/9 | administration/database-connections.mdx |
+| `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 | administration/database-connections.mdx |
 | `database-connections/usage` | detail | `/admin/database-connections` | DatabaseConnectionUsage | 16 | 80 | admin | 0/9 | administration/database-connections.mdx |
 
 ### deployment
@@ -625,7 +626,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | CpuPanel | `system-monitor/cpu` |
 | DarkModePluginDialog | `interface/dark-mode-dialog`, `interface/dark-mode-dialog-installed` |
 | DatabaseConnectionUsage | `database-connections/usage` |
-| DatabaseConnectionsPage | `database-connections/form`, `database-connections/page`, `database-connections/project-databases` |
+| DatabaseConnectionsPage | `database-connections/form`, `database-connections/orphan-pending`, `database-connections/page`, `database-connections/project-databases` |
 | DatabasePage | `database/page`, `database/postgres-selected` |
 | DevelopersPage | `developers/http-api`, `developers/local`, `developers/page`, `developers/remote` |
 | DiagnosticsPage | `deployment/central-policy`, `deployment/central-system`, `diagnostics/page` |
@@ -741,42 +742,42 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 332 |
-| Routes | 332 |
-| Icon | 330 |
-| Button | 311 |
-| FrameSweep | 311 |
-| Badge | 287 |
-| Callout | 287 |
-| Section | 249 |
-| ErrorState | 242 |
-| Skeleton | 227 |
-| LogoProgress | 224 |
-| BrandWordmark | 223 |
-| Orbit | 220 |
-| StatusChip | 220 |
-| Checkbox | 215 |
-| BrandedPageTitle | 214 |
-| CopyButton | 202 |
-| PageHeader | 187 |
+| App | 333 |
+| Routes | 333 |
+| Icon | 331 |
+| Button | 312 |
+| FrameSweep | 312 |
+| Badge | 288 |
+| Callout | 288 |
+| Section | 250 |
+| ErrorState | 243 |
+| Skeleton | 228 |
+| LogoProgress | 225 |
+| BrandWordmark | 224 |
+| Orbit | 221 |
+| StatusChip | 221 |
+| Checkbox | 216 |
+| BrandedPageTitle | 215 |
+| CopyButton | 203 |
+| PageHeader | 188 |
 | Dialog | 180 |
 | EmptyState | 178 |
-| CodeBlock | 175 |
-| Pagination | 175 |
-| TextField | 175 |
-| DataTable | 172 |
-| SortHeader | 172 |
+| CodeBlock | 176 |
+| Pagination | 176 |
+| TextField | 176 |
+| DataTable | 173 |
+| SortHeader | 173 |
 | Card | 170 |
-| Select | 162 |
-| SelectOption | 162 |
+| Select | 163 |
+| SelectOption | 163 |
 | IndexScan | 153 |
 | Menu | 141 |
 | MenuItem | 141 |
-| RadioCards | 118 |
+| RadioCards | 119 |
 | BrandMark | 113 |
 | Kbd | 113 |
 | Drawer | 109 |
-| NumberField | 107 |
+| NumberField | 108 |
 | LanguageSwitch | 98 |
 | PluginSettingField | 98 |
 | MadeInSwitzerland | 97 |
@@ -806,12 +807,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ToastHost | 87 |
 | TopBar | 87 |
 | WhatsNewNotice | 87 |
-| TabBar | 85 |
-| TabPanel | 85 |
-| Tabs | 85 |
+| TabBar | 86 |
+| TabPanel | 86 |
+| Tabs | 86 |
 | SegmentedControl | 83 |
-| ErrorSummary | 69 |
-| StatTile | 68 |
+| ErrorSummary | 70 |
+| StatTile | 69 |
 | ProgressBar | 59 |
 | FilterChip | 57 |
 | RowAction | 51 |
@@ -819,14 +820,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | LineChart | 45 |
 | SearchField | 43 |
 | Breathe | 42 |
-| PgvectorSetupGuide | 37 |
-| ConnectorChecks | 35 |
+| PgvectorSetupGuide | 38 |
+| ConnectorChecks | 36 |
 | Truncated | 35 |
 | UsageStatisticsExplanation | 33 |
 | RunStatusChip | 31 |
 | Tooltip | 30 |
 | InfoHint | 29 |
-| StorageBadge | 28 |
+| StorageBadge | 29 |
 | TimeRangePicker | 28 |
 | BarList | 27 |
 | Assemble | 26 |
@@ -943,8 +944,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `api-analytics/page` | all | outdated | changed: code, style, text, data, capture |
 | `api-analytics/totals` | all | outdated | changed: code, style, data, capture |
 | `api-docs/page` | all | outdated | changed: code, style, data, capture |
-| `audit/failures` | all | outdated | changed: code, style, text, data |
-| `audit/page` | all | outdated | changed: code, style, text, data |
+| `audit/failures` | all | outdated | changed: code, style, text, data, capture |
+| `audit/page` | all | outdated | changed: code, style, text, data, capture |
 | `chat-analytics/by-model` | all | outdated | changed: code, style, data, capture |
 | `chat-analytics/by-user` | all | outdated | changed: code, style, text, data, capture |
 | `chat-analytics/page` | all | outdated | changed: code, style, text, data, capture |
@@ -972,22 +973,23 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/welcome` | all | outdated | changed: code, style, text, data, capture |
 | `dark-mode/overview` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
 | `dark-mode/theme-switch` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
-| `database-connections/checks` | all | outdated | changed: code, style, text, data |
-| `database-connections/form` | all | outdated | changed: code, style, text, data |
-| `database-connections/page` | all | outdated | changed: code, style, text, data |
-| `database-connections/project-databases` | all | outdated | changed: code, style, text, data |
-| `database-connections/usage` | all | outdated | changed: code, style, data |
-| `database/page` | all | outdated | changed: code, style, text, data |
-| `database/postgres-selected` | all | outdated | changed: code, style, text, data |
-| `deployment/central-brand` | all | outdated | changed: code, style, text, data |
-| `deployment/central-policy` | all | outdated | changed: code, style, text, data |
-| `deployment/central-system` | all | outdated | changed: code, style, text, data |
+| `database-connections/checks` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/form` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/orphan-pending` | all | missing | not generated yet |
+| `database-connections/page` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/project-databases` | all | outdated | changed: code, style, text, data, capture |
+| `database-connections/usage` | all | outdated | changed: code, style, data, capture |
+| `database/page` | all | outdated | changed: code, style, text, data, capture |
+| `database/postgres-selected` | all | outdated | changed: code, style, text, data, capture |
+| `deployment/central-brand` | all | outdated | changed: code, style, text, data, capture |
+| `deployment/central-policy` | all | outdated | changed: code, style, text, data, capture |
+| `deployment/central-system` | all | outdated | changed: code, style, text, data, capture |
 | `developers/credentials` | all | outdated | changed: code, style, text, data, capture |
 | `developers/http-api` | all | outdated | changed: code, style, text, data, capture |
 | `developers/local` | all | outdated | changed: code, style, text, data, capture |
 | `developers/page` | all | outdated | changed: code, style, text, data, capture |
 | `developers/remote` | all | outdated | changed: code, style, text, data, capture |
-| `diagnostics/page` | all | outdated | changed: code, style, text, data |
+| `diagnostics/page` | all | outdated | changed: code, style, text, data, capture |
 | `embeddings/catalog-compatibility` | all | outdated | changed: code, style, text, data, capture |
 | `embeddings/change-model` | all | outdated | changed: code, style, data, capture |
 | `embeddings/downloading` | all | outdated | changed: code, style, text, data, capture |
@@ -1057,10 +1059,10 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `mcp-analytics/tools` | all | outdated | changed: code, style, data, capture |
 | `mcp-analytics/totals` | all | outdated | changed: code, style, data, capture |
 | `model-performance/page` | all | outdated | changed: code, style, text, data, capture |
-| `monitoring-settings/maintenance` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/page` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/retention` | all | outdated | changed: code, style, text, data |
-| `monitoring-settings/thresholds` | all | outdated | changed: code, style, text, data |
+| `monitoring-settings/maintenance` | all | outdated | changed: code, style, text, data, capture |
+| `monitoring-settings/page` | all | outdated | changed: code, style, text, data, capture |
+| `monitoring-settings/retention` | all | outdated | changed: code, style, text, data, capture |
+| `monitoring-settings/thresholds` | all | outdated | changed: code, style, text, data, capture |
 | `my-notifications/matrix` | all | outdated | changed: code, style, text, data, capture |
 | `my-notifications/page` | all | outdated | changed: code, style, text, data, capture |
 | `my-notifications/quiet-hours` | all | outdated | changed: code, style, data, capture |
@@ -1069,16 +1071,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `my-usage/page` | all | outdated | changed: code, style, text, data, capture |
 | `my-usage/range` | all | outdated | changed: code, style, text, data, capture |
 | `my-usage/tokens` | all | missing | not generated yet |
-| `notifications/channel-rules` | all | outdated | changed: code, style, text, data |
-| `notifications/delivery` | all | outdated | changed: code, style, text, data |
-| `notifications/email` | all | outdated | changed: code, style, text, data |
+| `notifications/channel-rules` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/delivery` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/email` | all | outdated | changed: code, style, text, data, capture |
 | `notifications/email-layout` | all | outdated | changed: code, style, data, capture |
-| `notifications/log` | all | outdated | changed: code, style, text, data |
-| `notifications/page` | all | outdated | changed: code, style, text, data |
-| `notifications/telegram` | all | outdated | changed: code, style, text, data |
-| `notifications/types` | all | outdated | changed: code, style, text, data |
-| `notifications/webhook-editor` | all | outdated | changed: code, style, text, data |
-| `notifications/webhooks` | all | outdated | changed: code, style, text, data |
+| `notifications/log` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/page` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/telegram` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/types` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/webhook-editor` | all | outdated | changed: code, style, text, data, capture |
+| `notifications/webhooks` | all | outdated | changed: code, style, text, data, capture |
 | `oauth-clients/connection` | all | outdated | changed: code, style, text, data, capture |
 | `oauth-clients/consent` | all | outdated | changed: code, style, text, data, capture |
 | `oauth-clients/consent-dynamic` | all | outdated | changed: code, style, text, data, capture |
@@ -1215,7 +1217,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `sign-in/sign-in-link-confirm` | all | missing | not generated yet |
 | `sign-in/two-factor` | all | outdated | changed: code, style, text, data, capture |
 | `sign-in/two-factor-setup` | all | outdated | changed: code, style, text, data, capture |
-| `sso/login` | all | outdated | changed: code, style, text, data |
+| `sso/login` | all | outdated | changed: code, style, text, data, capture |
 | `support/page` | all | outdated | changed: code, style, text, data, capture |
 | `system-monitor/cpu` | all | outdated | changed: code, style, data, capture |
 | `system-monitor/disks` | all | outdated | changed: code, style, data, capture |
@@ -1247,9 +1249,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `usage-statistics/plugin-meters` | all | missing | not generated yet |
 | `usage-statistics/settings` | all | outdated | changed: code, style, text, data, capture |
 | `usage-statistics/status` | all | outdated | changed: code, style, text, data, capture |
-| `users/accounts` | all | outdated | changed: code, style, data |
-| `users/edit-user` | all | outdated | changed: code, style, text, data |
-| `users/new-user` | all | outdated | changed: code, style, text, data |
-| `users/page` | all | outdated | changed: code, style, text, data |
-| `users/permissions` | all | outdated | changed: code, style, text, data |
+| `users/accounts` | all | outdated | changed: code, style, data, capture |
+| `users/edit-user` | all | outdated | changed: code, style, text, data, capture |
+| `users/new-user` | all | outdated | changed: code, style, text, data, capture |
+| `users/page` | all | outdated | changed: code, style, text, data, capture |
+| `users/permissions` | all | outdated | changed: code, style, text, data, capture |
 | `users/sign-in-methods` | all | outdated | changed: code, style, text, data, capture |

@@ -123,6 +123,8 @@ public static partial class AuditActions
         new("project.storage.database-deleted", "A retired project database was deleted."),
         new("project.storage.shared-copy-removed", "The copy of a project in the shared database was removed."),
         new("project.storage.orphan-removed", "A leftover project database (a file or database without a project, or a row without its project) was removed by the storage cleanup."),
+        new("project.storage.deletion-scheduled", "A SQLite project database file was still in use when the storage cleanup or a project deletion removed it; it was marked and is deleted at the next start of the server."),
+        new("project.storage.pending-deletion-completed", "The startup check deleted (or could not yet delete) a SQLite project database file marked for deletion."),
         new("indexing.run-queued", "An indexing run was queued (trigger: manual, API, schedule, watcher, startup, configuration change, CLI; full rebuild; retry of failed files)."),
         new("indexing.run-cancelled", "An indexing run was cancelled."),
         new("indexing.run-finished", "An indexing run finished (status, trigger, files, duration)."),

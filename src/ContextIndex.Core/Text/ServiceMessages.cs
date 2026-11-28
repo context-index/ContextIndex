@@ -269,6 +269,7 @@ public static class ServiceMessages
     public const string StorageCleanupPostgresUnchecked = "The PostgreSQL server could not be checked for leftover project databases; see the server log.";
     public const string StorageCleanupPostgresPartial = "Some PostgreSQL project databases could not be checked; see the server log.";
     public const string StorageCleanupUnknown ="'{0}' is not a leftover database of this installation (any more). Refresh the list.";
+    public const string StorageCleanupScheduled = "Still in use: marked for deletion, it is deleted at the next start of the server.";
     public const string StorageAdministratorRequired = "Administrator permission is required to change project databases.";
     public const string JobRestarted = "The application was restarted while the change was running.";
     public const string JobWaitingForIndexing = "Waiting until the project is not being indexed.";
