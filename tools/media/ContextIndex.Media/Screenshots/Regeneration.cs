@@ -111,6 +111,9 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
     public required string TargetDirectory { get; init; }
     /// <summary>The site metadata file to merge the regenerated entries into.</summary>
     public required string MetadataFile { get; init; }
+    /// <summary>The admin connection string of a PostgreSQL server for the setup step's PostgreSQL screenshots (<c>--postgres-admin</c>
+    /// of the generator); null leaves them out (the generator then writes no image for them).</summary>
+    public string? PostgresAdmin { get; init; }
     /// <summary>Runs the generator (arguments) and returns its exit code; replaced in tests.</summary>
     public Func<IReadOnlyList<string>, int>? Generator { get; init; }
 
@@ -133,7 +136,8 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
                 "--work", WorkDirectory, "--cache", CacheDirectory, "--screenshots", stagedImages, "--site", stagedSite, "--compare-with", previous,
                 "--docs-format", config.Screenshots.Format,
             };
-            log($"generator: {string.Join(' ', args)}");
+            if (PostgresAdmin is not null && run.Action != "recompose") args.AddRange(["--postgres-admin", PostgresAdmin]);
+            log($"generator: {string.Join(' ', PostgresAdmin is null ? args : args.Select(a => a == PostgresAdmin ? "<postgres-admin>" : a))}");
             var exit = (Generator ?? RunShowcase)(args);
             var compare = LoadCompare(Path.Combine(stagedImages, "compare.json"));
             foreach (var variant in plan.Variants.Where(v => run.Names.Contains(v.Id) && run.Languages.Contains(v.Language) && run.Themes.Contains(v.Theme) && v.Action == run.Action))
