@@ -1,0 +1,145 @@
+---
+title: "Loja de plugins"
+description: "A loja de plugins do ContextIndex: uma vista única sobre o catálogo de plugins assinado e a loja do ContextIndex Cloud, com pesquisa, categorias, filtros, favoritos, cartões de plugins e uma vista de detalhe com capturas de ecrã, requisitos, permissões e Instalar ou Atualizar."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+<span class="ci-ui" data-key="Administration">Administração</span> **→** [<span class="ci-ui" data-key="Plugins">Plugins</span>](./plugins) **→** <span class="ci-ui" data-key="PluginsTabStore">Loja</span> (`/admin/plugins/store`).
+
+Filtre pelos pacotes instalados ou pelas atualizações disponíveis. Após a instalação, reveja e aprove o pacote no mesmo painel lateral.
+
+<Screenshot
+  name="plugins/store"
+  alt="A loja de plugins: a caixa de pesquisa, os filtros, a contagem e os cartões dos plugins"
+  pending
+/>
+
+<span class="ci-ui" data-key="PluginStoreTitle">Loja de plugins</span> é uma vista única sobre as duas origens de plugins, tal como a pesquisa
+do Hugging Face nas páginas de modelos: os plugins do [catálogo de plugins](./plugins#plugin-catalog) assinado (quando está ativado em
+[Origem do catálogo](./plugins#catalog-source)) e os plugins da loja do [ContextIndex Cloud](./contextindex-cloud) (apenas enquanto o
+ContextIndex Cloud estiver ativado). Um plugin listado em ambas aparece uma só vez, combinado pelo respetivo identificador: o
+catálogo fornece a instalação, os textos, as imagens, as permissões e a categoria; a nuvem fornece as licenças.
+Nada é instalado nem executado antes de o aprovar.
+
+No ambiente de pré-produção, ligue a instância à conta da nuvem autorizada para testes e abra a loja de plugins. A etiqueta «Teste» identifica os plugins de teste, as versões de pacotes de teste e as bases de dados de índices de teste prontas a usar na lista de transferências. Atualize a loja depois de ligar a conta. Ao desligá-la, o catálogo de teste fica oculto.
+
+## Pesquisar e filtrar {#store-filters}
+
+
+<span class="ci-ui" data-key="PluginSortLabel">Ordenar por</span> — <span class="ci-ui" data-key="PluginStoreSortRecommended">Recomendados</span>, <span class="ci-ui" data-key="PluginSortName">Nome</span>, <span class="ci-ui" data-key="PluginStoreSortUpdated">Atualizados recentemente</span>.
+
+| Elemento | O que faz |
+|---|---|
+| <span class="ci-ui" data-key="PluginStoreSearchLabel">Pesquisar plugins</span> | Filtra os cartões por nome, identificador, descrição, editor e capacidade à medida que escreve. Nada é contactado: as entradas já estão no servidor. |
+| <span class="ci-ui" data-key="PluginCatalogFree">Gratuito</span> | Apenas plugins gratuitos. Um novo clique mostra todos. |
+| <span class="ci-ui" data-key="PluginStoreCompatibleOnly">Compatível com este computador</span> | Apenas os plugins cujos requisitos declarados e versão são adequados a este servidor. |
+| <span class="ci-ui" data-key="PluginStoreFavorites">Favoritos</span> | Apenas os seus favoritos (★, abaixo). |
+| Categorias | <span class="ci-ui" data-key="PluginStoreAllCategories">Todas</span> e uma etiqueta por cada categoria que tem plugins, com a respetiva contagem: Aceleração, Pesquisa, Aparência, Análise, Conectores, Indexação, Idiomas, Outros. A categoria vem do catálogo (`storeCategory`) ou, na sua falta, das capacidades do plugin. |
+| **Mostrar mais** | A loja mostra primeiro nove cartões; cada clique acrescenta mais nove. O botão apresenta <span class="ci-ui" data-key="PluginStoreShowMore">Mostrar mais … plugins</span> com o número de plugins ainda ocultos. |
+
+Quando nada corresponde: <span class="ci-ui" data-key="PluginStoreNoMatch">Nenhum plugin corresponde</span> com
+<span class="ci-ui" data-key="PluginStoreClearFilters">Limpar filtros</span>. Uma ligação com `?plugin=<id>` (a partir da caixa de diálogo do
+modo escuro, da opção NPU ou da aceleração por GPU) mostra apenas o cartão desse plugin, com
+<span class="ci-ui" data-key="PluginCatalogShowAll">Mostrar todos</span>.
+
+## Os cartões {#store-cards}
+
+Cada cartão mostra o logótipo (o ícone genérico de ficha quando o plugin não tem nenhum ou a respetiva imagem não pode ser verificada), o nome
+e a versão, a descrição curta, o editor com o distintivo <span class="ci-ui" data-key="PluginStoreFirstParty">Do ContextIndex</span> para os
+plugins oficiais, e distintivos para:
+
+| Distintivo | Significado |
+|---|---|
+| Categoria | A categoria do plugin. |
+| Gratuito | <span class="ci-ui" data-key="PluginCatalogFree">Gratuito</span> para um plugin gratuito (se um plugin tiver [termos de plugin gratuito](./plugins#free-plugin-terms), são confirmados na instalação). Um plugin gratuito recebe automaticamente a sua licença gratuita; o painel de licença do plugin mostra [o estado](./plugins#free-licence). |
+| Compatibilidade | <span class="ci-ui" data-key="PluginCatalogCompatible">Compatível</span> quando os requisitos declarados são adequados a este servidor, <span class="ci-ui" data-key="PluginCatalogNotCompatible">Não compatível</span> com o motivo na descrição ao passar o rato; nenhum distintivo quando o plugin não indica requisitos. |
+| Estado | Após a instalação, reveja o editor e as permissões no painel lateral da loja. O separador dos plugins instalados também mostra o próximo passo para cada pacote. |
+
+## Favoritos {#store-favourites}
+
+A estrela em cada cartão marca um plugin como um dos seus **favoritos**
+(<span class="ci-ui" data-key="PluginStoreFavoriteShort">Adicionar aos favoritos</span> /
+<span class="ci-ui" data-key="PluginStoreUnfavoriteShort">Remover dos favoritos</span>), e a etiqueta
+<span class="ci-ui" data-key="PluginStoreFavorites">Favoritos</span> mostra apenas esses. Os favoritos são próprios de cada administrador,
+ficam guardados neste servidor (também offline e com o ContextIndex Cloud desativado) e são auditados como preferência
+(`plugin-store.favorite-changed`).
+
+Quando esta instalação está [vinculada a uma conta do ContextIndex Cloud](./contextindex-cloud), os favoritos do utilizador cujo e-mail é o da
+conta acompanham-no nas outras instalações vinculadas a essa conta: as duas listas são combinadas (todos os favoritos de qualquer uma delas;
+para cada plugin prevalece a alteração mais recente, pelo que uma remoção mais recente remove-o), e **só são enviados os identificadores dos
+plugins e as horas das alterações**. A loja indica-o numa linha. Até o ContextIndex Cloud oferecer favoritos, estes ficam neste servidor
+(<span class="ci-ui" data-key="PluginStoreFavoritesCloudUnavailable">Os seus favoritos ficam neste servidor: o ContextIndex Cloud ainda não
+guarda favoritos.</span>). A partir da API e da CLI: `GET /api/v1/admin/plugins/store/favorites`,
+`PUT|DELETE /api/v1/admin/plugins/store/favorites/{pluginId}` (`contextindex plugins favorites`, `favorite-add <id>`,
+`favorite-remove <id>`).
+
+## A vista de detalhe {#store-detail}
+
+<Screenshot
+  name="plugins/store-detail"
+  alt="A vista de detalhe de um plugin: a descrição, os dados, os requisitos e a compatibilidade, as permissões e as ações"
+  pending
+/>
+
+Clique num cartão para abrir a respetiva vista de detalhe, um painel lateral:
+
+- a descrição longa e, quando o catálogo as tem, até sete **capturas de ecrã**: a selecionada em grande, as miniaturas por baixo (as teclas de
+  seta passam de uma para outra; nos idiomas da direita para a esquerda, anterior e seguinte apontam no sentido inverso). Só são mostradas as
+  capturas do tema em uso (claro ou escuro) e as que não indicam tema. <span class="ci-ui" data-key="PluginStorePreviousScreenshot">Captura de ecrã anterior</span> e <span class="ci-ui" data-key="PluginStoreNextScreenshot">Captura de ecrã seguinte</span> permitem percorrê-las e ficam desativados em cada extremo; uma miniatura (<span class="ci-ui" data-key="PluginStoreShowScreenshot">Mostrar a captura de ecrã …: …</span>) mostra a respetiva captura;
+- os dados: versão, versão instalada, licença, a licença Personal gratuita quando o plugin oferece uma, a licença instalada, tamanho,
+  capacidades e o identificador do plugin;
+- <span class="ci-ui" data-key="PluginStoreRequirements">Requisitos e compatibilidade</span>: se o plugin é adequado a este servidor ou porque
+  não é (a [compatibilidade real](./plugins#version-lockstep) dos plugins oficiais, a API de plugins dos plugins de terceiros, o sistema
+  operativo, a arquitetura do processador, a build do Windows ou o hardware), os requisitos declarados e a API de plugins;
+- <span class="ci-ui" data-key="PluginStorePermissions">Permissões</span>: o que o plugin pede (anfitriões e endpoints de rede, credenciais,
+  capacidades sensíveis; obrigatórias ou opcionais). Concede ou recusa cada uma ao aprovar o plugin ([Permissões](./plugins#permissions));
+- as ações: <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span> ou
+  <span class="ci-ui" data-key="PluginCatalogUpdate">Atualizar</span> a partir do catálogo (a caixa de diálogo de instalação com os
+  [termos dos plugins gratuitos](./plugins#free-plugin-terms) quando se aplicam; uma versão incompatível abre a caixa de diálogo «não
+  compatível» em vez de transferir o que quer que seja), e a partir do ContextIndex Cloud
+  a licença Personal gratuita, <span class="ci-ui" data-key="CloudStoreDownload">Transferir</span> e
+  <span class="ci-ui" data-key="CloudDownloadsTitle">Transferências</span> (as caixas de diálogo da secção [ContextIndex Cloud](./contextindex-cloud)).
+
+Os logótipos e as capturas de ecrã são carregados pelo servidor, nunca pelo seu navegador: apenas por https a partir do próprio anfitrião do
+catálogo ou do anfitrião do pacote do plugin (nenhum outro anfitrião, portanto sem rastreadores de terceiros), verificados em relação ao
+SHA-256 do catálogo assinado e guardados numa cache.
+
+## Vazia, desativada e offline {#store-empty}
+
+<Screenshot
+  name="plugins/store-empty"
+  alt="A loja de plugins quando o catálogo de plugins não está configurado, com o caminho para Origem do catálogo"
+  pending
+/>
+
+A loja é sempre mostrada e indica porque não lista nada e o que fazer:
+
+| Situação | O que a loja mostra |
+|---|---|
+| O carregamento de plugins está desativado | <span class="ci-ui" data-key="PluginStorePluginsOffTitle">Os plugins estão desativados neste servidor.</span> Pode continuar a explorar; os plugins só são instalados e executados depois de `ContextIndex:Plugins:Enabled` ser ativado e o ContextIndex ser reiniciado ([Carregamento de plugins](./plugins#plugin-loading)). |
+| O catálogo não está configurado | <span class="ci-ui" data-key="PluginStoreEmpty_catalog-off">O catálogo de plugins não está configurado</span> com <span class="ci-ui" data-key="PluginStoreOpenSource">Abrir Origem do catálogo</span>. |
+| O catálogo ainda não foi carregado, ou a última atualização falhou | <span class="ci-ui" data-key="PluginStoreEmpty_not-loaded">O catálogo de plugins ainda não foi carregado</span> ou <span class="ci-ui" data-key="PluginStoreEmpty_catalog-error">O catálogo de plugins não pode ser utilizado</span> com o erro, e <span class="ci-ui" data-key="PluginCatalogRefresh">Consultar o catálogo</span>. |
+| Nada está publicado | <span class="ci-ui" data-key="PluginStoreEmpty_nothing-published">Ainda não há plugins publicados</span>. |
+
+<Screenshot
+  name="plugins/store-offline"
+  alt="Este servidor não consegue aceder à loja de plugins: o motivo por origem e Tentar novamente"
+  pending
+/>
+
+**A loja precisa de uma ligação à Internet no servidor**, o computador onde o ContextIndex é executado, e não no seu próprio computador.
+Quando o servidor não consegue aceder ao catálogo ou ao ContextIndex Cloud, a loja mostra
+<span class="ci-ui" data-key="PluginStoreOfflineTitle">Este servidor não consegue aceder à loja de plugins.</span> com o motivo por origem: não
+foi possível resolver o nome do anfitrião (DNS), não houve resposta a tempo, a ligação segura falhou (certificado ou protocolo TLS), a ligação
+foi recusada, ou o estado HTTP com que o anfitrião respondeu, bem como o texto do erro. Ainda não existe um site próprio da loja. Verifique a
+rede, o proxy e a firewall do servidor e, em seguida, prima <span class="ci-ui" data-key="PluginStoreRetry">Tentar novamente</span>.
+
+## Páginas relacionadas {#related-pages}
+
+- [Plugins](./plugins): plugins instalados, aprovações, permissões, licenças e Origem do catálogo.
+- [ContextIndex Cloud](./contextindex-cloud): a conta, as licenças gratuitas e as transferências.

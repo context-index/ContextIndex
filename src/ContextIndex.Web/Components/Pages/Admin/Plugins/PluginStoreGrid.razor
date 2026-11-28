@@ -1,0 +1,203 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Extensions
+@* The store's browse grid (like the Hugging Face search of the model pages): a search box, the category chips (only categories that have
+   plugins, with their counts), the price chips (free / paid) and "Compatible with this computer", the count, and the cards nine at a time
+   with "Show more". Filtering is local (the listings are already loaded); nothing is contacted. Counted: plugin-store.search.used (once per
+   search), plugin-store.filter.<category|price|compatible>, plugin-store.card.opened, plugin-store.more. *@
+<div class="ci-store" data-testid="plugin-store-browse" data-ui-id="admin.plugins.store.browse">
+    <div class="ci-store-toolbar">
+        <div class="ci-store-search" role="search" aria-label="@L["PluginStoreSearchLabel"]">
+            <SearchField Label="@L["PluginStoreSearchLabel"]" Value="@query.Text" ValueChanged="SetTextAsync" Placeholder="@L["PluginStoreSearchPlaceholder"]" Large="false"
+                         ShortcutTarget="false" MaxLength="100" data-testid="plugin-store-search" data-ui-id="admin.plugins.store.search" />
+        </div>
+        <div class="ci-store-chips" role="group" aria-label="@L["PluginStorePriceFilter"]" data-ui-id="admin.plugins.store.price">
+            <FilterChip Label="@L["PluginCatalogFree"]" Pressed="@(query.Price == PluginStorePrices.Free)" OnClick="() => SetPrice(PluginStorePrices.Free)"
+                        data-testid="plugin-store-price-filter" data-price="free" data-ui-id="admin.plugins.store.price.free" />
+            <FilterChip Label="@L["PluginCatalogPaid"]" Pressed="@(query.Price == PluginStorePrices.Paid)" OnClick="() => SetPrice(PluginStorePrices.Paid)"
+                        data-testid="plugin-store-price-filter" data-price="paid" data-ui-id="admin.plugins.store.price.paid" />
+            <FilterChip Label="@L["PluginStoreCompatibleOnly"]" Pressed="@query.CompatibleOnly" OnClick="ToggleCompatible" Icon="@Icons.Chip"
+                        data-testid="plugin-store-compatible-filter" data-ui-id="admin.plugins.store.compatible" />
+            <FilterChip Label="@L["PluginStoreFavorites"]" Value="@FavoriteCount.ToString("N0")" Pressed="@query.FavoritesOnly" OnClick="ToggleFavorites" Icon="@Icons.Star"
+                        data-testid="plugin-store-favorites-filter" data-ui-id="admin.plugins.store.favorites" />
+        </div>
+    </div>
+    @if (!string.IsNullOrEmpty(FavoritesHint))
+    {
+        <p class="ci-xs ci-muted ci-m0" data-testid="plugin-store-favorites-hint" data-ui-id="admin.plugins.store.favorites.hint">@FavoritesHint</p>
+    }
+    @if (Categories.Count > 1)
+    {
+        <div class="ci-store-chips" role="group" aria-label="@L["PluginStoreCategories"]" data-testid="plugin-store-categories" data-ui-id="admin.plugins.store.categories">
+            <FilterChip Label="@L["PluginStoreAllCategories"]" Value="@Listings.Count.ToString("N0")" Pressed="@(query.Category is null)" OnClick="() => SetCategory(null)"
+                        data-testid="plugin-store-category" data-category="" data-ui-id="admin.plugins.store.category" data-ui-key="all" />
+            @foreach (var (category, count) in Categories)
+            {
+                <FilterChip Label="@L["PluginStoreCategory_" + category]" Value="@count.ToString("N0")" Pressed="@(query.Category == category)" OnClick="() => SetCategory(category)"
+                            data-testid="plugin-store-category" data-category="@category" data-ui-id="admin.plugins.store.category" data-ui-key="@category" />
+            }
+        </div>
+    }
+    <p class="ci-help ci-m0" role="status" data-testid="plugin-store-count">@L["PluginStoreShowing", Visible.Count, Filtered.Count, Listings.Count]</p>
+    @if (Filtered.Count == 0)
+    {
+        <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["PluginStoreNoMatch"]" Description="@L["PluginStoreNoMatchText"]" data-testid="plugin-store-no-match"
+                    data-ui-id="admin.plugins.store.no-match">
+            <Actions>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="ClearAsync" data-testid="plugin-store-clear"
+                        data-ui-id="admin.plugins.store.no-match.clear">@L["PluginStoreClearFilters"]</Button>
+            </Actions>
+        </EmptyState>
+    }
+    else
+    {
+        <ul class="ci-store-grid" role="list" aria-label="@L["PluginStoreGridLabel"]" data-testid="plugin-store-grid" data-ui-id="admin.plugins.store.grid">
+            @foreach (var listing in Visible)
+            {
+                <PluginStoreCard @key="listing.Id" Listing="listing" Logo="@Logos?.GetValueOrDefault(listing.Id)" OnOpen="OpenAsync"
+                                 Favorite="@(Favorites?.Contains(listing.Id) == true)" OnToggleFavorite="OnToggleFavorite" />
+            }
+        </ul>
+        @if (Visible.Count < Filtered.Count)
+        {
+            <div class="ci-store-more">
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.ChevronDown" OnClick="MoreAsync" data-testid="plugin-store-more" data-ui-id="admin.plugins.store.more">
+                    @L["PluginStoreShowMore", Math.Min(PluginStoreListings.PageSize, Filtered.Count - Visible.Count)]
+                </Button>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Every plugin of both sources (merged by id).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PluginStoreListing> Listings { get; set; } = [];
+    /// <summary>The verified logos (plugin id → data: address).</summary>
+    [Parameter] public IReadOnlyDictionary<string, string>? Logos { get; set; }
+    /// <summary>Opens a plugin's detail view.</summary>
+    [Parameter] public EventCallback<PluginStoreListing> OnOpen { get; set; }
+    /// <summary>Raised when the visible cards change (the browse view then loads their logos).</summary>
+    [Parameter] public EventCallback<IReadOnlyList<PluginStoreListing>> OnVisibleChanged { get; set; }
+    /// <summary>The caller's favourite plugin ids (★).</summary>
+    [Parameter] public IReadOnlySet<string>? Favorites { get; set; }
+    /// <summary>Marks or unmarks a plugin as a favourite.</summary>
+    [Parameter] public EventCallback<PluginStoreListing> OnToggleFavorite { get; set; }
+    /// <summary>Where the favourites are kept (this server, or synced with the linked ContextIndex Cloud account), null: no hint.</summary>
+    [Parameter] public string? FavoritesHint { get; set; }
+    /// <summary>The cards shown at first and added by "Show more".</summary>
+    [Parameter] public int PageSize { get; set; } = PluginStoreListings.PageSize;
+
+    private PluginStoreQuery query = new();
+    private int shown = PluginStoreListings.PageSize;
+    private bool searchCounted;
+    private IReadOnlyList<PluginStoreListing>? filtered;
+    private IReadOnlyList<PluginStoreListing>? lastListings;
+    private string visibleKey = "";
+
+    /// <summary>The current filters (tests and the page's deep links read them).</summary>
+    public PluginStoreQuery Query => query;
+
+    private IReadOnlyList<PluginStoreListing> Filtered => filtered ??= query.Apply(Listings, Favorites);
+    private int FavoriteCount => Favorites is null ? 0 : Listings.Count(l => Favorites.Contains(l.Id));
+    private IReadOnlySet<string>? lastFavorites;
+    private IReadOnlyList<PluginStoreListing> Visible => Filtered.Take(shown).ToList();
+
+    /// <summary>The categories that have plugins, in the chip order, with their counts.</summary>
+    private IReadOnlyList<(string Category, int Count)> Categories =>
+        PluginStoreCategories.All.Select(c => (Category: c, Count: Listings.Count(l => l.Category == c))).Where(x => x.Count > 0 || x.Category == query.Category).ToList();
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(lastFavorites, Favorites))
+        {
+            lastFavorites = Favorites;
+            filtered = null;
+        }
+        if (!ReferenceEquals(lastListings, Listings))
+        {
+            lastListings = Listings;
+            filtered = null;
+            shown = Math.Max(shown, PageSize);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Tell the browse view which cards are on screen (once per change), so it loads only their logos.
+        var visible = Visible;
+        var key = string.Join("|", visible.Select(l => l.Id));
+        if (key != visibleKey && OnVisibleChanged.HasDelegate)
+        {
+            visibleKey = key;
+            await OnVisibleChanged.InvokeAsync(visible);
+        }
+    }
+
+    private void Changed()
+    {
+        filtered = null;
+        shown = PageSize;
+    }
+
+    private Task SetTextAsync(string? text)
+    {
+        query = query with { Text = text };
+        if (string.IsNullOrWhiteSpace(text)) searchCounted = false;
+        else if (!searchCounted)
+        {
+            searchCounted = true;
+            CountFeature("plugin-store.search.used");
+        }
+        Changed();
+        return Task.CompletedTask;
+    }
+
+    private void SetCategory(string? category)
+    {
+        if (query.Category == category) return;
+        query = query with { Category = category };
+        if (category is not null) CountFeature("plugin-store.filter.category");
+        Changed();
+    }
+
+    private void SetPrice(string price)
+    {
+        var next = query.Price == price ? null : price;
+        query = query with { Price = next };
+        if (next is not null) CountFeature("plugin-store.filter.price." + next);
+        Changed();
+    }
+
+    private void ToggleCompatible()
+    {
+        query = query with { CompatibleOnly = !query.CompatibleOnly };
+        if (query.CompatibleOnly) CountFeature("plugin-store.filter.compatible");
+        Changed();
+    }
+
+    private void ToggleFavorites()
+    {
+        query = query with { FavoritesOnly = !query.FavoritesOnly };
+        if (query.FavoritesOnly) CountFeature("plugin-store.filter.favorites");
+        Changed();
+    }
+
+    private Task ClearAsync()
+    {
+        query = new PluginStoreQuery();
+        searchCounted = false;
+        Changed();
+        return Task.CompletedTask;
+    }
+
+    private void MoreAsync()
+    {
+        shown += PageSize;
+        CountFeature("plugin-store.more");
+    }
+
+    private async Task OpenAsync(PluginStoreListing listing)
+    {
+        CountFeature("plugin-store.card.opened");
+        await OnOpen.InvokeAsync(listing);
+    }
+}

@@ -94,3 +94,13 @@
 /* Where to find the first-run setup token (setup page). */
 .ci-setup-token-places { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: var(--ci-text-sm); color: var(--ci-text-2); }
 .ci-setup-token-places code { overflow-wrap: anywhere; }
+
+/* Consecutive callouts and alerts in normal (block) flow get the standard vertical gap: two notes stacked in a plain div (for example on
+   Administration → Updates, "The update check is off" above "This is a development build") never touch. The stacks, grids and section
+   bodies below already space their children with gap, so they keep exactly that. Logical property: the same in right-to-left pages. */
+.ci-callout + .ci-callout { margin-block-start: var(--ci-space-3); }
+.ci-callout-dense + .ci-callout-dense { margin-block-start: var(--ci-space-2); }
+:is(.ci-stack, .ci-stack-sm, .ci-stack-xs, .ci-stack-lg, .ci-cluster, .ci-grid, .ci-grid-2, .ci-grid-3, .ci-section-inset, .ci-page, .ci-field,
+    .ci-fieldset, .ci-form-grid, .ci-form-row, .ci-sticky-aside, .ci-section:not(.ci-section-flush) > .ci-section-body) > .ci-callout + .ci-callout {
+    margin-block-start: 0;
+}

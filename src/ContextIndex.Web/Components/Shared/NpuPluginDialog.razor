@@ -17,18 +17,16 @@
         </div>
     </ChildContent>
     <Footer>
-        <Button Variant="ButtonVariant.Ghost" OnClick="CancelAsync" data-testid="npu-plugin-cancel" data-ui-id="@(UiId + ".cancel")">@L["Cancel"]</Button>
-        @* A link (the browser navigates even while the circuit is busy); the click is counted on the way. *@
-        <a href="@StoreLink" class="ci-btn ci-btn-primary ci-btn-md" @onclick="CountOpened" data-testid="npu-plugin-open" data-ui-id="@(UiId + ".open")">
-            <Icon Path="@Icons.External" Size="16" StrokeWidth="2" />
-            <span>@L["NpuPluginOpen"]</span>
-        </a>
+        <Button Variant="ButtonVariant.Secondary" OnClick="CancelAsync" data-testid="npu-plugin-cancel" data-ui-id="@(UiId + ".cancel")">@L["Cancel"]</Button>
+        @* A link styled as the primary button (the browser navigates even while the circuit is busy); the click is counted on the way. *@
+        <Button Variant="ButtonVariant.Primary" Href="@StoreLink" Icon="@Icons.Plug" OnClick="CountOpened" data-testid="npu-plugin-open"
+                data-ui-id="@(UiId + ".open")">@L["NpuPluginOpen"]</Button>
     </Footer>
 </Dialog>
 
 @code {
     /// <summary>The plugin's entry in the in-app plugin catalog (Administration › Plugins, filtered to the plugin).</summary>
-    public static string StoreLink => "/admin/plugins?plugin=" + Uri.EscapeDataString(NpuExecutionProviders.PluginId) + "#plugin-catalog";
+    public static string StoreLink => "/admin/plugins/store?plugin=" + Uri.EscapeDataString(NpuExecutionProviders.PluginId) + "#plugin-catalog";
 
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }

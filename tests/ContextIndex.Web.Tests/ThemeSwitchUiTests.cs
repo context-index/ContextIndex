@@ -92,7 +92,7 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         // No prices, and nothing of the paid store.
         Assert.DoesNotMatch(@"\d+([.,]\d+)?\s*(USD|CHF|\$)", dialog.TextContent);
         var open = One(cut, "[data-testid=dark-mode-dialog-open]");
-        Assert.Equal("/admin/plugins?plugin=contextindex.dark-mode#plugin-catalog", open.GetAttribute("href"));
+        Assert.Equal("/admin/plugins/store?plugin=contextindex.dark-mode#plugin-catalog", open.GetAttribute("href"));
         Assert.Equal(DarkModePluginDialog.CatalogLink, open.GetAttribute("href"));
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.shown"));
         open.Click();

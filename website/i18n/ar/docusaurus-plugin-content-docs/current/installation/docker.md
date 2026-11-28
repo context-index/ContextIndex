@@ -242,6 +242,11 @@ docker compose logs contextindex                                          # the 
 `localhost` و`127.0.0.1` في الوضع المحلي، اضبط `AllowedHosts`. يعمل خادم الفريق في الوضع المركزي خلف وكيل عكسي: راجع
 [أوضاع النشر](../administration/deployment-modes).
 
+**دليل المكوّنات الإضافية:** عنوان دليل المكوّنات الإضافية ثابت داخل الحاوية. اضبطه بالمتغير `ContextIndex__Plugins__Catalog__Url`
+(عنوان https للملف `index.json`)، ولا يمكن تغييره من الواجهة ولا عبر HTTP API ولا CLI، ولا يستطيع المسؤول إلا تفعيل الدليل أو تعطيله.
+ودون هذا المتغير لا يمكن تفعيل الدليل داخل الحاوية. راجع
+[المكوّنات الإضافية: مصدر الدليل](../administration/plugins#catalog-source).
+
 ## الترقيات والنسخ الاحتياطية والتحديثات {#upgrades-backups-and-updates}
 
 - **الترقية:** اضبط `CONTEXTINDEX_VERSION` على الإصدار الجديد، ثم نفّذ `pull` و`up -d`. تُنسخ قاعدة بيانات SQLite احتياطيًا وتُرقّى عند بدء التشغيل؛

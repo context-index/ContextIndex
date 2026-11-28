@@ -242,6 +242,11 @@ The CLI in the container (`docker compose exec contextindex contextindex …`) s
 `localhost` and `127.0.0.1` in Local mode, set `AllowedHosts`. A team server runs in Central mode behind a reverse proxy: see
 [Deployment modes](../administration/deployment-modes).
 
+**Plugin catalog:** in the container the address of the plugin catalog is fixed. Set it with `ContextIndex__Plugins__Catalog__Url`
+(an https address of `index.json`); the UI, the HTTP API and the CLI cannot change it, an administrator can only switch the catalog on or
+off. Without the variable the catalog cannot be switched on in the container. See
+[Plugins: Catalog source](../administration/plugins#catalog-source).
+
 ## Upgrades, backups and updates {#upgrades-backups-and-updates}
 
 - **Upgrade:** set `CONTEXTINDEX_VERSION` to the new version, `pull`, `up -d`. SQLite is backed up and upgraded at the start;

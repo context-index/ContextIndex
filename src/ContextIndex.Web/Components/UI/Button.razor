@@ -1,5 +1,11 @@
-@* Button or link styled as a button. Icon-only buttons require AriaLabel. *@
-@if (!string.IsNullOrEmpty(Href) && !Disabled)
+@* Button or link styled as a button. Icon-only buttons require AriaLabel. A link with OnClick runs it and still navigates (a usage count on
+   the way: the browser follows the link even while the circuit is busy). *@
+@if (!string.IsNullOrEmpty(Href) && !Disabled && OnClick.HasDelegate)
+{
+    <a href="@Href" class="@CssClass" aria-label="@AriaLabel" title="@Title" target="@Target" rel="@(Target == "_blank" ? NoOpener : null)" download="@Download"
+       @onclick="HandleClick" @attributes="AdditionalAttributes">@Inner</a>
+}
+else if (!string.IsNullOrEmpty(Href) && !Disabled)
 {
     <a href="@Href" class="@CssClass" aria-label="@AriaLabel" title="@Title" target="@Target" rel="@(Target == "_blank" ? NoOpener : null)" download="@Download" @attributes="AdditionalAttributes">@Inner</a>
 }

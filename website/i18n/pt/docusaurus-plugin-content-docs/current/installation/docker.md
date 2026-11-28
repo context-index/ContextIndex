@@ -242,6 +242,11 @@ A CLI no contentor (`docker compose exec contextindex contextindex …`) tem ace
 `localhost` e `127.0.0.1` no modo Local, defina `AllowedHosts`. Um servidor de equipa é executado no modo Central atrás de um proxy inverso: consulte
 [Modos de implementação](../administration/deployment-modes).
 
+**Catálogo de plugins:** no contentor, o endereço do catálogo de plugins é fixo. Defina-o com `ContextIndex__Plugins__Catalog__Url`
+(um endereço https de `index.json`); a interface, a API HTTP e a CLI não o podem alterar, e um administrador só pode ativar ou desativar o
+catálogo. Sem a variável, o catálogo não pode ser ativado no contentor. Consulte
+[Plugins: Origem do catálogo](../administration/plugins#catalog-source).
+
 ## Atualizações de versão, cópias de segurança e atualizações {#upgrades-backups-and-updates}
 
 - **Atualização de versão:** defina `CONTEXTINDEX_VERSION` para a nova versão, `pull`, `up -d`. No arranque, é criada uma cópia de segurança do SQLite e este é atualizado;

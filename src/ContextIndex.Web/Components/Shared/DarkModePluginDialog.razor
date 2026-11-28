@@ -13,16 +13,13 @@
         </div>
     </ChildContent>
     <Footer>
-        <Button Variant="ButtonVariant.Ghost" OnClick="CancelAsync" data-testid="dark-mode-dialog-cancel"
+        <Button Variant="ButtonVariant.Secondary" OnClick="CancelAsync" data-testid="dark-mode-dialog-cancel"
                 data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.cancel">@L["Cancel"]</Button>
         @if (Administrator)
         {
-            @* A link (the browser navigates even while the circuit is busy); the click is counted on the way. *@
-            <a href="@CatalogLink" class="ci-btn ci-btn-primary ci-btn-md" @onclick="CountInstall" data-testid="dark-mode-dialog-open"
-               data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.open">
-                <Icon Path="@Icons.Plug" Size="16" StrokeWidth="2" />
-                <span>@L["DarkModeDialogOpen"]</span>
-            </a>
+            @* A link styled as the primary button (the browser navigates even while the circuit is busy); the click is counted on the way. *@
+            <Button Variant="ButtonVariant.Primary" Href="@CatalogLink" Icon="@Icons.Plug" OnClick="CountInstall" data-testid="dark-mode-dialog-open"
+                    data-ui-id="layout.top-bar.theme.switch.dark-mode-dialog.open">@L["DarkModeDialogOpen"]</Button>
         }
     </Footer>
 </Dialog>
@@ -32,7 +29,7 @@
     public const string PluginId = "contextindex.dark-mode";
 
     /// <summary>The plugin's entry in the in-app plugin catalog (Administration › Plugins, filtered to the plugin).</summary>
-    public static string CatalogLink => "/admin/plugins?plugin=" + Uri.EscapeDataString(PluginId) + "#plugin-catalog";
+    public static string CatalogLink => "/admin/plugins/store?plugin=" + Uri.EscapeDataString(PluginId) + "#plugin-catalog";
 
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }

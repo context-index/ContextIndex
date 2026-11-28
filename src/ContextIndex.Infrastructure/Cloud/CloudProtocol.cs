@@ -229,6 +229,15 @@ public sealed record CloudCatalogPlugin
     public List<CloudCatalogPrice>? Prices { get; init; }
     public string? StoreUrl { get; init; }
     public CloudCatalogPackage? Package { get; init; }
+
+    // Store browse additions (optional; an older cloud omits them and nothing changes). The images are the Stripe product images (at most 8:
+    // the first is the logo, then the screenshots) mirrored by the cloud on its own origin, each with its SHA-256 in the signed catalog.
+    /// <summary>The store category of the browse view (<c>PluginStoreCategories</c>); <see cref="Category"/> stays the licensing category.</summary>
+    public string? StoreCategory { get; init; }
+    public string? LongDescription { get; init; }
+    public string? License { get; init; }
+    public Extensions.PluginCatalogImages.CatalogImage? Logo { get; init; }
+    public List<Extensions.PluginCatalogImages.CatalogImage>? Screenshots { get; init; }
 }
 
 public sealed record CloudCatalogTrial(bool Available, int? Days);

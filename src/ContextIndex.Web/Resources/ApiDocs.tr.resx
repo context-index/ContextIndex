@@ -1509,4 +1509,37 @@ Daha büyük dosyalar atlanır ve bildirilir (asla sessizce değil); ikili dosya
   <data name="The_options_of_a_2ab1d34d" xml:space="preserve"><value>Bir seçimin veya çoklu seçimin seçenekleri (sayılar ve metinler için boş).</value></data>
   <data name="The_url_of_download_bcd6fb2d" xml:space="preserve"><value>POST /api/v1/ui-contributions/actions sonucundaki download alanının url değeri: 5 dakika boyunca ve yalnızca düğmeye basan kullanıcı için geçerlidir. Her zaman ek olarak gönderilir (CSV, JSON, PDF, metin veya Excel; asla sayfada gösterilmez) ve asla önbelleğe alınmaz. Her indirme eklenti, dosya adı, boyutu ve SHA-256 değeriyle denetim kaydına yazılır. Bağlantı bilinmiyorsa, süresi dolmuşsa veya başka bir kullanıcıya aitse 404.</value></data>
   <data name="One_time_download_token_8d59e7bd" xml:space="preserve"><value>Bir eklenti düğmesinin döndürdüğü bağlantıdaki tek kullanımlık indirme belirteci; düğmeye basan kullanıcıya bağlıdır ve 5 dakika geçerlidir.</value></data>
+  <data name="Allowed_ports_empty_the_b1aff01a" xml:space="preserve"><value>İzin verilen bağlantı noktaları; boş: her şemanın varsayılan bağlantı noktası (https için 443, http için 80). Bir uç nokta için: yöneticinin
+girebileceği bağlantı noktaları; boş: herhangi bir bağlantı noktası.</value></data>
+  <data name="An_exact_host_name_2c1015ab" xml:space="preserve"><value>Tam bir ana bilgisayar adı (`api.github.com`), alt alan adları için bir joker karakter (`*.atlassian.net`: `acme.atlassian.net`
+ve daha derin adlarla eşleşir, `atlassian.net` adının kendisiyle eşleşmez), bir IPv4 adresi veya köşeli parantez içinde bir IPv6 adresi. Küçük harfle. Bunu ya da
+string? PluginNetworkPermission.Endpoint değerini ayarlayın.</value></data>
+  <data name="An_example_address_of_af2591a7" xml:space="preserve"><value>İpucu olarak gösterilen, bir string? PluginNetworkPermission.Endpoint için örnek adres (`http://localhost:6333`).</value></data>
+  <data name="Hosts_the_plugin_connects_5039705d" xml:space="preserve"><value>Eklentinin bağlandığı ana bilgisayarlar (tam ana bilgisayar adları veya `*.domain`, şemalar ve bağlantı noktalarıyla).</value></data>
+  <data name="Instead_of_string_PluginNetworkPermissio_dfd91920" xml:space="preserve"><value>string? PluginNetworkPermission.Host yerine: yöneticinin yapılandırdığı bir uç noktanın kalıcı adı (`qdrant`; '.' veya '-' ile ayrılmış küçük harfler
+ve rakamlar). Yönetici adresini (`http://qdrant.internal:6333`) izni verirken girer ve daha sonra
+değiştirebilir; eklenti bunu Uri? IPluginPermissions.GetEndpoint(string name) ile okur ve ana uygulamanın HTTP istemcisi tam olarak bu şemaya, ana bilgisayara
+ve bağlantı noktasına ulaşır. İzin kimliği: `network:@&amp;lt;name&amp;gt;`.</value></data>
+  <data name="Mark_a_plugin_of_8592564c" xml:space="preserve"><value>Mağazadaki bir eklentiyi favorilerinizden biri olarak işaretle.</value></data>
+  <data name="Named_credentials_tokens_passwords_02e151fc" xml:space="preserve"><value>Eklentinin yöneticiden istediği adlandırılmış kimlik bilgileri (belirteçler, parolalar).</value></data>
+  <data name="One_credential_the_plugin_59d8b720" xml:space="preserve"><value>Eklentinin yöneticiden girmesini istediği tek bir kimlik bilgisi (ana uygulama tarafından şifreli olarak saklanır).</value></data>
+  <data name="One_network_permission_a_8bd32796" xml:space="preserve"><value>Tek bir ağ izni: eklentinin her zaman bağlandığı sabit bir string? PluginNetworkPermission.Host veya adresini yöneticinin izni verirken girdiği adlandırılmış bir string? PluginNetworkPermission.Endpoint
+(eklentinin önceden bilemeyeceği bir sunucu; örneğin kendi barındırdığınız bir Qdrant, Jira veya GitLab).</value></data>
+  <data name="One_of_IReadOnlyList_lt_635abb27" xml:space="preserve"><value>IReadOnlyList&amp;lt;string&amp;gt; PluginSensitiveCapabilities.All değerlerinden biri veya özel bir ad: `x-&amp;lt;vendor&amp;gt;.&amp;lt;name&amp;gt;`.</value></data>
+  <data name="One_other_sensitive_capability_d4f114be" xml:space="preserve"><value>Başka bir hassas yetenek.</value></data>
+  <data name="Other_sensitive_capabilities_PluginSensi_7b88b5ae" xml:space="preserve"><value>Diğer hassas yetenekler (PluginSensitiveCapabilities veya özel bir `x-` adı).</value></data>
+  <data name="Remove_a_plugin_from_c15638b1" xml:space="preserve"><value>Bir eklentiyi mağazadaki favorilerinizden kaldır.</value></data>
+  <data name="Stable_name_lower_case_ef21c200" xml:space="preserve"><value>Kalıcı ad: '.' veya '-' ile ayrılmış küçük harfler ve rakamlar, en fazla 64 karakter (`github-token`).</value></data>
+  <data name="The_label_of_an_946c3147" xml:space="preserve"><value>Yöneticiye gösterilen, bir string? PluginNetworkPermission.Endpoint etiketi (`Qdrant server`).</value></data>
+  <data name="The_label_shown_to_d78611cc" xml:space="preserve"><value>Yöneticiye gösterilen etiket (`GitHub personal access token`).</value></data>
+  <data name="The_permissions_a_plugin_e2d0e3a9" xml:space="preserve"><value>Bir eklenti manifestinin bildirdiği izinler (`permissions`, eklenti API 1.6). Yönetici her birini onaylar veya reddeder; ana uygulama
+kararları ucuz ve dürüst olduğu yerde uygular: HttpClient IPluginHost.CreateHttpClient() yalnızca
+onaylı ana bilgisayarlara ulaşır, IPluginCredentials? IPluginHost.Credentials yalnızca onaylı kimlik bilgilerini verir ve her kullanım denetim kaydına alınır. Eklentiler yine de
+ContextIndex'in izinleriyle aynı süreç içinde çalışır: kendi soketlerini açan veya dosyaları doğrudan okuyan bir eklenti durdurulmaz. Bu
+bildirimler bir onay ve politika katmanıdır, bir korumalı alan (sandbox) değildir.</value></data>
+  <data name="The_plugin_works_without_629f5c12" xml:space="preserve"><value>Eklenti bu izin olmadan da (sınırlı olarak) çalışır: reddedilmesi eklentiyi çalışır durumda bırakır.</value></data>
+  <data name="True_when_nothing_is_bc2eff07" xml:space="preserve"><value>Hiçbir şey bildirilmediğinde true.</value></data>
+  <data name="Why_the_plugin_needs_82d632d0" xml:space="preserve"><value>Eklentinin buna neden ihtiyaç duyduğu (yöneticiye gösterilir).</value></data>
+  <data name="Your_favourite_plugins_of_f69aa471" xml:space="preserve"><value>Eklenti mağazasındaki favori eklentileriniz ve bunların bağlı ContextIndex Cloud hesabıyla eşitlenip eşitlenmediği.</value></data>
+  <data name="https_the_default_and_5c331982" xml:space="preserve"><value>`https` (varsayılan) ve/veya `http`. Bir uç nokta için: yöneticinin girebileceği şemalar.</value></data>
 </root>

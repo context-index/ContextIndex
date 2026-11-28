@@ -51,7 +51,7 @@ public sealed class PluginOfferTests
         await RefreshAsync(setup);
         var offer = await OfferAsync(setup);
         Assert.NotNull(offer);
-        Assert.Equal(("Qdrant vector search for ContextIndex", "/admin/plugins?plugin=contextindex.qdrant-vector-search#plugin-cloud"), (offer.Name, offer.StoreLink));
+        Assert.Equal(("Qdrant vector search for ContextIndex", "/admin/plugins/store?plugin=contextindex.qdrant-vector-search#plugin-cloud"), (offer.Name, offer.StoreLink));
         Assert.Null(await OfferAsync(setup, AccessScope.LocalReader("reader")));
 
         // Staging (test deployment): never.

@@ -1,0 +1,418 @@
+using System.Globalization;
+using System.Security.Claims;
+using Bunit;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Security;
+using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Extensions;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Web.Components.Pages.Admin.Plugins;
+using ContextIndex.Web.Security;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Web.Tests;
+
+/// <summary>
+/// The plugin store (Administration → Plugin store): one listing per plugin id over the signed catalog and the ContextIndex Cloud store; the
+/// grid with search, categories, price, compatibility and favourite filters and paging nine at a time; the cards with their badges and the
+/// favourite star; the detail drawer with the gallery (theme-matched), requirements, permissions and the actions of both sources; right to
+/// left in Arabic.
+/// </summary>
+public sealed class PluginStoreUiTests : IAsyncDisposable
+{
+    private readonly BunitContext context = TestHost.Create();
+    private readonly FeatureUsageCounters usage = new();
+    private readonly CultureInfo previousUi = CultureInfo.CurrentUICulture;
+    private readonly CultureInfo previous = CultureInfo.CurrentCulture;
+
+    private sealed class Anonymous : AuthenticationStateProvider
+    {
+        public override Task<AuthenticationState> GetAuthenticationStateAsync() => Task.FromResult(new AuthenticationState(new ClaimsPrincipal()));
+    }
+
+    private sealed class Resolver : IAccessScopeResolver
+    {
+        public Task<AccessScope> ResolveAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) => Task.FromResult(AccessScope.LocalAdministrator("ui"));
+    }
+
+    public PluginStoreUiTests()
+    {
+        UseCulture("en");
+        context.Services.AddScoped(_ => new UiSession(new Anonymous(), new Resolver()));
+        context.Services.AddSingleton(new InteractiveOperationLimiter(new RateLimiting.Settings(10, TimeSpan.FromMinutes(1), 60, 10, 10, 4)));
+        context.Services.AddSingleton(new ContextIndexOptions());
+        context.Services.AddSingleton(usage);
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        CultureInfo.CurrentUICulture = previousUi;
+        CultureInfo.CurrentCulture = previous;
+        await context.DisposeAsync();
+    }
+
+    private static void UseCulture(string code)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(code);
+    }
+
+    private static readonly string Hash = new('a', 64);
+
+    private static PluginCatalogItem Catalog(string id, string name, string version = "1.0.0", IReadOnlyList<string>? capabilities = null, PluginPricing? pricing = null,
+        bool compatible = true, string? installed = null, string? category = null, string? description = null, PluginPermissionDeclarations? permissions = null,
+        IReadOnlyList<PluginCatalogImage>? screenshots = null, bool firstParty = false)
+    {
+        var entry = new PluginCatalogEntry(id, name, version, description ?? $"{name} does useful things.", "Acme Ltd", "https://plugins.example.org/" + id,
+            "https://plugins.example.org/" + id + ".cipkg", Hash, capabilities ?? [], "1.6", "2.0.0", false)
+        {
+            Pricing = pricing,
+            Category = PluginStoreCategories.Resolve(category, capabilities),
+            Requirements = compatible ? new PluginRequirements(["windows", "linux"], ["x64"], null, null, null) : new PluginRequirements(["macos"], null, null, null, null),
+            Permissions = permissions,
+            Screenshots = screenshots ?? [],
+            License = "MIT",
+        };
+        var platform = compatible ? new PluginPlatformVerdict(true, [], true) : new PluginPlatformVerdict(false, ["Runs on macOS only; this is Windows."], true);
+        return new PluginCatalogItem(entry, platform, compatible, compatible ? null : "Runs on macOS only; this is Windows.", installed, null) { FirstParty = firstParty };
+    }
+
+    private static CloudStoreItem Cloud(string id, string name, bool forSale = true, int? trialDays = 14, bool personal = false) =>
+        new(id, name, "2.0.0", $"{name} from the cloud.", "ContextIndex", null, "https://store.example.org/" + id, "feature", "all", "device", false, personal, personal ? 365 : null,
+            trialDays is not null, trialDays, forSale,
+            [new CloudStorePrice("Business", "Business", "month", "device", 1, 10, new Dictionary<string, long> { ["chf"] = 900, ["usd"] = 1000 }, null, null)],
+            1000, null, null, null, null, false, null) { Downloadable = false, Purchasable = forSale };
+
+    private IReadOnlyList<PluginStoreListing> Many(int count) =>
+        PluginStoreListings.Merge(Enumerable.Range(1, count).Select(i => Catalog($"acme.plugin-{i:00}", $"Plugin {i:00}",
+            capabilities: i % 2 == 0 ? ["vector-search"] : ["content-analyzer"], pricing: new PluginPricing(i % 3 == 0 ? "paid" : "free", false), compatible: i % 4 != 0)), null);
+
+    private IRenderedComponent<PluginStoreGrid> Grid(IReadOnlyList<PluginStoreListing> listings, IReadOnlySet<string>? favorites = null,
+        Action<PluginStoreListing>? toggled = null, Action<PluginStoreListing>? opened = null) =>
+        context.Render<PluginStoreGrid>(p =>
+        {
+            p.Add(c => c.Listings, listings).Add(c => c.Favorites, favorites ?? new HashSet<string>());
+            p.Add(c => c.OnToggleFavorite, (PluginStoreListing l) => toggled?.Invoke(l));
+            p.Add(c => c.OnOpen, (PluginStoreListing l) => opened?.Invoke(l));
+        });
+
+    private static IReadOnlyList<string> Cards(IRenderedComponent<PluginStoreGrid> cut) =>
+        Dom.All(cut, "[data-testid=plugin-store-card]").Select(c => c.GetAttribute("data-plugin")!).ToList();
+
+    // ------------------------------------------------------------------------------------------------ listings
+
+    [Fact]
+    public void Both_sources_are_merged_into_one_listing_per_plugin_id()
+    {
+        var listings = PluginStoreListings.Merge(
+            [Catalog("contextindex.npu-acceleration", "NPU acceleration", "2.0.0", ["npu-acceleration"], firstParty: true), Catalog("acme.lines", "Lines pack")],
+            [Cloud("contextindex.npu-acceleration", "NPU acceleration"), Cloud("contextindex.parallel-indexing", "Parallel indexing")]);
+        Assert.Equal(["acme.lines", "contextindex.npu-acceleration", "contextindex.parallel-indexing"], listings.Select(l => l.Id).Order(StringComparer.Ordinal));
+        var npu = listings.Single(l => l.Id == "contextindex.npu-acceleration");
+        Assert.NotNull(npu.Catalog);
+        Assert.NotNull(npu.Cloud);
+        Assert.True(npu.FirstParty);
+        Assert.Equal(PluginStoreCategories.Acceleration, npu.Category);
+        Assert.Equal(PluginStorePrices.Paid, npu.Price);
+        Assert.Equal(14, npu.TrialDays);
+        Assert.False(listings.Single(l => l.Id == "acme.lines").FirstParty);
+    }
+
+    [Fact]
+    public void A_first_party_catalog_with_several_versions_shows_the_installable_one_and_an_update()
+    {
+        var older = Catalog("contextindex.gpu-top-bar", "GPU usage", "1.9.0", installed: "1.8.0") with { Installable = false };
+        var current = Catalog("contextindex.gpu-top-bar", "GPU usage", "2.0.0", installed: "1.8.0");
+        var listing = Assert.Single(PluginStoreListings.Merge([older, current], null));
+        Assert.Equal("2.0.0", listing.Version);
+        Assert.True(listing.Installed);
+        Assert.True(listing.UpdateAvailable);
+    }
+
+    [Theory]
+    [InlineData("connectors", "content-analyzer", "connectors")]
+    [InlineData(null, "npu-acceleration", "acceleration")]
+    [InlineData(null, "vector-search", "search")]
+    [InlineData(null, "branding", "appearance")]
+    [InlineData(null, "indexing-analytics", "analytics")]
+    [InlineData(null, "source-connector", "connectors")]
+    [InlineData(null, "indexing-engine", "indexing")]
+    [InlineData(null, "content-analyzer", "languages")]
+    [InlineData(null, "unknown-capability", "other")]
+    [InlineData("feature", "content-analyzer", "languages")]
+    [InlineData("SEARCH", "content-analyzer", "search")]
+    public void The_category_comes_from_the_catalog_or_falls_back_to_the_capabilities(string? declared, string capability, string expected) =>
+        Assert.Equal(expected, PluginStoreCategories.Resolve(declared, [capability]));
+
+    [Fact]
+    public void The_price_model_distinguishes_free_free_that_may_become_paid_and_paid()
+    {
+        Assert.Equal(PluginStorePrices.Free, new PluginStoreListing("a", Catalog("a", "A", pricing: new PluginPricing("free", false)), null).Price);
+        Assert.Equal(PluginStorePrices.FreeMayBecomePaid, new PluginStoreListing("a", Catalog("a", "A", pricing: new PluginPricing("free", true)), null).Price);
+        Assert.Equal(PluginStorePrices.Paid, new PluginStoreListing("a", Catalog("a", "A", pricing: new PluginPricing("paid", false)), null).Price);
+        Assert.Equal(PluginStorePrices.Unknown, new PluginStoreListing("a", Catalog("a", "A"), null).Price);
+        Assert.Equal(PluginStorePrices.Free, new PluginStoreListing("b", null, Cloud("b", "B", forSale: false, trialDays: null, personal: true)).Price);
+    }
+
+    // ------------------------------------------------------------------------------------------------ grid
+
+    [Fact]
+    public void The_grid_shows_nine_cards_and_show_more_adds_nine_more()
+    {
+        var cut = Grid(Many(20));
+        Assert.Equal(9, Cards(cut).Count);
+        Assert.Contains("9 of 20 plugins shown", Dom.One(cut, "[data-testid=plugin-store-count]").TextContent, StringComparison.Ordinal);
+        Dom.One(cut, "[data-testid=plugin-store-more]").Click();
+        Assert.Equal(18, Cards(cut).Count);
+        Dom.One(cut, "[data-testid=plugin-store-more]").Click();
+        Assert.Equal(20, Cards(cut).Count);
+        Assert.Empty(Dom.All(cut, "[data-testid=plugin-store-more]"));
+        Assert.Equal(2, usage.Snapshot().GetValueOrDefault("feature:plugin-store.more"));
+    }
+
+    [Fact]
+    public void The_search_filters_by_name_id_description_and_capability_and_is_counted_once()
+    {
+        var cut = Grid(Many(20));
+        Dom.One(cut, "[data-testid=plugin-store-search]").Input("Plugin 1");
+        Assert.Equal(["acme.plugin-10", "acme.plugin-11", "acme.plugin-12", "acme.plugin-13", "acme.plugin-14", "acme.plugin-15", "acme.plugin-16", "acme.plugin-17",
+                      "acme.plugin-18"], Cards(cut));
+        Dom.One(cut, "[data-testid=plugin-store-search]").Input("plugin-07");
+        Assert.Equal(["acme.plugin-07"], Cards(cut));
+        Dom.One(cut, "[data-testid=plugin-store-search]").Input("vector-search");
+        Assert.All(Cards(cut), id => Assert.Equal(0, int.Parse(id[^2..], CultureInfo.InvariantCulture) % 2));
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.search.used"));
+        Dom.One(cut, "[data-testid=plugin-store-search]").Input("nothing like this");
+        Assert.NotNull(Dom.One(cut, "[data-testid=plugin-store-no-match]"));
+        Dom.One(cut, "[data-testid=plugin-store-clear]").Click();
+        Assert.Equal(9, Cards(cut).Count);
+    }
+
+    [Fact]
+    public void Category_price_and_compatibility_chips_filter_the_cards()
+    {
+        var cut = Grid(Many(12));
+        var categories = Dom.All(cut, "[data-testid=plugin-store-category]").Select(c => c.GetAttribute("data-category")).ToList();
+        Assert.Equal(["", "search", "languages"], categories);
+        Dom.All(cut, "[data-testid=plugin-store-category][data-category=search]").Single().Click();
+        Assert.All(Cards(cut), id => Assert.Equal(0, int.Parse(id[^2..], CultureInfo.InvariantCulture) % 2));
+        Assert.Equal("true", Dom.One(cut, "[data-testid=plugin-store-category][data-category=search]").GetAttribute("aria-pressed"));
+        Dom.One(cut, "[data-testid=plugin-store-category][data-category='']").Click();
+
+        Dom.One(cut, "[data-testid=plugin-store-price-filter][data-price=paid]").Click();
+        Assert.Equal(["acme.plugin-03", "acme.plugin-06", "acme.plugin-09", "acme.plugin-12"], Cards(cut));
+        Dom.One(cut, "[data-testid=plugin-store-price-filter][data-price=free]").Click();
+        Assert.DoesNotContain("acme.plugin-03", Cards(cut));
+        Assert.Equal("false", Dom.One(cut, "[data-testid=plugin-store-price-filter][data-price=paid]").GetAttribute("aria-pressed"));
+
+        Dom.One(cut, "[data-testid=plugin-store-compatible-filter]").Click();
+        Assert.All(Cards(cut), id => Assert.NotEqual(0, int.Parse(id[^2..], CultureInfo.InvariantCulture) % 4));
+        Assert.All(Dom.All(cut, "[data-testid=plugin-store-card]"), c => Assert.Equal("true", c.GetAttribute("data-compatible")));
+
+        var counts = usage.Snapshot();
+        Assert.Equal(1, counts.GetValueOrDefault("feature:plugin-store.filter.category"));
+        Assert.Equal(1, counts.GetValueOrDefault("feature:plugin-store.filter.price.paid"));
+        Assert.Equal(1, counts.GetValueOrDefault("feature:plugin-store.filter.price.free"));
+        Assert.Equal(1, counts.GetValueOrDefault("feature:plugin-store.filter.compatible"));
+    }
+
+    [Fact]
+    public void The_cards_show_the_badges_and_the_favourite_star()
+    {
+        PluginStoreListing? toggled = null, opened = null;
+        var listings = PluginStoreListings.Merge(
+            [Catalog("acme.lines", "Lines pack", "1.2.0", ["content-analyzer"], new PluginPricing("free", true), installed: "1.0.0", firstParty: true),
+             Catalog("acme.mac", "Mac only", compatible: false)],
+            [Cloud("contextindex.npu-acceleration", "NPU acceleration")]);
+        var cut = Grid(listings, new HashSet<string> { "acme.lines" }, l => toggled = l, l => opened = l);
+        var lines = Dom.One(cut, "[data-testid=plugin-store-card][data-plugin='acme.lines']");
+        Assert.Contains("Lines pack", lines.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Acme Ltd", lines.QuerySelector("[data-testid=plugin-store-card-publisher]")!.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(lines.QuerySelector("[data-testid=plugin-store-first-party]"));
+        Assert.Equal("Free, may become paid", lines.QuerySelector("[data-testid=plugin-store-price]")!.TextContent.Trim());
+        Assert.Equal("Languages", lines.QuerySelector("[data-testid=plugin-store-category-badge]")!.TextContent.Trim());
+        Assert.Contains("Update available (installed: 1.0.0)", lines.TextContent, StringComparison.Ordinal);
+        Assert.Equal("true", lines.QuerySelector("[data-testid=plugin-catalog-platform]")!.GetAttribute("data-compatible"));
+        Assert.Equal("true", lines.QuerySelector("[data-testid=plugin-store-favorite]")!.GetAttribute("aria-pressed"));
+        Assert.Equal("false", Dom.One(cut, "[data-plugin='acme.mac'] [data-testid=plugin-catalog-platform]").GetAttribute("data-compatible"));
+        Assert.Equal("Paid · 14 days trial", Dom.One(cut, "[data-plugin='contextindex.npu-acceleration'] [data-testid=plugin-store-price]").TextContent.Trim());
+        Assert.Equal("false", Dom.One(cut, "[data-plugin='contextindex.npu-acceleration'] [data-testid=plugin-store-favorite]").GetAttribute("aria-pressed"));
+        Assert.Equal("Add NPU acceleration to your favourites",
+            Dom.One(cut, "[data-plugin='contextindex.npu-acceleration'] [data-testid=plugin-store-favorite]").GetAttribute("aria-label"));
+
+        Dom.One(cut, "[data-plugin='contextindex.npu-acceleration'] [data-testid=plugin-store-favorite]").Click();
+        Assert.Equal("contextindex.npu-acceleration", toggled?.Id);
+        Dom.One(cut, "[data-plugin='acme.mac'] [data-testid=plugin-store-card-open]").Click();
+        Assert.Equal("acme.mac", opened?.Id);
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.card.opened"));
+
+        Dom.One(cut, "[data-testid=plugin-store-favorites-filter]").Click();
+        Assert.Equal(["acme.lines"], Cards(cut));
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.filter.favorites"));
+    }
+
+    // ------------------------------------------------------------------------------------------------ detail
+
+    private IRenderedComponent<PluginStoreDetail> Detail(PluginStoreListing listing, string theme = "light", IReadOnlyDictionary<int, string>? shots = null,
+        Action<PluginCatalogItem>? install = null, Action<PluginCompatibilityInfo>? incompatible = null, Action<PluginStoreCloudRequest>? cloud = null) =>
+        context.Render<PluginStoreDetail>(p =>
+        {
+            p.Add(c => c.Open, true).Add(c => c.Listing, listing).Add(c => c.Theme, theme).Add(c => c.Screenshots, shots).Add(c => c.CatalogEnabled, true);
+            p.Add(c => c.OnInstall, (PluginCatalogItem i) => install?.Invoke(i));
+            p.Add(c => c.OnIncompatible, (PluginCompatibilityInfo v) => incompatible?.Invoke(v));
+            p.Add(c => c.OnCloud, (PluginStoreCloudRequest r) => cloud?.Invoke(r));
+        });
+
+    private static PluginCatalogImage Shot(int n, string? theme) => new($"https://plugins.example.org/s{n}.png", new string((char)('a' + n), 64), $"Screen {n}",
+        new Dictionary<string, string> { ["ar"] = $"الشاشة {n}" }, 1600, 1000, theme);
+
+    [Fact]
+    public void The_detail_view_shows_description_requirements_permissions_and_installs_from_the_catalog()
+    {
+        PluginCatalogItem? installed = null;
+        var permissions = new PluginPermissionDeclarations
+        {
+            Network = [new PluginNetworkPermission { Host = "api.example.org", Purpose = "Downloads definitions." }],
+            Credentials = [new PluginCredentialPermission { Name = "example-token", DisplayName = "Example token", Optional = true }],
+        };
+        var item = Catalog("acme.lines", "Lines pack", capabilities: ["content-analyzer"], pricing: new PluginPricing("free", true), permissions: permissions,
+            description: "First paragraph.\n\nSecond paragraph.");
+        var cut = Detail(new PluginStoreListing("acme.lines", item, null), install: i => installed = i);
+        Assert.Equal(2, Dom.All(cut, "[data-testid=plugin-store-detail-description] p").Count);
+        Assert.Contains("Fits this computer", Dom.One(cut, "[data-testid=plugin-store-detail-requirements]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Operating system: Windows, Linux", Dom.One(cut, "[data-testid=plugin-store-detail-requirement-list]").TextContent, StringComparison.Ordinal);
+        var granted = Dom.All(cut, "[data-testid=plugin-store-detail-permission-list] li");
+        Assert.Equal(2, granted.Count);
+        Assert.Contains("api.example.org", granted[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("MIT", Dom.One(cut, "[data-testid=plugin-store-detail-licence]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("free-plugin terms", Dom.One(cut, "[data-testid=plugin-store-detail-pricing]").TextContent, StringComparison.Ordinal);
+        Dom.One(cut, "[data-testid=plugin-catalog-install]").Click();
+        Assert.Equal("acme.lines", installed?.Entry.Id);
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.action.install"));
+    }
+
+    [Fact]
+    public void An_incompatible_plugin_shows_the_reason_and_its_install_opens_the_incompatible_dialog()
+    {
+        PluginCompatibilityInfo? shown = null;
+        var verdict = PluginCompatibility.FirstParty("2.1.0", hostVersion: "2.0.0");
+        var item = Catalog("contextindex.lines", "Lines", "2.1.0") with { Installable = false, Compatibility = verdict, NotInstallable = verdict.Message };
+        var cut = Detail(new PluginStoreListing(item.Entry.Id, item, null), incompatible: v => shown = v);
+        Assert.Contains("your ContextIndex version is 2.0.0", Dom.One(cut, "[data-testid=plugin-store-detail-incompatible]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(Dom.All(cut, "[data-testid=plugin-catalog-install]"));
+        Dom.One(cut, "[data-testid=plugin-catalog-install-incompatible]").Click();
+        Assert.Equal("host-version-mismatch", shown?.Code);
+    }
+
+    [Fact]
+    public void The_cloud_actions_go_to_the_cloud_section()
+    {
+        var requests = new List<PluginStoreCloudRequest>();
+        var cut = Detail(new PluginStoreListing("contextindex.npu-acceleration", null, Cloud("contextindex.npu-acceleration", "NPU acceleration", personal: true)),
+            cloud: requests.Add);
+        Dom.One(cut, "[data-testid=plugin-store-detail-buy]").Click();
+        Dom.One(cut, "[data-testid=plugin-store-detail-trial-start]").Click();
+        Dom.One(cut, "[data-testid=plugin-store-detail-free]").Click();
+        Assert.Equal([PluginStoreCloudActions.Buy, PluginStoreCloudActions.Trial, PluginStoreCloudActions.FreeLicense], requests.Select(r => r.Action));
+        Assert.Contains("A trial of 14 days can be started on this server.", Dom.One(cut, "[data-testid=plugin-store-detail-trial]").TextContent, StringComparison.Ordinal);
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.action.buy"));
+    }
+
+    [Fact]
+    public void The_gallery_shows_the_screenshots_of_the_current_theme_and_moves_between_them()
+    {
+        var item = Catalog("acme.lines", "Lines pack", screenshots: [Shot(1, "light"), Shot(2, "dark"), Shot(3, null), Shot(4, "light")]);
+        var listing = new PluginStoreListing("acme.lines", item, null);
+        var shots = new Dictionary<int, string> { [0] = "data:image/png;base64,AAAA", [2] = "data:image/png;base64,CCCC" };
+        var cut = Detail(listing, "light", shots);
+        var thumbs = Dom.All(cut, "[data-testid=plugin-store-gallery-thumb]");
+        Assert.Equal(["0", "2", "3"], thumbs.Select(t => t.GetAttribute("data-ui-key")));
+        Assert.Equal("Screen 1", Dom.One(cut, "[data-testid=plugin-store-gallery-image]").GetAttribute("alt"));
+        Assert.Equal("true", thumbs[0].GetAttribute("aria-pressed"));
+        Dom.One(cut, "[data-testid=plugin-store-gallery-next]").Click();
+        Assert.Equal("Screen 3", Dom.One(cut, "[data-testid=plugin-store-gallery-image]").GetAttribute("alt"));
+        Dom.All(cut, "[data-testid=plugin-store-gallery-thumb]")[2].Click();
+        // Not loaded (yet): a placeholder with the alternative text.
+        Assert.Equal("Screen 4", Dom.One(cut, "[data-testid=plugin-store-gallery-placeholder]").GetAttribute("aria-label"));
+        Assert.NotNull(Dom.One(cut, "[data-testid=plugin-store-gallery-next][disabled]"));
+        Assert.Equal(2, usage.Snapshot().GetValueOrDefault("feature:plugin-store.screenshot.opened"));
+
+        var dark = Detail(listing, "dark", shots);
+        Assert.Equal(["1", "2"], Dom.All(dark, "[data-testid=plugin-store-gallery-thumb]").Select(t => t.GetAttribute("data-ui-key")));
+    }
+
+    [Fact]
+    public void Right_to_left_in_arabic_with_mirrored_gallery_arrows_and_arabic_alternative_texts()
+    {
+        UseCulture("ar");
+        var item = Catalog("acme.lines", "Lines pack", screenshots: [Shot(1, null), Shot(2, null)], pricing: new PluginPricing("free", false));
+        var listing = new PluginStoreListing("acme.lines", item, null);
+        var detail = Detail(listing, shots: new Dictionary<int, string> { [0] = "data:image/png;base64,AAAA" });
+        Assert.Equal("الشاشة 1", Dom.One(detail, "[data-testid=plugin-store-gallery-image]").GetAttribute("alt"));
+        // The chevrons are directional icons: mirrored on right-to-left pages (css/rtl.css), never twice.
+        Assert.NotNull(Dom.One(detail, "[data-testid=plugin-store-gallery-next] svg.ci-icon-flip"));
+        Assert.Empty(Dom.All(detail, "[data-testid=plugin-store-gallery-next].ci-flip-rtl"));
+        // Versions stay left to right (monospace is ltr in right-to-left pages, css/rtl.css).
+        Assert.Contains("ci-mono", Dom.One(detail, "[data-testid=plugin-store-detail-version]").GetAttribute("class"), StringComparison.Ordinal);
+
+        var grid = Grid([listing]);
+        var search = Dom.One(grid, "[data-testid=plugin-store-search]");
+        Assert.DoesNotContain("Search plugins", grid.Markup, StringComparison.Ordinal);
+        Assert.False(string.IsNullOrWhiteSpace(search.GetAttribute("placeholder")));
+        Assert.Equal("ltr", Dom.One(grid, "[data-testid=plugin-store-card] .ci-store-card-title [dir=ltr]").GetAttribute("dir"));
+        Assert.Matches(@"\p{IsArabic}", Dom.One(grid, "[data-testid=plugin-store-price]").TextContent);
+    }
+
+    // ------------------------------------------------------------------------------------------------ images, favourites, lock
+
+    [Fact]
+    public void Catalog_images_need_https_and_a_sha256_and_come_only_from_the_catalog_or_package_host()
+    {
+        Assert.Null(PluginCatalogImages.Parse(new PluginCatalogImages.CatalogImage("http://plugins.example.org/a.png", Hash)));
+        Assert.Null(PluginCatalogImages.Parse(new PluginCatalogImages.CatalogImage("https://plugins.example.org/a.png", null)));
+        var image = PluginCatalogImages.Parse(new PluginCatalogImages.CatalogImage("https://plugins.example.org/a.png", Hash.ToUpperInvariant(), "Alt", Theme: "sepia"))!;
+        Assert.Equal(Hash, image.Sha256);
+        Assert.Null(image.Theme);
+        var hosts = PluginCatalogImages.AllowedHosts("https://catalog.example.org/index.json", "https://plugins.example.org/a.cipkg");
+        Assert.True(PluginCatalogImages.Allowed(image, hosts));
+        Assert.False(PluginCatalogImages.Allowed(image with { Url = "https://tracker.example.net/a.png" }, hosts));
+        var eight = Enumerable.Range(0, 10).Select(i => new PluginCatalogImages.CatalogImage($"https://plugins.example.org/{i}.png", Hash)).ToList();
+        Assert.Equal(7, PluginCatalogImages.ParseScreenshots(eight, hasLogo: true).Count);
+        Assert.Equal(7, PluginCatalogImages.ParseScreenshots(eight, hasLogo: false).Count);
+        Assert.Equal("image/png", PluginCatalogImages.TypeOf([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0]));
+        Assert.Equal("image/jpeg", PluginCatalogImages.TypeOf([0xFF, 0xD8, 0xFF, 0xE0]));
+        Assert.Null(PluginCatalogImages.TypeOf("<svg xmlns='http://www.w3.org/2000/svg'/>"u8));
+    }
+
+    [Fact]
+    public void Favourites_merge_as_a_union_where_the_newer_change_wins()
+    {
+        var t0 = new DateTimeOffset(2026, 11, 28, 10, 0, 0, TimeSpan.Zero);
+        var merged = PluginStoreFavoritesService.Merge(
+            [new("a", true, t0), new("b", true, t0), new("c", false, t0.AddHours(2))],
+            [new("b", false, t0.AddHours(1)), new("c", true, t0.AddHours(1)), new("d", true, t0)]);
+        Assert.Equal(["a", "d"], merged.Where(m => m.Favorite).Select(m => m.PluginId));
+        Assert.Equal(4, merged.Count);
+    }
+
+    [Fact]
+    public void In_a_container_the_catalog_address_is_fixed_and_outside_it_stays_adjustable()
+    {
+        var container = new PluginCatalogLock("https://catalog.example.org/index.json", container: true);
+        Assert.True(container.Locked);
+        Assert.Equal("container", container.Reason);
+        Assert.Equal("https://catalog.example.org/index.json", container.Url);
+        var unconfigured = new PluginCatalogLock(null, container: true);
+        Assert.True(unconfigured.Locked);
+        Assert.Equal(PluginCatalogLock.OfficialUrl, unconfigured.Url);
+        var configured = new PluginCatalogLock("https://catalog.example.org/index.json", container: false);
+        Assert.Equal("configuration", configured.Reason);
+        var developer = new PluginCatalogLock(null, container: false);
+        Assert.False(developer.Locked);
+        Assert.Null(new PluginCatalogLock("http://insecure.example.org/index.json", container: false).ConfiguredUrl);
+    }
+}
