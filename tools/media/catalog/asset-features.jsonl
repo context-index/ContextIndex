@@ -1319,21 +1319,21 @@
 {"asset": "screenshot:chat/background", "feature": "chat.options-drawer.temperature", "relation": "shows", "origin": "auto", "rule": "string ChatTemperature"}
 {"asset": "screenshot:chat/background", "feature": "chat.options-drawer.think", "relation": "shows", "origin": "auto", "rule": "string ChatThink"}
 {"asset": "screenshot:chat/background", "feature": "chat.phone-layout", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/background", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
-{"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "string ChatUntitled"}
-{"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "string ChatDelete"}
+{"asset": "screenshot:chat/background", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation.delete.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteTitle"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation.open", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "string ChatRename"}
+{"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.conversation.state", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/background", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAll"}
+{"asset": "screenshot:chat/background", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.delete-all.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAllTitle"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.drawer", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.empty", "relation": "shows", "origin": "auto", "rule": "string ChatNoConversations"}
-{"asset": "screenshot:chat/background", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "string ChatToday"}
+{"asset": "screenshot:chat/background", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.live-states", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.new", "relation": "shows", "origin": "auto", "rule": "string ChatNew"}
-{"asset": "screenshot:chat/background", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "string ChatRetentionNote"}
+{"asset": "screenshot:chat/background", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.search", "relation": "shows", "origin": "auto", "rule": "string ChatSearchConversations"}
 {"asset": "screenshot:chat/background", "feature": "chat.sidebar.search.no-matches", "relation": "shows", "origin": "auto", "rule": "string ChatNoMatches"}
 {"asset": "screenshot:chat/background", "feature": "chat.sources-drawer", "relation": "shows", "origin": "auto", "rule": "string ChatSourcesTitle"}
@@ -1349,6 +1349,13 @@
 {"asset": "screenshot:chat/composer", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/composer", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/composer", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/composer", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/composer", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/composer", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/composer", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/composer", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/composer", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/composer", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/consent", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1356,24 +1363,52 @@
 {"asset": "screenshot:chat/header", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/header", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/header", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/memory", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/memory", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/model-issue", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/model-issue", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/options", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/options", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1453,18 +1488,18 @@
 {"asset": "screenshot:chat/page", "feature": "chat.options-drawer.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:chat/page", "feature": "chat.options-drawer.temperature", "relation": "shows", "origin": "auto", "rule": "string ChatTemperature"}
 {"asset": "screenshot:chat/page", "feature": "chat.options-drawer.think", "relation": "shows", "origin": "auto", "rule": "string ChatThink"}
-{"asset": "screenshot:chat/page", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
-{"asset": "screenshot:chat/page", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "string ChatUntitled"}
-{"asset": "screenshot:chat/page", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "string ChatDelete"}
+{"asset": "screenshot:chat/page", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/page", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/page", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "chat.sidebar.conversation.delete.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteTitle"}
-{"asset": "screenshot:chat/page", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "string ChatRename"}
-{"asset": "screenshot:chat/page", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAll"}
+{"asset": "screenshot:chat/page", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/page", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "chat.sidebar.delete-all.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAllTitle"}
 {"asset": "screenshot:chat/page", "feature": "chat.sidebar.drawer", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
 {"asset": "screenshot:chat/page", "feature": "chat.sidebar.empty", "relation": "shows", "origin": "auto", "rule": "string ChatNoConversations"}
-{"asset": "screenshot:chat/page", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "string ChatToday"}
+{"asset": "screenshot:chat/page", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "chat.sidebar.new", "relation": "shows", "origin": "auto", "rule": "string ChatNew"}
-{"asset": "screenshot:chat/page", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "string ChatRetentionNote"}
+{"asset": "screenshot:chat/page", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/page", "feature": "chat.sidebar.search", "relation": "shows", "origin": "auto", "rule": "string ChatSearchConversations"}
 {"asset": "screenshot:chat/page", "feature": "chat.sidebar.search.no-matches", "relation": "shows", "origin": "auto", "rule": "string ChatNoMatches"}
 {"asset": "screenshot:chat/page", "feature": "chat.sources-drawer", "relation": "shows", "origin": "auto", "rule": "string ChatSourcesTitle"}
@@ -1520,18 +1555,39 @@
 {"asset": "screenshot:chat/scope", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/scope", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/scope", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sidebar", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sidebar", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sidebar", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sidebar", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sidebar", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sidebar", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sidebar", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sidebar", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sidebar", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sidebar", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sidebar", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sidebar", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sidebar", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/sources", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/sources", "feature": "chat.sources-drawer.projects", "relation": "shows", "origin": "manual"}
 {"asset": "screenshot:chat/stop", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/stop", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1539,12 +1595,26 @@
 {"asset": "screenshot:chat/stop", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/stop", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/stop", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/stop", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/stop", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/stop", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/stop", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/stop", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/stop", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/stop", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/think-hint", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/think-hint", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/think-hint", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/think-hint", "feature": "chat.composer.footer.model-chip", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/think-hint", "feature": "chat.composer.model-picker.filter-reads-images", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/think-hint", "feature": "chat.log.answer.attachments", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/think-hint", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/think-hint", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/think-hint", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/think-hint", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/think-hint", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/think-hint", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/think-hint", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/unseen", "feature": "account.consent.mcp-write", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/unseen", "feature": "admin.ai-models.capabilities.icons.vision", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/unseen", "feature": "admin.ai-models.loaded-card.warm-up", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1638,21 +1708,21 @@
 {"asset": "screenshot:chat/unseen", "feature": "chat.options-drawer.temperature", "relation": "shows", "origin": "auto", "rule": "string ChatTemperature"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.options-drawer.think", "relation": "shows", "origin": "auto", "rule": "string ChatThink"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.phone-layout", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
-{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "string ChatUntitled"}
-{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "string ChatDelete"}
+{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation.delete.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteTitle"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation.open", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "string ChatRename"}
+{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.conversation.state", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAll"}
+{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.delete-all.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAllTitle"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.drawer", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.empty", "relation": "shows", "origin": "auto", "rule": "string ChatNoConversations"}
-{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "string ChatToday"}
+{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.live-states", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.new", "relation": "shows", "origin": "auto", "rule": "string ChatNew"}
-{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "string ChatRetentionNote"}
+{"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.search", "relation": "shows", "origin": "auto", "rule": "string ChatSearchConversations"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sidebar.search.no-matches", "relation": "shows", "origin": "auto", "rule": "string ChatNoMatches"}
 {"asset": "screenshot:chat/unseen", "feature": "chat.sources-drawer", "relation": "shows", "origin": "auto", "rule": "string ChatSourcesTitle"}
@@ -1776,21 +1846,21 @@
 {"asset": "screenshot:chat/warmup", "feature": "chat.options-drawer.temperature", "relation": "shows", "origin": "auto", "rule": "string ChatTemperature"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.options-drawer.think", "relation": "shows", "origin": "auto", "rule": "string ChatThink"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.phone-layout", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
-{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "string ChatUntitled"}
-{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "string ChatDelete"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation.delete.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteTitle"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation.open", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "string ChatRename"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.conversation.state", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAll"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.delete-all.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAllTitle"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.drawer", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.empty", "relation": "shows", "origin": "auto", "rule": "string ChatNoConversations"}
-{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "string ChatToday"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.live-states", "relation": "shows", "origin": "auto", "rule": "subject component"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.new", "relation": "shows", "origin": "auto", "rule": "string ChatNew"}
-{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "string ChatRetentionNote"}
+{"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.search", "relation": "shows", "origin": "auto", "rule": "string ChatSearchConversations"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sidebar.search.no-matches", "relation": "shows", "origin": "auto", "rule": "string ChatNoMatches"}
 {"asset": "screenshot:chat/warmup", "feature": "chat.sources-drawer", "relation": "shows", "origin": "auto", "rule": "string ChatSourcesTitle"}
@@ -1879,18 +1949,18 @@
 {"asset": "screenshot:chat/welcome", "feature": "chat.options-drawer.save", "relation": "shows", "origin": "auto", "rule": "string Save"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.options-drawer.temperature", "relation": "shows", "origin": "auto", "rule": "string ChatTemperature"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.options-drawer.think", "relation": "shows", "origin": "auto", "rule": "string ChatThink"}
-{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
-{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "string ChatUntitled"}
-{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "string ChatDelete"}
+{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.conversation", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.conversation.delete", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.conversation.delete.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteTitle"}
-{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "string ChatRename"}
-{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAll"}
+{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.conversation.rename", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.delete-all", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.delete-all.confirm", "relation": "shows", "origin": "auto", "rule": "string ChatDeleteAllTitle"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.drawer", "relation": "shows", "origin": "auto", "rule": "string ChatConversations"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.empty", "relation": "shows", "origin": "auto", "rule": "string ChatNoConversations"}
-{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "string ChatToday"}
+{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.groups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.new", "relation": "shows", "origin": "auto", "rule": "string ChatNew"}
-{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "string ChatRetentionNote"}
+{"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.retention-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.search", "relation": "shows", "origin": "auto", "rule": "string ChatSearchConversations"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.sidebar.search.no-matches", "relation": "shows", "origin": "auto", "rule": "string ChatNoMatches"}
 {"asset": "screenshot:chat/welcome", "feature": "chat.sources-drawer", "relation": "shows", "origin": "auto", "rule": "string ChatSourcesTitle"}
