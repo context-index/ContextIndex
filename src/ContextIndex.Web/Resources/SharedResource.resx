@@ -6745,7 +6745,7 @@
   <data name="ResLimNpuReason_npu-plugin-required" xml:space="preserve"><value>possible with an NPU plugin.</value></data>
   <data name="ResLimNpuReason_npu-plugin-unlicensed" xml:space="preserve"><value>possible once the NPU plugin has a valid licence.</value></data>
   <data name="ResLimNpuReason_npu-model-incompatible" xml:space="preserve"><value>this model cannot run on an NPU.</value></data>
-  <data name="PluginCatalogFiltered" xml:space="preserve"><value>Showing {0}. Install it from here, then select it under Extension points.</value></data>
+  <data name="PluginCatalogFiltered" xml:space="preserve"><value>Showing {0}. Open its details to see the next step.</value></data>
   <data name="PluginCatalogNotListed" xml:space="preserve"><value>The plugin catalog does not list {0}. Install its package under Install, or ask its publisher.</value></data>
   <data name="PluginCatalogOffFor" xml:space="preserve"><value>The plugin catalog is off: switch it on under Administration → Plugins → Catalog source to find {0}, or install its package under Administration → Plugins → Install.</value></data>
   <data name="PluginCatalogShowAll" xml:space="preserve"><value>Show all</value></data>
@@ -6831,7 +6831,7 @@
   <data name="FreePluginTermsText" xml:space="preserve"><value>This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.</value></data>
   <data name="FreePluginTermsAccept" xml:space="preserve"><value>I have read this and want to continue</value></data>
   <data name="PluginCatalogInstallButton" xml:space="preserve"><value>Download and install</value></data>
-  <data name="PluginCatalogInstalledToast" xml:space="preserve"><value>{0} {1} was installed. Approve it to activate it.</value></data>
+  <data name="PluginCatalogInstalledToast" xml:space="preserve"><value>Installed {0} {1}. Review its permissions in the store.</value></data>
   <data name="PluginUploadInstallAccepted" xml:space="preserve"><value>Install {0}</value></data>
   <data name="AccelerationTitle" xml:space="preserve"><value>GPU acceleration</value></data>
   <data name="AccelerationRefresh" xml:space="preserve"><value>Detect again</value></data>

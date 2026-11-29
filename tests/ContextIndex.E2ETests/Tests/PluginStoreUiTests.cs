@@ -93,6 +93,7 @@ public sealed class PluginStoreUiTests(PluginUiServerFixture fixture, Playwright
         await GotoAsync("/admin/plugins/store");
         await Expect(Page.Locator("[data-ui-id='admin.plugins.store']")).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("plugin-store-empty")).ToHaveAttributeAsync("data-reason", "catalog-off");
+        await Expect(Page.GetByTestId("plugin-catalog-save")).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("plugin-store-open-source")).ToHaveAttributeAsync("href", "admin/plugins/settings#plugin-catalog-source");
         await Page.Locator("[data-ui-id='admin.plugins.tabs.link'][data-ui-key='installed']").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/plugins$"), new() { Timeout = 30_000 });

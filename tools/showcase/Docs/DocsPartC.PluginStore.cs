@@ -22,7 +22,7 @@ public sealed partial class DocsPartC
             { "source", "[data-testid=plugin-store-open-source]" },
         });
 
-        await GotoAsync(page, "/admin/plugins");
+        await GotoAsync(page, "/admin/plugins/settings");
         const string source = "[data-testid=plugin-catalog]";
         await page.Locator(source).ScrollIntoViewIfNeededAsync();
         await SettleAsync(page);
@@ -48,11 +48,11 @@ public sealed partial class DocsPartC
             { "reasons", "[data-testid=plugin-store-offline-reasons]" },
             { "retry", "[data-testid=plugin-store-retry]" },
         });
-        await GotoAsync(page, "/admin/plugins");
+        await GotoAsync(page, "/admin/plugins/settings");
         await page.Locator("label:has([data-testid=plugin-catalog-enabled])").ClickAsync();
         await page.Locator("[data-testid=plugin-catalog-save]").ClickAsync();
         await SettleAsync(page, 500);
-        await GotoAsync(page, "/admin/plugins");
+        await GotoAsync(page, "/admin/plugins/settings");
         await page.Locator("[data-testid=plugin-publishers] tbody tr").First.WaitForAsync();
     }
 
@@ -62,6 +62,11 @@ public sealed partial class DocsPartC
         await page.Locator($"{StoreSection} [data-testid=plugin-store-card]").First.WaitForAsync(new() { Timeout = 30_000 });
         await page.Locator(StoreSection).ScrollIntoViewIfNeededAsync();
         await SettleAsync(page);
+        await DetailAsync(page, variant, "plugin-store/card-states", "[data-ui-id='admin.plugins.store.grid']", new Regions
+        {
+            { "status", "[data-ui-id='admin.plugins.store.card.status']" },
+            { "action", "[data-ui-id='admin.plugins.store.card.next-action']" },
+        });
         await DetailAsync(page, variant, "plugins/store", StoreSection, new Regions
         {
             { "search", "[data-testid=plugin-store-search]" },
