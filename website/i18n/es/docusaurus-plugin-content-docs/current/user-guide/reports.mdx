@@ -12,18 +12,18 @@ y como PDF para compartir.
 Abra la página desde la barra lateral, en **Supervisión → Informes** (dirección `/reports`). Todos los usuarios que hayan iniciado sesión pueden verla, con los proyectos para los que tienen
 permiso de lectura.
 
+En Búsqueda se muestran las solicitudes, la latencia y las búsquedas diarias. Indexación reúne archivos, ejecuciones, almacenamiento y una tabla de proyectos con búsqueda. Conocimiento muestra entidades, relaciones y embeddings. API y MCP agrupa las solicitudes por canal y herramienta. El proyecto, el periodo y las exportaciones se aplican a todas las pestañas.
+
 ## La página {#the-page}
 
 <Screenshot
   name="reports/page"
-  alt="La página Informes con los botones de exportación, la selección de proyecto y periodo, las cifras clave, las búsquedas por día, los desgloses y la tabla por proyecto"
+  alt="Solicitudes de búsqueda, latencia y gráfico diario"
   marks={[
     {n: 1, region: 'export'},
     {n: 2, region: 'filters'},
     {n: 3, region: 'tiles'},
     {n: 4, region: 'searches'},
-    {n: 5, region: 'breakdowns'},
-    {n: 6, region: 'per-project'},
   ]}
 />
 
@@ -35,14 +35,12 @@ permiso de lectura.
 3. Las [cifras clave](#key-figures).
 4. <span class="ci-ui" data-key="SearchSignalsPerDay">Búsquedas por día</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Solicitudes de búsqueda por día en el periodo seleccionado.</span> Pase el puntero sobre una barra
    para ver el recuento del día y la duración media (`Ø …`, en milisegundos, o en segundos a partir de un segundo). Si no hay búsquedas: <span class="ci-ui" data-key="NoSearchesInPeriod">No hay búsquedas en este periodo.</span>
-5. Los [desgloses](#breakdowns).
-6. <span class="ci-ui" data-key="ObsSet_knowledge_size">Por proyecto</span>: una fila por proyecto (consulte [la tabla](#per-project)).
 
 La dirección conserva la selección: `/reports?project=gin&days=90` abre la página de Gin para un periodo de 90 días.
 
 ## Cifras clave {#key-figures}
 
-<Screenshot name="reports/tiles" alt="Las doce cifras clave de la página Informes" />
+<Screenshot name="reports/tiles" alt="Solicitudes de búsqueda y latencia" />
 
 | Tarjeta | Muestra | Periodo |
 |---|---|---|

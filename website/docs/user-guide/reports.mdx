@@ -12,18 +12,18 @@ and as a PDF to pass on.
 Open it in the sidebar under **Monitoring → Reports** (address `/reports`). Every signed-in user sees it, with the projects they may
 read.
 
+Search shows request counts, latency and daily searches. Indexing covers files, runs, storage and the searchable project table. Knowledge shows entities, relationships and embeddings. API & MCP groups requests by channel and tool. The project, period and exports apply across tabs.
+
 ## The page {#the-page}
 
 <Screenshot
   name="reports/page"
-  alt="The Reports page with the export buttons, the project and period choice, the key figures, searches per day, the breakdowns and the table per project"
+  alt="Search requests, latency and the daily search chart"
   marks={[
     {n: 1, region: 'export'},
     {n: 2, region: 'filters'},
     {n: 3, region: 'tiles'},
     {n: 4, region: 'searches'},
-    {n: 5, region: 'breakdowns'},
-    {n: 6, region: 'per-project'},
   ]}
 />
 
@@ -35,14 +35,12 @@ read.
 3. The [key figures](#key-figures).
 4. <span class="ci-ui" data-key="SearchSignalsPerDay">Searches per day</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Search requests per day in the selected period.</span> Hover a bar
    for the day's count and average duration (`Ø …`, in milliseconds, or seconds from one second on). Without searches: <span class="ci-ui" data-key="NoSearchesInPeriod">No searches in this period.</span>
-5. The [breakdowns](#breakdowns).
-6. <span class="ci-ui" data-key="ObsSet_knowledge_size">Per project</span>: one row per project (see [the table](#per-project)).
 
 The address keeps the choice: `/reports?project=gin&days=90` opens the page for Gin over 90 days.
 
 ## Key figures {#key-figures}
 
-<Screenshot name="reports/tiles" alt="The twelve key figures of the Reports page" />
+<Screenshot name="reports/tiles" alt="Search requests and latency" />
 
 | Tile | Shows | Period |
 |---|---|---|

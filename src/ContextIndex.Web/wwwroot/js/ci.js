@@ -827,7 +827,7 @@ const pluginFeatures = {
     technical() { return stored("ci-plugin-feature-names") === "1"; },
     setTechnical(show) { store("ci-plugin-feature-names", show ? "1" : null); }
 };
-window.ci = { pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
+window.ci = { pageTabs: { read: stored, write: store }, pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
 
 // Popups of the page (menus such as the user menu, Components/UI/Menu; listboxes such as the chat's model picker; the language picker):
 // one shared way to close them. A component registers its open popup with ci.popup.bind(root, owner, trigger); a press (mouse, pen or

@@ -12,18 +12,18 @@ başkalarıyla paylaşılabilecek bir HTML sayfası ve PDF olarak da sunulur.
 Kenar çubuğunda **İzleme → Raporlar** yolundan açın (adres `/reports`). Oturum açmış her kullanıcı, okuma izni olan projelerle
 birlikte bu sayfayı görür.
 
+Arama sekmesi istekleri, gecikmeyi ve günlük aramaları gösterir. Dizinleme sekmesinde dosyalar, çalıştırmalar, depolama ve aranabilir proje tablosu bulunur. Bilgi sekmesi varlıkları, ilişkileri ve embedding vektörlerini gösterir. API ve MCP istekleri kanala ve araca göre gruplar. Proje, dönem ve dışa aktarma seçenekleri tüm sekmeler için geçerlidir.
+
 ## Sayfa {#the-page}
 
 <Screenshot
   name="reports/page"
-  alt="Dışa aktarma düğmeleri, proje ve dönem seçimi, temel sayılar, günlük aramalar, dağılımlar ve proje bazında tablo içeren Raporlar sayfası"
+  alt="Arama istekleri, gecikme ve günlük arama grafiği"
   marks={[
     {n: 1, region: 'export'},
     {n: 2, region: 'filters'},
     {n: 3, region: 'tiles'},
     {n: 4, region: 'searches'},
-    {n: 5, region: 'breakdowns'},
-    {n: 6, region: 'per-project'},
   ]}
 />
 
@@ -35,14 +35,12 @@ birlikte bu sayfayı görür.
 3. [Temel sayılar](#key-figures).
 4. <span class="ci-ui" data-key="SearchSignalsPerDay">Günlük aramalar</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Seçili dönemde günlük arama istekleri.</span> Günün arama sayısını
    ve ortalama süresini görmek için fare işaretçisini bir çubuğun üzerine getirin (`Ø …`, milisaniye cinsinden; bir saniye ve üzeri için saniye cinsinden). Arama yoksa: <span class="ci-ui" data-key="NoSearchesInPeriod">Bu dönemde arama yok.</span>
-5. [Dağılımlar](#breakdowns).
-6. <span class="ci-ui" data-key="PerProject">Proje bazında</span>: her proje için bir satır (bkz. [tablo](#per-project)).
 
 Adres seçimi korur: `/reports?project=gin&days=90`, Gin için 90 günlük sayfayı açar.
 
 ## Temel sayılar {#key-figures}
 
-<Screenshot name="reports/tiles" alt="Raporlar sayfasındaki on iki temel sayı" />
+<Screenshot name="reports/tiles" alt="Arama istekleri ve gecikme" />
 
 | Kutucuk | Gösterilen | Dönem |
 |---|---|---|

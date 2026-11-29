@@ -12,18 +12,18 @@ und als PDF zum Weitergeben zur Verfügung.
 Öffne die Seite in der Seitenleiste unter **Überwachung → Berichte** (Adresse `/reports`). Jeder angemeldete Benutzer sieht die Seite mit den Projekten, die er
 lesen darf.
 
+Unter Suche findest du Anfragen, Antwortzeiten und tägliche Suchvorgänge. Unter Indexierung siehst du Dateien, Läufe, Speicher und die durchsuchbare Projekttabelle. Wissen zeigt Entitäten, Beziehungen und Einbettungen. API und MCP gruppiert Anfragen nach Kanal und Werkzeug. Projekt, Zeitraum und Export gelten für alle Tabs.
+
 ## Die Seite {#the-page}
 
 <Screenshot
   name="reports/page"
-  alt="Die Seite Berichte mit den Exportschaltflächen, der Projekt- und Zeitraumauswahl, den Kennzahlen, den Suchanfragen pro Tag, den Aufschlüsselungen und der Tabelle pro Projekt"
+  alt="Suchanfragen, Antwortzeiten und tägliche Suchen"
   marks={[
     {n: 1, region: 'export'},
     {n: 2, region: 'filters'},
     {n: 3, region: 'tiles'},
     {n: 4, region: 'searches'},
-    {n: 5, region: 'breakdowns'},
-    {n: 6, region: 'per-project'},
   ]}
 />
 
@@ -35,14 +35,12 @@ lesen darf.
 3. Die [Kennzahlen](#key-figures).
 4. <span class="ci-ui" data-key="SearchesPerDay">Suchanfragen pro Tag</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Suchanfragen pro Tag im gewählten Zeitraum.</span> Bewege den Mauszeiger über einen Balken,
    um die Anzahl und die durchschnittliche Dauer des Tages zu sehen (`Ø …`, in Millisekunden oder ab einer Sekunde in Sekunden). Ohne Suchanfragen: <span class="ci-ui" data-key="NoSearchesInPeriod">Keine Suchanfragen in diesem Zeitraum.</span>
-5. Die [Aufschlüsselungen](#breakdowns).
-6. <span class="ci-ui" data-key="ObsSet_knowledge_size">Pro Projekt</span>: eine Zeile pro Projekt (siehe [die Tabelle](#per-project)).
 
 Die Adresse behält die Auswahl bei: `/reports?project=gin&days=90` öffnet die Seite für Gin über 90 Tage.
 
 ## Kennzahlen {#key-figures}
 
-<Screenshot name="reports/tiles" alt="Die zwölf Kennzahlen der Seite Berichte" />
+<Screenshot name="reports/tiles" alt="Suchanfragen und Antwortzeiten" />
 
 | Kachel | Zeigt | Zeitraum |
 |---|---|---|
