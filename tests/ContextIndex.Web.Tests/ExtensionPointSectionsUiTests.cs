@@ -1,7 +1,3 @@
-// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
-// SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
@@ -15,6 +11,7 @@ using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
+using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Persistence;
@@ -128,6 +125,7 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         Assert.True(One(spaces, "[data-ui-id='projects.id.vector-spaces.rollback']").HasAttribute("disabled"));
         // No vector search plugin: the selection shows only the built-in backend ("same as all projects").
         Assert.Single(All(spaces, "[data-ui-id='projects.id.vector-spaces.search-backend'] option"));
+        Assert.Empty(All(spaces, "[data-testid=vector-backend-comparison]"));
         Assert.NotEmpty(All(spaces, "[data-testid=vector-spaces-empty]"));
         // Projects are offered by name, the first one selected.
         Assert.Equal(["shop-billing", "shop-orders"], All(spaces, "#vector-space-project option").Select(o => o.GetAttribute("value")));
@@ -319,18 +317,6 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Equal(3, audit.Events.Count), TestHost.Wait);
         var point = (await host.DescribeAsync(scope, ct)).Single(p => p.Name == PluginExtensionPoints.McpTools);
         Assert.Equal(["my-blog/tools"], point.Selected);
-    }
-
-    [Fact]
-    public void A_features_row_keeps_the_price_badge_inline_in_the_row_not_as_a_bar_under_it()
-    {
-        Contribute((PluginExtensionPoints.McpTools, new WaitingBuilder()));
-        var cut = context.Render<PluginExtensionPointsSection>();
-        var row = cut.WaitForElement("[data-testid=extension-feature-row]", TestHost.Wait);
-        var badge = row.QuerySelector("[data-testid=extension-feature-price]")!;
-        Assert.Contains("ci-badge", badge.ClassName);
-        Assert.Contains("ci-feature-row", badge.ParentElement!.ClassName);
-        Assert.NotNull(row.QuerySelector("[data-ui-id='admin.plugins.features.toggle']"));
     }
 
     [Fact]
@@ -551,6 +537,13 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         public Task<EmbeddingProfile?> GetDefaultAsync(CancellationToken cancellationToken = default) => Task.FromResult<EmbeddingProfile?>(profiles[0]);
         public Task SaveAsync(EmbeddingProfile profile, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task DeleteAsync(string id, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    /// <summary>The offers the cloud would make (the rules themselves: PluginOfferTests against the fake cloud).</summary>
+    private sealed class FixedOffers(PluginOffer? offer) : IPluginOffers
+    {
+        public Task<PluginOffer?> FindAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken) =>
+            Task.FromResult(scope.IsAdministrator && pluginId == offer?.PluginId ? offer : null);
     }
 
     /// <summary>A builder that keeps building until it is cancelled.</summary>

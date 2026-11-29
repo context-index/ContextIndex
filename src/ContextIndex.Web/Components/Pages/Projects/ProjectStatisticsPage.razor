@@ -179,11 +179,11 @@
                     <Section Id="statistics-runs" Title="@L["RecentRuns"]" Flush="true">
                         <Actions><Button Variant="ButtonVariant.Ghost" Href="@($"/indexing?project={Uri.EscapeDataString(s.ProjectId)}")" IconEnd="@Icons.ArrowRight">@L["IndexingDetails"]</Button></Actions>
                         <ChildContent>
-                            @if (s.History.Count > 10)
+                            @if (ListSearch.Searchable(s.History.Count))
                                 {
                                     <TextField @bind-Value="historyQuery" Label="@L["Search"]" Immediate="true" />
                                 }
-                                <DataTable Items="@(s.History.Where(h => s.History.Count <= 10 || MatchesHistory(h.RunId.ToString(), RunStatusText(h.Status), MonitoringUi.TriggerName(L, h.Trigger))).ToList())" Caption="@L["RecentRuns"]" MinWidth="820px" TestId="statistics-runs">
+                                <DataTable Items="@(s.History.Where(h => !ListSearch.Searchable(s.History.Count) || MatchesHistory(h.RunId.ToString(), RunStatusText(h.Status), MonitoringUi.TriggerName(L, h.Trigger))).ToList())" Caption="@L["RecentRuns"]" MinWidth="820px" TestId="statistics-runs">
                                 <HeaderContent>
                                     <th scope="col">@L["Status"]</th>
                                     <th scope="col">@L["QueuedAt"]</th>
