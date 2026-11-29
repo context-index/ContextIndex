@@ -63,6 +63,8 @@ public static class CloudCommands
             [CliOption.Text("edition", "Business|Professional", "Business (companies, the default) or Professional (one person working commercially, one seat)."),
              CliOption.Text("seats", "n", "Device seats (Business; default 1)."),
              CliOption.Text("user-seats", "n", "Number of users (required for plugins licensed per device and per user)."),
+             CliOption.Text("interval", "month|year", "The billing period's interval when the edition is sold for several periods (default: the shortest period, monthly)."),
+             CliOption.Text("interval-count", "n", "Intervals per billing period: 1 (monthly, yearly), 3 (every 3 months) or 6 (every 6 months); default 1 with --interval."),
              CliOption.Text("currency", "chf|usd", "Pay in CHF or USD (default: chosen at checkout)."),
              CliOption.Text("email", "e-mail", "The e-mail of the licence; Checkout is prefilled with it."),
              CliOption.Flag("confirm-email", "Confirm that --email is the e-mail of the licence (required)."),
@@ -130,6 +132,7 @@ public static class CloudCommands
         var body = new JsonObject
         {
             ["edition"] = c.Value("edition"), ["seats"] = Number(c, "seats") ?? 1, ["userSeats"] = Number(c, "user-seats"), ["currency"] = c.Value("currency"),
+            ["interval"] = c.Value("interval"), ["intervalCount"] = Number(c, "interval-count"),
             ["email"] = c.Value("email") ?? throw new CliException("Give the licence e-mail with --email."), ["emailConfirmed"] = true,
         };
         var started = await c.Remote.SendAsync(HttpMethod.Post, $"{Base}/store/{E(pluginId)}/purchase", body);

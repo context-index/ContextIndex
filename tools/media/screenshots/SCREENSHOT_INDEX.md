@@ -2,7 +2,7 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-338 screenshots, 3060 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `f01035ba`.
+338 screenshots, 3060 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `3f8aea4e`.
 
 | Status | Variants |
 |---|---|
@@ -371,17 +371,17 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/approve-permissions` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 |  |
 | `plugins/catalog-locked` | detail |  | PluginCatalogSection | 11 | 29 | admin | 0/9 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins` | PluginCatalogSection | 11 | 29 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/cloud` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-buy` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-downloads` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-license` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-purchase-completed` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-purchase-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-recover` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-refund` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-subscriptions` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-trial` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 194 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-buy` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-downloads` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-license` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-purchase-completed` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-purchase-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-recover` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-refund` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-subscriptions` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-trial` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
 | `plugins/data` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
 | `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |

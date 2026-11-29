@@ -6917,6 +6917,27 @@
   <data name="CloudPricePer" xml:space="preserve"><value>{0} por {1}</value></data>
   <data name="CloudPricePerPlusTax" xml:space="preserve"><value>{0} por {1} + impostos</value></data>
   <data name="CloudPricePlusTax" xml:space="preserve"><value>{0} + impostos</value></data>
+  <data name="CloudPriceRecurring" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="CloudPriceRecurringPlusTax" xml:space="preserve"><value>{0} {1} + impostos</value></data>
+  <data name="CloudIntervalEvery_day" xml:space="preserve"><value>{0, plural, one {a cada # dia} other {a cada # dias}}</value></data>
+  <data name="CloudIntervalEvery_week" xml:space="preserve"><value>{0, plural, one {a cada # semana} other {a cada # semanas}}</value></data>
+  <data name="CloudIntervalEvery_month" xml:space="preserve"><value>{0, plural, one {a cada # mês} other {a cada # meses}}</value></data>
+  <data name="CloudIntervalEvery_year" xml:space="preserve"><value>{0, plural, one {a cada # ano} other {a cada # anos}}</value></data>
+  <data name="CloudIntervalEverySingle_day" xml:space="preserve"><value>todos os dias</value></data>
+  <data name="CloudIntervalEverySingle_week" xml:space="preserve"><value>todas as semanas</value></data>
+  <data name="CloudIntervalEverySingle_month" xml:space="preserve"><value>todos os meses</value></data>
+  <data name="CloudIntervalEverySingle_year" xml:space="preserve"><value>todos os anos</value></data>
+  <data name="CloudBillingPeriod" xml:space="preserve"><value>Período de faturação</value></data>
+  <data name="CloudBillingPeriod_day" xml:space="preserve"><value>{0, plural, one {A cada # dia} other {A cada # dias}}</value></data>
+  <data name="CloudBillingPeriod_week" xml:space="preserve"><value>{0, plural, one {A cada # semana} other {A cada # semanas}}</value></data>
+  <data name="CloudBillingPeriod_month" xml:space="preserve"><value>{0, plural, one {A cada # mês} other {A cada # meses}}</value></data>
+  <data name="CloudBillingPeriod_year" xml:space="preserve"><value>{0, plural, one {A cada # ano} other {A cada # anos}}</value></data>
+  <data name="CloudBillingPeriodSingle_day" xml:space="preserve"><value>Diário</value></data>
+  <data name="CloudBillingPeriodSingle_week" xml:space="preserve"><value>Semanal</value></data>
+  <data name="CloudBillingPeriodSingle_month" xml:space="preserve"><value>Mensal</value></data>
+  <data name="CloudBillingPeriodSingle_year" xml:space="preserve"><value>Anual</value></data>
+  <data name="CloudSubscriptionRenews" xml:space="preserve"><value>Renova-se {0}; próxima renovação a {1}</value></data>
+  <data name="CloudSubscriptionEnds" xml:space="preserve"><value>Não se renova: termina a {0}</value></data>
   <data name="CloudInterval_day" xml:space="preserve"><value>dia</value></data>
   <data name="CloudInterval_week" xml:space="preserve"><value>semana</value></data>
   <data name="CloudInterval_month" xml:space="preserve"><value>mês</value></data>
@@ -7127,6 +7148,7 @@
   <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>O ContextIndex Cloud não conhece esta transferência.</value></data>
   <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Esta transferência destina-se ao ContextIndex {0}, não a esta versão {1}.</value></data>
   <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} não tem nenhuma edição {1} à venda; escolha Business ou Professional.</value></data>
+  <data name="Svc_CloudBillingPeriodUnavailable" xml:space="preserve"><value>A edição {1} de {0} não é vendida para este período de faturação; escolha um dos períodos apresentados na loja.</value></data>
   <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Introduza a chave de licença e o e-mail usado no pagamento.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Nenhuma licença corresponde a esta chave e a este endereço de e-mail.</value></data>
   <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>Não há nenhuma compra em curso.</value></data>

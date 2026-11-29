@@ -6917,6 +6917,27 @@
   <data name="CloudPricePer" xml:space="preserve"><value>{1} başına {0}</value></data>
   <data name="CloudPricePerPlusTax" xml:space="preserve"><value>{1} başına {0} + vergi</value></data>
   <data name="CloudPricePlusTax" xml:space="preserve"><value>{0} + vergi</value></data>
+  <data name="CloudPriceRecurring" xml:space="preserve"><value>{1} {0}</value></data>
+  <data name="CloudPriceRecurringPlusTax" xml:space="preserve"><value>{1} {0} + vergi</value></data>
+  <data name="CloudIntervalEvery_day" xml:space="preserve"><value>{0, plural, one {# günde bir} other {# günde bir}}</value></data>
+  <data name="CloudIntervalEvery_week" xml:space="preserve"><value>{0, plural, one {# haftada bir} other {# haftada bir}}</value></data>
+  <data name="CloudIntervalEvery_month" xml:space="preserve"><value>{0, plural, one {# ayda bir} other {# ayda bir}}</value></data>
+  <data name="CloudIntervalEvery_year" xml:space="preserve"><value>{0, plural, one {# yılda bir} other {# yılda bir}}</value></data>
+  <data name="CloudIntervalEverySingle_day" xml:space="preserve"><value>her gün</value></data>
+  <data name="CloudIntervalEverySingle_week" xml:space="preserve"><value>her hafta</value></data>
+  <data name="CloudIntervalEverySingle_month" xml:space="preserve"><value>her ay</value></data>
+  <data name="CloudIntervalEverySingle_year" xml:space="preserve"><value>her yıl</value></data>
+  <data name="CloudBillingPeriod" xml:space="preserve"><value>Faturalama dönemi</value></data>
+  <data name="CloudBillingPeriod_day" xml:space="preserve"><value>{0, plural, one {# günde bir} other {# günde bir}}</value></data>
+  <data name="CloudBillingPeriod_week" xml:space="preserve"><value>{0, plural, one {# haftada bir} other {# haftada bir}}</value></data>
+  <data name="CloudBillingPeriod_month" xml:space="preserve"><value>{0, plural, one {# ayda bir} other {# ayda bir}}</value></data>
+  <data name="CloudBillingPeriod_year" xml:space="preserve"><value>{0, plural, one {# yılda bir} other {# yılda bir}}</value></data>
+  <data name="CloudBillingPeriodSingle_day" xml:space="preserve"><value>Günlük</value></data>
+  <data name="CloudBillingPeriodSingle_week" xml:space="preserve"><value>Haftalık</value></data>
+  <data name="CloudBillingPeriodSingle_month" xml:space="preserve"><value>Aylık</value></data>
+  <data name="CloudBillingPeriodSingle_year" xml:space="preserve"><value>Yıllık</value></data>
+  <data name="CloudSubscriptionRenews" xml:space="preserve"><value>{0} yenilenir; sonraki yenileme: {1}</value></data>
+  <data name="CloudSubscriptionEnds" xml:space="preserve"><value>Yenilenmez: {0} tarihinde sona erer</value></data>
   <data name="CloudInterval_day" xml:space="preserve"><value>gün</value></data>
   <data name="CloudInterval_week" xml:space="preserve"><value>hafta</value></data>
   <data name="CloudInterval_month" xml:space="preserve"><value>ay</value></data>
@@ -7127,6 +7148,7 @@
   <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>ContextIndex Cloud bu indirmeyi tanımıyor.</value></data>
   <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Bu indirme bu sürüm ({1}) için değil, ContextIndex {0} içindir.</value></data>
   <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} için satışta {1} sürümü yok; Business veya Professional seçin.</value></data>
+  <data name="Svc_CloudBillingPeriodUnavailable" xml:space="preserve"><value>{0} için {1} sürümü bu faturalama döneminde satılmıyor; mağazanın gösterdiği dönemlerden birini seçin.</value></data>
   <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Lisans anahtarını ve ödemede kullanılan e-postayı girin.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Bu anahtar ve e-posta adresiyle eşleşen bir lisans yok.</value></data>
   <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>Süren bir satın alma yok.</value></data>

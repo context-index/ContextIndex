@@ -69,7 +69,12 @@ public sealed record CloudCompletedPurchase(string PluginId, string? PluginName,
 /// <param name="Currency"><c>chf</c> or <c>usd</c>; null: Checkout picks it from the buyer's location.</param>
 /// <param name="Email">The e-mail of the licence (Checkout is prefilled with it).</param>
 /// <param name="EmailConfirmed">The administrator confirmed that <see cref="Email"/> is the e-mail of the licence (required).</param>
-public sealed record CloudPurchaseRequest(string? Edition = null, int Seats = 1, int? UserSeats = null, string? Currency = null, string? Email = null, bool EmailConfirmed = false);
+/// <param name="Interval">The billing period's interval (<c>month</c> or <c>year</c>) when the edition is sold for several periods; null: the
+/// shortest period (monthly).</param>
+/// <param name="IntervalCount">Intervals per billing period: 1 (monthly, yearly), 3 (every 3 months) or 6 (every 6 months); null: 1 with
+/// <see cref="Interval"/>, else the shortest period.</param>
+public sealed record CloudPurchaseRequest(string? Edition = null, int Seats = 1, int? UserSeats = null, string? Currency = null, string? Email = null, bool EmailConfirmed = false,
+    string? Interval = null, int? IntervalCount = null);
 
 /// <summary>Body of the licence-key recovery: links this installation again with the licence key and the e-mail used at checkout.</summary>
 public sealed record CloudRecoverRequest(string? LicenceKey, string? Email);
@@ -158,8 +163,11 @@ public sealed record CloudPackageInstallRequest(bool AcceptFreeTerms = false, st
 /// <summary>One edition's price: amounts in the smallest currency unit (CHF and USD).</summary>
 /// <param name="PlanId">The cloud's plan of this price (sent with the purchase).</param>
 /// <param name="TaxExclusive">The amounts exclude tax: the tax of the buyer's country is added at checkout (shown as "CHF 10.00 per month + tax").</param>
+/// <param name="IntervalCount">Intervals per billing period (Stripe <c>interval_count</c>): the price renews every <see cref="IntervalCount"/> ×
+/// <see cref="Interval"/>, so month × 3 is "CHF 25.00 every 3 months"; 1 for monthly and yearly prices and from an older cloud.</param>
 public sealed record CloudStorePrice(string Edition, string? Name, string? Interval, string SeatType, int Seats, int MaxQuantity,
-    IReadOnlyDictionary<string, long> Amounts, IReadOnlyDictionary<string, long>? SaleAmounts, DateTimeOffset? SaleEndsAt, string? PlanId = null, bool TaxExclusive = false);
+    IReadOnlyDictionary<string, long> Amounts, IReadOnlyDictionary<string, long>? SaleAmounts, DateTimeOffset? SaleEndsAt, string? PlanId = null, bool TaxExclusive = false,
+    int IntervalCount = 1);
 
 /// <summary>The cloud store: the verified catalog of this ContextIndex version and its plugins.</summary>
 public sealed record CloudStore(string HostVersion, string? CatalogVersion, DateTimeOffset? FetchedAt, string? Fingerprint, string? Error, CloudCommerce? Commerce,
@@ -207,9 +215,14 @@ public sealed record CloudMaintenance(int FreeRenewed, int FreeFailed, bool Lice
 /// <param name="TransfersRemaining">Free device moves of this device's seat left in the current period, as the cloud last reported (null: not reported yet).</param>
 /// <param name="RefundWindowEndsAt">The end of the voluntary refund window (3 days after the first payment), when this server knows the first licence.</param>
 /// <param name="RefundAvailable">A refund can be requested (linked, none requested yet).</param>
+/// <param name="Interval">The billing period's interval (<c>month</c> | <c>year</c>) as the cloud last reported it with the licences; null: not reported.</param>
+/// <param name="IntervalCount">Intervals per billing period (1, 3, 6): renews every <see cref="IntervalCount"/> × <see cref="Interval"/>.</param>
+/// <param name="Renews">The subscription renews at <see cref="RenewsAt"/> (the end of the period); false: it ends then; null: not reported.</param>
+/// <param name="RenewsAt">The renewal date (the end of the current billing period) when <see cref="Renews"/>.</param>
 public sealed record CloudSubscriptionInfo(string PluginId, string? PluginName, string SubscriptionId, string LicenseId, string? Edition, int Seats, int? UserSeats,
     DateTimeOffset? ExpiresAt, int GraceDays, DateTimeOffset? GraceEndsAt, bool InGrace, int? TransfersRemaining, DateTimeOffset? TransfersPeriodEndsAt,
-    DateTimeOffset? RefundWindowEndsAt, bool RefundAvailable, CloudRefundInfo? Refund);
+    DateTimeOffset? RefundWindowEndsAt, bool RefundAvailable, CloudRefundInfo? Refund, string? Interval = null, int IntervalCount = 1, bool? Renews = null,
+    DateTimeOffset? RenewsAt = null);
 
 /// <summary>A refund request: <c>pending-review</c> (every refund is reviewed; the answer comes by e-mail) or <c>refunded</c>.</summary>
 public sealed record CloudRefundInfo(string RefundId, string Status, bool WithinWindow, DateTimeOffset? WindowEndsAt, DateTimeOffset RequestedAt, string RequestedBy);

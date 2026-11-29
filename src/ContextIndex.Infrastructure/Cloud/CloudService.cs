@@ -405,7 +405,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var prices = (p.Prices ?? []).Where(x => x.Edition is { Length: > 0 }).Select(x => new CloudStorePrice(x.Edition!, x.Name, x.Interval, x.SeatType ?? "device",
                 Math.Max(1, x.Seats), Math.Max(1, x.MaxQuantity),
                 x.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(x.Currency ?? "chf").ToLowerInvariant()] = x.Amount }, x.SaleAmounts, x.SaleEndsAt,
-                Clip(x.PlanId, 100), x.TaxExclusive ?? pricesExcludeTax))
+                Clip(x.PlanId, 100), x.TaxExclusive ?? pricesExcludeTax, CloudBillingPeriod.Count(x.IntervalCount)))
                 .Where(x => !(business && x.Edition == LicenseEditions.Professional)).ToList();
             return new CloudStoreItem(p.Id!, Clip(p.Name, 200)!, Clip(p.Version, 64) ?? "", Clip(p.Description, 2000), Clip(p.Publisher, 200), HttpsOrNull(p.Url),
                 HttpsOrNull(p.StoreUrl), p.Category == "ui" ? "ui" : "feature", business ? "business" : "all", p.Licensing == "device+users" ? "device+users" : "device", retired,
@@ -700,11 +700,33 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     private async Task<CloudLicenseSync> ApplyLicensesAsync(AccessScope scope, CloudConnectionState state, IEnumerable<CloudLicense> received, CancellationToken cancellationToken)
     {
         var seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
+        var list = received.Take(200).ToList();
+        await RememberBillingAsync(list, cancellationToken);
         var items = new List<CloudLicenseSyncItem>();
-        foreach (var license in received.Take(200))
+        foreach (var license in list)
             items.Add(await ApplyLicenseAsync(scope, license, seatEmail, cancellationToken));
         return new CloudLicenseSync(Now, items.Count, items.Count(i => i.Outcome == "installed"), items.Count(i => i.Outcome == "renewed"),
             items.Count(i => i.Outcome == "unchanged"), items.Count(i => i.Outcome == "skipped"), items.Count(i => i.Outcome == "failed"), items);
+    }
+
+    /// <summary>
+    /// Keeps the billing period the cloud reported with each licence (interval × count, renews, renewal date; 2026-11-29) for the subscriptions list.
+    /// A licence without it (an older cloud, a trial, a free licence) leaves no entry; subscriptions the cloud no longer lists are forgotten.
+    /// </summary>
+    private async Task RememberBillingAsync(IReadOnlyList<CloudLicense> received, CancellationToken cancellationToken)
+    {
+        var now = Now;
+        var billing = new Dictionary<string, CloudBillingState>(StringComparer.Ordinal);
+        foreach (var license in received)
+        {
+            if (Clip(license.SubscriptionId, 100) is not { Length: > 0 } subscription || CloudBillingPeriod.Interval(Clip(license.Interval, 20)) is not { } interval) continue;
+            billing[subscription] = new CloudBillingState
+            {
+                Interval = interval, IntervalCount = CloudBillingPeriod.Count(license.IntervalCount), Renews = license.Renews,
+                RenewsAt = license.Renews == true ? license.RenewsAt : null, ReportedAt = now,
+            };
+        }
+        await store.UpdateConnectionAsync(db, "system", s => s.Billing.Count == 0 && billing.Count == 0 ? s : s with { Billing = billing }, cancellationToken);
     }
 
     private static string Summary(CloudLicenseSync sync) =>

@@ -6917,6 +6917,27 @@
   <data name="CloudPricePer" xml:space="preserve"><value>{0} ανά {1}</value></data>
   <data name="CloudPricePerPlusTax" xml:space="preserve"><value>{0} ανά {1} + φόρος</value></data>
   <data name="CloudPricePlusTax" xml:space="preserve"><value>{0} + φόρος</value></data>
+  <data name="CloudPriceRecurring" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="CloudPriceRecurringPlusTax" xml:space="preserve"><value>{0} {1} + φόρος</value></data>
+  <data name="CloudIntervalEvery_day" xml:space="preserve"><value>{0, plural, one {κάθε # ημέρα} other {κάθε # ημέρες}}</value></data>
+  <data name="CloudIntervalEvery_week" xml:space="preserve"><value>{0, plural, one {κάθε # εβδομάδα} other {κάθε # εβδομάδες}}</value></data>
+  <data name="CloudIntervalEvery_month" xml:space="preserve"><value>{0, plural, one {κάθε # μήνα} other {κάθε # μήνες}}</value></data>
+  <data name="CloudIntervalEvery_year" xml:space="preserve"><value>{0, plural, one {κάθε # έτος} other {κάθε # έτη}}</value></data>
+  <data name="CloudIntervalEverySingle_day" xml:space="preserve"><value>κάθε ημέρα</value></data>
+  <data name="CloudIntervalEverySingle_week" xml:space="preserve"><value>κάθε εβδομάδα</value></data>
+  <data name="CloudIntervalEverySingle_month" xml:space="preserve"><value>κάθε μήνα</value></data>
+  <data name="CloudIntervalEverySingle_year" xml:space="preserve"><value>κάθε έτος</value></data>
+  <data name="CloudBillingPeriod" xml:space="preserve"><value>Περίοδος χρέωσης</value></data>
+  <data name="CloudBillingPeriod_day" xml:space="preserve"><value>{0, plural, one {Κάθε # ημέρα} other {Κάθε # ημέρες}}</value></data>
+  <data name="CloudBillingPeriod_week" xml:space="preserve"><value>{0, plural, one {Κάθε # εβδομάδα} other {Κάθε # εβδομάδες}}</value></data>
+  <data name="CloudBillingPeriod_month" xml:space="preserve"><value>{0, plural, one {Κάθε # μήνα} other {Κάθε # μήνες}}</value></data>
+  <data name="CloudBillingPeriod_year" xml:space="preserve"><value>{0, plural, one {Κάθε # έτος} other {Κάθε # έτη}}</value></data>
+  <data name="CloudBillingPeriodSingle_day" xml:space="preserve"><value>Ημερήσια</value></data>
+  <data name="CloudBillingPeriodSingle_week" xml:space="preserve"><value>Εβδομαδιαία</value></data>
+  <data name="CloudBillingPeriodSingle_month" xml:space="preserve"><value>Μηνιαία</value></data>
+  <data name="CloudBillingPeriodSingle_year" xml:space="preserve"><value>Ετήσια</value></data>
+  <data name="CloudSubscriptionRenews" xml:space="preserve"><value>Ανανεώνεται {0}· επόμενη ανανέωση στις {1}</value></data>
+  <data name="CloudSubscriptionEnds" xml:space="preserve"><value>Δεν ανανεώνεται: λήγει στις {0}</value></data>
   <data name="CloudInterval_day" xml:space="preserve"><value>ημέρα</value></data>
   <data name="CloudInterval_week" xml:space="preserve"><value>εβδομάδα</value></data>
   <data name="CloudInterval_month" xml:space="preserve"><value>μήνα</value></data>
@@ -7127,6 +7148,7 @@
   <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>Το ContextIndex Cloud δεν γνωρίζει αυτή τη λήψη.</value></data>
   <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Αυτή η λήψη είναι για το ContextIndex {0}, όχι για αυτή την έκδοση {1}.</value></data>
   <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>Το {0} δεν διαθέτει προς πώληση έκδοση {1}· επιλέξτε Business ή Professional.</value></data>
+  <data name="Svc_CloudBillingPeriodUnavailable" xml:space="preserve"><value>Η έκδοση {1} του {0} δεν πωλείται για αυτή την περίοδο χρέωσης· επιλέξτε μία από τις περιόδους που εμφανίζει το κατάστημα.</value></data>
   <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Εισαγάγετε το κλειδί άδειας και το e-mail που χρησιμοποιήθηκε στην πληρωμή.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Καμία άδεια δεν αντιστοιχεί σε αυτό το κλειδί και αυτή τη διεύθυνση e-mail.</value></data>
   <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>Δεν υπάρχει αγορά σε εξέλιξη.</value></data>

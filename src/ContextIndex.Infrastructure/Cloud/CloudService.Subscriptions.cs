@@ -38,11 +38,12 @@ public sealed partial class CloudService
             var graceEnds = payload.ExpiresAt?.AddDays(payload.GraceDays);
             var refund = state.Refunds.GetValueOrDefault(payload.Subscription);
             var moves = transfers.GetValueOrDefault(payload.Subscription);
+            var billing = state.Billing.GetValueOrDefault(payload.Subscription);
             list.Add(new CloudSubscriptionInfo(pluginId, catalog.Plugins.FirstOrDefault(p => p.Id == pluginId)?.Name, payload.Subscription, payload.LicenseId, payload.Edition,
                 payload.Seats?.Count ?? 1, payload.UserSeats, payload.ExpiresAt, payload.GraceDays, graceEnds, payload.ExpiresAt < now && graceEnds >= now, moves?.Remaining,
                 moves?.PeriodEndsAt, payload.PreviousLicenseId is null ? payload.IssuedAt.AddDays(RefundWindowDays) : refund?.WindowEndsAt,
                 state.Linked && refund is null, refund is null ? null : new CloudRefundInfo(refund.RefundId, refund.Status, refund.WithinWindow, refund.WindowEndsAt, refund.RequestedAt,
-                    refund.RequestedBy)));
+                    refund.RequestedBy), billing?.Interval, billing?.IntervalCount ?? 1, billing?.Renews, billing?.Renews == true ? billing.RenewsAt ?? payload.ExpiresAt : null));
         }
         return new CloudSubscriptions(list.OrderBy(s => s.PluginId, StringComparer.Ordinal).ToList(), RefundWindowDays, DefaultGraceDays, FreeMovesPerYear, TransfersNote);
     }
