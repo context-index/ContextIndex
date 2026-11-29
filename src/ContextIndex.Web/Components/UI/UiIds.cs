@@ -63,7 +63,7 @@ public enum PathState { Unknown, Checking, Ok, Nested, Duplicate, OutsideRoots, 
 public sealed record UiOption<TValue>(TValue Value, string Label, string? Description = null, string? Icon = null, bool Disabled = false);
 
 /// <summary>A tab of <see cref="TabBar"/>.</summary>
-public sealed record TabItem(string Key, string Label, int? Count = null, string? Icon = null);
+public sealed record TabItem(string Key, string Label, int? Count = null, string? Icon = null, string? UiId = null);
 
 /// <summary>A bar of <see cref="BarChart"/> (Secondary is drawn stacked on top, e.g. failures).</summary>
 public sealed record ChartBar(string Label, double Value, double Secondary = 0, string? Detail = null, bool Highlight = false);

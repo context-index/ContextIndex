@@ -5,10 +5,11 @@
 @inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
 
 <div class="ci-page-grid" data-ui-id="admin.settings.code-extensions" id="code-extensions">
+    <TextField Immediate="true" @bind-Value="query" Label="@L["Search"]" />
     <Section Flush="true" data-testid="analyzer-registry" Id="analyzer-registry" data-ui-id="admin.settings.code-extensions.analyzers">
         <TitleContent>@L["AnalyzerRegistry"] <Badge>@analyzers.Count</Badge></TitleContent>
         <ChildContent>
-            <DataTable Items="analyzers" Caption="@L["AnalyzerRegistry"]" MinWidth="320px">
+            <DataTable Items="FilteredAnalyzers" Caption="@L["AnalyzerRegistry"]" MinWidth="320px">
                 <HeaderContent>
                     <SortHeader Title="@L["Analyzer"]" SortBy="a => a.DisplayName" />
                     <SortHeader Title="@L["Type"]" SortBy="a => a.Type" Class="ci-col-sm" />
@@ -19,6 +20,7 @@
                 <RowTemplate>
                     <td>
                         <span class="ci-cell-title">@context.DisplayName</span>
+                        @if (context.Origin == "built-in") { <Badge>@L["AccelerationSource_built-in"]</Badge> }
                         <div class="ci-cell-sub ci-mono ci-break">@context.Id</div>
                         <div class="ci-cell-sub ci-merge-md"><span class="ci-mono">@context.Version</span> · @context.Origin</div>
                     </td>
@@ -56,7 +58,7 @@
                     }
                 </div>
             </div>
-            <DataTable Items="languages" Caption="@L["SupportedLanguages"]" MinWidth="880px" Paginate="false" Dense="true">
+            <DataTable Items="FilteredLanguages" Caption="@L["SupportedLanguages"]" MinWidth="880px" Paginate="false" Dense="true">
                 <HeaderContent>
                     <SortHeader Title="@L["Language"]" SortBy="l => l.Language.DisplayName" />
                     <SortHeader Title="@L["AnalysisDepth"]" SortBy="l => (int)l.Level" />
@@ -103,11 +105,12 @@
     </Section>
     <Section Title="@L["EmbeddingProviders"]" Id="embedding-providers" data-ui-id="admin.settings.code-extensions.embedding-providers">
         <ul class="ci-providers" role="list">
-            @foreach (var factory in Embeddings.Factories.OrderBy(f => f.ProviderId, StringComparer.Ordinal))
+            @foreach (var factory in Embeddings.Factories.Where(f => Matches(f.DisplayName, f.ProviderId)).OrderBy(f => f.ProviderId, StringComparer.Ordinal))
             {
                 <li>
                     <Icon Path="@Icons.Chip" Size="16" />
                     <span>@factory.DisplayName</span>
+                    @if (factory is ContextIndex.Infrastructure.Embeddings.OnnxEmbeddingProviderFactory or ContextIndex.Infrastructure.Embeddings.OllamaEmbeddingProviderFactory or ContextIndex.Infrastructure.Embeddings.OpenAiCompatibleEmbeddingProviderFactory) { <Badge>@L["AccelerationSource_built-in"]</Badge> }
                     <span class="ci-mono ci-xs ci-muted">@factory.ProviderId</span>
                 </li>
             }

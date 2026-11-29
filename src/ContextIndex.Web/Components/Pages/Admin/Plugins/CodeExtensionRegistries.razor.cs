@@ -6,6 +6,15 @@ namespace ContextIndex.Web.Components.Pages.Admin.Plugins;
 
 public partial class CodeExtensionRegistries
 {
+    private string query = "";
+
+    private bool Matches(params IEnumerable<string> terms) =>
+        terms.Any(term => term.Contains(this.query.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private IReadOnlyList<AnalyzerDescriptor> FilteredAnalyzers => this.analyzers.Where(a => Matches(a.DisplayName, a.Id, a.Type, a.Origin)).ToList();
+    private IReadOnlyList<LanguageAnalysis> FilteredLanguages => this.languages.Where(l => Matches(l.Language.DisplayName, l.Language.Id)
+        || Matches(l.Language.Extensions) || Matches(l.Language.FileNames) || Matches(l.Analyzers)).ToList();
+
     private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
 
     private IReadOnlyList<LanguageAnalysis> languages = [];
