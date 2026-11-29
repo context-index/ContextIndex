@@ -1,0 +1,61 @@
+{
+  "voice": {
+    "name": "Jesse – Elearning",
+    "provider": "ElevenLabs",
+    "id": "4N8zjn9tVNuDEBFWVHAq",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "use_speaker_boost": true,
+      "speed": 1
+    }
+  },
+  "lines": [
+    {
+      "id": "open",
+      "scene": "opening",
+      "holdAfterFrames": 6,
+      "text": "How does Gin get a name out of a request path? Let’s follow that question through ContextIndex, starting with the repository.",
+      "say": "How does Gin get a name out of a request path? Let’s follow that question through Context Index, starting with the repository."
+    },
+    {
+      "id": "index",
+      "scene": "indexing",
+      "holdAfterFrames": 39,
+      "text": "First, index the project. ContextIndex scans the files, extracts their contents, and connects the symbols it finds. Watch the stage counts advance until the run finishes.",
+      "say": "First, index the project. Context Index scans the files, extracts their contents, and connects the symbols it finds. Watch the stage counts advance until the run finishes."
+    },
+    {
+      "id": "search",
+      "scene": "search",
+      "holdAfterFrames": 54,
+      "text": "Type the question the way you’d ask a teammate. The results lead from the router code to an example in the guide, with a file and line range for each match."
+    },
+    {
+      "id": "load",
+      "scene": "models",
+      "holdAfterFrames": 108,
+      "text": "To ask the next question on this machine, load a local chat model. Watch it read the file and move layers onto the graphics card. On this first load, it tests the device before preparing the context. When the model starts answering, its card shows how fast it generates text."
+    },
+    {
+      "id": "answer",
+      "scene": "chat",
+      "holdAfterFrames": 60,
+      "text": "Now ask how the handler reads that name. Follow the citation beneath the answer to the guide, where you can check the route pattern and the call that reads the parameter."
+    },
+    {
+      "id": "connect",
+      "scene": "graph",
+      "holdAfterFrames": 42,
+      "text": "There’s another way into this question. The connections beside the search results show how Gin registers a route. Follow both calls from its routing method to see the evidence for each link."
+    },
+    {
+      "id": "close",
+      "scene": "end",
+      "text": "Open your own project in ContextIndex and follow a question back to its source.",
+      "say": "Open your own project in Context Index and follow a question back to its source."
+    }
+  ]
+}

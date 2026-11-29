@@ -10,16 +10,16 @@ Without takes (`--silent`), the same timeline is built from an estimate of each 
 written: the picture can be timed and reviewed before any character is spent.
 
 Usage: python scripts/intro-tour/build-timeline.py [--silent]
+       python scripts/intro-tour/build-timeline.py --intro intro-v5 [--silent]
 """
+import argparse
 import json
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]  # tools/media/remotion
 ID = "intro-tour"
-ROOT = PROJECT / "out" / ID  # work folder (trimmed takes, intermediate mixes); not in Git
 FPS = 30
 OVERLAP = 20            # frames two neighbouring scenes overlap (cross-fade with push and blur, as in v2)
 SCENE_LEAD = 16         # a product scene starts this many frames before its line
@@ -81,31 +81,43 @@ def speech_end(p: Path) -> float:
 
 
 def main() -> None:
-    silent = "--silent" in sys.argv
-    ROOT.mkdir(parents=True, exist_ok=True)
-    lines = json.loads((PROJECT / "narration" / ID / "narration.json").read_text(encoding="utf-8"))["lines"]
-    work = ROOT / "voice-trim"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--intro", choices=(ID, "intro-v5"), default=ID)
+    parser.add_argument("--silent", action="store_true")
+    args = parser.parse_args()
+    silent = args.silent
+    v5 = args.intro == "intro-v5"
+    choreography = {"opening": 80, "indexing": 220, "search": 220, "models": 300, "chat": 220, "graph": 220, "end": 40} if v5 else ANIM
+    gap, opening_gap, closing_gap = (0.38, 0.7, 0.68) if v5 else (GAP, OPEN_TO_PRODUCT, BEFORE_CLOSE)
+    public = PROJECT / "public" / args.intro
+    root = PROJECT / "out" / args.intro
+    root.mkdir(parents=True, exist_ok=True)
+    lines = json.loads((PROJECT / "narration" / args.intro / "narration.json").read_text(encoding="utf-8"))["lines"]
+    work = root / "voice-trim"
     work.mkdir(exist_ok=True)
-    t = FIRST
+    t = 0.55 if v5 else FIRST
     placed = []
     for i, line in enumerate(lines):
         if i == 1:
-            t += OPEN_TO_PRODUCT - GAP
+            t += opening_gap - gap
         if line["scene"] == "end":
-            t += BEFORE_CLOSE - GAP
+            t += closing_gap - gap
         start = round(t * FPS) / FPS
         if silent:
-            length, pauses, wav = len(line["text"].split()) / WORDS_PER_SECOND, [], None
+            spoken = line.get("say", line["text"]) if v5 else line["text"]
+            length, pauses, wav = len(spoken.split()) / (2.7 if v5 else WORDS_PER_SECOND), [], None
         else:
             wav = work / f"{line['id']}.wav"
-            trim(PROJECT / "public" / ID / "voice-raw" / f"{line['id']}.mp3", wav)
+            trim(public / "voice-raw" / f"{line['id']}.mp3", wav)
             length = speech_end(wav)
             pauses = [(a, b) for a, b in silences(wav) if b < length - 0.05]
         placed.append({"id": line["id"], "scene": line["scene"], "text": line["text"], "file": wav, "start": start,
                        "end": start + length, "pauses": pauses})
-        t = start + length + GAP
-    total = placed[-1]["end"] + TAIL
+        t = start + length + gap + line.get("holdAfterFrames", 0) / FPS
+    total = placed[-1]["end"] + (1.8 if v5 else TAIL)
     total_frames = round(total * FPS)
+    if v5:
+        total = total_frames / FPS  # the WAV and encoded picture end on the same frame
 
     loudness = "n/a (silent)"
     if not silent:
@@ -116,7 +128,7 @@ def main() -> None:
             ms = round(p["start"] * 1000)
             chains.append(f"[{k}:a]adelay={ms}|{ms},apad=whole_dur={total:.3f}[a{k}]")
         mix = "".join(f"[a{k}]" for k in range(len(placed))) + f"amix=inputs={len(placed)}:normalize=0:duration=longest,atrim=0:{total:.3f}[m]"
-        raw = ROOT / "voice-mix-raw.wav"
+        raw = root / "voice-mix-raw.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains + [mix]), "-map", "[m]",
                         "-ar", "48000", "-ac", "1", str(raw)], check=True)
         log = ffmpeg(["-v", "info", "-i", str(raw), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"])
@@ -124,7 +136,7 @@ def main() -> None:
         af = (f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
               f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,"
               f"afade=t=out:st={total - FADE_OUT:.3f}:d={FADE_OUT}")
-        out = PROJECT / "public" / ID / "voice.wav"
+        out = public / "voice.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", af, "-ar", "48000", "-ac", "2", str(out)], check=True)
         raw.unlink()
         loudness = f"{m['input_i']} LUFS -> -16"
@@ -139,7 +151,7 @@ def main() -> None:
     for i, p in enumerate(placed):
         last = i == len(placed) - 1
         dur = (total_frames if last else froms[i + 1] + OVERLAP) - froms[i]
-        pace = min(MAX_PACE, max(1.0, (dur - (0 if last else OVERLAP) - HOLD) / ANIM[p["scene"]]))
+        pace = min(MAX_PACE, max(1.0, (dur - (0 if last else OVERLAP) - HOLD) / choreography[p["scene"]]))
         voice_at = round(p["start"] * FPS) - froms[i]
         scenes.append({
             "id": p["scene"],
@@ -158,7 +170,9 @@ def main() -> None:
         "scenes": scenes,
         "lines": [{"id": p["id"], "text": p["text"], "start": round(p["start"] * FPS), "end": round(p["end"] * FPS)} for p in placed],
     }
-    (PROJECT / "src" / "compositions" / ID / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
+    if v5:
+        timeline["timing"] = "provisional" if silent else "measured"
+    (PROJECT / "src" / "compositions" / args.intro / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
     for p, s in zip(placed, scenes):
         print(f"{p['id']:10s} voice {p['start']:6.2f}-{p['end']:6.2f}  scene {s['from']:4d}+{s['duration']:4d}  pace {s['pace']:.2f}")
     print(f"total {total:.2f} s, {total_frames} frames; loudness {loudness}")

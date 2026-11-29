@@ -65,6 +65,6 @@
         "api" => L["TokenChannelApi"],
         "mcp" => L["TokenChannelMcp"],
         "chat" => L["TokenChannelChat"],
-        _ => channel,
+        _ => MonitoringUi.UsageChannelName(L, channel),
     };
 }
