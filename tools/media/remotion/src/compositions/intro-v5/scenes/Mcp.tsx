@@ -22,7 +22,7 @@ export const Mcp: React.FC<{duration: number}> = ({duration}) => {
   const reply = showDocument ? evidence.document : evidence.search;
   return (
     <AbsoluteFill style={{perspective: 2400}}>
-      <Caption index={2} kicker="Model Context Protocol" lines={['Give your agent', {text: 'the source.', accent: true}]}
+      <Caption index={1} kicker="Model Context Protocol" lines={['Give your agent', {text: 'the source.', accent: true}]}
         sub="Use the same index from Codex, Claude Code or another MCP client." width={550} size={68} top={-45}>
         <Reveal at={28} style={{marginTop: 30}}>
           <div style={{font: `500 19px ${FONT.ui}`, color: C.text2, marginBottom: 7}}>Local connection · stdio</div>

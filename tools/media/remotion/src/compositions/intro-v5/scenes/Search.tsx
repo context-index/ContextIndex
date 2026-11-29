@@ -97,7 +97,7 @@ export const Search: React.FC<{duration: number}> = ({duration}) => {
           </div>
         </div>
       </Window>
-      <Caption index={3} kicker="Hybrid search" lines={['Find a passage.', {text: 'Read the lines.', accent: true}]}
+      <Caption index={4} kicker="Hybrid search" lines={['Find a passage.', {text: 'Read the lines.', accent: true}]}
         sub="The search finds Gin’s router and its worked example." width={553} size={66} />
     </AbsoluteFill>
   );

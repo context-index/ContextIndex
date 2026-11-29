@@ -159,7 +159,7 @@ export const Chat: React.FC<{duration: number}> = ({duration}) => {
           </div>
         </div>
       </Window>
-      <Caption index={5} kicker="AI chat" lines={['Read the answer.', {text: 'Follow the source.', accent: true}]}
+      <Caption index={8} kicker="AI chat" lines={['Read the answer.', {text: 'Follow the source.', accent: true}]}
         sub="Inspect the passage behind a citation." width={555} size={62} top={-148} />
       <Passage amount={detail} />
     </AbsoluteFill>

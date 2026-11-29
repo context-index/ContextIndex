@@ -88,7 +88,8 @@ def main() -> None:
     args = parser.parse_args()
     silent = args.silent
     v5 = args.intro == "intro-v5"
-    choreography = {"opening": 80, "indexing": 220, "mcp": 190, "search": 220, "models": 300, "chat": 220, "graph": 220, "end": 40} if v5 else ANIM
+    choreography = {"opening": 80, "mcp": 190, "indexing": 220, "embeddings": 260, "search": 220, "graph": 220,
+                    "library": 180, "models": 300, "chat": 220, "end": 40} if v5 else ANIM
     gap, opening_gap, closing_gap = (0.38, 0.7, 0.68) if v5 else (GAP, OPEN_TO_PRODUCT, BEFORE_CLOSE)
     public = PROJECT / "public" / args.intro
     root = PROJECT / "out" / args.intro

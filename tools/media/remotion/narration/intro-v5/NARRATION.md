@@ -1,22 +1,24 @@
-# Narration for ContextIndex intro v5
+# English narration for intro v5
 
-Studio cut 3 leads with the **Model Context Protocol (MCP)**. Eight measured Jesse takes contain **220 spoken words** and fill **2,864 frames at 30 fps (95.47 s)**. Count the whitespace-delimited words of each pronunciation script when supplied. Speech boundaries are rounded to video frames.
+Studio cut 4 runs **3,250 frames at 30 fps (108.33 s)**. Its ten Jesse recordings contain **237 spoken words** and **1,387 characters**. Counts use the pronunciation script where provided. Timing is rounded to video frames.
 
 | Take | Picture (s) | Speech (s) | English script |
 |---|---:|---:|---|
 | open | 0.00–10.10 | 0.53–9.07 | ContextIndex connects your coding assistant to indexed code and documentation through the Model Context Protocol, or MCP. |
-| index | 9.43–24.00 | 9.97–22.17 | First, index the project. ContextIndex scans the files, extracts their contents, and connects the symbols it finds. Watch the stage counts advance until the run finishes. |
-| mcp | 23.33–33.23 | 23.87–32.50 | Your assistant searches Gin with a read-only tool. The result gives a file path and line range. A second tool opens the cited passage. |
-| search | 32.57–45.33 | 33.10–43.03 | Type the question the way you’d ask a teammate. The results lead from the router code to an example in the guide, with a file and line range for each match. |
-| load | 44.67–64.80 | 45.20–64.07 | To ask the next question on this machine, load a local chat model. Watch it read the file and move layers onto the graphics card. On this first load, it tests the device before preparing the context. When the model starts answering, its card shows how fast it generates text. |
-| answer | 64.13–76.77 | 64.67–74.23 | Now ask the local model about the code you found. Open the citation beneath its answer to see the passage it used and check the exact lines for yourself. |
-| connect | 76.10–89.33 | 76.63–87.47 | There’s another way into this question. The connections beside the search results show how Gin registers a route. Follow both calls from its routing method to see the evidence for each link. |
-| close | 88.67–95.47 | 89.53–93.67 | Connect your assistant through MCP. Check the cited lines. |
+| mcp | 9.43–19.33 | 9.97–18.60 | Your assistant searches Gin with a read-only tool. The result gives a file path and line range. A second tool opens the cited passage. |
+| index | 18.67–32.23 | 19.20–31.40 | First, index the project. ContextIndex scans the files, extracts their contents, and connects the symbols it finds. Watch the stage counts advance until the run finishes. |
+| embed | 31.57–51.10 | 32.10–50.20 | Embeddings turn passages into searchable vectors. Choose multilingual E5 for speed, EmbeddingGemma for code, or BGE-M3 for long passages. To add another, find it on Hugging Face, check ONNX compatibility, then download it. |
+| search | 50.43–58.77 | 50.97–57.70 | Hybrid search combines keywords and meaning. Each match points to the original file and lines. |
+| connect | 58.10–64.17 | 58.63–63.17 | Follow Gin’s two outgoing calls to see the source behind each connection. |
+| library | 63.50–76.23 | 64.03–75.33 | Chat models generate answers. For a larger one, open Local AI models, search Hugging Face, and download a GGUF file that fits your memory. |
+| load | 75.57–95.70 | 76.10–94.97 | To ask the next question on this machine, load a local chat model. Watch it read the file and move layers onto the graphics card. On this first load, it tests the device before preparing the context. When the model starts answering, its card shows how fast it generates text. |
+| answer | 95.03–102.20 | 95.57–101.20 | Ask about the code. Open the citation under the answer and check the lines yourself. |
+| close | 101.53–108.33 | 102.40–106.53 | Connect your assistant through MCP. Check the cited lines. |
 
 ## Voice and timing
 
-ElevenLabs Jesse – Elearning (`4N8zjn9tVNuDEBFWVHAq`), `eleven_multilingual_v2`, stability 0.5, similarity 0.75, style 0, speaker boost on, speed 1.0. Three fresh recordings introduce MCP, narrate its two tool calls and close on connecting a coding assistant. They used 122, 134 and 58 characters. Indexing, web search, local models, chat and graph reuse the previous performances. The complete spoken script contains 1,259 characters. The three new takes and their mix are in `intro-v5/review-03/` at `6c1a49e1c` on the local `media-assets` branch. The registry resolves the earlier five takes from their original paths.
+Jesse – Elearning (`4N8zjn9tVNuDEBFWVHAq`), ElevenLabs Multilingual v2, speed 1.0, stability 0.5, similarity 0.75, style 0 and speaker boost on. Five new takes cover embedding selection (234 characters), hybrid search (94), graph (73), chat-model download (142) and the cited answer (84). The other five takes reuse their recorded performances. The original review 3 mix and its eight-line script can be restored at source revision `e68735f79`. The current registry resolves all ten inputs and the new mix, archived at `d21eeb538` on local `media-assets`.
 
-The local GPU line ends at 64.07 s and chat begins at 64.67 s. The mix keeps a 75 ms tail after each measured line and tapers its last 25 ms. The verifier samples the quiet part of each join and checks the 0.60 s GPU-to-chat pause. Six reading frames on that shot preserve the repair made after the first MP4. Adjacent picture sequences overlap by 20 frames. The closing lockup holds 1.8 seconds after the last word.
+The GPU speech ends at **94.97 s** and chat starts at **95.57 s**, a **0.60-second** pause. The mix keeps 75 ms of audio after each measured line and tapers the last 25 ms. The verifier checks for unexpected signals between all ten takes. The closing invitation holds for 1.8 seconds after the final word.
 
-The stereo 48 kHz mix measured −16.0 LUFS integrated, 3.7 LU loudness range and −4.5 dBTP. Rebuilding the measured timeline records the WAV’s SHA-256 so an already-open Studio tab requests the revised audio. For picture edits, save the TSX and continue previewing. [Studio, editing and audio commands](STORYBOARD.md)
+The final mix is stereo PCM at 48 kHz. FFmpeg measured −16.0 LUFS integrated, 2.7 LU range and −4.5 dBTP. The generated timeline records its SHA-256 so Studio requests the correct audio after edits. Voice and picture timing come from the same timeline. [Mix and production measurements](PRODUCTION.md) · [Studio, editing and audio commands](STORYBOARD.md)
