@@ -235,7 +235,7 @@
         ContextIndex.Infrastructure.Updates.UpdateService.NotificationKind or ContextIndex.Infrastructure.Updates.UpdateService.SecurityNotificationKind
             or ContextIndex.Infrastructure.Updates.Install.InAppUpdateService.InstalledNotificationKind
             or ContextIndex.Infrastructure.Updates.Install.InAppUpdateService.FailedNotificationKind
-            when scope?.IsAdministrator == true => ("/admin/updates", L["NavUpdates"]),
+            when scope?.IsAdministrator == true => ("/admin/updates?tab=available", L["NavUpdates"]),
         _ => null,
     };
 

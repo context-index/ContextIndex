@@ -1,0 +1,22 @@
+using ContextIndex.Infrastructure.Updates;
+
+namespace ContextIndex.Web.Components.Pages.Admin;
+
+public partial class UpdatesPage
+{
+    private bool countedUpgrade;
+
+    private void OnTabViewed(string tab)
+    {
+        if (tab != "available" || this.countedUpgrade || this.status?.UpdateAvailable != true || this.install is null) return;
+        this.countedUpgrade = true;
+        CountUpgradeView();
+    }
+
+    private string releaseSearch = "";
+
+    private IReadOnlyList<ReleaseInfo> FilteredTimeline => this.Timeline.Where(release =>
+        release.Version.Contains(this.releaseSearch.Trim(), StringComparison.OrdinalIgnoreCase)
+        || release.Name.Contains(this.releaseSearch.Trim(), StringComparison.CurrentCultureIgnoreCase)
+        || release.Notes.Contains(this.releaseSearch.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
+}

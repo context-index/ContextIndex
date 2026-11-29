@@ -295,7 +295,7 @@ public sealed partial class DocsPartC
 
     private async Task CaptureSecurityReleaseAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/admin/updates");
+        await GotoAsync(page, "/admin/updates?tab=available");
         if (await page.Locator("[data-testid=update-security]").CountAsync() == 0)
         {
             log($"    updates/security-release [{variant}]: no security release (the update check against the local feed failed); the previous capture is kept");
@@ -307,7 +307,7 @@ public sealed partial class DocsPartC
             { "bell", "[data-testid=notification-bell]" },
             { "security", "[data-testid=update-security]" },
             { "latest", "[data-testid=update-latest]" },
-            { "installed", "[data-testid=installed-version]" },
+            { "installed", "[data-ui-id='admin.updates.tab.current']" },
         }, until: "section:has([data-testid=update-check])", below: 40, fade: true);
         // "Install from the application" (website/docs/administration/updates.mdx, "When a server cannot install by itself"): the showcase runs
         // from a build output, so the panel shows why this server cannot install the release itself and the manual commands.
@@ -332,7 +332,7 @@ public sealed partial class DocsPartC
         Environment.SetEnvironmentVariable(containerVariable, "true");
         try
         {
-            await GotoAsync(page, "/admin/updates");
+            await GotoAsync(page, "/admin/updates?tab=available");
             if (await page.Locator("[data-ui-id='admin.updates.upgrade.container']").CountAsync() == 0)
             {
                 log($"    updates/container [{variant}]: no newer release in the last check; the previous capture is kept");
