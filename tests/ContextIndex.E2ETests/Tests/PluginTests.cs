@@ -153,7 +153,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
             await Expect(Detail.Locator("[data-testid=plugin-dependency]").Filter(new() { HasText = file })).ToHaveCountAsync(1);
         await CopyAndReadClipboardAsync(Detail.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }).First, text => text == hash, "the hash in the clipboard");
         await ExpectSnackbarAsync("Copied to the clipboard.");
-        await GotoAsync("/admin/plugins/settings");
+        await GotoAsync("/admin/settings");
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
         // Not analyzed yet: the service is unknown.
         await SearchEntitiesAsync("OrderService");
@@ -186,8 +186,9 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(Detail.Locator("[data-testid=plugin-contributions]")).ToContainTextAsync("content-analyzer:proto");
         await Expect(Detail).ToContainTextAsync("Approved by Administrator");
         await Expect(Detail).ToContainTextAsync("Reviewed in E2E");
-        await GotoAsync("/admin/plugins/settings");
+        await GotoAsync("/admin/settings");
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToContainTextAsync("plugin:sample-proto");
+        await GotoAsync("/admin/plugins/settings");
         var approvals = Page.Locator("[data-testid=plugin-approvals] tbody tr").Filter(new() { HasText = hash });
         await Expect(approvals).ToHaveCountAsync(1);
 
@@ -210,8 +211,9 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await ConfirmDialogAsync("Revoke");
         await ExpectSnackbarAsync("The plugin was deactivated");
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Needs approval");
-        await GotoAsync("/admin/plugins/settings");
+        await GotoAsync("/admin/settings");
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
+        await GotoAsync("/admin/plugins/settings");
         await Expect(approvals).ToHaveCountAsync(0);
         await GotoAsync("/admin/plugins");
         runsBefore = await RunCountAsync();
@@ -358,6 +360,7 @@ public sealed class PluginConfigurationTests(PluginConfigurationFixture fixture,
         await Expect(approval).ToHaveCountAsync(1);
         await Expect(approval).ToContainTextAsync("Read-only here");
         await Expect(approval.GetByRole(AriaRole.Button, new() { Name = "Revoke" })).ToHaveCountAsync(0);
+        await GotoAsync("/admin/settings");
         await Expect(Page.Locator("[data-testid=analyzer-registry] tbody tr").Filter(new() { HasText = "Protocol Buffers" })).ToContainTextAsync("plugin:sample-proto");
         await AssertHealthyAsync();
     }

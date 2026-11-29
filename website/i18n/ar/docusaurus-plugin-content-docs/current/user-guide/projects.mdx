@@ -684,3 +684,27 @@ class="ci-ui" data-key="EntitiesByKind">الكيانات حسب النوع</span
 - [النماذج والتضمينات](./models-and-embeddings): نماذج التضمين وملفاته التعريفية
 - [اتصالات قواعد البيانات](../administration/database-connections) و[قاعدة البيانات](../administration/database)
 - [الإعدادات](../administration/settings): أنواع الملفات الافتراضية والاستثناءات وإعدادات الفهرسة الافتراضية
+
+## فضاءات المتجهات {#vector-spaces}
+
+ينقل قسم <span class="ci-ui" data-key="VectorSpacesTitle">فضاءات المتجهات</span> مشروعًا إلى نموذج تضمين آخر دون توقف: يُبنى فضاء متجهات جديد في الخلفية بينما يواصل الفضاء النشط الإجابة عن عمليات البحث، ثم يُفعَّل في خطوة واحدة، وتبقى النسخة السابقة متاحة للتراجع إليها.
+
+1. <span class="ci-ui" data-key="GroupBy_project">المشروع</span>: المشروع الذي تُعرض نسخه.
+2. <span class="ci-ui" data-key="VectorSearchBackend">البحث المتجهي لهذا المشروع</span> (فقط عندما يساهم مكوّن إضافي ببحث متجهي): اختيار المشروع الخاص، أو <span class="ci-ui">مثل جميع المشاريع (…)</span> الذي يتبع الاختيار في نقاط التوسعة.
+3. <span class="ci-ui" data-key="VectorSpaceProfile">نموذج التضمين لفضاء المتجهات الجديد</span> و<span class="ci-ui" data-key="VectorSpaceBuild">بناء فضاء المتجهات</span>: يبدأ البناء بالمكوّن الإضافي المختار للبناء (<span class="ci-ui" data-key="VectorSpaceBuildStarted">يجري بناء فضاء المتجهات في الخلفية.</span>). ودون مكوّن إضافي للبناء يعرض القسم: <span class="ci-ui" data-key="VectorSpacesNoBuilder">يتطلب بناء فضاء متجهات جديد مكوّنًا إضافيًا لبناء فضاءات المتجهات (اختره ضمن نقاط التوسعة). ويظل بإمكانك تفعيل النسخ الموجودة والتراجع إليها وإزالتها.</span> ويسجّل البناء الأول فضاء المتجهات المستخدم حاليًا بوصفه النسخة 1.
+4. <span class="ci-ui" data-key="VectorSpaceRollback">التراجع</span>: يعيد المشروع إلى نسخته السابقة بعد التأكيد.
+5. النسخ، الأحدث أولًا، مع نموذج التضمين والحالة (<span class="ci-ui" data-key="VectorSpaceState_building">قيد البناء</span>، <span class="ci-ui" data-key="AccelerationState_ready">جاهز</span>، <span class="ci-ui" data-key="Active">نشط</span>، <span class="ci-ui" data-key="VectorSpaceState_retired">مُستبدَل</span>، <span class="ci-ui" data-key="ChatStatusError">فشل</span>) والتقدم (<span class="ci-ui">… من … (…٪)</span>) والإجراءات <span class="ci-ui" data-key="Cancel">إلغاء</span> (قيد البناء) و<span class="ci-ui" data-key="VectorSpaceActivate">تفعيل</span> (جاهز) و<span class="ci-ui" data-key="PluginUninstall">إزالة</span> (مُستبدَل أو فاشل؛ تحذف الصيانة التالية المتجهات). ويعيد <span class="ci-ui" data-key="Refresh">تحديث</span> تحميل التقدم.
+
+يجعل التفعيل ملف التضمين التعريفي للنسخة ملفَّ المشروع، وتستخدمه عمليات البحث والفهرسة بدءًا من الاستدعاء التالي. ويُسجَّل كل خطوة في سجل التدقيق (`vector-space.version-created`، `vector-space.build-cancelled`، `vector-space.version-activated`، `vector-space.rolled-back`، `vector-space.version-removed`) مع الملف التعريفي قبل التغيير وبعده.
+
+## تركيبات المشاريع {#project-compositions}
+
+تجمع <span class="ci-ui" data-key="CompositionsTitle">تركيبات المشاريع</span> مشاريع أعضاء في مشروع منطقي واحد، مثل أجزاء مستودع أحادي: عندما تطلب عمليات البحث أو أدوات MCP أو المحادثة معرّف التركيبة، يجري البحث في كل مشروع عضو يحق للمستخدم قراءته. تتطلب التركيبات مكوّنًا إضافيًا مختارًا لتقسيم المشاريع؛ ودونها يوضّح القسم ذلك ويحتفظ بالتركيبات المحفوظة (تعمل مجددًا عند عودة المكوّن الإضافي).
+
+- يفتح <span class="ci-ui" data-key="CompositionNew">تركيبة جديدة</span> و<span class="ci-ui" data-key="Edit">تعديل</span> نافذة حوار فيها <span class="ci-ui" data-key="CompositionId">معرّف التركيبة</span> (يُستخدم كمعرّف المشروع: من 1 إلى 64 حرفًا لاتينيًا صغيرًا أو رقمًا أو `-` أو `_`، ولا يجوز أن يكون معرّف مشروع قائم)، و<span class="ci-ui" data-key="DiagRptName">الاسم</span>، و<span class="ci-ui" data-key="CompositionMembers">المشاريع الأعضاء</span> (من 1 إلى 200).
+- يزيل <span class="ci-ui" data-key="Delete">حذف</span> التركيبة بعد التأكيد، وتبقى المشاريع الأعضاء.
+- <span class="ci-ui" data-key="CompositionProposalTitle">اقتراح التقسيم</span>: اختر مشروعًا ثم <span class="ci-ui" data-key="CompositionProposalTitle">اقتراح التقسيم</span> لترى كيف سيقسّمه المكوّن الإضافي (المشروع المقترح، والمجلد والمسارات، والمسؤول). ولا يُنشأ شيء.
+
+تُسجَّل التغييرات في سجل التدقيق (`project-composition.saved` مع الأعضاء قبل التغيير وبعده، و`project-composition.deleted`).
+
+تتوفر الإجراءات نفسها في HTTP API (`/api/v1/admin/extension-points/…`) وفي سطر الأوامر (`contextindex extensions …`)، راجع [نقاط التوسعة](../developer-guide/extension-points.md#api).

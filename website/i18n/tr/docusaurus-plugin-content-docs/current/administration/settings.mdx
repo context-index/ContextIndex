@@ -347,3 +347,73 @@ denetlenir (`settings.updated`).
 - [Dizinleme işleri](../user-guide/indexing-jobs): bu varsayılanların başlattığı çalışmalar.
 - [Anonim kullanım istatistikleri](./usage-statistics).
 - [İzleme ayarları](./monitoring): izleme verilerinin saklanması ve kaynak bütçeleri.
+
+## Analizci kayıt defteri {#analyzer-registry}
+
+<Screenshot
+  name="plugins/analyzers"
+  alt="Analizci kayıt defteri: türü, sürümü, kökeni ve durumuyla birlikte her analizci"
+/>
+
+ContextIndex'in kullandığı, yerleşik veya bir eklentiden gelen tüm analizciler: <span class="ci-ui" data-key="Analyzer">Analizci</span> (ad ve kimlik),
+<span class="ci-ui" data-key="Type">Tür</span>, <span class="ci-ui" data-key="CloudEdition">Sürüm</span>, <span class="ci-ui" data-key="Origin">Köken</span> ve <span class="ci-ui" data-key="AiStatus">Durum</span>:
+<span class="ci-ui" data-key="Active">Etkin</span> veya <span class="ci-ui" data-key="CircuitOpen">Duraklatıldı (tekrarlanan hatalar)</span>.
+
+Sayfanın sonundaki <span class="ci-ui" data-key="DiagRptEmbeddingProviders">Embedding sağlayıcıları</span>, embedding hesaplayabilen sağlayıcıları listeler (ad ve
+sağlayıcı kimliği).
+
+## Desteklenen diller {#supported-languages}
+
+<span class="ci-ui" data-key="SupportedLanguages">Desteklenen diller</span> (dil sayısıyla birlikte), <span class="ci-ui" data-key="SupportedLanguagesHint">ContextIndex'in tanıdığı tüm diller ve ne kadar
+derin analiz ettiği. Hangi dosya türlerinin dizinleneceği ayarlarda belirlenir:</span> metnini gösterir.
+<span class="ci-ui" data-key="SupportedLanguagesSettingsLink">Ayarlardaki dosya türleri</span> bağlantısı, [Ayarlar](#file-types) sayfasındaki kod uzantılarını açar. Tablo,
+yerleşik analizi **bu makinede geçerli olduğu şekliyle** gösterir; eklentiler başka dilleri de analiz edebilir.
+
+<Screenshot
+  name="plugins/languages"
+  alt="Desteklenen diller: Tree-sitter durumu ve dil, analiz düzeyi, analizci, çıkarılan bilgiler ve uzantıları gösteren tablo"
+  marks={[
+    {n: 1, region: 'tree-sitter-status'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'analyzer'},
+    {n: 4, region: 'features'},
+    {n: 5, region: 'extensions'},
+  ]}
+/>
+
+1. Bu makinenin **Tree-sitter durumu**:
+
+   | Durum | Metin | Anlamı |
+   |---|---|---|
+   | <span class="ci-ui" data-key="TreeSitterActive">Tree-sitter etkin</span> | <span class="ci-ui">Yerel kitaplık ve … dilbilgisi bu makinede yüklendi: sözdizimi düzeyindeki diller sözdizimi ağaçlarıyla analiz edilir.</span> | Normal durum. |
+   | <span class="ci-ui" data-key="TreeSitterUnavailable">Tree-sitter kısmen kullanılamıyor</span> | <span class="ci-ui">Bu makinede … dilbilgisinden … tanesi yüklendi; dilbilgisi yüklenemeyen diller yapısal olarak analiz edilir (neden, ilgili satırda gösterilir).</span> | Yerel çalışma zamanı veya bir dilbilgisi bu platformda yüklenemedi. |
+   | <span class="ci-ui" data-key="TreeSitterOff">Tree-sitter kapalı</span> | <span class="ci-ui">CONTEXTINDEX_TREE_SITTER=0 ayarlı: Tree-sitter desteği olan diller yapısal olarak analiz edilir.</span> | Aşağıdaki seçenek ayarlanmış. |
+
+2. <span class="ci-ui" data-key="AnalysisDepth">Analiz</span>: dilin düzeyi (sıralanabilir; araç ipucunda açıklanır):
+
+   | Düzey | Anlamı | Diller |
+   |---|---|---|
+   | <span class="ci-ui" data-key="CodeLevel_Compiler">Derleyici (Roslyn/ScriptDom)</span> | <span class="ci-ui" data-key="CodeLevelHint_Compiler">Derleyici ön ucu (C# için Roslyn, T-SQL için ScriptDom): türler, üyeler, başvurular ve çağrılar.</span> | C#, SQL |
+   | <span class="ci-ui" data-key="CodeLevel_Parser">Dil ayrıştırıcısı</span> | <span class="ci-ui" data-key="CodeLevelHint_Parser">Dile özgü sözcük çözümleyici ve ayrıştırıcı: türler, üyeler, içe aktarmalar ve kalıtım.</span> | Dart / Flutter |
+   | <span class="ci-ui" data-key="CodeLevel_Syntax">Sözdizimsel (Tree-sitter)</span> | <span class="ci-ui" data-key="CodeLevelHint_Syntax">Sözdizimi ağaçları: tam aralıklarıyla bildirimler, içe aktarmalar ve dosya içindeki ve dosyalar arasındaki çağrılar.</span> | TypeScript, JavaScript, Vue, Svelte (`<script>` blokları), Python, Java, Scala, Go, Rust, PHP, Ruby, C, C++, Shell (sh, Bash, Zsh), Haskell, Julia |
+   | <span class="ci-ui" data-key="CodeLevel_Structural">Yapısal</span> | <span class="ci-ui" data-key="CodeLevelHint_Structural">Tam satırlarıyla bildirimler, içe aktarmalar ve kalıtım; bildirimlere göre parçalar.</span> | Kotlin, Groovy / Gradle, Swift, C# betiği, PowerShell, Lua, Perl, GraphQL, Terraform / HCL, Dockerfile, Makefile, CMake; ayrıca Tree-sitter kapalı olduğunda veya yüklenemediğinde Sözdizimsel düzeyindeki tüm diller |
+   | <span class="ci-ui" data-key="CodeLevel_Configuration">Yapılandırma</span> | <span class="ci-ui" data-key="CodeLevelHint_Configuration">Anahtar yollarına göre parçalar (ör. services > web).</span> | YAML, JSON, TOML, INI / properties, .env şablonları, MSBuild projeleri, Visual Studio çözümleri, Go modülleri, Maven POM |
+   | <span class="ci-ui" data-key="CodeLevel_Text">Metin</span> | <span class="ci-ui" data-key="CodeLevelHint_Text">Paragraf ve başlıklara göre parçalar.</span> | Windows toplu iş dosyaları |
+
+   Sözdizimsel düzeyindeki bir dil için yapısal analizciye dönüldüğünde, nedeni ilgili satırda belirtilir: <span class="ci-ui" data-key="TreeSitterFallbackOff">Tree-sitter kapatıldı</span>
+   (`CONTEXTINDEX_TREE_SITTER=0` ile) veya <span class="ci-ui" data-key="TreeSitterFallbackUnavailable">Tree-sitter yüklenemedi</span> (dilbilgisi ve hatasıyla birlikte,
+   örneğin `tree-sitter-rust: …`).
+3. <span class="ci-ui" data-key="Analyzer">Analizci</span>: dosyaları okuyan yerleşik analizcilerin kimlikleri (örneğin `tree-sitter, tree-sitter-calls`
+   veya `code`) ve Tree-sitter etkinken dilbilgileri (`tree-sitter-typescript`, `tree-sitter-tsx`, …). Bir dil, kendisi için gerekli tüm
+   dilbilgilerine ihtiyaç duyar: Vue ve Svelte için TypeScript, TSX ve JavaScript dilbilgileri, C için C ve C++ dilbilgileri (C++ kodu içeren bir `.h` dosyası C++ olarak ayrıştırılır).
+4. <span class="ci-ui" data-key="LanguageFeatures">Çıkarılanlar</span>: <span class="ci-ui" data-key="LanguageFeatureDeclarations">Bildirimler</span>, <span class="ci-ui" data-key="LanguageFeatureImports">İçe aktarmalar</span>,
+   <span class="ci-ui" data-key="LanguageFeatureCalls">Çağrılar</span> ve <span class="ci-ui" data-key="LanguageFeatureCrossFileCalls">Dosyalar arası çağrılar</span> veya <span class="ci-ui" data-key="LanguageFeatureChunksOnly">Yalnızca parçalar</span>.
+5. Dili belirleyen <span class="ci-ui" data-key="FileExtensionsAndNames">Uzantılar ve dosya adları</span> (örneğin `.ts`, `.tsx`, `Dockerfile`, `go.mod`).
+   Belge biçimleri (Markdown, metin, HTML/SVG, Mermaid) bu tabloda yer almaz; [Analizciler ve diller](../developer-guide/analyzers) sayfasına bakın.
+
+**Tree-sitter'ı kapatma.** Web sunucusu ve CLI için `CONTEXTINDEX_TREE_SITTER=0` ortam değişkenini ayarlayın (`false`, `off`, `no` da geçerlidir)
+ve yeniden başlatın: Sözdizimsel düzeyindeki diller bu durumda çağrı ilişkileri olmadan yapısal olarak analiz edilir ve sonraki dizinleme çalışması bu dillerin
+dosyalarını yeniden analiz eder. Geri dönmek için değişkeni kaldırın. Bunu yalnızca sonuçları karşılaştırmak için veya yerel kitaplık bir platformda sorunlara neden olduğunda kullanın.
+
+Her dilin analiz derinliği, Tree-sitter'ın yapısal analize kıyasla neleri değiştirdiği, ölçümler ve yapısal düzeyde kalan diller
+(ve nedenleri), [Analizciler ve diller: Tree-sitter](../developer-guide/analyzers#tree-sitter) bölümünde açıklanır.

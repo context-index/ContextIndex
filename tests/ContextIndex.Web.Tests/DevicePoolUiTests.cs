@@ -69,7 +69,7 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
         engine.Scheduler = null;
         var cut = context.Render<PluginDevicePoolSection>();
         cut.WaitForState(() => true);
-        Assert.Empty(All(cut, "[data-ui-id='admin.plugins.device-pool']"));
+        Assert.Empty(All(cut, "[data-ui-id='admin.ai-models.hardware.device-pool']"));
     }
 
     [Fact]
@@ -82,11 +82,11 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
             Measurements = [new EmbeddingDevicePoolMeasurement { Model = "multilingual-e5-small-fp16", DeviceId = "gpu:a", TextsPerSecond = 1300, Share = 0.8, Texts = 8000, At = DateTimeOffset.UtcNow }],
         }, "test", Xunit.TestContext.Current.CancellationToken);
         var cut = context.Render<PluginDevicePoolSection>();
-        cut.WaitForAssertion(() => Assert.Equal(3, All(cut, "[data-ui-id='admin.plugins.device-pool.device']").Count));
+        cut.WaitForAssertion(() => Assert.Equal(3, All(cut, "[data-ui-id='admin.ai-models.hardware.device-pool.device']").Count));
 
-        Assert.Contains("Parallel Indexing Engine (Acme pool) runs the embedding stage", One(cut, "[data-ui-id='admin.plugins.device-pool.status']").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Sample scheduler (Acme pool) runs the embedding stage", One(cut, "[data-ui-id='admin.ai-models.hardware.device-pool.status']").TextContent, StringComparison.Ordinal);
         Assert.Contains("days left", One(cut, "[data-testid=device-pool-trial]").TextContent, StringComparison.Ordinal);
-        var gpu = One(cut, "[data-ui-id='admin.plugins.device-pool.device'][data-ui-key='gpu:a']");
+        var gpu = One(cut, "[data-ui-id='admin.ai-models.hardware.device-pool.device'][data-ui-key='gpu:a']");
         Assert.Equal(["GPU", "NVIDIA", "Vector space"], gpu.QuerySelectorAll(".ci-pool-badges .ci-badge").Select(b => b.TextContent.Trim()));
         Assert.Contains("Last run: 1,300 texts/s, 80 % of the texts", gpu.TextContent, StringComparison.Ordinal);
         var igpu = One(cut, "[data-ui-key='gpu:b']");
@@ -98,23 +98,23 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
         Assert.Contains("not prepared", In(npu, "[data-testid=device-pool-unusable]").TextContent, StringComparison.Ordinal);
         Assert.Contains("Not measured yet", npu.TextContent, StringComparison.Ordinal);
         // All suitable devices: the usable ones are checked, the boxes are locked; nothing to save yet.
-        Assert.True(One(cut, "input[data-ui-id='admin.plugins.device-pool.all-devices']").HasAttribute("checked"));
+        Assert.True(One(cut, "input[data-ui-id='admin.ai-models.hardware.device-pool.all-devices']").HasAttribute("checked"));
         Assert.All(All(cut, "[data-testid=device-pool-device-check]"), c => Assert.True(c.HasAttribute("disabled")));
-        Assert.True(One(cut, "[data-ui-id='admin.plugins.device-pool.save']").HasAttribute("disabled"));
+        Assert.True(One(cut, "[data-ui-id='admin.ai-models.hardware.device-pool.save']").HasAttribute("disabled"));
 
         // Choose devices: only the integrated GPU.
-        await cut.InvokeAsync(() => One(cut, "input[data-ui-id='admin.plugins.device-pool.all-devices']").Change(false));
+        await cut.InvokeAsync(() => One(cut, "input[data-ui-id='admin.ai-models.hardware.device-pool.all-devices']").Change(false));
         await cut.InvokeAsync(() => In(One(cut, "[data-ui-key='gpu:a']"), "input[data-testid=device-pool-device-check]").Change(false));
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.device-pool.save']").Click());
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.ai-models.hardware.device-pool.save']").Click());
         cut.WaitForAssertion(() => Assert.Contains(audit.Events, e => e.Action == "indexing.embedding-device-pool-changed"));
         var changed = audit.Events.Single(e => e.Action == "indexing.embedding-device-pool-changed");
         Assert.Equal("devices: all suitable devices → gpu:b", changed.Details);
         Assert.Equal(["gpu:b"], (await context.Services.GetRequiredService<EmbeddingDevicePoolStore>().GetAsync(Xunit.TestContext.Current.CancellationToken)).Devices);
-        cut.WaitForAssertion(() => Assert.False(One(cut, "input[data-ui-id='admin.plugins.device-pool.all-devices']").HasAttribute("checked")));
+        cut.WaitForAssertion(() => Assert.False(One(cut, "input[data-ui-id='admin.ai-models.hardware.device-pool.all-devices']").HasAttribute("checked")));
 
         // Back to all devices.
-        await cut.InvokeAsync(() => One(cut, "input[data-ui-id='admin.plugins.device-pool.all-devices']").Change(true));
-        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.plugins.device-pool.save']").Click());
+        await cut.InvokeAsync(() => One(cut, "input[data-ui-id='admin.ai-models.hardware.device-pool.all-devices']").Change(true));
+        await cut.InvokeAsync(() => One(cut, "[data-ui-id='admin.ai-models.hardware.device-pool.save']").Click());
         cut.WaitForAssertion(() => Assert.Equal(2, audit.Events.Count(e => e.Action == "indexing.embedding-device-pool-changed")));
         Assert.Equal("devices: gpu:b → all suitable devices", audit.Events.Last().Details);
     }
@@ -127,7 +127,7 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-testid=device-pool-inactive]")));
         Assert.Contains("trial of Acme pool has ended", One(cut, "[data-testid=device-pool-inactive]").TextContent, StringComparison.Ordinal);
         Assert.Contains("selection is kept", One(cut, "[data-testid=device-pool-inactive]").TextContent, StringComparison.Ordinal);
-        Assert.Equal(3, All(cut, "[data-ui-id='admin.plugins.device-pool.device']").Count);
+        Assert.Equal(3, All(cut, "[data-ui-id='admin.ai-models.hardware.device-pool.device']").Count);
     }
 
     [Fact]

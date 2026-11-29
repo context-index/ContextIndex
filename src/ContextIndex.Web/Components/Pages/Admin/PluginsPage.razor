@@ -119,7 +119,15 @@
     protected override void OnParametersSet()
     {
         var fragment = new Uri(Navigation.Uri).Fragment;
-        if (fragment is "#plugin-catalog-source" or "#licenses" or "#plugin-data" or "#plugin-loading" or "#plugin-approvals" or "#plugins-advanced")
+        if (fragment is "#analyzer-registry" or "#supported-languages" or "#embedding-providers")
+            Navigation.NavigateTo("/admin/settings" + fragment, replace: true);
+        else if (fragment is "#plugin-acceleration" or "#plugin-device-pool" or "#gpu-acceleration" or "#device-pool")
+            Navigation.NavigateTo("/admin/ai-models#hardware", replace: true);
+        else if (fragment is "#vector-spaces" or "#plugin-vector-spaces")
+            Navigation.NavigateTo("/projects?settings=vector-spaces", replace: true);
+        else if (fragment is "#project-compositions" or "#compositions" or "#plugin-compositions")
+            Navigation.NavigateTo("/projects?settings=compositions", replace: true);
+        else if (fragment is "#plugin-catalog-source" or "#licenses" or "#plugin-data" or "#plugin-loading" or "#plugin-approvals" or "#plugins-advanced")
             Navigation.NavigateTo(PluginStoreLinks.Settings + fragment, replace: true);
         else if (Installed is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.Installed(Installed), replace: true);
         else if (Point is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.ExtensionPoint(Point), replace: true);

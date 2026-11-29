@@ -1,3 +1,4 @@
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
 @page "/admin/ai-models"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
@@ -611,6 +612,10 @@
             </div>
         </Section>
 
+        <div class="ci-stack" id="hardware" data-ui-id="admin.ai-models.hardware">
+            <PluginDevicePoolSection />
+            <PluginAccelerationSection />
+        </div>
         <Section Title="@L["AiOffline"]" Description="@L["AiOfflineHint"]">
             <CodeBlock Code="@OfflineInstructions" Language="text" Title="@L["AiOffline"]" MaxHeight="220px" />
         </Section>

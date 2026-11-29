@@ -16,22 +16,22 @@ public sealed class ExtensionPointSectionsTests(SeededServerFixture fixture, Pla
     : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
 {
     [Theory]
-    [InlineData("en", "Plugins · ContextIndex")]
-    [InlineData("ar", "المكوّنات الإضافية · ContextIndex")]
-    public async Task Without_plugins_the_vector_space_and_composition_sections_explain_what_they_need(string culture, string title)
+    [InlineData("en")]
+    [InlineData("ar")]
+    public async Task Without_plugins_the_vector_space_and_composition_sections_explain_what_they_need(string culture)
     {
-        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
-        await Expect(Page).ToHaveTitleAsync(title);
-        var spaces = Page.Locator("[data-ui-id='admin.plugins.vector-spaces']");
-        var compositions = Page.Locator("[data-ui-id='admin.plugins.compositions']");
+        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fprojects%2Fshop");
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/projects/shop$"));
+        var spaces = Page.Locator("[data-ui-id='projects.id.vector-spaces']");
+        var compositions = Page.Locator("[data-ui-id='projects.id.compositions']");
         await Expect(spaces.GetByTestId("vector-spaces-no-builder")).ToBeVisibleAsync();
-        await Expect(spaces.Locator("[data-ui-id='admin.plugins.vector-spaces.build']")).ToBeDisabledAsync();
-        await Expect(spaces.Locator("[data-ui-id='admin.plugins.vector-spaces.rollback']")).ToBeDisabledAsync();
+        await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.build']")).ToBeDisabledAsync();
+        await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.rollback']")).ToBeDisabledAsync();
         await Expect(spaces.Locator("#vector-space-project option[value='shop']")).ToHaveCountAsync(1);
         await Expect(spaces.GetByTestId("vector-spaces-empty")).ToBeVisibleAsync();
-        await Expect(spaces.Locator("[data-ui-id='admin.plugins.vector-spaces.search-backend']")).ToHaveCountAsync(0);
+        await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.search-backend']")).ToHaveCountAsync(0);
         await Expect(compositions.GetByTestId("compositions-no-plugin")).ToBeVisibleAsync();
-        await Expect(compositions.Locator("[data-ui-id='admin.plugins.compositions.new']")).ToBeDisabledAsync();
+        await Expect(compositions.Locator("[data-ui-id='projects.id.compositions.new']")).ToBeDisabledAsync();
         await Expect(compositions.GetByTestId("compositions-empty")).ToBeVisibleAsync();
         if (culture == "en")
         {
@@ -72,15 +72,15 @@ public sealed class ExtensionPointSectionsTests(SeededServerFixture fixture, Pla
                     const card = el.closest('.ci-section').getBoundingClientRect(), r = (el.closest('.ci-field') ?? el).getBoundingClientRect();
                     return Math.min(r.left - card.left, card.right - r.right);
                   };
-                  const blocks = ['[data-testid=vector-spaces-no-builder]', "[data-ui-id='admin.plugins.vector-spaces.project']",
-                    "[data-ui-id='admin.plugins.vector-spaces.build']", '[data-testid=compositions-no-plugin]'].map(s => document.querySelector(s));
+                  const blocks = ['[data-testid=vector-spaces-no-builder]', "[data-ui-id='projects.id.vector-spaces.project']",
+                    "[data-ui-id='projects.id.vector-spaces.build']", '[data-testid=compositions-no-plugin]'].map(s => document.querySelector(s));
                   return { insets: blocks.map(inset), overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
                 }
                 """);
             Assert.All(layout.Insets, inset => Assert.True(inset >= 12, $"A block of the sections is {inset:0.#} px from the card edge at {width} px ({culture})."));
             Assert.True(layout.Overflow <= 0, $"The page scrolls sideways by {layout.Overflow} px at {width} px ({culture}).");
         }
-        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fprojects%2Fshop");
         await AssertHealthyAsync();
     }
 
@@ -111,15 +111,15 @@ public sealed class ExtensionPointSectionsTests(SeededServerFixture fixture, Pla
         }, CancellationToken.None);
         try
         {
-            await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
-            var spaces = Page.Locator("[data-ui-id='admin.plugins.vector-spaces']");
-            var compositions = Page.Locator("[data-ui-id='admin.plugins.compositions']");
-            await spaces.Locator("#vector-space-project").SelectOptionAsync(SeededServerFixture.ShopProject);
-            await Expect(spaces.Locator("[data-ui-id='admin.plugins.vector-spaces.version']")).ToHaveCountAsync(3);
-            await Expect(spaces.Locator("[data-ui-id='admin.plugins.vector-spaces.version.cancel'][data-ui-key='3']")).ToHaveCountAsync(1);
-            await Expect(spaces.Locator("[data-ui-id='admin.plugins.vector-spaces.version.remove'][data-ui-key='1']")).ToHaveCountAsync(1);
-            await Expect(spaces.Locator("[data-ui-id='admin.plugins.vector-spaces.rollback']")).ToBeEnabledAsync();
-            await Expect(compositions.Locator("[data-ui-id='admin.plugins.compositions.composition'][data-ui-key='shop-all']")).ToHaveCountAsync(1);
+            await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fprojects%2Fshop");
+            var spaces = Page.Locator("[data-ui-id='projects.id.vector-spaces']");
+            var compositions = Page.Locator("[data-ui-id='projects.id.compositions']");
+            await Expect(spaces.Locator("#vector-space-project")).ToHaveValueAsync(SeededServerFixture.ShopProject);
+            await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.version']")).ToHaveCountAsync(3);
+            await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.version.cancel'][data-ui-key='3']")).ToHaveCountAsync(1);
+            await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.version.remove'][data-ui-key='1']")).ToHaveCountAsync(1);
+            await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.rollback']")).ToBeEnabledAsync();
+            await Expect(compositions.Locator("[data-ui-id='projects.id.compositions.composition'][data-ui-key='shop-all']")).ToHaveCountAsync(1);
             if (culture == "en")
             {
                 await Expect(spaces).ToContainTextAsync("480 of 1,200 (40%)");
@@ -152,12 +152,12 @@ public sealed class ExtensionPointSectionsTests(SeededServerFixture fixture, Pla
                 Assert.True(overflow <= 0, $"The page scrolls sideways by {overflow} px at {width} px ({culture}).");
                 // The tables fit their box: less important columns move under the first one instead of scrolling.
                 var tableOverflow = await Page.EvaluateAsync<double>("""
-                    () => Math.max(...[...document.querySelectorAll("[data-ui-id='admin.plugins.vector-spaces'] .ci-table-scroll, [data-ui-id='admin.plugins.compositions'] .ci-table-scroll")]
+                    () => Math.max(...[...document.querySelectorAll("[data-ui-id='projects.id.vector-spaces'] .ci-table-scroll, [data-ui-id='projects.id.compositions'] .ci-table-scroll")]
                       .map(e => e.scrollWidth - e.clientWidth))
                     """);
                 Assert.True(tableOverflow <= 1, $"A table of the sections scrolls sideways by {tableOverflow} px at {width} px ({culture}).");
             }
-            await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
+            await GotoAsync("/culture/set?culture=en&returnUrl=%2Fprojects%2Fshop");
             await AssertHealthyAsync();
         }
         finally

@@ -357,8 +357,12 @@ public sealed partial class DocsPartC
         });
         await page.Locator($"{dialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
 
+        await GotoAsync(page, "/admin/settings#code-extensions");
+        await DetailAsync(page, variant, "settings/code-extensions", "[data-ui-id='admin.settings.code-extensions']");
         await DetailAsync(page, variant, "plugins/analyzers", "[data-testid=analyzer-registry]");
 
+        await GotoAsync(page, "/admin/ai-models#hardware");
+        await DetailAsync(page, variant, "ai-models/device-pool", "[data-ui-id='admin.ai-models.hardware.device-pool']");
         // GPU acceleration without an acceleration pack: the hint where to get one, and every GPU of this machine on the built-in provider.
         await page.Locator("[data-testid=plugin-acceleration] [data-testid=plugin-acceleration-effective]").First.WaitForAsync();
         await DetailAsync(page, variant, "plugins/acceleration", "[data-testid=plugin-acceleration]", new Regions

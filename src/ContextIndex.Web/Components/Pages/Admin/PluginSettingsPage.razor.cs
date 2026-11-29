@@ -16,23 +16,6 @@ public partial class PluginSettingsPage
     private bool enabled;
     private bool busy;
     private int configurationApprovals;
-    private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
-
-    private IReadOnlyList<LanguageAnalysis> languages = [];
-    private bool treeSitterEnabled;
-    private IReadOnlyList<string> treeSitterLoaded = [];
-    private IReadOnlyDictionary<string, string> treeSitterFailed = new Dictionary<string, string>();
-
-    private string TreeSitterSummary => !treeSitterEnabled ? "disabled" : treeSitterFailed.Count == 0 ? "active" : "unavailable";
-
-    private static Tone LevelTone(CodeAnalysisLevel level) => level switch
-    {
-        CodeAnalysisLevel.Compiler or CodeAnalysisLevel.Parser => Tone.Success,
-        CodeAnalysisLevel.Syntax => Tone.Accent,
-        CodeAnalysisLevel.Structural => Tone.Info,
-        _ => Tone.Neutral,
-    };
-
     private string? revealed;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -63,13 +46,6 @@ public partial class PluginSettingsPage
             this.policy = overview.PackagePolicy;
             this.licenseEntries = await QueryAdminAsync((sp, scope, ct) => sp.GetRequiredService<PluginLicenseService>().ListAsync(ct));
         });
-        // Plugin analyzers first (what an administrator approved is on the first page, however many built-in analyzers there are), then by type and id.
-        analyzers = Registry.Describe().OrderBy(a => a.Origin == "built-in").ThenBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
-        // The level that applies on this machine: Tree-sitter languages fall back to the structural analyzer when the native library,
-        // a grammar or the switch keeps Tree-sitter from running.
-        treeSitterEnabled = CodeAnalysisCatalog.TreeSitterEnabled;
-        (treeSitterLoaded, treeSitterFailed) = CodeAnalysisCatalog.TreeSitterGrammarStatus();
-        languages = CodeAnalysisCatalog.Describe();
     }
 
     private async Task RevokeAsync(string sha256, string name)

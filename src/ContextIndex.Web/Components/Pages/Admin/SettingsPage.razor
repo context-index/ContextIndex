@@ -1,3 +1,4 @@
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
 @page "/admin/settings"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
@@ -156,6 +157,7 @@
             </div>
             <TextField Immediate="true" @bind-Value="excludePatterns" Id="settings-global-exclude-patterns" Error="@ErrorFor("GlobalExcludePatterns")" Label="@L["GlobalExcludePatterns"]" Lines="8" HelperText="@L["ExcludePatternsHint"]" Mono="true" />
         </Section>
+        <CodeExtensionRegistries />
         <Section Title="@L["Attachments"]" Description="@L["AttachmentsSettingsHint"]" data-testid="settings-attachments" data-ui-id="admin.settings.attachments"
                  ErrorCount="@ErrorCountFor("AttachmentPdfMaxMb", "AttachmentWordMaxMb", "AttachmentPowerPointMaxMb", "AttachmentExcelMaxMb", "AttachmentImageMaxMb", "AttachmentTimeoutSeconds", "AttachmentLinkMinutes")">
             <Checkbox Switch="true" @bind-Value="settings.AttachmentsEnabled" Label="@L["AttachmentsEnabled"]" Description="@L["AttachmentsEnabledHint"]"
