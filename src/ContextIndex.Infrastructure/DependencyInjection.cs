@@ -118,6 +118,7 @@ public static class DependencyInjection
         services.AddHttpClient(Cloud.CloudClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
         services.AddScoped<Cloud.CloudService>();
+        services.AddScoped<Cloud.ICloudOverviewReader>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Extensions.IPluginFavoritesCloud>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Cloud.IPluginOffers, Cloud.CloudPluginOffers>();
         // Part downloads of the cloud's download manager: presigned storage links (HTTPS, no redirects); the manager sets its own time limits.
