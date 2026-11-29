@@ -10,7 +10,7 @@ o ContextIndex em seu nome: pesquisa e lê os projetos que pode ler. As chaves s
 uma definição ou um utilizador e nunca têm acesso aos caminhos do servidor.
 
 Abra a página na barra lateral, em **Programadores → Acesso à API** (endereço `/account/api-keys`). Todos os utilizadores com sessão iniciada têm esta página e veem
-as suas próprias chaves; os administradores também podem ver as chaves de todos os utilizadores. O botão <span class="ci-ui">Integrações e MCP</span> no
+as suas próprias chaves; os administradores também podem ver as chaves de todos os utilizadores. O botão <span class="ci-ui" data-key="NavIntegrations">Integrações e MCP</span> no
 cabeçalho abre as [instruções de configuração para agentes](./integrations).
 
 <Screenshot
@@ -22,10 +22,10 @@ cabeçalho abre as [instruções de configuração para agentes](./integrations)
   ]}
 />
 
-1. <span class="ci-ui">Criar chave de API</span>: nome, projetos e expiração de uma nova chave. Consulte [Criar uma chave](#creating-a-key).
-2. <span class="ci-ui">Chaves de API</span>: as suas chaves e o respetivo estado. Consulte [A lista de chaves](#the-key-list).
+1. <span class="ci-ui" data-key="CreateApiKey">Criar chave de API</span>: nome, projetos e expiração de uma nova chave. Consulte [Criar uma chave](#creating-a-key).
+2. <span class="ci-ui" data-key="ApiKeys">Chaves de API</span>: as suas chaves e o respetivo estado. Consulte [A lista de chaves](#the-key-list).
 
-A página tem o título <span class="ci-ui">Chaves de API</span>: <span class="ci-ui">Chaves pessoais só de leitura para a API HTTP e clientes MCP
+A página tem o título <span class="ci-ui" data-key="ApiKeys">Chaves de API</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">Chaves pessoais só de leitura para a API HTTP e clientes MCP
 remotos.</span>
 
 ## Criar uma chave {#creating-a-key}
@@ -45,12 +45,12 @@ remotos.</span>
 
 | # | Campo | Valores | Efeito |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Nome</span> | Obrigatório, 1–100 caracteres (texto de exemplo <span class="ci-ui">p. ex. Claude Code no meu portátil</span>) | Apenas para si: permite distinguir as chaves na lista, em [A minha utilização](./my-usage) e no registo de auditoria. Escolha o cliente e a máquina. |
-| 2 | <span class="ci-ui">Projetos</span> | Uma caixa de seleção por projeto que pode ler | <span class="ci-ui">Vazio = os mesmos projetos que pode ler (avaliado em cada pedido).</span> Com projetos selecionados, a chave só pode ler esses projetos, mesmo que possa ler outros. |
-| 3 | <span class="ci-ui">Expiração</span> | <span class="ci-ui">Expira dentro de 30 dias</span>, <span class="ci-ui">Expira dentro de 90 dias</span> (predefinição), <span class="ci-ui">Expira dentro de 180 dias</span>, <span class="ci-ui">Expira dentro de 365 dias</span>, <span class="ci-ui">Nunca expira</span> | Após essa data, a chave deixa de funcionar; mantém-se na lista como <span class="ci-ui">Expirada</span>. |
-| | <span class="ci-ui">Acesso</span> | <span class="ci-ui">Só leitura</span> (predefinição), <span class="ci-ui">Leitura e escrita</span>, <span class="ci-ui">Administração</span> (apenas administradores) | Escrita: a sua gestão de projetos, a indexação, o chat e as definições de notificações através da API HTTP. Administração: além disso, tudo o que um administrador faz, para todos os projetos. Nenhum dos dois funciona através do MCP. |
-| | <span class="ci-ui">As ferramentas MCP dos plugins podem alterar dados (mcp:write)</span> | Desativado (predefinição) ou ativado | Apenas através do MCP e apenas para as ferramentas MCP dos plugins que alteram dados, que um administrador tem de ativar em [Pontos de extensão](../administration/plugins.mdx#extension-points); nos projetos que pode gerir. As ferramentas MCP integradas continuam só de leitura. Na lista, a chave mostra o distintivo `mcp:write`. |
-| 4 | <span class="ci-ui">Criar chave de API</span> | | Ativado assim que é introduzido um nome. Cria a chave e mostra o respetivo segredo. |
+| 1 | <span class="ci-ui" data-key="DiagRptName">Nome</span> | Obrigatório, 1–100 caracteres (texto de exemplo <span class="ci-ui" data-key="ApiKeyNamePlaceholder">p. ex. Claude Code no meu portátil</span>) | Apenas para si: permite distinguir as chaves na lista, em [A minha utilização](./my-usage) e no registo de auditoria. Escolha o cliente e a máquina. |
+| 2 | <span class="ci-ui" data-key="DiagRptProjects">Projetos</span> | Uma caixa de seleção por projeto que pode ler | <span class="ci-ui" data-key="ApiKeyProjectsHint">Vazio = os mesmos projetos que pode ler (avaliado em cada pedido).</span> Com projetos selecionados, a chave só pode ler esses projetos, mesmo que possa ler outros. |
+| 3 | <span class="ci-ui" data-key="Expiry">Expiração</span> | <span class="ci-ui">Expira dentro de 30 dias</span>, <span class="ci-ui">Expira dentro de 90 dias</span> (predefinição), <span class="ci-ui">Expira dentro de 180 dias</span>, <span class="ci-ui">Expira dentro de 365 dias</span>, <span class="ci-ui" data-key="NeverExpires">Nunca expira</span> | Após essa data, a chave deixa de funcionar; mantém-se na lista como <span class="ci-ui" data-key="Expired">Expirada</span>. |
+| | <span class="ci-ui" data-key="ApiKeyAccess">Acesso</span> | <span class="ci-ui" data-key="ApiKeyAccessRead">Só leitura</span> (predefinição), <span class="ci-ui" data-key="ApiKeyAccessWrite">Leitura e escrita</span>, <span class="ci-ui" data-key="Administration">Administração</span> (apenas administradores) | Escrita: a sua gestão de projetos, a indexação, o chat e as definições de notificações através da API HTTP. Administração: além disso, tudo o que um administrador faz, para todos os projetos. Nenhum dos dois funciona através do MCP. |
+| | <span class="ci-ui" data-key="ApiKeyMcpWrite">As ferramentas MCP dos plugins podem alterar dados (mcp:write)</span> | Desativado (predefinição) ou ativado | Apenas através do MCP e apenas para as ferramentas MCP dos plugins que alteram dados, que um administrador tem de ativar em [Pontos de extensão](../administration/plugins.mdx#extension-points); nos projetos que pode gerir. As ferramentas MCP integradas continuam só de leitura. Na lista, a chave mostra o distintivo `mcp:write`. |
+| 4 | <span class="ci-ui" data-key="CreateApiKey">Criar chave de API</span> | | Ativado assim que é introduzido um nome. Cria a chave e mostra o respetivo segredo. |
 
 :::tip[Limite as chaves ao que precisam]
 
@@ -72,13 +72,13 @@ Para uma tarefa de CI ou uma ferramenta partilhada, selecione apenas os projetos
   ]}
 />
 
-Depois de clicar em <span class="ci-ui">Criar chave de API</span>, abre-se a caixa de diálogo <span class="ci-ui">Chave de API criada</span>:
+Depois de clicar em <span class="ci-ui" data-key="CreateApiKey">Criar chave de API</span>, abre-se a caixa de diálogo <span class="ci-ui" data-key="ApiKeyCreated">Chave de API criada</span>:
 
-1. <span class="ci-ui">Copie a chave agora. É mostrada apenas uma vez e não pode ser recuperada.</span>
+1. <span class="ci-ui" data-key="ApiKeySecretOnce">Copie a chave agora. É mostrada apenas uma vez e não pode ser recuperada.</span>
 2. O segredo: `cix_` seguido de 43 caracteres aleatórios. Por baixo: <span class="ci-ui">Envie-a no cabeçalho X-Api-Key ou Authorization:
    Bearer &lt;key&gt;. Guarde-a num cofre de segredos ou numa variável de ambiente.</span>
-3. <span class="ci-ui">Copiar chave</span> copia-o para a área de transferência.
-4. <span class="ci-ui">Guardei a chave</span> fecha a caixa de diálogo. A tecla Escape não a fecha, para que o segredo não se perca por acidente.
+3. <span class="ci-ui" data-key="CopyKey">Copiar chave</span> copia-o para a área de transferência.
+4. <span class="ci-ui" data-key="SecretStored">Guardei a chave</span> fecha a caixa de diálogo. A tecla Escape não a fecha, para que o segredo não se perca por acidente.
 
 O ContextIndex guarda apenas um hash SHA-256 do segredo e os seus primeiros 12 caracteres (o **prefixo**, por exemplo `cix_Ab3dE6gH`). Ninguém,
 nem mesmo um administrador, pode voltar a mostrar o segredo. Um segredo perdido não pode ser recuperado: revogue a chave e crie uma nova.
@@ -97,26 +97,26 @@ nem mesmo um administrador, pode voltar a mostrar o segredo. Um segredo perdido 
   ]}
 />
 
-1. Os interruptores: <span class="ci-ui">Mostrar as chaves de todos os utilizadores</span> (apenas para administradores; acrescenta a coluna <span class="ci-ui">Proprietário</span>
-   com o nome de utilizador) e <span class="ci-ui">Mostrar revogadas</span> (as chaves revogadas estão ocultas por predefinição).
-2. <span class="ci-ui">Prefixo</span>: os primeiros 12 caracteres do segredo. Compare-o com o início da chave num cliente para
+1. Os interruptores: <span class="ci-ui" data-key="ShowAllUsersKeys">Mostrar as chaves de todos os utilizadores</span> (apenas para administradores; acrescenta a coluna <span class="ci-ui" data-key="Owner">Proprietário</span>
+   com o nome de utilizador) e <span class="ci-ui" data-key="ShowRevokedKeys">Mostrar revogadas</span> (as chaves revogadas estão ocultas por predefinição).
+2. <span class="ci-ui" data-key="Prefix">Prefixo</span>: os primeiros 12 caracteres do segredo. Compare-o com o início da chave num cliente para
    saber que chave utiliza.
-3. <span class="ci-ui">Projetos</span>: os projetos a que a chave está limitada, ou <span class="ci-ui">Todos os projetos a que tem acesso</span>.
-4. <span class="ci-ui">Estado</span>: <span class="ci-ui">Ativo</span>, <span class="ci-ui">Expirada</span> ou
-   <span class="ci-ui">Revogada</span> (a data de revogação aparece numa descrição ao passar o rato).
-5. <span class="ci-ui">Revogar</span>: apresentado para chaves que não estão revogadas.
+3. <span class="ci-ui" data-key="DiagRptProjects">Projetos</span>: os projetos a que a chave está limitada, ou <span class="ci-ui" data-key="AllAccessibleProjects">Todos os projetos a que tem acesso</span>.
+4. <span class="ci-ui" data-key="AiStatus">Estado</span>: <span class="ci-ui" data-key="Active">Ativo</span>, <span class="ci-ui" data-key="Expired">Expirada</span> ou
+   <span class="ci-ui" data-key="Revoked">Revogada</span> (a data de revogação aparece numa descrição ao passar o rato).
+5. <span class="ci-ui" data-key="Revoke">Revogar</span>: apresentado para chaves que não estão revogadas.
 
-As restantes colunas: <span class="ci-ui">Nome</span>, <span class="ci-ui">Criado</span>, <span class="ci-ui">Última utilização</span> (um
-tempo relativo, ou <span class="ci-ui">Nunca utilizada</span>; é atualizada, no máximo, a cada cinco minutos) e
-<span class="ci-ui">Expira</span> (uma data, ou <span class="ci-ui">Nunca</span>). É possível ordenar por *Nome*, *Criado*, *Última utilização* e *Expira*.
-Sem chaves: <span class="ci-ui">Ainda não há chaves de API.</span>
+As restantes colunas: <span class="ci-ui" data-key="DiagRptName">Nome</span>, <span class="ci-ui" data-key="Created">Criado</span>, <span class="ci-ui" data-key="LastUsed">Última utilização</span> (um
+tempo relativo, ou <span class="ci-ui" data-key="NeverUsed">Nunca utilizada</span>; é atualizada, no máximo, a cada cinco minutos) e
+<span class="ci-ui" data-key="Expires">Expira</span> (uma data, ou <span class="ci-ui" data-key="AiEventKeepNever">Nunca</span>). É possível ordenar por *Nome*, *Criado*, *Última utilização* e *Expira*.
+Sem chaves: <span class="ci-ui" data-key="NoApiKeys">Ainda não há chaves de API.</span>
 
 ### Revogar uma chave {#revoking-a-key}
 
-<span class="ci-ui">Revogar</span> pergunta <span class="ci-ui">Revogar a chave de API "…" (…)? Os clientes que a utilizam perdem o acesso imediatamente.</span>
+<span class="ci-ui" data-key="Revoke">Revogar</span> pergunta <span class="ci-ui">Revogar a chave de API "…" (…)? Os clientes que a utilizam perdem o acesso imediatamente.</span>
 e confirma com <span class="ci-ui">Chave de API "…" revogada.</span> O pedido seguinte com a chave é recusado. Uma chave revogada não pode ser
-ativada novamente; continua visível com <span class="ci-ui">Mostrar revogadas</span>. Pode revogar as suas próprias chaves; os administradores podem revogar
-qualquer chave (com <span class="ci-ui">Mostrar as chaves de todos os utilizadores</span>). A criação e a revogação de chaves ficam registadas no
+ativada novamente; continua visível com <span class="ci-ui" data-key="ShowRevokedKeys">Mostrar revogadas</span>. Pode revogar as suas próprias chaves; os administradores podem revogar
+qualquer chave (com <span class="ci-ui" data-key="ShowAllUsersKeys">Mostrar as chaves de todos os utilizadores</span>). A criação e a revogação de chaves ficam registadas no
 [registo de auditoria](../administration/security-and-audit) (`apikey.created`, `apikey.revoked`).
 
 ## Utilizar uma chave {#using-a-key}
@@ -142,14 +142,14 @@ desativada, a chave acompanha essas alterações. Quando um utilizador é elimin
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">É necessário um nome com 1-100 caracteres.</span> | O nome está vazio ou é demasiado longo. | Introduza um nome mais curto. |
-| <span class="ci-msg">A expiração tem de estar entre 1 e 3650 dias.</span> | Apenas através da API: uma expiração fora do intervalo. | Escolha 1–3650 dias, ou nenhuma expiração. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">É necessário um nome com 1-100 caracteres.</span> | O nome está vazio ou é demasiado longo. | Introduza um nome mais curto. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">A expiração tem de estar entre 1 e 3650 dias.</span> | Apenas através da API: uma expiração fora do intervalo. | Escolha 1–3650 dias, ou nenhuma expiração. |
 | <span class="ci-msg">Projeto(s) desconhecido(s): …</span> | Um projeto foi eliminado enquanto o formulário estava aberto, ou foi enviado um id incorreto através da API. | Recarregue a página e escolha novamente. |
-| <span class="ci-msg">Só pode limitar chaves a projetos que pode ler.</span> | Foi escolhido um projeto que não pode ler (através da API). | Escolha apenas projetos que pode ler. |
-| <span class="ci-msg">As chaves de API só podem ser criadas por utilizadores com sessão iniciada.</span> | Foi utilizada uma chave para criar outra chave. | Crie chaves no navegador, com sessão iniciada. |
-| <span class="ci-msg">Só os administradores podem criar chaves para outros utilizadores.</span> | Foi pedida uma chave para outro utilizador através da API. | Peça a um administrador. |
-| <span class="ci-msg">Não pode revogar esta chave.</span> | Uma chave de outro utilizador, sem direitos de administrador. | Peça ao proprietário ou a um administrador. |
-| <span class="ci-msg">Chave de API não encontrada.</span> | Nenhuma chave tem este id (foi enviado um id incorreto através da API). | Recarregue a página. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Só pode limitar chaves a projetos que pode ler.</span> | Foi escolhido um projeto que não pode ler (através da API). | Escolha apenas projetos que pode ler. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">As chaves de API só podem ser criadas por utilizadores com sessão iniciada.</span> | Foi utilizada uma chave para criar outra chave. | Crie chaves no navegador, com sessão iniciada. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Só os administradores podem criar chaves para outros utilizadores.</span> | Foi pedida uma chave para outro utilizador através da API. | Peça a um administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Não pode revogar esta chave.</span> | Uma chave de outro utilizador, sem direitos de administrador. | Peça ao proprietário ou a um administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Chave de API não encontrada.</span> | Nenhuma chave tem este id (foi enviado um id incorreto através da API). | Recarregue a página. |
 | Um cliente recebe `401` (*Invalid, expired or revoked API key.*) | Chave incorreta, incompleta, revogada ou expirada. | Copie novamente a chave completa ou crie uma nova. |
 | Um cliente recebe `401` (*The API key owner is disabled.*) | A conta do proprietário foi desativada. | Um administrador ativa a conta, ou o cliente utiliza a chave de outro utilizador. |
 | Um cliente recebe `403` | O endpoint exige uma sessão no navegador (as chaves são só de leitura), ou a chave não tem permissão para ler o projeto. | Utilize o navegador para a gestão; crie uma chave com o projeto. |

@@ -6,7 +6,7 @@ description: The search page. The three modes, where to search, every filter, th
 import Screenshot from '@site/src/components/Screenshot';
 
 **Search** finds passages of code and documentation in all projects you can read, in any language, and cites each one to its file
-and lines. Open <span class="ci-ui">Search</span> in the sidebar (address `/search`), use the search panel of the
+and lines. Open <span class="ci-ui" data-key="ObsGroup_search">Search</span> in the sidebar (address `/search`), use the search panel of the
 [Overview](./overview#the-search-panel), or choose <span class="ci-ui">See all results for “…”</span> in the [global
 search](./interface#the-global-search).
 
@@ -25,17 +25,17 @@ search](./interface#the-global-search).
   ]}
 />
 
-1. **Query** (<span class="ci-ui">e.g. how is an order cancelled?</span>, up to 1000 characters) and <span class="ci-ui">Search</span>. Ask
+1. **Query** (<span class="ci-ui" data-key="SearchPlaceholder">e.g. how is an order cancelled?</span>, up to 1000 characters) and <span class="ci-ui" data-key="ObsGroup_search">Search</span>. Ask
    in words, paste an identifier, or both.
 2. **Mode**: [Hybrid, Keyword or Semantic](#search-modes), with a one-line explanation of the chosen mode.
-3. <span class="ci-ui">Search in</span>: [where to search](#where-to-search).
-4. The active [filters](#filters) as chips, and <span class="ci-ui">Filters</span> to open all of them.
-5. **Result types** (<span class="ci-ui">All</span>, <span class="ci-ui">Documentation</span>, <span class="ci-ui">Code</span>, <span
-   class="ci-ui">Schema</span>) with the time (<span class="ci-ui">… ms</span>) and <span class="ci-ui">… projects searched</span>. Below:
+3. <span class="ci-ui" data-key="ChatScope">Search in</span>: [where to search](#where-to-search).
+4. The active [filters](#filters) as chips, and <span class="ci-ui" data-key="AiHfFilters">Filters</span> to open all of them.
+5. **Result types** (<span class="ci-ui" data-key="AiRtFilterAll">All</span>, <span class="ci-ui" data-key="Documentation">Documentation</span>, <span class="ci-ui" data-key="Code">Code</span>, <span
+   class="ci-ui" data-key="Schema">Schema</span>) with the time (<span class="ci-ui">… ms</span>) and <span class="ci-ui">… projects searched</span>. Below:
    <span class="ci-ui">… results for "…"</span> and the mode that was used.
 6. A [result](#reading-a-result).
-7. <span class="ci-ui">Related entities</span>: <span class="ci-ui">Entities defined in or referenced by the results.</span>
-8. <span class="ci-ui">How to read results</span>: the legend of the badges.
+7. <span class="ci-ui" data-key="RelatedEntities">Related entities</span>: <span class="ci-ui" data-key="RelatedEntitiesHint">Entities defined in or referenced by the results.</span>
+8. <span class="ci-ui" data-key="HowToReadResults">How to read results</span>: the legend of the badges.
 
 Every search is a link: the address holds the query and every choice (`/search?q=…&mode=keyword&project=gin`). Bookmark it, share it,
 or use the browser's back button to return to earlier results. Values that equal the defaults are left out of the address.
@@ -44,9 +44,9 @@ or use the browser's back button to return to earlier results. Values that equal
 
 | Mode | Finds | Use it for |
 |---|---|---|
-| <span class="ci-ui">Hybrid</span> (default) | <span class="ci-ui">Exact identifiers + meaning + relationships. Recommended.</span> Keyword and semantic results are merged, and passages about entities named in the query are added. | Almost everything |
-| <span class="ci-ui">Keyword</span> | <span class="ci-ui">Exact words, identifiers and symbols only.</span> | Class names, error codes, configuration keys |
-| <span class="ci-ui">Semantic</span> | <span class="ci-ui">Meaning only, across languages; needs an embedding model.</span> | Questions in another language than the sources, paraphrases |
+| <span class="ci-ui" data-key="ModeHybrid">Hybrid</span> (default) | <span class="ci-ui" data-key="ModeHybridHint">Exact identifiers + meaning + relationships. Recommended.</span> Keyword and semantic results are merged, and passages about entities named in the query are added. | Almost everything |
+| <span class="ci-ui" data-key="ModeKeyword">Keyword</span> | <span class="ci-ui" data-key="ModeKeywordHint">Exact words, identifiers and symbols only.</span> | Class names, error codes, configuration keys |
+| <span class="ci-ui" data-key="ModeSemantic">Semantic</span> | <span class="ci-ui" data-key="ModeSemanticHint">Meaning only, across languages; needs an embedding model.</span> | Questions in another language than the sources, paraphrases |
 
 The default mode and the number of results per page are set by an administrator under [Settings](../administration/settings) (search
 defaults).
@@ -75,8 +75,8 @@ the evidence of the AI chat:
 7. **Reranking** (only with a reranker plugin): a reranker may re-order the leading results ([below](#reranking)).
 
 The **score** shown on a result is relative: the best result of the search has `1.000`, the others their share of it. It orders the results
-of one search and cannot be compared between searches. The mode badge of a result says how it was found: <span class="ci-ui">Keyword</span>,
-<span class="ci-ui">Semantic</span> or <span class="ci-ui">Hybrid</span> (by both). When the best result of a hybrid search was found by only
+of one search and cannot be compared between searches. The mode badge of a result says how it was found: <span class="ci-ui" data-key="ModeKeyword">Keyword</span>,
+<span class="ci-ui" data-key="ModeSemantic">Semantic</span> or <span class="ci-ui" data-key="ModeHybrid">Hybrid</span> (by both). When the best result of a hybrid search was found by only
 one of them, the search counts as **low confidence** in [Search quality](./search-quality).
 
 ### Definitions before their tests {#definitions-before-tests}
@@ -88,7 +88,7 @@ search, the HTTP API, MCP and the evidence of the AI chat) applies a mild **test
 - It applies when the query names a symbol (an identifier-like term such as `OrderService` or `order_service`) and a source file among
   the leading results defines it: its file name matches (`OrderService.cs`, `order_service.go`), or it contains an indexed entity of
   that name.
-- Then results in test files lose a share of their score: by default 10 %. Administrators set it as <span class="ci-ui">Test file
+- Then results in test files lose a share of their score: by default 10 %. Administrators set it as <span class="ci-ui" data-key="TestFilePenalty">Test file
   penalty</span> under [Settings → Search defaults](../administration/settings#search-defaults) (0–50 %, 0 turns it off).
 - Queries about tests are not affected: a query with a word such as `test`, `tests`, `spec`, `mock`, `fixture` or a test framework
   name (`xunit`, `pytest`, `jest`, …), "OrderService tests", "OrderServiceTests" or "test_cart" ranks as before.
@@ -113,10 +113,10 @@ An administrator can add a **search reranker**: a plugin that reads the query an
 above stays as it is. It is chosen under [Settings → Search reranking](../administration/settings#search-reranking), for all projects or
 per project.
 
-When a reranker re-ordered the results, a subtle badge <span class="ci-ui">Reranked</span> stands next to the mode that was used; its
+When a reranker re-ordered the results, a subtle badge <span class="ci-ui" data-key="SearchReranked">Reranked</span> stands next to the mode that was used; its
 tooltip names the reranker, the number of results and the time (<span class="ci-ui" data-quote="partial">re-ordered the top</span>). The
 score of a result stays the fused relevance, so a reranked list need not be sorted by score. When the reranker was too slow, failed or
-answered with something invalid, the search does not fail: it shows the fused order with the badge <span class="ci-ui">Fused order</span>
+answered with something invalid, the search does not fail: it shows the fused order with the badge <span class="ci-ui" data-key="SearchRerankFallback">Fused order</span>
 and the reason in its tooltip. A search over several projects is reranked only when all of them use the same reranker; pages after the
 reranked results and the global search's suggestions are never reranked.
 
@@ -127,9 +127,9 @@ adds `, reranked by …` or `, fused order (reranker …: …)` to its summary l
 :::warning[Keyword-only results]
 
 When semantic search is not available (no embedding model, or the model is still being installed), ContextIndex does not fail: it
-searches by keyword and says so: <span class="ci-ui">Keyword-only results</span> — <span class="ci-ui">Semantic search is unavailable, so
+searches by keyword and says so: <span class="ci-ui" data-key="DegradedModeTitle">Keyword-only results</span> — <span class="ci-ui" data-key="DegradedModeText">Semantic search is unavailable, so
 results come from keyword matching only. Exact identifiers still match; paraphrases and other languages may not.</span>, together with
-<span class="ci-ui">… search was not available; … search was used instead.</span> Administrators get <span class="ci-ui">Open models &
+<span class="ci-ui">… search was not available; … search was used instead.</span> Administrators get <span class="ci-ui" data-key="OpenEmbeddingModels">Open models &
 embeddings</span>. See [Models & Embeddings](./models-and-embeddings).
 
 :::
@@ -139,11 +139,11 @@ embeddings</span>. See [Models & Embeddings](./models-and-embeddings).
 | Choice | Searches |
 |---|---|
 | <span class="ci-ui">Current project (…)</span> | The project opened last (see [the project switcher](./interface#the-project-switcher)); disabled while there is none |
-| <span class="ci-ui">Selected projects</span> | The projects ticked in the filters (it opens them) |
-| <span class="ci-ui">All my projects</span> | Every project you can read |
+| <span class="ci-ui" data-key="ChatScopeProjects">Selected projects</span> | The projects ticked in the filters (it opens them) |
+| <span class="ci-ui" data-key="ChatScopeAll">All my projects</span> | Every project you can read |
 
-The button <span class="ci-ui">Projects: …</span> shows the choice (<span class="ci-ui">All projects</span> or the names), with <span
-class="ci-ui">+ linked</span> when linked projects are included.
+The button <span class="ci-ui">Projects: …</span> shows the choice (<span class="ci-ui" data-key="AllProjects">All projects</span> or the names), with <span
+class="ci-ui" data-key="PlusLinked">+ linked</span> when linked projects are included.
 
 ## Filters {#filters}
 
@@ -159,23 +159,23 @@ class="ci-ui">+ linked</span> when linked projects are included.
   ]}
 />
 
-1. <span class="ci-ui">Projects</span> (<span class="ci-ui">Empty = all projects you can read</span>), each with its database, and <span
-   class="ci-ui">Include linked projects</span>: also the projects [linked](./projects#linked-projects) to the selected ones.
-2. <span class="ci-ui">Document kinds</span> (<span class="ci-ui">Empty = all kinds</span>): `markdown`, `text`, `html`, `svg`, `mermaid` and
+1. <span class="ci-ui" data-key="DiagRptProjects">Projects</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Empty = all projects you can read</span>), each with its database, and <span
+   class="ci-ui" data-key="IncludeLinkedProjects">Include linked projects</span>: also the projects [linked](./projects#linked-projects) to the selected ones.
+2. <span class="ci-ui" data-key="DocumentKinds">Document kinds</span> (<span class="ci-ui" data-key="AllKindsWhenEmpty">Empty = all kinds</span>): `markdown`, `text`, `html`, `svg`, `mermaid` and
    every supported language (`csharp`, `sql`, `go`, `python`, `java`, `typescript`, …).
-3. <span class="ci-ui">Branch</span> (for example `main`): only passages indexed from that branch. <span class="ci-ui">Path prefix</span> (for
-   example `docs/orders`): only files below that path of their source folder. <span class="ci-ui">Per page</span>: 10, 20, 30 or 50 (and the
+3. <span class="ci-ui" data-key="Branch">Branch</span> (for example `main`): only passages indexed from that branch. <span class="ci-ui" data-key="PathPrefix">Path prefix</span> (for
+   example `docs/orders`): only files below that path of their source folder. <span class="ci-ui" data-key="PageSize">Per page</span>: 10, 20, 30 or 50 (and the
    administrator's default).
-4. <span class="ci-ui">Approved knowledge only</span>: only folders with the scope *approved*. <span class="ci-ui">Exclude uncommitted
-   changes</span>: no passages from uncommitted files of a working tree. <span class="ci-ui">Merge identical passages</span>: <span
-   class="ci-ui">Passages that occur identically in several projects are shown once, with the other locations.</span>
-5. <span class="ci-ui">Reset filters</span> and <span class="ci-ui">Apply filters</span>.
+4. <span class="ci-ui" data-key="ApprovedOnly">Approved knowledge only</span>: only folders with the scope *approved*. <span class="ci-ui" data-key="CommittedOnly">Exclude uncommitted
+   changes</span>: no passages from uncommitted files of a working tree. <span class="ci-ui" data-key="CollapseDuplicates">Merge identical passages</span>: <span
+   class="ci-ui" data-key="CollapseDuplicatesHint">Passages that occur identically in several projects are shown once, with the other locations.</span>
+5. <span class="ci-ui" data-key="LogsReset">Reset filters</span> and <span class="ci-ui" data-key="ApplyFilters">Apply filters</span>.
 
 Active filters stay visible as chips above the results; the ✕ of a chip removes that filter and searches again. Filters that are set in
 the address open the filter panel.
 
-The **result types** above the results are shortcuts for kind filters: <span class="ci-ui">Documentation</span> (Markdown, text, HTML,
-Mermaid, SVG), <span class="ci-ui">Code</span> (every code language except SQL) and <span class="ci-ui">Schema</span> (SQL). The active type
+The **result types** above the results are shortcuts for kind filters: <span class="ci-ui" data-key="Documentation">Documentation</span> (Markdown, text, HTML,
+Mermaid, SVG), <span class="ci-ui" data-key="Code">Code</span> (every code language except SQL) and <span class="ci-ui" data-key="Schema">Schema</span> (SQL). The active type
 shows the number of results.
 
 ## Reading a result {#reading-a-result}
@@ -193,15 +193,15 @@ shows the number of results.
 />
 
 1. The position (<span class="ci-ui">[1]</span>), the title (a section heading, a symbol or the file) and the badges: how it was found
-   (<span class="ci-ui">Hybrid</span>, <span class="ci-ui">Keyword</span>, <span class="ci-ui">Semantic</span>), the document kind, the
-   database, <span class="ci-ui">uncommitted</span> (<span class="ci-ui">From a working copy with uncommitted changes.</span>) and <span
-   class="ci-ui">approved</span>.
+   (<span class="ci-ui" data-key="ModeHybrid">Hybrid</span>, <span class="ci-ui" data-key="ModeKeyword">Keyword</span>, <span class="ci-ui" data-key="ModeSemantic">Semantic</span>), the document kind, the
+   database, <span class="ci-ui" data-key="Uncommitted">uncommitted</span> (<span class="ci-ui" data-key="UncommittedHint">From a working copy with uncommitted changes.</span>) and <span
+   class="ci-ui" data-key="ScopeApproved">approved</span>.
 2. The **score** (higher is better; it compares results of the same search only).
 3. The **source reference**: project, `source folder/path`, lines, commit and branch.
-4. The **excerpt**, with the heading path of a documentation passage above it. <span class="ci-ui">Identical passage also in:</span> lists
+4. The **excerpt**, with the heading path of a documentation passage above it. <span class="ci-ui" data-key="AlsoFoundIn">Identical passage also in:</span> lists
    the other locations when *Merge identical passages* is on.
-5. <span class="ci-ui">Open at line …</span> opens the [document](#the-document-view) at the passage; <span class="ci-ui">Fetch full
-   document</span> opens it from the start; <span class="ci-ui">Copy citation</span> copies the citation; <span class="ci-ui">+… more matches in
+5. <span class="ci-ui">Open at line …</span> opens the [document](#the-document-view) at the passage; <span class="ci-ui" data-key="FetchFullDocument">Fetch full
+   document</span> opens it from the start; <span class="ci-ui" data-key="CopyCitation">Copy citation</span> copies the citation; <span class="ci-ui">+… more matches in
    this document</span> says that more passages of the same file matched.
 
 **The citation** has the form `project/source/path:lines @ commit`, for example `gin/code/tree.go:412-468 @ 73726dc`. It is the same
@@ -209,10 +209,10 @@ form the [AI chat](./ai-chat#citations-and-sources) and the MCP tools use, so a 
 again.
 
 The **related entities** beside the results are the classes, functions, tables and other entities defined in or referenced by the
-results, with their kind, project and location and the relations to the results. Each has <span class="ci-ui">Impact Analysis</span>; a
-table or view also <span class="ci-ui">Table view</span>. Without any: <span class="ci-ui">No entities are linked to these results.</span>
+results, with their kind, project and location and the relations to the results. Each has <span class="ci-ui" data-key="NavImpactAnalysis">Impact Analysis</span>; a
+table or view also <span class="ci-ui" data-key="OpenTableView">Table view</span>. Without any: <span class="ci-ui" data-key="NoRelatedEntities">No entities are linked to these results.</span>
 
-Results are paged (<span class="ci-ui">Search result pages</span>); the page is part of the address.
+Results are paged (<span class="ci-ui" data-key="SearchResultPages">Search result pages</span>); the page is part of the address.
 
 ## The document view {#the-document-view}
 
@@ -229,27 +229,27 @@ Results are paged (<span class="ci-ui">Search result pages</span>); the page is 
 
 A result opens the indexed document (`/documents/<id>`), at the passage when you used *Open at line*.
 
-1. The file name with its source reference (project, `source/path`, commit, <span class="ci-ui">uncommitted</span>) and the buttons <span
-   class="ci-ui">Copy path</span>, <span class="ci-ui">Copy citation</span>, <span class="ci-ui">Hierarchy</span> (the [documentation
-   hierarchy](./knowledge-explorer#documentation-hierarchy)) and <span class="ci-ui">Project</span>.
-2. The toolbar: <span class="ci-ui">Lines …–… of …</span>, the highlighted line (`L412`) and <span class="ci-ui">Load earlier lines</span>
+1. The file name with its source reference (project, `source/path`, commit, <span class="ci-ui" data-key="Uncommitted">uncommitted</span>) and the buttons <span
+   class="ci-ui" data-key="CopyPath">Copy path</span>, <span class="ci-ui" data-key="CopyCitation">Copy citation</span>, <span class="ci-ui" data-key="Hierarchy">Hierarchy</span> (the [documentation
+   hierarchy](./knowledge-explorer#documentation-hierarchy)) and <span class="ci-ui" data-key="GroupBy_project">Project</span>.
+2. The toolbar: <span class="ci-ui">Lines …–… of …</span>, the highlighted line (`L412`) and <span class="ci-ui" data-key="LoadEarlierLines">Load earlier lines</span>
    when the view starts further down.
-3. <span class="ci-ui">Details</span>: <span class="ci-ui">Project</span>, <span class="ci-ui">Source folder</span>, <span
-   class="ci-ui">Path</span>, <span class="ci-ui">Kind</span>, <span class="ci-ui">Language</span>, <span class="ci-ui">Numbering</span>, <span
-   class="ci-ui">Lines</span> and size, <span class="ci-ui">Branch</span>, <span class="ci-ui">Commit</span>, <span class="ci-ui">Working
-   copy</span> (<span class="ci-ui">Committed</span> or <span class="ci-ui">uncommitted</span>), <span class="ci-ui">Scope</span>, <span
-   class="ci-ui">Modified</span>, <span class="ci-ui">Indexed</span> and the <span class="ci-ui">Analysis status</span>.
-4. The <span class="ci-ui">Outline</span> of a documentation file: its headings with numbering and line; a click jumps there.
+3. <span class="ci-ui" data-key="Details">Details</span>: <span class="ci-ui" data-key="GroupBy_project">Project</span>, <span class="ci-ui" data-key="SourceFolder">Source folder</span>, <span
+   class="ci-ui" data-key="GxFact_path">Path</span>, <span class="ci-ui" data-key="GxGroupKind">Kind</span>, <span class="ci-ui" data-key="AiHfLanguage">Language</span>, <span class="ci-ui" data-key="Numbering">Numbering</span>, <span
+   class="ci-ui" data-key="GxFact_lines">Lines</span> and size, <span class="ci-ui" data-key="Branch">Branch</span>, <span class="ci-ui" data-key="Commit">Commit</span>, <span class="ci-ui" data-key="WorkingCopy">Working
+   copy</span> (<span class="ci-ui" data-key="Committed">Committed</span> or <span class="ci-ui" data-key="Uncommitted">uncommitted</span>), <span class="ci-ui" data-key="GxFact_scope">Scope</span>, <span
+   class="ci-ui" data-key="ModifiedAt">Modified</span>, <span class="ci-ui" data-key="IndexedAt">Indexed</span> and the <span class="ci-ui" data-key="AnalysisStatus">Analysis status</span>.
+4. The <span class="ci-ui" data-key="Outline">Outline</span> of a documentation file: its headings with numbering and line; a click jumps there.
 
 The content is shown with line numbers, the passage highlighted. Long files load in parts: <span class="ci-ui">Load more (… lines
-remaining)</span> at the end. When the document is gone: <span class="ci-msg">The document was not found or you do not have access to it.</span> — <span
-class="ci-msg">The document may have been removed by a later indexing run, or you may not have access to its project.</span>
+remaining)</span> at the end. When the document is gone: <span class="ci-msg" data-key="DocumentNotFound">The document was not found or you do not have access to it.</span> — <span
+class="ci-msg" data-key="DocumentNotFoundHint">The document may have been removed by a later indexing run, or you may not have access to its project.</span>
 
 ## Keyboard {#keyboard}
 
 | Keys | What they do |
 |---|---|
-| <kbd>/</kbd> | Puts the cursor into the query field (anywhere on the page, outside other fields). The empty page shows this hint: <span class="ci-ui">focuses the search field</span>. |
+| <kbd>/</kbd> | Puts the cursor into the query field (anywhere on the page, outside other fields). The empty page shows this hint: <span class="ci-ui" data-key="SlashFocusesSearch">focuses the search field</span>. |
 | <kbd>Enter</kbd> | Searches. |
 | <kbd>←</kbd> <kbd>→</kbd> | Move between the modes, the scopes and the result types. |
 | <kbd>Ctrl</kbd> + <kbd>K</kbd> | The [global search](./interface#the-global-search) of the top bar. |
@@ -263,17 +263,17 @@ class="ci-msg">The document may have been removed by a later indexing run, or yo
   ]}
 />
 
-Before the first search the page says <span class="ci-ui">What are you looking for?</span> — <span class="ci-ui">Search documentation and
+Before the first search the page says <span class="ci-ui" data-key="SearchEmptyTitle">What are you looking for?</span> — <span class="ci-ui" data-key="SearchEmptyHint">Search documentation and
 code in any language. Use filters to narrow by project, kind, branch or path.</span> (1), with the <kbd>/</kbd> hint (2).
 
 ## Messages {#messages}
 
 | Message | Cause | What to do |
 |---|---|---|
-| <span class="ci-msg">No results.</span> · <span class="ci-msg">Try fewer words, another search mode or fewer filters.</span> | Nothing matched. | <span class="ci-ui">Reset filters</span> or <span class="ci-ui">Try hybrid search</span>, both offered right there. |
+| <span class="ci-msg" data-key="NoResults">No results.</span> · <span class="ci-msg" data-key="NoResultsHint">Try fewer words, another search mode or fewer filters.</span> | Nothing matched. | <span class="ci-ui" data-key="LogsReset">Reset filters</span> or <span class="ci-ui" data-key="TryHybrid">Try hybrid search</span>, both offered right there. |
 | <span class="ci-msg">… of … projects could not be searched – results are incomplete</span> | A project database did not answer (PostgreSQL down, a file locked); the reason is listed per project. | The results of the other projects are shown. Check the project's [knowledge database](./projects#knowledge-database). |
-| <span class="ci-msg">The search could not be completed</span> · <span class="ci-msg">Try again. If the problem persists, check the indexing status and the embedding models.</span> | The search failed as a whole. | <span class="ci-ui">Try again</span>; then [Indexing Jobs](./indexing-jobs) and [Models & Embeddings](./models-and-embeddings). |
-| <span class="ci-msg">Keyword-only results</span> | No embedding model available. | See [above](#search-modes). |
+| <span class="ci-msg" data-key="SearchFailed">The search could not be completed</span> · <span class="ci-msg" data-key="SearchFailedHint">Try again. If the problem persists, check the indexing status and the embedding models.</span> | The search failed as a whole. | <span class="ci-ui" data-key="AiRetry">Try again</span>; then [Indexing Jobs](./indexing-jobs) and [Models & Embeddings](./models-and-embeddings). |
+| <span class="ci-msg" data-key="DegradedModeTitle">Keyword-only results</span> | No embedding model available. | See [above](#search-modes). |
 
 The first semantic search of a large SQLite project loads its vectors into memory and can take some seconds; the page appears at once
 and shows the results when they are ready. Large projects are faster on [PostgreSQL](./projects#change-database).

@@ -22,10 +22,10 @@ também guarda o servidor indicado em Ligações de base de dados, para que os n
 
 | Requisito | Motivo | Verificado por |
 |---|---|---|
-| PostgreSQL **13 ou posterior** | Funcionalidades exigidas pelo esquema | <span class="ci-ui">Versão do PostgreSQL</span> |
-| A extensão **pgvector** instalada no servidor | Vetores e respetivo índice HNSW | <span class="ci-ui">pgvector disponível</span> |
-| pgvector ativado em `template1` (ou um superutilizador, ou pgvector marcado como fidedigno) | Uma nova base de dados de projeto tem de conseguir ativar pgvector; pgvector não é uma extensão fidedigna | <span class="ci-ui">pgvector em novas bases de dados</span> |
-| Uma função com **CREATEDB** (o utilizador de aprovisionamento) | Cada projeto recebe a sua própria base de dados, criada por esta função e da qual esta é proprietária | <span class="ci-ui">Privilégio de criação de bases de dados</span> |
+| PostgreSQL **13 ou posterior** | Funcionalidades exigidas pelo esquema | <span class="ci-ui" data-key="CheckServerVersion">Versão do PostgreSQL</span> |
+| A extensão **pgvector** instalada no servidor | Vetores e respetivo índice HNSW | <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponível</span> |
+| pgvector ativado em `template1` (ou um superutilizador, ou pgvector marcado como fidedigno) | Uma nova base de dados de projeto tem de conseguir ativar pgvector; pgvector não é uma extensão fidedigna | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector em novas bases de dados</span> |
+| Uma função com **CREATEDB** (o utilizador de aprovisionamento) | Cada projeto recebe a sua própria base de dados, criada por esta função e da qual esta é proprietária | <span class="ci-ui" data-key="CheckCreateDatabase">Privilégio de criação de bases de dados</span> |
 | Ligações suficientes (`max_connections`) | Cada processo do ContextIndex mantém pools de ligações | A secção *Ligações* de Ligações de base de dados |
 
 A instalação de pgvector em Windows, Debian/Ubuntu, Red Hat, macOS, Docker e serviços de nuvem geridos é descrita passo a passo em
@@ -90,12 +90,12 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 | Modo | Significado |
 |---|---|
-| <span class="ci-ui">Exigir</span> | Encriptado. Com validação de certificados <span class="ci-ui">Autoridade de certificação e nome do anfitrião</span> (a predefinição), <span class="ci-ui">Autoridade de certificação</span> ou <span class="ci-ui">Nenhuma (apenas encriptar)</span>. |
-| <span class="ci-ui">Preferir (TLS quando disponível)</span> | Encriptado quando o servidor disponibiliza TLS; o certificado não é validado. |
-| <span class="ci-ui">Desativar (sem encriptação)</span> | Sem TLS. Apenas na mesma máquina ou dentro de uma rede Docker. |
+| <span class="ci-ui" data-key="TlsRequire">Exigir</span> | Encriptado. Com validação de certificados <span class="ci-ui" data-key="ValidateFull">Autoridade de certificação e nome do anfitrião</span> (a predefinição), <span class="ci-ui" data-key="ValidateCa">Autoridade de certificação</span> ou <span class="ci-ui" data-key="ValidateNone">Nenhuma (apenas encriptar)</span>. |
+| <span class="ci-ui" data-key="TlsPrefer">Preferir (TLS quando disponível)</span> | Encriptado quando o servidor disponibiliza TLS; o certificado não é validado. |
+| <span class="ci-ui" data-key="TlsDisable">Desativar (sem encriptação)</span> | Sem TLS. Apenas na mesma máquina ou dentro de uma rede Docker. |
 
 Para um certificado de servidor emitido pela sua própria autoridade de certificação, coloque o certificado de raiz (`.crt`, `.pem` ou `.cer`) na
-pasta `certificates` do [diretório de dados](../administration/data-directory) e selecione-o como <span class="ci-ui">Certificado de raiz</span>.
+pasta `certificates` do [diretório de dados](../administration/data-directory) e selecione-o como <span class="ci-ui" data-key="RootCertificate">Certificado de raiz</span>.
 Caso contrário, é utilizado o arquivo de certificados fidedignos do sistema operativo. A configuração inicial disponibiliza os três modos com validação completa
 através do arquivo de certificados fidedignos do sistema operativo; pode escolher um certificado de raiz mais tarde em Ligações de base de dados.
 
@@ -103,8 +103,8 @@ através do arquivo de certificados fidedignos do sistema operativo; pode escolh
 
 ### Na configuração inicial {#in-the-first-run-setup}
 
-Escolha <span class="ci-ui">Usar PostgreSQL em alternativa</span>, introduza o anfitrião, a porta, o utilizador de aprovisionamento, a respetiva palavra-passe, o nome da base de dados
-de gestão e o modo TLS, e selecione <span class="ci-ui">Testar e usar PostgreSQL</span>. Todos os campos e verificações são explicados em
+Escolha <span class="ci-ui" data-key="SetupUsePostgres">Usar PostgreSQL em alternativa</span>, introduza o anfitrião, a porta, o utilizador de aprovisionamento, a respetiva palavra-passe, o nome da base de dados
+de gestão e o modo TLS, e selecione <span class="ci-ui" data-key="SetupUsePostgresSubmit">Testar e usar PostgreSQL</span>. Todos os campos e verificações são explicados em
 [Configuração inicial](../getting-started/first-run-setup#postgresql).
 
 ### Através da configuração {#by-configuration}
@@ -126,26 +126,26 @@ Em **Administração → Ligações de base de dados**, a única ligação Postg
 
 | Campo | Predefinição | Significado |
 |---|---|---|
-| <span class="ci-ui">Nome do anfitrião ou endereço IP</span> | – | O servidor |
-| <span class="ci-ui">Porta</span> | 5432 | 1 a 65535 |
-| <span class="ci-ui">Utilizador de aprovisionamento</span> | – | <span class="ci-ui">Requer CREATEDB; é proprietário das bases de dados de projetos e do respetivo esquema.</span> |
-| <span class="ci-ui">Palavra-passe</span> | – | <span class="ci-ui">Armazenada encriptada; nunca volta a ser mostrada.</span> Vazio ao editar: a palavra-passe guardada é mantida. |
-| <span class="ci-ui">Utilizador de execução (recomendado)</span> | vazio | <span class="ci-ui">Uma função restrita sem CREATEDB para todas as leituras e escritas; vazio = o utilizador de aprovisionamento.</span> |
-| <span class="ci-ui">Palavra-passe de execução</span> | – | Ativado quando é introduzido um utilizador de execução |
-| <span class="ci-ui">Modo SSL/TLS</span> | Exigir | <span class="ci-ui">Exija TLS para servidores acedidos através de uma rede.</span> |
-| <span class="ci-ui">Validação de certificados</span> | Autoridade de certificação e nome do anfitrião | Apenas com Exigir |
-| <span class="ci-ui">Certificado de raiz</span> | Arquivo de certificados fidedignos do sistema operativo | Ficheiros da pasta `certificates` |
-| <span class="ci-ui">Tempo limite da ligação</span> | 15 s | 1 a 300 s |
-| <span class="ci-ui">Base de dados de manutenção</span> | `postgres` | <span class="ci-ui">Utilizada para verificações ao nível do servidor e CREATE DATABASE (normalmente postgres).</span> |
+| <span class="ci-ui" data-key="HostOrIp">Nome do anfitrião ou endereço IP</span> | – | O servidor |
+| <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> | 5432 | 1 a 65535 |
+| <span class="ci-ui" data-key="ProvisioningUser">Utilizador de aprovisionamento</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Requer CREATEDB; é proprietário das bases de dados de projetos e do respetivo esquema.</span> |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Armazenada encriptada; nunca volta a ser mostrada.</span> Vazio ao editar: a palavra-passe guardada é mantida. |
+| <span class="ci-ui" data-key="RuntimeUser">Utilizador de execução (recomendado)</span> | vazio | <span class="ci-ui" data-key="RuntimeUserHint">Uma função restrita sem CREATEDB para todas as leituras e escritas; vazio = o utilizador de aprovisionamento.</span> |
+| <span class="ci-ui" data-key="RuntimePassword">Palavra-passe de execução</span> | – | Ativado quando é introduzido um utilizador de execução |
+| <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | Exigir | <span class="ci-ui" data-key="TlsModeHint">Exija TLS para servidores acedidos através de uma rede.</span> |
+| <span class="ci-ui" data-key="CertificateValidation">Validação de certificados</span> | Autoridade de certificação e nome do anfitrião | Apenas com Exigir |
+| <span class="ci-ui" data-key="RootCertificate">Certificado de raiz</span> | Arquivo de certificados fidedignos do sistema operativo | Ficheiros da pasta `certificates` |
+| <span class="ci-ui" data-key="ConnectionTimeout">Tempo limite da ligação</span> | 15 s | 1 a 300 s |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Base de dados de manutenção</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Utilizada para verificações ao nível do servidor e CREATE DATABASE (normalmente postgres).</span> |
 
-<span class="ci-ui">Testar ligação</span> executa onze verificações e não altera nada no servidor. <span class="ci-ui">Autorizar um teste de aprovisionamento</span>
+<span class="ci-ui" data-key="ObsTestConnection">Testar ligação</span> executa onze verificações e não altera nada no servidor. <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizar um teste de aprovisionamento</span>
 cria adicionalmente uma base de dados temporária `ci_probe_…`, ativa pgvector, utiliza uma tabela (como utilizador de execução)
-e volta a removê-la. <span class="ci-ui">Guardar alterações</span> testa primeiro e recusa guardar um utilizador de aprovisionamento sem CREATEDB.
+e volta a removê-la. <span class="ci-ui" data-key="SaveChanges">Guardar alterações</span> testa primeiro e recusa guardar um utilizador de aprovisionamento sem CREATEDB.
 Todas as verificações e mensagens com a respetiva solução: [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection). A própria
 página: [Ligações de base de dados](../administration/database-connections).
 
 Depois, escolha PostgreSQL como predefinição para novos projetos na secção *Novos projetos* da mesma página, ou por projeto no assistente
-de projetos (<span class="ci-ui">Base de dados de conhecimento</span>).
+de projetos (<span class="ci-ui" data-key="KnowledgeDatabase">Base de dados de conhecimento</span>).
 
 ## O orçamento de ligações {#the-connection-budget}
 
@@ -158,7 +158,7 @@ Cada processo do ContextIndex (o anfitrião web, cada comando da CLI e cada serv
 
 O PostgreSQL aceita 100 ligações por predefinição (`max_connections`), 3 das quais reservadas a superutilizadores. Vários processos podem exceder
 este limite; nesse caso, as novas ligações falham com `sorry, too many clients already`. Ligações de base de dados apresenta o pior caso da sua configuração na
-secção *Ligações* (<span class="ci-ui">O servidor pode ficar sem ligações</span>), indicando o que alterar:
+secção *Ligações* (<span class="ci-ui" data-key="DbConnBudgetExceeded">O servidor pode ficar sem ligações</span>), indicando o que alterar:
 
 - defina `Maximum Pool Size=20` (ou semelhante) na cadeia de ligação da base de dados de gestão;
 - reduza `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `ContextIndex:Storage:PostgresMaxOpenDatabases`;

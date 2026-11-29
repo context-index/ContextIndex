@@ -22,10 +22,10 @@ speichert den angegebenen Server auch unter Datenbankverbindungen, sodass neue P
 
 | Anforderung | Grund | Geprüft durch |
 |---|---|---|
-| PostgreSQL **13 oder neuer** | Erforderliche Funktionen des Schemas | <span class="ci-ui">PostgreSQL-Version</span> |
-| Die Erweiterung **pgvector** ist auf dem Server installiert | Vektoren und ihr HNSW-Index | <span class="ci-ui">pgvector verfügbar</span> |
-| pgvector ist in `template1` aktiviert (oder ein Superuser oder pgvector ist als vertrauenswürdig markiert) | Eine neue Projektdatenbank muss pgvector aktivieren können; pgvector ist keine vertrauenswürdige Erweiterung | <span class="ci-ui">pgvector in neuen Datenbanken</span> |
-| Eine Rolle mit **CREATEDB** (der Bereitstellungsbenutzer) | Jedes Projekt erhält eine eigene Datenbank, die von dieser Rolle erstellt wird und ihr gehört | <span class="ci-ui">Recht zum Anlegen von Datenbanken</span> |
+| PostgreSQL **13 oder neuer** | Erforderliche Funktionen des Schemas | <span class="ci-ui" data-key="CheckServerVersion">PostgreSQL-Version</span> |
+| Die Erweiterung **pgvector** ist auf dem Server installiert | Vektoren und ihr HNSW-Index | <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector verfügbar</span> |
+| pgvector ist in `template1` aktiviert (oder ein Superuser oder pgvector ist als vertrauenswürdig markiert) | Eine neue Projektdatenbank muss pgvector aktivieren können; pgvector ist keine vertrauenswürdige Erweiterung | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector in neuen Datenbanken</span> |
+| Eine Rolle mit **CREATEDB** (der Bereitstellungsbenutzer) | Jedes Projekt erhält eine eigene Datenbank, die von dieser Rolle erstellt wird und ihr gehört | <span class="ci-ui" data-key="CheckCreateDatabase">Recht zum Anlegen von Datenbanken</span> |
 | Genügend Verbindungen (`max_connections`) | Jeder ContextIndex-Prozess unterhält Verbindungspools | Der Abschnitt *Verbindungen* unter Datenbankverbindungen |
 
 Die Installation von pgvector unter Windows, Debian/Ubuntu, Red Hat, macOS, Docker und bei verwalteten Cloud-Diensten wird unter
@@ -90,12 +90,12 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 | Modus | Bedeutung |
 |---|---|
-| <span class="ci-ui">Verlangen</span> | Verschlüsselt. Mit der Zertifikatsprüfung <span class="ci-ui">Zertifizierungsstelle und Hostname</span> (Standard), <span class="ci-ui">Zertifizierungsstelle</span> oder <span class="ci-ui">Keine (nur verschlüsseln)</span>. |
-| <span class="ci-ui">Bevorzugen (TLS, wenn angeboten)</span> | Verschlüsselt, wenn der Server TLS anbietet; das Zertifikat wird nicht geprüft. |
-| <span class="ci-ui">Deaktivieren (unverschlüsselt)</span> | Kein TLS. Nur auf demselben Rechner oder innerhalb eines Docker-Netzwerks. |
+| <span class="ci-ui" data-key="TlsRequire">Verlangen</span> | Verschlüsselt. Mit der Zertifikatsprüfung <span class="ci-ui" data-key="ValidateFull">Zertifizierungsstelle und Hostname</span> (Standard), <span class="ci-ui" data-key="ValidateCa">Zertifizierungsstelle</span> oder <span class="ci-ui" data-key="ValidateNone">Keine (nur verschlüsseln)</span>. |
+| <span class="ci-ui" data-key="TlsPrefer">Bevorzugen (TLS, wenn angeboten)</span> | Verschlüsselt, wenn der Server TLS anbietet; das Zertifikat wird nicht geprüft. |
+| <span class="ci-ui" data-key="TlsDisable">Deaktivieren (unverschlüsselt)</span> | Kein TLS. Nur auf demselben Rechner oder innerhalb eines Docker-Netzwerks. |
 
 Lege für ein Serverzertifikat deiner eigenen Zertifizierungsstelle das Stammzertifikat (`.crt`, `.pem` oder `.cer`) im
-Ordner `certificates` des [Datenverzeichnisses](../administration/data-directory) ab und wähle es als <span class="ci-ui">Stammzertifikat</span>.
+Ordner `certificates` des [Datenverzeichnisses](../administration/data-directory) ab und wähle es als <span class="ci-ui" data-key="RootCertificate">Stammzertifikat</span>.
 Andernfalls wird der Zertifikatsspeicher des Betriebssystems verwendet. Die Ersteinrichtung bietet die drei Modi mit vollständiger Prüfung
 gegen den Zertifikatsspeicher des Betriebssystems an; ein Stammzertifikat kannst du später unter Datenbankverbindungen auswählen.
 
@@ -103,8 +103,8 @@ gegen den Zertifikatsspeicher des Betriebssystems an; ein Stammzertifikat kannst
 
 ### Bei der Ersteinrichtung {#in-the-first-run-setup}
 
-Wähle <span class="ci-ui">Stattdessen PostgreSQL verwenden</span>, gib Host, Port, den Bereitstellungsbenutzer, sein Passwort, den Namen der Verwaltungsdatenbank
-und den TLS-Modus ein und wähle <span class="ci-ui">Testen und PostgreSQL verwenden</span>. Alle Felder und Prüfungen werden unter
+Wähle <span class="ci-ui" data-key="SetupUsePostgres">Stattdessen PostgreSQL verwenden</span>, gib Host, Port, den Bereitstellungsbenutzer, sein Passwort, den Namen der Verwaltungsdatenbank
+und den TLS-Modus ein und wähle <span class="ci-ui" data-key="SetupUsePostgresSubmit">Testen und PostgreSQL verwenden</span>. Alle Felder und Prüfungen werden unter
 [Ersteinrichtung](../getting-started/first-run-setup#postgresql) erklärt.
 
 ### Per Konfiguration {#by-configuration}
@@ -126,26 +126,26 @@ Unter **Administration → Datenbankverbindungen** hat die einzige PostgreSQL-Ve
 
 | Feld | Standardwert | Bedeutung |
 |---|---|---|
-| <span class="ci-ui">Hostname oder IP-Adresse</span> | – | Der Server |
-| <span class="ci-ui">Port</span> | 5432 | 1 bis 65535 |
-| <span class="ci-ui">Bereitstellungsbenutzer</span> | – | <span class="ci-ui">Benötigt CREATEDB; besitzt die Projektdatenbanken und ihr Schema.</span> |
-| <span class="ci-ui">Passwort</span> | – | <span class="ci-ui">Wird verschlüsselt gespeichert und nie wieder angezeigt.</span> Beim Bearbeiten leer: Das gespeicherte Passwort bleibt erhalten. |
-| <span class="ci-ui">Laufzeitbenutzer (empfohlen)</span> | leer | <span class="ci-ui">Eine eingeschränkte Rolle ohne CREATEDB für alle Lese- und Schreibzugriffe; leer = Bereitstellungsbenutzer.</span> |
-| <span class="ci-ui">Passwort der Laufzeitrolle</span> | – | Aktiviert, wenn ein Laufzeitbenutzer eingegeben ist |
-| <span class="ci-ui">SSL/TLS-Modus</span> | Verlangen | <span class="ci-ui">TLS für Server, die über ein Netzwerk erreicht werden, verlangen.</span> |
-| <span class="ci-ui">Zertifikatsprüfung</span> | Zertifizierungsstelle und Hostname | Nur bei Verlangen |
-| <span class="ci-ui">Stammzertifikat</span> | Zertifikatsspeicher des Betriebssystems | Dateien im Ordner `certificates` |
-| <span class="ci-ui">Verbindungs-Timeout</span> | 15 s | 1 bis 300 s |
-| <span class="ci-ui">Wartungsdatenbank</span> | `postgres` | <span class="ci-ui">Für serverweite Prüfungen und CREATE DATABASE (meist postgres).</span> |
+| <span class="ci-ui" data-key="HostOrIp">Hostname oder IP-Adresse</span> | – | Der Server |
+| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 5432 | 1 bis 65535 |
+| <span class="ci-ui" data-key="ProvisioningUser">Bereitstellungsbenutzer</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Benötigt CREATEDB; besitzt die Projektdatenbanken und ihr Schema.</span> |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Passwort</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Wird verschlüsselt gespeichert und nie wieder angezeigt.</span> Beim Bearbeiten leer: Das gespeicherte Passwort bleibt erhalten. |
+| <span class="ci-ui" data-key="RuntimeUser">Laufzeitbenutzer (empfohlen)</span> | leer | <span class="ci-ui" data-key="RuntimeUserHint">Eine eingeschränkte Rolle ohne CREATEDB für alle Lese- und Schreibzugriffe; leer = Bereitstellungsbenutzer.</span> |
+| <span class="ci-ui" data-key="RuntimePassword">Passwort der Laufzeitrolle</span> | – | Aktiviert, wenn ein Laufzeitbenutzer eingegeben ist |
+| <span class="ci-ui" data-key="TlsMode">SSL/TLS-Modus</span> | Verlangen | <span class="ci-ui" data-key="TlsModeHint">TLS für Server, die über ein Netzwerk erreicht werden, verlangen.</span> |
+| <span class="ci-ui" data-key="CertificateValidation">Zertifikatsprüfung</span> | Zertifizierungsstelle und Hostname | Nur bei Verlangen |
+| <span class="ci-ui" data-key="RootCertificate">Stammzertifikat</span> | Zertifikatsspeicher des Betriebssystems | Dateien im Ordner `certificates` |
+| <span class="ci-ui" data-key="ConnectionTimeout">Verbindungs-Timeout</span> | 15 s | 1 bis 300 s |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Wartungsdatenbank</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Für serverweite Prüfungen und CREATE DATABASE (meist postgres).</span> |
 
-<span class="ci-ui">Verbindung testen</span> führt elf Prüfungen durch und ändert nichts auf dem Server. <span class="ci-ui">Bereitstellungstest erlauben</span>
+<span class="ci-ui" data-key="ObsTestConnection">Verbindung testen</span> führt elf Prüfungen durch und ändert nichts auf dem Server. <span class="ci-ui" data-key="AllowProvisioningProbe">Bereitstellungstest erlauben</span>
 erstellt zusätzlich eine temporäre Datenbank `ci_probe_…`, aktiviert pgvector, verwendet eine Tabelle (als Laufzeitbenutzer)
-und entfernt sie wieder. <span class="ci-ui">Änderungen speichern</span> prüft zuerst und verweigert das Speichern eines Bereitstellungsbenutzers ohne CREATEDB.
+und entfernt sie wieder. <span class="ci-ui" data-key="SaveChanges">Änderungen speichern</span> prüft zuerst und verweigert das Speichern eines Bereitstellungsbenutzers ohne CREATEDB.
 Alle Prüfungen und Meldungen mit ihrer Lösung: [PostgreSQL-Verbindungsprüfungen schlagen fehl](../troubleshooting/postgresql-connection). Die Seite
 selbst: [Datenbankverbindungen](../administration/database-connections).
 
 Wähle anschliessend PostgreSQL als Standard für neue Projekte im Abschnitt *Neue Projekte* derselben Seite oder pro Projekt im
-Projektassistenten (<span class="ci-ui">Wissensdatenbank</span>).
+Projektassistenten (<span class="ci-ui" data-key="KnowledgeDatabase">Wissensdatenbank</span>).
 
 ## Das Verbindungsbudget {#the-connection-budget}
 
@@ -158,7 +158,7 @@ Jeder ContextIndex-Prozess (der Webhost, jeder CLI-Befehl und jeder lokale MCP-S
 
 PostgreSQL akzeptiert standardmässig 100 Verbindungen (`max_connections`), davon sind 3 für Superuser reserviert. Mehrere Prozesse können
 diese Grenze überschreiten; neue Verbindungen schlagen dann mit `sorry, too many clients already` fehl. Datenbankverbindungen zeigt den ungünstigsten Fall deiner Einrichtung im
-Abschnitt *Verbindungen* (<span class="ci-ui">Dem Server können die Verbindungen ausgehen</span>) und die möglichen Anpassungen an:
+Abschnitt *Verbindungen* (<span class="ci-ui" data-key="DbConnBudgetExceeded">Dem Server können die Verbindungen ausgehen</span>) und die möglichen Anpassungen an:
 
 - Setze `Maximum Pool Size=20` (oder einen ähnlichen Wert) in der Verbindungszeichenfolge der Verwaltungsdatenbank;
 - senke `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` oder `ContextIndex:Storage:PostgresMaxOpenDatabases`;

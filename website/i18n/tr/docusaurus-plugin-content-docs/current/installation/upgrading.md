@@ -131,15 +131,15 @@ istemcileri çalışmaya devam eder.
 ## Uygulamadan {#from-the-application}
 
 Doğrudan bir kurulum (Windows hizmeti, systemd hizmeti, launchd aracısı olarak veya bir konsolda çalışan, çıkarılmış bir sürüm arşivi) daha
-yeni bir sürümü kendisi kurabilir: **Yönetim → Güncellemeler**, <span class="ci-ui">Güncellemeyi kur</span>, ardından
-<span class="ci-ui">Yeniden başlat ve kur</span> (veya `contextindex updates install <version>` ve `contextindex updates install-restart`).
+yeni bir sürümü kendisi kurabilir: **Yönetim → Güncellemeler**, <span class="ci-ui" data-key="UpdInstButton">Güncellemeyi kur</span>, ardından
+<span class="ci-ui" data-key="UpdInstRestart">Yeniden başlat ve kur</span> (veya `contextindex updates install <version>` ve `contextindex updates install-restart`).
 Aşağıdaki manuel prosedürle aynı kuralları otomatik olarak izler:
 
 | Manuel adım | Uygulama içi kurulum |
 |---|---|
 | İndirmeyi doğrulayın | `SHA256SUMS.txt` dosyasına ve GitHub'ın özetine karşı SHA-256, ardından her iki yeni programın bu makinede deneme amaçlı başlatılması. |
 | Eski sürümün yanına kurun, asla üzerine değil | Kurulumun yanında `<folder>.update-<version>` klasörüne çıkarılır (Linux/macOS bağlantı yapısı: `contextindex-<version>-<rid>` ve `current` bağlantısı). |
-| Yedek alın | Yeni sürüm, yükseltmeden önce SQLite'ı yedekler (doğrulanmış); PostgreSQL için sizin `pg_dump` yedeğiniz ve <span class="ci-ui">Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</span> onayı gerekir. |
+| Yedek alın | Yeni sürüm, yükseltmeden önce SQLite'ı yedekler (doğrulanmış); PostgreSQL için sizin `pg_dump` yedeğiniz ve <span class="ci-ui" data-key="UpdInstConfirmBackup">Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</span> onayı gerekir. |
 | Durdurun, hizmeti yeni klasöre yönlendirin, başlatın | Tek bir yeniden başlatma: klasörler hiçbir ContextIndex işlemi çalışmazken değiştirilir (Windows: işlem sona erdikten sonra bir PowerShell yardımcısı); yeni sürümü hizmet yöneticisi (çıkış kodu 75) veya ContextIndex başlatır. |
 | Eski klasörü geri dönüş yolu olarak saklayın | `<folder>.previous-<version>` olarak saklanır; yeni sürüm başlamazsa, yükselttiği SQLite veritabanı dahil **otomatik geri alma**. |
 
@@ -265,7 +265,7 @@ süper kullanıcı `postgres` ise kendi parolasına sahiptir (`CONTEXTINDEX_DB_S
 
 Bu değişiklikten **önce** oluşturulan birimler çalışmaya devam eder; ancak bunlarda ContextIndex hâlâ süper kullanıcı `contextindex` rolüyle bağlanır (görüntünün
 ilk kurulum süper kullanıcısı; PostgreSQL bu kullanıcının süper kullanıcı hakkını kaldıramaz ve başlatma betikleri mevcut bir birimde hiçbir zaman çalışmaz).
-Bu durumda kaydedilmiş bağlantının <span class="ci-ui">Veritabanı oluşturma ayrıcalığı</span> denetiminde
+Bu durumda kaydedilmiş bağlantının <span class="ci-ui" data-key="CheckCreateDatabase">Veritabanı oluşturma ayrıcalığı</span> denetiminde
 <span class="ci-ui">'contextindex' bir süper kullanıcı (yalnızca CREATEDB yetkisine sahip bir rol yeterlidir ve daha güvenlidir).</span> yazar. Böyle bir birimi
 ayrı bir uygulama rolüne, örneğin `contextindex_app` rolüne geçirmek için:
 
@@ -293,8 +293,8 @@ Ardından:
    `CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (süper kullanıcı `contextindex` parolasını korur;
    değişken yalnızca bir birim başlatılırken okunur).
 2. Yeniden başlatın: `docker compose $F up -d`.
-3. Kaydedilmiş PostgreSQL bağlantısını düzenleyin (**Yönetim → Veritabanı bağlantıları**): <span class="ci-ui">Hazırlık kullanıcısı</span>
-   olarak yeni parolayla `contextindex_app` girin, ardından <span class="ci-ui">Kaydedilen bağlantıyı yeniden test et</span> seçeneğini kullanın. Tüm denetimler başarılı olur ve
+3. Kaydedilmiş PostgreSQL bağlantısını düzenleyin (**Yönetim → Veritabanı bağlantıları**): <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span>
+   olarak yeni parolayla `contextindex_app` girin, ardından <span class="ci-ui" data-key="RetestConnection">Kaydedilen bağlantıyı yeniden test et</span> seçeneğini kullanın. Tüm denetimler başarılı olur ve
    süper kullanıcı notu kaybolur.
 4. ContextIndex şimdiye kadar süper kullanıcının parolasını bildiği için isteğe bağlı olarak bu parolayı değiştirin (`ALTER ROLE contextindex PASSWORD '…'`).
 

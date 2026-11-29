@@ -4,7 +4,7 @@ description: ContextIndex'in her MCP aracının bağımsız değişkenleri (tür
 ---
 
 ContextIndex **16 salt okunur araç** kaydeder. Bunlar yerel stdio sunucusunda ve uzak `/mcp` uç noktasında aynıdır;
-[Entegrasyonlar ve MCP](./connect-a-client.md#the-integrations-mcp-page) sayfasında <span class="ci-ui">MCP araçları</span> altında listelenirler.
+[Entegrasyonlar ve MCP](./connect-a-client.md#the-integrations-mcp-page) sayfasında <span class="ci-ui" data-key="McpTools">MCP araçları</span> altında listelenirler.
 Bu sayfa, her bağımsız değişkeni ve her sonuç alanını sunucudaki uygulamasına göre açıklar. Tırnak içindeki araç açıklamaları, ajanların `tools/list` içinde aldığı açıklamalardır.
 
 ## Bir bakışta {#at-a-glance}
@@ -233,7 +233,7 @@ alınır (`attachment.download-link-issued`). Arama sonuçları (`search_knowled
 HTML pasajının gösterdiği ya da bağlantı verdiği görseller ve dosyalar için `attachments[]` taşır.
 
 Hatalar: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg">The document was not found or you do not have access to it.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -257,7 +257,7 @@ Hatalar: <span class="ci-msg">Specify a documentId, or a projectId together with
 geçersiz). Değer dizinden akış olarak okunur: 45 MB'lık bir JSON dosyası asla tek seferde yüklenmez. Salt okunur.
 
 Hatalar: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg">The document was not found or you do not have access to it.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -520,7 +520,7 @@ vektörü var), `progress` (süren çalışma: `phase`, `overallPercent`, `etaSe
 |---|---|---|---|
 | `projectId` | string | **zorunlu** | |
 | `path` | string | **zorunlu** | `source/path`, bir yol veya bir belge anahtarı. |
-| `direction` | string | `both` | `both`, `outgoing` (ayrıca `downstream`) veya `incoming` (ayrıca `upstream`). Aksi hâlde: <span class="ci-msg">direction must be both, outgoing or incoming.</span> |
+| `direction` | string | `both` | `both`, `outgoing` (ayrıca `downstream`) veya `incoming` (ayrıca `upstream`). Aksi hâlde: <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction değeri both, outgoing veya incoming olmalıdır.</span> |
 | `maxNodes` | integer | `150` | 1–1000 aralığıyla sınırlandırılır. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bakın. |
 
@@ -579,10 +579,10 @@ Geçersiz bağımsız değişkenler ve eksik bilgiler, protokol hataları olarak
 | <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | Geçersiz `mode` değeri. |
 | <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | `page` değeri çok ileride. |
 | <span class="ci-msg">direction must be downstream, upstream or both.</span> | Geçersiz `direction` değeri (`trace_dependencies`, `get_impact_diagram`). |
-| <span class="ci-msg">direction must be both, outgoing or incoming.</span> | Geçersiz `direction` değeri (`get_file_dependencies`). |
-| <span class="ci-msg">minimumCertainty must be verified, documented or inferred.</span> | Geçersiz `minimumCertainty` değeri. |
+| <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction değeri both, outgoing veya incoming olmalıdır.</span> | Geçersiz `direction` değeri (`get_file_dependencies`). |
+| <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">minimumCertainty değeri verified, documented veya inferred olmalıdır.</span> | Geçersiz `minimumCertainty` değeri. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | Belge belirtilmeden yapılan `get_document` çağrısı. |
-| <span class="ci-msg">The document was not found or you do not have access to it.</span> | Bilinmeyen veya okunamayan belge. |
+| <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span> | Bilinmeyen veya okunamayan belge. |
 | <span class="ci-msg">Authentication is required.</span> | Kimlik bilgisi hâlâ kabul edilirken çağrıyı yapan kullanıcının hesabı kullanılamaz duruma geldi (örneğin kilitlendi). |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Beklenmeyen bir sunucu hatası; ayrıntılar yalnızca sunucu günlüğündedir. |
 

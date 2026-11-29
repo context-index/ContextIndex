@@ -10,9 +10,35 @@ public sealed record DocsQuote(string Language, string Page, string File, int Li
 {
     /// <summary>Where <c> data-key="…"</c> goes in the file (after the span's attributes).</summary>
     internal int InsertAt { get; init; }
+
+    /// <summary>Where the quoted text (the span's content) starts in the file, and its length.</summary>
+    internal int TextAt { get; init; }
+
+    internal int TextLength { get; init; }
+
+    /// <summary>The quote's position among the quotes of its page (0 for the first).</summary>
+    public int Index { get; init; }
 }
 
 public sealed record DocsQuoteFinding(DocsQuote Quote, string Problem, string? Expected);
+
+/// <summary>
+/// An unkeyed quote of a translated page set against the keyed quote of the English page it stands for: <see cref="Key"/> is the English
+/// quote's key; <see cref="Drift"/> is true when the text is not that key's text in the page's language (<see cref="Expected"/>).
+/// </summary>
+public sealed record AlignedQuote(DocsQuote Quote, DocsQuote English, string Key, bool Drift, string Expected)
+{
+    /// <summary>A drifted quote whose text is exactly another text of the product in its language (another quote, never rewritten).</summary>
+    public bool QuotesOtherText { get; init; }
+
+    /// <summary>
+    /// Whether the drift can be fixed as it is: a quote that is a part of the key's text becomes a partial quote; any other whole quote
+    /// gets the key's text when that has no placeholders or markup.
+    /// </summary>
+    public bool Fixable => Drift && !QuotesOtherText && !Quote.Partial && !English.Partial && Expected.Length > 0
+                           && (Quote.Text.Length > 0 && Expected.Contains(Quote.Text, StringComparison.Ordinal)
+                               || Expected.IndexOfAny(['{', '}', '<', '>', '&', '*', '_', '`', '[', ']', '\\']) < 0);
+}
 
 /// <summary>
 /// UI quotes in the documentation, by resource key. A page quotes a label or message of the product with
@@ -52,6 +78,7 @@ public static partial class DocsQuotes
     {
         var lines = new List<int> { 0 };
         for (var i = 0; i < text.Length; i++) if (text[i] == '\n') lines.Add(i + 1);
+        var index = 0;
         foreach (Match m in Span().Matches(text))
         {
             var attributes = m.Groups["attrs"].Value;
@@ -63,6 +90,9 @@ public static partial class DocsQuotes
             yield return new DocsQuote(language, page, file, line, kind, key, Normalize(m.Groups["text"].Value), PartialAttribute().IsMatch(attributes))
             {
                 InsertAt = m.Groups["attrs"].Index + m.Groups["attrs"].Length,
+                TextAt = m.Groups["text"].Index,
+                TextLength = m.Groups["text"].Length,
+                Index = index++,
             };
         }
     }
@@ -164,6 +194,129 @@ public static partial class DocsQuotes
                 var translated = byPage.GetValueOrDefault((other, page)) ?? [];
                 result.AddRange(keys.Where(k => !translated.Contains(k)).Order(StringComparer.Ordinal).Select(k => (other, page, k)));
             }
+        return result;
+    }
+
+    /// <summary>
+    /// The unkeyed quotes of the translated pages set against the keyed quotes of the English page, and the English keyed quotes no quote of
+    /// a translated page stands for (<see cref="Unpaired"/>).
+    /// </summary>
+    public sealed record Alignment(List<AlignedQuote> Quotes, List<(string Language, string Page, string Key)> Unpaired)
+    {
+        public IEnumerable<AlignedQuote> Drifted => Quotes.Where(q => q.Drift);
+    }
+
+    /// <summary>
+    /// Sets every unkeyed quote of a translated page against the keyed quote of the English page it stands for, so a translated quote
+    /// that drifted from the product is found even without its own key. Per page: a keyed translated quote stands for the English quote of
+    /// its key; an unkeyed one whose text is the page language's text of a key the English page quotes stands for that quote (the nearest
+    /// by position when the key is quoted more than once); the English quotes left over pair by position when both pages have as many
+    /// quotes, and an unkeyed translated quote at that position has drifted: its text is not the key's text in its language. The rest
+    /// (pages with a different number of quotes) is <see cref="Alignment.Unpaired"/>.
+    /// </summary>
+    public static Alignment Align(IReadOnlyList<DocsQuote> quotes, ResourceStrings strings)
+    {
+        var neutral = strings.Neutral;
+        var english = quotes.Where(q => q.Language == neutral).GroupBy(q => q.Page, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.OrderBy(q => q.Index).ToList(), StringComparer.Ordinal);
+        var exact = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        HashSet<string> ExactTexts(string language)
+        {
+            if (exact.TryGetValue(language, out var set)) return set;
+            set = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var key in strings.English.Keys)
+                if (strings.Value(language, key) is { } value) set.Add(Normalize(value));
+            return exact[language] = set;
+        }
+        // The keys of each English text, the key itself first.
+        var byEnglish = strings.English.GroupBy(p => Normalize(p.Value), StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(p => p.Key).ToList(), StringComparer.Ordinal);
+        var same = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        List<string> Same(string key)
+        {
+            if (same.TryGetValue(key, out var list)) return list;
+            list = [key];
+            if (strings.English.TryGetValue(key, out var text) && byEnglish.TryGetValue(Normalize(text), out var others))
+                list.AddRange(others.Where(k => k != key).OrderBy(k => k.Contains(':') ? 1 : 0).ThenBy(k => k, StringComparer.Ordinal));
+            return same[key] = list;
+        }
+        var aligned = new List<AlignedQuote>();
+        var unpaired = new List<(string, string, string)>();
+        foreach (var group in quotes.Where(q => q.Language != neutral).GroupBy(q => (q.Language, q.Page))
+                     .OrderBy(g => g.Key.Language, StringComparer.Ordinal).ThenBy(g => g.Key.Page, StringComparer.Ordinal))
+        {
+            if (!english.TryGetValue(group.Key.Page, out var pageQuotes)) continue;
+            var language = group.Key.Language;
+            var translated = group.OrderBy(q => q.Index).ToList();
+            var pool = pageQuotes.Where(q => q.Key is not null && strings.English.ContainsKey(q.Key)).ToList();
+            DocsQuote? Take(Func<DocsQuote, bool> fits, int index)
+            {
+                var best = pool.Where(fits).OrderBy(e => Math.Abs(e.Index - index)).ThenBy(e => e.Index).FirstOrDefault();
+                if (best is not null) pool.Remove(best);
+                return best;
+            }
+            foreach (var t in translated.Where(t => t.Key is not null)) Take(e => e.Key == t.Key || Same(e.Key!).Contains(t.Key!), t.Index);
+            var done = new HashSet<int>();
+            foreach (var t in translated.Where(t => t.Key is null))
+            {
+                // The English page's key, or another key with the same English text whose translation the quote is (equal English texts
+                // can be translated differently in context: the translated page tells which of them the English quote means).
+                string? KeyFor(DocsQuote e) => Same(e.Key!).FirstOrDefault(k => strings.Shown(language, k) is not null && Matches(t.Text, strings.Shown(language, k)!, t.Partial || e.Partial));
+                var e = Take(e => KeyFor(e) is not null, t.Index);
+                if (e is null) continue;
+                var key = KeyFor(e)!;
+                aligned.Add(new AlignedQuote(t, e, key, false, Normalize(strings.Shown(language, key)!)));
+                done.Add(t.Index);
+            }
+            if (translated.Count == pageQuotes.Count)
+            {
+                foreach (var e in pool.OrderBy(e => e.Index))
+                {
+                    var t = translated[e.Index];
+                    if (t.Key is not null || done.Contains(t.Index) || t.Class != e.Class)
+                    {
+                        unpaired.Add((language, group.Key.Page, e.Key!));
+                        continue;
+                    }
+                    var expected = Normalize(strings.Shown(language, e.Key!)!);
+                    // A quote that is exactly another text of the product is another quote, not a drifted one: reported, never rewritten.
+                    var other = ExactTexts(language).Contains(t.Text);
+                    aligned.Add(new AlignedQuote(t, e, e.Key!, true, expected) { QuotesOtherText = other });
+                    done.Add(t.Index);
+                }
+            }
+            else
+                unpaired.AddRange(pool.OrderBy(e => e.Index).Select(e => (language, group.Key.Page, e.Key!)));
+        }
+        return new Alignment(aligned, unpaired);
+    }
+
+    /// <summary>
+    /// Gives the unkeyed quotes of the translated pages the key of the English quote they stand for (<see cref="Align"/>): every quote whose
+    /// text is that key's text, and with <paramref name="fix"/> every drifted quote that can be fixed as it is (<see cref="AlignedQuote.Fixable"/>),
+    /// whose text becomes the key's text in its language. Returns the changed files with their new text and line ends.
+    /// </summary>
+    public static List<Annotation> AnnotateAligned(IRepoFiles files, IEnumerable<AlignedQuote> aligned, bool fix, IReadOnlyCollection<string>? languages = null)
+    {
+        var result = new List<Annotation>();
+        foreach (var group in aligned.Where(a => (!a.Drift || fix && a.Fixable && !a.QuotesOtherText) && (languages is null || languages.Contains(a.Quote.Language)))
+                     .GroupBy(a => a.Quote.File).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            if (files.ReadBytes(group.Key) is not { } raw) continue;
+            var text = IRepoFiles.Decode(raw);
+            var bom = raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF;
+            var crlf = Encoding.UTF8.GetString(raw).Contains("\r\n", StringComparison.Ordinal);
+            var builder = new StringBuilder(text);
+            foreach (var a in group.OrderByDescending(a => a.Quote.InsertAt))
+            {
+                // A drifted quote that is a part of the key's text becomes a partial quote; any other gets the key's text.
+                var part = a.Drift && a.Expected.Contains(a.Quote.Text, StringComparison.Ordinal);
+                if (a.Drift && !part) builder.Remove(a.Quote.TextAt, a.Quote.TextLength).Insert(a.Quote.TextAt, a.Expected);
+                builder.Insert(a.Quote.InsertAt, $" data-key=\"{a.Key}\"" + (part ? " data-quote=\"partial\"" : ""));
+            }
+            var annotated = builder.ToString();
+            result.Add(new Annotation(group.Key, crlf ? annotated.Replace("\n", "\r\n", StringComparison.Ordinal) : annotated, group.Count(), bom));
+        }
         return result;
     }
 

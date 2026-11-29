@@ -80,7 +80,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 Ανοίξτε το **http://127.0.0.1:5184**. Τα αιτήματα φτάνουν στο κοντέινερ μέσω της αντιστοίχισης θυρών του Docker, επομένως δεν θεωρούνται ποτέ τοπικά: η
 ρύθμιση πρώτης εκτέλεσης ζητά το token ρύθμισης, όπως κάθε ρύθμιση πρώτης εκτέλεσης. Αντιγράψτε το από το μήνυμα σε πλαίσιο ή από τη γραμμή του αρχείου καταγραφής
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. Ισχύει για 30 λεπτά· για νέο
-token: <span class="ci-ui">Αίτηση νέου token</span> στη σελίδα ρύθμισης ή
+token: <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span> στη σελίδα ρύθμισης ή
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (το προηγούμενο token παύει να λειτουργεί). Δείτε την ενότητα
 [Το token ρύθμισης](../getting-started/first-run-setup#the-setup-token).
 
@@ -189,16 +189,16 @@ docker compose $F logs contextindex          # the setup token
 
 | Πεδίο | Τιμή |
 |---|---|
-| <span class="ci-ui">Όνομα host ή διεύθυνση IP</span> | `postgres` (το όνομα της υπηρεσίας στο δίκτυο Compose) |
-| <span class="ci-ui">Θύρα</span> | `5432` |
-| <span class="ci-ui">Χρήστης παροχής</span> | `contextindex` (ο ρόλος εφαρμογής) |
-| <span class="ci-ui">Κωδικός πρόσβασης</span> | `CONTEXTINDEX_DB_PASSWORD` |
-| <span class="ci-ui">Χρήστης εκτέλεσης (συνιστάται)</span> | `contextindex_runtime` αν τον δημιουργήσατε, διαφορετικά κενό |
-| <span class="ci-ui">Λειτουργία SSL/TLS</span> | <span class="ci-ui">Απενεργοποίηση (χωρίς κρυπτογράφηση)</span>: η κίνηση παραμένει μέσα στο δίκτυο Compose |
-| <span class="ci-ui">Βάση δεδομένων συντήρησης</span> | `postgres` |
+| <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | `postgres` (το όνομα της υπηρεσίας στο δίκτυο Compose) |
+| <span class="ci-ui" data-key="NtfSmtpPort">Θύρα</span> | `5432` |
+| <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | `contextindex` (ο ρόλος εφαρμογής) |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="RuntimeUser">Χρήστης εκτέλεσης (συνιστάται)</span> | `contextindex_runtime` αν τον δημιουργήσατε, διαφορετικά κενό |
+| <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | <span class="ci-ui" data-key="TlsDisable">Απενεργοποίηση (χωρίς κρυπτογράφηση)</span>: η κίνηση παραμένει μέσα στο δίκτυο Compose |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Βάση δεδομένων συντήρησης</span> | `postgres` |
 
-Επιλέξτε <span class="ci-ui">Δοκιμή σύνδεσης</span>: κάθε έλεγχος θα πρέπει να εμφανίζει <span class="ci-ui">Επαληθεύτηκε</span> (το TLS εμφανίζει
-<span class="ci-ui">Άγνωστο – δεν δοκιμάστηκε</span> όταν το TLS είναι απενεργοποιημένο). Στη συνέχεια, επιλέξτε το PostgreSQL ως προεπιλογή για νέα έργα στην ίδια
+Επιλέξτε <span class="ci-ui" data-key="ObsTestConnection">Δοκιμή σύνδεσης</span>: κάθε έλεγχος θα πρέπει να εμφανίζει <span class="ci-ui" data-key="CheckVerified">Επαληθεύτηκε</span> (το TLS εμφανίζει
+<span class="ci-ui" data-key="CheckUnknown">Άγνωστο – δεν δοκιμάστηκε</span> όταν το TLS είναι απενεργοποιημένο). Στη συνέχεια, επιλέξτε το PostgreSQL ως προεπιλογή για νέα έργα στην ίδια
 σελίδα. Δείτε τις σελίδες [PostgreSQL με pgvector](./postgresql) και [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection).
 
 Η θύρα PostgreSQL δεν δημοσιεύεται στο σύστημα. Διαχειριστείτε τον διακομιστή μέσω του κοντέινερ:
@@ -267,8 +267,8 @@ docker compose logs contextindex                                          # the 
 | Σύμπτωμα | Αιτία | Λύση |
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` ή `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | Η μεταβλητή λείπει από το `.env`. | Προσθέστε τη· το αρχείο πρέπει να βρίσκεται δίπλα στα αρχεία Compose (ή χρησιμοποιήστε το `--env-file`). |
-| <span class="ci-msg">Το token ρύθμισης δεν είναι έγκυρο.</span> | Το token αντικαταστάθηκε από νεότερο ή πληκτρολογήθηκε λανθασμένα. | Αντιγράψτε το νεότερο token από το αρχείο καταγραφής ή εκδώστε ένα: `docker compose $F exec contextindex contextindex setup-token --new`. |
-| <span class="ci-msg">Το token ρύθμισης έληξε. Ζητήστε νέο και εισαγάγετέ το.</span> | Έχουν περάσει περισσότερα από 30 λεπτά από την έκδοση του token. | Επιλέξτε <span class="ci-ui">Αίτηση νέου token</span> στη σελίδα ρύθμισης και αντιγράψτε το από το αρχείο καταγραφής. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">Το token ρύθμισης δεν είναι έγκυρο.</span> | Το token αντικαταστάθηκε από νεότερο ή πληκτρολογήθηκε λανθασμένα. | Αντιγράψτε το νεότερο token από το αρχείο καταγραφής ή εκδώστε ένα: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Το token ρύθμισης έληξε. Ζητήστε νέο και εισαγάγετέ το.</span> | Έχουν περάσει περισσότερα από 30 λεπτά από την έκδοση του token. | Επιλέξτε <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span> στη σελίδα ρύθμισης και αντιγράψτε το από το αρχείο καταγραφής. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` στο αρχείο καταγραφής του `postgres` | Οι δύο κωδικοί πρόσβασης είναι ίδιοι. | Επιλέξτε δύο διαφορετικούς κωδικούς πρόσβασης, αφαιρέστε τον τόμο (`docker volume rm <project>_contextindex-postgres`, μόνο αν είναι νέος και κενός) και ξεκινήστε ξανά. |
 | Το ContextIndex περιμένει επ’ αόριστον το `postgres` | Το script αρχικοποίησης απέτυχε, οπότε ο έλεγχος υγείας δεν ολοκληρώνεται ποτέ επιτυχώς. | `docker compose $F logs postgres`· διορθώστε τις μεταβλητές· μια αποτυχημένη αρχικοποίηση αφήνει έναν ημιτελή τόμο, αφαιρέστε τον. |
 | Η αλλαγή του `CONTEXTINDEX_DB_PASSWORD` αποκλείει την πρόσβαση του ContextIndex | Ο κωδικός πρόσβασης του ρόλου ορίστηκε μία φορά κατά την αρχικοποίηση. | Αλλάξτε τον και στο PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (ως `postgres`) και, στη συνέχεια, κάντε επανεκκίνηση. |

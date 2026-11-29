@@ -34,7 +34,7 @@ en la [referencia de configuración](./configuration-reference).
   alt="La parte superior de la barra lateral de una instalación central: el logotipo y la etiqueta Central · instancia de equipo"
 />
 
-La etiqueta bajo el logotipo en la barra lateral muestra <span class="ci-ui">Instancia local</span> o <span class="ci-ui">Central · instancia de
+La etiqueta bajo el logotipo en la barra lateral muestra <span class="ci-ui" data-key="InstanceLocal">Instancia local</span> o <span class="ci-ui" data-key="InstanceCentral">Central · instancia de
 equipo</span>. Los administradores también pueden consultar el modo en **Administración → Diagnóstico**:
 
 <Screenshot
@@ -48,11 +48,11 @@ equipo</span>. Los administradores también pueden consultar el modo en **Admini
   ]}
 />
 
-1. <span class="ci-ui">Modo de implementación</span>: `Local` o `Central`.
-2. <span class="ci-ui">URL base pública</span>: `ContextIndex:PublicBaseUrl`, o `–` cuando no está establecida.
-3. <span class="ci-ui">MCP remoto (Streamable HTTP)</span>: indica si se sirve `/mcp` (`ContextIndex:RemoteMcp:Enabled`) y su
+1. <span class="ci-ui" data-key="DeploymentMode">Modo de implementación</span>: `Local` o `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">URL base pública</span>: `ContextIndex:PublicBaseUrl`, o `–` cuando no está establecida.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">MCP remoto (Streamable HTTP)</span>: indica si se sirve `/mcp` (`ContextIndex:RemoteMcp:Enabled`) y su
    límite, por ejemplo <span class="ci-ui">Habilitado · 240 solicitudes/minuto</span>.
-4. <span class="ci-ui">Inicio de sesión externo (OIDC)</span>: <span class="ci-ui">Deshabilitado</span>, o <span class="ci-ui">Habilitado</span>
+4. <span class="ci-ui" data-key="ExternalSignIn">Inicio de sesión externo (OIDC)</span>: <span class="ci-ui" data-key="Disabled">Deshabilitado</span>, o <span class="ci-ui" data-key="Enabled">Habilitado</span>
    con el texto del botón y el proveedor de identidad (consulte [Inicio de sesión único](./single-sign-on)).
 
 Los presupuestos de uso y recursos de **Administración → Configuración de supervisión** también comienzan con el modo, por ejemplo
@@ -71,7 +71,7 @@ Los presupuestos de uso y recursos de **Administración → Configuración de su
 | Encabezados del proxy inverso | Se ignoran. | `X-Forwarded-For`, `X-Forwarded-Proto` y `X-Forwarded-Host` de proxies de confianza (consulte más abajo). |
 | Carpetas de origen | Sin `AllowedSourceRoots`: cualquier carpeta de una unidad fija local del equipo (excepto el directorio de datos). | Solo las carpetas dentro de `AllowedSourceRoots`. Sin raíces, no se puede indexar ninguna carpeta local. |
 | Mezcla de worktrees de Git en un proyecto («Automático») | Permitir y advertir. | Bloquear. Consulte [Configuración](./settings). |
-| Asistente de proyectos | <span class="ci-ui">Modo local: carpetas en este equipo</span> | <span class="ci-ui">Modo central: rutas del servidor</span> (<span class="ci-ui">Las rutas son carpetas del servidor de ContextIndex, no de su equipo. Solo se pueden añadir carpetas dentro de AllowedSourceRoots.</span>) |
+| Asistente de proyectos | <span class="ci-ui" data-key="LocalPathsTitle">Modo local: carpetas en este equipo</span> | <span class="ci-ui" data-key="CentralPathsTitle">Modo central: rutas del servidor</span> (<span class="ci-ui" data-key="CentralPathsText">Las rutas son carpetas del servidor de ContextIndex, no de su equipo. Solo se pueden añadir carpetas dentro de AllowedSourceRoots.</span>) |
 | Límites de solicitudes de API y MCP | <span class="ci-ui">Modo local: el servidor solo escucha en la interfaz de bucle local; los límites de solicitudes protegen frente a clientes locales fuera de control.</span> | <span class="ci-ui">Modo central: los límites de API y MCP se aplican por clave de API, después por usuario y después por dirección del cliente.</span> |
 | Servidor OAuth para clientes MCP remotos | Funciona a través de la interfaz de bucle local. | Requiere `ContextIndex:PublicBaseUrl` (o una lista explícita de `AllowedHosts`); consulte más abajo. |
 
@@ -100,15 +100,15 @@ PostgreSQL is recommended for concurrent users and indexing.</span> SQLite permi
 
 **Administración → Diagnóstico → Directiva de carpetas de origen** muestra lo que este servidor puede indexar:
 
-1. <span class="ci-ui">Modo de implementación</span>.
-2. <span class="ci-ui">Raíces de origen permitidas</span>: `ContextIndex:AllowedSourceRoots`. Sin raíces, muestra
-   <span class="ci-ui">cualquier ruta fija local (modo local, ContextIndex:AllowedSourceRoots está vacío)</span> en modo local y
-   <span class="ci-msg">Ninguna configurada: un servidor central no indexa ninguna carpeta local hasta que se establezca ContextIndex:AllowedSourceRoots.</span>
+1. <span class="ci-ui" data-key="DeploymentMode">Modo de implementación</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Raíces de origen permitidas</span>: `ContextIndex:AllowedSourceRoots`. Sin raíces, muestra
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">cualquier ruta fija local (modo local, ContextIndex:AllowedSourceRoots está vacío)</span> en modo local y
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">Ninguna configurada: un servidor central no indexa ninguna carpeta local hasta que se establezca ContextIndex:AllowedSourceRoots.</span>
    en modo central.
-3. <span class="ci-ui">Nunca se indexa</span>: el directorio de datos, con la nota <span class="ci-ui">el directorio de datos, sus carpetas
+3. <span class="ci-ui" data-key="SourcePolicyDenied">Nunca se indexa</span>: el directorio de datos, con la nota <span class="ci-ui" data-key="SourcePolicyDeniedHint">el directorio de datos, sus carpetas
    primarias y sus subcarpetas</span>.
-4. <span class="ci-ui">Hosts remotos permitidos</span>: `ContextIndex:Git:AllowedRemoteHosts` para las réplicas remotas de Git, o
-   <span class="ci-ui">cualquier host</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">Hosts remotos permitidos</span>: `ContextIndex:Git:AllowedRemoteHosts` para las réplicas remotas de Git, o
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">cualquier host</span>.
 
 Las rutas de red (UNC) solo se aceptan dentro de una raíz que sea a su vez una ruta UNC. Las carpetas registradas antes de que se aplicara la directiva se enumeran
 en la misma página junto con la configuración que permitiría su uso; consulte [Diagnóstico](./diagnostics#source-folder-policy).

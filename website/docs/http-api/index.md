@@ -22,8 +22,8 @@ reference on **your own instance** at `/api/docs`, generated from the code of ex
 ## The interactive reference: /api/docs {#the-interactive-reference-apidocs}
 
 Open **`http(s)://<your host>/api/docs`** in the browser, for example `http://127.0.0.1:5184/api/docs` on a local installation. In the
-web interface, the side navigation entry <span class="ci-ui">API docs</span> and the button of the same name on the
-<span class="ci-ui">Developers</span> page open it in a new tab.
+web interface, the side navigation entry <span class="ci-ui" data-key="NavApiDocs">API docs</span> and the button of the same name on the
+<span class="ci-ui" data-key="NavDevelopers">Developers</span> page open it in a new tab.
 
 | Property | Behaviour |
 |---|---|
@@ -61,7 +61,7 @@ shows the same service messages translated.
 | Access | Any authenticated caller: browser session, API key or OAuth access token. Anonymous requests get `401`. |
 | Scope | The HTTP API under `/api/v1` only. The browser form endpoints under `/account` and `/culture`, the MCP endpoint `/mcp` and the OAuth endpoints under `/connect` are not part of it. |
 
-On the <span class="ci-ui">Developers</span> page, the button <span class="ci-ui">OpenAPI (JSON)</span> opens it in the browser. Download
+On the <span class="ci-ui" data-key="NavDevelopers">Developers</span> page, the button <span class="ci-ui">OpenAPI (JSON)</span> opens it in the browser. Download
 it for a client generator:
 
 ```bash
@@ -138,7 +138,7 @@ All defaults and maximums: [Versioning and limits](./versioning.md#page-sizes).
 ## Examples {#examples}
 
 The examples use an API key in the environment variable `CONTEXTINDEX_KEY` and a local instance on `http://127.0.0.1:5184`. Create the
-key under <span class="ci-ui">API Access</span> in the web interface (see [API access](../user-guide/api-access.mdx)); the secret is shown
+key under <span class="ci-ui" data-key="NavApiAccess">API Access</span> in the web interface (see [API access](../user-guide/api-access.mdx)); the secret is shown
 once.
 
 ### Search {#example-search}
@@ -181,7 +181,7 @@ The response (shortened):
   `collapseDuplicates`.
 - While a search reranker plugin is selected for the projects, `reranking` says whether it re-ordered the leading results (`status`
   `applied`, `fallback` or `skipped`, with `reranker`, `name`, `candidates`, `durationMs` and `reason`); reranked results carry
-  `reranked` and `rerankScore`. See [Reranking](../user-guide/search#reranking).
+  `reranked` and `rerankScore`. See [Reranking](./user-guide/search#reranking).
 
 ### Read a document {#example-document}
 

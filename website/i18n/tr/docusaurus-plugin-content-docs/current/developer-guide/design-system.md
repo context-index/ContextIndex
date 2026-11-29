@@ -34,7 +34,7 @@ paketlenmiş kapsamlı stilleri (`ContextIndex.Web.styles.css`) ve son olarak `r
 ## Temalar {#themes}
 
 ContextIndex'in kendine ait tek bir teması vardır: **açık tema** (`tokens.css`). Diğer tüm temalar bir eklentiye aittir
-([Arayüz katkı noktaları](./ui-contributions.md), `theme` türü); örneğin [Dark Mode](../administration/dark-mode.mdx) eklentisi:
+([Arayüz katkı noktaları](./ui-contributions.md), `theme` türü); örneğin [Dark Mode](../plugins/dark-mode.mdx) eklentisi:
 renk token'ları `<html data-ci-theme="<plugin id>/<theme id>">` üzerinde açık temanınkilerin yerini alır (`/plugin-themes.css`, ana
 uygulama tarafından yazılır) ve `data-theme` temanın tabanıdır (`light` veya `dark`). Bu nedenle temalar arasında farklılık gösteren her
 renk, bileşik değerlerin parçaları da dahil (`--ci-glow` için `glow-1`, `glow-2`; `--ci-shadow-overlay` için `shadow-color`), bir renk

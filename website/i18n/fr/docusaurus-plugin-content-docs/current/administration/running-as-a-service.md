@@ -44,7 +44,7 @@ dans ses journaux :
 | launchd | le fichier journal indiqué dans le plist (`StandardOutPath` / `StandardErrorPath`) |
 | Docker | `docker logs <container>` ou `docker compose logs contextindex` |
 
-Le jeton est valide pendant 30 minutes. Pour en obtenir un nouveau, sélectionnez <span class="ci-ui">Demander un nouveau jeton</span> sur la page de configuration (il apparaît dans
+Le jeton est valide pendant 30 minutes. Pour en obtenir un nouveau, sélectionnez <span class="ci-ui" data-key="SetupTokenRequest">Demander un nouveau jeton</span> sur la page de configuration (il apparaît dans
 les journaux), ou générez-en un sur le serveur **sous le compte du service**, avec le répertoire de données du service, afin de cibler la bonne
 installation :
 

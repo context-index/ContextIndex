@@ -11,33 +11,33 @@ Antes de empezar, elija entre **local (stdio)** y **remoto (HTTP)**; [MCP](./ind
 
 ## La página Integraciones y MCP {#the-integrations-mcp-page}
 
-Ábrala desde la navegación lateral, en <span class="ci-ui">Desarrolladores</span> → <span class="ci-ui">Integraciones y MCP</span>
-(dirección `/developers`). Cualquier usuario que haya iniciado sesión puede abrirla. Su encabezado es <span class="ci-ui">Conecte sus agentes de programación</span>.
+Ábrala desde la navegación lateral, en <span class="ci-ui" data-key="NavDevelopers">Desarrolladores</span> → <span class="ci-ui" data-key="NavIntegrations">Integraciones y MCP</span>
+(dirección `/developers`). Cualquier usuario que haya iniciado sesión puede abrirla. Su encabezado es <span class="ci-ui" data-key="ConnectAgentsTitle">Conecte sus agentes de programación</span>.
 
 | Parte | Qué muestra |
 |---|---|
-| Insignia <span class="ci-ui">Todas las herramientas son de solo lectura para sus repositorios</span> | Se muestra cuando todas las herramientas registradas llevan la anotación de solo lectura (siempre, en esta versión). |
-| Pestañas <span class="ci-ui">Local · stdio</span> y <span class="ci-ui">Remoto · HTTP</span> | Los dos transportes, cada uno con tres pasos numerados. |
-| <span class="ci-ui">Cliente</span> | Selecciona el cliente cuya configuración muestran los pasos. Local: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">Cualquier cliente MCP (JSON)</span>, <span class="ci-ui">Desde el código fuente (dotnet run)</span>. Remoto: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
-| <span class="ci-ui">Sus credenciales</span> | Sus claves de API activas (hasta cinco, con las utilizadas más recientemente primero), con nombre, prefijo público, ámbito de proyectos y último uso; enlaces a <span class="ci-ui">Administrar claves de API</span> y, para los administradores, a <span class="ci-ui">Clientes OAuth</span>. Aquí nunca se muestran los secretos. |
-| <span class="ci-ui">API HTTP</span> | La <span class="ci-ui">URL base</span> de la API REST (`…/api/v1`), la <span class="ci-ui">Documentación interactiva</span> (`…/api/docs`) y los botones <span class="ci-ui">Documentación de la API</span> y <span class="ci-ui">OpenAPI (JSON)</span>. |
-| <span class="ci-ui">Herramientas MCP</span> | Todas las herramientas que registra el servidor, con una breve descripción y la insignia <span class="ci-ui">solo lectura</span>, seguidas de las instrucciones del servidor. La lista se obtiene del propio servidor, por lo que siempre coincide con lo que ven los agentes. |
-| <span class="ci-ui">Ejemplos de la API HTTP</span> | Ejemplos en `curl` y C# de búsqueda, consulta de un documento y análisis de impacto. |
+| Insignia <span class="ci-ui" data-key="AllToolsReadOnly">Todas las herramientas son de solo lectura para sus repositorios</span> | Se muestra cuando todas las herramientas registradas llevan la anotación de solo lectura (siempre, en esta versión). |
+| Pestañas <span class="ci-ui" data-key="LocalStdioTab">Local · stdio</span> y <span class="ci-ui" data-key="RemoteHttpTab">Remoto · HTTP</span> | Los dos transportes, cada uno con tres pasos numerados. |
+| <span class="ci-ui" data-key="Client">Cliente</span> | Selecciona el cliente cuya configuración muestran los pasos. Local: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Cualquier cliente MCP (JSON)</span>, <span class="ci-ui" data-key="FromSource">Desde el código fuente (dotnet run)</span>. Remoto: <span class="ci-ui">Claude Code</span>, <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span>, <span class="ci-ui">Cursor</span>. |
+| <span class="ci-ui" data-key="YourCredentials">Sus credenciales</span> | Sus claves de API activas (hasta cinco, con las utilizadas más recientemente primero), con nombre, prefijo público, ámbito de proyectos y último uso; enlaces a <span class="ci-ui" data-key="ManageApiKeys">Administrar claves de API</span> y, para los administradores, a <span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span>. Aquí nunca se muestran los secretos. |
+| <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> | La <span class="ci-ui" data-key="DevApiBaseUrl">URL base</span> de la API REST (`…/api/v1`), la <span class="ci-ui" data-key="DevApiDocsUrl">Documentación interactiva</span> (`…/api/docs`) y los botones <span class="ci-ui" data-key="NavApiDocs">Documentación de la API</span> y <span class="ci-ui">OpenAPI (JSON)</span>. |
+| <span class="ci-ui" data-key="McpTools">Herramientas MCP</span> | Todas las herramientas que registra el servidor, con una breve descripción y la insignia <span class="ci-ui" data-key="ReadOnly">solo lectura</span>, seguidas de las instrucciones del servidor. La lista se obtiene del propio servidor, por lo que siempre coincide con lo que ven los agentes. |
+| <span class="ci-ui" data-key="HttpApiExamples">Ejemplos de la API HTTP</span> | Ejemplos en `curl` y C# de búsqueda, consulta de un documento y análisis de impacto. |
 
 Cada fragmento tiene un botón para copiar. Las direcciones utilizan `ContextIndex:PublicBaseUrl` si está establecido; de lo contrario, utilizan la dirección con la que abrió la
 página: abra la página mediante la URL que utilizarán sus agentes (no mediante `localhost` en un servidor).
 
 ### Local · stdio {#local-stdio-tab}
 
-<span class="ci-ui">Ejecuta ContextIndex como servidor MCP stdio en este equipo. No requiere acceso a la red ni clave de API.</span>
+<span class="ci-ui" data-key="LocalMcpHint">Ejecuta ContextIndex como servidor MCP stdio en este equipo. No requiere acceso a la red ni clave de API.</span>
 
-1. **<span class="ci-ui">Usar la CLI de ContextIndex</span>**: <span class="ci-ui">El servidor MCP se ejecuta como el comando «mcp» de la CLI, en
-   el equipo donde se ejecuta su agente.</span> El bloque de código <span class="ci-ui">CLI de ContextIndex en este servidor</span> muestra la
+1. **<span class="ci-ui" data-key="StepUseCli">Usar la CLI de ContextIndex</span>**: <span class="ci-ui" data-key="StepUseCliHint">El servidor MCP se ejecuta como el comando «mcp» de la CLI, en
+   el equipo donde se ejecuta su agente.</span> El bloque de código <span class="ci-ui" data-key="CliLocation">CLI de ContextIndex en este servidor</span> muestra la
    ruta completa de `contextindex(.exe)` cuando la CLI está instalada junto con el host web (a su lado, en su subcarpeta `cli/` o en la carpeta `cli/`
    situada junto a `web/` en el archivo de versión); de lo contrario, muestra solo `contextindex` (el comando disponible en el `PATH`, tal como lo proporcionan la herramienta de .NET y la
    imagen de contenedor), con una nota que indica cómo instalar la CLI.
-2. **<span class="ci-ui">Registrar el servidor en su cliente</span>**: la configuración del cliente seleccionado (más abajo).
-3. **<span class="ci-ui">Verificar</span>**: <span class="ci-ui">Pida a su agente que enumere los proyectos de ContextIndex
+2. **<span class="ci-ui" data-key="StepRegisterServer">Registrar el servidor en su cliente</span>**: la configuración del cliente seleccionado (más abajo).
+3. **<span class="ci-ui" data-key="AiVerify">Verificar</span>**: <span class="ci-ui" data-key="StepVerifyHint">Pida a su agente que enumere los proyectos de ContextIndex
    (get_project_information). La llamada aparece en las estadísticas de solicitudes MCP.</span>
 
 Debajo de los pasos: <span class="ci-ui">El servidor local lee el índice en &lt;directorio de datos&gt; (solo lectura, todos los proyectos).</span> Los
@@ -46,18 +46,17 @@ web.
 
 ### Remoto · HTTP {#remote-http-tab}
 
-<span class="ci-ui">Endpoint Streamable HTTP para asistentes de IA en otros equipos. Autentíquese con una clave de API personal.</span>
+<span class="ci-ui" data-key="RemoteMcpHint">Endpoint Streamable HTTP para asistentes de IA en otros equipos. Autentíquese con una clave de API personal.</span>
 
-- <span class="ci-ui">Endpoint</span>: la dirección MCP, `<base URL>/mcp`, con <span class="ci-ui">Copiar URL</span>.
-- Cuando el endpoint está desactivado, aparece la advertencia <span class="ci-msg">The remote MCP endpoint is disabled
-  (ContextIndex:RemoteMcp:Enabled = false).</span>
+- <span class="ci-ui" data-key="Endpoint">Endpoint</span>: la dirección MCP, `<base URL>/mcp`, con <span class="ci-ui" data-key="CopyUrl">Copiar URL</span>.
+- Cuando el endpoint está desactivado, aparece la advertencia <span class="ci-msg" data-key="RemoteMcpDisabled">El endpoint MCP remoto está deshabilitado (ContextIndex:RemoteMcp:Enabled = false).</span>
 
-1. **<span class="ci-ui">Crear una clave de API</span>**: <span class="ci-ui">Sustituya cix_YOUR_API_KEY por una clave de la página Claves de API,
-   o guárdela en una variable de entorno.</span> El botón <span class="ci-ui">Crear clave de API</span> abre
+1. **<span class="ci-ui" data-key="GsActionCreateApiKey">Crear una clave de API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">Sustituya cix_YOUR_API_KEY por una clave de la página Claves de API,
+   o guárdela en una variable de entorno.</span> El botón <span class="ci-ui" data-key="CreateApiKey">Crear clave de API</span> abre
    [Acceso a la API](../user-guide/api-access.mdx). Cuando el servidor OAuth está activado (opción predeterminada), a continuación aparece la indicación
-   <span class="ci-ui">Los clientes compatibles con OAuth pueden iniciar sesión en lugar de usar una clave.</span>
-2. **<span class="ci-ui">Registrar el servidor en su cliente</span>**: la configuración del cliente seleccionado (más abajo).
-3. **<span class="ci-ui">Verificar</span>**: igual que antes.
+   <span class="ci-ui" data-key="OAuthAlternative">Los clientes compatibles con OAuth pueden iniciar sesión en lugar de usar una clave.</span>
+2. **<span class="ci-ui" data-key="StepRegisterServer">Registrar el servidor en su cliente</span>**: la configuración del cliente seleccionado (más abajo).
+3. **<span class="ci-ui" data-key="AiVerify">Verificar</span>**: igual que antes.
 
 ## Claude Code {#claude-code}
 
@@ -105,7 +104,7 @@ A continuación, ejecute `/mcp` en Claude Code y elija autenticarse: el navegado
 
 ## Claude Desktop y otros clientes JSON {#json-clients}
 
-El cliente local <span class="ci-ui">Cualquier cliente MCP (JSON)</span> genera el formato `mcpServers` que leen Claude Desktop
+El cliente local <span class="ci-ui" data-key="AnyMcpClientJson">Cualquier cliente MCP (JSON)</span> genera el formato `mcpServers` que leen Claude Desktop
 (`claude_desktop_config.json`), Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), Windsurf y la mayoría de los demás clientes:
 
 ```json title=".mcp.json · claude_desktop_config.json"
@@ -129,9 +128,9 @@ En JSON, las barras inversas de las rutas de Windows se duplican: `"C:\\Users\\<
 ## Codex CLI {#codex-cli}
 
 Codex CLI guarda sus servidores MCP en `~/.codex/config.toml` (en un proyecto de confianza, también en `.codex/config.toml`; la extensión de Codex para el IDE
-lee el mismo archivo). La página Integraciones y MCP tiene una opción predefinida **Codex CLI** en ambas pestañas: un bloque <span class="ci-ui">Codex CLI (línea
+lee el mismo archivo). La página Integraciones y MCP tiene una opción predefinida **Codex CLI** en ambas pestañas: un bloque <span class="ci-ui" data-key="CodexCommand">Codex CLI (línea
 de comandos)</span> con el comando `codex mcp add`, que escribe la entrada por usted, y la misma entrada como tabla de `~/.codex/config.toml`
-para pegar. <span class="ci-ui">Codex lee ~/.codex/config.toml y, en un proyecto de confianza, también .codex/config.toml; la extensión de Codex para IDE usa
+para pegar. <span class="ci-ui" data-key="CodexConfigHint">Codex lee ~/.codex/config.toml y, en un proyecto de confianza, también .codex/config.toml; la extensión de Codex para IDE usa
 el mismo archivo. Añada allí la tabla o ejecute el comando de arriba, que la escribe por usted.</span>
 
 **Local (stdio).** El comando corresponde a la CLI instalada junto con el host web (también en `cli/`, junto a `web/`, en el archivo de versión), o a `contextindex` en el `PATH` (la carpeta `cli/` del archivo o la
@@ -166,7 +165,7 @@ url = "https://contextindex.example.org/mcp"
 bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 ```
 
-<span class="ci-ui">Codex lee la clave de API de la variable de entorno CONTEXTINDEX_API_KEY y la envía como token bearer, de modo que la clave
+<span class="ci-ui" data-key="CodexRemoteKeyHint">Codex lee la clave de API de la variable de entorno CONTEXTINDEX_API_KEY y la envía como token bearer, de modo que la clave
 nunca se guarda en config.toml. Defina la variable en el entorno que inicia Codex.</span> La variable contiene una clave `cix_…` de
 [Acceso a la API](../user-guide/api-access.mdx).
 
@@ -243,8 +242,8 @@ archivo del proyecto si comparte el repositorio con otras personas.
 
 ## Desde una copia del código fuente {#from-source}
 
-El cliente local <span class="ci-ui">Desde el código fuente (dotnet run)</span> ejecuta la CLI desde un clon del repositorio; la página
-lo etiqueta como <span class="ci-ui">Desde una copia del código fuente</span>. La ruta `src/ContextIndex.Cli` es relativa: inicie el agente en la
+El cliente local <span class="ci-ui" data-key="FromSource">Desde el código fuente (dotnet run)</span> ejecuta la CLI desde un clon del repositorio; la página
+lo etiqueta como <span class="ci-ui" data-key="McpJsonFromSource">Desde una copia del código fuente</span>. La ruta `src/ContextIndex.Cli` es relativa: inicie el agente en la
 raíz del repositorio o sustitúyala por una ruta absoluta.
 
 ```json title=".mcp.json"
@@ -310,7 +309,7 @@ Si el host web utiliza PostgreSQL, el servidor local necesita la misma configura
 
 1. **Pida al agente** que enumere los proyectos de ContextIndex. Llama a `get_project_information` y responde con sus proyectos. En
    Claude Code, `/mcp` muestra el servidor como conectado con sus 17 herramientas; `claude mcp list` comprueba todos los servidores.
-2. **Consulte las estadísticas.** La llamada aparece en <span class="ci-ui">Supervisión</span> → <span class="ci-ui">Análisis de
+2. **Consulte las estadísticas.** La llamada aparece en <span class="ci-ui" data-key="Monitoring">Supervisión</span> → <span class="ci-ui" data-key="NavMcpAnalytics">Análisis de
    MCP</span> (administradores), con el transporte `stdio` o `http`; consulte [Análisis de MCP](../user-guide/mcp-analytics.mdx).
 3. **Pruebe el servidor local manualmente.** Debe iniciarse sin errores y quedar a la espera de recibir datos:
 

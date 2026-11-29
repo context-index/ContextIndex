@@ -11,7 +11,7 @@ les appelants s'authentifient, quelles sont les limites et ce que signifie chaqu
 
 | | |
 |---|---|
-| Adresse | `<base URL>/mcp`, par exemple `https://contextindex.example.org/mcp`. Le <span class="ci-ui">Point de terminaison</span> de la page [Intégrations et MCP](./connect-a-client.md#remote-http-tab) affiche votre adresse. |
+| Adresse | `<base URL>/mcp`, par exemple `https://contextindex.example.org/mcp`. Le <span class="ci-ui" data-key="Endpoint">Point de terminaison</span> de la page [Intégrations et MCP](./connect-a-client.md#remote-http-tab) affiche votre adresse. |
 | Méthodes | `POST` uniquement (sans état ; `GET` et `DELETE` renvoient `405`) |
 | En-têtes de requête | `Content-Type: application/json`, `Accept: application/json, text/event-stream` et les informations d'authentification |
 | Réponse | `text/event-stream` avec un événement `message` par requête |
@@ -41,7 +41,7 @@ audité.
 ### Clés d'API {#api-keys}
 
 Les clés d'API sont le moyen d'authentification le plus simple pour les agents. Chaque utilisateur crée les siennes sur la page
-[Accès API](../user-guide/api-access.mdx) (navigation latérale <span class="ci-ui">Développeurs</span> → <span class="ci-ui">Accès API</span>), ou avec `POST /api/v1/account/api-keys` depuis une session de navigateur.
+[Accès API](../user-guide/api-access.mdx) (navigation latérale <span class="ci-ui" data-key="NavDevelopers">Développeurs</span> → <span class="ci-ui" data-key="NavApiAccess">Accès API</span>), ou avec `POST /api/v1/account/api-keys` depuis une session de navigateur.
 
 | Propriété | Règle |
 |---|---|
@@ -116,34 +116,34 @@ navigateur et actualisent eux-mêmes leurs jetons. Aucune clé n'est copiée man
 
 | Portée | Libellé sur la page de consentement | Signification |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">rechercher et lire les connaissances de vos projets</span> | La portée de lecture. Toujours accordée, même si le client ne la demande pas. Requise dans chaque jeton. |
-| `mcp:write` | <span class="ci-ui">modifier des données dans les projets que vous gérez par les outils MCP des plugins</span> | Uniquement si elle est demandée et acceptée. Sur `/mcp` uniquement, pour les outils MCP des plugins qui modifient des données ; l'API HTTP reste en lecture seule. |
-| `openid` | <span class="ci-ui">confirmer votre identité</span> | Connexion OpenID Connect |
-| `profile` | <span class="ci-ui">votre nom d'utilisateur</span> | Le nom d'utilisateur dans le jeton d'identité |
-| `offline_access` | <span class="ci-ui">rester connecté jusqu'à révocation (jetons d'actualisation)</span> | Émet un jeton d'actualisation |
+| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">rechercher et lire les connaissances de vos projets</span> | La portée de lecture. Toujours accordée, même si le client ne la demande pas. Requise dans chaque jeton. |
+| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">modifier des données dans les projets que vous gérez par les outils MCP des plugins</span> | Uniquement si elle est demandée et acceptée. Sur `/mcp` uniquement, pour les outils MCP des plugins qui modifient des données ; l'API HTTP reste en lecture seule. |
+| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">confirmer votre identité</span> | Connexion OpenID Connect |
+| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">votre nom d'utilisateur</span> | Le nom d'utilisateur dans le jeton d'identité |
+| `offline_access` | <span class="ci-ui" data-key="OAuthScopeOffline">rester connecté jusqu'à révocation (jetons d'actualisation)</span> | Émet un jeton d'actualisation |
 
 Les autres portées demandées sont ignorées. Les clients enregistrés avant l'existence de `mcp:write` peuvent aussi la demander : ContextIndex ajoute la portée à
 chaque client au démarrage (audité comme `oauth.client-updated`) ; l'utilisateur décide toujours sur la page de consentement.
 
 #### La page de consentement {#consent}
 
-Après s'être connecté, l'utilisateur voit <span class="ci-ui">Autoriser l'application</span> :
+Après s'être connecté, l'utilisateur voit <span class="ci-ui" data-key="OAuthConsentTitle">Autoriser l'application</span> :
 
 - <span class="ci-ui">&lt;client name&gt; demande l'accès à ContextIndex en tant que &lt;user&gt;.</span>
 - <span class="ci-ui">ID client &lt;id&gt; ; vous serez redirigé vers &lt;address&gt;.</span> : vérifiez que l'adresse est celle de votre
   outil (pour un agent local, `http://127.0.0.1:…` ou `http://localhost:…`).
-- Pour les clients qui se sont enregistrés eux-mêmes, un avertissement : <span class="ci-ui">Cette application s'est enregistrée elle-même et n'a pas été examinée par un administrateur. Ne continuez que si vous avez vous-même lancé cette connexion.</span>
+- Pour les clients qui se sont enregistrés eux-mêmes, un avertissement : <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Cette application s'est enregistrée elle-même et n'a pas été examinée par un administrateur. Ne continuez que si vous avez vous-même lancé cette connexion.</span>
 - Les portées demandées et leur signification (tableau ci-dessus).
-- <span class="ci-ui">L'accès est en lecture seule : l'application peut rechercher et lire les projets auxquels vous avez accès, mais ne peut jamais modifier de données ni administrer ContextIndex. Il prend fin lorsque vous changez votre mot de passe ou qu'un administrateur supprime l'application.</span>
-  Lorsque le client demande `mcp:write`, un avertissement le remplace : <span class="ci-ui">L'application demande aussi à modifier des
+- <span class="ci-ui" data-key="OAuthConsentReadOnly">L'accès est en lecture seule : l'application peut rechercher et lire les projets auxquels vous avez accès, mais ne peut jamais modifier de données ni administrer ContextIndex. Il prend fin lorsque vous changez votre mot de passe ou qu'un administrateur supprime l'application.</span>
+  Lorsque le client demande `mcp:write`, un avertissement le remplace : <span class="ci-ui" data-key="OAuthConsentMcpWrite">L'application demande aussi à modifier des
   données : les outils MCP des plugins peuvent créer, modifier ou supprimer du contenu en votre nom dans les projets que vous pouvez gérer.
   Chaque appel est enregistré dans le journal d'audit. N'approuvez que les applications de confiance.</span>
-- Les boutons <span class="ci-ui">Refuser</span> et <span class="ci-ui">Autoriser l'accès en lecture seule</span> (avec `mcp:write`: <span class="ci-ui">Autoriser l'accès</span>).
+- Les boutons <span class="ci-ui" data-key="OAuthConsentDeny">Refuser</span> et <span class="ci-ui" data-key="OAuthConsentApprove">Autoriser l'accès en lecture seule</span> (avec `mcp:write`: <span class="ci-ui" data-key="OAuthConsentApproveWrite">Autoriser l'accès</span>).
 
 La décision est mémorisée pour chaque utilisateur et chaque client : lors de la connexion suivante du même client, la page n'est pas affichée, sauf si le client la demande
-à nouveau (`prompt=consent`) ou s'il s'est enregistré lui-même (ces clients demandent toujours le consentement). <span class="ci-ui">Refuser</span> renvoie
+à nouveau (`prompt=consent`) ou s'il s'est enregistré lui-même (ces clients demandent toujours le consentement). <span class="ci-ui" data-key="OAuthConsentDeny">Refuser</span> renvoie
 l'erreur OAuth `access_denied` au client. Lorsque la requête est mal formée ou que le client est inconnu, la page affiche
-<span class="ci-msg">Cette demande d'autorisation n'est pas valide ou l'application n'est pas enregistrée.</span>
+<span class="ci-msg" data-key="OAuthConsentInvalid">Cette demande d'autorisation n'est pas valide ou l'application n'est pas enregistrée.</span>
 
 La décision vaut pour les portées acceptées : lorsqu'un client demande une portée qui n'a pas encore été acceptée (comme `mcp:write`), la
 page s'affiche de nouveau.
@@ -160,7 +160,7 @@ page s'affiche de nouveau.
   et sur les points de terminaison de lecture de l'[API HTTP](../http-api/authentication.md), jamais sur les points de terminaison de gestion ou d'administration.
 - Chaque requête vérifie à nouveau l'utilisateur. **La désactivation, le verrouillage ou la suppression du compte, un changement de mot de passe ou de rôle** invalide immédiatement
   tous les jetons et jetons d'actualisation de l'utilisateur (le jeton contient une empreinte de l'estampille de sécurité du compte).
-- **La suppression du client** sous <span class="ci-ui">Clients OAuth</span> révoque ses consentements et tous ses jetons.
+- **La suppression du client** sous <span class="ci-ui" data-key="OAuthClients">Clients OAuth</span> révoque ses consentements et tous ses jetons.
 - Les clients peuvent révoquer leurs propres jetons à `/connect/revoke`.
 - Les jetons sont signés et chiffrés avec des clés RSA que ContextIndex génère une seule fois et stocke dans `<data directory>/keys/oauth-*.key`,
   chiffrées avec ASP.NET Core Data Protection. Les exploitants peuvent fournir des certificats PKCS#12 à la place (`ContextIndex:OAuth:SigningCertificatePath`,
@@ -168,7 +168,7 @@ page s'affiche de nouveau.
 
 #### Clients enregistrés {#registered-clients}
 
-Un administrateur enregistre les clients OAuth sous <span class="ci-ui">Développeurs</span> → <span class="ci-ui">Clients OAuth</span>
+Un administrateur enregistre les clients OAuth sous <span class="ci-ui" data-key="NavDevelopers">Développeurs</span> → <span class="ci-ui" data-key="OAuthClients">Clients OAuth</span>
 (`/admin/oauth-clients`, consultez [Clients OAuth](../administration/oauth-clients.mdx)) ou avec `POST /api/v1/admin/oauth-clients`. Les clients
 sont **publics** (sans secret), doivent utiliser PKCE et ne peuvent utiliser que les types d'octroi par code d'autorisation et par jeton d'actualisation.
 
@@ -236,7 +236,7 @@ Chaque appel d'outil, sur les deux transports, est enregistré pour l'[Analyse M
 (caractères ÷ 4), ainsi que le projet lorsque l'appel en désigne exactement un. L'appelant est identifié uniquement à partir des informations d'authentification validées :
 ID utilisateur, **ID** de la clé d'API, ID client OAuth et méthode d'authentification. **Les arguments et les résultats ne sont jamais stockés.**
 
-Le nom `clientInfo` qu'un client déclare pour lui-même est conservé comme libellé non fiable lorsque <span class="ci-ui">Enregistrer les libellés des clients MCP</span> est activé (Paramètres de supervision ; ASCII imprimable, 64 caractères au maximum). Les requêtes MCP rejetées (401/403) déclenchent une
+Le nom `clientInfo` qu'un client déclare pour lui-même est conservé comme libellé non fiable lorsque <span class="ci-ui" data-key="StoreMcpClientLabels">Enregistrer les libellés des clients MCP</span> est activé (Paramètres de supervision ; ASCII imprimable, 64 caractères au maximum). Les requêtes MCP rejetées (401/403) déclenchent une
 notification d'avertissement lorsqu'il y en a au moins 20 en 15 minutes (`mcpAuthFailureWarningCount`).
 
 ## Erreurs {#errors}

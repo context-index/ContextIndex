@@ -19,7 +19,7 @@ Google Workspace, Authentik, ADFS et autres). Les comptes locaux continuent de f
   ]}
 />
 
-1. Le formulaire de connexion locale (<span class="ci-ui">Nom d'utilisateur</span>, <span class="ci-ui">Mot de passe</span>, <span class="ci-ui">Se connecter</span>) :
+1. Le formulaire de connexion locale (<span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span>, <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span>, <span class="ci-ui" data-key="MailLinkButton">Se connecter</span>) :
    pour les comptes locaux, même lorsque l'authentification unique est activée.
 2. Le bouton du fournisseur d'identité, dont le texte est défini par `ContextIndex:Oidc:DisplayName` (par défaut `Company sign-in`). Il s'affiche uniquement
    lorsque l'authentification unique est activée.
@@ -103,8 +103,8 @@ fournisseur autorise la connexion de l'utilisateur) ou retirez-la chez le fourni
 
 :::
 
-Les comptes d'authentification unique portent le badge <span class="ci-ui">externe</span> sur Utilisateurs et accès et n'ont ni mot de passe ni
-bouton <span class="ci-ui">Réinitialiser le mot de passe</span>.
+Les comptes d'authentification unique portent le badge <span class="ci-ui" data-key="ExternalAccount">externe</span> sur Utilisateurs et accès et n'ont ni mot de passe ni
+bouton <span class="ci-ui" data-key="ResetPassword">Réinitialiser le mot de passe</span>.
 
 ## Sessions {#sessions}
 
@@ -118,7 +118,7 @@ utilisateur, la modification de son rôle ou la réinitialisation de son mot de 
 
 ## Messages et solutions {#messages-and-solutions}
 
-Chaque échec ramène à la page de connexion avec le message <span class="ci-msg">La connexion externe a échoué ou n'est pas autorisée.</span> Le
+Chaque échec ramène à la page de connexion avec le message <span class="ci-msg" data-key="LoginExternalFailed">La connexion externe a échoué ou n'est pas autorisée.</span> Le
 [journal d'audit](./security-and-audit) en indique la raison :
 
 | Action d'audit | Cause | Solution |
@@ -130,7 +130,7 @@ Chaque échec ramène à la page de connexion avec le message <span class="ci-ms
 | `login.external-succeeded` | Une connexion réussie. | |
 | `user.provisioned-external` | Un compte a été créé lors de la première connexion (*Détails* : le rôle). | |
 
-**Administration → Diagnostics** affiche <span class="ci-ui">Connexion externe (OIDC)</span> avec le texte du bouton et l'autorité,
+**Administration → Diagnostics** affiche <span class="ci-ui" data-key="ExternalSignIn">Connexion externe (OIDC)</span> avec le texte du bouton et l'autorité,
 ce qui confirme les valeurs lues par le serveur dans sa configuration. Pour obtenir de l'aide supplémentaire : [Problèmes de connexion](../troubleshooting/sign-in-problems).
 
 ## Cas d'utilisation {#use-cases}

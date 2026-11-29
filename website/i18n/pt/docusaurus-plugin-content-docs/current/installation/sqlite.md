@@ -54,7 +54,7 @@ Preveja espaço livre para, pelo menos, mais uma cópia das bases de dados: a at
 SQLite é a escolha adequada para uma máquina e para projetos pequenos e médios. O ContextIndex recomenda PostgreSQL com pgvector quando um
 projeto ultrapassa **50 000 fragmentos** ou um ficheiro de base de dados de **1 GB**:
 
-- a página do projeto apresenta <span class="ci-ui">Projeto grande em SQLite</span>: <span class="ci-ui">Este projeto tem … fragmentos numa base de dados
+- a página do projeto apresenta <span class="ci-ui" data-key="LargeSqliteHintTitle">Projeto grande em SQLite</span>: <span class="ci-ui">Este projeto tem … fragmentos numa base de dados
   SQLite de …. Para projetos desta dimensão recomenda-se PostgreSQL com pgvector: os vetores ficam na base de dados com um índice HNSW
   em vez de serem carregados na memória para a pesquisa semântica.</span>
 - os administradores recebem uma notificação, <span class="ci-ui">O projeto … é grande para SQLite</span>.
@@ -69,14 +69,14 @@ vetores), e o FTS5 classifica todos os fragmentos que correspondem a um termo co
 
 ### Mover um projeto {#move-one-project}
 
-Na página do projeto, o painel <span class="ci-ui">Base de dados de conhecimento</span> tem a opção <span class="ci-ui">Mudar base de dados</span>:
-<span class="ci-ui">Move o conhecimento do projeto para uma nova base de dados. A base de dados atual continua em utilização até a nova ser
+Na página do projeto, o painel <span class="ci-ui" data-key="KnowledgeDatabase">Base de dados de conhecimento</span> tem a opção <span class="ci-ui" data-key="ChangeDatabase">Mudar base de dados</span>:
+<span class="ci-ui" data-key="ChangeDatabaseHint">Move o conhecimento do projeto para uma nova base de dados. A base de dados atual continua em utilização até a nova ser
 validada e é mantida depois disso.</span> Dois métodos:
 
 | Método | O que faz |
 |---|---|
-| <span class="ci-ui">Migrar os dados existentes</span> | Copia documentos, fragmentos, factos, relações, o estado do analisador e vetores; os identificadores são mantidos na nova base de dados. |
-| <span class="ci-ui">Reindexar a partir das origens</span> | Reconstrói tudo a partir das pastas de origem. O conhecimento que as origens atuais não conseguem reproduzir não é transferido. |
+| <span class="ci-ui" data-key="MethodCopy">Migrar os dados existentes</span> | Copia documentos, fragmentos, factos, relações, o estado do analisador e vetores; os identificadores são mantidos na nova base de dados. |
+| <span class="ci-ui" data-key="MethodReindex">Reindexar a partir das origens</span> | Reconstrói tudo a partir das pastas de origem. O conhecimento que as origens atuais não conseguem reproduzir não é transferido. |
 
 É necessário guardar primeiro um servidor PostgreSQL em Administração → Ligações de base de dados ([PostgreSQL com pgvector](./postgresql)).
 

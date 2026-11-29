@@ -10,17 +10,17 @@ page explains how to find out why a run did not do what you expected, and what e
 
 | Place | What it shows |
 |---|---|
-| **Monitoring → Indexing Jobs** | <span class="ci-ui">Indexing now</span> (live progress: files, embeddings, errors), <span class="ci-ui">Project status</span>, <span class="ci-ui">Queue and run history</span> (<span class="ci-ui">Click a run to show its diagnostics.</span>), and <span class="ci-ui">Indexing diagnostics</span>. |
-| The project page | <span class="ci-ui">Recent runs</span>, <span class="ci-ui">Index now</span>, <span class="ci-ui">Full rebuild</span>, warnings about the folders. |
-| The Overview | Attention items such as <span class="ci-ui">Last indexing run failed · …</span>, <span class="ci-ui">… files failed · …</span>, <span class="ci-ui">… has not been indexed yet</span>, <span class="ci-ui">… chunks are waiting for embeddings</span>, with <span class="ci-ui">Open job and retry</span>. |
+| **Monitoring → Indexing Jobs** | <span class="ci-ui" data-key="IndexingNow">Indexing now</span> (live progress: files, embeddings, errors), <span class="ci-ui" data-key="ProjectStatus">Project status</span>, <span class="ci-ui" data-key="RunHistory">Queue and run history</span> (<span class="ci-ui" data-key="RunHistoryHint">Click a run to show its diagnostics.</span>), and <span class="ci-ui" data-key="DiagnosticsTitle">Indexing diagnostics</span>. |
+| The project page | <span class="ci-ui" data-key="RecentRuns">Recent runs</span>, <span class="ci-ui" data-key="IndexNow">Index now</span>, <span class="ci-ui" data-key="FullRebuild">Full rebuild</span>, warnings about the folders. |
+| The Overview | Attention items such as <span class="ci-ui">Last indexing run failed · …</span>, <span class="ci-ui">… files failed · …</span>, <span class="ci-ui">… has not been indexed yet</span>, <span class="ci-ui">… chunks are waiting for embeddings</span>, with <span class="ci-ui" data-key="OpenJobAndRetry">Open job and retry</span>. |
 | Notifications | <span class="ci-ui">Indexing of … failed</span>, <span class="ci-ui">… files of … failed</span>, <span class="ci-ui">Index of … is stale</span>, <span class="ci-ui">Embedding model '…' unavailable</span>. |
 | The server log | File watcher problems, Git availability and everything else that is not tied to one run. |
 
 :::tip[Info diagnostics are hidden by default]
 
-The diagnostics list starts with <span class="ci-ui">Minimum severity</span> = warning. Skipped files (binary, generated) are *info*
+The diagnostics list starts with <span class="ci-ui" data-key="MinimumSeverity">Minimum severity</span> = warning. Skipped files (binary, generated) are *info*
 diagnostics: select a run in the history (the list then switches to info), or set the minimum severity to
-<span class="ci-ui">Info</span>.
+<span class="ci-ui" data-key="SeverityInfo">Info</span>.
 
 :::
 
@@ -28,13 +28,13 @@ diagnostics: select a run in the history (the list then switches to info), or se
 
 | Status | Meaning | What to do |
 |---|---|---|
-| <span class="ci-ui">Queued</span> | Waiting: another run of the same project, too many runs at once, or another process indexes the project. | Wait. See [Stays queued](#stays-queued). |
-| <span class="ci-ui">Running</span> | In progress; the phase shows where: <span class="ci-ui">Scanning</span>, <span class="ci-ui">Indexing files</span>, <span class="ci-ui">Analyzing code</span>, <span class="ci-ui">Linking</span>, <span class="ci-ui">Embedding</span>. | – |
-| <span class="ci-ui">Succeeded</span> | Everything read; warnings are possible. | – |
-| <span class="ci-ui">Completed with errors</span> | The project is searchable, but at least one file or folder failed. A folder rejected by the source policy or missing on disk also ends here, often with *0 failed* files. | Open the run's diagnostics; the failed files are retried by the next run. |
-| <span class="ci-ui">Failed</span> | The run stopped with an error (shown as the run's error, and as a diagnostic of the stage *run*). | Read the error; fix; <span class="ci-ui">Index now</span>. |
-| <span class="ci-ui">Cancelled</span> | Cancelled by a user (*Cancelled.*, or *Cancelled before start.* for a queued run), or because the project was deleted. | – |
-| <span class="ci-ui">Interrupted</span> | ContextIndex stopped during the run (*Interrupted by an application restart.*). | Nothing: the next run continues incrementally; with <span class="ci-ui">Index on startup</span> it starts by itself. |
+| <span class="ci-ui" data-key="JobQueued">Queued</span> | Waiting: another run of the same project, too many runs at once, or another process indexes the project. | Wait. See [Stays queued](#stays-queued). |
+| <span class="ci-ui" data-key="DeletionRunning">Running</span> | In progress; the phase shows where: <span class="ci-ui" data-key="Phase_scanning">Scanning</span>, <span class="ci-ui" data-key="Phase_indexing">Indexing files</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Analyzing code</span>, <span class="ci-ui" data-key="PhaseLinkMs">Linking</span>, <span class="ci-ui" data-key="LuEmbedding">Embedding</span>. | – |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">Succeeded</span> | Everything read; warnings are possible. | – |
+| <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completed with errors</span> | The project is searchable, but at least one file or folder failed. A folder rejected by the source policy or missing on disk also ends here, often with *0 failed* files. | Open the run's diagnostics; the failed files are retried by the next run. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Failed</span> | The run stopped with an error (shown as the run's error, and as a diagnostic of the stage *run*). | Read the error; fix; <span class="ci-ui" data-key="IndexNow">Index now</span>. |
+| <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelled</span> | Cancelled by a user (*Cancelled.*, or *Cancelled before start.* for a queued run), or because the project was deleted. | – |
+| <span class="ci-ui" data-key="ChatStatusInterrupted">Interrupted</span> | ContextIndex stopped during the run (*Interrupted by an application restart.*). | Nothing: the next run continues incrementally; with <span class="ci-ui" data-key="IndexOnStartup">Index on startup</span> it starts by itself. |
 
 The summary of a run reads, for example, `12 added, 3 changed, 0 renamed, 1 deleted, 5,402 unchanged, 0 failed; 17 unresolved
 relations; 340 chunks embedded` (with `, … pending` when embeddings are still missing).
@@ -64,7 +64,7 @@ the run reports an error:
 The roots are read at startup: restart after changing them. **Administration → Diagnostics → Source folder policy** lists every
 registered folder that violates the policy (<span class="ci-ui">… registered folders violate the source policy and are not
 indexed</span>) with the configuration entry that would allow it. Locations that no configuration can allow say
-<span class="ci-ui">Configuration cannot allow this location: change the folder path or remove the folder.</span>
+<span class="ci-ui" data-key="SourcePolicyNotFixable">Configuration cannot allow this location: change the folder path or remove the folder.</span>
 
 ### The folder is missing or unreadable {#the-folder-is-missing-or-unreadable}
 
@@ -74,11 +74,11 @@ indexed</span>) with the configuration entry that would allow it. Locations that
 | `Scanning '<name>' failed after <n> attempt(s): <message>` | Listing the folder failed after the retries (default 3). | Read the inner message (below). |
 | `Cannot read directory '<path>': Access to the path '…' is denied.` (warning) | No read permission for a subfolder. | Give the account that runs ContextIndex read access. While a scan is incomplete, missing files are **not** removed from the index: `The scan was incomplete; <n> missing file(s) were kept in the index for safety.` |
 | `Could not read file: …` (error, with the number of attempts) | A file could not be read, for example locked by another program or no permission. Its previous version stays searchable. | Fix the permission; the next run retries it. |
-| `The project has no enabled source folders.` | All folders are disabled or none exist. | Add or enable a folder (<span class="ci-ui">Add at least one source folder to index this project.</span>). |
+| `The project has no enabled source folders.` | All folders are disabled or none exist. | Add or enable a folder (<span class="ci-ui" data-key="NoFoldersHint">Add at least one source folder to index this project.</span>). |
 
-On saving a folder, the path is checked: <span class="ci-msg">The folder does not exist or is not accessible to the server.</span>
+On saving a folder, the path is checked: <span class="ci-msg" data-key="SourcePathDoesNotExist">The folder does not exist or is not accessible to the server.</span>
 Remember that the path is **on the server** (in Docker: the path in the container, `/sources/...`). ContextIndex does not scan the folder
-before you save: <span class="ci-ui">ContextIndex does not scan the folders before you save: file counts, skipped files and errors are
+before you save: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex does not scan the folders before you save: file counts, skipped files and errors are
 reported by the first indexing run.</span>
 
 ### Git {#git}
@@ -88,11 +88,11 @@ reported by the first indexing run.</span>
 | `Git is not installed or not on PATH.`, or in the log `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git is missing. Working-tree folders are read as plain folders; folders with a Git ref or a remote mirror cannot be read. | Install Git and put it on the `PATH` of the account that runs ContextIndex (also for services and launch agents). |
 | No branch, commit or uncommitted flags for a repository | Git refuses the repository because it belongs to another user (*dubious ownership*); the folder is read as plain files. | Run ContextIndex as the owner, or for trusted repositories set `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
 | `Git ref '<ref>' was not found: …` | The branch, tag or commit does not exist (or Git refused the repository, see above). | Correct the ref; fetch it into the repository. |
-| `'<path>' is no longer a Git working tree.` | The `.git` folder was removed or moved. | Fix the repository, or set the Git mode to <span class="ci-ui">File system only</span>. |
+| `'<path>' is no longer a Git working tree.` | The `.git` folder was removed or moved. | Fix the repository, or set the Git mode to <span class="ci-ui" data-key="GitModeNone">File system only</span>. |
 | `Cloning the remote mirror failed: …` | Wrong URL, no network, or authentication failed. ContextIndex never asks for credentials (no prompts, no SSH agent). | Use a URL without embedded credentials, configure an SSH key with `ContextIndex:Git:SshCommand` (for example `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`), and allow the host. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (warning) | The remote was not reachable this time. | The last fetched state is indexed; fix the network or credentials. |
 | `git … exceeded <n> s.` | Git took longer than 5 minutes (listing) or 30 minutes (clone or fetch). | Check the repository and the network; very large repositories may need a first clone by hand. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Two folders are different worktrees or branches of the same repository, and the setting <span class="ci-ui">Mixing worktrees/branches of one repository in a project</span> blocks it (default in Central mode). | Put each worktree in its own project, index the other branch as a snapshot (Git mode <span class="ci-ui">Branch / tag / commit</span>), or disable one folder. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Two folders are different worktrees or branches of the same repository, and the setting <span class="ci-ui" data-key="WorktreeMixingPolicy">Mixing worktrees/branches of one repository in a project</span> blocks it (default in Central mode). | Put each worktree in its own project, index the other branch as a snapshot (Git mode <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span>), or disable one folder. |
 
 ## Files that are missing from the index {#files-that-are-missing-from-the-index}
 
@@ -100,14 +100,14 @@ Most exclusions are intentional and silent. Check them in this order:
 
 | Reason | Details | What to change |
 |---|---|---|
-| The extension is not included | Documentation folders: `.md .markdown .txt .html .htm .mmd .mermaid .svg` and `.sql`. Code folders: the code and configuration extensions of the supported languages plus `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` and `.adoc` are not included by default. A folder's own <span class="ci-ui">Include extensions</span> list replaces the defaults completely. | Administration → Settings: <span class="ci-ui">Documentation file extensions</span>, <span class="ci-ui">Code file extensions</span>; or the folder's list; or the folder kind <span class="ci-ui">Mixed</span>. |
-| An exclude pattern matches | The <span class="ci-ui">Global exclude patterns</span> exclude `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` and more, plus generated and lock files (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Remove the pattern under Settings, or check the folder's <span class="ci-ui">Exclude patterns</span>. |
-| `.gitignore` | With <span class="ci-ui">Respect .gitignore</span> (default on), files ignored by Git are not indexed. Tracked files are indexed even when they match `.gitignore`. | Switch it off for the folder if you need ignored files. |
-| Too large | Files larger than the effective <span class="ci-ui">Maximum file size (KB)</span> (the folder's, else the project's, else the server default of 256 MB; at most 4 GB) are skipped and reported: a warning diagnostic *Skipped: … is larger than the maximum file size of …* and an entry under <span class="ci-ui">Skipped and limited files</span> on the run page and the project's quality tab. A file that grows past the limit is removed from the index at the next run. | <span class="ci-ui">Raise to …</span> next to the folder (one click, audited), or the limits on the project page and under Settings. See [Large files](../user-guide/large-files.md). |
+| The extension is not included | Documentation folders: `.md .markdown .txt .html .htm .mmd .mermaid .svg` and `.sql`. Code folders: the code and configuration extensions of the supported languages plus `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` and `.adoc` are not included by default. A folder's own <span class="ci-ui" data-key="IncludeExtensions">Include extensions</span> list replaces the defaults completely. | Administration → Settings: <span class="ci-ui" data-key="DocumentationExtensions">Documentation file extensions</span>, <span class="ci-ui" data-key="CodeExtensions">Code file extensions</span>; or the folder's list; or the folder kind <span class="ci-ui" data-key="KindMixed">Mixed</span>. |
+| An exclude pattern matches | The <span class="ci-ui" data-key="GlobalExcludePatterns">Global exclude patterns</span> exclude `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` and more, plus generated and lock files (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Remove the pattern under Settings, or check the folder's <span class="ci-ui" data-key="ExcludePatterns">Exclude patterns</span>. |
+| `.gitignore` | With <span class="ci-ui" data-key="RespectGitIgnore">Respect .gitignore</span> (default on), files ignored by Git are not indexed. Tracked files are indexed even when they match `.gitignore`. | Switch it off for the folder if you need ignored files. |
+| Too large | Files larger than the effective <span class="ci-ui" data-key="MaxFileSizeKb">Maximum file size (KB)</span> (the folder's, else the project's, else the server default of 256 MB; at most 4 GB) are skipped and reported: a warning diagnostic *Skipped: … is larger than the maximum file size of …* and an entry under <span class="ci-ui" data-key="FileLimitsTitle">Skipped and limited files</span> on the run page and the project's quality tab. A file that grows past the limit is removed from the index at the next run. | <span class="ci-ui">Raise to …</span> next to the folder (one click, audited), or the limits on the project page and under Settings. See [Large files](../user-guide/large-files.md). |
 | A secret file | `.env` and `.env.*` (except templates such as `.env.example`), keys and certificates (`.pem`, `.key`, `.pfx`, `.p12`, …), credential files (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), anything under `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/`, and configuration files with *secret* in the name are **never** indexed. | Not configurable, by design. |
-| Binary or generated | *Skipped binary file.* (a NUL byte or many control characters at the start) and *Skipped generated file.* (markers such as `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) are info diagnostics, listed with their reason under <span class="ci-ui">Skipped and limited files</span>. The type is detected by content, never by size. | Not configurable. |
+| Binary or generated | *Skipped binary file.* (a NUL byte or many control characters at the start) and *Skipped generated file.* (markers such as `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) are info diagnostics, listed with their reason under <span class="ci-ui" data-key="FileLimitsTitle">Skipped and limited files</span>. The type is detected by content, never by size. | Not configurable. |
 | A symbolic link | Links and reparse points inside a folder are not followed. Git submodules are skipped. | Register the link target or the submodule as a folder of its own. |
-| Not yet indexed | The schedule is <span class="ci-ui">Manual</span>, or the next interval has not come. | <span class="ci-ui">Index now</span>. |
+| Not yet indexed | The schedule is <span class="ci-ui" data-key="IndexingModeManual">Manual</span>, or the next interval has not come. | <span class="ci-ui" data-key="IndexNow">Index now</span>. |
 
 Text files that are not valid UTF-8 are read as Windows-1252 and listed with the reason *Encoding*. Too many or invalid patterns are reported as
 `Invalid pattern '<pattern>': <reason>`.
@@ -125,7 +125,7 @@ Embeddings are computed after the files are indexed. Problems there never fail t
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | An external embedding server (Ollama or OpenAI-compatible) is down. | Start it, or change the profile. |
 | <span class="ci-ui">Embedding model '…' unavailable</span>: *Semantic search falls back to keyword search and new chunks are not embedded.* | The same, as a notification. | As above. |
 
-Changing a project's model or profile re-embeds the whole project at its next run (<span class="ci-ui">Changing the model re-embeds the
+Changing a project's model or profile re-embeds the whole project at its next run (<span class="ci-ui" data-key="EmbeddingProfileHint">Changing the model re-embeds the
 project on the next indexing run.</span>); vectors of different models are never mixed.
 
 ## Stays queued {#stays-queued}
@@ -143,15 +143,15 @@ leaves a stale lock.
 
 There is no time limit for a whole run, but its parts are bounded: an analyzer stops after 60 s per file
 (`Analyzer '<id>' timed out after 60 s.`) and is paused for the run after 25 failures in a row
-(`Analyzer '<id>' is disabled for this run after repeated failures.`, shown as <span class="ci-ui">Paused (repeated failures)</span>);
+(`Analyzer '<id>' is disabled for this run after repeated failures.`, shown as <span class="ci-ui" data-key="CircuitOpen">Paused (repeated failures)</span>);
 Git commands stop after 5 or 30 minutes.
 
 - **The first run of a large repository** takes minutes (measured: about 3 minutes for 5,500 files without embeddings) plus the
   embeddings. Later runs read only changes.
-- **The CPU limit**: indexing uses at most the <span class="ci-ui">Indexing CPU limit</span> (default 50 % of the processor threads,
+- **The CPU limit**: indexing uses at most the <span class="ci-ui" data-key="IndexingMaxCpuPercent">Indexing CPU limit</span> (default 50 % of the processor threads,
   Administration → Settings). Raise it for faster indexing on a machine you do not work on.
 - **Large C# solutions**: very large C# code is analyzed syntax-only (`C# corpus too large for semantic analysis …`), which is faster.
-- **Cancel** a run with <span class="ci-ui">Cancel run</span> in the run history; it stops at the next file.
+- **Cancel** a run with <span class="ci-ui" data-key="CancelRun">Cancel run</span> in the run history; it stops at the next file.
 
 ## Databases {#databases}
 
@@ -191,7 +191,7 @@ still going, it marks that run as Interrupted.
 A folder of a project in watch mode that cannot be watched, or whose watcher stops with an error, no longer goes unnoticed (earlier
 versions only wrote it to the log, and changes silently stopped being indexed):
 
-- The **project page** shows the warning <span class="ci-ui">Changes are not watched.</span> with the reason, for example
+- The **project page** shows the warning <span class="ci-ui" data-key="WatchProblemTitle">Changes are not watched.</span> with the reason, for example
   <span class="ci-msg">The folder '…' cannot be watched for changes: the operating system's limit of file watches is reached (Linux: raise
   fs.inotify.max_user_watches and fs.inotify.max_user_instances). Until it is watched, changes are indexed by manual runs.</span>, or
   <span class="ci-msg">The folder '…' cannot be watched for changes: …</span> and <span class="ci-msg">Watching the folder '…' for
@@ -201,7 +201,7 @@ versions only wrote it to the log, and changes silently stopped being indexed):
   again.</span> It is resolved by itself once the folder is watched again.
 - A watcher that stopped is set up again at the next scheduler cycle, so a passing problem clears itself.
 
-Until then, start runs by hand (<span class="ci-ui">Index now</span>) or switch the project to the *Interval* mode. On **Linux** the
+Until then, start runs by hand (<span class="ci-ui" data-key="IndexNow">Index now</span>) or switch the project to the *Interval* mode. On **Linux** the
 usual cause in large repositories is the kernel's inotify limit: every watched folder needs a watch, and every watching process an
 instance. Check and raise the limits (as root):
 

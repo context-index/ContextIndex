@@ -54,7 +54,7 @@ wird verweigert, wenn der Datenträger zu voll ist (die Meldung gibt an, wie vie
 SQLite ist die richtige Wahl für einen einzelnen Rechner und für kleine und mittlere Projekte. ContextIndex empfiehlt PostgreSQL mit pgvector, wenn ein
 Projekt **50,000 Chunks** oder eine Datenbankdatei von **1 GB** überschreitet:
 
-- Die Projektseite zeigt <span class="ci-ui">Grosses Projekt auf SQLite</span>: <span class="ci-ui">Dieses Projekt hat … Chunks in einer SQLite-Datenbank mit ….
+- Die Projektseite zeigt <span class="ci-ui" data-key="LargeSqliteHintTitle">Grosses Projekt auf SQLite</span>: <span class="ci-ui">Dieses Projekt hat … Chunks in einer SQLite-Datenbank mit ….
   Für Projekte dieser Grösse empfehlen wir PostgreSQL mit pgvector: Die Vektoren bleiben mit einem HNSW-Index in der Datenbank,
   statt für die semantische Suche in den Arbeitsspeicher geladen zu werden.</span>
 - Administratoren erhalten eine einmalige Benachrichtigung, <span class="ci-ui">Projekt … ist gross für SQLite</span>.
@@ -69,14 +69,14 @@ Vektoren), und FTS5 bewertet jeden Chunk, der einen häufigen Begriff enthält. 
 
 ### Ein Projekt verschieben {#move-one-project}
 
-Auf der Projektseite bietet der Bereich <span class="ci-ui">Wissensdatenbank</span> die Option <span class="ci-ui">Datenbank wechseln</span>:
-<span class="ci-ui">Verschiebt das Wissen des Projekts in eine neue Datenbank. Die aktuelle Datenbank bleibt in Gebrauch, bis die neue geprüft ist,
+Auf der Projektseite bietet der Bereich <span class="ci-ui" data-key="KnowledgeDatabase">Wissensdatenbank</span> die Option <span class="ci-ui" data-key="ChangeDatabase">Datenbank wechseln</span>:
+<span class="ci-ui" data-key="ChangeDatabaseHint">Verschiebt das Wissen des Projekts in eine neue Datenbank. Die aktuelle Datenbank bleibt in Gebrauch, bis die neue geprüft ist,
 und wird danach aufbewahrt.</span> Zwei Methoden:
 
 | Methode | Wirkung |
 |---|---|
-| <span class="ci-ui">Vorhandene Daten migrieren</span> | Kopiert Dokumente, Chunks, Fakten, Beziehungen, Analyzer-Zustand und Vektoren; Bezeichner bleiben innerhalb der neuen Datenbank erhalten. |
-| <span class="ci-ui">Aus den Quellen neu indizieren</span> | Baut alles aus den Quellordnern neu auf. Wissen, das sich aus den aktuellen Quellen nicht reproduzieren lässt, wird nicht übernommen. |
+| <span class="ci-ui" data-key="MethodCopy">Vorhandene Daten migrieren</span> | Kopiert Dokumente, Chunks, Fakten, Beziehungen, Analyzer-Zustand und Vektoren; Bezeichner bleiben innerhalb der neuen Datenbank erhalten. |
+| <span class="ci-ui" data-key="MethodReindex">Aus den Quellen neu indizieren</span> | Baut alles aus den Quellordnern neu auf. Wissen, das sich aus den aktuellen Quellen nicht reproduzieren lässt, wird nicht übernommen. |
 
 Ein PostgreSQL-Server muss zuerst unter Administration → Datenbankverbindungen gespeichert werden ([PostgreSQL mit pgvector](./postgresql)).
 

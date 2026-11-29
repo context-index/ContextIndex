@@ -6,7 +6,7 @@ description: Was in ContextIndex neu ist, Version für Version, direkt in der An
 import Screenshot from '@site/src/components/Screenshot';
 
 **Versionshinweise** zeigt, was sich in ContextIndex geändert hat, Version für Version, bis zur auf diesem Server installierten Version. Die Hinweise sind Teil
-des Builds: Es wird nichts heruntergeladen. Öffne <span class="ci-ui">Versionshinweise</span> in der Seitenleiste, im Benutzermenü oder mit einem Klick auf die
+des Builds: Es wird nichts heruntergeladen. Öffne <span class="ci-ui" data-key="ChatOriginReleaseNotes">Versionshinweise</span> in der Seitenleiste, im Benutzermenü oder mit einem Klick auf die
 Version in der Instanzkarte der Seitenleiste (Adresse `/release-notes`).
 
 <Screenshot
@@ -20,33 +20,33 @@ Version in der Instanzkarte der Seitenleiste (Adresse `/release-notes`).
   ]}
 />
 
-<span class="ci-ui">Was in ContextIndex neu ist, Version für Version.</span>
+<span class="ci-ui" data-key="RnSubtitle">Was in ContextIndex neu ist, Version für Version.</span>
 
-1. **Die installierte Version**: <span class="ci-ui">Du verwendest v…</span> und ihre Art (<span class="ci-ui">Stabil</span>, <span
-   class="ci-ui">Beta</span>, <span class="ci-ui">Release Candidate</span>, <span class="ci-ui">Vorabversion</span> oder <span
-   class="ci-ui">Entwicklung</span>), mit <span class="ci-ui">Die Hinweise zu allen Versionen bis zu der hier installierten gehören zu diesem Build: Es wird nichts heruntergeladen.</span>
+1. **Die installierte Version**: <span class="ci-ui">Du verwendest v…</span> und ihre Art (<span class="ci-ui" data-key="RnKindStable">Stabil</span>, <span
+   class="ci-ui" data-key="RnKindBeta">Beta</span>, <span class="ci-ui" data-key="RnKindRc">Release Candidate</span>, <span class="ci-ui" data-key="RnKindPrerelease">Vorabversion</span> oder <span
+   class="ci-ui" data-key="RnKindDevelopment">Entwicklung</span>), mit <span class="ci-ui" data-key="RnInstalledHint">Die Hinweise zu allen Versionen bis zu der hier installierten gehören zu diesem Build: Es wird nichts heruntergeladen.</span>
    Bei einem Entwicklungs-Build steht stattdessen <span class="ci-ui">Ein Entwicklungs-Build: „In Entwicklung“ zeigt, was sich seit dem letzten Release geändert hat. …</span>
-2. <span class="ci-ui">Versionshinweise durchsuchen</span>: Treffer werden im Text markiert; Versionen ohne Treffer werden ausgeblendet.
-3. <span class="ci-ui">Nach Abschnitt filtern</span>: ein Chip pro vorhandenem Abschnitt (<span class="ci-ui">Das Wichtigste</span>, <span
-   class="ci-ui">Hinzugefügt</span>, <span class="ci-ui">Geändert</span>, <span class="ci-ui">Behoben</span>, <span class="ci-ui">Sicherheit</span>, <span
-   class="ci-ui">Veraltet</span>, <span class="ci-ui">Entfernt</span>, <span class="ci-ui">Weitere Änderungen</span>). Bei aktivierten Chips werden nur die entsprechenden
+2. <span class="ci-ui" data-key="RnSearchLabel">Versionshinweise durchsuchen</span>: Treffer werden im Text markiert; Versionen ohne Treffer werden ausgeblendet.
+3. <span class="ci-ui" data-key="RnFilterLabel">Nach Abschnitt filtern</span>: ein Chip pro vorhandenem Abschnitt (<span class="ci-ui" data-key="RnSectionHighlights">Das Wichtigste</span>, <span
+   class="ci-ui" data-key="RnSectionAdded">Hinzugefügt</span>, <span class="ci-ui" data-key="FilesChangedShort">Geändert</span>, <span class="ci-ui" data-key="RnSectionFixed">Behoben</span>, <span class="ci-ui" data-key="NtfGroup_security">Sicherheit</span>, <span
+   class="ci-ui" data-key="RnSectionDeprecated">Veraltet</span>, <span class="ci-ui" data-key="RnSectionRemoved">Entfernt</span>, <span class="ci-ui" data-key="RnSectionOther">Weitere Änderungen</span>). Bei aktivierten Chips werden nur die entsprechenden
    Abschnitte angezeigt.
-4. Ein **Release**, das neueste zuerst: die Version (<span class="ci-ui">In Entwicklung</span> für noch nicht veröffentlichte Änderungen), ihre Art, <span
-   class="ci-ui">Hier installiert</span> für die Version dieses Servers und das Datum (<span class="ci-ui">Noch nicht veröffentlicht</span>, <span
-   class="ci-ui">Ohne Datum</span>).
+4. Ein **Release**, das neueste zuerst: die Version (<span class="ci-ui" data-key="RnInDevelopment">In Entwicklung</span> für noch nicht veröffentlichte Änderungen), ihre Art, <span
+   class="ci-ui" data-key="RnThisVersion">Hier installiert</span> für die Version dieses Servers und das Datum (<span class="ci-ui" data-key="RnNotReleased">Noch nicht veröffentlicht</span>, <span
+   class="ci-ui" data-key="RnNoDate">Ohne Datum</span>).
 
-Jedes Release beginnt mit dem Abschnitt <span class="ci-ui">Das Wichtigste</span> in verständlicher Sprache. <span class="ci-ui">Alle Änderungen (…)</span> klappt die
-technischen Abschnitte auf, jeweils mit einem Badge und der Anzahl der Einträge: <span class="ci-ui">Hinzugefügt</span> (<span class="ci-ui">Neu</span>), <span
-class="ci-ui">Geändert</span> (<span class="ci-ui">Verbesserung</span>), <span class="ci-ui">Behoben</span> (<span class="ci-ui">Fehlerbehebung</span>), <span
-class="ci-ui">Sicherheit</span>, <span class="ci-ui">Veraltet</span> (<span class="ci-ui">Läuft aus</span>) und <span class="ci-ui">Entfernt</span>
-(<span class="ci-ui">Nicht mehr verfügbar</span>). Während der Suche oder beim Filtern sind alle passenden Abschnitte geöffnet.
+Jedes Release beginnt mit dem Abschnitt <span class="ci-ui" data-key="RnSectionHighlights">Das Wichtigste</span> in verständlicher Sprache. <span class="ci-ui">Alle Änderungen (…)</span> klappt die
+technischen Abschnitte auf, jeweils mit einem Badge und der Anzahl der Einträge: <span class="ci-ui" data-key="RnSectionAdded">Hinzugefügt</span> (<span class="ci-ui" data-key="RnBadgeNew">Neu</span>), <span
+class="ci-ui" data-key="FilesChangedShort">Geändert</span> (<span class="ci-ui" data-key="RnBadgeImproved">Verbesserung</span>), <span class="ci-ui" data-key="RnSectionFixed">Behoben</span> (<span class="ci-ui" data-key="RnBadgeFix">Fehlerbehebung</span>), <span
+class="ci-ui" data-key="NtfGroup_security">Sicherheit</span>, <span class="ci-ui" data-key="RnSectionDeprecated">Veraltet</span> (<span class="ci-ui" data-key="RnBadgeDeprecated">Läuft aus</span>) und <span class="ci-ui" data-key="RnSectionRemoved">Entfernt</span>
+(<span class="ci-ui" data-key="RnBadgeRemoved">Nicht mehr verfügbar</span>). Während der Suche oder beim Filtern sind alle passenden Abschnitte geöffnet.
 
-Solange eine Suche oder ein Filter aktiv ist: <span class="ci-ui">Passende Einträge: … (Versionen: …)</span> und <span class="ci-ui">Suche und Filter zurücksetzen</span>;
-ohne Treffer: <span class="ci-ui">Keine passenden Einträge</span> – <span class="ci-ui">Versuche es mit anderen Wörtern oder einem anderen Abschnitt.</span>
+Solange eine Suche oder ein Filter aktiv ist: <span class="ci-ui">Passende Einträge: … (Versionen: …)</span> und <span class="ci-ui" data-key="RnClearFilters">Suche und Filter zurücksetzen</span>;
+ohne Treffer: <span class="ci-ui" data-key="RnNoMatchTitle">Keine passenden Einträge</span> – <span class="ci-ui" data-key="RnNoMatchText">Versuche es mit anderen Wörtern oder einem anderen Abschnitt.</span>
 
 :::info[Nur auf Englisch]
 
-Die Versionshinweise sind auf Englisch geschrieben. In den anderen Sprachen der Benutzeroberfläche steht auf der Seite <span class="ci-ui">Die Versionshinweise sind auf Englisch geschrieben.</span>
+Die Versionshinweise sind auf Englisch geschrieben. In den anderen Sprachen der Benutzeroberfläche steht auf der Seite <span class="ci-ui" data-key="RnEnglishOnly">Die Versionshinweise sind auf Englisch geschrieben.</span>
 Links in den Hinweisen öffnen sich im Browser; der Text wird als sicheres Markdown angezeigt (keine Bilder, keine Skripte).
 
 :::
@@ -54,19 +54,19 @@ Links in den Hinweisen öffnen sich im Browser; der Text wird als sicheres Markd
 ## Ein neueres Release {#newer-release}
 
 Administratoren sehen <span class="ci-ui">Neueres Release verfügbar: v…. Seine Versionshinweise und die Schritte zum Aktualisieren findest du unter Updates.</span> mit
-<span class="ci-ui">Updates öffnen</span>, wenn die letzte Update-Prüfung ein neueres Release gefunden hat. Die Seite selbst prüft nichts im Internet; siehe
+<span class="ci-ui" data-key="RnOpenUpdates">Updates öffnen</span>, wenn die letzte Update-Prüfung ein neueres Release gefunden hat. Die Seite selbst prüft nichts im Internet; siehe
 [Updates](../administration/updates).
 
 ## Nach einem Update {#after-an-update}
 
 Nach einem Update verweist ContextIndex dich hierher, bis du die Seite öffnest: mit dem Hinweis <span class="ci-ui">ContextIndex wurde auf v… aktualisiert</span> und
-<span class="ci-ui">Sieh dir an, was neu ist</span>, einem Punkt auf deiner Kontoschaltfläche und <span class="ci-ui">Neu</span> in der Seitenleiste und im Benutzermenü. Siehe
+<span class="ci-ui" data-key="RnNoticeOpen">Sieh dir an, was neu ist</span>, einem Punkt auf deiner Kontoschaltfläche und <span class="ci-ui" data-key="RnBadgeNew">Neu</span> in der Seitenleiste und im Benutzermenü. Siehe
 [Was nach einem Update neu ist](./interface#whats-new). Beim Öffnen dieser Seite verschwinden diese Hinweise.
 
 ### Neu für dich {#new-for-you}
 
 Bei deinem ersten Besuch der Seite nach einem Upgrade tragen die Versionen seit der zuletzt von dir gesehenen Version (alle neueren bis zur installierten Version)
-das Badge <span class="ci-ui">Neu für dich</span>, und ihre technischen Änderungen sind aufgeklappt. Eine Zusammenfassung darüber lautet
+das Badge <span class="ci-ui" data-key="RnNewForYou">Neu für dich</span>, und ihre technischen Änderungen sind aufgeklappt. Eine Zusammenfassung darüber lautet
 <span class="ci-ui">Neu seit deinem letzten Besuch: Die Hinweise zu den Versionen nach … sind unten markiert. Neue Versionen: ….</span> Die Markierungen bleiben
 bis zu deiner nächsten Sitzung bestehen. Wie der Rest der Seite funktioniert dies offline: Die Hinweise stammen aus dem Build selbst. Ein neues Konto oder die erste
 Version mit dieser Seite wird ohne Hinweis erfasst: Niemand wird über die Version benachrichtigt, mit der er begonnen hat.
@@ -85,17 +85,17 @@ Version mit dieser Seite wird ohne Hinweis erfasst: Niemand wird über die Versi
 1. <span class="ci-ui">Neu seit deinem letzten Besuch: …</span>: die Versionen, die für dich neu sind.
 2. Die installierte Version (<span class="ci-ui">Du verwendest v…</span>).
 3. Die Suche und die Abschnittsfilter.
-4. Das Badge <span class="ci-ui">Neu für dich</span> bei einem Release.
+4. Das Badge <span class="ci-ui" data-key="RnNewForYou">Neu für dich</span> bei einem Release.
 
-Ein Release mit einem Abschnitt `Security` zeigt den Abschnitt <span class="ci-ui">Sicherheit</span> mit seinem Badge wie die anderen an; Administratoren
+Ein Release mit einem Abschnitt `Security` zeigt den Abschnitt <span class="ci-ui" data-key="NtfGroup_security">Sicherheit</span> mit seinem Badge wie die anderen an; Administratoren
 werden auf der Seite Updates und über die Glocke auf ein neueres [Sicherheitsrelease](../administration/updates#security-releases) hingewiesen.
 
 ## Meldungen {#messages}
 
 | Meldung | Bedeutung |
 |---|---|
-| <span class="ci-msg">Keine Versionshinweise</span> · <span class="ci-msg">Für die Version dieses Builds gibt es noch keine Versionshinweise.</span> | Der Build enthält keine Hinweise zu seiner Version. |
-| <span class="ci-msg">Dieser Build enthält keine Versionshinweise.</span> | Ein Build, der ohne Changelog erstellt wurde. |
+| <span class="ci-msg" data-key="RnEmptyTitle">Keine Versionshinweise</span> · <span class="ci-msg" data-key="RnEmptyText">Für die Version dieses Builds gibt es noch keine Versionshinweise.</span> | Der Build enthält keine Hinweise zu seiner Version. |
+| <span class="ci-msg" data-key="RnNotEmbedded">Dieser Build enthält keine Versionshinweise.</span> | Ein Build, der ohne Changelog erstellt wurde. |
 
 Der [KI-Chat](./ai-chat#project-data) beantwortet anhand dieser Hinweise Fragen zu ContextIndex selbst (*Was ist in dieser Version neu?*).
 

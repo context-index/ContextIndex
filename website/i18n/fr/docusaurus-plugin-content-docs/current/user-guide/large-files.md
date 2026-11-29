@@ -17,9 +17,9 @@ Les fichiers jusqu'à **256 Mo** sont indexés par défaut. La limite a trois ni
 
 | Niveau | Où | Par défaut | Plage |
 |---|---|---|---|
-| Serveur | Administration → Paramètres → <span class="ci-ui">Taille de fichier maximale (Ko)</span> | 262144 Ko (256 Mo) | de 1 Ko à 4 Go |
-| Projet | Page du projet → *Performances de l'indexation* → <span class="ci-ui">Fichiers volumineux</span> | vide : la valeur par défaut du serveur | de 1 Ko à 4 Go |
-| Dossier | La <span class="ci-ui">Taille de fichier maximale (Ko)</span> du dossier | 0 : la limite du projet ou du serveur | 0, ou de 1 Ko à 4 Go |
+| Serveur | Administration → Paramètres → <span class="ci-ui" data-key="MaxFileSizeKb">Taille de fichier maximale (Ko)</span> | 262144 Ko (256 Mo) | de 1 Ko à 4 Go |
+| Projet | Page du projet → *Performances de l'indexation* → <span class="ci-ui" data-key="LargeFilesTitle">Fichiers volumineux</span> | vide : la valeur par défaut du serveur | de 1 Ko à 4 Go |
+| Dossier | La <span class="ci-ui" data-key="MaxFileSizeKb">Taille de fichier maximale (Ko)</span> du dossier | 0 : la limite du projet ou du serveur | 0, ou de 1 Ko à 4 Go |
 
 Pourquoi 256 Mo : cette valeur couvre largement les gros manuels, les preuves exportées et les fichiers de données générés, tandis qu'un vidage
 accidentel de plusieurs gigaoctets (un export de base de données, une archive de journaux) reste hors de l'index jusqu'à ce que quelqu'un relève la
@@ -90,17 +90,17 @@ exécution.
 
 ## Fichiers ignorés et limités {#skipped-and-limited-files}
 
-Chaque fichier qu'une exécution a ignoré ou indexé avec une limite donne un diagnostic avec son motif et sa taille, listé sous <span class="ci-ui">Fichiers
+Chaque fichier qu'une exécution a ignoré ou indexé avec une limite donne un diagnostic avec son motif et sa taille, listé sous <span class="ci-ui" data-key="FileLimitsTitle">Fichiers
 ignorés et limités</span> sur la page de l'exécution et dans l'onglet qualité du projet (*Statistiques et qualité → Qualité des connaissances*) :
 
 | Motif | Signification |
 |---|---|
-| <span class="ci-ui">Trop volumineux</span> | Plus grand que la taille de fichier maximale ; <span class="ci-ui">Porter à …</span>, à côté du dossier, fixe la limite du dossier à la puissance de deux suivante qui l'inclut |
-| <span class="ci-ui">Binaire</span>, <span class="ci-ui">Généré</span> | Exclu d'après son contenu |
-| <span class="ci-ui">Encodage</span> | UTF-8 non valide ; lu en Windows-1252 |
-| <span class="ci-ui">Limite de l'analyseur</span> | Structure enregistrée en partie (entités JSON, plan), ou code source de plus de 16 Mo indexé comme texte |
-| <span class="ci-ui">Limite d'embedding</span> | Les fragments au-delà de la limite d'embedding par fichier sont trouvables uniquement par mots-clés |
-| <span class="ci-ui">Fichier volumineux</span> | Lu sous forme de flux (information : taille, fragments, lignes) |
+| <span class="ci-ui" data-key="FileLimitReason_size">Trop volumineux</span> | Plus grand que la taille de fichier maximale ; <span class="ci-ui">Porter à …</span>, à côté du dossier, fixe la limite du dossier à la puissance de deux suivante qui l'inclut |
+| <span class="ci-ui" data-key="FileLimitReason_binary">Binaire</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Généré</span> | Exclu d'après son contenu |
+| <span class="ci-ui" data-key="FileLimitReason_encoding">Encodage</span> | UTF-8 non valide ; lu en Windows-1252 |
+| <span class="ci-ui" data-key="FileLimitReason_analyzer">Limite de l'analyseur</span> | Structure enregistrée en partie (entités JSON, plan), ou code source de plus de 16 Mo indexé comme texte |
+| <span class="ci-ui" data-key="FileLimitReason_embedding">Limite d'embedding</span> | Les fragments au-delà de la limite d'embedding par fichier sont trouvables uniquement par mots-clés |
+| <span class="ci-ui" data-key="FileLimitReason_streamed">Fichier volumineux</span> | Lu sous forme de flux (information : taille, fragments, lignes) |
 
 <Screenshot
   name="projects/file-limits"

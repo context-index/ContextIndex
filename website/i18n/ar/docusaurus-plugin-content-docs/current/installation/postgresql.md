@@ -18,10 +18,10 @@ description: "استخدم خادم PostgreSQL لقاعدة بيانات الإ�
 
 | المتطلب | السبب | الفحص الذي يتحقق منه |
 |---|---|---|
-| PostgreSQL **13 أو أحدث** | الميزات التي يتطلبها المخطط | <span class="ci-ui">إصدار PostgreSQL</span> |
-| تثبيت امتداد **pgvector** على الخادم | المتجهات وفهرس HNSW لها | <span class="ci-ui">pgvector متاح</span> |
-| تفعيل pgvector في `template1` (أو استخدام مستخدم فائق، أو تعيين pgvector امتدادًا موثوقًا) | يجب أن تتمكن قاعدة بيانات المشروع الجديدة من تفعيل pgvector؛ وpgvector ليس امتدادًا موثوقًا | <span class="ci-ui">pgvector في قواعد البيانات الجديدة</span> |
-| دور بصلاحية **CREATEDB** (مستخدم التهيئة) | يحصل كل مشروع على قاعدة بيانات خاصة به، ينشئها هذا الدور ويملكها | <span class="ci-ui">صلاحية إنشاء قاعدة بيانات</span> |
+| PostgreSQL **13 أو أحدث** | الميزات التي يتطلبها المخطط | <span class="ci-ui" data-key="CheckServerVersion">إصدار PostgreSQL</span> |
+| تثبيت امتداد **pgvector** على الخادم | المتجهات وفهرس HNSW لها | <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector متاح</span> |
+| تفعيل pgvector في `template1` (أو استخدام مستخدم فائق، أو تعيين pgvector امتدادًا موثوقًا) | يجب أن تتمكن قاعدة بيانات المشروع الجديدة من تفعيل pgvector؛ وpgvector ليس امتدادًا موثوقًا | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector في قواعد البيانات الجديدة</span> |
+| دور بصلاحية **CREATEDB** (مستخدم التهيئة) | يحصل كل مشروع على قاعدة بيانات خاصة به، ينشئها هذا الدور ويملكها | <span class="ci-ui" data-key="CheckCreateDatabase">صلاحية إنشاء قاعدة بيانات</span> |
 | عدد كافٍ من الاتصالات (`max_connections`) | تحتفظ كل عملية ContextIndex بمجمّعات اتصالات | قسم *الاتصالات* في اتصالات قواعد البيانات |
 
 تجد خطوات تثبيت pgvector على Windows وDebian/Ubuntu وRed Hat وmacOS وDocker وخدمات السحابة المُدارة في [pgvector غير متاح](../troubleshooting/pgvector-not-available#install-pgvector).
@@ -82,17 +82,17 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 | الوضع | المعنى |
 |---|---|
-| <span class="ci-ui">اشتراط</span> | اتصال مشفّر. مع التحقق من الشهادة باستخدام <span class="ci-ui">جهة إصدار الشهادات واسم المضيف</span> (الافتراضي)، أو <span class="ci-ui">جهة إصدار الشهادات</span>، أو <span class="ci-ui">لا شيء (التشفير فقط)</span>. |
-| <span class="ci-ui">تفضيل (TLS عند توفره)</span> | اتصال مشفّر عندما يوفّر الخادم TLS؛ لا تُفحص الشهادة. |
-| <span class="ci-ui">تعطيل (غير مشفّر)</span> | دون TLS. استخدمه على الجهاز نفسه أو داخل شبكة Docker فقط. |
+| <span class="ci-ui" data-key="TlsRequire">اشتراط</span> | اتصال مشفّر. مع التحقق من الشهادة باستخدام <span class="ci-ui" data-key="ValidateFull">جهة إصدار الشهادات واسم المضيف</span> (الافتراضي)، أو <span class="ci-ui" data-key="ValidateCa">جهة إصدار الشهادات</span>، أو <span class="ci-ui" data-key="ValidateNone">لا شيء (التشفير فقط)</span>. |
+| <span class="ci-ui" data-key="TlsPrefer">تفضيل (TLS عند توفره)</span> | اتصال مشفّر عندما يوفّر الخادم TLS؛ لا تُفحص الشهادة. |
+| <span class="ci-ui" data-key="TlsDisable">تعطيل (غير مشفّر)</span> | دون TLS. استخدمه على الجهاز نفسه أو داخل شبكة Docker فقط. |
 
-إذا كانت شهادة الخادم صادرة عن جهة إصدار شهادات داخلية، فضع شهادة الجذر (`.crt` أو `.pem` أو `.cer`) في مجلد `certificates` داخل [دليل البيانات](../administration/data-directory)، واخترها بوصفها <span class="ci-ui">شهادة الجذر</span>. بخلاف ذلك، يُستخدم مخزن الثقة في نظام التشغيل. يوفّر إعداد التشغيل الأول الأوضاع الثلاثة مع التحقق الكامل باستخدام مخزن الثقة في نظام التشغيل؛ ويمكنك اختيار شهادة جذر لاحقًا ضمن اتصالات قواعد البيانات.
+إذا كانت شهادة الخادم صادرة عن جهة إصدار شهادات داخلية، فضع شهادة الجذر (`.crt` أو `.pem` أو `.cer`) في مجلد `certificates` داخل [دليل البيانات](../administration/data-directory)، واخترها بوصفها <span class="ci-ui" data-key="RootCertificate">شهادة الجذر</span>. بخلاف ذلك، يُستخدم مخزن الثقة في نظام التشغيل. يوفّر إعداد التشغيل الأول الأوضاع الثلاثة مع التحقق الكامل باستخدام مخزن الثقة في نظام التشغيل؛ ويمكنك اختيار شهادة جذر لاحقًا ضمن اتصالات قواعد البيانات.
 
 ## 5. توصيل ContextIndex {#5-connect-contextindex}
 
 ### في إعداد التشغيل الأول {#in-the-first-run-setup}
 
-اختر <span class="ci-ui">استخدام PostgreSQL بدلًا من ذلك</span>، وأدخل المضيف، والمنفذ، ومستخدم التهيئة، وكلمة مروره، واسم قاعدة بيانات الإدارة، ووضع TLS، ثم اختر <span class="ci-ui">اختبار PostgreSQL واستخدامه</span>. تجد شرحًا لكل حقل وفحص في [إعداد التشغيل الأول](../getting-started/first-run-setup#postgresql).
+اختر <span class="ci-ui" data-key="SetupUsePostgres">استخدام PostgreSQL بدلًا من ذلك</span>، وأدخل المضيف، والمنفذ، ومستخدم التهيئة، وكلمة مروره، واسم قاعدة بيانات الإدارة، ووضع TLS، ثم اختر <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span>. تجد شرحًا لكل حقل وفحص في [إعداد التشغيل الأول](../getting-started/first-run-setup#postgresql).
 
 ### عبر إعدادات التهيئة {#by-configuration}
 
@@ -111,21 +111,21 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 
 | الحقل | القيمة الافتراضية | المعنى |
 |---|---|---|
-| <span class="ci-ui">اسم المضيف أو عنوان IP</span> | – | الخادم |
-| <span class="ci-ui">المنفذ</span> | 5432 | من 1 إلى 65535 |
-| <span class="ci-ui">مستخدم التهيئة</span> | – | <span class="ci-ui">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> |
-| <span class="ci-ui">كلمة المرور</span> | – | <span class="ci-ui">تُخزَّن مشفّرة؛ ولا تُعرض مرة أخرى أبدًا.</span> إذا تركتها فارغة عند التعديل، يُحتفَظ بكلمة المرور المخزّنة. |
-| <span class="ci-ui">مستخدم وقت التشغيل (موصى به)</span> | فارغ | <span class="ci-ui">دور مقيَّد دون CREATEDB لجميع عمليات القراءة والكتابة؛ فارغ = مستخدم التهيئة.</span> |
-| <span class="ci-ui">كلمة مرور وقت التشغيل</span> | – | مفعَّل عند إدخال مستخدم وقت التشغيل |
-| <span class="ci-ui">وضع SSL/TLS</span> | اشتراط | <span class="ci-ui">اشترط TLS للخوادم التي تتصل بها عبر الشبكة.</span> |
-| <span class="ci-ui">التحقق من الشهادة</span> | جهة إصدار الشهادات واسم المضيف | مع وضع اشتراط فقط |
-| <span class="ci-ui">شهادة الجذر</span> | مخزن الثقة في نظام التشغيل | ملفات مجلد `certificates` |
-| <span class="ci-ui">مهلة الاتصال</span> | 15 s | من 1 إلى 300 s |
-| <span class="ci-ui">قاعدة بيانات الصيانة</span> | `postgres` | <span class="ci-ui">تُستخدم للفحوصات على مستوى الخادم ولـ CREATE DATABASE (عادةً postgres).</span> |
+| <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | – | الخادم |
+| <span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> | 5432 | من 1 إلى 65535 |
+| <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> |
+| <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">تُخزَّن مشفّرة؛ ولا تُعرض مرة أخرى أبدًا.</span> إذا تركتها فارغة عند التعديل، يُحتفَظ بكلمة المرور المخزّنة. |
+| <span class="ci-ui" data-key="RuntimeUser">مستخدم وقت التشغيل (موصى به)</span> | فارغ | <span class="ci-ui" data-key="RuntimeUserHint">دور مقيَّد دون CREATEDB لجميع عمليات القراءة والكتابة؛ فارغ = مستخدم التهيئة.</span> |
+| <span class="ci-ui" data-key="RuntimePassword">كلمة مرور وقت التشغيل</span> | – | مفعَّل عند إدخال مستخدم وقت التشغيل |
+| <span class="ci-ui" data-key="TlsMode">وضع SSL/TLS</span> | اشتراط | <span class="ci-ui" data-key="TlsModeHint">اشترط TLS للخوادم التي تتصل بها عبر الشبكة.</span> |
+| <span class="ci-ui" data-key="CertificateValidation">التحقق من الشهادة</span> | جهة إصدار الشهادات واسم المضيف | مع وضع اشتراط فقط |
+| <span class="ci-ui" data-key="RootCertificate">شهادة الجذر</span> | مخزن الثقة في نظام التشغيل | ملفات مجلد `certificates` |
+| <span class="ci-ui" data-key="ConnectionTimeout">مهلة الاتصال</span> | 15 s | من 1 إلى 300 s |
+| <span class="ci-ui" data-key="MaintenanceDatabase">قاعدة بيانات الصيانة</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">تُستخدم للفحوصات على مستوى الخادم ولـ CREATE DATABASE (عادةً postgres).</span> |
 
-ينفّذ <span class="ci-ui">اختبار الاتصال</span> أحد عشر فحصًا دون تغيير أي شيء على الخادم. ويضيف <span class="ci-ui">السماح باختبار التهيئة</span> إنشاء قاعدة بيانات مؤقتة باسم `ci_probe_…`، وتفعيل pgvector، واستخدام جدول (باسم مستخدم وقت التشغيل)، ثم إزالة قاعدة البيانات المؤقتة. ويُجري الزر <span class="ci-ui">حفظ التغييرات</span> الاختبار أولًا، ويرفض حفظ مستخدم تهيئة لا يملك صلاحية CREATEDB. تجد كل فحص ورسالة مع الحل في [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). والصفحة نفسها: [اتصالات قواعد البيانات](../administration/database-connections).
+ينفّذ <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> أحد عشر فحصًا دون تغيير أي شيء على الخادم. ويضيف <span class="ci-ui" data-key="AllowProvisioningProbe">السماح باختبار التهيئة</span> إنشاء قاعدة بيانات مؤقتة باسم `ci_probe_…`، وتفعيل pgvector، واستخدام جدول (باسم مستخدم وقت التشغيل)، ثم إزالة قاعدة البيانات المؤقتة. ويُجري الزر <span class="ci-ui" data-key="SaveChanges">حفظ التغييرات</span> الاختبار أولًا، ويرفض حفظ مستخدم تهيئة لا يملك صلاحية CREATEDB. تجد كل فحص ورسالة مع الحل في [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). والصفحة نفسها: [اتصالات قواعد البيانات](../administration/database-connections).
 
-بعد ذلك، اختر PostgreSQL خيارًا افتراضيًا للمشاريع الجديدة في قسم *المشاريع الجديدة* من الصفحة نفسها، أو لكل مشروع في معالج المشروع (<span class="ci-ui">قاعدة بيانات المعرفة</span>).
+بعد ذلك، اختر PostgreSQL خيارًا افتراضيًا للمشاريع الجديدة في قسم *المشاريع الجديدة* من الصفحة نفسها، أو لكل مشروع في معالج المشروع (<span class="ci-ui" data-key="KnowledgeDatabase">قاعدة بيانات المعرفة</span>).
 
 ## ميزانية الاتصالات {#the-connection-budget}
 
@@ -136,7 +136,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 | قاعدة بيانات الإدارة | **الحد الأقصى الافتراضي لحجم المجمّع في Npgsql هو 100**، ما لم تحدّد سلسلة الاتصال قيمة أخرى |
 | قواعد بيانات المشاريع | `PostgresMaxOpenDatabases` (14) × (`PostgresMaxPoolSizePerDatabase` (5) + 1 لمالك المخطط عند استخدام مستخدم وقت التشغيل) = **84** لكل عملية (70 دون مستخدم وقت التشغيل) |
 
-يقبل PostgreSQL افتراضيًا 100 اتصال (`max_connections`)، منها 3 محجوزة للمستخدمين الفائقين. قد تتجاوز عدة عمليات هذا الحد؛ فتفشل الاتصالات الجديدة عندئذٍ بالرسالة `sorry, too many clients already`. تعرض صفحة اتصالات قواعد البيانات أسوأ حالة لإعداداتك الحالية في قسم *الاتصالات* (<span class="ci-ui">قد تنفد اتصالات الخادم</span>)، مع التغييرات التي يمكنك إجراؤها:
+يقبل PostgreSQL افتراضيًا 100 اتصال (`max_connections`)، منها 3 محجوزة للمستخدمين الفائقين. قد تتجاوز عدة عمليات هذا الحد؛ فتفشل الاتصالات الجديدة عندئذٍ بالرسالة `sorry, too many clients already`. تعرض صفحة اتصالات قواعد البيانات أسوأ حالة لإعداداتك الحالية في قسم *الاتصالات* (<span class="ci-ui" data-key="DbConnBudgetExceeded">قد تنفد اتصالات الخادم</span>)، مع التغييرات التي يمكنك إجراؤها:
 
 - اضبط `Maximum Pool Size=20` (أو قيمة مشابهة) في سلسلة اتصال قاعدة بيانات الإدارة؛
 - خفّض `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` أو `ContextIndex:Storage:PostgresMaxOpenDatabases`؛

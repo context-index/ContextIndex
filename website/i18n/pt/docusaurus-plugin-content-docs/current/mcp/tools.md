@@ -4,7 +4,7 @@ description: Todas as ferramentas MCP do ContextIndex com os respetivos argument
 ---
 
 O ContextIndex regista **16 ferramentas só de leitura**. São as mesmas no servidor stdio local e no endpoint remoto `/mcp`, e a
-página [Integrações e MCP](./connect-a-client.md#the-integrations-mcp-page) apresenta-as em <span class="ci-ui">Ferramentas MCP</span>.
+página [Integrações e MCP](./connect-a-client.md#the-integrations-mcp-page) apresenta-as em <span class="ci-ui" data-key="McpTools">Ferramentas MCP</span>.
 Esta página descreve cada argumento e cada campo dos resultados tal como o servidor os implementa. As descrições das ferramentas entre aspas são as que
 os agentes recebem em `tools/list`.
 
@@ -234,7 +234,7 @@ the request.</span>
 `attachments[]` para as imagens e os ficheiros que uma passagem Markdown ou HTML mostra ou liga.
 
 Erros: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg">The document was not found or you do not have access to it.</span>
+<span class="ci-msg" data-key="DocumentNotFound">O documento não foi encontrado ou não tem acesso ao mesmo.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -258,7 +258,7 @@ Erros: <span class="ci-msg">Specify a documentId, or a projectId together with a
 JSON é inválido antes dele). O valor é lido do índice como fluxo: um ficheiro JSON de 45 MB nunca é carregado de uma só vez. Só de leitura.
 
 Erros: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg">The document was not found or you do not have access to it.</span>
+<span class="ci-msg" data-key="DocumentNotFound">O documento não foi encontrado ou não tem acesso ao mesmo.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -522,7 +522,7 @@ fragmento tem um vetor), `progress` (a execução em curso: `phase`, `overallPer
 |---|---|---|---|
 | `projectId` | string | **obrigatório** | |
 | `path` | string | **obrigatório** | `source/path`, um caminho ou uma chave de documento. |
-| `direction` | string | `both` | `both`, `outgoing` (também `downstream`) ou `incoming` (também `upstream`). Caso contrário: <span class="ci-msg">direction must be both, outgoing or incoming.</span> |
+| `direction` | string | `both` | `both`, `outgoing` (também `downstream`) ou `incoming` (também `upstream`). Caso contrário: <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction tem de ser both, outgoing ou incoming.</span> |
 | `maxNodes` | integer | `150` | Limitado a 1–1000. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte acima. |
 
@@ -582,10 +582,10 @@ Os argumentos inválidos e o conhecimento em falta são devolvidos como **result
 | <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | `mode` inválido. |
 | <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | `page` demasiado avançado. |
 | <span class="ci-msg">direction must be downstream, upstream or both.</span> | `direction` inválido (`trace_dependencies`, `get_impact_diagram`). |
-| <span class="ci-msg">direction must be both, outgoing or incoming.</span> | `direction` inválido (`get_file_dependencies`). |
-| <span class="ci-msg">minimumCertainty must be verified, documented or inferred.</span> | `minimumCertainty` inválido. |
+| <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction tem de ser both, outgoing ou incoming.</span> | `direction` inválido (`get_file_dependencies`). |
+| <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">minimumCertainty tem de ser verified, documented ou inferred.</span> | `minimumCertainty` inválido. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` sem um documento. |
-| <span class="ci-msg">The document was not found or you do not have access to it.</span> | Documento desconhecido ou sem acesso de leitura. |
+| <span class="ci-msg" data-key="DocumentNotFound">O documento não foi encontrado ou não tem acesso ao mesmo.</span> | Documento desconhecido ou sem acesso de leitura. |
 | <span class="ci-msg">Authentication is required.</span> | A conta de quem efetuou a chamada tornou-se inutilizável (por exemplo, bloqueada) enquanto a credencial continuava a ser aceite. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Um erro inesperado do servidor; os detalhes constam apenas do registo do servidor. |
 

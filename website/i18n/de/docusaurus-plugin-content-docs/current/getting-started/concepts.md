@@ -41,12 +41,12 @@ Pfad auf dem Server, nicht auf deinem Computer). Jeder Ordner hat einen **Ordner
 
 | Art | Was standardmässig indiziert wird |
 |---|---|
-| <span class="ci-ui">Dokumentation</span> | Markdown-, Text-, HTML-, Mermaid- und SVG-Dateien sowie SQL-Skripte |
-| <span class="ci-ui">Code</span> | Quellcode und Konfigurationsdateien der unterstützten Sprachen sowie Markdown- und Textdateien und bekannte Dateinamen wie `Dockerfile` oder `Makefile` |
-| <span class="ci-ui">Gemischt</span> | Beides |
+| <span class="ci-ui" data-key="Documentation">Dokumentation</span> | Markdown-, Text-, HTML-, Mermaid- und SVG-Dateien sowie SQL-Skripte |
+| <span class="ci-ui" data-key="Code">Code</span> | Quellcode und Konfigurationsdateien der unterstützten Sprachen sowie Markdown- und Textdateien und bekannte Dateinamen wie `Dockerfile` oder `Makefile` |
+| <span class="ci-ui" data-key="KindMixed">Gemischt</span> | Beides |
 
-Die Dateitypen können pro Ordner (<span class="ci-ui">Einzuschliessende Endungen</span>, <span class="ci-ui">Ausschlussmuster</span>,
-<span class="ci-ui">Maximale Dateigrösse (KB)</span>, <span class="ci-ui">.gitignore beachten</span>) und global unter
+Die Dateitypen können pro Ordner (<span class="ci-ui" data-key="IncludeExtensions">Einzuschliessende Endungen</span>, <span class="ci-ui" data-key="ExcludePatterns">Ausschlussmuster</span>,
+<span class="ci-ui" data-key="MaxFileSizeKb">Maximale Dateigrösse (KB)</span>, <span class="ci-ui" data-key="RespectGitIgnore">.gitignore beachten</span>) und global unter
 Administration → Einstellungen geändert werden. Dateien mit Geheimnissen (`.env`, Schlüssel, Zertifikate, Dateien mit Zugangsdaten) werden nie indiziert. Dateien bis 256 MB werden
 standardmässig indiziert (Projekte und Ordner können das auf 4 GB erhöhen); Dateien über 16 MB werden als Stream gelesen, siehe
 [Grosse Dateien](../user-guide/large-files.md).
@@ -55,17 +55,17 @@ standardmässig indiziert (Projekte und Ordner können das auf 4 GB erhöhen); D
 
 | Modus | Bedeutung |
 |---|---|
-| <span class="ci-ui">Automatisch</span> | Arbeitsverzeichnis über Git, wenn der Ordner ein Repository ist. |
-| <span class="ci-ui">Arbeitsverzeichnis</span> | Enthält lokale Änderungen ohne Commit (entsprechend gekennzeichnet). |
-| <span class="ci-ui">Branch / Tag / Commit</span> | Per Commit gespeicherter Inhalt einer Referenz; das Arbeitsverzeichnis bleibt immer unberührt. |
-| <span class="ci-ui">Remote-Spiegel</span> | Privater Bare-Spiegel eines Remote-Repositorys im Datenverzeichnis. |
-| <span class="ci-ui">Nur Dateisystem</span> | Einfaches Auflisten der Dateien, auch innerhalb eines Repositorys. |
+| <span class="ci-ui" data-key="GitModeAuto">Automatisch</span> | Arbeitsverzeichnis über Git, wenn der Ordner ein Repository ist. |
+| <span class="ci-ui" data-key="GitModeWorkingTree">Arbeitsverzeichnis</span> | Enthält lokale Änderungen ohne Commit (entsprechend gekennzeichnet). |
+| <span class="ci-ui" data-key="GitModeRef">Branch / Tag / Commit</span> | Per Commit gespeicherter Inhalt einer Referenz; das Arbeitsverzeichnis bleibt immer unberührt. |
+| <span class="ci-ui" data-key="GitModeRemoteMirror">Remote-Spiegel</span> | Privater Bare-Spiegel eines Remote-Repositorys im Datenverzeichnis. |
+| <span class="ci-ui" data-key="GitModeNone">Nur Dateisystem</span> | Einfaches Auflisten der Dateien, auch innerhalb eines Repositorys. |
 
-**Wissensbereich** (<span class="ci-ui">lokal</span> oder <span class="ci-ui">freigegeben</span>): Freigegebene Inhalte bilden das zentrale, geprüfte
+**Wissensbereich** (<span class="ci-ui" data-key="ScopeLocal">lokal</span> oder <span class="ci-ui" data-key="ScopeApproved">freigegeben</span>): Freigegebene Inhalte bilden das zentrale, geprüfte
 Wissen, zum Beispiel der Hauptbranch eines Repositorys. Suchanfragen und MCP-Tools können auf freigegebene Inhalte beschränkt werden.
 
-**Projektverknüpfung.** Eine dokumentierte Abhängigkeit zwischen zwei Projekten (<span class="ci-ui">Hängt ab von</span>, <span class="ci-ui">Verwandt</span>,
-<span class="ci-ui">Teilt Datenbank</span>). Verknüpfungen ermöglichen eine projektübergreifende Suche und lösen Referenzen zwischen Anwendungen auf, zum
+**Projektverknüpfung.** Eine dokumentierte Abhängigkeit zwischen zwei Projekten (<span class="ci-ui" data-key="LinkDependsOn">Hängt ab von</span>, <span class="ci-ui" data-key="LinkRelated">Verwandt</span>,
+<span class="ci-ui" data-key="LinkSharesDatabase">Teilt Datenbank</span>). Verknüpfungen ermöglichen eine projektübergreifende Suche und lösen Referenzen zwischen Anwendungen auf, zum
 Beispiel wenn ein Client ein Backend aufruft.
 
 **Teilprojekt.** Ein Projekt, das in einem Build-Manifest innerhalb eines Quellordners gefunden wird: ein .NET-Projekt einer Projektmappe, ein npm-Workspace-Paket, ein
@@ -75,24 +75,24 @@ Teilprojekt.
 ## Indizierung {#indexing}
 
 **Indizierungslauf.** Ein Durchlauf durch die Ordner eines Projekts. Er findet neue, geänderte, umbenannte und gelöschte Dateien, liest und analysiert die geänderten
-Dateien, verknüpft die Beziehungen und berechnet die fehlenden Embeddings. Sein Status ist <span class="ci-ui">Eingereiht</span>,
-<span class="ci-ui">Läuft</span>, <span class="ci-ui">Erfolgreich</span>, <span class="ci-ui">Mit Fehlern abgeschlossen</span> (durchsuchbar,
-aber bei einigen Dateien oder Ordnern sind Fehler aufgetreten), <span class="ci-ui">Fehlgeschlagen</span>, <span class="ci-ui">Abgebrochen</span> oder
-<span class="ci-ui">Unterbrochen</span> (die Anwendung wurde während des Laufs beendet).
+Dateien, verknüpft die Beziehungen und berechnet die fehlenden Embeddings. Sein Status ist <span class="ci-ui" data-key="JobQueued">Eingereiht</span>,
+<span class="ci-ui" data-key="DeletionRunning">Läuft</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Erfolgreich</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Mit Fehlern abgeschlossen</span> (durchsuchbar,
+aber bei einigen Dateien oder Ordnern sind Fehler aufgetreten), <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Abgebrochen</span> oder
+<span class="ci-ui" data-key="ChatStatusInterrupted">Unterbrochen</span> (die Anwendung wurde während des Laufs beendet).
 
 **Inkrementelle Indizierung.** Nur Dateien mit geändertem Inhalt werden erneut gelesen und analysiert (Inhaltshashes, Git-Blob-IDs,
-Umbenennungserkennung). <span class="ci-ui">Neuaufbau</span> liest und analysiert jede Datei erneut und berechnet ihre Embeddings neu.
+Umbenennungserkennung). <span class="ci-ui" data-key="FullRebuild">Neuaufbau</span> liest und analysiert jede Datei erneut und berechnet ihre Embeddings neu.
 
 **Indizierungsmodus** (Zeitplan):
 
 | Modus | Wann ein Lauf startet |
 |---|---|
-| <span class="ci-ui">Manuell</span> | Nur bei einem Start durch einen Benutzer oder die API. |
-| <span class="ci-ui">Intervall</span> | Indiziert geänderte Dateien regelmässig neu (ab Werk alle 30 Minuten). |
-| <span class="ci-ui">Überwachen</span> | Überwacht die Ordner und indiziert kurz nach Änderungen neu. |
-| <span class="ci-ui">Systemstandard</span> | Verwendet den Standard aus den Administrationseinstellungen. |
+| <span class="ci-ui" data-key="IndexingModeManual">Manuell</span> | Nur bei einem Start durch einen Benutzer oder die API. |
+| <span class="ci-ui" data-key="IndexingModeInterval">Intervall</span> | Indiziert geänderte Dateien regelmässig neu (ab Werk alle 30 Minuten). |
+| <span class="ci-ui" data-key="IndexingModeWatch">Überwachen</span> | Überwacht die Ordner und indiziert kurz nach Änderungen neu. |
+| <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Systemstandard</span> | Verwendet den Standard aus den Administrationseinstellungen. |
 
-Läufe starten auch beim Start der Anwendung (<span class="ci-ui">Beim Start indizieren</span>), beim Speichern der Konfiguration eines Projekts
+Läufe starten auch beim Start der Anwendung (<span class="ci-ui" data-key="IndexOnStartup">Beim Start indizieren</span>), beim Speichern der Konfiguration eines Projekts
 und nach dem Herunterladen eines Embedding-Modells.
 
 **Diagnosemeldung.** Eine Meldung eines Indizierungslaufs zu einer Datei, einem Ordner oder einer Phase, mit einem Schweregrad (Information, Warnung, Fehler). Angezeigt unter
@@ -194,9 +194,9 @@ Sperrdatei pro Projekt stellt sicher, dass jeweils nur einer von beiden ein Proj
 
 | Rolle | Bedeutung |
 |---|---|
-| <span class="ci-ui">Administrator</span> | Vollzugriff, einschliesslich Benutzer, Einstellungen und aller Projekte. |
-| <span class="ci-ui">Maintainer</span> | Verwaltet Projekte mit einer Freigabe zum Verwalten; liest freigegebene Projekte. |
-| <span class="ci-ui">Leser</span> | Liest freigegebene Projekte und verwaltet nie eines: Die Rolle begrenzt jede Freigabe, auch Freigaben zum Verwalten für seine Gruppen beim Identitätsanbieter. |
+| <span class="ci-ui" data-key="RoleAdministrator">Administrator</span> | Vollzugriff, einschliesslich Benutzer, Einstellungen und aller Projekte. |
+| <span class="ci-ui" data-key="RoleMaintainer">Maintainer</span> | Verwaltet Projekte mit einer Freigabe zum Verwalten; liest freigegebene Projekte. |
+| <span class="ci-ui" data-key="RoleReader">Leser</span> | Liest freigegebene Projekte und verwaltet nie eines: Die Rolle begrenzt jede Freigabe, auch Freigaben zum Verwalten für seine Gruppen beim Identitätsanbieter. |
 
 **Projektberechtigung** (Freigabe). Lese- oder Verwaltungszugriff auf ein Projekt (oder `*` für alle Projekte) für einen Benutzer, eine Rolle oder eine Gruppe des
 Identitätsanbieters.

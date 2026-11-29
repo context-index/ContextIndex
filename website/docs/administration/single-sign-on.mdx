@@ -19,7 +19,7 @@ Google Workspace, Authentik, ADFS and others). Local accounts keep working next 
   ]}
 />
 
-1. The local sign-in form (<span class="ci-ui">User name</span>, <span class="ci-ui">Password</span>, <span class="ci-ui">Sign
+1. The local sign-in form (<span class="ci-ui" data-key="NtfSmtpUser">User name</span>, <span class="ci-ui" data-key="NtfSmtpPassword">Password</span>, <span class="ci-ui" data-key="MailLinkButton">Sign
    in</span>): for local accounts, also while single sign-on is on.
 2. The button of the identity provider, with the text of `ContextIndex:Oidc:DisplayName` (default `Company sign-in`). It is shown only
    when single sign-on is enabled.
@@ -103,8 +103,8 @@ provider lets the user in) or remove them at the provider.
 
 :::
 
-Accounts of single sign-on carry the badge <span class="ci-ui">external</span> on Users & Access and have no password and no
-<span class="ci-ui">Reset password</span> button.
+Accounts of single sign-on carry the badge <span class="ci-ui" data-key="ExternalAccount">external</span> on Users & Access and have no password and no
+<span class="ci-ui" data-key="ResetPassword">Reset password</span> button.
 
 ## Sessions {#sessions}
 
@@ -118,7 +118,7 @@ users, changed roles and reset passwords end open sessions.
 
 ## Messages and solutions {#messages-and-solutions}
 
-Every failure ends on the sign-in page with <span class="ci-msg">External sign-in failed or is not permitted.</span> The
+Every failure ends on the sign-in page with <span class="ci-msg" data-key="LoginExternalFailed">External sign-in failed or is not permitted.</span> The
 [audit log](./security-and-audit) tells why:
 
 | Audit action | Cause | Solution |
@@ -130,7 +130,7 @@ Every failure ends on the sign-in page with <span class="ci-msg">External sign-i
 | `login.external-succeeded` | A successful sign-in. | |
 | `user.provisioned-external` | An account was created at the first sign-in (*Details*: the role). | |
 
-**Administration → Diagnostics** shows <span class="ci-ui">External sign-in (OIDC)</span> with the button text and the authority,
+**Administration → Diagnostics** shows <span class="ci-ui" data-key="ExternalSignIn">External sign-in (OIDC)</span> with the button text and the authority,
 which confirms what the server read from its configuration. More help: [Sign-in problems](../troubleshooting/sign-in-problems).
 
 ## Use cases {#use-cases}

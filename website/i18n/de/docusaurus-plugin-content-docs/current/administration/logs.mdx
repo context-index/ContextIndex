@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Protokolle** zeigt das Protokoll, das ContextIndex auf dem Datenträger führt. Damit lässt sich ein Vorfall nachträglich direkt auf dem Server und
 ohne weitere Tools untersuchen. Öffne die Seite in der Seitenleiste unter **Administration → Protokolle** (Adresse `/admin/logs`). Nur Administratoren sehen sie.
-Untertitel: <span class="ci-ui">Gespeicherte Protokolle durchsuchen, verfolgen und exportieren. Das Sicherheitsprotokoll enthält Anmeldungen, Berechtigungsänderungen und weitere
+Untertitel: <span class="ci-ui" data-key="LogsSubtitle">Gespeicherte Protokolle durchsuchen, verfolgen und exportieren. Das Sicherheitsprotokoll enthält Anmeldungen, Berechtigungsänderungen und weitere
 Audit-Ereignisse.</span>
 
 Der Protokollspeicher ist standardmässig eingeschaltet; Ordner, Stufe, Rotation und Grenzen werden unter [Observability](./observability#local-log-store) festgelegt.
@@ -25,24 +25,24 @@ Die Konsole, das Windows-Ereignisprotokoll (bei Ausführung als Dienst) und jour
   ]}
 />
 
-1. <span class="ci-ui">Live verfolgen</span>, <span class="ci-ui">Exportieren</span>, <span class="ci-ui">Per E-Mail senden</span> und
-   <span class="ci-ui">Löschen</span> ([weiter unten](#live-tail)).
-2. <span class="ci-ui">Anwendungsprotokoll</span> und <span class="ci-ui">Sicherheitsprotokoll</span> ([die beiden Protokolle](#the-two-logs)). Unter den
+1. <span class="ci-ui" data-key="LogsLiveTail">Live verfolgen</span>, <span class="ci-ui" data-key="LogsExport">Exportieren</span>, <span class="ci-ui" data-key="LogsEmail">Per E-Mail senden</span> und
+   <span class="ci-ui" data-key="Delete">Löschen</span> ([weiter unten](#live-tail)).
+2. <span class="ci-ui" data-key="ObsAppRetention">Anwendungsprotokoll</span> und <span class="ci-ui" data-key="ObsSecurityLog">Sicherheitsprotokoll</span> ([die beiden Protokolle](#the-two-logs)). Unter den
    Registerkarten: der Ordner, die Grösse des Protokolls, sein ältester Eintrag und der freie Speicherplatz (<span class="ci-ui">Ordner … · … · ältester Eintrag … · …
-   frei</span>), mit einem Link zu den <span class="ci-ui">Einstellungen</span>. Wenn der Protokollspeicher ausgeschaltet ist: <span class="ci-msg">Der Protokollspeicher ist
+   frei</span>), mit einem Link zu den <span class="ci-ui" data-key="AiSettings">Einstellungen</span>. Wenn der Protokollspeicher ausgeschaltet ist: <span class="ci-msg" data-key="ObsLogStoreOff">Der Protokollspeicher ist
    ausgeschaltet.</span>
 3. Die Filter ([weiter unten](#filters)).
-4. <span class="ci-ui">Einträge</span>, die neuesten zuerst: <span class="ci-ui">Zeit</span> (in der Zeitzone des Servers), <span class="ci-ui">Stufe</span>,
-   <span class="ci-ui">Kategorie</span> (ihre letzten beiden Teile) und <span class="ci-ui">Meldung</span> (bei Audit-Einträgen: Aktion, Akteur und
+4. <span class="ci-ui" data-key="LogsEntries">Einträge</span>, die neuesten zuerst: <span class="ci-ui" data-key="LogsTimeRange">Zeit</span> (in der Zeitzone des Servers), <span class="ci-ui" data-key="Level">Stufe</span>,
+   <span class="ci-ui" data-key="LogsCategory">Kategorie</span> (ihre letzten beiden Teile) und <span class="ci-ui" data-key="LogsMessage">Meldung</span> (bei Audit-Einträgen: Aktion, Akteur und
    Meldung). Klicke auf eine Meldung, um den Eintrag zu öffnen ([weiter unten](#an-entry)).
-5. <span class="ci-ui">… Einträge angezeigt</span> und <span class="ci-ui">Ältere Einträge laden</span>, wenn weitere vorhanden sind.
+5. <span class="ci-ui">… Einträge angezeigt</span> und <span class="ci-ui" data-key="LogsLoadOlder">Ältere Einträge laden</span>, wenn weitere vorhanden sind.
 
 ## Die beiden Protokolle {#the-two-logs}
 
 | Protokoll | Inhalt |
 |---|---|
-| <span class="ci-ui">Anwendungsprotokoll</span> | Alles, was der Server ab der *Mindeststufe* des Speichers protokolliert (Standard: Information): Indizierung, Suche, Chat, Laden von Modellen, Plugins, Fehler mit ihren Ausnahmen. |
-| <span class="ci-ui">Sicherheitsprotokoll</span> | Jedes [Audit-Ereignis](./security-and-audit) (Anmeldungen und fehlgeschlagene Anmeldungen, Sperrungen und Entsperrungen, Änderungen an Passwörtern und Wiederherstellungscodes, Rollen- und Berechtigungsänderungen, Ereignisse zu API-Schlüsseln und OAuth-Token, Einrichtungsereignisse, Einstellungsänderungen) und die Meldungen von ASP.NET Core Identity. Wird immer gespeichert, unabhängig von der Mindeststufe. Jeder Eintrag enthält die Aktion, den Akteur, das Ziel, das Ergebnis und die Clientadresse. |
+| <span class="ci-ui" data-key="ObsAppRetention">Anwendungsprotokoll</span> | Alles, was der Server ab der *Mindeststufe* des Speichers protokolliert (Standard: Information): Indizierung, Suche, Chat, Laden von Modellen, Plugins, Fehler mit ihren Ausnahmen. |
+| <span class="ci-ui" data-key="ObsSecurityLog">Sicherheitsprotokoll</span> | Jedes [Audit-Ereignis](./security-and-audit) (Anmeldungen und fehlgeschlagene Anmeldungen, Sperrungen und Entsperrungen, Änderungen an Passwörtern und Wiederherstellungscodes, Rollen- und Berechtigungsänderungen, Ereignisse zu API-Schlüsseln und OAuth-Token, Einrichtungsereignisse, Einstellungsänderungen) und die Meldungen von ASP.NET Core Identity. Wird immer gespeichert, unabhängig von der Mindeststufe. Jeder Eintrag enthält die Aktion, den Akteur, das Ziel, das Ergebnis und die Clientadresse. |
 
 Das Sicherheitsprotokoll ist ein separater Datenstrom mit eigenen Grenzen und einer **Hash-Kette**: Jede Zeile enthält den Hash der vorherigen Zeile
 (`prev`) und ihren eigenen SHA-256-Hash (`hash`). Eine geänderte, entfernte oder umsortierte Zeile unterbricht somit die Kette. Das Audit-Protokoll in der Datenbank bleibt die
@@ -63,23 +63,23 @@ Referenz; jedes Audit-Ereignis entspricht einem Eintrag im Sicherheitsprotokoll.
   ]}
 />
 
-1. <span class="ci-ui">Text suchen</span>: ein Teil der Meldung, der Ausnahme oder eines anderen Feldes.
-2. <span class="ci-ui">Stufe</span>: <span class="ci-ui">Alle Stufen</span> oder eine Mindeststufe (Trace, Debug, Information, Warning, Error,
+1. <span class="ci-ui" data-key="LogsText">Text suchen</span>: ein Teil der Meldung, der Ausnahme oder eines anderen Feldes.
+2. <span class="ci-ui" data-key="Level">Stufe</span>: <span class="ci-ui" data-key="LogsAllLevels">Alle Stufen</span> oder eine Mindeststufe (Trace, Debug, Information, Warning, Error,
    Critical).
-3. <span class="ci-ui">Zeit</span>: 1 h, 24 h (Standard), 7 Tage, 30 Tage, <span class="ci-ui">Gesamter Zeitraum</span> oder <span class="ci-ui">Eigener
-   Zeitraum</span> mit <span class="ci-ui">Von</span> und <span class="ci-ui">Bis</span>.
-4. <span class="ci-ui">Weitere Filter</span>: <span class="ci-ui">Kategorie</span> (zum Beispiel `ContextIndex.Modules.Indexing`),
-   <span class="ci-ui">Trace-ID</span> (eine Anfrage), <span class="ci-ui">Benutzer</span> (die Benutzer-ID) und <span class="ci-ui">Projekt</span>
+3. <span class="ci-ui" data-key="LogsTimeRange">Zeit</span>: 1 h, 24 h (Standard), 7 Tage, 30 Tage, <span class="ci-ui" data-key="LogsAllTime">Gesamter Zeitraum</span> oder <span class="ci-ui" data-key="LogsCustomRange">Eigener
+   Zeitraum</span> mit <span class="ci-ui" data-key="AiRtFrom">Von</span> und <span class="ci-ui" data-key="LogsTo">Bis</span>.
+4. <span class="ci-ui" data-key="LogsMoreFilters">Weitere Filter</span>: <span class="ci-ui" data-key="LogsCategory">Kategorie</span> (zum Beispiel `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui" data-key="LogsTraceId">Trace-ID</span> (eine Anfrage), <span class="ci-ui" data-key="GroupBy_user">Benutzer</span> (die Benutzer-ID) und <span class="ci-ui" data-key="GroupBy_project">Projekt</span>
    (die Projekt-ID).
-5. <span class="ci-ui">Kanal</span>: <span class="ci-ui">Web-Oberfläche</span>, <span class="ci-ui">HTTP-API</span>, <span class="ci-ui">MCP</span>,
-   <span class="ci-ui">OAuth</span> oder <span class="ci-ui">Hintergrund</span> (Zeitplaner, Indizierung, Wartung).
-6. <span class="ci-ui">Suche</span> wendet die Filter an, <span class="ci-ui">Filter zurücksetzen</span> leert sie.
+5. <span class="ci-ui" data-key="Channel">Kanal</span>: <span class="ci-ui" data-key="LogsChannel_ui">Web-Oberfläche</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>,
+   <span class="ci-ui" data-key="LogsChannel_oauth">OAuth</span> oder <span class="ci-ui" data-key="LogsChannel_background">Hintergrund</span> (Zeitplaner, Indizierung, Wartung).
+6. <span class="ci-ui" data-key="ObsGroup_search">Suche</span> wendet die Filter an, <span class="ci-ui" data-key="LogsReset">Filter zurücksetzen</span> leert sie.
 
 Die Suche lädt niemals ein ganzes Protokoll in den Arbeitsspeicher: Dateien werden von der neuesten zur ältesten gelesen, Dateien von Tagen ausserhalb des Zeitraums werden übersprungen und die
 Einträge werden fortlaufend verarbeitet. Eine Suche endet, sobald ihr Scan-Budget erreicht ist (etwa drei Millionen Zeilen oder acht Sekunden); bei der Anzahl steht dann
-<span class="ci-ui">die Suche wurde vorzeitig beendet; lade ältere Einträge, um fortzufahren</span>. Ohne Treffer: <span class="ci-ui">Keine
-Einträge</span> – <span class="ci-ui">Ändere die Filter oder den Zeitraum.</span> Wenn die Dateien nicht gelesen werden können:
-<span class="ci-msg">Die Protokolle konnten nicht gelesen werden.</span> mit einer Schaltfläche zum erneuten Versuchen.
+<span class="ci-ui" data-key="LogsTruncated">die Suche wurde vorzeitig beendet; lade ältere Einträge, um fortzufahren</span>. Ohne Treffer: <span class="ci-ui" data-key="LogsNoEntries">Keine
+Einträge</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Ändere die Filter oder den Zeitraum.</span> Wenn die Dateien nicht gelesen werden können:
+<span class="ci-msg" data-key="LogsLoadFailed">Die Protokolle konnten nicht gelesen werden.</span> mit einer Schaltfläche zum erneuten Versuchen.
 
 ## Ein Eintrag {#an-entry}
 
@@ -97,25 +97,25 @@ Einträge</span> – <span class="ci-ui">Ändere die Filter oder den Zeitraum.</
 1. Die Felder: Zeit in UTC (und in der Zeitzone des Servers), Stufe, Kategorie, Ereignis, Trace-ID, Anfrage-ID, Benutzer, Projekt, Kanal, bei Audit-Einträgen
    Aktion, Akteur, Ziel, Ergebnis und IP-Adresse, die übrigen Scope-Werte, beim Sicherheitsprotokoll der Hash sowie die Datei und die Zeile,
    aus der der Eintrag gelesen wurde.
-2. <span class="ci-ui">Meldung</span>.
-3. <span class="ci-ui">Ausnahme</span>: die Ausnahme mit ihrem Stacktrace, sofern vorhanden.
-4. <span class="ci-ui">Zugehörige Einträge anzeigen</span> listet alle Einträge mit derselben Trace-ID auf (alles, was dieselbe Anfrage protokolliert hat);
-   <span class="ci-ui">Als JSON kopieren</span> kopiert den Eintrag in seiner gespeicherten Form.
+2. <span class="ci-ui" data-key="LogsMessage">Meldung</span>.
+3. <span class="ci-ui" data-key="LogsException">Ausnahme</span>: die Ausnahme mit ihrem Stacktrace, sofern vorhanden.
+4. <span class="ci-ui" data-key="LogsRelated">Zugehörige Einträge anzeigen</span> listet alle Einträge mit derselben Trace-ID auf (alles, was dieselbe Anfrage protokolliert hat);
+   <span class="ci-ui" data-key="LogsCopyJson">Als JSON kopieren</span> kopiert den Eintrag in seiner gespeicherten Form.
 
 ## Live verfolgen {#live-tail}
 
-<span class="ci-ui">Live verfolgen</span> fügt alle 2 Sekunden neue Einträge hinzu, die den Filtern entsprechen, die neuesten oben, mit einer „live“-Anzeige.
-<span class="ci-ui">Verfolgung stoppen</span> beendet die Verfolgung.
+<span class="ci-ui" data-key="LogsLiveTail">Live verfolgen</span> fügt alle 2 Sekunden neue Einträge hinzu, die den Filtern entsprechen, die neuesten oben, mit einer „live“-Anzeige.
+<span class="ci-ui" data-key="LogsStopTail">Verfolgung stoppen</span> beendet die Verfolgung.
 
 ## Exportieren {#export}
 
-<span class="ci-ui">Exportieren</span> lädt Folgendes herunter:
+<span class="ci-ui" data-key="LogsExport">Exportieren</span> lädt Folgendes herunter:
 
 | Auswahl | Was du erhältst |
 |---|---|
-| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Die gefilterten Einträge, ein JSON-Objekt pro Zeile</span> – für Tools. |
-| <span class="ci-ui">CSV</span> | <span class="ci-ui">Die gefilterten Einträge für Excel und andere Tabellenkalkulationen</span>. Zellen, die mit einem Formelzeichen beginnen, werden neutralisiert. |
-| <span class="ci-ui">Dateien als ZIP</span> | <span class="ci-ui">Die vollständigen Dateien der gewählten Tage</span> des aktuellen Protokolls in ihrer gespeicherten Form (Zeitraum der Filter). |
+| <span class="ci-ui" data-key="LogsExportJsonl">JSON Lines</span> | <span class="ci-ui" data-key="LogsExportJsonlHint">Die gefilterten Einträge, ein JSON-Objekt pro Zeile</span> – für Tools. |
+| <span class="ci-ui" data-key="LogsExportCsv">CSV</span> | <span class="ci-ui" data-key="LogsExportCsvHint">Die gefilterten Einträge für Excel und andere Tabellenkalkulationen</span>. Zellen, die mit einem Formelzeichen beginnen, werden neutralisiert. |
+| <span class="ci-ui" data-key="LogsExportZip">Dateien als ZIP</span> | <span class="ci-ui" data-key="LogsExportZipHint">Die vollständigen Dateien der gewählten Tage</span> des aktuellen Protokolls in ihrer gespeicherten Form (Zeitraum der Filter). |
 
 ## Per E-Mail senden {#send-by-e-mail}
 
@@ -129,13 +129,13 @@ Einträge</span> – <span class="ci-ui">Ändere die Filter oder den Zeitraum.</
   ]}
 />
 
-<span class="ci-ui">Ein ZIP-Anhang (höchstens 10 MB) über den SMTP-Server unter Administration → Benachrichtigungen. Protokolle sind bereinigt, können aber
+<span class="ci-ui" data-key="LogsEmailHint">Ein ZIP-Anhang (höchstens 10 MB) über den SMTP-Server unter Administration → Benachrichtigungen. Protokolle sind bereinigt, können aber
 Dateipfade und Benutzer-IDs enthalten.</span>
 
-1. <span class="ci-ui">An</span>: der Empfänger, zum Beispiel die Person, die den Vorfall untersucht.
-2. <span class="ci-ui">Inhalt</span>: <span class="ci-ui">Gefilterte Einträge</span> oder <span class="ci-ui">Vollständige Dateien des
+1. <span class="ci-ui" data-key="LogsEmailTo">An</span>: der Empfänger, zum Beispiel die Person, die den Vorfall untersucht.
+2. <span class="ci-ui" data-key="Content">Inhalt</span>: <span class="ci-ui" data-key="LogsEmailFiltered">Gefilterte Einträge</span> oder <span class="ci-ui" data-key="LogsEmailFiles">Vollständige Dateien des
    Zeitraums</span>.
-3. <span class="ci-ui">Senden</span>: <span class="ci-msg">Gesendet (Anhang …).</span> oder der Grund, weshalb die E-Mail nicht gesendet wurde:
+3. <span class="ci-ui" data-key="ChatSend">Senden</span>: <span class="ci-msg">Gesendet (Anhang …).</span> oder der Grund, weshalb die E-Mail nicht gesendet wurde:
 
 | Meldung | Lösung |
 |---|---|
@@ -156,17 +156,17 @@ Dateipfade und Benutzer-IDs enthalten.</span>
   ]}
 />
 
-<span class="ci-ui">Löschen</span> löscht Dateien des Protokolls auf der aktuellen Registerkarte: <span class="ci-ui">Gelöschte Protokolldateien lassen sich nicht
+<span class="ci-ui" data-key="Delete">Löschen</span> löscht Dateien des Protokolls auf der aktuellen Registerkarte: <span class="ci-ui" data-key="LogsDeleteHint">Gelöschte Protokolldateien lassen sich nicht
 wiederherstellen. Das Löschen wird im Audit-Protokoll festgehalten.</span>
 
-1. <span class="ci-ui">Was</span>: <span class="ci-ui">Dateien vor einem Tag</span> oder <span class="ci-ui">Alles</span>.
-2. <span class="ci-ui">Dateien der Tage löschen vor</span>: der erste Tag, der behalten werden soll (Vorschlag: vor 30 Tagen).
+1. <span class="ci-ui" data-key="LogsDeleteRange">Was</span>: <span class="ci-ui" data-key="LogsDeleteOlder">Dateien vor einem Tag</span> oder <span class="ci-ui" data-key="LogsDeleteAll">Alles</span>.
+2. <span class="ci-ui" data-key="LogsDeleteBefore">Dateien der Tage löschen vor</span>: der erste Tag, der behalten werden soll (Vorschlag: vor 30 Tagen).
 3. <span class="ci-ui">Zur Bestätigung DELETE eingeben</span>: Die Schaltfläche bleibt deaktiviert, bis `DELETE` exakt eingegeben wurde.
-4. <span class="ci-ui">Löschen</span> fragt ein zweites Mal nach (<span class="ci-ui">Wirklich alle Protokolldateien der Tage vor … löschen?</span>
-   oder <span class="ci-ui">Wirklich alle Protokolldateien dieses Protokolls löschen?</span>) und meldet dann <span class="ci-msg">… Dateien mit … Einträgen
+4. <span class="ci-ui" data-key="Delete">Löschen</span> fragt ein zweites Mal nach (<span class="ci-ui">Wirklich alle Protokolldateien der Tage vor … löschen?</span>
+   oder <span class="ci-ui" data-key="LogsDeleteSecondAll">Wirklich alle Protokolldateien dieses Protokolls löschen?</span>) und meldet dann <span class="ci-msg">… Dateien mit … Einträgen
    gelöscht.</span>
 
-Beim Sicherheitsprotokoll heisst der Dialog <span class="ci-ui">Sicherheitsprotokolle löschen</span>: <span class="ci-ui">Gelöschte Sicherheitsprotokolle lassen sich nicht
+Beim Sicherheitsprotokoll heisst der Dialog <span class="ci-ui" data-key="LogsDeleteSecurityTitle">Sicherheitsprotokolle löschen</span>: <span class="ci-ui" data-key="LogsDeleteSecurityHint">Gelöschte Sicherheitsprotokolle lassen sich nicht
 wiederherstellen. Das Löschen wird im Audit-Protokoll festgehalten, mit Zeitraum, Anzahl der Einträge und dem Hash des letzten gelöschten
 Eintrags.</span> Dieser Audit-Eintrag ist zugleich der erste Eintrag des neuen Sicherheitsprotokolls. Damit beginnt die Kette wieder an einem dokumentierten Punkt. Das
 Löschen von Protokollen berührt niemals das Audit-Protokoll in der Datenbank.
@@ -186,8 +186,8 @@ Nichts wird automatisch gelöscht, solange kein Administrator eine Aufbewahrungs
   ]}
 />
 
-1. Die Registerkarte <span class="ci-ui">Sicherheitsprotokoll</span>.
-2. <span class="ci-ui">Integrität prüfen</span> berechnet den Hash jeder Zeile neu und vergleicht ihn mit der Kette.
+1. Die Registerkarte <span class="ci-ui" data-key="ObsSecurityLog">Sicherheitsprotokoll</span>.
+2. <span class="ci-ui" data-key="LogsVerifyChain">Integrität prüfen</span> berechnet den Hash jeder Zeile neu und vergleicht ihn mit der Kette.
 3. Das Ergebnis: <span class="ci-msg">Das Sicherheitsprotokoll ist intakt: … Einträge geprüft.</span> oder <span class="ci-msg">Das Sicherheitsprotokoll wurde
    verändert: … Einträge stimmen nicht überein (…).</span> mit Datei und Zeile der ersten Unterbrechungen.
 
@@ -211,11 +211,11 @@ Nimm den Protokollordner in deine Sicherungen auf, wenn Protokolle aufbewahrt we
 
 ## Einen Vorfall untersuchen {#investigating-an-incident}
 
-1. Öffne **Protokolle**, wähle den Zeitraum des Vorfalls und <span class="ci-ui">Warnung</span> als Stufe.
-2. Öffne einen Fehler: Die Ausnahme, die Trace-ID der Anfrage, der Benutzer und das Projekt werden angezeigt. <span class="ci-ui">Zugehörige
+1. Öffne **Protokolle**, wähle den Zeitraum des Vorfalls und <span class="ci-ui" data-key="HfEmbLevelWarning">Warnung</span> als Stufe.
+2. Öffne einen Fehler: Die Ausnahme, die Trace-ID der Anfrage, der Benutzer und das Projekt werden angezeigt. <span class="ci-ui" data-key="LogsRelated">Zugehörige
    Einträge anzeigen</span> listet auf, was diese Anfrage vor dem Fehler protokolliert hat.
 3. Filtere im **Sicherheitsprotokoll** nach Benutzer oder Text (`login.failed`), um Anmeldungen, Sperrungen und administrative Änderungen zu sehen;
-   <span class="ci-ui">Integrität prüfen</span> bestätigt, dass das Protokoll nicht verändert wurde.
+   <span class="ci-ui" data-key="LogsVerifyChain">Integrität prüfen</span> bestätigt, dass das Protokoll nicht verändert wurde.
 4. Exportiere die Einträge (CSV für eine Tabellenkalkulation, JSON Lines für Tools) oder sende sie per E-Mail an die Person, die den Vorfall untersucht.
 5. Wenn Traces exportiert werden ([Observability](./observability)), suche dieselbe Trace-ID in Tempo oder Grafana Cloud, um die Zeitabläufe jedes
    Schritts zu sehen.

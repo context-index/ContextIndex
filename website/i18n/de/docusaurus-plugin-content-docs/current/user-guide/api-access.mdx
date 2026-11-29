@@ -10,7 +10,7 @@ ContextIndex in deinem Namen verwenden: Er durchsucht und liest die Projekte, di
 eine Einstellung oder einen Benutzer ändern und erhalten niemals Einblick in Serverpfade.
 
 Öffne die Seite in der Seitenleiste unter **Entwickler → API-Zugriff** (Adresse `/account/api-keys`). Jeder angemeldete Benutzer hat diese Seite und sieht
-seine eigenen Schlüssel; Administratoren können auch die Schlüssel aller Benutzer sehen. Die Schaltfläche <span class="ci-ui">Integrationen & MCP</span> im
+seine eigenen Schlüssel; Administratoren können auch die Schlüssel aller Benutzer sehen. Die Schaltfläche <span class="ci-ui" data-key="NavIntegrations">Integrationen & MCP</span> im
 Kopfbereich öffnet die [Einrichtungsanleitung für Agenten](./integrations).
 
 <Screenshot
@@ -22,10 +22,10 @@ Kopfbereich öffnet die [Einrichtungsanleitung für Agenten](./integrations).
   ]}
 />
 
-1. <span class="ci-ui">API-Schlüssel erstellen</span>: Name, Projekte und Ablauf eines neuen Schlüssels. Siehe [Schlüssel erstellen](#creating-a-key).
-2. <span class="ci-ui">API-Schlüssel</span>: deine Schlüssel mit ihrem Status. Siehe [Die Schlüsselliste](#the-key-list).
+1. <span class="ci-ui" data-key="CreateApiKey">API-Schlüssel erstellen</span>: Name, Projekte und Ablauf eines neuen Schlüssels. Siehe [Schlüssel erstellen](#creating-a-key).
+2. <span class="ci-ui" data-key="ApiKeys">API-Schlüssel</span>: deine Schlüssel mit ihrem Status. Siehe [Die Schlüsselliste](#the-key-list).
 
-Die Seite trägt den Titel <span class="ci-ui">API-Schlüssel</span>: <span class="ci-ui">Persönliche, schreibgeschützte Schlüssel für die HTTP-API und Remote-MCP-Clients.</span>
+Die Seite trägt den Titel <span class="ci-ui" data-key="ApiKeys">API-Schlüssel</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">Persönliche, schreibgeschützte Schlüssel für die HTTP-API und Remote-MCP-Clients.</span>
 
 ## Schlüssel erstellen {#creating-a-key}
 
@@ -44,12 +44,12 @@ Die Seite trägt den Titel <span class="ci-ui">API-Schlüssel</span>: <span clas
 
 | # | Feld | Werte | Wirkung |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Name</span> | Erforderlich, 1–100 Zeichen (Platzhalter <span class="ci-ui">z. B. Claude Code auf meinem Laptop</span>) | Nur für dich: Damit unterscheidest du die Schlüssel in der Liste, unter [Meine Nutzung](./my-usage) und im Audit-Protokoll. Benenne den Client und den Rechner. |
-| 2 | <span class="ci-ui">Projekte</span> | Ein Kontrollkästchen pro Projekt, das du lesen darfst | <span class="ci-ui">Leer = dieselben Projekte, die du lesen darfst (bei jeder Anfrage geprüft).</span> Wenn Projekte ausgewählt sind, kann der Schlüssel nur diese lesen, auch wenn du weitere lesen darfst. |
-| 3 | <span class="ci-ui">Ablauf</span> | <span class="ci-ui">Läuft in 30 Tagen ab</span>, <span class="ci-ui">Läuft in 90 Tagen ab</span> (Standard), <span class="ci-ui">Läuft in 180 Tagen ab</span>, <span class="ci-ui">Läuft in 365 Tagen ab</span>, <span class="ci-ui">Läuft nie ab</span> | Nach diesem Datum funktioniert der Schlüssel nicht mehr; er bleibt mit dem Status <span class="ci-ui">Abgelaufen</span> in der Liste. |
-| | <span class="ci-ui">Zugriff</span> | <span class="ci-ui">Nur lesen</span> (Standard), <span class="ci-ui">Lesen und schreiben</span>, <span class="ci-ui">Administration</span> (nur Administratoren) | Schreiben: deine Projektverwaltung, Indexierung, Chat und Benachrichtigungseinstellungen über die HTTP-API. Administration: zusätzlich alles, was ein Administrator tut, für alle Projekte. Beides gilt nicht über MCP. |
-| | <span class="ci-ui">MCP-Tools von Plugins dürfen Daten ändern (mcp:write)</span> | Aus (Standard) oder ein | Nur über MCP und nur für MCP-Tools von Plugins, die Daten ändern und die ein Administrator unter [Erweiterungspunkte](../administration/plugins.mdx#extension-points) einschalten muss; in den Projekten, die du verwalten darfst. Die eingebauten MCP-Tools lesen weiterhin nur. In der Liste zeigt der Schlüssel das Abzeichen `mcp:write`. |
-| 4 | <span class="ci-ui">API-Schlüssel erstellen</span> | | Aktiviert, sobald ein Name eingegeben wurde. Erstellt den Schlüssel und zeigt sein Geheimnis an. |
+| 1 | <span class="ci-ui" data-key="DiagRptName">Name</span> | Erforderlich, 1–100 Zeichen (Platzhalter <span class="ci-ui" data-key="ApiKeyNamePlaceholder">z. B. Claude Code auf meinem Laptop</span>) | Nur für dich: Damit unterscheidest du die Schlüssel in der Liste, unter [Meine Nutzung](./my-usage) und im Audit-Protokoll. Benenne den Client und den Rechner. |
+| 2 | <span class="ci-ui" data-key="DiagRptProjects">Projekte</span> | Ein Kontrollkästchen pro Projekt, das du lesen darfst | <span class="ci-ui" data-key="ApiKeyProjectsHint">Leer = dieselben Projekte, die du lesen darfst (bei jeder Anfrage geprüft).</span> Wenn Projekte ausgewählt sind, kann der Schlüssel nur diese lesen, auch wenn du weitere lesen darfst. |
+| 3 | <span class="ci-ui" data-key="Expiry">Ablauf</span> | <span class="ci-ui">Läuft in 30 Tagen ab</span>, <span class="ci-ui">Läuft in 90 Tagen ab</span> (Standard), <span class="ci-ui">Läuft in 180 Tagen ab</span>, <span class="ci-ui">Läuft in 365 Tagen ab</span>, <span class="ci-ui" data-key="NeverExpires">Läuft nie ab</span> | Nach diesem Datum funktioniert der Schlüssel nicht mehr; er bleibt mit dem Status <span class="ci-ui" data-key="Expired">Abgelaufen</span> in der Liste. |
+| | <span class="ci-ui" data-key="ApiKeyAccess">Zugriff</span> | <span class="ci-ui" data-key="ApiKeyAccessRead">Nur lesen</span> (Standard), <span class="ci-ui" data-key="ApiKeyAccessWrite">Lesen und schreiben</span>, <span class="ci-ui" data-key="Administration">Administration</span> (nur Administratoren) | Schreiben: deine Projektverwaltung, Indexierung, Chat und Benachrichtigungseinstellungen über die HTTP-API. Administration: zusätzlich alles, was ein Administrator tut, für alle Projekte. Beides gilt nicht über MCP. |
+| | <span class="ci-ui" data-key="ApiKeyMcpWrite">MCP-Tools von Plugins dürfen Daten ändern (mcp:write)</span> | Aus (Standard) oder ein | Nur über MCP und nur für MCP-Tools von Plugins, die Daten ändern und die ein Administrator unter [Erweiterungspunkte](../administration/plugins.mdx#extension-points) einschalten muss; in den Projekten, die du verwalten darfst. Die eingebauten MCP-Tools lesen weiterhin nur. In der Liste zeigt der Schlüssel das Abzeichen `mcp:write`. |
+| 4 | <span class="ci-ui" data-key="CreateApiKey">API-Schlüssel erstellen</span> | | Aktiviert, sobald ein Name eingegeben wurde. Erstellt den Schlüssel und zeigt sein Geheimnis an. |
 
 :::tip[Beschränke Schlüssel auf das, was sie benötigen]
 
@@ -71,13 +71,13 @@ Wähle für einen CI-Job oder ein gemeinsam genutztes Tool nur die benötigten P
   ]}
 />
 
-Nach <span class="ci-ui">API-Schlüssel erstellen</span> öffnet sich der Dialog <span class="ci-ui">API-Schlüssel erstellt</span>:
+Nach <span class="ci-ui" data-key="CreateApiKey">API-Schlüssel erstellen</span> öffnet sich der Dialog <span class="ci-ui" data-key="ApiKeyCreated">API-Schlüssel erstellt</span>:
 
-1. <span class="ci-ui">Kopiere den Schlüssel jetzt. Er wird nur einmal angezeigt und kann nicht wiederhergestellt werden.</span>
+1. <span class="ci-ui" data-key="ApiKeySecretOnce">Kopiere den Schlüssel jetzt. Er wird nur einmal angezeigt und kann nicht wiederhergestellt werden.</span>
 2. Das Geheimnis: `cix_`, gefolgt von 43 zufälligen Zeichen. Darunter: <span class="ci-ui">Sende ihn als Header X-Api-Key oder Authorization:
    Bearer &lt;Schlüssel&gt;. Bewahre ihn in einem Secret Store oder einer Umgebungsvariablen auf.</span>
-3. <span class="ci-ui">Schlüssel kopieren</span> kopiert ihn in die Zwischenablage.
-4. <span class="ci-ui">Ich habe den Schlüssel gespeichert</span> schliesst den Dialog. Escape schliesst ihn nicht, damit das Geheimnis nicht versehentlich verloren geht.
+3. <span class="ci-ui" data-key="CopyKey">Schlüssel kopieren</span> kopiert ihn in die Zwischenablage.
+4. <span class="ci-ui" data-key="SecretStored">Ich habe den Schlüssel gespeichert</span> schliesst den Dialog. Escape schliesst ihn nicht, damit das Geheimnis nicht versehentlich verloren geht.
 
 ContextIndex speichert nur einen SHA-256-Hash des Geheimnisses und dessen erste 12 Zeichen (das **Präfix**, zum Beispiel `cix_Ab3dE6gH`). Niemand,
 auch kein Administrator, kann das Geheimnis erneut anzeigen. Ein verlorenes Geheimnis kann nicht wiederhergestellt werden: Widerrufe den Schlüssel und erstelle einen neuen.
@@ -96,26 +96,26 @@ auch kein Administrator, kann das Geheimnis erneut anzeigen. Ein verlorenes Gehe
   ]}
 />
 
-1. Die Schalter: <span class="ci-ui">Schlüssel aller Benutzer anzeigen</span> (nur für Administratoren; ergänzt die Spalte <span class="ci-ui">Besitzer</span>
-   mit dem Benutzernamen) und <span class="ci-ui">Widerrufene anzeigen</span> (widerrufene Schlüssel sind standardmässig ausgeblendet).
-2. <span class="ci-ui">Präfix</span>: die ersten 12 Zeichen des Geheimnisses. Vergleiche es mit dem Anfang des Schlüssels in einem Client, um
+1. Die Schalter: <span class="ci-ui" data-key="ShowAllUsersKeys">Schlüssel aller Benutzer anzeigen</span> (nur für Administratoren; ergänzt die Spalte <span class="ci-ui" data-key="Owner">Besitzer</span>
+   mit dem Benutzernamen) und <span class="ci-ui" data-key="ShowRevokedKeys">Widerrufene anzeigen</span> (widerrufene Schlüssel sind standardmässig ausgeblendet).
+2. <span class="ci-ui" data-key="Prefix">Präfix</span>: die ersten 12 Zeichen des Geheimnisses. Vergleiche es mit dem Anfang des Schlüssels in einem Client, um
    festzustellen, welchen Schlüssel er verwendet.
-3. <span class="ci-ui">Projekte</span>: die Projekte, auf die der Schlüssel beschränkt ist, oder <span class="ci-ui">Alle Projekte, auf die du Zugriff hast</span>.
-4. <span class="ci-ui">Status</span>: <span class="ci-ui">Aktiv</span>, <span class="ci-ui">Abgelaufen</span> oder
-   <span class="ci-ui">Widerrufen</span> (das Widerrufsdatum als Tooltip).
-5. <span class="ci-ui">Widerrufen</span>: wird für Schlüssel angezeigt, die nicht widerrufen sind.
+3. <span class="ci-ui" data-key="DiagRptProjects">Projekte</span>: die Projekte, auf die der Schlüssel beschränkt ist, oder <span class="ci-ui" data-key="AllAccessibleProjects">Alle Projekte, auf die du Zugriff hast</span>.
+4. <span class="ci-ui" data-key="AiStatus">Status</span>: <span class="ci-ui" data-key="Active">Aktiv</span>, <span class="ci-ui" data-key="Expired">Abgelaufen</span> oder
+   <span class="ci-ui" data-key="Revoke">Widerrufen</span> (das Widerrufsdatum als Tooltip).
+5. <span class="ci-ui" data-key="Revoke">Widerrufen</span>: wird für Schlüssel angezeigt, die nicht widerrufen sind.
 
-Die weiteren Spalten: <span class="ci-ui">Name</span>, <span class="ci-ui">Erstellt</span>, <span class="ci-ui">Zuletzt verwendet</span> (eine
-relative Zeitangabe oder <span class="ci-ui">Nie verwendet</span>; wird höchstens alle fünf Minuten aktualisiert) und
-<span class="ci-ui">Läuft ab</span> (ein Datum oder <span class="ci-ui">Nie</span>). Nach *Name*, *Erstellt*, *Zuletzt verwendet* und *Läuft ab* kann
-sortiert werden. Ohne Schlüssel: <span class="ci-ui">Noch keine API-Schlüssel.</span>
+Die weiteren Spalten: <span class="ci-ui" data-key="DiagRptName">Name</span>, <span class="ci-ui" data-key="Created">Erstellt</span>, <span class="ci-ui" data-key="LastUsed">Zuletzt verwendet</span> (eine
+relative Zeitangabe oder <span class="ci-ui" data-key="NeverUsed">Nie verwendet</span>; wird höchstens alle fünf Minuten aktualisiert) und
+<span class="ci-ui" data-key="Expires">Läuft ab</span> (ein Datum oder <span class="ci-ui" data-key="AiEventKeepNever">Nie</span>). Nach *Name*, *Erstellt*, *Zuletzt verwendet* und *Läuft ab* kann
+sortiert werden. Ohne Schlüssel: <span class="ci-ui" data-key="NoApiKeys">Noch keine API-Schlüssel.</span>
 
 ### Schlüssel widerrufen {#revoking-a-key}
 
-<span class="ci-ui">Widerrufen</span> fragt <span class="ci-ui">API-Schlüssel „…“ (…) widerrufen? Clients, die ihn verwenden, verlieren sofort den Zugriff.</span>
+<span class="ci-ui" data-key="Revoke">Widerrufen</span> fragt <span class="ci-ui">API-Schlüssel „…“ (…) widerrufen? Clients, die ihn verwenden, verlieren sofort den Zugriff.</span>
 und bestätigt mit <span class="ci-ui">API-Schlüssel „…“ widerrufen.</span> Die nächste Anfrage mit dem Schlüssel wird abgewiesen. Ein widerrufener Schlüssel kann nicht
-erneut aktiviert werden; er bleibt mit <span class="ci-ui">Widerrufene anzeigen</span> sichtbar. Du kannst deine eigenen Schlüssel widerrufen; Administratoren können
-jeden Schlüssel widerrufen (mit <span class="ci-ui">Schlüssel aller Benutzer anzeigen</span>). Das Erstellen und Widerrufen von Schlüsseln wird im
+erneut aktiviert werden; er bleibt mit <span class="ci-ui" data-key="ShowRevokedKeys">Widerrufene anzeigen</span> sichtbar. Du kannst deine eigenen Schlüssel widerrufen; Administratoren können
+jeden Schlüssel widerrufen (mit <span class="ci-ui" data-key="ShowAllUsersKeys">Schlüssel aller Benutzer anzeigen</span>). Das Erstellen und Widerrufen von Schlüsseln wird im
 [Audit-Protokoll](../administration/security-and-audit) aufgezeichnet (`apikey.created`, `apikey.revoked`).
 
 ## Schlüssel verwenden {#using-a-key}
@@ -141,14 +141,14 @@ deaktiviert wird, wirkt sich das entsprechend auf den Schlüssel aus. Wenn ein B
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Ein Name mit 1–100 Zeichen ist erforderlich.</span> | Der Name ist leer oder zu lang. | Gib einen kürzeren Namen ein. |
-| <span class="ci-msg">Die Gültigkeit muss zwischen 1 und 3650 Tagen liegen.</span> | Nur über die API: eine Gültigkeitsdauer ausserhalb des Bereichs. | Wähle 1–3650 Tage oder keine Gültigkeitsdauer. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Ein Name mit 1–100 Zeichen ist erforderlich.</span> | Der Name ist leer oder zu lang. | Gib einen kürzeren Namen ein. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">Die Gültigkeit muss zwischen 1 und 3650 Tagen liegen.</span> | Nur über die API: eine Gültigkeitsdauer ausserhalb des Bereichs. | Wähle 1–3650 Tage oder keine Gültigkeitsdauer. |
 | <span class="ci-msg">Unbekannte(s) Projekt(e): …</span> | Ein Projekt wurde gelöscht, während das Formular geöffnet war, oder eine falsche ID wurde über die API gesendet. | Lade die Seite neu und wähle erneut aus. |
-| <span class="ci-msg">Du kannst Schlüssel nur auf Projekte beschränken, die du lesen darfst.</span> | Ein Projekt, das du nicht lesen darfst, wurde ausgewählt (über die API). | Wähle nur Projekte aus, die du lesen darfst. |
-| <span class="ci-msg">API-Schlüssel können nur von angemeldeten Benutzern erstellt werden.</span> | Ein Schlüssel wurde verwendet, um einen weiteren Schlüssel zu erstellen. | Erstelle Schlüssel im Browser, während du angemeldet bist. |
-| <span class="ci-msg">Nur Administratoren können Schlüssel für andere Benutzer erstellen.</span> | Ein Schlüssel für einen anderen Benutzer wurde über die API angefordert. | Wende dich an einen Administrator. |
-| <span class="ci-msg">Du kannst diesen Schlüssel nicht widerrufen.</span> | Schlüssel eines anderen Benutzers, ohne Administratorrechte. | Wende dich an den Besitzer oder einen Administrator. |
-| <span class="ci-msg">API-Schlüssel nicht gefunden.</span> | Kein Schlüssel hat diese ID (eine falsche ID wurde über die API gesendet). | Lade die Seite neu. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Du kannst Schlüssel nur auf Projekte beschränken, die du lesen darfst.</span> | Ein Projekt, das du nicht lesen darfst, wurde ausgewählt (über die API). | Wähle nur Projekte aus, die du lesen darfst. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">API-Schlüssel können nur von angemeldeten Benutzern erstellt werden.</span> | Ein Schlüssel wurde verwendet, um einen weiteren Schlüssel zu erstellen. | Erstelle Schlüssel im Browser, während du angemeldet bist. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Nur Administratoren können Schlüssel für andere Benutzer erstellen.</span> | Ein Schlüssel für einen anderen Benutzer wurde über die API angefordert. | Wende dich an einen Administrator. |
+| <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Du kannst diesen Schlüssel nicht widerrufen.</span> | Schlüssel eines anderen Benutzers, ohne Administratorrechte. | Wende dich an den Besitzer oder einen Administrator. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API-Schlüssel nicht gefunden.</span> | Kein Schlüssel hat diese ID (eine falsche ID wurde über die API gesendet). | Lade die Seite neu. |
 | Ein Client erhält `401` (*Invalid, expired or revoked API key.*) | Falscher, unvollständiger, widerrufener oder abgelaufener Schlüssel. | Kopiere den gesamten Schlüssel erneut oder erstelle einen neuen. |
 | Ein Client erhält `401` (*The API key owner is disabled.*) | Das Konto des Besitzers wurde deaktiviert. | Ein Administrator aktiviert das Konto, oder der Client verwendet den Schlüssel eines anderen Benutzers. |
 | Ein Client erhält `403` | Der Endpunkt benötigt eine Browsersitzung (Schlüssel sind schreibgeschützt), oder der Schlüssel darf das Projekt nicht lesen. | Verwende zur Verwaltung den Browser; erstelle einen Schlüssel mit dem Projekt. |

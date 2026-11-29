@@ -113,8 +113,8 @@ public sealed partial class DocsPartC
             await SettleAsync(page, 300);
             await DetailAsync(page, variant, "plugins/permission-endpoint", endpointDialog, new Regions
             {
-                { "hint", $"{endpointDialog} .ci-dialog-body p.ci-small" },
-                { "address", $"{endpointDialog} .ci-field:has([data-testid=plugin-endpoint-address-input])" },
+                { "hint", ".ci-dialog-body p.ci-small" },
+                { "address", ".ci-field:has([data-testid=plugin-endpoint-address-input])" },
                 { "grant", "[data-testid=plugin-endpoint-save]" },
             });
             await page.Locator($"{endpointDialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();

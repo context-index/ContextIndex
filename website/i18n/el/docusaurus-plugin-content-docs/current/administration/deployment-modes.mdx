@@ -34,7 +34,7 @@ import Screenshot from '@site/src/components/Screenshot';
   alt="Το επάνω μέρος της πλαϊνής στήλης μιας κεντρικής εγκατάστασης: το λογότυπο και η ετικέτα Κεντρική · εγκατάσταση ομάδας"
 />
 
-Η ετικέτα κάτω από το λογότυπο στην πλαϊνή στήλη αναγράφει <span class="ci-ui">Τοπική εγκατάσταση</span> ή <span class="ci-ui">Κεντρική · εγκατάσταση ομάδας</span>. Οι διαχειριστές βρίσκουν επίσης τη λειτουργία στη σελίδα **Διαχείριση → Διαγνωστικά**:
+Η ετικέτα κάτω από το λογότυπο στην πλαϊνή στήλη αναγράφει <span class="ci-ui" data-key="InstanceLocal">Τοπική εγκατάσταση</span> ή <span class="ci-ui" data-key="InstanceCentral">Κεντρική · εγκατάσταση ομάδας</span>. Οι διαχειριστές βρίσκουν επίσης τη λειτουργία στη σελίδα **Διαχείριση → Διαγνωστικά**:
 
 <Screenshot
   name="deployment/central-system"
@@ -47,11 +47,11 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Λειτουργία ανάπτυξης</span>: `Local` ή `Central`.
-2. <span class="ci-ui">Δημόσιο βασικό URL</span>: `ContextIndex:PublicBaseUrl` ή `–` όταν δεν έχει οριστεί.
-3. <span class="ci-ui">Απομακρυσμένο MCP (Streamable HTTP)</span>: αν παρέχεται το `/mcp` (`ContextIndex:RemoteMcp:Enabled`) και το
+1. <span class="ci-ui" data-key="DeploymentMode">Λειτουργία ανάπτυξης</span>: `Local` ή `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">Δημόσιο βασικό URL</span>: `ContextIndex:PublicBaseUrl` ή `–` όταν δεν έχει οριστεί.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">Απομακρυσμένο MCP (Streamable HTTP)</span>: αν παρέχεται το `/mcp` (`ContextIndex:RemoteMcp:Enabled`) και το
    όριό του, για παράδειγμα <span class="ci-ui">Ενεργοποιημένο · 240 αιτήματα/λεπτό</span>.
-4. <span class="ci-ui">Εξωτερική σύνδεση (OIDC)</span>: <span class="ci-ui">Απενεργοποιημένο</span> ή <span class="ci-ui">Ενεργοποιημένο</span>
+4. <span class="ci-ui" data-key="ExternalSignIn">Εξωτερική σύνδεση (OIDC)</span>: <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span> ή <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span>
    με το κείμενο του κουμπιού και τον πάροχο ταυτότητας (βλ. [Ενιαία σύνδεση](./single-sign-on)).
 
 Τα όρια χρήσης και πόρων στη σελίδα **Διαχείριση → Ρυθμίσεις παρακολούθησης** αρχίζουν επίσης με τη λειτουργία, για παράδειγμα
@@ -70,7 +70,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | Κεφαλίδες αντίστροφου διακομιστή μεσολάβησης | Αγνοούνται. | `X-Forwarded-For`, `X-Forwarded-Proto` και `X-Forwarded-Host` από έμπιστους διακομιστές μεσολάβησης (βλ. παρακάτω). |
 | Φάκελοι πηγών | Χωρίς `AllowedSourceRoots`: οποιοσδήποτε φάκελος σε τοπική σταθερή μονάδα δίσκου του υπολογιστή (όχι ο κατάλογος δεδομένων). | Μόνο φάκελοι κάτω από το `AllowedSourceRoots`. Χωρίς ρίζες, δεν μπορεί να ευρετηριαστεί κανένας τοπικός φάκελος. |
 | Ανάμειξη Git worktree σε ένα έργο («Αυτόματα») | Να επιτρέπεται με προειδοποίηση. | Αποκλεισμός. Βλ. [Ρυθμίσεις](./settings). |
-| Οδηγός δημιουργίας έργου | <span class="ci-ui">Τοπική λειτουργία: φάκελοι σε αυτόν τον υπολογιστή</span> | <span class="ci-ui">Κεντρική λειτουργία: διαδρομές στον διακομιστή</span> (<span class="ci-ui">Οι διαδρομές είναι φάκελοι στον διακομιστή του ContextIndex, όχι στον υπολογιστή σας. Μπορούν να προστεθούν μόνο φάκελοι μέσα στο AllowedSourceRoots.</span>) |
+| Οδηγός δημιουργίας έργου | <span class="ci-ui" data-key="LocalPathsTitle">Τοπική λειτουργία: φάκελοι σε αυτόν τον υπολογιστή</span> | <span class="ci-ui" data-key="CentralPathsTitle">Κεντρική λειτουργία: διαδρομές στον διακομιστή</span> (<span class="ci-ui" data-key="CentralPathsText">Οι διαδρομές είναι φάκελοι στον διακομιστή του ContextIndex, όχι στον υπολογιστή σας. Μπορούν να προστεθούν μόνο φάκελοι μέσα στο AllowedSourceRoots.</span>) |
 | Όρια ρυθμού αιτημάτων API και MCP | <span class="ci-ui">Τοπική λειτουργία: ο διακομιστής δέχεται συνδέσεις μόνο στη διεύθυνση loopback· τα όρια ρυθμού αιτημάτων προστατεύουν από ανεξέλεγκτους τοπικούς πελάτες.</span> | <span class="ci-ui">Κεντρική λειτουργία: τα όρια API και MCP εφαρμόζονται ανά κλειδί API, έπειτα ανά χρήστη και έπειτα ανά διεύθυνση πελάτη.</span> |
 | Διακομιστής OAuth για απομακρυσμένους πελάτες MCP | Λειτουργεί μέσω loopback. | Χρειάζεται το `ContextIndex:PublicBaseUrl` (ή μια ρητή λίστα `AllowedHosts`), βλ. παρακάτω. |
 
@@ -99,15 +99,15 @@ recommended for concurrent users and indexing.</span> Το SQLite επιτρέπ
 
 Η σελίδα **Διαχείριση → Διαγνωστικά → Πολιτική φακέλων πηγών** εμφανίζει τι επιτρέπεται να ευρετηριάζει αυτός ο διακομιστής:
 
-1. <span class="ci-ui">Λειτουργία ανάπτυξης</span>.
-2. <span class="ci-ui">Επιτρεπόμενες ρίζες πηγών</span>: `ContextIndex:AllowedSourceRoots`. Χωρίς ρίζες, αναγράφει
-   <span class="ci-ui">οποιαδήποτε τοπική σταθερή διαδρομή (τοπική λειτουργία, το ContextIndex:AllowedSourceRoots είναι κενό)</span> στην τοπική λειτουργία και
-   <span class="ci-msg">Δεν έχουν διαμορφωθεί: ένας κεντρικός διακομιστής δεν ευρετηριάζει κανέναν τοπικό φάκελο μέχρι να οριστεί το ContextIndex:AllowedSourceRoots.</span>
+1. <span class="ci-ui" data-key="DeploymentMode">Λειτουργία ανάπτυξης</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Επιτρεπόμενες ρίζες πηγών</span>: `ContextIndex:AllowedSourceRoots`. Χωρίς ρίζες, αναγράφει
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">οποιαδήποτε τοπική σταθερή διαδρομή (τοπική λειτουργία, το ContextIndex:AllowedSourceRoots είναι κενό)</span> στην τοπική λειτουργία και
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">Δεν έχουν διαμορφωθεί: ένας κεντρικός διακομιστής δεν ευρετηριάζει κανέναν τοπικό φάκελο μέχρι να οριστεί το ContextIndex:AllowedSourceRoots.</span>
    στην κεντρική λειτουργία.
-3. <span class="ci-ui">Δεν ευρετηριάζονται ποτέ</span>: ο κατάλογος δεδομένων, με τη σημείωση <span class="ci-ui">ο κατάλογος δεδομένων, οι γονικοί
+3. <span class="ci-ui" data-key="SourcePolicyDenied">Δεν ευρετηριάζονται ποτέ</span>: ο κατάλογος δεδομένων, με τη σημείωση <span class="ci-ui" data-key="SourcePolicyDeniedHint">ο κατάλογος δεδομένων, οι γονικοί
    φάκελοι και οι υποφάκελοί του</span>.
-4. <span class="ci-ui">Επιτρεπόμενοι απομακρυσμένοι hosts</span>: `ContextIndex:Git:AllowedRemoteHosts` για απομακρυσμένους κατοπτρισμούς Git ή
-   <span class="ci-ui">οποιοσδήποτε host</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">Επιτρεπόμενοι απομακρυσμένοι hosts</span>: `ContextIndex:Git:AllowedRemoteHosts` για απομακρυσμένους κατοπτρισμούς Git ή
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">οποιοσδήποτε host</span>.
 
 Οι διαδρομές δικτύου (UNC) γίνονται δεκτές μόνο κάτω από μια ρίζα που είναι και η ίδια διαδρομή UNC. Οι φάκελοι που καταχωρίστηκαν πριν από την εφαρμογή της πολιτικής παρατίθενται
 στην ίδια σελίδα μαζί με τη ρύθμιση που θα τους επέτρεπε· βλ. [Διαγνωστικά](./diagnostics#source-folder-policy).

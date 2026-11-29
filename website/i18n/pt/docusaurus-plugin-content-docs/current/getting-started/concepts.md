@@ -41,12 +41,12 @@ caminho no servidor, não no seu computador). Cada pasta tem um **nome de pasta*
 
 | Tipo | O que é indexado por predefinição |
 |---|---|
-| <span class="ci-ui">Documentação</span> | Ficheiros Markdown, de texto, HTML, Mermaid e SVG, e scripts SQL |
-| <span class="ci-ui">Código</span> | Código-fonte e ficheiros de configuração das linguagens suportadas, bem como ficheiros Markdown e de texto, e nomes de ficheiro conhecidos, como `Dockerfile` ou `Makefile` |
-| <span class="ci-ui">Misto</span> | Ambos |
+| <span class="ci-ui" data-key="Documentation">Documentação</span> | Ficheiros Markdown, de texto, HTML, Mermaid e SVG, e scripts SQL |
+| <span class="ci-ui" data-key="Code">Código</span> | Código-fonte e ficheiros de configuração das linguagens suportadas, bem como ficheiros Markdown e de texto, e nomes de ficheiro conhecidos, como `Dockerfile` ou `Makefile` |
+| <span class="ci-ui" data-key="KindMixed">Misto</span> | Ambos |
 
-Os tipos de ficheiro podem ser alterados por pasta (<span class="ci-ui">Incluir extensões</span>, <span class="ci-ui">Padrões de exclusão</span>,
-<span class="ci-ui">Tamanho máximo do ficheiro (KB)</span>, <span class="ci-ui">Respeitar .gitignore</span>) e globalmente em
+Os tipos de ficheiro podem ser alterados por pasta (<span class="ci-ui" data-key="IncludeExtensions">Incluir extensões</span>, <span class="ci-ui" data-key="ExcludePatterns">Padrões de exclusão</span>,
+<span class="ci-ui" data-key="MaxFileSizeKb">Tamanho máximo do ficheiro (KB)</span>, <span class="ci-ui" data-key="RespectGitIgnore">Respeitar .gitignore</span>) e globalmente em
 Administração → Definições. Os ficheiros com segredos (`.env`, chaves, certificados, ficheiros de credenciais) nunca são indexados. Por predefinição, são indexados
 ficheiros até 256 MB (os projetos e as pastas podem aumentar o limite até 4 GB); os ficheiros acima de 16 MB são lidos como fluxo, consulte [Ficheiros grandes](../user-guide/large-files.md).
 
@@ -54,17 +54,17 @@ ficheiros até 256 MB (os projetos e as pastas podem aumentar o limite até 4 GB
 
 | Modo | Significado |
 |---|---|
-| <span class="ci-ui">Automático</span> | Árvore de trabalho através do Git quando a pasta é um repositório. |
-| <span class="ci-ui">Árvore de trabalho</span> | Inclui alterações locais sem commit (assinaladas como tal). |
-| <span class="ci-ui">Branch / tag / commit</span> | Conteúdo com commit de uma referência; a árvore de trabalho nunca é alterada. |
-| <span class="ci-ui">Espelho remoto</span> | Espelho privado sem árvore de trabalho de um repositório remoto no diretório de dados. |
-| <span class="ci-ui">Apenas sistema de ficheiros</span> | Enumeração simples de ficheiros, mesmo dentro de um repositório. |
+| <span class="ci-ui" data-key="GitModeAuto">Automático</span> | Árvore de trabalho através do Git quando a pasta é um repositório. |
+| <span class="ci-ui" data-key="GitModeWorkingTree">Árvore de trabalho</span> | Inclui alterações locais sem commit (assinaladas como tal). |
+| <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> | Conteúdo com commit de uma referência; a árvore de trabalho nunca é alterada. |
+| <span class="ci-ui" data-key="GitModeRemoteMirror">Espelho remoto</span> | Espelho privado sem árvore de trabalho de um repositório remoto no diretório de dados. |
+| <span class="ci-ui" data-key="GitModeNone">Apenas sistema de ficheiros</span> | Enumeração simples de ficheiros, mesmo dentro de um repositório. |
 
-**Âmbito** (<span class="ci-ui">local</span> ou <span class="ci-ui">aprovado</span>): o conteúdo aprovado é o conhecimento central e revisto,
+**Âmbito** (<span class="ci-ui" data-key="ScopeLocal">local</span> ou <span class="ci-ui" data-key="ScopeApproved">aprovado</span>): o conteúdo aprovado é o conhecimento central e revisto,
 por exemplo, a branch principal de um repositório. As pesquisas e as ferramentas MCP podem ser limitadas ao conteúdo aprovado.
 
-**Ligação entre projetos.** Uma dependência documentada entre dois projetos (<span class="ci-ui">Depende de</span>, <span class="ci-ui">Relacionado</span>,
-<span class="ci-ui">Partilha a base de dados</span>). As ligações permitem pesquisar entre projetos e resolver referências entre aplicações, por
+**Ligação entre projetos.** Uma dependência documentada entre dois projetos (<span class="ci-ui" data-key="LinkDependsOn">Depende de</span>, <span class="ci-ui" data-key="LinkRelated">Relacionado</span>,
+<span class="ci-ui" data-key="LinkSharesDatabase">Partilha a base de dados</span>). As ligações permitem pesquisar entre projetos e resolver referências entre aplicações, por
 exemplo, um cliente que chama um backend.
 
 **Subprojeto.** Um projeto encontrado num manifesto de compilação dentro de uma pasta de origem: um projeto .NET de uma solução, um pacote de um workspace npm, um
@@ -74,24 +74,24 @@ subprojeto.
 ## Indexação {#indexing}
 
 **Execução de indexação.** Uma passagem pelas pastas de um projeto. Encontra ficheiros novos, alterados, com nome alterado e eliminados, lê e analisa os
-alterados, estabelece as relações e calcula os embeddings em falta. O seu estado é <span class="ci-ui">Em fila</span>,
-<span class="ci-ui">Em execução</span>, <span class="ci-ui">Concluída com êxito</span>, <span class="ci-ui">Concluída com erros</span> (o conteúdo pode ser pesquisado,
-mas houve falhas em alguns ficheiros ou pastas), <span class="ci-ui">Falhou</span>, <span class="ci-ui">Cancelada</span> ou
-<span class="ci-ui">Interrompida</span> (a aplicação parou durante a execução).
+alterados, estabelece as relações e calcula os embeddings em falta. O seu estado é <span class="ci-ui" data-key="JobQueued">Em fila</span>,
+<span class="ci-ui" data-key="JobRunning">Em execução</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> (o conteúdo pode ser pesquisado,
+mas houve falhas em alguns ficheiros ou pastas), <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span> ou
+<span class="ci-ui" data-key="ChatStatusInterrupted">Interrompida</span> (a aplicação parou durante a execução).
 
 **Indexação incremental.** Apenas os ficheiros cujo conteúdo foi alterado são lidos e analisados novamente (hashes do conteúdo, identificadores de blobs Git, deteção de alterações de
-nome). A <span class="ci-ui">Reconstrução completa</span> volta a ler e a analisar cada ficheiro e a calcular os seus embeddings.
+nome). A <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> volta a ler e a analisar cada ficheiro e a calcular os seus embeddings.
 
 **Modo de indexação** (agendamento):
 
 | Modo | Quando começa uma execução |
 |---|---|
-| <span class="ci-ui">Manual</span> | Apenas quando iniciada por um utilizador ou pela API. |
-| <span class="ci-ui">Intervalo</span> | Indexa novamente os ficheiros alterados de forma periódica (por predefinição, de 30 em 30 minutos). |
-| <span class="ci-ui">Monitorizar</span> | Monitoriza as pastas e indexa novamente pouco depois de ocorrerem alterações. |
-| <span class="ci-ui">Predefinição do sistema</span> | Usa a predefinição das definições de administração. |
+| <span class="ci-ui" data-key="IndexingModeManual">Manual</span> | Apenas quando iniciada por um utilizador ou pela API. |
+| <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span> | Indexa novamente os ficheiros alterados de forma periódica (por predefinição, de 30 em 30 minutos). |
+| <span class="ci-ui" data-key="IndexingModeWatch">Monitorizar</span> | Monitoriza as pastas e indexa novamente pouco depois de ocorrerem alterações. |
+| <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predefinição do sistema</span> | Usa a predefinição das definições de administração. |
 
-As execuções também começam quando a aplicação arranca (<span class="ci-ui">Indexar no arranque</span>), quando a configuração de um projeto é guardada
+As execuções também começam quando a aplicação arranca (<span class="ci-ui" data-key="IndexOnStartup">Indexar no arranque</span>), quando a configuração de um projeto é guardada
 e após a transferência de um modelo de embedding.
 
 **Diagnóstico.** Uma mensagem de uma execução de indexação sobre um ficheiro, uma pasta ou uma fase, com um nível de gravidade (informação, aviso, erro). Apresentada em
@@ -193,9 +193,9 @@ ficheiro de bloqueio por projeto garante que apenas um deles indexa um projeto d
 
 | Função | Significado |
 |---|---|
-| <span class="ci-ui">Administrador</span> | Acesso completo, incluindo utilizadores, definições e todos os projetos. |
-| <span class="ci-ui">Responsável de manutenção</span> | Gere projetos com uma concessão de permissão para Gerir; lê os projetos aos quais lhe foi concedido acesso. |
-| <span class="ci-ui">Leitor</span> | Lê os projetos aos quais lhe foi concedido acesso e nunca gere nenhum: a função limita todas as concessões, incluindo as concessões de permissão para Gerir aos seus grupos do fornecedor de identidade. |
+| <span class="ci-ui" data-key="RoleAdministrator">Administrador</span> | Acesso completo, incluindo utilizadores, definições e todos os projetos. |
+| <span class="ci-ui" data-key="RoleMaintainer">Responsável de manutenção</span> | Gere projetos com uma concessão de permissão para Gerir; lê os projetos aos quais lhe foi concedido acesso. |
+| <span class="ci-ui" data-key="RoleReader">Leitor</span> | Lê os projetos aos quais lhe foi concedido acesso e nunca gere nenhum: a função limita todas as concessões, incluindo as concessões de permissão para Gerir aos seus grupos do fornecedor de identidade. |
 
 **Permissão de projeto** (concessão). Acesso de leitura ou de gestão a um projeto (ou `*` para todos os projetos) para um utilizador, uma função ou um grupo do
 fornecedor de identidade.

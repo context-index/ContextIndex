@@ -99,6 +99,9 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     [InlineData("monitoring/system", "tr", "https://context-index.github.io/ContextIndex/tr/docs/user-guide/system-monitor")]
     [InlineData("admin/database-connections", "en", "https://context-index.github.io/ContextIndex/docs/administration/database-connections")]
     [InlineData("admin/database", "en", "https://context-index.github.io/ContextIndex/docs/administration/database")]
+    [InlineData("plugins/contextindex.token-analytics/overview", "en", "https://context-index.github.io/ContextIndex/docs/plugins/token-analytics")]
+    [InlineData("plugins/contextindex.token-analytics/clients?days=30", "ar", "https://context-index.github.io/ContextIndex/ar/docs/plugins/token-analytics")]
+    [InlineData("plugins/example.other/page", "en", "https://context-index.github.io/ContextIndex/docs/administration/plugin-ui")]
     [InlineData("ui-kit", "en", "https://context-index.github.io/ContextIndex/")]
     [InlineData("ui-kit", "de", "https://context-index.github.io/ContextIndex/de/")]
     public void The_address_follows_the_screen_and_the_language(string path, string culture, string expected) =>

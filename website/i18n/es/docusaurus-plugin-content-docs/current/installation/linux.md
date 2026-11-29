@@ -220,7 +220,7 @@ modo central en [Modos de implementación](../administration/deployment-modes) y
 
 Git se niega a trabajar en un repositorio que pertenece a otro usuario del sistema operativo (*dubious ownership*). Cuando el usuario del servicio indexa
 repositorios de los que no es propietario, la indexación con reconocimiento de Git no funciona en ellos: en ese caso, una carpeta del árbol de trabajo se lee como archivos normales (sin rama,
-sin commit ni indicadores de cambios sin confirmar), y una carpeta con el modo Git <span class="ci-ui">Rama / etiqueta / commit</span> produce un fallo. Haga
+sin commit ni indicadores de cambios sin confirmar), y una carpeta con el modo Git <span class="ci-ui" data-key="GitModeRef">Rama / etiqueta / commit</span> produce un fallo. Haga
 que el usuario del servicio sea el propietario de los repositorios (o que los clone) o, **solo para repositorios de confianza**, establezca
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` para el servicio (esto desactiva la comprobación de propiedad de Git para ContextIndex).
 

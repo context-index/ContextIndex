@@ -47,7 +47,7 @@ Unter Linux werden einige Systembibliotheken verwendet:
 | Git | Indizierung mit Git-Unterstützung: Branches, Commits, nicht committete Änderungen, Git-Referenzen und Remote-Spiegel (optional, empfohlen) | `git` |
 
 Git ist auch unter Windows und macOS optional. Ohne Git werden Ordner als gewöhnliche Ordner eingelesen; die Seite zeigt
-<span class="ci-ui">Installiere Git und stelle es im PATH bereit, um Git-Referenzen zu indizieren und Repository-Informationen anzuzeigen.</span>
+<span class="ci-ui" data-key="GitNotAvailableHint">Installiere Git und stelle es im PATH bereit, um Git-Referenzen zu indizieren und Repository-Informationen anzuzeigen.</span>
 
 ## Prozessor {#processor}
 
@@ -56,7 +56,7 @@ ARM64 hat einen eigenen Build).
 
 So wird der Prozessor genutzt:
 
-- Die **Indizierung** nutzt höchstens einen Anteil der Prozessor-Threads, standardmässig **50 %** (Einstellung <span class="ci-ui">CPU-Limit für die
+- Die **Indizierung** nutzt höchstens einen Anteil der Prozessor-Threads, standardmässig **50 %** (Einstellung <span class="ci-ui" data-key="IndexingMaxCpuPercent">CPU-Limit für die
   Indizierung</span> unter Administration → Einstellungen, 10 bis 100 %). Suche, Chat und Oberfläche sind nicht begrenzt, damit der Rechner
   während der Indizierung eines grossen Repositorys reaktionsfähig bleibt.
 - Die **Embedding-Berechnung** (Berechnung der Vektoren für die semantische Suche) ist CPU-gebunden und nutzt innerhalb dieses Limits einen Worker pro physischem Kern.
@@ -102,11 +102,11 @@ Ein Sprachmodell benötigt Speicher für seine Datei und seinen Kontext-Cache, *
 
 - **16 GB RAM** sind ein komfortables Minimum für die 4B-Modelle neben ContextIndex selbst; Qwen3 8B benötigt 16 GB oder mehr.
 - Jeder zusätzliche parallele Chat eines Modells benötigt einen weiteren Kontext-Cache (zum Beispiel 0.75 GB für Qwen3 1.7B bei 8,192 Tokens).
-- ContextIndex prüft den Arbeitsspeicher, bevor es ein Modell lädt. Standardmässig dürfen geladene Modelle **75 %** des Arbeitsspeichers nutzen (Einstellung <span class="ci-ui">Speicherbudget
+- ContextIndex prüft den Arbeitsspeicher, bevor es ein Modell lädt. Standardmässig dürfen geladene Modelle **75 %** des Arbeitsspeichers nutzen (Einstellung <span class="ci-ui" data-key="AiRtBudget">Speicherbudget
   für Modelle</span>, 20 bis 95 %), höchstens 2 Modelle werden gleichzeitig geladen. In einem Container zählt dessen Speicherlimit,
   nicht der Arbeitsspeicher des Hosts.
-- Der Modellkatalog kennzeichnet jedes Modell mit <span class="ci-ui">Passt zu diesem Rechner</span>, <span class="ci-ui">Knapp beim Speicher</span>
-  (mehr als 75 % des verfügbaren Arbeitsspeichers) oder <span class="ci-ui">Zu gross für diesen Rechner</span>.
+- Der Modellkatalog kennzeichnet jedes Modell mit <span class="ci-ui" data-key="AiFits">Passt zu diesem Rechner</span>, <span class="ci-ui" data-key="AiTight">Knapp beim Speicher</span>
+  (mehr als 75 % des verfügbaren Arbeitsspeichers) oder <span class="ci-ui" data-key="AiTooLarge">Zu gross für diesen Rechner</span>.
 
 ## GPU (optional) {#gpu-optional}
 

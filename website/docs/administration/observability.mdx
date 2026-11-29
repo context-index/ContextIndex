@@ -11,9 +11,9 @@ Alloy in front of Prometheus, Loki and Tempo, the .NET Aspire dashboard, Seq and
 store**, the log files on disk that [Logs](./logs) searches.
 
 Open it in the sidebar under **Administration → Observability** (address `/admin/observability`). Only administrators see it.
-Subtitle: <span class="ci-ui">Send metrics, traces and logs to Grafana, Prometheus, Loki, Tempo or any OpenTelemetry backend, and keep
+Subtitle: <span class="ci-ui" data-key="ObsSubtitle">Send metrics, traces and logs to Grafana, Prometheus, Loki, Tempo or any OpenTelemetry backend, and keep
 a local log store for investigations. Changes apply at once, without a restart.</span> The button
-<span class="ci-ui">Open the logs</span> opens [Logs](./logs).
+<span class="ci-ui" data-key="ObsOpenLogs">Open the logs</span> opens [Logs](./logs).
 
 Nothing leaves the server without an endpoint. The built-in monitoring pages ([Operations dashboard](../user-guide/operations-dashboard),
 [System monitor](../user-guide/system-monitor), the analytics pages) work without any of this; the export is for installations that
@@ -29,25 +29,25 @@ want their figures next to those of other services, alerting in Grafana, or a hi
   ]}
 />
 
-1. <span class="ci-ui">Telemetry export</span>: whether the export runs, where to and since when ([below](#the-status-cards)).
-2. <span class="ci-ui">Log store</span>: the folder, the size of each log and the free space ([below](#the-status-cards)).
-3. <span class="ci-ui">Export to OpenTelemetry</span>: endpoint, protocol, interval, headers and the connection test
+1. <span class="ci-ui" data-key="ObsExportStatus">Telemetry export</span>: whether the export runs, where to and since when ([below](#the-status-cards)).
+2. <span class="ci-ui" data-key="ObsLogStoreStatus">Log store</span>: the folder, the size of each log and the free space ([below](#the-status-cards)).
+3. <span class="ci-ui" data-key="ObsExportTitle">Export to OpenTelemetry</span>: endpoint, protocol, interval, headers and the connection test
    ([below](#export-to-opentelemetry)).
 
-Below the export follow <span class="ci-ui">Metrics</span>: which metric groups are sent ([below](#metrics)), then
-<span class="ci-ui">Traces</span>, <span class="ci-ui">Logs to OpenTelemetry</span>, <span class="ci-ui">Privacy</span>,
-<span class="ci-ui">Local log store</span>: folder, level, rotation and limits of the log files ([below](#local-log-store)), and the
-save bar. <span class="ci-ui">Save</span> applies everything at once (<span class="ci-msg">Observability settings saved and
-applied.</span>): the exporters are rebuilt or stopped without a restart. <span class="ci-ui">Discard changes</span> reloads the saved
+Below the export follow <span class="ci-ui" data-key="ObsMetricsTitle">Metrics</span>: which metric groups are sent ([below](#metrics)), then
+<span class="ci-ui" data-key="ObsSignalTraces">Traces</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">Logs to OpenTelemetry</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Privacy</span>,
+<span class="ci-ui" data-key="ObsLogStoreTitle">Local log store</span>: folder, level, rotation and limits of the log files ([below](#local-log-store)), and the
+save bar. <span class="ci-ui" data-key="PluginCredentialSave">Save</span> applies everything at once (<span class="ci-msg" data-key="ObsSaved">Observability settings saved and
+applied.</span>): the exporters are rebuilt or stopped without a restart. <span class="ci-ui" data-key="DiscardChanges">Discard changes</span> reloads the saved
 settings. Invalid values are marked at their field and listed above the form; nothing is saved then. When the settings cannot be read,
-the page shows <span class="ci-msg">The observability settings could not be loaded.</span> with a retry button.
+the page shows <span class="ci-msg" data-key="ObsLoadFailed">The observability settings could not be loaded.</span> with a retry button.
 
 ## Where the settings come from {#where-the-settings-come-from}
 
-1. **This page.** Once an administrator saves it, its settings apply. The status card says <span class="ci-ui">The settings on this
+1. **This page.** Once an administrator saves it, its settings apply. The status card says <span class="ci-ui" data-key="ObsSavedInDashboard">The settings on this
    page apply. Values left empty here (endpoint, protocol, headers) come from the OTEL_EXPORTER_OTLP_* environment variables.</span>
 2. **Configuration** (`ContextIndex:Observability` in `appsettings.json`, or `ContextIndex__Observability__…` environment variables)
-   applies until the first save on this page: <span class="ci-ui">No settings saved here yet: the configuration applies
+   applies until the first save on this page: <span class="ci-ui" data-key="ObsFromConfiguration">No settings saved here yet: the configuration applies
    (ContextIndex:Observability and the OTEL_EXPORTER_OTLP_* environment variables). Saving this page overrides it.</span> The keys are
    listed in the [configuration reference](./configuration-reference).
 3. **The standard OpenTelemetry variables** fill what is left empty: `OTEL_EXPORTER_OTLP_ENDPOINT` when no endpoint is set,
@@ -72,33 +72,33 @@ keep working without a visit to this page: metrics and traces are exported, logs
   ]}
 />
 
-1. The state: <span class="ci-ui">Exporting</span> (with the "live" animation), <span class="ci-ui">Export failing</span>, or why it is
-   off: <span class="ci-ui">Off</span>, <span class="ci-ui">Off: no endpoint</span>, <span class="ci-ui">Off: nothing selected</span>
-   (no signal switched on) or <span class="ci-ui">Off: the export could not start (see the log)</span>.
-2. <span class="ci-ui">OTLP endpoint</span> and <span class="ci-ui">Protocol</span> in use, and the <span class="ci-ui">Signals</span>
+1. The state: <span class="ci-ui" data-key="ObsExportActive">Exporting</span> (with the "live" animation), <span class="ci-ui" data-key="ObsExportFailing">Export failing</span>, or why it is
+   off: <span class="ci-ui" data-key="AiRtOff">Off</span>, <span class="ci-ui" data-key="ObsInactiveNoEndpoint">Off: no endpoint</span>, <span class="ci-ui" data-key="ObsInactiveNothing">Off: nothing selected</span>
+   (no signal switched on) or <span class="ci-ui" data-key="ObsInactiveError">Off: the export could not start (see the log)</span>.
+2. <span class="ci-ui" data-key="ObsEndpoint">OTLP endpoint</span> and <span class="ci-ui" data-key="ObsProtocol">Protocol</span> in use, and the <span class="ci-ui" data-key="ObsSignals">Signals</span>
    that are sent.
-3. <span class="ci-ui">Configured in</span>: <span class="ci-ui">This page</span> or <span class="ci-ui">Environment
+3. <span class="ci-ui" data-key="ObsSource">Configured in</span>: <span class="ci-ui" data-key="ObsSourceDashboard">This page</span> or <span class="ci-ui" data-key="ObsSourceEnvironment">Environment
    (OTEL_EXPORTER_OTLP_ENDPOINT)</span>.
-4. <span class="ci-ui">Last successful export</span>.
-5. <span class="ci-ui">Last error</span>: the exporter's message (connection refused, 401, TLS, timeout), shown while the export fails.
+4. <span class="ci-ui" data-key="ObsLastSuccess">Last successful export</span>.
+5. <span class="ci-ui" data-key="ObsLastError">Last error</span>: the exporter's message (connection refused, 401, TLS, timeout), shown while the export fails.
 
 While every export of the last five minutes failed, a warning *Telemetry export failing* also appears in the
 [notification bell](../user-guide/interface); it disappears with the next successful export.
 
-The <span class="ci-ui">Log store</span> card shows <span class="ci-ui">Storing logs</span>, <span class="ci-ui">The log store is
-off.</span> or <span class="ci-ui">The log folder is not writable</span>, the <span class="ci-ui">Log folder</span>, for each log
-(<span class="ci-ui">Application log</span>, <span class="ci-ui">Security log</span>) its size, number of files and oldest day, and the
-<span class="ci-ui">Free space</span>. Warnings:
+The <span class="ci-ui" data-key="ObsLogStoreStatus">Log store</span> card shows <span class="ci-ui" data-key="ObsLogStoreOn">Storing logs</span>, <span class="ci-ui" data-key="ObsLogStoreOff">The log store is
+off.</span> or <span class="ci-ui" data-key="ObsLogStoreNotWritable">The log folder is not writable</span>, the <span class="ci-ui" data-key="ObsLogFolder">Log folder</span>, for each log
+(<span class="ci-ui" data-key="ObsAppRetention">Application log</span>, <span class="ci-ui" data-key="ObsSecurityLog">Security log</span>) its size, number of files and oldest day, and the
+<span class="ci-ui" data-key="ObsFreeSpace">Free space</span>. Warnings:
 
 | Message | Cause | Solution |
 |---|---|---|
 | <span class="ci-msg">The folder … is not writable: logs are written to the default folder until it is reachable again.</span> | The configured folder (for example a share) cannot be written. The folder is tried again every minute. | Check that the share is reachable and that the service account may write there; *Check folder* tests it. |
-| <span class="ci-msg">The size cap is reached: new entries are not stored (they still reach the console or service log).</span> | A log reached its *Size cap* with *Stop and warn*. | Raise the cap, delete old files on [Logs](./logs), or choose *Delete the oldest files*. |
-| <span class="ci-msg">Little free disk space on the volume of the log folder.</span> | Free space is below *Warn below*. | Free space on the volume or move the log folder. |
+| <span class="ci-msg" data-key="ObsCapReached">The size cap is reached: new entries are not stored (they still reach the console or service log).</span> | A log reached its *Size cap* with *Stop and warn*. | Raise the cap, delete old files on [Logs](./logs), or choose *Delete the oldest files*. |
+| <span class="ci-msg" data-key="ObsDiskLow">Little free disk space on the volume of the log folder.</span> | Free space is below *Warn below*. | Free space on the volume or move the log folder. |
 
 ## Export to OpenTelemetry {#export-to-opentelemetry}
 
-<span class="ci-ui">OTLP over gRPC or HTTP, for example to Grafana Cloud, an OpenTelemetry Collector or Grafana Alloy. Nothing leaves
+<span class="ci-ui" data-key="ObsExportHint">OTLP over gRPC or HTTP, for example to Grafana Cloud, an OpenTelemetry Collector or Grafana Alloy. Nothing leaves
 the server without an endpoint.</span>
 
 <Screenshot
@@ -115,52 +115,52 @@ the server without an endpoint.</span>
   ]}
 />
 
-1. <span class="ci-ui">Send telemetry</span>: <span class="ci-ui">Switches the whole export on or off; the local log store is not
+1. <span class="ci-ui" data-key="ObsExportEnabled">Send telemetry</span>: <span class="ci-ui" data-key="ObsExportEnabledHint">Switches the whole export on or off; the local log store is not
    affected.</span> (default on; without an endpoint nothing is sent anyway).
-2. <span class="ci-ui">OTLP endpoint</span>: gRPC `http://collector:4317`; HTTP the base URL (`http://collector:4318`, the Grafana Cloud
+2. <span class="ci-ui" data-key="ObsEndpoint">OTLP endpoint</span>: gRPC `http://collector:4317`; HTTP the base URL (`http://collector:4318`, the Grafana Cloud
    OTLP URL) to which `/v1/metrics`, `/v1/traces` and `/v1/logs` are added. Empty: the value of `OTEL_EXPORTER_OTLP_ENDPOINT`, which the
-   field then names. An address with credentials or a query string is refused: <span class="ci-msg">Enter an http:// or https:// URL
+   field then names. An address with credentials or a query string is refused: <span class="ci-msg" data-key="ObsEndpointError">Enter an http:// or https:// URL
    without credentials or a query string.</span>
-3. <span class="ci-ui">Protocol</span>: <span class="ci-ui">Automatic (OTEL_EXPORTER_OTLP_PROTOCOL or gRPC)</span>,
-   <span class="ci-ui">gRPC</span> or <span class="ci-ui">HTTP (protobuf)</span>. <span class="ci-ui">Grafana Cloud uses HTTP; collectors
+3. <span class="ci-ui" data-key="ObsProtocol">Protocol</span>: <span class="ci-ui" data-key="ObsProtocolAutomatic">Automatic (OTEL_EXPORTER_OTLP_PROTOCOL or gRPC)</span>,
+   <span class="ci-ui" data-key="ObsProtocolGrpc">gRPC</span> or <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>. <span class="ci-ui" data-key="ObsProtocolHint">Grafana Cloud uses HTTP; collectors
    and Alloy accept both.</span>
-4. <span class="ci-ui">Export interval</span>: 1 to 60 seconds, default 10 ([Live dashboards](#live-dashboards)).
-5. <span class="ci-ui">Headers</span> for API keys and tokens, for example `Authorization=Basic …` for Grafana Cloud. Enter them under
-   <span class="ci-ui">New headers</span>, one per line or comma-separated as `name=value`; empty keeps the stored ones,
-   <span class="ci-ui">Remove the stored headers</span> deletes them. Headers are stored encrypted with the installation's key ring and
+4. <span class="ci-ui" data-key="ObsInterval">Export interval</span>: 1 to 60 seconds, default 10 ([Live dashboards](#live-dashboards)).
+5. <span class="ci-ui" data-key="ObsHeaders">Headers</span> for API keys and tokens, for example `Authorization=Basic …` for Grafana Cloud. Enter them under
+   <span class="ci-ui" data-key="ObsNewHeaders">New headers</span>, one per line or comma-separated as `name=value`; empty keeps the stored ones,
+   <span class="ci-ui" data-key="ObsRemoveHeaders">Remove the stored headers</span> deletes them. Headers are stored encrypted with the installation's key ring and
    are **never shown or returned again**: the page lists only their names (`Authorization: ••••••`). A malformed header:
-   <span class="ci-msg">Write each header as name=value (letters, digits, - _ . in names; no line breaks in values).</span>
-6. <span class="ci-ui">Test connection</span>: <span class="ci-ui">Sends one test signal per selected signal with the values of this
+   <span class="ci-msg" data-key="ObsHeadersError">Write each header as name=value (letters, digits, - _ . in names; no line breaks in values).</span>
+6. <span class="ci-ui" data-key="ObsTestConnection">Test connection</span>: <span class="ci-ui" data-key="ObsTestHint">Sends one test signal per selected signal with the values of this
    form (not yet saved).</span> (a gauge `contextindex.connection_test`, a span and a log record). Without any endpoint:
-   <span class="ci-msg">Enter an endpoint first (or set OTEL_EXPORTER_OTLP_ENDPOINT).</span>
-7. The result: <span class="ci-msg">The endpoint accepted the test signals.</span> or <span class="ci-msg">The test failed.</span>,
+   <span class="ci-msg" data-key="ObsTestNoEndpoint">Enter an endpoint first (or set OTEL_EXPORTER_OTLP_ENDPOINT).</span>
+7. The result: <span class="ci-msg" data-key="ObsTestOk">The endpoint accepted the test signals.</span> or <span class="ci-msg" data-key="ObsTestFailed">The test failed.</span>,
    with *accepted* or *failed* and the exporter's error for each of Metrics, Traces and Logs.
 
 :::warning[Intervals below 5 seconds]
 
-Below 5 seconds the page warns: <span class="ci-msg">An interval below 5 seconds multiplies network traffic, the storage of Prometheus
+Below 5 seconds the page warns: <span class="ci-msg" data-key="ObsIntervalWarning">An interval below 5 seconds multiplies network traffic, the storage of Prometheus
 or Grafana Cloud and the CPU used for exporting. Grafana refreshes dashboards every 5 seconds at the most unless min_refresh_interval
 is lowered. Saving asks for a second confirmation and is recorded in the audit log.</span> Saving then asks
-<span class="ci-ui">Export every … seconds?</span>; only <span class="ci-ui">Use the short interval</span> saves it.
+<span class="ci-ui">Export every … seconds?</span>; only <span class="ci-ui" data-key="ObsConfirmShortInterval">Use the short interval</span> saves it.
 
 :::
 
 ### Traces {#traces}
 
-<span class="ci-ui">One span per request of the web UI, HTTP API and MCP, and per outgoing HTTP call. URLs keep their route template
-only; query strings are never sent.</span> <span class="ci-ui">Send traces</span> (default on) and <span class="ci-ui">Sampled
+<span class="ci-ui" data-key="ObsTracesHint">One span per request of the web UI, HTTP API and MCP, and per outgoing HTTP call. URLs keep their route template
+only; query strings are never sent.</span> <span class="ci-ui" data-key="ObsTracesEnabled">Send traces</span> (default on) and <span class="ci-ui" data-key="ObsSampleRatio">Sampled
 requests</span> (1–100 %, default 100 %; parent-based ratio sampling).
 
 ### Logs to OpenTelemetry {#logs-to-opentelemetry}
 
-<span class="ci-ui">Sends the application log to Loki, Seq or any OTLP log backend, in addition to the local log store. Messages are
-redacted.</span> <span class="ci-ui">Send logs</span> (default off) and <span class="ci-ui">Minimum level</span> (default
-Information). <span class="ci-ui">The log levels of the configuration (Logging:LogLevel) apply first.</span>
+<span class="ci-ui" data-key="ObsOtlpLogsHint">Sends the application log to Loki, Seq or any OTLP log backend, in addition to the local log store. Messages are
+redacted.</span> <span class="ci-ui" data-key="ObsOtlpLogsEnabled">Send logs</span> (default off) and <span class="ci-ui" data-key="MinimumLevel">Minimum level</span> (default
+Information). <span class="ci-ui" data-key="ObsMinimumLevelHint">The log levels of the configuration (Logging:LogLevel) apply first.</span>
 
 ### Privacy {#privacy}
 
-<span class="ci-ui">Never exported: secrets, API keys, tokens, query texts, prompts, answers and file contents.</span>
-<span class="ci-ui">User names in metric labels</span> (default off): <span class="ci-ui">Off: metrics of the HTTP API and MCP carry
+<span class="ci-ui" data-key="ObsPrivacyHint">Never exported: secrets, API keys, tokens, query texts, prompts, answers and file contents.</span>
+<span class="ci-ui" data-key="ObsIncludeUserNames">User names in metric labels</span> (default off): <span class="ci-ui" data-key="ObsIncludeUserNamesHint">Off: metrics of the HTTP API and MCP carry
 project ids only. On: also the user name (user.name), which can identify people.</span>
 
 What else protects the data:
@@ -174,7 +174,7 @@ What else protects the data:
 
 ## Metrics {#metrics}
 
-<span class="ci-ui">Choose what is sent. Each group can be switched as a whole or opened to choose its parts. Labels are
+<span class="ci-ui" data-key="ObsMetricsHint">Choose what is sent. Each group can be switched as a whole or opened to choose its parts. Labels are
 low-cardinality: project ids, models, channels; never query texts, prompts, file contents or secrets.</span>
 
 <Screenshot
@@ -188,35 +188,35 @@ low-cardinality: project ids, models, channels; never query texts, prompts, file
   ]}
 />
 
-1. <span class="ci-ui">Send metrics</span> (default on).
+1. <span class="ci-ui" data-key="ObsMetricsEnabled">Send metrics</span> (default on).
 2. A group with its description, switched as a whole.
-3. An opened group: its parts, each with its own switch (for example <span class="ci-ui">Per API key</span> under
-   <span class="ci-ui">HTTP API endpoints</span>).
+3. An opened group: its parts, each with its own switch (for example <span class="ci-ui" data-key="ObsSet_api_keys">Per API key</span> under
+   <span class="ci-ui" data-key="ObsGroup_api">HTTP API endpoints</span>).
 4. How many parts of the group are selected (<span class="ci-ui">1 of 2</span>).
 
-Every part is on by default except <span class="ci-ui">Per API key</span> (one series per key). Durations are in seconds; names follow
+Every part is on by default except <span class="ci-ui" data-key="ObsSet_api_keys">Per API key</span> (one series per key). Durations are in seconds; names follow
 the OpenTelemetry semantic conventions where one exists. The numbers come from the same data as the built-in pages, so they match:
 CPU, for example, is the value of Task Manager, Activity Monitor or `top`, as on the [System monitor](../user-guide/system-monitor).
 
 | Group (parts) | Instruments | Labels |
 |---|---|---|
-| <span class="ci-ui">HTTP requests</span> (incoming, outgoing) | `http.server.request.duration`, `http.server.active_requests`, `aspnetcore.diagnostics.exceptions` (unhandled), `contextindex.requests`, `contextindex.request.duration`; outgoing `http.client.request.duration` | `contextindex.channel` (ui, api, mcp, oauth, health), `http.route`, `http.response.status_code`; `server.address` |
-| <span class="ci-ui">HTTP API endpoints</span> (API routes, per API key) | `contextindex.api.request.duration`; `contextindex.api.key.requests` | `http.request.method`, `http.route`, `http.response.status_code`, `contextindex.project`, `user.name`\*; `contextindex.api_key.id` |
-| <span class="ci-ui">MCP tool calls</span> | `mcp.server.operation.duration` (count, duration, `error.type`), `contextindex.mcp.tool.tokens` | `gen_ai.tool.name`, `mcp.method.name`, `network.transport`, `contextindex.project`, `user.name`\* |
-| <span class="ci-ui">Sign-in and sessions</span> (sign-ins and sessions, OAuth tokens, rate limits) | `contextindex.auth.signins`, `contextindex.auth.events` (password changes and resets, recovery codes, unlocks, permission, API key and setup events), Identity and Blazor circuit metrics; `contextindex.auth.oauth.tokens`; `contextindex.ratelimit.rejections`, `aspnetcore.rate_limiting.*` | outcome, method, `contextindex.audit.action`; `contextindex.oauth.event`; channel |
-| <span class="ci-ui">Search</span> (queries, search quality) | `contextindex.search.queries`, `contextindex.search.duration`, `contextindex.search.results`; `contextindex.search.quality.score` | mode, channel, outcome (ok, empty, failed); `contextindex.search.quality.metric` (hit_at_1, hit_at_3, hit_at_10, mrr) |
-| <span class="ci-ui">AI chat</span> (answers and tokens, consent decisions, models) | `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `contextindex.chat.time_to_first_token`, `contextindex.chat.generated_tokens` and `contextindex.chat.generation.time` (tokens per second is the ratio of their rates), `contextindex.chat.answers`, `contextindex.chat.conversations`, `contextindex.chat.retrieval.passages`, `contextindex.chat.tool_calls`; `contextindex.chat.consent.decisions`; `contextindex.chat.model.events`, `contextindex.chat.model.load.duration`, `contextindex.model.download.completed` | `gen_ai.request.model`, `gen_ai.token.type`, status, channel; allowed, allowed-once, declined; model, event, kind, outcome |
-| <span class="ci-ui">Indexing</span> (runs, files and chunks, watching) | `contextindex.indexing.runs.started`, `contextindex.indexing.runs`, `contextindex.indexing.run.duration`, `contextindex.indexing.phase.duration`, `contextindex.indexing.runs.active`, `contextindex.indexing.runs.queued`; `contextindex.indexing.files.processed`, `contextindex.indexing.files`, `contextindex.indexing.chunks`, `contextindex.indexing.errors`; `contextindex.indexing.watch.events`, `.failures`, `.problems` | project, trigger, status, phase; outcome, stage |
-| <span class="ci-ui">Knowledge size</span> | `contextindex.knowledge.documents`, `.chunks`, `.entities`, `.relations` | project |
-| <span class="ci-ui">Embeddings</span> (throughput, vector cache) | `contextindex.embeddings.generated`, `contextindex.embeddings.batch.duration`, `contextindex.embeddings.failures`, `contextindex.embeddings.pending`; `contextindex.embeddings.cache.memory`, `contextindex.embeddings.cache.lookups` (SQLite stores) | model, purpose (query, passage); hit, miss |
-| <span class="ci-ui">Notifications</span> | `contextindex.notifications.deliveries`, `contextindex.notifications.delivery.duration` | channel, outcome |
-| <span class="ci-ui">Plugins</span> | `contextindex.plugins.loaded`, `contextindex.plugins.loads` | outcome, reload |
-| <span class="ci-ui">Operations</span> | `contextindex.backups.runs`, `contextindex.backups.duration`, `contextindex.migrations.last_applied`, `contextindex.migrations.last_duration`, `contextindex.usage_statistics.reports` | outcome |
-| <span class="ci-ui">Database</span> (connection pools, queries, size) | `db.client.connection.count` (used, idle), `db.client.connection.max` (PostgreSQL pools; SQLite has none); Npgsql and EF Core command duration; `contextindex.database.size` | pool, state |
-| <span class="ci-ui">System resources</span> | `system.cpu.utilization`, `process.cpu.utilization`, `system.memory.usage`, `system.memory.limit`, `process.memory.usage`, `system.filesystem.usage`/`.limit` (data directory volume), `hw.gpu.utilization`, `hw.gpu.memory.usage`/`.limit`, `hw.gpu.memory.shared.usage`, `hw.temperature` (where a GPU or sensor reports them), `contextindex.host.network.*`, `contextindex.host.disk.active` | `hw.id`, `hw.name`, `hw.vendor`, `hw.type` (gpu, npu), `hw.gpu.kind` (discrete, integrated, npu), state, mountpoint |
-| <span class="ci-ui">Process and runtime</span> | `process.uptime`, `contextindex.build.info` (version), `contextindex.health.status` (1, 0.5, 0), the .NET runtime meter (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
+| <span class="ci-ui" data-key="ObsGroup_http">HTTP requests</span> (incoming, outgoing) | `http.server.request.duration`, `http.server.active_requests`, `aspnetcore.diagnostics.exceptions` (unhandled), `contextindex.requests`, `contextindex.request.duration`; outgoing `http.client.request.duration` | `contextindex.channel` (ui, api, mcp, oauth, health), `http.route`, `http.response.status_code`; `server.address` |
+| <span class="ci-ui" data-key="ObsGroup_api">HTTP API endpoints</span> (API routes, per API key) | `contextindex.api.request.duration`; `contextindex.api.key.requests` | `http.request.method`, `http.route`, `http.response.status_code`, `contextindex.project`, `user.name`\*; `contextindex.api_key.id` |
+| <span class="ci-ui" data-key="ChannelMcpTools">MCP tool calls</span> | `mcp.server.operation.duration` (count, duration, `error.type`), `contextindex.mcp.tool.tokens` | `gen_ai.tool.name`, `mcp.method.name`, `network.transport`, `contextindex.project`, `user.name`\* |
+| <span class="ci-ui" data-key="ObsGroup_auth">Sign-in and sessions</span> (sign-ins and sessions, OAuth tokens, rate limits) | `contextindex.auth.signins`, `contextindex.auth.events` (password changes and resets, recovery codes, unlocks, permission, API key and setup events), Identity and Blazor circuit metrics; `contextindex.auth.oauth.tokens`; `contextindex.ratelimit.rejections`, `aspnetcore.rate_limiting.*` | outcome, method, `contextindex.audit.action`; `contextindex.oauth.event`; channel |
+| <span class="ci-ui" data-key="ObsGroup_search">Search</span> (queries, search quality) | `contextindex.search.queries`, `contextindex.search.duration`, `contextindex.search.results`; `contextindex.search.quality.score` | mode, channel, outcome (ok, empty, failed); `contextindex.search.quality.metric` (hit_at_1, hit_at_3, hit_at_10, mrr) |
+| <span class="ci-ui" data-key="MyUsageChat">AI chat</span> (answers and tokens, consent decisions, models) | `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `contextindex.chat.time_to_first_token`, `contextindex.chat.generated_tokens` and `contextindex.chat.generation.time` (tokens per second is the ratio of their rates), `contextindex.chat.answers`, `contextindex.chat.conversations`, `contextindex.chat.retrieval.passages`, `contextindex.chat.tool_calls`; `contextindex.chat.consent.decisions`; `contextindex.chat.model.events`, `contextindex.chat.model.load.duration`, `contextindex.model.download.completed` | `gen_ai.request.model`, `gen_ai.token.type`, status, channel; allowed, allowed-once, declined; model, event, kind, outcome |
+| <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexing</span> (runs, files and chunks, watching) | `contextindex.indexing.runs.started`, `contextindex.indexing.runs`, `contextindex.indexing.run.duration`, `contextindex.indexing.phase.duration`, `contextindex.indexing.runs.active`, `contextindex.indexing.runs.queued`; `contextindex.indexing.files.processed`, `contextindex.indexing.files`, `contextindex.indexing.chunks`, `contextindex.indexing.errors`; `contextindex.indexing.watch.events`, `.failures`, `.problems` | project, trigger, status, phase; outcome, stage |
+| <span class="ci-ui" data-key="ObsGroup_knowledge">Knowledge size</span> | `contextindex.knowledge.documents`, `.chunks`, `.entities`, `.relations` | project |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> (throughput, vector cache) | `contextindex.embeddings.generated`, `contextindex.embeddings.batch.duration`, `contextindex.embeddings.failures`, `contextindex.embeddings.pending`; `contextindex.embeddings.cache.memory`, `contextindex.embeddings.cache.lookups` (SQLite stores) | model, purpose (query, passage); hit, miss |
+| <span class="ci-ui" data-key="NavNotifications">Notifications</span> | `contextindex.notifications.deliveries`, `contextindex.notifications.delivery.duration` | channel, outcome |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | `contextindex.plugins.loaded`, `contextindex.plugins.loads` | outcome, reload |
+| <span class="ci-ui" data-key="ObsGroup_operations">Operations</span> | `contextindex.backups.runs`, `contextindex.backups.duration`, `contextindex.migrations.last_applied`, `contextindex.migrations.last_duration`, `contextindex.usage_statistics.reports` | outcome |
+| <span class="ci-ui" data-key="Database">Database</span> (connection pools, queries, size) | `db.client.connection.count` (used, idle), `db.client.connection.max` (PostgreSQL pools; SQLite has none); Npgsql and EF Core command duration; `contextindex.database.size` | pool, state |
+| <span class="ci-ui" data-key="ObsGroup_system">System resources</span> | `system.cpu.utilization`, `process.cpu.utilization`, `system.memory.usage`, `system.memory.limit`, `process.memory.usage`, `system.filesystem.usage`/`.limit` (data directory volume), `hw.gpu.utilization`, `hw.gpu.memory.usage`/`.limit`, `hw.gpu.memory.shared.usage`, `hw.temperature` (where a GPU or sensor reports them), `contextindex.host.network.*`, `contextindex.host.disk.active` | `hw.id`, `hw.name`, `hw.vendor`, `hw.type` (gpu, npu), `hw.gpu.kind` (discrete, integrated, npu), state, mountpoint |
+| <span class="ci-ui" data-key="ObsGroup_process">Process and runtime</span> | `process.uptime`, `contextindex.build.info` (version), `contextindex.health.status` (1, 0.5, 0), the .NET runtime meter (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
 
-\* only with <span class="ci-ui">User names in metric labels</span>. Gauges that need the database (queue, knowledge size, pending
+\* only with <span class="ci-ui" data-key="ObsIncludeUserNames">User names in metric labels</span>. Gauges that need the database (queue, knowledge size, pending
 embeddings, database size, health, search quality, plugins) are refreshed every 15 seconds, and only while metrics are exported. API
 and MCP metrics follow the request analytics: they are recorded while *Record request analytics and resource history* is on
 ([Monitoring settings](./monitoring#collection)).
@@ -235,6 +235,7 @@ nothing to maintain by hand.
 
 <Screenshot
   name="observability/exported"
+  pending
   alt="The What is exported panel: the state of each signal, what is never exported, and a metric group with its registered metrics"
   marks={[
     {n: 1, region: 'signals'},
@@ -289,12 +290,12 @@ Import the dashboard into any Grafana with **Dashboards → New → Import** and
 
 1. In the Grafana Cloud portal open your stack → **OpenTelemetry** → *Configure*: note the OTLP endpoint
    (`https://otlp-gateway-<region>.grafana.net/otlp`) and the instance id, and create an access token.
-2. In **Administration → Observability**: <span class="ci-ui">OTLP endpoint</span> = that URL, <span class="ci-ui">Protocol</span>
-   <span class="ci-ui">HTTP (protobuf)</span>, <span class="ci-ui">New headers</span> `Authorization=Basic <base64 of "instanceId:token">`,
-   the signals you want. <span class="ci-ui">Test connection</span>, then <span class="ci-ui">Save</span>.
+2. In **Administration → Observability**: <span class="ci-ui" data-key="ObsEndpoint">OTLP endpoint</span> = that URL, <span class="ci-ui" data-key="ObsProtocol">Protocol</span>
+   <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>, <span class="ci-ui" data-key="ObsNewHeaders">New headers</span> `Authorization=Basic <base64 of "instanceId:token">`,
+   the signals you want. <span class="ci-ui" data-key="ObsTestConnection">Test connection</span>, then <span class="ci-ui" data-key="PluginCredentialSave">Save</span>.
 3. Import `contextindex-dashboard.json` and choose the stack's Prometheus and Loki data sources.
 
-The free tier limits active series and log volume: keep <span class="ci-ui">Per API key</span> and <span class="ci-ui">User names in
+The free tier limits active series and log volume: keep <span class="ci-ui" data-key="ObsSet_api_keys">Per API key</span> and <span class="ci-ui" data-key="ObsIncludeUserNames">User names in
 metric labels</span> off and the interval at 10 s or more.
 
 ### Self-hosted with Docker {#self-hosted}
@@ -336,7 +337,7 @@ dashboard shows the traces, metrics and logs of the web host without a visit to 
 
 ## Local log store {#local-log-store}
 
-<span class="ci-ui">Structured logs (JSON Lines) on disk for investigating incidents, searchable under Logs. Files are rotated daily or
+<span class="ci-ui" data-key="ObsLogStoreHint">Structured logs (JSON Lines) on disk for investigating incidents, searchable under Logs. Files are rotated daily or
 at a size and compressed. Nothing is deleted automatically unless you set a retention or "delete oldest" below.</span>
 
 <Screenshot
@@ -354,38 +355,38 @@ at a size and compressed. Nothing is deleted automatically unless you set a rete
   ]}
 />
 
-1. <span class="ci-ui">Store logs</span> (default on). <span class="ci-ui">The console, Windows Event Log and journald receive the log
+1. <span class="ci-ui" data-key="ObsLogStoreEnabled">Store logs</span> (default on). <span class="ci-ui" data-key="ObsLogStoreEnabledHint">The console, Windows Event Log and journald receive the log
    as before either way.</span>
-2. <span class="ci-ui">Log folder</span>: <span class="ci-ui">Empty: the logs folder of the data directory. A local folder, a mapped
+2. <span class="ci-ui" data-key="ObsLogFolder">Log folder</span>: <span class="ci-ui">Empty: the logs folder of the data directory. A local folder, a mapped
    drive or a UNC share (`\\server\logs\contextindex`). If it is not writable, the default folder is used and a warning is
    shown.</span> The path must be absolute: <span class="ci-msg">Enter an absolute path (for example `D:\logs`,
    `/var/log/contextindex` or `\\server\logs`).</span>
-3. <span class="ci-ui">Minimum level</span> (default Information): <span class="ci-ui">Entries below this level are not stored.
+3. <span class="ci-ui" data-key="MinimumLevel">Minimum level</span> (default Information): <span class="ci-ui" data-key="ObsStoreLevelHint">Entries below this level are not stored.
    Security entries are always stored.</span>
-4. <span class="ci-ui">Rotate at</span> (1–1024 MB, default 32): <span class="ci-ui">A file is closed and compressed at this size and
+4. <span class="ci-ui" data-key="ObsMaxFileSize">Rotate at</span> (1–1024 MB, default 32): <span class="ci-ui" data-key="ObsMaxFileSizeHint">A file is closed and compressed at this size and
    at midnight (UTC).</span>
-5. <span class="ci-ui">Warn below</span> (default 2048 MB): <span class="ci-ui">Free space of the log folder's volume below which a
+5. <span class="ci-ui" data-key="ObsDiskWarning">Warn below</span> (default 2048 MB): <span class="ci-ui" data-key="ObsDiskWarningHint">Free space of the log folder's volume below which a
    warning is raised (0 = off).</span>
-6. <span class="ci-ui">Check folder</span>: tests the folder in the field, before saving: <span class="ci-ui">Writable, … free</span>
+6. <span class="ci-ui" data-key="ObsCheckFolder">Check folder</span>: tests the folder in the field, before saving: <span class="ci-ui">Writable, … free</span>
    or <span class="ci-ui">Not writable: …</span> with the reason.
-7. <span class="ci-ui">Application log</span>: its limits (below).
-8. <span class="ci-ui">Security log</span>: its own limits, the same fields.
+7. <span class="ci-ui" data-key="ObsAppRetention">Application log</span>: its limits (below).
+8. <span class="ci-ui" data-key="ObsSecurityLog">Security log</span>: its own limits, the same fields.
 
 Each log has three limits:
 
 | Field | Default | Meaning |
 |---|---|---|
-| <span class="ci-ui">Keep for</span> | 0 | <span class="ci-ui">0 = keep forever (default). Older files are deleted.</span> (0–36,500 days) |
-| <span class="ci-ui">Size cap</span> | 0 | <span class="ci-ui">0 = no cap (default).</span> Otherwise 16 MB to 1 TB, and at least one file. |
-| <span class="ci-ui">When the cap is reached</span> | <span class="ci-ui">Stop and warn</span> | <span class="ci-ui">Default: stop storing new entries and warn; nothing is deleted.</span> <span class="ci-ui">Delete the oldest files</span> deletes the oldest files instead. |
+| <span class="ci-ui" data-key="ObsRetentionDays">Keep for</span> | 0 | <span class="ci-ui" data-key="ObsRetentionDaysHint">0 = keep forever (default). Older files are deleted.</span> (0–36,500 days) |
+| <span class="ci-ui" data-key="ObsSizeCap">Size cap</span> | 0 | <span class="ci-ui" data-key="ObsSizeCapHint">0 = no cap (default).</span> Otherwise 16 MB to 1 TB, and at least one file. |
+| <span class="ci-ui" data-key="ObsSizeCapAction">When the cap is reached</span> | <span class="ci-ui" data-key="ObsCapStop">Stop and warn</span> | <span class="ci-ui" data-key="ObsSizeCapActionHint">Default: stop storing new entries and warn; nothing is deleted.</span> <span class="ci-ui" data-key="ObsCapDeleteOldest">Delete the oldest files</span> deletes the oldest files instead. |
 
 :::danger[Automatic deletion needs a second confirmation]
 
 By default ContextIndex **never deletes a log file by itself**: logs are kept forever and only rotated and compressed. A retention in
-days or *Delete the oldest files* changes that: the section shows <span class="ci-msg">Log files will be deleted automatically. Deleted
-logs cannot be restored and may be missing in an investigation.</span>, and saving asks <span class="ci-ui">Delete logs
-automatically?</span> (<span class="ci-msg">With a retention or "delete oldest", log files are deleted without asking. Deleted logs
-cannot be restored. The change is recorded in the audit log with your name.</span>). Only <span class="ci-ui">Delete
+days or *Delete the oldest files* changes that: the section shows <span class="ci-msg" data-key="ObsAutoDeleteWarning">Log files will be deleted automatically. Deleted
+logs cannot be restored and may be missing in an investigation.</span>, and saving asks <span class="ci-ui" data-key="ObsAutoDeleteConfirmTitle">Delete logs
+automatically?</span> (<span class="ci-msg" data-key="ObsAutoDeleteConfirm">With a retention or "delete oldest", log files are deleted without asking. Deleted logs
+cannot be restored. The change is recorded in the audit log with your name.</span>). Only <span class="ci-ui" data-key="ObsConfirmAutoDelete">Delete
 automatically</span> saves it; the change is audited as `logs.auto-delete-enabled`.
 
 :::

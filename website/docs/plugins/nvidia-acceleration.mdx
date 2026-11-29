@@ -1,0 +1,137 @@
+---
+title: NVIDIA acceleration
+description: Run local embedding models on NVIDIA GPUs with CUDA or TensorRT for RTX, and chat models with llama.cpp's CUDA build, with the free NVIDIA acceleration plugin. What it supports per operating system, how the NVIDIA runtimes are installed (with the vendor licences), Docker, offline installations, choosing the provider per GPU, and what was measured.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+ContextIndex runs local embedding models on any GPU with its built-in **DirectML** (Windows). On NVIDIA GPUs the free plugin
+**NVIDIA acceleration** (`contextindex.nvidia-acceleration`) adds NVIDIA's own execution providers, which are much faster for embedding
+models, and llama.cpp's **CUDA** build for chat models.
+
+:::note[Free-plugin terms]
+Before the download ContextIndex shows the [free-plugin terms](../administration/plugins#free-plugin-terms) and stores your
+confirmation with the install record.
+:::
+
+## At a glance {#at-a-glance}
+
+| | |
+|---|---|
+| **Price** | Free ([free-plugin terms](../administration/plugins#free-plugin-terms)). |
+| **Compatibility** | An NVIDIA GPU with a current driver; Windows (x64) or Linux (x64); TensorRT for RTX needs an RTX GPU and Windows 11 24H2. Not on macOS or Arm64: [What it supports](#support). |
+| **Package manifest** | ContextIndex ≥ 0.9.0 · API 1.6. Windows / Linux · x64 · NVIDIA GPU Install the release built for your [host version](../administration/plugins.mdx#version-lockstep). |
+| **Install** | From the [plugin catalog](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Install</span>, confirm the free-plugin terms, approve the plugin. Details: [Installing](#install). |
+| **Settings** | See [Choosing the provider per GPU](#per-gpu), [Without internet](#offline). |
+| **Licence** | CISAL 1.0 · [Usage terms](../administration/plugins.mdx#free-plugin-terms) |
+| **Measured** | See [Measurements](#measurements). [Performance report](https://performance.contextindex.ch/en/). |
+| **Limitations** | [What it supports](#support) |
+| **Usage statistics** | `plugin.nvidia-acceleration.*`, only when usage statistics are on ([Plugin meters](../administration/usage-statistics#plugin-meters)). |
+
+## What it supports {#support}
+
+| | Windows 10/11 (x64) | Windows 11 24H2 or later (x64) | Linux (x64) | macOS |
+|---|---|---|---|---|
+| **CUDA** for embedding models | yes (CUDA 12 driver or newer) | yes | yes (CUDA 13 driver: 580 or newer); not in WSL 2 | no |
+| **TensorRT for RTX** for embedding models | no | yes, RTX GPUs (Windows ML catalog) | no | no |
+| **llama.cpp CUDA** for chat models | yes | yes | yes; not in WSL 2 | no |
+
+:::note[WSL 2]
+CUDA cannot be used in WSL 2 (Windows Subsystem for Linux): ONNX Runtime's device discovery reads `/sys/class/drm`, which WSL 2 does not
+have (only `/dev/dxg`), so the CUDA execution provider would find no GPU there. *GPU acceleration* marks the offer and the CUDA runtime
+component **Unavailable** with this reason and does **not** download the runtime (about 0.7 GB) for nothing. For embeddings on the GPU,
+run ContextIndex on Windows (DirectML is built in, or this plugin's CUDA) or on native Linux with the NVIDIA driver. The System monitor
+still lists the NVIDIA GPU in WSL 2 — through `nvidia-smi`, the NVIDIA kernel driver's `/proc/driver/nvidia`, or the Windows driver's
+library under `/usr/lib/wsl/lib` — and marks the environment **WSL 2** next to it. The llama.cpp CUDA build for chat models is not offered in WSL 2 either (it has not been verified there): chat models run on the processor.
+:::
+
+On Linux, *GPU acceleration* shows CUDA as **Unavailable**, with the advice to update ContextIndex, when this ContextIndex build carries the CPU-only ONNX Runtime (the CUDA provider cannot run with it); nothing is downloaded then.
+
+- **CUDA** is ONNX Runtime's CUDA execution provider of exactly the ONNX Runtime version ContextIndex uses (1.24.4 on Windows, 1.32.0 on
+  Linux). It runs in ContextIndex's own process and ONNX Runtime: there is never a second ONNX Runtime.
+  On Linux, ContextIndex ships the CUDA-capable core of that same release (`libonnxruntime.so` and `libonnxruntime_providers_shared.so` of `Microsoft.ML.OnnxRuntime.Gpu.Linux`, without any CUDA library) so that the provider can be paired with it; without the plugin, or without an NVIDIA GPU, the same files run on the CPU.
+- **TensorRT for RTX** is NVIDIA's provider certified by Microsoft and offered by the **Windows ML catalog** for GeForce RTX GPUs. It
+  compiles an engine for each session: the first load of a model takes longer (see the measurements); compiled kernels are cached in the data
+  directory.
+- **TensorRT** (the data-centre provider) is not offered: ONNX Runtime publishes it only as a library that must sit next to its own main
+  library, which a plugin cannot do without a second ONNX Runtime. Running it would need a separate worker process with ONNX Runtime's GPU
+  build; ask for it if you need it.
+- Arm64 and macOS: NVIDIA publishes no CUDA build of ONNX Runtime for them; on a Mac, CoreML is built into ContextIndex.
+
+## Installing {#install}
+
+1. *Administration → Plugins → Plugin catalog*: the catalog shows for every plugin whether it fits this computer (operating system,
+   processor architecture, an NVIDIA GPU) and why not. Click **Install** on *NVIDIA acceleration*, confirm the free-plugin terms, then
+   **approve** the plugin.
+2. *Extension points → Hardware acceleration*: switch on *NVIDIA acceleration*. Several acceleration packs can be on together (NVIDIA, AMD,
+   Intel); each serves the GPUs of its vendor.
+3. *GPU acceleration* (same page) lists what the plugin needs on this computer:
+   - **CUDA runtime** (Windows: about 2.8 GB; Linux: about 0.7 GB; not offered in WSL 2, see [above](#support)): ONNX Runtime's CUDA provider and NVIDIA's redistributable CUDA
+     runtime, cuBLAS (and on Windows cuFFT and cuDNN). **Install** shows the NVIDIA licences (CUDA Toolkit EULA, cuDNN licence) and the
+     ONNX Runtime licence; after you accept them, everything is downloaded from NVIDIA and NuGet into the data directory
+     (`acceleration/contextindex.nvidia-acceleration/runtimes`), every file is checked against the SHA-256 the plugin carries, and nothing is
+     installed system-wide. The download runs in the background with a progress bar; the licence acceptance and the outcome are recorded in
+     the audit log.
+   - **NVIDIA TensorRT for RTX (Windows ML)**: installed through the Windows ML catalog (a package certified by Microsoft, downloaded through
+     the Microsoft Store).
+   - **llama.cpp CUDA build** for chat models (about 240 MB; on Linux with the CUDA 12 runtime it needs). Chat models use it after the next
+     restart. On Linux it also installs the processor's llama.cpp CPU backend library (`libggml-cpu.so`, about 42 MB), which the CUDA package does not contain, so chat models can start on the GPU.
+
+The NVIDIA display driver itself is never installed by ContextIndex. The plugin checks which CUDA version the driver supports and says when
+it is too old.
+
+## Choosing the provider per GPU {#per-gpu}
+
+*GPU acceleration* lists every GPU with its **execution provider**: **Automatic** (the first pack that can use it: on an NVIDIA GPU CUDA when
+its runtime is installed, else TensorRT for RTX), **Built-in** (DirectML) or one pack's provider. The change is audited and loaded models are
+planned again. A provider that is not ready, or that cannot run a model on the GPU, falls back to the built-in provider with the reason shown
+next to the GPU; the extension-point fallback is audited once per hour.
+
+Vectors from CUDA match the processor's (cosine 1.0000 with multilingual-e5-small); TensorRT for RTX chooses its own kernels and precisions
+(cosine 0.996–1.000 measured): the vector-space guard notices the difference like for any other device change.
+
+## Docker {#docker}
+
+The ContextIndex image runs the CUDA provider when the container sees the GPU: install the **NVIDIA Container Toolkit** on the host and start
+the container with the GPUs (`--gpus all`, or `deploy.resources.reservations.devices` with the `gpu` capability in Docker Compose). The
+toolkit mounts the driver library into the container; the plugin downloads the CUDA runtime into the data directory, so keep the data directory
+on a volume. Without the toolkit the plugin reports that `libcuda.so.1` was not found.
+
+## Without internet {#offline}
+
+Set `ContextIndex:Acceleration:AllowDownloads` to `false` to forbid vendor downloads. To install the CUDA runtime offline, copy the archives
+the plugin names (file name and SHA-256 are shown in the error) into `acceleration/contextindex.nvidia-acceleration/runtimes/downloads` in the
+data directory and click **Install**: they are checked and used instead of a download, and they stay there. Alternatively name an existing
+CUDA provider library of the same ONNX Runtime version in `ContextIndex:Acceleration:ProviderLibraries:CUDAExecutionProvider` (with its CUDA
+runtime findable by the system).
+
+## Measurements {#measurements}
+
+RTX 5080 Laptop GPU (driver 591.84, CUDA 13.1), Windows 11, ContextIndex's own embedding path, the same corpus (600-character passages of
+source files), the same session count; mean of three repeats after a full warm-up pass, passages per second, and the median time of a
+single search query (other programs used about a third of the processor during the runs):
+
+| Model | Sessions | DirectML (built-in) | CUDA | TensorRT for RTX |
+|---|---|---|---|---|
+| multilingual-e5-small fp16 | 1 | 323 (query 57 ms) | 1,025 (query 4.7 ms) | 1,137 (query 0.5 ms) |
+| multilingual-e5-small fp16 | 2 | 599 (query 54 ms) | 1,012 (query 3.9 ms) | 786 (query 1.0 ms) |
+| EmbeddingGemma 300M fp32 | 1 | 59 (query 246 ms) | 150 (query 22 ms) | not usable: falls back to DirectML |
+| EmbeddingGemma 300M fp32 | 2 | 77 (query 260 ms) | 174 (query 12 ms) | not usable: falls back to DirectML |
+
+- CUDA is 1.7-3 times faster than DirectML for indexing and makes a search query 10-20 times faster; its vectors are those of the processor.
+- TensorRT for RTX is fastest for multilingual-e5-small queries, but builds an engine for every session when a model loads (24-50 s measured;
+  its kernel cache in the data directory does not shorten it much: 40 s) and cannot create a session for EmbeddingGemma fp32 (it fails, ContextIndex uses DirectML).
+- The first use of a model with CUDA compiles kernels for the GPU (54 s for the first session ever; the driver caches them, later about 5 s).
+## API and CLI {#api}
+
+- `GET /api/v1/admin/extension-points/execution-providers/detection` (`contextindex extensions acceleration`): GPUs, packs, offers,
+  components, the choice per GPU and running installs.
+- `PUT /api/v1/admin/extension-points/execution-providers/devices` (`contextindex extensions acceleration-device <device-id> <choice>`).
+- `POST /api/v1/admin/extension-points/execution-providers/install` (`contextindex extensions acceleration-install <key> <component> --accept-licenses`).
+- Plugin catalog: `GET /api/v1/admin/plugins/catalog/plugins`, `POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install`
+  (`contextindex plugins catalog-plugins`, `contextindex plugins catalog-install <plugin-id> --accept-free-terms`).
+
+Audit actions: `execution-provider.device-selection-changed`, `execution-provider.license-accepted`,
+`execution-provider.component-installed`, `plugin.catalog.installed`, `plugin.free-terms.accepted`.

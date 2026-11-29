@@ -10,17 +10,17 @@ Seite erklärt, wie du herausfindest, warum ein Lauf nicht das erwartete Ergebni
 
 | Ort | Was dort angezeigt wird |
 |---|---|
-| **Überwachung → Indizierungsjobs** | <span class="ci-ui">Aktuelle Indizierung</span> (Live-Fortschritt: Dateien, Embeddings, Fehler), <span class="ci-ui">Projektstatus</span>, <span class="ci-ui">Warteschlange und Laufhistorie</span> (<span class="ci-ui">Klicke auf einen Lauf, um seine Diagnosen anzuzeigen.</span>) und <span class="ci-ui">Indizierungsdiagnosen</span>. |
-| Die Projektseite | <span class="ci-ui">Letzte Läufe</span>, <span class="ci-ui">Jetzt indizieren</span>, <span class="ci-ui">Neuaufbau</span>, Warnungen zu den Ordnern. |
-| Die Übersicht | Hinweise wie <span class="ci-ui">Letzter Indizierungslauf fehlgeschlagen · …</span>, <span class="ci-ui">… Dateien fehlgeschlagen · …</span>, <span class="ci-ui">… wurde noch nicht indiziert</span>, <span class="ci-ui">… Chunks warten auf Embeddings</span>, mit <span class="ci-ui">Job öffnen und erneut versuchen</span>. |
+| **Überwachung → Indizierungsjobs** | <span class="ci-ui" data-key="IndexingNow">Aktuelle Indizierung</span> (Live-Fortschritt: Dateien, Embeddings, Fehler), <span class="ci-ui" data-key="ProjectStatus">Projektstatus</span>, <span class="ci-ui" data-key="RunHistory">Warteschlange und Laufhistorie</span> (<span class="ci-ui" data-key="RunHistoryHint">Klicke auf einen Lauf, um seine Diagnosen anzuzeigen.</span>) und <span class="ci-ui" data-key="DiagnosticsTitle">Indizierungsdiagnosen</span>. |
+| Die Projektseite | <span class="ci-ui" data-key="RecentRuns">Letzte Läufe</span>, <span class="ci-ui" data-key="IndexNow">Jetzt indizieren</span>, <span class="ci-ui" data-key="FullRebuild">Neuaufbau</span>, Warnungen zu den Ordnern. |
+| Die Übersicht | Hinweise wie <span class="ci-ui">Letzter Indizierungslauf fehlgeschlagen · …</span>, <span class="ci-ui">… Dateien fehlgeschlagen · …</span>, <span class="ci-ui">… wurde noch nicht indiziert</span>, <span class="ci-ui">… Chunks warten auf Embeddings</span>, mit <span class="ci-ui" data-key="OpenJobAndRetry">Job öffnen und erneut versuchen</span>. |
 | Benachrichtigungen | <span class="ci-ui">Indizierung von … fehlgeschlagen</span>, <span class="ci-ui">… fehlgeschlagen</span>, <span class="ci-ui">Index von … ist veraltet</span>, <span class="ci-ui">Embedding-Modell „…“ nicht verfügbar</span>. |
 | Das Serverprotokoll | Probleme mit der Dateiüberwachung, Verfügbarkeit von Git und alles Weitere, das keinem einzelnen Lauf zugeordnet ist. |
 
 :::tip[Info-Diagnosen sind standardmässig ausgeblendet]
 
-Die Diagnoseliste beginnt mit <span class="ci-ui">Mindestschweregrad</span> = Warnung. Übersprungene Dateien (binär, generiert) sind *Info*-Diagnosen:
+Die Diagnoseliste beginnt mit <span class="ci-ui" data-key="MinimumSeverity">Mindestschweregrad</span> = Warnung. Übersprungene Dateien (binär, generiert) sind *Info*-Diagnosen:
 Wähle einen Lauf in der Historie aus (die Liste wechselt dann zu Info), oder setze den Mindestschweregrad auf
-<span class="ci-ui">Info</span>.
+<span class="ci-ui" data-key="SeverityInfo">Info</span>.
 
 :::
 
@@ -28,13 +28,13 @@ Wähle einen Lauf in der Historie aus (die Liste wechselt dann zu Info), oder se
 
 | Status | Bedeutung | Was du tun kannst |
 |---|---|---|
-| <span class="ci-ui">Eingereiht</span> | Wartet: Ein anderer Lauf desselben Projekts läuft, zu viele Läufe laufen gleichzeitig, oder ein anderer Prozess indiziert das Projekt. | Warte. Siehe [Bleibt eingereiht](#stays-queued). |
-| <span class="ci-ui">Läuft</span> | In Bearbeitung; die Phase zeigt, wo: <span class="ci-ui">Durchsuchen</span>, <span class="ci-ui">Dateien indizieren</span>, <span class="ci-ui">Code analysieren</span>, <span class="ci-ui">Verknüpfen</span>, <span class="ci-ui">Einbetten</span>. | – |
-| <span class="ci-ui">Erfolgreich</span> | Alles gelesen; Warnungen sind möglich. | – |
-| <span class="ci-ui">Mit Fehlern abgeschlossen</span> | Das Projekt ist durchsuchbar, aber bei mindestens einer Datei oder einem Ordner ist ein Fehler aufgetreten. Auch ein Ordner, den die Quellrichtlinie ablehnt oder der auf dem Datenträger fehlt, führt zu diesem Status, oft mit *0 failed* Dateien. | Öffne die Diagnosen des Laufs; Dateien mit Fehlern werden beim nächsten Lauf erneut versucht. |
-| <span class="ci-ui">Fehlgeschlagen</span> | Der Lauf wurde mit einem Fehler beendet (angezeigt als Fehler des Laufs und als Diagnose der Stufe *run*). | Lies den Fehler; behebe ihn; <span class="ci-ui">Jetzt indizieren</span>. |
-| <span class="ci-ui">Abgebrochen</span> | Von einem Benutzer abgebrochen (*Cancelled.* oder *Cancelled before start.* bei einem eingereihten Lauf) oder weil das Projekt gelöscht wurde. | – |
-| <span class="ci-ui">Unterbrochen</span> | ContextIndex wurde während des Laufs beendet (*Interrupted by an application restart.*). | Nichts: Der nächste Lauf setzt die Indizierung inkrementell fort; mit <span class="ci-ui">Beim Start indizieren</span> startet er von selbst. |
+| <span class="ci-ui" data-key="JobQueued">Eingereiht</span> | Wartet: Ein anderer Lauf desselben Projekts läuft, zu viele Läufe laufen gleichzeitig, oder ein anderer Prozess indiziert das Projekt. | Warte. Siehe [Bleibt eingereiht](#stays-queued). |
+| <span class="ci-ui" data-key="DeletionRunning">Läuft</span> | In Bearbeitung; die Phase zeigt, wo: <span class="ci-ui" data-key="Phase_scanning">Durchsuchen</span>, <span class="ci-ui" data-key="Phase_indexing">Dateien indizieren</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Code analysieren</span>, <span class="ci-ui" data-key="PhaseLinkMs">Verknüpfen</span>, <span class="ci-ui" data-key="PhaseEmbedMs">Einbetten</span>. | – |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">Erfolgreich</span> | Alles gelesen; Warnungen sind möglich. | – |
+| <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Mit Fehlern abgeschlossen</span> | Das Projekt ist durchsuchbar, aber bei mindestens einer Datei oder einem Ordner ist ein Fehler aufgetreten. Auch ein Ordner, den die Quellrichtlinie ablehnt oder der auf dem Datenträger fehlt, führt zu diesem Status, oft mit *0 failed* Dateien. | Öffne die Diagnosen des Laufs; Dateien mit Fehlern werden beim nächsten Lauf erneut versucht. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span> | Der Lauf wurde mit einem Fehler beendet (angezeigt als Fehler des Laufs und als Diagnose der Stufe *run*). | Lies den Fehler; behebe ihn; <span class="ci-ui" data-key="IndexNow">Jetzt indizieren</span>. |
+| <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Abgebrochen</span> | Von einem Benutzer abgebrochen (*Cancelled.* oder *Cancelled before start.* bei einem eingereihten Lauf) oder weil das Projekt gelöscht wurde. | – |
+| <span class="ci-ui" data-key="ChatStatusInterrupted">Unterbrochen</span> | ContextIndex wurde während des Laufs beendet (*Interrupted by an application restart.*). | Nichts: Der nächste Lauf setzt die Indizierung inkrementell fort; mit <span class="ci-ui" data-key="IndexOnStartup">Beim Start indizieren</span> startet er von selbst. |
 
 Die Zusammenfassung eines Laufs lautet zum Beispiel `12 added, 3 changed, 0 renamed, 1 deleted, 5,402 unchanged, 0 failed; 17 unresolved
 relations; 340 chunks embedded` (mit `, … pending`, wenn noch Embeddings fehlen).
@@ -64,7 +64,7 @@ der Lauf meldet einen Fehler:
 Die Quell-Stammordner werden beim Start gelesen: Starte nach Änderungen neu. **Administration → Diagnose → Richtlinie für Quellordner** listet alle
 registrierten Ordner auf, die gegen die Richtlinie verstossen (<span class="ci-ui">… registrierte Ordner verletzen die Quellrichtlinie und werden nicht
 indiziert</span>), zusammen mit dem Konfigurationseintrag, der sie erlauben würde. Bei Orten, die keine Konfiguration erlauben kann, steht
-<span class="ci-ui">Die Konfiguration kann diesen Ort nicht erlauben: Ändere den Ordnerpfad oder entferne den Ordner.</span>
+<span class="ci-ui" data-key="SourcePolicyNotFixable">Die Konfiguration kann diesen Ort nicht erlauben: Ändere den Ordnerpfad oder entferne den Ordner.</span>
 
 ### Der Ordner fehlt oder ist nicht lesbar {#the-folder-is-missing-or-unreadable}
 
@@ -74,11 +74,11 @@ indiziert</span>), zusammen mit dem Konfigurationseintrag, der sie erlauben wür
 | `Scanning '<name>' failed after <n> attempt(s): <message>` | Das Auflisten des Ordners ist nach den Wiederholungsversuchen fehlgeschlagen (standardmässig 3). | Lies die enthaltene Meldung (unten). |
 | `Cannot read directory '<path>': Access to the path '…' is denied.` (Warnung) | Keine Leseberechtigung für einen Unterordner. | Gib dem Konto, unter dem ContextIndex läuft, Lesezugriff. Solange ein Scan unvollständig ist, werden fehlende Dateien **nicht** aus dem Index entfernt: `The scan was incomplete; <n> missing file(s) were kept in the index for safety.` |
 | `Could not read file: …` (Fehler, mit der Anzahl der Versuche) | Eine Datei konnte nicht gelesen werden, zum Beispiel weil ein anderes Programm sie gesperrt hat oder die Berechtigung fehlt. Die vorherige Version der Datei bleibt durchsuchbar. | Korrigiere die Berechtigung; der nächste Lauf versucht es erneut. |
-| `The project has no enabled source folders.` | Alle Ordner sind deaktiviert, oder es gibt keine. | Füge einen Ordner hinzu oder aktiviere einen (<span class="ci-ui">Füge mindestens einen Quellordner hinzu, um dieses Projekt zu indizieren.</span>). |
+| `The project has no enabled source folders.` | Alle Ordner sind deaktiviert, oder es gibt keine. | Füge einen Ordner hinzu oder aktiviere einen (<span class="ci-ui" data-key="NoFoldersHint">Füge mindestens einen Quellordner hinzu, um dieses Projekt zu indizieren.</span>). |
 
-Beim Speichern eines Ordners wird der Pfad geprüft: <span class="ci-msg">Der Ordner existiert nicht oder ist für den Server nicht zugänglich.</span>
+Beim Speichern eines Ordners wird der Pfad geprüft: <span class="ci-msg" data-key="SourcePathDoesNotExist">Der Ordner existiert nicht oder ist für den Server nicht zugänglich.</span>
 Denk daran, dass der Pfad **auf dem Server** liegt (in Docker: der Pfad im Container, `/sources/...`). ContextIndex durchsucht den Ordner nicht
-vor dem Speichern: <span class="ci-ui">ContextIndex durchsucht die Ordner nicht vor dem Speichern: Dateianzahlen, übersprungene Dateien und Fehler meldet
+vor dem Speichern: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex durchsucht die Ordner nicht vor dem Speichern: Dateianzahlen, übersprungene Dateien und Fehler meldet
 der erste Indizierungslauf.</span>
 
 ### Git {#git}
@@ -88,11 +88,11 @@ der erste Indizierungslauf.</span>
 | `Git is not installed or not on PATH.` oder im Protokoll `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git fehlt. Ordner mit einem Arbeitsverzeichnis werden als gewöhnliche Ordner gelesen; Ordner mit einer Git-Referenz oder einem Remote-Spiegel können nicht gelesen werden. | Installiere Git und füge es dem `PATH` des Kontos hinzu, unter dem ContextIndex läuft (auch bei Diensten und Launch Agents). |
 | Keine Angaben zu Branch, Commit oder nicht committeten Änderungen für ein Repository | Git lehnt das Repository ab, weil es einem anderen Benutzer gehört (*dubious ownership*); der Ordner wird als gewöhnliche Dateien gelesen. | Führe ContextIndex als Eigentümer aus, oder setze für vertrauenswürdige Repositorys `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
 | `Git ref '<ref>' was not found: …` | Der Branch, Tag oder Commit existiert nicht (oder Git hat das Repository abgelehnt, siehe oben). | Korrigiere die Referenz; rufe sie mit Git im Repository ab. |
-| `'<path>' is no longer a Git working tree.` | Der Ordner `.git` wurde entfernt oder verschoben. | Repariere das Repository, oder setze den Git-Modus auf <span class="ci-ui">Nur Dateisystem</span>. |
+| `'<path>' is no longer a Git working tree.` | Der Ordner `.git` wurde entfernt oder verschoben. | Repariere das Repository, oder setze den Git-Modus auf <span class="ci-ui" data-key="GitModeNone">Nur Dateisystem</span>. |
 | `Cloning the remote mirror failed: …` | Falsche URL, kein Netzwerk oder fehlgeschlagene Authentifizierung. ContextIndex fragt nie nach Zugangsdaten (keine Eingabeaufforderungen, kein SSH-Agent). | Verwende eine URL ohne eingebettete Zugangsdaten, konfiguriere einen SSH-Schlüssel mit `ContextIndex:Git:SshCommand` (zum Beispiel `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`), und erlaube den Host. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (Warnung) | Das Remote-Repository war diesmal nicht erreichbar. | Der zuletzt abgerufene Stand wird indiziert; behebe das Netzwerkproblem oder korrigiere die Zugangsdaten. |
 | `git … exceeded <n> s.` | Git hat länger als 5 Minuten (Auflisten) oder 30 Minuten (Klonen oder Abrufen) benötigt. | Prüfe das Repository und das Netzwerk; bei sehr grossen Repositorys kann ein erster manueller Klonvorgang nötig sein. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Zwei Ordner sind unterschiedliche Worktrees oder Branches desselben Repositorys, und die Einstellung <span class="ci-ui">Worktrees/Branches eines Repositorys in einem Projekt mischen</span> blockiert dies (Standard im Central-Modus). | Lege jeden Worktree in einem eigenen Projekt ab, indiziere den anderen Branch als Momentaufnahme (Git-Modus <span class="ci-ui">Branch / Tag / Commit</span>), oder deaktiviere einen Ordner. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Zwei Ordner sind unterschiedliche Worktrees oder Branches desselben Repositorys, und die Einstellung <span class="ci-ui" data-key="WorktreeMixingPolicy">Worktrees/Branches eines Repositorys in einem Projekt mischen</span> blockiert dies (Standard im Central-Modus). | Lege jeden Worktree in einem eigenen Projekt ab, indiziere den anderen Branch als Momentaufnahme (Git-Modus <span class="ci-ui" data-key="GitModeRef">Branch / Tag / Commit</span>), oder deaktiviere einen Ordner. |
 
 ## Dateien, die im Index fehlen {#files-that-are-missing-from-the-index}
 
@@ -100,14 +100,14 @@ Die meisten Ausschlüsse sind beabsichtigt und erfolgen ohne Meldung. Prüfe sie
 
 | Grund | Details | Was du ändern kannst |
 |---|---|---|
-| Die Dateiendung ist nicht eingeschlossen | Dokumentationsordner: `.md .markdown .txt .html .htm .mmd .mermaid .svg` und `.sql`. Codeordner: die Code- und Konfigurationsendungen der unterstützten Sprachen sowie `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` und `.adoc` sind standardmässig nicht eingeschlossen. Die ordnereigene Liste <span class="ci-ui">Einzuschliessende Endungen</span> ersetzt die Standardwerte vollständig. | Administration → Einstellungen: <span class="ci-ui">Dateiendungen für Dokumentation</span>, <span class="ci-ui">Dateiendungen für Code</span>; oder die Liste des Ordners; oder die Ordnerart <span class="ci-ui">Gemischt</span>. |
-| Ein Ausschlussmuster trifft zu | Die <span class="ci-ui">Globale Ausschlussmuster</span> schliessen `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` und weitere aus, ausserdem generierte Dateien und Lock-Dateien (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Entferne das Muster unter Einstellungen, oder prüfe die <span class="ci-ui">Ausschlussmuster</span> des Ordners. |
-| `.gitignore` | Mit <span class="ci-ui">.gitignore beachten</span> (standardmässig aktiviert) werden von Git ignorierte Dateien nicht indiziert. Von Git verfolgte Dateien werden auch dann indiziert, wenn sie auf `.gitignore` zutreffen. | Schalte die Einstellung für den Ordner aus, wenn du ignorierte Dateien benötigst. |
-| Zu gross | Dateien, die grösser als die geltende <span class="ci-ui">Maximale Dateigrösse (KB)</span> sind (die des Ordners, sonst die des Projekts, sonst der Serverstandard von 256 MB; höchstens 4 GB), werden übersprungen und gemeldet: eine Warndiagnose *Skipped: … is larger than the maximum file size of …* und ein Eintrag unter <span class="ci-ui">Übersprungene und begrenzte Dateien</span> auf der Seite des Laufs und auf dem Qualitäts-Tab des Projekts. Eine Datei, die über das Limit hinauswächst, wird beim nächsten Lauf aus dem Index entfernt. | <span class="ci-ui">Auf … erhöhen</span> neben dem Ordner (ein Klick, protokolliert) oder die Limits auf der Projektseite und unter Einstellungen. Siehe [Grosse Dateien](../user-guide/large-files.md). |
+| Die Dateiendung ist nicht eingeschlossen | Dokumentationsordner: `.md .markdown .txt .html .htm .mmd .mermaid .svg` und `.sql`. Codeordner: die Code- und Konfigurationsendungen der unterstützten Sprachen sowie `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` und `.adoc` sind standardmässig nicht eingeschlossen. Die ordnereigene Liste <span class="ci-ui" data-key="IncludeExtensions">Einzuschliessende Endungen</span> ersetzt die Standardwerte vollständig. | Administration → Einstellungen: <span class="ci-ui" data-key="DocumentationExtensions">Dateiendungen für Dokumentation</span>, <span class="ci-ui" data-key="CodeExtensions">Dateiendungen für Code</span>; oder die Liste des Ordners; oder die Ordnerart <span class="ci-ui" data-key="KindMixed">Gemischt</span>. |
+| Ein Ausschlussmuster trifft zu | Die <span class="ci-ui" data-key="GlobalExcludePatterns">Globale Ausschlussmuster</span> schliessen `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` und weitere aus, ausserdem generierte Dateien und Lock-Dateien (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Entferne das Muster unter Einstellungen, oder prüfe die <span class="ci-ui" data-key="ExcludePatterns">Ausschlussmuster</span> des Ordners. |
+| `.gitignore` | Mit <span class="ci-ui" data-key="RespectGitIgnore">.gitignore beachten</span> (standardmässig aktiviert) werden von Git ignorierte Dateien nicht indiziert. Von Git verfolgte Dateien werden auch dann indiziert, wenn sie auf `.gitignore` zutreffen. | Schalte die Einstellung für den Ordner aus, wenn du ignorierte Dateien benötigst. |
+| Zu gross | Dateien, die grösser als die geltende <span class="ci-ui" data-key="MaxFileSizeKb">Maximale Dateigrösse (KB)</span> sind (die des Ordners, sonst die des Projekts, sonst der Serverstandard von 256 MB; höchstens 4 GB), werden übersprungen und gemeldet: eine Warndiagnose *Skipped: … is larger than the maximum file size of …* und ein Eintrag unter <span class="ci-ui" data-key="FileLimitsTitle">Übersprungene und begrenzte Dateien</span> auf der Seite des Laufs und auf dem Qualitäts-Tab des Projekts. Eine Datei, die über das Limit hinauswächst, wird beim nächsten Lauf aus dem Index entfernt. | <span class="ci-ui">Auf … erhöhen</span> neben dem Ordner (ein Klick, protokolliert) oder die Limits auf der Projektseite und unter Einstellungen. Siehe [Grosse Dateien](../user-guide/large-files.md). |
 | Eine Datei mit Geheimnissen | `.env` und `.env.*` (ausser Vorlagen wie `.env.example`), Schlüssel und Zertifikate (`.pem`, `.key`, `.pfx`, `.p12`, …), Dateien mit Zugangsdaten (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), alles unter `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/` sowie Konfigurationsdateien mit *secret* im Namen werden **nie** indiziert. | Absichtlich nicht konfigurierbar. |
-| Binär oder generiert | *Skipped binary file.* (ein NUL-Byte oder viele Steuerzeichen am Anfang) und *Skipped generated file.* (Markierungen wie `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) sind Info-Diagnosen und werden mit ihrem Grund unter <span class="ci-ui">Übersprungene und begrenzte Dateien</span> aufgelistet. Der Typ wird am Inhalt erkannt, nie an der Grösse. | Nicht konfigurierbar. |
+| Binär oder generiert | *Skipped binary file.* (ein NUL-Byte oder viele Steuerzeichen am Anfang) und *Skipped generated file.* (Markierungen wie `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) sind Info-Diagnosen und werden mit ihrem Grund unter <span class="ci-ui" data-key="FileLimitsTitle">Übersprungene und begrenzte Dateien</span> aufgelistet. Der Typ wird am Inhalt erkannt, nie an der Grösse. | Nicht konfigurierbar. |
 | Ein symbolischer Link | Links und Analysepunkte innerhalb eines Ordners werden nicht verfolgt. Git-Submodule werden übersprungen. | Registriere das Linkziel oder das Submodul als eigenen Ordner. |
-| Noch nicht indiziert | Der Zeitplan ist <span class="ci-ui">Manuell</span>, oder das nächste Intervall ist noch nicht erreicht. | <span class="ci-ui">Jetzt indizieren</span>. |
+| Noch nicht indiziert | Der Zeitplan ist <span class="ci-ui" data-key="IndexingModeManual">Manuell</span>, oder das nächste Intervall ist noch nicht erreicht. | <span class="ci-ui" data-key="IndexNow">Jetzt indizieren</span>. |
 
 Textdateien, die kein gültiges UTF-8 enthalten, werden als Windows-1252 gelesen und mit dem Grund *Codierung* aufgelistet. Zu viele oder ungültige Muster werden als
 `Invalid pattern '<pattern>': <reason>` gemeldet.
@@ -125,7 +125,7 @@ Embeddings werden berechnet, nachdem die Dateien indiziert wurden. Probleme dabe
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | Ein externer Embedding-Server (Ollama oder OpenAI-kompatibel) ist ausgefallen. | Starte ihn, oder ändere das Profil. |
 | <span class="ci-ui">Embedding-Modell „…“ nicht verfügbar</span>: *Die semantische Suche weicht auf die Stichwortsuche aus, und neue Chunks erhalten keine Embeddings.* | Dasselbe als Benachrichtigung. | Wie oben. |
 
-Ein Wechsel des Modells oder Profils eines Projekts bettet das gesamte Projekt bei seinem nächsten Lauf neu ein (<span class="ci-ui">Ein Modellwechsel bettet das
+Ein Wechsel des Modells oder Profils eines Projekts bettet das gesamte Projekt bei seinem nächsten Lauf neu ein (<span class="ci-ui" data-key="EmbeddingProfileHint">Ein Modellwechsel bettet das
 Projekt beim nächsten Indizierungslauf neu ein.</span>); Vektoren verschiedener Modelle werden nie vermischt.
 
 ## Bleibt eingereiht {#stays-queued}
@@ -143,15 +143,15 @@ hinterlässt daher nie eine verwaiste Sperre.
 
 Für einen gesamten Lauf gibt es kein Zeitlimit, aber seine Teile sind begrenzt: Ein Analyzer wird nach 60 s pro Datei gestoppt
 (`Analyzer '<id>' timed out after 60 s.`) und nach 25 aufeinanderfolgenden Fehlern für den Lauf pausiert
-(`Analyzer '<id>' is disabled for this run after repeated failures.`, angezeigt als <span class="ci-ui">Pausiert (wiederholte Fehler)</span>);
+(`Analyzer '<id>' is disabled for this run after repeated failures.`, angezeigt als <span class="ci-ui" data-key="CircuitOpen">Pausiert (wiederholte Fehler)</span>);
 Git-Befehle werden nach 5 oder 30 Minuten gestoppt.
 
 - **Der erste Lauf eines grossen Repositorys** dauert Minuten (gemessen: etwa 3 Minuten für 5,500 Dateien ohne Embeddings), zuzüglich der Zeit für die
   Embeddings. Spätere Läufe lesen nur Änderungen.
-- **Das CPU-Limit**: Die Indizierung verwendet höchstens das <span class="ci-ui">CPU-Limit für die Indizierung</span> (standardmässig 50 % der Prozessor-Threads,
+- **Das CPU-Limit**: Die Indizierung verwendet höchstens das <span class="ci-ui" data-key="IndexingMaxCpuPercent">CPU-Limit für die Indizierung</span> (standardmässig 50 % der Prozessor-Threads,
   Administration → Einstellungen). Erhöhe es für eine schnellere Indizierung auf einem Rechner, an dem du nicht arbeitest.
 - **Grosse C#-Solutions**: Sehr umfangreicher C#-Code wird nur syntaktisch analysiert (`C# corpus too large for semantic analysis …`), was schneller ist.
-- **Brich einen Lauf ab**, indem du in der Laufhistorie <span class="ci-ui">Lauf abbrechen</span> wählst; er stoppt bei der nächsten Datei.
+- **Brich einen Lauf ab**, indem du in der Laufhistorie <span class="ci-ui" data-key="CancelRun">Lauf abbrechen</span> wählst; er stoppt bei der nächsten Datei.
 
 ## Datenbanken {#databases}
 
@@ -191,7 +191,7 @@ noch läuft, markiert er diesen Lauf als Unterbrochen.
 Wenn ein Ordner eines Projekts im Überwachungsmodus nicht überwacht werden kann oder seine Überwachung mit einem Fehler stoppt, bleibt dies nicht mehr unbemerkt (frühere
 Versionen schrieben dies nur ins Protokoll, und Änderungen wurden ohne weiteren Hinweis nicht mehr indiziert):
 
-- Die **Projektseite** zeigt die Warnung <span class="ci-ui">Änderungen werden nicht überwacht.</span> mit dem Grund, zum Beispiel
+- Die **Projektseite** zeigt die Warnung <span class="ci-ui" data-key="WatchProblemTitle">Änderungen werden nicht überwacht.</span> mit dem Grund, zum Beispiel
   <span class="ci-msg">Der Ordner '…' kann nicht auf Änderungen überwacht werden: Das Limit des Betriebssystems für Dateiüberwachungen ist erreicht (Linux:
   fs.inotify.max_user_watches und fs.inotify.max_user_instances erhöhen). Bis er überwacht wird, werden Änderungen durch manuelle Läufe indiziert.</span>, oder
   <span class="ci-msg">Der Ordner '…' kann nicht auf Änderungen überwacht werden: …</span> und <span class="ci-msg">Die Überwachung des Ordners '…' auf
@@ -201,7 +201,7 @@ Versionen schrieben dies nur ins Protokoll, und Änderungen wurden ohne weiteren
   funktioniert.</span> Die Benachrichtigung wird automatisch erledigt, sobald der Ordner wieder überwacht wird.
 - Eine gestoppte Überwachung wird beim nächsten Scheduler-Zyklus erneut eingerichtet, sodass sich ein vorübergehendes Problem von selbst erledigt.
 
-Starte bis dahin Läufe von Hand (<span class="ci-ui">Jetzt indizieren</span>), oder wechsle das Projekt in den Modus *Intervall*. Unter **Linux** ist bei
+Starte bis dahin Läufe von Hand (<span class="ci-ui" data-key="IndexNow">Jetzt indizieren</span>), oder wechsle das Projekt in den Modus *Intervall*. Unter **Linux** ist bei
 grossen Repositorys meist das inotify-Limit des Kernels die Ursache: Jeder überwachte Ordner benötigt eine Überwachung und jeder überwachende Prozess eine
 Instanz. Prüfe und erhöhe die Limits (als root):
 

@@ -80,7 +80,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 Öffne **http://127.0.0.1:5184**. Anfragen erreichen den Container über die Portzuordnung von Docker und gelten deshalb nie als lokal: Die
 Ersteinrichtung fragt nach dem Einrichtungs-Token, wie jede Ersteinrichtung. Kopiere es aus dem umrahmten Banner oder der Protokollzeile
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. Es ist 30 Minuten gültig; ein neues
-Token erhältst du über <span class="ci-ui">Neues Token anfordern</span> auf der Einrichtungsseite oder mit
+Token erhältst du über <span class="ci-ui" data-key="SetupTokenRequest">Neues Token anfordern</span> auf der Einrichtungsseite oder mit
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (das bisherige Token wird ungültig). Siehe
 [Das Einrichtungs-Token](../getting-started/first-run-setup#the-setup-token).
 
@@ -189,16 +189,16 @@ unter **Administration → Datenbankverbindungen** speicherst:
 
 | Feld | Wert |
 |---|---|
-| <span class="ci-ui">Hostname oder IP-Adresse</span> | `postgres` (der Dienstname im Compose-Netzwerk) |
-| <span class="ci-ui">Port</span> | `5432` |
-| <span class="ci-ui">Bereitstellungsbenutzer</span> | `contextindex` (die Anwendungsrolle) |
-| <span class="ci-ui">Passwort</span> | `CONTEXTINDEX_DB_PASSWORD` |
-| <span class="ci-ui">Laufzeitbenutzer (empfohlen)</span> | `contextindex_runtime`, falls du ihn erstellt hast, andernfalls leer |
-| <span class="ci-ui">SSL/TLS-Modus</span> | <span class="ci-ui">Deaktivieren (unverschlüsselt)</span>: Der Datenverkehr bleibt innerhalb des Compose-Netzwerks |
-| <span class="ci-ui">Wartungsdatenbank</span> | `postgres` |
+| <span class="ci-ui" data-key="HostOrIp">Hostname oder IP-Adresse</span> | `postgres` (der Dienstname im Compose-Netzwerk) |
+| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | `5432` |
+| <span class="ci-ui" data-key="ProvisioningUser">Bereitstellungsbenutzer</span> | `contextindex` (die Anwendungsrolle) |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Passwort</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="RuntimeUser">Laufzeitbenutzer (empfohlen)</span> | `contextindex_runtime`, falls du ihn erstellt hast, andernfalls leer |
+| <span class="ci-ui" data-key="TlsMode">SSL/TLS-Modus</span> | <span class="ci-ui" data-key="TlsDisable">Deaktivieren (unverschlüsselt)</span>: Der Datenverkehr bleibt innerhalb des Compose-Netzwerks |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Wartungsdatenbank</span> | `postgres` |
 
-Wähle <span class="ci-ui">Verbindung testen</span>: Jede Prüfung sollte <span class="ci-ui">Bestätigt</span> anzeigen (bei deaktiviertem TLS zeigt die TLS-Prüfung
-<span class="ci-ui">Unbekannt – nicht geprüft</span> an). Wähle anschliessend auf derselben Seite PostgreSQL als Standard für neue Projekte.
+Wähle <span class="ci-ui" data-key="ObsTestConnection">Verbindung testen</span>: Jede Prüfung sollte <span class="ci-ui" data-key="CheckVerified">Bestätigt</span> anzeigen (bei deaktiviertem TLS zeigt die TLS-Prüfung
+<span class="ci-ui" data-key="CheckUnknown">Unbekannt – nicht geprüft</span> an). Wähle anschliessend auf derselben Seite PostgreSQL als Standard für neue Projekte.
 Siehe [PostgreSQL mit pgvector](./postgresql) und [PostgreSQL-Verbindungsprüfungen schlagen fehl](../troubleshooting/postgresql-connection).
 
 Der PostgreSQL-Port wird nicht auf dem Host veröffentlicht. Administriere den Server über den Container:
@@ -267,8 +267,8 @@ Im offiziellen Image (`DOTNET_RUNNING_IN_CONTAINER=true`) kommt die Adresse des 
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` oder `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | Die Variable fehlt in `.env`. | Füge sie hinzu; die Datei muss neben den Compose-Dateien liegen (oder verwende `--env-file`). |
-| <span class="ci-msg">Das Einrichtungs-Token ist ungültig.</span> | Das Token wurde durch ein neueres ersetzt oder falsch eingegeben. | Kopiere das neueste Token aus dem Protokoll oder fordere eines an: `docker compose $F exec contextindex contextindex setup-token --new`. |
-| <span class="ci-msg">Das Einrichtungs-Token ist abgelaufen. Fordere ein neues an und gib es ein.</span> | Das Token ist älter als 30 Minuten. | Wähle auf der Einrichtungsseite <span class="ci-ui">Neues Token anfordern</span> und kopiere es aus dem Protokoll. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">Das Einrichtungs-Token ist ungültig.</span> | Das Token wurde durch ein neueres ersetzt oder falsch eingegeben. | Kopiere das neueste Token aus dem Protokoll oder fordere eines an: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Das Einrichtungs-Token ist abgelaufen. Fordere ein neues an und gib es ein.</span> | Das Token ist älter als 30 Minuten. | Wähle auf der Einrichtungsseite <span class="ci-ui" data-key="SetupTokenRequest">Neues Token anfordern</span> und kopiere es aus dem Protokoll. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` im Protokoll von `postgres` | Die beiden Passwörter sind gleich. | Wähle zwei unterschiedliche Passwörter, entferne das Volume (`docker volume rm <project>_contextindex-postgres`, nur wenn es neu und leer ist) und starte erneut. |
 | ContextIndex wartet endlos auf `postgres` | Das Initialisierungsskript ist fehlgeschlagen, deshalb ist die Zustandsprüfung nie erfolgreich. | `docker compose $F logs postgres`; korrigiere die Variablen; eine fehlgeschlagene Initialisierung hinterlässt ein unvollständiges Volume, entferne es. |
 | Eine Änderung von `CONTEXTINDEX_DB_PASSWORD` verhindert den Zugriff von ContextIndex | Das Passwort der Rolle wurde einmalig bei der Initialisierung gesetzt. | Ändere es auch in PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (als `postgres`), und starte anschliessend neu. |

@@ -19,7 +19,7 @@ arayüzden değil, `appsettings.json` dosyasında veya ortam değişkenleriyle y
   ]}
 />
 
-1. Yerel oturum açma formu (<span class="ci-ui">Kullanıcı adı</span>, <span class="ci-ui">Parola</span>, <span class="ci-ui">Oturum aç</span>):
+1. Yerel oturum açma formu (<span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span>, <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span>, <span class="ci-ui" data-key="MailLinkButton">Oturum aç</span>):
    tek oturum açma etkinken de yerel hesaplar için kullanılır.
 2. Kimlik sağlayıcısının, `ContextIndex:Oidc:DisplayName` ayarındaki metni (varsayılan `Company sign-in`) gösteren düğmesi. Yalnızca
    tek oturum açma etkinleştirildiğinde gösterilir.
@@ -103,8 +103,8 @@ girişine izin verse bile hesap reddedilir) veya kullanıcıyı sağlayıcıdan 
 
 :::
 
-Tek oturum açma hesapları, Kullanıcılar ve Erişim sayfasında <span class="ci-ui">harici</span> rozetini taşır; parolaları ve
-<span class="ci-ui">Parolayı sıfırla</span> düğmeleri yoktur.
+Tek oturum açma hesapları, Kullanıcılar ve Erişim sayfasında <span class="ci-ui" data-key="ExternalAccount">harici</span> rozetini taşır; parolaları ve
+<span class="ci-ui" data-key="ResetPassword">Parolayı sıfırla</span> düğmeleri yoktur.
 
 ## Oturumlar {#sessions}
 
@@ -118,7 +118,7 @@ bırakılması, rollerin değiştirilmesi ve parolaların sıfırlanması açık
 
 ## Mesajlar ve çözümler {#messages-and-solutions}
 
-Her başarısızlık, oturum açma sayfasında <span class="ci-msg">Harici oturum açma başarısız oldu veya izin verilmiyor.</span> mesajıyla sonuçlanır.
+Her başarısızlık, oturum açma sayfasında <span class="ci-msg" data-key="LoginExternalFailed">Harici oturum açma başarısız oldu veya izin verilmiyor.</span> mesajıyla sonuçlanır.
 [Denetim günlüğü](./security-and-audit) nedenini belirtir:
 
 | Denetim eylemi | Neden | Çözüm |
@@ -130,7 +130,7 @@ Her başarısızlık, oturum açma sayfasında <span class="ci-msg">Harici oturu
 | `login.external-succeeded` | Başarılı bir oturum açma. | |
 | `user.provisioned-external` | İlk oturum açmada bir hesap oluşturuldu (*Ayrıntılar*: rol). | |
 
-**Yönetim → Tanılama**, düğme metni ve yetkili sunucuyla birlikte <span class="ci-ui">Harici oturum açma (OIDC)</span> bilgisini gösterir;
+**Yönetim → Tanılama**, düğme metni ve yetkili sunucuyla birlikte <span class="ci-ui" data-key="ExternalSignIn">Harici oturum açma (OIDC)</span> bilgisini gösterir;
 bu da sunucunun yapılandırmasından ne okuduğunu doğrular. Daha fazla yardım: [Oturum açma sorunları](../troubleshooting/sign-in-problems).
 
 ## Kullanım senaryoları {#use-cases}

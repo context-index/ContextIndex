@@ -81,7 +81,7 @@ A referência da API em `/api/docs` preenche previamente o cabeçalho para as op
 
 ## Chaves de API {#api-keys}
 
-As chaves de API destinam-se a scripts, tarefas de CI e clientes MCP que apenas fazem leituras. Crie-as e revogue-as em <span class="ci-ui">Acesso à API</span> na
+As chaves de API destinam-se a scripts, tarefas de CI e clientes MCP que apenas fazem leituras. Crie-as e revogue-as em <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span> na
 interface web (consulte [Acesso à API](../user-guide/api-access.mdx)) ou através da própria API.
 
 ### Formato e armazenamento {#key-format}
@@ -146,16 +146,16 @@ emite uma chave sem navegador ([modo remoto da CLI](../cli/remote-mode.md)). A r
 
 | Mensagem | Estado | Causa | Solução |
 |---|---|---|---|
-| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (campo `name`) | Nome vazio ou com mais de 100 caracteres | Atribua um nome curto à chave. |
-| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferior a 1 ou superior a 3650 | Utilize um valor entre 1 e 3650, ou omita-o para não definir expiração. |
-| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Um identificador de projeto na lista não existe | Utilize os identificadores de projeto apresentados em <span class="ci-ui">Projetos</span>. |
-| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | A lista contém um projeto que não pode ler | Remova-o ou peça acesso de leitura a um administrador. |
-| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | O pedido foi feito com um token OAuth ou uma chave de API sem o âmbito `admin` | Crie chaves com uma sessão do navegador ou uma chave `admin`. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">É necessário um nome com 1-100 caracteres.</span> | 400 (campo `name`) | Nome vazio ou com mais de 100 caracteres | Atribua um nome curto à chave. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">A expiração tem de estar entre 1 e 3650 dias.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferior a 1 ou superior a 3650 | Utilize um valor entre 1 e 3650, ou omita-o para não definir expiração. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Um identificador de projeto na lista não existe | Utilize os identificadores de projeto apresentados em <span class="ci-ui" data-key="DiagRptProjects">Projetos</span>. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Só pode limitar chaves a projetos que pode ler.</span> | 403 | A lista contém um projeto que não pode ler | Remova-o ou peça acesso de leitura a um administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">As chaves de API só podem ser criadas por utilizadores com sessão iniciada.</span> | 403 | O pedido foi feito com um token OAuth ou uma chave de API sem o âmbito `admin` | Crie chaves com uma sessão do navegador ou uma chave `admin`. |
 | <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (campo `scopes`) | Um âmbito diferente de `read`, `write`, `admin` | Utilize esses três. |
-| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (campo `scopes`) | O proprietário não é administrador | Utilize `write`, ou emita a chave para um administrador. |
-| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (campo `projectIds`) | `admin` em conjunto com uma lista de projetos | Omita a lista. |
-| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | Uma chave `admin` pediu mais do que tem | Peça menos âmbitos. |
-| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Criação de uma chave para outro utilizador sem a função de administrador | Peça a um administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Apenas as chaves de administradores podem ter o âmbito admin.</span> | 400 (campo `scopes`) | O proprietário não é administrador | Utilize `write`, ou emita a chave para um administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">As chaves com o âmbito admin não podem ser limitadas a projetos.</span> | 400 (campo `projectIds`) | `admin` em conjunto com uma lista de projetos | Omita a lista. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Uma chave de API não pode criar uma chave com mais âmbitos do que os que ela própria tem.</span> | 403 | Uma chave `admin` pediu mais do que tem | Peça menos âmbitos. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Só os administradores podem criar chaves para outros utilizadores.</span> | 403 | Criação de uma chave para outro utilizador sem a função de administrador | Peça a um administrador. |
 
 ### Listar e revogar {#listing-and-revoking}
 
@@ -165,7 +165,7 @@ emite uma chave sem navegador ([modo remoto da CLI](../cli/remote-mode.md)). A r
 | `GET /api/v1/account/api-keys?all=true` | Administradores: as chaves de todos os utilizadores. |
 | `DELETE /api/v1/account/api-keys/{id}` | Revoga a chave imediatamente (`204`). As suas próprias chaves; os administradores podem revogar qualquer chave. Revogar uma chave já revogada também devolve `204`. |
 
-Mensagens de revogação: <span class="ci-msg">API key not found.</span> (`404`), <span class="ci-msg">You cannot revoke this key.</span>
+Mensagens de revogação: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Chave de API não encontrada.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Não pode revogar esta chave.</span>
 (`403`, a chave pertence a outro utilizador e não tem a função de administrador).
 
 As chaves desconhecidas, expiradas e revogadas recebem a resposta `401`, tal como uma credencial em falta. A criação e a revogação de chaves são registadas no registo

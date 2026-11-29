@@ -44,7 +44,7 @@ aus seinem Protokoll:
 | launchd | die in der plist angegebene Protokolldatei (`StandardOutPath` / `StandardErrorPath`) |
 | Docker | `docker logs <container>` oder `docker compose logs contextindex` |
 
-Das Token ist 30 Minuten gültig. Wähle für ein neues Token auf der Einrichtungsseite <span class="ci-ui">Neues Token anfordern</span> (es erscheint
+Das Token ist 30 Minuten gültig. Wähle für ein neues Token auf der Einrichtungsseite <span class="ci-ui" data-key="SetupTokenRequest">Neues Token anfordern</span> (es erscheint
 im Protokoll), oder stelle eines auf dem Server **als Dienstkonto** mit dem Datenverzeichnis des Dienstes aus, damit es die richtige
 Installation erreicht:
 

@@ -10,8 +10,8 @@ makinenin yük altında olup olmadığını, hata veya açık uyarı bulunup bul
 bulunduğu sayfaya bağlantı verir.
 
 Kenar çubuğunda **İzleme → İşlemler panosu** yolunu izleyerek açın (adres: `/operations`). Yalnızca yöneticiler görebilir. Tarayıcı sekmesi
-görünürken her 30 saniyede bir kendini yeniler; <span class="ci-ui">Yenile</span> verileri hemen okur ve
-<span class="ci-ui">Genel Bakış</span>, [Genel Bakış](./overview) sayfasına döner.
+görünürken her 30 saniyede bir kendini yeniler; <span class="ci-ui" data-key="Refresh">Yenile</span> verileri hemen okur ve
+<span class="ci-ui" data-key="NavOverview">Genel Bakış</span>, [Genel Bakış](./overview) sayfasına döner.
 
 ## Sayfa {#the-page}
 
@@ -31,34 +31,34 @@ görünürken her 30 saniyede bir kendini yeniler; <span class="ci-ui">Yenile</s
 />
 
 1. [Kutucuklar](#tiles).
-2. <span class="ci-ui">Kaynak kullanımı</span> (<span class="ci-ui">Son saat</span>): yüzde olarak <span class="ci-ui">Ana bilgisayar CPU</span>,
-   <span class="ci-ui">ContextIndex CPU</span> ve <span class="ci-ui">Ana bilgisayar belleği</span>. <span class="ci-ui">Sistem izleyicisi</span>,
+2. <span class="ci-ui" data-key="ResourceUsage">Kaynak kullanımı</span> (<span class="ci-ui" data-key="LastHour">Son saat</span>): yüzde olarak <span class="ci-ui" data-key="HostCpu">Ana bilgisayar CPU</span>,
+   <span class="ci-ui" data-key="ProcessCpu">ContextIndex CPU</span> ve <span class="ci-ui" data-key="HostMemory">Ana bilgisayar belleği</span>. <span class="ci-ui" data-key="NavSystemMonitor">Sistem izleyicisi</span>,
    [Sistem izleyicisi](./system-monitor) sayfasını açar.
-3. <span class="ci-ui">Dizinleme etkinliği</span> (<span class="ci-ui">Çalışma başına değişen dosyalar · son … çalışma · okuyabildiğiniz tüm projeler</span>):
-   son 24 çalışmanın her biri için <span class="ci-ui">Değişen</span> (eklenen, değiştirilen, silinen ve yeniden adlandırılan dosyalar)
-   ve <span class="ci-ui">Başarısız</span> dosyaları gösteren bir çubuk; devam eden çalışma vurgulanır. <span class="ci-ui">Dizinleme İşleri</span>,
+3. <span class="ci-ui" data-key="IndexingActivity">Dizinleme etkinliği</span> (<span class="ci-ui">Çalışma başına değişen dosyalar · son … çalışma · okuyabildiğiniz tüm projeler</span>):
+   son 24 çalışmanın her biri için <span class="ci-ui" data-key="FilesChangedShort">Değişen</span> (eklenen, değiştirilen, silinen ve yeniden adlandırılan dosyalar)
+   ve <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> dosyaları gösteren bir çubuk; devam eden çalışma vurgulanır. <span class="ci-ui" data-key="NavIndexingJobs">Dizinleme İşleri</span>,
    [Dizinleme işleri](./indexing-jobs) sayfasını açar.
-4. <span class="ci-ui">API ve MCP eğilimleri</span> (<span class="ci-ui">Son 24 saat</span>): <span class="ci-ui">HTTP API</span> ve
-   <span class="ci-ui">MCP araç çağrıları</span> için <span class="ci-ui">Saat başına istek</span> sayısı ve bunların
-   <span class="ci-ui">Hatalar</span> sayısı. Düğmeler, [MCP analizi](./mcp-analytics) ve [API analizi](./api-analytics) sayfalarını açar.
+4. <span class="ci-ui" data-key="McpApiTrends">API ve MCP eğilimleri</span> (<span class="ci-ui" data-key="Last24Hours">Son 24 saat</span>): <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> ve
+   <span class="ci-ui" data-key="ChannelMcpTools">MCP araç çağrıları</span> için <span class="ci-ui" data-key="RequestsPerBucket">Saat başına istek</span> sayısı ve bunların
+   <span class="ci-ui" data-key="Failures">Hatalar</span> sayısı. Düğmeler, [MCP analizi](./mcp-analytics) ve [API analizi](./api-analytics) sayfalarını açar.
 5. [Hizmet durumu](#service-health).
-6. <span class="ci-ui">Dizinleme hataları</span>: tüm çalışmalardaki en son sekiz hata: <span class="ci-ui">Zaman</span>,
-   <span class="ci-ui">Proje</span> (çalışmayı açar) ve <span class="ci-ui">Mesaj</span> (dosya veya dizinleme aşaması ve
-   hata). Hata yoksa <span class="ci-ui">Dizinleme hatası yok.</span> gösterilir. <span class="ci-ui">Dizinleme tanılaması</span>,
+6. <span class="ci-ui" data-key="IndexingErrors">Dizinleme hataları</span>: tüm çalışmalardaki en son sekiz hata: <span class="ci-ui" data-key="LogsTimeRange">Zaman</span>,
+   <span class="ci-ui" data-key="GroupBy_project">Proje</span> (çalışmayı açar) ve <span class="ci-ui" data-key="LogsMessage">Mesaj</span> (dosya veya dizinleme aşaması ve
+   hata). Hata yoksa <span class="ci-ui" data-key="NoIndexingErrors">Dizinleme hatası yok.</span> gösterilir. <span class="ci-ui" data-key="DiagnosticsTitle">Dizinleme tanılaması</span>,
    [Dizinleme işleri](./indexing-jobs) sayfasını açar.
-7. <span class="ci-ui">Son olaylar</span>: henüz çözümlenmemiş, en son güncellenen beş uyarı (önem derecesi, başlık, zaman;
+7. <span class="ci-ui" data-key="RecentEvents">Son olaylar</span>: henüz çözümlenmemiş, en son güncellenen beş uyarı (önem derecesi, başlık, zaman;
    alındığı onaylanan uyarılar çözümlenene kadar burada kalır), ardından son altı tamamlanmış
    çalışma: <span class="ci-ui">… · …</span> (durum ve proje) ile <span class="ci-ui">… dosya değişti · … parça için embedding oluşturuldu ·
-   …</span> (süre). Her çalışma kendi ayrıntılarını açar. Yeni bir kurulumda <span class="ci-ui">Henüz tamamlanmış çalışma yok.</span> gösterilir.
-8. <span class="ci-ui">Depolama</span>: <span class="ci-ui">Veritabanı sağlayıcısı</span>, <span class="ci-ui">Veritabanı ve dizin boyutu</span>,
-   <span class="ci-ui">Modeller</span> (model klasörünün boyutu), <span class="ci-ui">Veri biriminde boş</span> ve
-   <span class="ci-ui">İçerik boyutu</span> (dizinlenmiş tüm belgelerin metni; <span class="ci-ui">… parçanın … tanesi için embedding oluşturuldu</span>
+   …</span> (süre). Her çalışma kendi ayrıntılarını açar. Yeni bir kurulumda <span class="ci-ui" data-key="NoRecentEvents">Henüz tamamlanmış çalışma yok.</span> gösterilir.
+8. <span class="ci-ui" data-key="DiagRptStorage">Depolama</span>: <span class="ci-ui" data-key="DatabaseProvider">Veritabanı sağlayıcısı</span>, <span class="ci-ui" data-key="DatabaseIndexSize">Veritabanı ve dizin boyutu</span>,
+   <span class="ci-ui" data-key="AiEndpointModels">Modeller</span> (model klasörünün boyutu), <span class="ci-ui" data-key="DataVolumeFree">Veri biriminde boş</span> ve
+   <span class="ci-ui" data-key="ContentSize">İçerik boyutu</span> (dizinlenmiş tüm belgelerin metni; <span class="ci-ui">… parçanın … tanesi için embedding oluşturuldu</span>
    bilgisiyle birlikte).
 
 Başlığın altındaki satırda <span class="ci-ui">Sürüm … · mod: … · çalışma süresi … · güncellendi …</span> yazısı yer alır: ContextIndex sürümü,
 [dağıtım modu](../administration/deployment-modes) (Yerel veya Merkezi), işlemin ne kadar süredir çalıştığı ve panonun
 ne zaman okunduğu. [İzleme ayarları](../administration/monitoring) sayfasında veri toplama kapatıldığında şu not gösterilir:
-<span class="ci-ui">İzleme devre dışı</span> — <span class="ci-ui">Yeni metrik kaydedilmiyor. İzleme ayarlarında toplamayı etkinleştirin.</span>
+<span class="ci-ui" data-key="MonitoringDisabledTitle">İzleme devre dışı</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">Yeni metrik kaydedilmiyor. İzleme ayarlarında toplamayı etkinleştirin.</span>
 
 ## Kutucuklar {#tiles}
 
@@ -77,12 +77,12 @@ ne zaman okunduğu. [İzleme ayarları](../administration/monitoring) sayfasınd
 
 | # | Kutucuk | Değer | Altında | Açtığı sayfa |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Projeler</span> | Tüm projeler | <span class="ci-ui">… dizinlenmiş · … güncel değil · … başarısız</span> | [Projeler](./projects) |
-| 2 | <span class="ci-ui">Belgeler</span> | Tüm projelerin dizinlenmiş belgeleri | <span class="ci-ui">… varlık · … ilişki</span> (bilgi grafındaki) | |
-| 3 | <span class="ci-ui">Dizin durumu (24 sa)</span> | Son 24 saatteki <span class="ci-ui">… başarısız</span> çalışma | <span class="ci-ui">… çalışma · … dosya hatası · … bekleyen embedding</span> | [Dizinleme işleri](./indexing-jobs) |
-| 4 | <span class="ci-ui">MCP çağrıları (1 sa)</span> | Son saatteki MCP araç çağrıları | <span class="ci-ui">24 saatte … · … HTTP istemcisi · … stdio oturumu etkin</span> | [MCP analizi](./mcp-analytics) |
-| 5 | <span class="ci-ui">API istekleri (1 sa)</span> | Son saatteki HTTP API istekleri | <span class="ci-ui">24 saatte … · hata oranı …</span> | [API analizi](./api-analytics) |
-| 6 | <span class="ci-ui">CPU · RAM</span> | Bilgisayarın CPU ve bellek kullanımı, yüzde olarak | <span class="ci-ui">… belleğin … kadarı kullanımda</span> | [Sistem izleyicisi](./system-monitor) |
+| 1 | <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> | Tüm projeler | <span class="ci-ui">… dizinlenmiş · … güncel değil · … başarısız</span> | [Projeler](./projects) |
+| 2 | <span class="ci-ui" data-key="Documents">Belgeler</span> | Tüm projelerin dizinlenmiş belgeleri | <span class="ci-ui">… varlık · … ilişki</span> (bilgi grafındaki) | |
+| 3 | <span class="ci-ui" data-key="IndexHealth">Dizin durumu (24 sa)</span> | Son 24 saatteki <span class="ci-ui">… başarısız</span> çalışma | <span class="ci-ui">… çalışma · … dosya hatası · … bekleyen embedding</span> | [Dizinleme işleri](./indexing-jobs) |
+| 4 | <span class="ci-ui" data-key="McpActivity">MCP çağrıları (1 sa)</span> | Son saatteki MCP araç çağrıları | <span class="ci-ui">24 saatte … · … HTTP istemcisi · … stdio oturumu etkin</span> | [MCP analizi](./mcp-analytics) |
+| 5 | <span class="ci-ui" data-key="ApiActivity">API istekleri (1 sa)</span> | Son saatteki HTTP API istekleri | <span class="ci-ui">24 saatte … · hata oranı …</span> | [API analizi](./api-analytics) |
+| 6 | <span class="ci-ui" data-key="CpuRam">CPU · RAM</span> | Bilgisayarın CPU ve bellek kullanımı, yüzde olarak | <span class="ci-ui">… belleğin … kadarı kullanımda</span> | [Sistem izleyicisi](./system-monitor) |
 
 Proje sayılarının anlamı:
 
@@ -101,12 +101,12 @@ bu parçaları bulamaz. *Dosya hataları*, dizinlenemeyen dosyalardır (bkz. [Di
 
 | Satır | Durum | Ayrıntı | Açtığı sayfa |
 |---|---|---|---|
-| <span class="ci-ui">Veritabanı</span> | <span class="ci-ui">Erişilebilir</span> | Sağlayıcı (SQLite veya PostgreSQL) | [Veritabanı](../administration/database) |
-| <span class="ci-ui">İzleme</span> | <span class="ci-ui">Etkin</span> veya <span class="ci-ui">Devre dışı</span> | <span class="ci-ui">Kaynaklar: …</span> — <span class="ci-ui">eşikler dahilinde</span>, <span class="ci-ui">eşik aşıldı</span> (uyarı) veya <span class="ci-ui">henüz örnek yok</span> | [İzleme ayarları](../administration/monitoring) |
-| <span class="ci-ui">Dizinleme çalışmaları</span> | <span class="ci-ui">Sağlıklı</span> veya <span class="ci-ui">… başarısız</span> (son çalışması başarısız olan projeler) | <span class="ci-ui">… çalışıyor · … kuyrukta</span> | [Dizinleme işleri](./indexing-jobs) |
-| <span class="ci-ui">Dizin güncelliği</span> | <span class="ci-ui">Güncel</span> veya <span class="ci-ui">… güncel değil</span> | <span class="ci-ui">Son başarılı dizinleme: …</span> | [Projeler](./projects) |
-| <span class="ci-ui">Embedding birikimi</span> | <span class="ci-ui">Boş</span> veya <span class="ci-ui">… parça</span> | <span class="ci-ui">… parçanın … tanesi için embedding oluşturuldu</span> | [Model performansı](./model-performance) |
-| <span class="ci-ui">Açık uyarılar</span> | <span class="ci-ui">Açık uyarı yok</span> veya <span class="ci-ui">… açık</span>: alındığı onaylanmış olsun veya olmasın henüz çözümlenmemiş uyarılar (içlerinden biri kritikse kırmızı) | <span class="ci-ui">… kritik · … uyarı</span> | |
+| <span class="ci-ui" data-key="Database">Veritabanı</span> | <span class="ci-ui" data-key="DiagRptReachable">Erişilebilir</span> | Sağlayıcı (SQLite veya PostgreSQL) | [Veritabanı](../administration/database) |
+| <span class="ci-ui" data-key="Monitoring">İzleme</span> | <span class="ci-ui" data-key="Enabled">Etkin</span> veya <span class="ci-ui" data-key="Disabled">Devre dışı</span> | <span class="ci-ui">Kaynaklar: …</span> — <span class="ci-ui" data-key="ResourceStatusOk">eşikler dahilinde</span>, <span class="ci-ui" data-key="ResourceStatusWarning">eşik aşıldı</span> (uyarı) veya <span class="ci-ui" data-key="ResourceStatusUnknown">henüz örnek yok</span> | [İzleme ayarları](../administration/monitoring) |
+| <span class="ci-ui" data-key="IndexRunRetention">Dizinleme çalışmaları</span> | <span class="ci-ui" data-key="DatabaseHealthy">Sağlıklı</span> veya <span class="ci-ui">… başarısız</span> (son çalışması başarısız olan projeler) | <span class="ci-ui">… çalışıyor · … kuyrukta</span> | [Dizinleme işleri](./indexing-jobs) |
+| <span class="ci-ui" data-key="IndexFreshness">Dizin güncelliği</span> | <span class="ci-ui" data-key="Fresh">Güncel</span> veya <span class="ci-ui">… güncel değil</span> | <span class="ci-ui">Son başarılı dizinleme: …</span> | [Projeler](./projects) |
+| <span class="ci-ui" data-key="EmbeddingBacklog">Embedding birikimi</span> | <span class="ci-ui" data-key="BacklogEmpty">Boş</span> veya <span class="ci-ui">… parça</span> | <span class="ci-ui">… parçanın … tanesi için embedding oluşturuldu</span> | [Model performansı](./model-performance) |
+| <span class="ci-ui" data-key="DiagRptOpenAlerts">Açık uyarılar</span> | <span class="ci-ui" data-key="NoneOpen">Açık uyarı yok</span> veya <span class="ci-ui">… açık</span>: alındığı onaylanmış olsun veya olmasın henüz çözümlenmemiş uyarılar (içlerinden biri kritikse kırmızı) | <span class="ci-ui">… kritik · … uyarı</span> | |
 
 *Eşik aşıldı*, mevcut örneğin izleme ayarlarındaki uyarı eşiklerinden birine eşit veya bu eşiğin üzerinde olduğu anlamına gelir (CPU,
 bellek, boş disk alanı ve ayarlanmışsa sıcaklık ile GPU belleği eşikleri). Aynı durum, üst çubuktaki CPU değerinin
@@ -116,14 +116,14 @@ rengini de belirler.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">İşlemler panosu yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol edin. Otomatik yenileme başarısız olursa son pano görünümü korunur ve 30 saniye sonra yeniden denenir. |
-| <span class="ci-ui">Bu dönemde henüz örnek yok.</span> | Son saatte kaynak örneği yok (izleme yeni başladı veya kapalı). | Bir dakika bekleyin; izlemenin etkin olduğunu kontrol edin. |
-| <span class="ci-ui">Bu dönemde istek yok.</span> | Son 24 saatte API isteği veya MCP çağrısı yok. | Bir istemci bağlanana kadar bu durum beklenir: bkz. [İstemci bağlama](../mcp/connect-a-client). |
+| <span class="ci-msg" data-key="OperationsLoadFailed">İşlemler panosu yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol edin. Otomatik yenileme başarısız olursa son pano görünümü korunur ve 30 saniye sonra yeniden denenir. |
+| <span class="ci-ui" data-key="HistoryEmpty">Bu dönemde henüz örnek yok.</span> | Son saatte kaynak örneği yok (izleme yeni başladı veya kapalı). | Bir dakika bekleyin; izlemenin etkin olduğunu kontrol edin. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span> | Son 24 saatte API isteği veya MCP çağrısı yok. | Bir istemci bağlanana kadar bu durum beklenir: bkz. [İstemci bağlama](../mcp/connect-a-client). |
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Sabah kontrolü.** *Dizin durumu* <span class="ci-ui">0 başarısız</span>, *Dizin güncelliği* <span class="ci-ui">Güncel</span>,
-  *Açık uyarılar* <span class="ci-ui">Açık uyarı yok</span>: yapılacak bir şey yoktur.
+- **Sabah kontrolü.** *Dizin durumu* <span class="ci-ui">0 başarısız</span>, *Dizin güncelliği* <span class="ci-ui" data-key="Fresh">Güncel</span>,
+  *Açık uyarılar* <span class="ci-ui" data-key="NoneOpen">Açık uyarı yok</span>: yapılacak bir şey yoktur.
 - **Bir proje başarısız oluyor.** *Projeler* kutucuğuna veya *Dizinleme çalışmaları* satırına tıklayın, başarısız çalışmayı açın ve tanılama bilgilerini okuyun (bkz.
   [Dizinleme sorunları](../troubleshooting/indexing-problems)).
 - **Arama yeni belgeleri bulamıyor.** *Embedding birikimi* boş değilse embedding'ler hâlâ hesaplanıyordur; ilerlemeyi [Model performansı](./model-performance)

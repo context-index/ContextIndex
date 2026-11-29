@@ -61,7 +61,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 Ouvrez **http://127.0.0.1:5184** et effectuez la [configuration au premier démarrage](../getting-started/first-run-setup). La fermeture de la fenêtre de console (ou
-<kbd>Ctrl</kbd>+<kbd>C</kbd>) arrête ContextIndex ; les exécutions d'indexation en cours passent à l'état <span class="ci-ui">Interrompue</span> et le démarrage
+<kbd>Ctrl</kbd>+<kbd>C</kbd>) arrête ContextIndex ; les exécutions d'indexation en cours passent à l'état <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompue</span> et le démarrage
 suivant reprend l'indexation de manière incrémentale.
 
 ### SmartScreen {#smartscreen}

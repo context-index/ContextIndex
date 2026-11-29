@@ -399,7 +399,7 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "usage-statistics/plugin-meters", "[data-ui-id='admin.usage-statistics.preview.plugin-meters']", new Regions
         {
             // The table of the meters, or the note that there are none (or that the feature usage is not included).
-            { "meters", "[data-testid=usage-plugin-meters] > :last-child" },
+            { "meters", ":scope > :last-child" },
         }, pad: PanelPad, focus: true);
     }
 

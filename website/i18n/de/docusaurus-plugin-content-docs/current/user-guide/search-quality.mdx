@@ -31,22 +31,22 @@ Anfragetext.
   ]}
 />
 
-1. Der Zeitraum: <span class="ci-ui">24 Std.</span>, <span class="ci-ui">7 Tage</span> (Standard), <span class="ci-ui">30
-   Tage</span>, <span class="ci-ui">90 Tage</span>, <span class="ci-ui">1 Jahr</span> oder <span class="ci-ui">Eigener Zeitraum</span>, so weit
-   zurück, wie die Nutzungsdaten aufbewahrt werden (<span class="ci-ui">Aufbewahrung Nutzung (Tage)</span> in den [Einstellungen](../administration/settings),
-   standardmässig 90). Siehe [Der Zeitraum](./api-analytics#the-time-range). <span class="ci-ui">Aktualisieren</span> daneben lädt die Seite
+1. Der Zeitraum: <span class="ci-ui" data-key="Range24h">24 Std.</span>, <span class="ci-ui" data-key="Range7d">7 Tage</span> (Standard), <span class="ci-ui" data-key="Range30d">30
+   Tage</span>, <span class="ci-ui" data-key="Range90d">90 Tage</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 Jahr</span> oder <span class="ci-ui" data-key="RangeCustom">Eigener Zeitraum</span>, so weit
+   zurück, wie die Nutzungsdaten aufbewahrt werden (<span class="ci-ui" data-key="UsageRetentionDays">Aufbewahrung Nutzung (Tage)</span> in den [Einstellungen](../administration/settings),
+   standardmässig 90). Siehe [Der Zeitraum](./api-analytics#the-time-range). <span class="ci-ui" data-key="Refresh">Aktualisieren</span> daneben lädt die Seite
    erneut.
 2. Die [Kennzahlen](#figures).
-3. <span class="ci-ui">Suchen pro Tag</span>: Suchen, Suchen ohne Treffer, mit geringer Sicherheit und mit eingeschränktem Suchmodus
-   (<span class="ci-ui">Tagessummen</span>, pro UTC-Tag).
-4. <span class="ci-ui">Latenz nach Modus</span> (`hybrid`, `keyword`, `semantic`) und <span class="ci-ui">Latenz nach Kanal</span>
-   (<span class="ci-ui">Weboberfläche</span>, <span class="ci-ui">HTTP-API</span>, <span class="ci-ui">MCP (KI-Agenten)</span>, <span class="ci-ui">Kommandozeile (CLI)</span> und <span class="ci-ui">Auswertung der Suchqualität</span> für die Referenzanfragen): <span class="ci-ui">Anfragen</span>,
-   <span class="ci-ui">Mittelwert</span>, <span class="ci-ui">P50</span> und <span class="ci-ui">P95</span>. Diese Perzentile sind
+3. <span class="ci-ui" data-key="SearchSignalsPerDay">Suchen pro Tag</span>: Suchen, Suchen ohne Treffer, mit geringer Sicherheit und mit eingeschränktem Suchmodus
+   (<span class="ci-ui" data-key="ResolutionDailyTotals">Tagessummen</span>, pro UTC-Tag).
+4. <span class="ci-ui" data-key="LatencyByMode">Latenz nach Modus</span> (`hybrid`, `keyword`, `semantic`) und <span class="ci-ui" data-key="LatencyByChannel">Latenz nach Kanal</span>
+   (<span class="ci-ui" data-key="UsageChannelUi">Weboberfläche</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span>, <span class="ci-ui" data-key="UsageChannelMcp">MCP (KI-Agenten)</span>, <span class="ci-ui" data-key="UsageChannelCli">Kommandozeile (CLI)</span> und <span class="ci-ui" data-key="UsageChannelEvaluation">Auswertung der Suchqualität</span> für die Referenzanfragen): <span class="ci-ui" data-key="BudgetCategoryRequests">Anfragen</span>,
+   <span class="ci-ui" data-key="DiagRptAverage">Mittelwert</span>, <span class="ci-ui" data-key="LatencyP50">P50</span> und <span class="ci-ui" data-key="LatencyP95">P95</span>. Diese Perzentile sind
    exakt.
-5. <span class="ci-ui">Häufigste Anfragen ohne Treffer</span>: die 20 häufigsten Anfragen, die nichts gefunden haben, mit ihrer
+5. <span class="ci-ui" data-key="TopZeroResultQueries">Häufigste Anfragen ohne Treffer</span>: die 20 häufigsten Anfragen, die nichts gefunden haben, mit ihrer
    Anzahl (verglichen ohne Beachtung der Gross- und Kleinschreibung und ohne umgebende Leerzeichen). Nur solange Anfragetexte gespeichert werden, siehe [unten](#query-text).
-6. <span class="ci-ui">Index-Aktualität</span>: pro Projekt die <span class="ci-ui">Letzte erfolgreiche Indizierung</span> und
-   <span class="ci-ui">Indiziert</span>, <span class="ci-ui">Veraltet</span> oder <span class="ci-ui">nie indiziert</span>. Die Projekt-ID öffnet
+6. <span class="ci-ui" data-key="IndexFreshness">Index-Aktualität</span>: pro Projekt die <span class="ci-ui" data-key="LastSuccessfulIndex">Letzte erfolgreiche Indizierung</span> und
+   <span class="ci-ui" data-key="IndexedAt">Indiziert</span>, <span class="ci-ui" data-key="StatusStale">Veraltet</span> oder <span class="ci-ui" data-key="NeverIndexed">nie indiziert</span>. Die Projekt-ID öffnet
    die zugehörige Statistik. *Veraltet* wird auf der [Betriebsübersicht](./operations-dashboard#tiles) erklärt.
 7. Die [Referenzanfragen](#reference-queries).
 
@@ -65,25 +65,25 @@ Anfragetext.
 
 | # | Kennzahl | Zeigt | Was du daraus erfährst |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Suchen</span> | Alle Suchen im Zeitraum, mit <span class="ci-ui">… fehlgeschlagen</span> (Suchen, die mit einem Fehler endeten) | |
-| 2 | <span class="ci-ui">Ohne Treffer</span> | Erfolgreiche Suchen, die nichts gefunden haben, und deren Anteil | Benutzer suchen nach etwas, das nicht indiziert ist, oder mit Wörtern, die in den Dokumenten nicht vorkommen. Sieh dir die [Anfragen ohne Treffer](#query-text) an. |
-| 3 | <span class="ci-ui">Geringe Sicherheit</span> | <span class="ci-ui">… der hybriden Suchen, deren bester Treffer nur aus einem Verfahren stammt</span> | Bei einer hybriden Suche stimmen die Stichwortsuche und die semantische Suche beim besten Treffer überein, wenn das Ergebnis verlässlich ist. Wenn nur eines der Verfahren ihn gefunden hat, ist das Ergebnis weniger sicher: häufig ein seltener Name (nur Stichwortsuche) oder eine vage Frage (nur semantische Suche). |
-| 4 | <span class="ci-ui">Eingeschränkt</span> | <span class="ci-ui">Semantische Suche war nicht verfügbar</span>: Suchen, die in einem schwächeren als dem angeforderten Modus beantwortet wurden | Das Embedding-Modell fehlte oder schlug fehl, sodass eine hybride oder semantische Suche auf die Stichwortsuche zurückfiel. Siehe [Modelle & Embeddings](./models-and-embeddings). |
+| 1 | <span class="ci-ui" data-key="Searches">Suchen</span> | Alle Suchen im Zeitraum, mit <span class="ci-ui">… fehlgeschlagen</span> (Suchen, die mit einem Fehler endeten) | |
+| 2 | <span class="ci-ui" data-key="ZeroResults">Ohne Treffer</span> | Erfolgreiche Suchen, die nichts gefunden haben, und deren Anteil | Benutzer suchen nach etwas, das nicht indiziert ist, oder mit Wörtern, die in den Dokumenten nicht vorkommen. Sieh dir die [Anfragen ohne Treffer](#query-text) an. |
+| 3 | <span class="ci-ui" data-key="LowConfidence">Geringe Sicherheit</span> | <span class="ci-ui">… der hybriden Suchen, deren bester Treffer nur aus einem Verfahren stammt</span> | Bei einer hybriden Suche stimmen die Stichwortsuche und die semantische Suche beim besten Treffer überein, wenn das Ergebnis verlässlich ist. Wenn nur eines der Verfahren ihn gefunden hat, ist das Ergebnis weniger sicher: häufig ein seltener Name (nur Stichwortsuche) oder eine vage Frage (nur semantische Suche). |
+| 4 | <span class="ci-ui" data-key="DegradedSearches">Eingeschränkt</span> | <span class="ci-ui" data-key="DegradedHint">Semantische Suche war nicht verfügbar</span>: Suchen, die in einem schwächeren als dem angeforderten Modus beantwortet wurden | Das Embedding-Modell fehlte oder schlug fehl, sodass eine hybride oder semantische Suche auf die Stichwortsuche zurückfiel. Siehe [Modelle & Embeddings](./models-and-embeddings). |
 
 ## Anfragetext {#query-text}
 
-Der Anfragetext wird nur gespeichert, wenn ein Administrator <span class="ci-ui">Text von Suchanfragen speichern</span> in den
-[Einstellungen](../administration/settings) aktiviert (<span class="ci-ui">Standardmässig aus: Es werden nur Anzahl und Dauer gespeichert.</span>). Bis
-dahin zeigt der Bereich <span class="ci-ui">Anfragetexte werden nicht gespeichert</span> –
-<span class="ci-ui">Aktiviere „Text von Suchanfragen speichern“ in den Systemeinstellungen, um Anfragen ohne Treffer zu sehen (nur für die eingestellte Aufbewahrung gespeichert).</span> mit einem Link zu den <span class="ci-ui">Einstellungen</span>.
+Der Anfragetext wird nur gespeichert, wenn ein Administrator <span class="ci-ui" data-key="RecordQueryText">Text von Suchanfragen speichern</span> in den
+[Einstellungen](../administration/settings) aktiviert (<span class="ci-ui" data-key="RecordQueryTextHint">Standardmässig aus: Es werden nur Anzahl und Dauer gespeichert.</span>). Bis
+dahin zeigt der Bereich <span class="ci-ui" data-key="QueryTextNotRecorded">Anfragetexte werden nicht gespeichert</span> –
+<span class="ci-ui">Aktiviere „Text von Suchanfragen speichern“ in den Systemeinstellungen, um Anfragen ohne Treffer zu sehen (nur für die eingestellte Aufbewahrung gespeichert).</span> mit einem Link zu den <span class="ci-ui" data-key="AiSettings">Einstellungen</span>.
 
-Gespeicherte Anfragetexte werden nach der unter <span class="ci-ui">Gespeicherte Anfragetexte</span> in den [Überwachungseinstellungen](../administration/monitoring)
+Gespeicherte Anfragetexte werden nach der unter <span class="ci-ui" data-key="QueryTextRetention">Gespeicherte Anfragetexte</span> in den [Überwachungseinstellungen](../administration/monitoring)
 festgelegten Anzahl von Tagen gelöscht (standardmässig 7, 1–365); die Zähler bleiben erhalten. Nur Suchen, die bei aktiviertem Schalter ausgeführt werden, haben einen
 Text. In den Screenshots ist der Schalter aktiviert, deshalb werden die Stichwortsuchen nach Begriffen aufgeführt, die in keinem der Beispielprojekte vorkommen.
 
 ## Referenzanfragen {#reference-queries}
 
-<span class="ci-ui">Anfragen mit dem Dokument, das gefunden werden soll; ausgewertet gegen den aktuellen Index (Rang unter den ersten
+<span class="ci-ui" data-key="ReferenceQueriesHint">Anfragen mit dem Dokument, das gefunden werden soll; ausgewertet gegen den aktuellen Index (Rang unter den ersten
 10).</span>
 
 <Screenshot
@@ -97,52 +97,52 @@ Text. In den Screenshots ist der Schalter aktiviert, deshalb werden die Stichwor
   ]}
 />
 
-1. <span class="ci-ui">Jetzt auswerten</span> führt jede Referenzanfrage einmal aus (die ersten 10 Ergebnisse, mit deinen Berechtigungen) und speichert
-   deren Rang und Dauer: <span class="ci-ui">Referenzanfragen ausgewertet.</span> Deaktiviert, solange keine Referenzanfragen vorhanden sind.
+1. <span class="ci-ui" data-key="EvaluateNow">Jetzt auswerten</span> führt jede Referenzanfrage einmal aus (die ersten 10 Ergebnisse, mit deinen Berechtigungen) und speichert
+   deren Rang und Dauer: <span class="ci-ui" data-key="ReferenceEvaluationDone">Referenzanfragen ausgewertet.</span> Deaktiviert, solange keine Referenzanfragen vorhanden sind.
    Nichts wird automatisch ausgeführt: Werte nach Änderungen an Projekten, dem Embedding-Modell oder den Einstellungen aus und vergleiche.
 2. Die Zusammenfassung der letzten Auswertung:
 
    | Kennzahl | Zeigt |
    |---|---|
-   | <span class="ci-ui">Treffer@1</span>, <span class="ci-ui">Treffer@3</span>, <span class="ci-ui">Treffer@10</span> | Den Anteil der Anfragen, deren erwartetes Dokument das erste Ergebnis war, unter den ersten drei oder unter den ersten zehn lag. |
-   | <span class="ci-ui">Mittlerer reziproker Rang</span> | Den Durchschnitt von 1 ÷ Rang (1 für Rang 1, 0.5 für Rang 2, …, 0 bei einem Rang ausserhalb der ersten 10): eine Zahl für die gesamte Sammlung, 1.000 ist perfekt. |
-   | <span class="ci-ui">Mittlere Latenz</span> | Die durchschnittliche Dauer einer Anfrage, mit <span class="ci-ui">… von … Anfragen ausgewertet</span>. |
+   | <span class="ci-ui" data-key="HitAt1">Treffer@1</span>, <span class="ci-ui" data-key="HitAt3">Treffer@3</span>, <span class="ci-ui" data-key="HitAt10">Treffer@10</span> | Den Anteil der Anfragen, deren erwartetes Dokument das erste Ergebnis war, unter den ersten drei oder unter den ersten zehn lag. |
+   | <span class="ci-ui" data-key="MeanReciprocalRank">Mittlerer reziproker Rang</span> | Den Durchschnitt von 1 ÷ Rang (1 für Rang 1, 0.5 für Rang 2, …, 0 bei einem Rang ausserhalb der ersten 10): eine Zahl für die gesamte Sammlung, 1.000 ist perfekt. |
+   | <span class="ci-ui" data-key="AverageLatency">Mittlere Latenz</span> | Die durchschnittliche Dauer einer Anfrage, mit <span class="ci-ui">… von … Anfragen ausgewertet</span>. |
 
 3. Das Formular zum Hinzufügen einer Anfrage:
 
    | Feld | Werte | Hinweise |
    |---|---|---|
-   | <span class="ci-ui">Suchanfrage</span> | 1–500 Zeichen, erforderlich | Was ein Benutzer fragen würde. |
-   | <span class="ci-ui">Erwarteter Dokumentpfad</span> | 1–512 Zeichen, erforderlich, zum Beispiel `docs/orders.md` | Der Pfad des Dokuments, das gefunden werden soll, relativ zu seinem Quellordner, optional mit vorangestelltem Quellnamen. Ein Ergebnis zählt, wenn sein Pfad **mit diesem Text beginnt**, sodass ein Ordner (`src/Basket.API/`) jedes darin enthaltene Dokument akzeptiert. |
-   | <span class="ci-ui">Projekt</span> | <span class="ci-ui">Alle Projekte</span> oder ein Projekt | Wo die Anfrage sucht. |
-   | <span class="ci-ui">Modus</span> | <span class="ci-ui">Hybrid</span> (Standard), <span class="ci-ui">Stichwort</span>, <span class="ci-ui">Semantisch</span> | Der Suchmodus der Anfrage. |
+   | <span class="ci-ui" data-key="Query">Suchanfrage</span> | 1–500 Zeichen, erforderlich | Was ein Benutzer fragen würde. |
+   | <span class="ci-ui" data-key="ExpectedPath">Erwarteter Dokumentpfad</span> | 1–512 Zeichen, erforderlich, zum Beispiel `docs/orders.md` | Der Pfad des Dokuments, das gefunden werden soll, relativ zu seinem Quellordner, optional mit vorangestelltem Quellnamen. Ein Ergebnis zählt, wenn sein Pfad **mit diesem Text beginnt**, sodass ein Ordner (`src/Basket.API/`) jedes darin enthaltene Dokument akzeptiert. |
+   | <span class="ci-ui" data-key="GroupBy_project">Projekt</span> | <span class="ci-ui" data-key="AllProjects">Alle Projekte</span> oder ein Projekt | Wo die Anfrage sucht. |
+   | <span class="ci-ui" data-key="Mode">Modus</span> | <span class="ci-ui" data-key="ModeHybrid">Hybrid</span> (Standard), <span class="ci-ui" data-key="ModeKeyword">Stichwort</span>, <span class="ci-ui" data-key="ModeSemantic">Semantisch</span> | Der Suchmodus der Anfrage. |
 
-   <span class="ci-ui">Referenzanfrage hinzufügen</span> fügt sie hinzu (<span class="ci-ui">Referenzanfrage hinzugefügt.</span>); ausgewertet wird sie
+   <span class="ci-ui" data-key="AddReferenceQuery">Referenzanfrage hinzufügen</span> fügt sie hinzu (<span class="ci-ui" data-key="ReferenceQueryAdded">Referenzanfrage hinzugefügt.</span>); ausgewertet wird sie
    beim nächsten *Jetzt auswerten*.
-4. Die Tabelle: <span class="ci-ui">Suchanfrage</span>, <span class="ci-ui">Erwarteter Dokumentpfad</span>, <span class="ci-ui">Projekt</span>,
-   <span class="ci-ui">Modus</span>, <span class="ci-ui">Letzter Rang</span> (`#1` grün, `#2`–`#3` blau, weiter unten bernsteinfarben,
-   <span class="ci-ui">nicht in den Top 10</span> rot, `–` vor der ersten Auswertung), <span class="ci-ui">Letzte Latenz</span>,
-   <span class="ci-ui">Zuletzt ausgewertet</span> und die Schaltfläche zum Löschen. Beim Löschen erscheint die Frage <span class="ci-ui">Die Referenzanfrage
-   „…“ löschen?</span> und anschliessend die Bestätigung <span class="ci-ui">Referenzanfrage gelöscht.</span>
+4. Die Tabelle: <span class="ci-ui" data-key="Query">Suchanfrage</span>, <span class="ci-ui" data-key="ExpectedPath">Erwarteter Dokumentpfad</span>, <span class="ci-ui" data-key="GroupBy_project">Projekt</span>,
+   <span class="ci-ui" data-key="Mode">Modus</span>, <span class="ci-ui" data-key="LastRank">Letzter Rang</span> (`#1` grün, `#2`–`#3` blau, weiter unten bernsteinfarben,
+   <span class="ci-ui" data-key="NotInTop10">nicht in den Top 10</span> rot, `–` vor der ersten Auswertung), <span class="ci-ui" data-key="LastLatency">Letzte Latenz</span>,
+   <span class="ci-ui" data-key="LastEvaluated">Zuletzt ausgewertet</span> und die Schaltfläche zum Löschen. Beim Löschen erscheint die Frage <span class="ci-ui">Die Referenzanfrage
+   „…“ löschen?</span> und anschliessend die Bestätigung <span class="ci-ui" data-key="ReferenceQueryDeleted">Referenzanfrage gelöscht.</span>
 
 Das Hinzufügen und Löschen von Referenzanfragen wird im [Audit-Protokoll](../administration/security-and-audit) festgehalten
 (`reference-query.created`, `reference-query.deleted`). Es können höchstens 200 Referenzanfragen gespeichert werden.
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Gib die Anfrage ein.</span> | *Suchanfrage* ist leer. | Gib die Anfrage ein. |
-| <span class="ci-msg">Gib den Pfad des Dokuments ein, das gefunden werden soll.</span> | *Erwarteter Dokumentpfad* ist leer. | Gib den Pfad so ein, wie er in den Suchergebnissen angezeigt wird. |
+| <span class="ci-msg" data-key="ReferenceQueryRequired">Gib die Anfrage ein.</span> | *Suchanfrage* ist leer. | Gib die Anfrage ein. |
+| <span class="ci-msg" data-key="ExpectedPathRequired">Gib den Pfad des Dokuments ein, das gefunden werden soll.</span> | *Erwarteter Dokumentpfad* ist leer. | Gib den Pfad so ein, wie er in den Suchergebnissen angezeigt wird. |
 | <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | Ein Wert ist zu lang. | Kürze ihn. |
 | <span class="ci-msg">At most 200 reference queries are supported.</span> | Die Sammlung ist voll. | Lösche Anfragen, die du nicht mehr benötigst. |
-| <span class="ci-msg">Referenzanfrage nicht gefunden.</span> | Jemand anderes hat sie inzwischen gelöscht. | Keine Aktion erforderlich. |
-| <span class="ci-ui">Noch keine Referenzanfragen</span> – <span class="ci-ui">Füge typische Anfragen mit dem erwarteten Dokument hinzu, um die Trefferqualität über die Zeit zu verfolgen.</span> | Die Sammlung ist leer. | Füge die Fragen hinzu, die deine Benutzer tatsächlich stellen. |
+| <span class="ci-msg" data-key="ReferenceQueryNotFound">Referenzanfrage nicht gefunden.</span> | Jemand anderes hat sie inzwischen gelöscht. | Keine Aktion erforderlich. |
+| <span class="ci-ui" data-key="NoReferenceQueries">Noch keine Referenzanfragen</span> – <span class="ci-ui" data-key="NoReferenceQueriesHint">Füge typische Anfragen mit dem erwarteten Dokument hinzu, um die Trefferqualität über die Zeit zu verfolgen.</span> | Die Sammlung ist leer. | Füge die Fragen hinzu, die deine Benutzer tatsächlich stellen. |
 
 ## Meldungen {#messages}
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Der Suchqualitätsbericht konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | <span class="ci-ui">Erneut versuchen</span>; prüfe das Serverprotokoll. |
-| <span class="ci-ui">Keine Suchanfragen in diesem Zeitraum.</span> | Im Zeitraum hat niemand gesucht. | Wähle einen längeren Zeitraum. |
+| <span class="ci-msg" data-key="SearchQualityLoadFailed">Der Suchqualitätsbericht konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | <span class="ci-ui" data-key="AiRetry">Erneut versuchen</span>; prüfe das Serverprotokoll. |
+| <span class="ci-ui" data-key="NoSearchesInPeriod">Keine Suchanfragen in diesem Zeitraum.</span> | Im Zeitraum hat niemand gesucht. | Wähle einen längeren Zeitraum. |
 
 ## Anwendungsfälle {#use-cases}
 

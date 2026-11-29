@@ -11,9 +11,9 @@ Loki ve Tempo'nun önünde çalışan bir OpenTelemetry Collector veya Grafana A
 [Günlükler](./logs) sayfasının arama yaptığı diskteki günlük dosyalarını, yani **yerel günlük deposunu** yapılandırır.
 
 Kenar çubuğunda **Yönetim → Gözlemlenebilirlik** altında açın (adres `/admin/observability`). Yalnızca yöneticiler görebilir.
-Alt başlık: <span class="ci-ui">Metrikleri, izleri ve günlükleri Grafana, Prometheus, Loki, Tempo veya herhangi bir OpenTelemetry arka ucuna gönderin ve incelemeler için
+Alt başlık: <span class="ci-ui" data-key="ObsSubtitle">Metrikleri, izleri ve günlükleri Grafana, Prometheus, Loki, Tempo veya herhangi bir OpenTelemetry arka ucuna gönderin ve incelemeler için
 yerel bir günlük deposu tutun. Değişiklikler yeniden başlatma gerekmeden hemen uygulanır.</span>
-<span class="ci-ui">Günlükleri aç</span> düğmesi [Günlükler](./logs) sayfasını açar.
+<span class="ci-ui" data-key="ObsOpenLogs">Günlükleri aç</span> düğmesi [Günlükler](./logs) sayfasını açar.
 
 Uç nokta olmadan hiçbir şey sunucudan dışarı çıkmaz. Yerleşik izleme sayfaları ([İşlemler panosu](../user-guide/operations-dashboard),
 [Sistem izleyicisi](../user-guide/system-monitor), analiz sayfaları) bunların hiçbirine gerek duymadan çalışır; dışa aktarım, kendi
@@ -30,25 +30,25 @@ geçmiş tutmak isteyen kurulumlar içindir.
   ]}
 />
 
-1. <span class="ci-ui">Telemetri dışa aktarımı</span>: dışa aktarımın çalışıp çalışmadığı, nereye ve ne zamandan beri yapıldığı ([aşağıda](#the-status-cards)).
-2. <span class="ci-ui">Günlük deposu</span>: klasör, her günlüğün boyutu ve boş alan ([aşağıda](#the-status-cards)).
-3. <span class="ci-ui">OpenTelemetry'ye dışa aktarım</span>: uç nokta, protokol, aralık, başlıklar ve bağlantı testi
+1. <span class="ci-ui" data-key="ObsExportStatus">Telemetri dışa aktarımı</span>: dışa aktarımın çalışıp çalışmadığı, nereye ve ne zamandan beri yapıldığı ([aşağıda](#the-status-cards)).
+2. <span class="ci-ui" data-key="ObsLogStoreStatus">Günlük deposu</span>: klasör, her günlüğün boyutu ve boş alan ([aşağıda](#the-status-cards)).
+3. <span class="ci-ui" data-key="ObsExportTitle">OpenTelemetry'ye dışa aktarım</span>: uç nokta, protokol, aralık, başlıklar ve bağlantı testi
    ([aşağıda](#export-to-opentelemetry)).
 
-Dışa aktarım bölümünün altında <span class="ci-ui">Metrikler</span>: hangi metrik gruplarının gönderildiği ([aşağıda](#metrics)), ardından
-<span class="ci-ui">İzler</span>, <span class="ci-ui">OpenTelemetry'ye günlükler</span>, <span class="ci-ui">Gizlilik</span>,
-<span class="ci-ui">Yerel günlük deposu</span>: günlük dosyalarının klasörü, düzeyi, döndürme ayarları ve sınırları ([aşağıda](#local-log-store)) ile
-kaydetme çubuğu gelir. <span class="ci-ui">Kaydet</span> tümünü aynı anda uygular (<span class="ci-msg">Gözlemlenebilirlik ayarları kaydedildi ve
-uygulandı.</span>): dışa aktarıcılar yeniden başlatma gerekmeden yeniden oluşturulur veya durdurulur. <span class="ci-ui">Değişiklikleri at</span>, kaydedilmiş
+Dışa aktarım bölümünün altında <span class="ci-ui" data-key="ObsMetricsTitle">Metrikler</span>: hangi metrik gruplarının gönderildiği ([aşağıda](#metrics)), ardından
+<span class="ci-ui" data-key="ObsSignalTraces">İzler</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">OpenTelemetry'ye günlükler</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Gizlilik</span>,
+<span class="ci-ui" data-key="ObsLogStoreTitle">Yerel günlük deposu</span>: günlük dosyalarının klasörü, düzeyi, döndürme ayarları ve sınırları ([aşağıda](#local-log-store)) ile
+kaydetme çubuğu gelir. <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> tümünü aynı anda uygular (<span class="ci-msg" data-key="ObsSaved">Gözlemlenebilirlik ayarları kaydedildi ve
+uygulandı.</span>): dışa aktarıcılar yeniden başlatma gerekmeden yeniden oluşturulur veya durdurulur. <span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span>, kaydedilmiş
 ayarları yeniden yükler. Geçersiz değerler ilgili alanlarda işaretlenir ve formun üstünde listelenir; bu durumda hiçbir şey kaydedilmez. Ayarlar okunamadığında
-sayfa, yeniden deneme düğmesiyle birlikte <span class="ci-msg">Gözlemlenebilirlik ayarları yüklenemedi.</span> mesajını gösterir.
+sayfa, yeniden deneme düğmesiyle birlikte <span class="ci-msg" data-key="ObsLoadFailed">Gözlemlenebilirlik ayarları yüklenemedi.</span> mesajını gösterir.
 
 ## Ayarların kaynağı {#where-the-settings-come-from}
 
-1. **Bu sayfa.** Bir yönetici sayfayı kaydettiğinde buradaki ayarlar geçerli olur. Durum kartında <span class="ci-ui">Bu sayfadaki ayarlar geçerlidir.
+1. **Bu sayfa.** Bir yönetici sayfayı kaydettiğinde buradaki ayarlar geçerli olur. Durum kartında <span class="ci-ui" data-key="ObsSavedInDashboard">Bu sayfadaki ayarlar geçerlidir.
    Burada boş bırakılan değerler (uç nokta, protokol, başlıklar) OTEL_EXPORTER_OTLP_* ortam değişkenlerinden alınır.</span> yazar.
 2. **Yapılandırma** (`appsettings.json` dosyasındaki `ContextIndex:Observability` veya `ContextIndex__Observability__…` ortam değişkenleri)
-   bu sayfadaki ilk kaydetmeye kadar geçerlidir: <span class="ci-ui">Burada henüz kaydedilmiş ayar yok: yapılandırma geçerlidir
+   bu sayfadaki ilk kaydetmeye kadar geçerlidir: <span class="ci-ui" data-key="ObsFromConfiguration">Burada henüz kaydedilmiş ayar yok: yapılandırma geçerlidir
    (ContextIndex:Observability ve OTEL_EXPORTER_OTLP_* ortam değişkenleri). Bu sayfayı kaydetmek yapılandırmayı geçersiz kılar.</span> Anahtarlar
    [yapılandırma başvurusunda](./configuration-reference) listelenmiştir.
 3. **Standart OpenTelemetry değişkenleri** boş bırakılan değerleri doldurur: uç nokta ayarlanmamışsa `OTEL_EXPORTER_OTLP_ENDPOINT`,
@@ -73,32 +73,32 @@ bu sayfaya uğramadan çalışmaya devam eder: metrikler ve izler dışa aktarı
   ]}
 />
 
-1. Durum: <span class="ci-ui">Dışa aktarılıyor</span> ("canlı" animasyonuyla), <span class="ci-ui">Dışa aktarım başarısız</span> veya
-   kapalı olmasının nedeni: <span class="ci-ui">Kapalı</span>, <span class="ci-ui">Kapalı: uç nokta yok</span>, <span class="ci-ui">Kapalı: hiçbir şey seçilmedi</span>
-   (hiçbir sinyal açık değil) ya da <span class="ci-ui">Kapalı: dışa aktarım başlatılamadı (günlüğe bakın)</span>.
-2. Kullanılan <span class="ci-ui">OTLP uç noktası</span> ve <span class="ci-ui">Protokol</span> ile gönderilen <span class="ci-ui">Sinyaller</span>.
-3. <span class="ci-ui">Yapılandırıldığı yer</span>: <span class="ci-ui">Bu sayfa</span> veya <span class="ci-ui">Ortam
+1. Durum: <span class="ci-ui" data-key="ObsExportActive">Dışa aktarılıyor</span> ("canlı" animasyonuyla), <span class="ci-ui" data-key="ObsExportFailing">Dışa aktarım başarısız</span> veya
+   kapalı olmasının nedeni: <span class="ci-ui" data-key="AiRtOff">Kapalı</span>, <span class="ci-ui" data-key="ObsInactiveNoEndpoint">Kapalı: uç nokta yok</span>, <span class="ci-ui" data-key="ObsInactiveNothing">Kapalı: hiçbir şey seçilmedi</span>
+   (hiçbir sinyal açık değil) ya da <span class="ci-ui" data-key="ObsInactiveError">Kapalı: dışa aktarım başlatılamadı (günlüğe bakın)</span>.
+2. Kullanılan <span class="ci-ui" data-key="ObsEndpoint">OTLP uç noktası</span> ve <span class="ci-ui" data-key="ObsProtocol">Protokol</span> ile gönderilen <span class="ci-ui" data-key="ObsSignals">Sinyaller</span>.
+3. <span class="ci-ui" data-key="ObsSource">Yapılandırıldığı yer</span>: <span class="ci-ui" data-key="ObsSourceDashboard">Bu sayfa</span> veya <span class="ci-ui" data-key="ObsSourceEnvironment">Ortam
    (OTEL_EXPORTER_OTLP_ENDPOINT)</span>.
-4. <span class="ci-ui">Son başarılı dışa aktarım</span>.
-5. <span class="ci-ui">Son hata</span>: dışa aktarım başarısız olduğu sürece gösterilen dışa aktarıcı mesajı (bağlantı reddedildi, 401, TLS, zaman aşımı).
+4. <span class="ci-ui" data-key="ObsLastSuccess">Son başarılı dışa aktarım</span>.
+5. <span class="ci-ui" data-key="ObsLastError">Son hata</span>: dışa aktarım başarısız olduğu sürece gösterilen dışa aktarıcı mesajı (bağlantı reddedildi, 401, TLS, zaman aşımı).
 
 Son beş dakikadaki tüm dışa aktarımlar başarısız olduğunda
 [bildirim zilinde](../user-guide/interface) *Telemetri dışa aktarımı başarısız* uyarısı da görünür; bir sonraki başarılı dışa aktarımla kaybolur.
 
-<span class="ci-ui">Günlük deposu</span> kartı, <span class="ci-ui">Günlükler saklanıyor</span>, <span class="ci-ui">Günlük deposu
-kapalı.</span> veya <span class="ci-ui">Günlük klasörüne yazılamıyor</span> durumunu, <span class="ci-ui">Günlük klasörü</span> bilgisini, her günlüğün
-(<span class="ci-ui">Uygulama günlüğü</span>, <span class="ci-ui">Güvenlik günlüğü</span>) boyutunu, dosya sayısını ve en eski gününü, ayrıca
-<span class="ci-ui">Boş alan</span> bilgisini gösterir. Uyarılar:
+<span class="ci-ui" data-key="ObsLogStoreStatus">Günlük deposu</span> kartı, <span class="ci-ui" data-key="ObsLogStoreOn">Günlükler saklanıyor</span>, <span class="ci-ui" data-key="ObsLogStoreOff">Günlük deposu
+kapalı.</span> veya <span class="ci-ui" data-key="ObsLogStoreNotWritable">Günlük klasörüne yazılamıyor</span> durumunu, <span class="ci-ui" data-key="ObsLogFolder">Günlük klasörü</span> bilgisini, her günlüğün
+(<span class="ci-ui" data-key="ObsAppRetention">Uygulama günlüğü</span>, <span class="ci-ui" data-key="ObsSecurityLog">Güvenlik günlüğü</span>) boyutunu, dosya sayısını ve en eski gününü, ayrıca
+<span class="ci-ui" data-key="ObsFreeSpace">Boş alan</span> bilgisini gösterir. Uyarılar:
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">… klasörüne yazılamıyor: klasöre yeniden erişilebilene kadar günlükler varsayılan klasöre yazılır.</span> | Yapılandırılan klasöre (örneğin bir paylaşıma) yazılamıyor. Klasör her dakika yeniden denenir. | Paylaşıma erişilebildiğini ve hizmet hesabının oraya yazma izni olduğunu denetleyin; *Klasörü denetle* bunu test eder. |
-| <span class="ci-msg">Boyut sınırına ulaşıldı: yeni kayıtlar saklanmıyor (konsola veya hizmet günlüğüne ulaşmaya devam ederler).</span> | Bir günlük, *Durdur ve uyar* seçiliyken *Boyut sınırı* değerine ulaştı. | Sınırı artırın, [Günlükler](./logs) sayfasında eski dosyaları silin veya *En eski dosyaları sil* seçeneğini seçin. |
-| <span class="ci-msg">Günlük klasörünün bulunduğu birimde boş disk alanı az.</span> | Boş alan, *Uyarı eşiği* değerinin altında. | Birimde yer açın veya günlük klasörünü taşıyın. |
+| <span class="ci-msg" data-key="ObsCapReached">Boyut sınırına ulaşıldı: yeni kayıtlar saklanmıyor (konsola veya hizmet günlüğüne ulaşmaya devam ederler).</span> | Bir günlük, *Durdur ve uyar* seçiliyken *Boyut sınırı* değerine ulaştı. | Sınırı artırın, [Günlükler](./logs) sayfasında eski dosyaları silin veya *En eski dosyaları sil* seçeneğini seçin. |
+| <span class="ci-msg" data-key="ObsDiskLow">Günlük klasörünün bulunduğu birimde boş disk alanı az.</span> | Boş alan, *Uyarı eşiği* değerinin altında. | Birimde yer açın veya günlük klasörünü taşıyın. |
 
 ## OpenTelemetry'ye dışa aktarım {#export-to-opentelemetry}
 
-<span class="ci-ui">gRPC veya HTTP üzerinden OTLP; örneğin Grafana Cloud, bir OpenTelemetry Collector veya Grafana Alloy'a. Uç nokta olmadan hiçbir şey
+<span class="ci-ui" data-key="ObsExportHint">gRPC veya HTTP üzerinden OTLP; örneğin Grafana Cloud, bir OpenTelemetry Collector veya Grafana Alloy'a. Uç nokta olmadan hiçbir şey
 sunucudan dışarı çıkmaz.</span>
 
 <Screenshot
@@ -115,51 +115,51 @@ sunucudan dışarı çıkmaz.</span>
   ]}
 />
 
-1. <span class="ci-ui">Telemetri gönder</span>: <span class="ci-ui">Dışa aktarımın tamamını açar veya kapatır; yerel günlük deposu bundan
+1. <span class="ci-ui" data-key="ObsExportEnabled">Telemetri gönder</span>: <span class="ci-ui" data-key="ObsExportEnabledHint">Dışa aktarımın tamamını açar veya kapatır; yerel günlük deposu bundan
    etkilenmez.</span> (varsayılan olarak açık; uç nokta olmadan zaten hiçbir şey gönderilmez).
-2. <span class="ci-ui">OTLP uç noktası</span>: gRPC için `http://collector:4317`; HTTP için `/v1/metrics`, `/v1/traces` ve `/v1/logs` yollarının
+2. <span class="ci-ui" data-key="ObsEndpoint">OTLP uç noktası</span>: gRPC için `http://collector:4317`; HTTP için `/v1/metrics`, `/v1/traces` ve `/v1/logs` yollarının
    eklendiği temel URL (`http://collector:4318`, Grafana Cloud OTLP URL'si). Boşsa: `OTEL_EXPORTER_OTLP_ENDPOINT` değeri kullanılır ve alan bu
-   değişkeni belirtir. Kimlik bilgisi veya sorgu dizesi içeren bir adres reddedilir: <span class="ci-msg">Kimlik bilgisi ve sorgu dizesi içermeyen bir http:// veya https://
+   değişkeni belirtir. Kimlik bilgisi veya sorgu dizesi içeren bir adres reddedilir: <span class="ci-msg" data-key="ObsEndpointError">Kimlik bilgisi ve sorgu dizesi içermeyen bir http:// veya https://
    URL'si girin.</span>
-3. <span class="ci-ui">Protokol</span>: <span class="ci-ui">Otomatik (OTEL_EXPORTER_OTLP_PROTOCOL veya gRPC)</span>,
-   <span class="ci-ui">gRPC</span> veya <span class="ci-ui">HTTP (protobuf)</span>. <span class="ci-ui">Grafana Cloud HTTP kullanır; collector'lar
+3. <span class="ci-ui" data-key="ObsProtocol">Protokol</span>: <span class="ci-ui" data-key="ObsProtocolAutomatic">Otomatik (OTEL_EXPORTER_OTLP_PROTOCOL veya gRPC)</span>,
+   <span class="ci-ui" data-key="ObsProtocolGrpc">gRPC</span> veya <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>. <span class="ci-ui" data-key="ObsProtocolHint">Grafana Cloud HTTP kullanır; collector'lar
    ve Alloy her ikisini de kabul eder.</span>
-4. <span class="ci-ui">Dışa aktarım aralığı</span>: 1 ile 60 saniye arası, varsayılan 10 ([Canlı panolar](#live-dashboards)).
-5. API anahtarları ve token'lar için <span class="ci-ui">Başlıklar</span>; örneğin Grafana Cloud için `Authorization=Basic …`. Bunları
-   <span class="ci-ui">Yeni başlıklar</span> altında, her satırda bir tane olacak veya virgülle ayrılacak şekilde `name=value` biçiminde girin; boş bırakılırsa saklananlar korunur,
-   <span class="ci-ui">Saklanan başlıkları kaldır</span> bunları siler. Başlıklar, kurulumun anahtar halkasıyla şifrelenerek saklanır ve
+4. <span class="ci-ui" data-key="ObsInterval">Dışa aktarım aralığı</span>: 1 ile 60 saniye arası, varsayılan 10 ([Canlı panolar](#live-dashboards)).
+5. API anahtarları ve token'lar için <span class="ci-ui" data-key="ObsHeaders">Başlıklar</span>; örneğin Grafana Cloud için `Authorization=Basic …`. Bunları
+   <span class="ci-ui" data-key="ObsNewHeaders">Yeni başlıklar</span> altında, her satırda bir tane olacak veya virgülle ayrılacak şekilde `name=value` biçiminde girin; boş bırakılırsa saklananlar korunur,
+   <span class="ci-ui" data-key="ObsRemoveHeaders">Saklanan başlıkları kaldır</span> bunları siler. Başlıklar, kurulumun anahtar halkasıyla şifrelenerek saklanır ve
    **bir daha asla gösterilmez veya döndürülmez**: sayfada yalnızca adları listelenir (`Authorization: ••••••`). Hatalı biçimlendirilmiş bir başlık:
-   <span class="ci-msg">Her başlığı name=value biçiminde yazın (adlarda harfler, rakamlar, - _ .; değerlerde satır sonu yok).</span>
-6. <span class="ci-ui">Bağlantıyı test et</span>: <span class="ci-ui">Seçilen her sinyal için bu formdaki (henüz kaydedilmemiş)
+   <span class="ci-msg" data-key="ObsHeadersError">Her başlığı name=value biçiminde yazın (adlarda harfler, rakamlar, - _ .; değerlerde satır sonu yok).</span>
+6. <span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span>: <span class="ci-ui" data-key="ObsTestHint">Seçilen her sinyal için bu formdaki (henüz kaydedilmemiş)
    değerlerle bir test sinyali gönderir.</span> (bir `contextindex.connection_test` anlık değer metriği, bir span ve bir günlük kaydı). Hiçbir uç nokta yoksa:
-   <span class="ci-msg">Önce bir uç nokta girin (veya OTEL_EXPORTER_OTLP_ENDPOINT değişkenini ayarlayın).</span>
-7. Sonuç: <span class="ci-msg">Uç nokta test sinyallerini kabul etti.</span> veya <span class="ci-msg">Test başarısız oldu.</span>;
+   <span class="ci-msg" data-key="ObsTestNoEndpoint">Önce bir uç nokta girin (veya OTEL_EXPORTER_OTLP_ENDPOINT değişkenini ayarlayın).</span>
+7. Sonuç: <span class="ci-msg" data-key="ObsTestOk">Uç nokta test sinyallerini kabul etti.</span> veya <span class="ci-msg" data-key="ObsTestFailed">Test başarısız oldu.</span>;
    Metrikler, İzler ve Günlükler için ayrı ayrı *kabul edildi* veya *başarısız* durumu ve dışa aktarıcının hatası gösterilir.
 
 :::warning[5 saniyenin altındaki aralıklar]
 
-5 saniyenin altında sayfa şu uyarıyı verir: <span class="ci-msg">5 saniyenin altındaki bir aralık; ağ trafiğini, Prometheus
+5 saniyenin altında sayfa şu uyarıyı verir: <span class="ci-msg" data-key="ObsIntervalWarning">5 saniyenin altındaki bir aralık; ağ trafiğini, Prometheus
 veya Grafana Cloud depolamasını ve dışa aktarım için kullanılan CPU'yu katlar. min_refresh_interval düşürülmedikçe Grafana panoları en sık 5 saniyede bir
 yeniler. Kaydetmek ikinci bir onay ister ve denetim günlüğüne kaydedilir.</span> Kaydetme sırasında
-<span class="ci-ui">Her … saniyede bir dışa aktarılsın mı?</span> sorusu gösterilir; yalnızca <span class="ci-ui">Kısa aralığı kullan</span> seçeneği ayarı kaydeder.
+<span class="ci-ui">Her … saniyede bir dışa aktarılsın mı?</span> sorusu gösterilir; yalnızca <span class="ci-ui" data-key="ObsConfirmShortInterval">Kısa aralığı kullan</span> seçeneği ayarı kaydeder.
 
 :::
 
 ### İzler {#traces}
 
-<span class="ci-ui">Web arayüzüne, HTTP API'ye ve MCP'ye yapılan her istek ile her giden HTTP çağrısı için bir span. URL'ler yalnızca rota şablonlarını
-korur; sorgu dizeleri asla gönderilmez.</span> <span class="ci-ui">İz gönder</span> (varsayılan olarak açık) ve <span class="ci-ui">Örneklenen
+<span class="ci-ui" data-key="ObsTracesHint">Web arayüzüne, HTTP API'ye ve MCP'ye yapılan her istek ile her giden HTTP çağrısı için bir span. URL'ler yalnızca rota şablonlarını
+korur; sorgu dizeleri asla gönderilmez.</span> <span class="ci-ui" data-key="ObsTracesEnabled">İz gönder</span> (varsayılan olarak açık) ve <span class="ci-ui" data-key="ObsSampleRatio">Örneklenen
 istekler</span> (%1–100, varsayılan %100; üst öğeye dayalı oran örneklemesi).
 
 ### OpenTelemetry'ye günlükler {#logs-to-opentelemetry}
 
-<span class="ci-ui">Uygulama günlüğünü yerel günlük deposuna ek olarak Loki, Seq veya herhangi bir OTLP günlük arka ucuna gönderir. Mesajlardaki hassas bilgiler gizlenir.</span> <span class="ci-ui">Günlük gönder</span> (varsayılan olarak kapalı) ve <span class="ci-ui">Minimum düzey</span> (varsayılan
-Bilgi). <span class="ci-ui">Önce yapılandırmadaki günlük düzeyleri (Logging:LogLevel) uygulanır.</span>
+<span class="ci-ui" data-key="ObsOtlpLogsHint">Uygulama günlüğünü yerel günlük deposuna ek olarak Loki, Seq veya herhangi bir OTLP günlük arka ucuna gönderir. Mesajlardaki hassas bilgiler gizlenir.</span> <span class="ci-ui" data-key="ObsOtlpLogsEnabled">Günlük gönder</span> (varsayılan olarak kapalı) ve <span class="ci-ui" data-key="MinimumLevel">Minimum düzey</span> (varsayılan
+Bilgi). <span class="ci-ui" data-key="ObsMinimumLevelHint">Önce yapılandırmadaki günlük düzeyleri (Logging:LogLevel) uygulanır.</span>
 
 ### Gizlilik {#privacy}
 
-<span class="ci-ui">Asla dışa aktarılmaz: gizli bilgiler, API anahtarları, token'lar, sorgu metinleri, istemler, yanıtlar ve dosya içerikleri.</span>
-<span class="ci-ui">Metrik etiketlerinde kullanıcı adları</span> (varsayılan olarak kapalı): <span class="ci-ui">Kapalı: HTTP API ve MCP metrikleri yalnızca
+<span class="ci-ui" data-key="ObsPrivacyHint">Asla dışa aktarılmaz: gizli bilgiler, API anahtarları, token'lar, sorgu metinleri, istemler, yanıtlar ve dosya içerikleri.</span>
+<span class="ci-ui" data-key="ObsIncludeUserNames">Metrik etiketlerinde kullanıcı adları</span> (varsayılan olarak kapalı): <span class="ci-ui" data-key="ObsIncludeUserNamesHint">Kapalı: HTTP API ve MCP metrikleri yalnızca
 proje kimliklerini taşır. Açık: kişileri tanımlayabilecek kullanıcı adını (user.name) da taşır.</span>
 
 Verileri koruyan diğer önlemler:
@@ -173,7 +173,7 @@ Verileri koruyan diğer önlemler:
 
 ## Metrikler {#metrics}
 
-<span class="ci-ui">Nelerin gönderileceğini seçin. Her grup bir bütün olarak açılıp kapatılabilir veya parçalarını seçmek için genişletilebilir. Etiketler düşük
+<span class="ci-ui" data-key="ObsMetricsHint">Nelerin gönderileceğini seçin. Her grup bir bütün olarak açılıp kapatılabilir veya parçalarını seçmek için genişletilebilir. Etiketler düşük
 kardinalitelidir: proje kimlikleri, modeller, kanallar; asla sorgu metinleri, istemler, dosya içerikleri veya gizli bilgiler değil.</span>
 
 <Screenshot
@@ -187,35 +187,35 @@ kardinalitelidir: proje kimlikleri, modeller, kanallar; asla sorgu metinleri, is
   ]}
 />
 
-1. <span class="ci-ui">Metrik gönder</span> (varsayılan olarak açık).
+1. <span class="ci-ui" data-key="ObsMetricsEnabled">Metrik gönder</span> (varsayılan olarak açık).
 2. Açıklamasıyla birlikte, bir bütün olarak açılıp kapatılan bir grup.
-3. Genişletilmiş bir grup: her birinin kendi anahtarı olan parçaları (örneğin <span class="ci-ui">HTTP API uç noktaları</span> altındaki
-   <span class="ci-ui">API anahtarı başına</span>).
+3. Genişletilmiş bir grup: her birinin kendi anahtarı olan parçaları (örneğin <span class="ci-ui" data-key="ObsGroup_api">HTTP API uç noktaları</span> altındaki
+   <span class="ci-ui" data-key="ObsSet_api_keys">API anahtarı başına</span>).
 4. Grubun kaç parçasının seçildiği (<span class="ci-ui">1 / 2</span>).
 
-<span class="ci-ui">API anahtarı başına</span> (anahtar başına bir seri) dışında tüm parçalar varsayılan olarak açıktır. Süreler saniye cinsindendir; adlar,
+<span class="ci-ui" data-key="ObsSet_api_keys">API anahtarı başına</span> (anahtar başına bir seri) dışında tüm parçalar varsayılan olarak açıktır. Süreler saniye cinsindendir; adlar,
 ilgili bir kural varsa OpenTelemetry anlamsal kurallarını izler. Sayılar yerleşik sayfalarla aynı verilerden gelir, dolayısıyla eşleşir:
 örneğin CPU, [Sistem izleyicisi](../user-guide/system-monitor) sayfasında olduğu gibi Görev Yöneticisi, Etkinlik Monitörü veya `top` aracındaki değerdir.
 
 | Grup (parçalar) | Ölçüm araçları | Etiketler |
 |---|---|---|
-| <span class="ci-ui">HTTP istekleri</span> (gelen, giden) | `http.server.request.duration`, `http.server.active_requests`, `aspnetcore.diagnostics.exceptions` (işlenmeyen), `contextindex.requests`, `contextindex.request.duration`; giden `http.client.request.duration` | `contextindex.channel` (ui, api, mcp, oauth, health), `http.route`, `http.response.status_code`; `server.address` |
-| <span class="ci-ui">HTTP API uç noktaları</span> (API rotaları, API anahtarı başına) | `contextindex.api.request.duration`; `contextindex.api.key.requests` | `http.request.method`, `http.route`, `http.response.status_code`, `contextindex.project`, `user.name`\*; `contextindex.api_key.id` |
-| <span class="ci-ui">MCP araç çağrıları</span> | `mcp.server.operation.duration` (sayı, süre, `error.type`), `contextindex.mcp.tool.tokens` | `gen_ai.tool.name`, `mcp.method.name`, `network.transport`, `contextindex.project`, `user.name`\* |
-| <span class="ci-ui">Oturum açma ve oturumlar</span> (oturum açmalar ve oturumlar, OAuth token'ları, hız sınırları) | `contextindex.auth.signins`, `contextindex.auth.events` (parola değişiklikleri ve sıfırlamaları, kurtarma kodları, kilit açmalar, izin, API anahtarı ve kurulum olayları), Identity ve Blazor devre metrikleri; `contextindex.auth.oauth.tokens`; `contextindex.ratelimit.rejections`, `aspnetcore.rate_limiting.*` | outcome, method, `contextindex.audit.action`; `contextindex.oauth.event`; channel |
-| <span class="ci-ui">Arama</span> (sorgular, arama kalitesi) | `contextindex.search.queries`, `contextindex.search.duration`, `contextindex.search.results`; `contextindex.search.quality.score` | mode, channel, outcome (ok, empty, failed); `contextindex.search.quality.metric` (hit_at_1, hit_at_3, hit_at_10, mrr) |
-| <span class="ci-ui">Yapay zekâ sohbeti</span> (yanıtlar ve token'lar, onay kararları, modeller) | `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `contextindex.chat.time_to_first_token`, `contextindex.chat.generated_tokens` ve `contextindex.chat.generation.time` (saniyedeki token sayısı, bunların hızlarının oranıdır), `contextindex.chat.answers`, `contextindex.chat.conversations`, `contextindex.chat.retrieval.passages`, `contextindex.chat.tool_calls`; `contextindex.chat.consent.decisions`; `contextindex.chat.model.events`, `contextindex.chat.model.load.duration`, `contextindex.model.download.completed` | `gen_ai.request.model`, `gen_ai.token.type`, status, channel; allowed, allowed-once, declined; model, event, kind, outcome |
-| <span class="ci-ui">Dizinleme</span> (çalışmalar, dosyalar ve parçalar, izleme) | `contextindex.indexing.runs.started`, `contextindex.indexing.runs`, `contextindex.indexing.run.duration`, `contextindex.indexing.phase.duration`, `contextindex.indexing.runs.active`, `contextindex.indexing.runs.queued`; `contextindex.indexing.files.processed`, `contextindex.indexing.files`, `contextindex.indexing.chunks`, `contextindex.indexing.errors`; `contextindex.indexing.watch.events`, `.failures`, `.problems` | project, trigger, status, phase; outcome, stage |
-| <span class="ci-ui">Bilgi boyutu</span> | `contextindex.knowledge.documents`, `.chunks`, `.entities`, `.relations` | project |
-| <span class="ci-ui">Embedding'ler</span> (işleme hızı, vektör önbelleği) | `contextindex.embeddings.generated`, `contextindex.embeddings.batch.duration`, `contextindex.embeddings.failures`, `contextindex.embeddings.pending`; `contextindex.embeddings.cache.memory`, `contextindex.embeddings.cache.lookups` (SQLite depoları) | model, purpose (query, passage); hit, miss |
-| <span class="ci-ui">Bildirimler</span> | `contextindex.notifications.deliveries`, `contextindex.notifications.delivery.duration` | channel, outcome |
-| <span class="ci-ui">Eklentiler</span> | `contextindex.plugins.loaded`, `contextindex.plugins.loads` | outcome, reload |
-| <span class="ci-ui">İşlemler</span> | `contextindex.backups.runs`, `contextindex.backups.duration`, `contextindex.migrations.last_applied`, `contextindex.migrations.last_duration`, `contextindex.usage_statistics.reports` | outcome |
-| <span class="ci-ui">Veritabanı</span> (bağlantı havuzları, sorgular, boyut) | `db.client.connection.count` (used, idle), `db.client.connection.max` (PostgreSQL havuzları; SQLite'ta yoktur); Npgsql ve EF Core komut süresi; `contextindex.database.size` | pool, state |
-| <span class="ci-ui">Sistem kaynakları</span> | `system.cpu.utilization`, `process.cpu.utilization`, `system.memory.usage`, `system.memory.limit`, `process.memory.usage`, `system.filesystem.usage`/`.limit` (veri dizininin bulunduğu birim), `hw.gpu.utilization`, `hw.gpu.memory.usage`/`.limit`, `hw.gpu.memory.shared.usage`, `hw.temperature` (bir GPU veya sensör bunları bildirdiğinde), `contextindex.host.network.*`, `contextindex.host.disk.active` | `hw.id`, `hw.name`, `hw.vendor`, `hw.type` (gpu, npu), `hw.gpu.kind` (discrete, integrated, npu), state, mountpoint |
-| <span class="ci-ui">İşlem ve çalışma zamanı</span> | `process.uptime`, `contextindex.build.info` (sürüm), `contextindex.health.status` (1, 0.5, 0), .NET çalışma zamanı ölçeri (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
+| <span class="ci-ui" data-key="ObsGroup_http">HTTP istekleri</span> (gelen, giden) | `http.server.request.duration`, `http.server.active_requests`, `aspnetcore.diagnostics.exceptions` (işlenmeyen), `contextindex.requests`, `contextindex.request.duration`; giden `http.client.request.duration` | `contextindex.channel` (ui, api, mcp, oauth, health), `http.route`, `http.response.status_code`; `server.address` |
+| <span class="ci-ui" data-key="ObsGroup_api">HTTP API uç noktaları</span> (API rotaları, API anahtarı başına) | `contextindex.api.request.duration`; `contextindex.api.key.requests` | `http.request.method`, `http.route`, `http.response.status_code`, `contextindex.project`, `user.name`\*; `contextindex.api_key.id` |
+| <span class="ci-ui" data-key="ChannelMcpTools">MCP araç çağrıları</span> | `mcp.server.operation.duration` (sayı, süre, `error.type`), `contextindex.mcp.tool.tokens` | `gen_ai.tool.name`, `mcp.method.name`, `network.transport`, `contextindex.project`, `user.name`\* |
+| <span class="ci-ui" data-key="ObsGroup_auth">Oturum açma ve oturumlar</span> (oturum açmalar ve oturumlar, OAuth token'ları, hız sınırları) | `contextindex.auth.signins`, `contextindex.auth.events` (parola değişiklikleri ve sıfırlamaları, kurtarma kodları, kilit açmalar, izin, API anahtarı ve kurulum olayları), Identity ve Blazor devre metrikleri; `contextindex.auth.oauth.tokens`; `contextindex.ratelimit.rejections`, `aspnetcore.rate_limiting.*` | outcome, method, `contextindex.audit.action`; `contextindex.oauth.event`; channel |
+| <span class="ci-ui" data-key="ObsGroup_search">Arama</span> (sorgular, arama kalitesi) | `contextindex.search.queries`, `contextindex.search.duration`, `contextindex.search.results`; `contextindex.search.quality.score` | mode, channel, outcome (ok, empty, failed); `contextindex.search.quality.metric` (hit_at_1, hit_at_3, hit_at_10, mrr) |
+| <span class="ci-ui" data-key="MyUsageChat">Yapay zekâ sohbeti</span> (yanıtlar ve token'lar, onay kararları, modeller) | `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `contextindex.chat.time_to_first_token`, `contextindex.chat.generated_tokens` ve `contextindex.chat.generation.time` (saniyedeki token sayısı, bunların hızlarının oranıdır), `contextindex.chat.answers`, `contextindex.chat.conversations`, `contextindex.chat.retrieval.passages`, `contextindex.chat.tool_calls`; `contextindex.chat.consent.decisions`; `contextindex.chat.model.events`, `contextindex.chat.model.load.duration`, `contextindex.model.download.completed` | `gen_ai.request.model`, `gen_ai.token.type`, status, channel; allowed, allowed-once, declined; model, event, kind, outcome |
+| <span class="ci-ui" data-key="BudgetCategoryIndexing">Dizinleme</span> (çalışmalar, dosyalar ve parçalar, izleme) | `contextindex.indexing.runs.started`, `contextindex.indexing.runs`, `contextindex.indexing.run.duration`, `contextindex.indexing.phase.duration`, `contextindex.indexing.runs.active`, `contextindex.indexing.runs.queued`; `contextindex.indexing.files.processed`, `contextindex.indexing.files`, `contextindex.indexing.chunks`, `contextindex.indexing.errors`; `contextindex.indexing.watch.events`, `.failures`, `.problems` | project, trigger, status, phase; outcome, stage |
+| <span class="ci-ui" data-key="ObsGroup_knowledge">Bilgi boyutu</span> | `contextindex.knowledge.documents`, `.chunks`, `.entities`, `.relations` | project |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding'ler</span> (işleme hızı, vektör önbelleği) | `contextindex.embeddings.generated`, `contextindex.embeddings.batch.duration`, `contextindex.embeddings.failures`, `contextindex.embeddings.pending`; `contextindex.embeddings.cache.memory`, `contextindex.embeddings.cache.lookups` (SQLite depoları) | model, purpose (query, passage); hit, miss |
+| <span class="ci-ui" data-key="NavNotifications">Bildirimler</span> | `contextindex.notifications.deliveries`, `contextindex.notifications.delivery.duration` | channel, outcome |
+| <span class="ci-ui" data-key="DiagRptPlugins">Eklentiler</span> | `contextindex.plugins.loaded`, `contextindex.plugins.loads` | outcome, reload |
+| <span class="ci-ui" data-key="ObsGroup_operations">İşlemler</span> | `contextindex.backups.runs`, `contextindex.backups.duration`, `contextindex.migrations.last_applied`, `contextindex.migrations.last_duration`, `contextindex.usage_statistics.reports` | outcome |
+| <span class="ci-ui" data-key="Database">Veritabanı</span> (bağlantı havuzları, sorgular, boyut) | `db.client.connection.count` (used, idle), `db.client.connection.max` (PostgreSQL havuzları; SQLite'ta yoktur); Npgsql ve EF Core komut süresi; `contextindex.database.size` | pool, state |
+| <span class="ci-ui" data-key="ObsGroup_system">Sistem kaynakları</span> | `system.cpu.utilization`, `process.cpu.utilization`, `system.memory.usage`, `system.memory.limit`, `process.memory.usage`, `system.filesystem.usage`/`.limit` (veri dizininin bulunduğu birim), `hw.gpu.utilization`, `hw.gpu.memory.usage`/`.limit`, `hw.gpu.memory.shared.usage`, `hw.temperature` (bir GPU veya sensör bunları bildirdiğinde), `contextindex.host.network.*`, `contextindex.host.disk.active` | `hw.id`, `hw.name`, `hw.vendor`, `hw.type` (gpu, npu), `hw.gpu.kind` (discrete, integrated, npu), state, mountpoint |
+| <span class="ci-ui" data-key="ObsGroup_process">İşlem ve çalışma zamanı</span> | `process.uptime`, `contextindex.build.info` (sürüm), `contextindex.health.status` (1, 0.5, 0), .NET çalışma zamanı ölçeri (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
 
-\* yalnızca <span class="ci-ui">Metrik etiketlerinde kullanıcı adları</span> ile. Veritabanına ihtiyaç duyan anlık değer metrikleri (kuyruk, bilgi boyutu, bekleyen
+\* yalnızca <span class="ci-ui" data-key="ObsIncludeUserNames">Metrik etiketlerinde kullanıcı adları</span> ile. Veritabanına ihtiyaç duyan anlık değer metrikleri (kuyruk, bilgi boyutu, bekleyen
 embedding'ler, veritabanı boyutu, sağlık, arama kalitesi, eklentiler) her 15 saniyede bir ve yalnızca metrikler dışa aktarılırken yenilenir. API
 ve MCP metrikleri istek analizini izler: *İstek analizini ve kaynak geçmişini kaydet* açıkken kaydedilirler
 ([İzleme ayarları](./monitoring#collection)).
@@ -233,6 +233,7 @@ sürecin kaydettiği sayaçlardan oluşturulur; böylece yeni bir sayaç, bakım
 
 <Screenshot
   name="observability/exported"
+  pending
   alt="«Neler dışa aktarılır» paneli: her sinyalin durumu, hiçbir zaman dışa aktarılmayanlar ve kayıtlı metrikleriyle bir metrik grubu"
   marks={[
     {n: 1, region: 'signals'},
@@ -284,12 +285,12 @@ Panoyu **Dashboards → New → Import** yoluyla herhangi bir Grafana kurulumuna
 
 1. Grafana Cloud portalında yığınınızı açın → **OpenTelemetry** → *Configure*: OTLP uç noktasını
    (`https://otlp-gateway-<region>.grafana.net/otlp`) ve örnek kimliğini not edin ve bir erişim token'ı oluşturun.
-2. **Yönetim → Gözlemlenebilirlik** bölümünde: <span class="ci-ui">OTLP uç noktası</span> = bu URL, <span class="ci-ui">Protokol</span>
-   <span class="ci-ui">HTTP (protobuf)</span>, <span class="ci-ui">Yeni başlıklar</span> `Authorization=Basic <base64 of "instanceId:token">`,
-   istediğiniz sinyalleri seçin. <span class="ci-ui">Bağlantıyı test et</span> ve ardından <span class="ci-ui">Kaydet</span> düğmesine tıklayın.
+2. **Yönetim → Gözlemlenebilirlik** bölümünde: <span class="ci-ui" data-key="ObsEndpoint">OTLP uç noktası</span> = bu URL, <span class="ci-ui" data-key="ObsProtocol">Protokol</span>
+   <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>, <span class="ci-ui" data-key="ObsNewHeaders">Yeni başlıklar</span> `Authorization=Basic <base64 of "instanceId:token">`,
+   istediğiniz sinyalleri seçin. <span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> ve ardından <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> düğmesine tıklayın.
 3. `contextindex-dashboard.json` dosyasını içe aktarın ve yığının Prometheus ve Loki veri kaynaklarını seçin.
 
-Ücretsiz katman, etkin seri sayısını ve günlük hacmini sınırlar: <span class="ci-ui">API anahtarı başına</span> ve <span class="ci-ui">Metrik etiketlerinde kullanıcı adları</span>
+Ücretsiz katman, etkin seri sayısını ve günlük hacmini sınırlar: <span class="ci-ui" data-key="ObsSet_api_keys">API anahtarı başına</span> ve <span class="ci-ui" data-key="ObsIncludeUserNames">Metrik etiketlerinde kullanıcı adları</span>
 seçeneklerini kapalı, aralığı ise 10 s veya üzerinde tutun.
 
 ### Docker ile kendi ortamınızda barındırma {#self-hosted}
@@ -331,7 +332,7 @@ panosu, bu sayfayı açmaya gerek kalmadan web sunucusunun izlerini, metriklerin
 
 ## Yerel günlük deposu {#local-log-store}
 
-<span class="ci-ui">Sorunları incelemek için diskte yapılandırılmış günlükler (JSON Lines); Günlükler altında aranabilir. Dosyalar her gün veya
+<span class="ci-ui" data-key="ObsLogStoreHint">Sorunları incelemek için diskte yapılandırılmış günlükler (JSON Lines); Günlükler altında aranabilir. Dosyalar her gün veya
 belirli bir boyutta döndürülür ve sıkıştırılır. Aşağıda bir saklama süresi veya "En eski dosyaları sil" ayarlamadığınız sürece hiçbir şey otomatik olarak silinmez.</span>
 
 <Screenshot
@@ -349,38 +350,38 @@ belirli bir boyutta döndürülür ve sıkıştırılır. Aşağıda bir saklama
   ]}
 />
 
-1. <span class="ci-ui">Günlükleri sakla</span> (varsayılan olarak açık). <span class="ci-ui">Konsol, Windows Event Log ve journald günlüğü
+1. <span class="ci-ui" data-key="ObsLogStoreEnabled">Günlükleri sakla</span> (varsayılan olarak açık). <span class="ci-ui" data-key="ObsLogStoreEnabledHint">Konsol, Windows Event Log ve journald günlüğü
    her durumda eskisi gibi almaya devam eder.</span>
-2. <span class="ci-ui">Günlük klasörü</span>: <span class="ci-ui">Boş: veri dizinindeki günlük klasörü. Yerel bir klasör, eşlenmiş bir
+2. <span class="ci-ui" data-key="ObsLogFolder">Günlük klasörü</span>: <span class="ci-ui">Boş: veri dizinindeki günlük klasörü. Yerel bir klasör, eşlenmiş bir
    sürücü veya bir UNC paylaşımı (`\\server\logs\contextindex`). Klasöre yazılamıyorsa varsayılan klasör kullanılır ve bir uyarı
    gösterilir.</span> Yol mutlak olmalıdır: <span class="ci-msg">Mutlak bir yol girin (örneğin `D:\logs`,
    `/var/log/contextindex` veya `\\server\logs`).</span>
-3. <span class="ci-ui">Minimum düzey</span> (varsayılan Bilgi): <span class="ci-ui">Bu düzeyin altındaki kayıtlar saklanmaz.
+3. <span class="ci-ui" data-key="MinimumLevel">Minimum düzey</span> (varsayılan Bilgi): <span class="ci-ui" data-key="ObsStoreLevelHint">Bu düzeyin altındaki kayıtlar saklanmaz.
    Güvenlik kayıtları her zaman saklanır.</span>
-4. <span class="ci-ui">Döndürme boyutu</span> (1–1024 MB, varsayılan 32): <span class="ci-ui">Bir dosya bu boyuta ulaştığında ve
+4. <span class="ci-ui" data-key="ObsMaxFileSize">Döndürme boyutu</span> (1–1024 MB, varsayılan 32): <span class="ci-ui" data-key="ObsMaxFileSizeHint">Bir dosya bu boyuta ulaştığında ve
    gece yarısı (UTC) kapatılır ve sıkıştırılır.</span>
-5. <span class="ci-ui">Uyarı eşiği</span> (varsayılan 2048 MB): <span class="ci-ui">Günlük klasörünün bulunduğu birimde,
+5. <span class="ci-ui" data-key="ObsDiskWarning">Uyarı eşiği</span> (varsayılan 2048 MB): <span class="ci-ui" data-key="ObsDiskWarningHint">Günlük klasörünün bulunduğu birimde,
    altına düşüldüğünde uyarı verilen boş alan (0 = kapalı).</span>
-6. <span class="ci-ui">Klasörü denetle</span>: kaydetmeden önce alandaki klasörü test eder: <span class="ci-ui">Yazılabilir, … boş</span>
+6. <span class="ci-ui" data-key="ObsCheckFolder">Klasörü denetle</span>: kaydetmeden önce alandaki klasörü test eder: <span class="ci-ui">Yazılabilir, … boş</span>
    veya nedeni ile birlikte <span class="ci-ui">Yazılamıyor: …</span>.
-7. <span class="ci-ui">Uygulama günlüğü</span>: sınırları (aşağıda).
-8. <span class="ci-ui">Güvenlik günlüğü</span>: aynı alanlarla kendi sınırları.
+7. <span class="ci-ui" data-key="ObsAppRetention">Uygulama günlüğü</span>: sınırları (aşağıda).
+8. <span class="ci-ui" data-key="ObsSecurityLog">Güvenlik günlüğü</span>: aynı alanlarla kendi sınırları.
 
 Her günlüğün üç sınırı vardır:
 
 | Alan | Varsayılan | Anlamı |
 |---|---|---|
-| <span class="ci-ui">Saklama süresi</span> | 0 | <span class="ci-ui">0 = süresiz sakla (varsayılan). Daha eski dosyalar silinir.</span> (0–36.500 gün) |
-| <span class="ci-ui">Boyut sınırı</span> | 0 | <span class="ci-ui">0 = sınır yok (varsayılan).</span> Diğer durumlarda 16 MB ile 1 TB arasında ve en az bir dosya. |
-| <span class="ci-ui">Sınıra ulaşıldığında</span> | <span class="ci-ui">Durdur ve uyar</span> | <span class="ci-ui">Varsayılan: yeni kayıtları saklamayı durdur ve uyar; hiçbir şey silinmez.</span> <span class="ci-ui">En eski dosyaları sil</span> seçeneği ise en eski dosyaları siler. |
+| <span class="ci-ui" data-key="ObsRetentionDays">Saklama süresi</span> | 0 | <span class="ci-ui" data-key="ObsRetentionDaysHint">0 = süresiz sakla (varsayılan). Daha eski dosyalar silinir.</span> (0–36.500 gün) |
+| <span class="ci-ui" data-key="ObsSizeCap">Boyut sınırı</span> | 0 | <span class="ci-ui" data-key="ObsSizeCapHint">0 = sınır yok (varsayılan).</span> Diğer durumlarda 16 MB ile 1 TB arasında ve en az bir dosya. |
+| <span class="ci-ui" data-key="ObsSizeCapAction">Sınıra ulaşıldığında</span> | <span class="ci-ui" data-key="ObsCapStop">Durdur ve uyar</span> | <span class="ci-ui" data-key="ObsSizeCapActionHint">Varsayılan: yeni kayıtları saklamayı durdur ve uyar; hiçbir şey silinmez.</span> <span class="ci-ui" data-key="ObsCapDeleteOldest">En eski dosyaları sil</span> seçeneği ise en eski dosyaları siler. |
 
 :::danger[Otomatik silme ikinci bir onay gerektirir]
 
 Varsayılan olarak ContextIndex **bir günlük dosyasını asla kendiliğinden silmez**: günlükler süresiz tutulur ve yalnızca döndürülüp sıkıştırılır. Gün cinsinden bir saklama süresi
-veya *En eski dosyaları sil* seçeneği bu davranışı değiştirir: bölümde <span class="ci-msg">Günlük dosyaları otomatik olarak silinecek. Silinen
-günlükler geri yüklenemez ve bir incelemede eksik olabilir.</span> mesajı gösterilir ve kaydederken <span class="ci-ui">Günlükler otomatik olarak
-silinsin mi?</span> sorusu sorulur (<span class="ci-msg">Bir saklama süresi veya "En eski dosyaları sil" ile günlük dosyaları sorulmadan silinir. Silinen günlükler
-geri yüklenemez. Değişiklik adınızla birlikte denetim günlüğüne kaydedilir.</span>). Yalnızca <span class="ci-ui">Otomatik olarak
+veya *En eski dosyaları sil* seçeneği bu davranışı değiştirir: bölümde <span class="ci-msg" data-key="ObsAutoDeleteWarning">Günlük dosyaları otomatik olarak silinecek. Silinen
+günlükler geri yüklenemez ve bir incelemede eksik olabilir.</span> mesajı gösterilir ve kaydederken <span class="ci-ui" data-key="ObsAutoDeleteConfirmTitle">Günlükler otomatik olarak
+silinsin mi?</span> sorusu sorulur (<span class="ci-msg" data-key="ObsAutoDeleteConfirm">Bir saklama süresi veya "En eski dosyaları sil" ile günlük dosyaları sorulmadan silinir. Silinen günlükler
+geri yüklenemez. Değişiklik adınızla birlikte denetim günlüğüne kaydedilir.</span>). Yalnızca <span class="ci-ui" data-key="ObsConfirmAutoDelete">Otomatik olarak
 sil</span> seçeneği ayarı kaydeder; değişiklik denetim günlüğüne `logs.auto-delete-enabled` olarak kaydedilir.
 
 :::

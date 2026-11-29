@@ -8,13 +8,13 @@ import Screenshot from '@site/src/components/Screenshot';
 **Anmeldemethoden** legt fest, wie sich lokale Konten zusätzlich zu ihrem Passwort anmelden: zweistufige Verifizierung mit einer
 Authenticator-App, einem Passkey oder einem Code per E-Mail oder SMS sowie Anmeldung ohne Passwort mit einem Passkey oder einem Link per E-Mail. Öffne die Seite in der Seitenleiste unter
 **Administration → Anmeldemethoden** (Adresse `/admin/sign-in`). Nur Administratoren sehen die Seite. Auf der Seite steht
-<span class="ci-ui">Zweistufige Verifizierung, Passkeys und Anmeldelinks für lokale Konten.</span>
+<span class="ci-ui" data-key="SignInPolicySubtitle">Zweistufige Verifizierung, Passkeys und Anmeldelinks für lokale Konten.</span>
 
 Was Benutzer sehen und tun (der zweite Schritt, Methoden im Profil hinzufügen): [Anmeldung und Kontosicherheit](../user-guide/signing-in).
 
 :::info[Nur lokale Konten]
 
-<span class="ci-ui">Gilt nur für lokale Konten. Konten des Identitätsanbieters melden sich dort an; API-Schlüssel und OAuth-Tokens von MCP-Clients sind nicht betroffen.</span> Konfiguriere für Konten mit Single Sign-on die Multi-Faktor-Authentifizierung beim Identitätsanbieter.
+<span class="ci-ui" data-key="SignInPolicyScope">Gilt nur für lokale Konten. Konten des Identitätsanbieters melden sich dort an; API-Schlüssel und OAuth-Tokens von MCP-Clients sind nicht betroffen.</span> Konfiguriere für Konten mit Single Sign-on die Multi-Faktor-Authentifizierung beim Identitätsanbieter.
 
 :::
 
@@ -29,65 +29,65 @@ Was Benutzer sehen und tun (der zweite Schritt, Methoden im Profil hinzufügen):
   ]}
 />
 
-1. <span class="ci-ui">Speichern</span> und <span class="ci-ui">Änderungen verwerfen</span>. Änderungen gelten nach dem Speichern: <span class="ci-ui">Die Anmelderichtlinie wurde gespeichert.</span>
-2. <span class="ci-ui">Wer einen zweiten Faktor braucht</span> und gemerkte Geräte ([unten](#who-needs-a-second-factor)).
-3. <span class="ci-ui">Erlaubte Methoden</span> ([unten](#allowed-methods)).
-4. <span class="ci-ui">SMS-Anbieter</span> ([unten](#sms-provider)).
+1. <span class="ci-ui" data-key="PluginCredentialSave">Speichern</span> und <span class="ci-ui" data-key="DiscardChanges">Änderungen verwerfen</span>. Änderungen gelten nach dem Speichern: <span class="ci-ui" data-key="SignInPolicySaved">Die Anmelderichtlinie wurde gespeichert.</span>
+2. <span class="ci-ui" data-key="SignInPolicyRequirement">Wer einen zweiten Faktor braucht</span> und gemerkte Geräte ([unten](#who-needs-a-second-factor)).
+3. <span class="ci-ui" data-key="SignInPolicyMethods">Erlaubte Methoden</span> ([unten](#allowed-methods)).
+4. <span class="ci-ui" data-key="SmsProviderTitle">SMS-Anbieter</span> ([unten](#sms-provider)).
 
 ## Die Methoden {#the-methods}
 
 | Methode | Art | Standard | Voraussetzung |
 |---|---|---|---|
-| <span class="ci-ui">Authenticator-App</span> (TOTP) | zweiter Faktor | erlaubt | keine; funktioniert offline |
-| <span class="ci-ui">Passkey</span> (WebAuthn / FIDO2) | Anmeldung ohne Passwort oder zweiter Faktor | erlaubt | HTTPS mit einem Hostnamen oder `http://localhost` ([unten](#passkeys-behind-a-reverse-proxy)) |
-| <span class="ci-ui">Code per E-Mail</span> | zweiter Faktor | erlaubt | funktionierende E-Mail: unter [Benachrichtigungen](./notifications#e-mail-smtp) eingerichtet und erfolgreich getestet |
-| <span class="ci-ui">Anmeldelinks per E-Mail</span> | Anmeldung ohne Passwort (ersetzt das Passwort, nicht den zweiten Faktor) | **aus** | funktionierende E-Mail und eine öffentliche Adresse des Servers |
-| <span class="ci-ui">Code per SMS</span> | zweiter Faktor | **aus** | ein [SMS-Anbieter](#sms-provider), dessen letzte Test-SMS erfolgreich war |
+| <span class="ci-ui" data-key="SignInKindAuthenticator">Authenticator-App</span> (TOTP) | zweiter Faktor | erlaubt | keine; funktioniert offline |
+| <span class="ci-ui" data-key="SignInKindPasskey">Passkey</span> (WebAuthn / FIDO2) | Anmeldung ohne Passwort oder zweiter Faktor | erlaubt | HTTPS mit einem Hostnamen oder `http://localhost` ([unten](#passkeys-behind-a-reverse-proxy)) |
+| <span class="ci-ui" data-key="SignInKindEmail">Code per E-Mail</span> | zweiter Faktor | erlaubt | funktionierende E-Mail: unter [Benachrichtigungen](./notifications#e-mail-smtp) eingerichtet und erfolgreich getestet |
+| <span class="ci-ui" data-key="SignInPolicyLinks">Anmeldelinks per E-Mail</span> | Anmeldung ohne Passwort (ersetzt das Passwort, nicht den zweiten Faktor) | **aus** | funktionierende E-Mail und eine öffentliche Adresse des Servers |
+| <span class="ci-ui" data-key="SignInKindSms">Code per SMS</span> | zweiter Faktor | **aus** | ein [SMS-Anbieter](#sms-provider), dessen letzte Test-SMS erfolgreich war |
 
 **Wiederherstellungscodes** werden anstelle eines zweiten Faktors immer akzeptiert und können nicht deaktiviert werden ([Passwortwiederherstellung](./password-recovery)).
 
 ## Wer einen zweiten Faktor braucht {#who-needs-a-second-factor}
 
-<span class="ci-ui">Konten ohne erforderlichen zweiten Faktor richten bei der nächsten Anmeldung einen ein.</span>
+<span class="ci-ui" data-key="SignInPolicyRequirementHint">Konten ohne erforderlichen zweiten Faktor richten bei der nächsten Anmeldung einen ein.</span>
 
 | Option | Bedeutung |
 |---|---|
-| <span class="ci-ui">Optional</span> (Standard) | <span class="ci-ui">Die Benutzer entscheiden selbst. Ein eingerichteter zweiter Faktor wird immer abgefragt.</span> |
-| <span class="ci-ui">Administratoren</span> | <span class="ci-ui">Administratoren müssen einen zweiten Faktor ausser SMS verwenden.</span> |
-| <span class="ci-ui">Alle</span> | <span class="ci-ui">Jedes lokale Konto muss einen zweiten Faktor verwenden.</span> |
+| <span class="ci-ui" data-key="PluginPermissionOptional">Optional</span> (Standard) | <span class="ci-ui" data-key="SignInRequirementOptionalHint">Die Benutzer entscheiden selbst. Ein eingerichteter zweiter Faktor wird immer abgefragt.</span> |
+| <span class="ci-ui" data-key="SignInRequirementAdministrators">Administratoren</span> | <span class="ci-ui" data-key="SignInRequirementAdministratorsHint">Administratoren müssen einen zweiten Faktor ausser SMS verwenden.</span> |
+| <span class="ci-ui" data-key="SignInRequirementEveryone">Alle</span> | <span class="ci-ui" data-key="SignInRequirementEveryoneHint">Jedes lokale Konto muss einen zweiten Faktor verwenden.</span> |
 
-Ein Konto, dem ein erforderlicher Faktor fehlt, wird bei der nächsten Anmeldung zu <span class="ci-ui">Zweistufige Verifizierung einrichten</span> geführt. Bis ein
+Ein Konto, dem ein erforderlicher Faktor fehlt, wird bei der nächsten Anmeldung zu <span class="ci-ui" data-key="TwoFactorSetupTitle">Zweistufige Verifizierung einrichten</span> geführt. Bis ein
 Faktor eingerichtet ist, kann diese Browsersitzung nur die Einrichtungsseite und die Abmeldung aufrufen; die HTTP-API, MCP und die interaktiven Seiten antworten für die
 Sitzung mit `403`. Unter den Optionen steht: <span class="ci-ui">Lokale Konten mit zweitem Faktor: … von ….</span>
 
 **Warum SMS für Administratoren nie zählt.** SMS ist der schwächste Faktor: Nummern können übernommen (SIM-Swapping) und Nachrichten
 abgefangen werden. Ein Administrator braucht deshalb immer eine Authenticator-App, einen Passkey oder Codes per E-Mail: Ein Administrator kann SMS
 nicht als einzigen Faktor hinzufügen und den letzten Faktor neben SMS nicht entfernen
-(<span class="ci-msg">Administratoren brauchen neben SMS einen weiteren zweiten Faktor (Authenticator-App, Passkey oder E-Mail-Code).</span>).
+(<span class="ci-msg" data-key="Svc_SignInAdminSmsNotAlone">Administratoren brauchen neben SMS einen weiteren zweiten Faktor (Authenticator-App, Passkey oder E-Mail-Code).</span>).
 
-<span class="ci-ui">Geräte merken (Tage)</span>: <span class="ci-ui">0 schaltet „Dieses Gerät merken“ aus. Höchstens 90 Tage.</span> Standard:
+<span class="ci-ui" data-key="SignInPolicyRememberDays">Geräte merken (Tage)</span>: <span class="ci-ui" data-key="SignInPolicyRememberDaysHint">0 schaltet „Dieses Gerät merken“ aus. Höchstens 90 Tage.</span> Standard:
 0. Bei einem Wert bietet der zweite Schritt <span class="ci-ui">Dieses Gerät … Tage merken</span> an: Der Browser überspringt dann für diese Zeit den zweiten
 Schritt. Das gemerkte Gerät wird wieder ignoriert, wenn du den Wert senkst oder deaktivierst, nach jedem Zurücksetzen des Passworts, nachdem ein
 Administrator die Methoden des Benutzers zurückgesetzt hat, wenn der Benutzer seine gemerkten Geräte vergisst oder einen zweiten Faktor entfernt.
 
 ## Erlaubte Methoden {#allowed-methods}
 
-<span class="ci-ui">Methoden, die Benutzer einrichten und verwenden dürfen. Wiederherstellungscodes werden anstelle eines zweiten Faktors immer akzeptiert.</span>
+<span class="ci-ui" data-key="SignInPolicyMethodsHint">Methoden, die Benutzer einrichten und verwenden dürfen. Wiederherstellungscodes werden anstelle eines zweiten Faktors immer akzeptiert.</span>
 
 | Schalter | Hinweis |
 |---|---|
-| <span class="ci-ui">Authenticator-App</span> | <span class="ci-ui">Codes einer App auf dem Smartphone (TOTP). Funktioniert offline.</span> |
-| <span class="ci-ui">Passkey</span> | <span class="ci-ui">Phishing-resistente Anmeldung mit der Bildschirmsperre des Geräts oder einem Sicherheitsschlüssel. Erfordert HTTPS oder localhost.</span> |
-| <span class="ci-ui">Code per E-Mail</span> | <span class="ci-ui">6-stellige Codes per E-Mail, 10 Minuten gültig.</span> Ohne funktionierende E-Mail: <span class="ci-ui">Erfordert funktionierende E-Mail (in Benachrichtigungen eingerichtet und getestet).</span> mit einem Link zu den <span class="ci-ui">E-Mail-Einstellungen</span>. |
-| <span class="ci-ui">Code per SMS</span> | <span class="ci-ui">Der schwächste Faktor (SIM-Swapping, Abfangen). Nie der einzige zweite Faktor von Administratoren.</span> |
-| <span class="ci-ui">Anmeldelinks per E-Mail</span> | <span class="ci-ui">Anmeldung ohne Passwort mit einem Einmal-Link (15 Minuten), der nur in dem Browser funktioniert, der ihn angefordert hat.</span> Ohne funktionierende E-Mail oder öffentliche Adresse: <span class="ci-ui">Erfordert funktionierende E-Mail und eine öffentliche Adresse dieses Servers.</span> |
+| <span class="ci-ui" data-key="SignInKindAuthenticator">Authenticator-App</span> | <span class="ci-ui" data-key="SignInPolicyAuthenticatorHint">Codes einer App auf dem Smartphone (TOTP). Funktioniert offline.</span> |
+| <span class="ci-ui" data-key="SignInKindPasskey">Passkey</span> | <span class="ci-ui" data-key="SignInPolicyPasskeysHint">Phishing-resistente Anmeldung mit der Bildschirmsperre des Geräts oder einem Sicherheitsschlüssel. Erfordert HTTPS oder localhost.</span> |
+| <span class="ci-ui" data-key="SignInKindEmail">Code per E-Mail</span> | <span class="ci-ui" data-key="SignInPolicyEmailHint">6-stellige Codes per E-Mail, 10 Minuten gültig.</span> Ohne funktionierende E-Mail: <span class="ci-ui" data-key="SignInPolicyEmailUnavailable">Erfordert funktionierende E-Mail (in Benachrichtigungen eingerichtet und getestet).</span> mit einem Link zu den <span class="ci-ui" data-key="EmailResetSmtpSettings">E-Mail-Einstellungen</span>. |
+| <span class="ci-ui" data-key="SignInKindSms">Code per SMS</span> | <span class="ci-ui" data-key="SignInPolicySmsHint">Der schwächste Faktor (SIM-Swapping, Abfangen). Nie der einzige zweite Faktor von Administratoren.</span> |
+| <span class="ci-ui" data-key="SignInPolicyLinks">Anmeldelinks per E-Mail</span> | <span class="ci-ui" data-key="SignInPolicyLinksHint">Anmeldung ohne Passwort mit einem Einmal-Link (15 Minuten), der nur in dem Browser funktioniert, der ihn angefordert hat.</span> Ohne funktionierende E-Mail oder öffentliche Adresse: <span class="ci-ui" data-key="SignInPolicyLinksUnavailable">Erfordert funktionierende E-Mail und eine öffentliche Adresse dieses Servers.</span> |
 
 Wenn du eine Art deaktivierst, endet ihre Nutzung sofort: Methoden dieser Art, die Benutzer eingerichtet haben, werden nicht mehr angeboten.
 
 | Meldung | Ursache |
 |---|---|
-| <span class="ci-msg">SMS darf nicht der einzige erlaubte zweite Faktor sein: Erlaube zusätzlich Authenticator-Apps, Passkeys oder E-Mail-Codes.</span> | Nur SMS ist erlaubt. |
-| <span class="ci-msg">Erlaube mindestens einen zweiten Faktor, um einen verlangen zu können.</span> | Ein zweiter Faktor ist erforderlich, aber keine Art ist erlaubt. |
+| <span class="ci-msg" data-key="Svc_SignInSmsNotAlone">SMS darf nicht der einzige erlaubte zweite Faktor sein: Erlaube zusätzlich Authenticator-Apps, Passkeys oder E-Mail-Codes.</span> | Nur SMS ist erlaubt. |
+| <span class="ci-msg" data-key="Svc_SignInRequirementNeedsMethod">Erlaube mindestens einen zweiten Faktor, um einen verlangen zu können.</span> | Ein zweiter Faktor ist erforderlich, aber keine Art ist erlaubt. |
 
 ### So funktionieren die Methoden {#how-the-methods-work}
 
@@ -104,8 +104,8 @@ Der zweite Schritt selbst muss innerhalb von 10 Minuten abgeschlossen werden.
 
 ## SMS-Anbieter {#sms-provider}
 
-<span class="ci-ui">Sendet SMS-Codes. Codes per SMS werden erst angeboten, wenn eine Test-SMS mit den aktuellen Einstellungen erfolgreich war.</span> Die Seite
-wiederholt die Warnung: <span class="ci-ui">SMS ist der schwächste zweite Faktor: Nummern können übernommen (SIM-Swapping) und Nachrichten abgefangen werden. SMS ist standardmässig aus und nie der einzige zweite Faktor von Administratoren.</span>
+<span class="ci-ui" data-key="SmsProviderHint">Sendet SMS-Codes. Codes per SMS werden erst angeboten, wenn eine Test-SMS mit den aktuellen Einstellungen erfolgreich war.</span> Die Seite
+wiederholt die Warnung: <span class="ci-ui" data-key="SmsWeakestFactor">SMS ist der schwächste zweite Faktor: Nummern können übernommen (SIM-Swapping) und Nachrichten abgefangen werden. SMS ist standardmässig aus und nie der einzige zweite Faktor von Administratoren.</span>
 
 <Screenshot
   name="sign-in-methods/sms"
@@ -120,35 +120,35 @@ wiederholt die Warnung: <span class="ci-ui">SMS ist der schwächste zweite Fakto
   ]}
 />
 
-1. <span class="ci-ui">Anbieter</span>: <span class="ci-ui">Keiner (SMS aus)</span>, Twilio oder <span class="ci-ui">HTTP-Gateway</span>.
-2. Twilio: <span class="ci-ui">Konto-SID</span> (beginnt mit `AC`).
-3. <span class="ci-ui">Absender</span>: <span class="ci-ui">Eine Twilio-Telefonnummer (+…) oder die SID eines Messaging-Dienstes (MG…).</span>
-4. <span class="ci-ui">Auth-Token</span>: <span class="ci-ui">Verschlüsselt gespeichert. Leer lassen, um den Wert zu behalten.</span> (oder <span
-   class="ci-ui">Noch nicht gespeichert.</span>).
-5. <span class="ci-ui">Testnummer</span> und <span class="ci-ui">Test-SMS senden</span>.
+1. <span class="ci-ui" data-key="AiProvider">Anbieter</span>: <span class="ci-ui" data-key="SmsProviderNone">Keiner (SMS aus)</span>, Twilio oder <span class="ci-ui" data-key="SmsProviderHttp">HTTP-Gateway</span>.
+2. Twilio: <span class="ci-ui" data-key="SmsTwilioAccountSid">Konto-SID</span> (beginnt mit `AC`).
+3. <span class="ci-ui" data-key="SmsTwilioFrom">Absender</span>: <span class="ci-ui" data-key="SmsTwilioFromHint">Eine Twilio-Telefonnummer (+…) oder die SID eines Messaging-Dienstes (MG…).</span>
+4. <span class="ci-ui" data-key="SmsTwilioToken">Auth-Token</span>: <span class="ci-ui" data-key="SmsSecretStored">Verschlüsselt gespeichert. Leer lassen, um den Wert zu behalten.</span> (oder <span
+   class="ci-ui" data-key="SmsSecretMissing">Noch nicht gespeichert.</span>).
+5. <span class="ci-ui" data-key="SmsTestTo">Testnummer</span> und <span class="ci-ui" data-key="SmsTest">Test-SMS senden</span>.
 6. Der letzte Test: <span class="ci-ui">Letzter Test …: gesendet.</span> oder <span class="ci-ui">Letzter Test … fehlgeschlagen: …</span>
 
-Wähle für jeden anderen Anbieter <span class="ci-ui">HTTP-Gateway</span>:
+Wähle für jeden anderen Anbieter <span class="ci-ui" data-key="SmsProviderHttp">HTTP-Gateway</span>:
 
 | Feld | Bedeutung |
 |---|---|
-| <span class="ci-ui">Gateway-URL</span> | Eine absolute `https`-URL (`http` nur für diesen Rechner), ohne Benutzername und Passwort. <span class="ci-ui">Platzhalter:</span> `{to}` <span class="ci-ui">(die Telefonnummer) und</span> `{message}` <span class="ci-ui">(der Text) werden ersetzt.</span> |
-| <span class="ci-ui">Methode</span> | POST oder GET. |
-| <span class="ci-ui">Inhaltstyp</span> | `application/json` oder `application/x-www-form-urlencoded`. |
-| <span class="ci-ui">Authentifizierungs-Header (optional)</span> | Der Header-Name, zum Beispiel `Authorization`. |
-| <span class="ci-ui">Header-Wert</span> | Verschlüsselt gespeichert, nie erneut angezeigt. |
-| <span class="ci-ui">Request-Body (optional)</span> | Eine Vorlage mit denselben Platzhaltern. Die URL oder der Body muss beide enthalten. |
+| <span class="ci-ui" data-key="SmsHttpUrl">Gateway-URL</span> | Eine absolute `https`-URL (`http` nur für diesen Rechner), ohne Benutzername und Passwort. <span class="ci-ui">Platzhalter:</span> `{to}` <span class="ci-ui">(die Telefonnummer) und</span> `{message}` <span class="ci-ui">(der Text) werden ersetzt.</span> |
+| <span class="ci-ui" data-key="MigrationMethod">Methode</span> | POST oder GET. |
+| <span class="ci-ui" data-key="SmsHttpContentType">Inhaltstyp</span> | `application/json` oder `application/x-www-form-urlencoded`. |
+| <span class="ci-ui" data-key="SmsHttpAuthHeader">Authentifizierungs-Header (optional)</span> | Der Header-Name, zum Beispiel `Authorization`. |
+| <span class="ci-ui" data-key="SmsHttpAuthValue">Header-Wert</span> | Verschlüsselt gespeichert, nie erneut angezeigt. |
+| <span class="ci-ui" data-key="SmsHttpBody">Request-Body (optional)</span> | Eine Vorlage mit denselben Platzhaltern. Die URL oder der Body muss beide enthalten. |
 
-<span class="ci-ui">Speichere zuerst die Einstellungen; nach jeder Änderung braucht es eine neue Test-SMS, bevor Codes per SMS angeboten werden.</span> Eine geänderte Einstellung
+<span class="ci-ui" data-key="SmsTestRequired">Speichere zuerst die Einstellungen; nach jeder Änderung braucht es eine neue Test-SMS, bevor Codes per SMS angeboten werden.</span> Eine geänderte Einstellung
 oder ein geändertes Geheimnis gilt als ungetestet. Das Twilio-Auth-Token und der Header-Wert werden mit den Data-Protection-Schlüsseln der Installation verschlüsselt und
 nie angezeigt, zurückgegeben oder im Audit-Protokoll erfasst.
 
 | Meldung | Ursache |
 |---|---|
-| <span class="ci-msg">Gib die SID des Twilio-Kontos ein (sie beginnt mit AC).</span> | Fehlende oder falsche Konto-SID. |
-| <span class="ci-msg">Gib den Absender als Telefonnummer im internationalen Format oder als SID eines Messaging-Dienstes (MG…) ein.</span> | Falscher Absender. |
-| <span class="ci-msg">Gib eine absolute https-URL ohne Benutzername und Passwort ein (http nur für diesen Rechner).</span> | Falsche Gateway-URL. |
-| <span class="ci-msg">Die URL oder der Body muss beide Platzhalter enthalten: die Telefonnummer und den Text.</span> | Ein Platzhalter fehlt. |
+| <span class="ci-msg" data-key="Svc_SmsTwilioAccountInvalid">Gib die SID des Twilio-Kontos ein (sie beginnt mit AC).</span> | Fehlende oder falsche Konto-SID. |
+| <span class="ci-msg" data-key="Svc_SmsTwilioFromInvalid">Gib den Absender als Telefonnummer im internationalen Format oder als SID eines Messaging-Dienstes (MG…) ein.</span> | Falscher Absender. |
+| <span class="ci-msg" data-key="Svc_SmsHttpUrlInvalid">Gib eine absolute https-URL ohne Benutzername und Passwort ein (http nur für diesen Rechner).</span> | Falsche Gateway-URL. |
+| <span class="ci-msg" data-key="Svc_SmsHttpNeedsPlaceholders">Die URL oder der Body muss beide Platzhalter enthalten: die Telefonnummer und den Text.</span> | Ein Platzhalter fehlt. |
 | <span class="ci-msg">Die Test-SMS konnte nicht gesendet werden: …</span> | Die Antwort des Anbieters; prüfe die Zugangsdaten und den Absender. |
 
 ## Passkeys hinter einem Reverse Proxy {#passkeys-behind-a-reverse-proxy}
@@ -170,7 +170,7 @@ Die Einstellungen findest du in der [Konfigurationsreferenz](./configuration-ref
 
 ## Administration und Wiederherstellung {#administration-and-recovery}
 
-- [Benutzer & Zugriff](./users-and-access) zeigt die Methoden jedes lokalen Kontos und bietet <span class="ci-ui">Anmeldemethoden zurücksetzen</span>:
+- [Benutzer & Zugriff](./users-and-access) zeigt die Methoden jedes lokalen Kontos und bietet <span class="ci-ui" data-key="ResetSignInMethods">Anmeldemethoden zurücksetzen</span>:
   Jeder zweite Faktor und Passkey wird entfernt, die Sitzungen und gemerkten Geräte enden, der Benutzer speichert bei der nächsten
   Anmeldung neue Wiederherstellungscodes und richtet erneut einen zweiten Faktor ein, falls einer erforderlich ist.
 - Wenn sich niemand anmelden kann, führt `contextindex reset-sign-in-methods <user>` auf dem Server dieselbe Aktion aus ([CLI](../cli/users)).

@@ -18,7 +18,7 @@ Kullanıcılar ve yöneticiler için hesaba yeniden erişme yolları: [Parola ku
 
 ## Oturum açma sayfası {#the-sign-in-page}
 
-Oturum açma sayfası `/account/login` adresindedir: <span class="ci-ui">Bilgi çalışma alanınızda oturum açın.</span> Oturum açmadığınızda
+Oturum açma sayfası `/account/login` adresindedir: <span class="ci-ui" data-key="SignInIntro">Bilgi çalışma alanınızda oturum açın.</span> Oturum açmadığınızda
 her sayfa sizi buraya yönlendirir.
 
 <Screenshot
@@ -33,13 +33,13 @@ her sayfa sizi buraya yönlendirir.
   ]}
 />
 
-1. <span class="ci-ui">Kullanıcı adı</span> (görünen ad veya e-posta adresi değil), <span class="ci-ui">Parola</span> ve
-   <span class="ci-ui">Oturum aç</span>.
-2. <span class="ci-ui">Geçiş anahtarıyla oturum aç</span>: yalnızca bir yönetici geçiş anahtarlarına izin veriyorsa **ve** kullandığınız adres bunları destekliyorsa
+1. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span> (görünen ad veya e-posta adresi değil), <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> ve
+   <span class="ci-ui" data-key="MailLinkButton">Oturum aç</span>.
+2. <span class="ci-ui" data-key="SignInWithPasskey">Geçiş anahtarıyla oturum aç</span>: yalnızca bir yönetici geçiş anahtarlarına izin veriyorsa **ve** kullandığınız adres bunları destekliyorsa
    (HTTPS veya makinenin kendisinde `http://localhost`; bkz. [Geçiş anahtarları](#passkeys)). Kullanıcı adı gerekmez.
-3. <span class="ci-ui">Parolanızı mı unuttunuz?</span> (yalnızca e-posta çalışıyorsa, bkz. [aşağıda](#forgot-password)) ve
-   <span class="ci-ui">Kurtarma kodu kullan</span> (her zaman).
-4. <span class="ci-ui">Bana e-postayla oturum açma bağlantısı gönder</span>: yalnızca bir yönetici [oturum açma bağlantılarına](#sign-in-links) izin veriyorsa ve e-posta çalışıyorsa.
+3. <span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span> (yalnızca e-posta çalışıyorsa, bkz. [aşağıda](#forgot-password)) ve
+   <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span> (her zaman).
+4. <span class="ci-ui" data-key="SignInLinkOffer">Bana e-postayla oturum açma bağlantısı gönder</span>: yalnızca bir yönetici [oturum açma bağlantılarına](#sign-in-links) izin veriyorsa ve e-posta çalışıyorsa.
 5. Tek oturum açma yapılandırıldığında kurumsal oturum açma düğmesi.
 
 Bir form gönderilirken düğmesinde simgenin yerine küçük bir meşgul animasyonu gösterilir; işletim sisteminde *hareketi azalt* açıkken
@@ -47,11 +47,11 @@ sabit bir işaret gösterilir.
 
 | Mesaj | Anlamı |
 |---|---|
-| <span class="ci-msg">Geçersiz kullanıcı adı veya parola.</span> | Parola yanlış, kullanıcı adı mevcut değil veya hesap devre dışı (üçünde de aynı yanıt verilir). |
-| <span class="ci-msg">Çok sayıda başarısız denemeden sonra hesap geçici olarak kilitlendi.</span> | Art arda 5 yanlış parola; 15 dakika bekleyin veya bir yöneticiden hesabın kilidini açmasını isteyin. |
-| <span class="ci-msg">Oturum açma çok uzun sürdü. Yeniden oturum açın.</span> | İkinci adım 10 dakika içinde tamamlanmadı. |
-| <span class="ci-msg">Çok fazla yanlış kod girildi. 15 dakika bekleyin, ardından yeniden oturum açın.</span> | İkinci adımda 5 yanlış kod. |
-| <span class="ci-msg">Parolanız değiştirildi ve tüm oturumlar sonlandırıldı. Yeni parolayla oturum açın.</span> | Kurtarma koduyla veya e-posta bağlantısıyla sıfırlamadan sonra gösterilir. |
+| <span class="ci-msg" data-key="LoginInvalid">Geçersiz kullanıcı adı veya parola.</span> | Parola yanlış, kullanıcı adı mevcut değil veya hesap devre dışı (üçünde de aynı yanıt verilir). |
+| <span class="ci-msg" data-key="LoginLocked">Çok sayıda başarısız denemeden sonra hesap geçici olarak kilitlendi.</span> | Art arda 5 yanlış parola; 15 dakika bekleyin veya bir yöneticiden hesabın kilidini açmasını isteyin. |
+| <span class="ci-msg" data-key="LoginSecondStepExpired">Oturum açma çok uzun sürdü. Yeniden oturum açın.</span> | İkinci adım 10 dakika içinde tamamlanmadı. |
+| <span class="ci-msg" data-key="LoginSecondStepThrottled">Çok fazla yanlış kod girildi. 15 dakika bekleyin, ardından yeniden oturum açın.</span> | İkinci adımda 5 yanlış kod. |
+| <span class="ci-msg" data-key="PasswordChangedSignIn">Parolanız değiştirildi ve tüm oturumlar sonlandırıldı. Yeni parolayla oturum açın.</span> | Kurtarma koduyla veya e-posta bağlantısıyla sıfırlamadan sonra gösterilir. |
 
 Diğer nedenler ve çözümler: [Oturum açma sorunları](../troubleshooting/sign-in-problems).
 
@@ -61,8 +61,8 @@ Hesaba yeniden erişmenin dört yolu vardır. Hangilerinin kullanılabileceği s
 
 | Yol | Gerekenler | Nerede |
 |---|---|---|
-| **Kurtarma kodu** | Kaydettiğiniz 10 koddan biri. Yerel hesaplar için her zaman kullanılabilir. | <span class="ci-ui">Kurtarma kodu kullan</span> ([aşağıda](#reset-with-a-recovery-code)) |
-| **E-postayla sıfırlama bağlantısı** | Bir yönetici tarafından ayarlanıp test edilmiş e-posta ve hesabınızda bir e-posta adresi. | <span class="ci-ui">Parolanızı mı unuttunuz?</span> ([aşağıda](#forgot-password)) |
+| **Kurtarma kodu** | Kaydettiğiniz 10 koddan biri. Yerel hesaplar için her zaman kullanılabilir. | <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span> ([aşağıda](#reset-with-a-recovery-code)) |
+| **E-postayla sıfırlama bağlantısı** | Bir yönetici tarafından ayarlanıp test edilmiş e-posta ve hesabınızda bir e-posta adresi. | <span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span> ([aşağıda](#forgot-password)) |
 | **Yönetici** | Oturum açabilen başka bir yönetici. | [Kullanıcılar ve Erişim](../administration/users-and-access#reset-a-password) |
 | **Sunucu** | ContextIndex'in çalıştığı sunucuya erişim. | [`contextindex reset-password`](../cli/users#reset-password) |
 
@@ -70,8 +70,8 @@ Bu yolların her biri yeni bir parola belirler, hesap kilidini kaldırır ve hes
 
 ### Kurtarma koduyla sıfırlama {#reset-with-a-recovery-code}
 
-<span class="ci-ui">Kurtarma kodu kullan</span>, <span class="ci-ui">Parolayı kurtarma koduyla sıfırla</span> sayfasını açar
-(`/account/recover`): <span class="ci-ui">Kullanıcı adınızı, kurtarma kodlarınızdan birini ve yeni bir parola girin. Her kod bir kez
+<span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span>, <span class="ci-ui" data-key="RecoverTitle">Parolayı kurtarma koduyla sıfırla</span> sayfasını açar
+(`/account/recover`): <span class="ci-ui" data-key="RecoverIntro">Kullanıcı adınızı, kurtarma kodlarınızdan birini ve yeni bir parola girin. Her kod bir kez
 çalışır.</span>
 
 <Screenshot
@@ -86,28 +86,28 @@ Bu yolların her biri yeni bir parola belirler, hesap kilidini kaldırır ve hes
   ]}
 />
 
-1. <span class="ci-ui">Kullanıcı adı</span>.
-2. <span class="ci-ui">Kurtarma kodu</span>: <span class="ci-ui">10 karakter, örneğin abcde-fgh23 (büyük/küçük harf ve tireler önemli
+1. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span>.
+2. <span class="ci-ui" data-key="RecoveryCode">Kurtarma kodu</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 karakter, örneğin abcde-fgh23 (büyük/küçük harf ve tireler önemli
    değildir).</span>
-3. <span class="ci-ui">Yeni parola</span>: <span class="ci-ui">En az 4 farklı karakter içeren en az 12 karakter.</span>
-4. <span class="ci-ui">Parolayı onaylayın</span>.
-5. <span class="ci-ui">Yeni parolayı belirle</span>. Ardından oturum açma sayfası şu mesajla açılır:
-   <span class="ci-msg">Parolanız değiştirildi ve tüm oturumlar sonlandırıldı. Yeni parolayla oturum açın.</span>
+3. <span class="ci-ui" data-key="NewPassword">Yeni parola</span>: <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span>
+4. <span class="ci-ui" data-key="ConfirmPassword">Parolayı onaylayın</span>.
+5. <span class="ci-ui" data-key="SetNewPassword">Yeni parolayı belirle</span>. Ardından oturum açma sayfası şu mesajla açılır:
+   <span class="ci-msg" data-key="PasswordChangedSignIn">Parolanız değiştirildi ve tüm oturumlar sonlandırıldı. Yeni parolayla oturum açın.</span>
 
 Kod kullanılmış olur. Son kodunuzu kullandıktan sonra ContextIndex bir sonraki oturum açmanızda yeni bir kod kümesi gösterir.
 
 | Mesaj | Neden |
 |---|---|
-| <span class="ci-msg">Kullanıcı adı veya kurtarma kodu geçersiz ya da kod zaten kullanılmış.</span> | Yanlış kullanıcı adı, hatalı yazılmış veya kullanılmış kod. Güvenlik nedeniyle yanıtta hangisi olduğu belirtilmez. |
-| <span class="ci-msg">Bu hesap için çok fazla deneme yapıldı. 15 dakika sonra yeniden deneyin.</span> | Bu kullanıcı adı için 15 dakika içinde 5 yanlış kod. |
-| <span class="ci-msg">Bu hesap bir kimlik sağlayıcıyla oturum açar: parolayı kimlik sağlayıcınızda sıfırlayın.</span> | Tek oturum açma hesaplarının kurtarma kodları yoktur. |
-| <span class="ci-msg">Parolalar eşleşmiyor.</span> | Onay parolası farklı (kod kontrol edilmez ve geçerliliğini korur). |
+| <span class="ci-msg" data-key="RecoverInvalid">Kullanıcı adı veya kurtarma kodu geçersiz ya da kod zaten kullanılmış.</span> | Yanlış kullanıcı adı, hatalı yazılmış veya kullanılmış kod. Güvenlik nedeniyle yanıtta hangisi olduğu belirtilmez. |
+| <span class="ci-msg" data-key="RecoverThrottled">Bu hesap için çok fazla deneme yapıldı. 15 dakika sonra yeniden deneyin.</span> | Bu kullanıcı adı için 15 dakika içinde 5 yanlış kod. |
+| <span class="ci-msg" data-key="RecoverExternalAccount">Bu hesap bir kimlik sağlayıcıyla oturum açar: parolayı kimlik sağlayıcınızda sıfırlayın.</span> | Tek oturum açma hesaplarının kurtarma kodları yoktur. |
+| <span class="ci-msg" data-key="PasswordMismatch">Parolalar eşleşmiyor.</span> | Onay parolası farklı (kod kontrol edilmez ve geçerliliğini korur). |
 
-<span class="ci-ui">Kodunuz kalmadı mı? Bir yönetici parolanızı sıfırlayabilir veya sunucuda 'contextindex reset-password' komutunu çalıştırın.</span>
+<span class="ci-ui" data-key="RecoverNoCodes">Kodunuz kalmadı mı? Bir yönetici parolanızı sıfırlayabilir veya sunucuda 'contextindex reset-password' komutunu çalıştırın.</span>
 
 ### Parolanızı mı unuttunuz? {#forgot-password}
 
-<span class="ci-ui">Parolanızı mı unuttunuz?</span> bağlantısı oturum açma sayfasında yalnızca bir yönetici e-postayı (SMTP) ayarlamışsa,
+<span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span> bağlantısı oturum açma sayfasında yalnızca bir yönetici e-postayı (SMTP) ayarlamışsa,
 geçerli ayarlarla gönderilen son test mesajı başarılı olmuşsa, *E-postayla parola sıfırlama* açıksa ve ContextIndex bağlantı için kullanılacak
 genel adresini biliyorsa görünür. Aksi hâlde bağlantı görünmez; kurtarma kodları çalışmaya devam eder. Yöneticiler nedeni
 [Kullanıcılar ve Erişim](../administration/users-and-access#password-reset-by-e-mail-is-not-available) sayfasında görebilir.
@@ -122,20 +122,20 @@ genel adresini biliyorsa görünür. Aksi hâlde bağlantı görünmez; kurtarma
   ]}
 />
 
-1. <span class="ci-ui">Kullanıcı adı veya e-posta adresi</span>.
-2. <span class="ci-ui">Bağlantıyı gönder</span>. Yanıt her zaman aynıdır:
-   <span class="ci-ui">Bu ad veya adres için bir hesap varsa, e-posta adresine bir bağlantı gönderdik.</span>
-   <span class="ci-ui">Bağlantı 30 dakika geçerlidir ve bir kez çalışır. Bir şey gelmedi mi? İstenmeyen e-posta klasörünü kontrol edin veya bir kurtarma
+1. <span class="ci-ui" data-key="UserNameOrEmail">Kullanıcı adı veya e-posta adresi</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Bağlantıyı gönder</span>. Yanıt her zaman aynıdır:
+   <span class="ci-ui" data-key="ForgotPasswordSent">Bu ad veya adres için bir hesap varsa, e-posta adresine bir bağlantı gönderdik.</span>
+   <span class="ci-ui" data-key="ForgotPasswordSentHint">Bağlantı 30 dakika geçerlidir ve bir kez çalışır. Bir şey gelmedi mi? İstenmeyen e-posta klasörünü kontrol edin veya bir kurtarma
    kodu kullanın.</span>
-3. <span class="ci-ui">Oturum açmaya dön</span> ve <span class="ci-ui">Kurtarma kodu kullan</span>.
+3. <span class="ci-ui" data-key="BackToSignIn">Oturum açmaya dön</span> ve <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span>.
 
-<span class="ci-ui">Yalnızca e-posta adresi olan yerel hesaplar bağlantı alır. Kimlik sağlayıcı hesapları parolayı orada
+<span class="ci-ui" data-key="ForgotPasswordLocalOnly">Yalnızca e-posta adresi olan yerel hesaplar bağlantı alır. Kimlik sağlayıcı hesapları parolayı orada
 sıfırlar.</span> Hesap başına saatte en fazla 3 bağlantı gönderilir; e-posta, bildirim dilinizdedir.
 
-Bağlantı, <span class="ci-ui">Yeni parola seçin</span> (`/account/reset-password`) sayfasını açar: yeni parolayı iki kez girin ve
-<span class="ci-ui">Yeni parolayı belirle</span> düğmesini seçin. Kullanılmış, süresi dolmuş veya daha eski bir parolaya ait bağlantıda
-<span class="ci-msg">Bu bağlantı geçersiz, zaten kullanılmış veya süresi dolmuş (bağlantılar 30 dakika geçerlidir).</span> mesajı ve
-<span class="ci-ui">Yeni bağlantı iste</span> gösterilir.
+Bağlantı, <span class="ci-ui" data-key="ResetPasswordTitle">Yeni parola seçin</span> (`/account/reset-password`) sayfasını açar: yeni parolayı iki kez girin ve
+<span class="ci-ui" data-key="SetNewPassword">Yeni parolayı belirle</span> düğmesini seçin. Kullanılmış, süresi dolmuş veya daha eski bir parolaya ait bağlantıda
+<span class="ci-msg" data-key="ResetLinkInvalid">Bu bağlantı geçersiz, zaten kullanılmış veya süresi dolmuş (bağlantılar 30 dakika geçerlidir).</span> mesajı ve
+<span class="ci-ui" data-key="RequestNewLink">Yeni bağlantı iste</span> gösterilir.
 
 <Screenshot
   name="sign-in/reset-password"
@@ -161,13 +161,13 @@ unutulan bir parolayı sıfırlamanın tek yoludur ve telefonunuzu veya geçiş 
 
 Şu durumların ardından yeni bir kod kümesi (`/account/recovery-codes`) görürsünüz:
 
-- ilk çalıştırma kurulumu (ilk yönetici, <span class="ci-ui">İlk çalıştırma · adım 2/3</span>);
+- ilk çalıştırma kurulumu (ilk yönetici, <span class="ci-ui" data-key="SetupStepCodes">İlk çalıştırma · adım 2/3</span>);
 - hesabınızı bir yönetici oluşturduğunda ilk oturum açmanız;
 - bir yöneticinin kodlarınızı yeniden oluşturması, parolanızı veya oturum açma yöntemlerinizi sıfırlaması ya da `contextindex reset-password` komutunun çalıştırılması;
 - son kodunuzu kullanmanız;
 - kurtarma kodlarını içeren bir sürüme yükseltmeden sonraki ilk oturum açmanız.
 
-Onay verene kadar bu tarayıcı oturumu yalnızca bu sayfaya ve <span class="ci-ui">Oturumu kapat</span> seçeneğine erişebilir: diğer sayfalar sizi buraya geri yönlendirir ve
+Onay verene kadar bu tarayıcı oturumu yalnızca bu sayfaya ve <span class="ci-ui" data-key="SignOut">Oturumu kapat</span> seçeneğine erişebilir: diğer sayfalar sizi buraya geri yönlendirir ve
 HTTP API ile MCP bu oturum için `403` yanıtını verir (API anahtarları ve OAuth token'ları çalışmaya devam eder).
 
 <Screenshot
@@ -182,16 +182,16 @@ HTTP API ile MCP bu oturum için `403` yanıtını verir (API anahtarları ve OA
   ]}
 />
 
-1. <span class="ci-ui">Devam etmeden önce bu 10 kurtarma kodunu kaydedin. Yalnızca şimdi gösterilirler.</span> ve neden önemli oldukları.
+1. <span class="ci-ui" data-key="RecoveryCodesIntro">Devam etmeden önce bu 10 kurtarma kodunu kaydedin. Yalnızca şimdi gösterilirler.</span> ve neden önemli oldukları.
 2. On kod.
-3. <span class="ci-ui">Kopyala</span>, <span class="ci-ui">İndir (.txt)</span> (hesabı, tarihi, kısa bir açıklamayı ve kodları içeren
-   `contextindex-recovery-codes-<user>.txt` dosyası) ve <span class="ci-ui">Yazdır</span>.
-4. <span class="ci-ui">Kurtarma kodlarımı kaydettim</span>.
-5. <span class="ci-ui">Devam</span>. Kutu işaretlenmezse: <span class="ci-msg">Kodları kaydettiğinizi onaylayın. Yeni kodlar oluşturuldu;
+3. <span class="ci-ui" data-key="Copy">Kopyala</span>, <span class="ci-ui" data-key="RecoveryCodesDownload">İndir (.txt)</span> (hesabı, tarihi, kısa bir açıklamayı ve kodları içeren
+   `contextindex-recovery-codes-<user>.txt` dosyası) ve <span class="ci-ui" data-key="RecoveryCodesPrint">Yazdır</span>.
+4. <span class="ci-ui" data-key="RecoveryCodesSavedCheck">Kurtarma kodlarımı kaydettim</span>.
+5. <span class="ci-ui" data-key="Continue">Devam</span>. Kutu işaretlenmezse: <span class="ci-msg" data-key="RecoveryCodesConfirmRequired">Kodları kaydettiğinizi onaylayın. Yeni kodlar oluşturuldu;
    bunları kaydedin.</span>
 
 Sayfayı her ziyaretinizde **yeni** bir kod kümesi gösterilir ve önceki kaydedilmemiş küme çalışmayı bırakır. Bu arada başka bir sekmede kodları kaydettiyseniz
-sayfada şu mesaj gösterilir: <span class="ci-msg">Bu kodlar değiştirildi (örneğin başka bir sekmede). Bunun yerine bu yeni kodları kaydedin; öncekiler
+sayfada şu mesaj gösterilir: <span class="ci-msg" data-key="RecoveryCodesOutdated">Bu kodlar değiştirildi (örneğin başka bir sekmede). Bunun yerine bu yeni kodları kaydedin; öncekiler
 çalışmaz.</span>
 
 :::tip[Nerede saklamalısınız]
@@ -203,7 +203,7 @@ bir kodu bilen herkes hesabınız için yeni bir parola belirleyebilir.
 
 ## İki adımlı doğrulama {#two-step-verification}
 
-Hesabınızda **ikinci bir faktör** varsa doğru parola yeterli değildir: ardından <span class="ci-ui">İki adımlı doğrulama</span>
+Hesabınızda **ikinci bir faktör** varsa doğru parola yeterli değildir: ardından <span class="ci-ui" data-key="TwoFactorTitle">İki adımlı doğrulama</span>
 (`/account/two-factor`) sayfası açılır. <span class="ci-ui">… için parolanız doğruydu. Oturum açmayı ikinci faktörünüzle
 onaylayın.</span> Bunun için 10 dakikanız vardır.
 
@@ -219,35 +219,35 @@ onaylayın.</span> Bunun için 10 dakikanız vardır.
   ]}
 />
 
-1. Bir geçiş anahtarınız varsa <span class="ci-ui">Geçiş anahtarı kullan</span>.
-2. Seçili yöntemin kodu: <span class="ci-ui">Kimlik doğrulayıcı uygulamasındaki kod</span> (<span class="ci-ui">6 hane; uygulama
+1. Bir geçiş anahtarınız varsa <span class="ci-ui" data-key="TwoFactorUsePasskey">Geçiş anahtarı kullan</span>.
+2. Seçili yöntemin kodu: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Kimlik doğrulayıcı uygulamasındaki kod</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 hane; uygulama
    her 30 saniyede yeni bir kod gösterir.</span>) veya <span class="ci-ui">… adresine kod gönder</span> seçeneğinden sonra e-posta ya da SMS ile gelen kod
    (<span class="ci-ui">6 hane, 10 dakika geçerli, tek kullanımlık.</span>).
 3. <span class="ci-ui">Bu cihazı … gün hatırla</span>: yalnızca bir yönetici izin veriyorsa. Bu tarayıcı daha sonra belirtilen gün sayısı boyunca ikinci
    adımı atlar.
-4. <span class="ci-ui">Doğrula</span>.
-5. <span class="ci-ui">Diğer onay yolları</span>: diğer yöntemleriniz ve her zaman <span class="ci-ui">Kurtarma kodu kullan</span>.
-   <span class="ci-ui">Başka bir hesapla oturum aç</span>, oturum açma işlemini iptal eder.
+4. <span class="ci-ui" data-key="AiVerify">Doğrula</span>.
+5. <span class="ci-ui" data-key="TwoFactorOtherWays">Diğer onay yolları</span>: diğer yöntemleriniz ve her zaman <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span>.
+   <span class="ci-ui" data-key="TwoFactorCancel">Başka bir hesapla oturum aç</span>, oturum açma işlemini iptal eder.
 
 Burada kullanılan kurtarma kodu, parola sıfırlamada olduğu gibi kullanılmış olur. İletişim kanalı çalışmayan bir yöntem (posta sunucusu kapalıysa) yine de
-sunulur ve durum belirtilir: <span class="ci-msg">Kod gönderilemedi. Başka bir yöntem seçin veya bir kurtarma kodu kullanın.</span>
+sunulur ve durum belirtilir: <span class="ci-msg" data-key="TwoFactorSendFailed">Kod gönderilemedi. Başka bir yöntem seçin veya bir kurtarma kodu kullanın.</span>
 
 | Mesaj | Neden |
 |---|---|
-| <span class="ci-msg">Kod geçerli değil. Kontrol edip yeniden deneyin.</span> | Yanlış, kullanılmış veya süresi dolmuş kod. Kimlik doğrulayıcı kodları için telefonunuzun saatini kontrol edin. |
+| <span class="ci-msg" data-key="Svc_SignInCodeInvalid">Kod geçerli değil. Kontrol edip yeniden deneyin.</span> | Yanlış, kullanılmış veya süresi dolmuş kod. Kimlik doğrulayıcı kodları için telefonunuzun saatini kontrol edin. |
 | <span class="ci-msg">Az önce bir kod gönderildi. Yeni bir kod istemeden önce … saniye bekleyin.</span> | 30 saniyede bir kod. |
 | <span class="ci-msg">Çok fazla kod gönderildi. … dakika sonra yeniden deneyin veya başka bir yöntem seçin.</span> | Yöntem başına 15 dakikada en fazla 5 kod. |
-| <span class="ci-msg">Bu yöntem şu anda kullanılamıyor. Başka bir yöntem seçin veya bir kurtarma kodu kullanın.</span> | Bir yönetici yönteme izin vermiyor veya yöntemin iletişim kanalı ayarlanmamış. |
-| <span class="ci-msg">Geçiş anahtarı doğrulanamadı. Yeniden deneyin veya başka bir yöntem seçin.</span> | Geçiş anahtarı başka bir hesaba veya sunucuya ait ya da kontrol başarısız oldu. |
+| <span class="ci-msg" data-key="TwoFactorUnavailable">Bu yöntem şu anda kullanılamıyor. Başka bir yöntem seçin veya bir kurtarma kodu kullanın.</span> | Bir yönetici yönteme izin vermiyor veya yöntemin iletişim kanalı ayarlanmamış. |
+| <span class="ci-msg" data-key="PasskeyFailed">Geçiş anahtarı doğrulanamadı. Yeniden deneyin veya başka bir yöntem seçin.</span> | Geçiş anahtarı başka bir hesaba veya sunucuya ait ya da kontrol başarısız oldu. |
 
 15 dakika içinde 5 yanlış koddan sonra oturum açma işlemi, oturum açma sayfasında baştan başlar.
 
 ### İkinci faktör zorunlu olduğunda {#when-a-second-factor-is-required}
 
 Bir yönetici, yöneticiler veya herkes için ikinci faktörü zorunlu kılabilir. Bu durumda ikinci faktörü olmayan bir hesap, paroladan sonra
-<span class="ci-ui">İki adımlı doğrulamayı ayarla</span> (`/account/two-factor/setup`) sayfasını görür:
-<span class="ci-ui">Bir yönetici hesabınız için ikinci bir faktör gerektiriyor. Devam etmek için bir tane ayarlayın.</span> O zamana kadar bu oturum
-yalnızca bu sayfaya ve <span class="ci-ui">Oturumu kapat</span> seçeneğine erişebilir.
+<span class="ci-ui" data-key="TwoFactorSetupTitle">İki adımlı doğrulamayı ayarla</span> (`/account/two-factor/setup`) sayfasını görür:
+<span class="ci-ui" data-key="TwoFactorSetupIntro">Bir yönetici hesabınız için ikinci bir faktör gerektiriyor. Devam etmek için bir tane ayarlayın.</span> O zamana kadar bu oturum
+yalnızca bu sayfaya ve <span class="ci-ui" data-key="SignOut">Oturumu kapat</span> seçeneğine erişebilir.
 
 <Screenshot
   name="sign-in/two-factor-setup"
@@ -261,23 +261,23 @@ yalnızca bu sayfaya ve <span class="ci-ui">Oturumu kapat</span> seçeneğine er
   ]}
 />
 
-1. <span class="ci-ui">Geçiş anahtarı</span>: bir ad (isteğe bağlı) ve <span class="ci-ui">Geçiş anahtarı ekle</span>.
-2. <span class="ci-ui">Kimlik doğrulayıcı uygulaması</span>: bir uygulama yükleyin (örneğin Microsoft Authenticator, Google Authenticator, Aegis veya bir
+1. <span class="ci-ui" data-key="SignInKindPasskey">Geçiş anahtarı</span>: bir ad (isteğe bağlı) ve <span class="ci-ui" data-key="PasskeyAdd">Geçiş anahtarı ekle</span>.
+2. <span class="ci-ui" data-key="SignInKindAuthenticator">Kimlik doğrulayıcı uygulaması</span>: bir uygulama yükleyin (örneğin Microsoft Authenticator, Google Authenticator, Aegis veya bir
    parola yöneticisi).
-3. QR kodu ve <span class="ci-ui">Elle giriş için anahtar</span> (<span class="ci-ui">Zamana dayalı, 6 hane, her 30 saniyede
+3. QR kodu ve <span class="ci-ui" data-key="AuthenticatorManualKey">Elle giriş için anahtar</span> (<span class="ci-ui" data-key="AuthenticatorManualDetails">Zamana dayalı, 6 hane, her 30 saniyede
    (SHA-1).</span>).
-4. <span class="ci-ui">Kimlik doğrulayıcı uygulamasındaki kod</span> ve <span class="ci-ui">Onayla ve ekle</span>: uygulama ancak
+4. <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Kimlik doğrulayıcı uygulamasındaki kod</span> ve <span class="ci-ui" data-key="AuthenticatorConfirm">Onayla ve ekle</span>: uygulama ancak
    ilk doğru koduyla bir yöntem olarak eklenir.
-5. <span class="ci-ui">E-postayla kod</span>: <span class="ci-ui">Onay kodu gönder</span>, ardından kodu girin. Yalnızca
+5. <span class="ci-ui" data-key="SignInKindEmail">E-postayla kod</span>: <span class="ci-ui" data-key="EmailCodeSend">Onay kodu gönder</span>, ardından kodu girin. Yalnızca
    e-posta çalışıyorsa ve hesabınızın bir e-posta adresi varsa sunulur.
 
-Oturum açtıktan kısa süre sonra ek onay gerekmez; daha sonra formlar <span class="ci-ui">Geçerli parola</span> alanını doldurmanızı ister.
-Yöneticilerin SMS dışında bir faktöre ihtiyacı vardır. Ardından: <span class="ci-ui">İkinci faktör eklendi. Bundan sonra parolanızdan sonra
+Oturum açtıktan kısa süre sonra ek onay gerekmez; daha sonra formlar <span class="ci-ui" data-key="CurrentPassword">Geçerli parola</span> alanını doldurmanızı ister.
+Yöneticilerin SMS dışında bir faktöre ihtiyacı vardır. Ardından: <span class="ci-ui" data-key="TwoFactorSetupAdded">İkinci faktör eklendi. Bundan sonra parolanızdan sonra
 istenecek.</span>
 
 ## Geçiş anahtarları {#passkeys}
 
-<span class="ci-ui">Geçiş anahtarı, cihazınızın ekran kilidiyle (parmak izi, yüz veya PIN) ya da bir güvenlik anahtarıyla oturumunuzu açar. Kimlik avıyla
+<span class="ci-ui" data-key="PasskeyExplanation">Geçiş anahtarı, cihazınızın ekran kilidiyle (parmak izi, yüz veya PIN) ya da bir güvenlik anahtarıyla oturumunuzu açar. Kimlik avıyla
 ele geçirilemez ve parola gerektirmez.</span> Geçiş anahtarı, oturum açma işleminin tamamını sağlar: geçiş anahtarıyla başka bir faktör istenmez. Ayrıca geçiş anahtarını
 paroladan sonraki ikinci adım olarak da kullanabilirsiniz.
 
@@ -288,16 +288,16 @@ Tarayıcılar geçiş anahtarlarını yalnızca **ana bilgisayar adı içeren g�
 | `https://contextindex.example.com` | çalışır |
 | Makinenin kendisinde `http://localhost:5184` | çalışır |
 | `http://127.0.0.1:5184` (yerel varsayılan) | IP adresiyle çalışmaz: <span class="ci-msg">Geçiş anahtarları IP adresiyle çalışmaz. Kullanmak için ContextIndex'i şu adreste açın: http://localhost:5184.</span> |
-| Başka bir ana bilgisayar adıyla `http://…` | <span class="ci-msg">Geçiş anahtarları HTTPS gerektirir (veya bu makinede http://localhost). Bir yöneticiden HTTPS'yi ayarlamasını isteyin.</span> |
+| Başka bir ana bilgisayar adıyla `http://…` | <span class="ci-msg" data-key="PasskeyNeedsHttps">Geçiş anahtarları HTTPS gerektirir (veya bu makinede http://localhost). Bir yöneticiden HTTPS'yi ayarlamasını isteyin.</span> |
 | Geçiş anahtarlarının bağlı olduğu addan farklı bir ad | <span class="ci-msg">Bu sunucunun geçiş anahtarları … adresine aittir. Kullanmak için ContextIndex'i bu adreste açın.</span> |
 
 Geçiş anahtarlarının çalışamayacağı durumlarda oturum açma sayfasında geçiş anahtarı düğmesi bulunmaz ve diğer sayfalar bunun yerine ne kullanmanız gerektiğini açıklar.
 
 ## Oturum açma bağlantıları {#sign-in-links}
 
-Bir yönetici izin verdiğinde <span class="ci-ui">Bana e-postayla oturum açma bağlantısı gönder</span>, <span class="ci-ui">Bağlantıyla oturum
-aç</span> (`/account/sign-in-link`) sayfasını açar: <span class="ci-ui">Kullanıcı adı veya e-posta adresi</span> alanını doldurun ve
-<span class="ci-ui">Bağlantıyı gönder</span> düğmesini seçin. Yanıt her zaman şöyledir: <span class="ci-ui">Bilgiler e-posta adresi olan bir hesaba
+Bir yönetici izin verdiğinde <span class="ci-ui" data-key="SignInLinkOffer">Bana e-postayla oturum açma bağlantısı gönder</span>, <span class="ci-ui" data-key="SignInLinkTitle">Bağlantıyla oturum
+aç</span> (`/account/sign-in-link`) sayfasını açar: <span class="ci-ui" data-key="UserNameOrEmail">Kullanıcı adı veya e-posta adresi</span> alanını doldurun ve
+<span class="ci-ui" data-key="SignInLinkSend">Bağlantıyı gönder</span> düğmesini seçin. Yanıt her zaman şöyledir: <span class="ci-ui" data-key="SignInLinkSent">Bilgiler e-posta adresi olan bir hesaba
 aitse, oturum açma bağlantısı yolda.</span>
 
 <Screenshot
@@ -327,18 +327,18 @@ E-postadaki bağlantı bu sayfayı aynı tarayıcıda açar:
 1. <span class="ci-ui" data-key="SignInLinkContinue">Oturum açmaya devam et</span>: oturumunuzu açar (ayarlanmış bir ikinci faktör varsa ardından o sorulur).
 
 - Bağlantı **bir kez**, **15 dakika** boyunca ve **yalnızca istendiği tarayıcıda** çalışır. Başkasına iletilen veya başka bir
-  tarayıcıda açılan bağlantıda şu mesaj gösterilir: <span class="ci-msg">Bu oturum açma bağlantısı başka bir tarayıcıda istendi. Bağlantıyı istediğiniz tarayıcıda açın
+  tarayıcıda açılan bağlantıda şu mesaj gösterilir: <span class="ci-msg" data-key="SignInLinkOtherBrowser">Bu oturum açma bağlantısı başka bir tarayıcıda istendi. Bağlantıyı istediğiniz tarayıcıda açın
   veya buradan yeni bir bağlantı isteyin.</span>
-- Bağlantıyı açmak henüz oturumunuzu açmaz: sayfada <span class="ci-ui">Oturum açmaya devam et</span> gösterilir (böylece bağlantıları açan
+- Bağlantıyı açmak henüz oturumunuzu açmaz: sayfada <span class="ci-ui" data-key="SignInLinkContinue">Oturum açmaya devam et</span> gösterilir (böylece bağlantıları açan
   e-posta tarayıcıları bağlantının kullanım hakkını tüketmez).
 - Bağlantı parolanın yerini alır, ikinci faktörün değil: <span class="ci-ui">Hesabınız için ikinci bir faktör ayarlıysa, sonra o
   istenir.</span>
-- Hesap başına 15 dakikada en fazla 3 bağlantı. Kullanılmış veya süresi dolmuş bağlantı: <span class="ci-msg">Bu oturum açma bağlantısı geçerli değil: zaten
+- Hesap başına 15 dakikada en fazla 3 bağlantı. Kullanılmış veya süresi dolmuş bağlantı: <span class="ci-msg" data-key="SignInLinkInvalid">Bu oturum açma bağlantısı geçerli değil: zaten
   kullanılmış, süresi dolmuş veya eksik. Yeni bir bağlantı isteyin.</span>
 
 ## Profiliniz: Güvenlik ve kurtarma kodları {#your-profile}
 
-Sağ üstteki kullanıcı menüsünü açın → **Profil** (`/account/profile`). <span class="ci-ui">Parolayı değiştir</span> seçeneğinin yanında yerel hesaplar için iki
+Sağ üstteki kullanıcı menüsünü açın → **Profil** (`/account/profile`). <span class="ci-ui" data-key="ChangePassword">Parolayı değiştir</span> seçeneğinin yanında yerel hesaplar için iki
 bölüm bulunur.
 
 ### Profildeki kurtarma kodları {#recovery-codes-in-the-profile}
@@ -355,15 +355,15 @@ bölüm bulunur.
 />
 
 1. <span class="ci-ui">Kullanılmamış kurtarma kodları: 10 kodun … tanesi.</span>
-2. İki veya daha az kod kaldığında: <span class="ci-ui">Yalnızca birkaç kurtarma kodu kaldı. Erişimi kaybetmemek için şimdi yeni bir set oluşturun.</span>
-3. <span class="ci-ui">Parolanızla onaylayın</span>: <span class="ci-ui">Yeni bir set mevcut tüm kodların yerini alır: eskileri artık
+2. İki veya daha az kod kaldığında: <span class="ci-ui" data-key="RecoveryCodesLow">Yalnızca birkaç kurtarma kodu kaldı. Erişimi kaybetmemek için şimdi yeni bir set oluşturun.</span>
+3. <span class="ci-ui" data-key="RecoveryCodesPasswordLabel">Parolanızla onaylayın</span>: <span class="ci-ui" data-key="RecoveryCodesRegenerateHint">Yeni bir set mevcut tüm kodların yerini alır: eskileri artık
    çalışmaz.</span> Yanlış parolalar, parola değişikliğinde olduğu gibi sayılır (15 dakika içinde 5).
-4. <span class="ci-ui">Yeni kurtarma kodları oluştur</span>: yeni seti Kopyala, İndir ve Yazdır seçenekleriyle bir kez gösterir; kaydedin, ardından
-   <span class="ci-ui">Kaydettim</span> seçeneğini seçin.
+4. <span class="ci-ui" data-key="RecoveryCodesRegenerate">Yeni kurtarma kodları oluştur</span>: yeni seti Kopyala, İndir ve Yazdır seçenekleriyle bir kez gösterir; kaydedin, ardından
+   <span class="ci-ui" data-key="RecoveryCodesDone">Kaydettim</span> seçeneğini seçin.
 
 ### Güvenlik: geçiş anahtarları ve ikinci faktörler {#security}
 
-<span class="ci-ui">Hesabınızın geçiş anahtarları ve ikinci faktörleri. İkinci faktör parolanızdan sonra istenir; bunun yerine kurtarma kodları her zaman
+<span class="ci-ui" data-key="SecuritySectionHint">Hesabınızın geçiş anahtarları ve ikinci faktörleri. İkinci faktör parolanızdan sonra istenir; bunun yerine kurtarma kodları her zaman
 çalışır.</span>
 
 <Screenshot
@@ -378,28 +378,28 @@ bölüm bulunur.
   ]}
 />
 
-1. Önce **kimliğinizi doğrulayın**: <span class="ci-ui">Oturum açma yöntemlerini eklemek, yeniden adlandırmak veya kaldırmak için kimliğinizi doğrulayın.</span>
-   <span class="ci-ui">Geçerli parola</span> alanına parolanızı girip <span class="ci-ui">Onayla</span> seçeneğini veya <span class="ci-ui">Geçiş anahtarıyla
+1. Önce **kimliğinizi doğrulayın**: <span class="ci-ui" data-key="SecurityConfirmIntro">Oturum açma yöntemlerini eklemek, yeniden adlandırmak veya kaldırmak için kimliğinizi doğrulayın.</span>
+   <span class="ci-ui" data-key="CurrentPassword">Geçerli parola</span> alanına parolanızı girip <span class="ci-ui" data-key="Confirm">Onayla</span> seçeneğini veya <span class="ci-ui" data-key="SecurityConfirmWithPasskey">Geçiş anahtarıyla
    onayla</span> seçeneğini seçin. Oturum açtıktan hemen sonra (10 dakika) bu işlem gerekmez. Ardından: <span class="ci-ui">Kimlik doğrulandı: değişiklikler şu zamana kadar
    yapılabilir: ….</span> (10 dakika).
 2. Yöntemleriniz: türü, adı, maskelenmiş adres veya numara, eklenme ve son kullanılma zamanı. Hiçbiri yoksa:
-   <span class="ci-ui">Henüz geçiş anahtarı veya ikinci faktör yok.</span>
-3. <span class="ci-ui">Yeniden adlandır</span> ve <span class="ci-ui">Kaldır</span> (<span class="ci-ui">… kaldırılsın mı? Artık oturum açmak için
+   <span class="ci-ui" data-key="SecurityNoMethods">Henüz geçiş anahtarı veya ikinci faktör yok.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Yeniden adlandır</span> ve <span class="ci-ui" data-key="PluginUninstall">Kaldır</span> (<span class="ci-ui">… kaldırılsın mı? Artık oturum açmak için
    kullanılamaz. Hatırlanan cihazlar yeniden ikinci bir faktör ister.</span>). Politikanın gerektirdiği son ikinci faktörü kaldıramazsınız:
-   <span class="ci-msg">Hesabınız için ikinci bir faktör gereklidir: bunu kaldırmadan önce başka bir tane ekleyin.</span>
-4. <span class="ci-ui">Geçiş anahtarı ekle</span>, <span class="ci-ui">Kimlik doğrulayıcı uygulaması ekle</span>, <span class="ci-ui">E-postayla
-   kodları ekle</span>, <span class="ci-ui">SMS ile kodları ekle</span>: yalnızca yöneticinin izin verdiği ve bu sunucuda çalışan türler.
-5. <span class="ci-ui">Hatırlanan cihazları unut</span>: hatırlanan her tarayıcı ikinci faktörü yeniden ister. Yalnızca cihazların
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Hesabınız için ikinci bir faktör gereklidir: bunu kaldırmadan önce başka bir tane ekleyin.</span>
+4. <span class="ci-ui" data-key="PasskeyAdd">Geçiş anahtarı ekle</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Kimlik doğrulayıcı uygulaması ekle</span>, <span class="ci-ui" data-key="EmailCodeAdd">E-postayla
+   kodları ekle</span>, <span class="ci-ui" data-key="SmsCodeAdd">SMS ile kodları ekle</span>: yalnızca yöneticinin izin verdiği ve bu sunucuda çalışan türler.
+5. <span class="ci-ui" data-key="SecurityForgetDevices">Hatırlanan cihazları unut</span>: hatırlanan her tarayıcı ikinci faktörü yeniden ister. Yalnızca cihazların
    hatırlanmasına izin verildiğinde gösterilir.
 
 Her yöntemin eklenme adımları:
 
 | Yöntem | Adımlar | Notlar |
 |---|---|---|
-| <span class="ci-ui">Geçiş anahtarı</span> | Bir ad girin (isteğe bağlı, <span class="ci-ui">ör. Dizüstü bilgisayar veya YubiKey</span>), <span class="ci-ui">Geçiş anahtarını oluştur</span> seçeneğini seçin, ardından tarayıcının istemini izleyin. | HTTPS veya `http://localhost` gerektirir. Hesap başına birden fazla eklenebilir. |
-| <span class="ci-ui">Kimlik doğrulayıcı uygulaması</span> | QR kodunu tarayın (veya anahtarı yazın), <span class="ci-ui">Kimlik doğrulayıcı uygulamasındaki kod</span> alanına ilk kodu girin, <span class="ci-ui">Onayla ve ekle</span> seçeneğini seçin. | Çevrimdışı çalışır. Anahtar şifrelenmiş olarak saklanır ve bir daha gösterilmez. |
-| <span class="ci-ui">E-postayla kod</span> | Hesabınızın adresine kod göndermek için <span class="ci-ui">Onay kodu gönder</span> seçeneğini seçin, kodu girin ve ekleyin. | Çalışan bir e-posta hizmeti ve hesabınızda bir e-posta adresi gerektirir (<span class="ci-ui">E-postayla kodlar için hesabınızda bir e-posta adresi olmalıdır. Bir yöneticiden eklemesini isteyin.</span>). |
-| <span class="ci-ui">SMS ile kod</span> | <span class="ci-ui">Cep telefonu numarası</span> alanına numaranızı uluslararası biçimde girin (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui">Onay kodu gönder</span> seçeneğini seçin, kodu girin. | <span class="ci-ui">SMS en zayıf ikinci faktördür (SIM kartı değiştirme, araya girme). Yöneticilerin SMS'in yanında başka bir faktöre ihtiyacı vardır.</span> |
+| <span class="ci-ui" data-key="SignInKindPasskey">Geçiş anahtarı</span> | Bir ad girin (isteğe bağlı, <span class="ci-ui" data-key="PasskeyNamePlaceholder">ör. Dizüstü bilgisayar veya YubiKey</span>), <span class="ci-ui" data-key="PasskeyCreate">Geçiş anahtarını oluştur</span> seçeneğini seçin, ardından tarayıcının istemini izleyin. | HTTPS veya `http://localhost` gerektirir. Hesap başına birden fazla eklenebilir. |
+| <span class="ci-ui" data-key="SignInKindAuthenticator">Kimlik doğrulayıcı uygulaması</span> | QR kodunu tarayın (veya anahtarı yazın), <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Kimlik doğrulayıcı uygulamasındaki kod</span> alanına ilk kodu girin, <span class="ci-ui" data-key="AuthenticatorConfirm">Onayla ve ekle</span> seçeneğini seçin. | Çevrimdışı çalışır. Anahtar şifrelenmiş olarak saklanır ve bir daha gösterilmez. |
+| <span class="ci-ui" data-key="SignInKindEmail">E-postayla kod</span> | Hesabınızın adresine kod göndermek için <span class="ci-ui" data-key="EmailCodeSend">Onay kodu gönder</span> seçeneğini seçin, kodu girin ve ekleyin. | Çalışan bir e-posta hizmeti ve hesabınızda bir e-posta adresi gerektirir (<span class="ci-ui" data-key="EmailCodeNoAddress">E-postayla kodlar için hesabınızda bir e-posta adresi olmalıdır. Bir yöneticiden eklemesini isteyin.</span>). |
+| <span class="ci-ui" data-key="SignInKindSms">SMS ile kod</span> | <span class="ci-ui" data-key="SmsPhoneNumber">Cep telefonu numarası</span> alanına numaranızı uluslararası biçimde girin (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui" data-key="EmailCodeSend">Onay kodu gönder</span> seçeneğini seçin, kodu girin. | <span class="ci-ui" data-key="SmsWeakestHint">SMS en zayıf ikinci faktördür (SIM kartı değiştirme, araya girme). Yöneticilerin SMS'in yanında başka bir faktöre ihtiyacı vardır.</span> |
 
 Her tür için en fazla 10 yöntem eklenebilir. Her değişiklik [denetim günlüğüne](../administration/security-and-audit) kaydedilir; kayıtlara hiçbir zaman kod veya anahtar dahil edilmez.
 

@@ -32,7 +32,7 @@ ein Modell herunterlädst, nach Updates suchst, die optionale Websuche des KI-Ch
 | **Teamserver** | Central-Modus hinter HTTPS, PostgreSQL mit pgvector, Unternehmensanmeldung (OpenID Connect), Rollen und Projektberechtigungen, API-Schlüssel, ein Audit-Protokoll, Überwachung und Benachrichtigungen. | [Betriebsmodi](../administration/deployment-modes) |
 
 Die Weboberfläche ist in neun Sprachen verfügbar (Englisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Türkisch, Griechisch und Arabisch)
-und bietet ein helles Design; das dunkle Design ist das Plugin [Dark Mode](../administration/dark-mode.mdx), kostenlos im Plugin-Katalog.
+und bietet ein helles Design; das dunkle Design ist das Plugin [Dark Mode](../plugins/dark-mode.mdx), kostenlos im Plugin-Katalog.
 
 ## Was ContextIndex nicht tut {#what-it-does-not-do}
 

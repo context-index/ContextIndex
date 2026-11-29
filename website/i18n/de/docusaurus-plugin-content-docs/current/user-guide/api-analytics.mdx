@@ -27,8 +27,8 @@ Diese Seite erklärt auch zwei Bestandteile, die andere Überwachungsseiten eben
   ]}
 />
 
-1. <span class="ci-ui">CSV exportieren</span>, <span class="ci-ui">JSON exportieren</span> und <span class="ci-ui">Aktualisieren</span> (siehe
-   [Export](#export)). Die Seite aktualisiert sich nicht selbst: <span class="ci-ui">Aktualisieren</span> liest die Zahlen erneut ein.
+1. <span class="ci-ui" data-key="ExportCsv">CSV exportieren</span>, <span class="ci-ui" data-key="ExportJson">JSON exportieren</span> und <span class="ci-ui" data-key="Refresh">Aktualisieren</span> (siehe
+   [Export](#export)). Die Seite aktualisiert sich nicht selbst: <span class="ci-ui" data-key="Refresh">Aktualisieren</span> liest die Zahlen erneut ein.
 2. Die [Filter](#filters), beginnend mit dem Zeitraum.
 3. Der angezeigte Zeitraum und Kanal: <span class="ci-ui">… – … · HTTP-API</span>.
 4. Die [Kennzahlen](#key-figures), gefolgt von den [Diagrammen](#charts) und der [Tabelle](#the-table).
@@ -57,16 +57,16 @@ einem Punkt pro Minute.
 
 | # | Filter | Werte | Wirkung |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Zeitraum</span> | Voreinstellungen und <span class="ci-ui">Eigener Zeitraum</span> | Siehe [Der Zeitraum](#the-time-range). Standard: <span class="ci-ui">24 Std.</span>. |
-| 2 | <span class="ci-ui">Kanal</span> | <span class="ci-ui">HTTP-API</span> (Standard), <span class="ci-ui">MCP-Endpunkt (HTTP)</span>, <span class="ci-ui">OAuth-Server</span> | Welche Anfragen: die HTTP-API (`/api`), die HTTP-Anfragen an den MCP-Endpunkt (`/mcp`: Authentifizierung, Ratenbegrenzungen, Transportfehler; die Tool-Aufrufe selbst findest du in der [MCP-Analyse](./mcp-analytics)) oder der OAuth-Autorisierungsserver (`/connect`). |
-| 3 | <span class="ci-ui">Gruppieren nach</span> | <span class="ci-ui">Endpunkt / Tool</span> (Standard), <span class="ci-ui">Statuscode</span>, <span class="ci-ui">Statusklasse</span>, <span class="ci-ui">Benutzer</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Client</span>, <span class="ci-ui">Aufrufer</span>, <span class="ci-ui">Projekt</span>, <span class="ci-ui">Anmeldeverfahren</span>, <span class="ci-ui">Instanz</span> | Die Dimension der [Tabelle](#the-table) und von *Langsamste nach*. *Statusklasse* ist `2xx`, `4xx`, `5xx` und so weiter. *Aufrufer* ist der authentifizierte Aufrufer: der OAuth-Client, andernfalls der API-Schlüssel, andernfalls der Benutzer. *Instanz* trennt die Prozesse, wenn mehrere in dieselbe Datenbank schreiben. |
-| 4 | <span class="ci-ui">Benutzer</span> | <span class="ci-ui">Alle Benutzer</span> oder ein Benutzer | Nur die Anfragen dieses Benutzers. |
-| 5 | <span class="ci-ui">Projekt</span> | <span class="ci-ui">Alle Projekte</span> oder eine Projekt-ID | Nur die Anfragen, deren Route oder Abfrage dieses Projekt angibt. |
-| 6 | <span class="ci-ui">API-Schlüssel</span> | <span class="ci-ui">Alle API-Schlüssel</span> oder ein Schlüssel | Nur die mit diesem Schlüssel authentifizierten Anfragen (gespeichert wird die ID des Schlüssels, niemals sein Geheimnis). |
-| 7 | <span class="ci-ui">Anmeldeverfahren</span> | <span class="ci-ui">Alle Verfahren</span>, <span class="ci-ui">Browsersitzung</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Token</span>, <span class="ci-ui">Sonstige</span> | Wie die Anfrage authentifiziert wurde. |
-| 8 | <span class="ci-ui">OAuth-Client-ID</span> | Text | Nur die Anfragen mit einem Zugriffstoken dieses OAuth-Clients (die genaue Client-ID). |
-| 9 | <span class="ci-ui">Endpunkt (Routenvorlage)</span> | Text, zum Beispiel `GET /api/v1/search` | Nur dieser Endpunkt. Die Analyse speichert die Routen**vorlage** mit der Methode (`GET /api/v1/projects/{projectId}`), nicht die URL; Anfragen, die keiner Route entsprechen, sind `(unmatched)`. |
-| 10 | <span class="ci-ui">Filter anwenden</span>, <span class="ci-ui">Filter zurücksetzen</span> | | Die Auswahllisten und der Zeitraum werden sofort angewendet; die beiden Textfelder mit <span class="ci-ui">Filter anwenden</span> oder Enter. <span class="ci-ui">Filter zurücksetzen</span> stellt die Standardwerte wieder her (24 h, HTTP-API, nach Endpunkt, kein Filter). |
+| 1 | <span class="ci-ui" data-key="TimeRange">Zeitraum</span> | Voreinstellungen und <span class="ci-ui" data-key="RangeCustom">Eigener Zeitraum</span> | Siehe [Der Zeitraum](#the-time-range). Standard: <span class="ci-ui" data-key="Range24h">24 Std.</span>. |
+| 2 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span> (Standard), <span class="ci-ui" data-key="ChannelMcpEndpoint">MCP-Endpunkt (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">OAuth-Server</span> | Welche Anfragen: die HTTP-API (`/api`), die HTTP-Anfragen an den MCP-Endpunkt (`/mcp`: Authentifizierung, Ratenbegrenzungen, Transportfehler; die Tool-Aufrufe selbst findest du in der [MCP-Analyse](./mcp-analytics)) oder der OAuth-Autorisierungsserver (`/connect`). |
+| 3 | <span class="ci-ui" data-key="GroupBy">Gruppieren nach</span> | <span class="ci-ui" data-key="GroupBy_operation">Endpunkt / Tool</span> (Standard), <span class="ci-ui" data-key="GroupBy_status">Statuscode</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Statusklasse</span>, <span class="ci-ui" data-key="GroupBy_user">Benutzer</span>, <span class="ci-ui" data-key="ApiKey">API-Schlüssel</span>, <span class="ci-ui" data-key="GroupBy_client">OAuth-Client</span>, <span class="ci-ui" data-key="GroupBy_caller">Aufrufer</span>, <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span class="ci-ui" data-key="AuthMethod">Anmeldeverfahren</span>, <span class="ci-ui" data-key="GroupBy_instance">Instanz</span> | Die Dimension der [Tabelle](#the-table) und von *Langsamste nach*. *Statusklasse* ist `2xx`, `4xx`, `5xx` und so weiter. *Aufrufer* ist der authentifizierte Aufrufer: der OAuth-Client, andernfalls der API-Schlüssel, andernfalls der Benutzer. *Instanz* trennt die Prozesse, wenn mehrere in dieselbe Datenbank schreiben. |
+| 4 | <span class="ci-ui" data-key="GroupBy_user">Benutzer</span> | <span class="ci-ui" data-key="AllUsers">Alle Benutzer</span> oder ein Benutzer | Nur die Anfragen dieses Benutzers. |
+| 5 | <span class="ci-ui" data-key="GroupBy_project">Projekt</span> | <span class="ci-ui" data-key="AllProjects">Alle Projekte</span> oder eine Projekt-ID | Nur die Anfragen, deren Route oder Abfrage dieses Projekt angibt. |
+| 6 | <span class="ci-ui" data-key="ApiKey">API-Schlüssel</span> | <span class="ci-ui" data-key="AllApiKeys">Alle API-Schlüssel</span> oder ein Schlüssel | Nur die mit diesem Schlüssel authentifizierten Anfragen (gespeichert wird die ID des Schlüssels, niemals sein Geheimnis). |
+| 7 | <span class="ci-ui" data-key="AuthMethod">Anmeldeverfahren</span> | <span class="ci-ui" data-key="AllAuthMethods">Alle Verfahren</span>, <span class="ci-ui" data-key="AuthMethodCookie">Browsersitzung</span>, <span class="ci-ui" data-key="ApiKey">API-Schlüssel</span>, <span class="ci-ui" data-key="AuthMethodOAuth">OAuth-Token</span>, <span class="ci-ui" data-key="AuthMethodOther">Sonstige</span> | Wie die Anfrage authentifiziert wurde. |
+| 8 | <span class="ci-ui" data-key="OAuthClientFilter">OAuth-Client-ID</span> | Text | Nur die Anfragen mit einem Zugriffstoken dieses OAuth-Clients (die genaue Client-ID). |
+| 9 | <span class="ci-ui" data-key="EndpointFilter">Endpunkt (Routenvorlage)</span> | Text, zum Beispiel `GET /api/v1/search` | Nur dieser Endpunkt. Die Analyse speichert die Routen**vorlage** mit der Methode (`GET /api/v1/projects/{projectId}`), nicht die URL; Anfragen, die keiner Route entsprechen, sind `(unmatched)`. |
+| 10 | <span class="ci-ui" data-key="ApplyFilters">Filter anwenden</span>, <span class="ci-ui" data-key="ClearFilters">Filter zurücksetzen</span> | | Die Auswahllisten und der Zeitraum werden sofort angewendet; die beiden Textfelder mit <span class="ci-ui" data-key="ApplyFilters">Filter anwenden</span> oder Enter. <span class="ci-ui" data-key="ClearFilters">Filter zurücksetzen</span> stellt die Standardwerte wieder her (24 h, HTTP-API, nach Endpunkt, kein Filter). |
 
 Nur der Zeitraum bleibt in der Adresse erhalten; die anderen Filter beginnen wieder mit ihren Standardwerten, wenn die Seite erneut geöffnet wird.
 
@@ -87,20 +87,20 @@ Jede Überwachungsseite mit einem Zeitfilter verwendet dieselbe Auswahl: [System
   ]}
 />
 
-1. Die Voreinstellungen <span class="ci-ui">1 Std.</span>, <span class="ci-ui">24 Std.</span>, <span class="ci-ui">7 Tage</span>,
-   <span class="ci-ui">30 Tage</span>, <span class="ci-ui">90 Tage</span>, <span class="ci-ui">1 Jahr</span> und
-   <span class="ci-ui">Eigener Zeitraum</span> (<span class="ci-ui">Beginn und Ende wählen (Datum und Uhrzeit)</span>). Eine Seite kann weniger
-   Voreinstellungen anbieten ([Suchqualität](./search-quality) beginnt bei 24 h) oder <span class="ci-ui">Live (5 min)</span> voranstellen
+1. Die Voreinstellungen <span class="ci-ui" data-key="Range1h">1 Std.</span>, <span class="ci-ui" data-key="Range24h">24 Std.</span>, <span class="ci-ui" data-key="Range7d">7 Tage</span>,
+   <span class="ci-ui" data-key="Range30d">30 Tage</span>, <span class="ci-ui" data-key="Range90d">90 Tage</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 Jahr</span> und
+   <span class="ci-ui" data-key="RangeCustom">Eigener Zeitraum</span> (<span class="ci-ui" data-key="RangeCustomDescription">Beginn und Ende wählen (Datum und Uhrzeit)</span>). Eine Seite kann weniger
+   Voreinstellungen anbieten ([Suchqualität](./search-quality) beginnt bei 24 h) oder <span class="ci-ui" data-key="RangeLive5m">Live (5 min)</span> voranstellen
    ([Systemmonitor](./system-monitor)). Eine Voreinstellung, die länger ist als die Aufbewahrungsdauer der Seitendaten, ist deaktiviert, mit dem Tooltip
    <span class="ci-ui">Länger als die Aufbewahrung von … Tagen</span>.
-2. <span class="ci-ui">Von</span>: Datum und Uhrzeit des Beginns. Beim Öffnen enthalten die Eingabefelder den aktuellen Zeitraum (aus einer Voreinstellung
+2. <span class="ci-ui" data-key="AiRtFrom">Von</span>: Datum und Uhrzeit des Beginns. Beim Öffnen enthalten die Eingabefelder den aktuellen Zeitraum (aus einer Voreinstellung
    wird ein gleich langes Zeitfenster, das jetzt endet).
-3. <span class="ci-ui">Bis</span>: Datum und Uhrzeit des Endes. Ein Ende in der Zukunft wird auf jetzt gesetzt.
-4. <span class="ci-ui">Anwenden</span> lädt den Zeitraum; <span class="ci-ui">Abbrechen</span> schliesst die Felder und behält den bisherigen Zeitraum bei.
+3. <span class="ci-ui" data-key="AiRtTo">Bis</span>: Datum und Uhrzeit des Endes. Ein Ende in der Zukunft wird auf jetzt gesetzt.
+4. <span class="ci-ui" data-key="RangeApply">Anwenden</span> lädt den Zeitraum; <span class="ci-ui" data-key="Cancel">Abbrechen</span> schliesst die Felder und behält den bisherigen Zeitraum bei.
 5. <span class="ci-ui">Zeiten in …. Bis zu … Tage zurück (Aufbewahrung dieser Daten).</span>: die Zeitzone der Felder (die des
    Servers, wie bei allen Zeitangaben auf den Seiten) und wie weit die Daten dieser Seite zurückreichen.
 
-Nach <span class="ci-ui">Anwenden</span> zeigt die Auswahl den gewählten Zeitraum als Schaltfläche an (<span class="ci-ui">… – …</span>);
+Nach <span class="ci-ui" data-key="RangeApply">Anwenden</span> zeigt die Auswahl den gewählten Zeitraum als Schaltfläche an (<span class="ci-ui">… – …</span>);
 ein Klick darauf öffnet die Felder erneut.
 
 Der Zeitraum bleibt in der Adresse erhalten: `?range=7d` oder `?range=custom&from=2026-11-01T08:00:00Z&to=2026-11-08T08:00:00Z` (UTC). Eine
@@ -109,11 +109,11 @@ Standardwert der Seite verwendet.
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Gib Datum und Uhrzeit ein.</span> | Ein Feld ist leer oder enthält kein gültiges Datum mit Uhrzeit. | Fülle beide Felder aus. |
-| <span class="ci-msg">Das Ende muss nach dem Beginn liegen.</span> | *Bis* liegt nicht nach *Von*. | Korrigiere eines der beiden Felder. |
+| <span class="ci-msg" data-key="RangeErrorDate">Gib Datum und Uhrzeit ein.</span> | Ein Feld ist leer oder enthält kein gültiges Datum mit Uhrzeit. | Fülle beide Felder aus. |
+| <span class="ci-msg" data-key="RangeErrorOrder">Das Ende muss nach dem Beginn liegen.</span> | *Bis* liegt nicht nach *Von*. | Korrigiere eines der beiden Felder. |
 | <span class="ci-msg">Der Zeitraum darf höchstens … Tage lang sein.</span> | Der Zeitraum ist länger als die Aufbewahrungsdauer der Daten. | Wähle einen kürzeren Zeitraum. |
 | <span class="ci-msg">Diese Daten werden … Tage aufbewahrt: Wähle einen späteren Beginn.</span> | *Von* liegt vor den ältesten aufbewahrten Daten. | Wähle einen späteren Beginn oder bewahre die Daten in den [Überwachungseinstellungen](../administration/monitoring) länger auf. |
-| <span class="ci-msg">Der Beginn darf nicht in der Zukunft liegen.</span> | *Von* liegt nach jetzt. | Wähle einen früheren Beginn. |
+| <span class="ci-msg" data-key="RangeErrorFuture">Der Beginn darf nicht in der Zukunft liegen.</span> | *Von* liegt nach jetzt. | Wähle einen früheren Beginn. |
 
 ### Auflösung {#resolution}
 
@@ -152,13 +152,13 @@ schreibt sie alle 30 Sekunden in die Datenbank; die Seite fragt beim Laden die n
 
 | # | Kennzahl | Zeigt |
 |---|---|---|
-| 1 | <span class="ci-ui">Anfragen</span> | Alle Anfragen des Zeitraums, mit <span class="ci-ui">… pro Sekunde</span>. |
-| 2 | <span class="ci-ui">Fehler</span> | Fehlgeschlagene Anfragen: Status 500 und höher oder eine Anfrage, die der Server als fehlgeschlagen markiert hat (bei MCP: ein Tool-Aufruf, der mit einem Fehler endete). Darunter: <span class="ci-ui">Fehlerquote …</span> (Fehler ÷ Anfragen). Ein Status 400 oder 404 ist **kein** Fehler: Der Server hat korrekt geantwortet. |
-| 3 | <span class="ci-ui">Latenz P50 / P95</span> | Der Median und das 95. Perzentil der Antwortzeit; darunter: <span class="ci-ui">P99 … · max. … · Ø …</span>. |
-| 4 | <span class="ci-ui">Mittlere Antwortgrösse</span> | Die durchschnittliche Grösse einer Antwort; darunter: <span class="ci-ui">Anfragen … · Antworten … insgesamt</span>. |
-| 5 | <span class="ci-ui">Abgewiesen (429, 401/403)</span> | Durch Ratenbegrenzungen (429) oder Authentifizierung und Autorisierung (401, 403) abgewiesene Anfragen: <span class="ci-ui">… durch Ratenbegrenzung · … Authentifizierungs-/Berechtigungsfehler</span>. |
-| 6 | <span class="ci-ui">Zeitüberschreitungen / Abbrüche</span> | Anfragen mit Zeitüberschreitung (einschliesslich Status 408 und 504) und vom Client abgebrochene Anfragen, mit <span class="ci-ui">Quote der Zeitüberschreitungen …</span>. |
-| 7 | <span class="ci-ui">Verschiedene Aufrufer</span> | Wie viele unterschiedliche OAuth-Clients, API-Schlüssel oder Benutzer die Anfragen gestellt haben. |
+| 1 | <span class="ci-ui" data-key="BudgetCategoryRequests">Anfragen</span> | Alle Anfragen des Zeitraums, mit <span class="ci-ui">… pro Sekunde</span>. |
+| 2 | <span class="ci-ui" data-key="Failures">Fehler</span> | Fehlgeschlagene Anfragen: Status 500 und höher oder eine Anfrage, die der Server als fehlgeschlagen markiert hat (bei MCP: ein Tool-Aufruf, der mit einem Fehler endete). Darunter: <span class="ci-ui">Fehlerquote …</span> (Fehler ÷ Anfragen). Ein Status 400 oder 404 ist **kein** Fehler: Der Server hat korrekt geantwortet. |
+| 3 | <span class="ci-ui" data-key="LatencyP50P95">Latenz P50 / P95</span> | Der Median und das 95. Perzentil der Antwortzeit; darunter: <span class="ci-ui">P99 … · max. … · Ø …</span>. |
+| 4 | <span class="ci-ui" data-key="PayloadSizes">Mittlere Antwortgrösse</span> | Die durchschnittliche Grösse einer Antwort; darunter: <span class="ci-ui">Anfragen … · Antworten … insgesamt</span>. |
+| 5 | <span class="ci-ui" data-key="RejectedRequests">Abgewiesen (429, 401/403)</span> | Durch Ratenbegrenzungen (429) oder Authentifizierung und Autorisierung (401, 403) abgewiesene Anfragen: <span class="ci-ui">… durch Ratenbegrenzung · … Authentifizierungs-/Berechtigungsfehler</span>. |
+| 6 | <span class="ci-ui" data-key="TimeoutsCancellations">Zeitüberschreitungen / Abbrüche</span> | Anfragen mit Zeitüberschreitung (einschliesslich Status 408 und 504) und vom Client abgebrochene Anfragen, mit <span class="ci-ui">Quote der Zeitüberschreitungen …</span>. |
+| 7 | <span class="ci-ui" data-key="DistinctCallers">Verschiedene Aufrufer</span> | Wie viele unterschiedliche OAuth-Clients, API-Schlüssel oder Benutzer die Anfragen gestellt haben. |
 
 Die Perzentile werden aus Latenzhistogrammen geschätzt (Klassengrenzen: 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 750, 1000, 1500,
 2000, 3000, 5000, 10000, 30000 und 60000 ms). Die Werte sind für Vergleiche ausreichend genau und lassen sich über Zeiträume, Instanzen
@@ -170,7 +170,7 @@ Warnungen oberhalb der Kennzahlen:
 |---|---|
 | <span class="ci-msg">Die Fehlerquote von … liegt über der eingestellten Schwelle.</span> | Mindestens die Mindestanzahl an Anfragen (Standard: 20) und eine Fehlerquote, die mindestens der Schwelle (Standard: 10 %) aus den [Überwachungseinstellungen](../administration/monitoring) entspricht. |
 | <span class="ci-msg">Die P95-Latenz von … liegt über der eingestellten Schwelle.</span> | Das 95. Perzentil erreicht oder überschreitet die Schwelle für langsame Anfragen (Standard: 3000 ms). |
-| <span class="ci-msg">Mehr Datenpunkte als auswertbar; schränke Zeitraum oder Filter für vollständige Ergebnisse ein.</span> | Sehr viele Kombinationen von Endpunkten, Aufrufern und Projekten im Zeitraum. Schränke den Zeitraum oder die Filter ein. |
+| <span class="ci-msg" data-key="AnalyticsTruncated">Mehr Datenpunkte als auswertbar; schränke Zeitraum oder Filter für vollständige Ergebnisse ein.</span> | Sehr viele Kombinationen von Endpunkten, Aufrufern und Projekten im Zeitraum. Schränke den Zeitraum oder die Filter ein. |
 
 ### Diagramme {#charts}
 
@@ -185,16 +185,16 @@ Warnungen oberhalb der Kennzahlen:
   ]}
 />
 
-1. <span class="ci-ui">Anfragen und Fehler</span>: Anfragen, Fehler und abgewiesene Anfragen pro Punkt (siehe
+1. <span class="ci-ui" data-key="RequestTrend">Anfragen und Fehler</span>: Anfragen, Fehler und abgewiesene Anfragen pro Punkt (siehe
    [Auflösung](#resolution)).
-2. <span class="ci-ui">Latenzverlauf</span>: P95 und Durchschnitt pro Punkt, mit der <span class="ci-ui">Schwelle für langsame Anfragen</span>
+2. <span class="ci-ui" data-key="LatencyTrend">Latenzverlauf</span>: P95 und Durchschnitt pro Punkt, mit der <span class="ci-ui" data-key="SlowRequestThreshold">Schwelle für langsame Anfragen</span>
    als Linie.
-3. <span class="ci-ui">Statuscodes</span>: die zehn häufigsten Statuscodes. `499` wird als <span class="ci-ui">499 (Client hat abgebrochen)</span>
+3. <span class="ci-ui" data-key="StatusDistribution">Statuscodes</span>: die zehn häufigsten Statuscodes. `499` wird als <span class="ci-ui" data-key="Status499">499 (Client hat abgebrochen)</span>
    angezeigt.
 4. <span class="ci-ui">Langsamste nach …</span>: die acht Gruppen (aus *Gruppieren nach*) mit dem höchsten P95, in Millisekunden
-   (<span class="ci-ui">P95-Latenz, aus Histogrammen geschätzt.</span>).
+   (<span class="ci-ui" data-key="SlowestGroupsHint">P95-Latenz, aus Histogrammen geschätzt.</span>).
 
-Bewege den Mauszeiger über einen Punkt, um seinen Wert zu sehen. Ein Diagramm ohne Daten zeigt <span class="ci-ui">Keine Anfragen in diesem Zeitraum.</span>
+Bewege den Mauszeiger über einen Punkt, um seinen Wert zu sehen. Ein Diagramm ohne Daten zeigt <span class="ci-ui" data-key="NoRequestsInPeriod">Keine Anfragen in diesem Zeitraum.</span>
 
 ### Die Tabelle {#the-table}
 
@@ -204,16 +204,16 @@ Bewege den Mauszeiger über einen Punkt, um seinen Wert zu sehen. Ein Diagramm o
 
 | Spalte | Zeigt |
 |---|---|
-| Die Gruppe | Den Endpunkt (`GET /api/v1/search`), Statuscode, Benutzer, Namen des API-Schlüssels und so weiter. <span class="ci-ui">(keine)</span>: Anfragen ohne diese Dimension (eine anonyme Anfrage hat keinen Benutzer). <span class="ci-ui">(sonstige, zusammengefasst)</span>: Kombinationen oberhalb des Limits unterschiedlicher Datenreihen pro Minute (`ContextIndex:Monitoring:MaxSeriesPerMinute`, Standard: 5000). |
-| <span class="ci-ui">Anfragen</span>, <span class="ci-ui">Pro Sekunde</span> | Anzahl und Rate. |
-| <span class="ci-ui">Fehlerquote</span> | Fehler ÷ Anfragen (rot bei einem Wert über 0). |
-| <span class="ci-ui">P50</span>, <span class="ci-ui">P95</span>, <span class="ci-ui">P99</span> | Latenzperzentile. |
-| <span class="ci-ui">Ø Antwort</span> | Durchschnittliche Antwortgrösse. |
-| <span class="ci-ui">Abgewiesen (429, 401/403)</span> | Durch Ratenbegrenzung und anderweitig abgewiesene Anfragen. |
+| Die Gruppe | Den Endpunkt (`GET /api/v1/search`), Statuscode, Benutzer, Namen des API-Schlüssels und so weiter. <span class="ci-ui" data-key="GroupNone">(keine)</span>: Anfragen ohne diese Dimension (eine anonyme Anfrage hat keinen Benutzer). <span class="ci-ui" data-key="GroupOther">(sonstige, zusammengefasst)</span>: Kombinationen oberhalb des Limits unterschiedlicher Datenreihen pro Minute (`ContextIndex:Monitoring:MaxSeriesPerMinute`, Standard: 5000). |
+| <span class="ci-ui" data-key="BudgetCategoryRequests">Anfragen</span>, <span class="ci-ui" data-key="PerSecond">Pro Sekunde</span> | Anzahl und Rate. |
+| <span class="ci-ui" data-key="ErrorRate">Fehlerquote</span> | Fehler ÷ Anfragen (rot bei einem Wert über 0). |
+| <span class="ci-ui" data-key="LatencyP50">P50</span>, <span class="ci-ui" data-key="LatencyP95">P95</span>, <span class="ci-ui" data-key="LatencyP99">P99</span> | Latenzperzentile. |
+| <span class="ci-ui" data-key="AverageResponse">Ø Antwort</span> | Durchschnittliche Antwortgrösse. |
+| <span class="ci-ui" data-key="RejectedRequests">Abgewiesen (429, 401/403)</span> | Durch Ratenbegrenzung und anderweitig abgewiesene Anfragen. |
 
 ## Export {#export}
 
-<span class="ci-ui">CSV exportieren</span> und <span class="ci-ui">JSON exportieren</span> laden die aktuelle Ansicht (Zeitraum, Kanal,
+<span class="ci-ui" data-key="ExportCsv">CSV exportieren</span> und <span class="ci-ui" data-key="ExportJson">JSON exportieren</span> laden die aktuelle Ansicht (Zeitraum, Kanal,
 Gruppierung und Filter) von `GET /api/v1/admin/monitoring/requests/export` herunter (`format=csv` oder `format=json`). Die Dateien enthalten
 dieselben aggregierten Daten wie die Seite, niemals Anfrageinhalte.
 
@@ -221,16 +221,16 @@ dieselben aggregierten Daten wie die Seite, niemals Anfrageinhalte.
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Die Analyse konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | <span class="ci-ui">Erneut versuchen</span>; prüfe das Serverprotokoll und die [Diagnose](../administration/diagnostics). |
-| <span class="ci-ui">Keine Anfragen in diesem Zeitraum.</span> | Im Zeitraum gab es keine Anfragen oder die Filter schliessen alles aus. | Wähle einen längeren Zeitraum oder <span class="ci-ui">Filter zurücksetzen</span>. Wenn nie etwas erfasst wird, prüfe, ob die Überwachung eingeschaltet ist (`ContextIndex:Monitoring:Enabled` und der Schalter für die Erfassung in den [Überwachungseinstellungen](../administration/monitoring)). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Die Analyse konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | <span class="ci-ui" data-key="AiRetry">Erneut versuchen</span>; prüfe das Serverprotokoll und die [Diagnose](../administration/diagnostics). |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Keine Anfragen in diesem Zeitraum.</span> | Im Zeitraum gab es keine Anfragen oder die Filter schliessen alles aus. | Wähle einen längeren Zeitraum oder <span class="ci-ui" data-key="ClearFilters">Filter zurücksetzen</span>. Wenn nie etwas erfasst wird, prüfe, ob die Überwachung eingeschaltet ist (`ContextIndex:Monitoring:Enabled` und der Schalter für die Erfassung in den [Überwachungseinstellungen](../administration/monitoring)). |
 
 ## Anwendungsfälle {#use-cases}
 
-- **Eine Integration meldet Fehler.** Filtere nach ihrem API-Schlüssel und gruppiere nach <span class="ci-ui">Statuscode</span>: `401` bedeutet einen falschen oder
+- **Eine Integration meldet Fehler.** Filtere nach ihrem API-Schlüssel und gruppiere nach <span class="ci-ui" data-key="GroupBy_status">Statuscode</span>: `401` bedeutet einen falschen oder
   widerrufenen Schlüssel, `403` einen Schlüssel ohne Zugriff auf das Projekt, `404` ein nicht vorhandenes Projekt oder Dokument, `429` die Ratenbegrenzung.
-- **Eine langsame Integration.** Gruppiere nach <span class="ci-ui">Endpunkt / Tool</span> und betrachte *Langsamste nach*: Ein Suchendpunkt mit einem hohen
+- **Eine langsame Integration.** Gruppiere nach <span class="ci-ui" data-key="GroupBy_operation">Endpunkt / Tool</span> und betrachte *Langsamste nach*: Ein Suchendpunkt mit einem hohen
   P95 bedeutet meist grosse Ergebnisseiten oder ein Projekt auf einer stark ausgelasteten Datenbank.
-- **Welche Schlüssel werden noch verwendet?** Gruppiere über <span class="ci-ui">90 Tage</span> nach <span class="ci-ui">API-Schlüssel</span>: Ein Schlüssel
+- **Welche Schlüssel werden noch verwendet?** Gruppiere über <span class="ci-ui" data-key="Range90d">90 Tage</span> nach <span class="ci-ui" data-key="ApiKey">API-Schlüssel</span>: Ein Schlüssel
   ohne Anfragen kann unter [API-Zugriff](./api-access) widerrufen werden.
 - **Eine Lastspitze letzte Nacht.** Wähle mit *Eigener Zeitraum* einen Zeitraum um diesen Zeitpunkt und vergleiche *Anfragen und Fehler* mit dem *Latenzverlauf*.
 

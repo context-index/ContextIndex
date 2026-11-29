@@ -49,7 +49,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 
 | Διαδρομή | Περιεχόμενο |
 |---|---|
-| `docs/` | Οι αγγλικές σελίδες, ένας φάκελος ανά ενότητα: `getting-started`, `installation`, `user-guide`, `administration`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
+| `docs/` | Οι αγγλικές σελίδες, ένας φάκελος ανά ενότητα: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
 | `sidebars.ts` | Η αρχιτεκτονική πληροφοριών: κάθε ενότητα και σελίδα με τη σειρά ανάγνωσης. Κάθε νέα σελίδα πρέπει να προστίθεται εδώ. |
 | `i18n/<locale>/` | Μεταφράσεις (δείτε [Μετάφραση σελίδων](#translating-pages)) |
 | `src/css/custom.css` | Το θέμα: τα χρωματικά token του προϊόντος (φωτεινό και σκοτεινό), γραμματοσειρές, πλοήγηση, πίνακες, πλαίσια επισήμανσης, τα στυλ `ci-ui` και `ci-msg` |

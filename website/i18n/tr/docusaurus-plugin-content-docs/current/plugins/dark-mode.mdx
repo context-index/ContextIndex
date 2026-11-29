@@ -1,0 +1,111 @@
+---
+title: Dark Mode
+description: Eklenti kataloğundan ücretsiz edinilen Dark Mode eklentisiyle ContextIndex'in koyu teması. Eklenti olmadan ContextIndex'in ne gösterdiği, nasıl yüklendiği, işletim sistemini nasıl izlediği, lisans, önceki sürümlerin koyu temasına ne olduğu ve neyin ücretsiz kaldığı.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex bir açık tema ile gelir. **Dark Mode** eklentisi (`contextindex.dark-mode`, eklenti listesinde *Appearance: Dark
+Mode*; eklenti kataloğundan ücretsiz) **koyu temayı** ekler: arayüzün tüm renkleri koyu, açık temayla aynı kontrast kurallarıyla (her metin ve her denetim WCAG 2.2 AA'ya
+göre denetlenir). [Arayüz katkı noktalarının](../administration/plugin-ui.mdx#themes) bir temasıdır; bu nedenle her sayfada, her dilde, sağdan sola
+yazılan dillerde de ve oturum açma sayfalarında çalışır.
+
+<Screenshot
+  name="dark-mode/overview"
+  alt="Sitenin temasında ContextIndex genel bakışı: açık ya da Dark Mode eklentisiyle koyu"
+  marks={[
+    {n: 1, region: 'theme'},
+  ]}
+  pending
+/>
+
+1. Üst çubuktaki tema değiştirici.
+
+## Bir bakışta {#at-a-glance}
+
+| | |
+|---|---|
+| **Fiyat** | Ücretsiz ([ücretsiz eklenti koşulları](../administration/plugins#free-plugin-terms)). |
+| **Uyumluluk** | Her işletim sistemi ve tarayıcı, her dil (sağdan sola olanlar dahil) ve oturum açma sayfaları; bir kullanıcı tema seçene kadar işletim sisteminin koyu tercihini izler. |
+| **Paket bildirimi** | ContextIndex ≥ 0.9.0 · API 1.6. Bildirim işletim sistemi, mimari veya donanım kısıtlaması belirtmez. [Ana bilgisayar sürümüne](../administration/plugins.mdx#version-lockstep) uygun paketi kurun. |
+| **Kurulum** | [Eklenti kataloğu](../administration/plugins#plugin-catalog) üzerinden: <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span>, ücretsiz eklenti koşullarını onaylayın, eklentiyi onaylayın. Ayrıntılar: [Kurulum](#setup). |
+| **Ayarlar** | Bkz. [Kurulum](#setup), [Yöneticiler için](#administrators). |
+| **Lisans** | CISAL 1.0 · [Kullanım koşulları](../administration/plugins.mdx#free-plugin-terms) |
+| **Ölçümler** | Açık temada olduğu gibi her metin ve denetim WCAG 2.2 AA’ya göre denetlendi. [Performans raporu](https://performance.contextindex.ch/tr/). |
+| **Sınırlamalar** | [Eklenti olmadan](#without-plugin) |
+| **Kullanım istatistikleri** | Eklenti kendisi hiçbir şey saymaz; ContextIndex kullanılan temayı (`theme:*`) ve koyu tema girişini, iletişim kutusunu ve bildirimini (`theme.dark-mode-*`) yalnızca kullanım istatistikleri açıkken sayar ([Eklenti sayaçları](../administration/usage-statistics#plugin-meters)). |
+
+## Eklenti olmadan {#without-plugin}
+
+- ContextIndex, işletim sistemi koyuyu tercih ettiğinde de kendi **açık temasını** gösterir. Her sayfa tamamen okunabilir kalır: açık
+  sayfalarda koyu form denetimleri veya kaydırma çubukları, yarı koyu renkler olmaz.
+- Tema değiştirici <span class="ci-ui" data-key="ThemeLight">Açık tema</span> ve
+  <span class="ci-ui" data-key="ThemeDark">Koyu tema</span> seçeneklerini listeler. Koyu tema
+  <span class="ci-ui" data-key="DarkModeDialogTitle_none">Koyu temayı edinin</span> iletişim kutusunu açar: yöneticiler
+  <span class="ci-ui" data-key="DarkModeDialogInstall">Koyu modu kur</span> düğmesini görür (eklentinin *Yönetim → Eklentiler → Mağaza*
+  altındaki girişi), diğer kullanıcılardan bir yöneticiye başvurmaları istenir. Mağaza kapalıyken de (`ContextIndex:Commerce:Enabled`)
+  çalışır: ücretsiz eklentiler eklenti kataloğundan gelir.
+- Oturum açma sayfalarında tema düğmesi yoktur.
+- Önceki sürümlerin yerleşik koyu temasını seçmiş bir tarayıcı açık temayı ve [tek seferlik bir
+  bildirimi](../user-guide/interface#dark-theme-of-earlier-versions) gösterir.
+
+## Kurulum {#setup}
+
+1. Eklentinin eklenti kataloğundaki girişini açın (*Yönetim → Eklentiler → Mağaza* veya tema değiştiricinin iletişim kutusundaki
+   **Koyu modu kur**) ve eklentiyi yükleyin. Ücretsiz eklentilerin koşullarını onaylarsınız. Ya da paketini kurun (*Yönetim → Eklentiler → Yüklü → Paket yükle*) ve onaylayın.
+2. Açın: tema değiştiricinin iletişim kutusundaki **Aç ve kullan** ile ya da *Yönetim → Eklentiler → Yüklü → Paket yükle* altında (her arayüz katkısında olduğu gibi).
+3. Tema birkaç saniye içinde üst çubuğun tema değiştiricisinde **Dark Mode (eklenti)** olarak görünür; yeniden başlatma gerekmez. Açık olan sayfalar da temayı alır: tema değiştirici, menüsü açıldığında temaları yeniden okur.
+
+Kurulumdan sonra tema değiştirici hâlâ <span class="ci-ui" data-key="ThemeDark">Koyu tema</span> gösteriyorsa, iletişim kutusu eklentiyi kurmanızı istemek yerine eklentinin adımlarını (kuruldu, onaylandı, açıldı) gösterir. Eklenti onaylı ancak açık değilken yöneticiler <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Aç ve kullan</span> düğmesini görür: tema sunucudaki herkes için kullanılabilir olur ve tıklayan yöneticiye uygulanır; diğer kullanıcılar kendi seçimlerini korur. Değişiklik denetim kaydına yazılır (`extension-point.selection-changed`, *via: theme-dialog*) ve iletişim kutusu <span class="ci-ui" data-key="DarkModeDialogUndo">Geri al</span> seçeneğini sunar. Gizlenmiş bir tema için <span class="ci-ui" data-key="DarkModeDialogShowAgain">Yeniden göster</span>, lisansı nedeniyle sunulmayan bir tema için neden ve eklentinin satırı gösterilir. <span class="ci-ui" data-key="DarkModeDialogWhere">Bunun nerede ayarlandığını göster</span> ayarı açar.
+
+<Screenshot
+  name="dark-mode/theme-switch"
+  alt="Açık tema ve Dark Mode (eklenti) ile tema değiştirici"
+  marks={[
+    {n: 1, region: 'light'},
+    {n: 2, region: 'dark'},
+  ]}
+  pending
+/>
+
+1. ContextIndex'in açık teması.
+2. Eklentinin koyu teması.
+
+Her kullanıcı temasını kendi tarayıcısında seçer; seçim orada saklanır ve sayfa görünmeden önce uygulanır. Bir kullanıcı seçim yapana
+kadar koyu tema **işletim sistemini izler**: sistem ayarı koyuysa ContextIndex koyu, açıksa açık başlar ve sistemle birlikte değişir.
+Oturum açma sayfalarında bir güneş ve ay düğmesi açık ve koyu tema arasında geçiş yapar.
+
+## Lisans {#licence}
+
+- **Ücretsiz**: Dark Mode hiçbir şey tutmaz. Ücretsiz eklentilerin koşullarını onayladıktan sonra eklenti kataloğundan yüklenir ve
+  [bu bilgisayar için ücretsiz bir lisansı](../administration/plugins.mdx#free-licence) otomatik olarak alır (ticari kullanım dahil). Geçerli bir
+  lisans olmadan koyu tema kapalı kalır; lisans etkinleştirildikten sonra süresi dolana kadar, buna ek olarak ek süre boyunca çevrimdışı da çalışır.
+
+## Önceki sürümlerin koyu teması {#earlier-versions}
+
+Önceki sürümlerde yerleşik bir koyu tema vardı ve varsayılan tema koyuydu. Dark Mode bir eklenti olduğundan beri:
+
+- Koyuyu seçmiş bir tarayıcı, eklenti kurulduğunda bildirim göstermeden eklentinin temasına geçer.
+- Eklenti olmadan açık temayı ve bir kez <span class="ci-ui" data-key="ThemeNoticeTitle">Koyu mod artık bir eklenti</span> bildirimini
+  gösterir; yöneticiler için eklentinin katalog girişi de bulunur.
+- Kayıtlı bir seçimi olmayan bir tarayıcı, yukarıda açıklandığı gibi işletim sistemini izler.
+
+## Ücretsiz kalanlar {#free}
+
+- Kontrast kurallarıyla açık tema, her sayfada.
+- **Azaltılmış hareket**: işletim sisteminde *hareketi azalt* açıksa animasyonlar durur veya sakin biçimlerini gösterir.
+- **Yüksek kontrast**: Windows kontrast temaları (zorunlu renkler) her temada sistem renklerini uygular.
+- Eklenti olmadan koyu bir işletim sisteminde okunabilirlik (yukarıya bakın).
+
+## Yöneticiler için {#administrators}
+
+Tema, eklentinin bir arayüz katkısıdır: yöneticiler eklentiyi kapatmadan onu [Arayüz katkıları](../administration/plugin-ui.mdx#hiding) listesinde (veya
+`contextindex ui-contributions hide contextindex.dark-mode/appearance/dark` ile) herkes için gizleyebilir; onu seçmiş tarayıcılar bu
+durumda açık temayı gösterir. Gizleme ve gösterme denetim kaydına yazılır. Anonim [kullanım istatistikleri](../administration/usage-statistics.mdx) hangi
+temanın kullanıldığını (açık, koyu veya açık tabanlı bir eklenti teması, sistemi izleyen), değiştiricide seçilen temayı, sunulan
+koyu tema girişini, iletişim kutusunun gösterilmesini, kataloğu açmak için kullanılmasını ve kapatılmasını, bildirimin gösterilmesini,
+kapatılmasını ve kataloğu açmak için kullanılmasını sayar; kimin neyi seçtiğini asla saymaz.

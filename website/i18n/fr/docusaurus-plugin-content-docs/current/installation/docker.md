@@ -80,7 +80,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 Ouvrez **http://127.0.0.1:5184**. Les requêtes atteignent le conteneur via le mappage de ports de Docker et ne sont donc jamais considérées comme locales : la
 configuration au premier démarrage demande le jeton de configuration, comme toute configuration au premier démarrage. Copiez-le depuis le bandeau encadré ou la ligne de journal
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. Il est valable 30 minutes ; pour obtenir un nouveau
-jeton : <span class="ci-ui">Demander un nouveau jeton</span> sur la page de configuration, ou
+jeton : <span class="ci-ui" data-key="SetupTokenRequest">Demander un nouveau jeton</span> sur la page de configuration, ou
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (le jeton précédent cesse de fonctionner). Consultez
 [Le jeton de configuration](../getting-started/first-run-setup#the-setup-token).
 
@@ -189,16 +189,16 @@ dans **Administration → Connexions aux bases de données** :
 
 | Champ | Valeur |
 |---|---|
-| <span class="ci-ui">Nom d'hôte ou adresse IP</span> | `postgres` (le nom du service dans le réseau Compose) |
-| <span class="ci-ui">Port</span> | `5432` |
-| <span class="ci-ui">Utilisateur de provisionnement</span> | `contextindex` (le rôle applicatif) |
-| <span class="ci-ui">Mot de passe</span> | `CONTEXTINDEX_DB_PASSWORD` |
-| <span class="ci-ui">Utilisateur d'exécution (recommandé)</span> | `contextindex_runtime` si vous l'avez créé, sinon vide |
-| <span class="ci-ui">Mode SSL/TLS</span> | <span class="ci-ui">Désactiver (non chiffré)</span> : le trafic reste à l'intérieur du réseau Compose |
-| <span class="ci-ui">Base de données de maintenance</span> | `postgres` |
+| <span class="ci-ui" data-key="HostOrIp">Nom d'hôte ou adresse IP</span> | `postgres` (le nom du service dans le réseau Compose) |
+| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | `5432` |
+| <span class="ci-ui" data-key="ProvisioningUser">Utilisateur de provisionnement</span> | `contextindex` (le rôle applicatif) |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="RuntimeUser">Utilisateur d'exécution (recommandé)</span> | `contextindex_runtime` si vous l'avez créé, sinon vide |
+| <span class="ci-ui" data-key="TlsMode">Mode SSL/TLS</span> | <span class="ci-ui" data-key="TlsDisable">Désactiver (non chiffré)</span> : le trafic reste à l'intérieur du réseau Compose |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Base de données de maintenance</span> | `postgres` |
 
-Sélectionnez <span class="ci-ui">Tester la connexion</span> : chaque vérification doit afficher <span class="ci-ui">Vérifié</span> (TLS affiche
-<span class="ci-ui">Inconnu – non testé</span> lorsque TLS est désactivé). Choisissez ensuite PostgreSQL comme valeur par défaut pour les nouveaux projets sur la même
+Sélectionnez <span class="ci-ui" data-key="ObsTestConnection">Tester la connexion</span> : chaque vérification doit afficher <span class="ci-ui" data-key="CheckVerified">Vérifié</span> (TLS affiche
+<span class="ci-ui" data-key="CheckUnknown">Inconnu – non testé</span> lorsque TLS est désactivé). Choisissez ensuite PostgreSQL comme valeur par défaut pour les nouveaux projets sur la même
 page. Consultez [PostgreSQL avec pgvector](./postgresql) et [Échec des vérifications de connexion à PostgreSQL](../troubleshooting/postgresql-connection).
 
 Le port PostgreSQL n'est pas publié sur l'hôte. Administrez le serveur via le conteneur :
@@ -267,8 +267,8 @@ Dans l'image officielle (`DOTNET_RUNNING_IN_CONTAINER=true`), l'adresse du catal
 | Symptôme | Cause | Solution |
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` ou `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | La variable est absente de `.env`. | Ajoutez-la ; le fichier doit se trouver à côté des fichiers Compose (ou utilisez `--env-file`). |
-| <span class="ci-msg">Le jeton de configuration n'est pas valide.</span> | Le jeton a été remplacé par un plus récent, ou mal saisi. | Copiez le jeton le plus récent depuis le journal, ou générez-en un : `docker compose $F exec contextindex contextindex setup-token --new`. |
-| <span class="ci-msg">Le jeton de configuration a expiré. Demandez-en un nouveau et saisissez-le.</span> | Le jeton date de plus de 30 minutes. | Sélectionnez <span class="ci-ui">Demander un nouveau jeton</span> sur la page de configuration et copiez-le depuis le journal. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">Le jeton de configuration n'est pas valide.</span> | Le jeton a été remplacé par un plus récent, ou mal saisi. | Copiez le jeton le plus récent depuis le journal, ou générez-en un : `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Le jeton de configuration a expiré. Demandez-en un nouveau et saisissez-le.</span> | Le jeton date de plus de 30 minutes. | Sélectionnez <span class="ci-ui" data-key="SetupTokenRequest">Demander un nouveau jeton</span> sur la page de configuration et copiez-le depuis le journal. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` dans le journal de `postgres` | Les deux mots de passe sont identiques. | Choisissez deux mots de passe différents, supprimez le volume (`docker volume rm <project>_contextindex-postgres`, uniquement s'il est nouveau et vide) et redémarrez. |
 | ContextIndex attend `postgres` indéfiniment | Le script d'initialisation a échoué, donc le contrôle de santé ne réussit jamais. | Exécutez `docker compose $F logs postgres` ; corrigez les variables ; une initialisation échouée laisse un volume incomplet, supprimez-le. |
 | La modification de `CONTEXTINDEX_DB_PASSWORD` bloque l'accès de ContextIndex | Le mot de passe du rôle a été défini une seule fois à l'initialisation. | Modifiez-le aussi dans PostgreSQL : `ALTER ROLE contextindex PASSWORD '…'` (en tant que `postgres`), puis redémarrez. |
