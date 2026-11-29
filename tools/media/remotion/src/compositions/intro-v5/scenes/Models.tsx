@@ -113,7 +113,7 @@ export const Models: React.FC<{duration: number}> = ({duration}) => {
   const stateLabel = generating ? 'Generating · busy: 1 chat' : loaded ? 'Loaded · idle' : 'Loading';
   return (
     <AbsoluteFill style={{perspective: 2300}}>
-      <Caption index={3} kicker="Local AI models" lines={['Run local chat', {text: 'on your GPU.', accent: true}]}
+      <Caption index={4} kicker="Local AI models" lines={['Run local chat', {text: 'on your GPU.', accent: true}]}
         sub="Follow the model from disk to its first answer." start={6} width={546} size={64} />
       <Window width={1106} height={mix(512, 815, reveal)} url="localhost/admin/ai-models" glow={0.68 + glow * 0.3}
         style={{left: 718, top: mix(250, 123, reveal), ...browserMotion(enter, t, settle, {push})}}>

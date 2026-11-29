@@ -1,8 +1,34 @@
 # Intro v5 production cost and measurements
 
+## Studio cut 3 · MCP
+
+The editable review runs **95.467 s**, 2,864 frames and 220 English words. Its opening and close name MCP. The new **9.90-second** MCP scene runs from 23.33 to 33.23 s. Two read-only calls to the local Gin index supply the search citation and the four returned lines. The GPU shot is 20.13 s. The first delivered MP4 is still the earlier 91.533-second export. [Current Studio review](http://127.0.0.1:38851/IntroV5) · [Editable workflow and proof](STORYBOARD.md)
+
+| Revision measure | Amount |
+|---|---:|
+| Codex uncached input / cached input / output | 44,633 / 11,513,344 / 36,221 tokens |
+| Codex total through 2026-11-29 16:04:27 CET | **11,594,198 tokens** |
+| Codex at the dated Standard API prices | $6.4112 |
+| Three Jesse takes, 314 characters at $0.08 per 1,000 | $0.02512 |
+| Incremental list-price equivalent through this checkpoint | **$6.44** |
+| Incremental equivalent per minute of this preview | $4.05 |
+| New / reused voice takes | 3 / 5 |
+| New / reused screenshot files | 0 / 10 |
+| Distinct screenshot capture IDs | 9 |
+| New Gin indexing runs / files in the existing run | 0 / 121 |
+| Composition TypeScript changes from `50cbbe996` | 90 added / 9 removed lines |
+| Complete dedicated composition source | 994 physical lines in 12 TS and TSX files |
+| New MP4 encodes | 0 |
+
+The token reading starts at the owner’s request to feature MCP and stops at the timestamp above. The estimate uses the same model and dated rates as the preceding revision. The largest request carried 214,757 input tokens. The provider’s immediate voice counters showed zero change after each generation. The figures express an API list-price equivalent. The subscription records do not provide a settled charge for this work. Playing the saved review uses the browser and local files. [OpenAI model rates](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [ElevenLabs voice rates](https://elevenlabs.io/pricing/api)
+
+Nine existing pictures carry over from cut 2. The tenth is an archived 1,820 × 840 Dark Mode crop of the MCP tool directory from the earlier tour. The revised registration names 31 backing source files. The Gin scan remains the recorded 121 files and 28,846 physical lines. The new MCP example is a checked-in JSON excerpt from the two verified stdio responses. Input verification restored all 27 assets. The eight-scene Studio check played both MCP and the GPU-to-chat join, and verified both displayed replies against the saved example. Source and inputs reconstruct the preview with no active MCP server, speech synthesis or video encode. [Recorded tool arguments and replies](../../src/compositions/intro-v5/mcp-example.json) · [Narration](NARRATION.md)
+
+Media change detection found one affected video, zero affected screenshot variants and zero failed captures. Catalog sync raised zero flags and changed zero features. There are 15,288 existing open flags, 2,367 outdated screenshot variants and 729 missing variants project-wide. The translation check reported zero pending and zero stale entries. The new voice assets are in local `media-assets` commit `6c1a49e1c`.
+
 ## Studio cut 2 · revision cost and scope
 
-The local browser preview runs **92.433 seconds** at 30 fps, with 2,773 frames and 214 spoken words. The GPU shot occupies 20.13 seconds. The previous MP4 still identifies the 91.533-second first cut. Browser playback reads the scene code, images and prepared WAV locally. Watching or scrubbing it invokes neither a language model nor the speech service. [Review in Studio](http://127.0.0.1:38851/IntroV5) · [Scene and speech timings](NARRATION.md)
+The browser preview archived in source commit `50cbbe996` runs **92.433 seconds** at 30 fps, with 2,773 frames and 214 spoken words. The GPU shot occupies 20.13 seconds. The previous MP4 still identifies the 91.533-second first cut. Browser playback reads the scene code, images and prepared WAV locally. Watching or scrubbing it invokes neither a language model nor the speech service. To reproduce this historical cut, use source `50cbbe996` with assets `0215a78e9`.
 
 | Revision measure | Value |
 |---|---:|

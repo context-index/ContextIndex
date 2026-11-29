@@ -18,9 +18,9 @@ export const Bookend: React.FC<{closing?: boolean}> = ({closing = false}) => {
           shift={shift} reveal={progress(frame, draw * 0.8, draw * 0.6)} />
         <div style={{textAlign: 'center', opacity: headline, transform: `translateY(${mix(16, 0, headline)}px)`,
           font: `550 56px/1.16 ${FONT.display}`, letterSpacing: '-0.035em'}}>
-          <div style={{color: C.textStrong}}>{closing ? 'Ask your local AI.' : 'Your code, indexed.'}</div>
+          <div style={{color: C.textStrong}}>{closing ? 'Connect through MCP.' : 'Your code, indexed.'}</div>
           <div style={{color: C.accent, opacity: secondLine, transform: `translateY(${mix(12, 0, secondLine)}px)`}}>
-            {closing ? 'Follow the cited lines.' : 'Ready for local AI.'}
+            {closing ? 'Follow the cited lines.' : 'In your assistant via MCP.'}
           </div>
         </div>
       </div>

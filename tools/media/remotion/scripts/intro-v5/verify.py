@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
-ORDER = ["opening", "indexing", "search", "models", "chat", "graph", "end"]
+ORDER = ["opening", "indexing", "mcp", "search", "models", "chat", "graph", "end"]
 
 
 def read(path: Path):
@@ -36,6 +36,19 @@ def check_voice_joins(audio: wave.Wave_read, takes: list[dict], fps: int) -> Non
             samples = array("h", audio.readframes(last - first))
             require(max(map(abs, samples), default=0) < 328,
                     f"Unexpected sound between {previous['id']} and {following['id']}")
+
+
+def check_mcp_example() -> None:
+    proof = read(PROJECT / "src/compositions/intro-v5/mcp-example.json")
+    hit, document = proof["search"]["hit"], proof["document"]
+    args = document["arguments"]
+    require((proof["search"]["tool"], document["tool"], proof["transport"])
+            == ("search_knowledge", "get_document", "stdio"), "Unexpected MCP tools or transport")
+    require(args["projectId"] == hit["projectId"] and args["path"] == hit["path"], "MCP document differs from the hit")
+    require(hit["startLine"] <= document["startLine"] == args["startLine"]
+            <= document["endLine"] == args["endLine"] <= hit["endLine"], "MCP excerpt is outside the cited passage")
+    require(len(document["content"].splitlines()) == document["endLine"] - document["startLine"] + 1,
+            "MCP excerpt line count differs from the tool reply")
 
 
 def verify_export(path: Path, frames: int, fps: int) -> None:
@@ -71,7 +84,8 @@ def main() -> None:
     require((comp["compositionId"], comp["languages"], comp["theme"]) == ("IntroV5", ["en"], "dark"), "Registry identity")
     require((comp["width"], comp["height"], comp["fps"], fps) == (1920, 1080, 30, 30), "Composition geometry")
     require(abs(comp["durationSeconds"] - seconds) < 0.001, "Registry duration differs from timeline")
-    require(ORDER == [line["scene"] for line in lines] == [s["id"] for s in cut["scenes"]], "Scene order")
+    require(ORDER == [line["scene"] for line in lines] == [s["id"] for s in cut["scenes"]]
+            == [s["id"] for s in comp["scenes"]], "Scene order")
     require(cut["overlap"] == 20 and cut["scenes"][0]["from"] == 0, "Opening or overlap")
     previous_voice_end = 0
     for index, (line, placed, scene) in enumerate(zip(lines, cut["lines"], cut["scenes"], strict=True)):
@@ -83,13 +97,17 @@ def main() -> None:
         boundary = cut["scenes"][index + 1]["from"] + cut["overlap"] if index + 1 < len(lines) else frames
         require(last == boundary and scene["pace"] > 0, f"{line['id']} scene boundary")
         previous_voice_end = end
-    require(18 <= cut["scenes"][3]["duration"] / fps <= 24, "GPU hero duration")
+    gpu = next(s for s in cut["scenes"] if s["id"] == "models")
+    require(18 <= gpu["duration"] / fps <= 24, "GPU hero duration")
     for item in comp["inputs"]:
         path = public / item["path"]
         require(path.is_file(), f"Missing {path}. Run npm run fetch-inputs -- intro-v5.")
         with path.open("rb") as source:
             require(hashlib.file_digest(source, "sha256").hexdigest() == item["sha256"], f"Changed input: {path}")
     require(cut["timing"] == "measured" and not cut["silent"], "A measured voice timeline is required for export")
+    mix = next(item for item in comp["inputs"] if item["path"] == comp["render"]["muxAudio"])
+    require(cut["voiceSha256"] == mix["sha256"], "Studio must use the current narration mix")
+    check_mcp_example()
     with wave.open(str(public / comp["render"]["muxAudio"])) as audio:
         require((audio.getnchannels(), audio.getframerate(), audio.getsampwidth()) == (2, 48000, 2), "Unexpected WAV format")
         require(abs(audio.getnframes() / audio.getframerate() - seconds) < 0.001, "WAV and picture durations differ")
