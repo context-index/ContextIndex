@@ -1011,6 +1011,192 @@
         "en": { "file": "tutorial-load-chat-model.en.mp4", "sha256": "2c2bac518a69074bd68c2ebfa447dcbd125cb774072266c34930312adc60a3f0", "bytes": 21737164, "fingerprint": "5c37ea1ea422.91dd37d8b219.866cf4c37e14.78970e562fb0", "rendered": "2026-11-25", "status": "outdated", "reason": "changed: ui", "location": "local, not yet a release asset: C:\\Users\\husam\\Videos\\ContextIndex\\intro-v4\\tutorial-load-chat-model.mp4" }
       },
       "notes": "Imported from the scratchpad project media-tutorial-chat-model (recorded from main at 906546a1). Headless Chrome draws no popup for a native <select>: the recorder draws the device list from the select's own options (texts and disabled states read from the element) and then sets the value with selectOption (the real, audited change); that list is a recreation of ModelDeviceSelect."
+    },
+    {
+      "id": "intro-v5",
+      "title": "ContextIndex intro v5 · Follow a Gin request",
+      "description": "A narrated walkthrough of indexing, hybrid search, a local GPU model, cited answers and verified function calls. The example follows a Gin path parameter.",
+      "project": "remotion",
+      "compositionId": "IntroV5",
+      "source": "tools/media/remotion/src/compositions/intro-v5/index.tsx",
+      "publicDir": "public/intro-v5",
+      "kind": "product intro",
+      "languages": ["en"],
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationSeconds": 91.533,
+      "render": {
+        "codec": "h264",
+        "crf": 18,
+        "props": { "voice": false },
+        "muxAudio": "voice.wav",
+        "fadeOutSeconds": 0.8,
+        "output": "contextindex-intro-v5.{lang}.mp4"
+      },
+      "scenes": [
+        {
+          "id": "opening",
+          "title": "A6 · GET /user/john",
+          "file": "tools/media/remotion/src/compositions/intro-v5/scenes/Bookend.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        },
+        {
+          "id": "indexing",
+          "title": "01 · Index the Gin repository",
+          "file": "tools/media/remotion/src/compositions/intro-v5/scenes/Indexing.tsx",
+          "screenshots": [
+            { "id": "indexing/run", "variant": "en.light", "use": "raw en.dark capture; content-area heading and stages label", "input": "shots/indexing-run.webp" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "IndexProgressView",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/IndexProgressView.razor", "src/ContextIndex.Web/Components/Shared/IndexProgressView.razor.css", "src/ContextIndex.Web/Components/Pages/Monitoring/IndexRunPage.razor", "src/ContextIndex.Web/Components/Pages/Monitoring/IndexRunPage.razor.css", "src/ContextIndex.Core/Indexing/IndexRun.cs", "src/ContextIndex.Modules.Indexing/Coordination/IndexProgressTracker.cs"]
+            }
+          ]
+        },
+        {
+          "id": "search",
+          "title": "02 · Find the route",
+          "file": "tools/media/remotion/src/compositions/intro-v5/scenes/Search.tsx",
+          "screenshots": [
+            { "id": "search/page", "variant": "en.light", "use": "raw en.dark capture; search form and individually framed results", "input": "shots/search-page.webp" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "SearchPage",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor", "src/ContextIndex.Web/Components/Pages/Browse/SearchPage.razor.css", "src/ContextIndex.Web/Components/UI/SearchResultCard.razor", "src/ContextIndex.Web/Components/UI/SearchResultCard.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "models",
+          "title": "03 · Load Granite and read its runtime",
+          "file": "tools/media/remotion/src/compositions/intro-v5/scenes/Models.tsx",
+          "screenshots": [
+            { "id": "ai-models/status", "variant": "en.light", "use": "raw en.dark capture; CSS windows onto the title, device and runtime totals labels", "input": "shots/runtime-status.png" },
+            { "id": "ai-models/card-loading", "variant": "en.light", "use": "raw en.dark capture; model identity above the compact load meter", "input": "shots/ai-models-loading.webp" },
+            { "id": "ai-models/card-idle", "variant": "en.light", "use": "raw en.dark capture; identity and device chrome in the loaded model card", "input": "shots/runtime-idle.png" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "ModelWarmupMeter",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/UI/ModelWarmupMeter.razor"]
+            },
+            {
+              "name": "ModelLoadProgressBar",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ModelLoadProgressBar.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelLoadProgressBar.razor.css", "src/ContextIndex.Modules.Chat/Runtime/ModelLoadProgress.cs", "src/ContextIndex.Infrastructure.LlamaCpp/LlamaCppChatBackend.cs"]
+            },
+            {
+              "name": "ModelRuntimePanel",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor", "src/ContextIndex.Web/Components/Shared/Chat/ModelRuntimePanel.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "chat",
+          "title": "04 · Open the passage behind the answer",
+          "file": "tools/media/remotion/src/compositions/intro-v5/scenes/Chat.tsx",
+          "screenshots": [
+            { "id": "chat/page", "variant": "en.light", "use": "raw en.dark capture; conversation header and user question", "input": "shots/chat-page.webp" },
+            { "id": "chat/answer", "variant": "en.light", "use": "raw en.dark capture; assistant message heading", "input": "shots/chat-answer.webp" },
+            { "id": "chat/answer", "variant": "en.light", "use": "raw en.dark capture; individual cited cards and actions", "input": "shots/chat-sources.webp" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "ChatAnswer",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor", "src/ContextIndex.Web/Components/Shared/Chat/ChatAnswer.razor.css"]
+            },
+            {
+              "name": "ChatSources",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor", "src/ContextIndex.Web/Components/Shared/Chat/ChatSources.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "graph",
+          "title": "05 · Follow both verified Gin calls",
+          "file": "tools/media/remotion/src/compositions/intro-v5/scenes/Graph.tsx",
+          "screenshots": [
+            { "id": "search/page", "variant": "en.light", "use": "raw en.dark capture; related-entity result for Gin Match", "input": "shots/search-page.webp" },
+            { "id": "explorer/entity", "variant": "en.light", "use": "raw en.dark capture; theme, filter, table and certainty chrome shared by the entity pages", "input": "shots/explorer-entity.webp" }
+          ],
+          "footage": [],
+          "audio": [],
+          "components": [
+            {
+              "name": "EntityPage",
+              "recreated": true,
+              "files": ["src/ContextIndex.Web/Components/Pages/Browse/EntityPage.razor", "src/ContextIndex.Web/Components/Pages/Browse/EntityPage.razor.css", "src/ContextIndex.Web/Components/Shared/RelationshipTable.razor", "src/ContextIndex.Web/Components/UI/CertaintyBadge.razor", "src/ContextIndex.Web/Components/UI/CertaintyBadge.razor.css"]
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "title": "A6 · Return the captured name",
+          "file": "tools/media/remotion/src/compositions/intro-v5/scenes/Bookend.tsx",
+          "screenshots": [],
+          "footage": [],
+          "audio": [],
+          "components": []
+        }
+      ],
+      "inputs": [
+        { "path": "shots/indexing-run.webp", "source": "assets-branch", "from": "intro-tour/shots/indexing-run.webp", "sha256": "b52698232103905a210a054be299e75a29cbf440985eea42c150f228608527bd", "bytes": 122506, "note": "Existing English Dark Mode crop from the intro-tour capture session. Its original bytes are reused." },
+        { "path": "shots/search-page.webp", "source": "assets-branch", "from": "intro-tour/shots/search-page.webp", "sha256": "ed6c0eac0e8fc100a3d49e31ecaff869c5d4633106a523b3a2edc8955c9021d2", "bytes": 280444, "note": "Existing English Dark Mode crop from the intro-tour capture session. Its original bytes are reused." },
+        { "path": "shots/explorer-entity.webp", "source": "assets-branch", "from": "intro-tour/shots/explorer-entity.webp", "sha256": "c00b294a5ebcd0371622a50bb82e123e4dc0c7acb2b5de9cf948caa5b078762e", "bytes": 151902, "note": "Existing English Dark Mode crop from the intro-tour capture session. Its original bytes are reused." },
+        { "path": "shots/chat-page.webp", "source": "assets-branch", "from": "intro-tour/shots/chat-page.webp", "sha256": "82d3bdc0d7700016328909634c2960ebecd3ce2d097dbd72dd1c8fbaea3ab95b", "bytes": 182454, "note": "Existing English Dark Mode crop from the intro-tour capture session. Its original bytes are reused." },
+        { "path": "shots/chat-answer.webp", "source": "assets-branch", "from": "intro-tour/shots/chat-answer.webp", "sha256": "0c047de0a15fd4051f2d9ea0980ada983a38fd0177e2ee1ff0eb85c1ef6f451e", "bytes": 136460, "note": "Existing English Dark Mode crop from the intro-tour capture session. Its original bytes are reused." },
+        { "path": "shots/chat-sources.webp", "source": "assets-branch", "from": "intro-tour/shots/chat-sources.webp", "sha256": "14c64e94f0b7f6dc1e31fd11c14474dccccb6c1a812088e17c5b42fd3a00a8d4", "bytes": 43102, "note": "Existing English Dark Mode crop from the intro-tour capture session. Its original bytes are reused." },
+        { "path": "shots/ai-models-loading.webp", "source": "assets-branch", "from": "intro-tour/shots/ai-models-loading.webp", "sha256": "50c2a03016d4c4f6a2580b97d243bdc40f99a88bd850100593e64c5dc46f7ae9", "bytes": 23100, "note": "Existing English Dark Mode crop from the intro-tour capture session. Its original bytes are reused." },
+        { "path": "fonts/space-grotesk-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/space-grotesk-latin.woff2", "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d", "bytes": 22288 },
+        { "path": "fonts/inter-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/inter-latin.woff2", "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62", "bytes": 48256 },
+        { "path": "fonts/jetbrains-mono-latin.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin.woff2", "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be", "bytes": 31432 },
+        { "path": "fonts/OFL-SpaceGrotesk.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-SpaceGrotesk.txt", "sha256": "c9a6f76d065b19ee383e42c8a114915e733bcbaed9759de41f4016b64d502cd5", "bytes": 4494 },
+        { "path": "fonts/OFL-Inter.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-Inter.txt", "sha256": "d7cee39dfa656bffe74385c76debffe635788a83c00ce4370718c99d4c2650ff", "bytes": 4469 },
+        { "path": "fonts/OFL-JetBrainsMono.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-JetBrainsMono.txt", "sha256": "ef2870fd9ccb5f68d6b89aba72c3b30a27ab66f317b41d8c2c048693236bee01", "bytes": 4492 },
+        { "path": "fonts/noto-sans-arabic.woff2", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/noto-sans-arabic.woff2", "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669", "bytes": 165960, "note": "not shown: the bundle also loads the Arabic font of the feature clip, so every static folder of the project needs it" },
+        { "path": "fonts/OFL-NotoSansArabic.txt", "source": "repository", "from": "src/ContextIndex.Web/wwwroot/fonts/OFL-NotoSansArabic.txt", "sha256": "3b7e321615e412e5fbb9eab5bf1c0a4cb84c732d3d5a9e9e3822972d5fb70b97", "bytes": 4475, "note": "not shown: the bundle also loads the Arabic font of the feature clip, so every static folder of the project needs it" },
+        { "path": "shots/runtime-idle.png", "source": "assets-branch", "from": "intro-v5/shots/runtime-idle.png", "sha256": "5302a020da6cbf3167e0c5664a415ee88ac15fefb9d81274ef2f1040aa912dda", "bytes": 196849, "note": "Original dark showcase PNG, sampled in capture pixels." },
+        { "path": "shots/runtime-status.png", "source": "assets-branch", "from": "intro-v5/shots/runtime-status.png", "sha256": "009d0f65b91607d06c6614e300cfbb04771a0a04d0755715195ef1700999a3ad", "bytes": 508344, "note": "Original dark showcase PNG, sampled in capture pixels." },
+        { "path": "voice-raw/answer.mp3", "source": "assets-branch", "from": "intro-v5/voice-raw/answer.mp3", "sha256": "d1f8d347fb0e8dbe7a14e5be6045e2338ca11b2931ce71c1cdfede8717233eac", "bytes": 184781, "note": "Original Jesse narration take at speed 1.0." },
+        { "path": "voice-raw/close.mp3", "source": "assets-branch", "from": "intro-v5/voice-raw/close.mp3", "sha256": "5a5fdfabe50ac03510afea863c44bff97dc2d80e4579fcb80d961a6f089dc9cb", "bytes": 91158, "note": "Original Jesse narration take at speed 1.0." },
+        { "path": "voice-raw/connect.mp3", "source": "assets-branch", "from": "intro-v5/voice-raw/connect.mp3", "sha256": "49109300671de3de690a178c34575813d19bea411b1d908abaa9660b6e7e8e0d", "bytes": 192722, "note": "Original Jesse narration take at speed 1.0." },
+        { "path": "voice-raw/index.mp3", "source": "assets-branch", "from": "intro-v5/voice-raw/index.mp3", "sha256": "f196dcaf0cd084f1e87184f6bb9c1c3278f54aa9ee1d8b44589436c032bd5132", "bytes": 211530, "note": "Original Jesse narration take at speed 1.0." },
+        { "path": "voice-raw/load.mp3", "source": "assets-branch", "from": "intro-v5/voice-raw/load.mp3", "sha256": "7c7a75a39cc93cca6d6d2cfe340f10a3b00b4fd8d8881aeeb421449b3e2d2e9a", "bytes": 320617, "note": "Original Jesse narration take at speed 1.0." },
+        { "path": "voice-raw/open.mp3", "source": "assets-branch", "from": "intro-v5/voice-raw/open.mp3", "sha256": "491febc8123582431eb4ceaa5f92616c83dfe3f7513a33cf9bb8a416b2c12f29", "bytes": 142149, "note": "Original Jesse narration take at speed 1.0." },
+        { "path": "voice-raw/search.mp3", "source": "assets-branch", "from": "intro-v5/voice-raw/search.mp3", "sha256": "1a8a0ca821eb738a31a3e80143fd97dcd5cb4492b87f8bf494a45cfb3022bb03", "bytes": 169734, "note": "Original Jesse narration take at speed 1.0." },
+        { "path": "voice.wav", "source": "assets-branch", "from": "intro-v5/voice.wav", "sha256": "2117d891730463e2866547e593eeaf2242350a43ff503f69d96485c8d7c98cca", "bytes": 17574414, "note": "Measured stereo mix, -16 LUFS." }
+      ],
+      "keys": ["AiRtDevice", "AiRtMemory", "AiRtMemoryOf", "AiRtMemoryValue", "AiRtSpeedValue", "AiStateGenerating", "AiStateReady", "CertaintyVerifiedLong", "ChatPhaseThinking", "ChatSourcesButton", "ChatSourcesCount", "ChatSourcesTitle", "IndexingNow", "IndexingStages", "ModelLoadPhase_creating_context", "ModelLoadPhase_offloading", "ModelLoadPhase_queued", "ModelLoadPhase_reading", "ModelLoadPhase_ready", "ModelLoadPhase_self_test", "OpenAtLine", "Phase_analyzing-corpus", "Phase_embedding", "Phase_indexing", "Phase_linking", "Phase_scanning", "SearchEmptyHint", "SearchEmptyTitle", "SearchPlaceholder", "SlashFocusesSearch", "Stage_corpus", "Stage_embed", "Stage_link", "Stage_parse", "Stage_scan", "Stage_vector-index", "Stage_write", "StatusSucceeded"],
+      "narration": {
+        "voice": "ElevenLabs \"Jesse – Elearning\" (4N8zjn9tVNuDEBFWVHAq), eleven_multilingual_v2, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to -16 LUFS",
+        "text": ["tools/media/remotion/narration/intro-v5/NARRATION.md", "tools/media/remotion/narration/intro-v5/narration.json", "tools/media/remotion/narration/intro-v5/STORYBOARD.md"],
+        "reference": "scripts/intro-tour/eleven.py and build-timeline.py with --intro intro-v5"
+      },
+      "outputs": {
+        "en": { "file": "contextindex-intro-v5.en.mp4", "status": "missing", "reason": "not rendered yet; screenshots not valid: indexing/run en.light, search/page en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, chat/page en.light, chat/answer en.light, explorer/entity en.light" }
+      },
+      "notes": "Dark Mode is free in the product catalog. Each en.light reference tracks the documentation variant for change detection. Each input identifies the original English Dark Mode capture. Scene lengths follow the measured Jesse takes. The first video export awaits owner approval."
     }
   ]
 }

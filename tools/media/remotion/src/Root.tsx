@@ -4,6 +4,7 @@ import {IntroAnimatedComposition} from './compositions/intro-animated';
 import {IntroFootageComposition} from './compositions/intro-footage';
 import {IntroNarratedCompositions} from './compositions/intro-narrated';
 import {IntroTourComposition} from './compositions/intro-tour';
+import {IntroV5Composition} from './compositions/intro-v5';
 import {TutorialLoadChatModelComposition} from './compositions/tutorial-load-chat-model';
 
 /**
@@ -17,6 +18,7 @@ export const RemotionRoot: React.FC = () => (
     <IntroFootageComposition />
     <IntroNarratedCompositions />
     <IntroTourComposition />
+    <IntroV5Composition />
     <FeatureClipCompositions />
     <TutorialLoadChatModelComposition />
   </>
