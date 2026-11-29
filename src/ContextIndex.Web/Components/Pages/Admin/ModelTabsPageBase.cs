@@ -28,7 +28,7 @@ public abstract class ModelTabsPageBase : AppComponentBase
     protected string ActiveTab => LegacyTab(this.Fragment) ?? LegacyTab(this.RequestedTab ?? "")
         ?? this.PageTabs.FirstOrDefault(t => t.Key == this.RequestedTab)?.Key ?? this.PageTabs[0].Key;
 
-    protected void SelectTab(string key)
+    protected virtual void SelectTab(string key)
     {
         var uri = this.Navigation.GetUriWithQueryParameter("tab", key);
         this.Navigation.NavigateTo(uri.Split('#')[0]);

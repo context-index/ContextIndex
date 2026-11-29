@@ -11,7 +11,10 @@
    (empty: the configured default); a row says why its model is not loaded (idle, freed for a chat model, an administrator) and when an idle
    loaded model will be unloaded. *@
 <div class="ci-stack-lg" data-testid="embedding-hardware">
+    @if (!VectorSpacesOnly)
+    {
     <Disclosure Summary="@L["EmbHwHowItWorks"]" TestId="embedding-hardware-help"><p class="ci-m0 ci-small ci-text-2">@L["EmbHwHint"]</p></Disclosure>
+    }
 
     @if (Error is { } error)
     {
@@ -28,6 +31,8 @@
     {
         var overview = Overview;
         var gpus = overview.DetectedGpus.Count > 0 ? overview.DetectedGpus : overview.Gpus;
+        @if (!VectorSpacesOnly)
+        {
         @* A too old DirectML is explained by the DirectML block below (with the version found and the way out). *@
         @if (overview.GpuUnavailableReason is { } unavailable
              && !(unavailable == EmbeddingHardwareReasons.DirectMlOutdated && overview.DirectMl is { Needed: true }))
@@ -42,7 +47,7 @@
                                           OnCloseLicense="() => OnDirectMlCloseLicense.InvokeAsync()" />
         }
 
-        <Section data-ui-id="admin.models.hardware-tab.gpus" TitleContent="@Titled(L["EmbHwGpus"], L["EmbHwGpusHint"], "embedding-gpus-hint")">
+        <Section Id="hardware" data-ui-id="admin.models.hardware-tab.gpus" TitleContent="@Titled(L["EmbHwGpus"], L["EmbHwGpusHint"], "embedding-gpus-hint")">
             <Actions>
                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="() => OnRefresh.InvokeAsync()" Disabled="Refreshing"
                         Loading="Refreshing" data-testid="embedding-hardware-refresh">@L["EmbHwDetectAgain"]</Button>
@@ -117,7 +122,10 @@
             </div>
         </Section>
 
-        <Section TitleContent="@Titled(L["EmbHwConsistency"], L["EmbHwConsistencyHint"], "embedding-consistency-hint")">
+        }
+        @if (ShowConsistency)
+        {
+        <Section Id="vector-spaces" TitleContent="@Titled(L["EmbHwConsistency"], L["EmbHwConsistencyHint"], "embedding-consistency-hint")">
             <div class="ci-ehp-default" data-testid="embedding-consistency" data-ui-id="admin.models.hardware-tab.vector-consistency">
                 <Select TValue="string" Value="@(overview.FallbackPolicyOwn ?? "")" Label="@L["EmbHwPolicy"]" Id="embedding-fallback-policy" data-ui-id="admin.models.hardware-tab.vector-consistency.policy" Disabled="@Busy.Contains(ConsistencyKey)"
                         HelperText="@PolicyHelp(overview.FallbackPolicy)" ValueChanged="v => OnConsistencyChange.InvokeAsync((string.IsNullOrEmpty(v) ? null : v, overview.ConsistencyThresholdOwn))">
@@ -156,6 +164,9 @@
             </div>
         </Section>
 
+        }
+        @if (!VectorSpacesOnly)
+        {
         <Section TitleContent="@Titled(L["EmbHwSessions"], L["EmbHwSessionsHint"], "embedding-sessions-hint")">
             <div class="ci-ehp-default" data-testid="embedding-sessions" data-ui-id="admin.models.hardware-tab.gpu-sessions">
                 <Select TValue="string" Value="@(overview.SessionsPerGpu?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")" Label="@L["EmbHwSessionsLabel"]"
@@ -198,13 +209,22 @@
             </Section>
         }
 
+        }
         <Section data-ui-id="admin.models.hardware-tab.profiles" TitleContent="@Titled(L["EmbHwProfiles"], L["EmbHwProfilesHint"], "embedding-profiles-hint")" Flush="true">
-            <DataTable Items="overview.Profiles" Caption="@L["EmbHwProfiles"]" MinWidth="320px" Key="p => p.ProfileId" TestId="embedding-hardware-profiles" Paginate="false">
+            <input class="ci-input" type="search" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="profileSearch" @bind:event="oninput" />
+            <DataTable Items="@(overview.Profiles.Where(p => p.DisplayName.Contains(profileSearch, StringComparison.OrdinalIgnoreCase) || p.Model.Contains(profileSearch, StringComparison.OrdinalIgnoreCase)).ToArray())" Caption="@L["EmbHwProfiles"]" MinWidth="320px" Key="p => p.ProfileId" TestId="embedding-hardware-profiles" Paginate="false">
                 <HeaderContent>
                     <th scope="col">@L["EmbHwColProfile"]</th>
+                    @if (!VectorSpacesOnly)
+                    {
                     <th scope="col" class="ci-ehp-col-hardware">@L["EmbHwColHardware"]</th>
                     <th scope="col" class="ci-col-md">@L["EmbHwColPlanned"]</th>
                     <th scope="col">@L["EmbHwColRunning"]</th>
+                    }
+                    else
+                    {
+                        <th scope="col">@L["VectorSpacesTitle"]</th>
+                    }
                     <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                 </HeaderContent>
                 <RowTemplate>
@@ -215,6 +235,8 @@
                     @if (context.Local)
                     {
                         var busy = Busy.Contains(context.ProfileId);
+                        @if (!VectorSpacesOnly)
+                        {
                         <td class="ci-ehp-col-hardware">
                             <EmbeddingDeviceSelect Options="context.Options" Value="@context.Device" DeviceName="@context.DeviceName" Threads="overview.CpuThreads"
                                                    InheritLabel="@InheritLabel(overview)" InheritedChoice="@overview.Default" Label="@L["EmbHwFor", context.DisplayName]" HideLabel="true"
@@ -224,7 +246,10 @@
                             <ModelResourceLimits Kind="@ContextIndex.Core.Resources.ModelKinds.Embedding" Model="@context.Model" DisplayName="@context.DisplayName" />
                         </td>
                         <td class="ci-col-md"><EmbeddingPlacement Plan="context.Plan" Threads="overview.CpuThreads" TestId="embedding-planned" /></td>
+                        }
                         <td>
+                            @if (!VectorSpacesOnly)
+                            {
                             @if (context.Running is { } running)
                             {
                                 <EmbeddingPlacement Execution="running" Threads="overview.CpuThreads" TestId="embedding-running" />
@@ -258,6 +283,7 @@
                                     <div class="ci-muted ci-xs ci-break" data-testid="embedding-unload-note" data-kind="@context.LastUnload!.Kind">@note</div>
                                 }
                             }
+                            }
                             <EmbeddingVectorSpaceState Space="context.VectorSpace" Model="@context.Model" Threshold="overview.ConsistencyThreshold" DeviceGoneDays="overview.DeviceGoneDays"
                                                        Busy="busy" OnDecide="d => OnDecide.InvokeAsync((context.ProfileId, d))" />
                             @if (LoadResults.TryGetValue(context.ProfileId, out var result))
@@ -270,10 +296,13 @@
                                   TestId="embedding-row-menu">
                                 <Trigger><Icon Path="@Icons.More" Size="14" StrokeWidth="2" /></Trigger>
                                 <ChildContent>
+                                    @if (!VectorSpacesOnly)
+                                    {
                                     <MenuItem Icon="@Icons.Play" OnClick="() => OnLoad.InvokeAsync(context.ProfileId)" Disabled="@(!context.Enabled || busy)"
                                               aria-label="@L["EmbHwLoadNowNamed", context.DisplayName]" data-testid="embedding-load-now">@L["EmbHwLoadNow"]</MenuItem>
                                     <MenuItem Icon="@Icons.Stop" OnClick="() => OnUnload.InvokeAsync(context.ProfileId)" Disabled="@(context.Running is null || busy)"
                                               aria-label="@L["EmbHwUnloadNamed", context.DisplayName]" data-testid="embedding-unload">@L["EmbHwUnload"]</MenuItem>
+                                    }
                                     @if (context.VectorSpace?.ReferenceDevice is not null)
                                     {
                                         <MenuItem Icon="@Icons.Check" OnClick="() => OnCheckSpace.InvokeAsync(context.ProfileId)" Disabled="@(context.Running is null || busy)"
@@ -291,20 +320,20 @@
                     }
                     else
                     {
-                        <td colspan="4" class="ci-muted ci-xs" data-testid="embedding-hardware-server">@L["EmbHwServer", context.Endpoint ?? context.Provider]</td>
+                        <td colspan="@(VectorSpacesOnly ? 2 : 4)" class="ci-muted ci-xs" data-testid="embedding-hardware-server">@L["EmbHwServer", context.Endpoint ?? context.Provider]</td>
                     }
                 </RowTemplate>
                 <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["NoProfiles"]" /></EmptyContent>
             </DataTable>
         </Section>
 
-        @if (overview.Profiles.Count > 0)
+        @if (!VectorSpacesOnly && overview.Profiles.Count > 0)
         {
             @* Live: one summary row (closed while all is idle); per profile a full block while it works, one line while idle. *@
             <EmbeddingLiveSection ProfileIds="@overview.Profiles.Select(p => p.ProfileId).ToList()" Snapshot="LiveSnapshot" />
         }
 
-        @if (Speeds is { } speeds)
+        @if (!VectorSpacesOnly && Speeds is { } speeds)
         {
             <EmbeddingProfileSpeeds Overview="speeds" />
         }
