@@ -950,6 +950,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 |---|---|---|---|
 | `outcomes` | array of [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | yes |  |
 | `removed` | integer (int32) | no |  |
+| `scheduled` | integer (int32) | no |  |
 | `failed` | integer (int32) | no |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
@@ -1004,6 +1005,7 @@ Type: one of `Shared`, `Dedicated`.
 | `exists` | boolean | no |  |
 | `sizeBytes` | integer (int64), nullable | no |  |
 | `createdAt` | string (date-time), nullable | no |  |
+| `deletionPending` | boolean | no |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

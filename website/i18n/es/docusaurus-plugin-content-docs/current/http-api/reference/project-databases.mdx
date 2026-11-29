@@ -950,6 +950,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 |---|---|---|---|
 | `outcomes` | matriz de [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | sí |  |
 | `removed` | entero (int32) | no |  |
+| `scheduled` | entero (int32) | no |  |
 | `failed` | entero (int32) | no |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
@@ -1004,6 +1005,7 @@ Tipo: uno de los valores `Shared`, `Dedicated`.
 | `exists` | booleano | no |  |
 | `sizeBytes` | entero (int64), admite null | no |  |
 | `createdAt` | cadena (date-time), admite null | no |  |
+| `deletionPending` | booleano | no |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

@@ -950,6 +950,7 @@ curl -X POST \
 |---|---|---|---|
 | `outcomes` | πίνακας από [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | ναι |  |
 | `removed` | ακέραιος (int32) | όχι |  |
+| `scheduled` | ακέραιος (int32) | όχι |  |
 | `failed` | ακέραιος (int32) | όχι |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
@@ -1004,6 +1005,7 @@ curl -X POST \
 | `exists` | λογική τιμή | όχι |  |
 | `sizeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
 | `createdAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `deletionPending` | λογική τιμή | όχι |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

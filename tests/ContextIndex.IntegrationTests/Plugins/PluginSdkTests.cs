@@ -167,9 +167,9 @@ public sealed class PluginSdkTests : IDisposable
                           // Device pools (indexing-engine contract 2) were added to the SDK only.
                           "IEmbeddingDevicePoolScheduler", "IEmbeddingBatchObserver", "EmbeddingPoolDeviceKinds", "EmbeddingPoolDevice", "EmbeddingDevicePoolRequest",
                           "EmbeddingDevicePoolPlan", "EmbeddingPoolDeviceUse", "EmbeddingPoolDeviceRefusal", "EmbeddingDevicePool", "EmbeddingBatchCompletion",
-                          // Execution-provider contract 2 and plugin requirements/pricing (manifest, store) were added to the SDK only.
+                          // Execution-provider contract 2 (with the environment names of plugin API 1.6) and plugin requirements/pricing (manifest, store) were added to the SDK only.
                           "ExecutionProviderStates", "ExecutionProviderOffer", "ExecutionProviderComponent", "ExecutionProviderLicense", "ExecutionProviderLibrary",
-                          "ExecutionProviderSessionPlan", "ExecutionProviderInstallRequest", "ExecutionProviderInstallProgress", "PluginRequirements",
+                          "ExecutionProviderSessionPlan", "ExecutionProviderInstallRequest", "ExecutionProviderInstallProgress", "ExecutionEnvironments", "PluginRequirements",
                           "PluginHardwareRequirement", "PluginPricing", "PluginPricingModels", "PluginHostPlatform", "PluginHostDevice", "PluginPlatformVerdict",
                           "PluginPlatformCompatibility",
                           // Attachments (binary analyzers, text contributors such as OCR) were added to the SDK only.
