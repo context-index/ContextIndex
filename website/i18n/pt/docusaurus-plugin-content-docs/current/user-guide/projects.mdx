@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Um **projeto** é uma aplicação ou área de conhecimento: um número qualquer de **pastas de origem** só de leitura (código, documentação ou ambos),
 indexadas numa única base de dados de conhecimento. A pesquisa, os exploradores, o Chat de IA e as ferramentas MCP trabalham todos com projetos. Abra
-<span class="ci-ui">Projetos</span> na barra lateral (endereço `/projects`).
+<span class="ci-ui" data-key="DiagRptProjects">Projetos</span> na barra lateral (endereço `/projects`).
 
 :::info[Quem pode fazer o quê]
 
@@ -34,24 +34,24 @@ As origens **nunca são modificadas**: o ContextIndex apenas lê as pastas e esc
   ]}
 />
 
-1. <span class="ci-ui">Atualizar</span> volta a ler a lista; <span class="ci-ui">Novo projeto</span> (administradores) abre o
+1. <span class="ci-ui" data-key="Refresh">Atualizar</span> volta a ler a lista; <span class="ci-ui" data-key="NewProject">Novo projeto</span> (administradores) abre o
    [assistente](#add-a-project).
-2. <span class="ci-ui">Filtrar projetos</span>: restringe a lista à medida que escreve, por nome, id ou descrição. Sem correspondências: <span
-   class="ci-ui">Nenhum projeto corresponde ao filtro.</span>
+2. <span class="ci-ui" data-key="FilterProjects">Filtrar projetos</span>: restringe a lista à medida que escreve, por nome, id ou descrição. Sem correspondências: <span
+   class="ci-ui" data-key="NoMatchingProjects">Nenhum projeto corresponde ao filtro.</span>
 3. A tabela (o título indica o número de projetos: <span class="ci-ui">6 projetos</span>):
 
    | Coluna | Apresenta |
    |---|---|
-   | <span class="ci-ui">Nome</span> | O nome (uma ligação para a página do projeto), <span class="ci-ui">Desativado</span> para um projeto desativado, o início da descrição |
-   | <span class="ci-ui">Id</span> | O id do projeto utilizado nos endereços, na API e no MCP |
-   | <span class="ci-ui">Pastas de origem</span> | Uma etiqueta por pasta com o respetivo nome e ícone de tipo (código, documentação, misto); tracejada quando a pasta está desativada; <span class="ci-ui">Sem pastas</span> quando não há nenhuma |
-   | <span class="ci-ui">Fornecedor de base de dados</span> | <span class="ci-ui">SQLite</span>, <span class="ci-ui">PostgreSQL</span> ou <span class="ci-ui">SQLite partilhado</span> / <span class="ci-ui">PostgreSQL partilhado</span> (tracejado) para um projeto ainda na base de dados partilhada |
-   | <span class="ci-ui">Documentos</span>, <span class="ci-ui">Entidades</span> | Ficheiros e entidades indexados |
-   | <span class="ci-ui">Último índice</span> | Quando terminou a última execução concluída com êxito |
-   | <span class="ci-ui">Estado</span> | <span class="ci-ui">A indexar</span> com uma barra de progresso enquanto uma execução está ativa; caso contrário, o resultado da última execução (<span class="ci-ui">Concluído com êxito</span>, <span class="ci-ui">Concluída com erros</span>, <span class="ci-ui">Falhou</span>, <span class="ci-ui">Em fila</span>, <span class="ci-ui">Em execução</span>, <span class="ci-ui">Cancelado</span>, <span class="ci-ui">Interrompida</span>) ou <span class="ci-ui">nunca indexado</span> |
+   | <span class="ci-ui" data-key="DiagRptName">Nome</span> | O nome (uma ligação para a página do projeto), <span class="ci-ui" data-key="Disabled">Desativado</span> para um projeto desativado, o início da descrição |
+   | <span class="ci-ui" data-key="Id">Id</span> | O id do projeto utilizado nos endereços, na API e no MCP |
+   | <span class="ci-ui" data-key="Folders">Pastas de origem</span> | Uma etiqueta por pasta com o respetivo nome e ícone de tipo (código, documentação, misto); tracejada quando a pasta está desativada; <span class="ci-ui" data-key="NoFoldersYet">Sem pastas</span> quando não há nenhuma |
+   | <span class="ci-ui" data-key="DatabaseProvider">Fornecedor de base de dados</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span>, <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> ou <span class="ci-ui" data-key="StorageSharedSqlite">SQLite partilhado</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">PostgreSQL partilhado</span> (tracejado) para um projeto ainda na base de dados partilhada |
+   | <span class="ci-ui" data-key="Documents">Documentos</span>, <span class="ci-ui" data-key="Entities">Entidades</span> | Ficheiros e entidades indexados |
+   | <span class="ci-ui" data-key="LastIndex">Último índice</span> | Quando terminou a última execução concluída com êxito |
+   | <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="LuIndexing">A indexar</span> com uma barra de progresso enquanto uma execução está ativa; caso contrário, o resultado da última execução (<span class="ci-ui" data-key="StatusSucceeded">Concluído com êxito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span>, <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>, <span class="ci-ui" data-key="JobQueued">Em fila</span>, <span class="ci-ui" data-key="JobRunning">Em execução</span>, <span class="ci-ui" data-key="StatusCancelled">Cancelado</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompida</span>) ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span> |
 
-4. Os botões da linha: ▷ <span class="ci-ui">Indexar agora</span> (quem pode gerir o projeto; desativado sem pastas), ✎ <span
-   class="ci-ui">Abrir</span> e 🗑 <span class="ci-ui">Eliminar</span> (administradores).
+4. Os botões da linha: ▷ <span class="ci-ui" data-key="IndexNow">Indexar agora</span> (quem pode gerir o projeto; desativado sem pastas), ✎ <span
+   class="ci-ui" data-key="AiOpen">Abrir</span> e 🗑 <span class="ci-ui" data-key="Delete">Eliminar</span> (administradores).
 
 A lista acompanha a indexação em tempo real e é recarregada quando uma execução termina. **Eliminar** pergunta <span class="ci-ui">Eliminar o projeto "…" e todos os respetivos
 dados de índice? Os ficheiros de origem e os repositórios originais nunca são alterados.</span> e confirma <span class="ci-ui">Projeto "…" eliminado.
@@ -59,12 +59,12 @@ Os ficheiros de origem não foram alterados.</span> **Indexar agora** confirma <
 
 A eliminação é executada no servidor e remove também as bases de dados do projeto; sair da página não a interrompe. Se demorar mais de 20 segundos, o aviso indica <span class="ci-ui">O projeto «…» está a ser eliminado em segundo plano. Já não aparece nas listas e a eliminação termina no servidor mesmo que saia desta página.</span> Uma eliminação que falhou aparece com o motivo em [Limpeza do armazenamento](../administration/database-connections#storage-cleanup), onde pode ser repetida.
 
-Os leitores sem qualquer projeto veem <span class="ci-ui">Ainda não há projetos.</span> e <span class="ci-msg">Peça a um administrador que lhe conceda
+Os leitores sem qualquer projeto veem <span class="ci-ui" data-key="NoProjectsYet">Ainda não há projetos.</span> e <span class="ci-msg" data-key="NoProjectsReaderHint">Peça a um administrador que lhe conceda
 acesso a um projeto.</span>
 
 ## Adicionar um projeto {#add-a-project}
 
-<span class="ci-ui">Novo projeto</span> (administradores) abre <span class="ci-ui">Adicionar um projeto</span> (`/projects/new`), um assistente com quatro
+<span class="ci-ui" data-key="NewProject">Novo projeto</span> (administradores) abre <span class="ci-ui" data-key="AddAProject">Adicionar um projeto</span> (`/projects/new`), um assistente com quatro
 passos: **Detalhes**, **Origens**, **Indexação** e **Rever**. Nada é guardado antes do último passo.
 
 <Screenshot
@@ -82,21 +82,21 @@ passos: **Detalhes**, **Origens**, **Indexação** e **Rever**. Nada é guardado
 
 1. **Os passos**. Um passo já alcançado pode ser aberto diretamente; um passo com um problema fica assinalado. Não pode avançar para além de um passo cujos
    valores obrigatórios estejam em falta.
-2. <span class="ci-ui">Nome</span> (obrigatório, no máximo 120 caracteres).
-3. <span class="ci-ui">Id do projeto</span> (obrigatório, no máximo 63 caracteres): <span class="ci-ui">Letras minúsculas, dígitos, '-' ou '_'.
+2. <span class="ci-ui" data-key="DiagRptName">Nome</span> (obrigatório, no máximo 120 caracteres).
+3. <span class="ci-ui" data-key="ProjectId">Id do projeto</span> (obrigatório, no máximo 63 caracteres): <span class="ci-ui" data-key="ProjectIdHint">Letras minúsculas, dígitos, '-' ou '_'.
    Não pode ser alterado posteriormente.</span> É preenchido a partir do nome (`Gin (v1.12)` torna-se `gin-v1-12`) até o editar manualmente. O id
    aparece nos endereços, nas chamadas à API e nas ferramentas MCP.
-4. <span class="ci-ui">Descrição</span> (opcional, no máximo 2000 caracteres). É apresentada nas listas e ajuda o Chat de IA e os clientes MCP
+4. <span class="ci-ui" data-key="Description">Descrição</span> (opcional, no máximo 2000 caracteres). É apresentada nas listas e ajuda o Chat de IA e os clientes MCP
    a distinguir os projetos.
-5. O **resumo**: o nome e o id, e quantas pastas estão <span class="ci-ui">aceites</span>, <span class="ci-ui">ainda não
-   verificadas</span> ou <span class="ci-ui">rejeitadas</span>. <span class="ci-ui">Cada pasta é verificada em relação à política de origens do servidor à medida que
+5. O **resumo**: o nome e o id, e quantas pastas estão <span class="ci-ui" data-key="FoldersAccepted">aceites</span>, <span class="ci-ui" data-key="FoldersUnchecked">ainda não
+   verificadas</span> ou <span class="ci-ui" data-key="FoldersRejected">rejeitadas</span>. <span class="ci-ui" data-key="WizardSummaryHint">Cada pasta é verificada em relação à política de origens do servidor à medida que
    escreve.</span>
-6. <span class="ci-ui">Voltar</span> e <span class="ci-ui">Seguinte</span>; no último passo, <span class="ci-ui">Criar projeto</span> e
-   <span class="ci-ui">Criar e iniciar indexação</span>.
+6. <span class="ci-ui" data-key="Back">Voltar</span> e <span class="ci-ui" data-key="Next">Seguinte</span>; no último passo, <span class="ci-ui" data-key="CreateOnly">Criar projeto</span> e
+   <span class="ci-ui" data-key="CreateAndIndex">Criar e iniciar indexação</span>.
 
 ### Validação {#validation}
 
-<span class="ci-ui">Seguinte</span> e os botões de criação nunca ficam desativados. Quando um passo tem problemas, estes são apresentados acima do passo,
+<span class="ci-ui" data-key="Next">Seguinte</span> e os botões de criação nunca ficam desativados. Quando um passo tem problemas, estes são apresentados acima do passo,
 cada um como uma ligação para o respetivo campo, e o cursor passa para o primeiro:
 
 <Screenshot
@@ -114,19 +114,19 @@ cada um como uma ligação para o respetivo campo, e o cursor passa para o prime
 2. O passo fica assinalado no indicador de passos.
 3. e 4. Os campos com as respetivas mensagens.
 
-Um id inválido é assinalado à medida que escreve; os valores em falta só depois de uma tentativa falhada de avançar com <span class="ci-ui">Seguinte</span>.
+Um id inválido é assinalado à medida que escreve; os valores em falta só depois de uma tentativa falhada de avançar com <span class="ci-ui" data-key="Next">Seguinte</span>.
 
 | Campo | Mensagem | Regra |
 |---|---|---|
-| Nome | <span class="ci-msg">É necessário um nome com 1-120 caracteres.</span> | 1 a 120 caracteres |
-| Id do projeto | <span class="ci-msg">Utilize 1-63 letras minúsculas, dígitos, '-' ou '_' (a começar por uma letra ou um dígito).</span> | `a-z`, `0-9`, `-`, `_`; começa por uma letra ou um dígito |
+| Nome | <span class="ci-msg" data-key="Svc_ProjectNameRequired">É necessário um nome com 1-120 caracteres.</span> | 1 a 120 caracteres |
+| Id do projeto | <span class="ci-msg" data-key="Svc_ProjectIdInvalid">Utilize 1-63 letras minúsculas, dígitos, '-' ou '_' (a começar por uma letra ou um dígito).</span> | `a-z`, `0-9`, `-`, `_`; começa por uma letra ou um dígito |
 | Id do projeto | <span class="ci-msg">Já existe um projeto com o id «…».</span> | Assinalado ao criar o projeto |
-| Descrição | <span class="ci-msg">A descrição está limitada a 2000 caracteres.</span> | |
-| Caminho da pasta | <span class="ci-msg">Introduza um caminho para esta pasta ou remova-a.</span> | Uma linha de pasta vazia após uma tentativa falhada de avançar com Seguinte; <span class="ci-ui">Remover pasta vazia</span> elimina-a |
-| Nome da pasta | <span class="ci-msg">Utilize 1-63 letras minúsculas, dígitos, '-' ou '_'.</span> | |
-| Nome da pasta | <span class="ci-msg">Os nomes das pastas têm de ser únicos dentro do projeto.</span> | |
-| Intervalo | <span class="ci-msg">1 a 10 080 minutos (uma semana).</span> | Apenas para o intervalo personalizado |
-| Pastas | <span class="ci-msg">Um projeto pode ter, no máximo, 64 pastas de origem.</span> | |
+| Descrição | <span class="ci-msg" data-key="Svc_ProjectDescriptionTooLong">A descrição está limitada a 2000 caracteres.</span> | |
+| Caminho da pasta | <span class="ci-msg" data-key="FolderPathRequiredOrRemove">Introduza um caminho para esta pasta ou remova-a.</span> | Uma linha de pasta vazia após uma tentativa falhada de avançar com Seguinte; <span class="ci-ui" data-key="RemoveEmptyFolder">Remover pasta vazia</span> elimina-a |
+| Nome da pasta | <span class="ci-msg" data-key="Svc_FolderNameInvalid">Utilize 1-63 letras minúsculas, dígitos, '-' ou '_'.</span> | |
+| Nome da pasta | <span class="ci-msg" data-key="FolderNamesUnique">Os nomes das pastas têm de ser únicos dentro do projeto.</span> | |
+| Intervalo | <span class="ci-msg" data-key="IntervalRangeHint">1 a 10 080 minutos (uma semana).</span> | Apenas para o intervalo personalizado |
+| Pastas | <span class="ci-msg" data-key="Svc_ProjectTooManyFolders">Um projeto pode ter, no máximo, 64 pastas de origem.</span> | |
 
 ### Passo 2 · Origens {#step-sources}
 
@@ -141,22 +141,22 @@ Um id inválido é assinalado à medida que escreve; os valores em falta só dep
   ]}
 />
 
-1. <span class="ci-ui">Onde estão as origens</span>. No modo Local: <span class="ci-ui">Modo local: pastas nesta máquina</span> —
-   <span class="ci-ui">Os caminhos são pastas na máquina que executa o ContextIndex. São lidas, nunca modificadas.</span> No modo Central:
-   <span class="ci-ui">Modo central: caminhos no servidor</span> — <span class="ci-ui">Os caminhos são pastas no servidor do ContextIndex, não no seu
-   computador. Só podem ser adicionadas pastas dentro de AllowedSourceRoots.</span> Abaixo, as <span class="ci-ui">Raízes de origem permitidas</span> do
-   servidor, ou <span class="ci-ui">qualquer caminho fixo local (modo local, ContextIndex:AllowedSourceRoots está vazio)</span>.
-2. <span class="ci-ui">Pastas de código</span>: <span class="ci-ui">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP,
+1. <span class="ci-ui" data-key="SourceLocation">Onde estão as origens</span>. No modo Local: <span class="ci-ui" data-key="LocalPathsTitle">Modo local: pastas nesta máquina</span> —
+   <span class="ci-ui" data-key="LocalPathsText">Os caminhos são pastas na máquina que executa o ContextIndex. São lidas, nunca modificadas.</span> No modo Central:
+   <span class="ci-ui" data-key="CentralPathsTitle">Modo central: caminhos no servidor</span> — <span class="ci-ui" data-key="CentralPathsText">Os caminhos são pastas no servidor do ContextIndex, não no seu
+   computador. Só podem ser adicionadas pastas dentro de AllowedSourceRoots.</span> Abaixo, as <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Raízes de origem permitidas</span> do
+   servidor, ou <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">qualquer caminho fixo local (modo local, ContextIndex:AllowedSourceRoots está vazio)</span>.
+2. <span class="ci-ui" data-key="CodeFolders">Pastas de código</span>: <span class="ci-ui" data-key="CodeFoldersHint">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP,
    Ruby, Swift, C/C++, shell, PowerShell e outras, além de ficheiros de configuração e linguagens suportadas por plugins — analisados em classes,
-   funções, importações, tabelas e triggers.</span> Esta pasta foi <span class="ci-ui">Aceite</span>; o nome sugerido `gin` é apresentado
+   funções, importações, tabelas e triggers.</span> Esta pasta foi <span class="ci-ui" data-key="PathOk">Aceite</span>; o nome sugerido `gin` é apresentado
    junto ao estado.
-3. <span class="ci-ui">Pastas de documentação</span>: <span class="ci-ui">Markdown, texto, Mermaid e diagramas HTML — são suportadas exportações
-   planas.</span> Este caminho não existe, pelo que é apresentado como <span class="ci-ui">Não encontrado</span>.
+3. <span class="ci-ui" data-key="DocumentationFolders">Pastas de documentação</span>: <span class="ci-ui" data-key="DocumentationFoldersHint">Markdown, texto, Mermaid e diagramas HTML — são suportadas exportações
+   planas.</span> Este caminho não existe, pelo que é apresentado como <span class="ci-ui" data-key="PageNotFoundTitle">Não encontrado</span>.
 4. O resumo indica o número de pastas aceites e rejeitadas.
 
-O assistente começa com uma pasta de código vazia e uma pasta de documentação vazia. <span class="ci-ui">Adicionar pasta</span> adiciona mais pastas a um
-grupo; um grupo sem pastas apresenta <span class="ci-ui">Não há pastas neste grupo.</span> Um projeto só precisa de pelo menos uma pasta para
-ser **indexado**: <span class="ci-ui">Criar projeto</span> também funciona sem pastas.
+O assistente começa com uma pasta de código vazia e uma pasta de documentação vazia. <span class="ci-ui" data-key="AddFolder">Adicionar pasta</span> adiciona mais pastas a um
+grupo; um grupo sem pastas apresenta <span class="ci-ui" data-key="NoFoldersInGroup">Não há pastas neste grupo.</span> Um projeto só precisa de pelo menos uma pasta para
+ser **indexado**: <span class="ci-ui" data-key="CreateOnly">Criar projeto</span> também funciona sem pastas.
 
 <Screenshot
   name="projects/wizard-folder"
@@ -176,31 +176,31 @@ ser **indexado**: <span class="ci-ui">Criar projeto</span> também funciona sem 
 
    | Estado | Significado |
    |---|---|
-   | <span class="ci-ui">Não verificado</span> | Nada introduzido ou ainda não verificado |
-   | <span class="ci-ui">A verificar…</span> | O servidor está a verificar o caminho |
-   | <span class="ci-ui">Aceite</span> | A pasta existe, é legível e é permitida |
-   | <span class="ci-ui">Não encontrado</span> | A pasta não existe ou o servidor não consegue aceder-lhe |
-   | <span class="ci-ui">Não legível</span> | Não é possível resolver uma ligação ou junção no caminho |
-   | <span class="ci-ui">Não permitido</span> | Fora das raízes de origem permitidas, ou numa localização protegida |
-   | <span class="ci-ui">Inválido</span> | Vazio após uma tentativa falhada de avançar com Seguinte, relativo ou com caracteres inválidos |
-   | <span class="ci-ui">Duplicado</span> | A mesma pasta duas vezes: <span class="ci-ui">Mesma pasta que '…': remova uma delas.</span> (<span class="ci-ui">Remover duplicado</span>) |
-   | <span class="ci-ui">Aninhado</span> | Dentro de outra pasta do projeto: <span class="ci-ui">Dentro da pasta '…' (…): os seus ficheiros já são abrangidos aí.</span> Permitido, mas os ficheiros são indexados duas vezes. |
+   | <span class="ci-ui" data-key="NotChecked">Não verificado</span> | Nada introduzido ou ainda não verificado |
+   | <span class="ci-ui" data-key="PathChecking">A verificar…</span> | O servidor está a verificar o caminho |
+   | <span class="ci-ui" data-key="PathOk">Aceite</span> | A pasta existe, é legível e é permitida |
+   | <span class="ci-ui" data-key="PageNotFoundTitle">Não encontrado</span> | A pasta não existe ou o servidor não consegue aceder-lhe |
+   | <span class="ci-ui" data-key="PathUnreadable">Não legível</span> | Não é possível resolver uma ligação ou junção no caminho |
+   | <span class="ci-ui" data-key="PathNotAllowed">Não permitido</span> | Fora das raízes de origem permitidas, ou numa localização protegida |
+   | <span class="ci-ui" data-key="PathInvalid">Inválido</span> | Vazio após uma tentativa falhada de avançar com Seguinte, relativo ou com caracteres inválidos |
+   | <span class="ci-ui" data-key="PathDuplicate">Duplicado</span> | A mesma pasta duas vezes: <span class="ci-ui">Mesma pasta que '…': remova uma delas.</span> (<span class="ci-ui" data-key="RemoveDuplicate">Remover duplicado</span>) |
+   | <span class="ci-ui" data-key="PathNested">Aninhado</span> | Dentro de outra pasta do projeto: <span class="ci-ui">Dentro da pasta '…' (…): os seus ficheiros já são abrangidos aí.</span> Permitido, mas os ficheiros são indexados duas vezes. |
 
-3. A **mensagem** do servidor (tabela abaixo). Quando uma alteração de configuração permitiria a pasta, <span class="ci-ui">Copiar excerto de
+3. A **mensagem** do servidor (tabela abaixo). Quando uma alteração de configuração permitiria a pasta, <span class="ci-ui" data-key="CopySettingsSnippet">Copiar excerto de
    definições</span> copia a definição para o administrador, por exemplo `ContextIndex__AllowedSourceRoots__0=D:\repos`.
-4. <span class="ci-ui">Nome da pasta</span>: <span class="ci-ui">Identificador curto utilizado nos caminhos, p. ex. docs</span>. Sugerido a partir da última parte
+4. <span class="ci-ui" data-key="FolderName">Nome da pasta</span>: <span class="ci-ui" data-key="FolderNameHint">Identificador curto utilizado nos caminhos, p. ex. docs</span>. Sugerido a partir da última parte
    do caminho (`gin`, `docs`, `code-2` quando já está em uso), até o editar. Aparece nas citações: `gin/code/tree.go:120`.
 
 As mensagens da política de origens:
 
 | Mensagem | O que fazer |
 |---|---|
-| <span class="ci-msg">É necessário um caminho de pasta absoluto.</span> | Introduza o caminho completo. |
-| <span class="ci-msg">O caminho tem de ser absoluto (tal como visto pelo servidor).</span> | `src` ou `..\repo` são recusados; introduza `D:\repos\shop\src` ou `/srv/repos/shop/src`. |
-| <span class="ci-msg">O caminho contém caracteres inválidos.</span> | Remova os caracteres que o sistema operativo não permite. |
-| <span class="ci-msg">A pasta não existe ou não está acessível ao servidor.</span> | Verifique o caminho no servidor e se a conta que executa o ContextIndex o pode ler. |
-| <span class="ci-msg">O caminho não pode ser resolvido pelo servidor: uma ligação simbólica ou junção no mesmo está danificada ou inacessível. Corrija a ligação ou registe diretamente a respetiva pasta de destino.</span> | Corrija a ligação ou utilize a pasta de destino. |
-| <span class="ci-msg">Não são aceites caminhos de dispositivo (\\?\…, \\.\…). Introduza a pasta como caminho de unidade (C:\…) ou, se permitido, como caminho UNC (\\server\share\…).</span> | Utilize um caminho de unidade. |
+| <span class="ci-msg" data-key="SourcePathRequired">É necessário um caminho de pasta absoluto.</span> | Introduza o caminho completo. |
+| <span class="ci-msg" data-key="SourcePathRelative">O caminho tem de ser absoluto (tal como visto pelo servidor).</span> | `src` ou `..\repo` são recusados; introduza `D:\repos\shop\src` ou `/srv/repos/shop/src`. |
+| <span class="ci-msg" data-key="SourcePathInvalidCharacters">O caminho contém caracteres inválidos.</span> | Remova os caracteres que o sistema operativo não permite. |
+| <span class="ci-msg" data-key="SourcePathDoesNotExist">A pasta não existe ou não está acessível ao servidor.</span> | Verifique o caminho no servidor e se a conta que executa o ContextIndex o pode ler. |
+| <span class="ci-msg" data-key="SourcePathUnresolvable">O caminho não pode ser resolvido pelo servidor: uma ligação simbólica ou junção no mesmo está danificada ou inacessível. Corrija a ligação ou registe diretamente a respetiva pasta de destino.</span> | Corrija a ligação ou utilize a pasta de destino. |
+| <span class="ci-msg" data-key="SourcePathDevicePath">Não são aceites caminhos de dispositivo (\\?\…, \\.\…). Introduza a pasta como caminho de unidade (C:\…) ou, se permitido, como caminho UNC (\\server\share\…).</span> | Utilize um caminho de unidade. |
 | <span class="ci-msg">A pasta não está dentro de uma raiz de origem permitida deste servidor. Raízes permitidas: …. Para a permitir, um administrador adiciona uma raiz a ContextIndex:AllowedSourceRoots, p. ex. …, e reinicia o servidor.</span> | Utilize uma pasta dentro de uma raiz ou adicione uma raiz ([Reforço da segurança](../administration/security-hardening)). |
 | <span class="ci-msg">As implementações centrais só indexam pastas sob ContextIndex:AllowedSourceRoots e não há raízes configuradas. Um administrador tem de adicionar uma, p. ex. …, e reiniciar o servidor.</span> | Configure as raízes. |
 | <span class="ci-msg">Os caminhos de rede (UNC) só são aceites sob uma raiz UNC explicitamente permitida. …</span> | Adicione a partilha como raiz. |
@@ -209,22 +209,22 @@ As mensagens da política de origens:
 | <span class="ci-msg">A pasta sobrepõe-se a uma localização protegida da instalação do ContextIndex (…) …</span> | Escolha uma pasta fora da instalação. |
 | <span class="ci-msg">A pasta é uma ligação simbólica ou junção que aponta para …, que está fora das raízes de origem permitidas (…). …</span> | Registe uma pasta dentro de uma raiz. |
 
-Na parte inferior do passo, <span class="ci-ui">Tipos de ficheiro e exclusões</span>:
+Na parte inferior do passo, <span class="ci-ui" data-key="FileTypesExclusions">Tipos de ficheiro e exclusões</span>:
 
 <Screenshot
   name="projects/wizard-filetypes"
   alt="Tipos de ficheiro e exclusões: as extensões predefinidas de código e documentação, os padrões de exclusão e Respeitar .gitignore"
 />
 
-- <span class="ci-ui">Tipos de ficheiro de código (predefinidos)</span> e <span class="ci-ui">Tipos de ficheiro de documentação (predefinidos)</span>: as extensões
-  que as pastas leem, provenientes das [definições](../administration/settings). <span class="ci-ui">Plugins aprovados podem adicionar outros tipos de
+- <span class="ci-ui" data-key="DefaultCodeExtensions">Tipos de ficheiro de código (predefinidos)</span> e <span class="ci-ui" data-key="DefaultDocumentationExtensions">Tipos de ficheiro de documentação (predefinidos)</span>: as extensões
+  que as pastas leem, provenientes das [definições](../administration/settings). <span class="ci-ui" data-key="PluginExtensionsHint">Plugins aprovados podem adicionar outros tipos de
   ficheiro.</span> Mais tarde, pode restringi-las por pasta na página do projeto.
-- <span class="ci-ui">Padrões de exclusão</span>: <span class="ci-ui">Um padrão ao estilo gitignore por linha, aplicado a todas as pastas deste
+- <span class="ci-ui" data-key="ExcludePatterns">Padrões de exclusão</span>: <span class="ci-ui" data-key="ExcludePatternsAllHint">Um padrão ao estilo gitignore por linha, aplicado a todas as pastas deste
   projeto.</span> Por exemplo, `drafts/` ou `*.generated.cs`.
-- <span class="ci-ui">Respeitar .gitignore</span> (ativado): <span class="ci-ui">Os ficheiros ignorados pelo Git não são indexados.</span>
-- <span class="ci-ui">Estas exclusões globais do sistema também se aplicam (Definições):</span> os primeiros doze padrões globais.
+- <span class="ci-ui" data-key="RespectGitIgnore">Respeitar .gitignore</span> (ativado): <span class="ci-ui" data-key="RespectGitIgnoreHint">Os ficheiros ignorados pelo Git não são indexados.</span>
+- <span class="ci-ui" data-key="GlobalExcludesApply">Estas exclusões globais do sistema também se aplicam (Definições):</span> os primeiros doze padrões globais.
 
-<span class="ci-ui">Seguinte</span> verifica todos os caminhos ainda não verificados e só avança quando nenhuma pasta é rejeitada.
+<span class="ci-ui" data-key="Next">Seguinte</span> verifica todos os caminhos ainda não verificados e só avança quando nenhuma pasta é rejeitada.
 
 ### Passo 3 · Indexação {#step-indexing}
 
@@ -238,28 +238,28 @@ Na parte inferior do passo, <span class="ci-ui">Tipos de ficheiro e exclusões</
   ]}
 />
 
-1. <span class="ci-ui">Agendamento da indexação</span> — <span class="ci-ui">Quando o ContextIndex atualiza o índice deste projeto.</span>
+1. <span class="ci-ui" data-key="IndexingSchedule">Agendamento da indexação</span> — <span class="ci-ui">Quando o ContextIndex atualiza o índice deste projeto.</span>
 
    | Opção | Significado |
    |---|---|
-   | <span class="ci-ui">Predefinição do sistema</span> | A predefinição das [definições](../administration/settings), apresentada como <span class="ci-ui">Atualmente: …</span>. Acompanha as alterações posteriores da predefinição. |
-   | <span class="ci-ui">Manual</span> | <span class="ci-ui">Apenas quando iniciada por um utilizador ou pela API.</span> |
-   | <span class="ci-ui">Quando há alterações</span> | <span class="ci-ui">Monitoriza as pastas e volta a indexar pouco depois de alterações.</span> |
-   | <span class="ci-ui">A cada 1 min</span> | <span class="ci-ui">Incremental · com reconhecimento de Git</span>: só os ficheiros alterados são lidos novamente. |
-   | <span class="ci-ui">A cada 5 min</span> | <span class="ci-ui">Recomendado para instâncias partilhadas</span> |
-   | <span class="ci-ui">Intervalo personalizado</span> | <span class="ci-ui">Qualquer intervalo entre 1 minuto e uma semana.</span> Campo <span class="ci-ui">Intervalo (minutos)</span>, 1 a 10 080. |
+   | <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predefinição do sistema</span> | A predefinição das [definições](../administration/settings), apresentada como <span class="ci-ui">Atualmente: …</span>. Acompanha as alterações posteriores da predefinição. |
+   | <span class="ci-ui" data-key="IndexingModeManual">Manual</span> | <span class="ci-ui" data-key="IndexingModeManualHint">Apenas quando iniciada por um utilizador ou pela API.</span> |
+   | <span class="ci-ui" data-key="ScheduleOnChange">Quando há alterações</span> | <span class="ci-ui" data-key="IndexingModeWatchHint">Monitoriza as pastas e volta a indexar pouco depois de alterações.</span> |
+   | <span class="ci-ui">A cada 1 min</span> | <span class="ci-ui" data-key="ScheduleIncremental">Incremental · com reconhecimento de Git</span>: só os ficheiros alterados são lidos novamente. |
+   | <span class="ci-ui">A cada 5 min</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Recomendado para instâncias partilhadas</span> |
+   | <span class="ci-ui" data-key="ScheduleCustom">Intervalo personalizado</span> | <span class="ci-ui" data-key="ScheduleCustomHint">Qualquer intervalo entre 1 minuto e uma semana.</span> Campo <span class="ci-ui" data-key="IntervalMinutes">Intervalo (minutos)</span>, 1 a 10 080. |
 
-2. <span class="ci-ui">Base de dados de conhecimento</span> — <span class="ci-ui">Cada projeto recebe a sua própria base de dados. O PostgreSQL utiliza a ligação
+2. <span class="ci-ui" data-key="KnowledgeDatabase">Base de dados de conhecimento</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Cada projeto recebe a sua própria base de dados. O PostgreSQL utiliza a ligação
    configurada; nada muda para outra base de dados sem a sua confirmação.</span>
 
    | Opção | Significado |
    |---|---|
-   | <span class="ci-ui">SQLite</span> | <span class="ci-ui">Um ficheiro SQLite gerido no diretório de dados; sem necessidade de configuração.</span> |
-   | <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">Uma base de dados separada no servidor PostgreSQL (pgvector, indexação simultânea).</span> Desativado sem uma ligação PostgreSQL: <span class="ci-msg">O PostgreSQL precisa de uma ligação: um administrador configura-a em Ligações de base de dados.</span> Quando a ligação ainda não passou num teste: <span class="ci-msg">A ligação PostgreSQL ainda não passou num teste; a criação do projeto volta a verificá-la.</span> |
-   | <span class="ci-ui">Base de dados partilhada</span> | Apenas com `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui">Modo de compatibilidade: as tabelas partilhadas da base de dados de gestão.</span> |
+   | <span class="ci-ui" data-key="StorageSqlite">SQLite</span> | <span class="ci-ui" data-key="NewProjectSqliteHint">Um ficheiro SQLite gerido no diretório de dados; sem necessidade de configuração.</span> |
+   | <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> | <span class="ci-ui" data-key="NewProjectPostgresHint">Uma base de dados separada no servidor PostgreSQL (pgvector, indexação simultânea).</span> Desativado sem uma ligação PostgreSQL: <span class="ci-msg" data-key="PostgresConnectorMissing">O PostgreSQL precisa de uma ligação: um administrador configura-a em Ligações de base de dados.</span> Quando a ligação ainda não passou num teste: <span class="ci-msg" data-key="PostgresConnectorNotVerified">A ligação PostgreSQL ainda não passou num teste; a criação do projeto volta a verificá-la.</span> |
+   | <span class="ci-ui" data-key="StorageShared">Base de dados partilhada</span> | Apenas com `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui" data-key="NewProjectSharedHint">Modo de compatibilidade: as tabelas partilhadas da base de dados de gestão.</span> |
 
    A opção pré-selecionada é a predefinição de [Ligações de base de dados](../administration/database-connections).
-3. <span class="ci-ui">Modelo de embedding para este projeto</span> — <span class="ci-ui">A opção Predefinição segue o perfil predefinido do sistema. Outro
+3. <span class="ci-ui" data-key="EmbeddingModelOverride">Modelo de embedding para este projeto</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">A opção Predefinição segue o perfil predefinido do sistema. Outro
    modelo aplica-se apenas a este projeto e pode ser alterado mais tarde.</span> As opções são explicadas em [Modelos e
    embeddings](./models-and-embeddings).
 
@@ -277,12 +277,12 @@ Na parte inferior do passo, <span class="ci-ui">Tipos de ficheiro e exclusões</
 
 1. Tudo o que escolheu: nome e id, descrição, as pastas de código e documentação (nome · caminho), modo de indexação, modelo de embedding e
    base de dados.
-2. Duas notas: <span class="ci-ui">O ContextIndex não analisa as pastas antes de guardar: o número de ficheiros, os ficheiros ignorados e os erros são
-   indicados pela primeira execução de indexação.</span> e <span class="ci-ui">As origens permanecem só de leitura: o ContextIndex nunca modifica nem elimina ficheiros
+2. Duas notas: <span class="ci-ui" data-key="NoDryRunHint">O ContextIndex não analisa as pastas antes de guardar: o número de ficheiros, os ficheiros ignorados e os erros são
+   indicados pela primeira execução de indexação.</span> e <span class="ci-ui" data-key="SourcesReadOnlyHint">As origens permanecem só de leitura: o ContextIndex nunca modifica nem elimina ficheiros
    nestas pastas.</span>
-3. <span class="ci-ui">Criar projeto</span> guarda-o; <span class="ci-ui">Criar e iniciar indexação</span> (desativado sem pastas)
-   também coloca a primeira execução em fila. Ambos abrem a página do novo projeto e confirmam <span class="ci-ui">Projeto criado. A indexação foi
-   colocada em fila.</span>, <span class="ci-ui">Projeto criado com as respetivas pastas de origem.</span> ou <span class="ci-ui">Projeto criado. Adicione, a seguir, as pastas
+3. <span class="ci-ui" data-key="CreateOnly">Criar projeto</span> guarda-o; <span class="ci-ui" data-key="CreateAndIndex">Criar e iniciar indexação</span> (desativado sem pastas)
+   também coloca a primeira execução em fila. Ambos abrem a página do novo projeto e confirmam <span class="ci-ui" data-key="ProjectCreatedIndexing">Projeto criado. A indexação foi
+   colocada em fila.</span>, <span class="ci-ui" data-key="ProjectCreatedWithFolders">Projeto criado com as respetivas pastas de origem.</span> ou <span class="ci-ui" data-key="ProjectCreated">Projeto criado. Adicione, a seguir, as pastas
    de origem.</span>
 
 Quando é detetado um problema durante a criação (um id que já existe, uma pasta entretanto rejeitada), o assistente abre o passo com o
@@ -291,8 +291,8 @@ problema e apresenta-o na lista.
 :::warning[O PostgreSQL não conseguiu fornecer a base de dados]
 
 Se escolheu PostgreSQL e o servidor não consegue criar a base de dados do projeto, **nada é criado** e o passo de revisão apresenta <span
-class="ci-ui">O PostgreSQL não está disponível para este projeto</span> — <span class="ci-ui">O PostgreSQL não conseguiu aprovisionar a base de dados do
-projeto, pelo que o projeto não foi criado:</span> com os motivos. <span class="ci-ui">Utilizar SQLite em alternativa</span> pergunta <span
+class="ci-ui" data-key="PostgresUnavailableTitle">O PostgreSQL não está disponível para este projeto</span> — <span class="ci-ui" data-key="PostgresUnavailableText">O PostgreSQL não conseguiu aprovisionar a base de dados do
+projeto, pelo que o projeto não foi criado:</span> com os motivos. <span class="ci-ui" data-key="UseSqliteInstead">Utilizar SQLite em alternativa</span> pergunta <span
 class="ci-ui">Criar o projeto com a sua própria base de dados SQLite em alternativa? Motivo: … A escolha fica registada no registo de auditoria; pode mover o
 projeto para PostgreSQL mais tarde.</span> Corrija a ligação em [Ligações de base de dados](../administration/database-connections) ou consulte
 [Problemas de ligação ao PostgreSQL](../troubleshooting/postgresql-connection).
@@ -302,7 +302,7 @@ projeto para PostgreSQL mais tarde.</span> Corrija a ligação em [Ligações de
 ## A página do projeto {#the-project-page}
 
 Clicar num projeto abre a respetiva página (`/projects/<id>`). Os leitores veem a mesma página só de leitura, com a nota <span
-class="ci-ui">Pode ler este projeto, mas não alterar a respetiva configuração.</span>
+class="ci-ui" data-key="ProjectReadOnly">Pode ler este projeto, mas não alterar a respetiva configuração.</span>
 
 <Screenshot
   name="projects/detail"
@@ -315,61 +315,61 @@ class="ci-ui">Pode ler este projeto, mas não alterar a respetiva configuração
   ]}
 />
 
-1. Nome, id, base de dados (<span class="ci-ui">SQLite</span>, …), <span class="ci-ui">Desativado</span> quando desativado e o resultado
+1. Nome, id, base de dados (<span class="ci-ui" data-key="StorageSqlite">SQLite</span>, …), <span class="ci-ui" data-key="Disabled">Desativado</span> quando desativado e o resultado
    da última execução.
 2. Botões:
 
    | Botão | O que faz |
    |---|---|
-   | <span class="ci-ui">Pesquisar</span> | A [página de pesquisa](./search), limitada a este projeto |
-   | <span class="ci-ui">Hierarquia</span> | A [hierarquia da documentação](./knowledge-explorer#documentation-hierarchy) do projeto |
-   | <span class="ci-ui">Estatísticas e qualidade</span> | A [página de estatísticas](#statistics-and-quality) |
-   | <span class="ci-ui">Reconstrução completa</span> | Pergunta <span class="ci-ui">Voltar a ler, analisar e gerar embeddings de todos os ficheiros deste projeto? Isto pode demorar algum tempo em projetos grandes.</span> e coloca em fila uma execução que volta a ler tudo |
-   | <span class="ci-ui">Indexar agora</span> | Coloca em fila uma execução que lê apenas o que mudou |
+   | <span class="ci-ui" data-key="Search">Pesquisar</span> | A [página de pesquisa](./search), limitada a este projeto |
+   | <span class="ci-ui" data-key="Hierarchy">Hierarquia</span> | A [hierarquia da documentação](./knowledge-explorer#documentation-hierarchy) do projeto |
+   | <span class="ci-ui" data-key="ProjectStatistics">Estatísticas e qualidade</span> | A [página de estatísticas](#statistics-and-quality) |
+   | <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> | Pergunta <span class="ci-ui" data-key="FullRebuildConfirm">Voltar a ler, analisar e gerar embeddings de todos os ficheiros deste projeto? Isto pode demorar algum tempo em projetos grandes.</span> e coloca em fila uma execução que volta a ler tudo |
+   | <span class="ci-ui" data-key="IndexNow">Indexar agora</span> | Coloca em fila uma execução que lê apenas o que mudou |
 
-   Os dois últimos requerem permissão de gestão e pelo menos uma pasta. Se houver alterações não guardadas, perguntam primeiro: <span class="ci-ui">Tem alterações
-   não guardadas. A indexação utiliza a configuração guardada.</span> (<span class="ci-ui">Indexar mesmo assim</span>). Enquanto uma execução está ativa, <span
-   class="ci-ui">A indexar agora</span> mostra o progresso, com <span class="ci-ui">Cancelar execução</span> para quem pode gerir o projeto.
-3. <span class="ci-ui">Documentos</span>, <span class="ci-ui">Entidades</span>, <span class="ci-ui">Relações</span> (<span
-   class="ci-ui">… não resolvidas</span>) e <span class="ci-ui">Embeddings</span> (fragmentos com embeddings / todos os fragmentos, com o modelo de embedding ou <span
-   class="ci-ui">Pesquisa semântica desativada</span>).
+   Os dois últimos requerem permissão de gestão e pelo menos uma pasta. Se houver alterações não guardadas, perguntam primeiro: <span class="ci-ui" data-key="IndexWithUnsavedChanges">Tem alterações
+   não guardadas. A indexação utiliza a configuração guardada.</span> (<span class="ci-ui" data-key="IndexAnyway">Indexar mesmo assim</span>). Enquanto uma execução está ativa, <span
+   class="ci-ui" data-key="IndexingNow">A indexar agora</span> mostra o progresso, com <span class="ci-ui" data-key="CancelRun">Cancelar execução</span> para quem pode gerir o projeto.
+3. <span class="ci-ui" data-key="Documents">Documentos</span>, <span class="ci-ui" data-key="Entities">Entidades</span>, <span class="ci-ui" data-key="Edges">Relações</span> (<span
+   class="ci-ui">… não resolvidas</span>) e <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> (fragmentos com embeddings / todos os fragmentos, com o modelo de embedding ou <span
+   class="ci-ui" data-key="SemanticSearchDisabled">Pesquisa semântica desativada</span>).
 4. [Geral](#general).
 
 As secções abaixo: [Pastas de origem](#source-folders), [Projetos ligados](#linked-projects), a [barra de gravação](#saving),
-[Base de dados de conhecimento](#knowledge-database) (para quem pode gerir o projeto), [Estrutura](#structure), <span class="ci-ui">Execuções recentes</span>
-(as últimas execuções, com <span class="ci-ui">Detalhes da indexação</span> para aceder a [Tarefas de indexação](./indexing-jobs)) e, para os administradores, a
-<span class="ci-ui">Zona de perigo</span> com <span class="ci-ui">Eliminar projeto</span>: <span class="ci-ui">Remove a configuração do projeto
+[Base de dados de conhecimento](#knowledge-database) (para quem pode gerir o projeto), [Estrutura](#structure), <span class="ci-ui" data-key="RecentRuns">Execuções recentes</span>
+(as últimas execuções, com <span class="ci-ui" data-key="IndexingDetails">Detalhes da indexação</span> para aceder a [Tarefas de indexação](./indexing-jobs)) e, para os administradores, a
+<span class="ci-ui" data-key="DangerZone">Zona de perigo</span> com <span class="ci-ui" data-key="DeleteProject">Eliminar projeto</span>: <span class="ci-ui" data-key="DeleteProjectHint">Remove a configuração do projeto
 e os respetivos dados indexados. As pastas de origem e os repositórios são só de leitura para o ContextIndex e nunca são modificados nem eliminados.</span>
 
 ### Geral {#general}
 
 | Campo | Significado |
 |---|---|
-| <span class="ci-ui">Nome</span> | 1 a 120 caracteres. |
-| <span class="ci-ui">Id do projeto</span> | Só de leitura: <span class="ci-ui">O id não pode ser alterado.</span> |
-| <span class="ci-ui">Descrição</span> | Até 2000 caracteres. |
-| <span class="ci-ui">Modo de indexação</span> | <span class="ci-ui">Predefinição do sistema</span> (<span class="ci-ui">Utiliza a predefinição das definições de administração.</span>), <span class="ci-ui">Manual</span>, <span class="ci-ui">Intervalo</span> (<span class="ci-ui">Volta a indexar periodicamente os ficheiros alterados.</span>) ou <span class="ci-ui">Monitorizar</span>. |
-| <span class="ci-ui">Intervalo (minutos)</span> | Apenas para Intervalo, 1 a 10 080. <span class="ci-ui">Vazio = predefinição do sistema</span>. Mensagem: <span class="ci-msg">O intervalo tem de estar entre 1 e 10080 minutos.</span> |
-| <span class="ci-ui">Ativado</span> | Um projeto desativado não é indexado automaticamente e é assinalado como <span class="ci-ui">Desativado</span>. |
-| <span class="ci-ui">Modelo de embedding para este projeto</span> | <span class="ci-ui">Alterar o modelo volta a gerar os embeddings do projeto na próxima execução de indexação.</span> |
+| <span class="ci-ui" data-key="DiagRptName">Nome</span> | 1 a 120 caracteres. |
+| <span class="ci-ui" data-key="ProjectId">Id do projeto</span> | Só de leitura: <span class="ci-ui" data-key="ProjectIdImmutable">O id não pode ser alterado.</span> |
+| <span class="ci-ui" data-key="Description">Descrição</span> | Até 2000 caracteres. |
+| <span class="ci-ui" data-key="IndexingMode">Modo de indexação</span> | <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predefinição do sistema</span> (<span class="ci-ui" data-key="IndexingModeInheritHint">Utiliza a predefinição das definições de administração.</span>), <span class="ci-ui" data-key="IndexingModeManual">Manual</span>, <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span> (<span class="ci-ui" data-key="IndexingModeIntervalHint">Volta a indexar periodicamente os ficheiros alterados.</span>) ou <span class="ci-ui" data-key="IndexingModeWatch">Monitorizar</span>. |
+| <span class="ci-ui" data-key="IntervalMinutes">Intervalo (minutos)</span> | Apenas para Intervalo, 1 a 10 080. <span class="ci-ui" data-key="IntervalMinutesHint">Vazio = predefinição do sistema</span>. Mensagem: <span class="ci-msg" data-key="Svc_ProjectIntervalRange">O intervalo tem de estar entre 1 e 10080 minutos.</span> |
+| <span class="ci-ui" data-key="Enabled">Ativado</span> | Um projeto desativado não é indexado automaticamente e é assinalado como <span class="ci-ui" data-key="Disabled">Desativado</span>. |
+| <span class="ci-ui" data-key="EmbeddingModelOverride">Modelo de embedding para este projeto</span> | <span class="ci-ui" data-key="EmbeddingProfileHint">Alterar o modelo volta a gerar os embeddings do projeto na próxima execução de indexação.</span> |
 
 No modo Monitorizar, uma pasta cujas alterações não possam ser monitorizadas (por exemplo, quando é atingido o limite de inotify do Linux) ou cujo monitor
-tenha parado é apresentada no topo da página do projeto como <span class="ci-ui">As alterações não estão a ser monitorizadas.</span> com o motivo, e os leitores
+tenha parado é apresentada no topo da página do projeto como <span class="ci-ui" data-key="WatchProblemTitle">As alterações não estão a ser monitorizadas.</span> com o motivo, e os leitores
 do projeto recebem uma notificação. Consulte [Falha na monitorização de alterações](../troubleshooting/indexing-problems#watch-failed).
 
 Ao escolher outro modelo de embedding, uma nota indica a consequência antes de guardar, por exemplo <span class="ci-ui">Mudar para … requer
 novos vetores para … fragmentos deste projeto (≈ … nesta máquina). Os vetores antigos são mantidos até a manutenção remover os não utilizados; até lá,
-a pesquisa semântica deste projeto só encontra fragmentos com novos embeddings.</span>, seguida de <span class="ci-ui">Ao guardar, é colocada em fila uma execução de indexação que
-os calcula.</span> ou, para um projeto manual, <span class="ci-ui">O projeto é indexado manualmente: inicie uma execução de indexação depois de
+a pesquisa semântica deste projeto só encontra fragmentos com novos embeddings.</span>, seguida de <span class="ci-ui" data-key="ProjectProfileAutoReembed">Ao guardar, é colocada em fila uma execução de indexação que
+os calcula.</span> ou, para um projeto manual, <span class="ci-ui" data-key="ProjectProfileManualReembed">O projeto é indexado manualmente: inicie uma execução de indexação depois de
 guardar.</span> Quando todos os fragmentos já têm vetores desse modelo: <span class="ci-ui">Todos os fragmentos deste projeto já têm vetores de
 …; a mudança não requer gerar novos embeddings.</span>
 
 ### Pastas de origem {#source-folders}
 
-<span class="ci-ui">As pastas são indexadas só de leitura. Remover uma pasta elimina os respetivos dados indexados ao guardar.</span> O título indica
-o número de pastas. Os administradores veem primeiro a política de origens em vigor (<span class="ci-ui">Raízes de origem permitidas</span> e <span
-class="ci-ui">Nunca indexado</span>: <span class="ci-ui">o diretório de dados, as respetivas pastas superiores e subpastas</span>), e <span
-class="ci-ui">Adicionar pasta</span>. <span class="ci-ui">Atualizar informações Git</span> volta a ler o estado Git de todas as pastas.
+<span class="ci-ui" data-key="FoldersHint">As pastas são indexadas só de leitura. Remover uma pasta elimina os respetivos dados indexados ao guardar.</span> O título indica
+o número de pastas. Os administradores veem primeiro a política de origens em vigor (<span class="ci-ui" data-key="SourcePolicyAllowedRoots">Raízes de origem permitidas</span> e <span
+class="ci-ui" data-key="SourcePolicyDenied">Nunca indexado</span>: <span class="ci-ui" data-key="SourcePolicyDeniedHint">o diretório de dados, as respetivas pastas superiores e subpastas</span>), e <span
+class="ci-ui" data-key="AddFolder">Adicionar pasta</span>. <span class="ci-ui" data-key="RefreshGitInfo">Atualizar informações Git</span> volta a ler o estado Git de todas as pastas.
 
 <Screenshot
   name="projects/folder"
@@ -390,47 +390,47 @@ class="ci-ui">Adicionar pasta</span>. <span class="ci-ui">Atualizar informaçõe
   ]}
 />
 
-1. O nome da pasta com o ícone do respetivo tipo e <span class="ci-ui">Indexado …</span> com branch e commit; <span class="ci-ui">Ativado</span>
-   (uma pasta desativada é ignorada pela indexação, mas os respetivos dados são mantidos); o botão 🗑 <span class="ci-ui">Remover pasta</span>, que pergunta <span
+1. O nome da pasta com o ícone do respetivo tipo e <span class="ci-ui">Indexado …</span> com branch e commit; <span class="ci-ui" data-key="Enabled">Ativado</span>
+   (uma pasta desativada é ignorada pela indexação, mas os respetivos dados são mantidos); o botão 🗑 <span class="ci-ui" data-key="RemoveFolder">Remover pasta</span>, que pergunta <span
    class="ci-ui">Remover a pasta "…"? Os respetivos dados indexados são eliminados ao guardar. A pasta em si não é alterada.</span>
-2. <span class="ci-ui">Caminho absoluto</span>: <span class="ci-ui">Tal como visto pelo servidor. A pasta é apenas lida, nunca modificada.</span>
-   Verificado como no assistente; quando aceite: <span class="ci-ui">Aceite pela política de origens deste servidor.</span> Para um espelho
-   remoto, o campo é <span class="ci-ui">URL remoto</span> (<span class="ci-ui">https://, ssh://, git@host:path ou file://</span>).
-3. <span class="ci-ui">Nome da pasta</span> (obrigatório).
-4. <span class="ci-ui">Tipo</span>: <span class="ci-ui">Documentação</span>, <span class="ci-ui">Código</span> ou <span class="ci-ui">Misto</span>.
-5. <span class="ci-ui">Modo Git</span>:
+2. <span class="ci-ui" data-key="AbsolutePath">Caminho absoluto</span>: <span class="ci-ui" data-key="AbsolutePathHint">Tal como visto pelo servidor. A pasta é apenas lida, nunca modificada.</span>
+   Verificado como no assistente; quando aceite: <span class="ci-ui" data-key="SourcePathAccepted">Aceite pela política de origens deste servidor.</span> Para um espelho
+   remoto, o campo é <span class="ci-ui" data-key="RemoteUrl">URL remoto</span> (<span class="ci-ui" data-key="RemoteUrlHint">https://, ssh://, git@host:path ou file://</span>).
+3. <span class="ci-ui" data-key="FolderName">Nome da pasta</span> (obrigatório).
+4. <span class="ci-ui" data-key="GxGroupKind">Tipo</span>: <span class="ci-ui" data-key="Documentation">Documentação</span>, <span class="ci-ui" data-key="Code">Código</span> ou <span class="ci-ui" data-key="KindMixed">Misto</span>.
+5. <span class="ci-ui" data-key="GitMode">Modo Git</span>:
 
    | Modo | Significado |
    |---|---|
-   | <span class="ci-ui">Automático</span> | <span class="ci-ui">Árvore de trabalho através do Git quando a pasta é um repositório.</span> |
-   | <span class="ci-ui">Árvore de trabalho</span> | <span class="ci-ui">Inclui alterações locais sem commit (assinaladas como tal).</span> |
-   | <span class="ci-ui">Branch / tag / commit</span> | <span class="ci-ui">Conteúdo com commit de uma ref; a árvore de trabalho nunca é alterada.</span> |
-   | <span class="ci-ui">Espelho remoto</span> | <span class="ci-ui">Espelho bare privado de um repositório remoto no diretório de dados.</span> |
-   | <span class="ci-ui">Apenas sistema de ficheiros</span> | <span class="ci-ui">Enumeração simples de ficheiros, mesmo dentro de um repositório.</span> |
+   | <span class="ci-ui" data-key="GitModeAuto">Automático</span> | <span class="ci-ui" data-key="GitModeAutoHint">Árvore de trabalho através do Git quando a pasta é um repositório.</span> |
+   | <span class="ci-ui" data-key="GitModeWorkingTree">Árvore de trabalho</span> | <span class="ci-ui" data-key="GitModeWorkingTreeHint">Inclui alterações locais sem commit (assinaladas como tal).</span> |
+   | <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> | <span class="ci-ui" data-key="GitModeRefHint">Conteúdo com commit de uma ref; a árvore de trabalho nunca é alterada.</span> |
+   | <span class="ci-ui" data-key="GitModeRemoteMirror">Espelho remoto</span> | <span class="ci-ui" data-key="GitModeRemoteMirrorHint">Espelho bare privado de um repositório remoto no diretório de dados.</span> |
+   | <span class="ci-ui" data-key="GitModeNone">Apenas sistema de ficheiros</span> | <span class="ci-ui" data-key="GitModeNoneHint">Enumeração simples de ficheiros, mesmo dentro de um repositório.</span> |
 
-6. <span class="ci-ui">Ref Git</span>: a branch, a tag ou o commit para *Branch / tag / commit* e *Espelho remoto* (texto de exemplo `main`).
-   Mensagens: <span class="ci-msg">É necessário um branch, tag ou commit ao indexar uma ref Git.</span>, <span class="ci-msg">É necessário um branch, tag ou
-   commit para espelhos remotos.</span>, <span class="ci-msg">A ref Git contém caracteres não suportados.</span>
-7. <span class="ci-ui">Âmbito</span>: <span class="ci-ui">local</span> ou <span class="ci-ui">aprovado</span> — <span class="ci-ui">Aprovado =
+6. <span class="ci-ui" data-key="GitRef">Ref Git</span>: a branch, a tag ou o commit para *Branch / tag / commit* e *Espelho remoto* (texto de exemplo `main`).
+   Mensagens: <span class="ci-msg" data-key="Svc_GitRefRequired">É necessário um branch, tag ou commit ao indexar uma ref Git.</span>, <span class="ci-msg" data-key="Svc_RemoteRefRequired">É necessário um branch, tag ou
+   commit para espelhos remotos.</span>, <span class="ci-msg" data-key="Svc_GitRefInvalid">A ref Git contém caracteres não suportados.</span>
+7. <span class="ci-ui" data-key="GxFact_scope">Âmbito</span>: <span class="ci-ui" data-key="ScopeLocal">local</span> ou <span class="ci-ui" data-key="ScopeApproved">aprovado</span> — <span class="ci-ui" data-key="ScopeHint">Aprovado =
    conhecimento central e revisto</span>. As pesquisas e os exploradores podem ser limitados ao conhecimento aprovado.
-8. <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span>, 0 ou de 1 a 4 194 304 (4 GB): 0 (a predefinição das novas pastas) usa o limite do projeto
+8. <span class="ci-ui" data-key="MaxFileSizeKb">Tamanho máximo do ficheiro (KB)</span>, 0 ou de 1 a 4 194 304 (4 GB): 0 (a predefinição das novas pastas) usa o limite do projeto
    ou, na falta deste, a predefinição do servidor (a dica mostra-o, por exemplo <span class="ci-ui">0: o limite do projeto ou do servidor (256 MB).</span>).
    Os ficheiros maiores são ignorados e listados na página da execução com <span class="ci-ui">Aumentar para …</span>; acima de 50 MB, um aviso explica o custo.
-   <span class="ci-msg">O tamanho máximo do ficheiro tem de ser 0 (o limite do projeto ou do servidor) ou estar entre 1 KB e 4 GB.</span> Consulte
+   <span class="ci-msg" data-key="Svc_FolderMaxFileSizeInheritRange">O tamanho máximo do ficheiro tem de ser 0 (o limite do projeto ou do servidor) ou estar entre 1 KB e 4 GB.</span> Consulte
    [Ficheiros grandes](./large-files.md).
-9. <span class="ci-ui">Incluir extensões</span>: <span class="ci-ui">Vazio = predefinições para o tipo de pasta</span>; por exemplo `.md, .txt,
+9. <span class="ci-ui" data-key="IncludeExtensions">Incluir extensões</span>: <span class="ci-ui" data-key="IncludeExtensionsHint">Vazio = predefinições para o tipo de pasta</span>; por exemplo `.md, .txt,
    .sql`. Cada extensão torna-se uma etiqueta que pode remover. <span class="ci-msg">'…' não é uma extensão de ficheiro válida (p. ex. .md).</span>
-10. <span class="ci-ui">Respeitar .gitignore</span>.
-11. <span class="ci-ui">Padrões de exclusão</span>: <span class="ci-ui">Um padrão ao estilo gitignore por linha, p. ex. drafts/ ou *.tmp</span>. <span
-    class="ci-msg">Demasiados padrões de exclusão ou padrões demasiado longos.</span>
-12. **Git**: a branch (ou <span class="ci-ui">HEAD desanexado</span>), o commit abreviado, <span class="ci-ui">… ficheiros sem commit</span> ou
-    <span class="ci-ui">limpa</span>, <span class="ci-ui">worktree ligada</span> e <span class="ci-ui">… branches locais · … remotos</span>.
-    Para um repositório com várias worktrees, uma tabela apresenta-as (<span class="ci-ui">Worktree</span>, <span class="ci-ui">Branch</span>,
-    <span class="ci-ui">Commit</span>). <span class="ci-ui">Não é um repositório Git (sistema de ficheiros).</span> para pastas simples; <span
-    class="ci-ui">Ainda não inspecionado.</span> antes da primeira leitura.
+10. <span class="ci-ui" data-key="RespectGitIgnore">Respeitar .gitignore</span>.
+11. <span class="ci-ui" data-key="ExcludePatterns">Padrões de exclusão</span>: <span class="ci-ui" data-key="ExcludePatternsHint">Um padrão ao estilo gitignore por linha, p. ex. drafts/ ou *.tmp</span>. <span
+    class="ci-msg" data-key="Svc_FolderExcludesTooMany">Demasiados padrões de exclusão ou padrões demasiado longos.</span>
+12. **Git**: a branch (ou <span class="ci-ui" data-key="DetachedHead">HEAD desanexado</span>), o commit abreviado, <span class="ci-ui">… ficheiros sem commit</span> ou
+    <span class="ci-ui" data-key="WorkingTreeClean">limpa</span>, <span class="ci-ui" data-key="LinkedWorktree">worktree ligada</span> e <span class="ci-ui">… branches locais · … remotos</span>.
+    Para um repositório com várias worktrees, uma tabela apresenta-as (<span class="ci-ui" data-key="Worktree">Worktree</span>, <span class="ci-ui" data-key="Branch">Branch</span>,
+    <span class="ci-ui" data-key="Commit">Commit</span>). <span class="ci-ui" data-key="NotAGitRepository">Não é um repositório Git (sistema de ficheiros).</span> para pastas simples; <span
+    class="ci-ui" data-key="GitInfoNotLoaded">Ainda não inspecionado.</span> antes da primeira leitura.
 
 Os responsáveis de manutenção podem alterar o nome, Ativado, o tamanho máximo do ficheiro e as exclusões; o resto é só de leitura para eles, com a nota <span
-class="ci-ui">Só os administradores podem alterar onde e o que é lido (caminho, modo Git, URL remoto, referência Git, tipo, extensões de ficheiro,
+class="ci-ui" data-key="FolderLocationAdminOnly">Só os administradores podem alterar onde e o que é lido (caminho, modo Git, URL remoto, referência Git, tipo, extensões de ficheiro,
 .gitignore) e o âmbito do conhecimento.</span>
 
 :::warning[Branches e worktrees do mesmo repositório]
@@ -438,7 +438,7 @@ class="ci-ui">Só os administradores podem alterar onde e o que é lido (caminho
 Quando duas pastas são branches ou worktrees diferentes do mesmo repositório, a secção avisa: <span class="ci-ui">As pastas … são
 worktrees ou branches diferentes (…) do mesmo repositório Git. Os respetivos documentos ficam misturados neste projeto; filtre as pesquisas por branch ou
 utilize projetos separados.</span> Se a definição *Mistura de worktrees* bloquear esta situação, a mensagem indica-o e o projeto não pode ser guardado até
-utilizar projetos separados, indexar a outra branch com o modo Git <span class="ci-ui">Branch / tag / commit</span> ou desativar uma pasta.
+utilizar projetos separados, indexar a outra branch com o modo Git <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> ou desativar uma pasta.
 
 :::
 
@@ -455,18 +455,18 @@ utilizar projetos separados, indexar a outra branch com o modo Git <span class="
   ]}
 />
 
-<span class="ci-ui">As ligações permitem a pesquisa entre projetos e resolvem referências entre aplicações (p. ex. um cliente que chama um
+<span class="ci-ui" data-key="LinkedProjectsHint">As ligações permitem a pesquisa entre projetos e resolvem referências entre aplicações (p. ex. um cliente que chama um
 backend).</span>
 
-1. <span class="ci-ui">Adicionar ligação</span> (desativado quando não existe outro projeto).
-2. <span class="ci-ui">Projeto</span>: o projeto ligado.
-3. <span class="ci-ui">Tipo de ligação</span>: <span class="ci-ui">Depende de</span>, <span class="ci-ui">Partilha a base de dados</span> ou <span
-   class="ci-ui">Relacionado</span>.
-4. <span class="ci-ui">Remover ligação</span>.
+1. <span class="ci-ui" data-key="AddLink">Adicionar ligação</span> (desativado quando não existe outro projeto).
+2. <span class="ci-ui" data-key="GroupBy_project">Projeto</span>: o projeto ligado.
+3. <span class="ci-ui" data-key="LinkKind">Tipo de ligação</span>: <span class="ci-ui" data-key="LinkDependsOn">Depende de</span>, <span class="ci-ui" data-key="LinkSharesDatabase">Partilha a base de dados</span> ou <span
+   class="ci-ui" data-key="LinkRelated">Relacionado</span>.
+4. <span class="ci-ui" data-key="RemoveLink">Remover ligação</span>.
 
-Sem ligações: <span class="ci-ui">Sem projetos ligados.</span> Os projetos ligados podem ser pesquisados em conjunto (<span class="ci-ui">Incluir projetos
+Sem ligações: <span class="ci-ui" data-key="NoLinks">Sem projetos ligados.</span> Os projetos ligados podem ser pesquisados em conjunto (<span class="ci-ui" data-key="IncludeLinkedProjects">Incluir projetos
 ligados</span> na [página de pesquisa](./search#filters)) e aparecem no [mapa entre projetos](./graph-explorer#cross-project-map) como
-<span class="ci-ui">Ligação configurada</span>. Mensagens: <span class="ci-msg">Um projeto não pode ligar-se a si próprio.</span>, <span class="ci-msg">Projeto
+<span class="ci-ui" data-key="GxDeclaredLink">Ligação configurada</span>. Mensagens: <span class="ci-msg" data-key="Svc_LinkToItself">Um projeto não pode ligar-se a si próprio.</span>, <span class="ci-msg">Projeto
 desconhecido ou sem permissão para o ligar: …</span>
 
 ### Guardar {#saving}
@@ -481,18 +481,18 @@ desconhecido ou sem permissão para o ligar: …</span>
   ]}
 />
 
-1. <span class="ci-ui">Alterações não guardadas</span> ou <span class="ci-ui">Todas as alterações estão guardadas.</span>
-2. <span class="ci-ui">Descartar alterações</span> restaura a configuração guardada.
-3. <span class="ci-ui">Guardar</span> confirma <span class="ci-ui">Projeto guardado.</span> Os problemas são apresentados acima das secções, cada um com uma ligação
+1. <span class="ci-ui" data-key="UnsavedChanges">Alterações não guardadas</span> ou <span class="ci-ui" data-key="NoUnsavedChanges">Todas as alterações estão guardadas.</span>
+2. <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> restaura a configuração guardada.
+3. <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> confirma <span class="ci-ui" data-key="ProjectSaved">Projeto guardado.</span> Os problemas são apresentados acima das secções, cada um com uma ligação
    ao respetivo campo, como no assistente.
 
-Sair da página com alterações não guardadas apresenta a pergunta <span class="ci-ui">Tem alterações não guardadas. Sair desta página e descartá-las?</span> (<span
-class="ci-ui">Sair sem guardar</span> / <span class="ci-ui">Permanecer nesta página</span>); fechar o separador do navegador apresenta a pergunta do próprio
+Sair da página com alterações não guardadas apresenta a pergunta <span class="ci-ui" data-key="LeaveWithUnsavedChanges">Tem alterações não guardadas. Sair desta página e descartá-las?</span> (<span
+class="ci-ui" data-key="LeaveWithoutSaving">Sair sem guardar</span> / <span class="ci-ui" data-key="StayOnPage">Permanecer nesta página</span>); fechar o separador do navegador apresenta a pergunta do próprio
 navegador.
 
 ### Base de dados de conhecimento {#knowledge-database}
 
-<span class="ci-ui">Onde são armazenados os documentos, fragmentos, factos e vetores deste projeto.</span> Apresentada a todos os que podem gerir o projeto.
+<span class="ci-ui" data-key="KnowledgeDatabaseHint">Onde são armazenados os documentos, fragmentos, factos e vetores deste projeto.</span> Apresentada a todos os que podem gerir o projeto.
 
 <Screenshot
   name="projects/database"
@@ -510,35 +510,35 @@ navegador.
   ]}
 />
 
-1. <span class="ci-ui">Verificar ligação</span>: abre e lê a base de dados de imediato.
-2. <span class="ci-ui">Mudar base de dados</span> (administradores): ver abaixo.
-3. <span class="ci-ui">Fornecedor de base de dados</span>.
-4. <span class="ci-ui">Estado da base de dados</span>: <span class="ci-ui">Não verificado</span>, <span class="ci-ui">Em bom estado</span> (a dica indica, por
-   exemplo, <span class="ci-ui">Ligada; o esquema de conhecimento foi lido em … ms.</span>) ou <span class="ci-ui">Indisponível</span> com o
-   motivo: <span class="ci-msg">A base de dados não respondeu dentro de 30 segundos.</span> ou <span class="ci-msg">Não foi possível abrir
+1. <span class="ci-ui" data-key="CheckConnection">Verificar ligação</span>: abre e lê a base de dados de imediato.
+2. <span class="ci-ui" data-key="ChangeDatabase">Mudar base de dados</span> (administradores): ver abaixo.
+3. <span class="ci-ui" data-key="DatabaseProvider">Fornecedor de base de dados</span>.
+4. <span class="ci-ui" data-key="DatabaseHealth">Estado da base de dados</span>: <span class="ci-ui" data-key="NotChecked">Não verificado</span>, <span class="ci-ui" data-key="DatabaseHealthy">Em bom estado</span> (a dica indica, por
+   exemplo, <span class="ci-ui">Ligada; o esquema de conhecimento foi lido em … ms.</span>) ou <span class="ci-ui" data-key="DatabaseUnhealthy">Indisponível</span> com o
+   motivo: <span class="ci-msg" data-key="Svc_StorageHealthTimeout">A base de dados não respondeu dentro de 30 segundos.</span> ou <span class="ci-msg" data-key="Svc_StorageHealthError">Não foi possível abrir
    ou ler a base de dados; consulte o registo do servidor.</span>
-5. <span class="ci-ui">Tamanho da base de dados</span> (<span class="ci-ui">· toda a base de dados partilhada</span> para uma base de dados partilhada).
-6. <span class="ci-ui">Última verificação da ligação</span> (<span class="ci-ui">Nunca</span> antes da primeira).
-7. <span class="ci-ui">Estado da indexação</span>.
-8. <span class="ci-ui">Estado da migração</span>: <span class="ci-ui">Ainda não há mudanças de base de dados</span> ou a última mudança: <span
-   class="ci-ui">Em fila</span>, <span class="ci-ui">Em execução</span> e <span class="ci-ui">A validar</span> com uma barra de progresso, <span
-   class="ci-ui">Concluída</span>, <span class="ci-ui">Revertida</span>, <span class="ci-ui">Cancelada</span> ou <span
-   class="ci-ui">Falhou</span>, com a respetiva mensagem.
-9. <span class="ci-ui">Ficheiro ou nome da base de dados</span> (administradores).
+5. <span class="ci-ui" data-key="DatabaseSizeLabel">Tamanho da base de dados</span> (<span class="ci-ui">· toda a base de dados partilhada</span> para uma base de dados partilhada).
+6. <span class="ci-ui" data-key="LastConnectionCheck">Última verificação da ligação</span> (<span class="ci-ui" data-key="AiEventKeepNever">Nunca</span> antes da primeira).
+7. <span class="ci-ui" data-key="IndexingStatus">Estado da indexação</span>.
+8. <span class="ci-ui" data-key="MigrationStatus">Estado da migração</span>: <span class="ci-ui" data-key="NoMigrations">Ainda não há mudanças de base de dados</span> ou a última mudança: <span
+   class="ci-ui" data-key="JobQueued">Em fila</span>, <span class="ci-ui" data-key="JobRunning">Em execução</span> e <span class="ci-ui" data-key="JobValidating">A validar</span> com uma barra de progresso, <span
+   class="ci-ui" data-key="CloudDownloadStatus_completed">Concluída</span>, <span class="ci-ui" data-key="JobRolledBack">Revertida</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span> ou <span
+   class="ci-ui" data-key="AccelerationState_failed">Falhou</span>, com a respetiva mensagem.
+9. <span class="ci-ui" data-key="DatabaseLocation">Ficheiro ou nome da base de dados</span> (administradores).
 
 São apresentadas outras notas quando se aplicam:
 
 | Nota | Significado |
 |---|---|
-| <span class="ci-ui">Projeto grande em SQLite</span> | <span class="ci-ui">Este projeto tem … fragmentos numa base de dados SQLite de …. Para projetos desta dimensão recomenda-se PostgreSQL com pgvector: os vetores ficam na base de dados com um índice HNSW em vez de serem carregados na memória para a pesquisa semântica.</span> Com <span class="ci-ui">Mudar base de dados</span>. |
-| <span class="ci-ui">O SQLite foi escolhido porque o PostgreSQL não estava disponível</span> | O motivo registado para a utilização da alternativa no assistente. |
-| Base de dados partilhada | <span class="ci-ui">Este projeto ainda utiliza a base de dados partilhada da instalação. Mova-o para a sua própria base de dados com Mudar base de dados.</span> |
-| Cópia partilhada | <span class="ci-ui">… documentos deste projeto ainda estão na base de dados partilhada (mantidos após a mudança).</span> <span class="ci-ui">Remover cópia partilhada</span> elimina-os depois de escrever o nome do projeto. |
-| <span class="ci-ui">Bases de dados anteriores deste projeto</span> | Bases de dados que o projeto utilizou anteriormente, <span class="ci-ui">Retirada</span> ou <span class="ci-ui">Com falha</span>: <span class="ci-ui">Reativar</span> (<span class="ci-ui">O projeto volta a utilizar esta base de dados. As alterações indexadas desde que foi retirada são reconstruídas por uma execução de indexação.</span>) ou <span class="ci-ui">Remover base de dados</span> (<span class="ci-ui">A base de dados é eliminada permanentemente (ficheiro SQLite ou base de dados PostgreSQL). Esta ação não pode ser anulada.</span>). Ambas pedem o nome do projeto. |
+| <span class="ci-ui" data-key="LargeSqliteHintTitle">Projeto grande em SQLite</span> | <span class="ci-ui">Este projeto tem … fragmentos numa base de dados SQLite de …. Para projetos desta dimensão recomenda-se PostgreSQL com pgvector: os vetores ficam na base de dados com um índice HNSW em vez de serem carregados na memória para a pesquisa semântica.</span> Com <span class="ci-ui" data-key="ChangeDatabase">Mudar base de dados</span>. |
+| <span class="ci-ui" data-key="SqliteFallbackRecorded">O SQLite foi escolhido porque o PostgreSQL não estava disponível</span> | O motivo registado para a utilização da alternativa no assistente. |
+| Base de dados partilhada | <span class="ci-ui" data-key="SharedStorageHint">Este projeto ainda utiliza a base de dados partilhada da instalação. Mova-o para a sua própria base de dados com Mudar base de dados.</span> |
+| Cópia partilhada | <span class="ci-ui">… documentos deste projeto ainda estão na base de dados partilhada (mantidos após a mudança).</span> <span class="ci-ui" data-key="RemoveSharedCopy">Remover cópia partilhada</span> elimina-os depois de escrever o nome do projeto. |
+| <span class="ci-ui" data-key="OtherDatabasesOfProject">Bases de dados anteriores deste projeto</span> | Bases de dados que o projeto utilizou anteriormente, <span class="ci-ui" data-key="DatabaseRetired">Retirada</span> ou <span class="ci-ui" data-key="CloudDownloadStatus_failed">Com falha</span>: <span class="ci-ui" data-key="ReactivateDatabase">Reativar</span> (<span class="ci-ui" data-key="ReactivateDatabaseHint">O projeto volta a utilizar esta base de dados. As alterações indexadas desde que foi retirada são reconstruídas por uma execução de indexação.</span>) ou <span class="ci-ui" data-key="RemoveDatabase">Remover base de dados</span> (<span class="ci-ui" data-key="RemoveDatabaseHint">A base de dados é eliminada permanentemente (ficheiro SQLite ou base de dados PostgreSQL). Esta ação não pode ser anulada.</span>). Ambas pedem o nome do projeto. |
 
 #### Mudar base de dados {#change-database}
 
-<span class="ci-ui">Move o conhecimento do projeto para uma nova base de dados. A base de dados atual continua em utilização até a nova ser validada
+<span class="ci-ui" data-key="ChangeDatabaseHint">Move o conhecimento do projeto para uma nova base de dados. A base de dados atual continua em utilização até a nova ser validada
 e é mantida depois disso.</span>
 
 <Screenshot
@@ -555,40 +555,40 @@ e é mantida depois disso.</span>
   ]}
 />
 
-1. <span class="ci-ui">Nova base de dados</span>: <span class="ci-ui">SQLite</span> (<span class="ci-ui">Um novo ficheiro SQLite gerido.</span>) ou
-   <span class="ci-ui">PostgreSQL</span> (<span class="ci-ui">Uma nova base de dados na ligação PostgreSQL.</span>). O fornecedor diferente
+1. <span class="ci-ui" data-key="TargetDatabase">Nova base de dados</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="TargetSqliteHint">Um novo ficheiro SQLite gerido.</span>) ou
+   <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="TargetPostgreSqlHint">Uma nova base de dados na ligação PostgreSQL.</span>). O fornecedor diferente
    do atual está pré-selecionado.
-2. <span class="ci-ui">Método</span>: <span class="ci-ui">Migrar os dados existentes</span> (<span class="ci-ui">Copia documentos, fragmentos, factos,
-   relações, estado dos analisadores e vetores; os identificadores são mantidos dentro da nova base de dados.</span>) ou <span class="ci-ui">Reindexar a partir das
-   origens</span> (<span class="ci-ui">Reconstrói tudo a partir das pastas de origem. O conhecimento que as origens atuais não conseguem reproduzir não
+2. <span class="ci-ui" data-key="MigrationMethod">Método</span>: <span class="ci-ui" data-key="MethodCopy">Migrar os dados existentes</span> (<span class="ci-ui" data-key="MethodCopyHint">Copia documentos, fragmentos, factos,
+   relações, estado dos analisadores e vetores; os identificadores são mantidos dentro da nova base de dados.</span>) ou <span class="ci-ui" data-key="MethodReindex">Reindexar a partir das
+   origens</span> (<span class="ci-ui" data-key="MethodReindexHint">Reconstrói tudo a partir das pastas de origem. O conhecimento que as origens atuais não conseguem reproduzir não
    é transferido.</span>).
-3. <span class="ci-ui">Verificar destino</span>: verifica o destino e calcula o plano. Alterar o destino ou o método descarta o plano.
-4. O plano: <span class="ci-ui">Base de dados atual</span>, <span class="ci-ui">Documentos</span>, <span class="ci-ui">Fragmentos</span>, <span
-   class="ci-ui">Relações</span>, <span class="ci-ui">Espaço estimado</span> (com <span class="ci-ui">… livres</span>) e <span
-   class="ci-ui">Duração estimada</span>.
-5. Um **impedimento** impede a mudança. Aqui não existe nenhuma ligação PostgreSQL: <span class="ci-msg">Não está configurada nenhuma ligação PostgreSQL
+3. <span class="ci-ui" data-key="CheckTarget">Verificar destino</span>: verifica o destino e calcula o plano. Alterar o destino ou o método descarta o plano.
+4. O plano: <span class="ci-ui" data-key="CurrentDatabase">Base de dados atual</span>, <span class="ci-ui" data-key="Documents">Documentos</span>, <span class="ci-ui" data-key="Chunks">Fragmentos</span>, <span
+   class="ci-ui" data-key="Edges">Relações</span>, <span class="ci-ui" data-key="EstimatedDiskSpace">Espaço estimado</span> (com <span class="ci-ui">… livres</span>) e <span
+   class="ci-ui" data-key="EstimatedChangeDuration">Duração estimada</span>.
+5. Um **impedimento** impede a mudança. Aqui não existe nenhuma ligação PostgreSQL: <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">Não está configurada nenhuma ligação PostgreSQL
    (Administração → Ligações de base de dados).</span>
-6. <span class="ci-ui">Antes de mudar a base de dados</span>: os avisos deste plano e <span class="ci-ui">As pesquisas continuam a utilizar a
+6. <span class="ci-ui" data-key="MigrationWarningTitle">Antes de mudar a base de dados</span>: os avisos deste plano e <span class="ci-ui" data-key="MigrationDowntimeHint">As pesquisas continuam a utilizar a
    base de dados atual durante a mudança; a indexação deste projeto aguarda até à sua conclusão.</span>
-7. <span class="ci-ui">Li o aviso e quero mover este projeto para uma nova base de dados.</span> (apenas sem impedimentos), depois <span
-   class="ci-ui">Continuar</span>.
+7. <span class="ci-ui" data-key="MigrationFirstConfirmation">Li o aviso e quero mover este projeto para uma nova base de dados.</span> (apenas sem impedimentos), depois <span
+   class="ci-ui" data-key="Continue">Continuar</span>.
 
-O segundo passo, <span class="ci-ui">Segunda confirmação</span>, pede que escreva o nome do projeto: <span class="ci-ui">Escreva o nome do projeto
-"…" para iniciar a mudança. Só os administradores o podem fazer; fica registado no registo de auditoria.</span> <span class="ci-ui">Iniciar mudança de base de
-dados</span> confirma <span class="ci-ui">A mudança de base de dados foi iniciada; o progresso é mostrado no projeto.</span>
+O segundo passo, <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">Segunda confirmação</span>, pede que escreva o nome do projeto: <span class="ci-ui">Escreva o nome do projeto
+"…" para iniciar a mudança. Só os administradores o podem fazer; fica registado no registo de auditoria.</span> <span class="ci-ui" data-key="StartDatabaseChange">Iniciar mudança de base de
+dados</span> confirma <span class="ci-ui" data-key="DatabaseChangeStarted">A mudança de base de dados foi iniciada; o progresso é mostrado no projeto.</span>
 
 | Impedimento ou aviso | Significado |
 |---|---|
-| <span class="ci-msg">Não está configurada nenhuma ligação PostgreSQL (Administração → Ligações de base de dados).</span> | Configure [Ligações de base de dados](../administration/database-connections). |
+| <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">Não está configurada nenhuma ligação PostgreSQL (Administração → Ligações de base de dados).</span> | Configure [Ligações de base de dados](../administration/database-connections). |
 | <span class="ci-msg">PostgreSQL: …</span> | Uma verificação da ligação falhou (por exemplo, falta o pgvector: [o pgvector não está disponível](../troubleshooting/pgvector-not-available)). |
-| <span class="ci-msg">Já está em curso outra mudança de base de dados deste projeto.</span> | Aguarde que termine. |
-| <span class="ci-msg">A base de dados atual não pode ser lida, pelo que os respetivos dados não podem ser copiados. Utilize a reindexação em alternativa.</span> | Escolha *Reindexar a partir das origens*. |
+| <span class="ci-msg" data-key="Svc_StorageChangeRunning">Já está em curso outra mudança de base de dados deste projeto.</span> | Aguarde que termine. |
+| <span class="ci-msg" data-key="Svc_StorageCopySourceUnreadable">A base de dados atual não pode ser lida, pelo que os respetivos dados não podem ser copiados. Utilize a reindexação em alternativa.</span> | Escolha *Reindexar a partir das origens*. |
 | <span class="ci-msg">Espaço livre em disco insuficiente para a nova base de dados SQLite (são necessários cerca de … MB, estão livres … MB).</span> | Liberte espaço em disco. |
-| <span class="ci-msg">O projeto não tem pastas de origem ativadas a partir das quais possa ser reconstruído.</span> | A reindexação requer pastas. |
-| <span class="ci-msg">O projeto já utiliza uma base de dados SQLite dedicada; a mudança reconstrói-a num novo ficheiro SQLite.</span> | Apenas um aviso. |
-| <span class="ci-msg">A ligação PostgreSQL não está encriptada com TLS.</span> | Aviso: considere utilizar TLS. |
-| <span class="ci-msg">A cópia mantém documentos, fragmentos, factos, relações, estado dos analisadores e vetores com os respetivos identificadores dentro da nova base de dados. Os ids de conhecimento apresentados em ligações ou marcadores mudam, porque incluem a posição da base de dados.</span> | As ligações antigas para entidades podem deixar de funcionar. |
-| <span class="ci-msg">A base de dados atual é mantida inalterada até a nova ser validada e não é eliminada automaticamente depois disso.</span> | Remova-a mais tarde em *Bases de dados anteriores*. |
+| <span class="ci-msg" data-key="Svc_StorageNoSourceFolders">O projeto não tem pastas de origem ativadas a partir das quais possa ser reconstruído.</span> | A reindexação requer pastas. |
+| <span class="ci-msg" data-key="Svc_StorageAlreadySqlite">O projeto já utiliza uma base de dados SQLite dedicada; a mudança reconstrói-a num novo ficheiro SQLite.</span> | Apenas um aviso. |
+| <span class="ci-msg" data-key="Svc_StorageNotEncrypted">A ligação PostgreSQL não está encriptada com TLS.</span> | Aviso: considere utilizar TLS. |
+| <span class="ci-msg" data-key="Svc_StorageCopyWarning">A cópia mantém documentos, fragmentos, factos, relações, estado dos analisadores e vetores com os respetivos identificadores dentro da nova base de dados. Os ids de conhecimento apresentados em ligações ou marcadores mudam, porque incluem a posição da base de dados.</span> | As ligações antigas para entidades podem deixar de funcionar. |
+| <span class="ci-msg" data-key="Svc_StorageOriginalKept">A base de dados atual é mantida inalterada até a nova ser validada e não é eliminada automaticamente depois disso.</span> | Remova-a mais tarde em *Bases de dados anteriores*. |
 
 ### Estrutura {#structure}
 
@@ -604,23 +604,23 @@ dados</span> confirma <span class="ci-ui">A mudança de base de dados foi inicia
   ]}
 />
 
-<span class="ci-ui">Subprojetos encontrados nos ficheiros de build indexados (soluções, ficheiros de projeto e de pacote) e as suas
+<span class="ci-ui" data-key="ProjectStructureHint">Subprojetos encontrados nos ficheiros de build indexados (soluções, ficheiros de projeto e de pacote) e as suas
 dependências.</span>
 
-1. <span class="ci-ui">Mapa de arquitetura</span>: o [explorador de grafos](./graph-explorer#architecture-map) deste projeto.
+1. <span class="ci-ui" data-key="GxArchitectureTitle">Mapa de arquitetura</span>: o [explorador de grafos](./graph-explorer#architecture-map) deste projeto.
 2. <span class="ci-ui">… subprojetos · … pontos de entrada · … projetos de teste</span>.
-3. Uma <span class="ci-ui">Solução</span> ou um <span class="ci-ui">Workspace</span> com o respetivo manifesto e <span class="ci-ui">… membros</span>.
-4. Um subprojeto: nome, tipo (<span class="ci-ui">Web</span>, <span class="ci-ui">Worker</span>, <span class="ci-ui">Consola</span>, <span
-   class="ci-ui">Desktop</span>, <span class="ci-ui">App</span>, <span class="ci-ui">Anfitrião da aplicação</span>, <span class="ci-ui">Testes</span>, <span
-   class="ci-ui">Biblioteca</span>), frameworks de destino, <span class="ci-ui">… ficheiros</span>, o respetivo caminho e <span class="ci-ui">Depende de</span>.
-5. <span class="ci-ui">Mostrar todos (…)</span> / <span class="ci-ui">Mostrar menos</span> (são apresentados 12 inicialmente).
+3. Uma <span class="ci-ui" data-key="StructureSolution">Solução</span> ou um <span class="ci-ui" data-key="StructureWorkspace">Workspace</span> com o respetivo manifesto e <span class="ci-ui">… membros</span>.
+4. Um subprojeto: nome, tipo (<span class="ci-ui" data-key="ChatModeWeb">Web</span>, <span class="ci-ui" data-key="StructureTypeWorker">Worker</span>, <span class="ci-ui" data-key="StructureTypeConsole">Consola</span>, <span
+   class="ci-ui" data-key="StructureTypeDesktop">Desktop</span>, <span class="ci-ui" data-key="StructureTypeApp">App</span>, <span class="ci-ui" data-key="StructureTypeAppHost">Anfitrião da aplicação</span>, <span class="ci-ui" data-key="StructureTypeTest">Testes</span>, <span
+   class="ci-ui" data-key="StructureTypeLibrary">Biblioteca</span>), frameworks de destino, <span class="ci-ui">… ficheiros</span>, o respetivo caminho e <span class="ci-ui" data-key="LinkDependsOn">Depende de</span>.
+5. <span class="ci-ui">Mostrar todos (…)</span> / <span class="ci-ui" data-key="ShowFewerFinishedRuns">Mostrar menos</span> (são apresentados 12 inicialmente).
 
-Os projetos sem manifestos de compilação apresentam <span class="ci-ui">Nenhum subprojeto encontrado: não há ficheiros de solução, de projeto ou de pacote indexados para este
+Os projetos sem manifestos de compilação apresentam <span class="ci-ui" data-key="ProjectStructureEmpty">Nenhum subprojeto encontrado: não há ficheiros de solução, de projeto ou de pacote indexados para este
 projeto.</span>
 
 ## Estatísticas e qualidade {#statistics-and-quality}
 
-<span class="ci-ui">Estatísticas e qualidade</span> na página do projeto abre `/projects/<id>/statistics`: <span class="ci-ui">Estatísticas de indexação,
+<span class="ci-ui" data-key="ProjectStatistics">Estatísticas e qualidade</span> na página do projeto abre `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Estatísticas de indexação,
 atualidade, estimativa de reindexação, qualidade do conhecimento e utilização deste projeto.</span>
 
 <Screenshot
@@ -636,26 +636,26 @@ atualidade, estimativa de reindexação, qualidade do conhecimento e utilizaçã
   ]}
 />
 
-1. <span class="ci-ui">Voltar ao projeto</span> e <span class="ci-ui">Atualizar</span>.
-2. Os indicadores principais: <span class="ci-ui">Ficheiros indexados</span> (<span class="ci-ui">… encontrados na última análise · … não suportados · … com falha</span>),
-   <span class="ci-ui">Ficheiros de documentação / código</span> (<span class="ci-ui">… outros ficheiros</span>), <span class="ci-ui">Tamanho do conteúdo</span>
-   (<span class="ci-ui">… fragmentos · … secções</span>), <span class="ci-ui">Cobertura de embeddings</span> (<span class="ci-ui">… de … fragmentos
-   com embedding</span>), <span class="ci-ui">Entidades</span> (<span class="ci-ui">… relações · … não resolvidas</span>) e <span
-   class="ci-ui">Atualidade</span> (<span class="ci-ui">última execução: … · … em fila</span>).
-3. Os separadores <span class="ci-ui">Indexação</span>, <span class="ci-ui">Qualidade do conhecimento</span> e <span class="ci-ui">Utilização</span>. O separador faz
+1. <span class="ci-ui" data-key="BackToProject">Voltar ao projeto</span> e <span class="ci-ui" data-key="Refresh">Atualizar</span>.
+2. Os indicadores principais: <span class="ci-ui" data-key="FilesIndexed">Ficheiros indexados</span> (<span class="ci-ui">… encontrados na última análise · … não suportados · … com falha</span>),
+   <span class="ci-ui" data-key="DocsCodeFiles">Ficheiros de documentação / código</span> (<span class="ci-ui">… outros ficheiros</span>), <span class="ci-ui" data-key="ContentSize">Tamanho do conteúdo</span>
+   (<span class="ci-ui">… fragmentos · … secções</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Cobertura de embeddings</span> (<span class="ci-ui">… de … fragmentos
+   com embedding</span>), <span class="ci-ui" data-key="Entities">Entidades</span> (<span class="ci-ui">… relações · … não resolvidas</span>) e <span
+   class="ci-ui" data-key="Freshness">Atualidade</span> (<span class="ci-ui">última execução: … · … em fila</span>).
+3. Os separadores <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexação</span>, <span class="ci-ui" data-key="KnowledgeQuality">Qualidade do conhecimento</span> e <span class="ci-ui" data-key="NtfGroup_usage">Utilização</span>. O separador faz
    parte do endereço (`?tab=quality`), pelo que uma ligação abre o mesmo separador.
-4. <span class="ci-ui">Durações e débito</span>: <span class="ci-ui">Última execução</span>, <span class="ci-ui">Última reconstrução completa</span>, <span
-   class="ci-ui">Reconstrução completa média</span>, <span class="ci-ui">Execução incremental média</span>, <span class="ci-ui">Espera média em fila</span>
-   e <span class="ci-ui">Débito</span> (<span class="ci-ui">… ficheiros/s · … MB/s lidos · … embeddings/s</span>).
-5. <span class="ci-ui">Estimativa de reindexação</span>: <span class="ci-ui">Reconstrução completa estimada</span> (ou <span class="ci-ui">Ainda não há dados
-   suficientes</span>), a respetiva <span class="ci-ui">Base</span>, documentos, fragmentos e o modo de indexação efetivo.
-6. <span class="ci-ui">Modelo de embedding</span>: perfil (<span class="ci-ui">Predefinição</span> quando segue a predefinição), fornecedor, modelo,
-   dimensões, estado e <span class="ci-ui">Embeddings pendentes</span>.
+4. <span class="ci-ui" data-key="DurationsThroughput">Durações e débito</span>: <span class="ci-ui" data-key="LastRun">Última execução</span>, <span class="ci-ui" data-key="LastFullRebuild">Última reconstrução completa</span>, <span
+   class="ci-ui" data-key="AverageFullRebuild">Reconstrução completa média</span>, <span class="ci-ui" data-key="AverageIncremental">Execução incremental média</span>, <span class="ci-ui" data-key="AverageQueueWait">Espera média em fila</span>
+   e <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Débito</span> (<span class="ci-ui">… ficheiros/s · … MB/s lidos · … embeddings/s</span>).
+5. <span class="ci-ui" data-key="ReindexEstimate">Estimativa de reindexação</span>: <span class="ci-ui" data-key="EstimatedDuration">Reconstrução completa estimada</span> (ou <span class="ci-ui" data-key="NotEnoughData">Ainda não há dados
+   suficientes</span>), a respetiva <span class="ci-ui" data-key="Basis">Base</span>, documentos, fragmentos e o modo de indexação efetivo.
+6. <span class="ci-ui" data-key="EmbeddingModel">Modelo de embedding</span>: perfil (<span class="ci-ui" data-key="ChatOptionDefault">Predefinição</span> quando segue a predefinição), fornecedor, modelo,
+   dimensões, estado e <span class="ci-ui" data-key="PendingEmbeddings">Embeddings pendentes</span>.
 
-Mais abaixo no separador Indexação: <span class="ci-ui">Conteúdo por tipo</span> (<span class="ci-ui">Documentos por tipo</span>, <span
-class="ci-ui">Entidades por tipo</span>), <span class="ci-ui">Durações das execuções</span> (<span class="ci-ui">Duração das últimas … execuções; espera em fila
-empilhada por cima, reconstruções completas destacadas.</span>) e <span class="ci-ui">Execuções recentes</span> com uma ligação <span class="ci-ui">Registo</span> por
-execução. Quando o índice está desatualizado, um aviso indica <span class="ci-ui">O índice está desatualizado</span> — <span class="ci-ui">A última execução de indexação
+Mais abaixo no separador Indexação: <span class="ci-ui" data-key="ContentByKind">Conteúdo por tipo</span> (<span class="ci-ui" data-key="DocumentsByKind">Documentos por tipo</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Entidades por tipo</span>), <span class="ci-ui" data-key="RunHistoryChart">Durações das execuções</span> (<span class="ci-ui">Duração das últimas … execuções; espera em fila
+empilhada por cima, reconstruções completas destacadas.</span>) e <span class="ci-ui" data-key="RecentRuns">Execuções recentes</span> com uma ligação <span class="ci-ui" data-key="RunLog">Registo</span> por
+execução. Quando o índice está desatualizado, um aviso indica <span class="ci-ui" data-key="IndexStaleTitle">O índice está desatualizado</span> — <span class="ci-ui">A última execução de indexação
 bem-sucedida foi ….</span>
 
 ### Qualidade do conhecimento {#knowledge-quality}
@@ -669,17 +669,17 @@ bem-sucedida foi ….</span>
   ]}
 />
 
-1. <span class="ci-ui">Pontuação de qualidade</span>: <span class="ci-ui">0–100: relações resolvidas, entidades documentadas, hierarquia sem problemas
+1. <span class="ci-ui" data-key="QualityScore">Pontuação de qualidade</span>: <span class="ci-ui" data-key="QualityScoreHint">0–100: relações resolvidas, entidades documentadas, hierarquia sem problemas
    (indicador aproximado).</span> Verde a partir de 80, âmbar a partir de 50.
-2. <span class="ci-ui">Relações não resolvidas</span> (<span class="ci-ui">… ambíguas · … relações no total</span>), <span
-   class="ci-ui">Referências de documentos danificadas</span>, <span class="ci-ui">Problemas de hierarquia</span> (<span class="ci-ui">… elementos superiores em falta · …
-   elementos superiores ambíguos · … números duplicados</span>), <span class="ci-ui">Nomes de entidade duplicados</span> e <span class="ci-ui">Entidades não
+2. <span class="ci-ui" data-key="UnresolvedRelations">Relações não resolvidas</span> (<span class="ci-ui">… ambíguas · … relações no total</span>), <span
+   class="ci-ui" data-key="BrokenReferences">Referências de documentos danificadas</span>, <span class="ci-ui" data-key="HierarchyIssues">Problemas de hierarquia</span> (<span class="ci-ui">… elementos superiores em falta · …
+   elementos superiores ambíguos · … números duplicados</span>), <span class="ci-ui" data-key="DuplicateEntityNames">Nomes de entidade duplicados</span> e <span class="ci-ui" data-key="UndocumentedEntities">Entidades não
    documentadas</span> (<span class="ci-ui">de … entidades</span>).
 
-<span class="ci-ui">Não documentada significa: nenhuma relação de documentação (descreve, menciona, liga a, referencia) é resolvida para a entidade. Todas
-as entidades têm, por construção, uma citação da origem.</span> Abaixo dos indicadores: <span class="ci-ui">Alvos não resolvidos mais frequentes</span>,
-referências danificadas, <span class="ci-ui">Não documentadas por tipo</span> com exemplos (ligações para as entidades) e <span class="ci-ui">Problemas de hierarquia
-e duplicados</span> (ou <span class="ci-ui">Não foram encontrados problemas.</span>).
+<span class="ci-ui" data-key="QualityNote">Não documentada significa: nenhuma relação de documentação (descreve, menciona, liga a, referencia) é resolvida para a entidade. Todas
+as entidades têm, por construção, uma citação da origem.</span> Abaixo dos indicadores: <span class="ci-ui" data-key="TopUnresolvedTargets">Alvos não resolvidos mais frequentes</span>,
+referências danificadas, <span class="ci-ui" data-key="UndocumentedByKind">Não documentadas por tipo</span> com exemplos (ligações para as entidades) e <span class="ci-ui" data-key="HierarchyAndDuplicates">Problemas de hierarquia
+e duplicados</span> (ou <span class="ci-ui" data-key="NoIssues">Não foram encontrados problemas.</span>).
 
 ### Utilização e intervalo de tempo {#usage}
 
@@ -693,16 +693,16 @@ e duplicados</span> (ou <span class="ci-ui">Não foram encontrados problemas.</s
   ]}
 />
 
-<span class="ci-ui">Utilização da API e do MCP</span> — <span class="ci-ui">Pedidos e chamadas de ferramentas para este projeto (apenas operações e códigos de
+<span class="ci-ui" data-key="ProjectUsage">Utilização da API e do MCP</span> — <span class="ci-ui" data-key="ProjectUsageHint">Pedidos e chamadas de ferramentas para este projeto (apenas operações e códigos de
 estado).</span> Não são apresentados nomes de utilizador nem chaves.
 
 1. O [intervalo de tempo](#the-time-range-picker).
-2. Os totais: <span class="ci-ui">Pedidos</span> (<span class="ci-ui">… por segundo</span>), <span class="ci-ui">Falhas</span>, <span
-   class="ci-ui">Latência P50 / P95</span>, <span class="ci-ui">Tamanho médio das respostas</span> e outros.
-3. <span class="ci-ui">Códigos de estado</span>.
+2. Os totais: <span class="ci-ui" data-key="BudgetCategoryRequests">Pedidos</span> (<span class="ci-ui">… por segundo</span>), <span class="ci-ui" data-key="Failures">Falhas</span>, <span
+   class="ci-ui" data-key="LatencyP50P95">Latência P50 / P95</span>, <span class="ci-ui" data-key="PayloadSizes">Tamanho médio das respostas</span> e outros.
+3. <span class="ci-ui" data-key="StatusDistribution">Códigos de estado</span>.
 
 Mais abaixo, as mesmas vistas da página [Análise da API](./api-analytics): pedidos e erros ao longo do tempo, a evolução da latência e as
-operações mais lentas e mais frequentes, agrupadas por <span class="ci-ui">Operação</span>. Sem pedidos: <span class="ci-ui">Sem pedidos neste
+operações mais lentas e mais frequentes, agrupadas por <span class="ci-ui" data-key="Operation">Operação</span>. Sem pedidos: <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste
 período.</span>
 
 #### O seletor de intervalo de tempo {#the-time-range-picker}
@@ -721,23 +721,23 @@ O mesmo seletor é utilizado em todas as páginas de monitorização.
   ]}
 />
 
-1. As predefinições <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span> (a predefinição), <span class="ci-ui">7 dias</span>, <span
-   class="ci-ui">30 dias</span>, <span class="ci-ui">90 dias</span> e <span class="ci-ui">1 ano</span>, e <span class="ci-ui">Personalizado</span>
-   (<span class="ci-ui">Escolher um início e um fim (data e hora)</span>). Uma predefinição mais longa do que o período de retenção dos dados fica desativada: <span
+1. As predefinições <span class="ci-ui" data-key="Range1h">1 h</span>, <span class="ci-ui" data-key="Range24h">24 h</span> (a predefinição), <span class="ci-ui" data-key="Range7d">7 dias</span>, <span
+   class="ci-ui" data-key="Range30d">30 dias</span>, <span class="ci-ui" data-key="Range90d">90 dias</span> e <span class="ci-ui" data-key="AiEventKeep1Year">1 ano</span>, e <span class="ci-ui" data-key="ChatOptionCustom">Personalizado</span>
+   (<span class="ci-ui" data-key="RangeCustomDescription">Escolher um início e um fim (data e hora)</span>). Uma predefinição mais longa do que o período de retenção dos dados fica desativada: <span
    class="ci-ui">Mais longo do que a retenção de … dias</span>.
-2. <span class="ci-ui">De</span> e 3. <span class="ci-ui">Até</span>: data e hora. Ao abrir Personalizado, o intervalo inicial corresponde ao da
+2. <span class="ci-ui" data-key="AiRtFrom">De</span> e 3. <span class="ci-ui" data-key="AiRtTo">Até</span>: data e hora. Ao abrir Personalizado, o intervalo inicial corresponde ao da
    predefinição atual.
-4. <span class="ci-ui">Aplicar</span> ou <span class="ci-ui">Cancelar</span>. Um intervalo personalizado aplicado é apresentado como um botão com as respetivas datas (um clique
+4. <span class="ci-ui" data-key="RangeApply">Aplicar</span> ou <span class="ci-ui" data-key="Cancel">Cancelar</span>. Um intervalo personalizado aplicado é apresentado como um botão com as respetivas datas (um clique
    permite editá-lo).
 5. <span class="ci-ui">Horas em …. Até … dias para trás (retenção destes dados).</span> O fuso horário é o do servidor.
 
 | Mensagem | Causa |
 |---|---|
-| <span class="ci-msg">Introduza uma data e uma hora.</span> | Um campo está vazio ou incompleto. |
-| <span class="ci-msg">O fim tem de ser posterior ao início.</span> | |
+| <span class="ci-msg" data-key="RangeErrorDate">Introduza uma data e uma hora.</span> | Um campo está vazio ou incompleto. |
+| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span> | |
 | <span class="ci-msg">O intervalo pode ter no máximo … dias.</span> | Mais longo do que o período de retenção. |
 | <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | O início é anterior aos dados mais antigos mantidos. |
-| <span class="ci-msg">O início não pode estar no futuro.</span> | Um fim no futuro é ajustado para o momento atual. |
+| <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span> | Um fim no futuro é ajustado para o momento atual. |
 
 O intervalo faz parte do endereço (`&range=7d`, ou `&from=…&to=…`), pelo que recarregar a página ou abrir uma ligação partilhada apresenta a mesma vista. O período de retenção dos dados
 é definido em [Monitorização](../administration/monitoring).

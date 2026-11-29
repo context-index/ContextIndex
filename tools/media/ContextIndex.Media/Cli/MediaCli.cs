@@ -111,6 +111,8 @@ public sealed partial class MediaCli
                                            dry run: what a change affects (default: HEAD vs. the working tree)
               regenerate (--affected [--base rev] | --outdated | --missing | --id a,b | --component C | --force-all)
                          [--lang l,..] [--theme t,..] [--dry-run] --work dir --cache dir [--target dir] [--metadata file]
+                         [--postgres-admin "<connection string>"] (the setup step's PostgreSQL screenshots)
+                         [--compose-only] (compose again from the captures in the work folder)
               find-by-source <file>...     screenshots and videos that depend on a file
               deps <id>                    the full dependencies of one screenshot
               validate [--published]       registry consistency (with --published: against the screenshot branch)
@@ -395,6 +397,9 @@ public sealed partial class MediaCli
                 return 1;
             }
         }
+        // --compose-only: compose every selected variant again from the captures already in the work folder (for example after a run whose
+        // captures were taken but whose generator stopped before composing them); a variant without a capture there fails.
+        if (Has("--compose-only")) variants = variants.Select(v => v with { Action = "recompose" }).ToList();
         var plan = RegenerationPlanner.Plan(registry, variants, config);
         PrintPlan(plan);
         if (plan.Variants.Count == 0)
@@ -411,6 +416,7 @@ public sealed partial class MediaCli
             StagingDirectory = Path.GetFullPath(Value("--staging") ?? Path.Combine(work, "media-staging")),
             TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, "website", "screenshots")),
             MetadataFile = Path.GetFullPath(Value("--metadata") ?? Path.Combine(root, config.Screenshots.SiteMetadata)),
+            PostgresAdmin = Value("--postgres-admin") ?? Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_POSTGRES_ADMIN"),
         };
         var outcomes = regenerator.Run(plan, registry, set);
         foreach (var group in outcomes.GroupBy(o => o.Result))

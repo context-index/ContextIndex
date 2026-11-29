@@ -47,7 +47,7 @@ En Linux se utilizan algunas bibliotecas del sistema:
 | Git | Indexación con reconocimiento de Git: ramas, commits, cambios sin confirmar, referencias de Git y réplicas remotas (opcional, recomendado) | `git` |
 
 Git también es opcional en Windows y macOS. Sin él, las carpetas se leen como carpetas normales: la página muestra
-<span class="ci-ui">Instale Git y haga que esté disponible en el PATH para indexar referencias de Git y mostrar información del repositorio.</span>
+<span class="ci-ui" data-key="GitNotAvailableHint">Instale Git y haga que esté disponible en el PATH para indexar referencias de Git y mostrar información del repositorio.</span>
 
 ## Procesador {#processor}
 
@@ -56,7 +56,7 @@ ARM64 tiene su propia compilación).
 
 Cómo se utiliza el procesador:
 
-- **La indexación** utiliza como máximo una parte de los subprocesos del procesador, de forma predeterminada el **50 %** (ajuste <span class="ci-ui">Límite de CPU para la
+- **La indexación** utiliza como máximo una parte de los subprocesos del procesador, de forma predeterminada el **50 %** (ajuste <span class="ci-ui" data-key="IndexingMaxCpuPercent">Límite de CPU para la
   indexación</span> en Administración → Configuración, de 10 a 100 %). La búsqueda, el chat y la interfaz no están limitados, por lo que el equipo sigue
   respondiendo mientras se indexa un repositorio grande.
 - **La generación de embeddings** (el cálculo de los vectores para la búsqueda semántica) está limitada por la capacidad de la CPU y ejecuta un proceso de trabajo por núcleo físico dentro de ese límite.
@@ -102,11 +102,11 @@ Un modelo de lenguaje necesita memoria para su archivo y su caché de contexto, 
 
 - **16 GB de RAM** es un mínimo holgado para los modelos de 4B junto con el propio ContextIndex; Qwen3 8B necesita 16 GB o más.
 - Cada chat adicional que se ejecute en paralelo con un modelo necesita una caché de contexto más (por ejemplo, 0.75 GB para Qwen3 1.7B con 8192 tokens).
-- ContextIndex comprueba la memoria antes de cargar un modelo. De forma predeterminada, los modelos cargados pueden utilizar el **75 %** de la memoria (ajuste <span class="ci-ui">Presupuesto de memoria
+- ContextIndex comprueba la memoria antes de cargar un modelo. De forma predeterminada, los modelos cargados pueden utilizar el **75 %** de la memoria (ajuste <span class="ci-ui" data-key="AiRtBudget">Presupuesto de memoria
   para modelos</span>, de 20 a 95 %), y se cargan como máximo 2 modelos al mismo tiempo. En un contenedor se tiene en cuenta el límite de memoria del contenedor,
   no la memoria del host.
-- El catálogo de modelos marca cada modelo con <span class="ci-ui">Adecuado para este equipo</span>, <span class="ci-ui">Memoria justa</span>
-  (más del 75 % de la memoria disponible) o <span class="ci-ui">Demasiado grande para este equipo</span>.
+- El catálogo de modelos marca cada modelo con <span class="ci-ui" data-key="AiFits">Adecuado para este equipo</span>, <span class="ci-ui" data-key="AiTight">Memoria justa</span>
+  (más del 75 % de la memoria disponible) o <span class="ci-ui" data-key="AiTooLarge">Demasiado grande para este equipo</span>.
 
 ## GPU (opcional) {#gpu-optional}
 

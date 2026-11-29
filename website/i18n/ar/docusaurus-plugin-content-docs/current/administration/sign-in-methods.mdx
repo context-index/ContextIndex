@@ -7,13 +7,13 @@ import Screenshot from '@site/src/components/Screenshot';
 
 تحدّد صفحة **طرق تسجيل الدخول** كيف تسجّل الحسابات المحلية الدخول إلى جانب كلمة المرور: التحقق بخطوتين باستخدام تطبيق المصادقة أو مفتاح مرور أو رمز عبر البريد الإلكتروني أو SMS، وتسجيل الدخول بلا كلمة مرور باستخدام مفتاح مرور أو رابط عبر البريد الإلكتروني. افتح الصفحة من الشريط الجانبي ضمن
 **الإدارة ← طرق تسجيل الدخول** (العنوان `/admin/sign-in`). لا يراها إلا المسؤولون، وتعرض النص
-<span class="ci-ui">التحقق بخطوتين ومفاتيح المرور وروابط تسجيل الدخول للحسابات المحلية.</span>
+<span class="ci-ui" data-key="SignInPolicySubtitle">التحقق بخطوتين ومفاتيح المرور وروابط تسجيل الدخول للحسابات المحلية.</span>
 
 للتعرّف على ما يراه المستخدمون وما يفعلونه (الخطوة الثانية وإضافة الطرق في ملفاتهم الشخصية): [تسجيل الدخول وأمان الحساب](../user-guide/signing-in).
 
 :::info[الحسابات المحلية فقط]
 
-<span class="ci-ui">ينطبق على الحسابات المحلية فقط. تسجّل حسابات موفّر الهوية الدخول لديه، ولا تتأثر مفاتيح API ورموز OAuth الخاصة بعملاء MCP.</span> أما حسابات تسجيل الدخول الموحّد، فاضبط المصادقة متعددة العوامل لها لدى موفّر الهوية.
+<span class="ci-ui" data-key="SignInPolicyScope">ينطبق على الحسابات المحلية فقط. تسجّل حسابات موفّر الهوية الدخول لديه، ولا تتأثر مفاتيح API ورموز OAuth الخاصة بعملاء MCP.</span> أما حسابات تسجيل الدخول الموحّد، فاضبط المصادقة متعددة العوامل لها لدى موفّر الهوية.
 
 :::
 
@@ -28,59 +28,59 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">حفظ</span> و<span class="ci-ui">تجاهل التغييرات</span>. وتسري التغييرات عند الحفظ: <span class="ci-ui">حُفظت سياسة تسجيل الدخول.</span>
-2. <span class="ci-ui">من يحتاج إلى عامل ثانٍ</span> والأجهزة المتذكَّرة ([أدناه](#who-needs-a-second-factor)).
-3. <span class="ci-ui">الطرق المسموح بها</span> ([أدناه](#allowed-methods)).
-4. <span class="ci-ui">موفّر SMS</span> ([أدناه](#sms-provider)).
+1. <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> و<span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span>. وتسري التغييرات عند الحفظ: <span class="ci-ui" data-key="SignInPolicySaved">حُفظت سياسة تسجيل الدخول.</span>
+2. <span class="ci-ui" data-key="SignInPolicyRequirement">من يحتاج إلى عامل ثانٍ</span> والأجهزة المتذكَّرة ([أدناه](#who-needs-a-second-factor)).
+3. <span class="ci-ui" data-key="SignInPolicyMethods">الطرق المسموح بها</span> ([أدناه](#allowed-methods)).
+4. <span class="ci-ui" data-key="SmsProviderTitle">موفّر SMS</span> ([أدناه](#sms-provider)).
 
 ## الطرق {#the-methods}
 
 | الطريقة | النوع | افتراضي | المتطلبات |
 |---|---|---|---|
-| <span class="ci-ui">تطبيق المصادقة</span> (TOTP) | عامل ثانٍ | مسموح به | لا شيء، ويعمل دون اتصال |
-| <span class="ci-ui">مفتاح مرور</span> (WebAuthn / FIDO2) | تسجيل الدخول بلا كلمة مرور، أو عامل ثانٍ | مسموح به | HTTPS مع اسم مضيف، أو `http://localhost` ([أدناه](#passkeys-behind-a-reverse-proxy)) |
-| <span class="ci-ui">رمز عبر البريد الإلكتروني</span> | عامل ثانٍ | مسموح به | بريد إلكتروني يعمل: مضبوط ومختبَر بنجاح ضمن [الإشعارات](./notifications#e-mail-smtp) |
-| <span class="ci-ui">روابط تسجيل الدخول عبر البريد الإلكتروني</span> | تسجيل الدخول بلا كلمة مرور (تحلّ محل كلمة المرور، لا محل العامل الثاني) | **متوقف** | بريد إلكتروني يعمل وعنوان عام للخادم |
-| <span class="ci-ui">رمز عبر SMS</span> | عامل ثانٍ | **متوقف** | [موفّر SMS](#sms-provider) نجحت آخر رسالة SMS تجريبية أُرسلت من خلاله |
+| <span class="ci-ui" data-key="SignInKindAuthenticator">تطبيق المصادقة</span> (TOTP) | عامل ثانٍ | مسموح به | لا شيء، ويعمل دون اتصال |
+| <span class="ci-ui" data-key="SignInKindPasskey">مفتاح مرور</span> (WebAuthn / FIDO2) | تسجيل الدخول بلا كلمة مرور، أو عامل ثانٍ | مسموح به | HTTPS مع اسم مضيف، أو `http://localhost` ([أدناه](#passkeys-behind-a-reverse-proxy)) |
+| <span class="ci-ui" data-key="SignInKindEmail">رمز عبر البريد الإلكتروني</span> | عامل ثانٍ | مسموح به | بريد إلكتروني يعمل: مضبوط ومختبَر بنجاح ضمن [الإشعارات](./notifications#e-mail-smtp) |
+| <span class="ci-ui" data-key="SignInPolicyLinks">روابط تسجيل الدخول عبر البريد الإلكتروني</span> | تسجيل الدخول بلا كلمة مرور (تحلّ محل كلمة المرور، لا محل العامل الثاني) | **متوقف** | بريد إلكتروني يعمل وعنوان عام للخادم |
+| <span class="ci-ui" data-key="SignInKindSms">رمز عبر SMS</span> | عامل ثانٍ | **متوقف** | [موفّر SMS](#sms-provider) نجحت آخر رسالة SMS تجريبية أُرسلت من خلاله |
 
 تُقبل **رموز الاسترداد** دائمًا بدلًا من العامل الثاني ولا يمكن تعطيلها ([استرداد كلمة المرور](./password-recovery)).
 
 ## من يحتاج إلى عامل ثانٍ {#who-needs-a-second-factor}
 
-<span class="ci-ui">تضبط الحسابات التي ينقصها العامل الثاني المطلوب عاملًا ثانيًا عند تسجيل دخولها التالي.</span>
+<span class="ci-ui" data-key="SignInPolicyRequirementHint">تضبط الحسابات التي ينقصها العامل الثاني المطلوب عاملًا ثانيًا عند تسجيل دخولها التالي.</span>
 
 | الخيار | المعنى |
 |---|---|
-| <span class="ci-ui">اختياري</span> (افتراضي) | <span class="ci-ui">يقرر المستخدمون بأنفسهم. ويُطلب دائمًا أي عامل ثانٍ يضبطونه.</span> |
-| <span class="ci-ui">المسؤولون</span> | <span class="ci-ui">يجب على المسؤولين استخدام عامل ثانٍ غير SMS.</span> |
-| <span class="ci-ui">الجميع</span> | <span class="ci-ui">يجب على كل حساب محلي استخدام عامل ثانٍ.</span> |
+| <span class="ci-ui" data-key="PluginPermissionOptional">اختياري</span> (افتراضي) | <span class="ci-ui" data-key="SignInRequirementOptionalHint">يقرر المستخدمون بأنفسهم. ويُطلب دائمًا أي عامل ثانٍ يضبطونه.</span> |
+| <span class="ci-ui" data-key="SignInRequirementAdministrators">المسؤولون</span> | <span class="ci-ui" data-key="SignInRequirementAdministratorsHint">يجب على المسؤولين استخدام عامل ثانٍ غير SMS.</span> |
+| <span class="ci-ui" data-key="SignInRequirementEveryone">الجميع</span> | <span class="ci-ui" data-key="SignInRequirementEveryoneHint">يجب على كل حساب محلي استخدام عامل ثانٍ.</span> |
 
-يُوجَّه الحساب الذي ينقصه العامل المطلوب إلى <span class="ci-ui">إعداد التحقق بخطوتين</span> عند تسجيل دخوله التالي. وإلى أن يُعدّ العامل، تقتصر جلسة ذلك المتصفح على صفحة الإعداد وتسجيل الخروج، وتُرجع HTTP API وMCP والصفحات التفاعلية الرمز `403` لهذه الجلسة. ويظهر أسفل الخيارات: <span class="ci-ui">الحسابات المحلية التي لديها عامل ثانٍ: … من ….</span>
+يُوجَّه الحساب الذي ينقصه العامل المطلوب إلى <span class="ci-ui" data-key="TwoFactorSetupTitle">إعداد التحقق بخطوتين</span> عند تسجيل دخوله التالي. وإلى أن يُعدّ العامل، تقتصر جلسة ذلك المتصفح على صفحة الإعداد وتسجيل الخروج، وتُرجع HTTP API وMCP والصفحات التفاعلية الرمز `403` لهذه الجلسة. ويظهر أسفل الخيارات: <span class="ci-ui">الحسابات المحلية التي لديها عامل ثانٍ: … من ….</span>
 
 **لماذا لا تُحتسب SMS أبدًا للمسؤولين.** SMS أضعف العوامل، إذ يمكن الاستيلاء على الأرقام (تبديل شريحة SIM) واعتراض الرسائل. لذلك يحتاج المسؤول دائمًا إلى تطبيق المصادقة أو مفتاح مرور أو رموز عبر البريد الإلكتروني، فلا يستطيع إضافة SMS بوصفها العامل الوحيد، ولا إزالة آخر عامل غير SMS
-(<span class="ci-msg">يحتاج المسؤولون إلى عامل ثانٍ آخر إلى جانب SMS (تطبيق مصادقة أو مفتاح مرور أو رمز عبر البريد الإلكتروني).</span>).
+(<span class="ci-msg" data-key="Svc_SignInAdminSmsNotAlone">يحتاج المسؤولون إلى عامل ثانٍ آخر إلى جانب SMS (تطبيق مصادقة أو مفتاح مرور أو رمز عبر البريد الإلكتروني).</span>).
 
-<span class="ci-ui">تذكّر الأجهزة (بالأيام)</span>: <span class="ci-ui">القيمة 0 تعطّل «تذكّر هذا الجهاز»، والحد الأقصى 90 يومًا.</span> والقيمة الافتراضية
+<span class="ci-ui" data-key="SignInPolicyRememberDays">تذكّر الأجهزة (بالأيام)</span>: <span class="ci-ui" data-key="SignInPolicyRememberDaysHint">القيمة 0 تعطّل «تذكّر هذا الجهاز»، والحد الأقصى 90 يومًا.</span> والقيمة الافتراضية
 0. وعند تعيين قيمة، تعرض الخطوة الثانية <span class="ci-ui">تذكّر هذا الجهاز لمدة … أيام</span>، فيتجاوز المتصفح الخطوة الثانية طوال تلك المدة. ويُتجاهَل الجهاز المتذكَّر مجددًا عند خفض القيمة أو تعطيلها، أو بعد أي إعادة تعيين لكلمة المرور، أو بعد إعادة تعيين المسؤول لطرق المستخدم، أو عندما يلغي المستخدم تذكّر أجهزته أو يزيل عاملًا ثانيًا.
 
 ## الطرق المسموح بها {#allowed-methods}
 
-<span class="ci-ui">الطرق التي يمكن للمستخدمين إعدادها واستخدامها. تُقبل رموز الاسترداد دائمًا بدلًا من العامل الثاني.</span>
+<span class="ci-ui" data-key="SignInPolicyMethodsHint">الطرق التي يمكن للمستخدمين إعدادها واستخدامها. تُقبل رموز الاسترداد دائمًا بدلًا من العامل الثاني.</span>
 
 | مفتاح التبديل | التلميح |
 |---|---|
-| <span class="ci-ui">تطبيق المصادقة</span> | <span class="ci-ui">رموز من تطبيق على الهاتف (TOTP). يعمل دون اتصال.</span> |
-| <span class="ci-ui">مفتاح مرور</span> | <span class="ci-ui">تسجيل دخول مقاوم للتصيّد باستخدام قفل شاشة الجهاز أو مفتاح أمان. يتطلب HTTPS أو localhost.</span> |
-| <span class="ci-ui">رمز عبر البريد الإلكتروني</span> | <span class="ci-ui">رموز من 6 أرقام عبر البريد الإلكتروني، صالحة لمدة 10 دقائق.</span> إذا لم يكن البريد الإلكتروني يعمل: <span class="ci-ui">يتطلب بريدًا إلكترونيًا يعمل (مضبوطًا ومختبَرًا في الإشعارات).</span> مع رابط إلى <span class="ci-ui">إعدادات البريد الإلكتروني</span>. |
-| <span class="ci-ui">رمز عبر SMS</span> | <span class="ci-ui">أضعف العوامل (تبديل شريحة SIM، والاعتراض). لا يكون أبدًا العامل الثاني الوحيد للمسؤولين.</span> |
-| <span class="ci-ui">روابط تسجيل الدخول عبر البريد الإلكتروني</span> | <span class="ci-ui">تسجيل دخول بلا كلمة مرور برابط يُستخدم مرة واحدة (15 دقيقة) ولا يعمل إلا في المتصفح الذي طلبه.</span> إذا لم يكن البريد الإلكتروني يعمل أو لم يتوفر عنوان عام: <span class="ci-ui">يتطلب بريدًا إلكترونيًا يعمل وعنوانًا عامًا لهذا الخادم.</span> |
+| <span class="ci-ui" data-key="SignInKindAuthenticator">تطبيق المصادقة</span> | <span class="ci-ui" data-key="SignInPolicyAuthenticatorHint">رموز من تطبيق على الهاتف (TOTP). يعمل دون اتصال.</span> |
+| <span class="ci-ui" data-key="SignInKindPasskey">مفتاح مرور</span> | <span class="ci-ui" data-key="SignInPolicyPasskeysHint">تسجيل دخول مقاوم للتصيّد باستخدام قفل شاشة الجهاز أو مفتاح أمان. يتطلب HTTPS أو localhost.</span> |
+| <span class="ci-ui" data-key="SignInKindEmail">رمز عبر البريد الإلكتروني</span> | <span class="ci-ui" data-key="SignInPolicyEmailHint">رموز من 6 أرقام عبر البريد الإلكتروني، صالحة لمدة 10 دقائق.</span> إذا لم يكن البريد الإلكتروني يعمل: <span class="ci-ui" data-key="SignInPolicyEmailUnavailable">يتطلب بريدًا إلكترونيًا يعمل (مضبوطًا ومختبَرًا في الإشعارات).</span> مع رابط إلى <span class="ci-ui" data-key="EmailResetSmtpSettings">إعدادات البريد الإلكتروني</span>. |
+| <span class="ci-ui" data-key="SignInKindSms">رمز عبر SMS</span> | <span class="ci-ui" data-key="SignInPolicySmsHint">أضعف العوامل (تبديل شريحة SIM، والاعتراض). لا يكون أبدًا العامل الثاني الوحيد للمسؤولين.</span> |
+| <span class="ci-ui" data-key="SignInPolicyLinks">روابط تسجيل الدخول عبر البريد الإلكتروني</span> | <span class="ci-ui" data-key="SignInPolicyLinksHint">تسجيل دخول بلا كلمة مرور برابط يُستخدم مرة واحدة (15 دقيقة) ولا يعمل إلا في المتصفح الذي طلبه.</span> إذا لم يكن البريد الإلكتروني يعمل أو لم يتوفر عنوان عام: <span class="ci-ui" data-key="SignInPolicyLinksUnavailable">يتطلب بريدًا إلكترونيًا يعمل وعنوانًا عامًا لهذا الخادم.</span> |
 
 يؤدي تعطيل نوع إلى إيقاف استخدامه فورًا، فلا تعود الطرق التي أعدّها المستخدمون من ذلك النوع متاحة للاختيار.
 
 | الرسالة | السبب |
 |---|---|
-| <span class="ci-msg">لا يمكن أن تكون SMS العامل الثاني الوحيد المسموح به: اسمح أيضًا بتطبيقات المصادقة أو مفاتيح المرور أو الرموز عبر البريد الإلكتروني.</span> | SMS وحدها مسموح بها. |
-| <span class="ci-msg">اسمح بعامل ثانٍ واحد على الأقل لتتمكن من اشتراطه.</span> | العامل الثاني مطلوب، لكن لا يُسمح بأي نوع. |
+| <span class="ci-msg" data-key="Svc_SignInSmsNotAlone">لا يمكن أن تكون SMS العامل الثاني الوحيد المسموح به: اسمح أيضًا بتطبيقات المصادقة أو مفاتيح المرور أو الرموز عبر البريد الإلكتروني.</span> | SMS وحدها مسموح بها. |
+| <span class="ci-msg" data-key="Svc_SignInRequirementNeedsMethod">اسمح بعامل ثانٍ واحد على الأقل لتتمكن من اشتراطه.</span> | العامل الثاني مطلوب، لكن لا يُسمح بأي نوع. |
 
 ### كيفية عمل الطرق {#how-the-methods-work}
 
@@ -97,7 +97,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## موفّر SMS {#sms-provider}
 
-<span class="ci-ui">يرسل رموز SMS. لا تُعرض الرموز عبر SMS إلا بعد نجاح رسالة SMS تجريبية بالإعدادات الحالية.</span> وتكرّر الصفحة التحذير: <span class="ci-ui">SMS هي أضعف عامل ثانٍ: يمكن الاستيلاء على الأرقام (تبديل شريحة SIM) واعتراض الرسائل. وهي معطّلة افتراضيًا ولا تكون أبدًا العامل الثاني الوحيد للمسؤولين.</span>
+<span class="ci-ui" data-key="SmsProviderHint">يرسل رموز SMS. لا تُعرض الرموز عبر SMS إلا بعد نجاح رسالة SMS تجريبية بالإعدادات الحالية.</span> وتكرّر الصفحة التحذير: <span class="ci-ui" data-key="SmsWeakestFactor">SMS هي أضعف عامل ثانٍ: يمكن الاستيلاء على الأرقام (تبديل شريحة SIM) واعتراض الرسائل. وهي معطّلة افتراضيًا ولا تكون أبدًا العامل الثاني الوحيد للمسؤولين.</span>
 
 <Screenshot
   name="sign-in-methods/sms"
@@ -112,33 +112,33 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">الموفّر</span>: <span class="ci-ui">لا شيء (SMS معطّلة)</span> أو Twilio أو <span class="ci-ui">بوابة HTTP</span>.
-2. Twilio: <span class="ci-ui">SID الحساب</span> (يبدأ بـ `AC`).
-3. <span class="ci-ui">المرسل</span>: <span class="ci-ui">رقم هاتف من Twilio (+…) أو معرّف SID لخدمة مراسلة (MG…).</span>
-4. <span class="ci-ui">رمز المصادقة</span>: <span class="ci-ui">مخزَّن مشفّرًا. اتركه فارغًا للإبقاء عليه.</span> (أو <span
-   class="ci-ui">لم يُخزَّن بعد.</span>).
-5. <span class="ci-ui">رقم الاختبار</span> و<span class="ci-ui">إرسال SMS تجريبية</span>.
+1. <span class="ci-ui" data-key="SmsProvider">الموفّر</span>: <span class="ci-ui" data-key="SmsProviderNone">لا شيء (SMS معطّلة)</span> أو Twilio أو <span class="ci-ui" data-key="SmsProviderHttp">بوابة HTTP</span>.
+2. Twilio: <span class="ci-ui" data-key="SmsTwilioAccountSid">SID الحساب</span> (يبدأ بـ `AC`).
+3. <span class="ci-ui" data-key="SmsTwilioFrom">المرسل</span>: <span class="ci-ui" data-key="SmsTwilioFromHint">رقم هاتف من Twilio ‏(+…) أو معرّف SID لخدمة مراسلة (MG…).</span>
+4. <span class="ci-ui" data-key="SmsTwilioToken">رمز المصادقة</span>: <span class="ci-ui" data-key="SmsSecretStored">مخزَّن مشفّرًا. اتركه فارغًا للإبقاء عليه.</span> (أو <span
+   class="ci-ui" data-key="SmsSecretMissing">لم يُخزَّن بعد.</span>).
+5. <span class="ci-ui" data-key="SmsTestTo">رقم الاختبار</span> و<span class="ci-ui" data-key="SmsTest">إرسال SMS تجريبية</span>.
 6. آخر اختبار: <span class="ci-ui">آخر اختبار …: نجح الإرسال.</span> أو <span class="ci-ui">فشل آخر اختبار …: …</span>
 
-لأي موفّر آخر، اختر <span class="ci-ui">بوابة HTTP</span>:
+لأي موفّر آخر، اختر <span class="ci-ui" data-key="SmsProviderHttp">بوابة HTTP</span>:
 
 | الحقل | المعنى |
 |---|---|
-| <span class="ci-ui">عنوان URL للبوابة</span> | عنوان URL مطلق يستخدم `https` (يُسمح بـ `http` على هذا الجهاز فقط)، دون اسم مستخدم أو كلمة مرور. <span class="ci-ui">العناصر النائبة: يُستبدل</span> `{to}` <span class="ci-ui">(رقم الهاتف) و</span>`{message}` <span class="ci-ui">(النص).</span> |
-| <span class="ci-ui">الطريقة</span> | POST أو GET. |
-| <span class="ci-ui">نوع المحتوى</span> | `application/json` أو `application/x-www-form-urlencoded`. |
-| <span class="ci-ui">ترويسة التفويض (اختيارية)</span> | اسم الترويسة، مثل `Authorization`. |
-| <span class="ci-ui">قيمة الترويسة</span> | تُخزَّن مشفّرة ولا تُعرض مجددًا. |
-| <span class="ci-ui">متن الطلب (اختياري)</span> | قالب يستخدم العناصر النائبة نفسها. ويجب أن يحتوي عنوان URL أو المتن على كليهما. |
+| <span class="ci-ui" data-key="SmsHttpUrl">عنوان URL للبوابة</span> | عنوان URL مطلق يستخدم `https` (يُسمح بـ `http` على هذا الجهاز فقط)، دون اسم مستخدم أو كلمة مرور. <span class="ci-ui">العناصر النائبة: يُستبدل</span> `{to}` <span class="ci-ui">(رقم الهاتف) و</span>`{message}` <span class="ci-ui">(النص).</span> |
+| <span class="ci-ui" data-key="MigrationMethod">الطريقة</span> | POST أو GET. |
+| <span class="ci-ui" data-key="SmsHttpContentType">نوع المحتوى</span> | `application/json` أو `application/x-www-form-urlencoded`. |
+| <span class="ci-ui" data-key="SmsHttpAuthHeader">ترويسة التفويض (اختيارية)</span> | اسم الترويسة، مثل `Authorization`. |
+| <span class="ci-ui" data-key="SmsHttpAuthValue">قيمة الترويسة</span> | تُخزَّن مشفّرة ولا تُعرض مجددًا. |
+| <span class="ci-ui" data-key="SmsHttpBody">متن الطلب (اختياري)</span> | قالب يستخدم العناصر النائبة نفسها. ويجب أن يحتوي عنوان URL أو المتن على كليهما. |
 
-<span class="ci-ui">احفظ الإعدادات أولًا؛ فكل تغيير يتطلب رسالة SMS تجريبية جديدة قبل عرض الرموز عبر SMS.</span> ويُعدّ أي إعداد أو سر تغيّر غير مختبَر. ويُشفَّر رمز مصادقة Twilio وقيمة الترويسة باستخدام مفاتيح Data Protection للتثبيت، ولا يُعرضان أو يُعادان أو يُسجَّلان أبدًا في سجل التدقيق.
+<span class="ci-ui" data-key="SmsTestRequired">احفظ الإعدادات أولًا؛ فكل تغيير يتطلب رسالة SMS تجريبية جديدة قبل عرض الرموز عبر SMS.</span> ويُعدّ أي إعداد أو سر تغيّر غير مختبَر. ويُشفَّر رمز مصادقة Twilio وقيمة الترويسة باستخدام مفاتيح Data Protection للتثبيت، ولا يُعرضان أو يُعادان أو يُسجَّلان أبدًا في سجل التدقيق.
 
 | الرسالة | السبب |
 |---|---|
-| <span class="ci-msg">أدخل معرّف SID لحساب Twilio (يبدأ بـ AC).</span> | معرّف SID الحساب مفقود أو غير صحيح. |
-| <span class="ci-msg">أدخل المرسل رقمَ هاتف بالتنسيق الدولي أو معرّف SID لخدمة مراسلة (MG…).</span> | المرسل غير صحيح. |
-| <span class="ci-msg">أدخل عنوان URL مطلقًا من نوع https دون اسم مستخدم أو كلمة مرور (http لهذا الجهاز فقط).</span> | عنوان URL للبوابة غير صحيح. |
-| <span class="ci-msg">يجب أن يحتوي عنوان URL أو المتن على العنصرين النائبين كليهما: رقم الهاتف والنص.</span> | أحد العناصر النائبة مفقود. |
+| <span class="ci-msg" data-key="Svc_SmsTwilioAccountInvalid">أدخل معرّف SID لحساب Twilio (يبدأ بـ AC).</span> | معرّف SID الحساب مفقود أو غير صحيح. |
+| <span class="ci-msg" data-key="Svc_SmsTwilioFromInvalid">أدخل المرسل رقمَ هاتف بالتنسيق الدولي أو معرّف SID لخدمة مراسلة (MG…).</span> | المرسل غير صحيح. |
+| <span class="ci-msg" data-key="Svc_SmsHttpUrlInvalid">أدخل عنوان URL مطلقًا من نوع https دون اسم مستخدم أو كلمة مرور (http لهذا الجهاز فقط).</span> | عنوان URL للبوابة غير صحيح. |
+| <span class="ci-msg" data-key="Svc_SmsHttpNeedsPlaceholders">يجب أن يحتوي عنوان URL أو المتن على العنصرين النائبين كليهما: رقم الهاتف والنص.</span> | أحد العناصر النائبة مفقود. |
 | <span class="ci-msg">تعذّر إرسال رسالة SMS التجريبية: …</span> | استجابة الموفّر، فتحقّق من بيانات الاعتماد والمرسل. |
 
 ## مفاتيح المرور خلف وكيل عكسي {#passkeys-behind-a-reverse-proxy}
@@ -157,7 +157,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## الإدارة والاسترداد {#administration-and-recovery}
 
-- تعرض صفحة [المستخدمون والوصول](./users-and-access) طرق كل حساب محلي وتتيح <span class="ci-ui">إعادة تعيين طرق تسجيل الدخول</span>:
+- تعرض صفحة [المستخدمون والوصول](./users-and-access) طرق كل حساب محلي وتتيح <span class="ci-ui" data-key="ResetSignInMethods">إعادة تعيين طرق تسجيل الدخول</span>:
   فتُزال جميع العوامل الثانية ومفاتيح المرور، وتنتهي الجلسات والأجهزة المتذكَّرة، ويحفظ المستخدم رموز استرداد جديدة عند تسجيل دخوله التالي ويُعدّ عاملًا ثانيًا مجددًا إذا كان مطلوبًا.
 - عندما يتعذّر على أي شخص تسجيل الدخول، ينفّذ `contextindex reset-sign-in-methods <user>` الإجراء نفسه على الخادم ([CLI](../cli/users)).
 

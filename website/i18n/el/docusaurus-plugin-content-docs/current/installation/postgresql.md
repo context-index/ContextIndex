@@ -22,10 +22,10 @@ PostgreSQL](../administration/database#keyword-search-on-postgresql)), επομ�
 
 | Απαίτηση | Γιατί | Ελέγχεται από |
 |---|---|---|
-| PostgreSQL **13 ή νεότερη** | Απαιτούμενες δυνατότητες του σχήματος | <span class="ci-ui">Έκδοση PostgreSQL</span> |
-| Η επέκταση **pgvector** εγκατεστημένη στον διακομιστή | Διανύσματα και το ευρετήριό τους HNSW | <span class="ci-ui">Το pgvector είναι διαθέσιμο</span> |
-| Το pgvector ενεργοποιημένο στο `template1` (ή υπερχρήστης ή το pgvector χαρακτηρισμένο ως έμπιστο) | Μια νέα βάση δεδομένων έργου πρέπει να μπορεί να ενεργοποιήσει το pgvector· το pgvector δεν είναι έμπιστη επέκταση | <span class="ci-ui">pgvector σε νέες βάσεις δεδομένων</span> |
-| Ένας ρόλος με **CREATEDB** (ο χρήστης παροχής) | Κάθε έργο αποκτά τη δική του βάση δεδομένων, η οποία δημιουργείται από αυτόν τον ρόλο και ανήκει σε αυτόν | <span class="ci-ui">Δικαίωμα δημιουργίας βάσης δεδομένων</span> |
+| PostgreSQL **13 ή νεότερη** | Απαιτούμενες δυνατότητες του σχήματος | <span class="ci-ui" data-key="CheckServerVersion">Έκδοση PostgreSQL</span> |
+| Η επέκταση **pgvector** εγκατεστημένη στον διακομιστή | Διανύσματα και το ευρετήριό τους HNSW | <span class="ci-ui" data-key="CheckPgvectorAvailable">Το pgvector είναι διαθέσιμο</span> |
+| Το pgvector ενεργοποιημένο στο `template1` (ή υπερχρήστης ή το pgvector χαρακτηρισμένο ως έμπιστο) | Μια νέα βάση δεδομένων έργου πρέπει να μπορεί να ενεργοποιήσει το pgvector· το pgvector δεν είναι έμπιστη επέκταση | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector σε νέες βάσεις δεδομένων</span> |
+| Ένας ρόλος με **CREATEDB** (ο χρήστης παροχής) | Κάθε έργο αποκτά τη δική του βάση δεδομένων, η οποία δημιουργείται από αυτόν τον ρόλο και ανήκει σε αυτόν | <span class="ci-ui" data-key="CheckCreateDatabase">Δικαίωμα δημιουργίας βάσης δεδομένων</span> |
 | Επαρκείς συνδέσεις (`max_connections`) | Κάθε διεργασία ContextIndex διατηρεί δεξαμενές συνδέσεων | Η ενότητα *Συνδέσεις* της σελίδας Συνδέσεις βάσεων δεδομένων |
 
 Η εγκατάσταση του pgvector σε Windows, Debian/Ubuntu, Red Hat, macOS, Docker και διαχειριζόμενες υπηρεσίες cloud περιγράφεται βήμα προς βήμα στη σελίδα
@@ -90,12 +90,12 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 | Λειτουργία | Σημασία |
 |---|---|
-| <span class="ci-ui">Απαίτηση</span> | Κρυπτογραφημένη σύνδεση. Με επικύρωση πιστοποιητικού <span class="ci-ui">Αρχή έκδοσης πιστοποιητικών και όνομα host</span> (η προεπιλογή), <span class="ci-ui">Αρχή έκδοσης πιστοποιητικών</span> ή <span class="ci-ui">Καμία (μόνο κρυπτογράφηση)</span>. |
-| <span class="ci-ui">Προτίμηση (TLS όταν προσφέρεται)</span> | Κρυπτογραφημένη σύνδεση όταν ο διακομιστής προσφέρει TLS· το πιστοποιητικό δεν επικυρώνεται. |
-| <span class="ci-ui">Απενεργοποίηση (χωρίς κρυπτογράφηση)</span> | Χωρίς TLS. Μόνο στον ίδιο υπολογιστή ή μέσα σε δίκτυο Docker. |
+| <span class="ci-ui" data-key="TlsRequire">Απαίτηση</span> | Κρυπτογραφημένη σύνδεση. Με επικύρωση πιστοποιητικού <span class="ci-ui" data-key="ValidateFull">Αρχή έκδοσης πιστοποιητικών και όνομα host</span> (η προεπιλογή), <span class="ci-ui" data-key="ValidateCa">Αρχή έκδοσης πιστοποιητικών</span> ή <span class="ci-ui" data-key="ValidateNone">Καμία (μόνο κρυπτογράφηση)</span>. |
+| <span class="ci-ui" data-key="TlsPrefer">Προτίμηση (TLS όταν προσφέρεται)</span> | Κρυπτογραφημένη σύνδεση όταν ο διακομιστής προσφέρει TLS· το πιστοποιητικό δεν επικυρώνεται. |
+| <span class="ci-ui" data-key="TlsDisable">Απενεργοποίηση (χωρίς κρυπτογράφηση)</span> | Χωρίς TLS. Μόνο στον ίδιο υπολογιστή ή μέσα σε δίκτυο Docker. |
 
 Για ένα πιστοποιητικό διακομιστή από τη δική σας αρχή έκδοσης πιστοποιητικών, τοποθετήστε το πιστοποιητικό ρίζας (`.crt`, `.pem` ή `.cer`) στον
-φάκελο `certificates` του [καταλόγου δεδομένων](../administration/data-directory) και επιλέξτε το ως <span class="ci-ui">Πιστοποιητικό ρίζας</span>.
+φάκελο `certificates` του [καταλόγου δεδομένων](../administration/data-directory) και επιλέξτε το ως <span class="ci-ui" data-key="RootCertificate">Πιστοποιητικό ρίζας</span>.
 Διαφορετικά, χρησιμοποιείται η αποθήκη πιστοποιητικών του λειτουργικού συστήματος. Η ρύθμιση πρώτης εκτέλεσης προσφέρει τις τρεις λειτουργίες με πλήρη επικύρωση
 μέσω της αποθήκης πιστοποιητικών του λειτουργικού συστήματος· μπορείτε να επιλέξετε πιστοποιητικό ρίζας αργότερα στη σελίδα Συνδέσεις βάσεων δεδομένων.
 
@@ -103,8 +103,8 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 ### Στη ρύθμιση πρώτης εκτέλεσης {#in-the-first-run-setup}
 
-Επιλέξτε <span class="ci-ui">Χρήση PostgreSQL αντί αυτού</span>, εισαγάγετε το όνομα host, τη θύρα, τον χρήστη παροχής, τον κωδικό πρόσβασής του, το όνομα της βάσης δεδομένων
-διαχείρισης και τη λειτουργία TLS και επιλέξτε <span class="ci-ui">Έλεγχος και χρήση PostgreSQL</span>. Κάθε πεδίο και έλεγχος εξηγείται στη σελίδα
+Επιλέξτε <span class="ci-ui" data-key="SetupUsePostgres">Χρήση PostgreSQL αντί αυτού</span>, εισαγάγετε το όνομα host, τη θύρα, τον χρήστη παροχής, τον κωδικό πρόσβασής του, το όνομα της βάσης δεδομένων
+διαχείρισης και τη λειτουργία TLS και επιλέξτε <span class="ci-ui" data-key="SetupUsePostgresSubmit">Έλεγχος και χρήση PostgreSQL</span>. Κάθε πεδίο και έλεγχος εξηγείται στη σελίδα
 [Ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup#postgresql).
 
 ### Μέσω διαμόρφωσης {#by-configuration}
@@ -126,26 +126,26 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 
 | Πεδίο | Προεπιλογή | Σημασία |
 |---|---|---|
-| <span class="ci-ui">Όνομα host ή διεύθυνση IP</span> | – | Ο διακομιστής |
-| <span class="ci-ui">Θύρα</span> | 5432 | 1 έως 65535 |
-| <span class="ci-ui">Χρήστης παροχής</span> | – | <span class="ci-ui">Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</span> |
-| <span class="ci-ui">Κωδικός πρόσβασης</span> | – | <span class="ci-ui">Αποθηκεύεται κρυπτογραφημένος· δεν εμφανίζεται ποτέ ξανά.</span> Κενό κατά την επεξεργασία: διατηρείται ο αποθηκευμένος κωδικός πρόσβασης. |
-| <span class="ci-ui">Χρήστης εκτέλεσης (συνιστάται)</span> | κενό | <span class="ci-ui">Περιορισμένος ρόλος χωρίς CREATEDB για όλες τις αναγνώσεις και εγγραφές· κενό = ο χρήστης παροχής.</span> |
-| <span class="ci-ui">Κωδικός πρόσβασης εκτέλεσης</span> | – | Ενεργοποιείται όταν εισάγεται χρήστης εκτέλεσης |
-| <span class="ci-ui">Λειτουργία SSL/TLS</span> | Απαίτηση | <span class="ci-ui">Απαιτήστε TLS για διακομιστές που προσπελάζονται μέσω δικτύου.</span> |
-| <span class="ci-ui">Επικύρωση πιστοποιητικού</span> | Αρχή έκδοσης πιστοποιητικών και όνομα host | Μόνο με Απαίτηση |
-| <span class="ci-ui">Πιστοποιητικό ρίζας</span> | Αποθήκη πιστοποιητικών του λειτουργικού συστήματος | Αρχεία του φακέλου `certificates` |
-| <span class="ci-ui">Χρονικό όριο σύνδεσης</span> | 15 s | 1 έως 300 s |
-| <span class="ci-ui">Βάση δεδομένων συντήρησης</span> | `postgres` | <span class="ci-ui">Χρησιμοποιείται για ελέγχους σε επίπεδο διακομιστή και για CREATE DATABASE (συνήθως postgres).</span> |
+| <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | – | Ο διακομιστής |
+| <span class="ci-ui" data-key="NtfSmtpPort">Θύρα</span> | 5432 | 1 έως 65535 |
+| <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</span> |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Αποθηκεύεται κρυπτογραφημένος· δεν εμφανίζεται ποτέ ξανά.</span> Κενό κατά την επεξεργασία: διατηρείται ο αποθηκευμένος κωδικός πρόσβασης. |
+| <span class="ci-ui" data-key="RuntimeUser">Χρήστης εκτέλεσης (συνιστάται)</span> | κενό | <span class="ci-ui" data-key="RuntimeUserHint">Περιορισμένος ρόλος χωρίς CREATEDB για όλες τις αναγνώσεις και εγγραφές· κενό = ο χρήστης παροχής.</span> |
+| <span class="ci-ui" data-key="RuntimePassword">Κωδικός πρόσβασης εκτέλεσης</span> | – | Ενεργοποιείται όταν εισάγεται χρήστης εκτέλεσης |
+| <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | Απαίτηση | <span class="ci-ui" data-key="TlsModeHint">Απαιτήστε TLS για διακομιστές που προσπελάζονται μέσω δικτύου.</span> |
+| <span class="ci-ui" data-key="CertificateValidation">Επικύρωση πιστοποιητικού</span> | Αρχή έκδοσης πιστοποιητικών και όνομα host | Μόνο με Απαίτηση |
+| <span class="ci-ui" data-key="RootCertificate">Πιστοποιητικό ρίζας</span> | Αποθήκη πιστοποιητικών του λειτουργικού συστήματος | Αρχεία του φακέλου `certificates` |
+| <span class="ci-ui" data-key="ConnectionTimeout">Χρονικό όριο σύνδεσης</span> | 15 s | 1 έως 300 s |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Βάση δεδομένων συντήρησης</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Χρησιμοποιείται για ελέγχους σε επίπεδο διακομιστή και για CREATE DATABASE (συνήθως postgres).</span> |
 
-Η επιλογή <span class="ci-ui">Δοκιμή σύνδεσης</span> εκτελεί έντεκα ελέγχους και δεν αλλάζει τίποτα στον διακομιστή. Η επιλογή <span class="ci-ui">Εξουσιοδότηση
+Η επιλογή <span class="ci-ui" data-key="ObsTestConnection">Δοκιμή σύνδεσης</span> εκτελεί έντεκα ελέγχους και δεν αλλάζει τίποτα στον διακομιστή. Η επιλογή <span class="ci-ui" data-key="AllowProvisioningProbe">Εξουσιοδότηση
 δοκιμής παροχής</span> δημιουργεί επιπλέον μια προσωρινή βάση δεδομένων `ci_probe_…`, ενεργοποιεί το pgvector, χρησιμοποιεί έναν πίνακα (ως χρήστης εκτέλεσης)
-και την αφαιρεί ξανά. Η επιλογή <span class="ci-ui">Αποθήκευση αλλαγών</span> εκτελεί πρώτα δοκιμή και αρνείται να αποθηκεύσει χρήστη παροχής χωρίς CREATEDB.
+και την αφαιρεί ξανά. Η επιλογή <span class="ci-ui" data-key="SaveChanges">Αποθήκευση αλλαγών</span> εκτελεί πρώτα δοκιμή και αρνείται να αποθηκεύσει χρήστη παροχής χωρίς CREATEDB.
 Κάθε έλεγχος και μήνυμα με τη λύση του: [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection). Η ίδια η σελίδα:
 [Συνδέσεις βάσεων δεδομένων](../administration/database-connections).
 
 Στη συνέχεια, επιλέξτε το PostgreSQL ως προεπιλογή για τα νέα έργα στην ενότητα *Νέα έργα* της ίδιας σελίδας ή ανά έργο στον οδηγό
-έργων (<span class="ci-ui">Βάση δεδομένων γνώσης</span>).
+έργων (<span class="ci-ui" data-key="KnowledgeDatabase">Βάση δεδομένων γνώσης</span>).
 
 ## Ο προϋπολογισμός συνδέσεων {#the-connection-budget}
 
@@ -158,7 +158,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 
 Το PostgreSQL δέχεται 100 συνδέσεις από προεπιλογή (`max_connections`), από τις οποίες οι 3 προορίζονται για υπερχρήστες. Πολλές διεργασίες μπορούν να υπερβούν
 αυτό το όριο· τότε οι νέες συνδέσεις αποτυγχάνουν με `sorry, too many clients already`. Η σελίδα Συνδέσεις βάσεων δεδομένων εμφανίζει τη δυσμενέστερη περίπτωση για τη ρύθμισή σας στην
-ενότητα *Συνδέσεις* (<span class="ci-ui">Ο διακομιστής μπορεί να ξεμείνει από συνδέσεις</span>), μαζί με όσα πρέπει να αλλάξετε:
+ενότητα *Συνδέσεις* (<span class="ci-ui" data-key="DbConnBudgetExceeded">Ο διακομιστής μπορεί να ξεμείνει από συνδέσεις</span>), μαζί με όσα πρέπει να αλλάξετε:
 
 - ορίστε `Maximum Pool Size=20` (ή παρόμοια τιμή) στη συμβολοσειρά σύνδεσης της βάσης δεδομένων διαχείρισης·
 - μειώστε το `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ή το `ContextIndex:Storage:PostgresMaxOpenDatabases`·

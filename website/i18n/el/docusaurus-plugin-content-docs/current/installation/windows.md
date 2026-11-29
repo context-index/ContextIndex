@@ -61,7 +61,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 Ανοίξτε το **http://127.0.0.1:5184** και ολοκληρώστε την [αρχική ρύθμιση](../getting-started/first-run-setup). Το κλείσιμο του παραθύρου κονσόλας (ή το
-<kbd>Ctrl</kbd>+<kbd>C</kbd>) σταματά το ContextIndex· οι εκτελέσεις ευρετηρίασης που βρίσκονται σε εξέλιξη επισημαίνονται ως <span class="ci-ui">Διακόπηκε</span> και στην επόμενη
+<kbd>Ctrl</kbd>+<kbd>C</kbd>) σταματά το ContextIndex· οι εκτελέσεις ευρετηρίασης που βρίσκονται σε εξέλιξη επισημαίνονται ως <span class="ci-ui" data-key="ChatStatusInterrupted">Διακόπηκε</span> και στην επόμενη
 εκκίνηση η ευρετηρίαση συνεχίζεται αυξητικά.
 
 ### SmartScreen {#smartscreen}

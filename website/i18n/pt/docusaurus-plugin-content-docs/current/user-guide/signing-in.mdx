@@ -18,7 +18,7 @@ As formas de recuperar o acesso a uma conta, para utilizadores e administradores
 
 ## A página de início de sessão {#the-sign-in-page}
 
-A página de início de sessão é `/account/login`: <span class="ci-ui">Inicie sessão no seu espaço de conhecimento.</span> Todas as páginas encaminham para aí quando
+A página de início de sessão é `/account/login`: <span class="ci-ui" data-key="SignInIntro">Inicie sessão no seu espaço de conhecimento.</span> Todas as páginas encaminham para aí quando
 não tem sessão iniciada.
 
 <Screenshot
@@ -33,13 +33,13 @@ não tem sessão iniciada.
   ]}
 />
 
-1. <span class="ci-ui">Nome de utilizador</span> (e não o nome a apresentar nem o endereço de e-mail), <span class="ci-ui">Palavra-passe</span> e
-   <span class="ci-ui">Iniciar sessão</span>.
-2. <span class="ci-ui">Iniciar sessão com uma chave de acesso</span>: apenas quando um administrador permite chaves de acesso **e** o endereço utilizado as suporta
+1. <span class="ci-ui" data-key="NtfSmtpUser">Nome de utilizador</span> (e não o nome a apresentar nem o endereço de e-mail), <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span> e
+   <span class="ci-ui" data-key="MailLinkButton">Iniciar sessão</span>.
+2. <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sessão com uma chave de acesso</span>: apenas quando um administrador permite chaves de acesso **e** o endereço utilizado as suporta
    (HTTPS ou `http://localhost` na própria máquina; consulte [Chaves de acesso](#passkeys)). Não é necessário um nome de utilizador.
-3. <span class="ci-ui">Esqueceu-se da palavra-passe?</span> (apenas enquanto o e-mail funciona, consulte [abaixo](#forgot-password)) e
-   <span class="ci-ui">Usar um código de recuperação</span> (sempre).
-4. <span class="ci-ui">Enviar-me uma ligação de início de sessão por e-mail</span>: apenas quando um administrador permite [ligações de início de sessão](#sign-in-links) e o e-mail funciona.
+3. <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span> (apenas enquanto o e-mail funciona, consulte [abaixo](#forgot-password)) e
+   <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span> (sempre).
+4. <span class="ci-ui" data-key="SignInLinkOffer">Enviar-me uma ligação de início de sessão por e-mail</span>: apenas quando um administrador permite [ligações de início de sessão](#sign-in-links) e o e-mail funciona.
 5. O botão de início de sessão da empresa, quando o início de sessão único está configurado.
 
 Enquanto um formulário está a ser enviado, o respetivo botão mostra uma pequena animação de atividade em vez do ícone; com a opção *reduzir movimento* ativada no sistema
@@ -47,11 +47,11 @@ operativo, mostra um símbolo estático.
 
 | Mensagem | Significado |
 |---|---|
-| <span class="ci-msg">Nome de utilizador ou palavra-passe inválidos.</span> | A palavra-passe está errada, o nome de utilizador não existe ou a conta está desativada (as três situações dão a mesma resposta). |
-| <span class="ci-msg">A conta está temporariamente bloqueada após demasiadas tentativas falhadas.</span> | 5 palavras-passe erradas seguidas; aguarde 15 minutos ou peça a um administrador que desbloqueie a conta. |
-| <span class="ci-msg">O início de sessão demorou demasiado. Inicie sessão novamente.</span> | O segundo passo não foi concluído no prazo de 10 minutos. |
-| <span class="ci-msg">Demasiados códigos errados. Aguarde 15 minutos e inicie sessão novamente.</span> | 5 códigos errados no segundo passo. |
-| <span class="ci-msg">A sua palavra-passe foi alterada e todas as sessões foram terminadas. Inicie sessão com a nova palavra-passe.</span> | Apresentada após uma reposição com um código de recuperação ou uma ligação por e-mail. |
+| <span class="ci-msg" data-key="LoginInvalid">Nome de utilizador ou palavra-passe inválidos.</span> | A palavra-passe está errada, o nome de utilizador não existe ou a conta está desativada (as três situações dão a mesma resposta). |
+| <span class="ci-msg" data-key="LoginLocked">A conta está temporariamente bloqueada após demasiadas tentativas falhadas.</span> | 5 palavras-passe erradas seguidas; aguarde 15 minutos ou peça a um administrador que desbloqueie a conta. |
+| <span class="ci-msg" data-key="LoginSecondStepExpired">O início de sessão demorou demasiado. Inicie sessão novamente.</span> | O segundo passo não foi concluído no prazo de 10 minutos. |
+| <span class="ci-msg" data-key="LoginSecondStepThrottled">Demasiados códigos errados. Aguarde 15 minutos e inicie sessão novamente.</span> | 5 códigos errados no segundo passo. |
+| <span class="ci-msg" data-key="PasswordChangedSignIn">A sua palavra-passe foi alterada e todas as sessões foram terminadas. Inicie sessão com a nova palavra-passe.</span> | Apresentada após uma reposição com um código de recuperação ou uma ligação por e-mail. |
 
 Mais causas e soluções: [Problemas de início de sessão](../troubleshooting/sign-in-problems).
 
@@ -61,8 +61,8 @@ Existem quatro formas de recuperar o acesso. As opções disponíveis dependem d
 
 | Forma | Requisitos | Onde |
 |---|---|---|
-| Um **código de recuperação** | Um dos seus 10 códigos guardados. Sempre disponível para contas locais. | <span class="ci-ui">Usar um código de recuperação</span> ([abaixo](#reset-with-a-recovery-code)) |
-| Uma **ligação de reposição por e-mail** | E-mail configurado e testado por um administrador, e um endereço de e-mail na sua conta. | <span class="ci-ui">Esqueceu-se da palavra-passe?</span> ([abaixo](#forgot-password)) |
+| Um **código de recuperação** | Um dos seus 10 códigos guardados. Sempre disponível para contas locais. | <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span> ([abaixo](#reset-with-a-recovery-code)) |
+| Uma **ligação de reposição por e-mail** | E-mail configurado e testado por um administrador, e um endereço de e-mail na sua conta. | <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span> ([abaixo](#forgot-password)) |
 | Um **administrador** | Outro administrador que consiga iniciar sessão. | [Utilizadores e acesso](../administration/users-and-access#reset-a-password) |
 | O **servidor** | Acesso ao servidor onde o ContextIndex é executado. | [`contextindex reset-password`](../cli/users#reset-password) |
 
@@ -70,8 +70,8 @@ Todas estas formas definem uma nova palavra-passe, desbloqueiam a conta e termin
 
 ### Repor com um código de recuperação {#reset-with-a-recovery-code}
 
-<span class="ci-ui">Usar um código de recuperação</span> abre <span class="ci-ui">Repor a palavra-passe com um código de recuperação</span>
-(`/account/recover`): <span class="ci-ui">Introduza o nome de utilizador, um dos seus códigos de recuperação e uma nova palavra-passe. Cada código funciona
+<span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span> abre <span class="ci-ui" data-key="RecoverTitle">Repor a palavra-passe com um código de recuperação</span>
+(`/account/recover`): <span class="ci-ui" data-key="RecoverIntro">Introduza o nome de utilizador, um dos seus códigos de recuperação e uma nova palavra-passe. Cada código funciona
 uma vez.</span>
 
 <Screenshot
@@ -86,28 +86,28 @@ uma vez.</span>
   ]}
 />
 
-1. <span class="ci-ui">Nome de utilizador</span>.
-2. <span class="ci-ui">Código de recuperação</span>: <span class="ci-ui">10 caracteres, por exemplo abcde-fgh23 (maiúsculas e hífenes não
+1. <span class="ci-ui" data-key="NtfSmtpUser">Nome de utilizador</span>.
+2. <span class="ci-ui" data-key="RecoveryCode">Código de recuperação</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 caracteres, por exemplo abcde-fgh23 (maiúsculas e hífenes não
    importam).</span>
-3. <span class="ci-ui">Nova palavra-passe</span>: <span class="ci-ui">Pelo menos 12 caracteres, com pelo menos 4 caracteres diferentes.</span>
-4. <span class="ci-ui">Confirmar palavra-passe</span>.
-5. <span class="ci-ui">Definir a nova palavra-passe</span>. Em seguida, abre-se a página de início de sessão com
-   <span class="ci-msg">A sua palavra-passe foi alterada e todas as sessões foram terminadas. Inicie sessão com a nova palavra-passe.</span>
+3. <span class="ci-ui" data-key="NewPassword">Nova palavra-passe</span>: <span class="ci-ui" data-key="PasswordRules">Pelo menos 12 caracteres, com pelo menos 4 caracteres diferentes.</span>
+4. <span class="ci-ui" data-key="ConfirmPassword">Confirmar palavra-passe</span>.
+5. <span class="ci-ui" data-key="SetNewPassword">Definir a nova palavra-passe</span>. Em seguida, abre-se a página de início de sessão com
+   <span class="ci-msg" data-key="PasswordChangedSignIn">A sua palavra-passe foi alterada e todas as sessões foram terminadas. Inicie sessão com a nova palavra-passe.</span>
 
 O código fica utilizado. Depois de usar o último código, o ContextIndex mostra um novo conjunto no próximo início de sessão.
 
 | Mensagem | Causa |
 |---|---|
-| <span class="ci-msg">O nome de utilizador ou o código de recuperação não é válido, ou o código já foi utilizado.</span> | Nome de utilizador errado, código mal introduzido ou já utilizado. Por segurança, a resposta não indica qual destas situações ocorreu. |
-| <span class="ci-msg">Demasiadas tentativas para esta conta. Tente novamente dentro de 15 minutos.</span> | 5 códigos errados para este nome de utilizador no espaço de 15 minutos. |
-| <span class="ci-msg">Esta conta inicia sessão através de um fornecedor de identidade: reponha a palavra-passe no seu fornecedor de identidade.</span> | As contas com início de sessão único não têm códigos de recuperação. |
-| <span class="ci-msg">As palavras-passe não coincidem.</span> | A confirmação é diferente (o código não é verificado e continua válido). |
+| <span class="ci-msg" data-key="RecoverInvalid">O nome de utilizador ou o código de recuperação não é válido, ou o código já foi utilizado.</span> | Nome de utilizador errado, código mal introduzido ou já utilizado. Por segurança, a resposta não indica qual destas situações ocorreu. |
+| <span class="ci-msg" data-key="RecoverThrottled">Demasiadas tentativas para esta conta. Tente novamente dentro de 15 minutos.</span> | 5 códigos errados para este nome de utilizador no espaço de 15 minutos. |
+| <span class="ci-msg" data-key="RecoverExternalAccount">Esta conta inicia sessão através de um fornecedor de identidade: reponha a palavra-passe no seu fornecedor de identidade.</span> | As contas com início de sessão único não têm códigos de recuperação. |
+| <span class="ci-msg" data-key="PasswordMismatch">As palavras-passe não coincidem.</span> | A confirmação é diferente (o código não é verificado e continua válido). |
 
-<span class="ci-ui">Sem códigos? Um administrador pode repor a sua palavra-passe, ou execute 'contextindex reset-password' no servidor.</span>
+<span class="ci-ui" data-key="RecoverNoCodes">Sem códigos? Um administrador pode repor a sua palavra-passe, ou execute 'contextindex reset-password' no servidor.</span>
 
 ### Esqueceu-se da palavra-passe? {#forgot-password}
 
-A ligação <span class="ci-ui">Esqueceu-se da palavra-passe?</span> só aparece na página de início de sessão quando um administrador configurou o e-mail (SMTP),
+A ligação <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span> só aparece na página de início de sessão quando um administrador configurou o e-mail (SMTP),
 a última mensagem de teste com as definições atuais foi enviada com êxito, a opção *Reposição da palavra-passe por e-mail* está ativada e o ContextIndex conhece o seu endereço público
 para a ligação. Caso contrário, a ligação não aparece; os códigos de recuperação continuam a funcionar. Os administradores podem ver o motivo em
 [Utilizadores e acesso](../administration/users-and-access#password-reset-by-e-mail-is-not-available).
@@ -122,20 +122,20 @@ para a ligação. Caso contrário, a ligação não aparece; os códigos de recu
   ]}
 />
 
-1. <span class="ci-ui">Nome de utilizador ou endereço de e-mail</span>.
-2. <span class="ci-ui">Enviar a ligação</span>. A resposta é sempre a mesma:
-   <span class="ci-ui">Se existir uma conta para este nome ou endereço, enviámos uma ligação para o respetivo endereço de e-mail.</span>
-   <span class="ci-ui">A ligação é válida durante 30 minutos e funciona uma vez. Não recebeu nada? Verifique a pasta de spam ou use um código de
+1. <span class="ci-ui" data-key="UserNameOrEmail">Nome de utilizador ou endereço de e-mail</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">Enviar a ligação</span>. A resposta é sempre a mesma:
+   <span class="ci-ui" data-key="ForgotPasswordSent">Se existir uma conta para este nome ou endereço, enviámos uma ligação para o respetivo endereço de e-mail.</span>
+   <span class="ci-ui" data-key="ForgotPasswordSentHint">A ligação é válida durante 30 minutos e funciona uma vez. Não recebeu nada? Verifique a pasta de spam ou use um código de
    recuperação.</span>
-3. <span class="ci-ui">Voltar ao início de sessão</span> e <span class="ci-ui">Usar um código de recuperação</span>.
+3. <span class="ci-ui" data-key="BackToSignIn">Voltar ao início de sessão</span> e <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span>.
 
-<span class="ci-ui">Só as contas locais com endereço de e-mail recebem uma ligação. As contas de um fornecedor de identidade repõem a palavra-passe
+<span class="ci-ui" data-key="ForgotPasswordLocalOnly">Só as contas locais com endereço de e-mail recebem uma ligação. As contas de um fornecedor de identidade repõem a palavra-passe
 nesse fornecedor.</span> São enviadas, no máximo, 3 ligações por conta e por hora; o e-mail está no idioma das suas notificações.
 
-A ligação abre <span class="ci-ui">Escolher uma nova palavra-passe</span> (`/account/reset-password`): introduza a nova palavra-passe duas vezes e selecione
-<span class="ci-ui">Definir a nova palavra-passe</span>. Uma ligação que já tenha sido utilizada, tenha expirado ou pertença a uma palavra-passe anterior mostra
-<span class="ci-msg">Esta ligação não é válida, já foi utilizada ou expirou (as ligações são válidas durante 30 minutos).</span> com
-<span class="ci-ui">Pedir uma nova ligação</span>.
+A ligação abre <span class="ci-ui" data-key="MailResetButton">Escolher uma nova palavra-passe</span> (`/account/reset-password`): introduza a nova palavra-passe duas vezes e selecione
+<span class="ci-ui" data-key="SetNewPassword">Definir a nova palavra-passe</span>. Uma ligação que já tenha sido utilizada, tenha expirado ou pertença a uma palavra-passe anterior mostra
+<span class="ci-msg" data-key="ResetLinkInvalid">Esta ligação não é válida, já foi utilizada ou expirou (as ligações são válidas durante 30 minutos).</span> com
+<span class="ci-ui" data-key="RequestNewLink">Pedir uma nova ligação</span>.
 
 <Screenshot
   name="sign-in/reset-password"
@@ -162,13 +162,13 @@ palavra-passe esquecida sem e-mail e sem um administrador, e substituem o segund
 
 É apresentado um novo conjunto (`/account/recovery-codes`) após:
 
-- a configuração inicial (o primeiro administrador, <span class="ci-ui">Primeira execução · passo 2 de 3</span>);
+- a configuração inicial (o primeiro administrador, <span class="ci-ui" data-key="SetupStepCodes">Primeira execução · passo 2 de 3</span>);
 - o primeiro início de sessão, quando um administrador criou a sua conta;
 - um administrador ter gerado novamente os seus códigos, reposto a sua palavra-passe ou reposto os seus métodos de início de sessão, ou ter sido executado `contextindex reset-password`;
 - ter utilizado o último código;
 - o primeiro início de sessão após a atualização para uma versão com códigos de recuperação.
 
-Até confirmar, esta sessão do navegador só permite aceder a esta página e a <span class="ci-ui">Terminar sessão</span>: as outras páginas encaminham de volta para aqui, e
+Até confirmar, esta sessão do navegador só permite aceder a esta página e a <span class="ci-ui" data-key="SignOut">Terminar sessão</span>: as outras páginas encaminham de volta para aqui, e
 a HTTP API e o MCP respondem com `403` para a sessão (as chaves de API e os tokens OAuth continuam a funcionar).
 
 <Screenshot
@@ -183,16 +183,16 @@ a HTTP API e o MCP respondem com `403` para a sessão (as chaves de API e os tok
   ]}
 />
 
-1. <span class="ci-ui">Guarde estes 10 códigos de recuperação antes de continuar. Só são mostrados agora.</span> e a razão da sua importância.
+1. <span class="ci-ui" data-key="RecoveryCodesIntro">Guarde estes 10 códigos de recuperação antes de continuar. Só são mostrados agora.</span> e a razão da sua importância.
 2. Os dez códigos.
-3. <span class="ci-ui">Copiar</span>, <span class="ci-ui">Transferir (.txt)</span> (um ficheiro `contextindex-recovery-codes-<user>.txt` com a
-   conta, a data, uma breve explicação e os códigos) e <span class="ci-ui">Imprimir</span>.
-4. <span class="ci-ui">Guardei os meus códigos de recuperação</span>.
-5. <span class="ci-ui">Continuar</span>. Sem assinalar a caixa: <span class="ci-msg">Confirme que guardou os códigos. Foram criados novos códigos;
+3. <span class="ci-ui" data-key="Copy">Copiar</span>, <span class="ci-ui" data-key="RecoveryCodesDownload">Transferir (.txt)</span> (um ficheiro `contextindex-recovery-codes-<user>.txt` com a
+   conta, a data, uma breve explicação e os códigos) e <span class="ci-ui" data-key="RecoveryCodesPrint">Imprimir</span>.
+4. <span class="ci-ui" data-key="RecoveryCodesSavedCheck">Guardei os meus códigos de recuperação</span>.
+5. <span class="ci-ui" data-key="Continue">Continuar</span>. Sem assinalar a caixa: <span class="ci-msg" data-key="RecoveryCodesConfirmRequired">Confirme que guardou os códigos. Foram criados novos códigos;
    guarde estes.</span>
 
 Cada visita à página mostra um **novo** conjunto e o conjunto anterior que não foi guardado deixa de funcionar. Se, entretanto, tiver guardado códigos noutro separador,
-a página indica <span class="ci-msg">Esses códigos foram substituídos (por exemplo, noutro separador). Guarde antes estes novos códigos; os anteriores
+a página indica <span class="ci-msg" data-key="RecoveryCodesOutdated">Esses códigos foram substituídos (por exemplo, noutro separador). Guarde antes estes novos códigos; os anteriores
 não funcionam.</span>
 
 :::tip[Onde os guardar]
@@ -204,7 +204,7 @@ um código pode definir uma nova palavra-passe para a sua conta.
 
 ## Verificação em dois passos {#two-step-verification}
 
-Quando a sua conta tem um **segundo fator**, a palavra-passe correta não basta: segue-se a página <span class="ci-ui">Verificação em dois passos</span>
+Quando a sua conta tem um **segundo fator**, a palavra-passe correta não basta: segue-se a página <span class="ci-ui" data-key="TwoFactorTitle">Verificação em dois passos</span>
 (`/account/two-factor`). <span class="ci-ui">A sua palavra-passe para … está correta. Confirme o início de sessão com o seu segundo
 fator.</span> Dispõe de 10 minutos para o fazer.
 
@@ -220,35 +220,35 @@ fator.</span> Dispõe de 10 minutos para o fazer.
   ]}
 />
 
-1. <span class="ci-ui">Usar uma chave de acesso</span>, quando tem uma.
-2. O código do método selecionado: <span class="ci-ui">Código da aplicação de autenticação</span> (<span class="ci-ui">6 algarismos; a aplicação
+1. <span class="ci-ui" data-key="TwoFactorUsePasskey">Usar uma chave de acesso</span>, quando tem uma.
+2. O código do método selecionado: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Código da aplicação de autenticação</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 algarismos; a aplicação
    mostra um novo código a cada 30 segundos.</span>), ou um código por e-mail ou SMS após <span class="ci-ui">Enviar um código para …</span>
    (<span class="ci-ui">6 algarismos, válido durante 10 minutos, uma única vez.</span>).
 3. <span class="ci-ui">Memorizar este dispositivo durante … dias</span>: apenas quando um administrador o permite. Este navegador passa então a dispensar o segundo
    passo durante esse número de dias.
-4. <span class="ci-ui">Verificar</span>.
-5. <span class="ci-ui">Outras formas de confirmar</span>: os seus outros métodos e, sempre, <span class="ci-ui">Usar um código de recuperação</span>.
-   <span class="ci-ui">Iniciar sessão com outra conta</span> cancela o início de sessão.
+4. <span class="ci-ui" data-key="AiVerify">Verificar</span>.
+5. <span class="ci-ui" data-key="TwoFactorOtherWays">Outras formas de confirmar</span>: os seus outros métodos e, sempre, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span>.
+   <span class="ci-ui" data-key="TwoFactorCancel">Iniciar sessão com outra conta</span> cancela o início de sessão.
 
 Um código de recuperação utilizado aqui fica utilizado, tal como numa reposição de palavra-passe. Um método cujo canal não funciona (o servidor de correio está indisponível) continua
-a ser apresentado e indica o problema: <span class="ci-msg">Não foi possível enviar o código. Escolha outro método ou use um código de recuperação.</span>
+a ser apresentado e indica o problema: <span class="ci-msg" data-key="TwoFactorSendFailed">Não foi possível enviar o código. Escolha outro método ou use um código de recuperação.</span>
 
 | Mensagem | Causa |
 |---|---|
-| <span class="ci-msg">O código não é válido. Verifique-o e tente novamente.</span> | Código errado, utilizado ou expirado. Para os códigos da aplicação de autenticação, verifique a hora do telemóvel. |
+| <span class="ci-msg" data-key="Svc_SignInCodeInvalid">O código não é válido. Verifique-o e tente novamente.</span> | Código errado, utilizado ou expirado. Para os códigos da aplicação de autenticação, verifique a hora do telemóvel. |
 | <span class="ci-msg">Acabou de ser enviado um código. Aguarde … segundos antes de pedir outro.</span> | Um código a cada 30 segundos. |
 | <span class="ci-msg">Foram enviados demasiados códigos. Tente novamente dentro de … minutos ou escolha outro método.</span> | No máximo, 5 códigos por método em 15 minutos. |
-| <span class="ci-msg">Este método não pode ser utilizado neste momento. Escolha outro ou use um código de recuperação.</span> | Um administrador deixou de permitir o método, ou o respetivo canal não está configurado. |
-| <span class="ci-msg">Não foi possível verificar a chave de acesso. Tente novamente ou escolha outro método.</span> | A chave de acesso pertence a outra conta ou servidor, ou a verificação falhou. |
+| <span class="ci-msg" data-key="TwoFactorUnavailable">Este método não pode ser utilizado neste momento. Escolha outro ou use um código de recuperação.</span> | Um administrador deixou de permitir o método, ou o respetivo canal não está configurado. |
+| <span class="ci-msg" data-key="PasskeyFailed">Não foi possível verificar a chave de acesso. Tente novamente ou escolha outro método.</span> | A chave de acesso pertence a outra conta ou servidor, ou a verificação falhou. |
 
 Após 5 códigos errados no espaço de 15 minutos, o início de sessão recomeça na página de início de sessão.
 
 ### Quando é exigido um segundo fator {#when-a-second-factor-is-required}
 
 Um administrador pode exigir um segundo fator para os administradores ou para todos. Uma conta que não tenha um passa então a ver
-<span class="ci-ui">Configurar a verificação em dois passos</span> (`/account/two-factor/setup`) após a palavra-passe:
-<span class="ci-ui">Um administrador exige um segundo fator para a sua conta. Configure um para continuar.</span> Até lá, esta sessão
-só permite aceder a esta página e a <span class="ci-ui">Terminar sessão</span>.
+<span class="ci-ui" data-key="TwoFactorSetupTitle">Configurar a verificação em dois passos</span> (`/account/two-factor/setup`) após a palavra-passe:
+<span class="ci-ui" data-key="TwoFactorSetupIntro">Um administrador exige um segundo fator para a sua conta. Configure um para continuar.</span> Até lá, esta sessão
+só permite aceder a esta página e a <span class="ci-ui" data-key="SignOut">Terminar sessão</span>.
 
 <Screenshot
   name="sign-in/two-factor-setup"
@@ -262,23 +262,23 @@ só permite aceder a esta página e a <span class="ci-ui">Terminar sessão</span
   ]}
 />
 
-1. <span class="ci-ui">Chave de acesso</span>: um nome (opcional) e <span class="ci-ui">Adicionar uma chave de acesso</span>.
-2. <span class="ci-ui">Aplicação de autenticação</span>: instale uma aplicação (por exemplo, Microsoft Authenticator, Google Authenticator, Aegis ou um
+1. <span class="ci-ui" data-key="SignInKindPasskey">Chave de acesso</span>: um nome (opcional) e <span class="ci-ui" data-key="PasskeyAdd">Adicionar uma chave de acesso</span>.
+2. <span class="ci-ui" data-key="SignInKindAuthenticator">Aplicação de autenticação</span>: instale uma aplicação (por exemplo, Microsoft Authenticator, Google Authenticator, Aegis ou um
    gestor de palavras-passe).
-3. O código QR e a <span class="ci-ui">Chave para introdução manual</span> (<span class="ci-ui">Baseado no tempo, 6 algarismos, a cada 30 segundos
+3. O código QR e a <span class="ci-ui" data-key="AuthenticatorManualKey">Chave para introdução manual</span> (<span class="ci-ui" data-key="AuthenticatorManualDetails">Baseado no tempo, 6 algarismos, a cada 30 segundos
    (SHA-1).</span>).
-4. <span class="ci-ui">Código da aplicação de autenticação</span> e <span class="ci-ui">Confirmar e adicionar</span>: a aplicação só passa a ser um método
+4. <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Código da aplicação de autenticação</span> e <span class="ci-ui" data-key="AuthenticatorConfirm">Confirmar e adicionar</span>: a aplicação só passa a ser um método
    com o primeiro código correto.
-5. <span class="ci-ui">Código por e-mail</span>: <span class="ci-ui">Enviar um código de confirmação</span> e, em seguida, introduza o código. Disponível apenas quando
+5. <span class="ci-ui" data-key="SignInKindEmail">Código por e-mail</span>: <span class="ci-ui" data-key="EmailCodeSend">Enviar um código de confirmação</span> e, em seguida, introduza o código. Disponível apenas quando
    o e-mail funciona e a sua conta tem um endereço de e-mail.
 
-Pouco depois do início de sessão, não é necessária confirmação adicional; mais tarde, os formulários pedem a sua <span class="ci-ui">Palavra-passe atual</span>.
-Os administradores precisam de um fator diferente de SMS. Depois: <span class="ci-ui">O segundo fator foi adicionado. A partir de agora é pedido depois
+Pouco depois do início de sessão, não é necessária confirmação adicional; mais tarde, os formulários pedem a sua <span class="ci-ui" data-key="CurrentPassword">Palavra-passe atual</span>.
+Os administradores precisam de um fator diferente de SMS. Depois: <span class="ci-ui" data-key="TwoFactorSetupAdded">O segundo fator foi adicionado. A partir de agora é pedido depois
 da sua palavra-passe.</span>
 
 ## Chaves de acesso {#passkeys}
 
-<span class="ci-ui">Uma chave de acesso inicia a sua sessão com o bloqueio de ecrã do dispositivo (impressão digital, rosto ou PIN) ou uma chave de segurança. Não pode ser roubada por
+<span class="ci-ui" data-key="PasskeyExplanation">Uma chave de acesso inicia a sua sessão com o bloqueio de ecrã do dispositivo (impressão digital, rosto ou PIN) ou uma chave de segurança. Não pode ser roubada por
 phishing e não precisa de palavra-passe.</span> Uma chave de acesso permite um início de sessão completo: com uma chave de acesso, não é pedido outro fator. Também pode utilizá-la como
 segundo passo após a palavra-passe.
 
@@ -289,16 +289,16 @@ Os navegadores só disponibilizam chaves de acesso num **contexto seguro com um 
 | `https://contextindex.example.com` | funcionam |
 | `http://localhost:5184` na própria máquina | funcionam |
 | `http://127.0.0.1:5184` (a predefinição local) | não funcionam com um endereço IP: <span class="ci-msg">As chaves de acesso não funcionam com um endereço IP. Abra o ContextIndex em http://localhost:5184 para as utilizar.</span> |
-| `http://…` com outro nome de anfitrião | <span class="ci-msg">As chaves de acesso precisam de HTTPS (ou http://localhost nesta máquina). Peça a um administrador que configure HTTPS.</span> |
+| `http://…` com outro nome de anfitrião | <span class="ci-msg" data-key="PasskeyNeedsHttps">As chaves de acesso precisam de HTTPS (ou http://localhost nesta máquina). Peça a um administrador que configure HTTPS.</span> |
 | Um nome diferente daquele a que as chaves de acesso estão associadas | <span class="ci-msg">As chaves de acesso deste servidor pertencem a …. Abra o ContextIndex nesse endereço para as utilizar.</span> |
 
 Quando as chaves de acesso não podem funcionar, a página de início de sessão não tem o botão de chave de acesso e as outras páginas explicam o que utilizar em alternativa.
 
 ## Ligações de início de sessão {#sign-in-links}
 
-Quando um administrador as permite, <span class="ci-ui">Enviar-me uma ligação de início de sessão por e-mail</span> abre <span class="ci-ui">Iniciar sessão com uma
-ligação</span> (`/account/sign-in-link`): introduza o seu <span class="ci-ui">Nome de utilizador ou endereço de e-mail</span> e selecione
-<span class="ci-ui">Enviar a ligação</span>. A resposta é sempre <span class="ci-ui">Se os dados pertencerem a uma conta com endereço de
+Quando um administrador as permite, <span class="ci-ui" data-key="SignInLinkOffer">Enviar-me uma ligação de início de sessão por e-mail</span> abre <span class="ci-ui" data-key="SignInLinkTitle">Iniciar sessão com uma
+ligação</span> (`/account/sign-in-link`): introduza o seu <span class="ci-ui" data-key="UserNameOrEmail">Nome de utilizador ou endereço de e-mail</span> e selecione
+<span class="ci-ui" data-key="SignInLinkSend">Enviar a ligação</span>. A resposta é sempre <span class="ci-ui" data-key="SignInLinkSent">Se os dados pertencerem a uma conta com endereço de
 e-mail, a ligação de início de sessão está a caminho.</span>
 
 <Screenshot
@@ -329,18 +329,18 @@ A ligação do e-mail abre esta página no mesmo navegador:
    pedido a seguir).
 
 - A ligação funciona **uma vez**, durante **15 minutos**, e **apenas no navegador onde foi pedida**. Uma ligação reencaminhada, ou aberta noutro
-  navegador, mostra <span class="ci-msg">Esta ligação de início de sessão foi pedida noutro navegador. Abra-a no navegador onde a pediu
+  navegador, mostra <span class="ci-msg" data-key="SignInLinkOtherBrowser">Esta ligação de início de sessão foi pedida noutro navegador. Abra-a no navegador onde a pediu
   ou peça uma nova aqui.</span>
-- Abrir a ligação ainda não inicia a sessão: a página mostra <span class="ci-ui">Continuar o início de sessão</span> (para que os analisadores de e-mail que abrem
+- Abrir a ligação ainda não inicia a sessão: a página mostra <span class="ci-ui" data-key="SignInLinkContinue">Continuar o início de sessão</span> (para que os analisadores de e-mail que abrem
   ligações não as consumam).
 - A ligação substitui a palavra-passe, mas não o segundo fator: <span class="ci-ui">Se a sua conta tiver um segundo fator configurado, este é pedido
   a seguir.</span>
-- No máximo, 3 ligações por conta em 15 minutos. Uma ligação utilizada ou expirada: <span class="ci-msg">Esta ligação de início de sessão não é válida: já foi
+- No máximo, 3 ligações por conta em 15 minutos. Uma ligação utilizada ou expirada: <span class="ci-msg" data-key="SignInLinkInvalid">Esta ligação de início de sessão não é válida: já foi
   utilizada, expirou ou está incompleta. Peça uma nova.</span>
 
 ## O seu perfil: segurança e códigos de recuperação {#your-profile}
 
-Abra o menu do utilizador no canto superior direito → **Perfil** (`/account/profile`). Junto a <span class="ci-ui">Alterar palavra-passe</span>, existem duas
+Abra o menu do utilizador no canto superior direito → **Perfil** (`/account/profile`). Junto a <span class="ci-ui" data-key="ChangePassword">Alterar palavra-passe</span>, existem duas
 secções para contas locais.
 
 ### Códigos de recuperação no perfil {#recovery-codes-in-the-profile}
@@ -357,15 +357,15 @@ secções para contas locais.
 />
 
 1. <span class="ci-ui">Códigos de recuperação por utilizar: … de 10.</span>
-2. Com dois ou menos: <span class="ci-ui">Restam poucos códigos de recuperação. Crie já um novo conjunto para não ficar sem acesso.</span>
-3. <span class="ci-ui">Confirme com a sua palavra-passe</span>: <span class="ci-ui">Um novo conjunto substitui todos os códigos atuais: os antigos deixam de
+2. Com dois ou menos: <span class="ci-ui" data-key="RecoveryCodesLow">Restam poucos códigos de recuperação. Crie já um novo conjunto para não ficar sem acesso.</span>
+3. <span class="ci-ui" data-key="RecoveryCodesPasswordLabel">Confirme com a sua palavra-passe</span>: <span class="ci-ui" data-key="RecoveryCodesRegenerateHint">Um novo conjunto substitui todos os códigos atuais: os antigos deixam de
    funcionar.</span> As palavras-passe incorretas são contabilizadas como numa alteração de palavra-passe (5 em 15 minutos).
-4. <span class="ci-ui">Criar novos códigos de recuperação</span>: apresenta o novo conjunto uma única vez com Copiar, Transferir e Imprimir; guarde-o e, em seguida, selecione
-   <span class="ci-ui">Já os guardei</span>.
+4. <span class="ci-ui" data-key="RecoveryCodesRegenerate">Criar novos códigos de recuperação</span>: apresenta o novo conjunto uma única vez com Copiar, Transferir e Imprimir; guarde-o e, em seguida, selecione
+   <span class="ci-ui" data-key="RecoveryCodesDone">Já os guardei</span>.
 
 ### Segurança: chaves de acesso e segundos fatores {#security}
 
-<span class="ci-ui">Chaves de acesso e segundos fatores da sua conta. O segundo fator é pedido depois da palavra-passe; em alternativa, os códigos de recuperação
+<span class="ci-ui" data-key="SecuritySectionHint">Chaves de acesso e segundos fatores da sua conta. O segundo fator é pedido depois da palavra-passe; em alternativa, os códigos de recuperação
 funcionam sempre.</span>
 
 <Screenshot
@@ -380,28 +380,28 @@ funcionam sempre.</span>
   ]}
 />
 
-1. **Confirme a sua identidade** primeiro: <span class="ci-ui">Confirme a sua identidade para adicionar, mudar o nome ou remover métodos de início de sessão.</span> Introduza a
-   <span class="ci-ui">Palavra-passe atual</span> e selecione <span class="ci-ui">Confirmar</span>, ou <span class="ci-ui">Confirmar com uma
+1. **Confirme a sua identidade** primeiro: <span class="ci-ui" data-key="SecurityConfirmIntro">Confirme a sua identidade para adicionar, mudar o nome ou remover métodos de início de sessão.</span> Introduza a
+   <span class="ci-ui" data-key="CurrentPassword">Palavra-passe atual</span> e selecione <span class="ci-ui" data-key="Confirm">Confirmar</span>, ou <span class="ci-ui" data-key="SecurityConfirmWithPasskey">Confirmar com uma
    chave de acesso</span>. Nos 10 minutos imediatamente após o início de sessão, esta confirmação não é necessária. Em seguida: <span class="ci-ui">Identidade confirmada: pode fazer alterações até
    ….</span> (10 minutos).
 2. Os seus métodos: tipo, nome, endereço ou número parcialmente oculto, data de adição e da última utilização. Se não houver nenhum:
-   <span class="ci-ui">Ainda não há chaves de acesso nem segundos fatores.</span>
-3. <span class="ci-ui">Mudar o nome</span> e <span class="ci-ui">Remover</span> (<span class="ci-ui">Remover …? Este método deixa de poder ser utilizado para
+   <span class="ci-ui" data-key="SecurityNoMethods">Ainda não há chaves de acesso nem segundos fatores.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Mudar o nome</span> e <span class="ci-ui" data-key="PluginUninstall">Remover</span> (<span class="ci-ui">Remover …? Este método deixa de poder ser utilizado para
    iniciar sessão. Os dispositivos memorizados voltam a pedir um segundo fator.</span>). Não pode remover o último segundo fator exigido pela política:
-   <span class="ci-msg">A sua conta exige um segundo fator: adicione outro antes de remover este.</span>
-4. <span class="ci-ui">Adicionar uma chave de acesso</span>, <span class="ci-ui">Adicionar uma aplicação de autenticação</span>, <span class="ci-ui">Adicionar códigos por
-   e-mail</span>, <span class="ci-ui">Adicionar códigos por SMS</span>: apenas os tipos permitidos por um administrador e que funcionam neste servidor.
-5. <span class="ci-ui">Esquecer os dispositivos memorizados</span>: todos os navegadores memorizados voltam a pedir o segundo fator. Só aparece quando
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">A sua conta exige um segundo fator: adicione outro antes de remover este.</span>
+4. <span class="ci-ui" data-key="PasskeyAdd">Adicionar uma chave de acesso</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Adicionar uma aplicação de autenticação</span>, <span class="ci-ui" data-key="EmailCodeAdd">Adicionar códigos por
+   e-mail</span>, <span class="ci-ui" data-key="SmsCodeAdd">Adicionar códigos por SMS</span>: apenas os tipos permitidos por um administrador e que funcionam neste servidor.
+5. <span class="ci-ui" data-key="SecurityForgetDevices">Esquecer os dispositivos memorizados</span>: todos os navegadores memorizados voltam a pedir o segundo fator. Só aparece quando
    é permitido memorizar dispositivos.
 
 Como adicionar cada método:
 
 | Método | Passos | Notas |
 |---|---|---|
-| <span class="ci-ui">Chave de acesso</span> | Um nome (opcional, <span class="ci-ui">p. ex., Portátil ou YubiKey</span>), <span class="ci-ui">Criar a chave de acesso</span> e, em seguida, o pedido do navegador. | Requer HTTPS ou `http://localhost`. Várias por conta. |
-| <span class="ci-ui">Aplicação de autenticação</span> | Leia o código QR (ou introduza a chave), introduza o primeiro <span class="ci-ui">Código da aplicação de autenticação</span>, selecione <span class="ci-ui">Confirmar e adicionar</span>. | Funciona offline. A chave é guardada de forma encriptada e nunca volta a ser apresentada. |
-| <span class="ci-ui">Código por e-mail</span> | <span class="ci-ui">Enviar um código de confirmação</span> para o endereço da sua conta, introduzir o código, adicionar. | Requer um serviço de e-mail funcional e um endereço de e-mail na sua conta (<span class="ci-ui">Os códigos por e-mail precisam de um endereço de e-mail na sua conta. Peça a um administrador que adicione um.</span>). |
-| <span class="ci-ui">Código por SMS</span> | <span class="ci-ui">Número de telemóvel</span> em formato internacional (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui">Enviar um código de confirmação</span>, introduzir o código. | <span class="ci-ui">O SMS é o segundo fator mais fraco (troca de cartão SIM, interceção). Os administradores precisam de outro fator além do SMS.</span> |
+| <span class="ci-ui" data-key="SignInKindPasskey">Chave de acesso</span> | Um nome (opcional, <span class="ci-ui" data-key="PasskeyNamePlaceholder">p. ex., Portátil ou YubiKey</span>), <span class="ci-ui" data-key="PasskeyCreate">Criar a chave de acesso</span> e, em seguida, o pedido do navegador. | Requer HTTPS ou `http://localhost`. Várias por conta. |
+| <span class="ci-ui" data-key="SignInKindAuthenticator">Aplicação de autenticação</span> | Leia o código QR (ou introduza a chave), introduza o primeiro <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Código da aplicação de autenticação</span>, selecione <span class="ci-ui" data-key="AuthenticatorConfirm">Confirmar e adicionar</span>. | Funciona offline. A chave é guardada de forma encriptada e nunca volta a ser apresentada. |
+| <span class="ci-ui" data-key="SignInKindEmail">Código por e-mail</span> | <span class="ci-ui" data-key="EmailCodeSend">Enviar um código de confirmação</span> para o endereço da sua conta, introduzir o código, adicionar. | Requer um serviço de e-mail funcional e um endereço de e-mail na sua conta (<span class="ci-ui" data-key="EmailCodeNoAddress">Os códigos por e-mail precisam de um endereço de e-mail na sua conta. Peça a um administrador que adicione um.</span>). |
+| <span class="ci-ui" data-key="SignInKindSms">Código por SMS</span> | <span class="ci-ui" data-key="SmsPhoneNumber">Número de telemóvel</span> em formato internacional (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui" data-key="EmailCodeSend">Enviar um código de confirmação</span>, introduzir o código. | <span class="ci-ui" data-key="SmsWeakestHint">O SMS é o segundo fator mais fraco (troca de cartão SIM, interceção). Os administradores precisam de outro fator além do SMS.</span> |
 
 Até 10 métodos por tipo. Cada alteração é registada no [registo de auditoria](../administration/security-and-audit), nunca com um código ou uma chave.
 

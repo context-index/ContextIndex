@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Utilisateurs et accès** permet à un administrateur de créer des comptes, de leur attribuer un rôle et de décider quels projets ils peuvent lire ou gérer.
 Ouvrez cette page dans la barre latérale sous **Administration → Utilisateurs et accès** (adresse `/admin/users`). Seuls les administrateurs la voient ; son titre
-est <span class="ci-ui">Utilisateurs et accès</span>, avec le sous-titre <span class="ci-ui">Comptes, rôles et autorisations des
+est <span class="ci-ui" data-key="NavUsersAccess">Utilisateurs et accès</span>, avec le sous-titre <span class="ci-ui" data-key="UsersSubtitle">Comptes, rôles et autorisations des
 projets.</span>
 
 <Screenshot
@@ -20,24 +20,24 @@ projets.</span>
   ]}
 />
 
-1. <span class="ci-ui">Nouvel utilisateur</span> : crée un compte local ([ci-dessous](#create-a-user)).
-2. <span class="ci-ui">Comptes utilisateur</span> : chaque compte avec son rôle, son statut et sa dernière connexion ([ci-dessous](#user-accounts)).
-3. <span class="ci-ui">Autorisations des projets</span> : qui peut lire ou gérer quel projet ([ci-dessous](#project-permissions)).
+1. <span class="ci-ui" data-key="NewUser">Nouvel utilisateur</span> : crée un compte local ([ci-dessous](#create-a-user)).
+2. <span class="ci-ui" data-key="UserAccounts">Comptes utilisateur</span> : chaque compte avec son rôle, son statut et sa dernière connexion ([ci-dessous](#user-accounts)).
+3. <span class="ci-ui" data-key="ProjectPermissions">Autorisations des projets</span> : qui peut lire ou gérer quel projet ([ci-dessous](#project-permissions)).
 
 ### « La réinitialisation par e-mail n'est pas disponible » {#password-reset-by-e-mail-is-not-available}
 
 Lorsque les utilisateurs ne peuvent pas réinitialiser un mot de passe oublié par e-mail, la page affiche un avis au-dessus des comptes :
-<span class="ci-ui">La réinitialisation par e-mail n'est pas disponible : l'e-mail (SMTP) n'est pas configuré, son dernier test a échoué ou la réinitialisation est
-désactivée. Les utilisateurs peuvent toujours utiliser les codes de récupération.</span> avec le lien <span class="ci-ui">Paramètres e-mail</span>. La page de connexion
-n'affiche alors aucun lien <span class="ci-ui">Mot de passe oublié ?</span>. L'un des éléments suivants manque :
+<span class="ci-ui" data-key="EmailResetUnavailableAdmin">La réinitialisation par e-mail n'est pas disponible : l'e-mail (SMTP) n'est pas configuré, son dernier test a échoué ou la réinitialisation est
+désactivée. Les utilisateurs peuvent toujours utiliser les codes de récupération.</span> avec le lien <span class="ci-ui" data-key="EmailResetSmtpSettings">Paramètres e-mail</span>. La page de connexion
+n'affiche alors aucun lien <span class="ci-ui" data-key="ForgotPassword">Mot de passe oublié ?</span>. L'un des éléments suivants manque :
 
 | Cause | Solution |
 |---|---|
-| Le canal e-mail est désactivé, ou aucun serveur SMTP ou expéditeur n'est configuré. | [Notifications → E-mail](./notifications#e-mail-smtp) : activez <span class="ci-ui">Envoyer des e-mails</span>, saisissez le serveur et l'expéditeur, puis enregistrez. |
-| <span class="ci-ui">Réinitialisation du mot de passe par e-mail</span> est désactivé. | Activez ce paramètre dans la même section. |
-| Aucun message de test n'a été envoyé avec les paramètres actuels, ou un paramètre ou le mot de passe SMTP a changé depuis. | <span class="ci-ui">Envoyer un e-mail de test</span>. |
+| Le canal e-mail est désactivé, ou aucun serveur SMTP ou expéditeur n'est configuré. | [Notifications → E-mail](./notifications#e-mail-smtp) : activez <span class="ci-ui" data-key="NtfEmailEnabled">Envoyer des e-mails</span>, saisissez le serveur et l'expéditeur, puis enregistrez. |
+| <span class="ci-ui" data-key="NtfEmailPasswordReset">Réinitialisation du mot de passe par e-mail</span> est désactivé. | Activez ce paramètre dans la même section. |
+| Aucun message de test n'a été envoyé avec les paramètres actuels, ou un paramètre ou le mot de passe SMTP a changé depuis. | <span class="ci-ui" data-key="NtfSendTestEmail">Envoyer un e-mail de test</span>. |
 | Le dernier test a échoué. | Corrigez les paramètres et refaites le test. |
-| Aucune adresse publique n'est connue pour le lien (mode Central). | Définissez `ContextIndex:PublicBaseUrl` ou l'<span class="ci-ui">Adresse publique de ContextIndex</span> dans Notifications → Général. |
+| Aucune adresse publique n'est connue pour le lien (mode Central). | Définissez `ContextIndex:PublicBaseUrl` ou l'<span class="ci-ui" data-key="NtfPublicBaseUrl">Adresse publique de ContextIndex</span> dans Notifications → Général. |
 
 Les codes de récupération, les réinitialisations par un administrateur et la ligne de commande fonctionnent dans tous les cas ([Récupération du mot de passe](./password-recovery)).
 
@@ -48,13 +48,13 @@ sur quels projets.
 
 | Rôle | Aide dans le formulaire | Autorisations accordées |
 |---|---|---|
-| <span class="ci-ui">Administrateur</span> | <span class="ci-ui">Accès complet, y compris aux utilisateurs, aux paramètres et à tous les projets.</span> | Tous les projets (lecture et gestion) sans attribution, et toutes les pages d'administration (Administration, IA et les pages réservées aux administrateurs sous Supervision et Développeurs). |
-| <span class="ci-ui">Mainteneur</span> | <span class="ci-ui">Gère les projets pour lesquels il dispose d'une attribution de gestion ; lit les projets attribués.</span> | Lit les projets pour lesquels il dispose d'une attribution de lecture ou de gestion ; modifie les projets, leurs dossiers et leur indexation lorsqu'il dispose d'une attribution de gestion. |
-| <span class="ci-ui">Lecteur</span> | <span class="ci-ui">Lit les projets attribués et n'en gère aucun : le rôle plafonne chaque attribution, y compris les attributions de gestion à ses groupes du fournisseur d'identité.</span> | Lit (recherche, explorateur, graphe, chat IA, API, MCP) les projets pour lesquels il dispose d'une attribution. Une attribution de gestion, y compris à un groupe, ne donne à un lecteur qu'un accès en lecture. |
+| <span class="ci-ui" data-key="RoleAdministrator">Administrateur</span> | <span class="ci-ui" data-key="RoleAdministratorHint">Accès complet, y compris aux utilisateurs, aux paramètres et à tous les projets.</span> | Tous les projets (lecture et gestion) sans attribution, et toutes les pages d'administration (Administration, IA et les pages réservées aux administrateurs sous Supervision et Développeurs). |
+| <span class="ci-ui" data-key="RoleMaintainer">Mainteneur</span> | <span class="ci-ui" data-key="RoleMaintainerHint">Gère les projets pour lesquels il dispose d'une attribution de gestion ; lit les projets attribués.</span> | Lit les projets pour lesquels il dispose d'une attribution de lecture ou de gestion ; modifie les projets, leurs dossiers et leur indexation lorsqu'il dispose d'une attribution de gestion. |
+| <span class="ci-ui" data-key="RoleReader">Lecteur</span> | <span class="ci-ui" data-key="RoleReaderHint">Lit les projets attribués et n'en gère aucun : le rôle plafonne chaque attribution, y compris les attributions de gestion à ses groupes du fournisseur d'identité.</span> | Lit (recherche, explorateur, graphe, chat IA, API, MCP) les projets pour lesquels il dispose d'une attribution. Une attribution de gestion, y compris à un groupe, ne donne à un lecteur qu'un accès en lecture. |
 
 :::info[Refus par défaut]
 
-Un utilisateur qui n'est pas administrateur ne voit **aucun projet** tant qu'une attribution ne lui donne pas accès : <span class="ci-ui">Aucune autorisation explicite.
+Un utilisateur qui n'est pas administrateur ne voit **aucun projet** tant qu'une attribution ne lui donne pas accès : <span class="ci-ui" data-key="NoPermissions">Aucune autorisation explicite.
 Les administrateurs ont accès à tout ; les autres utilisateurs ont besoin d'une attribution.</span>
 
 Les clés d'API et les jetons OAuth des clients MCP distants sont toujours en lecture seule, quel que soit le rôle de leur propriétaire. Une clé d'API limitée à
@@ -76,22 +76,22 @@ certains projets ne peut lire, parmi ceux-ci, que les projets que son propriéta
   ]}
 />
 
-1. <span class="ci-ui">Nom d'utilisateur</span> avec l'adresse e-mail en dessous. Votre propre compte porte le badge <span class="ci-ui">vous</span>.
-2. <span class="ci-ui">Rôle</span> : Administrateur (violet, avec un bouclier), Mainteneur ou Lecteur.
-3. <span class="ci-ui">Statut</span> : <span class="ci-ui">Actif</span>, <span class="ci-ui">Désactivé</span> ou
-   <span class="ci-ui">Verrouillé</span>. Les comptes créés par [authentification unique](./single-sign-on) portent également le badge
-   <span class="ci-ui">externe</span>. Les comptes locaux peuvent porter un badge de codes de récupération : <span class="ci-ui">Codes en attente</span> (<span
-   class="ci-ui">L'utilisateur enregistre un nouveau jeu de codes de récupération à sa prochaine connexion.</span>) ou, lorsqu'il reste au plus deux codes inutilisés,
+1. <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> avec l'adresse e-mail en dessous. Votre propre compte porte le badge <span class="ci-ui" data-key="You">vous</span>.
+2. <span class="ci-ui" data-key="PrincipalRole">Rôle</span> : Administrateur (violet, avec un bouclier), Mainteneur ou Lecteur.
+3. <span class="ci-ui" data-key="AiStatus">Statut</span> : <span class="ci-ui" data-key="Active">Actif</span>, <span class="ci-ui" data-key="Disabled">Désactivé</span> ou
+   <span class="ci-ui" data-key="LockedOut">Verrouillé</span>. Les comptes créés par [authentification unique](./single-sign-on) portent également le badge
+   <span class="ci-ui" data-key="ExternalAccount">externe</span>. Les comptes locaux peuvent porter un badge de codes de récupération : <span class="ci-ui" data-key="RecoveryCodesPending">Codes en attente</span> (<span
+   class="ci-ui" data-key="RecoveryCodesPendingHint">L'utilisateur enregistre un nouveau jeu de codes de récupération à sa prochaine connexion.</span>) ou, lorsqu'il reste au plus deux codes inutilisés,
    <span class="ci-ui">… codes restants</span>.
-4. <span class="ci-ui">Dernière connexion</span> et <span class="ci-ui">Créé</span>.
-5. Les boutons de la ligne : <span class="ci-ui">Déverrouiller</span> (uniquement pour un compte verrouillé), <span class="ci-ui">Modifier</span>,
-   <span class="ci-ui">Réinitialiser le mot de passe</span>, <span class="ci-ui">Régénérer les codes de récupération</span> et <span class="ci-ui">Réinitialiser les méthodes de
-   connexion</span> (comptes locaux uniquement ; le dernier seulement si le compte possède une méthode), et <span class="ci-ui">Supprimer</span> (sauf pour
+4. <span class="ci-ui" data-key="LastLogin">Dernière connexion</span> et <span class="ci-ui" data-key="Created">Créé</span>.
+5. Les boutons de la ligne : <span class="ci-ui" data-key="UnlockUser">Déverrouiller</span> (uniquement pour un compte verrouillé), <span class="ci-ui" data-key="Edit">Modifier</span>,
+   <span class="ci-ui" data-key="ResetPassword">Réinitialiser le mot de passe</span>, <span class="ci-ui" data-key="RegenerateRecoveryCodes">Régénérer les codes de récupération</span> et <span class="ci-ui" data-key="ResetSignInMethods">Réinitialiser les méthodes de
+   connexion</span> (comptes locaux uniquement ; le dernier seulement si le compte possède une méthode), et <span class="ci-ui" data-key="Delete">Supprimer</span> (sauf pour
    votre propre compte).
 
-La colonne <span class="ci-ui">Méthodes de connexion</span> (entre <span class="ci-ui">Statut</span> et <span class="ci-ui">Dernière
+La colonne <span class="ci-ui" data-key="NavSignInMethods">Méthodes de connexion</span> (entre <span class="ci-ui" data-key="AiStatus">Statut</span> et <span class="ci-ui" data-key="LastLogin">Dernière
 connexion</span>) indique ce qu'un compte local possède en plus de son mot de passe : des badges indiquant le nombre de clés d'accès, d'applications d'authentification, d'adresses
-e-mail pour les codes et de numéros de SMS, ou <span class="ci-ui">Mot de passe uniquement</span>. Les comptes d'authentification unique affichent <span class="ci-ui">Chez le
+e-mail pour les codes et de numéros de SMS, ou <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Mot de passe uniquement</span>. Les comptes d'authentification unique affichent <span class="ci-ui" data-key="SignInMethodsAtProvider">Chez le
 fournisseur d'identité</span>. Les méthodes autorisées et exigées sont définies sous [Méthodes de connexion](./sign-in-methods).
 
 <Screenshot
@@ -106,27 +106,27 @@ fournisseur d'identité</span>. Les méthodes autorisées et exigées sont défi
   ]}
 />
 
-1. Un badge de codes de récupération : <span class="ci-ui">Codes en attente</span> ou <span class="ci-ui">… codes restants</span>.
+1. Un badge de codes de récupération : <span class="ci-ui" data-key="RecoveryCodesPending">Codes en attente</span> ou <span class="ci-ui">… codes restants</span>.
 2. Les méthodes du compte, avec un badge par type indiquant leur nombre (clé d'accès, application d'authentification, code par e-mail, code par SMS).
-3. <span class="ci-ui">Mot de passe uniquement</span> : aucun second facteur ni clé d'accès.
-4. <span class="ci-ui">Régénérer les codes de récupération</span> ([ci-dessous](#regenerate-recovery-codes)).
-5. <span class="ci-ui">Réinitialiser les méthodes de connexion</span> ([ci-dessous](#reset-sign-in-methods)).
+3. <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Mot de passe uniquement</span> : aucun second facteur ni clé d'accès.
+4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Régénérer les codes de récupération</span> ([ci-dessous](#regenerate-recovery-codes)).
+5. <span class="ci-ui" data-key="ResetSignInMethods">Réinitialiser les méthodes de connexion</span> ([ci-dessous](#reset-sign-in-methods)).
 
-Les colonnes <span class="ci-ui">Nom d'utilisateur</span>, <span class="ci-ui">Nom d'affichage</span>, <span class="ci-ui">Dernière connexion</span> et
-<span class="ci-ui">Créé</span> peuvent être triées.
+Les colonnes <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span>, <span class="ci-ui" data-key="DisplayName">Nom d'affichage</span>, <span class="ci-ui" data-key="LastLogin">Dernière connexion</span> et
+<span class="ci-ui" data-key="Created">Créé</span> peuvent être triées.
 
 | Statut | Signification | Action à effectuer |
 |---|---|---|
-| <span class="ci-ui">Actif</span> | Le compte peut se connecter. | |
-| <span class="ci-ui">Désactivé</span> | Un administrateur l'a désactivé. Il ne peut pas se connecter, ses clés d'API cessent de fonctionner et toute session ouverte se termine à la prochaine vérification (dans un délai d'une minute). | <span class="ci-ui">Modifier</span> → <span class="ci-ui">Activé</span>. |
-| <span class="ci-ui">Verrouillé</span> | 5 mots de passe incorrects consécutifs ; le compte est verrouillé pendant 15 minutes. En mode Local, les connexions depuis la même machine ne verrouillent jamais un compte. | Attendez 15 minutes ou sélectionnez <span class="ci-ui">Déverrouiller</span> ([ci-dessous](#unlock-an-account)). Sur le serveur, [`contextindex unlock <user>`](../cli/users) fait de même (`contextindex reset-password` déverrouille aussi le compte). Une réinitialisation du mot de passe sur cette page met également fin au verrouillage et remet à zéro le nombre d'échecs de connexion. |
+| <span class="ci-ui" data-key="Active">Actif</span> | Le compte peut se connecter. | |
+| <span class="ci-ui" data-key="Disabled">Désactivé</span> | Un administrateur l'a désactivé. Il ne peut pas se connecter, ses clés d'API cessent de fonctionner et toute session ouverte se termine à la prochaine vérification (dans un délai d'une minute). | <span class="ci-ui" data-key="Edit">Modifier</span> → <span class="ci-ui" data-key="Enabled">Activé</span>. |
+| <span class="ci-ui" data-key="LockedOut">Verrouillé</span> | 5 mots de passe incorrects consécutifs ; le compte est verrouillé pendant 15 minutes. En mode Local, les connexions depuis la même machine ne verrouillent jamais un compte. | Attendez 15 minutes ou sélectionnez <span class="ci-ui" data-key="UnlockUser">Déverrouiller</span> ([ci-dessous](#unlock-an-account)). Sur le serveur, [`contextindex unlock <user>`](../cli/users) fait de même (`contextindex reset-password` déverrouille aussi le compte). Une réinitialisation du mot de passe sur cette page met également fin au verrouillage et remet à zéro le nombre d'échecs de connexion. |
 
 ## Déverrouiller un compte {#unlock-an-account}
 
-Un compte verrouillé possède le bouton <span class="ci-ui">Déverrouiller</span> (un cadenas ; pour les lecteurs d'écran, <span class="ci-ui">Déverrouiller …</span>)
+Un compte verrouillé possède le bouton <span class="ci-ui" data-key="UnlockUser">Déverrouiller</span> (un cadenas ; pour les lecteurs d'écran, <span class="ci-ui">Déverrouiller …</span>)
 sur sa ligne. Seuls les administrateurs le voient. Il met immédiatement fin au verrouillage et remet à zéro le nombre d'échecs de connexion, **sans** changer le
 mot de passe ni terminer les sessions de l'utilisateur, exactement comme [`contextindex unlock`](../cli/users). L'action est confirmée par
-<span class="ci-ui">… a été déverrouillé et peut se reconnecter.</span> et le statut passe à <span class="ci-ui">Actif</span>. L'action
+<span class="ci-ui">… a été déverrouillé et peut se reconnecter.</span> et le statut passe à <span class="ci-ui" data-key="Active">Actif</span>. L'action
 est enregistrée dans le journal d'audit sous `user.unlocked` et fait l'objet d'une notification de modification administrative (`security.admin_change`).
 
 ## Créer un utilisateur {#create-a-user}
@@ -146,12 +146,12 @@ est enregistrée dans le journal d'audit sous `user.unlocked` et fait l'objet d'
 
 | # | Champ | Règles | Remarques |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Nom d'utilisateur</span> | Obligatoire, au plus 64 caractères ; lettres, chiffres et `- . _ @ +` ; unique. | Utilisé pour se connecter. Il ne peut plus être modifié ensuite. |
-| 2 | <span class="ci-ui">Nom d'affichage</span> | Facultatif, au plus 120 caractères. | Affiché dans l'interface et le journal d'audit. Si le champ est vide : le nom d'utilisateur. |
-| 3 | <span class="ci-ui">E-mail</span> | Facultatif, au plus 256 caractères. | Nécessaire pour les notifications par e-mail. Plusieurs comptes peuvent partager une adresse. |
-| 4 | <span class="ci-ui">Rôle</span> | Administrateur, Mainteneur ou Lecteur (par défaut : Lecteur). | L'aide sous le champ explique le rôle sélectionné. |
-| 5 | <span class="ci-ui">Mot de passe</span> | <span class="ci-ui">Au moins 12 caractères, dont au moins 4 caractères différents.</span> | Aucune autre règle : les longues phrases de passe sont les bienvenues. |
-| 6 | <span class="ci-ui">Enregistrer</span> | Activé lorsqu'un nom d'utilisateur et un mot de passe sont saisis. | Puis <span class="ci-ui">Utilisateur … créé.</span> |
+| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> | Obligatoire, au plus 64 caractères ; lettres, chiffres et `- . _ @ +` ; unique. | Utilisé pour se connecter. Il ne peut plus être modifié ensuite. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Nom d'affichage</span> | Facultatif, au plus 120 caractères. | Affiché dans l'interface et le journal d'audit. Si le champ est vide : le nom d'utilisateur. |
+| 3 | <span class="ci-ui" data-key="Email">E-mail</span> | Facultatif, au plus 256 caractères. | Nécessaire pour les notifications par e-mail. Plusieurs comptes peuvent partager une adresse. |
+| 4 | <span class="ci-ui" data-key="PrincipalRole">Rôle</span> | Administrateur, Mainteneur ou Lecteur (par défaut : Lecteur). | L'aide sous le champ explique le rôle sélectionné. |
+| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span> | <span class="ci-ui" data-key="PasswordRules">Au moins 12 caractères, dont au moins 4 caractères différents.</span> | Aucune autre règle : les longues phrases de passe sont les bienvenues. |
+| 6 | <span class="ci-ui" data-key="PluginCredentialSave">Enregistrer</span> | Activé lorsqu'un nom d'utilisateur et un mot de passe sont saisis. | Puis <span class="ci-ui">Utilisateur … créé.</span> |
 
 Un nouvel utilisateur ne voit aucun projet tant que vous n'ajoutez pas une [autorisation de projet](#project-permissions). À la première connexion, l'utilisateur enregistre 10
 [codes de récupération](./password-recovery#recovery-codes) avant toute autre action et configure un second facteur si [Méthodes de
@@ -169,21 +169,21 @@ connexion](./sign-in-methods) l'exige. L'adresse e-mail reçoit également les l
   ]}
 />
 
-1. <span class="ci-ui">Nom d'utilisateur</span> : en lecture seule.
-2. <span class="ci-ui">Rôle</span> : prend effet immédiatement ; les sessions ouvertes de l'utilisateur sont déconnectées à la prochaine vérification.
-3. <span class="ci-ui">Activé</span> : désactiver ce commutateur désactive le compte (statut <span class="ci-ui">Désactivé</span>).
+1. <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> : en lecture seule.
+2. <span class="ci-ui" data-key="PrincipalRole">Rôle</span> : prend effet immédiatement ; les sessions ouvertes de l'utilisateur sont déconnectées à la prochaine vérification.
+3. <span class="ci-ui" data-key="Enabled">Activé</span> : désactiver ce commutateur désactive le compte (statut <span class="ci-ui" data-key="Disabled">Désactivé</span>).
 
-Les champs <span class="ci-ui">Nom d'affichage</span> et <span class="ci-ui">E-mail</span> peuvent également être modifiés. L'enregistrement est confirmé par
+Les champs <span class="ci-ui" data-key="DisplayName">Nom d'affichage</span> et <span class="ci-ui" data-key="Email">E-mail</span> peuvent également être modifiés. L'enregistrement est confirmé par
 <span class="ci-ui">Utilisateur … mis à jour.</span>
 
 ## Réinitialiser un mot de passe {#reset-a-password}
 
-Le bouton en forme de clé d'un compte local ouvre <span class="ci-ui">Réinitialiser le mot de passe de …</span> avec <span class="ci-ui">Nouveau mot de passe</span>
-et <span class="ci-ui">Confirmer le mot de passe</span> (les mêmes règles que ci-dessus). Des saisies différentes affichent <span class="ci-msg">Les mots de passe
-ne correspondent pas.</span> et laissent <span class="ci-ui">Réinitialiser le mot de passe</span> désactivé. Ensuite : <span class="ci-ui">Le mot de passe de … a été
+Le bouton en forme de clé d'un compte local ouvre <span class="ci-ui">Réinitialiser le mot de passe de …</span> avec <span class="ci-ui" data-key="NewPassword">Nouveau mot de passe</span>
+et <span class="ci-ui" data-key="ConfirmPassword">Confirmer le mot de passe</span> (les mêmes règles que ci-dessus). Des saisies différentes affichent <span class="ci-msg" data-key="PasswordMismatch">Les mots de passe
+ne correspondent pas.</span> et laissent <span class="ci-ui" data-key="ResetPassword">Réinitialiser le mot de passe</span> désactivé. Ensuite : <span class="ci-ui">Le mot de passe de … a été
 réinitialisé.</span> Les autres sessions de l'utilisateur se terminent à la prochaine vérification. La réinitialisation met également fin au verrouillage et la liste affiche immédiatement le compte comme
-<span class="ci-ui">Actif</span>. Les codes de récupération de l'utilisateur cessent de fonctionner : à la prochaine connexion, l'utilisateur enregistre un nouveau jeu (la
-ligne affiche <span class="ci-ui">Codes en attente</span> jusque-là). Les seconds facteurs sont conservés ; pour les retirer également, utilisez
+<span class="ci-ui" data-key="Active">Actif</span>. Les codes de récupération de l'utilisateur cessent de fonctionner : à la prochaine connexion, l'utilisateur enregistre un nouveau jeu (la
+ligne affiche <span class="ci-ui" data-key="RecoveryCodesPending">Codes en attente</span> jusque-là). Les seconds facteurs sont conservés ; pour les retirer également, utilisez
 [Réinitialiser les méthodes de connexion](#reset-sign-in-methods).
 
 Les comptes d'[authentification unique](./single-sign-on) n'ont ni mot de passe dans ContextIndex ni bouton de réinitialisation. Si le seul administrateur a
@@ -191,14 +191,14 @@ perdu son mot de passe, réinitialisez-le sur le serveur avec [`contextindex res
 
 ## Régénérer les codes de récupération {#regenerate-recovery-codes}
 
-Le bouton en forme de bouclier <span class="ci-ui">Régénérer les codes de récupération</span> demande <span class="ci-ui">Les codes de récupération actuels de … cessent
+Le bouton en forme de bouclier <span class="ci-ui" data-key="RegenerateRecoveryCodes">Régénérer les codes de récupération</span> demande <span class="ci-ui">Les codes de récupération actuels de … cessent
 immédiatement de fonctionner. … verra et enregistrera un nouveau jeu à sa prochaine connexion.</span> Utilisez-le lorsque les codes d'un utilisateur ont pu être vus par quelqu'un d'autre.
 Ensuite : <span class="ci-ui">Les codes de récupération de … ont été invalidés ; de nouveaux seront affichés à la prochaine connexion.</span> Les administrateurs
 ne voient jamais les nouveaux codes : seul l'utilisateur les voit. L'action est enregistrée sous `user.recovery-codes-regenerated`.
 
 ## Réinitialiser les méthodes de connexion {#reset-sign-in-methods}
 
-Pour un utilisateur qui a perdu son téléphone ou sa clé d'accès **et** ses codes de récupération. Le bouton en forme d'empreinte digitale <span class="ci-ui">Réinitialiser les méthodes de
+Pour un utilisateur qui a perdu son téléphone ou sa clé d'accès **et** ses codes de récupération. Le bouton en forme d'empreinte digitale <span class="ci-ui" data-key="ResetSignInMethods">Réinitialiser les méthodes de
 connexion</span> demande <span class="ci-ui">Retirer toutes les clés d'accès et tous les seconds facteurs de … ? Ses sessions se terminent ; à sa prochaine connexion, cette personne
 enregistre de nouveaux codes de récupération et configure à nouveau un second facteur s'il est exigé.</span> Ensuite : <span class="ci-ui">Les méthodes de connexion de …
 ont été réinitialisées.</span> Les appareils mémorisés sont également oubliés. Le mot de passe est conservé ; réinitialisez-le séparément si nécessaire. L'action est enregistrée sous
@@ -217,8 +217,8 @@ Une **attribution** (une autorisation de projet) donne à un **principal** l'acc
 
 - **Principal** : un utilisateur, un rôle (tous les utilisateurs ayant le rôle Mainteneur ou Lecteur) ou un groupe du fournisseur d'identité (tous les utilisateurs dont le
   claim groups contient ce nom à la connexion).
-- **Niveau** : <span class="ci-ui">Lire</span> (recherche, explorateur, graphe, chat IA, API et MCP sur le projet) ou <span
-  class="ci-ui">Gérer</span> (Lire, plus la modification des paramètres, des dossiers et des exclusions du projet et le lancement de l'indexation). Il n'existe pas de
+- **Niveau** : <span class="ci-ui" data-key="AccessRead">Lire</span> (recherche, explorateur, graphe, chat IA, API et MCP sur le projet) ou <span
+  class="ci-ui" data-key="AccessManage">Gérer</span> (Lire, plus la modification des paramètres, des dossiers et des exclusions du projet et le lancement de l'indexation). Il n'existe pas de
   niveau d'écriture distinct : le contenu indexé ne peut être modifié que par l'indexation des sources.
 - **Plafond** : le rôle de l'utilisateur limite ce que chaque attribution permet de faire ([ci-dessous](#the-role-caps-every-grant)). Une attribution plafonnée par le rôle est conservée
   telle quelle, et son niveau effectif est affiché à côté.
@@ -226,7 +226,7 @@ Une **attribution** (une autorisation de projet) donne à un **principal** l'acc
 Sans attribution, un utilisateur qui n'est pas administrateur ne voit aucun projet. Les attributions sont vérifiées à chaque accès ; toute attribution nouvelle ou révoquée
 prend donc effet en quelques secondes, y compris pour les sessions ouvertes, les clés d'API et les clients MCP de l'utilisateur.
 
-<span class="ci-ui">Accordez un accès en lecture ou en gestion par projet (ou * pour tous les projets) à des utilisateurs, des rôles ou des groupes du fournisseur d'identité. Le rôle d'un
+<span class="ci-ui" data-key="ProjectPermissionsHint">Accordez un accès en lecture ou en gestion par projet (ou * pour tous les projets) à des utilisateurs, des rôles ou des groupes du fournisseur d'identité. Le rôle d'un
 utilisateur plafonne chaque attribution : Gérer ne s'applique qu'aux mainteneurs et compte comme Lire pour les lecteurs, y compris via les groupes.</span>
 
 <Screenshot
@@ -244,15 +244,15 @@ utilisateur plafonne chaque attribution : Gérer ne s'applique qu'aux mainteneu
 
 | # | Champ | Valeurs |
 |---|---|---|
-| 1 | <span class="ci-ui">Projet</span> | <span class="ci-ui">Tous les projets (*)</span> (par défaut) ou un projet, affiché sous la forme `Name (id)`. Tous les projets inclut les projets créés ultérieurement. |
-| 2 | <span class="ci-ui">Type de principal</span> | <span class="ci-ui">Utilisateur</span>, <span class="ci-ui">Rôle</span> ou <span class="ci-ui">Groupe</span>. |
-| 3 | Principal | Utilisateur : un compte (`user name (display name)`). Rôle : Mainteneur ou Lecteur (les administrateurs n'ont besoin d'aucune attribution). Groupe : le nom du groupe tel que le fournisseur d'identité l'envoie, avec l'indication <span class="ci-ui">Nom du groupe fourni par le fournisseur d'identité (claim groups).</span>, 256 caractères au maximum. |
-| 4 | <span class="ci-ui">Niveau d'accès</span> | <span class="ci-ui">Lire</span> ou <span class="ci-ui">Gérer</span> (Gérer inclut Lire). Avec Gérer, une note avertit lorsque l'attribution ne permettra pas de gérer : pour un utilisateur Lecteur ou le rôle Lecteur, <span class="ci-ui">Le rôle Lecteur ne permet que la lecture : cette attribution compte donc comme Lire. Passez le rôle à Mainteneur pour qu'elle permette de gérer.</span> ; pour un groupe, <span class="ci-ui">Ne donne la gestion qu'aux membres dont le rôle est Mainteneur ou Administrateur ; les membres ayant le rôle Lecteur lisent.</span> |
-| 5 | <span class="ci-ui">Accorder</span> | Activé lorsqu'un principal est choisi. Puis <span class="ci-ui">Autorisation accordée.</span> Accorder à nouveau le même projet au même principal modifie le niveau. |
-| 6 | La liste | <span class="ci-ui">Projet</span>, <span class="ci-ui">Type de principal</span>, <span class="ci-ui">Principal</span>, <span class="ci-ui">Niveau d'accès</span>, <span class="ci-ui">Créé</span> et <span class="ci-ui">Révoquer</span>. Une attribution plafonnée par le rôle affiche son niveau attribué en gris et le niveau effectif en dessous, par exemple <span class="ci-ui">Effectif : Lire. Le rôle Lecteur ne permet pas davantage.</span> ; une attribution Gérer à un groupe affiche <span class="ci-ui">Ne donne la gestion qu'aux membres dont le rôle est Mainteneur ou Administrateur ; les membres ayant le rôle Lecteur lisent.</span> |
+| 1 | <span class="ci-ui" data-key="GroupBy_project">Projet</span> | <span class="ci-ui" data-key="AllProjectsWildcard">Tous les projets (*)</span> (par défaut) ou un projet, affiché sous la forme `Name (id)`. Tous les projets inclut les projets créés ultérieurement. |
+| 2 | <span class="ci-ui" data-key="PrincipalType">Type de principal</span> | <span class="ci-ui" data-key="GroupBy_user">Utilisateur</span>, <span class="ci-ui" data-key="PrincipalRole">Rôle</span> ou <span class="ci-ui" data-key="GxGroup">Groupe</span>. |
+| 3 | Principal | Utilisateur : un compte (`user name (display name)`). Rôle : Mainteneur ou Lecteur (les administrateurs n'ont besoin d'aucune attribution). Groupe : le nom du groupe tel que le fournisseur d'identité l'envoie, avec l'indication <span class="ci-ui" data-key="GroupHint">Nom du groupe fourni par le fournisseur d'identité (claim groups).</span>, 256 caractères au maximum. |
+| 4 | <span class="ci-ui" data-key="AccessLevel">Niveau d'accès</span> | <span class="ci-ui" data-key="AccessRead">Lire</span> ou <span class="ci-ui" data-key="AccessManage">Gérer</span> (Gérer inclut Lire). Avec Gérer, une note avertit lorsque l'attribution ne permettra pas de gérer : pour un utilisateur Lecteur ou le rôle Lecteur, <span class="ci-ui">Le rôle Lecteur ne permet que la lecture : cette attribution compte donc comme Lire. Passez le rôle à Mainteneur pour qu'elle permette de gérer.</span> ; pour un groupe, <span class="ci-ui" data-key="GrantGroupManageByRole">Ne donne la gestion qu'aux membres dont le rôle est Mainteneur ou Administrateur ; les membres ayant le rôle Lecteur lisent.</span> |
+| 5 | <span class="ci-ui" data-key="Grant">Accorder</span> | Activé lorsqu'un principal est choisi. Puis <span class="ci-ui" data-key="PermissionGranted">Autorisation accordée.</span> Accorder à nouveau le même projet au même principal modifie le niveau. |
+| 6 | La liste | <span class="ci-ui" data-key="GroupBy_project">Projet</span>, <span class="ci-ui" data-key="PrincipalType">Type de principal</span>, <span class="ci-ui" data-key="Principal">Principal</span>, <span class="ci-ui" data-key="AccessLevel">Niveau d'accès</span>, <span class="ci-ui" data-key="Created">Créé</span> et <span class="ci-ui" data-key="Revoke">Révoquer</span>. Une attribution plafonnée par le rôle affiche son niveau attribué en gris et le niveau effectif en dessous, par exemple <span class="ci-ui">Effectif : Lire. Le rôle Lecteur ne permet pas davantage.</span> ; une attribution Gérer à un groupe affiche <span class="ci-ui" data-key="GrantGroupManageByRole">Ne donne la gestion qu'aux membres dont le rôle est Mainteneur ou Administrateur ; les membres ayant le rôle Lecteur lisent.</span> |
 
-<span class="ci-ui">Révoquer</span> demande <span class="ci-ui">Révoquer l'autorisation de … sur … ?</span> et confirme avec
-<span class="ci-ui">Autorisation révoquée.</span> Les modifications prennent effet en quelques secondes, y compris pour les sessions ouvertes. La révocation retire uniquement cette attribution : un
+<span class="ci-ui" data-key="Revoke">Révoquer</span> demande <span class="ci-ui">Révoquer l'autorisation de … sur … ?</span> et confirme avec
+<span class="ci-ui" data-key="PermissionRevoked">Autorisation révoquée.</span> Les modifications prennent effet en quelques secondes, y compris pour les sessions ouvertes. La révocation retire uniquement cette attribution : un
 utilisateur qui accède également au projet par une autre attribution (la sienne, celle de son rôle ou celle d'un groupe) conserve l'accès accordé par cette autre attribution.
 Pour abaisser un niveau, accordez à nouveau le même projet au même principal avec l'autre niveau. La suppression d'un projet retire ses attributions
 (`project.access-removed`) ; la suppression d'un utilisateur retire les attributions propres à cet utilisateur. Chaque attribution et chaque révocation sont enregistrées sous
@@ -289,7 +289,7 @@ La page l'indique aux endroits pertinents :
 
 - **La liste des attributions** : une attribution Gérer à un utilisateur Lecteur ou au rôle Lecteur affiche Gérer en gris et, en dessous,
   <span class="ci-ui">Effectif : Lire. Le rôle Lecteur ne permet pas davantage.</span> ; une attribution Gérer à un groupe indique <span
-  class="ci-ui">Ne donne la gestion qu'aux membres dont le rôle est Mainteneur ou Administrateur ; les membres ayant le rôle Lecteur lisent.</span>
+  class="ci-ui" data-key="GrantGroupManageByRole">Ne donne la gestion qu'aux membres dont le rôle est Mainteneur ou Administrateur ; les membres ayant le rôle Lecteur lisent.</span>
 - **Le formulaire d'attribution** vous avertit avant d'accorder Gérer à un utilisateur Lecteur, au rôle Lecteur ou à un groupe (les textes figurent dans le tableau
   [ci-dessus](#project-permissions)).
 - **L'indication du rôle** Lecteur dans le formulaire utilisateur le précise également.
@@ -313,7 +313,7 @@ l'utilisateur) ; une attribution seule ne permet jamais à un Lecteur de gérer
 - **Les comptes utilisant la connexion d'entreprise** reçoivent leur rôle des groupes du fournisseur d'identité à chaque connexion. Ajoutez la personne à un groupe figurant dans
   `ContextIndex:Oidc:MaintainerGroups`, ou ajoutez-y son groupe ([Authentification unique](./single-sign-on)). Un rôle modifié sur cette page
   serait remplacé à la connexion suivante.
-- **Les comptes locaux** : <span class="ci-ui">Modifier</span> → <span class="ci-ui">Rôle</span> → <span class="ci-ui">Mainteneur</span>.
+- **Les comptes locaux** : <span class="ci-ui" data-key="Edit">Modifier</span> → <span class="ci-ui" data-key="PrincipalRole">Rôle</span> → <span class="ci-ui" data-key="RoleMaintainer">Mainteneur</span>.
 
 Les administrateurs gèrent toujours tous les projets, et le dernier administrateur activé ne peut être ni désactivé, ni rétrogradé, ni supprimé ; aucun projet ne se
 retrouve donc sans personne capable de le gérer.
@@ -322,19 +322,19 @@ retrouve donc sans personne capable de le gérer.
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Vous ne pouvez pas désactiver ni rétrograder votre propre compte.</span> | Vous avez modifié votre propre compte et désactivé *Activé* ou choisi un autre rôle. | Demandez à un autre administrateur. |
-| <span class="ci-msg">Au moins un administrateur activé est requis.</span> | La modification ne laisserait aucun administrateur activé. | Attribuez d'abord le rôle administrateur à un autre compte. |
-| <span class="ci-msg">Vous ne pouvez pas supprimer votre propre compte.</span> | | Demandez à un autre administrateur. |
-| <span class="ci-msg">Au moins un administrateur est requis.</span> | Vous avez essayé de supprimer le dernier administrateur. | Créez d'abord un autre administrateur. |
+| <span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Vous ne pouvez pas désactiver ni rétrograder votre propre compte.</span> | Vous avez modifié votre propre compte et désactivé *Activé* ou choisi un autre rôle. | Demandez à un autre administrateur. |
+| <span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">Au moins un administrateur activé est requis.</span> | La modification ne laisserait aucun administrateur activé. | Attribuez d'abord le rôle administrateur à un autre compte. |
+| <span class="ci-msg" data-key="Svc_UserCannotDeleteSelf">Vous ne pouvez pas supprimer votre propre compte.</span> | | Demandez à un autre administrateur. |
+| <span class="ci-msg" data-key="Svc_UserLastAdministrator">Au moins un administrateur est requis.</span> | Vous avez essayé de supprimer le dernier administrateur. | Créez d'abord un autre administrateur. |
 | `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | Le mot de passe ne respecte pas une règle (affichée au niveau du champ du mot de passe). | Utilisez un mot de passe plus long. |
 | `Username '…' is already taken.` | Le nom d'utilisateur existe déjà. | Choisissez un autre nom d'utilisateur. |
-| <span class="ci-msg">Un principal est requis.</span> | Aucun utilisateur, rôle ou groupe n'a été choisi, ou le nom du groupe dépasse 256 caractères. | Choisissez un principal. |
-| <span class="ci-msg">Utilisateur inconnu.</span> / <span class="ci-msg">Rôle inconnu.</span> | L'utilisateur a été supprimé entre-temps, ou un rôle non valide a été envoyé (API). | Rechargez la page. |
-| <span class="ci-msg">L'autorisation d'administrateur est requise.</span> | La requête ne provient pas d'un administrateur. | Connectez-vous en tant qu'administrateur. |
+| <span class="ci-msg" data-key="Svc_PermissionPrincipalRequired">Un principal est requis.</span> | Aucun utilisateur, rôle ou groupe n'a été choisi, ou le nom du groupe dépasse 256 caractères. | Choisissez un principal. |
+| <span class="ci-msg" data-key="Svc_PermissionUnknownUser">Utilisateur inconnu.</span> / <span class="ci-msg" data-key="Svc_RoleUnknown">Rôle inconnu.</span> | L'utilisateur a été supprimé entre-temps, ou un rôle non valide a été envoyé (API). | Rechargez la page. |
+| <span class="ci-msg" data-key="AdministratorRequired">L'autorisation d'administrateur est requise.</span> | La requête ne provient pas d'un administrateur. | Connectez-vous en tant qu'administrateur. |
 
 ## Cas d'utilisation {#use-cases}
 
-- **Un collègue lit tout.** Créez un Lecteur et accordez <span class="ci-ui">Tous les projets (*)</span> avec Lire.
+- **Un collègue lit tout.** Créez un Lecteur et accordez <span class="ci-ui" data-key="AllProjectsWildcard">Tous les projets (*)</span> avec Lire.
 - **Un responsable d'équipe assure la maintenance de deux projets.** Créez un Mainteneur et accordez chaque projet avec Gérer.
 - **Une tâche CI effectue des recherches dans un projet.** Créez un Lecteur tel que `ci-service`, accordez le projet avec Lire, connectez-vous une fois en tant que cet utilisateur et
   créez une [clé d'API](../user-guide/api-access) limitée au projet.

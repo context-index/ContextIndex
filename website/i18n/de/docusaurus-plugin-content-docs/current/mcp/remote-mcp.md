@@ -11,7 +11,7 @@ Aufrufer sich authentifizieren, welche Limits gelten und was die einzelnen Fehle
 
 | | |
 |---|---|
-| Adresse | `<base URL>/mcp`, zum Beispiel `https://contextindex.example.org/mcp`. Der <span class="ci-ui">Endpunkt</span> auf der Seite [Integrationen &amp; MCP](./connect-a-client.md#remote-http-tab) zeigt deine Adresse an. |
+| Adresse | `<base URL>/mcp`, zum Beispiel `https://contextindex.example.org/mcp`. Der <span class="ci-ui" data-key="Endpoint">Endpunkt</span> auf der Seite [Integrationen &amp; MCP](./connect-a-client.md#remote-http-tab) zeigt deine Adresse an. |
 | Methoden | Nur `POST` (zustandslos; `GET` und `DELETE` antworten mit `405`) |
 | Anfrageheader | `Content-Type: application/json`, `Accept: application/json, text/event-stream` und die Zugangsdaten |
 | Antwort | `text/event-stream` mit einem `message`-Ereignis pro Anfrage |
@@ -41,7 +41,7 @@ protokolliert.
 ### API-Schlüssel {#api-keys}
 
 API-Schlüssel sind die einfachsten Zugangsdaten für Agenten. Jeder Benutzer erstellt seine eigenen auf der Seite
-[API-Zugriff](../user-guide/api-access.mdx) (Seitennavigation <span class="ci-ui">Entwickler</span> → <span class="ci-ui">API-Zugriff</span>)
+[API-Zugriff](../user-guide/api-access.mdx) (Seitennavigation <span class="ci-ui" data-key="NavDevelopers">Entwickler</span> → <span class="ci-ui" data-key="NavApiAccess">API-Zugriff</span>)
 oder mit `POST /api/v1/account/api-keys` aus einer Browsersitzung.
 
 | Eigenschaft | Regel |
@@ -117,36 +117,36 @@ Browser an und erneuern ihre Token selbst. Kein Schlüssel muss von Hand kopiert
 
 | Scope | Anzeige auf der Zustimmungsseite | Bedeutung |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">Wissen deiner Projekte durchsuchen und lesen</span> | Der Lesescope. Wird immer gewährt, auch wenn der Client ihn nicht anfordert. Für jedes Token erforderlich. |
-| `mcp:write` | <span class="ci-ui">Daten in den Projekten, die du verwaltest, über MCP-Tools von Plugins ändern</span> | Nur wenn angefordert und bestätigt. Nur auf `/mcp`, für MCP-Tools von Plugins, die Daten ändern; die HTTP-API bleibt schreibgeschützt. |
-| `openid` | <span class="ci-ui">Deine Identität bestätigen</span> | OpenID-Connect-Anmeldung |
-| `profile` | <span class="ci-ui">Deinen Benutzernamen</span> | Der Benutzername im Identitätstoken |
-| `offline_access` | <span class="ci-ui">verbunden bleiben, bis der Zugriff widerrufen wird (Refresh-Tokens)</span> | Stellt ein Refresh-Token aus |
+| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">Wissen deiner Projekte durchsuchen und lesen</span> | Der Lesescope. Wird immer gewährt, auch wenn der Client ihn nicht anfordert. Für jedes Token erforderlich. |
+| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">Daten in den Projekten, die du verwaltest, über MCP-Tools von Plugins ändern</span> | Nur wenn angefordert und bestätigt. Nur auf `/mcp`, für MCP-Tools von Plugins, die Daten ändern; die HTTP-API bleibt schreibgeschützt. |
+| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">Deine Identität bestätigen</span> | OpenID-Connect-Anmeldung |
+| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">Deinen Benutzernamen</span> | Der Benutzername im Identitätstoken |
+| `offline_access` | <span class="ci-ui" data-key="OAuthScopeOffline">verbunden bleiben, bis der Zugriff widerrufen wird (Refresh-Tokens)</span> | Stellt ein Refresh-Token aus |
 
 Andere angeforderte Scopes werden ignoriert. Auch Clients, die vor `mcp:write` registriert wurden, dürfen ihn anfordern: ContextIndex ergänzt den Scope beim Start bei
 jedem Client (protokolliert als `oauth.client-updated`); die Person entscheidet weiterhin auf der Zustimmungsseite.
 
 #### Die Zustimmungsseite {#consent}
 
-Nach der Anmeldung sieht der Benutzer <span class="ci-ui">Anwendung autorisieren</span>:
+Nach der Anmeldung sieht der Benutzer <span class="ci-ui" data-key="OAuthConsentTitle">Anwendung autorisieren</span>:
 
 - <span class="ci-ui">&lt;client name&gt; fordert Zugriff auf ContextIndex als &lt;user&gt; an.</span>
 - <span class="ci-ui">Client-ID &lt;id&gt;; du wirst zu &lt;address&gt; zurückgeleitet.</span>: Prüfe, ob die Adresse zu deinem
   Tool gehört (bei einem lokalen Agenten `http://127.0.0.1:…` oder `http://localhost:…`).
-- Bei selbst registrierten Clients eine Warnung: <span class="ci-ui">Diese Anwendung hat sich selbst registriert und wurde nicht von einem
+- Bei selbst registrierten Clients eine Warnung: <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Diese Anwendung hat sich selbst registriert und wurde nicht von einem
   Administrator geprüft. Fahre nur fort, wenn du diese Anmeldung selbst gestartet hast.</span>
 - Die angeforderten Scopes mit ihrer Bedeutung (Tabelle oben).
-- <span class="ci-ui">Der Zugriff ist schreibgeschützt: Die Anwendung kann die für dich freigegebenen Projekte durchsuchen und lesen, aber niemals
+- <span class="ci-ui" data-key="OAuthConsentReadOnly">Der Zugriff ist schreibgeschützt: Die Anwendung kann die für dich freigegebenen Projekte durchsuchen und lesen, aber niemals
   Daten ändern oder ContextIndex verwalten. Er endet, wenn du dein Passwort änderst oder ein Administrator die Anwendung entfernt.</span>
-  Fordert der Client `mcp:write` an, ersetzt ihn eine Warnung: <span class="ci-ui">Die Anwendung möchte auch Daten ändern: MCP-Tools von
+  Fordert der Client `mcp:write` an, ersetzt ihn eine Warnung: <span class="ci-ui" data-key="OAuthConsentMcpWrite">Die Anwendung möchte auch Daten ändern: MCP-Tools von
   Plugins dürfen in deinem Namen Inhalte in den Projekten, die du verwalten darfst, anlegen, ändern oder löschen. Jeder Aufruf wird im
   Audit-Protokoll festgehalten. Erlaube das nur Anwendungen, denen du vertraust.</span>
-- Die Schaltflächen <span class="ci-ui">Ablehnen</span> und <span class="ci-ui">Lesezugriff erlauben</span> (mit `mcp:write`: <span class="ci-ui">Zugriff erlauben</span>).
+- Die Schaltflächen <span class="ci-ui" data-key="OAuthConsentDeny">Ablehnen</span> und <span class="ci-ui" data-key="OAuthConsentApprove">Lesezugriff erlauben</span> (mit `mcp:write`: <span class="ci-ui" data-key="OAuthConsentApproveWrite">Zugriff erlauben</span>).
 
 Die Entscheidung wird pro Benutzer und Client gespeichert: Bei der nächsten Anmeldung desselben Clients wird die Seite übersprungen, es sei denn, der Client fordert sie
-erneut an (`prompt=consent`) oder hat sich selbst registriert (selbst registrierte Clients fragen immer nach). <span class="ci-ui">Ablehnen</span> gibt den
+erneut an (`prompt=consent`) oder hat sich selbst registriert (selbst registrierte Clients fragen immer nach). <span class="ci-ui" data-key="OAuthConsentDeny">Ablehnen</span> gibt den
 OAuth-Fehler `access_denied` an den Client zurück. Ist die Anfrage fehlerhaft oder der Client unbekannt, zeigt die Seite
-<span class="ci-msg">Diese Autorisierungsanfrage ist ungültig oder die Anwendung ist nicht registriert.</span>
+<span class="ci-msg" data-key="OAuthConsentInvalid">Diese Autorisierungsanfrage ist ungültig oder die Anwendung ist nicht registriert.</span>
 
 Die Entscheidung gilt für die zugestimmten Scopes: Fordert ein Client einen Scope an, dem noch nicht zugestimmt wurde (etwa `mcp:write`),
 erscheint die Seite wieder.
@@ -163,7 +163,7 @@ erscheint die Seite wieder.
   und auf den Leseendpunkten der [HTTP-API](../http-api/authentication.md), niemals auf Management- oder Administrationsendpunkten.
 - Jede Anfrage prüft den Benutzer erneut. **Das Deaktivieren, Sperren oder Löschen des Kontos, eine Passwortänderung oder eine Rollenänderung** macht alle
   Token und Refresh-Token des Benutzers auf einmal ungültig (das Token enthält einen Fingerabdruck des Sicherheitsstempels des Kontos).
-- **Das Löschen des Clients** unter <span class="ci-ui">OAuth-Clients</span> widerruft seine Zustimmungen und alle seine Token.
+- **Das Löschen des Clients** unter <span class="ci-ui" data-key="OAuthClients">OAuth-Clients</span> widerruft seine Zustimmungen und alle seine Token.
 - Clients können ihre eigenen Token unter `/connect/revoke` widerrufen.
 - Token werden mit RSA-Schlüsseln signiert und verschlüsselt, die ContextIndex einmalig erzeugt und unter `<data directory>/keys/oauth-*.key` speichert,
   verschlüsselt mit ASP.NET Core Data Protection. Betreiber können stattdessen PKCS#12-Zertifikate bereitstellen (`ContextIndex:OAuth:SigningCertificatePath`,
@@ -171,7 +171,7 @@ erscheint die Seite wieder.
 
 #### Registrierte Clients {#registered-clients}
 
-Ein Administrator registriert OAuth-Clients unter <span class="ci-ui">Entwickler</span> → <span class="ci-ui">OAuth-Clients</span>
+Ein Administrator registriert OAuth-Clients unter <span class="ci-ui" data-key="NavDevelopers">Entwickler</span> → <span class="ci-ui" data-key="OAuthClients">OAuth-Clients</span>
 (`/admin/oauth-clients`, siehe [OAuth-Clients](../administration/oauth-clients.mdx)) oder mit `POST /api/v1/admin/oauth-clients`. Clients
 sind **öffentlich** (kein Geheimnis), müssen PKCE verwenden und dürfen nur die Grant-Typen Autorisierungscode und Refresh-Token verwenden.
 
@@ -239,7 +239,7 @@ Jeder Tool-Aufruf wird auf beiden Transportwegen für die [MCP-Analyse](../user-
 (Zeichen ÷ 4) und das Projekt, wenn der Aufruf genau eines nennt. Der Aufrufer wird nur anhand der authentifizierten Zugangsdaten identifiziert:
 Benutzer-ID, API-Schlüssel-**ID**, OAuth-Client-ID und Authentifizierungsmethode. **Argumente und Ergebnisse werden niemals gespeichert.**
 
-Der `clientInfo`-Name, den ein Client über sich selbst meldet, wird als nicht vertrauenswürdige Bezeichnung gespeichert, solange <span class="ci-ui">MCP-Client-Bezeichnungen speichern</span>
+Der `clientInfo`-Name, den ein Client über sich selbst meldet, wird als nicht vertrauenswürdige Bezeichnung gespeichert, solange <span class="ci-ui" data-key="StoreMcpClientLabels">MCP-Client-Bezeichnungen speichern</span>
 eingeschaltet ist (Überwachungseinstellungen; druckbares ASCII, höchstens 64 Zeichen). Abgelehnte MCP-Anfragen (401/403) lösen eine Warnbenachrichtigung
 aus, wenn es mindestens 20 in 15 Minuten gibt (`mcpAuthFailureWarningCount`).
 

@@ -68,8 +68,8 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 - Use PostgreSQL for a team server, with a role of its own for ContextIndex rather than the superuser.
 - For project databases use a provisioning role with `CREATEDB` (no superuser) and a separate **runtime role** without it
   ([Database connections](./database-connections)). ContextIndex reads and writes project databases only with the runtime role.
-- Encrypt the connection to the database server: <span class="ci-ui">SSL/TLS mode</span> *Require* with
-  <span class="ci-ui">Certificate validation</span> *Certificate authority and host name*, and the server's root certificate in
+- Encrypt the connection to the database server: <span class="ci-ui" data-key="TlsMode">SSL/TLS mode</span> *Require* with
+  <span class="ci-ui" data-key="CertificateValidation">Certificate validation</span> *Certificate authority and host name*, and the server's root certificate in
   `<data>/certificates` when it is not in the system's trust store.
 - Keep the connection string in an environment variable or a secret store, never in `appsettings.json` under version control.
 - Keep `ContextIndex:Database:Migrations:AutomaticUpgrade` at `Safe`, so a PostgreSQL schema is upgraded only after you confirm a

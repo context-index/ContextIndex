@@ -82,7 +82,7 @@ bunları kendiliğinden eklemez), ancak bu istekler zaten bu uç noktalara eriş
 
 ## API anahtarları {#api-keys}
 
-API anahtarları yalnızca okuma yapan betikler, CI işleri ve MCP istemcileri içindir. Bunları web arayüzünde <span class="ci-ui">API Erişimi</span> altında
+API anahtarları yalnızca okuma yapan betikler, CI işleri ve MCP istemcileri içindir. Bunları web arayüzünde <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> altında
 (bkz. [API Erişimi](../user-guide/api-access.mdx)) veya API'nin kendisiyle oluşturun ve iptal edin.
 
 ### Biçim ve saklama {#key-format}
@@ -148,16 +148,16 @@ kapsamına sahip bir anahtar da anahtar oluşturabilir, ancak hiçbir zaman kend
 
 | Mesaj | Durum | Neden | Çözüm |
 |---|---|---|---|
-| <span class="ci-msg">1-100 karakterlik bir ad gereklidir.</span> | 400 (`name` alanı) | Adın boş olması veya 100 karakterden uzun olması | Anahtara kısa bir ad verin. |
-| <span class="ci-msg">Geçerlilik süresi 1 ile 3650 gün arasında olmalıdır.</span> | 400 (`expiresInDays` alanı) | `expiresInDays` değerinin 1'den küçük veya 3650'den büyük olması | 1 ile 3650 arasında bir değer kullanın veya süre sınırı olmaması için alanı eklemeyin. |
-| <span class="ci-msg">Bilinmeyen proje(ler): \{0}</span> | 400 (`projectIds` alanı) | Listedeki bir proje kimliğinin mevcut olmaması | <span class="ci-ui">Projeler</span> altında gösterilen proje kimliklerini kullanın. |
-| <span class="ci-msg">Anahtarları yalnızca okuyabildiğiniz projelerle sınırlandırabilirsiniz.</span> | 403 | Listenin okuyamadığınız bir proje içermesi | Projeyi kaldırın veya bir yöneticiden okuma erişimi isteyin. |
-| <span class="ci-msg">API anahtarları yalnızca oturum açmış kullanıcılar tarafından oluşturulabilir.</span> | 403 | İsteğin bir OAuth token'ı veya `admin` kapsamı olmayan bir API anahtarıyla yapılmış olması | Anahtarları tarayıcı oturumuyla veya bir `admin` anahtarıyla oluşturun. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">1-100 karakterlik bir ad gereklidir.</span> | 400 (`name` alanı) | Adın boş olması veya 100 karakterden uzun olması | Anahtara kısa bir ad verin. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">Geçerlilik süresi 1 ile 3650 gün arasında olmalıdır.</span> | 400 (`expiresInDays` alanı) | `expiresInDays` değerinin 1'den küçük veya 3650'den büyük olması | 1 ile 3650 arasında bir değer kullanın veya süre sınırı olmaması için alanı eklemeyin. |
+| <span class="ci-msg">Bilinmeyen proje(ler): \{0}</span> | 400 (`projectIds` alanı) | Listedeki bir proje kimliğinin mevcut olmaması | <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> altında gösterilen proje kimliklerini kullanın. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Anahtarları yalnızca okuyabildiğiniz projelerle sınırlandırabilirsiniz.</span> | 403 | Listenin okuyamadığınız bir proje içermesi | Projeyi kaldırın veya bir yöneticiden okuma erişimi isteyin. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">API anahtarları yalnızca oturum açmış kullanıcılar tarafından oluşturulabilir.</span> | 403 | İsteğin bir OAuth token'ı veya `admin` kapsamı olmayan bir API anahtarıyla yapılmış olması | Anahtarları tarayıcı oturumuyla veya bir `admin` anahtarıyla oluşturun. |
 | <span class="ci-msg">Bilinmeyen kapsam: read, write veya admin kullanın.</span> | 400 (`scopes` alanı) | `read`, `write`, `admin` dışında bir kapsam | Bu üçünü kullanın. |
-| <span class="ci-msg">Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</span> | 400 (`scopes` alanı) | Sahibin yönetici olmaması | `write` kullanın veya anahtarı bir yönetici için oluşturun. |
-| <span class="ci-msg">admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</span> | 400 (`projectIds` alanı) | `admin` ile birlikte bir proje listesi | Listeyi kaldırın. |
-| <span class="ci-msg">Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</span> | 403 | Bir `admin` anahtarının kendisinde olandan fazlasını istemesi | Daha az kapsam isteyin. |
-| <span class="ci-msg">Diğer kullanıcılar için anahtarları yalnızca yöneticiler oluşturabilir.</span> | 403 | Yönetici rolü olmadan başka bir kullanıcı için anahtar oluşturulması | Bir yöneticiye başvurun. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</span> | 400 (`scopes` alanı) | Sahibin yönetici olmaması | `write` kullanın veya anahtarı bir yönetici için oluşturun. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</span> | 400 (`projectIds` alanı) | `admin` ile birlikte bir proje listesi | Listeyi kaldırın. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</span> | 403 | Bir `admin` anahtarının kendisinde olandan fazlasını istemesi | Daha az kapsam isteyin. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Diğer kullanıcılar için anahtarları yalnızca yöneticiler oluşturabilir.</span> | 403 | Yönetici rolü olmadan başka bir kullanıcı için anahtar oluşturulması | Bir yöneticiye başvurun. |
 
 ### Listeleme ve iptal etme {#listing-and-revoking}
 
@@ -167,7 +167,7 @@ kapsamına sahip bir anahtar da anahtar oluşturabilir, ancak hiçbir zaman kend
 | `GET /api/v1/account/api-keys?all=true` | Yöneticiler: tüm kullanıcıların anahtarları. |
 | `DELETE /api/v1/account/api-keys/{id}` | Anahtarı hemen iptal eder (`204`). Kullanıcılar kendi anahtarlarını, yöneticiler herhangi bir anahtarı iptal edebilir. Zaten iptal edilmiş bir anahtarı iptal etmek de `204` yanıtını verir. |
 
-İptal mesajları: <span class="ci-msg">API anahtarı bulunamadı.</span> (`404`), <span class="ci-msg">Bu anahtarı iptal edemezsiniz.</span>
+İptal mesajları: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API anahtarı bulunamadı.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Bu anahtarı iptal edemezsiniz.</span>
 (`403`, anahtar başka bir kullanıcıya aittir ve yönetici değilsinizdir).
 
 Bilinmeyen, süresi dolmuş ve iptal edilmiş anahtarlara, kimlik bilgisi yokmuş gibi `401` yanıtı verilir. Anahtar oluşturma ve iptal etme işlemleri denetim

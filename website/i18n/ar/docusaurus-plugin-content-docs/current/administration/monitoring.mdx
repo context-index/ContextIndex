@@ -6,7 +6,7 @@ description: "ما تسجّله المراقبة المدمجة، ومدة ال�
 import Screenshot from '@site/src/components/Screenshot';
 
 في **إعدادات المراقبة**، يضبط المسؤول المراقبة المدمجة: ما يُسجَّل، ومدة الاحتفاظ به، ومتى تُطلَق التنبيهات. وتعرض الصفحة أيضًا الحدود السارية وتتيح حزمة التشخيص للدعم. افتحها من الشريط الجانبي ضمن
-**الإدارة ← إعدادات المراقبة** (العنوان `/admin/monitoring`). لا تظهر إلا للمسؤولين. العنوان الفرعي: <span class="ci-ui">أخذ العينات والاحتفاظ وعتبات التنبيه للمراقبة المدمجة؛ والميزانيات السارية؛ وحزمة التشخيص.</span>
+**الإدارة ← إعدادات المراقبة** (العنوان `/admin/monitoring`). لا تظهر إلا للمسؤولين. العنوان الفرعي: <span class="ci-ui" data-key="MonitoringSettingsSubtitle">أخذ العينات والاحتفاظ وعتبات التنبيه للمراقبة المدمجة؛ والميزانيات السارية؛ وحزمة التشخيص.</span>
 
 تعمل المراقبة محليًا: تبقى البيانات في قاعدة بيانات التطبيق، ولا يغادر شيء الجهاز ما لم تُعدّ نقطة نهاية OpenTelemetry في [قابلية المراقبة](./observability) (أو باستخدام `OTEL_EXPORTER_OTLP_ENDPOINT`). يشرح دليل المستخدم الصفحات التي تعرض هذه البيانات: [لوحة معلومات العمليات](../user-guide/operations-dashboard)، و[مراقب النظام](../user-guide/system-monitor)، وصفحات التحليلات.
 يُحفَظ سجل التطبيق على القرص أيضًا، ويمكن البحث فيه ضمن [السجلات](./logs).
@@ -21,31 +21,31 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">تنزيل حزمة التشخيص</span> مع <span class="ci-ui">تنسيقات أخرى</span>
+1. <span class="ci-ui" data-key="DownloadDiagnosticsPackage">تنزيل حزمة التشخيص</span> مع <span class="ci-ui" data-key="DiagnosticsOtherFormats">تنسيقات أخرى</span>
    ([أدناه](#the-diagnostics-package)).
-2. <span class="ci-ui">الجمع</span>: ما يُسجَّل ([أدناه](#collection)).
-3. <span class="ci-ui">الاحتفاظ</span>: مدة الاحتفاظ به ([أدناه](#retention)).
+2. <span class="ci-ui" data-key="Collection">الجمع</span>: ما يُسجَّل ([أدناه](#collection)).
+3. <span class="ci-ui" data-key="PluginDataRetention">الاحتفاظ</span>: مدة الاحتفاظ به ([أدناه](#retention)).
 
-وفي أسفل الصفحة: <span class="ci-ui">عتبات التنبيه</span>، وشريط الحفظ، و<span class="ci-ui">الصيانة</span>،
-و<span class="ci-ui">ميزانيات الاستخدام والموارد</span>.
+وفي أسفل الصفحة: <span class="ci-ui" data-key="AlertThresholds">عتبات التنبيه</span>، وشريط الحفظ، و<span class="ci-ui" data-key="MaintenanceActions">الصيانة</span>،
+و<span class="ci-ui" data-key="Budgets">ميزانيات الاستخدام والموارد</span>.
 
-يحفظ <span class="ci-ui">حفظ</span> في الشريط أسفل الصفحة الأقسام الثلاثة معًا (<span class="ci-ui">حُفظت إعدادات المراقبة.</span>)، ويعيد <span class="ci-ui">تجاهل التغييرات</span> تحميلها. تُعلَّم القيمة الخارجة عن النطاق عند حقلها بالرسالة
-<span class="ci-msg">أدخل قيمة بين … و….</span>، ويظهر الإشعار العابر <span class="ci-msg">يُرجى تصحيح الحقول المميَّزة.</span>، ولا يُحفَظ شيء حينئذٍ. تُسجَّل كل عملية حفظ في سجل التدقيق (`monitoring-settings.updated`، مع كل تغيير بالصيغة
-`Name: old → new`). وإذا تعذّرت قراءة الإعدادات، تعرض الصفحة <span class="ci-msg">تعذّر تحميل إعدادات المراقبة.</span> مع زر لإعادة المحاولة.
+يحفظ <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> في الشريط أسفل الصفحة الأقسام الثلاثة معًا (<span class="ci-ui" data-key="MonitoringSettingsSaved">حُفظت إعدادات المراقبة.</span>)، ويعيد <span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span> تحميلها. تُعلَّم القيمة الخارجة عن النطاق عند حقلها بالرسالة
+<span class="ci-msg">أدخل قيمة بين … و….</span>، ويظهر الإشعار العابر <span class="ci-msg" data-key="ValidationFailedMessage">يُرجى تصحيح الحقول المميَّزة.</span>، ولا يُحفَظ شيء حينئذٍ. تُسجَّل كل عملية حفظ في سجل التدقيق (`monitoring-settings.updated`، مع كل تغيير بالصيغة
+`Name: old → new`). وإذا تعذّرت قراءة الإعدادات، تعرض الصفحة <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">تعذّر تحميل إعدادات المراقبة.</span> مع زر لإعادة المحاولة.
 
 ## الجمع {#collection}
 
-<span class="ci-ui">ما الذي يُسجَّل. ولا يغادر شيء هذا الجهاز ما لم تُعدّ نقطة نهاية OpenTelemetry.</span>
+<span class="ci-ui" data-key="CollectionHint">ما الذي يُسجَّل. ولا يغادر شيء هذا الجهاز ما لم تُعدّ نقطة نهاية OpenTelemetry.</span>
 
 | الإعداد | الافتراضي | النطاق | التأثير |
 |---|---|---|---|
-| <span class="ci-ui">تسجيل تحليلات الطلبات وسجل الموارد</span> | مفعَّل | | <span class="ci-ui">عند الإيقاف: لا يُسجَّل شيء جديد؛ وتُحفظ البيانات الموجودة حتى تزيلها سياسة الاحتفاظ.</span> |
-| <span class="ci-ui">تخزين تسميات عملاء MCP</span> | مفعَّل | | <span class="ci-ui">اسم clientInfo الذي يعلنه عملاء MCP عن أنفسهم (غير متحقَّق منه وغير موثوق).</span> وبه تُجمَّع تحليلات MCP حسب العميل. |
-| <span class="ci-ui">فاصل أخذ عينات الموارد</span> | 1 s | 1–300 s | <span class="ci-ui">مع ثانية واحدة تتحدّث الرسوم البيانية المباشرة كل ثانية (مثل إدارة المهام)، ويعرض مراقب النظام كلفة القياس.</span> |
+| <span class="ci-ui" data-key="CollectionEnabled">تسجيل تحليلات الطلبات وسجل الموارد</span> | مفعَّل | | <span class="ci-ui" data-key="CollectionEnabledHint">عند الإيقاف: لا يُسجَّل شيء جديد؛ وتُحفظ البيانات الموجودة حتى تزيلها سياسة الاحتفاظ.</span> |
+| <span class="ci-ui" data-key="StoreMcpClientLabels">تخزين تسميات عملاء MCP</span> | مفعَّل | | <span class="ci-ui" data-key="StoreMcpClientLabelsHint">اسم clientInfo الذي يعلنه عملاء MCP عن أنفسهم (غير متحقَّق منه وغير موثوق).</span> وبه تُجمَّع تحليلات MCP حسب العميل. |
+| <span class="ci-ui" data-key="SampleInterval">فاصل أخذ عينات الموارد</span> | 1 s | 1–300 s | <span class="ci-ui" data-key="SampleIntervalHint">مع ثانية واحدة تتحدّث الرسوم البيانية المباشرة كل ثانية (مثل إدارة المهام)، ويعرض مراقب النظام كلفة القياس.</span> |
 
 ## الاحتفاظ {#retention}
 
-<span class="ci-ui">مدة الاحتفاظ ببيانات المراقبة؛ تطبّقها الصيانة اليومية.</span>
+<span class="ci-ui" data-key="RetentionHint">مدة الاحتفاظ ببيانات المراقبة؛ تطبّقها الصيانة اليومية.</span>
 
 <Screenshot
   name="monitoring-settings/retention"
@@ -59,36 +59,36 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">سجل الموارد</span>: <span class="ci-ui">تبقى العينات (كل ثانية افتراضيًا) في الذاكرة لمدة ساعة، وتُخزَّن في فئات زمنية بالدقيقة؛ وتحتفظ التجميعات الساعية واليومية بالمتوسط والحد الأدنى والأقصى والمئين 95 مدة أطول. وتُقرأ النطاقات الطويلة من التجميعات.</span>
-2. <span class="ci-ui">تحليلات API وMCP</span>: المستويات الثلاثة نفسها لتحليلات الطلبات.
-3. <span class="ci-ui">السجلات</span>: تشغيلات الفهرسة، والإشعارات المحلولة، ونص الاستعلامات المسجَّل.
-4. <span class="ci-ui">التخزين المقدَّر</span>: يعرض لكل نوع من البيانات <span class="ci-ui">صفوف يوميًا</span> (مقاسة خلال الأيام الأخيرة؛
-   وتشير `~` إلى تقدير)، و<span class="ci-ui">مدة الاحتفاظ</span>، و<span class="ci-ui">الحجم المقدَّر</span>. ويتغيّر التقدير أثناء الكتابة.
-   أما البيانات التي تُضبَط مدة الاحتفاظ بها في موضع آخر، فيقودك الرابط <span class="ci-ui">التغيير في إعداداته</span> إلى ذلك الموضع.
+1. <span class="ci-ui" data-key="RetentionResourceHistory">سجل الموارد</span>: <span class="ci-ui" data-key="RetentionTiersHint">تبقى العينات (كل ثانية افتراضيًا) في الذاكرة لمدة ساعة، وتُخزَّن في فئات زمنية بالدقيقة؛ وتحتفظ التجميعات الساعية واليومية بالمتوسط والحد الأدنى والأقصى والمئين 95 مدة أطول. وتُقرأ النطاقات الطويلة من التجميعات.</span>
+2. <span class="ci-ui" data-key="RetentionRequestAnalytics">تحليلات API وMCP</span>: المستويات الثلاثة نفسها لتحليلات الطلبات.
+3. <span class="ci-ui" data-key="RetentionRecords">السجلات</span>: تشغيلات الفهرسة، والإشعارات المحلولة، ونص الاستعلامات المسجَّل.
+4. <span class="ci-ui" data-key="StorageEstimateTitle">التخزين المقدَّر</span>: يعرض لكل نوع من البيانات <span class="ci-ui" data-key="StorageRowsPerDay">صفوف يوميًا</span> (مقاسة خلال الأيام الأخيرة؛
+   وتشير `~` إلى تقدير)، و<span class="ci-ui" data-key="StorageKept">مدة الاحتفاظ</span>، و<span class="ci-ui" data-key="StorageEstimated">الحجم المقدَّر</span>. ويتغيّر التقدير أثناء الكتابة.
+   أما البيانات التي تُضبَط مدة الاحتفاظ بها في موضع آخر، فيقودك الرابط <span class="ci-ui" data-key="StorageEditElsewhere">التغيير في إعداداته</span> إلى ذلك الموضع.
 5. الإجمالي: <span class="ci-ui">الإجمالي نحو … (…). تشمل التقديرات الفهارس؛ بعد الحذف لا يصغر ملف قاعدة البيانات إلا عند ضغطه.</span>
 
 تحت حقل كل مستوى، يعرض <span class="ci-ui">… بمعدل نحو … صف يوميًا</span> حجمه المقدَّر.
 
 | الإعداد | الافتراضي | النطاق |
 |---|---|---|
-| سجل الموارد · <span class="ci-ui">الفئات الزمنية بالدقيقة</span> | 7 أيام | 1–365 |
-| سجل الموارد · <span class="ci-ui">التجميعات بالساعة</span> | 365 يومًا | مدة الفئات الزمنية بالدقيقة على الأقل، وبحد أقصى 3650 |
-| سجل الموارد · <span class="ci-ui">تجميعات يومية</span> | 1825 يومًا | مدة التجميعات بالساعة على الأقل، وبحد أقصى 3650 |
-| تحليلات API وMCP · <span class="ci-ui">الفئات الزمنية بالدقيقة</span> | 7 أيام | 1–365 |
-| تحليلات API وMCP · <span class="ci-ui">التجميعات بالساعة</span> | 90 يومًا | مدة الفئات الزمنية بالدقيقة على الأقل، وبحد أقصى 3650 |
-| تحليلات API وMCP · <span class="ci-ui">تجميعات يومية</span> | 1825 يومًا | مدة التجميعات بالساعة على الأقل، وبحد أقصى 3650 |
-| <span class="ci-ui">تشغيلات الفهرسة</span> | 365 يومًا | 7–3650. يُحتفَظ دائمًا بآخر تشغيل وآخر تشغيل ناجح لكل مشروع. |
-| <span class="ci-ui">الإشعارات المحلولة</span> | 90 يومًا | 1–3650 |
-| <span class="ci-ui">نص الاستعلامات المسجَّل</span> | 7 أيام | 1–365. لا ينطبق إلا عند تفعيل تسجيل نص الاستعلام أصلًا ([الإعدادات](./settings)). |
+| سجل الموارد · <span class="ci-ui" data-key="RawMetricsRetention">الفئات الزمنية بالدقيقة</span> | 7 أيام | 1–365 |
+| سجل الموارد · <span class="ci-ui" data-key="RollupRetention">التجميعات بالساعة</span> | 365 يومًا | مدة الفئات الزمنية بالدقيقة على الأقل، وبحد أقصى 3650 |
+| سجل الموارد · <span class="ci-ui" data-key="DayRollupRetention">تجميعات يومية</span> | 1825 يومًا | مدة التجميعات بالساعة على الأقل، وبحد أقصى 3650 |
+| تحليلات API وMCP · <span class="ci-ui" data-key="RawMetricsRetention">الفئات الزمنية بالدقيقة</span> | 7 أيام | 1–365 |
+| تحليلات API وMCP · <span class="ci-ui" data-key="RollupRetention">التجميعات بالساعة</span> | 90 يومًا | مدة الفئات الزمنية بالدقيقة على الأقل، وبحد أقصى 3650 |
+| تحليلات API وMCP · <span class="ci-ui" data-key="DayRollupRetention">تجميعات يومية</span> | 1825 يومًا | مدة التجميعات بالساعة على الأقل، وبحد أقصى 3650 |
+| <span class="ci-ui" data-key="IndexRunRetention">تشغيلات الفهرسة</span> | 365 يومًا | 7–3650. يُحتفَظ دائمًا بآخر تشغيل وآخر تشغيل ناجح لكل مشروع. |
+| <span class="ci-ui" data-key="NotificationRetention">الإشعارات المحلولة</span> | 90 يومًا | 1–3650 |
+| <span class="ci-ui" data-key="QueryTextRetention">نص الاستعلامات المسجَّل</span> | 7 أيام | 1–365. لا ينطبق إلا عند تفعيل تسجيل نص الاستعلام أصلًا ([الإعدادات](./settings)). |
 
-تُرفَض مدة الاحتفاظ بالتجميعات إذا كانت أقصر من مدة المستوى الأدنى منها: <span class="ci-msg">أدخل قيمة لا تقل عن مدة الاحتفاظ بالفئات الزمنية بالدقيقة ولا تزيد على 3650 يومًا.</span> أو <span class="ci-msg">أدخل قيمة لا تقل عن مدة الاحتفاظ بالتجميعات الساعية ولا تزيد على 3650 يومًا.</span> وتحدّد أطول مدة احتفاظ أيضًا مدى الرجوع إلى الماضي الذي يمكن لصفحات المراقبة عرضه ضمن نطاق مخصّص.
+تُرفَض مدة الاحتفاظ بالتجميعات إذا كانت أقصر من مدة المستوى الأدنى منها: <span class="ci-msg" data-key="RollupRetentionError">أدخل قيمة لا تقل عن مدة الاحتفاظ بالفئات الزمنية بالدقيقة ولا تزيد على 3650 يومًا.</span> أو <span class="ci-msg" data-key="DayRollupRetentionError">أدخل قيمة لا تقل عن مدة الاحتفاظ بالتجميعات الساعية ولا تزيد على 3650 يومًا.</span> وتحدّد أطول مدة احتفاظ أيضًا مدى الرجوع إلى الماضي الذي يمكن لصفحات المراقبة عرضه ضمن نطاق مخصّص.
 
 يسرد تقدير التخزين أيضًا البيانات التي تتحكّم إعدادات أخرى في الاحتفاظ بها: أحداث الاستخدام، وسجل التدقيق، واستخدام محادثة الذكاء الاصطناعي، والمحادثات. وتُضبَط مدة الاحتفاظ بها في [الإعدادات](./settings) وفي إعدادات محادثة الذكاء الاصطناعي. ويُحتفَظ بإدخالات التدقيق إلى الأبد ما لم يفعّل المسؤول سياسة الاحتفاظ بسجل التدقيق هناك (مع تأكيدين، انظر [الأمان والتدقيق](./security-and-audit)). ولملفات السجلات على القرص حدودها الخاصة في
 [قابلية المراقبة](./observability#local-log-store)، وهي أيضًا «الاحتفاظ إلى الأبد» افتراضيًا.
 
 ## عتبات التنبيه {#alert-thresholds}
 
-<span class="ci-ui">تُقيَّم كل دقيقة، وتُغلق الإشعارات تلقائيًا عند زوال الحالة.</span>
+<span class="ci-ui" data-key="AlertThresholdsHint">تُقيَّم كل دقيقة، وتُغلق الإشعارات تلقائيًا عند زوال الحالة.</span>
 
 <Screenshot
   name="monitoring-settings/thresholds"
@@ -97,23 +97,23 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الإعداد | الافتراضي | النطاق | التنبيه الذي يُطلَق |
 |---|---|---|---|
-| <span class="ci-ui">إطلاق التنبيهات</span> | مفعَّل | | متوقف: لا تنبيهات جديدة. |
-| <span class="ci-ui">CPU المضيف (متوسط 5 دقائق)</span> | 90 % | 1–100 | ارتفاع استخدام CPU |
-| <span class="ci-ui">ذاكرة المضيف</span> | 90 % | 1–100 | ارتفاع استخدام الذاكرة |
-| <span class="ci-ui">مساحة القرص الحرة أقل من</span> | 10 % | 0–99 | مساحة القرص منخفضة (وحدة التخزين التي تحتوي دليل البيانات) |
-| <span class="ci-ui">فحص المساحة الحرة على جميع وحدات التخزين</span> | متوقف | | <span class="ci-ui">تطبيق حد المساحة الحرة على كل وحدة تخزين ثابتة، وليس فقط على الوحدة التي تحتوي دليل البيانات.</span> |
-| <span class="ci-ui">تحذير زمن نشاط القرص</span> | 0 (متوقف) | 0–100 % | القرص مشغول (المتوسط خلال 5 دقائق) |
-| <span class="ci-ui">تحذير أخطاء الشبكة</span> | 0 (متوقف) | 0–1,000,000 /دقيقة | أخطاء الشبكة (الاستقبال والإرسال، المتوسط خلال 5 دقائق) |
-| <span class="ci-ui">تحذير ذاكرة GPU</span> | 0 (متوقف) | 0–100 % | ذاكرة GPU ممتلئة تقريبًا. وهو متوقف افتراضيًا، فنماذج الذكاء الاصطناعي المحلية كثيرًا ما تملأ ذاكرة GPU عمدًا. |
-| <span class="ci-ui">تحذير درجة الحرارة</span> | 0 (متوقف) | 0–150 °C | درجة حرارة مرتفعة (أي مستشعر أو GPU، المتوسط خلال 5 دقائق) |
-| <span class="ci-ui">معدل أخطاء HTTP API (15 دقيقة)</span> | 10 % | 1–100 | ارتفاع حاد في أخطاء HTTP API (أخطاء 5xx وانتهاء المهلة) |
-| <span class="ci-ui">الحد الأدنى للطلبات لحساب معدل الأخطاء</span> | 20 | 1–1,000,000 | لا يُقيَّم معدل الأخطاء إلا عند تجاوز هذا العدد من الطلبات خلال 15 دقيقة. |
-| <span class="ci-ui">طلبات MCP المرفوضة (15 دقيقة)</span> | 20 | 1–1,000,000 | طلبات MCP مرفوضة (401/403) |
-| <span class="ci-ui">الطلبات المرفوضة بسبب حدود المعدل (15 دقيقة)</span> | 100 | 0–1,000,000 | بلوغ حدود المعدل. <span class="ci-ui">عدد طلبات API وMCP المرفوضة بسبب حدود المعدل الذي يُطلق عنده تنبيه (0 = إيقاف).</span> |
-| <span class="ci-ui">عتبة الطلب البطيء (P95)</span> | 3000 مللي ث | 10–600,000 | لا يُطلَق تنبيه، بل تُعلِّم صفحات التحليلات العمليات التي يكون المئين 95 لمدتها أبطأ من العتبة. |
-| <span class="ci-ui">يصبح الفهرس قديمًا بعد</span> | 72 h | 1–87,600 | فهرس قديم، للمشاريع التي تستخدم الفهرسة المجدولة أو الفهرسة عند رصد التغييرات، والتي مضى على آخر تشغيل ناجح لها أكثر من هذه المدة. |
+| <span class="ci-ui" data-key="AlertsEnabled">إطلاق التنبيهات</span> | مفعَّل | | متوقف: لا تنبيهات جديدة. |
+| <span class="ci-ui" data-key="CpuWarning">CPU المضيف (متوسط 5 دقائق)</span> | 90 % | 1–100 | ارتفاع استخدام CPU |
+| <span class="ci-ui" data-key="HostMemory">ذاكرة المضيف</span> | 90 % | 1–100 | ارتفاع استخدام الذاكرة |
+| <span class="ci-ui" data-key="DiskFreeWarning">مساحة القرص الحرة أقل من</span> | 10 % | 0–99 | مساحة القرص منخفضة (وحدة التخزين التي تحتوي دليل البيانات) |
+| <span class="ci-ui" data-key="DiskFreeAllVolumes">فحص المساحة الحرة على جميع وحدات التخزين</span> | متوقف | | <span class="ci-ui" data-key="DiskFreeAllVolumesHint">تطبيق حد المساحة الحرة على كل وحدة تخزين ثابتة، وليس فقط على الوحدة التي تحتوي دليل البيانات.</span> |
+| <span class="ci-ui" data-key="DiskActiveWarning">تحذير زمن نشاط القرص</span> | 0 (متوقف) | 0–100 % | القرص مشغول (المتوسط خلال 5 دقائق) |
+| <span class="ci-ui" data-key="NetworkErrorsWarning">تحذير أخطاء الشبكة</span> | 0 (متوقف) | 0–1,000,000 /دقيقة | أخطاء الشبكة (الاستقبال والإرسال، المتوسط خلال 5 دقائق) |
+| <span class="ci-ui" data-key="GpuMemoryWarning">تحذير ذاكرة GPU</span> | 0 (متوقف) | 0–100 % | ذاكرة GPU ممتلئة تقريبًا. وهو متوقف افتراضيًا، فنماذج الذكاء الاصطناعي المحلية كثيرًا ما تملأ ذاكرة GPU عمدًا. |
+| <span class="ci-ui" data-key="TemperatureWarning">تحذير درجة الحرارة</span> | 0 (متوقف) | 0–150 °C | درجة حرارة مرتفعة (أي مستشعر أو GPU، المتوسط خلال 5 دقائق) |
+| <span class="ci-ui" data-key="ApiErrorRateWarning">معدل أخطاء HTTP API (15 دقيقة)</span> | 10 % | 1–100 | ارتفاع حاد في أخطاء HTTP API (أخطاء 5xx وانتهاء المهلة) |
+| <span class="ci-ui" data-key="ApiErrorMinimumRequests">الحد الأدنى للطلبات لحساب معدل الأخطاء</span> | 20 | 1–1,000,000 | لا يُقيَّم معدل الأخطاء إلا عند تجاوز هذا العدد من الطلبات خلال 15 دقيقة. |
+| <span class="ci-ui" data-key="McpAuthFailureWarning">طلبات MCP المرفوضة (15 دقيقة)</span> | 20 | 1–1,000,000 | طلبات MCP مرفوضة (401/403) |
+| <span class="ci-ui" data-key="NtfRateLimitedWarning">الطلبات المرفوضة بسبب حدود المعدل (15 دقيقة)</span> | 100 | 0–1,000,000 | بلوغ حدود المعدل. <span class="ci-ui" data-key="NtfRateLimitedWarningHint">عدد طلبات API وMCP المرفوضة بسبب حدود المعدل الذي يُطلق عنده تنبيه (0 = إيقاف).</span> |
+| <span class="ci-ui" data-key="SlowRequestWarning">عتبة الطلب البطيء (P95)</span> | 3000 مللي ث | 10–600,000 | لا يُطلَق تنبيه، بل تُعلِّم صفحات التحليلات العمليات التي يكون المئين 95 لمدتها أبطأ من العتبة. |
+| <span class="ci-ui" data-key="StaleIndexHours">يصبح الفهرس قديمًا بعد</span> | 72 h | 1–87,600 | فهرس قديم، للمشاريع التي تستخدم الفهرسة المجدولة أو الفهرسة عند رصد التغييرات، والتي مضى على آخر تشغيل ناجح لها أكثر من هذه المدة. |
 
-تظهر العبارة <span class="ci-ui">القيمة 0 تُوقف هذا التنبيه.</span> عند العتبات التي يمكن إيقافها. وتظهر التنبيهات في جرس الإشعارات وعلى
+تظهر العبارة <span class="ci-ui" data-key="ZeroIsOff">القيمة 0 تُوقف هذا التنبيه.</span> عند العتبات التي يمكن إيقافها. وتظهر التنبيهات في جرس الإشعارات وعلى
 [لوحة معلومات العمليات](../user-guide/operations-dashboard)، وتُرسَل بالبريد الإلكتروني أو Telegram أو Webhooks وفقًا لما أعددته في [الإشعارات](./notifications) (مجموعتا الأحداث *الموارد* و*الاستخدام*).
 
 ## الصيانة والميزانيات {#maintenance-and-budgets}
@@ -128,40 +128,40 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">تطبيق الاحتفاظ الآن</span>: <span class="ci-ui">طبّق فترات الاحتفاظ الآن بدلًا من انتظار الصيانة اليومية.</span> يطلب التأكيد بالرسالة <span class="ci-ui">هل تريد حذف بيانات المراقبة الأقدم من فترات الاحتفاظ الآن؟ لا يمكن التراجع عن ذلك.</span> ثم يعرض <span class="ci-ui">أُزيلت … فئة زمنية بالدقيقة و… تجميع ساعي و… تجميع يومي و… إشعار و… تشغيل فهرسة؛ ومُسح … نص استعلام.</span> (إجراء التدقيق `monitoring.retention-completed`).
-2. <span class="ci-ui">تقييم التنبيهات الآن</span>: يفحص العتبات فورًا (<span class="ci-ui">قُيّمت التنبيهات.</span>). وعند تعطيل المراقبة في إعدادات التكوين: <span class="ci-msg">التنبيهات معطَّلة عبر الإعدادات.</span>
-3. <span class="ci-ui">ميزانيات الاستخدام والموارد</span>: <span class="ci-ui">الحدود السارية (للقراءة فقط).</span> ويذكر الوصف الوضع، وعدد مرات الإيقاف المؤقت للفهرسة لتقييد استهلاك الموارد حتى الآن، واستخدام CPU، ومجموعة الذاكرة العاملة للعملية.
+1. <span class="ci-ui" data-key="RunRetentionNow">تطبيق الاحتفاظ الآن</span>: <span class="ci-ui" data-key="RunRetentionHint">طبّق فترات الاحتفاظ الآن بدلًا من انتظار الصيانة اليومية.</span> يطلب التأكيد بالرسالة <span class="ci-ui" data-key="RunRetentionConfirm">هل تريد حذف بيانات المراقبة الأقدم من فترات الاحتفاظ الآن؟ لا يمكن التراجع عن ذلك.</span> ثم يعرض <span class="ci-ui">أُزيلت … فئة زمنية بالدقيقة و… تجميع ساعي و… تجميع يومي و… إشعار و… تشغيل فهرسة؛ ومُسح … نص استعلام.</span> (إجراء التدقيق `monitoring.retention-completed`).
+2. <span class="ci-ui" data-key="EvaluateAlertsNow">تقييم التنبيهات الآن</span>: يفحص العتبات فورًا (<span class="ci-ui" data-key="AlertsEvaluated">قُيّمت التنبيهات.</span>). وعند تعطيل المراقبة في إعدادات التكوين: <span class="ci-msg" data-key="AlertsDisabledByConfiguration">التنبيهات معطَّلة عبر الإعدادات.</span>
+3. <span class="ci-ui" data-key="Budgets">ميزانيات الاستخدام والموارد</span>: <span class="ci-ui" data-key="BudgetsHint">الحدود السارية (للقراءة فقط).</span> ويذكر الوصف الوضع، وعدد مرات الإيقاف المؤقت للفهرسة لتقييد استهلاك الموارد حتى الآن، واستخدام CPU، ومجموعة الذاكرة العاملة للعملية.
 
-| الميزانية | افتراضي | <span class="ci-ui">مصدر الإعداد</span> |
+| الميزانية | افتراضي | <span class="ci-ui" data-key="ConfigurationSource">مصدر الإعداد</span> |
 |---|---|---|
-| <span class="ci-ui">تشغيلات الفهرسة المتزامنة</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
-| <span class="ci-ui">ميزانية CPU للفهرسة</span> | <span class="ci-ui">غير محدود</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (تتوقف الفهرسة في الخلفية مؤقتًا بين الملفات ما دام استخدام العملية لـ CPU يتجاوز الحد) |
-| <span class="ci-ui">ميزانية الذاكرة للفهرسة</span> | <span class="ci-ui">غير محدود</span> | `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` |
-| <span class="ci-ui">الحد الأقصى لحجم الملف</span> | من الإعدادات | إعدادات النظام (MaxFileSizeKb) |
-| <span class="ci-ui">عمّال التضمين (جلسات ONNX محلية)</span> | عدد المعالجات | مدمج |
-| <span class="ci-ui">نتائج البحث في كل صفحة</span>، <span class="ci-ui">عقد الرسم البياني في كل استجابة</span>، <span class="ci-ui">عمق اجتياز الرسم البياني</span> | من الإعدادات | إعدادات النظام |
-| <span class="ci-ui">أسطر المستند في كل استجابة</span> | 2000 | مدمج |
-| <span class="ci-ui">طلبات API وMCP في الدقيقة</span> | 240 لكل مستدعٍ | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (افتراضي: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
-| <span class="ci-ui">دفقة طلبات API وMCP</span> | الحد في الدقيقة (240): حصة دقيقة كاملة دفعة واحدة | `ContextIndex:RateLimiting:ApiBurst` |
-| <span class="ci-ui">الطلبات في قائمة الانتظار لكل مستدعٍ</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
-| <span class="ci-ui">عمليات واجهة المستخدم المتزامنة لكل مستخدم</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
-| <span class="ci-ui">محاولات تسجيل الدخول في كل نافذة زمنية</span> | 10 لكل 5 دقائق ولكل عنوان | `ContextIndex:RateLimiting:AuthPermitLimit`، `AuthWindow` |
-| <span class="ci-ui">طلبات إدارة المكوّنات الإضافية</span> | 30 في الدقيقة لكل مستخدم | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
+| <span class="ci-ui" data-key="BudgetConcurrentRuns">تشغيلات الفهرسة المتزامنة</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
+| <span class="ci-ui" data-key="BudgetIndexingCpu">ميزانية CPU للفهرسة</span> | <span class="ci-ui" data-key="Unlimited">غير محدود</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (تتوقف الفهرسة في الخلفية مؤقتًا بين الملفات ما دام استخدام العملية لـ CPU يتجاوز الحد) |
+| <span class="ci-ui" data-key="BudgetIndexingMemory">ميزانية الذاكرة للفهرسة</span> | <span class="ci-ui" data-key="Unlimited">غير محدود</span> | `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` |
+| <span class="ci-ui" data-key="BudgetMaxFileSize">الحد الأقصى لحجم الملف</span> | من الإعدادات | إعدادات النظام (MaxFileSizeKb) |
+| <span class="ci-ui" data-key="BudgetEmbeddingWorkers">عمّال التضمين (جلسات ONNX محلية)</span> | عدد المعالجات | مدمج |
+| <span class="ci-ui" data-key="BudgetSearchPageSize">نتائج البحث في كل صفحة</span>، <span class="ci-ui" data-key="BudgetGraphNodes">عقد الرسم البياني في كل استجابة</span>، <span class="ci-ui" data-key="BudgetGraphDepth">عمق اجتياز الرسم البياني</span> | من الإعدادات | إعدادات النظام |
+| <span class="ci-ui" data-key="BudgetDocumentLines">أسطر المستند في كل استجابة</span> | 2000 | مدمج |
+| <span class="ci-ui" data-key="BudgetRequestsPerMinute">طلبات API وMCP في الدقيقة</span> | 240 لكل مستدعٍ | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (افتراضي: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
+| <span class="ci-ui" data-key="BudgetBurst">دفقة طلبات API وMCP</span> | الحد في الدقيقة (240): حصة دقيقة كاملة دفعة واحدة | `ContextIndex:RateLimiting:ApiBurst` |
+| <span class="ci-ui" data-key="BudgetQueue">الطلبات في قائمة الانتظار لكل مستدعٍ</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
+| <span class="ci-ui" data-key="BudgetUiConcurrency">عمليات واجهة المستخدم المتزامنة لكل مستخدم</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
+| <span class="ci-ui" data-key="BudgetSignIn">محاولات تسجيل الدخول في كل نافذة زمنية</span> | 10 لكل 5 دقائق ولكل عنوان | `ContextIndex:RateLimiting:AuthPermitLimit`، `AuthWindow` |
+| <span class="ci-ui" data-key="BudgetPluginAdmin">طلبات إدارة المكوّنات الإضافية</span> | 30 في الدقيقة لكل مستخدم | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
 غيّر هذه القيم في إعدادات التكوين وأعد التشغيل، وانظر [مرجع الإعدادات](./configuration-reference)
 و[الإعدادات](./settings).
 
 ## حزمة التشخيص {#the-diagnostics-package}
 
-يُنزِّل <span class="ci-ui">تنزيل حزمة التشخيص</span> ملف ZIP. ويتيح <span class="ci-ui">تنسيقات أخرى</span> ما يلي:
+يُنزِّل <span class="ci-ui" data-key="DownloadDiagnosticsPackage">تنزيل حزمة التشخيص</span> ملف ZIP. ويتيح <span class="ci-ui" data-key="DiagnosticsOtherFormats">تنسيقات أخرى</span> ما يلي:
 
 | التنسيق | المحتوى |
 |---|---|
-| <span class="ci-ui">حزمة ZIP</span> | <span class="ci-ui">ملف diagnostics.json وملفات CSV للدعم</span> |
-| <span class="ci-ui">تقرير HTML</span> | <span class="ci-ui">صفحة واحدة مكتفية بذاتها لأي متصفح</span> |
-| <span class="ci-ui">تقرير PDF</span> | <span class="ci-ui">التقرير نفسه للطباعة أو الإرفاق</span> |
+| <span class="ci-ui" data-key="DiagnosticsZip">حزمة ZIP</span> | <span class="ci-ui" data-key="DiagnosticsZipHint">ملف diagnostics.json وملفات CSV للدعم</span> |
+| <span class="ci-ui" data-key="DiagnosticsHtml">تقرير HTML</span> | <span class="ci-ui" data-key="DiagnosticsHtmlHint">صفحة واحدة مكتفية بذاتها لأي متصفح</span> |
+| <span class="ci-ui" data-key="DiagnosticsPdf">تقرير PDF</span> | <span class="ci-ui" data-key="DiagnosticsPdfHint">التقرير نفسه للطباعة أو الإرفاق</span> |
 
-<span class="ci-ui">تحتوي حزمة التشخيص (ZIP) على الإصدارات والمزوّدين والحالة الصحية والموارد والإعدادات والأخطاء الأخيرة المنقّحة – دون أسرار أو رموز أو سلاسل اتصال أو محتويات مستندات أو نصوص استعلامات أو مسارات على الخادم. تخضع عمليات التنزيل للتدقيق.</span>
+<span class="ci-ui" data-key="DiagnosticsPackageHint">تحتوي حزمة التشخيص (ZIP) على الإصدارات والمزوّدين والحالة الصحية والموارد والإعدادات والأخطاء الأخيرة المنقّحة – دون أسرار أو رموز أو سلاسل اتصال أو محتويات مستندات أو نصوص استعلامات أو مسارات على الخادم. تخضع عمليات التنزيل للتدقيق.</span>
 وتتضمّن، من بين أمور أخرى، الإصدار، والوضع، ونظام التشغيل، ومزوّد قاعدة البيانات وحجمها، وملفات التضمين التعريفية، وإعدادات النظام والمراقبة، والإشعارات المفتوحة، وملخّصًا للموارد، ونتائج فحص إعدادات التكوين (مثل
 <span class="ci-msg">Plugins are enabled; approvals come only from the database (Administration → Plugins).</span>). وتُسجَّل كل عملية تنزيل بالاسم `diagnostics.exported`. وتتوفّر الحزمة نفسها عبر `GET /api/v1/admin/monitoring/diagnostics-package?format=zip|html|pdf`.
 تُعرَض تسمياتها بلغة الواجهة المحدّدة في ملف تعريف ارتباط الثقافة الذي يضبطه [محدّد اللغة](../user-guide/interface#language)

@@ -4,7 +4,7 @@ description: Every MCP tool of ContextIndex with its arguments (type, default, l
 ---
 
 ContextIndex registers **16 read-only tools**. They are the same on the local stdio server and on the remote `/mcp` endpoint, and the
-[Integrations &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) page lists them under <span class="ci-ui">MCP tools</span>.
+[Integrations &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) page lists them under <span class="ci-ui" data-key="McpTools">MCP tools</span>.
 This page describes each argument and each result field as the server implements them. The tool descriptions in quotes are the ones
 agents receive in `tools/list`.
 
@@ -234,7 +234,7 @@ the request.</span>
 for the images and files a Markdown or HTML passage shows or links.
 
 Errors: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg">The document was not found or you do not have access to it.</span>
+<span class="ci-msg" data-key="DocumentNotFound">The document was not found or you do not have access to it.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -258,7 +258,7 @@ Errors: <span class="ci-msg">Specify a documentId, or a projectId together with 
 is invalid before it). The value is read from the index as a stream: a JSON file of 45 MB is never loaded at once. Read-only.
 
 Errors: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg">The document was not found or you do not have access to it.</span>
+<span class="ci-msg" data-key="DocumentNotFound">The document was not found or you do not have access to it.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -521,7 +521,7 @@ chunk has a vector), `progress` (the running run: `phase`, `overallPercent`, `et
 |---|---|---|---|
 | `projectId` | string | **required** | |
 | `path` | string | **required** | `source/path`, a path, or a document key. |
-| `direction` | string | `both` | `both`, `outgoing` (also `downstream`) or `incoming` (also `upstream`). Otherwise: <span class="ci-msg">direction must be both, outgoing or incoming.</span> |
+| `direction` | string | `both` | `both`, `outgoing` (also `downstream`) or `incoming` (also `upstream`). Otherwise: <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction must be both, outgoing or incoming.</span> |
 | `maxNodes` | integer | `150` | Clamped to 1–1000. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | See above. |
 
@@ -581,10 +581,10 @@ Invalid arguments and missing knowledge are returned as **tool results with `isE
 | <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | Invalid `mode`. |
 | <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | `page` too far. |
 | <span class="ci-msg">direction must be downstream, upstream or both.</span> | Invalid `direction` (`trace_dependencies`, `get_impact_diagram`). |
-| <span class="ci-msg">direction must be both, outgoing or incoming.</span> | Invalid `direction` (`get_file_dependencies`). |
-| <span class="ci-msg">minimumCertainty must be verified, documented or inferred.</span> | Invalid `minimumCertainty`. |
+| <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction must be both, outgoing or incoming.</span> | Invalid `direction` (`get_file_dependencies`). |
+| <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">minimumCertainty must be verified, documented or inferred.</span> | Invalid `minimumCertainty`. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` without a document. |
-| <span class="ci-msg">The document was not found or you do not have access to it.</span> | Unknown or unreadable document. |
+| <span class="ci-msg" data-key="DocumentNotFound">The document was not found or you do not have access to it.</span> | Unknown or unreadable document. |
 | <span class="ci-msg">Authentication is required.</span> | The caller's account became unusable (for example locked) while the credential was still accepted. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | An unexpected server error; details are only in the server log. |
 

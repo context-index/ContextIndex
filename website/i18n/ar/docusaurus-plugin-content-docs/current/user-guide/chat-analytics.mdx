@@ -27,17 +27,17 @@ import Screenshot from '@site/src/components/Screenshot';
 
    | عامل التصفية | القيم | التأثير |
    |---|---|---|
-   | <span class="ci-ui">النطاق الزمني</span> | نطاقات محددة مسبقًا و<span class="ci-ui">مخصص</span> | القيمة الافتراضية <span class="ci-ui">30 يومًا</span>. راجع [النطاق الزمني](./api-analytics#the-time-range). يمتد النطاق إلى أقدم بيانات استخدام لا تزال محفوظة. |
-   | <span class="ci-ui">المستخدم</span> | <span class="ci-ui">جميع المستخدمين</span> أو مستخدم واحد | إجابات هذا المستخدم فقط. |
-   | <span class="ci-ui">النموذج</span> | <span class="ci-ui">كل النماذج</span> أو نموذج أجاب خلال النطاق | إجابات هذا النموذج فقط، مثل `local:granite-3.3-2b-instruct-q4km`. |
+   | <span class="ci-ui" data-key="TimeRange">النطاق الزمني</span> | نطاقات محددة مسبقًا و<span class="ci-ui" data-key="ChatOptionCustom">مخصص</span> | القيمة الافتراضية <span class="ci-ui" data-key="Range30d">30 يومًا</span>. راجع [النطاق الزمني](./api-analytics#the-time-range). يمتد النطاق إلى أقدم بيانات استخدام لا تزال محفوظة. |
+   | <span class="ci-ui" data-key="GroupBy_user">المستخدم</span> | <span class="ci-ui" data-key="AllUsers">جميع المستخدمين</span> أو مستخدم واحد | إجابات هذا المستخدم فقط. |
+   | <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> | <span class="ci-ui" data-key="ChatUsageAllModels">كل النماذج</span> أو نموذج أجاب خلال النطاق | إجابات هذا النموذج فقط، مثل `local:granite-3.3-2b-instruct-q4km`. |
 
    يُطبَّق كل تغيير فورًا.
 2. <span class="ci-ui">من … إلى …. تُحفظ بيانات الاستخدام لمدة … أيام (مدة الاحتفاظ بالاستخدام).</span> تُحدَّد مدة الاحتفاظ ببيانات الاستخدام عبر
-   <span class="ci-ui">مدة الاحتفاظ ببيانات الاستخدام (بالأيام)</span> في [الإعدادات](../administration/settings) (القيمة الافتراضية 90)؛ وتُزال الإجابات الأقدم من التحليلات.
+   <span class="ci-ui" data-key="UsageRetentionDays">مدة الاحتفاظ ببيانات الاستخدام (بالأيام)</span> في [الإعدادات](../administration/settings) (القيمة الافتراضية 90)؛ وتُزال الإجابات الأقدم من التحليلات.
 3. [الأرقام الرئيسية](#the-figures).
-4. <span class="ci-ui">الوحدات النصية عبر الزمن</span>: الوحدات النصية للموجّه وللإجابة في رسم تراكمي، بنقطة واحدة لكل ساعة للنطاقات التي تصل إلى يومين، وبنقطة لكل يوم للنطاقات الأطول.
+4. <span class="ci-ui" data-key="ChatUsageTokensPerDay">الوحدات النصية عبر الزمن</span>: الوحدات النصية للموجّه وللإجابة في رسم تراكمي، بنقطة واحدة لكل ساعة للنطاقات التي تصل إلى يومين، وبنقطة لكل يوم للنطاقات الأطول.
 
-يحتوي رأس الصفحة على <span class="ci-ui">تصدير CSV</span> و<span class="ci-ui">تحديث</span>. لا تُحدَّث الصفحة تلقائيًا.
+يحتوي رأس الصفحة على <span class="ci-ui" data-key="ExportCsv">تصدير CSV</span> و<span class="ci-ui" data-key="Refresh">تحديث</span>. لا تُحدَّث الصفحة تلقائيًا.
 
 ## الأرقام {#the-figures}
 
@@ -61,36 +61,36 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | المقياس | ما يعرضه |
 |---|---|---|
-| 1 | <span class="ci-ui">المحادثات</span> | المحادثات التي تتضمن إجابة واحدة على الأقل خلال النطاق. |
-| 2 | <span class="ci-ui">الأسئلة</span> | الإجابات خلال النطاق (إجابة واحدة لكل سؤال، حتى عند فشلها أو إيقافها). |
-| 3 | <span class="ci-ui">الوحدات النصية</span> | مجموع الوحدات النصية للموجّه والإجابة؛ ويظهر أسفله: <span class="ci-ui">… للموجّه · … للإجابة</span>. يحتوي الموجّه على السؤال والمحادثة حتى تلك اللحظة والمقاطع التي عثرت عليها المحادثة في المشاريع، لذا يكون عادةً أكبر بكثير من الإجابة. |
-| 4 | <span class="ci-ui">السرعة</span> | سرعة كتابة الإجابة بوحدة <span class="ci-ui">وحدة نصية/ث</span>: عدد الوحدات النصية للإجابة بعد الوحدة الأولى، مقسومًا على الوقت من الوحدة النصية الأولى إلى النهاية. لا يُحتسب وقت الانتظار في قائمة الانتظار ولا وقت قراءة الموجّه. |
-| 5 | <span class="ci-ui">زمن الإجابة</span> | متوسط الوقت من طرح السؤال إلى نهاية الإجابة؛ ويظهر أسفله: <span class="ci-ui">p95 … · أول وحدة نصية …</span> (المئين 95، ومتوسط الوقت حتى ظهور الكلمة الأولى). |
-| 6 | <span class="ci-ui">الأخطاء</span> | الإجابات التي انتهت بخطأ؛ ويظهر أسفلها: <span class="ci-ui">… أُوقفت</span> (الإجابات التي أوقفها المستخدم). |
-| 7 | <span class="ci-ui">مفيد / غير مفيد</span> | تقييمات المستخدمين للإجابات (<span class="ci-ui">تقييمات الإجابات</span>). |
-| 8 | <span class="ci-ui">استدعاءات الأدوات</span> | استدعاءات الأدوات التي أجراها النموذج أثناء إجاباته (البحث في المشاريع والمستندات والعلاقات وما إلى ذلك)؛ ويظهر أسفلها: <span class="ci-ui">… عمليات بحث على الويب</span>. |
-| 9 | <span class="ci-ui">المستخدمون النشطون</span> | المستخدمون الذين لديهم إجابة واحدة على الأقل خلال النطاق (في هذه الصفحة فقط). |
+| 1 | <span class="ci-ui" data-key="ChatConversations">المحادثات</span> | المحادثات التي تتضمن إجابة واحدة على الأقل خلال النطاق. |
+| 2 | <span class="ci-ui" data-key="ChatUsageQuestions">الأسئلة</span> | الإجابات خلال النطاق (إجابة واحدة لكل سؤال، حتى عند فشلها أو إيقافها). |
+| 3 | <span class="ci-ui" data-key="ChatUsageTokens">الوحدات النصية</span> | مجموع الوحدات النصية للموجّه والإجابة؛ ويظهر أسفله: <span class="ci-ui">… للموجّه · … للإجابة</span>. يحتوي الموجّه على السؤال والمحادثة حتى تلك اللحظة والمقاطع التي عثرت عليها المحادثة في المشاريع، لذا يكون عادةً أكبر بكثير من الإجابة. |
+| 4 | <span class="ci-ui" data-key="ChatUsageSpeed">السرعة</span> | سرعة كتابة الإجابة بوحدة <span class="ci-ui" data-key="ChatTokensPerSecond">وحدة نصية/ث</span>: عدد الوحدات النصية للإجابة بعد الوحدة الأولى، مقسومًا على الوقت من الوحدة النصية الأولى إلى النهاية. لا يُحتسب وقت الانتظار في قائمة الانتظار ولا وقت قراءة الموجّه. |
+| 5 | <span class="ci-ui" data-key="ChatUsageLatency">زمن الإجابة</span> | متوسط الوقت من طرح السؤال إلى نهاية الإجابة؛ ويظهر أسفله: <span class="ci-ui">p95 … · أول وحدة نصية …</span> (المئين 95، ومتوسط الوقت حتى ظهور الكلمة الأولى). |
+| 6 | <span class="ci-ui" data-key="ChatUsageErrors">الأخطاء</span> | الإجابات التي انتهت بخطأ؛ ويظهر أسفلها: <span class="ci-ui">… أُوقفت</span> (الإجابات التي أوقفها المستخدم). |
+| 7 | <span class="ci-ui" data-key="ChatUsageFeedback">مفيد / غير مفيد</span> | تقييمات المستخدمين للإجابات (<span class="ci-ui" data-key="ChatUsageFeedbackHint">تقييمات الإجابات</span>). |
+| 8 | <span class="ci-ui" data-key="ChatUsageTools">استدعاءات الأدوات</span> | استدعاءات الأدوات التي أجراها النموذج أثناء إجاباته (البحث في المشاريع والمستندات والعلاقات وما إلى ذلك)؛ ويظهر أسفلها: <span class="ci-ui">… عمليات بحث على الويب</span>. |
+| 9 | <span class="ci-ui" data-key="ChatUsageUsers">المستخدمون النشطون</span> | المستخدمون الذين لديهم إجابة واحدة على الأقل خلال النطاق (في هذه الصفحة فقط). |
 
 ### الرسوم البيانية والجداول {#charts-and-tables}
 
 <Screenshot name="chat-analytics/by-model" alt="حسب النموذج: الوحدات النصية والأسئلة لكل نموذج، والأسئلة والأخطاء عبر الزمن" />
 
-- <span class="ci-ui">حسب النموذج</span> (رسم بياني بالأعمدة): الوحدات النصية والأسئلة للنماذج الثمانية الأكثر استهلاكًا للوحدات النصية.
-- <span class="ci-ui">الأسئلة والأخطاء عبر الزمن</span>: لكل ساعة أو يوم، كما في الرسم البياني للوحدات النصية.
+- <span class="ci-ui" data-key="ChatUsageByModel">حسب النموذج</span> (رسم بياني بالأعمدة): الوحدات النصية والأسئلة للنماذج الثمانية الأكثر استهلاكًا للوحدات النصية.
+- <span class="ci-ui" data-key="ChatUsageQuestionsPerDay">الأسئلة والأخطاء عبر الزمن</span>: لكل ساعة أو يوم، كما في الرسم البياني للوحدات النصية.
 
 <Screenshot name="chat-analytics/by-user" alt="جدول حسب المستخدم مع المحادثات والأسئلة والوحدات النصية للموجّه والإجابة والسرعة وزمن الإجابة والأخطاء والتقييمات واستدعاءات الأدوات" />
 
-يتضمن جدولا <span class="ci-ui">حسب المستخدم</span> و<span class="ci-ui">حسب النموذج</span> صفًا واحدًا لكل مستخدم أو نموذج (تظهر الصفوف ذات أكبر عدد من الوحدات النصية أولًا، ويمكن الفرز حسب أي عمود، مع 10 صفوف لكل صفحة): <span class="ci-ui">المحادثات</span>،
-<span class="ci-ui">الأسئلة</span>، <span class="ci-ui">الوحدات النصية للموجّه</span>، <span class="ci-ui">الوحدات النصية للإجابة</span>،
-<span class="ci-ui">السرعة</span>، <span class="ci-ui">زمن الإجابة</span>، <span class="ci-ui">الأخطاء</span>،
-<span class="ci-ui">مفيد / غير مفيد</span> و<span class="ci-ui">استدعاءات الأدوات</span>.
+يتضمن جدولا <span class="ci-ui" data-key="ByUser">حسب المستخدم</span> و<span class="ci-ui" data-key="ChatUsageByModel">حسب النموذج</span> صفًا واحدًا لكل مستخدم أو نموذج (تظهر الصفوف ذات أكبر عدد من الوحدات النصية أولًا، ويمكن الفرز حسب أي عمود، مع 10 صفوف لكل صفحة): <span class="ci-ui" data-key="ChatConversations">المحادثات</span>،
+<span class="ci-ui" data-key="ChatUsageQuestions">الأسئلة</span>، <span class="ci-ui" data-key="ChatUsagePromptTokens">الوحدات النصية للموجّه</span>، <span class="ci-ui" data-key="ChatUsageAnswerTokens">الوحدات النصية للإجابة</span>،
+<span class="ci-ui" data-key="ChatUsageSpeed">السرعة</span>، <span class="ci-ui" data-key="ChatUsageLatency">زمن الإجابة</span>، <span class="ci-ui" data-key="ChatUsageErrors">الأخطاء</span>،
+<span class="ci-ui" data-key="ChatUsageFeedback">مفيد / غير مفيد</span> و<span class="ci-ui" data-key="ChatUsageTools">استدعاءات الأدوات</span>.
 
-عند عدم وجود إجابات خلال النطاق، تظهر بدلًا من الرسوم البيانية والجداول الرسالة <span class="ci-ui">لا يوجد استخدام للمحادثة في هذه الفترة</span> —
-<span class="ci-ui">تُحتسب هنا كل إجابة من محادثة الذكاء الاصطناعي (الوحدات النصية والوقت والتقييمات) دون نصها.</span>
+عند عدم وجود إجابات خلال النطاق، تظهر بدلًا من الرسوم البيانية والجداول الرسالة <span class="ci-ui" data-key="ChatUsageEmpty">لا يوجد استخدام للمحادثة في هذه الفترة</span> —
+<span class="ci-ui" data-key="ChatUsageEmptyHint">تُحتسب هنا كل إجابة من محادثة الذكاء الاصطناعي (الوحدات النصية والوقت والتقييمات) دون نصها.</span>
 
 ## تصدير {#export}
 
-يُنزِّل <span class="ci-ui">تصدير CSV</span> بيانات النطاق والمستخدم والنموذج المحددة حاليًا من `GET /api/v1/admin/chat/analytics.csv`:
+يُنزِّل <span class="ci-ui" data-key="ExportCsv">تصدير CSV</span> بيانات النطاق والمستخدم والنموذج المحددة حاليًا من `GET /api/v1/admin/chat/analytics.csv`:
 صف واحد لكل يوم ومستخدم ونموذج، بالأعمدة `day` و`user` و`model` و`conversations` و`questions` و`prompt_tokens`،
 و`completion_tokens` و`tokens_per_second` و`avg_latency_ms` و`errors` و`stopped` و`feedback_up` و`feedback_down` و`tool_calls` و`web_searches`. لا يحتوي الملف على أي نص من المحادثات.
 
@@ -98,15 +98,15 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">تعذّر تحميل التحليلات.</span> | تعذّرت قراءة قاعدة البيانات، أو أن النطاق غير صالح. | <span class="ci-ui">إعادة المحاولة</span>؛ تحقّق من سجل الخادم. |
-| <span class="ci-ui">لا يوجد استخدام للمحادثة في هذه الفترة</span> | لم يستخدم أحد المحادثة خلال النطاق، أو أن عوامل التصفية تستبعد جميع البيانات. | اختر نطاقًا أطول، و<span class="ci-ui">جميع المستخدمين</span> و<span class="ci-ui">كل النماذج</span>. تكون المحادثة متوقفة حتى يفعّلها مسؤول في [نماذج الذكاء الاصطناعي المحلية](./local-ai-models#enable-the-ai-chat). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">تعذّر تحميل التحليلات.</span> | تعذّرت قراءة قاعدة البيانات، أو أن النطاق غير صالح. | <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ تحقّق من سجل الخادم. |
+| <span class="ci-ui" data-key="ChatUsageEmpty">لا يوجد استخدام للمحادثة في هذه الفترة</span> | لم يستخدم أحد المحادثة خلال النطاق، أو أن عوامل التصفية تستبعد جميع البيانات. | اختر نطاقًا أطول، و<span class="ci-ui" data-key="AllUsers">جميع المستخدمين</span> و<span class="ci-ui" data-key="ChatUsageAllModels">كل النماذج</span>. تكون المحادثة متوقفة حتى يفعّلها مسؤول في [نماذج الذكاء الاصطناعي المحلية](./local-ai-models#enable-the-ai-chat). |
 | <span class="ci-ui">في هذه الفترة أكثر من 200,000 إجابة، والأرقام تشمل أول 200,000 فقط. اختر فترة أقصر للحصول على أرقام كاملة.</span> | تُحسب الأرقام من 200,000 إجابة على الأكثر لكل طلب. | اختر نطاقًا أقصر. |
 
 ## حالات الاستخدام {#use-cases}
 
-- **هل تُستخدَم المحادثة؟** <span class="ci-ui">المستخدمون النشطون</span> و<span class="ci-ui">الأسئلة</span> خلال
-  <span class="ci-ui">90 يومًا</span>.
-- **نموذج بطيء.** قارن <span class="ci-ui">السرعة</span> بين النماذج في *حسب النموذج*. تعني السرعة المنخفضة عادةً أن النموذج يعمل على
+- **هل تُستخدَم المحادثة؟** <span class="ci-ui" data-key="ChatUsageUsers">المستخدمون النشطون</span> و<span class="ci-ui" data-key="ChatUsageQuestions">الأسئلة</span> خلال
+  <span class="ci-ui" data-key="Range90d">90 يومًا</span>.
+- **نموذج بطيء.** قارن <span class="ci-ui" data-key="ChatUsageSpeed">السرعة</span> بين النماذج في *حسب النموذج*. تعني السرعة المنخفضة عادةً أن النموذج يعمل على
   CPU أو أن بعض طبقاته فقط تعمل على GPU: راجع [نماذج الذكاء الاصطناعي المحلية](./local-ai-models) و[أداء النماذج](./model-performance). يشير طول زمن <span class="ci-ui">أول وحدة نصية</span> مع سرعة عادية إلى موجّهات طويلة أو أسئلة تنتظر توفر خانة معالجة.
 - **هل الإجابات مفيدة؟** إذا حصل نموذج واحد على تقييمات <span class="ci-ui">غير مفيد</span> كثيرة، فجرّب نموذجًا افتراضيًا آخر.
 - **الأخطاء.** إذا رأيت خطًا صاعدًا في *الأسئلة والأخطاء عبر الزمن*، فافتح [أحداث النموذج](./local-ai-models#model-events) للفترة نفسها.

@@ -1,0 +1,54 @@
+---
+title: تسريع Intel
+description: "تشغيل نماذج التضمين المحلية على وحدات GPU من Intel ‏(Arc وIris Xe ورسوميات Core Ultra) عبر OpenVINO بالمكوّن الإضافي المجاني «تسريع Intel»: ما يدعمه في كل نظام تشغيل، وكيف يُثبَّت مزوّد Intel عبر كتالوج Windows ML، وLinux مع بيئة تشغيل OpenVINO، وDocker."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+يشغّل ContextIndex نماذج التضمين المحلية على وحدات GPU من Intel بمزوّد **DirectML** المدمج (Windows). ويضيف المكوّن الإضافي المجاني
+**تسريع Intel** ‏(`contextindex.intel-acceleration`) مزوّد التنفيذ **OpenVINO** من Intel لوحدة GPU.
+
+:::note[شروط المكوّنات الإضافية المجانية]
+يعرض ContextIndex [شروط المكوّنات الإضافية المجانية](../administration/plugins#free-plugin-terms) قبل التنزيل، ويحفظ موافقتك مع
+سجل التثبيت.
+:::
+
+## لمحة سريعة {#at-a-glance}
+
+| | |
+|---|---|
+| **السعر** | مجاني ([شروط المكوّنات الإضافية المجانية](../administration/plugins#free-plugin-terms)). |
+| **التوافق** | وحدة GPU من Intel ‏(Arc أو Iris Xe أو رسوميات Core Ultra)، على Windows 11 24H2 أو أحدث مع فهرس Windows ML، أو على Linux مع بيئة تشغيل OpenVINO ومزوّد مهيّأ: [ما يدعمه](#support). |
+| **بيان الحزمة** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · Intel GPU ثبّت الحزمة المخصّصة [لرقم إصدار المضيف](../administration/plugins.mdx#version-lockstep). |
+| **التثبيت** | من [دليل المكوّنات الإضافية](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">تثبيت</span>، ثم تأكيد شروط المكوّنات الإضافية المجانية، ثم اعتماد المكوّن الإضافي. التفاصيل: [التثبيت والاختيار](#install). |
+| **الإعدادات** | انظر [التثبيت والاختيار](#install). |
+| **الترخيص** | CISAL 1.0 · [شروط الاستخدام](../administration/plugins.mdx#free-plugin-terms) |
+| **القياسات** | لم يُقَس بعد: لا تضم أجهزة الحاسوب المرجعية وحدة GPU من Intel. [تقرير الأداء](https://performance.contextindex.ch/ar/). |
+| **القيود** | [ما يدعمه](#support) |
+| **إحصاءات الاستخدام** | `plugin.intel-acceleration.*`، ولا يُحتسب ذلك إلا عند تفعيل إحصاءات الاستخدام ([عدّادات المكوّنات الإضافية](../administration/usage-statistics#plugin-meters)). |
+
+## ما يدعمه {#support}
+
+| | Windows 11 24H2 أو أحدث | إصدارات Windows الأقدم | Linux | macOS |
+|---|---|---|---|---|
+| **OpenVINO** لنماذج التضمين (GPU) | نعم، حيث يعرضه كتالوج Windows ML | لا | مع بيئة تشغيل OpenVINO ومزوّد مُعدّ | لا |
+
+- **Windows**: مزوّد Intel المعتمد من Microsoft، ويعرضه **كتالوج Windows ML** على الحواسيب المزوّدة برسوميات Intel. ويؤدي الزر *تثبيت* في
+  *الإدارة ← المكوّنات الإضافية ← تسريع GPU* إلى تنزيله عبر Microsoft Store (إجراء خاص بالمسؤول، ويُسجَّل في سجل التدقيق). وتُخزَّن
+  النماذج المترجَمة مؤقتًا في دليل البيانات.
+- **Linux**: ثبّت بيئة تشغيل OpenVINO ومزوّد OpenVINO الخاص بـONNX Runtime المبني لإصدار ONNX Runtime الذي يستخدمه هذا الإصدار من
+  ContextIndex ‏(1.32.0)، واذكر مكتبته في `ContextIndex:Acceleration:ProviderLibraries:OpenVINOExecutionProvider`. أما إصدارات ONNX Runtime
+  المبنية مع OpenVINO التي تنشرها Intel فهي مخصصة لنظام Windows ولإصدارات أقدم من ONNX Runtime؛ ولا يمكن تحميل مزوّد مبني لإصدار آخر
+  (نسخة واحدة من ONNX Runtime لكل عملية)، ويُبلَّغ عن ذلك مع السبب.
+- **Docker**: استخدم صورة تضم بيئة تشغيل OpenVINO ومرّر `/dev/dri` إلى الحاوية، واذكر مكتبة المزوّد كما سبق.
+
+## التثبيت والاختيار {#install}
+
+ثبّت المكوّن الإضافي من دليل المكوّنات الإضافية (الذي يبيّن هل يلائم هذا الحاسوب: Windows 11 24H2 مع وحدة GPU من Intel، أو Linux)، ثم
+اعتمده وفعّله ضمن *نقاط التوسعة ← التسريع العتادي*؛ ويمكن تفعيله مع المكوّنات الإضافية الخاصة بـNVIDIA وAMD في الوقت نفسه. وعندئذ
+يعرض قسم *تسريع GPU* وحدات GPU من Intel، ومكوّن OpenVINO وحالته، والمزوّد الذي تستخدمه كل وحدة GPU (تلقائي، أو DirectML المدمج، أو
+OpenVINO). وإذا تعذّر على OpenVINO تشغيل نموذج، يشغّله DirectML على وحدة GPU نفسها ويُعرض السبب.
+
+لم يُقَس بعد: لا توجد وحدة GPU من Intel في الحواسيب المرجعية.

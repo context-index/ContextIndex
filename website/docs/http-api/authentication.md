@@ -81,7 +81,7 @@ The API reference at `/api/docs` prefills the header for state-changing operatio
 
 ## API keys {#api-keys}
 
-API keys are for scripts, CI jobs and MCP clients that only read. Create and revoke them under <span class="ci-ui">API Access</span> in
+API keys are for scripts, CI jobs and MCP clients that only read. Create and revoke them under <span class="ci-ui" data-key="NavApiAccess">API Access</span> in
 the web interface (see [API access](../user-guide/api-access.mdx)) or with the API itself.
 
 ### Format and storage {#key-format}
@@ -146,16 +146,16 @@ issues a key without a browser ([CLI remote mode](../cli/remote-mode.md)). The r
 
 | Message | Status | Cause | Solution |
 |---|---|---|---|
-| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (field `name`) | Empty name or more than 100 characters | Give the key a short name. |
-| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (field `expiresInDays`) | `expiresInDays` below 1 or above 3650 | Use 1 to 3650, or leave it out for no expiry. |
-| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (field `projectIds`) | A project id in the list does not exist | Use the project ids shown under <span class="ci-ui">Projects</span>. |
-| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | The list contains a project you cannot read | Remove it, or ask an administrator for read access. |
-| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | The request was made with an OAuth token or an API key without the `admin` scope | Create keys with a browser session or an `admin` key. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">A name of 1-100 characters is required.</span> | 400 (field `name`) | Empty name or more than 100 characters | Give the key a short name. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">Expiry must be between 1 and 3650 days.</span> | 400 (field `expiresInDays`) | `expiresInDays` below 1 or above 3650 | Use 1 to 3650, or leave it out for no expiry. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (field `projectIds`) | A project id in the list does not exist | Use the project ids shown under <span class="ci-ui" data-key="DiagRptProjects">Projects</span>. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">You can only scope keys to projects you can read.</span> | 403 | The list contains a project you cannot read | Remove it, or ask an administrator for read access. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">API keys can only be created by signed-in users.</span> | 403 | The request was made with an OAuth token or an API key without the `admin` scope | Create keys with a browser session or an `admin` key. |
 | <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (field `scopes`) | A scope other than `read`, `write`, `admin` | Use those three. |
-| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (field `scopes`) | The owner is not an administrator | Use `write`, or issue the key for an administrator. |
-| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (field `projectIds`) | `admin` together with a project list | Leave out the list. |
-| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | An `admin` key asked for more than it has | Ask for fewer scopes. |
-| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Creating a key for another user without the administrator role | Ask an administrator. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Only keys of administrators can have the admin scope.</span> | 400 (field `scopes`) | The owner is not an administrator | Use `write`, or issue the key for an administrator. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">Keys with the admin scope cannot be limited to projects.</span> | 400 (field `projectIds`) | `admin` together with a project list | Leave out the list. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">An API key cannot create a key with more scopes than it has itself.</span> | 403 | An `admin` key asked for more than it has | Ask for fewer scopes. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Only administrators can create keys for other users.</span> | 403 | Creating a key for another user without the administrator role | Ask an administrator. |
 
 ### Listing and revoking {#listing-and-revoking}
 
@@ -165,7 +165,7 @@ issues a key without a browser ([CLI remote mode](../cli/remote-mode.md)). The r
 | `GET /api/v1/account/api-keys?all=true` | Administrators: the keys of all users. |
 | `DELETE /api/v1/account/api-keys/{id}` | Revokes the key immediately (`204`). Your own keys; administrators any key. Revoking an already revoked key also answers `204`. |
 
-Revoke messages: <span class="ci-msg">API key not found.</span> (`404`), <span class="ci-msg">You cannot revoke this key.</span>
+Revoke messages: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API key not found.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">You cannot revoke this key.</span>
 (`403`, the key belongs to another user and you are not an administrator).
 
 Unknown, expired and revoked keys are answered with `401` like a missing credential. Creating and revoking keys is written to the audit

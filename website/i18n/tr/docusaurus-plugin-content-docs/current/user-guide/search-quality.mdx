@@ -31,22 +31,22 @@ metni kaydedilmez.
   ]}
 />
 
-1. Zaman aralığı: <span class="ci-ui">24 sa</span>, <span class="ci-ui">7 gün</span> (varsayılan), <span class="ci-ui">30
-   gün</span>, <span class="ci-ui">90 gün</span>, <span class="ci-ui">1 yıl</span> veya <span class="ci-ui">Özel</span>; kullanım
-   verilerinin tutulduğu süre kadar geriye gidilebilir ([ayarlardaki](../administration/settings) <span class="ci-ui">Kullanım verisi saklama süresi (gün)</span>,
-   varsayılan 90). Bkz. [Zaman aralığı](./api-analytics#the-time-range). Yanındaki <span class="ci-ui">Yenile</span>, sayfayı
+1. Zaman aralığı: <span class="ci-ui" data-key="Range24h">24 sa</span>, <span class="ci-ui" data-key="Range7d">7 gün</span> (varsayılan), <span class="ci-ui" data-key="Range30d">30
+   gün</span>, <span class="ci-ui" data-key="Range90d">90 gün</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 yıl</span> veya <span class="ci-ui" data-key="ChatOptionCustom">Özel</span>; kullanım
+   verilerinin tutulduğu süre kadar geriye gidilebilir ([ayarlardaki](../administration/settings) <span class="ci-ui" data-key="UsageRetentionDays">Kullanım verisi saklama süresi (gün)</span>,
+   varsayılan 90). Bkz. [Zaman aralığı](./api-analytics#the-time-range). Yanındaki <span class="ci-ui" data-key="Refresh">Yenile</span>, sayfayı
    yeniden okur.
 2. [Göstergeler](#figures).
-3. <span class="ci-ui">Günlük aramalar</span>: aramalar, sonuçsuz, düşük güvenilirlikli ve kısıtlı aramalar
-   (<span class="ci-ui">Günlük toplamlar</span>, UTC gününe göre).
-4. <span class="ci-ui">Moda göre gecikme</span> (`hybrid`, `keyword`, `semantic`) ve <span class="ci-ui">Kanala göre gecikme</span>
-   (<span class="ci-ui">Web arayüzü</span>, <span class="ci-ui">HTTP API</span>, <span class="ci-ui">MCP (yapay zekâ ajanları)</span>, <span class="ci-ui">Komut satırı (CLI)</span> ve referans sorguları için <span class="ci-ui">Arama kalitesi değerlendirmesi</span>): <span class="ci-ui">İstekler</span>,
-   <span class="ci-ui">Ortalama</span>, <span class="ci-ui">P50</span> ve <span class="ci-ui">P95</span>. Bu yüzdelik dilimler
+3. <span class="ci-ui" data-key="SearchSignalsPerDay">Günlük aramalar</span>: aramalar, sonuçsuz, düşük güvenilirlikli ve kısıtlı aramalar
+   (<span class="ci-ui" data-key="ResolutionDailyTotals">Günlük toplamlar</span>, UTC gününe göre).
+4. <span class="ci-ui" data-key="LatencyByMode">Moda göre gecikme</span> (`hybrid`, `keyword`, `semantic`) ve <span class="ci-ui" data-key="LatencyByChannel">Kanala göre gecikme</span>
+   (<span class="ci-ui" data-key="UsageChannelUi">Web arayüzü</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="UsageChannelMcp">MCP (yapay zekâ ajanları)</span>, <span class="ci-ui" data-key="UsageChannelCli">Komut satırı (CLI)</span> ve referans sorguları için <span class="ci-ui" data-key="UsageChannelEvaluation">Arama kalitesi değerlendirmesi</span>): <span class="ci-ui" data-key="BudgetCategoryRequests">İstekler</span>,
+   <span class="ci-ui" data-key="DiagRptAverage">Ortalama</span>, <span class="ci-ui" data-key="LatencyP50">P50</span> ve <span class="ci-ui" data-key="LatencyP95">P95</span>. Bu yüzdelik dilimler
    kesin olarak hesaplanır.
-5. <span class="ci-ui">Sonuç vermeyen en sık sorgular</span>: hiçbir şey bulamayan en sık 20 sorgu ve bunların
+5. <span class="ci-ui" data-key="TopZeroResultQueries">Sonuç vermeyen en sık sorgular</span>: hiçbir şey bulamayan en sık 20 sorgu ve bunların
    sayıları (büyük/küçük harf ve baştaki ve sondaki boşluklar dikkate alınmadan karşılaştırılır). Yalnızca sorgu metni kaydedilirken gösterilir, bkz. [aşağıda](#query-text).
-6. <span class="ci-ui">Dizin güncelliği</span>: her proje için <span class="ci-ui">Son başarılı dizinleme</span> ve
-   <span class="ci-ui">Dizinlendi</span>, <span class="ci-ui">Güncel değil</span> veya <span class="ci-ui">hiç dizinlenmedi</span> durumu. Proje kimliği,
+6. <span class="ci-ui" data-key="IndexFreshness">Dizin güncelliği</span>: her proje için <span class="ci-ui" data-key="LastSuccessfulIndex">Son başarılı dizinleme</span> ve
+   <span class="ci-ui" data-key="StatusIndexed">Dizinlendi</span>, <span class="ci-ui" data-key="StatusStale">Güncel değil</span> veya <span class="ci-ui" data-key="NeverIndexed">hiç dizinlenmedi</span> durumu. Proje kimliği,
    projenin istatistiklerini açar. *Güncel değil* durumu [İşlemler panosunda](./operations-dashboard#tiles) açıklanır.
 7. [Referans sorguları](#reference-queries).
 
@@ -65,26 +65,26 @@ metni kaydedilmez.
 
 | # | Gösterge | Gösterdiği | Anlamı |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Aramalar</span> | Seçilen aralıktaki tüm aramalar ve <span class="ci-ui">… başarısız</span> (hatayla sona eren aramalar) | |
-| 2 | <span class="ci-ui">Sonuçsuz</span> | Hiçbir şey bulamayan başarılı aramalar ve bunların oranı | Kullanıcılar dizinlenmemiş bir şeyi veya belgelerde kullanılmayan sözcüklerle arama yapıyor. [Sonuç vermeyen sorgulara](#query-text) bakın. |
-| 3 | <span class="ci-ui">Düşük güvenilirlik</span> | <span class="ci-ui">En iyi isabeti yalnızca tek bir erişim yönteminden gelen hibrit aramaların oranı: …</span> | Bir hibrit aramada sonuç sağlamsa anahtar kelime araması ve anlamsal arama en iyi isabet konusunda uzlaşır. Yalnızca biri bulduğunda sonuç daha az kesindir: genellikle nadir bir ad (yalnızca anahtar kelime) veya belirsiz bir soru (yalnızca anlamsal). |
-| 4 | <span class="ci-ui">Kısıtlı</span> | <span class="ci-ui">Anlamsal arama kullanılamıyordu</span>: istenenden daha zayıf bir modda yanıtlanan aramalar | Embedding modeli eksikti veya hata verdi; bu nedenle hibrit ya da anlamsal arama, anahtar kelime aramasına geri döndü. Bkz. [Modeller ve Embedding'ler](./models-and-embeddings). |
+| 1 | <span class="ci-ui" data-key="Searches">Aramalar</span> | Seçilen aralıktaki tüm aramalar ve <span class="ci-ui">… başarısız</span> (hatayla sona eren aramalar) | |
+| 2 | <span class="ci-ui" data-key="ZeroResults">Sonuçsuz</span> | Hiçbir şey bulamayan başarılı aramalar ve bunların oranı | Kullanıcılar dizinlenmemiş bir şeyi veya belgelerde kullanılmayan sözcüklerle arama yapıyor. [Sonuç vermeyen sorgulara](#query-text) bakın. |
+| 3 | <span class="ci-ui" data-key="LowConfidence">Düşük güvenilirlik</span> | <span class="ci-ui">En iyi isabeti yalnızca tek bir erişim yönteminden gelen hibrit aramaların oranı: …</span> | Bir hibrit aramada sonuç sağlamsa anahtar kelime araması ve anlamsal arama en iyi isabet konusunda uzlaşır. Yalnızca biri bulduğunda sonuç daha az kesindir: genellikle nadir bir ad (yalnızca anahtar kelime) veya belirsiz bir soru (yalnızca anlamsal). |
+| 4 | <span class="ci-ui" data-key="DegradedSearches">Kısıtlı</span> | <span class="ci-ui" data-key="DegradedHint">Anlamsal arama kullanılamıyordu</span>: istenenden daha zayıf bir modda yanıtlanan aramalar | Embedding modeli eksikti veya hata verdi; bu nedenle hibrit ya da anlamsal arama, anahtar kelime aramasına geri döndü. Bkz. [Modeller ve Embedding'ler](./models-and-embeddings). |
 
 ## Sorgu metni {#query-text}
 
-Sorgu metni yalnızca bir yönetici [ayarlarda](../administration/settings) <span class="ci-ui">Arama sorgusu metnini kaydet</span> seçeneğini
-açtığında kaydedilir (<span class="ci-ui">Varsayılan olarak kapalı: yalnızca sayılar ve süreler tutulur.</span>). O zamana
-kadar panelde <span class="ci-ui">Sorgu metni kaydedilmiyor</span> —
+Sorgu metni yalnızca bir yönetici [ayarlarda](../administration/settings) <span class="ci-ui" data-key="RecordQueryText">Arama sorgusu metnini kaydet</span> seçeneğini
+açtığında kaydedilir (<span class="ci-ui" data-key="RecordQueryTextHint">Varsayılan olarak kapalı: yalnızca sayılar ve süreler tutulur.</span>). O zamana
+kadar panelde <span class="ci-ui" data-key="QueryTextNotRecorded">Sorgu metni kaydedilmiyor</span> —
 <span class="ci-ui">Sonuç vermeyen sorguları görmek için sistem ayarlarında "Arama sorgusu metnini kaydet" seçeneğini etkinleştirin (yalnızca yapılandırılan saklama süresi boyunca tutulur).</span>
-metni ve <span class="ci-ui">Ayarlar</span> bağlantısı gösterilir.
+metni ve <span class="ci-ui" data-key="AiSettings">Ayarlar</span> bağlantısı gösterilir.
 
 Kaydedilen sorgu metni, [İzleme
-ayarlarındaki](../administration/monitoring) <span class="ci-ui">Kaydedilen sorgu metni</span> alanında belirtilen gün sayısından sonra silinir (varsayılan 7, 1–365); sayılar tutulmaya devam eder. Yalnızca seçenek açıkken yapılan aramaların
+ayarlarındaki](../administration/monitoring) <span class="ci-ui" data-key="QueryTextRetention">Kaydedilen sorgu metni</span> alanında belirtilen gün sayısından sonra silinir (varsayılan 7, 1–365); sayılar tutulmaya devam eder. Yalnızca seçenek açıkken yapılan aramaların
 metni vardır. Ekran görüntülerinde seçenek açık olduğundan, örnek projelerin hiçbirinde bulunmayan terimler için yapılan anahtar kelime aramaları listelenir.
 
 ## Referans sorguları {#reference-queries}
 
-<span class="ci-ui">Bulunması gereken belgeyle birlikte sorgular; canlı dizine karşı değerlendirilir (ilk 10 içindeki sıra).</span>
+<span class="ci-ui" data-key="ReferenceQueriesHint">Bulunması gereken belgeyle birlikte sorgular; canlı dizine karşı değerlendirilir (ilk 10 içindeki sıra).</span>
 
 <Screenshot
   name="search-quality/reference"
@@ -97,52 +97,52 @@ metni vardır. Ekran görüntülerinde seçenek açık olduğundan, örnek proje
   ]}
 />
 
-1. <span class="ci-ui">Şimdi değerlendir</span>, her referans sorgusunu bir kez çalıştırır (izinlerinizle, ilk 10 sonuç) ve
-   sırasını ve süresini kaydeder: <span class="ci-ui">Referans sorguları değerlendirildi.</span> Referans sorgusu yokken devre dışıdır.
+1. <span class="ci-ui" data-key="EvaluateNow">Şimdi değerlendir</span>, her referans sorgusunu bir kez çalıştırır (izinlerinizle, ilk 10 sonuç) ve
+   sırasını ve süresini kaydeder: <span class="ci-ui" data-key="ReferenceEvaluationDone">Referans sorguları değerlendirildi.</span> Referans sorgusu yokken devre dışıdır.
    Hiçbir şey kendiliğinden çalışmaz: projeleri, embedding modelini veya ayarları değiştirdikten sonra değerlendirin ve karşılaştırın.
 2. Son değerlendirmenin özeti:
 
    | Gösterge | Gösterdiği |
    |---|---|
-   | <span class="ci-ui">Hit@1</span>, <span class="ci-ui">Hit@3</span>, <span class="ci-ui">Hit@10</span> | Beklenen belgenin ilk sonuç olduğu, ilk üçte yer aldığı ve ilk onda yer aldığı sorguların oranı. |
-   | <span class="ci-ui">Ortalama karşılıklı sıra (MRR)</span> | 1 ÷ sıra değerlerinin ortalaması (1. sıra için 1, 2. sıra için 0,5, …, ilk 10 içinde değilse 0): tüm küme için tek bir sayı; 1,000 kusursuzdur. |
-   | <span class="ci-ui">Ortalama gecikme</span> | Bir sorgunun ortalama süresi ve <span class="ci-ui">… sorgunun … tanesi değerlendirildi</span> bilgisi. |
+   | <span class="ci-ui" data-key="HitAt1">Hit@1</span>, <span class="ci-ui" data-key="HitAt3">Hit@3</span>, <span class="ci-ui" data-key="HitAt10">Hit@10</span> | Beklenen belgenin ilk sonuç olduğu, ilk üçte yer aldığı ve ilk onda yer aldığı sorguların oranı. |
+   | <span class="ci-ui" data-key="MeanReciprocalRank">Ortalama karşılıklı sıra (MRR)</span> | 1 ÷ sıra değerlerinin ortalaması (1. sıra için 1, 2. sıra için 0,5, …, ilk 10 içinde değilse 0): tüm küme için tek bir sayı; 1,000 kusursuzdur. |
+   | <span class="ci-ui" data-key="AverageLatency">Ortalama gecikme</span> | Bir sorgunun ortalama süresi ve <span class="ci-ui">… sorgunun … tanesi değerlendirildi</span> bilgisi. |
 
 3. Sorgu ekleme formu:
 
    | Alan | Değerler | Notlar |
    |---|---|---|
-   | <span class="ci-ui">Sorgu</span> | 1–500 karakter, zorunlu | Bir kullanıcının soracağı soru. |
-   | <span class="ci-ui">Beklenen belge yolu</span> | 1–512 karakter, zorunlu, örneğin `docs/orders.md` | Bulunması gereken belgenin kaynak klasörüne göre yolu; isteğe bağlı olarak başına kaynak adı eklenebilir. Bir sonucun yolu bu metinle **başlıyorsa** eşleşme sayılır; dolayısıyla bir klasör (`src/Basket.API/`), içindeki tüm belgeleri kabul eder. |
-   | <span class="ci-ui">Proje</span> | <span class="ci-ui">Tüm projeler</span> veya tek bir proje | Sorgunun arama yaptığı yer. |
-   | <span class="ci-ui">Mod</span> | <span class="ci-ui">Hibrit</span> (varsayılan), <span class="ci-ui">Anahtar kelime</span>, <span class="ci-ui">Anlamsal</span> | Sorgunun arama modu. |
+   | <span class="ci-ui" data-key="Query">Sorgu</span> | 1–500 karakter, zorunlu | Bir kullanıcının soracağı soru. |
+   | <span class="ci-ui" data-key="ExpectedPath">Beklenen belge yolu</span> | 1–512 karakter, zorunlu, örneğin `docs/orders.md` | Bulunması gereken belgenin kaynak klasörüne göre yolu; isteğe bağlı olarak başına kaynak adı eklenebilir. Bir sonucun yolu bu metinle **başlıyorsa** eşleşme sayılır; dolayısıyla bir klasör (`src/Basket.API/`), içindeki tüm belgeleri kabul eder. |
+   | <span class="ci-ui" data-key="GroupBy_project">Proje</span> | <span class="ci-ui" data-key="AllProjects">Tüm projeler</span> veya tek bir proje | Sorgunun arama yaptığı yer. |
+   | <span class="ci-ui" data-key="Mode">Mod</span> | <span class="ci-ui" data-key="ModeHybrid">Hibrit</span> (varsayılan), <span class="ci-ui" data-key="ModeKeyword">Anahtar kelime</span>, <span class="ci-ui" data-key="ModeSemantic">Anlamsal</span> | Sorgunun arama modu. |
 
-   <span class="ci-ui">Referans sorgusu ekle</span> sorguyu ekler (<span class="ci-ui">Referans sorgusu eklendi.</span>); bir sonraki
+   <span class="ci-ui" data-key="AddReferenceQuery">Referans sorgusu ekle</span> sorguyu ekler (<span class="ci-ui" data-key="ReferenceQueryAdded">Referans sorgusu eklendi.</span>); bir sonraki
    *Şimdi değerlendir* işlemiyle değerlendirilir.
-4. Tablo: <span class="ci-ui">Sorgu</span>, <span class="ci-ui">Beklenen belge yolu</span>, <span class="ci-ui">Proje</span>,
-   <span class="ci-ui">Mod</span>, <span class="ci-ui">Son sıra</span> (`#1` yeşil, `#2`–`#3` mavi, daha alt sıralar kehribar,
-   <span class="ci-ui">ilk 10 içinde değil</span> kırmızı, ilk değerlendirmeden önce `–`), <span class="ci-ui">Son gecikme</span>,
-   <span class="ci-ui">Son değerlendirme</span> ve silme düğmesi. Silme sırasında <span class="ci-ui">"…" referans sorgusu silinsin mi?</span>
-   sorulur ve <span class="ci-ui">Referans sorgusu silindi.</span> mesajıyla onaylanır.
+4. Tablo: <span class="ci-ui" data-key="Query">Sorgu</span>, <span class="ci-ui" data-key="ExpectedPath">Beklenen belge yolu</span>, <span class="ci-ui" data-key="GroupBy_project">Proje</span>,
+   <span class="ci-ui" data-key="Mode">Mod</span>, <span class="ci-ui" data-key="LastRank">Son sıra</span> (`#1` yeşil, `#2`–`#3` mavi, daha alt sıralar kehribar,
+   <span class="ci-ui" data-key="NotInTop10">ilk 10 içinde değil</span> kırmızı, ilk değerlendirmeden önce `–`), <span class="ci-ui" data-key="LastLatency">Son gecikme</span>,
+   <span class="ci-ui" data-key="LastEvaluated">Son değerlendirme</span> ve silme düğmesi. Silme sırasında <span class="ci-ui">"…" referans sorgusu silinsin mi?</span>
+   sorulur ve <span class="ci-ui" data-key="ReferenceQueryDeleted">Referans sorgusu silindi.</span> mesajıyla onaylanır.
 
 Referans sorgularının eklenmesi ve silinmesi [denetim günlüğüne](../administration/security-and-audit) yazılır
 (`reference-query.created`, `reference-query.deleted`). En fazla 200 referans sorgusu tutulabilir.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">Sorguyu girin.</span> | *Sorgu* alanı boş. | Sorguyu girin. |
-| <span class="ci-msg">Bulunması gereken belgenin yolunu girin.</span> | *Beklenen belge yolu* alanı boş. | Yolu, arama sonuçlarında gösterildiği gibi girin. |
+| <span class="ci-msg" data-key="ReferenceQueryRequired">Sorguyu girin.</span> | *Sorgu* alanı boş. | Sorguyu girin. |
+| <span class="ci-msg" data-key="ExpectedPathRequired">Bulunması gereken belgenin yolunu girin.</span> | *Beklenen belge yolu* alanı boş. | Yolu, arama sonuçlarında gösterildiği gibi girin. |
 | <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | Bir değer çok uzun. | Değeri kısaltın. |
 | <span class="ci-msg">At most 200 reference queries are supported.</span> | Küme dolu. | Artık ihtiyaç duymadığınız sorguları silin. |
-| <span class="ci-msg">Referans sorgusu bulunamadı.</span> | Bu sırada başka biri sorguyu sildi. | Yapılacak bir şey yok. |
-| <span class="ci-ui">Henüz referans sorgusu yok</span> — <span class="ci-ui">Erişim kalitesini zaman içinde izlemek için kullanıcılarınızın sorduğu sorguları, bekledikleri belgeyle birlikte ekleyin.</span> | Küme boş. | Kullanıcılarınızın gerçekten sorduğu soruları ekleyin. |
+| <span class="ci-msg" data-key="ReferenceQueryNotFound">Referans sorgusu bulunamadı.</span> | Bu sırada başka biri sorguyu sildi. | Yapılacak bir şey yok. |
+| <span class="ci-ui" data-key="NoReferenceQueries">Henüz referans sorgusu yok</span> — <span class="ci-ui" data-key="NoReferenceQueriesHint">Erişim kalitesini zaman içinde izlemek için kullanıcılarınızın sorduğu sorguları, bekledikleri belgeyle birlikte ekleyin.</span> | Küme boş. | Kullanıcılarınızın gerçekten sorduğu soruları ekleyin. |
 
 ## Mesajlar {#messages}
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">Arama kalitesi raporu yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui">Yeniden dene</span>; sunucu günlüğünü kontrol edin. |
-| <span class="ci-ui">Bu dönemde arama yok.</span> | Seçilen aralıkta kimse arama yapmadı. | Daha uzun bir aralık seçin. |
+| <span class="ci-msg" data-key="SearchQualityLoadFailed">Arama kalitesi raporu yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü kontrol edin. |
+| <span class="ci-ui" data-key="NoSearchesInPeriod">Bu dönemde arama yok.</span> | Seçilen aralıkta kimse arama yapmadı. | Daha uzun bir aralık seçin. |
 
 ## Kullanım senaryoları {#use-cases}
 

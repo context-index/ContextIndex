@@ -32,7 +32,7 @@ download a model, check for updates, use the optional web search of the AI chat,
 | **Team server** | Central mode behind HTTPS, PostgreSQL with pgvector, company sign-in (OpenID Connect), roles and project permissions, API keys, an audit log, monitoring and notifications. | [Deployment modes](../administration/deployment-modes) |
 
 The web interface is available in nine languages (English, German, French, Spanish, Italian, Portuguese, Turkish, Greek and Arabic)
-with a light theme; the dark theme is the plugin [Dark Mode](../administration/dark-mode.mdx), free from the plugin catalog.
+with a light theme; the dark theme is the plugin [Dark Mode](../plugins/dark-mode.mdx), free from the plugin catalog.
 
 ## What it does not do {#what-it-does-not-do}
 

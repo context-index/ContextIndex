@@ -5,7 +5,7 @@ description: "الإصدار والبيئة ومسارات التخزين وصح
 
 import Screenshot from '@site/src/components/Screenshot';
 
-تجيب صفحة **التشخيص** عن سؤال «ما هذا التثبيت، وهل يعمل على نحو سليم؟» في صفحة واحدة: الإصدار وبيئة التشغيل، والوضع المُعدّ وتسجيل الدخول، والمجلدات وقاعدة البيانات، وسياسة مجلدات المصادر وأحدث أخطاء الفهرسة. افتحها من الشريط الجانبي ضمن **الإدارة ← التشخيص** (العنوان `/admin/diagnostics`). لا يراها إلا المسؤولون. العنوان الفرعي: <span class="ci-ui">الإصدار والبيئة والتخزين والأخطاء الأخيرة.</span>
+تجيب صفحة **التشخيص** عن سؤال «ما هذا التثبيت، وهل يعمل على نحو سليم؟» في صفحة واحدة: الإصدار وبيئة التشغيل، والوضع المُعدّ وتسجيل الدخول، والمجلدات وقاعدة البيانات، وسياسة مجلدات المصادر وأحدث أخطاء الفهرسة. افتحها من الشريط الجانبي ضمن **الإدارة ← التشخيص** (العنوان `/admin/diagnostics`). لا يراها إلا المسؤولون. العنوان الفرعي: <span class="ci-ui" data-key="DiagnosticsSubtitle">الإصدار والبيئة والتخزين والأخطاء الأخيرة.</span>
 
 <Screenshot
   name="diagnostics/page"
@@ -19,59 +19,59 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. الأعداد: <span class="ci-ui">المستخدمون</span>، و<span class="ci-ui">مفاتيح API النشطة</span>، و<span class="ci-ui">المشاريع</span> (مع
-   <span class="ci-ui">… مجلد مصدر</span>)، و<span class="ci-ui">أحداث التدقيق</span>. وتفتح كل بطاقة صفحتها.
-2. <span class="ci-ui">النظام</span> ([أدناه](#system)).
-3. <span class="ci-ui">التخزين والأدوات</span> ([أدناه](#storage-and-tools)).
-4. <span class="ci-ui">سياسة مجلدات المصادر</span> ([أدناه](#source-folder-policy)).
-5. <span class="ci-ui">أخطاء الفهرسة الأخيرة</span> ([أدناه](#recent-indexing-errors)).
+1. الأعداد: <span class="ci-ui" data-key="CloudUserSeats">المستخدمون</span>، و<span class="ci-ui" data-key="ActiveApiKeys">مفاتيح API النشطة</span>، و<span class="ci-ui" data-key="DiagRptProjects">المشاريع</span> (مع
+   <span class="ci-ui">… مجلد مصدر</span>)، و<span class="ci-ui" data-key="AuditEvents">أحداث التدقيق</span>. وتفتح كل بطاقة صفحتها.
+2. <span class="ci-ui" data-key="AuditChannelSystem">النظام</span> ([أدناه](#system)).
+3. <span class="ci-ui" data-key="StorageAndTools">التخزين والأدوات</span> ([أدناه](#storage-and-tools)).
+4. <span class="ci-ui" data-key="SourcePolicyTitle">سياسة مجلدات المصادر</span> ([أدناه](#source-folder-policy)).
+5. <span class="ci-ui" data-key="RecentErrors">أخطاء الفهرسة الأخيرة</span> ([أدناه](#recent-indexing-errors)).
 
-يتضمن رأس الصفحة <span class="ci-ui">تحديث</span> (لا تُحدَّث الصفحة تلقائيًا) و<span class="ci-ui">نقطة نهاية الحالة الصحية</span>، التي تفتح `/health` في علامة تبويب جديدة.
+يتضمن رأس الصفحة <span class="ci-ui" data-key="Refresh">تحديث</span> (لا تُحدَّث الصفحة تلقائيًا) و<span class="ci-ui" data-key="HealthEndpoint">نقطة نهاية الحالة الصحية</span>، التي تفتح `/health` في علامة تبويب جديدة.
 
 ## النظام {#system}
 
 | المعلومة | ما تعرضه |
 |---|---|
-| <span class="ci-ui">الإصدار</span> | إصدار ContextIndex ورقم البناء. |
-| <span class="ci-ui">بيئة التشغيل</span> | بيئة تشغيل .NET، مثل `.NET 11.0.0`. |
-| <span class="ci-ui">نظام التشغيل</span> | نظام التشغيل وبنية المعالج. |
-| <span class="ci-ui">الجهاز</span> | اسم الحاسوب. (تعرض لقطات الشاشة اسم المثيل بدلًا منه.) |
-| <span class="ci-ui">مدة التشغيل</span> | المدة التي مضت على تشغيل عملية الخادم. |
-| <span class="ci-ui">الذاكرة</span> | ذاكرة العملية (مجموعة العمل) وذاكرة الكومة المُدارة لها (`GC`). |
-| <span class="ci-ui">المعالجات</span> | المعالجات المنطقية التي يُسمح للعملية باستخدامها. |
-| <span class="ci-ui">وضع النشر</span> | `Local` أو `Central` ([الوضع المحلي والوضع المركزي](./deployment-modes)). |
-| <span class="ci-ui">عنوان URL الأساسي العام</span> | `ContextIndex:PublicBaseUrl` أو `–`. |
-| <span class="ci-ui">MCP عن بُعد (Streamable HTTP)</span> | مفعَّل أو معطَّل، مع <span class="ci-ui">… طلب/دقيقة</span>. |
-| <span class="ci-ui">تسجيل الدخول الخارجي (OIDC)</span> | معطَّل، أو مفعَّل مع نص الزر والجهة المصدِرة ([تسجيل الدخول الموحّد](./single-sign-on)). |
-| <span class="ci-ui">المكوّنات الإضافية</span> | ما إذا كان تحميل المكوّنات الإضافية مفعَّلًا (`ContextIndex:Plugins:Enabled`؛ راجع [المكوّنات الإضافية](./plugins)). |
+| <span class="ci-ui" data-key="DiagRptVersion">الإصدار</span> | إصدار ContextIndex ورقم البناء. |
+| <span class="ci-ui" data-key="DiagRptRuntime">بيئة التشغيل</span> | بيئة تشغيل .NET، مثل `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="DiagRptOperatingSystem">نظام التشغيل</span> | نظام التشغيل وبنية المعالج. |
+| <span class="ci-ui" data-key="MachineName">الجهاز</span> | اسم الحاسوب. (تعرض لقطات الشاشة اسم المثيل بدلًا منه.) |
+| <span class="ci-ui" data-key="ProcessUptime">مدة التشغيل</span> | المدة التي مضت على تشغيل عملية الخادم. |
+| <span class="ci-ui" data-key="AiMemorySettings">الذاكرة</span> | ذاكرة العملية (مجموعة العمل) وذاكرة الكومة المُدارة لها (`GC`). |
+| <span class="ci-ui" data-key="Processors">المعالجات</span> | المعالجات المنطقية التي يُسمح للعملية باستخدامها. |
+| <span class="ci-ui" data-key="DeploymentMode">وضع النشر</span> | `Local` أو `Central` ([الوضع المحلي والوضع المركزي](./deployment-modes)). |
+| <span class="ci-ui" data-key="PublicBaseUrl">عنوان URL الأساسي العام</span> | `ContextIndex:PublicBaseUrl` أو `–`. |
+| <span class="ci-ui" data-key="RemoteMcpTitle">MCP عن بُعد (Streamable HTTP)</span> | مفعَّل أو معطَّل، مع <span class="ci-ui">… طلب/دقيقة</span>. |
+| <span class="ci-ui" data-key="ExternalSignIn">تسجيل الدخول الخارجي (OIDC)</span> | معطَّل، أو مفعَّل مع نص الزر والجهة المصدِرة ([تسجيل الدخول الموحّد](./single-sign-on)). |
+| <span class="ci-ui" data-key="DiagRptPlugins">المكوّنات الإضافية</span> | ما إذا كان تحميل المكوّنات الإضافية مفعَّلًا (`ContextIndex:Plugins:Enabled`؛ راجع [المكوّنات الإضافية](./plugins)). |
 
 ## التخزين والأدوات {#storage-and-tools}
 
 | المعلومة | ما تعرضه | عند وجود خطأ |
 |---|---|---|
-| <span class="ci-ui">دليل البيانات</span> | المجلد الذي يحتوي على قاعدة البيانات والمفاتيح والنماذج ([دليل البيانات](./data-directory)). | اضبط `ContextIndex:DataDirectory` أو `CONTEXTINDEX_DATA`. |
-| <span class="ci-ui">النماذج</span> | نماذج التضمين (`<data>/models`). | |
-| <span class="ci-ui">المكوّنات الإضافية</span> | مجلد المكوّنات الإضافية (`<data>/plugins` ما لم يُضبط مسار آخر). | |
-| <span class="ci-ui">نسخ Git المرآتية</span> | نسخ مستنسخة من المستودعات البعيدة (`<data>/git-mirrors`). | |
-| <span class="ci-ui">مزوّد قاعدة البيانات</span> | `Sqlite` أو `PostgreSql` ومكان ضبطه: `configuration` أو `database.json` (يُختار في [قاعدة البيانات](./database)) أو `default`. | |
-| <span class="ci-ui">سلسلة الاتصال</span> | سلسلة الاتصال بقاعدة بيانات الإدارة مع استبدال كلمة المرور. | |
-| <span class="ci-ui">صحة قاعدة البيانات</span> | <span class="ci-ui">سليم</span> مع زمن تنفيذ استعلام اختباري، أو <span class="ci-ui">غير سليم</span> مع الخطأ. | راجع [اتصال PostgreSQL](../troubleshooting/postgresql-connection). |
-| Git | <span class="ci-ui">متاح</span> أو <span class="ci-ui">غير متاح</span>: <span class="ci-ui">ثبّت Git واجعله متاحًا في PATH لفهرسة مراجع Git وعرض معلومات المستودع.</span> | ثبّت Git، ثم أعد تشغيل ContextIndex. |
-| <span class="ci-ui">تشغيلات الفهرسة الجارية</span> | التشغيلات الجارية الآن. | راجع [مهام الفهرسة](../user-guide/indexing-jobs). |
+| <span class="ci-ui" data-key="DataDirectory">دليل البيانات</span> | المجلد الذي يحتوي على قاعدة البيانات والمفاتيح والنماذج ([دليل البيانات](./data-directory)). | اضبط `ContextIndex:DataDirectory` أو `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui" data-key="AiEndpointModels">النماذج</span> | نماذج التضمين (`<data>/models`). | |
+| <span class="ci-ui" data-key="DiagRptPlugins">المكوّنات الإضافية</span> | مجلد المكوّنات الإضافية (`<data>/plugins` ما لم يُضبط مسار آخر). | |
+| <span class="ci-ui" data-key="GitMirrorsDirectory">نسخ Git المرآتية</span> | نسخ مستنسخة من المستودعات البعيدة (`<data>/git-mirrors`). | |
+| <span class="ci-ui" data-key="DatabaseProvider">مزوّد قاعدة البيانات</span> | `Sqlite` أو `PostgreSql` ومكان ضبطه: `configuration` أو `database.json` (يُختار في [قاعدة البيانات](./database)) أو `default`. | |
+| <span class="ci-ui" data-key="ConnectionString">سلسلة الاتصال</span> | سلسلة الاتصال بقاعدة بيانات الإدارة مع استبدال كلمة المرور. | |
+| <span class="ci-ui" data-key="DatabaseHealth">صحة قاعدة البيانات</span> | <span class="ci-ui" data-key="Healthy">سليم</span> مع زمن تنفيذ استعلام اختباري، أو <span class="ci-ui" data-key="Unhealthy">غير سليم</span> مع الخطأ. | راجع [اتصال PostgreSQL](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui" data-key="Available">متاح</span> أو <span class="ci-ui" data-key="AccelerationState_unavailable">غير متاح</span>: <span class="ci-ui" data-key="GitNotAvailableHint">ثبّت Git واجعله متاحًا في PATH لفهرسة مراجع Git وعرض معلومات المستودع.</span> | ثبّت Git، ثم أعد تشغيل ContextIndex. |
+| <span class="ci-ui" data-key="RunningIndexRuns">تشغيلات الفهرسة الجارية</span> | التشغيلات الجارية الآن. | راجع [مهام الفهرسة](../user-guide/indexing-jobs). |
 
 ## سياسة مجلدات المصادر {#source-folder-policy}
 
-القواعد السارية على مجلدات المصادر: وضع النشر، و<span class="ci-ui">جذور المصادر المسموح بها</span>،
-و<span class="ci-ui">لا يُفهرس أبدًا</span> (دليل البيانات والمجلدات الأصل له ومجلداته الفرعية)،
-و<span class="ci-ui">المضيفون البعيدون المسموح بهم</span>. وتجد شرحًا للقواعد في [الوضع المحلي والوضع المركزي](./deployment-modes#the-source-policy).
+القواعد السارية على مجلدات المصادر: وضع النشر، و<span class="ci-ui" data-key="SourcePolicyAllowedRoots">جذور المصادر المسموح بها</span>،
+و<span class="ci-ui" data-key="SourcePolicyDenied">لا يُفهرس أبدًا</span> (دليل البيانات والمجلدات الأصل له ومجلداته الفرعية)،
+و<span class="ci-ui" data-key="SourcePolicyRemoteHosts">المضيفون البعيدون المسموح بهم</span>. وتجد شرحًا للقواعد في [الوضع المحلي والوضع المركزي](./deployment-modes#the-source-policy).
 
-عندما تتوافق جميع المجلدات المسجَّلة مع السياسة: <span class="ci-ui">جميع المجلدات المسجَّلة متوافقة مع سياسة المصادر.</span>
+عندما تتوافق جميع المجلدات المسجَّلة مع السياسة: <span class="ci-ui" data-key="SourcePolicyNoViolations">جميع المجلدات المسجَّلة متوافقة مع سياسة المصادر.</span>
 
 وإلا يظهر تحذير يسردها: <span class="ci-ui">… مجلدات مسجَّلة تخالف سياسة المصادر ولا تُفهرس</span> —
-<span class="ci-ui">سُجّلت هذه المجلدات قبل تطبيق السياسة الحالية (مثلًا قبل الترقية إلى 1.0) أو تغيّرت الإعدادات. يتخطاها كل تشغيل فهرسة ويبلّغ عن خطأ. أضف الجذور أدناه إلى الإعدادات وأعد تشغيل الخادم، أو انقل المجلدات أو أزلها.</span> يعرض الجدول <span class="ci-ui">المشروع</span>، و<span class="ci-ui">اسم المجلد</span>، و<span class="ci-ui">المسار</span>، و<span class="ci-ui">السبب والإصلاح</span>، و<span class="ci-ui">آخر إبلاغ من الفهرسة</span> (<span class="ci-ui">لا يوجد تشغيل بعد</span> قبل التشغيل التالي).
+<span class="ci-ui" data-key="SourcePolicyViolationsHint">سُجّلت هذه المجلدات قبل تطبيق السياسة الحالية (مثلًا قبل الترقية إلى 1.0) أو تغيّرت الإعدادات. يتخطاها كل تشغيل فهرسة ويبلّغ عن خطأ. أضف الجذور أدناه إلى الإعدادات وأعد تشغيل الخادم، أو انقل المجلدات أو أزلها.</span> يعرض الجدول <span class="ci-ui" data-key="GroupBy_project">المشروع</span>، و<span class="ci-ui" data-key="FolderName">اسم المجلد</span>، و<span class="ci-ui" data-key="GxFact_path">المسار</span>، و<span class="ci-ui" data-key="SourcePolicyReason">السبب والإصلاح</span>، و<span class="ci-ui" data-key="SourcePolicyLastReported">آخر إبلاغ من الفهرسة</span> (<span class="ci-ui" data-key="SourcePolicyNotReported">لا يوجد تشغيل بعد</span> قبل التشغيل التالي).
 
-أسفل الجدول، يعرض قسم <span class="ci-ui">الإعدادات التي تسمح بالمجلدات</span> القوائم الكاملة بصيغة `appsettings.json` وبصيغة
-<span class="ci-ui">متغيرات البيئة</span> (<span class="ci-ui">قوائم كاملة تتضمن الجذور المُعدّة بالفعل (تُدمج مصفوفات الإعدادات حسب الفهرس). استخدم صيغة واحدة، ثم أعد تشغيل الخادم.</span>). وللموقع الذي لا يمكن للإعدادات السماح به، تظهر الرسالة <span class="ci-ui">لا يمكن للإعدادات السماح بهذا الموقع: غيّر مسار المجلد أو أزل المجلد.</span>
+أسفل الجدول، يعرض قسم <span class="ci-ui" data-key="SourcePolicyFixTitle">الإعدادات التي تسمح بالمجلدات</span> القوائم الكاملة بصيغة `appsettings.json` وبصيغة
+<span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">متغيرات البيئة</span> (<span class="ci-ui" data-key="SourcePolicyFixHint">قوائم كاملة تتضمن الجذور المُعدّة بالفعل (تُدمج مصفوفات الإعدادات حسب الفهرس). استخدم صيغة واحدة، ثم أعد تشغيل الخادم.</span>). وللموقع الذي لا يمكن للإعدادات السماح به، تظهر الرسالة <span class="ci-ui" data-key="SourcePolicyNotFixable">لا يمكن للإعدادات السماح بهذا الموقع: غيّر مسار المجلد أو أزل المجلد.</span>
 
 | السبب (مقتطف) | الإصلاح |
 |---|---|
@@ -85,10 +85,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## أخطاء الفهرسة الأخيرة {#recent-indexing-errors}
 
-أحدث 25 خطأ في تشغيلات الفهرسة: <span class="ci-ui">الوقت</span>، و<span class="ci-ui">المشروع</span>،
-و<span class="ci-ui">المرحلة</span> (مع المحلّل أو المكوّن)، و<span class="ci-ui">المسار</span> (الملف والسطر)،
-و<span class="ci-ui">الرسالة</span>. يفتح <span class="ci-ui">مهام الفهرسة</span> التشغيلات. عند عدم وجود أخطاء:
-<span class="ci-ui">لا توجد أخطاء فهرسة حديثة.</span> ويُحتفظ بها طوال المدة التي تسمح بها إعدادات الاحتفاظ ببيانات التشخيص في [الإعدادات](./settings).
+أحدث 25 خطأ في تشغيلات الفهرسة: <span class="ci-ui" data-key="LogsTimeRange">الوقت</span>، و<span class="ci-ui" data-key="GroupBy_project">المشروع</span>،
+و<span class="ci-ui" data-key="Stage">المرحلة</span> (مع المحلّل أو المكوّن)، و<span class="ci-ui" data-key="GxFact_path">المسار</span> (الملف والسطر)،
+و<span class="ci-ui" data-key="LogsMessage">الرسالة</span>. يفتح <span class="ci-ui" data-key="NavIndexingJobs">مهام الفهرسة</span> التشغيلات. عند عدم وجود أخطاء:
+<span class="ci-ui" data-key="NoRecentErrors">لا توجد أخطاء فهرسة حديثة.</span> ويُحتفظ بها طوال المدة التي تسمح بها إعدادات الاحتفاظ ببيانات التشخيص في [الإعدادات](./settings).
 الأسباب والحلول: [مشكلات الفهرسة](../troubleshooting/indexing-problems).
 
 ## نقطة نهاية الحالة الصحية {#the-health-endpoint}
@@ -101,7 +101,7 @@ import Screenshot from '@site/src/components/Screenshot';
 - **طلب دعم.** دوّن الإصدار ونظام التشغيل ومزوّد قاعدة البيانات، أو نزّل
   [حزمة التشخيص](./monitoring#the-diagnostics-package)، التي تحتوي على كل هذه المعلومات دون أسرار.
 - **بعد الترقية.** تحقّق من الإصدار وصحة قاعدة البيانات وسياسة مجلدات المصادر، فقد تخالفها المجلدات المسجَّلة قبل 1.0.
-- **«لا تُفهرس مراجع Git».** انظر إلى Git: تعني <span class="ci-ui">غير متاح</span> أن Git غير موجود في PATH على الخادم.
+- **«لا تُفهرس مراجع Git».** انظر إلى Git: تعني <span class="ci-ui" data-key="AccelerationState_unavailable">غير متاح</span> أن Git غير موجود في PATH على الخادم.
 
 ## صفحات ذات صلة {#related-pages}
 

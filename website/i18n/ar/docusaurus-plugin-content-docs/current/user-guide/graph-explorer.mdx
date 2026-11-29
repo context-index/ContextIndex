@@ -5,7 +5,7 @@ description: الرسوم البيانية التفاعلية الأربعة (خ
 
 import Screenshot from '@site/src/components/Screenshot';
 
-يعرض **مستكشف البنية والرسم البياني** ما يعرفه ContextIndex في رسوم بيانية تفاعلية: كيف تتواصل أجزاء التطبيق بعضها مع بعض، وأي الملفات تستورد غيرها، ومحيط كيان واحد، وكيف ترتبط المشاريع. يستند كل خط إلى أدلة في المصادر. افتح <span class="ci-ui">مستكشف البنية والرسم البياني</span> من الشريط الجانبي (العنوان `/graph`).
+يعرض **مستكشف البنية والرسم البياني** ما يعرفه ContextIndex في رسوم بيانية تفاعلية: كيف تتواصل أجزاء التطبيق بعضها مع بعض، وأي الملفات تستورد غيرها، ومحيط كيان واحد، وكيف ترتبط المشاريع. يستند كل خط إلى أدلة في المصادر. افتح <span class="ci-ui" data-key="NavGraphExplorer">مستكشف البنية والرسم البياني</span> من الشريط الجانبي (العنوان `/graph`).
 
 <Screenshot
   name="graph/landing"
@@ -18,14 +18,14 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">استكشف الملفات والبنية والمعرفة والعلاقات عبر المشاريع في رسوم بيانية تفاعلية، مبنية حصرًا على أدلة مفهرسة تستند إلى المصادر.</span> تفتح كل بطاقة عرضًا باستخدام <span class="ci-ui">فتح</span>:
+<span class="ci-ui" data-key="GxLandingSubtitle">استكشف الملفات والبنية والمعرفة والعلاقات عبر المشاريع في رسوم بيانية تفاعلية، مبنية حصرًا على أدلة مفهرسة تستند إلى المصادر.</span> تفتح كل بطاقة عرضًا باستخدام <span class="ci-ui" data-key="AiOpen">فتح</span>:
 
-1. <span class="ci-ui">خريطة البنية</span>: <span class="ci-ui">المشاريع والوحدات والخدمات ونقاط النهاية والعمّال ونقاط الدخول وقواعد البيانات، وكيفية تواصلها.</span>
-2. <span class="ci-ui">الرسم البياني للملفات</span>: <span class="ci-ui">مجلدات مشروع وملفاته مع الاستيرادات والمراجع والاستدعاءات واستخدام قاعدة البيانات وروابط التوثيق.</span>
-3. <span class="ci-ui">الرسم البياني للمعرفة</span>: <span class="ci-ui">محيط كيان واحد: الميزات والمستندات والأصناف والطرق والجداول والأعمدة والمفاتيح والمشغّلات ونقاط النهاية والمخططات.</span>
-4. <span class="ci-ui">خريطة عبر المشاريع</span>: <span class="ci-ui">المشاريع في قواعد بياناتها المستقلة، وروابط المشاريع المُعدّة، والعلاقات المحلولة عبرها.</span>
+1. <span class="ci-ui" data-key="GxArchitectureTitle">خريطة البنية</span>: <span class="ci-ui" data-key="GxArchitectureDescription">المشاريع والوحدات والخدمات ونقاط النهاية والعمّال ونقاط الدخول وقواعد البيانات، وكيفية تواصلها.</span>
+2. <span class="ci-ui" data-key="GxFilesTitle">الرسم البياني للملفات</span>: <span class="ci-ui" data-key="GxFilesDescription">مجلدات مشروع وملفاته مع الاستيرادات والمراجع والاستدعاءات واستخدام قاعدة البيانات وروابط التوثيق.</span>
+3. <span class="ci-ui" data-key="GxKnowledgeTitle">الرسم البياني للمعرفة</span>: <span class="ci-ui" data-key="GxKnowledgeDescription">محيط كيان واحد: الميزات والمستندات والأصناف والطرق والجداول والأعمدة والمفاتيح والمشغّلات ونقاط النهاية والمخططات.</span>
+4. <span class="ci-ui" data-key="GxCrossProjectTitle">خريطة عبر المشاريع</span>: <span class="ci-ui" data-key="GxCrossProjectDescription">المشاريع في قواعد بياناتها المستقلة، وروابط المشاريع المُعدّة، والعلاقات المحلولة عبرها.</span>
 
-<span class="ci-ui">ترتبط كل علاقة بأدلتها (الملف، الأسطر، درجة اليقين). تُرسم العلاقات المتحقَّق منها والموثَّقة والمستنتَجة بأشكال مختلفة، وغياب الحافة لا يثبت غياب التبعية.</span>
+<span class="ci-ui" data-key="GxEvidenceNote">ترتبط كل علاقة بأدلتها (الملف، الأسطر، درجة اليقين). تُرسم العلاقات المتحقَّق منها والموثَّقة والمستنتَجة بأشكال مختلفة، وغياب الحافة لا يثبت غياب التبعية.</span>
 
 ## العرض {#a-view}
 
@@ -44,13 +44,13 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. العروض الأربعة في علامات تبويب؛ يُبرَز العرض الحالي.
-2. [المعلمات](#parameters)؛ يُحسب الرسم البياني على الخادم باستخدام <span class="ci-ui">عرض الرسم البياني</span>.
+2. [المعلمات](#parameters)؛ يُحسب الرسم البياني على الخادم باستخدام <span class="ci-ui" data-key="GxShowGraph">عرض الرسم البياني</span>.
 3. [شريط الأدوات](#the-toolbar): البحث، والتجميع، والتصفية، والطي، والتصدير، والرسم البياني أو الجدول.
-4. **عاملا التصفية** <span class="ci-ui">الأنواع</span> و<span class="ci-ui">المشاريع</span> (يظهر عند وجود أكثر من مشروع): تظهر عناصر النوع أو المشروع الذي تكون شريحته مضغوطة، ويؤدي النقر عليها إلى إخفائه.
+4. **عاملا التصفية** <span class="ci-ui" data-key="GxEntityKinds">الأنواع</span> و<span class="ci-ui" data-key="DiagRptProjects">المشاريع</span> (يظهر عند وجود أكثر من مشروع): تظهر عناصر النوع أو المشروع الذي تكون شريحته مضغوطة، ويؤدي النقر عليها إلى إخفائه.
 5. [لوحة الرسم](#canvas-controls).
-6. [لوحة الأدلة](#the-evidence-panel): <span class="ci-ui">اختر عقدة أو علاقة لعرض أدلتها.</span>
-7. **مفتاح الرسم**: <span class="ci-ui">حافة متحقَّق منها</span>، و<span class="ci-ui">موثَّقة فقط</span>، و<span class="ci-ui">مستنتَجة</span>،
-   و<span class="ci-ui">رابط مشروع مُعدّ</span>، و<span class="ci-ui">ضمن دورة</span>، و<span class="ci-ui">مجموعة مطوية</span>، و<span class="ci-ui">معروض: … عقدة · … علاقة</span> (<span class="ci-ui">أخفتها عوامل التصفية: … عقدة · … علاقة</span>).
+6. [لوحة الأدلة](#the-evidence-panel): <span class="ci-ui" data-key="GxEvidenceEmpty">اختر عقدة أو علاقة لعرض أدلتها.</span>
+7. **مفتاح الرسم**: <span class="ci-ui" data-key="LegendVerified">حافة متحقَّق منها</span>، و<span class="ci-ui" data-key="LegendDocumented">موثَّقة فقط</span>، و<span class="ci-ui" data-key="LegendInferred">مستنتَجة</span>،
+   و<span class="ci-ui" data-key="GxLegendDeclared">رابط مشروع مُعدّ</span>، و<span class="ci-ui" data-key="GxLegendCycle">ضمن دورة</span>، و<span class="ci-ui" data-key="GxCollapsedGroup">مجموعة مطوية</span>، و<span class="ci-ui">معروض: … عقدة · … علاقة</span> (<span class="ci-ui">أخفتها عوامل التصفية: … عقدة · … علاقة</span>).
 
 أسفل العرض: <span class="ci-ui">حُسب في … ms من … علاقة.</span> لكل عرض رابط: يتضمن العنوان العرض وجميع المعلمات، لذا يمكنك حفظ الرسم البياني في الإشارات المرجعية ومشاركته.
 
@@ -58,18 +58,18 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | المعلمة | العروض | المعنى |
 |---|---|---|
-| <span class="ci-ui">المشروع</span> | الكل | مشروع واحد، أو <span class="ci-ui">جميع المشاريع القابلة للقراءة</span> (غير متاح للرسم البياني للملفات) |
-| <span class="ci-ui">الكيان المستهدف</span> | الرسم البياني للمعرفة | مفتاح الكيان الموجود في المركز أو اسمه المطابق تمامًا (`table:sales.orders`، `OrderService`) |
-| <span class="ci-ui">المجلد</span>، <span class="ci-ui">الملف</span> | الرسم البياني للملفات | مجلد (<span class="ci-ui">source/folder (اختياري)</span>) وملف للتركيز عليه (<span class="ci-ui">source/path/file.cs (اختياري)</span>) |
-| <span class="ci-ui">علاقات المشروع</span> | خريطة عبر المشاريع | <span class="ci-ui">نظرة عامة فقط</span>، أو مشروع واحد تُسرد علاقاته عبر المشاريع |
-| <span class="ci-ui">الحد الأقصى للعمق</span> | الرسم البياني للمعرفة | عدد العلاقات التي تفصل عن الهدف (افتراضيًا 2) |
-| <span class="ci-ui">اتجاه الرسم البياني</span> | الرسم البياني للمعرفة، الرسم البياني للملفات | <span class="ci-ui">كلا الاتجاهين</span>، <span class="ci-ui">الصادرة</span>، <span class="ci-ui">الواردة</span> |
-| <span class="ci-ui">الحد الأدنى لدرجة اليقين</span> | الكل | <span class="ci-ui">متحقَّق منه</span>، أو <span class="ci-ui">موثَّق</span>، أو <span class="ci-ui">مستنتَج</span>. الافتراضي هو *مستنتَج* لخريطة البنية وخريطة عبر المشاريع، و*موثَّق* للعرضين الآخرين |
-| <span class="ci-ui">الفرع</span> | الكل | <span class="ci-ui">أي فرع</span> أو أحد الفروع المفهرسة |
-| <span class="ci-ui">الحد الأقصى للعقد</span> | الكل | من 10 حتى الحد الذي يحدده المسؤول (حدود الرسم البياني في [الإعدادات](../administration/settings))، بزيادات قدرها 10؛ الافتراضي 150 أو القيمة الافتراضية المُعدّة |
-| <span class="ci-ui">تضمين البنية</span> | الرسم البياني للمعرفة | <span class="ci-ui">تتبّع الاحتواء أيضًا: جدول ← أعمدة، صنف ← أعضاء.</span> |
+| <span class="ci-ui" data-key="GroupBy_project">المشروع</span> | الكل | مشروع واحد، أو <span class="ci-ui" data-key="GxAllProjects">جميع المشاريع القابلة للقراءة</span> (غير متاح للرسم البياني للملفات) |
+| <span class="ci-ui" data-key="TargetEntity">الكيان المستهدف</span> | الرسم البياني للمعرفة | مفتاح الكيان الموجود في المركز أو اسمه المطابق تمامًا (`table:sales.orders`، `OrderService`) |
+| <span class="ci-ui" data-key="GxFolder">المجلد</span>، <span class="ci-ui" data-key="AiFile">الملف</span> | الرسم البياني للملفات | مجلد (<span class="ci-ui" data-key="GxFolderPlaceholder">source/folder (اختياري)</span>) وملف للتركيز عليه (<span class="ci-ui" data-key="GxFilePlaceholder">source/path/file.cs (اختياري)</span>) |
+| <span class="ci-ui" data-key="GxDetailsFor">علاقات المشروع</span> | خريطة عبر المشاريع | <span class="ci-ui" data-key="GxNoDetails">نظرة عامة فقط</span>، أو مشروع واحد تُسرد علاقاته عبر المشاريع |
+| <span class="ci-ui" data-key="GraphMaxDepth">الحد الأقصى للعمق</span> | الرسم البياني للمعرفة | عدد العلاقات التي تفصل عن الهدف (افتراضيًا 2) |
+| <span class="ci-ui" data-key="GraphDirection">اتجاه الرسم البياني</span> | الرسم البياني للمعرفة، الرسم البياني للملفات | <span class="ci-ui" data-key="DirectionBoth">كلا الاتجاهين</span>، <span class="ci-ui" data-key="GxOutgoing">الصادرة</span>، <span class="ci-ui" data-key="GxIncoming">الواردة</span> |
+| <span class="ci-ui" data-key="MinimumCertainty">الحد الأدنى لدرجة اليقين</span> | الكل | <span class="ci-ui" data-key="CertaintyVerified">متحقَّق منه</span>، أو <span class="ci-ui" data-key="CertaintyDocumented">موثَّق</span>، أو <span class="ci-ui" data-key="CertaintyInferred">مستنتَج</span>. الافتراضي هو *مستنتَج* لخريطة البنية وخريطة عبر المشاريع، و*موثَّق* للعرضين الآخرين |
+| <span class="ci-ui" data-key="Branch">الفرع</span> | الكل | <span class="ci-ui" data-key="GxAnyBranch">أي فرع</span> أو أحد الفروع المفهرسة |
+| <span class="ci-ui" data-key="GxMaxNodes">الحد الأقصى للعقد</span> | الكل | من 10 حتى الحد الذي يحدده المسؤول (حدود الرسم البياني في [الإعدادات](../administration/settings))، بزيادات قدرها 10؛ الافتراضي 150 أو القيمة الافتراضية المُعدّة |
+| <span class="ci-ui" data-key="GxIncludeStructure">تضمين البنية</span> | الرسم البياني للمعرفة | <span class="ci-ui" data-key="GxIncludeStructureHint">تتبّع الاحتواء أيضًا: جدول ← أعمدة، صنف ← أعضاء.</span> |
 
-أثناء حساب الرسم البياني، يوقفه <span class="ci-ui">إلغاء</span> (<span class="ci-ui">أُلغي تحميل الرسم البياني.</span>). بعد التوسيعات (راجع أدناه)، يعيدك <span class="ci-ui">إعادة تعيين … توسيعات</span> إلى الرسم البياني المحسوب.
+أثناء حساب الرسم البياني، يوقفه <span class="ci-ui" data-key="Cancel">إلغاء</span> (<span class="ci-ui" data-key="GxLoadCancelled">أُلغي تحميل الرسم البياني.</span>). بعد التوسيعات (راجع أدناه)، يعيدك <span class="ci-ui">إعادة تعيين … توسيعات</span> إلى الرسم البياني المحسوب.
 
 ## شريط الأدوات {#the-toolbar}
 
@@ -87,14 +87,14 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">البحث عن عقدة</span> (<span class="ci-ui">الاسم أو المفتاح أو المسار</span>) و<span class="ci-ui">بحث</span>: تُبرَز النتائج المطابقة، <span class="ci-ui">… تطابق</span>.
-2. <span class="ci-ui">التجميع حسب</span>: <span class="ci-ui">البنية (المجلدات، الوحدات)</span>، أو <span class="ci-ui">المشروع</span>، أو <span
-   class="ci-ui">النوع</span>، أو <span class="ci-ui">دون تجميع</span>. تظهر المجموعات في مربعات تحيط بعقدها.
-3. <span class="ci-ui">عرض العلاقات</span>: <span class="ci-ui">جميع المحمَّلة</span>، أو <span class="ci-ui">متحقَّق منه، موثَّق، مستنتَج</span>، أو <span class="ci-ui">متحقَّق منه وموثَّق</span>، أو <span class="ci-ui">المتحقَّق منه فقط</span>. يصفّي هذا ما حُمّل بالفعل، دون طلب البيانات من الخادم مجددًا.
-4. <span class="ci-ui">طي الكل</span>: تتحول كل مجموعة إلى مربع واحد (<span class="ci-ui">مجموعة مطوية</span>)، مع دمج علاقاتها.
-5. <span class="ci-ui">توسيع الكل</span>: يفتح جميع المجموعات المطوية.
-6. <span class="ci-ui">تصدير Mermaid</span>: راجع [أدناه](#mermaid-export).
-7. <span class="ci-ui">الرسم البياني</span> أو <span class="ci-ui">جدول</span>.
+1. <span class="ci-ui" data-key="GxFindNode">البحث عن عقدة</span> (<span class="ci-ui" data-key="GxFindPlaceholder">الاسم أو المفتاح أو المسار</span>) و<span class="ci-ui" data-key="GxFind">بحث</span>: تُبرَز النتائج المطابقة، <span class="ci-ui">… تطابق</span>.
+2. <span class="ci-ui" data-key="GroupBy">التجميع حسب</span>: <span class="ci-ui" data-key="GxGroupStructure">البنية (المجلدات، الوحدات)</span>، أو <span class="ci-ui" data-key="GroupBy_project">المشروع</span>، أو <span
+   class="ci-ui" data-key="GxGroupKind">النوع</span>، أو <span class="ci-ui" data-key="GxGroupNone">دون تجميع</span>. تظهر المجموعات في مربعات تحيط بعقدها.
+3. <span class="ci-ui" data-key="GxShowCertainty">عرض العلاقات</span>: <span class="ci-ui" data-key="GxCertaintyAllLoaded">جميع المحمَّلة</span>، أو <span class="ci-ui" data-key="GxCertaintyUpToInferred">متحقَّق منه، موثَّق، مستنتَج</span>، أو <span class="ci-ui" data-key="GxCertaintyUpToDocumented">متحقَّق منه وموثَّق</span>، أو <span class="ci-ui" data-key="GxCertaintyVerifiedOnly">المتحقَّق منه فقط</span>. يصفّي هذا ما حُمّل بالفعل، دون طلب البيانات من الخادم مجددًا.
+4. <span class="ci-ui" data-key="CollapseAll">طي الكل</span>: تتحول كل مجموعة إلى مربع واحد (<span class="ci-ui" data-key="GxCollapsedGroup">مجموعة مطوية</span>)، مع دمج علاقاتها.
+5. <span class="ci-ui" data-key="ExpandAll">توسيع الكل</span>: يفتح جميع المجموعات المطوية.
+6. <span class="ci-ui" data-key="GxExportMermaid">تصدير Mermaid</span>: راجع [أدناه](#mermaid-export).
+7. <span class="ci-ui" data-key="GraphTab">الرسم البياني</span> أو <span class="ci-ui" data-key="GxTableTab">جدول</span>.
 
 يجري التجميع والتصفية والطي في المتصفح، وتظهر نتائجها فورًا.
 
@@ -114,17 +114,17 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">تصغير</span>، 2. مستوى التكبير بالنسبة المئوية، 3. <span class="ci-ui">تكبير</span> (وكذلك عجلة الفأرة).
-4. <span class="ci-ui">ملاءمة للعرض</span>: إظهار الرسم البياني كاملًا داخل لوحة الرسم.
-5. <span class="ci-ui">إعادة التخطيط</span>: يرتب العقد مجددًا.
-6. <span class="ci-ui">تسميات الحواف</span>: يكتب العلاقة (*يستدعي*، *يستورد*، *يقرأ*، …) على كل خط.
-7. <span class="ci-ui">مفاتيح الأسهم للتحديد، وEnter للتوسيع، و+ / - للتكبير والتصغير، و0 للملاءمة.</span>
+1. <span class="ci-ui" data-key="ZoomOut">تصغير</span>، 2. مستوى التكبير بالنسبة المئوية، 3. <span class="ci-ui" data-key="ZoomIn">تكبير</span> (وكذلك عجلة الفأرة).
+4. <span class="ci-ui" data-key="FitToView">ملاءمة للعرض</span>: إظهار الرسم البياني كاملًا داخل لوحة الرسم.
+5. <span class="ci-ui" data-key="GxRelayout">إعادة التخطيط</span>: يرتب العقد مجددًا.
+6. <span class="ci-ui" data-key="GxEdgeLabels">تسميات الحواف</span>: يكتب العلاقة (*يستدعي*، *يستورد*، *يقرأ*، …) على كل خط.
+7. <span class="ci-ui" data-key="GxKeyboardHint">مفاتيح الأسهم للتحديد، وEnter للتوسيع، و+ / - للتكبير والتصغير، و0 للملاءمة.</span>
 
 بالفأرة: اسحب الخلفية لتحريك الرسم البياني، واسحب عقدة لتحريكها، وانقر على عقدة أو خط لتحديده، وانقر نقرًا مزدوجًا على عقدة لتوسيعها. بلوحة المفاتيح (انقر على لوحة الرسم أولًا): تنقل مفاتيح الأسهم التحديد إلى أقرب عقدة في الاتجاه المعني، ويوسع <kbd>Enter</kbd> العقدة المحددة، ويُستخدم <kbd>+</kbd> / <kbd>-</kbd> للتكبير والتصغير، و<kbd>0</kbd> للملاءمة، و<kbd>Esc</kbd> لمسح التحديد.
 
 **التخطيطات.** تستخدم الرسوم البيانية ذات المجموعات (خريطة البنية، والرسم البياني للملفات، وخريطة عبر المشاريع، والرسم البياني للمعرفة مع البنية) تخطيطًا موجّهًا بالقوى يُبقي أعضاء المجموعة معًا. أما الرسم البياني للمعرفة دون مجموعات، فتُرتب عقده في حلقات حول الكيان المستهدف. تُحفظ المواضع لكل عرض ومشروع ما دمت في علامة تبويب المتصفح، لذا تظهر الصورة نفسها عند العودة إلى العرض.
 
-تحتاج لوحة الرسم إلى نافذة عريضة؛ في النافذة الضيقة تعرض <span class="ci-ui">يحتاج الرسم البياني إلى شاشة أعرض؛ العلاقات نفسها مدرجة أدناه.</span> مع <span class="ci-ui">عرض الجدول</span>. وإذا تعذّر تشغيل لوحة الرسم في المتصفح: <span class="ci-ui">تعذّر تشغيل لوحة الرسم البياني في هذا المتصفح؛ استخدم عرض الجدول.</span>
+تحتاج لوحة الرسم إلى نافذة عريضة؛ في النافذة الضيقة تعرض <span class="ci-ui" data-key="GraphNarrowFallback">يحتاج الرسم البياني إلى شاشة أعرض؛ العلاقات نفسها مدرجة أدناه.</span> مع <span class="ci-ui" data-key="GxShowTable">عرض الجدول</span>. وإذا تعذّر تشغيل لوحة الرسم في المتصفح: <span class="ci-ui" data-key="GxCanvasUnavailable">تعذّر تشغيل لوحة الرسم البياني في هذا المتصفح؛ استخدم عرض الجدول.</span>
 
 ## عرض الجدول {#the-table-view}
 
@@ -137,11 +137,11 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">العقد (…)</span> مع <span class="ci-ui">الاسم</span>، و<span class="ci-ui">النوع</span>، و<span class="ci-ui">مجموعة</span>،
-   و<span class="ci-ui">المشروع</span>، و<span class="ci-ui">العلاقات</span>، و<span class="ci-ui">درجة اليقين</span>، و<span
-   class="ci-ui">الموقع</span>، ثم <span class="ci-ui">العلاقات (…)</span> مع <span class="ci-ui">من</span>، و<span
-   class="ci-ui">العلاقة</span>، و<span class="ci-ui">إلى</span>، و<span class="ci-ui">العدد</span>، ودرجة اليقين. يُميَّز الهدف بعلامة <span
-   class="ci-ui">التركيز</span>. يؤدي النقر على اسم إلى تحديده، كما في لوحة الرسم.
+1. <span class="ci-ui">العقد (…)</span> مع <span class="ci-ui" data-key="DiagRptName">الاسم</span>، و<span class="ci-ui" data-key="GxGroupKind">النوع</span>، و<span class="ci-ui" data-key="PrincipalGroup">مجموعة</span>،
+   و<span class="ci-ui" data-key="GroupBy_project">المشروع</span>، و<span class="ci-ui" data-key="GxDegree">العلاقات</span>، و<span class="ci-ui" data-key="Certainty">درجة اليقين</span>، و<span
+   class="ci-ui" data-key="Location">الموقع</span>، ثم <span class="ci-ui">العلاقات (…)</span> مع <span class="ci-ui" data-key="AiRtFrom">من</span>، و<span
+   class="ci-ui" data-key="RelationKind">العلاقة</span>، و<span class="ci-ui" data-key="LogsEmailTo">إلى</span>، و<span class="ci-ui" data-key="GxRelationCountHeader">العدد</span>، ودرجة اليقين. يُميَّز الهدف بعلامة <span
+   class="ci-ui" data-key="GxFocus">التركيز</span>. يؤدي النقر على اسم إلى تحديده، كما في لوحة الرسم.
 2. أدلة العنصر المحدد.
 
 تعرض الجداول ما تعرضه لوحة الرسم تمامًا، مع إمكانية الفرز و25 صفًا في كل صفحة؛ وهي وسيلة لاستكشاف أي رسم بياني تراعي متطلبات إمكانية الوصول.
@@ -153,29 +153,29 @@ import Screenshot from '@site/src/components/Screenshot';
   alt="لوحة أدلة عقدة محددة: الحقائق والعلاقات في العرض والإجراءات"
 />
 
-بالنسبة إلى **العقدة**: اسمها ونوعها، ودورها مع درجة اليقين (<span class="ci-ui">الدور: …</span>)، و<span class="ci-ui">غير محلول</span> أو <span
-class="ci-ui">قاعدة البيانات غير متاحة</span> عند انطباق ذلك، والحقائق (<span class="ci-ui">معرَّف في</span>، و<span class="ci-ui">المفتاح</span>،
-و<span class="ci-ui">قاعدة البيانات</span>، و<span class="ci-ui">الأعضاء</span>)، ومحتويات المجموعة، و<span class="ci-ui">العلاقات في العرض (…)</span>. الإجراءات:
+بالنسبة إلى **العقدة**: اسمها ونوعها، ودورها مع درجة اليقين (<span class="ci-ui">الدور: …</span>)، و<span class="ci-ui" data-key="Unresolved">غير محلول</span> أو <span
+class="ci-ui" data-key="GxProjectFailed">قاعدة البيانات غير متاحة</span> عند انطباق ذلك، والحقائق (<span class="ci-ui" data-key="GxDefinedIn">معرَّف في</span>، و<span class="ci-ui" data-key="GxKey">المفتاح</span>،
+و<span class="ci-ui" data-key="Database">قاعدة البيانات</span>، و<span class="ci-ui" data-key="Children">الأعضاء</span>)، ومحتويات المجموعة، و<span class="ci-ui">العلاقات في العرض (…)</span>. الإجراءات:
 
 | الإجراء | ما يفعله |
 |---|---|
-| <span class="ci-ui">توسيع الصادرة</span> / <span class="ci-ui">توسيع الواردة</span> | يحمّل مزيدًا من علاقات العقدة إلى الرسم البياني (40 توسيعًا على الأكثر: <span class="ci-ui">لا يمكن توسيع أكثر من 40 عقدةً. أعد تعيين التوسيعات أو ركّز على عقدة.</span>) |
-| <span class="ci-ui">تحميل المحتويات</span> | يحمّل أعضاء المجموعة (ملفات المجلد، وأعضاء الصنف) |
-| <span class="ci-ui">طي المجموعة</span> / <span class="ci-ui">توسيع المجموعة</span> | يطوي هذه المجموعة أو يفتحها |
-| <span class="ci-ui">التركيز هنا</span> | يجعل العقدة مركزًا لرسم بياني جديد |
-| <span class="ci-ui">فتح الملف</span> | [المستند](./search#the-document-view) عند موضع التعريف |
-| <span class="ci-ui">فتح الكيان</span> | الكيان في [مستكشف المعرفة](./knowledge-explorer#an-entity) |
-| <span class="ci-ui">الرسم البياني للمعرفة</span> | الرسم البياني للمعرفة حول هذه العقدة |
+| <span class="ci-ui" data-key="GxExpandOutgoing">توسيع الصادرة</span> / <span class="ci-ui" data-key="GxExpandIncoming">توسيع الواردة</span> | يحمّل مزيدًا من علاقات العقدة إلى الرسم البياني (40 توسيعًا على الأكثر: <span class="ci-ui">لا يمكن توسيع أكثر من 40 عقدةً. أعد تعيين التوسيعات أو ركّز على عقدة.</span>) |
+| <span class="ci-ui" data-key="GxLoadMembers">تحميل المحتويات</span> | يحمّل أعضاء المجموعة (ملفات المجلد، وأعضاء الصنف) |
+| <span class="ci-ui" data-key="GxCollapseGroup">طي المجموعة</span> / <span class="ci-ui" data-key="GxExpandGroup">توسيع المجموعة</span> | يطوي هذه المجموعة أو يفتحها |
+| <span class="ci-ui" data-key="GxFocusHere">التركيز هنا</span> | يجعل العقدة مركزًا لرسم بياني جديد |
+| <span class="ci-ui" data-key="OpenSourceFile">فتح الملف</span> | [المستند](./search#the-document-view) عند موضع التعريف |
+| <span class="ci-ui" data-key="OpenEntity">فتح الكيان</span> | الكيان في [مستكشف المعرفة](./knowledge-explorer#an-entity) |
+| <span class="ci-ui" data-key="GxKnowledgeTitle">الرسم البياني للمعرفة</span> | الرسم البياني للمعرفة حول هذه العقدة |
 
-بالنسبة إلى **العلاقة**: <span class="ci-ui">… علاقة</span> مدمجة في هذا الخط، والشارات (<span class="ci-ui">رابط مُعدّ</span>،
-و<span class="ci-ui">عبر المشاريع</span>، و<span class="ci-ui">دورة</span>، و<span class="ci-ui">مجمَّع</span>، و<span class="ci-ui">يعبر حدًا</span>)، و<span class="ci-ui">أقوى دليل: …. يمثّل كل صف أدناه موضعًا عُثر فيه على العلاقة.</span>، وصفوف الأدلة مع الملف والأسطر ومقتطف. لا يحتوي رابط المشروع المُعدّ على صفوف: <span class="ci-ui">أعدّ أحد المسؤولين رابط المشروع هذا؛ وليس له دليل من المصدر.</span> وعند وجود صفوف أكثر مما هو مدرج: <span class="ci-ui">… صفوف إضافية من الأدلة غير مدرجة.</span>
+بالنسبة إلى **العلاقة**: <span class="ci-ui">… علاقة</span> مدمجة في هذا الخط، والشارات (<span class="ci-ui" data-key="GxDeclaredLink">رابط مُعدّ</span>،
+و<span class="ci-ui" data-key="CrossProject">عبر المشاريع</span>، و<span class="ci-ui" data-key="GxInCycle">دورة</span>، و<span class="ci-ui" data-key="GxAggregated">مجمَّع</span>، و<span class="ci-ui" data-key="GxCrossBoundary">يعبر حدًا</span>)، و<span class="ci-ui">أقوى دليل: …. يمثّل كل صف أدناه موضعًا عُثر فيه على العلاقة.</span>، وصفوف الأدلة مع الملف والأسطر ومقتطف. لا يحتوي رابط المشروع المُعدّ على صفوف: <span class="ci-ui" data-key="GxDeclaredHint">أعدّ أحد المسؤولين رابط المشروع هذا؛ وليس له دليل من المصدر.</span> وعند وجود صفوف أكثر مما هو مدرج: <span class="ci-ui">… صفوف إضافية من الأدلة غير مدرجة.</span>
 
 ## العروض الأربعة {#the-four-views}
 
 ### خريطة البنية {#architecture-map}
 
-أجزاء التطبيق وكيفية تواصلها: المشاريع، والوحدات (مشاريع الحل في .NET)، والخدمات، ونقاط النهاية، والعمّال، ونقاط الدخول، وقواعد البيانات. تُجمَّع العلاقات: يمثل الخط الواحد بين وحدتين جميع الاستدعاءات أو المراجع بين أعضائهما (<span class="ci-ui">مجمَّع</span>). يفتحها قسم [البنية](./projects#structure) في المشروع باستخدام <span
-class="ci-ui">خريطة البنية</span>. الحد الأدنى الافتراضي لدرجة اليقين هو *مستنتَج*، لذا تظهر أيضًا الروابط بين الأجزاء المستندة إلى الأسماء؛ اختر *متحقَّق منه* لعرض ما يثبته الكود البرمجي.
+أجزاء التطبيق وكيفية تواصلها: المشاريع، والوحدات (مشاريع الحل في .NET)، والخدمات، ونقاط النهاية، والعمّال، ونقاط الدخول، وقواعد البيانات. تُجمَّع العلاقات: يمثل الخط الواحد بين وحدتين جميع الاستدعاءات أو المراجع بين أعضائهما (<span class="ci-ui" data-key="GxAggregated">مجمَّع</span>). يفتحها قسم [البنية](./projects#structure) في المشروع باستخدام <span
+class="ci-ui" data-key="GxArchitectureTitle">خريطة البنية</span>. الحد الأدنى الافتراضي لدرجة اليقين هو *مستنتَج*، لذا تظهر أيضًا الروابط بين الأجزاء المستندة إلى الأسماء؛ اختر *متحقَّق منه* لعرض ما يثبته الكود البرمجي.
 
 ### الرسم البياني للملفات {#file-graph}
 
@@ -189,7 +189,7 @@ class="ci-ui">خريطة البنية</span>. الحد الأدنى الافتر
   ]}
 />
 
-مجلدات مشروع واحد وملفاته (يبدأ بـ[المشروع الحالي](./interface#the-project-switcher)): الاستيرادات، والمراجع، والاستدعاءات، واستخدام قاعدة البيانات، وروابط التوثيق بين الملفات. أدخل <span class="ci-ui">المجلد</span> للاطلاع على جزء من مشروع كبير، و<span class="ci-ui">الملف</span> لجعله في المركز. عند عدم وجود أي مشروع قابل للقراءة: <span class="ci-msg">لا يوجد مشروع قابل للقراءة متاح للرسم البياني للملفات.</span>
+مجلدات مشروع واحد وملفاته (يبدأ بـ[المشروع الحالي](./interface#the-project-switcher)): الاستيرادات، والمراجع، والاستدعاءات، واستخدام قاعدة البيانات، وروابط التوثيق بين الملفات. أدخل <span class="ci-ui" data-key="GxFolder">المجلد</span> للاطلاع على جزء من مشروع كبير، و<span class="ci-ui" data-key="AiFile">الملف</span> لجعله في المركز. عند عدم وجود أي مشروع قابل للقراءة: <span class="ci-msg" data-key="GxNoProjects">لا يوجد مشروع قابل للقراءة متاح للرسم البياني للملفات.</span>
 
 ### الرسم البياني للمعرفة {#knowledge-graph}
 
@@ -204,12 +204,12 @@ class="ci-ui">خريطة البنية</span>. الحد الأدنى الافتر
   ]}
 />
 
-محيط كيان واحد حتى العمق المختار. دون هدف: <span class="ci-ui">لا يوجد رسم بياني بعد</span> — <span class="ci-ui">أدخل مفتاح كيان أو اسمه (مثل table:sales.orders أو OrderService) لاستكشاف محيطه.</span> عندما يطابق الاسم عدة كيانات، اختر واحدًا من القائمة.
+محيط كيان واحد حتى العمق المختار. دون هدف: <span class="ci-ui" data-key="GxEmptyTitle">لا يوجد رسم بياني بعد</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">أدخل مفتاح كيان أو اسمه (مثل table:sales.orders أو OrderService) لاستكشاف محيطه.</span> عندما يطابق الاسم عدة كيانات، اختر واحدًا من القائمة.
 
 ### خريطة عبر المشاريع {#cross-project-map}
 
-جميع المشاريع المتاحة لك، و[الروابط](./projects#linked-projects) التي أعدّها أحد المسؤولين (متقطعة، <span class="ci-ui">رابط مشروع مُعدّ</span>)، والعلاقات التي حلّها ContextIndex بين المشاريع (عميل يستدعي نقطة نهاية في الواجهة الخلفية، أو جدول مشترك). يسرد <span
-class="ci-ui">علاقات المشروع</span> علاقات مشروع واحد عبر المشاريع بالتفصيل.
+جميع المشاريع المتاحة لك، و[الروابط](./projects#linked-projects) التي أعدّها أحد المسؤولين (متقطعة، <span class="ci-ui" data-key="GxLegendDeclared">رابط مشروع مُعدّ</span>)، والعلاقات التي حلّها ContextIndex بين المشاريع (عميل يستدعي نقطة نهاية في الواجهة الخلفية، أو جدول مشترك). يسرد <span
+class="ci-ui" data-key="GxDetailsFor">علاقات المشروع</span> علاقات مشروع واحد عبر المشاريع بالتفصيل.
 
 ## الاكتمال {#completeness}
 
@@ -219,17 +219,17 @@ class="ci-ui">علاقات المشروع</span> علاقات مشروع واح�
 |---|---|
 | <span class="ci-msg">استُبعدت … عقدة عند حد العقد البالغ …. وسّع عقدًا أقل، أو صفِّ، أو ارفع الحد.</span> | بلغ الرسم البياني *الحد الأقصى للعقد*. |
 | <span class="ci-msg">استُبعدت … علاقة (حد الحواف … أو عقد مستبعدة).</span> | |
-| <span class="ci-msg">بلغ الخادم حد الفحص لهذا المشروع الكبير؛ افتح مجلدًا أو ركّز على ملف لرؤية المزيد.</span> | استخدم *المجلد* أو *الملف*. |
-| <span class="ci-msg">بُلغ حد العمق، وقد توجد علاقات أبعد.</span> | |
+| <span class="ci-msg" data-key="GxScanLimit">بلغ الخادم حد الفحص لهذا المشروع الكبير؛ افتح مجلدًا أو ركّز على ملف لرؤية المزيد.</span> | استخدم *المجلد* أو *الملف*. |
+| <span class="ci-msg" data-key="GxDepthLimit">بُلغ حد العمق، وقد توجد علاقات أبعد.</span> | |
 | <span class="ci-msg">تعذّر حل … مراجع إلى كيان مفهرس، ولا تُعرض.</span> | |
 | <span class="ci-msg">استُبعدت … علاقات مستنتَجة (محتملة)؛ اختر «مستنتَج» حدًّا أدنى لدرجة اليقين لمراجعتها.</span> | |
 | <span class="ci-msg">أخفى عامل تصفية النوع … عقد.</span> | |
 | <span class="ci-msg">اكتُشفت … دورات تبعية (مميَّزة).</span> | تُرسم الدورات بلون خاص بها. |
 | <span class="ci-msg">تعذّرت قراءة المشروع … (…)، فجزؤه من الرسم البياني ناقص.</span> | لم تستجب قاعدة بيانات أحد المشاريع. |
-| <span class="ci-ui">لا شيء للعرض</span> · <span class="ci-ui">تخفي عوامل التصفية كل العقد، أو لا يطابق المعلمات شيء.</span> | خفّف قيود عوامل التصفية. |
-| <span class="ci-ui">طريقة عرض المستكشف هذه غير موجودة.</span> | عنوان غير صحيح. |
+| <span class="ci-ui" data-key="GxNoNodes">لا شيء للعرض</span> · <span class="ci-ui" data-key="GxNoNodesHint">تخفي عوامل التصفية كل العقد، أو لا يطابق المعلمات شيء.</span> | خفّف قيود عوامل التصفية. |
+| <span class="ci-ui" data-key="GxUnknownView">طريقة عرض المستكشف هذه غير موجودة.</span> | عنوان غير صحيح. |
 
-عندما يتعذّر حساب الرسم البياني (بسبب ملف أو كيان أو مشروع غير معروف)، تظهر الرسالة مع <span class="ci-ui">تحقق من المشروع أو الملف أو الكيان وحاول مرة أخرى.</span>
+عندما يتعذّر حساب الرسم البياني (بسبب ملف أو كيان أو مشروع غير معروف)، تظهر الرسالة مع <span class="ci-ui" data-key="GxErrorHint">تحقق من المشروع أو الملف أو الكيان وحاول مرة أخرى.</span>
 
 ## تصدير Mermaid {#mermaid-export}
 
@@ -238,8 +238,8 @@ class="ci-ui">علاقات المشروع</span> علاقات مشروع واح�
   alt="مربع حوار تصدير Mermaid مع النص المصدري للمخطط الانسيابي ونسخ Mermaid وتنزيل Mermaid"
 />
 
-<span class="ci-ui">مخطط انسيابي لما هو معروض بالضبط (تصبح المجموعات رسومًا فرعية). الصقه في Markdown أو في محرر Mermaid.</span> ينسخه <span
-class="ci-ui">نسخ Mermaid</span>، ويحفظه <span class="ci-ui">تنزيل Mermaid</span> في ملف.
+<span class="ci-ui" data-key="GxMermaidHint">مخطط انسيابي لما هو معروض بالضبط (تصبح المجموعات رسومًا فرعية). الصقه في Markdown أو في محرر Mermaid.</span> ينسخه <span
+class="ci-ui" data-key="CopyMermaid">نسخ Mermaid</span>، ويحفظه <span class="ci-ui" data-key="DownloadMermaid">تنزيل Mermaid</span> في ملف.
 
 ## حالات الاستخدام {#use-cases}
 

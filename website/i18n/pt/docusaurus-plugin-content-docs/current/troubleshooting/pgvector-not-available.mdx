@@ -22,21 +22,21 @@ em **Administração → Ligações de base de dados → Testar**) contêm duas 
   ]}
 />
 
-1. <span class="ci-ui">pgvector disponível</span>: a extensão está instalada no servidor?
-2. <span class="ci-ui">pgvector em novas bases de dados</span>: uma nova base de dados de projeto pode ativá-la?
+1. <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponível</span>: a extensão está instalada no servidor?
+2. <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector em novas bases de dados</span>: uma nova base de dados de projeto pode ativá-la?
 
 As mensagens exatas e o significado de cada uma:
 
 | Verificação | Estado | Mensagem | Significado |
 |---|---|---|---|
-| pgvector disponível | <span class="ci-ui">Falhou</span> | <span class="ci-msg">A extensão pgvector não está instalada no servidor. Instale o pacote pgvector para esta versão do PostgreSQL.</span> | O servidor não tem os ficheiros do pgvector. [Instale o pgvector](#install-pgvector). |
-| pgvector em novas bases de dados | <span class="ci-ui">Desconhecido – não testado</span> | <span class="ci-msg">Não testado (o pgvector não está disponível).</span> | Decorre da linha anterior. |
-| pgvector disponível | <span class="ci-ui">Verificado</span> | <span class="ci-msg">O pgvector 0.8.7 está disponível.</span> | Instalado (a versão do servidor). |
-| pgvector em novas bases de dados | <span class="ci-ui">Verificado</span> | <span class="ci-msg">O pgvector 0.8.7 está instalado em template1: as novas bases de dados de projetos herdam-no.</span> | O estado recomendado para uma função com CREATEDB. |
-| pgvector em novas bases de dados | <span class="ci-ui">Verificado</span> | <span class="ci-msg">Os superutilizadores podem ativar o pgvector em novas bases de dados.</span> | O utilizador de aprovisionamento é um superutilizador. |
-| pgvector em novas bases de dados | <span class="ci-ui">Verificado</span> | <span class="ci-msg">O pgvector é uma extensão fidedigna: o proprietário de uma nova base de dados de projeto pode ativá-la.</span> | A extensão foi marcada como fidedigna neste servidor. |
-| pgvector em novas bases de dados | <span class="ci-ui">Não permitido</span> | <span class="ci-msg">O pgvector não é uma extensão fidedigna neste servidor: só um superutilizador a pode ativar. Instale-a em template1 (as novas bases de dados herdam-na) ou marque-a como fidedigna.</span> | Instalado, mas uma função apenas com CREATEDB não o pode ativar. [Ative-o em template1](#enable-pgvector-for-new-databases-template1). |
-| pgvector em novas bases de dados | <span class="ci-ui">Não permitido</span> | <span class="ci-msg">O pgvector é fidedigno, mas esta função não pode criar (nem ser proprietária de) bases de dados.</span> | Conceda CREATEDB à função: `ALTER ROLE "name" CREATEDB;` |
+| pgvector disponível | <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> | <span class="ci-msg" data-key="Svc_PgVectorMissing">A extensão pgvector não está instalada no servidor. Instale o pacote pgvector para esta versão do PostgreSQL.</span> | O servidor não tem os ficheiros do pgvector. [Instale o pgvector](#install-pgvector). |
+| pgvector em novas bases de dados | <span class="ci-ui" data-key="CheckUnknown">Desconhecido – não testado</span> | <span class="ci-msg" data-key="Svc_PgVectorNotTested">Não testado (o pgvector não está disponível).</span> | Decorre da linha anterior. |
+| pgvector disponível | <span class="ci-ui" data-key="CheckVerified">Verificado</span> | <span class="ci-msg">O pgvector 0.8.7 está disponível.</span> | Instalado (a versão do servidor). |
+| pgvector em novas bases de dados | <span class="ci-ui" data-key="CheckVerified">Verificado</span> | <span class="ci-msg">O pgvector 0.8.7 está instalado em template1: as novas bases de dados de projetos herdam-no.</span> | O estado recomendado para uma função com CREATEDB. |
+| pgvector em novas bases de dados | <span class="ci-ui" data-key="CheckVerified">Verificado</span> | <span class="ci-msg" data-key="Svc_PgVectorSuperuser">Os superutilizadores podem ativar o pgvector em novas bases de dados.</span> | O utilizador de aprovisionamento é um superutilizador. |
+| pgvector em novas bases de dados | <span class="ci-ui" data-key="CheckVerified">Verificado</span> | <span class="ci-msg" data-key="Svc_PgVectorTrusted">O pgvector é uma extensão fidedigna: o proprietário de uma nova base de dados de projeto pode ativá-la.</span> | A extensão foi marcada como fidedigna neste servidor. |
+| pgvector em novas bases de dados | <span class="ci-ui" data-key="CheckNotPermitted">Não permitido</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">O pgvector não é uma extensão fidedigna neste servidor: só um superutilizador a pode ativar. Instale-a em template1 (as novas bases de dados herdam-na) ou marque-a como fidedigna.</span> | Instalado, mas uma função apenas com CREATEDB não o pode ativar. [Ative-o em template1](#enable-pgvector-for-new-databases-template1). |
+| pgvector em novas bases de dados | <span class="ci-ui" data-key="CheckNotPermitted">Não permitido</span> | <span class="ci-msg" data-key="Svc_PgVectorTrustedNoCreate">O pgvector é fidedigno, mas esta função não pode criar (nem ser proprietária de) bases de dados.</span> | Conceda CREATEDB à função: `ALTER ROLE "name" CREATEDB;` |
 
 Quando se testa a própria base de dados de gestão (Administração → Base de dados), as mensagens são
 <span class="ci-msg">… está acessível, mas a extensão pgvector não está instalada no servidor.</span> ou
@@ -165,7 +165,7 @@ Estabeleça ligação a `template1` como superutilizador (por exemplo, `postgres
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-Teste novamente a ligação no ContextIndex: <span class="ci-ui">pgvector em novas bases de dados</span> passa a apresentar
+Teste novamente a ligação no ContextIndex: <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector em novas bases de dados</span> passa a apresentar
 <span class="ci-msg">O pgvector 0.8.7 está instalado em template1: as novas bases de dados de projetos herdam-no.</span>
 
 :::caution[Marcar a extensão como fidedigna]
@@ -198,8 +198,8 @@ SELECT extversion FROM pg_extension WHERE extname = 'vector';
 SELECT rolname, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = 'contextindex';
 ```
 
-Em seguida, selecione novamente <span class="ci-ui">Testar ligação</span> no ContextIndex. Ambas as linhas do pgvector devem apresentar
-<span class="ci-ui">Verificado</span>.
+Em seguida, selecione novamente <span class="ci-ui" data-key="ObsTestConnection">Testar ligação</span> no ContextIndex. Ambas as linhas do pgvector devem apresentar
+<span class="ci-ui" data-key="CheckVerified">Verificado</span>.
 
 ## Atualizar o pgvector mais tarde {#updating-pgvector-later}
 
@@ -251,7 +251,7 @@ Verifique cada comando antes de o executar e, se possível, execute-os primeiro 
 
 | Sintoma | Causa | Solução |
 |---|---|---|
-| Instalado, mas <span class="ci-ui">pgvector disponível</span> continua a falhar | O pgvector foi compilado ou instalado para **outra** versão do PostgreSQL (existem várias versões na máquina). | Instale-o para a versão indicada por `SELECT version();` (`PGROOT` no Windows, `PG_CONFIG` no Linux e macOS, o pacote com o número correto). |
+| Instalado, mas <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponível</span> continua a falhar | O pgvector foi compilado ou instalado para **outra** versão do PostgreSQL (existem várias versões na máquina). | Instale-o para a versão indicada por `SELECT version();` (`PGROOT` no Windows, `PG_CONFIG` no Linux e macOS, o pacote com o número correto). |
 | `could not open extension control file ".../vector.control"` ao executar `CREATE EXTENSION` | A mesma causa indicada acima: os ficheiros não estão na pasta de extensões deste servidor. | A mesma solução indicada acima. |
 | `permission denied to create extension "vector"` | A função não é um superutilizador e o pgvector não é fidedigno. | [Ative-o em template1](#enable-pgvector-for-new-databases-template1) como superutilizador. |
 | Docker: o pgvector continua ausente depois de mudar a imagem | O contentor continua a executar a imagem antiga. | Volte a criar o contentor (`docker compose up -d --force-recreate`), mantendo o volume de dados. |

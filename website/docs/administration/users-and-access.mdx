@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Users & Access** is where an administrator creates accounts, gives them a role and decides which projects they may read or manage.
 Open it in the sidebar under **Administration → Users & Access** (address `/admin/users`). Only administrators see it; the page title
-reads <span class="ci-ui">Users & Access</span> with the subtitle <span class="ci-ui">Accounts, roles and project
+reads <span class="ci-ui" data-key="NavUsersAccess">Users & Access</span> with the subtitle <span class="ci-ui" data-key="UsersSubtitle">Accounts, roles and project
 permissions.</span>
 
 <Screenshot
@@ -20,24 +20,24 @@ permissions.</span>
   ]}
 />
 
-1. <span class="ci-ui">New user</span>: creates a local account ([below](#create-a-user)).
-2. <span class="ci-ui">User accounts</span>: every account with its role, status and last sign-in ([below](#user-accounts)).
-3. <span class="ci-ui">Project permissions</span>: who may read or manage which project ([below](#project-permissions)).
+1. <span class="ci-ui" data-key="NewUser">New user</span>: creates a local account ([below](#create-a-user)).
+2. <span class="ci-ui" data-key="UserAccounts">User accounts</span>: every account with its role, status and last sign-in ([below](#user-accounts)).
+3. <span class="ci-ui" data-key="ProjectPermissions">Project permissions</span>: who may read or manage which project ([below](#project-permissions)).
 
 ### "Password reset by e-mail is not available" {#password-reset-by-e-mail-is-not-available}
 
 When users cannot reset a forgotten password by e-mail, the page shows a notice above the accounts:
-<span class="ci-ui">Password reset by e-mail is not available: e-mail (SMTP) is not set up, its last test failed, or the reset is
-switched off. Users can still use recovery codes.</span> with the link <span class="ci-ui">E-mail settings</span>. The sign-in page then
-has no <span class="ci-ui">Forgot password?</span> link. One of these is missing:
+<span class="ci-ui" data-key="EmailResetUnavailableAdmin">Password reset by e-mail is not available: e-mail (SMTP) is not set up, its last test failed, or the reset is
+switched off. Users can still use recovery codes.</span> with the link <span class="ci-ui" data-key="EmailResetSmtpSettings">E-mail settings</span>. The sign-in page then
+has no <span class="ci-ui" data-key="ForgotPassword">Forgot password?</span> link. One of these is missing:
 
 | Cause | Solution |
 |---|---|
-| The e-mail channel is off, or has no SMTP server or sender. | [Notifications → E-mail](./notifications#e-mail-smtp): turn on <span class="ci-ui">Send e-mail</span>, enter server and sender, save. |
-| <span class="ci-ui">Password reset by e-mail</span> is off. | Turn it on in the same section. |
-| No test message was sent with the current settings, or a setting or the SMTP password changed since. | <span class="ci-ui">Send test e-mail</span>. |
+| The e-mail channel is off, or has no SMTP server or sender. | [Notifications → E-mail](./notifications#e-mail-smtp): turn on <span class="ci-ui" data-key="NtfEmailEnabled">Send e-mail</span>, enter server and sender, save. |
+| <span class="ci-ui" data-key="NtfEmailPasswordReset">Password reset by e-mail</span> is off. | Turn it on in the same section. |
+| No test message was sent with the current settings, or a setting or the SMTP password changed since. | <span class="ci-ui" data-key="NtfSendTestEmail">Send test e-mail</span>. |
 | The last test failed. | Correct the settings and test again. |
-| No public address is known for the link (Central mode). | Set `ContextIndex:PublicBaseUrl` or the <span class="ci-ui">Public address of ContextIndex</span> in Notifications → General. |
+| No public address is known for the link (Central mode). | Set `ContextIndex:PublicBaseUrl` or the <span class="ci-ui" data-key="NtfPublicBaseUrl">Public address of ContextIndex</span> in Notifications → General. |
 
 Recovery codes, administrator resets and the command line work regardless ([Password recovery](./password-recovery)).
 
@@ -48,13 +48,13 @@ which projects.
 
 | Role | Hint in the form | What it allows |
 |---|---|---|
-| <span class="ci-ui">Administrator</span> | <span class="ci-ui">Full access, including users, settings and all projects.</span> | Every project (read and manage) without a grant, and every administrator page (Administration, AI and the administrators' pages under Monitoring and Developers). |
-| <span class="ci-ui">Maintainer</span> | <span class="ci-ui">Manages projects with a Manage grant; reads granted projects.</span> | Reads projects with a Read or Manage grant; changes projects, folders and indexing of projects with a Manage grant. |
-| <span class="ci-ui">Reader</span> | <span class="ci-ui">Reads granted projects and never manages one: the role caps every grant, also Manage grants to their identity-provider groups.</span> | Reads (search, explorer, graph, AI chat, API, MCP) the projects it has a grant for. A Manage grant, also one to a group, gives a reader read access only. |
+| <span class="ci-ui" data-key="RoleAdministrator">Administrator</span> | <span class="ci-ui" data-key="RoleAdministratorHint">Full access, including users, settings and all projects.</span> | Every project (read and manage) without a grant, and every administrator page (Administration, AI and the administrators' pages under Monitoring and Developers). |
+| <span class="ci-ui" data-key="RoleMaintainer">Maintainer</span> | <span class="ci-ui" data-key="RoleMaintainerHint">Manages projects with a Manage grant; reads granted projects.</span> | Reads projects with a Read or Manage grant; changes projects, folders and indexing of projects with a Manage grant. |
+| <span class="ci-ui" data-key="RoleReader">Reader</span> | <span class="ci-ui" data-key="RoleReaderHint">Reads granted projects and never manages one: the role caps every grant, also Manage grants to their identity-provider groups.</span> | Reads (search, explorer, graph, AI chat, API, MCP) the projects it has a grant for. A Manage grant, also one to a group, gives a reader read access only. |
 
 :::info[Deny by default]
 
-A user who is not an administrator sees **no project** until a grant gives access: <span class="ci-ui">No explicit permissions.
+A user who is not an administrator sees **no project** until a grant gives access: <span class="ci-ui" data-key="NoPermissions">No explicit permissions.
 Administrators can access everything; other users need a grant.</span>
 
 API keys and OAuth tokens of remote MCP clients are always read-only, whatever the role of their owner. An API key that is limited to
@@ -76,22 +76,22 @@ some projects reads only those of them that its owner can still read. See [API a
   ]}
 />
 
-1. <span class="ci-ui">User name</span> with the e-mail address below it. Your own account has the badge <span class="ci-ui">you</span>.
-2. <span class="ci-ui">Role</span>: Administrator (violet, with a shield), Maintainer or Reader.
-3. <span class="ci-ui">Status</span>: <span class="ci-ui">Active</span>, <span class="ci-ui">Disabled</span> or
-   <span class="ci-ui">Locked out</span>. Accounts created by [single sign-on](./single-sign-on) also carry the badge
-   <span class="ci-ui">external</span>. Local accounts can carry a recovery code badge: <span class="ci-ui">Codes pending</span> (<span
-   class="ci-ui">The user saves a new set of recovery codes at the next sign-in.</span>) or, with two or fewer unused codes,
+1. <span class="ci-ui" data-key="NtfSmtpUser">User name</span> with the e-mail address below it. Your own account has the badge <span class="ci-ui" data-key="You">you</span>.
+2. <span class="ci-ui" data-key="PrincipalRole">Role</span>: Administrator (violet, with a shield), Maintainer or Reader.
+3. <span class="ci-ui" data-key="AiStatus">Status</span>: <span class="ci-ui" data-key="Active">Active</span>, <span class="ci-ui" data-key="Disabled">Disabled</span> or
+   <span class="ci-ui" data-key="LockedOut">Locked out</span>. Accounts created by [single sign-on](./single-sign-on) also carry the badge
+   <span class="ci-ui" data-key="ExternalAccount">external</span>. Local accounts can carry a recovery code badge: <span class="ci-ui" data-key="RecoveryCodesPending">Codes pending</span> (<span
+   class="ci-ui" data-key="RecoveryCodesPendingHint">The user saves a new set of recovery codes at the next sign-in.</span>) or, with two or fewer unused codes,
    <span class="ci-ui">… codes left</span>.
-4. <span class="ci-ui">Last sign-in</span> and <span class="ci-ui">Created</span>.
-5. The row buttons: <span class="ci-ui">Unlock</span> (only on a locked-out account), <span class="ci-ui">Edit</span>,
-   <span class="ci-ui">Reset password</span>, <span class="ci-ui">Regenerate recovery codes</span> and <span class="ci-ui">Reset sign-in
-   methods</span> (local accounts only; the last one only when the account has a method), and <span class="ci-ui">Delete</span> (not for
+4. <span class="ci-ui" data-key="LastLogin">Last sign-in</span> and <span class="ci-ui" data-key="Created">Created</span>.
+5. The row buttons: <span class="ci-ui" data-key="UnlockUser">Unlock</span> (only on a locked-out account), <span class="ci-ui" data-key="Edit">Edit</span>,
+   <span class="ci-ui" data-key="ResetPassword">Reset password</span>, <span class="ci-ui" data-key="RegenerateRecoveryCodes">Regenerate recovery codes</span> and <span class="ci-ui" data-key="ResetSignInMethods">Reset sign-in
+   methods</span> (local accounts only; the last one only when the account has a method), and <span class="ci-ui" data-key="Delete">Delete</span> (not for
    your own account).
 
-The column <span class="ci-ui">Sign-in methods</span> (between <span class="ci-ui">Status</span> and <span class="ci-ui">Last
+The column <span class="ci-ui" data-key="NavSignInMethods">Sign-in methods</span> (between <span class="ci-ui" data-key="AiStatus">Status</span> and <span class="ci-ui" data-key="LastLogin">Last
 sign-in</span>) shows what a local account has besides its password: badges with the number of passkeys, authenticator apps, e-mail
-code addresses and SMS numbers, or <span class="ci-ui">Password only</span>. Single sign-on accounts show <span class="ci-ui">At the
+code addresses and SMS numbers, or <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Password only</span>. Single sign-on accounts show <span class="ci-ui" data-key="SignInMethodsAtProvider">At the
 identity provider</span>. Which methods are allowed and required is set under [Sign-in methods](./sign-in-methods).
 
 <Screenshot
@@ -106,27 +106,27 @@ identity provider</span>. Which methods are allowed and required is set under [S
   ]}
 />
 
-1. A recovery code badge: <span class="ci-ui">Codes pending</span> or <span class="ci-ui">… codes left</span>.
+1. A recovery code badge: <span class="ci-ui" data-key="RecoveryCodesPending">Codes pending</span> or <span class="ci-ui">… codes left</span>.
 2. The account's methods, one badge per kind with its number (passkey, authenticator app, code by e-mail, code by SMS).
-3. <span class="ci-ui">Password only</span>: no second factor and no passkey.
-4. <span class="ci-ui">Regenerate recovery codes</span> ([below](#regenerate-recovery-codes)).
-5. <span class="ci-ui">Reset sign-in methods</span> ([below](#reset-sign-in-methods)).
+3. <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Password only</span>: no second factor and no passkey.
+4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Regenerate recovery codes</span> ([below](#regenerate-recovery-codes)).
+5. <span class="ci-ui" data-key="ResetSignInMethods">Reset sign-in methods</span> ([below](#reset-sign-in-methods)).
 
-The columns <span class="ci-ui">User name</span>, <span class="ci-ui">Display name</span>, <span class="ci-ui">Last sign-in</span> and
-<span class="ci-ui">Created</span> can be sorted.
+The columns <span class="ci-ui" data-key="NtfSmtpUser">User name</span>, <span class="ci-ui" data-key="DisplayName">Display name</span>, <span class="ci-ui" data-key="LastLogin">Last sign-in</span> and
+<span class="ci-ui" data-key="Created">Created</span> can be sorted.
 
 | Status | Meaning | What to do |
 |---|---|---|
-| <span class="ci-ui">Active</span> | The account can sign in. | |
-| <span class="ci-ui">Disabled</span> | An administrator turned it off. It cannot sign in, its API keys stop working, and an open session ends at the next check (within a minute). | <span class="ci-ui">Edit</span> → <span class="ci-ui">Enabled</span>. |
-| <span class="ci-ui">Locked out</span> | 5 wrong passwords in a row; the account is locked for 15 minutes. In Local mode, sign-ins from the same machine never lock an account. | Wait 15 minutes, or select <span class="ci-ui">Unlock</span> ([below](#unlock-an-account)). On the server, [`contextindex unlock <user>`](../cli/users) does the same (`contextindex reset-password` also unlocks). A password reset on this page ends the lockout too and resets the count of failed sign-ins. |
+| <span class="ci-ui" data-key="Active">Active</span> | The account can sign in. | |
+| <span class="ci-ui" data-key="Disabled">Disabled</span> | An administrator turned it off. It cannot sign in, its API keys stop working, and an open session ends at the next check (within a minute). | <span class="ci-ui" data-key="Edit">Edit</span> → <span class="ci-ui" data-key="Enabled">Enabled</span>. |
+| <span class="ci-ui" data-key="LockedOut">Locked out</span> | 5 wrong passwords in a row; the account is locked for 15 minutes. In Local mode, sign-ins from the same machine never lock an account. | Wait 15 minutes, or select <span class="ci-ui" data-key="UnlockUser">Unlock</span> ([below](#unlock-an-account)). On the server, [`contextindex unlock <user>`](../cli/users) does the same (`contextindex reset-password` also unlocks). A password reset on this page ends the lockout too and resets the count of failed sign-ins. |
 
 ## Unlock an account {#unlock-an-account}
 
-A locked-out account has the button <span class="ci-ui">Unlock</span> (a padlock; for screen readers <span class="ci-ui">Unlock …</span>)
+A locked-out account has the button <span class="ci-ui" data-key="UnlockUser">Unlock</span> (a padlock; for screen readers <span class="ci-ui">Unlock …</span>)
 in its row. Only administrators see it. It ends the lockout at once and resets the count of failed sign-ins, **without** changing the
 password or ending the user's sessions, exactly like [`contextindex unlock`](../cli/users). It confirms with
-<span class="ci-ui">… was unlocked and can sign in again.</span> and the status changes to <span class="ci-ui">Active</span>. The action
+<span class="ci-ui">… was unlocked and can sign in again.</span> and the status changes to <span class="ci-ui" data-key="Active">Active</span>. The action
 is recorded in the audit log as `user.unlocked` and notified as an administrative change (`security.admin_change`).
 
 ## Create a user {#create-a-user}
@@ -146,12 +146,12 @@ is recorded in the audit log as `user.unlocked` and notified as an administrativ
 
 | # | Field | Rules | Notes |
 |---|---|---|---|
-| 1 | <span class="ci-ui">User name</span> | Required, at most 64 characters; letters, digits and `- . _ @ +`; unique. | Used to sign in. It cannot be changed later. |
-| 2 | <span class="ci-ui">Display name</span> | Optional, at most 120 characters. | Shown in the interface and in the audit log. Empty: the user name. |
-| 3 | <span class="ci-ui">E-mail</span> | Optional, at most 256 characters. | Needed for e-mail notifications. Several accounts may share an address. |
-| 4 | <span class="ci-ui">Role</span> | Administrator, Maintainer or Reader (default: Reader). | The hint below the field explains the selected role. |
-| 5 | <span class="ci-ui">Password</span> | <span class="ci-ui">At least 12 characters with at least 4 different characters.</span> | No other rules: long passphrases are welcome. |
-| 6 | <span class="ci-ui">Save</span> | Enabled when a user name and a password are entered. | Then <span class="ci-ui">User … created.</span> |
+| 1 | <span class="ci-ui" data-key="NtfSmtpUser">User name</span> | Required, at most 64 characters; letters, digits and `- . _ @ +`; unique. | Used to sign in. It cannot be changed later. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Display name</span> | Optional, at most 120 characters. | Shown in the interface and in the audit log. Empty: the user name. |
+| 3 | <span class="ci-ui" data-key="Email">E-mail</span> | Optional, at most 256 characters. | Needed for e-mail notifications. Several accounts may share an address. |
+| 4 | <span class="ci-ui" data-key="PrincipalRole">Role</span> | Administrator, Maintainer or Reader (default: Reader). | The hint below the field explains the selected role. |
+| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | <span class="ci-ui" data-key="PasswordRules">At least 12 characters with at least 4 different characters.</span> | No other rules: long passphrases are welcome. |
+| 6 | <span class="ci-ui" data-key="PluginCredentialSave">Save</span> | Enabled when a user name and a password are entered. | Then <span class="ci-ui">User … created.</span> |
 
 A new user sees no project until you add a [project permission](#project-permissions). At the first sign-in the user saves 10
 [recovery codes](./password-recovery#recovery-codes) before anything else, and sets up a second factor if [Sign-in
@@ -169,21 +169,21 @@ methods](./sign-in-methods) requires one. The e-mail address is also where passw
   ]}
 />
 
-1. <span class="ci-ui">User name</span>: read-only.
-2. <span class="ci-ui">Role</span>: takes effect at once; open sessions of the user are signed out at the next check.
-3. <span class="ci-ui">Enabled</span>: off disables the account (status <span class="ci-ui">Disabled</span>).
+1. <span class="ci-ui" data-key="NtfSmtpUser">User name</span>: read-only.
+2. <span class="ci-ui" data-key="PrincipalRole">Role</span>: takes effect at once; open sessions of the user are signed out at the next check.
+3. <span class="ci-ui" data-key="Enabled">Enabled</span>: off disables the account (status <span class="ci-ui" data-key="Disabled">Disabled</span>).
 
-<span class="ci-ui">Display name</span> and <span class="ci-ui">E-mail</span> can be changed as well. Saving confirms with
+<span class="ci-ui" data-key="DisplayName">Display name</span> and <span class="ci-ui" data-key="Email">E-mail</span> can be changed as well. Saving confirms with
 <span class="ci-ui">User … updated.</span>
 
 ## Reset a password {#reset-a-password}
 
-The key button of a local account opens <span class="ci-ui">Reset password of …</span> with <span class="ci-ui">New password</span>
-and <span class="ci-ui">Confirm password</span> (the same rules as above). Different entries show <span class="ci-msg">The passwords
-do not match.</span> and keep <span class="ci-ui">Reset password</span> disabled. Afterwards: <span class="ci-ui">The password of … was
+The key button of a local account opens <span class="ci-ui">Reset password of …</span> with <span class="ci-ui" data-key="NewPassword">New password</span>
+and <span class="ci-ui" data-key="ConfirmPassword">Confirm password</span> (the same rules as above). Different entries show <span class="ci-msg" data-key="PasswordMismatch">The passwords
+do not match.</span> and keep <span class="ci-ui" data-key="ResetPassword">Reset password</span> disabled. Afterwards: <span class="ci-ui">The password of … was
 reset.</span> The user's other sessions end at the next check. The reset also ends a lockout, and the list shows the account as
-<span class="ci-ui">Active</span> right away. The user's recovery codes stop working: at the next sign-in the user saves a new set (the
-row shows <span class="ci-ui">Codes pending</span> until then). Second factors stay; to remove them as well, use
+<span class="ci-ui" data-key="Active">Active</span> right away. The user's recovery codes stop working: at the next sign-in the user saves a new set (the
+row shows <span class="ci-ui" data-key="RecoveryCodesPending">Codes pending</span> until then). Second factors stay; to remove them as well, use
 [Reset sign-in methods](#reset-sign-in-methods).
 
 Accounts of [single sign-on](./single-sign-on) have no password in ContextIndex and no reset button. If the only administrator has
@@ -191,14 +191,14 @@ lost the password, reset it on the server with [`contextindex reset-password`](.
 
 ## Regenerate recovery codes {#regenerate-recovery-codes}
 
-The shield button <span class="ci-ui">Regenerate recovery codes</span> asks <span class="ci-ui">The current recovery codes of … stop
+The shield button <span class="ci-ui" data-key="RegenerateRecoveryCodes">Regenerate recovery codes</span> asks <span class="ci-ui">The current recovery codes of … stop
 working at once. … sees and saves a new set at the next sign-in.</span> Use it when a user's codes may have been seen by someone else.
 Afterwards: <span class="ci-ui">The recovery codes of … were invalidated; new ones are shown at the next sign-in.</span> Administrators
 never see the new codes: only the user does. Recorded as `user.recovery-codes-regenerated`.
 
 ## Reset sign-in methods {#reset-sign-in-methods}
 
-For a user who lost the phone or the passkey **and** the recovery codes. The fingerprint button <span class="ci-ui">Reset sign-in
+For a user who lost the phone or the passkey **and** the recovery codes. The fingerprint button <span class="ci-ui" data-key="ResetSignInMethods">Reset sign-in
 methods</span> asks <span class="ci-ui">Remove every passkey and second factor of …? Their sessions end, they save new recovery codes at
 the next sign-in and set up a second factor again if one is required.</span> Afterwards: <span class="ci-ui">The sign-in methods of …
 were reset.</span> Remembered devices are forgotten too. The password stays; reset it separately if needed. Recorded as
@@ -217,8 +217,8 @@ A **grant** (a project permission) gives one **principal** access to one project
 
 - **Principal**: a single user, a role (every user with the role Maintainer or Reader), or an identity-provider group (every user whose
   groups claim at sign-in contains the name).
-- **Level**: <span class="ci-ui">Read</span> (search, explorer, graph, AI chat, API and MCP on the project) or <span
-  class="ci-ui">Manage</span> (Read, plus changing the project's settings, folders and exclusions and starting indexing). There is no
+- **Level**: <span class="ci-ui" data-key="AccessRead">Read</span> (search, explorer, graph, AI chat, API and MCP on the project) or <span
+  class="ci-ui" data-key="AccessManage">Manage</span> (Read, plus changing the project's settings, folders and exclusions and starting indexing). There is no
   separate write level: indexed content is only changed by indexing the sources.
 - **Ceiling**: the user's role limits what any grant can do ([below](#the-role-caps-every-grant)). A grant that the role caps is kept
   as it is, and its effective level is shown next to it.
@@ -226,7 +226,7 @@ A **grant** (a project permission) gives one **principal** access to one project
 Without a grant a user who is not an administrator sees no project. Grants are checked at every access, so a new or revoked grant
 applies within seconds, also to open sessions, API keys and MCP clients of the user.
 
-<span class="ci-ui">Grant read or manage access per project (or * for all projects) to users, roles or identity-provider groups. A user's
+<span class="ci-ui" data-key="ProjectPermissionsHint">Grant read or manage access per project (or * for all projects) to users, roles or identity-provider groups. A user's
 role caps every grant: Manage takes effect for maintainers only and counts as Read for readers, also through groups.</span>
 
 <Screenshot
@@ -244,15 +244,15 @@ role caps every grant: Manage takes effect for maintainers only and counts as Re
 
 | # | Field | Values |
 |---|---|---|
-| 1 | <span class="ci-ui">Project</span> | <span class="ci-ui">All projects (*)</span> (default) or one project, shown as `Name (id)`. All projects includes projects created later. |
-| 2 | <span class="ci-ui">Principal type</span> | <span class="ci-ui">User</span>, <span class="ci-ui">Role</span> or <span class="ci-ui">Group</span>. |
-| 3 | Principal | User: an account (`user name (display name)`). Role: Maintainer or Reader (administrators need no grant). Group: the group name as the identity provider sends it, with the hint <span class="ci-ui">Group name from the identity provider (groups claim).</span>, at most 256 characters. |
-| 4 | <span class="ci-ui">Access level</span> | <span class="ci-ui">Read</span> or <span class="ci-ui">Manage</span> (Manage includes Read). With Manage, a note warns when the grant will not manage: for a Reader user or the Reader role <span class="ci-ui">The Reader role allows reading only, so this grant counts as Read. Raise the role to Maintainer to let it manage.</span>, for a group <span class="ci-ui">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span> |
-| 5 | <span class="ci-ui">Grant</span> | Enabled when a principal is chosen. Then <span class="ci-ui">Permission granted.</span> Granting the same project to the same principal again changes the level. |
-| 6 | The list | <span class="ci-ui">Project</span>, <span class="ci-ui">Principal type</span>, <span class="ci-ui">Principal</span>, <span class="ci-ui">Access level</span>, <span class="ci-ui">Created</span> and <span class="ci-ui">Revoke</span>. A grant that the role caps shows its granted level in grey with the effective level below it, for example <span class="ci-ui">Effective: Read. The Reader role allows no more.</span>; a group's Manage grant shows <span class="ci-ui">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span> |
+| 1 | <span class="ci-ui" data-key="GroupBy_project">Project</span> | <span class="ci-ui" data-key="AllProjectsWildcard">All projects (*)</span> (default) or one project, shown as `Name (id)`. All projects includes projects created later. |
+| 2 | <span class="ci-ui" data-key="PrincipalType">Principal type</span> | <span class="ci-ui" data-key="GroupBy_user">User</span>, <span class="ci-ui" data-key="PrincipalRole">Role</span> or <span class="ci-ui" data-key="GxGroup">Group</span>. |
+| 3 | Principal | User: an account (`user name (display name)`). Role: Maintainer or Reader (administrators need no grant). Group: the group name as the identity provider sends it, with the hint <span class="ci-ui" data-key="GroupHint">Group name from the identity provider (groups claim).</span>, at most 256 characters. |
+| 4 | <span class="ci-ui" data-key="AccessLevel">Access level</span> | <span class="ci-ui" data-key="AccessRead">Read</span> or <span class="ci-ui" data-key="AccessManage">Manage</span> (Manage includes Read). With Manage, a note warns when the grant will not manage: for a Reader user or the Reader role <span class="ci-ui">The Reader role allows reading only, so this grant counts as Read. Raise the role to Maintainer to let it manage.</span>, for a group <span class="ci-ui" data-key="GrantGroupManageByRole">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span> |
+| 5 | <span class="ci-ui" data-key="Grant">Grant</span> | Enabled when a principal is chosen. Then <span class="ci-ui" data-key="PermissionGranted">Permission granted.</span> Granting the same project to the same principal again changes the level. |
+| 6 | The list | <span class="ci-ui" data-key="GroupBy_project">Project</span>, <span class="ci-ui" data-key="PrincipalType">Principal type</span>, <span class="ci-ui" data-key="Principal">Principal</span>, <span class="ci-ui" data-key="AccessLevel">Access level</span>, <span class="ci-ui" data-key="Created">Created</span> and <span class="ci-ui" data-key="Revoke">Revoke</span>. A grant that the role caps shows its granted level in grey with the effective level below it, for example <span class="ci-ui">Effective: Read. The Reader role allows no more.</span>; a group's Manage grant shows <span class="ci-ui" data-key="GrantGroupManageByRole">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span> |
 
-<span class="ci-ui">Revoke</span> asks <span class="ci-ui">Revoke the permission of … on …?</span> and confirms with
-<span class="ci-ui">Permission revoked.</span> Changes apply within seconds, also to open sessions. Revoking removes only that grant: a
+<span class="ci-ui" data-key="Revoke">Revoke</span> asks <span class="ci-ui">Revoke the permission of … on …?</span> and confirms with
+<span class="ci-ui" data-key="PermissionRevoked">Permission revoked.</span> Changes apply within seconds, also to open sessions. Revoking removes only that grant: a
 user who also reaches the project through another grant (their own, their role's or a group's) keeps the access of that other grant.
 To lower a level, grant the same project to the same principal again with the other level. Deleting a project removes its grants
 (`project.access-removed`); deleting a user removes the user's own grants. Every grant and revocation is recorded as
@@ -289,7 +289,7 @@ The page shows this where it matters:
 
 - **The list of grants**: a Manage grant to a Reader user or to the Reader role shows Manage in grey and below it
   <span class="ci-ui">Effective: Read. The Reader role allows no more.</span>; a Manage grant to a group notes <span
-  class="ci-ui">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span>
+  class="ci-ui" data-key="GrantGroupManageByRole">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span>
 - **The grant form** warns before you grant Manage to a Reader user, the Reader role or a group (the texts are in the table
   [above](#project-permissions)).
 - **The role hint** of Reader in the user form says so too.
@@ -313,7 +313,7 @@ user); a grant alone never lets a Reader manage:
 - **Company sign-in accounts** take their role from the identity-provider groups at every sign-in. Add the person to a group listed in
   `ContextIndex:Oidc:MaintainerGroups`, or list their group there ([Single sign-on](./single-sign-on)). A role changed on this page
   would be replaced at the next sign-in.
-- **Local accounts**: <span class="ci-ui">Edit</span> → <span class="ci-ui">Role</span> → <span class="ci-ui">Maintainer</span>.
+- **Local accounts**: <span class="ci-ui" data-key="Edit">Edit</span> → <span class="ci-ui" data-key="PrincipalRole">Role</span> → <span class="ci-ui" data-key="RoleMaintainer">Maintainer</span>.
 
 Administrators always manage every project, and the last enabled administrator cannot be disabled, demoted or deleted, so no project is
 ever left without someone who can manage it.
@@ -322,19 +322,19 @@ ever left without someone who can manage it.
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">You cannot disable or demote your own account.</span> | You edited your own account and turned *Enabled* off or chose another role. | Ask another administrator. |
-| <span class="ci-msg">At least one enabled administrator is required.</span> | The change would leave no enabled administrator. | Make another account an administrator first. |
-| <span class="ci-msg">You cannot delete your own account.</span> | | Ask another administrator. |
-| <span class="ci-msg">At least one administrator is required.</span> | You tried to delete the last administrator. | Create another administrator first. |
+| <span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">You cannot disable or demote your own account.</span> | You edited your own account and turned *Enabled* off or chose another role. | Ask another administrator. |
+| <span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">At least one enabled administrator is required.</span> | The change would leave no enabled administrator. | Make another account an administrator first. |
+| <span class="ci-msg" data-key="Svc_UserCannotDeleteSelf">You cannot delete your own account.</span> | | Ask another administrator. |
+| <span class="ci-msg" data-key="Svc_UserLastAdministrator">At least one administrator is required.</span> | You tried to delete the last administrator. | Create another administrator first. |
 | `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | The password breaks a rule (shown at the password field). | Use a longer password. |
 | `Username '…' is already taken.` | The user name exists. | Choose another user name. |
-| <span class="ci-msg">A principal is required.</span> | No user, role or group was chosen, or the group name is longer than 256 characters. | Choose a principal. |
-| <span class="ci-msg">Unknown user.</span> / <span class="ci-msg">Unknown role.</span> | The user was deleted meanwhile, or an invalid role was sent (API). | Reload the page. |
-| <span class="ci-msg">Administrator permission is required.</span> | The request does not come from an administrator. | Sign in as an administrator. |
+| <span class="ci-msg" data-key="Svc_PermissionPrincipalRequired">A principal is required.</span> | No user, role or group was chosen, or the group name is longer than 256 characters. | Choose a principal. |
+| <span class="ci-msg" data-key="Svc_PermissionUnknownUser">Unknown user.</span> / <span class="ci-msg" data-key="Svc_RoleUnknown">Unknown role.</span> | The user was deleted meanwhile, or an invalid role was sent (API). | Reload the page. |
+| <span class="ci-msg" data-key="AdministratorRequired">Administrator permission is required.</span> | The request does not come from an administrator. | Sign in as an administrator. |
 
 ## Use cases {#use-cases}
 
-- **A colleague reads everything.** Create a Reader and grant <span class="ci-ui">All projects (*)</span> with Read.
+- **A colleague reads everything.** Create a Reader and grant <span class="ci-ui" data-key="AllProjectsWildcard">All projects (*)</span> with Read.
 - **A team lead maintains two projects.** Create a Maintainer and grant each project with Manage.
 - **A CI job searches one project.** Create a Reader such as `ci-service`, grant the project with Read, sign in once as that user and
   create an [API key](../user-guide/api-access) limited to the project.

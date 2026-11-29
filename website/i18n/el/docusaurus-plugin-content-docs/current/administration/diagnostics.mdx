@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Τα **Διαγνωστικά** απαντούν στο ερώτημα «ποια είναι αυτή η εγκατάσταση και είναι υγιής;» σε μία σελίδα: έκδοση και περιβάλλον εκτέλεσης, η διαμορφωμένη λειτουργία και
 η σύνδεση, οι φάκελοι και η βάση δεδομένων, η πολιτική φακέλων πηγών και τα πιο πρόσφατα σφάλματα ευρετηρίασης. Ανοίξτε τη σελίδα από την πλαϊνή στήλη στην ενότητα
-**Διαχείριση → Διαγνωστικά** (διεύθυνση `/admin/diagnostics`). Είναι ορατή μόνο στους διαχειριστές. Υπότιτλος: <span class="ci-ui">Έκδοση,
+**Διαχείριση → Διαγνωστικά** (διεύθυνση `/admin/diagnostics`). Είναι ορατή μόνο στους διαχειριστές. Υπότιτλος: <span class="ci-ui" data-key="DiagnosticsSubtitle">Έκδοση,
 περιβάλλον, αποθηκευτικός χώρος και πρόσφατα σφάλματα.</span>
 
 <Screenshot
@@ -22,62 +22,62 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. Οι αριθμοί: <span class="ci-ui">Χρήστες</span>, <span class="ci-ui">Ενεργά κλειδιά API</span>, <span class="ci-ui">Έργα</span> (με την ένδειξη
-   <span class="ci-ui">… φάκελοι πηγών</span>) και <span class="ci-ui">Συμβάντα ελέγχου</span>. Κάθε πλακίδιο ανοίγει την αντίστοιχη σελίδα.
-2. <span class="ci-ui">Σύστημα</span> ([παρακάτω](#system)).
-3. <span class="ci-ui">Αποθηκευτικός χώρος & εργαλεία</span> ([παρακάτω](#storage-and-tools)).
-4. <span class="ci-ui">Πολιτική φακέλων πηγών</span> ([παρακάτω](#source-folder-policy)).
-5. <span class="ci-ui">Πρόσφατα σφάλματα ευρετηρίασης</span> ([παρακάτω](#recent-indexing-errors)).
+1. Οι αριθμοί: <span class="ci-ui" data-key="CloudUserSeats">Χρήστες</span>, <span class="ci-ui" data-key="ActiveApiKeys">Ενεργά κλειδιά API</span>, <span class="ci-ui" data-key="DiagRptProjects">Έργα</span> (με την ένδειξη
+   <span class="ci-ui">… φάκελοι πηγών</span>) και <span class="ci-ui" data-key="AuditEvents">Συμβάντα ελέγχου</span>. Κάθε πλακίδιο ανοίγει την αντίστοιχη σελίδα.
+2. <span class="ci-ui" data-key="AuditChannelSystem">Σύστημα</span> ([παρακάτω](#system)).
+3. <span class="ci-ui" data-key="StorageAndTools">Αποθηκευτικός χώρος & εργαλεία</span> ([παρακάτω](#storage-and-tools)).
+4. <span class="ci-ui" data-key="SourcePolicyTitle">Πολιτική φακέλων πηγών</span> ([παρακάτω](#source-folder-policy)).
+5. <span class="ci-ui" data-key="RecentErrors">Πρόσφατα σφάλματα ευρετηρίασης</span> ([παρακάτω](#recent-indexing-errors)).
 
-Η κεφαλίδα διαθέτει τα κουμπιά <span class="ci-ui">Ανανέωση</span> (η σελίδα δεν ανανεώνεται αυτόματα) και <span class="ci-ui">Τελικό σημείο
+Η κεφαλίδα διαθέτει τα κουμπιά <span class="ci-ui" data-key="Refresh">Ανανέωση</span> (η σελίδα δεν ανανεώνεται αυτόματα) και <span class="ci-ui" data-key="HealthEndpoint">Τελικό σημείο
 υγείας</span>, το οποίο ανοίγει το `/health` σε νέα καρτέλα.
 
 ## Σύστημα {#system}
 
 | Στοιχείο | Τι εμφανίζει |
 |---|---|
-| <span class="ci-ui">Έκδοση</span> | Την έκδοση και το build του ContextIndex. |
-| <span class="ci-ui">Περιβάλλον εκτέλεσης</span> | Το περιβάλλον εκτέλεσης .NET, για παράδειγμα `.NET 11.0.0`. |
-| <span class="ci-ui">Λειτουργικό σύστημα</span> | Το λειτουργικό σύστημα και την αρχιτεκτονική του επεξεργαστή. |
-| <span class="ci-ui">Υπολογιστής</span> | Το όνομα του υπολογιστή. (Τα στιγμιότυπα οθόνης εμφανίζουν το όνομα της εγκατάστασης στη θέση του.) |
-| <span class="ci-ui">Χρόνος λειτουργίας</span> | Πόσο χρόνο εκτελείται η διεργασία του διακομιστή. |
-| <span class="ci-ui">Μνήμη</span> | Τη μνήμη της διεργασίας (σύνολο εργασίας) και του διαχειριζόμενου σωρού της (`GC`). |
-| <span class="ci-ui">Επεξεργαστές</span> | Τους λογικούς επεξεργαστές που μπορεί να χρησιμοποιεί η διεργασία. |
-| <span class="ci-ui">Λειτουργία ανάπτυξης</span> | `Local` ή `Central` ([Τοπική και κεντρική λειτουργία](./deployment-modes)). |
-| <span class="ci-ui">Δημόσιο βασικό URL</span> | `ContextIndex:PublicBaseUrl` ή `–`. |
-| <span class="ci-ui">Απομακρυσμένο MCP (Streamable HTTP)</span> | Ενεργοποιημένο ή Απενεργοποιημένο, με <span class="ci-ui">… αιτήματα/λεπτό</span>. |
-| <span class="ci-ui">Εξωτερική σύνδεση (OIDC)</span> | Απενεργοποιημένη ή Ενεργοποιημένη με το κείμενο του κουμπιού και την αρχή πιστοποίησης ([Ενιαία σύνδεση](./single-sign-on)). |
-| <span class="ci-ui">Πρόσθετα</span> | Αν είναι ενεργοποιημένη η φόρτωση προσθέτων (`ContextIndex:Plugins:Enabled`· βλ. [Πρόσθετα](./plugins)). |
+| <span class="ci-ui" data-key="DiagRptVersion">Έκδοση</span> | Την έκδοση και το build του ContextIndex. |
+| <span class="ci-ui" data-key="DiagRptRuntime">Περιβάλλον εκτέλεσης</span> | Το περιβάλλον εκτέλεσης .NET, για παράδειγμα `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="DiagRptOperatingSystem">Λειτουργικό σύστημα</span> | Το λειτουργικό σύστημα και την αρχιτεκτονική του επεξεργαστή. |
+| <span class="ci-ui" data-key="MachineName">Υπολογιστής</span> | Το όνομα του υπολογιστή. (Τα στιγμιότυπα οθόνης εμφανίζουν το όνομα της εγκατάστασης στη θέση του.) |
+| <span class="ci-ui" data-key="ProcessUptime">Χρόνος λειτουργίας</span> | Πόσο χρόνο εκτελείται η διεργασία του διακομιστή. |
+| <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span> | Τη μνήμη της διεργασίας (σύνολο εργασίας) και του διαχειριζόμενου σωρού της (`GC`). |
+| <span class="ci-ui" data-key="Processors">Επεξεργαστές</span> | Τους λογικούς επεξεργαστές που μπορεί να χρησιμοποιεί η διεργασία. |
+| <span class="ci-ui" data-key="DeploymentMode">Λειτουργία ανάπτυξης</span> | `Local` ή `Central` ([Τοπική και κεντρική λειτουργία](./deployment-modes)). |
+| <span class="ci-ui" data-key="PublicBaseUrl">Δημόσιο βασικό URL</span> | `ContextIndex:PublicBaseUrl` ή `–`. |
+| <span class="ci-ui" data-key="RemoteMcpTitle">Απομακρυσμένο MCP (Streamable HTTP)</span> | Ενεργοποιημένο ή Απενεργοποιημένο, με <span class="ci-ui">… αιτήματα/λεπτό</span>. |
+| <span class="ci-ui" data-key="ExternalSignIn">Εξωτερική σύνδεση (OIDC)</span> | Απενεργοποιημένη ή Ενεργοποιημένη με το κείμενο του κουμπιού και την αρχή πιστοποίησης ([Ενιαία σύνδεση](./single-sign-on)). |
+| <span class="ci-ui" data-key="DiagRptPlugins">Πρόσθετα</span> | Αν είναι ενεργοποιημένη η φόρτωση προσθέτων (`ContextIndex:Plugins:Enabled`· βλ. [Πρόσθετα](./plugins)). |
 
 ## Αποθηκευτικός χώρος & εργαλεία {#storage-and-tools}
 
 | Στοιχείο | Τι εμφανίζει | Όταν είναι λανθασμένο |
 |---|---|---|
-| <span class="ci-ui">Κατάλογος δεδομένων</span> | Τον φάκελο με τη βάση δεδομένων, τα κλειδιά και τα μοντέλα ([Ο κατάλογος δεδομένων](./data-directory)). | Ορίστε το `ContextIndex:DataDirectory` ή το `CONTEXTINDEX_DATA`. |
-| <span class="ci-ui">Μοντέλα</span> | Τα μοντέλα ενσωματώσεων (`<data>/models`). | |
-| <span class="ci-ui">Πρόσθετα</span> | Τον φάκελο προσθέτων (`<data>/plugins`, εκτός αν έχει διαμορφωθεί διαφορετικά). | |
-| <span class="ci-ui">Κατοπτρισμοί Git</span> | Κλώνους απομακρυσμένων αποθετηρίων (`<data>/git-mirrors`). | |
-| <span class="ci-ui">Πάροχος βάσης δεδομένων</span> | `Sqlite` ή `PostgreSql` και πού έχει διαμορφωθεί: `configuration`, `database.json` (επιλέγεται στη σελίδα [Βάση δεδομένων](./database)) ή `default`. | |
-| <span class="ci-ui">Συμβολοσειρά σύνδεσης</span> | Τη συμβολοσειρά σύνδεσης της βάσης δεδομένων διαχείρισης με τον κωδικό πρόσβασης αντικατεστημένο. | |
-| <span class="ci-ui">Υγεία βάσης δεδομένων</span> | <span class="ci-ui">Υγιές</span> με τον χρόνο ενός δοκιμαστικού ερωτήματος ή <span class="ci-ui">Μη υγιές</span> με το σφάλμα. | Βλ. [Σύνδεση PostgreSQL](../troubleshooting/postgresql-connection). |
-| Git | <span class="ci-ui">Διαθέσιμο</span> ή <span class="ci-ui">Μη διαθέσιμο</span>: <span class="ci-ui">Εγκαταστήστε το Git και κάντε το διαθέσιμο στο PATH για να ευρετηριάζονται refs του Git και να εμφανίζονται πληροφορίες αποθετηρίου.</span> | Εγκαταστήστε το Git· επανεκκινήστε το ContextIndex. |
-| <span class="ci-ui">Εκτελέσεις ευρετηρίασης σε εξέλιξη</span> | Τις εκτελέσεις που βρίσκονται σε εξέλιξη αυτή τη στιγμή. | Βλ. [Εργασίες ευρετηρίασης](../user-guide/indexing-jobs). |
+| <span class="ci-ui" data-key="DataDirectory">Κατάλογος δεδομένων</span> | Τον φάκελο με τη βάση δεδομένων, τα κλειδιά και τα μοντέλα ([Ο κατάλογος δεδομένων](./data-directory)). | Ορίστε το `ContextIndex:DataDirectory` ή το `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui" data-key="AiEndpointModels">Μοντέλα</span> | Τα μοντέλα ενσωματώσεων (`<data>/models`). | |
+| <span class="ci-ui" data-key="DiagRptPlugins">Πρόσθετα</span> | Τον φάκελο προσθέτων (`<data>/plugins`, εκτός αν έχει διαμορφωθεί διαφορετικά). | |
+| <span class="ci-ui" data-key="GitMirrorsDirectory">Κατοπτρισμοί Git</span> | Κλώνους απομακρυσμένων αποθετηρίων (`<data>/git-mirrors`). | |
+| <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span> | `Sqlite` ή `PostgreSql` και πού έχει διαμορφωθεί: `configuration`, `database.json` (επιλέγεται στη σελίδα [Βάση δεδομένων](./database)) ή `default`. | |
+| <span class="ci-ui" data-key="ConnectionString">Συμβολοσειρά σύνδεσης</span> | Τη συμβολοσειρά σύνδεσης της βάσης δεδομένων διαχείρισης με τον κωδικό πρόσβασης αντικατεστημένο. | |
+| <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span> | <span class="ci-ui" data-key="Healthy">Υγιές</span> με τον χρόνο ενός δοκιμαστικού ερωτήματος ή <span class="ci-ui" data-key="Unhealthy">Μη υγιές</span> με το σφάλμα. | Βλ. [Σύνδεση PostgreSQL](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui" data-key="Available">Διαθέσιμο</span> ή <span class="ci-ui" data-key="AccelerationState_unavailable">Μη διαθέσιμο</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Εγκαταστήστε το Git και κάντε το διαθέσιμο στο PATH για να ευρετηριάζονται refs του Git και να εμφανίζονται πληροφορίες αποθετηρίου.</span> | Εγκαταστήστε το Git· επανεκκινήστε το ContextIndex. |
+| <span class="ci-ui" data-key="RunningIndexRuns">Εκτελέσεις ευρετηρίασης σε εξέλιξη</span> | Τις εκτελέσεις που βρίσκονται σε εξέλιξη αυτή τη στιγμή. | Βλ. [Εργασίες ευρετηρίασης](../user-guide/indexing-jobs). |
 
 ## Πολιτική φακέλων πηγών {#source-folder-policy}
 
-Οι ισχύοντες κανόνες για τους φακέλους πηγών: η λειτουργία ανάπτυξης, <span class="ci-ui">Επιτρεπόμενες ρίζες πηγών</span>,
-<span class="ci-ui">Δεν ευρετηριάζονται ποτέ</span> (ο κατάλογος δεδομένων, οι γονικοί του φάκελοι και οι υποφάκελοί του) και
-<span class="ci-ui">Επιτρεπόμενοι απομακρυσμένοι hosts</span>. Οι κανόνες εξηγούνται στη σελίδα [Τοπική και κεντρική λειτουργία](./deployment-modes#the-source-policy).
+Οι ισχύοντες κανόνες για τους φακέλους πηγών: η λειτουργία ανάπτυξης, <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Επιτρεπόμενες ρίζες πηγών</span>,
+<span class="ci-ui" data-key="SourcePolicyDenied">Δεν ευρετηριάζονται ποτέ</span> (ο κατάλογος δεδομένων, οι γονικοί του φάκελοι και οι υποφάκελοί του) και
+<span class="ci-ui" data-key="SourcePolicyRemoteHosts">Επιτρεπόμενοι απομακρυσμένοι hosts</span>. Οι κανόνες εξηγούνται στη σελίδα [Τοπική και κεντρική λειτουργία](./deployment-modes#the-source-policy).
 
-Όταν κάθε καταχωρισμένος φάκελος συμμορφώνεται: <span class="ci-ui">Όλοι οι καταχωρισμένοι φάκελοι συμμορφώνονται με την πολιτική πηγών.</span>
+Όταν κάθε καταχωρισμένος φάκελος συμμορφώνεται: <span class="ci-ui" data-key="SourcePolicyNoViolations">Όλοι οι καταχωρισμένοι φάκελοι συμμορφώνονται με την πολιτική πηγών.</span>
 
 Διαφορετικά, μια προειδοποίηση τους παραθέτει: <span class="ci-ui">… καταχωρισμένοι φάκελοι παραβιάζουν την πολιτική πηγών και δεν ευρετηριάζονται</span> —
-<span class="ci-ui">Αυτοί οι φάκελοι καταχωρίστηκαν πριν τεθεί σε ισχύ η τρέχουσα πολιτική (για παράδειγμα πριν από την αναβάθμιση στην 1.0) ή η διαμόρφωση άλλαξε. Κάθε εκτέλεση ευρετηρίασης τους παραλείπει και αναφέρει σφάλμα. Προσθέστε τις παρακάτω ρίζες στη διαμόρφωση και επανεκκινήστε τον διακομιστή ή μετακινήστε ή αφαιρέστε τους φακέλους.</span> Ο πίνακας εμφανίζει τα πεδία <span class="ci-ui">Έργο</span>, <span class="ci-ui">Όνομα
-φακέλου</span>, <span class="ci-ui">Διαδρομή</span>, <span class="ci-ui">Αιτία και διόρθωση</span> και <span class="ci-ui">Τελευταία αναφορά από την ευρετηρίαση</span> (<span class="ci-ui">καμία εκτέλεση ακόμη</span> πριν από την επόμενη εκτέλεση).
+<span class="ci-ui" data-key="SourcePolicyViolationsHint">Αυτοί οι φάκελοι καταχωρίστηκαν πριν τεθεί σε ισχύ η τρέχουσα πολιτική (για παράδειγμα πριν από την αναβάθμιση στην 1.0) ή η διαμόρφωση άλλαξε. Κάθε εκτέλεση ευρετηρίασης τους παραλείπει και αναφέρει σφάλμα. Προσθέστε τις παρακάτω ρίζες στη διαμόρφωση και επανεκκινήστε τον διακομιστή ή μετακινήστε ή αφαιρέστε τους φακέλους.</span> Ο πίνακας εμφανίζει τα πεδία <span class="ci-ui" data-key="GroupBy_project">Έργο</span>, <span class="ci-ui" data-key="FolderName">Όνομα
+φακέλου</span>, <span class="ci-ui" data-key="GxFact_path">Διαδρομή</span>, <span class="ci-ui" data-key="SourcePolicyReason">Αιτία και διόρθωση</span> και <span class="ci-ui" data-key="SourcePolicyLastReported">Τελευταία αναφορά από την ευρετηρίαση</span> (<span class="ci-ui" data-key="SourcePolicyNotReported">καμία εκτέλεση ακόμη</span> πριν από την επόμενη εκτέλεση).
 
-Κάτω από τον πίνακα, η ενότητα <span class="ci-ui">Διαμόρφωση που επιτρέπει τους φακέλους</span> παρέχει τις πλήρεις λίστες ως `appsettings.json` και ως
-<span class="ci-ui">Μεταβλητές περιβάλλοντος</span> (<span class="ci-ui">Πλήρεις λίστες που περιλαμβάνουν και τις ρίζες που έχουν ήδη διαμορφωθεί (οι πίνακες της διαμόρφωσης συγχωνεύονται κατά δείκτη). Χρησιμοποιήστε μία μορφή και, στη συνέχεια, επανεκκινήστε τον διακομιστή.</span>). Για μια τοποθεσία που δεν μπορεί
-να επιτραπεί μέσω της διαμόρφωσης εμφανίζεται το μήνυμα <span class="ci-ui">Η διαμόρφωση δεν μπορεί να επιτρέψει αυτήν τη θέση: αλλάξτε τη διαδρομή του φακέλου ή αφαιρέστε τον φάκελο.</span>
+Κάτω από τον πίνακα, η ενότητα <span class="ci-ui" data-key="SourcePolicyFixTitle">Διαμόρφωση που επιτρέπει τους φακέλους</span> παρέχει τις πλήρεις λίστες ως `appsettings.json` και ως
+<span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">Μεταβλητές περιβάλλοντος</span> (<span class="ci-ui" data-key="SourcePolicyFixHint">Πλήρεις λίστες που περιλαμβάνουν και τις ρίζες που έχουν ήδη διαμορφωθεί (οι πίνακες της διαμόρφωσης συγχωνεύονται κατά δείκτη). Χρησιμοποιήστε μία μορφή και, στη συνέχεια, επανεκκινήστε τον διακομιστή.</span>). Για μια τοποθεσία που δεν μπορεί
+να επιτραπεί μέσω της διαμόρφωσης εμφανίζεται το μήνυμα <span class="ci-ui" data-key="SourcePolicyNotFixable">Η διαμόρφωση δεν μπορεί να επιτρέψει αυτήν τη θέση: αλλάξτε τη διαδρομή του φακέλου ή αφαιρέστε τον φάκελο.</span>
 
 | Αιτία (απόσπασμα) | Διόρθωση |
 |---|---|
@@ -91,10 +91,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Πρόσφατα σφάλματα ευρετηρίασης {#recent-indexing-errors}
 
-Τα 25 πιο πρόσφατα σφάλματα εκτελέσεων ευρετηρίασης: <span class="ci-ui">Ώρα</span>, <span class="ci-ui">Έργο</span>,
-<span class="ci-ui">Στάδιο</span> (με τον αναλυτή ή το στοιχείο), <span class="ci-ui">Διαδρομή</span> (αρχείο και γραμμή) και
-<span class="ci-ui">Μήνυμα</span>. Το κουμπί <span class="ci-ui">Εργασίες ευρετηρίασης</span> ανοίγει τις εκτελέσεις. Όταν δεν υπάρχουν σφάλματα:
-<span class="ci-ui">Δεν υπάρχουν πρόσφατα σφάλματα ευρετηρίασης.</span> Διατηρούνται για όσο διάστημα επιτρέπει η ρύθμιση διατήρησης διαγνωστικών στις [Ρυθμίσεις](./settings).
+Τα 25 πιο πρόσφατα σφάλματα εκτελέσεων ευρετηρίασης: <span class="ci-ui" data-key="NtfTime">Ώρα</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>,
+<span class="ci-ui" data-key="Stage">Στάδιο</span> (με τον αναλυτή ή το στοιχείο), <span class="ci-ui" data-key="GxFact_path">Διαδρομή</span> (αρχείο και γραμμή) και
+<span class="ci-ui" data-key="LogsMessage">Μήνυμα</span>. Το κουμπί <span class="ci-ui" data-key="NavIndexingJobs">Εργασίες ευρετηρίασης</span> ανοίγει τις εκτελέσεις. Όταν δεν υπάρχουν σφάλματα:
+<span class="ci-ui" data-key="NoRecentErrors">Δεν υπάρχουν πρόσφατα σφάλματα ευρετηρίασης.</span> Διατηρούνται για όσο διάστημα επιτρέπει η ρύθμιση διατήρησης διαγνωστικών στις [Ρυθμίσεις](./settings).
 Αιτίες και λύσεις: [Προβλήματα ευρετηρίασης](../troubleshooting/indexing-problems).
 
 ## Το τελικό σημείο υγείας {#the-health-endpoint}
@@ -108,7 +108,7 @@ import Screenshot from '@site/src/components/Screenshot';
   [πακέτο διαγνωστικών](./monitoring#the-diagnostics-package), το οποίο περιέχει όλα αυτά τα στοιχεία χωρίς μυστικά.
 - **Μετά από αναβάθμιση.** Ελέγξτε την έκδοση, την υγεία της βάσης δεδομένων και την πολιτική φακέλων πηγών: οι φάκελοι που καταχωρίστηκαν πριν από την έκδοση 1.0 μπορεί
   να την παραβιάζουν.
-- **«Τα refs του Git δεν ευρετηριάζονται.»** Ελέγξτε το Git: η ένδειξη <span class="ci-ui">Μη διαθέσιμο</span> σημαίνει ότι το Git λείπει από το PATH του διακομιστή.
+- **«Τα refs του Git δεν ευρετηριάζονται.»** Ελέγξτε το Git: η ένδειξη <span class="ci-ui" data-key="AccelerationState_unavailable">Μη διαθέσιμο</span> σημαίνει ότι το Git λείπει από το PATH του διακομιστή.
 
 ## Σχετικές σελίδες {#related-pages}
 

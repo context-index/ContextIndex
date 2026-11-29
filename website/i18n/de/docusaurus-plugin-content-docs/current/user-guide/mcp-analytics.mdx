@@ -30,8 +30,8 @@ nur aggregierte Daten: Tool-Namen, Ergebnisse, Zeitmessungen und Grössen, niema
 3. Die [Kennzahlen der Tool-Aufrufe](#key-figures), gefolgt von den Diagrammen, der [Tabelle der Tools](#tools) und den
    [Aufschlüsselungen](#breakdowns).
 
-Die Kopfzeile enthält <span class="ci-ui">CSV exportieren</span> (die aktuelle Ansicht, über
-`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp`) und <span class="ci-ui">Aktualisieren</span>; die Seite
+Die Kopfzeile enthält <span class="ci-ui" data-key="ExportCsv">CSV exportieren</span> (die aktuelle Ansicht, über
+`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp`) und <span class="ci-ui" data-key="Refresh">Aktualisieren</span>; die Seite
 aktualisiert sich nicht selbst. Beim Öffnen zeigt sie die letzten 24 Stunden, gruppiert nach Tool; die Screenshots zeigen die letzte Stunde (`?range=1h`).
 
 ## Filter {#filters}
@@ -55,16 +55,16 @@ aktualisiert sich nicht selbst. Beim Öffnen zeigt sie die letzten 24 Stunden, g
 
 | # | Filter | Werte | Wirkung |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Zeitraum</span> | Voreinstellungen und <span class="ci-ui">Eigener Zeitraum</span> | Standardmässig <span class="ci-ui">24 Std.</span>. Siehe [Der Zeitraum](./api-analytics#the-time-range). |
-| 2 | <span class="ci-ui">Gruppieren nach</span> | <span class="ci-ui">Endpunkt / Tool</span> (standardmässig: das Tool), <span class="ci-ui">Transport</span>, <span class="ci-ui">Benutzer</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Client</span>, <span class="ci-ui">Client-Bezeichnung (selbst angegeben)</span>, <span class="ci-ui">Aufrufer</span>, <span class="ci-ui">Projekt</span>, <span class="ci-ui">Statuscode</span>, <span class="ci-ui">Statusklasse</span>, <span class="ci-ui">Anmeldeverfahren</span> | Die Dimension der [Tabelle](#tools). |
-| 3 | <span class="ci-ui">Transport</span> | <span class="ci-ui">Alle Transporte</span>, <span class="ci-ui">HTTP</span>, <span class="ci-ui">stdio (lokal)</span> | Der Remote-Endpunkt oder lokale stdio-Server. |
-| 4 | <span class="ci-ui">Benutzer</span> | <span class="ci-ui">Alle Benutzer</span> oder ein Benutzer | |
-| 5 | <span class="ci-ui">Projekt</span> | <span class="ci-ui">Alle Projekte</span> oder eine Projekt-ID | Aufrufe, die dieses Projekt angegeben haben. |
-| 6 | <span class="ci-ui">API-Schlüssel</span> | <span class="ci-ui">Alle API-Schlüssel</span> oder ein Schlüssel | |
-| 7 | <span class="ci-ui">Anmeldeverfahren</span> | <span class="ci-ui">Alle Verfahren</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Token</span>, <span class="ci-ui">Browsersitzung</span>, <span class="ci-ui">Lokal (stdio)</span>, <span class="ci-ui">Sonstige</span> | *Lokal (stdio)* sind die Aufrufe eines lokalen stdio-Servers, der als lokaler Benutzer ausgeführt wird. |
-| 8 | <span class="ci-ui">OAuth-Client-ID</span> | Text | Die genaue Client-ID eines OAuth-Clients (siehe [OAuth-Clients](../administration/oauth-clients)). |
-| 9 | <span class="ci-ui">MCP-Tool (genauer Name)</span> | Text, zum Beispiel `search_knowledge` | Nur dieses Tool. Die Seite [MCP-Tools](../mcp/tools) listet sie auf. |
-| 10 | <span class="ci-ui">Filter anwenden</span>, <span class="ci-ui">Filter zurücksetzen</span> | | Die Auswahllisten wirken sofort, die Textfelder mit <span class="ci-ui">Filter anwenden</span> oder der Eingabetaste. <span class="ci-ui">Filter zurücksetzen</span> stellt die Standardwerte wieder her. |
+| 1 | <span class="ci-ui" data-key="TimeRange">Zeitraum</span> | Voreinstellungen und <span class="ci-ui" data-key="RangeCustom">Eigener Zeitraum</span> | Standardmässig <span class="ci-ui" data-key="Range24h">24 Std.</span>. Siehe [Der Zeitraum](./api-analytics#the-time-range). |
+| 2 | <span class="ci-ui" data-key="GroupBy">Gruppieren nach</span> | <span class="ci-ui" data-key="GroupBy_operation">Endpunkt / Tool</span> (standardmässig: das Tool), <span class="ci-ui" data-key="GroupBy_transport">Transport</span>, <span class="ci-ui" data-key="GroupBy_user">Benutzer</span>, <span class="ci-ui" data-key="ApiKey">API-Schlüssel</span>, <span class="ci-ui" data-key="GroupBy_client">OAuth-Client</span>, <span class="ci-ui" data-key="GroupBy_clientLabel">Client-Bezeichnung (selbst angegeben)</span>, <span class="ci-ui" data-key="GroupBy_caller">Aufrufer</span>, <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span class="ci-ui" data-key="GroupBy_status">Statuscode</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Statusklasse</span>, <span class="ci-ui" data-key="AuthMethod">Anmeldeverfahren</span> | Die Dimension der [Tabelle](#tools). |
+| 3 | <span class="ci-ui" data-key="GroupBy_transport">Transport</span> | <span class="ci-ui" data-key="AllTransports">Alle Transporte</span>, <span class="ci-ui" data-key="TransportHttp">HTTP</span>, <span class="ci-ui" data-key="TransportStdio">stdio (lokal)</span> | Der Remote-Endpunkt oder lokale stdio-Server. |
+| 4 | <span class="ci-ui" data-key="GroupBy_user">Benutzer</span> | <span class="ci-ui" data-key="AllUsers">Alle Benutzer</span> oder ein Benutzer | |
+| 5 | <span class="ci-ui" data-key="GroupBy_project">Projekt</span> | <span class="ci-ui" data-key="AllProjects">Alle Projekte</span> oder eine Projekt-ID | Aufrufe, die dieses Projekt angegeben haben. |
+| 6 | <span class="ci-ui" data-key="ApiKey">API-Schlüssel</span> | <span class="ci-ui" data-key="AllApiKeys">Alle API-Schlüssel</span> oder ein Schlüssel | |
+| 7 | <span class="ci-ui" data-key="AuthMethod">Anmeldeverfahren</span> | <span class="ci-ui" data-key="AllAuthMethods">Alle Verfahren</span>, <span class="ci-ui" data-key="ApiKey">API-Schlüssel</span>, <span class="ci-ui" data-key="AuthMethodOAuth">OAuth-Token</span>, <span class="ci-ui" data-key="AuthMethodCookie">Browsersitzung</span>, <span class="ci-ui" data-key="AuthMethodLocal">Lokal (stdio)</span>, <span class="ci-ui" data-key="AuthMethodOther">Sonstige</span> | *Lokal (stdio)* sind die Aufrufe eines lokalen stdio-Servers, der als lokaler Benutzer ausgeführt wird. |
+| 8 | <span class="ci-ui" data-key="OAuthClientFilter">OAuth-Client-ID</span> | Text | Die genaue Client-ID eines OAuth-Clients (siehe [OAuth-Clients](../administration/oauth-clients)). |
+| 9 | <span class="ci-ui" data-key="ToolFilter">MCP-Tool (genauer Name)</span> | Text, zum Beispiel `search_knowledge` | Nur dieses Tool. Die Seite [MCP-Tools](../mcp/tools) listet sie auf. |
+| 10 | <span class="ci-ui" data-key="ApplyFilters">Filter anwenden</span>, <span class="ci-ui" data-key="ClearFilters">Filter zurücksetzen</span> | | Die Auswahllisten wirken sofort, die Textfelder mit <span class="ci-ui" data-key="ApplyFilters">Filter anwenden</span> oder der Eingabetaste. <span class="ci-ui" data-key="ClearFilters">Filter zurücksetzen</span> stellt die Standardwerte wieder her. |
 
 ## Sitzungen und der MCP-Endpunkt {#sessions-and-the-mcp-endpoint}
 
@@ -81,14 +81,14 @@ aktualisiert sich nicht selbst. Beim Öffnen zeigt sie die letzten 24 Stunden, g
 
 | # | Kennzahl | Zeigt |
 |---|---|---|
-| 1 | <span class="ci-ui">Aktive stdio-Sitzungen</span> | Lokale stdio-MCP-Server <span class="ci-ui">mit Aufrufen in den letzten 5 Minuten</span>. |
-| 2 | <span class="ci-ui">Aktive HTTP-Clients</span> | Eindeutige authentifizierte Aufrufer von `/mcp` mit erfolgreichen Anfragen in den letzten 5 Minuten. Der HTTP-Transport führt keine Sitzungen, daher werden hier Aufrufer gezählt, keine Verbindungen. |
-| 3 | <span class="ci-ui">Anfragen an den MCP-Endpunkt</span> | Alle HTTP-Anfragen an `/mcp` im Zeitraum (ein Tool-Aufruf kann mehrere Anfragen umfassen), mit <span class="ci-ui">… Authentifizierungsfehler · … durch Ratenbegrenzung</span>. |
-| 4 | <span class="ci-ui">P95 des MCP-Endpunkts</span> | Das 95. Perzentil der Antwortzeit des Endpunkts mit seiner <span class="ci-ui">Fehlerquote …</span>. |
+| 1 | <span class="ci-ui" data-key="ActiveStdioSessions">Aktive stdio-Sitzungen</span> | Lokale stdio-MCP-Server <span class="ci-ui" data-key="ActiveLastFiveMinutes">mit Aufrufen in den letzten 5 Minuten</span>. |
+| 2 | <span class="ci-ui" data-key="ActiveHttpClients">Aktive HTTP-Clients</span> | Eindeutige authentifizierte Aufrufer von `/mcp` mit erfolgreichen Anfragen in den letzten 5 Minuten. Der HTTP-Transport führt keine Sitzungen, daher werden hier Aufrufer gezählt, keine Verbindungen. |
+| 3 | <span class="ci-ui" data-key="McpEndpointRequests">Anfragen an den MCP-Endpunkt</span> | Alle HTTP-Anfragen an `/mcp` im Zeitraum (ein Tool-Aufruf kann mehrere Anfragen umfassen), mit <span class="ci-ui">… Authentifizierungsfehler · … durch Ratenbegrenzung</span>. |
+| 4 | <span class="ci-ui" data-key="McpEndpointLatency">P95 des MCP-Endpunkts</span> | Das 95. Perzentil der Antwortzeit des Endpunkts mit seiner <span class="ci-ui">Fehlerquote …</span>. |
 
 Die Kennzahlen 1 und 2 beschreiben unabhängig vom Zeitraum immer die letzten 5 Minuten. Die Kennzahlen 3 und 4 sind ausgeblendet, solange der Filter *MCP-Tool*
 gesetzt ist, da der Endpunkt die Tools nicht kennt. Die Endpunktanfragen findest du im Detail unter [API-Analyse](./api-analytics)
-mit dem Kanal <span class="ci-ui">MCP-Endpunkt (HTTP)</span>.
+mit dem Kanal <span class="ci-ui" data-key="ChannelMcpEndpoint">MCP-Endpunkt (HTTP)</span>.
 
 ## Kennzahlen {#key-figures}
 
@@ -112,7 +112,7 @@ Tool-Aufruf, der mit einem Fehler endete (zum Beispiel wegen eines Dokuments, da
 
 | # | Kennzahl | Zeigt |
 |---|---|---|
-| 8 | <span class="ci-ui">Geschätzte Tokens</span> | <span class="ci-ui">Zurückgegebene Zeichen / 4 (eine Schätzung)</span>: ungefähr die Textmenge, die die Tools an die Sprachmodelle der Clients zurückgegeben haben. Eine gängige Faustregel für englischen Text, keine Zählung durch einen Tokenizer. |
+| 8 | <span class="ci-ui" data-key="EstimatedTokens">Geschätzte Tokens</span> | <span class="ci-ui" data-key="EstimatedTokensHint">Zurückgegebene Zeichen / 4 (eine Schätzung)</span>: ungefähr die Textmenge, die die Tools an die Sprachmodelle der Clients zurückgegeben haben. Eine gängige Faustregel für englischen Text, keine Zählung durch einen Tokenizer. |
 
 Unter den Kennzahlen folgen dieselben [Diagramme](./api-analytics#charts) wie in der API-Analyse, pro Tool-Aufruf.
 
@@ -122,8 +122,8 @@ Unter den Kennzahlen folgen dieselben [Diagramme](./api-analytics#charts) wie in
 
 <span class="ci-ui">Häufigste nach …</span> listet die Gruppen von *Gruppieren nach* auf, standardmässig jedes Tool (`search_knowledge`, `find_entities`,
 `get_document` und so weiter). Die Spalten entsprechen denen der [Tabelle der API-Analyse](./api-analytics#the-table), mit
-<span class="ci-ui">Geschätzte Tokens</span> anstelle der abgewiesenen Anfragen. Bei *Gruppieren nach* <span class="ci-ui">Client-Bezeichnung
-(selbst angegeben)</span> steht in jeder Zeile <span class="ci-ui">selbst angegeben (nicht vertrauenswürdig)</span>.
+<span class="ci-ui" data-key="EstimatedTokens">Geschätzte Tokens</span> anstelle der abgewiesenen Anfragen. Bei *Gruppieren nach* <span class="ci-ui" data-key="GroupBy_clientLabel">Client-Bezeichnung
+(selbst angegeben)</span> steht in jeder Zeile <span class="ci-ui" data-key="SelfReportedUntrusted">selbst angegeben (nicht vertrauenswürdig)</span>.
 
 ## Aufschlüsselungen {#breakdowns}
 
@@ -139,39 +139,39 @@ Unter den Kennzahlen folgen dieselben [Diagramme](./api-analytics#charts) wie in
   ]}
 />
 
-Fünf kleine Tabellen derselben Aufrufe, jeweils mit <span class="ci-ui">Anfragen</span>, <span class="ci-ui">Fehlerquote</span>,
-<span class="ci-ui">P95</span> und <span class="ci-ui">Tokens (geschätzt)</span>, fünf Zeilen pro Seite:
+Fünf kleine Tabellen derselben Aufrufe, jeweils mit <span class="ci-ui" data-key="BudgetCategoryRequests">Anfragen</span>, <span class="ci-ui" data-key="ErrorRate">Fehlerquote</span>,
+<span class="ci-ui" data-key="LatencyP95">P95</span> und <span class="ci-ui" data-key="MyUsageMcpTokens">Tokens (geschätzt)</span>, fünf Zeilen pro Seite:
 
-1. <span class="ci-ui">Nach Transport</span>: `http` und `stdio`.
-2. <span class="ci-ui">Nach angemeldetem Client</span>: <span class="ci-ui">OAuth-Client oder API-Schlüssel (vom Server geprüft).</span>
+1. <span class="ci-ui" data-key="ByTransport">Nach Transport</span>: `http` und `stdio`.
+2. <span class="ci-ui" data-key="ByAuthenticatedClient">Nach angemeldetem Client</span>: <span class="ci-ui" data-key="ByAuthenticatedClientHint">OAuth-Client oder API-Schlüssel (vom Server geprüft).</span>
    In den Zeilen steht <span class="ci-ui">OAuth-Client …</span>, <span class="ci-ui">API-Schlüssel …</span> (der Name des Schlüssels) oder
    <span class="ci-ui">Benutzer …</span>.
-3. <span class="ci-ui">Nach Client-Bezeichnung</span>: <span class="ci-ui">Der clientInfo-Name, den der MCP-Client über sich selbst meldet; er wird nicht geprüft.</span>,
-   gekennzeichnet mit <span class="ci-ui">selbst angegeben (nicht vertrauenswürdig)</span>. Im Screenshot haben sich zwei Clients
+3. <span class="ci-ui" data-key="ByClientLabel">Nach Client-Bezeichnung</span>: <span class="ci-ui" data-key="ByClientLabelHint">Der clientInfo-Name, den der MCP-Client über sich selbst meldet; er wird nicht geprüft.</span>,
+   gekennzeichnet mit <span class="ci-ui" data-key="SelfReportedUntrusted">selbst angegeben (nicht vertrauenswürdig)</span>. Im Screenshot haben sich zwei Clients
    `coding-agent` und `docs-assistant` genannt. Jeder Client kann jeden beliebigen Namen senden, stütze daher niemals eine Entscheidung darauf; die Erfassung lässt sich
    in den [Überwachungseinstellungen](../administration/monitoring) ausschalten.
-4. <span class="ci-ui">Nach Benutzer</span>.
-5. <span class="ci-ui">Nach Projekt</span>: die Projekte, die die Aufrufe angegeben haben; <span class="ci-ui">(keine)</span> für Aufrufe über alle
+4. <span class="ci-ui" data-key="ByUser">Nach Benutzer</span>.
+5. <span class="ci-ui" data-key="ByProject">Nach Projekt</span>: die Projekte, die die Aufrufe angegeben haben; <span class="ci-ui" data-key="GroupNone">(keine)</span> für Aufrufe über alle
    Projekte hinweg.
 
 ## Meldungen {#messages}
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Die Analyse konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | <span class="ci-ui">Erneut versuchen</span>; prüfe das Serverprotokoll. |
-| <span class="ci-ui">Keine Anfragen in diesem Zeitraum.</span>, <span class="ci-ui">Keine Daten.</span> | Keine Tool-Aufrufe im Zeitraum oder mit diesen Filtern. | Wähle einen längeren Zeitraum oder <span class="ci-ui">Filter zurücksetzen</span>. Wenn die Aufrufe eines Clients nie erscheinen: Prüfe, ob er sich mit diesem Server verbindet (siehe [Einen Client verbinden](../mcp/connect-a-client)) und ob die Überwachung eingeschaltet ist. |
-| Viele <span class="ci-ui">Abgewiesen (429, 401/403)</span> | Ein Client mit einem falschen, abgelaufenen oder widerrufenen Schlüssel oder Token oder ein Client, der das Ratenlimit überschreitet (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; standardmässig `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 Anfragen pro Minute und API-Schlüssel, Benutzer oder Adresse). | Gib dem Client einen gültigen Schlüssel ([API-Zugriff](./api-access)) oder Token; erhöhe das Limit, wenn die Aufrufe berechtigt sind. |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Die Analyse konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | <span class="ci-ui" data-key="AiRetry">Erneut versuchen</span>; prüfe das Serverprotokoll. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Keine Anfragen in diesem Zeitraum.</span>, <span class="ci-ui" data-key="NoData">Keine Daten.</span> | Keine Tool-Aufrufe im Zeitraum oder mit diesen Filtern. | Wähle einen längeren Zeitraum oder <span class="ci-ui" data-key="ClearFilters">Filter zurücksetzen</span>. Wenn die Aufrufe eines Clients nie erscheinen: Prüfe, ob er sich mit diesem Server verbindet (siehe [Einen Client verbinden](../mcp/connect-a-client)) und ob die Überwachung eingeschaltet ist. |
+| Viele <span class="ci-ui" data-key="RejectedRequests">Abgewiesen (429, 401/403)</span> | Ein Client mit einem falschen, abgelaufenen oder widerrufenen Schlüssel oder Token oder ein Client, der das Ratenlimit überschreitet (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; standardmässig `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 Anfragen pro Minute und API-Schlüssel, Benutzer oder Adresse). | Gib dem Client einen gültigen Schlüssel ([API-Zugriff](./api-access)) oder Token; erhöhe das Limit, wenn die Aufrufe berechtigt sind. |
 
 ## Anwendungsfälle {#use-cases}
 
-- **Welche Tools verwenden die Agenten?** Die Standardansicht über <span class="ci-ui">7 Tage</span>: Häufige Aufrufe von `search_knowledge` mit
+- **Welche Tools verwenden die Agenten?** Die Standardansicht über <span class="ci-ui" data-key="Range7d">7 Tage</span>: Häufige Aufrufe von `search_knowledge` mit
   wenigen Aufrufen von `get_document` bedeuten oft, dass die Suchergebnisse die Frage bereits beantworten.
-- **Ein Client mit hohem Token-Verbrauch.** Sortiere die Tools nach <span class="ci-ui">Geschätzte Tokens</span> und filtere dann nach seinem API-Schlüssel: Grosse
+- **Ein Client mit hohem Token-Verbrauch.** Sortiere die Tools nach <span class="ci-ui" data-key="EstimatedTokens">Geschätzte Tokens</span> und filtere dann nach seinem API-Schlüssel: Grosse
   `get_document`-Ergebnisse kann der Client mit `maxLines` begrenzen.
-- **Wer verwendet noch den lokalen Server?** <span class="ci-ui">Transport</span> <span class="ci-ui">stdio (lokal)</span> und
-  <span class="ci-ui">Aktive stdio-Sitzungen</span>.
-- **Fehler eines einzelnen Tools.** Gib das Tool unter <span class="ci-ui">MCP-Tool (genauer Name)</span> ein und gruppiere nach
-  <span class="ci-ui">Projekt</span>.
+- **Wer verwendet noch den lokalen Server?** <span class="ci-ui" data-key="GroupBy_transport">Transport</span> <span class="ci-ui" data-key="TransportStdio">stdio (lokal)</span> und
+  <span class="ci-ui" data-key="ActiveStdioSessions">Aktive stdio-Sitzungen</span>.
+- **Fehler eines einzelnen Tools.** Gib das Tool unter <span class="ci-ui" data-key="ToolFilter">MCP-Tool (genauer Name)</span> ein und gruppiere nach
+  <span class="ci-ui" data-key="GroupBy_project">Projekt</span>.
 
 ## Verwandte Seiten {#related-pages}
 

@@ -49,7 +49,7 @@ No início de `website/docusaurus.config.ts`:
 
 | Caminho | Conteúdo |
 |---|---|
-| `docs/` | As páginas em inglês, com uma pasta por secção: `getting-started`, `installation`, `user-guide`, `administration`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
+| `docs/` | As páginas em inglês, com uma pasta por secção: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
 | `sidebars.ts` | A arquitetura da informação: todas as secções e páginas por ordem de leitura. Cada nova página tem de ser adicionada aqui. |
 | `i18n/<locale>/` | Traduções (consulte [Traduzir páginas](#translating-pages)) |
 | `src/css/custom.css` | O tema: os tokens de cor do produto (claro e escuro), os tipos de letra, a navegação, as tabelas, os avisos e os estilos `ci-ui` e `ci-msg` |

@@ -33,34 +33,34 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. يُنزّل <span class="ci-ui">تصدير CSV</span> بيانات استخدامك للمحادثة خلال النطاق المحدد باسم `my-chat-usage.csv` (دون نصوص الأسئلة أو الإجابات). يظهر في
-   علامة تبويب محادثة الذكاء الاصطناعي فقط. ويعيد <span class="ci-ui">تحديث</span> المجاور له قراءة البيانات.
-2. [النطاق الزمني](#time-range). القيمة الافتراضية <span class="ci-ui">30 يومًا</span>.
-3. علامتا التبويب <span class="ci-ui">محادثة الذكاء الاصطناعي</span> و<span class="ci-ui">MCP</span>.
+1. يُنزّل <span class="ci-ui" data-key="ExportCsv">تصدير CSV</span> بيانات استخدامك للمحادثة خلال النطاق المحدد باسم `my-chat-usage.csv` (دون نصوص الأسئلة أو الإجابات). يظهر في
+   علامة تبويب محادثة الذكاء الاصطناعي فقط. ويعيد <span class="ci-ui" data-key="Refresh">تحديث</span> المجاور له قراءة البيانات.
+2. [النطاق الزمني](#time-range). القيمة الافتراضية <span class="ci-ui" data-key="Range30d">30 يومًا</span>.
+3. علامتا التبويب <span class="ci-ui" data-key="MyUsageChat">محادثة الذكاء الاصطناعي</span> و<span class="ci-ui" data-key="AuditChannelMcp">MCP</span>.
 4. المؤشرات الرئيسية (انظر الجدول أدناه). يظهر فوقها: <span class="ci-ui">من … إلى …. تُحفظ بيانات الاستخدام لمدة … أيام
    (مدة الاحتفاظ بالاستخدام).</span>
-5. <span class="ci-ui">الوحدات النصية عبر الزمن</span>: الوحدات النصية للموجّه وللإجابة، في رسم مكدّس. وأسفله <span class="ci-ui">حسب النموذج</span>
-   (الوحدات النصية والأسئلة لكل نموذج)، و<span class="ci-ui">الأسئلة والأخطاء عبر الزمن</span>، وجدول
-   <span class="ci-ui">حسب النموذج</span>.
+5. <span class="ci-ui" data-key="ChatUsageTokensPerDay">الوحدات النصية عبر الزمن</span>: الوحدات النصية للموجّه وللإجابة، في رسم مكدّس. وأسفله <span class="ci-ui" data-key="ChatUsageByModel">حسب النموذج</span>
+   (الوحدات النصية والأسئلة لكل نموذج)، و<span class="ci-ui" data-key="ChatUsageQuestionsPerDay">الأسئلة والأخطاء عبر الزمن</span>، وجدول
+   <span class="ci-ui" data-key="ChatUsageByModel">حسب النموذج</span>.
 
 | البطاقة | ما تعرضه |
 |---|---|
-| <span class="ci-ui">المحادثات</span> | المحادثات التي تتضمن سؤالًا واحدًا على الأقل ضمن النطاق. |
-| <span class="ci-ui">الأسئلة</span> | الأسئلة المطروحة. |
-| <span class="ci-ui">الوحدات النصية</span> | جميع الوحدات النصية؛ وأسفلها <span class="ci-ui">… للموجّه · … للإجابة</span>. يتضمن الموجّه سؤالك والمحادثة حتى تلك اللحظة والمقاطع التي عثرت عليها المحادثة. |
-| <span class="ci-ui">السرعة</span> | الوحدات النصية للإجابة في الثانية (<span class="ci-ui">وحدة نصية/ث</span>). |
-| <span class="ci-ui">زمن الإجابة</span> | متوسط الوقت حتى اكتمال الإجابة؛ وأسفله <span class="ci-ui">p95 … · أول وحدة نصية …</span>. |
-| <span class="ci-ui">الأخطاء</span> | الإجابات التي فشلت؛ وأسفلها <span class="ci-ui">… أُوقفت</span> (الإجابات التي أوقفتها). |
-| <span class="ci-ui">مفيد / غير مفيد</span> | تقييماتك (<span class="ci-ui">تقييمات الإجابات</span>). |
-| <span class="ci-ui">استدعاءات الأدوات</span> | عمليات البحث والاستعلام التي أجرتها المحادثة في المشاريع؛ وأسفلها <span class="ci-ui">… عمليات بحث على الويب</span>. |
+| <span class="ci-ui" data-key="ChatConversations">المحادثات</span> | المحادثات التي تتضمن سؤالًا واحدًا على الأقل ضمن النطاق. |
+| <span class="ci-ui" data-key="ChatUsageQuestions">الأسئلة</span> | الأسئلة المطروحة. |
+| <span class="ci-ui" data-key="ChatUsageTokens">الوحدات النصية</span> | جميع الوحدات النصية؛ وأسفلها <span class="ci-ui">… للموجّه · … للإجابة</span>. يتضمن الموجّه سؤالك والمحادثة حتى تلك اللحظة والمقاطع التي عثرت عليها المحادثة. |
+| <span class="ci-ui" data-key="ChatUsageSpeed">السرعة</span> | الوحدات النصية للإجابة في الثانية (<span class="ci-ui" data-key="ChatTokensPerSecond">وحدة نصية/ث</span>). |
+| <span class="ci-ui" data-key="ChatUsageLatency">زمن الإجابة</span> | متوسط الوقت حتى اكتمال الإجابة؛ وأسفله <span class="ci-ui">p95 … · أول وحدة نصية …</span>. |
+| <span class="ci-ui" data-key="ChatUsageErrors">الأخطاء</span> | الإجابات التي فشلت؛ وأسفلها <span class="ci-ui">… أُوقفت</span> (الإجابات التي أوقفتها). |
+| <span class="ci-ui" data-key="ChatUsageFeedback">مفيد / غير مفيد</span> | تقييماتك (<span class="ci-ui" data-key="ChatUsageFeedbackHint">تقييمات الإجابات</span>). |
+| <span class="ci-ui" data-key="ChatUsageTools">استدعاءات الأدوات</span> | عمليات البحث والاستعلام التي أجرتها المحادثة في المشاريع؛ وأسفلها <span class="ci-ui">… عمليات بحث على الويب</span>. |
 
-يكرر جدول <span class="ci-ui">حسب النموذج</span> هذه المؤشرات لكل نموذج (<span class="ci-ui">النموذج</span>،
-<span class="ci-ui">المحادثات</span>، <span class="ci-ui">الأسئلة</span>، <span class="ci-ui">الوحدات النصية للموجّه</span>،
-<span class="ci-ui">الوحدات النصية للإجابة</span>، <span class="ci-ui">السرعة</span>، <span class="ci-ui">زمن الإجابة</span>،
-<span class="ci-ui">الأخطاء</span>، <span class="ci-ui">مفيد / غير مفيد</span>، <span class="ci-ui">استدعاءات الأدوات</span>)، مع 10 أو 25
+يكرر جدول <span class="ci-ui" data-key="ChatUsageByModel">حسب النموذج</span> هذه المؤشرات لكل نموذج (<span class="ci-ui" data-key="AiRtModelColumn">النموذج</span>،
+<span class="ci-ui" data-key="ChatConversations">المحادثات</span>، <span class="ci-ui" data-key="ChatUsageQuestions">الأسئلة</span>، <span class="ci-ui" data-key="ChatUsagePromptTokens">الوحدات النصية للموجّه</span>،
+<span class="ci-ui" data-key="ChatUsageAnswerTokens">الوحدات النصية للإجابة</span>، <span class="ci-ui" data-key="ChatUsageSpeed">السرعة</span>، <span class="ci-ui" data-key="ChatUsageLatency">زمن الإجابة</span>،
+<span class="ci-ui" data-key="ChatUsageErrors">الأخطاء</span>، <span class="ci-ui" data-key="ChatUsageFeedback">مفيد / غير مفيد</span>، <span class="ci-ui" data-key="ChatUsageTools">استدعاءات الأدوات</span>)، مع 10 أو 25
 أو 50 صفًا في الصفحة.
 
-عند عدم وجود أسئلة ضمن النطاق: <span class="ci-ui">لا يوجد استخدام للمحادثة في هذه الفترة</span> — <span class="ci-ui">تُحتسب هنا كل إجابة من محادثة الذكاء الاصطناعي (الوحدات النصية والوقت والتقييمات) دون نصها.</span>
+عند عدم وجود أسئلة ضمن النطاق: <span class="ci-ui" data-key="ChatUsageEmpty">لا يوجد استخدام للمحادثة في هذه الفترة</span> — <span class="ci-ui" data-key="ChatUsageEmptyHint">تُحتسب هنا كل إجابة من محادثة الذكاء الاصطناعي (الوحدات النصية والوقت والتقييمات) دون نصها.</span>
 
 ## علامة تبويب MCP {#the-mcp-tab}
 
@@ -74,19 +74,19 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">استدعاءات أدوات MCP عبر مفاتيح API وعملاء OAuth والجلسات التابعة لك (الوحدات النصية المقدّرة للنص المُعاد).</span>
+<span class="ci-ui" data-key="MyUsageMcpHint">استدعاءات أدوات MCP عبر مفاتيح API وعملاء OAuth والجلسات التابعة لك (الوحدات النصية المقدّرة للنص المُعاد).</span>
 
-1. <span class="ci-ui">الطلبات</span>، و<span class="ci-ui">معدل الأخطاء</span>، و<span class="ci-ui">P95</span> (المدة التي بقيت 95 %
-   من الاستدعاءات دونها)، و<span class="ci-ui">الوحدات النصية (تقديريًا)</span>: <span class="ci-ui">النص المُعاد إلى عملاء MCP، نحو 4 أحرف لكل وحدة نصية</span>.
-2. تحليلات طلبات استدعاءاتك، مجمّعة حسب <span class="ci-ui">نقطة النهاية / الأداة</span>: الإجماليات، و<span class="ci-ui">الطلبات والأخطاء</span>،
-   و<span class="ci-ui">اتجاه زمن الاستجابة</span>، و<span class="ci-ui">رموز الحالة</span>، والأدوات الأبطأ،
+1. <span class="ci-ui" data-key="BudgetCategoryRequests">الطلبات</span>، و<span class="ci-ui" data-key="ErrorRate">معدل الأخطاء</span>، و<span class="ci-ui" data-key="LatencyP95">P95</span> (المدة التي بقيت 95 %
+   من الاستدعاءات دونها)، و<span class="ci-ui" data-key="MyUsageMcpTokens">الوحدات النصية (تقديريًا)</span>: <span class="ci-ui" data-key="MyUsageMcpTokensHint">النص المُعاد إلى عملاء MCP، نحو 4 أحرف لكل وحدة نصية</span>.
+2. تحليلات طلبات استدعاءاتك، مجمّعة حسب <span class="ci-ui" data-key="GroupBy_operation">نقطة النهاية / الأداة</span>: الإجماليات، و<span class="ci-ui" data-key="RequestTrend">الطلبات والأخطاء</span>،
+   و<span class="ci-ui" data-key="LatencyTrend">اتجاه زمن الاستجابة</span>، و<span class="ci-ui" data-key="StatusDistribution">رموز الحالة</span>، والأدوات الأبطأ،
    وجدول الأدوات. تجد شرحًا تفصيليًا للعرض نفسه في [تحليلات MCP](./mcp-analytics).
-3. <span class="ci-ui">حسب مفتاح API وعميل OAuth</span>: <span class="ci-ui">المفتاح أو العميل</span> (<span class="ci-ui">مفتاح API …</span>
-   مع اسم المفتاح وبادئته، أو <span class="ci-ui">عميل OAuth …</span>، أو <span class="ci-ui">جلسة تسجيل الدخول</span>)،
-   و<span class="ci-ui">الطلبات</span>، و<span class="ci-ui">معدل الأخطاء</span>، و<span class="ci-ui">الوحدات النصية (تقديريًا)</span>.
+3. <span class="ci-ui" data-key="MyUsageMcpByClient">حسب مفتاح API وعميل OAuth</span>: <span class="ci-ui" data-key="MyUsageMcpClient">المفتاح أو العميل</span> (<span class="ci-ui">مفتاح API …</span>
+   مع اسم المفتاح وبادئته، أو <span class="ci-ui">عميل OAuth …</span>، أو <span class="ci-ui" data-key="MyUsageMcpSession">جلسة تسجيل الدخول</span>)،
+   و<span class="ci-ui" data-key="BudgetCategoryRequests">الطلبات</span>، و<span class="ci-ui" data-key="ErrorRate">معدل الأخطاء</span>، و<span class="ci-ui" data-key="MyUsageMcpTokens">الوحدات النصية (تقديريًا)</span>.
 
 تُحتسب الاستدعاءات للمستخدم الذي يملك مفتاح API أو الذي فوّض عميل OAuth. وعند عدم وجود استدعاءات ضمن النطاق، تعرض الجداول
-<span class="ci-ui">لا توجد بيانات.</span>
+<span class="ci-ui" data-key="NoData">لا توجد بيانات.</span>
 
 ## تبويب الوحدات النصية {#the-tokens-tab}
 
@@ -101,17 +101,17 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">عمليات البحث واستدعاءات أدوات MCP وإجابات المحادثة وقراءات API الخاصة بك: السياق الذي أعادته، والوحدات النصية التي كنت ستقرؤها دون الفهرس.</span>
+<span class="ci-ui" data-key="MyUsageTokensHint">عمليات البحث واستدعاءات أدوات MCP وإجابات المحادثة وقراءات API الخاصة بك: السياق الذي أعادته، والوحدات النصية التي كنت ستقرؤها دون الفهرس.</span>
 
 يعرض التبويب [تحليلات الوحدات النصية](./token-analytics) لاستدعاءاتك أنت:
 
-1. <span class="ci-ui">الاستدعاءات</span> و<span class="ci-ui">الوحدات النصية المُعادة</span> و<span class="ci-ui">دون الفهرس (تقديريًا)</span>
-   و<span class="ci-ui">الوحدات النصية الموفَّرة (تقديريًا)</span>.
-2. <span class="ci-ui">الوحدات النصية يوميًا</span>.
-3. <span class="ci-ui">حسب القناة</span>.
+1. <span class="ci-ui" data-key="LanguageFeatureCalls">الاستدعاءات</span> و<span class="ci-ui" data-key="TokenAnalyticsReturned">الوحدات النصية المُعادة</span> و<span class="ci-ui" data-key="TokenAnalyticsNaive">دون الفهرس (تقديريًا)</span>
+   و<span class="ci-ui" data-key="TokenAnalyticsSaved">الوحدات النصية الموفَّرة (تقديريًا)</span>.
+2. <span class="ci-ui" data-key="TokenAnalyticsPerDay">الوحدات النصية يوميًا</span>.
+3. <span class="ci-ui" data-key="TokenAnalyticsByChannel">حسب القناة</span>.
 
 يشرح قسم [كيف تُحسب الوحدات النصية](./token-analytics#how-tokens-are-counted) هذه التقديرات. وتحسب تحليلات الوحدات النصية أيامًا كاملة
-بتوقيت UTC، ولذلك يعرض النطاقان <span class="ci-ui">ساعة واحدة</span> و<span class="ci-ui">24 ساعة</span> اليوم الحالي.
+بتوقيت UTC، ولذلك يعرض النطاقان <span class="ci-ui" data-key="Range1h">ساعة واحدة</span> و<span class="ci-ui" data-key="Range24h">24 ساعة</span> اليوم الحالي.
 وعندما يوقف أحد المسؤولين الجمع، يذكر التبويب ذلك؛ وتبقى أرقامك السابقة.
 
 ## النطاق الزمني {#time-range}
@@ -127,21 +127,21 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. النطاقات المعدّة مسبقًا <span class="ci-ui">ساعة واحدة</span>، و<span class="ci-ui">24 ساعة</span>، و<span class="ci-ui">7 أيام</span>،
-   و<span class="ci-ui">30 يومًا</span>، و<span class="ci-ui">90 يومًا</span>، و<span class="ci-ui">سنة واحدة</span>،
-   و<span class="ci-ui">مخصص</span>. يُعطَّل أي نطاق معدّ مسبقًا يتجاوز السجل المحتفَظ به (<span class="ci-ui">أطول من مدة الاحتفاظ البالغة … أيام</span>).
-2. <span class="ci-ui">من</span>: التاريخ والوقت.
-3. <span class="ci-ui">إلى</span>: التاريخ والوقت؛ إذا كانت النهاية في المستقبل، تُضبط على الوقت الحالي.
-4. <span class="ci-ui">تطبيق</span> أو <span class="ci-ui">إلغاء</span>. وأسفلهما: <span class="ci-ui">الأوقات بتوقيت …. يمكن الرجوع حتى … أيام
+1. النطاقات المعدّة مسبقًا <span class="ci-ui" data-key="Range1h">ساعة واحدة</span>، و<span class="ci-ui" data-key="Range24h">24 ساعة</span>، و<span class="ci-ui" data-key="Range7d">7 أيام</span>،
+   و<span class="ci-ui" data-key="Range30d">30 يومًا</span>، و<span class="ci-ui" data-key="Range90d">90 يومًا</span>، و<span class="ci-ui" data-key="AiEventKeep1Year">سنة واحدة</span>،
+   و<span class="ci-ui" data-key="ChatOptionCustom">مخصص</span>. يُعطَّل أي نطاق معدّ مسبقًا يتجاوز السجل المحتفَظ به (<span class="ci-ui">أطول من مدة الاحتفاظ البالغة … أيام</span>).
+2. <span class="ci-ui" data-key="AiRtFrom">من</span>: التاريخ والوقت.
+3. <span class="ci-ui" data-key="RangeUntil">إلى</span>: التاريخ والوقت؛ إذا كانت النهاية في المستقبل، تُضبط على الوقت الحالي.
+4. <span class="ci-ui" data-key="RangeApply">تطبيق</span> أو <span class="ci-ui" data-key="Cancel">إلغاء</span>. وأسفلهما: <span class="ci-ui">الأوقات بتوقيت …. يمكن الرجوع حتى … أيام
    (مدة الاحتفاظ بهذه البيانات).</span> يظهر النطاق المخصص بعد ذلك في صورة زر يعرض بدايته ونهايته؛ اختره لتغييره.
 
 يُحفَظ النطاق في العنوان (`?range=7d`، أو `from` و`to` للنطاق المخصص)، لذا يفتح الرابط العرض نفسه.
 
 | الرسالة | الحل |
 |---|---|
-| <span class="ci-msg">أدخل التاريخ والوقت.</span> | املأ كلا الحقلين. |
-| <span class="ci-msg">يجب أن تكون النهاية بعد البداية.</span> | صحّح الترتيب. |
-| <span class="ci-msg">لا يمكن أن تكون البداية في المستقبل.</span> | اختر بداية أسبق. |
+| <span class="ci-msg" data-key="RangeErrorDate">أدخل التاريخ والوقت.</span> | املأ كلا الحقلين. |
+| <span class="ci-msg" data-key="RangeErrorOrder">يجب أن تكون النهاية بعد البداية.</span> | صحّح الترتيب. |
+| <span class="ci-msg" data-key="RangeErrorFuture">لا يمكن أن تكون البداية في المستقبل.</span> | اختر بداية أسبق. |
 | <span class="ci-msg">لا يمكن أن يتجاوز النطاق … أيام.</span> | قلّص النطاق. |
 | <span class="ci-msg">يُحتفظ بهذه البيانات لمدة … أيام: اختر بداية لاحقة.</span> | حدّد بداية ضمن مدة الاحتفاظ. |
 
@@ -149,15 +149,15 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | البيانات | مدة الاحتفاظ | مكان الضبط |
 |---|---|---|
-| استخدام المحادثة | 90 يومًا افتراضيًا (<span class="ci-ui">مدة الاحتفاظ ببيانات الاستخدام (بالأيام)</span>، 1–3,650) | [الإعدادات](../administration/settings) |
+| استخدام المحادثة | 90 يومًا افتراضيًا (<span class="ci-ui" data-key="UsageRetentionDays">مدة الاحتفاظ ببيانات الاستخدام (بالأيام)</span>، 1–3,650) | [الإعدادات](../administration/settings) |
 | إحصاءات طلبات MCP (يوميًا) | 1,825 يومًا افتراضيًا | [إعدادات المراقبة](../administration/monitoring) |
 
 تتيح الصفحة اختيار نطاق يصل إلى أطول المدتين؛ وتبقى مؤشرات المحادثة فارغة للفترة السابقة لمدة الاحتفاظ ببيانات الاستخدام.
 
 ## حالات الاستخدام {#use-cases}
 
-- **ما مقدار استخدامي للمحادثة؟** اختر <span class="ci-ui">30 يومًا</span>، ثم اطّلع على بطاقتي *الأسئلة* و*الوحدات النصية*.
-- **أيّ من وكلائي هو الأكثر نشاطًا؟** افتح علامة تبويب MCP، ثم جدول <span class="ci-ui">حسب مفتاح API وعميل OAuth</span>. خصّص لكل وكيل
+- **ما مقدار استخدامي للمحادثة؟** اختر <span class="ci-ui" data-key="Range30d">30 يومًا</span>، ثم اطّلع على بطاقتي *الأسئلة* و*الوحدات النصية*.
+- **أيّ من وكلائي هو الأكثر نشاطًا؟** افتح علامة تبويب MCP، ثم جدول <span class="ci-ui" data-key="MyUsageMcpByClient">حسب مفتاح API وعميل OAuth</span>. خصّص لكل وكيل
   مفتاح API خاصًا به (انظر [الوصول عبر API](./api-access)) لتتمكن من التمييز بينها.
 - **هل يقدّم أحد النماذج استجابات أسرع لي؟** قارن *السرعة* و*زمن الإجابة* في جدول *حسب النموذج*.
 

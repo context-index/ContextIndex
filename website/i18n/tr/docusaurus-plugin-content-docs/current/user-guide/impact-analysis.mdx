@@ -9,7 +9,7 @@ import Screenshot from '@site/src/components/Screenshot';
 uç nokta, …) başlayarak, okuyabildiğiniz tüm projelerde ona bağımlı olan her şeyi dizinlenmiş ilişkiler üzerinden izler ve
 **kesin** etkiyi **olası** etkiden ayırır.
 
-Kenar çubuğunda <span class="ci-ui">Etki Analizi</span> sayfasını açın (adres `/impact`) veya bir varlığın, tablonun ya da
+Kenar çubuğunda <span class="ci-ui" data-key="NavImpactAnalysis">Etki Analizi</span> sayfasını açın (adres `/impact`) veya bir varlığın, tablonun ya da
 arama sonucundaki ilgili bir varlığın Etki düğmesini kullanın.
 
 <Screenshot
@@ -25,33 +25,33 @@ arama sonucundaki ilgili bir varlığın Etki düğmesini kullanın.
   ]}
 />
 
-1. Hedefi içeren soru: <span class="ci-ui">Şunu değiştirirsem:</span> **owners**<span class="ci-ui">, ne bozulur?</span> ve <span
+1. Hedefi içeren soru: <span class="ci-ui" data-key="ImpactQuestionPrefix">Şunu değiştirirsem:</span> **owners**<span class="ci-ui" data-key="ImpactQuestionSuffix">, ne bozulur?</span> ve <span
    class="ci-ui">… proje genelinde sınırlı gezinme. Kesin ve olası etki ayrı tutulur.</span>
-2. <span class="ci-ui">Mermaid indir</span> ve <span class="ci-ui">Mermaid kopyala</span>: Markdown, wiki veya iş kaydında kullanmak
+2. <span class="ci-ui" data-key="DownloadMermaid">Mermaid indir</span> ve <span class="ci-ui" data-key="CopyMermaid">Mermaid kopyala</span>: Markdown, wiki veya iş kaydında kullanmak
    üzere Mermaid akış şeması biçimindeki etki diyagramı.
 3. **Parametreler**:
-   - <span class="ci-ui">Hedef varlık</span> (<span class="ci-ui">table:dbo.orders veya Orders</span>): bir anahtar veya tam ad. <kbd>/</kbd>
+   - <span class="ci-ui" data-key="TargetEntity">Hedef varlık</span> (<span class="ci-ui" data-key="TargetEntityPlaceholder">table:dbo.orders veya Orders</span>): bir anahtar veya tam ad. <kbd>/</kbd>
      imleci buraya getirir.
-   - <span class="ci-ui">Maksimum derinlik</span>: ilişkilerin kaç adım uzağa kadar izleneceği; 1 ile yöneticinin belirlediği sınır arasındadır
+   - <span class="ci-ui" data-key="GraphMaxDepth">Maksimum derinlik</span>: ilişkilerin kaç adım uzağa kadar izleneceği; 1 ile yöneticinin belirlediği sınır arasındadır
      ([Ayarlar](../administration/settings) sayfasındaki graf sınırları); varsayılan değer aynı ayarlardan alınır.
-   - <span class="ci-ui">Minimum kesinlik</span>: <span class="ci-ui">doğrulanmış</span>, <span class="ci-ui">belgelenmiş</span> (varsayılan) veya
-     <span class="ci-ui">çıkarımsal</span>. Yalnızca en az bu kesinlik düzeyindeki ilişkiler izlenir (bkz. [Kesinlik](./knowledge-explorer#certainty)).
-   - <span class="ci-ui">Analiz et</span>.
-4. Aşağıdaki grafın <span class="ci-ui">Graf yönü</span>: <span class="ci-ui">Yukarı akış (kullananlar)</span> (varsayılan: hedefe bağımlı
-   olanlar), <span class="ci-ui">Aşağı akış (bağımlı olduğu)</span> veya <span class="ci-ui">Her iki yön</span>. Yalnızca grafı değiştirir,
+   - <span class="ci-ui" data-key="MinimumCertainty">Minimum kesinlik</span>: <span class="ci-ui" data-key="CertaintyVerified">doğrulanmış</span>, <span class="ci-ui" data-key="CertaintyDocumented">belgelenmiş</span> (varsayılan) veya
+     <span class="ci-ui" data-key="CertaintyInferred">çıkarımsal</span>. Yalnızca en az bu kesinlik düzeyindeki ilişkiler izlenir (bkz. [Kesinlik](./knowledge-explorer#certainty)).
+   - <span class="ci-ui" data-key="Analyze">Analiz et</span>.
+4. Aşağıdaki grafın <span class="ci-ui" data-key="GraphDirection">Graf yönü</span>: <span class="ci-ui" data-key="DirectionUpstream">Yukarı akış (kullananlar)</span> (varsayılan: hedefe bağımlı
+   olanlar), <span class="ci-ui" data-key="DirectionDownstream">Aşağı akış (bağımlı olduğu)</span> veya <span class="ci-ui" data-key="DirectionBoth">Her iki yön</span>. Yalnızca grafı değiştirir,
    raporu değiştirmez.
-5. <span class="ci-ui">Graf</span> ve <span
-   class="ci-ui">Liste</span> görünümleriyle <span class="ci-ui">Bağımlılık grafı</span> (<span class="ci-ui">derinlik ≤ …</span>). − / + ile yakınlaştırıp uzaklaştırın ve çerçeve düğmesiyle görünüme sığdırın; görünümü kaydırmak için sürükleyin veya kaydırma hareketini kullanın; bir düğümü seçmek için tıklayın. Her düğüm
-   türünü, adını, projesini ve nasıl ilişkili olduğunu gösterir. Aşağıdaki açıklama çizgi biçimlerini adlandırır (<span class="ci-ui">Doğrulanmış kenar</span>, <span
-   class="ci-ui">Yalnızca belgelenmiş</span>, <span class="ci-ui">Çıkarımsal</span>). Altında: <span class="ci-ui">… döngü daraltıldı</span>, <span class="ci-ui">…
-   varlık</span> ve sınıra ulaşıldığında <span class="ci-ui">kısaltıldı</span>.
-6. Seçili düğümün **kanıtı**: görünümdeki ilişkileri (hiçbiri yoksa <span class="ci-ui">Bu düğümün hiçbir ilişkisi geçerli
+5. <span class="ci-ui" data-key="GraphTab">Graf</span> ve <span
+   class="ci-ui" data-key="ListTab">Liste</span> görünümleriyle <span class="ci-ui" data-key="DependencyGraph">Bağımlılık grafı</span> (<span class="ci-ui">derinlik ≤ …</span>). − / + ile yakınlaştırıp uzaklaştırın ve çerçeve düğmesiyle görünüme sığdırın; görünümü kaydırmak için sürükleyin veya kaydırma hareketini kullanın; bir düğümü seçmek için tıklayın. Her düğüm
+   türünü, adını, projesini ve nasıl ilişkili olduğunu gösterir. Aşağıdaki açıklama çizgi biçimlerini adlandırır (<span class="ci-ui" data-key="LegendVerified">Doğrulanmış kenar</span>, <span
+   class="ci-ui" data-key="LegendDocumented">Yalnızca belgelenmiş</span>, <span class="ci-ui" data-key="LegendInferred">Çıkarımsal</span>). Altında: <span class="ci-ui">… döngü daraltıldı</span>, <span class="ci-ui">…
+   varlık</span> ve sınıra ulaşıldığında <span class="ci-ui" data-key="GraphTruncatedShort">kısaltıldı</span>.
+6. Seçili düğümün **kanıtı**: görünümdeki ilişkileri (hiçbiri yoksa <span class="ci-ui" data-key="NoRelationsInView">Bu düğümün hiçbir ilişkisi geçerli
    görünümde değil.</span>); her birinin kesinliği, çözümlenme durumu ve konumu ile ilgili satırların vurgulandığı bir kaynak alıntısı.
-   Düğmeler: <span class="ci-ui">Dosyayı aç</span>, <span class="ci-ui">Varlığı aç</span>, <span class="ci-ui">İlgili öğeleri ara</span>.
+   Düğmeler: <span class="ci-ui" data-key="OpenSourceFile">Dosyayı aç</span>, <span class="ci-ui" data-key="OpenEntity">Varlığı aç</span>, <span class="ci-ui" data-key="SearchRelated">İlgili öğeleri ara</span>.
 
 Her analiz bir bağlantıdır (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`); varsayılanlarla aynı olan değerler bağlantıya eklenmez.
 
-Bir hedef seçilmeden önce: <span class="ci-ui">Bir hedef varlık seçin</span> — <span class="ci-ui">Neyin ona bağlı olduğunu görmek için bir tablonun, sınıfın,
+Bir hedef seçilmeden önce: <span class="ci-ui" data-key="ImpactEmptyTitle">Bir hedef varlık seçin</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Neyin ona bağlı olduğunu görmek için bir tablonun, sınıfın,
 özelliğin veya başka bir varlığın anahtarını ya da tam adını girin.</span>
 
 ## Rapor {#the-report}
@@ -67,25 +67,25 @@ Bir hedef seçilmeden önce: <span class="ci-ui">Bir hedef varlık seçin</span>
   ]}
 />
 
-1. **Eksiksizlik**: <span class="ci-ui">Seçili sınırlar içinde eksiksiz.</span> veya nedenleri ve dahil edilen kesinlik düzeyleriyle birlikte <span class="ci-ui">Sonuç eksik
-   olabilir</span> / <span class="ci-ui">Eksiksiz, notlarla</span> (<span
+1. **Eksiksizlik**: <span class="ci-ui" data-key="GraphComplete">Seçili sınırlar içinde eksiksiz.</span> veya nedenleri ve dahil edilen kesinlik düzeyleriyle birlikte <span class="ci-ui" data-key="GraphIncomplete">Sonuç eksik
+   olabilir</span> / <span class="ci-ui" data-key="GraphCompleteWithNotes">Eksiksiz, notlarla</span> (<span
    class="ci-ui">dahil: …</span>).
 2. Özet: <span class="ci-ui">Potansiyel olarak etkilenen … varlık</span>, <span class="ci-ui">… kesin</span>, <span class="ci-ui">…
-   olası</span> ve <span class="ci-ui">Etkilenen projeler</span>. <span class="ci-ui">… parça içerir</span>, hedefe
+   olası</span> ve <span class="ci-ui" data-key="AffectedProjects">Etkilenen projeler</span>. <span class="ci-ui">… parça içerir</span>, hedefe
    ait olan ve onunla birlikte analiz edilen üyeleri (örneğin bir tablonun sütunlarını) listeler.
-3. <span class="ci-ui">Kesin etki</span>: <span class="ci-ui">Bağımlılık yolundaki her ilişki kodda veya şemada doğrulanmıştır.</span>
-4. <span class="ci-ui">Olası etki</span>: <span class="ci-ui">Yoldaki en az bir ilişki yalnızca belgelenmiş veya çıkarımsal. Güvenmeden önce
+3. <span class="ci-ui" data-key="ConfirmedImpact">Kesin etki</span>: <span class="ci-ui" data-key="ConfirmedImpactHint">Bağımlılık yolundaki her ilişki kodda veya şemada doğrulanmıştır.</span>
+4. <span class="ci-ui" data-key="PossibleImpact">Olası etki</span>: <span class="ci-ui" data-key="PossibleImpactHint">Yoldaki en az bir ilişki yalnızca belgelenmiş veya çıkarımsal. Güvenmeden önce
    kanıtı kontrol edin.</span>
 
-Her iki tabloda da şu sütunlar bulunur: <span class="ci-ui">Bileşen</span> (konumuyla birlikte; yol commit edilmemiş dosyalardan
-geçiyorsa <span class="ci-ui">commit edilmemiş</span>), <span class="ci-ui">Tür</span>, <span class="ci-ui">Proje</span>, <span class="ci-ui">Uzaklık</span>
-(`d2`: hedeften iki ilişki uzaklıkta), <span class="ci-ui">Yol kesinliği</span> (yoldaki en düşük kesinlik) ve <span
-class="ci-ui">Neden</span>: bağımlılığı açıklayan bir cümle ve yolu ilişki ilişki açmak için <span class="ci-ui">Bağımlılık yolu (… ilişki)</span>;
-her ilişkinin <span class="ci-ui">Kanıt</span> bağlantısı bulunur. Sayfa başına 20 veya 50 satır; boş bir tabloda <span
-class="ci-ui">Yok.</span> yazısı görünür.
+Her iki tabloda da şu sütunlar bulunur: <span class="ci-ui" data-key="AccelerationComponent">Bileşen</span> (konumuyla birlikte; yol commit edilmemiş dosyalardan
+geçiyorsa <span class="ci-ui" data-key="Uncommitted">commit edilmemiş</span>), <span class="ci-ui" data-key="GxGroupKind">Tür</span>, <span class="ci-ui" data-key="GroupBy_project">Proje</span>, <span class="ci-ui" data-key="Distance">Uzaklık</span>
+(`d2`: hedeften iki ilişki uzaklıkta), <span class="ci-ui" data-key="PathCertainty">Yol kesinliği</span> (yoldaki en düşük kesinlik) ve <span
+class="ci-ui" data-key="Why">Neden</span>: bağımlılığı açıklayan bir cümle ve yolu ilişki ilişki açmak için <span class="ci-ui">Bağımlılık yolu (… ilişki)</span>;
+her ilişkinin <span class="ci-ui" data-key="ChatEvidenceTitle">Kanıt</span> bağlantısı bulunur. Sayfa başına 20 veya 50 satır; boş bir tabloda <span
+class="ci-ui" data-key="NoneInThisGroup">Yok.</span> yazısı görünür.
 
-Daha aşağıda: <span class="ci-ui">Çözümlenmemiş başvurular</span> — <span class="ci-ui">Hedefe işaret edebilecek ancak
-çözümlenemeyen başvurular. Analiz eksik olabilir.</span>, <span class="ci-ui">Döngüler</span>, <span class="ci-ui">Etki diyagramı
+Daha aşağıda: <span class="ci-ui" data-key="UnresolvedReferences">Çözümlenmemiş başvurular</span> — <span class="ci-ui" data-key="UnresolvedReferencesHint">Hedefe işaret edebilecek ancak
+çözümlenemeyen başvurular. Analiz eksik olabilir.</span>, <span class="ci-ui" data-key="Cycles">Döngüler</span>, <span class="ci-ui" data-key="ImpactDiagramMermaid">Etki diyagramı
 (Mermaid)</span> ve sınırlamalara ilişkin açıklama.
 
 :::warning[Sonucun kanıtladıkları]
@@ -93,7 +93,7 @@ Daha aşağıda: <span class="ci-ui">Çözümlenmemiş başvurular</span> — <s
 <span class="ci-ui">Yalnızca dizinlenmiş, kaynağa dayalı kanıtlardan türetilmiştir. Bir sonucun olmaması bir bağımlılığın olmadığını kanıtlamaz.</span>
 
 Dizinlenmemiş kod (başka bir depo, dinamik SQL, yansıma, çalışma zamanında okunan yapılandırma) görünmezdir. Hiçbir şey bulunamadığında:
-<span class="ci-ui">Seçili derinlik içinde bağımlı varlık bulunamadı.</span> — <span class="ci-ui">Seçili kesinlikle bu varlığa giden dizinlenmiş bir
+<span class="ci-ui" data-key="NoImpactFound">Seçili derinlik içinde bağımlı varlık bulunamadı.</span> — <span class="ci-ui" data-key="NoImpactFoundHint">Seçili kesinlikle bu varlığa giden dizinlenmiş bir
 ilişki yok. Bu, hiçbir şeyin ona bağlı olmadığını kanıtlamaz.</span> Daha büyük bir derinlik veya *çıkarımsal* düzeyini deneyin.
 
 :::
@@ -102,8 +102,8 @@ ilişki yok. Bu, hiçbir şeyin ona bağlı olmadığını kanıtlamaz.</span> D
 
 | Mesaj | Neden | Yapılacak işlem |
 |---|---|---|
-| <span class="ci-ui">Bu adla birden fazla varlık eşleşiyor.</span> mesajıyla bir liste | Ad birden fazla varlıkla eşleşti. | Birini seçin; analiz seçilen varlığın anahtarıyla çalışır. |
-| Bulunamayan bir varlık ve <span class="ci-ui">Yazımı kontrol edin veya benzer varlıklar için bilgi gezgininde arama yapın.</span> | Bilinmeyen anahtar veya ad ya da okuyamadığınız bir proje. | <span class="ci-ui">Benzer varlıkları ara</span>. |
+| <span class="ci-ui" data-key="AmbiguousEntity">Bu adla birden fazla varlık eşleşiyor.</span> mesajıyla bir liste | Ad birden fazla varlıkla eşleşti. | Birini seçin; analiz seçilen varlığın anahtarıyla çalışır. |
+| Bulunamayan bir varlık ve <span class="ci-ui" data-key="ImpactNotFoundHint">Yazımı kontrol edin veya benzer varlıklar için bilgi gezgininde arama yapın.</span> | Bilinmeyen anahtar veya ad ya da okuyamadığınız bir proje. | <span class="ci-ui" data-key="SearchSimilarEntities">Benzer varlıkları ara</span>. |
 | <span class="ci-msg">'…' projesinin son dizininde … başarısız dosya vardı; bu nedenle bu projenin sonuçları eksik olabilir.</span> | Etkilenen bir projenin son dizinleme çalışmasında bazı dosyalar okunamadı. | Dosyaları düzeltin ([Dizinleme İşleri](./indexing-jobs)) ve yeniden dizinleyin. |
 
 ## Kullanım senaryoları {#use-cases}

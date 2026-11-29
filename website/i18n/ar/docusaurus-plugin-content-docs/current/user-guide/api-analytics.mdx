@@ -27,8 +27,8 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">تصدير CSV</span> و<span class="ci-ui">تصدير JSON</span> و<span class="ci-ui">تحديث</span> (انظر
-   [التصدير](#export)). لا تُحدَّث الصفحة تلقائيًا: يقرأ <span class="ci-ui">تحديث</span> الأرقام من جديد.
+1. <span class="ci-ui" data-key="ExportCsv">تصدير CSV</span> و<span class="ci-ui" data-key="ExportJson">تصدير JSON</span> و<span class="ci-ui" data-key="Refresh">تحديث</span> (انظر
+   [التصدير](#export)). لا تُحدَّث الصفحة تلقائيًا: يقرأ <span class="ci-ui" data-key="Refresh">تحديث</span> الأرقام من جديد.
 2. [عوامل التصفية](#filters)، ويأتي النطاق الزمني أولًا.
 3. الفترة والقناة المعروضتان: <span class="ci-ui">… – … · HTTP API</span>.
 4. [الأرقام الرئيسية](#key-figures)، تليها [الرسوم البيانية](#charts) و[الجدول](#the-table).
@@ -57,16 +57,16 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | عامل التصفية | القيم | التأثير |
 |---|---|---|---|
-| 1 | <span class="ci-ui">النطاق الزمني</span> | نطاقات محددة مسبقًا و<span class="ci-ui">مخصص</span> | انظر [النطاق الزمني](#the-time-range). الافتراضي <span class="ci-ui">24 ساعة</span>. |
-| 2 | <span class="ci-ui">القناة</span> | <span class="ci-ui">HTTP API</span> (الافتراضي)، <span class="ci-ui">نقطة نهاية MCP (HTTP)</span>، <span class="ci-ui">خادم OAuth</span> | الطلبات المراد عرضها: HTTP API (`/api`)، أو طلبات HTTP إلى نقطة نهاية MCP (`/mcp`: المصادقة وحدود المعدل وأخطاء النقل؛ أما استدعاءات الأدوات نفسها فتظهر في [تحليلات MCP](./mcp-analytics))، أو خادم تفويض OAuth (`/connect`). |
-| 3 | <span class="ci-ui">التجميع حسب</span> | <span class="ci-ui">نقطة النهاية / الأداة</span> (الافتراضي)، <span class="ci-ui">رمز الحالة</span>، <span class="ci-ui">فئة الحالة</span>، <span class="ci-ui">المستخدم</span>، <span class="ci-ui">مفتاح API</span>، <span class="ci-ui">عميل OAuth</span>، <span class="ci-ui">المستدعي</span>، <span class="ci-ui">المشروع</span>، <span class="ci-ui">طريقة المصادقة</span>، <span class="ci-ui">المثيل</span> | بُعد التجميع في [الجدول](#the-table) وفي *الأبطأ حسب*. تشير *فئة الحالة* إلى `2xx` و`4xx` و`5xx` وما إلى ذلك. *المستدعي* هو المستدعي المصادَق عليه: عميل OAuth، وإلا فمفتاح API، وإلا فالمستخدم. يفصل *المثيل* بين العمليات عندما تكتب عدة عمليات في قاعدة البيانات نفسها. |
-| 4 | <span class="ci-ui">المستخدم</span> | <span class="ci-ui">جميع المستخدمين</span> أو مستخدم واحد | طلبات هذا المستخدم فقط. |
-| 5 | <span class="ci-ui">المشروع</span> | <span class="ci-ui">جميع المشاريع</span> أو معرّف مشروع واحد | الطلبات التي يذكر مسارها أو استعلامها هذا المشروع فقط. |
-| 6 | <span class="ci-ui">مفتاح API</span> | <span class="ci-ui">جميع مفاتيح API</span> أو مفتاح واحد | الطلبات المصادَق عليها بهذا المفتاح فقط (يُحفظ معرّف المفتاح، ولا تُحفظ قيمته السرية أبدًا). |
-| 7 | <span class="ci-ui">طريقة المصادقة</span> | <span class="ci-ui">جميع الطرق</span>، <span class="ci-ui">جلسة المتصفح</span>، <span class="ci-ui">مفتاح API</span>، <span class="ci-ui">رمز OAuth</span>، <span class="ci-ui">أخرى</span> | كيفية مصادقة الطلب. |
-| 8 | <span class="ci-ui">معرّف عميل OAuth</span> | نص | الطلبات التي تحمل رمز وصول لهذا العميل من عملاء OAuth فقط (معرّف العميل المطابق تمامًا). |
-| 9 | <span class="ci-ui">نقطة النهاية (قالب المسار)</span> | نص، مثل `GET /api/v1/search` | نقطة النهاية هذه فقط. تحفظ التحليلات **قالب** المسار مع طريقة HTTP (`GET /api/v1/projects/{projectId}`)، وليس عنوان URL؛ وتُسجَّل الطلبات التي لا تطابق أي مسار بالقيمة `(unmatched)`. |
-| 10 | <span class="ci-ui">تطبيق عوامل التصفية</span>، <span class="ci-ui">مسح عوامل التصفية</span> | | تُطبَّق اختيارات القوائم والنطاق الزمني فورًا؛ ويُطبَّق حقلا النص باستخدام <span class="ci-ui">تطبيق عوامل التصفية</span> أو مفتاح Enter. يعيد <span class="ci-ui">مسح عوامل التصفية</span> القيم الافتراضية (24 ساعة، HTTP API، حسب نقطة النهاية، بلا عامل تصفية). |
+| 1 | <span class="ci-ui" data-key="TimeRange">النطاق الزمني</span> | نطاقات محددة مسبقًا و<span class="ci-ui" data-key="ChatOptionCustom">مخصص</span> | انظر [النطاق الزمني](#the-time-range). الافتراضي <span class="ci-ui" data-key="Range24h">24 ساعة</span>. |
+| 2 | <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> (الافتراضي)، <span class="ci-ui" data-key="ChannelMcpEndpoint">نقطة نهاية MCP (HTTP)</span>، <span class="ci-ui" data-key="ChannelOAuth">خادم OAuth</span> | الطلبات المراد عرضها: HTTP API (`/api`)، أو طلبات HTTP إلى نقطة نهاية MCP (`/mcp`: المصادقة وحدود المعدل وأخطاء النقل؛ أما استدعاءات الأدوات نفسها فتظهر في [تحليلات MCP](./mcp-analytics))، أو خادم تفويض OAuth (`/connect`). |
+| 3 | <span class="ci-ui" data-key="GroupBy">التجميع حسب</span> | <span class="ci-ui" data-key="GroupBy_operation">نقطة النهاية / الأداة</span> (الافتراضي)، <span class="ci-ui" data-key="GroupBy_status">رمز الحالة</span>، <span class="ci-ui" data-key="GroupBy_statusClass">فئة الحالة</span>، <span class="ci-ui" data-key="GroupBy_user">المستخدم</span>، <span class="ci-ui" data-key="ApiKey">مفتاح API</span>، <span class="ci-ui" data-key="GroupBy_client">عميل OAuth</span>، <span class="ci-ui" data-key="GroupBy_caller">المستدعي</span>، <span class="ci-ui" data-key="GroupBy_project">المشروع</span>، <span class="ci-ui" data-key="AuthMethod">طريقة المصادقة</span>، <span class="ci-ui" data-key="GroupBy_instance">المثيل</span> | بُعد التجميع في [الجدول](#the-table) وفي *الأبطأ حسب*. تشير *فئة الحالة* إلى `2xx` و`4xx` و`5xx` وما إلى ذلك. *المستدعي* هو المستدعي المصادَق عليه: عميل OAuth، وإلا فمفتاح API، وإلا فالمستخدم. يفصل *المثيل* بين العمليات عندما تكتب عدة عمليات في قاعدة البيانات نفسها. |
+| 4 | <span class="ci-ui" data-key="GroupBy_user">المستخدم</span> | <span class="ci-ui" data-key="AllUsers">جميع المستخدمين</span> أو مستخدم واحد | طلبات هذا المستخدم فقط. |
+| 5 | <span class="ci-ui" data-key="GroupBy_project">المشروع</span> | <span class="ci-ui" data-key="AllProjects">جميع المشاريع</span> أو معرّف مشروع واحد | الطلبات التي يذكر مسارها أو استعلامها هذا المشروع فقط. |
+| 6 | <span class="ci-ui" data-key="ApiKey">مفتاح API</span> | <span class="ci-ui" data-key="AllApiKeys">جميع مفاتيح API</span> أو مفتاح واحد | الطلبات المصادَق عليها بهذا المفتاح فقط (يُحفظ معرّف المفتاح، ولا تُحفظ قيمته السرية أبدًا). |
+| 7 | <span class="ci-ui" data-key="AuthMethod">طريقة المصادقة</span> | <span class="ci-ui" data-key="AllAuthMethods">جميع الطرق</span>، <span class="ci-ui" data-key="AuthMethodCookie">جلسة المتصفح</span>، <span class="ci-ui" data-key="ApiKey">مفتاح API</span>، <span class="ci-ui" data-key="AuthMethodOAuth">رمز OAuth</span>، <span class="ci-ui" data-key="AuthMethodOther">أخرى</span> | كيفية مصادقة الطلب. |
+| 8 | <span class="ci-ui" data-key="OAuthClientFilter">معرّف عميل OAuth</span> | نص | الطلبات التي تحمل رمز وصول لهذا العميل من عملاء OAuth فقط (معرّف العميل المطابق تمامًا). |
+| 9 | <span class="ci-ui" data-key="EndpointFilter">نقطة النهاية (قالب المسار)</span> | نص، مثل `GET /api/v1/search` | نقطة النهاية هذه فقط. تحفظ التحليلات **قالب** المسار مع طريقة HTTP (`GET /api/v1/projects/{projectId}`)، وليس عنوان URL؛ وتُسجَّل الطلبات التي لا تطابق أي مسار بالقيمة `(unmatched)`. |
+| 10 | <span class="ci-ui" data-key="ApplyFilters">تطبيق عوامل التصفية</span>، <span class="ci-ui" data-key="ClearFilters">مسح عوامل التصفية</span> | | تُطبَّق اختيارات القوائم والنطاق الزمني فورًا؛ ويُطبَّق حقلا النص باستخدام <span class="ci-ui" data-key="ApplyFilters">تطبيق عوامل التصفية</span> أو مفتاح Enter. يعيد <span class="ci-ui" data-key="ClearFilters">مسح عوامل التصفية</span> القيم الافتراضية (24 ساعة، HTTP API، حسب نقطة النهاية، بلا عامل تصفية). |
 
 لا يُحفظ في العنوان سوى النطاق الزمني؛ وتعود عوامل التصفية الأخرى إلى قيمها الافتراضية عند فتح الصفحة من جديد.
 
@@ -88,20 +88,20 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. النطاقات المحددة مسبقًا <span class="ci-ui">ساعة واحدة</span> و<span class="ci-ui">24 ساعة</span> و<span class="ci-ui">7 أيام</span>
-   و<span class="ci-ui">30 يومًا</span> و<span class="ci-ui">90 يومًا</span> و<span class="ci-ui">سنة واحدة</span>
-   و<span class="ci-ui">مخصص</span> (<span class="ci-ui">اختر البداية والنهاية (التاريخ والوقت)</span>). قد توفّر الصفحة عددًا أقل
-   من النطاقات المحددة مسبقًا (تبدأ [جودة البحث](./search-quality) من 24 ساعة)، أو تضيف <span class="ci-ui">مباشر (5 دقائق)</span> في البداية
+1. النطاقات المحددة مسبقًا <span class="ci-ui" data-key="Range1h">ساعة واحدة</span> و<span class="ci-ui" data-key="Range24h">24 ساعة</span> و<span class="ci-ui" data-key="Range7d">7 أيام</span>
+   و<span class="ci-ui" data-key="Range30d">30 يومًا</span> و<span class="ci-ui" data-key="Range90d">90 يومًا</span> و<span class="ci-ui" data-key="AiEventKeep1Year">سنة واحدة</span>
+   و<span class="ci-ui" data-key="ChatOptionCustom">مخصص</span> (<span class="ci-ui" data-key="RangeCustomDescription">اختر البداية والنهاية (التاريخ والوقت)</span>). قد توفّر الصفحة عددًا أقل
+   من النطاقات المحددة مسبقًا (تبدأ [جودة البحث](./search-quality) من 24 ساعة)، أو تضيف <span class="ci-ui" data-key="RangeLive5m">مباشر (5 دقائق)</span> في البداية
    ([مراقب النظام](./system-monitor)). يُعطَّل أي نطاق محدد مسبقًا يتجاوز مدة الاحتفاظ ببيانات الصفحة، ويظهر له التلميح
    <span class="ci-ui">أطول من مدة الاحتفاظ البالغة … يومًا</span>.
-2. <span class="ci-ui">من</span>: تاريخ البداية ووقتها. عند فتح المحرر، يعرض النطاق الحالي (ويتحول النطاق المحدد مسبقًا
+2. <span class="ci-ui" data-key="AiRtFrom">من</span>: تاريخ البداية ووقتها. عند فتح المحرر، يعرض النطاق الحالي (ويتحول النطاق المحدد مسبقًا
    إلى فترة بالمدة نفسها تنتهي الآن).
-3. <span class="ci-ui">إلى</span>: تاريخ النهاية ووقتها. إذا كانت النهاية في المستقبل، تُضبط على الوقت الحالي.
-4. يحمّل <span class="ci-ui">تطبيق</span> النطاق؛ ويغلق <span class="ci-ui">إلغاء</span> الحقول مع الإبقاء على النطاق السابق.
+3. <span class="ci-ui" data-key="RangeUntil">إلى</span>: تاريخ النهاية ووقتها. إذا كانت النهاية في المستقبل، تُضبط على الوقت الحالي.
+4. يحمّل <span class="ci-ui" data-key="RangeApply">تطبيق</span> النطاق؛ ويغلق <span class="ci-ui" data-key="Cancel">إلغاء</span> الحقول مع الإبقاء على النطاق السابق.
 5. <span class="ci-ui">الأوقات بتوقيت …. يمكن الرجوع حتى … يومًا (مدة الاحتفاظ بهذه البيانات).</span>: المنطقة الزمنية للحقول (منطقة
    الخادم الزمنية، مثل جميع الأوقات في الصفحات)، وأقدم وقت تتوفر له بيانات في هذه الصفحة.
 
-بعد <span class="ci-ui">تطبيق</span>، يعرض المنتقي النطاق المختار في صورة زر (<span class="ci-ui">… – …</span>)؛
+بعد <span class="ci-ui" data-key="RangeApply">تطبيق</span>، يعرض المنتقي النطاق المختار في صورة زر (<span class="ci-ui">… – …</span>)؛
 ويؤدي النقر عليه إلى فتح الحقول من جديد.
 
 يُحفظ النطاق في العنوان: `?range=7d`، أو `?range=custom&from=2026-11-01T08:00:00Z&to=2026-11-08T08:00:00Z` (UTC). يمكنك
@@ -110,11 +110,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">أدخل التاريخ والوقت.</span> | أحد الحقلين فارغ أو لا يحتوي على تاريخ ووقت صالحين. | املأ كلا الحقلين. |
-| <span class="ci-msg">يجب أن تكون النهاية بعد البداية.</span> | قيمة *حتى* ليست بعد قيمة *من*. | صحّح إحدى القيمتين. |
+| <span class="ci-msg" data-key="RangeErrorDate">أدخل التاريخ والوقت.</span> | أحد الحقلين فارغ أو لا يحتوي على تاريخ ووقت صالحين. | املأ كلا الحقلين. |
+| <span class="ci-msg" data-key="RangeErrorOrder">يجب أن تكون النهاية بعد البداية.</span> | قيمة *حتى* ليست بعد قيمة *من*. | صحّح إحدى القيمتين. |
 | <span class="ci-msg">لا يمكن أن يتجاوز النطاق … يومًا.</span> | النطاق أطول من مدة الاحتفاظ بالبيانات. | اختر نطاقًا أقصر. |
 | <span class="ci-msg">يُحتفظ بهذه البيانات لمدة … يومًا: اختر بداية لاحقة.</span> | تسبق قيمة *من* أقدم البيانات المحتفظ بها. | اختر بداية لاحقة، أو زِد مدة الاحتفاظ بالبيانات في [إعدادات المراقبة](../administration/monitoring). |
-| <span class="ci-msg">لا يمكن أن تكون البداية في المستقبل.</span> | قيمة *من* بعد الوقت الحالي. | اختر بداية أسبق. |
+| <span class="ci-msg" data-key="RangeErrorFuture">لا يمكن أن تكون البداية في المستقبل.</span> | قيمة *من* بعد الوقت الحالي. | اختر بداية أسبق. |
 
 ### الدقة الزمنية {#resolution}
 
@@ -153,13 +153,13 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | الرقم | ما يعرضه |
 |---|---|---|
-| 1 | <span class="ci-ui">الطلبات</span> | جميع الطلبات ضمن النطاق، مع <span class="ci-ui">… في الثانية</span>. |
-| 2 | <span class="ci-ui">الإخفاقات</span> | الطلبات التي فشلت: رمز الحالة 500 فما فوق، أو طلب صنّفه الخادم على أنه فشل (في MCP: استدعاء أداة انتهى بخطأ). أسفل ذلك: <span class="ci-ui">معدل الأخطاء …</span> (الإخفاقات ÷ الطلبات). رمز الحالة 400 أو 404 **لا** يُعد إخفاقًا: فقد أجاب الخادم إجابة صحيحة. |
-| 3 | <span class="ci-ui">زمن الاستجابة P50 / P95</span> | الوسيط والمئين 95 لزمن الاستجابة؛ أسفل ذلك: <span class="ci-ui">P99 … · الحد الأقصى … · المتوسط …</span>. |
-| 4 | <span class="ci-ui">متوسط حجم الاستجابة</span> | متوسط حجم الاستجابة؛ أسفل ذلك: <span class="ci-ui">الطلبات … · الاستجابات … إجمالًا</span>. |
-| 5 | <span class="ci-ui">المرفوضة (429، 401/403)</span> | الطلبات التي رفضتها حدود المعدل (429) أو المصادقة والتفويض (401، 403): <span class="ci-ui">… بسبب حد المعدل · … إخفاقات في المصادقة/التفويض</span>. |
-| 6 | <span class="ci-ui">انتهاء المهلة / الإلغاءات</span> | الطلبات التي انتهت مهلتها (بما في ذلك رمزا الحالة 408 و504)، والطلبات التي تخلّى عنها العميل، مع <span class="ci-ui">معدل انتهاء المهلة …</span>. |
-| 7 | <span class="ci-ui">المستدعون المختلفون</span> | عدد عملاء OAuth أو مفاتيح API أو المستخدمين المختلفين الذين أرسلوا الطلبات. |
+| 1 | <span class="ci-ui" data-key="BudgetCategoryRequests">الطلبات</span> | جميع الطلبات ضمن النطاق، مع <span class="ci-ui">… في الثانية</span>. |
+| 2 | <span class="ci-ui" data-key="Failures">الإخفاقات</span> | الطلبات التي فشلت: رمز الحالة 500 فما فوق، أو طلب صنّفه الخادم على أنه فشل (في MCP: استدعاء أداة انتهى بخطأ). أسفل ذلك: <span class="ci-ui">معدل الأخطاء …</span> (الإخفاقات ÷ الطلبات). رمز الحالة 400 أو 404 **لا** يُعد إخفاقًا: فقد أجاب الخادم إجابة صحيحة. |
+| 3 | <span class="ci-ui" data-key="LatencyP50P95">زمن الاستجابة P50 / P95</span> | الوسيط والمئين 95 لزمن الاستجابة؛ أسفل ذلك: <span class="ci-ui">P99 … · الحد الأقصى … · المتوسط …</span>. |
+| 4 | <span class="ci-ui" data-key="PayloadSizes">متوسط حجم الاستجابة</span> | متوسط حجم الاستجابة؛ أسفل ذلك: <span class="ci-ui">الطلبات … · الاستجابات … إجمالًا</span>. |
+| 5 | <span class="ci-ui" data-key="RejectedRequests">المرفوضة (429، 401/403)</span> | الطلبات التي رفضتها حدود المعدل (429) أو المصادقة والتفويض (401، 403): <span class="ci-ui">… بسبب حد المعدل · … إخفاقات في المصادقة/التفويض</span>. |
+| 6 | <span class="ci-ui" data-key="TimeoutsCancellations">انتهاء المهلة / الإلغاءات</span> | الطلبات التي انتهت مهلتها (بما في ذلك رمزا الحالة 408 و504)، والطلبات التي تخلّى عنها العميل، مع <span class="ci-ui">معدل انتهاء المهلة …</span>. |
+| 7 | <span class="ci-ui" data-key="DistinctCallers">المستدعون المختلفون</span> | عدد عملاء OAuth أو مفاتيح API أو المستخدمين المختلفين الذين أرسلوا الطلبات. |
 
 تُقدَّر المئينات من المدرجات التكرارية لزمن الاستجابة (حدود الفئات 1 و2 و5 و10 و20 و50 و100 و200 و300 و500 و750 و1000 و1500
 و2000 و3000 و5000 و10000 و30000 و60000 مللي ث). وهي دقيقة بما يكفي للمقارنة، ويمكن تجميعها تجميعًا صحيحًا عبر الفترات الزمنية والمثيلات
@@ -171,7 +171,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | <span class="ci-msg">معدل أخطاء … أعلى من العتبة المُعدّة.</span> | بلوغ الحد الأدنى لعدد الطلبات على الأقل (الافتراضي 20)، وبلوغ معدل الأخطاء العتبة المحددة في [إعدادات المراقبة](../administration/monitoring) أو تجاوزها (الافتراضي 10 %). |
 | <span class="ci-msg">زمن استجابة … عند P95 أعلى من العتبة المُعدّة.</span> | بلوغ المئين 95 عتبة الطلب البطيء أو تجاوزها (الافتراضي 3000 مللي ث). |
-| <span class="ci-msg">تطابقت فئات زمنية أكثر مما يمكن تحليله؛ ضيّق النطاق الزمني أو عوامل التصفية للحصول على نتائج كاملة.</span> | وجود عدد كبير جدًا من تركيبات نقاط النهاية والمستدعين والمشاريع ضمن النطاق. ضيّق النطاق أو عوامل التصفية. |
+| <span class="ci-msg" data-key="AnalyticsTruncated">تطابقت فئات زمنية أكثر مما يمكن تحليله؛ ضيّق النطاق الزمني أو عوامل التصفية للحصول على نتائج كاملة.</span> | وجود عدد كبير جدًا من تركيبات نقاط النهاية والمستدعين والمشاريع ضمن النطاق. ضيّق النطاق أو عوامل التصفية. |
 
 ### الرسوم البيانية {#charts}
 
@@ -186,15 +186,15 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">الطلبات والأخطاء</span>: الطلبات والإخفاقات والطلبات المرفوضة لكل نقطة (انظر
+1. <span class="ci-ui" data-key="RequestTrend">الطلبات والأخطاء</span>: الطلبات والإخفاقات والطلبات المرفوضة لكل نقطة (انظر
    [الدقة الزمنية](#resolution)).
-2. <span class="ci-ui">اتجاه زمن الاستجابة</span>: P95 والمتوسط لكل نقطة، مع عرض <span class="ci-ui">عتبة الطلب البطيء</span>
+2. <span class="ci-ui" data-key="LatencyTrend">اتجاه زمن الاستجابة</span>: P95 والمتوسط لكل نقطة، مع عرض <span class="ci-ui" data-key="SlowRequestThreshold">عتبة الطلب البطيء</span>
    في صورة خط.
-3. <span class="ci-ui">رموز الحالة</span>: رموز الحالة العشرة الأكثر تكرارًا. يظهر `499` بالنص <span class="ci-ui">499 (أغلق العميل الطلب)</span>.
+3. <span class="ci-ui" data-key="StatusDistribution">رموز الحالة</span>: رموز الحالة العشرة الأكثر تكرارًا. يظهر `499` بالنص <span class="ci-ui" data-key="Status499">499 (أغلق العميل الطلب)</span>.
 4. <span class="ci-ui">الأبطأ حسب … (P95، ms)</span>: المجموعات الثماني (بحسب *التجميع حسب*) ذات أعلى قيمة P95، بالمللي ثانية
-   (<span class="ci-ui">زمن الاستجابة P95 مقدّر من المدرجات التكرارية.</span>).
+   (<span class="ci-ui" data-key="SlowestGroupsHint">زمن الاستجابة P95 مقدّر من المدرجات التكرارية.</span>).
 
-مرّر المؤشر فوق نقطة لعرض قيمتها. يعرض الرسم البياني الذي لا يحتوي على بيانات النص <span class="ci-ui">لا توجد طلبات في هذه الفترة.</span>
+مرّر المؤشر فوق نقطة لعرض قيمتها. يعرض الرسم البياني الذي لا يحتوي على بيانات النص <span class="ci-ui" data-key="NoRequestsInPeriod">لا توجد طلبات في هذه الفترة.</span>
 
 ### الجدول {#the-table}
 
@@ -204,16 +204,16 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | العمود | ما يعرضه |
 |---|---|
-| المجموعة | نقطة النهاية (`GET /api/v1/search`)، أو رمز الحالة، أو المستخدم، أو اسم مفتاح API، وما إلى ذلك. <span class="ci-ui">(لا شيء)</span>: طلبات لا تتضمن هذا البُعد (الطلب المجهول ليس له مستخدم). <span class="ci-ui">(أخرى، مدمجة)</span>: التركيبات التي تتجاوز الحد الأقصى لعدد السلاسل المختلفة لكل دقيقة (`ContextIndex:Monitoring:MaxSeriesPerMinute`، الافتراضي 5000). |
-| <span class="ci-ui">الطلبات</span>، <span class="ci-ui">في الثانية</span> | العدد والمعدل. |
-| <span class="ci-ui">معدل الأخطاء</span> | الإخفاقات ÷ الطلبات (باللون الأحمر عند تجاوز 0). |
-| <span class="ci-ui">P50</span>، <span class="ci-ui">P95</span>، <span class="ci-ui">P99</span> | المئينات لزمن الاستجابة. |
-| <span class="ci-ui">متوسط الاستجابة</span> | متوسط حجم الاستجابة. |
-| <span class="ci-ui">المرفوضة (429، 401/403)</span> | الطلبات المقيّدة المعدل والمرفوضة. |
+| المجموعة | نقطة النهاية (`GET /api/v1/search`)، أو رمز الحالة، أو المستخدم، أو اسم مفتاح API، وما إلى ذلك. <span class="ci-ui" data-key="GroupNone">(لا شيء)</span>: طلبات لا تتضمن هذا البُعد (الطلب المجهول ليس له مستخدم). <span class="ci-ui" data-key="GroupOther">(أخرى، مدمجة)</span>: التركيبات التي تتجاوز الحد الأقصى لعدد السلاسل المختلفة لكل دقيقة (`ContextIndex:Monitoring:MaxSeriesPerMinute`، الافتراضي 5000). |
+| <span class="ci-ui" data-key="BudgetCategoryRequests">الطلبات</span>، <span class="ci-ui" data-key="PerSecond">في الثانية</span> | العدد والمعدل. |
+| <span class="ci-ui" data-key="ErrorRate">معدل الأخطاء</span> | الإخفاقات ÷ الطلبات (باللون الأحمر عند تجاوز 0). |
+| <span class="ci-ui" data-key="LatencyP50">P50</span>، <span class="ci-ui" data-key="LatencyP95">P95</span>، <span class="ci-ui" data-key="LatencyP99">P99</span> | المئينات لزمن الاستجابة. |
+| <span class="ci-ui" data-key="AverageResponse">متوسط الاستجابة</span> | متوسط حجم الاستجابة. |
+| <span class="ci-ui" data-key="RejectedRequests">المرفوضة (429، 401/403)</span> | الطلبات المقيّدة المعدل والمرفوضة. |
 
 ## التصدير {#export}
 
-ينزّل <span class="ci-ui">تصدير CSV</span> و<span class="ci-ui">تصدير JSON</span> طريقة العرض الحالية (النطاق والقناة
+ينزّل <span class="ci-ui" data-key="ExportCsv">تصدير CSV</span> و<span class="ci-ui" data-key="ExportJson">تصدير JSON</span> طريقة العرض الحالية (النطاق والقناة
 والتجميع وعوامل التصفية) من `GET /api/v1/admin/monitoring/requests/export` (`format=csv` أو `format=json`). تحتوي الملفات
 على البيانات المجمّعة نفسها المعروضة في الصفحة، ولا تتضمن محتويات الطلبات أبدًا.
 
@@ -221,16 +221,16 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">تعذّر تحميل التحليلات.</span> | تعذّرت قراءة قاعدة البيانات. | اختر <span class="ci-ui">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم و[التشخيص](../administration/diagnostics). |
-| <span class="ci-ui">لا توجد طلبات في هذه الفترة.</span> | لم تُرسَل أي طلبات ضمن النطاق، أو تستبعد عوامل التصفية جميع الطلبات. | اختر نطاقًا أطول أو <span class="ci-ui">مسح عوامل التصفية</span>. إذا لم تُسجَّل أي طلبات مطلقًا، فتحقّق من تفعيل المراقبة (`ContextIndex:Monitoring:Enabled` ومفتاح تبديل جمع البيانات في [إعدادات المراقبة](../administration/monitoring)). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">تعذّر تحميل التحليلات.</span> | تعذّرت قراءة قاعدة البيانات. | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم و[التشخيص](../administration/diagnostics). |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">لا توجد طلبات في هذه الفترة.</span> | لم تُرسَل أي طلبات ضمن النطاق، أو تستبعد عوامل التصفية جميع الطلبات. | اختر نطاقًا أطول أو <span class="ci-ui" data-key="ClearFilters">مسح عوامل التصفية</span>. إذا لم تُسجَّل أي طلبات مطلقًا، فتحقّق من تفعيل المراقبة (`ContextIndex:Monitoring:Enabled` ومفتاح تبديل جمع البيانات في [إعدادات المراقبة](../administration/monitoring)). |
 
 ## حالات الاستخدام {#use-cases}
 
-- **إحدى عمليات التكامل تُبلغ عن أخطاء.** صفِّ الطلبات بمفتاح API الذي تستخدمه، واختر التجميع حسب <span class="ci-ui">رمز الحالة</span>: يشير `401` إلى مفتاح غير صحيح أو
+- **إحدى عمليات التكامل تُبلغ عن أخطاء.** صفِّ الطلبات بمفتاح API الذي تستخدمه، واختر التجميع حسب <span class="ci-ui" data-key="GroupBy_status">رمز الحالة</span>: يشير `401` إلى مفتاح غير صحيح أو
   مُلغى، و`403` إلى مفتاح لا يملك حق الوصول إلى المشروع، و`404` إلى مشروع أو مستند غير موجود، و`429` إلى بلوغ حد معدل الطلبات.
-- **إحدى عمليات التكامل بطيئة.** اختر التجميع حسب <span class="ci-ui">نقطة النهاية / الأداة</span> وراجع *الأبطأ حسب*: عادةً ما تشير قيمة
+- **إحدى عمليات التكامل بطيئة.** اختر التجميع حسب <span class="ci-ui" data-key="GroupBy_operation">نقطة النهاية / الأداة</span> وراجع *الأبطأ حسب*: عادةً ما تشير قيمة
   P95 المرتفعة لنقطة نهاية البحث إلى صفحات نتائج كبيرة أو مشروع على قاعدة بيانات مشغولة.
-- **ما المفاتيح التي لا تزال قيد الاستخدام؟** اختر التجميع حسب <span class="ci-ui">مفتاح API</span> على مدى <span class="ci-ui">90 يومًا</span>: يمكنك إلغاء مفتاح
+- **ما المفاتيح التي لا تزال قيد الاستخدام؟** اختر التجميع حسب <span class="ci-ui" data-key="ApiKey">مفتاح API</span> على مدى <span class="ci-ui" data-key="Range90d">90 يومًا</span>: يمكنك إلغاء مفتاح
   لم تُسجَّل له طلبات من صفحة [الوصول عبر API](./api-access).
 - **ارتفاع مفاجئ الليلة الماضية.** اختر *مخصص* وحدّد فترة حول وقت الارتفاع، ثم قارن *الطلبات والأخطاء* مع *اتجاه زمن الاستجابة*.
 

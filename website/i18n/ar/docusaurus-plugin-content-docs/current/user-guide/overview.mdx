@@ -6,7 +6,7 @@ description: لوحة المعلومات بعد تسجيل الدخول. لوح�
 import Screenshot from '@site/src/components/Screenshot';
 
 **نظرة عامة** هي أول صفحة تظهر بعد تسجيل الدخول، وتعرض لك في لمحة واحدة حالة جميع المشاريع التي يمكنك قراءتها، وهي أسرع طريق إلى
-البحث. افتحها من <span class="ci-ui">نظرة عامة</span> أعلى الشريط الجانبي أو بالنقر على الشعار (العنوان `/`).
+البحث. افتحها من <span class="ci-ui" data-key="NavOverview">نظرة عامة</span> أعلى الشريط الجانبي أو بالنقر على الشعار (العنوان `/`).
 
 يشمل كل ما فيها **المشاريع التي يمكنك قراءتها**؛ فالقارئ الذي لديه وصول إلى مشروعين يرى أرقام هذين المشروعين.
 
@@ -26,8 +26,8 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. **الأزرار**: <span class="ci-ui">التقارير</span> (تقارير قابلة للتصدير، انظر [التقارير](./reports)) للجميع؛ و<span
-   class="ci-ui">لوحة معلومات العمليات</span> و<span class="ci-ui">إضافة مشروع</span> للمسؤولين.
+1. **الأزرار**: <span class="ci-ui" data-key="Reports">التقارير</span> (تقارير قابلة للتصدير، انظر [التقارير](./reports)) للجميع؛ و<span
+   class="ci-ui" data-key="NavOperationsDashboard">لوحة معلومات العمليات</span> و<span class="ci-ui" data-key="AddProject">إضافة مشروع</span> للمسؤولين.
 2. **سطر الملخص**: <span class="ci-ui">… مشاريع · آخر فهرسة ناجحة … · … قيد التشغيل · … يحتاج إلى انتباه</span>.
 3. [لوحة البحث](#the-search-panel).
 4. [الأرقام الرئيسية](#key-figures).
@@ -42,22 +42,22 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## لوحة البحث {#the-search-panel}
 
-<span class="ci-ui">اسأل عن أنظمتك واحصل على إجابات موثَّقة بالملف والسطر.</span> يفتح الحقل (<span class="ci-ui">ابحث في الكود البرمجي والتوثيق والجداول والميزات…</span>) [صفحة البحث](./search) بالكلمات التي أدخلتها في وضع **هجين**، كما توضّح الشارة داخل
-الحقل. يفتح <span class="ci-ui">البحث</span> عندما يكون الحقل فارغًا صفحة البحث الفارغة.
+<span class="ci-ui" data-key="HeroTitle">اسأل عن أنظمتك واحصل على إجابات موثَّقة بالملف والسطر.</span> يفتح الحقل (<span class="ci-ui" data-key="HeroPlaceholder">ابحث في الكود البرمجي والتوثيق والجداول والميزات…</span>) [صفحة البحث](./search) بالكلمات التي أدخلتها في وضع **هجين**، كما توضّح الشارة داخل
+الحقل. يفتح <span class="ci-ui" data-key="ObsGroup_search">البحث</span> عندما يكون الحقل فارغًا صفحة البحث الفارغة.
 
-توجد أسفله ثلاثة اختصارات: <span class="ci-ui">استكشاف الكيانات والعلاقات</span> ([مستكشف المعرفة](./knowledge-explorer))،
-و<span class="ci-ui">تحليل أثر تغيير ما</span> ([تحليل الأثر](./impact-analysis))، و<span class="ci-ui">ربط وكيل برمجة (MCP)</span> ([عمليات التكامل وMCP](./integrations)).
+توجد أسفله ثلاثة اختصارات: <span class="ci-ui" data-key="HeroExploreEntities">استكشاف الكيانات والعلاقات</span> ([مستكشف المعرفة](./knowledge-explorer))،
+و<span class="ci-ui" data-key="HeroImpact">تحليل أثر تغيير ما</span> ([تحليل الأثر](./impact-analysis))، و<span class="ci-ui" data-key="HeroConnectAgent">ربط وكيل برمجة (MCP)</span> ([عمليات التكامل وMCP](./integrations)).
 
 ## الأرقام الرئيسية {#key-figures}
 
 | البطاقة | القيمة | السطر أسفلها |
 |---|---|---|
-| <span class="ci-ui">المشاريع</span> | المشاريع التي يمكنك قراءتها؛ يفتح النقر قائمة المشاريع | <span class="ci-ui">… مجلدات مصدر</span> |
-| <span class="ci-ui">الملفات المفهرسة</span> | المستندات المفهرسة | <span class="ci-ui">… مستندات توثيق · … ملفات مصدر</span> |
-| <span class="ci-ui">المقاطع · التضمينات</span> | المقاطع التي لها متجه (للبحث الدلالي) | <span class="ci-ui">…% من … مقاطع</span> |
-| <span class="ci-ui">الكيانات</span> | الأصناف والدوال والجداول والميزات والكيانات الأخرى؛ يفتح النقر مستكشف المعرفة | <span class="ci-ui">… أقسام توثيق</span> |
-| <span class="ci-ui">العلاقات</span> | العلاقات بين الكيانات | <span class="ci-ui">…% متحقَّق منه · …% مستنتَج</span>، أو <span class="ci-ui">لا توجد علاقات بعد</span> |
-| <span class="ci-ui">زمن استجابة البحث p95</span> | كانت 95 % من عمليات البحث خلال آخر 30 يومًا أسرع من هذه القيمة؛ تظهر `–` عند عدم وجود عمليات بحث | <span class="ci-ui">… عمليات بحث في … أيام</span> |
+| <span class="ci-ui" data-key="DiagRptProjects">المشاريع</span> | المشاريع التي يمكنك قراءتها؛ يفتح النقر قائمة المشاريع | <span class="ci-ui">… مجلدات مصدر</span> |
+| <span class="ci-ui" data-key="FilesIndexed">الملفات المفهرسة</span> | المستندات المفهرسة | <span class="ci-ui">… مستندات توثيق · … ملفات مصدر</span> |
+| <span class="ci-ui" data-key="ChunksEmbeddings">المقاطع · التضمينات</span> | المقاطع التي لها متجه (للبحث الدلالي) | <span class="ci-ui">…% من … مقاطع</span> |
+| <span class="ci-ui" data-key="Entities">الكيانات</span> | الأصناف والدوال والجداول والميزات والكيانات الأخرى؛ يفتح النقر مستكشف المعرفة | <span class="ci-ui">… أقسام توثيق</span> |
+| <span class="ci-ui" data-key="Edges">العلاقات</span> | العلاقات بين الكيانات | <span class="ci-ui">…% متحقَّق منه · …% مستنتَج</span>، أو <span class="ci-ui" data-key="NoRelationshipsYet">لا توجد علاقات بعد</span> |
+| <span class="ci-ui" data-key="SearchLatencyP95">زمن استجابة البحث p95</span> | كانت 95 % من عمليات البحث خلال آخر 30 يومًا أسرع من هذه القيمة؛ تظهر `–` عند عدم وجود عمليات بحث | <span class="ci-ui">… عمليات بحث في … أيام</span> |
 
 تُختصر الأعداد الكبيرة (`12.4k`). يُشرح معنى *متحقَّق منه* و*مستنتَج* ضمن
 [درجة اليقين](./knowledge-explorer#certainty).
@@ -65,7 +65,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ## إنتاجية الفهرسة {#indexing-throughput}
 
 شريط لكل تشغيل فهرسة من آخر 24 تشغيلًا في جميع مشاريعك (<span class="ci-ui">الملفات المتغيرة لكل تشغيل · آخر … تشغيلات · جميع المشاريع التي يمكنك قراءتها</span>): يحصي الجزء الأخضر الملفات التي أُضيفت أو عُدّلت أو حُذفت أو أُعيدت تسميتها (<span
-class="ci-ui">المتغيرة</span>)، ويحصي الجزء الأحمر الملفات التي فشلت (<span class="ci-ui">الفاشلة</span>). يُبرَز التشغيل الجاري.
+class="ci-ui" data-key="FilesChangedShort">المتغيرة</span>)، ويحصي الجزء الأحمر الملفات التي فشلت (<span class="ci-ui" data-key="FilesFailed">الفاشلة</span>). يُبرَز التشغيل الجاري.
 مرّر المؤشر فوق شريط لعرض المشروع والوقت والأرقام. لا تظهر التشغيلات الموجودة في قائمة الانتظار.
 
 ## صحة النظام {#system-health}
@@ -77,42 +77,42 @@ class="ci-ui">المتغيرة</span>)، ويحصي الجزء الأحمر ال
 
 | السطر | ما يعرضه | اللون |
 |---|---|---|
-| <span class="ci-ui">مخزن المتجهات</span> | مزوّد التخزين و<span class="ci-ui">حجم قاعدة البيانات …</span> (أو <span class="ci-ui">لا يُبلغ هذا المزوّد عن الحجم</span>). لا تُعرض مسارات الخادم هنا مطلقًا؛ يجدها المسؤولون ضمن [التشخيص](../administration/diagnostics). | أخضر |
-| <span class="ci-ui">تغطية التضمين</span> | نسبة المقاطع التي لها متجه، ونماذج التضمين مع عدد المتجهات لكل منها، أو <span class="ci-ui">لا توجد تضمينات بعد</span> | أخضر عند الاكتمال، وأزرق فيما عدا ذلك |
-| <span class="ci-ui">التضمينات المتأخرة</span> | <span class="ci-ui">فارغة</span> (<span class="ci-ui">جميع المقاطع المفهرسة لها تضمينات.</span>) أو <span class="ci-ui">… مقاطع</span> (<span class="ci-ui">تُنشأ التضمينات بعد الفهرسة؛ وتبقى النتائج الدلالية غير مكتملة حتى ذلك الحين.</span>) | أخضر / أزرق |
-| <span class="ci-ui">تشغيلات الفهرسة</span> | <span class="ci-ui">… في 30 يومًا</span> و<span class="ci-ui">… تشغيلات فاشلة · … أخطاء ملفات</span> | كهرماني عند فشل تشغيل |
-| Git | <span class="ci-ui">متاح</span> (<span class="ci-ui">تُسجَّل الفروع والإيداعات وأشجار العمل.</span>) أو <span class="ci-ui">غير متاح</span> (<span class="ci-ui">ثبّت Git واجعله متاحًا في PATH لفهرسة مراجع Git وعرض معلومات المستودع.</span>) | أخضر / كهرماني |
-| <span class="ci-ui">طلبات MCP</span> | طلبات MCP خلال آخر 30 يومًا | محايد |
+| <span class="ci-ui" data-key="VectorStore">مخزن المتجهات</span> | مزوّد التخزين و<span class="ci-ui">حجم قاعدة البيانات …</span> (أو <span class="ci-ui" data-key="SizeUnknown">لا يُبلغ هذا المزوّد عن الحجم</span>). لا تُعرض مسارات الخادم هنا مطلقًا؛ يجدها المسؤولون ضمن [التشخيص](../administration/diagnostics). | أخضر |
+| <span class="ci-ui" data-key="EmbeddingCoverageLabel">تغطية التضمين</span> | نسبة المقاطع التي لها متجه، ونماذج التضمين مع عدد المتجهات لكل منها، أو <span class="ci-ui" data-key="NoEmbeddingsYet">لا توجد تضمينات بعد</span> | أخضر عند الاكتمال، وأزرق فيما عدا ذلك |
+| <span class="ci-ui" data-key="EmbeddingBacklog">التضمينات المتأخرة</span> | <span class="ci-ui" data-key="BacklogEmpty">فارغة</span> (<span class="ci-ui" data-key="BacklogEmptyHint">جميع المقاطع المفهرسة لها تضمينات.</span>) أو <span class="ci-ui">… مقاطع</span> (<span class="ci-ui" data-key="BacklogPendingHint">تُنشأ التضمينات بعد الفهرسة؛ وتبقى النتائج الدلالية غير مكتملة حتى ذلك الحين.</span>) | أخضر / أزرق |
+| <span class="ci-ui" data-key="IndexRunRetention">تشغيلات الفهرسة</span> | <span class="ci-ui">… في 30 يومًا</span> و<span class="ci-ui">… تشغيلات فاشلة · … أخطاء ملفات</span> | كهرماني عند فشل تشغيل |
+| Git | <span class="ci-ui" data-key="Available">متاح</span> (<span class="ci-ui" data-key="GitAvailableHint">تُسجَّل الفروع والإيداعات وأشجار العمل.</span>) أو <span class="ci-ui" data-key="AccelerationState_unavailable">غير متاح</span> (<span class="ci-ui" data-key="GitNotAvailableHint">ثبّت Git واجعله متاحًا في PATH لفهرسة مراجع Git وعرض معلومات المستودع.</span>) | أخضر / كهرماني |
+| <span class="ci-ui" data-key="McpRequests">طلبات MCP</span> | طلبات MCP خلال آخر 30 يومًا | محايد |
 
-في الأسفل، يجد المسؤولون <span class="ci-ui">فتح لوحة معلومات العمليات</span> و<span class="ci-ui">فتح التشخيص</span>؛
-ويجد المستخدمون الآخرون <span class="ci-ui">مهام الفهرسة</span>.
+في الأسفل، يجد المسؤولون <span class="ci-ui" data-key="OpenOperationsDashboard">فتح لوحة معلومات العمليات</span> و<span class="ci-ui" data-key="OpenDiagnostics">فتح التشخيص</span>؛
+ويجد المستخدمون الآخرون <span class="ci-ui" data-key="NavIndexingJobs">مهام الفهرسة</span>.
 
 ## جدول المشاريع {#the-project-table}
 
 | العمود | ما يعرضه |
 |---|---|
-| <span class="ci-ui">المشروع</span> | الاسم (رابط إلى [صفحة المشروع](./projects#the-project-page)) وبداية وصفه، أو معرّفه |
-| <span class="ci-ui">المصادر</span> | مجلدات المصادر: <span class="ci-ui">… كود · … توثيق · … مختلط</span> |
-| <span class="ci-ui">الفرع / شجرة العمل</span> | الفرع المفهرس ومعرّف الإيداع المختصر لأول مجلد Git، أو `–` عند عدم وجود Git |
-| <span class="ci-ui">الحالة</span> | <span class="ci-ui">الفهرسة</span> مع النسبة المئوية أثناء وجود تشغيل نشط؛ وإلا فحالة آخر تشغيل: مفهرس، أو جزئي (<span class="ci-ui">… فاشل</span>)، أو فشل، أو في قائمة الانتظار، أو ملغى، أو <span class="ci-ui">لم يُفهرس قط</span> |
-| <span class="ci-ui">تاريخ التحديث</span> | وقت آخر فهرسة ناجحة للمشروع |
+| <span class="ci-ui" data-key="GroupBy_project">المشروع</span> | الاسم (رابط إلى [صفحة المشروع](./projects#the-project-page)) وبداية وصفه، أو معرّفه |
+| <span class="ci-ui" data-key="ChatSourcesTitle">المصادر</span> | مجلدات المصادر: <span class="ci-ui">… كود · … توثيق · … مختلط</span> |
+| <span class="ci-ui" data-key="BranchWorktree">الفرع / شجرة العمل</span> | الفرع المفهرس ومعرّف الإيداع المختصر لأول مجلد Git، أو `–` عند عدم وجود Git |
+| <span class="ci-ui" data-key="AiStatus">الحالة</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">الفهرسة</span> مع النسبة المئوية أثناء وجود تشغيل نشط؛ وإلا فحالة آخر تشغيل: مفهرس، أو جزئي (<span class="ci-ui">… فاشل</span>)، أو فشل، أو في قائمة الانتظار، أو ملغى، أو <span class="ci-ui" data-key="NeverIndexed">لم يُفهرس قط</span> |
+| <span class="ci-ui" data-key="Updated">تاريخ التحديث</span> | وقت آخر فهرسة ناجحة للمشروع |
 
-رتّب حسب عمود بالنقر على عنوانه. يفتح <span class="ci-ui">إدارة</span> [قائمة المشاريع](./projects).
+رتّب حسب عمود بالنقر على عنوانه. يفتح <span class="ci-ui" data-key="AccessManage">إدارة</span> [قائمة المشاريع](./projects).
 
 ## يحتاج إلى انتباه {#needs-attention}
 
-ما يصل إلى ست بطاقات لأمور تتطلب إجراءً، أو <span class="ci-ui">لا شيء يحتاج إلى انتباه حاليًا.</span>
+ما يصل إلى ست بطاقات لأمور تتطلب إجراءً، أو <span class="ci-ui" data-key="NothingNeedsAttention">لا شيء يحتاج إلى انتباه حاليًا.</span>
 
 | البطاقة | السبب | الإجراء |
 |---|---|---|
-| <span class="ci-ui">فشل آخر تشغيل فهرسة · …</span> | فشل آخر تشغيل للمشروع أو انقطع (توقف الخادم). تظهر المشكلة الأولى أدناه مع الملف. | يفتح <span class="ci-ui">فتح المهمة وإعادة المحاولة</span> [مهام الفهرسة](./indexing-jobs) للمشروع. |
-| <span class="ci-ui">فشل … ملفات · …</span> | اكتمل آخر تشغيل، لكن تعذّرت قراءة بعض الملفات أو تحليلها. | <span class="ci-ui">فتح المهمة وإعادة المحاولة</span>. |
-| <span class="ci-ui">لم تتم فهرسة … بعد</span> | مشروع لم يُنفَّذ له أي تشغيل: <span class="ci-ui">ابدأ أول تشغيل للفهرسة ليصبح البحث في المشروع ممكنًا.</span> | <span class="ci-ui">فتح المشروع</span>، ثم <span class="ci-ui">الفهرسة الآن</span>. |
-| <span class="ci-ui">… مجلدات مسجَّلة تخالف سياسة المصادر ولا تُفهرس</span> (للمسؤولين) | مجلدات سُجّلت قبل تطبيق [سياسة المصادر](../administration/security-hardening) الحالية، أو تغيّر الإعداد. يتخطاها كل تشغيل. | <span class="ci-ui">التشخيص</span>: أضف المسارات الجذرية إلى الإعداد وأعد التشغيل، أو انقل المجلدات أو أزلها. |
-| <span class="ci-ui">… مقاطع في انتظار التضمين</span> | مقاطع بلا متجه مع عدم وجود تشغيل نشط: <span class="ci-ui">يغطي البحث الدلالي الجزء المضمَّن فقط حتى تُعالَج التضمينات المتأخرة.</span> | يفتح <span class="ci-ui">فحص</span> [النماذج والتضمينات](./models-and-embeddings) (للمسؤولين) أو مهام الفهرسة. |
+| <span class="ci-ui">فشل آخر تشغيل فهرسة · …</span> | فشل آخر تشغيل للمشروع أو انقطع (توقف الخادم). تظهر المشكلة الأولى أدناه مع الملف. | يفتح <span class="ci-ui" data-key="OpenJobAndRetry">فتح المهمة وإعادة المحاولة</span> [مهام الفهرسة](./indexing-jobs) للمشروع. |
+| <span class="ci-ui">فشل … ملفات · …</span> | اكتمل آخر تشغيل، لكن تعذّرت قراءة بعض الملفات أو تحليلها. | <span class="ci-ui" data-key="OpenJobAndRetry">فتح المهمة وإعادة المحاولة</span>. |
+| <span class="ci-ui">لم تتم فهرسة … بعد</span> | مشروع لم يُنفَّذ له أي تشغيل: <span class="ci-ui" data-key="AttentionNeverIndexedHint">ابدأ أول تشغيل للفهرسة ليصبح البحث في المشروع ممكنًا.</span> | <span class="ci-ui" data-key="OpenProjectAction">فتح المشروع</span>، ثم <span class="ci-ui" data-key="IndexNow">الفهرسة الآن</span>. |
+| <span class="ci-ui">… مجلدات مسجَّلة تخالف سياسة المصادر ولا تُفهرس</span> (للمسؤولين) | مجلدات سُجّلت قبل تطبيق [سياسة المصادر](../administration/security-hardening) الحالية، أو تغيّر الإعداد. يتخطاها كل تشغيل. | <span class="ci-ui" data-key="Diagnostics">التشخيص</span>: أضف المسارات الجذرية إلى الإعداد وأعد التشغيل، أو انقل المجلدات أو أزلها. |
+| <span class="ci-ui">… مقاطع في انتظار التضمين</span> | مقاطع بلا متجه مع عدم وجود تشغيل نشط: <span class="ci-ui" data-key="AttentionBacklogHint">يغطي البحث الدلالي الجزء المضمَّن فقط حتى تُعالَج التضمينات المتأخرة.</span> | يفتح <span class="ci-ui" data-key="Check">فحص</span> [النماذج والتضمينات](./models-and-embeddings) (للمسؤولين) أو مهام الفهرسة. |
 
 يرى المسؤولون أيضًا قسم **سياسة مجلدات المصادر** أعلى الأرقام الرئيسية عندما تخالف المجلدات السياسة، أو عندما لا تكون للخادم
-المركزي مسارات جذرية مسموح بها للمصادر (<span class="ci-msg">لم يُعدّ أي جذر: لا يفهرس الخادم المركزي أي مجلد محلي حتى يُضبط ContextIndex:AllowedSourceRoots.</span>).
+المركزي مسارات جذرية مسموح بها للمصادر (<span class="ci-msg" data-key="SourcePolicyRootsMissing">لم يُعدّ أي جذر: لا يفهرس الخادم المركزي أي مجلد محلي حتى يُضبط ContextIndex:AllowedSourceRoots.</span>).
 
 ## النشاط الأخير {#recent-activity}
 
@@ -121,15 +121,15 @@ class="ci-ui">… ملفات متغيرة · … مقاطع مضمَّنة · �
 
 ## قبل المشروع الأول {#first-run}
 
-إذا لم يوجد أي مشروع، تعرض الصفحة <span class="ci-ui">أضف أول مشروع</span> بدلًا من الأرقام:
+إذا لم يوجد أي مشروع، تعرض الصفحة <span class="ci-ui" data-key="FirstRunTitle">أضف أول مشروع</span> بدلًا من الأرقام:
 
-- يرى المسؤولون <span class="ci-ui">سجّل مجلدات الكود البرمجي والتوثيق. تبقى المصادر للقراءة فقط، إذ لا يكتب ContextIndex إلا في فهرسه.</span> مع <span class="ci-ui">إضافة مشروع</span> ([المعالج](./projects#add-a-project)) و<span
-  class="ci-ui">عمليات التكامل وMCP</span>؛
-- يرى المستخدمون الآخرون <span class="ci-msg">لم يُشارَك معك أي مشروع بعد. اطلب من أحد المسؤولين منحك حق الوصول إلى مشروع.</span>
+- يرى المسؤولون <span class="ci-ui" data-key="FirstRunText">سجّل مجلدات الكود البرمجي والتوثيق. تبقى المصادر للقراءة فقط، إذ لا يكتب ContextIndex إلا في فهرسه.</span> مع <span class="ci-ui" data-key="AddProject">إضافة مشروع</span> ([المعالج](./projects#add-a-project)) و<span
+  class="ci-ui" data-key="NavIntegrations">عمليات التكامل وMCP</span>؛
+- يرى المستخدمون الآخرون <span class="ci-msg" data-key="FirstRunReaderText">لم يُشارَك معك أي مشروع بعد. اطلب من أحد المسؤولين منحك حق الوصول إلى مشروع.</span>
 
 | الرسالة | ما ينبغي فعله |
 |---|---|
-| <span class="ci-msg">تعذّر تحميل النظرة العامة.</span> | لم تستجب قاعدة البيانات. اختر <span class="ci-ui">إعادة المحاولة</span>؛ وإذا استمرت المشكلة، يفحص المسؤول [التشخيص](../administration/diagnostics). |
+| <span class="ci-msg" data-key="OverviewLoadFailed">تعذّر تحميل النظرة العامة.</span> | لم تستجب قاعدة البيانات. اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ وإذا استمرت المشكلة، يفحص المسؤول [التشخيص](../administration/diagnostics). |
 
 ## صفحات ذات صلة {#related}
 

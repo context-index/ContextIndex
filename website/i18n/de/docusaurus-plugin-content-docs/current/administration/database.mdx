@@ -13,7 +13,7 @@ ContextIndex verwendet zwei Arten von Datenbanken:
   [Datenbankverbindungen](./database-connections) und auf der jeweiligen Projektseite.
 
 Diese Seite behandelt die **Verwaltungsdatenbank**. Öffne sie in der Seitenleiste unter **Administration → Datenbank** (Adresse
-`/admin/database`). Nur Administratoren sehen sie. Untertitel: <span class="ci-ui">Wähle, wo ContextIndex Index, Benutzer und Einstellungen speichert.</span> Die Auswahl erfolgt üblicherweise einmalig bei der [Ersteinrichtung](../getting-started/first-run-setup).
+`/admin/database`). Nur Administratoren sehen sie. Untertitel: <span class="ci-ui" data-key="DatabaseSubtitle">Wähle, wo ContextIndex Index, Benutzer und Einstellungen speichert.</span> Die Auswahl erfolgt üblicherweise einmalig bei der [Ersteinrichtung](../getting-started/first-run-setup).
 
 <Screenshot
   name="database/page"
@@ -26,19 +26,19 @@ Diese Seite behandelt die **Verwaltungsdatenbank**. Öffne sie in der Seitenleis
   ]}
 />
 
-1. <span class="ci-ui">Ein Wechsel ist eine Migration, kein fliegender Wechsel</span>: <span class="ci-ui">Wähle sorgfältig, wenn du ContextIndex einrichtest. Ein späterer Wechsel der Verwaltungsdatenbank überträgt keine Benutzer, Einstellungen, API-Schlüssel, Projekte, Verläufe oder anderen Verwaltungsdaten: Die neue Datenbank beginnt leer, und der Wechsel wird nach einem Neustart wirksam.</span> – <span class="ci-ui">Die Wissensdatenbanken der Projekte sind davon getrennt: Jedes Projekt kann später mit „Datenbank wechseln“ auf seiner Projektseite zwischen SQLite und PostgreSQL verschoben werden.</span>
-2. <span class="ci-ui">Anbieter</span>: <span class="ci-ui">SQLite</span> (<span class="ci-ui">Standard, lokal, kein Server nötig.</span>) oder <span class="ci-ui">PostgreSQL</span> (<span class="ci-ui">Zentrale Option mit pgvector; benötigt einen Server.</span>).
-3. <span class="ci-ui">Verbindung testen</span> und <span class="ci-ui">Auswahl speichern</span>.
-4. <span class="ci-ui">Aktuelle Datenbank</span> ([unten](#current-database)).
+1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Ein Wechsel ist eine Migration, kein fliegender Wechsel</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Wähle sorgfältig, wenn du ContextIndex einrichtest. Ein späterer Wechsel der Verwaltungsdatenbank überträgt keine Benutzer, Einstellungen, API-Schlüssel, Projekte, Verläufe oder anderen Verwaltungsdaten: Die neue Datenbank beginnt leer, und der Wechsel wird nach einem Neustart wirksam.</span> – <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">Die Wissensdatenbanken der Projekte sind davon getrennt: Jedes Projekt kann später mit „Datenbank wechseln“ auf seiner Projektseite zwischen SQLite und PostgreSQL verschoben werden.</span>
+2. <span class="ci-ui" data-key="AiProvider">Anbieter</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Standard, lokal, kein Server nötig.</span>) oder <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Zentrale Option mit pgvector; benötigt einen Server.</span>).
+3. <span class="ci-ui" data-key="ObsTestConnection">Verbindung testen</span> und <span class="ci-ui" data-key="SaveSelection">Auswahl speichern</span>.
+4. <span class="ci-ui" data-key="CurrentDatabase">Aktuelle Datenbank</span> ([unten](#current-database)).
 
 ## Aktuelle Datenbank {#current-database}
 
 | Angabe | Anzeige |
 |---|---|
-| <span class="ci-ui">Anbieter</span> | SQLite oder PostgreSQL. |
-| <span class="ci-ui">Konfiguriert durch</span> | <span class="ci-ui">Standard (SQLite im Datenverzeichnis)</span>, <span class="ci-ui">Administratorauswahl (database.json)</span> oder <span class="ci-ui">Konfiguration (appsettings / Umgebung)</span>. |
-| <span class="ci-ui">Verbindungszeichenfolge</span> | Mit ersetztem Passwort. Für die standardmässige SQLite-Datenbank: die Datei `contextindex.db` im Datenverzeichnis. |
-| <span class="ci-ui">Datenverzeichnis</span> | Siehe [Das Datenverzeichnis](./data-directory). |
+| <span class="ci-ui" data-key="AiProvider">Anbieter</span> | SQLite oder PostgreSQL. |
+| <span class="ci-ui" data-key="ConfigurationSource">Konfiguriert durch</span> | <span class="ci-ui" data-key="SourceDefault">Standard (SQLite im Datenverzeichnis)</span>, <span class="ci-ui" data-key="SourceSelection">Administratorauswahl (database.json)</span> oder <span class="ci-ui" data-key="SourceConfiguration">Konfiguration (appsettings / Umgebung)</span>. |
+| <span class="ci-ui" data-key="ConnectionString">Verbindungszeichenfolge</span> | Mit ersetztem Passwort. Für die standardmässige SQLite-Datenbank: die Datei `contextindex.db` im Datenverzeichnis. |
+| <span class="ci-ui" data-key="DataDirectory">Datenverzeichnis</span> | Siehe [Das Datenverzeichnis](./data-directory). |
 
 Nach einer gespeicherten Auswahl, die noch nicht aktiv ist: <span class="ci-ui">… wurde am … von … ausgewählt; die Auswahl wird nach einem Neustart wirksam.</span>
 
@@ -56,21 +56,21 @@ Nach einer gespeicherten Auswahl, die noch nicht aktiv ist: <span class="ci-ui">
 />
 
 1. <span class="ci-ui">Vorhandene Daten von SQLite nach PostgreSQL migrieren</span> (oder umgekehrt), mit
-   <span class="ci-ui">Diese Funktion ist derzeit nicht verfügbar.</span> Diese Option erscheint, sobald sich der ausgewählte Anbieter vom
+   <span class="ci-ui" data-key="FeatureNotAvailable">Diese Funktion ist derzeit nicht verfügbar.</span> Diese Option erscheint, sobald sich der ausgewählte Anbieter vom
    aktuellen unterscheidet, und ist immer deaktiviert: Das Übertragen der Verwaltungsdaten zwischen Datenbanksystemen ist noch nicht verfügbar. Ein Wechsel
    beginnt daher mit einer **leeren** Verwaltungsdatenbank.
-2. <span class="ci-ui">Die PostgreSQL-Rolle braucht CREATEDB: Jedes Projekt kann eine eigene Datenbank erhalten. „Verbindung testen“ prüft das, ohne das Recht wird das Speichern abgelehnt.</span>
-3. <span class="ci-ui">Verbindung</span>, wenn unter [Datenbankverbindungen](./database-connections) ein PostgreSQL-Server gespeichert ist:
+2. <span class="ci-ui" data-key="DbCreateDbRequiredHint">Die PostgreSQL-Rolle braucht CREATEDB: Jedes Projekt kann eine eigene Datenbank erhalten. „Verbindung testen“ prüft das, ohne das Recht wird das Speichern abgelehnt.</span>
+3. <span class="ci-ui" data-key="DbConnectionSource">Verbindung</span>, wenn unter [Datenbankverbindungen](./database-connections) ein PostgreSQL-Server gespeichert ist:
    - <span class="ci-ui">Gespeicherte Verbindung verwenden: host:port</span> – <span class="ci-ui">… aus Datenbankverbindungen, Rolle …. Das gespeicherte Passwort bleibt auf dem Server.</span> (die Standardeinstellung);
-   - <span class="ci-ui">Verbindungszeichenfolge manuell eingeben</span> – <span class="ci-ui">Beliebiger PostgreSQL-Server mit pgvector, auch mit anderen Zugangsdaten.</span>
+   - <span class="ci-ui" data-key="DbEnterConnectionString">Verbindungszeichenfolge manuell eingeben</span> – <span class="ci-ui" data-key="DbEnterConnectionStringHint">Beliebiger PostgreSQL-Server mit pgvector, auch mit anderen Zugangsdaten.</span>
 
-   Ohne gespeicherten Server: <span class="ci-ui">Keine gespeicherte PostgreSQL-Verbindung</span> – <span class="ci-ui">Speichere den Server einmal unter Datenbankverbindungen, um ihn hier ohne erneute Passworteingabe auszuwählen – oder gib unten eine Verbindungszeichenfolge ein.</span> mit
-   <span class="ci-ui">Gespeicherte Verbindung anlegen</span>.
-4. Bei Verwendung der gespeicherten Verbindung: <span class="ci-ui">Name der Verwaltungsdatenbank</span> (Standard `contextindex`, höchstens 63 Zeichen):
-   <span class="ci-ui">Datenbank für die Verwaltungsdaten auf dem gespeicherten Server (die Migrationen legen sie an, falls sie fehlt). Die Verbindung nutzt den gespeicherten Bereitstellungsbenutzer; für den Neustart wird eine verschlüsselte Kopie gespeichert – speichere also erneut, nachdem du das Passwort der Verbindung geändert hast.</span> Bei manueller Eingabe: <span class="ci-ui">Verbindungszeichenfolge</span>, zum Beispiel
+   Ohne gespeicherten Server: <span class="ci-ui" data-key="DbNoSavedConnectionTitle">Keine gespeicherte PostgreSQL-Verbindung</span> – <span class="ci-ui" data-key="DbNoSavedConnection">Speichere den Server einmal unter Datenbankverbindungen, um ihn hier ohne erneute Passworteingabe auszuwählen – oder gib unten eine Verbindungszeichenfolge ein.</span> mit
+   <span class="ci-ui" data-key="DbCreateSavedConnection">Gespeicherte Verbindung anlegen</span>.
+4. Bei Verwendung der gespeicherten Verbindung: <span class="ci-ui" data-key="DbManagementDatabaseName">Name der Verwaltungsdatenbank</span> (Standard `contextindex`, höchstens 63 Zeichen):
+   <span class="ci-ui" data-key="DbManagementDatabaseNameHint">Datenbank für die Verwaltungsdaten auf dem gespeicherten Server (die Migrationen legen sie an, falls sie fehlt). Die Verbindung nutzt den gespeicherten Bereitstellungsbenutzer; für den Neustart wird eine verschlüsselte Kopie gespeichert – speichere also erneut, nachdem du das Passwort der Verbindung geändert hast.</span> Bei manueller Eingabe: <span class="ci-ui" data-key="ConnectionString">Verbindungszeichenfolge</span>, zum Beispiel
    `Host=db;Database=contextindex;Username=contextindex;Password=…` (die Schaltfläche mit dem Augensymbol blendet sie ein oder aus).
 
-Für SQLite kann die Verbindungszeichenfolge leer bleiben: <span class="ci-ui">Leer = contextindex.db im Datenverzeichnis</span>.
+Für SQLite kann die Verbindungszeichenfolge leer bleiben: <span class="ci-ui" data-key="SqliteConnectionHint">Leer = contextindex.db im Datenverzeichnis</span>.
 
 ## Testen, speichern und neu starten {#test-save-and-restart}
 
@@ -80,10 +80,10 @@ Für SQLite kann die Verbindungszeichenfolge leer bleiben: <span class="ci-ui">L
    Server, ein Server, der gerade startet, ein falsches Passwort, …), statt den unverarbeiteten Fehler des Datenbanktreibers anzuzeigen. Bei PostgreSQL wird auch gemeldet, ob die Rolle
    Datenbanken anlegen kann: <span class="ci-msg">'…' kann Datenbanken anlegen (CREATEDB), wie es Projektdatenbanken erfordern.</span> oder
    <span class="ci-msg">'…' kann keine Datenbanken anlegen. Jedes Projekt kann eine eigene PostgreSQL-Datenbank erhalten, daher braucht diese Rolle CREATEDB. Erteile das Recht mit: ALTER ROLE … CREATEDB;</span>
-   Wenn der Test feststellt, dass pgvector fehlt, erscheint unter dem Ergebnis die Anleitung <span class="ci-ui">So behebst du es</span>: siehe
+   Wenn der Test feststellt, dass pgvector fehlt, erscheint unter dem Ergebnis die Anleitung <span class="ci-ui" data-key="PgvGuideTitle">So behebst du es</span>: siehe
    [die pgvector-Anleitung](./database-connections#the-pgvector-how-to-fix-guide).
 2. **Auswahl speichern** fragt <span class="ci-ui">Verwaltungsdatenbank auf … umstellen? Nach dem Neustart beginnt ContextIndex mit einer leeren Verwaltungsdatenbank: Benutzer, Einstellungen, API-Schlüssel, Projekte und Verläufe werden nicht übertragen.</span> Die Auswahl wird verschlüsselt in
-   `database.json` im Datenverzeichnis gespeichert und bestätigt: <span class="ci-ui">Auswahl gespeichert. Starte ContextIndex neu und indiziere danach alle Projekte neu – vorhandene Daten werden nicht migriert.</span> (Audit-Aktion `database.selection-saved`).
+   `database.json` im Datenverzeichnis gespeichert und bestätigt: <span class="ci-ui" data-key="DatabaseSelectionSaved">Auswahl gespeichert. Starte ContextIndex neu und indiziere danach alle Projekte neu – vorhandene Daten werden nicht migriert.</span> (Audit-Aktion `database.selection-saved`).
 3. **Starte** ContextIndex **neu**. Beim Start verwendet ContextIndex die neue Datenbank (eine leere PostgreSQL-Datenbank erhält ihr Schema), und die
    [Ersteinrichtung](../getting-started/first-run-setup) fordert erneut dazu auf, einen Administrator anzulegen.
 
@@ -101,7 +101,7 @@ wenn diese Datenbank noch existiert.
 ## Wenn die Datenbank durch die Konfiguration festgelegt ist {#when-the-database-is-set-by-configuration}
 
 Wenn `ContextIndex:Database:Provider` (oder eine Verbindungszeichenfolge) in `appsettings.json` oder über Umgebungsvariablen festgelegt ist, zeigt die Seite
-<span class="ci-ui">Die Datenbank ist per Konfiguration (appsettings oder Umgebungsvariablen) festgelegt und kann hier nicht geändert werden.</span> an, und
+<span class="ci-ui" data-key="DatabaseLocked">Die Datenbank ist per Konfiguration (appsettings oder Umgebungsvariablen) festgelegt und kann hier nicht geändert werden.</span> an, und
 alle Bedienelemente sind deaktiviert. Ändere stattdessen die Konfiguration und starte ContextIndex neu:
 
 ```bash
@@ -156,12 +156,12 @@ Rangfolge, sodass die Suche durchgehend funktioniert. Eine leere Datenbank erhä
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Eine Verbindungszeichenfolge ist erforderlich.</span> | PostgreSQL mit manueller Verbindung und leerem Feld. | Gib die Verbindungszeichenfolge ein oder verwende die gespeicherte Verbindung. |
+| <span class="ci-msg" data-key="ConnectionStringRequired">Eine Verbindungszeichenfolge ist erforderlich.</span> | PostgreSQL mit manueller Verbindung und leerem Feld. | Gib die Verbindungszeichenfolge ein oder verwende die gespeicherte Verbindung. |
 | <span class="ci-msg">Die Verwaltungsdatenbank wurde nicht geändert. '…' kann keine Datenbanken anlegen. …</span> | Der Rolle fehlt CREATEDB. | Führe `ALTER ROLE … CREATEDB;` als Superuser aus und speichere dann erneut. |
-| <span class="ci-msg">Die Verwaltungsdatenbank ist durch die Konfiguration festgelegt (appsettings oder Umgebungsvariablen) und kann hier nicht geändert werden.</span> | Siehe oben. | Ändere die Konfiguration. |
-| <span class="ci-msg">Gib eine Verbindungszeichenfolge ein oder verwende die gespeicherte PostgreSQL-Verbindung mit einem Datenbanknamen.</span> | Weder eine Verbindungszeichenfolge noch ein Datenbankname wurde angegeben. | Gib eine der beiden Angaben ein. |
-| <span class="ci-msg">Die gespeicherte Verbindung kann nur für PostgreSQL verwendet werden.</span> | API-Anfrage mit SQLite und der gespeicherten Verbindung. | |
-| <span class="ci-ui">PostgreSQL ist nicht Teil dieser Installation. Stelle die PostgreSQL-Provider-Assembly mit dem Host bereit, um es zu aktivieren.</span> | Ein Build ohne PostgreSQL-Anbieter. | Verwende die Standardpakete. |
+| <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">Die Verwaltungsdatenbank ist durch die Konfiguration festgelegt (appsettings oder Umgebungsvariablen) und kann hier nicht geändert werden.</span> | Siehe oben. | Ändere die Konfiguration. |
+| <span class="ci-msg" data-key="Svc_ManagementConnectionStringRequired">Gib eine Verbindungszeichenfolge ein oder verwende die gespeicherte PostgreSQL-Verbindung mit einem Datenbanknamen.</span> | Weder eine Verbindungszeichenfolge noch ein Datenbankname wurde angegeben. | Gib eine der beiden Angaben ein. |
+| <span class="ci-msg" data-key="Svc_ManagementSavedConnectionPostgresOnly">Die gespeicherte Verbindung kann nur für PostgreSQL verwendet werden.</span> | API-Anfrage mit SQLite und der gespeicherten Verbindung. | |
+| <span class="ci-ui" data-key="PostgresNotAvailable">PostgreSQL ist nicht Teil dieser Installation. Stelle die PostgreSQL-Provider-Assembly mit dem Host bereit, um es zu aktivieren.</span> | Ein Build ohne PostgreSQL-Anbieter. | Verwende die Standardpakete. |
 | Die Verbindungsfehler des Tests (Host nicht gefunden, Authentifizierung fehlgeschlagen, pgvector fehlt …) | | Siehe [Was „Verbindung testen“ prüft](../getting-started/first-run-setup#what-test-connection-checks), [PostgreSQL-Verbindung](../troubleshooting/postgresql-connection) und [pgvector ist nicht verfügbar](../troubleshooting/pgvector-not-available). |
 
 ## Anwendungsfälle {#use-cases}

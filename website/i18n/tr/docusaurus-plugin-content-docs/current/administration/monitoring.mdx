@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **İzleme ayarları**, yöneticinin yerleşik izlemeyi ayarladığı yerdir: nelerin kaydedileceğini, ne kadar süre tutulacağını ve ne zaman uyarı
 oluşturulacağını belirler. Ayrıca geçerli sınırları gösterir ve destek için tanılama paketini sunar. Kenar çubuğunda
-**Yönetim → İzleme ayarları** yolundan açın (adres: `/admin/monitoring`). Yalnızca yöneticiler görebilir. Alt başlık: <span class="ci-ui">Yerleşik izlemenin örnekleme, saklama ve uyarı eşikleri; geçerli bütçeler; tanılama paketi.</span>
+**Yönetim → İzleme ayarları** yolundan açın (adres: `/admin/monitoring`). Yalnızca yöneticiler görebilir. Alt başlık: <span class="ci-ui" data-key="MonitoringSettingsSubtitle">Yerleşik izlemenin örnekleme, saklama ve uyarı eşikleri; geçerli bütçeler; tanılama paketi.</span>
 
 İzleme yereldir: veriler uygulama veritabanında kalır ve [Gözlemlenebilirlik](./observability) sayfasında (veya `OTEL_EXPORTER_OTLP_ENDPOINT` ile)
 bir OpenTelemetry uç noktası yapılandırılmadıkça hiçbir şey makineden dışarı çıkmaz. Bu verileri gösteren sayfalar kullanıcı
@@ -24,34 +24,34 @@ Uygulama günlüğü ayrıca diskte tutulur ve [Günlükler](./logs) sayfasında
   ]}
 />
 
-1. <span class="ci-ui">Tanılama paketini indir</span> ve <span class="ci-ui">Diğer biçimler</span>
+1. <span class="ci-ui" data-key="DownloadDiagnosticsPackage">Tanılama paketini indir</span> ve <span class="ci-ui" data-key="DiagnosticsOtherFormats">Diğer biçimler</span>
    ([aşağıda](#the-diagnostics-package)).
-2. <span class="ci-ui">Toplama</span>: nelerin kaydedileceği ([aşağıda](#collection)).
-3. <span class="ci-ui">Saklama</span>: ne kadar süre tutulacağı ([aşağıda](#retention)).
+2. <span class="ci-ui" data-key="Collection">Toplama</span>: nelerin kaydedileceği ([aşağıda](#collection)).
+3. <span class="ci-ui" data-key="PluginDataRetention">Saklama</span>: ne kadar süre tutulacağı ([aşağıda](#retention)).
 
-Daha aşağıda: <span class="ci-ui">Uyarı eşikleri</span>, kaydetme çubuğu, <span class="ci-ui">Bakım</span> ve
-<span class="ci-ui">Kullanım ve kaynak bütçeleri</span>.
+Daha aşağıda: <span class="ci-ui" data-key="AlertThresholds">Uyarı eşikleri</span>, kaydetme çubuğu, <span class="ci-ui" data-key="MaintenanceActions">Bakım</span> ve
+<span class="ci-ui" data-key="Budgets">Kullanım ve kaynak bütçeleri</span>.
 
-Alttaki çubukta bulunan <span class="ci-ui">Kaydet</span>, üç bölümü birlikte kaydeder (<span class="ci-ui">İzleme ayarları kaydedildi.</span>);
-<span class="ci-ui">Değişiklikleri at</span> bunları yeniden yükler. Aralık dışındaki bir değer, ilgili alanda
-<span class="ci-msg">… ile … arasında bir değer girin.</span> mesajıyla işaretlenir ve <span class="ci-msg">Lütfen vurgulanan alanları düzeltin.</span>
+Alttaki çubukta bulunan <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span>, üç bölümü birlikte kaydeder (<span class="ci-ui" data-key="MonitoringSettingsSaved">İzleme ayarları kaydedildi.</span>);
+<span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span> bunları yeniden yükler. Aralık dışındaki bir değer, ilgili alanda
+<span class="ci-msg">… ile … arasında bir değer girin.</span> mesajıyla işaretlenir ve <span class="ci-msg" data-key="ValidationFailedMessage">Lütfen vurgulanan alanları düzeltin.</span>
 bildirimi gösterilir; bu durumda hiçbir şey kaydedilmez. Her kaydetme işlemi denetim günlüğüne kaydedilir (`monitoring-settings.updated`, her değişiklik
-`Name: old → new` biçimindedir). Ayarlar okunamazsa sayfa, yeniden deneme düğmesiyle birlikte <span class="ci-msg">İzleme ayarları yüklenemedi.</span>
+`Name: old → new` biçimindedir). Ayarlar okunamazsa sayfa, yeniden deneme düğmesiyle birlikte <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">İzleme ayarları yüklenemedi.</span>
 mesajını gösterir.
 
 ## Toplama {#collection}
 
-<span class="ci-ui">Neyin kaydedildiği. Bir OpenTelemetry uç noktası yapılandırılmadıkça hiçbir şey bu makineden dışarı çıkmaz.</span>
+<span class="ci-ui" data-key="CollectionHint">Neyin kaydedildiği. Bir OpenTelemetry uç noktası yapılandırılmadıkça hiçbir şey bu makineden dışarı çıkmaz.</span>
 
 | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|
-| <span class="ci-ui">İstek analizini ve kaynak geçmişini kaydet</span> | açık | | <span class="ci-ui">Kapalı: yeni bir şey kaydedilmez; mevcut veriler saklama süresi bunları kaldırana kadar tutulur.</span> |
-| <span class="ci-ui">MCP istemci etiketlerini sakla</span> | açık | | <span class="ci-ui">MCP istemcilerinin bildirdiği clientInfo adı (kendi bildirdiği, güvenilmez).</span> MCP analizlerini istemciye göre gruplandırır. |
-| <span class="ci-ui">Kaynak örnekleme aralığı</span> | 1 sn | 1–300 sn | <span class="ci-ui">1 sn, saniyelik canlı grafikler sağlar (Görev Yöneticisi gibi); sistem izleyicisi ölçümün maliyetini gösterir.</span> |
+| <span class="ci-ui" data-key="CollectionEnabled">İstek analizini ve kaynak geçmişini kaydet</span> | açık | | <span class="ci-ui" data-key="CollectionEnabledHint">Kapalı: yeni bir şey kaydedilmez; mevcut veriler saklama süresi bunları kaldırana kadar tutulur.</span> |
+| <span class="ci-ui" data-key="StoreMcpClientLabels">MCP istemci etiketlerini sakla</span> | açık | | <span class="ci-ui" data-key="StoreMcpClientLabelsHint">MCP istemcilerinin bildirdiği clientInfo adı (kendi bildirdiği, güvenilmez).</span> MCP analizlerini istemciye göre gruplandırır. |
+| <span class="ci-ui" data-key="SampleInterval">Kaynak örnekleme aralığı</span> | 1 sn | 1–300 sn | <span class="ci-ui" data-key="SampleIntervalHint">1 sn, saniyelik canlı grafikler sağlar (Görev Yöneticisi gibi); sistem izleyicisi ölçümün maliyetini gösterir.</span> |
 
 ## Saklama {#retention}
 
-<span class="ci-ui">İzleme verilerinin ne kadar süre tutulacağı; günlük bakım bunu uygular.</span>
+<span class="ci-ui" data-key="RetentionHint">İzleme verilerinin ne kadar süre tutulacağı; günlük bakım bunu uygular.</span>
 
 <Screenshot
   name="monitoring-settings/retention"
@@ -65,30 +65,30 @@ mesajını gösterir.
   ]}
 />
 
-1. <span class="ci-ui">Kaynak geçmişi</span>: <span class="ci-ui">Örnekler (varsayılan olarak her saniye) bir saat bellekte tutulur ve dakikalık dilimler olarak saklanır; saatlik ve günlük özetler ortalama, en düşük, en yüksek ve 95. yüzdelik değeri daha uzun tutar. Uzun aralıklar özetlerden okunur.</span>
-2. <span class="ci-ui">API ve MCP analizleri</span>: istek analizleri için aynı üç katman.
-3. <span class="ci-ui">Kayıtlar</span>: dizinleme çalışmaları, çözülmüş bildirimler ve kaydedilen sorgu metni.
-4. <span class="ci-ui">Tahmini depolama</span>: veri türü başına <span class="ci-ui">Günlük satır</span> (son günlerde ölçülen değer;
-   `~` işareti bir tahmini belirtir), <span class="ci-ui">Saklama</span> ve <span class="ci-ui">Tahmini boyut</span>. Siz yazarken değişir.
-   Saklama süresi başka bir yerde ayarlanan veriler için <span class="ci-ui">Kendi ayarlarında değiştirin</span> bağlantısı ilgili ayara yönlendirir.
+1. <span class="ci-ui" data-key="RetentionResourceHistory">Kaynak geçmişi</span>: <span class="ci-ui" data-key="RetentionTiersHint">Örnekler (varsayılan olarak her saniye) bir saat bellekte tutulur ve dakikalık dilimler olarak saklanır; saatlik ve günlük özetler ortalama, en düşük, en yüksek ve 95. yüzdelik değeri daha uzun tutar. Uzun aralıklar özetlerden okunur.</span>
+2. <span class="ci-ui" data-key="RetentionRequestAnalytics">API ve MCP analizleri</span>: istek analizleri için aynı üç katman.
+3. <span class="ci-ui" data-key="RetentionRecords">Kayıtlar</span>: dizinleme çalışmaları, çözülmüş bildirimler ve kaydedilen sorgu metni.
+4. <span class="ci-ui" data-key="StorageEstimateTitle">Tahmini depolama</span>: veri türü başına <span class="ci-ui" data-key="StorageRowsPerDay">Günlük satır</span> (son günlerde ölçülen değer;
+   `~` işareti bir tahmini belirtir), <span class="ci-ui" data-key="PluginDataRetention">Saklama</span> ve <span class="ci-ui" data-key="StorageEstimated">Tahmini boyut</span>. Siz yazarken değişir.
+   Saklama süresi başka bir yerde ayarlanan veriler için <span class="ci-ui" data-key="StorageEditElsewhere">Kendi ayarlarında değiştirin</span> bağlantısı ilgili ayara yönlendirir.
 5. Toplam: <span class="ci-ui">Toplam yaklaşık … (…). Tahminler dizinleri içerir; silme sonrasında veritabanı dosyası yalnızca sıkıştırıldığında küçülür.</span>
 
 Her katman alanının altında <span class="ci-ui">Günde yaklaşık … satırla …</span>, tahmini boyutu gösterir.
 
 | Ayar | Varsayılan | Aralık |
 |---|---|---|
-| Kaynak geçmişi · <span class="ci-ui">Dakikalık dilimler</span> | 7 gün | 1–365 |
-| Kaynak geçmişi · <span class="ci-ui">Saatlik özetler</span> | 365 gün | en az dakikalık dilimler kadar, en fazla 3650 |
-| Kaynak geçmişi · <span class="ci-ui">Günlük özetler</span> | 1825 gün | en az saatlik özetler kadar, en fazla 3650 |
-| API ve MCP analizleri · <span class="ci-ui">Dakikalık dilimler</span> | 7 gün | 1–365 |
-| API ve MCP analizleri · <span class="ci-ui">Saatlik özetler</span> | 90 gün | en az dakikalık dilimler kadar, en fazla 3650 |
-| API ve MCP analizleri · <span class="ci-ui">Günlük özetler</span> | 1825 gün | en az saatlik özetler kadar, en fazla 3650 |
-| <span class="ci-ui">Dizinleme çalışmaları</span> | 365 gün | 7–3650. Her projenin son çalışması ve son başarılı çalışması her zaman tutulur. |
-| <span class="ci-ui">Çözülmüş bildirimler</span> | 90 gün | 1–3650 |
-| <span class="ci-ui">Kaydedilen sorgu metni</span> | 7 gün | 1–365. Yalnızca sorgu metni kaydediliyorsa uygulanır ([Ayarlar](./settings)). |
+| Kaynak geçmişi · <span class="ci-ui" data-key="RawMetricsRetention">Dakikalık dilimler</span> | 7 gün | 1–365 |
+| Kaynak geçmişi · <span class="ci-ui" data-key="RollupRetention">Saatlik özetler</span> | 365 gün | en az dakikalık dilimler kadar, en fazla 3650 |
+| Kaynak geçmişi · <span class="ci-ui" data-key="DayRollupRetention">Günlük özetler</span> | 1825 gün | en az saatlik özetler kadar, en fazla 3650 |
+| API ve MCP analizleri · <span class="ci-ui" data-key="RawMetricsRetention">Dakikalık dilimler</span> | 7 gün | 1–365 |
+| API ve MCP analizleri · <span class="ci-ui" data-key="RollupRetention">Saatlik özetler</span> | 90 gün | en az dakikalık dilimler kadar, en fazla 3650 |
+| API ve MCP analizleri · <span class="ci-ui" data-key="DayRollupRetention">Günlük özetler</span> | 1825 gün | en az saatlik özetler kadar, en fazla 3650 |
+| <span class="ci-ui" data-key="IndexRunRetention">Dizinleme çalışmaları</span> | 365 gün | 7–3650. Her projenin son çalışması ve son başarılı çalışması her zaman tutulur. |
+| <span class="ci-ui" data-key="NotificationRetention">Çözülmüş bildirimler</span> | 90 gün | 1–3650 |
+| <span class="ci-ui" data-key="QueryTextRetention">Kaydedilen sorgu metni</span> | 7 gün | 1–365. Yalnızca sorgu metni kaydediliyorsa uygulanır ([Ayarlar](./settings)). |
 
-Altındaki katmandan daha kısa bir özet saklama süresi reddedilir: <span class="ci-msg">En az dakikalık dilim saklama süresi kadar ve en fazla 3650 gün girin.</span>
-veya <span class="ci-msg">En az saatlik özetlerin saklama süresini, en fazla 3650 gün girin.</span> En uzun saklama süresi,
+Altındaki katmandan daha kısa bir özet saklama süresi reddedilir: <span class="ci-msg" data-key="RollupRetentionError">En az dakikalık dilim saklama süresi kadar ve en fazla 3650 gün girin.</span>
+veya <span class="ci-msg" data-key="DayRollupRetentionError">En az saatlik özetlerin saklama süresini, en fazla 3650 gün girin.</span> En uzun saklama süresi,
 izleme sayfalarının özel bir aralıkta ne kadar geriye gidebileceğini de sınırlar.
 
 Depolama tahmini, diğer ayarlar tarafından tutulan verileri de listeler: kullanım olayları, denetim günlüğü, yapay zekâ sohbeti kullanımı ve konuşmalar.
@@ -99,7 +99,7 @@ Diskteki günlük dosyalarının [Gözlemlenebilirlik](./observability#local-log
 
 ## Uyarı eşikleri {#alert-thresholds}
 
-<span class="ci-ui">Her dakika değerlendirilir; koşul ortadan kalktığında bildirimler otomatik olarak çözülür.</span>
+<span class="ci-ui" data-key="AlertThresholdsHint">Her dakika değerlendirilir; koşul ortadan kalktığında bildirimler otomatik olarak çözülür.</span>
 
 <Screenshot
   name="monitoring-settings/thresholds"
@@ -108,23 +108,23 @@ Diskteki günlük dosyalarının [Gözlemlenebilirlik](./observability#local-log
 
 | Ayar | Varsayılan | Aralık | Oluşturduğu uyarı |
 |---|---|---|---|
-| <span class="ci-ui">Uyarı oluştur</span> | açık | | Kapalı: yeni uyarı oluşturulmaz. |
-| <span class="ci-ui">Ana bilgisayar CPU (5 dakikalık ortalama)</span> | %90 | 1–100 | Yüksek CPU kullanımı |
-| <span class="ci-ui">Ana bilgisayar belleği</span> | %90 | 1–100 | Yüksek bellek kullanımı |
-| <span class="ci-ui">Boş disk alanı şunun altında</span> | %10 | 0–99 | Düşük disk alanı (veri dizininin bulunduğu birim) |
-| <span class="ci-ui">Tüm birimlerde boş alanı denetle</span> | kapalı | | <span class="ci-ui">Boş alan eşiğini yalnızca veri dizinini içeren birime değil, her sabit birime uygula.</span> |
-| <span class="ci-ui">Disk etkin süresi uyarısı</span> | 0 (kapalı) | %0–100 | Disk meşgul (5 dakikalık ortalama) |
-| <span class="ci-ui">Ağ hatası uyarısı</span> | 0 (kapalı) | 0–1.000.000 /dk | Ağ hataları (alma ve gönderme, 5 dakikalık ortalama) |
-| <span class="ci-ui">GPU belleği uyarısı</span> | 0 (kapalı) | %0–100 | GPU belleği neredeyse dolu. Varsayılan olarak kapalıdır: yerel yapay zekâ modelleri genellikle GPU belleğini bilerek doldurur. |
-| <span class="ci-ui">Sıcaklık uyarısı</span> | 0 (kapalı) | 0–150 °C | Yüksek sıcaklık (herhangi bir sensör veya GPU, 5 dakikalık ortalama) |
-| <span class="ci-ui">HTTP API hata oranı (15 dk)</span> | %10 | 1–100 | HTTP API hatalarında ani artış (5xx ve zaman aşımları) |
-| <span class="ci-ui">Hata oranı için minimum istek sayısı</span> | 20 | 1–1.000.000 | Hata oranı yalnızca 15 dakika içindeki istek sayısı bu değeri aştığında değerlendirilir. |
-| <span class="ci-ui">Reddedilen MCP istekleri (15 dk)</span> | 20 | 1–1.000.000 | Reddedilen MCP istekleri (401/403) |
-| <span class="ci-ui">Hız sınırına takılan istekler (15 dk)</span> | 100 | 0–1.000.000 | Hız sınırlarına ulaşıldı. <span class="ci-ui">Uyarı oluşturan, hız sınırları tarafından reddedilmiş API ve MCP isteği sayısı (0 = kapalı).</span> |
-| <span class="ci-ui">Yavaş istek eşiği (P95)</span> | 3000 ms | 10–600.000 | Uyarı oluşturmaz: analiz sayfaları, 95. yüzdelik değeri bu süreden daha yavaş olan işlemleri işaretler. |
-| <span class="ci-ui">Dizinin güncelliğini yitirme süresi</span> | 72 sa | 1–87.600 | Güncel olmayan dizin; zamanlanmış veya izlemeye dayalı dizinlemesi olan ve son başarılı çalışması bu süreden daha eski olan projeler için. |
+| <span class="ci-ui" data-key="AlertsEnabled">Uyarı oluştur</span> | açık | | Kapalı: yeni uyarı oluşturulmaz. |
+| <span class="ci-ui" data-key="CpuWarning">Ana bilgisayar CPU (5 dakikalık ortalama)</span> | %90 | 1–100 | Yüksek CPU kullanımı |
+| <span class="ci-ui" data-key="HostMemory">Ana bilgisayar belleği</span> | %90 | 1–100 | Yüksek bellek kullanımı |
+| <span class="ci-ui" data-key="DiskFreeWarning">Boş disk alanı şunun altında</span> | %10 | 0–99 | Düşük disk alanı (veri dizininin bulunduğu birim) |
+| <span class="ci-ui" data-key="DiskFreeAllVolumes">Tüm birimlerde boş alanı denetle</span> | kapalı | | <span class="ci-ui" data-key="DiskFreeAllVolumesHint">Boş alan eşiğini yalnızca veri dizinini içeren birime değil, her sabit birime uygula.</span> |
+| <span class="ci-ui" data-key="DiskActiveWarning">Disk etkin süresi uyarısı</span> | 0 (kapalı) | %0–100 | Disk meşgul (5 dakikalık ortalama) |
+| <span class="ci-ui" data-key="NetworkErrorsWarning">Ağ hatası uyarısı</span> | 0 (kapalı) | 0–1.000.000 /dk | Ağ hataları (alma ve gönderme, 5 dakikalık ortalama) |
+| <span class="ci-ui" data-key="GpuMemoryWarning">GPU belleği uyarısı</span> | 0 (kapalı) | %0–100 | GPU belleği neredeyse dolu. Varsayılan olarak kapalıdır: yerel yapay zekâ modelleri genellikle GPU belleğini bilerek doldurur. |
+| <span class="ci-ui" data-key="TemperatureWarning">Sıcaklık uyarısı</span> | 0 (kapalı) | 0–150 °C | Yüksek sıcaklık (herhangi bir sensör veya GPU, 5 dakikalık ortalama) |
+| <span class="ci-ui" data-key="ApiErrorRateWarning">HTTP API hata oranı (15 dk)</span> | %10 | 1–100 | HTTP API hatalarında ani artış (5xx ve zaman aşımları) |
+| <span class="ci-ui" data-key="ApiErrorMinimumRequests">Hata oranı için minimum istek sayısı</span> | 20 | 1–1.000.000 | Hata oranı yalnızca 15 dakika içindeki istek sayısı bu değeri aştığında değerlendirilir. |
+| <span class="ci-ui" data-key="McpAuthFailureWarning">Reddedilen MCP istekleri (15 dk)</span> | 20 | 1–1.000.000 | Reddedilen MCP istekleri (401/403) |
+| <span class="ci-ui" data-key="NtfRateLimitedWarning">Hız sınırına takılan istekler (15 dk)</span> | 100 | 0–1.000.000 | Hız sınırlarına ulaşıldı. <span class="ci-ui" data-key="NtfRateLimitedWarningHint">Uyarı oluşturan, hız sınırları tarafından reddedilmiş API ve MCP isteği sayısı (0 = kapalı).</span> |
+| <span class="ci-ui" data-key="SlowRequestWarning">Yavaş istek eşiği (P95)</span> | 3000 ms | 10–600.000 | Uyarı oluşturmaz: analiz sayfaları, 95. yüzdelik değeri bu süreden daha yavaş olan işlemleri işaretler. |
+| <span class="ci-ui" data-key="StaleIndexHours">Dizinin güncelliğini yitirme süresi</span> | 72 sa | 1–87.600 | Güncel olmayan dizin; zamanlanmış veya izlemeye dayalı dizinlemesi olan ve son başarılı çalışması bu süreden daha eski olan projeler için. |
 
-<span class="ci-ui">0 bu uyarıyı kapatır.</span> ifadesi, kapatılabilen eşikleri belirtir. Uyarılar bildirim zilinde ve
+<span class="ci-ui" data-key="ZeroIsOff">0 bu uyarıyı kapatır.</span> ifadesi, kapatılabilen eşikleri belirtir. Uyarılar bildirim zilinde ve
 [İşlemler panosu](../user-guide/operations-dashboard) sayfasında görünür; [Bildirimler](./notifications) sayfasındaki yapılandırmaya göre
 e-posta, Telegram veya webhook'lar aracılığıyla iletilir (*Kaynaklar* ve *Kullanım* olay grupları).
 
@@ -140,45 +140,45 @@ e-posta, Telegram veya webhook'lar aracılığıyla iletilir (*Kaynaklar* ve *Ku
   ]}
 />
 
-1. <span class="ci-ui">Saklamayı şimdi uygula</span>: <span class="ci-ui">Günlük bakımı beklemek yerine saklama sürelerini şimdi uygulayın.</span>
-   <span class="ci-ui">Saklama sürelerinden daha eski izleme verileri şimdi silinsin mi? Bu işlem geri alınamaz.</span> sorusunu sorar
+1. <span class="ci-ui" data-key="RunRetentionNow">Saklamayı şimdi uygula</span>: <span class="ci-ui" data-key="RunRetentionHint">Günlük bakımı beklemek yerine saklama sürelerini şimdi uygulayın.</span>
+   <span class="ci-ui" data-key="RunRetentionConfirm">Saklama sürelerinden daha eski izleme verileri şimdi silinsin mi? Bu işlem geri alınamaz.</span> sorusunu sorar
    ve ardından <span class="ci-ui">… dakikalık dilim, … saatlik ve … günlük özet, … bildirim ve … dizinleme çalışması kaldırıldı; … sorgu metni temizlendi.</span>
    sonucunu bildirir (denetim eylemi: `monitoring.retention-completed`).
-2. <span class="ci-ui">Uyarıları şimdi değerlendir</span>: eşikleri hemen denetler (<span class="ci-ui">Uyarılar değerlendirildi.</span>).
-   İzleme yapılandırma ile devre dışı bırakıldığında: <span class="ci-msg">Uyarılar yapılandırma ile devre dışı bırakılmış.</span>
-3. <span class="ci-ui">Kullanım ve kaynak bütçeleri</span>: <span class="ci-ui">Geçerli sınırlar (salt okunur).</span> Açıklamada mod,
+2. <span class="ci-ui" data-key="EvaluateAlertsNow">Uyarıları şimdi değerlendir</span>: eşikleri hemen denetler (<span class="ci-ui" data-key="AlertsEvaluated">Uyarılar değerlendirildi.</span>).
+   İzleme yapılandırma ile devre dışı bırakıldığında: <span class="ci-msg" data-key="AlertsDisabledByConfiguration">Uyarılar yapılandırma ile devre dışı bırakılmış.</span>
+3. <span class="ci-ui" data-key="Budgets">Kullanım ve kaynak bütçeleri</span>: <span class="ci-ui" data-key="BudgetsHint">Geçerli sınırlar (salt okunur).</span> Açıklamada mod,
    dizinlemenin kaynak sınırlaması nedeniyle şimdiye kadar kaç kez duraklatıldığı, işlemin CPU kullanımı ve çalışma kümesi belirtilir.
 
-| Bütçe | Varsayılan | <span class="ci-ui">Yapılandıran</span> |
+| Bütçe | Varsayılan | <span class="ci-ui" data-key="ConfigurationSource">Yapılandıran</span> |
 |---|---|---|
-| <span class="ci-ui">Eşzamanlı dizinleme çalışmaları</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
-| <span class="ci-ui">Dizinleme CPU bütçesi</span> | <span class="ci-ui">Sınırsız</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (işlem daha fazla CPU kullanırken arka plandaki dizinleme dosyalar arasında duraklar) |
-| <span class="ci-ui">Dizinleme bellek bütçesi</span> | <span class="ci-ui">Sınırsız</span> | `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` |
-| <span class="ci-ui">Maksimum dosya boyutu</span> | Ayarlar sayfasından | Sistem ayarları (MaxFileSizeKb) |
-| <span class="ci-ui">Embedding çalışanları (yerel ONNX oturumları)</span> | işlemci sayısı | yerleşik |
-| <span class="ci-ui">Sayfa başına arama sonucu</span>, <span class="ci-ui">Yanıt başına graf düğümü</span>, <span class="ci-ui">Graf gezinme derinliği</span> | Ayarlar sayfasından | Sistem ayarları |
-| <span class="ci-ui">Yanıt başına belge satırı</span> | 2000 | yerleşik |
-| <span class="ci-ui">Dakika başına API ve MCP isteği</span> | çağıran başına 240 | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (varsayılan: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
-| <span class="ci-ui">API ve MCP ani yük sınırı</span> | dakikalık sınır (240): bir dakikalık miktarın tamamı aynı anda | `ContextIndex:RateLimiting:ApiBurst` |
-| <span class="ci-ui">Çağıran başına kuyruktaki istekler</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
-| <span class="ci-ui">Kullanıcı başına eşzamanlı UI işlemleri</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
-| <span class="ci-ui">Zaman penceresi başına oturum açma denemesi</span> | her 5 dakika ve adres başına 10 | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
-| <span class="ci-ui">Eklenti yönetimi istekleri</span> | dakika ve kullanıcı başına 30 | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
+| <span class="ci-ui" data-key="BudgetConcurrentRuns">Eşzamanlı dizinleme çalışmaları</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
+| <span class="ci-ui" data-key="BudgetIndexingCpu">Dizinleme CPU bütçesi</span> | <span class="ci-ui" data-key="Unlimited">Sınırsız</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (işlem daha fazla CPU kullanırken arka plandaki dizinleme dosyalar arasında duraklar) |
+| <span class="ci-ui" data-key="BudgetIndexingMemory">Dizinleme bellek bütçesi</span> | <span class="ci-ui" data-key="Unlimited">Sınırsız</span> | `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` |
+| <span class="ci-ui" data-key="BudgetMaxFileSize">Maksimum dosya boyutu</span> | Ayarlar sayfasından | Sistem ayarları (MaxFileSizeKb) |
+| <span class="ci-ui" data-key="BudgetEmbeddingWorkers">Embedding çalışanları (yerel ONNX oturumları)</span> | işlemci sayısı | yerleşik |
+| <span class="ci-ui" data-key="BudgetSearchPageSize">Sayfa başına arama sonucu</span>, <span class="ci-ui" data-key="BudgetGraphNodes">Yanıt başına graf düğümü</span>, <span class="ci-ui" data-key="BudgetGraphDepth">Graf gezinme derinliği</span> | Ayarlar sayfasından | Sistem ayarları |
+| <span class="ci-ui" data-key="BudgetDocumentLines">Yanıt başına belge satırı</span> | 2000 | yerleşik |
+| <span class="ci-ui" data-key="BudgetRequestsPerMinute">Dakika başına API ve MCP isteği</span> | çağıran başına 240 | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (varsayılan: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
+| <span class="ci-ui" data-key="BudgetBurst">API ve MCP ani yük sınırı</span> | dakikalık sınır (240): bir dakikalık miktarın tamamı aynı anda | `ContextIndex:RateLimiting:ApiBurst` |
+| <span class="ci-ui" data-key="BudgetQueue">Çağıran başına kuyruktaki istekler</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
+| <span class="ci-ui" data-key="BudgetUiConcurrency">Kullanıcı başına eşzamanlı UI işlemleri</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
+| <span class="ci-ui" data-key="BudgetSignIn">Zaman penceresi başına oturum açma denemesi</span> | her 5 dakika ve adres başına 10 | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
+| <span class="ci-ui" data-key="BudgetPluginAdmin">Eklenti yönetimi istekleri</span> | dakika ve kullanıcı başına 30 | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
 Bunları yapılandırmada değiştirin ve yeniden başlatın; [yapılandırma başvurusuna](./configuration-reference) ve
 [Ayarlar](./settings) sayfasına bakın.
 
 ## Tanılama paketi {#the-diagnostics-package}
 
-<span class="ci-ui">Tanılama paketini indir</span> bir ZIP dosyası indirir. <span class="ci-ui">Diğer biçimler</span> şunları sunar:
+<span class="ci-ui" data-key="DownloadDiagnosticsPackage">Tanılama paketini indir</span> bir ZIP dosyası indirir. <span class="ci-ui" data-key="DiagnosticsOtherFormats">Diğer biçimler</span> şunları sunar:
 
 | Biçim | İçerik |
 |---|---|
-| <span class="ci-ui">ZIP paketi</span> | <span class="ci-ui">Destek için diagnostics.json ve CSV dosyaları</span> |
-| <span class="ci-ui">HTML raporu</span> | <span class="ci-ui">Her tarayıcı için tek, bağımsız bir sayfa</span> |
-| <span class="ci-ui">PDF raporu</span> | <span class="ci-ui">Yazdırmak veya eklemek için aynı rapor</span> |
+| <span class="ci-ui" data-key="DiagnosticsZip">ZIP paketi</span> | <span class="ci-ui" data-key="DiagnosticsZipHint">Destek için diagnostics.json ve CSV dosyaları</span> |
+| <span class="ci-ui" data-key="DiagnosticsHtml">HTML raporu</span> | <span class="ci-ui" data-key="DiagnosticsHtmlHint">Her tarayıcı için tek, bağımsız bir sayfa</span> |
+| <span class="ci-ui" data-key="DiagnosticsPdf">PDF raporu</span> | <span class="ci-ui" data-key="DiagnosticsPdfHint">Yazdırmak veya eklemek için aynı rapor</span> |
 
-<span class="ci-ui">Tanılama paketi (ZIP) sürümleri, sağlayıcıları, sistem durumunu, kaynakları, ayarları ve temizlenmiş son hataları içerir – gizli bilgiler, token'lar, bağlantı dizeleri, belge içerikleri, sorgu metinleri veya sunucu yolları içermez. İndirmeler denetim günlüğüne kaydedilir.</span>
+<span class="ci-ui" data-key="DiagnosticsPackageHint">Tanılama paketi (ZIP) sürümleri, sağlayıcıları, sistem durumunu, kaynakları, ayarları ve temizlenmiş son hataları içerir – gizli bilgiler, token'lar, bağlantı dizeleri, belge içerikleri, sorgu metinleri veya sunucu yolları içermez. İndirmeler denetim günlüğüne kaydedilir.</span>
 Diğer bilgilerin yanı sıra sürümü, modu, işletim sistemini, veritabanı sağlayıcısını ve boyutunu, embedding profillerini,
 sistem ve izleme ayarlarını, açık bildirimleri, kaynakların bir özetini ve yapılandırma bulgularını (örneğin
 <span class="ci-msg">Plugins are enabled; approvals come only from the database (Administration → Plugins).</span>) içerir. Her indirme işlemi

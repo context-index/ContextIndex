@@ -1,0 +1,55 @@
+---
+title: Aceleração Intel
+description: Executar modelos de embedding locais em GPU Intel (Arc, Iris Xe, gráficos Core Ultra) com OpenVINO, com o plugin gratuito Aceleração Intel. O que suporta em cada sistema operativo, como o fornecedor da Intel é instalado através do catálogo do Windows ML, Linux com o runtime OpenVINO, e Docker.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+O ContextIndex executa modelos de embedding locais em GPU Intel com o seu **DirectML** integrado (Windows). O plugin gratuito **Aceleração Intel**
+(`contextindex.intel-acceleration`) adiciona o fornecedor de execução **OpenVINO** da Intel para a GPU.
+
+:::note[Termos de plugin gratuito]
+Antes da transferência, o ContextIndex mostra os [termos de plugin gratuito](../administration/plugins#free-plugin-terms) e guarda a sua
+confirmação com o registo de instalação.
+:::
+
+## Resumo {#at-a-glance}
+
+| | |
+|---|---|
+| **Preço** | Gratuito ([condições dos plugins gratuitos](../administration/plugins#free-plugin-terms)). |
+| **Compatibilidade** | Uma GPU Intel (Arc, Iris Xe, gráficos Core Ultra); Windows 11 24H2 ou posterior com o catálogo do Windows ML, ou Linux com o runtime OpenVINO e um fornecedor configurado: [O que suporta](#support). |
+| **Manifesto do pacote** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · Intel GPU Instale o pacote correspondente à [versão do servidor](../administration/plugins.mdx#version-lockstep). |
+| **Instalação** | A partir do [catálogo de plugins](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span>, confirmar as condições dos plugins gratuitos, aprovar o plugin. Detalhes: [Instalar e escolher](#install). |
+| **Definições** | Consulte [Instalar e escolher](#install). |
+| **Licença** | CISAL 1.0 · [Condições de utilização](../administration/plugins.mdx#free-plugin-terms) |
+| **Medições** | Ainda não medido: os computadores de referência não têm GPU Intel. [Relatório de desempenho](https://performance.contextindex.ch/pt/). |
+| **Limitações** | [O que suporta](#support) |
+| **Estatísticas de utilização** | `plugin.intel-acceleration.*`, apenas quando as estatísticas de utilização estão ativadas ([Contadores de plugins](../administration/usage-statistics#plugin-meters)). |
+
+## O que suporta {#support}
+
+| | Windows 11 24H2 ou posterior | Windows mais antigo | Linux | macOS |
+|---|---|---|---|---|
+| **OpenVINO** para modelos de embedding (GPU) | sim, onde o catálogo do Windows ML o oferece | não | com o runtime OpenVINO e um fornecedor configurado | não |
+
+- **Windows**: o fornecedor da Intel certificado pela Microsoft, oferecido pelo **catálogo do Windows ML** em computadores com gráficos Intel. *Instalar* em
+  *Administração → Plugins → Aceleração por GPU* transfere-o através da Microsoft Store (uma ação de administrador, auditada). O plugin Aceleração
+  NPU usa o mesmo fornecedor para as NPU Intel: é registado uma vez no ONNX Runtime do ContextIndex e serve ambos.
+  Os modelos compilados ficam em cache no diretório de dados.
+- **Linux**: instale o runtime OpenVINO e o fornecedor OpenVINO do ONNX Runtime compilado para a versão do ONNX Runtime deste ContextIndex
+  (1.32.0), e indique a sua biblioteca em `ContextIndex:Acceleration:ProviderLibraries:OpenVINOExecutionProvider`. As builds do ONNX Runtime com OpenVINO
+  publicadas pela Intel são para Windows e para versões mais antigas do ONNX Runtime; um fornecedor compilado para outra versão não pode ser carregado (um ONNX
+  Runtime por processo) e é indicado com o motivo.
+- **Docker**: use uma imagem com o runtime OpenVINO e passe `/dev/dri` ao contentor; indique a biblioteca do fornecedor como acima.
+
+## Instalar e escolher {#install}
+
+Instale o plugin a partir do catálogo de plugins (que mostra se é adequado a este computador: Windows 11 24H2 e uma GPU Intel, ou Linux), aprove-o
+e ative-o em *Pontos de extensão → Aceleração por hardware*; pode estar ativo em conjunto com os plugins NVIDIA, AMD e NPU. *Aceleração por
+GPU* mostra então as GPU Intel, o componente OpenVINO com o seu estado e o fornecedor que cada GPU usa (automático, DirectML integrado ou
+OpenVINO). Quando o OpenVINO não consegue executar um modelo, o DirectML executa-o na mesma GPU e o motivo é mostrado.
+
+Ainda não medido: os computadores de referência não têm GPU Intel.

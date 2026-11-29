@@ -10,8 +10,8 @@ is the machine under load, are there errors or open alerts, and how much space i
 details.
 
 Open it in the sidebar under **Monitoring → Operations dashboard** (address `/operations`). Only administrators see it. It refreshes
-itself every 30 seconds while the browser tab is visible; <span class="ci-ui">Refresh</span> reads it at once and
-<span class="ci-ui">Overview</span> goes back to the [Overview](./overview).
+itself every 30 seconds while the browser tab is visible; <span class="ci-ui" data-key="Refresh">Refresh</span> reads it at once and
+<span class="ci-ui" data-key="NavOverview">Overview</span> goes back to the [Overview](./overview).
 
 ## The page {#the-page}
 
@@ -31,34 +31,34 @@ itself every 30 seconds while the browser tab is visible; <span class="ci-ui">Re
 />
 
 1. The [tiles](#tiles).
-2. <span class="ci-ui">Resource usage</span> (<span class="ci-ui">Last hour</span>): <span class="ci-ui">Host CPU</span>,
-   <span class="ci-ui">ContextIndex CPU</span> and <span class="ci-ui">Host memory</span> in percent. <span class="ci-ui">System
+2. <span class="ci-ui" data-key="ResourceUsage">Resource usage</span> (<span class="ci-ui" data-key="LastHour">Last hour</span>): <span class="ci-ui" data-key="HostCpu">Host CPU</span>,
+   <span class="ci-ui" data-key="MonProcessCpuChart">ContextIndex CPU</span> and <span class="ci-ui" data-key="HostMemory">Host memory</span> in percent. <span class="ci-ui" data-key="NavSystemMonitor">System
    monitor</span> opens the [System monitor](./system-monitor).
-3. <span class="ci-ui">Indexing activity</span> (<span class="ci-ui">Files changed per run · last … runs · all projects you can
-   read</span>): a bar per run of the last 24 runs, with <span class="ci-ui">Changed</span> (added, changed, deleted and renamed files)
-   and <span class="ci-ui">Failed</span> files; a running run is highlighted. <span class="ci-ui">Indexing Jobs</span> opens
+3. <span class="ci-ui" data-key="IndexingActivity">Indexing activity</span> (<span class="ci-ui">Files changed per run · last … runs · all projects you can
+   read</span>): a bar per run of the last 24 runs, with <span class="ci-ui" data-key="FilesChangedShort">Changed</span> (added, changed, deleted and renamed files)
+   and <span class="ci-ui" data-key="AccelerationState_failed">Failed</span> files; a running run is highlighted. <span class="ci-ui" data-key="NavIndexingJobs">Indexing Jobs</span> opens
    [Indexing jobs](./indexing-jobs).
-4. <span class="ci-ui">API and MCP trends</span> (<span class="ci-ui">Last 24 hours</span>): <span class="ci-ui">Requests per
-   hour</span> of the <span class="ci-ui">HTTP API</span> and the <span class="ci-ui">MCP tool calls</span>, and their
-   <span class="ci-ui">Failures</span>. The buttons open [MCP analytics](./mcp-analytics) and [API analytics](./api-analytics).
+4. <span class="ci-ui" data-key="McpApiTrends">API and MCP trends</span> (<span class="ci-ui" data-key="Last24Hours">Last 24 hours</span>): <span class="ci-ui" data-key="RequestsPerBucket">Requests per
+   hour</span> of the <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> and the <span class="ci-ui" data-key="ChannelMcpTools">MCP tool calls</span>, and their
+   <span class="ci-ui" data-key="Failures">Failures</span>. The buttons open [MCP analytics](./mcp-analytics) and [API analytics](./api-analytics).
 5. [Service health](#service-health).
-6. <span class="ci-ui">Indexing errors</span>: the eight most recent errors of all runs: <span class="ci-ui">Time</span>,
-   <span class="ci-ui">Project</span> (opens the run) and <span class="ci-ui">Message</span> (the file or the indexing stage, and the
-   error). <span class="ci-ui">No indexing errors.</span> when there are none. <span class="ci-ui">Indexing diagnostics</span> opens
+6. <span class="ci-ui" data-key="IndexingErrors">Indexing errors</span>: the eight most recent errors of all runs: <span class="ci-ui" data-key="LogsTimeRange">Time</span>,
+   <span class="ci-ui" data-key="GroupBy_project">Project</span> (opens the run) and <span class="ci-ui" data-key="LogsMessage">Message</span> (the file or the indexing stage, and the
+   error). <span class="ci-ui" data-key="NoIndexingErrors">No indexing errors.</span> when there are none. <span class="ci-ui" data-key="DiagnosticsTitle">Indexing diagnostics</span> opens
    [Indexing jobs](./indexing-jobs).
-7. <span class="ci-ui">Recent events</span>: the five most recently updated alerts that are not resolved yet (severity, title, when;
+7. <span class="ci-ui" data-key="RecentEvents">Recent events</span>: the five most recently updated alerts that are not resolved yet (severity, title, when;
    acknowledged alerts stay here until they are resolved), then the last six finished
    runs: <span class="ci-ui">… · …</span> (status and project) with <span class="ci-ui">… files changed · … chunks embedded ·
-   …</span> (the duration). Each run opens its details. <span class="ci-ui">No finished runs yet.</span> on a new installation.
-8. <span class="ci-ui">Storage</span>: <span class="ci-ui">Database provider</span>, <span class="ci-ui">Database and index
-   size</span>, <span class="ci-ui">Models</span> (the size of the model folder), <span class="ci-ui">Free on the data
-   volume</span> and <span class="ci-ui">Content size</span> (the text of all indexed documents, with <span class="ci-ui">… of …
+   …</span> (the duration). Each run opens its details. <span class="ci-ui" data-key="NoRecentEvents">No finished runs yet.</span> on a new installation.
+8. <span class="ci-ui" data-key="DiagRptStorage">Storage</span>: <span class="ci-ui" data-key="DatabaseProvider">Database provider</span>, <span class="ci-ui" data-key="DatabaseIndexSize">Database and index
+   size</span>, <span class="ci-ui" data-key="AiEndpointModels">Models</span> (the size of the model folder), <span class="ci-ui" data-key="DataVolumeFree">Free on the data
+   volume</span> and <span class="ci-ui" data-key="ContentSize">Content size</span> (the text of all indexed documents, with <span class="ci-ui">… of …
    chunks embedded</span>).
 
 The line under the title reads <span class="ci-ui">Version … · … mode · up … · updated …</span>: the ContextIndex version, the
 [deployment mode](../administration/deployment-modes) (Local or Central), how long the process has been running and when the
 dashboard was read. When collection is switched off in the [monitoring settings](../administration/monitoring), a note says
-<span class="ci-ui">Monitoring is disabled</span> — <span class="ci-ui">No new metrics are recorded. Enable collection in the
+<span class="ci-ui" data-key="MonitoringDisabledTitle">Monitoring is disabled</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">No new metrics are recorded. Enable collection in the
 monitoring settings.</span>
 
 ## Tiles {#tiles}
@@ -78,12 +78,12 @@ monitoring settings.</span>
 
 | # | Tile | Value | Below | Opens |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Projects</span> | All projects | <span class="ci-ui">… indexed · … stale · … failing</span> | [Projects](./projects) |
-| 2 | <span class="ci-ui">Documents</span> | Indexed documents of all projects | <span class="ci-ui">… entities · … relationships</span> (of the knowledge graph) | |
-| 3 | <span class="ci-ui">Index health (24 h)</span> | <span class="ci-ui">… failed</span> runs in the last 24 hours | <span class="ci-ui">… runs · … file errors · … pending embeddings</span> | [Indexing jobs](./indexing-jobs) |
-| 4 | <span class="ci-ui">MCP calls (1 h)</span> | MCP tool calls in the last hour | <span class="ci-ui">… in 24 h · … HTTP clients · … stdio sessions active</span> | [MCP analytics](./mcp-analytics) |
-| 5 | <span class="ci-ui">API requests (1 h)</span> | HTTP API requests in the last hour | <span class="ci-ui">… in 24 h · error rate …</span> | [API analytics](./api-analytics) |
-| 6 | <span class="ci-ui">CPU · RAM</span> | CPU and memory of the computer, in percent | <span class="ci-ui">… of … memory in use</span> | [System monitor](./system-monitor) |
+| 1 | <span class="ci-ui" data-key="DiagRptProjects">Projects</span> | All projects | <span class="ci-ui">… indexed · … stale · … failing</span> | [Projects](./projects) |
+| 2 | <span class="ci-ui" data-key="Documents">Documents</span> | Indexed documents of all projects | <span class="ci-ui">… entities · … relationships</span> (of the knowledge graph) | |
+| 3 | <span class="ci-ui" data-key="IndexHealth">Index health (24 h)</span> | <span class="ci-ui">… failed</span> runs in the last 24 hours | <span class="ci-ui">… runs · … file errors · … pending embeddings</span> | [Indexing jobs](./indexing-jobs) |
+| 4 | <span class="ci-ui" data-key="McpActivity">MCP calls (1 h)</span> | MCP tool calls in the last hour | <span class="ci-ui">… in 24 h · … HTTP clients · … stdio sessions active</span> | [MCP analytics](./mcp-analytics) |
+| 5 | <span class="ci-ui" data-key="ApiActivity">API requests (1 h)</span> | HTTP API requests in the last hour | <span class="ci-ui">… in 24 h · error rate …</span> | [API analytics](./api-analytics) |
+| 6 | <span class="ci-ui" data-key="CpuRam">CPU · RAM</span> | CPU and memory of the computer, in percent | <span class="ci-ui">… of … memory in use</span> | [System monitor](./system-monitor) |
 
 What the project counts mean:
 
@@ -102,12 +102,12 @@ done. *File errors* are files that could not be indexed (see [Indexing jobs](./i
 
 | Row | State | Detail | Opens |
 |---|---|---|---|
-| <span class="ci-ui">Database</span> | <span class="ci-ui">Reachable</span> | The provider (SQLite or PostgreSQL) | [Database](../administration/database) |
-| <span class="ci-ui">Monitoring</span> | <span class="ci-ui">Enabled</span> or <span class="ci-ui">Disabled</span> | <span class="ci-ui">Resources: …</span> — <span class="ci-ui">within thresholds</span>, <span class="ci-ui">threshold exceeded</span> (warning) or <span class="ci-ui">no sample yet</span> | [Monitoring settings](../administration/monitoring) |
-| <span class="ci-ui">Indexing runs</span> | <span class="ci-ui">Healthy</span> or <span class="ci-ui">… failing</span> (projects whose last run failed) | <span class="ci-ui">… running · … queued</span> | [Indexing jobs](./indexing-jobs) |
-| <span class="ci-ui">Index freshness</span> | <span class="ci-ui">Up to date</span> or <span class="ci-ui">… stale</span> | <span class="ci-ui">Last successful index …</span> | [Projects](./projects) |
-| <span class="ci-ui">Embedding backlog</span> | <span class="ci-ui">Empty</span> or <span class="ci-ui">… chunks</span> | <span class="ci-ui">… of … chunks embedded</span> | [Model performance](./model-performance) |
-| <span class="ci-ui">Open alerts</span> | <span class="ci-ui">None open</span> or <span class="ci-ui">… open</span>: alerts not resolved yet, acknowledged or not (red when one is critical) | <span class="ci-ui">… critical · … warnings</span> | |
+| <span class="ci-ui" data-key="Database">Database</span> | <span class="ci-ui" data-key="DiagRptReachable">Reachable</span> | The provider (SQLite or PostgreSQL) | [Database](../administration/database) |
+| <span class="ci-ui" data-key="Monitoring">Monitoring</span> | <span class="ci-ui" data-key="Enabled">Enabled</span> or <span class="ci-ui" data-key="Disabled">Disabled</span> | <span class="ci-ui">Resources: …</span> — <span class="ci-ui" data-key="ResourceStatusOk">within thresholds</span>, <span class="ci-ui" data-key="ResourceStatusWarning">threshold exceeded</span> (warning) or <span class="ci-ui" data-key="ResourceStatusUnknown">no sample yet</span> | [Monitoring settings](../administration/monitoring) |
+| <span class="ci-ui" data-key="IndexRunRetention">Indexing runs</span> | <span class="ci-ui" data-key="DatabaseHealthy">Healthy</span> or <span class="ci-ui">… failing</span> (projects whose last run failed) | <span class="ci-ui">… running · … queued</span> | [Indexing jobs](./indexing-jobs) |
+| <span class="ci-ui" data-key="IndexFreshness">Index freshness</span> | <span class="ci-ui" data-key="Fresh">Up to date</span> or <span class="ci-ui">… stale</span> | <span class="ci-ui">Last successful index …</span> | [Projects](./projects) |
+| <span class="ci-ui" data-key="EmbeddingBacklog">Embedding backlog</span> | <span class="ci-ui" data-key="BacklogEmpty">Empty</span> or <span class="ci-ui">… chunks</span> | <span class="ci-ui">… of … chunks embedded</span> | [Model performance](./model-performance) |
+| <span class="ci-ui" data-key="DiagRptOpenAlerts">Open alerts</span> | <span class="ci-ui" data-key="NoneOpen">None open</span> or <span class="ci-ui">… open</span>: alerts not resolved yet, acknowledged or not (red when one is critical) | <span class="ci-ui">… critical · … warnings</span> | |
 
 *Threshold exceeded* means that the current sample is at or above one of the alert thresholds of the monitoring settings (CPU,
 memory, free disk space, and the temperature and GPU memory thresholds when they are set). The same state colours the CPU figure in
@@ -117,14 +117,14 @@ the top bar.
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">The operations dashboard could not be loaded.</span> | The database could not be read. | <span class="ci-ui">Try again</span>; check the server log and [Diagnostics](../administration/diagnostics). An automatic refresh that fails keeps the last dashboard and tries again 30 seconds later. |
-| <span class="ci-ui">No samples in this period yet.</span> | No resource samples in the last hour (monitoring just started, or it is off). | Wait a minute; check that monitoring is enabled. |
-| <span class="ci-ui">No requests in this period.</span> | No API requests or MCP calls in the last 24 hours. | Expected until a client connects: see [Connect a client](../mcp/connect-a-client). |
+| <span class="ci-msg" data-key="OperationsLoadFailed">The operations dashboard could not be loaded.</span> | The database could not be read. | <span class="ci-ui" data-key="AiRetry">Try again</span>; check the server log and [Diagnostics](../administration/diagnostics). An automatic refresh that fails keeps the last dashboard and tries again 30 seconds later. |
+| <span class="ci-ui" data-key="HistoryEmpty">No samples in this period yet.</span> | No resource samples in the last hour (monitoring just started, or it is off). | Wait a minute; check that monitoring is enabled. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">No requests in this period.</span> | No API requests or MCP calls in the last 24 hours. | Expected until a client connects: see [Connect a client](../mcp/connect-a-client). |
 
 ## Use cases {#use-cases}
 
-- **The morning check.** *Index health* at <span class="ci-ui">0 failed</span>, *Index freshness* <span class="ci-ui">Up to date</span>,
-  *Open alerts* <span class="ci-ui">None open</span>: nothing to do.
+- **The morning check.** *Index health* at <span class="ci-ui">0 failed</span>, *Index freshness* <span class="ci-ui" data-key="Fresh">Up to date</span>,
+  *Open alerts* <span class="ci-ui" data-key="NoneOpen">None open</span>: nothing to do.
 - **A project is failing.** Click *Projects* or the *Indexing runs* row, open the failed run and read its diagnostics (see
   [Indexing problems](../troubleshooting/indexing-problems)).
 - **Search misses new documents.** A non-empty *Embedding backlog*: the embeddings are still being computed; watch it on [Model

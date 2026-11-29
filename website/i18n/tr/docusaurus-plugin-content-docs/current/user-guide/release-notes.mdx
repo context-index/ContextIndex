@@ -6,7 +6,7 @@ description: Uygulama içinde, sürüm sürüm ContextIndex'teki yenilikler. Kur
 import Screenshot from '@site/src/components/Screenshot';
 
 **Sürüm notları**, bu sunucuda kurulu sürüme kadar ContextIndex'te nelerin değiştiğini sürüm sürüm gösterir. Notlar
-derlemenin parçasıdır: hiçbir şey indirilmez. Kenar çubuğundan veya kullanıcı menüsünden <span class="ci-ui">Sürüm notları</span> sayfasını açın ya da
+derlemenin parçasıdır: hiçbir şey indirilmez. Kenar çubuğundan veya kullanıcı menüsünden <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span> sayfasını açın ya da
 kenar çubuğundaki örnek kartında sürüme tıklayın (adres: `/release-notes`).
 
 <Screenshot
@@ -20,34 +20,34 @@ kenar çubuğundaki örnek kartında sürüme tıklayın (adres: `/release-notes
   ]}
 />
 
-<span class="ci-ui">ContextIndex'te neler yeni, sürüm sürüm.</span>
+<span class="ci-ui" data-key="RnSubtitle">ContextIndex'te neler yeni, sürüm sürüm.</span>
 
-1. **Kurulu sürüm**: <span class="ci-ui">Kullandığınız sürüm: …</span> ve türü (<span class="ci-ui">Kararlı</span>, <span
-   class="ci-ui">Beta</span>, <span class="ci-ui">Sürüm adayı</span>, <span class="ci-ui">Ön sürüm</span> veya <span
-   class="ci-ui">Geliştirme</span>), yanında <span class="ci-ui">Burada kurulu olan sürüme kadar tüm sürümlerin notları. Notlar bu derlemenin
+1. **Kurulu sürüm**: <span class="ci-ui">Kullandığınız sürüm: …</span> ve türü (<span class="ci-ui" data-key="RnKindStable">Kararlı</span>, <span
+   class="ci-ui" data-key="RnKindBeta">Beta</span>, <span class="ci-ui" data-key="RnKindRc">Sürüm adayı</span>, <span class="ci-ui" data-key="RnKindPrerelease">Ön sürüm</span> veya <span
+   class="ci-ui" data-key="RnKindDevelopment">Geliştirme</span>), yanında <span class="ci-ui" data-key="RnInstalledHint">Burada kurulu olan sürüme kadar tüm sürümlerin notları. Notlar bu derlemenin
    parçasıdır: hiçbir şey indirilmez.</span> Bir geliştirme derlemesinde bunun yerine <span class="ci-ui">Bir geliştirme derlemesi: "Geliştirme aşamasında" son
    sürümden bu yana nelerin değiştiğini gösterir. …</span> yazar.
-2. <span class="ci-ui">Sürüm notlarında ara</span>: eşleşmeler metinde işaretlenir; eşleşme olmayan sürümler gizlenir.
-3. <span class="ci-ui">Bölüme göre filtrele</span>: mevcut her bölüm için bir filtre düğmesi (<span class="ci-ui">Öne çıkanlar</span>, <span
-   class="ci-ui">Eklenenler</span>, <span class="ci-ui">Değişenler</span>, <span class="ci-ui">Düzeltilenler</span>, <span class="ci-ui">Güvenlik</span>, <span
-   class="ci-ui">Kullanımdan kalkacaklar</span>, <span class="ci-ui">Kaldırılanlar</span>, <span class="ci-ui">Diğer değişiklikler</span>). Seçilen düğmeler yalnızca ilgili
+2. <span class="ci-ui" data-key="RnSearchLabel">Sürüm notlarında ara</span>: eşleşmeler metinde işaretlenir; eşleşme olmayan sürümler gizlenir.
+3. <span class="ci-ui" data-key="RnFilterLabel">Bölüme göre filtrele</span>: mevcut her bölüm için bir filtre düğmesi (<span class="ci-ui" data-key="RnSectionHighlights">Öne çıkanlar</span>, <span
+   class="ci-ui" data-key="RnSectionAdded">Eklenenler</span>, <span class="ci-ui" data-key="RnSectionChanged">Değişenler</span>, <span class="ci-ui" data-key="RnSectionFixed">Düzeltilenler</span>, <span class="ci-ui" data-key="NtfGroup_security">Güvenlik</span>, <span
+   class="ci-ui" data-key="RnSectionDeprecated">Kullanımdan kalkacaklar</span>, <span class="ci-ui" data-key="RnSectionRemoved">Kaldırılanlar</span>, <span class="ci-ui" data-key="RnSectionOther">Diğer değişiklikler</span>). Seçilen düğmeler yalnızca ilgili
    bölümleri gösterir.
-4. En yenisi önce gösterilen bir **sürüm**: sürüm numarası (henüz yayımlanmamış değişiklikler için <span class="ci-ui">Geliştirme aşamasında</span>), türü, bu
-   sunucudaki sürüm için <span class="ci-ui">Burada kurulu</span> ve tarih (<span class="ci-ui">Henüz yayınlanmadı</span>, <span
-   class="ci-ui">Tarih yok</span>).
+4. En yenisi önce gösterilen bir **sürüm**: sürüm numarası (henüz yayımlanmamış değişiklikler için <span class="ci-ui" data-key="RnInDevelopment">Geliştirme aşamasında</span>), türü, bu
+   sunucudaki sürüm için <span class="ci-ui" data-key="RnThisVersion">Burada kurulu</span> ve tarih (<span class="ci-ui" data-key="RnNotReleased">Henüz yayınlanmadı</span>, <span
+   class="ci-ui" data-key="RnNoDate">Tarih yok</span>).
 
-Her sürüm, sade bir dille yazılmış <span class="ci-ui">Öne çıkanlar</span> bölümüyle başlar. <span class="ci-ui">Tüm değişiklikler (…)</span>, her birinin
-rozeti ve girdi sayısı bulunan teknik bölümleri açar: <span class="ci-ui">Eklenenler</span> (<span class="ci-ui">Yeni</span>), <span
-class="ci-ui">Değişenler</span> (<span class="ci-ui">İyileştirme</span>), <span class="ci-ui">Düzeltilenler</span> (<span class="ci-ui">Hata düzeltmesi</span>), <span
-class="ci-ui">Güvenlik</span>, <span class="ci-ui">Kullanımdan kalkacaklar</span> (<span class="ci-ui">Kaldırılacak</span>) ve <span class="ci-ui">Kaldırılanlar</span>
-(<span class="ci-ui">Artık yok</span>). Arama veya filtreleme sırasında eşleşen tüm bölümler açık olur.
+Her sürüm, sade bir dille yazılmış <span class="ci-ui" data-key="RnSectionHighlights">Öne çıkanlar</span> bölümüyle başlar. <span class="ci-ui">Tüm değişiklikler (…)</span>, her birinin
+rozeti ve girdi sayısı bulunan teknik bölümleri açar: <span class="ci-ui" data-key="RnSectionAdded">Eklenenler</span> (<span class="ci-ui" data-key="RnBadgeNew">Yeni</span>), <span
+class="ci-ui" data-key="RnSectionChanged">Değişenler</span> (<span class="ci-ui" data-key="RnBadgeImproved">İyileştirme</span>), <span class="ci-ui" data-key="RnSectionFixed">Düzeltilenler</span> (<span class="ci-ui" data-key="RnBadgeFix">Hata düzeltmesi</span>), <span
+class="ci-ui" data-key="NtfGroup_security">Güvenlik</span>, <span class="ci-ui" data-key="RnSectionDeprecated">Kullanımdan kalkacaklar</span> (<span class="ci-ui" data-key="RnBadgeDeprecated">Kaldırılacak</span>) ve <span class="ci-ui" data-key="RnSectionRemoved">Kaldırılanlar</span>
+(<span class="ci-ui" data-key="RnBadgeRemoved">Artık yok</span>). Arama veya filtreleme sırasında eşleşen tüm bölümler açık olur.
 
-Bir arama veya filtre etkinken: <span class="ci-ui">Eşleşen girdiler: … (sürümler: …)</span> ve <span class="ci-ui">Aramayı ve filtreleri
-temizle</span>; eşleşme yoksa: <span class="ci-ui">Eşleşen girdi yok</span> — <span class="ci-ui">Başka kelimeler veya başka bir bölüm deneyin.</span>
+Bir arama veya filtre etkinken: <span class="ci-ui">Eşleşen girdiler: … (sürümler: …)</span> ve <span class="ci-ui" data-key="RnClearFilters">Aramayı ve filtreleri
+temizle</span>; eşleşme yoksa: <span class="ci-ui" data-key="RnNoMatchTitle">Eşleşen girdi yok</span> — <span class="ci-ui" data-key="RnNoMatchText">Başka kelimeler veya başka bir bölüm deneyin.</span>
 
 :::info[Yalnızca İngilizce]
 
-Sürüm notları İngilizce yazılmıştır. Arayüzün diğer dillerinde sayfada <span class="ci-ui">Sürüm notları İngilizce
+Sürüm notları İngilizce yazılmıştır. Arayüzün diğer dillerinde sayfada <span class="ci-ui" data-key="RnEnglishOnly">Sürüm notları İngilizce
 yazılmıştır.</span> yazar. Notlardaki bağlantılar tarayıcıda açılır; metin güvenli Markdown olarak gösterilir (görsel ve betik içermez).
 
 :::
@@ -55,19 +55,19 @@ yazılmıştır.</span> yazar. Notlardaki bağlantılar tarayıcıda açılır; 
 ## Daha yeni bir sürüm {#newer-release}
 
 Son güncelleme denetimi daha yeni bir sürüm bulduğunda yöneticiler <span class="ci-ui">Daha yeni bir sürüm mevcut: v…. Sürüm notları ve yükseltme adımları Güncellemeler sayfasında.</span> ile
-<span class="ci-ui">Güncellemeleri aç</span> seçeneğini görür. Sayfanın kendisi internette herhangi bir denetim yapmaz; bkz.
+<span class="ci-ui" data-key="RnOpenUpdates">Güncellemeleri aç</span> seçeneğini görür. Sayfanın kendisi internette herhangi bir denetim yapmaz; bkz.
 [Güncellemeler](../administration/updates).
 
 ## Güncelleme sonrasında {#after-an-update}
 
 Güncelleme sonrasında ContextIndex, sayfayı açana kadar sizi buraya yönlendirir: <span class="ci-ui">ContextIndex … sürümüne güncellendi</span> bildirimi ve
-<span class="ci-ui">Yenilikleri görün</span> seçeneği, hesap düğmenizde bir nokta, kenar çubuğunda ve kullanıcı menüsünde <span class="ci-ui">Yeni</span> etiketi. Bkz.
+<span class="ci-ui" data-key="RnNoticeOpen">Yenilikleri görün</span> seçeneği, hesap düğmenizde bir nokta, kenar çubuğunda ve kullanıcı menüsünde <span class="ci-ui" data-key="RnBadgeNew">Yeni</span> etiketi. Bkz.
 [Güncelleme sonrası yenilikler](./interface#whats-new). Bu sayfayı açtığınızda bunlar temizlenir.
 
 ### Sizin için yeni {#new-for-you}
 
 Bir yükseltmeden sonra sayfayı ilk ziyaretinizde, en son gördüğünüz sürümden sonraki sürümler (o sürümden daha yeni olan ve kurulu sürüme kadar uzanan sürümler)
-<span class="ci-ui">Sizin için yeni</span> rozetini taşır ve teknik değişiklikleri açık olur. Üstlerinde bir özet gösterilir:
+<span class="ci-ui" data-key="RnNewForYou">Sizin için yeni</span> rozetini taşır ve teknik değişiklikleri açık olur. Üstlerinde bir özet gösterilir:
 <span class="ci-ui">Son ziyaretinizden bu yana yenilikler: … sonrasındaki sürümlerin notları aşağıda işaretlendi. Yeni sürümler: ….</span> İşaretler
 bir sonraki oturumunuza kadar kalır. Sayfanın geri kalanı gibi bu özellik de çevrimdışı çalışır: notlar derlemenin kendisinden gelir. Yeni bir hesap veya bu sayfayı içeren ilk
 sürüm sessizce kaydedilir: hiç kimseye kullanmaya başladığı sürüm hakkında bildirim gösterilmez.
@@ -86,17 +86,17 @@ sürüm sessizce kaydedilir: hiç kimseye kullanmaya başladığı sürüm hakk�
 1. <span class="ci-ui">Son ziyaretinizden bu yana yenilikler: …</span>: sizin için yeni olan sürümler.
 2. Kurulu sürüm (<span class="ci-ui">Kullandığınız sürüm: …</span>).
 3. Arama ve bölüm filtreleri.
-4. Bir sürümün üzerindeki <span class="ci-ui">Sizin için yeni</span> rozeti.
+4. Bir sürümün üzerindeki <span class="ci-ui" data-key="RnNewForYou">Sizin için yeni</span> rozeti.
 
-`Security` bölümü içeren bir sürümde <span class="ci-ui">Güvenlik</span> bölümü de diğerleri gibi rozetiyle gösterilir; yöneticiler
+`Security` bölümü içeren bir sürümde <span class="ci-ui" data-key="NtfGroup_security">Güvenlik</span> bölümü de diğerleri gibi rozetiyle gösterilir; yöneticiler
 daha yeni bir [güvenlik sürümü](../administration/updates#security-releases) hakkında Güncellemeler sayfasında ve zil simgesinde uyarılır.
 
 ## Mesajlar {#messages}
 
 | Mesaj | Anlamı |
 |---|---|
-| <span class="ci-msg">Sürüm notu yok</span> · <span class="ci-msg">Bu derlemenin sürümü için henüz sürüm notu yok.</span> | Derlemenin kendi sürümü için not yoktur. |
-| <span class="ci-msg">Bu derleme sürüm notlarını içermiyor.</span> | Değişiklik günlüğü olmadan oluşturulmuş bir derleme. |
+| <span class="ci-msg" data-key="RnEmptyTitle">Sürüm notu yok</span> · <span class="ci-msg" data-key="RnEmptyText">Bu derlemenin sürümü için henüz sürüm notu yok.</span> | Derlemenin kendi sürümü için not yoktur. |
+| <span class="ci-msg" data-key="RnNotEmbedded">Bu derleme sürüm notlarını içermiyor.</span> | Değişiklik günlüğü olmadan oluşturulmuş bir derleme. |
 
 [Yapay zekâ sohbeti](./ai-chat#project-data), ContextIndex'in kendisi hakkındaki soruları bu notlardan yanıtlar (*Bu sürümde neler yeni?*).
 

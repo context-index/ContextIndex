@@ -33,7 +33,7 @@ gönderdiğinizde kullanılır.
 | **Ekip sunucusu** | HTTPS arkasında Merkezi mod, pgvector ile PostgreSQL, kurumsal oturum açma (OpenID Connect), roller ve proje izinleri, API anahtarları, denetim günlüğü, izleme ve bildirimler. | [Dağıtım modları](../administration/deployment-modes) |
 
 Web arayüzü dokuz dilde (İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Türkçe, Yunanca ve Arapça),
-açık temayla kullanılabilir; koyu tema, eklenti kataloğundan ücretsiz edinilen [Dark Mode](../administration/dark-mode.mdx) eklentisidir.
+açık temayla kullanılabilir; koyu tema, eklenti kataloğundan ücretsiz edinilen [Dark Mode](../plugins/dark-mode.mdx) eklentisidir.
 
 ## Neler yapmaz {#what-it-does-not-do}
 

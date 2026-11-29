@@ -6,7 +6,7 @@ description: صفحة البحث. الأوضاع الثلاثة، ومكان ا�
 import Screenshot from '@site/src/components/Screenshot';
 
 يعثر **البحث** على مقاطع من الكود البرمجي والتوثيق في جميع المشاريع التي يمكنك قراءتها، بأي لغة، ويربط كل مقطع بملفه وأسطره.
-افتح <span class="ci-ui">البحث</span> في الشريط الجانبي (العنوان `/search`)، أو استخدم لوحة البحث في
+افتح <span class="ci-ui" data-key="ObsGroup_search">البحث</span> في الشريط الجانبي (العنوان `/search`)، أو استخدم لوحة البحث في
 [نظرة عامة](./overview#the-search-panel)، أو اختر <span class="ci-ui">عرض كل نتائج «…»</span> في [البحث
 العام](./interface#the-global-search).
 
@@ -25,17 +25,17 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. **الاستعلام** (<span class="ci-ui">مثلًا: كيف يُلغى الطلب؟</span>، حتى 1000 حرف) و<span class="ci-ui">البحث</span>. اطرح
+1. **الاستعلام** (<span class="ci-ui" data-key="SearchPlaceholder">مثلًا: كيف يُلغى الطلب؟</span>، حتى 1000 حرف) و<span class="ci-ui" data-key="ObsGroup_search">البحث</span>. اطرح
    سؤالًا بالكلمات، أو الصق معرّفًا، أو اجمع بينهما.
 2. **الوضع**: [هجين أو كلمات مفتاحية أو دلالي](#search-modes)، مع شرح من سطر واحد للوضع المختار.
-3. <span class="ci-ui">البحث في</span>: [مكان البحث](#where-to-search).
-4. [عوامل التصفية](#filters) النشطة على هيئة شرائح، و<span class="ci-ui">عوامل التصفية</span> لفتحها جميعًا.
-5. **أنواع النتائج** (<span class="ci-ui">الكل</span>، <span class="ci-ui">التوثيق</span>، <span class="ci-ui">الكود البرمجي</span>، <span
-   class="ci-ui">المخطط</span>) مع الوقت (<span class="ci-ui">… مللي ث</span>) و<span class="ci-ui">شمل البحث … مشاريع</span>. أسفلها:
+3. <span class="ci-ui" data-key="ChatScope">البحث في</span>: [مكان البحث](#where-to-search).
+4. [عوامل التصفية](#filters) النشطة على هيئة شرائح، و<span class="ci-ui" data-key="AiHfFilters">عوامل التصفية</span> لفتحها جميعًا.
+5. **أنواع النتائج** (<span class="ci-ui" data-key="AiRtFilterAll">الكل</span>، <span class="ci-ui" data-key="Documentation">التوثيق</span>، <span class="ci-ui" data-key="Code">الكود البرمجي</span>، <span
+   class="ci-ui" data-key="Schema">المخطط</span>) مع الوقت (<span class="ci-ui">… مللي ث</span>) و<span class="ci-ui">شمل البحث … مشاريع</span>. أسفلها:
    <span class="ci-ui">… نتائج عن "…"</span> والوضع الذي استُخدم.
 6. [نتيجة](#reading-a-result).
-7. <span class="ci-ui">الكيانات المرتبطة</span>: <span class="ci-ui">الكيانات المعرَّفة في النتائج أو المُشار إليها فيها.</span>
-8. <span class="ci-ui">كيفية قراءة النتائج</span>: دليل الشارات.
+7. <span class="ci-ui" data-key="RelatedEntities">الكيانات المرتبطة</span>: <span class="ci-ui" data-key="RelatedEntitiesHint">الكيانات المعرَّفة في النتائج أو المُشار إليها فيها.</span>
+8. <span class="ci-ui" data-key="HowToReadResults">كيفية قراءة النتائج</span>: دليل الشارات.
 
 لكل بحث رابط: يتضمن العنوان الاستعلام وجميع الخيارات (`/search?q=…&mode=keyword&project=gin`). احفظه في الإشارات المرجعية، أو شاركه،
 أو استخدم زر الرجوع في المتصفح للعودة إلى النتائج السابقة. تُحذف من العنوان القيم المطابقة للإعدادات الافتراضية.
@@ -44,9 +44,9 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الوضع | ما يعثر عليه | استخدمه من أجل |
 |---|---|---|
-| <span class="ci-ui">هجين</span> (الافتراضي) | <span class="ci-ui">المعرّفات المطابقة تمامًا + المعنى + العلاقات. موصى به.</span> تُدمج نتائج الكلمات المفتاحية والبحث الدلالي، وتُضاف مقاطع تتناول الكيانات المذكورة في الاستعلام. | كل شيء تقريبًا |
-| <span class="ci-ui">كلمات مفتاحية</span> | <span class="ci-ui">الكلمات والمعرّفات والرموز المطابقة تمامًا فقط.</span> | أسماء الأصناف، ورموز الأخطاء، ومفاتيح التكوين |
-| <span class="ci-ui">دلالي</span> | <span class="ci-ui">بالمعنى فقط وعبر اللغات، ويحتاج إلى نموذج تضمين.</span> | الأسئلة بلغة تختلف عن لغة المصادر، وإعادة الصياغة |
+| <span class="ci-ui" data-key="ModeHybrid">هجين</span> (الافتراضي) | <span class="ci-ui" data-key="ModeHybridHint" data-quote="partial">المعرّفات المطابقة تمامًا + المعنى + العلاقات. موصى به.</span> تُدمج نتائج الكلمات المفتاحية والبحث الدلالي، وتُضاف مقاطع تتناول الكيانات المذكورة في الاستعلام. | كل شيء تقريبًا |
+| <span class="ci-ui" data-key="ModeKeyword">كلمات مفتاحية</span> | <span class="ci-ui" data-key="ModeKeywordHint" data-quote="partial">الكلمات والمعرّفات والرموز المطابقة تمامًا فقط.</span> | أسماء الأصناف، ورموز الأخطاء، ومفاتيح التكوين |
+| <span class="ci-ui" data-key="ModeSemantic">دلالي</span> | <span class="ci-ui" data-key="ModeSemanticHint">بالمعنى فقط وعبر اللغات، ويحتاج إلى نموذج تضمين.</span> | الأسئلة بلغة تختلف عن لغة المصادر، وإعادة الصياغة |
 
 يحدد المسؤول الوضع الافتراضي وعدد النتائج لكل صفحة ضمن [الإعدادات](../administration/settings) (الإعدادات الافتراضية
 للبحث).
@@ -75,8 +75,8 @@ import Screenshot from '@site/src/components/Screenshot';
 7. **إعادة الترتيب** (مع مكوّن إضافي لإعادة الترتيب فقط): قد يعيد مُعيد الترتيب ترتيب أوائل النتائج ([أدناه](#reranking)).
 
 **الدرجة** المعروضة على النتيجة نسبية: تحصل أفضل نتيجة في البحث على `1.000`، وتحصل النتائج الأخرى على قيم تمثّل نسبتها إلى تلك الدرجة. تُستخدم لترتيب نتائج
-البحث الواحد، ولا يمكن مقارنتها بين عمليات بحث مختلفة. توضّح شارة الوضع على النتيجة كيف عُثر عليها: <span class="ci-ui">كلمات مفتاحية</span>،
-أو <span class="ci-ui">دلالي</span>، أو <span class="ci-ui">هجين</span> (بالطريقتين). عندما يُعثر على أفضل نتيجة في بحث هجين بإحدى
+البحث الواحد، ولا يمكن مقارنتها بين عمليات بحث مختلفة. توضّح شارة الوضع على النتيجة كيف عُثر عليها: <span class="ci-ui" data-key="ModeKeyword">كلمات مفتاحية</span>،
+أو <span class="ci-ui" data-key="ModeSemantic">دلالي</span>، أو <span class="ci-ui" data-key="ModeHybrid">هجين</span> (بالطريقتين). عندما يُعثر على أفضل نتيجة في بحث هجين بإحدى
 الطريقتين فقط، يُحتسب البحث على أنه **منخفض الثقة** في [جودة البحث](./search-quality).
 
 ### التعريفات قبل اختباراتها {#definitions-before-tests}
@@ -88,7 +88,7 @@ import Screenshot from '@site/src/components/Screenshot';
 - يُطبَّق عندما يذكر الاستعلام اسم رمز (مصطلح يشبه المعرّف مثل `OrderService` أو `order_service`)، ويعرّفه ملف مصدر ضمن
   النتائج المتقدمة: إما أن يتطابق اسم ملفه (`OrderService.cs`، `order_service.go`)، أو أن يحتوي على كيان مفهرس
   بهذا الاسم.
-- عندئذ تفقد النتائج في ملفات الاختبار جزءًا من درجتها: 10 % افتراضيًا. يضبط المسؤولون ذلك من خلال <span class="ci-ui">خفض ترتيب ملفات الاختبار</span>
+- عندئذ تفقد النتائج في ملفات الاختبار جزءًا من درجتها: 10 % افتراضيًا. يضبط المسؤولون ذلك من خلال <span class="ci-ui" data-key="TestFilePenalty">خفض ترتيب ملفات الاختبار</span>
   ضمن [الإعدادات ← الإعدادات الافتراضية للبحث](../administration/settings#search-defaults) (0–50 %، وتعطّله القيمة 0).
 - لا تتأثر الاستعلامات المتعلقة بالاختبارات: فالاستعلام الذي يحتوي على كلمة مثل `test` أو `tests` أو `spec` أو `mock` أو `fixture` أو اسم
   إطار اختبار (`xunit`، `pytest`، `jest`، …)، أو "OrderService tests" أو "OrderServiceTests" أو "test_cart"، يُرتَّب كما كان من قبل.
@@ -112,10 +112,10 @@ import Screenshot from '@site/src/components/Screenshot';
 أفضل، مثلًا باستخدام نموذج cross-encoder. ولا يأتي ContextIndex بمُعيد ترتيب خاص به؛ ودون مُعيد ترتيب يبقى الترتيب الموضّح أعلاه كما هو.
 ويُختار من [الإعدادات ← إعادة ترتيب نتائج البحث](../administration/settings#search-reranking)، لجميع المشاريع أو لكل مشروع على حدة.
 
-عندما يعيد مُعيد الترتيب ترتيب النتائج، تظهر شارة هادئة <span class="ci-ui">أُعيد ترتيبها</span> بجانب الوضع المستخدم؛ ويذكر تلميحها
+عندما يعيد مُعيد الترتيب ترتيب النتائج، تظهر شارة هادئة <span class="ci-ui" data-key="SearchReranked">أُعيد ترتيبها</span> بجانب الوضع المستخدم؛ ويذكر تلميحها
 اسم مُعيد الترتيب وعدد النتائج والزمن (<span class="ci-ui" data-quote="partial">ترتيب أول</span>). وتبقى درجة النتيجة هي الصلة المدمجة،
 لذا لا يلزم أن تكون القائمة المعاد ترتيبها مرتّبة بحسب الدرجة. وإذا كان مُعيد الترتيب بطيئًا جدًا أو أخفق أو أجاب بشيء غير صالح، فلا يفشل البحث:
-بل يعرض الترتيب المدمج مع الشارة <span class="ci-ui">الترتيب المدمج</span> والسبب في تلميحها. ولا يُعاد ترتيب البحث في عدة مشاريع إلا إذا
+بل يعرض الترتيب المدمج مع الشارة <span class="ci-ui" data-key="SearchRerankFallback">الترتيب المدمج</span> والسبب في تلميحها. ولا يُعاد ترتيب البحث في عدة مشاريع إلا إذا
 استخدمت جميعها مُعيد الترتيب نفسه؛ ولا يُعاد أبدًا ترتيب الصفحات التي تلي النتائج المعاد ترتيبها ولا اقتراحات البحث العام.
 
 وتُبلغ HTTP API وMCP (`search_knowledge`) وCLI عن الشيء نفسه: `reranking` مع `status` (`applied`، `fallback`، `skipped`)، ومُعيد الترتيب،
@@ -125,8 +125,8 @@ import Screenshot from '@site/src/components/Screenshot';
 :::warning[نتائج بالكلمات المفتاحية فقط]
 
 عندما لا يكون البحث الدلالي متاحًا (لعدم وجود نموذج تضمين، أو لأن تثبيت النموذج ما زال جاريًا)، لا يفشل ContextIndex: بل
-يبحث بالكلمات المفتاحية ويوضّح ذلك: <span class="ci-ui">نتائج بالكلمات المفتاحية فقط</span> — <span class="ci-ui">البحث الدلالي غير متاح، لذا تقتصر النتائج على مطابقة الكلمات المفتاحية. تظل المعرّفات الدقيقة تُطابَق، أما الصيغ المرادفة والنصوص بلغات أخرى فقد لا تُطابَق.</span>، مع
-<span class="ci-ui">لم يكن البحث … متاحًا؛ استُخدم البحث … بدلًا منه.</span> ويظهر للمسؤولين <span class="ci-ui">فتح النماذج والتضمينات</span>.
+يبحث بالكلمات المفتاحية ويوضّح ذلك: <span class="ci-ui" data-key="DegradedModeTitle">نتائج بالكلمات المفتاحية فقط</span> — <span class="ci-ui" data-key="DegradedModeText">البحث الدلالي غير متاح، لذا تقتصر النتائج على مطابقة الكلمات المفتاحية. تظل المعرّفات الدقيقة تُطابَق، أما الصيغ المرادفة والنصوص بلغات أخرى فقد لا تُطابَق.</span>، مع
+<span class="ci-ui">لم يكن البحث … متاحًا؛ استُخدم البحث … بدلًا منه.</span> ويظهر للمسؤولين <span class="ci-ui" data-key="OpenEmbeddingModels">فتح النماذج والتضمينات</span>.
 راجع [النماذج والتضمينات](./models-and-embeddings).
 
 :::
@@ -136,11 +136,11 @@ import Screenshot from '@site/src/components/Screenshot';
 | الخيار | نطاق البحث |
 |---|---|
 | <span class="ci-ui">المشروع الحالي (…)</span> | آخر مشروع فتحته (راجع [مبدّل المشاريع](./interface#the-project-switcher))؛ يكون معطَّلًا ما لم يوجد مشروع حالي |
-| <span class="ci-ui">المشاريع المحددة</span> | المشاريع المحددة في عوامل التصفية (يفتح هذا الخيار عوامل التصفية) |
-| <span class="ci-ui">جميع مشاريعي</span> | كل مشروع يمكنك قراءته |
+| <span class="ci-ui" data-key="ChatScopeProjects">المشاريع المحددة</span> | المشاريع المحددة في عوامل التصفية (يفتح هذا الخيار عوامل التصفية) |
+| <span class="ci-ui" data-key="ChatScopeAll">جميع مشاريعي</span> | كل مشروع يمكنك قراءته |
 
-يعرض الزر <span class="ci-ui">المشاريع: …</span> الخيار (<span class="ci-ui">جميع المشاريع</span> أو الأسماء)، مع <span
-class="ci-ui">+ المرتبطة</span> عند تضمين المشاريع المرتبطة.
+يعرض الزر <span class="ci-ui">المشاريع: …</span> الخيار (<span class="ci-ui" data-key="AllProjects">جميع المشاريع</span> أو الأسماء)، مع <span
+class="ci-ui" data-key="PlusLinked">+ المرتبطة</span> عند تضمين المشاريع المرتبطة.
 
 ## عوامل التصفية {#filters}
 
@@ -156,23 +156,23 @@ class="ci-ui">+ المرتبطة</span> عند تضمين المشاريع ال�
   ]}
 />
 
-1. <span class="ci-ui">المشاريع</span> (<span class="ci-ui">فارغ = جميع المشاريع التي يمكنك قراءتها</span>)، مع قاعدة بيانات كل مشروع، و<span
-   class="ci-ui">تضمين المشاريع المرتبطة</span>: يشمل أيضًا المشاريع [المرتبطة](./projects#linked-projects) بالمشاريع المحددة.
-2. <span class="ci-ui">أنواع المستندات</span> (<span class="ci-ui">فارغ = جميع الأنواع</span>): `markdown` و`text` و`html` و`svg` و`mermaid`
+1. <span class="ci-ui" data-key="DiagRptProjects">المشاريع</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">فارغ = جميع المشاريع التي يمكنك قراءتها</span>)، مع قاعدة بيانات كل مشروع، و<span
+   class="ci-ui" data-key="IncludeLinkedProjects">تضمين المشاريع المرتبطة</span>: يشمل أيضًا المشاريع [المرتبطة](./projects#linked-projects) بالمشاريع المحددة.
+2. <span class="ci-ui" data-key="DocumentKinds">أنواع المستندات</span> (<span class="ci-ui" data-key="AllKindsWhenEmpty">فارغ = جميع الأنواع</span>): `markdown` و`text` و`html` و`svg` و`mermaid`
    وكل لغة مدعومة (`csharp`، `sql`، `go`، `python`، `java`، `typescript`، …).
-3. <span class="ci-ui">الفرع</span> (مثلًا `main`): المقاطع المفهرسة من ذلك الفرع فقط. <span class="ci-ui">بادئة المسار</span> (مثلًا
-   `docs/orders`): الملفات الواقعة تحت ذلك المسار ضمن مجلد مصدرها فقط. <span class="ci-ui">لكل صفحة</span>: 10 أو 20 أو 30 أو 50 (والعدد
+3. <span class="ci-ui" data-key="Branch">الفرع</span> (مثلًا `main`): المقاطع المفهرسة من ذلك الفرع فقط. <span class="ci-ui" data-key="PathPrefix">بادئة المسار</span> (مثلًا
+   `docs/orders`): الملفات الواقعة تحت ذلك المسار ضمن مجلد مصدرها فقط. <span class="ci-ui" data-key="PageSize">لكل صفحة</span>: 10 أو 20 أو 30 أو 50 (والعدد
    الافتراضي الذي يحدده المسؤول).
-4. <span class="ci-ui">المعرفة المعتمدة فقط</span>: المجلدات ذات النطاق *معتمد* فقط. <span class="ci-ui">استبعاد التغييرات غير المودَعة</span>:
-   يستبعد المقاطع من الملفات غير المودَعة في شجرة العمل. <span class="ci-ui">دمج المقاطع النصية المتطابقة</span>: <span
-   class="ci-ui">تُعرض المقاطع النصية المتطابقة في عدة مشاريع مرة واحدة، مع المواقع الأخرى.</span>
-5. <span class="ci-ui">إعادة تعيين عوامل التصفية</span> و<span class="ci-ui">تطبيق عوامل التصفية</span>.
+4. <span class="ci-ui" data-key="ApprovedOnly">المعرفة المعتمدة فقط</span>: المجلدات ذات النطاق *معتمد* فقط. <span class="ci-ui" data-key="CommittedOnly">استبعاد التغييرات غير المودَعة</span>:
+   يستبعد المقاطع من الملفات غير المودَعة في شجرة العمل. <span class="ci-ui" data-key="CollapseDuplicates">دمج المقاطع النصية المتطابقة</span>: <span
+   class="ci-ui" data-key="CollapseDuplicatesHint">تُعرض المقاطع النصية المتطابقة في عدة مشاريع مرة واحدة، مع المواقع الأخرى.</span>
+5. <span class="ci-ui" data-key="LogsReset">إعادة تعيين عوامل التصفية</span> و<span class="ci-ui" data-key="ApplyFilters">تطبيق عوامل التصفية</span>.
 
 تبقى عوامل التصفية النشطة ظاهرة على هيئة شرائح فوق النتائج؛ وتؤدي علامة ✕ في الشريحة إلى إزالة عامل التصفية ذاك وإجراء البحث مجددًا. تفتح عوامل التصفية المحددة في
 العنوان لوحة عوامل التصفية.
 
-**أنواع النتائج** فوق النتائج هي اختصارات لعوامل تصفية النوع: <span class="ci-ui">التوثيق</span> (Markdown، والنص، وHTML،
-وMermaid، وSVG)، و<span class="ci-ui">الكود البرمجي</span> (كل لغات البرمجة باستثناء SQL)، و<span class="ci-ui">المخطط</span> (SQL). يعرض النوع النشط
+**أنواع النتائج** فوق النتائج هي اختصارات لعوامل تصفية النوع: <span class="ci-ui" data-key="Documentation">التوثيق</span> (Markdown، والنص، وHTML،
+وMermaid، وSVG)، و<span class="ci-ui" data-key="Code">الكود البرمجي</span> (كل لغات البرمجة باستثناء SQL)، و<span class="ci-ui" data-key="Schema">المخطط</span> (SQL). يعرض النوع النشط
 عدد النتائج.
 
 ## قراءة نتيجة {#reading-a-result}
@@ -190,15 +190,15 @@ class="ci-ui">+ المرتبطة</span> عند تضمين المشاريع ال�
 />
 
 1. الموضع (<span class="ci-ui">[1]</span>)، والعنوان (عنوان قسم أو رمز أو الملف)، والشارات: كيف عُثر عليها
-   (<span class="ci-ui">هجين</span>، <span class="ci-ui">كلمات مفتاحية</span>، <span class="ci-ui">دلالي</span>)، ونوع المستند،
-   وقاعدة البيانات، و<span class="ci-ui">غير مودَع</span> (<span class="ci-ui">من نسخة عمل تحتوي على تغييرات غير مودَعة.</span>)، و<span
-   class="ci-ui">معتمد</span>.
+   (<span class="ci-ui" data-key="ModeHybrid">هجين</span>، <span class="ci-ui" data-key="ModeKeyword">كلمات مفتاحية</span>، <span class="ci-ui" data-key="ModeSemantic">دلالي</span>)، ونوع المستند،
+   وقاعدة البيانات، و<span class="ci-ui" data-key="Uncommitted">غير مودَع</span> (<span class="ci-ui" data-key="UncommittedHint">من نسخة عمل تحتوي على تغييرات غير مودَعة.</span>)، و<span
+   class="ci-ui" data-key="ScopeApproved">معتمد</span>.
 2. **الدرجة** (الأعلى أفضل؛ تقارن نتائج البحث نفسه فقط).
 3. **مرجع المصدر**: المشروع، و`source folder/path`، والأسطر، والإيداع، والفرع.
-4. **المقتطف**، ويظهر فوقه مسار العناوين لمقطع من التوثيق. يسرد <span class="ci-ui">يوجد المقطع النصي نفسه أيضًا في:</span>
+4. **المقتطف**، ويظهر فوقه مسار العناوين لمقطع من التوثيق. يسرد <span class="ci-ui" data-key="AlsoFoundIn">يوجد المقطع النصي نفسه أيضًا في:</span>
    المواقع الأخرى عند تفعيل *دمج المقاطع النصية المتطابقة*.
-5. يفتح <span class="ci-ui">فتح عند السطر …</span> [المستند](#the-document-view) عند المقطع؛ ويفتحه <span class="ci-ui">جلب المستند الكامل</span>
-   من البداية؛ وينسخ <span class="ci-ui">نسخ الاستشهاد</span> الاستشهاد؛ ويوضّح <span class="ci-ui">+… تطابقات أخرى في هذا المستند</span>
+5. يفتح <span class="ci-ui">فتح عند السطر …</span> [المستند](#the-document-view) عند المقطع؛ ويفتحه <span class="ci-ui" data-key="FetchFullDocument">جلب المستند الكامل</span>
+   من البداية؛ وينسخ <span class="ci-ui" data-key="CopyCitation">نسخ الاستشهاد</span> الاستشهاد؛ ويوضّح <span class="ci-ui">+… تطابقات أخرى في هذا المستند</span>
    أن مقاطع أخرى من الملف نفسه طابقت الاستعلام.
 
 يأتي **الاستشهاد** بالصيغة `project/source/path:lines @ commit`، مثلًا `gin/code/tree.go:412-468 @ 73726dc`. وهي الصيغة نفسها
@@ -206,10 +206,10 @@ class="ci-ui">+ المرتبطة</span> عند تضمين المشاريع ال�
 عليه مجددًا.
 
 **الكيانات المرتبطة** بجانب النتائج هي الأصناف والدوال والجداول والكيانات الأخرى المعرَّفة في النتائج أو المُشار إليها فيها،
-مع نوعها ومشروعها وموقعها وعلاقاتها بالنتائج. يتوفر لكل منها <span class="ci-ui">تحليل الأثر</span>؛ ويتوفر للجدول أو العرض
-أيضًا <span class="ci-ui">عرض الجدول</span>. عند عدم وجود أي منها: <span class="ci-ui">لا توجد كيانات مرتبطة بهذه النتائج.</span>
+مع نوعها ومشروعها وموقعها وعلاقاتها بالنتائج. يتوفر لكل منها <span class="ci-ui" data-key="NavImpactAnalysis">تحليل الأثر</span>؛ ويتوفر للجدول أو العرض
+أيضًا <span class="ci-ui" data-key="OpenTableView">عرض الجدول</span>. عند عدم وجود أي منها: <span class="ci-ui" data-key="NoRelatedEntities">لا توجد كيانات مرتبطة بهذه النتائج.</span>
 
-تُقسَّم النتائج إلى صفحات (<span class="ci-ui">صفحات نتائج البحث</span>)؛ وتكون الصفحة جزءًا من العنوان.
+تُقسَّم النتائج إلى صفحات (<span class="ci-ui" data-key="SearchResultPages">صفحات نتائج البحث</span>)؛ وتكون الصفحة جزءًا من العنوان.
 
 ## عرض المستند {#the-document-view}
 
@@ -226,27 +226,27 @@ class="ci-ui">+ المرتبطة</span> عند تضمين المشاريع ال�
 
 تفتح النتيجة المستند المفهرس (`/documents/<id>`)، عند المقطع إذا استخدمت *فتح عند السطر*.
 
-1. اسم الملف مع مرجع مصدره (المشروع، و`source/path`، والإيداع، و<span class="ci-ui">غير مودَع</span>)، والأزرار <span
-   class="ci-ui">نسخ المسار</span>، و<span class="ci-ui">نسخ الاستشهاد</span>، و<span class="ci-ui">التسلسل الهرمي</span> ([التسلسل الهرمي
-   للتوثيق](./knowledge-explorer#documentation-hierarchy))، و<span class="ci-ui">المشروع</span>.
-2. شريط الأدوات: <span class="ci-ui">الأسطر …–… من …</span>، والسطر المميَّز (`L412`)، و<span class="ci-ui">تحميل الأسطر السابقة</span>
+1. اسم الملف مع مرجع مصدره (المشروع، و`source/path`، والإيداع، و<span class="ci-ui" data-key="Uncommitted">غير مودَع</span>)، والأزرار <span
+   class="ci-ui" data-key="CopyPath">نسخ المسار</span>، و<span class="ci-ui" data-key="CopyCitation">نسخ الاستشهاد</span>، و<span class="ci-ui" data-key="Hierarchy">التسلسل الهرمي</span> ([التسلسل الهرمي
+   للتوثيق](./knowledge-explorer#documentation-hierarchy))، و<span class="ci-ui" data-key="GroupBy_project">المشروع</span>.
+2. شريط الأدوات: <span class="ci-ui">الأسطر …–… من …</span>، والسطر المميَّز (`L412`)، و<span class="ci-ui" data-key="LoadEarlierLines">تحميل الأسطر السابقة</span>
    عندما يبدأ العرض من موضع لاحق في المستند.
-3. <span class="ci-ui">التفاصيل</span>: <span class="ci-ui">المشروع</span>، و<span class="ci-ui">مجلد المصدر</span>، و<span
-   class="ci-ui">المسار</span>، و<span class="ci-ui">النوع</span>، و<span class="ci-ui">اللغة</span>، و<span class="ci-ui">الترقيم</span>، و<span
-   class="ci-ui">الأسطر</span> والحجم، و<span class="ci-ui">الفرع</span>، و<span class="ci-ui">الإيداع</span>، و<span class="ci-ui">نسخة العمل</span>
-   (<span class="ci-ui">مودَع</span> أو <span class="ci-ui">غير مودَع</span>)، و<span class="ci-ui">النطاق</span>، و<span
-   class="ci-ui">تاريخ التعديل</span>، و<span class="ci-ui">مفهرس</span>، و<span class="ci-ui">حالة التحليل</span>.
-4. <span class="ci-ui">المخطط التفصيلي</span> لملف توثيق: عناوينه مع الترقيم والسطر؛ انقر على عنوان للانتقال إليه.
+3. <span class="ci-ui" data-key="Details">التفاصيل</span>: <span class="ci-ui" data-key="GroupBy_project">المشروع</span>، و<span class="ci-ui" data-key="SourceFolder">مجلد المصدر</span>، و<span
+   class="ci-ui" data-key="GxFact_path">المسار</span>، و<span class="ci-ui" data-key="GxGroupKind">النوع</span>، و<span class="ci-ui" data-key="AiHfLanguage">اللغة</span>، و<span class="ci-ui" data-key="Numbering">الترقيم</span>، و<span
+   class="ci-ui" data-key="GxFact_lines">الأسطر</span> والحجم، و<span class="ci-ui" data-key="Branch">الفرع</span>، و<span class="ci-ui" data-key="Commit">الإيداع</span>، و<span class="ci-ui" data-key="WorkingCopy">نسخة العمل</span>
+   (<span class="ci-ui" data-key="Committed">مودَع</span> أو <span class="ci-ui" data-key="Uncommitted">غير مودَع</span>)، و<span class="ci-ui" data-key="GxFact_scope">النطاق</span>، و<span
+   class="ci-ui" data-key="ModifiedAt">تاريخ التعديل</span>، و<span class="ci-ui" data-key="StatusIndexed">مفهرس</span>، و<span class="ci-ui" data-key="AnalysisStatus">حالة التحليل</span>.
+4. <span class="ci-ui" data-key="Outline">المخطط التفصيلي</span> لملف توثيق: عناوينه مع الترقيم والسطر؛ انقر على عنوان للانتقال إليه.
 
 يُعرض المحتوى مع أرقام الأسطر، ويُميَّز المقطع. تُحمَّل الملفات الطويلة على أجزاء: <span class="ci-ui">تحميل المزيد (… أسطر متبقية)</span>
-في النهاية. عندما لا يعود المستند موجودًا: <span class="ci-msg">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span> — <span
-class="ci-msg">ربما أُزيل المستند في تشغيل فهرسة لاحق، أو ربما لا تملك صلاحية الوصول إلى مشروعه.</span>
+في النهاية. عندما لا يعود المستند موجودًا: <span class="ci-msg" data-key="DocumentNotFound">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span> — <span
+class="ci-msg" data-key="DocumentNotFoundHint">ربما أُزيل المستند في تشغيل فهرسة لاحق، أو ربما لا تملك صلاحية الوصول إلى مشروعه.</span>
 
 ## لوحة المفاتيح {#keyboard}
 
 | المفاتيح | وظائفها |
 |---|---|
-| <kbd>/</kbd> | يضع المؤشر في حقل الاستعلام (من أي موضع في الصفحة خارج الحقول الأخرى). تعرض الصفحة الفارغة هذا التلميح: <span class="ci-ui">ينقل التركيز إلى حقل البحث</span>. |
+| <kbd>/</kbd> | يضع المؤشر في حقل الاستعلام (من أي موضع في الصفحة خارج الحقول الأخرى). تعرض الصفحة الفارغة هذا التلميح: <span class="ci-ui" data-key="SlashFocusesSearch">ينقل التركيز إلى حقل البحث</span>. |
 | <kbd>Enter</kbd> | يُجري البحث. |
 | <kbd>←</kbd> <kbd>→</kbd> | للتنقل بين الأوضاع والنطاقات وأنواع النتائج. |
 | <kbd>Ctrl</kbd> + <kbd>K</kbd> | [البحث العام](./interface#the-global-search) في الشريط العلوي. |
@@ -260,16 +260,16 @@ class="ci-msg">ربما أُزيل المستند في تشغيل فهرسة ل�
   ]}
 />
 
-قبل أول عملية بحث، تعرض الصفحة <span class="ci-ui">عمّ تبحث؟</span> — <span class="ci-ui">ابحث في التوثيق والكود البرمجي بأي لغة، واستخدم عوامل التصفية لحصر النتائج حسب المشروع أو النوع أو الفرع أو المسار.</span> (1)، مع تلميح المفتاح <kbd>/</kbd> (2).
+قبل أول عملية بحث، تعرض الصفحة <span class="ci-ui" data-key="SearchEmptyTitle">عمّ تبحث؟</span> — <span class="ci-ui" data-key="SearchEmptyHint">ابحث في التوثيق والكود البرمجي بأي لغة، واستخدم عوامل التصفية لحصر النتائج حسب المشروع أو النوع أو الفرع أو المسار.</span> (1)، مع تلميح المفتاح <kbd>/</kbd> (2).
 
 ## الرسائل {#messages}
 
 | الرسالة | السبب | الإجراء |
 |---|---|---|
-| <span class="ci-msg">لا توجد نتائج.</span> · <span class="ci-msg">جرّب كلمات أقل، أو وضع بحث آخر، أو عوامل تصفية أقل.</span> | لم يُعثر على أي تطابق. | اختر <span class="ci-ui">إعادة تعيين عوامل التصفية</span> أو <span class="ci-ui">جرّب البحث الهجين</span>؛ فكلاهما متاح في الموضع نفسه. |
+| <span class="ci-msg" data-key="NoResults">لا توجد نتائج.</span> · <span class="ci-msg" data-key="NoResultsHint">جرّب كلمات أقل، أو وضع بحث آخر، أو عوامل تصفية أقل.</span> | لم يُعثر على أي تطابق. | اختر <span class="ci-ui" data-key="LogsReset">إعادة تعيين عوامل التصفية</span> أو <span class="ci-ui" data-key="TryHybrid">جرّب البحث الهجين</span>؛ فكلاهما متاح في الموضع نفسه. |
 | <span class="ci-msg">تعذّر البحث في … من أصل … مشاريع – النتائج غير مكتملة</span> | لم تستجب قاعدة بيانات أحد المشاريع (بسبب توقف PostgreSQL أو قفل ملف)؛ ويُعرض السبب لكل مشروع. | تُعرض نتائج المشاريع الأخرى. افحص [قاعدة بيانات المعرفة](./projects#knowledge-database) للمشروع. |
-| <span class="ci-msg">تعذّر إكمال البحث</span> · <span class="ci-msg">حاول مرة أخرى. إذا استمرت المشكلة، فتحقق من حالة الفهرسة ومن نماذج التضمين.</span> | فشلت عملية البحث بالكامل. | اختر <span class="ci-ui">إعادة المحاولة</span>؛ ثم تحقّق من [مهام الفهرسة](./indexing-jobs) و[النماذج والتضمينات](./models-and-embeddings). |
-| <span class="ci-msg">نتائج بالكلمات المفتاحية فقط</span> | لا يتوفر نموذج تضمين. | انظر [أعلاه](#search-modes). |
+| <span class="ci-msg" data-key="SearchFailed">تعذّر إكمال البحث</span> · <span class="ci-msg" data-key="SearchFailedHint">حاول مرة أخرى. إذا استمرت المشكلة، فتحقق من حالة الفهرسة ومن نماذج التضمين.</span> | فشلت عملية البحث بالكامل. | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ ثم تحقّق من [مهام الفهرسة](./indexing-jobs) و[النماذج والتضمينات](./models-and-embeddings). |
+| <span class="ci-msg" data-key="DegradedModeTitle">نتائج بالكلمات المفتاحية فقط</span> | لا يتوفر نموذج تضمين. | انظر [أعلاه](#search-modes). |
 
 عند إجراء أول بحث دلالي في مشروع كبير يستخدم SQLite، تُحمَّل متجهاته في الذاكرة، وقد يستغرق ذلك بضع ثوانٍ؛ تظهر الصفحة فورًا وتعرض النتائج عندما تصبح جاهزة. يكون البحث في المشاريع الكبيرة أسرع عند استخدام [PostgreSQL](./projects#change-database).
 

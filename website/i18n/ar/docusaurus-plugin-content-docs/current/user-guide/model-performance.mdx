@@ -8,7 +8,7 @@ import Screenshot from '@site/src/components/Screenshot';
 تعرض صفحة **أداء النماذج** كيفية عمل نماذج التضمين: نسبة المحتوى الذي جرى تضمينه في مشاريع كل ملف تعريفي، وسرعة التضمين في تشغيلات الفهرسة، وسرعة استجابة عمليات البحث الدلالي، ومدى توفر كل نموذج، ومقدار ما تستهلكه النماذج من الذاكرة ومساحة القرص.
 الصفحة للقراءة فقط؛ ويمكنك تغيير النماذج والملفات التعريفية في [النماذج والتضمينات](./models-and-embeddings).
 
-افتحها من الشريط الجانبي ضمن **الذكاء الاصطناعي ← أداء النماذج** (العنوان `/monitoring/models`). لا تظهر إلا للمسؤولين. تعرض الصفحة النص <span class="ci-ui">ملفات التضمين التعريفية: التغطية، ومتطلبات إعادة الفهرسة، وإنتاجية الفهرسة، وزمن استجابة الاستعلامات، والذاكرة (للقراءة فقط).</span>
+افتحها من الشريط الجانبي ضمن **الذكاء الاصطناعي ← أداء النماذج** (العنوان `/monitoring/models`). لا تظهر إلا للمسؤولين. تعرض الصفحة النص <span class="ci-ui" data-key="ModelPerformanceSubtitle">ملفات التضمين التعريفية: التغطية، ومتطلبات إعادة الفهرسة، وإنتاجية الفهرسة، وزمن استجابة الاستعلامات، والذاكرة (للقراءة فقط).</span>
 
 :::note[نماذج المحادثة]
 
@@ -30,36 +30,36 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. الأزرار:
-   - يستعلم <span class="ci-ui">التحقق من التوفر</span> من مزوّد كل ملف تعريفي مفعَّل للتحقق من عمله (إمكانية تحميل نموذج ONNX واستجابة الخادم)، ويملأ عمود *التوفر*؛
-   - يقرأ <span class="ci-ui">تحديث</span> البيانات مجددًا دون إجراء الفحص؛
-   - يفتح <span class="ci-ui">إدارة نماذج التضمين</span> صفحة [النماذج والتضمينات](./models-and-embeddings).
+   - يستعلم <span class="ci-ui" data-key="CheckAvailability">التحقق من التوفر</span> من مزوّد كل ملف تعريفي مفعَّل للتحقق من عمله (إمكانية تحميل نموذج ONNX واستجابة الخادم)، ويملأ عمود *التوفر*؛
+   - يقرأ <span class="ci-ui" data-key="Refresh">تحديث</span> البيانات مجددًا دون إجراء الفحص؛
+   - يفتح <span class="ci-ui" data-key="ManageEmbeddingModels">إدارة نماذج التضمين</span> صفحة [النماذج والتضمينات](./models-and-embeddings).
 2. [البطاقات](#tiles).
 3. جدول [ملفات التضمين التعريفية](#the-profiles).
-4. <span class="ci-ui">متجهات النماذج غير المستخدمة</span>: <span class="ci-ui">متجهات مخزَّنة لمفاتيح نماذج لم يعد أي ملف تعريفي يستخدمها؛ تزيلها الصيانة اليومية.</span> شريط واحد لكل مفتاح نموذج يعرض عدد المتجهات، أو النص <span class="ci-ui">لا توجد متجهات لنماذج غير مستخدمة.</span>
+4. <span class="ci-ui" data-key="InactiveModelVectors">متجهات النماذج غير المستخدمة</span>: <span class="ci-ui" data-key="InactiveModelVectorsHint">متجهات مخزَّنة لمفاتيح نماذج لم يعد أي ملف تعريفي يستخدمها؛ تزيلها الصيانة اليومية.</span> شريط واحد لكل مفتاح نموذج يعرض عدد المتجهات، أو النص <span class="ci-ui" data-key="NoInactiveVectors">لا توجد متجهات لنماذج غير مستخدمة.</span>
 
-في الأسفل: <span class="ci-ui">تتشارك نماذج ONNX العاملة داخل العملية ذاكرة العملية؛ وتتضمنها مجموعة العمل. تأتي الإنتاجية من تشغيلات الفهرسة، وزمن الاستجابة من عمليات البحث الدلالي والهجين.</span>
+في الأسفل: <span class="ci-ui" data-key="ModelPerformanceNote">تتشارك نماذج ONNX العاملة داخل العملية ذاكرة العملية؛ وتتضمنها مجموعة العمل. تأتي الإنتاجية من تشغيلات الفهرسة، وزمن الاستجابة من عمليات البحث الدلالي والهجين.</span>
 
 ## البطاقات {#tiles}
 
 | البطاقة | ما تعرضه |
 |---|---|
-| <span class="ci-ui">ملفات التضمين التعريفية</span> | عدد الملفات التعريفية؛ وتحته <span class="ci-ui">… بحاجة إلى تضمين المقاطع المعلّقة</span>. |
-| <span class="ci-ui">ذاكرة ContextIndex</span> | مجموعة العمل لعملية ContextIndex؛ <span class="ci-ui">تتشارك النماذج العاملة داخل العملية هذه الذاكرة</span>. |
-| <span class="ci-ui">عمّال التضمين</span> | عدد النصوص التي تضمّنها بيئة تشغيل ONNX المحلية في الوقت نفسه: نصف عدد المعالجات المنطقية، بين 1 و16. وتحته <span class="ci-ui">التسريع: …</span>، وهو قيمة `ContextIndex:Embeddings:Acceleration` (`Auto` أو `Cpu` أو `DirectML`). |
-| <span class="ci-ui">النماذج</span> | حجم مجلد النماذج على القرص. |
+| <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">ملفات التضمين التعريفية</span> | عدد الملفات التعريفية؛ وتحته <span class="ci-ui">… بحاجة إلى تضمين المقاطع المعلّقة</span>. |
+| <span class="ci-ui" data-key="MonProcessMemoryChart">ذاكرة ContextIndex</span> | مجموعة العمل لعملية ContextIndex؛ <span class="ci-ui" data-key="ModelMemoryNote">تتشارك النماذج العاملة داخل العملية هذه الذاكرة</span>. |
+| <span class="ci-ui" data-key="EmbeddingWorkers">عمّال التضمين</span> | عدد النصوص التي تضمّنها بيئة تشغيل ONNX المحلية في الوقت نفسه: نصف عدد المعالجات المنطقية، بين 1 و16. وتحته <span class="ci-ui">التسريع: …</span>، وهو قيمة `ContextIndex:Embeddings:Acceleration` (`Auto` أو `Cpu` أو `DirectML`). |
+| <span class="ci-ui" data-key="AiEndpointModels">النماذج</span> | حجم مجلد النماذج على القرص. |
 
 ## الملفات التعريفية {#the-profiles}
 
 | العمود | ما يعرضه |
 |---|---|
-| <span class="ci-ui">الملف التعريفي</span> | الاسم والمعرّف، وشارتا <span class="ci-ui">افتراضي</span> و<span class="ci-ui">معطَّل</span>، و<span class="ci-ui">المشاريع: …</span> أو <span class="ci-ui">لا يستخدم أي مشروع هذا الملف التعريفي.</span> |
-| <span class="ci-ui">النموذج</span> | المزوّد · النموذج، وتحته مفتاح النموذج (فضاء المتجهات). |
-| <span class="ci-ui">الأبعاد</span> | حجم المتجه؛ وتظهر `–` أثناء تحديده عند الاستخدام الأول. |
-| <span class="ci-ui">التوفر</span> | <span class="ci-ui">لم يُتحقق منه</span> حتى إجراء <span class="ci-ui">التحقق من التوفر</span>؛ ثم <span class="ci-ui">متاح</span> أو <span class="ci-ui">غير متاح</span> مع رسالة المزوّد (وفي تلميح أيضًا). لا تُفحص الملفات التعريفية المعطَّلة. |
-| <span class="ci-ui">تغطية التضمين</span> | نسبة مقاطع المشاريع التي لها متجه من نموذج هذا الملف التعريفي، مع <span class="ci-ui">… مضمَّن من … مقطع</span>، وشارة <span class="ci-ui">… معلّق</span> عند وجود مقاطع تنتظر التضمين. |
-| <span class="ci-ui">تضمين/ث</span> | عدد المقاطع التي جرى تضمينها لكل ثانية من وقت التضمين، عبر تشغيلات الفهرسة خلال آخر 30 يومًا لمشاريع الملف التعريفي. تكون الخانة فارغة عند عدم وجود تشغيلات كهذه. |
-| <span class="ci-ui">زمن استجابة الاستعلام</span> | <span class="ci-ui">المتوسط … · P95 …</span> لعمليات البحث الدلالي والهجين الناجحة خلال آخر 30 يومًا في مشاريع الملف التعريفي، مع <span class="ci-ui">… استعلام</span>. |
-| <span class="ci-ui">ملفات النموذج</span> | حجم مجلد النموذج (لنماذج ONNX المحلية فقط). |
+| <span class="ci-ui" data-key="EmbHwColProfile">الملف التعريفي</span> | الاسم والمعرّف، وشارتا <span class="ci-ui" data-key="AiIsDefault">افتراضي</span> و<span class="ci-ui" data-key="Disabled">معطَّل</span>، و<span class="ci-ui">المشاريع: …</span> أو <span class="ci-ui" data-key="NoProjectsUseProfile">لا يستخدم أي مشروع هذا الملف التعريفي.</span> |
+| <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> | المزوّد · النموذج، وتحته مفتاح النموذج (فضاء المتجهات). |
+| <span class="ci-ui" data-key="Dimensions">الأبعاد</span> | حجم المتجه؛ وتظهر `–` أثناء تحديده عند الاستخدام الأول. |
+| <span class="ci-ui" data-key="Availability">التوفر</span> | <span class="ci-ui" data-key="NotChecked">لم يُتحقق منه</span> حتى إجراء <span class="ci-ui" data-key="CheckAvailability">التحقق من التوفر</span>؛ ثم <span class="ci-ui" data-key="Available">متاح</span> أو <span class="ci-ui" data-key="Unavailable">غير متاح</span> مع رسالة المزوّد (وفي تلميح أيضًا). لا تُفحص الملفات التعريفية المعطَّلة. |
+| <span class="ci-ui" data-key="EmbeddingCoverageLabel">تغطية التضمين</span> | نسبة مقاطع المشاريع التي لها متجه من نموذج هذا الملف التعريفي، مع <span class="ci-ui">… مضمَّن من … مقطع</span>، وشارة <span class="ci-ui">… معلّق</span> عند وجود مقاطع تنتظر التضمين. |
+| <span class="ci-ui" data-key="EmbeddingsPerSecond">تضمين/ث</span> | عدد المقاطع التي جرى تضمينها لكل ثانية من وقت التضمين، عبر تشغيلات الفهرسة خلال آخر 30 يومًا لمشاريع الملف التعريفي. تكون الخانة فارغة عند عدم وجود تشغيلات كهذه. |
+| <span class="ci-ui" data-key="QueryLatency">زمن استجابة الاستعلام</span> | <span class="ci-ui">المتوسط … · P95 …</span> لعمليات البحث الدلالي والهجين الناجحة خلال آخر 30 يومًا في مشاريع الملف التعريفي، مع <span class="ci-ui">… استعلام</span>. |
+| <span class="ci-ui" data-key="ModelFiles">ملفات النموذج</span> | حجم مجلد النموذج (لنماذج ONNX المحلية فقط). |
 
 يُحتسب المشروع ضمن الملف التعريفي الذي اختاره، أو ضمن الملف التعريفي الافتراضي إذا لم يختر أي ملف تعريفي.
 
@@ -67,11 +67,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-ui">غير متاح</span> مع رسالة من المزوّد | ملفات ONNX مفقودة أو تالفة، أو الخادم لا يستجيب. | لنموذج من الكتالوج، استخدم <span class="ci-ui">التحقق</span> أو نزّله مجددًا من النماذج والتضمينات؛ ولخادم، تحقّق من أنه يعمل عند نقطة النهاية المحددة في الملف التعريفي. |
+| <span class="ci-ui" data-key="Unavailable">غير متاح</span> مع رسالة من المزوّد | ملفات ONNX مفقودة أو تالفة، أو الخادم لا يستجيب. | لنموذج من الكتالوج، استخدم <span class="ci-ui" data-key="AiVerify">التحقق</span> أو نزّله مجددًا من النماذج والتضمينات؛ ولخادم، تحقّق من أنه يعمل عند نقطة النهاية المحددة في الملف التعريفي. |
 | *The availability check timed out.* | لم يستجب المزوّد في الوقت المحدد. | افحص الخادم والشبكة. |
-| *The availability check failed.* | فشل المزوّد بسبب خطأ (راجع سجل الخادم). | افحص إعدادات الملف التعريفي باستخدام <span class="ci-ui">اختبار</span> في النماذج والتضمينات. |
-| <span class="ci-ui">تعذّر تحميل أداء النماذج.</span> | تعذّرت قراءة قاعدة البيانات. | أعد المحاولة؛ وافحص سجل الخادم. |
-| <span class="ci-ui">لا توجد ملفات تضمين تعريفية.</span> | لا يوجد ملف تعريفي. | أنشئ ملفًا تعريفيًا في النماذج والتضمينات. |
+| *The availability check failed.* | فشل المزوّد بسبب خطأ (راجع سجل الخادم). | افحص إعدادات الملف التعريفي باستخدام <span class="ci-ui" data-key="NtfTest">اختبار</span> في النماذج والتضمينات. |
+| <span class="ci-ui" data-key="ModelPerformanceLoadFailed">تعذّر تحميل أداء النماذج.</span> | تعذّرت قراءة قاعدة البيانات. | أعد المحاولة؛ وافحص سجل الخادم. |
+| <span class="ci-ui" data-key="NoEmbeddingProfiles">لا توجد ملفات تضمين تعريفية.</span> | لا يوجد ملف تعريفي. | أنشئ ملفًا تعريفيًا في النماذج والتضمينات. |
 
 ## حالات الاستخدام {#use-cases}
 
