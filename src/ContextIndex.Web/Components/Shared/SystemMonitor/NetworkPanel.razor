@@ -2,7 +2,7 @@
 @inject IStringLocalizer<SharedResource> L
 @* Network: received/sent over time (all shown interfaces) and a table per interface with rates, packets, errors, drops,
    link speed and the last minute's trend. Rates in bits per second (as links are rated, like netdata) or bytes per second. *@
-<Section Title="@L["MonNetwork"]" Description="@L["MonNetworkHint"]" Id="network" data-testid="monitor-network">
+<Section Title="@L["MonNetwork"]" Description="@L["MonNetworkHint"]" Id="network" data-testid="monitor-network" data-ui-id="monitoring.system.network">
     <Actions>
         <SegmentedControl TValue="string" Label="@L["MonNetworkUnit"]" Size="ControlSize.Small" Value="@(View.Bits ? "bits" : "bytes")"
                           Options="@([new("bits", L["MonUnitBits"]), new("bytes", L["MonUnitBytes"])])" ValueChanged="ChangeUnit"
@@ -19,7 +19,11 @@
         }
         else
         {
-            <DataTable Items="View.Current.Network" Caption="@L["MonInterfaces"]" Dense="true" Paginate="false" MinWidth="820px" TestId="network-table">
+            @if (View.Current.Network.Count > 10 || this.filter.Length > 0)
+            {
+                <PageListSearch UiId="monitoring.system.network.search" Label="@($"{L["Search"]} · {L["MonInterfaces"]}")" @bind-Value="this.filter" />
+            }
+            <DataTable Items="@(View.Current.Network.Where(x => x.Name.Contains(this.filter, StringComparison.CurrentCultureIgnoreCase)).ToList())" Caption="@L["MonInterfaces"]" Dense="true" Paginate="false" MinWidth="820px" TestId="network-table">
                 <HeaderContent>
                     <th scope="col">@L["MonInterface"]</th>
                     <th scope="col" class="ci-num">@L["MonReceived"]</th>
@@ -56,6 +60,8 @@
 </Section>
 
 @code {
+    private string filter = "";
+
     [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
     [Parameter] public EventCallback<bool> BitsChanged { get; set; }
 

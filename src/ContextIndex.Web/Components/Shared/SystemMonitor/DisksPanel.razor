@@ -4,7 +4,7 @@
    queue, latency, last-minute trend) and a table of volumes (the data directory's volume first and marked). Names come from
    the host (mount points such as /Library/Developer/CoreSimulator/…, volume GUID paths, device-mapper names) and can be
    very long: they are cut off with the full name as the tooltip (css/tables.css), so the tables fit on every machine. *@
-<Section Title="@L["MonDisks"]" Description="@L["MonDisksHint"]" Id="disks" data-testid="monitor-disks">
+<Section Title="@L["MonDisks"]" Description="@L["MonDisksHint"]" Id="disks" data-testid="monitor-disks" data-ui-id="monitoring.system.disks">
     <div class="ci-grid-2">
         <LineChart Resolution="@View.ResolutionLabel" Title="@L["DiskThroughput"]" Height="140" Fill="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
                    ValueFormat="v => MonitoringUi.BytesPerSecond(v)" EmptyText="@MonitorText.Reason(L, View.Unavailable(MetricGroups.Disks))" TestId="disk-chart"
@@ -15,13 +15,17 @@
                    Series="@([View.Series(L["MonBusiestDisk"], s => s.DiskActivePercent, ResourceMetrics.DiskActivePercent)])" />
     </div>
 
+    @if (View.Current.Disks.Count > 10 || View.Current.Volumes.Count > 10 || this.filter.Length > 0)
+    {
+        <PageListSearch UiId="monitoring.system.disks.search" Label="@($"{L["Search"]} · {L["MonDisks"]}")" @bind-Value="this.filter" />
+    }
     @if (View.Current.Disks.Count == 0)
     {
         <p class="ci-small ci-muted" data-testid="disks-unavailable">@MonitorText.Reason(L, View.Unavailable(MetricGroups.Disks))</p>
     }
     else
     {
-        <DataTable Items="View.Current.Disks" Caption="@L["MonPhysicalDisks"]" Dense="true" Paginate="false" MinWidth="760px" TestId="disk-table">
+        <DataTable Items="@(View.Current.Disks.Where(x => x.Name.Contains(this.filter, StringComparison.CurrentCultureIgnoreCase)).ToList())" Caption="@L["MonPhysicalDisks"]" Dense="true" Paginate="false" MinWidth="760px" TestId="disk-table">
             <HeaderContent>
                 <th scope="col">@L["MonDisk"]</th>
                 <th scope="col" class="ci-num">@L["MonActiveTime"]</th>
@@ -56,7 +60,7 @@
         </DataTable>
     }
 
-    <DataTable Items="View.Current.Volumes" Caption="@L["MonVolumes"]" Dense="true" Paginate="false" MinWidth="640px" TestId="volume-table">
+    <DataTable Items="@(View.Current.Volumes.Where(x => x.Name.Contains(this.filter, StringComparison.CurrentCultureIgnoreCase)).ToList())" Caption="@L["MonVolumes"]" Dense="true" Paginate="false" MinWidth="640px" TestId="volume-table">
         <HeaderContent>
             <th scope="col">@L["MonVolume"]</th>
             <th scope="col">@L["MonUsedSpace"]</th>
@@ -100,6 +104,8 @@
 </Section>
 
 @code {
+    private string filter = "";
+
     [Parameter, EditorRequired] public MonitorView View { get; set; } = default!;
     [Parameter] public string? DatabaseProvider { get; set; }
     [Parameter] public long? DatabaseSizeBytes { get; set; }

@@ -13,6 +13,8 @@ namespace ContextIndex.E2ETests.Tests;
 public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
 {
+    private Task SelectMonitorTabAsync(string key) => Page.Locator($"[data-ui-id='monitoring.system.tab.{key}']").ClickAsync();
+
     [Fact]
     public async Task Resource_indicator_shows_live_values_and_opens_the_system_monitor()
     {
@@ -30,11 +32,15 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await Expect(kpis).ToContainTextAsync("CPU");
         await Expect(kpis).ToContainTextAsync("Memory");
         await Expect(kpis).ToContainTextAsync("Network");
+        await SelectMonitorTabAsync("processor");
         await Expect(Page.GetByTestId("processor-facts")).ToContainTextAsync("Cores");
+        await SelectMonitorTabAsync("disk");
         await Expect(Page.GetByTestId("disk-facts")).ToContainTextAsync("Database and index size");
+        await SelectMonitorTabAsync("gpu");
         // GPU: either measured values or "unavailable" with the reason, never invented numbers.
         await Expect(Page.GetByTestId("gpu-facts")).ToContainTextAsync(new Regex("Utilization|Unavailable|No GPU"));
         // Whole computer vs ContextIndex vs other programs, so users see who uses the CPU.
+        await SelectMonitorTabAsync("processor");
         var cpu = Page.GetByTestId("monitor-cpu");
         await Expect(cpu.GetByTestId("cpu-host")).ToContainTextAsync(new Regex(@"\d+(\.\d)? %"));
         await Expect(cpu.GetByTestId("cpu-process")).ToContainTextAsync(new Regex(@"\d+(\.\d)? %"));
@@ -69,6 +75,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         // Samples arrive without any user action (pushed by the monitor through the circuit).
         var first = await status.TextContentAsync();
         await EventuallyAsync(() => status.TextContentAsync(), text => text != first, "a newer sample");
+        await SelectMonitorTabAsync("processor");
         var cpuChart = Page.GetByTestId("cpu-chart");
         // The chart moves with every sample (its summary names the time window up to the latest sample, in seconds).
         var firstSummary = await cpuChart.Locator("svg[role=img]").GetAttributeAsync("aria-label");
@@ -76,10 +83,14 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
 
         // Per logical processor, volumes with the data directory, collection cost.
         await Expect(Page.GetByTestId("core-grid").Locator("li")).Not.ToHaveCountAsync(0);
+        await SelectMonitorTabAsync("disk");
         await Expect(Page.GetByTestId("volume-table")).ToContainTextAsync("Data directory");
+        await SelectMonitorTabAsync("processor");
         await Expect(Page.GetByTestId("collection-cost")).ToContainTextAsync(new Regex(@"ms per sample, every 1 s"));
         // Disks, network and sensors: real rows, or the reason why they are unavailable.
+        await SelectMonitorTabAsync("disk");
         await Expect(Page.GetByTestId("monitor-disks")).ToContainTextAsync(new Regex("Active time|Not available|reports none"));
+        await SelectMonitorTabAsync("overview");
         await Expect(Page.GetByTestId("monitor-network")).ToContainTextAsync(new Regex("Received|reports none"));
         await Expect(Page.GetByTestId("monitor-sensors")).ToContainTextAsync(new Regex("Hottest sensor|No temperature sensors"));
 
@@ -97,10 +108,11 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await WaitForLoadedAsync();
         foreach (var id in new[] { "cpu", "memory", "disks", "network", "gpu", "sensors", "process" })
         {
+            await SelectMonitorTabAsync("overview");
             var link = Page.GetByTestId($"section-link-{id}");
-            await Expect(link).ToHaveAttributeAsync("href", $"monitoring/system#{id}");
+            await Expect(link).ToHaveAttributeAsync("href", new Regex($"/monitoring/system[?]tab=[a-z]+#{id}$"));
             await link.ClickAsync();
-            await Expect(Page).ToHaveURLAsync(new Regex($"/monitoring/system#{id}$"));
+            await Expect(Page).ToHaveURLAsync(new Regex($"/monitoring/system[?]tab=[a-z]+#{id}$"));
             await Expect(Page.Locator($"section#{id}")).ToBeInViewportAsync();
             await Expect(Page.Locator($"section#{id} .ci-section-title").First).ToBeFocusedAsync();
             await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("System monitor");
@@ -108,14 +120,15 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         }
 
         // Keyboard: Enter on a section link (here the CPU tile's label) behaves the same.
+        await SelectMonitorTabAsync("overview");
         await Page.Locator("[data-testid=resource-kpis] a.ci-stat-anchor").First.FocusAsync();
         await Page.Keyboard.PressAsync("Enter");
-        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system#cpu$"));
+        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system[?]tab=processor#cpu$"));
         await Expect(Page.Locator("section#cpu .ci-section-title").First).ToBeFocusedAsync();
 
         // Back returns to the previous fragment of the same page.
         await Page.GoBackAsync();
-        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system#process$"));
+        await Expect(Page).ToHaveURLAsync(new Regex("/monitoring/system[?]tab=overview$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("System monitor");
 
         // The skip link of the shell also stays on the page and moves the focus to the main landmark.
@@ -155,6 +168,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
     {
         await GotoAsync("/monitoring/system");
         await WaitForLoadedAsync();
+        await SelectMonitorTabAsync("processor");
         await Expect(Page.GetByTestId("cpu-chart").Locator("svg[role=img]")).ToHaveCountAsync(1);
         await Page.GetByTestId("view-mode").GetByRole(AriaRole.Radio, new() { Name = "Tables" }).ClickAsync();
         await Expect(Page.GetByTestId("cpu-chart").Locator("svg[role=img]")).ToHaveCountAsync(0);
@@ -162,6 +176,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await Expect(table).ToBeVisibleAsync();
         await Expect(table.Locator("thead")).ToContainTextAsync("Whole computer");
         await Expect(table.Locator("thead")).ToContainTextAsync("ContextIndex");
+        await SelectMonitorTabAsync("memory");
         foreach (var theme in new[] { "light", "dark" })
         {
             await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
@@ -178,6 +193,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await WaitForInteractiveAsync();
         await WaitForLoadedAsync();
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await SelectMonitorTabAsync("processor");
         await Expect(Page.GetByTestId("monitor-cpu")).ToContainTextAsync("الحاسوب بأكمله");
         // Pushed samples keep the UI language (they are taken on the sampler thread).
         await Page.WaitForTimeoutAsync(3000);
