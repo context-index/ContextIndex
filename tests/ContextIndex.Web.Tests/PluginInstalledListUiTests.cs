@@ -141,7 +141,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
 
         // The plugins waiting for an approval come first, each with its Approve button.
         var first = RowIds(cut);
-        Assert.Equal(Enumerable.Range(1, 25).Select(i => $"acme.plugin-{i:000}"), first);
+        Assert.Equal(Enumerable.Range(1, 25).Select(i => $"acme.plugin-{i * 5:000}"), first);
 
         // Every row once over the pages.
         var seen = new HashSet<string>(first);
@@ -216,7 +216,13 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
     [Fact]
     public void All_counts_packages_and_built_ins_matching_the_same_search()
     {
-        var cut = List([Plugin(1) with { DisplayName = "SQLite plugin" }]);
+        var cut = List([Plugin(1) with { DisplayName = "SQLite plugin" }, Plugin(5) with { DisplayName = "Z plugin" }]);
+        var rows = All(cut, "[data-testid=plugin-installed-rows] > li");
+        Assert.Equal(PluginInstalledList.DefaultPageSize, rows.Count);
+        Assert.Equal("acme.plugin-005", rows[0].GetAttribute("data-plugin-id"));
+        Assert.NotNull(rows[0].QuerySelector("[data-testid=plugin-approve]"));
+        Assert.Equal("acme.plugin-001", rows[1].GetAttribute("data-plugin-id"));
+        Assert.All(rows.Skip(2), row => Assert.Equal("admin.plugins.installed.built-in", row.GetAttribute("data-ui-id")));
         One(cut, "input[data-testid=plugin-installed-search]").Input("sqlite");
         Assert.Equal(2, All(cut, "[data-testid=plugin-installed-rows] > li").Count);
         Assert.Equal("2", One(cut, "[data-ui-key=all] .ci-chip-value").TextContent);
