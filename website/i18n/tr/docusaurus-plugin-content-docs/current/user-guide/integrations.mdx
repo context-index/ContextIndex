@@ -5,32 +5,13 @@ description: "Kodlama ajanlarını ContextIndex'e bağlayın: kopyalanmaya hazı
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**Entegrasyonlar ve MCP**, yapay zekâ kodlama ajanlarını (Claude Code, VS Code, Cursor ve diğer tüm MCP istemcileri) ve kendi
-araçlarınızı ContextIndex'e bağladığınız yerdir. Bu sunucu için kopyalanacak komutları ve yapılandırma dosyalarını, API anahtarlarınızı,
-HTTP API'nin adresini ve bir ajanın çağırabileceği MCP araçlarının listesini gösterir. Bir ajanın MCP üzerinden aldığı her şey
-**salt okunurdur**: dizinlenen bilgileri arayabilir ve okuyabilir, ancak hiçbir depoyu, projeyi veya ayarı değiştiremez.
+Bu sayfadan bir MCP istemcisini veya uygulamayı ContextIndex’e bağlayabilirsiniz. Yerleşik araçlar salt okunurdur. Etkin bir eklenti yazma yetkisi olan kimlik bilgileri gerektiren araçlar da sağlayabilir.
 
 Kenar çubuğunda **Geliştiriciler → Entegrasyonlar ve MCP** yolundan açın (adres `/developers`). Oturum açmış her kullanıcı bu sayfayı görür;
 OAuth istemcileri bağlantısı yalnızca yöneticilere gösterilir.
 
-<Screenshot
-  name="developers/page"
-  alt="Entegrasyonlar ve MCP sayfası: salt okunur rozeti, MCP kurulum kartı, kimlik bilgileriniz, HTTP API paneli ve MCP araçları"
-  marks={[
-    {n: 1, region: 'read-only'},
-    {n: 2, region: 'transport'},
-    {n: 3, region: 'credentials'},
-    {n: 4, region: 'http-api'},
-    {n: 5, region: 'tools'},
-  ]}
-/>
+<Screenshot name="developers/page" alt="Bu sayfadan bir MCP istemcisini veya uygulamayı ContextIndex’e bağlayabilirsiniz." />
 
-1. <span class="ci-ui" data-key="AllToolsReadOnly">Tüm araçlar depolarınız için salt okunurdur</span>: sunucunun her MCP aracı salt okunur olarak işaretlendiği
-   için gösterilir.
-2. İki sekmeli **MCP kurulum kartı**: [Yerel · stdio](#local-stdio) ve [Uzak · HTTP](#remote-http).
-3. <span class="ci-ui" data-key="YourCredentials">Kimlik bilgileriniz</span>: etkin API anahtarlarınız. Bkz. [Kimlik bilgileriniz](#your-credentials).
-4. <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>: temel URL, etkileşimli belgeler ve kimlik doğrulama yöntemi. Bkz. [HTTP API](#http-api).
-5. <span class="ci-ui" data-key="McpTools">MCP araçları</span>: bir ajanın çağırabileceği tüm araçlar. Bkz. [MCP araçları](#mcp-tools).
 
 Sayfanın başlığı <span class="ci-ui" data-key="ConnectAgentsTitle">Kodlama ajanlarınızı bağlayın</span>, alt başlığı ise <span class="ci-ui" data-key="ConnectAgentsSubtitle">MCP uyumlu ajanlara depolarınıza
 dokunmalarına izin vermeden kesin, kaynak gösterilmiş bağlam sağlayın.</span> şeklindedir.
@@ -43,6 +24,8 @@ dokunmalarına izin vermeden kesin, kaynak gösterilmiş bağlam sağlayın.</sp
   `/mcp` uç noktasını HTTP üzerinden çağırır ve kişisel bir API anahtarıyla veya OAuth ile kimlik doğrular.
 
 :::
+
+Yerel (stdio) ve Uzak (HTTP) sekmelerinde istemci kurulumu ve aranabilir araç dizini bulunur. Arama hem yerleşik araçları hem de etkin eklentilerin araçlarını kapsar. Uzak bağlantı sekmesi kimlik bilgilerini de gösterir. CLI sekmesinde yürütülebilir dosya, kurulum bilgileri, yardım ve sürüm komutları yer alır. API sekmesi uç noktayı, kimlik doğrulamayı, başvuru kaynağını ve örnekleri bir araya getirir.
 
 ## Yerel · stdio {#local-stdio}
 
@@ -189,9 +172,7 @@ bir arama). `cix_YOUR_API_KEY` değerini kendi anahtarınızla değiştirin.
 
 ## MCP araçları {#mcp-tools}
 
-<span class="ci-ui" data-key="McpToolsHint">Tüm araçlar salt okunurdur ve çağıranın proje izinlerine uyar.</span> Araç dizini doğrudan sunucudan okunduğu için
-her zaman tam olarak ajanın gördüğü araçları listeler. Her araç için adı, <span class="ci-ui" data-key="ReadOnly">salt okunur</span> rozeti ve
-kısa bir açıklama gösterilir:
+Yerleşik araçlar salt okunurdur. Etkin bir eklenti yazma yetkisi olan kimlik bilgileri gerektiren araçlar da sağlayabilir.
 
 | Araç | Sayfadaki açıklama |
 |---|---|

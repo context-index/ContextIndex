@@ -450,12 +450,13 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByRole(AriaRole.Tab, new() { Name = "Remote · HTTP" }).ClickAsync();
         await Expect(Page.GetByTestId("mcp-endpoint")).ToHaveTextAsync(mcpUrl);
 
+        await CopyAndReadClipboardAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Copy URL: Endpoint", Exact = true }), text => text == mcpUrl, "the MCP URL");
+
+        await Page.Locator("[data-ui-id='developers.tab.api']").ClickAsync();
         var curl = await CopyAndReadClipboardAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Copy: curl" }), text => text.Length > 0, "the curl example");
         await ExpectSnackbarAsync("Copied to the clipboard.");
         Assert.Contains("curl", curl, StringComparison.Ordinal);
         Assert.Contains(Server.BaseUrl + "/api/v1/search", curl, StringComparison.Ordinal);
-
-        await CopyAndReadClipboardAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Copy URL: Endpoint", Exact = true }), text => text == mcpUrl, "the MCP URL");
 
         // The HTTP API: its base URL and the interactive docs of this host, copyable, and how requests authenticate.
         var apiUrl = Server.BaseUrl + "/api/v1";

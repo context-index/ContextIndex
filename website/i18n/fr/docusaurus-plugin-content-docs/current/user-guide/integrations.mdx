@@ -5,32 +5,13 @@ description: "Connectez vos agents de programmation à ContextIndex : configura
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**Intégrations et MCP** vous permet de connecter les agents de programmation IA (Claude Code, VS Code, Cursor et tout autre client MCP) et vos propres
-outils à ContextIndex. Cette page présente, pour ce serveur, les commandes exactes et les fichiers de configuration à copier, vos clés d'API, l'adresse de
-l'API HTTP et la liste des outils MCP qu'un agent peut appeler. Tout ce qu'un agent obtient par MCP est en **lecture seule** : il peut rechercher et
-lire les connaissances indexées, mais ne peut jamais modifier un dépôt, un projet ou un paramètre.
+Cette page permet de connecter un client MCP ou une application à ContextIndex. Les outils intégrés sont en lecture seule. Un plugin actif peut aussi fournir des outils qui nécessitent un identifiant autorisant l’écriture.
 
 Ouvrez cette page dans la barre latérale sous **Développeurs → Intégrations et MCP** (adresse `/developers`). Tous les utilisateurs connectés y ont accès ; le lien vers
 les clients OAuth n'est visible que pour les administrateurs.
 
-<Screenshot
-  name="developers/page"
-  alt="La page Intégrations et MCP : le badge de lecture seule, la carte de configuration MCP, vos identifiants, le panneau API HTTP et les outils MCP"
-  marks={[
-    {n: 1, region: 'read-only'},
-    {n: 2, region: 'transport'},
-    {n: 3, region: 'credentials'},
-    {n: 4, region: 'http-api'},
-    {n: 5, region: 'tools'},
-  ]}
-/>
+<Screenshot name="developers/page" alt="Cette page permet de connecter un client MCP ou une application à ContextIndex." />
 
-1. <span class="ci-ui" data-key="AllToolsReadOnly">Tous les outils sont en lecture seule pour vos dépôts</span> : cette mention s'affiche parce que tous les outils MCP du serveur sont marqués
-   comme étant en lecture seule.
-2. La **carte de configuration MCP** comporte deux onglets : [Local · stdio](#local-stdio) et [Distant · HTTP](#remote-http).
-3. <span class="ci-ui" data-key="YourCredentials">Vos identifiants</span> : vos clés d'API actives. Consultez [Vos identifiants](#your-credentials).
-4. <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> : l'URL de base, la documentation interactive et la méthode d'authentification. Consultez [API HTTP](#http-api).
-5. <span class="ci-ui" data-key="McpTools">Outils MCP</span> : tous les outils qu'un agent peut appeler. Consultez [Outils MCP](#mcp-tools).
 
 La page porte le titre <span class="ci-ui" data-key="ConnectAgentsTitle">Connectez vos agents de code</span>, avec le sous-titre <span class="ci-ui" data-key="ConnectAgentsSubtitle">Fournissez aux agents compatibles MCP
 un contexte précis et sourcé — sans les laisser toucher à vos dépôts.</span>
@@ -43,6 +24,8 @@ un contexte précis et sourcé — sans les laisser toucher à vos dépôts.</sp
   `/mcp` de ce serveur par HTTP et s'authentifie avec une clé d'API personnelle ou avec OAuth.
 
 :::
+
+Les onglets local (stdio) et distant (HTTP) présentent la configuration du client et un répertoire avec recherche couvrant les outils intégrés et ceux des plugins actifs. La connexion distante inclut aussi les identifiants. CLI indique l’exécutable, les consignes d’installation et les commandes d’aide et de version. API regroupe le point de terminaison, l’authentification, la référence et les exemples.
 
 ## Local · stdio {#local-stdio}
 
@@ -191,9 +174,7 @@ Remplacez `cix_YOUR_API_KEY` par votre clé.
 
 ## Outils MCP {#mcp-tools}
 
-<span class="ci-ui" data-key="McpToolsHint">Tous les outils sont en lecture seule et respectent les autorisations de projet de l'appelant.</span> Le répertoire est lu directement depuis le
-serveur ; il répertorie donc toujours exactement les outils qu'un agent voit. Chaque outil affiche son nom, le badge <span class="ci-ui" data-key="ReadOnly">lecture seule</span> et
-une courte description :
+Les outils intégrés sont en lecture seule. Un plugin actif peut aussi fournir des outils qui nécessitent un identifiant autorisant l’écriture.
 
 | Outil | Description sur la page |
 |---|---|
