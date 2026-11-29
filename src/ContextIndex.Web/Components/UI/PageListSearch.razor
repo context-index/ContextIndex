@@ -1,0 +1,6 @@
+@inject IServiceProvider Services
+
+<label class="ci-field" data-ui-id="@UiId">
+    <span class="ci-label">@Label</span>
+    <input type="search" class="ci-input" value="@Value" @oninput="InputAsync" @onchange="CountSearch" />
+</label>

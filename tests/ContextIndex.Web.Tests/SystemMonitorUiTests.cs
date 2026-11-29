@@ -1,3 +1,8 @@
+using ContextIndex.Web.Components.Pages.Monitoring;
+using ContextIndex.Web;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using System.Globalization;
 using ContextIndex.Modules.Monitoring;
 using ContextIndex.Modules.Monitoring.Analytics;
@@ -19,6 +24,28 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en");
+    }
+
+    [Theory]
+    [InlineData("", "overview")]
+    [InlineData("?tab=disk", "disk")]
+    [InlineData("#cpu", "processor")]
+    [InlineData("#container", "memory")]
+    [InlineData("#sensors", "overview")]
+    public void Monitor_tabs_resolve_resource_links_in_arabic(string suffix, string expected)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        var localizer = this.context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
+        this.context.Services.GetRequiredService<NavigationManager>().NavigateTo("/monitoring/system" + suffix);
+        var cut = this.context.Render<LinkedTabs>(p => p
+            .Add(c => c.PageId, "monitoring.system")
+            .Add(c => c.Label, localizer["NavSystemMonitor"].Value)
+            .Add(c => c.Items, SystemMonitorPage.MonitorTabs(localizer))
+            .Add(c => c.Anchors, SystemMonitorPage.MonitorAnchors)
+            .Add(c => c.ChildContent, key => builder => builder.AddContent(0, key)));
+        Assert.Equal("monitoring.system.tab." + expected, cut.Find("[role=tab][tabindex='0']").GetAttribute("data-ui-id"));
+        Assert.Equal("المعالج", cut.Find("[data-ui-id='monitoring.system.tab.processor']").TextContent.Trim());
+        Assert.Equal(5, cut.FindAll("[data-ci-roving-item]").Count);
     }
 
     private static ResourceSnapshot Snapshot(DateTimeOffset at, double host = 40, double process = 10, Action<Dictionary<string, string>>? unavailable = null)
@@ -94,6 +121,17 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
         Assert.Equal(["inline-size:10%", "inline-size:30%", "inline-size:60%"], All(cut, ".ci-stackbar-seg").Select(s => s.GetAttribute("style")));
         Assert.Equal(3, All(cut, ".ci-stackbar-legend li").Count);
         Assert.Contains("Other programs", All(cut, ".ci-stackbar-legend li")[1].TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_large_processor_grid_can_be_filtered_and_restored()
+    {
+        var cores = Enumerable.Range(0, 16).Select(index => new CoreMetrics(index, 25)).ToList();
+        var cut = this.context.Render<CoreGrid>(p => p.Add(c => c.Cores, cores));
+        cut.Find("input[type=search]").Input("12");
+        Assert.Equal("12", Assert.Single(cut.FindAll(".ci-core-index")).TextContent);
+        cut.Find("input[type=search]").Input("");
+        Assert.Equal(16, cut.FindAll(".ci-core-index").Count);
     }
 
     [Fact]

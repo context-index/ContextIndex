@@ -289,19 +289,24 @@ public sealed partial class DocsPartC
 
     private async Task CaptureReportsPageAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/reports");
-        await page.Locator(".ci-page > .ci-grid .ci-stat").First.WaitForAsync();
-        await SettleAsync(page);
+        await GotoAsync(page, "/reports?tab=search");
+        await page.Locator("#searches").WaitForAsync();
         await PageAsync(page, variant, "reports/page", "/reports", new Regions
         {
             { "export", ".ci-page-header-actions" },
             { "filters", ".ci-page > .ci-card" },
-            { "tiles", ".ci-page > .ci-grid" },
-            { "searches", ".ci-page > section.ci-section >> nth=0" },
-            { "breakdowns", ".ci-page > .ci-grid-2" },
-            { "per-project", ".ci-page > section.ci-section >> nth=-1" },
+            { "tiles", "#reports-panel .ci-grid" },
+            { "searches", "#searches" },
         });
-        await DetailAsync(page, variant, "reports/tiles", ".ci-page > .ci-grid", pad: PanelPad);
+        await DetailAsync(page, variant, "reports/tiles", "#reports-panel .ci-grid", pad: PanelPad);
+        await page.Locator("[data-ui-id='reports.tab.search']").ClickAsync();
+        await DetailAsync(page, variant, "reports/tab-search", "[role=tabpanel][aria-labelledby='reports-search']");
+        await page.Locator("[data-ui-id='reports.tab.indexing']").ClickAsync();
+        await DetailAsync(page, variant, "reports/tab-indexing", "[role=tabpanel][aria-labelledby='reports-indexing']");
+        await page.Locator("[data-ui-id='reports.tab.knowledge']").ClickAsync();
+        await DetailAsync(page, variant, "reports/tab-knowledge", "[role=tabpanel][aria-labelledby='reports-knowledge']");
+        await page.Locator("[data-ui-id='reports.tab.api-mcp']").ClickAsync();
+        await DetailAsync(page, variant, "reports/tab-api-mcp", "[role=tabpanel][aria-labelledby='reports-api-mcp']");
     }
 
     // ------------------------------------------------------------------ my usage

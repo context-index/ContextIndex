@@ -6,7 +6,7 @@
 
 <BrandedPageTitle>@L["Reports"]</BrandedPageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="reports">
     <PageHeader Title="@L["Reports"]" Subtitle="@L["ReportsSubtitle"]">
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.External" Href="@ReportUrl("html")" Target="_blank">@L["OpenHtmlReport"]</Button>
         <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Href="@ReportUrl("pdf")" Download="contextindex-report.pdf">@L["DownloadPdf"]</Button>
@@ -32,99 +32,115 @@
         </div>
     </Card>
 
-    @if (loading && stats is null)
-    {
-        <Card><Skeleton Lines="6" /></Card>
-    }
+    <LinkedTabs PageId="reports" Label="@L["Reports"]" Items="@ReportTabs(L)" Anchors="ReportAnchors" Context="tab">
+        @if (loading && stats is null)
+        {
+            <Card><Skeleton Lines="6" /></Card>
+        }
 
-    @if (stats is not null)
-    {
-        <div class="ci-grid" style="--ci-min:200px;--ci-gap:12px" aria-busy="@(loading ? "true" : "false")">
-            <StatTile Label="@L["Projects"]" Value="@stats.Projects.ToString("N0")" Icon="@Icons.Folder" />
-            <StatTile Label="@L["FilesIndexed"]" Value="@stats.Documents.ToString("N0")" Hint="@L["DocsAndCode", stats.MarkdownDocuments, stats.SourceCodeFiles]" Icon="@Icons.File" />
-            <StatTile Label="@L["Sections"]" Value="@stats.Sections.ToString("N0")" Hint="@L["ChunksCount", stats.Chunks]" Icon="@Icons.Lines" />
-            <StatTile Label="@L["Entities"]" Value="@stats.Entities.ToString("N0")" Icon="@Icons.Cube" />
-            <StatTile Label="@L["Relationships"]" Value="@stats.Relations.ToString("N0")" Hint="@L["UnresolvedCount", stats.UnresolvedRelations]" Icon="@Icons.Relation" />
-            <StatTile Label="@L["Embeddings"]" Value="@Coverage" Hint="@($"{stats.EmbeddedChunks:N0} / {stats.Chunks:N0}")" Icon="@Icons.Chip" />
-            <StatTile Label="@L["SearchRequests"]" Value="@stats.SearchRequests.ToString("N0")" Hint="@L["SearchLatency", stats.SearchAverageMs.ToString("0"), stats.SearchP95Ms.ToString("0")]" Icon="@Icons.Search" />
-            <StatTile Label="@L["McpRequests"]" Value="@stats.McpRequests.ToString("N0")" Icon="@Icons.Link" />
-            <StatTile Label="@L["IndexingRuns"]" Value="@stats.RunsInPeriod.ToString("N0")" Hint="@L["FailedRunsCount", stats.FailedRunsInPeriod]" Icon="@Icons.Refresh" />
-            <StatTile Label="@L["FileErrors"]" Value="@stats.FileErrorsInPeriod.ToString("N0")" Icon="@Icons.ErrorCircle" />
-            <StatTile Label="@L["LastSuccessfulIndex"]" Value="@Ui.Relative(L, stats.LastSuccessfulIndex)" Hint="@Ui.Date(stats.LastSuccessfulIndex)" Icon="@Icons.Clock" />
-            <StatTile Label="@L["Storage"]" Value="@(stats.DatabaseSizeBytes is { } bytes ? Ui.Bytes(bytes) : stats.StorageProvider)" Hint="@stats.StorageProvider" Icon="@Icons.Database" />
-        </div>
-
-        <Section Title="@L["SearchesPerDay"]" Description="@L["SearchesPerDayHint"]">
-            @if (stats.SearchesPerDay.Count == 0 || stats.SearchesPerDay.All(d => d.Count == 0))
+        @if (stats is not null)
+        {
+            @switch (tab)
             {
-                <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["NoSearchesInPeriod"]" />
-            }
-            else
-            {
-                <BarChart Bars="SearchBars" Title="@L["SearchesPerDay"]" CategoryLabel="@L["Day"]" ValueLabel="@L["SearchRequests"]" Height="160" />
-            }
-        </Section>
-
-        <div class="ci-grid-2">
-            <Section Title="@L["DocumentsByKind"]"><BarList Items="Bars(stats.DocumentsByKind)" Title="@L["DocumentsByKind"]" /></Section>
-            <Section Title="@L["EntitiesByKind"]"><BarList Items="Bars(stats.EntitiesByKind)" Title="@L["EntitiesByKind"]" Color="var(--ci-chart-3)" /></Section>
-            <Section Title="@L["RelationshipsByCertainty"]">
-                <div class="ci-cert-bars" role="list" aria-label="@L["RelationshipsByCertainty"]">
-                    @if (stats.RelationsByCertainty.Count == 0)
-                    {
-                        <p class="ci-muted ci-small">@L["NoData"]</p>
-                    }
-                    @{
-                        var maxCertainty = stats.RelationsByCertainty.Count == 0 ? 1 : Math.Max(1, stats.RelationsByCertainty.Max(c => c.Count));
-                    }
-                    @foreach (var item in stats.RelationsByCertainty)
-                    {
-                        <div class="ci-cert-row" role="listitem">
-                            <CertaintyBadge Certainty="@item.Name" />
-                            <div class="ci-cert-track" aria-hidden="true">
-                                <div class="ci-cert-fill ci-cert-@item.Name.ToLowerInvariant()" style="@($"width:{(100.0 * item.Count / maxCertainty).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
+                case "search":
+                    <div class="ci-grid" style="--ci-min:200px;--ci-gap:12px" aria-busy="@(loading ? "true" : "false")">
+                        <StatTile Label="@L["SearchRequests"]" Value="@stats.SearchRequests.ToString("N0")" Hint="@L["SearchLatency", stats.SearchAverageMs.ToString("0"), stats.SearchP95Ms.ToString("0")]" Icon="@Icons.Search" />
+                    </div>
+                    <Section id="searches" Title="@L["SearchesPerDay"]" Description="@L["SearchesPerDayHint"]">
+                        @if (stats.SearchesPerDay.Count == 0 || stats.SearchesPerDay.All(d => d.Count == 0))
+                        {
+                            <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["NoSearchesInPeriod"]" />
+                        }
+                        else
+                        {
+                            <BarChart Bars="SearchBars" Title="@L["SearchesPerDay"]" CategoryLabel="@L["Day"]" ValueLabel="@L["SearchRequests"]" Height="160" />
+                        }
+                    </Section>
+                    break;
+                case "indexing":
+                    <div class="ci-grid" style="--ci-min:200px;--ci-gap:12px" aria-busy="@(loading ? "true" : "false")">
+                        <StatTile Label="@L["Projects"]" Value="@stats.Projects.ToString("N0")" Icon="@Icons.Folder" />
+                        <StatTile Label="@L["FilesIndexed"]" Value="@stats.Documents.ToString("N0")" Hint="@L["DocsAndCode", stats.MarkdownDocuments, stats.SourceCodeFiles]" Icon="@Icons.File" />
+                        <StatTile Label="@L["IndexingRuns"]" Value="@stats.RunsInPeriod.ToString("N0")" Hint="@L["FailedRunsCount", stats.FailedRunsInPeriod]" Icon="@Icons.Refresh" />
+                        <StatTile Label="@L["FileErrors"]" Value="@stats.FileErrorsInPeriod.ToString("N0")" Icon="@Icons.ErrorCircle" />
+                        <StatTile Label="@L["LastSuccessfulIndex"]" Value="@Ui.Relative(L, stats.LastSuccessfulIndex)" Hint="@Ui.Date(stats.LastSuccessfulIndex)" Icon="@Icons.Clock" />
+                        <StatTile Label="@L["Storage"]" Value="@(stats.DatabaseSizeBytes is { } bytes ? Ui.Bytes(bytes) : stats.StorageProvider)" Hint="@stats.StorageProvider" Icon="@Icons.Database" />
+                    </div>
+                    <Section Title="@L["DocumentsByKind"]"><BarList Items="Bars(stats.DocumentsByKind)" Title="@L["DocumentsByKind"]" /></Section>
+                    <Section Title="@L["RunsByStatus"]"><BarList Items="Bars(stats.RunsByStatus)" Title="@L["RunsByStatus"]" /></Section>
+                    <PageListSearch UiId="reports.projects.search" Label="@($"{L["Search"]} · {L["PerProject"]}")" @bind-Value="this.projectSearch" />
+                    <Section id="per-project" Title="@L["PerProject"]" Flush="true">
+                        <DataTable Items="@(stats.PerProject.Where(r => r.Name.Contains(this.projectSearch, StringComparison.CurrentCultureIgnoreCase)).ToList())" Caption="@L["PerProject"]" MinWidth="320px" Key="r => r.ProjectId">
+                            <HeaderContent>
+                                <SortHeader Title="@L["Project"]" SortBy="r => r.Name" />
+                                <SortHeader Title="@L["FilesIndexed"]" SortBy="r => r.Documents" Numeric="true" />
+                                <SortHeader Title="@L["Entities"]" SortBy="r => r.Entities" Numeric="true" Class="ci-col-md" />
+                                <SortHeader Title="@L["Relationships"]" SortBy="r => r.Relations" Numeric="true" Class="ci-col-xl" />
+                                <SortHeader Title="@L["Unresolved"]" SortBy="r => r.UnresolvedRelations" Numeric="true" Class="ci-col-xxl" />
+                                <SortHeader Title="@L["Embeddings"]" SortBy="r => r.EmbeddingCoverage" Numeric="true" Class="ci-col-lg" />
+                                <SortHeader Title="@L["Content"]" SortBy="r => r.ContentBytes" Numeric="true" Class="ci-col-xl" />
+                                <SortHeader Title="@L["FailedRuns"]" SortBy="r => r.FailedRuns" Numeric="true" Class="ci-col-md" />
+                                <SortHeader Title="@L["FileErrors"]" SortBy="r => r.FileErrors" Numeric="true" Class="ci-col-lg" />
+                                <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="r => r.LastSuccessfulIndex" />
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-cell-title">@context.Name</a></td>
+                                <td class="ci-num">@context.Documents.ToString("N0")</td>
+                                <td class="ci-num ci-col-md">@context.Entities.ToString("N0")</td>
+                                <td class="ci-num ci-col-xl">@context.Relations.ToString("N0")</td>
+                                <td class="ci-num ci-col-xxl">@context.UnresolvedRelations.ToString("N0")</td>
+                                <td class="ci-num ci-nowrap ci-col-lg">@context.EmbeddingCoverage.ToString("0.0") %</td>
+                                <td class="ci-num ci-nowrap ci-col-xl">@Ui.Bytes(context.ContentBytes)</td>
+                                <td class="ci-num ci-col-md">@context.FailedRuns</td>
+                                <td class="ci-num ci-col-lg">@context.FileErrors</td>
+                                <td class="ci-nowrap">@Ui.Date(context.LastSuccessfulIndex)</td>
+                            </RowTemplate>
+                            <EmptyContent><span class="ci-muted">@L["NoProjectsYet"]</span></EmptyContent>
+                        </DataTable>
+                    </Section>
+                    break;
+                case "knowledge":
+                    <div class="ci-grid" style="--ci-min:200px;--ci-gap:12px" aria-busy="@(loading ? "true" : "false")">
+                        <StatTile Label="@L["Sections"]" Value="@stats.Sections.ToString("N0")" Hint="@L["ChunksCount", stats.Chunks]" Icon="@Icons.Lines" />
+                        <StatTile Label="@L["Entities"]" Value="@stats.Entities.ToString("N0")" Icon="@Icons.Cube" />
+                        <StatTile Label="@L["Relationships"]" Value="@stats.Relations.ToString("N0")" Hint="@L["UnresolvedCount", stats.UnresolvedRelations]" Icon="@Icons.Relation" />
+                        <StatTile Label="@L["Embeddings"]" Value="@Coverage" Hint="@($"{stats.EmbeddedChunks:N0} / {stats.Chunks:N0}")" Icon="@Icons.Chip" />
+                    </div>
+                    <Section Title="@L["EntitiesByKind"]"><BarList Items="Bars(stats.EntitiesByKind)" Title="@L["EntitiesByKind"]" Color="var(--ci-chart-3)" /></Section>
+                    <Section Title="@L["RelationshipsByCertainty"]">
+                            <div class="ci-cert-bars" role="list" aria-label="@L["RelationshipsByCertainty"]">
+                                @if (stats.RelationsByCertainty.Count == 0)
+                                {
+                                    <p class="ci-muted ci-small">@L["NoData"]</p>
+                                }
+                                @{
+                                    var maxCertainty = stats.RelationsByCertainty.Count == 0 ? 1 : Math.Max(1, stats.RelationsByCertainty.Max(c => c.Count));
+                                }
+                                @foreach (var item in stats.RelationsByCertainty)
+                                {
+                                    <div class="ci-cert-row" role="listitem">
+                                        <CertaintyBadge Certainty="@item.Name" />
+                                        <div class="ci-cert-track" aria-hidden="true">
+                                            <div class="ci-cert-fill ci-cert-@item.Name.ToLowerInvariant()" style="@($"width:{(100.0 * item.Count / maxCertainty).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%")"></div>
+                                        </div>
+                                        <span class="ci-cert-value">@item.Count.ToString("N0")</span>
+                                    </div>
+                                }
                             </div>
-                            <span class="ci-cert-value">@item.Count.ToString("N0")</span>
-                        </div>
-                    }
-                </div>
-            </Section>
-            <Section Title="@L["RequestsByChannel"]"><BarList Items="Bars(stats.RequestsByChannel, c => MonitoringUi.UsageChannelName(L, c))" Title="@L["RequestsByChannel"]" Color="var(--ci-chart-2)" /></Section>
-            <Section Title="@L["McpByOperation"]"><BarList Items="Bars(stats.McpByOperation)" Title="@L["McpByOperation"]" Color="var(--ci-chart-3)" /></Section>
-            <Section Title="@L["RunsByStatus"]"><BarList Items="Bars(stats.RunsByStatus)" Title="@L["RunsByStatus"]" /></Section>
-            <Section Title="@L["EmbeddingsByModel"]"><BarList Items="Bars(stats.EmbeddingsByModel)" Title="@L["EmbeddingsByModel"]" Color="var(--ci-chart-2)" /></Section>
-        </div>
-
-        <Section Title="@L["PerProject"]" Flush="true">
-            <DataTable Items="stats.PerProject" Caption="@L["PerProject"]" MinWidth="320px" Key="r => r.ProjectId">
-                <HeaderContent>
-                    <SortHeader Title="@L["Project"]" SortBy="r => r.Name" />
-                    <SortHeader Title="@L["FilesIndexed"]" SortBy="r => r.Documents" Numeric="true" />
-                    <SortHeader Title="@L["Entities"]" SortBy="r => r.Entities" Numeric="true" Class="ci-col-md" />
-                    <SortHeader Title="@L["Relationships"]" SortBy="r => r.Relations" Numeric="true" Class="ci-col-xl" />
-                    <SortHeader Title="@L["Unresolved"]" SortBy="r => r.UnresolvedRelations" Numeric="true" Class="ci-col-xxl" />
-                    <SortHeader Title="@L["Embeddings"]" SortBy="r => r.EmbeddingCoverage" Numeric="true" Class="ci-col-lg" />
-                    <SortHeader Title="@L["Content"]" SortBy="r => r.ContentBytes" Numeric="true" Class="ci-col-xl" />
-                    <SortHeader Title="@L["FailedRuns"]" SortBy="r => r.FailedRuns" Numeric="true" Class="ci-col-md" />
-                    <SortHeader Title="@L["FileErrors"]" SortBy="r => r.FileErrors" Numeric="true" Class="ci-col-lg" />
-                    <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="r => r.LastSuccessfulIndex" />
-                </HeaderContent>
-                <RowTemplate>
-                    <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-cell-title">@context.Name</a></td>
-                    <td class="ci-num">@context.Documents.ToString("N0")</td>
-                    <td class="ci-num ci-col-md">@context.Entities.ToString("N0")</td>
-                    <td class="ci-num ci-col-xl">@context.Relations.ToString("N0")</td>
-                    <td class="ci-num ci-col-xxl">@context.UnresolvedRelations.ToString("N0")</td>
-                    <td class="ci-num ci-nowrap ci-col-lg">@context.EmbeddingCoverage.ToString("0.0") %</td>
-                    <td class="ci-num ci-nowrap ci-col-xl">@Ui.Bytes(context.ContentBytes)</td>
-                    <td class="ci-num ci-col-md">@context.FailedRuns</td>
-                    <td class="ci-num ci-col-lg">@context.FileErrors</td>
-                    <td class="ci-nowrap">@Ui.Date(context.LastSuccessfulIndex)</td>
-                </RowTemplate>
-                <EmptyContent><span class="ci-muted">@L["NoProjectsYet"]</span></EmptyContent>
-            </DataTable>
-        </Section>
-    }
+                        </Section>
+                    <Section Title="@L["EmbeddingsByModel"]"><BarList Items="Bars(stats.EmbeddingsByModel)" Title="@L["EmbeddingsByModel"]" Color="var(--ci-chart-2)" /></Section>
+                    break;
+                case "api-mcp":
+                    <div class="ci-grid" style="--ci-min:200px;--ci-gap:12px" aria-busy="@(loading ? "true" : "false")">
+                        <StatTile Label="@L["McpRequests"]" Value="@stats.McpRequests.ToString("N0")" Icon="@Icons.Link" />
+                    </div>
+                    <Section Title="@L["RequestsByChannel"]"><BarList Items="Bars(stats.RequestsByChannel, c => MonitoringUi.UsageChannelName(L, c))" Title="@L["RequestsByChannel"]" Color="var(--ci-chart-2)" /></Section>
+                    <PageListSearch UiId="reports.operations.search" Label="@($"{L["Search"]} · {L["McpByOperation"]}")" @bind-Value="this.operationSearch" />
+                    <Section Title="@L["McpByOperation"]"><BarList Items="Bars(stats.McpByOperation.Where(i => i.Name.Contains(this.operationSearch, StringComparison.OrdinalIgnoreCase)).ToList())" Title="@L["McpByOperation"]" Color="var(--ci-chart-3)" /></Section>
+                    break;
+            }
+        }
+    </LinkedTabs>
 </div>
 
 @code {

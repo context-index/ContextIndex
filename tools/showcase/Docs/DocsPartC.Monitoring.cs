@@ -226,8 +226,8 @@ public sealed partial class DocsPartC
 
     private async Task CaptureSystemMonitorAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/monitoring/system");
-        await page.Locator("[data-testid=monitor-cpu]").WaitForAsync();
+        await GotoAsync(page, "/monitoring/system?tab=overview");
+        await page.Locator("[data-testid=resource-kpis]").WaitForAsync();
         // A few live samples for the charts of the last minutes.
         await SettleAsync(page, 3000);
         // Range, view and Pause on one row, as in English (Greek wraps the last two below the range: no room for Pause's number).
@@ -246,6 +246,7 @@ public sealed partial class DocsPartC
         // Pause the live view: the values stand still while the sections are captured.
         await page.Locator("[data-testid=pause-live]").ClickAsync();
         await SettleAsync(page, 300);
+        await page.Locator("[data-ui-id='monitoring.system.tab.processor']").ClickAsync();
         await DetailAsync(page, variant, "system-monitor/cpu", "[data-testid=monitor-cpu]", new Regions
         {
             { "figures", ".ci-mon-figures" },
@@ -254,12 +255,14 @@ public sealed partial class DocsPartC
             { "cores", "[data-testid=core-grid], [data-testid=cores-unavailable]" },
             { "facts", "[data-testid=processor-facts]" },
         });
+        await page.Locator("[data-ui-id='monitoring.system.tab.memory']").ClickAsync();
         await DetailAsync(page, variant, "system-monitor/memory", "[data-testid=monitor-memory]", new Regions
         {
             { "breakdown", "[data-testid=memory-breakdown]" },
             { "chart", "[data-testid=memory-chart]" },
             { "facts", "[data-testid=memory-facts]" },
         });
+        await page.Locator("[data-ui-id='monitoring.system.tab.disk']").ClickAsync();
         await DetailAsync(page, variant, "system-monitor/disks", "[data-testid=monitor-disks]", new Regions
         {
             { "charts", ".ci-grid-2" },
@@ -267,6 +270,7 @@ public sealed partial class DocsPartC
             { "volumes", "[data-testid=volume-table]" },
             { "facts", "[data-testid=disk-facts]" },
         });
+        await page.Locator("[data-ui-id='monitoring.system.tab.overview']").ClickAsync();
         await DetailAsync(page, variant, "system-monitor/network", "[data-testid=monitor-network]", new Regions
         {
             { "unit", "[data-testid=network-unit]" },
@@ -274,6 +278,7 @@ public sealed partial class DocsPartC
             { "interfaces", "[data-testid=network-table], [data-testid=network-unavailable]" },
         });
         // GPU: the first device's chart and its figures when this machine reports any, otherwise the reason (marked twice: same numbers).
+        await page.Locator("[data-ui-id='monitoring.system.tab.gpu']").ClickAsync();
         var gpu = await page.Locator("[data-testid=gpu-card]").CountAsync() > 0;
         await DetailAsync(page, variant, "system-monitor/gpu", "[data-testid=gpu-facts]", new Regions
         {
@@ -297,13 +302,25 @@ public sealed partial class DocsPartC
         {
             DocsResourceProbe.GpuEnvironment = null;
         }
+        await page.Locator("[data-ui-id='monitoring.system.tab.overview']").ClickAsync();
         await DetailAsync(page, variant, "system-monitor/sensors", "[data-testid=monitor-sensors]");
+        await page.Locator("[data-ui-id='monitoring.system.tab.processor']").ClickAsync();
         await DetailAsync(page, variant, "system-monitor/process", "[data-testid=process-facts]", new Regions
         {
             { "charts", ".ci-grid-2" },
             { "facts", ".ci-facts" },
             { "cost", "div:has(> [data-testid=collection-cost])" },
         });
+        await page.Locator("[data-ui-id='monitoring.system.tab.overview']").ClickAsync();
+        await DetailAsync(page, variant, "system-monitor/tab-overview", "[role=tabpanel][aria-labelledby='monitoring.system-overview']");
+        await page.Locator("[data-ui-id='monitoring.system.tab.processor']").ClickAsync();
+        await DetailAsync(page, variant, "system-monitor/tab-processor", "[role=tabpanel][aria-labelledby='monitoring.system-processor']");
+        await page.Locator("[data-ui-id='monitoring.system.tab.memory']").ClickAsync();
+        await DetailAsync(page, variant, "system-monitor/tab-memory", "[role=tabpanel][aria-labelledby='monitoring.system-memory']");
+        await page.Locator("[data-ui-id='monitoring.system.tab.gpu']").ClickAsync();
+        await DetailAsync(page, variant, "system-monitor/tab-gpu", "[role=tabpanel][aria-labelledby='monitoring.system-gpu']");
+        await page.Locator("[data-ui-id='monitoring.system.tab.disk']").ClickAsync();
+        await DetailAsync(page, variant, "system-monitor/tab-disk", "[role=tabpanel][aria-labelledby='monitoring.system-disk']");
     }
 
     private async Task CaptureApiAnalyticsAsync(IPage page, DocsVariant variant)

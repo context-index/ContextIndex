@@ -1,6 +1,4 @@
 .ci-page ::deep .ci-readonly-badge { min-height: 32px; padding: 4px 12px; font-size: var(--ci-text-sm); }
-.ci-page ::deep .ci-connect-tabs > .ci-tabs { padding: 0 16px; }
-.ci-page ::deep .ci-connect-tabs .ci-tabpanel { padding: 18px 20px 20px; }
 .ci-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
 .ci-steps > li { display: flex; gap: 14px; }
 .ci-step-no {
