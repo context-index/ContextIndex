@@ -301,6 +301,8 @@ später nach PostgreSQL verschieben.</span> Korrigiere die Verbindung unter [Dat
 
 ## Die Projektseite {#the-project-page}
 
+Die Übersicht zeigt Kennzahlen und Struktur. Unter Quellen bearbeitest du Ordner und verknüpfte Projekte. Unter Indexierung findest du Zeitplan, Leistungsgrenzen und letzte Läufe, unter Suche die Einbettungsmodelle, Vektorräume und Kompositionen und unter Einstellungen die Projektdaten und die Datenbank. Du kannst den Tab wechseln, bevor du speicherst.
+
 Ein Klick auf ein Projekt öffnet seine Seite (`/projects/<id>`). Leser sehen dieselbe Seite schreibgeschützt, mit dem Hinweis <span
 class="ci-ui" data-key="ProjectReadOnly">Du kannst dieses Projekt lesen, aber seine Konfiguration nicht ändern.</span>
 
@@ -333,7 +335,7 @@ class="ci-ui" data-key="ProjectReadOnly">Du kannst dieses Projekt lesen, aber se
 3. <span class="ci-ui" data-key="Documents">Dokumente</span>, <span class="ci-ui" data-key="Entities">Entitäten</span>, <span class="ci-ui" data-key="Edges">Beziehungen</span> (<span
    class="ci-ui">… unaufgelöst</span>) und <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> (eingebettete / alle Chunks, mit dem Embedding-Modell oder <span
    class="ci-ui" data-key="SemanticSearchDisabled">Semantische Suche deaktiviert</span>).
-4. [Allgemein](#general).
+4. <span class="ci-ui" data-key="NavOverview">Übersicht</span> · <span class="ci-ui" data-key="Sources">Quellen</span> · <span class="ci-ui" data-key="Indexing">Indizierung</span> · <span class="ci-ui" data-key="Search">Suche</span> · <span class="ci-ui" data-key="Settings">Einstellungen</span>.
 
 Die Abschnitte darunter: [Quellordner](#source-folders), [Verknüpfte Projekte](#linked-projects), die [Speicherleiste](#saving),
 [Wissensdatenbank](#knowledge-database) (für alle, die das Projekt verwalten dürfen), [Struktur](#structure), <span class="ci-ui" data-key="RecentRuns">Letzte Läufe</span>
@@ -620,6 +622,8 @@ indiziert.</span>
 
 ## Statistik & Qualität {#statistics-and-quality}
 
+Die Übersicht zeigt Aktualität, Abdeckung, Durchsatz und die geschätzte Dauer eines Neuaufbaus. Unter Wissensqualität findest du Lücken und Dateigrenzen. Der Indexierungsverlauf zeigt Laufzeiten und Protokolle einzelner Läufe. Unter Nutzung siehst du die Aktivität im gewählten Zeitraum.
+
 <span class="ci-ui" data-key="ProjectStatistics">Statistik & Qualität</span> auf der Projektseite öffnet `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Indizierungsstatistik,
 Aktualität, Schätzung der Neuindizierung, Wissensqualität und Nutzung dieses Projekts.</span>
 
@@ -642,8 +646,7 @@ Aktualität, Schätzung der Neuindizierung, Wissensqualität und Nutzung dieses 
    (<span class="ci-ui">… Chunks · … Gliederungsabschnitte</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Embedding-Abdeckung</span> (<span class="ci-ui">… von … Chunks
    eingebettet</span>), <span class="ci-ui" data-key="Entities">Entitäten</span> (<span class="ci-ui">… Beziehungen · … unaufgelöst</span>) und <span
    class="ci-ui" data-key="Freshness">Aktualität</span> (<span class="ci-ui">letzter Lauf: … · … eingereiht</span>).
-3. Die Registerkarten <span class="ci-ui" data-key="BudgetCategoryIndexing">Indizierung</span>, <span class="ci-ui" data-key="KnowledgeQuality">Wissensqualität</span> und <span class="ci-ui" data-key="NtfGroup_usage">Nutzung</span>. Die Registerkarte ist
-   Teil der Adresse (`?tab=quality`), sodass ein Link dieselbe Registerkarte öffnet.
+3. <span class="ci-ui" data-key="NavOverview">Übersicht</span> · <span class="ci-ui" data-key="KnowledgeQuality">Wissensqualität</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Indexierungsverlauf</span> · <span class="ci-ui" data-key="Usage">Nutzung</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">Dauer und Durchsatz</span>: <span class="ci-ui" data-key="LastRun">Letzter Lauf</span>, <span class="ci-ui" data-key="LastFullRebuild">Letzter Neuaufbau</span>, <span
    class="ci-ui" data-key="AverageFullRebuild">Mittlerer Neuaufbau</span>, <span class="ci-ui" data-key="AverageIncremental">Mittlerer inkrementeller Lauf</span>, <span class="ci-ui" data-key="AverageQueueWait">Mittlere Wartezeit</span>
    und <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Durchsatz</span> (<span class="ci-ui">… Dateien/s · … MB/s gelesen · … Embeddings/s</span>).
@@ -652,8 +655,10 @@ Aktualität, Schätzung der Neuindizierung, Wissensqualität und Nutzung dieses 
 6. <span class="ci-ui" data-key="EmbeddingModel">Embedding-Modell</span>: Profil (<span class="ci-ui" data-key="AiIsDefault">Standard</span>, wenn es der Standardeinstellung folgt), Anbieter, Modell,
    Dimensionen, Status und <span class="ci-ui" data-key="PendingEmbeddings">Ausstehende Embeddings</span>.
 
-Weiter unten auf der Registerkarte Indizierung: <span class="ci-ui" data-key="ContentByKind">Inhalt nach Art</span> (<span class="ci-ui" data-key="DocumentsByKind">Dokumente nach Art</span>, <span
-class="ci-ui" data-key="EntitiesByKind">Entitäten nach Art</span>), <span class="ci-ui" data-key="RunHistoryChart">Laufdauer</span> (<span class="ci-ui">Dauer der letzten … Läufe; Wartezeit
+**Übersicht** — <span class="ci-ui" data-key="ContentByKind">Inhalt nach Art</span> (<span class="ci-ui" data-key="DocumentsByKind">Dokumente nach Art</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Entitäten nach Art</span>).
+
+**Indexierungsverlauf** — <span class="ci-ui" data-key="RunHistoryChart">Laufdauer</span> (<span class="ci-ui">Dauer der letzten … Läufe; Wartezeit
 darüber gestapelt, Neuaufbauten hervorgehoben.</span>) und <span class="ci-ui" data-key="RecentRuns">Letzte Läufe</span> mit einem Link <span class="ci-ui" data-key="RunLog">Protokoll</span> pro
 Lauf. Wenn der Index alt ist, erscheint die Warnung <span class="ci-ui" data-key="IndexStaleTitle">Der Index ist veraltet</span> – <span class="ci-ui">Der letzte erfolgreiche Indizierungslauf
 war ….</span>

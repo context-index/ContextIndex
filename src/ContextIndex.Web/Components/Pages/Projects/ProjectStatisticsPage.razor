@@ -35,78 +35,155 @@
             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
         </PageHeader>
 
-        @if ((Progress.Get(s.ProjectId) ?? Progress.LastFinished(s.ProjectId) ?? s.Freshness.LastRun) is { } running)
-        {
-            <Section Title="@(running.Outcome is null ? L["IndexingNow"] : L["LastRun"])" data-ui-id="projects.id.statistics.indexing-now">
-                <div role="status" aria-live="polite"><IndexProgressView Progress="running" ShowProject="false" /></div>
-            </Section>
-        }
-        @if (s.Freshness.Stale)
-        {
-            <Callout Tone="Tone.Warning" Title="@L["IndexStaleTitle"]" data-testid="stale-warning">@L["IndexStaleText", Ui.Relative(L, s.Freshness.LastSuccessfulIndex)]</Callout>
-        }
+        <PageTabs PageId="projects.id.statistics" Label="@L["ProjectStatistics"]" Items="Views" Viewed="TabChangedAsync" Context="selected">
+            @switch (selected)
+            {
+                case "overview":
+                    @if ((Progress.Get(s.ProjectId) ?? Progress.LastFinished(s.ProjectId) ?? s.Freshness.LastRun) is { } running)
+                    {
+                        <Section Title="@(running.Outcome is null ? L["IndexingNow"] : L["LastRun"])" data-ui-id="projects.id.statistics.indexing-now">
+                            <div role="status" aria-live="polite"><IndexProgressView Progress="running" ShowProject="false" /></div>
+                        </Section>
+                    }
+                    @if (s.Freshness.Stale)
+                    {
+                        <Callout Tone="Tone.Warning" Title="@L["IndexStaleTitle"]" data-testid="stale-warning">@L["IndexStaleText", Ui.Relative(L, s.Freshness.LastSuccessfulIndex)]</Callout>
+                    }
 
-        <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="project-kpis">
-            <StatTile Label="@L["FilesIndexed"]" Value="@MonitoringUi.Number(s.Files.Indexed)" Icon="@Icons.File"
-                      Hint="@L["FilesRegisteredHint", s.Files.Registered, s.Files.Unsupported, s.Files.Failed]" />
-            <StatTile Label="@L["DocsCodeFiles"]" Value="@($"{MonitoringUi.Number(s.Files.DocumentationFiles)} / {MonitoringUi.Number(s.Files.CodeFiles)}")" Icon="@Icons.FileText"
-                      Hint="@L["OtherFilesCount", s.Files.OtherFiles]" />
-            <StatTile Label="@L["ContentSize"]" Value="@Ui.Bytes(s.Content.ContentBytes)" Icon="@Icons.Database" Hint="@L["ChunksSectionsHint", MonitoringUi.Number(s.Content.Chunks), MonitoringUi.Number(s.Content.Sections)]" />
-            <StatTile Label="@L["EmbeddingCoverageLabel"]" Value="@MonitoringUi.Percent(s.Content.EmbeddingCoveragePercent)" Icon="@Icons.Chip"
-                      Hint="@L["ChunksEmbeddedOf", MonitoringUi.Number(s.Content.EmbeddedChunks), MonitoringUi.Number(s.Content.Chunks)]" />
-            <StatTile Label="@L["Entities"]" Value="@Ui.Compact(s.Content.Entities)" Icon="@Icons.Cube"
-                      Hint="@L["RelationsUnresolvedHint", MonitoringUi.Number(s.Content.Relations), MonitoringUi.Number(s.Content.UnresolvedRelations)]" />
-            <StatTile Label="@L["Freshness"]" Value="@Ui.Relative(L, s.Freshness.LastSuccessfulIndex)" Icon="@Icons.Clock"
-                      Hint="@L["LastRunStatusHint", RunStatusText(s.Freshness.LastRunStatus), s.Freshness.QueuedRuns]" data-testid="freshness-tile" />
-        </div>
-
-        <Tabs Label="@L["ProjectStatistics"]" Active="@tab" ActiveChanged="TabChangedAsync">
-            <TabPanel Key="indexing" Title="@L["IndexingStatistics"]">
-                <div class="ci-stack">
-                    <div class="ci-grid-2">
-                        <Section Title="@L["DurationsThroughput"]" data-testid="durations">
-                            <dl class="ci-facts">
-                                <div><dt>@L["LastRunDuration"]</dt><dd>@Durations.Format(L, s.Durations.LastRunSeconds)</dd></div>
-                                <div><dt>@L["LastFullRebuild"]</dt><dd>@Durations.Format(L, s.Durations.LastFullRebuildSeconds)</dd></div>
-                                <div><dt>@L["AverageFullRebuild"]</dt><dd>@Durations.Format(L, s.Durations.AverageFullRebuildSeconds)</dd></div>
-                                <div><dt>@L["AverageIncremental"]</dt><dd>@Durations.Format(L, s.Durations.AverageIncrementalSeconds)</dd></div>
-                                <div><dt>@L["AverageQueueWait"]</dt><dd>@Durations.Format(L, s.Durations.AverageQueueWaitSeconds)</dd></div>
-                                <div><dt>@L["Throughput"]</dt><dd>@L["ThroughputSummary", MonitoringUi.Rate(s.Durations.FilesPerSecond), MonitoringUi.Rate(s.Durations.ReadMegabytesPerSecond), MonitoringUi.Rate(s.Durations.EmbeddingsPerSecond)]</dd></div>
-                            </dl>
-                        </Section>
-                        <Section Title="@L["ReindexEstimate"]" data-testid="reindex-estimate">
-                            <dl class="ci-facts">
-                                <div><dt>@L["EstimatedDuration"]</dt><dd class="ci-strong">@(s.Reindex.EstimatedSeconds is { } seconds ? Durations.Format(L, seconds) : L["NotEnoughData"].Value)</dd></div>
-                                <div><dt>@L["Basis"]</dt><dd>@MonitoringUi.ReindexBasis(L, s.Reindex.Basis)</dd></div>
-                                <div><dt>@L["Documents"]</dt><dd>@MonitoringUi.Number(s.Reindex.Documents)</dd></div>
-                                <div><dt>@L["Chunks"]</dt><dd>@MonitoringUi.Number(s.Reindex.Chunks)</dd></div>
-                                <div><dt>@L["IndexingMode"]</dt><dd>@(string.IsNullOrEmpty(s.Freshness.EffectiveIndexingMode) ? "–" : s.Freshness.EffectiveIndexingMode)</dd></div>
-                            </dl>
-                        </Section>
-                        <Section Title="@L["EmbeddingModel"]" data-testid="embedding-info">
-                            <dl class="ci-facts">
-                                <div><dt>@L["Profile"]</dt><dd>@(s.Embedding.ProfileId ?? "–")@(s.Embedding.UsesDefault ? $" ({L["Default"]})" : "")</dd></div>
-                                <div><dt>@L["Provider"]</dt><dd>@(s.Embedding.Provider ?? "–")</dd></div>
-                                <div><dt>@L["Model"]</dt><dd class="ci-mono ci-break">@(s.Embedding.Model ?? "–")</dd></div>
-                                <div><dt>@L["Dimensions"]</dt><dd>@(s.Embedding.Dimensions?.ToString() ?? "–")</dd></div>
-                                <div><dt>@L["Status"]</dt><dd>@(s.Embedding.Enabled ? L["Enabled"] : L["SemanticSearchDisabled"])</dd></div>
-                                <div><dt>@L["PendingEmbeddings"]</dt><dd>@MonitoringUi.Number(s.Files.PendingEmbeddings)</dd></div>
-                            </dl>
-                        </Section>
-                        <Section Title="@L["ContentByKind"]">
-                            <div class="ci-stack ci-stack-sm">
-                                <BarList Title="@L["DocumentsByKind"]" Items="@(s.Content.DocumentsByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="8" />
-                                <BarList Title="@L["EntitiesByKind"]" Items="@(s.Content.EntitiesByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="8" />
-                            </div>
-                        </Section>
+                    <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" id="project-kpis" data-testid="project-kpis">
+                        <StatTile Label="@L["FilesIndexed"]" Value="@MonitoringUi.Number(s.Files.Indexed)" Icon="@Icons.File"
+                                  Hint="@L["FilesRegisteredHint", s.Files.Registered, s.Files.Unsupported, s.Files.Failed]" />
+                        <StatTile Label="@L["DocsCodeFiles"]" Value="@($"{MonitoringUi.Number(s.Files.DocumentationFiles)} / {MonitoringUi.Number(s.Files.CodeFiles)}")" Icon="@Icons.FileText"
+                                  Hint="@L["OtherFilesCount", s.Files.OtherFiles]" />
+                        <StatTile Label="@L["ContentSize"]" Value="@Ui.Bytes(s.Content.ContentBytes)" Icon="@Icons.Database" Hint="@L["ChunksSectionsHint", MonitoringUi.Number(s.Content.Chunks), MonitoringUi.Number(s.Content.Sections)]" />
+                        <StatTile Label="@L["EmbeddingCoverageLabel"]" Value="@MonitoringUi.Percent(s.Content.EmbeddingCoveragePercent)" Icon="@Icons.Chip"
+                                  Hint="@L["ChunksEmbeddedOf", MonitoringUi.Number(s.Content.EmbeddedChunks), MonitoringUi.Number(s.Content.Chunks)]" />
+                        <StatTile Label="@L["Entities"]" Value="@Ui.Compact(s.Content.Entities)" Icon="@Icons.Cube"
+                                  Hint="@L["RelationsUnresolvedHint", MonitoringUi.Number(s.Content.Relations), MonitoringUi.Number(s.Content.UnresolvedRelations)]" />
+                        <StatTile Label="@L["Freshness"]" Value="@Ui.Relative(L, s.Freshness.LastSuccessfulIndex)" Icon="@Icons.Clock"
+                                  Hint="@L["LastRunStatusHint", RunStatusText(s.Freshness.LastRunStatus), s.Freshness.QueuedRuns]" data-testid="freshness-tile" />
                     </div>
-                    <Section Title="@L["RunHistoryChart"]" Description="@L["RunHistoryChartHint", s.History.Count]" data-testid="run-history-chart">
+
+                                <div class="ci-grid-2">
+                                    <Section Title="@L["DurationsThroughput"]" id="durations" data-testid="durations">
+                                        <dl class="ci-facts">
+                                            <div><dt>@L["LastRunDuration"]</dt><dd>@Durations.Format(L, s.Durations.LastRunSeconds)</dd></div>
+                                            <div><dt>@L["LastFullRebuild"]</dt><dd>@Durations.Format(L, s.Durations.LastFullRebuildSeconds)</dd></div>
+                                            <div><dt>@L["AverageFullRebuild"]</dt><dd>@Durations.Format(L, s.Durations.AverageFullRebuildSeconds)</dd></div>
+                                            <div><dt>@L["AverageIncremental"]</dt><dd>@Durations.Format(L, s.Durations.AverageIncrementalSeconds)</dd></div>
+                                            <div><dt>@L["AverageQueueWait"]</dt><dd>@Durations.Format(L, s.Durations.AverageQueueWaitSeconds)</dd></div>
+                                            <div><dt>@L["Throughput"]</dt><dd>@L["ThroughputSummary", MonitoringUi.Rate(s.Durations.FilesPerSecond), MonitoringUi.Rate(s.Durations.ReadMegabytesPerSecond), MonitoringUi.Rate(s.Durations.EmbeddingsPerSecond)]</dd></div>
+                                        </dl>
+                                    </Section>
+                                    <Section Title="@L["ReindexEstimate"]" id="reindex-estimate" data-testid="reindex-estimate">
+                                        <dl class="ci-facts">
+                                            <div><dt>@L["EstimatedDuration"]</dt><dd class="ci-strong">@(s.Reindex.EstimatedSeconds is { } seconds ? Durations.Format(L, seconds) : L["NotEnoughData"].Value)</dd></div>
+                                            <div><dt>@L["Basis"]</dt><dd>@MonitoringUi.ReindexBasis(L, s.Reindex.Basis)</dd></div>
+                                            <div><dt>@L["Documents"]</dt><dd>@MonitoringUi.Number(s.Reindex.Documents)</dd></div>
+                                            <div><dt>@L["Chunks"]</dt><dd>@MonitoringUi.Number(s.Reindex.Chunks)</dd></div>
+                                            <div><dt>@L["IndexingMode"]</dt><dd>@(string.IsNullOrEmpty(s.Freshness.EffectiveIndexingMode) ? "–" : s.Freshness.EffectiveIndexingMode)</dd></div>
+                                        </dl>
+                                    </Section>
+                                    <Section Title="@L["EmbeddingModel"]" id="embedding-info" data-testid="embedding-info">
+                                        <dl class="ci-facts">
+                                            <div><dt>@L["Profile"]</dt><dd>@(s.Embedding.ProfileId ?? "–")@(s.Embedding.UsesDefault ? $" ({L["Default"]})" : "")</dd></div>
+                                            <div><dt>@L["Provider"]</dt><dd>@(s.Embedding.Provider ?? "–")</dd></div>
+                                            <div><dt>@L["Model"]</dt><dd class="ci-mono ci-break">@(s.Embedding.Model ?? "–")</dd></div>
+                                            <div><dt>@L["Dimensions"]</dt><dd>@(s.Embedding.Dimensions?.ToString() ?? "–")</dd></div>
+                                            <div><dt>@L["Status"]</dt><dd>@(s.Embedding.Enabled ? L["Enabled"] : L["SemanticSearchDisabled"])</dd></div>
+                                            <div><dt>@L["PendingEmbeddings"]</dt><dd>@MonitoringUi.Number(s.Files.PendingEmbeddings)</dd></div>
+                                        </dl>
+                                    </Section>
+                                    <Section Title="@L["ContentByKind"]">
+                                        <div class="ci-stack ci-stack-sm">
+                                            <BarList Title="@L["DocumentsByKind"]" Items="@(s.Content.DocumentsByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="8" />
+                                            <BarList Title="@L["EntitiesByKind"]" Items="@(s.Content.EntitiesByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="8" />
+                                        </div>
+                                    </Section>
+                                </div>
+                    break;
+                case "quality":
+                    @if (quality is null)
+                    {
+                        @if (qualityError is not null)
+                        {
+                            <ErrorState Message="@qualityError" OnRetry="LoadQualityAsync" />
+                        }
+                        else
+                        {
+                            <Skeleton Lines="6" />
+                        }
+                    }
+                    else
+                    {
+                        var q = quality;
+                        <div class="ci-stack" id="quality-report" data-testid="quality-report">
+                            <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px">
+                                <StatTile Label="@L["QualityScore"]" Value="@q.Score.ToString("0", System.Globalization.CultureInfo.CurrentCulture)" Icon="@Icons.ShieldCheck" Hint="@L["QualityScoreHint"]" data-testid="quality-score">
+                                    <HintContent><ProgressBar Value="q.Score" Size="ControlSize.Small" Tone="@(q.Score >= 80 ? Tone.Success : q.Score >= 50 ? Tone.Warning : Tone.Error)" Label="@L["QualityScore"]" Animated="false" /></HintContent>
+                                </StatTile>
+                                <StatTile Label="@L["UnresolvedRelations"]" Value="@MonitoringUi.Number(q.UnresolvedRelations)" Icon="@Icons.Relation" Hint="@L["AmbiguousOfTotal", q.AmbiguousRelations, q.Relations]" />
+                                <StatTile Label="@L["BrokenReferences"]" Value="@MonitoringUi.Number(q.BrokenDocumentReferences)" Icon="@Icons.Link" />
+                                <StatTile Label="@L["HierarchyIssues"]" Value="@MonitoringUi.Number(q.MissingHierarchyParents + q.AmbiguousHierarchyParents + q.DuplicateNumberings)" Icon="@Icons.Tree"
+                                          Hint="@L["HierarchyIssuesHint", q.MissingHierarchyParents, q.AmbiguousHierarchyParents, q.DuplicateNumberings]" />
+                                <StatTile Label="@L["DuplicateEntityNames"]" Value="@MonitoringUi.Number(q.DuplicateEntityNames)" Icon="@Icons.Cube" />
+                                <StatTile Label="@L["UndocumentedEntities"]" Value="@MonitoringUi.Number(q.UndocumentedEntities)" Icon="@Icons.FileText" Hint="@L["OfEntities", q.Entities]" />
+                            </div>
+                            <p class="ci-help">@L["QualityNote"]</p>
+                            <div id="file-limits">
+                                <FileLimitsPanel ProjectId="@Id" UiId="projects.id.statistics.quality.file-limits" ShowWhenEmpty="true" />
+                            </div>
+                            <div class="ci-grid-2">
+                                <Section Title="@L["TopUnresolvedTargets"]" Level="3">
+                                    <BarList Title="@L["TopUnresolvedTargets"]" Items="@(q.TopUnresolvedTargets.Select(g => new BarList.Bar($"{g.Kind} → {g.Key}", g.Count)).ToList())" MaxItems="10" />
+                                </Section>
+                                <Section Title="@L["BrokenReferences"]" Level="3">
+                                    <BarList Title="@L["BrokenReferences"]" Items="@(q.BrokenDocumentReferenceSamples.Select(g => new BarList.Bar($"{g.Kind} → {g.Key}", g.Count)).ToList())" MaxItems="10" />
+                                </Section>
+                                <Section Title="@L["UndocumentedByKind"]" Level="3">
+                                    <BarList Title="@L["UndocumentedByKind"]" Items="@(q.UndocumentedEntitiesByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="10" />
+                                    @if (q.UndocumentedEntitySamples.Count > 0)
+                                    {
+                                        <ul class="ci-sample-list" aria-label="@L["Examples"]">
+                                            @foreach (var key in q.UndocumentedEntitySamples.Take(12))
+                                            {
+                                                <li><a href="@Ui.EntityUrl(key)" class="ci-mono ci-small ci-break">@key</a></li>
+                                            }
+                                        </ul>
+                                    }
+                                </Section>
+                                <Section Title="@L["HierarchyAndDuplicates"]" Level="3">
+                                    @if (q.HierarchyIssueSamples.Count == 0 && q.DuplicateEntitySamples.Count == 0)
+                                    {
+                                        <p class="ci-muted ci-small">@L["NoIssues"]</p>
+                                    }
+                                    <ul class="ci-sample-list">
+                                        @foreach (var issue in q.HierarchyIssueSamples.Take(8))
+                                        {
+                                            <li><Badge Mono="true">@issue.Type</Badge> <span class="ci-mono ci-small ci-break">@issue.Path@(issue.Numbering is null ? "" : $" ({issue.Numbering})")</span></li>
+                                        }
+                                        @foreach (var duplicate in q.DuplicateEntitySamples.Take(8))
+                                        {
+                                            <li><Badge Mono="true">@duplicate.Kind</Badge> <span class="ci-small">@duplicate.Name</span> <span class="ci-xs ci-muted ci-mono ci-break">@string.Join(", ", duplicate.Keys)</span></li>
+                                        }
+                                    </ul>
+                                </Section>
+                            </div>
+                        </div>
+                    }
+                    break;
+                case "indexing":
+                    <Section Title="@L["RunHistoryChart"]" Description="@L["RunHistoryChartHint", s.History.Count]" id="run-history-chart" data-testid="run-history-chart">
                         <BarChart Bars="HistoryBars" Title="@L["RunHistoryChart"]" CategoryLabel="@L["Run"]" ValueLabel="@L["DurationSeconds"]" SecondaryLabel="@L["QueueWaitSeconds"]" />
                     </Section>
-                    <Section Title="@L["RecentRuns"]" Flush="true">
+                    <Section Id="statistics-runs" Title="@L["RecentRuns"]" Flush="true">
                         <Actions><Button Variant="ButtonVariant.Ghost" Href="@($"/indexing?project={Uri.EscapeDataString(s.ProjectId)}")" IconEnd="@Icons.ArrowRight">@L["IndexingDetails"]</Button></Actions>
                         <ChildContent>
-                            <DataTable Items="s.History" Caption="@L["RecentRuns"]" MinWidth="820px" TestId="statistics-runs">
+                            @if (s.History.Count > 10)
+                                {
+                                    <TextField @bind-Value="historyQuery" Label="@L["Search"]" Immediate="true" />
+                                }
+                                <DataTable Items="@(s.History.Where(h => s.History.Count <= 10 || MatchesHistory(h.RunId.ToString(), RunStatusText(h.Status), MonitoringUi.TriggerName(L, h.Trigger))).ToList())" Caption="@L["RecentRuns"]" MinWidth="820px" TestId="statistics-runs">
                                 <HeaderContent>
                                     <th scope="col">@L["Status"]</th>
                                     <th scope="col">@L["QueuedAt"]</th>
@@ -131,90 +208,23 @@
                             </DataTable>
                         </ChildContent>
                     </Section>
-                </div>
-            </TabPanel>
-            <TabPanel Key="quality" Title="@L["KnowledgeQuality"]">
-                @if (quality is null)
-                {
-                    @if (qualityError is not null)
-                    {
-                        <ErrorState Message="@qualityError" OnRetry="LoadQualityAsync" />
-                    }
-                    else
-                    {
-                        <Skeleton Lines="6" />
-                    }
-                }
-                else
-                {
-                    var q = quality;
-                    <div class="ci-stack" data-testid="quality-report">
-                        <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px">
-                            <StatTile Label="@L["QualityScore"]" Value="@q.Score.ToString("0", System.Globalization.CultureInfo.CurrentCulture)" Icon="@Icons.ShieldCheck" Hint="@L["QualityScoreHint"]" data-testid="quality-score">
-                                <HintContent><ProgressBar Value="q.Score" Size="ControlSize.Small" Tone="@(q.Score >= 80 ? Tone.Success : q.Score >= 50 ? Tone.Warning : Tone.Error)" Label="@L["QualityScore"]" Animated="false" /></HintContent>
-                            </StatTile>
-                            <StatTile Label="@L["UnresolvedRelations"]" Value="@MonitoringUi.Number(q.UnresolvedRelations)" Icon="@Icons.Relation" Hint="@L["AmbiguousOfTotal", q.AmbiguousRelations, q.Relations]" />
-                            <StatTile Label="@L["BrokenReferences"]" Value="@MonitoringUi.Number(q.BrokenDocumentReferences)" Icon="@Icons.Link" />
-                            <StatTile Label="@L["HierarchyIssues"]" Value="@MonitoringUi.Number(q.MissingHierarchyParents + q.AmbiguousHierarchyParents + q.DuplicateNumberings)" Icon="@Icons.Tree"
-                                      Hint="@L["HierarchyIssuesHint", q.MissingHierarchyParents, q.AmbiguousHierarchyParents, q.DuplicateNumberings]" />
-                            <StatTile Label="@L["DuplicateEntityNames"]" Value="@MonitoringUi.Number(q.DuplicateEntityNames)" Icon="@Icons.Cube" />
-                            <StatTile Label="@L["UndocumentedEntities"]" Value="@MonitoringUi.Number(q.UndocumentedEntities)" Icon="@Icons.FileText" Hint="@L["OfEntities", q.Entities]" />
-                        </div>
-                        <p class="ci-help">@L["QualityNote"]</p>
-                        <FileLimitsPanel ProjectId="@Id" UiId="projects.id.statistics.quality.file-limits" ShowWhenEmpty="true" />
-                        <div class="ci-grid-2">
-                            <Section Title="@L["TopUnresolvedTargets"]" Level="3">
-                                <BarList Title="@L["TopUnresolvedTargets"]" Items="@(q.TopUnresolvedTargets.Select(g => new BarList.Bar($"{g.Kind} → {g.Key}", g.Count)).ToList())" MaxItems="10" />
-                            </Section>
-                            <Section Title="@L["BrokenReferences"]" Level="3">
-                                <BarList Title="@L["BrokenReferences"]" Items="@(q.BrokenDocumentReferenceSamples.Select(g => new BarList.Bar($"{g.Kind} → {g.Key}", g.Count)).ToList())" MaxItems="10" />
-                            </Section>
-                            <Section Title="@L["UndocumentedByKind"]" Level="3">
-                                <BarList Title="@L["UndocumentedByKind"]" Items="@(q.UndocumentedEntitiesByKind.Select(k => new BarList.Bar(k.Name, k.Count)).ToList())" MaxItems="10" />
-                                @if (q.UndocumentedEntitySamples.Count > 0)
-                                {
-                                    <ul class="ci-sample-list" aria-label="@L["Examples"]">
-                                        @foreach (var key in q.UndocumentedEntitySamples.Take(12))
-                                        {
-                                            <li><a href="@Ui.EntityUrl(key)" class="ci-mono ci-small ci-break">@key</a></li>
-                                        }
-                                    </ul>
-                                }
-                            </Section>
-                            <Section Title="@L["HierarchyAndDuplicates"]" Level="3">
-                                @if (q.HierarchyIssueSamples.Count == 0 && q.DuplicateEntitySamples.Count == 0)
-                                {
-                                    <p class="ci-muted ci-small">@L["NoIssues"]</p>
-                                }
-                                <ul class="ci-sample-list">
-                                    @foreach (var issue in q.HierarchyIssueSamples.Take(8))
-                                    {
-                                        <li><Badge Mono="true">@issue.Type</Badge> <span class="ci-mono ci-small ci-break">@issue.Path@(issue.Numbering is null ? "" : $" ({issue.Numbering})")</span></li>
-                                    }
-                                    @foreach (var duplicate in q.DuplicateEntitySamples.Take(8))
-                                    {
-                                        <li><Badge Mono="true">@duplicate.Kind</Badge> <span class="ci-small">@duplicate.Name</span> <span class="ci-xs ci-muted ci-mono ci-break">@string.Join(", ", duplicate.Keys)</span></li>
-                                    }
-                                </ul>
-                            </Section>
-                        </div>
+                    break;
+                case "usage":
+                    <div id="project-usage">
+                        <ProjectUsagePanel @key="stats.ProjectId" ProjectId="@stats.ProjectId" />
                     </div>
-                }
-            </TabPanel>
-            <TabPanel Key="usage" Title="@L["Usage"]">
-                <ProjectUsagePanel @key="stats.ProjectId" ProjectId="@stats.ProjectId" />
-            </TabPanel>
-        </Tabs>
+                    break;
+            }
+        </PageTabs>
     }
 </div>
 
 @code {
     [Parameter] public string Id { get; set; } = "";
-    [SupplyParameterFromQuery(Name = "tab")] private string? TabParameter { get; set; }
 
     private ProjectIndexingAnalytics? stats;
     private KnowledgeQualityReport? quality;
-    private string tab = "indexing";
+    private string tab = "overview";
     private bool loading;
     private bool notFound;
     private string? loadError;
@@ -233,7 +243,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (TabParameter is "indexing" or "quality" or "usage") tab = TabParameter;
         // Prerendering sends the skeleton at once; the interactive circuit loads the data (the project statistics can take seconds).
         if (Prerendering)
         {
@@ -279,6 +288,7 @@
 
     private async Task TabChangedAsync(string key)
     {
+        CountFeature("projects.id.statistics.tab." + key);
         tab = key;
         if (key == "quality" && quality is null) await LoadQualityAsync();
     }

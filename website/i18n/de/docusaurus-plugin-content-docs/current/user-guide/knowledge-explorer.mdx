@@ -72,6 +72,8 @@ Abgeleitete Beziehungen sind standardmässig ausgeblendet, wo sie irreführend s
 
 ## Eine Entität {#an-entity}
 
+Die Übersicht zeigt Definitionen, Fundstellen und Mitglieder. Unter Beziehungen findest du ein- und ausgehende Verweise. Mit der Ablaufverfolgung verfolgst du Abhängigkeiten, unter Auswirkungen siehst du die Folgen einer Änderung und im Diagramm erkundest du den Graphen.
+
 Ein Klick auf eine Entität öffnet ihre Seite (`/explore/entity?key=…`).
 
 <Screenshot
@@ -92,8 +94,7 @@ Ein Klick auf eine Entität öffnet ihre Seite (`/explore/entity?key=…`).
 2. <span class="ci-ui" data-key="CopyKey">Schlüssel kopieren</span>, <span class="ci-ui" data-key="OpenTableView">Tabellenansicht</span> (Tabellen und Sichten) und <span class="ci-ui" data-key="NavImpactAnalysis">Auswirkungsanalyse</span>.
 3. <span class="ci-ui" data-key="EvidenceFilters">Belegfilter</span>: <span class="ci-ui" data-key="IncludeInferred">Abgeleitete einbeziehen</span>, <span class="ci-ui" data-key="ApprovedOnly">Nur freigegebenes Wissen</span>,
    <span class="ci-ui" data-key="CommittedOnly">Nicht committete Änderungen ausschliessen</span>.
-4. Die Registerkarten <span class="ci-ui" data-key="Edges">Beziehungen</span> (mit ihrer Anzahl), <span class="ci-ui" data-key="Trace">Verfolgung</span>, <span class="ci-ui" data-key="Impact">Auswirkungen</span>
-   und <span class="ci-ui" data-key="Diagram">Diagramm</span>.
+4. <span class="ci-ui" data-key="NavOverview">Übersicht</span> · <span class="ci-ui" data-key="Relationships">Beziehungen</span> · <span class="ci-ui" data-key="Trace">Verfolgung</span> · <span class="ci-ui" data-key="Impact">Auswirkungen</span> · <span class="ci-ui" data-key="Diagram">Diagramm</span>.
 5. <span class="ci-ui" data-key="GxOutgoing">Ausgehend</span>: <span class="ci-ui" data-key="OutgoingHint">Entitäten, von denen diese abhängt oder auf die sie verweist.</span>
 6. <span class="ci-ui" data-key="GxIncoming">Eingehend</span>: <span class="ci-ui" data-key="IncomingHint">Entitäten, die auf diese verweisen.</span> Jede Beziehung zeigt ihre <span
    class="ci-ui" data-key="RelationKind">Beziehung</span>, die andere Entität (<span class="ci-ui" data-key="CrossProject">projektübergreifend</span>, wenn sie in einem anderen Projekt liegt), ihre <span
@@ -127,6 +128,8 @@ class="ci-ui">… abgeleitete Beziehungen wurden ausgeschlossen.</span>, <span c
 | <span class="ci-ui" data-key="AmbiguousEntity">Mehrere Entitäten passen zu diesem Namen.</span> · <span class="ci-ui">… Entitäten passen. Wähle die gemeinte aus:</span> | Ein Name anstelle eines Schlüssels passte zu mehreren Entitäten; wähle eine aus. |
 
 ## Die Tabellenansicht {#the-table-view}
+
+Unter Spalten siehst du Datentypen, zulässige Nullwerte und Quellen. Schlüssel und Beziehungen zeigt Fremdschlüssel, eingehende Verweise, Indizes, Trigger und Nutzer der Tabelle. Unter Definitionen findest du die Dokumentation und die Stellen, an denen die Tabelle definiert ist.
 
 <Screenshot
   name="explorer/table"

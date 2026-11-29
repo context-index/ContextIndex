@@ -301,6 +301,8 @@ projet vers PostgreSQL ultérieurement.</span> Corrigez la connexion dans [Conne
 
 ## La page du projet {#the-project-page}
 
+La vue d’ensemble présente les chiffres clés et la structure. Ouvrez les sources pour modifier les dossiers et les projets liés, l’indexation pour consulter la planification, les limites de performance et les dernières exécutions, la recherche pour les modèles de plongement, les espaces vectoriels et les compositions, et les paramètres pour gérer le projet et sa base de données. Vous pouvez changer d’onglet avant d’enregistrer.
+
 Un clic sur un projet ouvre sa page (`/projects/<id>`). Les lecteurs voient la même page en lecture seule, avec la note <span
 class="ci-ui" data-key="ProjectReadOnly">Vous pouvez lire ce projet, mais pas modifier sa configuration.</span>
 
@@ -333,7 +335,7 @@ class="ci-ui" data-key="ProjectReadOnly">Vous pouvez lire ce projet, mais pas mo
 3. <span class="ci-ui" data-key="Documents">Documents</span>, <span class="ci-ui" data-key="Entities">Entités</span>, <span class="ci-ui" data-key="Edges">Relations</span> (<span
    class="ci-ui">… non résolues</span>) et <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> (fragments avec embedding / tous les fragments, avec le modèle d'embedding ou <span
    class="ci-ui" data-key="SemanticSearchDisabled">Recherche sémantique désactivée</span>).
-4. [Général](#general).
+4. <span class="ci-ui" data-key="NavOverview">Vue d'ensemble</span> · <span class="ci-ui" data-key="Sources">Sources</span> · <span class="ci-ui" data-key="Indexing">Indexation</span> · <span class="ci-ui" data-key="Search">Recherche</span> · <span class="ci-ui" data-key="Settings">Paramètres</span>.
 
 Les sections suivantes : [Dossiers sources](#source-folders), [Projets liés](#linked-projects), la [barre d'enregistrement](#saving),
 [Base de connaissances](#knowledge-database) (pour les personnes autorisées à gérer le projet), [Structure](#structure), <span class="ci-ui" data-key="RecentRuns">Exécutions récentes</span>
@@ -620,6 +622,8 @@ projet.</span>
 
 ## Statistiques et qualité {#statistics-and-quality}
 
+La vue d’ensemble présente la fraîcheur de l’index, la couverture, le débit et la durée estimée de reconstruction. La qualité des connaissances recense les lacunes et les limites des fichiers. L’historique de l’indexation présente les durées et les journaux de chaque exécution. L’utilisation affiche l’activité de la période sélectionnée.
+
 <span class="ci-ui" data-key="ProjectStatistics">Statistiques et qualité</span> sur la page du projet ouvre `/projects/<id>/statistics` : <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Statistiques d'indexation,
 fraîcheur, estimation de réindexation, qualité des connaissances et utilisation de ce projet.</span>
 
@@ -642,8 +646,7 @@ fraîcheur, estimation de réindexation, qualité des connaissances et utilisati
    (<span class="ci-ui">… fragments · … sections</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Couverture des embeddings</span> (<span class="ci-ui">… sur … fragments
    vectorisés</span>), <span class="ci-ui" data-key="Entities">Entités</span> (<span class="ci-ui">… relations · … non résolues</span>) et <span
    class="ci-ui" data-key="Freshness">Fraîcheur</span> (<span class="ci-ui">dernière exécution : … · … en file d'attente</span>).
-3. Les onglets <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexation</span>, <span class="ci-ui" data-key="KnowledgeQuality">Qualité des connaissances</span> et <span class="ci-ui" data-key="NtfGroup_usage">Utilisation</span>. L'onglet fait
-   partie de l'adresse (`?tab=quality`), ce qui permet à un lien d'ouvrir le même onglet.
+3. <span class="ci-ui" data-key="NavOverview">Vue d'ensemble</span> · <span class="ci-ui" data-key="KnowledgeQuality">Qualité des connaissances</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Historique de l’indexation</span> · <span class="ci-ui" data-key="Usage">Utilisation</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">Durées et débit</span> : <span class="ci-ui" data-key="LastRun">Dernière exécution</span>, <span class="ci-ui" data-key="LastFullRebuild">Dernière reconstruction complète</span>, <span
    class="ci-ui" data-key="AverageFullRebuild">Reconstruction complète moyenne</span>, <span class="ci-ui" data-key="AverageIncremental">Exécution incrémentielle moyenne</span>, <span class="ci-ui" data-key="AverageQueueWait">Attente moyenne en file</span>
    et <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Débit</span> (<span class="ci-ui">… fichiers/s · … Mo/s lus · … embeddings/s</span>).
@@ -652,8 +655,10 @@ fraîcheur, estimation de réindexation, qualité des connaissances et utilisati
 6. <span class="ci-ui" data-key="EmbeddingModel">Modèle d'embedding</span> : profil (<span class="ci-ui" data-key="AiIsDefault">Par défaut</span> lorsqu'il suit le profil par défaut), fournisseur, modèle,
    dimensions, statut et <span class="ci-ui" data-key="PendingEmbeddings">Embeddings en attente</span>.
 
-Plus bas dans l'onglet Indexation : <span class="ci-ui" data-key="ContentByKind">Contenu par type</span> (<span class="ci-ui" data-key="DocumentsByKind">Documents par type</span>, <span
-class="ci-ui" data-key="EntitiesByKind">Entités par type</span>), <span class="ci-ui" data-key="RunHistoryChart">Durées des exécutions</span> (<span class="ci-ui">Durée des … dernières exécutions ; attente en file
+**Vue d'ensemble** — <span class="ci-ui" data-key="ContentByKind">Contenu par type</span> (<span class="ci-ui" data-key="DocumentsByKind">Documents par type</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Entités par type</span>).
+
+**Historique de l’indexation** — <span class="ci-ui" data-key="RunHistoryChart">Durées des exécutions</span> (<span class="ci-ui">Durée des … dernières exécutions ; attente en file
 empilée au-dessus, reconstructions complètes mises en évidence.</span>) et <span class="ci-ui" data-key="RecentRuns">Exécutions récentes</span> avec un lien <span class="ci-ui" data-key="RunLog">Journal</span> par
 exécution. Lorsque l'index est ancien, un avertissement indique <span class="ci-ui" data-key="IndexStaleTitle">L'index est obsolète</span> — <span class="ci-ui">La dernière exécution d'indexation
 réussie a eu lieu ….</span>

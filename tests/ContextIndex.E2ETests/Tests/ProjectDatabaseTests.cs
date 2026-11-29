@@ -108,6 +108,7 @@ public sealed class ProjectDatabaseTests(ServerFixture fixture, PlaywrightFixtur
             await ConfirmDialogAsync("Use SQLite instead");
             await Expect(Page).ToHaveURLAsync(new Regex("/projects/fallback-demo$"), new() { Timeout = 30_000 });
             await Expect(Page.GetByRole(AriaRole.Main).GetByTestId("storage-badge").First).ToHaveAttributeAsync("data-storage", "sqlite");
+            await Page.Locator("[data-ui-id='projects.id.tab.settings']").ClickAsync();
             var panel = Page.GetByTestId("project-database");
             await Expect(panel).ToContainTextAsync("SQLite was chosen after PostgreSQL was unavailable");
             await ScreenshotAsync("project-database-panel-fallback");
@@ -140,7 +141,7 @@ public sealed class ProjectDatabaseTests(ServerFixture fixture, PlaywrightFixtur
         await Expect(row.GetByTestId("storage-badge")).ToHaveAttributeAsync("data-storage", "sqlite");
         await Expect(row.GetByTestId("storage-badge")).ToHaveAttributeAsync("title", "Database: SQLite");
 
-        await GotoAsync("/projects/move-me");
+        await GotoAsync("/projects/move-me?tab=settings");
         var panel = Page.GetByTestId("project-database");
         await panel.GetByRole(AriaRole.Button, new() { Name = "Check connection" }).ClickAsync();
         await Expect(panel.GetByTestId("project-database-facts")).ToContainTextAsync("Healthy");

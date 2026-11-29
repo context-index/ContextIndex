@@ -72,6 +72,8 @@ Inferred relationships are hidden by default where they could mislead; switch <s
 
 ## An entity {#an-entity}
 
+Overview shows definitions, locations and members. Relationships lists incoming and outgoing references. Open Trace to follow a dependency, Impact to see what a change affects, or Diagram to explore the graph.
+
 A click on an entity opens its page (`/explore/entity?key=…`).
 
 <Screenshot
@@ -93,8 +95,7 @@ A click on an entity opens its page (`/explore/entity?key=…`).
    Analysis</span>.
 3. <span class="ci-ui" data-key="EvidenceFilters">Evidence filters</span>: <span class="ci-ui" data-key="IncludeInferred">Include inferred</span>, <span class="ci-ui" data-key="ApprovedOnly">Approved knowledge only</span>,
    <span class="ci-ui" data-key="CommittedOnly">Exclude uncommitted changes</span>.
-4. The tabs <span class="ci-ui" data-key="Edges">Relationships</span> (with their number), <span class="ci-ui" data-key="LogLevel_Trace">Trace</span>, <span class="ci-ui" data-key="Impact">Impact</span>
-   and <span class="ci-ui" data-key="Diagram">Diagram</span>.
+4. <span class="ci-ui" data-key="NavOverview">Overview</span> · <span class="ci-ui" data-key="Relationships">Relationships</span> · <span class="ci-ui" data-key="Trace">Trace</span> · <span class="ci-ui" data-key="Impact">Impact</span> · <span class="ci-ui" data-key="Diagram">Diagram</span>.
 5. <span class="ci-ui" data-key="GxOutgoing">Outgoing</span>: <span class="ci-ui" data-key="OutgoingHint">Entities this one depends on or points to.</span>
 6. <span class="ci-ui" data-key="GxIncoming">Incoming</span>: <span class="ci-ui" data-key="IncomingHint">Entities that reference this one.</span> Each relationship has its <span
    class="ci-ui" data-key="RelationKind">Relation</span>, the other entity (<span class="ci-ui" data-key="CrossProject">cross-project</span> when it is in another project), its <span
@@ -128,6 +129,8 @@ class="ci-ui">… inferred relationships were excluded.</span>, <span class="ci-
 | <span class="ci-ui" data-key="AmbiguousEntity">Several entities match this name.</span> · <span class="ci-ui">… entities match. Choose the one you mean:</span> | A name instead of a key matched several entities; choose one. |
 
 ## The table view {#the-table-view}
+
+Columns lists column types, nullability and source evidence. Keys and relationships groups foreign keys, incoming references, indexes, triggers and consumers. Definitions contains documentation and the source locations where the table is defined.
 
 <Screenshot
   name="explorer/table"

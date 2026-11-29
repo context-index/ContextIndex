@@ -10,6 +10,32 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
 {
     private const string OrdersTable = "table:sales.orders";
 
+    [Theory]
+    [InlineData("/projects/shop", "projects.id", "overview", "sources", "settings")]
+    [InlineData("/projects/shop/statistics", "projects.id.statistics", "overview", "quality", "usage")]
+    [InlineData("/explore/entity?key=table%3Asales.orders", "explore.entity", "overview", "relationships", "diagram")]
+    [InlineData("/explore/table?name=sales.Orders", "explore.table", "columns", "relationships", "definitions")]
+    public async Task Arabic_tabs_support_keyboard_at_phone_width_and_remember_the_last_view(
+        string route, string pageId, string first, string next, string last)
+    {
+        await Page.SetViewportSizeAsync(320, 720);
+        await GotoAsync("/culture/set?culture=ar&returnUrl=" + Uri.EscapeDataString(route));
+        ILocator Tab(string key) => Page.Locator($"[data-ui-id='{pageId}.tab.{key}']");
+        await Expect(Tab(first)).ToHaveAttributeAsync("aria-selected", "true");
+        await Tab(first).PressAsync("ArrowLeft");
+        await Expect(Tab(next)).ToBeFocusedAsync();
+        await Expect(Tab(next)).ToHaveAttributeAsync("aria-selected", "true");
+        await Tab(next).PressAsync("End");
+        await Expect(Tab(last)).ToHaveAttributeAsync("aria-selected", "true");
+        await Tab(last).PressAsync("Home");
+        await Expect(Tab(first)).ToBeFocusedAsync();
+        await Tab(first).PressAsync("ArrowRight");
+        await Expect(Tab(last)).ToHaveAttributeAsync("aria-selected", "true");
+        await GotoAsync(route);
+        await Expect(Tab(last)).ToHaveAttributeAsync("aria-selected", "true");
+        Assert.True(await Tab(last).Locator("..").EvaluateAsync<bool>("el => el.clientWidth <= 320"));
+    }
+
     [Fact]
     public async Task Entities_can_be_searched_and_filtered_by_kind_and_project()
     {
@@ -50,7 +76,8 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Orders", Level = 1 })).ToBeVisibleAsync();
         await Expect(Page.GetByText("sales.Orders", new() { Exact = true }).First).ToBeVisibleAsync();
 
-        // Relationships (default tab): the stored procedure and service code reference the table.
+        await Expect(Page.Locator("[data-ui-id='explore.entity.tab.overview']")).ToHaveAttributeAsync("aria-selected", "true");
+        await Page.Locator("[data-ui-id='explore.entity.tab.relationships']").ClickAsync();
         var panel = Page.GetByRole(AriaRole.Tabpanel);
         await Expect(panel.GetByText(new Regex("^Incoming \\(\\d+\\)$"))).ToBeVisibleAsync();
         await Expect(panel).ToContainTextAsync("usp_CloseOrder");
@@ -126,6 +153,7 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         foreach (var column in new[] { "Id", "CustomerId", "Status", "Total" })
             await Expect(columns.Locator("tbody tr").Filter(new() { HasText = column }).First).ToBeVisibleAsync();
         await Expect(columns.Locator("tbody tr").Filter(new() { HasText = "Status" })).ToContainTextAsync("NVARCHAR");
+        await Page.Locator("[data-ui-id='explore.table.tab.relationships']").ClickAsync();
         await Expect(Section("Indexes")).ToContainTextAsync("IX_Orders_CustomerId");
         await Expect(Section("Foreign keys")).ToContainTextAsync("Customers");
         await Expect(Page.Locator("#ci-main")).ToContainTextAsync("usp_CloseOrder");

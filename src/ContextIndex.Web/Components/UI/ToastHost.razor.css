@@ -9,6 +9,11 @@
     width: min(420px, calc(100vw - 32px));
     pointer-events: none;
 }
+/* Keep validation messages visible without covering the project editor's sticky save controls. */
+body:has(.ci-project-savebar) .ci-toast-region {
+    top: calc(var(--ci-topbar-h) + 12px);
+    bottom: auto;
+}
 .ci-toast-stack { display: flex; flex-direction: column; gap: 8px; }
 .ci-toast {
     --t-fg: var(--ci-info-text);

@@ -78,7 +78,7 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
     [Fact]
     public async Task Folder_editor_validates_the_path_against_the_source_policy_while_typing()
     {
-        await GotoAsync("/projects/policy");
+        await GotoAsync("/projects/policy?tab=sources");
         var effective = Page.GetByTestId("effective-source-roots");
         await Expect(effective).ToContainTextAsync("Allowed source roots: " + Fixture.AllowedRoot);
         await Expect(effective).ToContainTextAsync(Server.DataDirectory);
@@ -167,7 +167,7 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
     public async Task Maintainer_sees_folder_locations_read_only_without_policy_details()
     {
         await SwitchUserAsync(SourceRootsServerFixture.MaintainerUser, SourceRootsServerFixture.MaintainerPassword);
-        await GotoAsync("/projects/maintained");
+        await GotoAsync("/projects/maintained?tab=sources");
         var editor = Page.GetByTestId("folder-editor").First;
         await Expect(editor.GetByLabel("Folder name")).ToHaveValueAsync("docs");
         await Expect(editor.GetByLabel("Absolute path")).ToHaveAttributeAsync("readonly", "");

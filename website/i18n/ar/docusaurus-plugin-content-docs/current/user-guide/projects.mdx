@@ -276,6 +276,8 @@ class="ci-ui">هل تريد إنشاء المشروع بقاعدة بيانات 
 
 ## صفحة المشروع {#the-project-page}
 
+تعرض النظرة العامة إحصاءات المشروع وبنيته. افتح المصادر لتعديل المجلدات والمشاريع المرتبطة، والفهرسة لضبط الجدول وحدود الأداء ومراجعة عمليات التشغيل الأخيرة، والبحث لاختيار نموذج التضمين وإدارة الفضاءات المتجهية والتركيبات، والإعدادات لتعديل تفاصيل المشروع وإدارة قاعدة البيانات. يمكنك التنقل بين علامات التبويب قبل حفظ التعديلات.
+
 يؤدي النقر على مشروع إلى فتح صفحته (`/projects/<id>`). يرى القرّاء الصفحة نفسها للقراءة فقط، مع الملاحظة <span
 class="ci-ui" data-key="ProjectReadOnly">يمكنك قراءة هذا المشروع، لكن لا يمكنك تغيير إعداداته.</span>
 
@@ -306,7 +308,7 @@ class="ci-ui" data-key="ProjectReadOnly">يمكنك قراءة هذا المشر
 3. <span class="ci-ui" data-key="Documents">المستندات</span> و<span class="ci-ui" data-key="Entities">الكيانات</span> و<span class="ci-ui" data-key="Edges">العلاقات</span> (<span
    class="ci-ui">… غير محلول</span>) و<span class="ci-ui" data-key="BudgetCategoryEmbeddings">التضمينات</span> (المقاطع المضمَّنة / جميع المقاطع، مع نموذج التضمين أو <span
    class="ci-ui" data-key="SemanticSearchDisabled">البحث الدلالي معطَّل</span>).
-4. [عام](#general).
+4. <span class="ci-ui" data-key="NavOverview">نظرة عامة</span> · <span class="ci-ui" data-key="Sources">المصادر</span> · <span class="ci-ui" data-key="Indexing">الفهرسة</span> · <span class="ci-ui" data-key="Search">البحث</span> · <span class="ci-ui" data-key="Settings">الإعدادات</span>.
 
 الأقسام أدناه: [مجلدات المصادر](#source-folders) و[المشاريع المرتبطة](#linked-projects) و[شريط الحفظ](#saving) و[قاعدة بيانات المعرفة](#knowledge-database) (لمن يملك إذن إدارة المشروع) و[البنية](#structure) و<span class="ci-ui" data-key="RecentRuns">التشغيلات الأخيرة</span> (أحدث التشغيلات، مع <span class="ci-ui" data-key="IndexingDetails">تفاصيل الفهرسة</span> للانتقال إلى [مهام الفهرسة](./indexing-jobs))، وللمسؤولين، <span class="ci-ui" data-key="DangerZone">منطقة الخطر</span> مع <span class="ci-ui" data-key="DeleteProject">حذف المشروع</span>: <span class="ci-ui" data-key="DeleteProjectHint">يزيل إعدادات المشروع وبياناته المفهرسة. أما مجلدات المصادر والمستودعات فيقرؤها ContextIndex فقط، ولا يعدّلها أو يحذفها أبدًا.</span>
 
@@ -553,6 +555,8 @@ class="ci-ui" data-key="LeaveWithoutSaving">المغادرة دون حفظ</span
 
 ## الإحصاءات والجودة {#statistics-and-quality}
 
+تعرض النظرة العامة حداثة الفهرس والتغطية ومعدل المعالجة والمدة المقدّرة لإعادة البناء. تعرض جودة المعرفة الثغرات وحدود الملفات. يعرض سجل الفهرسة مخطط المدد وسجلات التشغيل، ويعرض الاستخدام النشاط خلال الفترة المحددة.
+
 يفتح <span class="ci-ui" data-key="ProjectStatistics">الإحصاءات والجودة</span> في صفحة المشروع `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">إحصاءات الفهرسة والحداثة وتقدير إعادة الفهرسة وجودة المعرفة واستخدام هذا المشروع.</span>
 
 <Screenshot
@@ -574,8 +578,7 @@ class="ci-ui" data-key="LeaveWithoutSaving">المغادرة دون حفظ</span
    (<span class="ci-ui">… مقاطع · … أقسام</span>)، <span class="ci-ui" data-key="EmbeddingCoverageLabel">تغطية التضمين</span> (<span class="ci-ui">… مضمَّن من …
    مقاطع</span>)، <span class="ci-ui" data-key="Entities">الكيانات</span> (<span class="ci-ui">… علاقات · … غير محلولة</span>) و<span
    class="ci-ui" data-key="Freshness">الحداثة</span> (<span class="ci-ui">آخر تشغيل: … · … في قائمة الانتظار</span>).
-3. علامات التبويب <span class="ci-ui" data-key="BudgetCategoryIndexing">الفهرسة</span> و<span class="ci-ui" data-key="KnowledgeQuality">جودة المعرفة</span> و<span class="ci-ui" data-key="NtfGroup_usage">الاستخدام</span>. تُضمَّن علامة التبويب
-   في العنوان (`?tab=quality`)، لذا يفتح الرابط علامة التبويب نفسها.
+3. <span class="ci-ui" data-key="NavOverview">نظرة عامة</span> · <span class="ci-ui" data-key="KnowledgeQuality">جودة المعرفة</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">سجل الفهرسة</span> · <span class="ci-ui" data-key="Usage">الاستخدام</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">المدد والإنتاجية</span>: <span class="ci-ui" data-key="LastRun">آخر تشغيل</span>، <span class="ci-ui" data-key="LastFullRebuild">آخر إعادة بناء كاملة</span>، <span
    class="ci-ui" data-key="AverageFullRebuild">متوسط إعادة البناء الكاملة</span>، <span class="ci-ui" data-key="AverageIncremental">متوسط التشغيل التزايدي</span>، <span class="ci-ui" data-key="AverageQueueWait">متوسط مدة الانتظار</span>
    و<span class="ci-ui" data-key="ObsSet_embeddings_throughput">الإنتاجية</span> (<span class="ci-ui">… ملف/ث · … MB/ث مقروءة · … تضمين/ث</span>).
@@ -583,7 +586,7 @@ class="ci-ui" data-key="LeaveWithoutSaving">المغادرة دون حفظ</span
 6. <span class="ci-ui" data-key="EmbeddingModel">نموذج التضمين</span>: الملف التعريفي (<span class="ci-ui" data-key="AiIsDefault">افتراضي</span> عندما يتبع الإعداد الافتراضي) والمزوّد والنموذج
    والأبعاد والحالة و<span class="ci-ui" data-key="PendingEmbeddings">التضمينات المعلّقة</span>.
 
-في أسفل علامة تبويب الفهرسة: <span class="ci-ui" data-key="ContentByKind">المحتوى حسب النوع</span> (<span class="ci-ui" data-key="DocumentsByKind">المستندات حسب النوع</span>، <span
+**نظرة عامة** — <span class="ci-ui" data-key="ContentByKind">المحتوى حسب النوع</span> (<span class="ci-ui" data-key="DocumentsByKind">المستندات حسب النوع</span>، <span
 class="ci-ui" data-key="EntitiesByKind">الكيانات حسب النوع</span>) و<span class="ci-ui" data-key="RunHistoryChart">مدد التشغيلات</span> (<span class="ci-ui">مدة آخر … تشغيلات، مع مدة الانتظار
 فوقها وتمييز إعادات البناء الكاملة.</span>) و<span class="ci-ui" data-key="RecentRuns">التشغيلات الأخيرة</span> مع رابط <span class="ci-ui" data-key="RunLog">السجل</span> لكل
 تشغيل. عندما يكون الفهرس قديمًا، يظهر تحذير يقول <span class="ci-ui" data-key="IndexStaleTitle">الفهرس قديم</span> — <span class="ci-ui">جرى آخر تشغيل ناجح للفهرسة ….</span>

@@ -72,6 +72,8 @@ Las relaciones inferidas se ocultan de forma predeterminada cuando podrían indu
 
 ## Una entidad {#an-entity}
 
+La vista general muestra definiciones, ubicaciones y miembros. Las relaciones incluyen referencias entrantes y salientes. El rastreo permite seguir dependencias, el impacto muestra qué afecta un cambio y el diagrama permite explorar el grafo.
+
 Al hacer clic en una entidad se abre su página (`/explore/entity?key=…`).
 
 <Screenshot
@@ -93,8 +95,7 @@ Al hacer clic en una entidad se abre su página (`/explore/entity?key=…`).
    impacto</span>.
 3. <span class="ci-ui" data-key="EvidenceFilters">Filtros de evidencias</span>: <span class="ci-ui" data-key="IncludeInferred">Incluir inferidas</span>, <span class="ci-ui" data-key="ApprovedOnly">Solo conocimiento aprobado</span>,
    <span class="ci-ui" data-key="CommittedOnly">Excluir cambios sin confirmar</span>.
-4. Las pestañas <span class="ci-ui" data-key="Edges">Relaciones</span> (con su número), <span class="ci-ui" data-key="RunTrace">Rastrear</span>, <span class="ci-ui" data-key="Impact">Impacto</span>
-   y <span class="ci-ui" data-key="Diagram">Diagrama</span>.
+4. <span class="ci-ui" data-key="NavOverview">Resumen</span> · <span class="ci-ui" data-key="Relationships">Relaciones</span> · <span class="ci-ui" data-key="Trace">Rastreo</span> · <span class="ci-ui" data-key="Impact">Impacto</span> · <span class="ci-ui" data-key="Diagram">Diagrama</span>.
 5. <span class="ci-ui" data-key="GxOutgoing">Salientes</span>: <span class="ci-ui" data-key="OutgoingHint">Entidades de las que esta depende o a las que apunta.</span>
 6. <span class="ci-ui" data-key="GxIncoming">Entrantes</span>: <span class="ci-ui" data-key="IncomingHint">Entidades que hacen referencia a esta.</span> Cada relación tiene su <span
    class="ci-ui" data-key="RelationKind">Relación</span>, la otra entidad (<span class="ci-ui" data-key="CrossProject">entre proyectos</span> cuando está en otro proyecto), su <span
@@ -128,6 +129,8 @@ class="ci-ui">Se excluyeron … relaciones inferidas.</span>, <span class="ci-ui
 | <span class="ci-ui" data-key="AmbiguousEntity">Varias entidades coinciden con este nombre.</span> · <span class="ci-ui">… entidades coinciden. Elija la que busca:</span> | Un nombre, en lugar de una clave, coincidió con varias entidades; seleccione una. |
 
 ## La vista de tabla {#the-table-view}
+
+Las columnas muestran los tipos, la admisión de valores nulos y las fuentes. Las claves y relaciones reúnen claves externas, referencias entrantes, índices, disparadores y entidades que usan la tabla. Las definiciones incluyen la documentación y las ubicaciones donde se define la tabla.
 
 <Screenshot
   name="explorer/table"

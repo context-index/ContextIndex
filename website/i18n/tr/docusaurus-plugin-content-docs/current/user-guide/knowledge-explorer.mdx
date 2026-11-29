@@ -72,6 +72,8 @@ Her varlık ve ilişki, nasıl bilindiğini belirtir. Rozette her zaman metin bu
 
 ## Bir varlık {#an-entity}
 
+Genel bakış tanımları, konumları ve üyeleri gösterir. İlişkiler gelen ve giden başvuruları listeler. Bağımlılıkları izlemek için izleme, bir değişikliğin sonuçlarını görmek için etki, grafiği incelemek için diyagram sekmesini açın.
+
 Bir varlığa tıklamak, varlığın sayfasını açar (`/explore/entity?key=…`).
 
 <Screenshot
@@ -92,8 +94,7 @@ Bir varlığa tıklamak, varlığın sayfasını açar (`/explore/entity?key=…
 2. <span class="ci-ui" data-key="CopyKey">Anahtarı kopyala</span>, <span class="ci-ui" data-key="OpenTableView">Tablo görünümü</span> (tablolar ve görünümler) ve <span class="ci-ui" data-key="NavImpactAnalysis">Etki Analizi</span>.
 3. <span class="ci-ui" data-key="EvidenceFilters">Kanıt filtreleri</span>: <span class="ci-ui" data-key="IncludeInferred">Çıkarımsalları dahil et</span>, <span class="ci-ui" data-key="ApprovedOnly">Yalnızca onaylı bilgi</span>,
    <span class="ci-ui" data-key="CommittedOnly">Commit edilmemiş değişiklikleri hariç tut</span>.
-4. <span class="ci-ui" data-key="Edges">İlişkiler</span> (sayılarıyla birlikte), <span class="ci-ui" data-key="RunTrace">İzleme kaydı</span>, <span class="ci-ui" data-key="Impact">Etki</span>
-   ve <span class="ci-ui" data-key="Diagram">Diyagram</span> sekmeleri.
+4. <span class="ci-ui" data-key="NavOverview">Genel Bakış</span> · <span class="ci-ui" data-key="Relationships">İlişkiler</span> · <span class="ci-ui" data-key="Trace">İzleme kaydı</span> · <span class="ci-ui" data-key="Impact">Etki</span> · <span class="ci-ui" data-key="Diagram">Diyagram</span>.
 5. <span class="ci-ui" data-key="GxOutgoing">Giden</span>: <span class="ci-ui" data-key="OutgoingHint">Bu varlığın bağımlı olduğu veya işaret ettiği varlıklar.</span>
 6. <span class="ci-ui" data-key="GxIncoming">Gelen</span>: <span class="ci-ui" data-key="IncomingHint">Buna başvuran varlıklar.</span> Her ilişkide <span
    class="ci-ui" data-key="RelationKind">İlişki</span>, diğer varlık (başka bir projedeyse <span class="ci-ui" data-key="CrossProject">projeler arası</span>), <span
@@ -127,6 +128,8 @@ class="ci-ui">… çıkarımsal ilişki hariç tutuldu.</span>, <span class="ci-
 | <span class="ci-ui" data-key="AmbiguousEntity">Bu adla birden fazla varlık eşleşiyor.</span> · <span class="ci-ui">… varlık eşleşiyor. Kastettiğinizi seçin:</span> | Anahtar yerine kullanılan bir ad, birden fazla varlıkla eşleşmiştir; birini seçin. |
 
 ## Tablo görünümü {#the-table-view}
+
+Sütunlarda veri türleri, boş değer kabulü ve kaynak bilgileri gösterilir. Anahtarlar ve ilişkiler yabancı anahtarları, gelen başvuruları, dizinleri, tetikleyicileri ve tabloyu kullanan varlıkları bir araya getirir. Tanımlar, belgeleri ve tablonun tanımlandığı kaynak konumlarını içerir.
 
 <Screenshot
   name="explorer/table"
