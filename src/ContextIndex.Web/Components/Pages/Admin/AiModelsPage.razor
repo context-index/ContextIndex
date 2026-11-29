@@ -1,7 +1,7 @@
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
 @page "/admin/ai-models"
 @attribute [Authorize(Policy = Policies.Administrator)]
-@inherits AppComponentBase
+@inherits ModelTabsPageBase
 @using ContextIndex.Core.Projects
 @using ContextIndex.Infrastructure.Chat
 @using ContextIndex.Modules.Chat
@@ -22,7 +22,7 @@
 
 <BrandedPageTitle>@L["NavAiModels"]</BrandedPageTitle>
 
-<div class="ci-page ci-stack-lg" data-testid="ai-models-page" data-ui-id="admin.ai-models">
+<div class="ci-page ci-stack-lg" data-ci-model-tabs data-testid="ai-models-page" data-ui-id="admin.ai-models">
     <PageHeader Title="@L["NavAiModels"]" Subtitle="@L["AiSubtitle"]">
         <Button Href="/chat" Variant="ButtonVariant.Secondary" Icon="@Icons.Chat">@L["AiOpenChat"]</Button>
     </PageHeader>
@@ -46,6 +46,11 @@
             <Callout Tone="Tone.Neutral" Icon="@Icons.Ban" data-testid="ai-disabled-by-config">@L.Localize(ContextIndex.Core.Text.ServiceMessages.ChatDisabledByConfiguration)</Callout>
         }
 
+        <TabBar Items="PageTabs" Label="@L["NavAiModels"]" Active="@ActiveTab" ActiveChanged="SelectTab"
+                UiIdPrefix="admin.ai-models.tab." IdPrefix="ai-models-tab" PanelId="ai-models-panel" Variant="line" Class="ci-tabs-scroll" />
+        <div class="ci-stack-lg" id="ai-models-panel" role="tabpanel" aria-labelledby="@($"ai-models-tab-{ActiveTab}")">
+        @if (ActiveTab == "loaded")
+        {
         <Section Title="@L["AiStatus"]" Description="@L["AiStatusHint"]" Id="runtime" data-testid="ai-status">
             <div class="ci-ai-status">
                 <Checkbox Switch="true" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@settings.Enabled" ValueChanged="ToggleEnabledAsync"
@@ -89,21 +94,24 @@
                 {
                     <ModelRuntimePanel Status="live" BusyModel="@busyModel" OnEject="EjectAsync" OnReload="ReloadModelAsync" OnSetDefault="SetDefaultAsync"
                                        OnCancelLoad="CancelLoadAsync" Cancelling="cancellingLoads"
-                                       ConfigurableModels="@ConfigurableModels" DeviceEditor="@CardDevice" OnEditModel="EditModel" ShowAllEvents="true" />
+                                       ConfigurableModels="@ConfigurableModels" DeviceEditor="@CardDevice" SettingsTabHref="/admin/ai-models?tab=settings" OnEditModel="EditModel" ShowAllEvents="true" />
                 }
             </div>
         </Section>
-
-        <Section Title="@L["AiCatalog"]" Description="@L["AiCatalogHint", settings.ContextLength]" Id="ai-catalog" data-testid="ai-catalog">
+        }
+        @if (ActiveTab is "find" or "installed")
+        {
+        <Section Title="@L["AiCatalog"]" Description="@L["AiCatalogHint", settings.ContextLength]" Id="@(ActiveTab == "installed" ? "ai-installed-catalog" : "ai-catalog")" data-testid="ai-catalog">
             @if (overview.MirrorConfigured)
             {
                 <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Server">@L["AiMirrorConfigured"]</Callout>
             }
             <div class="ci-cluster ci-ai-catalog-filters" role="group" aria-label="@L["AiCatalogFilters"]">
+                <input type="search" class="ci-input" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="catalogQuery" @bind:event="oninput" />
                 <FilterChip Label="@L["AiFilterCanThink"]" Icon="@Icons.Lightbulb" Pressed="thinkingOnly" OnClick="() => thinkingOnly = !thinkingOnly" data-testid="ai-filter-thinking" />
                 <FilterChip Label="@L["AiFilterReadsImages"]" Icon="@Icons.Image" Pressed="visionOnly" OnClick="ToggleVisionFilter" Title="@L["AiFilterReadsImagesHint"]"
                             data-testid="ai-filter-vision" data-ui-id="admin.ai-models.catalog.filter-reads-images" />
-                <span class="ci-help" role="status" data-testid="ai-catalog-count">@L["AiCatalogShown", VisibleCatalog.Count, overview.Catalog.Count]</span>
+                <span class="ci-help" role="status" data-testid="ai-catalog-count">@L["AiCatalogShown", VisibleCatalog.Count, CatalogForTab.Count()]</span>
             </div>
             <div class="ci-ai-catalog">
                 @foreach (var entry in VisibleCatalog)
@@ -222,15 +230,17 @@
                 }
             </div>
         </Section>
-
-        <Section Title="@L["AiOtherModels"]" Description="@L["AiOtherModelsHint", overview.ModelsDirectory]" data-testid="ai-other-models">
+        }
+        @if (ActiveTab == "installed")
+        {
+        <Section Title="@L["AiOtherModels"]" Description="@L["AiOtherModelsHint", overview.ModelsDirectory]" Id="ai-other-models" data-testid="ai-other-models">
             @if (overview.OtherInstalled.Count == 0)
             {
                 <p class="ci-help">@L["AiNoOtherModels"]</p>
             }
             else if (VisibleOther.Count == 0)
             {
-                <p class="ci-help" data-testid="ai-other-none-thinking">@(visionOnly && thinkingOnly ? L["AiNoMatchingModels"] : visionOnly ? L["AiNoVisionModels"] : L["AiNoThinkingModels"])</p>
+                <p class="ci-help" data-testid="ai-other-none-thinking">@((catalogQuery.Length > 0 || (visionOnly && thinkingOnly)) ? L["AiNoMatchingModels"] : visionOnly ? L["AiNoVisionModels"] : L["AiNoThinkingModels"])</p>
             }
             else
             {
@@ -277,10 +287,12 @@
                 </DataTable>
             }
         </Section>
-
+        }
+        @if (ActiveTab == "find")
+        {
         @* Hugging Face: one button opens the search as a large master-detail dialog (results on the start side, the selected repository with its
            files, model card and the license step on the other); downloads started from it are listed here. *@
-        <Section Title="@L["AiHuggingFace"]" Description="@L["AiHuggingFaceHint"]" data-testid="ai-huggingface">
+        <Section Title="@L["AiHuggingFace"]" Description="@L["AiHuggingFaceHint"]" Id="ai-huggingface" data-testid="ai-huggingface">
             @if (overview.MirrorConfigured)
             {
                 <Callout Tone="Tone.Neutral" Dense="true">@L.Localize(ContextIndex.Core.Text.ServiceMessages.ChatDownloadMirrorCatalogOnly)</Callout>
@@ -381,8 +393,10 @@
                 </div>
             </Dialog>
         </Section>
-
-        <Section Title="@L["AiSettings"]" Description="@L["AiSettingsHint"]" data-testid="ai-settings">
+        }
+        @if (ActiveTab == "settings")
+        {
+        <Section Title="@L["AiSettings"]" Description="@L["AiSettingsHint"]" Id="ai-settings" data-testid="ai-settings">
             <form class="ci-stack" @onsubmit="SaveSettingsAsync">
                 <div class="ci-form-grid" style="--ci-min:220px">
                     <Select TValue="string" Label="@L["AiDefaultModel"]" Value="@(draft.DefaultModel ?? "")" ValueChanged="v => draft = draft with { DefaultModel = string.IsNullOrEmpty(v) ? null : v }" data-testid="ai-settings-default">
@@ -585,7 +599,7 @@
             </form>
         </Section>
 
-        <Section Title="@L["AiSecrets"]" Description="@L["AiSecretsHint"]" data-testid="ai-secrets">
+        <Section Title="@L["AiSecrets"]" Description="@L["AiSecretsHint"]" Id="ai-secrets" data-testid="ai-secrets">
             <div class="ci-form-grid" style="--ci-min:280px">
                 <form class="ci-stack-sm" @onsubmit="() => SaveSecretAsync(ChatSecrets.HuggingFaceToken)">
                     <TextField Label="@L["AiHfToken"]" Type="password" AutoComplete="off" @bind-Value="hfToken" Immediate="true" Mono="true"
@@ -616,9 +630,23 @@
             <PluginDevicePoolSection />
             <PluginAccelerationSection />
         </div>
-        <Section Title="@L["AiOffline"]" Description="@L["AiOfflineHint"]">
+        @if (InstalledWithLicence.Count > 0)
+        {
+            <Disclosure Summary="@L["AiLicense"]" data-ui-id="admin.ai-models.installed-licences">
+                <dl>
+                    @foreach (var model in InstalledWithLicence)
+                    {
+                        <dt>@model.DisplayName</dt>
+                        <dd>@model.License</dd>
+                    }
+                </dl>
+            </Disclosure>
+        }
+        <Section Id="ai-offline" Title="@L["AiOffline"]" Description="@L["AiOfflineHint"]">
             <CodeBlock Code="@OfflineInstructions" Language="text" Title="@L["AiOffline"]" MaxHeight="220px" />
         </Section>
+        }
+        </div>
     }
 </div>
 
@@ -806,10 +834,10 @@
     }
 
     private IReadOnlyList<ChatCatalogEntryView> VisibleCatalog =>
-        (overview?.Catalog ?? []).Where(c => (!thinkingOnly || c.Model.Reasoning) && (!visionOnly || c.Model.Vision == true || c.Installed?.Vision == true)).ToList();
+        CatalogForTab.Where(c => MatchesSearch(c.Model.DisplayName, c.Model.Id) && (!thinkingOnly || c.Model.Reasoning) && (!visionOnly || c.Model.Vision == true || c.Installed?.Vision == true)).ToList();
 
     private IReadOnlyList<InstalledChatModel> VisibleOther =>
-        (overview?.OtherInstalled ?? []).Where(m => (!thinkingOnly || CapabilitiesOf(m).Reasoning) && (!visionOnly || m.Vision == true)).ToList();
+        (overview?.OtherInstalled ?? []).Where(m => MatchesSearch(m.DisplayName, m.FileName) && (!thinkingOnly || CapabilitiesOf(m).Reasoning) && (!visionOnly || m.Vision == true)).ToList();
 
     /// <summary>What an installed model can do: the catalog's flags, else inferred from its repository, file and name (like the runtime).</summary>
     private static ChatModelCapabilities CapabilitiesOf(InstalledChatModel model) =>
@@ -959,14 +987,16 @@
     /// A link from another page to a runtime setting (<c>/admin/ai-models#ai-rt-default-parallel-input</c>, e.g. from the chat's "Increase
     /// parallel chats"): the field exists only once the page has loaded, so it is scrolled to and focused then (once).
     /// </summary>
-    private bool fragmentHandled;
+    private string? handledFragment;
 
     private async Task FocusFragmentAsync()
     {
-        if (fragmentHandled || overview is null || runtimeStatus is null) return;
-        fragmentHandled = true;
+        if (overview is null || handledFragment == Navigation.Uri) return;
+        if (runtimeStatus is null && RuntimeSettingAnchors.IsRuntimeField(Fragment)) return;
+        handledFragment = Navigation.Uri;
         var fragment = new Uri(Navigation.Uri).Fragment.TrimStart('#');
-        if (!RuntimeSettingAnchors.IsRuntimeField(Uri.UnescapeDataString(fragment))) return;
+        if (fragment.Length == 0) return;
+        if (fragment == "ai-status") fragment = "runtime";
         // A model's own field is in its editor: open it (the dialog focuses the field).
         if (RuntimeSettingAnchors.ModelOf(Uri.UnescapeDataString(fragment), RuntimeModelChoices.Select(m => m.Ref)) is { } model)
         {
@@ -1163,6 +1193,7 @@
     /// <summary>A model card's link to one of the model's own settings: its editor opens with that field focused.</summary>
     private void EditModel((string Model, string Field) request)
     {
+        if (ActiveTab != "settings") SelectTab("settings");
         editingModel = request.Model;
         editingField = request.Field;
     }
@@ -1573,6 +1604,7 @@
             }), Visibility);
             runtimePoller.Start(RuntimeInterval);
         }
+        await base.OnAfterRenderAsync(firstRender);
         await FocusFragmentAsync();
         if (focusAfterRender is not { } id) return;
         focusAfterRender = null;
@@ -1643,5 +1675,6 @@
         RuntimeEvents.Changed -= OnRuntimeChanged;
         SettingsEvents.Changed -= OnSettingsChanged;
         runtimePoller?.Dispose();
+        base.OnDispose();
     }
 }

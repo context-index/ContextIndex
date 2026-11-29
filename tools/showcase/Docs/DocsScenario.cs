@@ -484,7 +484,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 var context = await NewContextAsync(browser, host, variant, state);
                 contexts.Add(context);
                 var page = await context.NewPageAsync();
-                await GotoAsync(page, "/admin/ai-models");
+                await GotoAsync(page, "/admin/ai-models?tab=loaded");
                 await page.Locator("[data-testid=ai-status]").WaitForAsync();
                 pages[variant] = page;
             }
@@ -582,7 +582,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             // The GPU panel with the detected GPUs, after a refresh of the overview (it is not live-polled).
             await ForAllAsync(pages, async (page, variant) =>
             {
-                await GotoAsync(page, "/admin/ai-models");
+                await GotoAsync(page, "/admin/ai-models?tab=loaded");
                 await page.Locator("[data-testid=gpu-status]").WaitForAsync();
                 await page.Locator("[data-testid=gpu-devices] > summary").ClickAsync();
                 await SettleAsync(page);
@@ -604,6 +604,31 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                     { "gpu", "[data-testid=gpu-status]" },
                     { "panel", "[data-testid=runtime-panel]" },
                 }, until: "[data-testid=runtime-totals]", below: 150, fade: true);
+                await GotoAsync(page, "/admin/ai-models?tab=loaded");
+                await shots.PageAsync(page, variant, "ai-models/tab-loaded", "/admin/ai-models?tab=loaded", new Regions
+                {
+                    { "tab", "[data-ui-id='admin.ai-models.tab.loaded']" },
+                }, until: "[role=tablist]", below: 520, fade: true);
+                await GotoAsync(page, "/admin/ai-models?tab=settings");
+                await shots.PageAsync(page, variant, "ai-models/tab-settings", "/admin/ai-models?tab=settings", new Regions
+                {
+                    { "tab", "[data-ui-id='admin.ai-models.tab.settings']" },
+                }, until: "[role=tablist]", below: 520, fade: true);
+                if (await page.Locator("[data-ui-id='admin.ai-models.installed-licences']").CountAsync() > 0)
+                {
+                    await page.Locator("[data-ui-id='admin.ai-models.installed-licences'] summary").ClickAsync();
+                    await shots.DetailAsync(page, variant, "ai-models/installed-licences", "[data-ui-id='admin.ai-models.installed-licences']");
+                }
+                await GotoAsync(page, "/admin/ai-models?tab=installed");
+                await shots.PageAsync(page, variant, "ai-models/tab-installed", "/admin/ai-models?tab=installed", new Regions
+                {
+                    { "tab", "[data-ui-id='admin.ai-models.tab.installed']" },
+                }, until: "[role=tablist]", below: 520, fade: true);
+                await GotoAsync(page, "/admin/ai-models?tab=find");
+                await shots.PageAsync(page, variant, "ai-models/tab-find", "/admin/ai-models?tab=find", new Regions
+                {
+                    { "tab", "[data-ui-id='admin.ai-models.tab.find']" },
+                }, until: "[role=tablist]", below: 520, fade: true);
                 // The catalog card of the installed default model: its badges, the compatibility with this machine and the installed version.
                 const string entry = "[data-testid=ai-catalog-entry].ci-ai-installed:has([data-testid=ai-default-badge])";
                 await page.Locator(entry).First.WaitForAsync();
@@ -631,6 +656,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             // The per-model editor, opened from "Change for this model".
             await ForAllAsync(pages, async (page, variant) =>
             {
+                await GotoAsync(page, "/admin/ai-models?tab=loaded");
                 await page.Locator($"{card} [data-testid=runtime-energy-model-link]").ClickAsync();
                 var dialog = page.Locator("[data-testid=ai-rt-model-dialog]");
                 await dialog.WaitForAsync();
