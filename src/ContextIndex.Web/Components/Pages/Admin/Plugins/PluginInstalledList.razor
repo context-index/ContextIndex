@@ -95,7 +95,7 @@
                                     <span class="ci-installed-chevron" aria-hidden="true"><Icon Path="@Icons.ChevronRight" Size="14" StrokeWidth="2.2" /></span>
                                     <span class="ci-installed-display" id="@($"plugin-{plugin.Sha256}")">@(plugin.DisplayName ?? plugin.ExpectedPluginId)</span>
                                 </button>
-                                <span class="ci-mono ci-xs ci-muted ci-installed-id" dir="ltr">@id @plugin.Version</span>
+                                <a class="ci-link ci-mono ci-xs ci-installed-id" dir="ltr" href="@PluginStoreLinks.Installed(id)">@id @plugin.Version</a>
                             </div>
                             <div class="ci-installed-chips">
                                 <PluginStatusChip Plugin="plugin" UiId="admin.plugins.assemblies.card.status" />

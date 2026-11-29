@@ -128,12 +128,12 @@
             </dd>
         </div>
     </dl>
-    @if (Plugin.Permissions is { Count: > 0 } declared)
+    @if (!TechnicalOnly && Plugin.Permissions is { Count: > 0 } declared)
     {
         <PluginPermissionsPanel PluginId="@Plugin.ExpectedPluginId" Permissions="declared"
                                 Summary="@(Plugin.PermissionSummary ?? PluginPermissionSummaries.None)" OnChanged="OnChanged" />
     }
-    @if ((Plugin.Free || Plugin.License is { Licensed: true } or { Installed: true }) && Id is { Length: > 0 } licensedId)
+    @if (!TechnicalOnly && (Plugin.Free || Plugin.License is { Licensed: true } or { Installed: true }) && Id is { Length: > 0 } licensedId)
     {
         <PluginLicensePanel PluginId="@licensedId" License="Plugin.License" Pricing="Plugin.Pricing" OnChanged="OnChanged" />
     }
@@ -143,6 +143,9 @@
     [Parameter, EditorRequired] public PluginInfo Plugin { get; set; } = default!;
     /// <summary>A licence or a permission changed (the page reloads).</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public bool TechnicalOnly { get; set; }
 
     private string Id => Plugin.PluginId ?? Plugin.ExpectedPluginId;
 

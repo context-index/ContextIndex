@@ -137,7 +137,15 @@
 
     private int Pages => (int)Math.Ceiling(total / (double)PageSize);
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    [SupplyParameterFromQuery(Name = "target")]
+    public string? Target { get; set; }
+
+    protected override Task OnParametersSetAsync()
+    {
+        this.targetFilter = this.Target;
+        this.applied = Filter();
+        return LoadAsync();
+    }
 
     private string ChannelLabel(string channel) => channel switch
     {

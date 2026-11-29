@@ -1,0 +1,68 @@
+@page "/admin/plugins/{PluginId}"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits PluginLiveComponent
+@using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
+
+<BrandedPageTitle>@(plugin?.DisplayName ?? PluginId) · @L["Plugins"]</BrandedPageTitle>
+<div class="ci-page ci-stack" data-ui-id="admin.plugins.detail">
+    <a class="ci-link" href="@PluginStoreLinks.Plugins">@L["Plugins"]</a>
+    @if (loading)
+    {
+        <Skeleton Lines="3" />
+    }
+    else if (plugin is null)
+    {
+        <EmptyState Icon="@Icons.Plug" Title="@L["PluginDetailMissing", PluginId]" />
+    }
+    else
+    {
+        <PageHeader Title="@(plugin.DisplayName ?? PluginId)" Subtitle="@plugin.Version" />
+        <div class="ci-cluster">
+            <PluginStatusChip Plugin="plugin" UiId="admin.plugins.detail.status" />
+            <PluginNextActionButton Plugin="plugin" UiId="admin.plugins.detail.next-action" OnAction="ActAsync" />
+        </div>
+        <PluginLifecycleSteps Steps="Steps" Label="@L["PluginLifecycleStepsLabel"]" data-ui-id="admin.plugins.detail.lifecycle" />
+        <TabBar Items="Tabs" Active="@ActiveTab" ActiveChanged="ShowTab" PanelId="plugin-panel" IdPrefix="plugin-tab"
+                Label="@(plugin.DisplayName ?? PluginId)" Class="ci-plugin-detail-tabs" data-ui-id="admin.plugins.detail.tabs" />
+        <section @key="PluginId" class="ci-stack" id="plugin-panel" role="tabpanel" aria-labelledby="@("plugin-tab-" + ActiveTab)">
+            @switch (ActiveTab)
+            {
+                case "permissions":
+                    <PluginPermissionsPanel PluginId="@PluginId" Permissions="@(plugin.Permissions ?? [])" Summary="@(plugin.PermissionSummary ?? "none")" OnChanged="ReloadAsync" />
+                    break;
+                case "licence":
+                    <PluginLicensePanel PluginId="@PluginId" License="plugin.License" Pricing="plugin.Pricing" OnChanged="ReloadAsync" />
+                    break;
+                case "data":
+                    <PluginDataSection PluginId="@PluginId" />
+                    break;
+                case "technical":
+                    <PluginInstalledDetails Plugin="plugin" TechnicalOnly="true" />
+                    <a href="@("admin/audit?target=" + Uri.EscapeDataString(PluginId))" class="ci-link">@L["PluginDetailAudit"]</a>
+                    break;
+                default:
+                    <Section Title="@L["PluginDetailWhere"]" data-ui-id="admin.plugins.detail.where">
+                        @if (plugin.Lifecycle.Contributions.Count == 0)
+                        {
+                            <p class="ci-help">@L["PluginWhereNone"]</p>
+                        }
+                        @if (undo is { } previous)
+                        {
+                            <Button OnClick="() => ApplySelectionAsync(previous, true)" data-ui-id="admin.plugins.detail.where.undo">@L["ExtensionPointUndo"]</Button>
+                        }
+                        @foreach (var c in plugin.Lifecycle.Contributions)
+                        {
+                            <div class="ci-stack-sm" @key="c.Key + c.Point">
+                                <Checkbox Switch="true" Value="c.Selected" Label="@c.Title" Description="@L["ExtensionPoint_" + c.Point]"
+                                          ValueChanged="on => ToggleAsync(c, on)" data-ui-id="admin.plugins.detail.where.selection" data-ui-key="@c.Key" />
+                                <PluginUiContributionsSection Items="@c.Items" OnChanged="ReloadAsync" />
+                            </div>
+                        }
+                    </Section>
+                    break;
+            }
+        </section>
+    }
+</div>
+<PluginApprovalDialog @ref="approval" OnChanged="_ => ReloadAsync()" />

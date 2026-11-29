@@ -96,6 +96,28 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
     }
     private ILocator EntityRows => Page.GetByTestId("entity-table").Locator("tbody tr");
 
+    [Theory]
+    [InlineData("en")]
+    [InlineData("ar")]
+    public async Task Installed_deep_link_opens_the_plugin_detail_with_keyboard_accessible_tabs(string culture)
+    {
+        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
+        var id = await Card.GetAttributeAsync("data-plugin-id");
+        Assert.False(string.IsNullOrWhiteSpace(id));
+        await GotoAsync("/admin/plugins?installed=" + Uri.EscapeDataString(id));
+        var detail = Page.Locator("[data-ui-id='admin.plugins.detail']");
+        await Expect(detail).ToBeVisibleAsync();
+        if (culture == "ar") await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await Page.SetViewportSizeAsync(320, 860);
+        var overview = detail.Locator("#plugin-tab-overview");
+        await overview.FocusAsync();
+        await overview.PressAsync("End");
+        await Expect(detail.Locator("#plugin-tab-technical")).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(detail.GetByTestId("plugin-sha256")).ToBeVisibleAsync();
+        await GotoAsync("/admin/plugins/my-blog");
+        await Expect(Page.Locator("[data-ui-id='admin.plugins.detail']")).ToContainTextAsync("my-blog");
+    }
+
     [Fact]
     public async Task Plugin_is_approved_in_the_ui_activated_without_restart_used_for_indexing_and_revoked()
     {

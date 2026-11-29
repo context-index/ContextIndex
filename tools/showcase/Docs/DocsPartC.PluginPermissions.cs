@@ -71,6 +71,15 @@ public sealed partial class DocsPartC
             await page.Locator("[data-testid=plugin-card]").First.WaitForAsync(new() { Timeout = 60_000 });
             await SettleAsync(page);
 
+            await GotoAsync(page, "/admin/plugins/example.search-connector");
+            await DetailAsync(page, variant, "plugins/detail", "[data-ui-id='admin.plugins.detail']", new Regions
+            {
+                { "status", "[data-ui-id='admin.plugins.detail.status']" },
+                { "tabs", "[data-ui-id='admin.plugins.detail.tabs']" },
+            }, pad: PanelPad);
+            await DetailAsync(page, variant, "plugins/detail-where", "[data-ui-id='admin.plugins.detail.where']", new Regions(), pad: PanelPad);
+            await GotoAsync(page, "/admin/plugins");
+
             // Plugin assemblies: the compact row of the installed, not yet approved plugin, the hint above the list, its details and the
             // greyed-out entry under Extension points (the stand-in declares vector-search).
             await DetailAsync(page, variant, "plugins/installed-list", "[data-testid=plugin-list]", new Regions

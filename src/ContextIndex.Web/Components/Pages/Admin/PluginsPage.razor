@@ -359,7 +359,8 @@
     private IReadOnlyList<PluginLicenseEntry> licenseEntries = [];
     protected override void OnParametersSet()
     {
-        if (Point is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.ExtensionPoint(Point), replace: true);
+        if (Installed is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.Installed(Installed), replace: true);
+        else if (Point is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.ExtensionPoint(Point), replace: true);
         else if (new Uri(Navigation.Uri).Fragment == "#plugin-ui-contributions")
             Navigation.NavigateTo(PluginStoreLinks.ExtensionPoint("ui-contributions"), replace: true);
     }

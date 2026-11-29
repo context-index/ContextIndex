@@ -1,0 +1,7 @@
+@using ContextIndex.Infrastructure.Plugins
+@inject IStringLocalizer<SharedResource> L
+@if (Plugin.Lifecycle.NextStep is { } action)
+{
+    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" OnClick="() => OnAction.InvokeAsync(action)"
+            data-testid="@(action == "approve" ? "plugin-approve" : "plugin-next-action")" data-ui-id="@UiId">@L["PluginNext_" + action]</Button>
+}

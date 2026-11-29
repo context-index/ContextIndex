@@ -295,9 +295,9 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         "/admin/plugins/features?point=ui-contributions#plugin-extension-point-ui-contributions")]
     [InlineData(UiThemeWithheld.Hidden, "hidden", "Dark Mode is hidden", "dark-mode-dialog-show-again", "dark-mode-dialog-where", "/admin/plugins/features?point=ui-contributions#plugin-extension-point-ui-contributions")]
     [InlineData(UiThemeWithheld.Licence, "licence", "Dark Mode is not available right now", "dark-mode-dialog-open-plugin", "dark-mode-dialog-open-plugin",
-        "/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode")]
+        "/admin/plugins/contextindex.dark-mode")]
     [InlineData(UiThemeWithheld.Unavailable, "unavailable", "Dark Mode is not available right now", "dark-mode-dialog-open-plugin", "dark-mode-dialog-open-plugin",
-        "/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode")]
+        "/admin/plugins/contextindex.dark-mode")]
     public void With_the_plugin_installed_the_dialog_shows_its_steps_and_one_action_and_never_asks_to_install_it(string withheld, string state, string title,
         string primary, string leave, string link)
     {
@@ -369,7 +369,7 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         Assert.Equal("Review and approve", approve.TextContent.Trim());
         approve.Click();
         cut.WaitForAssertion(() => Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-text]")), TestHost.Wait);
-        Assert.EndsWith("/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode",
+        Assert.EndsWith("/admin/plugins/contextindex.dark-mode",
             context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.approve-opened"));
         Assert.Equal(0, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.dismissed"));
@@ -393,7 +393,7 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
             Assert.Empty(All(cut, $"[data-testid=dark-mode-dialog-{action}]"));
         var request = One(cut, "[data-testid=dark-mode-dialog-request] input, input[data-testid=dark-mode-dialog-request]").GetAttribute("value");
         Assert.Equal("Please switch on Dark Mode: http://localhost" + (notApproved
-            ? "/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode"
+            ? "/admin/plugins/contextindex.dark-mode"
             : "/admin/plugins/features?point=ui-contributions#plugin-extension-point-ui-contributions"), request);
 
         await cut.InvokeAsync(() => One(cut, "[data-testid=dark-mode-dialog-copy-request]").Click());
