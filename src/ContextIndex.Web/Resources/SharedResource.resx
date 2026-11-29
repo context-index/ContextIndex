@@ -7704,4 +7704,6 @@
   <data name="NtfTabRules" xml:space="preserve"><value>Rules</value></data>
   <data name="NtfTabHistory" xml:space="preserve"><value>Delivery history</value></data>
   <data name="NtfTabTemplates" xml:space="preserve"><value>Templates</value></data>
+  <data name="ObsGrafanaSetup" xml:space="preserve"><value>Grafana setup</value></data>
+  <data name="ObsGrafanaSetupHint" xml:space="preserve"><value>For Grafana Cloud, use the OTLP endpoint and HTTP protocol from your stack. For a local installation, the dashboard and collector configuration are in deploy/grafana.</value></data>
 </root>

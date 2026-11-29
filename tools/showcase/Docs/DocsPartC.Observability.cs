@@ -172,7 +172,19 @@ public sealed partial class DocsPartC
         await SaveExportAsync(UnreachableOtlpPort, true, OtlpExampleHeaders);
         if (!await WaitForExportAsync(s => s is { Active: true, LastErrorAt: not null }, TimeSpan.FromSeconds(60)))
             log($"    observability [{variant}]: the export to port {UnreachableOtlpPort} reported no error within a minute");
-        await GotoAsync(page, "/admin/observability");
+        await GotoAsync(page, "/admin/observability?tab=status");
+        await page.Locator("[data-ui-id='admin.observability.tab.status'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "observability/tab-status", "/admin/observability?tab=status");
+        await GotoAsync(page, "/admin/observability?tab=export");
+        await page.Locator("[data-ui-id='admin.observability.tab.export'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "observability/tab-export", "/admin/observability?tab=export");
+        await GotoAsync(page, "/admin/observability?tab=exported");
+        await page.Locator("[data-ui-id='admin.observability.tab.exported'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "observability/tab-exported", "/admin/observability?tab=exported");
+        await GotoAsync(page, "/admin/observability?tab=grafana");
+        await page.Locator("[data-ui-id='admin.observability.tab.grafana'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "observability/tab-grafana", "/admin/observability?tab=grafana");
+        await GotoAsync(page, "/admin/observability?tab=status");
         await page.Locator("[data-testid=obs-export-state]").First.WaitForAsync();
         await SettleAsync(page);
         const string exportCard = "[data-testid=obs-status] > section:nth-child(1)";
@@ -197,10 +209,11 @@ public sealed partial class DocsPartC
         {
             { "export-status", exportCard },
             { "log-status", "[data-testid=obs-status] > section:nth-child(2)" },
-            { "export", "section:has(#obs-export-enabled)" },
-        }, until: "section:has(#obs-export-enabled)", below: 120, fade: true);
+            { "export", "[data-ui-id='admin.observability.tab.export']" },
+        }, until: "[data-testid=obs-status]", below: 120, fade: true);
 
         // Test connection with the saved settings (and the saved header): every selected signal reaches the receiver.
+        await page.Locator("[data-ui-id='admin.observability.tab.export']").ClickAsync();
         await page.Locator("[data-testid=obs-test]").ClickAsync();
         await page.Locator("[data-testid=obs-test-result]").WaitForAsync(new() { Timeout = 60_000 });
         await SettleAsync(page);
@@ -226,6 +239,7 @@ public sealed partial class DocsPartC
         }, focus: true);
 
         // The local log store, after "Check folder" for the (default) folder.
+        await page.Locator("[data-ui-id='admin.observability.tab.status']").ClickAsync();
         await page.Locator("[data-testid=obs-check-folder]").ClickAsync();
         await page.Locator("[data-testid=obs-folder-result]").WaitForAsync();
         await SettleAsync(page);
@@ -243,6 +257,7 @@ public sealed partial class DocsPartC
 
         // What is exported (free, always shown): the signals that are on and what never leaves the server, built from the registered
         // meters. Captured while the export runs, so the signals read as "Sent".
+        await page.Locator("[data-ui-id='admin.observability.tab.exported']").ClickAsync();
         await page.Locator("[data-testid=obs-exported-signals]").ScrollIntoViewIfNeededAsync();
         await SettleAsync(page, 300);
         await DetailAsync(page, variant, "observability/exported", "[data-testid=obs-exported]", new Regions

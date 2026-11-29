@@ -9,15 +9,17 @@ public sealed class AdminPageTabTests(SeededServerFixture fixture, PlaywrightFix
 {
     [Theory]
     [InlineData("notifications", "channels", "templates")]
+    [InlineData("observability", "status", "grafana")]
     [InlineData("settings", "general", "code-extensions")]
     public async Task Keyboard_changes_the_URL_and_the_page_remembers_the_tab(string page, string first, string last)
     {
         await Page.SetViewportSizeAsync(320, 800);
-        await GotoAsync("/admin/" + page + "?tab=" + first);
+        var route = "/admin/" + page + "?tab=" + first;
+        await GotoAsync("/culture/set?culture=ar&returnUrl=" + Uri.EscapeDataString(route));
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         var tabs = Page.GetByRole(AriaRole.Tablist);
         var selected = tabs.Locator("[aria-selected=true]");
         await Expect(selected).ToHaveAttributeAsync("data-ui-id", $"admin.{page}.tab.{first}");
-        await Page.EvaluateAsync("document.documentElement.dir = 'rtl'");
         await selected.PressAsync("ArrowRight");
         await Expect(selected).ToHaveAttributeAsync("data-ui-id", $"admin.{page}.tab.{last}");
         Assert.Contains("tab=" + last, Page.Url);
