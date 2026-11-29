@@ -121,7 +121,9 @@ public partial class PluginInstalledList
         var words = (this.text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         this.searched = this.inventory.Where(row => words.All(word => row.SearchText.Contains(word, StringComparison.CurrentCultureIgnoreCase))).ToList();
         var matches = this.searched.Where(row => Matches(row, this.filter));
-        this.filtered = matches.OrderByDescending(row => this.sort == "recent" ? row.Plugin?.InstalledAt : null)
+        this.filtered = matches.OrderByDescending(row => row.Plugin?.Lifecycle.NextStep == "approve")
+            .ThenBy(row => row.Plugin is null)
+            .ThenByDescending(row => this.sort == "recent" ? row.Plugin?.InstalledAt : null)
             .ThenBy(row => row.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(row => row.Key, StringComparer.Ordinal).ToList();
         this.page = Math.Min(this.page, this.PageCount);
     }
