@@ -103,6 +103,20 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
     private static IReadOnlyList<string> Cards(IRenderedComponent<PluginStoreGrid> cut) =>
         Dom.All(cut, "[data-testid=plugin-store-card]").Select(c => c.GetAttribute("data-plugin")!).ToList();
 
+    [Fact]
+    public void Installed_and_update_chips_use_the_installed_version()
+    {
+        var cut = Grid(PluginStoreListings.Merge([
+            Catalog("my-blog", "Blog", installed: "1.0.0"),
+            Catalog("advanced-calculator", "Calculator", version: "2.0.0", installed: "1.0.0"),
+            Catalog("journal", "Journal")], null));
+        cut.Find("[data-ui-id='admin.plugins.store.filter.installed']").Click();
+        Assert.Equal(["my-blog", "advanced-calculator"], Cards(cut));
+        cut.Find("[data-ui-id='admin.plugins.store.filter.updates']").Click();
+        Assert.Equal(["advanced-calculator"], Cards(cut));
+        Assert.Equal("update-available", cut.Find("[data-ui-id='admin.plugins.store.card.status']").GetAttribute("data-lifecycle"));
+    }
+
     // ------------------------------------------------------------------------------------------------ listings
 
     [Fact]
@@ -235,7 +249,7 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.NotNull(lines.QuerySelector("[data-testid=plugin-store-first-party]"));
         Assert.Equal("Free, may become paid", lines.QuerySelector("[data-testid=plugin-store-price]")!.TextContent.Trim());
         Assert.Equal("Languages", lines.QuerySelector("[data-testid=plugin-store-category-badge]")!.TextContent.Trim());
-        Assert.Contains("Update available (installed: 1.0.0)", lines.TextContent, StringComparison.Ordinal);
+        Assert.Equal("update-available", lines.QuerySelector("[data-ui-id='admin.plugins.store.card.status']")!.GetAttribute("data-lifecycle"));
         Assert.Equal("true", lines.QuerySelector("[data-testid=plugin-catalog-platform]")!.GetAttribute("data-compatible"));
         Assert.Equal("true", lines.QuerySelector("[data-testid=plugin-store-favorite]")!.GetAttribute("aria-pressed"));
         Assert.Equal("false", Dom.One(cut, "[data-plugin='acme.mac'] [data-testid=plugin-catalog-platform]").GetAttribute("data-compatible"));
@@ -266,6 +280,24 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
             p.Add(c => c.OnIncompatible, (PluginCompatibilityInfo v) => incompatible?.Invoke(v));
             p.Add(c => c.OnCloud, (PluginStoreCloudRequest r) => cloud?.Invoke(r));
         });
+
+    [Fact]
+    public void Review_stays_in_the_store_drawer_and_requires_confirmation()
+    {
+        const string id = "advanced-calculator";
+        var package = new PluginInfo("calculator/main.dll", Hash, 100, Hash, PluginStatuses.NotApproved, null, id, null,
+            "Calculator", "1.0.0", null, null, null, [], [], false, true, false, true, false);
+        var listing = new PluginStoreListing(id, Catalog(id, "Calculator", installed: "1.0.0"), null)
+        {
+            InstalledPlugin = package with { Lifecycle = PluginLifecycle.Describe(package, []) },
+        };
+        var drawer = Detail(listing);
+        drawer.Find("[data-ui-id='admin.plugins.store.detail.next-action']").Click();
+        Assert.NotNull(drawer.Find("dialog [data-ui-id='admin.plugins.store.detail.approve']"));
+        Assert.True(drawer.Find("[data-testid=plugin-approve-confirm]").HasAttribute("disabled"));
+        drawer.Find("[data-testid=plugin-confirm-id]").Input(id);
+        Assert.False(drawer.Find("[data-testid=plugin-approve-confirm]").HasAttribute("disabled"));
+    }
 
     private static PluginCatalogImage Shot(int n, string? theme) => new($"https://plugins.example.org/s{n}.png", new string((char)('a' + n), 64), $"Screen {n}",
         new Dictionary<string, string> { ["ar"] = $"الشاشة {n}" }, 1600, 1000, theme);
@@ -310,13 +342,13 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         if (update)
         {
             Assert.Contains("Update", Dom.One(cut, "[data-testid=plugin-catalog-install]").TextContent, StringComparison.Ordinal);
-            Assert.Empty(Dom.All(cut, "[data-testid=plugin-store-detail-installed]"));
+            Assert.Equal("update-available", Dom.One(cut, "[data-ui-id='admin.plugins.store.detail.lifecycle']").GetAttribute("data-lifecycle"));
         }
         else
         {
             Assert.Empty(Dom.All(cut, "[data-testid=plugin-catalog-install]"));
             Assert.Empty(Dom.All(cut, "[data-testid=plugin-catalog-install-incompatible]"));
-            Assert.Contains("Installed", Dom.One(cut, "[data-testid=plugin-store-detail-installed]").TextContent, StringComparison.Ordinal);
+            Assert.Contains("Installed", Dom.One(cut, "[data-ui-id='admin.plugins.store.detail.lifecycle']").TextContent, StringComparison.Ordinal);
         }
     }
 

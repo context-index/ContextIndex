@@ -59,21 +59,25 @@
             <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="plugin-catalog-platform" data-compatible="true" data-ui-id="admin.plugins.catalog.platform"
                    data-ui-key="@Listing.Id">@L["PluginCatalogCompatible"]</Badge>
         }
-        @if (Listing.UpdateAvailable)
-        {
-            <Badge Tone="Tone.Info" Icon="@Icons.Refresh" data-testid="plugin-store-update-available">@L["PluginStoreUpdateAvailable", Listing.InstalledVersion ?? ""]</Badge>
-        }
-        else if (Listing.Installed)
-        {
-            <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="plugin-store-installed">@L["AiInstalled"]</Badge>
-        }
+        <PluginStatusChip Plugin="Listing.InstalledPlugin" Lifecycle="Listing.Lifecycle" UiId="admin.plugins.store.card.status" />
     </div>
+    @if (Listing.Lifecycle.NextStep is { } step)
+    {
+        <div class="ci-store-next">
+            <Button Size="ControlSize.Small" OnClick="() => (OnNext.HasDelegate ? OnNext : OnOpen).InvokeAsync(Listing)" data-ui-id="admin.plugins.store.card.next-action">
+                @(step == "install" ? Listing.Catalog is { Installable: true } ? L["PluginCatalogInstall"] : L["PluginInstalledShowDetails"] : L["PluginNext_" + step])
+            </Button>
+        </div>
+    }
 </li>
 
 @code {
     [Parameter, EditorRequired] public PluginStoreListing Listing { get; set; } = default!;
     /// <summary>The verified logo as a data: address, null: the plug icon.</summary>
     [Parameter] public string? Logo { get; set; }
+    [Parameter]
+    public EventCallback<PluginStoreListing> OnNext { get; set; }
+
     [Parameter] public EventCallback<PluginStoreListing> OnOpen { get; set; }
     /// <summary>One of the caller's favourites (★ filled).</summary>
     [Parameter] public bool Favorite { get; set; }

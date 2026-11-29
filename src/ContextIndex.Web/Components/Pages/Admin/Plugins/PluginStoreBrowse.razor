@@ -104,19 +104,22 @@
                         }
                     </Actions>
                 </EmptyState>
+                @if (EmptyReason == "catalog-off")
+                {
+                    <PluginCatalogSection OnChanged="LoadAsync" />
+                }
             }
             else
             {
-                <PluginStoreGrid @key="@(Highlight ?? "")" Listings="Shown" Logos="logos" OnOpen="OpenAsync" OnVisibleChanged="LoadLogosAsync" Favorites="favorites"
+                <PluginStoreGrid @key="@(Highlight ?? "")" Listings="Shown" Logos="logos" OnOpen="OpenAsync" OnNext="NextAsync" OnVisibleChanged="LoadLogosAsync" Favorites="favorites"
                                  OnToggleFavorite="ToggleFavoriteAsync" FavoritesHint="@FavoritesHint" />
             }
         </div>
     </ChildContent>
 </Section>
 
-<PluginStoreDetail @bind-Open="detailOpen" Listing="detail" Logo="@(detail is null ? null : logos.GetValueOrDefault(detail.Id))" Screenshots="screenshots" Theme="@theme"
+<PluginStoreDetail @ref="detailDrawer" OnChanged="LoadAsync" @bind-Open="detailOpen" Listing="detail" Logo="@(detail is null ? null : logos.GetValueOrDefault(detail.Id))" Screenshots="screenshots" Theme="@theme"
                    CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" ManagedPayments="@(Cloud?.ManagedPayments == true)" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
-                   ApprovalPending="@(detail is not null && notActive.ContainsKey(detail.Id))"
                    OnInstall="OpenInstall" OnIncompatible="ShowIncompatible" OnCloud="CloudAsync" />
 
 <Dialog @bind-Open="installOpen" Title="@L["PluginCatalogInstallTitle", installing?.Entry.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-catalog-install-dialog">
@@ -187,6 +190,8 @@
     private CloudStoreItemsKey cloudKey = new(null);
     private readonly Dictionary<string, string> logos = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<int, string> screenshots = [];
+    private PluginStoreDetail? detailDrawer;
+    private IReadOnlyDictionary<string, PluginInfo> installedPlugins = new Dictionary<string, PluginInfo>(StringComparer.Ordinal);
     private bool loading = true, busy, detailOpen, installOpen, termsAccepted, incompatibleOpen, emptyCounted;
     private PluginStoreListing? detail;
     private PluginCatalogItem? installing;
@@ -199,8 +204,6 @@
     private bool installStale;
     /// <summary>"Refresh catalog" of the install dialog loaded the catalog again (install again now).</summary>
     private bool staleRefreshed;
-    /// <summary>Plugins installed here that are not active (plugin id → name): their detail view says to approve them.</summary>
-    private IReadOnlyDictionary<string, string> notActive = new Dictionary<string, string>(StringComparer.Ordinal);
 
     /// <summary>Where the favourites are kept: shown only while the installation is linked (synced, or why they stay on this server).</summary>
     private string? FavoritesHint => favoritesSync switch
@@ -284,7 +287,12 @@
             }
             items = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginCatalogService>().ListAsync(scope, ct));
         });
-        notActive = Services.GetService<PluginRuntime>()?.InstalledNotActive() ?? new Dictionary<string, string>(StringComparer.Ordinal);
+        await TryAsync(async () =>
+        {
+            var overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct));
+            installedPlugins = overview.Plugins.GroupBy(p => p.PluginId ?? p.ExpectedPluginId, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        });
         await TryAsync(async () =>
         {
             var view = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginStoreFavoritesService>().GetAsync(scope, ct));
@@ -310,7 +318,8 @@
 
     private void Merge()
     {
-        listings = PluginStoreListings.Merge(catalog?.Enabled == true ? items : [], ProductOptions.Commerce.Enabled ? Cloud?.Store?.Plugins : null);
+        listings = PluginStoreListings.Merge(catalog?.Enabled == true ? items : [], ProductOptions.Commerce.Enabled ? Cloud?.Store?.Plugins : null)
+            .Select(item => item with { InstalledPlugin = installedPlugins.GetValueOrDefault(item.Id) }).ToList();
         if (detail is { } open) detail = listings.FirstOrDefault(l => l.Id == open.Id) ?? open;
         if (!loading && listings.Count == 0 && !emptyCounted)
         {
@@ -385,6 +394,17 @@
         await HighlightChanged.InvokeAsync(null);
     }
 
+    private async Task NextAsync(PluginStoreListing listing)
+    {
+        await OpenAsync(listing);
+        if (listing.InstalledPlugin is { CanApprove: true } candidate && listing.Lifecycle.NextStep == "approve")
+            detailDrawer?.StartReview(candidate);
+        else if (listing.Lifecycle.NextStep is "update" or "install" && listing.Catalog is { Installable: true } item)
+            OpenInstall(item);
+        else if (listing.Lifecycle.NextStep is { } step && step != "install")
+            Navigation.NavigateTo(PluginStoreDetail.ActionLink(listing.Id, step));
+    }
+
     private void GoToSource() => CountFeature("plugin-store.source.opened");
 
     private async Task RetryAsync()
@@ -452,10 +472,14 @@
         {
             installOpen = false;
             var id = result?.PluginId ?? item.Entry.Id;
-            // Installed is not usable yet: the toast says to approve it and links to its row under Plugin assemblies.
-            Toast.Add(L["PluginInstalledApproveHint", item.Entry.Name], ToastLevel.Success, L["PluginApproveOpenRow"], PluginStoreLinks.Installed(id));
+            Toast.Success(L["PluginCatalogInstalledToast", item.Entry.Name, item.Entry.Version]);
             CountFeature("plugin-store.install.approve-hint.shown");
             await LoadAsync();
+            if (listings.FirstOrDefault(l => l.Id == id) is { } listed)
+            {
+                await OpenAsync(listed);
+                if (listed.InstalledPlugin is { CanApprove: true } candidate) detailDrawer?.StartReview(candidate);
+            }
             await OnInstalled.InvokeAsync();
         }
         busy = false;

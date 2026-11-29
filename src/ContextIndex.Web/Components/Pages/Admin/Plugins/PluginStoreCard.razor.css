@@ -36,3 +36,5 @@
 .ci-store-fav:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 1px; }
 .ci-store-fav.is-on { color: var(--ci-warning); }
 .ci-store-fav.is-on ::deep path { fill: currentColor; }
+
+.ci-store-next { position: relative; z-index: 1; align-self: flex-start; }

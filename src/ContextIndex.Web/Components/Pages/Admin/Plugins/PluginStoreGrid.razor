@@ -19,7 +19,13 @@
                         data-testid="plugin-store-compatible-filter" data-ui-id="admin.plugins.store.compatible" />
             <FilterChip Label="@L["PluginStoreFavorites"]" Value="@FavoriteCount.ToString("N0")" Pressed="@query.FavoritesOnly" OnClick="ToggleFavorites" Icon="@Icons.Star"
                         data-testid="plugin-store-favorites-filter" data-ui-id="admin.plugins.store.favorites" />
+            <FilterChip Label="@L["PluginsTabInstalled"]" Pressed="installedOnly" OnClick="() => ToggleInstalled(false)" data-ui-id="admin.plugins.store.filter.installed" />
+            <FilterChip Label="@L["PluginFilter_updates"]" Pressed="updatesOnly" OnClick="() => ToggleInstalled(true)" data-ui-id="admin.plugins.store.filter.updates" />
         </div>
+        <Select TValue="string" Value="@sort" ValueChanged="SetSort" Label="@L["PluginSortLabel"]" data-ui-id="admin.plugins.store.sort">
+            <SelectOption Value="@("name")">@L["PluginSortName"]</SelectOption>
+            <SelectOption Value="@("recent")">@L["PluginSortRecent"]</SelectOption>
+        </Select>
     </div>
     @if (!string.IsNullOrEmpty(FavoritesHint))
     {
@@ -53,7 +59,7 @@
         <ul class="ci-store-grid" role="list" aria-label="@L["PluginStoreGridLabel"]" data-testid="plugin-store-grid" data-ui-id="admin.plugins.store.grid">
             @foreach (var listing in Visible)
             {
-                <PluginStoreCard @key="listing.Id" Listing="listing" Logo="@Logos?.GetValueOrDefault(listing.Id)" OnOpen="OpenAsync"
+                <PluginStoreCard @key="listing.Id" Listing="listing" Logo="@Logos?.GetValueOrDefault(listing.Id)" OnOpen="OpenAsync" OnNext="OnNext"
                                  Favorite="@(Favorites?.Contains(listing.Id) == true)" OnToggleFavorite="OnToggleFavorite" />
             }
         </ul>
@@ -86,6 +92,28 @@
     /// <summary>The cards shown at first and added by "Show more".</summary>
     [Parameter] public int PageSize { get; set; } = PluginStoreListings.PageSize;
 
+    [Parameter]
+    public EventCallback<PluginStoreListing> OnNext { get; set; }
+
+    private bool installedOnly;
+    private bool updatesOnly;
+    private string sort = "name";
+
+    private void ToggleInstalled(bool updates)
+    {
+        if (updates) updatesOnly = !updatesOnly;
+        else installedOnly = !installedOnly;
+        CountFeature(updates ? "plugin-store.filter.updates" : "plugin-store.filter.installed");
+        Changed();
+    }
+
+    private void SetSort(string value)
+    {
+        sort = value;
+        CountFeature("plugin-store.sort." + value);
+        Changed();
+    }
+
     private PluginStoreQuery query = new();
     private int shown = PluginStoreListings.PageSize;
     private bool searchCounted;
@@ -96,7 +124,13 @@
     /// <summary>The current filters (tests and the page's deep links read them).</summary>
     public PluginStoreQuery Query => query;
 
-    private IReadOnlyList<PluginStoreListing> Filtered => filtered ??= query.Apply(Listings, Favorites);
+    private IReadOnlyList<PluginStoreListing> Filtered => filtered ??= Filter();
+
+    private IReadOnlyList<PluginStoreListing> Filter()
+    {
+        var matches = query.Apply(Listings, Favorites).Where(item => (!installedOnly || item.Installed) && (!updatesOnly || item.UpdateAvailable));
+        return (sort == "recent" ? matches.OrderByDescending(item => item.InstalledPlugin?.InstalledAt).ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase) : matches.OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)).ToList();
+    }
     private int FavoriteCount => Favorites is null ? 0 : Listings.Count(l => Favorites.Contains(l.Id));
     private IReadOnlySet<string>? lastFavorites;
     private IReadOnlyList<PluginStoreListing> Visible => Filtered.Take(shown).ToList();
@@ -183,6 +217,7 @@
 
     private Task ClearAsync()
     {
+        installedOnly = updatesOnly = false;
         query = new PluginStoreQuery();
         searchCounted = false;
         Changed();

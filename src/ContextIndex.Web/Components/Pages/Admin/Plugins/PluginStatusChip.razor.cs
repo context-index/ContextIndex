@@ -6,16 +6,23 @@ namespace ContextIndex.Web.Components.Pages.Admin.Plugins;
 
 public partial class PluginStatusChip
 {
-    [Parameter, EditorRequired]
-    public PluginInfo Plugin { get; set; } = default!;
+    [Parameter]
+    public PluginInfo? Plugin { get; set; }
+
+    [Parameter]
+    public PluginLifecycle? Lifecycle { get; set; }
+
+    private PluginLifecycle Current => this.Lifecycle ?? this.Plugin?.Lifecycle ?? PluginLifecycle.NotInstalled;
 
     [Parameter, EditorRequired]
     public string UiId { get; set; } = string.Empty;
 
-    private string Label => this.Plugin.Lifecycle.State switch
+    private string Label => this.Current.State switch
     {
-        "update-available" => this.L["PluginInstalledUpdate", this.Plugin.Lifecycle.UpdateVersion!],
-        "needs-approval" when this.Plugin.Status != PluginStatuses.NotApproved => this.L["PluginState_" + this.Plugin.Status],
+        "not-installed" => this.L["NotInstalled"],
+        "installed" => this.L["AiInstalled"],
+        "update-available" => this.L["PluginInstalledUpdate", this.Current.UpdateVersion!],
+        "needs-approval" when this.Plugin is { Status: not PluginStatuses.NotApproved } => this.L["PluginState_" + this.Plugin.Status],
         "needs-restart" => this.L["PluginState_requires-restart"],
         "needs-permissions" => this.L["PluginState_permissions-pending"],
         "needs-licence" => this.L["PluginLicenseShort_needed"],
@@ -25,7 +32,7 @@ public partial class PluginStatusChip
         var state => this.L["PluginLifecycle_" + state],
     };
 
-    private StatusKind Kind => this.Plugin.Lifecycle.State switch
+    private StatusKind Kind => this.Current.State switch
     {
         "in-use" => StatusKind.Success,
         "failed" => StatusKind.Failed,

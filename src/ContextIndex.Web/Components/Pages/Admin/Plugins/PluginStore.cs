@@ -58,7 +58,13 @@ public sealed record PluginStoreListing(string Id, PluginCatalogItem? Catalog, C
     /// <summary>A free Personal licence (non-commercial use) can be requested.</summary>
     public bool PersonalFree => Cloud?.PersonalAvailable == true;
 
-    public string? InstalledVersion => Catalog?.InstalledVersion ?? Cloud?.InstalledVersion;
+    public PluginInfo? InstalledPlugin { get; init; }
+
+    public string? InstalledVersion => this.InstalledPlugin?.Version ?? Catalog?.InstalledVersion ?? Cloud?.InstalledVersion;
+    public PluginLifecycle Lifecycle => this.InstalledPlugin?.Lifecycle ?? (this.UpdateAvailable
+        ? new("update-available", "update", [], this.Version)
+        : this.InstalledVersion is not null ? new("installed", null, [], null) : PluginLifecycle.NotInstalled);
+
     public bool Installed => InstalledVersion is not null;
 
     /// <summary>Installed in an older version than the one on offer.</summary>

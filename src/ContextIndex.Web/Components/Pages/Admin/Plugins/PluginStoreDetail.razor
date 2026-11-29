@@ -12,7 +12,13 @@
    (run by the cloud section, which owns those dialogs). *@
 <Drawer Open="Open" OpenChanged="OpenChanged" Title="@(Listing?.Name ?? "")" TestId="plugin-store-detail" LightDismiss="true" Class="ci-store-drawer">
     <ChildContent>
-        @if (Listing is { } item)
+        @if (reviewing is { } review)
+        {
+            <div data-ui-id="admin.plugins.store.detail.approve">
+                <PluginApprovePanel @key="review.Sha256" Candidate="review" OnChanged="_ => OnChanged.InvokeAsync()" OnClose="FinishReview" />
+            </div>
+        }
+        else if (Listing is { } item)
         {
             <div class="ci-stack ci-store-detail" data-ui-id="admin.plugins.store.detail" data-plugin="@item.Id">
                 <div class="ci-store-detail-head">
@@ -44,29 +50,12 @@
                                    data-testid="plugin-store-detail-compatible" data-compatible="@(item.Compatible ? "true" : "false")">
                                 @(item.Compatible ? item.RequirementsDeclared ? L["PluginCatalogCompatible"] : L["PluginCatalogUndeclared"] : L["PluginCatalogNotCompatible"])
                             </Badge>
-                            @if (item.UpdateAvailable)
-                            {
-                                <Badge Tone="Tone.Info" Icon="@Icons.Refresh">@L["PluginStoreUpdateAvailable", item.InstalledVersion ?? ""]</Badge>
-                            }
-                            else if (item.Installed)
-                            {
-                                <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="plugin-store-detail-installed">@L["AiInstalled"]</Badge>
-                            }
+                            <PluginStatusChip Plugin="item.InstalledPlugin" Lifecycle="item.Lifecycle" UiId="admin.plugins.store.detail.lifecycle" />
                         </div>
                     </div>
                 </div>
 
-                @if (ApprovalPending)
-                {
-                    @* Installed but not approved yet: the next step is its row under Plugin assemblies (scrolled to and highlighted). *@
-                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.ShieldCheck" data-testid="plugin-store-detail-approve-hint" data-ui-id="admin.plugins.store.detail.approve-hint">
-                        <ChildContent>@L["PluginInstalledApproveHint", item.Name]</ChildContent>
-                        <Actions>
-                            <a class="ci-link" href="@PluginStoreLinks.Installed(item.Id)" data-testid="plugin-store-detail-approve-link"
-                               data-ui-id="admin.plugins.store.detail.approve-hint.open">@L["PluginApproveOpenRow"]</a>
-                        </Actions>
-                    </Callout>
-                }
+
                 <div class="ci-stack-sm" data-testid="plugin-store-detail-description" data-ui-id="admin.plugins.store.detail.description">
                     @foreach (var paragraph in Paragraphs(item.LongDescription ?? item.Description))
                     {
@@ -272,10 +261,14 @@
         }
     </ChildContent>
     <Footer>
-        @if (Listing is { } item)
+        @if (reviewing is null && Listing is { } item)
         {
             <div class="ci-store-detail-actions" data-ui-id="admin.plugins.store.detail.actions">
                 <Button Variant="ButtonVariant.Secondary" OnClick="CloseAsync" data-testid="plugin-store-detail-close" data-ui-id="admin.plugins.store.detail.close">@L["Close"]</Button>
+                @if (item.InstalledPlugin is { } current && current.Lifecycle.NextStep is { } step && step != "update")
+                {
+                    <PluginNextActionButton Plugin="current" UiId="admin.plugins.store.detail.next-action" OnAction="s => Next(current, s)" />
+                }
                 @if ((item.Catalog?.Entry.Url ?? item.Cloud?.StoreUrl ?? item.Cloud?.Url) is { } link)
                 {
                     <Button Variant="ButtonVariant.Ghost" Href="@link" Target="_blank" IconEnd="@Icons.External" data-ui-id="admin.plugins.store.detail.website">@L["PluginCatalogDetails"]</Button>
@@ -310,7 +303,7 @@
                     }
                 }
                 @* Installed in the version on offer (or a newer one): nothing to install or update; the header shows "Installed". *@
-                @if (item.Catalog is { } catalogItem && (catalogItem.InstalledVersion is null || item.UpdateAvailable))
+                @if (item.Catalog is { } catalogItem && (item.Lifecycle.NextStep == "install" || item.Lifecycle.NextStep == "update"))
                 {
                     @if (catalogItem.Installable)
                     {
@@ -352,8 +345,6 @@
     [Parameter] public bool CloudLinked { get; set; }
     [Parameter] public bool PurchasePending { get; set; }
     [Parameter] public bool Busy { get; set; }
-    /// <summary>The plugin is installed here but not approved (not active): the detail view says to approve it and links to its row.</summary>
-    [Parameter] public bool ApprovalPending { get; set; }
     /// <summary>Install or update from the catalog (the browse view opens the install dialog with the free-plugin terms).</summary>
     [Parameter] public EventCallback<PluginCatalogItem> OnInstall { get; set; }
     /// <summary>The install of an incompatible version (the reason and what to do; nothing is downloaded).</summary>
@@ -361,11 +352,39 @@
     /// <summary>A ContextIndex Cloud store action (run by the cloud section).</summary>
     [Parameter] public EventCallback<PluginStoreCloudRequest> OnCloud { get; set; }
 
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private PluginInfo? reviewing;
+
+    public void StartReview(PluginInfo plugin)
+    {
+        reviewing = plugin;
+        CountFeature("plugin-store.approval.opened");
+        StateHasChanged();
+    }
+
+    private void FinishReview() => reviewing = null;
+
+    internal static string ActionLink(string id, string step) => step switch
+    {
+        "settings" => PluginStoreLinks.Settings + "#plugin-loading",
+        "permissions" or "licence" or "technical" => PluginStoreLinks.Installed(id) + "?tab=" + step,
+        _ => PluginStoreLinks.Installed(id),
+    };
+
+    private void Next(PluginInfo plugin, string step)
+    {
+        if (step == "approve") StartReview(plugin);
+        else Navigation.NavigateTo(ActionLink(plugin.PluginId ?? plugin.ExpectedPluginId, step));
+    }
+
     private int selected;
     private string? shownId;
 
     protected override void OnParametersSet()
     {
+        if (!Open || reviewing is { } review && (review.PluginId ?? review.ExpectedPluginId) != Listing?.Id) reviewing = null;
         if (Listing?.Id != shownId)
         {
             shownId = Listing?.Id;
