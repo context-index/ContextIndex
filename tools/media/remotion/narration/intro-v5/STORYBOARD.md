@@ -2,7 +2,7 @@
 
 ContextIndex gives coding assistants read-only access to indexed code and documentation through the Model Context Protocol (MCP). The first interaction follows a real request from a coding assistant to four lines in Gin. Indexing and embedding choices explain where those results come from. Search and the graph show other ways to check them. The last chapter uses a local chat model to answer from the same sources.
 
-The English Studio cut runs **108.33 seconds** at 1920 × 1080 and 30 fps, **12.87 seconds longer** than cut 3. The edit shortens search, graph and local chat to make room for two model guides. Adjacent scenes overlap by 20 frames. [Production report](PRODUCTION.md)
+The approved English video runs **108.33 seconds** at 1920 × 1080 and 30 fps, **12.87 seconds longer** than cut 3. The edit shortens search, graph and local chat to make room for two model guides. Adjacent scenes overlap by 20 frames. [Production report](PRODUCTION.md)
 
 ## Edit and picture sources
 
@@ -94,7 +94,7 @@ With Studio running, run `node tools/media/remotion/scripts/intro-v5/check-frami
 | Demonstrated MCP query or excerpt | Repeat the read-only calls and update [mcp-example.json](../../src/compositions/intro-v5/mcp-example.json) with the matching response. |
 | Spoken line | Edit [narration.json](narration.json), regenerate the changed take and rebuild the measured mix and timeline using the commands below. A visual-only edit reuses the existing narration. |
 
-The ten dark pictures and ten voice takes are available locally. The screenshot registry tracks `en.light` for these nine capture IDs, while the video manifest pins the actual English dark files by checksum. The owner reviews this exact composition in the browser before authorizing its MP4 export.
+The ten dark pictures and ten voice takes are available locally. The screenshot registry tracks `en.light` for these nine capture IDs, while the video manifest pins the actual English dark files by checksum. The owner approved this Studio cut on November 29, 2026. The MP4 linked from the main README uses these pictures and narration. [Play the local MP4](../../../../../artifacts/media/renders/contextindex-intro-v5.en.mp4)
 
 ### Optional fresh captures after owner approval
 
@@ -122,9 +122,9 @@ python scripts/intro-tour/eleven.py speak --intro intro-v5
 python scripts/intro-tour/build-timeline.py --intro intro-v5
 ```
 
-## Export after the owner reviews this cut
+## Reproduce the approved export
 
-For this revision, export after the owner approves the Studio preview. On Windows, place the actual installed FFmpeg and FFprobe bin directory on PATH so the adapter can start both executables. The registry adapter renders **IntroV5** muted at H.264 CRF 18 with `voice=false`, then runs FFmpeg with `-c:v copy`, AAC 192 kb/s, 48 kHz, the picture duration and an audio fade over the last 0.8 s. It writes the output record and indexes. The verification command checks both stream ends to one frame and decodes the last two seconds. Review the exported picture for legibility, check the model choices, download instructions and product actions against their narration, and check the closing hold.
+The command below reproduces the November 29 delivery from source revision `ad01579db`. Review future revisions in Studio before encoding. On Windows, place the actual installed FFmpeg and FFprobe bin directory on PATH so the adapter can start both executables. The registry adapter renders **IntroV5** muted at H.264 CRF 18 with `voice=false`, then runs FFmpeg with `-c:v copy`, AAC 192 kb/s, 48 kHz, the picture duration and an audio fade over the last 0.8 s. It writes the output record and indexes. The verification command checks both stream ends to one frame and decodes the last two seconds. Review the exported picture for legibility, check the model choices, download instructions and product actions against their narration, and check the closing hold.
 
 ```powershell
 Set-Location C:\source\repos\ContextIndex
