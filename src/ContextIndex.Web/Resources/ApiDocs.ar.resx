@@ -498,7 +498,7 @@
   <data name="Outgoing_and_incoming_default_4a7a036d" xml:space="preserve"><value>الصادرة والواردة (افتراضي).</value></data>
   <data name="Package_format_dfbe2bef" xml:space="preserve"><value>تنسيق الحزمة.</value></data>
   <data name="Paging_cursor_only_deliveries_eb89bea3" xml:space="preserve"><value>مؤشر التقسيم إلى صفحات: عمليات التسليم الأقدم من هذا المعرّف فقط (nextBefore من الصفحة السابقة).</value></data>
-  <data name="Path_SHA_256_and_4e618ccc" xml:space="preserve"><value>يجب أن تساوي قيم المسار وSHA-256 وSHA-256 للبيان القيمَ الموجودة حاليًا على القرص، ويجب أن يساوي confirmPluginId معرّف المكوّن الإضافي. تعمل المكوّنات الإضافية بأذونات ContextIndex. يُخزَّن الاعتماد في قاعدة البيانات ويُسجَّل في سجل التدقيق.</value></data>
+  <data name="Path_SHA_256_and_cb4448a8" xml:space="preserve"><value>يجب أن يتطابق المسار وتجزئتا SHA-256 للملف والبيان مع الملفات الموجودة على القرص. أرسل معرّف المكوّن الإضافي كما هو في confirmPluginId، أو أرسل reviewed: true إذا وقّع الحزمة ناشر موثوق. تعمل المكوّنات الإضافية بأذونات ContextIndex. يُخزَّن الاعتماد في قاعدة البيانات ويُسجَّل في سجل التدقيق.</value></data>
   <data name="Payload_Too_Large_59db9cdf" xml:space="preserve"><value>الحمولة كبيرة جدًا</value></data>
   <data name="Per_endpoint_8ac884d0" xml:space="preserve"><value>حسب نقطة النهاية</value></data>
   <data name="Per_status_code_5eee569a" xml:space="preserve"><value>حسب رمز الحالة</value></data>

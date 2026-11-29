@@ -137,7 +137,12 @@ public sealed partial class DocsPartC
                 { "endpoint", ".ci-field:has([data-testid=plugin-approve-endpoint-address])" },
                 { "confirm", "[data-testid=plugin-approve-confirm]" },
             });
-            await page.Locator($"{approveDialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
+            await DetailAsync(page, variant, "plugins/approval-review", "[data-ui-id='admin.plugins.approve-dialog']", new Regions
+            {
+                { "permissions", "[data-testid=plugin-approve-permissions]" },
+                { "technical", "[data-ui-id='admin.plugins.approve-dialog.technical']" },
+            });
+            await page.Keyboard.PressAsync("Escape");
             await CapturePluginFeaturesAsync(page, variant);
         }
     }

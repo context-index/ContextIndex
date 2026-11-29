@@ -1246,7 +1246,7 @@
   <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Onaylamak için "{0}" eklenti kimliğini yazın</value></data>
   <data name="PluginConfirmIdHint" xml:space="preserve"><value>Onay, tam olarak yukarıda gösterilen özetleri kapsar.</value></data>
   <data name="PluginApprovalNote" xml:space="preserve"><value>Not (isteğe bağlı, ör. inceleme referansı)</value></data>
-  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Onayla ve etkinleştir</value></data>
+  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Onayla</value></data>
   <data name="PluginRevokeConfirm" xml:space="preserve"><value>{0} onayı iptal edilsin mi? Analizci eklentileri hemen, bağlayıcı veya embedding sağlayıcısı içeren eklentiler yeniden başlatmadan sonra devre dışı kalır.</value></data>
   <data name="PluginRescanned" xml:space="preserve"><value>Eklentiler dizini yeniden tarandı.</value></data>
   <data name="PluginReindexQueued" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}} için dizinleme kuyruğa alındı.</value></data>
@@ -7682,4 +7682,6 @@
   <data name="PluginsTabInstalled" xml:space="preserve"><value>Yüklü</value></data>
   <data name="PluginsTabStore" xml:space="preserve"><value>Mağaza</value></data>
   <data name="PluginsTabSettings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="PluginApproveWhatItAdds" xml:space="preserve"><value>Eklediği özellikler</value></data>
+  <data name="PluginApproveDone" xml:space="preserve"><value>{0} onaylandı</value></data>
 </root>

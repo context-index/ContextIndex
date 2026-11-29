@@ -118,8 +118,8 @@ public sealed record PluginOverview(
 /// Decisions on the permissions the manifest declares (plugin API 1.6). Every permission that is still pending must be decided; earlier
 /// decisions of the same plugin carry over and can be changed here. A denied required permission keeps the plugin disabled.
 /// </param>
-public sealed record ApprovePluginRequest(string Path, string Sha256, string ManifestSha256, string ConfirmPluginId, string? Note,
-    IReadOnlyList<PluginPermissionDecision>? Permissions = null);
+public sealed record ApprovePluginRequest(string Path, string Sha256, string ManifestSha256, string? ConfirmPluginId = null, string? Note = null,
+    IReadOnlyList<PluginPermissionDecision>? Permissions = null, bool Reviewed = false);
 
 public sealed record PluginActionResult(string Outcome, string Message, PluginInfo? Plugin, bool ReindexRecommended);
 
@@ -172,10 +172,7 @@ public sealed partial class PluginAdministrationService(
         return await WithLifecycleAsync(scope, overview, cancellationToken);
     }
 
-    public Task<PluginActionResult> ApproveAsync(AccessScope scope, ApprovePluginRequest request, CancellationToken cancellationToken) =>
-        ApproveAsync(scope, request, reviewedTrustedPackage: false, cancellationToken);
-
-    public async Task<PluginActionResult> ApproveAsync(AccessScope scope, ApprovePluginRequest request, bool reviewedTrustedPackage, CancellationToken cancellationToken)
+    public async Task<PluginActionResult> ApproveAsync(AccessScope scope, ApprovePluginRequest request, CancellationToken cancellationToken)
     {
         EnsureAdministrator(scope);
         Validate(request);
@@ -192,7 +189,7 @@ public sealed partial class PluginAdministrationService(
                 throw new InvalidOperationException($"The plugin assembly changed since it was displayed (SHA-256 is now {package.Sha256}). Review it again before approving.");
             if (!string.Equals(package.ManifestSha256, request.ManifestSha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("The plugin's dependency files changed since they were displayed. Review them again before approving.");
-            if (!string.Equals(request.ConfirmPluginId.Trim(), package.ExpectedPluginId, StringComparison.Ordinal))
+            if (request.ConfirmPluginId is { } typed && !string.Equals(typed.Trim(), package.ExpectedPluginId, StringComparison.Ordinal))
                 throw ValidationException.For("confirmPluginId", $"Type the plugin id '{package.ExpectedPluginId}' exactly to confirm the approval.");
 
             var approvals = await ApprovalsAsync(cancellationToken);
@@ -202,7 +199,7 @@ public sealed partial class PluginAdministrationService(
             if (evaluation.IsApproved)
                 throw new InvalidOperationException("This plugin is already approved.");
             var verification = await VerifyAsync(package, await trust.LookupAsync(cancellationToken));
-            if (reviewedTrustedPackage && verification?.IsVerified != true)
+            if (request.Reviewed && verification?.IsVerified != true)
                 throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["confirmPluginId"] = ["Type the plugin id to confirm the approval."] });
             if (verification?.State == PluginPackageVerificationInfo.Invalid)
                 throw new InvalidOperationException("The package signature is invalid: the files were modified after the publisher signed them. " + verification.Detail);
@@ -260,7 +257,7 @@ public sealed partial class PluginAdministrationService(
             await db.SaveChangesAsync(cancellationToken);
             await WriteAuditAsync(scope, "plugin.approved", package, true,
                 $"{approval.PluginId} {approval.Version}; manifest {approval.ManifestSha256}; {package.Dependencies.Count} dependency file(s)" +
-                (reviewedTrustedPackage ? "; confirmation: reviewed" : "; confirmation: typed-id") +
+                (request.Reviewed ? "; confirmation: reviewed" : "; confirmation: typed-id") +
                 (verification is null ? "" : $"; publisher {verification.State}" + (verification.Publisher is null ? "" : $" '{verification.Publisher}'") +
                     (verification.Fingerprint is null ? "" : $" ({verification.Fingerprint})")) +
                 (superseded.Count > 0 ? $"; superseded {superseded.Count} earlier approval(s)" : "") +
@@ -718,7 +715,7 @@ public sealed partial class PluginAdministrationService(
         if (string.IsNullOrWhiteSpace(request.Path) || request.Path.Length > 1024) errors["path"] = ["The plugin path is required (at most 1024 characters)."];
         if (!Sha256Pattern().IsMatch(request.Sha256 ?? "")) errors["sha256"] = ["A SHA-256 hash has 64 hexadecimal characters."];
         if (!Sha256Pattern().IsMatch(request.ManifestSha256 ?? "")) errors["manifestSha256"] = ["A SHA-256 hash has 64 hexadecimal characters."];
-        if (string.IsNullOrWhiteSpace(request.ConfirmPluginId) || request.ConfirmPluginId.Length > 200) errors["confirmPluginId"] = ["Type the plugin id to confirm the approval."];
+        if ((!request.Reviewed && string.IsNullOrWhiteSpace(request.ConfirmPluginId)) || request.ConfirmPluginId is { Length: > 200 }) errors["confirmPluginId"] = ["Type the plugin id to confirm the approval."];
         if (request.Note is { Length: > MaxNoteLength }) errors["note"] = [$"The note can have at most {MaxNoteLength} characters."];
         if (errors.Count > 0) throw new ValidationException(errors);
     }

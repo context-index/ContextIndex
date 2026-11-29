@@ -1246,7 +1246,7 @@
   <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Πληκτρολογήστε το id του προσθέτου «{0}» για επιβεβαίωση</value></data>
   <data name="PluginConfirmIdHint" xml:space="preserve"><value>Η έγκριση καλύπτει ακριβώς τα hash που εμφανίζονται παραπάνω.</value></data>
   <data name="PluginApprovalNote" xml:space="preserve"><value>Σημείωση (προαιρετικά, π.χ. αναφορά ελέγχου)</value></data>
-  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Έγκριση και ενεργοποίηση</value></data>
+  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Έγκριση</value></data>
   <data name="PluginRevokeConfirm" xml:space="preserve"><value>Ανάκληση της έγκρισης του {0}; Τα πρόσθετα αναλυτών απενεργοποιούνται αμέσως, τα πρόσθετα με συνδέσμους ή παρόχους ενσωματώσεων μετά από επανεκκίνηση.</value></data>
   <data name="PluginRescanned" xml:space="preserve"><value>Ο κατάλογος προσθέτων σαρώθηκε ξανά.</value></data>
   <data name="PluginReindexQueued" xml:space="preserve"><value>Η ευρετηρίαση τέθηκε σε αναμονή για {0, plural, one {# έργο} other {# έργα}}.</value></data>
@@ -7682,4 +7682,6 @@
   <data name="PluginsTabInstalled" xml:space="preserve"><value>Εγκατεστημένα</value></data>
   <data name="PluginsTabStore" xml:space="preserve"><value>Κατάστημα</value></data>
   <data name="PluginsTabSettings" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="PluginApproveWhatItAdds" xml:space="preserve"><value>Τι προσθέτει</value></data>
+  <data name="PluginApproveDone" xml:space="preserve"><value>Εγκρίθηκε το {0}</value></data>
 </root>

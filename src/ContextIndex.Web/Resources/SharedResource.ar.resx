@@ -1246,7 +1246,7 @@
   <data name="PluginConfirmIdLabel" xml:space="preserve"><value>اكتب معرّف المكوّن الإضافي "{0}" للتأكيد</value></data>
   <data name="PluginConfirmIdHint" xml:space="preserve"><value>يشمل الاعتماد التجزئات المعروضة أعلاه بالضبط.</value></data>
   <data name="PluginApprovalNote" xml:space="preserve"><value>ملاحظة (اختيارية، مثل مرجع المراجعة)</value></data>
-  <data name="PluginApproveAndActivate" xml:space="preserve"><value>اعتماد وتنشيط</value></data>
+  <data name="PluginApproveAndActivate" xml:space="preserve"><value>اعتماد</value></data>
   <data name="PluginRevokeConfirm" xml:space="preserve"><value>هل تريد إبطال اعتماد {0}؟ تُعطَّل مكوّنات المحلِّلات الإضافية فورًا، أما المكوّنات الإضافية التي تحتوي على موصلات أو مزوّدي تضمين فبعد إعادة التشغيل.</value></data>
   <data name="PluginRescanned" xml:space="preserve"><value>أُعيد فحص دليل المكوّنات الإضافية.</value></data>
   <data name="PluginReindexQueued" xml:space="preserve"><value>أُضيفت الفهرسة إلى قائمة الانتظار {0, plural, zero {لـ # مشروع} one {لمشروع واحد} two {لمشروعين} few {لـ # مشاريع} many {لـ # مشروعًا} other {لـ # مشروع}}.</value></data>
@@ -7682,4 +7682,6 @@
   <data name="PluginsTabInstalled" xml:space="preserve"><value>المثبّتة</value></data>
   <data name="PluginsTabStore" xml:space="preserve"><value>المتجر</value></data>
   <data name="PluginsTabSettings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="PluginApproveWhatItAdds" xml:space="preserve"><value>ما يضيفه المكوّن</value></data>
+  <data name="PluginApproveDone" xml:space="preserve"><value>اعتُمد المكوّن الإضافي {0}</value></data>
 </root>

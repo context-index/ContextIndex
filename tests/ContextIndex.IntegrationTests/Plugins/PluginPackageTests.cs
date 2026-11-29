@@ -423,6 +423,15 @@ public sealed class PluginPackageTests : IAsyncLifetime
         var plugin = Plugin(await OverviewAsync(), "acme.signed");
         Assert.Equal("trusted", plugin.GetProperty("verification").GetProperty("state").GetString());
 
+        using var reviewed = await admin.PostAsJsonAsync("/api/v1/admin/plugins/approvals", new
+        {
+            path = plugin.GetProperty("path").GetString(), sha256 = plugin.GetProperty("sha256").GetString(),
+            manifestSha256 = plugin.GetProperty("manifestSha256").GetString(), reviewed = true,
+        }, Ct);
+        Assert.Equal(HttpStatusCode.OK, reviewed.StatusCode);
+        var revoked = await admin.DeleteAsync("/api/v1/admin/plugins/approvals/" + plugin.GetProperty("sha256").GetString(), Ct);
+        Assert.Equal(HttpStatusCode.OK, revoked.StatusCode);
+
         // Modified after signing: always refused, whatever the policy.
         await SetPolicyAsync(allowUnverified: true);
         var tampered = TestPackages.Modify(signed, "data/readme.txt", "patched"u8.ToArray());

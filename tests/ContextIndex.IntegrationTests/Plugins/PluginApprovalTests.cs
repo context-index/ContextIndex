@@ -180,6 +180,14 @@ public sealed class PluginApprovalTests : IAsyncLifetime
         Assert.Equal(IndexRunStatus.Succeeded, before.Status);
         Assert.Empty(await ProtoEntitiesAsync());
 
+        using var unsignedReview = await admin.PostAsJsonAsync("/api/v1/admin/plugins/approvals", new
+        {
+            path = plugin.GetProperty("path").GetString(), sha256 = plugin.GetProperty("sha256").GetString(),
+            manifestSha256 = plugin.GetProperty("manifestSha256").GetString(), reviewed = true,
+        }, Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, unsignedReview.StatusCode);
+        Assert.Contains("confirmPluginId", await unsignedReview.Content.ReadAsStringAsync(Ct));
+
         // The plugin id must be typed exactly.
         var wrong = await ApproveAsync(plugin, confirm: "sample");
         Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
