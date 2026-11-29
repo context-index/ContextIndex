@@ -6,7 +6,6 @@ import {Caption} from '../../../shared/components/Caption';
 import {useSceneFrame} from '../../../shared/components/Pace';
 import {Window} from '../../../shared/components/Window';
 import {C, FONT} from '../../../shared/theme';
-import {browserMotion} from '../browserMotion';
 
 const plates = {
   status: {file: 'runtime-status.png', width: 2400},
@@ -112,12 +111,14 @@ export const Models: React.FC<{duration: number}> = ({duration}) => {
   const speedFocus = progress(t, 0.785, 0.048, easeInOut) * (1 - 0.7 * progress(t, 0.88, 0.07));
   const stateLabel = generating ? 'Generating · busy: 1 chat' : loaded ? 'Loaded · idle' : 'Loading';
   return (
-    <AbsoluteFill style={{perspective: 2300}}>
-      <Caption index={4} kicker="Local AI models" lines={['Run local chat', {text: 'on your GPU.', accent: true}]}
+    <AbsoluteFill data-runtime-scene style={{perspective: 2300}}>
+      <Caption index={7} kicker="Local AI models" lines={['Run local chat', {text: 'on your GPU.', accent: true}]}
         sub="Follow the model from disk to its first answer." start={6} width={546} size={64} />
-      <Window width={1106} height={mix(512, 815, reveal)} url="localhost/admin/ai-models" glow={0.68 + glow * 0.3}
-        style={{left: 718, top: mix(250, 123, reveal), ...browserMotion(enter, t, settle, {push})}}>
-        <div style={{padding: '24px 34px', color: C.text, fontFamily: FONT.ui, fontVariantNumeric: 'tabular-nums'}}>
+      <Window width={1106} height={866} url="localhost/admin/ai-models" glow={0.68 + glow * 0.3}
+        style={{left: 690, top: 108, opacity: enter, transformOrigin: '45% 50%',
+          transform: `translate3d(${42 * (1 - enter) - 12 * t}px,${24 * (1 - enter)}px,${mix(-145, -25, enter) + 20 * push}px)
+            rotateY(${mix(-14, -5, enter) + 3 * settle}deg) rotateX(${mix(4, 2, enter) - 1.5 * settle}deg) scale(${1 + 0.025 * push})`}}>
+        <div data-runtime-content style={{padding: '20px 34px', color: C.text, fontFamily: FONT.ui, fontVariantNumeric: 'tabular-nums'}}>
           <Detail plate="status" box={[552, 197, 535, 81]} scale={0.68} />
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 85,
             padding: '0 16px', background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, margin: '10px 0 15px'}}>
@@ -125,7 +126,7 @@ export const Models: React.FC<{duration: number}> = ({duration}) => {
             <Detail plate="status" box={[1744, 669, 500, 88]} scale={0.82} />
           </div>
           <section data-testid="runtime-panel">
-            <div style={{height: mix(37, 115, reveal), display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10}}>
+            <div style={{height: mix(43, 106, reveal), display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10}}>
               <h3 style={{margin: 0, fontSize: 26, color: C.textStrong}}>Loaded models</h3>
               {loaded && <div data-testid="runtime-totals" style={{opacity: reveal}}><Reservation /></div>}
             </div>
@@ -147,7 +148,7 @@ export const Models: React.FC<{duration: number}> = ({duration}) => {
                     background: generating && slot === 0 ? info : C.surface3}} />)}
                 </div> : <WarmupRow load={load} />}
               </div>
-              <div style={{borderTop: `1px solid ${C.border}`, paddingTop: 11, opacity: reveal}}>
+              <div style={{borderTop: `1px solid ${C.border}`, paddingTop: 11}}>
                 <dl style={{display: 'grid', gridTemplateColumns: '39% 1fr', gap: '12px 12px', margin: 0}}>
                   <div><dt style={labelStyle}>Chats</dt><dd data-testid="runtime-chats" style={valueStyle}>{generating ? 1 : 0} of 2 running · 0 waiting</dd></div>
                   <div style={{position: 'relative'}}><dt style={labelStyle}>Tokens per second</dt>
@@ -160,6 +161,12 @@ export const Models: React.FC<{duration: number}> = ({duration}) => {
                   <div style={{gridColumn: '1 / -1'}}><dt style={{marginLeft: -3}}><Detail plate="idle" box={[33, 908, 111, 31]} scale={0.92} /></dt>
                     <dd data-testid="runtime-memory-model" style={valueStyle}>{loaded ? 'RAM ≈ 750.0 MB · VRAM 2.2 GB (measured)' : 'RAM ≈ 750.0 MB · VRAM ≈ 3.1 GB'}</dd></div>
                 </dl>
+              </div>
+              <div data-runtime-actions={cardState} style={{display: 'flex', gap: 12, marginTop: 15}}>
+                {(generating ? ['Eject when done', 'Stop and eject'] : loaded ? ['Eject', 'Reload'] : ['Cancel loading']).map(label => (
+                  <span key={label} style={{border: `1px solid ${C.borderStrong}`, borderRadius: 7, padding: '5px 12px',
+                    fontSize: 18, color: label === 'Cancel loading' || label === 'Stop and eject' ? '#FCA5A5' : C.text2}}>{label}</span>
+                ))}
               </div>
             </div>
           </section>
