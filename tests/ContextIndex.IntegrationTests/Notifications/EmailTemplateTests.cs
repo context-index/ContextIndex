@@ -48,6 +48,10 @@ public sealed class EmailTemplateTests
         Assert.Contains("<meta name=\"supported-color-schemes\" content=\"light dark\">", html, StringComparison.Ordinal);
         Assert.Contains("@media (prefers-color-scheme: dark)", html, StringComparison.Ordinal);
         Assert.Contains("max-width:600px", html, StringComparison.Ordinal);
+        // Fluid card: Gmail on a desktop shows the mail in a pane narrower than the window, where the max-width media query never applies;
+        // a fixed 600 px card was cut off there (owner, 2026-11-29). Only the Outlook (mso) ghost table keeps a fixed width.
+        Assert.Contains("class=\"ci-container\" style=\"width:100%;max-width:600px;\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("style=\"width:600px", html, StringComparison.Ordinal);
         Assert.Contains("@media only screen and (max-width: 620px)", html, StringComparison.Ordinal);
         Assert.Contains("src=\"cid:" + EmailLayout.LogoContentId + "\"", html, StringComparison.Ordinal);
         // No external resources: every src is the inline logo, no style sheets or fonts are loaded.
@@ -68,6 +72,9 @@ public sealed class EmailTemplateTests
         Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html, StringComparison.Ordinal);
         Assert.Contains("text-align:right", html, StringComparison.Ordinal);
         Assert.DoesNotContain("text-align:left", html, StringComparison.Ordinal);
+        // The brand row (logo + English name) stays left-to-right on the left also in right-to-left mails (owner, 2026-11-29).
+        Assert.Contains("align=\"left\" dir=\"ltr\"", html, StringComparison.Ordinal);
+        Assert.Contains("border=\"0\" dir=\"ltr\" align=\"left\"", html, StringComparison.Ordinal);
         Assert.Contains("مساحة القرص منخفضة", html, StringComparison.Ordinal);
     }
 
