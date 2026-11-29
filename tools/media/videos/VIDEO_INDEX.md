@@ -2,7 +2,7 @@
 
 <!-- Generated from videos.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-7 compositions in 1 project(s), 9 language outputs (0 valid, 8 outdated, 1 missing).
+7 compositions in 1 project(s), 9 language outputs (0 valid, 9 outdated, 0 missing).
 
 - Project `remotion`: renderer `remotion` 4.0.546, `tools/media/remotion/` (entry `src/index.ts`). Remotion licence: free for individuals and for-profit organisations of up to 3 people; larger organisations need a Company License (tools/media/README.md).
 
@@ -14,7 +14,7 @@
 | `intro-tour` | ContextIndex intro tour (narrated, about 1.7 minutes) | product intro | en | 1920×1080 @ 30 | 102.7 s | `projects/list`, `projects/wizard-sources`, `indexing/run`, `search/page`, `search/filters`, `graph/knowledge`, `explorer/entity`, `impact/page`, `impact/report`, `chat/page`, `chat/answer`, `ai-models/status`, `ai-models/card-loading`, `ai-models/card-idle`, `developers/page`, `users/page`, `audit/page` | – | en: outdated |
 | `feature-clip` | Feature clip: Overview (multilingual) | feature explanation | en, de, ar | 1920×1080 @ 30 | 10 s | `overview/page`, `overview/health` | – | ar: outdated, de: outdated, en: outdated |
 | `tutorial-load-chat-model` | Tutorial: how to load a chat model | tutorial | en | 1920×1080 @ 30 | 74.6 s | – | ModelDeviceSelect: the device list of its native <select> | en: outdated |
-| `intro-v5` | ContextIndex intro v5 · Follow a Gin request | product intro | en | 1920×1080 @ 30 | 91.5 s | `indexing/run`, `search/page`, `ai-models/status`, `ai-models/card-loading`, `ai-models/card-idle`, `chat/page`, `chat/answer`, `explorer/entity` | IndexProgressView, SearchPage, ModelWarmupMeter, ModelLoadProgressBar, ModelRuntimePanel, ChatAnswer, ChatSources, EntityPage | en: missing |
+| `intro-v5` | ContextIndex intro v5 · Follow a Gin request | product intro | en | 1920×1080 @ 30 | 91.5 s | `indexing/run`, `search/page`, `ai-models/status`, `ai-models/card-loading`, `ai-models/card-idle`, `chat/page`, `chat/answer`, `explorer/entity` | IndexProgressView, SearchPage, ModelWarmupMeter, ModelLoadProgressBar, ModelRuntimePanel, ChatAnswer, ChatSources, EntityPage | en: outdated |
 
 ## intro-animated: ContextIndex intro (animated)
 
@@ -188,4 +188,4 @@ A narrated walkthrough of indexing, hybrid search, a local GPU model, cited answ
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-v5.en.mp4` | missing (not rendered yet; screenshots not valid: indexing/run en.light, search/page en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, chat/page en.light, chat/answer en.light, explorer/entity en.light) | – | – | – |
+| en | `contextindex-intro-v5.en.mp4` | outdated (screenshots not valid: indexing/run en.light, search/page en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, chat/page en.light, chat/answer en.light, explorer/entity en.light) | `c948820c98bc…` | 2026-11-29 | local: artifacts/media/renders/contextindex-intro-v5.en.mp4 |
