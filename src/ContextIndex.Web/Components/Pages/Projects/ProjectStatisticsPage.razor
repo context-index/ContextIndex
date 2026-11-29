@@ -288,7 +288,6 @@
 
     private async Task TabChangedAsync(string key)
     {
-        CountFeature("projects.id.statistics.tab." + key);
         tab = key;
         if (key == "quality" && quality is null) await LoadQualityAsync();
     }

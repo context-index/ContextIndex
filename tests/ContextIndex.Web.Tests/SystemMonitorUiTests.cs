@@ -37,12 +37,7 @@ public sealed class SystemMonitorUiTests : IAsyncDisposable
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
         var localizer = this.context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
         this.context.Services.GetRequiredService<NavigationManager>().NavigateTo("/monitoring/system" + suffix);
-        var cut = this.context.Render<LinkedTabs>(p => p
-            .Add(c => c.PageId, "monitoring.system")
-            .Add(c => c.Label, localizer["NavSystemMonitor"].Value)
-            .Add(c => c.Items, SystemMonitorPage.MonitorTabs(localizer))
-            .Add(c => c.Anchors, SystemMonitorPage.MonitorAnchors)
-            .Add(c => c.ChildContent, key => builder => builder.AddContent(0, key)));
+        var cut = PageTabAssertions.Render(context, "monitoring.system", SystemMonitorPage.MonitorTabs);
         Assert.Equal("monitoring.system.tab." + expected, cut.Find("[role=tab][tabindex='0']").GetAttribute("data-ui-id"));
         Assert.Equal("المعالج", cut.Find("[data-ui-id='monitoring.system.tab.processor']").TextContent.Trim());
         Assert.Equal(5, cut.FindAll("[data-ci-roving-item]").Count);

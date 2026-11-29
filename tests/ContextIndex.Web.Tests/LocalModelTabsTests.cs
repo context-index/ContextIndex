@@ -17,9 +17,10 @@ public sealed class LocalModelTabsTests
     public async Task Page_selects_the_addressed_panel(string? query, string fragment, string expected)
     {
         await using var context = TestHost.Create();
-        var page = new PageNavigation(context, query, fragment);
-        var tabs = context.Render<TabBar>(p => p.Add(t => t.Items, page.Items).Add(t => t.Active, page.Selected)
-            .Add(t => t.ActiveChanged, (string key) => page.Open(key)).Add(t => t.PanelId, "panel").Add(t => t.UiIdPrefix, "admin.ai-models.tab."));
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo(
+            "/admin/ai-models" + (query is null ? "" : "?tab=" + query) + fragment);
+        var tabs = PageTabAssertions.Render(context, "admin.ai-models", AiModelsPage.Views,
+            p => p.Add(t => t.LegacyTab, AiModelsPage.LegacyTab).Add(t => t.PanelId, "panel"));
         Assert.Equal("admin.ai-models.tab." + expected, tabs.Find("[aria-selected=true]").GetAttribute("data-ui-id"));
         Assert.Single(tabs.FindAll("[role=tab][tabindex='0']"));
         Assert.Equal("horizontal", tabs.Find("[role=tablist]").GetAttribute("data-ci-roving"));
@@ -37,9 +38,8 @@ public sealed class LocalModelTabsTests
         try
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
-            var page = new PageNavigation(context, null, "");
-            var tabs = context.Render<TabBar>(p => p.Add(t => t.Items, page.Items).Add(t => t.Active, page.Selected)
-                .AddUnmatched("dir", "rtl"));
+            var tabs = PageTabAssertions.Render(context, "admin.ai-models", AiModelsPage.Views,
+                p => p.AddUnmatched("dir", "rtl"));
             Assert.Equal("rtl", tabs.Find("[role=tablist]").GetAttribute("dir"));
             Assert.Equal("المحمّلة", tabs.Find("[aria-selected=true]").TextContent.Trim());
         }
@@ -47,20 +47,5 @@ public sealed class LocalModelTabsTests
         {
             CultureInfo.CurrentUICulture = old;
         }
-    }
-
-    private sealed class PageNavigation : AiModelsPage
-    {
-        public PageNavigation(BunitContext context, string? tab, string fragment)
-        {
-            this.L = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
-            this.Navigation = context.Services.GetRequiredService<NavigationManager>();
-            this.Navigation.NavigateTo("/admin/ai-models" + (tab is null ? "" : "?tab=" + tab) + fragment);
-            this.RequestedTab = tab;
-        }
-
-        public TabItem[] Items => this.PageTabs;
-        public string Selected => this.ActiveTab;
-        public void Open(string tab) => SelectTab(tab);
     }
 }

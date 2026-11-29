@@ -1,1 +1,6 @@
 .ci-page-tabpanel { display: flex; flex-direction: column; gap: var(--ci-space-4); min-inline-size: 0; }
+
+[data-page-tab] { padding-top: var(--ci-space-4); }
+[data-page-tab][hidden] { display: none; }
+[data-page-tab]:not([hidden]) { display: grid; gap: var(--ci-space-4, 16px); min-inline-size: 0; }
+[data-page-tab]:focus-visible { outline-offset: 4px; }

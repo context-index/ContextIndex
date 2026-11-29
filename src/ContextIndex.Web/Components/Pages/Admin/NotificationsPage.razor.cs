@@ -1,3 +1,4 @@
+using ContextIndex.Web.Components.UI;
 using ContextIndex.Modules.Notifications;
 using ContextIndex.Web.Components.Shared;
 
@@ -5,6 +6,14 @@ namespace ContextIndex.Web.Components.Pages.Admin;
 
 public partial class NotificationsPage
 {
+    internal static readonly PageTab[] Views =
+    [
+        new("channels", "NtfTabChannels") { Icon = Icons.Send },
+        new("types", "NtfTabRules") { Icon = Icons.Sliders },
+        new("log", "NtfTabHistory") { Icon = Icons.History },
+        new("templates", "NtfTabTemplates"),
+    ];
+
     private string channelQuery = "";
     private string deliveryQuery = "";
     private string templateQuery = "";

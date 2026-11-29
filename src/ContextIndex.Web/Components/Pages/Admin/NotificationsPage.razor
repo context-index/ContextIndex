@@ -39,8 +39,10 @@
             <Badge Tone="@(view.FailedDeliveries24h > 0 ? Tone.Error : Tone.Neutral)" Icon="@Icons.ErrorCircle">@L["NtfFailed24h", view.FailedDeliveries24h]</Badge>
         </div>
 
-        <PluginTabs PageId="admin.notifications" UserKey="@CurrentScope?.UserId" Label="@L["NavNotifications"]" ActiveChanged="TabChangedAsync">
-            <TabPanel Key="channels" UiId="admin.notifications.tab.channels" Title="@L["NtfTabChannels"]" Icon="@Icons.Send">
+        <div class="ci-tabset">
+        <PageTabs PageId="admin.notifications" Label="@L["NavNotifications"]" Viewed="TabChangedAsync" Items="Views" KeepMounted="true" Context="panel">
+            @if (panel == "channels")
+            {
                 <ErrorSummary Issues="SettingsIssues" Attempt="ValidationAttempt" />
 
                 <div class="ci-cluster">
@@ -238,9 +240,10 @@
                 <div class="ci-cluster">
                     <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveChannelsAsync" Loading="saving" data-testid="ntf-save">@L["Save"]</Button>
                 </div>
-            </TabPanel>
+            }
 
-            <TabPanel Key="types" UiId="admin.notifications.tab.types" Title="@L["NtfTabRules"]" Icon="@Icons.Sliders">
+            @if (panel == "types")
+            {
                 <Section Title="@L["NtfChannelPolicies"]" Description="@L["NtfChannelPoliciesHint"]">
                     <div class="ci-ntf-scroll" tabindex="0" role="region" aria-label="@L["NtfChannelPolicies"]">
                         <table class="ci-ntf-matrix" data-testid="ntf-channel-policies">
@@ -279,9 +282,10 @@
                     <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveMatrixAsync" Loading="saving" data-testid="ntf-save-matrix">@L["Save"]</Button>
                     <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="ResetMatrix">@L["NtfResetDefaults"]</Button>
                 </div>
-            </TabPanel>
+            }
 
-            <TabPanel Key="log" UiId="admin.notifications.tab.log" Title="@L["NtfTabHistory"]" Icon="@Icons.History">
+            @if (panel == "log")
+            {
                 <Section Title="@L["NtfDeliveryLog"]" Description="@L["NtfDeliveryLogHint"]" Flush="true">
                     <Actions>
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="LoadLogAsync" Loading="loadingLog">@L["Refresh"]</Button>
@@ -378,8 +382,9 @@
                         }
                     </ChildContent>
                 </Section>
-            </TabPanel>
-            <TabPanel Key="templates" UiId="admin.notifications.tab.templates" Title="@L["NtfTabTemplates"]">
+            }
+            @if (panel == "templates")
+            {
                 <TextField Immediate="true" @bind-Value="templateQuery" Label="@L["Search"]" />
                 <dl class="ci-facts">
                     @foreach (var type in MatchingTypes(templateQuery))
@@ -390,8 +395,9 @@
                         </div>
                     }
                 </dl>
-            </TabPanel>
-        </PluginTabs>
+            }
+        </PageTabs>
+        </div>
     }
 
 <Dialog @bind-Open="webhookOpen" Title="@(editing is null ? L["NtfAddWebhook"] : L["NtfEditWebhook"])" Icon="@Icons.Link" Size="DialogSize.Large" TestId="ntf-webhook-dialog">

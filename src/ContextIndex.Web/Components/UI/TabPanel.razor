@@ -1,7 +1,7 @@
 @implements IDisposable
-@if (Parent is not null && (Parent.PageId is not null || SelectedKey == Key))
+@if (Parent is not null && SelectedKey == Key)
 {
-    <div role="tabpanel" hidden="@(SelectedKey != Key)" data-page-tab="@(Parent.PageId is null ? null : Key)" id="@(UiId is null ? Parent.PanelId : UiId + "-panel")" aria-labelledby="@Parent.TabId(Key)" tabindex="0" class="ci-tabpanel @Class">@ChildContent</div>
+    <div role="tabpanel" id="@Parent.PanelId" aria-labelledby="@Parent.TabId(Key)" tabindex="0" class="ci-tabpanel @Class">@ChildContent</div>
 }
 
 @code {
@@ -9,8 +9,6 @@
     private string? SelectedKey { get; set; }
 
     [CascadingParameter] private Tabs? Parent { get; set; }
-    [Parameter]
-    public string? UiId { get; set; }
     [Parameter, EditorRequired] public string Key { get; set; } = "";
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public int? Count { get; set; }
@@ -18,7 +16,7 @@
     [Parameter] public string? Class { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    protected override void OnParametersSet() => Parent?.Register(new TabItem(Key, Title, Count, Icon, UiId));
+    protected override void OnParametersSet() => Parent?.Register(new TabItem(Key, Title, Count, Icon));
 
     public void Dispose() => Parent?.Unregister(Key);
 }

@@ -79,7 +79,7 @@ else
 
     <ErrorSummary Issues="DetailIssues" Attempt="ValidationAttempt" RevealTarget="RevealIssue" />
 
-    <PageTabs PageId="projects.id" Label="@L["Project"]" Items="Views" Viewed="@(key => CountFeature("projects.id.tab." + key))" Context="selected">
+    <PageTabs PageId="projects.id" Label="@L["Project"]" Items="Views" Context="selected">
         @switch (selected)
         {
             case "overview":

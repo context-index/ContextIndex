@@ -23,7 +23,7 @@
         }
     </PageHeader>
 
-    <LinkedTabs PageId="developers" Label="@L["NavIntegrations"]" Items="DeveloperTabs" Anchors="DeveloperAnchors" Context="tab">
+    <PageTabs PageId="developers" Label="@L["NavIntegrations"]" Items="DeveloperTabs" PanelClass="ci-stack" FocusHeading="true" Context="tab">
         @switch (tab)
         {
             case "local":
@@ -216,7 +216,7 @@
                 <p class="ci-help">@McpRegistration.Instructions</p>
             </section>
         }
-    </LinkedTabs>
+    </PageTabs>
 </div>
 
 @code {

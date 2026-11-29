@@ -1,5 +1,18 @@
 <TabBar Label="@Label" Items="@this.labels" Active="@this.active" ActiveChanged="Select"
-        PanelId="@(PageId + "-panel")" IdPrefix="@PageId" UiIdPrefix="@(PageId + ".tab.")" Variant="line" Class="ci-page-tabs" />
-<div role="tabpanel" id="@(PageId + "-panel")" aria-labelledby="@(PageId + "-" + this.active)" tabindex="0" class="ci-page-tabpanel">
-    @ChildContent(this.active)
-</div>
+        PanelId="@SharedPanelId" IdPrefix="@TabIdPrefix" Variant="line" Class="ci-tabs-scroll" data-ci-page-tabs="" @attributes="AdditionalAttributes" />
+@if (KeepMounted)
+{
+    @foreach (var tab in Items)
+    {
+        <div @key="tab.Key" role="tabpanel" id="@(UiId(tab.Key) + "-panel")" aria-labelledby="@(TabIdPrefix + "-" + tab.Key)"
+             tabindex="0" hidden="@(tab.Key != this.active)" data-page-tab="@tab.Key" class="ci-tabpanel">
+            @ChildContent(tab.Key)
+        </div>
+    }
+}
+else
+{
+    <div role="tabpanel" id="@SharedPanelId" aria-labelledby="@(TabIdPrefix + "-" + this.active)" tabindex="0" class="@PanelClass">
+        @ChildContent(this.active)
+    </div>
+}

@@ -63,7 +63,7 @@ else
         <Callout Tone="Tone.Info" Dense="true">@note</Callout>
     }
 
-    <PageTabs PageId="explore.table" Label="@L["TableDetails"]" Items="Views" Viewed="@(key => CountFeature("explore.table.tab." + key))" Context="selected">
+    <PageTabs PageId="explore.table" Label="@L["TableDetails"]" Items="Views" Context="selected">
         @switch (selected)
         {
             case "columns":

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using ContextIndex.Infrastructure.Chat;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Web.Components.Shared.Chat;
@@ -7,17 +8,19 @@ namespace ContextIndex.Web.Components.Pages.Admin;
 
 public partial class AiModelsPage
 {
+    private PageTabs? pageTabs;
+    private string TabUrl(string key) => this.Navigation.GetUriWithQueryParameter("tab", key);
+
     private string catalogQuery = "";
-    protected override string PageKey => "ai-models";
-    protected override TabItem[] PageTabs =>
+    internal static readonly PageTab[] Views =
     [
-        new("loaded", this.L["AiRtFilterLoaded"]),
-        new("installed", this.L["AiInstalled"]),
-        new("find", this.L["AiModelsTabFind"]),
-        new("settings", this.L["AiSettings"])
+        new("loaded", "AiRtFilterLoaded"),
+        new("installed", "AiInstalled"),
+        new("find", "AiModelsTabFind"),
+        new("settings", "AiSettings")
     ];
 
-    protected override string? LegacyTab(string value) => value switch
+    internal static string? LegacyTab(string value) => value switch
     {
         "runtime" or "ai-status" => "loaded",
         "ai-catalog" or "ai-huggingface" => "find",
@@ -27,8 +30,27 @@ public partial class AiModelsPage
         _ => null
     };
 
-    private IEnumerable<ChatCatalogEntryView> CatalogForTab => (this.overview?.Catalog ?? [])
-        .Where(entry => this.ActiveTab != "installed" || entry.Installed is not null);
+    /// <summary>
+    /// A link from another page to a runtime setting (<c>/admin/ai-models#ai-rt-default-parallel-input</c>, e.g. from the chat's "Increase
+    /// parallel chats"): the field exists only once the page has loaded, so it is scrolled to and focused then (once).
+    /// </summary>
+    private string? PrepareRuntimeAnchor(string fragment)
+    {
+        if (this.runtimeStatus is null && RuntimeSettingAnchors.IsRuntimeField(fragment)) return null;
+        if (fragment == "ai-status") return "runtime";
+        // A model's own field is in its editor: open it (the dialog focuses the field).
+        if (RuntimeSettingAnchors.ModelOf(fragment, this.RuntimeModelChoices.Select(m => m.Ref)) is { } model
+            && (this.editingModel != model || this.editingField != fragment))
+        {
+            this.editingModel = model;
+            this.editingField = fragment;
+            this.StateHasChanged();
+        }
+        return fragment;
+    }
+
+    private IEnumerable<ChatCatalogEntryView> CatalogForTab(string active) => (this.overview?.Catalog ?? [])
+        .Where(entry => active != "installed" || entry.Installed is not null);
 
     private IReadOnlyList<InstalledChatModel> InstalledWithLicence =>
         (this.overview?.Catalog.Select(entry => entry.Installed).OfType<InstalledChatModel>() ?? [])
