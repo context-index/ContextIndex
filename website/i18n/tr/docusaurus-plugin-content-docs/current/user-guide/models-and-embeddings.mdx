@@ -13,6 +13,8 @@ ContextIndex içinde CPU üzerinde veya desteklendiğinde GPU üzerinde ([Donan�
 Kenar çubuğunda **Yapay zekâ → Modeller ve Embedding'ler** altında açın (adres `/admin/models`). Yalnızca yöneticiler görebilir. Sohbetin dil
 modelleri ayrı bir sayfadadır: [Yerel yapay zekâ modelleri](./local-ai-models).
 
+<span class="ci-ui" data-key="EmbeddingModels">Embedding modelleri</span> sekmesinde modelleri indirip profilleri düzenleyebilirsiniz. <span class="ci-ui" data-key="ModelTabsProviders">Sağlayıcılar</span> sekmesi yerleşik gömme sağlayıcılarını ve eklentilerin sağladıklarını listeler. <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Hızlandırma</span> sekmesinde cihaz seçebilir ve hızlandırma paketlerini yönetebilirsiniz. <span class="ci-ui" data-key="VectorSpacesTitle">Vektör uzayları</span> sekmesinde tutarlılığı denetleyebilir ve her projeye bir model atayabilirsiniz.
+
 :::info[Modeller, profiller ve vektör uzayları]
 
 Bir **katalog modeli**, diskteki bir dosya kümesidir (bir ONNX modeli ve onun tokenizer'ı). Bir **embedding profili**, modelin nasıl kullanılacağını belirtir:
@@ -22,11 +24,11 @@ uzayların vektörleri asla karşılaştırılmaz; bu nedenle model değiştiği
 
 :::
 
-Sayfada üç sekme vardır: [Modeller](#the-models-tab) (katalog, [Hugging Face modelleri](#models-from-hugging-face) ve
-profiller), [Projeler](#the-projects-tab) (her projenin modeli) ve [Donanım](#hardware) (CPU veya GPU, beklenen hız ve anlık
-kullanım). `/admin/models?tab=projects` ve `/admin/models?tab=hardware` adresleri diğer iki sekmeyi açar.
+- [Embedding modelleri](#the-models-tab) · `/admin/models?tab=models`
+- [Hızlandırma](#hardware) · `/admin/models?tab=acceleration`
+- [Vektör uzayları](#the-projects-tab) · `/admin/models?tab=vector-spaces`
 
-## Modeller sekmesi {#the-models-tab}
+## Embedding modelleri {#the-models-tab}
 
 <Screenshot
   name="embeddings/page"
@@ -39,8 +41,8 @@ kullanım). `/admin/models?tab=projects` ve `/admin/models?tab=hardware` adresle
   ]}
 />
 
-1. <span class="ci-ui" data-key="NewProfile">Yeni profil</span>, [profil düzenleyicisini](#the-profile-editor) açar (yalnızca Modeller sekmesinde).
-2. <span class="ci-ui" data-key="AiEndpointModels">Modeller</span> ve <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> sekmeleri (proje sayısıyla birlikte).
+1. <span class="ci-ui" data-key="NewProfile">Yeni profil</span>, [profil düzenleyicisini](#the-profile-editor) açar.
+2. <span class="ci-ui" data-key="EmbeddingModels">Embedding modelleri</span> · <span class="ci-ui" data-key="ModelTabsProviders">Sağlayıcılar</span> · <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Hızlandırma</span> · <span class="ci-ui" data-key="VectorSpacesTitle">Vektör uzayları</span>.
 3. <span class="ci-ui" data-key="ModelChangeHint">Bir profilin modelini veya sağlayıcısını değiştirmek yeni embedding'ler gerektirir. Bu, bir sonraki dizinleme
    çalışmasında otomatik olarak gerçekleşir; farklı modellerin vektörleri asla karıştırılmaz.</span>
 4. Kullanımdaki modelle (vurgulanmış) başlayan <span class="ci-ui" data-key="ModelCatalog">Model kataloğu</span>. Bölümde şu metin yer alır: <span class="ci-ui">Modeller
@@ -252,7 +254,7 @@ Ekran görüntüsü, Ollama sunucusu için ikinci, devre dışı bir profil gös
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="ProfileId">Profil kimliği</span> | <span class="ci-ui" data-key="ProfileIdHint">Küçük harfler, rakamlar, '-', '_' veya '.'</span>, en fazla 64 karakter | Oluşturulduktan sonra değiştirilemez. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Görünen ad</span> | en fazla 120 karakter | Her yerde gösterilir; boş = kimlik. |
-| 3 | <span class="ci-ui" data-key="AiProvider">Sağlayıcı</span> | <span class="ci-ui">Yerel ONNX modeli (çevrimdışı)</span>, <span class="ci-ui">Ollama (yerel sunucu)</span>, <span class="ci-ui">OpenAI uyumlu yerel sunucu (LM Studio, llama.cpp, vLLM)</span> ve eklentilerin sağlayıcıları | |
+| 3 | <span class="ci-ui" data-key="AiProvider">Sağlayıcı</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Yerleşik</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Yerleşik</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Yerleşik</span> ve eklentilerin sağlayıcıları | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">Model</span> | ONNX: diğer alanları dolduran bir katalog modeli (<span class="ci-ui" data-key="OnnxModelHint">İndirildikten sonra tamamen çevrimdışı çalışır.</span>). Diğer sağlayıcılar: sunucunun model adı, örneğin `bge-m3` (Ollama) veya `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">Uç nokta</span> (yalnızca sunucular) | örneğin `http://localhost:11434` (Ollama) veya `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Uzak uç noktalara izin verilmedikçe yalnızca geri döngü (loopback) adresleri.</span> |
 | | <span class="ci-ui" data-key="AllowRemoteEndpoint">Uzak uç noktaya izin ver</span> (yalnızca sunucular) | açık / kapalı | Şu uyarıyı gösterir: <span class="ci-ui" data-key="AllowRemoteEndpointWarning">Kaynak metin, embedding için bu uç noktaya gönderilecektir. Bunu yalnızca güvendiğiniz sunucular için etkinleştirin.</span> |
@@ -277,7 +279,7 @@ dizinleme çalışmasında yeniden oluşturulur.</span> <span class="ci-ui" data
 | <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">Maksimum girdi token sayısı 16 ile 8192 arasında olmalıdır.</span> | Girdi uzunluğunu düzeltin. |
 | <span class="ci-msg" data-key="Svc_ProfileInUse">Profil en az bir proje tarafından kullanılıyor.</span> | Bir proje tarafından seçilmiş bir profil silinemez: önce [Projeler sekmesinde](#the-projects-tab) bu projeleri değiştirin. |
 
-## Projeler sekmesi {#the-projects-tab}
+## Vektör uzayları {#the-projects-tab}
 
 <Screenshot
   name="embeddings/projects"
@@ -331,10 +333,10 @@ ardından onay ister, <span class="ci-ui" data-key="ProjectEmbeddingsConfirmTitl
 parçanın embedding'i yeniden oluşturulur (≈ …). O zamana kadar bu projelerin anlamsal araması eksik kalır.</span> `CHANGE ALL` yazın
 (<span class="ci-ui">Onaylamak için CHANGE ALL yazın</span>) ve <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Tüm projeleri değiştir</span> seçeneğini seçin.
 
-## Donanım sekmesi: CPU veya GPU {#hardware}
+## Hızlandırma {#hardware}
 
 Yerel (ONNX) embedding modelleri ContextIndex içinde, CPU'da veya desteklendiği durumlarda bir GPU'da çalışır.
-<span class="ci-ui" data-key="EmbHwColHardware">Donanım</span> sekmesi (adres `/admin/models?tab=hardware`) nerede çalışacaklarını belirler:
+<span class="ci-ui" data-key="PluginStoreCategory_acceleration">Hızlandırma</span> sekmesi (adres `/admin/models?tab=acceleration`) nerede çalışacaklarını belirler:
 <span class="ci-ui">Yerel (ONNX) embedding modelleri bu makinede, CPU'da veya bir GPU'da çalışır. Tüm modeller için bir varsayılan ve
 gerektiğinde bir profil için kendi donanımını seçin. Burada çalışamayacak seçenekler nedeniyle birlikte devre dışıdır.</span>
 

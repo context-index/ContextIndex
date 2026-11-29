@@ -53,6 +53,20 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
     private ILocator ProfileRow(string name) => Page.GetByTestId("profile-table").Locator("tbody tr").Filter(new() { HasText = name });
 
     [Fact]
+    public async Task Providers_are_searchable_and_the_old_project_view_still_opens()
+    {
+        await GotoAsync("/admin/models?tab=providers");
+        var providers = Page.Locator("#providers");
+        await Expect(providers.GetByText("Built in", new() { Exact = true })).ToHaveCountAsync(3);
+        await providers.GetByRole(AriaRole.Searchbox).FillAsync("ollama");
+        await Expect(providers.Locator("li")).ToHaveCountAsync(1);
+        await Expect(providers.Locator("li")).ToContainTextAsync("Ollama");
+        await GotoAsync("/admin/models?tab=projects");
+        await Expect(Page.Locator("[data-ui-id='admin.models.tab.vector-spaces']")).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(Page.Locator("#projects")).ToBeVisibleAsync();
+    }
+
+    [Fact]
     public async Task Embedding_profiles_can_be_created_tested_edited_and_deleted()
     {
         await GotoAsync("/admin/models");
@@ -65,7 +79,7 @@ public sealed class ModelTests(ModelServerFixture fixture, PlaywrightFixture pla
         var dialog = Dialog;
         await dialog.GetByLabel("Profile id").FillAsync("bad id!");
         await dialog.GetByLabel("Display name").FillAsync("Local Ollama");
-        await SelectAsync("Provider", "Ollama (local server)", dialog);
+        await SelectAsync("Provider", "Ollama · Built in", dialog);
         // The catalog model select is replaced by a free-text model field for non-ONNX providers.
         await Expect(dialog.GetByRole(AriaRole.Combobox, new() { Name = "Model" })).ToHaveCountAsync(0);
         await dialog.GetByLabel("Model", new() { Exact = true }).FillAsync("bge-m3");

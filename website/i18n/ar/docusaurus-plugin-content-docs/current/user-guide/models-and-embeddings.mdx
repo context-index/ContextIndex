@@ -13,6 +13,8 @@ import Screenshot from '@site/src/components/Screenshot';
 افتح الصفحة من الشريط الجانبي ضمن **الذكاء الاصطناعي ← النماذج والتضمينات** (العنوان `/admin/models`). لا تظهر إلا للمسؤولين. أما نماذج
 اللغة الخاصة بالمحادثة فتجدها في صفحة منفصلة، [نماذج الذكاء الاصطناعي المحلية](./local-ai-models).
 
+يمكنك تنزيل النماذج وتعديل ملفات التعريف في <span class="ci-ui" data-key="EmbeddingModels">نماذج التضمين</span>. تعرض علامة التبويب <span class="ci-ui" data-key="ModelTabsProviders">موفّرو التضمين</span> موفّري التضمين المدمجين والموفّرين الذين تتيحهم المكوّنات الإضافية. اختر الأجهزة وأدر حزم التسريع في <span class="ci-ui" data-key="PluginStoreCategory_acceleration">التسريع</span>. تجد فحوص الاتساق والنموذج المعيّن لكل مشروع في <span class="ci-ui" data-key="VectorSpacesTitle">فضاءات المتجهات</span>.
+
 :::info[النماذج والملفات التعريفية وفضاءات المتجهات]
 
 **نموذج الكتالوج** هو مجموعة ملفات على القرص (نموذج ONNX ومرمِّزه الذي يقسّم النص إلى وحدات نصية، tokens). يحدّد **ملف التضمين التعريفي** كيفية استخدام النموذج:
@@ -22,11 +24,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 :::
 
-تحتوي الصفحة على ثلاث علامات تبويب: [النماذج](#the-models-tab) (الكتالوج، والنماذج من [Hugging Face](#models-from-hugging-face)،
-والملفات التعريفية)، و[المشاريع](#the-projects-tab) (نموذج كل مشروع)، و[العتاد](#hardware) (CPU أو GPU، والسرعة المتوقعة،
-والاستخدام المباشر). يفتح العنوانان `/admin/models?tab=projects` و`/admin/models?tab=hardware` علامتَي التبويب الأخريين.
+- [نماذج التضمين](#the-models-tab) · `/admin/models?tab=models`
+- [التسريع](#hardware) · `/admin/models?tab=acceleration`
+- [فضاءات المتجهات](#the-projects-tab) · `/admin/models?tab=vector-spaces`
 
-## علامة تبويب النماذج {#the-models-tab}
+## نماذج التضمين {#the-models-tab}
 
 <Screenshot
   name="embeddings/page"
@@ -39,8 +41,8 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. يفتح <span class="ci-ui" data-key="NewProfile">ملف تعريفي جديد</span> [محرّر الملف التعريفي](#the-profile-editor) (في علامة تبويب النماذج فقط).
-2. علامتا التبويب <span class="ci-ui" data-key="AiEndpointModels">النماذج</span> و<span class="ci-ui" data-key="DiagRptProjects">المشاريع</span> (مع عدد المشاريع).
+1. يفتح <span class="ci-ui" data-key="NewProfile">ملف تعريفي جديد</span> [محرّر الملف التعريفي](#the-profile-editor).
+2. <span class="ci-ui" data-key="EmbeddingModels">نماذج التضمين</span> · <span class="ci-ui" data-key="ModelTabsProviders">موفّرو التضمين</span> · <span class="ci-ui" data-key="PluginStoreCategory_acceleration">التسريع</span> · <span class="ci-ui" data-key="VectorSpacesTitle">فضاءات المتجهات</span>.
 3. <span class="ci-ui" data-key="ModelChangeHint">يتطلب تغيير نموذج الملف التعريفي أو مزوّده تضمينات جديدة. يحدث ذلك تلقائيًا في تشغيل الفهرسة التالي؛ ولا تُخلط أبدًا متجهات النماذج المختلفة.</span>
 4. <span class="ci-ui" data-key="ModelCatalog">كتالوج النماذج</span>، ويبدأ بالنموذج قيد الاستخدام (المميَّز). يوضّح القسم أن <span class="ci-ui">تُنزَّل النماذج عند الطلب فقط، ويُتحقق منها بـ SHA-256، وتُخزَّن في …</span> (مجلد `models` ضمن
    [دليل البيانات](../administration/data-directory))، وأن: <span class="ci-ui">تعمل جميع نماذج الكتالوج محليًا على CPU ببيئة تشغيل ONNX المدمجة، دون حاجة إلى Ollama أو LM Studio. تعثر النماذج الأكبر على نتائج أكثر، خاصةً في الكود المصدري، لكنها أبطأ في التضمين.</span>
@@ -237,7 +239,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="ProfileId">معرّف الملف التعريفي</span> | <span class="ci-ui" data-key="ProfileIdHint">أحرف لاتينية صغيرة أو أرقام أو '-' أو '_' أو '.'</span>، حتى 64 حرفًا | ثابت بعد الإنشاء. |
 | 2 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | حتى 120 حرفًا | يظهر في كل مكان؛ فارغ = المعرّف. |
-| 3 | <span class="ci-ui" data-key="AiProvider">المزوّد</span> | <span class="ci-ui">Local ONNX model (offline)</span>، و<span class="ci-ui">Ollama (local server)</span>، و<span class="ci-ui">OpenAI-compatible local server (LM Studio, llama.cpp, vLLM)</span>، ومزوّدو المكوّنات الإضافية | |
+| 3 | <span class="ci-ui" data-key="AiProvider">المزوّد</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، وOllama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، وOpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، ومزوّدو المكوّنات الإضافية | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> | ONNX: نموذج من الكتالوج (<span class="ci-ui" data-key="OnnxModelHint">يعمل بعد تنزيله دون أي اتصال بالإنترنت.</span>) يملأ الحقول الأخرى. المزوّدون الآخرون: اسم النموذج على الخادم، مثل `bge-m3` (Ollama) أو `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">نقطة النهاية</span> (للخوادم فقط) | مثل `http://localhost:11434` (Ollama) أو `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">عناوين الاسترجاع المحلي (loopback) فقط، ما لم يُسمح بنقاط النهاية البعيدة.</span> |
 | | <span class="ci-ui" data-key="AllowRemoteEndpoint">السماح بنقطة نهاية بعيدة</span> (للخوادم فقط) | مفعَّل / متوقف | يعرض التحذير <span class="ci-ui" data-key="AllowRemoteEndpointWarning">سيُرسل النص المصدري إلى نقطة النهاية هذه لإنشاء التضمينات. لا تفعّل هذا الخيار إلا للخوادم التي تثق بها.</span> |
@@ -262,7 +264,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">يجب أن يكون الحد الأقصى للوحدات النصية في الإدخال بين 16 و8192.</span> | صحّح طول الإدخال. |
 | <span class="ci-msg" data-key="Svc_ProfileInUse">الملف التعريفي مستخدم في مشروع واحد على الأقل.</span> | لا يمكن حذف ملف تعريفي اختاره مشروع: غيّر إعداد تلك المشاريع أولًا في [علامة تبويب المشاريع](#the-projects-tab). |
 
-## علامة تبويب المشاريع {#the-projects-tab}
+## فضاءات المتجهات {#the-projects-tab}
 
 <Screenshot
   name="embeddings/projects"
@@ -313,10 +315,10 @@ import Screenshot from '@site/src/components/Screenshot';
 بعد ذلك التأكيد، <span class="ci-ui" data-key="ProjectEmbeddingsConfirmTitle">تأكيد: تغيير جميع المشاريع</span>: <span class="ci-ui">سيتحوّل … مشاريع إلى …. سيُعاد تضمين … مقاطع (≈ …). ويبقى البحث الدلالي في هذه المشاريع غير مكتمل حتى ذلك الحين.</span> اكتب `CHANGE ALL`
 (<span class="ci-ui">اكتب CHANGE ALL للتأكيد</span>) واختر <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">تغيير جميع المشاريع</span>.
 
-## علامة التبويب «العتاد»: CPU أو GPU {#hardware}
+## التسريع {#hardware}
 
 تعمل نماذج التضمين المحلية (ONNX) داخل ContextIndex، على CPU أو على وحدة GPU حيثما كان ذلك مدعومًا. تحدد علامة التبويب
-<span class="ci-ui" data-key="EmbHwColHardware">العتاد</span> (العنوان `/admin/models?tab=hardware`) مكان تشغيلها:
+<span class="ci-ui" data-key="PluginStoreCategory_acceleration">التسريع</span> (العنوان `/admin/models?tab=acceleration`) مكان تشغيلها:
 <span class="ci-ui">تعمل نماذج التضمين المحلية (ONNX) على هذا الجهاز، على المعالج المركزي CPU أو على وحدة GPU. اختر إعدادًا افتراضيًا لجميع النماذج، وعند الحاجة عتادًا خاصًا بملف تعريفي. الخيارات التي لا يمكن أن تعمل هنا معطَّلة مع ذكر السبب.</span>
 
 :::info[أين يمكن استخدام وحدة GPU]
