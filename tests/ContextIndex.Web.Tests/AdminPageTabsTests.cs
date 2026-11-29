@@ -7,6 +7,29 @@ namespace ContextIndex.Web.Tests;
 public sealed class AdminPageTabsTests
 {
     [Theory]
+    [InlineData("settings", "general", "code-extensions")]
+    [InlineData("notifications", "channels", "templates")]
+    public async Task Selecting_another_panel_preserves_route_parameters_and_replaces_the_anchor(string page, string first, string last)
+    {
+        await using var context = TestHost.Create();
+        var nav = context.Services.GetRequiredService<NavigationManager>();
+        nav.NavigateTo($"/admin/{page}?source=docs#old");
+        var pageId = "admin." + page;
+        var cut = context.Render<Tabs>(p => p
+            .Add(t => t.PageId, pageId)
+            .Add(t => t.Label, page)
+            .AddChildContent<TabPanel>(c => c.Add(t => t.Key, first).Add(t => t.UiId, pageId + ".tab." + first))
+            .AddChildContent<TabPanel>(c => c.Add(t => t.Key, last).Add(t => t.UiId, pageId + ".tab." + last)));
+        cut.Find("[data-ui-id='" + pageId + ".tab." + last + "']").Click();
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal("?source=docs&tab=" + last, new Uri(nav.Uri).Query);
+            Assert.Empty(new Uri(nav.Uri).Fragment);
+            Assert.Equal(last, cut.Find("[role=tabpanel]:not([hidden])").GetAttribute("data-page-tab"));
+        });
+    }
+
+    [Theory]
     [InlineData("", null, null, "general")]
     [InlineData("?tab=code-extensions", null, null, "code-extensions")]
     [InlineData("?tab=missing", null, "code-extensions", "general")]

@@ -1,3 +1,4 @@
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
 @page "/admin/notifications"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
@@ -10,7 +11,7 @@
 
 <BrandedPageTitle>@L["NavNotifications"]</BrandedPageTitle>
 
-<div class="ci-page ci-ntf" data-testid="notifications-admin-page">
+<div class="ci-page ci-ntf" data-testid="notifications-admin-page" data-ui-id="admin.notifications">
     <PageHeader Title="@L["NavNotifications"]" Subtitle="@L["NtfAdminSubtitle"]">
         <Button Href="@NotificationUi.MyUrl" Variant="ButtonVariant.Ghost" Icon="@Icons.User">@L["NavMyNotifications"]</Button>
     </PageHeader>
@@ -38,10 +39,20 @@
             <Badge Tone="@(view.FailedDeliveries24h > 0 ? Tone.Error : Tone.Neutral)" Icon="@Icons.ErrorCircle">@L["NtfFailed24h", view.FailedDeliveries24h]</Badge>
         </div>
 
-        <Tabs Label="@L["NavNotifications"]" Active="@tab" ActiveChanged="TabChangedAsync">
-            <TabPanel Key="channels" Title="@L["NtfTabChannels"]" Icon="@Icons.Send">
+        <PluginTabs PageId="admin.notifications" UserKey="@CurrentScope?.UserId" Label="@L["NavNotifications"]" ActiveChanged="TabChangedAsync">
+            <TabPanel Key="channels" UiId="admin.notifications.tab.channels" Title="@L["NtfTabChannels"]" Icon="@Icons.Send">
                 <ErrorSummary Issues="SettingsIssues" Attempt="ValidationAttempt" />
 
+                <div class="ci-cluster">
+                    @foreach (var channel in NotificationChannels.All)
+                    {
+                        <span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(channel)" /> @NotificationUi.ChannelName(L, channel) <Badge>@L["AccelerationSource_built-in"]</Badge></span>
+                    }
+                </div>
+                @if (view.Webhooks.Count > 10 || recipients.Count > 10)
+                {
+                    <TextField Immediate="true" @bind-Value="channelQuery" Label="@L["Search"]" />
+                }
                 <Section Title="@L["NtfGeneral"]" Description="@L["NtfGeneralHint"]">
                     <div class="ci-form-grid" style="--ci-min:240px">
                         <Checkbox Switch="true" @bind-Value="form.Enabled" Label="@L["NtfEnabled"]" Description="@L["NtfEnabledHint"]" data-testid="ntf-enabled" />
@@ -119,7 +130,7 @@
                     else
                     {
                         <ul class="ci-ntf-list" role="list">
-                            @foreach (var recipient in recipients)
+                            @foreach (var recipient in recipients.Where(r => r.UserName.Contains(channelQuery, StringComparison.CurrentCultureIgnoreCase)))
                             {
                                 <li>
                                     <span class="ci-mono">@recipient.UserName</span>
@@ -160,7 +171,7 @@
                         <h3 class="ci-ntf-sub">@L["NtfSystemWebhooks"]</h3>
                         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="() => OpenWebhook(null)" data-testid="ntf-webhook-add">@L["NtfAddWebhook"]</Button>
                     </div>
-                    <DataTable Items="view.Webhooks" Caption="@L["NtfSystemWebhooks"]" MinWidth="760px" Paginate="false" Key="w => w.Id" RowTestId="ntf-webhook-row">
+                    <DataTable Items="view.Webhooks.Where(w => w.Name.Contains(channelQuery, StringComparison.CurrentCultureIgnoreCase)).ToList()" Caption="@L["NtfSystemWebhooks"]" MinWidth="760px" Paginate="false" Key="w => w.Id" RowTestId="ntf-webhook-row">
                         <HeaderContent>
                             <th scope="col">@L["Name"]</th>
                             <th scope="col">@L["NtfWebhookTarget"]</th>
@@ -229,7 +240,7 @@
                 </div>
             </TabPanel>
 
-            <TabPanel Key="types" Title="@L["NtfTabTypes"]" Icon="@Icons.Sliders">
+            <TabPanel Key="types" UiId="admin.notifications.tab.types" Title="@L["NtfTabRules"]" Icon="@Icons.Sliders">
                 <Section Title="@L["NtfChannelPolicies"]" Description="@L["NtfChannelPoliciesHint"]">
                     <div class="ci-ntf-scroll" tabindex="0" role="region" aria-label="@L["NtfChannelPolicies"]">
                         <table class="ci-ntf-matrix" data-testid="ntf-channel-policies">
@@ -245,7 +256,7 @@
                                 {
                                     var policy = channels[channel];
                                     <tr>
-                                        <th scope="row"><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(channel)" /> @NotificationUi.ChannelName(L, channel)</span></th>
+                                        <th scope="row"><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(channel)" /> @NotificationUi.ChannelName(L, channel) <Badge>@L["AccelerationSource_built-in"]</Badge></span></th>
                                         <td><Checkbox Switch="true" @bind-Value="policy.AllowUsers" Label="@L["NtfAllowUsersNamed", NotificationUi.ChannelName(L, channel)]" HideLabel="true" /></td>
                                         <td>
                                             <Select TValue="string" @bind-Value="policy.MinSeverity" Label="@L["NtfMinSeverityNamed", NotificationUi.ChannelName(L, channel)]" HideLabel="true">
@@ -261,7 +272,8 @@
                     </div>
                 </Section>
                 <Section Title="@L["NtfTypeMatrix"]" Description="@L["NtfTypeMatrixHint"]">
-                    <NotificationTypeMatrix Types="view.Types" Rows="rows" />
+                    <TextField Immediate="true" @bind-Value="ruleQuery" Label="@L["Search"]" />
+                    <NotificationTypeMatrix Types="MatchingTypes(ruleQuery)" Rows="rows" />
                 </Section>
                 <div class="ci-cluster">
                     <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveMatrixAsync" Loading="saving" data-testid="ntf-save-matrix">@L["Save"]</Button>
@@ -269,7 +281,7 @@
                 </div>
             </TabPanel>
 
-            <TabPanel Key="log" Title="@L["NtfTabLog"]" Icon="@Icons.History">
+            <TabPanel Key="log" UiId="admin.notifications.tab.log" Title="@L["NtfTabHistory"]" Icon="@Icons.History">
                 <Section Title="@L["NtfDeliveryLog"]" Description="@L["NtfDeliveryLogHint"]" Flush="true">
                     <Actions>
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="LoadLogAsync" Loading="loadingLog">@L["Refresh"]</Button>
@@ -309,7 +321,8 @@
                                 }
                             </div>
                         }
-                        <DataTable Items="deliveries" Caption="@L["NtfDeliveryLog"]" MinWidth="320px" Loading="loadingLog" Paginate="false" Key="d => d.Id" Dense="true"
+                        <TextField Immediate="true" @bind-Value="deliveryQuery" Label="@L["Search"]" />
+                        <DataTable Items="deliveries.Where(d => d.Title.Contains(deliveryQuery, StringComparison.CurrentCultureIgnoreCase) || d.EventType.Contains(deliveryQuery, StringComparison.OrdinalIgnoreCase)).ToList()" Caption="@L["NtfDeliveryLog"]" MinWidth="320px" Loading="loadingLog" Paginate="false" Key="d => d.Id" Dense="true"
                                    RowTestId="ntf-log-row" TestId="ntf-log">
                             <HeaderContent>
                                 <th scope="col">@L["NtfTime"]</th>
@@ -366,7 +379,19 @@
                     </ChildContent>
                 </Section>
             </TabPanel>
-        </Tabs>
+            <TabPanel Key="templates" UiId="admin.notifications.tab.templates" Title="@L["NtfTabTemplates"]">
+                <TextField Immediate="true" @bind-Value="templateQuery" Label="@L["Search"]" />
+                <dl class="ci-facts">
+                    @foreach (var type in MatchingTypes(templateQuery))
+                    {
+                        <div>
+                            <dt>@(type.Name ?? NotificationUi.TypeName(L, type.Id)) <Badge>@(type.PluginName ?? type.PluginId ?? L["AccelerationSource_built-in"].Value)</Badge></dt>
+                            <dd>@(type.PluginId is null ? L[NotificationTextKeys.Body(type.Id)].Value : type.Description)</dd>
+                        </div>
+                    }
+                </dl>
+            </TabPanel>
+        </PluginTabs>
     }
 
 <Dialog @bind-Open="webhookOpen" Title="@(editing is null ? L["NtfAddWebhook"] : L["NtfEditWebhook"])" Icon="@Icons.Link" Size="DialogSize.Large" TestId="ntf-webhook-dialog">
@@ -447,7 +472,6 @@
     private readonly Dictionary<string, NotificationTestResult> results = new(StringComparer.Ordinal);
     private IReadOnlyList<TelegramRecipientView> recipients = [];
     private IReadOnlyList<UserSummary> users = [];
-    private string tab = "channels";
     private bool loadFailed;
     private bool saving;
     private string? testing;
@@ -485,9 +509,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (Navigation.ToAbsoluteUri(Navigation.Uri).Query.Contains("tab=log", StringComparison.Ordinal)) tab = "log";
         await LoadAsync();
-        if (tab == "log") await LoadLogAsync();
     }
 
     private async Task LoadAsync()
@@ -552,7 +574,6 @@
 
     private async Task TabChangedAsync(string key)
     {
-        tab = key;
         if (key == "log" && log is null) await LoadLogAsync();
     }
 
