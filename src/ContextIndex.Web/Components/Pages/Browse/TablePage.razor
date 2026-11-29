@@ -63,85 +63,104 @@ else
         <Callout Tone="Tone.Info" Dense="true">@note</Callout>
     }
 
-    <Section Flush="true" data-testid="section-columns">
-        <TitleContent>@L["Columns"] <Badge>@table.Columns.Count</Badge></TitleContent>
-        <ChildContent>
-            <DataTable Items="table.Columns" Caption="@L["Columns"]" MinWidth="820px" Paginate="false" MaxHeight="70vh">
-                <HeaderContent>
-                    <SortHeader Title="@L["Name"]" SortBy="c => c.Name" />
-                    <SortHeader Title="@L["DataType"]" SortBy="c => c.DataType" />
-                    <th scope="col">@L["Nullable"]</th>
-                    <th scope="col">@L["Keys"]</th>
-                    <th scope="col">@L["Description"]</th>
-                    <th scope="col">@L["Sources"]</th>
-                </HeaderContent>
-                <RowTemplate>
-                    <td><span class="ci-mono ci-strong">@context.Name</span></td>
-                    <td><span class="ci-mono">@(context.DataType ?? "–")</span></td>
-                    <td>@(context.Nullable is null ? "–" : context.Nullable.Value ? L["Yes"] : L["No"])</td>
-                    <td>
-                        <div class="ci-cluster">
-                            @if (context.PrimaryKey)
-                            {
-                                <Badge Tone="Tone.Warning" Icon="@Icons.Key" Title="@L["PrimaryKey"]">PK</Badge>
-                            }
-                            @if (context.ForeignKey)
-                            {
-                                <Badge Tone="Tone.Info" Icon="@Icons.Link" Title="@L["ForeignKey"]">FK</Badge>
-                            }
-                            @if (!string.IsNullOrEmpty(context.References))
-                            {
-                                <a href="@Ui.EntityUrl(context.References)" class="ci-mono ci-xs ci-break">→ @context.References</a>
-                            }
-                        </div>
-                    </td>
-                    <td><span class="ci-break">@(context.Description ?? "")</span></td>
-                    <td>
-                        @foreach (var source in context.Sources)
+    <PageTabs PageId="explore.table" Label="@L["TableDetails"]" Items="Views" Viewed="@(key => CountFeature("explore.table.tab." + key))" Context="selected">
+        @switch (selected)
+        {
+            case "columns":
+                <Section Flush="true" Id="section-columns" data-testid="section-columns">
+                    <TitleContent>@L["Columns"] <Badge>@table.Columns.Count</Badge></TitleContent>
+                    <ChildContent>
+                        @if (table.Columns.Count > 10)
                         {
-                            <div class="ci-mono ci-break ci-xs">@source</div>
+                            <TextField @bind-Value="columnQuery" Immediate="true" Label="@L["Search"]" />
                         }
-                    </td>
-                </RowTemplate>
-                <EmptyContent><span class="ci-muted">@L["NoColumns"]</span></EmptyContent>
-            </DataTable>
-        </ChildContent>
-    </Section>
-
-    <div class="ci-grid" style="--ci-min:520px">
-        <TableSection Title="@L["ForeignKeys"]" Items="table.ForeignKeys" OtherHeader="@L["ReferencedTable"]" />
-        <TableSection Title="@L["ReferencedBy"]" Items="table.ReferencedBy" OtherHeader="@L["ReferencingEntity"]" />
-        <TableSection Title="@L["Indexes"]" Items="table.Indexes" OtherHeader="@L["Index"]" />
-        <TableSection Title="@L["Triggers"]" Items="table.Triggers" OtherHeader="@L["Trigger"]" />
-    </div>
-    <TableSection Title="@L["UsedBy"]" Hint="@L["UsedByHint"]" Items="table.UsedBy" OtherHeader="@L["Consumer"]" />
-    <TableSection Title="@L["Documentation"]" Items="table.Documentation" OtherHeader="@L["Document"]" />
-    <Section>
-        <TitleContent>@L["Definitions"] <Badge>@table.Definitions.Count</Badge></TitleContent>
-        <ChildContent>
-            @foreach (var definition in table.Definitions)
-            {
-                <div class="ci-stack ci-stack-xs">
-                    <div class="ci-cluster">
-                        <CertaintyBadge Certainty="@definition.Location.Certainty" />
-                        <LocationLink Location="@definition.Location" />
-                        @if (!string.IsNullOrEmpty(definition.Origin))
-                        {
-                            <span class="ci-help">@definition.Origin</span>
-                        }
-                    </div>
-                    @if (!string.IsNullOrEmpty(definition.Signature))
-                    {
-                        <CodeBlock Code="@definition.Signature" Copy="false" MaxHeight="220px" />
-                    }
-                    @if (!string.IsNullOrEmpty(definition.Description))
-                    {
-                        <p class="ci-text-2">@definition.Description</p>
-                    }
+                        <DataTable Items="@(table.Columns.Where(c => table.Columns.Count <= 10 || MatchesColumn(c.Name, c.DataType, c.Description)).ToList())" Caption="@L["Columns"]" MinWidth="820px" Paginate="false" MaxHeight="70vh">
+                            <HeaderContent>
+                                <SortHeader Title="@L["Name"]" SortBy="c => c.Name" />
+                                <SortHeader Title="@L["DataType"]" SortBy="c => c.DataType" />
+                                <th scope="col">@L["Nullable"]</th>
+                                <th scope="col">@L["Keys"]</th>
+                                <th scope="col">@L["Description"]</th>
+                                <th scope="col">@L["Sources"]</th>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td><span class="ci-mono ci-strong">@context.Name</span></td>
+                                <td><span class="ci-mono">@(context.DataType ?? "–")</span></td>
+                                <td>@(context.Nullable is null ? "–" : context.Nullable.Value ? L["Yes"] : L["No"])</td>
+                                <td>
+                                    <div class="ci-cluster">
+                                        @if (context.PrimaryKey)
+                                        {
+                                            <Badge Tone="Tone.Warning" Icon="@Icons.Key" Title="@L["PrimaryKey"]">PK</Badge>
+                                        }
+                                        @if (context.ForeignKey)
+                                        {
+                                            <Badge Tone="Tone.Info" Icon="@Icons.Link" Title="@L["ForeignKey"]">FK</Badge>
+                                        }
+                                        @if (!string.IsNullOrEmpty(context.References))
+                                        {
+                                            <a href="@Ui.EntityUrl(context.References)" class="ci-mono ci-xs ci-break">→ @context.References</a>
+                                        }
+                                    </div>
+                                </td>
+                                <td><span class="ci-break">@(context.Description ?? "")</span></td>
+                                <td>
+                                    @foreach (var source in context.Sources)
+                                    {
+                                        <div class="ci-mono ci-break ci-xs">@source</div>
+                                    }
+                                </td>
+                            </RowTemplate>
+                            <EmptyContent><span class="ci-muted">@L["NoColumns"]</span></EmptyContent>
+                        </DataTable>
+                    </ChildContent>
+                </Section>
+                break;
+            case "relationships":
+                <div class="ci-grid" style="--ci-min:520px">
+                    <TableSection Id="foreign-keys" Title="@L["ForeignKeys"]" Items="table.ForeignKeys" OtherHeader="@L["ReferencedTable"]" />
+                    <TableSection Id="referenced-by" Title="@L["ReferencedBy"]" Items="table.ReferencedBy" OtherHeader="@L["ReferencingEntity"]" />
+                    <TableSection Id="indexes" Title="@L["Indexes"]" Items="table.Indexes" OtherHeader="@L["Index"]" />
+                    <TableSection Id="triggers" Title="@L["Triggers"]" Items="table.Triggers" OtherHeader="@L["Trigger"]" />
                 </div>
-            }
-        </ChildContent>
-    </Section>
+                <TableSection Id="used-by" Title="@L["UsedBy"]" Hint="@L["UsedByHint"]" Items="table.UsedBy" OtherHeader="@L["Consumer"]" />
+                break;
+            case "definitions":
+                <TableSection Id="documentation" Title="@L["Documentation"]" Items="table.Documentation" OtherHeader="@L["Document"]" />
+                <Section Id="table-definitions">
+                    <TitleContent>@L["Definitions"] <Badge>@table.Definitions.Count</Badge></TitleContent>
+                    <ChildContent>
+                        @if (table.Definitions.Count > 10)
+                        {
+                            <TextField @bind-Value="definitionQuery" Immediate="true" Label="@L["Search"]" />
+                        }
+                        @foreach (var definition in table.Definitions.Where(d => table.Definitions.Count <= 10 || ListSearch.Matches(definitionQuery, d.Location.Path, d.Location.Source, d.Signature, d.Description, d.Origin)))
+                        {
+                            <div class="ci-stack ci-stack-xs">
+                                <div class="ci-cluster">
+                                    <CertaintyBadge Certainty="@definition.Location.Certainty" />
+                                    <LocationLink Location="@definition.Location" />
+                                    @if (!string.IsNullOrEmpty(definition.Origin))
+                                    {
+                                        <span class="ci-help">@definition.Origin</span>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrEmpty(definition.Signature))
+                                {
+                                    <CodeBlock Code="@definition.Signature" Copy="false" MaxHeight="220px" />
+                                }
+                                @if (!string.IsNullOrEmpty(definition.Description))
+                                {
+                                    <p class="ci-text-2">@definition.Description</p>
+                                }
+                            </div>
+                        }
+                    </ChildContent>
+                </Section>
+                break;
+        }
+    </PageTabs>
+
 }
 </div>
 

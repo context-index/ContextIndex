@@ -965,11 +965,23 @@ public sealed partial class DocsScenario
         });
         await TryShotAsync("explorer/table", variant, async () =>
         {
-            await GotoAsync(page, "/explore/table?name=owners");
+            await GotoAsync(page, "/explore/table?name=owners&tab=columns");
             await page.Locator(".ci-page-header").WaitForAsync();
             await page.WaitForTimeoutAsync(1500);
             await SettleAsync(page);
             await shots.PageAsync(page, variant, "explorer/table", "/explore/table", until: ".ci-page-header", below: 760, fade: true);
+            await page.Locator("[data-ui-id='explore.table.tab.columns']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.table.tab.columns'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/table-tab-columns", "[id='explore.table-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.table.tab.relationships']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.table.tab.relationships'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/table-tab-relationships", "[id='explore.table-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.table.tab.definitions']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.table.tab.definitions'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/table-tab-definitions", "[id='explore.table-panel']", pad: 8);
         });
         await TryShotAsync("explorer/hierarchy", variant, async () =>
         {
