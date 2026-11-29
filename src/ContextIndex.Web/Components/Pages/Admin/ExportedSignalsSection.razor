@@ -82,8 +82,9 @@
                 </div>
             }
 
+            <TextField Immediate="true" @bind-Value="metricSearch" Label="@L["Search"]" />
             <div class="obs-exported-groups" data-testid="obs-exported-groups" data-ui-id="admin.observability.exported-signals.groups">
-                @foreach (var group in Signals.Groups)
+                @foreach (var group in FilteredGroups)
                 {
                     <div class="obs-exported-group" data-testid="obs-exported-group" data-ui-id="admin.observability.exported-signals.group" data-ui-key="@group.Id">
                         <div class="obs-exported-group-head">

@@ -157,7 +157,7 @@ public sealed class UpdateInstallTests(UpdateInstallServerFixture fixture, Playw
     [Fact]
     public async Task An_administrator_prepares_the_release_and_restarts_into_it()
     {
-        await GotoAsync("/admin/updates");
+        await GotoAsync("/admin/updates?tab=available");
         var install = Page.Locator("[data-ui-id='admin.updates.upgrade.install']");
         await Expect(install).ToHaveAttributeAsync("data-phase", "idle");
         await Expect(install).ToContainTextAsync("Install from the application");

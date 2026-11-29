@@ -245,6 +245,19 @@ const form = {
     /** Scrolls a field (by id) into view and focuses it; false when it is not on the page. */
     focusField(id) {
         const element = id ? document.getElementById(id) : null;
+        const panel = element?.closest("[data-page-tab][hidden]");
+        if (panel) {
+            document.getElementById(panel.getAttribute("aria-labelledby"))?.click();
+            const observer = new MutationObserver(() => {
+                if (!panel.hidden) {
+                    observer.disconnect();
+                    form.focusField(id);
+                }
+            });
+            observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+            setTimeout(() => observer.disconnect(), 5000);
+            return true;
+        }
         const target = focusTarget(element);
         if (!target) return false;
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -827,7 +840,15 @@ const pluginFeatures = {
     technical() { return stored("ci-plugin-feature-names") === "1"; },
     setTechnical(show) { store("ci-plugin-feature-names", show ? "1" : null); }
 };
-window.ci = { pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
+const pageTabs = {
+    anchorTab(id) {
+        return document.getElementById(id)?.closest("[data-page-tab]")?.dataset.pageTab ?? null;
+    },
+    read(page, user) { return user ? stored("ci.tab." + user + "." + page) : null; },
+    write(page, user, key) { if (user) store("ci.tab." + user + "." + page, key); }
+};
+
+window.ci = { pageTabs, pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
 
 // Popups of the page (menus such as the user menu, Components/UI/Menu; listboxes such as the chat's model picker; the language picker):
 // one shared way to close them. A component registers its open popup with ci.popup.bind(root, owner, trigger); a press (mouse, pen or

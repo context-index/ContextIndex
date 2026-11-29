@@ -5,7 +5,7 @@
     {
         var selected = item.Key == Active;
         <button type="button" role="tab" id="@TabId(item.Key)" class="ci-tab @(selected ? "ci-tab-selected" : "")" aria-selected="@(selected ? "true" : "false")"
-                aria-controls="@PanelId" tabindex="@(selected ? "0" : "-1")" data-ci-roving-item @onclick="() => Activate(item.Key)">
+                data-ui-id="@item.UiId" aria-controls="@(item.UiId is null ? PanelId : item.UiId + "-panel")" tabindex="@(selected ? "0" : "-1")" data-ci-roving-item @onclick="() => Activate(item.Key)">
             @if (!string.IsNullOrEmpty(item.Icon))
             {
                 <Icon Path="@item.Icon" Size="14" />

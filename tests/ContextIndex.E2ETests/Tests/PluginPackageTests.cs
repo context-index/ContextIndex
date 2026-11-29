@@ -156,7 +156,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     [Fact]
     public async Task The_supported_languages_show_the_analysis_level_analyzer_and_features_on_this_machine()
     {
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=code-extensions");
         var languages = Page.Locator("[data-testid=supported-languages]");
         ILocator Row(string id) => languages.Locator("tbody tr").Filter(new() { Has = Page.Locator($"[data-language={id}]") });
         await Expect(Page.GetByTestId("tree-sitter-status")).ToHaveAttributeAsync("data-state", "active");
@@ -242,7 +242,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await ExpandAsync(card);
         await Expect(Page.GetByTestId("plugin-verification")).ToHaveTextAsync("Unsigned – unverified publisher");
         await Expect(Page.GetByTestId("plugin-unverified-warning")).ToBeVisibleAsync();
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=code-extensions");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
 
         // Update: version 1 keeps running until version 2 is approved, then the switch happens without a restart.
@@ -253,7 +253,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Update installed – approve to switch");
         await ExpandAsync(card);
         await Expect(Page.GetByTestId("plugin-active-version")).ToHaveTextAsync("1.0.0");
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=code-extensions");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
         await GotoAsync("/admin/plugins");
         await ScreenshotAsync("update-available");
@@ -262,7 +262,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await ApproveInDialogAsync("acme.lines");
         await ExpectSnackbarAsync("updated to version 2.0.0 without a restart");
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("In use");
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=code-extensions");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("2.0.0");
 
         await GotoAsync("/admin/plugins");
@@ -272,7 +272,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await ConfirmDialogAsync("Remove");
         await ExpectSnackbarAsync("acme.lines was removed without a restart.");
         await Expect(CardOf("acme.lines")).ToHaveCountAsync(0);
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=code-extensions");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToHaveCountAsync(0);
         Assert.False(Directory.Exists(Path.Combine(Server.DataDirectory, "plugins", "acme.lines")));
 

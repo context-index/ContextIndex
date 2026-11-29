@@ -34,6 +34,7 @@
                             {
                                 <span class="ci-ntf-plugin ci-xs ci-muted" data-ui-id="admin.notifications.event-types.type-matrix.plugin-type">@L["PluginContributedBy", type.PluginName ?? type.PluginId]</span>
                             }
+                            else { <Badge>@L["AccelerationSource_built-in"]</Badge> }
                             @if (locked)
                             {
                                 <span class="ci-ntf-plugin-unavailable ci-xs" role="note" data-testid="ntf-type-unavailable" data-ui-id="admin.notifications.event-types.type-matrix.plugin-type.unavailable">

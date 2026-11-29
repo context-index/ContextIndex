@@ -29,7 +29,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     [Fact]
     public async Task Settings_are_validated_saved_persisted_and_take_effect()
     {
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=indexing-search");
         await SelectAsync("Default search mode", "Keyword");
         var defaultPageSize = Page.GetByLabel("Default page size");
         await defaultPageSize.FillAsync("40");
@@ -59,7 +59,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Expect(Page.Locator(".ci-badge").Filter(new() { HasTextRegex = new Regex("^Keyword$") }).First).ToBeVisibleAsync();
 
         // Discard and restore defaults.
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=indexing-search");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Restore defaults" }).ClickAsync();
         await ConfirmDialogAsync("Restore defaults");
         await Expect(SelectedOption("Default search mode")).ToHaveTextAsync("Hybrid");
@@ -70,6 +70,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
         await ExpectSnackbarAsync("Settings saved.");
 
+        await Page.Locator("[data-ui-id='admin.settings.tab.privacy-retention']").ClickAsync();
         // Deleting audit entries is off by default and needs a second confirmation.
         await Expect(Page.GetByLabel("Delete audit entries after (days)")).ToHaveValueAsync("0");
         await Page.GetByLabel("Delete audit entries after (days)").FillAsync("400");
@@ -95,7 +96,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     [Fact]
     public async Task The_NPU_option_without_the_plugin_leads_to_the_plugin_and_changes_nothing()
     {
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=indexing-search");
         var option = Page.Locator("#settings-use-npu");
         await Expect(option).ToBeAttachedAsync();
         var note = Page.GetByTestId("resource-limits-npu-note");
@@ -128,7 +129,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     [Fact]
     public async Task Resource_limits_explain_warn_above_eighty_percent_save_and_are_audited()
     {
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=indexing-search");
         var section = Page.Locator("[data-ui-id='admin.settings.resource-limits']");
         await Expect(section).ToBeVisibleAsync();
         await Expect(section.Locator("[data-ui-id='admin.settings.resource-limits.explanation']")).ToContainTextAsync("cannot limit other applications");

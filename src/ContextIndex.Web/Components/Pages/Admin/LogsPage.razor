@@ -38,7 +38,7 @@
     {
         <p class="ci-help ci-m0" data-testid="logs-store-facts">
             @L["LogsStoreFacts", s.Folder, Ui.Bytes(s.Streams.FirstOrDefault(x => x.Stream == stream)?.TotalBytes ?? 0), oldest is { } o ? Ui.Date(o) : "–", s.FreeBytes is { } free ? Ui.Bytes(free) : "–"]
-            <a href="/admin/observability">@L["LogsSettingsLink"]</a>
+            <a href="/admin/observability?tab=status#obs-store-enabled">@L["LogsSettingsLink"]</a>
         </p>
         @if (!s.Enabled)
         {
