@@ -48,11 +48,12 @@ a { text-decoration: underline; }
 <!--[if mso]><table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="ci-container" style="width:100%;max-width:600px;" dir="{{dir}}">
 <tr>
-<td style="background-color:#0f1420;border-radius:12px 12px 0 0;padding:18px 32px;" class="ci-pad" align="{{align}}">
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" dir="{{dir}}">
+<td style="background-color:#0f1420;border-radius:12px 12px 0 0;padding:18px 32px;" class="ci-pad" align="left" dir="ltr">
+<!-- The brand (logo + English name) stays left-to-right on the left in every language, also in right-to-left mails (owner 2026-11-29). -->
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" dir="ltr" align="left">
 <tr>
 <td style="vertical-align:middle;"><img src="{{logoSrc}}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border-radius:8px;"></td>
-<td style="vertical-align:middle;padding-{{start}}:12px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;font-weight:700;letter-spacing:-0.2px;color:#ffffff;">{{brand}}</td>
+<td style="vertical-align:middle;padding-left:12px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;font-weight:700;letter-spacing:-0.2px;color:#ffffff;">{{brand}}</td>
 </tr>
 </table>
 </td>
