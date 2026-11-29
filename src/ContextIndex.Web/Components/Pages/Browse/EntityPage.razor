@@ -65,179 +65,190 @@ else
         <Callout Tone="Tone.Info" Dense="true">@note</Callout>
     }
 
-    <Tabs Label="@L["EntityViews"]" Active="@activeTab" ActiveChanged="TabChangedAsync">
-        <TabPanel Key="relationships" Title="@L["Relationships"]" Icon="@Icons.Relation" Count="@(details.Outgoing.Count + details.Incoming.Count)">
-            @if (details.Truncated)
-            {
-                <Callout Tone="Tone.Info" Dense="true">@L["RelationshipsTruncated"]</Callout>
-            }
-            <div class="ci-page-grid">
-                <div class="ci-stack">
-                    <Section Flush="true" Description="@L["OutgoingHint"]">
-                        <TitleContent>@L["OutgoingRelationships"] (@details.Outgoing.Count)</TitleContent>
-                        <ChildContent><RelationshipTable Items="details.Outgoing" OtherHeader="@L["Target"]" Caption="@L["OutgoingRelationships"]" /></ChildContent>
-                    </Section>
-                    <Section Flush="true" Description="@L["IncomingHint"]">
-                        <TitleContent>@L["IncomingRelationships"] (@details.Incoming.Count)</TitleContent>
-                        <ChildContent><RelationshipTable Items="details.Incoming" OtherHeader="@L["SourceEntity"]" Caption="@L["IncomingRelationships"]" /></ChildContent>
-                    </Section>
-                </div>
-                <div class="ci-stack">
-                    <Section>
-                        <TitleContent>@L["Definitions"] <Badge>@details.Definitions.Count</Badge></TitleContent>
-                        <ChildContent>
-                            @foreach (var definition in details.Definitions)
-                            {
-                                <div class="ci-definition">
-                                    <div class="ci-cluster">
-                                        <CertaintyBadge Certainty="@definition.Location.Certainty" />
-                                        @if (!string.IsNullOrEmpty(definition.Origin))
-                                        {
-                                            <span class="ci-help">@definition.Origin</span>
-                                        }
-                                    </div>
-                                    <LocationLink Location="@definition.Location" />
-                                    @if (!string.IsNullOrEmpty(definition.Signature))
+    <PageTabs PageId="explore.entity" Label="@L["EntityViews"]" Items="Views" Viewed="TabChangedAsync" Context="selected">
+        @switch (selected)
+        {
+            case "overview":
+                <Section Id="definitions">
+                    <TitleContent>@L["Definitions"] <Badge>@details.Definitions.Count</Badge></TitleContent>
+                    <ChildContent>
+                        @if (details.Definitions.Count > 10)
+                        {
+                            <TextField @bind-Value="definitionQuery" Immediate="true" Label="@L["Search"]" />
+                        }
+                        @foreach (var definition in details.Definitions.Where(d => details.Definitions.Count <= 10 || ListSearch.Matches(definitionQuery, d.Location.Path, d.Location.Source, d.Signature, d.Description, d.Origin)))
+                        {
+                            <div class="ci-definition">
+                                <div class="ci-cluster">
+                                    <CertaintyBadge Certainty="@definition.Location.Certainty" />
+                                    @if (!string.IsNullOrEmpty(definition.Origin))
                                     {
-                                        <CodeBlock Code="@definition.Signature" Copy="false" MaxHeight="200px" />
-                                    }
-                                    @if (!string.IsNullOrEmpty(definition.Description))
-                                    {
-                                        <p class="ci-small ci-text-2">@definition.Description</p>
-                                    }
-                                    @if (definition.Properties is { Count: > 0 })
-                                    {
-                                        <dl class="ci-props">
-                                            @foreach (var (propertyName, propertyValue) in definition.Properties.OrderBy(p => p.Key, StringComparer.Ordinal))
-                                            {
-                                                <div><dt class="ci-mono">@propertyName</dt><dd class="ci-break">@propertyValue</dd></div>
-                                            }
-                                        </dl>
+                                        <span class="ci-help">@definition.Origin</span>
                                     }
                                 </div>
+                                <LocationLink Location="@definition.Location" />
+                                @if (!string.IsNullOrEmpty(definition.Signature))
+                                {
+                                    <CodeBlock Code="@definition.Signature" Copy="false" MaxHeight="200px" />
+                                }
+                                @if (!string.IsNullOrEmpty(definition.Description))
+                                {
+                                    <p class="ci-small ci-text-2">@definition.Description</p>
+                                }
+                                @if (definition.Properties is { Count: > 0 })
+                                {
+                                    <dl class="ci-props">
+                                        @foreach (var (propertyName, propertyValue) in definition.Properties.OrderBy(p => p.Key, StringComparer.Ordinal))
+                                        {
+                                            <div><dt class="ci-mono">@propertyName</dt><dd class="ci-break">@propertyValue</dd></div>
+                                        }
+                                    </dl>
+                                }
+                            </div>
+                        }
+                    </ChildContent>
+                </Section>
+                @if (details.Children.Count > 0)
+                {
+                    <Section Id="children">
+                        <TitleContent>@L["Children"] <Badge>@details.Children.Count</Badge></TitleContent>
+                        <ChildContent>
+                            @if (details.Children.Count > 10)
+                            {
+                                <TextField @bind-Value="memberQuery" Label="@L["Search"]" Immediate="true" />
                             }
+                            <ul class="ci-children" role="list">
+                                @foreach (var child in details.Children.Where(child => details.Children.Count <= 10 || string.IsNullOrWhiteSpace(memberQuery) || child.Name.Contains(memberQuery, StringComparison.CurrentCultureIgnoreCase)))
+                                {
+                                    <li @key="child.Key">
+                                        <a href="@Ui.EntityUrl(child.Key)" class="ci-mono">@child.Name</a>
+                                        <Badge>@child.Kind</Badge>
+                                        <span class="ci-help">@L["LineNumber", child.PrimaryLocation.StartLine]</span>
+                                    </li>
+                                }
+                            </ul>
                         </ChildContent>
                     </Section>
-                    @if (details.Children.Count > 0)
-                    {
-                        <Section>
-                            <TitleContent>@L["Children"] <Badge>@details.Children.Count</Badge></TitleContent>
-                            <ChildContent>
-                                <ul class="ci-children" role="list">
-                                    @foreach (var child in details.Children)
+                }
+                break;
+            case "relationships":
+                @if (details.Truncated)
+                {
+                    <Callout Tone="Tone.Info" Dense="true">@L["RelationshipsTruncated"]</Callout>
+                }
+                        <Section Flush="true" Id="outgoing" Description="@L["OutgoingHint"]">
+                            <TitleContent>@L["OutgoingRelationships"] (@details.Outgoing.Count)</TitleContent>
+                            <ChildContent><RelationshipTable Searchable="true" Items="details.Outgoing" OtherHeader="@L["Target"]" Caption="@L["OutgoingRelationships"]" /></ChildContent>
+                        </Section>
+                        <Section Flush="true" Id="incoming" Description="@L["IncomingHint"]">
+                            <TitleContent>@L["IncomingRelationships"] (@details.Incoming.Count)</TitleContent>
+                            <ChildContent><RelationshipTable Searchable="true" Items="details.Incoming" OtherHeader="@L["SourceEntity"]" Caption="@L["IncomingRelationships"]" /></ChildContent>
+                        </Section>
+                break;
+            case "trace":
+                <Card>
+                    <TraceOptions @bind-Direction="traceDirection" @bind-Depth="traceDepth" MaxDepth="maxDepth" @bind-Kinds="traceKinds"
+                                  @bind-IncludeUnresolved="traceIncludeUnresolved" ShowKinds="true" Busy="tracing" OnRun="RunTraceAsync" />
+                </Card>
+                @if (tracing && trace is null)
+                {
+                    <Card><Constellation /></Card>
+                }
+                @if (trace is not null)
+                {
+                    <CompletenessAlert Completeness="trace.Completeness" IncludedCertainty="@trace.IncludedCertainty" />
+                    <p class="ci-strong" aria-live="polite">@L["NodesCount", trace.Nodes.Count] · @L["EdgesCount", trace.Edges.Count]</p>
+                    <Section Flush="true" Title="@L["Entities"]">
+                        @if (trace.Nodes.Count > 10)
+                        {
+                            <TextField @bind-Value="traceQuery" Immediate="true" Label="@L["Search"]" />
+                        }
+                        <DataTable Items="trace.Nodes.Where(n => trace.Nodes.Count <= 10 || ListSearch.Matches(traceQuery, n.Key, n.Name, n.Kind)).OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Caption="@L["Entities"]" MinWidth="360px" Key="n => n.Key">
+                            <HeaderContent>
+                                <SortHeader Title="@L["Distance"]" SortBy="n => n.Distance" Numeric="true" />
+                                <SortHeader Title="@L["Name"]" SortBy="n => n.Name" />
+                                <SortHeader Title="@L["Kind"]" SortBy="n => n.Kind" Class="ci-col-sm" />
+                                <th scope="col" class="ci-col-md">@L["Projects"]</th>
+                                <th scope="col" class="ci-col-lg">@L["Location"]</th>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td class="ci-num ci-mono">@context.Distance</td>
+                                <td>
+                                    <a href="@Ui.EntityUrl(context.Key)" class="ci-mono">@context.Name</a>
+                                    @if (!context.Resolved)
                                     {
-                                        <li @key="child.Key">
-                                            <a href="@Ui.EntityUrl(child.Key)" class="ci-mono">@child.Name</a>
-                                            <Badge>@child.Kind</Badge>
-                                            <span class="ci-help">@L["LineNumber", child.PrimaryLocation.StartLine]</span>
-                                        </li>
+                                        <Badge Tone="Tone.Error" Variant="BadgeVariant.Dashed">@L["Unresolved"]</Badge>
                                     }
-                                </ul>
-                            </ChildContent>
+                                    <div class="ci-cell-sub ci-merge-sm">@context.Kind</div>
+                                    <div class="ci-merge-lg"><LocationLink Location="@context.Location" /></div>
+                                </td>
+                                <td class="ci-col-sm">@context.Kind</td>
+                                <td class="ci-col-md">@string.Join(", ", context.Projects)</td>
+                                <td class="ci-col-lg"><LocationLink Location="@context.Location" /></td>
+                            </RowTemplate>
+                        </DataTable>
+                    </Section>
+                    <Section Flush="true" Title="@L["Edges"]">
+                        <EdgeTable Searchable="true" Edges="trace.Edges" Names="NameMap(trace.Nodes)" Caption="@L["Edges"]" />
+                    </Section>
+                    @if (trace.Cycles.Count > 0)
+                    {
+                        <Section Title="@L["Cycles"]">
+                            @foreach (var cycle in trace.Cycles)
+                            {
+                                <p class="ci-mono ci-break ci-small">@string.Join(" → ", cycle)</p>
+                            }
                         </Section>
                     }
-                </div>
-            </div>
-        </TabPanel>
-        <TabPanel Key="trace" Title="@L["Trace"]" Icon="@Icons.Branch">
-            <Card>
-                <TraceOptions @bind-Direction="traceDirection" @bind-Depth="traceDepth" MaxDepth="maxDepth" @bind-Kinds="traceKinds"
-                              @bind-IncludeUnresolved="traceIncludeUnresolved" ShowKinds="true" Busy="tracing" OnRun="RunTraceAsync" />
-            </Card>
-            @if (tracing && trace is null)
-            {
-                <Card><Constellation /></Card>
-            }
-            @if (trace is not null)
-            {
-                <CompletenessAlert Completeness="trace.Completeness" IncludedCertainty="@trace.IncludedCertainty" />
-                <p class="ci-strong" aria-live="polite">@L["NodesCount", trace.Nodes.Count] · @L["EdgesCount", trace.Edges.Count]</p>
-                <Section Flush="true" Title="@L["Entities"]">
-                    <DataTable Items="trace.Nodes.OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Caption="@L["Entities"]" MinWidth="360px" Key="n => n.Key">
-                        <HeaderContent>
-                            <SortHeader Title="@L["Distance"]" SortBy="n => n.Distance" Numeric="true" />
-                            <SortHeader Title="@L["Name"]" SortBy="n => n.Name" />
-                            <SortHeader Title="@L["Kind"]" SortBy="n => n.Kind" Class="ci-col-sm" />
-                            <th scope="col" class="ci-col-md">@L["Projects"]</th>
-                            <th scope="col" class="ci-col-lg">@L["Location"]</th>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <td class="ci-num ci-mono">@context.Distance</td>
-                            <td>
-                                <a href="@Ui.EntityUrl(context.Key)" class="ci-mono">@context.Name</a>
-                                @if (!context.Resolved)
-                                {
-                                    <Badge Tone="Tone.Error" Variant="BadgeVariant.Dashed">@L["Unresolved"]</Badge>
-                                }
-                                <div class="ci-cell-sub ci-merge-sm">@context.Kind</div>
-                                <div class="ci-merge-lg"><LocationLink Location="@context.Location" /></div>
-                            </td>
-                            <td class="ci-col-sm">@context.Kind</td>
-                            <td class="ci-col-md">@string.Join(", ", context.Projects)</td>
-                            <td class="ci-col-lg"><LocationLink Location="@context.Location" /></td>
-                        </RowTemplate>
-                    </DataTable>
-                </Section>
-                <Section Flush="true" Title="@L["Edges"]">
-                    <EdgeTable Edges="trace.Edges" Names="NameMap(trace.Nodes)" Caption="@L["Edges"]" />
-                </Section>
-                @if (trace.Cycles.Count > 0)
-                {
-                    <Section Title="@L["Cycles"]">
-                        @foreach (var cycle in trace.Cycles)
-                        {
-                            <p class="ci-mono ci-break ci-small">@string.Join(" → ", cycle)</p>
-                        }
-                    </Section>
+                    @if (trace.UnresolvedEdges.Count > 0)
+                    {
+                        <Section Flush="true">
+                            <TitleContent>@L["UnresolvedReferences"] <Badge Tone="Tone.Warning">@trace.UnresolvedEdges.Count</Badge></TitleContent>
+                            <ChildContent><EdgeTable Searchable="true" Edges="trace.UnresolvedEdges" Names="NameMap(trace.Nodes)" Caption="@L["UnresolvedReferences"]" /></ChildContent>
+                        </Section>
+                    }
                 }
-                @if (trace.UnresolvedEdges.Count > 0)
+                break;
+            case "impact":
+                <Card>
+                    <div class="ci-form-row">
+                        <NumberField TValue="int" @bind-Value="impactDepth" Label="@L["Depth"]" Min="1" Max="@maxDepth.ToString()" Class="ci-depth-field" />
+                        <Checkbox Switch="true" @bind-Value="impactIncludeInferred" Label="@L["IncludeInferred"]" />
+                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="RunImpactAsync" Loading="analyzing">@L["AnalyzeImpact"]</Button>
+                        <Button Href="@($"/impact?key={Uri.EscapeDataString(entity.Key)}")" Variant="ButtonVariant.Ghost" IconEnd="@Icons.ArrowRight">@L["OpenImpactAnalysis"]</Button>
+                    </div>
+                </Card>
+                @if (analyzing && impact is null)
                 {
-                    <Section Flush="true">
-                        <TitleContent>@L["UnresolvedReferences"] <Badge Tone="Tone.Warning">@trace.UnresolvedEdges.Count</Badge></TitleContent>
-                        <ChildContent><EdgeTable Edges="trace.UnresolvedEdges" Names="NameMap(trace.Nodes)" Caption="@L["UnresolvedReferences"]" /></ChildContent>
-                    </Section>
+                    <Card><Constellation /></Card>
                 }
-            }
-        </TabPanel>
-        <TabPanel Key="impact" Title="@L["Impact"]" Icon="@Icons.Impact">
-            <Card>
-                <div class="ci-form-row">
-                    <NumberField TValue="int" @bind-Value="impactDepth" Label="@L["Depth"]" Min="1" Max="@maxDepth.ToString()" Class="ci-depth-field" />
-                    <Checkbox Switch="true" @bind-Value="impactIncludeInferred" Label="@L["IncludeInferred"]" />
-                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="RunImpactAsync" Loading="analyzing">@L["AnalyzeImpact"]</Button>
-                    <Button Href="@($"/impact?key={Uri.EscapeDataString(entity.Key)}")" Variant="ButtonVariant.Ghost" IconEnd="@Icons.ArrowRight">@L["OpenImpactAnalysis"]</Button>
-                </div>
-            </Card>
-            @if (analyzing && impact is null)
-            {
-                <Card><Constellation /></Card>
-            }
-            @if (impact is not null)
-            {
-                <ImpactReportView Report="impact" />
-            }
-        </TabPanel>
-        <TabPanel Key="diagram" Title="@L["Diagram"]" Icon="@Icons.Graph">
-            <Card>
-                <TraceOptions @bind-Direction="diagramDirection" @bind-Depth="diagramDepth" MaxDepth="maxDepth" Busy="drawing" OnRun="RunDiagramAsync"
-                              RunLabel="@L["RenderDiagram"]" />
-            </Card>
-            @if (drawing && diagram is null)
-            {
-                <Card><Constellation /></Card>
-            }
-            @if (diagram is not null)
-            {
-                <CompletenessAlert Completeness="diagram.Completeness" IncludedCertainty="@diagram.IncludedCertainty" />
-                @if (diagram.Nodes.Count > MermaidRenderer.MaxNodes)
+                @if (impact is not null)
                 {
-                    <Callout Tone="Tone.Info" Dense="true">@L["DiagramNodeLimit", MermaidRenderer.MaxNodes]</Callout>
+                    <ImpactReportView Report="impact" />
                 }
-                <GraphWorkbench Graph="diagram" Title="@L["DependencyGraph"]" Subtitle="@L["DiagramHint"]" />
-                <CodeBlock Code="@mermaid" Language="mermaid" Title="@L["MermaidSource"]" TestId="mermaid-source" />
-            }
-        </TabPanel>
-    </Tabs>
+                break;
+            case "diagram":
+                <Card>
+                    <TraceOptions @bind-Direction="diagramDirection" @bind-Depth="diagramDepth" MaxDepth="maxDepth" Busy="drawing" OnRun="RunDiagramAsync"
+                                  RunLabel="@L["RenderDiagram"]" />
+                </Card>
+                @if (drawing && diagram is null)
+                {
+                    <Card><Constellation /></Card>
+                }
+                @if (diagram is not null)
+                {
+                    <CompletenessAlert Completeness="diagram.Completeness" IncludedCertainty="@diagram.IncludedCertainty" />
+                    @if (diagram.Nodes.Count > MermaidRenderer.MaxNodes)
+                    {
+                        <Callout Tone="Tone.Info" Dense="true">@L["DiagramNodeLimit", MermaidRenderer.MaxNodes]</Callout>
+                    }
+                    <GraphWorkbench Graph="diagram" Title="@L["DependencyGraph"]" Subtitle="@L["DiagramHint"]" />
+                    <CodeBlock Code="@mermaid" Language="mermaid" Title="@L["MermaidSource"]" TestId="mermaid-source" />
+                }
+                break;
+        }
+    </PageTabs>
 }
 </div>
 
@@ -246,7 +257,6 @@ else
     [SupplyParameterFromQuery(Name = "inferred")] private bool? InferredParameter { get; set; }
     [SupplyParameterFromQuery(Name = "approved")] private bool? ApprovedParameter { get; set; }
     [SupplyParameterFromQuery(Name = "committed")] private bool? CommittedParameter { get; set; }
-    [SupplyParameterFromQuery(Name = "tab")] private string? TabParameter { get; set; }
 
     private EntityDetails? details;
     private IReadOnlyList<EntitySummary>? candidates;
@@ -256,7 +266,7 @@ else
     private bool approvedOnly;
     private bool committedOnly;
     private string? loadedKey;
-    private string activeTab = "relationships";
+    private string activeTab = "overview";
     private int maxDepth = 8;
 
     private TraversalDirection traceDirection = TraversalDirection.Downstream;
@@ -306,7 +316,8 @@ else
             trace = null;
             impact = null;
             diagram = null;
-            activeTab = TabParameter?.ToLowerInvariant() is "trace" or "impact" or "diagram" ? TabParameter.ToLowerInvariant() : "relationships";
+            memberQuery = null;
+            activeTab = "overview";
         }
         await LoadAsync();
         if (details is not null) Shell.SetCrumbs(details.Entity.Name);
@@ -357,6 +368,7 @@ else
 
     private async Task TabChangedAsync(string key)
     {
+        CountFeature("explore.entity.tab." + key);
         activeTab = key;
         await LoadActiveTabAsync();
     }

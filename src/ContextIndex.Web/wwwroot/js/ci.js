@@ -565,7 +565,7 @@ document.documentElement.addEventListener("click", (event) => {
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
     const id = fragmentOf(link);
-    if (id === null) return;
+    if (id === null || (id && !document.getElementById(id) && document.querySelector(".ci-page-tabs"))) return;
     event.preventDefault();
     if (id && !document.getElementById(id) && document.querySelector("[data-ci-model-tabs]") && window.Blazor) {
         window.Blazor.navigateTo(location.pathname + location.search + "#" + encodeURIComponent(id));

@@ -301,6 +301,8 @@ projeto para PostgreSQL mais tarde.</span> Corrija a ligação em [Ligações de
 
 ## A página do projeto {#the-project-page}
 
+A visão geral mostra os totais e a estrutura. Nas fontes, pode editar as pastas e os projetos associados. A indexação reúne o agendamento, os limites de desempenho e as execuções recentes. Na pesquisa encontra os modelos de embeddings, os espaços vetoriais e as composições. Nas definições pode gerir o projeto e a base de dados. Pode mudar de separador antes de guardar.
+
 Clicar num projeto abre a respetiva página (`/projects/<id>`). Os leitores veem a mesma página só de leitura, com a nota <span
 class="ci-ui" data-key="ProjectReadOnly">Pode ler este projeto, mas não alterar a respetiva configuração.</span>
 
@@ -333,7 +335,7 @@ class="ci-ui" data-key="ProjectReadOnly">Pode ler este projeto, mas não alterar
 3. <span class="ci-ui" data-key="Documents">Documentos</span>, <span class="ci-ui" data-key="Entities">Entidades</span>, <span class="ci-ui" data-key="Edges">Relações</span> (<span
    class="ci-ui">… não resolvidas</span>) e <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> (fragmentos com embeddings / todos os fragmentos, com o modelo de embedding ou <span
    class="ci-ui" data-key="SemanticSearchDisabled">Pesquisa semântica desativada</span>).
-4. [Geral](#general).
+4. <span class="ci-ui" data-key="NavOverview">Vista geral</span> · <span class="ci-ui" data-key="Sources">Origens</span> · <span class="ci-ui" data-key="Indexing">Indexação</span> · <span class="ci-ui" data-key="Search">Pesquisar</span> · <span class="ci-ui" data-key="Settings">Definições</span>.
 
 As secções abaixo: [Pastas de origem](#source-folders), [Projetos ligados](#linked-projects), a [barra de gravação](#saving),
 [Base de dados de conhecimento](#knowledge-database) (para quem pode gerir o projeto), [Estrutura](#structure), <span class="ci-ui" data-key="RecentRuns">Execuções recentes</span>
@@ -620,6 +622,8 @@ projeto.</span>
 
 ## Estatísticas e qualidade {#statistics-and-quality}
 
+A visão geral mostra a atualidade do índice, a cobertura, o débito e a estimativa de reconstrução. A qualidade do conhecimento apresenta as lacunas e os limites dos ficheiros. O histórico de indexação mostra as durações e os registos das execuções. A utilização mostra a atividade no período selecionado.
+
 <span class="ci-ui" data-key="ProjectStatistics">Estatísticas e qualidade</span> na página do projeto abre `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Estatísticas de indexação,
 atualidade, estimativa de reindexação, qualidade do conhecimento e utilização deste projeto.</span>
 
@@ -642,8 +646,7 @@ atualidade, estimativa de reindexação, qualidade do conhecimento e utilizaçã
    (<span class="ci-ui">… fragmentos · … secções</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Cobertura de embeddings</span> (<span class="ci-ui">… de … fragmentos
    com embedding</span>), <span class="ci-ui" data-key="Entities">Entidades</span> (<span class="ci-ui">… relações · … não resolvidas</span>) e <span
    class="ci-ui" data-key="Freshness">Atualidade</span> (<span class="ci-ui">última execução: … · … em fila</span>).
-3. Os separadores <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexação</span>, <span class="ci-ui" data-key="KnowledgeQuality">Qualidade do conhecimento</span> e <span class="ci-ui" data-key="NtfGroup_usage">Utilização</span>. O separador faz
-   parte do endereço (`?tab=quality`), pelo que uma ligação abre o mesmo separador.
+3. <span class="ci-ui" data-key="NavOverview">Vista geral</span> · <span class="ci-ui" data-key="KnowledgeQuality">Qualidade do conhecimento</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Histórico de indexação</span> · <span class="ci-ui" data-key="Usage">Utilização</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">Durações e débito</span>: <span class="ci-ui" data-key="LastRun">Última execução</span>, <span class="ci-ui" data-key="LastFullRebuild">Última reconstrução completa</span>, <span
    class="ci-ui" data-key="AverageFullRebuild">Reconstrução completa média</span>, <span class="ci-ui" data-key="AverageIncremental">Execução incremental média</span>, <span class="ci-ui" data-key="AverageQueueWait">Espera média em fila</span>
    e <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Débito</span> (<span class="ci-ui">… ficheiros/s · … MB/s lidos · … embeddings/s</span>).
@@ -652,8 +655,10 @@ atualidade, estimativa de reindexação, qualidade do conhecimento e utilizaçã
 6. <span class="ci-ui" data-key="EmbeddingModel">Modelo de embedding</span>: perfil (<span class="ci-ui" data-key="ChatOptionDefault">Predefinição</span> quando segue a predefinição), fornecedor, modelo,
    dimensões, estado e <span class="ci-ui" data-key="PendingEmbeddings">Embeddings pendentes</span>.
 
-Mais abaixo no separador Indexação: <span class="ci-ui" data-key="ContentByKind">Conteúdo por tipo</span> (<span class="ci-ui" data-key="DocumentsByKind">Documentos por tipo</span>, <span
-class="ci-ui" data-key="EntitiesByKind">Entidades por tipo</span>), <span class="ci-ui" data-key="RunHistoryChart">Durações das execuções</span> (<span class="ci-ui">Duração das últimas … execuções; espera em fila
+**Vista geral** — <span class="ci-ui" data-key="ContentByKind">Conteúdo por tipo</span> (<span class="ci-ui" data-key="DocumentsByKind">Documentos por tipo</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Entidades por tipo</span>).
+
+**Histórico de indexação** — <span class="ci-ui" data-key="RunHistoryChart">Durações das execuções</span> (<span class="ci-ui">Duração das últimas … execuções; espera em fila
 empilhada por cima, reconstruções completas destacadas.</span>) e <span class="ci-ui" data-key="RecentRuns">Execuções recentes</span> com uma ligação <span class="ci-ui" data-key="RunLog">Registo</span> por
 execução. Quando o índice está desatualizado, um aviso indica <span class="ci-ui" data-key="IndexStaleTitle">O índice está desatualizado</span> — <span class="ci-ui">A última execução de indexação
 bem-sucedida foi ….</span>

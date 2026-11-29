@@ -300,6 +300,8 @@ el proyecto a PostgreSQL más adelante.</span> Corrija la conexión en [Conexion
 
 ## La página del proyecto {#the-project-page}
 
+La vista general muestra los totales y la estructura. En las fuentes puedes editar las carpetas y los proyectos vinculados. La indexación reúne el calendario, los límites de rendimiento y las ejecuciones recientes. En la búsqueda encontrarás los modelos de embeddings, los espacios vectoriales y las composiciones. En los ajustes puedes editar los datos del proyecto y gestionar la base de datos. Puedes cambiar de pestaña antes de guardar.
+
 Al hacer clic en un proyecto, se abre su página (`/projects/<id>`). Los lectores ven la misma página en modo de solo lectura, con la nota <span
 class="ci-ui" data-key="ProjectReadOnly">Puede leer este proyecto, pero no cambiar su configuración.</span>
 
@@ -332,7 +334,7 @@ class="ci-ui" data-key="ProjectReadOnly">Puede leer este proyecto, pero no cambi
 3. <span class="ci-ui" data-key="Documents">Documentos</span>, <span class="ci-ui" data-key="Entities">Entidades</span>, <span class="ci-ui" data-key="Edges">Relaciones</span> (<span
    class="ci-ui">… sin resolver</span>) y <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> (fragmentos con embeddings / total de fragmentos, con el modelo de embeddings o <span
    class="ci-ui" data-key="SemanticSearchDisabled">Búsqueda semántica deshabilitada</span>).
-4. [General](#general).
+4. <span class="ci-ui" data-key="NavOverview">Resumen</span> · <span class="ci-ui" data-key="Sources">Orígenes</span> · <span class="ci-ui" data-key="Indexing">Indexación</span> · <span class="ci-ui" data-key="Search">Buscar</span> · <span class="ci-ui" data-key="Settings">Configuración</span>.
 
 Las secciones siguientes: [Carpetas de origen](#source-folders), [Proyectos vinculados](#linked-projects), la [barra de guardado](#saving),
 [Base de datos de conocimiento](#knowledge-database) (para quienes pueden gestionar el proyecto), [Estructura](#structure), <span class="ci-ui" data-key="RecentRuns">Ejecuciones recientes</span>
@@ -618,6 +620,8 @@ proyecto.</span>
 
 ## Estadísticas y calidad {#statistics-and-quality}
 
+La vista general muestra la actualidad del índice, la cobertura, el rendimiento y la estimación de reconstrucción. La calidad del conocimiento recoge carencias y límites de archivos. El historial de indexación muestra las duraciones y los registros de cada ejecución. El uso muestra la actividad del período seleccionado.
+
 <span class="ci-ui" data-key="ProjectStatistics">Estadísticas y calidad</span> en la página del proyecto abre `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Estadísticas de indexación,
 actualidad, estimación de reindexación, calidad del conocimiento y uso de este proyecto.</span>
 
@@ -640,8 +644,7 @@ actualidad, estimación de reindexación, calidad del conocimiento y uso de este
    (<span class="ci-ui">… fragmentos · … secciones</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Cobertura de embeddings</span> (<span class="ci-ui">… de … fragmentos
    con embeddings</span>), <span class="ci-ui" data-key="Entities">Entidades</span> (<span class="ci-ui">… relaciones · … sin resolver</span>) y <span
    class="ci-ui" data-key="Freshness">Actualidad</span> (<span class="ci-ui">última ejecución: … · … en cola</span>).
-3. Las pestañas <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexación</span>, <span class="ci-ui" data-key="KnowledgeQuality">Calidad del conocimiento</span> y <span class="ci-ui" data-key="NtfGroup_usage">Uso</span>. La pestaña
-   forma parte de la dirección (`?tab=quality`), por lo que un enlace abre la misma pestaña.
+3. <span class="ci-ui" data-key="NavOverview">Resumen</span> · <span class="ci-ui" data-key="KnowledgeQuality">Calidad del conocimiento</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Historial de indexación</span> · <span class="ci-ui" data-key="Usage">Uso</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">Duraciones y rendimiento</span>: <span class="ci-ui" data-key="LastRun">Última ejecución</span>, <span class="ci-ui" data-key="LastFullRebuild">Última reconstrucción completa</span>, <span
    class="ci-ui" data-key="AverageFullRebuild">Reconstrucción completa media</span>, <span class="ci-ui" data-key="AverageIncremental">Ejecución incremental media</span>, <span class="ci-ui" data-key="AverageQueueWait">Espera media en cola</span>
    y <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Rendimiento</span> (<span class="ci-ui">… archivos/s · … MB/s leídos · … embeddings/s</span>).
@@ -650,8 +653,10 @@ actualidad, estimación de reindexación, calidad del conocimiento y uso de este
 6. <span class="ci-ui" data-key="EmbeddingModel">Modelo de embeddings</span>: perfil (<span class="ci-ui" data-key="AiIsDefault">Predeterminado</span> cuando utiliza el predeterminado), proveedor, modelo,
    dimensiones, estado y <span class="ci-ui" data-key="PendingEmbeddings">Embeddings pendientes</span>.
 
-Más abajo en la pestaña Indexación: <span class="ci-ui" data-key="ContentByKind">Contenido por tipo</span> (<span class="ci-ui" data-key="DocumentsByKind">Documentos por tipo</span>, <span
-class="ci-ui" data-key="EntitiesByKind">Entidades por tipo</span>), <span class="ci-ui" data-key="RunHistoryChart">Duración de las ejecuciones</span> (<span class="ci-ui">Duración de las últimas … ejecuciones; la espera en cola
+**Resumen** — <span class="ci-ui" data-key="ContentByKind">Contenido por tipo</span> (<span class="ci-ui" data-key="DocumentsByKind">Documentos por tipo</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Entidades por tipo</span>).
+
+**Historial de indexación** — <span class="ci-ui" data-key="RunHistoryChart">Duración de las ejecuciones</span> (<span class="ci-ui">Duración de las últimas … ejecuciones; la espera en cola
 se apila encima y las reconstrucciones completas se resaltan.</span>) y <span class="ci-ui" data-key="RecentRuns">Ejecuciones recientes</span> con un enlace <span class="ci-ui" data-key="RunLog">Registro</span> por
 ejecución. Cuando el índice es antiguo, una advertencia indica <span class="ci-ui" data-key="IndexStaleTitle">El índice está desactualizado</span> — <span class="ci-ui">La última ejecución de indexación
 correcta fue ….</span>

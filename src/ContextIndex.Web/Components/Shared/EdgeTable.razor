@@ -1,7 +1,11 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<DataTable Items="Edges" Caption="@(Caption ?? L["Relationships"])" MinWidth="320px" TestId="edge-table">
+@if (Searchable && Edges.Count > 10)
+{
+    <TextField @bind-Value="query" Immediate="true" Label="@L["Search"]" />
+}
+<DataTable Items="@((!Searchable || Edges.Count <= 10 || string.IsNullOrWhiteSpace(query) ? Edges : Edges.Where(e => ListSearch.Matches(query, e.Kind, Name(e.From), Name(e.To))).ToList()))" Caption="@(Caption ?? L["Relationships"])" MinWidth="320px" TestId="edge-table">
     <HeaderContent>
         <SortHeader Title="@L["From"]" SortBy="e => Name(e.From)" />
         <SortHeader Title="@L["RelationKind"]" SortBy="e => e.Kind" />

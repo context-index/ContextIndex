@@ -580,17 +580,18 @@ public sealed partial class DocsScenario
         // The project page.
         await TryShotAsync("projects/detail", variant, async () =>
         {
-            await GotoAsync(page, "/projects/fastapi");
-            await page.Locator("[data-testid=folder-editor]").First.WaitForAsync();
+            await GotoAsync(page, "/projects/fastapi?tab=overview");
+            await page.Locator("[data-ui-id='projects.id.tab.overview']").WaitForAsync();
             await page.WaitForTimeoutAsync(2500);
             await SettleAsync(page);
             await shots.PageAsync(page, variant, "projects/detail", "/projects/fastapi", new Regions
             {
                 { "header", ".ci-page-header-text" },
                 { "actions", ".ci-page-header-actions" },
-                { "tiles", ".ci-page > .ci-grid" },
-                { "general", ".ci-section:has(#project-name)" },
-            }, until: ".ci-section:has(#project-name)", below: 60, fade: true);
+                { "tiles", "[role=tabpanel] > .ci-grid" },
+                { "general", "[role=tablist]" },
+            }, until: "[role=tabpanel] > .ci-grid", below: 60, fade: true);
+            await page.Locator("[data-ui-id='projects.id.tab.sources']").ClickAsync();
             await shots.DetailAsync(page, variant, "projects/folder", "[data-testid=folder-editor]", new Regions
             {
                 { "head", ".ci-folder-head" },
@@ -607,6 +608,26 @@ public sealed partial class DocsScenario
                 { "git", "[data-testid=git-info]" },
             });
             await shots.DetailAsync(page, variant, "projects/savebar", ".ci-savebar", pad: 12);
+            await page.Locator("[data-ui-id='projects.id.tab.overview']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.overview'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-overview", "[id='projects.id-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.tab.sources']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.sources'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-sources", "[id='projects.id-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.tab.indexing']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.indexing'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-indexing", "[id='projects.id-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.tab.search']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.search'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-search", "[id='projects.id-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.tab.settings']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.settings'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-settings", "[id='projects.id-panel']", pad: 8);
         });
 
         // Linked projects (an unsaved link) and the save bar with unsaved changes; the page is closed without saving.
@@ -615,7 +636,7 @@ public sealed partial class DocsScenario
             var other = await page.Context.NewPageAsync();
             try
             {
-                await GotoAsync(other, "/projects/fastapi");
+                await GotoAsync(other, "/projects/fastapi?tab=sources");
                 await other.Locator("#project-links").WaitForAsync();
                 await other.Locator("#project-links .ci-section-actions button").ClickAsync();
                 await other.Locator("#project-links .ci-link-row").WaitForAsync();
@@ -643,7 +664,7 @@ public sealed partial class DocsScenario
         // The knowledge database and "Change database".
         await TryShotAsync("projects/database", variant, async () =>
         {
-            await GotoAsync(page, "/projects/gin");
+            await GotoAsync(page, "/projects/gin?tab=settings");
             var panel = page.Locator("[data-testid=project-database]");
             await panel.Locator("[data-testid=project-database-facts]").WaitForAsync();
             await panel.Locator(".ci-section-actions button").First.ClickAsync();
@@ -684,7 +705,7 @@ public sealed partial class DocsScenario
 
         await TryShotAsync("projects/structure", variant, async () =>
         {
-            await GotoAsync(page, "/projects/eshop");
+            await GotoAsync(page, "/projects/eshop?tab=overview");
             await page.Locator("[data-testid=structure-subprojects]").WaitForAsync();
             await SettleAsync(page);
             await shots.DetailAsync(page, variant, "projects/structure", "[data-testid=project-structure]", await PresentAsync(page, new Regions
@@ -700,7 +721,7 @@ public sealed partial class DocsScenario
         // Statistics & quality with its three tabs.
         await TryShotAsync("projects/statistics", variant, async () =>
         {
-            await GotoAsync(page, "/projects/eshop/statistics");
+            await GotoAsync(page, "/projects/eshop/statistics?tab=overview");
             await page.Locator("[data-testid=project-kpis]").WaitForAsync();
             await SettleAsync(page, 700);
             await shots.PageAsync(page, variant, "projects/statistics", "/projects/eshop/statistics", new Regions
@@ -712,6 +733,22 @@ public sealed partial class DocsScenario
                 { "estimate", "[data-testid=reindex-estimate]" },
                 { "embedding", "[data-testid=embedding-info]" },
             }, until: "[data-testid=embedding-info]", below: 40, fade: true);
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.overview']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.overview'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/statistics-tab-overview", "[id='projects.id.statistics-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.quality']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.quality'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/statistics-tab-quality", "[id='projects.id.statistics-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.indexing']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.indexing'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/statistics-tab-indexing", "[id='projects.id.statistics-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.usage']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.usage'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/statistics-tab-usage", "[id='projects.id.statistics-panel']", pad: 8);
             await GotoAsync(page, "/projects/eshop/statistics?tab=quality");
             await page.Locator("[data-testid=quality-report]").WaitForAsync(new() { Timeout = 60_000 });
             await SettleAsync(page, 500);
@@ -892,7 +929,7 @@ public sealed partial class DocsScenario
         });
         await TryShotAsync("explorer/entity", variant, async () =>
         {
-            await GotoAsync(page, "/explore/entity?key=" + Uri.EscapeDataString("type:org.springframework.samples.petclinic.owner.owner"));
+            await GotoAsync(page, "/explore/entity?tab=relationships&key=" + Uri.EscapeDataString("type:org.springframework.samples.petclinic.owner.owner"));
             await page.Locator("[role=tablist]").WaitForAsync(new() { Timeout = 30_000 });
             await SettleAsync(page, 700);
             await shots.PageAsync(page, variant, "explorer/entity", "/explore/entity", new Regions
@@ -901,18 +938,50 @@ public sealed partial class DocsScenario
                 { "actions", ".ci-page-header-actions" },
                 { "filters", ".ci-page > .ci-cluster-lg" },
                 { "tabs", "[role=tablist]" },
-                { "outgoing", ".ci-page-grid > .ci-stack:first-child > .ci-section:nth-child(1)" },
-                { "incoming", ".ci-page-grid > .ci-stack:first-child > .ci-section:nth-child(2)" },
-                { "definitions", ".ci-page-grid > .ci-stack:nth-child(2) > .ci-section:nth-child(1)" },
+                { "outgoing", "#outgoing" },
+                { "incoming", "#incoming" },
+                { "definitions", "[data-ui-id='explore.entity.tab.overview']" },
             }, until: "[role=tablist]", below: 640, fade: true);
+            await page.Locator("[data-ui-id='explore.entity.tab.overview']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.overview'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-overview", "[id='explore.entity-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.entity.tab.relationships']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.relationships'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-relationships", "[id='explore.entity-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.entity.tab.trace']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.trace'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-trace", "[id='explore.entity-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.entity.tab.impact']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.impact'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-impact", "[id='explore.entity-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.entity.tab.diagram']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.diagram'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-diagram", "[id='explore.entity-panel']", pad: 8);
         });
         await TryShotAsync("explorer/table", variant, async () =>
         {
-            await GotoAsync(page, "/explore/table?name=owners");
+            await GotoAsync(page, "/explore/table?name=owners&tab=columns");
             await page.Locator(".ci-page-header").WaitForAsync();
             await page.WaitForTimeoutAsync(1500);
             await SettleAsync(page);
             await shots.PageAsync(page, variant, "explorer/table", "/explore/table", until: ".ci-page-header", below: 760, fade: true);
+            await page.Locator("[data-ui-id='explore.table.tab.columns']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.table.tab.columns'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/table-tab-columns", "[id='explore.table-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.table.tab.relationships']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.table.tab.relationships'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/table-tab-relationships", "[id='explore.table-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.table.tab.definitions']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.table.tab.definitions'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/table-tab-definitions", "[id='explore.table-panel']", pad: 8);
         });
         await TryShotAsync("explorer/hierarchy", variant, async () =>
         {

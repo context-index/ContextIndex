@@ -288,6 +288,8 @@ class="ci-ui">Να δημιουργηθεί το έργο με δική του �
 
 ## Η σελίδα του έργου {#the-project-page}
 
+Η επισκόπηση δείχνει τα σύνολα και τη δομή του έργου. Στις πηγές επεξεργάζεσαι φακέλους και συνδεδεμένα έργα. Στην ευρετηρίαση βρίσκεις το πρόγραμμα, τα όρια απόδοσης και τις πρόσφατες εκτελέσεις, στην αναζήτηση τα μοντέλα ενσωμάτωσης, τους διανυσματικούς χώρους και τις συνθέσεις και στις ρυθμίσεις τα στοιχεία του έργου και τη βάση δεδομένων. Μπορείς να αλλάξεις καρτέλα πριν αποθηκεύσεις.
+
 Με ένα κλικ σε ένα έργο ανοίγει η σελίδα του (`/projects/<id>`). Οι Αναγνώστες βλέπουν την ίδια σελίδα μόνο για ανάγνωση, με τη σημείωση <span
 class="ci-ui" data-key="ProjectReadOnly">Μπορείτε να διαβάσετε αυτό το έργο, αλλά όχι να αλλάξετε τη διαμόρφωσή του.</span>
 
@@ -320,7 +322,7 @@ class="ci-ui" data-key="ProjectReadOnly">Μπορείτε να διαβάσετ�
 3. <span class="ci-ui" data-key="Documents">Έγγραφα</span>, <span class="ci-ui" data-key="Entities">Οντότητες</span>, <span class="ci-ui" data-key="Edges">Σχέσεις</span> (<span
    class="ci-ui">… ανεπίλυτες</span>) και <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Ενσωματώσεις</span> (τμήματα με ενσωματώσεις / όλα τα τμήματα, με το μοντέλο ενσωματώσεων ή την ένδειξη <span
    class="ci-ui" data-key="SemanticSearchDisabled">Η σημασιολογική αναζήτηση είναι απενεργοποιημένη</span>).
-4. [Γενικά](#general).
+4. <span class="ci-ui" data-key="NavOverview">Επισκόπηση</span> · <span class="ci-ui" data-key="Sources">Πηγές</span> · <span class="ci-ui" data-key="Indexing">Ευρετηρίαση</span> · <span class="ci-ui" data-key="Search">Αναζήτηση</span> · <span class="ci-ui" data-key="Settings">Ρυθμίσεις</span>.
 
 Οι ενότητες παρακάτω: [Φάκελοι πηγών](#source-folders), [Συνδεδεμένα έργα](#linked-projects), η [γραμμή αποθήκευσης](#saving),
 [Βάση δεδομένων γνώσης](#knowledge-database) (για όσους έχουν δικαίωμα διαχείρισης του έργου), [Δομή](#structure), <span class="ci-ui" data-key="RecentRuns">Πρόσφατες εκτελέσεις</span>
@@ -590,6 +592,8 @@ class="ci-ui" data-key="LeaveWithoutSaving">Αποχώρηση χωρίς απο
 
 ## Στατιστικά & ποιότητα {#statistics-and-quality}
 
+Η επισκόπηση δείχνει την επικαιρότητα και την κάλυψη του ευρετηρίου, τον ρυθμό επεξεργασίας και τον εκτιμώμενο χρόνο ανακατασκευής. Η ποιότητα γνώσης δείχνει κενά και όρια αρχείων. Το ιστορικό ευρετηρίασης περιλαμβάνει το διάγραμμα διάρκειας και τα αρχεία καταγραφής των εκτελέσεων. Η χρήση δείχνει τη δραστηριότητα της επιλεγμένης περιόδου.
+
 Η επιλογή <span class="ci-ui" data-key="ProjectStatistics">Στατιστικά & ποιότητα</span> στη σελίδα του έργου ανοίγει το `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Στατιστικά ευρετηρίασης,
 επικαιρότητα, εκτίμηση επανευρετηρίασης, ποιότητα γνώσης και χρήση αυτού του έργου.</span>
 
@@ -611,8 +615,7 @@ class="ci-ui" data-key="LeaveWithoutSaving">Αποχώρηση χωρίς απο
    <span class="ci-ui" data-key="DocsCodeFiles">Αρχεία τεκμηρίωσης / κώδικα</span> (<span class="ci-ui">… άλλα αρχεία</span>), <span class="ci-ui" data-key="ContentSize">Μέγεθος περιεχομένου</span>
    (<span class="ci-ui">… τμήματα · … ενότητες</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Κάλυψη ενσωματώσεων</span> (<span class="ci-ui">… από … τμήματα με ενσωμάτωση</span>), <span class="ci-ui" data-key="Entities">Οντότητες</span> (<span class="ci-ui">… σχέσεις · … ανεπίλυτες</span>) και <span
    class="ci-ui" data-key="Freshness">Επικαιρότητα</span> (<span class="ci-ui">τελευταία εκτέλεση: … · … σε αναμονή</span>).
-3. Οι καρτέλες <span class="ci-ui" data-key="BudgetCategoryIndexing">Ευρετηρίαση</span>, <span class="ci-ui" data-key="KnowledgeQuality">Ποιότητα γνώσης</span> και <span class="ci-ui" data-key="NtfGroup_usage">Χρήση</span>. Η καρτέλα
-   αποτελεί μέρος της διεύθυνσης (`?tab=quality`), επομένως ένας σύνδεσμος ανοίγει την ίδια καρτέλα.
+3. <span class="ci-ui" data-key="NavOverview">Επισκόπηση</span> · <span class="ci-ui" data-key="KnowledgeQuality">Ποιότητα γνώσης</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Ιστορικό ευρετηρίασης</span> · <span class="ci-ui" data-key="Usage">Χρήση</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">Διάρκειες και ρυθμαπόδοση</span>: <span class="ci-ui" data-key="LastRun">Τελευταία εκτέλεση</span>, <span class="ci-ui" data-key="LastFullRebuild">Τελευταία πλήρης αναδημιουργία</span>, <span
    class="ci-ui" data-key="AverageFullRebuild">Μέση πλήρης αναδημιουργία</span>, <span class="ci-ui" data-key="AverageIncremental">Μέση σταδιακή εκτέλεση</span>, <span class="ci-ui" data-key="AverageQueueWait">Μέση αναμονή στην ουρά</span>
    και <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Ρυθμαπόδοση</span> (<span class="ci-ui">… αρχεία/s · … MB/s ανάγνωση · … ενσωματώσεις/s</span>).
@@ -621,8 +624,10 @@ class="ci-ui" data-key="LeaveWithoutSaving">Αποχώρηση χωρίς απο
 6. <span class="ci-ui" data-key="EmbeddingModel">Μοντέλο ενσωματώσεων</span>: προφίλ (<span class="ci-ui" data-key="AiIsDefault">Προεπιλογή</span> όταν ακολουθεί την προεπιλογή), πάροχος, μοντέλο,
    διαστάσεις, κατάσταση και <span class="ci-ui" data-key="PendingEmbeddings">Ενσωματώσεις σε εκκρεμότητα</span>.
 
-Πιο κάτω στην καρτέλα Ευρετηρίαση: <span class="ci-ui" data-key="ContentByKind">Περιεχόμενο ανά είδος</span> (<span class="ci-ui" data-key="DocumentsByKind">Έγγραφα ανά είδος</span>, <span
-class="ci-ui" data-key="EntitiesByKind">Οντότητες ανά είδος</span>), <span class="ci-ui" data-key="RunHistoryChart">Διάρκειες εκτελέσεων</span> (<span class="ci-ui">Διάρκεια των τελευταίων … εκτελέσεων· η αναμονή στην ουρά στοιβάζεται από πάνω, οι πλήρεις αναδημιουργίες επισημαίνονται.</span>) και <span class="ci-ui" data-key="RecentRuns">Πρόσφατες εκτελέσεις</span> με έναν σύνδεσμο <span class="ci-ui" data-key="RunLog">Αρχείο καταγραφής</span> ανά
+**Επισκόπηση** — <span class="ci-ui" data-key="ContentByKind">Περιεχόμενο ανά είδος</span> (<span class="ci-ui" data-key="DocumentsByKind">Έγγραφα ανά είδος</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Οντότητες ανά είδος</span>).
+
+**Ιστορικό ευρετηρίασης** — <span class="ci-ui" data-key="RunHistoryChart">Διάρκειες εκτελέσεων</span> (<span class="ci-ui">Διάρκεια των τελευταίων … εκτελέσεων· η αναμονή στην ουρά στοιβάζεται από πάνω, οι πλήρεις αναδημιουργίες επισημαίνονται.</span>) και <span class="ci-ui" data-key="RecentRuns">Πρόσφατες εκτελέσεις</span> με έναν σύνδεσμο <span class="ci-ui" data-key="RunLog">Αρχείο καταγραφής</span> ανά
 εκτέλεση. Όταν το ευρετήριο είναι παλιό, εμφανίζεται η προειδοποίηση <span class="ci-ui" data-key="IndexStaleTitle">Το ευρετήριο είναι παρωχημένο</span> — <span class="ci-ui">Η τελευταία επιτυχής εκτέλεση
 ευρετηρίασης ήταν ….</span>
 

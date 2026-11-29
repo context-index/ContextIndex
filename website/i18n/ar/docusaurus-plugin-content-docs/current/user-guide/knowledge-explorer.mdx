@@ -72,6 +72,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## الكيان {#an-entity}
 
+تعرض النظرة العامة التعريفات والمواضع والأعضاء. وتعرض العلاقات المراجع الواردة والصادرة. افتح التتبّع لتتبّع تبعية، أو التأثير لمعرفة ما يتأثر بالتغيير، أو المخطط لاستكشاف الرسم البياني.
+
 انقر على كيان لفتح صفحته (`/explore/entity?key=…`).
 
 <Screenshot
@@ -92,8 +94,7 @@ import Screenshot from '@site/src/components/Screenshot';
 2. <span class="ci-ui" data-key="CopyKey">نسخ المفتاح</span> و<span class="ci-ui" data-key="OpenTableView">عرض الجدول</span> (للجداول وطرق العرض) و<span class="ci-ui" data-key="AnalyzeImpact">تحليل الأثر</span>.
 3. <span class="ci-ui" data-key="EvidenceFilters">عوامل تصفية الأدلة</span>: <span class="ci-ui" data-key="IncludeInferred">تضمين المستنتَج</span> و<span class="ci-ui" data-key="ApprovedOnly">المعرفة المعتمدة فقط</span>
    و<span class="ci-ui" data-key="CommittedOnly">استبعاد التغييرات غير المودَعة</span>.
-4. علامات التبويب <span class="ci-ui" data-key="Edges">العلاقات</span> (مع عددها) و<span class="ci-ui" data-key="LogLevel_Trace">تتبّع</span> و<span class="ci-ui" data-key="Impact">الأثر</span>
-   و<span class="ci-ui" data-key="Diagram">المخطط</span>.
+4. <span class="ci-ui" data-key="NavOverview">نظرة عامة</span> · <span class="ci-ui" data-key="Relationships">العلاقات</span> · <span class="ci-ui" data-key="Trace">التتبّع</span> · <span class="ci-ui" data-key="Impact">الأثر</span> · <span class="ci-ui" data-key="Diagram">المخطط</span>.
 5. <span class="ci-ui" data-key="GxOutgoing">الصادرة</span>: <span class="ci-ui" data-key="OutgoingHint">الكيانات التي يعتمد عليها هذا الكيان أو يشير إليها.</span>
 6. <span class="ci-ui" data-key="GxIncoming">الواردة</span>: <span class="ci-ui" data-key="IncomingHint">الكيانات التي تشير إلى هذا الكيان.</span> يُعرض لكل علاقة نوع <span
    class="ci-ui" data-key="RelationKind">العلاقة</span>، والكيان الآخر (<span class="ci-ui" data-key="CrossProject">عبر المشاريع</span> عندما يكون في مشروع آخر)، و<span
@@ -127,6 +128,8 @@ class="ci-ui">استُبعدت … علاقات مستنتَجة.</span>، <span
 | <span class="ci-ui" data-key="AmbiguousEntity">هناك عدة كيانات تطابق هذا الاسم.</span> · <span class="ci-ui">يطابق … كيانات. اختر الكيان الذي تقصده:</span> | طابق الاسم المستخدم بدلًا من المفتاح عدة كيانات؛ اختر أحدها. |
 
 ## عرض الجدول {#the-table-view}
+
+تعرض الأعمدة أنواع الأعمدة وإمكانية قبول القيم الفارغة وأدلة المصدر. تجمع المفاتيح والعلاقات المفاتيح الخارجية والمراجع الواردة والفهارس والمشغلات والجهات التي تستخدم الجدول. تشمل التعريفات الوثائق والمواضع التي عُرّف فيها الجدول.
 
 <Screenshot
   name="explorer/table"
