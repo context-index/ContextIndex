@@ -5,18 +5,18 @@
 @* GPU acceleration packs (extension point execution-providers; several together: NVIDIA, AMD, Intel): the GPUs, the provider each uses
    (automatic, the built-in DirectML/CoreML/CPU, or one pack's provider), what every pack needs on this machine (vendor runtimes it downloads,
    Windows ML providers) with an install on an administrator's request (vendor licences accepted first; audited) and its progress. *@
-<Section data-testid="plugin-acceleration" data-ui-id="admin.plugins.acceleration" Id="plugin-acceleration">
+<Section data-testid="plugin-acceleration" data-ui-id="admin.ai-models.hardware.acceleration" Id="plugin-acceleration">
     <TitleContent>@L["AccelerationTitle"] <Badge>@(report?.Packs.Count ?? 0)</Badge></TitleContent>
     <Actions>
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Disabled="busy"
-                data-testid="plugin-acceleration-refresh" data-ui-id="admin.plugins.acceleration.refresh">@L["AccelerationRefresh"]</Button>
+                data-testid="plugin-acceleration-refresh" data-ui-id="admin.ai-models.hardware.acceleration.refresh">@L["AccelerationRefresh"]</Button>
     </Actions>
     <ChildContent>
         <div class="ci-stack">
             <p class="ci-help">@L["AccelerationHint", report?.OnnxRuntimeVersion ?? "", BuiltInName]</p>
             @if (report is { Packs.Count: 0 })
             {
-                <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-acceleration-none" data-ui-id="admin.plugins.acceleration.none">
+                <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-acceleration-none" data-ui-id="admin.ai-models.hardware.acceleration.none">
                     <ChildContent>@L["AccelerationNoPack"]</ChildContent>
                     <Actions>
                         <a class="ci-link" href="@ContextIndex.Infrastructure.Extensions.PluginStoreLinks.Store">@L["AccelerationOpenCatalog"]</a>
@@ -38,7 +38,7 @@
                         </td>
                         <td>
                             <Select Value="@context.Selection" ValueChanged="(string v) => SelectAsync(context.DeviceId, v)" Disabled="busy" Label="@L["AccelerationProvider"]" HideLabel="true"
-                                    data-testid="plugin-acceleration-select" data-ui-id="admin.plugins.acceleration.device.provider" data-ui-key="@context.DeviceId">
+                                    data-testid="plugin-acceleration-select" data-ui-id="admin.ai-models.hardware.acceleration.device.provider" data-ui-key="@context.DeviceId">
                                 <option value="@ExecutionProviderSelections.Auto">@L["AccelerationAuto"]</option>
                                 <option value="@ExecutionProviderSelections.BuiltIn">@L["AccelerationBuiltIn", BuiltInName]</option>
                                 @foreach (var (value, label) in Options(context.DeviceId))
@@ -63,7 +63,7 @@
             }
             @foreach (var pack in report?.Packs ?? [])
             {
-                <div class="ci-stack ci-stack-sm" data-testid="plugin-acceleration-pack" data-pack="@pack.Key" data-ui-id="admin.plugins.acceleration.pack" data-ui-key="@pack.Key">
+                <div class="ci-stack ci-stack-sm" data-testid="plugin-acceleration-pack" data-pack="@pack.Key" data-ui-id="admin.ai-models.hardware.acceleration.pack" data-ui-key="@pack.Key">
                     <h3 class="ci-h4 ci-m0">@(pack.Name ?? pack.PluginName) <span class="ci-mono ci-xs ci-muted">@pack.Version</span></h3>
                     @foreach (var problem in pack.Problems)
                     {
@@ -100,7 +100,7 @@
                                     @if (context.CanInstall && Install(pack.Key, context.Id) is not { State: "running" })
                                     {
                                         <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => OpenInstall(pack, context)" Disabled="busy"
-                                                data-testid="plugin-acceleration-install" data-ui-id="admin.plugins.acceleration.component.install" data-ui-key="@context.Id">@L["AccelerationInstall"]</Button>
+                                                data-testid="plugin-acceleration-install" data-ui-id="admin.ai-models.hardware.acceleration.component.install" data-ui-key="@context.Id">@L["AccelerationInstall"]</Button>
                                     }
                                 </td>
                             </RowTemplate>
@@ -116,7 +116,7 @@
     <ChildContent>
         @if (component is { } c && installPack is { } p)
         {
-            <div class="ci-stack" data-ui-id="admin.plugins.acceleration.component.install.dialog">
+            <div class="ci-stack" data-ui-id="admin.ai-models.hardware.acceleration.component.install.dialog">
                 <p class="ci-m0 ci-small">@L[c.Source == "windows-ml" ? "AccelerationInstallWindowsMl" : "AccelerationInstallText", c.DisplayName, p.Name ?? p.PluginName, c.DownloadBytes > 0 ? Ui.Bytes(c.DownloadBytes) : "–"]</p>
                 @if (c.Licenses.Count > 0)
                 {
@@ -130,16 +130,16 @@
                 @if (c.RequiresLicenseAcceptance)
                 {
                     <Checkbox @bind-Value="licensesAccepted" Label="@L["AccelerationAcceptLicenses"]" data-testid="plugin-acceleration-accept"
-                              data-ui-id="admin.plugins.acceleration.component.install.accept" />
+                              data-ui-id="admin.ai-models.hardware.acceleration.component.install.accept" />
                 }
                 @if ((ErrorFor("acceptLicenses") ?? ErrorFor("component") ?? ErrorFor("key")) is { } error) { <Callout Tone="Tone.Error" Dense="true">@error</Callout> }
             </div>
         }
     </ChildContent>
     <Footer>
-        <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.plugins.acceleration.component.install.cancel">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => installOpen = false" data-ui-id="admin.ai-models.hardware.acceleration.component.install.cancel">@L["Cancel"]</Button>
         <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="busy" Disabled="@(component?.RequiresLicenseAcceptance == true && !licensesAccepted)" OnClick="InstallAsync"
-                data-testid="plugin-acceleration-install-confirm" data-ui-id="admin.plugins.acceleration.component.install.confirm">@L["AccelerationInstall"]</Button>
+                data-testid="plugin-acceleration-install-confirm" data-ui-id="admin.ai-models.hardware.acceleration.component.install.confirm">@L["AccelerationInstall"]</Button>
     </Footer>
 </Dialog>
 

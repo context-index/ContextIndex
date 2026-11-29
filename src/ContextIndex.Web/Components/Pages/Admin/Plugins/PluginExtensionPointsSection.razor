@@ -43,6 +43,15 @@
         {
             <section class="ci-stack-sm" aria-labelledby="@("features-" + group.Key)" data-ui-id="admin.plugins.features.group" data-ui-key="@group.Key">
                 <h2 id="@("features-" + group.Key)">@L["ExtensionPointGroup_" + group.Key]</h2>
+                @if (group.Key == "hardware")
+                {
+                    <a class="ci-link" href="/admin/ai-models#hardware" @onclick='() => CountFeature("plugins.features.hardware.opened")' data-ui-id="admin.plugins.features.hardware-settings">@L["AccelerationTitle"]</a>
+                }
+                else if (group.Key == "search")
+                {
+                    <a class="ci-link" href="/projects?settings=vector-spaces" @onclick='() => CountFeature("plugins.features.vector-spaces.opened")' data-ui-id="admin.plugins.features.search-settings">@L["VectorSpacesTitle"]</a>
+                }
+
                 @foreach (var point in cards)
                 {
                     <ExtensionPointCard @key="point.Name" Point="point" Focused="@(Focus == point.Name)" Technical="technical" Items="items"

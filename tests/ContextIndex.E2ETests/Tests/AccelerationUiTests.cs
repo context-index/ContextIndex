@@ -16,10 +16,10 @@ public sealed class AccelerationUiTests(PackageServerFixture fixture, Playwright
     [Fact]
     public async Task Without_a_pack_the_acceleration_section_says_how_to_get_one_and_every_GPU_uses_the_built_in_provider()
     {
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/ai-models#hardware");
         var section = Page.GetByTestId("plugin-acceleration");
         await Expect(section).ToBeVisibleAsync();
-        await Expect(section).ToHaveAttributeAsync("data-ui-id", "admin.plugins.acceleration");
+        await Expect(section).ToHaveAttributeAsync("data-ui-id", "admin.ai-models.hardware.acceleration");
         await Expect(section.GetByTestId("plugin-acceleration-none")).ToContainTextAsync("No acceleration pack is selected");
         await Expect(section.Locator("a[href='/admin/plugins/store']")).ToHaveTextAsync("Open the catalog");
         // Whatever GPUs this machine has: without a pack each uses the built-in provider.
@@ -32,7 +32,7 @@ public sealed class AccelerationUiTests(PackageServerFixture fixture, Playwright
     public async Task A_free_plugin_that_may_become_paid_is_installed_only_after_its_terms_are_confirmed()
     {
         Directory.CreateDirectory(work);
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         var policy = Page.GetByTestId("plugin-policy-unverified");
         if (!await policy.IsCheckedAsync())
         {
@@ -52,6 +52,8 @@ public sealed class AccelerationUiTests(PackageServerFixture fixture, Playwright
         });
 
         AllowConsoleError("Validation failed");
+        await GotoAsync("/admin/plugins");
+        await Page.GetByTestId("plugin-upload-open").ClickAsync();
         await Page.GetByTestId("plugin-upload-input").SetInputFilesAsync(package);
         var terms = Page.GetByTestId("plugin-upload-free-terms");
         await Expect(terms).ToContainTextAsync("This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.");

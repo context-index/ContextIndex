@@ -37,6 +37,12 @@ public sealed partial class DocsPartC
             ["ContextIndex:Commerce:LicenseKeys:0"] = cloud.Key.PublicKey,
         });
         await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, "admin@example.org");
+        Directory.CreateDirectory(Path.Combine(data, "my-blog"));
+        await target.CreateProjectAsync(new ContextIndex.Core.Projects.Project
+        {
+            Id = "my-blog", Name = "My blog", IndexingMode = ContextIndex.Core.Projects.IndexingMode.Manual,
+            Folders = [new ContextIndex.Core.Projects.SourceFolder { Name = "docs", Path = Path.Combine(data, "my-blog"), Kind = ContextIndex.Core.Projects.SourceKind.Documentation }],
+        });
         var state = await AdminCentralSignInAsync(browser, target);
         const string section = "[data-testid=plugin-cloud]";
 
@@ -55,13 +61,15 @@ public sealed partial class DocsPartC
             {
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
-                await GotoAsync(page, "/admin/plugins");
-                const string comparison = "[data-ui-id='admin.plugins.vector-spaces.comparison']";
+                await GotoAsync(page, "/projects/my-blog#vector-spaces");
+                const string comparison = "[data-ui-id='projects.id.vector-spaces.comparison']";
+                await DetailAsync(page, variant, "projects/vector-spaces", "[data-ui-id='projects.id.vector-spaces']");
+                await DetailAsync(page, variant, "projects/compositions", "[data-ui-id='projects.id.compositions']");
                 await page.Locator(comparison).WaitForAsync(new() { Timeout = 30_000 });
                 await SettleAsync(page, 300);
                 await DetailAsync(page, variant, "plugins/vector-search-comparison", comparison, new Regions
                 {
-                    { "table", "[data-ui-id='admin.plugins.vector-spaces.comparison.table']" },
+                    { "table", "[data-ui-id='projects.id.vector-spaces.comparison.table']" },
                     { "note", "[data-testid=vector-backend-comparison-note]" },
                 });
 

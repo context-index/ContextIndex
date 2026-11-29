@@ -728,3 +728,48 @@ conservazione dei dati si imposta in [Monitoraggio](../administration/monitoring
 - [Modelli ed embedding](./models-and-embeddings): modelli di embedding e profili
 - [Connessioni ai database](../administration/database-connections) e [Database](../administration/database)
 - [Impostazioni](../administration/settings): tipi di file predefiniti, esclusioni e impostazioni predefinite di indicizzazione
+
+## Spazi vettoriali {#vector-spaces}
+
+<span class="ci-ui" data-key="VectorSpacesTitle">Spazi vettoriali</span> passa un progetto a un altro modello di embedding senza interruzioni: un nuovo spazio
+vettoriale viene costruito in background mentre quello attivo continua a rispondere alle ricerche, poi viene attivato in un solo
+passaggio, e la versione precedente resta disponibile per un ripristino.
+
+1. <span class="ci-ui" data-key="GroupBy_project">Progetto</span>: il progetto di cui vengono mostrate le versioni.
+2. <span class="ci-ui" data-key="VectorSearchBackend">Ricerca vettoriale per questo progetto</span> (solo quando un plugin fornisce una ricerca vettoriale): la scelta
+   propria del progetto oppure <span class="ci-ui">Come tutti i progetti (…)</span>, che segue la selezione in Punti di estensione.
+3. <span class="ci-ui" data-key="VectorSpaceProfile">Modello di embedding del nuovo spazio vettoriale</span> e <span class="ci-ui" data-key="VectorSpaceBuild">Costruisci lo spazio
+   vettoriale</span>: avvia la costruzione con il plugin selezionato (<span class="ci-ui" data-key="VectorSpaceBuildStarted">Lo spazio vettoriale viene costruito in
+   background.</span>). Senza questo plugin la sezione indica <span class="ci-ui" data-key="VectorSpacesNoBuilder">Per costruire un nuovo spazio vettoriale serve un plugin
+   di costruzione degli spazi vettoriali (selezionalo in Punti di estensione). Le versioni esistenti si possono comunque attivare,
+   ripristinare e rimuovere.</span> La prima costruzione registra lo spazio vettoriale in uso come versione 1.
+4. <span class="ci-ui" data-key="VectorSpaceRollback">Ripristina la versione precedente</span>: riporta il progetto alla versione precedente dopo una conferma.
+5. Le versioni, dalla più recente, con il modello di embedding, lo stato (<span class="ci-ui" data-key="VectorSpaceState_building">In costruzione</span>,
+   <span class="ci-ui" data-key="AccelerationState_ready">Pronto</span>, <span class="ci-ui" data-key="DatabaseActive">Attivo</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Sostituito</span>,
+   <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>), l'avanzamento (<span class="ci-ui">… di … (…%)</span>) e le azioni
+   <span class="ci-ui" data-key="Cancel">Annulla</span> (in costruzione), <span class="ci-ui" data-key="Active">Attiva</span> (pronto) e <span class="ci-ui" data-key="PluginUninstall">Rimuovi</span>
+   (sostituito o non riuscito; i vettori vengono eliminati dalla prossima manutenzione). <span class="ci-ui" data-key="Refresh">Aggiorna</span> ricarica
+   l'avanzamento.
+
+L'attivazione rende il profilo di embedding della versione il profilo del progetto; ricerche e indicizzazione lo usano dalla chiamata
+successiva. Ogni passaggio viene registrato (`vector-space.version-created`, `vector-space.build-cancelled`,
+`vector-space.version-activated`, `vector-space.rolled-back`, `vector-space.version-removed`, con il profilo prima e dopo).
+
+## Composizioni di progetti {#project-compositions}
+
+Le <span class="ci-ui" data-key="CompositionsTitle">Composizioni di progetti</span> riuniscono progetti membri in un unico progetto logico, per esempio le
+partizioni di un monorepo: le ricerche, gli strumenti MCP e la chat che chiedono l'ID della composizione cercano in ogni membro che
+l'utente può leggere. Le composizioni richiedono un plugin di partizionamento dei progetti selezionato; senza di esso la sezione lo
+segnala e mantiene le composizioni salvate (funzionano di nuovo quando il plugin torna disponibile).
+
+- <span class="ci-ui" data-key="CompositionNew">Nuova composizione</span> e <span class="ci-ui" data-key="Edit">Modifica</span> aprono una finestra con
+  <span class="ci-ui" data-key="CompositionId">ID della composizione</span> (usato come l'ID di un progetto: da 1 a 64 lettere minuscole, cifre, `-` o `_`, ma
+  non l'ID di un progetto), <span class="ci-ui" data-key="DiagRptName">Nome</span> e <span class="ci-ui" data-key="CompositionMembers">Progetti membri</span> (da 1 a 200).
+- <span class="ci-ui" data-key="Delete">Elimina</span> rimuove la composizione dopo una conferma; i progetti membri restano.
+- <span class="ci-ui" data-key="CompositionProposalTitle">Proposta di partizionamento</span>: scegli un progetto e <span class="ci-ui" data-key="CompositionPropose">Proponi le partizioni</span> per
+  vedere come lo dividerebbe il plugin (progetto proposto, cartella e percorsi, responsabile). Non viene creato nulla.
+
+Le modifiche vengono registrate (`project-composition.saved` con i membri prima e dopo, `project-composition.deleted`).
+
+Le stesse azioni sono disponibili nell'API HTTP (`/api/v1/admin/extension-points/…`) e nella CLI (`contextindex extensions …`), vedi
+[Punti di estensione](../developer-guide/extension-points.md#api).

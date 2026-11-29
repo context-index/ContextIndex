@@ -3,11 +3,7 @@
 @inherits PluginLiveComponent
 @using ContextIndex.Infrastructure.Plugins
 @using ContextIndex.Infrastructure.Extensions
-@using ContextIndex.Modules.Indexing.Analysis
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
-@using ContextIndex.Analyzers.Code
-@inject AnalyzerRegistry Registry
-@inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
 @inject IJSRuntime JS
 
 <BrandedPageTitle>@L["PluginsTabSettings"] · @L["Plugins"]</BrandedPageTitle>
@@ -95,119 +91,5 @@
         <Section Title="@L["PluginFeaturesHeading"]" Id="plugin-extension-points" data-ui-id="admin.plugins.features-link">
             <a class="ci-link" href="@PluginStoreLinks.Features">@L["PluginFeatures"]</a>
         </Section>
-        <PluginDevicePoolSection />
-        <PluginAccelerationSection />
-        <PluginVectorSpacesSection />
-        <PluginCompositionsSection />
-        <div class="ci-page-grid">
-            <Section Flush="true" data-testid="analyzer-registry">
-                <TitleContent>@L["AnalyzerRegistry"] <Badge>@analyzers.Count</Badge></TitleContent>
-                <ChildContent>
-                    <DataTable Items="analyzers" Caption="@L["AnalyzerRegistry"]" MinWidth="320px">
-                        <HeaderContent>
-                            <SortHeader Title="@L["Analyzer"]" SortBy="a => a.DisplayName" />
-                            <SortHeader Title="@L["Type"]" SortBy="a => a.Type" Class="ci-col-sm" />
-                            <th scope="col" class="ci-col-md">@L["Version"]</th>
-                            <SortHeader Title="@L["Origin"]" SortBy="a => a.Origin" Class="ci-col-md" />
-                            <th scope="col">@L["Status"]</th>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <td>
-                                <span class="ci-cell-title">@context.DisplayName</span>
-                                <div class="ci-cell-sub ci-mono ci-break">@context.Id</div>
-                                <div class="ci-cell-sub ci-merge-md"><span class="ci-mono">@context.Version</span> · @context.Origin</div>
-                            </td>
-                            <td class="ci-col-sm"><Badge Mono="true">@context.Type</Badge></td>
-                            <td class="ci-col-md"><span class="ci-mono">@context.Version</span></td>
-                            <td class="ci-col-md">@context.Origin</td>
-                            <td><StatusChip Kind="@(context.Enabled ? StatusKind.Success : StatusKind.Warning)" Label="@(context.Enabled ? L["Active"] : L["CircuitOpen"])" /></td>
-                        </RowTemplate>
-                    </DataTable>
-                </ChildContent>
-            </Section>
-            <Section Flush="true" Class="ci-span-all" data-testid="supported-languages">
-                <TitleContent>@L["SupportedLanguages"] <Badge>@languages.Count</Badge></TitleContent>
-                <ChildContent>
-                    <div class="ci-supported-languages-hint">
-                        <p class="ci-help ci-m0">
-                            @L["SupportedLanguagesHint"]
-                            <a href="admin/settings#settings-code-extensions" class="ci-link" data-testid="supported-languages-settings">@L["SupportedLanguagesSettingsLink"]</a>
-                        </p>
-                        <div class="ci-tree-sitter-status" data-testid="tree-sitter-status" data-state="@TreeSitterSummary">
-                            @if (!treeSitterEnabled)
-                            {
-                                <StatusChip Kind="StatusKind.Disabled" Label="@L["TreeSitterOff"]" />
-                                <span class="ci-help">@L["TreeSitterOffHint", CodeAnalysisCatalog.TreeSitterSwitch]</span>
-                            }
-                            else if (treeSitterFailed.Count == 0)
-                            {
-                                <StatusChip Kind="StatusKind.Success" Label="@L["TreeSitterActive"]" />
-                                <span class="ci-help">@L["TreeSitterActiveHint", treeSitterLoaded.Count]</span>
-                            }
-                            else
-                            {
-                                <StatusChip Kind="StatusKind.Warning" Label="@L["TreeSitterUnavailable"]" />
-                                <span class="ci-help">@L["TreeSitterUnavailableHint", treeSitterLoaded.Count, CodeAnalysisCatalog.TreeSitterGrammars.Count]</span>
-                            }
-                        </div>
-                    </div>
-                    <DataTable Items="languages" Caption="@L["SupportedLanguages"]" MinWidth="880px" Paginate="false" Dense="true">
-                        <HeaderContent>
-                            <SortHeader Title="@L["Language"]" SortBy="l => l.Language.DisplayName" />
-                            <SortHeader Title="@L["AnalysisDepth"]" SortBy="l => (int)l.Level" />
-                            <th scope="col">@L["LanguageAnalyzer"]</th>
-                            <th scope="col">@L["LanguageFeatures"]</th>
-                            <th scope="col">@L["FileExtensionsAndNames"]</th>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <td data-testid="supported-language" data-language="@context.Language.Id">
-                                <span class="ci-cell-title"><bdi>@context.Language.DisplayName</bdi></span>
-                                <div class="ci-cell-sub ci-mono">@context.Language.Id</div>
-                            </td>
-                            <td data-testid="language-level" data-level="@context.Level" data-tree-sitter="@context.TreeSitter">
-                                <Badge Tone="@LevelTone(context.Level)" Title="@L["CodeLevelHint_" + context.Level]">@L["CodeLevel_" + context.Level]</Badge>
-                                @if (context.FallbackReason is { } reason)
-                                {
-                                    <div class="ci-language-fallback" data-testid="language-fallback">
-                                        <Icon Path="@Icons.Warning" Size="12" />
-                                        <span>@(context.TreeSitter == TreeSitterState.Disabled ? L["TreeSitterFallbackOff"] : L["TreeSitterFallbackUnavailable"])</span>
-                                        <span class="ci-mono ci-xs ci-muted ci-language-fallback-reason" dir="ltr">@reason</span>
-                                    </div>
-                                }
-                            </td>
-                            <td>
-                                <span class="ci-mono ci-small" dir="ltr">@string.Join(", ", context.Analyzers)</span>
-                                @if (context.TreeSitter == TreeSitterState.Active)
-                                {
-                                    <div class="ci-cell-sub ci-mono" dir="ltr">@string.Join(", ", context.Grammars.Select(g => "tree-sitter-" + g))</div>
-                                }
-                            </td>
-                            <td>
-                                <div class="ci-language-features" data-testid="language-features">
-                                    @if (context.Declarations) { <Badge Icon="@Icons.Check" data-feature="declarations">@L["LanguageFeatureDeclarations"]</Badge> }
-                                    @if (context.Imports) { <Badge Icon="@Icons.Check" data-feature="imports">@L["LanguageFeatureImports"]</Badge> }
-                                    @if (context.Calls) { <Badge Icon="@Icons.Check" data-feature="calls">@L["LanguageFeatureCalls"]</Badge> }
-                                    @if (context.CrossFileCalls) { <Badge Icon="@Icons.Check" data-feature="cross-file-calls">@L["LanguageFeatureCrossFileCalls"]</Badge> }
-                                    @if (!context.Declarations && !context.Imports && !context.Calls && !context.CrossFileCalls) { <span class="ci-muted ci-small">@L["LanguageFeatureChunksOnly"]</span> }
-                                </div>
-                            </td>
-                            <td><span class="ci-mono ci-small" dir="ltr">@string.Join(", ", context.Language.Extensions.Concat(context.Language.FileNames))</span></td>
-                        </RowTemplate>
-                    </DataTable>
-                </ChildContent>
-            </Section>
-            <Section Title="@L["EmbeddingProviders"]">
-                <ul class="ci-providers" role="list">
-                    @foreach (var factory in Embeddings.Factories.OrderBy(f => f.ProviderId, StringComparer.Ordinal))
-                    {
-                        <li>
-                            <Icon Path="@Icons.Chip" Size="16" />
-                            <span>@factory.DisplayName</span>
-                            <span class="ci-mono ci-xs ci-muted">@factory.ProviderId</span>
-                        </li>
-                    }
-                </ul>
-            </Section>
-        </div>
     </section>
 </div>

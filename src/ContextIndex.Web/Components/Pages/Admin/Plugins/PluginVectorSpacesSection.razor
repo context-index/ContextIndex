@@ -11,11 +11,11 @@
 @* The vector spaces of a project (extension points vector-space-builder and vector-search, docs/PREMIUM-EXTENSION-POINTS.md): the vector
    search backend of the project, building a new vector space with another embedding model while the active one keeps answering, and the
    versions with activate, roll back, cancel and remove. Building needs a selected, licensed builder plugin; everything is audited. *@
-<Section data-testid="plugin-vector-spaces" data-ui-id="admin.plugins.vector-spaces">
+<Section Id="vector-spaces" data-testid="plugin-vector-spaces" data-ui-id="projects.id.vector-spaces">
     <TitleContent>@L["VectorSpacesTitle"] <Badge>@versions.Count</Badge></TitleContent>
     <Actions>
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadVersionsAsync" Disabled="@(busy || project is null)"
-                data-testid="vector-spaces-refresh" data-ui-id="admin.plugins.vector-spaces.refresh">@L["Refresh"]</Button>
+                data-testid="vector-spaces-refresh" data-ui-id="projects.id.vector-spaces.refresh">@L["Refresh"]</Button>
     </Actions>
     <ChildContent>
         <div class="ci-stack">
@@ -31,8 +31,8 @@
             else
             {
                 <div class="ci-form-row">
-                    <Select TValue="string" Value="@project" ValueChanged="ProjectChangedAsync" Disabled="busy" Label="@L["Project"]" Id="vector-space-project"
-                            data-testid="vector-spaces-project" data-ui-id="admin.plugins.vector-spaces.project">
+                    <Select TValue="string" Value="@project" ValueChanged="ProjectChangedAsync" Disabled="@(busy || ProjectId is not null)" Label="@L["Project"]" Id="vector-space-project"
+                            data-testid="vector-spaces-project" data-ui-id="projects.id.vector-spaces.project">
                         @foreach (var p in projects)
                         {
                             <SelectOption Value="@p.Id">@p.Name (@p.Id)</SelectOption>
@@ -42,7 +42,7 @@
                     {
                         <Select @key="selectGeneration" TValue="string" Value="@ProjectSearchSelection" ValueChanged="SelectSearchBackendAsync" Disabled="busy" Label="@L["VectorSearchBackend"]"
                                 Id="vector-search-backend" HelperText="@L["VectorSearchBackendHint", GlobalSearchName]"
-                                data-testid="vector-search-backend" data-ui-id="admin.plugins.vector-spaces.search-backend">
+                                data-testid="vector-search-backend" data-ui-id="projects.id.vector-spaces.search-backend">
                             <SelectOption Value="@string.Empty">@L["VectorSearchSameAsAll", GlobalSearchName]</SelectOption>
                             @foreach (var contribution in searchPoint?.Contributions ?? [])
                             {
@@ -57,7 +57,7 @@
                 </div>
                 <div class="ci-form-row">
                     <Select TValue="string" @bind-Value="profileId" Disabled="@(busy || !builderInUse)" Label="@L["VectorSpaceProfile"]" Id="vector-space-profile"
-                            Error="@ErrorFor("profileId")" data-testid="vector-spaces-profile" data-ui-id="admin.plugins.vector-spaces.profile">
+                            Error="@ErrorFor("profileId")" data-testid="vector-spaces-profile" data-ui-id="projects.id.vector-spaces.profile">
                         <SelectOption Value="@string.Empty">@L["VectorSpaceChooseProfile"]</SelectOption>
                         @foreach (var profile in profiles.Where(p => p.Enabled))
                         {
@@ -66,9 +66,9 @@
                     </Select>
                     <div class="ci-cluster">
                         <Button Variant="ButtonVariant.Primary" Icon="@Icons.Play" OnClick="BuildAsync" Disabled="@(busy || !builderInUse || string.IsNullOrEmpty(profileId))"
-                                data-testid="vector-spaces-build" data-ui-id="admin.plugins.vector-spaces.build">@L["VectorSpaceBuild"]</Button>
+                                data-testid="vector-spaces-build" data-ui-id="projects.id.vector-spaces.build">@L["VectorSpaceBuild"]</Button>
                         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.History" OnClick="RollbackAsync" Disabled="@(busy || !CanRollBack)"
-                                data-testid="vector-spaces-rollback" data-ui-id="admin.plugins.vector-spaces.rollback">@L["VectorSpaceRollback"]</Button>
+                                data-testid="vector-spaces-rollback" data-ui-id="projects.id.vector-spaces.rollback">@L["VectorSpaceRollback"]</Button>
                     </div>
                 </div>
                 @if (versions.Count == 0 && !loading)
@@ -87,7 +87,7 @@
                             <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                         </HeaderContent>
                         <RowTemplate>
-                            <td data-ui-id="admin.plugins.vector-spaces.version" data-ui-key="@context.Version">
+                            <td data-ui-id="projects.id.vector-spaces.version" data-ui-key="@context.Version">
                                 <span class="ci-cell-title">@L["VectorSpaceVersionNumber", context.Version]</span>
                                 <div class="ci-cell-sub">@ProfileName(context.ProfileId)</div>
                                 <div class="ci-cell-sub ci-mono ci-break">@context.ModelKey</div>
@@ -106,17 +106,17 @@
                                     @if (context.State == VectorSpaceStates.Building)
                                     {
                                         <RowAction Icon="@Icons.Ban" Label="@L["Cancel"]" OnClick="() => CancelAsync(context)" Disabled="busy"
-                                                   AriaLabel="@L["VectorSpaceCancelNamed", context.Version]" data-ui-id="admin.plugins.vector-spaces.version.cancel" data-ui-key="@context.Version" />
+                                                   AriaLabel="@L["VectorSpaceCancelNamed", context.Version]" data-ui-id="projects.id.vector-spaces.version.cancel" data-ui-key="@context.Version" />
                                     }
                                     @if (context.State == VectorSpaceStates.Ready)
                                     {
                                         <RowAction Icon="@Icons.Check" Label="@L["VectorSpaceActivate"]" OnClick="() => ActivateAsync(context)" Disabled="busy"
-                                                   AriaLabel="@L["VectorSpaceActivateNamed", context.Version]" data-ui-id="admin.plugins.vector-spaces.version.activate" data-ui-key="@context.Version" />
+                                                   AriaLabel="@L["VectorSpaceActivateNamed", context.Version]" data-ui-id="projects.id.vector-spaces.version.activate" data-ui-key="@context.Version" />
                                     }
                                     @if (context.State is VectorSpaceStates.Retired or VectorSpaceStates.Failed)
                                     {
                                         <RowAction Icon="@Icons.Trash" Label="@L["Remove"]" Variant="ButtonVariant.Danger" OnClick="() => RemoveAsync(context)" Disabled="busy"
-                                                   AriaLabel="@L["VectorSpaceRemoveNamed", context.Version]" data-ui-id="admin.plugins.vector-spaces.version.remove" data-ui-key="@context.Version" />
+                                                   AriaLabel="@L["VectorSpaceRemoveNamed", context.Version]" data-ui-id="projects.id.vector-spaces.version.remove" data-ui-key="@context.Version" />
                                     }
                                 </RowActions>
                             </td>
@@ -125,11 +125,14 @@
                 }
             }
         </div>
-        <VectorSearchOfferDialog @bind-Open="offerOpen" Offer="offer" UiId="admin.plugins.vector-spaces.offer" />
+        <VectorSearchOfferDialog @bind-Open="offerOpen" Offer="offer" UiId="projects.id.vector-spaces.offer" />
     </ChildContent>
 </Section>
 
 @code {
+    [Parameter]
+    public string? ProjectId { get; set; }
+
     private IReadOnlyList<Project> projects = [];
     private IReadOnlyList<EmbeddingProfile> profiles = [];
     private IReadOnlyList<VectorSpaceVersionInfo> versions = [];
@@ -159,6 +162,7 @@
                 ((await sp.Get<ProjectService>().ListAsync(scope, ct)).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
                  await sp.Get<IEmbeddingProfileStore>().ListAsync(ct)));
         });
+        if (ProjectId is not null) projects = projects.Where(p => p.Id == ProjectId).ToList();
         project = projects.FirstOrDefault()?.Id;
         await LoadPointsAsync();
         await LoadOfferAsync();
@@ -183,6 +187,7 @@
 
     private async Task ProjectChangedAsync(string? value)
     {
+        if (ProjectId is not null && value != ProjectId) return;
         project = value;
         versions = [];
         FieldErrors.Clear();

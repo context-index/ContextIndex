@@ -417,7 +417,10 @@ public sealed class ExtensionPointTests
             resolver.Add(PluginExtensionPoints.ProjectPartitioning, new TestPartitioner());
             await Assert.ThrowsAsync<ValidationException>(() => compositions.SaveAsync(TestEnvironment.Admin, "shop-orders", request, Ct)); // a project's id
             await Assert.ThrowsAsync<ValidationException>(() => compositions.SaveAsync(TestEnvironment.Admin, "shop", new ProjectCompositionRequest("Shop", ["nope"]), Ct));
-            await compositions.SaveAsync(TestEnvironment.Admin, "shop", request, Ct);
+            await compositions.SaveAsync(TestEnvironment.Admin, "shop", request, Ct, memberProject: "shop-orders");
+            await Assert.ThrowsAsync<NotFoundException>(() => compositions.SaveAsync(TestEnvironment.Admin, "shop", request, Ct, memberProject: "my-blog"));
+            await Assert.ThrowsAsync<NotFoundException>(() => compositions.DeleteAsync(TestEnvironment.Admin, "shop", Ct, memberProject: "my-blog"));
+            Assert.Equal(request.Members, Assert.Single(await compositions.ListAsync(TestEnvironment.Admin, Ct)).Members);
             Assert.Single(await AuditAsync(env, "project-composition.saved"));
             var proposal = await compositions.ProposeAsync(TestEnvironment.Admin, "shop-orders", Ct);
             Assert.Equal("shop-orders-docs", Assert.Single(proposal).ProjectId);

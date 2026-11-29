@@ -760,3 +760,47 @@ kept is set under [Monitoring](../administration/monitoring).
 - [Models & Embeddings](./models-and-embeddings): embedding models and profiles
 - [Database connections](../administration/database-connections) and [Database](../administration/database)
 - [Settings](../administration/settings): default file types, exclusions and indexing defaults
+
+## Vector spaces {#vector-spaces}
+
+<span class="ci-ui" data-key="VectorSpacesTitle">Vector spaces</span> switches a project to another embedding model without downtime: a new vector space is built
+in the background while the active one keeps answering searches, then it is activated in one step, and the previous version stays
+available for a rollback.
+
+1. <span class="ci-ui" data-key="GroupBy_project">Project</span>: the project whose versions are shown.
+2. <span class="ci-ui" data-key="VectorSearchBackend">Vector search for this project</span> (only when a plugin contributes a vector search): the project's own
+   choice, or <span class="ci-ui">Same as all projects (…)</span>, which follows the selection under Extension points.
+3. <span class="ci-ui" data-key="VectorSpaceProfile">Embedding model of the new vector space</span> and <span class="ci-ui" data-key="VectorSpaceBuild">Build vector space</span>: starts the
+   build with the selected builder plugin (<span class="ci-ui" data-key="VectorSpaceBuildStarted">The vector space is being built in the background.</span>). Without a
+   builder the section says <span class="ci-ui" data-key="VectorSpacesNoBuilder">Building a new vector space needs a vector space builder plugin (select it under
+   Extension points). Existing versions can still be activated, rolled back and removed.</span> The first build records the vector
+   space in use as version 1.
+4. <span class="ci-ui" data-key="VectorSpaceRollback">Roll back</span>: returns the project to its previous version after a confirmation.
+5. The versions, newest first, with the embedding model, the state (<span class="ci-ui" data-key="VectorSpaceState_building">Building</span>,
+   <span class="ci-ui" data-key="AccelerationState_ready">Ready</span>, <span class="ci-ui" data-key="Active">Active</span>, <span class="ci-ui" data-key="DatabaseRetired">Retired</span>,
+   <span class="ci-ui" data-key="AccelerationState_failed">Failed</span>), the progress (<span class="ci-ui">… of … (…%)</span>) and the actions
+   <span class="ci-ui" data-key="Cancel">Cancel</span> (building), <span class="ci-ui" data-key="VectorSpaceActivate">Activate</span> (ready) and <span class="ci-ui" data-key="PluginUninstall">Remove</span>
+   (retired or failed; the vectors are deleted by the next maintenance). <span class="ci-ui" data-key="Refresh">Refresh</span> reloads the progress.
+
+Activating makes the version's embedding profile the project's profile; searches and indexing use it from their next call. Every step
+is audited (`vector-space.version-created`, `vector-space.build-cancelled`, `vector-space.version-activated`, `vector-space.rolled-back`,
+`vector-space.version-removed`, with the profile before and after).
+
+## Project compositions {#project-compositions}
+
+<span class="ci-ui" data-key="CompositionsTitle">Project compositions</span> combine member projects into one logical project, for example the partitions of a
+monorepo: searches, MCP tools and the chat that ask for the composition id search every member the user may read. Compositions need a
+selected project partitioning plugin; without one the section says so and keeps the stored compositions (they work again when the
+plugin is back).
+
+- <span class="ci-ui" data-key="CompositionNew">New composition</span> and <span class="ci-ui" data-key="Edit">Edit</span> open a dialog with <span class="ci-ui" data-key="CompositionId">Composition
+  id</span> (used like a project id: 1–64 lower-case letters, digits, `-` or `_`, not the id of a project), <span class="ci-ui" data-key="DiagRptName">Name</span>
+  and <span class="ci-ui" data-key="CompositionMembers">Member projects</span> (1–200).
+- <span class="ci-ui" data-key="Delete">Delete</span> removes the composition after a confirmation; the member projects stay.
+- <span class="ci-ui" data-key="CompositionProposalTitle">Partition proposal</span>: choose a project and <span class="ci-ui" data-key="CompositionPropose">Propose partitions</span> to see how the
+  plugin would split it (proposed project, folder and paths, owner). Nothing is created.
+
+Changes are audited (`project-composition.saved` with the members before and after, `project-composition.deleted`).
+
+The same actions are available in the HTTP API (`/api/v1/admin/extension-points/…`) and the CLI (`contextindex extensions …`), see
+[Extension points](../developer-guide/extension-points.md#api).

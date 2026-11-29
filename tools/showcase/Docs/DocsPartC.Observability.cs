@@ -407,7 +407,7 @@ public sealed partial class DocsPartC
 
     private async Task CaptureSupportedLanguagesAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/admin/plugins");
+        await GotoAsync(page, "/admin/settings#supported-languages");
         await page.Locator("[data-testid=supported-languages] [data-testid=supported-language]").First.WaitForAsync(new() { Timeout = 60_000 });
         await SettleAsync(page);
         // A language analyzed with Tree-sitter (the table's first one), else the first row when Tree-sitter is not active here.

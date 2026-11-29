@@ -324,3 +324,71 @@ PostgreSQL، ونطاق التضمين الاختياري للمستودعات �
 - [مهام الفهرسة](../user-guide/indexing-jobs): التشغيلات التي تبدأها هذه الإعدادات الافتراضية.
 - [إحصاءات استخدام مجهولة الهوية](./usage-statistics).
 - [إعدادات المراقبة](./monitoring): الاحتفاظ ببيانات المراقبة وميزانيات الموارد.
+
+## سجل المحلِّلات {#analyzer-registry}
+
+<Screenshot
+  name="plugins/analyzers"
+  alt="سجل المحلِّلات: كل محلِّل مع النوع والإصدار والمصدر والحالة"
+/>
+
+كل محلِّل يستخدمه ContextIndex، سواء كان مدمجًا أو من مكوّن إضافي: <span class="ci-ui" data-key="Analyzer">المحلِّل</span> (الاسم والمعرّف)،
+و<span class="ci-ui" data-key="Type">النوع</span>، و<span class="ci-ui" data-key="CloudEdition">الإصدار</span>، و<span class="ci-ui" data-key="AiSource">المصدر</span>، و<span class="ci-ui" data-key="AiStatus">الحالة</span>:
+<span class="ci-ui" data-key="Active">نشط</span> أو <span class="ci-ui" data-key="CircuitOpen">متوقف مؤقتًا (إخفاقات متكررة)</span>.
+
+يسرد قسم <span class="ci-ui" data-key="DiagRptEmbeddingProviders">مزوّدو التضمين</span> في نهاية الصفحة المزوّدين الذين يمكنهم حساب التضمينات (الاسم ومعرّف المزوّد).
+
+## اللغات المدعومة {#supported-languages}
+
+يعرض قسم <span class="ci-ui" data-key="SupportedLanguages">اللغات المدعومة</span> (مع عدد اللغات) النص <span class="ci-ui" data-key="SupportedLanguagesHint">كل اللغات التي يتعرّف عليها ContextIndex ومدى عمق تحليلها. وتُحدَّد أنواع الملفات المفهرسة في الإعدادات:</span> ويفتح الرابط
+<span class="ci-ui" data-key="SupportedLanguagesSettingsLink">أنواع الملفات في الإعدادات</span> امتدادات ملفات الكود البرمجي في [الإعدادات](#file-types). يعرض الجدول
+التحليل المدمج **كما يُطبَّق على هذا الجهاز**؛ وقد تحلّل المكوّنات الإضافية لغات أخرى.
+
+<Screenshot
+  name="plugins/languages"
+  alt="اللغات المدعومة: حالة Tree-sitter، والجدول الذي يعرض اللغة ومستوى التحليل والمحلِّل والحقائق المستخرجة والامتدادات"
+  marks={[
+    {n: 1, region: 'tree-sitter-status'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'analyzer'},
+    {n: 4, region: 'features'},
+    {n: 5, region: 'extensions'},
+  ]}
+/>
+
+1. **حالة Tree-sitter** على هذا الجهاز:
+
+   | الحالة | النص | المعنى |
+   |---|---|---|
+   | <span class="ci-ui" data-key="TreeSitterActive">Tree-sitter مفعّل</span> | <span class="ci-ui">حُمِّلت المكتبة الأصلية وقواعدها النحوية (…) على هذا الجهاز: تُحلَّل اللغات ذات المستوى النحوي بأشجار نحوية.</span> | الحالة العادية. |
+   | <span class="ci-ui" data-key="TreeSitterUnavailable">Tree-sitter غير متاح جزئيًا</span> | <span class="ci-ui">حُمِّلت … من … قواعد نحوية على هذا الجهاز؛ وتُحلَّل اللغات التي لم تُحمَّل قواعدها تحليلًا بنيويًا (السبب مذكور في صفّها).</span> | لم تُحمَّل بيئة التشغيل الأصلية أو إحدى القواعد النحوية على هذه المنصة. |
+   | <span class="ci-ui" data-key="TreeSitterOff">Tree-sitter متوقف</span> | <span class="ci-ui">ضُبط CONTEXTINDEX_TREE_SITTER=0، لذا تُحلَّل اللغات التي يدعمها Tree-sitter تحليلًا بنيويًا.</span> | الخيار أدناه مضبوط. |
+
+2. <span class="ci-ui" data-key="AnalysisDepth">التحليل</span>: مستوى تحليل اللغة (يمكن الفرز حسبه؛ ويوضّحه تلميح الأداة):
+
+   | المستوى | المعنى | اللغات |
+   |---|---|---|
+   | <span class="ci-ui" data-key="CodeLevel_Compiler">المترجم (Roslyn/ScriptDom)</span> | <span class="ci-ui" data-key="CodeLevelHint_Compiler">واجهة مترجم (Roslyn لـ C#‏، وScriptDom لـ T-SQL): الأنواع والأعضاء والمراجع والاستدعاءات.</span> | C#، SQL |
+   | <span class="ci-ui" data-key="CodeLevel_Parser">محلّل اللغة</span> | <span class="ci-ui" data-key="CodeLevelHint_Parser">محلّل معجمي ونحوي خاص باللغة: الأنواع والأعضاء والاستيرادات والوراثة.</span> | Dart / Flutter |
+   | <span class="ci-ui" data-key="CodeLevel_Syntax">نحوي (Tree-sitter)</span> | <span class="ci-ui" data-key="CodeLevelHint_Syntax">أشجار نحوية: التعريفات بنطاقاتها الدقيقة، والاستيرادات، والاستدعاءات داخل الملفات وفيما بينها.</span> | TypeScript، JavaScript، Vue، Svelte (كتل `<script>` فيهما)، Python، Java، Scala، Go، Rust، PHP، Ruby، C، C++، Shell (sh، Bash، Zsh)، Haskell، Julia |
+   | <span class="ci-ui" data-key="CodeLevel_Structural">بنيوي</span> | <span class="ci-ui" data-key="CodeLevelHint_Structural">التعريفات بأسطرها الدقيقة، والاستيرادات والوراثة؛ مع تقسيم حسب التعريفات.</span> | Kotlin، Groovy / Gradle، Swift، سكربتات C#، PowerShell، Lua، Perl، GraphQL، Terraform / HCL، Dockerfile، Makefile، CMake؛ وكل لغة من المستوى النحوي أُوقف فيها Tree-sitter أو لم يُحمَّل |
+   | <span class="ci-ui" data-key="CodeLevel_Configuration">إعدادات</span> | <span class="ci-ui" data-key="CodeLevelHint_Configuration">تقسيم حسب مسارات المفاتيح (مثل services > web).</span> | YAML، JSON، TOML، INI / properties، قوالب .env، مشاريع MSBuild، حلول Visual Studio، وحدات Go، Maven POM |
+   | <span class="ci-ui" data-key="CodeLevel_Text">نص</span> | <span class="ci-ui" data-key="CodeLevelHint_Text">تقسيم حسب الفقرات والعناوين.</span> | ملفات Windows الدفعية |
+
+   عندما يُستخدم المحلِّل البنيوي بديلًا لتحليل لغة من المستوى النحوي، يوضّح صفّها السبب: <span class="ci-ui" data-key="TreeSitterFallbackOff">أُوقف Tree-sitter</span>
+   (مع `CONTEXTINDEX_TREE_SITTER=0`) أو <span class="ci-ui" data-key="TreeSitterFallbackUnavailable">لم يُحمَّل Tree-sitter</span> (مع القاعدة النحوية والخطأ المرتبط بها، مثل
+   `tree-sitter-rust: …`).
+3. <span class="ci-ui" data-key="Analyzer">المحلِّل</span>: معرّفات المحلِّلات المدمجة التي تقرأ الملفات (مثل `tree-sitter, tree-sitter-calls`
+   أو `code`)، والقواعد النحوية أثناء تفعيل Tree-sitter (`tree-sitter-typescript`، `tree-sitter-tsx`، …). تحتاج كل لغة إلى جميع
+   قواعدها النحوية: تحتاج Vue وSvelte إلى قواعد TypeScript وTSX وJavaScript، وتحتاج C إلى قواعد C وC++ (ويُحلَّل ملف `.h` الذي يحتوي على كود C++ بوصفه C++).
+4. <span class="ci-ui" data-key="LanguageFeatures">ما يُستخرج</span>: <span class="ci-ui" data-key="LanguageFeatureDeclarations">التعريفات</span>، و<span class="ci-ui" data-key="LanguageFeatureImports">الاستيرادات</span>،
+   و<span class="ci-ui" data-key="LanguageFeatureCalls">الاستدعاءات</span>، و<span class="ci-ui" data-key="LanguageFeatureCrossFileCalls">الاستدعاءات بين الملفات</span>، أو <span class="ci-ui" data-key="LanguageFeatureChunksOnly">مقاطع فقط</span>.
+5. <span class="ci-ui" data-key="FileExtensionsAndNames">الامتدادات وأسماء الملفات</span> التي تحدّد اللغة (مثل `.ts` و`.tsx` و`Dockerfile` و`go.mod`).
+   لا يتضمن هذا الجدول تنسيقات التوثيق (Markdown، والنص، وHTML/SVG، وMermaid)؛ راجع [المحلّلات واللغات](../developer-guide/analyzers).
+
+**إيقاف Tree-sitter.** اضبط متغير البيئة `CONTEXTINDEX_TREE_SITTER=0` (ويقبل أيضًا `false` و`off` و`no`) لمضيف الويب
+وCLI، ثم أعد التشغيل: تُحلَّل لغات المستوى النحوي حينئذٍ تحليلًا بنيويًا، دون علاقات الاستدعاء، ويعيد تشغيل الفهرسة التالي تحليل
+ملفاتها. أزل المتغير للعودة إلى الحالة السابقة. استخدمه فقط لمقارنة النتائج أو عندما تتسبب المكتبة الأصلية في مشكلات على إحدى المنصات.
+
+تجد عمق تحليل كل لغة، وما يغيّره Tree-sitter مقارنةً بالتحليل البنيوي، والقياسات، واللغات التي يظل تحليلها
+بنيويًا (والأسباب) في [المحلِّلات واللغات: Tree-sitter](../developer-guide/analyzers#tree-sitter).

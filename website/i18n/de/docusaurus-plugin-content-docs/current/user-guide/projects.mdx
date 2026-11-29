@@ -760,3 +760,48 @@ aufbewahrt werden, legst du unter [Überwachung](../administration/monitoring) f
 - [Modelle & Embeddings](./models-and-embeddings): Embedding-Modelle und Profile
 - [Datenbankverbindungen](../administration/database-connections) und [Datenbank](../administration/database)
 - [Einstellungen](../administration/settings): Standarddateitypen, Ausschlüsse und Standardeinstellungen für die Indizierung
+
+## Vektorräume {#vector-spaces}
+
+<span class="ci-ui" data-key="VectorSpacesTitle">Vektorräume</span> stellt ein Projekt ohne Unterbruch auf ein anderes Embedding-Modell um: Ein neuer Vektorraum wird
+im Hintergrund aufgebaut, während der aktive weiter Suchen beantwortet, dann in einem Schritt aktiviert, und die vorherige Version bleibt
+für ein Zurücksetzen erhalten.
+
+1. <span class="ci-ui" data-key="GroupBy_project">Projekt</span>: das Projekt, dessen Versionen angezeigt werden.
+2. <span class="ci-ui" data-key="VectorSearchBackend">Vektorsuche für dieses Projekt</span> (nur wenn ein Plugin eine Vektorsuche beiträgt): die eigene Wahl des
+   Projekts oder <span class="ci-ui">Wie alle Projekte (…)</span>, das der Auswahl unter Erweiterungspunkte folgt.
+3. <span class="ci-ui" data-key="VectorSpaceProfile">Embedding-Modell des neuen Vektorraums</span> und <span class="ci-ui" data-key="VectorSpaceBuild">Vektorraum aufbauen</span>: startet den
+   Aufbau mit dem ausgewählten Plugin (<span class="ci-ui" data-key="VectorSpaceBuildStarted">Der Vektorraum wird im Hintergrund aufgebaut.</span>). Ohne ein solches
+   Plugin meldet der Bereich <span class="ci-ui" data-key="VectorSpacesNoBuilder">Für den Aufbau eines neuen Vektorraums braucht es ein Plugin zum Aufbau von Vektorräumen
+   (wähle es unter Erweiterungspunkte). Vorhandene Versionen kannst du weiterhin aktivieren, zurücksetzen und entfernen.</span> Der erste
+   Aufbau hält den verwendeten Vektorraum als Version 1 fest.
+4. <span class="ci-ui" data-key="VectorSpaceRollback">Zurücksetzen</span>: setzt das Projekt nach einer Bestätigung auf seine vorherige Version zurück.
+5. Die Versionen, die neueste zuerst, mit dem Embedding-Modell, dem Zustand (<span class="ci-ui" data-key="VectorSpaceState_building">Im Aufbau</span>,
+   <span class="ci-ui" data-key="AccelerationState_ready">Bereit</span>, <span class="ci-ui" data-key="Active">Aktiv</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Abgelöst</span>,
+   <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span>), dem Fortschritt (<span class="ci-ui">… von … (… %)</span>) und den Aktionen
+   <span class="ci-ui" data-key="Cancel">Abbrechen</span> (im Aufbau), <span class="ci-ui" data-key="VectorSpaceActivate">Aktivieren</span> (bereit) und
+   <span class="ci-ui" data-key="PluginUninstall">Entfernen</span> (abgelöst oder fehlgeschlagen; die Vektoren löscht die nächste Wartung).
+   <span class="ci-ui" data-key="Refresh">Aktualisieren</span> lädt den Fortschritt neu.
+
+Das Aktivieren macht das Embedding-Profil der Version zum Profil des Projekts; Suchen und Indexierung verwenden es ab dem nächsten Aufruf.
+Jeder Schritt wird protokolliert (`vector-space.version-created`, `vector-space.build-cancelled`, `vector-space.version-activated`,
+`vector-space.rolled-back`, `vector-space.version-removed`, mit dem Profil vorher und nachher).
+
+## Projektzusammenstellungen {#project-compositions}
+
+<span class="ci-ui" data-key="CompositionsTitle">Projektzusammenstellungen</span> fassen Mitgliedsprojekte zu einem logischen Projekt zusammen, zum Beispiel die
+Teile eines Monorepos: Suchen, MCP-Tools und der Chat, die nach der Kennung der Zusammenstellung fragen, durchsuchen jedes Mitglied, das
+die Person lesen darf. Zusammenstellungen brauchen ein ausgewähltes Plugin zur Projektaufteilung; ohne es sagt der Bereich das und behält
+die gespeicherten Zusammenstellungen (sie funktionieren wieder, sobald das Plugin zurück ist).
+
+- <span class="ci-ui" data-key="CompositionNew">Neue Zusammenstellung</span> und <span class="ci-ui" data-key="Edit">Bearbeiten</span> öffnen einen Dialog mit
+  <span class="ci-ui" data-key="CompositionId">Kennung der Zusammenstellung</span> (wie eine Projektkennung verwendet: 1–64 Kleinbuchstaben, Ziffern, `-` oder
+  `_`, nicht die Kennung eines Projekts), <span class="ci-ui" data-key="DiagRptName">Name</span> und <span class="ci-ui" data-key="CompositionMembers">Mitgliedsprojekte</span> (1–200).
+- <span class="ci-ui" data-key="Delete">Löschen</span> entfernt die Zusammenstellung nach einer Bestätigung; die Mitgliedsprojekte bleiben.
+- <span class="ci-ui" data-key="CompositionProposalTitle">Vorschlag zur Aufteilung</span>: Wähle ein Projekt und <span class="ci-ui" data-key="CompositionPropose">Aufteilung vorschlagen</span>, um zu
+  sehen, wie das Plugin es aufteilen würde (vorgeschlagenes Projekt, Ordner und Pfade, Verantwortliche). Es wird nichts angelegt.
+
+Änderungen werden protokolliert (`project-composition.saved` mit den Mitgliedern vorher und nachher, `project-composition.deleted`).
+
+Dieselben Aktionen gibt es in der HTTP-API (`/api/v1/admin/extension-points/…`) und der CLI (`contextindex extensions …`), siehe
+[Erweiterungspunkte](../developer-guide/extension-points.md#api).

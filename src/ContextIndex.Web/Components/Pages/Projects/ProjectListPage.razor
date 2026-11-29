@@ -45,7 +45,7 @@ else if (projects is not null)
                 </HeaderContent>
                 <RowTemplate>
                     <td>
-                        <a href="@Ui.ProjectUrl(context.Id)" class="ci-cell-title">@context.Name</a>
+                        <a href="@ProjectLink(context.Id)" class="ci-cell-title">@context.Name</a>
                         @if (!context.Enabled)
                         {
                             <Badge>@L["Disabled"]</Badge>
@@ -98,7 +98,7 @@ else if (projects is not null)
                                 <RowAction Icon="@Icons.Play" Label="@L["IndexNow"]" OnClick="() => IndexAsync(context)" Disabled="@(context.Folders.Count == 0)"
                                            AriaLabel="@L["IndexNowFor", context.Name]" />
                             }
-                            <RowAction Icon="@Icons.Edit" Label="@L["Open"]" Href="@Ui.ProjectUrl(context.Id)" AriaLabel="@L["OpenProject", context.Name]" />
+                            <RowAction Icon="@Icons.Edit" Label="@L["Open"]" Href="@ProjectLink(context.Id)" AriaLabel="@L["OpenProject", context.Name]" />
                             @if (CurrentScope?.IsAdministrator == true)
                             {
                                 <RowAction Icon="@Icons.Trash" Label="@L["Delete"]" OnClick="() => DeleteAsync(context)" Danger="true" Class="ci-danger-icon"
@@ -133,6 +133,12 @@ else if (projects is not null)
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "settings")]
+    public string? SettingsSection { get; set; }
+
+    private string ProjectLink(string id) => SettingsSection is "vector-spaces" or "compositions"
+        ? Ui.ProjectUrl(id) + "#" + SettingsSection : Ui.ProjectUrl(id);
+
     private IReadOnlyList<ProjectInformation>? projects;
     private bool loading;
     private string? filter;

@@ -52,7 +52,7 @@ public sealed partial class ProjectCompositionService(ExtensionStateStore state,
     }
 
     /// <summary>Creates or replaces a composition (needs the partitioning plugin).</summary>
-    public async Task<ProjectCompositionInfo> SaveAsync(AccessScope scope, string id, ProjectCompositionRequest request, CancellationToken cancellationToken)
+    public async Task<ProjectCompositionInfo> SaveAsync(AccessScope scope, string id, ProjectCompositionRequest request, CancellationToken cancellationToken, string? memberProject = null)
     {
         PluginAccess.EnsureAdministrator(scope);
         var partitioner = RequirePartitioner();
@@ -74,6 +74,9 @@ public sealed partial class ProjectCompositionService(ExtensionStateStore state,
         await state.UpdateAsync<ProjectCompositionDocument>(Document, scope.DisplayName, document =>
         {
             before = document.Compositions.FirstOrDefault(c => c.Id == id);
+            if (memberProject is not null && (!members.Contains(memberProject, StringComparer.Ordinal)
+                || before is not null && !before.Members.Contains(memberProject, StringComparer.Ordinal)))
+                throw new NotFoundException($"Project composition '{id}' was not found.");
             document.Compositions.RemoveAll(c => c.Id == id);
             document.Compositions.Add(saved);
             return document;
@@ -84,14 +87,14 @@ public sealed partial class ProjectCompositionService(ExtensionStateStore state,
         return saved;
     }
 
-    public async Task DeleteAsync(AccessScope scope, string id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(AccessScope scope, string id, CancellationToken cancellationToken, string? memberProject = null)
     {
         PluginAccess.EnsureAdministrator(scope);
         RequirePartitioner();
         var removed = false;
         await state.UpdateAsync<ProjectCompositionDocument>(Document, scope.DisplayName, document =>
         {
-            removed = document.Compositions.RemoveAll(c => c.Id == id) > 0;
+            removed = document.Compositions.RemoveAll(c => c.Id == id && (memberProject is null || c.Members.Contains(memberProject, StringComparer.Ordinal))) > 0;
             return removed ? document : null;
         }, cancellationToken);
         if (!removed) throw new NotFoundException($"Project composition '{id}' was not found.");

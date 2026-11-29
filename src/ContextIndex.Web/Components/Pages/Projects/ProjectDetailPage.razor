@@ -1,3 +1,4 @@
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
 @page "/projects/{Id}"
 @attribute [Authorize(Policy = Policies.Interactive)]
 @inherits AppComponentBase
@@ -341,6 +342,8 @@ else
 
     @if (isAdministrator)
     {
+        <PluginVectorSpacesSection @key="original" ProjectId="@original.Id" />
+        <PluginCompositionsSection @key="original.Id" ProjectId="@original.Id" />
         <Section Title="@L["DangerZone"]" Class="ci-danger-zone">
             <div class="ci-cluster ci-cluster-between">
                 <p class="ci-small ci-text-2 ci-danger-text">@L["DeleteProjectHint"]</p>

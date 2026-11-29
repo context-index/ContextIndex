@@ -9,11 +9,11 @@
    licensed (the run then uses one device). Changes are audited (indexing.embedding-device-pool-changed). *@
 @if (overview is { Schedulers.Count: > 0 } view)
 {
-    <Section data-testid="plugin-device-pool" data-ui-id="admin.plugins.device-pool">
+    <Section data-testid="plugin-device-pool" data-ui-id="admin.ai-models.hardware.device-pool">
         <TitleContent>@L["DevicePoolTitle"] <Badge>@view.Devices.Count(d => d.Selected && d.Usable)</Badge></TitleContent>
         <Actions>
             <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Disabled="busy"
-                    data-testid="device-pool-refresh" data-ui-id="admin.plugins.device-pool.refresh">@L["Refresh"]</Button>
+                    data-testid="device-pool-refresh" data-ui-id="admin.ai-models.hardware.device-pool.refresh">@L["Refresh"]</Button>
         </Actions>
         <ChildContent>
             <div class="ci-stack">
@@ -21,7 +21,7 @@
                 @if (view.Active)
                 {
                     var scheduler = view.Schedulers.First(s => s.Id == view.ConfiguredScheduler);
-                    <Callout Tone="Tone.Success" Dense="true" data-testid="device-pool-active" data-ui-id="admin.plugins.device-pool.status">
+                    <Callout Tone="Tone.Success" Dense="true" data-testid="device-pool-active" data-ui-id="admin.ai-models.hardware.device-pool.status">
                         @L["DevicePoolActive", scheduler.DisplayName, scheduler.PluginName]
                         @if (scheduler is { Trial: true, TrialDaysLeft: { } days })
                         {
@@ -31,7 +31,7 @@
                 }
                 else if (view.Inactive is { } inactive)
                 {
-                    <Callout Tone="Tone.Warning" Dense="true" data-testid="device-pool-inactive" data-ui-id="admin.plugins.device-pool.status">@inactive</Callout>
+                    <Callout Tone="Tone.Warning" Dense="true" data-testid="device-pool-inactive" data-ui-id="admin.ai-models.hardware.device-pool.status">@inactive</Callout>
                 }
                 @if (view.DevicesUnavailable is { } unavailable)
                 {
@@ -40,12 +40,12 @@
                 else
                 {
                     <Checkbox Switch="true" Value="allDevices" ValueChanged="AllChanged" Disabled="busy" Label="@L["DevicePoolAllDevices"]"
-                              Description="@L["DevicePoolAllDevicesHint"]" data-testid="device-pool-all" data-ui-id="admin.plugins.device-pool.all-devices" />
+                              Description="@L["DevicePoolAllDevicesHint"]" data-testid="device-pool-all" data-ui-id="admin.ai-models.hardware.device-pool.all-devices" />
                     <ul class="ci-pool-devices" aria-label="@L["DevicePoolDevices"]" data-testid="device-pool-devices">
                         @foreach (var device in view.Devices)
                         {
                             <li class="ci-pool-device @(device.Usable ? null : "is-unusable")" data-testid="device-pool-device" data-device="@device.Id"
-                                data-ui-id="admin.plugins.device-pool.device" data-ui-key="@device.Id">
+                                data-ui-id="admin.ai-models.hardware.device-pool.device" data-ui-key="@device.Id">
                                 <Checkbox Value="@IsChecked(device)" ValueChanged="v => Toggle(device, v)" Disabled="@(busy || allDevices || !device.Usable)"
                                           Label="@device.Name" data-testid="device-pool-device-check" />
                                 <div class="ci-cluster ci-pool-badges">
@@ -93,7 +93,7 @@
                     }
                     <div class="ci-cluster">
                         <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="SaveAsync" Disabled="@(busy || !Changed || (!allDevices && selected.Count == 0))"
-                                data-testid="device-pool-save" data-ui-id="admin.plugins.device-pool.save">@L["Save"]</Button>
+                                data-testid="device-pool-save" data-ui-id="admin.ai-models.hardware.device-pool.save">@L["Save"]</Button>
                     </div>
                 }
             </div>

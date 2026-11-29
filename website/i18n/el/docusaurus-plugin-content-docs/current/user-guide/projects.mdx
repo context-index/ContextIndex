@@ -724,3 +724,49 @@ class="ci-ui" data-key="EntitiesByKind">Οντότητες ανά είδος</sp
 - [Μοντέλα & ενσωματώσεις](./models-and-embeddings): μοντέλα ενσωματώσεων και προφίλ
 - [Συνδέσεις βάσεων δεδομένων](../administration/database-connections) και [Βάση δεδομένων](../administration/database)
 - [Ρυθμίσεις](../administration/settings): προεπιλεγμένοι τύποι αρχείων, εξαιρέσεις και προεπιλογές ευρετηρίασης
+
+## Διανυσματικοί χώροι {#vector-spaces}
+
+Οι <span class="ci-ui" data-key="VectorSpacesTitle">Διανυσματικοί χώροι</span> αλλάζουν το μοντέλο ενσωμάτωσης ενός έργου χωρίς διακοπή: ένας νέος διανυσματικός
+χώρος δημιουργείται στο παρασκήνιο ενώ ο ενεργός συνεχίζει να απαντά στις αναζητήσεις, έπειτα ενεργοποιείται σε ένα βήμα, και η
+προηγούμενη έκδοση παραμένει διαθέσιμη για επαναφορά.
+
+1. <span class="ci-ui" data-key="GroupBy_project">Έργο</span>: το έργο του οποίου εμφανίζονται οι εκδόσεις.
+2. <span class="ci-ui" data-key="VectorSearchBackend">Διανυσματική αναζήτηση για αυτό το έργο</span> (μόνο όταν ένα πρόσθετο παρέχει διανυσματική αναζήτηση): η δική
+   επιλογή του έργου ή το <span class="ci-ui">Όπως όλα τα έργα (…)</span>, που ακολουθεί την επιλογή στα Σημεία επέκτασης.
+3. <span class="ci-ui" data-key="VectorSpaceProfile">Μοντέλο ενσωμάτωσης του νέου διανυσματικού χώρου</span> και <span class="ci-ui" data-key="VectorSpaceBuild">Δημιουργία διανυσματικού
+   χώρου</span>: ξεκινά τη δημιουργία με το επιλεγμένο πρόσθετο (<span class="ci-ui" data-key="VectorSpaceBuildStarted">Ο διανυσματικός χώρος δημιουργείται στο
+   παρασκήνιο.</span>). Χωρίς τέτοιο πρόσθετο η ενότητα αναφέρει <span class="ci-ui" data-key="VectorSpacesNoBuilder">Η δημιουργία νέου διανυσματικού χώρου απαιτεί
+   πρόσθετο δημιουργίας διανυσματικών χώρων (επιλέξτε το στα Σημεία επέκτασης). Οι υπάρχουσες εκδόσεις μπορούν ακόμη να
+   ενεργοποιηθούν, να επαναφερθούν και να αφαιρεθούν.</span> Η πρώτη δημιουργία καταγράφει τον διανυσματικό χώρο που χρησιμοποιείται ως
+   έκδοση 1.
+4. <span class="ci-ui" data-key="VectorSpaceRollback">Επαναφορά</span>: επαναφέρει το έργο στην προηγούμενη έκδοσή του μετά από επιβεβαίωση.
+5. Οι εκδόσεις, με τη νεότερη πρώτη, με το μοντέλο ενσωμάτωσης, την κατάσταση (<span class="ci-ui" data-key="VectorSpaceState_building">Σε δημιουργία</span>,
+   <span class="ci-ui" data-key="AccelerationState_ready">Έτοιμο</span>, <span class="ci-ui" data-key="Active">Ενεργό</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Αντικατεστημένο</span>,
+   <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>), την πρόοδο (<span class="ci-ui">… από … (…%)</span>) και τις ενέργειες
+   <span class="ci-ui" data-key="Cancel">Ακύρωση</span> (σε δημιουργία), <span class="ci-ui" data-key="VectorSpaceActivate">Ενεργοποίηση</span> (έτοιμο) και
+   <span class="ci-ui" data-key="PluginUninstall">Αφαίρεση</span> (αντικατεστημένο ή αποτυχημένο· τα διανύσματα διαγράφονται στην επόμενη συντήρηση). Η
+   <span class="ci-ui" data-key="Refresh">Ανανέωση</span> φορτώνει ξανά την πρόοδο.
+
+Η ενεργοποίηση κάνει το προφίλ ενσωμάτωσης της έκδοσης προφίλ του έργου· οι αναζητήσεις και η ευρετηρίαση το χρησιμοποιούν από την
+επόμενη κλήση τους. Κάθε βήμα καταγράφεται στον έλεγχο (`vector-space.version-created`, `vector-space.build-cancelled`,
+`vector-space.version-activated`, `vector-space.rolled-back`, `vector-space.version-removed`, με το προφίλ πριν και μετά).
+
+## Συνθέσεις έργων {#project-compositions}
+
+Οι <span class="ci-ui" data-key="CompositionsTitle">Συνθέσεις έργων</span> ενώνουν έργα-μέλη σε ένα λογικό έργο, για παράδειγμα τα τμήματα ενός monorepo: οι
+αναζητήσεις, τα εργαλεία MCP και η συνομιλία που ζητούν το αναγνωριστικό της σύνθεσης αναζητούν σε κάθε μέλος που μπορεί να διαβάσει ο
+χρήστης. Οι συνθέσεις απαιτούν επιλεγμένο πρόσθετο διαμερισμού έργων· χωρίς αυτό η ενότητα το αναφέρει και διατηρεί τις αποθηκευμένες
+συνθέσεις (λειτουργούν ξανά όταν επιστρέψει το πρόσθετο).
+
+- Η <span class="ci-ui" data-key="CompositionNew">Νέα σύνθεση</span> και η <span class="ci-ui" data-key="Edit">Επεξεργασία</span> ανοίγουν ένα παράθυρο διαλόγου με
+  <span class="ci-ui" data-key="CompositionId">Αναγνωριστικό σύνθεσης</span> (χρησιμοποιείται όπως ένα αναγνωριστικό έργου: 1–64 πεζά λατινικά γράμματα, ψηφία,
+  `-` ή `_`, όχι όμως το αναγνωριστικό ενός έργου), <span class="ci-ui" data-key="DiagRptName">Όνομα</span> και <span class="ci-ui" data-key="CompositionMembers">Έργα-μέλη</span> (1–200).
+- Η <span class="ci-ui" data-key="Delete">Διαγραφή</span> αφαιρεί τη σύνθεση μετά από επιβεβαίωση· τα έργα-μέλη παραμένουν.
+- <span class="ci-ui" data-key="CompositionProposalTitle">Πρόταση διαμερισμού</span>: επιλέξτε ένα έργο και <span class="ci-ui" data-key="CompositionPropose">Πρόταση τμημάτων</span> για να δείτε πώς θα
+  το χώριζε το πρόσθετο (προτεινόμενο έργο, φάκελος και διαδρομές, υπεύθυνος). Δεν δημιουργείται τίποτα.
+
+Οι αλλαγές καταγράφονται στον έλεγχο (`project-composition.saved` με τα μέλη πριν και μετά, `project-composition.deleted`).
+
+Οι ίδιες ενέργειες είναι διαθέσιμες στο HTTP API (`/api/v1/admin/extension-points/…`) και στο CLI (`contextindex extensions …`), δείτε
+[Σημεία επέκτασης](../developer-guide/extension-points.md#api).

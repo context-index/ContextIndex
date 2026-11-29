@@ -6,11 +6,11 @@
 @* Project compositions (extension point project-partitioning, docs/PREMIUM-EXTENSION-POINTS.md): one logical project made of member
    projects that searches, MCP and chat search together under the composition id, and the partitioning plugin's read-only proposal for a
    project. Changes need a selected, licensed partitioning plugin; stored compositions are kept without it. Everything is audited. *@
-<Section data-testid="plugin-compositions" data-ui-id="admin.plugins.compositions">
+<Section Id="compositions" data-testid="plugin-compositions" data-ui-id="projects.id.compositions">
     <TitleContent>@L["CompositionsTitle"] <Badge>@compositions.Count</Badge></TitleContent>
     <Actions>
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="() => Edit(null)" Disabled="@(busy || !partitionerInUse || projects.Count == 0)"
-                data-testid="compositions-new" data-ui-id="admin.plugins.compositions.new">@L["CompositionNew"]</Button>
+                data-testid="compositions-new" data-ui-id="projects.id.compositions.new">@L["CompositionNew"]</Button>
     </Actions>
     <ChildContent>
         <div class="ci-stack">
@@ -34,7 +34,7 @@
                         <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                     </HeaderContent>
                     <RowTemplate>
-                        <td data-ui-id="admin.plugins.compositions.composition" data-ui-key="@context.Id">
+                        <td data-ui-id="projects.id.compositions.composition" data-ui-key="@context.Id">
                             <span class="ci-cell-title">@context.Name</span>
                             <div class="ci-cell-sub ci-mono">@context.Id</div>
                             <div class="ci-cell-sub ci-merge-sm">@string.Join(", ", context.Members)</div>
@@ -58,9 +58,9 @@
                         <td class="ci-actions">
                             <RowActions LabelsFrom="lg">
                                 <RowAction Icon="@Icons.Edit" Label="@L["Edit"]" OnClick="() => Edit(context)" Disabled="@(busy || !partitionerInUse)"
-                                           AriaLabel="@L["CompositionEditNamed", context.Name]" data-ui-id="admin.plugins.compositions.composition.edit" data-ui-key="@context.Id" />
+                                           AriaLabel="@L["CompositionEditNamed", context.Name]" data-ui-id="projects.id.compositions.composition.edit" data-ui-key="@context.Id" />
                                 <RowAction Icon="@Icons.Trash" Label="@L["Delete"]" Variant="ButtonVariant.Danger" OnClick="() => DeleteAsync(context)" Disabled="@(busy || !partitionerInUse)"
-                                           AriaLabel="@L["CompositionDeleteNamed", context.Name]" data-ui-id="admin.plugins.compositions.composition.delete" data-ui-key="@context.Id" />
+                                           AriaLabel="@L["CompositionDeleteNamed", context.Name]" data-ui-id="projects.id.compositions.composition.delete" data-ui-key="@context.Id" />
                             </RowActions>
                         </td>
                     </RowTemplate>
@@ -69,12 +69,12 @@
 
             @if (partitionerInUse && projects.Count > 0)
             {
-                <div class="ci-stack-sm" data-ui-id="admin.plugins.compositions.proposal">
+                <div class="ci-stack-sm" data-ui-id="projects.id.compositions.proposal">
                     <h3 class="ci-subheading">@L["CompositionProposalTitle"]</h3>
                     <p class="ci-help">@L["CompositionProposalHint"]</p>
                     <div class="ci-form-row">
-                        <Select TValue="string" @bind-Value="proposalProject" Disabled="busy" Label="@L["Project"]" Id="composition-proposal-project"
-                                data-testid="compositions-proposal-project" data-ui-id="admin.plugins.compositions.proposal.project">
+                        <Select TValue="string" @bind-Value="proposalProject" Disabled="@(busy || ProjectId is not null)" Label="@L["Project"]" Id="composition-proposal-project"
+                                data-testid="compositions-proposal-project" data-ui-id="projects.id.compositions.proposal.project">
                             @foreach (var p in projects)
                             {
                                 <SelectOption Value="@p.Id">@p.Name (@p.Id)</SelectOption>
@@ -82,7 +82,7 @@
                         </Select>
                         <div>
                             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Sparkle" OnClick="ProposeAsync" Disabled="@(busy || string.IsNullOrEmpty(proposalProject))"
-                                    data-testid="compositions-propose" data-ui-id="admin.plugins.compositions.proposal.propose">@L["CompositionPropose"]</Button>
+                                    data-testid="compositions-propose" data-ui-id="projects.id.compositions.proposal.propose">@L["CompositionPropose"]</Button>
                         </div>
                     </div>
                     @if (proposals is not null)
@@ -120,19 +120,19 @@
 
 <Dialog @bind-Open="editorOpen" Title="@(editing is null ? L["CompositionNew"] : L["CompositionEdit"])" Icon="@Icons.Layers" TestId="composition-editor">
     <ChildContent>
-        <div class="ci-stack" data-ui-id="admin.plugins.compositions.editor">
+        <div class="ci-stack" data-ui-id="projects.id.compositions.editor">
             <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
             <TextField @bind-Value="draftId" Immediate="true" Label="@L["CompositionId"]" HelperText="@L["CompositionIdHint"]" Id="composition-id" Mono="true" MaxLength="64"
-                       Required="true" ReadOnly="@(editing is not null)" Error="@ErrorFor("id")" data-testid="composition-id" data-ui-id="admin.plugins.compositions.editor.id" />
+                       Required="true" ReadOnly="@(editing is not null)" Error="@ErrorFor("id")" data-testid="composition-id" data-ui-id="projects.id.compositions.editor.id" />
             <TextField @bind-Value="draftName" Immediate="true" Label="@L["Name"]" Id="composition-name" MaxLength="200" Required="true" Error="@ErrorFor("name")"
-                       data-testid="composition-name" data-ui-id="admin.plugins.compositions.editor.name" />
-            <fieldset class="ci-fieldset @(HasError("members") ? "ci-fieldset-invalid" : null)" id="composition-members" data-ui-id="admin.plugins.compositions.editor.members"
+                       data-testid="composition-name" data-ui-id="projects.id.compositions.editor.name" />
+            <fieldset class="ci-fieldset @(HasError("members") ? "ci-fieldset-invalid" : null)" id="composition-members" data-ui-id="projects.id.compositions.editor.members"
                       aria-describedby="@(HasError("members") ? "composition-members-error" : null)">
                 <legend>@L["CompositionMembers"] <span class="ci-muted">· @L["CompositionMembersHint"]</span></legend>
                 <div class="ci-stack ci-stack-sm">
                     @foreach (var p in projects)
                     {
-                        <Checkbox Label="@($"{p.Name} ({p.Id})")" Value="@draftMembers.Contains(p.Id)" ValueChanged="v => ToggleMember(p.Id, v)" data-testid="composition-member" />
+                        <Checkbox Label="@($"{p.Name} ({p.Id})")" Disabled="@(ProjectId == p.Id)" Value="@draftMembers.Contains(p.Id)" ValueChanged="v => ToggleMember(p.Id, v)" data-testid="composition-member" />
                     }
                 </div>
                 @if (ErrorFor("members") is { } membersError)
@@ -145,7 +145,7 @@
     <Footer>
         <Button Variant="ButtonVariant.Secondary" OnClick="() => editorOpen = false">@L["Cancel"]</Button>
         <Button Variant="ButtonVariant.Primary" OnClick="SaveAsync" Loading="busy" Disabled="@(string.IsNullOrWhiteSpace(draftId) || string.IsNullOrWhiteSpace(draftName))"
-                data-testid="composition-save" data-ui-id="admin.plugins.compositions.editor.save">@L["Save"]</Button>
+                data-testid="composition-save" data-ui-id="projects.id.compositions.editor.save">@L["Save"]</Button>
     </Footer>
 </Dialog>
 
@@ -154,6 +154,9 @@
         new("id", L["CompositionId"], "composition-id"),
         new("name", L["Name"], "composition-name"),
         new("members", L["CompositionMembers"], "composition-members"));
+
+    [Parameter]
+    public string? ProjectId { get; set; }
 
     private IReadOnlyList<Project> projects = [];
     private IReadOnlyList<ProjectCompositionInfo> compositions = [];
@@ -178,14 +181,18 @@
             projects = list;
             partitionerInUse = points.Any(p => p.Name == PluginExtensionPoints.ProjectPartitioning && p.Effective.Count > 0);
         });
-        proposalProject = projects.FirstOrDefault()?.Id;
+        proposalProject = ProjectId ?? projects.FirstOrDefault()?.Id;
         await LoadAsync();
     }
 
     private async Task LoadAsync()
     {
         loading = true;
-        await TryAsync(async () => compositions = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().ListAsync(scope, ct)));
+        await TryAsync(async () =>
+        {
+            var entries = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().ListAsync(scope, ct));
+            compositions = ProjectId is null ? entries : entries.Where(c => c.Members.Contains(ProjectId, StringComparer.Ordinal)).ToList();
+        });
         loading = false;
     }
 
@@ -195,14 +202,14 @@
         editing = composition;
         draftId = composition?.Id;
         draftName = composition?.Name;
-        draftMembers = composition?.Members.ToList() ?? [];
+        draftMembers = composition?.Members.ToList() ?? (ProjectId is null ? [] : [ProjectId]);
         editorOpen = true;
     }
 
     private void ToggleMember(string id, bool on)
     {
         if (on && !draftMembers.Contains(id)) draftMembers.Add(id);
-        else if (!on) draftMembers.Remove(id);
+        else if (!on && id != ProjectId) draftMembers.Remove(id);
     }
 
     private async Task SaveAsync()
@@ -210,7 +217,7 @@
         busy = true;
         var id = draftId ?? "";
         var request = new ProjectCompositionRequest(draftName, draftMembers.ToList());
-        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().SaveAsync(scope, id, request, ct)), L["CompositionSaved", draftName ?? id]))
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().SaveAsync(scope, id, request, ct, ProjectId)), L["CompositionSaved", draftName ?? id]))
         {
             editorOpen = false;
             await LoadAsync();
@@ -222,7 +229,7 @@
     {
         if (!await Confirm.AskAsync(L["Delete"], L["CompositionDeleteConfirm", composition.Name, composition.Id], L["Delete"], L["Cancel"])) return;
         busy = true;
-        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().DeleteAsync(scope, composition.Id, ct)),
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().DeleteAsync(scope, composition.Id, ct, ProjectId)),
                 L["CompositionDeleted", composition.Name]))
             await LoadAsync();
         busy = false;
@@ -230,7 +237,7 @@
 
     private async Task ProposeAsync()
     {
-        if (proposalProject is not { } id) return;
+        if ((ProjectId ?? proposalProject) is not { } id) return;
         busy = true;
         await TryAsync(async () => proposals = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectCompositionService>().ProposeAsync(scope, id, ct)));
         busy = false;

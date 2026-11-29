@@ -761,3 +761,47 @@ saklanacağı [İzleme](../administration/monitoring) altında ayarlanır.
 - [Modeller ve Embedding'ler](./models-and-embeddings): embedding modelleri ve profilleri
 - [Veritabanı bağlantıları](../administration/database-connections) ve [Veritabanı](../administration/database)
 - [Ayarlar](../administration/settings): varsayılan dosya türleri, hariç tutma kuralları ve dizinleme varsayılanları
+
+## Vektör uzayları {#vector-spaces}
+
+<span class="ci-ui" data-key="VectorSpacesTitle">Vektör uzayları</span>, bir projeyi kesinti olmadan başka bir gömme modeline geçirir: etkin vektör uzayı aramaları
+yanıtlamaya devam ederken arka planda yeni bir vektör uzayı oluşturulur, ardından tek adımda etkinleştirilir ve önceki sürüm geri almak
+için kullanılabilir kalır.
+
+1. <span class="ci-ui" data-key="GroupBy_project">Proje</span>: sürümleri gösterilen proje.
+2. <span class="ci-ui" data-key="VectorSearchBackend">Bu projenin vektör araması</span> (yalnızca bir eklenti vektör araması sağladığında): projenin kendi seçimi veya
+   Genişletme noktaları altındaki seçimi izleyen <span class="ci-ui">Tüm projelerle aynı (…)</span>.
+3. <span class="ci-ui" data-key="VectorSpaceProfile">Yeni vektör uzayının embedding modeli</span> ve <span class="ci-ui" data-key="VectorSpaceBuild">Vektör uzayı oluştur</span>: seçili eklentiyle
+   oluşturmayı başlatır (<span class="ci-ui" data-key="VectorSpaceBuildStarted">Vektör uzayı arka planda oluşturuluyor.</span>). Böyle bir eklenti yoksa bölüm şunu
+   gösterir: <span class="ci-ui" data-key="VectorSpacesNoBuilder">Yeni bir vektör uzayı oluşturmak için bir vektör uzayı oluşturma eklentisi gerekir (Genişletme noktaları
+   altında seçin). Mevcut sürümler yine de etkinleştirilebilir, geri alınabilir ve kaldırılabilir.</span> İlk oluşturma, kullanılan
+   vektör uzayını sürüm 1 olarak kaydeder.
+4. <span class="ci-ui" data-key="VectorSpaceRollback">Geri al</span>: onaydan sonra projeyi önceki sürümüne döndürür.
+5. En yenisi önce olmak üzere sürümler; gömme modeli, durum (<span class="ci-ui" data-key="VectorSpaceState_building">Oluşturuluyor</span>, <span class="ci-ui" data-key="AccelerationState_ready">Hazır</span>,
+   <span class="ci-ui" data-key="Active">Etkin</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Devre dışı</span>, <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>), ilerleme
+   (<span class="ci-ui">… / … (%…)</span>) ve <span class="ci-ui" data-key="Cancel">İptal</span> (oluşturuluyor), <span class="ci-ui" data-key="VectorSpaceActivate">Etkinleştir</span>
+   (hazır) ve <span class="ci-ui" data-key="PluginUninstall">Kaldır</span> (devre dışı veya başarısız; vektörleri bir sonraki bakım siler) eylemleriyle.
+   <span class="ci-ui" data-key="Refresh">Yenile</span> ilerlemeyi yeniden yükler.
+
+Etkinleştirme, sürümün gömme profilini projenin profili yapar; aramalar ve dizinleme bir sonraki çağrıdan itibaren onu kullanır. Her adım
+denetim günlüğüne kaydedilir (`vector-space.version-created`, `vector-space.build-cancelled`, `vector-space.version-activated`,
+`vector-space.rolled-back`, `vector-space.version-removed`; önceki ve sonraki profille birlikte).
+
+## Proje bileşimleri {#project-compositions}
+
+<span class="ci-ui" data-key="CompositionsTitle">Proje bileşimleri</span>, üye projeleri tek bir mantıksal projede birleştirir; örneğin bir monoreponun bölümleri:
+bileşim kimliğini isteyen aramalar, MCP araçları ve sohbet, kullanıcının okuyabildiği her üyede arama yapar. Bileşimler için seçili bir
+proje bölümleme eklentisi gerekir; eklenti yoksa bölüm bunu belirtir ve kayıtlı bileşimleri saklar (eklenti geri geldiğinde yeniden
+çalışırlar).
+
+- <span class="ci-ui" data-key="CompositionNew">Yeni bileşim</span> ve <span class="ci-ui" data-key="Edit">Düzenle</span>, <span class="ci-ui" data-key="CompositionId">Bileşim kimliği</span> (bir proje
+  kimliği gibi kullanılır: 1–64 küçük harf, rakam, `-` veya `_`; bir projenin kimliği olamaz), <span class="ci-ui" data-key="DiagRptName">Ad</span> ve
+  <span class="ci-ui" data-key="CompositionMembers">Üye projeler</span> (1–200) alanlarını içeren bir iletişim kutusu açar.
+- <span class="ci-ui" data-key="Delete">Sil</span>, onaydan sonra bileşimi kaldırır; üye projeler kalır.
+- <span class="ci-ui" data-key="CompositionProposalTitle">Bölümleme önerisi</span>: eklentinin bir projeyi nasıl böleceğini (önerilen proje, klasör ve yollar, sorumlu)
+  görmek için bir proje seçip <span class="ci-ui" data-key="CompositionPropose">Bölüm öner</span> düğmesine basın. Hiçbir şey oluşturulmaz.
+
+Değişiklikler denetim günlüğüne kaydedilir (önceki ve sonraki üyelerle `project-composition.saved`, `project-composition.deleted`).
+
+Aynı eylemler HTTP API'de (`/api/v1/admin/extension-points/…`) ve CLI'da (`contextindex extensions …`) da vardır; bkz.
+[Genişletme noktaları](../developer-guide/extension-points.md#api).
