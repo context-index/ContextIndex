@@ -136,7 +136,7 @@ else if (projects is not null)
     [SupplyParameterFromQuery(Name = "settings")]
     public string? SettingsSection { get; set; }
 
-    private string ProjectLink(string id) => SettingsSection is "vector-spaces" or "compositions"
+    private string ProjectLink(string id) => SettingsSection is "vector-spaces" or "compositions" or "project-folders"
         ? Ui.ProjectUrl(id) + "#" + SettingsSection : Ui.ProjectUrl(id);
 
     private IReadOnlyList<ProjectInformation>? projects;
