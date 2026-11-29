@@ -1,0 +1,5 @@
+<TabBar Label="@Label" Items="@this.labels" Active="@this.active" ActiveChanged="Select"
+        PanelId="@(PageId + "-panel")" IdPrefix="@PageId" UiIdPrefix="@(PageId + ".tab.")" Variant="line" Class="ci-page-tabs" />
+<div role="tabpanel" id="@(PageId + "-panel")" aria-labelledby="@(PageId + "-" + this.active)" tabindex="0" class="ci-page-tabpanel">
+    @ChildContent(this.active)
+</div>

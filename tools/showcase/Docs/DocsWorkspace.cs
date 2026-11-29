@@ -580,17 +580,18 @@ public sealed partial class DocsScenario
         // The project page.
         await TryShotAsync("projects/detail", variant, async () =>
         {
-            await GotoAsync(page, "/projects/fastapi");
-            await page.Locator("[data-testid=folder-editor]").First.WaitForAsync();
+            await GotoAsync(page, "/projects/fastapi?tab=overview");
+            await page.Locator("[data-ui-id='projects.id.tab.overview']").WaitForAsync();
             await page.WaitForTimeoutAsync(2500);
             await SettleAsync(page);
             await shots.PageAsync(page, variant, "projects/detail", "/projects/fastapi", new Regions
             {
                 { "header", ".ci-page-header-text" },
                 { "actions", ".ci-page-header-actions" },
-                { "tiles", ".ci-page > .ci-grid" },
-                { "general", ".ci-section:has(#project-name)" },
-            }, until: ".ci-section:has(#project-name)", below: 60, fade: true);
+                { "tiles", "[role=tabpanel] > .ci-grid" },
+                { "general", "[role=tablist]" },
+            }, until: "[role=tabpanel] > .ci-grid", below: 60, fade: true);
+            await page.Locator("[data-ui-id='projects.id.tab.sources']").ClickAsync();
             await shots.DetailAsync(page, variant, "projects/folder", "[data-testid=folder-editor]", new Regions
             {
                 { "head", ".ci-folder-head" },
@@ -607,6 +608,26 @@ public sealed partial class DocsScenario
                 { "git", "[data-testid=git-info]" },
             });
             await shots.DetailAsync(page, variant, "projects/savebar", ".ci-savebar", pad: 12);
+            await page.Locator("[data-ui-id='projects.id.tab.overview']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.overview'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-overview", "[id='projects.id-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.tab.sources']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.sources'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-sources", "[id='projects.id-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.tab.indexing']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.indexing'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-indexing", "[id='projects.id-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.tab.search']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.search'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-search", "[id='projects.id-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.tab.settings']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.tab.settings'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/tab-settings", "[id='projects.id-panel']", pad: 8);
         });
 
         // Linked projects (an unsaved link) and the save bar with unsaved changes; the page is closed without saving.
@@ -615,7 +636,7 @@ public sealed partial class DocsScenario
             var other = await page.Context.NewPageAsync();
             try
             {
-                await GotoAsync(other, "/projects/fastapi");
+                await GotoAsync(other, "/projects/fastapi?tab=sources");
                 await other.Locator("#project-links").WaitForAsync();
                 await other.Locator("#project-links .ci-section-actions button").ClickAsync();
                 await other.Locator("#project-links .ci-link-row").WaitForAsync();
@@ -643,7 +664,7 @@ public sealed partial class DocsScenario
         // The knowledge database and "Change database".
         await TryShotAsync("projects/database", variant, async () =>
         {
-            await GotoAsync(page, "/projects/gin");
+            await GotoAsync(page, "/projects/gin?tab=settings");
             var panel = page.Locator("[data-testid=project-database]");
             await panel.Locator("[data-testid=project-database-facts]").WaitForAsync();
             await panel.Locator(".ci-section-actions button").First.ClickAsync();
@@ -684,7 +705,7 @@ public sealed partial class DocsScenario
 
         await TryShotAsync("projects/structure", variant, async () =>
         {
-            await GotoAsync(page, "/projects/eshop");
+            await GotoAsync(page, "/projects/eshop?tab=overview");
             await page.Locator("[data-testid=structure-subprojects]").WaitForAsync();
             await SettleAsync(page);
             await shots.DetailAsync(page, variant, "projects/structure", "[data-testid=project-structure]", await PresentAsync(page, new Regions

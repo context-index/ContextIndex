@@ -38,13 +38,23 @@
                             <SelectOption Value="@p.Id">@p.Name (@p.Id)</SelectOption>
                         }
                     </Select>
-                    @if (searchPoint is { Contributions.Count: > 0 } || offer is not null)
-                    {
+                    <div class="ci-stack ci-stack-xs">
+                        @if (searchPoint is { Contributions.Count: > 9 })
+                        {
+                            <TextField @bind-Value="backendQuery" Label="@L["Search"]" Immediate="true" />
+                        }
+                        @if (MatchesBackend(L["ExtensionPointDefault_vector-search"], L["ExtensionPointBuiltIn"]))
+                        {
+                            <div class="ci-cluster">
+                                <span>@L["ExtensionPointDefault_vector-search"]</span>
+                                <Badge>@L["ExtensionPointBuiltIn"]</Badge>
+                            </div>
+                        }
                         <Select @key="selectGeneration" TValue="string" Value="@ProjectSearchSelection" ValueChanged="SelectSearchBackendAsync" Disabled="busy" Label="@L["VectorSearchBackend"]"
                                 Id="vector-search-backend" HelperText="@L["VectorSearchBackendHint", GlobalSearchName]"
                                 data-testid="vector-search-backend" data-ui-id="projects.id.vector-spaces.search-backend">
                             <SelectOption Value="@string.Empty">@L["VectorSearchSameAsAll", GlobalSearchName]</SelectOption>
-                            @foreach (var contribution in searchPoint?.Contributions ?? [])
+                            @foreach (var contribution in (searchPoint?.Contributions ?? []).Where(c => c.Key == ProjectSearchSelection || MatchesBackend(c.DisplayName, c.PluginName)))
                             {
                                 <SelectOption Value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</SelectOption>
                             }
@@ -53,7 +63,7 @@
                                 <SelectOption Value="@OfferValue">@L["VectorSearchOfferOption"]</SelectOption>
                             }
                         </Select>
-                    }
+                    </div>
                 </div>
                 <div class="ci-form-row">
                     <Select TValue="string" @bind-Value="profileId" Disabled="@(busy || !builderInUse)" Label="@L["VectorSpaceProfile"]" Id="vector-space-profile"

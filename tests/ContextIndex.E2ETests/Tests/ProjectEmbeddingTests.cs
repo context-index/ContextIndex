@@ -137,6 +137,7 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         await Page.GetByRole(AriaRole.Button, new() { Name = "Create project", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/projects/delta-search$"));
 
+        await Page.Locator("[data-ui-id='projects.id.tab.search']").ClickAsync();
         // The project page shows the created profile as the current (and selected) choice.
         var current = Choice(Page.GetByTestId("embedding-picker"), "profile:snowflake-arctic-embed-l-v2.0");
         await Expect(current).ToHaveAttributeAsync("data-selected", "true");
@@ -388,7 +389,7 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
             await ConfirmDialog.GetByRole(AriaRole.Button, new() { Name = "Back" }).ClickAsync();
             await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
 
-            await GotoAsync("/projects/gamma");
+            await GotoAsync("/projects/gamma?tab=search");
             await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
             await Page.WaitForTimeoutAsync(400);
             await Page.GetByTestId("embedding-picker").ScrollIntoViewIfNeededAsync();
