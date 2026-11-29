@@ -1,0 +1,12 @@
+.ci-feature-card {
+    min-inline-size: 0;
+    padding: var(--ci-space-4, 1rem);
+    border: 1px solid var(--ci-border);
+    border-radius: var(--ci-radius-md, .5rem);
+    background: var(--ci-surface);
+    overflow-wrap: anywhere;
+}
+.ci-feature-card h3 { margin: 0; }
+.ci-feature-card.is-linked { outline: 2px solid var(--ci-border-focus); }
+.ci-feature-card ::deep .ci-check { inline-size: fit-content; }
+.ci-feature-card summary { cursor: pointer; }

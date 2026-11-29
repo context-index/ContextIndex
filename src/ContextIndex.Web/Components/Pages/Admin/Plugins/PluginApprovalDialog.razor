@@ -1,0 +1,92 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Plugins
+
+<Dialog @bind-Open="approveOpen" Title="@L["PluginApproveTitle"]" Icon="@Icons.ShieldCheck" Tone="Tone.Warning" Size="DialogSize.Large" Alert="true">
+    <ChildContent>
+        @if (approving is { } candidate)
+        {
+            <div class="ci-stack" data-testid="plugin-approve-dialog" data-ui-id="admin.plugins.approve-dialog">
+                <Callout Tone="Tone.Warning">@L["PluginPermissionsWarning"]</Callout>
+                @if (candidate.Verification is { State: "untrusted" or "unsigned" })
+                {
+                    <Callout Tone="Tone.Warning" Icon="@Icons.Warning" data-testid="plugin-approve-unverified">@L["PluginUnverifiedWarning"]</Callout>
+                }
+                <dl class="ci-facts">
+                    <div><dt>@L["Plugin"]</dt><dd>@(candidate.DisplayName ?? candidate.ExpectedPluginId) <span class="ci-mono">@candidate.Version</span></dd></div>
+                    @if (candidate.Verification is { } verification)
+                    {
+                        <div>
+                            <dt>@L["PluginPublisherLabel"]</dt>
+                            <dd>
+                                <StatusChip Kind="@VerificationKind(verification.State)" Label="@L["PluginVerification_" + verification.State]" />
+                                <span>@(verification.Publisher ?? candidate.Publisher ?? "–")</span>
+                                @if (verification.FormattedFingerprint is { } fingerprint)
+                                {
+                                    <div class="ci-mono ci-xs ci-break">@fingerprint</div>
+                                }
+                            </dd>
+                        </div>
+                    }
+                    @if (candidate.ActiveVersion is { } running && candidate.Status == PluginStatuses.UpdateAvailable)
+                    {
+                        <div><dt>@L["PluginActiveVersion"]</dt><dd>@L["PluginUpdateReplaces", running]</dd></div>
+                    }
+                    <div><dt>@L["Path"]</dt><dd class="ci-mono ci-small ci-break">@candidate.Path</dd></div>
+                    <div><dt>SHA-256</dt><dd class="ci-mono ci-xs ci-break" data-testid="plugin-approve-sha256">@candidate.Sha256</dd></div>
+                    <div><dt>@L["PluginManifestHash"]</dt><dd class="ci-mono ci-xs ci-break">@candidate.ManifestSha256</dd></div>
+                    <div>
+                        <dt>@L["PluginDependencies"]</dt>
+                        <dd>
+                            @if (candidate.Dependencies.Count == 0)
+                            {
+                                <span>–</span>
+                            }
+                            @foreach (var dependency in candidate.Dependencies)
+                            {
+                                <div class="ci-break"><span class="ci-mono ci-small">@dependency.Path</span> <span class="ci-mono ci-xs ci-muted">@dependency.Sha256</span></div>
+                            }
+                        </dd>
+                    </div>
+                </dl>
+                @if (candidate.Permissions is { Count: > 0 } asked)
+                {
+                    <fieldset class="ci-stack ci-stack-xs ci-plugin-approve-permissions" data-testid="plugin-approve-permissions" data-ui-id="admin.plugins.approve-dialog.permissions">
+                        <legend class="ci-label">@L["PluginApprovePermissionsTitle"]</legend>
+                        <p class="ci-xs ci-text-2">@L["PluginApprovePermissionsHint"]</p>
+                        @foreach (var permission in asked)
+                        {
+                            <Checkbox Value="@approveDecisions.GetValueOrDefault(permission.Id)" ValueChanged="@(v => approveDecisions[permission.Id] = v)"
+                                      Id="@("approve-permission-" + permission.Id.Replace(':', '-').Replace('.', '-'))" data-testid="plugin-approve-permission" data-permission-id="@permission.Id"
+                                      Label="@($"{L["PluginPermissionKind_" + permission.Kind]}: {permission.DisplayName ?? permission.Name}{(permission.Scope.Length > 0 ? " (" + permission.Scope + ")" : "")}")"
+                                      Description="@(string.Join(" · ", new[] { permission.Optional ? L["PluginPermissionOptional"].Value : L["PluginPermissionRequired"].Value, permission.Purpose ?? "" }.Where(t => t.Length > 0)))" />
+                            @if (permission.Endpoint && approveDecisions.GetValueOrDefault(permission.Id))
+                            {
+                                <TextField Value="@approveAddresses.GetValueOrDefault(permission.Id)" ValueChanged="@((string? v) => approveAddresses[permission.Id] = v ?? "")" Immediate="true"
+                                           Mono="true" AutoComplete="off" MaxLength="400" Type="url" dir="ltr" Id="@("approve-endpoint-" + permission.Name.Replace('.', '-'))"
+                                           Label="@L["PluginEndpointAddressFor", permission.DisplayName ?? permission.Name]" Error="@ErrorFor("address")"
+                                           HelperText="@(string.IsNullOrEmpty(permission.ExampleAddress) ? L["PluginEndpointAllowed", permission.Scope].Value : L["PluginEndpointExample", permission.ExampleAddress, permission.Scope].Value)"
+                                           data-testid="plugin-approve-endpoint-address" data-permission-id="@permission.Id" data-ui-id="admin.plugins.approve-dialog.permissions.endpoint-address" />
+                            }
+                        }
+                    </fieldset>
+                }
+                <ErrorSummary Issues="ApprovalIssues(candidate.ExpectedPluginId)" Attempt="ValidationAttempt" />
+                @if (candidate.Verification?.State == PluginPackageVerificationInfo.Trusted)
+                {
+                    <Checkbox @bind-Value="reviewed" Label="@L["PluginFeaturesReviewed"]" data-testid="plugin-reviewed" data-ui-id="admin.plugins.approve-dialog.reviewed" />
+                }
+                else
+                {
+                <TextField @bind-Value="confirmId" Immediate="true" Mono="true" Label="@L["PluginConfirmIdLabel", candidate.ExpectedPluginId]" HelperText="@L["PluginConfirmIdHint"]"
+                           Id="approve-confirm-plugin-id" Error="@ErrorFor("confirmPluginId")" AutoComplete="off" data-ui-id="admin.plugins.approve-dialog.confirm-id" data-testid="plugin-confirm-id" autofocus />
+                }
+                <TextField @bind-Value="approvalNote" Immediate="true" Lines="2" MaxLength="@PluginAdministrationService.MaxNoteLength" Label="@L["PluginApprovalNote"]" data-ui-id="admin.plugins.approve-dialog.note" Id="approve-note" Error="@ErrorFor("note")" />
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => approveOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" OnClick="ApproveAsync" data-ui-id="admin.plugins.approve-dialog.approve" data-testid="plugin-approve-confirm"
+                Disabled="@(busy || approving is null || !Confirmed)">@L["PluginApproveAndActivate"]</Button>
+    </Footer>
+</Dialog>

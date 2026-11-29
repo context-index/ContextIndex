@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
@@ -16,7 +16,7 @@ public sealed class PluginServerFixture : ServerFixture
 {
     public const string Project = "contracts";
 
-    protected override AppServerOptions Options => new() { Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" } };
+    protected override AppServerOptions Options => new() { ConfigureServices = services => services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider()), Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" } };
 
     protected override async Task SeedAsync(AppServer app)
     {
@@ -244,11 +244,11 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await GotoAsync(ContextIndex.Web.Components.Shared.DarkModePluginDialog.SettingsLink(ContextIndex.Core.Extensions.UiThemeWithheld.NotSelected));
         var row = Page.Locator("#plugin-extension-point-ui-contributions");
         await Expect(row).ToBeVisibleAsync();
-        await Expect(row).ToHaveClassAsync(new Regex("is-highlighted"));
+        await Expect(row).ToHaveClassAsync(new Regex("is-linked"));
         await Expect(row.GetByTestId("extension-point-default")).ToContainTextAsync("light theme");
         await Expect(row).ToBeInViewportAsync();
         // Every point is on the page: no pager below the table.
-        await Expect(Page.Locator("[data-ui-id='admin.plugins.extension-points.point']")).ToHaveCountAsync(ContextIndex.Core.Plugins.PluginExtensionPoints.All.Count);
+        await Expect(Page.Locator("[data-ui-id='admin.plugins.features.point']")).ToHaveCountAsync(ContextIndex.Core.Plugins.PluginExtensionPoints.All.Count);
         await Expect(Page.Locator("[data-testid=plugin-extension-points] .ci-table-pager")).ToHaveCountAsync(0);
         await AssertHealthyAsync();
     }

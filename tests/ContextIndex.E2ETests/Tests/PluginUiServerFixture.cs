@@ -8,6 +8,19 @@ public sealed class PluginUiServerFixture : ServerFixture
 {
     protected override AppServerOptions Options => new()
     {
+        Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" },
         ConfigureServices = services => services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider()),
     };
+
+    protected override Task SeedAsync(AppServer app)
+    {
+        PluginFiles.Install(app.DataDirectory);
+        return File.WriteAllTextAsync(Path.Combine(app.DataDirectory, "plugins", "proto", "contextindex-plugin.json"), """
+            {
+              "schemaVersion": 1, "id": "sample-proto", "name": "Example plugin", "version": "1.0.0",
+              "publisher": { "name": "Example" }, "license": "MIT", "pluginApiVersion": 1, "pluginApiMinorVersion": 6,
+              "host": { "minVersion": "0.9.0" }, "capabilities": ["vector-search"], "pricing": { "model": "paid" }
+            }
+            """);
+    }
 }

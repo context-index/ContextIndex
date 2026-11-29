@@ -55,7 +55,7 @@ public sealed partial class DocsPartC
             {
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
-                await GotoAsync(page, "/admin/plugins/store");
+                await GotoAsync(page, "/admin/plugins");
                 const string comparison = "[data-ui-id='admin.plugins.vector-spaces.comparison']";
                 await page.Locator(comparison).WaitForAsync(new() { Timeout = 30_000 });
                 await SettleAsync(page, 300);
@@ -65,19 +65,18 @@ public sealed partial class DocsPartC
                     { "note", "[data-testid=vector-backend-comparison-note]" },
                 });
 
-                // "external vector store (plugin)" in the global vector search selection opens the offer (nothing is selected).
-                await page.Locator("select[data-ui-id='admin.plugins.extension-points.select'][data-ui-key='vector-search']")
-                    .SelectOptionAsync("offer:" + CloudPluginOffers.QdrantPluginId);
+                await GotoAsync(page, "/admin/plugins/features?point=vector-search");
+                await page.Locator("[data-ui-id='admin.plugins.features.view-offer']").ClickAsync();
                 const string dialog = "dialog[data-testid=vector-search-offer-dialog]";
                 await page.Locator($"{dialog} [data-testid=vector-search-offer-gains]").WaitForAsync();
                 await SettleAsync(page, 300);
                 await DetailAsync(page, variant, "plugins/vector-search-offer", dialog, new Regions
                 {
-                    { "gains", "[data-ui-id='admin.plugins.extension-points.offer.gains']" },
-                    { "who", "[data-ui-id='admin.plugins.extension-points.offer.who']" },
-                    { "store", "[data-ui-id='admin.plugins.extension-points.offer.store']" },
+                    { "gains", "[data-ui-id='admin.plugins.features.offer.gains']" },
+                    { "who", "[data-ui-id='admin.plugins.features.offer.who']" },
+                    { "store", "[data-ui-id='admin.plugins.features.offer.store']" },
                 });
-                await page.Locator("[data-ui-id='admin.plugins.extension-points.offer.cancel']").ClickAsync();
+                await page.Locator("[data-ui-id='admin.plugins.features.offer.cancel']").ClickAsync();
             });
             shots.Save();
         }

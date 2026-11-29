@@ -1,7 +1,3 @@
-@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
-@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
-@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
-@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
 @inherits PluginLiveComponent
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Infrastructure.Extensions
@@ -47,30 +43,23 @@
         {
             <section class="ci-stack-sm" aria-labelledby="@("features-" + group.Key)" data-ui-id="admin.plugins.features.group" data-ui-key="@group.Key">
                 <h2 id="@("features-" + group.Key)">@L["ExtensionPointGroup_" + group.Key]</h2>
-                @if (group.Key == "hardware")
-                {
-                    <a class="ci-link" href="/admin/ai-models#hardware" @onclick='() => CountFeature("plugins.features.hardware.opened")' data-ui-id="admin.plugins.features.hardware-settings">@L["AccelerationTitle"]</a>
-                }
-                else if (group.Key == "search")
-                {
-                    <a class="ci-link" href="/projects?settings=vector-spaces" @onclick='() => CountFeature("plugins.features.vector-spaces.opened")' data-ui-id="admin.plugins.features.search-settings">@L["VectorSpacesTitle"]</a>
-                }
-
                 @foreach (var point in cards)
                 {
                     <ExtensionPointCard @key="point.Name" Point="point" Focused="@(Focus == point.Name)" Technical="technical" Items="items"
+                                        HasOffer="@(offer is not null && point.Name == PluginExtensionPoints.VectorSearch)" OpenOffer="() => offerOpen = true"
                                         OnApprove="OpenApproveAsync" OnLicence="OpenLicenceAsync" Busy="busy" OnVisibility="ChangedAsync" OnSelection="@(change => ApplyAsync(change))" />
                 }
             </section>
         }
     }
+    <VectorSearchOfferDialog @bind-Open="offerOpen" Offer="offer" UiId="admin.plugins.features.offer" />
     <PluginApprovalDialog @ref="approval" OnChanged="@(_ => LoadAsync())" />
     <Dialog Open="@(licence is not null)" OpenChanged="@(open => { if (!open) licence = null; })" Title="@L["PluginLicenseTitle"]">
         <ChildContent>
             @if (licence is { } plugin)
             {
                 <div data-ui-id="admin.plugins.features.licence-dialog">
-                    <PluginLicensePanel PluginId="@licenceId" License="plugin.License" Pricing="plugin.Pricing" OnChanged="RefreshLicenceAsync" />
+                    <PluginLicensePanel PluginId="@PluginInstalledList.IdOf(plugin)" License="plugin.License" Pricing="plugin.Pricing" OnChanged="RefreshLicenceAsync" />
                 </div>
             }
         </ChildContent>

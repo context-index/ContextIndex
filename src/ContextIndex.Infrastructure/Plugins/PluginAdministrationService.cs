@@ -154,7 +154,10 @@ public sealed partial class PluginAdministrationService(
         }
     }
 
-    public async Task<PluginActionResult> ApproveAsync(AccessScope scope, ApprovePluginRequest request, CancellationToken cancellationToken)
+    public Task<PluginActionResult> ApproveAsync(AccessScope scope, ApprovePluginRequest request, CancellationToken cancellationToken) =>
+        ApproveAsync(scope, request, reviewedTrustedPackage: false, cancellationToken);
+
+    public async Task<PluginActionResult> ApproveAsync(AccessScope scope, ApprovePluginRequest request, bool reviewedTrustedPackage, CancellationToken cancellationToken)
     {
         EnsureAdministrator(scope);
         Validate(request);
@@ -181,6 +184,8 @@ public sealed partial class PluginAdministrationService(
             if (evaluation.IsApproved)
                 throw new InvalidOperationException("This plugin is already approved.");
             var verification = await VerifyAsync(package, await trust.LookupAsync(cancellationToken));
+            if (reviewedTrustedPackage && verification?.IsVerified != true)
+                throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["confirmPluginId"] = ["Type the plugin id to confirm the approval."] });
             if (verification?.State == PluginPackageVerificationInfo.Invalid)
                 throw new InvalidOperationException("The package signature is invalid: the files were modified after the publisher signed them. " + verification.Detail);
             // The deployment's signature requirement also covers plugins copied into the plugins folder by hand, not only uploads.
@@ -237,6 +242,7 @@ public sealed partial class PluginAdministrationService(
             await db.SaveChangesAsync(cancellationToken);
             await WriteAuditAsync(scope, "plugin.approved", package, true,
                 $"{approval.PluginId} {approval.Version}; manifest {approval.ManifestSha256}; {package.Dependencies.Count} dependency file(s)" +
+                (reviewedTrustedPackage ? "; confirmation: reviewed" : "; confirmation: typed-id") +
                 (verification is null ? "" : $"; publisher {verification.State}" + (verification.Publisher is null ? "" : $" '{verification.Publisher}'") +
                     (verification.Fingerprint is null ? "" : $" ({verification.Fingerprint})")) +
                 (superseded.Count > 0 ? $"; superseded {superseded.Count} earlier approval(s)" : "") +

@@ -1,0 +1,99 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Extensions
+
+<article class="ci-feature-card ci-stack-sm @(Focused ? "is-linked" : null)" id="@PluginStoreLinks.PointId(Point.Name)" tabindex="-1"
+         aria-labelledby="@("title-" + Point.Name)" data-ui-id="admin.plugins.features.point" data-ui-key="@Point.Name">
+    <div class="ci-cluster">
+        <h3 id="@("title-" + Point.Name)" data-testid="extension-point-title">@L["ExtensionPoint_" + Point.Name]</h3>
+        @if (Focused) { <Badge>@L["PluginFeaturesLinked"]</Badge> }
+        @if (Technical) { <code dir="ltr">@Point.Name · v@Point.ContractVersion</code> }
+    </div>
+    <p class="ci-help ci-m0" data-testid="extension-point-default">@L["ExtensionPointDefault_" + Point.Name]</p>
+    <div class="ci-cluster"><span>@L["ExtensionPointInUse"]</span><Badge>@Using</Badge></div>
+    @if (Point.Name == "mcp-tools" && Point.Effective.Count > 0)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-testid="extension-mcp-warning">@L["ExtensionPointsMcpWarning"]</Callout>
+    }
+    @if (Point.Cardinality == "single" && (Point.Contributions.Count > 0 || Point.Selected.Count > 0))
+    {
+        <div data-ui-id="admin.plugins.features.choices" data-ui-key="@Point.Name">
+            <RadioCards TValue="string" Label="@L["ExtensionPoint_" + Point.Name]" HideLabel="true" Options="Options" Disabled="Busy"
+                        Value="@(Point.Selected.FirstOrDefault() ?? "")" ValueChanged="value => ChangeAsync(string.IsNullOrEmpty(value) ? [] : [value])" />
+        </div>
+    }
+    @if (Point.Cardinality != "single")
+    {
+        @if (expanded && Rows.Count > 5)
+        {
+            <TextField Label="@L["Search"]" Immediate="true" @bind-Value="search" Type="search" />
+        }
+        @foreach (var row in VisibleRows)
+        {
+            var first = row.First();
+            var keys = row.Select(c => c.Key).ToArray();
+            <Checkbox Switch="true" Label="@(GroupByPlugin ? first.PluginName : first.DisplayName)" Description="@(GroupByPlugin ? string.Join(", ", row.Select(c => c.DisplayName)) : first.PluginName)"
+                      Value="@(keys.Any(Point.Selected.Contains))" Disabled="@(Busy || row.All(c => !c.Usable) && !keys.Any(Point.Selected.Contains))"
+                      ValueChanged="on => ToggleAsync(row, on)" data-ui-id="admin.plugins.features.toggle" data-ui-key="@first.Key" />
+            @foreach (var state in row.Select(c => c.LicenseState).Distinct())
+            {
+                var label = L[state == ExtensionPointHost.UnlicensedPlugin ? "PluginLicenseShort_free" : "PluginLicenseState_" + state];
+                <Badge>@(label.ResourceNotFound ? state : label.Value)</Badge>
+            }
+            @if (GroupByPlugin && keys.Any(Point.Effective.Contains))
+            {
+                <PluginUiContributionsSection Items="@Items.Where(i => i.Point == Point.Name && i.PluginId == first.PluginId).ToArray()" OnChanged="OnVisibility" />
+            }
+        }
+        @if (!expanded && Rows.Count > 5)
+        {
+            <Button Variant="ButtonVariant.Ghost" OnClick="() => expanded = true" data-ui-id="admin.plugins.features.show-all">@L["ExtensionPointShowAll", Rows.Count]</Button>
+        }
+    }
+    @foreach (var extra in Items.Where(i => i.Point == Point.Name && Point.Contributions.All(c => c.PluginId != i.PluginId)).GroupBy(i => i.PluginId))
+    {
+        <strong>@extra.First().PluginName</strong>
+        <PluginUiContributionsSection Items="@extra.ToArray()" OnChanged="OnVisibility" />
+    }
+    @foreach (var missing in Point.Contributions.Where(c => !c.Usable))
+    {
+        <div class="ci-cluster" data-testid="extension-licence-problem">
+            <span>@L["ExtensionPointLicenceProblem", missing.DisplayName, missing.LicenseProblem ?? ""]</span>
+            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" OnClick="() => OnLicence.InvokeAsync(missing.PluginId)"
+                    data-ui-id="admin.plugins.features.licence" data-ui-key="@missing.Key">@L["PluginLicenseAdd"]</Button>
+        </div>
+    }
+    @foreach (var waiting in Point.Pending)
+    {
+        <div class="ci-stack-sm" data-ui-id="admin.plugins.features.pending" data-ui-key="@waiting.PluginId" data-testid="extension-pending" data-status="@waiting.Status" data-plugin="@waiting.PluginId">
+            <strong>@waiting.PluginName <bdi>@waiting.Version</bdi></strong>
+            <span>@L[waiting.Status == "failed" ? "ExtensionPointPendingFailed" : waiting.Status == "requires-restart" ? "ExtensionPointPendingRestart" : "ExtensionPointPendingApprove"]</span>
+            @if (waiting.Status == "not-approved")
+            {
+                <Button Variant="ButtonVariant.Secondary" OnClick="() => OnApprove.InvokeAsync(waiting.PluginId)" data-testid="extension-pending-open"
+                        data-ui-id="admin.plugins.features.approve" data-ui-key="@waiting.PluginId">@L["DarkModeDialogApprove"]</Button>
+            }
+            else
+            {
+                <a href="@PluginStoreLinks.Installed(waiting.PluginId)" data-testid="extension-pending-open">@L["PluginApproveOpenRow"]</a>
+            }
+            @if (waiting.Paid)
+            {
+                <Button Variant="ButtonVariant.Ghost" OnClick="() => OnLicence.InvokeAsync(waiting.PluginId)"
+                        data-ui-id="admin.plugins.features.licence" data-ui-key="@waiting.PluginId">@L["PluginLicenseTitle"]</Button>
+            }
+        </div>
+    }
+    @if (HasOffer)
+    {
+        <div class="ci-cluster">
+            <span>@L["VectorSearchOfferOption"]</span>
+            <Button Variant="ButtonVariant.Secondary" OnClick="OpenOffer" data-ui-id="admin.plugins.features.view-offer">@L["PluginStoreOpen"]</Button>
+        </div>
+    }
+    @if (Point.ProjectSelections.Count > 0)
+    {
+        <details data-ui-id="admin.plugins.features.overrides"><summary>@L["ExtensionPointProjectOverrides", Point.ProjectSelections.Count]</summary>
+            <ul>@foreach (var project in Point.ProjectSelections) { <li><bdi>@project.Key</bdi> · @Names(project.Value)</li> }</ul>
+        </details>
+    }
+</article>

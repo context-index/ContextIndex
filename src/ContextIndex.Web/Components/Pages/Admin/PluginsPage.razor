@@ -144,7 +144,6 @@
 
         <PluginHostVersionSection OnUpdated="LoadAsync" />
         <PluginDataSection />
-        <PluginUiContributionsSection />
     </section>
 
     <section class="ci-stack ci-plugins-group" id="plugins-advanced" aria-labelledby="plugins-advanced-title" data-testid="plugins-advanced" data-ui-id="admin.plugins.advanced">
@@ -176,7 +175,9 @@
         @* Extension points of plugin API 1.3 (licensed plugins) and the vector spaces and compositions they manage (rebuilt when a selection
            changes, so they show whether their plugin is in use). *@
         @* Every section below updates live (PluginLiveComponent): after an install, approval, revocation, removal or a selection change. *@
-        <PluginExtensionPointsSection Focus="@Point" />
+        <Section Title="@L["PluginFeaturesHeading"]" Id="plugin-extension-points" data-ui-id="admin.plugins.features-link">
+            <a class="ci-link" href="@PluginStoreLinks.Features">@L["PluginFeatures"]</a>
+        </Section>
         <PluginDevicePoolSection />
         <PluginAccelerationSection />
         <PluginVectorSpacesSection />
@@ -294,88 +295,7 @@
     </section>
 </div>
 
-<Dialog @bind-Open="approveOpen" Title="@L["PluginApproveTitle"]" Icon="@Icons.ShieldCheck" Tone="Tone.Warning" Size="DialogSize.Large" Alert="true">
-    <ChildContent>
-        @if (approving is { } candidate)
-        {
-            <div class="ci-stack" data-testid="plugin-approve-dialog">
-                <Callout Tone="Tone.Warning">@L["PluginPermissionsWarning"]</Callout>
-                @if (candidate.Verification is { State: "untrusted" or "unsigned" })
-                {
-                    <Callout Tone="Tone.Warning" Icon="@Icons.Warning" data-testid="plugin-approve-unverified">@L["PluginUnverifiedWarning"]</Callout>
-                }
-                <dl class="ci-facts">
-                    <div><dt>@L["Plugin"]</dt><dd>@(candidate.DisplayName ?? candidate.ExpectedPluginId) <span class="ci-mono">@candidate.Version</span></dd></div>
-                    @if (candidate.Verification is { } verification)
-                    {
-                        <div>
-                            <dt>@L["PluginPublisherLabel"]</dt>
-                            <dd>
-                                <StatusChip Kind="@VerificationKind(verification.State)" Label="@L["PluginVerification_" + verification.State]" />
-                                <span>@(verification.Publisher ?? candidate.Publisher ?? "–")</span>
-                                @if (verification.FormattedFingerprint is { } fingerprint)
-                                {
-                                    <div class="ci-mono ci-xs ci-break">@fingerprint</div>
-                                }
-                            </dd>
-                        </div>
-                    }
-                    @if (candidate.ActiveVersion is { } running && candidate.Status == PluginStatuses.UpdateAvailable)
-                    {
-                        <div><dt>@L["PluginActiveVersion"]</dt><dd>@L["PluginUpdateReplaces", running]</dd></div>
-                    }
-                    <div><dt>@L["Path"]</dt><dd class="ci-mono ci-small ci-break">@candidate.Path</dd></div>
-                    <div><dt>SHA-256</dt><dd class="ci-mono ci-xs ci-break" data-testid="plugin-approve-sha256">@candidate.Sha256</dd></div>
-                    <div><dt>@L["PluginManifestHash"]</dt><dd class="ci-mono ci-xs ci-break">@candidate.ManifestSha256</dd></div>
-                    <div>
-                        <dt>@L["PluginDependencies"]</dt>
-                        <dd>
-                            @if (candidate.Dependencies.Count == 0)
-                            {
-                                <span>–</span>
-                            }
-                            @foreach (var dependency in candidate.Dependencies)
-                            {
-                                <div class="ci-break"><span class="ci-mono ci-small">@dependency.Path</span> <span class="ci-mono ci-xs ci-muted">@dependency.Sha256</span></div>
-                            }
-                        </dd>
-                    </div>
-                </dl>
-                @if (candidate.Permissions is { Count: > 0 } asked)
-                {
-                    <fieldset class="ci-stack ci-stack-xs ci-plugin-approve-permissions" data-testid="plugin-approve-permissions" data-ui-id="admin.plugins.approve-dialog.permissions">
-                        <legend class="ci-label">@L["PluginApprovePermissionsTitle"]</legend>
-                        <p class="ci-xs ci-text-2">@L["PluginApprovePermissionsHint"]</p>
-                        @foreach (var permission in asked)
-                        {
-                            <Checkbox Value="@approveDecisions.GetValueOrDefault(permission.Id)" ValueChanged="@(v => approveDecisions[permission.Id] = v)"
-                                      Id="@("approve-permission-" + permission.Id.Replace(':', '-').Replace('.', '-'))" data-testid="plugin-approve-permission" data-permission-id="@permission.Id"
-                                      Label="@($"{L["PluginPermissionKind_" + permission.Kind]}: {permission.DisplayName ?? permission.Name}{(permission.Scope.Length > 0 ? " (" + permission.Scope + ")" : "")}")"
-                                      Description="@(string.Join(" · ", new[] { permission.Optional ? L["PluginPermissionOptional"].Value : L["PluginPermissionRequired"].Value, permission.Purpose ?? "" }.Where(t => t.Length > 0)))" />
-                            @if (permission.Endpoint && approveDecisions.GetValueOrDefault(permission.Id))
-                            {
-                                <TextField Value="@approveAddresses.GetValueOrDefault(permission.Id)" ValueChanged="@((string? v) => approveAddresses[permission.Id] = v ?? "")" Immediate="true"
-                                           Mono="true" AutoComplete="off" MaxLength="400" Type="url" dir="ltr" Id="@("approve-endpoint-" + permission.Name.Replace('.', '-'))"
-                                           Label="@L["PluginEndpointAddressFor", permission.DisplayName ?? permission.Name]" Error="@ErrorFor("address")"
-                                           HelperText="@(string.IsNullOrEmpty(permission.ExampleAddress) ? L["PluginEndpointAllowed", permission.Scope].Value : L["PluginEndpointExample", permission.ExampleAddress, permission.Scope].Value)"
-                                           data-testid="plugin-approve-endpoint-address" data-permission-id="@permission.Id" data-ui-id="admin.plugins.approve-dialog.permissions.endpoint-address" />
-                            }
-                        }
-                    </fieldset>
-                }
-                <ErrorSummary Issues="ApprovalIssues(candidate.ExpectedPluginId)" Attempt="ValidationAttempt" />
-                <TextField @bind-Value="confirmId" Immediate="true" Mono="true" Label="@L["PluginConfirmIdLabel", candidate.ExpectedPluginId]" HelperText="@L["PluginConfirmIdHint"]"
-                           Id="approve-confirm-plugin-id" Error="@ErrorFor("confirmPluginId")" AutoComplete="off" data-testid="plugin-confirm-id" autofocus />
-                <TextField @bind-Value="approvalNote" Immediate="true" Lines="2" MaxLength="@PluginAdministrationService.MaxNoteLength" Label="@L["PluginApprovalNote"]" Id="approve-note" Error="@ErrorFor("note")" />
-            </div>
-        }
-    </ChildContent>
-    <Footer>
-        <Button Variant="ButtonVariant.Secondary" OnClick="() => approveOpen = false">@L["Cancel"]</Button>
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" OnClick="ApproveAsync" data-testid="plugin-approve-confirm"
-                Disabled="@(busy || approving is null || !string.Equals(confirmId?.Trim(), approving.ExpectedPluginId, StringComparison.Ordinal))">@L["PluginApproveAndActivate"]</Button>
-    </Footer>
-</Dialog>
+<PluginApprovalDialog @ref="approvalDialog" OnChanged="ApprovalChangedAsync" />
 
 @code {
     /// <summary>A plugin of an old link (<c>?plugin=&lt;id&gt;</c>): forwarded to the plugin store, which shows it.</summary>
@@ -394,12 +314,6 @@
     private IReadOnlyDictionary<string, string> updates = new Dictionary<string, string>(StringComparer.Ordinal);
 
     private bool fragmentRevealed;
-
-    private IReadOnlyList<ValidationIssue> ApprovalIssues(string pluginId) => IssuesFor(
-        new("confirmPluginId", L["PluginConfirmIdLabel", pluginId], "approve-confirm-plugin-id"),
-        new("note", L["PluginApprovalNote"], "approve-note"),
-        new("permissions", L["PluginApprovePermissionsTitle"], "plugin-approve-permissions"),
-        new("address", L["PluginEndpointAddressLabel"], "plugin-approve-permissions"));
 
     private IReadOnlyList<PluginInfo> plugins = [];
     private IReadOnlyList<PluginApprovalInfo> approvals = [];
@@ -432,19 +346,25 @@
     private IReadOnlyList<PluginUnloadInfo> pendingUnloads = [];
     private string? instanceId;
 
-    private bool approveOpen;
-    private PluginInfo? approving;
+    private PluginApprovalDialog? approvalDialog;
+    private void OpenApprove(PluginInfo plugin) => this.approvalDialog?.Open(plugin);
+    private async Task ApprovalChangedAsync(bool reindex)
+    {
+        reindexRecommended |= reindex;
+        await LoadAsync();
+    }
+
     private PluginCatalogSection? catalogSection;
 
     /// <summary>The catalog source was saved or refreshed: the plugin cards show the installed versions again.</summary>
     private Task CatalogChangedAsync() => LoadAsync();
-    private string? confirmId;
     private IReadOnlyList<PluginLicenseEntry> licenseEntries = [];
-    private string? approvalNote;
-    /// <summary>The decisions of the approval dialog (permission id → granted); pending permissions start granted, earlier decisions as they are.</summary>
-    private Dictionary<string, bool> approveDecisions = new(StringComparer.Ordinal);
-    /// <summary>The addresses of the network endpoints in the approval dialog (permission id → address).</summary>
-    private Dictionary<string, string> approveAddresses = new(StringComparer.Ordinal);
+    protected override void OnParametersSet()
+    {
+        if (Point is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.ExtensionPoint(Point), replace: true);
+        else if (new Uri(Navigation.Uri).Fragment == "#plugin-ui-contributions")
+            Navigation.NavigateTo(PluginStoreLinks.ExtensionPoint("ui-contributions"), replace: true);
+    }
 
     protected override Task OnInitializedAsync()
     {
@@ -516,40 +436,6 @@
         languages = CodeAnalysisCatalog.Describe();
     }
 
-    private void OpenApprove(PluginInfo plugin)
-    {
-        FieldErrors.Clear();
-        approving = plugin;
-        confirmId = null;
-        approvalNote = null;
-        approveDecisions = (plugin.Permissions ?? []).ToDictionary(p => p.Id, p => p.State != ContextIndex.Core.Plugins.PluginPermissionStates.Denied, StringComparer.Ordinal);
-        approveAddresses = (plugin.Permissions ?? []).Where(p => p.Endpoint).ToDictionary(p => p.Id, p => p.Address ?? "", StringComparer.Ordinal);
-        approveOpen = true;
-    }
-
-    private async Task ApproveAsync()
-    {
-        if (approving is not { } plugin) return;
-        busy = true;
-        PluginActionResult? result = null;
-        var request = new ApprovePluginRequest(plugin.Path, plugin.Sha256, plugin.ManifestSha256, confirmId ?? "", approvalNote,
-            approveDecisions.Count == 0 ? null : approveDecisions.Select(d => new PluginPermissionDecision(d.Key, d.Value,
-                d.Value && approveAddresses.TryGetValue(d.Key, out var address) && address.Trim().Length > 0 ? address.Trim() : null)).ToList());
-        var ok = await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().ApproveAsync(scope, request, ct)));
-        busy = false;
-        if (!ok || result is null)
-        {
-            if (!HasError("confirmPluginId") && !HasError("note") && !HasError("permissions") && !HasError("address")) approveOpen = false;
-            await LoadAsync();
-            return;
-        }
-        approveOpen = false;
-        approving = null;
-        Toast.Add(result.Message, result.Outcome == "failed" ? ToastLevel.Error : result.Outcome == "restart-required" ? ToastLevel.Warning : ToastLevel.Success);
-        reindexRecommended |= result.ReindexRecommended;
-        await LoadAsync();
-    }
-
     private async Task RevokeAsync(string sha256, string name)
     {
         if (!await Confirm.AskAsync(L["Revoke"], L["PluginRevokeConfirm", name], L["Revoke"], L["Cancel"])) return;
@@ -587,13 +473,6 @@
         busy = false;
         await LoadAsync();
     }
-
-    private static StatusKind VerificationKind(string state) => state switch
-    {
-        PluginPackageVerificationInfo.Trusted => StatusKind.Success,
-        PluginPackageVerificationInfo.Invalid => StatusKind.Failed,
-        _ => StatusKind.Warning,
-    };
 
     private async Task RescanAsync()
     {

@@ -83,6 +83,28 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
             Capabilities: i % 2 == 0 ? ["content-analyzer"] : ["content-analyzer", PluginExtensionPoints.UiContributions]);
     }
 
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(15, false)]
+    public async Task Approval_requires_review_for_verified_packages_and_the_id_for_unverified_packages(int index, bool trusted)
+    {
+        var plugin = Plugin(index);
+        var cut = context.Render<PluginApprovalDialog>();
+        await cut.InvokeAsync(() => cut.Instance.Open(plugin));
+        Assert.True(One(cut, "[data-testid=plugin-approve-confirm]").HasAttribute("disabled"));
+        if (trusted)
+        {
+            Assert.Empty(All(cut, "[data-testid=plugin-confirm-id]"));
+            One(cut, "[data-testid=plugin-reviewed]").Change(true);
+        }
+        else
+        {
+            Assert.Empty(All(cut, "[data-testid=plugin-reviewed]"));
+            One(cut, "[data-testid=plugin-confirm-id]").Input(plugin.ExpectedPluginId);
+        }
+        Assert.False(One(cut, "[data-testid=plugin-approve-confirm]").HasAttribute("disabled"));
+    }
+
     private static IReadOnlyList<PluginInfo> Many(int count) => Enumerable.Range(1, count).Select(i => Plugin(i)).ToList();
 
     private IRenderedComponent<PluginInstalledList> List(IReadOnlyList<PluginInfo> plugins, string? focus = null, IReadOnlyDictionary<string, string>? updates = null,

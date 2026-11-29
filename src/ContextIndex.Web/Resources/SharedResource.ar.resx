@@ -7239,7 +7239,7 @@
   <data name="PluginEndpointAllowed" xml:space="preserve"><value>المسموح به: {0}</value></data>
   <data name="PluginEndpointExample" xml:space="preserve"><value>مثال: {0} (المسموح به: {1})</value></data>
   <data name="PluginEndpointSave" xml:space="preserve"><value>السماح لهذا العنوان</value></data>
-  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>صفحات وأقسام وبطاقات وإعدادات وسمات من المكوّنات الإضافية</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>السمات والصفحات وعناصر الواجهة</value></data>
   <data name="NavPluginPages" xml:space="preserve"><value>صفحات المكوّنات الإضافية</value></data>
   <data name="PluginContributedBy" xml:space="preserve"><value>من المكوّن الإضافي {0}</value></data>
   <data name="PluginContributionFailed" xml:space="preserve"><value>تعذّر عرض هذا الجزء</value></data>
@@ -7629,4 +7629,24 @@
   <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>عدّاد صاعد ونازل (مرصود)</value></data>
   <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>مقياس لحظي (مرصود)</value></data>
   <data name="ObsInstrument_other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="PluginFeatures" xml:space="preserve"><value>الميزات</value></data>
+  <data name="PluginFeaturesHint" xml:space="preserve"><value>حدّد ما تغيّره المكوّنات الإضافية لجميع مستخدمي هذا الخادم. يُسجّل كل تغيير في سجل التدقيق.</value></data>
+  <data name="PluginFeaturesFilter_all" xml:space="preserve"><value>كل الميزات</value></data>
+  <data name="PluginFeaturesFilter_changed" xml:space="preserve"><value>عدّلها مكوّن إضافي</value></data>
+  <data name="PluginFeaturesFilter_choices" xml:space="preserve"><value>لها خيارات</value></data>
+  <data name="PluginFeaturesFilter_attention" xml:space="preserve"><value>تحتاج إلى مراجعة</value></data>
+  <data name="ExtensionPointGroup_appearance" xml:space="preserve"><value>المظهر والصفحات</value></data>
+  <data name="ExtensionPointGroup_search" xml:space="preserve"><value>البحث والذكاء الاصطناعي</value></data>
+  <data name="ExtensionPointGroup_indexing" xml:space="preserve"><value>الفهرسة</value></data>
+  <data name="ExtensionPointGroup_hardware" xml:space="preserve"><value>تسريع الأجهزة</value></data>
+  <data name="ExtensionPointGroup_integrations" xml:space="preserve"><value>عمليات التكامل والتقارير</value></data>
+  <data name="ExtensionPointTechnicalNames" xml:space="preserve"><value>عرض الأسماء التقنية</value></data>
+  <data name="ExtensionPointShowAll" xml:space="preserve"><value>عرض الكل ({0})</value></data>
+  <data name="ExtensionPointProjectOverrides" xml:space="preserve"><value>خيارات خاصة بالمشاريع ({0})</value></data>
+  <data name="ExtensionPointSavedNamed" xml:space="preserve"><value>يستخدم {0} الآن {1}.</value></data>
+  <data name="PluginFeaturesLinked" xml:space="preserve"><value>الميزة المرتبطة</value></data>
+  <data name="PluginFeaturesReviewed" xml:space="preserve"><value>راجعت الحزمة وأذوناتها.</value></data>
+<data name="PluginFeaturesChoiceChanged" xml:space="preserve"><value>غيّر مسؤول آخر هذا الخيار. راجع التحديد الحالي.</value></data>
+  <data name="PluginFeaturesHeading" xml:space="preserve"><value>ما يمكن للمكوّنات الإضافية تغييره</value></data>
+  <data name="PluginFeaturesSearch" xml:space="preserve"><value>البحث في الميزات</value></data>
 </root>
