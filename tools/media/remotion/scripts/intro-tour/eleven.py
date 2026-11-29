@@ -4,11 +4,13 @@ Usage:
   python scripts/intro-tour/eleven.py usage              # plan, characters used / limit, and whether the voice is usable (no generation)
   python scripts/intro-tour/eleven.py speak              # one take per line into public/intro-tour/voice-raw/<id>.mp3 (skips takes that exist)
   python scripts/intro-tour/eleven.py speak --redo <id>  # one retry of a broken take
+  python scripts/intro-tour/eleven.py speak --intro intro-v5  # separate script, takes and track
 
 The monthly character budget is small (free plan): generate only when the script is final, and reuse the takes on the media-assets
 branch (intro-tour/voice-raw/) whenever the text has not changed. The API key is read from the environment variable
 ELEVENLABS_API_KEY (via PowerShell from the user environment when the shell has no copy); it is never printed or written anywhere.
 """
+import argparse
 import json
 import os
 import subprocess
@@ -19,13 +21,12 @@ import requests
 
 PROJECT = Path(__file__).resolve().parents[2]  # tools/media/remotion
 ID = "intro-tour"
-RAW = PROJECT / "public" / ID / "voice-raw"
 API = "https://api.elevenlabs.io/v1"
 FORMAT = "mp3_44100_128"
 
 
-def narration() -> dict:
-    return json.loads((PROJECT / "narration" / ID / "narration.json").read_text(encoding="utf-8"))
+def narration(intro: str = ID) -> dict:
+    return json.loads((PROJECT / "narration" / intro / "narration.json").read_text(encoding="utf-8"))
 
 
 def key() -> str:
@@ -54,13 +55,14 @@ def voice_ok(k: str, voice_id: str) -> str:
     return f"{j.get('name')} ({j.get('category')})"
 
 
-def speak(k: str, redo: str | None) -> None:
-    n = narration()
+def speak(k: str, redo: str | None, intro: str = ID) -> None:
+    n = narration(intro)
     voice, lines = n["voice"], n["lines"]
-    RAW.mkdir(parents=True, exist_ok=True)
+    raw = PROJECT / "public" / intro / "voice-raw"
+    raw.mkdir(parents=True, exist_ok=True)
     spoken = [line.get("say", line["text"]) for line in lines]
     for i, line in enumerate(lines):
-        out = RAW / f"{line['id']}.mp3"
+        out = raw / f"{line['id']}.mp3"
         if redo and line["id"] != redo:
             continue
         if out.exists() and not redo:
@@ -76,21 +78,26 @@ def speak(k: str, redo: str | None) -> None:
                           json=body, timeout=120)
         if r.status_code != 200:
             sys.exit(f"{line['id']}: HTTP {r.status_code} {r.text[:300]}")
-        out.write_bytes(r.content)
+        temp = out.with_suffix(".part")
+        temp.write_bytes(r.content)
+        temp.replace(out)
         print(f"{line['id']}: {len(spoken[i])} chars, {len(r.content) // 1024} KB")
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("usage", "speak"), nargs="?", default="usage")
+    parser.add_argument("--intro", choices=(ID, "intro-v5"), default=ID)
+    parser.add_argument("--redo", metavar="LINE")
+    args = parser.parse_args()
     k = key()
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "usage"
-    if cmd == "usage":
-        n = narration()
+    if args.command == "usage":
+        n = narration(args.intro)
         chars = sum(len(line.get("say", line["text"])) for line in n["lines"])
         print({**usage(k), "voice": voice_ok(k, n["voice"]["id"]), "script_chars": chars})
-    elif cmd == "speak":
-        redo = sys.argv[sys.argv.index("--redo") + 1] if "--redo" in sys.argv else None
+    elif args.command == "speak":
         before = usage(k)["used"]
-        speak(k, redo)
+        speak(k, args.redo, args.intro)
         after = usage(k)["used"]
         print(f"characters billed: {after - before} (used {after})")
 
