@@ -19,7 +19,7 @@ public sealed class ServiceHostingTests : IDisposable
     private readonly string root = TestPaths.NewTempDirectory("ci-servicehost-");
 
     private WebApplication BuildHost() => ContextIndexWebHost.Build(
-        [$"--ContextIndex:DataDirectory={Path.Combine(root, "data")}", "--urls=http://127.0.0.1:0", "--ContextIndex:UsageStatistics:Endpoint=",
+        [$"--ContextIndex:DataDirectory={Path.Combine(root, "data")}", "--ContextIndex:Commerce:Enabled=false", "--urls=http://127.0.0.1:0", "--ContextIndex:UsageStatistics:Endpoint=",
          // The static web assets manifest of the web host (copied next to the tests) is found by its application name.
          "--applicationName=ContextIndex.Web"]);
 

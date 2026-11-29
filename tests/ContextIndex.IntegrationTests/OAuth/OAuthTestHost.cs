@@ -50,6 +50,7 @@ public class OAuthWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseSetting("ContextIndex:Commerce:Enabled", "false");
         builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);
         builder.UseSetting("urls", "http://127.0.0.1:0");
         // The audience test presents tokens under a second host name; local mode otherwise only accepts loopback host names.
