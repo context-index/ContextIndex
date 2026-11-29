@@ -188,4 +188,4 @@ A narrated walkthrough of indexing, hybrid search, a local GPU model, cited answ
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-v5.en.mp4` | outdated (screenshots not valid: indexing/run en.light, search/page en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, chat/page en.light, chat/answer en.light, explorer/entity en.light) | `c948820c98bc…` | 2026-11-29 | local: artifacts/media/renders/contextindex-intro-v5.en.mp4 |
+| en | `contextindex-intro-v5.en.mp4` | outdated (changed: ui; screenshots not valid: indexing/run en.light, search/page en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, chat/page en.light, chat/answer en.light, explorer/entity en.light) | `c948820c98bc…` | 2026-11-29 | local: artifacts/media/renders/contextindex-intro-v5.en.mp4 |
