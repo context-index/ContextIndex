@@ -12,6 +12,21 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
     : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
 {
     [Fact]
+    public async Task Project_tabs_follow_anchors_keyboard_and_browser_history()
+    {
+        await GotoAsync("/projects/" + SeededServerFixture.ShopProject + "#project-folders");
+        var sources = Page.Locator("[data-ui-id='projects.id.tab.sources']");
+        await Expect(sources).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(Page.Locator("#project-folders")).ToBeFocusedAsync();
+        await sources.PressAsync("End");
+        await Expect(Page.Locator("#project-name")).ToBeVisibleAsync();
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Settings", Exact = true }).PressAsync("Home");
+        await Expect(Page.Locator("[data-ui-id='projects.id.tab.overview']")).ToBeFocusedAsync();
+        await Page.GoBackAsync();
+        await Expect(Page.Locator("#project-name")).ToBeVisibleAsync();
+    }
+
+    [Fact]
     public async Task Create_project_wizard_suggests_an_id_validates_and_creates()
     {
         await GotoAsync("/projects");
@@ -57,6 +72,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(Page).ToHaveURLAsync(new Regex("/projects/billing$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Billing Größe Service", Level = 1 })).ToBeVisibleAsync();
         await ExpectSnackbarAsync("Project created. Add source folders next.");
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Sources" }).ClickAsync();
         await Expect(Page.GetByText("Add at least one source folder to index this project.")).ToBeVisibleAsync();
 
         await GotoAsync("/projects");
@@ -86,7 +102,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
     {
         await Server.CreateProjectAsync("folders-test", "Folders test");
         var docs = Server.CopyExample("legacy-docs", "folders-test-docs");
-        await GotoAsync("/projects/folders-test");
+        await GotoAsync("/projects/folders-test?tab=sources");
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Add folder" }).ClickAsync();
         var folder = Folder("docs");
@@ -121,7 +137,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
 
         // Persisted (reload).
-        await GotoAsync("/projects/folders-test");
+        await GotoAsync("/projects/folders-test?tab=sources");
         folder = Folder("docs");
         await Expect(folder.GetByLabel("Absolute path")).ToHaveValueAsync(docs);
         await Expect(folder.GetByLabel("Include extensions")).ToHaveValueAsync(".md, .txt");
@@ -159,7 +175,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         var docs = Server.CopyExample("legacy-docs", "indexed-folder-docs");
         await Server.CreateProjectAsync("indexed-folder", "Indexed folder", ("docs", docs, SourceKind.Documentation));
         await Server.IndexAndWaitAsync("indexed-folder");
-        await GotoAsync("/projects/indexed-folder");
+        await GotoAsync("/projects/indexed-folder?tab=sources");
 
         await Folder("docs").GetByRole(AriaRole.Button, new() { Name = "Remove folder" }).ClickAsync();
         await ConfirmDialogAsync("Cancel");
@@ -179,7 +195,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
     public async Task Project_links_can_be_added_saved_and_removed()
     {
         await Server.CreateProjectAsync("links-test", "Links test");
-        await GotoAsync("/projects/links-test");
+        await GotoAsync("/projects/links-test?tab=sources");
         await Expect(Page.GetByText("No linked projects.")).ToBeVisibleAsync();
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Add link" }).ClickAsync();
@@ -189,21 +205,24 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await SaveAsync();
         await ExpectSnackbarAsync("Project saved.");
 
-        await GotoAsync("/projects/links-test");
+        await GotoAsync("/projects/links-test?tab=sources");
         await Expect(SelectedOption("Project", LinksSection)).ToHaveTextAsync("Legacy docs (legacy)");
         await Expect(SelectedOption("Link type", LinksSection)).ToHaveTextAsync("Shares database");
         var stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "links-test"));
         var link = Assert.Single(stored!.Links);
         Assert.Equal((SeededServerFixture.LegacyProject, ProjectLinkKind.SharesDatabase), (link.LinkedProjectId, link.Kind));
 
-        // Saving other changes keeps the link.
+        // Save an edit made on another tab, then return to the link.
+        await Page.Locator("[data-ui-id='projects.id.tab.settings']").ClickAsync();
         await Page.GetByLabel("Description").FillAsync("Depends on the legacy database");
+        await Page.Locator("[data-ui-id='projects.id.tab.sources']").ClickAsync();
         await SaveAsync();
         await ExpectSnackbarAsync("Project saved.");
         stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "links-test"));
         Assert.Single(stored!.Links);
         Assert.Equal("Depends on the legacy database", stored.Description);
 
+        await Page.Locator("[data-ui-id='projects.id.tab.sources']").ClickAsync();
         await LinksSection.GetByRole(AriaRole.Button, new() { Name = "Remove link" }).ClickAsync();
         await SaveAsync();
         await ExpectSnackbarAsync("Project saved.");
@@ -216,7 +235,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
     {
         var docs = Server.CopyExample("legacy-docs", "guard-docs");
         await Server.CreateProjectAsync("guard-test", "Guard test", ("docs", docs, SourceKind.Documentation));
-        await GotoAsync("/projects/guard-test");
+        await GotoAsync("/projects/guard-test?tab=settings");
         await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
         await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Save" })).ToBeDisabledAsync();
 
@@ -239,7 +258,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Search", Exact = true }).ClickAsync();
         await Expect(Dialog.GetByText("Leave this page and discard them?", new() { Exact = false })).ToBeVisibleAsync();
         await ConfirmDialogAsync("Stay on this page");
-        await Expect(Page).ToHaveURLAsync(new Regex("/projects/guard-test$"));
+        await Expect(Page).ToHaveURLAsync(new Regex(@"/projects/guard-test\?tab=settings$"));
         await Expect(name).ToHaveValueAsync("Guard test (edited)");
 
         await Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { Name = "Search", Exact = true }).ClickAsync();
@@ -249,7 +268,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         Assert.Equal("Guard test", stored!.Name);
 
         // Saved changes do not trigger the guard.
-        await GotoAsync("/projects/guard-test");
+        await GotoAsync("/projects/guard-test?tab=settings");
         await Page.GetByLabel("Name", new() { Exact = true }).FillAsync("Guard test (saved)");
         await SaveAsync();
         await ExpectSnackbarAsync("Project saved.");
@@ -285,7 +304,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
             (await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetDeletionAsync(AppServer.AdminScope, "delete-me")))!.State);
 
         // From the project page (danger zone).
-        await GotoAsync("/projects/delete-me-too");
+        await GotoAsync("/projects/delete-me-too?tab=settings");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Delete project" }).ClickAsync();
         await ConfirmDialogAsync("Delete");
         await Expect(Page).ToHaveURLAsync(new Regex("/projects$"));
@@ -293,7 +312,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         Assert.Null(await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "delete-me-too")));
 
         // Unknown project ids show a friendly message.
-        await GotoAsync("/projects/delete-me-too");
+        await GotoAsync("/projects/delete-me-too?tab=settings");
         await Expect(Page.GetByText("Project \"delete-me-too\" was not found or you do not have access to it.")).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }

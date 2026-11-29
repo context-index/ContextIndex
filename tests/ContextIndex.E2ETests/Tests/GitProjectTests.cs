@@ -47,7 +47,7 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
         Assert.SkipUnless(GitAvailable, "The git CLI is not installed.");
         var (main, feature) = CreateRepository("warn");
         await CreateGitProjectAsync("git-warn", ("main", main), ("feat", feature));
-        await GotoAsync("/projects/git-warn");
+        await GotoAsync("/projects/git-warn?tab=sources");
 
         var mainFolder = Folder("main");
         await Expect(mainFolder.GetByText("1 uncommitted file")).ToBeVisibleAsync(GitShown);
@@ -73,7 +73,7 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
         await SetPolicyAsync(WorktreeMixingPolicy.Block);
         try
         {
-            await GotoAsync("/projects/git-block");
+            await GotoAsync("/projects/git-block?tab=sources");
             await Page.GetByRole(AriaRole.Button, new() { Name = "Add folder" }).ClickAsync();
             var added = Page.GetByTestId("folder-editor").Nth(1);
             await added.GetByLabel("Folder name").FillAsync("feat");

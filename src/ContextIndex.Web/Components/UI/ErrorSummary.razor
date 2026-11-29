@@ -51,6 +51,9 @@
     [Parameter] public string? TestId { get; set; } = "validation-summary";
     [Parameter] public string? Class { get; set; }
 
+    [Parameter]
+    public EventCallback<string> RevealTarget { get; set; }
+
     private string SummaryId => Id ?? generatedId;
 
     private string TitleText => Title ?? (Issues.Count == 1 ? L["ValidationProblemsOne"] : L["ValidationProblemsMany", Issues.Count]);
@@ -75,7 +78,10 @@
     {
         try
         {
-            return await JS.InvokeAsync<bool>("ci.form.focusField", id);
+            if (await JS.InvokeAsync<bool>("ci.form.focusField", id)) return true;
+            if (!RevealTarget.HasDelegate || id == SummaryId) return false;
+            await RevealTarget.InvokeAsync(id);
+            return true;
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException or InvalidOperationException)
         {

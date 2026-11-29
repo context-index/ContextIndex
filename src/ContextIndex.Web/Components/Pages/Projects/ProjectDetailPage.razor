@@ -72,240 +72,304 @@ else
         </ChildContent>
     </PageHeader>
 
-    @if (Coordinator.WatchProblems.FirstOrDefault(p => p.ProjectId == original.Id) is { } watchProblem)
-    {
-        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Eye" Title="@L["WatchProblemTitle"]" data-testid="watch-problem">@L.Localize(watchProblem.Message)</Callout>
-    }
-
-    @if (running is not null)
-    {
-        <Section Title="@(running.Outcome is null ? L["IndexingNow"] : L["LastRun"])" data-ui-id="projects.id.indexing-now">
-            <div role="status" aria-live="polite">
-                @if (canManage)
-                {
-                    <IndexProgressView Progress="running" ShowProject="false" OnCancel="CancelRunAsync" OnPause="PauseRunAsync" />
-                }
-                else
-                {
-                    <IndexProgressView Progress="running" ShowProject="false" />
-                }
-            </div>
-        </Section>
-    }
-
-    @if (info is not null)
-    {
-        <div class="ci-grid" style="--ci-min:200px;--ci-gap:12px">
-            <StatTile Label="@L["Documents"]" Value="@info.Documents.ToString("N0")" Icon="@Icons.File" />
-            <StatTile Label="@L["Entities"]" Value="@info.Entities.ToString("N0")" Icon="@Icons.Cube" />
-            <StatTile Label="@L["Relationships"]" Value="@info.Relations.ToString("N0")" Hint="@L["UnresolvedCount", info.UnresolvedRelations]" Icon="@Icons.Relation" />
-            <StatTile Label="@L["Embeddings"]" Value="@($"{info.EmbeddedChunks:N0} / {info.Chunks:N0}")" Hint="@(info.EmbeddingModel ?? L["SemanticSearchDisabled"])" Icon="@Icons.Chip" />
-        </div>
-    }
-
     @if (!canManage)
     {
         <Callout Tone="Tone.Info">@L["ProjectReadOnly"]</Callout>
     }
 
-    <ErrorSummary Issues="DetailIssues" Attempt="ValidationAttempt" />
+    <ErrorSummary Issues="DetailIssues" Attempt="ValidationAttempt" RevealTarget="RevealIssue" />
 
-    <Section Title="@L["General"]" ErrorCount="@ErrorCountFor("Name", "Description", "IntervalMinutes", "EmbeddingProfileId")">
-        <div class="ci-form-grid" style="--ci-min:260px">
-            <TextField @bind-Value="edit.Name" Label="@L["Name"]" MaxLength="120" ReadOnly="@(!canManage)" Immediate="true" Error="@ErrorFor("Name")" Required="true" Id="project-name" />
-            <TextField Value="@edit.Id" Label="@L["ProjectId"]" ReadOnly="true" Mono="true" HelperText="@L["ProjectIdImmutable"]" />
-        </div>
-        <TextField @bind-Value="edit.Description" Label="@L["Description"]" Lines="2" MaxLength="2000" Immediate="true" ReadOnly="@(!canManage)" Error="@ErrorFor("Description")" Id="project-description" />
-        <div class="ci-form-grid" style="--ci-min:200px">
-            <Select TValue="IndexingMode" @bind-Value="edit.IndexingMode" Label="@L["IndexingMode"]" ReadOnly="@(!canManage)" HelperText="@IndexingModeHint(edit.IndexingMode)">
-                <SelectOption Value="IndexingMode.Inherit">@L["IndexingModeInherit"]</SelectOption>
-                <SelectOption Value="IndexingMode.Manual">@L["IndexingModeManual"]</SelectOption>
-                <SelectOption Value="IndexingMode.Interval">@L["IndexingModeInterval"]</SelectOption>
-                <SelectOption Value="IndexingMode.Watch">@L["IndexingModeWatch"]</SelectOption>
-            </Select>
-            <NumberField TValue="int?" @bind-Value="edit.IntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Disabled="@(edit.IndexingMode != IndexingMode.Interval)"
-                         ReadOnly="@(!canManage)" HelperText="@L["IntervalMinutesHint"]" Error="@ErrorFor("IntervalMinutes")" Id="project-interval" />
-            <Checkbox Switch="true" @bind-Value="edit.Enabled" Label="@L["Enabled"]" Disabled="@(!canManage)" Class="ci-project-enabled" />
-        </div>
-        <EmbeddingModelPicker Label="@L["EmbeddingModelOverride"]" HelperText="@L["EmbeddingProfileHint"]" Choices="choices" Value="@SelectedChoiceKey"
-                              ValueChanged="ProfileChanged" CurrentKey="@OriginalChoiceKey" Pending="pendingByChoice" ReadOnly="@(!canManage)" Id="project-embedding" />
-        @if (profileSwitch is { } change)
+    <PageTabs PageId="projects.id" Label="@L["Project"]" Items="Views" Viewed="@(key => CountFeature("projects.id.tab." + key))" Context="selected">
+        @switch (selected)
         {
-            <Callout Tone="Tone.Info" Dense="true" Live="true" data-testid="profile-switch-consequence">
-                @(change.Pending > 0
-                    ? L["ProjectProfileConsequence", change.Profile.DisplayName, change.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(change.Profile, change.Pending)]
-                    : L["ProjectProfileNoReembed", change.Profile.DisplayName])
-                @(change.Pending > 0 ? " " + (edit.IndexingMode == IndexingMode.Manual ? L["ProjectProfileManualReembed"] : L["ProjectProfileAutoReembed"]) : "")
-                @(ModelAdvice.Catalog(change.Profile) is { } advised && Advice(advised) is { } adviceText ? " " + adviceText : "")
-            </Callout>
-        }
-    </Section>
+            case "overview":
+                @if (Coordinator.WatchProblems.FirstOrDefault(p => p.ProjectId == original.Id) is { } watchProblem)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Eye" Title="@L["WatchProblemTitle"]" data-testid="watch-problem">@L.Localize(watchProblem.Message)</Callout>
+                }
 
-    <Section Title="@L["ProjectIndexingPerformance"]" Description="@L["ProjectIndexingPerformanceHint"]" Id="project-indexing-performance" data-ui-id="projects.id.indexing-performance"
-             ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth", "GpuLimitPercent", "CpuLimitPercent", "MaxFileSizeKb")">
-        <div class="ci-form-grid" style="--ci-min:200px">
-            <NumberField TValue="int?" @bind-Value="edit.IndexingParseWorkers" Label="@L["IndexingParseWorkers"]" Min="0" Max="64" ReadOnly="@(!canManage)"
-                         HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Pipeline.PipelineConfig.AutomaticParseWorkers.ToString(System.Globalization.CultureInfo.CurrentCulture))"
-                         Error="@ErrorFor("IndexingParseWorkers")" Id="project-parse-workers" data-ui-id="projects.id.indexing-performance.parse-workers" />
-            <NumberField TValue="int?" @bind-Value="edit.EmbeddingSessionsPerDevice" Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" ReadOnly="@(!canManage)"
-                         HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticBatches(projectProvider).ToString(System.Globalization.CultureInfo.CurrentCulture))"
-                         Error="@ErrorFor("EmbeddingSessionsPerDevice")" Id="project-embedding-sessions" data-ui-id="projects.id.indexing-performance.embedding-sessions" />
-            <NumberField TValue="int?" @bind-Value="edit.EmbeddingBatchSize" Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" ReadOnly="@(!canManage)"
-                         HelperText="@OverrideHint(L["AutomaticModelBatch"])" Error="@ErrorFor("EmbeddingBatchSize")" Id="project-embedding-batch" data-ui-id="projects.id.indexing-performance.embedding-batch-size" />
-            <NumberField TValue="int?" @bind-Value="edit.EmbeddingQueueDepth" Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" ReadOnly="@(!canManage)"
-                         HelperText="@OverrideHint("4")" Error="@ErrorFor("EmbeddingQueueDepth")" Id="project-embedding-queue" data-ui-id="projects.id.indexing-performance.embedding-queue-depth" />
-        </div>
-        @if (edit.EmbeddingSessionsPerDevice is > 0 and var sessions && sessions > ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(projectProvider))
-        {
-            <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning" data-ui-id="projects.id.indexing-performance.sessions-memory-warning">@SessionsWarning(sessions)</Callout>
-        }
-        @* The project's resource limits (Administration → Settings → Resource limits explains them); empty inherits the feature's limits. *@
-        <h3 class="ci-settings-sub" data-ui-id="projects.id.indexing-performance.resource-limits">@L["ResLimProjectTitle"]</h3>
-        <p class="ci-help">@L["ResLimProjectHint"]</p>
-        <div class="ci-form-grid" style="--ci-min:200px">
-            <NumberField TValue="int?" @bind-Value="edit.GpuLimitPercent" Label="@L["ResLimGpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
-                         Placeholder="@InheritedLimit(ContextIndex.Core.Resources.ResourceLimits.Policy.ResolveGpu(ContextIndex.Core.Resources.ResourceFeature.Embedding, null, null).Percent)"
-                         HelperText="@L["ResLimProjectGpuHint2"]" Error="@ErrorFor("GpuLimitPercent")" Id="project-gpu-limit" data-ui-id="projects.id.indexing-performance.gpu-limit" />
-            <NumberField TValue="int?" @bind-Value="edit.CpuLimitPercent" Label="@L["ResLimCpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
-                         Placeholder="@InheritedLimit(ContextIndex.Core.Resources.ResourceLimits.Policy.IndexingCpuPercent)"
-                         HelperText="@L["ResLimProjectCpuHint"]" Error="@ErrorFor("CpuLimitPercent")" Id="project-cpu-limit" data-ui-id="projects.id.indexing-performance.cpu-limit" />
-        </div>
-        @if (edit.GpuLimitPercent > ContextIndex.Core.Resources.ResourceLimits.WarningAbovePercent || edit.CpuLimitPercent > ContextIndex.Core.Resources.ResourceLimits.WarningAbovePercent)
-        {
-            <Callout Tone="Tone.Error" Dense="true" Live="true" Title="@L["ResLimWarningTitle"]" data-testid="project-resource-limit-warning"
-                     data-ui-id="projects.id.indexing-performance.resource-limit-warning">@L["ResLimProjectWarning"]</Callout>
-        }
-        @* Large files: the project's maximum file size (a folder's own limit wins; empty inherits the server default). *@
-        <h3 class="ci-settings-sub" data-ui-id="projects.id.indexing-performance.large-files">@L["LargeFilesTitle"]</h3>
-        <div class="ci-form-grid" style="--ci-min:200px">
-            <NumberField TValue="int?" @bind-Value="edit.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="4194304" Suffix="KB"
-                         ReadOnly="@(!canManage)" Placeholder="@(fileLimits is { } limits ? ContextIndex.Core.Indexing.FileSizeLimits.Format(limits.ServerLimitKb) : null)"
-                         HelperText="@L["MaxFileSizeProjectHint"]" Error="@ErrorFor("MaxFileSizeKb")" Id="project-max-file-size" data-ui-id="projects.id.indexing-performance.max-file-size" />
-        </div>
-        @if (edit.MaxFileSizeKb > ContextIndex.Core.Indexing.FileSizeLimits.WarningKb)
-        {
-            <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="project-max-file-size-warning" data-ui-id="projects.id.indexing-performance.max-file-size-warning">
-                @L["MaxFileSizeWarning"]
-            </Callout>
-        }
-        @if (fileLimits?.Estimate is { } estimate)
-        {
-            <Callout Tone="Tone.Info" Dense="true" Title="@L["LargeFilesEstimateTitle"]" data-testid="large-files-estimate" data-ui-id="projects.id.indexing-performance.large-files-estimate">
-                @LargeFilesEstimateText(estimate)
-            </Callout>
-        }
-    </Section>
+                @if (running is not null)
+                {
+                    <Section Title="@(running.Outcome is null ? L["IndexingNow"] : L["LastRun"])" data-ui-id="projects.id.indexing-now">
+                        <div role="status" aria-live="polite">
+                            @if (canManage)
+                            {
+                                <IndexProgressView Progress="running" ShowProject="false" OnCancel="CancelRunAsync" OnPause="PauseRunAsync" />
+                            }
+                            else
+                            {
+                                <IndexProgressView Progress="running" ShowProject="false" />
+                            }
+                        </div>
+                    </Section>
+                }
 
-    <Section Description="@L["FoldersHint"]" data-testid="project-folders" Id="project-folders"
-             ErrorCount="@FieldErrors.Keys.Count(k => k.StartsWith("Folders", StringComparison.OrdinalIgnoreCase))">
-        <TitleContent>@L["Folders"] (@edit.Folders.Count)</TitleContent>
-        <Actions>
-            @if (canManage && GitInspector.IsGitAvailable && edit.Folders.Count > 0)
-            {
-                <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="LoadGitAsync" Loading="@(gitLoading.Count > 0)">@L["RefreshGitInfo"]</Button>
-            }
-            @if (canManage && isAdministrator)
-            {
-                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="AddFolder">@L["AddFolder"]</Button>
-            }
-        </Actions>
-        <ChildContent>
-            @if (isAdministrator && canManage)
-            {
-                @* Effective source policy: where folders may be registered on this server (administrators only). *@
-                var roots = PathPolicy.ConfiguredRoots;
-                var missing = roots.Count == 0 && PathPolicy.Options.DeploymentMode == DeploymentMode.Central;
-                <Callout Tone="@(missing ? Tone.Error : PathPolicy.Options.DeploymentMode == DeploymentMode.Central ? Tone.Info : Tone.Neutral)" Dense="true" Icon="@Icons.Shield"
-                         data-testid="effective-source-roots">
-                    @if (roots.Count > 0)
-                    {
-                        <span>@L["SourcePolicyAllowedRoots"]: </span><span class="ci-mono ci-break">@string.Join("; ", roots)</span>
-                    }
-                    else if (missing)
-                    {
-                        <span>@L["SourcePolicyRootsMissing"]</span>
-                    }
-                    else
-                    {
-                        <span>@L["SourcePolicyAllowedRoots"]: @L["SourcePolicyAnyLocalPath"]</span>
-                    }
-                    @if (PathPolicy.Options.DeploymentMode == DeploymentMode.Central)
-                    {
-                        <span class="ci-policy-line">@L["CentralPathsText"]</span>
-                    }
-                    @if (PathPolicy.Options.DeniedPaths.Count > 0)
-                    {
-                        <span class="ci-policy-line">@L["SourcePolicyDenied"]: <span class="ci-mono ci-break">@string.Join("; ", PathPolicy.Options.DeniedPaths)</span> – @L["SourcePolicyDeniedHint"]</span>
-                    }
-                </Callout>
-            }
-            @if (ErrorFor("Folders") is { } folderError)
-            {
-                <Callout Tone="Tone.Error" Dense="true" Live="true">@folderError</Callout>
-            }
-            @foreach (var mixing in WorktreeMixingWarnings())
-            {
-                <Callout Tone="@(mixingBlocked ? Tone.Error : Tone.Warning)" Dense="true" data-testid="worktree-mixing">
-                    @(mixingBlocked ? L["WorktreeMixingBlocked", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches.Select(b => Ui.Branch(L, b)))] : L["WorktreeMixingWarning", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches.Select(b => Ui.Branch(L, b)))])
-                </Callout>
-            }
-            @if (edit.Folders.Count == 0)
-            {
-                <EmptyState Compact="true" Icon="@Icons.Folder" Title="@L["NoFoldersHint"]" />
-            }
-            @foreach (var folder in edit.Folders)
-            {
-                <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" LocationReadOnly="@(!isAdministrator)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
-                              InheritedMaxFileSizeKb="@(edit.MaxFileSizeKb ?? fileLimits?.ServerLimitKb)"
-                              ShowGit="@(canManage && GitInspector.IsGitAvailable)" Git="@(git.TryGetValue(folder.Id, out var info) ? info : null)" GitLoading="@gitLoading.Contains(folder.Id)"
-                              ValidateLocation="@(isAdministrator && canManage ? CheckLocationAsync : null)" Changed="FolderChanged" Siblings="edit.Folders" />
-            }
-        </ChildContent>
-    </Section>
+                @if (info is not null)
+                {
+                    <div class="ci-grid" style="--ci-min:200px;--ci-gap:12px">
+                        <StatTile Label="@L["Documents"]" Value="@info.Documents.ToString("N0")" Icon="@Icons.File" />
+                        <StatTile Label="@L["Entities"]" Value="@info.Entities.ToString("N0")" Icon="@Icons.Cube" />
+                        <StatTile Label="@L["Relationships"]" Value="@info.Relations.ToString("N0")" Hint="@L["UnresolvedCount", info.UnresolvedRelations]" Icon="@Icons.Relation" />
+                        <StatTile Label="@L["Embeddings"]" Value="@($"{info.EmbeddedChunks:N0} / {info.Chunks:N0}")" Hint="@(info.EmbeddingModel ?? L["SemanticSearchDisabled"])" Icon="@Icons.Chip" />
+                    </div>
+                }
 
-    <Section Title="@L["LinkedProjects"]" Description="@L["LinkedProjectsHint"]" Id="project-links" ErrorCount="@ErrorCountFor("Links")">
-        <Actions>
-            @if (canManage)
-            {
-                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Link" OnClick="AddLink" Disabled="@(OtherProjects.Count == 0)">@L["AddLink"]</Button>
-            }
-        </Actions>
-        <ChildContent>
-            @if (ErrorFor("Links") is { } linkError)
-            {
-                <Callout Tone="Tone.Error" Dense="true">@linkError</Callout>
-            }
-            @if (edit.Links.Count == 0)
-            {
-                <p class="ci-muted ci-small">@L["NoLinks"]</p>
-            }
-            @for (var i = 0; i < edit.Links.Count; i++)
-            {
-                var link = edit.Links[i];
-                <div class="ci-link-row" @key="link">
-                    <Select TValue="string" @bind-Value="link.LinkedProjectId" Label="@L["Project"]" ReadOnly="@(!canManage)">
-                        @foreach (var other in OtherProjects)
+                <ProjectStructurePanel ProjectId="@original.Id" />
+                @* Sections of plugins about this project (extension point ui-contributions, slot project; readable projects only). *@
+                <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.Project" ProjectId="@original.Id" UiId="projects.id.plugin-sections" />
+                break;
+            case "sources":
+                <Section Description="@L["FoldersHint"]" data-testid="project-folders" Id="project-folders"
+                         ErrorCount="@FieldErrors.Keys.Count(k => k.StartsWith("Folders", StringComparison.OrdinalIgnoreCase))">
+                    <TitleContent>@L["Folders"] (@edit.Folders.Count)</TitleContent>
+                    <Actions>
+                        @if (canManage && GitInspector.IsGitAvailable && edit.Folders.Count > 0)
                         {
-                            <SelectOption Value="@other.Id">@other.Name (@other.Id)</SelectOption>
+                            <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="LoadGitAsync" Loading="@(gitLoading.Count > 0)">@L["RefreshGitInfo"]</Button>
                         }
-                    </Select>
-                    <Select TValue="ProjectLinkKind" @bind-Value="link.Kind" Label="@L["LinkKind"]" ReadOnly="@(!canManage)">
-                        <SelectOption Value="ProjectLinkKind.DependsOn">@L["LinkDependsOn"]</SelectOption>
-                        <SelectOption Value="ProjectLinkKind.SharesDatabase">@L["LinkSharesDatabase"]</SelectOption>
-                        <SelectOption Value="ProjectLinkKind.Related">@L["LinkRelated"]</SelectOption>
-                    </Select>
-                    @if (canManage)
-                    {
-                        <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" OnClick="() => edit.Links.Remove(link)" AriaLabel="@L["RemoveLink"]" Title="@L["RemoveLink"]" />
-                    }
-                </div>
-            }
-        </ChildContent>
-    </Section>
+                        @if (canManage && isAdministrator)
+                        {
+                            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Plus" OnClick="AddFolder">@L["AddFolder"]</Button>
+                        }
+                    </Actions>
+                    <ChildContent>
+                        @if (isAdministrator && canManage)
+                        {
+                            @* Effective source policy: where folders may be registered on this server (administrators only). *@
+                            var roots = PathPolicy.ConfiguredRoots;
+                            var missing = roots.Count == 0 && PathPolicy.Options.DeploymentMode == DeploymentMode.Central;
+                            <Callout Tone="@(missing ? Tone.Error : PathPolicy.Options.DeploymentMode == DeploymentMode.Central ? Tone.Info : Tone.Neutral)" Dense="true" Icon="@Icons.Shield"
+                                     data-testid="effective-source-roots">
+                                @if (roots.Count > 0)
+                                {
+                                    <span>@L["SourcePolicyAllowedRoots"]: </span><span class="ci-mono ci-break">@string.Join("; ", roots)</span>
+                                }
+                                else if (missing)
+                                {
+                                    <span>@L["SourcePolicyRootsMissing"]</span>
+                                }
+                                else
+                                {
+                                    <span>@L["SourcePolicyAllowedRoots"]: @L["SourcePolicyAnyLocalPath"]</span>
+                                }
+                                @if (PathPolicy.Options.DeploymentMode == DeploymentMode.Central)
+                                {
+                                    <span class="ci-policy-line">@L["CentralPathsText"]</span>
+                                }
+                                @if (PathPolicy.Options.DeniedPaths.Count > 0)
+                                {
+                                    <span class="ci-policy-line">@L["SourcePolicyDenied"]: <span class="ci-mono ci-break">@string.Join("; ", PathPolicy.Options.DeniedPaths)</span> – @L["SourcePolicyDeniedHint"]</span>
+                                }
+                            </Callout>
+                        }
+                        @if (ErrorFor("Folders") is { } folderError)
+                        {
+                            <Callout Tone="Tone.Error" Dense="true" Live="true">@folderError</Callout>
+                        }
+                        @foreach (var mixing in WorktreeMixingWarnings())
+                        {
+                            <Callout Tone="@(mixingBlocked ? Tone.Error : Tone.Warning)" Dense="true" data-testid="worktree-mixing">
+                                @(mixingBlocked ? L["WorktreeMixingBlocked", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches.Select(b => Ui.Branch(L, b)))] : L["WorktreeMixingWarning", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches.Select(b => Ui.Branch(L, b)))])
+                            </Callout>
+                        }
+                        @if (edit.Folders.Count == 0)
+                        {
+                            <EmptyState Compact="true" Icon="@Icons.Folder" Title="@L["NoFoldersHint"]" />
+                        }
+                        @if (edit.Folders.Count > 10)
+                            {
+                                <TextField @bind-Value="folderQuery" Immediate="true" Label="@L["Search"]" />
+                            }
+                            @foreach (var folder in edit.Folders.Where(f => edit.Folders.Count <= 10 || MatchesFolder(f)))
+                        {
+                            <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" LocationReadOnly="@(!isAdministrator)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
+                                          InheritedMaxFileSizeKb="@(edit.MaxFileSizeKb ?? fileLimits?.ServerLimitKb)"
+                                          ShowGit="@(canManage && GitInspector.IsGitAvailable)" Git="@(git.TryGetValue(folder.Id, out var info) ? info : null)" GitLoading="@gitLoading.Contains(folder.Id)"
+                                          ValidateLocation="@(isAdministrator && canManage ? CheckLocationAsync : null)" Changed="FolderChanged" Siblings="edit.Folders" />
+                        }
+                    </ChildContent>
+                </Section>
 
+                <Section Title="@L["LinkedProjects"]" Description="@L["LinkedProjectsHint"]" Id="project-links" ErrorCount="@ErrorCountFor("Links")">
+                    <Actions>
+                        @if (canManage)
+                        {
+                            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Link" OnClick="AddLink" Disabled="@(OtherProjects.Count == 0)">@L["AddLink"]</Button>
+                        }
+                    </Actions>
+                    <ChildContent>
+                        @if (ErrorFor("Links") is { } linkError)
+                        {
+                            <Callout Tone="Tone.Error" Dense="true">@linkError</Callout>
+                        }
+                        @if (edit.Links.Count == 0)
+                        {
+                            <p class="ci-muted ci-small">@L["NoLinks"]</p>
+                        }
+                        @if (edit.Links.Count > 10)
+                        {
+                            <TextField @bind-Value="linkQuery" Immediate="true" Label="@L["Search"]" />
+                        }
+                        @for (var i = 0; i < edit.Links.Count; i++)
+                        {
+                            var link = edit.Links[i];
+                            if (edit.Links.Count > 10 && !ListSearch.Matches(linkQuery, link.LinkedProjectId, allProjects.FirstOrDefault(p => p.Id == link.LinkedProjectId)?.Name)) continue;
+                            <div class="ci-link-row" @key="link">
+                                <Select TValue="string" @bind-Value="link.LinkedProjectId" Label="@L["Project"]" ReadOnly="@(!canManage)">
+                                    @foreach (var other in OtherProjects)
+                                    {
+                                        <SelectOption Value="@other.Id">@other.Name (@other.Id)</SelectOption>
+                                    }
+                                </Select>
+                                <Select TValue="ProjectLinkKind" @bind-Value="link.Kind" Label="@L["LinkKind"]" ReadOnly="@(!canManage)">
+                                    <SelectOption Value="ProjectLinkKind.DependsOn">@L["LinkDependsOn"]</SelectOption>
+                                    <SelectOption Value="ProjectLinkKind.SharesDatabase">@L["LinkSharesDatabase"]</SelectOption>
+                                    <SelectOption Value="ProjectLinkKind.Related">@L["LinkRelated"]</SelectOption>
+                                </Select>
+                                @if (canManage)
+                                {
+                                    <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" OnClick="() => edit.Links.Remove(link)" AriaLabel="@L["RemoveLink"]" Title="@L["RemoveLink"]" />
+                                }
+                            </div>
+                        }
+                    </ChildContent>
+                </Section>
+                break;
+            case "indexing":
+                <Section Title="@L["IndexingMode"]" ErrorCount="@ErrorCountFor("IntervalMinutes")">
+                    <div class="ci-form-grid" style="--ci-min:200px">
+                        <Select TValue="IndexingMode" @bind-Value="edit.IndexingMode" Label="@L["IndexingMode"]" ReadOnly="@(!canManage)" HelperText="@IndexingModeHint(edit.IndexingMode)">
+                            <SelectOption Value="IndexingMode.Inherit">@L["IndexingModeInherit"]</SelectOption>
+                            <SelectOption Value="IndexingMode.Manual">@L["IndexingModeManual"]</SelectOption>
+                            <SelectOption Value="IndexingMode.Interval">@L["IndexingModeInterval"]</SelectOption>
+                            <SelectOption Value="IndexingMode.Watch">@L["IndexingModeWatch"]</SelectOption>
+                        </Select>
+                        <NumberField TValue="int?" @bind-Value="edit.IntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Disabled="@(edit.IndexingMode != IndexingMode.Interval)"
+                                     ReadOnly="@(!canManage)" HelperText="@L["IntervalMinutesHint"]" Error="@ErrorFor("IntervalMinutes")" Id="project-interval" />
+                    </div>
+                </Section>
+                <Section Title="@L["ProjectIndexingPerformance"]" Description="@L["ProjectIndexingPerformanceHint"]" Id="project-indexing-performance" data-ui-id="projects.id.indexing-performance"
+                         ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth", "GpuLimitPercent", "CpuLimitPercent", "MaxFileSizeKb")">
+                    <div class="ci-form-grid" style="--ci-min:200px">
+                        <NumberField TValue="int?" @bind-Value="edit.IndexingParseWorkers" Label="@L["IndexingParseWorkers"]" Min="0" Max="64" ReadOnly="@(!canManage)"
+                                     HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Pipeline.PipelineConfig.AutomaticParseWorkers.ToString(System.Globalization.CultureInfo.CurrentCulture))"
+                                     Error="@ErrorFor("IndexingParseWorkers")" Id="project-parse-workers" data-ui-id="projects.id.indexing-performance.parse-workers" />
+                        <NumberField TValue="int?" @bind-Value="edit.EmbeddingSessionsPerDevice" Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" ReadOnly="@(!canManage)"
+                                     HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticBatches(projectProvider).ToString(System.Globalization.CultureInfo.CurrentCulture))"
+                                     Error="@ErrorFor("EmbeddingSessionsPerDevice")" Id="project-embedding-sessions" data-ui-id="projects.id.indexing-performance.embedding-sessions" />
+                        <NumberField TValue="int?" @bind-Value="edit.EmbeddingBatchSize" Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" ReadOnly="@(!canManage)"
+                                     HelperText="@OverrideHint(L["AutomaticModelBatch"])" Error="@ErrorFor("EmbeddingBatchSize")" Id="project-embedding-batch" data-ui-id="projects.id.indexing-performance.embedding-batch-size" />
+                        <NumberField TValue="int?" @bind-Value="edit.EmbeddingQueueDepth" Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" ReadOnly="@(!canManage)"
+                                     HelperText="@OverrideHint("4")" Error="@ErrorFor("EmbeddingQueueDepth")" Id="project-embedding-queue" data-ui-id="projects.id.indexing-performance.embedding-queue-depth" />
+                    </div>
+                    @if (edit.EmbeddingSessionsPerDevice is > 0 and var sessions && sessions > ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(projectProvider))
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="sessions-memory-warning" data-ui-id="projects.id.indexing-performance.sessions-memory-warning">@SessionsWarning(sessions)</Callout>
+                    }
+                    @* The project's resource limits (Administration → Settings → Resource limits explains them); empty inherits the feature's limits. *@
+                    <h3 class="ci-settings-sub" data-ui-id="projects.id.indexing-performance.resource-limits">@L["ResLimProjectTitle"]</h3>
+                    <p class="ci-help">@L["ResLimProjectHint"]</p>
+                    <div class="ci-form-grid" style="--ci-min:200px">
+                        <NumberField TValue="int?" @bind-Value="edit.GpuLimitPercent" Label="@L["ResLimGpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
+                                     Placeholder="@InheritedLimit(ContextIndex.Core.Resources.ResourceLimits.Policy.ResolveGpu(ContextIndex.Core.Resources.ResourceFeature.Embedding, null, null).Percent)"
+                                     HelperText="@L["ResLimProjectGpuHint2"]" Error="@ErrorFor("GpuLimitPercent")" Id="project-gpu-limit" data-ui-id="projects.id.indexing-performance.gpu-limit" />
+                        <NumberField TValue="int?" @bind-Value="edit.CpuLimitPercent" Label="@L["ResLimCpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
+                                     Placeholder="@InheritedLimit(ContextIndex.Core.Resources.ResourceLimits.Policy.IndexingCpuPercent)"
+                                     HelperText="@L["ResLimProjectCpuHint"]" Error="@ErrorFor("CpuLimitPercent")" Id="project-cpu-limit" data-ui-id="projects.id.indexing-performance.cpu-limit" />
+                    </div>
+                    @if (edit.GpuLimitPercent > ContextIndex.Core.Resources.ResourceLimits.WarningAbovePercent || edit.CpuLimitPercent > ContextIndex.Core.Resources.ResourceLimits.WarningAbovePercent)
+                    {
+                        <Callout Tone="Tone.Error" Dense="true" Live="true" Title="@L["ResLimWarningTitle"]" data-testid="project-resource-limit-warning"
+                                 data-ui-id="projects.id.indexing-performance.resource-limit-warning">@L["ResLimProjectWarning"]</Callout>
+                    }
+                    @* Large files: the project's maximum file size (a folder's own limit wins; empty inherits the server default). *@
+                    <h3 class="ci-settings-sub" data-ui-id="projects.id.indexing-performance.large-files">@L["LargeFilesTitle"]</h3>
+                    <div class="ci-form-grid" style="--ci-min:200px">
+                        <NumberField TValue="int?" @bind-Value="edit.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="4194304" Suffix="KB"
+                                     ReadOnly="@(!canManage)" Placeholder="@(fileLimits is { } limits ? ContextIndex.Core.Indexing.FileSizeLimits.Format(limits.ServerLimitKb) : null)"
+                                     HelperText="@L["MaxFileSizeProjectHint"]" Error="@ErrorFor("MaxFileSizeKb")" Id="project-max-file-size" data-ui-id="projects.id.indexing-performance.max-file-size" />
+                    </div>
+                    @if (edit.MaxFileSizeKb > ContextIndex.Core.Indexing.FileSizeLimits.WarningKb)
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" Live="true" data-testid="project-max-file-size-warning" data-ui-id="projects.id.indexing-performance.max-file-size-warning">
+                            @L["MaxFileSizeWarning"]
+                        </Callout>
+                    }
+                    @if (fileLimits?.Estimate is { } estimate)
+                    {
+                        <Callout Tone="Tone.Info" Dense="true" Title="@L["LargeFilesEstimateTitle"]" data-testid="large-files-estimate" data-ui-id="projects.id.indexing-performance.large-files-estimate">
+                            @LargeFilesEstimateText(estimate)
+                        </Callout>
+                    }
+                </Section>
+                <Section Title="@L["RecentRuns"]" Flush="true">
+                    <Actions><Button Variant="ButtonVariant.Ghost" Href="@($"/indexing?project={Uri.EscapeDataString(original.Id)}")" IconEnd="@Icons.ArrowRight">@L["IndexingDetails"]</Button></Actions>
+                    <ChildContent>
+                        @if (runs.Count > 10)
+                        {
+                            <TextField @bind-Value="runQuery" Immediate="true" Label="@L["Search"]" />
+                        }
+
+                        @if (canManage)
+                        {
+                            <RunsTable Items="@(runs.Where(r => runs.Count <= 10 || ListSearch.Matches(runQuery, r.Id.ToString(), r.Trigger.ToString(), r.Status.ToString())).ToList())" OnCancel="run => CancelRunAsync(run.Id)" />
+                        }
+                        else
+                        {
+                            <RunsTable Items="@(runs.Where(r => runs.Count <= 10 || ListSearch.Matches(runQuery, r.Id.ToString(), r.Trigger.ToString(), r.Status.ToString())).ToList())" />
+                        }
+                    </ChildContent>
+                </Section>
+                break;
+            case "search":
+                <Section Title="@L["EmbeddingModel"]" ErrorCount="@ErrorCountFor("EmbeddingProfileId")">
+                    <EmbeddingModelPicker Label="@L["EmbeddingModelOverride"]" HelperText="@L["EmbeddingProfileHint"]" Choices="choices" Value="@SelectedChoiceKey"
+                                          ValueChanged="ProfileChanged" CurrentKey="@OriginalChoiceKey" Pending="pendingByChoice" ReadOnly="@(!canManage)" Id="project-embedding" />
+                    @if (profileSwitch is { } change)
+                    {
+                        <Callout Tone="Tone.Info" Dense="true" Live="true" data-testid="profile-switch-consequence">
+                            @(change.Pending > 0
+                                ? L["ProjectProfileConsequence", change.Profile.DisplayName, change.Pending.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), EstimateText(change.Profile, change.Pending)]
+                                : L["ProjectProfileNoReembed", change.Profile.DisplayName])
+                            @(change.Pending > 0 ? " " + (edit.IndexingMode == IndexingMode.Manual ? L["ProjectProfileManualReembed"] : L["ProjectProfileAutoReembed"]) : "")
+                            @(ModelAdvice.Catalog(change.Profile) is { } advised && Advice(advised) is { } adviceText ? " " + adviceText : "")
+                        </Callout>
+                    }
+                </Section>
+                @if (isAdministrator)
+                {
+                    <PluginVectorSpacesSection @key="original" ProjectId="@original.Id" />
+                    <PluginCompositionsSection @key="original.Id" ProjectId="@original.Id" />
+                }
+                break;
+            case "settings":
+                <Section Title="@L["General"]" ErrorCount="@ErrorCountFor("Name", "Description")">
+                    <div class="ci-form-grid" style="--ci-min:260px">
+                        <TextField @bind-Value="edit.Name" Label="@L["Name"]" MaxLength="120" ReadOnly="@(!canManage)" Immediate="true" Error="@ErrorFor("Name")" Required="true" Id="project-name" />
+                        <TextField Value="@edit.Id" Label="@L["ProjectId"]" ReadOnly="true" Mono="true" HelperText="@L["ProjectIdImmutable"]" />
+                    </div>
+                    <TextField @bind-Value="edit.Description" Label="@L["Description"]" Lines="2" MaxLength="2000" Immediate="true" ReadOnly="@(!canManage)" Error="@ErrorFor("Description")" Id="project-description" />
+                        <Checkbox Switch="true" @bind-Value="edit.Enabled" Label="@L["Enabled"]" Disabled="@(!canManage)" Class="ci-project-enabled" />
+                </Section>
+                @if (canManage)
+                {
+                    <ProjectDatabasePanel ProjectId="@original.Id" ProjectName="@original.Name" IsAdministrator="@isAdministrator" />
+                }
+                @if (isAdministrator)
+                {
+                    <Section Title="@L["DangerZone"]" Class="ci-danger-zone">
+                        <div class="ci-cluster ci-cluster-between">
+                            <p class="ci-small ci-text-2 ci-danger-text">@L["DeleteProjectHint"]</p>
+                            <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="DeleteAsync">@L["DeleteProject"]</Button>
+                        </div>
+                    </Section>
+                }
+                break;
+        }
+    </PageTabs>
     @if (canManage)
     {
-        <div class="ci-savebar @(IsDirty ? "ci-savebar-dirty" : "")" role="region" aria-label="@L["SaveChanges"]">
+        <div class="ci-savebar ci-project-savebar @(IsDirty ? "ci-savebar-dirty" : "")" role="region" aria-label="@L["SaveChanges"]">
             @if (IsDirty)
             {
                 <Badge Tone="Tone.Warning" Icon="@Icons.Edit">@L["UnsavedChanges"]</Badge>
@@ -318,41 +382,6 @@ else
             <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(!IsDirty)">@L["Save"]</Button>
         </div>
     }
-
-    @if (canManage)
-    {
-        <ProjectDatabasePanel ProjectId="@original.Id" ProjectName="@original.Name" IsAdministrator="@isAdministrator" />
-    }
-
-    <ProjectStructurePanel ProjectId="@original.Id" />
-
-    <Section Title="@L["RecentRuns"]" Flush="true">
-        <Actions><Button Variant="ButtonVariant.Ghost" Href="@($"/indexing?project={Uri.EscapeDataString(original.Id)}")" IconEnd="@Icons.ArrowRight">@L["IndexingDetails"]</Button></Actions>
-        <ChildContent>
-            @if (canManage)
-            {
-                <RunsTable Items="runs" OnCancel="run => CancelRunAsync(run.Id)" />
-            }
-            else
-            {
-                <RunsTable Items="runs" />
-            }
-        </ChildContent>
-    </Section>
-
-    @if (isAdministrator)
-    {
-        <PluginVectorSpacesSection @key="original" ProjectId="@original.Id" />
-        <PluginCompositionsSection @key="original.Id" ProjectId="@original.Id" />
-        <Section Title="@L["DangerZone"]" Class="ci-danger-zone">
-            <div class="ci-cluster ci-cluster-between">
-                <p class="ci-small ci-text-2 ci-danger-text">@L["DeleteProjectHint"]</p>
-                <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="DeleteAsync">@L["DeleteProject"]</Button>
-            </div>
-        </Section>
-    }
-    @* Sections of plugins about this project (extension point ui-contributions, slot project; readable projects only). *@
-    <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.Project" ProjectId="@original.Id" UiId="projects.id.plugin-sections" />
 }
 </div>
 
@@ -644,6 +673,7 @@ else
 
     private void AddFolder()
     {
+        folderQuery = null;
         if (edit is null) return;
         var name = edit.Folders.Count == 0 ? "docs" : "folder" + (edit.Folders.Count + 1);
         while (edit.Folders.Any(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase))) name += "x";
@@ -664,6 +694,7 @@ else
 
     private void AddLink()
     {
+        linkQuery = null;
         var target = OtherProjects.FirstOrDefault(p => edit!.Links.All(l => l.LinkedProjectId != p.Id)) ?? OtherProjects.FirstOrDefault();
         if (edit is null || target is null) return;
         edit.Links.Add(new ProjectLink { ProjectId = edit.Id, LinkedProjectId = target.Id, Kind = ProjectLinkKind.DependsOn });
@@ -750,7 +781,7 @@ else
     /// <summary>Asks before in-app navigation discards unsaved changes (reloads/closing the tab use the browser prompt).</summary>
     private async Task ConfirmLeaveAsync(LocationChangingContext context)
     {
-        if (!canManage || !IsDirty || leaving) return;
+        if (!canManage || !IsDirty || leaving || new Uri(context.TargetLocation).AbsolutePath == new Uri(Navigation.Uri).AbsolutePath) return;
         var leave = await Confirm.AskAsync(L["UnsavedChanges"], L["LeaveWithUnsavedChanges"], L["LeaveWithoutSaving"], L["StayOnPage"]);
         if (leave != true) context.PreventNavigation();
     }
