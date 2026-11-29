@@ -1,0 +1,11 @@
+/* A plugin's lifecycle as a compact row of steps that wraps on narrow screens; logical properties only (right to left mirrors itself). */
+.ci-lifecycle-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ci-lifecycle-step { display: inline-flex; align-items: center; gap: 6px; color: var(--ci-text-2); font-size: var(--ci-text-sm); }
+.ci-lifecycle-step + .ci-lifecycle-step::before { content: ""; inline-size: 18px; block-size: 1px; background: var(--ci-border-strong); margin-inline-end: 4px; }
+.ci-lifecycle-dot { inline-size: 20px; block-size: 20px; flex: none; display: grid; place-items: center; border-radius: 50%;
+                    border: 1.5px solid var(--ci-border-strong); background: var(--ci-surface); }
+.ci-lifecycle-step.is-done .ci-lifecycle-dot { background: var(--ci-success-soft); border-color: var(--ci-success-border); color: var(--ci-success-text); }
+.ci-lifecycle-step.is-current { color: var(--ci-text-strong); font-weight: 600; }
+.ci-lifecycle-step.is-current .ci-lifecycle-dot { border-color: var(--ci-accent); border-width: 2px; }
+.ci-lifecycle-step.is-blocked { color: var(--ci-warning-text); font-weight: 600; }
+.ci-lifecycle-step.is-blocked .ci-lifecycle-dot { background: var(--ci-warning-soft); border-color: var(--ci-warning-border); color: var(--ci-warning-text); }

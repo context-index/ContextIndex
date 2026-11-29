@@ -7251,14 +7251,6 @@
   <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex mostra il suo tema chiaro. Il tema scuro ora è il plugin Dark Mode, gratuito nel catalogo dei plugin.</value></data>
   <data name="ThemeNoticeTitle" xml:space="preserve"><value>La modalità scura ora è un plugin</value></data>
   <data name="DarkModeDialogOpen" xml:space="preserve"><value>Apri il catalogo dei plugin</value></data>
-  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Chiedi a un amministratore di installarla dal catalogo dei plugin (gratis).</value></data>
-  <data name="DarkModeDialogText" xml:space="preserve"><value>Installala dal catalogo dei plugin (gratis).</value></data>
-  <data name="DarkModeDialogTitle" xml:space="preserve"><value>La modalità scura è un plugin</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>La modalità scura è installata, ma il suo tema non è ancora attivo: attivala in Sviluppatori → Plugin → Punti di estensione, nella riga Pagine, sezioni, schede, impostazioni e temi dei plugin. Il tema comparirà qui entro pochi secondi, senza riavvio.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>La modalità scura è installata, ma il suo tema è nascosto per tutti. Mostralo di nuovo in Sviluppatori → Plugin → Contributi all'interfaccia.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>La modalità scura è installata, ma al momento non offre il suo tema, per esempio a causa della licenza o di un controllo ancora in corso. La sua riga in Sviluppatori → Plugin → Assembly dei plugin ne mostra il motivo.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>La modalità scura è installata, ma il suo tema non è disponibile al momento. Chiedi a un amministratore di controllarla in Sviluppatori → Plugin.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Apri Sviluppatori → Plugin</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Plugin gratuito dal catalogo dei plugin</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Tema scuro</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Contributi all'interfaccia</value></data>
@@ -7550,8 +7542,44 @@
   <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Installato, non ancora attivo: approva prima il plugin.</value></data>
   <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Approvato: attivo dopo un riavvio di ContextIndex.</value></data>
   <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Installato, ma il plugin non è stato caricato: la sua riga in Assembly dei plugin ne indica il motivo.</value></data>
-  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>La modalità scura è installata, ma non ancora approvata. Approvala in Assembly dei plugin per usarla.</value></data>
-  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Approvalo prima</value></data>
+  <data name="DarkModeDialogTitle_none" xml:space="preserve"><value>Ottieni il tema scuro</value></data>
+  <data name="DarkModeDialogText_none" xml:space="preserve"><value>La modalità scura è un plugin gratuito di ContextIndex. Aggiunge un tema scuro a ogni pagina, anche da destra a sinistra. Tre passaggi, circa un minuto, senza riavvio: installarla, approvarla, attivarla. Poi ogni utente sceglie da sé tra chiaro e scuro.</value></data>
+  <data name="DarkModeDialogInstall" xml:space="preserve"><value>Installa la modalità scura</value></data>
+  <data name="DarkModeDialogTitle_not-approved" xml:space="preserve"><value>Approva la modalità scura</value></data>
+  <data name="DarkModeDialogText_not-approved" xml:space="preserve"><value>La modalità scura è installata ma non ancora approvata, quindi non è in esecuzione. Controlla cosa aggiunge e approvala; poi attiva il suo tema.</value></data>
+  <data name="DarkModeDialogApprove" xml:space="preserve"><value>Controlla e approva</value></data>
+  <data name="DarkModeDialogTitle_ready" xml:space="preserve"><value>La modalità scura è pronta per essere attivata</value></data>
+  <data name="DarkModeDialogText_ready" xml:space="preserve"><value>La modalità scura è installata e approvata. Il suo tema resta disattivato finché un amministratore non lo attiva.</value></data>
+  <data name="DarkModeDialogWho" xml:space="preserve"><value>Attivarla rende il tema scuro disponibile a tutti su questo server; il tema di nessuno cambia se non lo sceglie. Il tuo passa subito allo scuro. La modifica viene registrata e si può annullare.</value></data>
+  <data name="DarkModeDialogSwitchOn" xml:space="preserve"><value>Attiva e usa</value></data>
+  <data name="DarkModeDialogWhere" xml:space="preserve"><value>Mostra dove si imposta</value></data>
+  <data name="DarkModeDialogTitle_hidden" xml:space="preserve"><value>La modalità scura è nascosta</value></data>
+  <data name="DarkModeDialogText_hidden" xml:space="preserve"><value>Il tema è attivo, ma un amministratore l'ha nascosto per tutti. Mostrarlo di nuovo viene registrato.</value></data>
+  <data name="DarkModeDialogHiddenBy" xml:space="preserve"><value>Nascosto da {0} il {1}.</value></data>
+  <data name="DarkModeDialogShowAgain" xml:space="preserve"><value>Mostralo di nuovo</value></data>
+  <data name="DarkModeDialogTitle_licence" xml:space="preserve"><value>La modalità scura non è disponibile al momento</value></data>
+  <data name="DarkModeDialogText_licence" xml:space="preserve"><value>Il plugin è attivo ma non offre il suo tema a causa della licenza, oppure perché il controllo della licenza è ancora in corso. Riprova tra un minuto oppure apri il plugin per vederne la licenza.</value></data>
+  <data name="DarkModeDialogTitle_unavailable" xml:space="preserve"><value>La modalità scura non è disponibile al momento</value></data>
+  <data name="DarkModeDialogText_unavailable" xml:space="preserve"><value>Il plugin è attivo ma al momento non offre il suo tema. La sua riga in Sviluppatori → Plugin ne mostra il motivo.</value></data>
+  <data name="DarkModeDialogOpenPlugin" xml:space="preserve"><value>Apri il plugin</value></data>
+  <data name="DarkModeDialogTitle_done" xml:space="preserve"><value>La modalità scura è attiva</value></data>
+  <data name="DarkModeDialogText_done" xml:space="preserve"><value>Il tema scuro è ora disponibile per tutti su questo server. Il tuo tema ora è scuro; gli altri utenti mantengono la propria scelta.</value></data>
+  <data name="DarkModeDialogUndo" xml:space="preserve"><value>Annulla</value></data>
+  <data name="DarkModeDialogUndone" xml:space="preserve"><value>Annullato: la modalità scura è di nuovo disattivata e il tuo tema è quello che avevi prima.</value></data>
+  <data name="DarkModeDialogDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="DarkModeDialogTitle_user" xml:space="preserve"><value>La modalità scura non è attiva qui</value></data>
+  <data name="DarkModeDialogText_user" xml:space="preserve"><value>Il tema scuro proviene dal plugin Modalità scura. Un amministratore può installarlo e attivarlo in Sviluppatori → Plugin. Copia questa richiesta e inviala a un amministratore.</value></data>
+  <data name="DarkModeDialogRequestLabel" xml:space="preserve"><value>Richiesta per un amministratore</value></data>
+  <data name="DarkModeDialogRequestText" xml:space="preserve"><value>Per favore, attiva la modalità scura: {0}</value></data>
+  <data name="DarkModeDialogCopyRequest" xml:space="preserve"><value>Copia la richiesta</value></data>
+  <data name="PluginLifecycleStepsLabel" xml:space="preserve"><value>Passaggi</value></data>
+  <data name="PluginLifecycleStep_install" xml:space="preserve"><value>Installare</value></data>
+  <data name="PluginLifecycleStep_installed" xml:space="preserve"><value>Installato</value></data>
+  <data name="PluginLifecycleStep_approve" xml:space="preserve"><value>Approvare</value></data>
+  <data name="PluginLifecycleStep_approved" xml:space="preserve"><value>Approvato</value></data>
+  <data name="PluginLifecycleStep_switch-on" xml:space="preserve"><value>Attivare</value></data>
+  <data name="PluginLifecycleStep_switched-on" xml:space="preserve"><value>Attivato</value></data>
+  <data name="PluginLifecycleStep_hidden" xml:space="preserve"><value>Nascosto per tutti</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>Il pacchetto scaricato non corrisponde al catalogo firmato (SHA-256), anche dopo aver ricaricato il catalogo; non è stato installato nulla. Aggiorna il catalogo e riprova; se non riesce ancora, il pacchetto sul server del catalogo è stato modificato dopo la firma del catalogo.</value></data>
   <data name="PrivacyScopeTitle" xml:space="preserve"><value>Dati conservati su questo server</value></data>
   <data name="PrivacyScopeLocal" xml:space="preserve"><value>Questa sezione stabilisce per quanto tempo questo server conserva i propri dati: eventi di utilizzo, analisi dei token, diagnostica dell'indicizzazione e registro di audit. La cronologia delle chat e i file di log hanno una conservazione propria (vedi sotto). Tutto resta nel database e nella cartella dei log di questa installazione.</value></data>

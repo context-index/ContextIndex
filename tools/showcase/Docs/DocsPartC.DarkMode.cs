@@ -11,8 +11,9 @@ namespace ContextIndex.Showcase.Docs;
 /// <item>the one-time notice of the migration (<c>interface/dark-mode-notice</c>): a browser that had chosen the built-in dark theme of
 /// earlier versions, without the plugin;</item>
 /// <item>the theme switch without the plugin (<c>interface/theme-switch</c>) and the dialog its dark entry opens
-/// (<c>interface/dark-mode-dialog</c>), as administrators see them, with the store switched off; and the same dialog while the plugin is
-/// installed but not selected under Extension points (<c>interface/dark-mode-dialog-installed</c>).</item>
+/// (<c>interface/dark-mode-dialog</c>), as administrators see them, with the store switched off; the same dialog while the plugin is
+/// installed and approved but not switched on (<c>dark-mode/dialog-ready</c>) and after "Switch on and use it" (<c>dark-mode/dialog-done</c>),
+/// and while it is not approved yet (<c>interface/dark-mode-dialog-not-approved</c>).</item>
 /// </list>
 /// </summary>
 public sealed partial class DocsPartC
@@ -129,19 +130,33 @@ public sealed partial class DocsPartC
         await page.Locator("[data-testid=dark-mode-dialog-cancel]").ClickAsync();
         await page.Locator(dialog).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
 
-        // The plugin is installed but not selected under Extension points: the dialog says so instead of asking to install it.
+        // Installed and approved but not switched on (the owner's case): the steps, who is affected and "Switch on and use it"
+        // (dark-mode/dialog-ready); after a click the dialog says it is on, with Undo (dark-mode/dialog-done). Undo puts the selection back.
         DocsUiContributions.DarkModeInstalledNotSelected = true;
         try
         {
             await page.Locator("[data-testid=theme-toggle]").ClickAsync();
             await page.Locator($"{ThemeMenu} [data-testid=theme-dark-mode]").ClickAsync();
-            await page.Locator($"{dialog} [data-testid=dark-mode-dialog-settings]").WaitForAsync();
+            await page.Locator($"{dialog} [data-testid=dark-mode-dialog-switch-on]").WaitForAsync();
             await SettleAsync(page, 300);
-            await DetailAsync(page, variant, "interface/dark-mode-dialog-installed", dialog, new Regions
+            await DetailAsync(page, variant, "dark-mode/dialog-ready", dialog, new Regions
             {
-                { "text", "[data-testid=dark-mode-dialog-text]" },
-                { "settings", "[data-testid=dark-mode-dialog-settings]" },
+                { "steps", "[data-ui-id='layout.top-bar.theme.switch.dark-mode-dialog.steps']" },
+                { "who", "[data-testid=dark-mode-dialog-who]" },
+                { "where", "[data-ui-id='layout.top-bar.theme.switch.dark-mode-dialog.where']" },
+                { "switch-on", "[data-ui-id='layout.top-bar.theme.switch.dark-mode-dialog.switch-on']" },
             });
+            await page.Locator($"{dialog} [data-testid=dark-mode-dialog-switch-on]").ClickAsync();
+            await page.Locator($"{dialog} [data-testid=dark-mode-dialog-undo]").WaitForAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "dark-mode/dialog-done", dialog, new Regions
+            {
+                { "steps", "[data-ui-id='layout.top-bar.theme.switch.dark-mode-dialog.steps']" },
+                { "undo", "[data-ui-id='layout.top-bar.theme.switch.dark-mode-dialog.undo']" },
+                { "done", "[data-ui-id='layout.top-bar.theme.switch.dark-mode-dialog.done']" },
+            });
+            await page.Locator($"{dialog} [data-testid=dark-mode-dialog-undo]").ClickAsync();
+            await page.Locator($"{dialog} [data-testid=dark-mode-dialog-undone]").WaitForAsync();
             await page.Locator("[data-testid=dark-mode-dialog-cancel]").ClickAsync();
         }
         finally
@@ -149,7 +164,7 @@ public sealed partial class DocsPartC
             DocsUiContributions.DarkModeInstalledNotSelected = false;
         }
 
-        // Installed but not approved yet: the dialog leads to the plugin's row under Plugin assemblies ("Approve it first").
+        // Installed but not approved yet: the dialog leads to the plugin's row under Plugin assemblies ("Review and approve").
         DocsUiContributions.DarkModeInstalledNotApproved = true;
         try
         {

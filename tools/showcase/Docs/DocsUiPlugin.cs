@@ -31,9 +31,9 @@ public sealed class DocsUiPlugin : IUiContributionProvider, INotificationTypePro
     /// while <see cref="DocsDarkModePlugin.Enabled"/>, the Dark Mode stand-in is one too (the captures of the Dark Mode page).
     /// </summary>
     public static void Register(IServiceCollection services) =>
-        services.AddSingleton<IExtensionPointResolver>(sp => new Resolver(sp.GetRequiredService<ExtensionPointHost>(), new DocsUiPlugin(), new DocsDarkModePlugin()));
+        services.AddSingleton<IExtensionPointResolver>(sp => new Resolver(sp.GetRequiredService<ExtensionPointHost>(), sp.GetRequiredService<ExtensionStateStore>(), new DocsUiPlugin(), new DocsDarkModePlugin()));
 
-    private sealed class Resolver(IExtensionPointResolver inner, DocsUiPlugin plugin, DocsDarkModePlugin darkMode) : IExtensionPointResolver
+    private sealed class Resolver(IExtensionPointResolver inner, ExtensionStateStore store, DocsUiPlugin plugin, DocsDarkModePlugin darkMode) : IExtensionPointResolver
     {
         public ActiveExtension<T>? Resolve<T>(string point, string? projectId = null) where T : class, IPluginExtension => inner.Resolve<T>(point, projectId);
 
@@ -43,7 +43,9 @@ public sealed class DocsUiPlugin : IUiContributionProvider, INotificationTypePro
             if (point is not (PluginExtensionPoints.UiContributions or PluginExtensionPoints.NotificationTypes)) return all;
             if (Enabled && plugin is T extension)
                 all = [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(PluginId, plugin.Id), PluginId, PluginName, "1.0.0", extension)];
-            if (point == PluginExtensionPoints.UiContributions && DocsDarkModePlugin.Enabled && darkMode is T dark)
+            var selectedForDialog = DocsUiContributions.DarkModeInstalledNotSelected && store.GetCached<ExtensionSelections>(ExtensionPointHost.SelectionsDocument)
+                .Global.TryGetValue(point, out var keys) && keys.Contains(PluginExtensionPoints.ContributionKey(DocsDarkModePlugin.PluginId, darkMode.Id));
+            if (point == PluginExtensionPoints.UiContributions && (DocsDarkModePlugin.Enabled || selectedForDialog) && darkMode is T dark)
                 all = [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(DocsDarkModePlugin.PluginId, darkMode.Id), DocsDarkModePlugin.PluginId,
                     DocsDarkModePlugin.PluginName, "1.0.0", dark)];
             return all;

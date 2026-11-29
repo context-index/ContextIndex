@@ -3011,14 +3011,6 @@
   <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex shows its light theme. The dark theme is now the Dark Mode plugin, free from the plugin catalog.</value></data>
   <data name="ThemeNoticeTitle" xml:space="preserve"><value>Dark Mode is now a plugin</value></data>
   <data name="DarkModeDialogOpen" xml:space="preserve"><value>Open the plugin catalog</value></data>
-  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Ask an administrator to install it from the plugin catalog (free).</value></data>
-  <data name="DarkModeDialogText" xml:space="preserve"><value>Install it from the plugin catalog (free).</value></data>
-  <data name="DarkModeDialogTitle" xml:space="preserve"><value>Dark Mode is a plugin</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Dark Mode is installed, but its theme is not switched on yet: switch it on under Developers → Plugins → Extension points, in the row Plugin pages, sections, cards, settings and themes. The theme then appears here within a few seconds, without a restart.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Dark Mode is installed, but its theme is hidden for everyone. Show it again under Developers → Plugins → UI contributions.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Dark Mode is installed, but it does not offer its theme right now, for example because of its licence or a check that is still running. Its row under Developers → Plugins → Plugin assemblies shows why.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Dark Mode is installed, but its theme is not available right now. Ask an administrator to check it under Developers → Plugins.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Open Developers → Plugins</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Free plugin from the plugin catalog</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Dark theme</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>UI contributions</value></data>
@@ -7563,8 +7555,44 @@
   <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Installed, not active yet: approve the plugin first.</value></data>
   <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Approved: active after a restart of ContextIndex.</value></data>
   <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Installed, but the plugin failed to load: its row under Plugin assemblies says why.</value></data>
-  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Dark Mode is installed, but not approved yet. Approve it under Plugin assemblies to use it.</value></data>
-  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Approve it first</value></data>
+  <data name="DarkModeDialogTitle_none" xml:space="preserve"><value>Get the dark theme</value></data>
+  <data name="DarkModeDialogText_none" xml:space="preserve"><value>Dark Mode is a free plugin by ContextIndex. It adds a dark theme to every page, right to left included. Three steps, about a minute, no restart: install it, approve it, switch it on. Afterwards every user chooses light or dark for themselves.</value></data>
+  <data name="DarkModeDialogInstall" xml:space="preserve"><value>Install Dark Mode</value></data>
+  <data name="DarkModeDialogTitle_not-approved" xml:space="preserve"><value>Approve Dark Mode</value></data>
+  <data name="DarkModeDialogText_not-approved" xml:space="preserve"><value>Dark Mode is installed but not approved yet, so it does not run. Review what it adds and approve it; then switch its theme on.</value></data>
+  <data name="DarkModeDialogApprove" xml:space="preserve"><value>Review and approve</value></data>
+  <data name="DarkModeDialogTitle_ready" xml:space="preserve"><value>Dark Mode is ready to switch on</value></data>
+  <data name="DarkModeDialogText_ready" xml:space="preserve"><value>Dark Mode is installed and approved. Its theme stays off until an administrator switches it on.</value></data>
+  <data name="DarkModeDialogWho" xml:space="preserve"><value>Switching it on makes Dark available to everyone on this server; nobody's theme changes unless they choose it. Yours changes to Dark right away. The change is audited and can be undone.</value></data>
+  <data name="DarkModeDialogSwitchOn" xml:space="preserve"><value>Switch on and use it</value></data>
+  <data name="DarkModeDialogWhere" xml:space="preserve"><value>Show where this is set</value></data>
+  <data name="DarkModeDialogTitle_hidden" xml:space="preserve"><value>Dark Mode is hidden</value></data>
+  <data name="DarkModeDialogText_hidden" xml:space="preserve"><value>The theme is switched on, but an administrator hid it for everyone. Showing it again is audited.</value></data>
+  <data name="DarkModeDialogHiddenBy" xml:space="preserve"><value>Hidden by {0} on {1}.</value></data>
+  <data name="DarkModeDialogShowAgain" xml:space="preserve"><value>Show it again</value></data>
+  <data name="DarkModeDialogTitle_licence" xml:space="preserve"><value>Dark Mode is not available right now</value></data>
+  <data name="DarkModeDialogText_licence" xml:space="preserve"><value>The plugin is switched on but does not offer its theme because of its licence, or because the licence check is still running. Try again in a minute, or open the plugin to see its licence.</value></data>
+  <data name="DarkModeDialogTitle_unavailable" xml:space="preserve"><value>Dark Mode is not available right now</value></data>
+  <data name="DarkModeDialogText_unavailable" xml:space="preserve"><value>The plugin is switched on but does not offer its theme right now. Its row under Developers → Plugins shows why.</value></data>
+  <data name="DarkModeDialogOpenPlugin" xml:space="preserve"><value>Open the plugin</value></data>
+  <data name="DarkModeDialogTitle_done" xml:space="preserve"><value>Dark Mode is on</value></data>
+  <data name="DarkModeDialogText_done" xml:space="preserve"><value>Dark is now available to everyone on this server. Your theme is now Dark; other users keep their own choice.</value></data>
+  <data name="DarkModeDialogUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="DarkModeDialogUndone" xml:space="preserve"><value>Undone: Dark Mode is switched off again, and your theme is the one you had before.</value></data>
+  <data name="DarkModeDialogDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DarkModeDialogTitle_user" xml:space="preserve"><value>Dark Mode isn't switched on here</value></data>
+  <data name="DarkModeDialogText_user" xml:space="preserve"><value>The dark theme comes from the Dark Mode plugin. An administrator can install it and switch it on under Developers → Plugins. Copy this request and send it to an administrator.</value></data>
+  <data name="DarkModeDialogRequestLabel" xml:space="preserve"><value>Request for an administrator</value></data>
+  <data name="DarkModeDialogRequestText" xml:space="preserve"><value>Please switch on Dark Mode: {0}</value></data>
+  <data name="DarkModeDialogCopyRequest" xml:space="preserve"><value>Copy request</value></data>
+  <data name="PluginLifecycleStepsLabel" xml:space="preserve"><value>Steps</value></data>
+  <data name="PluginLifecycleStep_install" xml:space="preserve"><value>Install</value></data>
+  <data name="PluginLifecycleStep_installed" xml:space="preserve"><value>Installed</value></data>
+  <data name="PluginLifecycleStep_approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="PluginLifecycleStep_approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="PluginLifecycleStep_switch-on" xml:space="preserve"><value>Switch on</value></data>
+  <data name="PluginLifecycleStep_switched-on" xml:space="preserve"><value>Switched on</value></data>
+  <data name="PluginLifecycleStep_hidden" xml:space="preserve"><value>Hidden for everyone</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>The downloaded package does not match the signed catalog (SHA-256), also after the catalog was loaded again; nothing was installed. Refresh the catalog and try again; if it still fails, the package on the catalog server was changed after the catalog was signed.</value></data>
   <data name="PrivacyScopeTitle" xml:space="preserve"><value>Records kept on this server</value></data>
   <data name="PrivacyScopeLocal" xml:space="preserve"><value>This section sets how long this server keeps its own records: usage events, token analytics, indexing diagnostics and the audit log. Chat history and log files have their own retention (see below). Everything stays in this installation's database and log folder.</value></data>

@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-342 screenshots, 3096 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `6886b972`.
+343 screenshots, 3123 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `fee38121`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2367 |
-| missing | 729 |
+| missing | 756 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -25,10 +25,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/card-pinned` | detail | `/admin/ai-models` | ModelRuntimePanel | 23 | 228 | models | 0/9 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
 | `ai-models/catalog-entry` | detail | `/admin/ai-models` | AiModelsPage | 58 | 746 | models | 0/9 | user-guide/local-ai-models.mdx |
 | `ai-models/catalog-vision` | detail | `/admin/ai-models` | AiModelsPage | 58 | 746 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 67 | 435 | models | 0/9 | user-guide/local-ai-models.mdx |
+| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 69 | 450 | models | 0/9 | user-guide/local-ai-models.mdx |
 | `ai-models/gpu-panel` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | models | 0/9 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
 | `ai-models/model-editor` | detail | `/admin/ai-models` | RuntimeSettingsFields | 21 | 129 | models | 0/9 | user-guide/local-ai-models.mdx |
-| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 92 | 1060 | models | 0/9 | user-guide/local-ai-models.mdx |
+| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 94 | 1074 | models | 0/9 | user-guide/local-ai-models.mdx |
 | `ai-models/totals` | detail | `/admin/ai-models` | ModelRuntimePanel | 20 | 207 | models | 0/9 | user-guide/local-ai-models.mdx |
 
 ### api-access
@@ -37,7 +37,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `api-access/create` | detail | `/account/api-keys` | ApiKeysPage | 32 | 102 | admin | 0/9 | user-guide/api-access.mdx |
 | `api-access/list` | detail | `/account/api-keys` | ApiKeysPage | 32 | 102 | admin | 0/9 | user-guide/api-access.mdx |
-| `api-access/page` | page | `/account/api-keys` | ApiKeysPage | 67 | 417 | admin | 0/9 | user-guide/api-access.mdx |
+| `api-access/page` | page | `/account/api-keys` | ApiKeysPage | 69 | 432 | admin | 0/9 | user-guide/api-access.mdx |
 | `api-access/secret` | detail | `/account/api-keys` | ApiKeysPage | 32 | 102 | admin | 0/9 | user-guide/api-access.mdx |
 
 ### api-analytics
@@ -48,7 +48,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 52 | 325 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage | 28 | 150 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/groups` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/9 | user-guide/api-analytics.mdx |
-| `api-analytics/page` | page | `/monitoring/api?range=1h` | ApiAnalyticsPage | 72 | 509 | admin | 0/9 | user-guide/api-analytics.mdx |
+| `api-analytics/page` | page | `/monitoring/api?range=1h` | ApiAnalyticsPage | 74 | 524 | admin | 0/9 | user-guide/api-analytics.mdx |
 | `api-analytics/totals` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/9 | user-guide/api-analytics.mdx |
 
 ### api-docs
@@ -62,7 +62,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `audit/failures` | detail | `/admin/audit` | AuditPage | 25 | 79 | admin | 0/9 | administration/security-and-audit.mdx |
-| `audit/page` | page | `/admin/audit` | AuditPage | 65 | 406 | admin | 0/9 | administration/security-and-audit.mdx |
+| `audit/page` | page | `/admin/audit` | AuditPage | 67 | 421 | admin | 0/9 | administration/security-and-audit.mdx |
 
 ### chat
 
@@ -76,7 +76,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `chat/memory` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/options` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
-| `chat/page` | page | `/chat` | ChatPage | 94 | 750 | workspace | 0/9 | user-guide/ai-chat.mdx |
+| `chat/page` | page | `/chat` | ChatPage | 96 | 765 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 71 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 0/9 |  |
@@ -88,7 +88,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/unseen` | detail | `/chat` | ChatPage | 56 | 437 | workspace | 0/9 | user-guide/ai-chat.mdx |
 | `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 56 | 437 | models | 0/9 | user-guide/ai-chat.mdx |
-| `chat/welcome` | page | `/chat` | ChatPage | 94 | 750 | workspace | 0/9 | user-guide/ai-chat.mdx |
+| `chat/welcome` | page | `/chat` | ChatPage | 96 | 765 | workspace | 0/9 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
 
@@ -96,21 +96,23 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `chat-analytics/by-model` | detail | `/monitoring/chat` | ChatUsageView | 19 | 62 | admin | 0/9 | user-guide/chat-analytics.mdx |
 | `chat-analytics/by-user` | detail | `/monitoring/chat` | ChatAnalyticsPage | 28 | 122 | admin | 0/9 | user-guide/chat-analytics.mdx |
-| `chat-analytics/page` | page | `/monitoring/chat` | ChatAnalyticsPage | 71 | 460 | admin | 0/9 | user-guide/chat-analytics.mdx |
+| `chat-analytics/page` | page | `/monitoring/chat` | ChatAnalyticsPage | 73 | 475 | admin | 0/9 | user-guide/chat-analytics.mdx |
 | `chat-analytics/totals` | detail | `/monitoring/chat` | ChatUsageView | 19 | 62 | admin | 0/9 | user-guide/chat-analytics.mdx |
 
 ### dark-mode
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `dark-mode/overview` | page | `/` | Home | 70 | 494 | admin | 0/18 | plugins/dark-mode.mdx |
-| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 56 | 364 | admin | 0/18 | plugins/dark-mode.mdx |
+| `dark-mode/dialog-done` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 0/18 |  |
+| `dark-mode/dialog-ready` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 0/18 |  |
+| `dark-mode/overview` | page | `/` | Home | 73 | 509 | admin | 0/18 | plugins/dark-mode.mdx |
+| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 59 | 379 | admin | 0/18 | plugins/dark-mode.mdx |
 
 ### database
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `database/page` | page | `/admin/database` | DatabasePage | 64 | 453 | admin | 0/9 | administration/database.mdx |
+| `database/page` | page | `/admin/database` | DatabasePage | 66 | 468 | admin | 0/9 | administration/database.mdx |
 | `database/postgres-selected` | detail | `/admin/database` | DatabasePage | 22 | 116 | admin | 0/9 | administration/database.mdx |
 
 ### database-connections
@@ -120,7 +122,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `database-connections/checks` | detail | `/admin/database-connections` | ConnectorChecks | 16 | 96 | admin | 0/9 | administration/database-connections.mdx |
 | `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 | administration/database-connections.mdx |
 | `database-connections/orphan-pending` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 |  |
-| `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 74 | 613 | admin | 0/9 | administration/database-connections.mdx |
+| `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 76 | 628 | admin | 0/9 | administration/database-connections.mdx |
 | `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 37 | 295 | admin | 0/9 | administration/database-connections.mdx |
 | `database-connections/usage` | detail | `/admin/database-connections` | DatabaseConnectionUsage | 16 | 80 | admin | 0/9 | administration/database-connections.mdx |
 
@@ -139,14 +141,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `developers/credentials` | detail | `/developers` | McpCredentialsPanel | 10 | 29 | admin | 0/9 | user-guide/integrations.mdx |
 | `developers/http-api` | detail | `/developers` | DevelopersPage | 23 | 81 | admin | 0/9 | user-guide/integrations.mdx |
 | `developers/local` | detail | `/developers` | DevelopersPage | 23 | 81 | admin | 0/9 | user-guide/integrations.mdx |
-| `developers/page` | page | `/developers` | DevelopersPage | 65 | 414 | admin | 0/9 | user-guide/integrations.mdx |
+| `developers/page` | page | `/developers` | DevelopersPage | 68 | 429 | admin | 0/9 | user-guide/integrations.mdx |
 | `developers/remote` | detail | `/developers` | DevelopersPage | 23 | 81 | admin | 0/9 | user-guide/integrations.mdx |
 
 ### diagnostics
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `diagnostics/page` | page | `/admin/diagnostics` | DiagnosticsPage | 64 | 441 | admin | 0/9 | administration/diagnostics.mdx |
+| `diagnostics/page` | page | `/admin/diagnostics` | DiagnosticsPage | 67 | 456 | admin | 0/9 | administration/diagnostics.mdx |
 
 ### embeddings
 
@@ -155,7 +157,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 71 | 766 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 131 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 71 | 766 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 102 | 1080 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 104 | 1094 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hf-installed` | detail | `/admin/models` | HfEmbeddingSection | 27 | 277 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
@@ -163,7 +165,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models` | ModelsPage | 71 | 766 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 72 | 768 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models` | ModelsPage | 71 | 766 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
-| `embeddings/page` | page | `/admin/models` | ModelsPage | 102 | 1080 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
+| `embeddings/page` | page | `/admin/models` | ModelsPage | 104 | 1094 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models` | ModelsPage | 71 | 766 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models` | ModelsPage | 71 | 766 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
 | `embeddings/projects` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 131 | admin | 0/9 | user-guide/models-and-embeddings.mdx |
@@ -173,31 +175,31 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `explorer/entity` | page | `/explore/entity` | EntityPage | 81 | 503 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
-| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 64 | 384 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
-| `explorer/page` | page | `/explore` | ExplorePage | 71 | 423 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
-| `explorer/table` | page | `/explore/table` | TablePage | 70 | 439 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
+| `explorer/entity` | page | `/explore/entity` | EntityPage | 84 | 518 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
+| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 66 | 399 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
+| `explorer/page` | page | `/explore` | ExplorePage | 73 | 438 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
+| `explorer/table` | page | `/explore/table` | TablePage | 72 | 454 | workspace | 0/9 | user-guide/knowledge-explorer.mdx |
 
 ### graph
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 83 | 545 | workspace | 0/9 | user-guide/graph-explorer.mdx |
+| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 85 | 560 | workspace | 0/9 | user-guide/graph-explorer.mdx |
 | `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 20 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 83 | 545 | workspace | 0/9 |  |
+| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 85 | 560 | workspace | 0/9 |  |
 | `graph/evidence` | detail |  | GraphExplorerView | 36 | 153 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/files` | page | `/graph/files` | GraphExplorerPage | 83 | 545 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 83 | 545 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/landing` | page | `/graph` | GraphExplorerPage | 83 | 545 | workspace | 0/9 | user-guide/graph-explorer.mdx |
+| `graph/files` | page | `/graph/files` | GraphExplorerPage | 85 | 560 | workspace | 0/9 | user-guide/graph-explorer.mdx |
+| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 85 | 560 | workspace | 0/9 | user-guide/graph-explorer.mdx |
+| `graph/landing` | page | `/graph` | GraphExplorerPage | 85 | 560 | workspace | 0/9 | user-guide/graph-explorer.mdx |
 | `graph/mermaid` | detail |  | GraphExplorerView | 36 | 153 | workspace | 0/9 | user-guide/graph-explorer.mdx |
-| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 83 | 545 | workspace | 0/9 | user-guide/graph-explorer.mdx |
+| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 85 | 560 | workspace | 0/9 | user-guide/graph-explorer.mdx |
 | `graph/toolbar` | detail |  | GraphExplorerView | 36 | 153 | workspace | 0/9 | user-guide/graph-explorer.mdx |
 
 ### impact
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `impact/page` | page | `/impact` | ImpactPage | 79 | 483 | workspace | 0/9 | user-guide/impact-analysis.mdx |
+| `impact/page` | page | `/impact` | ImpactPage | 81 | 498 | workspace | 0/9 | user-guide/impact-analysis.mdx |
 | `impact/report` | detail | `/impact?key=` | ImpactReportView | 22 | 83 | workspace | 0/9 | user-guide/impact-analysis.mdx |
 
 ### indexing
@@ -207,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `indexing/all-running` | detail | `/indexing` | IndexingPage | 40 | 210 | admin | 0/9 | user-guide/indexing-jobs.mdx |
 | `indexing/diagnostics` | detail | `/indexing?project=eshop` | IndexingPage | 40 | 210 | admin | 0/9 | user-guide/indexing-jobs.mdx |
 | `indexing/now` | detail |  | IndexingPage | 40 | 210 | admin | 0/9 | user-guide/indexing-jobs.mdx |
-| `indexing/page` | page | `/indexing` | IndexingPage | 79 | 529 | admin | 0/9 | user-guide/indexing-jobs.mdx |
-| `indexing/run` | page | `/indexing/runs/…` | IndexRunPage | 72 | 522 | admin | 0/9 | user-guide/indexing-jobs.mdx |
+| `indexing/page` | page | `/indexing` | IndexingPage | 81 | 544 | admin | 0/9 | user-guide/indexing-jobs.mdx |
+| `indexing/run` | page | `/indexing/runs/…` | IndexRunPage | 74 | 537 | admin | 0/9 | user-guide/indexing-jobs.mdx |
 | `indexing/run-filters` | detail | `/indexing` | IndexingPage | 40 | 210 | admin | 0/9 | user-guide/indexing-jobs.mdx |
 | `indexing/run-log` | detail | `/indexing/runs/{…}` | IndexRunPage | 32 | 200 | admin | 0/9 | user-guide/indexing-jobs.mdx |
 | `indexing/runs` | detail | `/indexing` | RunsTable | 23 | 68 | admin | 0/9 | user-guide/indexing-jobs.mdx |
@@ -217,28 +219,27 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `interface/collapsed` | page | `/` | Home | 70 | 494 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/dark-mode-dialog` | detail | `/` | DarkModePluginDialog | 7 | 18 | admin | 0/9 | user-guide/interface.mdx |
-| `interface/dark-mode-dialog-installed` | detail | `/` | DarkModePluginDialog | 7 | 18 | admin | 0/9 |  |
-| `interface/dark-mode-dialog-not-approved` | detail | `/` | DarkModePluginDialog | 7 | 18 | admin | 0/9 |  |
-| `interface/dark-mode-notice` | detail | `/` | ThemeNotice | 8 | 21 | admin | 0/9 | user-guide/interface.mdx |
+| `interface/collapsed` | page | `/` | Home | 73 | 509 | workspace | 0/9 | user-guide/interface.mdx |
+| `interface/dark-mode-dialog` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 0/9 | user-guide/interface.mdx |
+| `interface/dark-mode-dialog-not-approved` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 0/9 |  |
+| `interface/dark-mode-notice` | detail | `/` | ThemeNotice | 12 | 49 | admin | 0/9 | user-guide/interface.mdx |
 | `interface/language` | detail | `/` | LanguageSwitch | 4 | 14 | workspace | 0/9 | user-guide/interface.mdx |
 | `interface/notifications` | detail | `/` | NotificationBell | 15 | 61 | workspace | 0/9 | user-guide/interface.mdx |
 | `interface/phone` | detail | `/` | Home | 33 | 347 | workspace | 0/9 | user-guide/interface.mdx |
 | `interface/phone-menu` | detail | `/` | Home | 33 | 347 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/search` | page | `/` | Home | 70 | 494 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/shell` | page | `/` | Home | 73 | 495 | workspace | 0/9 | user-guide/interface.mdx |
+| `interface/search` | page | `/` | Home | 73 | 509 | workspace | 0/9 | user-guide/interface.mdx |
+| `interface/shell` | page | `/` | Home | 76 | 510 | workspace | 0/9 | user-guide/interface.mdx |
 | `interface/sidenav` | detail | `/` | AppShell | 9 | 70 | workspace | 0/9 | user-guide/interface.mdx |
 | `interface/switcher` | detail | `/` | Menu | 5 | 4 | workspace | 0/9 | user-guide/interface.mdx |
-| `interface/theme-switch` | detail | `/` | ThemeToggle | 56 | 364 | admin | 0/9 | user-guide/interface.mdx |
-| `interface/topbar` | detail | `/` | TopBar | 56 | 364 | workspace | 0/9 | user-guide/interface.mdx |
+| `interface/theme-switch` | detail | `/` | ThemeToggle | 59 | 379 | admin | 0/9 | user-guide/interface.mdx |
+| `interface/topbar` | detail | `/` | TopBar | 59 | 379 | workspace | 0/9 | user-guide/interface.mdx |
 | `interface/user-menu` | detail | `/` | UserMenu | 8 | 16 | workspace | 0/9 | user-guide/interface.mdx |
 
 ### license
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `license/page` | page | `/license` | LicensePage | 59 | 375 | admin | 0/9 | user-guide/interface.mdx |
+| `license/page` | page | `/license` | LicensePage | 62 | 390 | admin | 0/9 | user-guide/interface.mdx |
 
 ### logs
 
@@ -248,8 +249,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `logs/email-dialog` | detail | `/admin/logs` | LogsPage | 32 | 144 | admin | 0/9 | administration/logs.mdx |
 | `logs/entry` | detail | `/admin/logs` | LogsPage | 32 | 144 | admin | 0/9 | administration/logs.mdx |
 | `logs/filters` | detail | `/admin/logs` | LogsPage | 32 | 144 | admin | 0/9 | administration/logs.mdx |
-| `logs/page` | page | `/admin/logs` | LogsPage | 70 | 477 | admin | 0/9 | administration/logs.mdx |
-| `logs/security` | page | `/admin/logs` | LogsPage | 70 | 477 | admin | 0/9 | administration/logs.mdx |
+| `logs/page` | page | `/admin/logs` | LogsPage | 72 | 492 | admin | 0/9 | administration/logs.mdx |
+| `logs/security` | page | `/admin/logs` | LogsPage | 72 | 492 | admin | 0/9 | administration/logs.mdx |
 
 ### mcp-analytics
 
@@ -257,7 +258,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `mcp-analytics/breakdowns` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage, RequestAnalyticsView | 28 | 164 | admin | 0/9 | user-guide/mcp-analytics.mdx |
 | `mcp-analytics/filters` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 28 | 164 | admin | 0/9 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/page` | page | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 72 | 509 | admin | 0/9 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/page` | page | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 74 | 524 | admin | 0/9 | user-guide/mcp-analytics.mdx |
 | `mcp-analytics/sessions` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 28 | 164 | admin | 0/9 | user-guide/mcp-analytics.mdx |
 | `mcp-analytics/tools` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/9 | user-guide/mcp-analytics.mdx |
 | `mcp-analytics/totals` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 18 | 78 | admin | 0/9 | user-guide/mcp-analytics.mdx |
@@ -266,14 +267,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `model-performance/page` | page | `/monitoring/models` | ModelPerformancePage | 64 | 414 | admin | 0/9 | user-guide/model-performance.mdx |
+| `model-performance/page` | page | `/monitoring/models` | ModelPerformancePage | 67 | 429 | admin | 0/9 | user-guide/model-performance.mdx |
 
 ### monitoring-settings
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `monitoring-settings/maintenance` | detail | `/admin/monitoring` | MonitoringSettingsPage | 24 | 146 | admin | 0/9 | administration/monitoring.mdx |
-| `monitoring-settings/page` | page | `/admin/monitoring` | MonitoringSettingsPage | 64 | 466 | admin | 0/9 | administration/monitoring.mdx |
+| `monitoring-settings/page` | page | `/admin/monitoring` | MonitoringSettingsPage | 67 | 481 | admin | 0/9 | administration/monitoring.mdx |
 | `monitoring-settings/retention` | detail | `/admin/monitoring` | MonitoringSettingsPage | 24 | 146 | admin | 0/9 | administration/monitoring.mdx |
 | `monitoring-settings/thresholds` | detail | `/admin/monitoring` | MonitoringSettingsPage | 24 | 146 | admin | 0/9 | administration/monitoring.mdx |
 
@@ -282,7 +283,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `my-notifications/matrix` | detail | `/account/notifications` | Section | 7 | 21 | admin | 0/9 | user-guide/my-notifications.mdx |
-| `my-notifications/page` | page | `/account/notifications` | MyNotificationsPage | 66 | 433 | admin | 0/9 | user-guide/my-notifications.mdx |
+| `my-notifications/page` | page | `/account/notifications` | MyNotificationsPage | 68 | 448 | admin | 0/9 | user-guide/my-notifications.mdx |
 | `my-notifications/quiet-hours` | detail | `/account/notifications` | Section | 5 | 6 | admin | 0/9 | user-guide/my-notifications.mdx |
 | `my-notifications/targets` | detail | `/account/notifications` | Section | 27 | 112 | admin | 0/9 | user-guide/my-notifications.mdx |
 
@@ -290,10 +291,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `my-usage/mcp` | page | `/account/usage` | MyUsagePage | 75 | 529 | admin | 0/9 | user-guide/my-usage.mdx |
-| `my-usage/page` | page | `/account/usage` | MyUsagePage | 75 | 529 | admin | 0/9 | user-guide/my-usage.mdx |
+| `my-usage/mcp` | page | `/account/usage` | MyUsagePage | 77 | 544 | admin | 0/9 | user-guide/my-usage.mdx |
+| `my-usage/page` | page | `/account/usage` | MyUsagePage | 77 | 544 | admin | 0/9 | user-guide/my-usage.mdx |
 | `my-usage/range` | detail | `/account/usage` | MyUsagePage | 32 | 191 | admin | 0/9 | user-guide/my-usage.mdx |
-| `my-usage/tokens` | page | `/account/usage` | MyUsagePage | 75 | 529 | admin | 0/9 | user-guide/my-usage.mdx |
+| `my-usage/tokens` | page | `/account/usage` | MyUsagePage | 77 | 544 | admin | 0/9 | user-guide/my-usage.mdx |
 
 ### notifications
 
@@ -304,7 +305,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `notifications/email` | detail | `/admin/notifications` | NotificationsPage | 39 | 217 | admin | 0/9 | administration/notifications.mdx |
 | `notifications/email-layout` | detail |  |  | 2 | 4 | admin | 0/9 | administration/notifications.mdx |
 | `notifications/log` | detail | `/admin/notifications` | NotificationsPage | 39 | 217 | admin | 0/9 | administration/notifications.mdx |
-| `notifications/page` | page | `/admin/notifications` | NotificationsPage | 75 | 534 | admin | 0/9 | administration/notifications.mdx |
+| `notifications/page` | page | `/admin/notifications` | NotificationsPage | 77 | 549 | admin | 0/9 | administration/notifications.mdx |
 | `notifications/telegram` | detail | `/admin/notifications` | NotificationsPage | 39 | 217 | admin | 0/9 | administration/notifications.mdx |
 | `notifications/types` | detail | `/admin/notifications` | NotificationTypeMatrix | 5 | 20 | admin | 0/9 | administration/notifications.mdx |
 | `notifications/webhook-editor` | detail | `/admin/notifications` | NotificationsPage | 39 | 217 | admin | 0/9 | administration/notifications.mdx |
@@ -315,11 +316,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `oauth-clients/connection` | detail | `/admin/oauth-clients` | OAuthClientsPage | 23 | 70 | admin | 0/9 | administration/oauth-clients.mdx |
-| `oauth-clients/consent` | detail | `/account/consent?client_id=vscode-mcp&redirect_uri=` | AuthLayout, MainLayout | 59 | 365 | admin | 0/9 | administration/oauth-clients.mdx |
-| `oauth-clients/consent-dynamic` | detail | `/account/consent?client_id=` | AuthLayout, MainLayout | 59 | 365 | admin | 0/9 | administration/oauth-clients.mdx |
+| `oauth-clients/consent` | detail | `/account/consent?client_id=vscode-mcp&redirect_uri=` | AuthLayout, MainLayout | 62 | 380 | admin | 0/9 | administration/oauth-clients.mdx |
+| `oauth-clients/consent-dynamic` | detail | `/account/consent?client_id=` | AuthLayout, MainLayout | 62 | 380 | admin | 0/9 | administration/oauth-clients.mdx |
 | `oauth-clients/form` | detail | `/admin/oauth-clients` | OAuthClientsPage | 23 | 70 | admin | 0/9 | administration/oauth-clients.mdx |
 | `oauth-clients/list` | detail | `/admin/oauth-clients` | OAuthClientsPage | 23 | 70 | admin | 0/9 | administration/oauth-clients.mdx |
-| `oauth-clients/page` | page | `/admin/oauth-clients` | OAuthClientsPage | 64 | 403 | admin | 0/9 | administration/oauth-clients.mdx |
+| `oauth-clients/page` | page | `/admin/oauth-clients` | OAuthClientsPage | 66 | 418 | admin | 0/9 | administration/oauth-clients.mdx |
 
 ### observability
 
@@ -329,7 +330,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `observability/exported` | detail | `/admin/observability` | ExportedSignalsSection | 12 | 50 | admin | 0/9 | administration/observability.mdx |
 | `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 27 | 187 | admin | 0/9 | administration/observability.mdx |
 | `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 27 | 187 | admin | 0/9 | administration/observability.mdx |
-| `observability/page` | page | `/admin/observability` | ObservabilityPage | 67 | 499 | admin | 0/9 | administration/observability.mdx |
+| `observability/page` | page | `/admin/observability` | ObservabilityPage | 69 | 514 | admin | 0/9 | administration/observability.mdx |
 | `observability/status-failing` | detail | `/admin/observability` | ObservabilityPage | 27 | 187 | admin | 0/9 | administration/observability.mdx |
 
 ### operations
@@ -338,14 +339,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `operations/health` | detail | `/operations` | OperationsDashboardPage | 29 | 157 | admin | 0/9 | user-guide/operations-dashboard.mdx |
 | `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 29 | 157 | admin | 0/9 | user-guide/operations-dashboard.mdx |
-| `operations/page` | page | `/operations` | OperationsDashboardPage | 69 | 471 | admin | 0/9 | user-guide/operations-dashboard.mdx |
+| `operations/page` | page | `/operations` | OperationsDashboardPage | 72 | 486 | admin | 0/9 | user-guide/operations-dashboard.mdx |
 
 ### overview
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `overview/health` | detail | `/` | Home | 33 | 347 | workspace | 0/9 | user-guide/overview.mdx |
-| `overview/page` | page | `/` | Home | 70 | 494 | workspace | 0/9 | user-guide/overview.mdx |
+| `overview/page` | page | `/` | Home | 73 | 509 | workspace | 0/9 | user-guide/overview.mdx |
 
 ### plugin-ui
 
@@ -358,10 +359,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugin-ui/home-section` | detail | `/` | Home | 33 | 347 | admin | 0/9 | administration/plugin-ui.mdx |
 | `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 19 | admin | 0/9 | user-guide/my-notifications.mdx |
 | `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 5 | 20 | admin | 0/9 | administration/notifications.mdx |
-| `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 62 | 373 | admin | 0/9 | administration/plugin-ui.mdx |
+| `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 65 | 388 | admin | 0/9 | administration/plugin-ui.mdx |
 | `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 43 | 300 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 56 | 364 | admin | 0/9 | administration/plugin-ui.mdx |
-| `plugin-ui/top-bar` | detail | `/` | TopBar | 56 | 364 | admin | 0/9 | administration/plugin-ui.mdx |
+| `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 59 | 379 | admin | 0/9 | administration/plugin-ui.mdx |
+| `plugin-ui/top-bar` | detail | `/` | TopBar | 59 | 379 | admin | 0/9 | administration/plugin-ui.mdx |
 
 ### plugins
 
@@ -395,7 +396,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 30 | 235 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/page` | page | `/admin/plugins` | PluginsPage | 92 | 926 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/page` | page | `/admin/plugins` | PluginsPage | 94 | 941 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/permission-endpoint` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 |  |
 | `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
@@ -421,49 +422,49 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `projects/change-database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 118 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/database` | detail | `/projects/gin` | ProjectDatabasePanel | 19 | 118 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 88 | 742 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 90 | 756 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 14 | 57 | workspace | 0/9 | user-guide/large-files.md |
 | `projects/folder` | detail | `/projects/fastapi` | FolderEditor | 16 | 87 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/links` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/list` | page | `/projects` | ProjectListPage | 67 | 405 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/list` | page | `/projects` | ProjectListPage | 69 | 420 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 39 | 289 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 119 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/savebar` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 0/9 |  |
 | `projects/savebar-dirty` | detail | `/projects/fastapi` | ProjectDetailPage | 55 | 437 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 79 | 609 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 81 | 624 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/structure` | detail | `/projects/eshop` | ProjectStructurePanel | 10 | 35 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 22 | 119 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 91 | 819 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 91 | 819 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 93 | 832 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 93 | 832 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 31 | 252 | workspace | 0/9 | user-guide/projects.mdx |
 | `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 17 | 89 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-indexing` | page | `/projects/new` | ProjectCreatePage | 71 | 570 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 71 | 570 | workspace | 0/9 | user-guide/projects.mdx |
-| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 71 | 570 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/wizard-indexing` | page | `/projects/new` | ProjectCreatePage | 73 | 583 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 73 | 583 | workspace | 0/9 | user-guide/projects.mdx |
+| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 73 | 583 | workspace | 0/9 | user-guide/projects.mdx |
 
 ### release-notes
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 61 | 411 | admin | 0/9 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 61 | 411 | workspace | 0/9 | user-guide/release-notes.mdx |
+| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 64 | 426 | admin | 0/9 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 64 | 426 | workspace | 0/9 | user-guide/release-notes.mdx |
 
 ### reports
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `reports/page` | page | `/reports` | ReportsPage | 69 | 432 | admin | 0/9 | user-guide/reports.mdx |
+| `reports/page` | page | `/reports` | ReportsPage | 72 | 447 | admin | 0/9 | user-guide/reports.mdx |
 | `reports/tiles` | detail | `/reports` | ReportsPage | 25 | 95 | admin | 0/9 | user-guide/reports.mdx |
 
 ### search
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `search/attachment` | page | `/documents/…` | DocumentPage | 62 | 404 | workspace | 0/9 | user-guide/attachments.md |
-| `search/document` | page | `/documents/…` | DocumentPage | 62 | 404 | workspace | 0/9 | user-guide/search.mdx |
-| `search/empty` | page | `/search` | SearchPage | 76 | 466 | workspace | 0/9 | user-guide/search.mdx |
+| `search/attachment` | page | `/documents/…` | DocumentPage | 65 | 419 | workspace | 0/9 | user-guide/attachments.md |
+| `search/document` | page | `/documents/…` | DocumentPage | 65 | 419 | workspace | 0/9 | user-guide/search.mdx |
+| `search/empty` | page | `/search` | SearchPage | 78 | 481 | workspace | 0/9 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 35 | 134 | workspace | 0/9 | user-guide/search.mdx |
-| `search/page` | page | `/search` | SearchPage | 76 | 466 | workspace | 0/9 | user-guide/search.mdx |
+| `search/page` | page | `/search` | SearchPage | 78 | 481 | workspace | 0/9 | user-guide/search.mdx |
 | `search/reranked` | detail |  | SearchRerankBadge | 5 | 12 | workspace | 0/9 |  |
 | `search/result` | detail |  | SearchResultCard | 4 | 4 | workspace | 0/9 | user-guide/search.mdx |
 
@@ -472,7 +473,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `search-quality/kpis` | detail | `/monitoring/search` | SearchQualityPage | 31 | 158 | admin | 0/9 | user-guide/search-quality.mdx |
-| `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 93 | 713 | admin | 0/9 | user-guide/search-quality.mdx |
+| `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 95 | 728 | admin | 0/9 | user-guide/search-quality.mdx |
 | `search-quality/reference` | detail | `/monitoring/search` | SearchQualityPage | 31 | 158 | admin | 0/9 | user-guide/search-quality.mdx |
 
 ### settings
@@ -482,7 +483,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `settings/file-types` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
 | `settings/graph` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
 | `settings/indexing` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
-| `settings/page` | page | `/admin/settings` | SettingsPage | 70 | 526 | admin | 0/9 | administration/settings.mdx |
+| `settings/page` | page | `/admin/settings` | SettingsPage | 72 | 541 | admin | 0/9 | administration/settings.mdx |
 | `settings/privacy` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
 | `settings/privacy-scope` | detail | `/admin/settings` | PrivacyScopeNotice | 7 | 11 | admin | 0/9 | administration/settings.mdx |
 | `settings/search` | detail | `/admin/settings` | SettingsPage | 31 | 258 | admin | 0/9 | administration/settings.mdx |
@@ -516,21 +517,21 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sign-in/forgot-password` | detail |  | AuthLayout, MainLayout | 71 | 520 | admin | 0/9 | user-guide/signing-in.mdx |
+| `sign-in/forgot-password` | detail |  | AuthLayout, MainLayout | 74 | 535 | admin | 0/9 | user-guide/signing-in.mdx |
 | `sign-in/page` | page | `/account/login` | Login | 29 | 193 | admin | 0/9 | user-guide/signing-in.mdx |
-| `sign-in/recover` | detail |  | AuthLayout, MainLayout | 73 | 561 | admin | 0/9 | user-guide/signing-in.mdx |
+| `sign-in/recover` | detail |  | AuthLayout, MainLayout | 76 | 576 | admin | 0/9 | user-guide/signing-in.mdx |
 | `sign-in/recovery-codes` | page | `/account/recovery-codes` | RecoveryCodes | 30 | 199 | admin | 0/9 | user-guide/signing-in.mdx |
-| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 72 | 533 | admin | 0/9 | user-guide/signing-in.mdx |
-| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 71 | 520 | admin | 0/9 | user-guide/signing-in.mdx |
-| `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 61 | 372 | admin | 0/9 | user-guide/signing-in.mdx |
-| `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 70 | 533 | admin | 0/9 | user-guide/signing-in.mdx |
+| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 75 | 548 | admin | 0/9 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 74 | 535 | admin | 0/9 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 64 | 387 | admin | 0/9 | user-guide/signing-in.mdx |
+| `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 73 | 548 | admin | 0/9 | user-guide/signing-in.mdx |
 | `sign-in/two-factor-setup` | page | `/account/two-factor/setup` | TwoFactorSetup | 31 | 212 | admin | 0/9 | user-guide/signing-in.mdx |
 
 ### sign-in-methods
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sign-in-methods/page` | page | `/admin/sign-in` | SignInPolicyPage | 64 | 422 | admin | 0/9 | administration/sign-in-methods.mdx |
+| `sign-in-methods/page` | page | `/admin/sign-in` | SignInPolicyPage | 66 | 437 | admin | 0/9 | administration/sign-in-methods.mdx |
 | `sign-in-methods/sms` | detail | `/admin/sign-in` | SignInPolicyPage | 21 | 80 | admin | 0/9 | administration/sign-in-methods.mdx |
 
 ### sso
@@ -543,7 +544,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `support/page` | page | `/support` | SupportPage | 60 | 383 | workspace | 0/9 | user-guide/support.mdx |
+| `support/page` | page | `/support` | SupportPage | 63 | 398 | workspace | 0/9 | user-guide/support.mdx |
 
 ### system-monitor
 
@@ -555,7 +556,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `system-monitor/gpu-wsl2` | detail | `/monitoring/system` | GpuPanel | 14 | 75 | admin | 0/9 |  |
 | `system-monitor/memory` | detail | `/monitoring/system` | MemoryPanel | 10 | 56 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/network` | detail | `/monitoring/system` | NetworkPanel | 17 | 60 | admin | 0/9 | user-guide/system-monitor.mdx |
-| `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 90 | 650 | admin | 0/9 | user-guide/system-monitor.mdx |
+| `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 92 | 665 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/process` | detail | `/monitoring/system` | ProcessPanel | 7 | 53 | admin | 0/9 | user-guide/system-monitor.mdx |
 | `system-monitor/sensors` | detail | `/monitoring/system` | SensorsPanel | 16 | 54 | admin | 0/9 | user-guide/system-monitor.mdx |
 
@@ -566,7 +567,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `token-analytics/by-channel` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 31 | 160 | admin | 0/9 | user-guide/token-analytics.mdx |
 | `token-analytics/collection` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 31 | 160 | admin | 0/9 | user-guide/token-analytics.mdx |
 | `token-analytics/delete` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 31 | 160 | admin | 0/9 | user-guide/token-analytics.mdx |
-| `token-analytics/page` | page | `/monitoring/tokens` | TokenAnalyticsPage | 71 | 496 | admin | 0/9 | user-guide/token-analytics.mdx |
+| `token-analytics/page` | page | `/monitoring/tokens` | TokenAnalyticsPage | 73 | 511 | admin | 0/9 | user-guide/token-analytics.mdx |
 | `token-analytics/stored` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 31 | 160 | admin | 0/9 | user-guide/token-analytics.mdx |
 | `token-analytics/totals` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 31 | 160 | admin | 0/9 | user-guide/token-analytics.mdx |
 
@@ -578,7 +579,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 96 | troubleshooting | 0/9 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 96 | troubleshooting | 0/9 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 50 | troubleshooting | 0/9 | troubleshooting/gpu-not-used.mdx |
-| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 72 | 533 | troubleshooting | 0/9 | troubleshooting/sign-in-problems.mdx |
+| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 75 | 548 | troubleshooting | 0/9 | troubleshooting/sign-in-problems.mdx |
 
 ### updates
 
@@ -586,8 +587,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `updates/container` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 0/9 | administration/updates.mdx |
 | `updates/install` | detail | `/admin/updates` | UpdateInstallPanel | 25 | 166 | admin | 0/9 | administration/updates.mdx |
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 64 | 497 | admin | 0/9 | administration/updates.mdx |
-| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 64 | 497 | admin | 0/9 | administration/updates.mdx |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 67 | 512 | admin | 0/9 | administration/updates.mdx |
+| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 67 | 512 | admin | 0/9 | administration/updates.mdx |
 | `updates/settings` | detail | `/admin/updates` | UpdatesPage | 25 | 166 | admin | 0/9 | administration/updates.mdx |
 
 ### usage-statistics
@@ -596,7 +597,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 23 | 133 | admin | 0/9 | administration/usage-statistics.mdx |
 | `usage-statistics/last-sent` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/9 | administration/usage-statistics.mdx |
-| `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 64 | 470 | admin | 0/9 | administration/usage-statistics.mdx |
+| `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 67 | 485 | admin | 0/9 | administration/usage-statistics.mdx |
 | `usage-statistics/plugin-meters` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/9 |  |
 | `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 18 | 123 | admin | 0/9 | administration/usage-statistics.mdx |
 | `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 18 | 123 | admin | 0/9 | administration/usage-statistics.mdx |
@@ -608,7 +609,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `users/accounts` | detail | `/admin/users` | Section | 5 | 6 | admin | 0/9 | administration/users-and-access.mdx |
 | `users/edit-user` | detail | `/admin/users` | UsersPage | 33 | 140 | admin | 0/9 | administration/users-and-access.mdx |
 | `users/new-user` | detail | `/admin/users` | UsersPage | 33 | 140 | admin | 0/9 | administration/users-and-access.mdx |
-| `users/page` | page | `/admin/users` | UsersPage | 69 | 461 | admin | 0/9 | administration/users-and-access.mdx |
+| `users/page` | page | `/admin/users` | UsersPage | 71 | 476 | admin | 0/9 | administration/users-and-access.mdx |
 | `users/permissions` | detail | `/admin/users` | UsersPage | 33 | 140 | admin | 0/9 | administration/users-and-access.mdx |
 | `users/sign-in-methods` | detail | `/admin/users` | Section | 33 | 140 | admin | 0/9 | administration/users-and-access.mdx |
 
@@ -633,7 +634,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ChatUsageView | `chat-analytics/by-model`, `chat-analytics/totals` |
 | ConnectorChecks | `database-connections/checks`, `setup/checks-no-createdb`, `setup/checks-no-pgvector`, `troubleshooting/checks-auth-failed`, `troubleshooting/checks-ready`, `troubleshooting/checks-refused` |
 | CpuPanel | `system-monitor/cpu` |
-| DarkModePluginDialog | `interface/dark-mode-dialog`, `interface/dark-mode-dialog-installed`, `interface/dark-mode-dialog-not-approved` |
+| DarkModePluginDialog | `dark-mode/dialog-done`, `dark-mode/dialog-ready`, `interface/dark-mode-dialog`, `interface/dark-mode-dialog-not-approved` |
 | DatabaseConnectionUsage | `database-connections/usage` |
 | DatabaseConnectionsPage | `database-connections/form`, `database-connections/orphan-pending`, `database-connections/page`, `database-connections/project-databases` |
 | DatabasePage | `database/page`, `database/postgres-selected` |
@@ -755,13 +756,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 342 |
-| Routes | 342 |
-| Icon | 340 |
-| Button | 319 |
-| FrameSweep | 319 |
+| App | 343 |
+| Routes | 343 |
+| Icon | 341 |
+| Button | 320 |
+| FrameSweep | 320 |
+| Callout | 300 |
 | Badge | 295 |
-| Callout | 295 |
 | Section | 254 |
 | ErrorState | 245 |
 | Skeleton | 232 |
@@ -770,13 +771,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | StatusChip | 226 |
 | BrandWordmark | 225 |
 | Checkbox | 220 |
+| TextField | 220 |
 | BrandedPageTitle | 216 |
 | CopyButton | 206 |
 | PageHeader | 189 |
-| Dialog | 185 |
+| Dialog | 186 |
 | EmptyState | 183 |
 | Pagination | 180 |
-| TextField | 179 |
 | CodeBlock | 177 |
 | DataTable | 175 |
 | SortHeader | 175 |
@@ -795,7 +796,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginSettingField | 98 |
 | MadeInSwitzerland | 97 |
 | Avatar | 94 |
-| DarkModePluginDialog | 91 |
+| DarkModePluginDialog | 92 |
+| PluginLifecycleSteps | 92 |
+| PluginOfferDialog | 92 |
 | SideNav | 89 |
 | AppShell | 88 |
 | InstanceCard | 88 |
@@ -987,6 +990,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/unseen` | all | outdated | changed: code, style, text, data, capture |
 | `chat/warmup` | all | outdated | changed: code, style, text, data |
 | `chat/welcome` | all | outdated | changed: code, style, text, data, capture |
+| `dark-mode/dialog-done` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
+| `dark-mode/dialog-ready` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
 | `dark-mode/overview` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
 | `dark-mode/theme-switch` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | missing | not generated yet |
 | `database-connections/checks` | all | outdated | changed: code, style, text, data, capture |
@@ -1048,7 +1053,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `indexing/runs` | all | outdated | changed: code, style, data, capture |
 | `interface/collapsed` | all | outdated | changed: code, style, text, data, capture |
 | `interface/dark-mode-dialog` | all | missing | not generated yet |
-| `interface/dark-mode-dialog-installed` | all | missing | not generated yet |
 | `interface/dark-mode-dialog-not-approved` | all | missing | not generated yet |
 | `interface/dark-mode-notice` | all | missing | not generated yet |
 | `interface/language` | all | outdated | changed: code, style, text, data, capture |

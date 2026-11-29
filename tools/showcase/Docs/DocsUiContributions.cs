@@ -8,7 +8,8 @@ namespace ContextIndex.Showcase.Docs;
 /// <summary>
 /// The host's UI contributions (<see cref="UiContributionService"/>, the product's real code) with one documentation stand-in: while
 /// <see cref="DarkModeInstalledNotSelected"/> is set, the Dark Mode plugin counts as installed but not selected under Extension points, so the
-/// dialog of the theme switch's dark entry shows that state (<c>interface/dark-mode-dialog-installed</c>). Everything else is passed through.
+/// dialog of the theme switch's dark entry shows that state (<c>dark-mode/dialog-ready</c>; "Switch on and use it" selects the stand-in's key and
+/// its Undo removes it again). Everything else is passed through.
 /// </summary>
 public sealed class DocsUiContributions(UiContributionService inner) : IUiContributions
 {
@@ -23,7 +24,10 @@ public sealed class DocsUiContributions(UiContributionService inner) : IUiContri
 
     public Task<UiThemePluginState> ThemePluginStateAsync(string pluginId, CancellationToken cancellationToken) =>
         DarkModeInstalledNotSelected && pluginId == DocsDarkModePlugin.PluginId
-            ? Task.FromResult(new UiThemePluginState(true, UiThemeWithheld.NotSelected, null))
+            ? Task.FromResult(new UiThemePluginState(true, UiThemeWithheld.NotSelected, null)
+            {
+                SelectionKey = ContextIndex.Core.Plugins.PluginExtensionPoints.ContributionKey(DocsDarkModePlugin.PluginId, "appearance"),
+            })
             : DarkModeInstalledNotApproved && pluginId == DocsDarkModePlugin.PluginId
                 ? Task.FromResult(UiThemePluginState.InstalledNotActive)
                 : inner.ThemePluginStateAsync(pluginId, cancellationToken);

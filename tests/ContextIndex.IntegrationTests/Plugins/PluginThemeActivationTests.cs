@@ -11,6 +11,7 @@ using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Plugins.Licensing;
 using ContextIndex.Plugins.Signing;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -32,7 +33,7 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        factory = new PackageWebFactory();
+        factory = new PackageWebFactory(services: services => services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider()));
         await factory.EnsureAdminAsync();
         admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
         publisher = PublisherKeys.Generate();
@@ -175,10 +176,11 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
             await InstallAndApproveAsync(id, """{ "model": "free", "mayBecomePaid": false }""");
             // Installed and approved, not selected yet: no theme, and the switch knows why (it does not ask to install the plugin).
             Assert.Empty(await Ui.ThemesAsync(Ct));
-            Assert.Equal(new UiThemePluginState(true, UiThemeWithheld.NotSelected, null), await Ui.ThemePluginStateAsync(id, Ct));
+            Assert.Equal(new UiThemePluginState(true, UiThemeWithheld.NotSelected, null) { SelectionKey = id + "/appearance" }, await Ui.ThemePluginStateAsync(id, Ct));
             Assert.Equal(UiThemePluginState.NotActive, await Ui.ThemePluginStateAsync("acme.not-installed", Ct));
 
-            await SelectAsync(id);
+            await factory.Services.GetRequiredService<ExtensionPointHost>().AddToSelectionAsync(
+                ContextIndex.Core.Security.AccessScope.LocalAdministrator("admin"), "ui-contributions", id + "/appearance", ExtensionSelectionSources.ThemeDialog, Ct);
             // Open pages are told (the theme switch reads the themes again without a reload).
             await changed.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct);
 
@@ -186,7 +188,7 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
             Assert.Null(Runtime.LicenseRefusal(id));
             var theme = Assert.Single(await Ui.ThemesAsync(Ct));
             Assert.Equal((id + "/night", "dark"), (theme.Id, theme.Base));
-            Assert.Equal(new UiThemePluginState(true, null, null), await Ui.ThemePluginStateAsync(id, Ct));
+            Assert.Equal(new UiThemePluginState(true, null, null) { SelectionKey = id + "/appearance" }, await Ui.ThemePluginStateAsync(id, Ct));
             var css = await StylesheetAsync();
             Assert.Contains($":root[data-ci-theme=\"{id}/night\"] {{ color-scheme: dark;", css, StringComparison.Ordinal);
             Assert.Contains("--ci-bg: #101418;", css, StringComparison.Ordinal);
@@ -274,7 +276,7 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
             var theme = Assert.Single(await ui.ThemesAsync(Ct));
             Assert.Equal(id + "/night", theme.Id);
             Assert.Contains($":root[data-ci-theme=\"{id}/night\"]", (await ui.ThemeStylesheetAsync(Ct)).Css, StringComparison.Ordinal);
-            Assert.Equal(new UiThemePluginState(true, null, null), await ui.ThemePluginStateAsync(id, Ct));
+            Assert.Equal(new UiThemePluginState(true, null, null) { SelectionKey = id + "/appearance" }, await ui.ThemePluginStateAsync(id, Ct));
         }
     }
 

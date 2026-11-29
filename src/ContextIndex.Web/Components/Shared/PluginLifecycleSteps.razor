@@ -1,0 +1,46 @@
+@inject IStringLocalizer<SharedResource> L
+@* A plugin's lifecycle as a compact, read-only list of steps (Installed → Approved → Switched on): a check mark for every step that is done,
+   the next step marked as current (aria-current="step"), a ban mark for a step that is blocked (hidden for everyone). The state is in the
+   icon and the text, never in the colour alone; screen readers hear "(completed)" after a done step. Used by the plugin offer dialogs
+   (PluginOfferDialog: Dark Mode). *@
+<ol class="ci-lifecycle-steps @Class" aria-label="@Label" @attributes="AdditionalAttributes">
+    @foreach (var step in Steps)
+    {
+        <li class="ci-lifecycle-step is-@step.State" data-step="@step.Id" data-state="@step.State" aria-current="@(step.State == StepState.Current ? "step" : null)">
+            <span class="ci-lifecycle-dot" aria-hidden="true">
+                @if (step.State == StepState.Done)
+                {
+                    <Icon Path="@Icons.Check" Size="12" StrokeWidth="2.6" />
+                }
+                else if (step.State == StepState.Blocked)
+                {
+                    <Icon Path="@Icons.Ban" Size="12" StrokeWidth="2.4" />
+                }
+            </span>
+            <span class="ci-lifecycle-label">@step.Label</span>
+            @if (step.State == StepState.Done)
+            {
+                <span class="visually-hidden">(@L["StepCompleted"])</span>
+            }
+        </li>
+    }
+</ol>
+
+@code {
+    /// <summary>The states of a step (also the <c>data-state</c> attribute and the CSS class <c>is-&lt;state&gt;</c>).</summary>
+    public static class StepState
+    {
+        public const string Done = "done";
+        public const string Current = "current";
+        public const string Todo = "todo";
+        public const string Blocked = "blocked";
+    }
+
+    /// <summary>One step: a stable id (<c>data-step</c>), its text in the step's state ("Installed" when done, "Install" when not) and its state.</summary>
+    public sealed record Step(string Id, string Label, string State);
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<Step> Steps { get; set; } = [];
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}
