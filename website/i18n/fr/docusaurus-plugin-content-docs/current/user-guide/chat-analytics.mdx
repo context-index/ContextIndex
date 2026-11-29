@@ -29,19 +29,19 @@ utilisateur retrouve les mêmes chiffres pour ses propres chats sur [Mon utilisa
 
    | Filtre | Valeurs | Effet |
    |---|---|---|
-   | <span class="ci-ui">Plage de temps</span> | Périodes prédéfinies et <span class="ci-ui">Personnalisé</span> | Par défaut : <span class="ci-ui">30 jours</span>. Consultez [La plage de temps](./api-analytics#the-time-range). Elle peut remonter aussi loin que les données d'utilisation sont conservées. |
-   | <span class="ci-ui">Utilisateur</span> | <span class="ci-ui">Tous les utilisateurs</span> ou un utilisateur | Uniquement les réponses de cet utilisateur. |
-   | <span class="ci-ui">Modèle</span> | <span class="ci-ui">Tous les modèles</span> ou un modèle ayant répondu pendant la période | Uniquement les réponses de ce modèle, par exemple `local:granite-3.3-2b-instruct-q4km`. |
+   | <span class="ci-ui" data-key="TimeRange">Plage de temps</span> | Périodes prédéfinies et <span class="ci-ui" data-key="ChatOptionCustom">Personnalisé</span> | Par défaut : <span class="ci-ui" data-key="Range30d">30 jours</span>. Consultez [La plage de temps](./api-analytics#the-time-range). Elle peut remonter aussi loin que les données d'utilisation sont conservées. |
+   | <span class="ci-ui" data-key="GroupBy_user">Utilisateur</span> | <span class="ci-ui" data-key="AllUsers">Tous les utilisateurs</span> ou un utilisateur | Uniquement les réponses de cet utilisateur. |
+   | <span class="ci-ui" data-key="AiRtModelColumn">Modèle</span> | <span class="ci-ui" data-key="ChatUsageAllModels">Tous les modèles</span> ou un modèle ayant répondu pendant la période | Uniquement les réponses de ce modèle, par exemple `local:granite-3.3-2b-instruct-q4km`. |
 
    Chaque modification s'applique immédiatement.
 2. <span class="ci-ui">Du … au …. Les données d'utilisation sont conservées … jours (rétention des données d'utilisation).</span> La rétention des données d'utilisation correspond au paramètre
-   <span class="ci-ui">Rétention des données d'utilisation (jours)</span> dans les [Paramètres](../administration/settings) (90 par défaut) ; les réponses plus anciennes sont
+   <span class="ci-ui" data-key="UsageRetentionDays">Rétention des données d'utilisation (jours)</span> dans les [Paramètres](../administration/settings) (90 par défaut) ; les réponses plus anciennes sont
    retirées des analyses.
 3. Les [chiffres clés](#the-figures).
-4. <span class="ci-ui">Jetons dans le temps</span> : jetons du prompt et de la réponse, empilés, avec un point par heure pour les périodes allant jusqu'à deux jours,
+4. <span class="ci-ui" data-key="ChatUsageTokensPerDay">Jetons dans le temps</span> : jetons du prompt et de la réponse, empilés, avec un point par heure pour les périodes allant jusqu'à deux jours,
    sinon par jour.
 
-L'en-tête propose <span class="ci-ui">Exporter en CSV</span> et <span class="ci-ui">Actualiser</span>. La page ne s'actualise pas automatiquement.
+L'en-tête propose <span class="ci-ui" data-key="ExportCsv">Exporter en CSV</span> et <span class="ci-ui" data-key="Refresh">Actualiser</span>. La page ne s'actualise pas automatiquement.
 
 ## Les chiffres {#the-figures}
 
@@ -65,37 +65,37 @@ Ces chiffres, graphiques et tableaux figurent également sur [Mon utilisation](.
 
 | # | Chiffre | Indique |
 |---|---|---|
-| 1 | <span class="ci-ui">Conversations</span> | Conversations avec au moins une réponse pendant la période. |
-| 2 | <span class="ci-ui">Questions</span> | Réponses pendant la période (une par question, même en cas d'échec ou d'arrêt). |
-| 3 | <span class="ci-ui">Jetons</span> | Total des jetons du prompt et de la réponse ; en dessous : <span class="ci-ui">… prompt · … réponse</span>. Le prompt contient la question, la conversation jusqu'à ce point et les passages que le chat a trouvés dans les projets ; il est donc généralement bien plus volumineux que la réponse. |
-| 4 | <span class="ci-ui">Vitesse</span> | <span class="ci-ui">jetons/s</span> de la réponse pendant sa rédaction : les jetons de la réponse après le premier, divisés par le temps écoulé entre le premier jeton et la fin. L'attente dans la file et la lecture du prompt ne sont pas comptées. |
-| 5 | <span class="ci-ui">Temps de réponse</span> | Durée moyenne entre la question et la fin de la réponse ; en dessous : <span class="ci-ui">p95 … · premier jeton …</span> (le 95e percentile et la durée moyenne avant l'apparition du premier mot). |
-| 6 | <span class="ci-ui">Erreurs</span> | Réponses terminées par une erreur ; en dessous : <span class="ci-ui">… arrêtées</span> (réponses arrêtées par l'utilisateur). |
-| 7 | <span class="ci-ui">Utile / pas utile</span> | Évaluations des réponses par les utilisateurs (<span class="ci-ui">Évaluations des réponses</span>). |
-| 8 | <span class="ci-ui">Appels d'outils</span> | Appels d'outils du modèle pendant ses réponses (recherche dans les projets, documents, relations, etc.) ; en dessous : <span class="ci-ui">… recherches web</span>. |
-| 9 | <span class="ci-ui">Utilisateurs actifs</span> | Utilisateurs avec au moins une réponse pendant la période (uniquement sur cette page). |
+| 1 | <span class="ci-ui" data-key="ChatConversations">Conversations</span> | Conversations avec au moins une réponse pendant la période. |
+| 2 | <span class="ci-ui" data-key="ChatUsageQuestions">Questions</span> | Réponses pendant la période (une par question, même en cas d'échec ou d'arrêt). |
+| 3 | <span class="ci-ui" data-key="ChatUsageTokens">Jetons</span> | Total des jetons du prompt et de la réponse ; en dessous : <span class="ci-ui">… prompt · … réponse</span>. Le prompt contient la question, la conversation jusqu'à ce point et les passages que le chat a trouvés dans les projets ; il est donc généralement bien plus volumineux que la réponse. |
+| 4 | <span class="ci-ui" data-key="ChatUsageSpeed">Vitesse</span> | <span class="ci-ui" data-key="ChatTokensPerSecond">jetons/s</span> de la réponse pendant sa rédaction : les jetons de la réponse après le premier, divisés par le temps écoulé entre le premier jeton et la fin. L'attente dans la file et la lecture du prompt ne sont pas comptées. |
+| 5 | <span class="ci-ui" data-key="ChatUsageLatency">Temps de réponse</span> | Durée moyenne entre la question et la fin de la réponse ; en dessous : <span class="ci-ui">p95 … · premier jeton …</span> (le 95e percentile et la durée moyenne avant l'apparition du premier mot). |
+| 6 | <span class="ci-ui" data-key="ChatUsageErrors">Erreurs</span> | Réponses terminées par une erreur ; en dessous : <span class="ci-ui">… arrêtées</span> (réponses arrêtées par l'utilisateur). |
+| 7 | <span class="ci-ui" data-key="ChatUsageFeedback">Utile / pas utile</span> | Évaluations des réponses par les utilisateurs (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Évaluations des réponses</span>). |
+| 8 | <span class="ci-ui" data-key="ChatUsageTools">Appels d'outils</span> | Appels d'outils du modèle pendant ses réponses (recherche dans les projets, documents, relations, etc.) ; en dessous : <span class="ci-ui">… recherches web</span>. |
+| 9 | <span class="ci-ui" data-key="ChatUsageUsers">Utilisateurs actifs</span> | Utilisateurs avec au moins une réponse pendant la période (uniquement sur cette page). |
 
 ### Graphiques et tableaux {#charts-and-tables}
 
 <Screenshot name="chat-analytics/by-model" alt="Par modèle : jetons et questions par modèle, ainsi que les questions et erreurs dans le temps" />
 
-- <span class="ci-ui">Par modèle</span> (graphique à barres) : jetons et questions des huit modèles ayant le plus de jetons.
-- <span class="ci-ui">Questions et erreurs dans le temps</span> : par heure ou par jour, comme le graphique des jetons.
+- <span class="ci-ui" data-key="ChatUsageByModel">Par modèle</span> (graphique à barres) : jetons et questions des huit modèles ayant le plus de jetons.
+- <span class="ci-ui" data-key="ChatUsageQuestionsPerDay">Questions et erreurs dans le temps</span> : par heure ou par jour, comme le graphique des jetons.
 
 <Screenshot name="chat-analytics/by-user" alt="Le tableau Par utilisateur avec les conversations, les questions, les jetons du prompt et de la réponse, la vitesse, le temps de réponse, les erreurs, les évaluations et les appels d'outils" />
 
-Les tableaux <span class="ci-ui">Par utilisateur</span> et <span class="ci-ui">Par modèle</span> présentent une ligne par utilisateur ou par modèle (ceux ayant le plus de
-jetons en premier, tri possible sur chaque colonne, 10 lignes par page) : <span class="ci-ui">Conversations</span>,
-<span class="ci-ui">Questions</span>, <span class="ci-ui">Jetons du prompt</span>, <span class="ci-ui">Jetons de la réponse</span>,
-<span class="ci-ui">Vitesse</span>, <span class="ci-ui">Temps de réponse</span>, <span class="ci-ui">Erreurs</span>,
-<span class="ci-ui">Utile / pas utile</span> et <span class="ci-ui">Appels d'outils</span>.
+Les tableaux <span class="ci-ui" data-key="ByUser">Par utilisateur</span> et <span class="ci-ui" data-key="ChatUsageByModel">Par modèle</span> présentent une ligne par utilisateur ou par modèle (ceux ayant le plus de
+jetons en premier, tri possible sur chaque colonne, 10 lignes par page) : <span class="ci-ui" data-key="ChatConversations">Conversations</span>,
+<span class="ci-ui" data-key="ChatUsageQuestions">Questions</span>, <span class="ci-ui" data-key="ChatUsagePromptTokens">Jetons du prompt</span>, <span class="ci-ui" data-key="ChatUsageAnswerTokens">Jetons de la réponse</span>,
+<span class="ci-ui" data-key="ChatUsageSpeed">Vitesse</span>, <span class="ci-ui" data-key="ChatUsageLatency">Temps de réponse</span>, <span class="ci-ui" data-key="ChatUsageErrors">Erreurs</span>,
+<span class="ci-ui" data-key="ChatUsageFeedback">Utile / pas utile</span> et <span class="ci-ui" data-key="ChatUsageTools">Appels d'outils</span>.
 
-En l'absence de réponses pendant la période, les graphiques et les tableaux sont remplacés par <span class="ci-ui">Aucune utilisation du chat sur cette période</span> —
-<span class="ci-ui">Chaque réponse du chat IA est comptée ici (jetons, durée, évaluations), sans son texte.</span>
+En l'absence de réponses pendant la période, les graphiques et les tableaux sont remplacés par <span class="ci-ui" data-key="ChatUsageEmpty">Aucune utilisation du chat sur cette période</span> —
+<span class="ci-ui" data-key="ChatUsageEmptyHint">Chaque réponse du chat IA est comptée ici (jetons, durée, évaluations), sans son texte.</span>
 
 ## Export {#export}
 
-<span class="ci-ui">Exporter en CSV</span> télécharge les données correspondant à la période, à l'utilisateur et au modèle sélectionnés depuis `GET /api/v1/admin/chat/analytics.csv` :
+<span class="ci-ui" data-key="ExportCsv">Exporter en CSV</span> télécharge les données correspondant à la période, à l'utilisateur et au modèle sélectionnés depuis `GET /api/v1/admin/chat/analytics.csv` :
 une ligne par jour, utilisateur et modèle avec les colonnes `day`, `user`, `model`, `conversations`, `questions`, `prompt_tokens`,
 `completion_tokens`, `tokens_per_second`, `avg_latency_ms`, `errors`, `stopped`, `feedback_up`, `feedback_down`, `tool_calls` et
 `web_searches`. L'export ne contient aucun texte des chats.
@@ -104,19 +104,19 @@ une ligne par jour, utilisateur et modèle avec les colonnes `day`, `user`, `mod
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Les analyses n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue, ou la période est invalide. | <span class="ci-ui">Réessayer</span> ; consultez le journal du serveur. |
-| <span class="ci-ui">Aucune utilisation du chat sur cette période</span> | Personne n'a utilisé le chat pendant la période, ou les filtres excluent tout. | Choisissez une période plus longue, <span class="ci-ui">Tous les utilisateurs</span> et <span class="ci-ui">Tous les modèles</span>. Le chat est désactivé tant qu'un administrateur ne l'a pas activé sur [Modèles d'IA locaux](./local-ai-models#enable-the-ai-chat). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Les analyses n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue, ou la période est invalide. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; consultez le journal du serveur. |
+| <span class="ci-ui" data-key="ChatUsageEmpty">Aucune utilisation du chat sur cette période</span> | Personne n'a utilisé le chat pendant la période, ou les filtres excluent tout. | Choisissez une période plus longue, <span class="ci-ui" data-key="AllUsers">Tous les utilisateurs</span> et <span class="ci-ui" data-key="ChatUsageAllModels">Tous les modèles</span>. Le chat est désactivé tant qu'un administrateur ne l'a pas activé sur [Modèles d'IA locaux](./local-ai-models#enable-the-ai-chat). |
 | <span class="ci-ui">Cette période compte plus de 200 000 réponses : les chiffres portent sur les 200 000 premières. Choisissez une période plus courte pour des chiffres complets.</span> | Les chiffres sont calculés à partir de 200 000 réponses au maximum par requête. | Choisissez une période plus courte. |
 
 ## Cas d'utilisation {#use-cases}
 
-- **Le chat est-il utilisé ?** <span class="ci-ui">Utilisateurs actifs</span> et <span class="ci-ui">Questions</span> sur
-  <span class="ci-ui">90 jours</span>.
-- **Un modèle lent.** Comparez la <span class="ci-ui">Vitesse</span> des modèles dans *Par modèle*. Une vitesse faible indique généralement qu'un modèle s'exécute sur
+- **Le chat est-il utilisé ?** <span class="ci-ui" data-key="ChatUsageUsers">Utilisateurs actifs</span> et <span class="ci-ui" data-key="ChatUsageQuestions">Questions</span> sur
+  <span class="ci-ui" data-key="Range90d">90 jours</span>.
+- **Un modèle lent.** Comparez la <span class="ci-ui" data-key="ChatUsageSpeed">Vitesse</span> des modèles dans *Par modèle*. Une vitesse faible indique généralement qu'un modèle s'exécute sur
   le CPU ou que seule une partie de ses couches se trouve sur le GPU : consultez [Modèles d'IA locaux](./local-ai-models) et [Performances des
   modèles](./model-performance). Un délai long avant le <span class="ci-ui">premier jeton</span> avec une vitesse normale indique des prompts longs ou
   des questions en attente d'un créneau libre.
-- **Les réponses sont-elles utiles ?** De nombreuses évaluations <span class="ci-ui">Pas utile</span> pour un modèle : essayez un autre modèle par défaut.
+- **Les réponses sont-elles utiles ?** De nombreuses évaluations <span class="ci-ui" data-key="ChatFeedbackDown">Pas utile</span> pour un modèle : essayez un autre modèle par défaut.
 - **Erreurs.** Une courbe qui monte dans *Questions et erreurs dans le temps* : ouvrez les [événements des modèles](./local-ai-models#model-events) correspondant à la
   même période.
 

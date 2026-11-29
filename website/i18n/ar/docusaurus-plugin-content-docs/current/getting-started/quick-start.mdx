@@ -100,8 +100,8 @@ info: Microsoft.Hosting.Lifetime[14]
 
 1. **قاعدة البيانات**: أبقِ SQLite، فلا حاجة إلى إدخال أي شيء.
 2. **المسؤول**: أبقِ اسم المستخدم `admin`، وأدخل كلمة مرور لا تقل عن 12 محرفًا (تتضمن 4 محارف مختلفة
-   على الأقل) مرتين، وانسخ <span class="ci-ui">رمز الإعداد</span> من الطرفية، واختر
-   <span class="ci-ui">إنشاء مسؤول</span>.
+   على الأقل) مرتين، وانسخ <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span> من الطرفية، واختر
+   <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span>.
 
 ثم احفظ **رموز الاسترداد** العشرة للمسؤول (نزّلها أو انسخها أو اطبعها، فهي وسيلة استعادة الوصول عند نسيان كلمة
 المرور)، واضبط البريد الإلكتروني أو تخطَّ تلك الخطوة. وبذلك تكون قد سجّلت الدخول، وتظهر لك صفحة «نظرة عامة».
@@ -112,30 +112,30 @@ info: Microsoft.Hosting.Lifetime[14]
 يعمل البحث بالكلمات المفتاحية دون نموذج. وللبحث الدلالي والهجين، نزّل نموذج التضمين الافتراضي مرة واحدة:
 
 1. افتح **الذكاء الاصطناعي ← النماذج والتضمينات** في قائمة التنقل.
-2. في كتالوج النماذج، اختر <span class="ci-ui">تنزيل</span> للنموذج **multilingual-e5-small** (نحو 135 MB، ويُتحقّق من الملف
+2. في كتالوج النماذج، اختر <span class="ci-ui" data-key="AiDownload">تنزيل</span> للنموذج **multilingual-e5-small** (نحو 135 MB، ويُتحقّق من الملف
    باستخدام SHA-256).
 
 افعل ذلك قبل الفهرسة، فالمشاريع التي تُفهرس بعد التنزيل تُنشأ تضميناتها مباشرةً. أما المشاريع التي فُهرست سابقًا،
-فتُنشأ تضميناتها تلقائيًا في تشغيل الفهرسة التالي بعد التنزيل (إعداد <span class="ci-ui">الفهرسة تلقائيًا بعد تنزيل نموذج</span>،
+فتُنشأ تضميناتها تلقائيًا في تشغيل الفهرسة التالي بعد التنزيل (إعداد <span class="ci-ui" data-key="AutoIndexAfterModelDownload">الفهرسة تلقائيًا بعد تنزيل نموذج</span>،
 وهو مفعَّل افتراضيًا).
 
 ## 5. إضافة مشروع وفهرسته {#5-add-a-project-and-index-it}
 
-1. افتح **المشاريع** واختر <span class="ci-ui">مشروع جديد</span>. ويتألف المعالج من أربع خطوات:
-   <span class="ci-ui">التفاصيل</span>، و<span class="ci-ui">المصادر</span>، و<span class="ci-ui">الفهرسة</span>،
-   و<span class="ci-ui">المراجعة</span>.
-2. **التفاصيل**: أدخل <span class="ci-ui">معرّف المشروع</span> (أحرف لاتينية صغيرة، أو أرقام، أو `-`، أو `_`؛ ولا يمكن تغييره لاحقًا)
-   و<span class="ci-ui">الاسم</span>.
-3. **المصادر**: ضمن <span class="ci-ui">مجلدات الكود البرمجي</span> أو <span class="ci-ui">مجلدات التوثيق</span>، اختر
-   <span class="ci-ui">إضافة مجلد</span> وأدخل <span class="ci-ui">اسم المجلد</span> (معرّفًا نصيًا قصيرًا مثل `src` أو `docs`)
-   و<span class="ci-ui">المسار المطلق</span> لمجلد على هذا الجهاز، مثل `C:\src\my-service` أو
+1. افتح **المشاريع** واختر <span class="ci-ui" data-key="NewProject">مشروع جديد</span>. ويتألف المعالج من أربع خطوات:
+   <span class="ci-ui" data-key="Details">التفاصيل</span>، و<span class="ci-ui" data-key="ChatSourcesTitle">المصادر</span>، و<span class="ci-ui" data-key="BudgetCategoryIndexing">الفهرسة</span>،
+   و<span class="ci-ui" data-key="ReviewProject">المراجعة</span>.
+2. **التفاصيل**: أدخل <span class="ci-ui" data-key="ProjectId">معرّف المشروع</span> (أحرف لاتينية صغيرة، أو أرقام، أو `-`، أو `_`؛ ولا يمكن تغييره لاحقًا)
+   و<span class="ci-ui" data-key="DiagRptName">الاسم</span>.
+3. **المصادر**: ضمن <span class="ci-ui" data-key="CodeFolders">مجلدات الكود البرمجي</span> أو <span class="ci-ui" data-key="DocumentationFolders">مجلدات التوثيق</span>، اختر
+   <span class="ci-ui" data-key="AddFolder">إضافة مجلد</span> وأدخل <span class="ci-ui" data-key="FolderName">اسم المجلد</span> (معرّفًا نصيًا قصيرًا مثل `src` أو `docs`)
+   و<span class="ci-ui" data-key="AbsolutePath">المسار المطلق</span> لمجلد على هذا الجهاز، مثل `C:\src\my-service` أو
    `/home/me/src/my-service`. ويُتعرّف على مستودع Git تلقائيًا، والمجلد للقراءة فقط، فلا يُعدَّل أبدًا.
-4. **الفهرسة**: أبقِ الجدول الزمني على <span class="ci-ui">الإعداد الافتراضي للنظام</span> (كل 30 دقيقة بالإعدادات الأولية، وللملفات المتغيّرة فقط)
-   أو اختر <span class="ci-ui">عند التغيير</span> لإجراء الفهرسة بعد كل تغيير بوقت قصير.
-5. **المراجعة**: اختر <span class="ci-ui">إنشاء المشروع وفهرسته</span>.
+4. **الفهرسة**: أبقِ الجدول الزمني على <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">الإعداد الافتراضي للنظام</span> (كل 30 دقيقة بالإعدادات الأولية، وللملفات المتغيّرة فقط)
+   أو اختر <span class="ci-ui" data-key="ScheduleOnChange">عند التغيير</span> لإجراء الفهرسة بعد كل تغيير بوقت قصير.
+5. **المراجعة**: اختر <span class="ci-ui" data-key="CreateAndIndex">إنشاء المشروع وفهرسته</span>.
 
 تابع التقدم ضمن **المراقبة ← مهام الفهرسة**، إذ تُحدَّث أعداد الملفات والتضمينات والأخطاء لحظيًا. وعندما تظهر حالة التشغيل
-<span class="ci-ui">ناجح</span>، يصبح المشروع قابلًا للبحث. وتعني الحالة <span class="ci-ui">مكتمل مع أخطاء</span> أنه
+<span class="ci-ui" data-key="RunStatus_Succeeded">ناجح</span>، يصبح المشروع قابلًا للبحث. وتعني الحالة <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">مكتمل مع أخطاء</span> أنه
 قابل للبحث، لكن تعذّرت قراءة بعض الملفات أو المجلدات، وتحدّد معلومات التشخيص أيّها (راجع
 [مشكلات الفهرسة](../troubleshooting/indexing-problems)).
 
@@ -150,7 +150,7 @@ info: Microsoft.Hosting.Lifetime[14]
 يشغّل وكيل البرمجة خادم MCP المحلي لـ ContextIndex بنفسه (`contextindex mcp`، باستخدام stdio)، ويقرأ الفهرس نفسه. ولا يلزم تشغيل
 مضيف الويب لهذا الغرض، لكنه يحافظ على تحديث الفهرس.
 
-افتح **المطورون ← عمليات التكامل وMCP**. وتعرض علامة التبويب <span class="ci-ui">محلي · stdio</span> مقتطفات جاهزة تتضمن مسار
+افتح **المطورون ← عمليات التكامل وMCP**. وتعرض علامة التبويب <span class="ci-ui" data-key="LocalStdioTab">محلي · stdio</span> مقتطفات جاهزة تتضمن مسار
 دليل البيانات. واستخدم **المسار المطلق** لـ`cli/contextindex` (أو `cli\contextindex.exe` على Windows) في المجلد الذي فككت ضغطه.
 
 **Claude Code:**
@@ -192,7 +192,7 @@ claude mcp add --transport stdio contextindex -- /path/to/contextindex-<version>
 :::tip[الوكلاء المتصلون عن بُعد]
 
 يتصل الوكيل الموجود على حاسوب آخر عبر HTTP بالعنوان `http(s)://<host>/mcp` باستخدام مفتاح API (**المطورون ← الوصول عبر API**) أو OAuth.
-تحتوي علامة التبويب <span class="ci-ui">عن بُعد · HTTP</span> في الصفحة نفسها على المقتطفات. راجع [ربط عميل](../mcp/connect-a-client).
+تحتوي علامة التبويب <span class="ci-ui" data-key="RemoteHttpTab">عن بُعد · HTTP</span> في الصفحة نفسها على المقتطفات. راجع [ربط عميل](../mcp/connect-a-client).
 
 :::
 

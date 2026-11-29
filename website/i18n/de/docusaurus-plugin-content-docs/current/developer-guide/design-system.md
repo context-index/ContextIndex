@@ -34,7 +34,7 @@ danach die gebündelten komponentenspezifischen Stile (`ContextIndex.Web.styles.
 ## Themes {#themes}
 
 ContextIndex hat ein einziges eigenes Theme, das **helle Theme** (`tokens.css`). Jedes andere Theme stammt von einem Plugin
-([UI-Beitragspunkte](./ui-contributions.md), Art `theme`), zum Beispiel vom Plugin [Dark Mode](../administration/dark-mode.mdx):
+([UI-Beitragspunkte](./ui-contributions.md), Art `theme`), zum Beispiel vom Plugin [Dark Mode](../plugins/dark-mode.mdx):
 Seine Farb-Tokens ersetzen die des hellen Themes auf `<html data-ci-theme="<plugin id>/<theme id>">` (`/plugin-themes.css`, vom Host
 geschrieben), und `data-theme` ist seine Basis (`light` oder `dark`). Deshalb ist jede Farbe, die sich zwischen Themes unterscheidet, ein
 Farb-Token, auch die Bestandteile der zusammengesetzten Werte (`glow-1`, `glow-2` von `--ci-glow`, `shadow-color` von `--ci-shadow-overlay`).

@@ -292,20 +292,44 @@ public sealed partial class MediaCli
                 output($"  {group.Key}: {group.Sum(a => a.Added)} quote(s) in {group.Count()} page(s) get a resource key");
             output($"annotate: {annotations.Sum(a => a.Added)} of {quotes.Count(q => q.Key is null && (selected is null || selected.Contains(q.Language)))} unkeyed quotes "
                    + $"{(Has("--write") && !DryRun ? "annotated" : "can be annotated (--write writes them)")}");
-            if (Has("--write") && !DryRun)
+            var write = Has("--write") && !DryRun;
+            if (write)
                 foreach (var a in annotations) File.WriteAllText(Path.Combine(root, a.File), a.Text, new UTF8Encoding(a.ByteOrderMark));
+            // Then the translated quotes that stand for a keyed English quote (positions of the files as written above).
+            var current = write ? new WorkingTreeFiles(root) : files;
+            var rescanned = write ? DocsQuotes.Scan(current, config.Translations, strings.Languages) : quotes;
+            var alignment = DocsQuotes.Align(rescanned, strings);
+            var fix = Has("--fix");
+            var aligned = DocsQuotes.AnnotateAligned(current, alignment.Quotes, fix, selected);
+            var keyed = alignment.Quotes.Where(a => !a.Drift && (selected is null || selected.Contains(a.Quote.Language))).ToList();
+            var fixedQuotes = fix ? alignment.Drifted.Where(a => a.Fixable && (selected is null || selected.Contains(a.Quote.Language))).ToList() : [];
+            foreach (var group in keyed.Concat(fixedQuotes).GroupBy(a => a.Quote.Language).OrderBy(g => g.Key, StringComparer.Ordinal))
+                output($"  {group.Key}: {group.Count(a => !a.Drift)} quote(s) get the key of the English quote they stand for{(fix ? $", {group.Count(a => a.Drift)} drifted quote(s) get the product's text" : "")}");
+            output($"annotate: {keyed.Count} translated quote(s) keyed like the English page{(fix ? $", {fixedQuotes.Count} drifted quote(s) fixed" : "")} "
+                   + $"{(write ? "written" : "(--write writes them)")}");
+            if (write)
+                foreach (var a in aligned) File.WriteAllText(Path.Combine(root, a.File), a.Text, new UTF8Encoding(a.ByteOrderMark));
             return 0;
         }
         var findings = DocsQuotes.Check(quotes, strings).Where(f => selected is null || selected.Contains(f.Quote.Language)).ToList();
+        var alignedQuotes = DocsQuotes.Align(quotes, strings);
+        var drifted = alignedQuotes.Drifted.Where(a => selected is null || selected.Contains(a.Quote.Language)).ToList();
+        var keyable = alignedQuotes.Quotes.Where(a => !a.Drift && (selected is null || selected.Contains(a.Quote.Language))).ToList();
         foreach (var group in quotes.Where(q => selected is null || selected.Contains(q.Language)).GroupBy(q => q.Language).OrderBy(g => strings.Languages.ToList().IndexOf(g.Key)))
-            output($"  {group.Key}: {group.Count()} quotes, {group.Count(q => q.Key is not null)} with a resource key, {findings.Count(f => f.Quote.Language == group.Key)} differ");
+            output($"  {group.Key}: {group.Count()} quotes, {group.Count(q => q.Key is not null)} with a resource key, {findings.Count(f => f.Quote.Language == group.Key)} differ"
+                   + (group.Key == strings.Neutral ? "" : $"; unkeyed: {keyable.Count(a => a.Quote.Language == group.Key)} match the English page's key, "
+                                                          + $"{drifted.Count(a => a.Quote.Language == group.Key)} drifted"));
         foreach (var f in findings.Take(Has("--all") ? int.MaxValue : 40))
             output($"  {f.Quote.File}:{f.Quote.Line} {f.Quote.Key}: {f.Problem}: \"{f.Quote.Text}\"{(f.Expected is null ? "" : $" (expected \"{f.Expected}\")")}");
+        foreach (var a in drifted.Take(Has("--all") ? int.MaxValue : 40))
+            output($"  {a.Quote.File}:{a.Quote.Line} stands for {a.Key} (English line {a.English.Line}) but differs: \"{a.Quote.Text}\" (expected \"{a.Expected}\")"
+                   + (a.QuotesOtherText ? " [quotes another text]" : a.Fixable ? "" : " [fix by hand]"));
         var unquoted = DocsQuotes.NotQuotedInTranslation(quotes, strings.Neutral).Where(u => selected is null || selected.Contains(u.Language)).ToList();
         foreach (var u in unquoted.Take(Has("--all") ? int.MaxValue : 20))
             output($"  {u.Language} {u.Page}: the English page quotes {u.Key}, this page does not quote it by key");
-        output($"docs: {findings.Count} keyed quote(s) differ from the product, {unquoted.Count} key(s) quoted in English but not by key in a translation");
-        return findings.Count > 0 ? 1 : 0;
+        output($"docs: {findings.Count} keyed quote(s) differ from the product, {drifted.Count} unkeyed translated quote(s) drifted from the English page's key "
+               + $"({keyable.Count} match it: annotate keys them), {unquoted.Count} key(s) quoted in English but not by key in a translation");
+        return findings.Count > 0 || drifted.Count > 0 ? 1 : 0;
     }
 }
 

@@ -22,21 +22,21 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Το pgvector είναι διαθέσιμο</span>: είναι εγκατεστημένη η επέκταση στον διακομιστή;
-2. <span class="ci-ui">pgvector σε νέες βάσεις δεδομένων</span>: μπορεί μια νέα βάση δεδομένων έργου να την ενεργοποιήσει;
+1. <span class="ci-ui" data-key="CheckPgvectorAvailable">Το pgvector είναι διαθέσιμο</span>: είναι εγκατεστημένη η επέκταση στον διακομιστή;
+2. <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector σε νέες βάσεις δεδομένων</span>: μπορεί μια νέα βάση δεδομένων έργου να την ενεργοποιήσει;
 
 Τα ακριβή μηνύματα και η σημασία καθενός:
 
 | Έλεγχος | Κατάσταση | Μήνυμα | Σημασία |
 |---|---|---|---|
-| Το pgvector είναι διαθέσιμο | <span class="ci-ui">Απέτυχε</span> | <span class="ci-msg">Η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή. Εγκαταστήστε το πακέτο pgvector για αυτήν την έκδοση του PostgreSQL.</span> | Ο διακομιστής δεν διαθέτει τα αρχεία του pgvector. [Εγκαταστήστε το pgvector](#install-pgvector). |
-| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui">Άγνωστο – δεν δοκιμάστηκε</span> | <span class="ci-msg">Δεν δοκιμάστηκε (το pgvector δεν είναι διαθέσιμο).</span> | Προκύπτει από την παραπάνω γραμμή. |
-| Το pgvector είναι διαθέσιμο | <span class="ci-ui">Επαληθεύτηκε</span> | <span class="ci-msg">Το pgvector 0.8.7 είναι διαθέσιμο.</span> | Είναι εγκατεστημένο (η έκδοση που υπάρχει στον διακομιστή). |
-| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui">Επαληθεύτηκε</span> | <span class="ci-msg">Το pgvector 0.8.7 είναι εγκατεστημένο στην template1: οι νέες βάσεις δεδομένων έργων το κληρονομούν.</span> | Η συνιστώμενη κατάσταση για έναν ρόλο με CREATEDB. |
-| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui">Επαληθεύτηκε</span> | <span class="ci-msg">Οι υπερχρήστες μπορούν να ενεργοποιήσουν το pgvector σε νέες βάσεις δεδομένων.</span> | Ο χρήστης δημιουργίας βάσεων δεδομένων είναι υπερχρήστης. |
-| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui">Επαληθεύτηκε</span> | <span class="ci-msg">Το pgvector είναι αξιόπιστη επέκταση: ο κάτοχος μιας νέας βάσης δεδομένων έργου μπορεί να το ενεργοποιήσει.</span> | Η επέκταση έχει χαρακτηριστεί ως αξιόπιστη σε αυτόν τον διακομιστή. |
-| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui">Δεν επιτρέπεται</span> | <span class="ci-msg">Το pgvector δεν είναι αξιόπιστη επέκταση σε αυτόν τον διακομιστή: μόνο ένας υπερχρήστης μπορεί να το ενεργοποιήσει. Εγκαταστήστε το στο template1 (οι νέες βάσεις δεδομένων το κληρονομούν) ή επισημάνετέ το ως αξιόπιστο.</span> | Είναι εγκατεστημένο, αλλά ένας ρόλος που διαθέτει μόνο CREATEDB δεν μπορεί να το ενεργοποιήσει. [Ενεργοποιήστε το στην template1](#enable-pgvector-for-new-databases-template1). |
-| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui">Δεν επιτρέπεται</span> | <span class="ci-msg">Το pgvector είναι αξιόπιστο, αλλά αυτός ο ρόλος δεν μπορεί να δημιουργήσει (και να κατέχει) βάσεις δεδομένων.</span> | Παραχωρήστε CREATEDB στον ρόλο: `ALTER ROLE "name" CREATEDB;` |
+| Το pgvector είναι διαθέσιμο | <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span> | <span class="ci-msg" data-key="Svc_PgVectorMissing">Η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή. Εγκαταστήστε το πακέτο pgvector για αυτήν την έκδοση του PostgreSQL.</span> | Ο διακομιστής δεν διαθέτει τα αρχεία του pgvector. [Εγκαταστήστε το pgvector](#install-pgvector). |
+| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui" data-key="CheckUnknown">Άγνωστο – δεν δοκιμάστηκε</span> | <span class="ci-msg" data-key="Svc_PgVectorNotTested">Δεν δοκιμάστηκε (το pgvector δεν είναι διαθέσιμο).</span> | Προκύπτει από την παραπάνω γραμμή. |
+| Το pgvector είναι διαθέσιμο | <span class="ci-ui" data-key="CheckVerified">Επαληθεύτηκε</span> | <span class="ci-msg">Το pgvector 0.8.7 είναι διαθέσιμο.</span> | Είναι εγκατεστημένο (η έκδοση που υπάρχει στον διακομιστή). |
+| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui" data-key="CheckVerified">Επαληθεύτηκε</span> | <span class="ci-msg">Το pgvector 0.8.7 είναι εγκατεστημένο στην template1: οι νέες βάσεις δεδομένων έργων το κληρονομούν.</span> | Η συνιστώμενη κατάσταση για έναν ρόλο με CREATEDB. |
+| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui" data-key="CheckVerified">Επαληθεύτηκε</span> | <span class="ci-msg" data-key="Svc_PgVectorSuperuser">Οι υπερχρήστες μπορούν να ενεργοποιήσουν το pgvector σε νέες βάσεις δεδομένων.</span> | Ο χρήστης δημιουργίας βάσεων δεδομένων είναι υπερχρήστης. |
+| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui" data-key="CheckVerified">Επαληθεύτηκε</span> | <span class="ci-msg" data-key="Svc_PgVectorTrusted">Το pgvector είναι αξιόπιστη επέκταση: ο κάτοχος μιας νέας βάσης δεδομένων έργου μπορεί να το ενεργοποιήσει.</span> | Η επέκταση έχει χαρακτηριστεί ως αξιόπιστη σε αυτόν τον διακομιστή. |
+| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui" data-key="CheckNotPermitted">Δεν επιτρέπεται</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">Το pgvector δεν είναι αξιόπιστη επέκταση σε αυτόν τον διακομιστή: μόνο ένας υπερχρήστης μπορεί να το ενεργοποιήσει. Εγκαταστήστε το στο template1 (οι νέες βάσεις δεδομένων το κληρονομούν) ή επισημάνετέ το ως αξιόπιστο.</span> | Είναι εγκατεστημένο, αλλά ένας ρόλος που διαθέτει μόνο CREATEDB δεν μπορεί να το ενεργοποιήσει. [Ενεργοποιήστε το στην template1](#enable-pgvector-for-new-databases-template1). |
+| pgvector σε νέες βάσεις δεδομένων | <span class="ci-ui" data-key="CheckNotPermitted">Δεν επιτρέπεται</span> | <span class="ci-msg" data-key="Svc_PgVectorTrustedNoCreate">Το pgvector είναι αξιόπιστο, αλλά αυτός ο ρόλος δεν μπορεί να δημιουργήσει (και να κατέχει) βάσεις δεδομένων.</span> | Παραχωρήστε CREATEDB στον ρόλο: `ALTER ROLE "name" CREATEDB;` |
 
 Όταν ελέγχεται η ίδια η βάση δεδομένων διαχείρισης (Διαχείριση → Βάση δεδομένων), τα μηνύματα αναφέρουν
 <span class="ci-msg">… είναι προσβάσιμη, αλλά η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή.</span> ή
@@ -165,7 +165,7 @@ docker pull pgvector/pgvector:pg19
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-Δοκιμάστε ξανά τη σύνδεση στο ContextIndex: η γραμμή <span class="ci-ui">pgvector σε νέες βάσεις δεδομένων</span> αναφέρει πλέον
+Δοκιμάστε ξανά τη σύνδεση στο ContextIndex: η γραμμή <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector σε νέες βάσεις δεδομένων</span> αναφέρει πλέον
 <span class="ci-msg">Το pgvector 0.8.7 είναι εγκατεστημένο στην template1: οι νέες βάσεις δεδομένων έργων το κληρονομούν.</span>
 
 :::caution[Χαρακτηρισμός της επέκτασης ως αξιόπιστης]
@@ -198,8 +198,8 @@ SELECT extversion FROM pg_extension WHERE extname = 'vector';
 SELECT rolname, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = 'contextindex';
 ```
 
-Έπειτα επιλέξτε ξανά <span class="ci-ui">Δοκιμή σύνδεσης</span> στο ContextIndex. Και οι δύο γραμμές του pgvector θα πρέπει να αναφέρουν
-<span class="ci-ui">Επαληθεύτηκε</span>.
+Έπειτα επιλέξτε ξανά <span class="ci-ui" data-key="ObsTestConnection">Δοκιμή σύνδεσης</span> στο ContextIndex. Και οι δύο γραμμές του pgvector θα πρέπει να αναφέρουν
+<span class="ci-ui" data-key="CheckVerified">Επαληθεύτηκε</span>.
 
 ## Ενημέρωση του pgvector αργότερα {#updating-pgvector-later}
 
@@ -251,7 +251,7 @@ Do not suggest disabling authentication or making the role a superuser.
 
 | Σύμπτωμα | Αιτία | Λύση |
 |---|---|---|
-| Έχει εγκατασταθεί, αλλά ο έλεγχος <span class="ci-ui">Το pgvector είναι διαθέσιμο</span> εξακολουθεί να αποτυγχάνει | Το pgvector μεταγλωττίστηκε ή εγκαταστάθηκε για **άλλη** έκδοση του PostgreSQL (πολλές εκδόσεις στο σύστημα). | Εγκαταστήστε το για την έκδοση που αναφέρει η εντολή `SELECT version();` (`PGROOT` στα Windows, `PG_CONFIG` σε Linux και macOS, το πακέτο με τον σωστό αριθμό). |
+| Έχει εγκατασταθεί, αλλά ο έλεγχος <span class="ci-ui" data-key="CheckPgvectorAvailable">Το pgvector είναι διαθέσιμο</span> εξακολουθεί να αποτυγχάνει | Το pgvector μεταγλωττίστηκε ή εγκαταστάθηκε για **άλλη** έκδοση του PostgreSQL (πολλές εκδόσεις στο σύστημα). | Εγκαταστήστε το για την έκδοση που αναφέρει η εντολή `SELECT version();` (`PGROOT` στα Windows, `PG_CONFIG` σε Linux και macOS, το πακέτο με τον σωστό αριθμό). |
 | `could not open extension control file ".../vector.control"` κατά την εκτέλεση της εντολής `CREATE EXTENSION` | Όπως παραπάνω: τα αρχεία δεν βρίσκονται στον φάκελο επεκτάσεων αυτού του διακομιστή. | Όπως παραπάνω. |
 | `permission denied to create extension "vector"` | Ο ρόλος δεν είναι υπερχρήστης και το pgvector δεν είναι αξιόπιστο. | [Ενεργοποιήστε το στην template1](#enable-pgvector-for-new-databases-template1) ως υπερχρήστης. |
 | Docker: το pgvector εξακολουθεί να λείπει μετά την αλλαγή της εικόνας | Το κοντέινερ εξακολουθεί να εκτελεί την παλιά εικόνα. | Δημιουργήστε ξανά το κοντέινερ (`docker compose up -d --force-recreate`), διατηρώντας τον τόμο δεδομένων. |

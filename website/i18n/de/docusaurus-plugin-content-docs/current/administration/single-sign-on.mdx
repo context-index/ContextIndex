@@ -19,7 +19,7 @@ Google Workspace, Authentik, ADFS und andere). Lokale Konten funktionieren weite
   ]}
 />
 
-1. Das lokale Anmeldeformular (<span class="ci-ui">Benutzername</span>, <span class="ci-ui">Passwort</span>, <span class="ci-ui">Anmelden</span>): für lokale Konten, auch bei aktiviertem Single Sign-on.
+1. Das lokale Anmeldeformular (<span class="ci-ui" data-key="NtfSmtpUser">Benutzername</span>, <span class="ci-ui" data-key="NtfSmtpPassword">Passwort</span>, <span class="ci-ui" data-key="MailLinkButton">Anmelden</span>): für lokale Konten, auch bei aktiviertem Single Sign-on.
 2. Die Schaltfläche des Identitätsanbieters mit dem Text aus `ContextIndex:Oidc:DisplayName` (Standard `Company sign-in`). Die Schaltfläche wird nur angezeigt,
    wenn Single Sign-on aktiviert ist.
 
@@ -102,8 +102,8 @@ Anbieter den Benutzer zulässt) oder entferne die Person beim Anbieter.
 
 :::
 
-Single-Sign-on-Konten tragen unter Benutzer & Zugriff die Kennzeichnung <span class="ci-ui">extern</span> und haben weder ein Passwort noch eine
-Schaltfläche <span class="ci-ui">Passwort zurücksetzen</span>.
+Single-Sign-on-Konten tragen unter Benutzer & Zugriff die Kennzeichnung <span class="ci-ui" data-key="ExternalAccount">extern</span> und haben weder ein Passwort noch eine
+Schaltfläche <span class="ci-ui" data-key="ResetPassword">Passwort zurücksetzen</span>.
 
 ## Sitzungen {#sessions}
 
@@ -117,7 +117,7 @@ Benutzer, geänderte Rollen und zurückgesetzte Passwörter führen zum Beenden 
 
 ## Meldungen und Lösungen {#messages-and-solutions}
 
-Jeder Fehler führt zurück zur Anmeldeseite mit der Meldung <span class="ci-msg">Die externe Anmeldung ist fehlgeschlagen oder nicht erlaubt.</span> Das
+Jeder Fehler führt zurück zur Anmeldeseite mit der Meldung <span class="ci-msg" data-key="LoginExternalFailed">Die externe Anmeldung ist fehlgeschlagen oder nicht erlaubt.</span> Das
 [Audit-Protokoll](./security-and-audit) nennt den Grund:
 
 | Audit-Aktion | Ursache | Lösung |
@@ -129,7 +129,7 @@ Jeder Fehler führt zurück zur Anmeldeseite mit der Meldung <span class="ci-msg
 | `login.external-succeeded` | Eine erfolgreiche Anmeldung. | |
 | `user.provisioned-external` | Bei der ersten Anmeldung wurde ein Konto erstellt (*Details*: die Rolle). | |
 
-**Administration → Diagnose** zeigt <span class="ci-ui">Externe Anmeldung (OIDC)</span> mit dem Schaltflächentext und der Authority an.
+**Administration → Diagnose** zeigt <span class="ci-ui" data-key="ExternalSignIn">Externe Anmeldung (OIDC)</span> mit dem Schaltflächentext und der Authority an.
 Damit kannst du prüfen, was der Server aus seiner Konfiguration gelesen hat. Weitere Hilfe: [Anmeldeprobleme](../troubleshooting/sign-in-problems).
 
 ## Anwendungsfälle {#use-cases}

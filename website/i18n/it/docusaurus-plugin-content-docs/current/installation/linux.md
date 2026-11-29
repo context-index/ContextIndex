@@ -219,7 +219,7 @@ modalità centralizzata si trovano in [Modalità di distribuzione](../administra
 
 Git si rifiuta di operare in un repository di proprietà di un altro utente del sistema operativo (*proprietà dubbia*). Quando l'utente del servizio indicizza
 repository di cui non è proprietario, l'indicizzazione con supporto Git non funziona per quei repository: una cartella della directory di lavoro viene quindi letta come un insieme di semplici file (senza branch,
-commit o indicatori delle modifiche non sottoposte a commit), mentre l'indicizzazione di una cartella con la Modalità Git <span class="ci-ui">Branch / tag / commit</span> non riesce. Puoi
+commit o indicatori delle modifiche non sottoposte a commit), mentre l'indicizzazione di una cartella con la Modalità Git <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> non riesce. Puoi
 rendere l'utente del servizio proprietario dei repository (o farglieli clonare) oppure, **solo per i repository attendibili**, impostare
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` per il servizio (il controllo di proprietà di Git viene così disabilitato per ContextIndex).
 

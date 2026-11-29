@@ -34,7 +34,7 @@ na [referência de configuração](./configuration-reference).
   alt="A parte superior da barra lateral de uma instalação Central: o logótipo e a indicação Central · instância de equipa"
 />
 
-A indicação por baixo do logótipo na barra lateral é <span class="ci-ui">Instância local</span> ou <span class="ci-ui">Central · instância de
+A indicação por baixo do logótipo na barra lateral é <span class="ci-ui" data-key="InstanceLocal">Instância local</span> ou <span class="ci-ui" data-key="InstanceCentral">Central · instância de
 equipa</span>. Os administradores também encontram o modo em **Administração → Diagnóstico**:
 
 <Screenshot
@@ -48,11 +48,11 @@ equipa</span>. Os administradores também encontram o modo em **Administração 
   ]}
 />
 
-1. <span class="ci-ui">Modo de implementação</span>: `Local` ou `Central`.
-2. <span class="ci-ui">URL base público</span>: `ContextIndex:PublicBaseUrl`, ou `–` quando não está definido.
-3. <span class="ci-ui">MCP remoto (Streamable HTTP)</span>: indica se `/mcp` é disponibilizado (`ContextIndex:RemoteMcp:Enabled`) e o respetivo
+1. <span class="ci-ui" data-key="DeploymentMode">Modo de implementação</span>: `Local` ou `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">URL base público</span>: `ContextIndex:PublicBaseUrl`, ou `–` quando não está definido.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">MCP remoto (Streamable HTTP)</span>: indica se `/mcp` é disponibilizado (`ContextIndex:RemoteMcp:Enabled`) e o respetivo
    limite, por exemplo <span class="ci-ui">Ativado · 240 pedidos/minuto</span>.
-4. <span class="ci-ui">Início de sessão externo (OIDC)</span>: <span class="ci-ui">Desativado</span>, ou <span class="ci-ui">Ativado</span>
+4. <span class="ci-ui" data-key="ExternalSignIn">Início de sessão externo (OIDC)</span>: <span class="ci-ui" data-key="Disabled">Desativado</span>, ou <span class="ci-ui" data-key="Enabled">Ativado</span>
    com o texto do botão e o fornecedor de identidade (consulte [Início de sessão único](./single-sign-on)).
 
 Os limites de utilização e de recursos em **Administração → Definições de monitorização** também começam pelo modo, por exemplo
@@ -71,7 +71,7 @@ Os limites de utilização e de recursos em **Administração → Definições d
 | Cabeçalhos do proxy inverso | Ignorados. | `X-Forwarded-For`, `X-Forwarded-Proto` e `X-Forwarded-Host` de proxies de confiança (ver abaixo). |
 | Pastas de origem | Sem `AllowedSourceRoots`: qualquer pasta numa unidade fixa local da máquina (exceto o diretório de dados). | Apenas pastas sob `AllowedSourceRoots`. Sem raízes, nenhuma pasta local pode ser indexada. |
 | Mistura de worktrees Git num projeto («Automático») | Permitir e avisar. | Bloquear. Consulte [Definições](./settings). |
-| Assistente de projetos | <span class="ci-ui">Modo local: pastas nesta máquina</span> | <span class="ci-ui">Modo central: caminhos no servidor</span> (<span class="ci-ui">Os caminhos são pastas no servidor do ContextIndex, não no seu computador. Só podem ser adicionadas pastas dentro de AllowedSourceRoots.</span>) |
+| Assistente de projetos | <span class="ci-ui" data-key="LocalPathsTitle">Modo local: pastas nesta máquina</span> | <span class="ci-ui" data-key="CentralPathsTitle">Modo central: caminhos no servidor</span> (<span class="ci-ui" data-key="CentralPathsText">Os caminhos são pastas no servidor do ContextIndex, não no seu computador. Só podem ser adicionadas pastas dentro de AllowedSourceRoots.</span>) |
 | Limites de pedidos da API e do MCP | <span class="ci-ui">Modo local: o servidor escuta apenas em loopback; os limites de pedidos protegem contra clientes locais descontrolados.</span> | <span class="ci-ui">Modo central: os limites da API e do MCP aplicam-se por chave de API, depois por utilizador e depois por endereço do cliente.</span> |
 | Servidor OAuth para clientes MCP remotos | Funciona através de loopback. | Requer `ContextIndex:PublicBaseUrl` (ou uma lista explícita em `AllowedHosts`), ver abaixo. |
 
@@ -100,15 +100,15 @@ recommended for concurrent users and indexing.</span> O SQLite permite uma execu
 
 **Administração → Diagnóstico → Política de pastas de origem** mostra o que este servidor pode indexar:
 
-1. <span class="ci-ui">Modo de implementação</span>.
-2. <span class="ci-ui">Raízes de origem permitidas</span>: `ContextIndex:AllowedSourceRoots`. Sem raízes, apresenta
-   <span class="ci-ui">qualquer caminho fixo local (modo local, ContextIndex:AllowedSourceRoots está vazio)</span> no modo Local e
-   <span class="ci-msg">Nenhuma configurada: um servidor central não indexa nenhuma pasta local enquanto ContextIndex:AllowedSourceRoots não estiver definido.</span>
+1. <span class="ci-ui" data-key="DeploymentMode">Modo de implementação</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Raízes de origem permitidas</span>: `ContextIndex:AllowedSourceRoots`. Sem raízes, apresenta
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">qualquer caminho fixo local (modo local, ContextIndex:AllowedSourceRoots está vazio)</span> no modo Local e
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">Nenhuma configurada: um servidor central não indexa nenhuma pasta local enquanto ContextIndex:AllowedSourceRoots não estiver definido.</span>
    no modo Central.
-3. <span class="ci-ui">Nunca indexado</span>: o diretório de dados, com a nota <span class="ci-ui">o diretório de dados, as respetivas pastas superiores
+3. <span class="ci-ui" data-key="SourcePolicyDenied">Nunca indexado</span>: o diretório de dados, com a nota <span class="ci-ui" data-key="SourcePolicyDeniedHint">o diretório de dados, as respetivas pastas superiores
    e subpastas</span>.
-4. <span class="ci-ui">Anfitriões remotos permitidos</span>: `ContextIndex:Git:AllowedRemoteHosts` para espelhos Git remotos, ou
-   <span class="ci-ui">qualquer anfitrião</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">Anfitriões remotos permitidos</span>: `ContextIndex:Git:AllowedRemoteHosts` para espelhos Git remotos, ou
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">qualquer anfitrião</span>.
 
 Os caminhos de rede (UNC) só são aceites sob uma raiz que seja, ela própria, um caminho UNC. As pastas registadas antes da aplicação da política são listadas
 na mesma página com a configuração que as permitiria; consulte [Diagnóstico](./diagnostics#source-folder-policy).

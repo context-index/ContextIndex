@@ -11,32 +11,32 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 
 ## صفحة عمليات التكامل وMCP {#the-integrations-mcp-page}
 
-افتحها من قائمة التنقل الجانبية ضمن <span class="ci-ui">المطورون</span> ← <span class="ci-ui">عمليات التكامل وMCP</span>
-(العنوان `/developers`). يمكن لكل مستخدم سجّل الدخول فتحها. عنوانها هو <span class="ci-ui">ربط وكلاء البرمجة</span>.
+افتحها من قائمة التنقل الجانبية ضمن <span class="ci-ui" data-key="NavDevelopers">المطورون</span> ← <span class="ci-ui" data-key="NavIntegrations">عمليات التكامل وMCP</span>
+(العنوان `/developers`). يمكن لكل مستخدم سجّل الدخول فتحها. عنوانها هو <span class="ci-ui" data-key="ConnectAgentsTitle">ربط وكلاء البرمجة</span>.
 
 | الجزء | ما يعرضه |
 |---|---|
-| شارة <span class="ci-ui">تقرأ جميع الأدوات المستودعات ولا تعدّلها</span> | تظهر عندما تحمل كل أداة مسجّلة توصيف القراءة فقط (وهذا هو الحال دائمًا في هذا الإصدار). |
-| علامتا التبويب <span class="ci-ui">محلي · stdio</span> و<span class="ci-ui">عن بُعد · HTTP</span> | طريقتا النقل، ولكل منهما ثلاث خطوات مرقّمة. |
-| <span class="ci-ui">العميل</span> | يحدد العميل الذي تعرض الخطوات إعداداته. محليًا: <span class="ci-ui">Claude Code</span>، <span class="ci-ui">Codex CLI</span>، <span class="ci-ui">أي عميل MCP (JSON)</span>، <span class="ci-ui">من المصدر (dotnet run)</span>. عن بُعد: <span class="ci-ui">Claude Code</span>، <span class="ci-ui">Codex CLI</span>، <span class="ci-ui">VS Code</span>، <span class="ci-ui">Cursor</span>. |
-| <span class="ci-ui">بيانات اعتمادك</span> | مفاتيح API النشطة التي تملكها (حتى خمسة، مرتبة بدءًا من الأحدث استخدامًا)، مع الاسم والبادئة العامة ونطاق المشاريع وآخر استخدام؛ وروابط إلى <span class="ci-ui">إدارة مفاتيح API</span>، وللمسؤولين إلى <span class="ci-ui">عملاء OAuth</span>. لا تظهر الأسرار هنا أبدًا. |
-| <span class="ci-ui">HTTP API</span> | <span class="ci-ui">عنوان URL الأساسي</span> لواجهة REST API (`…/api/v1`)، و<span class="ci-ui">التوثيق التفاعلي</span> (`…/api/docs`)، وزرّا <span class="ci-ui">توثيق API</span> و<span class="ci-ui">OpenAPI (JSON)</span>. |
-| <span class="ci-ui">أدوات MCP</span> | كل أداة يسجّلها الخادم، مع وصف موجز وشارة <span class="ci-ui">للقراءة فقط</span>، تليها تعليمات الخادم. تُقرأ القائمة من الخادم نفسه، لذا تطابق دائمًا ما يراه الوكلاء. |
-| <span class="ci-ui">أمثلة HTTP API</span> | أمثلة باستخدام `curl` وC# للبحث وجلب مستند وتحليل الأثر. |
+| شارة <span class="ci-ui" data-key="AllToolsReadOnly">تقرأ جميع الأدوات المستودعات ولا تعدّلها</span> | تظهر عندما تحمل كل أداة مسجّلة توصيف القراءة فقط (وهذا هو الحال دائمًا في هذا الإصدار). |
+| علامتا التبويب <span class="ci-ui" data-key="LocalStdioTab">محلي · stdio</span> و<span class="ci-ui" data-key="RemoteHttpTab">عن بُعد · HTTP</span> | طريقتا النقل، ولكل منهما ثلاث خطوات مرقّمة. |
+| <span class="ci-ui" data-key="Client">العميل</span> | يحدد العميل الذي تعرض الخطوات إعداداته. محليًا: <span class="ci-ui">Claude Code</span>، <span class="ci-ui">Codex CLI</span>، <span class="ci-ui" data-key="AnyMcpClientJson">أي عميل MCP (JSON)</span>، <span class="ci-ui" data-key="FromSource">من المصدر (dotnet run)</span>. عن بُعد: <span class="ci-ui">Claude Code</span>، <span class="ci-ui">Codex CLI</span>، <span class="ci-ui">VS Code</span>، <span class="ci-ui">Cursor</span>. |
+| <span class="ci-ui" data-key="YourCredentials">بيانات اعتمادك</span> | مفاتيح API النشطة التي تملكها (حتى خمسة، مرتبة بدءًا من الأحدث استخدامًا)، مع الاسم والبادئة العامة ونطاق المشاريع وآخر استخدام؛ وروابط إلى <span class="ci-ui" data-key="ManageApiKeys">إدارة مفاتيح API</span>، وللمسؤولين إلى <span class="ci-ui" data-key="OAuthClients">عملاء OAuth</span>. لا تظهر الأسرار هنا أبدًا. |
+| <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> | <span class="ci-ui" data-key="DevApiBaseUrl">عنوان URL الأساسي</span> لواجهة REST API (`…/api/v1`)، و<span class="ci-ui" data-key="DevApiDocsUrl">التوثيق التفاعلي</span> (`…/api/docs`)، وزرّا <span class="ci-ui" data-key="NavApiDocs">توثيق API</span> و<span class="ci-ui">OpenAPI (JSON)</span>. |
+| <span class="ci-ui" data-key="McpTools">أدوات MCP</span> | كل أداة يسجّلها الخادم، مع وصف موجز وشارة <span class="ci-ui" data-key="ReadOnly">للقراءة فقط</span>، تليها تعليمات الخادم. تُقرأ القائمة من الخادم نفسه، لذا تطابق دائمًا ما يراه الوكلاء. |
+| <span class="ci-ui" data-key="HttpApiExamples">أمثلة HTTP API</span> | أمثلة باستخدام `curl` وC# للبحث وجلب مستند وتحليل الأثر. |
 
 لكل مقطع زر نسخ. تستخدم العناوين `ContextIndex:PublicBaseUrl` عند تعيينه، وإلا فتستخدم العنوان الذي فتحت
 الصفحة من خلاله: افتح الصفحة عبر عنوان URL الذي سيستخدمه الوكلاء (وليس `localhost` على خادم).
 
 ### محلي · stdio {#local-stdio-tab}
 
-<span class="ci-ui">يشغّل ContextIndex بوصفه خادم MCP عبر stdio على هذا الجهاز، دون حاجة إلى الشبكة أو مفتاح API.</span>
+<span class="ci-ui" data-key="LocalMcpHint">يشغّل ContextIndex بوصفه خادم MCP عبر stdio على هذا الجهاز، دون حاجة إلى الشبكة أو مفتاح API.</span>
 
-1. **<span class="ci-ui">استخدام واجهة CLI لـ ContextIndex</span>**: <span class="ci-ui">يعمل خادم MCP بوصفه الأمر "mcp" في واجهة CLI، على الجهاز الذي يعمل عليه وكيل البرمجة.</span> تعرض كتلة الكود البرمجي <span class="ci-ui">واجهة CLI لـ ContextIndex على هذا الخادم</span>
+1. **<span class="ci-ui" data-key="StepUseCli">استخدام واجهة CLI لـ ContextIndex</span>**: <span class="ci-ui" data-key="StepUseCliHint">يعمل خادم MCP بوصفه الأمر "mcp" في واجهة CLI، على الجهاز الذي يعمل عليه وكيل البرمجة.</span> تعرض كتلة الكود البرمجي <span class="ci-ui" data-key="CliLocation">واجهة CLI لـ ContextIndex على هذا الخادم</span>
    المسار الكامل لـ `contextindex(.exe)` عندما تكون واجهة CLI مثبّتة مع مضيف الويب (بجواره، أو في مجلده الفرعي `cli/`، أو في مجلد `cli/`
    بجوار `web/` ضمن أرشيف الإصدار)، وإلا فتعرض `contextindex` فقط (الأمر المتاح عبر `PATH`، كما توفره أداة .NET وصورة
    الحاوية)، مع ملاحظة تشرح كيفية تثبيت واجهة CLI.
-2. **<span class="ci-ui">تسجيل الخادم لدى العميل</span>**: إعدادات العميل المحدد (أدناه).
-3. **<span class="ci-ui">التحقق</span>**: <span class="ci-ui">اطلب من وكيل البرمجة أن يسرد مشاريع ContextIndex (get_project_information)، وسيظهر الاستدعاء في إحصاءات طلبات MCP.</span>
+2. **<span class="ci-ui" data-key="StepRegisterServer">تسجيل الخادم لدى العميل</span>**: إعدادات العميل المحدد (أدناه).
+3. **<span class="ci-ui" data-key="AiVerify">التحقق</span>**: <span class="ci-ui" data-key="StepVerifyHint">اطلب من وكيل البرمجة أن يسرد مشاريع ContextIndex (get_project_information)، وسيظهر الاستدعاء في إحصاءات طلبات MCP.</span>
 
 أسفل الخطوات: <span class="ci-ui">يقرأ الخادم المحلي الفهرس في &lt;دليل البيانات&gt; (للقراءة فقط، جميع المشاريع).</span>
 تمرّر المقاطع دليل البيانات هذا إلى الخادم عبر `ContextIndex__DataDirectory`، ليقرأ الوكيل الفهرس نفسه الذي تقرؤه واجهة
@@ -44,17 +44,17 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 
 ### عن بُعد · HTTP {#remote-http-tab}
 
-<span class="ci-ui">نقطة نهاية Streamable HTTP لمساعدي الذكاء الاصطناعي على أجهزة أخرى، وتجري المصادقة بمفتاح API شخصي.</span>
+<span class="ci-ui" data-key="RemoteMcpHint">نقطة نهاية Streamable HTTP لمساعدي الذكاء الاصطناعي على أجهزة أخرى، وتجري المصادقة بمفتاح API شخصي.</span>
 
-- <span class="ci-ui">نقطة النهاية</span>: عنوان MCP، وهو `<base URL>/mcp`، مع <span class="ci-ui">نسخ URL</span>.
-- عند تعطيل نقطة النهاية، يظهر تحذير يقول <span class="ci-msg">نقطة نهاية MCP عن بُعد معطَّلة
+- <span class="ci-ui" data-key="Endpoint">نقطة النهاية</span>: عنوان MCP، وهو `<base URL>/mcp`، مع <span class="ci-ui" data-key="CopyUrl">نسخ URL</span>.
+- عند تعطيل نقطة النهاية، يظهر تحذير يقول <span class="ci-msg" data-key="RemoteMcpDisabled">نقطة نهاية MCP عن بُعد معطَّلة
   (ContextIndex:RemoteMcp:Enabled = false).</span>
 
-1. **<span class="ci-ui">إنشاء مفتاح API</span>**: <span class="ci-ui">استبدل cix_YOUR_API_KEY بمفتاح من صفحة مفاتيح API، أو احتفظ به في متغير بيئة.</span> يفتح زر <span class="ci-ui">إنشاء مفتاح API</span>
+1. **<span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">استبدل cix_YOUR_API_KEY بمفتاح من صفحة مفاتيح API، أو احتفظ به في متغير بيئة.</span> يفتح زر <span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>
    صفحة [الوصول عبر API](../user-guide/api-access.mdx). عندما يكون خادم OAuth مفعَّلًا (وهو الإعداد الافتراضي)، يتبع ذلك التلميح
-   <span class="ci-ui">يمكن للعملاء الذين يدعمون OAuth تسجيل الدخول بدلًا من استخدام مفتاح.</span>
-2. **<span class="ci-ui">تسجيل الخادم لدى العميل</span>**: إعدادات العميل المحدد (أدناه).
-3. **<span class="ci-ui">التحقق</span>**: كما سبق.
+   <span class="ci-ui" data-key="OAuthAlternative">يمكن للعملاء الذين يدعمون OAuth تسجيل الدخول بدلًا من استخدام مفتاح.</span>
+2. **<span class="ci-ui" data-key="StepRegisterServer">تسجيل الخادم لدى العميل</span>**: إعدادات العميل المحدد (أدناه).
+3. **<span class="ci-ui" data-key="AiVerify">التحقق</span>**: كما سبق.
 
 ## Claude Code {#claude-code}
 
@@ -102,7 +102,7 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 
 ## Claude Desktop وعملاء JSON الآخرون {#json-clients}
 
-يُنشئ خيار العميل المحلي <span class="ci-ui">أي عميل MCP (JSON)</span> تنسيق `mcpServers` الذي يقرؤه Claude Desktop
+يُنشئ خيار العميل المحلي <span class="ci-ui" data-key="AnyMcpClientJson">أي عميل MCP (JSON)</span> تنسيق `mcpServers` الذي يقرؤه Claude Desktop
 (`claude_desktop_config.json`) وClaude Code (`.mcp.json`) وCursor (`.cursor/mcp.json`) وWindsurf ومعظم العملاء الآخرين:
 
 ```json title=".mcp.json · claude_desktop_config.json"
@@ -127,8 +127,8 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 
 يحفظ Codex CLI خوادم MCP لديه في `~/.codex/config.toml` (وفي المشروع الموثوق أيضًا في `.codex/config.toml`؛
 وتقرأ إضافة Codex لبيئات التطوير الملف نفسه). تتضمن صفحة عمليات التكامل وMCP إعدادًا مسبقًا لـ **Codex CLI** في علامتي التبويب:
-كتلة <span class="ci-ui">Codex CLI (سطر الأوامر)</span> تتضمن الأمر `codex mcp add` الذي يكتب الإدخال نيابةً عنك، والإدخال نفسه في صورة جدول
-`~/.codex/config.toml` للصقه. <span class="ci-ui">يقرأ Codex الملف ~/.codex/config.toml، وفي المشروع الموثوق أيضًا الملف .codex/config.toml؛ وتستخدم إضافة Codex لبيئات التطوير الملف نفسه. أضف الجدول هناك، أو شغّل الأمر أعلاه الذي يكتبه نيابةً عنك.</span>
+كتلة <span class="ci-ui" data-key="CodexCommand">Codex CLI (سطر الأوامر)</span> تتضمن الأمر `codex mcp add` الذي يكتب الإدخال نيابةً عنك، والإدخال نفسه في صورة جدول
+`~/.codex/config.toml` للصقه. <span class="ci-ui" data-key="CodexConfigHint">يقرأ Codex الملف ~/.codex/config.toml، وفي المشروع الموثوق أيضًا الملف .codex/config.toml؛ وتستخدم إضافة Codex لبيئات التطوير الملف نفسه. أضف الجدول هناك، أو شغّل الأمر أعلاه الذي يكتبه نيابةً عنك.</span>
 
 **محلي (stdio).** يستخدم الأمر واجهة CLI المثبّتة مع مضيف الويب (والموجودة أيضًا في `cli/` بجوار `web/` ضمن أرشيف الإصدار)، أو `contextindex` المتاح عبر `PATH` (من مجلد `cli/` في الأرشيف أو من
 [أداة .NET](../cli/index.md#net-tool))؛ ودليل البيانات هو دليل بيانات هذا التثبيت:
@@ -162,7 +162,7 @@ url = "https://contextindex.example.org/mcp"
 bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 ```
 
-<span class="ci-ui">يقرأ Codex مفتاح API من متغير البيئة CONTEXTINDEX_API_KEY ويرسله بوصفه رمز bearer، فلا يُحفظ المفتاح أبدًا في config.toml. عيّن المتغير في البيئة التي تشغّل Codex.</span> يحتوي المتغير على مفتاح `cix_…` من
+<span class="ci-ui" data-key="CodexRemoteKeyHint">يقرأ Codex مفتاح API من متغير البيئة CONTEXTINDEX_API_KEY ويرسله بوصفه رمز bearer، فلا يُحفظ المفتاح أبدًا في config.toml. عيّن المتغير في البيئة التي تشغّل Codex.</span> يحتوي المتغير على مفتاح `cix_…` من
 [الوصول عبر API](../user-guide/api-access.mdx).
 
 قد تتغير أسماء الخيارات بين إصدارات Codex؛ ويسرد `codex mcp --help` الخيارات المتاحة في إصدارك.
@@ -238,8 +238,8 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 
 ## من نسخة الكود المصدري {#from-source}
 
-يشغّل خيار العميل المحلي <span class="ci-ui">من المصدر (dotnet run)</span> واجهة CLI من نسخة مستنسخة من المستودع؛ وتعرضه الصفحة
-بالتسمية <span class="ci-ui">من نسخة الكود المصدري</span>. المسار `src/ContextIndex.Cli` نسبي: ابدأ تشغيل الوكيل في
+يشغّل خيار العميل المحلي <span class="ci-ui" data-key="FromSource">من المصدر (dotnet run)</span> واجهة CLI من نسخة مستنسخة من المستودع؛ وتعرضه الصفحة
+بالتسمية <span class="ci-ui" data-key="McpJsonFromSource">من نسخة الكود المصدري</span>. المسار `src/ContextIndex.Cli` نسبي: ابدأ تشغيل الوكيل في
 جذر المستودع، أو استبدله بمسار مطلق.
 
 ```json title=".mcp.json"
@@ -305,7 +305,7 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 
 1. **اطلب من الوكيل** سرد مشاريع ContextIndex. يستدعي `get_project_information` ويجيب بقائمة مشاريعك. في
    Claude Code، يعرض `/mcp` الخادم على أنه متصل مع أدواته الـ 17؛ ويفحص `claude mcp list` كل خادم.
-2. **راجع الإحصاءات.** يظهر الاستدعاء ضمن <span class="ci-ui">المراقبة</span> ← <span class="ci-ui">تحليلات MCP</span>
+2. **راجع الإحصاءات.** يظهر الاستدعاء ضمن <span class="ci-ui" data-key="Monitoring">المراقبة</span> ← <span class="ci-ui" data-key="NavMcpAnalytics">تحليلات MCP</span>
    (للمسؤولين)، مع طريقة النقل `stdio` أو `http`؛ راجع [تحليلات MCP](../user-guide/mcp-analytics.mdx).
 3. **اختبر الخادم المحلي يدويًا.** يجب أن يبدأ دون خطأ وينتظر الإدخال:
 

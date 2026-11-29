@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Diagnóstico** responde à pergunta «o que é esta instalação e está em bom estado?» numa só página: versão e ambiente de execução, modo e
 início de sessão configurados, pastas e base de dados, política de pastas de origem e erros de indexação mais recentes. Abra a página na barra lateral em
-**Administração → Diagnóstico** (endereço `/admin/diagnostics`). Apenas os administradores a veem. Subtítulo: <span class="ci-ui">Versão,
+**Administração → Diagnóstico** (endereço `/admin/diagnostics`). Apenas os administradores a veem. Subtítulo: <span class="ci-ui" data-key="DiagnosticsSubtitle">Versão,
 ambiente, armazenamento e erros recentes.</span>
 
 <Screenshot
@@ -22,66 +22,66 @@ ambiente, armazenamento e erros recentes.</span>
   ]}
 />
 
-1. As contagens: <span class="ci-ui">Utilizadores</span>, <span class="ci-ui">Chaves de API ativas</span>, <span class="ci-ui">Projetos</span> (com
-   <span class="ci-ui">… pastas de origem</span>) e <span class="ci-ui">Eventos de auditoria</span>. Cada cartão abre a respetiva página.
-2. <span class="ci-ui">Sistema</span> ([abaixo](#system)).
-3. <span class="ci-ui">Armazenamento e ferramentas</span> ([abaixo](#storage-and-tools)).
-4. <span class="ci-ui">Política de pastas de origem</span> ([abaixo](#source-folder-policy)).
-5. <span class="ci-ui">Erros de indexação recentes</span> ([abaixo](#recent-indexing-errors)).
+1. As contagens: <span class="ci-ui" data-key="CloudUserSeats">Utilizadores</span>, <span class="ci-ui" data-key="ActiveApiKeys">Chaves de API ativas</span>, <span class="ci-ui" data-key="DiagRptProjects">Projetos</span> (com
+   <span class="ci-ui">… pastas de origem</span>) e <span class="ci-ui" data-key="AuditEvents">Eventos de auditoria</span>. Cada cartão abre a respetiva página.
+2. <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span> ([abaixo](#system)).
+3. <span class="ci-ui" data-key="StorageAndTools">Armazenamento e ferramentas</span> ([abaixo](#storage-and-tools)).
+4. <span class="ci-ui" data-key="SourcePolicyTitle">Política de pastas de origem</span> ([abaixo](#source-folder-policy)).
+5. <span class="ci-ui" data-key="RecentErrors">Erros de indexação recentes</span> ([abaixo](#recent-indexing-errors)).
 
-O cabeçalho tem <span class="ci-ui">Atualizar</span> (a página não é atualizada automaticamente) e <span class="ci-ui">Endpoint de estado</span>,
+O cabeçalho tem <span class="ci-ui" data-key="Refresh">Atualizar</span> (a página não é atualizada automaticamente) e <span class="ci-ui" data-key="HealthEndpoint">Endpoint de estado</span>,
 que abre `/health` num novo separador.
 
 ## Sistema {#system}
 
 | Informação | Apresenta |
 |---|---|
-| <span class="ci-ui">Versão</span> | A versão e a compilação do ContextIndex. |
-| <span class="ci-ui">Ambiente de execução</span> | O ambiente de execução .NET, por exemplo `.NET 11.0.0`. |
-| <span class="ci-ui">Sistema operativo</span> | O sistema operativo e a arquitetura do processador. |
-| <span class="ci-ui">Máquina</span> | O nome do computador. (As capturas de ecrã mostram o nome da instância.) |
-| <span class="ci-ui">Tempo de atividade</span> | Há quanto tempo o processo do servidor está em execução. |
-| <span class="ci-ui">Memória</span> | A memória do processo (conjunto de trabalho) e do respetivo heap gerido (`GC`). |
-| <span class="ci-ui">Processadores</span> | Os processadores lógicos que o processo pode utilizar. |
-| <span class="ci-ui">Modo de implementação</span> | `Local` ou `Central` ([Modos Local e Central](./deployment-modes)). |
-| <span class="ci-ui">URL base público</span> | `ContextIndex:PublicBaseUrl` ou `–`. |
-| <span class="ci-ui">MCP remoto (Streamable HTTP)</span> | Ativado ou Desativado, com <span class="ci-ui">… pedidos/minuto</span>. |
-| <span class="ci-ui">Início de sessão externo (OIDC)</span> | Desativado, ou Ativado com o texto do botão e a autoridade ([Início de sessão único](./single-sign-on)). |
-| <span class="ci-ui">Plugins</span> | Se o carregamento de plugins está ativado (`ContextIndex:Plugins:Enabled`; consulte [Plugins](./plugins)). |
+| <span class="ci-ui" data-key="DiagRptVersion">Versão</span> | A versão e a compilação do ContextIndex. |
+| <span class="ci-ui" data-key="DiagRptRuntime">Ambiente de execução</span> | O ambiente de execução .NET, por exemplo `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="DiagRptOperatingSystem">Sistema operativo</span> | O sistema operativo e a arquitetura do processador. |
+| <span class="ci-ui" data-key="MachineName">Máquina</span> | O nome do computador. (As capturas de ecrã mostram o nome da instância.) |
+| <span class="ci-ui" data-key="ProcessUptime">Tempo de atividade</span> | Há quanto tempo o processo do servidor está em execução. |
+| <span class="ci-ui" data-key="AiRtMemoryColumn">Memória</span> | A memória do processo (conjunto de trabalho) e do respetivo heap gerido (`GC`). |
+| <span class="ci-ui" data-key="Processors">Processadores</span> | Os processadores lógicos que o processo pode utilizar. |
+| <span class="ci-ui" data-key="DeploymentMode">Modo de implementação</span> | `Local` ou `Central` ([Modos Local e Central](./deployment-modes)). |
+| <span class="ci-ui" data-key="PublicBaseUrl">URL base público</span> | `ContextIndex:PublicBaseUrl` ou `–`. |
+| <span class="ci-ui" data-key="RemoteMcpTitle">MCP remoto (Streamable HTTP)</span> | Ativado ou Desativado, com <span class="ci-ui">… pedidos/minuto</span>. |
+| <span class="ci-ui" data-key="ExternalSignIn">Início de sessão externo (OIDC)</span> | Desativado, ou Ativado com o texto do botão e a autoridade ([Início de sessão único](./single-sign-on)). |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | Se o carregamento de plugins está ativado (`ContextIndex:Plugins:Enabled`; consulte [Plugins](./plugins)). |
 
 ## Armazenamento e ferramentas {#storage-and-tools}
 
 | Informação | Apresenta | Quando está incorreto |
 |---|---|---|
-| <span class="ci-ui">Diretório de dados</span> | A pasta com a base de dados, as chaves e os modelos ([O diretório de dados](./data-directory)). | Defina `ContextIndex:DataDirectory` ou `CONTEXTINDEX_DATA`. |
-| <span class="ci-ui">Modelos</span> | Os modelos de embedding (`<data>/models`). | |
-| <span class="ci-ui">Plugins</span> | A pasta de plugins (`<data>/plugins`, salvo se estiver configurada outra). | |
-| <span class="ci-ui">Espelhos Git</span> | Clones de repositórios remotos (`<data>/git-mirrors`). | |
-| <span class="ci-ui">Fornecedor de base de dados</span> | `Sqlite` ou `PostgreSql` e onde está configurado: `configuration`, `database.json` (escolhido em [Base de dados](./database)) ou `default`. | |
-| <span class="ci-ui">Cadeia de ligação</span> | A cadeia de ligação da base de dados de gestão com a palavra-passe substituída. | |
-| <span class="ci-ui">Estado da base de dados</span> | <span class="ci-ui">Em bom estado</span> com o tempo de uma consulta de teste, ou <span class="ci-ui">Em mau estado</span> com o erro. | Consulte [Ligação ao PostgreSQL](../troubleshooting/postgresql-connection). |
-| Git | <span class="ci-ui">Disponível</span> ou <span class="ci-ui">Não disponível</span>: <span class="ci-ui">Instale o Git e torne-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span> | Instale o Git; reinicie o ContextIndex. |
-| <span class="ci-ui">Execuções de indexação em curso</span> | Execuções em curso neste momento. | Consulte [Tarefas de indexação](../user-guide/indexing-jobs). |
+| <span class="ci-ui" data-key="DataDirectory">Diretório de dados</span> | A pasta com a base de dados, as chaves e os modelos ([O diretório de dados](./data-directory)). | Defina `ContextIndex:DataDirectory` ou `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui" data-key="AiEndpointModels">Modelos</span> | Os modelos de embedding (`<data>/models`). | |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | A pasta de plugins (`<data>/plugins`, salvo se estiver configurada outra). | |
+| <span class="ci-ui" data-key="GitMirrorsDirectory">Espelhos Git</span> | Clones de repositórios remotos (`<data>/git-mirrors`). | |
+| <span class="ci-ui" data-key="DatabaseProvider">Fornecedor de base de dados</span> | `Sqlite` ou `PostgreSql` e onde está configurado: `configuration`, `database.json` (escolhido em [Base de dados](./database)) ou `default`. | |
+| <span class="ci-ui" data-key="ConnectionString">Cadeia de ligação</span> | A cadeia de ligação da base de dados de gestão com a palavra-passe substituída. | |
+| <span class="ci-ui" data-key="DatabaseHealth">Estado da base de dados</span> | <span class="ci-ui" data-key="DatabaseHealthy">Em bom estado</span> com o tempo de uma consulta de teste, ou <span class="ci-ui" data-key="Unhealthy">Em mau estado</span> com o erro. | Consulte [Ligação ao PostgreSQL](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui" data-key="Available">Disponível</span> ou <span class="ci-ui" data-key="AccelerationState_unavailable">Não disponível</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Instale o Git e torne-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span> | Instale o Git; reinicie o ContextIndex. |
+| <span class="ci-ui" data-key="RunningIndexRuns">Execuções de indexação em curso</span> | Execuções em curso neste momento. | Consulte [Tarefas de indexação](../user-guide/indexing-jobs). |
 
 ## Política de pastas de origem {#source-folder-policy}
 
-As regras em vigor para as pastas de origem: o modo de implementação, <span class="ci-ui">Raízes de origem permitidas</span>,
-<span class="ci-ui">Nunca indexado</span> (o diretório de dados, as respetivas pastas superiores e subpastas) e
-<span class="ci-ui">Anfitriões remotos permitidos</span>. As regras são explicadas em [Modo Local e Central](./deployment-modes#the-source-policy).
+As regras em vigor para as pastas de origem: o modo de implementação, <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Raízes de origem permitidas</span>,
+<span class="ci-ui" data-key="SourcePolicyDenied">Nunca indexado</span> (o diretório de dados, as respetivas pastas superiores e subpastas) e
+<span class="ci-ui" data-key="SourcePolicyRemoteHosts">Anfitriões remotos permitidos</span>. As regras são explicadas em [Modo Local e Central](./deployment-modes#the-source-policy).
 
-Quando todas as pastas registadas cumprem a política: <span class="ci-ui">Todas as pastas registadas cumprem a política de origens.</span>
+Quando todas as pastas registadas cumprem a política: <span class="ci-ui" data-key="SourcePolicyNoViolations">Todas as pastas registadas cumprem a política de origens.</span>
 
 Caso contrário, um aviso apresenta a lista: <span class="ci-ui">… pastas registadas violam a política de origens e não são indexadas</span> —
-<span class="ci-ui">Estas pastas foram registadas antes de a política atual se aplicar (por exemplo, antes da atualização para a versão 1.0) ou a
+<span class="ci-ui" data-key="SourcePolicyViolationsHint">Estas pastas foram registadas antes de a política atual se aplicar (por exemplo, antes da atualização para a versão 1.0) ou a
 configuração foi alterada. Todas as execuções de indexação as ignoram e indicam um erro. Adicione as raízes abaixo à configuração e reinicie o
-servidor, ou mova ou remova as pastas.</span> A tabela apresenta <span class="ci-ui">Projeto</span>, <span class="ci-ui">Nome da
-pasta</span>, <span class="ci-ui">Caminho</span>, <span class="ci-ui">Motivo e correção</span> e <span class="ci-ui">Última indicação pela
-indexação</span> (<span class="ci-ui">ainda sem execução</span> antes da próxima execução).
+servidor, ou mova ou remova as pastas.</span> A tabela apresenta <span class="ci-ui" data-key="GroupBy_project">Projeto</span>, <span class="ci-ui" data-key="FolderName">Nome da
+pasta</span>, <span class="ci-ui" data-key="GxFact_path">Caminho</span>, <span class="ci-ui" data-key="SourcePolicyReason">Motivo e correção</span> e <span class="ci-ui" data-key="SourcePolicyLastReported">Última indicação pela
+indexação</span> (<span class="ci-ui" data-key="SourcePolicyNotReported">ainda sem execução</span> antes da próxima execução).
 
-Abaixo da tabela, <span class="ci-ui">Configuração que permite as pastas</span> fornece as listas completas em formato `appsettings.json` e como
-<span class="ci-ui">Variáveis de ambiente</span> (<span class="ci-ui">Listas completas, incluindo as raízes já configuradas
+Abaixo da tabela, <span class="ci-ui" data-key="SourcePolicyFixTitle">Configuração que permite as pastas</span> fornece as listas completas em formato `appsettings.json` e como
+<span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">Variáveis de ambiente</span> (<span class="ci-ui" data-key="SourcePolicyFixHint">Listas completas, incluindo as raízes já configuradas
 (as matrizes de configuração são combinadas por índice). Utilize uma das formas e, em seguida, reinicie o servidor.</span>). Uma localização que a configuração não pode
-permitir apresenta <span class="ci-ui">A configuração não pode permitir esta localização: altere o caminho da
+permitir apresenta <span class="ci-ui" data-key="SourcePolicyNotFixable">A configuração não pode permitir esta localização: altere o caminho da
 pasta ou remova a pasta.</span>
 
 | Motivo (excerto) | Correção |
@@ -96,10 +96,10 @@ pasta ou remova a pasta.</span>
 
 ## Erros de indexação recentes {#recent-indexing-errors}
 
-Os 25 erros mais recentes das execuções de indexação: <span class="ci-ui">Hora</span>, <span class="ci-ui">Projeto</span>,
-<span class="ci-ui">Fase</span> (com o analisador ou componente), <span class="ci-ui">Caminho</span> (ficheiro e linha) e
-<span class="ci-ui">Mensagem</span>. <span class="ci-ui">Tarefas de indexação</span> abre as execuções. Sem erros:
-<span class="ci-ui">Sem erros de indexação recentes.</span> São conservados durante o período permitido pela retenção de diagnóstico nas [Definições](./settings).
+Os 25 erros mais recentes das execuções de indexação: <span class="ci-ui" data-key="NtfTime">Hora</span>, <span class="ci-ui" data-key="GroupBy_project">Projeto</span>,
+<span class="ci-ui" data-key="Stage">Fase</span> (com o analisador ou componente), <span class="ci-ui" data-key="GxFact_path">Caminho</span> (ficheiro e linha) e
+<span class="ci-ui" data-key="LogsMessage">Mensagem</span>. <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span> abre as execuções. Sem erros:
+<span class="ci-ui" data-key="NoRecentErrors">Sem erros de indexação recentes.</span> São conservados durante o período permitido pela retenção de diagnóstico nas [Definições](./settings).
 Causas e soluções: [Problemas de indexação](../troubleshooting/indexing-problems).
 
 ## O endpoint de estado {#the-health-endpoint}
@@ -113,7 +113,7 @@ Destina-se a balanceadores de carga, verificações de estado do Docker e sistem
   [pacote de diagnóstico](./monitoring#the-diagnostics-package), que contém todas estas informações sem segredos.
 - **Após uma atualização.** Verifique a versão, o estado da base de dados e a política de pastas de origem: as pastas registadas antes da versão 1.0 podem
   violá-la.
-- **«As refs Git não são indexadas.»** Veja a linha Git: <span class="ci-ui">Não disponível</span> significa que o Git não está no PATH do servidor.
+- **«As refs Git não são indexadas.»** Veja a linha Git: <span class="ci-ui" data-key="AccelerationState_unavailable">Não disponível</span> significa que o Git não está no PATH do servidor.
 
 ## Páginas relacionadas {#related-pages}
 

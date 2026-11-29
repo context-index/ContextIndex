@@ -10,7 +10,7 @@ ContextIndex'in projelerinizde bulduğu metin bölümlerinden, her ifade için b
 Model, llama.cpp ile **sunucunuzda** çalışır: sorular, kaynaklar ve yanıtlar makineden asla ayrılmaz (bir yönetici
 harici bir model veya web araması eklemedikçe; her ikisi de açıkça belirtilir).
 
-Kenar çubuğunda <span class="ci-ui">Yapay zekâ sohbeti</span> sayfasını açın (adres `/chat`, bir konuşmanın adresi `/chat/<id>`).
+Kenar çubuğunda <span class="ci-ui" data-key="MyUsageChat">Yapay zekâ sohbeti</span> sayfasını açın (adres `/chat`, bir konuşmanın adresi `/chat/<id>`).
 
 :::info[İlk sorudan önce]
 
@@ -19,9 +19,9 @@ sohbet, üst kısımda durumu belirtir:
 
 | Mesaj | Yapılması gereken |
 |---|---|
-| <span class="ci-msg">Yapay zekâ sohbeti devre dışı. Bir yönetici bunu Yönetim > Yerel yapay zekâ modelleri altında etkinleştirebilir.</span> | Yöneticinizden isteyin (yöneticiler için: <span class="ci-ui">Yerel yapay zekâ modellerini aç</span>). |
-| <span class="ci-msg">Yapay zekâ sohbeti sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Chat:Allowed=false).</span> | Yalnızca sunucu yapılandırması buna izin verebilir. |
-| <span class="ci-msg">Sohbet modeli seçilmedi. Bir yönetici Yönetim > Yerel yapay zekâ modelleri altında bir model yükleyip varsayılanı seçebilir.</span> | Varsayılan bir model seçin. |
+| <span class="ci-msg" data-key="Svc_ChatDisabled">Yapay zekâ sohbeti devre dışı. Bir yönetici bunu Yönetim > Yerel yapay zekâ modelleri altında etkinleştirebilir.</span> | Yöneticinizden isteyin (yöneticiler için: <span class="ci-ui" data-key="ChatIssueOpenModels">Yerel yapay zekâ modellerini aç</span>). |
+| <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">Yapay zekâ sohbeti sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Chat:Allowed=false).</span> | Yalnızca sunucu yapılandırması buna izin verebilir. |
+| <span class="ci-msg" data-key="Svc_ChatNoModel">Sohbet modeli seçilmedi. Bir yönetici Yönetim > Yerel yapay zekâ modelleri altında bir model yükleyip varsayılanı seçebilir.</span> | Varsayılan bir model seçin. |
 
 :::
 
@@ -45,7 +45,7 @@ sohbet, üst kısımda durumu belirtir:
 
 ## Soru sorma {#asking}
 
-Soruyu yazın ve <kbd>Enter</kbd> tuşuna basın (<kbd>Shift</kbd> + <kbd>Enter</kbd> yeni satır ekler: <span class="ci-ui">Enter gönderir, Shift+Enter yeni satır
+Soruyu yazın ve <kbd>Enter</kbd> tuşuna basın (<kbd>Shift</kbd> + <kbd>Enter</kbd> yeni satır ekler: <span class="ci-ui" data-key="ChatComposerHint">Enter gönderir, Shift+Enter yeni satır
 ekler.</span>). Bir soru 1 ile 4000 karakter arasında olmalıdır. Yeni bir konuşma, ilk sorusuna göre adlandırılır.
 
 Yanıt yazılırken asistan ne yaptığını gösterir ve yanıt kelime kelime görünür:
@@ -53,13 +53,13 @@ Yanıt yazılırken asistan ne yaptığını gösterir ve yanıt kelime kelime g
 | Aşama | Anlamı |
 |---|---|
 | <span class="ci-ui">… üzerinde boş bir sohbet yeri bekleniyor (sıra …)</span> | Modelin tüm sohbet yerleri meşguldür; sorunuz modelin kuyruğunda bekler. Bkz. [bekleme](#waiting-for-a-slot). |
-| <span class="ci-ui">Model yükleniyor …</span> | Model yüklü değildi ve şimdi ilerleme durumu gösterilerek yüklenir ([aşağıda](#model-warm-up)). <span class="ci-ui">Model yükleniyor … … dk kullanılmadığı için enerji tasarrufu amacıyla çıkarılmıştı</span> veya <span class="ci-ui">Model yükleniyor … enerji tasarrufu için çıkarılmıştı (…)</span> mesajı, neden bellekten çıkarıldığını belirtir. |
-| <span class="ci-ui">Proje verileri aranıyor</span> | Salt okunur araçlar kesin bilgileri (sayılar, listeler, dosyalar) arar. |
-| <span class="ci-ui">Dizinlenmiş kaynaklarda aranıyor</span> | Proje araması çalışır. |
-| <span class="ci-ui">Web'de aranıyor</span> | Açık olduğunda web araması yapılır. |
+| <span class="ci-ui" data-key="ChatPhaseLoadingModel">Model yükleniyor …</span> | Model yüklü değildi ve şimdi ilerleme durumu gösterilerek yüklenir ([aşağıda](#model-warm-up)). <span class="ci-ui">Model yükleniyor … … dk kullanılmadığı için enerji tasarrufu amacıyla çıkarılmıştı</span> veya <span class="ci-ui">Model yükleniyor … enerji tasarrufu için çıkarılmıştı (…)</span> mesajı, neden bellekten çıkarıldığını belirtir. |
+| <span class="ci-ui" data-key="ChatPhaseTools">Proje verileri aranıyor</span> | Salt okunur araçlar kesin bilgileri (sayılar, listeler, dosyalar) arar. |
+| <span class="ci-ui" data-key="ChatPhaseRetrieving">Dizinlenmiş kaynaklarda aranıyor</span> | Proje araması çalışır. |
+| <span class="ci-ui" data-key="ChatPhaseWeb">Web'de aranıyor</span> | Açık olduğunda web araması yapılır. |
 | <span class="ci-ui">… kaynak okunuyor</span> | Model metin bölümlerini okur. |
-| <span class="ci-ui">Düşünüyor</span> | Düşünebilen bir model önce akıl yürütür (bkz. [Düşün](#think)). |
-| <span class="ci-ui">Yanıt yazılıyor</span> | Yanıt yazılmaktadır. |
+| <span class="ci-ui" data-key="ChatPhaseThinking">Düşünüyor</span> | Düşünebilen bir model önce akıl yürütür (bkz. [Düşün](#think)). |
+| <span class="ci-ui" data-key="ChatPhaseGenerating">Yanıt yazılıyor</span> | Yanıt yazılmaktadır. |
 
 Her aşamanın kendi animasyonu vardır: *Düşünüyor* metni üzerinde bir parıltı, kaynaklar aranıp okunurken her kaynak için uçarak gelen bir kart ve
 yanıt yazılırken en yeni kelimelerin yavaşça belirmesiyle birlikte parlayan bir imleç. Proje araçlarını 8 saniyeden uzun süre kullanan bir yanıtın
@@ -81,20 +81,20 @@ Sorunun yerel bir modelin yüklenmesini beklemesi gerektiğinde, bekleyen yanıt
   ]}
 />
 
-1. Yüzde, aşama (örneğin <span class="ci-ui">Ağırlıklar GPU'ya yükleniyor</span>), llama.cpp ilerleme bildirmediğinde
-   <span class="ci-ui">tahmini</span> ifadesi ve biliniyorsa kalan süre.
+1. Yüzde, aşama (örneğin <span class="ci-ui" data-key="ModelLoadPhase_offloading">Ağırlıklar GPU'ya yükleniyor</span>), llama.cpp ilerleme bildirmediğinde
+   <span class="ci-ui" data-key="ModelLoadEstimated">tahmini</span> ifadesi ve biliniyorsa kalan süre.
 2. **Isınma göstergesi**: modelin her transformer katmanı için bir hücre; ağırlıklar yüklendikçe dolar. GPU katmanları vurgu rengindedir;
    CPU katmanları mor ve taralıdır (llama.cpp ilk katmanları CPU üzerinde tutar ve son katmanları GPU'ya aktarır).
 3. Gösterge açıklaması: <span class="ci-ui">GPU · … katman</span> ve <span class="ci-ui">CPU · … katman</span>.
-4. Adımlar: <span class="ci-ui">Katmanları GPU'ya yükleme</span> (veya GPU
-   yoksa <span class="ci-ui">Katmanları belleğe yükleme</span>), <span class="ci-ui">Bağlamı hazırlama</span> ve GPU üzerinde ilk yüklemede <span class="ci-ui">GPU'yu test etme</span>.
+4. Adımlar: <span class="ci-ui" data-key="WarmupStepGpu">Katmanları GPU'ya yükleme</span> (veya GPU
+   yoksa <span class="ci-ui" data-key="WarmupStepMemory">Katmanları belleğe yükleme</span>), <span class="ci-ui" data-key="WarmupStepContext">Bağlamı hazırlama</span> ve GPU üzerinde ilk yüklemede <span class="ci-ui" data-key="WarmupStepSelfTest">GPU'yu test etme</span>.
 
 Yerleşim planlanana kadar, hücreler yerine logo yüzdeye göre dolar. Ekran okuyucular yükleme durumunu yalnızca %25, %50, %75 ve
 %100'de seslendirir. Aynı ilerleme, ince bir hücre sırasıyla tek satır hâlinde,
 [Yerel yapay zekâ modelleri](./local-ai-models#loading-progress-and-phases) sayfasındaki model kartında da gösterilir.
 
-<span class="ci-ui">Durdur</span> (Gönder yerine görünür) yanıtı sonlandırır; o ana kadar yazılanlar korunur ve <span
-class="ci-ui">Durduruldu</span> olarak işaretlenir.
+<span class="ci-ui" data-key="ChatStop">Durdur</span> (Gönder yerine görünür) yanıtı sonlandırır; o ana kadar yazılanlar korunur ve <span
+class="ci-ui" data-key="ChatStateStopped">Durduruldu</span> olarak işaretlenir.
 
 <Screenshot
   name="chat/stop"
@@ -105,8 +105,8 @@ class="ci-ui">Durduruldu</span> olarak işaretlenir.
   ]}
 />
 
-1. <span class="ci-ui">Durdur</span>.
-2. Alanın altındaki satır: yanıtın kaynağı, model ve durumu (<span class="ci-ui">Yanıtlıyor</span>, <span
+1. <span class="ci-ui" data-key="ChatStop">Durdur</span>.
+2. Alanın altındaki satır: yanıtın kaynağı, model ve durumu (<span class="ci-ui" data-key="AiStateGenerating">Yanıtlıyor</span>, <span
    class="ci-ui">meşgul: … sohbet</span>, <span class="ci-ui">… bekliyor</span>).
 
 ## Yanıtın kaynağı {#answer-sources}
@@ -121,24 +121,24 @@ class="ci-ui">Durduruldu</span> olarak işaretlenir.
   ]}
 />
 
-Yeni bir konuşma <span class="ci-ui">Size nasıl yardımcı olabilirim?</span> diye sorar ve mevcut seçimi açıklar.
+Yeni bir konuşma <span class="ci-ui" data-key="ChatWelcomeTitle">Size nasıl yardımcı olabilirim?</span> diye sorar ve mevcut seçimi açıklar.
 
 1. **Yanıt kaynakları**:
 
    | Seçenek | Anlamı |
    |---|---|
-   | <span class="ci-ui">Genel</span> | <span class="ci-ui">Normal bir asistan: projelerinizde arama yapmadan modelin kendi bilgisiyle yanıt verir.</span> |
-   | <span class="ci-ui">Projelerim</span> | <span class="ci-ui">Dizinlenmiş kodunuzda ve belgelerinizde arama yapar ve kaynak göstererek yanıt verir; genel bilgi boşlukları doldurur.</span> Dizinlenmiş hiçbir projeyi okuyamıyorsanız devre dışıdır: <span class="ci-ui">Henüz okuyabileceğiniz dizinlenmiş bir proje yok.</span> |
-   | <span class="ci-ui">Web</span> | <span class="ci-ui">Ayrıca şu araçla web'de arama yapar: …. Yalnızca sorunuz gönderilir, proje içeriği asla gönderilmez.</span> Yalnızca bir yönetici web aramasını kurduğunda kullanılabilir. Genel veya Projelerim ile birleştirilebilir. |
+   | <span class="ci-ui" data-key="ChatModeGeneral">Genel</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Normal bir asistan: projelerinizde arama yapmadan modelin kendi bilgisiyle yanıt verir.</span> |
+   | <span class="ci-ui" data-key="ChatModeProjects">Projelerim</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Dizinlenmiş kodunuzda ve belgelerinizde arama yapar ve kaynak göstererek yanıt verir; genel bilgi boşlukları doldurur.</span> Dizinlenmiş hiçbir projeyi okuyamıyorsanız devre dışıdır: <span class="ci-ui" data-key="ChatModeProjectsEmpty">Henüz okuyabileceğiniz dizinlenmiş bir proje yok.</span> |
+   | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">Ayrıca şu araçla web'de arama yapar: …. Yalnızca sorunuz gönderilir, proje içeriği asla gönderilmez.</span> Yalnızca bir yönetici web aramasını kurduğunda kullanılabilir. Genel veya Projelerim ile birleştirilebilir. |
 
    Genel ve Projelerim birlikte seçilemez; Web bunlardan herhangi birine eklenir. Seçim her konuşma için saklanır. Yeni konuşmalar
    yöneticinin varsayılan ayarıyla başlar (Projelerim açık veya kapalı).
-2. **Öneriler**: en fazla dört örnek soru (örneğin <span class="ci-ui">Bana … hakkında genel bir bakış ver</span>, <span class="ci-ui">Hata işleme
-   nerede uygulanmış?</span>, <span class="ci-ui">C# dilinde async ve await kavramlarını açıkla</span>). Tıklandığında soru sorulur.
+2. **Öneriler**: en fazla dört örnek soru (örneğin <span class="ci-ui">Bana … hakkında genel bir bakış ver</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Hata işleme
+   nerede uygulanmış?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">C# dilinde async ve await kavramlarını açıkla</span>). Tıklandığında soru sorulur.
 3. Mesaj oluşturucu.
 
-Web araması kurulmamışken yöneticiler, <span class="ci-ui">Web aramasını kur</span> ile birlikte devre dışı bir <span class="ci-ui">Web</span> seçeneği görür
-(<span class="ci-ui">Web araması henüz kurulmadı. Yöneticiler sohbet ayarlarında bir SearXNG örneğiyle etkinleştirir.</span>); diğer kullanıcılar
+Web araması kurulmamışken yöneticiler, <span class="ci-ui" data-key="ChatWebSetup">Web aramasını kur</span> ile birlikte devre dışı bir <span class="ci-ui" data-key="ChatModeWeb">Web</span> seçeneği görür
+(<span class="ci-ui" data-key="ChatWebSetupHint">Web araması henüz kurulmadı. Yöneticiler sohbet ayarlarında bir SearXNG örneğiyle etkinleştirir.</span>); diğer kullanıcılar
 Web seçeneğini hiç görmez.
 
 Başlık ve mesaj oluşturucu her zaman yanıtın kaynağını belirtir: <span class="ci-ui">Yanıt kaynağı: projeler (…) + model
@@ -170,16 +170,16 @@ proje kaynaklarında olduğu gibi, sayfanın başlığı ve alan adıyla atıf y
   ]}
 />
 
-1. Yanıt kaynakları <span class="ci-ui">Genel</span>, <span class="ci-ui">Projelerim</span> ve <span class="ci-ui">Web</span>.
+1. Yanıt kaynakları <span class="ci-ui" data-key="ChatModeGeneral">Genel</span>, <span class="ci-ui" data-key="ChatModeProjects">Projelerim</span> ve <span class="ci-ui" data-key="ChatModeWeb">Web</span>.
 2. Projelerim seçeneğinin [arama kapsamı](#search-scope).
 3. [Düşün](#think).
 4. [Model seçici](#the-model-picker).
-5. Soru: yer tutucu metin nerede arama yapılacağını belirtir (<span class="ci-ui">Herhangi bir şey sorun</span>, <span class="ci-ui">Projeleriniz
-   veya başka herhangi bir konu hakkında soru sorun</span>, <span class="ci-ui">Herhangi bir şey sorun; web'de de arama yapılır</span>, <span class="ci-ui">Projeleriniz,
+5. Soru: yer tutucu metin nerede arama yapılacağını belirtir (<span class="ci-ui" data-key="ChatPlaceholderGeneral">Herhangi bir şey sorun</span>, <span class="ci-ui" data-key="ChatPlaceholderProjects">Projeleriniz
+   veya başka herhangi bir konu hakkında soru sorun</span>, <span class="ci-ui" data-key="ChatPlaceholderWeb">Herhangi bir şey sorun; web'de de arama yapılır</span>, <span class="ci-ui" data-key="ChatPlaceholderAll">Projeleriniz,
    web veya başka herhangi bir konu hakkında soru sorun</span>). Alan, metinle birlikte büyür.
-6. <span class="ci-ui">Gönder</span> (alan boşken, yanıt yazılırken veya kapsamda proje yokken devre dışıdır).
+6. <span class="ci-ui" data-key="ChatSend">Gönder</span> (alan boşken, yanıt yazılırken veya kapsamda proje yokken devre dışıdır).
 7. Yanıtın kaynağı, model ve durumu.
-8. <span class="ci-ui">Enter gönderir, Shift+Enter yeni satır ekler.</span>
+8. <span class="ci-ui" data-key="ChatComposerHint">Enter gönderir, Shift+Enter yeni satır ekler.</span>
 
 Dili değiştirdiğinizde, gönderilmemiş bir soru korunur ve alana geri yerleştirilir.
 
@@ -195,16 +195,16 @@ Dili değiştirdiğinizde, gönderilmemiş bir soru korunur ve alana geri yerle�
   ]}
 />
 
-Projelerim açıkken, yanındaki düğme kapsamı gösterir (<span class="ci-ui">Tüm projelerim</span>, bir proje adı veya <span class="ci-ui">…
+Projelerim açıkken, yanındaki düğme kapsamı gösterir (<span class="ci-ui" data-key="ChatScopeAll">Tüm projelerim</span>, bir proje adı veya <span class="ci-ui">…
 proje</span>); tıklandığında açılır:
 
-1. <span class="ci-ui">Tüm projelerim</span> (<span class="ci-ui">… okunabilir proje; erişim her soru için denetlenir.</span>), <span
-   class="ci-ui">Tek proje</span> veya <span class="ci-ui">Seçili projeler</span>.
-2. Proje (<span class="ci-ui">Bir proje seçin</span>) veya işaretlenecek projeler.
-3. <span class="ci-ui">Tamam</span>.
+1. <span class="ci-ui" data-key="ChatScopeAll">Tüm projelerim</span> (<span class="ci-ui">… okunabilir proje; erişim her soru için denetlenir.</span>), <span
+   class="ci-ui" data-key="ChatScopeProject">Tek proje</span> veya <span class="ci-ui" data-key="ChatScopeProjects">Seçili projeler</span>.
+2. Proje (<span class="ci-ui" data-key="ChatChooseProject">Bir proje seçin</span>) veya işaretlenecek projeler.
+3. <span class="ci-ui" data-key="AiRtModelDone">Tamam</span>.
 
 İzinleriniz **her** soru için yeniden denetlenir: erişiminizi kaybettiğiniz bir projede arama yapılmaz ve bu projeyi kullanan önceki yanıtlar
-gizlenir (<span class="ci-ui">Bu yanıt artık erişemediğiniz projelerin kaynaklarını kullandı; gizlendi.</span>).
+gizlenir (<span class="ci-ui" data-key="ChatAnswerHidden">Bu yanıt artık erişemediğiniz projelerin kaynaklarını kullandı; gizlendi.</span>).
 
 ### Model seçici {#the-model-picker}
 
@@ -221,19 +221,19 @@ Seçici, konuşmanın modelini renkli bir durum noktası, yetenekleri ve boş so
   ]}
 />
 
-<span class="ci-ui">Model seçin</span>:
+<span class="ci-ui" data-key="ModelPickerChoose">Model seçin</span>:
 
-1. <span class="ci-ui">Varsayılan</span> rozetli **varsayılan model**. Bunu seçmek, *varsayılanı izlemek* anlamına gelir (<span class="ci-ui">Varsayılan
+1. <span class="ci-ui" data-key="AiIsDefault">Varsayılan</span> rozetli **varsayılan model**. Bunu seçmek, *varsayılanı izlemek* anlamına gelir (<span class="ci-ui" data-key="ModelPickerFollowsDefault">Varsayılan
    modeli izler</span>): yönetici varsayılanı değiştirdiğinde konuşma da bu değişikliği izler. Adının altında nerede çalıştığı ve ne kadar
    bellek kullandığı gösterilir, örneğin `NVIDIA GeForce RTX 5080 Laptop GPU · 2.6 GB`.
 2. Araç ipucunda açıklanan ve ekran okuyuculara seslendirilen **durum noktası**:
 
    | Nokta | Durum metni |
    |---|---|
-   | Yeşil | <span class="ci-ui">… üzerinde yüklü</span> (GPU), <span class="ci-ui">CPU üzerinde yüklü</span> |
-   | Kehribar | Yüzdeyle birlikte <span class="ci-ui">Yükleniyor…</span>, <span class="ci-ui">Yüklenmeyi bekliyor</span>, <span class="ci-ui">Kaldırılıyor…</span> |
-   | Gri | <span class="ci-ui">Yüklü değil — gönderdiğinizde otomatik yüklenir</span>, <span class="ci-ui">Yüklü değil — otomatik yükleme kapalı</span>, <span class="ci-ui">Kullanılamıyor</span> |
-   | Kırmızı | <span class="ci-ui">Başarısız: …</span>, <span class="ci-ui">Yükleme başarısız</span> |
+   | Yeşil | <span class="ci-ui">… üzerinde yüklü</span> (GPU), <span class="ci-ui" data-key="ModelPickerLoadedCpu">CPU üzerinde yüklü</span> |
+   | Kehribar | Yüzdeyle birlikte <span class="ci-ui" data-key="EmbHwLoading">Yükleniyor…</span>, <span class="ci-ui" data-key="ModelLoadPhase_queued">Yüklenmeyi bekliyor</span>, <span class="ci-ui" data-key="ModelPickerUnloading">Kaldırılıyor…</span> |
+   | Gri | <span class="ci-ui" data-key="ModelPickerNotLoadedAuto">Yüklü değil — gönderdiğinizde otomatik yüklenir</span>, <span class="ci-ui" data-key="ModelPickerNotLoadedManual">Yüklü değil — otomatik yükleme kapalı</span>, <span class="ci-ui" data-key="AccelerationState_unavailable">Kullanılamıyor</span> |
+   | Kırmızı | <span class="ci-ui">Başarısız: …</span>, <span class="ci-ui" data-key="AiEvtKind_load_failed">Yükleme başarısız</span> |
    | Mavi | <span class="ci-ui">Harici bir uç noktada çalışır (…)</span> |
 
 3. **Sohbet yerleri**: dolu noktalar meşgul sohbetleri, içi boş noktalar boş yerleri gösterir; `free/total` ve bekleyen `+n` soru da gösterilir. Araç ipucu bunu
@@ -241,17 +241,17 @@ Seçici, konuşmanın modelini renkli bir durum noktası, yetenekleri ve boş so
 
    | Metin | Anlamı |
    |---|---|
-   | <span class="ci-ui">… / … sohbet boş — yanıtlar hemen başlar</span>, <span class="ci-ui">Boş — yanıtlar hemen başlar (aynı anda 1 sohbet)</span> | Yanıtınız hemen başlar. |
+   | <span class="ci-ui">… / … sohbet boş — yanıtlar hemen başlar</span>, <span class="ci-ui" data-key="ModelPickerSingleFree">Boş — yanıtlar hemen başlar (aynı anda 1 sohbet)</span> | Yanıtınız hemen başlar. |
    | <span class="ci-ui">… sohbetten 1'i boş — sonuncusu, yanıtlar hemen başlar</span> | |
    | <span class="ci-ui">… sohbetin tümü meşgul — beklemeniz gerekir (kuyrukta …, sıra …)</span>, <span class="ci-ui">Meşgul (aynı anda 1 sohbet) — beklemeniz gerekir (sıra …)</span> | Sorunuz bekleyecektir (saat simgesi). |
    | <span class="ci-ui">Sunucunun aynı anda … yanıt sınırına ulaşıldı — beklemeniz gerekir</span> | Modelin boş bir yeri vardır ancak sunucu, aynı anda verebileceği en fazla sayıda yanıtı vermektedir (sunucu simgesi). |
    | <span class="ci-ui">Önce yüklenir (yaklaşık … sn), sonra yanıtlar</span> · <span class="ci-ui">Yüklendikten sonra aynı anda … sohbet</span> | Yüklü değildir; sorunuz için yüklenir. |
-   | <span class="ci-ui">Önce bir yöneticinin yüklemesi gerekir</span> | Yüklü değildir, otomatik yükleme kapalıdır. |
-   | <span class="ci-ui">Yüklendiğinde yanıtlar başlar</span> | Yüklenmektedir. |
+   | <span class="ci-ui" data-key="ModelPickerManual">Önce bir yöneticinin yüklemesi gerekir</span> | Yüklü değildir, otomatik yükleme kapalıdır. |
+   | <span class="ci-ui" data-key="ModelPickerLoadingWait">Yüklendiğinde yanıtlar başlar</span> | Yüklenmektedir. |
 
 4. Yöneticinin etkinleştirdiği diğer modeller, yöneticinin belirlediği sırayla gösterilir. Yetenek simgeleri: düşünme için ampul (<span
-   class="ci-ui">Adım adım düşünür — Düşün açık</span>, <span class="ci-ui">Adım adım düşünebilir — Düşün kapalı</span>, <span
-   class="ci-ui">Her zaman düşünür</span>; simge yoksa: <span class="ci-ui">Adım adım düşünmez</span>) ve proje araçlarını kendileri çağıran modeller için <span class="ci-ui">Proje verilerini
+   class="ci-ui" data-key="ModelIconThinkOn">Adım adım düşünür — Düşün açık</span>, <span class="ci-ui" data-key="ModelIconThinkOff">Adım adım düşünebilir — Düşün kapalı</span>, <span
+   class="ci-ui" data-key="ModelPickerThinksAlways">Her zaman düşünür</span>; simge yoksa: <span class="ci-ui" data-key="ModelIconNoThink">Adım adım düşünmez</span>) ve proje araçlarını kendileri çağıran modeller için <span class="ci-ui" data-key="ModelPickerTools">Proje verilerini
    kullanabilir</span>.
 
    Görselleri okuyan modellerde görsel simgesi bulunur; ipucu bu bilginin nereden geldiğini söyler, örneğin
@@ -276,19 +276,19 @@ Seçili model meşgulken seçici, hemen yanıt verebilecek bir model önerir:
 />
 
 1. Şimdi soru sorsaydınız bulunacağınız sırayla birlikte meşgul model.
-2. <span class="ci-ui">Şimdi boş: …</span> (<span class="ci-ui">Bu model hemen yanıtlar — ona geçin</span>).
+2. <span class="ci-ui">Şimdi boş: …</span> (<span class="ci-ui" data-key="ModelPickerFreeNowHint">Bu model hemen yanıtlar — ona geçin</span>).
 
-Konuşmanın üzerinde iki bildirim daha görünebilir: harici bir uç nokta için <span class="ci-msg">Bu model başka bir makinede çalışıyor: sorunuz ve erişilen
+Konuşmanın üzerinde iki bildirim daha görünebilir: harici bir uç nokta için <span class="ci-msg" data-key="ChatRemoteModelWarning">Bu model başka bir makinede çalışıyor: sorunuz ve erişilen
 kaynak alıntıları oraya gönderilir.</span> ve model boş belleğe sığmayacaksa bir kaynak uyarısı.
 Bir konuşmanın modeli kaldırıldığında: <span class="ci-msg">Bu konuşmanın modeli (…) artık kullanılamıyor. Yanıtlar artık varsayılan modeli
 (…) kullanıyor.</span>
 
 ### Düşün {#think}
 
-**Düşün**, akıl yürütebilen bir modelin yanıt vermeden önce adım adım düşünmesini sağlar: <span class="ci-ui">Model yanıtlamadan önce adım adım
+**Düşün**, akıl yürütebilen bir modelin yanıt vermeden önce adım adım düşünmesini sağlar: <span class="ci-ui" data-key="ChatThinkHint">Model yanıtlamadan önce adım adım
 düşünür: zor sorular için daha iyi, daha yavaş. Yalnızca düşünmeyi destekleyen modeller. Sonraki sohbetleriniz için hatırlanır.</span> Düşünme,
-yanıtın üzerinde kendi panelinde görünür, hiçbir zaman yanıtın içinde yer almaz: düşünürken <span class="ci-ui">Düşünüyor…</span>, ardından daraltılmış olarak
-<span class="ci-ui">… boyunca düşündü</span>. Her zaman önce düşünen bir modelde şu metin görünür: <span class="ci-ui">Bu model her zaman önce düşünür; Düşün,
+yanıtın üzerinde kendi panelinde görünür, hiçbir zaman yanıtın içinde yer almaz: düşünürken <span class="ci-ui" data-key="ChatReasoningThinking">Düşünüyor…</span>, ardından daraltılmış olarak
+<span class="ci-ui">… boyunca düşündü</span>. Her zaman önce düşünen bir modelde şu metin görünür: <span class="ci-ui" data-key="ChatThinkAlwaysHint">Bu model her zaman önce düşünür; Düşün,
 düşünmesini gösterir. Sonraki sohbetleriniz için hatırlanır.</span>
 
 Düşünemeyen bir model için Düşün soluk gösterilir. Buna bastığınızda nedeni ve düşünebilen bir modelin nasıl edinileceği açıklanır:
@@ -303,9 +303,9 @@ Düşünemeyen bir model için Düşün soluk gösterilir. Buna bastığınızda
 />
 
 1. Düşün, soluk.
-2. <span class="ci-ui">Bu model adım adım düşünmez — düşünebilen bir model seçin.</span> Etkinleştirilmiş başka bir model düşünebiliyorsa <span class="ci-ui">… kullan</span>;
-   yöneticiler için <span class="ci-ui">Düşünen bir model edinin (Qwen3)</span> (model kataloğu); diğer kullanıcılar için
-   <span class="ci-ui">Bir yöneticiden bir tane eklemesini isteyin, örneğin Qwen3.</span>
+2. <span class="ci-ui" data-key="ChatThinkUnsupported">Bu model adım adım düşünmez — düşünebilen bir model seçin.</span> Etkinleştirilmiş başka bir model düşünebiliyorsa <span class="ci-ui">… kullan</span>;
+   yöneticiler için <span class="ci-ui" data-key="ChatThinkGetModel">Düşünen bir model edinin (Qwen3)</span> (model kataloğu); diğer kullanıcılar için
+   <span class="ci-ui" data-key="ChatThinkAskAdmin">Bir yöneticiden bir tane eklemesini isteyin, örneğin Qwen3.</span>
 
 Ekran görüntülerindeki modeller (Granite 3.3 2B, Qwen2.5 0.5B) düşünmez; Qwen3 modelleri düşünür. Düşünme, yanıt uzunluğuna ek olarak
 bir akıl yürütme bütçesine kadar token kullanır (varsayılan olarak 2048 token).
@@ -328,38 +328,38 @@ bir akıl yürütme bütçesine kadar token kullanır (varsayılan olarak 2048 t
   ]}
 />
 
-1. <span class="ci-ui">Asistan</span>, model ve yanıtın ardından yanıt süresi. Yanıt tamamlanmadığında bir durum: <span
-   class="ci-ui">Durduruldu</span>, <span class="ci-ui">Başarısız</span>, <span class="ci-ui">Kesildi</span> veya <span class="ci-ui">Kanıt
+1. <span class="ci-ui" data-key="ChatAssistant">Asistan</span>, model ve yanıtın ardından yanıt süresi. Yanıt tamamlanmadığında bir durum: <span
+   class="ci-ui" data-key="ChatStateStopped">Durduruldu</span>, <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Kesildi</span> veya <span class="ci-ui" data-key="ChatStatusNoEvidence">Kanıt
    yok</span>.
-2. Biçimlendirilmiş yanıt (listeler, tablolar, sözdizimi vurgulamalı kod ve her blok için bir <span class="ci-ui">Kodu kopyala</span> düğmesi). `P2` gibi **atıflar**,
+2. Biçimlendirilmiş yanıt (listeler, tablolar, sözdizimi vurgulamalı kod ve her blok için bir <span class="ci-ui" data-key="ChatCopyCode">Kodu kopyala</span> düğmesi). `P2` gibi **atıflar**,
    dayandıkları pasaja bağlantı verir. Yanıt farklı kaynakları bir arada kullandığında her paragrafta küçük bir etiket bulunur: proje
-   (dizinlenmiş projeden), <span class="ci-ui">Model</span> (<span class="ci-ui">Model bilgisi, bir kaynakla doğrulanmadı</span>), web
-   alan adı veya <span class="ci-ui">Hafıza</span>.
-3. <span class="ci-ui">Kaynak:</span> yanıtın tamamının kaynakları: projeler, web alan adları, <span class="ci-ui">Proje verileri</span>, <span
-   class="ci-ui">Sürüm notları</span>, <span class="ci-ui">Hafıza</span> ve <span class="ci-ui">Model bilgisi (doğrulanmadı)</span>.
+   (dizinlenmiş projeden), <span class="ci-ui" data-key="AiRtModelColumn">Model</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Model bilgisi, bir kaynakla doğrulanmadı</span>), web
+   alan adı veya <span class="ci-ui" data-key="AiMemorySettings">Hafıza</span>.
+3. <span class="ci-ui" data-key="ChatFrom">Kaynak:</span> yanıtın tamamının kaynakları: projeler, web alan adları, <span class="ci-ui" data-key="ChatOriginData">Proje verileri</span>, <span
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>, <span class="ci-ui" data-key="AiMemorySettings">Hafıza</span> ve <span class="ci-ui" data-key="ChatOriginModelLong">Model bilgisi (doğrulanmadı)</span>.
 4. <span class="ci-ui">Kaynaklar (…)</span> ile gösterilen **kaynak kartları**: her kaynak için kimliği, dosyası, projesi ve satırlarıyla bir kart.
    Yanıtın atıf yapmadığı kaynaklar soluk gösterilir. Bir kart, [kaynaklar](#citations-and-sources) panelini ilgili kaynakta açar.
 5. <span class="ci-ui">Kaynaklar (…)</span> kartları gösterir veya gizler.
-6. <span class="ci-ui">Yanıtı kopyala</span>: atıf kimlikleriyle birlikte Markdown biçiminde yanıt.
-7. <span class="ci-ui">Yeniden oluştur</span> (yalnızca son yanıt): aynı soru yeniden yanıtlanır; yeni yanıt eskisinin yerini alır.
-8. <span class="ci-ui">Yararlı</span> / <span class="ci-ui">Yararlı değil</span>: geri bildiriminiz (<span class="ci-ui">Geri bildiriminiz için
+6. <span class="ci-ui" data-key="ChatCopyAnswer">Yanıtı kopyala</span>: atıf kimlikleriyle birlikte Markdown biçiminde yanıt.
+7. <span class="ci-ui" data-key="ChatRegenerate">Yeniden oluştur</span> (yalnızca son yanıt): aynı soru yeniden yanıtlanır; yeni yanıt eskisinin yerini alır.
+8. <span class="ci-ui" data-key="ChatFeedbackUp">Yararlı</span> / <span class="ci-ui" data-key="ChatFeedbackDown">Yararlı değil</span>: geri bildiriminiz (<span class="ci-ui" data-key="ChatFeedbackThanks">Geri bildiriminiz için
    teşekkürler.</span>), ikinci kez tıklamak geri bildirimi geri alır. [Yapay zekâ sohbet analizine](./chat-analytics) veri sağlar.
 9. Ölçümler: süre, <span class="ci-ui">… istem / … yanıt token'ı</span>, <span
-   class="ci-ui">token/s</span> cinsinden yazma hızı ve hesaplamanın nerede yapıldığı (<span class="ci-ui">GPU · …</span> veya <span class="ci-ui">CPU</span>).
+   class="ci-ui" data-key="ChatTokensPerSecond">token/s</span> cinsinden yazma hızı ve hesaplamanın nerede yapıldığı (<span class="ci-ui">GPU · …</span> veya <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>).
 
 Ölçümlerin altında <span class="ci-ui">… not</span>, yanıtla ilgili notları açar:
 
 | Not | Anlamı |
 |---|---|
-| <span class="ci-msg">Modelin bağlam penceresi erişilen tüm pasajlar için çok küçük; en düşük sıralı olanlar dışarıda bırakıldı.</span> | Soru, kaynaklar ve geçmiş modelin bağlamına sığmadı; [bağlam çok küçük](#problems) bölümüne bakın. |
-| <span class="ci-msg">Yanıt azami yanıt uzunluğuna ulaştı ve kesilmiş olabilir; devam etmesini isteyin veya sohbet seçeneklerinde yanıt uzunluğunu artırın.</span> | [Seçeneklerde](#options) *Maksimum yanıt uzunluğu* değerini artırın. |
-| <span class="ci-msg">Yanıt, erişilen kaynakların hiçbirine atıf yapmıyor; yanıta güvenmeden önce kanıtlarla karşılaştırarak doğrulayın.</span> | Küçük modeller bazen atıf yapmayı unutur. |
+| <span class="ci-msg" data-key="Svc_ChatContextTooSmall">Modelin bağlam penceresi erişilen tüm pasajlar için çok küçük; en düşük sıralı olanlar dışarıda bırakıldı.</span> | Soru, kaynaklar ve geçmiş modelin bağlamına sığmadı; [bağlam çok küçük](#problems) bölümüne bakın. |
+| <span class="ci-msg" data-key="Svc_ChatAnswerTruncated">Yanıt azami yanıt uzunluğuna ulaştı ve kesilmiş olabilir; devam etmesini isteyin veya sohbet seçeneklerinde yanıt uzunluğunu artırın.</span> | [Seçeneklerde](#options) *Maksimum yanıt uzunluğu* değerini artırın. |
+| <span class="ci-msg" data-key="Svc_ChatNoCitationsWarning">Yanıt, erişilen kaynakların hiçbirine atıf yapmıyor; yanıta güvenmeden önce kanıtlarla karşılaştırarak doğrulayın.</span> | Küçük modeller bazen atıf yapmayı unutur. |
 | <span class="ci-msg">Yanıt, erişilen kanıtlar arasında olmayan dosyalardan söz ediyor: ….</span> | Model, kendisine verilmeyen dosyaların adlarını belirtti. |
-| <span class="ci-msg">Seçili projelerde ilgili bir şey bulunamadı; yanıt modelin genel bilgisine dayanıyor.</span> | Yanıtın altında da gösterilir: <span class="ci-ui">Seçili projelerde ilgili bir şey bulunamadı; bu yanıt modelin genel bilgisine dayanıyor.</span> |
-| <span class="ci-msg">Hafıza notları hafıza bütçesine sığmadı ve bu yanıt için kısaltıldı.</span> | [Hafızayı](#memory) kısaltın. |
-| <span class="ci-msg">Model bir yanıtın izin verdiğinden fazla proje verisi istedi; yanıt şimdiye kadar aranan verileri kullanıyor.</span> | Daha dar kapsamlı bir soru sorun. |
+| <span class="ci-msg" data-key="Svc_ChatNoProjectEvidence">Seçili projelerde ilgili bir şey bulunamadı; yanıt modelin genel bilgisine dayanıyor.</span> | Yanıtın altında da gösterilir: <span class="ci-ui" data-key="ChatNoProjectEvidenceNote">Seçili projelerde ilgili bir şey bulunamadı; bu yanıt modelin genel bilgisine dayanıyor.</span> |
+| <span class="ci-msg" data-key="Svc_ChatMemoryShortened">Hafıza notları hafıza bütçesine sığmadı ve bu yanıt için kısaltıldı.</span> | [Hafızayı](#memory) kısaltın. |
+| <span class="ci-msg" data-key="Svc_ChatToolRoundsExhausted">Model bir yanıtın izin verdiğinden fazla proje verisi istedi; yanıt şimdiye kadar aranan verileri kullanıyor.</span> | Daha dar kapsamlı bir soru sorun. |
 | <span class="ci-msg">Bu konuşmanın '…' modeli artık kullanılamıyor; bu yanıt '…' tarafından üretildi.</span> | |
-| <span class="ci-msg">Web araması bu konuşma için açık, ancak bir yönetici tarafından devre dışı bırakıldı; yanıt web'i kullanmıyor.</span> | |
+| <span class="ci-msg" data-key="Svc_ChatWebSearchSkipped">Web araması bu konuşma için açık, ancak bir yönetici tarafından devre dışı bırakıldı; yanıt web'i kullanmıyor.</span> | |
 
 Yanıt, kaynakları arasında bulunmayan kimliklere atıf yaptığında: <span class="ci-ui">Doğrulanmamış alıntılar: …. Bu kimlikler erişilen kaynaklar
 arasında yoktu; bunlara atıfta bulunan ifadelere güvenmeyin.</span>
@@ -368,15 +368,15 @@ arasında yoktu; bunlara atıfta bulunan ifadelere güvenmeyin.</span>
 
 Projelerinizle ilgili olgusal sorularda (*eShop içinde kaç sınıf var?*, *PetClinic tablolarını listeleyin*, *OrderService.cs nerede?*,
 *docs/setup.md dosyasını gösterin*), ContextIndex her model için, model yanıtlamadan önce **salt okunur araçlarla** bilgileri arar. Araç
-çağırabilen modeller (<span class="ci-ui">Proje verilerini kullanabilir</span>) bunları kendileri de isteyebilir. Yanıtın üzerinde her arama için bir satırda ne yapıldığı belirtilir;
+çağırabilen modeller (<span class="ci-ui" data-key="ModelPickerTools">Proje verilerini kullanabilir</span>) bunları kendileri de isteyebilir. Yanıtın üzerinde her arama için bir satırda ne yapıldığı belirtilir;
 örneğin <span class="ci-ui">… için istatistikler arandı</span>, <span class="ci-ui">Projeleriniz listelendi (…)</span>, <span class="ci-ui">… içinde …
 arandı</span>, <span class="ci-ui">… içinde “…” dosyaları arandı</span>, <span class="ci-ui">… içinde … okundu</span>, <span class="ci-ui">…
-yapısı arandı</span> veya <span class="ci-ui">Sürüm notlarına bakıldı</span>; işlem başarısız olduğunda <span class="ci-ui">· başarısız</span>. Tıklamak
+yapısı arandı</span> veya <span class="ci-ui" data-key="ChatToolReleaseNotes">Sürüm notlarına bakıldı</span>; işlem başarısız olduğunda <span class="ci-ui">· başarısız</span>. Tıklamak
 verilerin tam içeriğini gösterir. ContextIndex'in kendisi hakkındaki sorularda kurulu sürümün sürüm notları kullanılır.
 
 ## Atıflar ve kaynaklar {#citations-and-sources}
 
-Yanıttaki bir atıf veya bir kaynak kartı, modele verilen metni içeren <span class="ci-ui">Kaynaklar</span> yan panelini açar:
+Yanıttaki bir atıf veya bir kaynak kartı, modele verilen metni içeren <span class="ci-ui" data-key="ChatSourcesTitle">Kaynaklar</span> yan panelini açar:
 
 <Screenshot
   name="chat/sources"
@@ -390,18 +390,18 @@ Yanıttaki bir atıf veya bir kaynak kartı, modele verilen metni içeren <span 
 />
 
 1. Gruplar: <span class="ci-ui">Proje verileri (…)</span>, <span class="ci-ui">Projeler (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui">Hafıza</span> (veya <span class="ci-ui">Sürüm notları (…)</span>).
-2. <span class="ci-ui">İstemdeki kanıtlar</span>: pasajların kanıt bütçesinin ne kadarını kullandığı, token cinsinden.
-3. Seçili kaynak: kimliği (`P1`, web için `W1`, proje verileri için `D1`), proje, nasıl bulunduğu (<span class="ci-ui">Anahtar kelime</span>,
-   <span class="ci-ui">Anlamsal</span>, <span class="ci-ui">Hibrit</span>, <span class="ci-ui">İlişki</span>), <span class="ci-ui">atıf
-   yapılmadı</span>, <span class="ci-ui">Gizlendi</span> (<span class="ci-ui">Gizli bilgiye benzeyen değerler, pasaj modele verilmeden önce
-   değiştirildi.</span>), <span class="ci-ui">Kısaltıldı</span>, <span class="ci-ui">commit edilmemiş</span>; kaynak başvurusu, satır
-   numaralarıyla alıntı ve <span class="ci-ui">…. satırda aç</span> ile <span class="ci-ui">Alıntıyı kopyala</span>. Soruda bir varlığın adı
+   <span class="ci-ui" data-key="AiMemorySettings">Hafıza</span> (veya <span class="ci-ui">Sürüm notları (…)</span>).
+2. <span class="ci-ui" data-key="ChatContextUsed">İstemdeki kanıtlar</span>: pasajların kanıt bütçesinin ne kadarını kullandığı, token cinsinden.
+3. Seçili kaynak: kimliği (`P1`, web için `W1`, proje verileri için `D1`), proje, nasıl bulunduğu (<span class="ci-ui" data-key="ModeKeyword">Anahtar kelime</span>,
+   <span class="ci-ui" data-key="ModeSemantic">Anlamsal</span>, <span class="ci-ui" data-key="ModeHybrid">Hibrit</span>, <span class="ci-ui" data-key="ChatMatchRelationship">İlişki</span>), <span class="ci-ui" data-key="ChatNotCited">atıf
+   yapılmadı</span>, <span class="ci-ui" data-key="ChatRedacted">Gizlendi</span> (<span class="ci-ui" data-key="ChatRedactedHint">Gizli bilgiye benzeyen değerler, pasaj modele verilmeden önce
+   değiştirildi.</span>), <span class="ci-ui" data-key="ChatTruncated">Kısaltıldı</span>, <span class="ci-ui" data-key="Uncommitted">commit edilmemiş</span>; kaynak başvurusu, satır
+   numaralarıyla alıntı ve <span class="ci-ui">…. satırda aç</span> ile <span class="ci-ui" data-key="CopyCitation">Alıntıyı kopyala</span>. Soruda bir varlığın adı
    geçtiği için eklenen pasajda <span class="ci-ui">Bir ilişki üzerinden eklendi: …</span> yazar.
-4. Başka bir kaynak: <span class="ci-ui">Alıntıyı göster</span> kaynağı açar.
+4. Başka bir kaynak: <span class="ci-ui" data-key="ChatShowExcerpt">Alıntıyı göster</span> kaynağı açar.
 
-Web kaynakları sayfa başlığını, adresini (yeni bir sekmede açılır) ve sayfanın kendisinin mi okunduğunu (<span class="ci-ui">Sayfa
-okundu</span>), yoksa yalnızca arama özetinin mi kullanıldığını (<span class="ci-ui">Yalnızca özet</span>) gösterir.
+Web kaynakları sayfa başlığını, adresini (yeni bir sekmede açılır) ve sayfanın kendisinin mi okunduğunu (<span class="ci-ui" data-key="ChatWebPageRead">Sayfa
+okundu</span>), yoksa yalnızca arama özetinin mi kullanıldığını (<span class="ci-ui" data-key="ChatWebSnippetOnly">Yalnızca özet</span>) gösterir.
 
 ## Konuşmalar {#conversations}
 
@@ -418,23 +418,23 @@ okundu</span>), yoksa yalnızca arama özetinin mi kullanıldığını (<span cl
   ]}
 />
 
-1. <span class="ci-ui">Yeni sohbet</span>.
-2. <span class="ci-ui">Sohbetlerde ara</span>: başlığa göre (<span class="ci-ui">Aramanızla eşleşen sohbet yok.</span>). [Genel
+1. <span class="ci-ui" data-key="ChatNew">Yeni sohbet</span>.
+2. <span class="ci-ui" data-key="ChatSearchConversations">Sohbetlerde ara</span>: başlığa göre (<span class="ci-ui" data-key="ChatNoMatches">Aramanızla eşleşen sohbet yok.</span>). [Genel
    arama](./interface#the-global-search) da konuşmalarınızı bulur.
-3. Son etkinliğe göre <span class="ci-ui">Bugün</span>, <span class="ci-ui">Dün</span>, <span class="ci-ui">Son 7 gün</span> ve <span
-   class="ci-ui">Daha eski</span> grupları.
+3. Son etkinliğe göre <span class="ci-ui" data-key="ChatToday">Bugün</span>, <span class="ci-ui" data-key="ChatYesterday">Dün</span>, <span class="ci-ui" data-key="ChatLast7Days">Son 7 gün</span> ve <span
+   class="ci-ui" data-key="ChatOlder">Daha eski</span> grupları.
 4. Simgesiyle (klasör: Projelerim, küre: web, konuşma balonu: genel) ve [durumuyla](#answers-in-the-background) bir konuşma. Araç ipucu
    zamanı ve mesaj sayısını da gösterir.
-5. <span class="ci-ui">Konuşmayı yeniden adlandır</span> ve <span class="ci-ui">Konuşmayı sil</span> (<span class="ci-ui">Bu konuşma
+5. <span class="ci-ui" data-key="ChatRename">Konuşmayı yeniden adlandır</span> ve <span class="ci-ui" data-key="ChatDelete">Konuşmayı sil</span> (<span class="ci-ui" data-key="ChatDeleteTitle">Bu konuşma
    silinsin mi?</span> — <span class="ci-ui">'…' ve tüm mesajları, kanıtları ve alıntıları kalıcı olarak silinir.</span>).
-6. <span class="ci-ui">Tüm konuşmaları sil</span> (iki veya daha fazla konuşma olduğunda: <span class="ci-ui">… konuşmanızın tümü kalıcı olarak
+6. <span class="ci-ui" data-key="ChatDeleteAll">Tüm konuşmaları sil</span> (iki veya daha fazla konuşma olduğunda: <span class="ci-ui">… konuşmanızın tümü kalıcı olarak
    silinir.</span>) ve <span class="ci-ui">… gün boyunca etkinlik olmayan konuşmalar otomatik olarak silinir.</span> (varsayılan olarak 90 gün,
    yönetici tarafından ayarlanır).
 
-Konuşmalar özeldir: yöneticiler dahil başka hiç kimse bunları göremez. Hiç konuşma olmadığında: <span class="ci-ui">Henüz konuşma yok. Başlatmak için bir
+Konuşmalar özeldir: yöneticiler dahil başka hiç kimse bunları göremez. Hiç konuşma olmadığında: <span class="ci-ui" data-key="ChatNoConversations">Henüz konuşma yok. Başlatmak için bir
 soru sorun.</span>
 
-Üst çubuktaki ☰ düğmesi (<span class="ci-ui">Konuşmaları gizle</span> / <span class="ci-ui">Konuşmaları göster</span>) listeyi gizler; bu
+Üst çubuktaki ☰ düğmesi (<span class="ci-ui" data-key="ChatHideSidebar">Konuşmaları gizle</span> / <span class="ci-ui" data-key="ChatShowSidebar">Konuşmaları göster</span>) listeyi gizler; bu
 tercih tarayıcıda hatırlanır. 860 pikselden dar ekranlarda liste yan panel olarak açılır.
 
 ### Üst çubuk {#the-header}
@@ -454,14 +454,14 @@ tercih tarayıcıda hatırlanır. 860 pikselden dar ekranlarda liste yan panel o
 />
 
 1. Konuşmaları gösterin veya gizleyin.
-2. <span class="ci-ui">Yeni sohbet</span>.
-3. Başlık (ilk sorudan önce <span class="ci-ui">Yeni konuşma</span>) ve ✎ <span class="ci-ui">Konuşmayı yeniden adlandır</span> (1 ile
-   200 karakter: <span class="ci-msg">Başlık 1-200 karakter içermelidir.</span>).
+2. <span class="ci-ui" data-key="ChatNew">Yeni sohbet</span>.
+3. Başlık (ilk sorudan önce <span class="ci-ui" data-key="ChatNewTitle">Yeni konuşma</span>) ve ✎ <span class="ci-ui" data-key="ChatRename">Konuşmayı yeniden adlandır</span> (1 ile
+   200 karakter: <span class="ci-msg" data-key="Svc_ChatTitleLength">Başlık 1-200 karakter içermelidir.</span>).
 4. <span class="ci-ui">Yanıt kaynağı: …</span>
-5. <span class="ci-ui">Hafıza</span> / <span class="ci-ui">Hafıza açık</span>: [hafıza notları](#memory).
-6. <span class="ci-ui">Sohbeti Markdown olarak dışa aktar</span>: konuşmayı soruları, yanıtları ve kaynaklarıyla birlikte indirir (ilk
+5. <span class="ci-ui" data-key="AiMemorySettings">Hafıza</span> / <span class="ci-ui" data-key="ChatMemoryOn">Hafıza açık</span>: [hafıza notları](#memory).
+6. <span class="ci-ui" data-key="ChatExport">Sohbeti Markdown olarak dışa aktar</span>: konuşmayı soruları, yanıtları ve kaynaklarıyla birlikte indirir (ilk
    yanıttan itibaren).
-7. <span class="ci-ui">Seçenekler</span>: konuşmanın [seçenekleri](#options).
+7. <span class="ci-ui" data-key="ChatOptions">Seçenekler</span>: konuşmanın [seçenekleri](#options).
 
 ## Arka plandaki yanıtlar {#answers-in-the-background}
 
@@ -477,7 +477,7 @@ gittiğinizde veya tarayıcı sekmesini kapattığınızda **yanıt sunucuda dev
   ]}
 />
 
-1. <span class="ci-ui">Yanıtlıyor…</span> (üç hareketli nokta): yanıt yazılıyor.
+1. <span class="ci-ui" data-key="ChatStateAnswering">Yanıtlıyor…</span> (üç hareketli nokta): yanıt yazılıyor.
 2. <span class="ci-ui">Boş bir yer bekleniyor (sıra …)</span> (saat simgesi): soru modeli bekliyor.
 
 İşlem tamamlandığında konuşma, siz açana kadar durumu gösterir:
@@ -490,21 +490,21 @@ gittiğinizde veya tarayıcı sekmesini kapattığınızda **yanıt sunucuda dev
   ]}
 />
 
-1. Kendilerine ait simgelerle <span class="ci-ui">Yeni yanıt</span> veya <span class="ci-ui">Yanıt başarısız</span>, <span class="ci-ui">Yanıt kesildi</span>, <span
-   class="ci-ui">Durduruldu</span>.
+1. Kendilerine ait simgelerle <span class="ci-ui" data-key="ChatStateUnseen">Yeni yanıt</span> veya <span class="ci-ui" data-key="ChatStateFailed">Yanıt başarısız</span>, <span class="ci-ui" data-key="ChatStateInterrupted">Yanıt kesildi</span>, <span
+   class="ci-ui" data-key="ChatStateStopped">Durduruldu</span>.
 
-ContextIndex'in kenar çubuğu bu yanıtların sayısını <span class="ci-ui">Yapay zekâ sohbeti</span> yanında gösterir (<span class="ci-ui">… yeni</span>); ekran okuyucular
+ContextIndex'in kenar çubuğu bu yanıtların sayısını <span class="ci-ui" data-key="MyUsageChat">Yapay zekâ sohbeti</span> yanında gösterir (<span class="ci-ui">… yeni</span>); ekran okuyucular
 <span class="ci-ui">… içinde yanıt hazır</span> veya <span class="ci-ui">… içinde yanıt başarısız</span> metnini seslendirir. Durumlar diğer
 sekmelerinize ve cihazlarınıza da anlık olarak iletilir.
 
 **Geri dönme.** Yanıt hâlâ yazılırken konuşmayı yeniden açtığınızda o ana kadar yazılan her şeyi görürsünüz ve geri kalanı,
-hiç ayrılmamışsınız gibi anlık olarak gelir. <span class="ci-ui">Durdur</span> her sekmeden çalışır. Aynı konuşmanın başka bir sekmesinde
+hiç ayrılmamışsınız gibi anlık olarak gelir. <span class="ci-ui" data-key="ChatStop">Durdur</span> her sekmeden çalışır. Aynı konuşmanın başka bir sekmesinde
 sorulan soru burada da görünür.
 
-Sınırlar: konuşma başına aynı anda bir yanıt (<span class="ci-msg">Bu konuşmada zaten bir yanıt üretiliyor.</span>) ve
+Sınırlar: konuşma başına aynı anda bir yanıt (<span class="ci-msg" data-key="Svc_ChatGenerationRunning">Bu konuşmada zaten bir yanıt üretiliyor.</span>) ve
 varsayılan olarak kullanıcı başına aynı anda üç yanıt (<span class="ci-msg">Şu anda yazılan … yanıtınız zaten var. Biri bitene kadar bekleyin veya birini
 durdurun, ardından yeniden sorun.</span>). Yanıt yazılırken sunucu yeniden başlatılırsa o ana kadar yazılan kısım korunur ve yanıt
-<span class="ci-ui">Kesildi</span> olarak işaretlenir: <span class="ci-msg">Bu yanıt yazılırken sunucu yeniden başlatıldı. O ana kadar yazılan
+<span class="ci-ui" data-key="ChatStatusInterrupted">Kesildi</span> olarak işaretlenir: <span class="ci-msg" data-key="Svc_ChatAnswerInterrupted">Bu yanıt yazılırken sunucu yeniden başlatıldı. O ana kadar yazılan
 kısım korunur; tam bir yanıt almak için yanıtı yeniden oluşturun.</span>
 
 ### Boş yer bekleme {#waiting-for-a-slot}
@@ -522,8 +522,8 @@ kuyruğunda bekler:
 />
 
 1. <span class="ci-ui">… üzerinde boş bir sohbet yeri bekleniyor (sıra …)</span>; sıra anlık olarak ilerler.
-2. <span class="ci-ui">Bu model aynı anda yalnızca bir sohbeti yanıtlar.</span> Yöneticiler <span class="ci-ui">Paralel sohbetleri artır</span> seçeneğini
-   ([Yerel yapay zekâ modelleri](./local-ai-models) sayfasındaki ilgili alan), diğer kullanıcılar ise <span class="ci-ui">Daha fazla paralel sohbete izin vermesi için
+2. <span class="ci-ui" data-key="ChatQueueOneAtATime">Bu model aynı anda yalnızca bir sohbeti yanıtlar.</span> Yöneticiler <span class="ci-ui" data-key="AiRtIncreaseParallel">Paralel sohbetleri artır</span> seçeneğini
+   ([Yerel yapay zekâ modelleri](./local-ai-models) sayfasındaki ilgili alan), diğer kullanıcılar ise <span class="ci-ui" data-key="ChatQueueAskAdmin">Daha fazla paralel sohbete izin vermesi için
    yöneticinize başvurun.</span> metnini görür.
 
 [Model seçicide](#the-model-picker) boşta olan bir modele geçmek beklemeyi önler.
@@ -547,34 +547,34 @@ verene kadar modele soru yöneltilmez.
   ]}
 />
 
-1. <span class="ci-ui">Projelerinize erişime izin verilsin mi?</span>
-2. Nedeni: <span class="ci-ui">Bunu yanıtlamak için projelerinize bakmam gerekiyor. Bu sohbet henüz onları içermiyor.</span> (veya model
-   erişimi olmadığını belirttiyse: <span class="ci-ui">Projeleriniz olmadan bunu yanıtlayamadım. İzin verirseniz onlara
+1. <span class="ci-ui" data-key="ChatConsentTitle">Projelerinize erişime izin verilsin mi?</span>
+2. Nedeni: <span class="ci-ui" data-key="ChatConsentReasonQuestion">Bunu yanıtlamak için projelerinize bakmam gerekiyor. Bu sohbet henüz onları içermiyor.</span> (veya model
+   erişimi olmadığını belirttiyse: <span class="ci-ui" data-key="ChatConsentReasonModel">Projeleriniz olmadan bunu yanıtlayamadım. İzin verirseniz onlara
    bakabilirim.</span>)
-3. <span class="ci-ui">Neleri okuyacağım</span>: <span class="ci-ui">Proje adları</span>, <span class="ci-ui">Sayılar ve istatistikler</span>, <span
-   class="ci-ui">Dizinlenmiş dosya ve belgelerde arama</span>, <span class="ci-ui">Dosyalardan kısa, salt okunur alıntılar</span>.
+3. <span class="ci-ui" data-key="ChatConsentWhatTitle">Neleri okuyacağım</span>: <span class="ci-ui" data-key="ChatConsentReadNames">Proje adları</span>, <span class="ci-ui" data-key="ChatConsentReadStats">Sayılar ve istatistikler</span>, <span
+   class="ci-ui" data-key="ChatConsentReadSearch">Dizinlenmiş dosya ve belgelerde arama</span>, <span class="ci-ui" data-key="ChatConsentReadExcerpts">Dosyalardan kısa, salt okunur alıntılar</span>.
 4. <span class="ci-ui">Tüm projeleriniz (…)</span>.
-5. <span class="ci-ui">Hiçbir şey değiştirilmez. Gizli dosyalar asla okunmaz.</span>
-6. Üç seçenek. <span class="ci-ui">Projeleri seç</span> önce erişimi işaretlediğiniz projelerle sınırlar (<span
-   class="ci-ui">En az bir proje seçin.</span>); aksi takdirde okuyabildiğiniz tüm projeleri kapsar.
+5. <span class="ci-ui" data-key="ChatConsentSafe">Hiçbir şey değiştirilmez. Gizli dosyalar asla okunmaz.</span>
+6. Üç seçenek. <span class="ci-ui" data-key="ChatConsentChoose">Projeleri seç</span> önce erişimi işaretlediğiniz projelerle sınırlar (<span
+   class="ci-ui" data-key="ChatConsentChooseNone">En az bir proje seçin.</span>); aksi takdirde okuyabildiğiniz tüm projeleri kapsar.
 
 | Seçenek | Ne olur | Projelerinizle ilgili sonraki soru |
 |---|---|---|
-| <span class="ci-ui">Bu sohbet için izin ver</span> | Konuşma, bu kapsamla Projelerim moduna geçer ve aynı soru proje verileriyle yeniden yanıtlanır (yeni bir soru kaydedilmez). Üst çubukta artık "Yanıt kaynağı: projeler (…)" yazar. | İzin istenmeden projelerden yanıtlanır. |
-| <span class="ci-ui">Bir kez izin ver</span> (araç ipucu: <span class="ci-ui">Yalnızca bu yanıt için. Sohbet olduğu gibi kalır ve bir dahaki sefere yeniden sorarım.</span>) | İzinler aynı şekilde denetlenir ve aynı soru seçilen projelerle (proje araçları ve pasajları) yanıtlanır. Konuşma kapsamını korur (Genel bir konuşma olarak kalır) ve hiçbir şey hatırlanmaz. | Yeniden izin ister. |
-| <span class="ci-ui">İptal</span> (ayrıca <kbd>Esc</kbd>) | Soru genel bilgiden yanıtlanır; model projelerinizi göremediğini tek bir cümleyle belirtir. | Yeniden izin ister. |
+| <span class="ci-ui" data-key="ChatConsentAllow">Bu sohbet için izin ver</span> | Konuşma, bu kapsamla Projelerim moduna geçer ve aynı soru proje verileriyle yeniden yanıtlanır (yeni bir soru kaydedilmez). Üst çubukta artık "Yanıt kaynağı: projeler (…)" yazar. | İzin istenmeden projelerden yanıtlanır. |
+| <span class="ci-ui" data-key="ChatConsentAllowOnce">Bir kez izin ver</span> (araç ipucu: <span class="ci-ui" data-key="ChatConsentAllowOnceHint">Yalnızca bu yanıt için. Sohbet olduğu gibi kalır ve bir dahaki sefere yeniden sorarım.</span>) | İzinler aynı şekilde denetlenir ve aynı soru seçilen projelerle (proje araçları ve pasajları) yanıtlanır. Konuşma kapsamını korur (Genel bir konuşma olarak kalır) ve hiçbir şey hatırlanmaz. | Yeniden izin ister. |
+| <span class="ci-ui" data-key="Cancel">İptal</span> (ayrıca <kbd>Esc</kbd>) | Soru genel bilgiden yanıtlanır; model projelerinizi göremediğini tek bir cümleyle belirtir. | Yeniden izin ister. |
 
 İstek, sonucuyla birlikte konuşmada kalır: <span class="ci-ui">Erişime izin verildi · Projelerim (…)</span>, <span
-class="ci-ui">Erişime bir kez izin verildi · Projeler (…)</span>, <span class="ci-ui">Erişim reddedildi</span> veya bunun yerine başka bir şey
-sorduğunuzda <span class="ci-ui">Yanıtlanmadı</span>; Markdown dışa aktarımı da bunu gösterir. Her karar istekle birlikte saklanır
+class="ci-ui">Erişime bir kez izin verildi · Projeler (…)</span>, <span class="ci-ui" data-key="ChatConsentDeclined">Erişim reddedildi</span> veya bunun yerine başka bir şey
+sorduğunuzda <span class="ci-ui" data-key="ChatConsentSkipped">Yanıtlanmadı</span>; Markdown dışa aktarımı da bunu gösterir. Her karar istekle birlikte saklanır
 (*Bir kez izin ver* için: `allowed-once` durumu, projeler ve zaman) ve
 [denetim günlüğüne](../administration/security-and-audit) yazılır: karar (`allowed` veya `allowed-once`) ve projelerle birlikte `chat.consent-granted`
 ya da `chat.consent-declined`. *Bir kez izin ver*, bunun dışında genel olan bir konuşmada projelerinizle ilgili tek bir soru için kullanılan seçenektir:
 yanıt projeleri kullanır, konuşma kullanmaz ve bu türden sonraki soru yeniden izin ister. HTTP API üzerinden
 seçenekler `POST …/messages/{messageId}/consent` ile `{"allow": true}` (isteğe bağlı olarak `projectIds`), `{"allow": true, "once": true}` veya
 `{"allow": false}` şeklindedir ([Sohbet API](../http-api/reference/chat#post-chat-conversations-id-messages-messageid-consent)). Yalnızca son istek için karar verilebilir. Hiçbir
-projesi olmayan kullanıcı <span class="ci-ui">Henüz hiçbir projeye erişiminiz yok</span> metnini, <span class="ci-ui">Projeleri aç</span> ve
-<span class="ci-ui">Projeler olmadan yanıtla</span> seçenekleriyle birlikte görür.
+projesi olmayan kullanıcı <span class="ci-ui" data-key="ChatConsentNoProjectsTitle">Henüz hiçbir projeye erişiminiz yok</span> metnini, <span class="ci-ui" data-key="ChatConsentOpenProjects">Projeleri aç</span> ve
+<span class="ci-ui" data-key="ChatConsentAnswerWithout">Projeler olmadan yanıtla</span> seçenekleriyle birlikte görür.
 
 ## Hafıza {#memory}
 
@@ -586,20 +586,20 @@ projesi olmayan kullanıcı <span class="ci-ui">Henüz hiçbir projeye erişimin
 **Hafıza notları**, her soruyla birlikte modele verilen kısa Markdown notlarıdır; örneğin *C# kod örnekleri içeren kısa yanıtları
 tercih ederim.*
 
-- <span class="ci-ui">Bu konuşma</span>: <span class="ci-ui">Yalnızca bu konuşmaya ait notlar. Siz olmadan hiçbir şey eklenmez: bir şeyi
+- <span class="ci-ui" data-key="ChatMemoryConversationScope">Bu konuşma</span>: <span class="ci-ui" data-key="ChatMemoryConversationHint">Yalnızca bu konuşmaya ait notlar. Siz olmadan hiçbir şey eklenmez: bir şeyi
   hatırlamasını istediğinizde yanıt, kabul edebileceğiniz veya reddedebileceğiniz bir not önerir.</span>
-- <span class="ci-ui">Tüm konuşmalarım</span> (bir yönetici izin verdiğinde): <span class="ci-ui">Açık olduğu sürece tüm konuşmalarınızda modele
+- <span class="ci-ui" data-key="ChatMemoryUserScope">Tüm konuşmalarım</span> (bir yönetici izin verdiğinde): <span class="ci-ui" data-key="ChatMemoryUserHint">Açık olduğu sürece tüm konuşmalarınızda modele
   verilen kişisel notlar.</span>
 
-Her birinde <span class="ci-ui">Bu notları yanıtlarda kullan</span> (<span class="ci-ui">Notlar her soruyla birlikte modele verilir (hafıza
-bütçesi dahilinde) ve bir yanıtın bunları kullandığı yerde "Hafıza" olarak gösterilir.</span>), <span class="ci-ui">Notlar (Markdown)</span>, <span
+Her birinde <span class="ci-ui" data-key="ChatMemoryUse">Bu notları yanıtlarda kullan</span> (<span class="ci-ui" data-key="ChatMemoryUseHint">Notlar her soruyla birlikte modele verilir (hafıza
+bütçesi dahilinde) ve bir yanıtın bunları kullandığı yerde "Hafıza" olarak gösterilir.</span>), <span class="ci-ui" data-key="ChatMemoryText">Notlar (Markdown)</span>, <span
 class="ci-ui">… / … karakter. Gizli bilgiye benzeyen değerler (parolalar, token'lar, anahtarlar) kaydedilirken değiştirilir.</span> (en fazla 20.000 karakter), <span
-class="ci-ui">Son değişiklik: ….</span>, <span class="ci-ui">Kaydet</span> (<span class="ci-ui">Hafıza kaydedildi.</span>), <span class="ci-ui">.md olarak
-dışa aktar</span> ve <span class="ci-ui">Hafızayı temizle</span> (<span class="ci-ui">Bu hafızadaki tüm notlar silinir. Bu işlem geri alınamaz.</span>) bulunur.
+class="ci-ui">Son değişiklik: ….</span>, <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> (<span class="ci-ui" data-key="ChatMemorySaved">Hafıza kaydedildi.</span>), <span class="ci-ui" data-key="ChatMemoryExport">.md olarak
+dışa aktar</span> ve <span class="ci-ui" data-key="ChatMemoryClear">Hafızayı temizle</span> (<span class="ci-ui" data-key="ChatMemoryClearMessage">Bu hafızadaki tüm notlar silinir. Bu işlem geri alınamaz.</span>) bulunur.
 
-Asistandan bir şeyi hatırlamasını istediğinizde yanıt <span class="ci-ui">Bu hatırlansın mı?</span> ve önerilen notla sona erer: <span
-class="ci-ui">Hafızaya ekle</span> (<span class="ci-ui">Hafızaya eklendi.</span>) veya <span class="ci-ui">Reddet</span>. Parola
-veya token içeren bir not kaydedilirken değiştirilir: <span class="ci-msg">Gizli bilgiye benzeyen değerler, hafıza kaydedilmeden önce değiştirildi.</span>
+Asistandan bir şeyi hatırlamasını istediğinizde yanıt <span class="ci-ui" data-key="ChatMemoryProposalTitle">Bu hatırlansın mı?</span> ve önerilen notla sona erer: <span
+class="ci-ui" data-key="ChatMemoryAccept">Hafızaya ekle</span> (<span class="ci-ui" data-key="ChatMemoryAdded">Hafızaya eklendi.</span>) veya <span class="ci-ui" data-key="ChatMemoryDismiss">Reddet</span>. Parola
+veya token içeren bir not kaydedilirken değiştirilir: <span class="ci-msg" data-key="Svc_ChatMemoryRedacted">Gizli bilgiye benzeyen değerler, hafıza kaydedilmeden önce değiştirildi.</span>
 
 ## Seçenekler {#options}
 
@@ -608,29 +608,29 @@ veya token içeren bir not kaydedilirken değiştirilir: <span class="ci-msg">Gi
   alt="Seçenekler yan paneli: sıcaklık, maksimum yanıt uzunluğu, kanıt bütçesi, kanıt pasajları ve önceki konuşma turları"
 />
 
-<span class="ci-ui">Bu değerler şu anda bu sohbet için geçerlidir. “Varsayılan” değerler yöneticinin ayarlarını izler; yöneticinin sınırları içinde
-kendi değerinizi kullanmak için bir değeri değiştirin.</span> Her satırda <span class="ci-ui">Varsayılan</span> veya <span class="ci-ui">Özel</span>,
-geçerli değer, <span class="ci-ui">Varsayılan: …</span>, sınır (<span class="ci-ui">sınır: …</span>) ve <span class="ci-ui">Varsayılana
+<span class="ci-ui" data-key="ChatOptionsEffectiveHint">Bu değerler şu anda bu sohbet için geçerlidir. “Varsayılan” değerler yöneticinin ayarlarını izler; yöneticinin sınırları içinde
+kendi değerinizi kullanmak için bir değeri değiştirin.</span> Her satırda <span class="ci-ui" data-key="AiIsDefault">Varsayılan</span> veya <span class="ci-ui" data-key="ChatOptionCustom">Özel</span>,
+geçerli değer, <span class="ci-ui">Varsayılan: …</span>, sınır (<span class="ci-ui">sınır: …</span>) ve <span class="ci-ui" data-key="ChatOptionReset">Varsayılana
 sıfırla</span> gösterilir.
 
 | Seçenek | Anlamı | Varsayılan |
 |---|---|---|
-| <span class="ci-ui">Sıcaklık</span> | <span class="ci-ui">Düşük değer daha olgusal ve tekrarlanabilir sonuç verir.</span> 0 ile 2 arasında. | 0,2 |
-| <span class="ci-ui">Maksimum yanıt uzunluğu (token)</span> | 16 ile sınır arasında. | 1024 |
-| <span class="ci-ui">Kanıt bütçesi (token)</span> | <span class="ci-ui">Modelin soru başına ne kadar erişilmiş kaynak metni okuyabileceği.</span> En az 256. | 3000 |
-| <span class="ci-ui">Kanıt pasajları</span> | Soru başına erişilen pasaj sayısı, en az 1. | 8 |
-| <span class="ci-ui">İstemdeki önceki konuşma turları</span> | <span class="ci-ui">Bağlam penceresine sığdığı kadarıyla.</span> En az 0. | 6 |
-| <span class="ci-ui">Düşün</span> | Yalnızca düşünen modeller için. | Kapalı |
+| <span class="ci-ui" data-key="ChatTemperature">Sıcaklık</span> | <span class="ci-ui" data-key="ChatTemperatureHint">Düşük değer daha olgusal ve tekrarlanabilir sonuç verir.</span> 0 ile 2 arasında. | 0,2 |
+| <span class="ci-ui" data-key="ChatMaxOutputTokens">Maksimum yanıt uzunluğu (token)</span> | 16 ile sınır arasında. | 1024 |
+| <span class="ci-ui" data-key="ChatContextBudget">Kanıt bütçesi (token)</span> | <span class="ci-ui" data-key="ChatContextBudgetHint">Modelin soru başına ne kadar erişilmiş kaynak metni okuyabileceği.</span> En az 256. | 3000 |
+| <span class="ci-ui" data-key="ChatMaxEvidence">Kanıt pasajları</span> | Soru başına erişilen pasaj sayısı, en az 1. | 8 |
+| <span class="ci-ui" data-key="AiHistoryTurns">İstemdeki önceki konuşma turları</span> | <span class="ci-ui" data-key="ChatHistoryTurnsHint">Bağlam penceresine sığdığı kadarıyla.</span> En az 0. | 6 |
+| <span class="ci-ui" data-key="ChatShowReasoning">Düşün</span> | Yalnızca düşünen modeller için. | Kapalı |
 
 Varsayılanlar yöneticinin belirlediği değerlerdir (tabloda yeni bir kurulumun değerleri gösterilir). <span class="ci-ui">Modelin bağlam penceresi: …
-token (istem ve yanıt).</span> <span class="ci-ui">Tümünü varsayılana sıfırla</span> ve <span class="ci-ui">Kaydet</span> (<span class="ci-ui">Seçenekler
+token (istem ve yanıt).</span> <span class="ci-ui" data-key="ChatOptionsResetAll">Tümünü varsayılana sıfırla</span> ve <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> (<span class="ci-ui" data-key="ChatOptionsSaved">Seçenekler
 bu konuşma için kaydedildi.</span>).
 
 | Mesaj | Yapılacak işlem |
 |---|---|
-| <span class="ci-msg">Sıcaklık 0 ile 2 arasında olmalıdır.</span> | |
+| <span class="ci-msg" data-key="Svc_ChatTemperatureRange">Sıcaklık 0 ile 2 arasında olmalıdır.</span> | |
 | <span class="ci-msg">Değer … ile … arasında olmalıdır.</span> | Sınırlar içinde kalın. |
-| <span class="ci-msg">Kanıt bütçesi artı maksimum yanıt uzunluğu (ve talimatlar için 512 token) bağlam uzunluğuna sığmalıdır.</span> | Bunlardan birini azaltın. |
+| <span class="ci-msg" data-key="Svc_ChatBudgetExceedsContext">Kanıt bütçesi artı maksimum yanıt uzunluğu (ve talimatlar için 512 token) bağlam uzunluğuna sığmalıdır.</span> | Bunlardan birini azaltın. |
 
 ## Sorunlar ve mesajlar {#problems}
 
@@ -648,31 +648,31 @@ Bir model yanıt veremediğinde, başarısız yanıt bunun nedenini ve altında 
   ]}
 />
 
-1. <span class="ci-ui">Başarısız</span>.
+1. <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>.
 2. Neden; burada <span class="ci-msg">'…' modeli yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticinize başvurun.</span>
-3. <span class="ci-ui">Bu model yüklü değil</span> ve yapılması gerekenler (yöneticiler için: <span class="ci-ui">Bu model için otomatik yükleme kapalı.
+3. <span class="ci-ui" data-key="ChatIssueNotLoadedTitle">Bu model yüklü değil</span> ve yapılması gerekenler (yöneticiler için: <span class="ci-ui" data-key="ChatIssueNotLoadedAdmin">Bu model için otomatik yükleme kapalı.
    Modeli Yerel yapay zekâ modelleri altında yükleyin veya başka bir modele geçin.</span>).
-4. <span class="ci-ui">Şimdi kullanabileceğiniz modeller</span>; yüklü modeller durumlarıyla birlikte önce gösterilir: <span class="ci-ui">… kullan</span>, konuşmayı
-   o modele geçirir ve soruyu yeniden yanıtlar. Başka model yoksa: <span class="ci-ui">Şu anda başka bir model yok. Daha sonra yeniden
+4. <span class="ci-ui" data-key="ChatIssueSwitch">Şimdi kullanabileceğiniz modeller</span>; yüklü modeller durumlarıyla birlikte önce gösterilir: <span class="ci-ui">… kullan</span>, konuşmayı
+   o modele geçirir ve soruyu yeniden yanıtlar. Başka model yoksa: <span class="ci-ui" data-key="ChatIssueNoAlternative">Şu anda başka bir model yok. Daha sonra yeniden
    deneyin.</span>
-5. <span class="ci-ui">Yerel yapay zekâ modellerini aç</span> (yöneticiler).
+5. <span class="ci-ui" data-key="ChatIssueOpenModels">Yerel yapay zekâ modellerini aç</span> (yöneticiler).
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">'…' modeli yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticinize başvurun.</span> | Yönetici bu model için otomatik yüklemeyi kapatmıştır. | Başka bir modele geçin veya bir yönetici modeli yüklesin. |
-| <span class="ci-msg">'…' modelini yüklemek için yeterli bellek yok: yaklaşık … gerekiyor, ancak modeller için bellek bütçesinin yalnızca … kadarı boş. Başka bir model seçin veya daha sonra yeniden deneyin.</span> (<span class="ci-ui">Bu model için yeterli bellek yok</span>) | Yüklü diğer modeller bellek bütçesini kullanıyordur. | Yüklü bir modele geçin. Yöneticiler *Yer açmak için boştaki modelleri kaldır* seçeneğini açabilir (<span class="ci-ui">Aç</span>). |
+| <span class="ci-msg">'…' modelini yüklemek için yeterli bellek yok: yaklaşık … gerekiyor, ancak modeller için bellek bütçesinin yalnızca … kadarı boş. Başka bir model seçin veya daha sonra yeniden deneyin.</span> (<span class="ci-ui" data-key="ChatIssueNoRoomTitle">Bu model için yeterli bellek yok</span>) | Yüklü diğer modeller bellek bütçesini kullanıyordur. | Yüklü bir modele geçin. Yöneticiler *Yer açmak için boştaki modelleri kaldır* seçeneğini açabilir (<span class="ci-ui" data-key="AiRtMakeRoomTurnOn">Aç</span>). |
 | <span class="ci-msg">'…' modeli şu anda yüklenemiyor: … model yüklü (sınır) ve hiçbiri boşta değil. Başka bir model seçin veya daha sonra yeniden deneyin.</span> | Yüklü model sınırına ulaşılmıştır. | Bekleyin veya yüklü bir modele geçin. |
-| <span class="ci-msg">'…' modeli yüklenemedi: …</span> (<span class="ci-ui">Model yüklenemedi</span>) | Model dosyasında, bellekte veya GPU'da bir hata oluşmuştur. | Başka bir modele geçin; yöneticiler ayrıntıları [model olaylarında](./local-ai-models#model-events) görebilir. |
+| <span class="ci-msg">'…' modeli yüklenemedi: …</span> (<span class="ci-ui" data-key="ChatIssueLoadFailedTitle">Model yüklenemedi</span>) | Model dosyasında, bellekte veya GPU'da bir hata oluşmuştur. | Başka bir modele geçin; yöneticiler ayrıntıları [model olaylarında](./local-ai-models#model-events) görebilir. |
 | <span class="ci-msg">Model meşgul: zaten … soru bekliyor. Birazdan yeniden deneyin.</span> | **Kuyruk doludur**: varsayılan olarak model başına 8 soru bekleyebilir. | Kısa süre sonra yeniden deneyin veya boşta bir model seçin. |
 | <span class="ci-msg">Yanıt … saniyeden uzun sürdü ve durduruldu.</span> | Yanıtın süre sınırına ulaşılmıştır (varsayılan olarak 300 saniye). | Daha dar kapsamlı bir soru sorun, yanıt uzunluğunu azaltın veya daha hızlı bir model kullanın. |
 | <span class="ci-msg">Bir yönetici bu yanıt sırasında '…' modelini kaldırdı.</span> | Model bellekten çıkarılmıştır. | Yanıtı yeniden oluşturun. |
-| <span class="ci-msg">Modelin bağlam penceresi erişilen tüm pasajlar için çok küçük; en düşük sıralı olanlar dışarıda bırakıldı.</span> | **Bağlam çok uzundur**: soru, geçmiş ve kaynaklar bağlam penceresine sığmıyordur (varsayılan olarak 8192 token). Önce önceki konuşma turları, ardından en düşük sıralı pasajlar çıkarılır. | *Kanıt pasajları*, *Kanıt bütçesi* veya *İstemdeki önceki konuşma turları* değerini azaltın, yeni bir konuşma başlatın veya yöneticiden daha uzun bir bağlam isteyin. |
+| <span class="ci-msg" data-key="Svc_ChatContextTooSmall">Modelin bağlam penceresi erişilen tüm pasajlar için çok küçük; en düşük sıralı olanlar dışarıda bırakıldı.</span> | **Bağlam çok uzundur**: soru, geçmiş ve kaynaklar bağlam penceresine sığmıyordur (varsayılan olarak 8192 token). Önce önceki konuşma turları, ardından en düşük sıralı pasajlar çıkarılır. | *Kanıt pasajları*, *Kanıt bütçesi* veya *İstemdeki önceki konuşma turları* değerini azaltın, yeni bir konuşma başlatın veya yöneticiden daha uzun bir bağlam isteyin. |
 | <span class="ci-msg">Yanıt azami yanıt uzunluğuna ulaştı ve kesilmiş olabilir; …</span> | Yanıt uzunluk sınırına ulaşmıştır. | "Devam edin" diye isteyin veya yanıt uzunluğunu artırın. |
-| <span class="ci-msg">Soru 1-4000 karakter içermelidir.</span> | | Soruyu kısaltın. |
+| <span class="ci-msg" data-key="Svc_ChatQuestionLength">Soru 1-4000 karakter içermelidir.</span> | | Soruyu kısaltın. |
 | <span class="ci-msg">Proje araması başarısız oldu: …</span> | Bir proje veritabanı yanıt vermemiştir. | Projenin [bilgi veritabanına](./projects#knowledge-database) bakın. |
-| <span class="ci-msg">Web araması başarısız oldu: …</span>, <span class="ci-msg">Web araması kullanılabilir bir sonuç döndürmedi.</span> | SearXNG örneği yanıt vermemiş veya hiçbir şey bulamamıştır. | Yeniden deneyin; yöneticiler örneği sohbet ayarlarında test edebilir. |
-| <span class="ci-ui">SearXNG örneği JSON biçimini engelliyor.</span> | <span class="ci-ui">Çoğu genel örnek bunu engeller. search.formats: [html, json] ile yerel bir SearXNG çalıştırın (sohbet ayarlarındaki kurulum kılavuzuna bakın) ve adresini girin.</span> | Yöneticiler: <span class="ci-ui">Web aramasını kur</span>. |
-| <span class="ci-msg">Sohbet yüklenemedi.</span> | Veritabanı yanıt vermemiştir. | <span class="ci-ui">Yeniden dene</span>. |
+| <span class="ci-msg">Web araması başarısız oldu: …</span>, <span class="ci-msg" data-key="Svc_ChatNoWebResults">Web araması kullanılabilir bir sonuç döndürmedi.</span> | SearXNG örneği yanıt vermemiş veya hiçbir şey bulamamıştır. | Yeniden deneyin; yöneticiler örneği sohbet ayarlarında test edebilir. |
+| <span class="ci-ui" data-key="ChatWebJsonDisabledTitle">SearXNG örneği JSON biçimini engelliyor.</span> | <span class="ci-ui" data-key="ChatWebJsonDisabledNote">Çoğu genel örnek bunu engeller. search.formats: [html, json] ile yerel bir SearXNG çalıştırın (sohbet ayarlarındaki kurulum kılavuzuna bakın) ve adresini girin.</span> | Yöneticiler: <span class="ci-ui" data-key="ChatWebSetup">Web aramasını kur</span>. |
+| <span class="ci-msg" data-key="ChatLoadFailed">Sohbet yüklenemedi.</span> | Veritabanı yanıt vermemiştir. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>. |
 
 ## Kullanım senaryoları {#use-cases}
 

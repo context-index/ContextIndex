@@ -4,7 +4,7 @@ description: Κάθε εργαλείο MCP του ContextIndex με τα ορί�
 ---
 
 Το ContextIndex καταχωρίζει **16 εργαλεία μόνο για ανάγνωση**. Είναι τα ίδια στον τοπικό διακομιστή stdio και στο απομακρυσμένο τελικό σημείο `/mcp`, και η
-σελίδα [Ενοποιήσεις &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) τα παραθέτει στην ενότητα <span class="ci-ui">Εργαλεία MCP</span>.
+σελίδα [Ενοποιήσεις &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) τα παραθέτει στην ενότητα <span class="ci-ui" data-key="McpTools">Εργαλεία MCP</span>.
 Αυτή η σελίδα περιγράφει κάθε όρισμα και κάθε πεδίο αποτελέσματος όπως τα υλοποιεί ο διακομιστής. Οι περιγραφές των εργαλείων σε εισαγωγικά είναι αυτές
 που λαμβάνουν οι πράκτορες μέσω του `tools/list`.
 
@@ -234,7 +234,7 @@ the request.</span>
 συνημμένων και `attachments[]` για τις εικόνες και τα αρχεία που εμφανίζει ή στα οποία παραπέμπει ένα απόσπασμα Markdown ή HTML.
 
 Σφάλματα: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -258,7 +258,7 @@ the request.</span>
 δεν είναι έγκυρο πριν από αυτόν). Η τιμή διαβάζεται από το ευρετήριο ως ροή: ένα αρχείο JSON 45 MB δεν φορτώνεται ποτέ ολόκληρο. Μόνο για ανάγνωση.
 
 Σφάλματα: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -522,7 +522,7 @@ ContextIndex**, οι οποίοι δεν είναι τα υποέργα του �
 |---|---|---|---|
 | `projectId` | string | **Υποχρεωτικό** | |
 | `path` | string | **Υποχρεωτικό** | `source/path`, μια διαδρομή ή ένα κλειδί εγγράφου. |
-| `direction` | string | `both` | `both`, `outgoing` (επίσης `downstream`) ή `incoming` (επίσης `upstream`). Διαφορετικά: <span class="ci-msg">Το direction πρέπει να είναι both, outgoing ή incoming.</span> |
+| `direction` | string | `both` | `both`, `outgoing` (επίσης `downstream`) ή `incoming` (επίσης `upstream`). Διαφορετικά: <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">Το direction πρέπει να είναι both, outgoing ή incoming.</span> |
 | `maxNodes` | integer | `150` | Περιορίζεται στο εύρος 1–1000. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Δείτε παραπάνω. |
 
@@ -582,10 +582,10 @@ or selected: there are no cross-project relations to show.</span>
 | <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | Μη έγκυρο `mode`. |
 | <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | Το `page` υπερβαίνει το όριο. |
 | <span class="ci-msg">direction must be downstream, upstream or both.</span> | Μη έγκυρο `direction` (`trace_dependencies`, `get_impact_diagram`). |
-| <span class="ci-msg">Το direction πρέπει να είναι both, outgoing ή incoming.</span> | Μη έγκυρο `direction` (`get_file_dependencies`). |
-| <span class="ci-msg">Το minimumCertainty πρέπει να είναι verified, documented ή inferred.</span> | Μη έγκυρο `minimumCertainty`. |
+| <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">Το direction πρέπει να είναι both, outgoing ή incoming.</span> | Μη έγκυρο `direction` (`get_file_dependencies`). |
+| <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">Το minimumCertainty πρέπει να είναι verified, documented ή inferred.</span> | Μη έγκυρο `minimumCertainty`. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` χωρίς καθορισμένο έγγραφο. |
-| <span class="ci-msg">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span> | Άγνωστο έγγραφο ή έγγραφο χωρίς πρόσβαση ανάγνωσης. |
+| <span class="ci-msg" data-key="DocumentNotFound">Το έγγραφο δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</span> | Άγνωστο έγγραφο ή έγγραφο χωρίς πρόσβαση ανάγνωσης. |
 | <span class="ci-msg">Authentication is required.</span> | Ο λογαριασμός του καλούντος κατέστη μη χρησιμοποιήσιμος (για παράδειγμα, κλειδώθηκε), ενώ το διαπιστευτήριο εξακολουθούσε να γίνεται αποδεκτό. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Μη αναμενόμενο σφάλμα διακομιστή· οι λεπτομέρειες βρίσκονται μόνο στο αρχείο καταγραφής του διακομιστή. |
 

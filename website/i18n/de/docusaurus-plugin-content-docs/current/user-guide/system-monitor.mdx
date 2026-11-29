@@ -28,28 +28,28 @@ Leiste. Nur Administratoren sehen ihn.
   ]}
 />
 
-1. Der [Zeitraum](#time-range-and-history): <span class="ci-ui">Live (5 min)</span> (Standardeinstellung) oder ein gespeicherter Zeitraum.
-2. <span class="ci-ui">Darstellung</span>: <span class="ci-ui">Diagramme</span> oder <span class="ci-ui">Tabellen</span>. *Tabellen* ergänzt unter
+1. Der [Zeitraum](#time-range-and-history): <span class="ci-ui" data-key="RangeLive5m">Live (5 min)</span> (Standardeinstellung) oder ein gespeicherter Zeitraum.
+2. <span class="ci-ui" data-key="MonViewMode">Darstellung</span>: <span class="ci-ui" data-key="MonViewCharts">Diagramme</span> oder <span class="ci-ui" data-key="MonViewTables">Tabellen</span>. *Tabellen* ergänzt unter
    jedem Diagramm eine Wertetabelle (hilfreich zum Ablesen genauer Werte und für Screenreader).
-3. <span class="ci-ui">Anhalten</span> / <span class="ci-ui">Fortsetzen</span> (nur live): hält die Live-Aktualisierung an, damit du die
-   Werte lesen kannst; die währenddessen erfassten Messwerte bleiben erhalten, und *Fortsetzen* zeigt wieder das vollständige Zeitfenster. <span class="ci-ui">Einstellungen</span> daneben
+3. <span class="ci-ui" data-key="MonPause">Anhalten</span> / <span class="ci-ui" data-key="AiResume">Fortsetzen</span> (nur live): hält die Live-Aktualisierung an, damit du die
+   Werte lesen kannst; die währenddessen erfassten Messwerte bleiben erhalten, und *Fortsetzen* zeigt wieder das vollständige Zeitfenster. <span class="ci-ui" data-key="AiSettings">Einstellungen</span> daneben
    öffnet die [Überwachungseinstellungen](../administration/monitoring).
 4. Die Statuszeile: <span class="ci-ui">Gemessen …</span>, gefolgt von <span class="ci-ui">live, eine Messung alle … s (pausiert, solange
-   dieser Tab verborgen ist)</span>, <span class="ci-ui">Live-Ansicht angehalten</span> oder <span class="ci-ui">gespeicherter Verlauf</span>. Der Punkt ist
+   dieser Tab verborgen ist)</span>, <span class="ci-ui" data-key="MonStatusPaused">Live-Ansicht angehalten</span> oder <span class="ci-ui" data-key="MonStatusHistory">gespeicherter Verlauf</span>. Der Punkt ist
    grün, solange die Live-Ansicht läuft.
 5. Die Kacheln, jeweils mit dem Verlauf der letzten Minute und einem Link zum zugehörigen Abschnitt:
 
    | Kachel | Wert | Darunter |
    |---|---|---|
-   | <span class="ci-ui">CPU</span> | Der ganze Computer | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui">Arbeitsspeicher</span> | Belegter Arbeitsspeicher | <span class="ci-ui">… von …</span> |
-   | <span class="ci-ui">Datenträger</span> | Aktivzeit des ausgelastetsten Datenträgers | <span class="ci-ui">Ausgelastetster Datenträger · Lesen … · Schreiben …</span> |
-   | <span class="ci-ui">Netzwerk</span> | Empfangen und gesendet zusammen | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui">GPU</span> | Die ausgelastetste Engine der ausgelastetsten GPU oder <span class="ci-ui">Nicht verfügbar</span> | <span class="ci-ui">… GPUs, ausgelastetste Engine</span> oder <span class="ci-ui">Der Abschnitt unten nennt den Grund</span> |
-   | <span class="ci-ui">Temperaturen</span> | Der heisseste Sensor | <span class="ci-ui">Heissester Sensor</span> oder <span class="ci-ui">Der Abschnitt unten nennt den Grund</span> |
+   | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Der ganze Computer | <span class="ci-ui">ContextIndex: …</span> |
+   | <span class="ci-ui" data-key="Memory">Arbeitsspeicher</span> | Belegter Arbeitsspeicher | <span class="ci-ui">… von …</span> |
+   | <span class="ci-ui" data-key="MonDisk">Datenträger</span> | Aktivzeit des ausgelastetsten Datenträgers | <span class="ci-ui">Ausgelastetster Datenträger · Lesen … · Schreiben …</span> |
+   | <span class="ci-ui" data-key="MonNetwork">Netzwerk</span> | Empfangen und gesendet zusammen | <span class="ci-ui">↓ … · ↑ …</span> |
+   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | Die ausgelastetste Engine der ausgelastetsten GPU oder <span class="ci-ui" data-key="Unavailable">Nicht verfügbar</span> | <span class="ci-ui">… GPUs, ausgelastetste Engine</span> oder <span class="ci-ui" data-key="MonSeeReason">Der Abschnitt unten nennt den Grund</span> |
+   | <span class="ci-ui" data-key="MonSensors">Temperaturen</span> | Der heisseste Sensor | <span class="ci-ui" data-key="DiagRptTemperature">Heissester Sensor</span> oder <span class="ci-ui" data-key="MonSeeReason">Der Abschnitt unten nennt den Grund</span> |
 
 6. Links zu den Abschnitten: [CPU](#cpu), [Arbeitsspeicher](#memory), [Datenträger](#disks), [Netzwerk](#network), [GPU](#gpu),
-   [Temperaturen](#temperatures), <span class="ci-ui">Container-Grenzen</span> (nur in einem [Container](#container-limits)) und
+   [Temperaturen](#temperatures), <span class="ci-ui" data-key="ContainerLimits">Container-Grenzen</span> (nur in einem [Container](#container-limits)) und
    [ContextIndex-Prozess](#contextindex-process).
 
 Über den Kacheln erscheinen Warnungen, solange ein Wert ausserhalb der Alarmschwellen der [Überwachungseinstellungen](../administration/monitoring)
@@ -57,11 +57,11 @@ liegt:
 
 | Warnung | Wann |
 |---|---|
-| <span class="ci-ui">Hohe CPU-Auslastung</span> – <span class="ci-msg">Die CPU des Computers ist bei … (Schwelle …); davon nutzt ContextIndex ….</span> | CPU erreicht oder überschreitet die CPU-Schwelle (standardmässig 90 %). |
-| <span class="ci-ui">Hohe Speicherauslastung</span> – <span class="ci-msg">Der Host-Arbeitsspeicher liegt bei … (Schwelle …).</span> | Arbeitsspeicher erreicht oder überschreitet die Speicherschwelle (standardmässig 90 %). |
-| <span class="ci-ui">Wenig freier Speicherplatz</span> – <span class="ci-msg">Auf dem Datenlaufwerk sind nur … frei (Schwelle …).</span> | Freier Speicherplatz auf dem Laufwerk des Datenverzeichnisses erreicht oder unterschreitet die Schwelle (standardmässig 10 %). |
-| <span class="ci-ui">Speichergrenze des Containers fast erreicht</span> – <span class="ci-msg">Der Container belegt … seiner Grenze von ….</span> | In einem Container erreicht oder überschreitet die Arbeitsspeichernutzung die Speicherschwelle bezogen auf seine Grenze. |
-| <span class="ci-ui">Hohe Temperatur</span> – <span class="ci-msg">Der heisseste Sensor meldet … (Schwelle …).</span> | Eine Temperaturschwelle ist gesetzt (standardmässig ausgeschaltet) und erreicht. |
+| <span class="ci-ui" data-key="HighCpuTitle">Hohe CPU-Auslastung</span> – <span class="ci-msg">Die CPU des Computers ist bei … (Schwelle …); davon nutzt ContextIndex ….</span> | CPU erreicht oder überschreitet die CPU-Schwelle (standardmässig 90 %). |
+| <span class="ci-ui" data-key="HighMemoryTitle">Hohe Speicherauslastung</span> – <span class="ci-msg">Der Host-Arbeitsspeicher liegt bei … (Schwelle …).</span> | Arbeitsspeicher erreicht oder überschreitet die Speicherschwelle (standardmässig 90 %). |
+| <span class="ci-ui" data-key="LowDiskTitle">Wenig freier Speicherplatz</span> – <span class="ci-msg">Auf dem Datenlaufwerk sind nur … frei (Schwelle …).</span> | Freier Speicherplatz auf dem Laufwerk des Datenverzeichnisses erreicht oder unterschreitet die Schwelle (standardmässig 10 %). |
+| <span class="ci-ui" data-key="ContainerMemoryTitle">Speichergrenze des Containers fast erreicht</span> – <span class="ci-msg">Der Container belegt … seiner Grenze von ….</span> | In einem Container erreicht oder überschreitet die Arbeitsspeichernutzung die Speicherschwelle bezogen auf seine Grenze. |
+| <span class="ci-ui" data-key="NotifyTemperatureHigh">Hohe Temperatur</span> – <span class="ci-msg">Der heisseste Sensor meldet … (Schwelle …).</span> | Eine Temperaturschwelle ist gesetzt (standardmässig ausgeschaltet) und erreicht. |
 
 Diese Warnungen beschreiben die angezeigte Messung. Alarme (Benachrichtigungen an Administratoren) werden vom Server separat ausgewertet: siehe
 [Benachrichtigungen](../administration/notifications).
@@ -80,22 +80,22 @@ Diese Warnungen beschreiben die angezeigte Messung. Alarme (Benachrichtigungen a
   ]}
 />
 
-1. <span class="ci-ui">Ganzer Computer</span>, <span class="ci-ui">ContextIndex</span>, <span class="ci-ui">Andere Programme</span>
-   und <span class="ci-ui">Takt</span> (der aktuelle Takt, mit <span class="ci-ui">Basis …</span>, sofern bekannt). Der Untertitel des
+1. <span class="ci-ui" data-key="MonWholeComputer">Ganzer Computer</span>, <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>, <span class="ci-ui" data-key="MonOtherPrograms">Andere Programme</span>
+   und <span class="ci-ui" data-key="MonClock">Takt</span> (der aktuelle Takt, mit <span class="ci-ui">Basis …</span>, sofern bekannt). Der Untertitel des
    Abschnitts nennt das Prozessormodell.
-2. <span class="ci-ui">CPU-Nutzung</span>: ein Balken, aufgeteilt in ContextIndex, andere Programme und <span class="ci-ui">Leerlauf</span>, mit
-   dem Hinweis <span class="ci-ui">Andere Programme = ganzer Computer minus ContextIndex. Alle Werte sind Anteile der Prozessorzeit, wie
+2. <span class="ci-ui" data-key="MonCpuShare">CPU-Nutzung</span>: ein Balken, aufgeteilt in ContextIndex, andere Programme und <span class="ci-ui" data-key="MonIdle">Leerlauf</span>, mit
+   dem Hinweis <span class="ci-ui" data-key="MonCpuShareHint">Andere Programme = ganzer Computer minus ContextIndex. Alle Werte sind Anteile der Prozessorzeit, wie
    der Task-Manager sie zeigt (der Takt zählt nicht mit).</span>
-3. <span class="ci-ui">CPU-Nutzung: ganzer Computer und ContextIndex</span> über den Zeitraum, mit der CPU-Alarmschwelle als
-   Linie <span class="ci-ui">Warnschwelle</span>.
-4. <span class="ci-ui">Logische Prozessoren</span>: eine Kachel pro logischem Prozessor, entsprechend seiner Auslastung gefüllt und eingefärbt, mit seiner Nummer
+3. <span class="ci-ui" data-key="MonCpuChart">CPU-Nutzung: ganzer Computer und ContextIndex</span> über den Zeitraum, mit der CPU-Alarmschwelle als
+   Linie <span class="ci-ui" data-key="WarningThreshold">Warnschwelle</span>.
+4. <span class="ci-ui" data-key="DiagRptProcessors">Logische Prozessoren</span>: eine Kachel pro logischem Prozessor, entsprechend seiner Auslastung gefüllt und eingefärbt, mit seiner Nummer
    und seinem Wert (und seinem Takt im Tooltip, sofern bekannt).
-5. Die Daten: <span class="ci-ui">Modell</span>, <span class="ci-ui">Kerne</span> (<span class="ci-ui">… physische · … logische
-   Kerne</span>), <span class="ci-ui">Maximaler Takt</span>, <span class="ci-ui">CPU-Zeit nach Modus</span> (<span class="ci-ui">Benutzer …
+5. Die Daten: <span class="ci-ui" data-key="AiRtModelColumn">Modell</span>, <span class="ci-ui" data-key="MonCores">Kerne</span> (<span class="ci-ui">… physische · … logische
+   Kerne</span>), <span class="ci-ui" data-key="MonMaxClock">Maximaler Takt</span>, <span class="ci-ui" data-key="MonCpuModes">CPU-Zeit nach Modus</span> (<span class="ci-ui">Benutzer …
    · Kernel … · Interrupts …</span>, unter Linux auch <span class="ci-ui">E/A-Wartezeit … · Steal …</span>),
-   <span class="ci-ui">Prozesse · Threads · Handles</span>, <span class="ci-ui">Durchschnittslast (1 · 5 · 15 min)</span> (Linux und
-   macOS), <span class="ci-ui">Systemlaufzeit</span>, <span class="ci-ui">Architektur</span>, <span class="ci-ui">Betriebssystem</span>
-   und <span class="ci-ui">Laufzeitumgebung</span>.
+   <span class="ci-ui" data-key="MonProcessesThreads">Prozesse · Threads · Handles</span>, <span class="ci-ui" data-key="MonLoadAverage">Durchschnittslast (1 · 5 · 15 min)</span> (Linux und
+   macOS), <span class="ci-ui" data-key="MonSystemUptime">Systemlaufzeit</span>, <span class="ci-ui" data-key="AiHfArchitecture">Architektur</span>, <span class="ci-ui" data-key="DiagRptOperatingSystem">Betriebssystem</span>
+   und <span class="ci-ui" data-key="Runtime">Laufzeitumgebung</span>.
 
 ### Wie der CPU-Wert gemessen wird {#how-the-cpu-value-is-measured}
 
@@ -130,14 +130,14 @@ werden die angezeigten Prozesszeilen addiert, jeweils auf 0.1 % abgerundet und o
   ]}
 />
 
-1. Ein Balken für den gesamten Arbeitsspeicher: <span class="ci-ui">ContextIndex</span>, <span class="ci-ui">Andere Programme</span>,
-   <span class="ci-ui">Cache (verfügbar)</span> (Arbeitsspeicher, den das System als Cache nutzt und sofort wieder freigibt) und
-   <span class="ci-ui">Frei</span>.
-2. <span class="ci-ui">Arbeitsspeicher: belegt und verfügbarer Cache</span>, gestapelt, in GB.
-3. Die Daten: <span class="ci-ui">Host gesamt</span>, <span class="ci-ui">Belegt</span>, <span class="ci-ui">Host verfügbar</span>,
-   <span class="ci-ui">Im Cache (laut Betriebssystem)</span>, <span class="ci-ui">Frei</span>, <span class="ci-ui">Zugesichert</span>
-   (zugesicherter Speicher im Verhältnis zu seiner Grenze), <span class="ci-ui">Auslagerung / Auslagerungsdatei</span> (oder <span class="ci-ui">Kein Auslagerungsspeicher
-   eingerichtet</span>) und <span class="ci-ui">ContextIndex</span> (<span class="ci-ui">Arbeitssatz … · privat … · GC-Heap
+1. Ein Balken für den gesamten Arbeitsspeicher: <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>, <span class="ci-ui" data-key="MonOtherPrograms">Andere Programme</span>,
+   <span class="ci-ui" data-key="MonCacheAvailable">Cache (verfügbar)</span> (Arbeitsspeicher, den das System als Cache nutzt und sofort wieder freigibt) und
+   <span class="ci-ui" data-key="MonFree">Frei</span>.
+2. <span class="ci-ui" data-key="MonMemoryChart">Arbeitsspeicher: belegt und verfügbarer Cache</span>, gestapelt, in GB.
+3. Die Daten: <span class="ci-ui" data-key="HostTotal">Host gesamt</span>, <span class="ci-ui" data-key="MonUsedSpace">Belegt</span>, <span class="ci-ui" data-key="HostAvailable">Host verfügbar</span>,
+   <span class="ci-ui" data-key="MonCachedOs">Im Cache (laut Betriebssystem)</span>, <span class="ci-ui" data-key="MonFree">Frei</span>, <span class="ci-ui" data-key="MonCommitted">Zugesichert</span>
+   (zugesicherter Speicher im Verhältnis zu seiner Grenze), <span class="ci-ui" data-key="MonSwap">Auslagerung / Auslagerungsdatei</span> (oder <span class="ci-ui" data-key="MonSwapNone">Kein Auslagerungsspeicher
+   eingerichtet</span>) und <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">Arbeitssatz … · privat … · GC-Heap
    …</span>).
 
 ## Datenträger {#disks}
@@ -153,19 +153,19 @@ werden die angezeigten Prozesszeilen addiert, jeweils auf 0.1 % abgerundet und o
   ]}
 />
 
-<span class="ci-ui">Physische Datenträger (mit der Aktivzeit des Task-Managers) und Laufwerke; das Datenverzeichnis ist markiert.</span>
+<span class="ci-ui" data-key="MonDisksHint">Physische Datenträger (mit der Aktivzeit des Task-Managers) und Laufwerke; das Datenverzeichnis ist markiert.</span>
 
-1. <span class="ci-ui">Datenträger-Durchsatz (Host)</span> (Lesen und Schreiben) und <span class="ci-ui">Aktivzeit des ausgelastetsten
+1. <span class="ci-ui" data-key="DiskThroughput">Datenträger-Durchsatz (Host)</span> (Lesen und Schreiben) und <span class="ci-ui" data-key="MonDiskActiveChart">Aktivzeit des ausgelastetsten
    Datenträgers</span>, mit der Schwelle für die Datenträger-Aktivzeit, sofern eine gesetzt ist.
-2. <span class="ci-ui">Physische Datenträger</span>: <span class="ci-ui">Datenträger</span> (mit der Kennzeichnung <span class="ci-ui">Datenverzeichnis</span>
-   auf dem Datenträger, der es enthält), <span class="ci-ui">Aktivzeit</span>, <span class="ci-ui">Lesen</span>,
-   <span class="ci-ui">Schreiben</span>, <span class="ci-ui">Vorgänge/s (Lesen / Schreiben)</span>, <span class="ci-ui">Warteschlange</span>,
-   <span class="ci-ui">Latenz</span> und <span class="ci-ui">Letzte Minute</span>.
-3. <span class="ci-ui">Laufwerke</span>: <span class="ci-ui">Laufwerk</span> (Name, Bezeichnung, Datenverzeichnis markiert),
-   <span class="ci-ui">Belegt</span> (wechselt nahe der Schwelle für freien Speicherplatz zu einer Warnfarbe), <span class="ci-ui">Freier Speicherplatz</span>,
-   <span class="ci-ui">Kapazität</span> und <span class="ci-ui">Dateisystem</span>.
-4. <span class="ci-ui">Prozess-E/A</span> von ContextIndex (<span class="ci-ui">Lesen … · Schreiben …</span>),
-   <span class="ci-ui">Datenbankanbieter</span> und <span class="ci-ui">Grösse von Datenbank und Index</span> (<span class="ci-ui">Grösse wird von diesem Anbieter nicht
+2. <span class="ci-ui" data-key="MonPhysicalDisks">Physische Datenträger</span>: <span class="ci-ui" data-key="MonDisk">Datenträger</span> (mit der Kennzeichnung <span class="ci-ui" data-key="DataDirectory">Datenverzeichnis</span>
+   auf dem Datenträger, der es enthält), <span class="ci-ui" data-key="MonActiveTime">Aktivzeit</span>, <span class="ci-ui" data-key="AccessRead">Lesen</span>,
+   <span class="ci-ui" data-key="DiskWrite">Schreiben</span>, <span class="ci-ui" data-key="MonIops">Vorgänge/s (Lesen / Schreiben)</span>, <span class="ci-ui" data-key="MonQueue">Warteschlange</span>,
+   <span class="ci-ui" data-key="MonLatency">Latenz</span> und <span class="ci-ui" data-key="MonLastMinute">Letzte Minute</span>.
+3. <span class="ci-ui" data-key="MonVolumes">Laufwerke</span>: <span class="ci-ui" data-key="MonVolume">Laufwerk</span> (Name, Bezeichnung, Datenverzeichnis markiert),
+   <span class="ci-ui" data-key="MonUsedSpace">Belegt</span> (wechselt nahe der Schwelle für freien Speicherplatz zu einer Warnfarbe), <span class="ci-ui" data-key="DiskFree">Freier Speicherplatz</span>,
+   <span class="ci-ui" data-key="Capacity">Kapazität</span> und <span class="ci-ui" data-key="MonFileSystem">Dateisystem</span>.
+4. <span class="ci-ui" data-key="ProcessDiskIo">Prozess-E/A</span> von ContextIndex (<span class="ci-ui">Lesen … · Schreiben …</span>),
+   <span class="ci-ui" data-key="DatabaseProvider">Datenbankanbieter</span> und <span class="ci-ui" data-key="DatabaseIndexSize">Grösse von Datenbank und Index</span> (<span class="ci-ui" data-key="SizeUnknown">Grösse wird von diesem Anbieter nicht
    gemeldet</span>, wenn die Datenbank sie nicht angeben kann).
 
 ## Netzwerk {#network}
@@ -180,16 +180,16 @@ werden die angezeigten Prozesszeilen addiert, jeweils auf 0.1 % abgerundet und o
   ]}
 />
 
-<span class="ci-ui">Aktive Schnittstellen; Loopback, Tunnel und virtuelle Adapter sind ausgeblendet, sofern nicht anders konfiguriert.</span>
+<span class="ci-ui" data-key="MonNetworkHint">Aktive Schnittstellen; Loopback, Tunnel und virtuelle Adapter sind ausgeblendet, sofern nicht anders konfiguriert.</span>
 
-1. <span class="ci-ui">Einheit</span>: <span class="ci-ui">bit/s</span> (Standardeinstellung, wie bei der Angabe von Netzwerkgeschwindigkeiten) oder
-   <span class="ci-ui">Byte/s</span>.
-2. <span class="ci-ui">Netzwerkverkehr (alle angezeigten Schnittstellen)</span>: empfangen und gesendet.
-3. <span class="ci-ui">Netzwerkschnittstellen</span>: <span class="ci-ui">Schnittstelle</span> (Name, Typ <span class="ci-ui">Ethernet</span>,
-   <span class="ci-ui">WLAN</span>, <span class="ci-ui">Mobilfunk</span>, <span class="ci-ui">Virtuell</span> oder <span class="ci-ui">Andere</span>
-   und die Beschreibung des Adapters), <span class="ci-ui">Empfangen</span>, <span class="ci-ui">Gesendet</span>,
-   <span class="ci-ui">Pakete/s (ein / aus)</span>, <span class="ci-ui">Fehler/s · verworfen/s</span> (bei Fehlern hervorgehoben),
-   <span class="ci-ui">Verbindungsgeschwindigkeit</span> und <span class="ci-ui">Letzte Minute</span>.
+1. <span class="ci-ui" data-key="MonNetworkUnit">Einheit</span>: <span class="ci-ui" data-key="MonUnitBits">bit/s</span> (Standardeinstellung, wie bei der Angabe von Netzwerkgeschwindigkeiten) oder
+   <span class="ci-ui" data-key="MonUnitBytes">Byte/s</span>.
+2. <span class="ci-ui" data-key="MonNetworkChart">Netzwerkverkehr (alle angezeigten Schnittstellen)</span>: empfangen und gesendet.
+3. <span class="ci-ui" data-key="MonInterfaces">Netzwerkschnittstellen</span>: <span class="ci-ui" data-key="MonInterface">Schnittstelle</span> (Name, Typ <span class="ci-ui" data-key="MonNicEthernet">Ethernet</span>,
+   <span class="ci-ui" data-key="MonNicWifi">WLAN</span>, <span class="ci-ui" data-key="MonNicCellular">Mobilfunk</span>, <span class="ci-ui" data-key="MonNicVirtual">Virtuell</span> oder <span class="ci-ui" data-key="MonEngineOther">Andere</span>
+   und die Beschreibung des Adapters), <span class="ci-ui" data-key="MonReceived">Empfangen</span>, <span class="ci-ui" data-key="MonSent">Gesendet</span>,
+   <span class="ci-ui" data-key="MonPackets">Pakete/s (ein / aus)</span>, <span class="ci-ui" data-key="MonErrorsDrops">Fehler/s · verworfen/s</span> (bei Fehlern hervorgehoben),
+   <span class="ci-ui" data-key="MonLinkSpeed">Verbindungsgeschwindigkeit</span> und <span class="ci-ui" data-key="MonLastMinute">Letzte Minute</span>.
 
 Virtuelle Adapter (Hyper-V, WSL, Docker-Bridges, VPN- und Tunneladapter) werden mit
 `ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces=true` angezeigt; einzelne Schnittstellen werden mit
@@ -206,21 +206,21 @@ Virtuelle Adapter (Hyper-V, WSL, Docker-Bridges, VPN- und Tunneladapter) werden 
   ]}
 />
 
-<span class="ci-ui">Alle GPUs und NPUs des Computers, jedes Herstellers. Die Auslastung ist die der ausgelastetsten Engine (wie im Task-Manager); dedizierter Speicher ist der eigene Speicher des Geräts, gemeinsamer Speicher der Arbeitsspeicher, den es nutzt.</span>
+<span class="ci-ui" data-key="MonGpuHint">Alle GPUs und NPUs des Computers, jedes Herstellers. Die Auslastung ist die der ausgelastetsten Engine (wie im Task-Manager); dedizierter Speicher ist der eigene Speicher des Geräts, gemeinsamer Speicher der Arbeitsspeicher, den es nutzt.</span>
 
-1. Ein Liniendiagramm pro Gerät mit zwei Linien über den Zeitraum der Seite: <span class="ci-ui">Verarbeitung</span> (die Auslastung, ausgelastetste Engine) und der belegte Speicher –
-   <span class="ci-ui">Belegter dedizierter Speicher</span> für eine dedizierte GPU, <span class="ci-ui">Belegter gemeinsamer Speicher</span> für eine integrierte GPU oder eine NPU (ihr dedizierter
+1. Ein Liniendiagramm pro Gerät mit zwei Linien über den Zeitraum der Seite: <span class="ci-ui" data-key="MonGpuSeriesProcessing">Verarbeitung</span> (die Auslastung, ausgelastetste Engine) und der belegte Speicher –
+   <span class="ci-ui" data-key="MonGpuSeriesDedicated">Belegter dedizierter Speicher</span> für eine dedizierte GPU, <span class="ci-ui" data-key="MonGpuSeriesShared">Belegter gemeinsamer Speicher</span> für eine integrierte GPU oder eine NPU (ihr dedizierter
    Speicher ist nur ein kleines reserviertes Fenster). Live zeigt die letzten fünf Minuten; 1 h, 24 h, 7 d und eigene Zeiträume zeigen den gespeicherten Verlauf des Geräts
-   (ab dieser Version aufbewahrt; ein älterer Zeitraum meldet <span class="ci-ui">Für dieses Gerät sind in diesem Zeitraum noch keine Werte gespeichert.</span>).
+   (ab dieser Version aufbewahrt; ein älterer Zeitraum meldet <span class="ci-ui" data-key="MonGpuHistoryEmpty">Für dieses Gerät sind in diesem Zeitraum noch keine Werte gespeichert.</span>).
 2. Neben dem Diagramm, pro Gerät – integrierte und dedizierte GPUs und neuronale Verarbeitungseinheiten jedes Herstellers (eine iGPU neben einer dGPU,
-   mehrere Karten, eine NPU allein): sein Name, seine Art <span class="ci-ui">Integrierte GPU</span>, <span class="ci-ui">Dedizierte GPU</span>, <span class="ci-ui">GPU, Typ unbekannt</span> (wenn das Betriebssystem es nicht meldet; es wird nie geraten) oder <span class="ci-ui">NPU · KI-Beschleuniger</span> (ohne
-   Bildschirmausgabe), die Quelle der Werte (zum Beispiel `dxcore+pdh+kmt+nvml`), <span class="ci-ui">Auslastung</span>, <span class="ci-ui">Temperatur</span>, <span class="ci-ui">Leistung</span>, die Balken
-   <span class="ci-ui">Dedizierter Speicher</span> und <span class="ci-ui">Gemeinsamer Speicher</span> mit den vollständigen Werten „belegt von gesamt“, ein Balken pro Engine
-   (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>, <span class="ci-ui">Kopieren</span>, <span class="ci-ui">Video-Decodierung</span>, <span class="ci-ui">Video-Codierung</span>, <span class="ci-ui">Andere</span>), <span class="ci-ui">Hersteller</span> und
-   <span class="ci-ui">Treiberversion</span>. Ein Gerät, das das Betriebssystem ohne Auslastungswerte aufführt, bleibt mit <span class="ci-ui">Keine Auslastungsdaten auf diesem System</span> auf der Seite.
+   mehrere Karten, eine NPU allein): sein Name, seine Art <span class="ci-ui" data-key="MonGpuIntegrated">Integrierte GPU</span>, <span class="ci-ui" data-key="MonGpuDiscrete">Dedizierte GPU</span>, <span class="ci-ui" data-key="MonGpuKindUnknown">GPU, Typ unbekannt</span> (wenn das Betriebssystem es nicht meldet; es wird nie geraten) oder <span class="ci-ui" data-key="MonGpuKindNpu">NPU · KI-Beschleuniger</span> (ohne
+   Bildschirmausgabe), die Quelle der Werte (zum Beispiel `dxcore+pdh+kmt+nvml`), <span class="ci-ui" data-key="GpuUtilization">Auslastung</span>, <span class="ci-ui" data-key="ChatTemperature">Temperatur</span>, <span class="ci-ui" data-key="MonPower">Leistung</span>, die Balken
+   <span class="ci-ui" data-key="MonDedicatedMemory">Dedizierter Speicher</span> und <span class="ci-ui" data-key="MonSharedMemory">Gemeinsamer Speicher</span> mit den vollständigen Werten „belegt von gesamt“, ein Balken pro Engine
+   (<span class="ci-ui" data-key="MonEngine3d">3D</span>, <span class="ci-ui" data-key="MonEngineCompute">Compute</span>, <span class="ci-ui" data-key="Copy">Kopieren</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Video-Decodierung</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Video-Codierung</span>, <span class="ci-ui" data-key="MonEngineOther">Andere</span>), <span class="ci-ui" data-key="MonGpuVendor">Hersteller</span> und
+   <span class="ci-ui" data-key="MonGpuDriver">Treiberversion</span>. Ein Gerät, das das Betriebssystem ohne Auslastungswerte aufführt, bleibt mit <span class="ci-ui" data-key="MonGpuNoUtilization">Keine Auslastungsdaten auf diesem System</span> auf der Seite.
 
-Bei mehr als zwei Geräten ordnet <span class="ci-ui">Geräte sortieren</span> sie nach <span class="ci-ui">Am stärksten ausgelastet</span> (der Standard; der Durchschnitt der letzten Minute oder des
-Zeitraums, damit die Reihenfolge nicht mit jedem Messwert springt), <span class="ci-ui">Belegter Speicher</span> oder <span class="ci-ui">Name</span>. Die ersten zwei werden als Karten angezeigt; die übrigen
+Bei mehr als zwei Geräten ordnet <span class="ci-ui" data-key="MonGpuSort">Geräte sortieren</span> sie nach <span class="ci-ui" data-key="MonGpuSortBusiest">Am stärksten ausgelastet</span> (der Standard; der Durchschnitt der letzten Minute oder des
+Zeitraums, damit die Reihenfolge nicht mit jedem Messwert springt), <span class="ci-ui" data-key="MonGpuSortMemory">Belegter Speicher</span> oder <span class="ci-ui" data-key="DiagRptName">Name</span>. Die ersten zwei werden als Karten angezeigt; die übrigen
 stehen unter <span class="ci-ui">Weitere Geräte</span> als kompakte Zeilen mit Art, Auslastung, Speicher und Verlauf und öffnen sich mit einem Klick zur vollständigen Karte.
 
 ### Woher die Werte kommen {#gpu-sources}
@@ -237,8 +237,8 @@ Silicon hat keine öffentliche Auslastungsschnittstelle und wird nicht aufgefüh
 durchschnittlichen Auslastung jedes Geräts über ein Zeitfenster und seinem Verlaufsschlüssel: `GET /api/v1/admin/monitoring/resources/history?metric=gpu.device.<key>.utilization_percent`
 und `…memory_used_percent` liefern die gespeicherte Reihe des Geräts) sowie pro Gerät die OpenTelemetry-Metriken `hw.gpu.*`.
 
-<span class="ci-ui">Temperatur und Leistung erscheinen, wo der Treiber sie meldet: die Temperatur wie im Task-Manager, die Leistung nur mit der Treiberbibliothek des Herstellers (NVIDIA: mit dem Treiber installiert).</span>
-Ohne Gerät zeigt der Abschnitt <span class="ci-ui">Keine GPU-Messwerte</span> mit <span class="ci-ui">Keine GPU gefunden.</span> oder <span class="ci-ui">Nicht verfügbar: …</span> und dem Grund (zum
+<span class="ci-ui" data-key="MonGpuCounterHint">Temperatur und Leistung erscheinen, wo der Treiber sie meldet: die Temperatur wie im Task-Manager, die Leistung nur mit der Treiberbibliothek des Herstellers (NVIDIA: mit dem Treiber installiert).</span>
+Ohne Gerät zeigt der Abschnitt <span class="ci-ui" data-key="GpuUnavailable">Keine GPU-Messwerte</span> mit <span class="ci-ui" data-key="EmbHwReasonNoDevice">Keine GPU gefunden.</span> oder <span class="ci-ui">Nicht verfügbar: …</span> und dem Grund (zum
 Beispiel mit `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). Dies sind die Werte des Betriebssystems; ob die [lokalen KI-Modelle](./local-ai-models#the-gpu-vulkan-panel) eine GPU
 nutzen können, steht auf ihrer eigenen Seite.
 
@@ -250,23 +250,23 @@ die NVIDIA-Treiberbibliothek höchstens alle `ContextIndex:Monitoring:SystemMoni
 
 <Screenshot name="system-monitor/sensors" alt="Der Temperaturabschnitt: der heisseste Sensor im Zeitverlauf und die Sensortabelle oder der Grund, warum keine Sensoren vorhanden sind" />
 
-<span class="ci-ui">Sensoren, die das Betriebssystem ohne Administratorrechte bereitstellt, dazu die GPU-Temperaturen.</span> Das Diagramm
-zeigt den <span class="ci-ui">Heissester Sensor</span>; die Tabelle enthält <span class="ci-ui">Name</span>, <span class="ci-ui">Quelle</span>
-(`acpi`, `hwmon`, `thermal` oder die Quelle der GPU), <span class="ci-ui">Temperatur</span> (bei einem Abstand von höchstens 5 °C zum kritischen
-Wert hervorgehoben) und <span class="ci-ui">Kritisch</span>. Unter Windows: <span class="ci-ui">Windows meldet die ACPI-Thermalzonen des Mainboards;
+<span class="ci-ui" data-key="MonSensorsHint">Sensoren, die das Betriebssystem ohne Administratorrechte bereitstellt, dazu die GPU-Temperaturen.</span> Das Diagramm
+zeigt den <span class="ci-ui" data-key="DiagRptTemperature">Heissester Sensor</span>; die Tabelle enthält <span class="ci-ui" data-key="DiagRptName">Name</span>, <span class="ci-ui" data-key="ChatSource">Quelle</span>
+(`acpi`, `hwmon`, `thermal` oder die Quelle der GPU), <span class="ci-ui" data-key="ChatTemperature">Temperatur</span> (bei einem Abstand von höchstens 5 °C zum kritischen
+Wert hervorgehoben) und <span class="ci-ui" data-key="LogLevel_Critical">Kritisch</span>. Unter Windows: <span class="ci-ui" data-key="MonAcpiHint">Windows meldet die ACPI-Thermalzonen des Mainboards;
 das ist nicht unbedingt die Temperatur der CPU-Kerne.</span>
 
-Ohne Sensoren zeigt der Abschnitt <span class="ci-ui">Keine Temperatursensoren</span> und den Grund – meist unter macOS, in einem Container oder
+Ohne Sensoren zeigt der Abschnitt <span class="ci-ui" data-key="MonNoSensors">Keine Temperatursensoren</span> und den Grund – meist unter macOS, in einem Container oder
 auf einem Windows-Computer ohne ACPI-Thermalzonen. `ContextIndex:Monitoring:SystemMonitor:CollectSensors=false` schaltet sie aus.
 
 ## Container-Grenzen {#container-limits}
 
-Nur wenn ContextIndex in einer Linux-Control-Group läuft (Docker, Podman, Kubernetes, systemd): <span class="ci-ui">ContextIndex läuft in einer
+Nur wenn ContextIndex in einer Linux-Control-Group läuft (Docker, Podman, Kubernetes, systemd): <span class="ci-ui" data-key="MonContainerHint">ContextIndex läuft in einer
 Linux-Control-Group (Container). Deren Limits stehen neben den Werten des Hosts; die anderen Abschnitte zeigen den ganzen Host.</span> Die
-Daten: <span class="ci-ui">cgroup-Version</span>, <span class="ci-ui">CPU-Grenze</span> und <span class="ci-ui">Speichergrenze</span>
-(jeweils <span class="ci-ui">… (Host: …)</span> oder <span class="ci-ui">Unbegrenzt</span>), <span class="ci-ui">CPU-Nutzung des
-Containers</span>, <span class="ci-ui">Container-Speicher</span> und <span class="ci-ui">Prozesse und Threads</span>, mit dem Hinweis
-<span class="ci-ui">In einem Container sind Temperaturen, andere Prozesse und die Datenträger des Hosts meist nicht sichtbar.</span>
+Daten: <span class="ci-ui" data-key="CgroupVersion">cgroup-Version</span>, <span class="ci-ui" data-key="CpuLimit">CPU-Grenze</span> und <span class="ci-ui" data-key="MemoryLimit">Speichergrenze</span>
+(jeweils <span class="ci-ui">… (Host: …)</span> oder <span class="ci-ui" data-key="Unlimited">Unbegrenzt</span>), <span class="ci-ui" data-key="MonContainerCpu">CPU-Nutzung des
+Containers</span>, <span class="ci-ui" data-key="ContainerMemory">Container-Speicher</span> und <span class="ci-ui" data-key="MonContainerPids">Prozesse und Threads</span>, mit dem Hinweis
+<span class="ci-ui" data-key="MonContainerLimitations">In einem Container sind Temperaturen, andere Prozesse und die Datenträger des Hosts meist nicht sichtbar.</span>
 
 ## ContextIndex-Prozess {#contextindex-process}
 
@@ -280,23 +280,23 @@ Containers</span>, <span class="ci-ui">Container-Speicher</span> und <span class
   ]}
 />
 
-<span class="ci-ui">Was ContextIndex selbst nutzt (die anderen Abschnitte zeigen den ganzen Computer).</span>
+<span class="ci-ui" data-key="MonProcessHint">Was ContextIndex selbst nutzt (die anderen Abschnitte zeigen den ganzen Computer).</span>
 
-1. <span class="ci-ui">CPU von ContextIndex</span> und <span class="ci-ui">Speicher von ContextIndex</span> (Arbeitssatz, private Bytes,
+1. <span class="ci-ui" data-key="MonProcessCpuChart">CPU von ContextIndex</span> und <span class="ci-ui" data-key="MonProcessMemoryChart">Speicher von ContextIndex</span> (Arbeitssatz, private Bytes,
    verwalteter Heap) über den Zeitraum.
-2. Die Daten: <span class="ci-ui">ContextIndex-CPU</span>, <span class="ci-ui">Arbeitssatz des Prozesses</span>,
-   <span class="ci-ui">Private Bytes des Prozesses</span>, <span class="ci-ui">Verwalteter Heap</span> (<span class="ci-ui">reserviert
-   …</span>), <span class="ci-ui">Threads</span>, <span class="ci-ui">Handles</span>, <span class="ci-ui">Threadpool</span>
-   (<span class="ci-ui">… Threads · … wartende Arbeitselemente</span>), <span class="ci-ui">Speicherbereinigungen</span>,
-   <span class="ci-ui">GC-Pausenzeit</span> (mit der Zuweisungsrate), <span class="ci-ui">Prozess-E/A</span>,
-   <span class="ci-ui">Laufzeit</span>, <span class="ci-ui">Prozess-ID</span>, <span class="ci-ui">Version</span> und
-   <span class="ci-ui">Aktive Indizierungsläufe</span> (jeweils mit Projekt und Fortschritt, mit dem Lauf verlinkt).
-3. <span class="ci-ui">Kosten der Überwachung</span>: <span class="ci-ui">… pro Messung, alle … s</span> – die Dauer der letzten
+2. Die Daten: <span class="ci-ui" data-key="ProcessCpu">ContextIndex-CPU</span>, <span class="ci-ui" data-key="ProcessWorkingSet">Arbeitssatz des Prozesses</span>,
+   <span class="ci-ui" data-key="ProcessPrivateBytes">Private Bytes des Prozesses</span>, <span class="ci-ui" data-key="GcHeap">Verwalteter Heap</span> (<span class="ci-ui">reserviert
+   …</span>), <span class="ci-ui" data-key="Threads">Threads</span>, <span class="ci-ui" data-key="MonHandles">Handles</span>, <span class="ci-ui" data-key="ThreadPool">Threadpool</span>
+   (<span class="ci-ui">… Threads · … wartende Arbeitselemente</span>), <span class="ci-ui" data-key="GarbageCollections">Speicherbereinigungen</span>,
+   <span class="ci-ui" data-key="MonGcPause">GC-Pausenzeit</span> (mit der Zuweisungsrate), <span class="ci-ui" data-key="ProcessDiskIo">Prozess-E/A</span>,
+   <span class="ci-ui" data-key="DiagRptRuntime">Laufzeit</span>, <span class="ci-ui" data-key="ProcessId">Prozess-ID</span>, <span class="ci-ui" data-key="DiagRptVersion">Version</span> und
+   <span class="ci-ui" data-key="ActiveIndexingRuns">Aktive Indizierungsläufe</span> (jeweils mit Projekt und Fortschritt, mit dem Lauf verlinkt).
+3. <span class="ci-ui" data-key="MonCollectionCost">Kosten der Überwachung</span>: <span class="ci-ui">… pro Messung, alle … s</span> – die Dauer der letzten
    Messung. Bei einer Messung pro Sekunde sind es wenige Millisekunden, deutlich unter einem Prozent eines Prozessors.
 
 ## Zeitraum und Verlauf {#time-range-and-history}
 
-<span class="ci-ui">Live (5 min)</span> zeigt die letzten fünf Minuten, und jeder neue Messwert wird sofort bei seiner Erfassung an die Seite
+<span class="ci-ui" data-key="RangeLive5m">Live (5 min)</span> zeigt die letzten fünf Minuten, und jeder neue Messwert wird sofort bei seiner Erfassung an die Seite
 übertragen (es gibt keine Abfragen per Polling). Die Live-Ansicht pausiert automatisch, solange der Browser-Tab verborgen ist. Alle anderen Zeiträume stammen aus dem gespeicherten
 Verlauf und werden einmal pro Minute aktualisiert; die Zeile über den Abschnitten lautet dann <span class="ci-ui">… – … · … · Instanz …</span>
 (Zeitraum, Auflösung, Instanz). Die Auswahl selbst wird unter [Der Zeitraum](./api-analytics#the-time-range) erklärt.
@@ -304,15 +304,15 @@ Verlauf und werden einmal pro Minute aktualisiert; die Zeile über den Abschnitt
 | Zeitraum | Ein Punkt entspricht | Aufbewahrung (standardmässig) |
 |---|---|---|
 | Bis zu 1 Stunde | <span class="ci-ui">Einzelne Messwerte (alle … s)</span> (aus dem Arbeitsspeicher, sofern dieser Prozess während der ganzen Stunde lief) | 1 Stunde, nur im Arbeitsspeicher |
-| Bis zu 2 Tage | <span class="ci-ui">Minutenmittelwerte</span> | 7 Tage |
-| Bis zu 60 Tage | <span class="ci-ui">Stundenmittelwerte</span> | 365 Tage |
-| Länger | <span class="ci-ui">Tagesmittelwerte</span> | 1825 Tage (5 Jahre) |
+| Bis zu 2 Tage | <span class="ci-ui" data-key="ResolutionMinuteAverages">Minutenmittelwerte</span> | 7 Tage |
+| Bis zu 60 Tage | <span class="ci-ui" data-key="ResolutionHourlyAverages">Stundenmittelwerte</span> | 365 Tage |
+| Länger | <span class="ci-ui" data-key="ResolutionDailyAverages">Tagesmittelwerte</span> | 1825 Tage (5 Jahre) |
 
 Wenn die feineren Daten eines Zeitraums nicht mehr aufbewahrt werden, wird die nächstgröbere Auflösung verwendet. Das Messintervall (standardmässig 1 Sekunde, 1–300)
 und die Aufbewahrung werden in den [Überwachungseinstellungen](../administration/monitoring) festgelegt. Die Tooltips eines gespeicherten Zeitraums zeigen ausserdem
 Minimum, Maximum und 95. Perzentil jedes Punkts, sodass einsekündige Spitzen in den Mittelwerten nicht verloren gehen.
 
-Wenn mehrere ContextIndex-Instanzen in dieselbe Datenbank schreiben (Central-Modus), wählst du mit der Liste <span class="ci-ui">Instanz</span>
+Wenn mehrere ContextIndex-Instanzen in dieselbe Datenbank schreiben (Central-Modus), wählst du mit der Liste <span class="ci-ui" data-key="GroupBy_instance">Instanz</span>
 unter den Abschnitten, wessen Verlauf angezeigt wird. Die Live-Ansicht zeigt immer diesen Server. Der Instanzname wird über
 `ContextIndex:Monitoring:InstanceName` festgelegt (standardmässig der Name des Computers).
 
@@ -320,17 +320,17 @@ unter den Abschnitten, wessen Verlauf angezeigt wird. Die Live-Ansicht zeigt imm
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-ui">Die Überwachung ist deaktiviert</span> – <span class="ci-msg">Die Ressourcenüberwachung ist per Konfiguration ausgeschaltet (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Entferne die Einstellung oder setze sie auf `true` und starte neu. |
-| <span class="ci-msg">Die Ressourcendaten konnten nicht geladen werden.</span> | Die erste Messung oder die Einstellungen konnten nicht gelesen werden. | <span class="ci-ui">Erneut versuchen</span>; prüfe das Serverprotokoll. |
-| <span class="ci-msg">Der Ressourcenverlauf konnte nicht geladen werden.</span> | Der gespeicherte Verlauf konnte nicht gelesen werden. | <span class="ci-ui">Erneut versuchen</span> oder wähle einen anderen Zeitraum. |
-| <span class="ci-msg">Die letzte automatische Aktualisierung ist fehlgeschlagen; die angezeigten Werte sind eventuell veraltet.</span> | Bei einer Live-Aktualisierung konnte die Administratorrolle nicht erneut geprüft oder konnten die Daten nicht gelesen werden. | Lade die Seite neu; prüfe, ob der Server läuft. |
-| <span class="ci-ui">Warte auf Messwerte…</span> | Das Live-Zeitfenster ist noch leer. | Warte eine Sekunde. |
-| <span class="ci-ui">Auf diesem Betriebssystem nicht verfügbar.</span> | Der Wert existiert auf dieser Plattform nicht (zum Beispiel die Durchschnittslast unter Windows). | Erwartetes Verhalten. |
-| <span class="ci-ui">In diesem Container nicht sichtbar.</span> | Der Container blendet den Wert aus. | Erwartetes Verhalten. |
-| <span class="ci-ui">Das Betriebssystem meldet keine.</span> | Es gibt nichts dieser Art (keinen Auslagerungsspeicher, keine Sensoren). | Erwartetes Verhalten. |
-| <span class="ci-ui">In der Konfiguration ausgeschaltet.</span> | `CollectGpu` oder `CollectSensors` ist `false`. | Setze den Wert auf `true`, wenn du die Werte benötigst. |
-| <span class="ci-ui">Warte auf die zweite Messung (Raten brauchen zwei).</span> | Raten benötigen zwei Messungen. | Warte auf die nächste Messung. |
-| <span class="ci-ui">Konnte nicht gelesen werden.</span> | Die Betriebssystemschnittstelle ist fehlgeschlagen. | Prüfe das Serverprotokoll. |
+| <span class="ci-ui" data-key="MonitoringDisabledTitle">Die Überwachung ist deaktiviert</span> – <span class="ci-msg" data-key="MonitoringDisabledText">Die Ressourcenüberwachung ist per Konfiguration ausgeschaltet (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Entferne die Einstellung oder setze sie auf `true` und starte neu. |
+| <span class="ci-msg" data-key="SystemMonitorLoadFailed">Die Ressourcendaten konnten nicht geladen werden.</span> | Die erste Messung oder die Einstellungen konnten nicht gelesen werden. | <span class="ci-ui" data-key="AiRetry">Erneut versuchen</span>; prüfe das Serverprotokoll. |
+| <span class="ci-msg" data-key="ResourceHistoryLoadFailed">Der Ressourcenverlauf konnte nicht geladen werden.</span> | Der gespeicherte Verlauf konnte nicht gelesen werden. | <span class="ci-ui" data-key="AiRetry">Erneut versuchen</span> oder wähle einen anderen Zeitraum. |
+| <span class="ci-msg" data-key="MonitorRefreshFailed">Die letzte automatische Aktualisierung ist fehlgeschlagen; die angezeigten Werte sind eventuell veraltet.</span> | Bei einer Live-Aktualisierung konnte die Administratorrolle nicht erneut geprüft oder konnten die Daten nicht gelesen werden. | Lade die Seite neu; prüfe, ob der Server läuft. |
+| <span class="ci-ui" data-key="LiveUsageEmpty">Warte auf Messwerte…</span> | Das Live-Zeitfenster ist noch leer. | Warte eine Sekunde. |
+| <span class="ci-ui" data-key="MonNaPlatform">Auf diesem Betriebssystem nicht verfügbar.</span> | Der Wert existiert auf dieser Plattform nicht (zum Beispiel die Durchschnittslast unter Windows). | Erwartetes Verhalten. |
+| <span class="ci-ui" data-key="MonNaContainer">In diesem Container nicht sichtbar.</span> | Der Container blendet den Wert aus. | Erwartetes Verhalten. |
+| <span class="ci-ui" data-key="MonNaNone">Das Betriebssystem meldet keine.</span> | Es gibt nichts dieser Art (keinen Auslagerungsspeicher, keine Sensoren). | Erwartetes Verhalten. |
+| <span class="ci-ui" data-key="MonNaDisabled">In der Konfiguration ausgeschaltet.</span> | `CollectGpu` oder `CollectSensors` ist `false`. | Setze den Wert auf `true`, wenn du die Werte benötigst. |
+| <span class="ci-ui" data-key="MonNaWarmup">Warte auf die zweite Messung (Raten brauchen zwei).</span> | Raten benötigen zwei Messungen. | Warte auf die nächste Messung. |
+| <span class="ci-ui" data-key="MonNaError">Konnte nicht gelesen werden.</span> | Die Betriebssystemschnittstelle ist fehlgeschlagen. | Prüfe das Serverprotokoll. |
 
 ## Datenschutz {#privacy}
 
@@ -346,7 +346,7 @@ werden nur Administratoren angezeigt.
   ein CPU- oder Arbeitsspeicherbudget für die Indizierung fest (`ContextIndex:Monitoring:Budgets`, siehe die [Konfigurationsreferenz](../administration/configuration-reference)).
 - **Der Datenträger wird voll.** *Laufwerke* markiert das Laufwerk des Datenverzeichnisses; die [Betriebsübersicht](./operations-dashboard) zeigt
   ebenfalls den freien Speicherplatz, und beim Erreichen der Schwelle wird ein Alarm ausgelöst.
-- **Die Spitze der letzten Woche.** Wähle <span class="ci-ui">7 Tage</span> und bewege den Mauszeiger über die Spitze: Der Tooltip zeigt das Maximum dieses Punkts.
+- **Die Spitze der letzten Woche.** Wähle <span class="ci-ui" data-key="Range7d">7 Tage</span> und bewege den Mauszeiger über die Spitze: Der Tooltip zeigt das Maximum dieses Punkts.
 
 ## Verwandte Seiten {#related-pages}
 

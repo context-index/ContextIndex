@@ -46,7 +46,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 
 | المسار | المحتوى |
 |---|---|
-| `docs/` | الصفحات الإنجليزية، بمجلد لكل قسم: `getting-started`، `installation`، `user-guide`، `administration`، `developer-guide`، `cli`، `mcp`، `http-api`، `troubleshooting`، `benchmarks`، `about` |
+| `docs/` | الصفحات الإنجليزية، بمجلد لكل قسم: `getting-started`، `installation`، `user-guide`، `administration`، `plugins`، `developer-guide`، `cli`، `mcp`، `http-api`، `troubleshooting`، `benchmarks`، `about` |
 | `sidebars.ts` | بنية المعلومات: كل قسم وصفحة حسب ترتيب القراءة. يجب إضافة أي صفحة جديدة هنا. |
 | `i18n/<locale>/` | الترجمات (راجع [ترجمة الصفحات](#translating-pages)) |
 | `src/css/custom.css` | السمة: رموز ألوان المنتج (الفاتحة والداكنة)، والخطوط، والتنقل، والجداول، والتنبيهات، وأنماط `ci-ui` و`ci-msg` |

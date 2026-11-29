@@ -26,15 +26,15 @@ La page de connexion se trouve à l'adresse `/account/login`. Toutes les pages d
 />
 
 1. Le message de la dernière tentative (voir [les messages](#the-messages)).
-2. <span class="ci-ui">Nom d'utilisateur</span> : jusqu'à 64 caractères. Il ne s'agit ni du nom d'affichage ni de l'adresse e-mail.
-3. <span class="ci-ui">Mot de passe</span> : jusqu'à 256 caractères.
-4. <span class="ci-ui">Se connecter</span>.
+2. <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> : jusqu'à 64 caractères. Il ne s'agit ni du nom d'affichage ni de l'adresse e-mail.
+3. <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span> : jusqu'à 256 caractères.
+4. <span class="ci-ui" data-key="MailLinkButton">Se connecter</span>.
 5. Le bouton de connexion d'entreprise. Il s'affiche uniquement lorsque l'authentification unique est configurée ; son texte est défini par l'administrateur
    (`ContextIndex:Oidc:DisplayName`, par défaut <span class="ci-ui">Company sign-in</span>).
 
-L'image montre la page sans les éléments facultatifs. Selon le serveur, elle propose aussi <span class="ci-ui">Se connecter avec une clé d'accès</span>,
-<span class="ci-ui">Mot de passe oublié ?</span>, <span class="ci-ui">Utiliser un code de récupération</span> (toujours) et
-<span class="ci-ui">M'envoyer un lien de connexion par e-mail</span> ; chacun est expliqué dans [Connexion et sécurité du
+L'image montre la page sans les éléments facultatifs. Selon le serveur, elle propose aussi <span class="ci-ui" data-key="SignInWithPasskey">Se connecter avec une clé d'accès</span>,
+<span class="ci-ui" data-key="ForgotPassword">Mot de passe oublié ?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Utiliser un code de récupération</span> (toujours) et
+<span class="ci-ui" data-key="SignInLinkOffer">M'envoyer un lien de connexion par e-mail</span> ; chacun est expliqué dans [Connexion et sécurité du
 compte](../user-guide/signing-in#the-sign-in-page). Il n'y a pas d'option *Se souvenir de moi* : la connexion dure jusqu'à ce que vous vous déconnectiez, fermiez le navigateur
 ou restiez inactif pendant 8 heures. (*Mémoriser cet appareil* à la deuxième étape permet uniquement de sauter le second facteur.)
 
@@ -42,14 +42,14 @@ ou restiez inactif pendant 8 heures. (*Mémoriser cet appareil* à la deuxième 
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Nom d'utilisateur ou mot de passe non valide.</span> | Le mot de passe est incorrect, **ou** le nom d'utilisateur n'existe pas, **ou** le compte est désactivé. Pour des raisons de sécurité, les trois cas produisent le même message. | Vérifiez le nom d'utilisateur (et non le nom d'affichage) et la disposition du clavier. Un administrateur peut voir dans **Utilisateurs et accès** si le compte existe et s'il est <span class="ci-ui">Actif</span> ou <span class="ci-ui">Désactivé</span>. |
-| <span class="ci-msg">Le compte est temporairement verrouillé après un trop grand nombre de tentatives infructueuses.</span> | 5 mots de passe incorrects consécutifs : le compte est verrouillé pendant 15 minutes. Pendant le verrouillage, même le mot de passe correct produit ce message. | Attendez 15 minutes ou demandez à un administrateur de [le déverrouiller](#locked-out). |
-| <span class="ci-msg">La connexion externe a échoué ou n'est pas autorisée.</span> | La connexion d'entreprise a échoué ou a été refusée. | Voir [Connexion d'entreprise (OIDC)](#company-sign-in-oidc). |
-| <span class="ci-msg">La connexion a pris trop de temps. Reconnectez-vous.</span> | La deuxième étape ([vérification en deux étapes](#two-step-verification)) n'a pas été terminée dans les 10 minutes, ou le serveur a redémarré entre-temps. | Reconnectez-vous. |
-| <span class="ci-msg">Trop de codes erronés. Attendez 15 minutes, puis reconnectez-vous.</span> | 5 codes incorrects ou vérifications de clé d'accès échouées à la deuxième étape en 15 minutes. | Attendez 15 minutes ; vérifiez l'horloge du téléphone pour les codes de l'application d'authentification ; ou utilisez un code de récupération. |
-| Une page d'erreur *Une erreur s'est produite* avec <span class="ci-ui">Une erreur inattendue s'est produite.</span> et un identifiant de requête, juste après avoir sélectionné Se connecter | Trop de tentatives depuis votre adresse (HTTP 429), ou le formulaire était trop ancien (son jeton de sécurité a expiré, HTTP 400). | Attendez jusqu'à 5 minutes ; rechargez la page de connexion avant de réessayer. Voir [Trop de tentatives](#too-many-attempts). |
+| <span class="ci-msg" data-key="LoginInvalid">Nom d'utilisateur ou mot de passe non valide.</span> | Le mot de passe est incorrect, **ou** le nom d'utilisateur n'existe pas, **ou** le compte est désactivé. Pour des raisons de sécurité, les trois cas produisent le même message. | Vérifiez le nom d'utilisateur (et non le nom d'affichage) et la disposition du clavier. Un administrateur peut voir dans **Utilisateurs et accès** si le compte existe et s'il est <span class="ci-ui" data-key="Active">Actif</span> ou <span class="ci-ui" data-key="Disabled">Désactivé</span>. |
+| <span class="ci-msg" data-key="LoginLocked">Le compte est temporairement verrouillé après un trop grand nombre de tentatives infructueuses.</span> | 5 mots de passe incorrects consécutifs : le compte est verrouillé pendant 15 minutes. Pendant le verrouillage, même le mot de passe correct produit ce message. | Attendez 15 minutes ou demandez à un administrateur de [le déverrouiller](#locked-out). |
+| <span class="ci-msg" data-key="LoginExternalFailed">La connexion externe a échoué ou n'est pas autorisée.</span> | La connexion d'entreprise a échoué ou a été refusée. | Voir [Connexion d'entreprise (OIDC)](#company-sign-in-oidc). |
+| <span class="ci-msg" data-key="LoginSecondStepExpired">La connexion a pris trop de temps. Reconnectez-vous.</span> | La deuxième étape ([vérification en deux étapes](#two-step-verification)) n'a pas été terminée dans les 10 minutes, ou le serveur a redémarré entre-temps. | Reconnectez-vous. |
+| <span class="ci-msg" data-key="LoginSecondStepThrottled">Trop de codes erronés. Attendez 15 minutes, puis reconnectez-vous.</span> | 5 codes incorrects ou vérifications de clé d'accès échouées à la deuxième étape en 15 minutes. | Attendez 15 minutes ; vérifiez l'horloge du téléphone pour les codes de l'application d'authentification ; ou utilisez un code de récupération. |
+| Une page d'erreur *Une erreur s'est produite* avec <span class="ci-ui" data-key="UnexpectedError">Une erreur inattendue s'est produite.</span> et un identifiant de requête, juste après avoir sélectionné Se connecter | Trop de tentatives depuis votre adresse (HTTP 429), ou le formulaire était trop ancien (son jeton de sécurité a expiré, HTTP 400). | Attendez jusqu'à 5 minutes ; rechargez la page de connexion avant de réessayer. Voir [Trop de tentatives](#too-many-attempts). |
 | La page se recharge sans message et vous revenez à la page de connexion | Le navigateur n'a pas conservé le cookie de connexion. | Voir [Connecté, mais redirigé vers la page de connexion](#signed-in-but-sent-back-to-the-sign-in-page). |
-| <span class="ci-ui">Accès refusé</span> : <span class="ci-ui">Vous n'êtes pas autorisé à ouvrir cette page.</span> | Vous êtes connecté, mais votre rôle ne vous autorise pas à ouvrir cette page (par exemple, une page d'administration pour un Lecteur). | Demandez à un administrateur le rôle ou l'autorisation d'accès au projet nécessaire. <span class="ci-ui">Retour à la vue d'ensemble</span> permet de revenir en arrière. |
+| <span class="ci-ui" data-key="AccessDenied">Accès refusé</span> : <span class="ci-ui" data-key="AccessDeniedText">Vous n'êtes pas autorisé à ouvrir cette page.</span> | Vous êtes connecté, mais votre rôle ne vous autorise pas à ouvrir cette page (par exemple, une page d'administration pour un Lecteur). | Demandez à un administrateur le rôle ou l'autorisation d'accès au projet nécessaire. <span class="ci-ui" data-key="BackToOverview">Retour à la vue d'ensemble</span> permet de revenir en arrière. |
 
 ## Compte verrouillé {#locked-out}
 
@@ -63,8 +63,8 @@ ou restiez inactif pendant 8 heures. (*Mémoriser cet appareil* à la deuxième 
 Lorsqu'un compte est verrouillé, ses sessions de navigateur ouvertes se terminent en une minute environ et ses jetons OAuth (clients MCP distants) sont
 refusés. Ses clés d'API continuent de fonctionner.
 
-**Déverrouiller.** La liste des comptes sous **Administration → Utilisateurs et accès** affiche le statut <span class="ci-ui">Verrouillé</span> et, pour
-les administrateurs, le bouton <span class="ci-ui">Déverrouiller</span> sur la ligne du compte : il met fin au verrouillage et remet à zéro le compteur des
+**Déverrouiller.** La liste des comptes sous **Administration → Utilisateurs et accès** affiche le statut <span class="ci-ui" data-key="LockedOut">Verrouillé</span> et, pour
+les administrateurs, le bouton <span class="ci-ui" data-key="UnlockUser">Déverrouiller</span> sur la ligne du compte : il met fin au verrouillage et remet à zéro le compteur des
 échecs de connexion sans modifier le mot de passe ni mettre fin aux sessions, puis confirme avec <span class="ci-ui">… a été déverrouillé et peut se reconnecter.</span>
 ([Déverrouiller un compte](../administration/users-and-access#unlock-an-account)). Un administrateur ayant accès au serveur peut
 faire de même avec la CLI :
@@ -81,11 +81,11 @@ prend simplement fin après 15 minutes.
 
 | Qui | Comment | Effet |
 |---|---|---|
-| L'utilisateur, avec un code de récupération | Page de connexion → <span class="ci-ui">Utiliser un code de récupération</span> : nom d'utilisateur, un code, nouveau mot de passe saisi deux fois | Nouveau mot de passe, verrouillage levé, toutes les sessions se terminent. Le code est consommé. [Détails](../user-guide/signing-in#reset-with-a-recovery-code). |
-| L'utilisateur, par e-mail | Page de connexion → <span class="ci-ui">Mot de passe oublié ?</span> (uniquement si l'envoi d'e-mails fonctionne, voir [ci-dessous](#forgot-password-is-missing)) | Un lien valable 30 minutes, à usage unique ; même effet. |
-| Un administrateur, dans l'interface | **Utilisateurs et accès**, l'icône de clé <span class="ci-ui">Réinitialiser le mot de passe</span> de l'utilisateur : nouveau mot de passe saisi deux fois | <span class="ci-ui">Le mot de passe de … a été réinitialisé.</span> Les sessions de l'utilisateur se terminent. Met également fin à un verrouillage (la liste affiche immédiatement <span class="ci-ui">Actif</span>). L'utilisateur enregistre de nouveaux codes de récupération à la prochaine connexion. Non proposé pour les comptes externes (SSO). |
+| L'utilisateur, avec un code de récupération | Page de connexion → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Utiliser un code de récupération</span> : nom d'utilisateur, un code, nouveau mot de passe saisi deux fois | Nouveau mot de passe, verrouillage levé, toutes les sessions se terminent. Le code est consommé. [Détails](../user-guide/signing-in#reset-with-a-recovery-code). |
+| L'utilisateur, par e-mail | Page de connexion → <span class="ci-ui" data-key="ForgotPassword">Mot de passe oublié ?</span> (uniquement si l'envoi d'e-mails fonctionne, voir [ci-dessous](#forgot-password-is-missing)) | Un lien valable 30 minutes, à usage unique ; même effet. |
+| Un administrateur, dans l'interface | **Utilisateurs et accès**, l'icône de clé <span class="ci-ui" data-key="ResetPassword">Réinitialiser le mot de passe</span> de l'utilisateur : nouveau mot de passe saisi deux fois | <span class="ci-ui">Le mot de passe de … a été réinitialisé.</span> Les sessions de l'utilisateur se terminent. Met également fin à un verrouillage (la liste affiche immédiatement <span class="ci-ui" data-key="Active">Actif</span>). L'utilisateur enregistre de nouveaux codes de récupération à la prochaine connexion. Non proposé pour les comptes externes (SSO). |
 | Un administrateur, sur le serveur | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Déverrouille également le compte ; nouveaux codes de récupération à la prochaine connexion. N'active pas un compte désactivé. |
-| L'utilisateur, connecté | Profil → <span class="ci-ui">Changer le mot de passe</span> : <span class="ci-ui">Mot de passe actuel</span>, <span class="ci-ui">Nouveau mot de passe</span>, <span class="ci-ui">Confirmer le mot de passe</span> | <span class="ci-ui">Votre mot de passe a été modifié. Vos sessions se terminent dans la minute, y compris celle-ci : reconnectez-vous avec le nouveau mot de passe.</span> Toutes les sessions du compte se terminent en une minute environ (lors de la vérification des sessions), dans tous les navigateurs, tout comme les jetons OAuth des clients MCP connectés ; les clés d'API continuent de fonctionner. |
+| L'utilisateur, connecté | Profil → <span class="ci-ui" data-key="ChangePassword">Changer le mot de passe</span> : <span class="ci-ui" data-key="CurrentPassword">Mot de passe actuel</span>, <span class="ci-ui" data-key="NewPassword">Nouveau mot de passe</span>, <span class="ci-ui" data-key="ConfirmPassword">Confirmer le mot de passe</span> | <span class="ci-ui" data-key="PasswordChanged">Votre mot de passe a été modifié. Vos sessions se terminent dans la minute, y compris celle-ci : reconnectez-vous avec le nouveau mot de passe.</span> Toutes les sessions du compte se terminent en une minute environ (lors de la vérification des sessions), dans tous les navigateurs, tout comme les jetons OAuth des clients MCP connectés ; les clés d'API continuent de fonctionner. |
 
 `contextindex reset-password` demande le nouveau mot de passe (`New password (min. 12 characters): `) ou le lit dans la variable
 d'environnement `CONTEXTINDEX_ADMIN_PASSWORD`. Sans terminal (un script, `docker compose exec -T`), cette variable est obligatoire :
@@ -111,32 +111,32 @@ Règles de mot de passe : au moins **12 caractères**, dont au moins **4 caract
 |---|---|
 | <span class="ci-msg">Passwords must be at least 12 characters.</span> | Trop court. |
 | <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Par exemple `abcabcabcabc`. |
-| <span class="ci-msg">Les mots de passe ne correspondent pas.</span> | Le mot de passe et sa confirmation diffèrent. |
+| <span class="ci-msg" data-key="PasswordMismatch">Les mots de passe ne correspondent pas.</span> | Le mot de passe et sa confirmation diffèrent. |
 | <span class="ci-msg">Incorrect password.</span> | Changement du mot de passe : le mot de passe actuel est incorrect. |
-| <span class="ci-msg">Trop de mots de passe actuels incorrects. Réessayez dans 15 minutes.</span> | Changement du mot de passe : 5 mots de passe actuels incorrects en 15 minutes. |
+| <span class="ci-msg" data-key="Svc_PasswordChangeThrottled">Trop de mots de passe actuels incorrects. Réessayez dans 15 minutes.</span> | Changement du mot de passe : 5 mots de passe actuels incorrects en 15 minutes. |
 
 **Personne ne connaît de mot de passe administrateur.** Sur le serveur : `contextindex reset-password <administrator>`. L'interface elle-même
-empêche de perdre le dernier administrateur (<span class="ci-msg">Au moins un administrateur activé est requis.</span>,
-<span class="ci-msg">Vous ne pouvez pas désactiver ni rétrograder votre propre compte.</span>). `contextindex setup-admin` fonctionne uniquement lorsqu'aucun utilisateur
+empêche de perdre le dernier administrateur (<span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">Au moins un administrateur activé est requis.</span>,
+<span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Vous ne pouvez pas désactiver ni rétrograder votre propre compte.</span>). `contextindex setup-admin` fonctionne uniquement lorsqu'aucun utilisateur
 n'existe (<span class="ci-msg">error: An administrator already exists.</span>).
 
 ## « Mot de passe oublié ? » est absent {#forgot-password-is-missing}
 
-Le lien apparaît uniquement si l'envoi d'e-mails fonctionne : le canal e-mail est activé avec un serveur et un expéditeur, <span class="ci-ui">Réinitialisation du mot de passe par e-mail</span>
+Le lien apparaît uniquement si l'envoi d'e-mails fonctionne : le canal e-mail est activé avec un serveur et un expéditeur, <span class="ci-ui" data-key="NtfEmailPasswordReset">Réinitialisation du mot de passe par e-mail</span>
 est activé, le dernier message de test avec les paramètres **actuels** a été envoyé avec succès et une adresse publique pour le lien est connue.
 Toute modification d'un paramètre SMTP ou du mot de passe nécessite un nouveau test. Les administrateurs voient la raison dans
 [Utilisateurs et accès](../administration/users-and-access#password-reset-by-e-mail-is-not-available) et la corrigent sous
-[Notifications → E-mail](../administration/notifications#password-reset-by-e-mail) (puis <span class="ci-ui">Envoyer un e-mail de test</span>).
+[Notifications → E-mail](../administration/notifications#password-reset-by-e-mail) (puis <span class="ci-ui" data-key="NtfSendTestEmail">Envoyer un e-mail de test</span>).
 En attendant, les utilisateurs utilisent un code de récupération.
 
 **Le lien a été envoyé, mais rien n'est arrivé.** Seuls les comptes locaux activés disposant d'une adresse e-mail reçoivent un lien, au maximum 3 par heure ; la réponse
 sur la page est la même dans tous les cas. Vérifiez le dossier de courrier indésirable, l'adresse e-mail du compte et l'entrée du journal d'audit
-`user.password-reset-requested` (envoyé, non envoyé, limité). Un lien expiré ou déjà utilisé affiche <span class="ci-msg">Ce lien n'est pas valide, a déjà été utilisé ou a expiré (les liens sont valables 30 minutes).</span>
+`user.password-reset-requested` (envoyé, non envoyé, limité). Un lien expiré ou déjà utilisé affiche <span class="ci-msg" data-key="ResetLinkInvalid">Ce lien n'est pas valide, a déjà été utilisé ou a expiré (les liens sont valables 30 minutes).</span>
 
 ## Codes de récupération perdus {#lost-recovery-codes}
 
-- **Vous êtes encore connecté quelque part ou vous connaissez le mot de passe :** Profil → <span class="ci-ui">Codes de récupération</span> → <span
-  class="ci-ui">Créer de nouveaux codes de récupération</span> avec votre mot de passe. Les anciens codes cessent de fonctionner.
+- **Vous êtes encore connecté quelque part ou vous connaissez le mot de passe :** Profil → <span class="ci-ui" data-key="RecoveryCodesTitle">Codes de récupération</span> → <span
+  class="ci-ui" data-key="RecoveryCodesRegenerate">Créer de nouveaux codes de récupération</span> avec votre mot de passe. Les anciens codes cessent de fonctionner.
 - **Ni l'un ni l'autre :** demandez à un administrateur de réinitialiser votre mot de passe (vous enregistrerez alors de nouveaux codes à la prochaine connexion), ou un opérateur exécute
   `contextindex reset-password <user>` sur le serveur.
 
@@ -144,9 +144,9 @@ sur la page est la même dans tous les cas. Vérifiez le dossier de courrier ind
 
 Un nouveau téléphone, une clé de sécurité perdue, une adresse e-mail qui ne fonctionne plus :
 
-1. Utilisez un **code de récupération** à la deuxième étape : <span class="ci-ui">Autres moyens de confirmation</span> → <span class="ci-ui">Utiliser un code de récupération</span>.
+1. Utilisez un **code de récupération** à la deuxième étape : <span class="ci-ui" data-key="TwoFactorOtherWays">Autres moyens de confirmation</span> → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Utiliser un code de récupération</span>.
    Puis, dans la section **Sécurité** du profil, retirez la méthode perdue et ajoutez-en une nouvelle.
-2. Vous n'avez pas non plus de codes : un administrateur sélectionne <span class="ci-ui">Réinitialiser les méthodes de connexion</span> dans
+2. Vous n'avez pas non plus de codes : un administrateur sélectionne <span class="ci-ui" data-key="ResetSignInMethods">Réinitialiser les méthodes de connexion</span> dans
    [Utilisateurs et accès](../administration/users-and-access#reset-sign-in-methods). Toutes les clés d'accès et tous les seconds facteurs sont retirés ; vous enregistrez de nouveaux
    codes de récupération à la prochaine connexion et configurez à nouveau un second facteur si cela est obligatoire.
 3. Aucun administrateur ne peut se connecter : sur le serveur, `contextindex reset-sign-in-methods <user>` ([CLI](../cli/users#reset-sign-in-methods)).
@@ -155,31 +155,31 @@ Un nouveau téléphone, une clé de sécurité perdue, une adresse e-mail qui ne
 
 | Symptôme ou message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Le code n'est pas valide. Vérifiez-le et réessayez.</span> avec une application d'authentification | L'horloge du téléphone présente un décalage de plus de 30 secondes, ou le code a déjà été utilisé. | Activez le réglage automatique de l'heure sur le téléphone ; attendez le code suivant. |
-| <span class="ci-msg">Le code n'a pas pu être envoyé. Choisissez une autre méthode ou utilisez un code de récupération.</span> | Le serveur de messagerie ou le fournisseur de SMS a rencontré une erreur. | Utilisez une autre méthode ou un code de récupération ; les administrateurs envoient un test sous Notifications ou Méthodes de connexion. |
-| Aucun code n'arrive par e-mail ou SMS | Dossier de courrier indésirable ; adresse ou numéro incorrect ; retard chez le fournisseur. Les codes sont valables 10 minutes. | <span class="ci-ui">Envoyer un nouveau code</span> après 30 secondes (au maximum 5 en 15 minutes). |
-| <span class="ci-msg">Cette méthode ne peut pas être utilisée pour le moment. Choisissez-en une autre ou utilisez un code de récupération.</span> | Un administrateur a interdit la méthode, ou l'envoi d'e-mails ou de SMS a cessé de fonctionner (aucun test réussi avec les paramètres actuels). | Utilisez une autre méthode ou un code de récupération ; les administrateurs vérifient les [Méthodes de connexion](../administration/sign-in-methods). |
-| <span class="ci-ui">Configurer la vérification en deux étapes</span> apparaît après le mot de passe et aucune autre page ne peut être ouverte | Un administrateur exige un second facteur et le compte n'en possède aucun (administrateurs : aucun autre que les SMS). | Configurez-en un ou déconnectez-vous. |
+| <span class="ci-msg" data-key="Svc_SignInCodeInvalid">Le code n'est pas valide. Vérifiez-le et réessayez.</span> avec une application d'authentification | L'horloge du téléphone présente un décalage de plus de 30 secondes, ou le code a déjà été utilisé. | Activez le réglage automatique de l'heure sur le téléphone ; attendez le code suivant. |
+| <span class="ci-msg" data-key="TwoFactorSendFailed">Le code n'a pas pu être envoyé. Choisissez une autre méthode ou utilisez un code de récupération.</span> | Le serveur de messagerie ou le fournisseur de SMS a rencontré une erreur. | Utilisez une autre méthode ou un code de récupération ; les administrateurs envoient un test sous Notifications ou Méthodes de connexion. |
+| Aucun code n'arrive par e-mail ou SMS | Dossier de courrier indésirable ; adresse ou numéro incorrect ; retard chez le fournisseur. Les codes sont valables 10 minutes. | <span class="ci-ui" data-key="TwoFactorResend">Envoyer un nouveau code</span> après 30 secondes (au maximum 5 en 15 minutes). |
+| <span class="ci-msg" data-key="TwoFactorUnavailable">Cette méthode ne peut pas être utilisée pour le moment. Choisissez-en une autre ou utilisez un code de récupération.</span> | Un administrateur a interdit la méthode, ou l'envoi d'e-mails ou de SMS a cessé de fonctionner (aucun test réussi avec les paramètres actuels). | Utilisez une autre méthode ou un code de récupération ; les administrateurs vérifient les [Méthodes de connexion](../administration/sign-in-methods). |
+| <span class="ci-ui" data-key="TwoFactorSetupTitle">Configurer la vérification en deux étapes</span> apparaît après le mot de passe et aucune autre page ne peut être ouverte | Un administrateur exige un second facteur et le compte n'en possède aucun (administrateurs : aucun autre que les SMS). | Configurez-en un ou déconnectez-vous. |
 | *Mémoriser cet appareil* a disparu, ou l'appareil demande une nouvelle confirmation | L'administrateur a réduit le nombre de jours ou désactivé l'option, le mot de passe a été réinitialisé, une méthode a été retirée, ou l'utilisateur a choisi *Oublier les appareils mémorisés*. | Confirmez à nouveau avec le second facteur. |
 
 ## Clés d'accès {#passkeys}
 
 | Symptôme ou message | Cause | Solution |
 |---|---|---|
-| Aucun bouton <span class="ci-ui">Se connecter avec une clé d'accès</span> | Les clés d'accès ne sont pas autorisées, ou l'adresse ne constitue pas un contexte sécurisé avec un nom d'hôte. | Ouvrez ContextIndex en HTTPS, ou à l'adresse `http://localhost:5184` sur la machine elle-même. |
+| Aucun bouton <span class="ci-ui" data-key="SignInWithPasskey">Se connecter avec une clé d'accès</span> | Les clés d'accès ne sont pas autorisées, ou l'adresse ne constitue pas un contexte sécurisé avec un nom d'hôte. | Ouvrez ContextIndex en HTTPS, ou à l'adresse `http://localhost:5184` sur la machine elle-même. |
 | <span class="ci-msg">Les clés d'accès ne fonctionnent pas avec une adresse IP. Ouvrez ContextIndex à l'adresse … pour les utiliser.</span> | La page a été ouverte à l'adresse `http://127.0.0.1:5184`. | Utilisez l'adresse indiquée par le message (`http://localhost:5184`). |
-| <span class="ci-msg">Les clés d'accès nécessitent HTTPS (ou http://localhost sur cette machine). Demandez à un administrateur de configurer HTTPS.</span> | `http://` non chiffré avec un nom d'hôte. | Utilisez HTTPS via un proxy inverse ([Méthodes de connexion](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
+| <span class="ci-msg" data-key="PasskeyNeedsHttps">Les clés d'accès nécessitent HTTPS (ou http://localhost sur cette machine). Demandez à un administrateur de configurer HTTPS.</span> | `http://` non chiffré avec un nom d'hôte. | Utilisez HTTPS via un proxy inverse ([Méthodes de connexion](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
 | <span class="ci-msg">Les clés d'accès de ce serveur appartiennent à …. Ouvrez ContextIndex à cette adresse pour les utiliser.</span> | La page a été ouverte sous un nom d'hôte différent de l'identifiant de la partie de confiance. | Utilisez l'adresse indiquée ou, si vous êtes administrateur, corrigez `ContextIndex:Passkeys` / `PublicBaseUrl` avant que les utilisateurs n'enregistrent des clés d'accès. |
-| <span class="ci-msg">La clé d'accès ne vous a pas connecté. Elle appartient peut-être à un autre serveur ou à un autre compte, ou elle a été retirée. Connectez-vous plutôt avec votre mot de passe.</span> | La clé d'accès a été retirée, appartient à une autre installation, ou l'identifiant de la partie de confiance a changé. | Connectez-vous avec le mot de passe et ajoutez à nouveau la clé d'accès. |
-| <span class="ci-msg">La demande de clé d'accès a été fermée. Réessayez quand vous êtes prêt.</span> | La boîte de dialogue du navigateur a été annulée. | Réessayez. |
+| <span class="ci-msg" data-key="PasskeySignInFailed">La clé d'accès ne vous a pas connecté. Elle appartient peut-être à un autre serveur ou à un autre compte, ou elle a été retirée. Connectez-vous plutôt avec votre mot de passe.</span> | La clé d'accès a été retirée, appartient à une autre installation, ou l'identifiant de la partie de confiance a changé. | Connectez-vous avec le mot de passe et ajoutez à nouveau la clé d'accès. |
+| <span class="ci-msg" data-key="PasskeyCancelled">La demande de clé d'accès a été fermée. Réessayez quand vous êtes prêt.</span> | La boîte de dialogue du navigateur a été annulée. | Réessayez. |
 
 ## Liens de connexion {#sign-in-links}
 
 | Symptôme ou message | Cause | Solution |
 |---|---|---|
-| Aucun <span class="ci-ui">M'envoyer un lien de connexion par e-mail</span> | Les liens de connexion sont désactivés (par défaut), l'envoi d'e-mails ne fonctionne pas, ou aucune adresse publique n'est connue. | Administrateurs : [Méthodes de connexion](../administration/sign-in-methods#allowed-methods). |
-| <span class="ci-msg">Ce lien de connexion a été demandé dans un autre navigateur. Ouvrez-le dans le navigateur où vous l'avez demandé, ou demandez-en un nouveau ici.</span> | Le lien est lié au navigateur qui l'a demandé (par exemple, demandé sur l'ordinateur portable, ouvert sur le téléphone). | Ouvrez-le dans ce navigateur ou demandez un nouveau lien dans celui-ci. |
-| <span class="ci-msg">Ce lien de connexion n'est pas valide : il a déjà été utilisé, a expiré ou est incomplet. Demandez-en un nouveau.</span> | Le lien a été utilisé, date de plus de 15 minutes, a été tronqué par le client de messagerie, ou le serveur a redémarré. | Demandez un nouveau lien. |
+| Aucun <span class="ci-ui" data-key="SignInLinkOffer">M'envoyer un lien de connexion par e-mail</span> | Les liens de connexion sont désactivés (par défaut), l'envoi d'e-mails ne fonctionne pas, ou aucune adresse publique n'est connue. | Administrateurs : [Méthodes de connexion](../administration/sign-in-methods#allowed-methods). |
+| <span class="ci-msg" data-key="SignInLinkOtherBrowser">Ce lien de connexion a été demandé dans un autre navigateur. Ouvrez-le dans le navigateur où vous l'avez demandé, ou demandez-en un nouveau ici.</span> | Le lien est lié au navigateur qui l'a demandé (par exemple, demandé sur l'ordinateur portable, ouvert sur le téléphone). | Ouvrez-le dans ce navigateur ou demandez un nouveau lien dans celui-ci. |
+| <span class="ci-msg" data-key="SignInLinkInvalid">Ce lien de connexion n'est pas valide : il a déjà été utilisé, a expiré ou est incomplet. Demandez-en un nouveau.</span> | Le lien a été utilisé, date de plus de 15 minutes, a été tronqué par le client de messagerie, ou le serveur a redémarré. | Demandez un nouveau lien. |
 | Après le lien, la deuxième étape apparaît | Un lien remplace uniquement le mot de passe. | Confirmez avec le second facteur. |
 
 ## Trop de tentatives {#too-many-attempts}
@@ -232,7 +232,7 @@ noms que vous utilisez (`localhost;127.0.0.1;mypc.lan`). En mode Central, défin
 
 Un administrateur configure l'authentification unique dans la section `ContextIndex:Oidc` (voir
 [Authentification unique](../administration/single-sign-on)). Chaque échec ramène à la page de connexion avec le message
-<span class="ci-msg">La connexion externe a échoué ou n'est pas autorisée.</span> La raison figure dans le journal d'audit (**Administration → Sécurité et audit**) et dans le journal du serveur :
+<span class="ci-msg" data-key="LoginExternalFailed">La connexion externe a échoué ou n'est pas autorisée.</span> La raison figure dans le journal d'audit (**Administration → Sécurité et audit**) et dans le journal du serveur :
 
 | Action et détail du journal d'audit | Cause | Solution |
 |---|---|---|
@@ -258,8 +258,8 @@ Autres points pouvant expliquer des comportements inattendus :
 
 | Message ou symptôme | Solution |
 |---|---|
-| <span class="ci-msg">Le jeton de configuration n'est pas valide.</span> | Toute configuration nécessite le jeton à usage unique, même sur la même machine. Copiez le **dernier** jeton depuis la bannière de la console ou le journal (`ContextIndex has no users yet. First-run setup token: …`) ; tout nouveau jeton demandé remplace le précédent. |
-| <span class="ci-msg">Le jeton de configuration a expiré. Demandez-en un nouveau et saisissez-le.</span> | Les jetons sont valides 30 minutes. Sélectionnez <span class="ci-ui">Demander un nouveau jeton</span> (le nouveau apparaît dans la console et le journal) ou exécutez `contextindex setup-token --new` sur le serveur avec le compte qui l'exécute. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">Le jeton de configuration n'est pas valide.</span> | Toute configuration nécessite le jeton à usage unique, même sur la même machine. Copiez le **dernier** jeton depuis la bannière de la console ou le journal (`ContextIndex has no users yet. First-run setup token: …`) ; tout nouveau jeton demandé remplace le précédent. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Le jeton de configuration a expiré. Demandez-en un nouveau et saisissez-le.</span> | Les jetons sont valides 30 minutes. Sélectionnez <span class="ci-ui" data-key="SetupTokenRequest">Demander un nouveau jeton</span> (le nouveau apparaît dans la console et le journal) ou exécutez `contextindex setup-token --new` sur le serveur avec le compte qui l'exécute. |
 | Aucun jeton dans le journal | Consultez la destination des journaux du serveur : le terminal, `journalctl -u contextindex`, le journal des événements Windows (*Application*, source `ContextIndex`), `docker logs`. Ou générez-en un avec `contextindex setup-token --new`. [Le jeton de configuration](../getting-started/first-run-setup#the-setup-token). |
 | La page de connexion s'ouvre à la place de la configuration | Un administrateur existe déjà (créé dans un autre onglet ou avec `contextindex setup-admin`). Connectez-vous, ou réinitialisez le mot de passe avec la CLI. |
 | La configuration réapparaît alors que vous avez créé un administrateur | ContextIndex utilise maintenant un autre répertoire de données ou une autre base de données (autre compte, autre `ContextIndex__DataDirectory`, nouveau volume Docker). Configurez-le pour qu'il utilise à nouveau le répertoire ou la base de données d'origine. |

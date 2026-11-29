@@ -44,7 +44,7 @@ description: "Εκτελέστε τον web host του ContextIndex ως υπη
 | launchd | το αρχείο καταγραφής που ορίζεται στο plist (`StandardOutPath` / `StandardErrorPath`) |
 | Docker | `docker logs <container>` ή `docker compose logs contextindex` |
 
-Το token ισχύει για 30 λεπτά. Για νέο token, επιλέξτε <span class="ci-ui">Αίτηση νέου token</span> στη σελίδα ρύθμισης (εμφανίζεται στο
+Το token ισχύει για 30 λεπτά. Για νέο token, επιλέξτε <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span> στη σελίδα ρύθμισης (εμφανίζεται στο
 αρχείο καταγραφής) ή εκδώστε ένα στον διακομιστή **ως λογαριασμός της υπηρεσίας**, με τον κατάλογο δεδομένων της υπηρεσίας, ώστε να αφορά τη σωστή
 εγκατάσταση:
 

@@ -80,7 +80,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 Abra **http://127.0.0.1:5184**. Las solicitudes llegan al contenedor a través de la asignación de puertos de Docker, por lo que nunca se consideran locales: la
 configuración inicial solicita el token de configuración, como ocurre en toda configuración inicial. Cópielo del recuadro o de la línea de registro
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. Tiene una validez de 30 minutos; para obtener un nuevo
-token: <span class="ci-ui">Solicitar un nuevo token</span> en la página de configuración, o
+token: <span class="ci-ui" data-key="SetupTokenRequest">Solicitar un nuevo token</span> en la página de configuración, o
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (el token anterior deja de funcionar). Consulte
 [El token de configuración](../getting-started/first-run-setup#the-setup-token).
 
@@ -189,16 +189,16 @@ en **Administración → Conexiones de base de datos**:
 
 | Campo | Valor |
 |---|---|
-| <span class="ci-ui">Nombre de host o dirección IP</span> | `postgres` (el nombre del servicio en la red de Compose) |
-| <span class="ci-ui">Puerto</span> | `5432` |
-| <span class="ci-ui">Usuario de aprovisionamiento</span> | `contextindex` (el rol de la aplicación) |
-| <span class="ci-ui">Contraseña</span> | `CONTEXTINDEX_DB_PASSWORD` |
-| <span class="ci-ui">Usuario en tiempo de ejecución (recomendado)</span> | `contextindex_runtime` si lo ha creado; de lo contrario, vacío |
-| <span class="ci-ui">Modo SSL/TLS</span> | <span class="ci-ui">Deshabilitar (sin cifrar)</span>: el tráfico permanece dentro de la red de Compose |
-| <span class="ci-ui">Base de datos de mantenimiento</span> | `postgres` |
+| <span class="ci-ui" data-key="HostOrIp">Nombre de host o dirección IP</span> | `postgres` (el nombre del servicio en la red de Compose) |
+| <span class="ci-ui" data-key="NtfSmtpPort">Puerto</span> | `5432` |
+| <span class="ci-ui" data-key="ProvisioningUser">Usuario de aprovisionamiento</span> | `contextindex` (el rol de la aplicación) |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Contraseña</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="RuntimeUser">Usuario en tiempo de ejecución (recomendado)</span> | `contextindex_runtime` si lo ha creado; de lo contrario, vacío |
+| <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | <span class="ci-ui" data-key="TlsDisable">Deshabilitar (sin cifrar)</span>: el tráfico permanece dentro de la red de Compose |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Base de datos de mantenimiento</span> | `postgres` |
 
-Seleccione <span class="ci-ui">Probar conexión</span>: todas las comprobaciones deberían mostrar <span class="ci-ui">Verificado</span> (TLS muestra
-<span class="ci-ui">Desconocido – sin probar</span> cuando TLS está deshabilitado). A continuación, elija PostgreSQL como opción predeterminada para los nuevos proyectos en la misma
+Seleccione <span class="ci-ui" data-key="ObsTestConnection">Probar conexión</span>: todas las comprobaciones deberían mostrar <span class="ci-ui" data-key="CheckVerified">Verificado</span> (TLS muestra
+<span class="ci-ui" data-key="CheckUnknown">Desconocido – sin probar</span> cuando TLS está deshabilitado). A continuación, elija PostgreSQL como opción predeterminada para los nuevos proyectos en la misma
 página. Consulte [PostgreSQL con pgvector](./postgresql) y [Fallan las comprobaciones de la conexión PostgreSQL](../troubleshooting/postgresql-connection).
 
 El puerto de PostgreSQL no se publica en el host. Administre el servidor a través del contenedor:
@@ -267,8 +267,8 @@ En la imagen oficial (`DOTNET_RUNNING_IN_CONTAINER=true`) la dirección del cat�
 | Síntoma | Causa | Solución |
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` o `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | Falta la variable en `.env`. | Añádala; el archivo debe estar junto a los archivos de Compose (o utilice `--env-file`). |
-| <span class="ci-msg">El token de configuración no es válido.</span> | El token se ha sustituido por uno más reciente o se ha introducido incorrectamente. | Copie el token más reciente del registro o genere uno: `docker compose $F exec contextindex contextindex setup-token --new`. |
-| <span class="ci-msg">El token de configuración ha caducado. Solicite uno nuevo e introdúzcalo.</span> | El token tiene más de 30 minutos. | Seleccione <span class="ci-ui">Solicitar un nuevo token</span> en la página de configuración y cópielo del registro. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">El token de configuración no es válido.</span> | El token se ha sustituido por uno más reciente o se ha introducido incorrectamente. | Copie el token más reciente del registro o genere uno: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg" data-key="SetupTokenExpired">El token de configuración ha caducado. Solicite uno nuevo e introdúzcalo.</span> | El token tiene más de 30 minutos. | Seleccione <span class="ci-ui" data-key="SetupTokenRequest">Solicitar un nuevo token</span> en la página de configuración y cópielo del registro. |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` en el registro de `postgres` | Las dos contraseñas son iguales. | Elija dos contraseñas distintas, quite el volumen (`docker volume rm <project>_contextindex-postgres`, solo si es nuevo y está vacío) y vuelva a iniciar. |
 | ContextIndex espera a `postgres` indefinidamente | El script de inicialización ha fallado, por lo que la comprobación de estado nunca se supera. | Ejecute `docker compose $F logs postgres`; corrija las variables; una inicialización fallida deja un volumen incompleto, quítelo. |
 | Cambiar `CONTEXTINDEX_DB_PASSWORD` impide que ContextIndex se conecte | La contraseña del rol se estableció una sola vez durante la inicialización. | Cámbiela también en PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (como `postgres`) y después reinicie. |

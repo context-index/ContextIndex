@@ -106,9 +106,9 @@ desse parâmetro (título `Invalid request`).
 |---|---|---|---|---|
 | 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Nenhuma credencial, uma chave de API desconhecida, expirada ou revogada, o proprietário da chave está desativado ou um token OAuth inválido | Envie uma chave válida; crie uma nova se tiver expirado. |
 | 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | Uma chave de API ou um token OAuth num endpoint de gestão, chat, monitorização ou administração, ou uma função em falta | Utilize uma sessão de navegador com a função necessária, consulte [Quem pode chamar cada endpoint](./authentication.md#who-may-call-what). |
-| 403 | `Forbidden` | <span class="ci-msg">Administrator permission is required.</span> | Um endpoint de administração chamado por alguém que não é administrador (verificado novamente na base de dados em cada pedido) | Peça a um administrador. |
-| 403 | `Forbidden` | <span class="ci-msg">You cannot manage this project.</span> ou <span class="ci-msg">You cannot manage project '\{0}'.</span> | Alterar, indexar ou cancelar execuções de um projeto sem a permissão de gestão | Peça a permissão Gerir no projeto. |
-| 403 | `Forbidden` | <span class="ci-msg">Only administrators can create projects.</span> | Criar um projeto sem a função de administrador | Peça a um administrador. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="AdministratorRequired">É necessária permissão de administrador.</span> | Um endpoint de administração chamado por alguém que não é administrador (verificado novamente na base de dados em cada pedido) | Peça a um administrador. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="CannotManageProject">Não pode gerir este projeto.</span> ou <span class="ci-msg">You cannot manage project '\{0}'.</span> | Alterar, indexar ou cancelar execuções de um projeto sem a permissão de gestão | Peça a permissão Gerir no projeto. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="Svc_ProjectCreateAdminOnly">Só os administradores podem criar projetos.</span> | Criar um projeto sem a função de administrador | Peça a um administrador. |
 | 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Um pedido que altera o estado, com o cookie de sessão mas sem o cabeçalho CSRF | Adicione `X-Requested-With: ContextIndex`, consulte [o cabeçalho CSRF](./authentication.md#the-csrf-header). |
 
 Outras mensagens `403` vêm dos serviços, por exemplo as mensagens de chave de API em [Autenticação](./authentication.md#creating-a-key).
@@ -118,15 +118,15 @@ Outras mensagens `403` vêm dos serviços, por exemplo as mensagens de chave de 
 | Estado | Detalhe | Causa | Solução |
 |---|---|---|---|
 | 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | O caminho não existe (um erro de escrita, a ausência de `/v1` ou um endpoint de outra versão) | Verifique o caminho em `/api/docs`. |
-| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>, ou uma mensagem específica como <span class="ci-msg">The document was not found or you do not have access to it.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> | O objeto não existe, **ou** não tem permissão para o ler (os dois casos são deliberadamente indistinguíveis) | Verifique o identificador ou a chave; peça acesso de leitura ao projeto. Os identificadores dos documentos mudam quando um projeto passa para outra base de dados. |
+| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>, ou uma mensagem específica como <span class="ci-msg" data-key="DocumentNotFound">O documento não foi encontrado ou não tem acesso ao mesmo.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> | O objeto não existe, **ou** não tem permissão para o ler (os dois casos são deliberadamente indistinguíveis) | Verifique o identificador ou a chave; peça acesso de leitura ao projeto. Os identificadores dos documentos mudam quando um projeto passa para outra base de dados. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (título `Method not allowed`) | Método HTTP incorreto | Utilize um dos métodos permitidos. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (título `Method not allowed`, cabeçalho `Allow: POST`) | `GET /mcp` ou `DELETE /mcp` (consulte [MCP](../mcp/index.md#protocol-versions)) | Envie mensagens JSON-RPC com `POST`. |
 
 ## Conflitos (409) {#conflicts}
 
 Um `409` significa que o pedido é válido, mas o estado atual não o permite. A maioria tem o título `Conflict` e um `detail` que indica o que
-fazer, por exemplo <span class="ci-msg">The run is not running or queued.</span>, <span class="ci-msg">A download is already running.</span>,
-<span class="ci-msg">No download is running.</span>, <span class="ci-msg">Alerts are disabled by configuration.</span>, um modelo que está
+fazer, por exemplo <span class="ci-msg" data-key="RunNotPausable">A execução não está em curso nem em fila.</span>, <span class="ci-msg" data-key="Svc_UpdateDownloadRunning">Já está em curso uma transferência.</span>,
+<span class="ci-msg">No download is running.</span>, <span class="ci-msg" data-key="AlertsDisabledByConfiguration">Os alertas estão desativados pela configuração.</span>, um modelo que está
 a responder, um perfil de ligação existente
 (<span class="ci-msg">A postgresql connection profile already exists. Edit or replace it; a second profile is not allowed.</span>) ou um
 servidor que ainda é utilizado por projetos. Aguarde ou altere primeiro o estado, conforme indicado na mensagem.

@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Der **Architektur- & Graph-Explorer** stellt das Wissen von ContextIndex als interaktive Graphen dar: wie die Teile einer Anwendung miteinander
 kommunizieren, welche Dateien welche importieren, die Umgebung einer Entität und die Beziehungen zwischen Projekten. Jede Linie ist durch Belege in den
-Quellen gestützt. Öffne <span class="ci-ui">Architektur- & Graph-Explorer</span> in der Seitenleiste (Adresse `/graph`).
+Quellen gestützt. Öffne <span class="ci-ui" data-key="NavGraphExplorer">Architektur- & Graph-Explorer</span> in der Seitenleiste (Adresse `/graph`).
 
 <Screenshot
   name="graph/landing"
@@ -20,19 +20,19 @@ Quellen gestützt. Öffne <span class="ci-ui">Architektur- & Graph-Explorer</spa
   ]}
 />
 
-<span class="ci-ui">Dateien, Architektur, Wissen und projektübergreifende Beziehungen als interaktive Graphen erkunden – ausschliesslich aus indizierten,
-belegten Fakten.</span> Jede Karte öffnet mit <span class="ci-ui">Öffnen</span> eine Ansicht:
+<span class="ci-ui" data-key="GxLandingSubtitle">Dateien, Architektur, Wissen und projektübergreifende Beziehungen als interaktive Graphen erkunden – ausschliesslich aus indizierten,
+belegten Fakten.</span> Jede Karte öffnet mit <span class="ci-ui" data-key="AiOpen">Öffnen</span> eine Ansicht:
 
-1. <span class="ci-ui">Architekturkarte</span>: <span class="ci-ui">Projekte, Module, Dienste, Endpunkte, Worker, Einstiegspunkte und
+1. <span class="ci-ui" data-key="GxArchitectureTitle">Architekturkarte</span>: <span class="ci-ui" data-key="GxArchitectureDescription">Projekte, Module, Dienste, Endpunkte, Worker, Einstiegspunkte und
    Datenbanken – und wie sie miteinander kommunizieren.</span>
-2. <span class="ci-ui">Dateigraph</span>: <span class="ci-ui">Verzeichnisse und Dateien eines Projekts mit Importen, Referenzen, Aufrufen, Datenbanknutzung
+2. <span class="ci-ui" data-key="GxFilesTitle">Dateigraph</span>: <span class="ci-ui" data-key="GxFilesDescription">Verzeichnisse und Dateien eines Projekts mit Importen, Referenzen, Aufrufen, Datenbanknutzung
    und Dokumentationslinks.</span>
-3. <span class="ci-ui">Wissensgraph</span>: <span class="ci-ui">Die Umgebung einer Entität: Features, Dokumente, Klassen, Methoden, Tabellen,
+3. <span class="ci-ui" data-key="GxKnowledgeTitle">Wissensgraph</span>: <span class="ci-ui" data-key="GxKnowledgeDescription">Die Umgebung einer Entität: Features, Dokumente, Klassen, Methoden, Tabellen,
    Spalten, Schlüssel, Trigger, Endpunkte und Diagramme.</span>
-4. <span class="ci-ui">Projektübergreifende Karte</span>: <span class="ci-ui">Projekte in ihren eigenen Datenbanken, konfigurierte Projektverknüpfungen
+4. <span class="ci-ui" data-key="GxCrossProjectTitle">Projektübergreifende Karte</span>: <span class="ci-ui" data-key="GxCrossProjectDescription">Projekte in ihren eigenen Datenbanken, konfigurierte Projektverknüpfungen
    und die zwischen ihnen aufgelösten Beziehungen.</span>
 
-<span class="ci-ui">Jede Beziehung verweist auf ihren Beleg (Datei, Zeilen, Sicherheit). Verifizierte, dokumentierte und abgeleitete Beziehungen werden
+<span class="ci-ui" data-key="GxEvidenceNote">Jede Beziehung verweist auf ihren Beleg (Datei, Zeilen, Sicherheit). Verifizierte, dokumentierte und abgeleitete Beziehungen werden
 unterschiedlich dargestellt; eine fehlende Kante beweist nicht, dass keine Abhängigkeit besteht.</span>
 
 ## Eine Ansicht {#a-view}
@@ -52,14 +52,14 @@ unterschiedlich dargestellt; eine fehlende Kante beweist nicht, dass keine Abhä
 />
 
 1. Die vier Ansichten als Registerkarten; die aktuelle ist hervorgehoben.
-2. Die [Parameter](#parameters); mit <span class="ci-ui">Graph anzeigen</span> wird der Graph auf dem Server berechnet.
+2. Die [Parameter](#parameters); mit <span class="ci-ui" data-key="GxShowGraph">Graph anzeigen</span> wird der Graph auf dem Server berechnet.
 3. Die [Werkzeugleiste](#the-toolbar): suchen, gruppieren, filtern, einklappen, exportieren, Graph oder Tabelle.
-4. Die **Filter** <span class="ci-ui">Arten</span> und <span class="ci-ui">Projekte</span> (werden angezeigt, wenn es mehr als eines gibt): Ein aktivierter Chip
+4. Die **Filter** <span class="ci-ui" data-key="GxEntityKinds">Arten</span> und <span class="ci-ui" data-key="DiagRptProjects">Projekte</span> (werden angezeigt, wenn es mehr als eines gibt): Ein aktivierter Chip
    bedeutet, dass die Art oder das Projekt angezeigt wird; ein Klick blendet sie aus.
 5. Die [Zeichenfläche](#canvas-controls).
-6. Der [Belegbereich](#the-evidence-panel): <span class="ci-ui">Wähle einen Knoten oder eine Beziehung, um den Beleg zu sehen.</span>
-7. Die **Legende**: <span class="ci-ui">Verifizierte Kante</span>, <span class="ci-ui">Nur dokumentiert</span>, <span class="ci-ui">Abgeleitet</span>,
-   <span class="ci-ui">Konfigurierte Projektverknüpfung</span>, <span class="ci-ui">In einem Zyklus</span>, <span class="ci-ui">Eingeklappte Gruppe</span> und
+6. Der [Belegbereich](#the-evidence-panel): <span class="ci-ui" data-key="GxEvidenceEmpty">Wähle einen Knoten oder eine Beziehung, um den Beleg zu sehen.</span>
+7. Die **Legende**: <span class="ci-ui" data-key="LegendVerified">Verifizierte Kante</span>, <span class="ci-ui" data-key="LegendDocumented">Nur dokumentiert</span>, <span class="ci-ui" data-key="LegendInferred">Abgeleitet</span>,
+   <span class="ci-ui" data-key="GxLegendDeclared">Konfigurierte Projektverknüpfung</span>, <span class="ci-ui" data-key="GxLegendCycle">In einem Zyklus</span>, <span class="ci-ui" data-key="GxCollapsedGroup">Eingeklappte Gruppe</span> und
    <span class="ci-ui">… Knoten · … Beziehungen angezeigt</span> (<span class="ci-ui">… Knoten · … Beziehungen durch Filter ausgeblendet</span>).
 
 Unterhalb der Ansicht: <span class="ci-ui">Berechnet in … ms aus Beziehungen der Sicherheit ….</span> Jede Ansicht ist ein Link: Die Adresse enthält die Ansicht und alle
@@ -69,18 +69,18 @@ Parameter, sodass du einen Graphen als Lesezeichen speichern und teilen kannst.
 
 | Parameter | Ansichten | Bedeutung |
 |---|---|---|
-| <span class="ci-ui">Projekt</span> | Alle | Ein Projekt oder <span class="ci-ui">Alle lesbaren Projekte</span> (nicht für den Dateigraphen) |
-| <span class="ci-ui">Zielentität</span> | Wissensgraph | Der Schlüssel oder genaue Name der Entität im Zentrum (`table:sales.orders`, `OrderService`) |
-| <span class="ci-ui">Ordner</span>, <span class="ci-ui">Datei</span> | Dateigraph | Ein Ordner (<span class="ci-ui">Quelle/Ordner (optional)</span>) und eine zu fokussierende Datei (<span class="ci-ui">Quelle/Pfad/Datei.cs (optional)</span>) |
-| <span class="ci-ui">Beziehungen des Projekts</span> | Projektübergreifende Karte | <span class="ci-ui">Nur Übersicht</span> oder ein Projekt, dessen projektübergreifende Beziehungen aufgeführt werden |
-| <span class="ci-ui">Maximale Tiefe</span> | Wissensgraph | Wie viele Beziehungen von der Zielentität aus verfolgt werden (Standard 2) |
-| <span class="ci-ui">Graph-Richtung</span> | Wissensgraph, Dateigraph | <span class="ci-ui">Beide Richtungen</span>, <span class="ci-ui">Ausgehend</span>, <span class="ci-ui">Eingehend</span> |
-| <span class="ci-ui">Mindestsicherheit</span> | Alle | <span class="ci-ui">verifiziert</span>, <span class="ci-ui">dokumentiert</span> oder <span class="ci-ui">abgeleitet</span>. Standardmässig *abgeleitet* für die Architekturkarte und die projektübergreifende Karte, *dokumentiert* für die anderen |
-| <span class="ci-ui">Branch</span> | Alle | <span class="ci-ui">Beliebiger Branch</span> oder einer der indizierten Branches |
-| <span class="ci-ui">Max. Knoten</span> | Alle | 10 bis zum vom Administrator festgelegten Limit (Graph-Limits unter [Einstellungen](../administration/settings)), in Schritten von 10; standardmässig 150 oder der konfigurierte Standardwert |
-| <span class="ci-ui">Struktur einbeziehen</span> | Wissensgraph | <span class="ci-ui">Auch Enthaltensein folgen: Tabelle → Spalten, Klasse → Member.</span> |
+| <span class="ci-ui" data-key="GroupBy_project">Projekt</span> | Alle | Ein Projekt oder <span class="ci-ui" data-key="GxAllProjects">Alle lesbaren Projekte</span> (nicht für den Dateigraphen) |
+| <span class="ci-ui" data-key="TargetEntity">Zielentität</span> | Wissensgraph | Der Schlüssel oder genaue Name der Entität im Zentrum (`table:sales.orders`, `OrderService`) |
+| <span class="ci-ui" data-key="GxFolder">Ordner</span>, <span class="ci-ui" data-key="AiFile">Datei</span> | Dateigraph | Ein Ordner (<span class="ci-ui" data-key="GxFolderPlaceholder">Quelle/Ordner (optional)</span>) und eine zu fokussierende Datei (<span class="ci-ui" data-key="GxFilePlaceholder">Quelle/Pfad/Datei.cs (optional)</span>) |
+| <span class="ci-ui" data-key="GxDetailsFor">Beziehungen des Projekts</span> | Projektübergreifende Karte | <span class="ci-ui" data-key="GxNoDetails">Nur Übersicht</span> oder ein Projekt, dessen projektübergreifende Beziehungen aufgeführt werden |
+| <span class="ci-ui" data-key="GraphMaxDepth">Maximale Tiefe</span> | Wissensgraph | Wie viele Beziehungen von der Zielentität aus verfolgt werden (Standard 2) |
+| <span class="ci-ui" data-key="GraphDirection">Graph-Richtung</span> | Wissensgraph, Dateigraph | <span class="ci-ui" data-key="DirectionBoth">Beide Richtungen</span>, <span class="ci-ui" data-key="GxOutgoing">Ausgehend</span>, <span class="ci-ui" data-key="GxIncoming">Eingehend</span> |
+| <span class="ci-ui" data-key="MinimumCertainty">Mindestsicherheit</span> | Alle | <span class="ci-ui" data-key="CertaintyVerified">verifiziert</span>, <span class="ci-ui" data-key="CertaintyDocumented">dokumentiert</span> oder <span class="ci-ui" data-key="CertaintyInferred">abgeleitet</span>. Standardmässig *abgeleitet* für die Architekturkarte und die projektübergreifende Karte, *dokumentiert* für die anderen |
+| <span class="ci-ui" data-key="Branch">Branch</span> | Alle | <span class="ci-ui" data-key="GxAnyBranch">Beliebiger Branch</span> oder einer der indizierten Branches |
+| <span class="ci-ui" data-key="GxMaxNodes">Max. Knoten</span> | Alle | 10 bis zum vom Administrator festgelegten Limit (Graph-Limits unter [Einstellungen](../administration/settings)), in Schritten von 10; standardmässig 150 oder der konfigurierte Standardwert |
+| <span class="ci-ui" data-key="GxIncludeStructure">Struktur einbeziehen</span> | Wissensgraph | <span class="ci-ui" data-key="GxIncludeStructureHint">Auch Enthaltensein folgen: Tabelle → Spalten, Klasse → Member.</span> |
 
-Während ein Graph berechnet wird, stoppt <span class="ci-ui">Abbrechen</span> die Berechnung (<span class="ci-ui">Das Laden des Graphen wurde abgebrochen.</span>). Nach
+Während ein Graph berechnet wird, stoppt <span class="ci-ui" data-key="Cancel">Abbrechen</span> die Berechnung (<span class="ci-ui" data-key="GxLoadCancelled">Das Laden des Graphen wurde abgebrochen.</span>). Nach
 Erweiterungen (siehe unten) kehrt <span class="ci-ui">… Erweiterungen zurücksetzen</span> zum berechneten Graphen zurück.
 
 ## Die Werkzeugleiste {#the-toolbar}
@@ -99,18 +99,18 @@ Erweiterungen (siehe unten) kehrt <span class="ci-ui">… Erweiterungen zurücks
   ]}
 />
 
-1. <span class="ci-ui">Knoten finden</span> (<span class="ci-ui">Name, Schlüssel oder Pfad</span>) und <span class="ci-ui">Finden</span>: Die Treffer werden
+1. <span class="ci-ui" data-key="GxFindNode">Knoten finden</span> (<span class="ci-ui" data-key="GxFindPlaceholder">Name, Schlüssel oder Pfad</span>) und <span class="ci-ui" data-key="GxFind">Finden</span>: Die Treffer werden
    hervorgehoben, <span class="ci-ui">… Treffer</span>.
-2. <span class="ci-ui">Gruppieren nach</span>: <span class="ci-ui">Struktur (Ordner, Module)</span>, <span class="ci-ui">Projekt</span>, <span
-   class="ci-ui">Art</span> oder <span class="ci-ui">Keine Gruppierung</span>. Gruppen werden als Rahmen um ihre Knoten dargestellt.
-3. <span class="ci-ui">Beziehungen anzeigen</span>: <span class="ci-ui">Alle geladenen</span>, <span class="ci-ui">Verifiziert, dokumentiert,
-   abgeleitet</span>, <span class="ci-ui">Verifiziert und dokumentiert</span> oder <span class="ci-ui">Nur verifiziert</span>. Dies filtert die bereits
+2. <span class="ci-ui" data-key="GroupBy">Gruppieren nach</span>: <span class="ci-ui" data-key="GxGroupStructure">Struktur (Ordner, Module)</span>, <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span
+   class="ci-ui" data-key="GxGroupKind">Art</span> oder <span class="ci-ui" data-key="GxGroupNone">Keine Gruppierung</span>. Gruppen werden als Rahmen um ihre Knoten dargestellt.
+3. <span class="ci-ui" data-key="GxShowCertainty">Beziehungen anzeigen</span>: <span class="ci-ui" data-key="GxCertaintyAllLoaded">Alle geladenen</span>, <span class="ci-ui" data-key="GxCertaintyUpToInferred">Verifiziert, dokumentiert,
+   abgeleitet</span>, <span class="ci-ui" data-key="GxCertaintyUpToDocumented">Verifiziert und dokumentiert</span> oder <span class="ci-ui" data-key="GxCertaintyVerifiedOnly">Nur verifiziert</span>. Dies filtert die bereits
    geladenen Daten, ohne den Server erneut abzufragen.
-4. <span class="ci-ui">Alle einklappen</span>: Jede Gruppe wird zu einem einzelnen Kasten (<span class="ci-ui">Eingeklappte Gruppe</span>), dessen Beziehungen
+4. <span class="ci-ui" data-key="CollapseAll">Alle einklappen</span>: Jede Gruppe wird zu einem einzelnen Kasten (<span class="ci-ui" data-key="GxCollapsedGroup">Eingeklappte Gruppe</span>), dessen Beziehungen
    zusammengefasst werden.
-5. <span class="ci-ui">Alle ausklappen</span>: Öffnet alle eingeklappten Gruppen.
-6. <span class="ci-ui">Mermaid-Export</span>: siehe [unten](#mermaid-export).
-7. <span class="ci-ui">Graph</span> oder <span class="ci-ui">Tabelle</span>.
+5. <span class="ci-ui" data-key="ExpandAll">Alle ausklappen</span>: Öffnet alle eingeklappten Gruppen.
+6. <span class="ci-ui" data-key="GxExportMermaid">Mermaid-Export</span>: siehe [unten](#mermaid-export).
+7. <span class="ci-ui" data-key="GraphTab">Graph</span> oder <span class="ci-ui" data-key="GxTableTab">Tabelle</span>.
 
 Gruppieren, Filtern und Einklappen erfolgen im Browser und wirken sofort.
 
@@ -130,11 +130,11 @@ Gruppieren, Filtern und Einklappen erfolgen im Browser und wirken sofort.
   ]}
 />
 
-1. <span class="ci-ui">Verkleinern</span>, 2. die Zoomstufe in Prozent, 3. <span class="ci-ui">Vergrössern</span> (auch mit dem Mausrad).
-4. <span class="ci-ui">An Ansicht anpassen</span>: Der gesamte Graph wird in der Zeichenfläche angezeigt.
-5. <span class="ci-ui">Neu anordnen</span>: Ordnet die Knoten erneut an.
-6. <span class="ci-ui">Kantenbeschriftungen</span>: Schreibt die Beziehung (*ruft auf*, *importiert*, *liest*, …) auf jede Linie.
-7. <span class="ci-ui">Pfeiltasten wählen, Enter erweitert, + / - zoomen, 0 passt ein.</span>
+1. <span class="ci-ui" data-key="ZoomOut">Verkleinern</span>, 2. die Zoomstufe in Prozent, 3. <span class="ci-ui" data-key="ZoomIn">Vergrössern</span> (auch mit dem Mausrad).
+4. <span class="ci-ui" data-key="FitToView">An Ansicht anpassen</span>: Der gesamte Graph wird in der Zeichenfläche angezeigt.
+5. <span class="ci-ui" data-key="GxRelayout">Neu anordnen</span>: Ordnet die Knoten erneut an.
+6. <span class="ci-ui" data-key="GxEdgeLabels">Kantenbeschriftungen</span>: Schreibt die Beziehung (*ruft auf*, *importiert*, *liest*, …) auf jede Linie.
+7. <span class="ci-ui" data-key="GxKeyboardHint">Pfeiltasten wählen, Enter erweitert, + / - zoomen, 0 passt ein.</span>
 
 Mit der Maus: Ziehe den Hintergrund, um den Graphen zu verschieben, ziehe einen Knoten, um ihn zu verschieben, klicke auf einen Knoten oder eine Linie, um ihn oder sie auszuwählen, und doppelklicke auf einen Knoten, um
 ihn zu erweitern. Mit der Tastatur (klicke zuerst auf die Zeichenfläche): Die Pfeiltasten verschieben die Auswahl zum nächstgelegenen Knoten in der jeweiligen Richtung, <kbd>Enter</kbd>
@@ -144,8 +144,8 @@ erweitert den ausgewählten Knoten, <kbd>+</kbd> / <kbd>-</kbd> zoomen, <kbd>0</
 kräftebasiertes Layout, das die Mitglieder einer Gruppe zusammenhält. Ein Wissensgraph ohne Gruppen wird in Ringen um die Zielentität
 angeordnet. Die Positionen werden pro Ansicht und Projekt gespeichert, solange du im Browser-Tab bleibst; wenn du zu einer Ansicht zurückkehrst, siehst du daher dasselbe Bild.
 
-Die Zeichenfläche benötigt ein breites Fenster; bei einem schmalen Fenster erscheint <span class="ci-ui">Der Graph benötigt einen breiteren Bildschirm; dieselben Beziehungen sind unten
-aufgeführt.</span> mit <span class="ci-ui">Tabelle anzeigen</span>. Wenn die Zeichenfläche im Browser nicht gestartet werden kann: <span class="ci-ui">Die Graph-Zeichenfläche
+Die Zeichenfläche benötigt ein breites Fenster; bei einem schmalen Fenster erscheint <span class="ci-ui" data-key="GraphNarrowFallback">Der Graph benötigt einen breiteren Bildschirm; dieselben Beziehungen sind unten
+aufgeführt.</span> mit <span class="ci-ui" data-key="GxShowTable">Tabelle anzeigen</span>. Wenn die Zeichenfläche im Browser nicht gestartet werden kann: <span class="ci-ui" data-key="GxCanvasUnavailable">Die Graph-Zeichenfläche
 konnte in diesem Browser nicht gestartet werden; verwende die Tabellenansicht.</span>
 
 ## Die Tabellenansicht {#the-table-view}
@@ -159,11 +159,11 @@ konnte in diesem Browser nicht gestartet werden; verwende die Tabellenansicht.</
   ]}
 />
 
-1. <span class="ci-ui">Knoten (…)</span> mit <span class="ci-ui">Name</span>, <span class="ci-ui">Art</span>, <span class="ci-ui">Gruppe</span>,
-   <span class="ci-ui">Projekt</span>, <span class="ci-ui">Beziehungen</span>, <span class="ci-ui">Sicherheit</span> und <span
-   class="ci-ui">Fundstelle</span>, dann <span class="ci-ui">Beziehungen (…)</span> mit <span class="ci-ui">Von</span>, <span
-   class="ci-ui">Beziehung</span>, <span class="ci-ui">Nach</span>, <span class="ci-ui">Anzahl</span> und Sicherheit. Die Zielentität ist mit <span
-   class="ci-ui">Fokus</span> markiert. Ein Klick auf einen Namen wählt den Eintrag aus, wie auf der Zeichenfläche.
+1. <span class="ci-ui">Knoten (…)</span> mit <span class="ci-ui" data-key="DiagRptName">Name</span>, <span class="ci-ui" data-key="GxGroupKind">Art</span>, <span class="ci-ui" data-key="GxGroup">Gruppe</span>,
+   <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span class="ci-ui" data-key="GxDegree">Beziehungen</span>, <span class="ci-ui" data-key="Certainty">Sicherheit</span> und <span
+   class="ci-ui" data-key="Location">Fundstelle</span>, dann <span class="ci-ui">Beziehungen (…)</span> mit <span class="ci-ui" data-key="AiRtFrom">Von</span>, <span
+   class="ci-ui" data-key="RelationKind">Beziehung</span>, <span class="ci-ui" data-key="To">Nach</span>, <span class="ci-ui" data-key="GxRelationCountHeader">Anzahl</span> und Sicherheit. Die Zielentität ist mit <span
+   class="ci-ui" data-key="GxFocus">Fokus</span> markiert. Ein Klick auf einen Namen wählt den Eintrag aus, wie auf der Zeichenfläche.
 2. Die Belege zur Auswahl.
 
 Die Tabellen zeigen genau das, was die Zeichenfläche zeigt, sind sortierbar und enthalten 25 Zeilen pro Seite; sie ermöglichen den barrierefreien Zugang zu jedem Graphen.
@@ -175,25 +175,25 @@ Die Tabellen zeigen genau das, was die Zeichenfläche zeigt, sind sortierbar und
   alt="Der Belegbereich eines ausgewählten Knotens: Fakten, Beziehungen in der Ansicht und die Aktionen"
 />
 
-Für einen **Knoten**: sein Name und seine Art, seine Rolle mit Sicherheit (<span class="ci-ui">Rolle: …</span>), gegebenenfalls <span class="ci-ui">Unaufgelöst</span> oder <span
-class="ci-ui">Datenbank nicht verfügbar</span>, die Fakten (<span class="ci-ui">Definiert in</span>, <span class="ci-ui">Schlüssel</span>,
-<span class="ci-ui">Datenbank</span>, <span class="ci-ui">Mitglieder</span>), der Inhalt einer Gruppe und <span class="ci-ui">Beziehungen in der Ansicht
+Für einen **Knoten**: sein Name und seine Art, seine Rolle mit Sicherheit (<span class="ci-ui">Rolle: …</span>), gegebenenfalls <span class="ci-ui" data-key="Unresolved">Unaufgelöst</span> oder <span
+class="ci-ui" data-key="GxProjectFailed">Datenbank nicht verfügbar</span>, die Fakten (<span class="ci-ui" data-key="GxDefinedIn">Definiert in</span>, <span class="ci-ui" data-key="GxKey">Schlüssel</span>,
+<span class="ci-ui" data-key="Database">Datenbank</span>, <span class="ci-ui" data-key="GxMembers">Mitglieder</span>), der Inhalt einer Gruppe und <span class="ci-ui">Beziehungen in der Ansicht
 (…)</span>. Die Aktionen:
 
 | Aktion | Funktion |
 |---|---|
-| <span class="ci-ui">Ausgehende erweitern</span> / <span class="ci-ui">Eingehende erweitern</span> | Lädt weitere Beziehungen des Knotens in den Graphen (höchstens 40 Erweiterungen: <span class="ci-ui">Höchstens 40 Knoten können erweitert werden. Setze die Erweiterungen zurück oder fokussiere einen Knoten.</span>) |
-| <span class="ci-ui">Inhalt laden</span> | Lädt die Mitglieder einer Gruppe (die Dateien eines Ordners, die Member einer Klasse) |
-| <span class="ci-ui">Gruppe einklappen</span> / <span class="ci-ui">Gruppe ausklappen</span> | Klappt diese Gruppe ein oder öffnet sie |
-| <span class="ci-ui">Hier fokussieren</span> | Macht den Knoten zum Zentrum eines neuen Graphen |
-| <span class="ci-ui">Datei öffnen</span> | Das [Dokument](./search#the-document-view) an der Definitionsstelle |
-| <span class="ci-ui">Entität öffnen</span> | Die Entität im [Wissens-Explorer](./knowledge-explorer#an-entity) |
-| <span class="ci-ui">Wissensgraph</span> | Der Wissensgraph um diesen Knoten |
+| <span class="ci-ui" data-key="GxExpandOutgoing">Ausgehende erweitern</span> / <span class="ci-ui" data-key="GxExpandIncoming">Eingehende erweitern</span> | Lädt weitere Beziehungen des Knotens in den Graphen (höchstens 40 Erweiterungen: <span class="ci-ui">Höchstens 40 Knoten können erweitert werden. Setze die Erweiterungen zurück oder fokussiere einen Knoten.</span>) |
+| <span class="ci-ui" data-key="GxLoadMembers">Inhalt laden</span> | Lädt die Mitglieder einer Gruppe (die Dateien eines Ordners, die Member einer Klasse) |
+| <span class="ci-ui" data-key="GxCollapseGroup">Gruppe einklappen</span> / <span class="ci-ui" data-key="GxExpandGroup">Gruppe ausklappen</span> | Klappt diese Gruppe ein oder öffnet sie |
+| <span class="ci-ui" data-key="GxFocusHere">Hier fokussieren</span> | Macht den Knoten zum Zentrum eines neuen Graphen |
+| <span class="ci-ui" data-key="OpenSourceFile">Datei öffnen</span> | Das [Dokument](./search#the-document-view) an der Definitionsstelle |
+| <span class="ci-ui" data-key="OpenEntity">Entität öffnen</span> | Die Entität im [Wissens-Explorer](./knowledge-explorer#an-entity) |
+| <span class="ci-ui" data-key="GxKnowledgeTitle">Wissensgraph</span> | Der Wissensgraph um diesen Knoten |
 
-Für eine **Beziehung**: <span class="ci-ui">… Beziehungen</span>, die in dieser Linie zusammengefasst sind, Kennzeichnungen (<span class="ci-ui">Konfigurierte Verknüpfung</span>,
-<span class="ci-ui">projektübergreifend</span>, <span class="ci-ui">Zyklus</span>, <span class="ci-ui">Zusammengefasst</span>, <span class="ci-ui">Überschreitet eine
+Für eine **Beziehung**: <span class="ci-ui">… Beziehungen</span>, die in dieser Linie zusammengefasst sind, Kennzeichnungen (<span class="ci-ui" data-key="GxDeclaredLink">Konfigurierte Verknüpfung</span>,
+<span class="ci-ui" data-key="CrossProject">projektübergreifend</span>, <span class="ci-ui" data-key="GxInCycle">Zyklus</span>, <span class="ci-ui" data-key="GxAggregated">Zusammengefasst</span>, <span class="ci-ui" data-key="GxCrossBoundary">Überschreitet eine
 Grenze</span>), <span class="ci-ui">Stärkster Beleg: …. Jede Zeile unten ist eine Stelle, an der die Beziehung gefunden wurde.</span> und die
-Belegzeilen mit Datei, Zeilen und einem Auszug. Eine konfigurierte Projektverknüpfung hat keine Zeilen: <span class="ci-ui">Diese Projektverknüpfung wurde von einem Administrator
+Belegzeilen mit Datei, Zeilen und einem Auszug. Eine konfigurierte Projektverknüpfung hat keine Zeilen: <span class="ci-ui" data-key="GxDeclaredHint">Diese Projektverknüpfung wurde von einem Administrator
 konfiguriert; sie hat keinen Quellbeleg.</span> Wenn mehr Zeilen vorhanden sind als aufgeführt: <span class="ci-ui">… weitere Belege sind nicht aufgeführt.</span>
 
 ## Die vier Ansichten {#the-four-views}
@@ -202,8 +202,8 @@ konfiguriert; sie hat keinen Quellbeleg.</span> Wenn mehr Zeilen vorhanden sind 
 
 Die Teile einer Anwendung und wie sie miteinander kommunizieren: Projekte, Module (bei .NET die Projekte einer Projektmappe), Dienste, Endpunkte,
 Worker, Einstiegspunkte und Datenbanken. Beziehungen werden zusammengefasst: Eine Linie zwischen zwei Modulen steht für alle Aufrufe oder Referenzen zwischen
-ihren Mitgliedern (<span class="ci-ui">Zusammengefasst</span>). Der Abschnitt [Struktur](./projects#structure) eines Projekts öffnet sie über <span
-class="ci-ui">Architekturkarte</span>. Die standardmässige Mindestsicherheit ist *abgeleitet*, sodass auch namensbasierte Verknüpfungen zwischen Teilen sichtbar sind;
+ihren Mitgliedern (<span class="ci-ui" data-key="GxAggregated">Zusammengefasst</span>). Der Abschnitt [Struktur](./projects#structure) eines Projekts öffnet sie über <span
+class="ci-ui" data-key="GxArchitectureTitle">Architekturkarte</span>. Die standardmässige Mindestsicherheit ist *abgeleitet*, sodass auch namensbasierte Verknüpfungen zwischen Teilen sichtbar sind;
 wähle *verifiziert* für das, was der Code belegt.
 
 ### Dateigraph {#file-graph}
@@ -219,8 +219,8 @@ wähle *verifiziert* für das, was der Code belegt.
 />
 
 Verzeichnisse und Dateien eines Projekts (die Ansicht beginnt mit dem [aktuellen Projekt](./interface#the-project-switcher)): Importe, Referenzen, Aufrufe,
-Datenbanknutzung und Dokumentationslinks zwischen Dateien. Gib einen <span class="ci-ui">Ordner</span> ein, um einen Teil eines grossen Projekts zu betrachten, oder eine
-<span class="ci-ui">Datei</span>, um sie ins Zentrum zu stellen. Ohne lesbares Projekt: <span class="ci-msg">Für den Dateigraphen ist kein lesbares Projekt
+Datenbanknutzung und Dokumentationslinks zwischen Dateien. Gib einen <span class="ci-ui" data-key="GxFolder">Ordner</span> ein, um einen Teil eines grossen Projekts zu betrachten, oder eine
+<span class="ci-ui" data-key="AiFile">Datei</span>, um sie ins Zentrum zu stellen. Ohne lesbares Projekt: <span class="ci-msg" data-key="GxNoProjects">Für den Dateigraphen ist kein lesbares Projekt
 verfügbar.</span>
 
 ### Wissensgraph {#knowledge-graph}
@@ -236,15 +236,15 @@ verfügbar.</span>
   ]}
 />
 
-Die Umgebung einer Entität bis zur gewählten Tiefe. Ohne Zielentität: <span class="ci-ui">Noch kein Graph</span> – <span class="ci-ui">Gib einen
+Die Umgebung einer Entität bis zur gewählten Tiefe. Ohne Zielentität: <span class="ci-ui" data-key="GxEmptyTitle">Noch kein Graph</span> – <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Gib einen
 Entitätsschlüssel oder Namen ein (zum Beispiel table:sales.orders oder OrderService), um seine Umgebung zu erkunden.</span> Wenn der Name auf mehrere
 Entitäten passt, wähle eine aus der Liste.
 
 ### Projektübergreifende Karte {#cross-project-map}
 
-Alle deine Projekte, die von einem Administrator konfigurierten [Verknüpfungen](./projects#linked-projects) (gestrichelt, <span class="ci-ui">Konfigurierte
+Alle deine Projekte, die von einem Administrator konfigurierten [Verknüpfungen](./projects#linked-projects) (gestrichelt, <span class="ci-ui" data-key="GxLegendDeclared">Konfigurierte
 Projektverknüpfung</span>) und die von ContextIndex aufgelösten Beziehungen zwischen Projekten (ein Client, der den Endpunkt eines Backends aufruft, eine gemeinsam genutzte Tabelle). <span
-class="ci-ui">Beziehungen des Projekts</span> führt die projektübergreifenden Beziehungen eines Projekts im Detail auf.
+class="ci-ui" data-key="GxDetailsFor">Beziehungen des Projekts</span> führt die projektübergreifenden Beziehungen eines Projekts im Detail auf.
 
 ## Vollständigkeit {#completeness}
 
@@ -254,17 +254,17 @@ Grosse Graphen werden an den Limits abgeschnitten; der Explorer weist oberhalb d
 |---|---|
 | <span class="ci-msg">… Knoten wurden am Knotenlimit von … weggelassen. Erweitere weniger Knoten, filtere oder erhöhe das Limit.</span> | *Max. Knoten* erreicht. |
 | <span class="ci-msg">… Beziehungen wurden weggelassen (Kantenlimit … oder weggelassene Knoten).</span> | |
-| <span class="ci-msg">Für dieses grosse Projekt wurde ein serverseitiges Abfragelimit erreicht; öffne einen Ordner oder fokussiere eine Datei, um mehr zu sehen.</span> | Verwende *Ordner* oder *Datei*. |
-| <span class="ci-msg">Das Tiefenlimit wurde erreicht; weiter entfernte Beziehungen können existieren.</span> | |
+| <span class="ci-msg" data-key="GxScanLimit">Für dieses grosse Projekt wurde ein serverseitiges Abfragelimit erreicht; öffne einen Ordner oder fokussiere eine Datei, um mehr zu sehen.</span> | Verwende *Ordner* oder *Datei*. |
+| <span class="ci-msg" data-key="GxDepthLimit">Das Tiefenlimit wurde erreicht; weiter entfernte Beziehungen können existieren.</span> | |
 | <span class="ci-msg">… Referenzen konnten keiner indizierten Entität zugeordnet werden und werden nicht angezeigt.</span> | |
 | <span class="ci-msg">… abgeleitete (mögliche) Beziehungen sind ausgeblendet; wähle Abgeleitet als Mindestsicherheit, um sie zu prüfen.</span> | |
 | <span class="ci-msg">… Knoten sind durch den Art-Filter ausgeblendet.</span> | |
 | <span class="ci-msg">… Abhängigkeitszyklen erkannt (hervorgehoben).</span> | Zyklen werden in einer eigenen Farbe dargestellt. |
 | <span class="ci-msg">Projekt … konnte nicht gelesen werden (…); sein Teil des Graphen fehlt.</span> | Eine Projektdatenbank hat nicht geantwortet. |
-| <span class="ci-ui">Nichts anzuzeigen</span> · <span class="ci-ui">Die Filter blenden alle Knoten aus, oder nichts passt zu den Parametern.</span> | Lockere die Filter. |
-| <span class="ci-ui">Diese Explorer-Ansicht gibt es nicht.</span> | Eine falsche Adresse. |
+| <span class="ci-ui" data-key="GxNoNodes">Nichts anzuzeigen</span> · <span class="ci-ui" data-key="GxNoNodesHint">Die Filter blenden alle Knoten aus, oder nichts passt zu den Parametern.</span> | Lockere die Filter. |
+| <span class="ci-ui" data-key="GxUnknownView">Diese Explorer-Ansicht gibt es nicht.</span> | Eine falsche Adresse. |
 
-Wenn ein Graph nicht berechnet werden kann (eine unbekannte Datei, Entität oder ein unbekanntes Projekt), wird die Meldung zusammen mit <span class="ci-ui">Prüfe Projekt, Datei oder
+Wenn ein Graph nicht berechnet werden kann (eine unbekannte Datei, Entität oder ein unbekanntes Projekt), wird die Meldung zusammen mit <span class="ci-ui" data-key="GxErrorHint">Prüfe Projekt, Datei oder
 Entität und versuche es erneut.</span> angezeigt.
 
 ## Mermaid-Export {#mermaid-export}
@@ -274,8 +274,8 @@ Entität und versuche es erneut.</span> angezeigt.
   alt="Der Dialog für den Mermaid-Export mit dem Flussdiagramm-Quelltext, Mermaid kopieren und Mermaid herunterladen"
 />
 
-<span class="ci-ui">Flussdiagramm genau des angezeigten Ausschnitts (Gruppen werden zu Subgraphen). In Markdown oder einen Mermaid-Editor einfügen.</span> <span
-class="ci-ui">Mermaid kopieren</span> kopiert es, <span class="ci-ui">Mermaid herunterladen</span> speichert es als Datei.
+<span class="ci-ui" data-key="GxMermaidHint">Flussdiagramm genau des angezeigten Ausschnitts (Gruppen werden zu Subgraphen). In Markdown oder einen Mermaid-Editor einfügen.</span> <span
+class="ci-ui" data-key="CopyMermaid">Mermaid kopieren</span> kopiert es, <span class="ci-ui" data-key="DownloadMermaid">Mermaid herunterladen</span> speichert es als Datei.
 
 ## Anwendungsfälle {#use-cases}
 

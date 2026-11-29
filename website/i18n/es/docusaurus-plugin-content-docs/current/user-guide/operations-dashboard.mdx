@@ -10,8 +10,8 @@ si el equipo está sometido a carga, si hay errores o alertas abiertas y cuánto
 detalles.
 
 Ábralo en la barra lateral, en **Supervisión → Panel de operaciones** (dirección `/operations`). Solo lo ven los administradores. Se actualiza
-automáticamente cada 30 segundos mientras la pestaña del navegador está visible; <span class="ci-ui">Actualizar</span> carga los datos de inmediato y
-<span class="ci-ui">Resumen</span> vuelve al [Resumen](./overview).
+automáticamente cada 30 segundos mientras la pestaña del navegador está visible; <span class="ci-ui" data-key="Refresh">Actualizar</span> carga los datos de inmediato y
+<span class="ci-ui" data-key="NavOverview">Resumen</span> vuelve al [Resumen](./overview).
 
 ## La página {#the-page}
 
@@ -31,34 +31,34 @@ automáticamente cada 30 segundos mientras la pestaña del navegador está visib
 />
 
 1. Las [tarjetas](#tiles).
-2. <span class="ci-ui">Uso de recursos</span> (<span class="ci-ui">Última hora</span>): <span class="ci-ui">CPU del host</span>,
-   <span class="ci-ui">CPU de ContextIndex</span> y <span class="ci-ui">Memoria del host</span> en porcentaje. <span class="ci-ui">Monitor del
+2. <span class="ci-ui" data-key="ResourceUsage">Uso de recursos</span> (<span class="ci-ui" data-key="LastHour">Última hora</span>): <span class="ci-ui" data-key="HostCpu">CPU del host</span>,
+   <span class="ci-ui" data-key="MonProcessCpuChart">CPU de ContextIndex</span> y <span class="ci-ui" data-key="HostMemory">Memoria del host</span> en porcentaje. <span class="ci-ui" data-key="NavSystemMonitor">Monitor del
    sistema</span> abre el [Monitor del sistema](./system-monitor).
-3. <span class="ci-ui">Actividad de indexación</span> (<span class="ci-ui">Archivos modificados por ejecución · últimas … ejecuciones · todos los proyectos que puede
-   leer</span>): una barra por cada una de las últimas 24 ejecuciones, con los archivos <span class="ci-ui">Modificados</span> (añadidos, modificados, eliminados y renombrados)
-   y los archivos con <span class="ci-ui">Error</span>; las ejecuciones en curso aparecen resaltadas. <span class="ci-ui">Trabajos de indexación</span> abre
+3. <span class="ci-ui" data-key="IndexingActivity">Actividad de indexación</span> (<span class="ci-ui">Archivos modificados por ejecución · últimas … ejecuciones · todos los proyectos que puede
+   leer</span>): una barra por cada una de las últimas 24 ejecuciones, con los archivos <span class="ci-ui" data-key="FilesChangedShort">Modificados</span> (añadidos, modificados, eliminados y renombrados)
+   y los archivos con <span class="ci-ui" data-key="AccelerationState_failed">Error</span>; las ejecuciones en curso aparecen resaltadas. <span class="ci-ui" data-key="NavIndexingJobs">Trabajos de indexación</span> abre
    [Trabajos de indexación](./indexing-jobs).
-4. <span class="ci-ui">Tendencias de la API y de MCP</span> (<span class="ci-ui">Últimas 24 horas</span>): <span class="ci-ui">Solicitudes por
-   hora</span> de la <span class="ci-ui">API HTTP</span> y las <span class="ci-ui">Llamadas a herramientas MCP</span>, y sus
-   <span class="ci-ui">Errores</span>. Los botones abren [Análisis de MCP](./mcp-analytics) y [Análisis de la API](./api-analytics).
+4. <span class="ci-ui" data-key="McpApiTrends">Tendencias de la API y de MCP</span> (<span class="ci-ui" data-key="Last24Hours">Últimas 24 horas</span>): <span class="ci-ui" data-key="RequestsPerBucket">Solicitudes por
+   hora</span> de la <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> y las <span class="ci-ui" data-key="ChannelMcpTools">Llamadas a herramientas MCP</span>, y sus
+   <span class="ci-ui" data-key="Failures">Errores</span>. Los botones abren [Análisis de MCP](./mcp-analytics) y [Análisis de la API](./api-analytics).
 5. [Estado de los servicios](#service-health).
-6. <span class="ci-ui">Errores de indexación</span>: los ocho errores más recientes de todas las ejecuciones: <span class="ci-ui">Hora</span>,
-   <span class="ci-ui">Proyecto</span> (abre la ejecución) y <span class="ci-ui">Mensaje</span> (el archivo o la fase de indexación, y el
-   error). <span class="ci-ui">No hay errores de indexación.</span> cuando no hay ninguno. <span class="ci-ui">Diagnóstico de indexación</span> abre
+6. <span class="ci-ui" data-key="IndexingErrors">Errores de indexación</span>: los ocho errores más recientes de todas las ejecuciones: <span class="ci-ui" data-key="NtfTime">Hora</span>,
+   <span class="ci-ui" data-key="GroupBy_project">Proyecto</span> (abre la ejecución) y <span class="ci-ui" data-key="LogsMessage">Mensaje</span> (el archivo o la fase de indexación, y el
+   error). <span class="ci-ui" data-key="NoIndexingErrors">No hay errores de indexación.</span> cuando no hay ninguno. <span class="ci-ui" data-key="DiagnosticsTitle">Diagnóstico de indexación</span> abre
    [Trabajos de indexación](./indexing-jobs).
-7. <span class="ci-ui">Eventos recientes</span>: las cinco alertas actualizadas más recientemente que aún no se han resuelto (gravedad, título y momento;
+7. <span class="ci-ui" data-key="RecentEvents">Eventos recientes</span>: las cinco alertas actualizadas más recientemente que aún no se han resuelto (gravedad, título y momento;
    las alertas cuyo acuse de recibo se ha confirmado permanecen aquí hasta que se resuelven), seguidas de las últimas seis ejecuciones
    finalizadas: <span class="ci-ui">… · …</span> (estado y proyecto) con <span class="ci-ui">… archivos modificados · … fragmentos con embeddings
-   · …</span> (la duración). Cada ejecución abre sus detalles. <span class="ci-ui">Aún no hay ejecuciones finalizadas.</span> en una instalación nueva.
-8. <span class="ci-ui">Almacenamiento</span>: <span class="ci-ui">Proveedor de base de datos</span>, <span class="ci-ui">Tamaño de la base de datos y del
-   índice</span>, <span class="ci-ui">Modelos</span> (el tamaño de la carpeta de modelos), <span class="ci-ui">Libre en el volumen de
-   datos</span> y <span class="ci-ui">Tamaño del contenido</span> (el texto de todos los documentos indexados, con <span class="ci-ui">… de
+   · …</span> (la duración). Cada ejecución abre sus detalles. <span class="ci-ui" data-key="NoRecentEvents">Aún no hay ejecuciones finalizadas.</span> en una instalación nueva.
+8. <span class="ci-ui" data-key="DiagRptStorage">Almacenamiento</span>: <span class="ci-ui" data-key="DatabaseProvider">Proveedor de base de datos</span>, <span class="ci-ui" data-key="DatabaseIndexSize">Tamaño de la base de datos y del
+   índice</span>, <span class="ci-ui" data-key="AiEndpointModels">Modelos</span> (el tamaño de la carpeta de modelos), <span class="ci-ui" data-key="DataVolumeFree">Libre en el volumen de
+   datos</span> y <span class="ci-ui" data-key="ContentSize">Tamaño del contenido</span> (el texto de todos los documentos indexados, con <span class="ci-ui">… de
    … fragmentos con embeddings</span>).
 
 La línea bajo el título muestra <span class="ci-ui">Versión … · modo … · activo desde hace … · actualizado …</span>: la versión de ContextIndex, el
 [modo de despliegue](../administration/deployment-modes) (Local o Central), cuánto tiempo lleva el proceso en funcionamiento y cuándo se
 cargaron los datos del panel. Cuando se desactiva la recopilación en la [configuración de supervisión](../administration/monitoring), aparece una nota que indica
-<span class="ci-ui">La supervisión está deshabilitada</span> — <span class="ci-ui">No se registran nuevas métricas. Habilite la recopilación en la
+<span class="ci-ui" data-key="MonitoringDisabledTitle">La supervisión está deshabilitada</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">No se registran nuevas métricas. Habilite la recopilación en la
 configuración de supervisión.</span>
 
 ## Tarjetas {#tiles}
@@ -78,12 +78,12 @@ configuración de supervisión.</span>
 
 | # | Tarjeta | Valor | Debajo | Abre |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Proyectos</span> | Todos los proyectos | <span class="ci-ui">… indexados · … desactualizados · … con errores</span> | [Proyectos](./projects) |
-| 2 | <span class="ci-ui">Documentos</span> | Documentos indexados de todos los proyectos | <span class="ci-ui">… entidades · … relaciones</span> (del grafo de conocimiento) | |
-| 3 | <span class="ci-ui">Estado del índice (24 h)</span> | <span class="ci-ui">… con errores</span> ejecuciones en las últimas 24 horas | <span class="ci-ui">… ejecuciones · … errores de archivo · … embeddings pendientes</span> | [Trabajos de indexación](./indexing-jobs) |
-| 4 | <span class="ci-ui">Llamadas MCP (1 h)</span> | Llamadas a herramientas MCP en la última hora | <span class="ci-ui">… en 24 h · … clientes HTTP · … sesiones stdio activas</span> | [Análisis de MCP](./mcp-analytics) |
-| 5 | <span class="ci-ui">Solicitudes a la API (1 h)</span> | Solicitudes a la API HTTP en la última hora | <span class="ci-ui">… en 24 h · tasa de errores …</span> | [Análisis de la API](./api-analytics) |
-| 6 | <span class="ci-ui">CPU · RAM</span> | CPU y memoria del equipo, en porcentaje | <span class="ci-ui">… de … de memoria en uso</span> | [Monitor del sistema](./system-monitor) |
+| 1 | <span class="ci-ui" data-key="DiagRptProjects">Proyectos</span> | Todos los proyectos | <span class="ci-ui">… indexados · … desactualizados · … con errores</span> | [Proyectos](./projects) |
+| 2 | <span class="ci-ui" data-key="Documents">Documentos</span> | Documentos indexados de todos los proyectos | <span class="ci-ui">… entidades · … relaciones</span> (del grafo de conocimiento) | |
+| 3 | <span class="ci-ui" data-key="IndexHealth">Estado del índice (24 h)</span> | <span class="ci-ui">… con errores</span> ejecuciones en las últimas 24 horas | <span class="ci-ui">… ejecuciones · … errores de archivo · … embeddings pendientes</span> | [Trabajos de indexación](./indexing-jobs) |
+| 4 | <span class="ci-ui" data-key="McpActivity">Llamadas MCP (1 h)</span> | Llamadas a herramientas MCP en la última hora | <span class="ci-ui">… en 24 h · … clientes HTTP · … sesiones stdio activas</span> | [Análisis de MCP](./mcp-analytics) |
+| 5 | <span class="ci-ui" data-key="ApiActivity">Solicitudes a la API (1 h)</span> | Solicitudes a la API HTTP en la última hora | <span class="ci-ui">… en 24 h · tasa de errores …</span> | [Análisis de la API](./api-analytics) |
+| 6 | <span class="ci-ui" data-key="CpuRam">CPU · RAM</span> | CPU y memoria del equipo, en porcentaje | <span class="ci-ui">… de … de memoria en uso</span> | [Monitor del sistema](./system-monitor) |
 
 Qué significan los recuentos de proyectos:
 
@@ -102,12 +102,12 @@ generan. Los *Errores de archivo* corresponden a archivos que no se han podido i
 
 | Fila | Estado | Detalle | Abre |
 |---|---|---|---|
-| <span class="ci-ui">Base de datos</span> | <span class="ci-ui">Accesible</span> | El proveedor (SQLite o PostgreSQL) | [Base de datos](../administration/database) |
-| <span class="ci-ui">Supervisión</span> | <span class="ci-ui">Habilitado</span> o <span class="ci-ui">Deshabilitado</span> | <span class="ci-ui">Recursos: …</span> — <span class="ci-ui">dentro de los umbrales</span>, <span class="ci-ui">umbral superado</span> (advertencia) o <span class="ci-ui">aún no hay muestras</span> | [Configuración de supervisión](../administration/monitoring) |
-| <span class="ci-ui">Ejecuciones de indexación</span> | <span class="ci-ui">Correcto</span> o <span class="ci-ui">… con errores</span> (proyectos cuya última ejecución ha fallado) | <span class="ci-ui">… en ejecución · … en cola</span> | [Trabajos de indexación](./indexing-jobs) |
-| <span class="ci-ui">Actualidad del índice</span> | <span class="ci-ui">Actualizado</span> o <span class="ci-ui">… desactualizados</span> | <span class="ci-ui">Último índice correcto …</span> | [Proyectos](./projects) |
-| <span class="ci-ui">Embeddings pendientes</span> | <span class="ci-ui">Vacío</span> o <span class="ci-ui">… fragmentos</span> | <span class="ci-ui">… de … fragmentos con embeddings</span> | [Rendimiento de los modelos](./model-performance) |
-| <span class="ci-ui">Alertas abiertas</span> | <span class="ci-ui">Ninguna abierta</span> o <span class="ci-ui">… abiertas</span>: alertas aún sin resolver, con o sin acuse de recibo confirmado (en rojo cuando alguna es crítica) | <span class="ci-ui">… críticas · … advertencias</span> | |
+| <span class="ci-ui" data-key="Database">Base de datos</span> | <span class="ci-ui" data-key="DiagRptReachable">Accesible</span> | El proveedor (SQLite o PostgreSQL) | [Base de datos](../administration/database) |
+| <span class="ci-ui" data-key="Monitoring">Supervisión</span> | <span class="ci-ui" data-key="Enabled">Habilitado</span> o <span class="ci-ui" data-key="Disabled">Deshabilitado</span> | <span class="ci-ui">Recursos: …</span> — <span class="ci-ui" data-key="ResourceStatusOk">dentro de los umbrales</span>, <span class="ci-ui" data-key="ResourceStatusWarning">umbral superado</span> (advertencia) o <span class="ci-ui" data-key="ResourceStatusUnknown">aún no hay muestras</span> | [Configuración de supervisión](../administration/monitoring) |
+| <span class="ci-ui" data-key="IndexRunRetention">Ejecuciones de indexación</span> | <span class="ci-ui" data-key="Healthy">Correcto</span> o <span class="ci-ui">… con errores</span> (proyectos cuya última ejecución ha fallado) | <span class="ci-ui">… en ejecución · … en cola</span> | [Trabajos de indexación](./indexing-jobs) |
+| <span class="ci-ui" data-key="IndexFreshness">Actualidad del índice</span> | <span class="ci-ui" data-key="Fresh">Actualizado</span> o <span class="ci-ui">… desactualizados</span> | <span class="ci-ui">Último índice correcto …</span> | [Proyectos](./projects) |
+| <span class="ci-ui" data-key="EmbeddingBacklog">Embeddings pendientes</span> | <span class="ci-ui" data-key="BacklogEmpty">Vacío</span> o <span class="ci-ui">… fragmentos</span> | <span class="ci-ui">… de … fragmentos con embeddings</span> | [Rendimiento de los modelos](./model-performance) |
+| <span class="ci-ui" data-key="DiagRptOpenAlerts">Alertas abiertas</span> | <span class="ci-ui" data-key="NoneOpen">Ninguna abierta</span> o <span class="ci-ui">… abiertas</span>: alertas aún sin resolver, con o sin acuse de recibo confirmado (en rojo cuando alguna es crítica) | <span class="ci-ui">… críticas · … advertencias</span> | |
 
 *Umbral superado* significa que la muestra actual alcanza o supera alguno de los umbrales de alerta de la configuración de supervisión (CPU,
 memoria, espacio libre en disco y los umbrales de temperatura y memoria de la GPU cuando están configurados). El mismo estado determina el color del valor de CPU en
@@ -117,14 +117,14 @@ la barra superior.
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">No se pudo cargar el panel de operaciones.</span> | No se ha podido leer la base de datos. | <span class="ci-ui">Reintentar</span>; compruebe el registro del servidor y [Diagnóstico](../administration/diagnostics). Si falla una actualización automática, se conservan los últimos datos del panel y se vuelve a intentar 30 segundos después. |
-| <span class="ci-ui">Aún no hay muestras en este periodo.</span> | No hay muestras de recursos en la última hora (la supervisión acaba de iniciarse o está desactivada). | Espere un minuto; compruebe que la supervisión esté habilitada. |
-| <span class="ci-ui">No hay solicitudes en este periodo.</span> | No hay solicitudes a la API ni llamadas MCP en las últimas 24 horas. | Es lo previsto hasta que se conecte un cliente: consulte [Conectar un cliente](../mcp/connect-a-client). |
+| <span class="ci-msg" data-key="OperationsLoadFailed">No se pudo cargar el panel de operaciones.</span> | No se ha podido leer la base de datos. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; compruebe el registro del servidor y [Diagnóstico](../administration/diagnostics). Si falla una actualización automática, se conservan los últimos datos del panel y se vuelve a intentar 30 segundos después. |
+| <span class="ci-ui" data-key="HistoryEmpty">Aún no hay muestras en este periodo.</span> | No hay muestras de recursos en la última hora (la supervisión acaba de iniciarse o está desactivada). | Espere un minuto; compruebe que la supervisión esté habilitada. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">No hay solicitudes en este periodo.</span> | No hay solicitudes a la API ni llamadas MCP en las últimas 24 horas. | Es lo previsto hasta que se conecte un cliente: consulte [Conectar un cliente](../mcp/connect-a-client). |
 
 ## Casos de uso {#use-cases}
 
-- **La comprobación matutina.** *Estado del índice* con <span class="ci-ui">0 con errores</span>, *Actualidad del índice* con <span class="ci-ui">Actualizado</span>,
-  *Alertas abiertas* con <span class="ci-ui">Ninguna abierta</span>: no hay nada que hacer.
+- **La comprobación matutina.** *Estado del índice* con <span class="ci-ui">0 con errores</span>, *Actualidad del índice* con <span class="ci-ui" data-key="Fresh">Actualizado</span>,
+  *Alertas abiertas* con <span class="ci-ui" data-key="NoneOpen">Ninguna abierta</span>: no hay nada que hacer.
 - **Un proyecto tiene errores.** Haga clic en *Proyectos* o en la fila *Ejecuciones de indexación*, abra la ejecución fallida y lea su diagnóstico (consulte
   [Problemas de indexación](../troubleshooting/indexing-problems)).
 - **La búsqueda no encuentra documentos nuevos.** Hay *Embeddings pendientes*: los embeddings aún se están calculando; supervise su evolución en [Rendimiento de los

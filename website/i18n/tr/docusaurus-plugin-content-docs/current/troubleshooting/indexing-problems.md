@@ -10,17 +10,17 @@ sayfa, bir çalışmanın neden beklediğiniz sonucu vermediğini nasıl öğren
 
 | Yer | Gösterdikleri |
 |---|---|
-| **İzleme → Dizinleme İşleri** | <span class="ci-ui">Şu anda dizinleniyor</span> (canlı ilerleme: dosyalar, embedding'ler, hatalar), <span class="ci-ui">Proje durumu</span>, <span class="ci-ui">Kuyruk ve çalışma geçmişi</span> (<span class="ci-ui">Tanılamasını görmek için bir çalışmaya tıklayın.</span>) ve <span class="ci-ui">Dizinleme tanılaması</span>. |
-| Proje sayfası | <span class="ci-ui">Son çalışmalar</span>, <span class="ci-ui">Şimdi dizinle</span>, <span class="ci-ui">Tam yeniden oluşturma</span>, klasörlerle ilgili uyarılar. |
-| Genel Bakış | <span class="ci-ui">Son dizinleme çalışması başarısız oldu · …</span>, <span class="ci-ui">… dosya başarısız · …</span>, <span class="ci-ui">'…' henüz dizinlenmedi</span>, <span class="ci-ui">… parça embedding bekliyor</span> gibi dikkat gerektiren öğeler ve <span class="ci-ui">İşi aç ve yeniden dene</span>. |
+| **İzleme → Dizinleme İşleri** | <span class="ci-ui" data-key="IndexingNow">Şu anda dizinleniyor</span> (canlı ilerleme: dosyalar, embedding'ler, hatalar), <span class="ci-ui" data-key="ProjectStatus">Proje durumu</span>, <span class="ci-ui" data-key="RunHistory">Kuyruk ve çalışma geçmişi</span> (<span class="ci-ui" data-key="RunHistoryHint">Tanılamasını görmek için bir çalışmaya tıklayın.</span>) ve <span class="ci-ui" data-key="DiagnosticsTitle">Dizinleme tanılaması</span>. |
+| Proje sayfası | <span class="ci-ui" data-key="RecentRuns">Son çalışmalar</span>, <span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span>, <span class="ci-ui" data-key="FullRebuild">Tam yeniden oluşturma</span>, klasörlerle ilgili uyarılar. |
+| Genel Bakış | <span class="ci-ui">Son dizinleme çalışması başarısız oldu · …</span>, <span class="ci-ui">… dosya başarısız · …</span>, <span class="ci-ui">'…' henüz dizinlenmedi</span>, <span class="ci-ui">… parça embedding bekliyor</span> gibi dikkat gerektiren öğeler ve <span class="ci-ui" data-key="OpenJobAndRetry">İşi aç ve yeniden dene</span>. |
 | Bildirimler | <span class="ci-ui">Dizinleme başarısız oldu: …</span>, <span class="ci-ui">…: … dosya dizinlenemedi</span>, <span class="ci-ui">Dizin güncel değil: …</span>, <span class="ci-ui">Embedding modeli kullanılamıyor: '…'</span>. |
 | Sunucu günlüğü | Dosya izleyicisi sorunları, Git'in kullanılabilirliği ve belirli bir çalışmaya bağlı olmayan diğer her şey. |
 
 :::tip[Bilgi düzeyindeki tanılama kayıtları varsayılan olarak gizlidir]
 
-Tanılama listesinde başlangıçta <span class="ci-ui">Minimum önem düzeyi</span> = uyarı olarak ayarlanmıştır. Atlanan dosyalar (ikili, oluşturulmuş) *bilgi*
+Tanılama listesinde başlangıçta <span class="ci-ui" data-key="MinimumSeverity">Minimum önem düzeyi</span> = uyarı olarak ayarlanmıştır. Atlanan dosyalar (ikili, oluşturulmuş) *bilgi*
 düzeyinde tanılama kayıtlarıdır: geçmişten bir çalışma seçin (liste bu durumda bilgi düzeyine geçer) veya minimum önem düzeyini
-<span class="ci-ui">Bilgi</span> olarak ayarlayın.
+<span class="ci-ui" data-key="SeverityInfo">Bilgi</span> olarak ayarlayın.
 
 :::
 
@@ -28,13 +28,13 @@ düzeyinde tanılama kayıtlarıdır: geçmişten bir çalışma seçin (liste b
 
 | Durum | Anlamı | Yapılması gereken |
 |---|---|---|
-| <span class="ci-ui">Kuyrukta</span> | Bekliyor: aynı projenin başka bir çalışması var, aynı anda çok fazla çalışma yürütülüyor veya başka bir işlem projeyi dizinliyor. | Bekleyin. [Kuyrukta kalıyor](#stays-queued) bölümüne bakın. |
-| <span class="ci-ui">Çalışıyor</span> | Devam ediyor; aşama, hangi adımda olduğunu gösterir: <span class="ci-ui">Taranıyor</span>, <span class="ci-ui">Dosyalar dizinleniyor</span>, <span class="ci-ui">Kod analiz ediliyor</span>, <span class="ci-ui">Bağlanıyor</span>, <span class="ci-ui">Embedding oluşturuluyor</span>. | – |
-| <span class="ci-ui">Başarılı</span> | Her şey okundu; uyarılar olabilir. | – |
-| <span class="ci-ui">Hatalarla tamamlandı</span> | Projede arama yapılabilir, ancak en az bir dosya veya klasör işlenemedi. Kaynak politikası tarafından reddedilen veya diskte bulunmayan bir klasör de bu duruma yol açar; çoğu zaman *0 başarısız* dosya gösterilir. | Çalışmanın tanılama kayıtlarını açın; başarısız dosyalar bir sonraki çalışmada yeniden denenir. |
-| <span class="ci-ui">Başarısız</span> | Çalışma bir hatayla durdu (çalışmanın hatası olarak ve *run* aşamasının tanılama kaydı olarak gösterilir). | Hatayı okuyun; düzeltin; <span class="ci-ui">Şimdi dizinle</span> seçeneğini kullanın. |
-| <span class="ci-ui">İptal edildi</span> | Bir kullanıcı tarafından (*Cancelled.* veya kuyruktaki bir çalışma için *Cancelled before start.*) ya da proje silindiği için iptal edildi. | – |
-| <span class="ci-ui">Kesintiye uğradı</span> | ContextIndex çalışma sırasında durdu (*Interrupted by an application restart.*). | Bir şey yapmanız gerekmez: bir sonraki çalışma artımlı olarak devam eder; <span class="ci-ui">Başlangıçta dizinle</span> etkinse kendiliğinden başlar. |
+| <span class="ci-ui" data-key="JobQueued">Kuyrukta</span> | Bekliyor: aynı projenin başka bir çalışması var, aynı anda çok fazla çalışma yürütülüyor veya başka bir işlem projeyi dizinliyor. | Bekleyin. [Kuyrukta kalıyor](#stays-queued) bölümüne bakın. |
+| <span class="ci-ui" data-key="JobRunning">Çalışıyor</span> | Devam ediyor; aşama, hangi adımda olduğunu gösterir: <span class="ci-ui" data-key="Phase_scanning">Taranıyor</span>, <span class="ci-ui" data-key="Phase_indexing">Dosyalar dizinleniyor</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Kod analiz ediliyor</span>, <span class="ci-ui" data-key="Phase_linking">Bağlanıyor</span>, <span class="ci-ui" data-key="Phase_embedding">Embedding oluşturuluyor</span>. | – |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span> | Her şey okundu; uyarılar olabilir. | – |
+| <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span> | Projede arama yapılabilir, ancak en az bir dosya veya klasör işlenemedi. Kaynak politikası tarafından reddedilen veya diskte bulunmayan bir klasör de bu duruma yol açar; çoğu zaman *0 başarısız* dosya gösterilir. | Çalışmanın tanılama kayıtlarını açın; başarısız dosyalar bir sonraki çalışmada yeniden denenir. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> | Çalışma bir hatayla durdu (çalışmanın hatası olarak ve *run* aşamasının tanılama kaydı olarak gösterilir). | Hatayı okuyun; düzeltin; <span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span> seçeneğini kullanın. |
+| <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span> | Bir kullanıcı tarafından (*Cancelled.* veya kuyruktaki bir çalışma için *Cancelled before start.*) ya da proje silindiği için iptal edildi. | – |
+| <span class="ci-ui" data-key="RunStatus_Interrupted">Kesintiye uğradı</span> | ContextIndex çalışma sırasında durdu (*Interrupted by an application restart.*). | Bir şey yapmanız gerekmez: bir sonraki çalışma artımlı olarak devam eder; <span class="ci-ui" data-key="IndexOnStartup">Başlangıçta dizinle</span> etkinse kendiliğinden başlar. |
 
 Bir çalışmanın özeti örneğin şöyle görünür: `12 added, 3 changed, 0 renamed, 1 deleted, 5,402 unchanged, 0 failed; 17 unresolved
 relations; 340 chunks embedded` (embedding'ler hâlâ eksikse `, … pending` eklenir).
@@ -63,7 +63,7 @@ Her çalışma, her klasörü sunucunun kaynak politikasına göre kontrol eder.
 
 Kökler başlangıçta okunur: değiştirdikten sonra yeniden başlatın. **Yönetim → Tanılama → Kaynak klasör politikası**, politikayı ihlal eden
 her kayıtlı klasörü (<span class="ci-ui">Kayıtlı … klasör kaynak politikasını ihlal ediyor ve dizinlenmiyor</span>), ona izin verecek yapılandırma girdisiyle birlikte listeler. Hiçbir yapılandırmanın izin veremeyeceği konumlarda
-<span class="ci-ui">Yapılandırma bu konuma izin veremez: klasör yolunu değiştirin veya klasörü kaldırın.</span> mesajı gösterilir.
+<span class="ci-ui" data-key="SourcePolicyNotFixable">Yapılandırma bu konuma izin veremez: klasör yolunu değiştirin veya klasörü kaldırın.</span> mesajı gösterilir.
 
 ### Klasör eksik veya okunamıyor {#the-folder-is-missing-or-unreadable}
 
@@ -73,11 +73,11 @@ her kayıtlı klasörü (<span class="ci-ui">Kayıtlı … klasör kaynak politi
 | `Scanning '<name>' failed after <n> attempt(s): <message>` | Yeniden denemelerden sonra (varsayılan 3) klasörün içeriği listelenemedi. | İç mesajı okuyun (aşağıda). |
 | `Cannot read directory '<path>': Access to the path '…' is denied.` (uyarı) | Bir alt klasör için okuma izni yok. | ContextIndex'i çalıştıran hesaba okuma erişimi verin. Tarama tamamlanmamışken eksik dosyalar dizinden **kaldırılmaz**: `The scan was incomplete; <n> missing file(s) were kept in the index for safety.` |
 | `Could not read file: …` (hata, deneme sayısıyla birlikte) | Bir dosya okunamadı; örneğin başka bir program tarafından kilitlenmiş olabilir veya izin olmayabilir. Önceki sürümünde arama yapılmaya devam edilebilir. | İzni düzeltin; bir sonraki çalışma dosyayı yeniden dener. |
-| `The project has no enabled source folders.` | Tüm klasörler devre dışıdır veya hiç klasör yoktur. | Bir klasör ekleyin veya etkinleştirin (<span class="ci-ui">Bu projeyi dizinlemek için en az bir kaynak klasör ekleyin.</span>). |
+| `The project has no enabled source folders.` | Tüm klasörler devre dışıdır veya hiç klasör yoktur. | Bir klasör ekleyin veya etkinleştirin (<span class="ci-ui" data-key="NoFoldersHint">Bu projeyi dizinlemek için en az bir kaynak klasör ekleyin.</span>). |
 
-Bir klasör kaydedilirken yol kontrol edilir: <span class="ci-msg">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span>
+Bir klasör kaydedilirken yol kontrol edilir: <span class="ci-msg" data-key="SourcePathDoesNotExist">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span>
 Yolun **sunucuda** olduğunu unutmayın (Docker'da: kapsayıcı içindeki yol, `/sources/...`). ContextIndex, kaydetmeden önce klasörü
-taramaz: <span class="ci-ui">ContextIndex, kaydetmeden önce klasörleri taramaz: dosya sayıları, atlanan dosyalar ve hatalar ilk dizinleme çalışmasında raporlanır.</span>
+taramaz: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex, kaydetmeden önce klasörleri taramaz: dosya sayıları, atlanan dosyalar ve hatalar ilk dizinleme çalışmasında raporlanır.</span>
 
 ### Git {#git}
 
@@ -86,11 +86,11 @@ taramaz: <span class="ci-ui">ContextIndex, kaydetmeden önce klasörleri taramaz
 | `Git is not installed or not on PATH.` veya günlükte `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git eksik. Çalışma ağacı klasörleri normal klasörler olarak okunur; Git ref'i veya uzak yansısı olan klasörler okunamaz. | Git'i yükleyin ve ContextIndex'i çalıştıran hesabın `PATH` değişkenine ekleyin (hizmetler ve başlatma aracıları için de geçerlidir). |
 | Bir depo için dal, commit veya commit edilmemiş değişiklik göstergeleri yok | Git, başka bir kullanıcıya ait olduğu için depoyu reddeder (*dubious ownership*); klasör normal dosyalar olarak okunur. | ContextIndex'i deponun sahibi olarak çalıştırın veya güvenilir depolar için `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` ayarını yapın. |
 | `Git ref '<ref>' was not found: …` | Dal, etiket veya commit yoktur (ya da Git depoyu reddetmiştir; yukarıya bakın). | Ref'i düzeltin; depoya getirin. |
-| `'<path>' is no longer a Git working tree.` | `.git` klasörü kaldırılmış veya taşınmış. | Depoyu düzeltin veya Git modunu <span class="ci-ui">Yalnızca dosya sistemi</span> olarak ayarlayın. |
+| `'<path>' is no longer a Git working tree.` | `.git` klasörü kaldırılmış veya taşınmış. | Depoyu düzeltin veya Git modunu <span class="ci-ui" data-key="GitModeNone">Yalnızca dosya sistemi</span> olarak ayarlayın. |
 | `Cloning the remote mirror failed: …` | URL yanlış, ağ bağlantısı yok veya kimlik doğrulama başarısız oldu. ContextIndex hiçbir zaman kimlik bilgisi istemez (istem göstermez, SSH aracısı kullanmaz). | İçinde kimlik bilgileri bulunmayan bir URL kullanın, `ContextIndex:Git:SshCommand` ayarıyla bir SSH anahtarı yapılandırın (örneğin `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) ve ana bilgisayara izin verin. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (uyarı) | Uzak depoya bu kez ulaşılamadı. | Son getirilen durum dizinlenir; ağı veya kimlik bilgilerini düzeltin. |
 | `git … exceeded <n> s.` | Git işlemi 5 dakikadan (listeleme) veya 30 dakikadan (klonlama ya da getirme) uzun sürdü. | Depoyu ve ağı kontrol edin; çok büyük depolarda ilk klonlamayı elle yapmanız gerekebilir. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | İki klasör aynı deponun farklı çalışma ağaçları veya dallarıdır ve <span class="ci-ui">Bir projede tek bir deponun çalışma ağaçlarını/dallarını karıştırma</span> ayarı bunu engeller (Merkezi modda varsayılan). | Her çalışma ağacını ayrı bir projeye yerleştirin, diğer dalı anlık görüntü olarak dizinleyin (Git modu <span class="ci-ui">Dal / etiket / commit</span>) veya bir klasörü devre dışı bırakın. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | İki klasör aynı deponun farklı çalışma ağaçları veya dallarıdır ve <span class="ci-ui" data-key="WorktreeMixingPolicy">Bir projede tek bir deponun çalışma ağaçlarını/dallarını karıştırma</span> ayarı bunu engeller (Merkezi modda varsayılan). | Her çalışma ağacını ayrı bir projeye yerleştirin, diğer dalı anlık görüntü olarak dizinleyin (Git modu <span class="ci-ui" data-key="GitModeRef">Dal / etiket / commit</span>) veya bir klasörü devre dışı bırakın. |
 
 ## Dizinde eksik olan dosyalar {#files-that-are-missing-from-the-index}
 
@@ -98,14 +98,14 @@ taramaz: <span class="ci-ui">ContextIndex, kaydetmeden önce klasörleri taramaz
 
 | Neden | Ayrıntılar | Değiştirilecek ayar |
 |---|---|---|
-| Uzantı dahil değil | Dokümantasyon klasörleri: `.md .markdown .txt .html .htm .mmd .mermaid .svg` ve `.sql`. Kod klasörleri: desteklenen dillerin kod ve yapılandırma uzantıları ile `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` ve `.adoc` varsayılan olarak dahil değildir. Klasörün kendi <span class="ci-ui">Dahil edilecek uzantılar</span> listesi, varsayılanların tamamen yerini alır. | Yönetim → Ayarlar: <span class="ci-ui">Dokümantasyon dosyası uzantıları</span>, <span class="ci-ui">Kod dosyası uzantıları</span>; klasörün listesi veya <span class="ci-ui">Karma</span> klasör türü. |
-| Bir hariç tutma deseni eşleşiyor | <span class="ci-ui">Genel hariç tutma desenleri</span>, `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` ve diğer yolların yanı sıra oluşturulmuş dosyaları ve kilit dosyalarını (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …) hariç tutar. | Ayarlar altında deseni kaldırın veya klasörün <span class="ci-ui">Hariç tutma desenleri</span> listesini kontrol edin. |
-| `.gitignore` | <span class="ci-ui">.gitignore dosyasına uy</span> etkin olduğunda (varsayılan olarak açık), Git tarafından yok sayılan dosyalar dizinlenmez. İzlenen dosyalar, `.gitignore` desenleriyle eşleşseler bile dizinlenir. | Yok sayılan dosyalara ihtiyacınız varsa klasör için bu seçeneği kapatın. |
-| Çok büyük | Geçerli <span class="ci-ui">Maksimum dosya boyutu (KB)</span> değerinden (klasörünki, yoksa projeninki, yoksa 256 MB'lık sunucu varsayılanı; en fazla 4 GB) büyük dosyalar atlanır ve bildirilir: *Skipped: … is larger than the maximum file size of …* uyarı düzeyinde tanılama kaydı ve çalışma sayfasında ile projenin kalite sekmesinde <span class="ci-ui">Atlanan ve sınırlanan dosyalar</span> altında bir giriş. Büyüyerek sınırı aşan bir dosya, bir sonraki çalışmada dizinden kaldırılır. | Klasörün yanındaki <span class="ci-ui">Yükselt: …</span> (tek tıklama, denetim kaydına yazılır) ya da proje sayfasındaki ve Ayarlar altındaki sınırlar. Bkz. [Büyük dosyalar](../user-guide/large-files.md). |
+| Uzantı dahil değil | Dokümantasyon klasörleri: `.md .markdown .txt .html .htm .mmd .mermaid .svg` ve `.sql`. Kod klasörleri: desteklenen dillerin kod ve yapılandırma uzantıları ile `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` ve `.adoc` varsayılan olarak dahil değildir. Klasörün kendi <span class="ci-ui" data-key="IncludeExtensions">Dahil edilecek uzantılar</span> listesi, varsayılanların tamamen yerini alır. | Yönetim → Ayarlar: <span class="ci-ui" data-key="DocumentationExtensions">Dokümantasyon dosyası uzantıları</span>, <span class="ci-ui" data-key="CodeExtensions">Kod dosyası uzantıları</span>; klasörün listesi veya <span class="ci-ui" data-key="KindMixed">Karma</span> klasör türü. |
+| Bir hariç tutma deseni eşleşiyor | <span class="ci-ui" data-key="GlobalExcludePatterns">Genel hariç tutma desenleri</span>, `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` ve diğer yolların yanı sıra oluşturulmuş dosyaları ve kilit dosyalarını (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …) hariç tutar. | Ayarlar altında deseni kaldırın veya klasörün <span class="ci-ui" data-key="ExcludePatterns">Hariç tutma desenleri</span> listesini kontrol edin. |
+| `.gitignore` | <span class="ci-ui" data-key="RespectGitIgnore">.gitignore dosyasına uy</span> etkin olduğunda (varsayılan olarak açık), Git tarafından yok sayılan dosyalar dizinlenmez. İzlenen dosyalar, `.gitignore` desenleriyle eşleşseler bile dizinlenir. | Yok sayılan dosyalara ihtiyacınız varsa klasör için bu seçeneği kapatın. |
+| Çok büyük | Geçerli <span class="ci-ui" data-key="MaxFileSizeKb">Maksimum dosya boyutu (KB)</span> değerinden (klasörünki, yoksa projeninki, yoksa 256 MB'lık sunucu varsayılanı; en fazla 4 GB) büyük dosyalar atlanır ve bildirilir: *Skipped: … is larger than the maximum file size of …* uyarı düzeyinde tanılama kaydı ve çalışma sayfasında ile projenin kalite sekmesinde <span class="ci-ui" data-key="FileLimitsTitle">Atlanan ve sınırlanan dosyalar</span> altında bir giriş. Büyüyerek sınırı aşan bir dosya, bir sonraki çalışmada dizinden kaldırılır. | Klasörün yanındaki <span class="ci-ui">Yükselt: …</span> (tek tıklama, denetim kaydına yazılır) ya da proje sayfasındaki ve Ayarlar altındaki sınırlar. Bkz. [Büyük dosyalar](../user-guide/large-files.md). |
 | Gizli bilgiler içeren bir dosya | `.env` ve `.env.*` (`.env.example` gibi şablonlar hariç), anahtarlar ve sertifikalar (`.pem`, `.key`, `.pfx`, `.p12`, …), kimlik bilgisi dosyaları (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/` altındaki her şey ve adında *secret* bulunan yapılandırma dosyaları **asla** dizinlenmez. | Tasarım gereği yapılandırılamaz. |
-| İkili veya oluşturulmuş | *Skipped binary file.* (başlangıçta bir NUL baytı veya çok sayıda kontrol karakteri) ve *Skipped generated file.* (`<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT` gibi işaretler) bilgi düzeyinde tanılama kayıtlarıdır ve nedenleriyle <span class="ci-ui">Atlanan ve sınırlanan dosyalar</span> altında listelenir. Tür boyuta göre değil, her zaman içeriğe göre algılanır. | Yapılandırılamaz. |
+| İkili veya oluşturulmuş | *Skipped binary file.* (başlangıçta bir NUL baytı veya çok sayıda kontrol karakteri) ve *Skipped generated file.* (`<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT` gibi işaretler) bilgi düzeyinde tanılama kayıtlarıdır ve nedenleriyle <span class="ci-ui" data-key="FileLimitsTitle">Atlanan ve sınırlanan dosyalar</span> altında listelenir. Tür boyuta göre değil, her zaman içeriğe göre algılanır. | Yapılandırılamaz. |
 | Bir sembolik bağlantı | Klasör içindeki bağlantılar ve yeniden ayrıştırma noktaları izlenmez. Git alt modülleri atlanır. | Bağlantı hedefini veya alt modülü ayrı bir klasör olarak kaydedin. |
-| Henüz dizinlenmedi | Zamanlama <span class="ci-ui">Manuel</span> olarak ayarlanmıştır veya bir sonraki aralık henüz gelmemiştir. | <span class="ci-ui">Şimdi dizinle</span>. |
+| Henüz dizinlenmedi | Zamanlama <span class="ci-ui" data-key="IndexingModeManual">Manuel</span> olarak ayarlanmıştır veya bir sonraki aralık henüz gelmemiştir. | <span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span>. |
 
 Geçerli UTF-8 olmayan metin dosyaları Windows-1252 olarak okunur ve *Kodlama* nedeniyle listelenir. Çok fazla veya geçersiz desen olması şu şekilde bildirilir:
 `Invalid pattern '<pattern>': <reason>`.
@@ -123,7 +123,7 @@ Embedding'ler, dosyalar dizinlendikten sonra hesaplanır. Bu aşamadaki sorunlar
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | Harici bir embedding sunucusu (Ollama veya OpenAI uyumlu) çalışmıyor. | Sunucuyu başlatın veya profili değiştirin. |
 | <span class="ci-ui">Embedding modeli kullanılamıyor: '…'</span>: *Anlamsal arama anahtar kelime aramasına geri döner ve yeni parçalar için embedding oluşturulmaz.* | Aynı durumun bildirim olarak gösterimi. | Yukarıdaki gibi. |
 
-Bir projenin modelini veya profilini değiştirmek, bir sonraki çalışmada tüm projenin embedding'lerini yeniden oluşturur (<span class="ci-ui">Modeli değiştirmek, bir sonraki dizinleme çalışmasında projenin embedding'lerini yeniden oluşturur.</span>); farklı modellerin vektörleri asla karıştırılmaz.
+Bir projenin modelini veya profilini değiştirmek, bir sonraki çalışmada tüm projenin embedding'lerini yeniden oluşturur (<span class="ci-ui" data-key="EmbeddingProfileHint">Modeli değiştirmek, bir sonraki dizinleme çalışmasında projenin embedding'lerini yeniden oluşturur.</span>); farklı modellerin vektörleri asla karıştırılmaz.
 
 ## Kuyrukta kalıyor {#stays-queued}
 
@@ -140,15 +140,15 @@ arkasında geçersiz bir kilit bırakmaz.
 
 Çalışmanın tamamı için süre sınırı yoktur, ancak bölümleri sınırlıdır: bir analizci dosya başına 60 saniyeden sonra durur
 (`Analyzer '<id>' timed out after 60 s.`) ve art arda 25 başarısızlıktan sonra çalışma boyunca duraklatılır
-(`Analyzer '<id>' is disabled for this run after repeated failures.`, <span class="ci-ui">Duraklatıldı (tekrarlanan hatalar)</span> olarak gösterilir);
+(`Analyzer '<id>' is disabled for this run after repeated failures.`, <span class="ci-ui" data-key="CircuitOpen">Duraklatıldı (tekrarlanan hatalar)</span> olarak gösterilir);
 Git komutları 5 veya 30 dakika sonra durur.
 
 - **Büyük bir deponun ilk çalışması** birkaç dakika sürer (ölçülen: embedding'ler olmadan 5.500 dosya için yaklaşık 3 dakika); buna
   embedding hesaplama süresi eklenir. Sonraki çalışmalar yalnızca değişiklikleri okur.
-- **CPU sınırı**: dizinleme en fazla <span class="ci-ui">Dizinleme CPU sınırı</span> kadar kaynak kullanır (varsayılan olarak işlemci iş parçacıklarının %50'si,
+- **CPU sınırı**: dizinleme en fazla <span class="ci-ui" data-key="IndexingMaxCpuPercent">Dizinleme CPU sınırı</span> kadar kaynak kullanır (varsayılan olarak işlemci iş parçacıklarının %50'si,
   Yönetim → Ayarlar). Üzerinde çalışmadığınız bir makinede daha hızlı dizinleme için bu değeri yükseltin.
 - **Büyük C# çözümleri**: çok büyük C# kodu yalnızca sözdizimi bakımından analiz edilir (`C# corpus too large for semantic analysis …`); bu daha hızlıdır.
-- Bir çalışmayı çalışma geçmişindeki <span class="ci-ui">Çalışmayı iptal et</span> seçeneğiyle **iptal edin**; çalışma bir sonraki dosyada durur.
+- Bir çalışmayı çalışma geçmişindeki <span class="ci-ui" data-key="CancelRun">Çalışmayı iptal et</span> seçeneğiyle **iptal edin**; çalışma bir sonraki dosyada durur.
 
 ## Veritabanları {#databases}
 
@@ -188,14 +188,14 @@ devam ederken başlarsa bu çalışmayı Kesintiye uğradı olarak işaretler.
 İzleme modundaki bir projede izlenemeyen veya izleyicisi bir hatayla duran bir klasör artık fark edilmeden kalmaz (önceki
 sürümler bunu yalnızca günlüğe yazıyordu ve değişikliklerin dizinlenmesi sessizce duruyordu):
 
-- **Proje sayfası**, <span class="ci-ui">Değişiklikler izlenmiyor.</span> uyarısını nedeniyle birlikte gösterir; örneğin
+- **Proje sayfası**, <span class="ci-ui" data-key="WatchProblemTitle">Değişiklikler izlenmiyor.</span> uyarısını nedeniyle birlikte gösterir; örneğin
   <span class="ci-msg">'…' klasöründeki değişiklikler izlenemiyor: işletim sisteminin dosya izleme sınırına ulaşıldı (Linux: fs.inotify.max_user_watches ve fs.inotify.max_user_instances değerlerini artırın). İzlenene kadar değişiklikler elle başlatılan çalışmalarla dizinlenir.</span> veya
   işletim sisteminin hatasıyla birlikte <span class="ci-msg">'…' klasöründeki değişiklikler izlenemiyor: …</span> ve <span class="ci-msg">'…' klasöründeki değişikliklerin izlenmesi durdu: …</span>.
 - **Bildirim** <span class="ci-ui">Değişiklik izleme başarısız oldu: …</span> (tür `indexing.watch_failed`, uyarı, projenin
   okuyucularına): <span class="ci-ui">… Proje izleme modunda: izleme yeniden çalışana kadar değişiklikleri almak için dizinlemeyi elle başlatın.</span> Klasör yeniden izlenmeye başlandığında kendiliğinden çözümlenir.
 - Duran bir izleyici, bir sonraki zamanlayıcı döngüsünde yeniden kurulur; böylece geçici bir sorun kendiliğinden giderilir.
 
-O zamana kadar çalışmaları elle başlatın (<span class="ci-ui">Şimdi dizinle</span>) veya projeyi *Aralık* moduna geçirin. **Linux** üzerinde
+O zamana kadar çalışmaları elle başlatın (<span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span>) veya projeyi *Aralık* moduna geçirin. **Linux** üzerinde
 büyük depolarda yaygın neden, çekirdeğin inotify sınırıdır: izlenen her klasör bir izleme kaydı, izleme yapan her işlem ise bir
 örnek gerektirir. Sınırları kontrol edin ve yükseltin (root olarak):
 

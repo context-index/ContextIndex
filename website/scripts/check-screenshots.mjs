@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs before `npm run build` (prebuild): every image that src/data/screenshots.json lists must be in website/screenshots/img/docs
-// (fetched from the branch docs-screenshots with `npm run fetch-screenshots`), and every screenshot must have its English light and dark
-// image (the fallback of every language). Other languages may lack a screenshot: their pages show the English image then. Prints the
+// (fetched from the branch docs-screenshots with `npm run fetch-screenshots`), and every screenshot must have its English light image
+// (the fallback of every language; the screenshots of the Dark Mode page also their English dark one). Other languages may lack a screenshot: their pages show the English image then. Prints the
 // count per language. Exit code 1 on a missing image.
 import {existsSync, readFileSync} from 'node:fs';
 import path from 'node:path';
@@ -22,7 +22,9 @@ if (!existsSync(path.join(root, 'img', 'docs'))) {
 const problems = [];
 const perLanguage = {};
 for (const [name, languages] of Object.entries(data)) {
-  for (const theme of ['light', 'dark']) {
+  // ContextIndex has a light theme only: every screenshot needs its English light image; only the Dark Mode plugin's page
+  // (dark-mode/*) also has dark variants, and needs the English dark one too.
+  for (const theme of name.startsWith('dark-mode/') ? ['light', 'dark'] : ['light']) {
     if (!languages.en?.[theme]) problems.push(`${name}: no English ${theme} image in screenshots.json (the fallback of every language)`);
   }
   for (const [language, themes] of Object.entries(languages)) {

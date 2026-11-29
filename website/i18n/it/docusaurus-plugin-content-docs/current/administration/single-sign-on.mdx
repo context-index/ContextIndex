@@ -19,7 +19,7 @@ Google Workspace, Authentik, ADFS e altri). Gli account locali continuano a funz
   ]}
 />
 
-1. Il modulo di accesso locale (<span class="ci-ui">Nome utente</span>, <span class="ci-ui">Password</span>, <span class="ci-ui">Accedi</span>):
+1. Il modulo di accesso locale (<span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span>, <span class="ci-ui" data-key="NtfSmtpPassword">Password</span>, <span class="ci-ui" data-key="MailLinkButton">Accedi</span>):
    per gli account locali, anche quando il single sign-on è attivo.
 2. Il pulsante del provider di identità, con il testo di `ContextIndex:Oidc:DisplayName` (valore predefinito `Company sign-in`). Viene mostrato solo
    quando il single sign-on è abilitato.
@@ -103,8 +103,8 @@ provider lo consente) oppure rimuovilo dal provider.
 
 :::
 
-Gli account che usano il single sign-on hanno il badge <span class="ci-ui">esterno</span> in Utenti e accessi e non hanno né una password né il
-pulsante <span class="ci-ui">Reimposta password</span>.
+Gli account che usano il single sign-on hanno il badge <span class="ci-ui" data-key="ExternalAccount">esterno</span> in Utenti e accessi e non hanno né una password né il
+pulsante <span class="ci-ui" data-key="ResetPassword">Reimposta password</span>.
 
 ## Sessioni {#sessions}
 
@@ -118,7 +118,7 @@ degli utenti, le modifiche ai ruoli e la reimpostazione delle password terminano
 
 ## Messaggi e soluzioni {#messages-and-solutions}
 
-Ogni errore riporta alla pagina di accesso con il messaggio <span class="ci-msg">L'accesso esterno non è riuscito o non è consentito.</span> Il
+Ogni errore riporta alla pagina di accesso con il messaggio <span class="ci-msg" data-key="LoginExternalFailed">L'accesso esterno non è riuscito o non è consentito.</span> Il
 [registro di audit](./security-and-audit) ne indica il motivo:
 
 | Azione di audit | Causa | Soluzione |
@@ -130,7 +130,7 @@ Ogni errore riporta alla pagina di accesso con il messaggio <span class="ci-msg"
 | `login.external-succeeded` | Accesso riuscito. | |
 | `user.provisioned-external` | È stato creato un account al primo accesso (*Dettagli*: il ruolo). | |
 
-**Amministrazione → Diagnostica** mostra <span class="ci-ui">Accesso esterno (OIDC)</span> con il testo del pulsante e l'authority,
+**Amministrazione → Diagnostica** mostra <span class="ci-ui" data-key="ExternalSignIn">Accesso esterno (OIDC)</span> con il testo del pulsante e l'authority,
 confermando ciò che il server ha letto dalla configurazione. Per ulteriore assistenza: [Problemi di accesso](../troubleshooting/sign-in-problems).
 
 ## Casi d'uso {#use-cases}

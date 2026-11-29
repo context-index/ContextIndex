@@ -1,0 +1,61 @@
+---
+title: تسريع AMD
+description: "تشغيل نماذج التضمين المحلية على وحدات AMD Radeon GPU عبر MIGraphX بالمكوّن الإضافي المجاني «تسريع AMD»: ما يدعمه في كل نظام تشغيل، وكيف يُثبَّت مزوّد AMD عبر كتالوج Windows ML، وLinux مع ROCm، وDocker، وما جرى رصده على Radeon 890M."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+يشغّل ContextIndex نماذج التضمين المحلية على وحدات GPU من AMD بمزوّد **DirectML** المدمج (Windows). ويضيف المكوّن الإضافي المجاني
+**تسريع AMD** ‏(`contextindex.amd-acceleration`) مزوّد التنفيذ **MIGraphX** من AMD.
+
+:::note[شروط المكوّنات الإضافية المجانية]
+يعرض ContextIndex [شروط المكوّنات الإضافية المجانية](../administration/plugins#free-plugin-terms) قبل التنزيل، ويحفظ موافقتك مع
+سجل التثبيت.
+:::
+
+## لمحة سريعة {#at-a-glance}
+
+| | |
+|---|---|
+| **السعر** | مجاني ([شروط المكوّنات الإضافية المجانية](../administration/plugins#free-plugin-terms)). |
+| **التوافق** | وحدة GPU من طراز AMD Radeon، على Windows 11 24H2 أو أحدث مع فهرس Windows ML، أو على Linux مع ROCm ومزوّد MIGraphX مهيّأ: [ما يدعمه](#support). |
+| **بيان الحزمة** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · AMD GPU ثبّت الحزمة المخصّصة [لرقم إصدار المضيف](../administration/plugins.mdx#version-lockstep). |
+| **التثبيت** | من [دليل المكوّنات الإضافية](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">تثبيت</span>، ثم تأكيد شروط المكوّنات الإضافية المجانية، ثم اعتماد المكوّن الإضافي. التفاصيل: [التثبيت والاختيار](#install). |
+| **الإعدادات** | انظر [التثبيت والاختيار](#install). |
+| **الترخيص** | CISAL 1.0 · [شروط الاستخدام](../administration/plugins.mdx#free-plugin-terms) |
+| **القياسات** | انظر [ما جرى قياسه](#measurements). [تقرير الأداء](https://performance.contextindex.ch/ar/). |
+| **القيود** | [ما جرى قياسه](#measurements) |
+| **إحصاءات الاستخدام** | `plugin.amd-acceleration.*`، ولا يُحتسب ذلك إلا عند تفعيل إحصاءات الاستخدام ([عدّادات المكوّنات الإضافية](../administration/usage-statistics#plugin-meters)). |
+
+## ما يدعمه {#support}
+
+| | Windows 11 24H2 أو أحدث | إصدارات Windows الأقدم | Linux | macOS |
+|---|---|---|---|---|
+| **MIGraphX** لنماذج التضمين | نعم، حيث يعرضه كتالوج Windows ML لوحدة GPU | لا | مع ROCm ومزوّد مُعدّ | لا |
+
+- **Windows**: مزوّد AMD المعتمد من Microsoft، ويعرضه **كتالوج Windows ML** لوحدات Radeon GPU التي تدعمها AMD. ويؤدي الزر *تثبيت* في
+  *الإدارة ← المكوّنات الإضافية ← تسريع GPU* إلى تنزيله عبر Microsoft Store (إجراء خاص بالمسؤول، ويُسجَّل في سجل التدقيق). وتضم الحزمة
+  نفسها أيضًا مزوّد AMDGPU الأحدث من AMD، غير أن ContextIndex يستخدم MIGraphX.
+- **Linux**: ثبّت **ROCm** ومزوّد MIGraphX الخاص بـONNX Runtime المبني لإصدار ONNX Runtime الذي يستخدمه هذا الإصدار من ContextIndex
+  ‏(1.32.0)، واذكر مكتبته في `ContextIndex:Acceleration:ProviderLibraries:MIGraphXExecutionProvider`. ويبلغ حجم ROCm عدة غيغابايتات
+  ويُثبَّت بحزم AMD نفسها، ولا يثبّته ContextIndex. ولا يمكن تحميل مزوّد مبني لإصدار آخر من ONNX Runtime (نسخة واحدة من ONNX Runtime لكل
+  عملية)، فيُبلغ ContextIndex عن إخفاق التسجيل ويواصل العمل على المعالج.
+- **Docker**: استخدم صورة تضم ROCm ومرّر أجهزة GPU ‏(`/dev/kfd` و`/dev/dri`) إلى الحاوية، واذكر مكتبة المزوّد كما سبق.
+
+## التثبيت والاختيار {#install}
+
+ثبّت المكوّن الإضافي من دليل المكوّنات الإضافية (الذي يبيّن هل يلائم هذا الحاسوب)، ثم اعتمده وفعّله ضمن *نقاط التوسعة ← التسريع العتادي*؛
+ويمكن تفعيله مع المكوّنات الإضافية الخاصة بـNVIDIA وIntel وNPU في الوقت نفسه. وعندئذ يعرض قسم *تسريع GPU* وحدات Radeon GPU، ومكوّن
+MIGraphX وحالته، والمزوّد الذي تستخدمه كل وحدة GPU (تلقائي، أو DirectML المدمج، أو MIGraphX).
+
+وإذا تعذّر على MIGraphX تشغيل نموذج على وحدة GPU، يعمل النموذج بدلًا من ذلك على DirectML في وحدة GPU نفسها، ويُعرض السبب بجوار وحدة GPU
+(ويُسجَّل الرجوع إلى البديل في نقطة التوسعة في سجل التدقيق).
+
+## ما جرى قياسه {#measurements}
+
+على Radeon 890M ‏(Ryzen AI 9 HX 370، وبرنامج التشغيل 32.0.13062.3005، وWindows 11 26300) يعرض كتالوج Windows ML المزوّدَين MIGraphX
+وAMDGPU ‏(الحزمة 2.2611.67.0)، ويُثبَّت كلاهما. لكن إنشاء الجلسة يفشل في بيئة تشغيل AMD مع الرسالة *HIP failure 101: invalid device ordinal*:
+إذ لا تعثر بيئة تشغيل HIP في الحزمة على أي جهاز في وحدة GPU المدمجة هذه. لذلك يشغّل ContextIndex النموذج هناك على DirectML ويذكر هذا السبب.
+أما على وحدات Radeon GPU التي تدعمها بيئة تشغيل HIP من AMD فيُستخدم MIGraphX.

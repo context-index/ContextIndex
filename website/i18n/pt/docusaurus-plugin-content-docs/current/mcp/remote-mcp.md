@@ -11,7 +11,7 @@ os clientes se autenticam, quais são os limites e o que significa cada erro.
 
 | | |
 |---|---|
-| Endereço | `<base URL>/mcp`, por exemplo `https://contextindex.example.org/mcp`. O <span class="ci-ui">Endpoint</span> na página [Integrações e MCP](./connect-a-client.md#remote-http-tab) mostra o seu. |
+| Endereço | `<base URL>/mcp`, por exemplo `https://contextindex.example.org/mcp`. O <span class="ci-ui" data-key="Endpoint">Endpoint</span> na página [Integrações e MCP](./connect-a-client.md#remote-http-tab) mostra o seu. |
 | Métodos | Apenas `POST` (sem estado; `GET` e `DELETE` devolvem `405`) |
 | Cabeçalhos do pedido | `Content-Type: application/json`, `Accept: application/json, text/event-stream` e as credenciais |
 | Resposta | `text/event-stream` com um evento `message` por pedido |
@@ -40,7 +40,7 @@ essas ferramentas em [Pontos de extensão](../administration/plugins.mdx#extensi
 ### Chaves de API {#api-keys}
 
 As chaves de API são a credencial mais simples para agentes. Cada utilizador cria as suas na página
-[Acesso à API](../user-guide/api-access.mdx) (navegação lateral <span class="ci-ui">Programadores</span> → <span class="ci-ui">Acesso à API</span>), ou com `POST /api/v1/account/api-keys` a partir de uma sessão do navegador.
+[Acesso à API](../user-guide/api-access.mdx) (navegação lateral <span class="ci-ui" data-key="NavDevelopers">Programadores</span> → <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span>), ou com `POST /api/v1/account/api-keys` a partir de uma sessão do navegador.
 
 | Propriedade | Regra |
 |---|---|
@@ -115,35 +115,35 @@ navegador e atualizam os seus tokens automaticamente. Nenhuma chave é copiada m
 
 | Âmbito | Apresentado na página de consentimento como | Significado |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui">pesquisar e ler o conhecimento dos seus projetos</span> | O âmbito de leitura. Sempre concedido, mesmo quando o cliente não o pede. Obrigatório em todos os tokens. |
-| `mcp:write` | <span class="ci-ui">alterar dados nos projetos que gere através das ferramentas MCP dos plugins</span> | Apenas quando pedido e aceite. Apenas em `/mcp`, para as ferramentas MCP dos plugins que alteram dados; a API HTTP continua só de leitura. |
-| `openid` | <span class="ci-ui">confirmar a sua identidade</span> | Início de sessão OpenID Connect |
-| `profile` | <span class="ci-ui">o seu nome de utilizador</span> | O nome de utilizador no token de identidade |
-| `offline_access` | <span class="ci-ui">manter a ligação até ser revogada (tokens de atualização)</span> | Emite um token de atualização |
+| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">pesquisar e ler o conhecimento dos seus projetos</span> | O âmbito de leitura. Sempre concedido, mesmo quando o cliente não o pede. Obrigatório em todos os tokens. |
+| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">alterar dados nos projetos que gere através das ferramentas MCP dos plugins</span> | Apenas quando pedido e aceite. Apenas em `/mcp`, para as ferramentas MCP dos plugins que alteram dados; a API HTTP continua só de leitura. |
+| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">confirmar a sua identidade</span> | Início de sessão OpenID Connect |
+| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">o seu nome de utilizador</span> | O nome de utilizador no token de identidade |
+| `offline_access` | <span class="ci-ui" data-key="OAuthScopeOffline">manter a ligação até ser revogada (tokens de atualização)</span> | Emite um token de atualização |
 
 Os outros âmbitos pedidos são ignorados. Os clientes registados antes de existir `mcp:write` também o podem pedir: o ContextIndex acrescenta o âmbito a todos os
 clientes ao iniciar (auditado como `oauth.client-updated`); o utilizador continua a decidir na página de consentimento.
 
 #### A página de consentimento {#consent}
 
-Após iniciar sessão, o utilizador vê <span class="ci-ui">Autorizar aplicação</span>:
+Após iniciar sessão, o utilizador vê <span class="ci-ui" data-key="OAuthConsentTitle">Autorizar aplicação</span>:
 
 - <span class="ci-ui">&lt;client name&gt; pede acesso ao ContextIndex como &lt;user&gt;.</span>
 - <span class="ci-ui">ID de cliente &lt;id&gt;; será redirecionado para &lt;address&gt;.</span>: confirme que o endereço é o da sua
   ferramenta (para um agente local, `http://127.0.0.1:…` ou `http://localhost:…`).
-- Para clientes que se registaram a si próprios, um aviso: <span class="ci-ui">Esta aplicação registou-se a si própria e não foi revista por um
+- Para clientes que se registaram a si próprios, um aviso: <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Esta aplicação registou-se a si própria e não foi revista por um
   administrador. Continue apenas se tiver sido o próprio a iniciar este início de sessão.</span>
 - Os âmbitos pedidos e o seu significado (tabela acima).
-- <span class="ci-ui">O acesso é só de leitura: a aplicação pode pesquisar e ler os projetos a que tem acesso, mas nunca pode alterar dados nem administrar o ContextIndex. O acesso termina quando alterar a sua palavra-passe ou quando um administrador remover a aplicação.</span>
-  Quando o cliente pede `mcp:write`, substitui-o um aviso: <span class="ci-ui">A aplicação também pede para alterar dados: as ferramentas
+- <span class="ci-ui" data-key="OAuthConsentReadOnly">O acesso é só de leitura: a aplicação pode pesquisar e ler os projetos a que tem acesso, mas nunca pode alterar dados nem administrar o ContextIndex. O acesso termina quando alterar a sua palavra-passe ou quando um administrador remover a aplicação.</span>
+  Quando o cliente pede `mcp:write`, substitui-o um aviso: <span class="ci-ui" data-key="OAuthConsentMcpWrite">A aplicação também pede para alterar dados: as ferramentas
   MCP dos plugins podem criar, alterar ou eliminar conteúdo em seu nome nos projetos que pode gerir. Cada chamada fica registada no registo
   de auditoria. Aprove apenas aplicações em que confia.</span>
-- Os botões <span class="ci-ui">Recusar</span> e <span class="ci-ui">Permitir acesso só de leitura</span> (com `mcp:write`: <span class="ci-ui">Permitir o acesso</span>).
+- Os botões <span class="ci-ui" data-key="OAuthConsentDeny">Recusar</span> e <span class="ci-ui" data-key="OAuthConsentApprove">Permitir acesso só de leitura</span> (com `mcp:write`: <span class="ci-ui" data-key="OAuthConsentApproveWrite">Permitir o acesso</span>).
 
 A decisão é memorizada por utilizador e cliente: o início de sessão seguinte do mesmo cliente ignora a página, a menos que o cliente a peça
-novamente (`prompt=consent`) ou se tenha registado a si próprio (os clientes que se registaram a si próprios pedem sempre consentimento). <span class="ci-ui">Recusar</span> devolve o
+novamente (`prompt=consent`) ou se tenha registado a si próprio (os clientes que se registaram a si próprios pedem sempre consentimento). <span class="ci-ui" data-key="OAuthConsentDeny">Recusar</span> devolve o
 erro OAuth `access_denied` ao cliente. Quando o pedido é inválido ou o cliente é desconhecido, a página mostra
-<span class="ci-msg">Este pedido de autorização é inválido ou a aplicação não está registada.</span>
+<span class="ci-msg" data-key="OAuthConsentInvalid">Este pedido de autorização é inválido ou a aplicação não está registada.</span>
 
 A decisão aplica-se aos âmbitos aceites: se um cliente pedir um âmbito ainda não aceite (como `mcp:write`), a página volta a ser
 apresentada.
@@ -160,7 +160,7 @@ apresentada.
   e nos endpoints de leitura da [HTTP API](../http-api/authentication.md), nunca nos endpoints de gestão ou administração.
 - Cada pedido volta a verificar o utilizador. **Desativar, bloquear ou eliminar a conta, alterar a palavra-passe ou alterar uma função** invalida todos
   os tokens de acesso e de atualização do utilizador de uma só vez (o token contém uma impressão digital do carimbo de segurança da conta).
-- **Eliminar o cliente** em <span class="ci-ui">Clientes OAuth</span> revoga os seus consentimentos e todos os seus tokens.
+- **Eliminar o cliente** em <span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span> revoga os seus consentimentos e todos os seus tokens.
 - Os clientes podem revogar os seus próprios tokens em `/connect/revoke`.
 - Os tokens são assinados e encriptados com chaves RSA que o ContextIndex gera uma única vez e guarda em `<data directory>/keys/oauth-*.key`,
   encriptadas com ASP.NET Core Data Protection. Os operadores podem fornecer certificados PKCS#12 em alternativa (`ContextIndex:OAuth:SigningCertificatePath`,
@@ -168,7 +168,7 @@ apresentada.
 
 #### Clientes registados {#registered-clients}
 
-Um administrador regista clientes OAuth em <span class="ci-ui">Programadores</span> → <span class="ci-ui">Clientes OAuth</span>
+Um administrador regista clientes OAuth em <span class="ci-ui" data-key="NavDevelopers">Programadores</span> → <span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span>
 (`/admin/oauth-clients`, consulte [Clientes OAuth](../administration/oauth-clients.mdx)) ou com `POST /api/v1/admin/oauth-clients`. Os clientes
 são **públicos** (sem segredo), têm de usar PKCE e só podem usar as concessões de código de autorização e de token de atualização.
 
@@ -236,7 +236,7 @@ Cada chamada de ferramenta, em ambos os transportes, é registada para a [Análi
 (caracteres ÷ 4), e o projeto quando a chamada identifica exatamente um. O autor da chamada é identificado apenas a partir da credencial autenticada:
 ID de utilizador, **ID** da chave de API, ID de cliente OAuth e método de autenticação. **Os argumentos e os resultados nunca são guardados.**
 
-O nome `clientInfo` que um cliente comunica sobre si próprio é mantido como uma etiqueta não fidedigna enquanto <span class="ci-ui">Armazenar etiquetas de clientes MCP</span>
+O nome `clientInfo` que um cliente comunica sobre si próprio é mantido como uma etiqueta não fidedigna enquanto <span class="ci-ui" data-key="StoreMcpClientLabels">Armazenar etiquetas de clientes MCP</span>
 estiver ativado (Definições de monitorização; ASCII imprimível, no máximo 64 caracteres). Os pedidos MCP rejeitados (401/403) geram uma notificação
 de aviso quando há pelo menos 20 em 15 minutos (`mcpAuthFailureWarningCount`).
 

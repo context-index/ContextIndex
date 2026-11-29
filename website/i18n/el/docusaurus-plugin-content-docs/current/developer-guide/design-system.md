@@ -34,7 +34,7 @@ UI. Αυτή η σελίδα περιγράφει τα δομικά στοιχε
 ## Θέματα {#themes}
 
 Το ContextIndex έχει ένα δικό του θέμα, το **φωτεινό θέμα** (`tokens.css`). Κάθε άλλο θέμα προέρχεται από ένα πρόσθετο
-([Σημεία συνεισφοράς στη διεπαφή χρήστη](./ui-contributions.md), είδος `theme`), για παράδειγμα το πρόσθετο [Dark Mode](../administration/dark-mode.mdx):
+([Σημεία συνεισφοράς στη διεπαφή χρήστη](./ui-contributions.md), είδος `theme`), για παράδειγμα το πρόσθετο [Dark Mode](../plugins/dark-mode.mdx):
 τα χρωματικά του token αντικαθιστούν αυτά του φωτεινού θέματος στο `<html data-ci-theme="<plugin id>/<theme id>">` (`/plugin-themes.css`, που το γράφει η
 εφαρμογή υποδοχής), και το `data-theme` είναι η βάση του (`light` ή `dark`). Έτσι κάθε χρώμα που διαφέρει μεταξύ των θεμάτων είναι χρωματικό token, μαζί με τα
 μέρη των σύνθετων τιμών (`glow-1`, `glow-2` του `--ci-glow`, `shadow-color` του `--ci-shadow-overlay`).

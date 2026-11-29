@@ -9,9 +9,9 @@ import Screenshot from '@site/src/components/Screenshot';
 **صفحة الإعداد** (`/account/setup`). ويتكون الإعداد من ثلاث خطوات:
 
 1. في صفحة الإعداد: **رمز الإعداد** الذي يُستخدم مرة واحدة من وحدة تحكم الخادم أو سجله، و**قاعدة البيانات** التي تخزّن المستخدمين والإعدادات
-   والمشاريع، و**حساب المسؤول** (<span class="ci-ui">التشغيل الأول · الخطوة 1 من 3</span>).
-2. **رموز الاسترداد** للمسؤول (<span class="ci-ui">التشغيل الأول · الخطوة 2 من 3</span>).
-3. اختياريًا، إعداد **البريد الإلكتروني (SMTP)** مع رسالة اختبار (<span class="ci-ui">التشغيل الأول · الخطوة 3 من 3 (اختيارية)</span>).
+   والمشاريع، و**حساب المسؤول** (<span class="ci-ui" data-key="SetupStep">التشغيل الأول · الخطوة 1 من 3</span>).
+2. **رموز الاسترداد** للمسؤول (<span class="ci-ui" data-key="SetupStepCodes">التشغيل الأول · الخطوة 2 من 3</span>).
+3. اختياريًا، إعداد **البريد الإلكتروني (SMTP)** مع رسالة اختبار (<span class="ci-ui" data-key="SetupStepEmail">التشغيل الأول · الخطوة 3 من 3 (اختيارية)</span>).
 
 ولا تحتاج معظم عمليات التثبيت إلا إلى الرمز وكلمة مرور، فـ SQLite هو الخيار الافتراضي ولا يتطلب إدخال أي بيانات.
 
@@ -27,15 +27,15 @@ import Screenshot from '@site/src/components/Screenshot';
 1. **قاعدة البيانات**: مكان تخزين المستخدمين والإعدادات والمشاريع، وتُستخدم SQLite ما لم تختر PostgreSQL.
 2. **المسؤول**: الحساب الأول، ويُمنح دور المسؤول ويُسجَّل دخوله فورًا.
 
-فوق القسمين، يوضح قسم <span class="ci-ui">رمز الإعداد</span> مكان العثور على الرمز ([أدناه](#the-setup-token)).
+فوق القسمين، يوضح قسم <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span> مكان العثور على الرمز ([أدناه](#the-setup-token)).
 
 :::info[متى تظهر صفحة الإعداد]
 
 - لا تظهر إلا ما دام لا يوجد أي مستخدم، وبمجرد إنشاء المسؤول يوجّهك `/account/setup` إلى صفحة تسجيل الدخول.
 - وحتى ذلك الحين تعيد كل صفحة من الواجهة توجيهك إلى هنا. ولا يُعاد توجيه HTTP API (`/api`) أو نقطة نهاية MCP (`/mcp`) أو `/health` أو الملفات
   الثابتة، لذا تستمر فحوص الحالة الصحية في العمل أثناء الإعداد.
-- يعرض رأس الصفحة <span class="ci-ui">التشغيل الأول · الخطوة 1 من 3</span> و<span class="ci-ui">مرحبًا بك في ContextIndex</span>:
-  <span class="ci-ui">أنشئ أول حساب مسؤول. يجب أن تتكون كلمة المرور من 12 حرفًا على الأقل.</span>
+- يعرض رأس الصفحة <span class="ci-ui" data-key="SetupStep">التشغيل الأول · الخطوة 1 من 3</span> و<span class="ci-ui" data-key="SetupTitle">مرحبًا بك في ContextIndex</span>:
+  <span class="ci-ui" data-key="SetupIntro">أنشئ أول حساب مسؤول. يجب أن تتكون كلمة المرور من 12 حرفًا على الأقل.</span>
 
 :::
 
@@ -78,22 +78,22 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui">تُخزَّن بيانات المستخدمين والإعدادات والمشاريع في SQLite (ملف محلي).</span> قاعدة البيانات المستخدمة. ويظهر أسفلها:
-   <span class="ci-ui">SQLite هو الخيار الافتراضي والموصى به لجهاز واحد، ولا يتطلب أي إدخال. اختر الآن، فتغيير قاعدة بيانات الإدارة لاحقًا يعني البدء بقاعدة بيانات فارغة.</span>
-2. يفتح <span class="ci-ui">استخدام PostgreSQL بدلًا من ذلك</span> نموذج PostgreSQL. ولا يظهر إلا إذا كانت هذه البنية تتضمن موفّر PostgreSQL.
+   <span class="ci-ui" data-key="SetupDatabaseNote">SQLite هو الخيار الافتراضي والموصى به لجهاز واحد، ولا يتطلب أي إدخال. اختر الآن، فتغيير قاعدة بيانات الإدارة لاحقًا يعني البدء بقاعدة بيانات فارغة.</span>
+2. يفتح <span class="ci-ui" data-key="SetupUsePostgres">استخدام PostgreSQL بدلًا من ذلك</span> نموذج PostgreSQL. ولا يظهر إلا إذا كانت هذه البنية تتضمن موفّر PostgreSQL.
 
 مع SQLite لا يلزمك أي إجراء لقاعدة البيانات، فتابع إلى [المسؤول](#step-1--administrator).
 
 :::note[استخدام SQLite (الافتراضي)]
 
 إذا سبق اختيار PostgreSQL وأُعيد تشغيل المضيف قبل إنشاء حساب المسؤول، فستعرض الخطوة قاعدة البيانات الحالية
-(PostgreSQL) وزر <span class="ci-ui">استخدام SQLite (الافتراضي)</span> بدلًا من ذلك. ويحفظ هذا الزر SQLite بوصفه الخيار المحدد ويعيد تشغيل
+(PostgreSQL) وزر <span class="ci-ui" data-key="SetupUseSqlite">استخدام SQLite (الافتراضي)</span> بدلًا من ذلك. ويحفظ هذا الزر SQLite بوصفه الخيار المحدد ويعيد تشغيل
 ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-postgresql-the-automatic-restart).
 
 :::
 
 ### PostgreSQL {#postgresql}
 
-يعرض <span class="ci-ui">استخدام PostgreSQL بدلًا من ذلك</span> نموذج PostgreSQL مع هذا التلميح: <span class="ci-ui">PostgreSQL مع pgvector على خادم. يحتاج المستخدم إلى CREATEDB لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة. لا يمكنك المتابعة إلا إذا نجحت كل الفحوص، ويُحفظ الاتصال أيضًا ضمن اتصالات قواعد البيانات.</span>
+يعرض <span class="ci-ui" data-key="SetupUsePostgres">استخدام PostgreSQL بدلًا من ذلك</span> نموذج PostgreSQL مع هذا التلميح: <span class="ci-ui" data-key="SetupPostgresHint">PostgreSQL مع pgvector على خادم. يحتاج المستخدم إلى CREATEDB لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة. لا يمكنك المتابعة إلا إذا نجحت كل الفحوص، ويُحفظ الاتصال أيضًا ضمن اتصالات قواعد البيانات.</span>
 
 <Screenshot
   name="setup/postgres-form"
@@ -113,22 +113,22 @@ ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-
 
 | # | الحقل أو الزر | مطلوب | افتراضي | القواعد والرسائل |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">اسم المضيف أو عنوان IP</span> | نعم | – | حتى 253 حرفًا. وإذا كان غير صالح أو فارغًا: <span class="ci-msg">أدخل اسم مضيف أو عنوان IP.</span> |
-| 2 | <span class="ci-ui">المنفذ</span> | نعم | 5432 | من 1 إلى 65535: <span class="ci-msg">يجب أن يكون المنفذ بين 1 و65535.</span> |
-| 3 | <span class="ci-ui">مستخدم التهيئة</span> | نعم | – | دور PostgreSQL، حتى 63 حرفًا. نص المساعدة: <span class="ci-ui">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> وإذا كان غير صالح: <span class="ci-msg">أدخل اسم دور PostgreSQL صالحًا.</span> |
-| 4 | <span class="ci-ui">كلمة المرور</span> | نعم | – | حتى 1024 حرفًا. وإذا كانت فارغة: <span class="ci-msg">كلمة المرور مطلوبة.</span> وإذا كانت طويلة جدًا: <span class="ci-msg">كلمة المرور طويلة جدًا.</span> |
-| 5 | <span class="ci-ui">اسم قاعدة بيانات الإدارة</span> | نعم | `contextindex` | من 1 إلى 63 حرفًا: أحرف وأرقام و`_` و`-`. وتنشئها عمليات الترحيل إذا لم تكن موجودة. وإذا كان غير صالح: <span class="ci-msg">أدخل اسم قاعدة بيانات صالحًا.</span> |
-| 6 | <span class="ci-ui">وضع SSL/TLS</span> | لا | تفضيل | انظر [أوضاع TLS](#tls-modes). |
-| 7 | <span class="ci-ui">اختبار الاتصال</span> | | | يجري [الفحوص](#what-test-connection-checks)، ولا يحفظ أي شيء ولا يغيّر أي شيء على الخادم. |
-| 8 | <span class="ci-ui">اختبار PostgreSQL واستخدامه</span> | | | يجري الفحوص مرة أخرى، وعند نجاح كل الفحوص المطلوبة يحفظ PostgreSQL ويعيد [تشغيل ContextIndex](#after-choosing-postgresql-the-automatic-restart)؛ وإلا [يُرفض الاختيار](#test-and-use-postgresql-was-refused). |
-| 9 | <span class="ci-ui">العودة إلى SQLite</span> | | | يعود إلى عرض SQLite، ولا يُحفظ أي شيء. |
+| 1 | <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | نعم | – | حتى 253 حرفًا. وإذا كان غير صالح أو فارغًا: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">أدخل اسم مضيف أو عنوان IP.</span> |
+| 2 | <span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> | نعم | 5432 | من 1 إلى 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">يجب أن يكون المنفذ بين 1 و65535.</span> |
+| 3 | <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span> | نعم | – | دور PostgreSQL، حتى 63 حرفًا. نص المساعدة: <span class="ci-ui" data-key="ProvisioningUserHint">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> وإذا كان غير صالح: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">أدخل اسم دور PostgreSQL صالحًا.</span> |
+| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | نعم | – | حتى 1024 حرفًا. وإذا كانت فارغة: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">كلمة المرور مطلوبة.</span> وإذا كانت طويلة جدًا: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">كلمة المرور طويلة جدًا.</span> |
+| 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">اسم قاعدة بيانات الإدارة</span> | نعم | `contextindex` | من 1 إلى 63 حرفًا: أحرف وأرقام و`_` و`-`. وتنشئها عمليات الترحيل إذا لم تكن موجودة. وإذا كان غير صالح: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">أدخل اسم قاعدة بيانات صالحًا.</span> |
+| 6 | <span class="ci-ui" data-key="TlsMode">وضع SSL/TLS</span> | لا | تفضيل | انظر [أوضاع TLS](#tls-modes). |
+| 7 | <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> | | | يجري [الفحوص](#what-test-connection-checks)، ولا يحفظ أي شيء ولا يغيّر أي شيء على الخادم. |
+| 8 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span> | | | يجري الفحوص مرة أخرى، وعند نجاح كل الفحوص المطلوبة يحفظ PostgreSQL ويعيد [تشغيل ContextIndex](#after-choosing-postgresql-the-automatic-restart)؛ وإلا [يُرفض الاختيار](#test-and-use-postgresql-was-refused). |
+| 9 | <span class="ci-ui" data-key="SetupBackToSqlite">العودة إلى SQLite</span> | | | يعود إلى عرض SQLite، ولا يُحفظ أي شيء. |
 
-ويحتوي النموذج على حقل إضافي هو <span class="ci-ui">رمز الإعداد</span> (انظر [رمز الإعداد](#the-setup-token)). وبعد قبول الرمز في هذا المتصفح
-يمكنك ترك الحقل فارغًا: <span class="ci-ui">قُبل رمز الإعداد في هذا المتصفح، فيمكنك ترك هذا الحقل فارغًا.</span>
+ويحتوي النموذج على حقل إضافي هو <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span> (انظر [رمز الإعداد](#the-setup-token)). وبعد قبول الرمز في هذا المتصفح
+يمكنك ترك الحقل فارغًا: <span class="ci-ui" data-key="SetupTokenAccepted">قُبل رمز الإعداد في هذا المتصفح، فيمكنك ترك هذا الحقل فارغًا.</span>
 
 :::tip[لا تُعاد كلمة المرور إلى المتصفح أبدًا]
 
-بعد الاختبار، تعرض الصفحة القيم التي أدخلتها مجددًا، باستثناء كلمة المرور: <span class="ci-ui">أدخل كلمة المرور مرة أخرى: لا تُرسل أبدًا إلى المتصفح.</span> وأدخلها قبل كل اختبار لاحق.
+بعد الاختبار، تعرض الصفحة القيم التي أدخلتها مجددًا، باستثناء كلمة المرور: <span class="ci-ui" data-key="SetupPasswordAgain">أدخل كلمة المرور مرة أخرى: لا تُرسل أبدًا إلى المتصفح.</span> وأدخلها قبل كل اختبار لاحق.
 
 :::
 
@@ -140,32 +140,32 @@ ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-
 
 | الخيار | المعنى |
 |---|---|
-| <span class="ci-ui">تفضيل (TLS عند توفره)</span> | يكون الاتصال مشفّرًا عندما يتيح الخادم TLS، وغير مشفّر بخلاف ذلك، و**لا** يُتحقَّق من شهادة الخادم. |
-| <span class="ci-ui">اشتراط</span> | يكون الاتصال مشفّرًا، ويُتحقَّق من الشهادة واسم المضيف. ويفشل الاتصال إذا لم تكن لدى الخادم شهادة صالحة لاسم المضيف هذا. |
-| <span class="ci-ui">تعطيل (غير مشفّر)</span> | دون TLS. ولا تستخدمه إلا لخادم على الجهاز نفسه أو على شبكة موثوقة. |
+| <span class="ci-ui" data-key="TlsPrefer">تفضيل (TLS عند توفره)</span> | يكون الاتصال مشفّرًا عندما يتيح الخادم TLS، وغير مشفّر بخلاف ذلك، و**لا** يُتحقَّق من شهادة الخادم. |
+| <span class="ci-ui" data-key="TlsRequire">اشتراط</span> | يكون الاتصال مشفّرًا، ويُتحقَّق من الشهادة واسم المضيف. ويفشل الاتصال إذا لم تكن لدى الخادم شهادة صالحة لاسم المضيف هذا. |
+| <span class="ci-ui" data-key="TlsDisable">تعطيل (غير مشفّر)</span> | دون TLS. ولا تستخدمه إلا لخادم على الجهاز نفسه أو على شبكة موثوقة. |
 
 ### ما الذي يفحصه اختبار الاتصال {#what-test-connection-checks}
 
 يتصل الاختبار بقاعدة بيانات `postgres` على الخادم باستخدام مستخدم التهيئة (بمهلة 15 ثانية) ويفحص ما يلي.
-ويعرض كل سطر حالة: <span class="ci-ui">متحقَّق منه</span> أو <span class="ci-ui">غير مسموح</span>
-أو <span class="ci-ui">فشل</span> أو <span class="ci-ui">غير معروف – لم يُختبر</span>.
+ويعرض كل سطر حالة: <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> أو <span class="ci-ui" data-key="CheckNotPermitted">غير مسموح</span>
+أو <span class="ci-ui" data-key="ChatStatusError">فشل</span> أو <span class="ci-ui" data-key="CheckUnknown">غير معروف – لم يُختبر</span>.
 
 | الفحص | ما يتحقَّق منه | مطلوب للمتابعة |
 |---|---|---|
-| <span class="ci-ui">الاتصال بالخادم</span> | يستجيب الخادم على المضيف والمنفذ المحددين. | نعم |
-| <span class="ci-ui">المصادقة</span> | يُقبل اسم المستخدم وكلمة المرور: <span class="ci-ui">سُجّل الدخول باسم '…'.</span> | نعم |
-| <span class="ci-ui">إصدار PostgreSQL</span> | الإصدار 13 أو أحدث، وإذا كان أقدم: <span class="ci-msg">PostgreSQL … غير مدعوم؛ يلزم الإصدار 13 أو أحدث.</span> | نعم |
-| <span class="ci-ui">TLS</span> | ما إذا كان الاتصال مشفّرًا وكيف يُتحقَّق من الشهادة. | لا (تحذير) |
-| <span class="ci-ui">صلاحية إنشاء قاعدة بيانات</span> | يملك الدور CREATEDB أو يتمتع بصلاحيات مستخدم فائق. | نعم |
-| <span class="ci-ui">pgvector متاح</span> | امتداد pgvector مثبّت على الخادم. | نعم |
-| <span class="ci-ui">pgvector في قواعد البيانات الجديدة</span> | يمكن تفعيل pgvector في قواعد بيانات المشاريع الجديدة (بصلاحيات مستخدم فائق، أو بكونه امتدادًا موثوقًا، أو بتثبيته في template1). | نعم |
-| <span class="ci-ui">صلاحيات المخطط والترحيل</span> | يمكن للدور امتلاك قواعد بيانات المشاريع وترحيل مخططاتها (يتبع CREATEDB). | يتبع CREATEDB |
-| <span class="ci-ui">دور وقت التشغيل</span> | تكون حالته دائمًا في الإعداد <span class="ci-ui">غير معروف – لم يُختبر</span>، إذ لا يُضبط هنا دور منفصل لوقت التشغيل. | يجب ألا يفشل |
-| <span class="ci-ui">قواعد بيانات المشاريع الموجودة</span> | تكون حالتها دائمًا غير معروفة في الإعداد، إذ لا يستخدم أي مشروع الخادم بعد. | لا |
-| <span class="ci-ui">اختبار التهيئة</span> | لا يُجرى أثناء الإعداد (لأنه سينشئ قاعدة بيانات مؤقتة). | لا |
+| <span class="ci-ui" data-key="CheckConnectivity">الاتصال بالخادم</span> | يستجيب الخادم على المضيف والمنفذ المحددين. | نعم |
+| <span class="ci-ui" data-key="CheckAuthentication">المصادقة</span> | يُقبل اسم المستخدم وكلمة المرور: <span class="ci-ui">سُجّل الدخول باسم '…'.</span> | نعم |
+| <span class="ci-ui" data-key="CheckServerVersion">إصدار PostgreSQL</span> | الإصدار 13 أو أحدث، وإذا كان أقدم: <span class="ci-msg">PostgreSQL … غير مدعوم؛ يلزم الإصدار 13 أو أحدث.</span> | نعم |
+| <span class="ci-ui" data-key="CheckTls">TLS</span> | ما إذا كان الاتصال مشفّرًا وكيف يُتحقَّق من الشهادة. | لا (تحذير) |
+| <span class="ci-ui" data-key="CheckCreateDatabase">صلاحية إنشاء قاعدة بيانات</span> | يملك الدور CREATEDB أو يتمتع بصلاحيات مستخدم فائق. | نعم |
+| <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector متاح</span> | امتداد pgvector مثبّت على الخادم. | نعم |
+| <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector في قواعد البيانات الجديدة</span> | يمكن تفعيل pgvector في قواعد بيانات المشاريع الجديدة (بصلاحيات مستخدم فائق، أو بكونه امتدادًا موثوقًا، أو بتثبيته في template1). | نعم |
+| <span class="ci-ui" data-key="CheckSchemaPrivileges">صلاحيات المخطط والترحيل</span> | يمكن للدور امتلاك قواعد بيانات المشاريع وترحيل مخططاتها (يتبع CREATEDB). | يتبع CREATEDB |
+| <span class="ci-ui" data-key="CheckRuntimeRole">دور وقت التشغيل</span> | تكون حالته دائمًا في الإعداد <span class="ci-ui" data-key="CheckUnknown">غير معروف – لم يُختبر</span>، إذ لا يُضبط هنا دور منفصل لوقت التشغيل. | يجب ألا يفشل |
+| <span class="ci-ui" data-key="CheckProjectDatabases">قواعد بيانات المشاريع الموجودة</span> | تكون حالتها دائمًا غير معروفة في الإعداد، إذ لا يستخدم أي مشروع الخادم بعد. | لا |
+| <span class="ci-ui" data-key="CheckProvisioningProbe">اختبار التهيئة</span> | لا يُجرى أثناء الإعداد (لأنه سينشئ قاعدة بيانات مؤقتة). | لا |
 
 يظهر فوق القائمة ملخّص يبيّن ما إذا كان يمكن استخدام الخادم:
-<span class="ci-ui">جاهز لتهيئة قواعد بيانات المشاريع (اختُبر في … ms).</span> أو <span class="ci-ui">لا يمكن بعد تهيئة قواعد بيانات مشاريع جديدة بهذه الإعدادات. تحقق من العناصر أدناه.</span>
+<span class="ci-ui">جاهز لتهيئة قواعد بيانات المشاريع (اختُبر في … ms).</span> أو <span class="ci-ui" data-key="ConnectorNotReady">لا يمكن بعد تهيئة قواعد بيانات مشاريع جديدة بهذه الإعدادات. تحقق من العناصر أدناه.</span>
 
 مثال: دور لا يملك CREATEDB على خادم لا يتيح TLS.
 
@@ -178,10 +178,10 @@ ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-
 
 | الفحص | الرسالة | الحل |
 |---|---|---|
-| <span class="ci-ui">TLS</span> | <span class="ci-msg">لم يتفاوض الخادم على TLS: الاتصال غير مشفّر. فعّل ssl على الخادم أو اضبط وضع TLS على require.</span> | لا يمنع المتابعة. وإذا كان الخادم بعيدًا ففعّل `ssl = on` في `postgresql.conf` مع شهادة واختر <span class="ci-ui">اشتراط</span>. ومع <span class="ci-ui">تعطيل (غير مشفّر)</span> يعرض الفحص <span class="ci-ui">TLS معطَّل لهذا الملف التعريفي: تنتقل بيانات الاعتماد والبيانات دون تشفير.</span> |
-| <span class="ci-ui">صلاحية إنشاء قاعدة بيانات</span> | <span class="ci-msg">لا يستطيع 'ctxdocs_user' إنشاء قواعد بيانات. امنحه الصلاحية عبر: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | نفّذ العبارة المذكورة بصلاحيات مستخدم فائق، ثم اختبر مجددًا. |
-| <span class="ci-ui">pgvector في قواعد البيانات الجديدة</span> | <span class="ci-msg">pgvector ليس امتدادًا موثوقًا على هذا الخادم، فلا يفعّله إلا مستخدم فائق. ثبّته في template1 (ترثه قواعد البيانات الجديدة) أو اجعله امتدادًا موثوقًا.</span> | انظر [pgvector غير متاح](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
-| <span class="ci-ui">صلاحيات المخطط والترحيل</span> | <span class="ci-msg">دون CREATEDB لا يستطيع هذا الدور امتلاك قواعد بيانات المشاريع ومخططاتها.</span> | تُحل بمنح CREATEDB أيضًا. |
+| <span class="ci-ui" data-key="CheckTls">TLS</span> | <span class="ci-msg" data-key="Svc_PgTlsMissing">لم يتفاوض الخادم على TLS: الاتصال غير مشفّر. فعّل ssl على الخادم أو اضبط وضع TLS على require.</span> | لا يمنع المتابعة. وإذا كان الخادم بعيدًا ففعّل `ssl = on` في `postgresql.conf` مع شهادة واختر <span class="ci-ui" data-key="TlsRequire">اشتراط</span>. ومع <span class="ci-ui" data-key="TlsDisable">تعطيل (غير مشفّر)</span> يعرض الفحص <span class="ci-ui" data-key="Svc_PgTlsDisabled">TLS معطَّل لهذا الملف التعريفي: تنتقل بيانات الاعتماد والبيانات دون تشفير.</span> |
+| <span class="ci-ui" data-key="CheckCreateDatabase">صلاحية إنشاء قاعدة بيانات</span> | <span class="ci-msg">لا يستطيع 'ctxdocs_user' إنشاء قواعد بيانات. امنحه الصلاحية عبر: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | نفّذ العبارة المذكورة بصلاحيات مستخدم فائق، ثم اختبر مجددًا. |
+| <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector في قواعد البيانات الجديدة</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector ليس امتدادًا موثوقًا على هذا الخادم، فلا يفعّله إلا مستخدم فائق. ثبّته في template1 (ترثه قواعد البيانات الجديدة) أو اجعله امتدادًا موثوقًا.</span> | انظر [pgvector غير متاح](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
+| <span class="ci-ui" data-key="CheckSchemaPrivileges">صلاحيات المخطط والترحيل</span> | <span class="ci-msg" data-key="Svc_PgSchemaNoCreateDb">دون CREATEDB لا يستطيع هذا الدور امتلاك قواعد بيانات المشاريع ومخططاتها.</span> | تُحل بمنح CREATEDB أيضًا. |
 
 :::tip[دور مخصّص لـ ContextIndex]
 
@@ -197,7 +197,7 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
 
 ### رُفض اختبار PostgreSQL واستخدامه {#test-and-use-postgresql-was-refused}
 
-لا يحفظ <span class="ci-ui">اختبار PostgreSQL واستخدامه</span> الخيار المحدد إلا عند نجاح كل الفحوص المطلوبة. وإلا فلن يُحفظ أي شيء،
+لا يحفظ <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span> الخيار المحدد إلا عند نجاح كل الفحوص المطلوبة. وإلا فلن يُحفظ أي شيء،
 وستعرض الصفحة السبب فوق الفحوص:
 
 <Screenshot
@@ -211,22 +211,22 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
 />
 
 1. حقل كلمة المرور فارغ مجددًا، فأدخلها للمحاولة التالية.
-2. <span class="ci-msg">لم يُختر PostgreSQL: يجب أن تنجح كل الفحوص أدناه أولًا (أصلح البنود المعلَّمة بالفشل أو بعدم السماح).</span> عند غياب CREATEDB، توضّح رسالة ثانية سبب الحاجة إليه: <span class="ci-msg">لا يمكن استخدام PostgreSQL للمشاريع الجديدة بعد: لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة، يحتاج مستخدم التهيئة إلى CREATEDB. امنحه هذا الحق (راجع فحص CREATEDB) ثم اختبر مجددًا.</span>
+2. <span class="ci-msg" data-key="SetupPostgresRefused">لم يُختر PostgreSQL: يجب أن تنجح كل الفحوص أدناه أولًا (أصلح البنود المعلَّمة بالفشل أو بعدم السماح).</span> عند غياب CREATEDB، توضّح رسالة ثانية سبب الحاجة إليه: <span class="ci-msg" data-key="ConnectorCreateDbRequired">لا يمكن استخدام PostgreSQL للمشاريع الجديدة بعد: لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة، يحتاج مستخدم التهيئة إلى CREATEDB. امنحه هذا الحق (راجع فحص CREATEDB) ثم اختبر مجددًا.</span>
 3. الفحص الذي يتطلب إصلاحًا، مع العبارة التي تصلحه.
 
-وإذا كانت المشكلة في **pgvector**، فسيعرض فحص <span class="ci-ui">pgvector متاح</span>
-<span class="ci-msg">الامتداد pgvector غير مثبَّت على الخادم. ثبّت حزمة pgvector لإصدار PostgreSQL هذا.</span> وتشرح صفحة
+وإذا كانت المشكلة في **pgvector**، فسيعرض فحص <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector متاح</span>
+<span class="ci-msg" data-key="Svc_PgVectorMissing">الامتداد pgvector غير مثبَّت على الخادم. ثبّت حزمة pgvector لإصدار PostgreSQL هذا.</span> وتشرح صفحة
 [pgvector غير متاح](../troubleshooting/pgvector-not-available) طريقة التثبيت على كل منصة.
 
 ### بعد اختيار PostgreSQL: إعادة التشغيل التلقائية {#after-choosing-postgresql-the-automatic-restart}
 
-عند نجاح كل الفحوص، ينفّذ <span class="ci-ui">اختبار PostgreSQL واستخدامه</span> ما يلي:
+عند نجاح كل الفحوص، ينفّذ <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span> ما يلي:
 
 1. يحفظ PostgreSQL بوصفه قاعدة بيانات الإدارة في `database.json` داخل دليل البيانات. وتُشفَّر سلسلة الاتصال باستخدام مفاتيح
    التثبيت، ويملك مستخدم التهيئة قاعدة بيانات الإدارة، لأن عمليات الترحيل تحتاج إلى إنشاء جداولها؛
 2. يحتفظ بنسخة مشفّرة من الاتصال لإعادة التشغيل، ويكتب إدخالًا في سجل التدقيق (`database.selection-saved`)؛
-3. **يعيد تشغيل ContextIndex** داخل العملية نفسها، وتعرض الصفحة <span class="ci-ui">إعادة التشغيل بقاعدة البيانات الجديدة</span>
-   و<span class="ci-ui">يعيد ContextIndex التشغيل وينشئ قاعدة بيانات الإدارة، وتنتقل هذه الصفحة إلى إنشاء حساب المسؤول فور جاهزيتها.</span> وتتحقّق الصفحة كل ثانية وتتابع تلقائيًا؛
+3. **يعيد تشغيل ContextIndex** داخل العملية نفسها، وتعرض الصفحة <span class="ci-ui" data-key="SetupRestartingTitle">إعادة التشغيل بقاعدة البيانات الجديدة</span>
+   و<span class="ci-ui" data-key="SetupRestarting">يعيد ContextIndex التشغيل وينشئ قاعدة بيانات الإدارة، وتنتقل هذه الصفحة إلى إنشاء حساب المسؤول فور جاهزيتها.</span> وتتحقّق الصفحة كل ثانية وتتابع تلقائيًا؛
 4. بعد إعادة التشغيل، تنشئ عمليات الترحيل قاعدة بيانات الإدارة (بالاسم المحدد في الحقل 5) وجداولها، ويُحفظ الاتصال
    ضمن **الإدارة ← اتصالات قواعد البيانات**، لتتمكن من إنشاء قواعد بيانات المشاريع دون إدخال بيانات الخادم مجددًا.
 
@@ -234,7 +234,7 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
 
 :::note[إذا لم تتابع الصفحة]
 
-تستغرق إعادة التشغيل عادةً بضع ثوانٍ، فإذا استمرت الصفحة في الانتظار، فاختر <span class="ci-ui">متابعة</span> أسفل الرسالة.
+تستغرق إعادة التشغيل عادةً بضع ثوانٍ، فإذا استمرت الصفحة في الانتظار، فاختر <span class="ci-ui" data-key="Continue">متابعة</span> أسفل الرسالة.
 وإذا أظهر سجل الخادم تعذّر حفظ الاتصال ضمن اتصالات قواعد البيانات (`First-run setup: the PostgreSQL
 connection could not be saved under Database connections; enter it there`)، فإن قاعدة بيانات الإدارة تعمل، وأضف الاتصال
 ضمن الإدارة ← اتصالات قواعد البيانات بعد الإعداد.
@@ -274,19 +274,19 @@ connection could not be saved under Database connections; enter it there`)، ف�
 
 | # | الحقل أو الزر | مطلوب | افتراضي | القواعد |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">اسم المستخدم</span> | نعم | `admin` | حتى 64 حرفًا: أحرف وأرقام و`- . _ @ +`، ويُستخدم لتسجيل الدخول. |
-| 2 | <span class="ci-ui">الاسم المعروض</span> | لا | `Administrator` | حتى 120 حرفًا، ويظهر في الواجهة وسجل التدقيق. وإذا تركته فارغًا يُستخدم اسم المستخدم. |
-| 3 | <span class="ci-ui">كلمة المرور</span> | نعم | – | <span class="ci-ui">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> حتى 256 حرفًا. |
-| 4 | <span class="ci-ui">تأكيد كلمة المرور</span> | نعم | – | كلمة المرور نفسها مرة أخرى. |
-| 5 | <span class="ci-ui">إنشاء مسؤول</span> | | | ينشئ الحساب بدور المسؤول، ويسجّل دخولك، ويفتح [رموز الاسترداد](#step-2--recovery-codes). |
+| 1 | <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span> | نعم | `admin` | حتى 64 حرفًا: أحرف وأرقام و`- . _ @ +`، ويُستخدم لتسجيل الدخول. |
+| 2 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | لا | `Administrator` | حتى 120 حرفًا، ويظهر في الواجهة وسجل التدقيق. وإذا تركته فارغًا يُستخدم اسم المستخدم. |
+| 3 | <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | نعم | – | <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> حتى 256 حرفًا. |
+| 4 | <span class="ci-ui" data-key="ConfirmPassword">تأكيد كلمة المرور</span> | نعم | – | كلمة المرور نفسها مرة أخرى. |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span> | | | ينشئ الحساب بدور المسؤول، ويسجّل دخولك، ويفتح [رموز الاسترداد](#step-2--recovery-codes). |
 
 وفي النموذج جزءان آخران لم يُشر إليهما في الصورة أعلاه:
 
-- <span class="ci-ui">رمز الإعداد</span> (مطلوب): <span class="ci-ui">رمز الإعداد من وحدة التحكم أو سجل الخادم (راجع «رمز الإعداد» أعلاه).</span> التنسيق `XXXXX-XXXXX-XXXXX-XXXXX`.
-- <span class="ci-ui">إحصاءات استخدام مجهولة الهوية</span>: <span class="ci-ui">مشاركة إحصاءات استخدام مجهولة الهوية</span>
-  و<span class="ci-ui">تضمين استخدام الميزات</span>، وكلاهما محدد مسبقًا (<span class="ci-ui">موصى به. يمكنك تغيير ذلك في أي وقت من الإدارة ← إحصاءات الاستخدام.</span>
-  و<span class="ci-ui">موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</span>)، مع شرح وخيار
-  <span class="ci-ui">معاينة التقرير التالي</span>، الذي يفتح التقرير الفعلي الذي سيُرسل (<span class="ci-ui">التقرير التالي (معاينة)</span>، `/account/setup/usage-statistics`) في علامة تبويب جديدة. ويمكنك تغيير الخيارين لاحقًا ضمن الإدارة ← إحصاءات الاستخدام
+- <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span> (مطلوب): <span class="ci-ui" data-key="SetupTokenHint">رمز الإعداد من وحدة التحكم أو سجل الخادم (راجع «رمز الإعداد» أعلاه).</span> التنسيق `XXXXX-XXXXX-XXXXX-XXXXX`.
+- <span class="ci-ui" data-key="UsageStatsTitle">إحصاءات استخدام مجهولة الهوية</span>: <span class="ci-ui" data-key="UsageStatsSetupOption">مشاركة إحصاءات استخدام مجهولة الهوية</span>
+  و<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>، وكلاهما محدد مسبقًا (<span class="ci-ui">موصى به. يمكنك تغيير ذلك في أي وقت من الإدارة ← إحصاءات الاستخدام.</span>
+  و<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</span>)، مع شرح وخيار
+  <span class="ci-ui" data-key="UsageStatsPreviewLink">معاينة التقرير التالي</span>، الذي يفتح التقرير الفعلي الذي سيُرسل (<span class="ci-ui" data-key="UsageStatsPreviewTitle">التقرير التالي (معاينة)</span>، `/account/setup/usage-statistics`) في علامة تبويب جديدة. ويمكنك تغيير الخيارين لاحقًا ضمن الإدارة ← إحصاءات الاستخدام
   ([إحصاءات استخدام مجهولة الهوية](../administration/usage-statistics)).
 
 <Screenshot
@@ -298,8 +298,8 @@ connection could not be saved under Database connections; enter it there`)، ف�
   ]}
 />
 
-1. <span class="ci-ui">رمز الإعداد</span>.
-2. <span class="ci-ui">مشاركة إحصاءات استخدام مجهولة الهوية</span> و<span class="ci-ui">تضمين استخدام الميزات</span>.
+1. <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span>.
+2. <span class="ci-ui" data-key="UsageStatsSetupOption">مشاركة إحصاءات استخدام مجهولة الهوية</span> و<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>.
 
 ويظهر أسفل الخيارين الشرح (ما يُرسل وما لا يُرسل أبدًا)، ثم:
 
@@ -312,8 +312,8 @@ connection could not be saved under Database connections; enter it there`)، ف�
   ]}
 />
 
-1. <span class="ci-ui">معاينة التقرير التالي</span>.
-2. <span class="ci-ui">إنشاء مسؤول</span>.
+1. <span class="ci-ui" data-key="UsageStatsPreviewLink">معاينة التقرير التالي</span>.
+2. <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span>.
 
 المعاينة هي JSON الفعلي للتقرير التالي من هذا التثبيت، قبل إرسال أي شيء:
 
@@ -332,7 +332,7 @@ connection could not be saved under Database connections; enter it there`)، ف�
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">العودة إلى الإعداد</span>. لا تتوفر المعاينة إلا ما دام الإعداد مطلوبًا؛ وبعده
    تعرضها صفحة الإدارة ← إحصاءات الاستخدام.
 
-أسفل الزر: <span class="ci-ui">الخطوة التالية: احفظ رموز الاسترداد للحساب، واضبط البريد الإلكتروني إن شئت، ثم أضف مشروعًا بمجلدات الكود البرمجي والتوثيق، واربط وكيل البرمجة.</span>
+أسفل الزر: <span class="ci-ui" data-key="SetupNextSteps">الخطوة التالية: احفظ رموز الاسترداد للحساب، واضبط البريد الإلكتروني إن شئت، ثم أضف مشروعًا بمجلدات الكود البرمجي والتوثيق، واربط وكيل البرمجة.</span>
 
 :::tip[استخدم مدير كلمات مرور]
 
@@ -343,8 +343,8 @@ connection could not be saved under Database connections; enter it there`)، ف�
 
 ## الخطوة 2 · رموز الاسترداد {#step-2--recovery-codes}
 
-مباشرةً بعد <span class="ci-ui">إنشاء مسؤول</span>، تفتح صفحة <span class="ci-ui">رموز الاسترداد</span>
-(<span class="ci-ui">التشغيل الأول · الخطوة 2 من 3</span>): <span class="ci-ui">حساب المسؤول جاهز. احفظ رموز الاسترداد العشرة لهذا الحساب قبل المتابعة، فلن تُعرض إلا الآن.</span>
+مباشرةً بعد <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span>، تفتح صفحة <span class="ci-ui" data-key="RecoveryCodesTitle">رموز الاسترداد</span>
+(<span class="ci-ui" data-key="SetupStepCodes">التشغيل الأول · الخطوة 2 من 3</span>): <span class="ci-ui" data-key="RecoveryCodesIntroSetup">حساب المسؤول جاهز. احفظ رموز الاسترداد العشرة لهذا الحساب قبل المتابعة، فلن تُعرض إلا الآن.</span>
 
 <Screenshot
   name="setup/recovery-codes"
@@ -358,19 +358,19 @@ connection could not be saved under Database connections; enter it there`)، ف�
 />
 
 1. الرموز العشرة (`xxxxx-xxxxx`)، ويمكن استخدام كل منها مرة واحدة.
-2. <span class="ci-ui">نسخ</span> و<span class="ci-ui">تنزيل (.txt)</span> و<span class="ci-ui">طباعة</span>.
-3. <span class="ci-ui">حفظت رموز الاسترداد</span>.
-4. <span class="ci-ui">متابعة</span>: يفتح خطوة البريد الإلكتروني.
+2. <span class="ci-ui" data-key="Copy">نسخ</span> و<span class="ci-ui" data-key="RecoveryCodesDownload">تنزيل (.txt)</span> و<span class="ci-ui" data-key="RecoveryCodesPrint">طباعة</span>.
+3. <span class="ci-ui" data-key="RecoveryCodesSavedCheck">حفظت رموز الاسترداد</span>.
+4. <span class="ci-ui" data-key="Continue">متابعة</span>: يفتح خطوة البريد الإلكتروني.
 
-<span class="ci-ui">إذا نسيت كلمة المرور، فلا يمكنك إعادة تعيينها إلا بأحد هذه الرموز (كل رمز يعمل مرة واحدة)، أو عن طريق مسؤول، أو على الخادم بالأمر 'contextindex reset-password'. لا يتوفر رابط إعادة التعيين بالبريد الإلكتروني إلا عند إعداد البريد الإلكتروني (SMTP).</span>
+<span class="ci-ui" data-key="RecoveryCodesExplanation">إذا نسيت كلمة المرور، فلا يمكنك إعادة تعيينها إلا بأحد هذه الرموز (كل رمز يعمل مرة واحدة)، أو عن طريق مسؤول، أو على الخادم بالأمر 'contextindex reset-password'. لا يتوفر رابط إعادة التعيين بالبريد الإلكتروني إلا عند إعداد البريد الإلكتروني (SMTP).</span>
 
-وإلى أن تؤكد الحفظ لا يعرض ContextIndex إلا هذه الصفحة (وخيار <span class="ci-ui">تسجيل الخروج</span>). وتؤدي إعادة تحميل الصفحة إلى عرض مجموعة جديدة، فتتوقف
+وإلى أن تؤكد الحفظ لا يعرض ContextIndex إلا هذه الصفحة (وخيار <span class="ci-ui" data-key="SignOut">تسجيل الخروج</span>). وتؤدي إعادة تحميل الصفحة إلى عرض مجموعة جديدة، فتتوقف
 المجموعة السابقة التي لم تحفظها عن العمل. وللمزيد عن الرموز: [تسجيل الدخول وأمان الحساب](../user-guide/signing-in#recovery-codes).
 
 ## الخطوة 3 · البريد الإلكتروني (اختياري) {#step-3--e-mail-optional}
 
-<span class="ci-ui">البريد الإلكتروني (اختياري)</span> (`/account/setup/email`، <span class="ci-ui">التشغيل الأول · الخطوة 3 من 3 (اختيارية)</span>):
-<span class="ci-ui">باستخدام خادم SMTP يرسل ContextIndex الإشعارات بالبريد الإلكتروني، ويمكن للمستخدمين إعادة تعيين كلمة مرور منسية برابط («هل نسيت كلمة المرور؟» في صفحة تسجيل الدخول). ودونه تظل رموز الاسترداد صالحة.</span>
+<span class="ci-ui" data-key="SetupEmailTitle">البريد الإلكتروني (اختياري)</span> (`/account/setup/email`، <span class="ci-ui" data-key="SetupStepEmail">التشغيل الأول · الخطوة 3 من 3 (اختيارية)</span>):
+<span class="ci-ui" data-key="SetupEmailIntro">باستخدام خادم SMTP يرسل ContextIndex الإشعارات بالبريد الإلكتروني، ويمكن للمستخدمين إعادة تعيين كلمة مرور منسية برابط («هل نسيت كلمة المرور؟» في صفحة تسجيل الدخول). ودونه تظل رموز الاسترداد صالحة.</span>
 
 <Screenshot
   name="setup/email"
@@ -385,23 +385,23 @@ connection could not be saved under Database connections; enter it there`)، ف�
   ]}
 />
 
-1. <span class="ci-ui">خادم SMTP</span> و<span class="ci-ui">المنفذ</span> و<span class="ci-ui">أمان الاتصال</span>
-   (<span class="ci-ui">STARTTLS (إلزامي)</span> أو <span class="ci-ui">TLS (ضمني، SMTPS)</span> أو <span class="ci-ui">بلا تشفير</span>؛ <span class="ci-ui">STARTTLS: عادةً المنفذ 587. TLS (ضمني): عادةً المنفذ 465.</span>).
-2. <span class="ci-ui">اسم المستخدم</span> و<span class="ci-ui">كلمة المرور</span> لخادم البريد (اختياريان؛ <span class="ci-ui">لن تُعرض مرة أخرى. اتركها فارغة للإبقاء على كلمة مرور محفوظة.</span>).
-3. <span class="ci-ui">عنوان المرسل</span> (مطلوب) و<span class="ci-ui">اسم المرسل</span>.
-4. <span class="ci-ui">عنوان بريدك الإلكتروني</span>: <span class="ci-ui">يستقبل رسالة الاختبار ويُحفظ في حسابك (الإشعارات، إعادة تعيين كلمة المرور).</span>
-5. <span class="ci-ui">حفظ وإرسال رسالة اختبار</span>: يحفظ الإعدادات في قناة البريد الإلكتروني ضمن
+1. <span class="ci-ui" data-key="NtfSmtpHost">خادم SMTP</span> و<span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> و<span class="ci-ui" data-key="NtfSmtpSecurity">أمان الاتصال</span>
+   (<span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (إلزامي)</span> أو <span class="ci-ui" data-key="NtfSmtpTls">TLS (ضمني، SMTPS)</span> أو <span class="ci-ui" data-key="NtfSmtpNone">بلا تشفير</span>؛ <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: عادةً المنفذ 587. TLS (ضمني): عادةً المنفذ 465.</span>).
+2. <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span> و<span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> لخادم البريد (اختياريان؛ <span class="ci-ui" data-key="SetupEmailPasswordHint">لن تُعرض مرة أخرى. اتركها فارغة للإبقاء على كلمة مرور محفوظة.</span>).
+3. <span class="ci-ui" data-key="NtfSmtpFrom">عنوان المرسل</span> (مطلوب) و<span class="ci-ui" data-key="NtfSmtpFromName">اسم المرسل</span>.
+4. <span class="ci-ui" data-key="SetupEmailYourAddress">عنوان بريدك الإلكتروني</span>: <span class="ci-ui" data-key="SetupEmailYourAddressHint">يستقبل رسالة الاختبار ويُحفظ في حسابك (الإشعارات، إعادة تعيين كلمة المرور).</span>
+5. <span class="ci-ui" data-key="SetupEmailTest">حفظ وإرسال رسالة اختبار</span>: يحفظ الإعدادات في قناة البريد الإلكتروني ضمن
    [الإشعارات](../administration/notifications#e-mail-smtp) (ويفعّلها)، ويحفظ عنوانك في حسابك إذا لم يكن له عنوان، ويرسل
    رسالة اختبار.
-6. <span class="ci-ui">التخطي الآن</span>: يفتح صفحة نظرة عامة دون إعداد البريد الإلكتروني.
+6. <span class="ci-ui" data-key="SetupEmailSkip">التخطي الآن</span>: يفتح صفحة نظرة عامة دون إعداد البريد الإلكتروني.
 
 | النتيجة | المعنى |
 |---|---|
-| <span class="ci-ui">أُرسلت رسالة الاختبار إلى …. البريد الإلكتروني يعمل، فالإشعارات و«هل نسيت كلمة المرور؟» متاحة.</span> | ثم <span class="ci-ui">المتابعة إلى ContextIndex</span>. |
+| <span class="ci-ui">أُرسلت رسالة الاختبار إلى …. البريد الإلكتروني يعمل، فالإشعارات و«هل نسيت كلمة المرور؟» متاحة.</span> | ثم <span class="ci-ui" data-key="SetupEmailContinue">المتابعة إلى ContextIndex</span>. |
 | <span class="ci-msg">تعذّر إرسال رسالة الاختبار: …</span> | تُحفظ الإعدادات، لكن لا يُستخدم البريد الإلكتروني لإعادة تعيين كلمات المرور حتى ينجح الاختبار. صحّح الإعدادات وحاول مرة أخرى، أو تخطَّ هذه الخطوة، وتجد شرح رسائل الخطأ ضمن [الإشعارات](../administration/notifications#e-mail-smtp). |
-| رسالة تحقق (مثل <span class="ci-msg">أدخل عنوان بريد إلكتروني صالحًا.</span>) | صحّح الحقل. |
+| رسالة تحقق (مثل <span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">أدخل عنوان بريد إلكتروني صالحًا.</span>) | صحّح الحقل. |
 
-<span class="ci-ui">يمكنك إعداد البريد الإلكتروني لاحقًا في أي وقت:</span> <span class="ci-ui">الإدارة ← الإشعارات ← القنوات ← البريد الإلكتروني</span>. ويُسجَّل التخطي في سجل التدقيق (`setup.email-skipped`).
+<span class="ci-ui" data-key="SetupEmailLater">يمكنك إعداد البريد الإلكتروني لاحقًا في أي وقت:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">الإدارة ← الإشعارات ← القنوات ← البريد الإلكتروني</span>. ويُسجَّل التخطي في سجل التدقيق (`setup.email-skipped`).
 
 ## رمز الإعداد {#the-setup-token}
 
@@ -419,12 +419,12 @@ connection could not be saved under Database connections; enter it there`)، ف�
   ]}
 />
 
-1. <span class="ci-ui">يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة، ولا يُعرض أبدًا في هذه الصفحة. تجده:</span> في
+1. <span class="ci-ui" data-key="SetupTokenWhere">يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة، ولا يُعرض أبدًا في هذه الصفحة. تجده:</span> في
    نافذة وحدة التحكم أو الطرفية التي شغّلت ContextIndex (داخل لافتة مؤطَّرة)؛ أو في سجل الخدمة (`journalctl -u contextindex`،
-   <span class="ci-ui">عارض أحداث Windows ← التطبيق ← ContextIndex</span>، `docker logs <container>`)؛ أو أصدر رمزًا جديدًا على
+   <span class="ci-ui" data-key="SetupTokenEventViewer">عارض أحداث Windows ← التطبيق ← ContextIndex</span>، `docker logs <container>`)؛ أو أصدر رمزًا جديدًا على
    الخادم باستخدام `contextindex setup-token --new`.
-2. <span class="ci-ui">الرمز الحالي صالح حتى ….</span> وإلا فتظهر <span class="ci-ui">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا، وسيظهر في وحدة التحكم والسجل.</span> أو <span class="ci-ui">لا يوجد رمز إعداد نشط. اطلب رمزًا، وسيظهر في وحدة التحكم والسجل.</span>
-3. <span class="ci-ui">طلب رمز جديد</span>: <span class="ci-ui">صدر رمز إعداد جديد. راجع وحدة التحكم أو سجل الخادم، فالرمز السابق لم يعد صالحًا.</span> مرة واحدة في الدقيقة على الأكثر.
+2. <span class="ci-ui">الرمز الحالي صالح حتى ….</span> وإلا فتظهر <span class="ci-ui" data-key="SetupTokenExpiredNotice">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا، وسيظهر في وحدة التحكم والسجل.</span> أو <span class="ci-ui" data-key="SetupTokenMissingNotice">لا يوجد رمز إعداد نشط. اطلب رمزًا، وسيظهر في وحدة التحكم والسجل.</span>
+3. <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span>: <span class="ci-ui" data-key="SetupTokenIssued">صدر رمز إعداد جديد. راجع وحدة التحكم أو سجل الخادم، فالرمز السابق لم يعد صالحًا.</span> مرة واحدة في الدقيقة على الأكثر.
 
 حقل الرمز في النماذج:
 
@@ -434,9 +434,9 @@ connection could not be saved under Database connections; enter it there`)، ف�
   marks={[{n: 1, region: 'token'}]}
 />
 
-1. <span class="ci-ui">رمز الإعداد</span>: <span class="ci-ui">رمز الإعداد من وحدة التحكم أو سجل الخادم (راجع «رمز الإعداد» أعلاه).</span>
+1. <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span>: <span class="ci-ui" data-key="SetupTokenHint">رمز الإعداد من وحدة التحكم أو سجل الخادم (راجع «رمز الإعداد» أعلاه).</span>
 
-ويطلبه كل نموذج في الصفحة: خطوة المسؤول، وكل اختبار PostgreSQL، و<span class="ci-ui">استخدام SQLite (الافتراضي)</span>.
+ويطلبه كل نموذج في الصفحة: خطوة المسؤول، وكل اختبار PostgreSQL، و<span class="ci-ui" data-key="SetupUseSqlite">استخدام SQLite (الافتراضي)</span>.
 وبعد قبوله مرة واحدة يمكنك ترك الحقل فارغًا في هذا المتصفح لبقية الإعداد.
 
 **أين تجده.** عند بدء التشغيل، يطبع ContextIndex لافتة مؤطَّرة في وحدة التحكم:
@@ -464,7 +464,7 @@ Open /account/setup and enter the token. A new token: 'contextindex setup-token 
 | في Docker | `docker logs <container>` أو `docker compose logs contextindex` |
 
 **الصلاحية.** 30 دقيقة (`ContextIndex:Setup:TokenLifetime`، من دقيقة واحدة إلى 24 ساعة). ويتكون الرمز من 20 حرفًا موزعة على أربع مجموعات.
-وعند انتهاء صلاحية الرمز: <span class="ci-msg">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> اطلب رمزًا جديدًا من الصفحة، أو
+وعند انتهاء صلاحية الرمز: <span class="ci-msg" data-key="SetupTokenExpired">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> اطلب رمزًا جديدًا من الصفحة، أو
 على الخادم:
 
 ```bash
@@ -478,19 +478,19 @@ contextindex setup-token --new      # a new token (the previous one stops workin
 
 | الرسالة أو العَرَض | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">رمز الإعداد غير صالح.</span> | الرمز مفقود، أو كُتب خطأ، أو قديم (طُلب رمز أحدث منذ إصداره). | انسخ أحدث رمز من وحدة التحكم أو السجل، أو اختر <span class="ci-ui">طلب رمز جديد</span>. |
-| <span class="ci-msg">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> | مضت أكثر من 30 دقيقة على إصدار الرمز. | <span class="ci-ui">طلب رمز جديد</span>، أو `contextindex setup-token --new` على الخادم. |
-| <span class="ci-ui">صدر رمز قبل أقل من دقيقة. انتظر قليلًا قبل طلب رمز آخر.</span> | استُخدم <span class="ci-ui">طلب رمز جديد</span> خلال الدقيقة الماضية. | استخدم الرمز الذي صدر للتو، أو انتظر دقيقة. |
-| <span class="ci-msg">كلمتا المرور غير متطابقتين.</span> | تختلف كلمة المرور عن تأكيدها. | أدخل كلتيهما مرة أخرى. |
-| <span class="ci-msg">أدخل اسم مستخدم (64 حرفًا كحد أقصى).</span> | اسم المستخدم فارغ أو يتجاوز 64 حرفًا. | أدخل اسم مستخدم أقصر. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">رمز الإعداد غير صالح.</span> | الرمز مفقود، أو كُتب خطأ، أو قديم (طُلب رمز أحدث منذ إصداره). | انسخ أحدث رمز من وحدة التحكم أو السجل، أو اختر <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span>. |
+| <span class="ci-msg" data-key="SetupTokenExpired">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> | مضت أكثر من 30 دقيقة على إصدار الرمز. | <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span>، أو `contextindex setup-token --new` على الخادم. |
+| <span class="ci-ui" data-key="SetupTokenWait">صدر رمز قبل أقل من دقيقة. انتظر قليلًا قبل طلب رمز آخر.</span> | استُخدم <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span> خلال الدقيقة الماضية. | استخدم الرمز الذي صدر للتو، أو انتظر دقيقة. |
+| <span class="ci-msg" data-key="PasswordMismatch">كلمتا المرور غير متطابقتين.</span> | تختلف كلمة المرور عن تأكيدها. | أدخل كلتيهما مرة أخرى. |
+| <span class="ci-msg" data-key="UserNameInvalid">أدخل اسم مستخدم (64 حرفًا كحد أقصى).</span> | اسم المستخدم فارغ أو يتجاوز 64 حرفًا. | أدخل اسم مستخدم أقصر. |
 | <span class="ci-msg">Passwords must be at least 12 characters.</span> | كلمة المرور قصيرة جدًا. | استخدم 12 حرفًا على الأقل. |
 | <span class="ci-msg">Passwords must use at least 4 different characters.</span> | مثل `aaaaaaaaaaaa`. | استخدم أربعة أحرف مختلفة على الأقل. |
 | <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | يحتوي اسم المستخدم على مسافة أو حرف آخر غير مسموح به. | استخدم الأحرف والأرقام و`- . _ @ +` فقط. |
-| <span class="ci-msg">حدث خطأ غير متوقع.</span> | خطأ لا تستطيع الصفحة تفسيره (التفاصيل في سجل الخادم). | افحص سجل الخادم، وأعد تحميل الصفحة وحاول مرة أخرى. |
+| <span class="ci-msg" data-key="UnexpectedError">حدث خطأ غير متوقع.</span> | خطأ لا تستطيع الصفحة تفسيره (التفاصيل في سجل الخادم). | افحص سجل الخادم، وأعد تحميل الصفحة وحاول مرة أخرى. |
 | صفحة خطأ بعد محاولات كثيرة (HTTP 429 Too Many Requests) | تخضع نماذج الإعداد لحد تسجيل الدخول نفسه: 10 محاولات كل 5 دقائق لكل عنوان عميل. | انتظر حتى 5 دقائق. ويمكن للمسؤولين تغيير الحد باستخدام `ContextIndex:RateLimiting:AuthPermitLimit` و`AuthWindow`. |
 | تفتح صفحة تسجيل الدخول بدلًا من الإعداد | يوجد مسؤول بالفعل (ربما أُنشئ في علامة تبويب أخرى أو باستخدام CLI). | سجّل الدخول، وإذا لم يكن أحد يعرف كلمة المرور، فاستخدم `contextindex reset-password <user>` على الخادم. |
 | تفشل فحوصات PostgreSQL | راجع رسالة الفحص. | [ما الذي يفحصه اختبار الاتصال](#what-test-connection-checks)، [pgvector غير متاح](../troubleshooting/pgvector-not-available)، [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). |
-| <span class="ci-msg">تُحدَّد قاعدة بيانات الإدارة في الإعدادات (appsettings أو متغيرات البيئة)، ولا يمكن تغييرها هنا.</span> | يحدد التكوين قاعدة البيانات. | [غيّر التكوين](#when-the-database-is-set-by-configuration) وأعد التشغيل. |
+| <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">تُحدَّد قاعدة بيانات الإدارة في الإعدادات (appsettings أو متغيرات البيئة)، ولا يمكن تغييرها هنا.</span> | يحدد التكوين قاعدة البيانات. | [غيّر التكوين](#when-the-database-is-set-by-configuration) وأعد التشغيل. |
 
 ## حالات الاستخدام {#use-cases}
 

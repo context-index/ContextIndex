@@ -41,12 +41,12 @@ ruta del servidor, no de su equipo). Cada carpeta tiene un **nombre de carpeta**
 
 | Tipo | Qué se indexa de forma predeterminada |
 |---|---|
-| <span class="ci-ui">Documentación</span> | Archivos Markdown, de texto, HTML, Mermaid y SVG, y scripts SQL |
-| <span class="ci-ui">Código</span> | Archivos de código fuente y de configuración de los lenguajes compatibles, además de archivos Markdown y de texto, y nombres de archivo conocidos, como `Dockerfile` o `Makefile` |
-| <span class="ci-ui">Mixto</span> | Ambos |
+| <span class="ci-ui" data-key="Documentation">Documentación</span> | Archivos Markdown, de texto, HTML, Mermaid y SVG, y scripts SQL |
+| <span class="ci-ui" data-key="Code">Código</span> | Archivos de código fuente y de configuración de los lenguajes compatibles, además de archivos Markdown y de texto, y nombres de archivo conocidos, como `Dockerfile` o `Makefile` |
+| <span class="ci-ui" data-key="KindMixed">Mixto</span> | Ambos |
 
-Los tipos de archivo se pueden cambiar por carpeta (<span class="ci-ui">Extensiones incluidas</span>, <span class="ci-ui">Patrones
-de exclusión</span>, <span class="ci-ui">Tamaño máximo de archivo (KB)</span>, <span class="ci-ui">Respetar .gitignore</span>) y globalmente en
+Los tipos de archivo se pueden cambiar por carpeta (<span class="ci-ui" data-key="IncludeExtensions">Extensiones incluidas</span>, <span class="ci-ui" data-key="ExcludePatterns">Patrones
+de exclusión</span>, <span class="ci-ui" data-key="MaxFileSizeKb">Tamaño máximo de archivo (KB)</span>, <span class="ci-ui" data-key="RespectGitIgnore">Respetar .gitignore</span>) y globalmente en
 Administración → Configuración. Los archivos con secretos (`.env`, claves, certificados, archivos de credenciales) nunca se indexan. De forma predeterminada se indexan
 archivos de hasta 256 MB (los proyectos y las carpetas pueden subirlo a 4 GB); los archivos de más de 16 MB se leen como flujo, consulte [Archivos grandes](../user-guide/large-files.md).
 
@@ -54,17 +54,17 @@ archivos de hasta 256 MB (los proyectos y las carpetas pueden subirlo a 4 GB); l
 
 | Modo | Significado |
 |---|---|
-| <span class="ci-ui">Automático</span> | Árbol de trabajo mediante Git cuando la carpeta es un repositorio. |
-| <span class="ci-ui">Árbol de trabajo</span> | Incluye los cambios locales sin confirmar (marcados como tales). |
-| <span class="ci-ui">Rama / etiqueta / commit</span> | Contenido confirmado de una referencia; el árbol de trabajo nunca se toca. |
-| <span class="ci-ui">Réplica remota</span> | Réplica bare privada de un repositorio remoto en el directorio de datos. |
-| <span class="ci-ui">Solo sistema de archivos</span> | Enumeración simple de archivos, incluso dentro de un repositorio. |
+| <span class="ci-ui" data-key="GitModeAuto">Automático</span> | Árbol de trabajo mediante Git cuando la carpeta es un repositorio. |
+| <span class="ci-ui" data-key="GitModeWorkingTree">Árbol de trabajo</span> | Incluye los cambios locales sin confirmar (marcados como tales). |
+| <span class="ci-ui" data-key="GitModeRef">Rama / etiqueta / commit</span> | Contenido confirmado de una referencia; el árbol de trabajo nunca se toca. |
+| <span class="ci-ui" data-key="GitModeRemoteMirror">Réplica remota</span> | Réplica bare privada de un repositorio remoto en el directorio de datos. |
+| <span class="ci-ui" data-key="GitModeNone">Solo sistema de archivos</span> | Enumeración simple de archivos, incluso dentro de un repositorio. |
 
-**Ámbito** (<span class="ci-ui">local</span> o <span class="ci-ui">aprobado</span>): el contenido aprobado constituye el conocimiento central y revisado,
+**Ámbito** (<span class="ci-ui" data-key="ScopeLocal">local</span> o <span class="ci-ui" data-key="ScopeApproved">aprobado</span>): el contenido aprobado constituye el conocimiento central y revisado,
 por ejemplo, la rama principal de un repositorio. Las búsquedas y las herramientas MCP pueden limitarse al contenido aprobado.
 
-**Vínculo entre proyectos.** Una dependencia documentada entre dos proyectos (<span class="ci-ui">Depende de</span>, <span class="ci-ui">Relacionado</span>,
-<span class="ci-ui">Comparte base de datos</span>). Los vínculos permiten buscar entre proyectos y resolver referencias entre aplicaciones, por
+**Vínculo entre proyectos.** Una dependencia documentada entre dos proyectos (<span class="ci-ui" data-key="LinkDependsOn">Depende de</span>, <span class="ci-ui" data-key="LinkRelated">Relacionado</span>,
+<span class="ci-ui" data-key="LinkSharesDatabase">Comparte base de datos</span>). Los vínculos permiten buscar entre proyectos y resolver referencias entre aplicaciones, por
 ejemplo, un cliente que llama a un backend.
 
 **Subproyecto.** Un proyecto encontrado en un manifiesto de compilación dentro de una carpeta de origen: un proyecto .NET de una solución, un paquete de un espacio de trabajo npm, un
@@ -74,24 +74,24 @@ subproyecto.
 ## Indexación {#indexing}
 
 **Ejecución de indexación.** Una pasada por las carpetas de un proyecto. Detecta archivos nuevos, modificados, renombrados y eliminados, lee y analiza los
-modificados, enlaza las relaciones y calcula los embeddings que faltan. Su estado es <span class="ci-ui">En cola</span>,
-<span class="ci-ui">En ejecución</span>, <span class="ci-ui">Correcto</span>, <span class="ci-ui">Completado con errores</span> (el contenido se puede buscar,
-pero se produjeron errores en algunos archivos o carpetas), <span class="ci-ui">Error</span>, <span class="ci-ui">Cancelado</span> o
-<span class="ci-ui">Interrumpido</span> (la aplicación se detuvo durante la ejecución).
+modificados, enlaza las relaciones y calcula los embeddings que faltan. Su estado es <span class="ci-ui" data-key="JobQueued">En cola</span>,
+<span class="ci-ui" data-key="JobRunning">En ejecución</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span> (el contenido se puede buscar,
+pero se produjeron errores en algunos archivos o carpetas), <span class="ci-ui" data-key="AccelerationState_failed">Error</span>, <span class="ci-ui" data-key="JobCancelled">Cancelado</span> o
+<span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span> (la aplicación se detuvo durante la ejecución).
 
 **Indexación incremental.** Solo se vuelven a leer y analizar los archivos cuyo contenido ha cambiado (hashes de contenido, identificadores de blobs de Git, detección de
-cambios de nombre). <span class="ci-ui">Reconstrucción completa</span> vuelve a leer y analizar cada archivo y a generar sus embeddings.
+cambios de nombre). <span class="ci-ui" data-key="FullRebuild">Reconstrucción completa</span> vuelve a leer y analizar cada archivo y a generar sus embeddings.
 
 **Modo de indexación** (programación):
 
 | Modo | Cuándo se inicia una ejecución |
 |---|---|
-| <span class="ci-ui">Manual</span> | Solo cuando lo inicia un usuario o la API. |
-| <span class="ci-ui">Intervalo</span> | Vuelve a indexar los archivos modificados periódicamente (de forma predeterminada, cada 30 minutos). |
-| <span class="ci-ui">Supervisión</span> | Supervisa las carpetas y vuelve a indexar poco después de los cambios. |
-| <span class="ci-ui">Predeterminado del sistema</span> | Usa el valor predeterminado de la configuración de administración. |
+| <span class="ci-ui" data-key="IndexingModeManual">Manual</span> | Solo cuando lo inicia un usuario o la API. |
+| <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span> | Vuelve a indexar los archivos modificados periódicamente (de forma predeterminada, cada 30 minutos). |
+| <span class="ci-ui" data-key="IndexingModeWatch">Supervisión</span> | Supervisa las carpetas y vuelve a indexar poco después de los cambios. |
+| <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Predeterminado del sistema</span> | Usa el valor predeterminado de la configuración de administración. |
 
-Las ejecuciones también se inician al arrancar la aplicación (<span class="ci-ui">Indexar al iniciar</span>), al guardar la configuración de un proyecto
+Las ejecuciones también se inician al arrancar la aplicación (<span class="ci-ui" data-key="IndexOnStartup">Indexar al iniciar</span>), al guardar la configuración de un proyecto
 y después de descargar un modelo de embeddings.
 
 **Diagnóstico.** Un mensaje de una ejecución de indexación sobre un archivo, una carpeta o una etapa, con un nivel de gravedad (información, advertencia, error). Se muestra en
@@ -193,9 +193,9 @@ archivo de bloqueo por proyecto garantiza que solo uno de ellos indexe un proyec
 
 | Rol | Significado |
 |---|---|
-| <span class="ci-ui">Administrador</span> | Acceso completo, incluidos usuarios, configuración y todos los proyectos. |
-| <span class="ci-ui">Mantenedor</span> | Administra los proyectos con una concesión de administración; lee los proyectos concedidos. |
-| <span class="ci-ui">Lector</span> | Lee los proyectos concedidos y nunca administra ninguno: el rol limita cada concesión, también las concesiones de administración a sus grupos del proveedor de identidad. |
+| <span class="ci-ui" data-key="RoleAdministrator">Administrador</span> | Acceso completo, incluidos usuarios, configuración y todos los proyectos. |
+| <span class="ci-ui" data-key="RoleMaintainer">Mantenedor</span> | Administra los proyectos con una concesión de administración; lee los proyectos concedidos. |
+| <span class="ci-ui" data-key="RoleReader">Lector</span> | Lee los proyectos concedidos y nunca administra ninguno: el rol limita cada concesión, también las concesiones de administración a sus grupos del proveedor de identidad. |
 
 **Permiso de proyecto** (concesión). Acceso de lectura o administración a un proyecto (o `*` para todos los proyectos) para un usuario, un rol o un grupo del
 proveedor de identidad.

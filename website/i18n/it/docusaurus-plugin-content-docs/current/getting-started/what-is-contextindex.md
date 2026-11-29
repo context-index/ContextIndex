@@ -32,7 +32,7 @@ scarichi un modello, verifichi la disponibilità di aggiornamenti, usi la ricerc
 | **Server per il team** | Modalità centralizzata protetta da HTTPS, PostgreSQL con pgvector, accesso aziendale (OpenID Connect), ruoli e permessi di progetto, chiavi API, un registro di audit, monitoraggio e notifiche. | [Modalità di distribuzione](../administration/deployment-modes) |
 
 L'interfaccia web è disponibile in nove lingue (inglese, tedesco, francese, spagnolo, italiano, portoghese, turco, greco e arabo)
-con un tema chiaro; il tema scuro è il plugin [Dark Mode](../administration/dark-mode.mdx), gratuito dal catalogo dei plugin.
+con un tema chiaro; il tema scuro è il plugin [Dark Mode](../plugins/dark-mode.mdx), gratuito dal catalogo dei plugin.
 
 ## Cosa non fa {#what-it-does-not-do}
 

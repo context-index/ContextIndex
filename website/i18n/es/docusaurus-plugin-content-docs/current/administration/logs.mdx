@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Registros** muestra el registro que ContextIndex conserva en disco, para que pueda investigar un incidente después de que haya ocurrido, en el propio servidor y
 sin otras herramientas. Abra la página en la barra lateral, en **Administración → Registros** (dirección `/admin/logs`). Solo los administradores pueden verla.
-Subtítulo: <span class="ci-ui">Busque, siga y exporte los registros almacenados. El registro de seguridad contiene los inicios de sesión, los cambios de permisos y otros
+Subtítulo: <span class="ci-ui" data-key="LogsSubtitle">Busque, siga y exporte los registros almacenados. El registro de seguridad contiene los inicios de sesión, los cambios de permisos y otros
 eventos de auditoría.</span>
 
 El almacén de registros está activado de forma predeterminada; su carpeta, nivel, rotación y límites se configuran en [Observabilidad](./observability#local-log-store).
@@ -25,24 +25,24 @@ La consola, el registro de eventos de Windows (como servicio) y journald (bajo s
   ]}
 />
 
-1. <span class="ci-ui">Seguimiento en directo</span>, <span class="ci-ui">Exportar</span>, <span class="ci-ui">Enviar por correo</span> y
-   <span class="ci-ui">Eliminar</span> ([más abajo](#live-tail)).
-2. <span class="ci-ui">Registro de la aplicación</span> y <span class="ci-ui">Registro de seguridad</span> ([los dos registros](#the-two-logs)). Debajo de las
+1. <span class="ci-ui" data-key="LogsLiveTail">Seguimiento en directo</span>, <span class="ci-ui" data-key="LogsExport">Exportar</span>, <span class="ci-ui" data-key="LogsEmail">Enviar por correo</span> y
+   <span class="ci-ui" data-key="Delete">Eliminar</span> ([más abajo](#live-tail)).
+2. <span class="ci-ui" data-key="ObsAppRetention">Registro de la aplicación</span> y <span class="ci-ui" data-key="ObsSecurityLog">Registro de seguridad</span> ([los dos registros](#the-two-logs)). Debajo de las
    pestañas: la carpeta, el tamaño del registro, su entrada más antigua y el espacio libre (<span class="ci-ui">Carpeta … · … · entrada más antigua … · …
-   libres</span>), con un enlace a la <span class="ci-ui">Configuración</span>. Cuando el almacén de registros está desactivado: <span class="ci-msg">El almacén de registros está
+   libres</span>), con un enlace a la <span class="ci-ui" data-key="AiSettings">Configuración</span>. Cuando el almacén de registros está desactivado: <span class="ci-msg" data-key="ObsLogStoreOff">El almacén de registros está
    desactivado.</span>
 3. Los filtros ([más abajo](#filters)).
-4. <span class="ci-ui">Entradas</span>, de la más reciente a la más antigua: <span class="ci-ui">Hora</span> (la zona horaria del servidor), <span class="ci-ui">Nivel</span>,
-   <span class="ci-ui">Categoría</span> (sus dos últimas partes) y <span class="ci-ui">Mensaje</span> (para las entradas de auditoría: acción, actor y
+4. <span class="ci-ui" data-key="LogsEntries">Entradas</span>, de la más reciente a la más antigua: <span class="ci-ui" data-key="NtfTime">Hora</span> (la zona horaria del servidor), <span class="ci-ui" data-key="Level">Nivel</span>,
+   <span class="ci-ui" data-key="LogsCategory">Categoría</span> (sus dos últimas partes) y <span class="ci-ui" data-key="LogsMessage">Mensaje</span> (para las entradas de auditoría: acción, actor y
    mensaje). Haga clic en un mensaje para abrir la entrada ([más abajo](#an-entry)).
-5. <span class="ci-ui">… entradas mostradas</span> y <span class="ci-ui">Cargar entradas más antiguas</span> cuando haya más.
+5. <span class="ci-ui">… entradas mostradas</span> y <span class="ci-ui" data-key="LogsLoadOlder">Cargar entradas más antiguas</span> cuando haya más.
 
 ## Los dos registros {#the-two-logs}
 
 | Registro | Contenido |
 |---|---|
-| <span class="ci-ui">Registro de la aplicación</span> | Todo lo que el servidor registra con un nivel igual o superior al *Nivel mínimo* del almacén (Información de forma predeterminada): indexación, búsqueda, chat, cargas de modelos, plugins, errores con sus excepciones. |
-| <span class="ci-ui">Registro de seguridad</span> | Todos los [eventos de auditoría](./security-and-audit) (inicios de sesión e intentos fallidos, bloqueos y desbloqueos, cambios de contraseñas y códigos de recuperación, cambios de roles y permisos, eventos de claves de API y tokens OAuth, eventos de configuración inicial, cambios de configuración) y los mensajes de ASP.NET Core Identity. Se almacenan siempre, independientemente del nivel mínimo. Cada entrada incluye la acción, el actor, el destino, el resultado y la dirección del cliente. |
+| <span class="ci-ui" data-key="ObsAppRetention">Registro de la aplicación</span> | Todo lo que el servidor registra con un nivel igual o superior al *Nivel mínimo* del almacén (Información de forma predeterminada): indexación, búsqueda, chat, cargas de modelos, plugins, errores con sus excepciones. |
+| <span class="ci-ui" data-key="ObsSecurityLog">Registro de seguridad</span> | Todos los [eventos de auditoría](./security-and-audit) (inicios de sesión e intentos fallidos, bloqueos y desbloqueos, cambios de contraseñas y códigos de recuperación, cambios de roles y permisos, eventos de claves de API y tokens OAuth, eventos de configuración inicial, cambios de configuración) y los mensajes de ASP.NET Core Identity. Se almacenan siempre, independientemente del nivel mínimo. Cada entrada incluye la acción, el actor, el destino, el resultado y la dirección del cliente. |
 
 El registro de seguridad es un flujo independiente con sus propios límites y una **cadena de hashes**: cada línea incluye el hash de la línea anterior
 (`prev`) y su propio SHA-256 (`hash`), por lo que modificar, quitar o reordenar una línea rompe la cadena. El registro de auditoría de la base de datos sigue siendo la
@@ -63,23 +63,23 @@ referencia; cada evento de auditoría corresponde a una entrada del registro de 
   ]}
 />
 
-1. <span class="ci-ui">Buscar texto</span>: una parte del mensaje, de la excepción o de otro campo.
-2. <span class="ci-ui">Nivel</span>: <span class="ci-ui">Todos los niveles</span> o un mínimo (Seguimiento, Depuración, Información, Advertencia, Error,
+1. <span class="ci-ui" data-key="LogsText">Buscar texto</span>: una parte del mensaje, de la excepción o de otro campo.
+2. <span class="ci-ui" data-key="Level">Nivel</span>: <span class="ci-ui" data-key="LogsAllLevels">Todos los niveles</span> o un mínimo (Seguimiento, Depuración, Información, Advertencia, Error,
    Crítico).
-3. <span class="ci-ui">Hora</span>: 1 h, 24 h (de forma predeterminada), 7 días, 30 días, <span class="ci-ui">Todo el periodo</span> o <span class="ci-ui">Intervalo
-   personalizado</span> con <span class="ci-ui">Desde</span> y <span class="ci-ui">Hasta</span>.
-4. <span class="ci-ui">Más filtros</span>: <span class="ci-ui">Categoría</span> (por ejemplo, `ContextIndex.Modules.Indexing`),
-   <span class="ci-ui">Id de traza</span> (una solicitud), <span class="ci-ui">Usuario</span> (el id de usuario) y <span class="ci-ui">Proyecto</span>
+3. <span class="ci-ui" data-key="NtfTime">Hora</span>: 1 h, 24 h (de forma predeterminada), 7 días, 30 días, <span class="ci-ui" data-key="LogsAllTime">Todo el periodo</span> o <span class="ci-ui" data-key="LogsCustomRange">Intervalo
+   personalizado</span> con <span class="ci-ui" data-key="AiRtFrom">Desde</span> y <span class="ci-ui" data-key="LogsTo">Hasta</span>.
+4. <span class="ci-ui" data-key="LogsMoreFilters">Más filtros</span>: <span class="ci-ui" data-key="LogsCategory">Categoría</span> (por ejemplo, `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui" data-key="LogsTraceId">Id de traza</span> (una solicitud), <span class="ci-ui" data-key="GroupBy_user">Usuario</span> (el id de usuario) y <span class="ci-ui" data-key="GroupBy_project">Proyecto</span>
    (el id del proyecto).
-5. <span class="ci-ui">Canal</span>: <span class="ci-ui">Interfaz web</span>, <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP</span>,
-   <span class="ci-ui">OAuth</span> o <span class="ci-ui">Segundo plano</span> (programador, indexación, mantenimiento).
-6. <span class="ci-ui">Buscar</span> aplica los filtros y <span class="ci-ui">Restablecer filtros</span> los borra.
+5. <span class="ci-ui" data-key="Channel">Canal</span>: <span class="ci-ui" data-key="LogsChannel_ui">Interfaz web</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>,
+   <span class="ci-ui" data-key="LogsChannel_oauth">OAuth</span> o <span class="ci-ui" data-key="LogsChannel_background">Segundo plano</span> (programador, indexación, mantenimiento).
+6. <span class="ci-ui" data-key="Search">Buscar</span> aplica los filtros y <span class="ci-ui" data-key="LogsReset">Restablecer filtros</span> los borra.
 
 La búsqueda nunca carga un registro en memoria: los archivos se leen del más reciente al más antiguo, se omiten los archivos de días fuera del periodo y las
 entradas se transmiten a medida que se leen. Una búsqueda se detiene al alcanzar un límite de lectura (unos tres millones de líneas u ocho segundos); el recuento muestra entonces
-<span class="ci-ui">la búsqueda se detuvo antes de tiempo; cargue entradas más antiguas para continuar</span>. Si no hay coincidencias: <span class="ci-ui">No hay
-entradas</span> – <span class="ci-ui">Cambie los filtros o el periodo.</span> Cuando no se pueden leer los archivos:
-<span class="ci-msg">No se pudieron leer los registros.</span> con un botón para reintentar.
+<span class="ci-ui" data-key="LogsTruncated">la búsqueda se detuvo antes de tiempo; cargue entradas más antiguas para continuar</span>. Si no hay coincidencias: <span class="ci-ui" data-key="LogsNoEntries">No hay
+entradas</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Cambie los filtros o el periodo.</span> Cuando no se pueden leer los archivos:
+<span class="ci-msg" data-key="LogsLoadFailed">No se pudieron leer los registros.</span> con un botón para reintentar.
 
 ## Una entrada {#an-entry}
 
@@ -97,25 +97,25 @@ entradas</span> – <span class="ci-ui">Cambie los filtros o el periodo.</span> 
 1. Los campos: la hora en UTC (y en la zona horaria del servidor), el nivel, la categoría, el evento, el id de traza, el id de solicitud, el usuario, el proyecto, el canal; para las entradas de auditoría,
    la acción, el actor, el destino, el resultado y la dirección IP; los demás valores del ámbito; para el registro de seguridad, el hash; y el archivo y la línea
    de los que se leyó.
-2. <span class="ci-ui">Mensaje</span>.
-3. <span class="ci-ui">Excepción</span>: la excepción con su traza de pila, cuando la haya.
-4. <span class="ci-ui">Mostrar entradas relacionadas</span> enumera todas las entradas con el mismo id de traza (todo lo que registró la misma solicitud);
-   <span class="ci-ui">Copiar como JSON</span> copia la entrada tal como está almacenada.
+2. <span class="ci-ui" data-key="LogsMessage">Mensaje</span>.
+3. <span class="ci-ui" data-key="LogsException">Excepción</span>: la excepción con su traza de pila, cuando la haya.
+4. <span class="ci-ui" data-key="LogsRelated">Mostrar entradas relacionadas</span> enumera todas las entradas con el mismo id de traza (todo lo que registró la misma solicitud);
+   <span class="ci-ui" data-key="LogsCopyJson">Copiar como JSON</span> copia la entrada tal como está almacenada.
 
 ## Seguimiento en directo {#live-tail}
 
-<span class="ci-ui">Seguimiento en directo</span> añade cada 2 segundos nuevas entradas que coincidan con los filtros, con las más recientes arriba y un indicador «en directo».
-<span class="ci-ui">Detener seguimiento</span> lo detiene.
+<span class="ci-ui" data-key="LogsLiveTail">Seguimiento en directo</span> añade cada 2 segundos nuevas entradas que coincidan con los filtros, con las más recientes arriba y un indicador «en directo».
+<span class="ci-ui" data-key="LogsStopTail">Detener seguimiento</span> lo detiene.
 
 ## Exportar {#export}
 
-<span class="ci-ui">Exportar</span> descarga:
+<span class="ci-ui" data-key="LogsExport">Exportar</span> descarga:
 
 | Opción | Qué obtiene |
 |---|---|
-| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Las entradas filtradas, un objeto JSON por línea</span> – para herramientas. |
-| <span class="ci-ui">CSV</span> | <span class="ci-ui">Las entradas filtradas para Excel y otras hojas de cálculo</span>. Se neutralizan las celdas que empiezan por un carácter de fórmula. |
-| <span class="ci-ui">Archivos en ZIP</span> | <span class="ci-ui">Los archivos completos de los días elegidos</span> del registro actual, tal como están almacenados (periodo de los filtros). |
+| <span class="ci-ui" data-key="LogsExportJsonl">JSON Lines</span> | <span class="ci-ui" data-key="LogsExportJsonlHint">Las entradas filtradas, un objeto JSON por línea</span> – para herramientas. |
+| <span class="ci-ui" data-key="LogsExportCsv">CSV</span> | <span class="ci-ui" data-key="LogsExportCsvHint">Las entradas filtradas para Excel y otras hojas de cálculo</span>. Se neutralizan las celdas que empiezan por un carácter de fórmula. |
+| <span class="ci-ui" data-key="LogsExportZip">Archivos en ZIP</span> | <span class="ci-ui" data-key="LogsExportZipHint">Los archivos completos de los días elegidos</span> del registro actual, tal como están almacenados (periodo de los filtros). |
 
 ## Enviar por correo {#send-by-e-mail}
 
@@ -129,13 +129,13 @@ entradas</span> – <span class="ci-ui">Cambie los filtros o el periodo.</span> 
   ]}
 />
 
-<span class="ci-ui">Un adjunto ZIP (10 MB como máximo) con el servidor SMTP de Administración → Notificaciones. Los registros están depurados, pero pueden contener rutas de archivos e id de
+<span class="ci-ui" data-key="LogsEmailHint">Un adjunto ZIP (10 MB como máximo) con el servidor SMTP de Administración → Notificaciones. Los registros están depurados, pero pueden contener rutas de archivos e id de
 usuarios.</span>
 
-1. <span class="ci-ui">Para</span>: el destinatario, por ejemplo, la persona que investiga.
-2. <span class="ci-ui">Contenido</span>: <span class="ci-ui">Entradas filtradas</span> o <span class="ci-ui">Archivos completos del
+1. <span class="ci-ui" data-key="LogsEmailTo">Para</span>: el destinatario, por ejemplo, la persona que investiga.
+2. <span class="ci-ui" data-key="Content">Contenido</span>: <span class="ci-ui" data-key="LogsEmailFiltered">Entradas filtradas</span> o <span class="ci-ui" data-key="LogsEmailFiles">Archivos completos del
    periodo</span>.
-3. <span class="ci-ui">Enviar</span>: <span class="ci-msg">Enviado (adjunto de …).</span>, o el motivo por el que no se ha enviado:
+3. <span class="ci-ui" data-key="ChatSend">Enviar</span>: <span class="ci-msg">Enviado (adjunto de …).</span>, o el motivo por el que no se ha enviado:
 
 | Mensaje | Solución |
 |---|---|
@@ -156,17 +156,17 @@ usuarios.</span>
   ]}
 />
 
-<span class="ci-ui">Eliminar</span> elimina los archivos del registro de la pestaña actual: <span class="ci-ui">Los archivos de registro eliminados no se pueden
+<span class="ci-ui" data-key="Delete">Eliminar</span> elimina los archivos del registro de la pestaña actual: <span class="ci-ui" data-key="LogsDeleteHint">Los archivos de registro eliminados no se pueden
 restaurar. La eliminación queda registrada en el registro de auditoría.</span>
 
-1. <span class="ci-ui">Qué</span>: <span class="ci-ui">Archivos anteriores a un día</span> o <span class="ci-ui">Todo</span>.
-2. <span class="ci-ui">Eliminar los archivos de los días anteriores a</span>: el primer día que se conservará (se propone: hace 30 días).
+1. <span class="ci-ui" data-key="LogsDeleteRange">Qué</span>: <span class="ci-ui" data-key="LogsDeleteOlder">Archivos anteriores a un día</span> o <span class="ci-ui" data-key="LogsDeleteAll">Todo</span>.
+2. <span class="ci-ui" data-key="LogsDeleteBefore">Eliminar los archivos de los días anteriores a</span>: el primer día que se conservará (se propone: hace 30 días).
 3. <span class="ci-ui">Escriba DELETE para confirmar</span>: el botón permanece desactivado hasta que se escriba `DELETE` exactamente.
-4. <span class="ci-ui">Eliminar</span> solicita una segunda confirmación (<span class="ci-ui">¿Eliminar realmente todos los archivos de registro de los días anteriores al …?</span>
-   o <span class="ci-ui">¿Eliminar realmente todos los archivos de este registro?</span>) y después informa: <span class="ci-msg">… archivos con … entradas
+4. <span class="ci-ui" data-key="Delete">Eliminar</span> solicita una segunda confirmación (<span class="ci-ui">¿Eliminar realmente todos los archivos de registro de los días anteriores al …?</span>
+   o <span class="ci-ui" data-key="LogsDeleteSecondAll">¿Eliminar realmente todos los archivos de este registro?</span>) y después informa: <span class="ci-msg">… archivos con … entradas
    eliminados.</span>
 
-Para el registro de seguridad, el cuadro de diálogo es <span class="ci-ui">Eliminar registros de seguridad</span>: <span class="ci-ui">Los registros de seguridad eliminados no se pueden
+Para el registro de seguridad, el cuadro de diálogo es <span class="ci-ui" data-key="LogsDeleteSecurityTitle">Eliminar registros de seguridad</span>: <span class="ci-ui" data-key="LogsDeleteSecurityHint">Los registros de seguridad eliminados no se pueden
 restaurar. La eliminación queda registrada en el registro de auditoría con el periodo, el número de entradas y el hash de la última entrada eliminada.</span> Esa entrada de auditoría también es la primera entrada del nuevo registro de seguridad, por lo que la cadena vuelve a empezar desde un punto registrado. La
 eliminación de registros nunca afecta al registro de auditoría de la base de datos.
 
@@ -185,8 +185,8 @@ No se elimina nada automáticamente a menos que un administrador active la reten
   ]}
 />
 
-1. La pestaña <span class="ci-ui">Registro de seguridad</span>.
-2. <span class="ci-ui">Verificar integridad</span> vuelve a calcular el hash de cada línea y lo compara con la cadena.
+1. La pestaña <span class="ci-ui" data-key="ObsSecurityLog">Registro de seguridad</span>.
+2. <span class="ci-ui" data-key="LogsVerifyChain">Verificar integridad</span> vuelve a calcular el hash de cada línea y lo compara con la cadena.
 3. El resultado: <span class="ci-msg">El registro de seguridad está intacto: … entradas comprobadas.</span> o <span class="ci-msg">El registro de seguridad se ha
    modificado: … entradas no coinciden (…).</span>, con el archivo y la línea de las primeras rupturas.
 
@@ -210,11 +210,11 @@ Incluya la carpeta de registros en sus copias de seguridad cuando deba conservar
 
 ## Investigar un incidente {#investigating-an-incident}
 
-1. Abra **Registros**, elija el periodo del incidente y <span class="ci-ui">Advertencia</span> como nivel.
-2. Abra un error: se muestran la excepción, el id de traza de la solicitud, el usuario y el proyecto. <span class="ci-ui">Mostrar entradas
+1. Abra **Registros**, elija el periodo del incidente y <span class="ci-ui" data-key="HfEmbLevelWarning">Advertencia</span> como nivel.
+2. Abra un error: se muestran la excepción, el id de traza de la solicitud, el usuario y el proyecto. <span class="ci-ui" data-key="LogsRelated">Mostrar entradas
    relacionadas</span> enumera lo que registró esa solicitud antes del error.
 3. En el **Registro de seguridad**, filtre por usuario o texto (`login.failed`) para ver los inicios de sesión, los bloqueos y los cambios administrativos;
-   <span class="ci-ui">Verificar integridad</span> confirma que el registro no se ha modificado.
+   <span class="ci-ui" data-key="LogsVerifyChain">Verificar integridad</span> confirma que el registro no se ha modificado.
 4. Exporte las entradas (CSV para una hoja de cálculo, JSON Lines para herramientas) o envíelas por correo electrónico a la persona que investiga.
 5. Si ha exportado las trazas ([Observabilidad](./observability)), busque el mismo id de traza en Tempo o Grafana Cloud para consultar los tiempos de cada
    paso.

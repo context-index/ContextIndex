@@ -1,0 +1,55 @@
+---
+title: Intel acceleration
+description: Run local embedding models on Intel GPUs (Arc, Iris Xe, Core Ultra graphics) with OpenVINO, with the free Intel acceleration plugin. What it supports per operating system, how Intel's provider is installed through the Windows ML catalog, Linux with the OpenVINO runtime, and Docker.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+ContextIndex runs local embedding models on Intel GPUs with its built-in **DirectML** (Windows). The free plugin **Intel acceleration**
+(`contextindex.intel-acceleration`) adds Intel's **OpenVINO** execution provider for the GPU.
+
+:::note[Free-plugin terms]
+Before the download ContextIndex shows the [free-plugin terms](../administration/plugins#free-plugin-terms) and stores your
+confirmation with the install record.
+:::
+
+## At a glance {#at-a-glance}
+
+| | |
+|---|---|
+| **Price** | Free ([free-plugin terms](../administration/plugins#free-plugin-terms)). |
+| **Compatibility** | An Intel GPU (Arc, Iris Xe, Core Ultra graphics); Windows 11 24H2 or later with the Windows ML catalog, or Linux with the OpenVINO runtime and a configured provider: [What it supports](#support). |
+| **Package manifest** | ContextIndex ≥ 0.9.0 · API 1.6. Windows ≥ 26100 / Linux · x64, arm64 · Intel GPU Install the release built for your [host version](../administration/plugins.mdx#version-lockstep). |
+| **Install** | From the [plugin catalog](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Install</span>, confirm the free-plugin terms, approve the plugin. Details: [Installing and choosing](#install). |
+| **Settings** | See [Installing and choosing](#install). |
+| **Licence** | CISAL 1.0 · [Usage terms](../administration/plugins.mdx#free-plugin-terms) |
+| **Measured** | Not measured yet: the reference computers have no Intel GPU. [Performance report](https://performance.contextindex.ch/en/). |
+| **Limitations** | [What it supports](#support) |
+| **Usage statistics** | `plugin.intel-acceleration.*`, only when usage statistics are on ([Plugin meters](../administration/usage-statistics#plugin-meters)). |
+
+## What it supports {#support}
+
+| | Windows 11 24H2 or later | Older Windows | Linux | macOS |
+|---|---|---|---|---|
+| **OpenVINO** for embedding models (GPU) | yes, where the Windows ML catalog offers it | no | with the OpenVINO runtime and a configured provider | no |
+
+- **Windows**: Intel's provider certified by Microsoft, offered by the **Windows ML catalog** on computers with Intel graphics. *Install* in
+  *Administration → Plugins → GPU acceleration* downloads it through the Microsoft Store (an administrator's action, audited). The NPU
+  acceleration plugin uses the same provider for Intel NPUs: it is registered once with ContextIndex's ONNX Runtime and serves both.
+  Compiled models are cached in the data directory.
+- **Linux**: install the OpenVINO runtime and ONNX Runtime's OpenVINO provider built for the ONNX Runtime version of this ContextIndex
+  (1.32.0), and name its library in `ContextIndex:Acceleration:ProviderLibraries:OpenVINOExecutionProvider`. Intel's published ONNX Runtime
+  builds with OpenVINO are for Windows and older ONNX Runtime versions; a provider built for another version cannot be loaded (one ONNX
+  Runtime per process) and is reported with the reason.
+- **Docker**: use an image with the OpenVINO runtime and pass `/dev/dri` to the container; name the provider library as above.
+
+## Installing and choosing {#install}
+
+Install the plugin from the plugin catalog (it shows whether it fits this computer: Windows 11 24H2 and an Intel GPU, or Linux), approve it
+and switch it on under *Extension points → Hardware acceleration*; it can be on together with the NVIDIA, AMD and NPU plugins. *GPU
+acceleration* then shows the Intel GPUs, the OpenVINO component with its state and the provider each GPU uses (automatic, built-in DirectML or
+OpenVINO). When OpenVINO cannot run a model, DirectML runs it on the same GPU and the reason is shown.
+
+Not measured yet: the reference computers have no Intel GPU.

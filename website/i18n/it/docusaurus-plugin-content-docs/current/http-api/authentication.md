@@ -81,7 +81,7 @@ La documentazione di riferimento dell'API in `/api/docs` precompila l'header per
 
 ## Chiavi API {#api-keys}
 
-Le chiavi API sono destinate a script, processi CI e client MCP che eseguono solo operazioni di lettura. Creale e revocale in <span class="ci-ui">Accesso API</span>
+Le chiavi API sono destinate a script, processi CI e client MCP che eseguono solo operazioni di lettura. Creale e revocale in <span class="ci-ui" data-key="NavApiAccess">Accesso API</span>
 nell'interfaccia web (vedi [Accesso API](../user-guide/api-access.mdx)) oppure tramite l'API stessa.
 
 ### Formato e archiviazione {#key-format}
@@ -146,16 +146,16 @@ rilascia una chiave senza browser ([modalità remota della CLI](../cli/remote-mo
 
 | Messaggio | Stato | Causa | Soluzione |
 |---|---|---|---|
-| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (campo `name`) | Nome vuoto o con più di 100 caratteri | Assegna alla chiave un nome breve. |
-| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferiore a 1 o superiore a 3650 | Usa un valore da 1 a 3650 oppure omettilo per non impostare una scadenza. |
-| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un ID di progetto nell'elenco non esiste | Usa gli ID dei progetti mostrati in <span class="ci-ui">Progetti</span>. |
-| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | L'elenco contiene un progetto che non puoi leggere | Rimuovilo oppure chiedi a un amministratore l'accesso in lettura. |
-| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | La richiesta è stata effettuata con un token OAuth o con una chiave API senza l'ambito `admin` | Crea le chiavi con una sessione del browser o con una chiave `admin`. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">È richiesto un nome di 1-100 caratteri.</span> | 400 (campo `name`) | Nome vuoto o con più di 100 caratteri | Assegna alla chiave un nome breve. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">La scadenza deve essere compresa tra 1 e 3650 giorni.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferiore a 1 o superiore a 3650 | Usa un valore da 1 a 3650 oppure omettilo per non impostare una scadenza. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un ID di progetto nell'elenco non esiste | Usa gli ID dei progetti mostrati in <span class="ci-ui" data-key="DiagRptProjects">Progetti</span>. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">È possibile limitare le chiavi solo ai progetti leggibili.</span> | 403 | L'elenco contiene un progetto che non puoi leggere | Rimuovilo oppure chiedi a un amministratore l'accesso in lettura. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">Le chiavi API possono essere create solo da utenti che hanno effettuato l'accesso.</span> | 403 | La richiesta è stata effettuata con un token OAuth o con una chiave API senza l'ambito `admin` | Crea le chiavi con una sessione del browser o con una chiave `admin`. |
 | <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (campo `scopes`) | Un ambito diverso da `read`, `write`, `admin` | Usa questi tre. |
-| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (campo `scopes`) | Il proprietario non è un amministratore | Usa `write` oppure rilascia la chiave a un amministratore. |
-| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (campo `projectIds`) | `admin` insieme a un elenco di progetti | Ometti l'elenco. |
-| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | Una chiave `admin` ha chiesto più di quanto possiede | Chiedi meno ambiti. |
-| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Creazione di una chiave per un altro utente senza il ruolo di amministratore | Rivolgiti a un amministratore. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Solo le chiavi degli amministratori possono avere l'ambito admin.</span> | 400 (campo `scopes`) | Il proprietario non è un amministratore | Usa `write` oppure rilascia la chiave a un amministratore. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">Le chiavi con l'ambito admin non possono essere limitate a progetti.</span> | 400 (campo `projectIds`) | `admin` insieme a un elenco di progetti | Ometti l'elenco. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Una chiave API non può creare una chiave con più ambiti di quelli che possiede.</span> | 403 | Una chiave `admin` ha chiesto più di quanto possiede | Chiedi meno ambiti. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Solo gli amministratori possono creare chiavi per altri utenti.</span> | 403 | Creazione di una chiave per un altro utente senza il ruolo di amministratore | Rivolgiti a un amministratore. |
 
 ### Elenco e revoca {#listing-and-revoking}
 
@@ -165,7 +165,7 @@ rilascia una chiave senza browser ([modalità remota della CLI](../cli/remote-mo
 | `GET /api/v1/account/api-keys?all=true` | Amministratori: le chiavi di tutti gli utenti. |
 | `DELETE /api/v1/account/api-keys/{id}` | Revoca immediatamente la chiave (`204`). Puoi revocare le tue chiavi; gli amministratori possono revocare qualsiasi chiave. Anche la revoca di una chiave già revocata restituisce `204`. |
 
-Messaggi di revoca: <span class="ci-msg">API key not found.</span> (`404`), <span class="ci-msg">You cannot revoke this key.</span>
+Messaggi di revoca: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Chiave API non trovata.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Non è possibile revocare questa chiave.</span>
 (`403`, la chiave appartiene a un altro utente e non sei un amministratore).
 
 Le chiavi sconosciute, scadute e revocate ricevono una risposta `401`, come in caso di credenziale mancante. La creazione e la revoca delle chiavi vengono registrate nel registro

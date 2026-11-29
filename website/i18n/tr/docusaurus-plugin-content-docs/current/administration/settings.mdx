@@ -26,24 +26,24 @@ web sunucusu, CLI ve MCP sunucusu. Sunucunun yapılandırma anahtarları ayrı b
   ]}
 />
 
-1. Düğmeler: <span class="ci-ui">Varsayılanları geri yükle</span>, <span class="ci-ui">Değişiklikleri at</span> ve
-   <span class="ci-ui">Kaydet</span> ([Kaydetme](#saving) bölümüne bakın).
-2. <span class="ci-ui">Dizinleme varsayılanları</span>: [projelerin nasıl ve ne zaman dizinleneceği](#indexing-defaults).
-3. <span class="ci-ui">Arama varsayılanları</span> ve <span class="ci-ui">Parçalama</span>: [arama ve metin bölümlerinin boyutu](#search-defaults).
-4. <span class="ci-ui">Dosya türleri</span>: [hangi dosyaların okunacağı ve hangilerinin atlanacağı](#file-types).
-5. <span class="ci-ui">Graf sınırları</span>: [graf yanıtlarının boyutu](#graph-limits).
-6. <span class="ci-ui">Gizlilik ve saklama</span>: [sorgu metinleri, saklama ve kullanım istatistikleri](#privacy-and-retention).
+1. Düğmeler: <span class="ci-ui" data-key="RestoreDefaults">Varsayılanları geri yükle</span>, <span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span> ve
+   <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> ([Kaydetme](#saving) bölümüne bakın).
+2. <span class="ci-ui" data-key="IndexingDefaults">Dizinleme varsayılanları</span>: [projelerin nasıl ve ne zaman dizinleneceği](#indexing-defaults).
+3. <span class="ci-ui" data-key="SearchDefaults">Arama varsayılanları</span> ve <span class="ci-ui" data-key="Chunking">Parçalama</span>: [arama ve metin bölümlerinin boyutu](#search-defaults).
+4. <span class="ci-ui" data-key="FileTypes">Dosya türleri</span>: [hangi dosyaların okunacağı ve hangilerinin atlanacağı](#file-types).
+5. <span class="ci-ui" data-key="GraphLimits">Graf sınırları</span>: [graf yanıtlarının boyutu](#graph-limits).
+6. <span class="ci-ui" data-key="PrivacyRetention">Gizlilik ve saklama</span>: [sorgu metinleri, saklama ve kullanım istatistikleri](#privacy-and-retention).
 
-Alt başlıkta <span class="ci-ui">Dizinleme, arama, graflar ve gizlilik için sistem genelindeki varsayılanlar.</span> yazar. Formun altındaki notta
-<span class="ci-ui">Değişiklikler bir sonraki dizinleme çalışmasına ve yeni aramalara uygulanır.</span> yazar.
+Alt başlıkta <span class="ci-ui" data-key="SettingsSubtitle">Dizinleme, arama, graflar ve gizlilik için sistem genelindeki varsayılanlar.</span> yazar. Formun altındaki notta
+<span class="ci-ui" data-key="SettingsApplyHint">Değişiklikler bir sonraki dizinleme çalışmasına ve yeni aramalara uygulanır.</span> yazar.
 
 ## Kaydetme {#saving}
 
 | Düğme | İşlevi |
 |---|---|
-| <span class="ci-ui">Kaydet</span> | Her değeri denetler ve formun tamamını kaydeder. Ardından: <span class="ci-ui">Ayarlar kaydedildi.</span> Değişiklik, adınızla denetim günlüğüne yazılır. |
-| <span class="ci-ui">Değişiklikleri at</span> | Kaydedilmiş değerleri yeniden okur; kaydedilmemiş değişiklikleriniz kaybolur. |
-| <span class="ci-ui">Varsayılanları geri yükle</span> | <span class="ci-ui">Varsayılan değerler forma yüklensin mi? Kaydet'e tıklayana kadar hiçbir şey kaydedilmez.</span> sorusunu sorar ve formu aşağıdaki tablolarda yer alan yerleşik varsayılanlarla doldurur. Bunları saklamak için <span class="ci-ui">Kaydet</span> düğmesine tıklayın. |
+| <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> | Her değeri denetler ve formun tamamını kaydeder. Ardından: <span class="ci-ui" data-key="AiSettingsSaved">Ayarlar kaydedildi.</span> Değişiklik, adınızla denetim günlüğüne yazılır. |
+| <span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span> | Kaydedilmiş değerleri yeniden okur; kaydedilmemiş değişiklikleriniz kaybolur. |
+| <span class="ci-ui" data-key="RestoreDefaults">Varsayılanları geri yükle</span> | <span class="ci-ui" data-key="RestoreDefaultsConfirm">Varsayılan değerler forma yüklensin mi? Kaydet'e tıklayana kadar hiçbir şey kaydedilmez.</span> sorusunu sorar ve formu aşağıdaki tablolarda yer alan yerleşik varsayılanlarla doldurur. Bunları saklamak için <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> düğmesine tıklayın. |
 
 Değerler kaydederken denetlenir. Sorunlu bir alanın altında mesaj gösterilir, alanın bulunduğu bölümün başlığında sorun sayısı gösterilir
 ve sayfanın üst kısmındaki özette tüm sorunlar listelenir; özetteki bir kayda tıklamak odağı ilgili alana taşır.
@@ -58,7 +58,7 @@ ve sayfanın üst kısmındaki özette tüm sorunlar listelenir; özetteki bir k
 />
 
 1. Sorun sayısını içeren bölüm başlığı.
-2. Mesajın gösterildiği alan: burada 20 olan <span class="ci-ui">Varsayılan sayfa boyutu</span>, 10 olan <span class="ci-ui">Maksimum sayfa
+2. Mesajın gösterildiği alan: burada 20 olan <span class="ci-ui" data-key="DefaultPageSize">Varsayılan sayfa boyutu</span>, 10 olan <span class="ci-ui" data-key="MaxPageSize">Maksimum sayfa
    boyutu</span> değerini aşıyor.
 
 <Screenshot name="settings/validation-summary" alt="Sayfanın üst kısmındaki tüm sorunların özeti" />
@@ -83,15 +83,15 @@ ve sayfanın üst kısmındaki özette tüm sorunlar listelenir; özetteki bir k
 
 | # | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Varsayılan dizinleme modu</span> | <span class="ci-ui">Aralık</span> | <span class="ci-ui">Manuel</span>, <span class="ci-ui">Aralık</span>, <span class="ci-ui">İzle</span> | Kendi modu *Sistem varsayılanı* olan her projenin modu. *Manuel*: yalnızca biri bir çalışma başlattığında. *Aralık*: her *Aralık (dakika)* süresinde bir. *İzle*: dosyalar değiştikten kısa süre sonra (*İzleme bekleme süresi* ayarına bakın). |
-| 2 | <span class="ci-ui">Aralık (dakika)</span> | 30 | 1–10080 | Aralık modunda olup kendine ait bir aralığı olmayan projelerin aralığı. |
-| 3 | <span class="ci-ui">İzleme bekleme süresi (saniye)</span> | 5 | 1–600 | İzleme modunda ContextIndex'in bir çalışma başlatmadan önce son dosya değişikliğinden sonra ne kadar bekleyeceği; böylece art arda gelen değişiklikler (bir checkout, bir derleme) tek bir çalışma oluşturur. |
-| 4 | <span class="ci-ui">Yeniden deneme sayısı</span> | 3 | 1–10 | Bir dosyanın okunması veya işlenmesi geçici bir hatayla (başka bir programın kilitlediği dosya, kısa süreli bir G/Ç hatası) başarısız olduğunda kaç kez deneneceği. Bekleme süreleri artar: 0,2, 0,6, 1,8 saniye, … Hâlâ başarısız olan bir dosya, çalışmanın tanılama verilerinde bildirilir. |
-| 5 | <span class="ci-ui">Maksimum dosya boyutu (KB)</span> | 262144 (256 MB) | 1–4194304 (4 GB) | Dizinlenen en büyük dosya için sunucu varsayılanı. Bir proje kendi sınırını (proje sayfası, *Büyük dosyalar*), bir klasör de kendi sınırını (klasör ayarları; 0 devralır) ayarlayabilir; en özgül olan geçerlidir. Daha büyük dosyalar atlanır ve çalışma sayfasında, klasörün sınırını yükselten bir düğmeyle listelenir; asla sessizce atlanmaz. 50 MB üzerinde bir uyarı maliyeti açıklar (dizinleme süresi, disk alanı, embedding). Bkz. [Büyük dosyalar](../user-guide/large-files.md). |
-| 6 | <span class="ci-ui">Dizinleme CPU sınırı</span> | %50 | %10–100, 5'lik adımlarla | <span class="ci-ui">Dizinlemenin birlikte (tüm projeler) kullanabileceği işlemci iş parçacıklarının payı. Arama, sohbet ve arayüz sınırlanmaz. Varsayılan %50.</span> Alan, bunun bu sunucuda ne anlama geldiğini de gösterir; örneğin <span class="ci-ui">Bu sunucuda: 24 işlemci iş parçacığından 12.</span> Devam eden çalışmalar da dahil olmak üzere hemen uygulanır. |
-| 7 | <span class="ci-ui">Başlangıçta dizinle</span> | açık | açık / kapalı | Sunucu başladığında, etkinleştirilmiş ve manuel modda olmayan her proje için bir çalışma başlatılır (tetikleyici *Başlangıç*). Yeniden başlatmadan önce kuyruğa alınmış çalışmalar her durumda yürütülür. |
-| 8 | <span class="ci-ui">Model indirildikten sonra otomatik dizinle</span> | açık | açık / kapalı | <span class="ci-ui">İndirilen modeli kullanan ve hâlâ vektörü olmayan parçaları bulunan projeler için dizinleme çalışmalarını kuyruğa alır (manuel moddaki projeler hariç).</span> |
-| 9 | <span class="ci-ui">Bir projede tek bir deponun çalışma ağaçlarını/dallarını karıştırma</span> | <span class="ci-ui">Otomatik (şu anda: …)</span> | Otomatik, <span class="ci-ui">İzin ver ve uyar</span>, <span class="ci-ui">Engelle</span> | <span class="ci-ui">Otomatik, Yerel modda uyarır ve Merkezi modda engeller. Engelle, bu tür projelerin kaydedilmesini reddeder ve mevcut olanların dizinlenmesini atlar.</span> Seçenek, *Otomatik* değerinin bu kurulumda ne anlama geldiğini gösterir. |
+| 1 | <span class="ci-ui" data-key="DefaultIndexingMode">Varsayılan dizinleme modu</span> | <span class="ci-ui" data-key="IndexingModeInterval">Aralık</span> | <span class="ci-ui" data-key="IndexingModeManual">Manuel</span>, <span class="ci-ui" data-key="IndexingModeInterval">Aralık</span>, <span class="ci-ui" data-key="IndexingModeWatch">İzle</span> | Kendi modu *Sistem varsayılanı* olan her projenin modu. *Manuel*: yalnızca biri bir çalışma başlattığında. *Aralık*: her *Aralık (dakika)* süresinde bir. *İzle*: dosyalar değiştikten kısa süre sonra (*İzleme bekleme süresi* ayarına bakın). |
+| 2 | <span class="ci-ui" data-key="IntervalMinutes">Aralık (dakika)</span> | 30 | 1–10080 | Aralık modunda olup kendine ait bir aralığı olmayan projelerin aralığı. |
+| 3 | <span class="ci-ui" data-key="WatchDebounceSeconds">İzleme bekleme süresi (saniye)</span> | 5 | 1–600 | İzleme modunda ContextIndex'in bir çalışma başlatmadan önce son dosya değişikliğinden sonra ne kadar bekleyeceği; böylece art arda gelen değişiklikler (bir checkout, bir derleme) tek bir çalışma oluşturur. |
+| 4 | <span class="ci-ui" data-key="MaxRetryAttempts">Yeniden deneme sayısı</span> | 3 | 1–10 | Bir dosyanın okunması veya işlenmesi geçici bir hatayla (başka bir programın kilitlediği dosya, kısa süreli bir G/Ç hatası) başarısız olduğunda kaç kez deneneceği. Bekleme süreleri artar: 0,2, 0,6, 1,8 saniye, … Hâlâ başarısız olan bir dosya, çalışmanın tanılama verilerinde bildirilir. |
+| 5 | <span class="ci-ui" data-key="MaxFileSizeKb">Maksimum dosya boyutu (KB)</span> | 262144 (256 MB) | 1–4194304 (4 GB) | Dizinlenen en büyük dosya için sunucu varsayılanı. Bir proje kendi sınırını (proje sayfası, *Büyük dosyalar*), bir klasör de kendi sınırını (klasör ayarları; 0 devralır) ayarlayabilir; en özgül olan geçerlidir. Daha büyük dosyalar atlanır ve çalışma sayfasında, klasörün sınırını yükselten bir düğmeyle listelenir; asla sessizce atlanmaz. 50 MB üzerinde bir uyarı maliyeti açıklar (dizinleme süresi, disk alanı, embedding). Bkz. [Büyük dosyalar](../user-guide/large-files.md). |
+| 6 | <span class="ci-ui" data-key="IndexingMaxCpuPercent">Dizinleme CPU sınırı</span> | %50 | %10–100, 5'lik adımlarla | <span class="ci-ui" data-key="IndexingMaxCpuPercentHint">Dizinlemenin birlikte (tüm projeler) kullanabileceği işlemci iş parçacıklarının payı. Arama, sohbet ve arayüz sınırlanmaz. Varsayılan %50.</span> Alan, bunun bu sunucuda ne anlama geldiğini de gösterir; örneğin <span class="ci-ui">Bu sunucuda: 24 işlemci iş parçacığından 12.</span> Devam eden çalışmalar da dahil olmak üzere hemen uygulanır. |
+| 7 | <span class="ci-ui" data-key="IndexOnStartup">Başlangıçta dizinle</span> | açık | açık / kapalı | Sunucu başladığında, etkinleştirilmiş ve manuel modda olmayan her proje için bir çalışma başlatılır (tetikleyici *Başlangıç*). Yeniden başlatmadan önce kuyruğa alınmış çalışmalar her durumda yürütülür. |
+| 8 | <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Model indirildikten sonra otomatik dizinle</span> | açık | açık / kapalı | <span class="ci-ui" data-key="AutoIndexAfterModelDownloadHint">İndirilen modeli kullanan ve hâlâ vektörü olmayan parçaları bulunan projeler için dizinleme çalışmalarını kuyruğa alır (manuel moddaki projeler hariç).</span> |
+| 9 | <span class="ci-ui" data-key="WorktreeMixingPolicy">Bir projede tek bir deponun çalışma ağaçlarını/dallarını karıştırma</span> | <span class="ci-ui">Otomatik (şu anda: …)</span> | Otomatik, <span class="ci-ui" data-key="WorktreeMixingWarn">İzin ver ve uyar</span>, <span class="ci-ui" data-key="WorktreeMixingBlock">Engelle</span> | <span class="ci-ui" data-key="WorktreeMixingPolicyHint">Otomatik, Yerel modda uyarır ve Merkezi modda engeller. Engelle, bu tür projelerin kaydedilmesini reddeder ve mevcut olanların dizinlenmesini atlar.</span> Seçenek, *Otomatik* değerinin bu kurulumda ne anlama geldiğini gösterir. |
 
 :::info[CPU sınırı nasıl çalışır]
 
@@ -107,7 +107,7 @@ kaynak bütçelerini kullanın
 
 ## Dizinleme performansı {#indexing-performance}
 
-<span class="ci-ui">Dizinleme performansı</span> bölümü, bir çalışmanın makineyi nasıl kullandığını denetler: ayrıştırma işçileri, yazıcının
+<span class="ci-ui" data-key="IndexingPerformance">Dizinleme performansı</span> bölümü, bir çalışmanın makineyi nasıl kullandığını denetler: ayrıştırma işçileri, yazıcının
 grup boyutu, ilerlemenin ne sıklıkla kaydedildiği, embedding'in ne zaman başladığı, embedding grupları, önceden hazırlama ve eşzamanlı
 gruplar, embedding zamanlayıcısı, PostgreSQL vektör dizininin oluşturulması ve çok büyük depolar için isteğe bağlı embedding
 kapsamı. `0` otomatik anlamına gelir; her alan, otomatik modun bu sunucuda neyi seçtiğini gösterir. Tüm ayarlar, aralıkları ve etkileri:
@@ -129,22 +129,22 @@ kapsamı. `0` otomatik anlamına gelir; her alan, otomatik modun bu sunucuda ney
 
 | # | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Varsayılan arama modu</span> | <span class="ci-ui">Hibrit</span> | <span class="ci-ui">Hibrit</span>, <span class="ci-ui">Anahtar kelime</span>, <span class="ci-ui">Anlamsal</span> | [Ara](../user-guide/search) sayfasının başlangıç modu. |
-| 2 | <span class="ci-ui">Varsayılan sayfa boyutu</span> | 10 | 1–50, en fazla maksimum değer | Bir arama sayı belirtmediğinde sayfa başına sonuç sayısı (arama sayfası, HTTP API, MCP). |
-| 3 | <span class="ci-ui">Maksimum sayfa boyutu</span> | 50 | 1–50 | Bir sayfada bulunabilecek en fazla sonuç sayısı; daha fazla sonuç isteyen isteklere bu kadar sonuç verilir. |
-| – | <span class="ci-ui">Test dosyası sıralama cezası</span> | %10 | %0–50, 0 bunu kapatır | <span class="ci-ui">Bir arama, bir kaynak dosyada tanımlanan bir sembolü adlandırdığında test dosyalarındaki sonuçlar (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) bu oranda daha düşük puan alır; böylece önce tanım gelir. Testlerle ilgili aramalar etkilenmez. 0 bunu kapatır.</span> Ayar: `SearchTestFilePenaltyPercent` (`PUT /api/v1/admin/settings` içinde `searchTestFilePenaltyPercent`). [Tanımlar testlerinden önce](../user-guide/search#definitions-before-tests) bölümüne bakın. |
-| 4 | <span class="ci-ui">Hedef parça boyutu (karakter)</span> | 1200 | 200–8000, 100'lük adımlarla | Analizcilerin belgeleri ve kodu metin bölümlerine (parçalara) ayırırken hedeflediği boyut. Her bölüm için bir vektör oluşturulur. |
-| 5 | <span class="ci-ui">Maksimum parça boyutu (karakter)</span> | 2400 | en az hedef değer, en fazla 16000 | Hiçbir bölüm bundan uzun olmaz. |
+| 1 | <span class="ci-ui" data-key="DefaultSearchMode">Varsayılan arama modu</span> | <span class="ci-ui" data-key="ModeHybrid">Hibrit</span> | <span class="ci-ui" data-key="ModeHybrid">Hibrit</span>, <span class="ci-ui" data-key="ModeKeyword">Anahtar kelime</span>, <span class="ci-ui" data-key="ModeSemantic">Anlamsal</span> | [Ara](../user-guide/search) sayfasının başlangıç modu. |
+| 2 | <span class="ci-ui" data-key="DefaultPageSize">Varsayılan sayfa boyutu</span> | 10 | 1–50, en fazla maksimum değer | Bir arama sayı belirtmediğinde sayfa başına sonuç sayısı (arama sayfası, HTTP API, MCP). |
+| 3 | <span class="ci-ui" data-key="MaxPageSize">Maksimum sayfa boyutu</span> | 50 | 1–50 | Bir sayfada bulunabilecek en fazla sonuç sayısı; daha fazla sonuç isteyen isteklere bu kadar sonuç verilir. |
+| – | <span class="ci-ui" data-key="TestFilePenalty">Test dosyası sıralama cezası</span> | %10 | %0–50, 0 bunu kapatır | <span class="ci-ui" data-key="TestFilePenaltyHint">Bir arama, bir kaynak dosyada tanımlanan bir sembolü adlandırdığında test dosyalarındaki sonuçlar (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) bu oranda daha düşük puan alır; böylece önce tanım gelir. Testlerle ilgili aramalar etkilenmez. 0 bunu kapatır.</span> Ayar: `SearchTestFilePenaltyPercent` (`PUT /api/v1/admin/settings` içinde `searchTestFilePenaltyPercent`). [Tanımlar testlerinden önce](../user-guide/search#definitions-before-tests) bölümüne bakın. |
+| 4 | <span class="ci-ui" data-key="ChunkTargetCharacters">Hedef parça boyutu (karakter)</span> | 1200 | 200–8000, 100'lük adımlarla | Analizcilerin belgeleri ve kodu metin bölümlerine (parçalara) ayırırken hedeflediği boyut. Her bölüm için bir vektör oluşturulur. |
+| 5 | <span class="ci-ui" data-key="ChunkMaxCharacters">Maksimum parça boyutu (karakter)</span> | 2400 | en az hedef değer, en fazla 16000 | Hiçbir bölüm bundan uzun olmaz. |
 
-<span class="ci-ui">Parça boyutlarını değiştirmek, bir sonraki tam yeniden oluşturmada belgeleri yeniden parçalar ve embedding'lerini yeniden oluşturur.</span> Daha küçük bölümler
+<span class="ci-ui" data-key="ChunkingHint">Parça boyutlarını değiştirmek, bir sonraki tam yeniden oluşturmada belgeleri yeniden parçalar ve embedding'lerini yeniden oluşturur.</span> Daha küçük bölümler
 sonuçları daha kesin, dizini ise daha büyük hâle getirir; daha büyük bölümler sonuç başına daha fazla bağlam sağlar. Değişmeyen dosyalar, tam yeniden
-oluşturmaya kadar mevcut bölümlerini korur (proje sayfası, <span class="ci-ui">Tam yeniden oluşturma</span>).
+oluşturmaya kadar mevcut bölümlerini korur (proje sayfası, <span class="ci-ui" data-key="FullRebuild">Tam yeniden oluşturma</span>).
 
 ## Aramayı yeniden sıralama {#search-reranking}
 
-<span class="ci-ui">Aramayı yeniden sıralama</span> bölümü, birleştirilmiş sıralamadan sonra öndeki arama sonuçlarını yeniden sıralayan bir
+<span class="ci-ui" data-key="RerankTitle">Aramayı yeniden sıralama</span> bölümü, birleştirilmiş sıralamadan sonra öndeki arama sonuçlarını yeniden sıralayan bir
 yeniden sıralama eklentisi seçer (`search-reranker` genişletme noktası, eklenti API 1.6); örneğin bir cross-encoder modeliyle. ContextIndex kendi
-yeniden sıralayıcısını getirmez: <span class="ci-ui">Hiçbir etkin eklenti yeniden sıralayıcı sağlamıyor. Arama sonuçları birleştirilmiş sırayı korur.</span>
+yeniden sıralayıcısını getirmez: <span class="ci-ui" data-key="RerankNoPlugins">Hiçbir etkin eklenti yeniden sıralayıcı sağlamıyor. Arama sonuçları birleştirilmiş sırayı korur.</span>
 
 <Screenshot
   name="settings/search-reranking"
@@ -161,14 +161,14 @@ yeniden sıralayıcısını getirmez: <span class="ci-ui">Hiçbir etkin eklenti 
 | # | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|---|
 | 1 | – | – | – | Hiçbir etkin eklenti yeniden sıralayıcı sağlamadığı sürece gösterilir; yeniden sıralayıcı listesi bu durumda devre dışıdır. |
-| 2 | <span class="ci-ui">Yeniden sıralayıcı</span> | <span class="ci-ui">Yok (birleştirilmiş sıra)</span> | etkin eklentilerin yeniden sıralayıcıları | <span class="ci-ui">Kendi seçimi olmayan her projede kullanılır. Seçim hemen geçerli olur; top-k ve süre sınırı kaydettiğinizde geçerli olur.</span> Değişiklik `extension-point.selection-changed` olarak denetim kaydına alınır. |
-| 3 | <span class="ci-ui">Yeniden sıralanacak sonuçlar (top-k)</span> | 50 | 2–200 | <span class="ci-ui">Yeniden sıralayıcının yeniden sıraladığı öndeki sonuçlar (2-200); sonrakiler birleştirilmiş sırayı korur.</span> Ayar: `SearchRerankTopK` (`PUT /api/v1/admin/settings` içinde `searchRerankTopK`). |
-| 4 | <span class="ci-ui">Süre sınırı</span> | 1500 ms | 50–30000 ms | <span class="ci-ui">Yeniden sıralayıcı daha uzun sürerse (50-30000 ms), arama birleştirilmiş sırayla yanıt verir.</span> Ayar: `SearchRerankTimeoutMs` (`searchRerankTimeoutMs`). |
-| 5 | – | – | – | <span class="ci-ui">Yeniden sıralayıcı çok yavaşsa, başarısız olursa veya geçersiz yanıt verirse arama sessizce birleştirilmiş sırayı korur ve denetim günlüğü geri dönüşü kaydeder (saatte en fazla bir kez). Yeniden sıralayıcı, embedding için CPU ve GPU sınırlarını ve arka plan önceliğini kullanır (Kaynak sınırları).</span> |
+| 2 | <span class="ci-ui" data-key="RerankReranker">Yeniden sıralayıcı</span> | <span class="ci-ui" data-key="RerankNone">Yok (birleştirilmiş sıra)</span> | etkin eklentilerin yeniden sıralayıcıları | <span class="ci-ui" data-key="RerankRerankerHint">Kendi seçimi olmayan her projede kullanılır. Seçim hemen geçerli olur; top-k ve süre sınırı kaydettiğinizde geçerli olur.</span> Değişiklik `extension-point.selection-changed` olarak denetim kaydına alınır. |
+| 3 | <span class="ci-ui" data-key="RerankTopK">Yeniden sıralanacak sonuçlar (top-k)</span> | 50 | 2–200 | <span class="ci-ui" data-key="RerankTopKHint">Yeniden sıralayıcının yeniden sıraladığı öndeki sonuçlar (2-200); sonrakiler birleştirilmiş sırayı korur.</span> Ayar: `SearchRerankTopK` (`PUT /api/v1/admin/settings` içinde `searchRerankTopK`). |
+| 4 | <span class="ci-ui" data-key="RerankTimeLimit">Süre sınırı</span> | 1500 ms | 50–30000 ms | <span class="ci-ui" data-key="RerankTimeLimitHint">Yeniden sıralayıcı daha uzun sürerse (50-30000 ms), arama birleştirilmiş sırayla yanıt verir.</span> Ayar: `SearchRerankTimeoutMs` (`searchRerankTimeoutMs`). |
+| 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Yeniden sıralayıcı çok yavaşsa, başarısız olursa veya geçersiz yanıt verirse arama sessizce birleştirilmiş sırayı korur ve denetim günlüğü geri dönüşü kaydeder (saatte en fazla bir kez). Yeniden sıralayıcı, embedding için CPU ve GPU sınırlarını ve arka plan önceliğini kullanır (Kaynak sınırları).</span> |
 
-Bir eklenti yeniden sıralayıcı sağladığı sürece <span class="ci-ui">Proje başına</span> bir projenin başka bir yeniden sıralayıcı kullanmasını
-sağlar: <span class="ci-ui">Proje</span> ve <span class="ci-ui">Bu projenin yeniden sıralayıcısı</span> seçeneklerini belirleyin ya da yukarıdaki
-seçimi izlemek için <span class="ci-ui" data-quote="partial">Tüm projelerle aynı</span> seçeneğini seçin. <span class="ci-ui">Bir proje başka bir
+Bir eklenti yeniden sıralayıcı sağladığı sürece <span class="ci-ui" data-key="ObsSet_knowledge_size">Proje başına</span> bir projenin başka bir yeniden sıralayıcı kullanmasını
+sağlar: <span class="ci-ui" data-key="GroupBy_project">Proje</span> ve <span class="ci-ui" data-key="RerankProjectReranker">Bu projenin yeniden sıralayıcısı</span> seçeneklerini belirleyin ya da yukarıdaki
+seçimi izlemek için <span class="ci-ui" data-quote="partial">Tüm projelerle aynı</span> seçeneğini seçin. <span class="ci-ui" data-key="RerankProjectOverrideHint">Bir proje başka bir
 yeniden sıralayıcı kullanabilir. Birden çok projedeki arama yalnızca hepsi aynı yeniden sıralayıcıyı kullandığında yeniden sıralanır.</span> Aynı
 seçimler **Yönetim → Eklentiler → Genişletme noktaları** altında, `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) ile veya
 `contextindex extensions select search-reranker <key> [--project <id>]` ile yapılır. Yeniden sıralanmış bir aramanın görünümü:
@@ -186,19 +186,19 @@ seçimler **Yönetim → Eklentiler → Genişletme noktaları** altında, `PUT 
   ]}
 />
 
-1. <span class="ci-ui">Dokümantasyon dosyası uzantıları</span>: dokümantasyon klasörlerinde okunur. Varsayılan:
+1. <span class="ci-ui" data-key="DocumentationExtensions">Dokümantasyon dosyası uzantıları</span>: dokümantasyon klasörlerinde okunur. Varsayılan:
    `.md, .markdown, .txt, .html, .htm, .mmd, .mermaid, .svg` (ve belgelenmiş tablo tanımları olarak ele alınan `.sql`).
-2. <span class="ci-ui">Kod dosyası uzantıları</span>: kod klasörlerinde, Markdown ve metin biçimindeki benioku dosyalarıyla birlikte okunur. Varsayılan,
+2. <span class="ci-ui" data-key="CodeExtensions">Kod dosyası uzantıları</span>: kod klasörlerinde, Markdown ve metin biçimindeki benioku dosyalarıyla birlikte okunur. Varsayılan,
    ContextIndex'in analiz ettiği tüm dilleri kapsar (C#, SQL, Dart, TypeScript ve JavaScript, Python, Go, Java, Kotlin ve desteklenen diğer
    diller, yapılandırma dosyaları ve `.csproj`, `.sln` ve `.props` gibi derleme bildirim dosyaları). Bu uzantıların yanı sıra,
    kendine ait uzantı listesi olmayan kod klasörlerinde, uzantısız bilinen derleme dosyaları (`Dockerfile`, `Makefile`, …) ve
    `scripts/` klasörlerindeki uzantısız betikler de okunur.
-3. <span class="ci-ui">Genel hariç tutma desenleri</span>: her projenin her klasöründe atlanır. <span class="ci-ui">Her satıra bir gitignore tarzı desen, ör. drafts/ veya *.tmp</span>. Varsayılan, sürüm denetimi ve IDE klasörlerini (`.git/`, `.vs/`,
+3. <span class="ci-ui" data-key="GlobalExcludePatterns">Genel hariç tutma desenleri</span>: her projenin her klasöründe atlanır. <span class="ci-ui" data-key="ExcludePatternsHint">Her satıra bir gitignore tarzı desen, ör. drafts/ veya *.tmp</span>. Varsayılan, sürüm denetimi ve IDE klasörlerini (`.git/`, `.vs/`,
    `.idea/`, `.vscode/`), derleme çıktılarını (`bin/`, `obj/`, `build/`, `dist/`, `out/`, `target/`), bağımlılıkları (`node_modules/`,
    `vendor/`, `Pods/`, eski NuGet paket klasörleri `**/packages/*.[0-9]*.[0-9]*/`, Python sanal ortamları ve önbellekleri),
    oluşturulmuş kodu (`*.g.cs`, `*.designer.cs`, `*.pb.go`, `*_pb2.py`, …), küçültülmüş ve paketlenmiş dosyaları, kaynak haritalarını ve kilit dosyalarını atlar.
 
-Uzantılar için biçim: <span class="ci-ui">Virgülle ayrılmış, ör. .md, .txt</span>. Kaydederken eksik nokta eklenir ve liste
+Uzantılar için biçim: <span class="ci-ui" data-key="ExtensionsListHint">Virgülle ayrılmış, ör. .md, .txt</span>. Kaydederken eksik nokta eklenir ve liste
 küçük harfe dönüştürülür. Her kaynak klasör, kendi uzantıları ve desenleriyle bunu daha da daraltabilir; klasör ayarlarında belirtilmişse
 `.gitignore` dosyalarına uyulur (proje sayfası, klasör ayarları).
 
@@ -231,10 +231,10 @@ kadar süre geçerli kaldığı (10 dakika). Bkz. [Ekler](../user-guide/attachme
 
 | # | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Varsayılan derinlik</span> | 3 | 1 ile maksimum derinlik arası | İstek derinlik belirtmediğinde bir graf yanıtının başlangıçtan itibaren kaç ilişki adımı izleyeceği (graf API'si, MCP graf araçları). [Graf gezgini](../user-guide/graph-explorer), bilgi görünümünde en fazla 2 adımla, diğer görünümlerde 1 adımla başlar. |
-| 2 | <span class="ci-ui">Maksimum derinlik</span> | 8 | 1–20 | İstenen daha büyük derinlikler bu değere indirilir. |
-| 3 | <span class="ci-ui">Varsayılan düğüm sınırı</span> | 100 | 1 ile maksimum düğüm sınırı arası | İstek sınır belirtmediğinde bir graf yanıtındaki düğüm sayısı. |
-| 4 | <span class="ci-ui">Maksimum düğüm sınırı</span> | 1000 | 1–5000 | Bir yanıtta bulunabilecek en fazla düğüm sayısı (ve Graf gezgininde bunun dört katı kenar). |
+| 1 | <span class="ci-ui" data-key="GraphDefaultDepth">Varsayılan derinlik</span> | 3 | 1 ile maksimum derinlik arası | İstek derinlik belirtmediğinde bir graf yanıtının başlangıçtan itibaren kaç ilişki adımı izleyeceği (graf API'si, MCP graf araçları). [Graf gezgini](../user-guide/graph-explorer), bilgi görünümünde en fazla 2 adımla, diğer görünümlerde 1 adımla başlar. |
+| 2 | <span class="ci-ui" data-key="GraphMaxDepth">Maksimum derinlik</span> | 8 | 1–20 | İstenen daha büyük derinlikler bu değere indirilir. |
+| 3 | <span class="ci-ui" data-key="GraphDefaultNodeLimit">Varsayılan düğüm sınırı</span> | 100 | 1 ile maksimum düğüm sınırı arası | İstek sınır belirtmediğinde bir graf yanıtındaki düğüm sayısı. |
+| 4 | <span class="ci-ui" data-key="GraphMaxNodeLimit">Maksimum düğüm sınırı</span> | 1000 | 1–5000 | Bir yanıtta bulunabilecek en fazla düğüm sayısı (ve Graf gezgininde bunun dört katı kenar). |
 
 Daha yüksek sınırlar daha kapsamlı graflar ve daha yavaş, daha fazla kaynak tüketen yanıtlar sağlar; MCP üzerinden çalışan yapay zekâ istemcileri genellikle daha küçük graflarla daha iyi çalışır.
 
@@ -275,11 +275,11 @@ Ayrıca aşağıdaki her saklama alanı, tam olarak neyin ne zaman silindiğini 
 
 | # | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Arama sorgusu metnini kaydet</span> | kapalı | açık / kapalı | <span class="ci-ui">Varsayılan olarak kapalı: yalnızca sayılar ve süreler tutulur.</span> Açık: her aramanın metni kullanım kaydıyla birlikte saklanır; böylece [Arama kalitesi](../user-guide/search-quality) en sık kullanılan ve sonuç vermeyen sorguları listeleyebilir. |
-| 2 | <span class="ci-ui">Kullanım verisi saklama süresi (gün)</span> | 90 | 1–3650 | Bu süreden eski arama ve istek kullanım kayıtları ile sohbet analizi verileri silinir. |
-| 3 | <span class="ci-ui">Denetim kayıtlarını şu süreden sonra sil (gün)</span> | 0 | 0 veya 30–3650 | <span class="ci-ui">0, denetim kayıtlarını süresiz saklar (varsayılan). Silmeyi açmak ikinci bir onay gerektirir.</span> Aksi durumda, [denetim günlüğündeki](./security-and-audit#how-long-entries-are-kept) bu süreden eski kayıtlar her gün silinir. Etkinleştirirken veya süreyi kısaltırken kaydetmeden önce <span class="ci-ui">Denetim kayıtlarını otomatik sil</span> onayı istenir; değişiklik ve her temizleme işlemi denetim günlüğüne kaydedilir. |
-| 4 | <span class="ci-ui">Tanılama saklama süresi (gün)</span> | 30 | 1–3650 | Bu süreden eski dizinleme çalışması tanılama verileri (atlanan ve başarısız dosyalar, uyarılar) silinir. |
-| 5 | <span class="ci-ui">Anonim kullanım istatistikleri</span> | | | <span class="ci-ui">ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</span> <span class="ci-ui">Kullanım istatistikleri</span> düğmesi [kendi sayfasını](./usage-statistics) açar. |
+| 1 | <span class="ci-ui" data-key="RecordQueryText">Arama sorgusu metnini kaydet</span> | kapalı | açık / kapalı | <span class="ci-ui" data-key="RecordQueryTextHint">Varsayılan olarak kapalı: yalnızca sayılar ve süreler tutulur.</span> Açık: her aramanın metni kullanım kaydıyla birlikte saklanır; böylece [Arama kalitesi](../user-guide/search-quality) en sık kullanılan ve sonuç vermeyen sorguları listeleyebilir. |
+| 2 | <span class="ci-ui" data-key="UsageRetentionDays">Kullanım verisi saklama süresi (gün)</span> | 90 | 1–3650 | Bu süreden eski arama ve istek kullanım kayıtları ile sohbet analizi verileri silinir. |
+| 3 | <span class="ci-ui" data-key="AuditRetentionDays">Denetim kayıtlarını şu süreden sonra sil (gün)</span> | 0 | 0 veya 30–3650 | <span class="ci-ui" data-key="AuditRetentionHint">0, denetim kayıtlarını süresiz saklar (varsayılan). Silmeyi açmak ikinci bir onay gerektirir.</span> Aksi durumda, [denetim günlüğündeki](./security-and-audit#how-long-entries-are-kept) bu süreden eski kayıtlar her gün silinir. Etkinleştirirken veya süreyi kısaltırken kaydetmeden önce <span class="ci-ui" data-key="AuditCleanupConfirmTitle">Denetim kayıtlarını otomatik sil</span> onayı istenir; değişiklik ve her temizleme işlemi denetim günlüğüne kaydedilir. |
+| 4 | <span class="ci-ui" data-key="DiagnosticsRetentionDays">Tanılama saklama süresi (gün)</span> | 30 | 1–3650 | Bu süreden eski dizinleme çalışması tanılama verileri (atlanan ve başarısız dosyalar, uyarılar) silinir. |
+| 5 | <span class="ci-ui" data-key="UsageStatsTitle">Anonim kullanım istatistikleri</span> | | | <span class="ci-ui" data-key="UsageStatsSettingsHint">ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</span> <span class="ci-ui" data-key="NavUsageStatistics">Kullanım istatistikleri</span> düğmesi [kendi sayfasını](./usage-statistics) açar. |
 
 Silme işlemleri, sunucu başladıktan beş dakika sonra ve ardından günde bir kez çalışan bir bakım işiyle yürütülür. Aynı iş, artık hiçbir
 projenin kullanmadığı embedding modellerinin vektörlerini de kaldırır. Kaynak ve istek geçmişinin, bildirimlerin ve dizinleme çalışmalarının
@@ -300,30 +300,30 @@ saklama süresi [İzleme ayarları](./monitoring) altında; sohbet konuşmaları
 
 | # | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">Token analizi topla</span> | açık | açık / kapalı | Bağlam döndüren her arama, MCP araç çağrısı, sohbet yanıtı ve API okumasının sayılarını kaydeder: döndürülen token'lar, dizin olmadan tahmin, sonuçlar, süre, proje, kullanıcı ve istemci; asla sorgu, metin parçası veya dosya adı kaydetmez ([neler saklanır](../user-guide/token-analytics#what-is-stored)). Kapalı konum yeni kayıtları hemen durdurur; daha önce toplanan veriler siz silene kadar kalır. |
-| 2 | <span class="ci-ui">Token analizi ham kayıtları (gün)</span> | 90 | 7–3650 | Bundan eski ham token analizi kayıtları silinir; günlük toplamları bir yönetici silene kadar kalır. |
+| 1 | <span class="ci-ui" data-key="TokenAnalyticsEnabled">Token analizi topla</span> | açık | açık / kapalı | Bağlam döndüren her arama, MCP araç çağrısı, sohbet yanıtı ve API okumasının sayılarını kaydeder: döndürülen token'lar, dizin olmadan tahmin, sonuçlar, süre, proje, kullanıcı ve istemci; asla sorgu, metin parçası veya dosya adı kaydetmez ([neler saklanır](../user-guide/token-analytics#what-is-stored)). Kapalı konum yeni kayıtları hemen durdurur; daha önce toplanan veriler siz silene kadar kalır. |
+| 2 | <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">Token analizi ham kayıtları (gün)</span> | 90 | 7–3650 | Bundan eski ham token analizi kayıtları silinir; günlük toplamları bir yönetici silene kadar kalır. |
 
-<span class="ci-ui">Token analizini aç</span> (3), [Token analizi](../user-guide/token-analytics) sayfasını açar. Her iki değişiklik de
+<span class="ci-ui" data-key="TokenAnalyticsOpen">Token analizini aç</span> (3), [Token analizi](../user-guide/token-analytics) sayfasını açar. Her iki değişiklik de
 denetlenir (`settings.updated`).
 
 ## Mesajlar {#messages}
 
 | Mesaj | Alan | Çözüm |
 |---|---|---|
-| <span class="ci-msg">Varsayılan aralık 1 ile 10080 dakika arasında olmalıdır.</span> | *Aralık (dakika)* | 1 ile 10080 (bir hafta) arasında bir değer girin. |
-| <span class="ci-msg">İzleme bekleme süresi 1 ile 600 saniye arasında olmalıdır.</span> | *İzleme bekleme süresi* | 1 ile 600 arasında bir değer girin. |
-| <span class="ci-msg">Yeniden deneme sayısı 1 ile 10 arasında olmalıdır.</span> | *Yeniden deneme sayısı* | 1 ile 10 arasında bir değer girin. |
-| <span class="ci-msg">Maksimum dosya boyutu 1 KB ile 4 GB arasında olmalıdır.</span> | *Maksimum dosya boyutu* | 1 ile 4194304 arasında bir değer girin. |
-| <span class="ci-msg">Dosya başına embedding sınırı (parça)</span> 0 ile 10.000.000 aralığının dışında | *Dosya başına embedding sınırı* | 0 (sınır yok) ile 10000000 arasında bir değer girin. |
-| <span class="ci-msg">Hedef parça boyutu 200 ile 8000 karakter arasında olmalıdır.</span> | *Hedef parça boyutu* | 200 ile 8000 arasında bir değer girin. |
-| <span class="ci-msg">Maksimum parça boyutu en az hedef kadar ve en fazla 16000 olmalıdır.</span> | *Maksimum parça boyutu* | En az hedef değere yükseltin, en fazla 16000 olacak şekilde ayarlayın. |
-| <span class="ci-msg">Arama sayfa boyutları 1 ile 50 arasında olmalıdır (varsayılan ≤ maksimum).</span> | *Varsayılan sayfa boyutu* veya *Maksimum sayfa boyutu* | Her ikisini de 1–50 aralığında, varsayılanı da en fazla maksimum değer kadar tutun. |
-| <span class="ci-msg">Varsayılan arama modu hibrit, anahtar kelime veya anlamsal olmalıdır.</span> | *Varsayılan arama modu* | Yalnızca HTTP API üzerinden: üç seçenekten birini seçin. |
-| <span class="ci-msg">Graf derinlik sınırları geçersiz.</span> | *Varsayılan derinlik* veya *Maksimum derinlik* | Maksimum 1–20; varsayılan 1 ile maksimum değer arasında olmalıdır. |
-| <span class="ci-msg">Graf düğüm sınırları geçersiz.</span> | *Varsayılan düğüm sınırı* veya *Maksimum düğüm sınırı* | Maksimum 1–5000; varsayılan 1 ile maksimum değer arasında olmalıdır. |
-| <span class="ci-msg">Saklama süreleri aralık dışında.</span> | Bir saklama alanı | Kullanım ve tanılama 1–3650 gün, denetim 0 (süresiz) veya 30–3650 gün olmalıdır. |
+| <span class="ci-msg" data-key="Svc_SettingsIntervalRange">Varsayılan aralık 1 ile 10080 dakika arasında olmalıdır.</span> | *Aralık (dakika)* | 1 ile 10080 (bir hafta) arasında bir değer girin. |
+| <span class="ci-msg" data-key="Svc_SettingsDebounceRange">İzleme bekleme süresi 1 ile 600 saniye arasında olmalıdır.</span> | *İzleme bekleme süresi* | 1 ile 600 arasında bir değer girin. |
+| <span class="ci-msg" data-key="Svc_SettingsRetryRange">Yeniden deneme sayısı 1 ile 10 arasında olmalıdır.</span> | *Yeniden deneme sayısı* | 1 ile 10 arasında bir değer girin. |
+| <span class="ci-msg" data-key="Svc_MaxFileSizeRange">Maksimum dosya boyutu 1 KB ile 4 GB arasında olmalıdır.</span> | *Maksimum dosya boyutu* | 1 ile 4194304 arasında bir değer girin. |
+| <span class="ci-msg" data-key="EmbeddingMaxChunksPerFile">Dosya başına embedding sınırı (parça)</span> 0 ile 10.000.000 aralığının dışında | *Dosya başına embedding sınırı* | 0 (sınır yok) ile 10000000 arasında bir değer girin. |
+| <span class="ci-msg" data-key="Svc_SettingsChunkTargetRange">Hedef parça boyutu 200 ile 8000 karakter arasında olmalıdır.</span> | *Hedef parça boyutu* | 200 ile 8000 arasında bir değer girin. |
+| <span class="ci-msg" data-key="Svc_SettingsChunkMaxRange">Maksimum parça boyutu en az hedef kadar ve en fazla 16000 olmalıdır.</span> | *Maksimum parça boyutu* | En az hedef değere yükseltin, en fazla 16000 olacak şekilde ayarlayın. |
+| <span class="ci-msg" data-key="Svc_SettingsPageSizeRange">Arama sayfa boyutları 1 ile 50 arasında olmalıdır (varsayılan ≤ maksimum).</span> | *Varsayılan sayfa boyutu* veya *Maksimum sayfa boyutu* | Her ikisini de 1–50 aralığında, varsayılanı da en fazla maksimum değer kadar tutun. |
+| <span class="ci-msg" data-key="Svc_SettingsSearchModeInvalid">Varsayılan arama modu hibrit, anahtar kelime veya anlamsal olmalıdır.</span> | *Varsayılan arama modu* | Yalnızca HTTP API üzerinden: üç seçenekten birini seçin. |
+| <span class="ci-msg" data-key="Svc_SettingsGraphDepthInvalid">Graf derinlik sınırları geçersiz.</span> | *Varsayılan derinlik* veya *Maksimum derinlik* | Maksimum 1–20; varsayılan 1 ile maksimum değer arasında olmalıdır. |
+| <span class="ci-msg" data-key="Svc_SettingsGraphNodesInvalid">Graf düğüm sınırları geçersiz.</span> | *Varsayılan düğüm sınırı* veya *Maksimum düğüm sınırı* | Maksimum 1–5000; varsayılan 1 ile maksimum değer arasında olmalıdır. |
+| <span class="ci-msg" data-key="Svc_SettingsRetentionRange">Saklama süreleri aralık dışında.</span> | Bir saklama alanı | Kullanım ve tanılama 1–3650 gün, denetim 0 (süresiz) veya 30–3650 gün olmalıdır. |
 | <span class="ci-msg">'…' geçerli bir uzantı değil.</span> | Bir uzantı listesi | Uzantı, bir nokta ve en fazla 15 harf veya rakamdan oluşur; örneğin `.md`. |
-| <span class="ci-msg">Çok fazla hariç tutma deseni.</span> | *Genel hariç tutma desenleri* | En fazla 500 desen. |
+| <span class="ci-msg" data-key="Svc_SettingsTooManyExcludes">Çok fazla hariç tutma deseni.</span> | *Genel hariç tutma desenleri* | En fazla 500 desen. |
 
 *Dizinleme CPU sınırı* reddedilmez: %10–100 aralığının dışındaki bir değer en yakın sınıra ayarlanır.
 

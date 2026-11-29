@@ -453,6 +453,84 @@ public sealed class TranslationCatalogTests
     }
 
     [Fact]
+    public void An_unkeyed_quote_of_a_translated_page_is_checked_against_the_key_of_the_English_quote_it_stands_for()
+    {
+        var files = Repo()
+            .With(Resx + ".resx", Resx2(("Save", "Save"), ("Open", "Open"), ("Range", "Custom"), ("Value", "Custom"), ("Hint", "By exact identifiers."), ("Done", "Done")))
+            .With(Resx + ".de.resx", Resx2(("Save", "Speichern"), ("Open", "Öffnen"), ("Range", "Eigener Zeitraum"), ("Value", "Eigener Wert"), ("Hint", "Nach exakten Bezeichnern."), ("Done", "Fertig")))
+            .With(Resx + ".ar.resx", Resx2(("Save", "حفظ"), ("Open", "فتح"), ("Range", "نطاق مخصص"), ("Value", "قيمة مخصصة"), ("Hint", "بالمعرّفات المطابقة."), ("Done", "تم")))
+            .With("website/docs/guide/a.mdx",
+                """<span class="ci-ui" data-key="Save">Save</span> <span class="ci-ui" data-key="Value">Custom</span> <span class="ci-ui" data-key="Open">Open</span> <span class="ci-ui" data-key="Hint">By exact identifiers.</span> <span class="ci-ui" data-key="Done">Done</span>""")
+            // German: Save is right without a key, "Custom" means the time range (the other key with the same English text), Open drifted,
+            // the hint is right, "Projekte auflisten" is another text of the product.
+            .With("website/i18n/de/docusaurus-plugin-content-docs/current/guide/a.mdx",
+                """<span class="ci-ui">Speichern</span> <span class="ci-ui">Eigener Zeitraum</span> <span class="ci-ui">Aufmachen</span> <span class="ci-ui" data-key="Hint">Nach exakten Bezeichnern.</span> <span class="ci-ui">Projekte auflisten</span>""")
+            // Arabic: the hint is quoted without its preposition (a part of the text).
+            .With("website/i18n/ar/docusaurus-plugin-content-docs/current/guide/a.mdx",
+                """<span class="ci-ui">حفظ</span> <span class="ci-ui">نطاق مخصص</span> <span class="ci-ui">فتح</span> <span class="ci-ui">المعرّفات المطابقة.</span> <span class="ci-ui">تم</span>""")
+            // A page with fewer quotes than the English one: nothing pairs by position.
+            .With("website/docs/guide/c.mdx", """<span class="ci-ui" data-key="Save">Save</span> <span class="ci-ui" data-key="Open">Open</span>""")
+            .With("website/i18n/ar/docusaurus-plugin-content-docs/current/guide/c.mdx", """<span class="ci-ui">X</span>""");
+        var strings = Strings(files);
+        var quotes = DocsQuotes.Scan(files, Config().Translations, strings.Languages);
+        // Every translated language is scanned, not only English.
+        Assert.Equal(["ar", "de", "en"], quotes.Select(q => q.Language).Distinct().Order(StringComparer.Ordinal));
+        Assert.Empty(DocsQuotes.Check(quotes, strings));
+        var alignment = DocsQuotes.Align(quotes, strings);
+        var german = alignment.Quotes.Where(a => a.Quote.Language == "de").ToDictionary(a => a.Quote.Index);
+        Assert.Equal(("Save", false), (german[0].Key, german[0].Drift));
+        Assert.Equal(("Range", false), (german[1].Key, german[1].Drift));
+        Assert.Equal(("Open", true, "Öffnen"), (german[2].Key, german[2].Drift, german[2].Expected));
+        Assert.True(german[2].Fixable);
+        Assert.False(german.ContainsKey(3));
+        Assert.Equal(("Done", true), (german[4].Key, german[4].Drift));
+        Assert.True(german[4].QuotesOtherText);
+        Assert.False(german[4].Fixable);
+        // Arabic: the quotes match by text, the hint without its preposition is drift that becomes a partial quote.
+        var arabic = alignment.Quotes.Where(a => a.Quote.Language == "ar" && a.Quote.Page == "guide/a").OrderBy(a => a.Quote.Index).ToList();
+        Assert.Equal(["Save", "Range", "Open", "Hint", "Done"], arabic.Select(a => a.Key));
+        Assert.Equal([false, false, false, true, false], arabic.Select(a => a.Drift));
+        Assert.True(arabic[3].Fixable);
+        Assert.Equal([("ar", "guide/c", "Save"), ("ar", "guide/c", "Open")], alignment.Unpaired);
+        // media validate reports the drifted quotes as errors in every language.
+        var set = Catalog(files);
+        var errors = TranslationCatalog.Check(set, strings, quotes).Where(f => f.Severity == "error").Select(f => f.Message).ToList();
+        Assert.Equal(3, errors.Count);
+        Assert.Contains(errors, e => e.Contains("(de) stands for Open", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Contains("(ar) stands for Hint", StringComparison.Ordinal));
+
+        // Annotation keys the matching quotes and, with fix, rewrites the drifted ones (never the one that quotes another text).
+        var written = DocsQuotes.AnnotateAligned(files, alignment.Quotes, fix: true).ToDictionary(a => a.File);
+        Assert.Equal("""<span class="ci-ui" data-key="Save">Speichern</span> <span class="ci-ui" data-key="Range">Eigener Zeitraum</span> <span class="ci-ui" data-key="Open">Öffnen</span> <span class="ci-ui" data-key="Hint">Nach exakten Bezeichnern.</span> <span class="ci-ui">Projekte auflisten</span>""",
+            written["website/i18n/de/docusaurus-plugin-content-docs/current/guide/a.mdx"].Text);
+        Assert.Equal("""<span class="ci-ui" data-key="Save">حفظ</span> <span class="ci-ui" data-key="Range">نطاق مخصص</span> <span class="ci-ui" data-key="Open">فتح</span> <span class="ci-ui" data-key="Hint" data-quote="partial">المعرّفات المطابقة.</span> <span class="ci-ui" data-key="Done">تم</span>""",
+            written["website/i18n/ar/docusaurus-plugin-content-docs/current/guide/a.mdx"].Text);
+        var fixedFiles = written.Values.Aggregate(files, (f, a) => f.With(a.File, a.Text));
+        var after = DocsQuotes.Scan(fixedFiles, Config().Translations, strings.Languages);
+        Assert.Empty(DocsQuotes.Check(after, strings));
+        Assert.Equal(["Done"], DocsQuotes.Align(after, strings).Drifted.Select(a => a.Key));
+        // Without fix only the matching quotes get their key.
+        var keyedOnly = DocsQuotes.AnnotateAligned(files, alignment.Quotes, fix: false).Single(a => a.File.Contains("/de/", StringComparison.Ordinal));
+        Assert.Contains("""<span class="ci-ui">Aufmachen</span>""", keyedOnly.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_real_documentation_quotes_the_product_in_every_language()
+    {
+        var root = RealRoot();
+        var files = new WorkingTreeFiles(root);
+        var config = ContextIndex.Media.MediaConfig.LoadFrom(root);
+        var strings = new ResourceStrings(files, config, LanguageCatalog.Discover(files, config));
+        var quotes = DocsQuotes.Scan(files, config.Translations, strings.Languages);
+        // The check reads the pages of all nine languages, and each translated language has its keyed quotes.
+        Assert.Equal(["ar", "de", "el", "en", "es", "fr", "it", "pt", "tr"], quotes.Select(q => q.Language).Distinct().Order(StringComparer.Ordinal));
+        foreach (var language in strings.Languages)
+            Assert.True(quotes.Count(q => q.Language == language && q.Key is not null) > 1000, $"{language}: too few keyed quotes");
+        Assert.Empty(DocsQuotes.Check(quotes, strings).Select(f => $"{f.Quote.File}:{f.Quote.Line} {f.Quote.Key}: {f.Problem}"));
+        Assert.Empty(DocsQuotes.Align(quotes, strings).Drifted.Select(a => $"{a.Quote.File}:{a.Quote.Line} {a.Key}: \"{a.Quote.Text}\" (expected \"{a.Expected}\")"));
+    }
+
+    [Fact]
     public void An_import_changes_one_value_in_place_and_adds_a_missing_entry()
     {
         const string resx = "﻿<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<root>\r\n  <data name=\"A\" xml:space=\"preserve\"><value>Alt</value></data>\r\n"

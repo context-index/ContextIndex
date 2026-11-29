@@ -39,8 +39,8 @@ der Warteschlange, und eine Anfrage für ein Projekt, für das bereits ein Lauf 
 3. [Warteschlange und Laufhistorie](#queue-and-run-history): alle Läufe, neueste zuerst, mit Filtern.
 4. [Indizierungsdiagnosen](#indexing-diagnostics): die pro Datei und Phase aufgezeichneten Probleme.
 
-Der Seitentitel lautet <span class="ci-ui">Indizierung</span>, mit der Zeile <span class="ci-ui">Live-Fortschritt, Laufhistorie und
-Diagnosen.</span> <span class="ci-ui">Aktualisieren</span> liest alles erneut ein. Während ein Lauf aktiv ist, aktualisieren sich die Tabellen
+Der Seitentitel lautet <span class="ci-ui" data-key="BudgetCategoryIndexing">Indizierung</span>, mit der Zeile <span class="ci-ui" data-key="IndexingSubtitle">Live-Fortschritt, Laufhistorie und
+Diagnosen.</span> <span class="ci-ui" data-key="Refresh">Aktualisieren</span> liest alles erneut ein. Während ein Lauf aktiv ist, aktualisieren sich die Tabellen
 automatisch (höchstens alle 5 Sekunden) und nochmals, wenn er endet.
 
 ## Aktuelle Indizierung {#indexing-now}
@@ -58,38 +58,38 @@ automatisch (höchstens alle 5 Sekunden) und nochmals, wenn er endet.
 />
 
 1. Das Projekt. Der Link öffnet die Projektseite.
-2. Die Phase: <span class="ci-ui">Durchsuchen</span>, <span class="ci-ui">Dateien indizieren</span>, <span class="ci-ui">Code
-   analysieren</span>, <span class="ci-ui">Verknüpfen</span>, <span class="ci-ui">Einbetten</span> und am Ende
-   <span class="ci-ui">Abgeschlossen</span> oder <span class="ci-ui">Fehlgeschlagen</span>.
+2. Die Phase: <span class="ci-ui" data-key="Phase_scanning">Durchsuchen</span>, <span class="ci-ui" data-key="Phase_indexing">Dateien indizieren</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Code
+   analysieren</span>, <span class="ci-ui" data-key="PhaseLinkMs">Verknüpfen</span>, <span class="ci-ui" data-key="PhaseEmbedMs">Einbetten</span> und am Ende
+   <span class="ci-ui" data-key="CloudDownloadStatus_completed">Abgeschlossen</span> oder <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span>.
 3. Die Zähler: <span class="ci-ui">… / … Dateien</span>, dann <span class="ci-ui">… / … Embeddings</span>, sobald Chunks auf
    Vektoren warten, und <span class="ci-ui">… Fehler</span> in Rot, wenn Dateien fehlgeschlagen sind.
 4. Der Fortschritt in Prozent: verarbeitete Dateien plus fertige Embeddings im Verhältnis zur Gesamtzahl der Dateien plus Embeddings. Der Balken darunter zeigt denselben
    Wert; darunter steht die gerade verarbeitete Datei als *Quellordner/Pfad*.
-5. <span class="ci-ui">Lauf abbrechen</span> stoppt den Lauf (für Projekte, die du verwalten darfst). Danach: <span class="ci-ui">Abbruch
-   angefordert.</span> Der Lauf endet als <span class="ci-ui">Abgebrochen</span>; alles bisher Gespeicherte bleibt erhalten, und der nächste Lauf setzt
+5. <span class="ci-ui" data-key="CancelRun">Lauf abbrechen</span> stoppt den Lauf (für Projekte, die du verwalten darfst). Danach: <span class="ci-ui" data-key="RunCancelRequested">Abbruch
+   angefordert.</span> Der Lauf endet als <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Abgebrochen</span>; alles bisher Gespeicherte bleibt erhalten, und der nächste Lauf setzt
    dort fort.
 
-Ohne aktiven Lauf steht im Abschnitt <span class="ci-ui">Kein Indizierungslauf aktiv.</span>
+Ohne aktiven Lauf steht im Abschnitt <span class="ci-ui" data-key="NothingIndexing">Kein Indizierungslauf aktiv.</span>
 
 ### Gesamte laufende Indizierung {#all-running-indexing}
 
-Über den laufenden Jobs fasst <span class="ci-ui">Gesamte laufende Indizierung</span> alle laufenden Läufe zusammen: <span class="ci-ui">Läufe: … ·
-… erledigt</span> und die Restzeit (<span class="ci-ui">noch etwa …</span>, <span class="ci-ui">weniger als eine Minute übrig</span> oder
-<span class="ci-ui">Restzeit noch unbekannt</span>, solange für einen Lauf noch keine Verarbeitungsgeschwindigkeit vorliegt), zusammen mit den Datenbankschreibvorgängen der Läufe. Die Restzeit beruht auf
+Über den laufenden Jobs fasst <span class="ci-ui" data-key="LuOverall">Gesamte laufende Indizierung</span> alle laufenden Läufe zusammen: <span class="ci-ui">Läufe: … ·
+… erledigt</span> und die Restzeit (<span class="ci-ui">noch etwa …</span>, <span class="ci-ui" data-key="LuRemainingUnderMinute">weniger als eine Minute übrig</span> oder
+<span class="ci-ui" data-key="LuRemainingUnknown">Restzeit noch unbekannt</span>, solange für einen Lauf noch keine Verarbeitungsgeschwindigkeit vorliegt), zusammen mit den Datenbankschreibvorgängen der Läufe. Die Restzeit beruht auf
 der bisherigen Verarbeitungsgeschwindigkeit jedes Laufs; der langsamste Lauf gibt den Ausschlag. Die Gesamtzahlen steigen, während die Läufe Dateien finden, daher ist die Schätzung zu Beginn ungenau. Dieselben
 Zahlen erscheinen auf den Karten der Embedding-Modelle: [Live-Nutzung](./models-and-embeddings#live-usage).
 
-Auf der Indizierungsseite zeigt das Feld auch die Summen aller Läufe: <span class="ci-ui">Dateien</span>, <span class="ci-ui">Embeddings</span> und die Worker der
-Stufen, die gerade arbeiten (<span class="ci-ui">10 Worker · 7 beschäftigt</span>). Administratorinnen und Administratoren sehen die Zeile <span class="ci-ui">Server</span> mit
+Auf der Indizierungsseite zeigt das Feld auch die Summen aller Läufe: <span class="ci-ui" data-key="FileLimitsFiles">Dateien</span>, <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> und die Worker der
+Stufen, die gerade arbeiten (<span class="ci-ui">10 Worker · 7 beschäftigt</span>). Administratorinnen und Administratoren sehen die Zeile <span class="ci-ui" data-key="LuServerUse">Server</span> mit
 der CPU-Auslastung des ganzen Computers (der Wert, den der Monitor des Betriebssystems zeigt, zum Beispiel die Registerkarte Leistung im
-Task-Manager), dem Anteil des ContextIndex-Prozesses, jeder GPU mit Auslastung und Speicher und einem Link zum <span class="ci-ui">Systemmonitor</span>.
-Das (i) neben <span class="ci-ui">Gesamte laufende Indizierung</span> und neben <span class="ci-ui">Gesamter Lauf</span> erklärt den Unterschied: *Gesamte laufende Indizierung*
+Task-Manager), dem Anteil des ContextIndex-Prozesses, jeder GPU mit Auslastung und Speicher und einem Link zum <span class="ci-ui" data-key="NavSystemMonitor">Systemmonitor</span>.
+Das (i) neben <span class="ci-ui" data-key="LuOverall">Gesamte laufende Indizierung</span> und neben <span class="ci-ui" data-key="OverallProgress">Gesamter Lauf</span> erklärt den Unterschied: *Gesamte laufende Indizierung*
 fasst alle Projekte zusammen, die gerade indiziert werden, *Gesamter Lauf* ist der Lauf eines Projekts mit all seinen Stufen.
 
 Jedes laufende Projekt ist eine eigene Karte mit einem farbigen Streifen am Rand, so unterscheidest du mehrere Läufe auf einen Blick. Der
 Kopf einer Karte hat zwei Zeilen: das Projekt mit seiner aktuellen Stufe als Chip mit Symbol, dann die beschrifteten Zähler
-(<span class="ci-ui">Dateien</span>, <span class="ci-ui">Embeddings</span>, die Worker, Fehler). Administratorinnen und Administratoren sehen eine dritte Zeile
-<span class="ci-ui">Embedding auf</span> mit dem Gerät des Embedding-Modells des Projekts und seiner Auslastung (die Auslastung einer GPU ist die des Geräts,
+(<span class="ci-ui" data-key="FileLimitsFiles">Dateien</span>, <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span>, die Worker, Fehler). Administratorinnen und Administratoren sehen eine dritte Zeile
+<span class="ci-ui" data-key="RunDeviceLabel">Embedding auf</span> mit dem Gerät des Embedding-Modells des Projekts und seiner Auslastung (die Auslastung einer GPU ist die des Geräts,
 geteilt mit allen Läufen und Modellen darauf). Jede Stufenzeile hat ihr Symbol und ihre Anzahl Worker (<span class="ci-ui">8 Worker</span>; der Tooltip sagt,
 wie viele beschäftigt sind). Solange noch Dateien geparst werden, zeigt die Embedding-Stufe die geschätzte endgültige Anzahl Texte
 (<span class="ci-ui">14.435 / ≈ 490.000 Texte</span>, aus den Texten pro bisher verarbeiteter Datei; genau, sobald jede Datei verarbeitet ist) und misst ihren
@@ -107,33 +107,33 @@ und zählt Analyzer-Läufe (jeder Code-Analyzer einmal pro Quellordner).
   ]}
 />
 
-1. <span class="ci-ui">Gesamte laufende Indizierung</span>: ein Balken für alle Läufe zusammen.
-2. Die Läufe, der gemeinsame Prozentwert und die Zeit, bis der langsamste Lauf fertig ist (<span class="ci-ui">Restzeit noch unbekannt</span>, solange ein
+1. <span class="ci-ui" data-key="LuOverall">Gesamte laufende Indizierung</span>: ein Balken für alle Läufe zusammen.
+2. Die Läufe, der gemeinsame Prozentwert und die Zeit, bis der langsamste Lauf fertig ist (<span class="ci-ui" data-key="LuRemainingUnknown">Restzeit noch unbekannt</span>, solange ein
    Lauf noch die Ordner durchsucht).
-3. Der Lauf selbst: Projekt, Phase, Zähler, Prozentwert und <span class="ci-ui">Lauf abbrechen</span> ([oben](#indexing-now)).
+3. Der Lauf selbst: Projekt, Phase, Zähler, Prozentwert und <span class="ci-ui" data-key="CancelRun">Lauf abbrechen</span> ([oben](#indexing-now)).
 
 ## Projektstatus {#project-status}
 
-Die Tabelle <span class="ci-ui">Projektstatus</span> enthält eine Zeile pro Projekt, das du lesen darfst:
+Die Tabelle <span class="ci-ui" data-key="ProjectStatus">Projektstatus</span> enthält eine Zeile pro Projekt, das du lesen darfst:
 
 | Spalte | Anzeige |
 |---|---|
-| <span class="ci-ui">Projekt</span> | Die Projekt-ID; der Link öffnet die Projektseite. |
-| <span class="ci-ui">Status</span> | <span class="ci-ui">Läuft</span>, während ein Lauf aktiv ist, sonst der Status des zuletzt beendeten Laufs (siehe [Laufstatus](#run-statuses)) oder <span class="ci-ui">nie indiziert</span>. Ein Kennzeichen <span class="ci-ui">… eingereiht</span> zählt die wartenden Läufe. |
-| <span class="ci-ui">Letzte erfolgreiche Indizierung</span> | Der Zeitpunkt, an dem der letzte Lauf mit dem Status *Erfolgreich* oder *Mit Fehlern abgeschlossen* beendet wurde. |
-| <span class="ci-ui">Dokumente</span> | Dokumente (Dateien) im Index. |
-| <span class="ci-ui">Embeddings</span> | Chunks mit einem Vektor / alle Chunks. Weniger Vektoren als Chunks: Die Einbettung ist noch nicht abgeschlossen oder das Embedding-Modell wurde geändert (siehe [Modelle & Embeddings](./models-and-embeddings)). |
-| <span class="ci-ui">Unaufgelöst</span> | Beziehungen, deren Ziel nicht gefunden werden konnte (zum Beispiel ein Aufruf einer nicht indizierten Bibliothek). |
-| <span class="ci-ui">Probleme</span> | Warnungen und Fehler des letzten Laufs und der letzten 7 Tage (höchstens 20). Eine Zahl über 0 ist ein Link: Er filtert die Diagnosen darunter auf dieses Projekt. |
-| | <span class="ci-ui">Jetzt indizieren</span> reiht einen inkrementellen Lauf ein (für Projekte, die du verwalten darfst). Danach: <span class="ci-ui">Indizierung von … eingereiht.</span> |
+| <span class="ci-ui" data-key="GroupBy_project">Projekt</span> | Die Projekt-ID; der Link öffnet die Projektseite. |
+| <span class="ci-ui" data-key="AiStatus">Status</span> | <span class="ci-ui" data-key="DeletionRunning">Läuft</span>, während ein Lauf aktiv ist, sonst der Status des zuletzt beendeten Laufs (siehe [Laufstatus](#run-statuses)) oder <span class="ci-ui" data-key="NeverIndexed">nie indiziert</span>. Ein Kennzeichen <span class="ci-ui">… eingereiht</span> zählt die wartenden Läufe. |
+| <span class="ci-ui" data-key="LastSuccessfulIndex">Letzte erfolgreiche Indizierung</span> | Der Zeitpunkt, an dem der letzte Lauf mit dem Status *Erfolgreich* oder *Mit Fehlern abgeschlossen* beendet wurde. |
+| <span class="ci-ui" data-key="Documents">Dokumente</span> | Dokumente (Dateien) im Index. |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Chunks mit einem Vektor / alle Chunks. Weniger Vektoren als Chunks: Die Einbettung ist noch nicht abgeschlossen oder das Embedding-Modell wurde geändert (siehe [Modelle & Embeddings](./models-and-embeddings)). |
+| <span class="ci-ui" data-key="Unresolved">Unaufgelöst</span> | Beziehungen, deren Ziel nicht gefunden werden konnte (zum Beispiel ein Aufruf einer nicht indizierten Bibliothek). |
+| <span class="ci-ui" data-key="RecentProblems">Probleme</span> | Warnungen und Fehler des letzten Laufs und der letzten 7 Tage (höchstens 20). Eine Zahl über 0 ist ein Link: Er filtert die Diagnosen darunter auf dieses Projekt. |
+| | <span class="ci-ui" data-key="IndexNow">Jetzt indizieren</span> reiht einen inkrementellen Lauf ein (für Projekte, die du verwalten darfst). Danach: <span class="ci-ui">Indizierung von … eingereiht.</span> |
 
-Ein Neuaufbau wird auf der [Projektseite](./projects) gestartet (<span class="ci-ui">Neuaufbau</span>, nach der Frage
-<span class="ci-ui">Alle Dateien dieses Projekts neu lesen, analysieren und einbetten? Bei grossen Projekten kann das dauern.</span>).
+Ein Neuaufbau wird auf der [Projektseite](./projects) gestartet (<span class="ci-ui" data-key="FullRebuild">Neuaufbau</span>, nach der Frage
+<span class="ci-ui" data-key="FullRebuildConfirm">Alle Dateien dieses Projekts neu lesen, analysieren und einbetten? Bei grossen Projekten kann das dauern.</span>).
 
 ## Warteschlange und Laufhistorie {#queue-and-run-history}
 
-<span class="ci-ui">Warteschlange und Laufhistorie</span> listet die Läufe der Projekte auf, die du lesen darfst, neueste zuerst: eingereihte, laufende und
-beendete. <span class="ci-ui">Klicke auf einen Lauf, um seine Diagnosen anzuzeigen.</span> Unter der Tabelle: <span class="ci-ui">… von … passenden
+<span class="ci-ui" data-key="RunHistory">Warteschlange und Laufhistorie</span> listet die Läufe der Projekte auf, die du lesen darfst, neueste zuerst: eingereihte, laufende und
+beendete. <span class="ci-ui" data-key="RunHistoryHint">Klicke auf einen Lauf, um seine Diagnosen anzuzeigen.</span> Unter der Tabelle: <span class="ci-ui">… von … passenden
 Läufen angezeigt (neueste zuerst).</span> Die Seite lädt die 100 neuesten passenden Läufe und zeigt jeweils 10 pro Seite.
 
 ### Filter {#filters}
@@ -152,19 +152,19 @@ Läufen angezeigt (neueste zuerst).</span> Die Seite lädt die 100 neuesten pass
   ]}
 />
 
-1. <span class="ci-ui">Status</span>: <span class="ci-ui">Alle Status</span> oder ein [Laufstatus](#run-statuses).
-2. <span class="ci-ui">Auslöser</span>: <span class="ci-ui">Alle Auslöser</span> oder das, was den Lauf gestartet hat (siehe [Auslöser](#triggers)).
-3. <span class="ci-ui">Laufart</span>: <span class="ci-ui">Vollständig und inkrementell</span>, <span class="ci-ui">Neuaufbau</span> oder
-   <span class="ci-ui">Inkrementell</span>.
-4. <span class="ci-ui">Von</span>: Läufe, die an diesem Tag oder danach eingereiht wurden.
-5. <span class="ci-ui">Bis</span>: Läufe, die an diesem Tag oder davor eingereiht wurden (der ganze Tag zählt). Die Tage richten sich nach der Zeitzone
+1. <span class="ci-ui" data-key="AiStatus">Status</span>: <span class="ci-ui" data-key="AllStatuses">Alle Status</span> oder ein [Laufstatus](#run-statuses).
+2. <span class="ci-ui" data-key="Trigger">Auslöser</span>: <span class="ci-ui" data-key="AllTriggers">Alle Auslöser</span> oder das, was den Lauf gestartet hat (siehe [Auslöser](#triggers)).
+3. <span class="ci-ui" data-key="RunKind">Laufart</span>: <span class="ci-ui" data-key="AllRunKinds">Vollständig und inkrementell</span>, <span class="ci-ui" data-key="FullRebuild">Neuaufbau</span> oder
+   <span class="ci-ui" data-key="Incremental">Inkrementell</span>.
+4. <span class="ci-ui" data-key="AiRtFrom">Von</span>: Läufe, die an diesem Tag oder danach eingereiht wurden.
+5. <span class="ci-ui" data-key="LogsTo">Bis</span>: Läufe, die an diesem Tag oder davor eingereiht wurden (der ganze Tag zählt). Die Tage richten sich nach der Zeitzone
    des Servers.
-6. <span class="ci-ui">Dateipfad enthält</span> (zum Beispiel <span class="ci-ui">z. B. orders.sql</span>): nur Läufe, die eine
+6. <span class="ci-ui" data-key="FileContains">Dateipfad enthält</span> (zum Beispiel <span class="ci-ui" data-key="FileContainsPlaceholder">z. B. orders.sql</span>): nur Läufe, die eine
    Diagnose für einen Pfad mit diesem Text aufgezeichnet haben. Gross- und Kleinschreibung spielen keine Rolle; `\` und `/` sind gleichwertig.
-7. <span class="ci-ui">Filter anwenden</span> wendet den Dateifilter an (die anderen Filter wirken sofort). <span class="ci-ui">Filter
+7. <span class="ci-ui" data-key="ApplyFilters">Filter anwenden</span> wendet den Dateifilter an (die anderen Filter wirken sofort). <span class="ci-ui" data-key="ClearFilters">Filter
    zurücksetzen</span> erscheint, solange ein Filter gesetzt ist.
 
-Das Projekt wählst du über die Auswahl <span class="ci-ui">Projekt</span> der [Diagnosen](#indexing-diagnostics): Diese Auswahl filtert beide
+Das Projekt wählst du über die Auswahl <span class="ci-ui" data-key="GroupBy_project">Projekt</span> der [Diagnosen](#indexing-diagnostics): Diese Auswahl filtert beide
 Tabellen. Die Adresse `/indexing?project=eshop` öffnet die Seite mit einem Filter auf ein Projekt.
 
 ### Die Tabelle {#the-table}
@@ -180,50 +180,50 @@ Tabellen. Die Adresse `/indexing?project=eshop` öffnet die Seite mit einem Filt
   ]}
 />
 
-1. <span class="ci-ui">Status</span> und das Kennzeichen <span class="ci-ui">Neuaufbau</span> für Neuaufbauten.
+1. <span class="ci-ui" data-key="AiStatus">Status</span> und das Kennzeichen <span class="ci-ui" data-key="FullRebuild">Neuaufbau</span> für Neuaufbauten.
 2. Die Zähler (siehe Tabelle unten).
-3. <span class="ci-ui">Protokoll</span> öffnet die [Laufseite](#the-run-page).
-4. <span class="ci-ui">Diagnose</span> zeigt darunter nur die Diagnosen dieses Laufs (bei Auswahl gedrückt; erneut drücken, um alle anzuzeigen).
+3. <span class="ci-ui" data-key="RunLog">Protokoll</span> öffnet die [Laufseite](#the-run-page).
+4. <span class="ci-ui" data-key="Diagnostics">Diagnose</span> zeigt darunter nur die Diagnosen dieses Laufs (bei Auswahl gedrückt; erneut drücken, um alle anzuzeigen).
 
 | Spalte | Anzeige |
 |---|---|
-| <span class="ci-ui">Projekt</span> | Die Projekt-ID (Link zum Projekt). |
-| <span class="ci-ui">Auslöser</span> | Was den Lauf gestartet hat. |
-| <span class="ci-ui">Eingereiht</span> | Wann der Lauf angefordert wurde. |
-| <span class="ci-ui">Dauer</span> | Vom Start bis zum Ende; leer, solange der Lauf eingereiht ist. |
-| <span class="ci-ui">Dateien</span> | In den Quellordnern gefundene Dateien. |
-| <span class="ci-ui">Geändert</span> | Hinzugefügte, geänderte, gelöschte oder umbenannte Dateien. Der Tooltip schlüsselt sie auf: <span class="ci-ui">… hinzugefügt · … geändert · … gelöscht · … umbenannt · … unverändert · … übersprungen</span>. |
-| <span class="ci-ui">Fehler</span> | Dateien, die nicht indiziert werden konnten, bei Werten über 0 in Rot. |
-| <span class="ci-ui">Entitäten</span>, <span class="ci-ui">Beziehungen</span> | Von diesem Lauf extrahiert. |
-| <span class="ci-ui">Eingebettet</span> | Von diesem Lauf eingebettete Chunks; der Tooltip zeigt <span class="ci-ui">… Embeddings ausstehend</span>. |
-| <span class="ci-ui">Angefordert von</span> | Der Anzeigename des Benutzers oder `–`. |
-| | Ein ⓘ-Symbol zeigt die Zusammenfassung des Laufs, ein rotes Symbol seinen Fehler. <span class="ci-ui">Lauf abbrechen</span> erscheint für eingereihte und laufende Läufe. |
+| <span class="ci-ui" data-key="GroupBy_project">Projekt</span> | Die Projekt-ID (Link zum Projekt). |
+| <span class="ci-ui" data-key="Trigger">Auslöser</span> | Was den Lauf gestartet hat. |
+| <span class="ci-ui" data-key="JobQueued">Eingereiht</span> | Wann der Lauf angefordert wurde. |
+| <span class="ci-ui" data-key="Duration">Dauer</span> | Vom Start bis zum Ende; leer, solange der Lauf eingereiht ist. |
+| <span class="ci-ui" data-key="FileLimitsFiles">Dateien</span> | In den Quellordnern gefundene Dateien. |
+| <span class="ci-ui" data-key="FilesChangedShort">Geändert</span> | Hinzugefügte, geänderte, gelöschte oder umbenannte Dateien. Der Tooltip schlüsselt sie auf: <span class="ci-ui">… hinzugefügt · … geändert · … gelöscht · … umbenannt · … unverändert · … übersprungen</span>. |
+| <span class="ci-ui" data-key="Error">Fehler</span> | Dateien, die nicht indiziert werden konnten, bei Werten über 0 in Rot. |
+| <span class="ci-ui" data-key="Entities">Entitäten</span>, <span class="ci-ui" data-key="Edges">Beziehungen</span> | Von diesem Lauf extrahiert. |
+| <span class="ci-ui" data-key="Embedded">Eingebettet</span> | Von diesem Lauf eingebettete Chunks; der Tooltip zeigt <span class="ci-ui">… Embeddings ausstehend</span>. |
+| <span class="ci-ui" data-key="RequestedBy">Angefordert von</span> | Der Anzeigename des Benutzers oder `–`. |
+| | Ein ⓘ-Symbol zeigt die Zusammenfassung des Laufs, ein rotes Symbol seinen Fehler. <span class="ci-ui" data-key="CancelRun">Lauf abbrechen</span> erscheint für eingereihte und laufende Läufe. |
 
 ### Laufstatus {#run-statuses}
 
 | Status | Bedeutung |
 |---|---|
-| <span class="ci-ui">Eingereiht</span> | Wartet auf einen freien Platz. Standardmässig sind zwei Läufe verschiedener Projekte gleichzeitig aktiv, bei SQLite und PostgreSQL gleichermassen (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, siehe [Konfigurationsreferenz](../administration/configuration-reference)). Das Abbrechen eines eingereihten Laufs beendet ihn sofort mit der Zusammenfassung „Cancelled before start.“ |
-| <span class="ci-ui">Läuft</span> | Aktiv; siehe [Aktuelle Indizierung](#indexing-now). |
-| <span class="ci-ui">Erfolgreich</span> | Ohne Fehler beendet. |
-| <span class="ci-ui">Mit Fehlern abgeschlossen</span> | Beendet, aber bei einigen Dateien oder Schritten sind Fehler aufgetreten. Der Index ist nutzbar; die fehlgeschlagenen Dateien sind in den Diagnosen und im Laufprotokoll aufgeführt. |
-| <span class="ci-ui">Fehlgeschlagen</span> | Der Lauf wurde mit einem Fehler beendet (auf der Laufseite als <span class="ci-ui">Fehler des Laufs</span> angezeigt). |
-| <span class="ci-ui">Abgebrochen</span> | Von einem Benutzer gestoppt. |
-| <span class="ci-ui">Unterbrochen</span> | ContextIndex wurde während des Laufs beendet oder neu gestartet („Interrupted by an application restart.“). Eingereihte Läufe werden nach einem Neustart wieder gestartet. |
-| <span class="ci-ui">Pausiert</span> | Von einem Benutzer pausiert, nachdem die laufende Arbeit geschrieben wurde; der Lauf behält seinen Zustand auch über Neustarts hinweg und macht beim Fortsetzen dort weiter, wo er aufgehört hat (siehe [Phasen, Worker, Pausieren und Fortsetzen](#stages-workers-pause)). |
+| <span class="ci-ui" data-key="JobQueued">Eingereiht</span> | Wartet auf einen freien Platz. Standardmässig sind zwei Läufe verschiedener Projekte gleichzeitig aktiv, bei SQLite und PostgreSQL gleichermassen (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, siehe [Konfigurationsreferenz](../administration/configuration-reference)). Das Abbrechen eines eingereihten Laufs beendet ihn sofort mit der Zusammenfassung „Cancelled before start.“ |
+| <span class="ci-ui" data-key="DeletionRunning">Läuft</span> | Aktiv; siehe [Aktuelle Indizierung](#indexing-now). |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">Erfolgreich</span> | Ohne Fehler beendet. |
+| <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Mit Fehlern abgeschlossen</span> | Beendet, aber bei einigen Dateien oder Schritten sind Fehler aufgetreten. Der Index ist nutzbar; die fehlgeschlagenen Dateien sind in den Diagnosen und im Laufprotokoll aufgeführt. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span> | Der Lauf wurde mit einem Fehler beendet (auf der Laufseite als <span class="ci-ui" data-key="RunError">Fehler des Laufs</span> angezeigt). |
+| <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Abgebrochen</span> | Von einem Benutzer gestoppt. |
+| <span class="ci-ui" data-key="ChatStatusInterrupted">Unterbrochen</span> | ContextIndex wurde während des Laufs beendet oder neu gestartet („Interrupted by an application restart.“). Eingereihte Läufe werden nach einem Neustart wieder gestartet. |
+| <span class="ci-ui" data-key="RunStatus_Paused">Pausiert</span> | Von einem Benutzer pausiert, nachdem die laufende Arbeit geschrieben wurde; der Lauf behält seinen Zustand auch über Neustarts hinweg und macht beim Fortsetzen dort weiter, wo er aufgehört hat (siehe [Phasen, Worker, Pausieren und Fortsetzen](#stages-workers-pause)). |
 
 ### Auslöser {#triggers}
 
 | Auslöser | Gestartet durch |
 |---|---|
-| <span class="ci-ui">Manuell</span> | Einen Benutzer in der Weboberfläche (Jetzt indizieren, Neuaufbau, ein neues Projekt, ein Wechsel des Embedding-Modells). |
-| <span class="ci-ui">Zeitplan</span> | Den Indizierungszeitplan des Projekts. |
-| <span class="ci-ui">Dateiänderung</span> | Die Dateiüberwachung eines Projekts, das bei Änderungen indiziert. |
-| <span class="ci-ui">Start</span> | ContextIndex beim Start, für Projekte, die nicht manuell indiziert werden, wenn *Beim Start indizieren* in den [Einstellungen](../administration/settings) aktiviert ist. *Angefordert von* ist `system`. |
-| <span class="ci-ui">API</span> | Die [HTTP-API](../http-api/index.md). |
-| <span class="ci-ui">CLI</span> | Die [Befehlszeile](../cli/index-command). |
-| <span class="ci-ui">Konfigurationsänderung</span> | Eine Änderung der Projektkonfiguration, die einen neuen Lauf erfordert. |
-| <span class="ci-ui">Datenbankwechsel</span> | Das Verschieben des Projekts in eine andere Datenbank (Speichermigration), wodurch es in die neue Datenbank indiziert wird. |
+| <span class="ci-ui" data-key="IndexingModeManual">Manuell</span> | Einen Benutzer in der Weboberfläche (Jetzt indizieren, Neuaufbau, ein neues Projekt, ein Wechsel des Embedding-Modells). |
+| <span class="ci-ui" data-key="Trigger_Schedule">Zeitplan</span> | Den Indizierungszeitplan des Projekts. |
+| <span class="ci-ui" data-key="Trigger_Watch">Dateiänderung</span> | Die Dateiüberwachung eines Projekts, das bei Änderungen indiziert. |
+| <span class="ci-ui" data-key="Trigger_Startup">Start</span> | ContextIndex beim Start, für Projekte, die nicht manuell indiziert werden, wenn *Beim Start indizieren* in den [Einstellungen](../administration/settings) aktiviert ist. *Angefordert von* ist `system`. |
+| <span class="ci-ui" data-key="Trigger_Api">API</span> | Die [HTTP-API](../http-api/index.md). |
+| <span class="ci-ui" data-key="Trigger_Cli">CLI</span> | Die [Befehlszeile](../cli/index-command). |
+| <span class="ci-ui" data-key="Trigger_ConfigurationChange">Konfigurationsänderung</span> | Eine Änderung der Projektkonfiguration, die einen neuen Lauf erfordert. |
+| <span class="ci-ui" data-key="Trigger_StorageMigration">Datenbankwechsel</span> | Das Verschieben des Projekts in eine andere Datenbank (Speichermigration), wodurch es in die neue Datenbank indiziert wird. |
 
 Der Indizierungsmodus eines Projekts (manuell, nach Zeitplan, bei Dateiänderungen) wird auf der [Projektseite](./projects) festgelegt.
 
@@ -239,26 +239,26 @@ Der Indizierungsmodus eines Projekts (manuell, nach Zeitplan, bei Dateiänderung
   ]}
 />
 
-1. <span class="ci-ui">Projekt</span> (<span class="ci-ui">Alle Projekte</span> oder eines) und <span class="ci-ui">Mindestschweregrad</span>:
-   <span class="ci-ui">Info</span>, <span class="ci-ui">Warnung</span> (Standard) oder <span class="ci-ui">Fehler</span>.
+1. <span class="ci-ui" data-key="GroupBy_project">Projekt</span> (<span class="ci-ui" data-key="AllProjects">Alle Projekte</span> oder eines) und <span class="ci-ui" data-key="MinimumSeverity">Mindestschweregrad</span>:
+   <span class="ci-ui" data-key="SeverityInfo">Info</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Warnung</span> (Standard) oder <span class="ci-ui" data-key="Error">Fehler</span>.
 2. Der Lauffilter: <span class="ci-ui">Lauf …</span> mit den ersten acht Zeichen der Lauf-ID, gesetzt über
-   <span class="ci-ui">Diagnose</span> in der Laufhistorie; × entfernt ihn. Die Auswahl eines Laufs senkt ausserdem den Mindestschweregrad auf
-   <span class="ci-ui">Info</span>, damit alles zum Lauf aufgeführt wird. Ohne Lauf: <span class="ci-ui">Wähle oben einen Lauf, um nur
+   <span class="ci-ui" data-key="Diagnostics">Diagnose</span> in der Laufhistorie; × entfernt ihn. Die Auswahl eines Laufs senkt ausserdem den Mindestschweregrad auf
+   <span class="ci-ui" data-key="SeverityInfo">Info</span>, damit alles zum Lauf aufgeführt wird. Ohne Lauf: <span class="ci-ui" data-key="SelectRunHint">Wähle oben einen Lauf, um nur
    seine Diagnosen anzuzeigen.</span>
-3. Die Diagnosen, neueste zuerst, 25 pro Seite: <span class="ci-ui">Zeit</span>, <span class="ci-ui">Schweregrad</span>,
-   <span class="ci-ui">Projekt</span>, <span class="ci-ui">Phase</span> (mit der Komponente, zum Beispiel einem Analyzer),
-   <span class="ci-ui">Pfad</span> (relativ zum Quellordner, mit der Zeile, falls bekannt) und <span class="ci-ui">Meldung</span>
+3. Die Diagnosen, neueste zuerst, 25 pro Seite: <span class="ci-ui" data-key="LogsTimeRange">Zeit</span>, <span class="ci-ui" data-key="Severity">Schweregrad</span>,
+   <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span class="ci-ui" data-key="Stage">Phase</span> (mit der Komponente, zum Beispiel einem Analyzer),
+   <span class="ci-ui" data-key="GxFact_path">Pfad</span> (relativ zum Quellordner, mit der Zeile, falls bekannt) und <span class="ci-ui" data-key="LogsMessage">Meldung</span>
    (mit <span class="ci-ui">… Versuche</span>, wenn dasselbe Problem mehrfach aufgezeichnet wurde). Darunter: <span class="ci-ui">…
    Einträge</span>.
 
 Im Screenshot hat der Lauf von eShop generierte Dateien übersprungen (Entity-Framework-Modellsnapshots, gRPC-Code); das wird als
-*Info* aufgezeichnet. Wenn nichts passt: <span class="ci-ui">Keine Diagnosen entsprechen den Filtern.</span>
+*Info* aufgezeichnet. Wenn nichts passt: <span class="ci-ui" data-key="NoDiagnostics">Keine Diagnosen entsprechen den Filtern.</span>
 
 Die Phasen sind `scan` (Auflisten der Ordner), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` und `plugin`.
 
 ## Die Laufseite {#the-run-page}
 
-<span class="ci-ui">Protokoll</span> in der Laufhistorie öffnet die Seite eines Laufs (Adresse `/indexing/runs/<run id>`). Die Brotkrümelnavigation zeigt
+<span class="ci-ui" data-key="RunLog">Protokoll</span> in der Laufhistorie öffnet die Seite eines Laufs (Adresse `/indexing/runs/<run id>`). Die Brotkrümelnavigation zeigt
 <span class="ci-ui">Lauf …</span> unter dem Projekt.
 
 <Screenshot
@@ -274,54 +274,54 @@ Die Phasen sind `scan` (Auflisten der Ordner), `read`, `parse`/`analyze`, `store
 />
 
 1. Der Kopfbereich <span class="ci-ui">Indizierungslauf · …</span>: Status, die kurze Lauf-ID (die vollständige ID als Tooltip), der Auslöser,
-   <span class="ci-ui">Neuaufbau</span> oder <span class="ci-ui">Inkrementell</span> und <span class="ci-ui">eingereiht … von …</span>.
-   Die Schaltflächen: <span class="ci-ui">Statistik & Qualität</span> (die Statistik des Projekts), <span class="ci-ui">Lauf abbrechen</span>
-   (eingereiht oder laufend) und <span class="ci-ui">Fehlgeschlagene Dateien wiederholen</span> (siehe [unten](#retry-failed-files)).
+   <span class="ci-ui" data-key="FullRebuild">Neuaufbau</span> oder <span class="ci-ui" data-key="Incremental">Inkrementell</span> und <span class="ci-ui">eingereiht … von …</span>.
+   Die Schaltflächen: <span class="ci-ui" data-key="ProjectStatistics">Statistik & Qualität</span> (die Statistik des Projekts), <span class="ci-ui" data-key="CancelRun">Lauf abbrechen</span>
+   (eingereiht oder laufend) und <span class="ci-ui" data-key="RetryFailedFiles">Fehlgeschlagene Dateien wiederholen</span> (siehe [unten](#retry-failed-files)).
 2. Die Kennzahlen:
-   - <span class="ci-ui">Dauer</span>, mit <span class="ci-ui">Wartezeit …</span>;
-   - <span class="ci-ui">Dateien</span>, aufgeschlüsselt nach hinzugefügten, geänderten, gelöschten, umbenannten, unveränderten und übersprungenen Dateien;
-   - <span class="ci-ui">Fehler</span>, mit <span class="ci-ui">… verschiedene Dateien mit Fehlern</span>;
-   - <span class="ci-ui">Eingebettet</span>, mit <span class="ci-ui">… Embeddings ausstehend</span>;
-   - <span class="ci-ui">Durchsatz</span>: <span class="ci-ui">… Dateien/s</span> und <span class="ci-ui">… Embeddings/s</span>;
-   - <span class="ci-ui">CPU und Speicher</span>: die CPU-Nutzung des Prozesses während des Laufs, mit <span class="ci-ui">Spitze … · gelesen
+   - <span class="ci-ui" data-key="Duration">Dauer</span>, mit <span class="ci-ui">Wartezeit …</span>;
+   - <span class="ci-ui" data-key="FileLimitsFiles">Dateien</span>, aufgeschlüsselt nach hinzugefügten, geänderten, gelöschten, umbenannten, unveränderten und übersprungenen Dateien;
+   - <span class="ci-ui" data-key="Error">Fehler</span>, mit <span class="ci-ui">… verschiedene Dateien mit Fehlern</span>;
+   - <span class="ci-ui" data-key="Embedded">Eingebettet</span>, mit <span class="ci-ui">… Embeddings ausstehend</span>;
+   - <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Durchsatz</span>: <span class="ci-ui">… Dateien/s</span> und <span class="ci-ui">… Embeddings/s</span>;
+   - <span class="ci-ui" data-key="CpuAndMemory">CPU und Speicher</span>: die CPU-Nutzung des Prozesses während des Laufs, mit <span class="ci-ui">Spitze … · gelesen
      …</span> (höchster Speicherverbrauch, aus geänderten Dateien gelesene Bytes). Die CPU-Zeit bezieht sich auf den gesamten Prozess, umfasst also auch gleichzeitige Aktivitäten (Suchen,
      Chats).
-3. <span class="ci-ui">Phasendauer (ms)</span>: <span class="ci-ui">Zeit pro Phase der Verarbeitung.</span> –
-   <span class="ci-ui">Scannen</span>, <span class="ci-ui">Lesen</span>, <span class="ci-ui">Parsen und analysieren</span>,
-   <span class="ci-ui">Speichern</span>, <span class="ci-ui">Korpusanalyse</span>, <span class="ci-ui">Verknüpfen</span> und
-   <span class="ci-ui">Einbetten</span>. Lesen, Parsen und Speichern werden über die Dateien summiert. <span class="ci-ui">Keine Zeitmessung</span>:
-   <span class="ci-ui">Der Lauf wurde vor der Phasenmessung aufgezeichnet oder ist noch nicht abgeschlossen.</span>
-4. <span class="ci-ui">Ergebnisse</span>: <span class="ci-ui">Entitäten</span>, <span class="ci-ui">Beziehungen</span>,
-   <span class="ci-ui">Gestartet – beendet</span>, <span class="ci-ui">Diagnosen nach Stufe</span>, <span class="ci-ui">Diagnosen nach
-   Phase</span> und die <span class="ci-ui">Zusammenfassung</span> des Laufs.
+3. <span class="ci-ui" data-key="PhaseTimings">Phasendauer (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Zeit pro Phase der Verarbeitung.</span> –
+   <span class="ci-ui" data-key="PhaseScanMs">Scannen</span>, <span class="ci-ui" data-key="AccessRead">Lesen</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsen und analysieren</span>,
+   <span class="ci-ui" data-key="PhaseStoreMs">Speichern</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Korpusanalyse</span>, <span class="ci-ui" data-key="PhaseLinkMs">Verknüpfen</span> und
+   <span class="ci-ui" data-key="PhaseEmbedMs">Einbetten</span>. Lesen, Parsen und Speichern werden über die Dateien summiert. <span class="ci-ui" data-key="NoTimings">Keine Zeitmessung</span>:
+   <span class="ci-ui" data-key="NoTimingsHint">Der Lauf wurde vor der Phasenmessung aufgezeichnet oder ist noch nicht abgeschlossen.</span>
+4. <span class="ci-ui" data-key="Results">Ergebnisse</span>: <span class="ci-ui" data-key="Entities">Entitäten</span>, <span class="ci-ui" data-key="Edges">Beziehungen</span>,
+   <span class="ci-ui" data-key="StartedFinished">Gestartet – beendet</span>, <span class="ci-ui" data-key="DiagnosticsBySeverity">Diagnosen nach Stufe</span>, <span class="ci-ui" data-key="DiagnosticsByStage">Diagnosen nach
+   Phase</span> und die <span class="ci-ui" data-key="Summary">Zusammenfassung</span> des Laufs.
 5. Das [Laufprotokoll](#the-run-log).
 
-Während der Lauf aktiv ist, zeigt der Abschnitt <span class="ci-ui">Aktuelle Indizierung</span> auf dieser Seite seinen Fortschritt live; sobald er
-beendet ist, behält der Abschnitt <span class="ci-ui">Phasen des Laufs</span> jeden Phasenbalken mit seinem Endzustand, auch nach einem Neustart des
+Während der Lauf aktiv ist, zeigt der Abschnitt <span class="ci-ui" data-key="IndexingNow">Aktuelle Indizierung</span> auf dieser Seite seinen Fortschritt live; sobald er
+beendet ist, behält der Abschnitt <span class="ci-ui" data-key="IndexingStages">Phasen des Laufs</span> jeden Phasenbalken mit seinem Endzustand, auch nach einem Neustart des
 Servers (die Phasen werden mit dem Lauf gespeichert; ein Lauf, der aufgezeichnet wurde, bevor ContextIndex sie speicherte, zeigt jede Phase als
-<span class="ci-ui">nicht erfasst</span>). Ein fehlgeschlagener Lauf zeigt seinen Fehler in einem roten Kasten <span class="ci-ui">Fehler des
+<span class="ci-ui" data-key="StageState_not-recorded">nicht erfasst</span>). Ein fehlgeschlagener Lauf zeigt seinen Fehler in einem roten Kasten <span class="ci-ui" data-key="RunError">Fehler des
 Laufs</span>.
 
 ### Phasen, Worker, Pausieren und Fortsetzen {#stages-workers-pause}
 
-Während ein Lauf arbeitet, zeigt <span class="ci-ui">Aktuelle Indizierung</span> auf der Laufseite einen Balken für den ganzen Lauf
-(<span class="ci-ui">Gesamter Lauf</span>, mit der geschätzten Restzeit), einen Balken für jede Phase in der Reihenfolge der Pipeline (Scannen, Lesen und
+Während ein Lauf arbeitet, zeigt <span class="ci-ui" data-key="IndexingNow">Aktuelle Indizierung</span> auf der Laufseite einen Balken für den ganzen Lauf
+(<span class="ci-ui" data-key="OverallProgress">Gesamter Lauf</span>, mit der geschätzten Restzeit), einen Balken für jede Phase in der Reihenfolge der Pipeline (Scannen, Lesen und
 Analysieren, Dokumente schreiben, Code-Analyse, Verknüpfen, Einbetten, Vektorindex) mit ihrem Zustand, ihren Zählern, ihrem Durchsatz und ihrer Schätzung
 und unter jeder Phase einen Balken pro Worker (jeder Analyse-Worker mit der Datei, die er gerade liest, jede Einbettungssitzung mit ihrem Gerät und ihrem
-Batch). Jede Phase hat ihren Balken vom Start des Laufs an: bevor sie beginnt (<span class="ci-ui">nicht gestartet</span>), während sie arbeitet und nachdem
-sie geendet hat (<span class="ci-ui">fertig</span> mit einem Häkchen und ihrer Dauer, <span class="ci-ui">übersprungen</span>, wenn der Lauf sie nicht
-brauchte, <span class="ci-ui">fehlgeschlagen</span> oder <span class="ci-ui">angehalten</span>, wenn der Lauf abgebrochen oder pausiert wurde). Während der
+Batch). Jede Phase hat ihren Balken vom Start des Laufs an: bevor sie beginnt (<span class="ci-ui" data-key="StageState_pending">nicht gestartet</span>), während sie arbeitet und nachdem
+sie geendet hat (<span class="ci-ui" data-key="StageState_done">fertig</span> mit einem Häkchen und ihrer Dauer, <span class="ci-ui" data-key="StageState_skipped">übersprungen</span>, wenn der Lauf sie nicht
+brauchte, <span class="ci-ui" data-key="ChatToolFailed">fehlgeschlagen</span> oder <span class="ci-ui" data-key="StageState_stopped">angehalten</span>, wenn der Lauf abgebrochen oder pausiert wurde). Während der
 Lauf arbeitet, erscheint und verschwindet kein Balken, und die Karte behält ihre Grösse. Die Phasen überlappen sich: Das Einbetten arbeitet, während noch
 Dateien gespeichert werden. Die Seite Indizierung und die Projektseite zeigen dieselben Balken ohne die Worker und behalten sie, wenn der Lauf endet: die
-Seite Indizierung unter <span class="ci-ui">Kürzlich beendet</span>, die Projektseite und ihre Statistik unter
-<span class="ci-ui">Letzter Lauf</span>, auch nach einem Neustart des Servers. <span class="ci-ui">Kürzlich beendet</span> ist zugeklappt, bis du
+Seite Indizierung unter <span class="ci-ui" data-key="RecentlyFinishedRuns">Kürzlich beendet</span>, die Projektseite und ihre Statistik unter
+<span class="ci-ui" data-key="LastRun">Letzter Lauf</span>, auch nach einem Neustart des Servers. <span class="ci-ui" data-key="RecentlyFinishedRuns">Kürzlich beendet</span> ist zugeklappt, bis du
 den Bereich öffnest (die Seite merkt sich deine Wahl in diesem Browser): Er listet den letzten Lauf jedes Projekts, das gerade nicht indiziert
 wird, als eine kompakte Zeile auf (Ergebnis, Projekt, wann er endete, wie lange er dauerte, Dateien, Embeddings, Fehler und
-<span class="ci-ui">Details</span> für die Laufseite), die neuesten fünf zuerst und die übrigen hinter <span class="ci-ui">Mehr anzeigen</span>; der
+<span class="ci-ui" data-key="Details">Details</span> für die Laufseite), die neuesten fünf zuerst und die übrigen hinter <span class="ci-ui" data-key="NtfLoadMore">Mehr anzeigen</span>; der
 Pfeil am Anfang einer Zeile zeigt die Phasenbalken dieses Laufs.
 
-<span class="ci-ui">Pausieren</span> hält einen laufenden oder eingereihten Lauf an, nachdem seine laufende Arbeit geschrieben wurde; sein Status wird
-<span class="ci-ui">Pausiert</span>. <span class="ci-ui">Fortsetzen</span> setzt denselben Lauf fort, ohne fertige Arbeit zu wiederholen. Details,
+<span class="ci-ui" data-key="PauseRun">Pausieren</span> hält einen laufenden oder eingereihten Lauf an, nachdem seine laufende Arbeit geschrieben wurde; sein Status wird
+<span class="ci-ui" data-key="RunStatus_Paused">Pausiert</span>. <span class="ci-ui" data-key="AiResume">Fortsetzen</span> setzt denselben Lauf fort, ohne fertige Arbeit zu wiederholen. Details,
 Einstellungen und was nach einem Absturz passiert: [Indizierungsleistung](../administration/indexing-performance#pause-resume).
 
 ### Das Laufprotokoll {#the-run-log}
@@ -340,41 +340,41 @@ Einstellungen und was nach einem Absturz passiert: [Indizierungsleistung](../adm
   ]}
 />
 
-<span class="ci-ui">Laufprotokoll</span>: <span class="ci-ui">Chronologisches Protokoll: Ablauf und Phasendauer (Debug), eingereiht/gestartet/beendet
+<span class="ci-ui" data-key="RunLogTitle">Laufprotokoll</span>: <span class="ci-ui" data-key="RunLogHint">Chronologisches Protokoll: Ablauf und Phasendauer (Debug), eingereiht/gestartet/beendet
 (Information), Diagnosen pro Datei (Warnung/Fehler).</span>
 
-1. <span class="ci-ui">JSON exportieren</span> und <span class="ci-ui">CSV exportieren</span> laden das Protokoll mit den aktuellen Filtern herunter (höchstens
+1. <span class="ci-ui" data-key="ExportJson">JSON exportieren</span> und <span class="ci-ui" data-key="ExportCsv">CSV exportieren</span> laden das Protokoll mit den aktuellen Filtern herunter (höchstens
    20,000 Einträge). Exporte enthalten nie absolute Serverpfade.
-2. <span class="ci-ui">Mindeststufe</span>: <span class="ci-ui">Debug</span> (alles, die Standardeinstellung), <span class="ci-ui">Information</span>,
-   <span class="ci-ui">Warnung</span> oder <span class="ci-ui">Fehler</span>.
-3. <span class="ci-ui">Phase</span>: <span class="ci-ui">Alle Phasen</span>, `run`, `scan`, `read`, `parse`, `analyze`, `store`,
+2. <span class="ci-ui" data-key="MinimumLevel">Mindeststufe</span>: <span class="ci-ui" data-key="LogLevel_Debug">Debug</span> (alles, die Standardeinstellung), <span class="ci-ui" data-key="LogLevel_Information">Information</span>,
+   <span class="ci-ui" data-key="HfEmbLevelWarning">Warnung</span> oder <span class="ci-ui" data-key="Error">Fehler</span>.
+3. <span class="ci-ui" data-key="Stage">Phase</span>: <span class="ci-ui" data-key="AllStages">Alle Phasen</span>, `run`, `scan`, `read`, `parse`, `analyze`, `store`,
    `corpus`, `link`, `embed`, `plugin` und jede weitere vom Lauf aufgezeichnete Phase.
-4. <span class="ci-ui">Dateipfad enthält</span>.
-5. <span class="ci-ui">Text suchen</span> (<span class="ci-ui">Meldung oder Pfad</span>).
-6. <span class="ci-ui">Reihenfolge</span>: <span class="ci-ui">Älteste zuerst</span> oder <span class="ci-ui">Neueste zuerst</span>.
-7. Ein Eintrag: <span class="ci-ui">Zeit</span> (auf die Millisekunde genau), <span class="ci-ui">Stufe</span>, <span class="ci-ui">Phase</span>,
-   <span class="ci-ui">Pfad</span> und <span class="ci-ui">Meldung</span>.
+4. <span class="ci-ui" data-key="FileContains">Dateipfad enthält</span>.
+5. <span class="ci-ui" data-key="LogsText">Text suchen</span> (<span class="ci-ui" data-key="SearchLogPlaceholder">Meldung oder Pfad</span>).
+6. <span class="ci-ui" data-key="Order">Reihenfolge</span>: <span class="ci-ui" data-key="OldestFirst">Älteste zuerst</span> oder <span class="ci-ui" data-key="NewestFirst">Neueste zuerst</span>.
+7. Ein Eintrag: <span class="ci-ui" data-key="LogsTimeRange">Zeit</span> (auf die Millisekunde genau), <span class="ci-ui" data-key="Level">Stufe</span>, <span class="ci-ui" data-key="Stage">Phase</span>,
+   <span class="ci-ui" data-key="GxFact_path">Pfad</span> und <span class="ci-ui" data-key="LogsMessage">Meldung</span>.
 
-Die Datei- und Textfilter werden mit <span class="ci-ui">Filter anwenden</span> angewendet, die anderen wirken sofort. Das Protokoll zeigt 100 Einträge pro Seite;
+Die Datei- und Textfilter werden mit <span class="ci-ui" data-key="ApplyFilters">Filter anwenden</span> angewendet, die anderen wirken sofort. Das Protokoll zeigt 100 Einträge pro Seite;
 darunter: <span class="ci-ui">… Einträge</span>. Für Benutzer, die das Projekt lesen, aber nicht verwalten dürfen, werden absolute Pfade ausgeblendet:
-<span class="ci-ui">Serverpfade sind ausgeblendet, weil du dieses Projekt nicht verwalten darfst.</span>
+<span class="ci-ui" data-key="LogPathsRedacted">Serverpfade sind ausgeblendet, weil du dieses Projekt nicht verwalten darfst.</span>
 
 ### Fehlgeschlagene Dateien wiederholen {#retry-failed-files}
 
-<span class="ci-ui">Fehlgeschlagene Dateien wiederholen</span> erscheint bei einem beendeten Lauf mit fehlgeschlagenen Dateien für Benutzer, die das Projekt verwalten dürfen. Die Schaltfläche
+<span class="ci-ui" data-key="RetryFailedFiles">Fehlgeschlagene Dateien wiederholen</span> erscheint bei einem beendeten Lauf mit fehlgeschlagenen Dateien für Benutzer, die das Projekt verwalten dürfen. Die Schaltfläche
 fragt <span class="ci-ui">Einen inkrementellen Lauf für dieses Projekt einreihen? Dateien, die nicht gelesen oder gespeichert werden konnten (… in diesem Lauf fehlgeschlagen), werden
 erneut versucht; Dateien mit Analysefehlern werden erst bei einer Änderung oder einem vollständigen Neuaufbau erneut analysiert.</span> und zeigt danach
-<span class="ci-ui">Wiederholung eingereiht</span>: <span class="ci-ui">… Dateien, die nicht gelesen oder gespeichert werden konnten, werden wiederholt; … Dateien hatten
-Analysefehler.</span> mit dem Link <span class="ci-ui">Eingereihten Lauf öffnen</span>.
+<span class="ci-ui" data-key="RetryQueuedTitle">Wiederholung eingereiht</span>: <span class="ci-ui">… Dateien, die nicht gelesen oder gespeichert werden konnten, werden wiederholt; … Dateien hatten
+Analysefehler.</span> mit dem Link <span class="ci-ui" data-key="OpenQueuedRun">Eingereihten Lauf öffnen</span>.
 
 ## Meldungen {#messages}
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
-| <span class="ci-msg">Du darfst dieses Projekt nicht verwalten.</span> | Jetzt indizieren, Abbrechen oder Wiederholen für ein Projekt, das du nur lesen darfst. | Frage einen Maintainer des Projekts oder einen Administrator. |
-| <span class="ci-msg">Der Lauf ist nicht mehr aktiv oder eingereiht.</span> | Der Lauf endete, bevor die Abbruchanforderung eintraf. | Nichts zu tun. |
-| <span class="ci-ui">Lauf nicht gefunden</span> – <span class="ci-ui">Der Lauf existiert nicht (mehr) oder gehört zu einem Projekt, das du nicht lesen darfst.</span> | Ein alter Link (der Lauf wurde mit seiner Historie gelöscht) oder ein Projekt, auf das du keinen Zugriff hast. | <span class="ci-ui">Indizierungsjobs</span> führt zurück zur Liste. |
-| <span class="ci-msg">Der Lauf konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | Versuche es erneut; prüfe das Serverprotokoll. |
+| <span class="ci-msg" data-key="CannotManageProject">Du darfst dieses Projekt nicht verwalten.</span> | Jetzt indizieren, Abbrechen oder Wiederholen für ein Projekt, das du nur lesen darfst. | Frage einen Maintainer des Projekts oder einen Administrator. |
+| <span class="ci-msg" data-key="RunNotCancellable">Der Lauf ist nicht mehr aktiv oder eingereiht.</span> | Der Lauf endete, bevor die Abbruchanforderung eintraf. | Nichts zu tun. |
+| <span class="ci-ui" data-key="RunNotFound">Lauf nicht gefunden</span> – <span class="ci-ui" data-key="RunNotFoundHint">Der Lauf existiert nicht (mehr) oder gehört zu einem Projekt, das du nicht lesen darfst.</span> | Ein alter Link (der Lauf wurde mit seiner Historie gelöscht) oder ein Projekt, auf das du keinen Zugriff hast. | <span class="ci-ui" data-key="NavIndexingJobs">Indizierungsjobs</span> führt zurück zur Liste. |
+| <span class="ci-msg" data-key="RunLoadFailed">Der Lauf konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | Versuche es erneut; prüfe das Serverprotokoll. |
 | *The project has no enabled source folders.* (Warnung, Phase `scan`) | Alle Ordner des Projekts sind deaktiviert oder entfernt. | Füge auf der Projektseite einen Ordner hinzu oder aktiviere einen. |
 | *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (Fehler des Laufs) | Zwei Ordner des Projekts sind verschiedene Worktrees oder Branches desselben Repositorys. | Behalte einen davon oder lege sie in getrennten Projekten ab. |
 
@@ -389,11 +389,11 @@ Läufe und ihre Diagnosen werden standardmässig 365 Tage aufbewahrt (*Aufbewahr
 
 - **Ist meine Änderung im Index?** Suche den neuesten Lauf des Projekts in der Historie; wenn er *Erfolgreich* ist und sein Zeitpunkt *Eingereiht*
   nach deinem Commit liegt, ist die Änderung indiziert.
-- **Warum fehlt eine Datei?** Gib einen Teil ihres Pfads in <span class="ci-ui">Dateipfad enthält</span> ein, wende den Filter an und öffne das Protokoll des Laufs:
+- **Warum fehlt eine Datei?** Gib einen Teil ihres Pfads in <span class="ci-ui" data-key="FileContains">Dateipfad enthält</span> ein, wende den Filter an und öffne das Protokoll des Laufs:
   Der Eintrag zeigt, ob die Datei übersprungen wurde (zum Beispiel als generierter Code) oder fehlgeschlagen ist.
 - **Ein Lauf ist langsam.** Öffne die Laufseite: Die Phasendauer zeigt, ob Lesen, Analysieren oder Einbetten die Zeit beansprucht. Das Einbetten
   nimmt nach einem Wechsel des Embedding-Modells den grössten Teil der Zeit ein; ein schnelleres Modell oder eine GPU hilft (siehe [Modelle & Embeddings](./models-and-embeddings)).
-- **Ein Bericht zu einem Vorfall.** Filtere die Historie nach dem Status <span class="ci-ui">Fehlgeschlagen</span> und exportiere das Laufprotokoll als CSV.
+- **Ein Bericht zu einem Vorfall.** Filtere die Historie nach dem Status <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span> und exportiere das Laufprotokoll als CSV.
 
 ## Verwandte Seiten {#related-pages}
 

@@ -16,7 +16,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. نموذج تسجيل الدخول المحلي (<span class="ci-ui">اسم المستخدم</span>، <span class="ci-ui">كلمة المرور</span>، <span class="ci-ui">تسجيل الدخول</span>): للحسابات المحلية، حتى عند تفعيل تسجيل الدخول الموحّد.
+1. نموذج تسجيل الدخول المحلي (<span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span>، <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span>، <span class="ci-ui" data-key="MailLinkButton">تسجيل الدخول</span>): للحسابات المحلية، حتى عند تفعيل تسجيل الدخول الموحّد.
 2. زر موفّر الهوية، ويعرض نص `ContextIndex:Oidc:DisplayName` (القيمة الافتراضية `Company sign-in`)، ولا يظهر إلا عند تفعيل تسجيل الدخول الموحّد.
 
 ## إعداد موفّر الهوية {#configure-the-identity-provider}
@@ -89,7 +89,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 :::
 
-تحمل حسابات تسجيل الدخول الموحّد شارة <span class="ci-ui">خارجي</span> في «المستخدمون والوصول»، وليس لها كلمة مرور ولا زر <span class="ci-ui">إعادة تعيين كلمة المرور</span>.
+تحمل حسابات تسجيل الدخول الموحّد شارة <span class="ci-ui" data-key="ExternalAccount">خارجي</span> في «المستخدمون والوصول»، وليس لها كلمة مرور ولا زر <span class="ci-ui" data-key="ResetPassword">إعادة تعيين كلمة المرور</span>.
 
 ## الجلسات {#sessions}
 
@@ -102,7 +102,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## الرسائل والحلول {#messages-and-solutions}
 
-تنتهي كل محاولة فاشلة في صفحة تسجيل الدخول مع الرسالة <span class="ci-msg">فشل تسجيل الدخول الخارجي أو أنه غير مسموح به.</span> ويوضح [سجل التدقيق](./security-and-audit) السبب:
+تنتهي كل محاولة فاشلة في صفحة تسجيل الدخول مع الرسالة <span class="ci-msg" data-key="LoginExternalFailed">فشل تسجيل الدخول الخارجي أو أنه غير مسموح به.</span> ويوضح [سجل التدقيق](./security-and-audit) السبب:
 
 | إجراء التدقيق | السبب | الحل |
 |---|---|---|
@@ -113,7 +113,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | `login.external-succeeded` | نجح تسجيل الدخول. | |
 | `user.provisioned-external` | أُنشئ حساب عند أول تسجيل دخول (*التفاصيل*: الدور). | |
 
-تعرض صفحة **الإدارة ← التشخيص** بند <span class="ci-ui">تسجيل الدخول الخارجي (OIDC)</span> مع نص الزر والجهة المعتمدة، فيتأكد بذلك ما قرأه الخادم من إعداداته. ولمزيد من المساعدة: [مشكلات تسجيل الدخول](../troubleshooting/sign-in-problems).
+تعرض صفحة **الإدارة ← التشخيص** بند <span class="ci-ui" data-key="ExternalSignIn">تسجيل الدخول الخارجي (OIDC)</span> مع نص الزر والجهة المعتمدة، فيتأكد بذلك ما قرأه الخادم من إعداداته. ولمزيد من المساعدة: [مشكلات تسجيل الدخول](../troubleshooting/sign-in-problems).
 
 ## حالات الاستخدام {#use-cases}
 

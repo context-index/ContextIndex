@@ -68,8 +68,8 @@ quelques décisions réfléchies. Cette page constitue la liste de contrôle ; 
 - Utilisez PostgreSQL pour un serveur d'équipe, avec un rôle propre à ContextIndex plutôt que le superutilisateur.
 - Pour les bases de données de projet, utilisez un rôle de provisionnement doté de `CREATEDB` (sans être superutilisateur) et un **rôle d'exécution** distinct dépourvu de ce privilège
   ([Connexions aux bases de données](./database-connections)). ContextIndex lit et écrit dans les bases de données de projet uniquement avec le rôle d'exécution.
-- Chiffrez la connexion au serveur de base de données : <span class="ci-ui">Mode SSL/TLS</span> sur *Exiger* avec
-  <span class="ci-ui">Validation du certificat</span> sur *Autorité de certification et nom d'hôte*, et le certificat racine du serveur dans
+- Chiffrez la connexion au serveur de base de données : <span class="ci-ui" data-key="TlsMode">Mode SSL/TLS</span> sur *Exiger* avec
+  <span class="ci-ui" data-key="CertificateValidation">Validation du certificat</span> sur *Autorité de certification et nom d'hôte*, et le certificat racine du serveur dans
   `<data>/certificates` lorsqu'il ne figure pas dans le magasin de confiance du système.
 - Conservez la chaîne de connexion dans une variable d'environnement ou un magasin de secrets, jamais dans un fichier `appsettings.json` sous gestion de versions.
 - Conservez `ContextIndex:Database:Migrations:AutomaticUpgrade` sur `Safe`, afin qu'un schéma PostgreSQL ne soit mis à niveau qu'après confirmation

@@ -100,8 +100,8 @@ Lass das Fenster offen: Wenn du es schliesst, wird ContextIndex beendet. Wie du 
 
 1. **Datenbank**: Behalte SQLite bei. Du musst nichts eingeben.
 2. **Administrator**: Behalte den Benutzernamen `admin` bei, gib zweimal ein Passwort mit mindestens 12 Zeichen (darunter mindestens 4 verschiedene
-   Zeichen) ein, kopiere das <span class="ci-ui">Einrichtungs-Token</span> aus dem Terminal und wähle
-   <span class="ci-ui">Administrator anlegen</span>.
+   Zeichen) ein, kopiere das <span class="ci-ui" data-key="SetupToken">Einrichtungs-Token</span> aus dem Terminal und wähle
+   <span class="ci-ui" data-key="CreateAdministrator">Administrator anlegen</span>.
 
 Speichere anschliessend die 10 **Wiederherstellungscodes** des Administrators (herunterladen, kopieren oder ausdrucken: Damit erhältst du wieder Zugriff, wenn du das Passwort
 vergessen hast) und richte E-Mail ein oder überspringe diesen Schritt. Du bist angemeldet und siehst die Übersicht.
@@ -112,29 +112,29 @@ Alle Felder und Meldungen dieser Seite: [Ersteinrichtung](./first-run-setup).
 Die Stichwortsuche funktioniert ohne Modell. Für die semantische und die hybride Suche lädst du das standardmässige Embedding-Modell einmal herunter:
 
 1. Öffne **KI → Modelle & Embeddings** in der Navigation.
-2. Wähle im Modellkatalog für **multilingual-e5-small** <span class="ci-ui">Herunterladen</span> (etwa 135 MB; die Datei wird
+2. Wähle im Modellkatalog für **multilingual-e5-small** <span class="ci-ui" data-key="AiDownload">Herunterladen</span> (etwa 135 MB; die Datei wird
    mit SHA-256 überprüft).
 
 Erledige das vor der Indizierung: Für Projekte, die nach dem Download indiziert werden, werden die Embeddings sofort erstellt. Für zuvor indizierte Projekte
-werden die Embeddings automatisch beim nächsten Indizierungslauf nach dem Download erstellt (Einstellung <span class="ci-ui">Nach einem Modell-Download automatisch indizieren</span>, standardmässig aktiviert).
+werden die Embeddings automatisch beim nächsten Indizierungslauf nach dem Download erstellt (Einstellung <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Nach einem Modell-Download automatisch indizieren</span>, standardmässig aktiviert).
 
 ## 5. Ein Projekt hinzufügen und indizieren {#5-add-a-project-and-index-it}
 
-1. Öffne **Projekte** und wähle <span class="ci-ui">Neues Projekt</span>. Der Assistent hat vier Schritte:
-   <span class="ci-ui">Details</span>, <span class="ci-ui">Quellen</span>, <span class="ci-ui">Indizierung</span> und
-   <span class="ci-ui">Überprüfen</span>.
-2. **Details**: eine <span class="ci-ui">Projekt-ID</span> (Kleinbuchstaben, Ziffern, `-` oder `_`; sie lässt sich später nicht ändern) und einen
-   Namen (<span class="ci-ui">Name</span>).
-3. **Quellen**: Wähle unter <span class="ci-ui">Codeordner</span> oder <span class="ci-ui">Dokumentationsordner</span>
-   <span class="ci-ui">Ordner hinzufügen</span> und gib im Feld <span class="ci-ui">Ordnername</span> einen kurzen Slug wie `src` oder `docs`
-   und im Feld <span class="ci-ui">Absoluter Pfad</span> den Pfad eines Ordners auf diesem Rechner ein, zum Beispiel `C:\src\my-service` oder
+1. Öffne **Projekte** und wähle <span class="ci-ui" data-key="NewProject">Neues Projekt</span>. Der Assistent hat vier Schritte:
+   <span class="ci-ui" data-key="Details">Details</span>, <span class="ci-ui" data-key="ChatSourcesTitle">Quellen</span>, <span class="ci-ui" data-key="BudgetCategoryIndexing">Indizierung</span> und
+   <span class="ci-ui" data-key="ReviewProject">Überprüfen</span>.
+2. **Details**: eine <span class="ci-ui" data-key="ProjectId">Projekt-ID</span> (Kleinbuchstaben, Ziffern, `-` oder `_`; sie lässt sich später nicht ändern) und einen
+   Namen (<span class="ci-ui" data-key="DiagRptName">Name</span>).
+3. **Quellen**: Wähle unter <span class="ci-ui" data-key="CodeFolders">Codeordner</span> oder <span class="ci-ui" data-key="DocumentationFolders">Dokumentationsordner</span>
+   <span class="ci-ui" data-key="AddFolder">Ordner hinzufügen</span> und gib im Feld <span class="ci-ui" data-key="FolderName">Ordnername</span> einen kurzen Slug wie `src` oder `docs`
+   und im Feld <span class="ci-ui" data-key="AbsolutePath">Absoluter Pfad</span> den Pfad eines Ordners auf diesem Rechner ein, zum Beispiel `C:\src\my-service` oder
    `/home/me/src/my-service`. Ein Git-Repository wird automatisch erkannt. Der Ordner wird nur gelesen, niemals verändert.
-4. **Indizierung**: Behalte den Zeitplan <span class="ci-ui">Systemstandard</span> bei (ab Werk alle 30 Minuten, nur geänderte Dateien)
-   oder wähle <span class="ci-ui">Bei Änderung</span>, um kurz nach jeder Änderung zu indizieren.
-5. **Überprüfen**: Wähle <span class="ci-ui">Erstellen und Indizierung starten</span>.
+4. **Indizierung**: Behalte den Zeitplan <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Systemstandard</span> bei (ab Werk alle 30 Minuten, nur geänderte Dateien)
+   oder wähle <span class="ci-ui" data-key="ScheduleOnChange">Bei Änderung</span>, um kurz nach jeder Änderung zu indizieren.
+5. **Überprüfen**: Wähle <span class="ci-ui" data-key="CreateAndIndex">Erstellen und Indizierung starten</span>.
 
 Verfolge den Fortschritt unter **Überwachung → Indizierungsjobs**: Dateien, Embeddings und Fehler werden laufend gezählt. Sobald der Lauf den Status
-<span class="ci-ui">Erfolgreich</span> anzeigt, ist das Projekt durchsuchbar. <span class="ci-ui">Mit Fehlern abgeschlossen</span> bedeutet, dass es
+<span class="ci-ui" data-key="RunStatus_Succeeded">Erfolgreich</span> anzeigt, ist das Projekt durchsuchbar. <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Mit Fehlern abgeschlossen</span> bedeutet, dass es
 durchsuchbar ist, einige Dateien oder Ordner jedoch nicht gelesen werden konnten: Die Diagnose zeigt, welche das sind (siehe
 [Indizierungsprobleme](../troubleshooting/indexing-problems)).
 
@@ -149,7 +149,7 @@ Stichwortsuche und semantische Suche. Siehe [Suche](../user-guide/search).
 Dein Coding-Agent startet den lokalen MCP-Server von ContextIndex selbst (`contextindex mcp`, stdio) und liest denselben Index. Der Webhost muss
 dafür nicht laufen, hält den Index aber aktuell.
 
-Öffne **Entwickler → Integrationen & MCP**. Der Tab <span class="ci-ui">Lokal · stdio</span> zeigt fertige Konfigurationsbeispiele mit dem Pfad
+Öffne **Entwickler → Integrationen & MCP**. Der Tab <span class="ci-ui" data-key="LocalStdioTab">Lokal · stdio</span> zeigt fertige Konfigurationsbeispiele mit dem Pfad
 deines Datenverzeichnisses. Verwende den **absoluten Pfad** von `cli/contextindex` (`cli\contextindex.exe` unter Windows) im entpackten Ordner.
 
 **Claude Code:**
@@ -191,7 +191,7 @@ dein Projekt auf. Ab jetzt kann er deinen Code und deine Dokumentation durchsuch
 :::tip[Agenten auf anderen Rechnern]
 
 Ein Agent auf einem anderen Rechner verbindet sich über HTTP mit `http(s)://<host>/mcp`, mit einem API-Schlüssel (**Entwickler → API-Zugriff**) oder OAuth.
-Der Tab <span class="ci-ui">Remote · HTTP</span> auf derselben Seite enthält die Konfigurationsbeispiele. Siehe [Einen Client verbinden](../mcp/connect-a-client).
+Der Tab <span class="ci-ui" data-key="RemoteHttpTab">Remote · HTTP</span> auf derselben Seite enthält die Konfigurationsbeispiele. Siehe [Einen Client verbinden](../mcp/connect-a-client).
 
 :::
 

@@ -46,7 +46,7 @@ token'ı günlüğünden okuyun:
 | launchd | plist dosyasında belirtilen günlük dosyası (`StandardOutPath` / `StandardErrorPath`) |
 | Docker | `docker logs <container>` veya `docker compose logs contextindex` |
 
-Token 30 dakika geçerlidir. Yeni bir token için kurulum sayfasında <span class="ci-ui">Yeni token iste</span> seçeneğini seçin
+Token 30 dakika geçerlidir. Yeni bir token için kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini seçin
 (token günlükte görünür) veya doğru kuruluma ulaşması için sunucuda **hizmet hesabı olarak**, hizmetin veri dizinini kullanarak
 yeni bir token oluşturun:
 

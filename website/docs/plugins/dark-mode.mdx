@@ -1,0 +1,113 @@
+---
+title: Dark Mode
+description: The dark theme of ContextIndex with the plugin Dark Mode, free from the plugin catalog. What ContextIndex shows without it, how to install it, how it follows the operating system, the licence, what happens to the dark theme of earlier versions, and what stays free.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex comes with a light theme. The plugin **Dark Mode** (`contextindex.dark-mode`, *Appearance: Dark Mode* in the plugin
+list; free from the plugin catalog) adds the **dark theme**: every colour of the interface in dark, with the same contrast rules as the light theme (every text and
+control checked against WCAG 2.2 AA). It is a theme of the [UI contribution points](../administration/plugin-ui.mdx#themes), so it works on every page, in
+every language, also right to left, and on the sign-in pages.
+
+<Screenshot
+  name="dark-mode/overview"
+  alt="The overview of ContextIndex in the theme of the site: light, or dark with the Dark Mode plugin"
+  marks={[
+    {n: 1, region: 'theme'},
+  ]}
+  pending
+/>
+
+1. The theme switch in the top bar.
+
+## At a glance {#at-a-glance}
+
+| | |
+|---|---|
+| **Price** | Free ([free-plugin terms](../administration/plugins#free-plugin-terms)). |
+| **Compatibility** | Every operating system and browser, every language (also right to left) and the sign-in pages; it follows the operating system’s dark preference until a user chooses a theme. |
+| **Package manifest** | ContextIndex ≥ 0.9.0 · API 1.6. No OS, architecture or hardware filter is declared. Install the release built for your [host version](../administration/plugins.mdx#version-lockstep). |
+| **Install** | From the [plugin catalog](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Install</span>, confirm the free-plugin terms, approve the plugin. Details: [Setting it up](#setup). |
+| **Settings** | See [Setting it up](#setup), [For administrators](#administrators). |
+| **Licence** | CISAL 1.0 · [Usage terms](../administration/plugins.mdx#free-plugin-terms) |
+| **Measured** | Every text and control checked against WCAG 2.2 AA, like the light theme. [Performance report](https://performance.contextindex.ch/en/). |
+| **Limitations** | [Without the plugin](#without-plugin) |
+| **Usage statistics** | The plugin counts nothing itself; ContextIndex counts the theme in use (`theme:*`) and the dark theme entry, its dialog and notice (`theme.dark-mode-*`), only when usage statistics are on ([Plugin meters](../administration/usage-statistics#plugin-meters)). |
+
+## Without the plugin {#without-plugin}
+
+- ContextIndex shows its **light theme**, also when the operating system prefers dark. Every page stays fully readable: no dark form
+  controls or scroll bars on light pages, no half-dark colours.
+- The theme switch lists <span class="ci-ui" data-key="ThemeLight">Light theme</span> and
+  <span class="ci-ui" data-key="ThemeDark">Dark theme</span>. The dark theme opens the dialog
+  <span class="ci-ui" data-key="DarkModeDialogTitle_none">Get the dark theme</span>: administrators get
+  <span class="ci-ui" data-key="DarkModeDialogInstall">Install Dark Mode</span> (the plugin's entry under *Administration → Plugins → Store*),
+  other users are asked to turn to an administrator. It works while the store is switched off (`ContextIndex:Commerce:Enabled`): free
+  plugins come from the plugin catalog.
+- The sign-in pages have no theme button.
+- A browser that had chosen the built-in dark theme of earlier versions shows the light theme and a [one-time
+  notice](../user-guide/interface#dark-theme-of-earlier-versions).
+
+## Setting it up {#setup}
+
+1. Open the plugin's entry in the plugin catalog (*Administration → Plugins → Store*, or **Install Dark Mode** in the dialog of the theme
+   switch) and install it. You confirm the free-plugin terms. Or install its
+   package (*Administration → Plugins → Installed → Upload package*) and approve it.
+2. Switch it on: **Switch on and use it** in the dialog of the theme switch, or under *Administration → Plugins → Installed → Upload package* (like every UI contribution).
+3. The theme appears in the theme switch of the top bar as **Dark Mode (plugin)** within a few seconds, without a restart. Pages that are already open pick it up too: the theme switch reads the themes again when its menu opens.
+
+If the theme switch still shows <span class="ci-ui" data-key="ThemeDark">Dark theme</span> after the installation, its dialog shows the plugin's steps (installed, approved, switched on) instead of asking to install it. While the plugin is approved but not switched on, administrators get <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Switch on and use it</span>: it makes the theme available to everyone on the server and applies it for the administrator who clicked; other users keep their own choice. The change is audited (`extension-point.selection-changed`, *via: theme-dialog*) and the dialog offers <span class="ci-ui" data-key="DarkModeDialogUndo">Undo</span>. A hidden theme gets <span class="ci-ui" data-key="DarkModeDialogShowAgain">Show it again</span>; a theme its licence withholds shows the reason and the plugin's row. <span class="ci-ui" data-key="DarkModeDialogWhere">Show where this is set</span> opens the setting.
+
+<Screenshot
+  name="dark-mode/theme-switch"
+  alt="The theme switch with the light theme and Dark Mode (plugin)"
+  marks={[
+    {n: 1, region: 'light'},
+    {n: 2, region: 'dark'},
+  ]}
+  pending
+/>
+
+1. The light theme of ContextIndex.
+2. The dark theme of the plugin.
+
+Every user chooses their theme in their browser; the choice is stored there and applied before the page appears. Until a user chooses,
+the dark theme **follows the operating system**: with a dark system setting ContextIndex starts dark, with a light one light, and it
+changes with the system. On the sign-in pages a sun and moon button switches between the light and the dark theme.
+
+## Licence {#licence}
+
+- **Free**: Dark Mode costs nothing. It is installed from the plugin catalog after you confirm the free-plugin terms, and gets a
+  [free licence for this computer](../administration/plugins.mdx#free-licence) automatically (commercial use included). Without a valid
+  licence the dark theme stays off; once activated, it also works offline until the licence expires plus the grace period.
+
+## Dark theme of earlier versions {#earlier-versions}
+
+Earlier versions had a built-in dark theme, and dark was the default. Since Dark Mode became a plugin:
+
+- A browser that had chosen dark moves to the plugin's theme when the plugin is installed, without a notice.
+- Without the plugin it shows the light theme and, once, the notice
+  <span class="ci-ui" data-key="ThemeNoticeTitle">Dark Mode is now a plugin</span>, with the plugin's catalog entry for administrators.
+- A browser without a stored choice follows the operating system as described above.
+
+## What stays free {#free}
+
+- The light theme with its contrast rules, on every page.
+- **Reduced motion**: with *reduce motion* in the operating system the animations stand still or show their quiet form.
+- **High contrast**: Windows contrast themes (forced colours) apply the system colours in every theme.
+- Readability on a dark operating system without the plugin (see above).
+
+## For administrators {#administrators}
+
+The theme is a UI contribution of the plugin: administrators can hide it for everyone in the list of
+[UI contributions](../administration/plugin-ui.mdx#hiding) (or with `contextindex ui-contributions hide contextindex.dark-mode/appearance/dark`) without
+switching the plugin off; browsers that chose it then show the light theme. Hiding and showing are audited. The anonymous
+[usage statistics](../administration/usage-statistics.mdx) count which theme is in use (light, a plugin theme with a dark or a light base, following the
+system), the theme chosen in the switch, the dark theme entry offered, its dialog shown, used to open the catalog and dismissed, and the
+notice shown, dismissed and used to open the catalog; never who chose
+what.

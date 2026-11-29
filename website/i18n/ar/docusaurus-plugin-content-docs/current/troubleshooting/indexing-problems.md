@@ -9,15 +9,15 @@ description: "تشغيلات الفهرسة التي تفشل أو تكتمل م
 
 | المكان | ما يعرضه |
 |---|---|
-| **المراقبة ← مهام الفهرسة** | <span class="ci-ui">قيد الفهرسة الآن</span> (التقدّم المباشر: الملفات والتضمينات والأخطاء)، و<span class="ci-ui">حالة المشروع</span>، و<span class="ci-ui">قائمة الانتظار وسجل التشغيلات</span> (<span class="ci-ui">انقر على تشغيل لعرض تشخيصه.</span>)، و<span class="ci-ui">تشخيص الفهرسة</span>. |
-| صفحة المشروع | <span class="ci-ui">التشغيلات الأخيرة</span>، و<span class="ci-ui">الفهرسة الآن</span>، و<span class="ci-ui">إعادة بناء كاملة</span>، وتحذيرات بشأن المجلدات. |
-| نظرة عامة | عناصر تستدعي الانتباه مثل <span class="ci-ui">فشل آخر تشغيل فهرسة · …</span>، و<span class="ci-ui">فشل … ملفات · …</span>، و<span class="ci-ui">لم يُفهرَس … بعد</span>، و<span class="ci-ui">… مقاطع في انتظار التضمين</span>، مع <span class="ci-ui">فتح المهمة وإعادة المحاولة</span>. |
+| **المراقبة ← مهام الفهرسة** | <span class="ci-ui" data-key="IndexingNow">قيد الفهرسة الآن</span> (التقدّم المباشر: الملفات والتضمينات والأخطاء)، و<span class="ci-ui" data-key="ProjectStatus">حالة المشروع</span>، و<span class="ci-ui" data-key="RunHistory">قائمة الانتظار وسجل التشغيلات</span> (<span class="ci-ui" data-key="RunHistoryHint">انقر على تشغيل لعرض تشخيصه.</span>)، و<span class="ci-ui" data-key="DiagnosticsTitle">تشخيص الفهرسة</span>. |
+| صفحة المشروع | <span class="ci-ui" data-key="RecentRuns">التشغيلات الأخيرة</span>، و<span class="ci-ui" data-key="IndexNow">الفهرسة الآن</span>، و<span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span>، وتحذيرات بشأن المجلدات. |
+| نظرة عامة | عناصر تستدعي الانتباه مثل <span class="ci-ui">فشل آخر تشغيل فهرسة · …</span>، و<span class="ci-ui">فشل … ملفات · …</span>، و<span class="ci-ui">لم يُفهرَس … بعد</span>، و<span class="ci-ui">… مقاطع في انتظار التضمين</span>، مع <span class="ci-ui" data-key="OpenJobAndRetry">فتح المهمة وإعادة المحاولة</span>. |
 | الإشعارات | <span class="ci-ui">فشلت فهرسة …</span>، و<span class="ci-ui">فشل … ملفات في …</span>، و<span class="ci-ui">فهرس … قديم</span>، و<span class="ci-ui">نموذج التضمين "…" غير متاح</span>. |
 | سجل الخادم | مشكلات مراقب الملفات، وتوفّر Git، وكل ما لا يرتبط بتشغيل واحد. |
 
 :::tip[التشخيصات من مستوى معلومات مخفية افتراضيًا]
 
-تبدأ قائمة التشخيصات بإعداد <span class="ci-ui">الحد الأدنى للخطورة</span> = تحذير. والملفات المتخطاة (الثنائية والمولّدة) تشخيصات من مستوى *معلومات*: اختر تشغيلًا في السجل (فتنتقل القائمة إلى مستوى معلومات)، أو اضبط الحد الأدنى للخطورة على <span class="ci-ui">معلومات</span>.
+تبدأ قائمة التشخيصات بإعداد <span class="ci-ui" data-key="MinimumSeverity">الحد الأدنى للخطورة</span> = تحذير. والملفات المتخطاة (الثنائية والمولّدة) تشخيصات من مستوى *معلومات*: اختر تشغيلًا في السجل (فتنتقل القائمة إلى مستوى معلومات)، أو اضبط الحد الأدنى للخطورة على <span class="ci-ui" data-key="SeverityInfo">معلومات</span>.
 
 :::
 
@@ -25,13 +25,13 @@ description: "تشغيلات الفهرسة التي تفشل أو تكتمل م
 
 | الحالة | المعنى | ما عليك فعله |
 |---|---|---|
-| <span class="ci-ui">في قائمة الانتظار</span> | بانتظار انتهاء تشغيل آخر للمشروع نفسه، أو بسبب كثرة التشغيلات المتزامنة، أو لأن عملية أخرى تفهرس المشروع. | انتظر. راجع [يبقى في قائمة الانتظار](#stays-queued). |
-| <span class="ci-ui">قيد التشغيل</span> | قيد التنفيذ؛ وتبيّن المرحلة موضع التقدّم: <span class="ci-ui">الفحص</span>، أو <span class="ci-ui">فهرسة الملفات</span>، أو <span class="ci-ui">تحليل الكود البرمجي</span>، أو <span class="ci-ui">الربط</span>، أو <span class="ci-ui">التضمين</span>. | – |
-| <span class="ci-ui">ناجح</span> | قُرئ كل شيء؛ وقد توجد تحذيرات. | – |
-| <span class="ci-ui">مكتمل مع أخطاء</span> | يمكن البحث في المشروع، لكن تعذّرت معالجة ملف أو مجلد واحد على الأقل. تنتهي بهذه الحالة أيضًا التشغيلات التي تتضمن مجلدًا رفضته سياسة المصادر أو مجلدًا مفقودًا على القرص، وغالبًا ما يعرض ملخّصها *0 failed*. | افتح تشخيصات التشغيل؛ تُعاد محاولة معالجة الملفات التي فشلت في التشغيل التالي. |
-| <span class="ci-ui">فاشل</span> | توقف التشغيل بسبب خطأ (يُعرض بوصفه خطأ التشغيل، وبوصفه تشخيصًا للمرحلة *run*). | اقرأ الخطأ؛ أصلحه؛ ثم اختر <span class="ci-ui">الفهرسة الآن</span>. |
-| <span class="ci-ui">ملغى</span> | ألغاه مستخدم (*Cancelled.* أو *Cancelled before start.* لتشغيل في قائمة الانتظار)، أو أُلغي بسبب حذف المشروع. | – |
-| <span class="ci-ui">منقطع</span> | توقف ContextIndex أثناء التشغيل (*Interrupted by an application restart.*). | لا يلزم إجراء: يتابع التشغيل التالي بصورة تزايدية؛ ومع تفعيل <span class="ci-ui">الفهرسة عند بدء التشغيل</span> يبدأ تلقائيًا. |
+| <span class="ci-ui" data-key="JobQueued">في قائمة الانتظار</span> | بانتظار انتهاء تشغيل آخر للمشروع نفسه، أو بسبب كثرة التشغيلات المتزامنة، أو لأن عملية أخرى تفهرس المشروع. | انتظر. راجع [يبقى في قائمة الانتظار](#stays-queued). |
+| <span class="ci-ui" data-key="JobRunning">قيد التشغيل</span> | قيد التنفيذ؛ وتبيّن المرحلة موضع التقدّم: <span class="ci-ui" data-key="Phase_scanning">الفحص</span>، أو <span class="ci-ui" data-key="Phase_indexing">فهرسة الملفات</span>، أو <span class="ci-ui" data-key="Phase_analyzing-corpus">تحليل الكود البرمجي</span>، أو <span class="ci-ui" data-key="PhaseLinkMs">الربط</span>، أو <span class="ci-ui" data-key="PhaseEmbedMs">التضمين</span>. | – |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">ناجح</span> | قُرئ كل شيء؛ وقد توجد تحذيرات. | – |
+| <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">مكتمل مع أخطاء</span> | يمكن البحث في المشروع، لكن تعذّرت معالجة ملف أو مجلد واحد على الأقل. تنتهي بهذه الحالة أيضًا التشغيلات التي تتضمن مجلدًا رفضته سياسة المصادر أو مجلدًا مفقودًا على القرص، وغالبًا ما يعرض ملخّصها *0 failed*. | افتح تشخيصات التشغيل؛ تُعاد محاولة معالجة الملفات التي فشلت في التشغيل التالي. |
+| <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span> | توقف التشغيل بسبب خطأ (يُعرض بوصفه خطأ التشغيل، وبوصفه تشخيصًا للمرحلة *run*). | اقرأ الخطأ؛ أصلحه؛ ثم اختر <span class="ci-ui" data-key="IndexNow">الفهرسة الآن</span>. |
+| <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">ملغى</span> | ألغاه مستخدم (*Cancelled.* أو *Cancelled before start.* لتشغيل في قائمة الانتظار)، أو أُلغي بسبب حذف المشروع. | – |
+| <span class="ci-ui" data-key="RunStatus_Interrupted">منقطع</span> | توقف ContextIndex أثناء التشغيل (*Interrupted by an application restart.*). | لا يلزم إجراء: يتابع التشغيل التالي بصورة تزايدية؛ ومع تفعيل <span class="ci-ui" data-key="IndexOnStartup">الفهرسة عند بدء التشغيل</span> يبدأ تلقائيًا. |
 
 يظهر ملخّص التشغيل، على سبيل المثال، بالشكل `12 added, 3 changed, 0 renamed, 1 deleted, 5,402 unchanged, 0 failed; 17 unresolved
 relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض التضمينات مفقودة).
@@ -57,7 +57,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 | *device paths (\\?\…, \\.\…) are not accepted. …* | مسار جهاز في Windows. | أدخل مسار محرك أقراص (`C:\…`) أو مسار UNC. |
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | رابط معطّل في المسار. | أصلح الرابط أو سجّل هدفه مباشرةً. |
 
-تُقرأ الجذور عند بدء التشغيل: أعد التشغيل بعد تغييرها. تعرض **الإدارة ← التشخيص ← سياسة مجلدات المصادر** كل مجلد مسجّل يخالف السياسة (<span class="ci-ui">… مجلدات مسجَّلة تخالف سياسة المصادر ولا تُفهرس</span>)، مع مفتاح الإعداد الذي يسمح به. أما المواقع التي لا يمكن السماح بها بأي إعداد فتظهر لها الرسالة <span class="ci-ui">لا يمكن للإعدادات السماح بهذا الموقع: غيّر مسار المجلد أو أزل المجلد.</span>
+تُقرأ الجذور عند بدء التشغيل: أعد التشغيل بعد تغييرها. تعرض **الإدارة ← التشخيص ← سياسة مجلدات المصادر** كل مجلد مسجّل يخالف السياسة (<span class="ci-ui">… مجلدات مسجَّلة تخالف سياسة المصادر ولا تُفهرس</span>)، مع مفتاح الإعداد الذي يسمح به. أما المواقع التي لا يمكن السماح بها بأي إعداد فتظهر لها الرسالة <span class="ci-ui" data-key="SourcePolicyNotFixable">لا يمكن للإعدادات السماح بهذا الموقع: غيّر مسار المجلد أو أزل المجلد.</span>
 
 ### المجلد مفقود أو يتعذّر قراءته {#the-folder-is-missing-or-unreadable}
 
@@ -67,10 +67,10 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 | `Scanning '<name>' failed after <n> attempt(s): <message>` | فشل سرد محتويات المجلد بعد إعادة المحاولة (3 محاولات افتراضيًا). | اقرأ الرسالة الداخلية (أدناه). |
 | `Cannot read directory '<path>': Access to the path '…' is denied.` (تحذير) | لا يوجد إذن قراءة لمجلد فرعي. | امنح الحساب الذي يشغّل ContextIndex حق الوصول للقراءة. ما دام الفحص غير مكتمل، **لا** تُزال الملفات المفقودة من الفهرس: `The scan was incomplete; <n> missing file(s) were kept in the index for safety.` |
 | `Could not read file: …` (خطأ، مع عدد المحاولات) | تعذّرت قراءة ملف، مثلًا لأن برنامجًا آخر يقفله أو لعدم توفّر الإذن. تظل نسخته السابقة قابلة للبحث. | أصلح الإذن؛ يعيد التشغيل التالي المحاولة. |
-| `The project has no enabled source folders.` | جميع المجلدات معطّلة، أو لا توجد مجلدات. | أضف مجلدًا أو فعّله (<span class="ci-ui">أضف مجلد مصدر واحدًا على الأقل لفهرسة هذا المشروع.</span>). |
+| `The project has no enabled source folders.` | جميع المجلدات معطّلة، أو لا توجد مجلدات. | أضف مجلدًا أو فعّله (<span class="ci-ui" data-key="NoFoldersHint">أضف مجلد مصدر واحدًا على الأقل لفهرسة هذا المشروع.</span>). |
 
-عند حفظ مجلد، يُفحص المسار: <span class="ci-msg">المجلد غير موجود أو لا يستطيع الخادم الوصول إليه.</span>
-تذكّر أن المسار يقع **على الخادم** (في Docker: المسار داخل الحاوية، `/sources/...`). لا يفحص ContextIndex المجلد قبل الحفظ: <span class="ci-ui">لا يفحص ContextIndex المجلدات قبل الحفظ، بل يعرض أول تشغيل للفهرسة أعداد الملفات والملفات المتخطاة والأخطاء.</span>
+عند حفظ مجلد، يُفحص المسار: <span class="ci-msg" data-key="SourcePathDoesNotExist">المجلد غير موجود أو لا يستطيع الخادم الوصول إليه.</span>
+تذكّر أن المسار يقع **على الخادم** (في Docker: المسار داخل الحاوية، `/sources/...`). لا يفحص ContextIndex المجلد قبل الحفظ: <span class="ci-ui" data-key="NoDryRunHint">لا يفحص ContextIndex المجلدات قبل الحفظ، بل يعرض أول تشغيل للفهرسة أعداد الملفات والملفات المتخطاة والأخطاء.</span>
 
 ### Git {#git}
 
@@ -79,11 +79,11 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 | `Git is not installed or not on PATH.`، أو في السجل `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git غير موجود. تُقرأ مجلدات أشجار العمل بوصفها مجلدات عادية؛ ولا يمكن قراءة المجلدات ذات مرجع Git أو نسخة مرآتية بعيدة. | ثبّت Git وأضفه إلى `PATH` للحساب الذي يشغّل ContextIndex (ويشمل ذلك الخدمات ووكلاء التشغيل (launch agents)). |
 | لا تظهر مؤشرات الفرع أو الإيداع أو التغييرات غير المودَعة للمستودع | يرفض Git المستودع لأنه مملوك لمستخدم آخر (*dubious ownership*)؛ ويُقرأ المجلد في صورة ملفات عادية. | شغّل ContextIndex بحساب المالك، أو اضبط `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` للمستودعات الموثوقة. |
 | `Git ref '<ref>' was not found: …` | الفرع أو الوسم أو الإيداع غير موجود (أو رفض Git المستودع، راجع أعلاه). | صحّح المرجع؛ واجلبه إلى المستودع. |
-| `'<path>' is no longer a Git working tree.` | أُزيل مجلد `.git` أو نُقل. | أصلح المستودع، أو اضبط وضع Git على <span class="ci-ui">نظام الملفات فقط</span>. |
+| `'<path>' is no longer a Git working tree.` | أُزيل مجلد `.git` أو نُقل. | أصلح المستودع، أو اضبط وضع Git على <span class="ci-ui" data-key="GitModeNone">نظام الملفات فقط</span>. |
 | `Cloning the remote mirror failed: …` | URL غير صحيح، أو لا يوجد اتصال بالشبكة، أو فشلت المصادقة. لا يطلب ContextIndex بيانات الاعتماد مطلقًا (لا مطالبات ولا وكيل SSH). | استخدم URL دون بيانات اعتماد مضمّنة، واضبط مفتاح SSH باستخدام `ContextIndex:Git:SshCommand` (مثل `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`)، واسمح بالمضيف. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (تحذير) | تعذّر الوصول إلى المستودع البعيد هذه المرة. | تُفهرس آخر حالة جُلبت؛ أصلح الاتصال بالشبكة أو بيانات الاعتماد. |
 | `git … exceeded <n> s.` | استغرق Git أكثر من 5 دقائق (لسرد المحتويات) أو 30 دقيقة (للاستنساخ أو الجلب). | تحقّق من المستودع والشبكة؛ قد تحتاج المستودعات الضخمة جدًا إلى استنساخ أولي يدوي. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | يمثّل مجلدان شجرتَي عمل أو فرعين مختلفين من المستودع نفسه، ويمنع ذلك إعداد <span class="ci-ui">خلط أشجار العمل/الفروع لمستودع واحد في مشروع</span> (الإعداد الافتراضي في الوضع المركزي). | ضع كل شجرة عمل في مشروع خاص بها، أو فهرِس الفرع الآخر بوصفه لقطة (وضع Git <span class="ci-ui">فرع / وسم / إيداع</span>)، أو عطّل أحد المجلدين. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | يمثّل مجلدان شجرتَي عمل أو فرعين مختلفين من المستودع نفسه، ويمنع ذلك إعداد <span class="ci-ui" data-key="WorktreeMixingPolicy">خلط أشجار العمل/الفروع لمستودع واحد في مشروع</span> (الإعداد الافتراضي في الوضع المركزي). | ضع كل شجرة عمل في مشروع خاص بها، أو فهرِس الفرع الآخر بوصفه لقطة (وضع Git <span class="ci-ui" data-key="GitModeRef">فرع / وسم / إيداع</span>)، أو عطّل أحد المجلدين. |
 
 ## الملفات المفقودة من الفهرس {#files-that-are-missing-from-the-index}
 
@@ -91,14 +91,14 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 | السبب | التفاصيل | ما عليك تغييره |
 |---|---|---|
-| الامتداد غير مضمَّن | مجلدات التوثيق: `.md .markdown .txt .html .htm .mmd .mermaid .svg` و`.sql`. مجلدات الكود البرمجي: امتدادات ملفات الكود والإعدادات للغات المدعومة، إضافةً إلى `.md .markdown .txt`. لا تُضمَّن `.xml` و`.pdf` و`.docx` و`.rst` و`.adoc` افتراضيًا. تحل قائمة <span class="ci-ui">الامتدادات المضمَّنة</span> في المجلد محل القيم الافتراضية بالكامل. | الإدارة ← الإعدادات: <span class="ci-ui">امتدادات ملفات التوثيق</span>، و<span class="ci-ui">امتدادات ملفات الكود البرمجي</span>؛ أو قائمة المجلد؛ أو نوع المجلد <span class="ci-ui">مختلط</span>. |
-| يوجد نمط استثناء مطابق | تستثني <span class="ci-ui">أنماط الاستثناء العامة</span> المجلدات `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` وغيرها، إضافةً إلى الملفات المولّدة وملفات القفل (`*.min.js`، و`*.g.cs`، و`*.Designer.cs`، و`*.lock`، و`package-lock.json`، و`go.sum`، …). | أزل النمط ضمن الإعدادات، أو تحقّق من <span class="ci-ui">أنماط الاستثناء</span> في المجلد. |
-| `.gitignore` | عند تفعيل <span class="ci-ui">احترام .gitignore</span> (مفعَّل افتراضيًا)، لا تُفهرس الملفات التي يتجاهلها Git. تُفهرس الملفات المتتبَّعة حتى إن طابقت `.gitignore`. | عطّل هذا الإعداد للمجلد إذا كنت بحاجة إلى الملفات المتجاهَلة. |
-| كبير جدًا | تُتخطّى الملفات التي يتجاوز حجمها <span class="ci-ui">الحد الأقصى لحجم الملف (KB)</span> الساري (حدّ المجلد، وإلا فحدّ المشروع، وإلا فالقيمة الافتراضية للخادم البالغة 256 MB؛ وبحد أقصى 4 GB) ويُبلَّغ عنها: تشخيص تحذيري *Skipped: … is larger than the maximum file size of …* وإدخال ضمن <span class="ci-ui">الملفات المتخطّاة والمقيَّدة</span> في صفحة التشغيل وفي علامة تبويب الجودة للمشروع. يُزال الملف الذي ينمو حجمه ليتجاوز الحد من الفهرس في التشغيل التالي. | <span class="ci-ui">رفع الحد إلى …</span> بجانب المجلد (بنقرة واحدة، ويُسجَّل في سجل التدقيق)، أو الحدود في صفحة المشروع وضمن الإعدادات. راجع [الملفات الكبيرة](../user-guide/large-files.md). |
+| الامتداد غير مضمَّن | مجلدات التوثيق: `.md .markdown .txt .html .htm .mmd .mermaid .svg` و`.sql`. مجلدات الكود البرمجي: امتدادات ملفات الكود والإعدادات للغات المدعومة، إضافةً إلى `.md .markdown .txt`. لا تُضمَّن `.xml` و`.pdf` و`.docx` و`.rst` و`.adoc` افتراضيًا. تحل قائمة <span class="ci-ui" data-key="IncludeExtensions">الامتدادات المضمَّنة</span> في المجلد محل القيم الافتراضية بالكامل. | الإدارة ← الإعدادات: <span class="ci-ui" data-key="DocumentationExtensions">امتدادات ملفات التوثيق</span>، و<span class="ci-ui" data-key="CodeExtensions">امتدادات ملفات الكود البرمجي</span>؛ أو قائمة المجلد؛ أو نوع المجلد <span class="ci-ui" data-key="KindMixed">مختلط</span>. |
+| يوجد نمط استثناء مطابق | تستثني <span class="ci-ui" data-key="GlobalExcludePatterns">أنماط الاستثناء العامة</span> المجلدات `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` وغيرها، إضافةً إلى الملفات المولّدة وملفات القفل (`*.min.js`، و`*.g.cs`، و`*.Designer.cs`، و`*.lock`، و`package-lock.json`، و`go.sum`، …). | أزل النمط ضمن الإعدادات، أو تحقّق من <span class="ci-ui" data-key="ExcludePatterns">أنماط الاستثناء</span> في المجلد. |
+| `.gitignore` | عند تفعيل <span class="ci-ui" data-key="RespectGitIgnore">احترام .gitignore</span> (مفعَّل افتراضيًا)، لا تُفهرس الملفات التي يتجاهلها Git. تُفهرس الملفات المتتبَّعة حتى إن طابقت `.gitignore`. | عطّل هذا الإعداد للمجلد إذا كنت بحاجة إلى الملفات المتجاهَلة. |
+| كبير جدًا | تُتخطّى الملفات التي يتجاوز حجمها <span class="ci-ui" data-key="MaxFileSizeKb">الحد الأقصى لحجم الملف (KB)</span> الساري (حدّ المجلد، وإلا فحدّ المشروع، وإلا فالقيمة الافتراضية للخادم البالغة 256 MB؛ وبحد أقصى 4 GB) ويُبلَّغ عنها: تشخيص تحذيري *Skipped: … is larger than the maximum file size of …* وإدخال ضمن <span class="ci-ui" data-key="FileLimitsTitle">الملفات المتخطّاة والمقيَّدة</span> في صفحة التشغيل وفي علامة تبويب الجودة للمشروع. يُزال الملف الذي ينمو حجمه ليتجاوز الحد من الفهرس في التشغيل التالي. | <span class="ci-ui">رفع الحد إلى …</span> بجانب المجلد (بنقرة واحدة، ويُسجَّل في سجل التدقيق)، أو الحدود في صفحة المشروع وضمن الإعدادات. راجع [الملفات الكبيرة](../user-guide/large-files.md). |
 | ملف يحتوي على أسرار | لا تُفهرس **مطلقًا** ملفات `.env` و`.env.*` (باستثناء القوالب مثل `.env.example`)، والمفاتيح والشهادات (`.pem`، و`.key`، و`.pfx`، و`.p12`، …)، وملفات بيانات الاعتماد (`credentials.json`، و`.npmrc`، و`.pypirc`، و`nuget.config`، و`kubeconfig`، …)، وأي شيء داخل `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/`، وملفات الإعدادات التي يحتوي اسمها على *secret*. | غير قابل للضبط، بحكم التصميم. |
-| ملف ثنائي أو مولَّد | *Skipped binary file.* (بايت NUL أو عدد كبير من محارف التحكّم في البداية) و*Skipped generated file.* (علامات مثل `<auto-generated`، و`@generated`، و`Code generated by`، و`DO NOT EDIT`) تشخيصات من مستوى معلومات، وتُسرد مع سببها ضمن <span class="ci-ui">الملفات المتخطّاة والمقيَّدة</span>. ويُتعرَّف على النوع من المحتوى، لا من الحجم أبدًا. | غير قابل للضبط. |
+| ملف ثنائي أو مولَّد | *Skipped binary file.* (بايت NUL أو عدد كبير من محارف التحكّم في البداية) و*Skipped generated file.* (علامات مثل `<auto-generated`، و`@generated`، و`Code generated by`، و`DO NOT EDIT`) تشخيصات من مستوى معلومات، وتُسرد مع سببها ضمن <span class="ci-ui" data-key="FileLimitsTitle">الملفات المتخطّاة والمقيَّدة</span>. ويُتعرَّف على النوع من المحتوى، لا من الحجم أبدًا. | غير قابل للضبط. |
 | رابط رمزي | لا تُتبَع الروابط ونقاط إعادة التحليل داخل المجلد. وتُتخطّى وحدات Git الفرعية. | سجّل هدف الرابط أو الوحدة الفرعية بوصفه مجلدًا مستقلًا. |
-| لم يُفهرس بعد | الجدول مضبوط على <span class="ci-ui">يدوي</span>، أو لم يحِن موعد الفاصل الزمني التالي. | <span class="ci-ui">الفهرسة الآن</span>. |
+| لم يُفهرس بعد | الجدول مضبوط على <span class="ci-ui" data-key="IndexingModeManual">يدوي</span>، أو لم يحِن موعد الفاصل الزمني التالي. | <span class="ci-ui" data-key="IndexNow">الفهرسة الآن</span>. |
 
 تُقرأ الملفات النصية التي لا يصحّ ترميزها بصيغة UTF-8 باستخدام Windows-1252، وتُسرد بالسبب *الترميز*. ويُبلَّغ عن كثرة الأنماط أو الأنماط غير الصالحة بالرسالة
 `Invalid pattern '<pattern>': <reason>`.
@@ -115,7 +115,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | خادم تضمين خارجي (Ollama أو متوافق مع OpenAI) متوقف عن العمل. | شغّله، أو غيّر الملف التعريفي. |
 | <span class="ci-ui">نموذج التضمين "…" غير متاح</span>: *يعود البحث الدلالي إلى البحث بالكلمات المفتاحية، ولا تُحسب تضمينات المقاطع الجديدة.* | الحالة نفسها، في إشعار. | كما سبق. |
 
-يؤدي تغيير نموذج المشروع أو ملفه التعريفي إلى إعادة تضمين المشروع بأكمله في تشغيله التالي (<span class="ci-ui">يؤدي تغيير النموذج إلى إعادة تضمين المشروع في تشغيل الفهرسة التالي.</span>)؛ ولا تُخلط متجهات النماذج المختلفة مطلقًا.
+يؤدي تغيير نموذج المشروع أو ملفه التعريفي إلى إعادة تضمين المشروع بأكمله في تشغيله التالي (<span class="ci-ui" data-key="EmbeddingProfileHint">يؤدي تغيير النموذج إلى إعادة تضمين المشروع في تشغيل الفهرسة التالي.</span>)؛ ولا تُخلط متجهات النماذج المختلفة مطلقًا.
 
 ## يبقى في قائمة الانتظار {#stays-queued}
 
@@ -131,14 +131,14 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 لا يوجد حد زمني للتشغيل بأكمله، لكنّ لأجزائه حدودًا: يتوقف المحلّل بعد 60 ثانية لكل ملف
 (`Analyzer '<id>' timed out after 60 s.`)، ويُوقف مؤقتًا لبقية التشغيل بعد 25 إخفاقًا متتاليًا
-(`Analyzer '<id>' is disabled for this run after repeated failures.`، ويظهر بالحالة <span class="ci-ui">متوقف مؤقتًا (إخفاقات متكررة)</span>)؛
+(`Analyzer '<id>' is disabled for this run after repeated failures.`، ويظهر بالحالة <span class="ci-ui" data-key="CircuitOpen">متوقف مؤقتًا (إخفاقات متكررة)</span>)؛
 وتتوقف أوامر Git بعد 5 أو 30 دقيقة.
 
 - **يستغرق التشغيل الأول لمستودع كبير** عدة دقائق (وفق القياس: نحو 3 دقائق لـ 5,500 ملف دون تضمينات)، إضافةً إلى وقت إنشاء التضمينات. لا تقرأ التشغيلات اللاحقة إلا التغييرات.
-- **حد CPU**: لا تتجاوز الفهرسة <span class="ci-ui">حد استخدام المعالج للفهرسة</span> (الافتراضي 50 % من مؤشرات ترابط المعالج،
+- **حد CPU**: لا تتجاوز الفهرسة <span class="ci-ui" data-key="IndexingMaxCpuPercent">حد استخدام المعالج للفهرسة</span> (الافتراضي 50 % من مؤشرات ترابط المعالج،
   الإدارة ← الإعدادات). ارفعه لتسريع الفهرسة على جهاز لا تعمل عليه.
 - **حلول C# الكبيرة**: يُحلّل كود C# الضخم جدًا على مستوى البنية النحوية فقط (`C# corpus too large for semantic analysis …`)، وهذا أسرع.
-- **ألغِ** التشغيل باستخدام <span class="ci-ui">إلغاء التشغيل</span> في سجل التشغيلات؛ وسيتوقف عند الملف التالي.
+- **ألغِ** التشغيل باستخدام <span class="ci-ui" data-key="CancelRun">إلغاء التشغيل</span> في سجل التشغيلات؛ وسيتوقف عند الملف التالي.
 
 ## قواعد البيانات {#databases}
 
@@ -176,7 +176,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
 
 لم يعد تعذّر مراقبة مجلد في مشروع يعمل بوضع المراقبة، أو توقف أداة مراقبته بسبب خطأ، يمرّ دون تنبيه (كانت الإصدارات السابقة تكتفي بتدوين ذلك في السجل، وتتوقف فهرسة التغييرات دون تنبيه):
 
-- تعرض **صفحة المشروع** التحذير <span class="ci-ui">التغييرات غير مراقَبة.</span> مع السبب، مثل
+- تعرض **صفحة المشروع** التحذير <span class="ci-ui" data-key="WatchProblemTitle">التغييرات غير مراقَبة.</span> مع السبب، مثل
   <span class="ci-msg">لا يمكن مراقبة التغييرات في المجلد '…': بلغ نظام التشغيل الحد الأقصى لمراقبة الملفات (Linux: ارفع fs.inotify.max_user_watches وfs.inotify.max_user_instances). إلى أن تعمل المراقبة، تُفهرس التغييرات بالتشغيل اليدوي.</span>، أو
   <span class="ci-msg">لا يمكن مراقبة التغييرات في المجلد '…': …</span> و<span class="ci-msg">توقفت مراقبة التغييرات في المجلد
   '…': …</span> مع خطأ نظام التشغيل.
@@ -184,7 +184,7 @@ relations; 340 chunks embedded` (مع `, … pending` عندما تظل بعض �
   المشروع): <span class="ci-ui">… المشروع في وضع المراقبة: ابدأ الفهرسة يدويًا لالتقاط التغييرات إلى أن تعمل المراقبة من جديد.</span> يُحلّ تلقائيًا بمجرد استئناف مراقبة المجلد.
 - يُعاد إعداد أداة المراقبة التي توقفت في دورة المجدوِل التالية، لذلك تزول المشكلة العابرة تلقائيًا.
 
-حتى ذلك الحين، ابدأ التشغيلات يدويًا (<span class="ci-ui">الفهرسة الآن</span>) أو حوّل المشروع إلى وضع *فاصل زمني*. على **Linux**،
+حتى ذلك الحين، ابدأ التشغيلات يدويًا (<span class="ci-ui" data-key="IndexNow">الفهرسة الآن</span>) أو حوّل المشروع إلى وضع *فاصل زمني*. على **Linux**،
 يكون السبب المعتاد في المستودعات الكبيرة هو حد inotify في النواة: يحتاج كل مجلد خاضع للمراقبة إلى مراقب، وتحتاج كل عملية مراقبة إلى مثيل.
 تحقّق من الحدود وارفعها (بصلاحيات root):
 

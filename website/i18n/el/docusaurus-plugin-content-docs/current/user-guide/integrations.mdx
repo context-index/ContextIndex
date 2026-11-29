@@ -25,14 +25,14 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Όλα τα εργαλεία είναι μόνο για ανάγνωση για τα αποθετήριά σας</span>: εμφανίζεται επειδή κάθε εργαλείο MCP του διακομιστή έχει επισημανθεί
+1. <span class="ci-ui" data-key="AllToolsReadOnly">Όλα τα εργαλεία είναι μόνο για ανάγνωση για τα αποθετήριά σας</span>: εμφανίζεται επειδή κάθε εργαλείο MCP του διακομιστή έχει επισημανθεί
    ως μόνο για ανάγνωση.
 2. Η **κάρτα ρύθμισης MCP** με δύο καρτέλες: [Τοπικά · stdio](#local-stdio) και [Απομακρυσμένα · HTTP](#remote-http).
-3. <span class="ci-ui">Τα διαπιστευτήριά σας</span>: τα ενεργά κλειδιά API σας. Δείτε την ενότητα [Τα διαπιστευτήριά σας](#your-credentials).
-4. <span class="ci-ui">HTTP API</span>: το βασικό URL, η διαδραστική τεκμηρίωση και ο τρόπος ελέγχου ταυτότητας. Δείτε την ενότητα [HTTP API](#http-api).
-5. <span class="ci-ui">Εργαλεία MCP</span>: κάθε εργαλείο που μπορεί να καλέσει ένας πράκτορας. Δείτε την ενότητα [Εργαλεία MCP](#mcp-tools).
+3. <span class="ci-ui" data-key="YourCredentials">Τα διαπιστευτήριά σας</span>: τα ενεργά κλειδιά API σας. Δείτε την ενότητα [Τα διαπιστευτήριά σας](#your-credentials).
+4. <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>: το βασικό URL, η διαδραστική τεκμηρίωση και ο τρόπος ελέγχου ταυτότητας. Δείτε την ενότητα [HTTP API](#http-api).
+5. <span class="ci-ui" data-key="McpTools">Εργαλεία MCP</span>: κάθε εργαλείο που μπορεί να καλέσει ένας πράκτορας. Δείτε την ενότητα [Εργαλεία MCP](#mcp-tools).
 
-Η σελίδα έχει τίτλο <span class="ci-ui">Συνδέστε τους πράκτορες προγραμματισμού σας</span>, με υπότιτλο <span class="ci-ui">Δώστε σε πράκτορες με υποστήριξη MCP ακριβές περιβάλλον με παραπομπές — χωρίς να τους επιτρέπετε να αγγίξουν τα αποθετήριά σας.</span>
+Η σελίδα έχει τίτλο <span class="ci-ui" data-key="ConnectAgentsTitle">Συνδέστε τους πράκτορες προγραμματισμού σας</span>, με υπότιτλο <span class="ci-ui" data-key="ConnectAgentsSubtitle">Δώστε σε πράκτορες με υποστήριξη MCP ακριβές περιβάλλον με παραπομπές — χωρίς να τους επιτρέπετε να αγγίξουν τα αποθετήριά σας.</span>
 
 :::info[Τοπικά ή απομακρυσμένα: ποιο να επιλέξετε;]
 
@@ -45,7 +45,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Τοπικά · stdio {#local-stdio}
 
-<span class="ci-ui">Εκτελεί το ContextIndex ως διακομιστή MCP stdio σε αυτόν τον υπολογιστή. Δεν απαιτείται πρόσβαση στο δίκτυο ούτε κλειδί API.</span>
+<span class="ci-ui" data-key="LocalMcpHint">Εκτελεί το ContextIndex ως διακομιστή MCP stdio σε αυτόν τον υπολογιστή. Δεν απαιτείται πρόσβαση στο δίκτυο ούτε κλειδί API.</span>
 
 <Screenshot
   name="developers/local"
@@ -59,24 +59,24 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Πελάτης</span>: οι ρυθμίσεις που θα εμφανιστούν στο βήμα 2: <span class="ci-ui">Claude Code</span> (προεπιλογή),
-   <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">Οποιοσδήποτε πελάτης MCP (JSON)</span> ή <span class="ci-ui">Από τον πηγαίο κώδικα (dotnet run)</span>.
-2. <span class="ci-ui">Χρήση του ContextIndex CLI</span>: <span class="ci-ui">Ο διακομιστής MCP εκτελείται ως εντολή "mcp" του CLI, στον υπολογιστή όπου εκτελείται ο πράκτοράς σας.</span> Το πλαίσιο <span class="ci-ui">ContextIndex CLI σε αυτόν τον διακομιστή</span> εμφανίζει την πλήρη διαδρομή του
+1. <span class="ci-ui" data-key="Client">Πελάτης</span>: οι ρυθμίσεις που θα εμφανιστούν στο βήμα 2: <span class="ci-ui">Claude Code</span> (προεπιλογή),
+   <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Οποιοσδήποτε πελάτης MCP (JSON)</span> ή <span class="ci-ui" data-key="FromSource">Από τον πηγαίο κώδικα (dotnet run)</span>.
+2. <span class="ci-ui" data-key="StepUseCli">Χρήση του ContextIndex CLI</span>: <span class="ci-ui" data-key="StepUseCliHint">Ο διακομιστής MCP εκτελείται ως εντολή "mcp" του CLI, στον υπολογιστή όπου εκτελείται ο πράκτοράς σας.</span> Το πλαίσιο <span class="ci-ui" data-key="CliLocation">ContextIndex CLI σε αυτόν τον διακομιστή</span> εμφανίζει την πλήρη διαδρομή του
    CLI που εγκαθίσταται μαζί με την εφαρμογή ιστού: δίπλα της, στον υποφάκελό της `cli/` ή στον φάκελο `cli/` δίπλα στον `web/` του
    αρχείου διανομής της έκδοσης (`cli/contextindex`, `cli\contextindex.exe` στα Windows). Οι εντολές των επόμενων βημάτων χρησιμοποιούν αυτήν τη διαδρομή, ώστε να λειτουργούν
    χωρίς το CLI στο `PATH`. Όταν δεν βρεθεί CLI εκεί (το εργαλείο .NET, η εικόνα κοντέινερ), το πλαίσιο εμφανίζει μόνο `contextindex`
    με τη σημείωση <span class="ci-ui">Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Εγκαταστήστε το CLI ως εργαλείο .NET (τα πακέτα ContextIndex.Cli της έκδοσης, βλ. DEPLOYMENT.md) ή αντικαταστήστε το contextindex με τη διαδρομή του cli/contextindex από το αρχείο της έκδοσης.</span> ([Πού θα το βρείτε](../cli/index.md#where-to-get-it)).
-3. <span class="ci-ui">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>: οι ρυθμίσεις για τον επιλεγμένο πελάτη (δείτε τον παρακάτω πίνακα).
-4. <span class="ci-ui">Επαλήθευση</span>: <span class="ci-ui">Ζητήστε από τον πράκτορά σας να εμφανίσει τα έργα του ContextIndex (get_project_information). Η κλήση εμφανίζεται στα στατιστικά αιτημάτων MCP.</span>
+3. <span class="ci-ui" data-key="StepRegisterServer">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>: οι ρυθμίσεις για τον επιλεγμένο πελάτη (δείτε τον παρακάτω πίνακα).
+4. <span class="ci-ui" data-key="AiVerify">Επαλήθευση</span>: <span class="ci-ui" data-key="StepVerifyHint">Ζητήστε από τον πράκτορά σας να εμφανίσει τα έργα του ContextIndex (get_project_information). Η κλήση εμφανίζεται στα στατιστικά αιτημάτων MCP.</span>
 5. <span class="ci-ui">Ο τοπικός διακομιστής διαβάζει το ευρετήριο στο … (μόνο για ανάγνωση, όλα τα έργα).</span>: ο κατάλογος δεδομένων αυτής της
    εγκατάστασης. Ο τοπικός διακομιστής τον διαβάζει απευθείας, επομένως βλέπει κάθε έργο της εγκατάστασης.
 
 | Πελάτης | Τι εμφανίζεται | Πού τοποθετείται |
 |---|---|---|
 | <span class="ci-ui">Claude Code</span> | `claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` | Εκτελέστε την μία φορά σε τερματικό· το Claude Code αποθηκεύει τον διακομιστή. |
-| <span class="ci-ui">Codex CLI</span> | Η εντολή `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` (πλαίσιο <span class="ci-ui">Codex CLI (γραμμή εντολών)</span>) και η ίδια καταχώριση ως πίνακας `[mcp_servers.contextindex]` με `command`, `args = ["mcp"]` και `[mcp_servers.contextindex.env]` (πλαίσιο `~/.codex/config.toml`). Οι διαδρομές των Windows είναι κυριολεκτικές συμβολοσειρές TOML μέσα σε μονά εισαγωγικά. | Εκτελέστε την εντολή μία φορά ή επικολλήστε τον πίνακα στο `~/.codex/config.toml` (σε έμπιστο έργο, και στο `.codex/config.toml`). |
-| <span class="ci-ui">Οποιοσδήποτε πελάτης MCP (JSON)</span> | Μια καταχώριση `contextindex` στο `mcpServers` με `command` (το CLI), `args: ["mcp"]` και `env: { "ContextIndex__DataDirectory": "<data directory>" }` | Στο `.mcp.json` ενός έργου ή στο `claude_desktop_config.json`, ή στις ρυθμίσεις MCP του πελάτη σας. |
-| <span class="ci-ui">Από τον πηγαίο κώδικα (dotnet run)</span> | Η ίδια καταχώριση με `command: "dotnet"` και `args: ["run", "--project", "src/ContextIndex.Cli", "--", "mcp"]`, με τη σημείωση <span class="ci-ui">Από αντίγραφο του πηγαίου κώδικα</span> | Στο `.mcp.json` σε αντίγραφο εργασίας του αποθετηρίου ContextIndex (για προγραμματιστές). |
+| <span class="ci-ui">Codex CLI</span> | Η εντολή `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` (πλαίσιο <span class="ci-ui" data-key="CodexCommand">Codex CLI (γραμμή εντολών)</span>) και η ίδια καταχώριση ως πίνακας `[mcp_servers.contextindex]` με `command`, `args = ["mcp"]` και `[mcp_servers.contextindex.env]` (πλαίσιο `~/.codex/config.toml`). Οι διαδρομές των Windows είναι κυριολεκτικές συμβολοσειρές TOML μέσα σε μονά εισαγωγικά. | Εκτελέστε την εντολή μία φορά ή επικολλήστε τον πίνακα στο `~/.codex/config.toml` (σε έμπιστο έργο, και στο `.codex/config.toml`). |
+| <span class="ci-ui" data-key="AnyMcpClientJson">Οποιοσδήποτε πελάτης MCP (JSON)</span> | Μια καταχώριση `contextindex` στο `mcpServers` με `command` (το CLI), `args: ["mcp"]` και `env: { "ContextIndex__DataDirectory": "<data directory>" }` | Στο `.mcp.json` ενός έργου ή στο `claude_desktop_config.json`, ή στις ρυθμίσεις MCP του πελάτη σας. |
+| <span class="ci-ui" data-key="FromSource">Από τον πηγαίο κώδικα (dotnet run)</span> | Η ίδια καταχώριση με `command: "dotnet"` και `args: ["run", "--project", "src/ContextIndex.Cli", "--", "mcp"]`, με τη σημείωση <span class="ci-ui" data-key="McpJsonFromSource">Από αντίγραφο του πηγαίου κώδικα</span> | Στο `.mcp.json` σε αντίγραφο εργασίας του αποθετηρίου ContextIndex (για προγραμματιστές). |
 
 Κάθε πλαίσιο κώδικα διαθέτει κουμπί αντιγραφής. Οι διαδρομές με κενά περικλείονται σε εισαγωγικά στην εντολή του Claude Code.
 
@@ -90,7 +90,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Απομακρυσμένα · HTTP {#remote-http}
 
-<span class="ci-ui">Τελικό σημείο Streamable HTTP για βοηθούς AI σε άλλους υπολογιστές. Πιστοποιηθείτε με προσωπικό κλειδί API.</span>
+<span class="ci-ui" data-key="RemoteMcpHint">Τελικό σημείο Streamable HTTP για βοηθούς AI σε άλλους υπολογιστές. Πιστοποιηθείτε με προσωπικό κλειδί API.</span>
 
 <Screenshot
   name="developers/remote"
@@ -103,21 +103,21 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Τελικό σημείο</span>: η διεύθυνση MCP αυτού του διακομιστή, `<base URL>/mcp`, με <span class="ci-ui">Αντιγραφή URL</span>. Το
+1. <span class="ci-ui" data-key="Endpoint">Τελικό σημείο</span>: η διεύθυνση MCP αυτού του διακομιστή, `<base URL>/mcp`, με <span class="ci-ui" data-key="CopyUrl">Αντιγραφή URL</span>. Το
    βασικό URL είναι το `ContextIndex:PublicBaseUrl` όταν έχει ρυθμιστεί, διαφορετικά είναι η διεύθυνση με την οποία ανοίξατε τη σελίδα.
-2. <span class="ci-ui">Πελάτης</span>: <span class="ci-ui">Claude Code</span> (προεπιλογή), <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span> ή
+2. <span class="ci-ui" data-key="Client">Πελάτης</span>: <span class="ci-ui">Claude Code</span> (προεπιλογή), <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span> ή
    <span class="ci-ui">Cursor</span>.
-3. <span class="ci-ui">Δημιουργήστε κλειδί API</span>: <span class="ci-ui">Αντικαταστήστε το cix_YOUR_API_KEY με ένα κλειδί από τη σελίδα κλειδιών API ή διατηρήστε το σε μεταβλητή περιβάλλοντος.</span> Το κουμπί <span class="ci-ui">Δημιουργία κλειδιού API</span> ανοίγει τη σελίδα [Πρόσβαση API](./api-access). Όταν ο
-   διακομιστής OAuth είναι ενεργοποιημένος (η προεπιλογή), ακολουθεί η σημείωση <span class="ci-ui">Οι πελάτες που υποστηρίζουν OAuth μπορούν να συνδεθούν αντί να χρησιμοποιούν κλειδί.</span>:
+3. <span class="ci-ui" data-key="StepCreateKey">Δημιουργήστε κλειδί API</span>: <span class="ci-ui" data-key="RemoteMcpKeyHint">Αντικαταστήστε το cix_YOUR_API_KEY με ένα κλειδί από τη σελίδα κλειδιών API ή διατηρήστε το σε μεταβλητή περιβάλλοντος.</span> Το κουμπί <span class="ci-ui" data-key="CreateApiKey">Δημιουργία κλειδιού API</span> ανοίγει τη σελίδα [Πρόσβαση API](./api-access). Όταν ο
+   διακομιστής OAuth είναι ενεργοποιημένος (η προεπιλογή), ακολουθεί η σημείωση <span class="ci-ui" data-key="OAuthAlternative">Οι πελάτες που υποστηρίζουν OAuth μπορούν να συνδεθούν αντί να χρησιμοποιούν κλειδί.</span>:
    δείτε την ενότητα [Πελάτες OAuth](../administration/oauth-clients).
-4. <span class="ci-ui">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>: οι ρυθμίσεις για τον επιλεγμένο πελάτη. Το βήμα 3,
-   <span class="ci-ui">Επαλήθευση</span>, είναι το ίδιο με εκείνο του τοπικού διακομιστή.
+4. <span class="ci-ui" data-key="StepRegisterServer">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>: οι ρυθμίσεις για τον επιλεγμένο πελάτη. Το βήμα 3,
+   <span class="ci-ui" data-key="AiVerify">Επαλήθευση</span>, είναι το ίδιο με εκείνο του τοπικού διακομιστή.
 
 | Πελάτης | Τι εμφανίζεται |
 |---|---|
 | <span class="ci-ui">Claude Code</span> | Η εντολή `claude mcp add --transport http contextindex <endpoint> --header "Authorization: Bearer cix_YOUR_API_KEY"` (πλαίσιο *bash / PowerShell*) και μια ισοδύναμη καταχώριση `.mcp.json` τύπου `http`, της οποίας η κεφαλίδα διαβάζει το κλειδί από τη μεταβλητή περιβάλλοντος `CONTEXTINDEX_API_KEY` (`Bearer ${CONTEXTINDEX_API_KEY}`). |
 | <span class="ci-ui">VS Code</span> | Το `.vscode/mcp.json` με μια είσοδο `contextindex-api-key` (το VS Code ζητά το κλειδί μία φορά, ως κωδικό πρόσβασης) και τον διακομιστή `contextindex` τύπου `http`. |
-| <span class="ci-ui">Codex CLI</span> | Η εντολή `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` και ο ίδιος πίνακας `~/.codex/config.toml` με `url` και `bearer_token_env_var = "CONTEXTINDEX_API_KEY"`, με την υπόδειξη <span class="ci-ui">Το Codex διαβάζει το κλειδί API από τη μεταβλητή περιβάλλοντος CONTEXTINDEX_API_KEY και το στέλνει ως bearer token, οπότε το κλειδί δεν αποθηκεύεται ποτέ στο config.toml. Ορίστε τη μεταβλητή στο περιβάλλον που εκκινεί το Codex.</span> |
+| <span class="ci-ui">Codex CLI</span> | Η εντολή `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` και ο ίδιος πίνακας `~/.codex/config.toml` με `url` και `bearer_token_env_var = "CONTEXTINDEX_API_KEY"`, με την υπόδειξη <span class="ci-ui" data-key="CodexRemoteKeyHint">Το Codex διαβάζει το κλειδί API από τη μεταβλητή περιβάλλοντος CONTEXTINDEX_API_KEY και το στέλνει ως bearer token, οπότε το κλειδί δεν αποθηκεύεται ποτέ στο config.toml. Ορίστε τη μεταβλητή στο περιβάλλον που εκκινεί το Codex.</span> |
 | <span class="ci-ui">Cursor</span> | Το `.cursor/mcp.json` με το τελικό σημείο και την κεφαλίδα `Authorization: Bearer cix_YOUR_API_KEY`. |
 
 :::warning[Κρατήστε το κλειδί εκτός του αποθετηρίου]
@@ -127,7 +127,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 :::
 
-Όταν το απομακρυσμένο τελικό σημείο είναι απενεργοποιημένο, η καρτέλα ξεκινά με την προειδοποίηση <span class="ci-msg">Το απομακρυσμένο τελικό σημείο MCP είναι απενεργοποιημένο
+Όταν το απομακρυσμένο τελικό σημείο είναι απενεργοποιημένο, η καρτέλα ξεκινά με την προειδοποίηση <span class="ci-msg" data-key="RemoteMcpDisabled">Το απομακρυσμένο τελικό σημείο MCP είναι απενεργοποιημένο
 (ContextIndex:RemoteMcp:Enabled = false).</span> Το τελικό σημείο τότε δεν υπάρχει στον διακομιστή· μόνο οι ρυθμίσεις μπορούν να το ενεργοποιήσουν
 ξανά (δείτε την [αναφορά διαμόρφωσης](../administration/configuration-reference)).
 
@@ -142,19 +142,19 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">Ενεργά κλειδιά API που μπορείτε να χρησιμοποιήσετε για απομακρυσμένο MCP και για το HTTP API.</span>
+<span class="ci-ui" data-key="YourCredentialsHint">Ενεργά κλειδιά API που μπορείτε να χρησιμοποιήσετε για απομακρυσμένο MCP και για το HTTP API.</span>
 
 1. Έως πέντε από **τα ενεργά κλειδιά σας**, με πρώτο εκείνο που χρησιμοποιήθηκε πιο πρόσφατα. Για κάθε κλειδί εμφανίζονται το όνομά του, το δημόσιο πρόθεμά του (`cix_…`, οι πρώτοι 12
-   χαρακτήρες του κλειδιού), τα έργα στα οποία περιορίζεται (ή <span class="ci-ui">Όλα τα έργα</span>) και πότε χρησιμοποιήθηκε τελευταία φορά
-   (<span class="ci-ui">χρήση …</span> ή <span class="ci-ui">Δεν έχει χρησιμοποιηθεί ποτέ</span>· η κουκκίδα επισημαίνεται για τα κλειδιά που έχουν χρησιμοποιηθεί). Τα ανακληθέντα και τα ληγμένα
-   κλειδιά δεν εμφανίζονται. Χωρίς κλειδιά: <span class="ci-ui">Δεν υπάρχουν ακόμη κλειδιά API</span> με το κουμπί <span class="ci-ui">Δημιουργία κλειδιού API</span>.
-2. Το <span class="ci-ui">Διαχείριση κλειδιών API</span> ανοίγει τη σελίδα [Πρόσβαση API](./api-access)· στους διαχειριστές εμφανίζεται επίσης το <span class="ci-ui">Πελάτες OAuth</span>.
+   χαρακτήρες του κλειδιού), τα έργα στα οποία περιορίζεται (ή <span class="ci-ui" data-key="AllProjects">Όλα τα έργα</span>) και πότε χρησιμοποιήθηκε τελευταία φορά
+   (<span class="ci-ui">χρήση …</span> ή <span class="ci-ui" data-key="NeverUsed">Δεν έχει χρησιμοποιηθεί ποτέ</span>· η κουκκίδα επισημαίνεται για τα κλειδιά που έχουν χρησιμοποιηθεί). Τα ανακληθέντα και τα ληγμένα
+   κλειδιά δεν εμφανίζονται. Χωρίς κλειδιά: <span class="ci-ui" data-key="NoApiKeysYet">Δεν υπάρχουν ακόμη κλειδιά API</span> με το κουμπί <span class="ci-ui" data-key="CreateApiKey">Δημιουργία κλειδιού API</span>.
+2. Το <span class="ci-ui" data-key="ManageApiKeys">Διαχείριση κλειδιών API</span> ανοίγει τη σελίδα [Πρόσβαση API](./api-access)· στους διαχειριστές εμφανίζεται επίσης το <span class="ci-ui" data-key="OAuthClients">Πελάτες OAuth</span>.
 
-Η σημείωση κάτω από τη λίστα αναφέρει <span class="ci-ui">Τα μυστικά εμφανίζονται μία φορά, κατά τη δημιουργία του κλειδιού. Τα κλειδιά είναι μόνο για ανάγνωση: δεν μπορούν να αλλάξουν τη διαμόρφωση έργων ούτε να δουν διαδρομές του διακομιστή.</span>
+Η σημείωση κάτω από τη λίστα αναφέρει <span class="ci-ui" data-key="SecretsShownOnce">Τα μυστικά εμφανίζονται μία φορά, κατά τη δημιουργία του κλειδιού. Τα κλειδιά είναι μόνο για ανάγνωση: δεν μπορούν να αλλάξουν τη διαμόρφωση έργων ούτε να δουν διαδρομές του διακομιστή.</span>
 
 ## HTTP API {#http-api}
 
-<span class="ci-ui">Το REST API αυτού του διακομιστή (αναζήτηση, έγγραφα, γράφος γνώσης και άλλα). Το έγγραφο OpenAPI περιγράφει κάθε
+<span class="ci-ui" data-key="DevApiDescription">Το REST API αυτού του διακομιστή (αναζήτηση, έγγραφα, γράφος γνώσης και άλλα). Το έγγραφο OpenAPI περιγράφει κάθε
 τελικό σημείο.</span>
 
 <Screenshot
@@ -168,42 +168,42 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">Βασική διεύθυνση URL</span>: `<base URL>/api/v1`. Κάθε τελικό σημείο του API βρίσκεται κάτω από αυτήν.
-2. <span class="ci-ui">Διαδραστική τεκμηρίωση</span>: `<base URL>/api/docs`, η σελίδα [Τεκμηρίωση API](./api-docs).
-3. <span class="ci-ui">Τα αιτήματα χρειάζονται κλειδί API στην κεφαλίδα X-Api-Key (ή Authorization: Bearer cix_…).</span>, με τον σύνδεσμο
-   <span class="ci-ui">Δημιουργία κλειδιού API</span>.
-4. Το <span class="ci-ui">Τεκμηρίωση API</span> ανοίγει την τεκμηρίωση αναφοράς του API σε νέα καρτέλα· το <span class="ci-ui">OpenAPI (JSON)</span> ανοίγει το έγγραφο OpenAPI
+1. <span class="ci-ui" data-key="DevApiBaseUrl">Βασική διεύθυνση URL</span>: `<base URL>/api/v1`. Κάθε τελικό σημείο του API βρίσκεται κάτω από αυτήν.
+2. <span class="ci-ui" data-key="DevApiDocsUrl">Διαδραστική τεκμηρίωση</span>: `<base URL>/api/docs`, η σελίδα [Τεκμηρίωση API](./api-docs).
+3. <span class="ci-ui" data-key="DevApiKeyHint">Τα αιτήματα χρειάζονται κλειδί API στην κεφαλίδα X-Api-Key (ή Authorization: Bearer cix_…).</span>, με τον σύνδεσμο
+   <span class="ci-ui" data-key="CreateApiKey">Δημιουργία κλειδιού API</span>.
+4. Το <span class="ci-ui" data-key="NavApiDocs">Τεκμηρίωση API</span> ανοίγει την τεκμηρίωση αναφοράς του API σε νέα καρτέλα· το <span class="ci-ui">OpenAPI (JSON)</span> ανοίγει το έγγραφο OpenAPI
    `/openapi/v1.json` (για γεννήτριες κώδικα και εργαλεία API).
 
-Πιο κάτω στη σελίδα, το <span class="ci-ui">Παραδείγματα HTTP API</span> εμφανίζει δύο έτοιμα παραδείγματα για αυτόν τον διακομιστή: **curl** (υβριδική αναζήτηση,
+Πιο κάτω στη σελίδα, το <span class="ci-ui" data-key="HttpApiExamples">Παραδείγματα HTTP API</span> εμφανίζει δύο έτοιμα παραδείγματα για αυτόν τον διακομιστή: **curl** (υβριδική αναζήτηση,
 ανάγνωση των γραμμών 1–200 ενός εγγράφου μαζί με τη διάρθρωσή του, ανάλυση επιπτώσεων του `table:dbo.orders`) και **C# · HttpClient** (αναζήτηση που
 εκτυπώνει το έργο, τη διαδρομή, τη γραμμή έναρξης και το απόσπασμα κάθε αποτελέσματος, με το κλειδί από τη μεταβλητή περιβάλλοντος `CONTEXTINDEX_API_KEY`).
 Αντικαταστήστε το `cix_YOUR_API_KEY` με το κλειδί σας.
 
 ## Εργαλεία MCP {#mcp-tools}
 
-<span class="ci-ui">Όλα τα εργαλεία είναι μόνο για ανάγνωση και τηρούν τα δικαιώματα έργων του καλούντος.</span> Ο κατάλογος διαβάζεται από τον ίδιο τον
-διακομιστή, επομένως παραθέτει πάντα ακριβώς τα εργαλεία που βλέπει ένας πράκτορας. Κάθε εργαλείο εμφανίζει το όνομά του, τη σήμανση <span class="ci-ui">μόνο για ανάγνωση</span> και
+<span class="ci-ui" data-key="McpToolsHint">Όλα τα εργαλεία είναι μόνο για ανάγνωση και τηρούν τα δικαιώματα έργων του καλούντος.</span> Ο κατάλογος διαβάζεται από τον ίδιο τον
+διακομιστή, επομένως παραθέτει πάντα ακριβώς τα εργαλεία που βλέπει ένας πράκτορας. Κάθε εργαλείο εμφανίζει το όνομά του, τη σήμανση <span class="ci-ui" data-key="ReadOnly">μόνο για ανάγνωση</span> και
 μια σύντομη περιγραφή:
 
 | Εργαλείο | Περιγραφή στη σελίδα |
 |---|---|
-| `search_knowledge` | <span class="ci-ui">Αναζήτηση υβριδική/με λέξεις-κλειδιά/σημασιολογική, με αποσπάσματα, διαδρομές και αριθμούς γραμμών.</span> |
-| `get_document` | <span class="ci-ui">Ανάγνωση εγγράφου με σελιδοποίηση ανά εύρος γραμμών και προαιρετική διάρθρωση.</span> |
-| `get_document_hierarchy` | <span class="ci-ui">Ιεραρχία κεφαλαίων από την αρίθμηση των επικεφαλίδων, με εντοπισμό προβλημάτων.</span> |
-| `get_table_details` | <span class="ci-ui">Στήλες, κλειδιά, ευρετήρια, εναύσματα, χρήσεις και τεκμηρίωση ενός πίνακα.</span> |
-| `find_entities` | <span class="ci-ui">Εύρεση πινάκων, κλάσεων, μεθόδων, τελικών σημείων, λειτουργιών και άλλων κατά όνομα.</span> |
-| `get_entity_relationships` | <span class="ci-ui">Ορισμοί και άμεσες σχέσεις μιας οντότητας με βεβαιότητα και τεκμήρια.</span> |
-| `trace_dependencies` | <span class="ci-ui">Διάσχιση εξαρτήσεων πολλών επιπέδων προς τα κάτω/προς τα πάνω.</span> |
-| `analyze_impact` | <span class="ci-ui">Τι μπορεί να επηρεαστεί από την αλλαγή μιας οντότητας, ομαδοποιημένο ανά είδος.</span> |
-| `get_impact_diagram` | <span class="ci-ui">Γράφος επιπτώσεων ή εξαρτήσεων ως διάγραμμα Mermaid.</span> |
+| `search_knowledge` | <span class="ci-ui" data-key="Tool_search_knowledge">Αναζήτηση υβριδική/με λέξεις-κλειδιά/σημασιολογική, με αποσπάσματα, διαδρομές και αριθμούς γραμμών.</span> |
+| `get_document` | <span class="ci-ui" data-key="Tool_get_document">Ανάγνωση εγγράφου με σελιδοποίηση ανά εύρος γραμμών και προαιρετική διάρθρωση.</span> |
+| `get_document_hierarchy` | <span class="ci-ui" data-key="Tool_get_document_hierarchy">Ιεραρχία κεφαλαίων από την αρίθμηση των επικεφαλίδων, με εντοπισμό προβλημάτων.</span> |
+| `get_table_details` | <span class="ci-ui" data-key="Tool_get_table_details">Στήλες, κλειδιά, ευρετήρια, εναύσματα, χρήσεις και τεκμηρίωση ενός πίνακα.</span> |
+| `find_entities` | <span class="ci-ui" data-key="Tool_find_entities">Εύρεση πινάκων, κλάσεων, μεθόδων, τελικών σημείων, λειτουργιών και άλλων κατά όνομα.</span> |
+| `get_entity_relationships` | <span class="ci-ui" data-key="Tool_get_entity_relationships">Ορισμοί και άμεσες σχέσεις μιας οντότητας με βεβαιότητα και τεκμήρια.</span> |
+| `trace_dependencies` | <span class="ci-ui" data-key="Tool_trace_dependencies">Διάσχιση εξαρτήσεων πολλών επιπέδων προς τα κάτω/προς τα πάνω.</span> |
+| `analyze_impact` | <span class="ci-ui" data-key="Tool_analyze_impact">Τι μπορεί να επηρεαστεί από την αλλαγή μιας οντότητας, ομαδοποιημένο ανά είδος.</span> |
+| `get_impact_diagram` | <span class="ci-ui" data-key="Tool_get_impact_diagram">Γράφος επιπτώσεων ή εξαρτήσεων ως διάγραμμα Mermaid.</span> |
 | `get_project_structure` | Τα υποέργα, οι εξαρτήσεις, τα σημεία εισόδου, οι δοκιμές και το δέντρο φακέλων ενός έργου. |
-| `get_project_information` | <span class="ci-ui">Έργα, φάκελοι πηγών, στατιστικά και κατάσταση ευρετηρίασης.</span> |
-| `get_indexing_status` | <span class="ci-ui">Τρέχουσες και πρόσφατες εκτελέσεις ευρετηρίασης με προβλήματα.</span> |
+| `get_project_information` | <span class="ci-ui" data-key="Tool_get_project_information">Έργα, φάκελοι πηγών, στατιστικά και κατάσταση ευρετηρίασης.</span> |
+| `get_indexing_status` | <span class="ci-ui" data-key="Tool_get_indexing_status">Τρέχουσες και πρόσφατες εκτελέσεις ευρετηρίασης με προβλήματα.</span> |
 | `get_architecture_map` | Η αρχιτεκτονική ενός ή περισσότερων έργων ως γράφος. |
 | `get_file_dependencies` | Οι εξαρτήσεις ενός αρχείου σε επίπεδο αρχείων. |
 | `get_cross_project_map` | Οι συνδέσεις και οι σχέσεις που έχουν επιλυθεί μεταξύ έργων. |
-| `get_token_usage_summary` | <span class="ci-ui">Tokens που επέστρεψε και εξοικονόμησε το ευρετήριο, ανά ημέρα και κανάλι.</span> |
+| `get_token_usage_summary` | <span class="ci-ui" data-key="Tool_get_token_usage_summary">Tokens που επέστρεψε και εξοικονόμησε το ευρετήριο, ανά ημέρα και κανάλι.</span> |
 
 Τα τέσσερα τελευταία εργαλεία δεν έχουν ακόμη σύντομο κείμενο στη διεπαφή· η σελίδα εμφανίζει την πλήρη αγγλική περιγραφή που δίνει ο διακομιστής στον πράκτορα.
 Κάτω από τη λίστα, η σελίδα εμφανίζει τις οδηγίες που στέλνει ο διακομιστής MCP σε κάθε πράκτορα (ξεκινήστε με το `search_knowledge`, ανοίξτε το πλήρες κείμενο με το
@@ -218,7 +218,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | Ο πράκτορας λαμβάνει `401` από το απομακρυσμένο τελικό σημείο. | Δεν υπάρχει κλειδί, το κλειδί έχει πληκτρολογηθεί λάθος ή έχει ανακληθεί ή λήξει. | Δημιουργήστε ένα νέο κλειδί στη σελίδα [Πρόσβαση API](./api-access) και αντιγράψτε το ολόκληρο. |
 | Ο πράκτορας βρίσκει λιγότερα έργα από όσα βλέπετε στο πρόγραμμα περιήγησης. | Το κλειδί περιορίζεται σε ορισμένα έργα ή δεν έχετε δικαίωμα ανάγνωσης των υπολοίπων. | Δημιουργήστε ένα κλειδί χωρίς περιορισμό έργων ή ζητήστε πρόσβαση από έναν διαχειριστή. |
 | Το τελικό σημείο που εμφανίζεται είναι `http://127.0.0.1:…` σε έναν κεντρικό διακομιστή. | Το `ContextIndex:PublicBaseUrl` δεν έχει οριστεί και ανοίξατε τη σελίδα στον ίδιο τον διακομιστή. | Ορίστε τη δημόσια βασική διεύθυνση URL ή αντικαταστήστε το όνομα host στην αντιγραμμένη διαμόρφωση. |
-| Η απομακρυσμένη καρτέλα εμφανίζει <span class="ci-msg">Το απομακρυσμένο τελικό σημείο MCP είναι απενεργοποιημένο (ContextIndex:RemoteMcp:Enabled = false).</span> | Ο διαχειριστής απενεργοποίησε το απομακρυσμένο MCP. | Χρησιμοποιήστε τον τοπικό διακομιστή ή ρωτήστε τον διαχειριστή. |
+| Η απομακρυσμένη καρτέλα εμφανίζει <span class="ci-msg" data-key="RemoteMcpDisabled">Το απομακρυσμένο τελικό σημείο MCP είναι απενεργοποιημένο (ContextIndex:RemoteMcp:Enabled = false).</span> | Ο διαχειριστής απενεργοποίησε το απομακρυσμένο MCP. | Χρησιμοποιήστε τον τοπικό διακομιστή ή ρωτήστε τον διαχειριστή. |
 
 ## Περιπτώσεις χρήσης {#use-cases}
 

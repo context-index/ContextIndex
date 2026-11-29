@@ -1,0 +1,117 @@
+---
+title: Dark Mode
+description: "Le thème sombre de ContextIndex avec le plugin Dark Mode, gratuit depuis le catalogue de plugins. Ce qu'affiche ContextIndex sans lui, comment l'installer, comment il suit le système d'exploitation, la licence, ce que devient le thème sombre des versions précédentes et ce qui reste gratuit."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex est livré avec un thème clair. Le plugin **Dark Mode** (`contextindex.dark-mode`, *Appearance: Dark Mode* dans la liste
+des plugins ; gratuit depuis le catalogue de plugins) ajoute le **thème sombre** : chaque couleur de l'interface en sombre, avec les mêmes règles de contraste que le thème clair (chaque
+texte et chaque contrôle vérifiés selon WCAG 2.2 AA). C'est un thème des [points de contribution à l'interface](../administration/plugin-ui.mdx#themes) : il
+fonctionne donc sur chaque page, dans chaque langue, y compris de droite à gauche, et sur les pages de connexion.
+
+<Screenshot
+  name="dark-mode/overview"
+  alt="La vue d'ensemble de ContextIndex dans le thème du site : clair, ou sombre avec le plugin Dark Mode"
+  marks={[
+    {n: 1, region: 'theme'},
+  ]}
+  pending
+/>
+
+1. Le sélecteur de thème dans la barre supérieure.
+
+## En bref {#at-a-glance}
+
+| | |
+|---|---|
+| **Prix** | Gratuit ([conditions des plugins gratuits](../administration/plugins#free-plugin-terms)). |
+| **Compatibilité** | Tous les systèmes d’exploitation et navigateurs, toutes les langues (aussi de droite à gauche) et les pages de connexion ; il suit la préférence sombre du système d’exploitation jusqu’à ce qu’un utilisateur choisisse un thème. |
+| **Manifeste du paquet** | ContextIndex ≥ 0.9.0 · API 1.6. Le manifeste ne restreint ni le système d’exploitation, ni l’architecture, ni le matériel. Installez le paquet correspondant à la [version de l’hôte](../administration/plugins.mdx#version-lockstep). |
+| **Installation** | Depuis le [catalogue de plugins](../administration/plugins#plugin-catalog) : <span class="ci-ui" data-key="PluginCatalogInstall">Installer</span>, confirmer les conditions des plugins gratuits, approuver le plugin. Détails : [Mise en place](#setup). |
+| **Paramètres** | Voir [Mise en place](#setup), [Pour les administrateurs](#administrators). |
+| **Licence** | CISAL 1.0 · [Conditions d’utilisation](../administration/plugins.mdx#free-plugin-terms) |
+| **Mesures** | Chaque texte et chaque contrôle vérifiés selon WCAG 2.2 AA, comme pour le thème clair. [Rapport de performances](https://performance.contextindex.ch/fr/). |
+| **Limites** | [Sans le plugin](#without-plugin) |
+| **Statistiques d’utilisation** | Le plugin ne compte rien lui-même ; ContextIndex compte le thème utilisé (`theme:*`) ainsi que l’entrée du thème sombre, sa boîte de dialogue et son avis (`theme.dark-mode-*`), uniquement lorsque les statistiques d’utilisation sont activées ([Compteurs des plugins](../administration/usage-statistics#plugin-meters)). |
+
+## Sans le plugin {#without-plugin}
+
+- ContextIndex affiche son **thème clair**, même lorsque le système d'exploitation préfère le sombre. Chaque page reste parfaitement lisible :
+  pas de contrôles de formulaire ni de barres de défilement sombres sur des pages claires, pas de couleurs à moitié sombres.
+- Le sélecteur de thème liste <span class="ci-ui" data-key="ThemeLight">Thème clair</span> et
+  <span class="ci-ui" data-key="ThemeDark">Thème sombre</span>. Le thème sombre ouvre la boîte de dialogue
+  <span class="ci-ui" data-key="DarkModeDialogTitle_none">Obtenir le thème sombre</span> : les administrateurs obtiennent
+  <span class="ci-ui" data-key="DarkModeDialogInstall">Installer le mode sombre</span> (l'entrée du plugin sous *Administration → Plugins → Boutique*),
+  les autres utilisateurs sont invités à s'adresser à un administrateur. Cela fonctionne aussi lorsque la boutique est désactivée
+  (`ContextIndex:Commerce:Enabled`) : les plugins gratuits proviennent du catalogue de plugins.
+- Les pages de connexion n'ont pas de bouton de thème.
+- Un navigateur qui avait choisi le thème sombre intégré des versions précédentes affiche le thème clair et un [avis
+  unique](../user-guide/interface#dark-theme-of-earlier-versions).
+
+## Mise en place {#setup}
+
+1. Ouvrez l'entrée du plugin dans le catalogue de plugins (*Administration → Plugins → Boutique*, ou **Installer le mode sombre** dans la boîte
+   de dialogue du sélecteur de thème) et installez-le. Vous confirmez les conditions des plugins gratuits. Ou installez son paquet (*Administration → Plugins → Installés → Téléverser un paquet*) et approuvez-le.
+2. Activez-le : avec **Activer et utiliser** dans la boîte de dialogue du sélecteur de thème, ou sous *Administration → Plugins → Installés → Téléverser un paquet* (comme toute contribution à l'interface).
+3. Le thème apparaît dans le sélecteur de thème de la barre supérieure sous le nom **Dark Mode (plugin)** en quelques secondes, sans
+   redémarrage. Les pages déjà ouvertes le reçoivent aussi : le sélecteur de thème relit les thèmes à l'ouverture de son menu.
+
+Si, après l'installation, le sélecteur de thème affiche toujours <span class="ci-ui" data-key="ThemeDark">Thème sombre</span>, sa boîte de dialogue montre les étapes du plugin (installé, approuvé, activé) au lieu de demander de l'installer. Tant que le plugin est approuvé mais pas activé, les administrateurs obtiennent <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Activer et utiliser</span> : le thème devient disponible pour tout le monde sur le serveur et s'applique à l'administrateur qui a cliqué ; les autres utilisateurs gardent leur propre choix. La modification est auditée (`extension-point.selection-changed`, *via: theme-dialog*) et la boîte de dialogue propose <span class="ci-ui" data-key="DarkModeDialogUndo">Annuler</span>. Un thème masqué obtient <span class="ci-ui" data-key="DarkModeDialogShowAgain">Le réafficher</span> ; pour un thème retenu par sa licence, elle affiche la raison et la ligne du plugin. <span class="ci-ui" data-key="DarkModeDialogWhere">Afficher où cela se règle</span> ouvre le réglage.
+
+<Screenshot
+  name="dark-mode/theme-switch"
+  alt="Le sélecteur de thème avec le thème clair et Dark Mode (plugin)"
+  marks={[
+    {n: 1, region: 'light'},
+    {n: 2, region: 'dark'},
+  ]}
+  pending
+/>
+
+1. Le thème clair de ContextIndex.
+2. Le thème sombre du plugin.
+
+Chaque utilisateur choisit son thème dans son navigateur ; le choix y est enregistré et appliqué avant l'affichage de la page. Tant qu'un
+utilisateur n'a pas fait de choix, le thème sombre **suit le système d'exploitation** : avec un réglage système sombre, ContextIndex démarre en
+sombre, avec un réglage clair en clair, et il change avec le système. Sur les pages de connexion, un bouton soleil et lune permet de basculer
+entre le thème clair et le thème sombre.
+
+## Licence {#licence}
+
+- **Gratuit** : Dark Mode ne coûte rien. Il s’installe depuis le catalogue de plugins après confirmation des
+  conditions des plugins gratuits et reçoit automatiquement une [licence gratuite pour cet ordinateur](../administration/plugins.mdx#free-licence)
+  (usage commercial compris). Sans licence valide, le thème sombre reste désactivé ; une fois activée, la licence fonctionne aussi hors ligne
+  jusqu’à son expiration, plus la période de grâce.
+
+## Thème sombre des versions précédentes {#earlier-versions}
+
+Les versions précédentes avaient un thème sombre intégré, et le thème sombre était celui par défaut. Depuis que Dark Mode est devenu un
+plugin :
+
+- Un navigateur qui avait choisi le thème sombre passe au thème du plugin lorsque le plugin est installé, sans avis.
+- Sans le plugin, il affiche le thème clair et, une seule fois, l'avis
+  <span class="ci-ui" data-key="ThemeNoticeTitle">Le mode sombre est désormais un plugin</span>, avec l'entrée du plugin dans le
+  catalogue pour les administrateurs.
+- Un navigateur sans choix enregistré suit le système d'exploitation comme décrit ci-dessus.
+
+## Ce qui reste gratuit {#free}
+
+- Le thème clair avec ses règles de contraste, sur chaque page.
+- **Mouvement réduit** : avec l'option *réduire les animations* du système d'exploitation, les animations s'arrêtent ou montrent leur forme
+  discrète.
+- **Contraste élevé** : les thèmes de contraste de Windows (couleurs forcées) appliquent les couleurs système dans chaque thème.
+- La lisibilité sur un système d'exploitation sombre sans le plugin (voir ci-dessus).
+
+## Pour les administrateurs {#administrators}
+
+Le thème est une contribution à l'interface du plugin : les administrateurs peuvent le masquer pour tout le monde dans la liste des
+[contributions à l'interface](../administration/plugin-ui.mdx#hiding) (ou avec `contextindex ui-contributions hide contextindex.dark-mode/appearance/dark`) sans
+désactiver le plugin ; les navigateurs qui l'avaient choisi affichent alors le thème clair. Le masquage et l'affichage sont audités. Les
+[statistiques d'utilisation](../administration/usage-statistics.mdx) anonymes comptent le thème utilisé (clair, un thème de plugin avec une base sombre ou
+claire, le suivi du système), le thème choisi dans le sélecteur, l'entrée du thème sombre proposée, sa boîte de dialogue affichée, utilisée
+pour ouvrir le catalogue et fermée, ainsi que l'avis affiché, fermé et utilisé pour ouvrir le catalogue ; jamais qui a choisi quoi.

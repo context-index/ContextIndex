@@ -46,7 +46,9 @@ public static class DocumentationLinks
         new("monitoring/search", "user-guide/search-quality"),
         new("monitoring/models", "user-guide/model-performance"),
         new("reports", "user-guide/reports"),
-        // A plugin's page (extension point ui-contributions): the page about plugin pages, cards and themes.
+        // The pages of a first-party plugin: its page of the Plugins section of the docs site.
+        new("plugins/contextindex.token-analytics", "plugins/token-analytics"),
+        // Any other plugin's page (extension point ui-contributions): the page about plugin pages, cards and themes.
         new("plugins", "administration/plugin-ui"),
         new("account/usage", "user-guide/my-usage"),
         new("account/notifications", "user-guide/my-notifications"),

@@ -6,7 +6,7 @@ description: Τι νέο υπάρχει στο ContextIndex, έκδοση προ
 import Screenshot from '@site/src/components/Screenshot';
 
 Η σελίδα **Σημειώσεις έκδοσης** παρουσιάζει τι άλλαξε στο ContextIndex, έκδοση προς έκδοση, έως την έκδοση που είναι εγκατεστημένη σε αυτόν τον διακομιστή. Οι σημειώσεις αποτελούν μέρος
-του build: δεν γίνεται λήψη κανενός στοιχείου. Ανοίξτε τις <span class="ci-ui">Σημειώσεις έκδοσης</span> από την πλαϊνή στήλη, από το μενού χρήστη ή κάνοντας κλικ στην
+του build: δεν γίνεται λήψη κανενός στοιχείου. Ανοίξτε τις <span class="ci-ui" data-key="ChatOriginReleaseNotes">Σημειώσεις έκδοσης</span> από την πλαϊνή στήλη, από το μενού χρήστη ή κάνοντας κλικ στην
 έκδοση στην κάρτα εγκατάστασης της πλαϊνής στήλης (διεύθυνση `/release-notes`).
 
 <Screenshot
@@ -20,31 +20,31 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">Τι νέο υπάρχει στο ContextIndex, έκδοση προς έκδοση.</span>
+<span class="ci-ui" data-key="RnSubtitle">Τι νέο υπάρχει στο ContextIndex, έκδοση προς έκδοση.</span>
 
-1. **Η εγκατεστημένη έκδοση**: <span class="ci-ui">Χρησιμοποιείτε την v…</span> και ο τύπος της (<span class="ci-ui">Σταθερή</span>, <span
-   class="ci-ui">Βήτα</span>, <span class="ci-ui">Υποψήφια έκδοση</span>, <span class="ci-ui">Προέκδοση</span> ή <span
-   class="ci-ui">Ανάπτυξη</span>), με το κείμενο <span class="ci-ui">Οι σημειώσεις όλων των εκδόσεων έως αυτήν που είναι εγκατεστημένη εδώ. Είναι μέρος αυτής της έκδοσης: δεν γίνεται καμία λήψη.</span> Ένα build ανάπτυξης εμφανίζει αντί αυτού το κείμενο <span class="ci-ui">Έκδοση ανάπτυξης: το «Υπό ανάπτυξη» δείχνει τι άλλαξε από την τελευταία δημοσιευμένη έκδοση. …</span>
-2. <span class="ci-ui">Αναζήτηση στις σημειώσεις έκδοσης</span>: τα αποτελέσματα επισημαίνονται στο κείμενο· οι εκδόσεις χωρίς αποτέλεσμα αποκρύπτονται.
-3. <span class="ci-ui">Φιλτράρισμα ανά ενότητα</span>: ένα κουμπί επιλογής ανά ενότητα που υπάρχει (<span class="ci-ui">Τα σημαντικότερα</span>, <span
-   class="ci-ui">Προστέθηκαν</span>, <span class="ci-ui">Άλλαξαν</span>, <span class="ci-ui">Διορθώθηκαν</span>, <span class="ci-ui">Ασφάλεια</span>, <span
-   class="ci-ui">Παρωχημένα</span>, <span class="ci-ui">Αφαιρέθηκαν</span>, <span class="ci-ui">Άλλες αλλαγές</span>). Τα πατημένα κουμπιά επιλογής εμφανίζουν μόνο αυτές τις
+1. **Η εγκατεστημένη έκδοση**: <span class="ci-ui">Χρησιμοποιείτε την v…</span> και ο τύπος της (<span class="ci-ui" data-key="RnKindStable">Σταθερή</span>, <span
+   class="ci-ui" data-key="RnKindBeta">Beta</span>, <span class="ci-ui" data-key="RnKindRc">Υποψήφια έκδοση</span>, <span class="ci-ui" data-key="RnKindPrerelease">Προέκδοση</span> ή <span
+   class="ci-ui" data-key="RnKindDevelopment">Ανάπτυξη</span>), με το κείμενο <span class="ci-ui" data-key="RnInstalledHint">Οι σημειώσεις όλων των εκδόσεων έως αυτήν που είναι εγκατεστημένη εδώ. Είναι μέρος αυτής της έκδοσης: δεν γίνεται καμία λήψη.</span> Ένα build ανάπτυξης εμφανίζει αντί αυτού το κείμενο <span class="ci-ui">Έκδοση ανάπτυξης: το «Υπό ανάπτυξη» δείχνει τι άλλαξε από την τελευταία δημοσιευμένη έκδοση. …</span>
+2. <span class="ci-ui" data-key="RnSearchLabel">Αναζήτηση στις σημειώσεις έκδοσης</span>: τα αποτελέσματα επισημαίνονται στο κείμενο· οι εκδόσεις χωρίς αποτέλεσμα αποκρύπτονται.
+3. <span class="ci-ui" data-key="RnFilterLabel">Φιλτράρισμα ανά ενότητα</span>: ένα κουμπί επιλογής ανά ενότητα που υπάρχει (<span class="ci-ui" data-key="RnSectionHighlights">Τα σημαντικότερα</span>, <span
+   class="ci-ui" data-key="RnSectionAdded">Προστέθηκαν</span>, <span class="ci-ui" data-key="FilesChangedShort">Άλλαξαν</span>, <span class="ci-ui" data-key="RnSectionFixed">Διορθώθηκαν</span>, <span class="ci-ui" data-key="NtfGroup_security">Ασφάλεια</span>, <span
+   class="ci-ui" data-key="RnSectionDeprecated">Παρωχημένα</span>, <span class="ci-ui" data-key="RnSectionRemoved">Αφαιρέθηκαν</span>, <span class="ci-ui" data-key="RnSectionOther">Άλλες αλλαγές</span>). Τα πατημένα κουμπιά επιλογής εμφανίζουν μόνο αυτές τις
    ενότητες.
-4. Μια **έκδοση**, με τη νεότερη πρώτη: ο αριθμός έκδοσης (<span class="ci-ui">Υπό ανάπτυξη</span> για αλλαγές που δεν έχουν κυκλοφορήσει), ο τύπος της, η ένδειξη <span
-   class="ci-ui">Εγκατεστημένη εδώ</span> για την έκδοση αυτού του διακομιστή και η ημερομηνία (<span class="ci-ui">Δεν έχει κυκλοφορήσει ακόμη</span>, <span
-   class="ci-ui">Χωρίς ημερομηνία</span>).
+4. Μια **έκδοση**, με τη νεότερη πρώτη: ο αριθμός έκδοσης (<span class="ci-ui" data-key="RnInDevelopment">Υπό ανάπτυξη</span> για αλλαγές που δεν έχουν κυκλοφορήσει), ο τύπος της, η ένδειξη <span
+   class="ci-ui" data-key="RnThisVersion">Εγκατεστημένη εδώ</span> για την έκδοση αυτού του διακομιστή και η ημερομηνία (<span class="ci-ui" data-key="RnNotReleased">Δεν έχει κυκλοφορήσει ακόμη</span>, <span
+   class="ci-ui" data-key="RnNoDate">Χωρίς ημερομηνία</span>).
 
-Κάθε έκδοση ξεκινά με την ενότητα <span class="ci-ui">Τα σημαντικότερα</span> σε απλή γλώσσα. Η επιλογή <span class="ci-ui">Όλες οι αλλαγές (…)</span> αναπτύσσει τις
-τεχνικές ενότητες, καθεμία με μια σήμανση και τον αριθμό των εγγραφών της: <span class="ci-ui">Προστέθηκαν</span> (<span class="ci-ui">Νέο</span>), <span
-class="ci-ui">Άλλαξαν</span> (<span class="ci-ui">Βελτίωση</span>), <span class="ci-ui">Διορθώθηκαν</span> (<span class="ci-ui">Διόρθωση σφάλματος</span>), <span
-class="ci-ui">Ασφάλεια</span>, <span class="ci-ui">Παρωχημένα</span> (<span class="ci-ui">Θα αποσυρθεί</span>) και <span class="ci-ui">Αφαιρέθηκαν</span>
-(<span class="ci-ui">Δεν είναι πια διαθέσιμο</span>). Κατά την αναζήτηση ή το φιλτράρισμα, όλες οι ενότητες που ταιριάζουν είναι ανοιχτές.
+Κάθε έκδοση ξεκινά με την ενότητα <span class="ci-ui" data-key="RnSectionHighlights">Τα σημαντικότερα</span> σε απλή γλώσσα. Η επιλογή <span class="ci-ui">Όλες οι αλλαγές (…)</span> αναπτύσσει τις
+τεχνικές ενότητες, καθεμία με μια σήμανση και τον αριθμό των εγγραφών της: <span class="ci-ui" data-key="RnSectionAdded">Προστέθηκαν</span> (<span class="ci-ui" data-key="RnBadgeNew">Νέο</span>), <span
+class="ci-ui" data-key="FilesChangedShort">Άλλαξαν</span> (<span class="ci-ui" data-key="RnBadgeImproved">Βελτίωση</span>), <span class="ci-ui" data-key="RnSectionFixed">Διορθώθηκαν</span> (<span class="ci-ui" data-key="RnBadgeFix">Διόρθωση σφάλματος</span>), <span
+class="ci-ui" data-key="NtfGroup_security">Ασφάλεια</span>, <span class="ci-ui" data-key="RnSectionDeprecated">Παρωχημένα</span> (<span class="ci-ui" data-key="RnBadgeDeprecated">Θα αποσυρθεί</span>) και <span class="ci-ui" data-key="RnSectionRemoved">Αφαιρέθηκαν</span>
+(<span class="ci-ui" data-key="RnBadgeRemoved">Δεν είναι πια διαθέσιμο</span>). Κατά την αναζήτηση ή το φιλτράρισμα, όλες οι ενότητες που ταιριάζουν είναι ανοιχτές.
 
-Όταν είναι ενεργή μια αναζήτηση ή ένα φίλτρο: <span class="ci-ui">Εγγραφές που ταιριάζουν: … (εκδόσεις: …)</span> και <span class="ci-ui">Καθαρισμός αναζήτησης και φίλτρων</span>· χωρίς αποτέλεσμα: <span class="ci-ui">Καμία εγγραφή δεν ταιριάζει</span> — <span class="ci-ui">Δοκιμάστε άλλες λέξεις ή άλλη ενότητα.</span>
+Όταν είναι ενεργή μια αναζήτηση ή ένα φίλτρο: <span class="ci-ui">Εγγραφές που ταιριάζουν: … (εκδόσεις: …)</span> και <span class="ci-ui" data-key="RnClearFilters">Καθαρισμός αναζήτησης και φίλτρων</span>· χωρίς αποτέλεσμα: <span class="ci-ui" data-key="RnNoMatchTitle">Καμία εγγραφή δεν ταιριάζει</span> — <span class="ci-ui" data-key="RnNoMatchText">Δοκιμάστε άλλες λέξεις ή άλλη ενότητα.</span>
 
 :::info[Μόνο στα αγγλικά]
 
-Οι σημειώσεις έκδοσης είναι γραμμένες στα αγγλικά. Στις άλλες γλώσσες του περιβάλλοντος χρήστη η σελίδα αναφέρει <span class="ci-ui">Οι σημειώσεις έκδοσης είναι
+Οι σημειώσεις έκδοσης είναι γραμμένες στα αγγλικά. Στις άλλες γλώσσες του περιβάλλοντος χρήστη η σελίδα αναφέρει <span class="ci-ui" data-key="RnEnglishOnly">Οι σημειώσεις έκδοσης είναι
 γραμμένες στα αγγλικά.</span> Οι σύνδεσμοι στις σημειώσεις ανοίγουν στο πρόγραμμα περιήγησης· το κείμενο εμφανίζεται ως ασφαλές Markdown (χωρίς εικόνες, χωρίς δέσμες ενεργειών).
 
 :::
@@ -52,19 +52,19 @@ class="ci-ui">Ασφάλεια</span>, <span class="ci-ui">Παρωχημένα<
 ## Νεότερη έκδοση {#newer-release}
 
 Οι διαχειριστές βλέπουν το μήνυμα <span class="ci-ui">Υπάρχει νεότερη έκδοση: v…. Οι σημειώσεις της και τα βήματα αναβάθμισης βρίσκονται στη σελίδα Ενημερώσεις.</span> με την επιλογή
-<span class="ci-ui">Άνοιγμα Ενημερώσεων</span> όταν ο τελευταίος έλεγχος ενημερώσεων εντόπισε μια νεότερη έκδοση. Η ίδια η σελίδα δεν ελέγχει τίποτα στο διαδίκτυο· δείτε τις
+<span class="ci-ui" data-key="RnOpenUpdates">Άνοιγμα Ενημερώσεων</span> όταν ο τελευταίος έλεγχος ενημερώσεων εντόπισε μια νεότερη έκδοση. Η ίδια η σελίδα δεν ελέγχει τίποτα στο διαδίκτυο· δείτε τις
 [Ενημερώσεις](../administration/updates).
 
 ## Μετά από μια ενημέρωση {#after-an-update}
 
 Μετά από μια ενημέρωση, το ContextIndex σάς παραπέμπει εδώ μέχρι να ανοίξετε τη σελίδα: μια ειδοποίηση <span class="ci-ui">Το ContextIndex ενημερώθηκε στην v…</span> με την επιλογή
-<span class="ci-ui">Δείτε τι νέο υπάρχει</span>, μια τελεία στο κουμπί του λογαριασμού σας και την ένδειξη <span class="ci-ui">Νέο</span> στην πλαϊνή στήλη και στο μενού χρήστη. Δείτε
+<span class="ci-ui" data-key="RnNoticeOpen">Δείτε τι νέο υπάρχει</span>, μια τελεία στο κουμπί του λογαριασμού σας και την ένδειξη <span class="ci-ui" data-key="RnBadgeNew">Νέο</span> στην πλαϊνή στήλη και στο μενού χρήστη. Δείτε
 [Τι νέο υπάρχει μετά από μια ενημέρωση](./interface#whats-new). Το άνοιγμα αυτής της σελίδας τα καταργεί.
 
 ### Νέο για εσάς {#new-for-you}
 
 Κατά την πρώτη σας επίσκεψη στη σελίδα μετά από μια αναβάθμιση, οι εκδόσεις μετά από εκείνη που είδατε τελευταία (νεότερες από αυτήν, έως την εγκατεστημένη) φέρουν τη
-σήμανση <span class="ci-ui">Νέο για εσάς</span> και οι τεχνικές αλλαγές τους είναι ανοιχτές. Μια σύνοψη πάνω από αυτές αναφέρει
+σήμανση <span class="ci-ui" data-key="RnNewForYou">Νέο για εσάς</span> και οι τεχνικές αλλαγές τους είναι ανοιχτές. Μια σύνοψη πάνω από αυτές αναφέρει
 <span class="ci-ui">Νέα από την τελευταία σας επίσκεψη: οι σημειώσεις των εκδόσεων μετά την … επισημαίνονται παρακάτω. Νέες εκδόσεις: ….</span> Οι επισημάνσεις παραμένουν
 έως την επόμενη συνεδρία σας. Όπως και η υπόλοιπη σελίδα, αυτό λειτουργεί εκτός σύνδεσης: οι σημειώσεις προέρχονται από το ίδιο το build. Για έναν νέο λογαριασμό ή κατά την πρώτη
 έκδοση που περιλαμβάνει αυτήν τη σελίδα, η έκδοση καταγράφεται χωρίς ειδοποίηση: κανείς δεν ενημερώνεται για την έκδοση με την οποία ξεκίνησε.
@@ -83,17 +83,17 @@ class="ci-ui">Ασφάλεια</span>, <span class="ci-ui">Παρωχημένα<
 1. <span class="ci-ui">Νέα από την τελευταία σας επίσκεψη: …</span>: οι εκδόσεις που είναι νέες για εσάς.
 2. Η εγκατεστημένη έκδοση (<span class="ci-ui">Χρησιμοποιείτε την v…</span>).
 3. Η αναζήτηση και τα φίλτρα ενοτήτων.
-4. Η σήμανση <span class="ci-ui">Νέο για εσάς</span> σε μια έκδοση.
+4. Η σήμανση <span class="ci-ui" data-key="RnNewForYou">Νέο για εσάς</span> σε μια έκδοση.
 
-Μια έκδοση με ενότητα `Security` εμφανίζει την ενότητα <span class="ci-ui">Ασφάλεια</span> με τη σήμανσή της όπως και τις υπόλοιπες· οι διαχειριστές
+Μια έκδοση με ενότητα `Security` εμφανίζει την ενότητα <span class="ci-ui" data-key="NtfGroup_security">Ασφάλεια</span> με τη σήμανσή της όπως και τις υπόλοιπες· οι διαχειριστές
 ειδοποιούνται για μια νεότερη [έκδοση ασφαλείας](../administration/updates#security-releases) στη σελίδα Ενημερώσεις και στο καμπανάκι.
 
 ## Μηνύματα {#messages}
 
 | Μήνυμα | Σημασία |
 |---|---|
-| <span class="ci-msg">Δεν υπάρχουν σημειώσεις έκδοσης</span> · <span class="ci-msg">Δεν υπάρχουν ακόμη σημειώσεις για την έκδοση αυτού του build.</span> | Το build δεν διαθέτει σημειώσεις για την έκδοσή του. |
-| <span class="ci-msg">Αυτό το build δεν περιλαμβάνει τις σημειώσεις έκδοσης.</span> | Ένα build που δημιουργήθηκε χωρίς το ιστορικό αλλαγών. |
+| <span class="ci-msg" data-key="RnEmptyTitle">Δεν υπάρχουν σημειώσεις έκδοσης</span> · <span class="ci-msg" data-key="RnEmptyText">Δεν υπάρχουν ακόμη σημειώσεις για την έκδοση αυτού του build.</span> | Το build δεν διαθέτει σημειώσεις για την έκδοσή του. |
+| <span class="ci-msg" data-key="RnNotEmbedded">Αυτό το build δεν περιλαμβάνει τις σημειώσεις έκδοσης.</span> | Ένα build που δημιουργήθηκε χωρίς το ιστορικό αλλαγών. |
 
 Η [Συνομιλία AI](./ai-chat#project-data) απαντά σε ερωτήσεις για το ίδιο το ContextIndex βάσει αυτών των σημειώσεων (*Τι νέο υπάρχει σε αυτήν την έκδοση;*).
 

@@ -218,7 +218,7 @@ Merkezi modun ayrıntıları [Dağıtım modları](../administration/deployment-
 ## Diğer kullanıcıların Git depoları {#git-repositories-of-other-users}
 
 Git, başka bir işletim sistemi kullanıcısına ait bir depoda çalışmayı reddeder (*dubious ownership*). Hizmet kullanıcısı
-kendisine ait olmayan depoları dizinlediğinde, bu depolar için Git bilgilerini kullanan dizinleme çalışmaz: çalışma ağacı klasörü bu durumda düz dosyalar olarak okunur (dal, commit ve commit edilmemiş değişiklik işaretleri olmadan) ve Git modu <span class="ci-ui">Dal / etiket / commit</span> olan bir klasörün dizinlenmesi başarısız olur.
+kendisine ait olmayan depoları dizinlediğinde, bu depolar için Git bilgilerini kullanan dizinleme çalışmaz: çalışma ağacı klasörü bu durumda düz dosyalar olarak okunur (dal, commit ve commit edilmemiş değişiklik işaretleri olmadan) ve Git modu <span class="ci-ui" data-key="GitModeRef">Dal / etiket / commit</span> olan bir klasörün dizinlenmesi başarısız olur.
 Hizmet kullanıcısını depoların sahibi yapın (veya depoları bu kullanıcıyla klonlayın) ya da **yalnızca güvenilir depolar için** hizmette
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` ayarını yapın (bu durumda Git'in sahiplik denetimi ContextIndex için devre dışı bırakılır).
 

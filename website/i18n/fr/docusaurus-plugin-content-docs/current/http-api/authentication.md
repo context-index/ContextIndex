@@ -81,7 +81,7 @@ La référence de l'API sur `/api/docs` préremplit cet en-tête pour les opéra
 
 ## Clés d'API {#api-keys}
 
-Les clés d'API sont destinées aux scripts, aux tâches CI et aux clients MCP qui accèdent uniquement aux données en lecture. Créez-les et révoquez-les dans <span class="ci-ui">Accès API</span> dans
+Les clés d'API sont destinées aux scripts, aux tâches CI et aux clients MCP qui accèdent uniquement aux données en lecture. Créez-les et révoquez-les dans <span class="ci-ui" data-key="NavApiAccess">Accès API</span> dans
 l'interface web (voir [Accès API](../user-guide/api-access.mdx)) ou avec l'API elle-même.
 
 ### Format et stockage {#key-format}
@@ -146,16 +146,16 @@ jamais avec plus de portées qu'elle n'en a elle-même. Sur le serveur, `context
 
 | Message | Statut | Cause | Solution |
 |---|---|---|---|
-| <span class="ci-msg">Un nom de 1 à 100 caractères est requis.</span> | 400 (champ `name`) | Nom vide ou de plus de 100 caractères | Donnez un nom court à la clé. |
-| <span class="ci-msg">L'expiration doit être comprise entre 1 et 3650 jours.</span> | 400 (champ `expiresInDays`) | `expiresInDays` inférieur à 1 ou supérieur à 3650 | Utilisez une valeur de 1 à 3650, ou omettez ce champ pour ne pas définir d'expiration. |
-| <span class="ci-msg">Projet(s) inconnu(s) : \{0}</span> | 400 (champ `projectIds`) | Un identifiant de projet de la liste n'existe pas | Utilisez les identifiants de projet affichés dans <span class="ci-ui">Projets</span>. |
-| <span class="ci-msg">Vous ne pouvez restreindre les clés qu'aux projets que vous pouvez lire.</span> | 403 | La liste contient un projet que vous ne pouvez pas lire | Retirez-le, ou demandez un accès en lecture à un administrateur. |
-| <span class="ci-msg">Les clés d'API ne peuvent être créées que par des utilisateurs connectés.</span> | 403 | La requête a été effectuée avec un jeton OAuth ou une clé d'API sans la portée `admin` | Créez les clés avec une session du navigateur ou une clé `admin`. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Un nom de 1 à 100 caractères est requis.</span> | 400 (champ `name`) | Nom vide ou de plus de 100 caractères | Donnez un nom court à la clé. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">L'expiration doit être comprise entre 1 et 3650 jours.</span> | 400 (champ `expiresInDays`) | `expiresInDays` inférieur à 1 ou supérieur à 3650 | Utilisez une valeur de 1 à 3650, ou omettez ce champ pour ne pas définir d'expiration. |
+| <span class="ci-msg">Projet(s) inconnu(s) : \{0}</span> | 400 (champ `projectIds`) | Un identifiant de projet de la liste n'existe pas | Utilisez les identifiants de projet affichés dans <span class="ci-ui" data-key="DiagRptProjects">Projets</span>. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Vous ne pouvez restreindre les clés qu'aux projets que vous pouvez lire.</span> | 403 | La liste contient un projet que vous ne pouvez pas lire | Retirez-le, ou demandez un accès en lecture à un administrateur. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">Les clés d'API ne peuvent être créées que par des utilisateurs connectés.</span> | 403 | La requête a été effectuée avec un jeton OAuth ou une clé d'API sans la portée `admin` | Créez les clés avec une session du navigateur ou une clé `admin`. |
 | <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (champ `scopes`) | Une portée autre que `read`, `write`, `admin` | Utilisez l'une de ces trois portées. |
-| <span class="ci-msg">Only keys of administrators can have the admin scope.</span> | 400 (champ `scopes`) | Le propriétaire n'est pas administrateur | Utilisez `write`, ou émettez la clé pour un administrateur. |
-| <span class="ci-msg">Keys with the admin scope cannot be limited to projects.</span> | 400 (champ `projectIds`) | `admin` combiné à une liste de projets | Omettez la liste. |
-| <span class="ci-msg">An API key cannot create a key with more scopes than it has itself.</span> | 403 | Une clé `admin` a demandé plus de portées qu'elle n'en a | Demandez moins de portées. |
-| <span class="ci-msg">Seuls les administrateurs peuvent créer des clés pour d'autres utilisateurs.</span> | 403 | Création d'une clé pour un autre utilisateur sans le rôle d'administrateur | Adressez-vous à un administrateur. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Seules les clés des administrateurs peuvent avoir la portée admin.</span> | 400 (champ `scopes`) | Le propriétaire n'est pas administrateur | Utilisez `write`, ou émettez la clé pour un administrateur. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">Les clés avec la portée admin ne peuvent pas être limitées à des projets.</span> | 400 (champ `projectIds`) | `admin` combiné à une liste de projets | Omettez la liste. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Une clé d'API ne peut pas créer une clé ayant plus de portées qu'elle-même.</span> | 403 | Une clé `admin` a demandé plus de portées qu'elle n'en a | Demandez moins de portées. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Seuls les administrateurs peuvent créer des clés pour d'autres utilisateurs.</span> | 403 | Création d'une clé pour un autre utilisateur sans le rôle d'administrateur | Adressez-vous à un administrateur. |
 
 ### Liste et révocation {#listing-and-revoking}
 
@@ -165,7 +165,7 @@ jamais avec plus de portées qu'elle n'en a elle-même. Sur le serveur, `context
 | `GET /api/v1/account/api-keys?all=true` | Administrateurs : les clés de tous les utilisateurs. |
 | `DELETE /api/v1/account/api-keys/{id}` | Révoque immédiatement la clé (`204`). Vos propres clés ; pour les administrateurs, n'importe quelle clé. La révocation d'une clé déjà révoquée renvoie également `204`. |
 
-Messages de révocation : <span class="ci-msg">Clé d'API introuvable.</span> (`404`), <span class="ci-msg">Vous ne pouvez pas révoquer cette clé.</span>
+Messages de révocation : <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Clé d'API introuvable.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">Vous ne pouvez pas révoquer cette clé.</span>
 (`403`, la clé appartient à un autre utilisateur et vous n'êtes pas administrateur).
 
 Les clés inconnues, expirées et révoquées reçoivent une réponse `401`, comme en l'absence d'identifiant. La création et la révocation des clés sont consignées dans le journal

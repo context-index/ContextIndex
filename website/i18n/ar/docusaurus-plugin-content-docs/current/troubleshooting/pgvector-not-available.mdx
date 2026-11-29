@@ -20,21 +20,21 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">pgvector متاح</span>: هل الامتداد مثبَّت على الخادم؟
-2. <span class="ci-ui">pgvector في قواعد البيانات الجديدة</span>: هل يمكن تفعيل الامتداد في قاعدة بيانات مشروع جديدة؟
+1. <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector متاح</span>: هل الامتداد مثبَّت على الخادم؟
+2. <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector في قواعد البيانات الجديدة</span>: هل يمكن تفعيل الامتداد في قاعدة بيانات مشروع جديدة؟
 
 الرسائل بنصها الدقيق ومعنى كل منها:
 
 | الفحص | الحالة | الرسالة | المعنى |
 |---|---|---|---|
-| pgvector متاح | <span class="ci-ui">فشل</span> | <span class="ci-msg">الامتداد pgvector غير مثبَّت على الخادم. ثبّت حزمة pgvector لإصدار PostgreSQL هذا.</span> | لا توجد ملفات pgvector على الخادم. [ثبّت pgvector](#install-pgvector). |
-| pgvector في قواعد البيانات الجديدة | <span class="ci-ui">غير معروف – لم يُختبر</span> | <span class="ci-msg">لم يُختبر (pgvector غير متاح).</span> | ناتج عن السطر أعلاه. |
-| pgvector متاح | <span class="ci-ui">متحقَّق منه</span> | <span class="ci-msg">pgvector 0.8.7 متاح.</span> | مثبَّت (الإصدار المتوفر على الخادم). |
-| pgvector في قواعد البيانات الجديدة | <span class="ci-ui">متحقَّق منه</span> | <span class="ci-msg">pgvector 0.8.7 مثبَّت في template1: ترثه قواعد بيانات المشاريع الجديدة.</span> | الحالة الموصى بها لدور لديه CREATEDB. |
-| pgvector في قواعد البيانات الجديدة | <span class="ci-ui">متحقَّق منه</span> | <span class="ci-msg">يمكن للمستخدمين الفائقين تفعيل pgvector في قواعد البيانات الجديدة.</span> | مستخدم التهيئة هو مستخدم فائق. |
-| pgvector في قواعد البيانات الجديدة | <span class="ci-ui">متحقَّق منه</span> | <span class="ci-msg">pgvector امتداد موثوق: يمكن لمالك قاعدة بيانات مشروع جديدة تفعيله.</span> | وُضع الامتداد ضمن الامتدادات الموثوقة على هذا الخادم. |
-| pgvector في قواعد البيانات الجديدة | <span class="ci-ui">غير مسموح</span> | <span class="ci-msg">pgvector ليس امتدادًا موثوقًا على هذا الخادم، فلا يفعّله إلا مستخدم فائق. ثبّته في template1 (ترثه قواعد البيانات الجديدة) أو اجعله امتدادًا موثوقًا.</span> | مثبَّت، لكن الدور الذي لديه CREATEDB فقط لا يستطيع تفعيله. [فعّله في template1](#enable-pgvector-for-new-databases-template1). |
-| pgvector في قواعد البيانات الجديدة | <span class="ci-ui">غير مسموح</span> | <span class="ci-msg">pgvector موثوق، لكن هذا الدور لا يستطيع إنشاء قواعد بيانات (وامتلاكها).</span> | امنح الدور CREATEDB: `ALTER ROLE "name" CREATEDB;` |
+| pgvector متاح | <span class="ci-ui" data-key="ChatStatusError">فشل</span> | <span class="ci-msg" data-key="Svc_PgVectorMissing">الامتداد pgvector غير مثبَّت على الخادم. ثبّت حزمة pgvector لإصدار PostgreSQL هذا.</span> | لا توجد ملفات pgvector على الخادم. [ثبّت pgvector](#install-pgvector). |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckUnknown">غير معروف – لم يُختبر</span> | <span class="ci-msg" data-key="Svc_PgVectorNotTested">لم يُختبر (pgvector غير متاح).</span> | ناتج عن السطر أعلاه. |
+| pgvector متاح | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg">pgvector 0.8.7 متاح.</span> | مثبَّت (الإصدار المتوفر على الخادم). |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg">pgvector 0.8.7 مثبَّت في template1: ترثه قواعد بيانات المشاريع الجديدة.</span> | الحالة الموصى بها لدور لديه CREATEDB. |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg" data-key="Svc_PgVectorSuperuser">يمكن للمستخدمين الفائقين تفعيل pgvector في قواعد البيانات الجديدة.</span> | مستخدم التهيئة هو مستخدم فائق. |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg" data-key="Svc_PgVectorTrusted">pgvector امتداد موثوق: يمكن لمالك قاعدة بيانات مشروع جديدة تفعيله.</span> | وُضع الامتداد ضمن الامتدادات الموثوقة على هذا الخادم. |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckNotPermitted">غير مسموح</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector ليس امتدادًا موثوقًا على هذا الخادم، فلا يفعّله إلا مستخدم فائق. ثبّته في template1 (ترثه قواعد البيانات الجديدة) أو اجعله امتدادًا موثوقًا.</span> | مثبَّت، لكن الدور الذي لديه CREATEDB فقط لا يستطيع تفعيله. [فعّله في template1](#enable-pgvector-for-new-databases-template1). |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckNotPermitted">غير مسموح</span> | <span class="ci-msg" data-key="Svc_PgVectorTrustedNoCreate">pgvector موثوق، لكن هذا الدور لا يستطيع إنشاء قواعد بيانات (وامتلاكها).</span> | امنح الدور CREATEDB: `ALTER ROLE "name" CREATEDB;` |
 
 عند اختبار قاعدة بيانات الإدارة نفسها (الإدارة ← قاعدة البيانات)، تظهر الرسالة
 <span class="ci-msg">يمكن الوصول إلى PostgreSQL …، لكن امتداد pgvector غير مثبّت على الخادم.</span> أو
@@ -147,7 +147,7 @@ pgvector **ليس** امتدادًا موثوقًا: لا يجوز تشغيل `C
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-اختبر الاتصال في ContextIndex مجددًا: سيعرض سطر <span class="ci-ui">pgvector في قواعد البيانات الجديدة</span> الآن
+اختبر الاتصال في ContextIndex مجددًا: سيعرض سطر <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector في قواعد البيانات الجديدة</span> الآن
 <span class="ci-msg">pgvector 0.8.7 مثبَّت في template1: ترثه قواعد بيانات المشاريع الجديدة.</span>
 
 :::caution[تعيين الامتداد امتدادًا موثوقًا]
@@ -178,8 +178,8 @@ SELECT extversion FROM pg_extension WHERE extname = 'vector';
 SELECT rolname, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = 'contextindex';
 ```
 
-ثم اختر <span class="ci-ui">اختبار الاتصال</span> مجددًا في ContextIndex. ينبغي أن يعرض سطرا pgvector الحالة
-<span class="ci-ui">متحقَّق منه</span>.
+ثم اختر <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> مجددًا في ContextIndex. ينبغي أن يعرض سطرا pgvector الحالة
+<span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span>.
 
 ## تحديث pgvector لاحقًا {#updating-pgvector-later}
 
@@ -227,7 +227,7 @@ Do not suggest disabling authentication or making the role a superuser.
 
 | العَرَض | السبب | الحل |
 |---|---|---|
-| الامتداد مثبَّت، لكن فحص <span class="ci-ui">pgvector متاح</span> لا يزال يفشل | بُني pgvector أو ثُبّت لإصدار **آخر** من PostgreSQL (توجد عدة إصدارات على الجهاز). | ثبّته للإصدار الذي يعرضه `SELECT version();` (باستخدام `PGROOT` على Windows، و`PG_CONFIG` على Linux وmacOS، والحزمة ذات رقم الإصدار الصحيح). |
+| الامتداد مثبَّت، لكن فحص <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector متاح</span> لا يزال يفشل | بُني pgvector أو ثُبّت لإصدار **آخر** من PostgreSQL (توجد عدة إصدارات على الجهاز). | ثبّته للإصدار الذي يعرضه `SELECT version();` (باستخدام `PGROOT` على Windows، و`PG_CONFIG` على Linux وmacOS، والحزمة ذات رقم الإصدار الصحيح). |
 | ظهور `could not open extension control file ".../vector.control"` عند تشغيل `CREATE EXTENSION` | السبب نفسه المذكور أعلاه: الملفات ليست في مجلد امتدادات هذا الخادم. | كما ورد أعلاه. |
 | `permission denied to create extension "vector"` | الدور ليس مستخدمًا فائقًا وpgvector غير موثوق. | [فعّله في template1](#enable-pgvector-for-new-databases-template1) باسم مستخدم فائق. |
 | Docker: لا يزال pgvector غير متوفر بعد تغيير الصورة | لا تزال الحاوية تشغّل الصورة القديمة. | أعد إنشاء الحاوية (`docker compose up -d --force-recreate`) مع الاحتفاظ بوحدة تخزين البيانات. |

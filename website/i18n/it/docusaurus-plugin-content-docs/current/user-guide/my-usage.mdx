@@ -33,32 +33,32 @@ valutazione. Il testo della domanda e della risposta non ne fa parte. Per MCP ve
   ]}
 />
 
-1. <span class="ci-ui">Esporta CSV</span> scarica i dati del tuo utilizzo della chat nell'intervallo selezionato come `my-chat-usage.csv` (senza i testi delle domande o delle risposte). È visibile
-   solo nella scheda Chat IA. Il pulsante <span class="ci-ui">Aggiorna</span> accanto ricarica i dati.
-2. L'[intervallo di tempo](#time-range). Il valore predefinito è <span class="ci-ui">30 giorni</span>.
-3. Le schede <span class="ci-ui">Chat IA</span> e <span class="ci-ui">MCP</span>.
+1. <span class="ci-ui" data-key="ExportCsv">Esporta CSV</span> scarica i dati del tuo utilizzo della chat nell'intervallo selezionato come `my-chat-usage.csv` (senza i testi delle domande o delle risposte). È visibile
+   solo nella scheda Chat IA. Il pulsante <span class="ci-ui" data-key="Refresh">Aggiorna</span> accanto ricarica i dati.
+2. L'[intervallo di tempo](#time-range). Il valore predefinito è <span class="ci-ui" data-key="Range30d">30 giorni</span>.
+3. Le schede <span class="ci-ui" data-key="MyUsageChat">Chat IA</span> e <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>.
 4. Gli indicatori principali (vedi la tabella seguente). Sopra di essi: <span class="ci-ui">Dal … al …. I dati di utilizzo sono conservati per … giorni (conservazione dell'utilizzo).</span>
-5. <span class="ci-ui">Token nel tempo</span>: token del prompt e token della risposta, impilati. Sotto compaiono <span class="ci-ui">Per modello</span> (token e domande per modello), <span class="ci-ui">Domande ed errori nel tempo</span> e la tabella
-   <span class="ci-ui">Per modello</span>.
+5. <span class="ci-ui" data-key="ChatUsageTokensPerDay">Token nel tempo</span>: token del prompt e token della risposta, impilati. Sotto compaiono <span class="ci-ui" data-key="ChatUsageByModel">Per modello</span> (token e domande per modello), <span class="ci-ui" data-key="ChatUsageQuestionsPerDay">Domande ed errori nel tempo</span> e la tabella
+   <span class="ci-ui" data-key="ChatUsageByModel">Per modello</span>.
 
 | Riquadro | Mostra |
 |---|---|
-| <span class="ci-ui">Conversazioni</span> | Conversazioni con almeno una domanda nell'intervallo. |
-| <span class="ci-ui">Domande</span> | Domande poste. |
-| <span class="ci-ui">Token</span> | Tutti i token; sotto, <span class="ci-ui">… prompt · … risposta</span>. Il prompt contiene la tua domanda, la conversazione fino a quel momento e i passaggi trovati dalla chat. |
-| <span class="ci-ui">Velocità</span> | Token della risposta al secondo (<span class="ci-ui">token/s</span>). |
-| <span class="ci-ui">Tempo di risposta</span> | Tempo medio necessario per completare la risposta; sotto, <span class="ci-ui">p95 … · primo token …</span>. |
-| <span class="ci-ui">Errori</span> | Risposte non riuscite; sotto, <span class="ci-ui">… interrotte</span> (risposte che hai interrotto). |
-| <span class="ci-ui">Utile / non utile</span> | Le tue valutazioni (<span class="ci-ui">Valutazioni delle risposte</span>). |
-| <span class="ci-ui">Chiamate agli strumenti</span> | Ricerche e consultazioni effettuate dalla chat nei progetti; sotto, <span class="ci-ui">… ricerche web</span>. |
+| <span class="ci-ui" data-key="ChatConversations">Conversazioni</span> | Conversazioni con almeno una domanda nell'intervallo. |
+| <span class="ci-ui" data-key="ChatUsageQuestions">Domande</span> | Domande poste. |
+| <span class="ci-ui" data-key="ChatUsageTokens">Token</span> | Tutti i token; sotto, <span class="ci-ui">… prompt · … risposta</span>. Il prompt contiene la tua domanda, la conversazione fino a quel momento e i passaggi trovati dalla chat. |
+| <span class="ci-ui" data-key="ChatUsageSpeed">Velocità</span> | Token della risposta al secondo (<span class="ci-ui" data-key="ChatTokensPerSecond">token/s</span>). |
+| <span class="ci-ui" data-key="ChatUsageLatency">Tempo di risposta</span> | Tempo medio necessario per completare la risposta; sotto, <span class="ci-ui">p95 … · primo token …</span>. |
+| <span class="ci-ui" data-key="ChatUsageErrors">Errori</span> | Risposte non riuscite; sotto, <span class="ci-ui">… interrotte</span> (risposte che hai interrotto). |
+| <span class="ci-ui" data-key="ChatUsageFeedback">Utile / non utile</span> | Le tue valutazioni (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Valutazioni delle risposte</span>). |
+| <span class="ci-ui" data-key="ChatUsageTools">Chiamate agli strumenti</span> | Ricerche e consultazioni effettuate dalla chat nei progetti; sotto, <span class="ci-ui">… ricerche web</span>. |
 
-La tabella <span class="ci-ui">Per modello</span> riporta gli stessi indicatori per ciascun modello (<span class="ci-ui">Modello</span>,
-<span class="ci-ui">Conversazioni</span>, <span class="ci-ui">Domande</span>, <span class="ci-ui">Token del prompt</span>,
-<span class="ci-ui">Token della risposta</span>, <span class="ci-ui">Velocità</span>, <span class="ci-ui">Tempo di risposta</span>,
-<span class="ci-ui">Errori</span>, <span class="ci-ui">Utile / non utile</span>, <span class="ci-ui">Chiamate agli strumenti</span>), con 10, 25
+La tabella <span class="ci-ui" data-key="ChatUsageByModel">Per modello</span> riporta gli stessi indicatori per ciascun modello (<span class="ci-ui" data-key="AiRtModelColumn">Modello</span>,
+<span class="ci-ui" data-key="ChatConversations">Conversazioni</span>, <span class="ci-ui" data-key="ChatUsageQuestions">Domande</span>, <span class="ci-ui" data-key="ChatUsagePromptTokens">Token del prompt</span>,
+<span class="ci-ui" data-key="ChatUsageAnswerTokens">Token della risposta</span>, <span class="ci-ui" data-key="ChatUsageSpeed">Velocità</span>, <span class="ci-ui" data-key="ChatUsageLatency">Tempo di risposta</span>,
+<span class="ci-ui" data-key="ChatUsageErrors">Errori</span>, <span class="ci-ui" data-key="ChatUsageFeedback">Utile / non utile</span>, <span class="ci-ui" data-key="ChatUsageTools">Chiamate agli strumenti</span>), con 10, 25
 o 50 righe per pagina.
 
-Se non ci sono domande nell'intervallo: <span class="ci-ui">Nessun utilizzo della chat in questo periodo</span> — <span class="ci-ui">Ogni risposta della chat IA viene contata qui (token, tempo, valutazioni), senza il suo testo.</span>
+Se non ci sono domande nell'intervallo: <span class="ci-ui" data-key="ChatUsageEmpty">Nessun utilizzo della chat in questo periodo</span> — <span class="ci-ui" data-key="ChatUsageEmptyHint">Ogni risposta della chat IA viene contata qui (token, tempo, valutazioni), senza il suo testo.</span>
 
 ## La scheda MCP {#the-mcp-tab}
 
@@ -72,16 +72,16 @@ Se non ci sono domande nell'intervallo: <span class="ci-ui">Nessun utilizzo dell
   ]}
 />
 
-<span class="ci-ui">Chiamate agli strumenti MCP delle tue chiavi API, dei client OAuth e delle sessioni (token stimati del testo restituito).</span>
+<span class="ci-ui" data-key="MyUsageMcpHint">Chiamate agli strumenti MCP delle tue chiavi API, dei client OAuth e delle sessioni (token stimati del testo restituito).</span>
 
-1. <span class="ci-ui">Richieste</span>, <span class="ci-ui">Tasso di errore</span>, <span class="ci-ui">P95</span> (la durata al di sotto della quale è rimasto il 95 %
-   delle chiamate) e <span class="ci-ui">Token (stimati)</span>: <span class="ci-ui">Testo restituito ai client MCP, circa 4 caratteri per token</span>.
-2. L'analisi delle richieste relative alle tue chiamate, raggruppate per <span class="ci-ui">Endpoint / strumento</span>: totali, <span class="ci-ui">Richieste ed errori</span>, <span class="ci-ui">Andamento della latenza</span>, <span class="ci-ui">Codici di stato</span>, gli strumenti più lenti e la
+1. <span class="ci-ui" data-key="BudgetCategoryRequests">Richieste</span>, <span class="ci-ui" data-key="ErrorRate">Tasso di errore</span>, <span class="ci-ui" data-key="LatencyP95">P95</span> (la durata al di sotto della quale è rimasto il 95 %
+   delle chiamate) e <span class="ci-ui" data-key="MyUsageMcpTokens">Token (stimati)</span>: <span class="ci-ui" data-key="MyUsageMcpTokensHint">Testo restituito ai client MCP, circa 4 caratteri per token</span>.
+2. L'analisi delle richieste relative alle tue chiamate, raggruppate per <span class="ci-ui" data-key="GroupBy_operation">Endpoint / strumento</span>: totali, <span class="ci-ui" data-key="RequestTrend">Richieste ed errori</span>, <span class="ci-ui" data-key="LatencyTrend">Andamento della latenza</span>, <span class="ci-ui" data-key="StatusDistribution">Codici di stato</span>, gli strumenti più lenti e la
    tabella degli strumenti. La stessa vista è spiegata in dettaglio in [Analisi MCP](./mcp-analytics).
-3. <span class="ci-ui">Per chiave API e client OAuth</span>: <span class="ci-ui">Chiave o client</span> (<span class="ci-ui">Chiave API …</span> con il nome e il prefisso della chiave, <span class="ci-ui">Client OAuth …</span> oppure <span class="ci-ui">Sessione con accesso</span>), <span class="ci-ui">Richieste</span>, <span class="ci-ui">Tasso di errore</span> e <span class="ci-ui">Token (stimati)</span>.
+3. <span class="ci-ui" data-key="MyUsageMcpByClient">Per chiave API e client OAuth</span>: <span class="ci-ui" data-key="MyUsageMcpClient">Chiave o client</span> (<span class="ci-ui">Chiave API …</span> con il nome e il prefisso della chiave, <span class="ci-ui">Client OAuth …</span> oppure <span class="ci-ui" data-key="MyUsageMcpSession">Sessione con accesso</span>), <span class="ci-ui" data-key="BudgetCategoryRequests">Richieste</span>, <span class="ci-ui" data-key="ErrorRate">Tasso di errore</span> e <span class="ci-ui" data-key="MyUsageMcpTokens">Token (stimati)</span>.
 
 Le chiamate vengono conteggiate per l'utente che possiede la chiave API o che ha autorizzato il client OAuth. Se non ci sono chiamate nell'intervallo, le tabelle mostrano
-<span class="ci-ui">Nessun dato.</span>
+<span class="ci-ui" data-key="NoData">Nessun dato.</span>
 
 ## La scheda Token {#the-tokens-tab}
 
@@ -96,17 +96,17 @@ Le chiamate vengono conteggiate per l'utente che possiede la chiave API o che ha
   ]}
 />
 
-<span class="ci-ui">Le tue ricerche, chiamate agli strumenti MCP, risposte della chat e letture API: il contesto che hanno restituito e i token che avresti letto senza l'indice.</span>
+<span class="ci-ui" data-key="MyUsageTokensHint">Le tue ricerche, chiamate agli strumenti MCP, risposte della chat e letture API: il contesto che hanno restituito e i token che avresti letto senza l'indice.</span>
 
 La scheda mostra l'[analisi dei token](./token-analytics) delle tue chiamate:
 
-1. <span class="ci-ui">Chiamate</span>, <span class="ci-ui">Token restituiti</span>, <span class="ci-ui">Senza l'indice (stima)</span>
-   e <span class="ci-ui">Token risparmiati (stima)</span>.
-2. <span class="ci-ui">Token al giorno</span>.
-3. <span class="ci-ui">Per canale</span>.
+1. <span class="ci-ui" data-key="LanguageFeatureCalls">Chiamate</span>, <span class="ci-ui" data-key="TokenAnalyticsReturned">Token restituiti</span>, <span class="ci-ui" data-key="TokenAnalyticsNaive">Senza l'indice (stima)</span>
+   e <span class="ci-ui" data-key="TokenAnalyticsSaved">Token risparmiati (stima)</span>.
+2. <span class="ci-ui" data-key="TokenAnalyticsPerDay">Token al giorno</span>.
+3. <span class="ci-ui" data-key="TokenAnalyticsByChannel">Per canale</span>.
 
 [Come vengono contati i token](./token-analytics#how-tokens-are-counted) spiega le stime. L'analisi
-dei token conta giorni UTC interi, quindi gli intervalli <span class="ci-ui">1 h</span> e <span class="ci-ui">24 h</span> mostrano la giornata di oggi.
+dei token conta giorni UTC interi, quindi gli intervalli <span class="ci-ui" data-key="Range1h">1 h</span> e <span class="ci-ui" data-key="Range24h">24 h</span> mostrano la giornata di oggi.
 Quando un amministratore ha disattivato la raccolta, la scheda lo indica; i tuoi dati precedenti restano.
 
 ## Intervallo di tempo {#time-range}
@@ -122,20 +122,20 @@ Quando un amministratore ha disattivato la raccolta, la scheda lo indica; i tuoi
   ]}
 />
 
-1. Gli intervalli predefiniti <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span>, <span class="ci-ui">7 giorni</span>,
-   <span class="ci-ui">30 giorni</span>, <span class="ci-ui">90 giorni</span>, <span class="ci-ui">1 anno</span> e
-   <span class="ci-ui">Personalizzato</span>. Un intervallo predefinito più lungo della cronologia conservata è disabilitato (<span class="ci-ui">Superiore al periodo di conservazione di … giorni</span>).
-2. <span class="ci-ui">Da</span>: data e ora.
-3. <span class="ci-ui">Alle</span>: data e ora; se la fine è nel futuro, viene impostata al momento attuale.
-4. <span class="ci-ui">Applica</span> o <span class="ci-ui">Annulla</span>. Sotto: <span class="ci-ui">Orari in …. Fino a … giorni fa (il periodo di conservazione di questi dati).</span> L'intervallo personalizzato viene poi mostrato come un pulsante con inizio e fine; selezionalo per modificarlo.
+1. Gli intervalli predefiniti <span class="ci-ui" data-key="Range1h">1 h</span>, <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 giorni</span>,
+   <span class="ci-ui" data-key="Range30d">30 giorni</span>, <span class="ci-ui" data-key="Range90d">90 giorni</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 anno</span> e
+   <span class="ci-ui" data-key="ChatOptionCustom">Personalizzato</span>. Un intervallo predefinito più lungo della cronologia conservata è disabilitato (<span class="ci-ui">Superiore al periodo di conservazione di … giorni</span>).
+2. <span class="ci-ui" data-key="From">Da</span>: data e ora.
+3. <span class="ci-ui" data-key="AiRtTo">Alle</span>: data e ora; se la fine è nel futuro, viene impostata al momento attuale.
+4. <span class="ci-ui" data-key="RangeApply">Applica</span> o <span class="ci-ui" data-key="Cancel">Annulla</span>. Sotto: <span class="ci-ui">Orari in …. Fino a … giorni fa (il periodo di conservazione di questi dati).</span> L'intervallo personalizzato viene poi mostrato come un pulsante con inizio e fine; selezionalo per modificarlo.
 
 L'intervallo viene mantenuto nell'indirizzo (`?range=7d`, oppure `from` e `to` per un intervallo personalizzato), così un link apre la stessa vista.
 
 | Messaggio | Soluzione |
 |---|---|
-| <span class="ci-msg">Inserisci data e ora.</span> | Compila entrambi i campi. |
-| <span class="ci-msg">La fine deve essere successiva all'inizio.</span> | Correggi l'ordine. |
-| <span class="ci-msg">L'inizio non può essere nel futuro.</span> | Scegli un inizio precedente. |
+| <span class="ci-msg" data-key="RangeErrorDate">Inserisci data e ora.</span> | Compila entrambi i campi. |
+| <span class="ci-msg" data-key="RangeErrorOrder">La fine deve essere successiva all'inizio.</span> | Correggi l'ordine. |
+| <span class="ci-msg" data-key="RangeErrorFuture">L'inizio non può essere nel futuro.</span> | Scegli un inizio precedente. |
 | <span class="ci-msg">L'intervallo può durare al massimo … giorni.</span> | Riduci l'intervallo. |
 | <span class="ci-msg">Questi dati vengono conservati per … giorni: scegli un inizio successivo.</span> | Scegli un inizio entro il periodo di conservazione. |
 
@@ -143,15 +143,15 @@ L'intervallo viene mantenuto nell'indirizzo (`?range=7d`, oppure `from` e `to` p
 
 | Dati | Periodo di conservazione | Dove si imposta |
 |---|---|---|
-| Utilizzo della chat | 90 giorni per impostazione predefinita (<span class="ci-ui">Conservazione dei dati di utilizzo (giorni)</span>, 1–3.650) | [Impostazioni](../administration/settings) |
+| Utilizzo della chat | 90 giorni per impostazione predefinita (<span class="ci-ui" data-key="UsageRetentionDays">Conservazione dei dati di utilizzo (giorni)</span>, 1–3.650) | [Impostazioni](../administration/settings) |
 | Statistiche delle richieste MCP (giornaliere) | 1.825 giorni per impostazione predefinita | [Impostazioni di monitoraggio](../administration/monitoring) |
 
 La pagina consente di selezionare un intervallo lungo quanto il maggiore dei due periodi; gli indicatori della chat relativi a date precedenti al periodo di conservazione dei dati di utilizzo sono semplicemente vuoti.
 
 ## Casi d'uso {#use-cases}
 
-- **Quanto uso la chat?** Seleziona <span class="ci-ui">30 giorni</span>, poi consulta i riquadri *Domande* e *Token*.
-- **Quale dei miei agenti è più attivo?** Nella scheda MCP, consulta la tabella <span class="ci-ui">Per chiave API e client OAuth</span>. Assegna a ogni agente una propria
+- **Quanto uso la chat?** Seleziona <span class="ci-ui" data-key="Range30d">30 giorni</span>, poi consulta i riquadri *Domande* e *Token*.
+- **Quale dei miei agenti è più attivo?** Nella scheda MCP, consulta la tabella <span class="ci-ui" data-key="MyUsageMcpByClient">Per chiave API e client OAuth</span>. Assegna a ogni agente una propria
   chiave API (vedi [Accesso API](./api-access)) per distinguerli.
 - **Un modello è più veloce nel mio utilizzo?** Confronta *Velocità* e *Tempo di risposta* nella tabella *Per modello*.
 

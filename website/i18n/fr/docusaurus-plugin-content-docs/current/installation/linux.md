@@ -219,7 +219,7 @@ mode Central figurent dans [Modes de déploiement](../administration/deployment-
 
 Git refuse de travailler dans un dépôt appartenant à un autre utilisateur du système d'exploitation (*dubious ownership*). Lorsque l'utilisateur du service indexe
 des dépôts qui ne lui appartiennent pas, l'indexation tenant compte de Git ne fonctionne pas pour ces dépôts : un dossier d'arbre de travail est alors lu comme de simples fichiers (sans branche,
-sans commit, sans indicateurs de modifications non commitées), et un dossier utilisant le mode Git <span class="ci-ui">Branche / tag / commit</span> échoue. Faites en sorte que
+sans commit, sans indicateurs de modifications non commitées), et un dossier utilisant le mode Git <span class="ci-ui" data-key="GitModeRef">Branche / tag / commit</span> échoue. Faites en sorte que
 l'utilisateur du service soit propriétaire des dépôts (ou les clone) ou, **uniquement pour les dépôts de confiance**, définissez
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` pour le service (la vérification de propriété de Git est alors désactivée pour ContextIndex).
 

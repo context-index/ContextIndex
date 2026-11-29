@@ -30,8 +30,8 @@ import Screenshot from '@site/src/components/Screenshot';
 3. Τα [βασικά μεγέθη των κλήσεων εργαλείων](#key-figures), και στη συνέχεια τα γραφήματα, ο [πίνακας εργαλείων](#tools) και οι
    [αναλύσεις ανά κατηγορία](#breakdowns).
 
-Η κεφαλίδα περιλαμβάνει τα κουμπιά <span class="ci-ui">Εξαγωγή CSV</span> (η τρέχουσα προβολή, από το
-`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp`) και <span class="ci-ui">Ανανέωση</span>· η σελίδα δεν
+Η κεφαλίδα περιλαμβάνει τα κουμπιά <span class="ci-ui" data-key="ExportCsv">Εξαγωγή CSV</span> (η τρέχουσα προβολή, από το
+`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp`) και <span class="ci-ui" data-key="Refresh">Ανανέωση</span>· η σελίδα δεν
 ανανεώνεται αυτόματα. Ανοίγει με τις τελευταίες 24 ώρες, με ομαδοποίηση ανά εργαλείο· τα στιγμιότυπα οθόνης δείχνουν την τελευταία ώρα (`?range=1h`).
 
 ## Φίλτρα {#filters}
@@ -55,16 +55,16 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | Φίλτρο | Τιμές | Επίδραση |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Χρονικό εύρος</span> | Προκαθορισμένες επιλογές και <span class="ci-ui">Προσαρμοσμένο</span> | Προεπιλογή <span class="ci-ui">24 ώρες</span>. Δείτε [Το χρονικό εύρος](./api-analytics#the-time-range). |
-| 2 | <span class="ci-ui">Ομαδοποίηση κατά</span> | <span class="ci-ui">Τελικό σημείο / εργαλείο</span> (προεπιλογή: το εργαλείο), <span class="ci-ui">Μεταφορά</span>, <span class="ci-ui">Χρήστης</span>, <span class="ci-ui">Κλειδί API</span>, <span class="ci-ui">Πελάτης OAuth</span>, <span class="ci-ui">Ετικέτα πελάτη (αυτοδηλωμένη)</span>, <span class="ci-ui">Καλών</span>, <span class="ci-ui">Έργο</span>, <span class="ci-ui">Κωδικός κατάστασης</span>, <span class="ci-ui">Κλάση κατάστασης</span>, <span class="ci-ui">Μέθοδος πιστοποίησης</span> | Η διάσταση ομαδοποίησης του [πίνακα](#tools). |
-| 3 | <span class="ci-ui">Μεταφορά</span> | <span class="ci-ui">Όλες οι μεταφορές</span>, <span class="ci-ui">HTTP</span>, <span class="ci-ui">stdio (τοπικά)</span> | Το απομακρυσμένο τελικό σημείο ή οι τοπικοί διακομιστές stdio. |
-| 4 | <span class="ci-ui">Χρήστης</span> | <span class="ci-ui">Όλοι οι χρήστες</span> ή ένας χρήστης | |
-| 5 | <span class="ci-ui">Έργο</span> | <span class="ci-ui">Όλα τα έργα</span> ή ένα id έργου | Κλήσεις που προσδιόρισαν αυτό το έργο. |
-| 6 | <span class="ci-ui">Κλειδί API</span> | <span class="ci-ui">Όλα τα κλειδιά API</span> ή ένα κλειδί | |
-| 7 | <span class="ci-ui">Μέθοδος πιστοποίησης</span> | <span class="ci-ui">Όλες οι μέθοδοι</span>, <span class="ci-ui">Κλειδί API</span>, <span class="ci-ui">Token OAuth</span>, <span class="ci-ui">Συνεδρία προγράμματος περιήγησης</span>, <span class="ci-ui">Τοπικά (stdio)</span>, <span class="ci-ui">Άλλη</span> | Η επιλογή *Τοπικά (stdio)* αφορά τις κλήσεις ενός τοπικού διακομιστή stdio, ο οποίος εκτελείται ως ο τοπικός χρήστης. |
-| 8 | <span class="ci-ui">Id πελάτη OAuth</span> | Κείμενο | Το ακριβές id ενός πελάτη OAuth (δείτε [Πελάτες OAuth](../administration/oauth-clients)). |
-| 9 | <span class="ci-ui">Εργαλείο MCP (ακριβές όνομα)</span> | Κείμενο, για παράδειγμα `search_knowledge` | Μόνο αυτό το εργαλείο. Η σελίδα [Εργαλεία MCP](../mcp/tools) τα παραθέτει. |
-| 10 | <span class="ci-ui">Εφαρμογή φίλτρων</span>, <span class="ci-ui">Εκκαθάριση φίλτρων</span> | | Οι λίστες εφαρμόζονται αμέσως, τα πεδία κειμένου με <span class="ci-ui">Εφαρμογή φίλτρων</span> ή Enter. Η <span class="ci-ui">Εκκαθάριση φίλτρων</span> επαναφέρει τις προεπιλογές. |
+| 1 | <span class="ci-ui" data-key="TimeRange">Χρονικό εύρος</span> | Προκαθορισμένες επιλογές και <span class="ci-ui" data-key="ChatOptionCustom">Προσαρμοσμένο</span> | Προεπιλογή <span class="ci-ui" data-key="Range24h">24 ώρες</span>. Δείτε [Το χρονικό εύρος](./api-analytics#the-time-range). |
+| 2 | <span class="ci-ui" data-key="GroupBy">Ομαδοποίηση κατά</span> | <span class="ci-ui" data-key="GroupBy_operation">Τελικό σημείο / εργαλείο</span> (προεπιλογή: το εργαλείο), <span class="ci-ui" data-key="GroupBy_transport">Μεταφορά</span>, <span class="ci-ui" data-key="GroupBy_user">Χρήστης</span>, <span class="ci-ui" data-key="ApiKey">Κλειδί API</span>, <span class="ci-ui" data-key="GroupBy_client">Πελάτης OAuth</span>, <span class="ci-ui" data-key="GroupBy_clientLabel">Ετικέτα πελάτη (αυτοδηλωμένη)</span>, <span class="ci-ui" data-key="GroupBy_caller">Καλών</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>, <span class="ci-ui" data-key="GroupBy_status">Κωδικός κατάστασης</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Κλάση κατάστασης</span>, <span class="ci-ui" data-key="AuthMethod">Μέθοδος πιστοποίησης</span> | Η διάσταση ομαδοποίησης του [πίνακα](#tools). |
+| 3 | <span class="ci-ui" data-key="GroupBy_transport">Μεταφορά</span> | <span class="ci-ui" data-key="AllTransports">Όλες οι μεταφορές</span>, <span class="ci-ui" data-key="TransportHttp">HTTP</span>, <span class="ci-ui" data-key="TransportStdio">stdio (τοπικά)</span> | Το απομακρυσμένο τελικό σημείο ή οι τοπικοί διακομιστές stdio. |
+| 4 | <span class="ci-ui" data-key="GroupBy_user">Χρήστης</span> | <span class="ci-ui" data-key="AllUsers">Όλοι οι χρήστες</span> ή ένας χρήστης | |
+| 5 | <span class="ci-ui" data-key="GroupBy_project">Έργο</span> | <span class="ci-ui" data-key="AllProjects">Όλα τα έργα</span> ή ένα id έργου | Κλήσεις που προσδιόρισαν αυτό το έργο. |
+| 6 | <span class="ci-ui" data-key="ApiKey">Κλειδί API</span> | <span class="ci-ui" data-key="AllApiKeys">Όλα τα κλειδιά API</span> ή ένα κλειδί | |
+| 7 | <span class="ci-ui" data-key="AuthMethod">Μέθοδος πιστοποίησης</span> | <span class="ci-ui" data-key="AllAuthMethods">Όλες οι μέθοδοι</span>, <span class="ci-ui" data-key="ApiKey">Κλειδί API</span>, <span class="ci-ui" data-key="AuthMethodOAuth">Token OAuth</span>, <span class="ci-ui" data-key="AuthMethodCookie">Συνεδρία προγράμματος περιήγησης</span>, <span class="ci-ui" data-key="AuthMethodLocal">Τοπικά (stdio)</span>, <span class="ci-ui" data-key="AuthMethodOther">Άλλη</span> | Η επιλογή *Τοπικά (stdio)* αφορά τις κλήσεις ενός τοπικού διακομιστή stdio, ο οποίος εκτελείται ως ο τοπικός χρήστης. |
+| 8 | <span class="ci-ui" data-key="OAuthClientFilter">Id πελάτη OAuth</span> | Κείμενο | Το ακριβές id ενός πελάτη OAuth (δείτε [Πελάτες OAuth](../administration/oauth-clients)). |
+| 9 | <span class="ci-ui" data-key="ToolFilter">Εργαλείο MCP (ακριβές όνομα)</span> | Κείμενο, για παράδειγμα `search_knowledge` | Μόνο αυτό το εργαλείο. Η σελίδα [Εργαλεία MCP](../mcp/tools) τα παραθέτει. |
+| 10 | <span class="ci-ui" data-key="ApplyFilters">Εφαρμογή φίλτρων</span>, <span class="ci-ui" data-key="ClearFilters">Εκκαθάριση φίλτρων</span> | | Οι λίστες εφαρμόζονται αμέσως, τα πεδία κειμένου με <span class="ci-ui" data-key="ApplyFilters">Εφαρμογή φίλτρων</span> ή Enter. Η <span class="ci-ui" data-key="ClearFilters">Εκκαθάριση φίλτρων</span> επαναφέρει τις προεπιλογές. |
 
 ## Συνεδρίες και το τελικό σημείο MCP {#sessions-and-the-mcp-endpoint}
 
@@ -81,14 +81,14 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | Μέγεθος | Εμφανίζει |
 |---|---|---|
-| 1 | <span class="ci-ui">Ενεργές συνεδρίες stdio</span> | Τοπικούς διακομιστές MCP μέσω stdio <span class="ci-ui">με κλήσεις τα τελευταία 5 λεπτά</span>. |
-| 2 | <span class="ci-ui">Ενεργοί πελάτες HTTP</span> | Διακριτούς πιστοποιημένους καλούντες του `/mcp` με επιτυχημένα αιτήματα τα τελευταία 5 λεπτά. Η μεταφορά HTTP δεν διατηρεί συνεδρίες, επομένως εδώ καταμετρούνται καλούντες και όχι συνδέσεις. |
-| 3 | <span class="ci-ui">Αιτήματα τελικού σημείου MCP</span> | Όλα τα αιτήματα HTTP προς το `/mcp` στο χρονικό εύρος (μία κλήση εργαλείου μπορεί να αντιστοιχεί σε πολλά αιτήματα), με <span class="ci-ui">… αποτυχίες πιστοποίησης · … λόγω ορίου ρυθμού</span>. |
-| 4 | <span class="ci-ui">P95 τελικού σημείου MCP</span> | Το 95ο εκατοστημόριο του χρόνου απόκρισης του τελικού σημείου, με το <span class="ci-ui">Ποσοστό σφαλμάτων …</span>. |
+| 1 | <span class="ci-ui" data-key="ActiveStdioSessions">Ενεργές συνεδρίες stdio</span> | Τοπικούς διακομιστές MCP μέσω stdio <span class="ci-ui" data-key="ActiveLastFiveMinutes">με κλήσεις τα τελευταία 5 λεπτά</span>. |
+| 2 | <span class="ci-ui" data-key="ActiveHttpClients">Ενεργοί πελάτες HTTP</span> | Διακριτούς πιστοποιημένους καλούντες του `/mcp` με επιτυχημένα αιτήματα τα τελευταία 5 λεπτά. Η μεταφορά HTTP δεν διατηρεί συνεδρίες, επομένως εδώ καταμετρούνται καλούντες και όχι συνδέσεις. |
+| 3 | <span class="ci-ui" data-key="McpEndpointRequests">Αιτήματα τελικού σημείου MCP</span> | Όλα τα αιτήματα HTTP προς το `/mcp` στο χρονικό εύρος (μία κλήση εργαλείου μπορεί να αντιστοιχεί σε πολλά αιτήματα), με <span class="ci-ui">… αποτυχίες πιστοποίησης · … λόγω ορίου ρυθμού</span>. |
+| 4 | <span class="ci-ui" data-key="McpEndpointLatency">P95 τελικού σημείου MCP</span> | Το 95ο εκατοστημόριο του χρόνου απόκρισης του τελικού σημείου, με το <span class="ci-ui">Ποσοστό σφαλμάτων …</span>. |
 
 Τα μεγέθη 1 και 2 περιγράφουν πάντα τα τελευταία 5 λεπτά, ανεξάρτητα από το χρονικό εύρος. Τα μεγέθη 3 και 4 αποκρύπτονται όσο έχει
 οριστεί το φίλτρο *Εργαλείο MCP*, επειδή το τελικό σημείο δεν γνωρίζει τα εργαλεία. Τα αιτήματα του τελικού σημείου εμφανίζονται αναλυτικά στα [Αναλυτικά στοιχεία
-API](./api-analytics) με το κανάλι <span class="ci-ui">Τελικό σημείο MCP (HTTP)</span>.
+API](./api-analytics) με το κανάλι <span class="ci-ui" data-key="ChannelMcpEndpoint">Τελικό σημείο MCP (HTTP)</span>.
 
 ## Βασικά μεγέθη {#key-figures}
 
@@ -112,7 +112,7 @@ API](./api-analytics) με το κανάλι <span class="ci-ui">Τελικό σ
 
 | # | Μέγεθος | Εμφανίζει |
 |---|---|---|
-| 8 | <span class="ci-ui">Εκτιμώμενα tokens</span> | <span class="ci-ui">Χαρακτήρες που επιστράφηκαν / 4 (εκτίμηση)</span>: περίπου πόσο κείμενο επέστρεψαν τα εργαλεία στα γλωσσικά μοντέλα των πελατών. Ένας συνηθισμένος εμπειρικός κανόνας για αγγλικό κείμενο, όχι καταμέτρηση από tokenizer. |
+| 8 | <span class="ci-ui" data-key="EstimatedTokens">Εκτιμώμενα tokens</span> | <span class="ci-ui" data-key="EstimatedTokensHint">Χαρακτήρες που επιστράφηκαν / 4 (εκτίμηση)</span>: περίπου πόσο κείμενο επέστρεψαν τα εργαλεία στα γλωσσικά μοντέλα των πελατών. Ένας συνηθισμένος εμπειρικός κανόνας για αγγλικό κείμενο, όχι καταμέτρηση από tokenizer. |
 
 Κάτω από τα μεγέθη ακολουθούν τα ίδια [γραφήματα](./api-analytics#charts) όπως στα Αναλυτικά στοιχεία API, ανά κλήση εργαλείου.
 
@@ -122,7 +122,7 @@ API](./api-analytics) με το κανάλι <span class="ci-ui">Τελικό σ
 
 Ο πίνακας <span class="ci-ui">Κορυφαία κατά …</span> παραθέτει τις ομάδες της επιλογής *Ομαδοποίηση κατά*, από προεπιλογή κάθε εργαλείο (`search_knowledge`, `find_entities`,
 `get_document` και ούτω καθεξής). Οι στήλες είναι εκείνες του [πίνακα των αναλυτικών στοιχείων API](./api-analytics#the-table), με
-<span class="ci-ui">Εκτιμώμενα tokens</span> στη θέση των απορριφθέντων αιτημάτων. Με την επιλογή *Ομαδοποίηση κατά* <span class="ci-ui">Ετικέτα πελάτη (αυτοδηλωμένη)</span> κάθε γραμμή αναγράφει <span class="ci-ui">αυτοδηλωμένο (μη αξιόπιστο)</span>.
+<span class="ci-ui" data-key="EstimatedTokens">Εκτιμώμενα tokens</span> στη θέση των απορριφθέντων αιτημάτων. Με την επιλογή *Ομαδοποίηση κατά* <span class="ci-ui" data-key="GroupBy_clientLabel">Ετικέτα πελάτη (αυτοδηλωμένη)</span> κάθε γραμμή αναγράφει <span class="ci-ui" data-key="SelfReportedUntrusted">αυτοδηλωμένο (μη αξιόπιστο)</span>.
 
 ## Αναλύσεις ανά κατηγορία {#breakdowns}
 
@@ -138,39 +138,39 @@ API](./api-analytics) με το κανάλι <span class="ci-ui">Τελικό σ
   ]}
 />
 
-Πέντε μικροί πίνακες των ίδιων κλήσεων, καθένας με <span class="ci-ui">Αιτήματα</span>, <span class="ci-ui">Ποσοστό σφαλμάτων</span>,
-<span class="ci-ui">P95</span> και <span class="ci-ui">Tokens (εκτίμηση)</span>, πέντε γραμμές ανά σελίδα:
+Πέντε μικροί πίνακες των ίδιων κλήσεων, καθένας με <span class="ci-ui" data-key="BudgetCategoryRequests">Αιτήματα</span>, <span class="ci-ui" data-key="ErrorRate">Ποσοστό σφαλμάτων</span>,
+<span class="ci-ui" data-key="LatencyP95">P95</span> και <span class="ci-ui" data-key="MyUsageMcpTokens">Tokens (εκτίμηση)</span>, πέντε γραμμές ανά σελίδα:
 
-1. <span class="ci-ui">Ανά μεταφορά</span>: `http` και `stdio`.
-2. <span class="ci-ui">Ανά πιστοποιημένο πελάτη</span>: <span class="ci-ui">Πελάτης OAuth ή κλειδί API (επαληθευμένο από τον διακομιστή).</span>
+1. <span class="ci-ui" data-key="ByTransport">Ανά μεταφορά</span>: `http` και `stdio`.
+2. <span class="ci-ui" data-key="ByAuthenticatedClient">Ανά πιστοποιημένο πελάτη</span>: <span class="ci-ui" data-key="ByAuthenticatedClientHint">Πελάτης OAuth ή κλειδί API (επαληθευμένο από τον διακομιστή).</span>
    Οι γραμμές αναγράφουν <span class="ci-ui">Πελάτης OAuth …</span>, <span class="ci-ui">Κλειδί API …</span> (το όνομα του κλειδιού) ή
    <span class="ci-ui">Χρήστης …</span>.
-3. <span class="ci-ui">Ανά ετικέτα πελάτη</span>: <span class="ci-ui">Το όνομα clientInfo που δηλώνει ο πελάτης MCP για τον εαυτό του· δεν
-   επαληθεύεται.</span>, με τη σήμανση <span class="ci-ui">αυτοδηλωμένο (μη αξιόπιστο)</span>. Στο στιγμιότυπο οθόνης, δύο πελάτες δήλωσαν τα ονόματα
+3. <span class="ci-ui" data-key="ByClientLabel">Ανά ετικέτα πελάτη</span>: <span class="ci-ui" data-key="ByClientLabelHint">Το όνομα clientInfo που δηλώνει ο πελάτης MCP για τον εαυτό του· δεν
+   επαληθεύεται.</span>, με τη σήμανση <span class="ci-ui" data-key="SelfReportedUntrusted">αυτοδηλωμένο (μη αξιόπιστο)</span>. Στο στιγμιότυπο οθόνης, δύο πελάτες δήλωσαν τα ονόματα
    `coding-agent` και `docs-assistant`. Οποιοσδήποτε πελάτης μπορεί να στείλει οποιοδήποτε όνομα, επομένως μη βασίζετε ποτέ αποφάσεις σε αυτό· η καταγραφή του μπορεί να
    απενεργοποιηθεί στις [Ρυθμίσεις παρακολούθησης](../administration/monitoring).
-4. <span class="ci-ui">Ανά χρήστη</span>.
-5. <span class="ci-ui">Ανά έργο</span>: τα έργα που προσδιόρισαν οι κλήσεις· <span class="ci-ui">(κανένα)</span> για κλήσεις σε όλα τα
+4. <span class="ci-ui" data-key="ByUser">Ανά χρήστη</span>.
+5. <span class="ci-ui" data-key="ByProject">Ανά έργο</span>: τα έργα που προσδιόρισαν οι κλήσεις· <span class="ci-ui" data-key="GroupNone">(κανένα)</span> για κλήσεις σε όλα τα
    έργα.
 
 ## Μηνύματα {#messages}
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">Δεν ήταν δυνατή η φόρτωση των αναλυτικών στοιχείων.</span> | Δεν ήταν δυνατή η ανάγνωση της βάσης δεδομένων. | <span class="ci-ui">Δοκιμάστε ξανά</span>· ελέγξτε το αρχείο καταγραφής του διακομιστή. |
-| <span class="ci-ui">Δεν υπάρχουν αιτήματα σε αυτήν την περίοδο.</span>, <span class="ci-ui">Δεν υπάρχουν δεδομένα.</span> | Δεν υπάρχουν κλήσεις εργαλείων στο χρονικό εύρος ή με αυτά τα φίλτρα. | Επιλέξτε μεγαλύτερο χρονικό εύρος ή <span class="ci-ui">Εκκαθάριση φίλτρων</span>. Όταν οι κλήσεις ενός πελάτη δεν εμφανίζονται ποτέ: ελέγξτε ότι συνδέεται σε αυτόν τον διακομιστή (δείτε [Σύνδεση πελάτη](../mcp/connect-a-client)) και ότι η παρακολούθηση είναι ενεργοποιημένη. |
-| Πολλά <span class="ci-ui">Απορρίφθηκαν (429, 401/403)</span> | Ένας πελάτης με λανθασμένο, ληγμένο ή ανακληθέν κλειδί ή token, ή ένας πελάτης που υπερβαίνει το όριο ρυθμού (`ContextIndex:RateLimiting:ApiRequestsPerMinute`· από προεπιλογή `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 αιτήματα ανά λεπτό και ανά κλειδί API, χρήστη ή διεύθυνση). | Δώστε στον πελάτη έγκυρο κλειδί ([Πρόσβαση API](./api-access)) ή token· αυξήστε το όριο εάν οι κλήσεις είναι θεμιτές. |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Δεν ήταν δυνατή η φόρτωση των αναλυτικών στοιχείων.</span> | Δεν ήταν δυνατή η ανάγνωση της βάσης δεδομένων. | <span class="ci-ui" data-key="AiRetry">Δοκιμάστε ξανά</span>· ελέγξτε το αρχείο καταγραφής του διακομιστή. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Δεν υπάρχουν αιτήματα σε αυτήν την περίοδο.</span>, <span class="ci-ui" data-key="NoData">Δεν υπάρχουν δεδομένα.</span> | Δεν υπάρχουν κλήσεις εργαλείων στο χρονικό εύρος ή με αυτά τα φίλτρα. | Επιλέξτε μεγαλύτερο χρονικό εύρος ή <span class="ci-ui" data-key="ClearFilters">Εκκαθάριση φίλτρων</span>. Όταν οι κλήσεις ενός πελάτη δεν εμφανίζονται ποτέ: ελέγξτε ότι συνδέεται σε αυτόν τον διακομιστή (δείτε [Σύνδεση πελάτη](../mcp/connect-a-client)) και ότι η παρακολούθηση είναι ενεργοποιημένη. |
+| Πολλά <span class="ci-ui" data-key="RejectedRequests">Απορρίφθηκαν (429, 401/403)</span> | Ένας πελάτης με λανθασμένο, ληγμένο ή ανακληθέν κλειδί ή token, ή ένας πελάτης που υπερβαίνει το όριο ρυθμού (`ContextIndex:RateLimiting:ApiRequestsPerMinute`· από προεπιλογή `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 αιτήματα ανά λεπτό και ανά κλειδί API, χρήστη ή διεύθυνση). | Δώστε στον πελάτη έγκυρο κλειδί ([Πρόσβαση API](./api-access)) ή token· αυξήστε το όριο εάν οι κλήσεις είναι θεμιτές. |
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Ποια εργαλεία χρησιμοποιούν οι πράκτορες;** Η προεπιλεγμένη προβολή, για <span class="ci-ui">7 ημέρες</span>: συχνές κλήσεις `search_knowledge` με
+- **Ποια εργαλεία χρησιμοποιούν οι πράκτορες;** Η προεπιλεγμένη προβολή, για <span class="ci-ui" data-key="Range7d">7 ημέρες</span>: συχνές κλήσεις `search_knowledge` με
   λίγες κλήσεις `get_document` συχνά σημαίνουν ότι τα αποτελέσματα αναζήτησης απαντούν ήδη στην ερώτηση.
-- **Ένας πελάτης με μεγάλη κατανάλωση token.** Ταξινομήστε τα εργαλεία κατά <span class="ci-ui">Εκτιμώμενα tokens</span> και, στη συνέχεια, φιλτράρετε με βάση το κλειδί API του: τα μεγάλα
+- **Ένας πελάτης με μεγάλη κατανάλωση token.** Ταξινομήστε τα εργαλεία κατά <span class="ci-ui" data-key="EstimatedTokens">Εκτιμώμενα tokens</span> και, στη συνέχεια, φιλτράρετε με βάση το κλειδί API του: τα μεγάλα
   αποτελέσματα του `get_document` μπορούν να περιοριστούν από τον πελάτη με το `maxLines`.
-- **Ποιος εξακολουθεί να χρησιμοποιεί τον τοπικό διακομιστή;** <span class="ci-ui">Μεταφορά</span> <span class="ci-ui">stdio (τοπικά)</span> και
-  <span class="ci-ui">Ενεργές συνεδρίες stdio</span>.
-- **Σφάλματα ενός εργαλείου.** Εισαγάγετε το εργαλείο στο πεδίο <span class="ci-ui">Εργαλείο MCP (ακριβές όνομα)</span> και ομαδοποιήστε κατά
-  <span class="ci-ui">Έργο</span>.
+- **Ποιος εξακολουθεί να χρησιμοποιεί τον τοπικό διακομιστή;** <span class="ci-ui" data-key="GroupBy_transport">Μεταφορά</span> <span class="ci-ui" data-key="TransportStdio">stdio (τοπικά)</span> και
+  <span class="ci-ui" data-key="ActiveStdioSessions">Ενεργές συνεδρίες stdio</span>.
+- **Σφάλματα ενός εργαλείου.** Εισαγάγετε το εργαλείο στο πεδίο <span class="ci-ui" data-key="ToolFilter">Εργαλείο MCP (ακριβές όνομα)</span> και ομαδοποιήστε κατά
+  <span class="ci-ui" data-key="GroupBy_project">Έργο</span>.
 
 ## Σχετικές σελίδες {#related-pages}
 

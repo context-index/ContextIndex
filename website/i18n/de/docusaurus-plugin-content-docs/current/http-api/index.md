@@ -22,8 +22,8 @@ Referenz auf **deiner eigenen Instanz** unter `/api/docs`, generiert aus dem Cod
 ## Die interaktive Referenz: /api/docs {#the-interactive-reference-apidocs}
 
 Öffne **`http(s)://<your host>/api/docs`** im Browser, zum Beispiel `http://127.0.0.1:5184/api/docs` bei einer lokalen Installation. In der
-Weboberfläche öffnen der Eintrag <span class="ci-ui">API-Dokumentation</span> in der Seitennavigation und die gleichnamige Schaltfläche auf der
-Seite <span class="ci-ui">Entwickler</span> die Referenz in einem neuen Tab.
+Weboberfläche öffnen der Eintrag <span class="ci-ui" data-key="NavApiDocs">API-Dokumentation</span> in der Seitennavigation und die gleichnamige Schaltfläche auf der
+Seite <span class="ci-ui" data-key="NavDevelopers">Entwickler</span> die Referenz in einem neuen Tab.
 
 | Eigenschaft | Verhalten |
 |---|---|
@@ -61,7 +61,7 @@ zeigt dieselben Dienstmeldungen übersetzt an.
 | Zugriff | Jeder authentifizierte Aufrufer: Browsersitzung, API-Schlüssel oder OAuth-Zugriffstoken. Anonyme Anfragen erhalten `401`. |
 | Umfang | Nur die HTTP-API unter `/api/v1`. Die Browserformular-Endpunkte unter `/account` und `/culture`, der MCP-Endpunkt `/mcp` und die OAuth-Endpunkte unter `/connect` gehören nicht dazu. |
 
-Auf der Seite <span class="ci-ui">Entwickler</span> öffnet die Schaltfläche <span class="ci-ui">OpenAPI (JSON)</span> das Dokument im Browser. Lade
+Auf der Seite <span class="ci-ui" data-key="NavDevelopers">Entwickler</span> öffnet die Schaltfläche <span class="ci-ui">OpenAPI (JSON)</span> das Dokument im Browser. Lade
 es für einen Clientgenerator herunter:
 
 ```bash
@@ -138,7 +138,7 @@ Alle Standard- und Höchstwerte: [Versionierung und Limits](./versioning.md#page
 ## Beispiele {#examples}
 
 Die Beispiele verwenden einen API-Schlüssel in der Umgebungsvariablen `CONTEXTINDEX_KEY` und eine lokale Instanz unter `http://127.0.0.1:5184`. Erstelle den
-Schlüssel unter <span class="ci-ui">API-Zugriff</span> in der Weboberfläche (siehe [API-Zugriff](../user-guide/api-access.mdx)); das Geheimnis wird
+Schlüssel unter <span class="ci-ui" data-key="NavApiAccess">API-Zugriff</span> in der Weboberfläche (siehe [API-Zugriff](../user-guide/api-access.mdx)); das Geheimnis wird
 einmal angezeigt.
 
 ### Suche {#example-search}
@@ -181,7 +181,7 @@ Die Antwort (gekürzt):
   `collapseDuplicates`.
 - Solange für die Projekte ein Such-Reranker-Plugin ausgewählt ist, meldet `reranking`, ob es die vorderen Ergebnisse neu geordnet hat (`status`
   `applied`, `fallback` oder `skipped`, mit `reranker`, `name`, `candidates`, `durationMs` und `reason`); neu geordnete Ergebnisse tragen
-  `reranked` und `rerankScore`. Siehe [Neuordnung](../user-guide/search#reranking).
+  `reranked` und `rerankScore`. Siehe [Neuordnung](./user-guide/search#reranking).
 
 ### Ein Dokument lesen {#example-document}
 

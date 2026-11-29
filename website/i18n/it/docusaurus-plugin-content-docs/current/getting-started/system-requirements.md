@@ -47,7 +47,7 @@ Su Linux vengono usate alcune librerie di sistema:
 | Git | Indicizzazione con supporto Git: branch, commit, modifiche senza commit, ref Git e mirror remoti (opzionale, consigliato) | `git` |
 
 Git è opzionale anche su Windows e macOS. Senza Git, le cartelle vengono lette come semplici cartelle: la pagina mostra
-<span class="ci-ui">Installare Git e renderlo disponibile nel PATH per indicizzare i ref Git e mostrare le informazioni sul repository.</span>
+<span class="ci-ui" data-key="GitNotAvailableHint">Installare Git e renderlo disponibile nel PATH per indicizzare i ref Git e mostrare le informazioni sul repository.</span>
 
 ## Processore {#processor}
 
@@ -56,7 +56,7 @@ ARM64 ha una propria compilazione).
 
 Come viene usato il processore:
 
-- **Indicizzazione**: usa al massimo una quota dei thread del processore, per impostazione predefinita il **50 %** (impostazione <span class="ci-ui">Limite CPU per l'indicizzazione</span>
+- **Indicizzazione**: usa al massimo una quota dei thread del processore, per impostazione predefinita il **50 %** (impostazione <span class="ci-ui" data-key="IndexingMaxCpuPercent">Limite CPU per l'indicizzazione</span>
   in Amministrazione → Impostazioni, dal 10 al 100 %). Ricerca, chat e interfaccia non sono soggette a limiti, quindi la macchina rimane
   reattiva durante l'indicizzazione di un repository di grandi dimensioni.
 - **Embedding** (calcolo dei vettori per la ricerca semantica): è limitato dalle prestazioni della CPU ed esegue un worker per core fisico entro tale limite.
@@ -102,11 +102,11 @@ Un modello linguistico richiede memoria per il proprio file e per la cache del c
 
 - **16 GB di RAM** sono un minimo adeguato per usare i modelli 4B insieme a ContextIndex; Qwen3 8B richiede almeno 16 GB.
 - Ogni chat parallela aggiuntiva di un modello richiede un'altra cache del contesto (ad esempio 0,75 GB per Qwen3 1.7B a 8.192 token).
-- ContextIndex controlla la memoria prima di caricare un modello. Per impostazione predefinita, i modelli caricati possono usare il **75 %** della memoria (impostazione <span class="ci-ui">Budget di memoria per i modelli</span>,
+- ContextIndex controlla la memoria prima di caricare un modello. Per impostazione predefinita, i modelli caricati possono usare il **75 %** della memoria (impostazione <span class="ci-ui" data-key="AiRtBudget">Budget di memoria per i modelli</span>,
   dal 20 al 95 %); vengono caricati al massimo 2 modelli contemporaneamente. In un container viene considerato il limite di memoria
   del container, non la memoria dell'host.
-- Il catalogo dei modelli contrassegna ogni modello con <span class="ci-ui">Adatto a questa macchina</span>, <span class="ci-ui">Memoria al limite</span>
-  (oltre il 75 % della memoria disponibile) o <span class="ci-ui">Troppo grande per questa macchina</span>.
+- Il catalogo dei modelli contrassegna ogni modello con <span class="ci-ui" data-key="AiFits">Adatto a questa macchina</span>, <span class="ci-ui" data-key="AiTight">Memoria al limite</span>
+  (oltre il 75 % della memoria disponibile) o <span class="ci-ui" data-key="AiTooLarge">Troppo grande per questa macchina</span>.
 
 ## GPU (opzionale) {#gpu-optional}
 

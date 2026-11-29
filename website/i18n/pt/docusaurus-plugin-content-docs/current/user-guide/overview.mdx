@@ -6,7 +6,7 @@ description: O painel após iniciar sessão. O painel de pesquisa, os principais
 import Screenshot from '@site/src/components/Screenshot';
 
 A **Vista geral** é a primeira página após iniciar sessão: permite ver de relance o estado de todos os projetos que pode ler e é a forma mais rápida de
-iniciar uma pesquisa. Abra-a através de <span class="ci-ui">Vista geral</span> no topo da barra lateral ou do logótipo (endereço `/`).
+iniciar uma pesquisa. Abra-a através de <span class="ci-ui" data-key="NavOverview">Vista geral</span> no topo da barra lateral ou do logótipo (endereço `/`).
 
 Tudo nesta página abrange **os projetos que pode ler**: um leitor com acesso a dois projetos vê os indicadores desses dois.
 
@@ -26,8 +26,8 @@ Tudo nesta página abrange **os projetos que pode ler**: um leitor com acesso a 
   ]}
 />
 
-1. **Botões**: <span class="ci-ui">Relatórios</span> (relatórios exportáveis, consulte [Relatórios](./reports)) para todos; <span
-   class="ci-ui">Painel de operações</span> e <span class="ci-ui">Adicionar projeto</span> para administradores.
+1. **Botões**: <span class="ci-ui" data-key="Reports">Relatórios</span> (relatórios exportáveis, consulte [Relatórios](./reports)) para todos; <span
+   class="ci-ui" data-key="NavOperationsDashboard">Painel de operações</span> e <span class="ci-ui" data-key="AddProject">Adicionar projeto</span> para administradores.
 2. **Linha de resumo**: <span class="ci-ui">… projetos · último índice bem-sucedido … · … em execução · … requerem atenção</span>.
 3. O [painel de pesquisa](#the-search-panel).
 4. Os [principais indicadores](#key-figures).
@@ -42,24 +42,24 @@ respetivos indicadores.
 
 ## O painel de pesquisa {#the-search-panel}
 
-<span class="ci-ui">Pergunte sobre os seus sistemas. Obtenha respostas com citação de ficheiro e linha.</span> O campo (<span class="ci-ui">Pesquisar código,
+<span class="ci-ui" data-key="HeroTitle">Pergunte sobre os seus sistemas. Obtenha respostas com citação de ficheiro e linha.</span> O campo (<span class="ci-ui" data-key="HeroPlaceholder">Pesquisar código,
 documentação, tabelas e funcionalidades…</span>) abre a [página de pesquisa](./search) com as palavras introduzidas no modo **Híbrida**, indicado pelo distintivo no
-campo. <span class="ci-ui">Pesquisar</span> com o campo vazio abre a página de pesquisa vazia.
+campo. <span class="ci-ui" data-key="Search">Pesquisar</span> com o campo vazio abre a página de pesquisa vazia.
 
-Por baixo encontram-se três atalhos: <span class="ci-ui">Explorar entidades e relações</span> ([Explorador de conhecimento](./knowledge-explorer)),
-<span class="ci-ui">Analisar o impacto de uma alteração</span> ([Análise de impacto](./impact-analysis)) e <span class="ci-ui">Ligar um agente de
+Por baixo encontram-se três atalhos: <span class="ci-ui" data-key="HeroExploreEntities">Explorar entidades e relações</span> ([Explorador de conhecimento](./knowledge-explorer)),
+<span class="ci-ui" data-key="HeroImpact">Analisar o impacto de uma alteração</span> ([Análise de impacto](./impact-analysis)) e <span class="ci-ui" data-key="HeroConnectAgent">Ligar um agente de
 programação (MCP)</span> ([Integrações e MCP](./integrations)).
 
 ## Principais indicadores {#key-figures}
 
 | Cartão | Valor | Linha inferior |
 |---|---|---|
-| <span class="ci-ui">Projetos</span> | Projetos que pode ler; um clique abre a lista de projetos | <span class="ci-ui">… pastas de origem</span> |
-| <span class="ci-ui">Ficheiros indexados</span> | Documentos indexados | <span class="ci-ui">… de documentação · … ficheiros de código-fonte</span> |
-| <span class="ci-ui">Fragmentos · embeddings</span> | Fragmentos com um vetor (pesquisa semântica) | <span class="ci-ui">… % de … fragmentos</span> |
-| <span class="ci-ui">Entidades</span> | Classes, funções, tabelas, funcionalidades e outras entidades; um clique abre o Explorador de conhecimento | <span class="ci-ui">… secções de documentação</span> |
-| <span class="ci-ui">Relações</span> | Relações entre entidades | <span class="ci-ui">… % verificadas · … % inferidas</span>, ou <span class="ci-ui">ainda sem relações</span> |
-| <span class="ci-ui">Latência de pesquisa p95</span> | 95 % das pesquisas dos últimos 30 dias foram mais rápidas do que este valor; `–` quando não há pesquisas | <span class="ci-ui">… pesquisas em … dias</span> |
+| <span class="ci-ui" data-key="DiagRptProjects">Projetos</span> | Projetos que pode ler; um clique abre a lista de projetos | <span class="ci-ui">… pastas de origem</span> |
+| <span class="ci-ui" data-key="FilesIndexed">Ficheiros indexados</span> | Documentos indexados | <span class="ci-ui">… de documentação · … ficheiros de código-fonte</span> |
+| <span class="ci-ui" data-key="ChunksEmbeddings">Fragmentos · embeddings</span> | Fragmentos com um vetor (pesquisa semântica) | <span class="ci-ui">… % de … fragmentos</span> |
+| <span class="ci-ui" data-key="Entities">Entidades</span> | Classes, funções, tabelas, funcionalidades e outras entidades; um clique abre o Explorador de conhecimento | <span class="ci-ui">… secções de documentação</span> |
+| <span class="ci-ui" data-key="Edges">Relações</span> | Relações entre entidades | <span class="ci-ui">… % verificadas · … % inferidas</span>, ou <span class="ci-ui" data-key="NoRelationshipsYet">ainda sem relações</span> |
+| <span class="ci-ui" data-key="SearchLatencyP95">Latência de pesquisa p95</span> | 95 % das pesquisas dos últimos 30 dias foram mais rápidas do que este valor; `–` quando não há pesquisas | <span class="ci-ui">… pesquisas em … dias</span> |
 
 Os números grandes são abreviados (`12.4k`). O significado de *verificadas* e *inferidas* é explicado em
 [certeza](./knowledge-explorer#certainty).
@@ -68,7 +68,7 @@ Os números grandes são abreviados (`12.4k`). O significado de *verificadas* e 
 
 Uma barra por execução de indexação das últimas 24 execuções de todos os seus projetos (<span class="ci-ui">Ficheiros alterados por execução · últimas … execuções · todos os
 projetos que pode ler</span>): a parte verde conta os ficheiros adicionados, alterados, eliminados ou cujo nome foi mudado (<span
-class="ci-ui">Alterados</span>), a parte vermelha os ficheiros com falha (<span class="ci-ui">Com falha</span>). Uma execução em curso aparece realçada.
+class="ci-ui" data-key="FilesChangedShort">Alterados</span>), a parte vermelha os ficheiros com falha (<span class="ci-ui" data-key="CloudDownloadStatus_failed">Com falha</span>). Uma execução em curso aparece realçada.
 Passe o rato sobre uma barra para ver o projeto, a hora e os números. As execuções em fila não são apresentadas.
 
 ## Estado do sistema {#system-health}
@@ -80,42 +80,42 @@ Passe o rato sobre uma barra para ver o projeto, a hora e os números. As execu�
 
 | Linha | Apresenta | Cor |
 |---|---|---|
-| <span class="ci-ui">Armazenamento vetorial</span> | O fornecedor de armazenamento e <span class="ci-ui">Tamanho da base de dados …</span> (ou <span class="ci-ui">Tamanho não indicado por este fornecedor</span>). Os caminhos do servidor nunca são apresentados aqui; os administradores encontram-nos em [Diagnóstico](../administration/diagnostics). | Verde |
-| <span class="ci-ui">Cobertura de embeddings</span> | A proporção de fragmentos com um vetor e os modelos de embedding com o respetivo número de vetores, ou <span class="ci-ui">ainda sem embeddings</span> | Verde quando completa, azul nos restantes casos |
-| <span class="ci-ui">Pendentes de embedding</span> | <span class="ci-ui">Vazio</span> (<span class="ci-ui">Todos os fragmentos indexados têm embeddings.</span>) ou <span class="ci-ui">… fragmentos</span> (<span class="ci-ui">Os embeddings são criados após a indexação; até lá, os resultados semânticos estão incompletos.</span>) | Verde / azul |
-| <span class="ci-ui">Execuções de indexação</span> | <span class="ci-ui">… em 30 dias</span> e <span class="ci-ui">… execuções com falha · … erros de ficheiro</span> | Âmbar quando uma execução falhou |
-| Git | <span class="ci-ui">Disponível</span> (<span class="ci-ui">São registados branches, commits e worktrees.</span>) ou <span class="ci-ui">Não disponível</span> (<span class="ci-ui">Instale o Git e torne-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span>) | Verde / âmbar |
-| <span class="ci-ui">Pedidos MCP</span> | Pedidos MCP dos últimos 30 dias | Neutra |
+| <span class="ci-ui" data-key="VectorStore">Armazenamento vetorial</span> | O fornecedor de armazenamento e <span class="ci-ui">Tamanho da base de dados …</span> (ou <span class="ci-ui" data-key="SizeUnknown">Tamanho não indicado por este fornecedor</span>). Os caminhos do servidor nunca são apresentados aqui; os administradores encontram-nos em [Diagnóstico](../administration/diagnostics). | Verde |
+| <span class="ci-ui" data-key="EmbeddingCoverageLabel">Cobertura de embeddings</span> | A proporção de fragmentos com um vetor e os modelos de embedding com o respetivo número de vetores, ou <span class="ci-ui" data-key="NoEmbeddingsYet">ainda sem embeddings</span> | Verde quando completa, azul nos restantes casos |
+| <span class="ci-ui" data-key="EmbeddingBacklog">Pendentes de embedding</span> | <span class="ci-ui" data-key="BacklogEmpty">Vazio</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Todos os fragmentos indexados têm embeddings.</span>) ou <span class="ci-ui">… fragmentos</span> (<span class="ci-ui" data-key="BacklogPendingHint">Os embeddings são criados após a indexação; até lá, os resultados semânticos estão incompletos.</span>) | Verde / azul |
+| <span class="ci-ui" data-key="IndexRunRetention">Execuções de indexação</span> | <span class="ci-ui">… em 30 dias</span> e <span class="ci-ui">… execuções com falha · … erros de ficheiro</span> | Âmbar quando uma execução falhou |
+| Git | <span class="ci-ui" data-key="Available">Disponível</span> (<span class="ci-ui" data-key="GitAvailableHint">São registados branches, commits e worktrees.</span>) ou <span class="ci-ui" data-key="AccelerationState_unavailable">Não disponível</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Instale o Git e torne-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span>) | Verde / âmbar |
+| <span class="ci-ui" data-key="McpRequests">Pedidos MCP</span> | Pedidos MCP dos últimos 30 dias | Neutra |
 
-Na parte inferior, os administradores encontram <span class="ci-ui">Abrir painel de operações</span> e <span class="ci-ui">Abrir diagnóstico</span>;
-os restantes utilizadores, <span class="ci-ui">Tarefas de indexação</span>.
+Na parte inferior, os administradores encontram <span class="ci-ui" data-key="OpenOperationsDashboard">Abrir painel de operações</span> e <span class="ci-ui" data-key="OpenDiagnostics">Abrir diagnóstico</span>;
+os restantes utilizadores, <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span>.
 
 ## A tabela de projetos {#the-project-table}
 
 | Coluna | Apresenta |
 |---|---|
-| <span class="ci-ui">Projeto</span> | O nome (uma ligação para a [página do projeto](./projects#the-project-page)) e o início da descrição, ou o respetivo id |
-| <span class="ci-ui">Origens</span> | Pastas de origem: <span class="ci-ui">… código · … documentação · … mistas</span> |
-| <span class="ci-ui">Branch / worktree</span> | A branch indexada e o identificador abreviado do commit da primeira pasta Git; `–` quando não há Git |
-| <span class="ci-ui">Estado</span> | <span class="ci-ui">A indexar</span> com a percentagem enquanto uma execução está ativa; caso contrário, a última execução: indexado, parcial (<span class="ci-ui">… com falha</span>), com falha, em fila, cancelado, ou <span class="ci-ui">nunca indexado</span> |
-| <span class="ci-ui">Atualizado</span> | Quando o projeto foi indexado com êxito pela última vez |
+| <span class="ci-ui" data-key="GroupBy_project">Projeto</span> | O nome (uma ligação para a [página do projeto](./projects#the-project-page)) e o início da descrição, ou o respetivo id |
+| <span class="ci-ui" data-key="Sources">Origens</span> | Pastas de origem: <span class="ci-ui">… código · … documentação · … mistas</span> |
+| <span class="ci-ui" data-key="BranchWorktree">Branch / worktree</span> | A branch indexada e o identificador abreviado do commit da primeira pasta Git; `–` quando não há Git |
+| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="LuIndexing">A indexar</span> com a percentagem enquanto uma execução está ativa; caso contrário, a última execução: indexado, parcial (<span class="ci-ui">… com falha</span>), com falha, em fila, cancelado, ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span> |
+| <span class="ci-ui" data-key="AiHfUpdated">Atualizado</span> | Quando o projeto foi indexado com êxito pela última vez |
 
-Ordene por uma coluna através do respetivo cabeçalho. <span class="ci-ui">Gerir</span> abre a [lista de projetos](./projects).
+Ordene por uma coluna através do respetivo cabeçalho. <span class="ci-ui" data-key="AccessManage">Gerir</span> abre a [lista de projetos](./projects).
 
 ## Requer atenção {#needs-attention}
 
-Até seis cartões sobre situações que exigem uma ação, ou <span class="ci-ui">Nada requer atenção de momento.</span>
+Até seis cartões sobre situações que exigem uma ação, ou <span class="ci-ui" data-key="NothingNeedsAttention">Nada requer atenção de momento.</span>
 
 | Cartão | Causa | Ação |
 |---|---|---|
-| <span class="ci-ui">A última execução de indexação falhou · …</span> | A última execução do projeto falhou ou foi interrompida (o servidor parou). O primeiro problema é apresentado por baixo, com o ficheiro. | <span class="ci-ui">Abrir tarefa e tentar novamente</span> abre as [Tarefas de indexação](./indexing-jobs) do projeto. |
-| <span class="ci-ui">… ficheiros com falha · …</span> | A última execução terminou, mas não foi possível ler ou analisar alguns ficheiros. | <span class="ci-ui">Abrir tarefa e tentar novamente</span>. |
-| <span class="ci-ui">… ainda não foi indexado</span> | Um projeto sem qualquer execução: <span class="ci-ui">Inicie uma primeira execução de indexação para tornar o projeto pesquisável.</span> | <span class="ci-ui">Abrir projeto</span>, depois <span class="ci-ui">Indexar agora</span>. |
-| <span class="ci-ui">… pastas registadas violam a política de origens e não são indexadas</span> (administradores) | Pastas registadas antes da aplicação da [política de origens](../administration/security-hardening) atual, ou a configuração foi alterada. Todas as execuções as ignoram. | <span class="ci-ui">Diagnóstico</span>: adicione as raízes à configuração e reinicie, ou mova ou remova as pastas. |
-| <span class="ci-ui">… fragmentos a aguardar embeddings</span> | Fragmentos sem um vetor quando não há nenhuma execução ativa: <span class="ci-ui">A pesquisa semântica abrange apenas a parte com embeddings até os pendentes serem processados.</span> | <span class="ci-ui">Verificar</span> abre [Modelos e embeddings](./models-and-embeddings) (administradores) ou Tarefas de indexação. |
+| <span class="ci-ui">A última execução de indexação falhou · …</span> | A última execução do projeto falhou ou foi interrompida (o servidor parou). O primeiro problema é apresentado por baixo, com o ficheiro. | <span class="ci-ui" data-key="OpenJobAndRetry">Abrir tarefa e tentar novamente</span> abre as [Tarefas de indexação](./indexing-jobs) do projeto. |
+| <span class="ci-ui">… ficheiros com falha · …</span> | A última execução terminou, mas não foi possível ler ou analisar alguns ficheiros. | <span class="ci-ui" data-key="OpenJobAndRetry">Abrir tarefa e tentar novamente</span>. |
+| <span class="ci-ui">… ainda não foi indexado</span> | Um projeto sem qualquer execução: <span class="ci-ui" data-key="AttentionNeverIndexedHint">Inicie uma primeira execução de indexação para tornar o projeto pesquisável.</span> | <span class="ci-ui" data-key="OpenProjectAction">Abrir projeto</span>, depois <span class="ci-ui" data-key="IndexNow">Indexar agora</span>. |
+| <span class="ci-ui">… pastas registadas violam a política de origens e não são indexadas</span> (administradores) | Pastas registadas antes da aplicação da [política de origens](../administration/security-hardening) atual, ou a configuração foi alterada. Todas as execuções as ignoram. | <span class="ci-ui" data-key="Diagnostics">Diagnóstico</span>: adicione as raízes à configuração e reinicie, ou mova ou remova as pastas. |
+| <span class="ci-ui">… fragmentos a aguardar embeddings</span> | Fragmentos sem um vetor quando não há nenhuma execução ativa: <span class="ci-ui" data-key="AttentionBacklogHint">A pesquisa semântica abrange apenas a parte com embeddings até os pendentes serem processados.</span> | <span class="ci-ui" data-key="Check">Verificar</span> abre [Modelos e embeddings](./models-and-embeddings) (administradores) ou Tarefas de indexação. |
 
 Os administradores também veem uma secção **Política de pastas de origem** acima dos principais indicadores quando há pastas que violam a política, ou quando um
-servidor central não tem raízes de origem permitidas (<span class="ci-msg">Nenhuma configurada: um servidor central não indexa nenhuma pasta local enquanto
+servidor central não tem raízes de origem permitidas (<span class="ci-msg" data-key="SourcePolicyRootsMissing">Nenhuma configurada: um servidor central não indexa nenhuma pasta local enquanto
 ContextIndex:AllowedSourceRoots não estiver definido.</span>).
 
 ## Atividade recente {#recent-activity}
@@ -125,16 +125,16 @@ class="ci-ui">… ficheiros alterados · … fragmentos com embedding · …</sp
 
 ## Antes do primeiro projeto {#first-run}
 
-Sem qualquer projeto, a página apresenta <span class="ci-ui">Adicione o seu primeiro projeto</span> em vez dos indicadores:
+Sem qualquer projeto, a página apresenta <span class="ci-ui" data-key="FirstRunTitle">Adicione o seu primeiro projeto</span> em vez dos indicadores:
 
-- os administradores leem <span class="ci-ui">Registe pastas de código e de documentação. As origens permanecem só de leitura — o ContextIndex só escreve no
-  seu próprio índice.</span> com <span class="ci-ui">Adicionar projeto</span> ([o assistente](./projects#add-a-project)) e <span
-  class="ci-ui">Integrações e MCP</span>;
-- os restantes utilizadores leem <span class="ci-msg">Ainda não há projetos partilhados consigo. Peça a um administrador que lhe conceda acesso a um projeto.</span>
+- os administradores leem <span class="ci-ui" data-key="FirstRunText">Registe pastas de código e de documentação. As origens permanecem só de leitura — o ContextIndex só escreve no
+  seu próprio índice.</span> com <span class="ci-ui" data-key="AddProject">Adicionar projeto</span> ([o assistente](./projects#add-a-project)) e <span
+  class="ci-ui" data-key="NavIntegrations">Integrações e MCP</span>;
+- os restantes utilizadores leem <span class="ci-msg" data-key="FirstRunReaderText">Ainda não há projetos partilhados consigo. Peça a um administrador que lhe conceda acesso a um projeto.</span>
 
 | Mensagem | O que fazer |
 |---|---|
-| <span class="ci-msg">Não foi possível carregar a vista geral.</span> | A base de dados não respondeu. <span class="ci-ui">Tentar novamente</span>; se o problema persistir, um administrador consulta o [Diagnóstico](../administration/diagnostics). |
+| <span class="ci-msg" data-key="OverviewLoadFailed">Não foi possível carregar a vista geral.</span> | A base de dados não respondeu. <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; se o problema persistir, um administrador consulta o [Diagnóstico](../administration/diagnostics). |
 
 ## Páginas relacionadas {#related}
 
