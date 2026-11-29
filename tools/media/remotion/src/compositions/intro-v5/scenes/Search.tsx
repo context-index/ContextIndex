@@ -7,6 +7,7 @@ import {Window} from '../../../shared/components/Window';
 import {C, FONT} from '../../../shared/theme';
 import {Caret, IndexLines} from '../../intro-tour/components/Motion';
 import {GinCapture, type CaptureBox} from './GinCapture';
+import {browserMotion} from '../browserMotion';
 
 // DocsWorkspace.SearchShotsAsync and the two visible SearchResultCards in search/page at Gin 73726dc606.
 const QUERY = 'How does Gin match a route with path parameters?';
@@ -55,8 +56,7 @@ export const Search: React.FC<{duration: number}> = ({duration}) => {
   return (
     <AbsoluteFill style={{perspective: 2400}}>
       <Window width={WIDTH} height={783} url="localhost/search" glow={0.5 * entrance} style={{
-        left: 683, top: 147, opacity: entrance, transformOrigin: '15% 50%',
-        transform: `translateY(${(1 - entrance) * 54}px) rotateY(${mix(-12, -4, pull)}deg) rotateX(${mix(3, 1.3, pull)}deg)`,
+        left: 683, top: 147, ...browserMotion(entrance, t, pull, {fromBelow: true}),
       }}>
         <div style={{position: 'absolute', inset: 0, background: C.bg, overflow: 'hidden'}}>
           <div style={{
@@ -97,7 +97,7 @@ export const Search: React.FC<{duration: number}> = ({duration}) => {
           </div>
         </div>
       </Window>
-      <Caption index={2} kicker="Hybrid search" lines={['Find the route.', {text: 'Read the lines.', accent: true}]}
+      <Caption index={2} kicker="Hybrid search" lines={['Find a passage.', {text: 'Read the lines.', accent: true}]}
         sub="The search finds Gin’s router and its worked example." width={553} size={66} />
     </AbsoluteFill>
   );

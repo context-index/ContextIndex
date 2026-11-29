@@ -126,7 +126,13 @@ def main() -> None:
         for k, p in enumerate(placed):
             inputs += ["-i", str(p["file"])]
             ms = round(p["start"] * 1000)
-            chains.append(f"[{k}:a]adelay={ms}|{ms},apad=whole_dur={total:.3f}[a{k}]")
+            end_trim = ""
+            if v5:
+                # Keep the final consonant and taper the room tone. A TTS take can contain a separate
+                # sound after its measured speech window, even when the scheduled voice line has ended.
+                cutoff = p["end"] - p["start"] + 0.075
+                end_trim = f"atrim=end={cutoff:.6f},afade=t=out:st={cutoff - 0.025:.6f}:d=0.025,"
+            chains.append(f"[{k}:a]{end_trim}adelay={ms}|{ms},apad=whole_dur={total:.3f}[a{k}]")
         mix = "".join(f"[a{k}]" for k in range(len(placed))) + f"amix=inputs={len(placed)}:normalize=0:duration=longest,atrim=0:{total:.3f}[m]"
         raw = root / "voice-mix-raw.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains + [mix]), "-map", "[m]",

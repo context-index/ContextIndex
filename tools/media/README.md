@@ -379,9 +379,11 @@ inputs with checksums, its render settings and its outputs per language.
 | `intro-footage` | the recorded intro (v4): screencast footage of the running app, Jesse voice-over | en |
 | `intro-narrated` | the first narrated intro (v2), Kokoro voice-over; kept for reference | en |
 | `intro-tour` | the intro tour (about 1.7 min) in the style of v2: fresh dark captures of the current build, built-in features only, Jesse voice-over | en |
-| `intro-v5` | A 91.53 s walkthrough following one Gin request through five product interactions. [Production cost, screenshot reuse and code measurements](remotion/narration/intro-v5/PRODUCTION.md) | en |
+| `intro-v5` | From an index to a cited local-AI answer, across five product interactions. Studio cut 2 runs 92.43 s. [Production measurements](remotion/narration/intro-v5/PRODUCTION.md) | en |
 | `feature-clip` | a 10 s visual-only feature clip of the Overview: the page's strings and published screenshots of the language | en, de, ar |
 | `tutorial-load-chat-model` | tutorial (74.6 s): a real recording of *Local AI models* with a drawn pointer, highlights, camera zoom and the Jesse voice-over; the device list of the native `<select>` is drawn by the recorder (headless Chrome draws no popup) and registered as a recreation of `ModelDeviceSelect` | en |
+
+For an intro revision, keep the TSX scenes and measured timeline with the source. Reuse the archived audio and pictures, then send the owner the exact narrated browser preview before encoding the approved cut. From this repository, run `node tools/media/remotion/scripts/intro-v5/preview.cjs` and open [IntroV5 in Studio](http://127.0.0.1:38851/IntroV5). For a fresh checkout, restore the pinned inputs first. [Setup and review points](remotion/narration/intro-v5/STORYBOARD.md)
 
 **Change detection:** a composition's source is the import closure of its entry (shared code reaches every composition that imports it;
 files that only register compositions reach none); its inputs part covers the binary inputs' checksums, the checksums and fingerprints of

@@ -1,34 +1,38 @@
 {
   "fps": 30,
   "overlap": 20,
-  "totalFrames": 2746,
+  "totalFrames": 2773,
   "silent": false,
   "scenes": [
     {
       "id": "opening",
       "line": "open",
       "from": 0,
-      "duration": 294,
+      "duration": 388,
       "pace": 2.6,
       "voice": [
         16,
-        263
+        357
       ],
       "pauses": [
         [
-          109,
-          121
+          123,
+          135
         ],
         [
-          204,
-          211
+          283,
+          295
+        ],
+        [
+          343,
+          355
         ]
       ]
     },
     {
       "id": "indexing",
       "line": "index",
-      "from": 274,
+      "from": 368,
       "duration": 437,
       "pace": 1.786,
       "voice": [
@@ -61,7 +65,7 @@
     {
       "id": "search",
       "line": "search",
-      "from": 691,
+      "from": 785,
       "duration": 383,
       "pace": 1.541,
       "voice": [
@@ -86,9 +90,9 @@
     {
       "id": "models",
       "line": "load",
-      "from": 1054,
-      "duration": 706,
-      "pace": 2.207,
+      "from": 1148,
+      "duration": 604,
+      "pace": 1.867,
       "voice": [
         16,
         582
@@ -123,32 +127,24 @@
     {
       "id": "chat",
       "line": "answer",
-      "from": 1740,
-      "duration": 409,
-      "pace": 1.659,
+      "from": 1732,
+      "duration": 379,
+      "pace": 1.523,
       "voice": [
         16,
-        334
+        303
       ],
       "pauses": [
         [
-          90,
-          103
-        ],
-        [
-          192,
-          203
-        ],
-        [
-          257,
-          263
+          104,
+          114
         ]
       ]
     },
     {
       "id": "graph",
       "line": "connect",
-      "from": 2129,
+      "from": 2091,
       "duration": 397,
       "pace": 1.605,
       "voice": [
@@ -169,17 +165,21 @@
     {
       "id": "end",
       "line": "close",
-      "from": 2506,
-      "duration": 240,
+      "from": 2468,
+      "duration": 305,
       "pace": 2.6,
       "voice": [
         26,
-        186
+        251
       ],
       "pauses": [
         [
-          105,
-          109
+          74,
+          81
+        ],
+        [
+          149,
+          161
         ]
       ]
     }
@@ -187,45 +187,45 @@
   "lines": [
     {
       "id": "open",
-      "text": "How does Gin get a name out of a request path? Let\u2019s follow that question through ContextIndex, starting with the repository.",
+      "text": "How does a local AI find the right lines in your project? ContextIndex turns code and documentation into a searchable index. Let\u2019s follow the evidence.",
       "start": 16,
-      "end": 263
+      "end": 357
     },
     {
       "id": "index",
       "text": "First, index the project. ContextIndex scans the files, extracts their contents, and connects the symbols it finds. Watch the stage counts advance until the run finishes.",
-      "start": 290,
-      "end": 656
+      "start": 384,
+      "end": 750
     },
     {
       "id": "search",
       "text": "Type the question the way you\u2019d ask a teammate. The results lead from the router code to an example in the guide, with a file and line range for each match.",
-      "start": 707,
-      "end": 1005
+      "start": 801,
+      "end": 1099
     },
     {
       "id": "load",
       "text": "To ask the next question on this machine, load a local chat model. Watch it read the file and move layers onto the graphics card. On this first load, it tests the device before preparing the context. When the model starts answering, its card shows how fast it generates text.",
-      "start": 1070,
-      "end": 1636
+      "start": 1164,
+      "end": 1730
     },
     {
       "id": "answer",
-      "text": "Now ask how the handler reads that name. Follow the citation beneath the answer to the guide, where you can check the route pattern and the call that reads the parameter.",
-      "start": 1756,
-      "end": 2074
+      "text": "Now ask the local model about the code you found. Open the citation beneath its answer to see the passage it used and check the exact lines for yourself.",
+      "start": 1748,
+      "end": 2035
     },
     {
       "id": "connect",
       "text": "There\u2019s another way into this question. The connections beside the search results show how Gin registers a route. Follow both calls from its routing method to see the evidence for each link.",
-      "start": 2145,
-      "end": 2470
+      "start": 2107,
+      "end": 2432
     },
     {
       "id": "close",
-      "text": "Open your own project in ContextIndex and follow a question back to its source.",
-      "start": 2532,
-      "end": 2692
+      "text": "Index your own project, ask your local AI a question, and open the cited lines to check its answer.",
+      "start": 2494,
+      "end": 2719
     }
   ],
   "timing": "measured"

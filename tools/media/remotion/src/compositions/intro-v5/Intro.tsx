@@ -12,13 +12,13 @@ import {Search} from './scenes/Search';
 import timeline from './timeline.json';
 
 const scenes = {
-  opening: {name: 'The request', component: () => <Bookend />},
+  opening: {name: 'An index for local AI', component: () => <Bookend />},
   indexing: {name: 'Index the Gin repository', component: Indexing},
   search: {name: 'Search for path parameters', component: Search},
   models: {name: 'Load the local model', component: Models},
   chat: {name: 'Read the cited passage', component: Chat},
   graph: {name: 'Follow the verified calls', component: Graph},
-  end: {name: 'The return value', component: () => <Bookend closing />},
+  end: {name: 'An answer with cited sources', component: () => <Bookend closing />},
 } satisfies Record<string, {name: string; component: React.ComponentType<{duration: number}>}>;
 
 export type IntroProps = {voice: boolean};

@@ -6,6 +6,7 @@ import {Caption} from '../../../shared/components/Caption';
 import {useSceneFrame} from '../../../shared/components/Pace';
 import {Window} from '../../../shared/components/Window';
 import {C, FONT} from '../../../shared/theme';
+import {browserMotion} from '../browserMotion';
 
 const plates = {
   status: {file: 'runtime-status.png', width: 2400},
@@ -115,8 +116,7 @@ export const Models: React.FC<{duration: number}> = ({duration}) => {
       <Caption index={3} kicker="Local AI models" lines={['Run local chat', {text: 'on your GPU.', accent: true}]}
         sub="Follow the model from disk to its first answer." start={6} width={546} size={64} />
       <Window width={1106} height={mix(512, 815, reveal)} url="localhost/admin/ai-models" glow={0.68 + glow * 0.3}
-        style={{left: 718, top: mix(250, 123, reveal), opacity: enter, transformOrigin: '42% 48%',
-          transform: `translate3d(${mix(115, 0, enter) - 26 * push}px,${mix(36, 0, enter) + 10 * push}px,0) rotateY(${mix(-17, -7, enter) + 5.5 * settle}deg) rotateX(${mix(6, 2, enter) - 2 * settle}deg) scale(${1 + 0.086 * push})`}}>
+        style={{left: 718, top: mix(250, 123, reveal), ...browserMotion(enter, t, settle, {push})}}>
         <div style={{padding: '24px 34px', color: C.text, fontFamily: FONT.ui, fontVariantNumeric: 'tabular-nums'}}>
           <Detail plate="status" box={[552, 197, 535, 81]} scale={0.68} />
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 85,
