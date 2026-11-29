@@ -1,0 +1,17 @@
+@page "/admin/plugins/features"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
+@inject IStringLocalizer<SharedResource> L
+
+<BrandedPageTitle>@L["PluginFeatures"] · @L["Plugins"]</BrandedPageTitle>
+<div class="ci-page" data-ui-id="admin.plugins.features">
+    <a href="admin/plugins" class="ci-link">@L["Plugins"]</a>
+    <PageHeader Title="@L["PluginFeatures"]" />
+    <PluginExtensionPointsSection Focus="@Point" />
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = PluginStoreLinks.PointParameter)]
+    public string? Point { get; set; }
+}

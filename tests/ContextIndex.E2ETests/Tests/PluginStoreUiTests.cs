@@ -1,3 +1,4 @@
+using ContextIndex.E2ETests.Accessibility;
 using ContextIndex.E2ETests.Infrastructure;
 using static Microsoft.Playwright.Assertions;
 
@@ -45,6 +46,45 @@ public sealed class PluginStoreUiTests(PluginUiServerFixture fixture, Playwright
         await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/plugins/store\?plugin=contextindex\.dark-mode$"), new() { Timeout = 30_000 });
         await WaitForInteractiveAsync();
         await Expect(Page.GetByTestId("plugin-catalog-filter")).ToHaveAttributeAsync("data-plugin", "contextindex.dark-mode");
+    }
+
+    [Theory]
+    [InlineData("en", "ltr")]
+    [InlineData("ar", "rtl")]
+    public async Task Features_search_and_the_legacy_link_work_with_a_keyboard_on_a_phone(string culture, string direction)
+    {
+        await Page.SetViewportSizeAsync(390, 844);
+        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins%3Fpoint%3Dui-contributions");
+        var linked = Page.Locator("#plugin-extension-point-ui-contributions");
+        await Expect(linked).ToBeFocusedAsync();
+        Assert.Contains("/admin/plugins/features?point=", Page.Url, StringComparison.Ordinal);
+        Assert.Equal(direction, await linked.EvaluateAsync<string>("e => getComputedStyle(e).direction"));
+        var violations = AxeAudit.NewBlocking(await AxeAudit.RunAsync(Page), "/admin/plugins/features", culture);
+        Assert.True(violations.Count == 0, AxeAudit.Describe("/admin/plugins/features", culture, violations));
+        await Page.Keyboard.PressAsync("/");
+        var search = Page.Locator("#plugin-feature-search");
+        await Expect(search).ToBeFocusedAsync();
+        await search.FillAsync("mcp-tools");
+        await Expect(Page.Locator("[data-ui-id='admin.plugins.features.point']")).ToHaveCountAsync(1);
+        await Expect(Page.Locator("#plugin-extension-point-mcp-tools")).ToBeVisibleAsync();
+        Assert.True(await Page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= document.documentElement.clientWidth"));
+    }
+
+    [Fact]
+    public async Task A_pending_package_can_be_reviewed_and_its_licence_opened_without_leaving_Features()
+    {
+        await GotoAsync("/admin/plugins/features?point=vector-search");
+        var card = Page.Locator("#plugin-extension-point-vector-search");
+        await card.Locator("[data-ui-id='admin.plugins.features.approve']").PressAsync("Enter");
+        await Expect(Page.GetByTestId("plugin-approve-confirm")).ToBeDisabledAsync();
+        await Page.GetByTestId("plugin-confirm-id").FillAsync("sample-proto");
+        await Expect(Page.GetByTestId("plugin-approve-confirm")).ToBeEnabledAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await card.Locator("[data-ui-id='admin.plugins.features.licence']").PressAsync("Enter");
+        await Expect(Page.Locator("[data-ui-id='admin.plugins.features.licence-dialog']")).ToBeVisibleAsync();
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(card.GetByTestId("extension-pending")).ToBeVisibleAsync();
+        Assert.Contains("/admin/plugins/features", Page.Url, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -7239,7 +7239,7 @@
   <data name="PluginEndpointAllowed" xml:space="preserve"><value>İzin verilen: {0}</value></data>
   <data name="PluginEndpointExample" xml:space="preserve"><value>Örneğin {0} (izin verilen: {1})</value></data>
   <data name="PluginEndpointSave" xml:space="preserve"><value>Bu adres için izin ver</value></data>
-  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Eklenti sayfaları, bölümleri, kartları, ayarları ve temaları</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Temalar, sayfalar ve arayüz öğeleri</value></data>
   <data name="NavPluginPages" xml:space="preserve"><value>Eklenti sayfaları</value></data>
   <data name="PluginContributedBy" xml:space="preserve"><value>{0} eklentisinden</value></data>
   <data name="PluginContributionFailed" xml:space="preserve"><value>Bu bölüm gösterilemedi</value></data>
@@ -7629,4 +7629,24 @@
   <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Artan/azalan sayaç (gözlemlenen)</value></data>
   <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Gösterge (gözlemlenen)</value></data>
   <data name="ObsInstrument_other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="PluginFeatures" xml:space="preserve"><value>Özellikler</value></data>
+  <data name="PluginFeaturesHint" xml:space="preserve"><value>Eklentilerin bu sunucudaki herkes için neleri değiştireceğini seçin. Her değişiklik denetim günlüğüne kaydedilir.</value></data>
+  <data name="PluginFeaturesFilter_all" xml:space="preserve"><value>Tüm özellikler</value></data>
+  <data name="PluginFeaturesFilter_changed" xml:space="preserve"><value>Eklentinin değiştirdikleri</value></data>
+  <data name="PluginFeaturesFilter_choices" xml:space="preserve"><value>Seçenek sunanlar</value></data>
+  <data name="PluginFeaturesFilter_attention" xml:space="preserve"><value>İlgilenilmesi gerekenler</value></data>
+  <data name="ExtensionPointGroup_appearance" xml:space="preserve"><value>Görünüm ve sayfalar</value></data>
+  <data name="ExtensionPointGroup_search" xml:space="preserve"><value>Arama ve yapay zekâ</value></data>
+  <data name="ExtensionPointGroup_indexing" xml:space="preserve"><value>Dizinleme</value></data>
+  <data name="ExtensionPointGroup_hardware" xml:space="preserve"><value>Donanım hızlandırması</value></data>
+  <data name="ExtensionPointGroup_integrations" xml:space="preserve"><value>Entegrasyonlar ve raporlar</value></data>
+  <data name="ExtensionPointTechnicalNames" xml:space="preserve"><value>Teknik adları göster</value></data>
+  <data name="ExtensionPointShowAll" xml:space="preserve"><value>Tümünü göster ({0})</value></data>
+  <data name="ExtensionPointProjectOverrides" xml:space="preserve"><value>Projeye özgü seçimler ({0})</value></data>
+  <data name="ExtensionPointSavedNamed" xml:space="preserve"><value>{0} artık {1} kullanıyor.</value></data>
+  <data name="PluginFeaturesLinked" xml:space="preserve"><value>Bağlantı verilen özellik</value></data>
+  <data name="PluginFeaturesReviewed" xml:space="preserve"><value>Paketi ve izinlerini inceledim.</value></data>
+<data name="PluginFeaturesChoiceChanged" xml:space="preserve"><value>Başka bir yönetici bu seçimi değiştirdi. Geçerli seçimi gözden geçirin.</value></data>
+  <data name="PluginFeaturesHeading" xml:space="preserve"><value>Eklentilerin değiştirebildiği özellikler</value></data>
+  <data name="PluginFeaturesSearch" xml:space="preserve"><value>Özelliklerde ara</value></data>
 </root>

@@ -7239,7 +7239,7 @@
   <data name="PluginEndpointAllowed" xml:space="preserve"><value>Επιτρέπεται: {0}</value></data>
   <data name="PluginEndpointExample" xml:space="preserve"><value>Για παράδειγμα {0} (επιτρέπεται: {1})</value></data>
   <data name="PluginEndpointSave" xml:space="preserve"><value>Έγκριση για αυτή τη διεύθυνση</value></data>
-  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Σελίδες, ενότητες, κάρτες, ρυθμίσεις και θέματα από πρόσθετα</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Θέματα, σελίδες και στοιχεία διεπαφής</value></data>
   <data name="NavPluginPages" xml:space="preserve"><value>Σελίδες προσθέτων</value></data>
   <data name="PluginContributedBy" xml:space="preserve"><value>Από το πρόσθετο {0}</value></data>
   <data name="PluginContributionFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η εμφάνιση αυτού του τμήματος</value></data>
@@ -7629,4 +7629,24 @@
   <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Μετρητής αύξησης-μείωσης (παρατηρούμενος)</value></data>
   <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Δείκτης (παρατηρούμενος)</value></data>
   <data name="ObsInstrument_other" xml:space="preserve"><value>Άλλο</value></data>
+  <data name="PluginFeatures" xml:space="preserve"><value>Λειτουργίες</value></data>
+  <data name="PluginFeaturesHint" xml:space="preserve"><value>Επιλέξτε τι αλλάζουν τα πρόσθετα για όλους στον διακομιστή. Κάθε αλλαγή καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="PluginFeaturesFilter_all" xml:space="preserve"><value>Όλες οι λειτουργίες</value></data>
+  <data name="PluginFeaturesFilter_changed" xml:space="preserve"><value>Αλλάζουν από πρόσθετο</value></data>
+  <data name="PluginFeaturesFilter_choices" xml:space="preserve"><value>Με επιλογές</value></data>
+  <data name="PluginFeaturesFilter_attention" xml:space="preserve"><value>Χρειάζονται προσοχή</value></data>
+  <data name="ExtensionPointGroup_appearance" xml:space="preserve"><value>Εμφάνιση και σελίδες</value></data>
+  <data name="ExtensionPointGroup_search" xml:space="preserve"><value>Αναζήτηση και τεχνητή νοημοσύνη</value></data>
+  <data name="ExtensionPointGroup_indexing" xml:space="preserve"><value>Ευρετηρίαση</value></data>
+  <data name="ExtensionPointGroup_hardware" xml:space="preserve"><value>Επιτάχυνση υλικού</value></data>
+  <data name="ExtensionPointGroup_integrations" xml:space="preserve"><value>Ενσωματώσεις και αναφορές</value></data>
+  <data name="ExtensionPointTechnicalNames" xml:space="preserve"><value>Εμφάνιση τεχνικών ονομάτων</value></data>
+  <data name="ExtensionPointShowAll" xml:space="preserve"><value>Εμφάνιση όλων ({0})</value></data>
+  <data name="ExtensionPointProjectOverrides" xml:space="preserve"><value>Επιλογές ανά έργο ({0})</value></data>
+  <data name="ExtensionPointSavedNamed" xml:space="preserve"><value>Η λειτουργία {0} χρησιμοποιεί πλέον {1}.</value></data>
+  <data name="PluginFeaturesLinked" xml:space="preserve"><value>Συνδεδεμένη λειτουργία</value></data>
+  <data name="PluginFeaturesReviewed" xml:space="preserve"><value>Έλεγξα το πακέτο και τα δικαιώματά του.</value></data>
+<data name="PluginFeaturesChoiceChanged" xml:space="preserve"><value>Άλλος διαχειριστής άλλαξε αυτήν την επιλογή. Ελέγξτε την τρέχουσα επιλογή.</value></data>
+  <data name="PluginFeaturesHeading" xml:space="preserve"><value>Τι μπορούν να αλλάξουν τα πρόσθετα</value></data>
+  <data name="PluginFeaturesSearch" xml:space="preserve"><value>Αναζήτηση λειτουργιών</value></data>
 </root>

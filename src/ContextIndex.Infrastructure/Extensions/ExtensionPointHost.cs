@@ -41,7 +41,11 @@ public sealed record ExtensionPointInfo(string Name, int ContractVersion, string
 
 /// <summary>An installed plugin whose manifest declares an extension point, while the plugin is not active.</summary>
 /// <param name="Status"><c>not-approved</c> (not loaded: approve it, or decide its permissions), <c>requires-restart</c> or <c>failed</c>.</param>
-public sealed record PendingExtensionContribution(string PluginId, string PluginName, string? Version, string Status);
+public sealed record PendingExtensionContribution(string PluginId, string PluginName, string? Version, string Status)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Paid { get; init; }
+}
 
 /// <summary>A selection change (API, UI, CLI).</summary>
 /// <param name="Keys">The contribution keys (empty: the built-in behaviour). Single points take at most one.</param>
@@ -155,7 +159,8 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
                         PluginRuntimeState.PendingRestart => "requires-restart",
                         _ => "not-approved",
                     };
-                    return (new PendingExtensionContribution(p.Manifest!.Id!, p.Manifest.Name ?? p.DisplayName ?? p.Manifest.Id!, p.Manifest.Version, status),
+                    return (new PendingExtensionContribution(p.Manifest!.Id!, p.Manifest.Name ?? p.DisplayName ?? p.Manifest.Id!, p.Manifest.Version, status)
+                        { Paid = p.Manifest.Pricing?.Model == PluginPricingModels.Paid },
                         (IReadOnlyList<string>)p.Manifest.Capabilities);
                 })
                 .GroupBy(p => p.Item1.PluginId, StringComparer.Ordinal).Select(g => g.First())
@@ -220,6 +225,27 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
         var descriptor = Descriptor(point);
         var removed = (key ?? "").Trim();
         return await ChangeAsync(scope, descriptor, null, current => current.Where(k => k != removed).ToList(), via, cancellationToken);
+    }
+
+    /// <summary>Applies the displayed change only if its affected choices still match what the administrator saw.</summary>
+    public async Task<bool> TryChangeFeatureAsync(AccessScope scope, string point, IReadOnlyList<string> before,
+        IReadOnlyList<string> after, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        var descriptor = Descriptor(point);
+        var added = after.Except(before).ToArray();
+        var removed = before.Except(after).ToArray();
+        bool applied = false;
+        await ChangeAsync(scope, descriptor, null, current =>
+        {
+            if (descriptor.Cardinality == ExtensionCardinality.Single && !current.SequenceEqual(before)
+                || added.Any(current.Contains) || removed.Any(k => !current.Contains(k))) return current;
+            var next = current.Except(removed).Concat(added).ToArray();
+            Validate(descriptor, next);
+            applied = true;
+            return next;
+        }, ExtensionSelectionSources.Features, cancellationToken);
+        return applied;
     }
 
     private static PluginExtensionPoint Descriptor(string point) =>

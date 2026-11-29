@@ -286,9 +286,9 @@ public sealed class UiContributionUiTests : IAsyncDisposable
     [Fact]
     public void Administrators_hide_and_show_single_contributions()
     {
-        var cut = context.Render<PluginUiContributionsSection>();
+        var cut = context.Render<PluginUiContributionsSection>(p => p.Add(c => c.Items, ui.Views));
         cut.WaitForAssertion(() => Assert.Equal(5, All(cut, "[data-testid=ui-contribution-toggle]").Count), TestHost.Wait);
-        Assert.Equal("admin.plugins.ui-contributions", One(cut, "[data-testid=plugin-ui-contributions]").GetAttribute("data-ui-id"));
+        Assert.Equal("admin.plugins.features.items", One(cut, "[data-testid=plugin-ui-contributions]").GetAttribute("data-ui-id"));
         All(cut, "[data-testid=ui-contribution-toggle]")[0].Click();
         cut.WaitForAssertion(() => Assert.Single(ui.Visibility), TestHost.Wait);
         Assert.Equal(("example.insights/ui/token-savings", true), (ui.Visibility[0].Key, ui.Visibility[0].Hidden));

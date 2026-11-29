@@ -21,7 +21,8 @@ public sealed class PluginPendingContributionTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        factory = new PackageWebFactory();
+        factory = new PackageWebFactory(services: services => services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(
+            new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider()));
         await factory.EnsureAdminAsync();
         admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
         Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/admin/plugins/package-policy", new { allowUnverified = true }, Ct)).StatusCode);

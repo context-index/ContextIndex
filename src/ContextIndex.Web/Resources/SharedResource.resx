@@ -2999,7 +2999,7 @@
   <data name="SearchRerankReasonRefused" xml:space="preserve"><value>its licence is not usable</value></data>
   <data name="SearchRerankReasonInvalid" xml:space="preserve"><value>its answer was invalid</value></data>
   <data name="SearchRerankReasonFailed" xml:space="preserve"><value>it failed</value></data>
-  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Plugin pages, sections, cards, settings and themes</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Themes, pages and interface items</value></data>
   <data name="NavPluginPages" xml:space="preserve"><value>Plugin pages</value></data>
   <data name="PluginContributedBy" xml:space="preserve"><value>From the plugin {0}</value></data>
   <data name="PluginContributionFailed" xml:space="preserve"><value>This part could not be shown</value></data>
@@ -7642,4 +7642,24 @@
   <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Up-down counter (observed)</value></data>
   <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Gauge (observed)</value></data>
   <data name="ObsInstrument_other" xml:space="preserve"><value>Other</value></data>
+  <data name="PluginFeatures" xml:space="preserve"><value>Features</value></data>
+  <data name="PluginFeaturesHint" xml:space="preserve"><value>Choose what plugins change for everyone on this server. Each change is recorded in the audit log.</value></data>
+  <data name="PluginFeaturesFilter_all" xml:space="preserve"><value>All features</value></data>
+  <data name="PluginFeaturesFilter_changed" xml:space="preserve"><value>Changed by a plugin</value></data>
+  <data name="PluginFeaturesFilter_choices" xml:space="preserve"><value>Has choices</value></data>
+  <data name="PluginFeaturesFilter_attention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="ExtensionPointGroup_appearance" xml:space="preserve"><value>Appearance and pages</value></data>
+  <data name="ExtensionPointGroup_search" xml:space="preserve"><value>Search and AI</value></data>
+  <data name="ExtensionPointGroup_indexing" xml:space="preserve"><value>Indexing</value></data>
+  <data name="ExtensionPointGroup_hardware" xml:space="preserve"><value>Hardware acceleration</value></data>
+  <data name="ExtensionPointGroup_integrations" xml:space="preserve"><value>Integrations and reports</value></data>
+  <data name="ExtensionPointTechnicalNames" xml:space="preserve"><value>Show technical names</value></data>
+  <data name="ExtensionPointShowAll" xml:space="preserve"><value>Show all ({0})</value></data>
+  <data name="ExtensionPointProjectOverrides" xml:space="preserve"><value>Project-specific choices ({0})</value></data>
+  <data name="ExtensionPointSavedNamed" xml:space="preserve"><value>{0} now uses {1}.</value></data>
+  <data name="PluginFeaturesLinked" xml:space="preserve"><value>Linked feature</value></data>
+  <data name="PluginFeaturesReviewed" xml:space="preserve"><value>I reviewed this package and its permissions.</value></data>
+<data name="PluginFeaturesChoiceChanged" xml:space="preserve"><value>Another administrator changed this choice. Review the current selection.</value></data>
+  <data name="PluginFeaturesHeading" xml:space="preserve"><value>What plugins can change</value></data>
+  <data name="PluginFeaturesSearch" xml:space="preserve"><value>Search features</value></data>
 </root>

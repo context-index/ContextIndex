@@ -292,8 +292,8 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
     // Each state: its title, its steps, its primary action, and "Show where this is set" / "Open the plugin" lead to the exact place
     // (PluginStoreLinks; the page scrolls there and highlights it). It never asks to install the installed plugin.
     [InlineData(UiThemeWithheld.NotSelected, "ready", "Dark Mode is ready to switch on", "dark-mode-dialog-switch-on", "dark-mode-dialog-where",
-        "/admin/plugins?point=ui-contributions#plugin-extension-point-ui-contributions")]
-    [InlineData(UiThemeWithheld.Hidden, "hidden", "Dark Mode is hidden", "dark-mode-dialog-show-again", "dark-mode-dialog-where", "/admin/plugins#plugin-ui-contributions")]
+        "/admin/plugins/features?point=ui-contributions#plugin-extension-point-ui-contributions")]
+    [InlineData(UiThemeWithheld.Hidden, "hidden", "Dark Mode is hidden", "dark-mode-dialog-show-again", "dark-mode-dialog-where", "/admin/plugins/features?point=ui-contributions#plugin-extension-point-ui-contributions")]
     [InlineData(UiThemeWithheld.Licence, "licence", "Dark Mode is not available right now", "dark-mode-dialog-open-plugin", "dark-mode-dialog-open-plugin",
         "/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode")]
     [InlineData(UiThemeWithheld.Unavailable, "unavailable", "Dark Mode is not available right now", "dark-mode-dialog-open-plugin", "dark-mode-dialog-open-plugin",
@@ -394,7 +394,7 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         var request = One(cut, "[data-testid=dark-mode-dialog-request] input, input[data-testid=dark-mode-dialog-request]").GetAttribute("value");
         Assert.Equal("Please switch on Dark Mode: http://localhost" + (notApproved
             ? "/admin/plugins?installed=contextindex.dark-mode#plugin-row-contextindex-dark-mode"
-            : "/admin/plugins?point=ui-contributions#plugin-extension-point-ui-contributions"), request);
+            : "/admin/plugins/features?point=ui-contributions#plugin-extension-point-ui-contributions"), request);
 
         await cut.InvokeAsync(() => One(cut, "[data-testid=dark-mode-dialog-copy-request]").Click());
         cut.WaitForAssertion(() => One(cut, "[data-testid=dark-mode-dialog-copied]"), TestHost.Wait);

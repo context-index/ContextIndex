@@ -112,13 +112,13 @@ public sealed partial class DocsPartC
             await page.WaitForTimeoutAsync(200);
 
             // The administrators' list of contributions with Hide / Show.
-            await GotoAsync(page, "/admin/plugins");
+            await GotoAsync(page, "/admin/plugins/features?point=ui-contributions");
             await page.Locator("[data-testid=plugin-ui-contributions] [data-testid=ui-contribution-toggle]").First.WaitForAsync();
             await SettleAsync(page);
             await DetailAsync(page, variant, "plugin-ui/admin-list", "[data-testid=plugin-ui-contributions]", new Regions
             {
-                { "item", "[data-ui-id='admin.plugins.ui-contributions.item']" },
-                { "status", "tbody tr:first-child td:nth-child(3)" },
+                { "item", "[data-ui-id='admin.plugins.features.item']" },
+                { "status", "[data-testid=ui-contribution-status]" },
                 { "toggle", "[data-testid=ui-contribution-toggle]" },
             });
         }

@@ -53,8 +53,7 @@ public partial class DarkModePluginDialog
     /// </summary>
     public static string SettingsLink(string? withheld) => withheld switch
     {
-        UiThemeWithheld.NotSelected => PluginStoreLinks.ExtensionPoint(PluginExtensionPoints.UiContributions),
-        UiThemeWithheld.Hidden => PluginStoreLinks.Plugins + "#plugin-ui-contributions",
+        UiThemeWithheld.NotSelected or UiThemeWithheld.Hidden => PluginStoreLinks.ExtensionPoint(PluginExtensionPoints.UiContributions),
         _ => PluginStoreLinks.Installed(PluginId),
     };
 

@@ -19,6 +19,8 @@ public static class PluginStoreLinks
     /// <summary>Administration → Plugins.</summary>
     public const string Plugins = "/admin/plugins";
 
+    public const string Features = Plugins + "/features";
+
     /// <summary>The query parameter of <see cref="Installed"/>: the plugin whose row in "Plugin assemblies" is shown and highlighted.</summary>
     public const string InstalledParameter = "installed";
 
@@ -41,7 +43,7 @@ public static class PluginStoreLinks
     public static string Installed(string pluginId) => Plugins + "?" + InstalledParameter + "=" + Uri.EscapeDataString(pluginId) + "#" + RowId(pluginId);
 
     /// <summary>The extension point's row under Extension points (scrolled to and highlighted), e.g. the ui-contributions selector of a theme plugin.</summary>
-    public static string ExtensionPoint(string point) => Plugins + "?" + PointParameter + "=" + Uri.EscapeDataString(point) + "#" + PointId(point);
+    public static string ExtensionPoint(string point) => Features + "?" + PointParameter + "=" + Uri.EscapeDataString(point) + "#" + PointId(point);
 
     /// <summary>Lower-case letters and digits; anything else becomes "-" (plugin ids contain "." and "_").</summary>
     public static string Slug(string value)

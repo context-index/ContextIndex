@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-343 screenshots, 3123 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `fee38121`.
+349 screenshots, 3177 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `b4c31db9`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2367 |
-| missing | 756 |
+| missing | 810 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -352,7 +352,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugin-ui/admin-list` | detail | `/admin/plugins` | PluginUiContributionsSection | 13 | 41 | admin | 0/9 | administration/plugin-ui.mdx |
+| `plugin-ui/admin-list` | detail | `/admin/plugins/features?point=ui-contributions` | PluginUiContributionsSection | 7 | 20 | admin | 0/9 | administration/plugin-ui.mdx |
 | `plugin-ui/download` | detail | `/` | PluginContribution | 14 | 29 | admin | 0/9 | administration/plugin-ui.mdx |
 | `plugin-ui/error-card` | detail | `/operations` | OperationsDashboardPage | 33 | 164 | admin | 0/9 | administration/plugin-ui.mdx |
 | `plugin-ui/home-card` | detail | `/` | Home | 33 | 347 | admin | 0/9 | administration/plugin-ui.mdx |
@@ -369,9 +369,9 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `plugins/acceleration` | detail | `/admin/plugins` | PluginAccelerationSection | 19 | 59 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/approve-pending` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 |  |
-| `plugins/approve-permissions` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 |  |
+| `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/approve-pending` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 |  |
+| `plugins/approve-permissions` | detail | `/admin/plugins` | PluginApprovalDialog | 14 | 52 | admin | 0/9 |  |
 | `plugins/catalog-locked` | detail |  | PluginCatalogSection | 11 | 29 | admin | 0/9 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins` | PluginCatalogSection | 11 | 29 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/cloud` | detail | `/admin/plugins/store` | PluginCloudSection | 27 | 195 | admin | 0/9 | administration/contextindex-cloud.mdx |
@@ -388,15 +388,21 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/data` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
 | `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
-| `plugins/extension-points-pending` | detail | `/admin/plugins` | PluginExtensionPointsSection | 29 | 130 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/extension-points-pending` | detail | `/admin/plugins/features?point=vector-search` | ExtensionPointCard | 12 | 38 | admin | 0/9 |  |
+| `plugins/features` | page | `/admin/plugins/features` | PluginFeaturesPage | 79 | 633 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/features-licence` | detail | `/admin/plugins/features?point=vector-search` | PluginExtensionPointsSection | 39 | 297 | admin | 0/9 |  |
+| `plugins/features-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 79 | 633 | admin | 0/9 |  |
+| `plugins/features-review` | detail | `/admin/plugins/features?point=vector-search` | PluginApprovalDialog | 14 | 52 | admin | 0/9 |  |
+| `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 79 | 633 | admin | 0/9 |  |
+| `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 79 | 633 | admin | 0/9 |  |
 | `plugins/host-version` | detail |  | PluginHostVersionSection | 16 | 51 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 0/9 |  |
-| `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/installed-details` | detail | `/admin/plugins` | PluginInstalledList | 30 | 235 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 30 | 235 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 59 | 613 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/page` | page | `/admin/plugins` | PluginsPage | 94 | 941 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/page` | page | `/admin/plugins` | PluginsPage | 93 | 917 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/permission-endpoint` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 |  |
 | `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
@@ -406,8 +412,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/store-detail-prices` | detail | `/admin/plugins/store` | PluginStoreDetail | 10 | 79 | admin | 0/9 | administration/contextindex-cloud.mdx |
 | `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 132 | admin | 0/9 | administration/plugin-store.mdx |
 | `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 23 | 132 | admin | 0/9 | administration/plugin-store.mdx |
-| `plugins/vector-search-comparison` | detail | `/admin/plugins/store` | VectorBackendComparisonTable | 8 | 33 | admin | 0/9 |  |
-| `plugins/vector-search-offer` | detail | `/admin/plugins/store` | VectorSearchOfferDialog | 7 | 14 | admin | 0/9 |  |
+| `plugins/vector-search-comparison` | detail | `/admin/plugins` | VectorBackendComparisonTable | 8 | 33 | admin | 0/9 |  |
+| `plugins/vector-search-offer` | detail | `/admin/plugins/features?point=vector-search` | VectorSearchOfferDialog | 7 | 14 | admin | 0/9 |  |
 
 ### profile
 
@@ -646,6 +652,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ErrorSummary | `settings/validation-summary` |
 | ExplorePage | `explorer/page` |
 | ExportedSignalsSection | `observability/exported` |
+| ExtensionPointCard | `plugins/extension-points-pending` |
 | FileLimitsPanel | `projects/file-limits` |
 | FolderEditor | `projects/folder` |
 | GpuAccelerationStatus | `ai-models/gpu-panel`, `troubleshooting/gpu-off` |
@@ -683,11 +690,13 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ObservabilityPage | `observability/export`, `observability/log-store`, `observability/metrics`, `observability/page`, `observability/status-failing` |
 | OperationsDashboardPage | `operations/health`, `operations/kpis`, `operations/page`, `plugin-ui/error-card` |
 | PluginAccelerationSection | `plugins/acceleration` |
+| PluginApprovalDialog | `plugins/approve-permissions`, `plugins/features-review` |
 | PluginCatalogSection | `plugins/catalog-locked`, `plugins/catalog-source` |
 | PluginCloudSection | `plugins/cloud`, `plugins/cloud-artifacts`, `plugins/cloud-buy`, `plugins/cloud-downloads`, `plugins/cloud-free-license`, `plugins/cloud-purchase-completed`, `plugins/cloud-purchase-pending`, `plugins/cloud-recover`, `plugins/cloud-refund`, `plugins/cloud-subscriptions`, `plugins/cloud-trial` |
 | PluginContribution | `plugin-ui/download` |
 | PluginDataSection | `plugins/data`, `plugins/data-details`, `plugins/data-quota-dialog` |
-| PluginExtensionPointsSection | `plugins/extension-points-pending` |
+| PluginExtensionPointsSection | `plugins/features-licence` |
+| PluginFeaturesPage | `plugins/features`, `plugins/features-phone`, `plugins/features-search`, `plugins/features-search-phone` |
 | PluginHostVersionSection | `plugins/host-version` |
 | PluginIncompatibleDialog | `plugins/incompatible-dialog` |
 | PluginInstalledList | `plugins/installed-details`, `plugins/installed-list` |
@@ -697,7 +706,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | PluginStoreBrowse | `plugins/store`, `plugins/store-empty`, `plugins/store-offline` |
 | PluginStoreDetail | `plugins/store-detail`, `plugins/store-detail-prices` |
 | PluginUiContributionsSection | `plugin-ui/admin-list` |
-| PluginsPage | `plugins/analyzers`, `plugins/approve-pending`, `plugins/approve-permissions`, `plugins/install-unavailable`, `plugins/languages`, `plugins/loading`, `plugins/page` |
+| PluginsPage | `plugins/analyzers`, `plugins/approve-pending`, `plugins/install-unavailable`, `plugins/languages`, `plugins/loading`, `plugins/page` |
 | PrivacyScopeNotice | `settings/privacy-scope` |
 | ProcessPanel | `system-monitor/process` |
 | ProfilePage | `plugin-ui/settings`, `profile/recovery-codes` |
@@ -756,89 +765,89 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 343 |
-| Routes | 343 |
-| Icon | 341 |
-| Button | 320 |
-| FrameSweep | 320 |
-| Callout | 300 |
-| Badge | 295 |
-| Section | 254 |
-| ErrorState | 245 |
-| Skeleton | 232 |
-| LogoProgress | 230 |
-| Orbit | 226 |
-| StatusChip | 226 |
-| BrandWordmark | 225 |
-| Checkbox | 220 |
-| TextField | 220 |
-| BrandedPageTitle | 216 |
-| CopyButton | 206 |
-| PageHeader | 189 |
-| Dialog | 186 |
-| EmptyState | 183 |
-| Pagination | 180 |
-| CodeBlock | 177 |
-| DataTable | 175 |
-| SortHeader | 175 |
-| Card | 173 |
-| Select | 167 |
-| SelectOption | 167 |
-| IndexScan | 154 |
-| Menu | 145 |
-| MenuItem | 145 |
-| Kbd | 121 |
-| RadioCards | 119 |
-| BrandMark | 113 |
-| Drawer | 110 |
-| NumberField | 109 |
-| LanguageSwitch | 98 |
-| PluginSettingField | 98 |
-| MadeInSwitzerland | 97 |
-| Avatar | 94 |
-| DarkModePluginDialog | 92 |
-| PluginLifecycleSteps | 92 |
-| PluginOfferDialog | 92 |
-| SideNav | 89 |
-| AppShell | 88 |
-| InstanceCard | 88 |
-| NotificationBell | 88 |
-| ThemeNotice | 88 |
-| TopBarSettingsDialog | 88 |
-| UserMenu | 88 |
-| Breadcrumbs | 87 |
-| ConfirmHost | 87 |
-| FeatureUsageTracker | 87 |
-| GlobalSearch | 87 |
-| HelpLink | 87 |
-| Highlight | 87 |
-| MainLayout | 87 |
-| PluginNavSection | 87 |
-| PluginTopBarItems | 87 |
-| ProjectSwitcher | 87 |
-| ReconnectModal | 87 |
-| RedirectToLogin | 87 |
-| SystemIndicator | 87 |
-| ThemeToggle | 87 |
-| ToastHost | 87 |
-| TopBar | 87 |
-| WhatsNewNotice | 87 |
+| App | 349 |
+| Routes | 349 |
+| Icon | 347 |
+| Button | 326 |
+| FrameSweep | 326 |
+| Callout | 306 |
+| Badge | 299 |
+| Section | 256 |
+| ErrorState | 246 |
+| LogoProgress | 235 |
+| Skeleton | 234 |
+| Orbit | 231 |
+| StatusChip | 231 |
+| BrandWordmark | 228 |
+| TextField | 227 |
+| Checkbox | 226 |
+| BrandedPageTitle | 219 |
+| CopyButton | 210 |
+| PageHeader | 192 |
+| Dialog | 191 |
+| EmptyState | 186 |
+| Pagination | 182 |
+| CodeBlock | 180 |
+| Card | 177 |
+| DataTable | 172 |
+| SortHeader | 172 |
+| Select | 170 |
+| SelectOption | 170 |
+| IndexScan | 158 |
+| Menu | 148 |
+| MenuItem | 148 |
+| Kbd | 125 |
+| RadioCards | 125 |
+| BrandMark | 117 |
+| Drawer | 114 |
+| NumberField | 108 |
+| LanguageSwitch | 102 |
+| PluginSettingField | 102 |
+| MadeInSwitzerland | 101 |
+| Avatar | 98 |
+| DarkModePluginDialog | 96 |
+| PluginLifecycleSteps | 96 |
+| PluginOfferDialog | 96 |
+| SideNav | 93 |
+| AppShell | 92 |
+| InstanceCard | 92 |
+| NotificationBell | 92 |
+| ThemeNotice | 92 |
+| TopBarSettingsDialog | 92 |
+| UserMenu | 92 |
+| Breadcrumbs | 91 |
+| ConfirmHost | 91 |
+| FeatureUsageTracker | 91 |
+| GlobalSearch | 91 |
+| HelpLink | 91 |
+| Highlight | 91 |
+| MainLayout | 91 |
+| PluginNavSection | 91 |
+| PluginTopBarItems | 91 |
+| ProjectSwitcher | 91 |
+| ReconnectModal | 91 |
+| RedirectToLogin | 91 |
+| SystemIndicator | 91 |
+| ThemeToggle | 91 |
+| ToastHost | 91 |
+| TopBar | 91 |
+| WhatsNewNotice | 91 |
 | TabBar | 86 |
 | TabPanel | 86 |
 | Tabs | 86 |
 | SegmentedControl | 84 |
-| ErrorSummary | 71 |
+| ErrorSummary | 77 |
 | StatTile | 69 |
-| ProgressBar | 61 |
-| FilterChip | 57 |
-| RowAction | 53 |
-| RowActions | 53 |
-| SearchField | 52 |
+| FilterChip | 62 |
+| ProgressBar | 60 |
+| SearchField | 56 |
+| RowAction | 51 |
+| RowActions | 51 |
 | LineChart | 46 |
 | Breathe | 42 |
+| Disclosure | 39 |
 | PgvectorSetupGuide | 38 |
 | ConnectorChecks | 36 |
-| Disclosure | 35 |
 | Truncated | 35 |
 | UsageStatisticsExplanation | 33 |
 | RunStatusChip | 31 |
@@ -895,6 +904,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | IndexingServerUse | 15 |
 | LiveIndexingOverall | 15 |
 | PluginIncompatibleDialog | 15 |
+| PluginPermissionsPanel | 15 |
 | TokenBudgetMeter | 15 |
 | ActivityList | 14 |
 | EmbeddingSpeedBlock | 14 |
@@ -907,7 +917,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ResolutionBadge | 14 |
 | ModelResourceLimits | 13 |
 | ModelResourceLimitsDialog | 13 |
+| PluginApprovalDialog | 13 |
+| PluginInstalledDetails | 13 |
+| PluginInstalledList | 13 |
+| PluginLicensePanel | 13 |
+| PluginLicenseSeats | 13 |
 | SourcePolicyPanel | 13 |
+| VectorSearchOfferDialog | 13 |
 | Constellation | 12 |
 | FolderEditor | 12 |
 | PathInput | 12 |
@@ -915,7 +931,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | RunsTable | 12 |
 | EvidencePanel | 11 |
 | PluginCloudSection | 11 |
-| PluginPermissionsPanel | 11 |
 | PluginSettingsSection | 11 |
 | DirectMlRedistributablePanel | 10 |
 | EmbeddingDeviceSelect | 10 |
@@ -931,11 +946,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ModelsPage | 10 |
 | NotificationTypeMatrix | 10 |
 | NpuAccelerationPanel | 10 |
-| PluginDataSection | 10 |
 | PluginSettingsSlot | 10 |
 | TestOutcome | 10 |
 | TokenUsageSummaryView | 10 |
-| VectorSearchOfferDialog | 10 |
 
 ## Not valid
 
@@ -1151,6 +1164,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/data-details` | all | missing | not generated yet |
 | `plugins/data-quota-dialog` | all | missing | not generated yet |
 | `plugins/extension-points-pending` | all | missing | not generated yet |
+| `plugins/features` | all | missing | not generated yet |
+| `plugins/features-licence` | all | missing | not generated yet |
+| `plugins/features-phone` | all | missing | not generated yet |
+| `plugins/features-review` | all | missing | not generated yet |
+| `plugins/features-search` | all | missing | not generated yet |
+| `plugins/features-search-phone` | all | missing | not generated yet |
 | `plugins/host-version` | all | missing | not generated yet |
 | `plugins/incompatible-dialog` | all | missing | not generated yet |
 | `plugins/install-unavailable` | all | outdated | changed: code, style, text, data, capture |

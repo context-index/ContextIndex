@@ -7239,7 +7239,7 @@
   <data name="PluginEndpointAllowed" xml:space="preserve"><value>Erlaubt: {0}</value></data>
   <data name="PluginEndpointExample" xml:space="preserve"><value>Zum Beispiel {0} (erlaubt: {1})</value></data>
   <data name="PluginEndpointSave" xml:space="preserve"><value>Für diese Adresse erlauben</value></data>
-  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Seiten, Abschnitte, Karten, Einstellungen und Designs von Plugins</value></data>
+  <data name="ExtensionPoint_ui-contributions" xml:space="preserve"><value>Designs, Seiten und Oberflächenelemente</value></data>
   <data name="NavPluginPages" xml:space="preserve"><value>Plugin-Seiten</value></data>
   <data name="PluginContributedBy" xml:space="preserve"><value>Vom Plugin {0}</value></data>
   <data name="PluginContributionFailed" xml:space="preserve"><value>Dieser Teil konnte nicht angezeigt werden</value></data>
@@ -7629,4 +7629,24 @@
   <data name="ObsInstrument_observable_up_down_counter" xml:space="preserve"><value>Auf-/Ab-Zähler (beobachtet)</value></data>
   <data name="ObsInstrument_observable_gauge" xml:space="preserve"><value>Messgrösse (beobachtet)</value></data>
   <data name="ObsInstrument_other" xml:space="preserve"><value>Andere</value></data>
+  <data name="PluginFeatures" xml:space="preserve"><value>Funktionen</value></data>
+  <data name="PluginFeaturesHint" xml:space="preserve"><value>Wähle, was Plugins für alle auf diesem Server ändern. Jede Änderung erscheint im Auditprotokoll.</value></data>
+  <data name="PluginFeaturesFilter_all" xml:space="preserve"><value>Alle Funktionen</value></data>
+  <data name="PluginFeaturesFilter_changed" xml:space="preserve"><value>Durch ein Plugin geändert</value></data>
+  <data name="PluginFeaturesFilter_choices" xml:space="preserve"><value>Mit Auswahl</value></data>
+  <data name="PluginFeaturesFilter_attention" xml:space="preserve"><value>Handlungsbedarf</value></data>
+  <data name="ExtensionPointGroup_appearance" xml:space="preserve"><value>Darstellung und Seiten</value></data>
+  <data name="ExtensionPointGroup_search" xml:space="preserve"><value>Suche und KI</value></data>
+  <data name="ExtensionPointGroup_indexing" xml:space="preserve"><value>Indexierung</value></data>
+  <data name="ExtensionPointGroup_hardware" xml:space="preserve"><value>Hardwarebeschleunigung</value></data>
+  <data name="ExtensionPointGroup_integrations" xml:space="preserve"><value>Integrationen und Berichte</value></data>
+  <data name="ExtensionPointTechnicalNames" xml:space="preserve"><value>Technische Namen anzeigen</value></data>
+  <data name="ExtensionPointShowAll" xml:space="preserve"><value>Alle anzeigen ({0})</value></data>
+  <data name="ExtensionPointProjectOverrides" xml:space="preserve"><value>Projektspezifische Auswahl ({0})</value></data>
+  <data name="ExtensionPointSavedNamed" xml:space="preserve"><value>{0} verwendet jetzt {1}.</value></data>
+  <data name="PluginFeaturesLinked" xml:space="preserve"><value>Verlinkte Funktion</value></data>
+  <data name="PluginFeaturesReviewed" xml:space="preserve"><value>Ich habe das Paket und seine Berechtigungen geprüft.</value></data>
+<data name="PluginFeaturesChoiceChanged" xml:space="preserve"><value>Ein anderer Administrator hat diese Auswahl geändert. Prüfe die aktuelle Auswahl.</value></data>
+  <data name="PluginFeaturesHeading" xml:space="preserve"><value>Was Plugins ändern können</value></data>
+  <data name="PluginFeaturesSearch" xml:space="preserve"><value>Funktionen durchsuchen</value></data>
 </root>
