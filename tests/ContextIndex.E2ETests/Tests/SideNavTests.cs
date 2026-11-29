@@ -56,8 +56,10 @@ public sealed class SideNavTests(SeededServerFixture fixture, PlaywrightFixture 
         var ai = Navigation.GetByRole(AriaRole.List, new() { Name = Text("NavAi"), Exact = true });
         Assert.Equal(["Models & Embeddings", "Local AI models", "Model performance"], (await ai.Locator(".ci-nav-label").AllTextContentsAsync()).Select(t => t.Trim()));
         var developers = Navigation.GetByRole(AriaRole.List, new() { Name = Text("NavDevelopers"), Exact = true });
-        Assert.Equal(["Integrations & MCP", "API docs", "API Access", "OAuth clients", "Plugins"],
+        Assert.Equal(["Integrations & MCP", "API docs", "API Access", "OAuth clients"],
             (await developers.Locator(".ci-nav-label").AllTextContentsAsync()).Select(t => t.Trim()));
+        var administration = Navigation.GetByRole(AriaRole.List, new() { Name = Text("Administration"), Exact = true });
+        await Expect(administration.GetByRole(AriaRole.Link, new() { Name = Text("Plugins"), Exact = true })).ToHaveAttributeAsync("href", "/admin/plugins");
         // The breadcrumb names the new section.
         await Navigation.GetByRole(AriaRole.Link, new() { Name = "Local AI models", Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/admin/ai-models$"));
