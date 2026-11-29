@@ -1,10 +1,11 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
-import {easeCard, easeInOut, mix, progress} from '../../../shared/anim';
+import {easeCard, easeInOut, progress} from '../../../shared/anim';
 import {Caption} from '../../../shared/components/Caption';
 import {useSceneFrame} from '../../../shared/components/Pace';
 import {Window} from '../../../shared/components/Window';
 import {C, FONT} from '../../../shared/theme';
+import {browserMotion} from '../browserMotion';
 import {Caret, Shimmer} from '../../intro-tour/components/Motion';
 import {GinCapture, type CaptureBox} from './GinCapture';
 
@@ -97,8 +98,7 @@ export const Chat: React.FC<{duration: number}> = ({duration}) => {
   return (
     <AbsoluteFill style={{perspective: 2400}}>
       <Window width={WIDTH} height={815} url="localhost/chat" glow={0.4 * enter} style={{
-        left: 694, top: 131, opacity: enter, transformOrigin: '20% 50%',
-        transform: `translateY(${(1 - enter) * 37}px) rotateY(${mix(-9, -3.5, expand)}deg) rotateX(1.8deg)`,
+        left: 694, top: 131, ...browserMotion(enter, t, expand, {fromBelow: true, recess: detail}),
       }}>
         {/* The clip ends before the original assistant message. No finished response exists behind the stream. */}
         <div style={{width: PAGE_WIDTH, height: 900, transformOrigin: '0 0', transform: `scale(${WIDTH / PAGE_WIDTH})`, background: '#0e1218'}}>

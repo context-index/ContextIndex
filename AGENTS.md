@@ -1,5 +1,11 @@
 # Instructions for AI agents
 
+## Product intro review (owner decision 2026-11-29)
+
+Save the editable Remotion scenes, measured timing, script and input references for each intro. For a revision, reuse existing pictures and unchanged voice takes. Show the owner the actual composition with narration in a browser before rendering that revision. Give the working Studio link, source path and Windows restart command. Play back any reported audio boundary and check the corresponding samples in the mixed WAV.
+
+Frame intro bookends around indexing and local AI. Use the website hero’s legible vector formulas beside indexing and the previously approved narrated tour as the reference for product-window motion. Keep demo-specific code inside the evidence scenes. Record production measurements and dated costs with the storyboard. See the [product intro review skill](tools/media/skills/contextindex-video-preview/SKILL.md).
+
 ## Translate every ticket immediately (owner decision 2026-11-27)
 
 Every new or changed text is translated **in the same ticket**, into all eight other languages (ar, de, el, es, fr, it, pt, tr):

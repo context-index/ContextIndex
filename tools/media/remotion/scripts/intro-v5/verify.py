@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import wave
+from array import array
 from fractions import Fraction
 from pathlib import Path
 
@@ -18,6 +19,23 @@ def read(path: Path):
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise SystemExit(message)
+
+
+def check_voice_joins(audio: wave.Wave_read, takes: list[dict], fps: int) -> None:
+    rate = audio.getframerate()
+    for previous, following in zip(takes, takes[1:]):
+        end = previous["end"] / fps
+        start = following["start"] / fps
+        if previous["id"] == "load":
+            require(start - end <= 0.9, "The GPU-to-chat pause exceeds 0.9 seconds")
+        # Allow for frame rounding and the take's 75 ms tapered tail. An isolated
+        # syllable in between scheduled lines must fail even when the timings look right.
+        first, last = round((end + 0.13) * rate), round((start - 0.08) * rate)
+        if last > first:
+            audio.setpos(first)
+            samples = array("h", audio.readframes(last - first))
+            require(max(map(abs, samples), default=0) < 328,
+                    f"Unexpected sound between {previous['id']} and {following['id']}")
 
 
 def verify_export(path: Path, frames: int, fps: int) -> None:
@@ -73,8 +91,9 @@ def main() -> None:
             require(hashlib.file_digest(source, "sha256").hexdigest() == item["sha256"], f"Changed input: {path}")
     require(cut["timing"] == "measured" and not cut["silent"], "A measured voice timeline is required for export")
     with wave.open(str(public / comp["render"]["muxAudio"])) as audio:
-        require((audio.getnchannels(), audio.getframerate()) == (2, 48000), "Unexpected WAV format")
+        require((audio.getnchannels(), audio.getframerate(), audio.getsampwidth()) == (2, 48000, 2), "Unexpected WAV format")
         require(abs(audio.getnframes() / audio.getframerate() - seconds) < 0.001, "WAV and picture durations differ")
+        check_voice_joins(audio, cut["lines"], fps)
     print(f"{words} spoken words, {len(lines)} measured takes, {frames} frames at {fps} fps ({seconds:.3f} s). "
           f"All {len(comp['inputs'])} inputs match their registry checksums.")
     if args.export:

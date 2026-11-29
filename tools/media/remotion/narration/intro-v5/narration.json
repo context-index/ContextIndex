@@ -17,8 +17,8 @@
       "id": "open",
       "scene": "opening",
       "holdAfterFrames": 6,
-      "text": "How does Gin get a name out of a request path? Let’s follow that question through ContextIndex, starting with the repository.",
-      "say": "How does Gin get a name out of a request path? Let’s follow that question through Context Index, starting with the repository."
+      "text": "How does a local AI find the right lines in your project? ContextIndex turns code and documentation into a searchable index. Let’s follow the evidence.",
+      "say": "How does a local AI find the right lines in your project? Context Index turns code and documentation into a searchable index. Let’s follow the evidence."
     },
     {
       "id": "index",
@@ -36,14 +36,14 @@
     {
       "id": "load",
       "scene": "models",
-      "holdAfterFrames": 108,
+      "holdAfterFrames": 6,
       "text": "To ask the next question on this machine, load a local chat model. Watch it read the file and move layers onto the graphics card. On this first load, it tests the device before preparing the context. When the model starts answering, its card shows how fast it generates text."
     },
     {
       "id": "answer",
       "scene": "chat",
       "holdAfterFrames": 60,
-      "text": "Now ask how the handler reads that name. Follow the citation beneath the answer to the guide, where you can check the route pattern and the call that reads the parameter."
+      "text": "Now ask the local model about the code you found. Open the citation beneath its answer to see the passage it used and check the exact lines for yourself."
     },
     {
       "id": "connect",
@@ -54,8 +54,7 @@
     {
       "id": "close",
       "scene": "end",
-      "text": "Open your own project in ContextIndex and follow a question back to its source.",
-      "say": "Open your own project in Context Index and follow a question back to its source."
+      "text": "Index your own project, ask your local AI a question, and open the cited lines to check its answer."
     }
   ]
 }

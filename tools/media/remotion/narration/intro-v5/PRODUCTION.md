@@ -1,5 +1,32 @@
 # Intro v5 production cost and measurements
 
+## Studio cut 2 · revision cost and scope
+
+The local browser preview runs **92.433 seconds** at 30 fps, with 2,773 frames and 214 spoken words. The GPU shot occupies 20.13 seconds. The previous MP4 still identifies the 91.533-second first cut. Browser playback reads the scene code, images and prepared WAV locally. Watching or scrubbing it invokes neither a language model nor the speech service. [Review in Studio](http://127.0.0.1:38851/IntroV5) · [Scene and speech timings](NARRATION.md)
+
+| Revision measure | Value |
+|---|---:|
+| Codex uncached input / cached input / output | 127,487 / 8,201,088 / 44,391 tokens |
+| Codex total through 2026-11-29 15:40:38 CET | **8,372,966 tokens** |
+| Codex at Standard API list prices | $6.0760 |
+| ElevenLabs, 404 new characters at $0.08 per 1,000 | $0.03232 |
+| Incremental API equivalent through the cutoff | **$6.11** |
+| Incremental equivalent per minute of this preview | $3.96 |
+| New / reused voice takes | 3 / 4 |
+| Fresh / reused screenshot files | 0 / 9 |
+| New Gin indexing runs / files in the recorded run | 0 / 121 |
+| Revised composition TypeScript, diff from `bac23953e` | 105 added / 29 removed lines |
+| Complete editable composition source | 913 lines in 11 TS and TSX files |
+| New MP4 exports for this review | 0 |
+
+The token reading is the change in this session’s cumulative meter since the owner reported the audio at 00:54. It includes the revision work and browser checks recorded by the cutoff. The largest input request was 240,309 tokens. Standard prices were $8.00 per million uncached input, $0.40 per million cached input and $40.00 per million output tokens. The list-price equivalent is an estimate of usage value. The subscription records do not give a settled charge for this video. [OpenAI model rates](https://developers.openai.com/api/docs/models/gpt-6.2-astra)
+
+The new opening, chat and closing takes used 152, 153 and 99 synthesis characters respectively. Four recordings and all nine dark pictures were reused. The three immediate provider counter checks reported zero change. The Gin data, including 28,846 physical source lines, 2,371 linked references and 1,113 embedded texts, comes from the recorded run described below. The current mix and changed takes are archived at `0215a78e9` on `media-assets`. [ElevenLabs API rates](https://elevenlabs.io/pricing/api) · [Picture and dataset provenance](STORYBOARD.md) · [Editable scene code](../../src/compositions/intro-v5/)
+
+The browser check played the 54–59 s section with audio enabled, scrubbed both bookends and verified the five moving product windows and the indexing illustration. The new mix contains speech through 57.67 s. Chat starts at 58.27 s. All 25 input hashes match. The affected-assets check found one video output and zero screenshot variants. The registry continues to flag the eight documentation capture dependencies already listed for the original MP4. Media sync reported 3,359 unchanged features, zero new flags, 15,288 existing open flags, zero pending translations and zero stale translations. Across the existing screenshot registry, 2,367 variants are outdated and 729 are missing. This revision reused all nine local pictures and requested zero captures.
+
+## First delivered MP4
+
 The English Gin walkthrough delivered on November 29, 2026 runs **91.533 seconds**. Implementation, rendering and verification used **67,732,506 Codex tokens**. At the published API rates on that date, the model work and all eight voice takes together were equivalent to **$37.42**, or **$24.53 per finished minute**. The sessions used a ChatGPT subscription. The available records establish usage and list-price equivalents. The actual cash charged to this production remains unverified. [OpenAI API rates](https://developers.openai.com/api/docs/pricing) · [Codex subscription billing](https://learn.chatgpt.com/docs/pricing) · [ElevenLabs API rates](https://elevenlabs.io/pricing/api)
 
 ## Production costs in USD
@@ -55,9 +82,9 @@ For another production, record fresh captures and reused inputs separately, take
 
 ## Reproducing the measurements
 
-The final local output is `artifacts/media/renders/contextindex-intro-v5.en.mp4`, **17,267,416 bytes**, H.264 at 1920 × 1080 with 48 kHz stereo AAC. Its SHA-256 is `c948820c98bc477f97fd49d65a999da091f07a2a2daad7d267c81dad2b9abdf3`. All 25 input hashes matched. The decoded export passed audio-alignment checks in all seven scenes. Commit `d8ad5ef72` records the MP4 fingerprint and `9816ef06f` on `media-assets` holds the voice takes and original model PNGs. [Export checks](../../scripts/intro-v5/verify.py) · [Studio and export commands](STORYBOARD.md)
+The first delivered local output is `artifacts/media/renders/contextindex-intro-v5.en.mp4`, **17,267,416 bytes**, H.264 at 1920 × 1080 with 48 kHz stereo AAC. Its SHA-256 is `c948820c98bc477f97fd49d65a999da091f07a2a2daad7d267c81dad2b9abdf3`. All 25 input hashes matched. The decoded export passed audio-alignment checks in all seven scenes. Commit `d8ad5ef72` records the MP4 fingerprint and `9816ef06f` on `media-assets` holds the voice takes and original model PNGs. [Export checks](../../scripts/intro-v5/verify.py) · [Studio and export commands](STORYBOARD.md)
 
-Run the following from the repository root with the media inputs and output present. Git counts added and removed physical lines, including blanks and comments. For the Gin line count, match the run’s 121 project document paths to blobs at its pinned revision and sum their `splitlines()` lengths. The pricing table preserves the aggregate token counts needed to recalculate costs without access to private session logs.
+To reproduce the first delivery, run the following in a checkout of `d8ad5ef72` with that revision’s inputs and MP4 present. Git counts added and removed physical lines, including blanks and comments. For the Gin line count, match the run’s 121 project document paths to blobs at its pinned revision and sum their `splitlines()` lengths. The pricing table preserves the aggregate token counts needed to recalculate costs without access to private session logs.
 
 ```powershell
 git diff --numstat fd6327efa^ fd6327efa -- tools/media/remotion/src tools/media/remotion/scripts

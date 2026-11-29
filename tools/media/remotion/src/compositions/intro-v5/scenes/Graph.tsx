@@ -5,6 +5,7 @@ import {Caption} from '../../../shared/components/Caption';
 import {useSceneFrame} from '../../../shared/components/Pace';
 import {Window} from '../../../shared/components/Window';
 import {C, FONT} from '../../../shared/theme';
+import {browserMotion} from '../browserMotion';
 import {Constellation, type GraphEdge, type GraphNode} from '../../intro-tour/components/Motion';
 import {Ring} from '../../intro-tour/components/Tour';
 import {GinCapture} from './GinCapture';
@@ -96,8 +97,7 @@ export const Graph: React.FC<{duration: number}> = ({duration}) => {
   return (
     <AbsoluteFill style={{perspective: 2400}}>
       <Window width={1106} height={607} url={opened ? 'localhost/explore/entity?key=method%3Agin.routergroup.match' : 'localhost/search'}
-        glow={0.5 * enter} style={{left: 719, top: 120, opacity: enter, transformOrigin: '18% 40%',
-          transform: `translateY(${(1 - enter) * 44}px) rotateY(${mix(-12, -3, focus)}deg) rotateX(${mix(3.5, 1, focus)}deg)`}}>
+        glow={0.5 * enter} style={{left: 719, top: 120, ...browserMotion(enter, time, focus, {recess: graphIn})}}>
         <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: C.bg,
           opacity: opened ? progress(time, 0.208, 0.042) : 1 - progress(time, 0.184, 0.024)}}>
           {opened ? <Entity time={time} /> : <MatchResult time={time} />}
