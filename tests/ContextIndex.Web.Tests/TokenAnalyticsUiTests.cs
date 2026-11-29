@@ -27,11 +27,11 @@ public sealed class TokenAnalyticsUiTests : IAsyncDisposable
         ],
     };
 
-    private IRenderedComponent<TokenUsageSummaryView> Render(string culture)
+    private IRenderedComponent<TokenUsageSummaryView> Render(string culture, TokenAnalyticsSummary? summary = null)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
-        return context.Render<TokenUsageSummaryView>(p => p.Add(c => c.Summary, Summary()).Add(c => c.TestId, "t").Add(c => c.UiId, "monitoring.tokens.summary"));
+        return context.Render<TokenUsageSummaryView>(p => p.Add(c => c.Summary, summary ?? Summary()).Add(c => c.TestId, "t").Add(c => c.UiId, "monitoring.tokens.summary"));
     }
 
     [Fact]
@@ -74,6 +74,21 @@ public sealed class TokenAnalyticsUiTests : IAsyncDisposable
         Assert.DoesNotContain("text-align:left", cut.Markup.Replace(" ", "", StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.DoesNotContain("margin-left", cut.Markup, StringComparison.Ordinal);
         Assert.DoesNotContain("padding-right", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("de", "Auswertung der Suchqualität", "Suchvorbereitung")]
+    [InlineData("ar", "تقييم جودة البحث", "تهيئة البحث")]
+    public void System_channels_render_in_the_selected_language(string culture, string evaluation, string warmup)
+    {
+        var summary = Summary() with
+        {
+            ByChannel = new[] { "evaluation", "warm-up", "custom" }.Select(channel =>
+                new TokenAnalyticsChannelTotals(channel, Summary().Totals)).ToList(),
+        };
+        var cut = Render(culture, summary);
+        Assert.Equal([evaluation, warmup, "custom"], All(cut, "[data-testid=t-channels] tbody tr td:first-child")
+            .Select(cell => cell.TextContent.Trim()));
     }
 
     [Fact]

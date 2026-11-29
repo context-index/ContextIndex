@@ -1,4 +1,9 @@
 using System.Security.Claims;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Modules.Identity;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ContextIndex.Core.Security;
 using ContextIndex.Web.Security;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -14,7 +19,8 @@ public sealed class UiSessionTests
 {
     private sealed class Admin : AuthenticationStateProvider
     {
-        public override Task<AuthenticationState> GetAuthenticationStateAsync() => Task.FromResult(new AuthenticationState(new ClaimsPrincipal()));
+        public ClaimsPrincipal User { get; set; } = new();
+        public override Task<AuthenticationState> GetAuthenticationStateAsync() => Task.FromResult(new AuthenticationState(this.User));
     }
 
     private sealed class Resolver : IAccessScopeResolver
@@ -55,6 +61,39 @@ public sealed class UiSessionTests
         await invalidating;
         Assert.All(results, nulls => Assert.Equal(0, nulls));
         Assert.True(resolver.Calls > 0);
+    }
+
+    [Fact]
+    public async Task Concurrent_section_and_shell_loads_can_resolve_permissions_on_one_circuit()
+    {
+        var ct = Xunit.TestContext.Current.CancellationToken;
+        var pause = new PausedPermissionQuery();
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync(ct);
+        var options = new DbContextOptionsBuilder<ContextIndexDbContext>().UseSqlite(connection).AddInterceptors(pause);
+        options.UseOpenIddict();
+        await using var db = new ContextIndexDbContext(options.Options);
+        // Synchronous setup leaves the interceptor's first async query for the permission lookup.
+        db.Database.EnsureCreated();
+        var reader = new ApplicationUser { UserName = "reader", DisplayName = "Reader" };
+        db.Users.Add(reader);
+        db.SaveChanges();
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var auth = new Admin { User = Principal(reader.Id) };
+        using var session = new UiSession(auth, new AccessScopeResolver(db, cache));
+
+        var section = session.GetScopeAsync(ct);
+        await pause.Started.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        auth.User = Principal("unknown-user");
+        session.Invalidate();
+        var shell = session.GetScopeAsync(ct);
+        pause.Resume.SetResult();
+        var scopes = await Task.WhenAll(section, shell);
+        Assert.Equal(reader.Id, scopes[0].UserId);
+        Assert.False(scopes[1].IsAuthenticated);
+
+        static ClaimsPrincipal Principal(string id) =>
+            new(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, id)], "cookie"));
     }
 
     [Fact]

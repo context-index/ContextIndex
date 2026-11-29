@@ -2,7 +2,7 @@
 
 <!-- Generated from videos.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-6 compositions in 1 project(s), 8 language outputs (0 valid, 8 outdated, 0 missing).
+7 compositions in 1 project(s), 9 language outputs (0 valid, 9 outdated, 0 missing).
 
 - Project `remotion`: renderer `remotion` 4.0.546, `tools/media/remotion/` (entry `src/index.ts`). Remotion licence: free for individuals and for-profit organisations of up to 3 people; larger organisations need a Company License (tools/media/README.md).
 
@@ -14,6 +14,7 @@
 | `intro-tour` | ContextIndex intro tour (narrated, about 1.7 minutes) | product intro | en | 1920×1080 @ 30 | 102.7 s | `projects/list`, `projects/wizard-sources`, `indexing/run`, `search/page`, `search/filters`, `graph/knowledge`, `explorer/entity`, `impact/page`, `impact/report`, `chat/page`, `chat/answer`, `ai-models/status`, `ai-models/card-loading`, `ai-models/card-idle`, `developers/page`, `users/page`, `audit/page` | – | en: outdated |
 | `feature-clip` | Feature clip: Overview (multilingual) | feature explanation | en, de, ar | 1920×1080 @ 30 | 10 s | `overview/page`, `overview/health` | – | ar: outdated, de: outdated, en: outdated |
 | `tutorial-load-chat-model` | Tutorial: how to load a chat model | tutorial | en | 1920×1080 @ 30 | 74.6 s | – | ModelDeviceSelect: the device list of its native <select> | en: outdated |
+| `intro-v5` | ContextIndex intro v5 · Follow a Gin request | product intro | en | 1920×1080 @ 30 | 91.5 s | `indexing/run`, `search/page`, `ai-models/status`, `ai-models/card-loading`, `ai-models/card-idle`, `chat/page`, `chat/answer`, `explorer/entity` | IndexProgressView, SearchPage, ModelWarmupMeter, ModelLoadProgressBar, ModelRuntimePanel, ChatAnswer, ChatSources, EntityPage | en: outdated |
 
 ## intro-animated: ContextIndex intro (animated)
 
@@ -163,3 +164,28 @@ Real recording of the running app (Local AI models): pick a model, choose its de
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
 | en | `tutorial-load-chat-model.en.mp4` | outdated (changed: ui) | `2c2bac518a69…` | 2026-11-25 | local, not yet a release asset: C:\Users\husam\Videos\ContextIndex\intro-v4\tutorial-load-chat-model.mp4 |
+
+## intro-v5: ContextIndex intro v5 · Follow a Gin request
+
+A narrated walkthrough of indexing, hybrid search, a local GPU model, cited answers and verified function calls. The example follows a Gin path parameter.
+
+- Composition `IntroV5` of project `remotion`, entry `tools/media/remotion/src/compositions/intro-v5/index.tsx`, inputs in `public/intro-v5`.
+- Render: h264 CRF 18, voice `voice.wav` muxed after a muted render; output `contextindex-intro-v5.{lang}.mp4`.
+- Source files (27): `tools/media/remotion/package-lock.json`, `tools/media/remotion/package.json`, `tools/media/remotion/remotion.config.ts`, `tools/media/remotion/src/compositions/intro-tour/components/Motion.tsx`, `tools/media/remotion/src/compositions/intro-tour/components/Tour.tsx`, `tools/media/remotion/src/compositions/intro-tour/shots.ts`, `tools/media/remotion/src/compositions/intro-v5/Intro.tsx`, `tools/media/remotion/src/compositions/intro-v5/index.tsx`, `tools/media/remotion/src/compositions/intro-v5/scenes/Bookend.tsx`, `tools/media/remotion/src/compositions/intro-v5/scenes/Chat.tsx`, `tools/media/remotion/src/compositions/intro-v5/scenes/GinCapture.tsx`, `tools/media/remotion/src/compositions/intro-v5/scenes/Graph.tsx`, `tools/media/remotion/src/compositions/intro-v5/scenes/Indexing.tsx`, `tools/media/remotion/src/compositions/intro-v5/scenes/Models.tsx`, `tools/media/remotion/src/compositions/intro-v5/scenes/Search.tsx`, `tools/media/remotion/src/compositions/intro-v5/timeline.json`, `tools/media/remotion/src/shared/anim.ts`, `tools/media/remotion/src/shared/brand.ts`, `tools/media/remotion/src/shared/components/Backdrop.tsx`, `tools/media/remotion/src/shared/components/Brand.tsx`, `tools/media/remotion/src/shared/components/Caption.tsx`, `tools/media/remotion/src/shared/components/Pace.tsx`, `tools/media/remotion/src/shared/components/Scene.tsx`, `tools/media/remotion/src/shared/components/Window.tsx`, `tools/media/remotion/src/shared/fonts.ts`, `tools/media/remotion/src/shared/theme.ts`, `tools/media/remotion/tsconfig.json`.
+- UI strings: `AiRtDevice`, `AiRtMemory`, `AiRtMemoryOf`, `AiRtMemoryValue`, `AiRtSpeedValue`, `AiStateGenerating`, `AiStateReady`, `CertaintyVerifiedLong`, `ChatPhaseThinking`, `ChatSourcesButton`, `ChatSourcesCount`, `ChatSourcesTitle`, `IndexingNow`, `IndexingStages`, `ModelLoadPhase_creating_context`, `ModelLoadPhase_offloading`, `ModelLoadPhase_queued`, `ModelLoadPhase_reading`, `ModelLoadPhase_ready`, `ModelLoadPhase_self_test`, `OpenAtLine`, `Phase_analyzing-corpus`, `Phase_embedding`, `Phase_indexing`, `Phase_linking`, `Phase_scanning`, `SearchEmptyHint`, `SearchEmptyTitle`, `SearchPlaceholder`, `SlashFocusesSearch`, `Stage_corpus`, `Stage_embed`, `Stage_link`, `Stage_parse`, `Stage_scan`, `Stage_vector-index`, `Stage_write`, `StatusSucceeded`.
+- Narration: ElevenLabs "Jesse – Elearning" (4N8zjn9tVNuDEBFWVHAq), eleven_multilingual_v2, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to -16 LUFS; text `tools/media/remotion/narration/intro-v5/NARRATION.md`, `tools/media/remotion/narration/intro-v5/narration.json`, `tools/media/remotion/narration/intro-v5/STORYBOARD.md`; scripts/intro-tour/eleven.py and build-timeline.py with --intro intro-v5.
+- Notes: Dark Mode is free in the product catalog. Each en.light reference tracks the documentation variant for change detection. Each input identifies the original English Dark Mode capture. Scene lengths follow the measured Jesse takes. The first video export awaits owner approval.
+
+| Scene | Screenshots | Footage / audio | Components |
+|---|---|---|---|
+| opening: A6 · GET /user/john |  |  |  |
+| indexing: 01 · Index the Gin repository | `indexing/run` (en.light, raw en.dark capture; content-area heading and stages label) |  | IndexProgressView (recreated) |
+| search: 02 · Find the route | `search/page` (en.light, raw en.dark capture; search form and individually framed results) |  | SearchPage (recreated) |
+| models: 03 · Load Granite and read its runtime | `ai-models/status` (en.light, raw en.dark capture; CSS windows onto the title, device and runtime totals labels), `ai-models/card-loading` (en.light, raw en.dark capture; model identity above the compact load meter), `ai-models/card-idle` (en.light, raw en.dark capture; identity and device chrome in the loaded model card) |  | ModelWarmupMeter (recreated), ModelLoadProgressBar (recreated), ModelRuntimePanel (recreated) |
+| chat: 04 · Open the passage behind the answer | `chat/page` (en.light, raw en.dark capture; conversation header and user question), `chat/answer` (en.light, raw en.dark capture; assistant message heading), `chat/answer` (en.light, raw en.dark capture; individual cited cards and actions) |  | ChatAnswer (recreated), ChatSources (recreated) |
+| graph: 05 · Follow both verified Gin calls | `search/page` (en.light, raw en.dark capture; related-entity result for Gin Match), `explorer/entity` (en.light, raw en.dark capture; theme, filter, table and certainty chrome shared by the entity pages) |  | EntityPage (recreated) |
+| end: A6 · Return the captured name |  |  |  |
+
+| Language | File | Status | SHA-256 | Rendered | Location |
+|---|---|---|---|---|---|
+| en | `contextindex-intro-v5.en.mp4` | outdated (screenshots not valid: indexing/run en.light, search/page en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, chat/page en.light, chat/answer en.light, explorer/entity en.light) | `c948820c98bc…` | 2026-11-29 | local: artifacts/media/renders/contextindex-intro-v5.en.mp4 |

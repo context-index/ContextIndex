@@ -13,13 +13,12 @@ public sealed class UiSession : IDisposable
 {
     private readonly AuthenticationStateProvider authentication;
     private readonly IAccessScopeResolver resolver;
-    // The cache is one immutable entry, read and written as a whole: Invalidate() runs on the circuit's dispatcher while a resolution runs
-    // on the thread pool (AppComponentBase.GetScopeAsync), and a page with many sections invalidates and resolves at the same time. Reading
-    // the field twice ("is it set?", then "return it") let a concurrent Invalidate() hand out null (a NullReferenceException in
-    // RequireAdministratorAsync when the Plugins page loaded its sections).
-    private volatile CachedScope? cached;
+    // Page sections and shell components share the resolver and its scoped DbContext.
+    private readonly SemaphoreSlim resolutionGate = new(1, 1);
+    private long generation;
+    private CachedScope? cached;
 
-    private sealed record CachedScope(AccessScope Scope, DateTimeOffset ResolvedAt);
+    private sealed record CachedScope(AccessScope Scope, DateTimeOffset ResolvedAt, long Generation);
 
     public UiSession(AuthenticationStateProvider authentication, IAccessScopeResolver resolver)
     {
@@ -30,14 +29,26 @@ public sealed class UiSession : IDisposable
 
     public async Task<AccessScope> GetScopeAsync(CancellationToken cancellationToken = default)
     {
-        if (cached is { } entry && DateTimeOffset.UtcNow - entry.ResolvedAt < TimeSpan.FromSeconds(30)) return entry.Scope;
-        var state = await authentication.GetAuthenticationStateAsync();
-        var resolved = (await resolver.ResolveAsync(state.User, cancellationToken)) with { Channel = "ui" };
-        cached = new CachedScope(resolved, DateTimeOffset.UtcNow);
-        return resolved;
+        await this.resolutionGate.WaitAsync(cancellationToken);
+        try
+        {
+            // An invalidation during a query must also invalidate its eventual cache entry.
+            var version = Volatile.Read(ref this.generation);
+            if (this.cached is { } entry && entry.Generation == version && DateTimeOffset.UtcNow - entry.ResolvedAt < TimeSpan.FromSeconds(30))
+                return entry.Scope;
+
+            var state = await this.authentication.GetAuthenticationStateAsync();
+            var resolved = (await this.resolver.ResolveAsync(state.User, cancellationToken)) with { Channel = "ui" };
+            this.cached = new CachedScope(resolved, DateTimeOffset.UtcNow, version);
+            return resolved;
+        }
+        finally
+        {
+            this.resolutionGate.Release();
+        }
     }
 
-    public void Invalidate() => cached = null;
+    public void Invalidate() => Interlocked.Increment(ref this.generation);
 
     private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => Invalidate();
 
