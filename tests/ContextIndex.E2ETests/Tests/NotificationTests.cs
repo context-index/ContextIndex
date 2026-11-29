@@ -76,7 +76,7 @@ public sealed class NotificationTests(NotificationServerFixture fixture, Playwri
         Assert.Equal("application/vnd.microsoft.card.adaptive", json.RootElement.GetProperty("attachments")[0].GetProperty("contentType").GetString());
 
         // The delivery log lists the test message as sent.
-        await Page.GetByRole(AriaRole.Tab, new() { Name = "Delivery log" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Delivery history" }).ClickAsync();
         var logRow = Page.GetByTestId("ntf-log-row").Filter(new() { HasText = "Ops channel" }).First;
         await Expect(logRow).ToContainTextAsync("Sent");
         await AssertHealthyAsync();
@@ -157,9 +157,9 @@ public sealed class NotificationTests(NotificationServerFixture fixture, Playwri
             }
         }
         await GotoAsync("/admin/notifications");
-        await Page.GetByRole(AriaRole.Tab, new() { Name = "Event types" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Rules" }).ClickAsync();
         await Page.ScreenshotAsync(new() { Path = Path.Combine(directory!, "admin-notifications-types-dark.png"), FullPage = true });
-        await Page.GetByRole(AriaRole.Tab, new() { Name = "Delivery log" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Delivery history" }).ClickAsync();
         await Page.WaitForTimeoutAsync(500);
         await Page.ScreenshotAsync(new() { Path = Path.Combine(directory!, "admin-notifications-log-dark.png"), FullPage = true });
         await Page.SetViewportSizeAsync(390, 844);

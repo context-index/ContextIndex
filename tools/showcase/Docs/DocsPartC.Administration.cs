@@ -374,7 +374,19 @@ public sealed partial class DocsPartC
 
     private async Task AdminCaptureNotificationsAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/admin/notifications");
+        await GotoAsync(page, "/admin/notifications?tab=channels");
+        await page.Locator("[data-ui-id='admin.notifications.tab.channels'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "notifications/tab-channels", "/admin/notifications?tab=channels");
+        await GotoAsync(page, "/admin/notifications?tab=types");
+        await page.Locator("[data-ui-id='admin.notifications.tab.types'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "notifications/tab-types", "/admin/notifications?tab=types");
+        await GotoAsync(page, "/admin/notifications?tab=log");
+        await page.Locator("[data-ui-id='admin.notifications.tab.log'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "notifications/tab-log", "/admin/notifications?tab=log");
+        await GotoAsync(page, "/admin/notifications?tab=templates");
+        await page.Locator("[data-ui-id='admin.notifications.tab.templates'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "notifications/tab-templates", "/admin/notifications?tab=templates");
+        await GotoAsync(page, "/admin/notifications?tab=channels");
         await page.Locator("[data-testid=ntf-email]").WaitForAsync();
         await SettleAsync(page);
         await PageAsync(page, variant, "notifications/page", "/admin/notifications", new Regions

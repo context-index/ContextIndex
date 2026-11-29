@@ -8,6 +8,7 @@ public sealed class AdminPageTabTests(SeededServerFixture fixture, PlaywrightFix
     : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
 {
     [Theory]
+    [InlineData("notifications", "channels", "templates")]
     [InlineData("settings", "general", "code-extensions")]
     public async Task Keyboard_changes_the_URL_and_the_page_remembers_the_tab(string page, string first, string last)
     {
