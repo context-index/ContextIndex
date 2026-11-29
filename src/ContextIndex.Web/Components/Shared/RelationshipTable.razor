@@ -1,7 +1,11 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-<DataTable Items="Items" Caption="@(Caption ?? OtherLabel)" MinWidth="320px" TestId="relationship-table">
+@if (Searchable && Items.Count > 10)
+{
+    <TextField @bind-Value="query" Immediate="true" Label="@L["Search"]" />
+}
+<DataTable Items="Filtered" Caption="@(Caption ?? OtherLabel)" MinWidth="320px" TestId="relationship-table">
     <HeaderContent>
         <SortHeader Title="@L["RelationKind"]" SortBy="r => r.Kind" />
         <SortHeader Title="@OtherLabel" SortBy="r => r.OtherName ?? r.OtherKey" />

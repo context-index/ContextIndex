@@ -70,6 +70,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Μια οντότητα {#an-entity}
 
+Η επισκόπηση δείχνει ορισμούς, θέσεις και μέλη. Οι σχέσεις εμφανίζουν εισερχόμενες και εξερχόμενες αναφορές. Η ιχνηλάτηση ακολουθεί εξαρτήσεις, η ανάλυση επιπτώσεων δείχνει τι επηρεάζει μια αλλαγή και το διάγραμμα εμφανίζει τον γράφο.
+
 Με ένα κλικ σε μια οντότητα ανοίγει η σελίδα της (`/explore/entity?key=…`).
 
 <Screenshot
@@ -90,8 +92,7 @@ import Screenshot from '@site/src/components/Screenshot';
 2. <span class="ci-ui" data-key="CopyKey">Αντιγραφή κλειδιού</span>, <span class="ci-ui" data-key="OpenTableView">Προβολή πίνακα</span> (πίνακες και προβολές) και <span class="ci-ui" data-key="AnalyzeImpact">Ανάλυση επιπτώσεων</span>.
 3. <span class="ci-ui" data-key="EvidenceFilters">Φίλτρα τεκμηρίων</span>: <span class="ci-ui" data-key="IncludeInferred">Συμπερίληψη συναγόμενων</span>, <span class="ci-ui" data-key="ApprovedOnly">Μόνο εγκεκριμένη γνώση</span>,
    <span class="ci-ui" data-key="CommittedOnly">Εξαίρεση αλλαγών χωρίς commit</span>.
-4. Οι καρτέλες <span class="ci-ui" data-key="Edges">Σχέσεις</span> (με τον αριθμό τους), <span class="ci-ui" data-key="LogLevel_Trace">Ιχνηλάτηση</span>, <span class="ci-ui" data-key="Impact">Επίπτωση</span>
-   και <span class="ci-ui" data-key="Diagram">Διάγραμμα</span>.
+4. <span class="ci-ui" data-key="NavOverview">Επισκόπηση</span> · <span class="ci-ui" data-key="Relationships">Σχέσεις</span> · <span class="ci-ui" data-key="Trace">Ιχνηλάτηση</span> · <span class="ci-ui" data-key="Impact">Επίπτωση</span> · <span class="ci-ui" data-key="Diagram">Διάγραμμα</span>.
 5. <span class="ci-ui" data-key="GxOutgoing">Εξερχόμενες</span>: <span class="ci-ui" data-key="OutgoingHint">Οντότητες από τις οποίες εξαρτάται ή στις οποίες παραπέμπει αυτή.</span>
 6. <span class="ci-ui" data-key="GxIncoming">Εισερχόμενες</span>: <span class="ci-ui" data-key="IncomingHint">Οντότητες που αναφέρονται σε αυτήν.</span> Κάθε σχέση περιλαμβάνει τη <span
    class="ci-ui" data-key="RelationKind">Σχέση</span>, την άλλη οντότητα (<span class="ci-ui" data-key="CrossProject">μεταξύ έργων</span> όταν βρίσκεται σε άλλο έργο), τη <span

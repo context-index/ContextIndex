@@ -72,6 +72,8 @@ Les relations déduites sont masquées par défaut lorsqu'elles pourraient indui
 
 ## Une entité {#an-entity}
 
+La vue d’ensemble indique les définitions, les emplacements et les membres. Les relations regroupent les références entrantes et sortantes. Le traçage permet de suivre une dépendance, l’impact montre les conséquences d’une modification et le diagramme permet d’explorer le graphe.
+
 Un clic sur une entité ouvre sa page (`/explore/entity?key=…`).
 
 <Screenshot
@@ -93,8 +95,7 @@ Un clic sur une entité ouvre sa page (`/explore/entity?key=…`).
    d'impact</span>.
 3. <span class="ci-ui" data-key="EvidenceFilters">Filtres de preuves</span> : <span class="ci-ui" data-key="IncludeInferred">Inclure les déduites</span>, <span class="ci-ui" data-key="ApprovedOnly">Connaissances approuvées uniquement</span>,
    <span class="ci-ui" data-key="CommittedOnly">Exclure les modifications non commitées</span>.
-4. Les onglets <span class="ci-ui" data-key="Edges">Relations</span> (avec leur nombre), <span class="ci-ui" data-key="LogLevel_Trace">Trace</span>, <span class="ci-ui" data-key="Impact">Impact</span>
-   et <span class="ci-ui" data-key="Diagram">Diagramme</span>.
+4. <span class="ci-ui" data-key="NavOverview">Vue d'ensemble</span> · <span class="ci-ui" data-key="Relationships">Relations</span> · <span class="ci-ui" data-key="Trace">Trace</span> · <span class="ci-ui" data-key="Impact">Impact</span> · <span class="ci-ui" data-key="Diagram">Diagramme</span>.
 5. <span class="ci-ui" data-key="GxOutgoing">Sortantes</span> : <span class="ci-ui" data-key="OutgoingHint">Entités dont celle-ci dépend ou vers lesquelles elle pointe.</span>
 6. <span class="ci-ui" data-key="GxIncoming">Entrantes</span> : <span class="ci-ui" data-key="IncomingHint">Entités qui font référence à celle-ci.</span> Chaque relation présente sa <span
    class="ci-ui" data-key="RelationKind">Relation</span>, l'autre entité (<span class="ci-ui" data-key="CrossProject">inter-projets</span> lorsqu'elle se trouve dans un autre projet), sa <span

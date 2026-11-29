@@ -929,7 +929,7 @@ public sealed partial class DocsScenario
         });
         await TryShotAsync("explorer/entity", variant, async () =>
         {
-            await GotoAsync(page, "/explore/entity?key=" + Uri.EscapeDataString("type:org.springframework.samples.petclinic.owner.owner"));
+            await GotoAsync(page, "/explore/entity?tab=relationships&key=" + Uri.EscapeDataString("type:org.springframework.samples.petclinic.owner.owner"));
             await page.Locator("[role=tablist]").WaitForAsync(new() { Timeout = 30_000 });
             await SettleAsync(page, 700);
             await shots.PageAsync(page, variant, "explorer/entity", "/explore/entity", new Regions
@@ -938,10 +938,30 @@ public sealed partial class DocsScenario
                 { "actions", ".ci-page-header-actions" },
                 { "filters", ".ci-page > .ci-cluster-lg" },
                 { "tabs", "[role=tablist]" },
-                { "outgoing", ".ci-page-grid > .ci-stack:first-child > .ci-section:nth-child(1)" },
-                { "incoming", ".ci-page-grid > .ci-stack:first-child > .ci-section:nth-child(2)" },
-                { "definitions", ".ci-page-grid > .ci-stack:nth-child(2) > .ci-section:nth-child(1)" },
+                { "outgoing", "#outgoing" },
+                { "incoming", "#incoming" },
+                { "definitions", "[data-ui-id='explore.entity.tab.overview']" },
             }, until: "[role=tablist]", below: 640, fade: true);
+            await page.Locator("[data-ui-id='explore.entity.tab.overview']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.overview'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-overview", "[id='explore.entity-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.entity.tab.relationships']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.relationships'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-relationships", "[id='explore.entity-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.entity.tab.trace']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.trace'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-trace", "[id='explore.entity-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.entity.tab.impact']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.impact'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-impact", "[id='explore.entity-panel']", pad: 8);
+            await page.Locator("[data-ui-id='explore.entity.tab.diagram']").ClickAsync();
+            await page.Locator("[data-ui-id='explore.entity.tab.diagram'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "explorer/entity-tab-diagram", "[id='explore.entity-panel']", pad: 8);
         });
         await TryShotAsync("explorer/table", variant, async () =>
         {
