@@ -6,7 +6,7 @@
 
 <BrandedPageTitle>@(plugin?.DisplayName ?? PluginId) · @L["Plugins"]</BrandedPageTitle>
 <div class="ci-page ci-stack" data-ui-id="admin.plugins.detail">
-    <a class="ci-link" href="@PluginStoreLinks.Plugins">@L["Plugins"]</a>
+    <PluginTabs Active="installed" />
     @if (loading)
     {
         <Skeleton Lines="3" />

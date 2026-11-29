@@ -19,6 +19,8 @@ public static class PluginStoreLinks
     /// <summary>Administration → Plugins.</summary>
     public const string Plugins = "/admin/plugins";
 
+    public const string Settings = Plugins + "/settings";
+
     public const string Features = Plugins + "/features";
 
     /// <summary>The query parameter of <see cref="Installed"/>: the plugin whose row in "Plugin assemblies" is shown and highlighted.</summary>

@@ -13,7 +13,7 @@ public sealed class SectionPaddingTests(SeededServerFixture fixture, PlaywrightF
 {
     private static readonly string[] Pages =
     [
-        "/admin/plugins", "/admin/settings", "/admin/models", "/admin/ai-models", "/admin/ai-models/events", "/admin/audit", "/admin/database",
+        "/admin/plugins", "/admin/plugins/settings", "/admin/settings", "/admin/models", "/admin/ai-models", "/admin/ai-models/events", "/admin/audit", "/admin/database",
         "/admin/database-connections", "/admin/diagnostics", "/admin/logs", "/admin/monitoring", "/admin/notifications", "/admin/oauth-clients",
         "/admin/observability", "/admin/sign-in", "/admin/updates", "/admin/usage-statistics", "/admin/users", "/account/api-keys",
         "/account/notifications", "/account/profile", "/account/usage", "/monitoring/api", "/monitoring/chat", "/monitoring/mcp",
@@ -71,7 +71,7 @@ public sealed class SectionPaddingTests(SeededServerFixture fixture, PlaywrightF
     [InlineData("ar")]
     public async Task The_plugin_catalog_keeps_the_card_padding(string culture)
     {
-        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
+        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins%2Fsettings");
         var catalog = Page.Locator("[data-ui-id='admin.plugins.catalog']");
         await Expect(catalog.GetByTestId("plugin-catalog-save")).ToBeVisibleAsync();
         var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
@@ -102,7 +102,7 @@ public sealed class SectionPaddingTests(SeededServerFixture fixture, PlaywrightF
             var overflow = await Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
             Assert.True(overflow <= 0, $"/admin/plugins scrolls sideways by {overflow} px at {width} px ({culture}).");
         }
-        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins%2Fsettings");
         await AssertHealthyAsync();
     }
 }

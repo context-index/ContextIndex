@@ -404,7 +404,7 @@ public sealed class QuickSearchService(IServiceProvider services, IStringLocaliz
         return Top(plugins.Select(p => new QuickSearchItem
         {
             Id = $"plugin:{p.PluginId}:{p.Version}", Group = QuickSearchGroups.Plugins, Title = p.DisplayName ?? p.PluginId!, Detail = p.PluginId,
-            Subtitle = p.Version is null ? null : L("GsVersion", p.Version), Icon = Icons.Plug, Href = "/admin/plugins",
+            Subtitle = p.Version is null ? null : L("GsVersion", p.Version), Icon = Icons.Plug, Href = ContextIndex.Infrastructure.Extensions.PluginStoreLinks.Installed(p.PluginId!),
             Score = QuickMatch.Score(query, [p.DisplayName, p.PluginId]),
         }), limit);
     }

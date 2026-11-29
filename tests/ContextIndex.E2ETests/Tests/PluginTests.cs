@@ -103,6 +103,14 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
     public async Task Installed_deep_link_opens_the_plugin_detail_with_keyboard_accessible_tabs(string culture)
     {
         await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
+        var tabs = Page.Locator("[data-ui-id='admin.plugins.tabs'] a");
+        await Expect(tabs).ToHaveCountAsync(4);
+        await tabs.Last.FocusAsync();
+        await tabs.Last.PressAsync("Enter");
+        await Expect(Page.Locator("[data-ui-key='settings'][aria-current='page']")).ToBeVisibleAsync();
+        await GotoAsync("/admin/plugins#plugin-catalog-source");
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/admin/plugins/settings#plugin-catalog-source$"));
+        await tabs.First.ClickAsync();
         var id = await Card.GetAttributeAsync("data-plugin-id");
         Assert.False(string.IsNullOrWhiteSpace(id));
         await GotoAsync("/admin/plugins?installed=" + Uri.EscapeDataString(id));
@@ -124,8 +132,9 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
     {
         var hash = Convert.ToHexStringLower(SHA256.HashData(await File.ReadAllBytesAsync(PluginFiles.Sample())));
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Page.GetByText("Enabled for approved assemblies")).ToBeVisibleAsync();
+        await GotoAsync("/admin/plugins");
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Needs approval");
         await Expect(Card).ToContainTextAsync("Protocol Buffers (sample plugin)");
         // Installing packages is not offered yet (ContextIndex:Plugins:PackageInstallAvailable off): the section says so, the present plugin works.
@@ -144,7 +153,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
             await Expect(Detail.Locator("[data-testid=plugin-dependency]").Filter(new() { HasText = file })).ToHaveCountAsync(1);
         await CopyAndReadClipboardAsync(Detail.GetByRole(AriaRole.Button, new() { Name = "Copy hash" }).First, text => text == hash, "the hash in the clipboard");
         await ExpectSnackbarAsync("Copied to the clipboard.");
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
         // Not analyzed yet: the service is unknown.
         await SearchEntitiesAsync("OrderService");
@@ -175,12 +184,13 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(Detail.Locator("[data-testid=plugin-contributions]")).ToContainTextAsync("content-analyzer:proto");
         await Expect(Detail).ToContainTextAsync("Approved by Administrator");
         await Expect(Detail).ToContainTextAsync("Reviewed in E2E");
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToContainTextAsync("plugin:sample-proto");
         var approvals = Page.Locator("[data-testid=plugin-approvals] tbody tr").Filter(new() { HasText = hash });
         await Expect(approvals).ToHaveCountAsync(1);
 
         // Re-index from the hint: the unchanged .proto file is re-analyzed by the plugin.
+        await GotoAsync("/admin/plugins");
         var runsBefore = await RunCountAsync();
         await Page.GetByTestId("plugins-menu").ClickAsync();
         await Page.GetByTestId("plugin-reindex").ClickAsync();
@@ -198,8 +208,10 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await ConfirmDialogAsync("Revoke");
         await ExpectSnackbarAsync("The plugin was deactivated");
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Needs approval");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
         await Expect(approvals).ToHaveCountAsync(0);
+        await GotoAsync("/admin/plugins");
         runsBefore = await RunCountAsync();
         await Page.GetByTestId("plugins-menu").ClickAsync();
         await Page.GetByTestId("plugin-reindex").ClickAsync();
@@ -315,9 +327,10 @@ public sealed class PluginConfigurationTests(PluginConfigurationFixture fixture,
     public async Task Disabled_loading_is_explained_and_configuration_approvals_are_read_only()
     {
         var hash = PluginFiles.Install(Server.DataDirectory);
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Page.Locator("[data-testid=plugin-loading-disabled]")).ToContainTextAsync("ContextIndex:Plugins:Enabled");
         await Expect(Page.Locator("[data-testid=plugin-loading]")).ToContainTextAsync("ContextIndex__Plugins__Enabled=true");
+        await GotoAsync("/admin/plugins");
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Blocked by configuration");
         await Expect(Card.GetByTestId("plugin-approve")).ToHaveCountAsync(0);
 
@@ -328,8 +341,9 @@ public sealed class PluginConfigurationTests(PluginConfigurationFixture fixture,
             ["ContextIndex:Plugins:Enabled"] = "true", ["ContextIndex:Plugins:ApprovedSha256:0"] = hash,
         });
         await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Page.GetByText("1 hash approved by configuration")).ToBeVisibleAsync();
+        await GotoAsync("/admin/plugins");
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("In use");
         await Card.GetByTestId("plugin-expand").ClickAsync();
         await Page.Locator("#plugin-tab-technical").ClickAsync();
@@ -337,6 +351,7 @@ public sealed class PluginConfigurationTests(PluginConfigurationFixture fixture,
         await Expect(Page.GetByTestId("plugin-details")).ToContainTextAsync("Loaded at startup.");
         await GotoAsync("/admin/plugins");
         await Expect(Card.GetByRole(AriaRole.Button, new() { Name = "Revoke plugin sample-proto" })).ToHaveCountAsync(0);
+        await GotoAsync("/admin/plugins/settings");
         var approval = Page.Locator("[data-testid=plugin-approvals] tbody tr").Filter(new() { HasText = hash });
         await Expect(approval).ToHaveCountAsync(1);
         await Expect(approval).ToContainTextAsync("Read-only here");

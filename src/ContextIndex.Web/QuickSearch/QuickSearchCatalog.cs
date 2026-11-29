@@ -107,6 +107,9 @@ public sealed class QuickSearchCatalog(IStringLocalizer<SharedResource> localize
     /// <summary>Pages that are not in the side navigation but can be opened from the search.</summary>
     private static readonly IReadOnlyList<NavEntry> ExtraPages =
     [
+        new("PluginsTabStore", "/admin/plugins/store", Icons.Plug, AdminOnly: true),
+        new("PluginFeatures", "/admin/plugins/features", Icons.Plug, AdminOnly: true),
+        new("PluginsTabSettings", "/admin/plugins/settings", Icons.Plug, AdminOnly: true),
         new("Profile", "/account/profile", Icons.User),
         new("UiKit", "/ui-kit", Icons.Layers, AdminOnly: true),
     ];
