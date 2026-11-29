@@ -12,18 +12,18 @@ e come PDF da condividere.
 Apri la pagina dalla barra laterale in **Monitoraggio → Report** (indirizzo `/reports`). Ogni utente che ha effettuato l'accesso può visualizzarla, con i progetti che ha il permesso di
 leggere.
 
+Ricerca mostra richieste, latenza e ricerche giornaliere. Indicizzazione raccoglie file, esecuzioni, spazio di archiviazione e una tabella dei progetti con ricerca. Conoscenza mostra entità, relazioni ed embedding. API e MCP raggruppa le richieste per canale e strumento. Progetto, periodo ed esportazioni valgono per tutte le schede.
+
 ## La pagina {#the-page}
 
 <Screenshot
   name="reports/page"
-  alt="La pagina Report con i pulsanti di esportazione, la selezione del progetto e del periodo, gli indicatori principali, le ricerche al giorno, le ripartizioni e la tabella per progetto"
+  alt="Richieste di ricerca, latenza e grafico giornaliero"
   marks={[
     {n: 1, region: 'export'},
     {n: 2, region: 'filters'},
     {n: 3, region: 'tiles'},
     {n: 4, region: 'searches'},
-    {n: 5, region: 'breakdowns'},
-    {n: 6, region: 'per-project'},
   ]}
 />
 
@@ -35,14 +35,12 @@ leggere.
 3. Gli [indicatori principali](#key-figures).
 4. <span class="ci-ui" data-key="SearchSignalsPerDay">Ricerche al giorno</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Richieste di ricerca al giorno nel periodo selezionato.</span> Passa il puntatore su una barra
    per visualizzare il conteggio del giorno e la durata media (`Ø …`, in millisecondi, oppure in secondi a partire da un secondo). In assenza di ricerche: <span class="ci-ui" data-key="NoSearchesInPeriod">Nessuna ricerca in questo periodo.</span>
-5. Le [ripartizioni](#breakdowns).
-6. <span class="ci-ui" data-key="ObsSet_knowledge_size">Per progetto</span>: una riga per progetto (vedi [la tabella](#per-project)).
 
 L'indirizzo conserva la selezione: `/reports?project=gin&days=90` apre la pagina per Gin su un periodo di 90 giorni.
 
 ## Indicatori principali {#key-figures}
 
-<Screenshot name="reports/tiles" alt="I dodici indicatori principali della pagina Report" />
+<Screenshot name="reports/tiles" alt="Richieste di ricerca e latenza" />
 
 | Riquadro | Mostra | Periodo |
 |---|---|---|

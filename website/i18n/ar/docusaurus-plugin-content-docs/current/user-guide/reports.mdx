@@ -9,18 +9,18 @@ import Screenshot from '@site/src/components/Screenshot';
 
 افتح الصفحة من الشريط الجانبي ضمن **المراقبة ← التقارير** (العنوان `/reports`). تظهر لكل مستخدم سجّل الدخول، مع المشاريع التي يحق له قراءتها.
 
+يعرض تبويب البحث عدد الطلبات وزمن الاستجابة وعمليات البحث اليومية. ويعرض تبويب الفهرسة الملفات وعمليات الفهرسة والتخزين وجدول المشاريع القابل للبحث. وفي تبويب المعرفة تجد الكيانات والعلاقات والتضمينات. أما تبويب واجهة API وبروتوكول MCP فيجمع الطلبات بحسب القناة والأداة. يسري اختيار المشروع والفترة وخيارات التصدير على جميع التبويبات.
+
 ## الصفحة {#the-page}
 
 <Screenshot
   name="reports/page"
-  alt="صفحة التقارير مع أزرار التصدير، وخيارات المشروع والفترة، والأرقام الرئيسية، وعمليات البحث يوميًا، والتوزيعات، وجدول لكل مشروع"
+  alt="طلبات البحث وزمن الاستجابة ومخطط البحث اليومي"
   marks={[
     {n: 1, region: 'export'},
     {n: 2, region: 'filters'},
     {n: 3, region: 'tiles'},
     {n: 4, region: 'searches'},
-    {n: 5, region: 'breakdowns'},
-    {n: 6, region: 'per-project'},
   ]}
 />
 
@@ -28,14 +28,12 @@ import Screenshot from '@site/src/components/Screenshot';
 2. الخيارات: <span class="ci-ui" data-key="GroupBy_project">المشروع</span> (<span class="ci-ui" data-key="AllProjects">جميع المشاريع</span> أو مشروع واحد) و<span class="ci-ui" data-key="Period">الفترة</span> (<span class="ci-ui" data-key="Range7d">7 أيام</span>، <span class="ci-ui" data-key="Range30d">30 يومًا</span> (الافتراضي)، <span class="ci-ui" data-key="Range90d">90 يومًا</span>، <span class="ci-ui">365 يومًا</span>). على اليمين: <span class="ci-ui">أُنشئ …</span>.
 3. [الأرقام الرئيسية](#key-figures).
 4. <span class="ci-ui" data-key="SearchSignalsPerDay">عمليات البحث يوميًا</span>: <span class="ci-ui" data-key="SearchesPerDayHint">طلبات البحث يوميًا في الفترة المحددة.</span> مرّر المؤشر فوق أحد الأعمدة لعرض عدد عمليات البحث في ذلك اليوم ومتوسط مدتها (`Ø …`، بالمللي ثانية، أو بالثواني بدءًا من ثانية واحدة). عند عدم وجود عمليات بحث: <span class="ci-ui" data-key="NoSearchesInPeriod">لا توجد عمليات بحث في هذه الفترة.</span>
-5. [التوزيعات](#breakdowns).
-6. <span class="ci-ui" data-key="ObsSet_knowledge_size">لكل مشروع</span>: صف واحد لكل مشروع (راجع [الجدول](#per-project)).
 
 يحتفظ العنوان بالخيارات: يفتح `/reports?project=gin&days=90` الصفحة لمشروع Gin على مدى 90 يومًا.
 
 ## الأرقام الرئيسية {#key-figures}
 
-<Screenshot name="reports/tiles" alt="الأرقام الرئيسية الاثنا عشر في صفحة التقارير" />
+<Screenshot name="reports/tiles" alt="طلبات البحث وزمن الاستجابة" />
 
 | البطاقة | ما تعرضه | حسب الفترة |
 |---|---|---|

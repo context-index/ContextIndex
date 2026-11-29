@@ -12,18 +12,18 @@ et de PDF à transmettre.
 Ouvrez cette page dans la barre latérale sous **Supervision → Rapports** (adresse `/reports`). Tout utilisateur connecté y a accès, avec les projets qu'il est autorisé à
 consulter.
 
+La recherche présente les requêtes, leur latence et les recherches par jour. L’indexation regroupe les fichiers, les exécutions, le stockage et le tableau des projets avec recherche. Les connaissances regroupent les entités, les relations et les embeddings. L’onglet API et MCP détaille les requêtes par canal et par outil. Le projet, la période et les exports sont communs à tous les onglets.
+
 ## La page {#the-page}
 
 <Screenshot
   name="reports/page"
-  alt="La page Rapports avec les boutons d'export, le choix du projet et de la période, les chiffres clés, les recherches par jour, les répartitions et le tableau par projet"
+  alt="Requêtes de recherche, latence et graphique par jour"
   marks={[
     {n: 1, region: 'export'},
     {n: 2, region: 'filters'},
     {n: 3, region: 'tiles'},
     {n: 4, region: 'searches'},
-    {n: 5, region: 'breakdowns'},
-    {n: 6, region: 'per-project'},
   ]}
 />
 
@@ -35,14 +35,12 @@ consulter.
 3. Les [chiffres clés](#key-figures).
 4. <span class="ci-ui" data-key="SearchSignalsPerDay">Recherches par jour</span> : <span class="ci-ui" data-key="SearchesPerDayHint">Requêtes de recherche par jour sur la période sélectionnée.</span> Survolez une barre
    pour afficher le nombre de recherches du jour et leur durée moyenne (`Ø …`, en millisecondes, ou en secondes à partir d'une seconde). En l'absence de recherches : <span class="ci-ui" data-key="NoSearchesInPeriod">Aucune recherche sur cette période.</span>
-5. Les [répartitions](#breakdowns).
-6. <span class="ci-ui" data-key="ObsSet_knowledge_size">Par projet</span> : une ligne par projet (consultez [le tableau](#per-project)).
 
 L'adresse conserve la sélection : `/reports?project=gin&days=90` ouvre la page pour Gin sur 90 jours.
 
 ## Chiffres clés {#key-figures}
 
-<Screenshot name="reports/tiles" alt="Les douze chiffres clés de la page Rapports" />
+<Screenshot name="reports/tiles" alt="Requêtes de recherche et latence" />
 
 | Tuile | Contenu | Période |
 |---|---|---|

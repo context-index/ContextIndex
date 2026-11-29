@@ -5,32 +5,13 @@ description: "Conecte agentes de programación a ContextIndex: configuración de
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**Integraciones y MCP** es donde puede conectar agentes de programación con IA (Claude Code, VS Code, Cursor y cualquier otro cliente MCP) y sus propias
-herramientas a ContextIndex. Muestra los comandos y archivos de configuración exactos que debe copiar para este servidor, sus claves de API, la dirección de
-la API HTTP y la lista de herramientas MCP que puede invocar un agente. Todo lo que un agente obtiene a través de MCP es de **solo lectura**: puede buscar y
-leer el conocimiento indexado, pero nunca modificar un repositorio, un proyecto ni una opción de configuración.
+Desde esta página se conecta un cliente MCP o una aplicación a ContextIndex. Las herramientas integradas son de solo lectura. Un plugin activo también puede proporcionar herramientas que requieran una credencial con permiso de escritura.
 
 Abra la página en la barra lateral, en **Desarrolladores → Integraciones y MCP** (dirección `/developers`). Todos los usuarios que hayan iniciado sesión pueden verla; el enlace a
 los clientes OAuth solo se muestra a los administradores.
 
-<Screenshot
-  name="developers/page"
-  alt="La página Integraciones y MCP: la insignia de solo lectura, la tarjeta de configuración de MCP, sus credenciales, el panel de la API HTTP y las herramientas MCP"
-  marks={[
-    {n: 1, region: 'read-only'},
-    {n: 2, region: 'transport'},
-    {n: 3, region: 'credentials'},
-    {n: 4, region: 'http-api'},
-    {n: 5, region: 'tools'},
-  ]}
-/>
+<Screenshot name="developers/page" alt="Desde esta página se conecta un cliente MCP o una aplicación a ContextIndex." />
 
-1. <span class="ci-ui" data-key="AllToolsReadOnly">Todas las herramientas son de solo lectura para sus repositorios</span>: se muestra porque todas las herramientas MCP del servidor están marcadas
-   como de solo lectura.
-2. La **tarjeta de configuración de MCP**, con dos pestañas: [Local · stdio](#local-stdio) y [Remoto · HTTP](#remote-http).
-3. <span class="ci-ui" data-key="YourCredentials">Sus credenciales</span>: sus claves de API activas. Consulte [Sus credenciales](#your-credentials).
-4. <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>: la URL base, la documentación interactiva y cómo autenticarse. Consulte [API HTTP](#http-api).
-5. <span class="ci-ui" data-key="McpTools">Herramientas MCP</span>: todas las herramientas que puede invocar un agente. Consulte [Herramientas MCP](#mcp-tools).
 
 La página se titula <span class="ci-ui" data-key="ConnectAgentsTitle">Conecte sus agentes de programación</span>, con el subtítulo <span class="ci-ui" data-key="ConnectAgentsSubtitle">Proporcione a los agentes compatibles con MCP
 un contexto preciso y con citas, sin permitirles tocar sus repositorios.</span>
@@ -43,6 +24,8 @@ un contexto preciso y con citas, sin permitirles tocar sus repositorios.</span>
   `/mcp` de este servidor a través de HTTP y se autentica con una clave de API personal o con OAuth.
 
 :::
+
+Las pestañas local (stdio) y remota (HTTP) muestran la configuración del cliente y un directorio con búsqueda para las herramientas integradas y las de plugins activos. La conexión remota incluye las credenciales. CLI muestra el ejecutable, indicaciones de instalación y los comandos de ayuda y versión. API reúne la dirección de conexión, la autenticación, la referencia y los ejemplos.
 
 ## Local · stdio {#local-stdio}
 
@@ -187,9 +170,7 @@ Sustituya `cix_YOUR_API_KEY` por su clave.
 
 ## Herramientas MCP {#mcp-tools}
 
-<span class="ci-ui" data-key="McpToolsHint">Todas las herramientas son de solo lectura y respetan los permisos de proyecto del llamador.</span> El directorio se lee del propio servidor,
-por lo que siempre enumera exactamente las herramientas que ve un agente. Cada herramienta muestra su nombre, la insignia <span class="ci-ui" data-key="ReadOnly">solo lectura</span> y
-una breve descripción:
+Las herramientas integradas son de solo lectura. Un plugin activo también puede proporcionar herramientas que requieran una credencial con permiso de escritura.
 
 | Herramienta | Descripción en la página |
 |---|---|

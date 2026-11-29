@@ -38,6 +38,10 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         // The tool directory is read from the MCP server's tool type and flags read-only tools.
         Assert.Contains("search_knowledge", One(cut, "[data-testid=tool-directory]").TextContent, StringComparison.Ordinal);
         Assert.NotNull(cut.Nodes.QuerySelector("[data-testid=tools-read-only]"));
+        One(cut, "input[type=search]").Input("search_knowledge");
+        Assert.Single(All(cut, "[data-testid=tool-directory] li"));
+        Assert.Contains("Built in", One(cut, "[data-testid=tool-directory]").TextContent, StringComparison.Ordinal);
+        One(cut, "[data-ui-id='developers.tab.api']").Click();
         Assert.Contains("X-Api-Key", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("/openapi/v1.json", cut.Markup, StringComparison.Ordinal);
 
@@ -45,7 +49,43 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         One(cut, "[role=tab][id$='-remote']").Click();
         Assert.Contains("http://localhost/mcp", One(cut, "[data-testid=mcp-endpoint]").TextContent, StringComparison.Ordinal);
         Assert.Contains("claude mcp add --transport http contextindex http://localhost/mcp", cut.Markup, StringComparison.Ordinal);
-        Assert.True(All(cut, ".ci-codeblock").Count >= 3);
+        Assert.True(All(cut, ".ci-codeblock").Count >= 1);
+    }
+
+    [Fact]
+    public void Built_in_and_active_plugin_tools_share_one_directory_and_search()
+    {
+        this.context.Services.AddSingleton<ContextIndex.Core.Extensions.IExtensionPointResolver>(new DirectoryToolProvider());
+        this.context.Services.AddSingleton(new ContextIndexOptions());
+        this.context.Services.AddSingleton(new DataPaths(this.dataDirectory));
+        this.context.ComponentFactories.AddStub<McpCredentialsPanel>();
+        var cut = this.context.Render<DevelopersPage>();
+        var directory = cut.Find("[data-testid=tool-directory]");
+        Assert.Contains("search_knowledge", directory.TextContent, StringComparison.Ordinal);
+        Assert.Contains("calculator_total", directory.TextContent, StringComparison.Ordinal);
+        var search = cut.Find("input[type=search]");
+        search.Input("Advanced calculator");
+        Assert.Contains("calculator_total", Assert.Single(cut.FindAll(".ci-tool")).TextContent, StringComparison.Ordinal);
+        search.Input("Built in");
+        Assert.Contains("search_knowledge", directory.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("calculator_total", directory.TextContent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("?tab=cli", "cli")]
+    [InlineData("#remote-client", "remote")]
+    [InlineData("#tools-title", "local")]
+    public void Developers_tabs_support_arabic_and_legacy_links(string suffix, string expected)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        this.context.Services.AddSingleton(new ContextIndexOptions());
+        this.context.Services.AddSingleton(new DataPaths(this.dataDirectory));
+        this.context.ComponentFactories.AddStub<McpCredentialsPanel>();
+        this.context.Services.GetRequiredService<NavigationManager>().NavigateTo("/developers" + suffix);
+        var cut = this.context.Render<DevelopersPage>();
+        Assert.Equal("developers.tab." + expected, cut.Find("[role=tab][tabindex='0']").GetAttribute("data-ui-id"));
+        Assert.Equal(4, cut.FindAll("[data-ci-roving-item][role=tab]").Count);
+        Assert.Contains("محلي", cut.Find("#developers-local").TextContent, StringComparison.Ordinal);
     }
 
     /// <summary>The release archive (web/ and cli/ side by side): every local preset calls cli/contextindex with its full path.</summary>
@@ -177,7 +217,7 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         context.Services.AddSingleton(new ContextIndexOptions { PublicBaseUrl = publicBaseUrl });
         context.Services.AddSingleton(new DataPaths(dataDirectory));
         context.ComponentFactories.AddStub<McpCredentialsPanel>();
-        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers?tab=api");
 
         var cut = context.Render<DevelopersPage>();
 

@@ -3,8 +3,12 @@
 @* Per logical processor: a tile whose fill height and tint follow the load (a heat map at a glance, as netdata's per-core
    charts and Task Manager's logical processor view), with the value as text (never color alone) and the clock when known.
    A list with one accessible name per processor; numbers stay left-to-right in Arabic. *@
-<ul class="ci-cores" role="list" aria-label="@L["MonCoresLabel", Cores.Count]" data-testid="core-grid">
-    @foreach (var core in Cores)
+@if (Cores.Count > 10 || this.filter.Length > 0)
+{
+    <PageListSearch UiId="monitoring.system.cores.search" Label="@($"{L["Search"]} · {L["MonCpu"]}")" @bind-Value="this.filter" />
+}
+<ul class="ci-cores" role="list" aria-label="@L["MonCoresLabel", Cores.Count]" data-testid="core-grid" data-ui-id="monitoring.system.cpu.cores">
+    @foreach (var core in Cores.Where(c => c.Index.ToString().Contains(this.filter, StringComparison.Ordinal)))
     {
         <li class="ci-core @Heat(core.Percent)" style="--ci-core-load:@Load(core.Percent)" title="@Name(core)" aria-label="@Name(core)">
             <span class="ci-core-fill" aria-hidden="true"></span>
@@ -19,6 +23,8 @@
 </ul>
 
 @code {
+    private string filter = "";
+
     [Parameter, EditorRequired] public IReadOnlyList<CoreMetrics> Cores { get; set; } = [];
 
     private static string Load(double percent) => Math.Clamp(percent, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";

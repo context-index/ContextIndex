@@ -15,18 +15,19 @@
 
 <BrandedPageTitle>@L["NavIntegrations"]</BrandedPageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="developers">
     <PageHeader Title="@L["ConnectAgentsTitle"]" Subtitle="@L["ConnectAgentsSubtitle"]">
-        @if (Tools.All(t => t.ReadOnly))
+        @if (this.tools.All(t => t.ReadOnly))
         {
             <Badge Tone="Tone.Success" Icon="@Icons.ShieldCheck" Class="ci-readonly-badge" data-testid="tools-read-only">@L["AllToolsReadOnly"]</Badge>
         }
     </PageHeader>
 
-    <div class="ci-page-grid ci-page-grid-wide-aside">
-        <Card Flush="true" Class="ci-connect-card">
-            <Tabs Label="@L["McpTransport"]" Active="@transport" ActiveChanged="t => transport = t" Variant="line" Class="ci-connect-tabs">
-                <TabPanel Key="local" Title="@L["LocalStdioTab"]" Icon="@Icons.Terminal">
+    <LinkedTabs PageId="developers" Label="@L["NavIntegrations"]" Items="DeveloperTabs" Anchors="DeveloperAnchors" Context="tab">
+        @switch (tab)
+        {
+            case "local":
+                <Card Class="ci-connect-card">
                     <p class="ci-text-2 ci-small">@L["LocalMcpHint"]</p>
                     <div class="ci-cluster">
                         <span class="ci-label" id="local-client">@L["Client"]</span>
@@ -38,24 +39,7 @@
                             <div class="ci-step-body">
                                 <h3>@L["StepUseCli"]</h3>
                                 <p class="ci-small ci-text-2">@L["StepUseCliHint"]</p>
-                                <CodeBlock Code="@CliCommand" Language="shell" Title="@L["CliLocation"]" TestId="cli-command" />
-                                @* The plain command contextindex works only with the CLI on the PATH (the user's terminal and the agent's process):
-                                   the hint says so and links to "Installing the CLI" of the docs site (when a documentation address is set). *@
-                                <p class="ci-help" data-testid="cli-path-hint" data-ui-id="developers.local.cli-path-hint">
-                                    @if (bundledCli is null)
-                                    {
-                                        <span data-testid="cli-on-path">@L["CliOnPathHint"]</span>
-                                    }
-                                    else
-                                    {
-                                        <span>@L["CliPathHint"]</span>
-                                    }
-                                    @if (CliInstallDocs is { } docs)
-                                    {
-                                        @(" ")<a href="@docs" target="_blank" rel="noopener noreferrer" class="ci-link" data-testid="cli-install-docs"
-                                           aria-label="@($"{L["CliInstallDocsLink"]} {L["ChatOpensInNewTab"]}")">@L["CliInstallDocsLink"]</a>
-                                    }
-                                </p>
+                                @CliLocationContent
                             </div>
                         </li>
                         <li>
@@ -92,8 +76,10 @@
                         </li>
                     </ol>
                     <p class="ci-help">@L["LocalMcpDataDirectory", Paths.DataDirectory]</p>
-                </TabPanel>
-                <TabPanel Key="remote" Title="@L["RemoteHttpTab"]" Icon="@Icons.Globe">
+                </Card>
+                break;
+            case "remote":
+                <Card Class="ci-connect-card">
                     @if (!Options.RemoteMcp.Enabled)
                     {
                         <Callout Tone="Tone.Warning" Dense="true">@L["RemoteMcpDisabled"]</Callout>
@@ -161,253 +147,97 @@
                             </div>
                         </li>
                     </ol>
-                </TabPanel>
-            </Tabs>
-        </Card>
-        <aside class="ci-stack">
-            <McpCredentialsPanel />
-            @* The REST API at a glance: its base URL and the interactive docs (copyable, the same host as the MCP endpoint) and how to authenticate. *@
-            <Section Title="@L["HttpApiTitle"]" Description="@L["DevApiDescription"]" data-testid="http-api">
-                <div class="ci-endpoint">
-                    <span class="ci-label">@L["DevApiBaseUrl"]</span>
-                    <code class="ci-mono ci-break" dir="ltr" data-testid="api-endpoint">@ApiUrl</code>
-                    <CopyButton Text="@ApiUrl" IconOnly="true" Label="@L["CopyUrl"]" What="@L["HttpApiTitle"]" TestId="api-endpoint-copy" />
-                </div>
-                <div class="ci-endpoint">
-                    <span class="ci-label">@L["DevApiDocsUrl"]</span>
-                    <code class="ci-mono ci-break" dir="ltr" data-testid="api-docs-url">@DocsUrl</code>
-                    <CopyButton Text="@DocsUrl" IconOnly="true" Label="@L["CopyUrl"]" What="@L["DevApiDocsUrl"]" TestId="api-docs-copy" />
-                </div>
-                <p class="ci-help ci-m0" data-testid="api-key-hint">
-                    @L["DevApiKeyHint"]
-                    <a href="/account/api-keys" class="ci-link" data-testid="api-key-link">@L["CreateApiKey"]</a>
-                </p>
-                <div class="ci-cluster">
-                    <Button Href="/api/docs" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.External">@L["NavApiDocs"]</Button>
-                    <Button Href="/openapi/v1.json" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.External">OpenAPI (JSON)</Button>
-                </div>
-            </Section>
-        </aside>
-    </div>
-
-    <section class="ci-stack" aria-labelledby="tools-title">
-        <div class="ci-cluster ci-cluster-between">
-            <h2 id="tools-title">@L["McpTools"]</h2>
-            <span class="ci-help">@L["McpToolsHint"]</span>
-        </div>
-        <ul class="ci-tools" role="list" data-testid="tool-directory">
-            @foreach (var tool in Tools)
-            {
-                <li class="ci-tool">
-                    <div class="ci-tool-head">
-                        <span class="ci-tool-name">@tool.Name</span>
-                        @if (tool.ReadOnly)
-                        {
-                            <Badge Variant="BadgeVariant.Outline">@L["ReadOnly"]</Badge>
-                        }
+                </Card>
+                <McpCredentialsPanel />
+                break;
+            case "cli":
+                <Section Title="@L["StepUseCli"]">
+                    @CliLocationContent
+                    <CodeBlock Code="@($"{Quote(CliCommand)} --help")" Language="shell" Title="@L["Help"]" />
+                    <CodeBlock Code="@($"{Quote(CliCommand)} --version")" Language="shell" Title="@L["Version"]" />
+                </Section>
+                break;
+            case "api":
+                <Section Id="http-api" Title="@L["HttpApiTitle"]" Description="@L["DevApiDescription"]" data-testid="http-api">
+                    <div class="ci-endpoint">
+                        <span class="ci-label">@L["DevApiBaseUrl"]</span>
+                        <code class="ci-mono ci-break" dir="ltr" data-testid="api-endpoint">@ApiUrl</code>
+                        <CopyButton Text="@ApiUrl" IconOnly="true" Label="@L["CopyUrl"]" What="@L["HttpApiTitle"]" TestId="api-endpoint-copy" />
                     </div>
-                    <p class="ci-tool-desc">@ToolText(tool)</p>
-                </li>
-            }
-        </ul>
-        <p class="ci-help">@McpRegistration.Instructions</p>
-    </section>
-
-    <Section Title="@L["HttpApiExamples"]">
-        <div class="ci-grid-2">
-            <CodeBlock Code="@CurlExample" Language="shell" Title="curl" />
-            <CodeBlock Code="@CSharpExample" Language="csharp" Title="C# · HttpClient" />
-        </div>
-    </Section>
+                    <div class="ci-endpoint">
+                        <span class="ci-label">@L["DevApiDocsUrl"]</span>
+                        <code class="ci-mono ci-break" dir="ltr" data-testid="api-docs-url">@DocsUrl</code>
+                        <CopyButton Text="@DocsUrl" IconOnly="true" Label="@L["CopyUrl"]" What="@L["DevApiDocsUrl"]" TestId="api-docs-copy" />
+                    </div>
+                    <p class="ci-help ci-m0" data-testid="api-key-hint">
+                        @L["DevApiKeyHint"]
+                        <a href="/account/api-keys" class="ci-link" data-testid="api-key-link">@L["CreateApiKey"]</a>
+                    </p>
+                    <div class="ci-cluster">
+                        <Button Href="/api/docs" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.External">@L["NavApiDocs"]</Button>
+                        <Button Href="/openapi/v1.json" Target="_blank" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" IconEnd="@Icons.External">OpenAPI (JSON)</Button>
+                    </div>
+                </Section>
+                <Section Title="@L["HttpApiExamples"]">
+                    <div class="ci-grid-2">
+                        <CodeBlock Code="@CurlExample" Language="shell" Title="curl" />
+                        <CodeBlock Code="@CSharpExample" Language="csharp" Title="C# · HttpClient" />
+                    </div>
+                </Section>
+                break;
+        }
+        @if (tab is "local" or "remote")
+        {
+            <section class="ci-stack" aria-labelledby="tools-title">
+                <div class="ci-cluster ci-cluster-between">
+                    <h2 id="tools-title">@L["McpTools"]</h2>
+                    @if (this.tools.All(t => t.ReadOnly))
+                    {
+                        <span class="ci-help">@L["McpToolsHint"]</span>
+                    }
+                </div>
+                <PageListSearch UiId="developers.tools.search" Label="@($"{L["Search"]} · {L["McpTools"]}")" @bind-Value="this.toolSearch" />
+                <ul class="ci-tools" role="list" data-testid="tool-directory">
+                    @foreach (var tool in this.FilteredTools)
+                    {
+                        <li class="ci-tool">
+                            <div class="ci-tool-head">
+                                <span class="ci-tool-name">@tool.Name</span>
+                                <Badge Variant="BadgeVariant.Outline">@(tool.Plugin ?? L["ExtensionPointBuiltIn"].Value)</Badge>
+                                @if (tool.ReadOnly)
+                                {
+                                    <Badge Variant="BadgeVariant.Outline">@L["ReadOnly"]</Badge>
+                                }
+                            </div>
+                            <p class="ci-tool-desc">@ToolText(tool)</p>
+                        </li>
+                    }
+                </ul>
+                <p class="ci-help">@McpRegistration.Instructions</p>
+            </section>
+        }
+    </LinkedTabs>
 </div>
 
 @code {
-    /// <summary>An MCP tool as registered by the server (name and read-only annotation from <see cref="McpServerToolAttribute"/>).</summary>
-    private sealed record ToolInfo(string Name, bool ReadOnly, string? Description);
-
-    /// <summary>The tools of the MCP server, read from the tool type so the directory always matches what agents see.</summary>
-    private static readonly IReadOnlyList<ToolInfo> Tools = typeof(KnowledgeTools)
-        .GetMethods(BindingFlags.Public | BindingFlags.Instance)
-        .Select(m => (Method: m, Tool: m.GetCustomAttribute<McpServerToolAttribute>()))
-        .Where(t => t.Tool?.Name is not null)
-        .Select(t => new ToolInfo(t.Tool!.Name!, t.Tool.ReadOnly, t.Method.GetCustomAttribute<DescriptionAttribute>()?.Description))
-        .ToList();
-
-    private string transport = "local";
-    private string localClient = "claude";
-    private string remoteClient = "claude";
-    private IReadOnlyList<UiOption<string>> localClients = [];
-    private IReadOnlyList<UiOption<string>> remoteClients = [];
-
-    /// <summary>The bundled CLI (full path), or null: the commands then use <c>contextindex</c> from the PATH (.NET tool, container wrapper).</summary>
-    private string? bundledCli;
-
-    protected override void OnInitialized()
-    {
-        bundledCli = (Services.GetService<CliInstallation>() ?? CliInstallation.Current).Bundled;
-        localClients = [new("claude", "Claude Code"), new("codex", "Codex CLI"), new("json", L["AnyMcpClientJson"]), new("source", L["FromSource"])];
-        remoteClients = [new("claude", "Claude Code"), new("codex", "Codex CLI"), new("vscode", "VS Code"), new("cursor", "Cursor")];
-    }
-
-    private string ToolText(ToolInfo tool)
-    {
-        var text = L["Tool_" + tool.Name];
-        return text.ResourceNotFound ? tool.Description ?? tool.Name : text.Value;
-    }
-
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-
-    private string BaseUrl => (string.IsNullOrWhiteSpace(Options.PublicBaseUrl) ? Navigation.BaseUri : Options.PublicBaseUrl).TrimEnd('/');
-
-    private string McpUrl => BaseUrl + "/mcp";
-
-    /// <summary>The base URL of the versioned REST API (every endpoint is below it).</summary>
-    private string ApiUrl => BaseUrl + "/api/v1";
-
-    /// <summary>The interactive API reference with the OpenAPI document.</summary>
-    private string DocsUrl => BaseUrl + "/api/docs";
-
-    /// <summary>The CLI installed with the web host (next to it, or the release archive's cli/ folder), else <c>contextindex</c> on the PATH.</summary>
-    private string CliCommand => bundledCli ?? CliLocator.PathCommand;
-
-    /// <summary>"Installing the CLI" on the documentation site in the UI language, or null without a documentation address.</summary>
-    private string? CliInstallDocs =>
-        DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.CliInstallPage, System.Globalization.CultureInfo.CurrentUICulture);
-
-    private static string Quote(string value) => value.Contains(' ', StringComparison.Ordinal) ? $"\"{value}\"" : value;
-
-    private string ClaudeLocalCommand =>
-        $"claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory={Quote(Paths.DataDirectory)} -- {Quote(CliCommand)} mcp";
-
-    private string LocalConfig => JsonSerializer.Serialize(new Dictionary<string, object>
-    {
-        ["mcpServers"] = new Dictionary<string, object>
-        {
-            ["contextindex"] = new Dictionary<string, object>
+    private RenderFragment CliLocationContent => @<div class="ci-stack">
+        <CodeBlock Code="@CliCommand" Language="shell" Title="@L["CliLocation"]" TestId="cli-command" />
+        @* The plain command contextindex works only with the CLI on the PATH (the user's terminal and the agent's process):
+           the hint says so and links to "Installing the CLI" of the docs site (when a documentation address is set). *@
+        <p class="ci-help" data-testid="cli-path-hint" data-ui-id="developers.local.cli-path-hint">
+            @if (bundledCli is null)
             {
-                ["command"] = CliCommand,
-                ["args"] = new[] { "mcp" },
-                ["env"] = new Dictionary<string, string> { ["ContextIndex__DataDirectory"] = Paths.DataDirectory },
-            },
-        },
-    }, Json);
-
-    private string LocalSourceConfig => JsonSerializer.Serialize(new Dictionary<string, object>
-    {
-        ["mcpServers"] = new Dictionary<string, object>
-        {
-            ["contextindex"] = new Dictionary<string, object>
+                <span data-testid="cli-on-path">@L["CliOnPathHint"]</span>
+            }
+            else
             {
-                ["command"] = "dotnet",
-                ["args"] = new[] { "run", "--project", "src/ContextIndex.Cli", "--", "mcp" },
-                ["env"] = new Dictionary<string, string> { ["ContextIndex__DataDirectory"] = Paths.DataDirectory },
-            },
-        },
-    }, Json);
-
-    /// <summary>
-    /// A TOML string for Codex's config.toml: a literal string ('...', no escapes) for values with backslashes such as Windows paths,
-    /// otherwise a basic string ("...") with the TOML escapes.
-    /// </summary>
-    internal static string TomlString(string value)
-    {
-        if (value.Contains('\\', StringComparison.Ordinal) && !value.Contains('\'', StringComparison.Ordinal) && !value.Any(char.IsControl))
-            return $"'{value}'";
-        var escaped = new System.Text.StringBuilder(value.Length + 2).Append('"');
-        foreach (var c in value)
-        {
-            escaped.Append(c switch
+                <span>@L["CliPathHint"]</span>
+            }
+            @if (CliInstallDocs is { } docs)
             {
-                '"' => "\\\"",
-                '\\' => "\\\\",
-                '\n' => "\\n",
-                '\r' => "\\r",
-                '\t' => "\\t",
-                _ when char.IsControl(c) => $"\\u{(int)c:X4}",
-                _ => c.ToString(),
-            });
-        }
-        return escaped.Append('"').ToString();
-    }
-
-    /// <summary>Codex CLI (~/.codex/config.toml), local: the same CLI and data directory as the other local presets.</summary>
-    private string CodexLocalCommand =>
-        $"codex mcp add contextindex --env ContextIndex__DataDirectory={Quote(Paths.DataDirectory)} -- {Quote(CliCommand)} mcp";
-
-    private string CodexLocalToml =>
-        $"[mcp_servers.contextindex]\ncommand = {TomlString(CliCommand)}\nargs = [\"mcp\"]\n\n" +
-        $"[mcp_servers.contextindex.env]\nContextIndex__DataDirectory = {TomlString(Paths.DataDirectory)}\n";
-
-    /// <summary>Codex CLI, remote (streamable HTTP): the API key comes from an environment variable and is sent as a bearer token.</summary>
-    private const string CodexApiKeyVariable = "CONTEXTINDEX_API_KEY";
-
-    private string CodexRemoteCommand => $"codex mcp add contextindex --url {McpUrl} --bearer-token-env-var {CodexApiKeyVariable}";
-
-    private string CodexRemoteToml =>
-        $"[mcp_servers.contextindex]\nurl = {TomlString(McpUrl)}\nbearer_token_env_var = \"{CodexApiKeyVariable}\"\n";
-
-    private string ClaudeRemoteCommand =>
-        $"claude mcp add --transport http contextindex {McpUrl} --header \"Authorization: Bearer cix_YOUR_API_KEY\"";
-
-    private string ClaudeRemoteJson => JsonSerializer.Serialize(new Dictionary<string, object>
-    {
-        ["mcpServers"] = new Dictionary<string, object>
-        {
-            ["contextindex"] = new Dictionary<string, object>
-            {
-                ["type"] = "http",
-                ["url"] = McpUrl,
-                ["headers"] = new Dictionary<string, string> { ["Authorization"] = "Bearer ${CONTEXTINDEX_API_KEY}" },
-            },
-        },
-    }, Json);
-
-    private string VsCodeConfig => JsonSerializer.Serialize(new Dictionary<string, object>
-    {
-        ["inputs"] = new object[]
-        {
-            new Dictionary<string, object>
-            {
-                ["type"] = "promptString", ["id"] = "contextindex-api-key", ["description"] = "ContextIndex API key (cix_...)", ["password"] = true,
-            },
-        },
-        ["servers"] = new Dictionary<string, object>
-        {
-            ["contextindex"] = new Dictionary<string, object>
-            {
-                ["type"] = "http",
-                ["url"] = McpUrl,
-                ["headers"] = new Dictionary<string, string> { ["Authorization"] = "Bearer ${input:contextindex-api-key}" },
-            },
-        },
-    }, Json);
-
-    private string CursorConfig => JsonSerializer.Serialize(new Dictionary<string, object>
-    {
-        ["mcpServers"] = new Dictionary<string, object>
-        {
-            ["contextindex"] = new Dictionary<string, object>
-            {
-                ["url"] = McpUrl,
-                ["headers"] = new Dictionary<string, string> { ["Authorization"] = "Bearer cix_YOUR_API_KEY" },
-            },
-        },
-    }, Json);
-
-    private string CurlExample =>
-        $"# Search (hybrid, first page)\ncurl -H \"X-Api-Key: cix_YOUR_API_KEY\" \\\n  \"{BaseUrl}/api/v1/search?q=order%20status&mode=hybrid&pageSize=10\"\n\n" +
-        $"# Read a document (lines 1-200)\ncurl -H \"X-Api-Key: cix_YOUR_API_KEY\" \\\n  \"{BaseUrl}/api/v1/documents/42?startLine=1&maxLines=200&outline=true\"\n\n" +
-        $"# Impact analysis\ncurl -H \"X-Api-Key: cix_YOUR_API_KEY\" \\\n  \"{BaseUrl}/api/v1/graph/impact?key=table:dbo.orders&depth=3\"";
-
-    private string CSharpExample =>
-        "using System.Net.Http.Json;\nusing System.Text.Json;\n\n" +
-        "using var http = new HttpClient { BaseAddress = new Uri(\"" + BaseUrl + "/\") };\n" +
-        "http.DefaultRequestHeaders.Add(\"X-Api-Key\", Environment.GetEnvironmentVariable(\"CONTEXTINDEX_API_KEY\"));\n\n" +
-        "var query = Uri.EscapeDataString(\"order status\");\n" +
-        "var response = await http.GetFromJsonAsync<JsonElement>($\"api/v1/search?q={query}&mode=hybrid&pageSize=10\");\n" +
-        "foreach (var result in response.GetProperty(\"results\").EnumerateArray())\n" +
-        "{\n" +
-        "    Console.WriteLine($\"{result.GetProperty(\"projectId\")}/{result.GetProperty(\"path\")}:{result.GetProperty(\"startLine\")}\");\n" +
-        "    Console.WriteLine(result.GetProperty(\"excerpt\").GetString());\n" +
-        "}";
+                @(" ")<a href="@docs" target="_blank" rel="noopener noreferrer" class="ci-link" data-testid="cli-install-docs"
+                   aria-label="@($"{L["CliInstallDocsLink"]} {L["ChatOpensInNewTab"]}")">@L["CliInstallDocsLink"]</a>
+            }
+        </p>
+    </div>;
 }

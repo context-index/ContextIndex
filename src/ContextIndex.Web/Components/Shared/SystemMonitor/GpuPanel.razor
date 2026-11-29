@@ -11,6 +11,10 @@
 <Section Description="@(View.Current.Gpus.Count == 0 ? null : L["MonGpuHint"].Value)" Id="gpu" data-testid="gpu-facts" data-ui-id="monitoring.system.gpu">
     <TitleContent>@L["Gpu"]</TitleContent>
     <Actions>
+        @if (View.Current.Gpus.Count > 10 || this.filter.Length > 0)
+        {
+            <PageListSearch UiId="monitoring.system.gpu.search" Label="@($"{L["Search"]} · {L["Gpu"]}")" @bind-Value="this.filter" />
+        }
         @if (View.Current.Gpus.Count > MaxExpanded)
         {
             <SegmentedControl TValue="string" Label="@L["MonGpuSort"]" Size="ControlSize.Small" Value="@sort" ValueChanged="ChangeSort"
@@ -26,7 +30,7 @@
         else
         {
             var keys = GpuDeviceHistory.Keys(View.Current.Gpus);
-            var ordered = Ordered(keys);
+            var ordered = Ordered(keys).Where(g => g.Name.Contains(this.filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
             <div class="ci-mon-gpus" data-testid="gpu-cards">
                 @foreach (var gpu in ordered.Take(MaxExpanded))
                 {
@@ -95,6 +99,8 @@
 </Section>
 
 @code {
+    private string filter = "";
+
     /// <summary>Devices shown as full cards; the others are compact rows that open on demand.</summary>
     internal const int MaxExpanded = 2;
     internal const string SortBusiest = "busiest";

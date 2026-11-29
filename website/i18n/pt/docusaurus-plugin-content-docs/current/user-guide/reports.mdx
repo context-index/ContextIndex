@@ -12,18 +12,18 @@ e num PDF que pode partilhar.
 Abra a página na barra lateral em **Monitorização → Relatórios** (endereço `/reports`). Todos os utilizadores com sessão iniciada podem vê-la, com os projetos que têm permissão
 para ler.
 
+A pesquisa mostra pedidos, latência e pesquisas diárias. A indexação inclui ficheiros, execuções, armazenamento e uma tabela de projetos com pesquisa. Conhecimento apresenta entidades, relações e embeddings. API e MCP agrupa os pedidos por canal e ferramenta. O projeto, o período e as exportações aplicam-se a todos os separadores.
+
 ## A página {#the-page}
 
 <Screenshot
   name="reports/page"
-  alt="A página Relatórios com os botões de exportação, a seleção de projeto e período, os indicadores principais, as pesquisas por dia, as distribuições e a tabela por projeto"
+  alt="Pedidos de pesquisa, latência e gráfico diário"
   marks={[
     {n: 1, region: 'export'},
     {n: 2, region: 'filters'},
     {n: 3, region: 'tiles'},
     {n: 4, region: 'searches'},
-    {n: 5, region: 'breakdowns'},
-    {n: 6, region: 'per-project'},
   ]}
 />
 
@@ -35,14 +35,12 @@ para ler.
 3. Os [indicadores principais](#key-figures).
 4. <span class="ci-ui" data-key="SearchSignalsPerDay">Pesquisas por dia</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Pedidos de pesquisa por dia no período selecionado.</span> Passe o rato sobre uma barra
    para ver a contagem e a duração média desse dia (`Ø …`, em milissegundos, ou em segundos a partir de um segundo). Sem pesquisas: <span class="ci-ui" data-key="NoSearchesInPeriod">Sem pesquisas neste período.</span>
-5. As [distribuições](#breakdowns).
-6. <span class="ci-ui" data-key="ObsSet_knowledge_size">Por projeto</span>: uma linha por projeto (consulte [a tabela](#per-project)).
 
 O endereço mantém a seleção: `/reports?project=gin&days=90` abre a página para o Gin ao longo de 90 dias.
 
 ## Indicadores principais {#key-figures}
 
-<Screenshot name="reports/tiles" alt="Os doze indicadores principais da página Relatórios" />
+<Screenshot name="reports/tiles" alt="Pedidos de pesquisa e latência" />
 
 | Cartão | Apresenta | Período |
 |---|---|---|
