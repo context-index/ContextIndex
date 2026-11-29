@@ -437,7 +437,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
     public async Task The_hugging_face_search_filters_models_and_shows_professional_details()
     {
         await Page.SetViewportSizeAsync(1440, 1000);
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=find");
         // The page keeps only the button; the search is one large dialog.
         await Expect(Page.GetByTestId("ai-huggingface").GetByTestId("ai-hf-query")).ToBeHiddenAsync();
         await Page.GetByTestId("ai-hf-open").ClickAsync();
@@ -563,7 +563,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
     public async Task The_chat_model_search_starts_with_suggestions_and_closes_on_a_click_outside()
     {
         await Page.SetViewportSizeAsync(1440, 1000);
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=find");
         await Page.GetByTestId("ai-hf-open").ClickAsync();
         var hub = Page.GetByTestId("ai-hf-dialog");
         var start = hub.GetByTestId("ai-hf-start");

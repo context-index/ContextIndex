@@ -13,6 +13,8 @@ import Screenshot from '@site/src/components/Screenshot';
 Ανοίξτε τη σελίδα από την πλαϊνή στήλη, στην ενότητα **Τεχνητή νοημοσύνη → Μοντέλα & ενσωματώσεις** (διεύθυνση `/admin/models`). Εμφανίζεται μόνο στους διαχειριστές. Τα γλωσσικά
 μοντέλα της συνομιλίας βρίσκονται σε ξεχωριστή σελίδα, [Τοπικά μοντέλα AI](./local-ai-models).
 
+Στην καρτέλα <span class="ci-ui" data-key="EmbeddingModels">Μοντέλα ενσωματώσεων</span> κατεβάζετε μοντέλα και επεξεργάζεστε προφίλ. Στην <span class="ci-ui" data-key="ModelTabsProviders">Πάροχοι</span> εμφανίζονται οι ενσωματωμένοι πάροχοι ενσωματώσεων και όσοι προστίθενται από πρόσθετα. Στην <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Επιτάχυνση</span> επιλέγετε συσκευές και διαχειρίζεστε πακέτα επιτάχυνσης. Στην <span class="ci-ui" data-key="VectorSpacesTitle">Διανυσματικοί χώροι</span> ελέγχετε τη συνέπεια και ορίζετε το μοντέλο κάθε έργου.
+
 :::info[Μοντέλα, προφίλ και διανυσματικοί χώροι]
 
 Ένα **μοντέλο καταλόγου** είναι ένα σύνολο αρχείων στον δίσκο (ένα μοντέλο ONNX και ο μετατροπέας του σε token). Ένα **προφίλ ενσωματώσεων** ορίζει πώς χρησιμοποιείται ένα μοντέλο:
@@ -22,11 +24,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 :::
 
-Η σελίδα έχει τρεις καρτέλες: [Μοντέλα](#the-models-tab) (ο κατάλογος, τα μοντέλα από το [Hugging Face](#models-from-hugging-face) και τα
-προφίλ), [Έργα](#the-projects-tab) (το μοντέλο κάθε έργου) και [Υλικό](#hardware) (CPU ή GPU, η αναμενόμενη ταχύτητα και η χρήση
-σε πραγματικό χρόνο). Οι διευθύνσεις `/admin/models?tab=projects` και `/admin/models?tab=hardware` ανοίγουν τις άλλες δύο.
+- [Μοντέλα ενσωματώσεων](#the-models-tab) · `/admin/models?tab=models`
+- [Επιτάχυνση](#hardware) · `/admin/models?tab=acceleration`
+- [Διανυσματικοί χώροι](#the-projects-tab) · `/admin/models?tab=vector-spaces`
 
-## Η καρτέλα Μοντέλα {#the-models-tab}
+## Μοντέλα ενσωματώσεων {#the-models-tab}
 
 <Screenshot
   name="embeddings/page"
@@ -39,8 +41,8 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. Το <span class="ci-ui" data-key="NewProfile">Νέο προφίλ</span> ανοίγει τον [επεξεργαστή προφίλ](#the-profile-editor) (μόνο στην καρτέλα Μοντέλα).
-2. Οι καρτέλες <span class="ci-ui" data-key="AiEndpointModels">Μοντέλα</span> και <span class="ci-ui" data-key="DiagRptProjects">Έργα</span> (με τον αριθμό των έργων).
+1. Το <span class="ci-ui" data-key="NewProfile">Νέο προφίλ</span> ανοίγει τον [επεξεργαστή προφίλ](#the-profile-editor).
+2. <span class="ci-ui" data-key="EmbeddingModels">Μοντέλα ενσωματώσεων</span> · <span class="ci-ui" data-key="ModelTabsProviders">Πάροχοι</span> · <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Επιτάχυνση</span> · <span class="ci-ui" data-key="VectorSpacesTitle">Διανυσματικοί χώροι</span>.
 3. <span class="ci-ui" data-key="ModelChangeHint">Η αλλαγή του μοντέλου ή του παρόχου ενός προφίλ απαιτεί νέες ενσωματώσεις. Αυτό γίνεται αυτόματα στην επόμενη εκτέλεση
    ευρετηρίασης· τα διανύσματα διαφορετικών μοντέλων δεν αναμειγνύονται ποτέ.</span>
 4. Ο <span class="ci-ui" data-key="ModelCatalog">Κατάλογος μοντέλων</span>, ξεκινώντας με το μοντέλο που χρησιμοποιείται (επισημασμένο). Η ενότητα αναφέρει <span class="ci-ui">Τα μοντέλα
@@ -241,7 +243,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="ProfileId">Id προφίλ</span> | <span class="ci-ui" data-key="ProfileIdHint">Πεζά λατινικά γράμματα, ψηφία, '-', '_' ή '.'</span>, έως 64 χαρακτήρες | Δεν αλλάζει μετά τη δημιουργία. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Εμφανιζόμενο όνομα</span> | έως 120 χαρακτήρες | Εμφανίζεται παντού· κενό = το id. |
-| 3 | <span class="ci-ui" data-key="AiProvider">Πάροχος</span> | <span class="ci-ui">Τοπικό μοντέλο ONNX (εκτός σύνδεσης)</span>, <span class="ci-ui">Ollama (τοπικός διακομιστής)</span>, <span class="ci-ui">Τοπικός διακομιστής συμβατός με OpenAI (LM Studio, llama.cpp, vLLM)</span> και πάροχοι προσθέτων | |
+| 3 | <span class="ci-ui" data-key="AiProvider">Πάροχος</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span> και πάροχοι προσθέτων | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span> | ONNX: ένα μοντέλο του καταλόγου (<span class="ci-ui" data-key="OnnxModelHint">Λειτουργεί πλήρως εκτός σύνδεσης μετά τη λήψη.</span>), το οποίο συμπληρώνει τα άλλα πεδία. Άλλοι πάροχοι: το όνομα μοντέλου στον διακομιστή, για παράδειγμα `bge-m3` (Ollama) ή `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">Τελικό σημείο</span> (μόνο για διακομιστές) | για παράδειγμα `http://localhost:11434` (Ollama) ή `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Μόνο διευθύνσεις loopback, εκτός αν επιτρέπονται απομακρυσμένα τελικά σημεία.</span> |
 | | <span class="ci-ui" data-key="AllowRemoteEndpoint">Να επιτρέπεται απομακρυσμένο τελικό σημείο</span> (μόνο για διακομιστές) | ενεργό / ανενεργό | Εμφανίζει την προειδοποίηση <span class="ci-ui" data-key="AllowRemoteEndpointWarning">Το κείμενο των πηγών θα αποστέλλεται σε αυτό το τελικό σημείο για τη δημιουργία ενσωματώσεων. Ενεργοποιήστε το μόνο για διακομιστές που εμπιστεύεστε.</span> |
@@ -265,7 +267,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">Τα μέγιστα tokens εισόδου πρέπει να είναι μεταξύ 16 και 8192.</span> | Διορθώστε το μήκος εισόδου. |
 | <span class="ci-msg" data-key="Svc_ProfileInUse">Το προφίλ χρησιμοποιείται από τουλάχιστον ένα έργο.</span> | Ένα προφίλ που έχει επιλεγεί από ένα έργο δεν μπορεί να διαγραφεί: αλλάξτε πρώτα το προφίλ αυτών των έργων στην [καρτέλα Έργα](#the-projects-tab). |
 
-## Η καρτέλα Έργα {#the-projects-tab}
+## Διανυσματικοί χώροι {#the-projects-tab}
 
 <Screenshot
   name="embeddings/projects"
@@ -316,10 +318,10 @@ import Screenshot from '@site/src/components/Screenshot';
 ζητά στη συνέχεια επιβεβαίωση, <span class="ci-ui" data-key="ProjectEmbeddingsConfirmTitle">Επιβεβαίωση: αλλαγή όλων των έργων</span>: <span class="ci-ui">… έργα μεταβαίνουν στο …. Δημιουργούνται νέες ενσωματώσεις για … τμήματα (≈ …). Μέχρι τότε, η σημασιολογική αναζήτηση σε αυτά τα έργα είναι ελλιπής.</span> Πληκτρολογήστε `CHANGE ALL`
 (<span class="ci-ui">Πληκτρολογήστε CHANGE ALL για επιβεβαίωση</span>) και επιλέξτε <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Αλλαγή όλων των έργων</span>.
 
-## Η καρτέλα Υλικό: CPU ή GPU {#hardware}
+## Επιτάχυνση {#hardware}
 
 Τα τοπικά μοντέλα ενσωματώσεων (ONNX) εκτελούνται μέσα στο ContextIndex, στη CPU ή σε GPU όπου υποστηρίζεται. Η καρτέλα
-<span class="ci-ui" data-key="EmbHwColHardware">Υλικό</span> (διεύθυνση `/admin/models?tab=hardware`) καθορίζει πού:
+<span class="ci-ui" data-key="PluginStoreCategory_acceleration">Επιτάχυνση</span> (διεύθυνση `/admin/models?tab=acceleration`) καθορίζει πού:
 <span class="ci-ui">Τα τοπικά μοντέλα ενσωματώσεων (ONNX) εκτελούνται σε αυτό το σύστημα, στη CPU ή σε GPU. Επιλέξτε μια προεπιλογή για όλα τα μοντέλα και, όπου
 χρειάζεται, ξεχωριστό υλικό για κάθε προφίλ. Οι επιλογές που δεν μπορούν να λειτουργήσουν εδώ είναι απενεργοποιημένες και συνοδεύονται από την αιτία.</span>
 
