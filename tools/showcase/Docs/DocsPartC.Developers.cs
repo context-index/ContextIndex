@@ -124,14 +124,12 @@ public sealed partial class DocsPartC
 
     private async Task CaptureIntegrationsAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/developers");
+        await GotoAsync(page, "/developers?tab=local");
         await page.Locator("[data-testid=tool-directory]").WaitForAsync();
         await PageAsync(page, variant, "developers/page", "/developers", new Regions
         {
             { "read-only", "[data-testid=tools-read-only]" },
             { "transport", ".ci-connect-card" },
-            { "credentials", "[data-testid=mcp-credentials]" },
-            { "http-api", "[data-testid=http-api]" },
             { "tools", "[data-testid=tool-directory]" },
         }, until: "[data-testid=tool-directory]", below: 40, fade: true);
 
@@ -142,11 +140,11 @@ public sealed partial class DocsPartC
             { "cli", ".ci-steps > li:nth-child(1)" },
             { "register", ".ci-steps > li:nth-child(2)" },
             { "verify", ".ci-steps > li:nth-child(3)" },
-            { "data-dir", "[role=tabpanel] > .ci-help" },
+            { "data-dir", ".ci-connect-card > .ci-help" },
         });
 
         // Remote (HTTP): the endpoint, the client choice and the steps.
-        await page.Locator(".ci-connect-card [role=tab]").Nth(1).ClickAsync();
+        await page.Locator("[role=tablist] [role=tab]").Nth(1).ClickAsync();
         await page.Locator("[data-testid=mcp-endpoint]").WaitForAsync();
         await SettleAsync(page, 300);
         await DetailAsync(page, variant, "developers/remote", ".ci-connect-card", new Regions
@@ -162,6 +160,7 @@ public sealed partial class DocsPartC
             { "keys", ".ci-creds" },
             { "links", ".ci-section-foot" },
         });
+        await page.Locator("[data-ui-id='developers.tab.api']").ClickAsync();
         await DetailAsync(page, variant, "developers/http-api", "[data-testid=http-api]", new Regions
         {
             { "base-url", ".ci-endpoint:has([data-testid=api-endpoint])" },
@@ -169,6 +168,14 @@ public sealed partial class DocsPartC
             { "key-hint", "[data-testid=api-key-hint]" },
             { "buttons", ".ci-section-body > .ci-cluster" },
         });
+        await page.Locator("[data-ui-id='developers.tab.local']").ClickAsync();
+        await DetailAsync(page, variant, "developers/tab-local", "[role=tabpanel][aria-labelledby='developers-local']");
+        await page.Locator("[data-ui-id='developers.tab.remote']").ClickAsync();
+        await DetailAsync(page, variant, "developers/tab-remote", "[role=tabpanel][aria-labelledby='developers-remote']");
+        await page.Locator("[data-ui-id='developers.tab.cli']").ClickAsync();
+        await DetailAsync(page, variant, "developers/tab-cli", "[role=tabpanel][aria-labelledby='developers-cli']");
+        await page.Locator("[data-ui-id='developers.tab.api']").ClickAsync();
+        await DetailAsync(page, variant, "developers/tab-api", "[role=tabpanel][aria-labelledby='developers-api']");
     }
 
     // ------------------------------------------------------------------ API docs (/api/docs: Scalar, not a Blazor page)
