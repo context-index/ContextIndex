@@ -51,7 +51,7 @@ public sealed class UsageStatisticsTests(SeededServerFixture fixture, Playwright
     [Fact]
     public async Task Settings_link_the_page_that_shows_the_preview_and_switches_statistics_off_and_on()
     {
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=privacy-retention");
         await Page.Locator("[data-testid=settings-usage-statistics-link]").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/admin/usage-statistics$"));
         await WaitForInteractiveAsync();

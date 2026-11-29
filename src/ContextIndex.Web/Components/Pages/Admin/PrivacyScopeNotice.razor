@@ -15,7 +15,7 @@
                     data-testid="settings-privacy-scope-usage-statistics" data-ui-id="admin.settings.privacy-retention.scope.usage-statistics">@L["UsageStatsOpen"]</Button>
             <Button Href="/admin/ai-models" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Chat" OnClick="@(() => Count("chat-retention"))"
                     data-testid="settings-privacy-scope-chat" data-ui-id="admin.settings.privacy-retention.scope.chat-retention">@L["PrivacyScopeChatRetention"]</Button>
-            <Button Href="/admin/observability" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.FileText" OnClick="@(() => Count("log-retention"))"
+            <Button Href="/admin/observability?tab=status#obs-app-retention" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.FileText" OnClick="@(() => Count("log-retention"))"
                     data-testid="settings-privacy-scope-logs" data-ui-id="admin.settings.privacy-retention.scope.log-retention">@L["PrivacyScopeLogRetention"]</Button>
         </div>
     </Actions>

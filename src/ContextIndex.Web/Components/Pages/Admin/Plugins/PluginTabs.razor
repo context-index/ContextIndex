@@ -1,10 +1,19 @@
 @using ContextIndex.Infrastructure.Extensions
 @inherits AppComponentBase
-<nav class="ci-tabs ci-tabs-line" aria-label="@L["Plugins"]" data-ui-id="admin.plugins.tabs">
-    @foreach (var tab in Tabs)
-    {
-        <a href="@tab.Href" class="ci-tab @(Active == tab.Key ? "ci-tab-selected" : null)"
-           aria-current="@(Active == tab.Key ? "page" : null)" @onclick="@(() => CountFeature("plugins.tabs." + tab.Key))"
-           data-ui-id="admin.plugins.tabs.link" data-ui-key="@tab.Key">@L[tab.Label]</a>
-    }
-</nav>
+@if (PageId is not null)
+{
+    <Tabs Label="@Label" PageId="@PageId" UserKey="@UserKey" ActiveChanged="PageTabChanged" Class="ci-page-tabs">
+        @ChildContent
+    </Tabs>
+}
+else
+{
+    <nav class="ci-tabs ci-tabs-line" aria-label="@L["Plugins"]" data-ui-id="admin.plugins.tabs">
+        @foreach (var tab in Tabs)
+        {
+            <a href="@tab.Href" class="ci-tab @(Active == tab.Key ? "ci-tab-selected" : null)"
+               aria-current="@(Active == tab.Key ? "page" : null)" @onclick="@(() => CountFeature("plugins.tabs." + tab.Key))"
+               data-ui-id="admin.plugins.tabs.link" data-ui-key="@tab.Key">@L[tab.Label]</a>
+        }
+    </nav>
+}
