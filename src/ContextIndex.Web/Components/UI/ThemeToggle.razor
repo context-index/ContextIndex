@@ -10,7 +10,7 @@
    (IUiContributions.Changed), so a plugin approved while the page is open shows without a reload: ci.theme.offer writes the offered themes
    and the link to the themes' style sheet into the page, as App.razor does on a page load. The choice is stored in this browser
    (js/ci.js) and applied before the first paint (js/theme-init.js). *@
-<span class="ci-theme-switch @Class" data-testid="theme-switch" data-ui-id="layout.top-bar.theme.switch" data-theme-current="@theme" data-theme-plugin="@plugin">
+<span id="theme-switch" tabindex="-1" class="ci-theme-switch @Class" data-testid="theme-switch" data-ui-id="layout.top-bar.theme.switch" data-theme-current="@theme" data-theme-plugin="@plugin">
     <Menu AriaLabel="@L["ThemeSwitchLabel"]" Title="@L["ThemeSwitchLabel"]" TriggerClass="ci-theme-switch-trigger" TestId="theme-toggle" OnOpen="RefreshAsync">
         <Trigger><Icon Path="@(theme == Dark ? Icons.Moon : Icons.Sun)" Size="16" StrokeWidth="2" /></Trigger>
         <ChildContent>

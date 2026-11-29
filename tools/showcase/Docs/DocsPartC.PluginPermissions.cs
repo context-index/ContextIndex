@@ -68,7 +68,7 @@ public sealed partial class DocsPartC
             await using var context = await AdminCentralContextAsync(browser, target, variant, state);
             var page = await context.NewPageAsync();
             await GotoAsync(page, "/admin/plugins");
-            await page.Locator("[data-testid=plugin-card]").First.WaitForAsync(new() { Timeout = 60_000 });
+            await page.Locator("[data-ui-id='admin.plugins.installed.filter'][data-ui-key='all']").WaitForAsync(new() { Timeout = 60_000 });
             await SettleAsync(page);
 
             await GotoAsync(page, "/admin/plugins/example.search-connector");
@@ -82,6 +82,7 @@ public sealed partial class DocsPartC
 
             // Plugin assemblies: the compact row of the installed, not yet approved plugin, the hint above the list, its details and the
             // greyed-out entry under Extension points (the stand-in declares vector-search).
+            await page.GetByTestId("plugin-installed-search").FillAsync("example.search-connector");
             await DetailAsync(page, variant, "plugins/installed-list", "[data-testid=plugin-list]", new Regions
             {
                 { "toolbar", "[data-ui-id='admin.plugins.assemblies.toolbar']" },
@@ -90,6 +91,16 @@ public sealed partial class DocsPartC
                 { "approve", "[data-testid=plugin-card] [data-testid=plugin-approve]" },
                 { "menu", "[data-testid=plugin-card] [data-testid=plugin-actions]" },
             }, pad: PanelPad);
+            await page.Locator("[data-ui-id='admin.plugins.installed.filter'][data-ui-key='built-in']").ClickAsync();
+            await page.GetByTestId("plugin-installed-search").FillAsync("ML");
+            await DetailAsync(page, variant, "plugins/installed-built-in", "[data-testid=plugin-list]", new Regions
+            {
+                { "filter", "[data-ui-id='admin.plugins.installed.filter'][data-ui-key='built-in']" },
+                { "component", "[data-ui-id='admin.plugins.installed.built-in']" },
+                { "settings", "[data-ui-id='admin.plugins.installed.built-in.open']" },
+            }, pad: PanelPad);
+            await page.Locator("[data-ui-id='admin.plugins.installed.filter'][data-ui-key='all']").ClickAsync();
+            await page.GetByTestId("plugin-installed-search").FillAsync("example.search-connector");
             await DetailAsync(page, variant, "plugins/approve-pending", "[data-testid=plugin-approve-pending]", new Regions
             {
                 { "open", "[data-ui-id='admin.plugins.attention.action']" },

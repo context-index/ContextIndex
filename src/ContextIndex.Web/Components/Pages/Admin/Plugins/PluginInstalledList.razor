@@ -5,26 +5,22 @@
 
 
 <section class="ci-stack ci-installed" id="plugin-assemblies" aria-labelledby="plugin-list-title" data-testid="plugin-list" data-ui-id="admin.plugins.assemblies">
-    <h2 id="plugin-list-title">@L["PluginAssemblies"] (@Plugins.Count)</h2>
+    <h2 id="plugin-list-title">@L["PluginInventoryTitle"] (@inventory.Count)</h2>
     @if (Loading && Plugins.Count == 0)
     {
         <Card><Skeleton Lines="4" /></Card>
     }
-    else if (Plugins.Count == 0)
-    {
-        <EmptyState Compact="true" Icon="@Icons.Plug" Title="@L["NoPluginAssemblies"]" />
-    }
     else
     {
         <div class="ci-installed-toolbar" data-ui-id="admin.plugins.assemblies.toolbar">
-            <div class="ci-installed-search" role="search" aria-label="@L["PluginInstalledSearchLabel"]">
-                <SearchField Label="@L["PluginInstalledSearchLabel"]" Value="@text" ValueChanged="SetTextAsync" Placeholder="@L["PluginInstalledSearchPlaceholder"]" Large="false"
+            <div class="ci-installed-search" role="search" aria-label="@L["Search"]">
+                <SearchField Label="@L["Search"]" Value="@text" ValueChanged="SetTextAsync" Placeholder="@L["PluginInstalledSearchPlaceholder"]" Large="false"
                              ShortcutTarget="false" MaxLength="100" data-testid="plugin-installed-search" data-ui-id="admin.plugins.assemblies.search" />
             </div>
-            <div class="ci-cluster" role="group" aria-label="@L["PluginInstalledFilterStatus"]">
+            <div class="ci-cluster" role="group" aria-label="@L["MoreFilters"]">
                 @foreach (var kind in Filters)
                 {
-                    <FilterChip Label="@L["PluginFilter_" + kind]" Value="@Plugins.Count(p => Matches(p, kind)).ToString()"
+                    <FilterChip Label="@L[kind == "built-in" ? "ExtensionPointBuiltIn" : "PluginFilter_" + kind]" Value="@searched.Count(row => Matches(row, kind)).ToString()"
                                 Pressed="@(filter == kind)" OnClick="() => SelectFilter(kind)" data-testid="plugin-filter"
                                 data-ui-id="admin.plugins.installed.filter" data-ui-key="@kind" />
                 }
@@ -34,10 +30,10 @@
                 <SelectOption Value="@("recent")">@L["PluginSortRecent"]</SelectOption>
             </Select>
         </div>
-        <p class="ci-help ci-m0" role="status" data-testid="plugin-installed-count">@L["PluginInstalledShowing", Filtered.Count, Plugins.Count]</p>
-        @if (Filtered.Count == 0)
+        <p class="ci-help ci-m0" role="status" data-testid="plugin-installed-count">@L["PluginInventoryShowing", filtered.Count, inventory.Count]</p>
+        @if (filtered.Count == 0)
         {
-            <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["PluginInstalledNoMatch"]" data-testid="plugin-installed-no-match" data-ui-id="admin.plugins.assemblies.no-match">
+            <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["NoResults"]" data-testid="plugin-installed-no-match" data-ui-id="admin.plugins.assemblies.no-match">
                 <Actions>
                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="ClearFilters" data-testid="plugin-installed-clear"
                             data-ui-id="admin.plugins.assemblies.no-match.clear">@L["PluginStoreClearFilters"]</Button>
@@ -46,9 +42,23 @@
         }
         else
         {
-            <ul class="ci-installed-list" role="list" aria-label="@L["PluginAssemblies"]" data-testid="plugin-installed-rows">
-                @foreach (var plugin in PageItems)
+            <ul class="ci-installed-list" role="list" aria-label="@L["PluginInventoryTitle"]" data-testid="plugin-installed-rows">
+                @foreach (var row in PageItems)
                 {
+                    if (row.Plugin is not { } plugin)
+                    {
+                        <li @key="row.Key" class="ci-installed-row" data-ui-id="admin.plugins.installed.built-in" data-ui-key="@row.Key">
+                            <div class="ci-installed-head">
+                                <div class="ci-installed-title">
+                                    <a class="ci-installed-name" href="@row.SettingsHref" @onclick='() => CountFeature("plugins.installed.built-in.opened")'
+                                       data-ui-id="admin.plugins.installed.built-in.open" data-ui-key="@row.Key"><bdi class="ci-installed-display">@row.Name</bdi></a>
+                                    <span class="ci-muted ci-small">@row.Category</span>
+                                </div>
+                                <Badge Variant="BadgeVariant.Outline">@L["ExtensionPointBuiltIn"]</Badge>
+                            </div>
+                        </li>
+                        continue;
+                    }
                     var id = IdOf(plugin);
                     <li @key="Key(plugin)" id="@PluginStoreLinks.RowId(id)" class="ci-installed-row"
                         data-testid="plugin-card" data-plugin-path="@plugin.Path" data-plugin-id="@id" data-status="@plugin.Status"
@@ -106,8 +116,8 @@
             </ul>
             @if (PageCount > 1)
             {
-                <Pagination Page="page" PageCount="PageCount" TotalItems="Filtered.Count" PageSize="pageSize" PageChanged="GoTo" PageSizeChanged="ChangePageSize"
-                            PageSizeOptions="PageSizes" Label="@L["PluginAssemblies"]" Class="ci-installed-pager" />
+                <Pagination Page="page" PageCount="PageCount" TotalItems="filtered.Count" PageSize="pageSize" PageChanged="GoTo" PageSizeChanged="ChangePageSize"
+                            PageSizeOptions="PageSizes" Label="@L["PluginInventoryTitle"]" Class="ci-installed-pager" />
             }
         }
     }
