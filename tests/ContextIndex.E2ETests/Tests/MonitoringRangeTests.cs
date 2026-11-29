@@ -93,6 +93,7 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
 
         await Expect(Page).ToHaveURLAsync(new Regex(@"range=custom&from=\d{4}-\d\d-\d\dT[\d%A:]+Z&to="));
         await Expect(Page.GetByTestId("resource-history")).ToContainTextAsync("Daily averages");
+        await OpenTabAsync("monitoring.system", "processor");
         var cpu = Page.GetByTestId("cpu-chart");
         await Expect(cpu.GetByTestId("chart-resolution")).ToHaveTextAsync("Daily averages");
         await Expect(cpu.Locator("svg[role=img] polyline")).Not.ToHaveCountAsync(0);
@@ -137,6 +138,7 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
         await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fmonitoring%2Fsystem%3Frange%3D1y");
         await WaitForInteractiveAsync();
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await OpenTabAsync("monitoring.system", "processor");
         await Expect(Page.GetByTestId("cpu-chart").GetByTestId("chart-resolution")).ToHaveTextAsync("متوسطات يومية");
         await Expect(Page.GetByTestId("time-range-presets").GetByRole(AriaRole.Radio, new() { Name = "سنة واحدة" })).ToHaveAttributeAsync("aria-checked", "true");
         await ShootAsync("monitor-1y-arabic");

@@ -314,6 +314,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await AssertLoginFailsAsync("auditee", "wrong-password-1");
         await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
         await GotoAsync("/projects/legacy");
+        await OpenTabAsync("projects.id", "settings");
         await Page.GetByLabel("Description").FillAsync("Audited change");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
         await ExpectSnackbarAsync("Project saved.");

@@ -55,7 +55,10 @@
         </div>
         @* "Recently finished": the most recent run of each project that is not indexing now, newest first; folded by default, one compact row
            per run whose expander shows every stage bar in its final state (done with a check mark, skipped, failed or stopped). *@
-        <FinishedRunList Runs="FinishedRuns" UserId="@CurrentScope?.UserId" />
+        @if (CurrentScope is { } scope)
+        {
+            <FinishedRunList @key="scope.UserId" Runs="FinishedRuns" UserId="@scope.UserId" />
+        }
     </Section>
 
     @* Every section loads on its own (OnInitializedAsync): none waits for another, and the knowledge counts of the project status, which

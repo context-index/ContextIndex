@@ -325,7 +325,9 @@
                                 }
                             </div>
                         }
-                        <TextField Immediate="true" @bind-Value="deliveryQuery" Label="@L["Search"]" />
+                        <div class="ci-section-inset">
+                            <TextField Immediate="true" @bind-Value="deliveryQuery" Label="@L["Search"]" />
+                        </div>
                         <DataTable Items="deliveries.Where(d => d.Title.Contains(deliveryQuery, StringComparison.CurrentCultureIgnoreCase) || d.EventType.Contains(deliveryQuery, StringComparison.OrdinalIgnoreCase)).ToList()" Caption="@L["NtfDeliveryLog"]" MinWidth="320px" Loading="loadingLog" Paginate="false" Key="d => d.Id" Dense="true"
                                    RowTestId="ntf-log-row" TestId="ntf-log">
                             <HeaderContent>

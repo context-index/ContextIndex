@@ -149,7 +149,10 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
             await dialog.GetByTestId("plugin-reviewed").CheckAsync();
         else await dialog.GetByTestId("plugin-confirm-id").FillAsync(id);
         await Page.GetByTestId("plugin-approve-confirm").ClickAsync();
-        await Page.GetByTestId("plugin-approve-done").ClickAsync();
+        // Updating a loaded plugin also waits for the old version to unload.
+        var done = Page.GetByTestId("plugin-approve-done");
+        await Expect(done).ToBeVisibleAsync(new() { Timeout = 60_000 });
+        await done.ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
     }
 

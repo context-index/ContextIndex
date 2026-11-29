@@ -211,7 +211,9 @@
 
         }
         <Section data-ui-id="admin.models.hardware-tab.profiles" TitleContent="@Titled(L["EmbHwProfiles"], L["EmbHwProfilesHint"], "embedding-profiles-hint")" Flush="true">
-            <input class="ci-input" type="search" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="profileSearch" @bind:event="oninput" />
+            <div class="ci-section-inset">
+                <input class="ci-input" type="search" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="profileSearch" @bind:event="oninput" />
+            </div>
             <DataTable Items="@(overview.Profiles.Where(p => p.DisplayName.Contains(profileSearch, StringComparison.OrdinalIgnoreCase) || p.Model.Contains(profileSearch, StringComparison.OrdinalIgnoreCase)).ToArray())" Caption="@L["EmbHwProfiles"]" MinWidth="320px" Key="p => p.ProfileId" TestId="embedding-hardware-profiles" Paginate="false">
                 <HeaderContent>
                     <th scope="col">@L["EmbHwColProfile"]</th>
