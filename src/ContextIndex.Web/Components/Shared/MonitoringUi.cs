@@ -147,6 +147,7 @@ public static class MonitoringUi
         "mcp" => localizer["UsageChannelMcp"],
         "cli" => localizer["UsageChannelCli"],
         "evaluation" => localizer["UsageChannelEvaluation"],
+        "warm-up" => localizer["UsageChannelWarmup"],
         _ => channel,
     };
 
