@@ -486,7 +486,7 @@ public sealed partial class PluginAdministrationService(
             .ToLookup(item => item.Entry.Id, StringComparer.Ordinal);
         var contributions = points.SelectMany(point => point.Contributions.Select(c =>
         {
-            var selected = point.Selected.Contains(c.Key) || point.ProjectSelections.Values.Any(keys => keys.Contains(c.Key));
+            var selected = point.Selected.Contains(c.Key);
             var inUse = point.Effective.Contains(c.Key) || c.Usable && point.ProjectSelections.Values.Any(keys => keys.Contains(c.Key));
             var children = items.Where(item => item.PluginId == c.PluginId && item.Point == point.Name &&
                 (item.Key == c.Key || item.Key.StartsWith(c.Key + "/", StringComparison.Ordinal))).ToList();

@@ -229,7 +229,7 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
 
     /// <summary>Applies the displayed change only if its affected choices still match what the administrator saw.</summary>
     public async Task<bool> TryChangeFeatureAsync(AccessScope scope, string point, IReadOnlyList<string> before,
-        IReadOnlyList<string> after, CancellationToken cancellationToken)
+        IReadOnlyList<string> after, CancellationToken cancellationToken, string via = ExtensionSelectionSources.Features)
     {
         PluginAccess.EnsureAdministrator(scope);
         var descriptor = Descriptor(point);
@@ -244,7 +244,7 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
             Validate(descriptor, next);
             applied = true;
             return next;
-        }, ExtensionSelectionSources.Features, cancellationToken);
+        }, via, cancellationToken);
         return applied;
     }
 

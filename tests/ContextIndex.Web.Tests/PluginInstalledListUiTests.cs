@@ -268,7 +268,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Contains(context.JSInterop.Invocations,
             i => i.Identifier == "ci.reveal" && (string?)i.Arguments[0] == PluginStoreLinks.RowId("acme.plugin-201")));
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugins.installed.deep-link"));
-        Assert.Equal("/admin/plugins?installed=acme.plugin-201#plugin-row-acme-plugin-201", PluginStoreLinks.Installed("acme.plugin-201"));
+        Assert.Equal("/admin/plugins/acme.plugin-201", PluginStoreLinks.Installed("acme.plugin-201"));
     }
 
     [Fact]

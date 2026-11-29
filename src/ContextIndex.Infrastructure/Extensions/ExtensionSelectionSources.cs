@@ -10,5 +10,7 @@ public static class ExtensionSelectionSources
     public const string Features = "features";
 
     /// <summary>Whether <paramref name="via"/> is one of the known sources (anything else is not written into the audit entry).</summary>
-    public static bool IsKnown(string? via) => via is ThemeDialog or Features;
+    public const string PluginDetail = "plugin-detail";
+
+    public static bool IsKnown(string? via) => via is ThemeDialog or Features or PluginDetail;
 }

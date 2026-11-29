@@ -6,7 +6,7 @@
    whether it may write (read-only while its licence is not usable: the data stays readable and exportable), the quota dialog, the export
    (JSON Lines, a download of the administration API with this session) and the deletion, per plugin and per project. Everything is audited. *@
 <Section Flush="true" Description="@L["PluginDataDescription"]" data-testid="plugin-data" data-ui-id="admin.plugins.data">
-    <TitleContent><span id="plugin-data">@L["PluginDataTitle"]</span> <Badge>@(overview?.Plugins.Count ?? 0)</Badge></TitleContent>
+    <TitleContent><span id="plugin-data">@L["PluginDataTitle"]</span> <Badge>@Plugins.Count</Badge></TitleContent>
     <Actions>
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Disabled="busy"
                 data-testid="plugin-data-refresh" data-ui-id="admin.plugins.data.refresh">@L["Refresh"]</Button>
@@ -165,7 +165,11 @@
     private int? quotaMegabytes;
     private long? quotaEntries;
 
-    private IReadOnlyList<PluginDataSummary> Plugins => overview?.Plugins ?? [];
+    [Parameter]
+    public string? PluginId { get; set; }
+
+    private IReadOnlyList<PluginDataSummary> Plugins => PluginId is null ? overview?.Plugins ?? []
+        : overview?.Plugins.Where(p => p.PluginId == PluginId).ToArray() ?? [];
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 

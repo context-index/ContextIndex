@@ -118,6 +118,14 @@ public sealed class PluginDataUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_detail_page_only_lists_storage_for_its_plugin()
+    {
+        await SeedAsync();
+        var cut = WaitForRows(context.Render<PluginDataSection>(p => p.Add(c => c.PluginId, Memory)), 1);
+        Assert.Equal(Memory, cut.Find("[data-testid=plugin-data-row]").GetAttribute("data-ui-key"));
+    }
+
+    [Fact]
     public async Task After_an_approval_the_section_shows_the_plugins_data_without_a_page_reload_and_stops_listening_when_it_is_disposed()
     {
         var cut = context.Render<PluginDataSection>();
