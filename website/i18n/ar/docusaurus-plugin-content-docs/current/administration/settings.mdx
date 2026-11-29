@@ -224,6 +224,7 @@ PostgreSQL، ونطاق التضمين الاختياري للمستودعات �
 
 <Screenshot
   name="settings/privacy-scope"
+  pending
   alt="الملاحظة في أعلى «الخصوصية والاحتفاظ»: ما يحفظه هذا الخادم محلياً، ومَن يطّلع عليه، وإحصاءات الاستخدام المستقلة"
   marks={[
     {n: 1, region: 'local'},
@@ -256,7 +257,7 @@ PostgreSQL، ونطاق التضمين الاختياري للمستودعات �
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="RecordQueryText">تسجيل نص استعلامات البحث</span> | متوقف | مفعَّل / متوقف | <span class="ci-ui" data-key="RecordQueryTextHint">معطَّل افتراضيًا: لا يُحتفظ إلا بالأعداد والأزمنة.</span> عند التفعيل: يُخزَّن نص كل بحث مع سجل استخدامه، لتتمكن صفحة [جودة البحث](../user-guide/search-quality) من سرد الاستعلامات الأكثر تكرارًا التي لا تعطي نتائج. |
 | 2 | <span class="ci-ui" data-key="UsageRetentionDays">مدة الاحتفاظ ببيانات الاستخدام (بالأيام)</span> | 90 | 1–3650 | تُحذف سجلات استخدام البحث والطلبات وبيانات تحليلات المحادثة التي يتجاوز عمرها هذه المدة. |
-| 3 | <span class="ci-ui" data-key="AuditRetentionDays">حذف سجلات التدقيق بعد (أيام)</span> | 0 | 0، أو 30–3650 | <span class="ci-ui" data-key="AuditRetentionHint">القيمة 0 تحتفظ بسجلات التدقيق إلى الأبد (الافتراضي). يتطلب تفعيل الحذف تأكيدًا ثانيًا.</span> وفي غير ذلك، تُحذف إدخالات [سجل التدقيق](./security-and-audit#how-long-entries-are-kept) التي يتجاوز عمرها هذه المدة يوميًا. عند تفعيل الحذف أو تقصير المدة، يظهر طلب تأكيد بعنوان <span class="ci-ui" data-key="AuditCleanupConfirmTitle">حذف سجلات التدقيق تلقائيًا</span> قبل الحفظ؛ ويُسجَّل التغيير وكل عملية تنظيف في سجل التدقيق. |
+| 3 | <span class="ci-ui" data-key="AuditRetentionDays">حذف سجلات التدقيق بعد (أيام)</span> | 0 | 0، أو 30–3650 | <span class="ci-ui" data-key="AuditRetentionHint">تُحذَف كل يوم نهائيًا سجلات التدقيق الأقدم من هذه المدة. القيمة 0 تحتفظ بها إلى الأبد (الافتراضي)، ويتطلب تفعيل الحذف تأكيدًا ثانيًا.</span> ينطبق ذلك على إدخالات [سجل التدقيق](./security-and-audit#how-long-entries-are-kept). عند تفعيل الحذف أو تقصير المدة، يظهر طلب تأكيد بعنوان <span class="ci-ui" data-key="AuditCleanupConfirmTitle">حذف سجلات التدقيق تلقائيًا</span> قبل الحفظ؛ ويُسجَّل التغيير وكل عملية تنظيف في سجل التدقيق. |
 | 4 | <span class="ci-ui" data-key="DiagnosticsRetentionDays">مدة الاحتفاظ بالتشخيص (بالأيام)</span> | 30 | 1–3650 | تُحذف بيانات تشخيص تشغيلات الفهرسة (الملفات المتخطّاة والتي فشلت، والتحذيرات) التي يتجاوز عمرها هذه المدة. |
 | 5 | <span class="ci-ui" data-key="UsageStatsTitle">إحصاءات استخدام مجهولة الهوية</span> | | | <span class="ci-ui" data-key="UsageStatsSettingsHint">إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex: اطّلع على ما يُرسَل بالضبط، أو أرسل الآن، أو أوقفها.</span> يفتح زر <span class="ci-ui" data-key="NavUsageStatistics">إحصاءات الاستخدام</span> [صفحتها الخاصة](./usage-statistics). |
 

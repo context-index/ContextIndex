@@ -245,6 +245,7 @@ kullanım istatistikleriyle karıştırdı. İkisi aynı şey değildir.
 
 <Screenshot
   name="settings/privacy-scope"
+  pending
   alt="Gizlilik ve saklama bölümünün üstündeki not: bu sunucunun yerel olarak neyi sakladığı, kimin gördüğü ve ayrı kullanım istatistikleri"
   marks={[
     {n: 1, region: 'local'},
@@ -277,7 +278,7 @@ Ayrıca aşağıdaki her saklama alanı, tam olarak neyin ne zaman silindiğini 
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="RecordQueryText">Arama sorgusu metnini kaydet</span> | kapalı | açık / kapalı | <span class="ci-ui" data-key="RecordQueryTextHint">Varsayılan olarak kapalı: yalnızca sayılar ve süreler tutulur.</span> Açık: her aramanın metni kullanım kaydıyla birlikte saklanır; böylece [Arama kalitesi](../user-guide/search-quality) en sık kullanılan ve sonuç vermeyen sorguları listeleyebilir. |
 | 2 | <span class="ci-ui" data-key="UsageRetentionDays">Kullanım verisi saklama süresi (gün)</span> | 90 | 1–3650 | Bu süreden eski arama ve istek kullanım kayıtları ile sohbet analizi verileri silinir. |
-| 3 | <span class="ci-ui" data-key="AuditRetentionDays">Denetim kayıtlarını şu süreden sonra sil (gün)</span> | 0 | 0 veya 30–3650 | <span class="ci-ui" data-key="AuditRetentionHint">0, denetim kayıtlarını süresiz saklar (varsayılan). Silmeyi açmak ikinci bir onay gerektirir.</span> Aksi durumda, [denetim günlüğündeki](./security-and-audit#how-long-entries-are-kept) bu süreden eski kayıtlar her gün silinir. Etkinleştirirken veya süreyi kısaltırken kaydetmeden önce <span class="ci-ui" data-key="AuditCleanupConfirmTitle">Denetim kayıtlarını otomatik sil</span> onayı istenir; değişiklik ve her temizleme işlemi denetim günlüğüne kaydedilir. |
+| 3 | <span class="ci-ui" data-key="AuditRetentionDays">Denetim kayıtlarını şu süreden sonra sil (gün)</span> | 0 | 0 veya 30–3650 | <span class="ci-ui" data-key="AuditRetentionHint">Bundan eski denetim kayıtları her gün kalıcı olarak silinir. 0 onları süresiz saklar (varsayılan); silmeyi açmak ikinci bir onay gerektirir.</span> Bu, [denetim günlüğündeki](./security-and-audit#how-long-entries-are-kept) kayıtlar için geçerlidir. Etkinleştirirken veya süreyi kısaltırken kaydetmeden önce <span class="ci-ui" data-key="AuditCleanupConfirmTitle">Denetim kayıtlarını otomatik sil</span> onayı istenir; değişiklik ve her temizleme işlemi denetim günlüğüne kaydedilir. |
 | 4 | <span class="ci-ui" data-key="DiagnosticsRetentionDays">Tanılama saklama süresi (gün)</span> | 30 | 1–3650 | Bu süreden eski dizinleme çalışması tanılama verileri (atlanan ve başarısız dosyalar, uyarılar) silinir. |
 | 5 | <span class="ci-ui" data-key="UsageStatsTitle">Anonim kullanım istatistikleri</span> | | | <span class="ci-ui" data-key="UsageStatsSettingsHint">ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</span> <span class="ci-ui" data-key="NavUsageStatistics">Kullanım istatistikleri</span> düğmesi [kendi sayfasını](./usage-statistics) açar. |
 
