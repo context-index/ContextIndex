@@ -25,10 +25,12 @@ public sealed partial class DocsPartC
         var data = Path.Combine(options.WorkDirectory, "data-admin-cloud-commerce");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("ContextIndex Cloud purchase, subscriptions and downloads with a local fake cloud (fresh data directory data-admin-cloud-commerce)");
-        // Like the deployed cloud (2026-11-28): Stripe Managed Payments (Link is the seller of record) and prices that exclude tax ("+ tax").
+        // Like the deployed cloud (2026-11-28): Stripe Managed Payments (Link is the seller of record) and prices that exclude tax ("+ tax"); billing
+        // periods of 3 and 6 months next to monthly (2026-11-29), named in the licence list too.
         var cloud = new FakeCloud(CloudClient.HostVersion)
         {
             AccountEmail = "admin@example.org", InstanceName = InstanceName, SalesOpen = true, ManagedPayments = true, PricesExcludeTax = true, TaxExclusive = true,
+            BillingPeriods = true,
         };
         cloud.Plugins.Add(CommercePlugin);
         cloud.Artifacts.Add(new FakeCloud.Artifact("art_parallel_bundle", CommercePlugin.Id, "index-bundle", "2026.11", RandomNumberGenerator.GetBytes(48_000), 16_000));
@@ -125,6 +127,7 @@ public sealed partial class DocsPartC
                 await DetailAsync(page, variant, "plugins/cloud-buy", buy, new Regions
                 {
                     { "edition", "[data-ui-id='admin.plugins.cloud.purchase.edition']" },
+                    { "period", "[data-ui-id='admin.plugins.cloud.purchase.period']" },
                     { "seats", "[data-testid=plugin-cloud-buy-seats]" },
                     { "total", "[data-testid=plugin-cloud-buy-total]" },
                     { "tax-note", "[data-ui-id='admin.plugins.cloud.purchase.tax-note']" },
@@ -198,6 +201,7 @@ public sealed partial class DocsPartC
                 await DetailAsync(page, variant, "plugins/cloud-subscriptions", "[data-testid=plugin-cloud-subscriptions]", new Regions
                 {
                     { "until", "[data-testid=plugin-cloud-subscription-until]" },
+                    { "renewal", "[data-testid=plugin-cloud-subscription-renewal]" },
                     { "moves", "[data-testid=plugin-cloud-subscription-moves]" },
                     { "refund", "[data-testid=plugin-cloud-refund]" },
                 });

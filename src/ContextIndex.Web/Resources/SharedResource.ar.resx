@@ -6922,6 +6922,27 @@
   <data name="CloudPricePer" xml:space="preserve"><value>{0} لكل {1}</value></data>
   <data name="CloudPricePerPlusTax" xml:space="preserve"><value>{0} لكل {1} + الضريبة</value></data>
   <data name="CloudPricePlusTax" xml:space="preserve"><value>{0} + الضريبة</value></data>
+  <data name="CloudPriceRecurring" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="CloudPriceRecurringPlusTax" xml:space="preserve"><value>{0} {1} + الضريبة</value></data>
+  <data name="CloudIntervalEvery_day" xml:space="preserve"><value>{0, plural, zero {كل # يوم} one {كل يوم} two {كل يومين} few {كل # أيام} many {كل # يومًا} other {كل # يوم}}</value></data>
+  <data name="CloudIntervalEvery_week" xml:space="preserve"><value>{0, plural, zero {كل # أسبوع} one {كل أسبوع} two {كل أسبوعين} few {كل # أسابيع} many {كل # أسبوعًا} other {كل # أسبوع}}</value></data>
+  <data name="CloudIntervalEvery_month" xml:space="preserve"><value>{0, plural, zero {كل # شهر} one {كل شهر} two {كل شهرين} few {كل # أشهر} many {كل # شهرًا} other {كل # شهر}}</value></data>
+  <data name="CloudIntervalEvery_year" xml:space="preserve"><value>{0, plural, zero {كل # سنة} one {كل سنة} two {كل سنتين} few {كل # سنوات} many {كل # سنةً} other {كل # سنة}}</value></data>
+  <data name="CloudIntervalEverySingle_day" xml:space="preserve"><value>كل يوم</value></data>
+  <data name="CloudIntervalEverySingle_week" xml:space="preserve"><value>كل أسبوع</value></data>
+  <data name="CloudIntervalEverySingle_month" xml:space="preserve"><value>كل شهر</value></data>
+  <data name="CloudIntervalEverySingle_year" xml:space="preserve"><value>كل سنة</value></data>
+  <data name="CloudBillingPeriod" xml:space="preserve"><value>فترة الفوترة</value></data>
+  <data name="CloudBillingPeriod_day" xml:space="preserve"><value>{0, plural, zero {كل # يوم} one {يوميًا} two {كل يومين} few {كل # أيام} many {كل # يومًا} other {كل # يوم}}</value></data>
+  <data name="CloudBillingPeriod_week" xml:space="preserve"><value>{0, plural, zero {كل # أسبوع} one {أسبوعيًا} two {كل أسبوعين} few {كل # أسابيع} many {كل # أسبوعًا} other {كل # أسبوع}}</value></data>
+  <data name="CloudBillingPeriod_month" xml:space="preserve"><value>{0, plural, zero {كل # شهر} one {شهريًا} two {كل شهرين} few {كل # أشهر} many {كل # شهرًا} other {كل # شهر}}</value></data>
+  <data name="CloudBillingPeriod_year" xml:space="preserve"><value>{0, plural, zero {كل # سنة} one {سنويًا} two {كل سنتين} few {كل # سنوات} many {كل # سنةً} other {كل # سنة}}</value></data>
+  <data name="CloudBillingPeriodSingle_day" xml:space="preserve"><value>يوميًا</value></data>
+  <data name="CloudBillingPeriodSingle_week" xml:space="preserve"><value>أسبوعيًا</value></data>
+  <data name="CloudBillingPeriodSingle_month" xml:space="preserve"><value>شهريًا</value></data>
+  <data name="CloudBillingPeriodSingle_year" xml:space="preserve"><value>سنويًا</value></data>
+  <data name="CloudSubscriptionRenews" xml:space="preserve"><value>يتجدد الاشتراك {0}، والتجديد القادم في {1}</value></data>
+  <data name="CloudSubscriptionEnds" xml:space="preserve"><value>لا يتجدد الاشتراك: ينتهي في {0}</value></data>
   <data name="CloudInterval_day" xml:space="preserve"><value>يوم</value></data>
   <data name="CloudInterval_week" xml:space="preserve"><value>أسبوع</value></data>
   <data name="CloudInterval_month" xml:space="preserve"><value>شهر</value></data>
@@ -7132,6 +7153,7 @@
   <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>لا تعرف خدمة ContextIndex Cloud هذا التنزيل.</value></data>
   <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>هذا التنزيل مخصص لإصدار ContextIndex {0}، لا لهذا الإصدار {1}.</value></data>
   <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>لا يتوفر للبيع إصدار {1} من {0}؛ اختر Business أو Professional.</value></data>
+  <data name="Svc_CloudBillingPeriodUnavailable" xml:space="preserve"><value>لا يُباع إصدار {1} من {0} بفترة الفوترة هذه؛ اختر إحدى الفترات التي يعرضها المتجر.</value></data>
   <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>أدخل مفتاح الترخيص والبريد الإلكتروني المستخدم عند الدفع.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>لا يطابق أي ترخيص هذا المفتاح وعنوان البريد الإلكتروني هذا.</value></data>
   <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>لا توجد عملية شراء قيد التنفيذ.</value></data>

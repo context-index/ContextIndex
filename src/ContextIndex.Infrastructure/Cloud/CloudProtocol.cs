@@ -151,6 +151,13 @@ public sealed record CloudLicense
     public DateTimeOffset? ExpiresAt { get; init; }
     public string? Status { get; init; }
     public string File { get; init; } = "";
+    /// <summary>The subscription's billing period (2026-11-29): <c>month</c> | <c>year</c>; null for trials, free licences and older clouds.</summary>
+    public string? Interval { get; init; }
+    /// <summary>Intervals per billing period (1, 3, 6); null from an older cloud = 1.</summary>
+    public int? IntervalCount { get; init; }
+    /// <summary>The subscription renews at the end of the period (<see cref="RenewsAt"/>); false when it ends then; null from an older cloud.</summary>
+    public bool? Renews { get; init; }
+    public DateTimeOffset? RenewsAt { get; init; }
 }
 
 public sealed record CloudLicenses(IReadOnlyList<CloudLicense>? Licenses);
@@ -260,6 +267,8 @@ public sealed record CloudCatalogPrice
     public string? Audience { get; init; }
     public string? SeatType { get; init; }
     public string? Interval { get; init; }
+    /// <summary>Intervals per billing period (Stripe <c>recurring.interval_count</c>, 2026-11-29): 3 = every 3 months; null from an older cloud = 1.</summary>
+    public int? IntervalCount { get; init; }
     public long Amount { get; init; }
     public string? Currency { get; init; }
     public Dictionary<string, long>? Amounts { get; init; }
