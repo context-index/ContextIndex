@@ -54,7 +54,7 @@ disk fazla doluysa reddedilir (mesaj, ne kadar alan gerektiğini belirtir).
 SQLite, tek bir makine ve küçük ve orta ölçekli projeler için doğru seçimdir. Bir proje **50.000 parçayı** veya veritabanı dosyası
 **1 GB** boyutunu aştığında ContextIndex, pgvector ile PostgreSQL'i önerir:
 
-- proje sayfasında <span class="ci-ui">SQLite üzerinde büyük proje</span> gösterilir: <span class="ci-ui">Bu projenin … boyutunda bir SQLite veritabanında … parçası var. Bu boyuttaki projeler için pgvector ile PostgreSQL önerilir: vektörler, anlamsal arama için belleğe yüklenmek yerine HNSW diziniyle veritabanında kalır.</span>
+- proje sayfasında <span class="ci-ui" data-key="LargeSqliteHintTitle">SQLite üzerinde büyük proje</span> gösterilir: <span class="ci-ui">Bu projenin … boyutunda bir SQLite veritabanında … parçası var. Bu boyuttaki projeler için pgvector ile PostgreSQL önerilir: vektörler, anlamsal arama için belleğe yüklenmek yerine HNSW diziniyle veritabanında kalır.</span>
 - yöneticilere bir kez <span class="ci-ui">… projesi SQLite için büyük</span> bildirimi gönderilir.
 
 Sınırlar `ContextIndex:Storage:LargeSqliteProjectChunks` (varsayılan `50000`) ve `LargeSqliteProjectSizeMb` (varsayılan `1024`; `0`
@@ -67,13 +67,13 @@ kullanıcıyla saniyede yaklaşık 446 istek (95. yüzdelik dilim 103 ms).
 
 ### Tek bir projeyi taşıma {#move-one-project}
 
-Proje sayfasındaki <span class="ci-ui">Bilgi veritabanı</span> panelinde <span class="ci-ui">Veritabanını değiştir</span> seçeneği bulunur:
-<span class="ci-ui">Projenin bilgisini yeni bir veritabanına taşır. Mevcut veritabanı, yenisi doğrulanana kadar kullanımda kalır ve sonrasında saklanır.</span> İki yöntem vardır:
+Proje sayfasındaki <span class="ci-ui" data-key="KnowledgeDatabase">Bilgi veritabanı</span> panelinde <span class="ci-ui" data-key="ChangeDatabase">Veritabanını değiştir</span> seçeneği bulunur:
+<span class="ci-ui" data-key="ChangeDatabaseHint">Projenin bilgisini yeni bir veritabanına taşır. Mevcut veritabanı, yenisi doğrulanana kadar kullanımda kalır ve sonrasında saklanır.</span> İki yöntem vardır:
 
 | Yöntem | Ne yapar |
 |---|---|
-| <span class="ci-ui">Mevcut verileri taşı</span> | Belgeleri, parçaları, olguları, ilişkileri, analizci durumunu ve vektörleri kopyalar; tanımlayıcılar yeni veritabanında korunur. |
-| <span class="ci-ui">Kaynaktan yeniden dizinle</span> | Kaynak klasörlerden her şeyi yeniden oluşturur. Mevcut kaynaklardan yeniden üretilemeyen bilgiler aktarılmaz. |
+| <span class="ci-ui" data-key="MethodCopy">Mevcut verileri taşı</span> | Belgeleri, parçaları, olguları, ilişkileri, analizci durumunu ve vektörleri kopyalar; tanımlayıcılar yeni veritabanında korunur. |
+| <span class="ci-ui" data-key="MethodReindex">Kaynaktan yeniden dizinle</span> | Kaynak klasörlerden her şeyi yeniden oluşturur. Mevcut kaynaklardan yeniden üretilemeyen bilgiler aktarılmaz. |
 
 Önce Yönetim → Veritabanı bağlantıları altında bir PostgreSQL sunucusu kaydedilmelidir ([pgvector ile PostgreSQL](./postgresql)).
 

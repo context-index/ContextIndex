@@ -41,11 +41,11 @@ chemin sur le serveur, pas sur votre ordinateur). Chaque dossier possède un **n
 
 | Type | Contenu indexé par défaut |
 |---|---|
-| <span class="ci-ui">Documentation</span> | Fichiers Markdown, texte, HTML, Mermaid et SVG, ainsi que les scripts SQL |
-| <span class="ci-ui">Code</span> | Code source et fichiers de configuration des langages pris en charge, ainsi que les fichiers Markdown et texte et les noms de fichiers courants tels que `Dockerfile` ou `Makefile` |
-| <span class="ci-ui">Mixte</span> | Les deux |
+| <span class="ci-ui" data-key="Documentation">Documentation</span> | Fichiers Markdown, texte, HTML, Mermaid et SVG, ainsi que les scripts SQL |
+| <span class="ci-ui" data-key="Code">Code</span> | Code source et fichiers de configuration des langages pris en charge, ainsi que les fichiers Markdown et texte et les noms de fichiers courants tels que `Dockerfile` ou `Makefile` |
+| <span class="ci-ui" data-key="KindMixed">Mixte</span> | Les deux |
 
-Les types de fichiers peuvent être modifiés pour chaque dossier (<span class="ci-ui">Extensions incluses</span>, <span class="ci-ui">Motifs d'exclusion</span>, <span class="ci-ui">Taille de fichier maximale (Ko)</span>, <span class="ci-ui">Respecter .gitignore</span>) et globalement dans
+Les types de fichiers peuvent être modifiés pour chaque dossier (<span class="ci-ui" data-key="IncludeExtensions">Extensions incluses</span>, <span class="ci-ui" data-key="ExcludePatterns">Motifs d'exclusion</span>, <span class="ci-ui" data-key="MaxFileSizeKb">Taille de fichier maximale (Ko)</span>, <span class="ci-ui" data-key="RespectGitIgnore">Respecter .gitignore</span>) et globalement dans
 Administration → Paramètres. Les fichiers contenant des secrets (`.env`, clés, certificats, fichiers d'identifiants) ne sont jamais indexés. Les fichiers jusqu'à 256 Mo
 sont indexés par défaut (les projets et les dossiers peuvent porter cette limite à 4 Go) ; les fichiers de plus de 16 Mo sont lus sous forme de flux, voir [Fichiers volumineux](../user-guide/large-files.md).
 
@@ -53,17 +53,17 @@ sont indexés par défaut (les projets et les dossiers peuvent porter cette limi
 
 | Mode | Signification |
 |---|---|
-| <span class="ci-ui">Auto</span> | Arbre de travail via Git lorsque le dossier est un dépôt. |
-| <span class="ci-ui">Arbre de travail</span> | Inclut les modifications locales non commitées (signalées comme telles). |
-| <span class="ci-ui">Branche / tag / commit</span> | Contenu commité d'une référence ; l'arbre de travail n'est jamais modifié. |
-| <span class="ci-ui">Miroir distant</span> | Miroir privé sans arbre de travail d'un dépôt distant, dans le répertoire de données. |
-| <span class="ci-ui">Système de fichiers uniquement</span> | Simple énumération des fichiers, même dans un dépôt. |
+| <span class="ci-ui" data-key="GitModeAuto">Auto</span> | Arbre de travail via Git lorsque le dossier est un dépôt. |
+| <span class="ci-ui" data-key="GitModeWorkingTree">Arbre de travail</span> | Inclut les modifications locales non commitées (signalées comme telles). |
+| <span class="ci-ui" data-key="GitModeRef">Branche / tag / commit</span> | Contenu commité d'une référence ; l'arbre de travail n'est jamais modifié. |
+| <span class="ci-ui" data-key="GitModeRemoteMirror">Miroir distant</span> | Miroir privé sans arbre de travail d'un dépôt distant, dans le répertoire de données. |
+| <span class="ci-ui" data-key="GitModeNone">Système de fichiers uniquement</span> | Simple énumération des fichiers, même dans un dépôt. |
 
-**Portée** (<span class="ci-ui">locale</span> ou <span class="ci-ui">approuvée</span>) : le contenu approuvé constitue les connaissances centrales et vérifiées,
+**Portée** (<span class="ci-ui" data-key="ScopeLocal">locale</span> ou <span class="ci-ui" data-key="ScopeApproved">approuvée</span>) : le contenu approuvé constitue les connaissances centrales et vérifiées,
 par exemple la branche principale d'un dépôt. Les recherches et les outils MCP peuvent être limités au contenu approuvé.
 
-**Lien entre projets.** Une dépendance documentée entre deux projets (<span class="ci-ui">Dépend de</span>, <span class="ci-ui">Associé</span>,
-<span class="ci-ui">Partage la base de données</span>). Les liens permettent la recherche entre projets et la résolution des références entre applications, par
+**Lien entre projets.** Une dépendance documentée entre deux projets (<span class="ci-ui" data-key="LinkDependsOn">Dépend de</span>, <span class="ci-ui" data-key="LinkRelated">Associé</span>,
+<span class="ci-ui" data-key="LinkSharesDatabase">Partage la base de données</span>). Les liens permettent la recherche entre projets et la résolution des références entre applications, par
 exemple un client qui appelle un backend.
 
 **Sous-projet.** Un projet trouvé dans un manifeste de compilation au sein d'un dossier source : un projet .NET d'une solution, un paquet d'un espace de travail npm, un
@@ -73,24 +73,24 @@ sous-projet.
 ## Indexation {#indexing}
 
 **Exécution d'indexation.** Un passage sur les dossiers d'un projet. Elle détecte les fichiers nouveaux, modifiés, renommés et supprimés, lit et analyse les fichiers
-modifiés, établit les relations et calcule les embeddings manquants. Son statut est <span class="ci-ui">En file d'attente</span>,
-<span class="ci-ui">En cours</span>, <span class="ci-ui">Réussie</span>, <span class="ci-ui">Terminée avec des erreurs</span> (les recherches sont possibles,
-mais certains fichiers ou dossiers n'ont pas pu être traités), <span class="ci-ui">Échec</span>, <span class="ci-ui">Annulée</span> ou
-<span class="ci-ui">Interrompue</span> (l'application s'est arrêtée pendant l'exécution).
+modifiés, établit les relations et calcule les embeddings manquants. Son statut est <span class="ci-ui" data-key="JobQueued">En file d'attente</span>,
+<span class="ci-ui" data-key="DeletionRunning">En cours</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Réussie</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Terminée avec des erreurs</span> (les recherches sont possibles,
+mais certains fichiers ou dossiers n'ont pas pu être traités), <span class="ci-ui" data-key="AccelerationState_failed">Échec</span>, <span class="ci-ui" data-key="RunStatus_Cancelled">Annulée</span> ou
+<span class="ci-ui" data-key="ChatStatusInterrupted">Interrompue</span> (l'application s'est arrêtée pendant l'exécution).
 
 **Indexation incrémentale.** Seuls les fichiers dont le contenu a changé sont relus et analysés à nouveau (empreintes du contenu, identifiants de blobs Git, détection des
-renommages). <span class="ci-ui">Reconstruction complète</span> relit et réanalyse chaque fichier et recalcule ses embeddings.
+renommages). <span class="ci-ui" data-key="FullRebuild">Reconstruction complète</span> relit et réanalyse chaque fichier et recalcule ses embeddings.
 
 **Mode d'indexation** (planification) :
 
 | Mode | Quand une exécution démarre |
 |---|---|
-| <span class="ci-ui">Manuel</span> | Uniquement lorsqu'un utilisateur ou l'API la démarre. |
-| <span class="ci-ui">Intervalle</span> | Réindexe périodiquement les fichiers modifiés (toutes les 30 minutes par défaut). |
-| <span class="ci-ui">Surveillance</span> | Surveille les dossiers et les réindexe peu après les modifications. |
-| <span class="ci-ui">Valeur par défaut du système</span> | Utilise la valeur par défaut des paramètres d'administration. |
+| <span class="ci-ui" data-key="IndexingModeManual">Manuel</span> | Uniquement lorsqu'un utilisateur ou l'API la démarre. |
+| <span class="ci-ui" data-key="IndexingModeInterval">Intervalle</span> | Réindexe périodiquement les fichiers modifiés (toutes les 30 minutes par défaut). |
+| <span class="ci-ui" data-key="IndexingModeWatch">Surveillance</span> | Surveille les dossiers et les réindexe peu après les modifications. |
+| <span class="ci-ui" data-key="IndexingModeInherit">Valeur par défaut du système</span> | Utilise la valeur par défaut des paramètres d'administration. |
 
-Les exécutions démarrent aussi au démarrage de l'application (<span class="ci-ui">Indexer au démarrage</span>), à l'enregistrement de la configuration d'un projet
+Les exécutions démarrent aussi au démarrage de l'application (<span class="ci-ui" data-key="IndexOnStartup">Indexer au démarrage</span>), à l'enregistrement de la configuration d'un projet
 et après le téléchargement d'un modèle d'embedding.
 
 **Diagnostic.** Un message d'une exécution d'indexation concernant un fichier, un dossier ou une étape, avec un niveau de gravité (information, avertissement, erreur). Il s'affiche dans
@@ -192,9 +192,9 @@ fichier de verrouillage par projet garantit qu'un seul des deux indexe un projet
 
 | Rôle | Signification |
 |---|---|
-| <span class="ci-ui">Administrateur</span> | Accès complet, y compris aux utilisateurs, aux paramètres et à tous les projets. |
-| <span class="ci-ui">Mainteneur</span> | Gère les projets pour lesquels une autorisation de gestion lui a été accordée ; consulte les projets auxquels il a accès. |
-| <span class="ci-ui">Lecteur</span> | Consulte les projets auxquels il a accès et n'en gère jamais aucun : le rôle plafonne chaque autorisation, y compris les autorisations de gestion accordées à ses groupes du fournisseur d'identité. |
+| <span class="ci-ui" data-key="RoleAdministrator">Administrateur</span> | Accès complet, y compris aux utilisateurs, aux paramètres et à tous les projets. |
+| <span class="ci-ui" data-key="RoleMaintainer">Mainteneur</span> | Gère les projets pour lesquels une autorisation de gestion lui a été accordée ; consulte les projets auxquels il a accès. |
+| <span class="ci-ui" data-key="RoleReader">Lecteur</span> | Consulte les projets auxquels il a accès et n'en gère jamais aucun : le rôle plafonne chaque autorisation, y compris les autorisations de gestion accordées à ses groupes du fournisseur d'identité. |
 
 **Autorisation de projet** (droit accordé). Accès en lecture ou en gestion à un projet (ou `*` pour tous les projets), accordé à un utilisateur, un rôle ou un groupe du
 fournisseur d'identité.

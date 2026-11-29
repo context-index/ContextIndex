@@ -41,12 +41,12 @@ path on the server, not on your computer). Each folder has a **folder name** (a 
 
 | Kind | What is indexed by default |
 |---|---|
-| <span class="ci-ui">Documentation</span> | Markdown, text, HTML, Mermaid and SVG files, and SQL scripts |
-| <span class="ci-ui">Code</span> | Source code and configuration files of the supported languages, plus Markdown and text files, and well-known file names such as `Dockerfile` or `Makefile` |
-| <span class="ci-ui">Mixed</span> | Both |
+| <span class="ci-ui" data-key="Documentation">Documentation</span> | Markdown, text, HTML, Mermaid and SVG files, and SQL scripts |
+| <span class="ci-ui" data-key="Code">Code</span> | Source code and configuration files of the supported languages, plus Markdown and text files, and well-known file names such as `Dockerfile` or `Makefile` |
+| <span class="ci-ui" data-key="KindMixed">Mixed</span> | Both |
 
-The file types can be changed per folder (<span class="ci-ui">Include extensions</span>, <span class="ci-ui">Exclude
-patterns</span>, <span class="ci-ui">Maximum file size (KB)</span>, <span class="ci-ui">Respect .gitignore</span>) and globally under
+The file types can be changed per folder (<span class="ci-ui" data-key="IncludeExtensions">Include extensions</span>, <span class="ci-ui" data-key="ExcludePatterns">Exclude
+patterns</span>, <span class="ci-ui" data-key="MaxFileSizeKb">Maximum file size (KB)</span>, <span class="ci-ui" data-key="RespectGitIgnore">Respect .gitignore</span>) and globally under
 Administration → Settings. Secret files (`.env`, keys, certificates, credential files) are never indexed. Files up to 256 MB are indexed by
 default (projects and folders can raise it to 4 GB); files above 16 MB are read as a stream, see [Large files](../user-guide/large-files.md).
 
@@ -54,17 +54,17 @@ default (projects and folders can raise it to 4 GB); files above 16 MB are read 
 
 | Mode | Meaning |
 |---|---|
-| <span class="ci-ui">Auto</span> | Working tree via Git when the folder is a repository. |
-| <span class="ci-ui">Working tree</span> | Includes uncommitted local changes (flagged as such). |
-| <span class="ci-ui">Branch / tag / commit</span> | Committed content of a ref; the working tree is never touched. |
-| <span class="ci-ui">Remote mirror</span> | Private bare mirror of a remote repository in the data directory. |
-| <span class="ci-ui">File system only</span> | Plain file enumeration, even inside a repository. |
+| <span class="ci-ui" data-key="GitModeAuto">Auto</span> | Working tree via Git when the folder is a repository. |
+| <span class="ci-ui" data-key="GitModeWorkingTree">Working tree</span> | Includes uncommitted local changes (flagged as such). |
+| <span class="ci-ui" data-key="GitModeRef">Branch / tag / commit</span> | Committed content of a ref; the working tree is never touched. |
+| <span class="ci-ui" data-key="GitModeRemoteMirror">Remote mirror</span> | Private bare mirror of a remote repository in the data directory. |
+| <span class="ci-ui" data-key="GitModeNone">File system only</span> | Plain file enumeration, even inside a repository. |
 
-**Scope** (<span class="ci-ui">local</span> or <span class="ci-ui">approved</span>): approved content is the central, reviewed
+**Scope** (<span class="ci-ui" data-key="ScopeLocal">local</span> or <span class="ci-ui" data-key="ScopeApproved">approved</span>): approved content is the central, reviewed
 knowledge, for example the main branch of a repository. Searches and MCP tools can be limited to approved content.
 
-**Project link.** A documented dependency between two projects (<span class="ci-ui">Depends on</span>, <span class="ci-ui">Related</span>,
-<span class="ci-ui">Shares database</span>). Links enable cross-project search and resolve references between applications, for
+**Project link.** A documented dependency between two projects (<span class="ci-ui" data-key="LinkDependsOn">Depends on</span>, <span class="ci-ui" data-key="LinkRelated">Related</span>,
+<span class="ci-ui" data-key="LinkSharesDatabase">Shares database</span>). Links enable cross-project search and resolve references between applications, for
 example a client calling a backend.
 
 **Sub-project.** A project found in a build manifest inside a source folder: a .NET project of a solution, an npm workspace package, a
@@ -74,24 +74,24 @@ sub-project.
 ## Indexing {#indexing}
 
 **Indexing run.** One pass over a project's folders. It finds new, changed, renamed and deleted files, reads and analyzes the changed
-ones, links the relationships and computes the missing embeddings. Its status is <span class="ci-ui">Queued</span>,
-<span class="ci-ui">Running</span>, <span class="ci-ui">Succeeded</span>, <span class="ci-ui">Completed with errors</span> (searchable,
-but some files or folders failed), <span class="ci-ui">Failed</span>, <span class="ci-ui">Cancelled</span> or
-<span class="ci-ui">Interrupted</span> (the application stopped during the run).
+ones, links the relationships and computes the missing embeddings. Its status is <span class="ci-ui" data-key="JobQueued">Queued</span>,
+<span class="ci-ui" data-key="DeletionRunning">Running</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Succeeded</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completed with errors</span> (searchable,
+but some files or folders failed), <span class="ci-ui" data-key="AccelerationState_failed">Failed</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelled</span> or
+<span class="ci-ui" data-key="ChatStatusInterrupted">Interrupted</span> (the application stopped during the run).
 
 **Incremental indexing.** Only files whose content changed are read and analyzed again (content hashes, Git blob ids, rename
-detection). <span class="ci-ui">Full rebuild</span> re-reads, re-analyzes and re-embeds every file.
+detection). <span class="ci-ui" data-key="FullRebuild">Full rebuild</span> re-reads, re-analyzes and re-embeds every file.
 
 **Indexing mode** (schedule):
 
 | Mode | When a run starts |
 |---|---|
-| <span class="ci-ui">Manual</span> | Only when started by a user or the API. |
-| <span class="ci-ui">Interval</span> | Re-indexes changed files periodically (out of the box every 30 minutes). |
-| <span class="ci-ui">Watch</span> | Watches the folders and re-indexes shortly after changes. |
-| <span class="ci-ui">System default</span> | Uses the default from the administration settings. |
+| <span class="ci-ui" data-key="IndexingModeManual">Manual</span> | Only when started by a user or the API. |
+| <span class="ci-ui" data-key="IndexingModeInterval">Interval</span> | Re-indexes changed files periodically (out of the box every 30 minutes). |
+| <span class="ci-ui" data-key="IndexingModeWatch">Watch</span> | Watches the folders and re-indexes shortly after changes. |
+| <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">System default</span> | Uses the default from the administration settings. |
 
-Runs also start when the application starts (<span class="ci-ui">Index on startup</span>), when a project's configuration is saved,
+Runs also start when the application starts (<span class="ci-ui" data-key="IndexOnStartup">Index on startup</span>), when a project's configuration is saved,
 and after an embedding model was downloaded.
 
 **Diagnostic.** A message of an indexing run about one file, folder or stage, with a severity (info, warning, error). Shown under
@@ -193,9 +193,9 @@ lock file per project makes sure only one of them indexes a project at a time.
 
 | Role | Meaning |
 |---|---|
-| <span class="ci-ui">Administrator</span> | Full access, including users, settings and all projects. |
-| <span class="ci-ui">Maintainer</span> | Manages projects with a Manage grant; reads granted projects. |
-| <span class="ci-ui">Reader</span> | Reads granted projects and never manages one: the role caps every grant, also Manage grants to their identity-provider groups. |
+| <span class="ci-ui" data-key="RoleAdministrator">Administrator</span> | Full access, including users, settings and all projects. |
+| <span class="ci-ui" data-key="RoleMaintainer">Maintainer</span> | Manages projects with a Manage grant; reads granted projects. |
+| <span class="ci-ui" data-key="RoleReader">Reader</span> | Reads granted projects and never manages one: the role caps every grant, also Manage grants to their identity-provider groups. |
 
 **Project permission** (grant). Read or manage access to a project (or `*` for all projects) for a user, a role or a group of the
 identity provider.

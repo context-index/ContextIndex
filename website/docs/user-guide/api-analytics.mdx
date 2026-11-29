@@ -27,8 +27,8 @@ This page also explains two parts that other monitoring pages share: the [time r
   ]}
 />
 
-1. <span class="ci-ui">Export CSV</span>, <span class="ci-ui">Export JSON</span> and <span class="ci-ui">Refresh</span> (see
-   [Export](#export)). The page does not refresh by itself: <span class="ci-ui">Refresh</span> reads the figures again.
+1. <span class="ci-ui" data-key="ExportCsv">Export CSV</span>, <span class="ci-ui" data-key="ExportJson">Export JSON</span> and <span class="ci-ui" data-key="Refresh">Refresh</span> (see
+   [Export](#export)). The page does not refresh by itself: <span class="ci-ui" data-key="Refresh">Refresh</span> reads the figures again.
 2. The [filters](#filters), with the time range first.
 3. The period and the channel shown: <span class="ci-ui">… – … · HTTP API</span>.
 4. The [key figures](#key-figures), followed by the [charts](#charts) and the [table](#the-table).
@@ -57,16 +57,16 @@ one point per minute.
 
 | # | Filter | Values | Effect |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Time range</span> | Presets and <span class="ci-ui">Custom</span> | See [The time range](#the-time-range). Default <span class="ci-ui">24 h</span>. |
-| 2 | <span class="ci-ui">Channel</span> | <span class="ci-ui">HTTP API</span> (default), <span class="ci-ui">MCP endpoint (HTTP)</span>, <span class="ci-ui">OAuth server</span> | Which requests: the HTTP API (`/api`), the HTTP requests to the MCP endpoint (`/mcp`: authentication, rate limits, transport errors; the tool calls themselves are on [MCP analytics](./mcp-analytics)) or the OAuth authorization server (`/connect`). |
-| 3 | <span class="ci-ui">Group by</span> | <span class="ci-ui">Endpoint / tool</span> (default), <span class="ci-ui">Status code</span>, <span class="ci-ui">Status class</span>, <span class="ci-ui">User</span>, <span class="ci-ui">API key</span>, <span class="ci-ui">OAuth client</span>, <span class="ci-ui">Caller</span>, <span class="ci-ui">Project</span>, <span class="ci-ui">Authentication method</span>, <span class="ci-ui">Instance</span> | The dimension of the [table](#the-table) and of *Slowest by*. *Status class* is `2xx`, `4xx`, `5xx` and so on. *Caller* is the authenticated caller: the OAuth client, otherwise the API key, otherwise the user. *Instance* separates the processes when several write into the same database. |
-| 4 | <span class="ci-ui">User</span> | <span class="ci-ui">All users</span> or one user | Only the requests of this user. |
-| 5 | <span class="ci-ui">Project</span> | <span class="ci-ui">All projects</span> or one project id | Only the requests whose route or query names this project. |
-| 6 | <span class="ci-ui">API key</span> | <span class="ci-ui">All API keys</span> or one key | Only the requests authenticated with this key (the key's id is stored, never its secret). |
-| 7 | <span class="ci-ui">Authentication method</span> | <span class="ci-ui">All methods</span>, <span class="ci-ui">Browser session</span>, <span class="ci-ui">API key</span>, <span class="ci-ui">OAuth token</span>, <span class="ci-ui">Other</span> | How the request was authenticated. |
-| 8 | <span class="ci-ui">OAuth client id</span> | Text | Only the requests with an access token of this OAuth client (the exact client id). |
-| 9 | <span class="ci-ui">Endpoint (route template)</span> | Text, for example `GET /api/v1/search` | Only this endpoint. The analytics store the route **template** with the method (`GET /api/v1/projects/{projectId}`), not the URL; requests that match no route are `(unmatched)`. |
-| 10 | <span class="ci-ui">Apply filters</span>, <span class="ci-ui">Clear filters</span> | | The lists and the time range apply at once; the two text fields apply with <span class="ci-ui">Apply filters</span> or Enter. <span class="ci-ui">Clear filters</span> restores the defaults (24 h, HTTP API, by endpoint, no filter). |
+| 1 | <span class="ci-ui" data-key="TimeRange">Time range</span> | Presets and <span class="ci-ui" data-key="ChatOptionCustom">Custom</span> | See [The time range](#the-time-range). Default <span class="ci-ui" data-key="Range24h">24 h</span>. |
+| 2 | <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> (default), <span class="ci-ui" data-key="ChannelMcpEndpoint">MCP endpoint (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">OAuth server</span> | Which requests: the HTTP API (`/api`), the HTTP requests to the MCP endpoint (`/mcp`: authentication, rate limits, transport errors; the tool calls themselves are on [MCP analytics](./mcp-analytics)) or the OAuth authorization server (`/connect`). |
+| 3 | <span class="ci-ui" data-key="GroupBy">Group by</span> | <span class="ci-ui" data-key="GroupBy_operation">Endpoint / tool</span> (default), <span class="ci-ui" data-key="GroupBy_status">Status code</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Status class</span>, <span class="ci-ui" data-key="GroupBy_user">User</span>, <span class="ci-ui" data-key="ApiKey">API key</span>, <span class="ci-ui" data-key="GroupBy_client">OAuth client</span>, <span class="ci-ui" data-key="GroupBy_caller">Caller</span>, <span class="ci-ui" data-key="GroupBy_project">Project</span>, <span class="ci-ui" data-key="AuthMethod">Authentication method</span>, <span class="ci-ui" data-key="GroupBy_instance">Instance</span> | The dimension of the [table](#the-table) and of *Slowest by*. *Status class* is `2xx`, `4xx`, `5xx` and so on. *Caller* is the authenticated caller: the OAuth client, otherwise the API key, otherwise the user. *Instance* separates the processes when several write into the same database. |
+| 4 | <span class="ci-ui" data-key="GroupBy_user">User</span> | <span class="ci-ui" data-key="AllUsers">All users</span> or one user | Only the requests of this user. |
+| 5 | <span class="ci-ui" data-key="GroupBy_project">Project</span> | <span class="ci-ui" data-key="AllProjects">All projects</span> or one project id | Only the requests whose route or query names this project. |
+| 6 | <span class="ci-ui" data-key="ApiKey">API key</span> | <span class="ci-ui" data-key="AllApiKeys">All API keys</span> or one key | Only the requests authenticated with this key (the key's id is stored, never its secret). |
+| 7 | <span class="ci-ui" data-key="AuthMethod">Authentication method</span> | <span class="ci-ui" data-key="AllAuthMethods">All methods</span>, <span class="ci-ui" data-key="AuthMethodCookie">Browser session</span>, <span class="ci-ui" data-key="ApiKey">API key</span>, <span class="ci-ui" data-key="AuthMethodOAuth">OAuth token</span>, <span class="ci-ui" data-key="AuthMethodOther">Other</span> | How the request was authenticated. |
+| 8 | <span class="ci-ui" data-key="OAuthClientFilter">OAuth client id</span> | Text | Only the requests with an access token of this OAuth client (the exact client id). |
+| 9 | <span class="ci-ui" data-key="EndpointFilter">Endpoint (route template)</span> | Text, for example `GET /api/v1/search` | Only this endpoint. The analytics store the route **template** with the method (`GET /api/v1/projects/{projectId}`), not the URL; requests that match no route are `(unmatched)`. |
+| 10 | <span class="ci-ui" data-key="ApplyFilters">Apply filters</span>, <span class="ci-ui" data-key="ClearFilters">Clear filters</span> | | The lists and the time range apply at once; the two text fields apply with <span class="ci-ui" data-key="ApplyFilters">Apply filters</span> or Enter. <span class="ci-ui" data-key="ClearFilters">Clear filters</span> restores the defaults (24 h, HTTP API, by endpoint, no filter). |
 
 Only the time range is kept in the address; the other filters start from their defaults when the page is opened again.
 
@@ -88,20 +88,20 @@ events](./local-ai-models#model-events).
   ]}
 />
 
-1. The presets <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span>, <span class="ci-ui">7 days</span>,
-   <span class="ci-ui">30 days</span>, <span class="ci-ui">90 days</span>, <span class="ci-ui">1 year</span> and
-   <span class="ci-ui">Custom</span> (<span class="ci-ui">Choose a start and an end (date and time)</span>). A page can offer fewer
-   presets ([Search quality](./search-quality) starts at 24 h) or add <span class="ci-ui">Live (5 min)</span> in front
+1. The presets <span class="ci-ui" data-key="Range1h">1 h</span>, <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 days</span>,
+   <span class="ci-ui" data-key="Range30d">30 days</span>, <span class="ci-ui" data-key="Range90d">90 days</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 year</span> and
+   <span class="ci-ui" data-key="ChatOptionCustom">Custom</span> (<span class="ci-ui" data-key="RangeCustomDescription">Choose a start and an end (date and time)</span>). A page can offer fewer
+   presets ([Search quality](./search-quality) starts at 24 h) or add <span class="ci-ui" data-key="RangeLive5m">Live (5 min)</span> in front
    ([System monitor](./system-monitor)). A preset longer than the page's data is kept is disabled, with the tooltip
    <span class="ci-ui">Longer than the retention of … days</span>.
-2. <span class="ci-ui">From</span>: date and time of the start. When the editor opens, it holds the current range (a preset
+2. <span class="ci-ui" data-key="AiRtFrom">From</span>: date and time of the start. When the editor opens, it holds the current range (a preset
    becomes the same window ending now).
-3. <span class="ci-ui">Until</span>: date and time of the end. An end in the future is set to now.
-4. <span class="ci-ui">Apply</span> loads the range; <span class="ci-ui">Cancel</span> closes the fields and keeps the previous range.
+3. <span class="ci-ui" data-key="AiRtTo">Until</span>: date and time of the end. An end in the future is set to now.
+4. <span class="ci-ui" data-key="RangeApply">Apply</span> loads the range; <span class="ci-ui" data-key="Cancel">Cancel</span> closes the fields and keeps the previous range.
 5. <span class="ci-ui">Times in …. Up to … days back (the retention of this data).</span>: the time zone of the fields (the
    server's, like every time on the pages) and how far back the data of this page goes.
 
-After <span class="ci-ui">Apply</span> the picker shows the chosen range as a button (<span class="ci-ui">… – …</span>);
+After <span class="ci-ui" data-key="RangeApply">Apply</span> the picker shows the chosen range as a button (<span class="ci-ui">… – …</span>);
 clicking it opens the fields again.
 
 The range is kept in the address: `?range=7d`, or `?range=custom&from=2026-11-01T08:00:00Z&to=2026-11-08T08:00:00Z` (UTC). A
@@ -110,11 +110,11 @@ default.
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Enter a date and time.</span> | A field is empty or not a valid date and time. | Fill in both fields. |
-| <span class="ci-msg">The end must be after the start.</span> | *Until* is not after *From*. | Correct one of the two. |
+| <span class="ci-msg" data-key="RangeErrorDate">Enter a date and time.</span> | A field is empty or not a valid date and time. | Fill in both fields. |
+| <span class="ci-msg" data-key="RangeErrorOrder">The end must be after the start.</span> | *Until* is not after *From*. | Correct one of the two. |
 | <span class="ci-msg">The range can be at most … days long.</span> | The range is longer than the data is kept. | Choose a shorter range. |
 | <span class="ci-msg">This data is kept for … days: choose a later start.</span> | *From* lies before the oldest data that is kept. | Choose a later start, or keep the data longer in the [monitoring settings](../administration/monitoring). |
-| <span class="ci-msg">The start cannot be in the future.</span> | *From* is later than now. | Choose an earlier start. |
+| <span class="ci-msg" data-key="RangeErrorFuture">The start cannot be in the future.</span> | *From* is later than now. | Choose an earlier start. |
 
 ### Resolution {#resolution}
 
@@ -153,13 +153,13 @@ written to the database every 30 seconds; the page asks for the latest figures w
 
 | # | Figure | Shows |
 |---|---|---|
-| 1 | <span class="ci-ui">Requests</span> | All requests of the range, with <span class="ci-ui">… per second</span>. |
-| 2 | <span class="ci-ui">Failures</span> | Requests that failed: status 500 and above, or a request the server marked as failed (for MCP: a tool call that ended with an error). Below: <span class="ci-ui">Error rate …</span> (failures ÷ requests). A 400 or 404 is **not** a failure: the server answered correctly. |
-| 3 | <span class="ci-ui">Latency P50 / P95</span> | The median and the 95th percentile of the response time; below: <span class="ci-ui">P99 … · max … · avg …</span>. |
-| 4 | <span class="ci-ui">Average response size</span> | The average size of a response; below: <span class="ci-ui">requests … · responses … in total</span>. |
-| 5 | <span class="ci-ui">Rejected (429, 401/403)</span> | Requests refused by the rate limits (429) or by authentication and authorization (401, 403): <span class="ci-ui">… rate limited · … authentication/authorization failures</span>. |
-| 6 | <span class="ci-ui">Timeouts / cancellations</span> | Requests that timed out (including status 408 and 504) and requests the client gave up on, with <span class="ci-ui">Timeout rate …</span>. |
-| 7 | <span class="ci-ui">Distinct callers</span> | How many different OAuth clients, API keys or users made the requests. |
+| 1 | <span class="ci-ui" data-key="BudgetCategoryRequests">Requests</span> | All requests of the range, with <span class="ci-ui">… per second</span>. |
+| 2 | <span class="ci-ui" data-key="Failures">Failures</span> | Requests that failed: status 500 and above, or a request the server marked as failed (for MCP: a tool call that ended with an error). Below: <span class="ci-ui">Error rate …</span> (failures ÷ requests). A 400 or 404 is **not** a failure: the server answered correctly. |
+| 3 | <span class="ci-ui" data-key="LatencyP50P95">Latency P50 / P95</span> | The median and the 95th percentile of the response time; below: <span class="ci-ui">P99 … · max … · avg …</span>. |
+| 4 | <span class="ci-ui" data-key="PayloadSizes">Average response size</span> | The average size of a response; below: <span class="ci-ui">requests … · responses … in total</span>. |
+| 5 | <span class="ci-ui" data-key="RejectedRequests">Rejected (429, 401/403)</span> | Requests refused by the rate limits (429) or by authentication and authorization (401, 403): <span class="ci-ui">… rate limited · … authentication/authorization failures</span>. |
+| 6 | <span class="ci-ui" data-key="TimeoutsCancellations">Timeouts / cancellations</span> | Requests that timed out (including status 408 and 504) and requests the client gave up on, with <span class="ci-ui">Timeout rate …</span>. |
+| 7 | <span class="ci-ui" data-key="DistinctCallers">Distinct callers</span> | How many different OAuth clients, API keys or users made the requests. |
 
 The percentiles are estimated from latency histograms (bucket limits 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 750, 1000, 1500,
 2000, 3000, 5000, 10000, 30000 and 60000 ms). They are exact enough to compare, and they add up correctly across time, instances
@@ -171,7 +171,7 @@ Warnings above the figures:
 |---|---|
 | <span class="ci-msg">The error rate of … is above the configured threshold.</span> | At least the minimum number of requests (default 20) and an error rate at or above the threshold (default 10 %) of the [monitoring settings](../administration/monitoring). |
 | <span class="ci-msg">The P95 latency of … is above the configured threshold.</span> | The 95th percentile is at or above the slow request threshold (default 3000 ms). |
-| <span class="ci-msg">More buckets matched than can be analyzed; narrow the time range or filters for complete results.</span> | Very many combinations of endpoints, callers and projects in the range. Narrow the range or the filters. |
+| <span class="ci-msg" data-key="AnalyticsTruncated">More buckets matched than can be analyzed; narrow the time range or filters for complete results.</span> | Very many combinations of endpoints, callers and projects in the range. Narrow the range or the filters. |
 
 ### Charts {#charts}
 
@@ -186,16 +186,16 @@ Warnings above the figures:
   ]}
 />
 
-1. <span class="ci-ui">Requests and errors</span>: requests, failures and rejected requests per point (see
+1. <span class="ci-ui" data-key="RequestTrend">Requests and errors</span>: requests, failures and rejected requests per point (see
    [Resolution](#resolution)).
-2. <span class="ci-ui">Latency trend</span>: P95 and average per point, with the <span class="ci-ui">Slow request threshold</span>
+2. <span class="ci-ui" data-key="LatencyTrend">Latency trend</span>: P95 and average per point, with the <span class="ci-ui" data-key="SlowRequestThreshold">Slow request threshold</span>
    as a line.
-3. <span class="ci-ui">Status codes</span>: the ten most frequent status codes. `499` reads <span class="ci-ui">499 (client
+3. <span class="ci-ui" data-key="StatusDistribution">Status codes</span>: the ten most frequent status codes. `499` reads <span class="ci-ui" data-key="Status499">499 (client
    closed request)</span>.
 4. <span class="ci-ui">Slowest by …</span>: the eight groups (of *Group by*) with the highest P95, in milliseconds
-   (<span class="ci-ui">P95 latency estimated from histograms.</span>).
+   (<span class="ci-ui" data-key="SlowestGroupsHint">P95 latency estimated from histograms.</span>).
 
-Hover a point for its value. A chart without data says <span class="ci-ui">No requests in this period.</span>
+Hover a point for its value. A chart without data says <span class="ci-ui" data-key="NoRequestsInPeriod">No requests in this period.</span>
 
 ### The table {#the-table}
 
@@ -205,16 +205,16 @@ Hover a point for its value. A chart without data says <span class="ci-ui">No re
 
 | Column | Shows |
 |---|---|
-| The group | The endpoint (`GET /api/v1/search`), status code, user, API key name and so on. <span class="ci-ui">(none)</span>: requests without this dimension (an anonymous request has no user). <span class="ci-ui">(other, merged)</span>: combinations beyond the limit of distinct series per minute (`ContextIndex:Monitoring:MaxSeriesPerMinute`, default 5000). |
-| <span class="ci-ui">Requests</span>, <span class="ci-ui">Per second</span> | Number and rate. |
-| <span class="ci-ui">Error rate</span> | Failures ÷ requests (red when above 0). |
-| <span class="ci-ui">P50</span>, <span class="ci-ui">P95</span>, <span class="ci-ui">P99</span> | Latency percentiles. |
-| <span class="ci-ui">Avg response</span> | Average response size. |
-| <span class="ci-ui">Rejected (429, 401/403)</span> | Rate-limited and refused requests. |
+| The group | The endpoint (`GET /api/v1/search`), status code, user, API key name and so on. <span class="ci-ui" data-key="GroupNone">(none)</span>: requests without this dimension (an anonymous request has no user). <span class="ci-ui" data-key="GroupOther">(other, merged)</span>: combinations beyond the limit of distinct series per minute (`ContextIndex:Monitoring:MaxSeriesPerMinute`, default 5000). |
+| <span class="ci-ui" data-key="BudgetCategoryRequests">Requests</span>, <span class="ci-ui" data-key="PerSecond">Per second</span> | Number and rate. |
+| <span class="ci-ui" data-key="ErrorRate">Error rate</span> | Failures ÷ requests (red when above 0). |
+| <span class="ci-ui" data-key="LatencyP50">P50</span>, <span class="ci-ui" data-key="LatencyP95">P95</span>, <span class="ci-ui" data-key="LatencyP99">P99</span> | Latency percentiles. |
+| <span class="ci-ui" data-key="AverageResponse">Avg response</span> | Average response size. |
+| <span class="ci-ui" data-key="RejectedRequests">Rejected (429, 401/403)</span> | Rate-limited and refused requests. |
 
 ## Export {#export}
 
-<span class="ci-ui">Export CSV</span> and <span class="ci-ui">Export JSON</span> download the current view (range, channel,
+<span class="ci-ui" data-key="ExportCsv">Export CSV</span> and <span class="ci-ui" data-key="ExportJson">Export JSON</span> download the current view (range, channel,
 grouping and filters) from `GET /api/v1/admin/monitoring/requests/export` (`format=csv` or `format=json`). The files contain the
 same aggregates as the page, never request contents.
 
@@ -222,16 +222,16 @@ same aggregates as the page, never request contents.
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">The analytics could not be loaded.</span> | The database could not be read. | <span class="ci-ui">Try again</span>; check the server log and [Diagnostics](../administration/diagnostics). |
-| <span class="ci-ui">No requests in this period.</span> | Nothing was requested in the range, or the filters exclude everything. | Choose a longer range or <span class="ci-ui">Clear filters</span>. When nothing is ever recorded, check that monitoring is on (`ContextIndex:Monitoring:Enabled` and the collection switch of the [monitoring settings](../administration/monitoring)). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">The analytics could not be loaded.</span> | The database could not be read. | <span class="ci-ui" data-key="AiRetry">Try again</span>; check the server log and [Diagnostics](../administration/diagnostics). |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">No requests in this period.</span> | Nothing was requested in the range, or the filters exclude everything. | Choose a longer range or <span class="ci-ui" data-key="ClearFilters">Clear filters</span>. When nothing is ever recorded, check that monitoring is on (`ContextIndex:Monitoring:Enabled` and the collection switch of the [monitoring settings](../administration/monitoring)). |
 
 ## Use cases {#use-cases}
 
-- **An integration reports errors.** Filter its API key and group by <span class="ci-ui">Status code</span>: `401` is a wrong or
+- **An integration reports errors.** Filter its API key and group by <span class="ci-ui" data-key="GroupBy_status">Status code</span>: `401` is a wrong or
   revoked key, `403` a key without access to the project, `404` a project or document that does not exist, `429` the rate limit.
-- **A slow integration.** Group by <span class="ci-ui">Endpoint / tool</span> and look at *Slowest by*: a search endpoint with a high
+- **A slow integration.** Group by <span class="ci-ui" data-key="GroupBy_operation">Endpoint / tool</span> and look at *Slowest by*: a search endpoint with a high
   P95 usually means large result pages or a project on a busy database.
-- **Which keys are still in use?** Group by <span class="ci-ui">API key</span> over <span class="ci-ui">90 days</span>: a key
+- **Which keys are still in use?** Group by <span class="ci-ui" data-key="ApiKey">API key</span> over <span class="ci-ui" data-key="Range90d">90 days</span>: a key
   without requests can be revoked on [API access](./api-access).
 - **A spike last night.** Choose *Custom* around the time and compare *Requests and errors* with the *Latency trend*.
 

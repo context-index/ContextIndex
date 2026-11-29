@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Utenti e accessi** è la pagina in cui un amministratore crea gli account, assegna loro un ruolo e decide quali progetti possono leggere o gestire.
 Aprila dalla barra laterale, in **Amministrazione → Utenti e accessi** (indirizzo `/admin/users`). È visibile solo agli amministratori; il titolo della pagina
-è <span class="ci-ui">Utenti e accessi</span>, con il sottotitolo <span class="ci-ui">Account, ruoli e permessi sui progetti.</span>
+è <span class="ci-ui" data-key="NavUsersAccess">Utenti e accessi</span>, con il sottotitolo <span class="ci-ui" data-key="UsersSubtitle">Account, ruoli e permessi sui progetti.</span>
 
 <Screenshot
   name="users/page"
@@ -19,23 +19,23 @@ Aprila dalla barra laterale, in **Amministrazione → Utenti e accessi** (indiri
   ]}
 />
 
-1. <span class="ci-ui">Nuovo utente</span>: crea un account locale ([più avanti](#create-a-user)).
-2. <span class="ci-ui">Account utente</span>: tutti gli account con ruolo, stato e ultimo accesso ([più avanti](#user-accounts)).
-3. <span class="ci-ui">Permessi sui progetti</span>: chi può leggere o gestire ciascun progetto ([più avanti](#project-permissions)).
+1. <span class="ci-ui" data-key="NewUser">Nuovo utente</span>: crea un account locale ([più avanti](#create-a-user)).
+2. <span class="ci-ui" data-key="UserAccounts">Account utente</span>: tutti gli account con ruolo, stato e ultimo accesso ([più avanti](#user-accounts)).
+3. <span class="ci-ui" data-key="ProjectPermissions">Permessi sui progetti</span>: chi può leggere o gestire ciascun progetto ([più avanti](#project-permissions)).
 
 ### «La reimpostazione via e-mail non è disponibile» {#password-reset-by-e-mail-is-not-available}
 
 Quando gli utenti non possono reimpostare via e-mail una password dimenticata, la pagina mostra un avviso sopra gli account:
-<span class="ci-ui">La reimpostazione via e-mail non è disponibile: l'e-mail (SMTP) non è configurata, l'ultimo test non è riuscito o la reimpostazione è disattivata. Gli utenti possono comunque usare i codici di recupero.</span> con il link <span class="ci-ui">Impostazioni e-mail</span>. In questo caso la pagina di accesso
-non mostra il link <span class="ci-ui">Password dimenticata?</span>. Una delle condizioni seguenti non è soddisfatta:
+<span class="ci-ui" data-key="EmailResetUnavailableAdmin">La reimpostazione via e-mail non è disponibile: l'e-mail (SMTP) non è configurata, l'ultimo test non è riuscito o la reimpostazione è disattivata. Gli utenti possono comunque usare i codici di recupero.</span> con il link <span class="ci-ui" data-key="EmailResetSmtpSettings">Impostazioni e-mail</span>. In questo caso la pagina di accesso
+non mostra il link <span class="ci-ui" data-key="ForgotPassword">Password dimenticata?</span>. Una delle condizioni seguenti non è soddisfatta:
 
 | Causa | Soluzione |
 |---|---|
-| Il canale e-mail è disattivato oppure manca il server SMTP o il mittente. | [Notifiche → E-mail](./notifications#e-mail-smtp): attiva <span class="ci-ui">Invia e-mail</span>, inserisci server e mittente, quindi salva. |
-| <span class="ci-ui">Reimpostazione della password via e-mail</span> è disattivata. | Attivala nella stessa sezione. |
-| Non è stato inviato alcun messaggio di prova con le impostazioni attuali oppure, dopo l'invio, è cambiata un'impostazione o la password SMTP. | <span class="ci-ui">Invia e-mail di prova</span>. |
+| Il canale e-mail è disattivato oppure manca il server SMTP o il mittente. | [Notifiche → E-mail](./notifications#e-mail-smtp): attiva <span class="ci-ui" data-key="NtfEmailEnabled">Invia e-mail</span>, inserisci server e mittente, quindi salva. |
+| <span class="ci-ui" data-key="NtfEmailPasswordReset">Reimpostazione della password via e-mail</span> è disattivata. | Attivala nella stessa sezione. |
+| Non è stato inviato alcun messaggio di prova con le impostazioni attuali oppure, dopo l'invio, è cambiata un'impostazione o la password SMTP. | <span class="ci-ui" data-key="NtfSendTestEmail">Invia e-mail di prova</span>. |
 | L'ultimo test non è riuscito. | Correggi le impostazioni e ripeti il test. |
-| Non è noto alcun indirizzo pubblico da usare per il link (modalità centralizzata). | Imposta `ContextIndex:PublicBaseUrl` o <span class="ci-ui">Indirizzo pubblico di ContextIndex</span> in Notifiche → Generali. |
+| Non è noto alcun indirizzo pubblico da usare per il link (modalità centralizzata). | Imposta `ContextIndex:PublicBaseUrl` o <span class="ci-ui" data-key="NtfPublicBaseUrl">Indirizzo pubblico di ContextIndex</span> in Notifiche → Generali. |
 
 I codici di recupero, la reimpostazione da parte di un amministratore e la riga di comando funzionano comunque ([Recupero della password](./password-recovery)).
 
@@ -46,13 +46,13 @@ su quali progetti.
 
 | Ruolo | Suggerimento nel modulo | Cosa consente |
 |---|---|---|
-| <span class="ci-ui">Amministratore</span> | <span class="ci-ui">Accesso completo, inclusi utenti, impostazioni e tutti i progetti.</span> | Accesso a tutti i progetti (lettura e gestione) senza concessioni e a tutte le pagine di amministrazione (Amministrazione, IA e le pagine riservate agli amministratori in Monitoraggio e Sviluppatori). |
-| <span class="ci-ui">Manutentore</span> | <span class="ci-ui">Gestisce i progetti con una concessione di gestione; legge i progetti concessi.</span> | Legge i progetti con una concessione di lettura o gestione; modifica progetti, cartelle e indicizzazione dei progetti con una concessione di gestione. |
-| <span class="ci-ui">Lettore</span> | <span class="ci-ui">Legge i progetti concessi e non ne gestisce nessuno: il ruolo limita ogni concessione, anche le concessioni di gestione ai suoi gruppi del provider di identità.</span> | Legge (ricerca, esplora, grafo, Chat IA, API, MCP) i progetti per i quali ha una concessione. Una concessione di gestione, anche se assegnata a un gruppo, dà a un lettore solo l'accesso in lettura. |
+| <span class="ci-ui" data-key="RoleAdministrator">Amministratore</span> | <span class="ci-ui" data-key="RoleAdministratorHint">Accesso completo, inclusi utenti, impostazioni e tutti i progetti.</span> | Accesso a tutti i progetti (lettura e gestione) senza concessioni e a tutte le pagine di amministrazione (Amministrazione, IA e le pagine riservate agli amministratori in Monitoraggio e Sviluppatori). |
+| <span class="ci-ui" data-key="RoleMaintainer">Manutentore</span> | <span class="ci-ui" data-key="RoleMaintainerHint">Gestisce i progetti con una concessione di gestione; legge i progetti concessi.</span> | Legge i progetti con una concessione di lettura o gestione; modifica progetti, cartelle e indicizzazione dei progetti con una concessione di gestione. |
+| <span class="ci-ui" data-key="RoleReader">Lettore</span> | <span class="ci-ui" data-key="RoleReaderHint">Legge i progetti concessi e non ne gestisce nessuno: il ruolo limita ogni concessione, anche le concessioni di gestione ai suoi gruppi del provider di identità.</span> | Legge (ricerca, esplora, grafo, Chat IA, API, MCP) i progetti per i quali ha una concessione. Una concessione di gestione, anche se assegnata a un gruppo, dà a un lettore solo l'accesso in lettura. |
 
 :::info[Accesso negato per impostazione predefinita]
 
-Un utente che non è amministratore non vede **alcun progetto** finché una concessione non gli dà accesso: <span class="ci-ui">Nessun permesso esplicito. Gli amministratori possono accedere a tutto; gli altri utenti necessitano di una concessione.</span>
+Un utente che non è amministratore non vede **alcun progetto** finché una concessione non gli dà accesso: <span class="ci-ui" data-key="NoPermissions">Nessun permesso esplicito. Gli amministratori possono accedere a tutto; gli altri utenti necessitano di una concessione.</span>
 
 Le chiavi API e i token OAuth dei client MCP remoti consentono sempre e solo la lettura, qualunque sia il ruolo del proprietario. Una chiave API limitata
 ad alcuni progetti può leggere solo quelli che il proprietario può ancora leggere. Vedi [Accesso API](../user-guide/api-access).
@@ -73,20 +73,20 @@ ad alcuni progetti può leggere solo quelli che il proprietario può ancora legg
   ]}
 />
 
-1. <span class="ci-ui">Nome utente</span> con l'indirizzo e-mail sotto. Il tuo account ha il badge <span class="ci-ui">tu</span>.
-2. <span class="ci-ui">Ruolo</span>: Amministratore (viola, con uno scudo), Manutentore o Lettore.
-3. <span class="ci-ui">Stato</span>: <span class="ci-ui">Attivo</span>, <span class="ci-ui">Disattivato</span> o
-   <span class="ci-ui">Bloccato</span>. Gli account creati tramite [Single Sign-On](./single-sign-on) hanno anche il badge
-   <span class="ci-ui">esterno</span>. Gli account locali possono avere un badge per i codici di recupero: <span class="ci-ui">Codici in sospeso</span> (<span
-   class="ci-ui">L'utente salva un nuovo set di codici di recupero al prossimo accesso.</span>) oppure, quando rimangono al massimo due codici inutilizzati,
+1. <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span> con l'indirizzo e-mail sotto. Il tuo account ha il badge <span class="ci-ui" data-key="You">tu</span>.
+2. <span class="ci-ui" data-key="PrincipalRole">Ruolo</span>: Amministratore (viola, con uno scudo), Manutentore o Lettore.
+3. <span class="ci-ui" data-key="AiStatus">Stato</span>: <span class="ci-ui" data-key="DatabaseActive">Attivo</span>, <span class="ci-ui" data-key="Disabled">Disattivato</span> o
+   <span class="ci-ui" data-key="LockedOut">Bloccato</span>. Gli account creati tramite [Single Sign-On](./single-sign-on) hanno anche il badge
+   <span class="ci-ui" data-key="ExternalAccount">esterno</span>. Gli account locali possono avere un badge per i codici di recupero: <span class="ci-ui" data-key="RecoveryCodesPending">Codici in sospeso</span> (<span
+   class="ci-ui" data-key="RecoveryCodesPendingHint">L'utente salva un nuovo set di codici di recupero al prossimo accesso.</span>) oppure, quando rimangono al massimo due codici inutilizzati,
    <span class="ci-ui">… codici rimasti</span>.
-4. <span class="ci-ui">Ultimo accesso</span> e <span class="ci-ui">Creato</span>.
-5. I pulsanti della riga: <span class="ci-ui">Sblocca</span> (solo per un account bloccato), <span class="ci-ui">Modifica</span>,
-   <span class="ci-ui">Reimposta password</span>, <span class="ci-ui">Rigenera i codici di recupero</span> e <span class="ci-ui">Reimposta i metodi di accesso</span> (solo per gli account locali; l'ultimo solo se l'account ha un metodo), e <span class="ci-ui">Elimina</span> (non disponibile
+4. <span class="ci-ui" data-key="LastLogin">Ultimo accesso</span> e <span class="ci-ui" data-key="Created">Creato</span>.
+5. I pulsanti della riga: <span class="ci-ui" data-key="UnlockUser">Sblocca</span> (solo per un account bloccato), <span class="ci-ui" data-key="Edit">Modifica</span>,
+   <span class="ci-ui" data-key="ResetPassword">Reimposta password</span>, <span class="ci-ui" data-key="RegenerateRecoveryCodes">Rigenera i codici di recupero</span> e <span class="ci-ui" data-key="ResetSignInMethods">Reimposta i metodi di accesso</span> (solo per gli account locali; l'ultimo solo se l'account ha un metodo), e <span class="ci-ui" data-key="Delete">Elimina</span> (non disponibile
    per il tuo account).
 
-La colonna <span class="ci-ui">Metodi di accesso</span> (tra <span class="ci-ui">Stato</span> e <span class="ci-ui">Ultimo accesso</span>) mostra cosa ha configurato un account locale oltre alla password: badge con il numero di passkey, app di autenticazione, indirizzi e-mail
-per i codici e numeri per gli SMS, oppure <span class="ci-ui">Solo password</span>. Gli account Single Sign-On mostrano <span class="ci-ui">Presso il provider di identità</span>. I metodi consentiti e obbligatori si impostano in [Metodi di accesso](./sign-in-methods).
+La colonna <span class="ci-ui" data-key="NavSignInMethods">Metodi di accesso</span> (tra <span class="ci-ui" data-key="AiStatus">Stato</span> e <span class="ci-ui" data-key="LastLogin">Ultimo accesso</span>) mostra cosa ha configurato un account locale oltre alla password: badge con il numero di passkey, app di autenticazione, indirizzi e-mail
+per i codici e numeri per gli SMS, oppure <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Solo password</span>. Gli account Single Sign-On mostrano <span class="ci-ui" data-key="SignInMethodsAtProvider">Presso il provider di identità</span>. I metodi consentiti e obbligatori si impostano in [Metodi di accesso](./sign-in-methods).
 
 <Screenshot
   name="users/sign-in-methods"
@@ -100,27 +100,27 @@ per i codici e numeri per gli SMS, oppure <span class="ci-ui">Solo password</spa
   ]}
 />
 
-1. Un badge dei codici di recupero: <span class="ci-ui">Codici in sospeso</span> o <span class="ci-ui">… codici rimasti</span>.
+1. Un badge dei codici di recupero: <span class="ci-ui" data-key="RecoveryCodesPending">Codici in sospeso</span> o <span class="ci-ui">… codici rimasti</span>.
 2. I metodi dell'account, un badge per tipo con il relativo numero (passkey, app di autenticazione, codice via e-mail, codice via SMS).
-3. <span class="ci-ui">Solo password</span>: nessun secondo fattore e nessuna passkey.
-4. <span class="ci-ui">Rigenera i codici di recupero</span> ([più avanti](#regenerate-recovery-codes)).
-5. <span class="ci-ui">Reimposta i metodi di accesso</span> ([più avanti](#reset-sign-in-methods)).
+3. <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Solo password</span>: nessun secondo fattore e nessuna passkey.
+4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Rigenera i codici di recupero</span> ([più avanti](#regenerate-recovery-codes)).
+5. <span class="ci-ui" data-key="ResetSignInMethods">Reimposta i metodi di accesso</span> ([più avanti](#reset-sign-in-methods)).
 
-Puoi ordinare le colonne <span class="ci-ui">Nome utente</span>, <span class="ci-ui">Nome visualizzato</span>, <span class="ci-ui">Ultimo accesso</span> e
-<span class="ci-ui">Creato</span>.
+Puoi ordinare le colonne <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span>, <span class="ci-ui" data-key="DisplayName">Nome visualizzato</span>, <span class="ci-ui" data-key="LastLogin">Ultimo accesso</span> e
+<span class="ci-ui" data-key="Created">Creato</span>.
 
 | Stato | Significato | Cosa fare |
 |---|---|---|
-| <span class="ci-ui">Attivo</span> | L'account può accedere. | |
-| <span class="ci-ui">Disattivato</span> | Un amministratore lo ha disattivato. Non può accedere, le sue chiavi API smettono di funzionare e una sessione aperta termina al controllo successivo (entro un minuto). | <span class="ci-ui">Modifica</span> → <span class="ci-ui">Attivato</span>. |
-| <span class="ci-ui">Bloccato</span> | 5 password errate consecutive; l'account viene bloccato per 15 minuti. In modalità locale, gli accessi dalla stessa macchina non bloccano mai un account. | Attendi 15 minuti oppure seleziona <span class="ci-ui">Sblocca</span> ([più avanti](#unlock-an-account)). Sul server, [`contextindex unlock <user>`](../cli/users) ha lo stesso effetto (anche `contextindex reset-password` sblocca l'account). Anche la reimpostazione della password da questa pagina rimuove il blocco e azzera il conteggio degli accessi non riusciti. |
+| <span class="ci-ui" data-key="DatabaseActive">Attivo</span> | L'account può accedere. | |
+| <span class="ci-ui" data-key="Disabled">Disattivato</span> | Un amministratore lo ha disattivato. Non può accedere, le sue chiavi API smettono di funzionare e una sessione aperta termina al controllo successivo (entro un minuto). | <span class="ci-ui" data-key="Edit">Modifica</span> → <span class="ci-ui" data-key="Enabled">Attivato</span>. |
+| <span class="ci-ui" data-key="LockedOut">Bloccato</span> | 5 password errate consecutive; l'account viene bloccato per 15 minuti. In modalità locale, gli accessi dalla stessa macchina non bloccano mai un account. | Attendi 15 minuti oppure seleziona <span class="ci-ui" data-key="UnlockUser">Sblocca</span> ([più avanti](#unlock-an-account)). Sul server, [`contextindex unlock <user>`](../cli/users) ha lo stesso effetto (anche `contextindex reset-password` sblocca l'account). Anche la reimpostazione della password da questa pagina rimuove il blocco e azzera il conteggio degli accessi non riusciti. |
 
 ## Sblocca un account {#unlock-an-account}
 
-Un account bloccato ha il pulsante <span class="ci-ui">Sblocca</span> (un lucchetto; per gli screen reader <span class="ci-ui">Sblocca …</span>)
+Un account bloccato ha il pulsante <span class="ci-ui" data-key="UnlockUser">Sblocca</span> (un lucchetto; per gli screen reader <span class="ci-ui">Sblocca …</span>)
 nella propria riga. È visibile solo agli amministratori. Rimuove subito il blocco e azzera il conteggio degli accessi non riusciti, **senza** cambiare la
 password o terminare le sessioni dell'utente, esattamente come [`contextindex unlock`](../cli/users). L'operazione è confermata dal messaggio
-<span class="ci-ui">… è stato sbloccato e può accedere di nuovo.</span> e lo stato passa ad <span class="ci-ui">Attivo</span>. L'azione
+<span class="ci-ui">… è stato sbloccato e può accedere di nuovo.</span> e lo stato passa ad <span class="ci-ui" data-key="DatabaseActive">Attivo</span>. L'azione
 viene registrata nel registro di audit come `user.unlocked` e notificata come modifica amministrativa (`security.admin_change`).
 
 ## Crea un utente {#create-a-user}
@@ -140,12 +140,12 @@ viene registrata nel registro di audit come `user.unlocked` e notificata come mo
 
 | # | Campo | Regole | Note |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Nome utente</span> | Obbligatorio, massimo 64 caratteri; lettere, cifre e `- . _ @ +`; univoco. | Usato per accedere. Non può essere modificato in seguito. |
-| 2 | <span class="ci-ui">Nome visualizzato</span> | Facoltativo, massimo 120 caratteri. | Mostrato nell'interfaccia e nel registro di audit. Se vuoto, viene usato il nome utente. |
-| 3 | <span class="ci-ui">E-mail</span> | Facoltativo, massimo 256 caratteri. | Necessario per le notifiche e-mail. Più account possono condividere lo stesso indirizzo. |
-| 4 | <span class="ci-ui">Ruolo</span> | Amministratore, Manutentore o Lettore (predefinito: Lettore). | Il suggerimento sotto il campo spiega il ruolo selezionato. |
-| 5 | <span class="ci-ui">Password</span> | <span class="ci-ui">Almeno 12 caratteri, di cui almeno 4 diversi.</span> | Nessun'altra regola: puoi usare frasi lunghe come password. |
-| 6 | <span class="ci-ui">Salva</span> | Attivo dopo l'inserimento di un nome utente e di una password. | Quindi <span class="ci-ui">Utente … creato.</span> |
+| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span> | Obbligatorio, massimo 64 caratteri; lettere, cifre e `- . _ @ +`; univoco. | Usato per accedere. Non può essere modificato in seguito. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Nome visualizzato</span> | Facoltativo, massimo 120 caratteri. | Mostrato nell'interfaccia e nel registro di audit. Se vuoto, viene usato il nome utente. |
+| 3 | <span class="ci-ui" data-key="Email">E-mail</span> | Facoltativo, massimo 256 caratteri. | Necessario per le notifiche e-mail. Più account possono condividere lo stesso indirizzo. |
+| 4 | <span class="ci-ui" data-key="PrincipalRole">Ruolo</span> | Amministratore, Manutentore o Lettore (predefinito: Lettore). | Il suggerimento sotto il campo spiega il ruolo selezionato. |
+| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | <span class="ci-ui" data-key="PasswordRules">Almeno 12 caratteri, di cui almeno 4 diversi.</span> | Nessun'altra regola: puoi usare frasi lunghe come password. |
+| 6 | <span class="ci-ui" data-key="PluginCredentialSave">Salva</span> | Attivo dopo l'inserimento di un nome utente e di una password. | Quindi <span class="ci-ui">Utente … creato.</span> |
 
 Un nuovo utente non vede alcun progetto finché non aggiungi un [permesso sui progetti](#project-permissions). Al primo accesso l'utente salva 10
 [codici di recupero](./password-recovery#recovery-codes) prima di qualsiasi altra operazione e configura un secondo fattore se richiesto da [Metodi di
@@ -163,19 +163,19 @@ accesso](./sign-in-methods). All'indirizzo e-mail vengono inviati anche i link p
   ]}
 />
 
-1. <span class="ci-ui">Nome utente</span>: sola lettura.
-2. <span class="ci-ui">Ruolo</span>: ha effetto immediato; le sessioni aperte dell'utente vengono disconnesse al controllo successivo.
-3. <span class="ci-ui">Attivato</span>: se spento, disattiva l'account (stato <span class="ci-ui">Disattivato</span>).
+1. <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span>: sola lettura.
+2. <span class="ci-ui" data-key="PrincipalRole">Ruolo</span>: ha effetto immediato; le sessioni aperte dell'utente vengono disconnesse al controllo successivo.
+3. <span class="ci-ui" data-key="Enabled">Attivato</span>: se spento, disattiva l'account (stato <span class="ci-ui" data-key="Disabled">Disattivato</span>).
 
-Puoi modificare anche <span class="ci-ui">Nome visualizzato</span> ed <span class="ci-ui">E-mail</span>. Il salvataggio è confermato dal messaggio
+Puoi modificare anche <span class="ci-ui" data-key="DisplayName">Nome visualizzato</span> ed <span class="ci-ui" data-key="Email">E-mail</span>. Il salvataggio è confermato dal messaggio
 <span class="ci-ui">Utente … aggiornato.</span>
 
 ## Reimposta una password {#reset-a-password}
 
-Il pulsante con la chiave di un account locale apre <span class="ci-ui">Reimposta la password di …</span> con <span class="ci-ui">Nuova password</span>
-e <span class="ci-ui">Conferma password</span> (valgono le stesse regole descritte sopra). Se i valori sono diversi, viene mostrato <span class="ci-msg">Le password non coincidono.</span> e <span class="ci-ui">Reimposta password</span> rimane disattivato. Al termine: <span class="ci-ui">La password di … è stata reimpostata.</span> Le altre sessioni dell'utente terminano al controllo successivo. La reimpostazione rimuove anche un eventuale blocco e l'elenco mostra subito l'account come
-<span class="ci-ui">Attivo</span>. I codici di recupero dell'utente smettono di funzionare: al prossimo accesso l'utente ne salva un nuovo set (la
-riga mostra <span class="ci-ui">Codici in sospeso</span> fino a quel momento). I secondi fattori rimangono; per rimuovere anche quelli, usa
+Il pulsante con la chiave di un account locale apre <span class="ci-ui">Reimposta la password di …</span> con <span class="ci-ui" data-key="NewPassword">Nuova password</span>
+e <span class="ci-ui" data-key="ConfirmPassword">Conferma password</span> (valgono le stesse regole descritte sopra). Se i valori sono diversi, viene mostrato <span class="ci-msg" data-key="PasswordMismatch">Le password non coincidono.</span> e <span class="ci-ui" data-key="ResetPassword">Reimposta password</span> rimane disattivato. Al termine: <span class="ci-ui">La password di … è stata reimpostata.</span> Le altre sessioni dell'utente terminano al controllo successivo. La reimpostazione rimuove anche un eventuale blocco e l'elenco mostra subito l'account come
+<span class="ci-ui" data-key="DatabaseActive">Attivo</span>. I codici di recupero dell'utente smettono di funzionare: al prossimo accesso l'utente ne salva un nuovo set (la
+riga mostra <span class="ci-ui" data-key="RecoveryCodesPending">Codici in sospeso</span> fino a quel momento). I secondi fattori rimangono; per rimuovere anche quelli, usa
 [Reimposta i metodi di accesso](#reset-sign-in-methods).
 
 Gli account [Single Sign-On](./single-sign-on) non hanno una password in ContextIndex né un pulsante di reimpostazione. Se l'unico amministratore ha
@@ -183,13 +183,13 @@ perso la password, reimpostala sul server con [`contextindex reset-password`](..
 
 ## Rigenera i codici di recupero {#regenerate-recovery-codes}
 
-Il pulsante con lo scudo <span class="ci-ui">Rigenera i codici di recupero</span> chiede conferma: <span class="ci-ui">I codici di recupero attuali di … smettono subito di funzionare. … vede e salva un nuovo set al prossimo accesso.</span> Usalo quando i codici di un utente potrebbero essere stati visti da altre persone.
+Il pulsante con lo scudo <span class="ci-ui" data-key="RegenerateRecoveryCodes">Rigenera i codici di recupero</span> chiede conferma: <span class="ci-ui">I codici di recupero attuali di … smettono subito di funzionare. … vede e salva un nuovo set al prossimo accesso.</span> Usalo quando i codici di un utente potrebbero essere stati visti da altre persone.
 Al termine: <span class="ci-ui">I codici di recupero di … sono stati invalidati; i nuovi codici verranno mostrati al prossimo accesso.</span> Gli amministratori
 non vedono mai i nuovi codici: li vede solo l'utente. L'azione viene registrata come `user.recovery-codes-regenerated`.
 
 ## Reimposta i metodi di accesso {#reset-sign-in-methods}
 
-Per un utente che ha perso il telefono o la passkey **e** i codici di recupero. Il pulsante con l'impronta digitale <span class="ci-ui">Reimposta i metodi di accesso</span> chiede <span class="ci-ui">Rimuovere tutte le passkey e tutti i secondi fattori di …? Le sue sessioni terminano; al prossimo accesso salva nuovi codici di recupero e configura di nuovo un secondo fattore, se richiesto.</span> Al termine: <span class="ci-ui">I metodi di accesso di … sono stati reimpostati.</span> Anche i dispositivi ricordati vengono dimenticati. La password rimane; reimpostala separatamente se necessario. L'azione viene registrata come
+Per un utente che ha perso il telefono o la passkey **e** i codici di recupero. Il pulsante con l'impronta digitale <span class="ci-ui" data-key="ResetSignInMethods">Reimposta i metodi di accesso</span> chiede <span class="ci-ui">Rimuovere tutte le passkey e tutti i secondi fattori di …? Le sue sessioni terminano; al prossimo accesso salva nuovi codici di recupero e configura di nuovo un secondo fattore, se richiesto.</span> Al termine: <span class="ci-ui">I metodi di accesso di … sono stati reimpostati.</span> Anche i dispositivi ricordati vengono dimenticati. La password rimane; reimpostala separatamente se necessario. L'azione viene registrata come
 `user.sign-in-methods-reset` (metodi: precedenti → nessuno). Quando nessuno può accedere per eseguire questa operazione, esegui `contextindex reset-sign-in-methods <user>`
 sul server ([CLI](../cli/users#reset-sign-in-methods)).
 
@@ -205,8 +205,8 @@ Una **concessione** (un permesso su un progetto) dà a un **soggetto** accesso a
 
 - **Soggetto**: un singolo utente, un ruolo (tutti gli utenti con il ruolo Manutentore o Lettore) o un gruppo del provider di identità (tutti gli utenti il cui
   claim groups all'accesso contiene il nome del gruppo).
-- **Livello**: <span class="ci-ui">Lettura</span> (ricerca, esplorazione, grafo, chat IA, API e MCP sul progetto) o <span
-  class="ci-ui">Gestisci</span> (Lettura, più la modifica delle impostazioni, delle cartelle e delle esclusioni del progetto e l'avvio dell'indicizzazione). Non esiste un
+- **Livello**: <span class="ci-ui" data-key="AccessRead">Lettura</span> (ricerca, esplorazione, grafo, chat IA, API e MCP sul progetto) o <span
+  class="ci-ui" data-key="Manage">Gestisci</span> (Lettura, più la modifica delle impostazioni, delle cartelle e delle esclusioni del progetto e l'avvio dell'indicizzazione). Non esiste un
   livello di scrittura separato: i contenuti indicizzati vengono modificati solo tramite l'indicizzazione delle sorgenti.
 - **Limite massimo**: il ruolo dell'utente limita ciò che ogni concessione permette di fare ([vedi sotto](#the-role-caps-every-grant)). Una concessione limitata dal ruolo viene mantenuta
   così com'è e il suo livello effettivo viene mostrato accanto.
@@ -214,7 +214,7 @@ Una **concessione** (un permesso su un progetto) dà a un **soggetto** accesso a
 Senza una concessione, un utente che non è amministratore non vede alcun progetto. Le concessioni vengono verificate a ogni accesso, quindi una concessione nuova o revocata
 ha effetto entro pochi secondi, anche sulle sessioni aperte, sulle chiavi API e sui client MCP dell'utente.
 
-<span class="ci-ui">Concedere l'accesso in lettura o gestione per progetto (o * per tutti i progetti) a utenti, ruoli o gruppi del provider di identità. Il ruolo di un utente limita ogni concessione: la gestione ha effetto solo per i manutentori e vale come lettura per i lettori, anche tramite gruppi.</span>
+<span class="ci-ui" data-key="ProjectPermissionsHint">Concedere l'accesso in lettura o gestione per progetto (o * per tutti i progetti) a utenti, ruoli o gruppi del provider di identità. Il ruolo di un utente limita ogni concessione: la gestione ha effetto solo per i manutentori e vale come lettura per i lettori, anche tramite gruppi.</span>
 
 <Screenshot
   name="users/permissions"
@@ -231,15 +231,15 @@ ha effetto entro pochi secondi, anche sulle sessioni aperte, sulle chiavi API e 
 
 | # | Campo | Valori |
 |---|---|---|
-| 1 | <span class="ci-ui">Progetto</span> | <span class="ci-ui">Tutti i progetti (*)</span> (predefinito) o un singolo progetto, mostrato come `Name (id)`. Tutti i progetti include anche i progetti creati in seguito. |
-| 2 | <span class="ci-ui">Tipo di soggetto</span> | <span class="ci-ui">Utente</span>, <span class="ci-ui">Ruolo</span> o <span class="ci-ui">Gruppo</span>. |
-| 3 | Soggetto | Utente: un account (`user name (display name)`). Ruolo: Manutentore o Lettore (gli amministratori non hanno bisogno di concessioni). Gruppo: il nome del gruppo così come viene inviato dal provider di identità, con il suggerimento <span class="ci-ui">Nome del gruppo dal provider di identità (claim groups).</span>, fino a un massimo di 256 caratteri. |
-| 4 | <span class="ci-ui">Livello di accesso</span> | <span class="ci-ui">Lettura</span> o <span class="ci-ui">Gestisci</span> (Gestisci include Lettura). Con Gestisci, una nota avvisa quando la concessione non consentirà la gestione: per un utente Lettore o per il ruolo Lettore <span class="ci-ui">Il ruolo Lettore consente solo la lettura, quindi questa concessione vale come Lettura. Porta il ruolo a Manutentore perché possa gestire.</span>, per un gruppo <span class="ci-ui">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span> |
-| 5 | <span class="ci-ui">Concedi</span> | Attivo quando viene scelto un soggetto. Segue il messaggio <span class="ci-ui">Permesso concesso.</span> Concedere di nuovo lo stesso progetto allo stesso soggetto modifica il livello. |
-| 6 | L'elenco | <span class="ci-ui">Progetto</span>, <span class="ci-ui">Tipo di soggetto</span>, <span class="ci-ui">Soggetto</span>, <span class="ci-ui">Livello di accesso</span>, <span class="ci-ui">Creato</span> e <span class="ci-ui">Revoca</span>. Una concessione limitata dal ruolo mostra il livello concesso in grigio e il livello effettivo sotto, ad esempio <span class="ci-ui">Effettivo: Lettura. Il ruolo Lettore non consente di più.</span>; una concessione Gestisci a un gruppo mostra <span class="ci-ui">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span> |
+| 1 | <span class="ci-ui" data-key="GroupBy_project">Progetto</span> | <span class="ci-ui" data-key="AllProjectsWildcard">Tutti i progetti (*)</span> (predefinito) o un singolo progetto, mostrato come `Name (id)`. Tutti i progetti include anche i progetti creati in seguito. |
+| 2 | <span class="ci-ui" data-key="PrincipalType">Tipo di soggetto</span> | <span class="ci-ui" data-key="GroupBy_user">Utente</span>, <span class="ci-ui" data-key="PrincipalRole">Ruolo</span> o <span class="ci-ui" data-key="GxGroup">Gruppo</span>. |
+| 3 | Soggetto | Utente: un account (`user name (display name)`). Ruolo: Manutentore o Lettore (gli amministratori non hanno bisogno di concessioni). Gruppo: il nome del gruppo così come viene inviato dal provider di identità, con il suggerimento <span class="ci-ui" data-key="GroupHint">Nome del gruppo dal provider di identità (claim groups).</span>, fino a un massimo di 256 caratteri. |
+| 4 | <span class="ci-ui" data-key="AccessLevel">Livello di accesso</span> | <span class="ci-ui" data-key="AccessRead">Lettura</span> o <span class="ci-ui" data-key="Manage">Gestisci</span> (Gestisci include Lettura). Con Gestisci, una nota avvisa quando la concessione non consentirà la gestione: per un utente Lettore o per il ruolo Lettore <span class="ci-ui">Il ruolo Lettore consente solo la lettura, quindi questa concessione vale come Lettura. Porta il ruolo a Manutentore perché possa gestire.</span>, per un gruppo <span class="ci-ui" data-key="GrantGroupManageByRole">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span> |
+| 5 | <span class="ci-ui" data-key="Grant">Concedi</span> | Attivo quando viene scelto un soggetto. Segue il messaggio <span class="ci-ui" data-key="PermissionGranted">Permesso concesso.</span> Concedere di nuovo lo stesso progetto allo stesso soggetto modifica il livello. |
+| 6 | L'elenco | <span class="ci-ui" data-key="GroupBy_project">Progetto</span>, <span class="ci-ui" data-key="PrincipalType">Tipo di soggetto</span>, <span class="ci-ui" data-key="Principal">Soggetto</span>, <span class="ci-ui" data-key="AccessLevel">Livello di accesso</span>, <span class="ci-ui" data-key="Created">Creato</span> e <span class="ci-ui" data-key="Revoke">Revoca</span>. Una concessione limitata dal ruolo mostra il livello concesso in grigio e il livello effettivo sotto, ad esempio <span class="ci-ui">Effettivo: Lettura. Il ruolo Lettore non consente di più.</span>; una concessione Gestisci a un gruppo mostra <span class="ci-ui" data-key="GrantGroupManageByRole">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span> |
 
-<span class="ci-ui">Revoca</span> chiede <span class="ci-ui">Revocare il permesso di … su …?</span> e conferma con
-<span class="ci-ui">Permesso revocato.</span> Le modifiche hanno effetto entro pochi secondi, anche sulle sessioni aperte. La revoca rimuove solo quella concessione: un
+<span class="ci-ui" data-key="Revoke">Revoca</span> chiede <span class="ci-ui">Revocare il permesso di … su …?</span> e conferma con
+<span class="ci-ui" data-key="PermissionRevoked">Permesso revocato.</span> Le modifiche hanno effetto entro pochi secondi, anche sulle sessioni aperte. La revoca rimuove solo quella concessione: un
 utente che accede al progetto anche tramite un'altra concessione (propria, del suo ruolo o di un gruppo) mantiene l'accesso previsto da quest'ultima.
 Per ridurre il livello, concedi di nuovo lo stesso progetto allo stesso soggetto con l'altro livello. L'eliminazione di un progetto rimuove le relative concessioni
 (`project.access-removed`); l'eliminazione di un utente rimuove le concessioni assegnate direttamente all'utente. Ogni concessione e revoca viene registrata come
@@ -276,7 +276,7 @@ La pagina lo indica nei punti pertinenti:
 
 - **L'elenco delle concessioni**: una concessione Gestisci a un utente Lettore o al ruolo Lettore mostra Gestisci in grigio e, sotto,
   <span class="ci-ui">Effettivo: Lettura. Il ruolo Lettore non consente di più.</span>; una concessione Gestisci a un gruppo riporta la nota <span
-  class="ci-ui">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span>
+  class="ci-ui" data-key="GrantGroupManageByRole">Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</span>
 - **Il modulo di concessione** ti avvisa prima di concedere Gestisci a un utente Lettore, al ruolo Lettore o a un gruppo (i testi sono nella tabella
   [sopra](#project-permissions)).
 - **Il suggerimento sul ruolo** Lettore nel modulo utente lo indica a sua volta.
@@ -300,7 +300,7 @@ all'utente); una concessione da sola non permette mai a un Lettore di gestire:
 - **Gli account con accesso aziendale** ricevono il ruolo dai gruppi del provider di identità a ogni accesso. Aggiungi la persona a un gruppo elencato in
   `ContextIndex:Oidc:MaintainerGroups`, oppure inserisci il suo gruppo nell'elenco ([Single sign-on](./single-sign-on)). Un ruolo modificato in questa pagina
   verrebbe sostituito all'accesso successivo.
-- **Account locali**: <span class="ci-ui">Modifica</span> → <span class="ci-ui">Ruolo</span> → <span class="ci-ui">Manutentore</span>.
+- **Account locali**: <span class="ci-ui" data-key="Edit">Modifica</span> → <span class="ci-ui" data-key="PrincipalRole">Ruolo</span> → <span class="ci-ui" data-key="RoleMaintainer">Manutentore</span>.
 
 Gli amministratori gestiscono sempre ogni progetto e l'ultimo amministratore attivo non può essere disattivato, declassato o eliminato, quindi nessun progetto
 rimane mai senza qualcuno che possa gestirlo.
@@ -309,19 +309,19 @@ rimane mai senza qualcuno che possa gestirlo.
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">Non è possibile disattivare o declassare il proprio account.</span> | Hai modificato il tuo account disattivando *Attivo* o scegliendo un altro ruolo. | Chiedi a un altro amministratore. |
-| <span class="ci-msg">È richiesto almeno un amministratore attivo.</span> | La modifica non lascerebbe alcun amministratore attivo. | Assegna prima il ruolo di amministratore a un altro account. |
-| <span class="ci-msg">Non è possibile eliminare il proprio account.</span> | | Chiedi a un altro amministratore. |
-| <span class="ci-msg">È richiesto almeno un amministratore.</span> | Hai provato a eliminare l'ultimo amministratore. | Crea prima un altro amministratore. |
+| <span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Non è possibile disattivare o declassare il proprio account.</span> | Hai modificato il tuo account disattivando *Attivo* o scegliendo un altro ruolo. | Chiedi a un altro amministratore. |
+| <span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">È richiesto almeno un amministratore attivo.</span> | La modifica non lascerebbe alcun amministratore attivo. | Assegna prima il ruolo di amministratore a un altro account. |
+| <span class="ci-msg" data-key="Svc_UserCannotDeleteSelf">Non è possibile eliminare il proprio account.</span> | | Chiedi a un altro amministratore. |
+| <span class="ci-msg" data-key="Svc_UserLastAdministrator">È richiesto almeno un amministratore.</span> | Hai provato a eliminare l'ultimo amministratore. | Crea prima un altro amministratore. |
 | `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | La password non rispetta una regola (mostrata nel campo della password). | Usa una password più lunga. |
 | `Username '…' is already taken.` | Il nome utente esiste già. | Scegli un altro nome utente. |
-| <span class="ci-msg">È richiesto un soggetto.</span> | Non è stato scelto alcun utente, ruolo o gruppo, oppure il nome del gruppo supera i 256 caratteri. | Scegli un soggetto. |
-| <span class="ci-msg">Utente sconosciuto.</span> / <span class="ci-msg">Ruolo sconosciuto.</span> | Nel frattempo l'utente è stato eliminato oppure è stato inviato un ruolo non valido (API). | Ricarica la pagina. |
-| <span class="ci-msg">È richiesto il permesso di amministratore.</span> | La richiesta non proviene da un amministratore. | Accedi come amministratore. |
+| <span class="ci-msg" data-key="Svc_PermissionPrincipalRequired">È richiesto un soggetto.</span> | Non è stato scelto alcun utente, ruolo o gruppo, oppure il nome del gruppo supera i 256 caratteri. | Scegli un soggetto. |
+| <span class="ci-msg" data-key="Svc_PermissionUnknownUser">Utente sconosciuto.</span> / <span class="ci-msg" data-key="Svc_RoleUnknown">Ruolo sconosciuto.</span> | Nel frattempo l'utente è stato eliminato oppure è stato inviato un ruolo non valido (API). | Ricarica la pagina. |
+| <span class="ci-msg" data-key="AdministratorRequired">È richiesto il permesso di amministratore.</span> | La richiesta non proviene da un amministratore. | Accedi come amministratore. |
 
 ## Casi d'uso {#use-cases}
 
-- **Un collega legge tutto.** Crea un Lettore e concedi <span class="ci-ui">Tutti i progetti (*)</span> con Lettura.
+- **Un collega legge tutto.** Crea un Lettore e concedi <span class="ci-ui" data-key="AllProjectsWildcard">Tutti i progetti (*)</span> con Lettura.
 - **Un responsabile del team mantiene due progetti.** Crea un Manutentore e concedi ciascun progetto con Gestisci.
 - **Un processo CI esegue ricerche in un progetto.** Crea un Lettore, ad esempio `ci-service`, concedi il progetto con Lettura, accedi una volta con quell'utente e
   crea una [chiave API](../user-guide/api-access) limitata al progetto.

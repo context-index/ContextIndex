@@ -68,8 +68,8 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 - Utilize PostgreSQL para um servidor de equipa, com uma função própria para o ContextIndex, em vez do superutilizador.
 - Para as bases de dados dos projetos, utilize uma função de aprovisionamento com `CREATEDB` (sem privilégios de superutilizador) e uma **função de execução** separada sem essa permissão
   ([Ligações de base de dados](./database-connections)). O ContextIndex lê e escreve nas bases de dados dos projetos apenas com a função de execução.
-- Encripte a ligação ao servidor de base de dados: <span class="ci-ui">Modo SSL/TLS</span> em *Exigir* com
-  <span class="ci-ui">Validação de certificados</span> em *Autoridade de certificação e nome do anfitrião*, e o certificado de raiz do servidor em
+- Encripte a ligação ao servidor de base de dados: <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> em *Exigir* com
+  <span class="ci-ui" data-key="CertificateValidation">Validação de certificados</span> em *Autoridade de certificação e nome do anfitrião*, e o certificado de raiz do servidor em
   `<data>/certificates` quando não estiver no arquivo de certificados fidedignos do sistema.
 - Mantenha a cadeia de ligação numa variável de ambiente ou num cofre de segredos, nunca em `appsettings.json` sob controlo de versões.
 - Mantenha `ContextIndex:Database:Migrations:AutomaticUpgrade` em `Safe`, para que um esquema PostgreSQL só seja atualizado depois de confirmar uma

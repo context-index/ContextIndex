@@ -249,28 +249,43 @@ public sealed partial class DocsPartC
             { "check", $"[data-testid=hf-emb-hit][data-repo='{DocsStandIns.CompatibleRepository}'] [data-testid=hf-emb-check-button]" },
         });
 
-        // The check of the compatible repository, then of the incompatible one.
-        foreach (var (repository, shot) in new[] { (DocsStandIns.CompatibleRepository, "embeddings/hf-check-ok"), (DocsStandIns.IncompatibleRepository, "embeddings/hf-check-incompatible") })
+        // The check of the compatible repository, then of the incompatible one (each capture call names its screenshot literally, so
+        // the media tool maps the call to it).
+        var checkRegions = new Regions
+        {
+            { "facts", "[data-testid=hf-emb-facts]" },
+            { "file", "[data-testid=hf-emb-file]" },
+            { "verdict", "[data-testid=hf-emb-verdict]" },
+            { "checks", "[data-testid=hf-emb-checks]" },
+            { "download", "[data-testid=hf-emb-download-button]" },
+        };
+        async Task<bool> OpenCheckAsync(string repository, string shot)
         {
             var hit = page.Locator($"[data-testid=hf-emb-hit][data-repo='{repository}']");
             if (await hit.CountAsync() == 0)
             {
                 log($"    {shot} [{variant}]: {repository} is not among the results; the previous capture is kept");
-                continue;
+                return false;
             }
             await hit.Locator("[data-testid=hf-emb-check-button]").ClickAsync();
             await page.Locator("[data-testid=hf-emb-verdict]").WaitForAsync(new() { Timeout = 120_000 });
             await SettleAsync(page);
-            await DetailAsync(page, variant, shot, "[data-testid=hf-emb-dialog]", new Regions
-            {
-                { "facts", "[data-testid=hf-emb-facts]" },
-                { "file", "[data-testid=hf-emb-file]" },
-                { "verdict", "[data-testid=hf-emb-verdict]" },
-                { "checks", "[data-testid=hf-emb-checks]" },
-                { "download", "[data-testid=hf-emb-download-button]" },
-            }, focus: true);
+            return true;
+        }
+        async Task BackToResultsAsync()
+        {
             await page.Locator("[data-testid=hf-emb-back]").ClickAsync();
             await page.Locator("[data-testid=hf-emb-hit]").First.WaitForAsync();
+        }
+        if (await OpenCheckAsync(DocsStandIns.CompatibleRepository, "embeddings/hf-check-ok"))
+        {
+            await DetailAsync(page, variant, "embeddings/hf-check-ok", "[data-testid=hf-emb-dialog]", checkRegions, focus: true);
+            await BackToResultsAsync();
+        }
+        if (await OpenCheckAsync(DocsStandIns.IncompatibleRepository, "embeddings/hf-check-incompatible"))
+        {
+            await DetailAsync(page, variant, "embeddings/hf-check-incompatible", "[data-testid=hf-emb-dialog]", checkRegions, focus: true);
+            await BackToResultsAsync();
         }
         await page.Keyboard.PressAsync("Escape");
         await page.WaitForTimeoutAsync(300);

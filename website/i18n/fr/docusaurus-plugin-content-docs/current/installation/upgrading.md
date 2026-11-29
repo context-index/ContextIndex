@@ -135,15 +135,15 @@ continuent de fonctionner.
 ## Depuis l'application {#from-the-application}
 
 Une installation directe (une archive de version extraite, exécutée comme service Windows, service systemd, agent launchd ou dans une console)
-peut installer elle-même une version plus récente : **Administration → Mises à jour**, <span class="ci-ui">Installer la mise à jour</span>, puis
-<span class="ci-ui">Redémarrer et installer</span> (ou `contextindex updates install <version>` et `contextindex updates install-restart`).
+peut installer elle-même une version plus récente : **Administration → Mises à jour**, <span class="ci-ui" data-key="UpdInstButton">Installer la mise à jour</span>, puis
+<span class="ci-ui" data-key="UpdInstRestart">Redémarrer et installer</span> (ou `contextindex updates install <version>` et `contextindex updates install-restart`).
 Elle suit les mêmes règles que la procédure manuelle ci-dessous, de manière automatisée :
 
 | Étape manuelle | Installation depuis l'application |
 |---|---|
 | Vérifier le téléchargement | SHA-256 comparé à `SHA256SUMS.txt` et à l'empreinte fournie par GitHub, puis démarrage de test des deux nouveaux programmes sur cette machine. |
 | Installer à côté de l'ancienne version, jamais par-dessus | Extraction dans `<folder>.update-<version>` à côté de l'installation (structure à lien sous Linux/macOS : `contextindex-<version>-<rid>` et le lien `current`). |
-| Sauvegarder | La nouvelle version sauvegarde SQLite (sauvegarde vérifiée) avant la mise à niveau ; PostgreSQL nécessite votre `pg_dump` et la confirmation <span class="ci-ui">J'ai sauvegardé chaque base de données PostgreSQL (pg_dump)</span>. |
+| Sauvegarder | La nouvelle version sauvegarde SQLite (sauvegarde vérifiée) avant la mise à niveau ; PostgreSQL nécessite votre `pg_dump` et la confirmation <span class="ci-ui" data-key="UpdInstConfirmBackup">J'ai sauvegardé chaque base de données PostgreSQL (pg_dump)</span>. |
 | Arrêter, faire pointer le service vers le nouveau dossier, démarrer | Un seul redémarrage : les dossiers sont permutés pendant qu'aucun processus ContextIndex ne s'exécute (Windows : un script PowerShell auxiliaire une fois le processus terminé) ; le gestionnaire de services (code de sortie 75) ou ContextIndex démarre la nouvelle version. |
 | Conserver l'ancien dossier pour pouvoir revenir en arrière | Conservé sous `<folder>.previous-<version>` ; **retour automatique à la version précédente** si la nouvelle version ne démarre pas, y compris pour la base de données SQLite qu'elle a mise à niveau. |
 
@@ -270,7 +270,7 @@ et le superutilisateur `postgres` possède son propre mot de passe (`CONTEXTINDE
 
 Les volumes créés **avant** ce changement continuent de fonctionner, mais ContextIndex s'y connecte toujours en tant que superutilisateur `contextindex` (le
 superutilisateur d'amorçage de l'image ; PostgreSQL ne peut pas lui retirer son droit de superutilisateur, et les scripts d'initialisation ne s'exécutent jamais sur un volume existant). La
-vérification <span class="ci-ui">Privilège de création de base de données</span> de la connexion enregistrée affiche alors
+vérification <span class="ci-ui" data-key="CheckCreateDatabase">Privilège de création de base de données</span> de la connexion enregistrée affiche alors
 <span class="ci-ui">'contextindex' est un superutilisateur (un rôle disposant uniquement de CREATEDB suffit et est plus sûr).</span> Pour faire passer un tel volume à un
 rôle distinct pour l'application, par exemple `contextindex_app` :
 
@@ -298,8 +298,8 @@ Ensuite :
    `CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (le superutilisateur `contextindex` conserve son mot de passe ; la
    variable n'est lue que lors de l'initialisation d'un volume).
 2. Redémarrez : `docker compose $F up -d`.
-3. Modifiez la connexion PostgreSQL enregistrée (**Administration → Connexions aux bases de données**) : <span class="ci-ui">Utilisateur de provisionnement</span>
-   `contextindex_app` avec le nouveau mot de passe, puis <span class="ci-ui">Retester la connexion enregistrée</span>. Toutes les vérifications réussissent, et la
+3. Modifiez la connexion PostgreSQL enregistrée (**Administration → Connexions aux bases de données**) : <span class="ci-ui" data-key="ProvisioningUser">Utilisateur de provisionnement</span>
+   `contextindex_app` avec le nouveau mot de passe, puis <span class="ci-ui" data-key="RetestConnection">Retester la connexion enregistrée</span>. Toutes les vérifications réussissent, et la
    remarque concernant le superutilisateur disparaît.
 4. Vous pouvez également modifier le mot de passe du superutilisateur (`ALTER ROLE contextindex PASSWORD '…'`), puisque ContextIndex le connaissait jusqu'à présent.
 

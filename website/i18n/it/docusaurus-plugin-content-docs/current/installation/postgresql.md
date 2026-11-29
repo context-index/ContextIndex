@@ -22,10 +22,10 @@ salva anche il server specificato in Connessioni ai database, così i nuovi prog
 
 | Requisito | Motivo | Verifica |
 |---|---|---|
-| PostgreSQL **13 o successivo** | Funzionalità richieste dallo schema | <span class="ci-ui">Versione di PostgreSQL</span> |
-| Estensione **pgvector** installata sul server | Vettori e relativo indice HNSW | <span class="ci-ui">pgvector disponibile</span> |
-| pgvector abilitato in `template1` (oppure un superutente o pgvector contrassegnato come attendibile) | Un nuovo database di progetto deve poter abilitare pgvector; pgvector non è un'estensione attendibile | <span class="ci-ui">pgvector nei nuovi database</span> |
-| Un ruolo con **CREATEDB** (l'utente di provisioning) | Ogni progetto ha un proprio database, creato da questo ruolo, che ne è anche il proprietario | <span class="ci-ui">Privilegio di creazione di database</span> |
+| PostgreSQL **13 o successivo** | Funzionalità richieste dallo schema | <span class="ci-ui" data-key="CheckServerVersion">Versione di PostgreSQL</span> |
+| Estensione **pgvector** installata sul server | Vettori e relativo indice HNSW | <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponibile</span> |
+| pgvector abilitato in `template1` (oppure un superutente o pgvector contrassegnato come attendibile) | Un nuovo database di progetto deve poter abilitare pgvector; pgvector non è un'estensione attendibile | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector nei nuovi database</span> |
+| Un ruolo con **CREATEDB** (l'utente di provisioning) | Ogni progetto ha un proprio database, creato da questo ruolo, che ne è anche il proprietario | <span class="ci-ui" data-key="CheckCreateDatabase">Privilegio di creazione di database</span> |
 | Connessioni sufficienti (`max_connections`) | Ogni processo ContextIndex mantiene dei pool di connessioni | La sezione *Connessioni* di Connessioni ai database |
 
 L'installazione di pgvector su Windows, Debian/Ubuntu, Red Hat, macOS, Docker e servizi cloud gestiti è descritta passo passo in
@@ -90,12 +90,12 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 
 | Modalità | Significato |
 |---|---|
-| <span class="ci-ui">Richiedi</span> | Connessione crittografata. Con convalida del certificato <span class="ci-ui">Autorità di certificazione e nome host</span> (predefinita), <span class="ci-ui">Autorità di certificazione</span> o <span class="ci-ui">Nessuna (solo crittografia)</span>. |
-| <span class="ci-ui">Preferisci (TLS se offerto)</span> | Connessione crittografata quando il server offre TLS; il certificato non viene convalidato. |
-| <span class="ci-ui">Disattiva (non crittografato)</span> | Nessun TLS. Solo sulla stessa macchina o all'interno di una rete Docker. |
+| <span class="ci-ui" data-key="TlsRequire">Richiedi</span> | Connessione crittografata. Con convalida del certificato <span class="ci-ui" data-key="ValidateFull">Autorità di certificazione e nome host</span> (predefinita), <span class="ci-ui" data-key="ValidateCa">Autorità di certificazione</span> o <span class="ci-ui" data-key="ValidateNone">Nessuna (solo crittografia)</span>. |
+| <span class="ci-ui" data-key="TlsPrefer">Preferisci (TLS se offerto)</span> | Connessione crittografata quando il server offre TLS; il certificato non viene convalidato. |
+| <span class="ci-ui" data-key="TlsDisable">Disattiva (non crittografato)</span> | Nessun TLS. Solo sulla stessa macchina o all'interno di una rete Docker. |
 
 Se il certificato del server è emesso da una tua autorità di certificazione, inserisci il certificato radice (`.crt`, `.pem` o `.cer`) nella
-cartella `certificates` della [directory dei dati](../administration/data-directory) e selezionalo come <span class="ci-ui">Certificato radice</span>.
+cartella `certificates` della [directory dei dati](../administration/data-directory) e selezionalo come <span class="ci-ui" data-key="RootCertificate">Certificato radice</span>.
 Altrimenti viene usato l'archivio certificati attendibili del sistema operativo. La configurazione al primo avvio offre le tre modalità con convalida completa
 tramite l'archivio certificati attendibili del sistema operativo; puoi scegliere un certificato radice in seguito in Connessioni ai database.
 
@@ -103,8 +103,8 @@ tramite l'archivio certificati attendibili del sistema operativo; puoi scegliere
 
 ### Nella configurazione al primo avvio {#in-the-first-run-setup}
 
-Scegli <span class="ci-ui">Usa invece PostgreSQL</span>, inserisci host, porta, utente di provisioning, relativa password, nome del database
-di gestione e modalità TLS, quindi seleziona <span class="ci-ui">Verifica e usa PostgreSQL</span>. Ogni campo e verifica è spiegato in
+Scegli <span class="ci-ui" data-key="SetupUsePostgres">Usa invece PostgreSQL</span>, inserisci host, porta, utente di provisioning, relativa password, nome del database
+di gestione e modalità TLS, quindi seleziona <span class="ci-ui" data-key="SetupUsePostgresSubmit">Verifica e usa PostgreSQL</span>. Ogni campo e verifica è spiegato in
 [Configurazione al primo avvio](../getting-started/first-run-setup#postgresql).
 
 ### Tramite configurazione {#by-configuration}
@@ -126,26 +126,26 @@ In **Amministrazione → Connessioni ai database**, l'unica connessione PostgreS
 
 | Campo | Valore predefinito | Significato |
 |---|---|---|
-| <span class="ci-ui">Nome host o indirizzo IP</span> | – | Il server |
-| <span class="ci-ui">Porta</span> | 5432 | Da 1 a 65535 |
-| <span class="ci-ui">Utente di provisioning</span> | – | <span class="ci-ui">Richiede CREATEDB; è proprietario dei database di progetto e del relativo schema.</span> |
-| <span class="ci-ui">Password</span> | – | <span class="ci-ui">Memorizzata in forma crittografata; non viene mai più mostrata.</span> Se lasci il campo vuoto durante la modifica, la password memorizzata viene mantenuta. |
-| <span class="ci-ui">Utente di runtime (consigliato)</span> | vuoto | <span class="ci-ui">Un ruolo con privilegi limitati, senza CREATEDB, per tutte le letture e scritture; vuoto = l'utente di provisioning.</span> |
-| <span class="ci-ui">Password di runtime</span> | – | Abilitata quando viene inserito un utente di runtime |
-| <span class="ci-ui">Modalità SSL/TLS</span> | Richiedi | <span class="ci-ui">Richiedere TLS per i server raggiunti tramite rete.</span> |
-| <span class="ci-ui">Convalida del certificato</span> | Autorità di certificazione e nome host | Solo con Richiedi |
-| <span class="ci-ui">Certificato radice</span> | Archivio certificati attendibili del sistema operativo | File della cartella `certificates` |
-| <span class="ci-ui">Timeout di connessione</span> | 15 s | Da 1 a 300 s |
-| <span class="ci-ui">Database di manutenzione</span> | `postgres` | <span class="ci-ui">Usato per le verifiche a livello di server e per CREATE DATABASE (di solito postgres).</span> |
+| <span class="ci-ui" data-key="HostOrIp">Nome host o indirizzo IP</span> | – | Il server |
+| <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> | 5432 | Da 1 a 65535 |
+| <span class="ci-ui" data-key="ProvisioningUser">Utente di provisioning</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Richiede CREATEDB; è proprietario dei database di progetto e del relativo schema.</span> |
+| <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Memorizzata in forma crittografata; non viene mai più mostrata.</span> Se lasci il campo vuoto durante la modifica, la password memorizzata viene mantenuta. |
+| <span class="ci-ui" data-key="RuntimeUser">Utente di runtime (consigliato)</span> | vuoto | <span class="ci-ui" data-key="RuntimeUserHint">Un ruolo con privilegi limitati, senza CREATEDB, per tutte le letture e scritture; vuoto = l'utente di provisioning.</span> |
+| <span class="ci-ui" data-key="RuntimePassword">Password di runtime</span> | – | Abilitata quando viene inserito un utente di runtime |
+| <span class="ci-ui" data-key="TlsMode">Modalità SSL/TLS</span> | Richiedi | <span class="ci-ui" data-key="TlsModeHint">Richiedere TLS per i server raggiunti tramite rete.</span> |
+| <span class="ci-ui" data-key="CertificateValidation">Convalida del certificato</span> | Autorità di certificazione e nome host | Solo con Richiedi |
+| <span class="ci-ui" data-key="RootCertificate">Certificato radice</span> | Archivio certificati attendibili del sistema operativo | File della cartella `certificates` |
+| <span class="ci-ui" data-key="ConnectionTimeout">Timeout di connessione</span> | 15 s | Da 1 a 300 s |
+| <span class="ci-ui" data-key="MaintenanceDatabase">Database di manutenzione</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Usato per le verifiche a livello di server e per CREATE DATABASE (di solito postgres).</span> |
 
-<span class="ci-ui">Verifica connessione</span> esegue undici verifiche e non modifica nulla sul server. <span class="ci-ui">Autorizza un test di provisioning</span>
+<span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span> esegue undici verifiche e non modifica nulla sul server. <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizza un test di provisioning</span>
 crea inoltre un database temporaneo `ci_probe_…`, abilita pgvector, usa una tabella (come utente di runtime)
-e infine rimuove il database. <span class="ci-ui">Salva modifiche</span> esegue prima le verifiche e rifiuta di salvare un utente di provisioning privo di CREATEDB.
+e infine rimuove il database. <span class="ci-ui" data-key="SaveChanges">Salva modifiche</span> esegue prima le verifiche e rifiuta di salvare un utente di provisioning privo di CREATEDB.
 Tutte le verifiche e i messaggi con le relative soluzioni: [I controlli della connessione PostgreSQL non riescono](../troubleshooting/postgresql-connection). La pagina
 stessa: [Connessioni ai database](../administration/database-connections).
 
 Poi scegli PostgreSQL come opzione predefinita per i nuovi progetti nella sezione *Nuovi progetti* della stessa pagina, oppure per ciascun progetto nella procedura
-guidata (<span class="ci-ui">Database della conoscenza</span>).
+guidata (<span class="ci-ui" data-key="KnowledgeDatabase">Database della conoscenza</span>).
 
 ## Il budget delle connessioni {#the-connection-budget}
 
@@ -158,7 +158,7 @@ Ogni processo ContextIndex (l'host web, ogni comando CLI e ogni server MCP local
 
 PostgreSQL accetta 100 connessioni per impostazione predefinita (`max_connections`), di cui 3 riservate ai superutenti. Più processi possono superare
 questo limite; a quel punto le nuove connessioni falliscono con `sorry, too many clients already`. Connessioni ai database mostra il caso peggiore per la tua configurazione nella
-sezione *Connessioni* (<span class="ci-ui">Il server può esaurire le connessioni</span>), indicando cosa modificare:
+sezione *Connessioni* (<span class="ci-ui" data-key="DbConnBudgetExceeded">Il server può esaurire le connessioni</span>), indicando cosa modificare:
 
 - imposta `Maximum Pool Size=20` (o un valore simile) nella stringa di connessione del database di gestione;
 - riduci `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` o `ContextIndex:Storage:PostgresMaxOpenDatabases`;

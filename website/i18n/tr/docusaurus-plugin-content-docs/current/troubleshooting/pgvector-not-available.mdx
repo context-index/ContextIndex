@@ -22,21 +22,21 @@ PostgreSQL bağlantısının denetimlerinde ([ilk çalıştırma kurulumu](../ge
   ]}
 />
 
-1. <span class="ci-ui">pgvector kullanılabilir</span>: uzantı sunucuda yüklü mü?
-2. <span class="ci-ui">Yeni veritabanlarında pgvector</span>: yeni bir proje veritabanında uzantı etkinleştirilebilir mi?
+1. <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector kullanılabilir</span>: uzantı sunucuda yüklü mü?
+2. <span class="ci-ui" data-key="CheckPgvectorInstallable">Yeni veritabanlarında pgvector</span>: yeni bir proje veritabanında uzantı etkinleştirilebilir mi?
 
 Mesajların tam metinleri ve her birinin anlamı:
 
 | Denetim | Durum | Mesaj | Anlamı |
 |---|---|---|---|
-| pgvector kullanılabilir | <span class="ci-ui">Başarısız</span> | <span class="ci-msg">pgvector uzantısı sunucuda yüklü değil. Bu PostgreSQL sürümü için pgvector paketini yükleyin.</span> | Sunucuda pgvector dosyaları yok. [pgvector'ü yükleyin](#install-pgvector). |
-| Yeni veritabanlarında pgvector | <span class="ci-ui">Bilinmiyor – test edilmedi</span> | <span class="ci-msg">Test edilmedi (pgvector kullanılamıyor).</span> | Yukarıdaki satırın sonucudur. |
-| pgvector kullanılabilir | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">pgvector 0.8.7 kullanılabilir.</span> | Yüklü (sunucudaki sürüm). |
-| Yeni veritabanlarında pgvector | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">pgvector 0.8.7, template1 içinde yüklü: yeni proje veritabanları bunu devralır.</span> | CREATEDB iznine sahip bir rol için önerilen durumdur. |
-| Yeni veritabanlarında pgvector | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">Süper kullanıcılar yeni veritabanlarında pgvector'ü etkinleştirebilir.</span> | Hazırlık kullanıcısı bir süper kullanıcıdır. |
-| Yeni veritabanlarında pgvector | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">pgvector güvenilir bir uzantıdır: yeni bir proje veritabanının sahibi onu etkinleştirebilir.</span> | Uzantı bu sunucuda güvenilir olarak işaretlenmiştir. |
-| Yeni veritabanlarında pgvector | <span class="ci-ui">İzin verilmiyor</span> | <span class="ci-msg">pgvector bu sunucuda güvenilir bir uzantı değil: yalnızca bir süper kullanıcı etkinleştirebilir. template1 içine yükleyin (yeni veritabanları devralır) veya güvenilir olarak işaretleyin.</span> | Yüklü, ancak yalnızca CREATEDB iznine sahip bir rol uzantıyı etkinleştiremez. [Uzantıyı template1 içinde etkinleştirin](#enable-pgvector-for-new-databases-template1). |
-| Yeni veritabanlarında pgvector | <span class="ci-ui">İzin verilmiyor</span> | <span class="ci-msg">pgvector güvenilir, ancak bu rol veritabanı oluşturamıyor (ve sahiplenemiyor).</span> | Role CREATEDB izni verin: `ALTER ROLE "name" CREATEDB;` |
+| pgvector kullanılabilir | <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> | <span class="ci-msg" data-key="Svc_PgVectorMissing">pgvector uzantısı sunucuda yüklü değil. Bu PostgreSQL sürümü için pgvector paketini yükleyin.</span> | Sunucuda pgvector dosyaları yok. [pgvector'ü yükleyin](#install-pgvector). |
+| Yeni veritabanlarında pgvector | <span class="ci-ui" data-key="CheckUnknown">Bilinmiyor – test edilmedi</span> | <span class="ci-msg" data-key="Svc_PgVectorNotTested">Test edilmedi (pgvector kullanılamıyor).</span> | Yukarıdaki satırın sonucudur. |
+| pgvector kullanılabilir | <span class="ci-ui" data-key="CheckVerified">Doğrulandı</span> | <span class="ci-msg">pgvector 0.8.7 kullanılabilir.</span> | Yüklü (sunucudaki sürüm). |
+| Yeni veritabanlarında pgvector | <span class="ci-ui" data-key="CheckVerified">Doğrulandı</span> | <span class="ci-msg">pgvector 0.8.7, template1 içinde yüklü: yeni proje veritabanları bunu devralır.</span> | CREATEDB iznine sahip bir rol için önerilen durumdur. |
+| Yeni veritabanlarında pgvector | <span class="ci-ui" data-key="CheckVerified">Doğrulandı</span> | <span class="ci-msg" data-key="Svc_PgVectorSuperuser">Süper kullanıcılar yeni veritabanlarında pgvector'ü etkinleştirebilir.</span> | Hazırlık kullanıcısı bir süper kullanıcıdır. |
+| Yeni veritabanlarında pgvector | <span class="ci-ui" data-key="CheckVerified">Doğrulandı</span> | <span class="ci-msg" data-key="Svc_PgVectorTrusted">pgvector güvenilir bir uzantıdır: yeni bir proje veritabanının sahibi onu etkinleştirebilir.</span> | Uzantı bu sunucuda güvenilir olarak işaretlenmiştir. |
+| Yeni veritabanlarında pgvector | <span class="ci-ui" data-key="CheckNotPermitted">İzin verilmiyor</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector bu sunucuda güvenilir bir uzantı değil: yalnızca bir süper kullanıcı etkinleştirebilir. template1 içine yükleyin (yeni veritabanları devralır) veya güvenilir olarak işaretleyin.</span> | Yüklü, ancak yalnızca CREATEDB iznine sahip bir rol uzantıyı etkinleştiremez. [Uzantıyı template1 içinde etkinleştirin](#enable-pgvector-for-new-databases-template1). |
+| Yeni veritabanlarında pgvector | <span class="ci-ui" data-key="CheckNotPermitted">İzin verilmiyor</span> | <span class="ci-msg" data-key="Svc_PgVectorTrustedNoCreate">pgvector güvenilir, ancak bu rol veritabanı oluşturamıyor (ve sahiplenemiyor).</span> | Role CREATEDB izni verin: `ALTER ROLE "name" CREATEDB;` |
 
 Yönetim veritabanının kendisi test edildiğinde (Yönetim → Veritabanı), mesajlar
 <span class="ci-msg">… erişilebilir, ancak pgvector uzantısı sunucuda yüklü değil.</span> veya
@@ -165,7 +165,7 @@ Bir süper kullanıcı (örneğin `postgres`) olarak `template1` veritabanına b
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-ContextIndex'te bağlantıyı yeniden test edin: <span class="ci-ui">Yeni veritabanlarında pgvector</span> satırında artık şu mesaj görünür:
+ContextIndex'te bağlantıyı yeniden test edin: <span class="ci-ui" data-key="CheckPgvectorInstallable">Yeni veritabanlarında pgvector</span> satırında artık şu mesaj görünür:
 <span class="ci-msg">pgvector 0.8.7, template1 içinde yüklü: yeni proje veritabanları bunu devralır.</span>
 
 :::caution[Uzantıyı güvenilir olarak işaretleme]
@@ -198,8 +198,8 @@ SELECT extversion FROM pg_extension WHERE extname = 'vector';
 SELECT rolname, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = 'contextindex';
 ```
 
-Ardından ContextIndex'te yeniden <span class="ci-ui">Bağlantıyı test et</span> seçeneğini seçin. Her iki pgvector satırında da
-<span class="ci-ui">Doğrulandı</span> yazmalıdır.
+Ardından ContextIndex'te yeniden <span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> seçeneğini seçin. Her iki pgvector satırında da
+<span class="ci-ui" data-key="CheckVerified">Doğrulandı</span> yazmalıdır.
 
 ## pgvector'ü daha sonra güncelleme {#updating-pgvector-later}
 
@@ -251,7 +251,7 @@ Her komutu çalıştırmadan önce kontrol edin ve mümkünse komutları önce b
 
 | Belirti | Neden | Çözüm |
 |---|---|---|
-| Yüklü, ancak <span class="ci-ui">pgvector kullanılabilir</span> denetimi hâlâ başarısız oluyor | pgvector **başka bir** PostgreSQL sürümü için derlenmiş veya yüklenmiş (makinede birden fazla sürüm var). | `SELECT version();` komutunun bildirdiği sürüm için yükleyin (Windows'ta `PGROOT`, Linux ve macOS'ta `PG_CONFIG`, doğru numaralı paket). |
+| Yüklü, ancak <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector kullanılabilir</span> denetimi hâlâ başarısız oluyor | pgvector **başka bir** PostgreSQL sürümü için derlenmiş veya yüklenmiş (makinede birden fazla sürüm var). | `SELECT version();` komutunun bildirdiği sürüm için yükleyin (Windows'ta `PGROOT`, Linux ve macOS'ta `PG_CONFIG`, doğru numaralı paket). |
 | `CREATE EXTENSION` çalıştırılırken `could not open extension control file ".../vector.control"` | Yukarıdakiyle aynı: dosyalar bu sunucunun uzantı klasöründe değil. | Yukarıdaki gibi. |
 | `permission denied to create extension "vector"` | Rol bir süper kullanıcı değil ve pgvector güvenilir değil. | Bir süper kullanıcı olarak [uzantıyı template1 içinde etkinleştirin](#enable-pgvector-for-new-databases-template1). |
 | Docker: görüntü değiştirildikten sonra hâlâ pgvector yok | Kapsayıcı hâlâ eski görüntüyü çalıştırıyor. | Veri birimini koruyarak kapsayıcıyı yeniden oluşturun (`docker compose up -d --force-recreate`). |

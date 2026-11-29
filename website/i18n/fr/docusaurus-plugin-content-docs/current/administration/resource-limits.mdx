@@ -40,23 +40,23 @@ La section liste chaque appareil de l'ordinateur, trouvé au démarrage de Conte
 [moniteur système](../user-guide/system-monitor) : le **processeur**, chaque **GPU** (intégré ou dédié, de n'importe quel fabricant) et chaque
 **NPU**. Chaque appareil a une limite, **80 % par défaut** :
 
-- <span class="ci-ui">Processeur (CPU)</span> : la limite CPU de chaque fonction et de chaque modèle sans limite propre (80 % par défaut).
-- <span class="ci-ui">Limite GPU</span> (en haut) : la valeur par défaut de chaque GPU et NPU. Le champ propre d'un appareil la remplace pour cet appareil, par
+- <span class="ci-ui" data-key="ResLimCpuDevice">Processeur (CPU)</span> : la limite CPU de chaque fonction et de chaque modèle sans limite propre (80 % par défaut).
+- <span class="ci-ui" data-key="ResLimGpu">Limite GPU</span> (en haut) : la valeur par défaut de chaque GPU et NPU. Le champ propre d'un appareil la remplace pour cet appareil, par
   exemple 50 % pour un GPU intégré qui gère aussi l'affichage. Un champ vide affiche la valeur héritée.
-- Chaque appareil indique aussi ce qu'il fait actuellement, actualisé toutes les quelques secondes : <span class="ci-ui">Utilisation (toutes les applications)</span>,
-  <span class="ci-ui">Part de ContextIndex</span> (sa propre utilisation mesurée là où le système d'exploitation la communique par processus, sous Windows ; sinon la
-  part du temps pendant laquelle ses appels se sont exécutés, marquée *chronométré*) et <span class="ci-ui">Attente due à la limite (dernière minute)</span>. Un appareil sur lequel du travail a attendu
-  affiche le badge <span class="ci-ui">Limité</span>.
+- Chaque appareil indique aussi ce qu'il fait actuellement, actualisé toutes les quelques secondes : <span class="ci-ui" data-key="ResLimUtilization">Utilisation (toutes les applications)</span>,
+  <span class="ci-ui" data-key="ResLimOwnShare">Part de ContextIndex</span> (sa propre utilisation mesurée là où le système d'exploitation la communique par processus, sous Windows ; sinon la
+  part du temps pendant laquelle ses appels se sont exécutés, marquée *chronométré*) et <span class="ci-ui" data-key="ResLimWaited">Attente due à la limite (dernière minute)</span>. Un appareil sur lequel du travail a attendu
+  affiche le badge <span class="ci-ui" data-key="PluginPermissionSummary_limited">Limité</span>.
 
 Les limites des appareils sont enregistrées sous l'identité stable de l'appareil (son adresse PCI, sinon son UUID, sinon son nom), jamais sous le LUID de l'adaptateur
 Windows, qui change à chaque redémarrage. Un appareil absent pour le moment (un GPU externe débranché) conserve sa limite et est affiché comme
-<span class="ci-ui">Absent</span> ; videz le champ pour supprimer la limite.
+<span class="ci-ui" data-key="ResLimDeviceMissing">Absent</span> ; videz le champ pour supprimer la limite.
 
 ### Utiliser le NPU {#npu}
 
-<span class="ci-ui">Utiliser le NPU</span> (désactivé par défaut) permet aux modèles qui peuvent s'exécuter sur le NPU de l'utiliser par défaut, ce qui laisse le GPU et le
+<span class="ci-ui" data-key="ResLimNpu">Utiliser le NPU</span> (désactivé par défaut) permet aux modèles qui peuvent s'exécuter sur le NPU de l'utiliser par défaut, ce qui laisse le GPU et le
 processeur libres. L'option est toujours affichée ; sur un ordinateur sans NPU, elle est désactivée avec la remarque
-<span class="ci-ui">Indisponible : cet ordinateur n'a pas de NPU.</span> Avec un NPU, la remarque indique pour les modèles d'embedding et les modèles de chat si
+<span class="ci-ui" data-key="ResLimNpuNoNpu">Indisponible : cet ordinateur n'a pas de NPU.</span> Avec un NPU, la remarque indique pour les modèles d'embedding et les modèles de chat si
 leur moteur peut l'utiliser. Les paramètres propres d'un modèle peuvent désactiver (ou activer) le NPU pour ce modèle.
 
 **Ce que les moteurs savent faire aujourd'hui** (déterminé à partir du moteur lui-même, jamais deviné) :
@@ -74,36 +74,36 @@ s'applique dès qu'un moteur l'utilise.
 
 La limite la plus spécifique l'emporte :
 
-1. **Projet** : sur la page d'un projet, <span class="ci-ui">Limites de ressources (ce projet)</span> définit la limite GPU et CPU des
+1. **Projet** : sur la page d'un projet, <span class="ci-ui" data-key="ResLimProjectTitle">Limites de ressources (ce projet)</span> définit la limite GPU et CPU des
    indexations de ce projet. La limite CPU d'un projet réduit ses propres processus de travail ; la limite CPU de l'indexation partagée par toutes les exécutions s'applique toujours.
-2. **Modèle** : le bouton <span class="ci-ui">Limites matérielles</span> d'un modèle de chat (*Administration → Modèles d'IA*) ou d'un modèle d'embedding
+2. **Modèle** : le bouton <span class="ci-ui" data-key="ResLimModelButton">Limites matérielles</span> d'un modèle de chat (*Administration → Modèles d'IA*) ou d'un modèle d'embedding
    (*Administration → Modèles d'embedding → Matériel*, dans la ligne du modèle) affiche les paramètres généraux que ce modèle utilise, avec leurs valeurs, et
-   <span class="ci-ui">Paramètres personnalisés pour ce modèle</span> : une limite par appareil (le processeur, chaque GPU et NPU) et
-   <span class="ci-ui">Utiliser le NPU pour ce modèle</span> (comme dans les paramètres généraux, activé ou désactivé ; disponible uniquement lorsque le moteur du modèle peut utiliser
+   <span class="ci-ui" data-key="ResLimModelCustom">Paramètres personnalisés pour ce modèle</span> : une limite par appareil (le processeur, chaque GPU et NPU) et
+   <span class="ci-ui" data-key="ResLimModelNpu">Utiliser le NPU pour ce modèle</span> (comme dans les paramètres généraux, activé ou désactivé ; disponible uniquement lorsque le moteur du modèle peut utiliser
    le NPU, sinon une remarque explique pourquoi). Les appareils laissés vides conservent la valeur générale. Le bouton affiche
-   <span class="ci-ui">Limites matérielles : personnalisées</span> lorsqu'un modèle a ses propres paramètres.
-3. **Fonction** : <span class="ci-ui">Par fonction</span> définit la limite GPU et CPU des embeddings et du chat. L'indexation a sa propre limite CPU
-   avec sa propre valeur par défaut de 50 %, définie sous <span class="ci-ui">Valeurs par défaut de l'indexation</span> ; la section la mentionne.
+   <span class="ci-ui" data-key="ResLimModelButtonCustom">Limites matérielles : personnalisées</span> lorsqu'un modèle a ses propres paramètres.
+3. **Fonction** : <span class="ci-ui" data-key="ResLimFeatures">Par fonction</span> définit la limite GPU et CPU des embeddings et du chat. L'indexation a sa propre limite CPU
+   avec sa propre valeur par défaut de 50 %, définie sous <span class="ci-ui" data-key="IndexingDefaults">Valeurs par défaut de l'indexation</span> ; la section la mentionne.
 4. **Appareil** : les paramètres matériels généraux ci-dessus.
-5. **Valeur par défaut du système** : la <span class="ci-ui">Limite GPU</span> (chaque GPU et NPU) et la limite du processeur.
+5. **Valeur par défaut du système** : la <span class="ci-ui" data-key="ResLimGpu">Limite GPU</span> (chaque GPU et NPU) et la limite du processeur.
 
 | Limite | Par défaut | Plage | Ce qu'elle limite |
 |---|---|---|---|
-| <span class="ci-ui">Limite GPU</span> (valeur par défaut du système) | **80 %** | 10–100 % | Chaque GPU et NPU sans limite propre. |
+| <span class="ci-ui" data-key="ResLimGpu">Limite GPU</span> (valeur par défaut du système) | **80 %** | 10–100 % | Chaque GPU et NPU sans limite propre. |
 | Limite de l'appareil (par GPU ou NPU) | vide (la limite GPU) | 10–100 % | Chaque fonction et chaque modèle sur cet appareil sans limite plus spécifique. |
-| <span class="ci-ui">Processeur (CPU)</span> | **80 %** | 10–100 % | Chaque fonction et chaque modèle sans limite CPU propre (un thread du processeur reste libre). |
-| <span class="ci-ui">Limite CPU de l'indexation</span> (sous <span class="ci-ui">Valeurs par défaut de l'indexation</span>) | 50 % | 10–100 % | Lecture, analyse et découpage des fichiers, analyse du code, liaison, calcul des empreintes des arbres de travail et embeddings sur le processeur, pour toutes les indexations ensemble ([Paramètres](./settings#indexing-defaults)). |
-| <span class="ci-ui">Limite GPU des embeddings</span> / <span class="ci-ui">Limite CPU des embeddings</span> | vide | 10–100 % | Embeddings des indexations et de la construction des espaces vectoriels ; processus d'embedding sur le processeur. |
-| <span class="ci-ui">Limite GPU du chat</span> / <span class="ci-ui">Limite CPU du chat</span> | vide | 10–100 % | Réponses des modèles de chat locaux (une limite plus basse fait apparaître les réponses plus lentement) ; leurs threads de génération. |
+| <span class="ci-ui" data-key="ResLimCpuDevice">Processeur (CPU)</span> | **80 %** | 10–100 % | Chaque fonction et chaque modèle sans limite CPU propre (un thread du processeur reste libre). |
+| <span class="ci-ui" data-key="IndexingMaxCpuPercent">Limite CPU de l'indexation</span> (sous <span class="ci-ui" data-key="IndexingDefaults">Valeurs par défaut de l'indexation</span>) | 50 % | 10–100 % | Lecture, analyse et découpage des fichiers, analyse du code, liaison, calcul des empreintes des arbres de travail et embeddings sur le processeur, pour toutes les indexations ensemble ([Paramètres](./settings#indexing-defaults)). |
+| <span class="ci-ui" data-key="ResLimEmbeddingGpu">Limite GPU des embeddings</span> / <span class="ci-ui" data-key="ResLimEmbeddingCpu">Limite CPU des embeddings</span> | vide | 10–100 % | Embeddings des indexations et de la construction des espaces vectoriels ; processus d'embedding sur le processeur. |
+| <span class="ci-ui" data-key="ResLimChatGpu">Limite GPU du chat</span> / <span class="ci-ui" data-key="ResLimChatCpu">Limite CPU du chat</span> | vide | 10–100 % | Réponses des modèles de chat locaux (une limite plus basse fait apparaître les réponses plus lentement) ; leurs threads de génération. |
 | Les paramètres personnalisés d'un modèle | aucun | 10–100 % par appareil | Ce modèle uniquement. |
 | Les limites d'un projet | vide | 10–100 % | Les indexations de ce projet. |
-| <span class="ci-ui">Utiliser le NPU</span> | désactivé | activé / désactivé | Voir [ci-dessus](#npu). |
-| <span class="ci-ui">Exécuter le travail en arrière-plan avec une priorité basse</span> | activé | activé / désactivé | Voir [ci-dessus](#meaning). |
+| <span class="ci-ui" data-key="ResLimNpu">Utiliser le NPU</span> | désactivé | activé / désactivé | Voir [ci-dessus](#npu). |
+| <span class="ci-ui" data-key="ResLimBackgroundPriority">Exécuter le travail en arrière-plan avec une priorité basse</span> | activé | activé / désactivé | Voir [ci-dessus](#meaning). |
 
 ## L'avertissement au-dessus de 80 % {#warning}
 
-Toute limite supérieure aux 80 % recommandés est autorisée, mais affichée en rouge : <span class="ci-ui">Au-dessus des 80 % recommandés</span>, avec les limites
-concernées et ce qu'elles peuvent provoquer (<span class="ci-ui">Tant que ContextIndex travaille avec ces limites, les autres applications, le bureau et cette page peuvent ralentir ou saccader.</span>). Les paramètres d'un modèle et ceux d'un projet affichent le même avertissement. La CLI affiche une ligne `warning:`, et
+Toute limite supérieure aux 80 % recommandés est autorisée, mais affichée en rouge : <span class="ci-ui" data-key="ResLimWarningTitle">Au-dessus des 80 % recommandés</span>, avec les limites
+concernées et ce qu'elles peuvent provoquer (<span class="ci-ui" data-key="ResLimWarningText">Tant que ContextIndex travaille avec ces limites, les autres applications, le bureau et cette page peuvent ralentir ou saccader.</span>). Les paramètres d'un modèle et ceux d'un projet affichent le même avertissement. La CLI affiche une ligne `warning:`, et
 l'API HTTP liste les limites dans `warnings` (voir [ci-dessous](#api)).
 
 ## Ce que cela coûte {#cost}

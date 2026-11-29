@@ -22,8 +22,8 @@ interactive sur **votre propre instance** à l'adresse `/api/docs`, générée �
 ## La référence interactive : /api/docs {#the-interactive-reference-apidocs}
 
 Ouvrez **`http(s)://<your host>/api/docs`** dans le navigateur, par exemple `http://127.0.0.1:5184/api/docs` sur une installation locale. Dans
-l'interface web, l'entrée <span class="ci-ui">Documentation de l'API</span> du menu latéral et le bouton du même nom sur la page
-<span class="ci-ui">Développeurs</span> l'ouvrent dans un nouvel onglet.
+l'interface web, l'entrée <span class="ci-ui" data-key="NavApiDocs">Documentation de l'API</span> du menu latéral et le bouton du même nom sur la page
+<span class="ci-ui" data-key="NavDevelopers">Développeurs</span> l'ouvrent dans un nouvel onglet.
 
 | Propriété | Comportement |
 |---|---|
@@ -61,7 +61,7 @@ affiche ces mêmes messages de service traduits.
 | Accès | Tout appelant authentifié : session du navigateur, clé d'API ou jeton d'accès OAuth. Les requêtes anonymes reçoivent `401`. |
 | Périmètre | Uniquement l'API HTTP sous `/api/v1`. Les points de terminaison des formulaires du navigateur sous `/account` et `/culture`, le point de terminaison MCP `/mcp` et les points de terminaison OAuth sous `/connect` n'en font pas partie. |
 
-Sur la page <span class="ci-ui">Développeurs</span>, le bouton <span class="ci-ui">OpenAPI (JSON)</span> l'ouvre dans le navigateur. Téléchargez
+Sur la page <span class="ci-ui" data-key="NavDevelopers">Développeurs</span>, le bouton <span class="ci-ui">OpenAPI (JSON)</span> l'ouvre dans le navigateur. Téléchargez
 le document pour un générateur de clients :
 
 ```bash
@@ -138,7 +138,7 @@ Toutes les valeurs par défaut et maximales : [Gestion des versions et limites]
 ## Exemples {#examples}
 
 Les exemples utilisent une clé d'API dans la variable d'environnement `CONTEXTINDEX_KEY` et une instance locale à l'adresse `http://127.0.0.1:5184`. Créez la
-clé sous <span class="ci-ui">Accès API</span> dans l'interface web (voir [Accès API](../user-guide/api-access.mdx)) ; le secret n'est affiché
+clé sous <span class="ci-ui" data-key="NavApiAccess">Accès API</span> dans l'interface web (voir [Accès API](../user-guide/api-access.mdx)) ; le secret n'est affiché
 qu'une seule fois.
 
 ### Recherche {#example-search}
@@ -181,7 +181,7 @@ La réponse (abrégée) :
   `collapseDuplicates`.
 - Lorsqu'un plugin de réordonnancement de la recherche est sélectionné pour les projets, `reranking` indique s'il a réordonné les premiers résultats
   (`status` `applied`, `fallback` ou `skipped`, avec `reranker`, `name`, `candidates`, `durationMs` et `reason`) ; les résultats réordonnés portent
-  `reranked` et `rerankScore`. Voir [Réordonnancement](../user-guide/search#reranking).
+  `reranked` et `rerankScore`. Voir [Réordonnancement](./user-guide/search#reranking).
 
 ### Lire un document {#example-document}
 

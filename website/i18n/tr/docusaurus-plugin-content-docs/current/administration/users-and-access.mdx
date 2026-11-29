@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Kullanıcılar ve Erişim**, yöneticinin hesap oluşturduğu, hesaplara rol verdiği ve hangi projeleri okuyabileceklerine veya yönetebileceklerine karar verdiği sayfadır.
 Kenar çubuğunda **Yönetim → Kullanıcılar ve Erişim** altında açın (adres: `/admin/users`). Yalnızca yöneticiler görebilir; sayfanın başlığı
-<span class="ci-ui">Kullanıcılar ve Erişim</span>, alt başlığı ise <span class="ci-ui">Hesaplar, roller ve proje izinleri.</span> şeklindedir.
+<span class="ci-ui" data-key="NavUsersAccess">Kullanıcılar ve Erişim</span>, alt başlığı ise <span class="ci-ui" data-key="UsersSubtitle">Hesaplar, roller ve proje izinleri.</span> şeklindedir.
 
 <Screenshot
   name="users/page"
@@ -19,23 +19,23 @@ Kenar çubuğunda **Yönetim → Kullanıcılar ve Erişim** altında açın (ad
   ]}
 />
 
-1. <span class="ci-ui">Yeni kullanıcı</span>: yerel bir hesap oluşturur ([aşağıda](#create-a-user)).
-2. <span class="ci-ui">Kullanıcı hesapları</span>: her hesabı rolü, durumu ve son oturum açma bilgisiyle gösterir ([aşağıda](#user-accounts)).
-3. <span class="ci-ui">Proje izinleri</span>: kimin hangi projeyi okuyabileceğini veya yönetebileceğini belirler ([aşağıda](#project-permissions)).
+1. <span class="ci-ui" data-key="NewUser">Yeni kullanıcı</span>: yerel bir hesap oluşturur ([aşağıda](#create-a-user)).
+2. <span class="ci-ui" data-key="UserAccounts">Kullanıcı hesapları</span>: her hesabı rolü, durumu ve son oturum açma bilgisiyle gösterir ([aşağıda](#user-accounts)).
+3. <span class="ci-ui" data-key="ProjectPermissions">Proje izinleri</span>: kimin hangi projeyi okuyabileceğini veya yönetebileceğini belirler ([aşağıda](#project-permissions)).
 
 ### "E-postayla parola sıfırlama kullanılamıyor" {#password-reset-by-e-mail-is-not-available}
 
 Kullanıcılar unuttukları parolayı e-postayla sıfırlayamadığında sayfada, hesapların üzerinde şu bildirim gösterilir:
-<span class="ci-ui">E-postayla parola sıfırlama kullanılamıyor: e-posta (SMTP) ayarlanmamış, son testi başarısız olmuş veya sıfırlama kapatılmış. Kullanıcılar kurtarma kodlarını yine de kullanabilir.</span> Bildirimde <span class="ci-ui">E-posta ayarları</span> bağlantısı bulunur. Bu durumda oturum açma sayfasında
-<span class="ci-ui">Parolanızı mı unuttunuz?</span> bağlantısı bulunmaz. Aşağıdaki koşullardan biri sağlanmamıştır:
+<span class="ci-ui" data-key="EmailResetUnavailableAdmin">E-postayla parola sıfırlama kullanılamıyor: e-posta (SMTP) ayarlanmamış, son testi başarısız olmuş veya sıfırlama kapatılmış. Kullanıcılar kurtarma kodlarını yine de kullanabilir.</span> Bildirimde <span class="ci-ui" data-key="EmailResetSmtpSettings">E-posta ayarları</span> bağlantısı bulunur. Bu durumda oturum açma sayfasında
+<span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span> bağlantısı bulunmaz. Aşağıdaki koşullardan biri sağlanmamıştır:
 
 | Neden | Çözüm |
 |---|---|
-| E-posta kanalı kapalıdır veya SMTP sunucusu ya da gönderen belirtilmemiştir. | [Bildirimler → E-posta](./notifications#e-mail-smtp): <span class="ci-ui">E-posta gönder</span> seçeneğini açın, sunucuyu ve göndereni girip kaydedin. |
-| <span class="ci-ui">E-postayla parola sıfırlama</span> kapalıdır. | Aynı bölümde bu seçeneği açın. |
-| Mevcut ayarlarla test mesajı gönderilmemiştir veya sonrasında bir ayar ya da SMTP parolası değişmiştir. | <span class="ci-ui">Test e-postası gönder</span>. |
+| E-posta kanalı kapalıdır veya SMTP sunucusu ya da gönderen belirtilmemiştir. | [Bildirimler → E-posta](./notifications#e-mail-smtp): <span class="ci-ui" data-key="NtfEmailEnabled">E-posta gönder</span> seçeneğini açın, sunucuyu ve göndereni girip kaydedin. |
+| <span class="ci-ui" data-key="NtfEmailPasswordReset">E-postayla parola sıfırlama</span> kapalıdır. | Aynı bölümde bu seçeneği açın. |
+| Mevcut ayarlarla test mesajı gönderilmemiştir veya sonrasında bir ayar ya da SMTP parolası değişmiştir. | <span class="ci-ui" data-key="NtfSendTestEmail">Test e-postası gönder</span>. |
 | Son test başarısız olmuştur. | Ayarları düzeltin ve yeniden test edin. |
-| Bağlantı için bilinen bir genel adres yoktur (Merkezi mod). | `ContextIndex:PublicBaseUrl` ayarını veya Bildirimler → Genel bölümündeki <span class="ci-ui">ContextIndex genel adresi</span> alanını ayarlayın. |
+| Bağlantı için bilinen bir genel adres yoktur (Merkezi mod). | `ContextIndex:PublicBaseUrl` ayarını veya Bildirimler → Genel bölümündeki <span class="ci-ui" data-key="NtfPublicBaseUrl">ContextIndex genel adresi</span> alanını ayarlayın. |
 
 Kurtarma kodları, yönetici tarafından yapılan sıfırlamalar ve komut satırı bu koşullardan bağımsız olarak çalışır ([Parola kurtarma](./password-recovery)).
 
@@ -46,13 +46,13 @@ hangi projelerde yapabileceğini belirler.
 
 | Rol | Formdaki ipucu | Sağladığı yetkiler |
 |---|---|---|
-| <span class="ci-ui">Yönetici</span> | <span class="ci-ui">Kullanıcılar, ayarlar ve tüm projeler dahil tam erişim.</span> | İzin verilmesine gerek olmadan tüm projelere (okuma ve yönetme) ve tüm yönetici sayfalarına (Yönetim, Yapay zekâ ve İzleme ile Geliştiriciler altındaki yönetici sayfaları) erişir. |
-| <span class="ci-ui">Bakımcı</span> | <span class="ci-ui">Yönetme izni olan projeleri yönetir; izin verilen projeleri okur.</span> | Okuma veya Yönetme izni verilen projeleri okur; Yönetme izni verilen projeleri, bunların klasörlerini ve dizinlemesini değiştirir. |
-| <span class="ci-ui">Okuyucu</span> | <span class="ci-ui">İzin verilen projeleri okur ve hiçbirini yönetmez: rol, kimlik sağlayıcısı gruplarına verilen yönetme izinleri dahil her iznin üst sınırıdır.</span> | İzin verilen projeleri okur (arama, gezgin, graf, yapay zekâ sohbeti, API, MCP). Bir gruba verilmiş olsa bile Yönetme izni, okuyucuya yalnızca okuma erişimi sağlar. |
+| <span class="ci-ui" data-key="RoleAdministrator">Yönetici</span> | <span class="ci-ui" data-key="RoleAdministratorHint">Kullanıcılar, ayarlar ve tüm projeler dahil tam erişim.</span> | İzin verilmesine gerek olmadan tüm projelere (okuma ve yönetme) ve tüm yönetici sayfalarına (Yönetim, Yapay zekâ ve İzleme ile Geliştiriciler altındaki yönetici sayfaları) erişir. |
+| <span class="ci-ui" data-key="RoleMaintainer">Bakımcı</span> | <span class="ci-ui" data-key="RoleMaintainerHint">Yönetme izni olan projeleri yönetir; izin verilen projeleri okur.</span> | Okuma veya Yönetme izni verilen projeleri okur; Yönetme izni verilen projeleri, bunların klasörlerini ve dizinlemesini değiştirir. |
+| <span class="ci-ui" data-key="RoleReader">Okuyucu</span> | <span class="ci-ui" data-key="RoleReaderHint">İzin verilen projeleri okur ve hiçbirini yönetmez: rol, kimlik sağlayıcısı gruplarına verilen yönetme izinleri dahil her iznin üst sınırıdır.</span> | İzin verilen projeleri okur (arama, gezgin, graf, yapay zekâ sohbeti, API, MCP). Bir gruba verilmiş olsa bile Yönetme izni, okuyucuya yalnızca okuma erişimi sağlar. |
 
 :::info[Varsayılan olarak erişim reddedilir]
 
-Yönetici olmayan bir kullanıcı, bir izinle erişim sağlanana kadar **hiçbir proje** görmez: <span class="ci-ui">Açık izin yok. Yöneticiler her şeye erişebilir; diğer kullanıcıların bir izin verilmesine ihtiyacı vardır.</span>
+Yönetici olmayan bir kullanıcı, bir izinle erişim sağlanana kadar **hiçbir proje** görmez: <span class="ci-ui" data-key="NoPermissions">Açık izin yok. Yöneticiler her şeye erişebilir; diğer kullanıcıların bir izin verilmesine ihtiyacı vardır.</span>
 
 Uzak MCP istemcilerinin API anahtarları ve OAuth token'ları, sahiplerinin rolü ne olursa olsun her zaman salt okunurdur. Belirli projelerle
 sınırlandırılmış bir API anahtarı, bu projelerden yalnızca sahibinin hâlâ okuyabildiklerini okur. Bkz. [API Erişimi](../user-guide/api-access).
@@ -73,23 +73,23 @@ sınırlandırılmış bir API anahtarı, bu projelerden yalnızca sahibinin hâ
   ]}
 />
 
-1. <span class="ci-ui">Kullanıcı adı</span> ve altında e-posta adresi. Kendi hesabınızda <span class="ci-ui">siz</span> rozeti bulunur.
-2. <span class="ci-ui">Rol</span>: Yönetici (mor, kalkan simgeli), Bakımcı veya Okuyucu.
-3. <span class="ci-ui">Durum</span>: <span class="ci-ui">Etkin</span>, <span class="ci-ui">Devre dışı</span> veya
-   <span class="ci-ui">Kilitlendi</span>. [Tek oturum açma](./single-sign-on) ile oluşturulan hesaplarda ayrıca
-   <span class="ci-ui">harici</span> rozeti bulunur. Yerel hesaplarda bir kurtarma kodu rozeti bulunabilir: <span class="ci-ui">Kodlar bekliyor</span> (<span
-   class="ci-ui">Kullanıcı bir sonraki oturum açışında yeni bir kurtarma kodu seti kaydeder.</span>) veya kullanılmamış kod sayısı iki ya da daha azsa
+1. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span> ve altında e-posta adresi. Kendi hesabınızda <span class="ci-ui" data-key="You">siz</span> rozeti bulunur.
+2. <span class="ci-ui" data-key="PrincipalRole">Rol</span>: Yönetici (mor, kalkan simgeli), Bakımcı veya Okuyucu.
+3. <span class="ci-ui" data-key="AiStatus">Durum</span>: <span class="ci-ui" data-key="Active">Etkin</span>, <span class="ci-ui" data-key="Disabled">Devre dışı</span> veya
+   <span class="ci-ui" data-key="LockedOut">Kilitlendi</span>. [Tek oturum açma](./single-sign-on) ile oluşturulan hesaplarda ayrıca
+   <span class="ci-ui" data-key="ExternalAccount">harici</span> rozeti bulunur. Yerel hesaplarda bir kurtarma kodu rozeti bulunabilir: <span class="ci-ui" data-key="RecoveryCodesPending">Kodlar bekliyor</span> (<span
+   class="ci-ui" data-key="RecoveryCodesPendingHint">Kullanıcı bir sonraki oturum açışında yeni bir kurtarma kodu seti kaydeder.</span>) veya kullanılmamış kod sayısı iki ya da daha azsa
    <span class="ci-ui">… kod kaldı</span>.
-4. <span class="ci-ui">Son oturum açma</span> ve <span class="ci-ui">Oluşturulma</span>.
-5. Satır düğmeleri: <span class="ci-ui">Kilidi aç</span> (yalnızca kilitlenmiş hesaplarda), <span class="ci-ui">Düzenle</span>,
-   <span class="ci-ui">Parolayı sıfırla</span>, <span class="ci-ui">Kurtarma kodlarını yeniden oluştur</span> ve <span class="ci-ui">Oturum açma yöntemlerini sıfırla</span>
-   (yalnızca yerel hesaplarda; sonuncusu yalnızca hesabın bir yöntemi varsa) ve <span class="ci-ui">Sil</span> (kendi hesabınız için
+4. <span class="ci-ui" data-key="LastLogin">Son oturum açma</span> ve <span class="ci-ui" data-key="Created">Oluşturulma</span>.
+5. Satır düğmeleri: <span class="ci-ui" data-key="UnlockUser">Kilidi aç</span> (yalnızca kilitlenmiş hesaplarda), <span class="ci-ui" data-key="Edit">Düzenle</span>,
+   <span class="ci-ui" data-key="ResetPassword">Parolayı sıfırla</span>, <span class="ci-ui" data-key="RegenerateRecoveryCodes">Kurtarma kodlarını yeniden oluştur</span> ve <span class="ci-ui" data-key="ResetSignInMethods">Oturum açma yöntemlerini sıfırla</span>
+   (yalnızca yerel hesaplarda; sonuncusu yalnızca hesabın bir yöntemi varsa) ve <span class="ci-ui" data-key="Delete">Sil</span> (kendi hesabınız için
    kullanılamaz).
 
-<span class="ci-ui">Oturum açma yöntemleri</span> sütunu (<span class="ci-ui">Durum</span> ile <span class="ci-ui">Son oturum açma</span>
+<span class="ci-ui" data-key="NavSignInMethods">Oturum açma yöntemleri</span> sütunu (<span class="ci-ui" data-key="AiStatus">Durum</span> ile <span class="ci-ui" data-key="LastLogin">Son oturum açma</span>
 arasında), yerel hesabın parolası dışında neleri olduğunu gösterir: geçiş anahtarlarının, kimlik doğrulayıcı uygulamalarının, e-posta
-kodu adreslerinin ve SMS numaralarının sayısını gösteren rozetler veya <span class="ci-ui">Yalnızca parola</span>. Tek oturum açma hesaplarında
-<span class="ci-ui">Kimlik sağlayıcıda</span> gösterilir. Hangi yöntemlere izin verildiği ve hangilerinin zorunlu olduğu [Oturum açma yöntemleri](./sign-in-methods) altında ayarlanır.
+kodu adreslerinin ve SMS numaralarının sayısını gösteren rozetler veya <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Yalnızca parola</span>. Tek oturum açma hesaplarında
+<span class="ci-ui" data-key="SignInMethodsAtProvider">Kimlik sağlayıcıda</span> gösterilir. Hangi yöntemlere izin verildiği ve hangilerinin zorunlu olduğu [Oturum açma yöntemleri](./sign-in-methods) altında ayarlanır.
 
 <Screenshot
   name="users/sign-in-methods"
@@ -103,27 +103,27 @@ kodu adreslerinin ve SMS numaralarının sayısını gösteren rozetler veya <sp
   ]}
 />
 
-1. Kurtarma kodu rozeti: <span class="ci-ui">Kodlar bekliyor</span> veya <span class="ci-ui">… kod kaldı</span>.
+1. Kurtarma kodu rozeti: <span class="ci-ui" data-key="RecoveryCodesPending">Kodlar bekliyor</span> veya <span class="ci-ui">… kod kaldı</span>.
 2. Hesabın yöntemleri; her tür için sayısını gösteren bir rozet (geçiş anahtarı, kimlik doğrulayıcı uygulaması, e-postayla kod, SMS ile kod).
-3. <span class="ci-ui">Yalnızca parola</span>: ikinci faktör ve geçiş anahtarı yoktur.
-4. <span class="ci-ui">Kurtarma kodlarını yeniden oluştur</span> ([aşağıda](#regenerate-recovery-codes)).
-5. <span class="ci-ui">Oturum açma yöntemlerini sıfırla</span> ([aşağıda](#reset-sign-in-methods)).
+3. <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Yalnızca parola</span>: ikinci faktör ve geçiş anahtarı yoktur.
+4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Kurtarma kodlarını yeniden oluştur</span> ([aşağıda](#regenerate-recovery-codes)).
+5. <span class="ci-ui" data-key="ResetSignInMethods">Oturum açma yöntemlerini sıfırla</span> ([aşağıda](#reset-sign-in-methods)).
 
-<span class="ci-ui">Kullanıcı adı</span>, <span class="ci-ui">Görünen ad</span>, <span class="ci-ui">Son oturum açma</span> ve
-<span class="ci-ui">Oluşturulma</span> sütunlarına göre sıralama yapılabilir.
+<span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span>, <span class="ci-ui" data-key="DisplayName">Görünen ad</span>, <span class="ci-ui" data-key="LastLogin">Son oturum açma</span> ve
+<span class="ci-ui" data-key="Created">Oluşturulma</span> sütunlarına göre sıralama yapılabilir.
 
 | Durum | Anlamı | Yapılacak işlem |
 |---|---|---|
-| <span class="ci-ui">Etkin</span> | Hesap oturum açabilir. | |
-| <span class="ci-ui">Devre dışı</span> | Bir yönetici hesabı devre dışı bırakmıştır. Hesap oturum açamaz, API anahtarları çalışmayı bırakır ve açık oturum bir sonraki kontrolde (bir dakika içinde) sona erer. | <span class="ci-ui">Düzenle</span> → <span class="ci-ui">Etkin</span>. |
-| <span class="ci-ui">Kilitlendi</span> | Art arda 5 yanlış parola girilmiştir; hesap 15 dakika boyunca kilitlenir. Yerel modda, aynı makineden yapılan oturum açma girişimleri hesabı hiçbir zaman kilitlemez. | 15 dakika bekleyin veya <span class="ci-ui">Kilidi aç</span> düğmesini seçin ([aşağıda](#unlock-an-account)). Sunucuda [`contextindex unlock <user>`](../cli/users) aynı işlemi yapar (`contextindex reset-password` komutu da kilidi açar). Bu sayfada parolanın sıfırlanması da kilidi açar ve başarısız oturum açma sayacını sıfırlar. |
+| <span class="ci-ui" data-key="Active">Etkin</span> | Hesap oturum açabilir. | |
+| <span class="ci-ui" data-key="Disabled">Devre dışı</span> | Bir yönetici hesabı devre dışı bırakmıştır. Hesap oturum açamaz, API anahtarları çalışmayı bırakır ve açık oturum bir sonraki kontrolde (bir dakika içinde) sona erer. | <span class="ci-ui" data-key="Edit">Düzenle</span> → <span class="ci-ui" data-key="Active">Etkin</span>. |
+| <span class="ci-ui" data-key="LockedOut">Kilitlendi</span> | Art arda 5 yanlış parola girilmiştir; hesap 15 dakika boyunca kilitlenir. Yerel modda, aynı makineden yapılan oturum açma girişimleri hesabı hiçbir zaman kilitlemez. | 15 dakika bekleyin veya <span class="ci-ui" data-key="UnlockUser">Kilidi aç</span> düğmesini seçin ([aşağıda](#unlock-an-account)). Sunucuda [`contextindex unlock <user>`](../cli/users) aynı işlemi yapar (`contextindex reset-password` komutu da kilidi açar). Bu sayfada parolanın sıfırlanması da kilidi açar ve başarısız oturum açma sayacını sıfırlar. |
 
 ## Bir hesabın kilidini açma {#unlock-an-account}
 
-Kilitlenmiş bir hesabın satırında <span class="ci-ui">Kilidi aç</span> düğmesi bulunur (asma kilit simgesi; ekran okuyucular için <span class="ci-ui">… kilidini aç</span>).
+Kilitlenmiş bir hesabın satırında <span class="ci-ui" data-key="UnlockUser">Kilidi aç</span> düğmesi bulunur (asma kilit simgesi; ekran okuyucular için <span class="ci-ui">… kilidini aç</span>).
 Yalnızca yöneticiler görebilir. Tıpkı [`contextindex unlock`](../cli/users) gibi, parolayı **değiştirmeden** veya kullanıcının oturumlarını
 sonlandırmadan kilidi hemen açar ve başarısız oturum açma sayacını sıfırlar. İşlem
-<span class="ci-ui">… kilidi açıldı; yeniden oturum açabilir.</span> mesajıyla onaylanır ve durum <span class="ci-ui">Etkin</span> olarak değişir. İşlem,
+<span class="ci-ui">… kilidi açıldı; yeniden oturum açabilir.</span> mesajıyla onaylanır ve durum <span class="ci-ui" data-key="Active">Etkin</span> olarak değişir. İşlem,
 denetim günlüğüne `user.unlocked` olarak kaydedilir ve yönetim değişikliği (`security.admin_change`) olarak bildirilir.
 
 ## Kullanıcı oluşturma {#create-a-user}
@@ -143,12 +143,12 @@ denetim günlüğüne `user.unlocked` olarak kaydedilir ve yönetim değişikli�
 
 | # | Alan | Kurallar | Notlar |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Kullanıcı adı</span> | Zorunlu, en fazla 64 karakter; harfler, rakamlar ve `- . _ @ +`; benzersiz. | Oturum açmak için kullanılır. Daha sonra değiştirilemez. |
-| 2 | <span class="ci-ui">Görünen ad</span> | İsteğe bağlı, en fazla 120 karakter. | Arayüzde ve denetim günlüğünde gösterilir. Boşsa kullanıcı adı kullanılır. |
-| 3 | <span class="ci-ui">E-posta</span> | İsteğe bağlı, en fazla 256 karakter. | E-posta bildirimleri için gereklidir. Birden fazla hesap aynı adresi paylaşabilir. |
-| 4 | <span class="ci-ui">Rol</span> | Yönetici, Bakımcı veya Okuyucu (varsayılan: Okuyucu). | Alanın altındaki ipucu, seçilen rolü açıklar. |
-| 5 | <span class="ci-ui">Parola</span> | <span class="ci-ui">En az 4 farklı karakter içeren en az 12 karakter.</span> | Başka kural yoktur: uzun parola cümleleri kullanılabilir. |
-| 6 | <span class="ci-ui">Kaydet</span> | Kullanıcı adı ve parola girildiğinde etkinleşir. | Ardından <span class="ci-ui">Kullanıcı oluşturuldu: ….</span> |
+| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span> | Zorunlu, en fazla 64 karakter; harfler, rakamlar ve `- . _ @ +`; benzersiz. | Oturum açmak için kullanılır. Daha sonra değiştirilemez. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Görünen ad</span> | İsteğe bağlı, en fazla 120 karakter. | Arayüzde ve denetim günlüğünde gösterilir. Boşsa kullanıcı adı kullanılır. |
+| 3 | <span class="ci-ui" data-key="Email">E-posta</span> | İsteğe bağlı, en fazla 256 karakter. | E-posta bildirimleri için gereklidir. Birden fazla hesap aynı adresi paylaşabilir. |
+| 4 | <span class="ci-ui" data-key="PrincipalRole">Rol</span> | Yönetici, Bakımcı veya Okuyucu (varsayılan: Okuyucu). | Alanın altındaki ipucu, seçilen rolü açıklar. |
+| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span> | Başka kural yoktur: uzun parola cümleleri kullanılabilir. |
+| 6 | <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> | Kullanıcı adı ve parola girildiğinde etkinleşir. | Ardından <span class="ci-ui">Kullanıcı oluşturuldu: ….</span> |
 
 Yeni bir kullanıcı, siz bir [proje izni](#project-permissions) ekleyene kadar hiçbir proje görmez. Kullanıcı ilk oturum açışında, başka
 herhangi bir işlemden önce 10 [kurtarma kodunu](./password-recovery#recovery-codes) kaydeder ve [Oturum açma yöntemleri](./sign-in-methods)
@@ -166,21 +166,21 @@ bunu gerektiriyorsa ikinci bir faktör ayarlar. Parola sıfırlama bağlantılar
   ]}
 />
 
-1. <span class="ci-ui">Kullanıcı adı</span>: salt okunur.
-2. <span class="ci-ui">Rol</span>: hemen geçerli olur; kullanıcının açık oturumları bir sonraki kontrolde kapatılır.
-3. <span class="ci-ui">Etkin</span>: kapatılması hesabı devre dışı bırakır (durum: <span class="ci-ui">Devre dışı</span>).
+1. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span>: salt okunur.
+2. <span class="ci-ui" data-key="PrincipalRole">Rol</span>: hemen geçerli olur; kullanıcının açık oturumları bir sonraki kontrolde kapatılır.
+3. <span class="ci-ui" data-key="Active">Etkin</span>: kapatılması hesabı devre dışı bırakır (durum: <span class="ci-ui" data-key="Disabled">Devre dışı</span>).
 
-<span class="ci-ui">Görünen ad</span> ve <span class="ci-ui">E-posta</span> da değiştirilebilir. Kaydetme işlemi
+<span class="ci-ui" data-key="DisplayName">Görünen ad</span> ve <span class="ci-ui" data-key="Email">E-posta</span> da değiştirilebilir. Kaydetme işlemi
 <span class="ci-ui">Kullanıcı güncellendi: ….</span> mesajıyla onaylanır.
 
 ## Parola sıfırlama {#reset-a-password}
 
-Yerel bir hesabın anahtar simgeli düğmesi, <span class="ci-ui">Yeni parola</span> ve <span class="ci-ui">Parolayı onaylayın</span> alanlarını içeren
-<span class="ci-ui">Parolayı sıfırla: …</span> iletişim kutusunu açar (yukarıdaki kurallar geçerlidir). Farklı değerler girildiğinde <span class="ci-msg">Parolalar eşleşmiyor.</span>
-gösterilir ve <span class="ci-ui">Parolayı sıfırla</span> düğmesi devre dışı kalır. İşlemin ardından: <span class="ci-ui">Parola sıfırlandı: ….</span>
+Yerel bir hesabın anahtar simgeli düğmesi, <span class="ci-ui" data-key="NewPassword">Yeni parola</span> ve <span class="ci-ui" data-key="ConfirmPassword">Parolayı onaylayın</span> alanlarını içeren
+<span class="ci-ui">Parolayı sıfırla: …</span> iletişim kutusunu açar (yukarıdaki kurallar geçerlidir). Farklı değerler girildiğinde <span class="ci-msg" data-key="PasswordMismatch">Parolalar eşleşmiyor.</span>
+gösterilir ve <span class="ci-ui" data-key="ResetPassword">Parolayı sıfırla</span> düğmesi devre dışı kalır. İşlemin ardından: <span class="ci-ui">Parola sıfırlandı: ….</span>
 Kullanıcının diğer oturumları bir sonraki kontrolde sona erer. Sıfırlama işlemi ayrıca hesap kilidini açar ve hesap listede hemen
-<span class="ci-ui">Etkin</span> olarak gösterilir. Kullanıcının kurtarma kodları çalışmayı bırakır: kullanıcı bir sonraki oturum açışında yeni bir set kaydeder
-(o zamana kadar satırda <span class="ci-ui">Kodlar bekliyor</span> gösterilir). İkinci faktörler korunur; bunları da kaldırmak için
+<span class="ci-ui" data-key="Active">Etkin</span> olarak gösterilir. Kullanıcının kurtarma kodları çalışmayı bırakır: kullanıcı bir sonraki oturum açışında yeni bir set kaydeder
+(o zamana kadar satırda <span class="ci-ui" data-key="RecoveryCodesPending">Kodlar bekliyor</span> gösterilir). İkinci faktörler korunur; bunları da kaldırmak için
 [Oturum açma yöntemlerini sıfırla](#reset-sign-in-methods) seçeneğini kullanın.
 
 [Tek oturum açma](./single-sign-on) hesaplarının ContextIndex'te parolası ve sıfırlama düğmesi yoktur. Tek yönetici parolasını
@@ -188,13 +188,13 @@ kaybettiyse sunucuda [`contextindex reset-password`](../cli/users) komutuyla sı
 
 ## Kurtarma kodlarını yeniden oluşturma {#regenerate-recovery-codes}
 
-Kalkan simgeli <span class="ci-ui">Kurtarma kodlarını yeniden oluştur</span> düğmesi şu onayı ister: <span class="ci-ui">… kullanıcısının mevcut kurtarma kodları hemen çalışmayı bırakır. … bir sonraki oturum açışında yeni bir set görür ve kaydeder.</span> Kullanıcının kodları başka biri tarafından görülmüş olabilecekse bu seçeneği kullanın.
+Kalkan simgeli <span class="ci-ui" data-key="RegenerateRecoveryCodes">Kurtarma kodlarını yeniden oluştur</span> düğmesi şu onayı ister: <span class="ci-ui">… kullanıcısının mevcut kurtarma kodları hemen çalışmayı bırakır. … bir sonraki oturum açışında yeni bir set görür ve kaydeder.</span> Kullanıcının kodları başka biri tarafından görülmüş olabilecekse bu seçeneği kullanın.
 İşlemin ardından: <span class="ci-ui">… kullanıcısının kurtarma kodları geçersiz kılındı; yenileri bir sonraki oturum açışta gösterilir.</span> Yöneticiler
 yeni kodları hiçbir zaman göremez: yalnızca kullanıcı görür. İşlem `user.recovery-codes-regenerated` olarak kaydedilir.
 
 ## Oturum açma yöntemlerini sıfırlama {#reset-sign-in-methods}
 
-Telefonunu veya geçiş anahtarını **ve** kurtarma kodlarını kaybeden bir kullanıcı içindir. Parmak izi simgeli <span class="ci-ui">Oturum açma yöntemlerini sıfırla</span>
+Telefonunu veya geçiş anahtarını **ve** kurtarma kodlarını kaybeden bir kullanıcı içindir. Parmak izi simgeli <span class="ci-ui" data-key="ResetSignInMethods">Oturum açma yöntemlerini sıfırla</span>
 düğmesi şu onayı ister: <span class="ci-ui">… kullanıcısının tüm geçiş anahtarları ve ikinci faktörleri kaldırılsın mı? Oturumları sona erer; bir sonraki oturum açışta yeni kurtarma kodlarını kaydeder ve gerekiyorsa yeniden ikinci bir faktör ayarlar.</span> İşlemin ardından: <span class="ci-ui">… kullanıcısının oturum açma yöntemleri sıfırlandı.</span>
 Hatırlanan cihazlar da unutulur. Parola korunur; gerekirse ayrıca sıfırlayın. İşlem
 `user.sign-in-methods-reset` olarak kaydedilir (yöntemler: eski → yok). Hiç kimse bu işlemi yapmak için oturum açamıyorsa sunucuda `contextindex reset-sign-in-methods <user>`
@@ -212,8 +212,8 @@ Bir **izin** (proje izni), bir **sorumluya** tek bir projeye veya `*` ile tüm p
 
 - **Sorumlu**: tek bir kullanıcı, bir rol (Bakımcı veya Okuyucu rolündeki her kullanıcı) ya da bir kimlik sağlayıcısı grubu (oturum açma sırasında
   groups talebinde bu grubun adı bulunan her kullanıcı).
-- **Düzey**: <span class="ci-ui">Okuma</span> (projede arama, gezgin, graf, yapay zekâ sohbeti, API ve MCP) veya <span
-  class="ci-ui">Yönetme</span> (Okuma erişimine ek olarak projenin ayarlarını, klasörlerini ve hariç tutmalarını değiştirme ve dizinlemeyi başlatma). Ayrı bir
+- **Düzey**: <span class="ci-ui" data-key="AccessRead">Okuma</span> (projede arama, gezgin, graf, yapay zekâ sohbeti, API ve MCP) veya <span
+  class="ci-ui" data-key="AccessManage">Yönetme</span> (Okuma erişimine ek olarak projenin ayarlarını, klasörlerini ve hariç tutmalarını değiştirme ve dizinlemeyi başlatma). Ayrı bir
   yazma düzeyi yoktur: dizinlenmiş içerik yalnızca kaynakların dizinlenmesiyle değiştirilir.
 - **Üst sınır**: kullanıcının rolü, her iznin sağlayabileceği erişimi sınırlar ([aşağıda](#the-role-caps-every-grant)). Rolün sınırladığı bir izin
   olduğu gibi korunur ve geçerli düzeyi yanında gösterilir.
@@ -221,7 +221,7 @@ Bir **izin** (proje izni), bir **sorumluya** tek bir projeye veya `*` ile tüm p
 Yönetici olmayan bir kullanıcı, izin verilmediğinde hiçbir proje göremez. İzinler her erişimde kontrol edilir; bu nedenle yeni verilen veya iptal edilen bir izin
 saniyeler içinde kullanıcının açık oturumlarına, API anahtarlarına ve MCP istemcilerine de uygulanır.
 
-<span class="ci-ui">Kullanıcılara, rollere veya kimlik sağlayıcısı gruplarına proje bazında (veya tüm projeler için *) okuma ya da yönetme erişimi verin. Kullanıcının
+<span class="ci-ui" data-key="ProjectPermissionsHint">Kullanıcılara, rollere veya kimlik sağlayıcısı gruplarına proje bazında (veya tüm projeler için *) okuma ya da yönetme erişimi verin. Kullanıcının
 rolü her iznin üst sınırıdır: Yönetme yalnızca bakımcılar için geçerlidir ve okuyucular için, gruplar üzerinden de, Okuma sayılır.</span>
 
 <Screenshot
@@ -239,15 +239,15 @@ rolü her iznin üst sınırıdır: Yönetme yalnızca bakımcılar için geçer
 
 | # | Alan | Değerler |
 |---|---|---|
-| 1 | <span class="ci-ui">Proje</span> | <span class="ci-ui">Tüm projeler (*)</span> (varsayılan) veya `Name (id)` biçiminde gösterilen tek bir proje. Tüm projeler, daha sonra oluşturulan projeleri de kapsar. |
-| 2 | <span class="ci-ui">Sorumlu türü</span> | <span class="ci-ui">Kullanıcı</span>, <span class="ci-ui">Rol</span> veya <span class="ci-ui">Grup</span>. |
-| 3 | Sorumlu | Kullanıcı: bir hesap (`user name (display name)`). Rol: Bakımcı veya Okuyucu (yöneticilerin izne ihtiyacı yoktur). Grup: kimlik sağlayıcısının gönderdiği biçimiyle grup adı; <span class="ci-ui">Kimlik sağlayıcısındaki grup adı (groups talebi).</span> ipucuyla gösterilir ve en fazla 256 karakter olabilir. |
-| 4 | <span class="ci-ui">Erişim düzeyi</span> | <span class="ci-ui">Okuma</span> veya <span class="ci-ui">Yönetme</span> (Yönetme, Okuma erişimini de içerir). Yönetme seçildiğinde, iznin yönetme erişimi sağlamayacağı durumlarda bir not uyarır: Okuyucu kullanıcısı veya Okuyucu rolü için <span class="ci-ui">Okuyucu rolü yalnızca okumaya izin verir, bu nedenle bu izin Okuma sayılır. Yönetebilmesi için rolü Bakımcı yapın.</span>, grup için <span class="ci-ui">Yalnızca rolü Bakımcı veya Yönetici olan üyelere yönetme verir; Okuyucu rolündeki üyeler okur.</span> |
-| 5 | <span class="ci-ui">Ver</span> | Bir sorumlu seçildiğinde etkinleşir. Ardından <span class="ci-ui">İzin verildi.</span> gösterilir. Aynı proje için aynı sorumluya yeniden izin verilmesi düzeyi değiştirir. |
-| 6 | Liste | <span class="ci-ui">Proje</span>, <span class="ci-ui">Sorumlu türü</span>, <span class="ci-ui">Sorumlu</span>, <span class="ci-ui">Erişim düzeyi</span>, <span class="ci-ui">Oluşturulma</span> ve <span class="ci-ui">İptal et</span>. Rolün sınırladığı bir izin, verilen düzeyi gri renkte ve geçerli düzeyi bunun altında gösterir; örneğin <span class="ci-ui">Geçerli: Okuma. Okuyucu rolü daha fazlasına izin vermez.</span>; bir grubun Yönetme izninde <span class="ci-ui">Yalnızca rolü Bakımcı veya Yönetici olan üyelere yönetme verir; Okuyucu rolündeki üyeler okur.</span> gösterilir. |
+| 1 | <span class="ci-ui" data-key="GroupBy_project">Proje</span> | <span class="ci-ui" data-key="AllProjectsWildcard">Tüm projeler (*)</span> (varsayılan) veya `Name (id)` biçiminde gösterilen tek bir proje. Tüm projeler, daha sonra oluşturulan projeleri de kapsar. |
+| 2 | <span class="ci-ui" data-key="PrincipalType">Sorumlu türü</span> | <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span>, <span class="ci-ui" data-key="PrincipalRole">Rol</span> veya <span class="ci-ui" data-key="GxGroup">Grup</span>. |
+| 3 | Sorumlu | Kullanıcı: bir hesap (`user name (display name)`). Rol: Bakımcı veya Okuyucu (yöneticilerin izne ihtiyacı yoktur). Grup: kimlik sağlayıcısının gönderdiği biçimiyle grup adı; <span class="ci-ui" data-key="GroupHint">Kimlik sağlayıcısındaki grup adı (groups talebi).</span> ipucuyla gösterilir ve en fazla 256 karakter olabilir. |
+| 4 | <span class="ci-ui" data-key="AccessLevel">Erişim düzeyi</span> | <span class="ci-ui" data-key="AccessRead">Okuma</span> veya <span class="ci-ui" data-key="AccessManage">Yönetme</span> (Yönetme, Okuma erişimini de içerir). Yönetme seçildiğinde, iznin yönetme erişimi sağlamayacağı durumlarda bir not uyarır: Okuyucu kullanıcısı veya Okuyucu rolü için <span class="ci-ui">Okuyucu rolü yalnızca okumaya izin verir, bu nedenle bu izin Okuma sayılır. Yönetebilmesi için rolü Bakımcı yapın.</span>, grup için <span class="ci-ui" data-key="GrantGroupManageByRole">Yalnızca rolü Bakımcı veya Yönetici olan üyelere yönetme verir; Okuyucu rolündeki üyeler okur.</span> |
+| 5 | <span class="ci-ui" data-key="Grant">Ver</span> | Bir sorumlu seçildiğinde etkinleşir. Ardından <span class="ci-ui" data-key="PermissionGranted">İzin verildi.</span> gösterilir. Aynı proje için aynı sorumluya yeniden izin verilmesi düzeyi değiştirir. |
+| 6 | Liste | <span class="ci-ui" data-key="GroupBy_project">Proje</span>, <span class="ci-ui" data-key="PrincipalType">Sorumlu türü</span>, <span class="ci-ui" data-key="Principal">Sorumlu</span>, <span class="ci-ui" data-key="AccessLevel">Erişim düzeyi</span>, <span class="ci-ui" data-key="Created">Oluşturulma</span> ve <span class="ci-ui" data-key="Revoke">İptal et</span>. Rolün sınırladığı bir izin, verilen düzeyi gri renkte ve geçerli düzeyi bunun altında gösterir; örneğin <span class="ci-ui">Geçerli: Okuma. Okuyucu rolü daha fazlasına izin vermez.</span>; bir grubun Yönetme izninde <span class="ci-ui" data-key="GrantGroupManageByRole">Yalnızca rolü Bakımcı veya Yönetici olan üyelere yönetme verir; Okuyucu rolündeki üyeler okur.</span> gösterilir. |
 
-<span class="ci-ui">İptal et</span>, <span class="ci-ui">… için … üzerindeki izin iptal edilsin mi?</span> sorusunu sorar ve
-<span class="ci-ui">İzin iptal edildi.</span> mesajıyla işlemi onaylar. Değişiklikler saniyeler içinde açık oturumlara da uygulanır. İptal işlemi yalnızca ilgili izni kaldırır:
+<span class="ci-ui" data-key="Revoke">İptal et</span>, <span class="ci-ui">… için … üzerindeki izin iptal edilsin mi?</span> sorusunu sorar ve
+<span class="ci-ui" data-key="PermissionRevoked">İzin iptal edildi.</span> mesajıyla işlemi onaylar. Değişiklikler saniyeler içinde açık oturumlara da uygulanır. İptal işlemi yalnızca ilgili izni kaldırır:
 projeye başka bir izin üzerinden de (kendi izni, rolünün izni veya bir grubun izni) erişen kullanıcı, diğer iznin sağladığı erişimi korur.
 Bir düzeyi düşürmek için aynı proje için aynı sorumluya diğer düzeyde yeniden izin verin. Bir projenin silinmesi, o projenin izinlerini kaldırır
 (`project.access-removed`); bir kullanıcının silinmesi, kullanıcının kendi izinlerini kaldırır. Her izin verme ve iptal işlemi
@@ -284,7 +284,7 @@ Sayfa, bunu ilgili yerlerde gösterir:
 
 - **İzin listesi**: Okuyucu kullanıcısına veya Okuyucu rolüne verilen Yönetme izni, Yönetme düzeyini gri renkte ve altında
   <span class="ci-ui">Geçerli: Okuma. Okuyucu rolü daha fazlasına izin vermez.</span> mesajını gösterir; bir gruba verilen Yönetme izninde <span
-  class="ci-ui">Yalnızca rolü Bakımcı veya Yönetici olan üyelere yönetme verir; Okuyucu rolündeki üyeler okur.</span> notu yer alır.
+  class="ci-ui" data-key="GrantGroupManageByRole">Yalnızca rolü Bakımcı veya Yönetici olan üyelere yönetme verir; Okuyucu rolündeki üyeler okur.</span> notu yer alır.
 - **İzin formu**, bir Okuyucu kullanıcısına, Okuyucu rolüne veya bir gruba Yönetme izni vermeden önce sizi uyarır (metinler
   [yukarıdaki](#project-permissions) tabloda yer alır).
 - Kullanıcı formundaki Okuyucu rolünün **rol ipucu** da bunu belirtir.
@@ -308,7 +308,7 @@ kullanıcıya verilen); tek başına bir izin, Okuyucunun yönetmesine hiçbir z
 - **Kurumsal oturum açma hesapları**, her oturum açmada rollerini kimlik sağlayıcısı gruplarından alır. Kişiyi
   `ContextIndex:Oidc:MaintainerGroups` ayarında listelenen bir gruba ekleyin veya kişinin grubunu bu ayarda listeleyin ([Tek oturum açma](./single-sign-on)). Bu sayfada değiştirilen bir rol,
   bir sonraki oturum açmada değiştirilir.
-- **Yerel hesaplar**: <span class="ci-ui">Düzenle</span> → <span class="ci-ui">Rol</span> → <span class="ci-ui">Bakımcı</span>.
+- **Yerel hesaplar**: <span class="ci-ui" data-key="Edit">Düzenle</span> → <span class="ci-ui" data-key="PrincipalRole">Rol</span> → <span class="ci-ui" data-key="RoleMaintainer">Bakımcı</span>.
 
 Yöneticiler her zaman her projeyi yönetir ve son etkin yönetici devre dışı bırakılamaz, rolü düşürülemez veya silinemez; böylece hiçbir proje
 kendisini yönetebilecek biri olmadan kalmaz.
@@ -317,19 +317,19 @@ kendisini yönetebilecek biri olmadan kalmaz.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">Kendi hesabınızı devre dışı bırakamaz veya rolünü düşüremezsiniz.</span> | Kendi hesabınızı düzenlediniz ve *Etkin* seçeneğini kapattınız veya başka bir rol seçtiniz. | Başka bir yöneticiye başvurun. |
-| <span class="ci-msg">En az bir etkin yönetici gereklidir.</span> | Değişiklik, hiçbir etkin yönetici kalmamasına yol açacaktır. | Önce başka bir hesabı yönetici yapın. |
-| <span class="ci-msg">Kendi hesabınızı silemezsiniz.</span> | | Başka bir yöneticiye başvurun. |
-| <span class="ci-msg">En az bir yönetici gereklidir.</span> | Son yöneticiyi silmeye çalıştınız. | Önce başka bir yönetici oluşturun. |
+| <span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Kendi hesabınızı devre dışı bırakamaz veya rolünü düşüremezsiniz.</span> | Kendi hesabınızı düzenlediniz ve *Etkin* seçeneğini kapattınız veya başka bir rol seçtiniz. | Başka bir yöneticiye başvurun. |
+| <span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">En az bir etkin yönetici gereklidir.</span> | Değişiklik, hiçbir etkin yönetici kalmamasına yol açacaktır. | Önce başka bir hesabı yönetici yapın. |
+| <span class="ci-msg" data-key="Svc_UserCannotDeleteSelf">Kendi hesabınızı silemezsiniz.</span> | | Başka bir yöneticiye başvurun. |
+| <span class="ci-msg" data-key="Svc_UserLastAdministrator">En az bir yönetici gereklidir.</span> | Son yöneticiyi silmeye çalıştınız. | Önce başka bir yönetici oluşturun. |
 | `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | Parola, parola alanında gösterilen bir kurala uymuyor. | Daha uzun bir parola kullanın. |
 | `Username '…' is already taken.` | Kullanıcı adı zaten var. | Başka bir kullanıcı adı seçin. |
-| <span class="ci-msg">Bir sorumlu gereklidir.</span> | Kullanıcı, rol veya grup seçilmedi ya da grup adı 256 karakterden uzun. | Bir sorumlu seçin. |
-| <span class="ci-msg">Bilinmeyen kullanıcı.</span> / <span class="ci-msg">Bilinmeyen rol.</span> | Kullanıcı bu sırada silindi veya geçersiz bir rol gönderildi (API). | Sayfayı yeniden yükleyin. |
-| <span class="ci-msg">Yönetici izni gereklidir.</span> | İstek bir yöneticiden gelmiyor. | Yönetici olarak oturum açın. |
+| <span class="ci-msg" data-key="Svc_PermissionPrincipalRequired">Bir sorumlu gereklidir.</span> | Kullanıcı, rol veya grup seçilmedi ya da grup adı 256 karakterden uzun. | Bir sorumlu seçin. |
+| <span class="ci-msg" data-key="Svc_PermissionUnknownUser">Bilinmeyen kullanıcı.</span> / <span class="ci-msg" data-key="Svc_RoleUnknown">Bilinmeyen rol.</span> | Kullanıcı bu sırada silindi veya geçersiz bir rol gönderildi (API). | Sayfayı yeniden yükleyin. |
+| <span class="ci-msg" data-key="AdministratorRequired">Yönetici izni gereklidir.</span> | İstek bir yöneticiden gelmiyor. | Yönetici olarak oturum açın. |
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Bir iş arkadaşınız her şeyi okur.** Bir Okuyucu oluşturun ve <span class="ci-ui">Tüm projeler (*)</span> için Okuma izni verin.
+- **Bir iş arkadaşınız her şeyi okur.** Bir Okuyucu oluşturun ve <span class="ci-ui" data-key="AllProjectsWildcard">Tüm projeler (*)</span> için Okuma izni verin.
 - **Bir ekip lideri iki projenin bakımını yapar.** Bir Bakımcı oluşturun ve her proje için Yönetme izni verin.
 - **Bir CI işi tek bir projede arama yapar.** `ci-service` gibi bir Okuyucu oluşturun, proje için Okuma izni verin, bu kullanıcı olarak bir kez oturum açın ve
   projeyle sınırlı bir [API anahtarı](../user-guide/api-access) oluşturun.

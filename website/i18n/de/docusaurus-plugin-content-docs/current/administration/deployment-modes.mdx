@@ -34,7 +34,7 @@ in der [Konfigurationsreferenz](./configuration-reference) aufgeführt.
   alt="Der obere Bereich der Seitenleiste einer Central-Installation: das Logo und die Beschriftung Zentral · Team-Instanz"
 />
 
-Die Beschriftung unter dem Logo in der Seitenleiste lautet <span class="ci-ui">Lokale Instanz</span> oder <span class="ci-ui">Zentral · Team-Instanz</span>.
+Die Beschriftung unter dem Logo in der Seitenleiste lautet <span class="ci-ui" data-key="InstanceLocal">Lokale Instanz</span> oder <span class="ci-ui" data-key="InstanceCentral">Zentral · Team-Instanz</span>.
 Administratoren finden den Modus auch unter **Administration → Diagnose**:
 
 <Screenshot
@@ -48,11 +48,11 @@ Administratoren finden den Modus auch unter **Administration → Diagnose**:
   ]}
 />
 
-1. <span class="ci-ui">Betriebsmodus</span>: `Local` oder `Central`.
-2. <span class="ci-ui">Öffentliche Basis-URL</span>: `ContextIndex:PublicBaseUrl` oder `–`, wenn keine festgelegt ist.
-3. <span class="ci-ui">Remote-MCP (Streamable HTTP)</span>: ob `/mcp` bereitgestellt wird (`ContextIndex:RemoteMcp:Enabled`) und welches
+1. <span class="ci-ui" data-key="DeploymentMode">Betriebsmodus</span>: `Local` oder `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">Öffentliche Basis-URL</span>: `ContextIndex:PublicBaseUrl` oder `–`, wenn keine festgelegt ist.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">Remote-MCP (Streamable HTTP)</span>: ob `/mcp` bereitgestellt wird (`ContextIndex:RemoteMcp:Enabled`) und welches
    Limit gilt, zum Beispiel <span class="ci-ui">Aktiviert · 240 Anfragen/Minute</span>.
-4. <span class="ci-ui">Externe Anmeldung (OIDC)</span>: <span class="ci-ui">Deaktiviert</span> oder <span class="ci-ui">Aktiviert</span>
+4. <span class="ci-ui" data-key="ExternalSignIn">Externe Anmeldung (OIDC)</span>: <span class="ci-ui" data-key="Disabled">Deaktiviert</span> oder <span class="ci-ui" data-key="Enabled">Aktiviert</span>
    mit dem Schaltflächentext und dem Identitätsanbieter (siehe [Single Sign-on](./single-sign-on)).
 
 Die Angaben zu Nutzungs- und Ressourcenbudgets unter **Administration → Überwachungseinstellungen** beginnen ebenfalls mit dem Modus, zum Beispiel
@@ -71,7 +71,7 @@ Die Angaben zu Nutzungs- und Ressourcenbudgets unter **Administration → Überw
 | Reverse-Proxy-Header | Werden ignoriert. | `X-Forwarded-For`, `X-Forwarded-Proto` und `X-Forwarded-Host` von vertrauenswürdigen Proxys (siehe unten). |
 | Quellordner | Ohne `AllowedSourceRoots`: jeder Ordner auf einem lokalen Festplattenlaufwerk des Rechners (ausser dem Datenverzeichnis). | Nur Ordner unterhalb von `AllowedSourceRoots`. Ohne Stammordner kann kein lokaler Ordner indiziert werden. |
 | Mischen von Git-Worktrees in einem Projekt („Automatisch“) | Zulassen und warnen. | Blockieren. Siehe [Einstellungen](./settings). |
-| Projektassistent | <span class="ci-ui">Lokaler Modus: Ordner auf diesem Rechner</span> | <span class="ci-ui">Zentraler Modus: Serverpfade</span> (<span class="ci-ui">Pfade sind Ordner auf dem ContextIndex-Server, nicht auf deinem Computer. Nur Ordner innerhalb von AllowedSourceRoots können hinzugefügt werden.</span>) |
+| Projektassistent | <span class="ci-ui" data-key="LocalPathsTitle">Lokaler Modus: Ordner auf diesem Rechner</span> | <span class="ci-ui" data-key="CentralPathsTitle">Zentraler Modus: Serverpfade</span> (<span class="ci-ui" data-key="CentralPathsText">Pfade sind Ordner auf dem ContextIndex-Server, nicht auf deinem Computer. Nur Ordner innerhalb von AllowedSourceRoots können hinzugefügt werden.</span>) |
 | Ratenbegrenzungen für API und MCP | <span class="ci-ui">Lokaler Modus: Der Server nimmt nur über Loopback Verbindungen entgegen; Ratenbegrenzungen schützen vor ausser Kontrolle geratenen lokalen Clients.</span> | <span class="ci-ui">Zentraler Modus: API- und MCP-Limits gelten pro API-Schlüssel, dann pro Benutzer und dann pro Client-Adresse.</span> |
 | OAuth-Server für Remote-MCP-Clients | Funktioniert über Loopback. | Benötigt `ContextIndex:PublicBaseUrl` (oder eine explizite `AllowedHosts`-Liste), siehe unten. |
 
@@ -100,15 +100,15 @@ recommended for concurrent users and indexing.</span> SQLite erlaubt einen Indiz
 
 **Administration → Diagnose → Richtlinie für Quellordner** zeigt, was dieser Server indizieren darf:
 
-1. <span class="ci-ui">Betriebsmodus</span>.
-2. <span class="ci-ui">Erlaubte Quell-Stammordner</span>: `ContextIndex:AllowedSourceRoots`. Ohne Stammordner steht dort
-   <span class="ci-ui">jeder lokale Festplattenpfad (lokaler Modus, ContextIndex:AllowedSourceRoots ist leer)</span> im Local-Modus und
-   <span class="ci-msg">Keine konfiguriert: Ein zentraler Server indiziert keinen lokalen Ordner, bis ContextIndex:AllowedSourceRoots gesetzt ist.</span>
+1. <span class="ci-ui" data-key="DeploymentMode">Betriebsmodus</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Erlaubte Quell-Stammordner</span>: `ContextIndex:AllowedSourceRoots`. Ohne Stammordner steht dort
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">jeder lokale Festplattenpfad (lokaler Modus, ContextIndex:AllowedSourceRoots ist leer)</span> im Local-Modus und
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">Keine konfiguriert: Ein zentraler Server indiziert keinen lokalen Ordner, bis ContextIndex:AllowedSourceRoots gesetzt ist.</span>
    im Central-Modus.
-3. <span class="ci-ui">Nie indiziert</span>: das Datenverzeichnis, mit dem Hinweis <span class="ci-ui">das Datenverzeichnis, seine übergeordneten Ordner
+3. <span class="ci-ui" data-key="SourcePolicyDenied">Nie indiziert</span>: das Datenverzeichnis, mit dem Hinweis <span class="ci-ui" data-key="SourcePolicyDeniedHint">das Datenverzeichnis, seine übergeordneten Ordner
    und seine Unterordner</span>.
-4. <span class="ci-ui">Erlaubte Remote-Hosts</span>: `ContextIndex:Git:AllowedRemoteHosts` für entfernte Git-Spiegel oder
-   <span class="ci-ui">jeder Host</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">Erlaubte Remote-Hosts</span>: `ContextIndex:Git:AllowedRemoteHosts` für entfernte Git-Spiegel oder
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">jeder Host</span>.
 
 Netzwerkpfade (UNC) werden nur unterhalb eines Stammordners akzeptiert, der selbst ein UNC-Pfad ist. Ordner, die vor Anwendung der Richtlinie registriert wurden, sind
 auf derselben Seite mit der Konfiguration aufgeführt, die sie zulassen würde; siehe [Diagnose](./diagnostics#source-folder-policy).

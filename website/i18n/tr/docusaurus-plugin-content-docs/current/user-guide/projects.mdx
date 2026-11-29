@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Bir **proje**, bir uygulama veya bilgi alanıdır: tek bir bilgi veritabanına dizinlenen, istenen sayıda salt okunur **kaynak klasör**
 (kod, dokümantasyon veya her ikisi). Arama, gezginler, yapay zekâ sohbeti ve MCP araçlarının tümü projeler üzerinde çalışır. Kenar çubuğundan
-<span class="ci-ui">Projeler</span> sayfasını açın (adres `/projects`).
+<span class="ci-ui" data-key="DiagRptProjects">Projeler</span> sayfasını açın (adres `/projects`).
 
 :::info[Kim ne yapabilir]
 
@@ -34,24 +34,24 @@ Kaynaklar **asla değiştirilmez**: ContextIndex yalnızca klasörleri okur ve k
   ]}
 />
 
-1. <span class="ci-ui">Yenile</span> listeyi yeniden okur; <span class="ci-ui">Yeni proje</span> (yöneticiler)
+1. <span class="ci-ui" data-key="Refresh">Yenile</span> listeyi yeniden okur; <span class="ci-ui" data-key="NewProject">Yeni proje</span> (yöneticiler)
    [sihirbazı](#add-a-project) açar.
-2. <span class="ci-ui">Projeleri filtrele</span>: siz yazarken listeyi ada, kimliğe veya açıklamaya göre daraltır. Eşleşme olmadığında: <span
-   class="ci-ui">Filtreyle eşleşen proje yok.</span>
+2. <span class="ci-ui" data-key="FilterProjects">Projeleri filtrele</span>: siz yazarken listeyi ada, kimliğe veya açıklamaya göre daraltır. Eşleşme olmadığında: <span
+   class="ci-ui" data-key="NoMatchingProjects">Filtreyle eşleşen proje yok.</span>
 3. Tablo (başlık proje sayısını gösterir: <span class="ci-ui">6 proje</span>):
 
    | Sütun | Gösterilen bilgiler |
    |---|---|
-   | <span class="ci-ui">Ad</span> | Ad (proje sayfasına bağlantı), kapatılmış bir proje için <span class="ci-ui">Devre dışı</span>, açıklamanın başlangıcı |
-   | <span class="ci-ui">Kimlik</span> | Adreslerde, API ve MCP'de kullanılan proje kimliği |
-   | <span class="ci-ui">Kaynak klasörler</span> | Her klasör için adını ve tür simgesini (kod, dokümantasyon, karma) içeren bir etiket; klasör devre dışıysa kesik çizgili; klasör yoksa <span class="ci-ui">Klasör yok</span> |
-   | <span class="ci-ui">Veritabanı sağlayıcısı</span> | <span class="ci-ui">SQLite</span>, <span class="ci-ui">PostgreSQL</span> veya hâlâ paylaşılan veritabanında olan bir proje için <span class="ci-ui">Paylaşılan SQLite</span> / <span class="ci-ui">Paylaşılan PostgreSQL</span> (kesik çizgili) |
-   | <span class="ci-ui">Belgeler</span>, <span class="ci-ui">Varlıklar</span> | Dizinlenen dosyalar ve varlıklar |
-   | <span class="ci-ui">Son dizinleme</span> | Son başarılı çalışmanın bitiş zamanı |
-   | <span class="ci-ui">Durum</span> | Bir çalışma etkinken ilerleme çubuğuyla birlikte <span class="ci-ui">Dizinleniyor</span>; aksi hâlde son çalışmanın sonucu (<span class="ci-ui">Başarılı</span>, <span class="ci-ui">Hatalarla tamamlandı</span>, <span class="ci-ui">Başarısız</span>, <span class="ci-ui">Kuyrukta</span>, <span class="ci-ui">Çalışıyor</span>, <span class="ci-ui">İptal edildi</span>, <span class="ci-ui">Kesintiye uğradı</span>) veya <span class="ci-ui">hiç dizinlenmedi</span> |
+   | <span class="ci-ui" data-key="DiagRptName">Ad</span> | Ad (proje sayfasına bağlantı), kapatılmış bir proje için <span class="ci-ui" data-key="Disabled">Devre dışı</span>, açıklamanın başlangıcı |
+   | <span class="ci-ui" data-key="Id">Kimlik</span> | Adreslerde, API ve MCP'de kullanılan proje kimliği |
+   | <span class="ci-ui" data-key="Folders">Kaynak klasörler</span> | Her klasör için adını ve tür simgesini (kod, dokümantasyon, karma) içeren bir etiket; klasör devre dışıysa kesik çizgili; klasör yoksa <span class="ci-ui" data-key="NoFoldersYet">Klasör yok</span> |
+   | <span class="ci-ui" data-key="DatabaseProvider">Veritabanı sağlayıcısı</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span>, <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> veya hâlâ paylaşılan veritabanında olan bir proje için <span class="ci-ui" data-key="StorageSharedSqlite">Paylaşılan SQLite</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">Paylaşılan PostgreSQL</span> (kesik çizgili) |
+   | <span class="ci-ui" data-key="Documents">Belgeler</span>, <span class="ci-ui" data-key="Entities">Varlıklar</span> | Dizinlenen dosyalar ve varlıklar |
+   | <span class="ci-ui" data-key="LastIndex">Son dizinleme</span> | Son başarılı çalışmanın bitiş zamanı |
+   | <span class="ci-ui" data-key="AiStatus">Durum</span> | Bir çalışma etkinken ilerleme çubuğuyla birlikte <span class="ci-ui" data-key="LuIndexing">Dizinleniyor</span>; aksi hâlde son çalışmanın sonucu (<span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span>, <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>, <span class="ci-ui" data-key="JobQueued">Kuyrukta</span>, <span class="ci-ui" data-key="JobRunning">Çalışıyor</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span>, <span class="ci-ui" data-key="RunStatus_Interrupted">Kesintiye uğradı</span>) veya <span class="ci-ui" data-key="NeverIndexed">hiç dizinlenmedi</span> |
 
-4. Satır düğmeleri: ▷ <span class="ci-ui">Şimdi dizinle</span> (projeyi yönetme yetkisi olanlar; klasör yoksa devre dışı), ✎ <span
-   class="ci-ui">Aç</span> ve 🗑 <span class="ci-ui">Sil</span> (yöneticiler).
+4. Satır düğmeleri: ▷ <span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span> (projeyi yönetme yetkisi olanlar; klasör yoksa devre dışı), ✎ <span
+   class="ci-ui" data-key="AiOpen">Aç</span> ve 🗑 <span class="ci-ui" data-key="Delete">Sil</span> (yöneticiler).
 
 Liste, dizinlemeyi canlı olarak izler ve bir çalışma bittiğinde yeniden yüklenir. **Sil**, <span class="ci-ui">"…" projesi ve tüm dizin verileri
 silinsin mi? Orijinal kaynak dosyalara ve depolara asla dokunulmaz.</span> sorusunu sorar ve <span class="ci-ui">"…" projesi silindi.
@@ -59,12 +59,12 @@ Kaynak dosyalara dokunulmadı.</span> mesajıyla onaylar. **Şimdi dizinle**, <s
 
 Silme işlemi sunucuda çalışır ve projenin veritabanlarını da kaldırır; sayfadan ayrılmak onu durdurmaz. 20 saniyeden uzun sürerse bildirim <span class="ci-ui">"…" projesi arka planda siliniyor. Artık listelerde görünmez ve bu sayfadan ayrılsanız bile silme işlemi sunucuda tamamlanır.</span> der. Başarısız bir silme işlemi nedeniyle birlikte [Depolama temizliği](../administration/database-connections#storage-cleanup) bölümünde listelenir ve orada yeniden denenebilir.
 
-Hiç projesi olmayan okuyucular <span class="ci-ui">Henüz proje yok.</span> ve <span class="ci-msg">Bir yöneticiden size bir projeye erişim
+Hiç projesi olmayan okuyucular <span class="ci-ui" data-key="NoProjectsYet">Henüz proje yok.</span> ve <span class="ci-msg" data-key="NoProjectsReaderHint">Bir yöneticiden size bir projeye erişim
 vermesini isteyin.</span> metinlerini görür.
 
 ## Proje ekle {#add-a-project}
 
-<span class="ci-ui">Yeni proje</span> (yöneticiler), dört adımlı bir sihirbaz olan <span class="ci-ui">Proje ekle</span> (`/projects/new`) sayfasını
+<span class="ci-ui" data-key="NewProject">Yeni proje</span> (yöneticiler), dört adımlı bir sihirbaz olan <span class="ci-ui" data-key="AddAProject">Proje ekle</span> (`/projects/new`) sayfasını
 açar: **Ayrıntılar**, **Kaynaklar**, **Dizinleme** ve **İnceleme**. Son adımdan önce hiçbir şey kaydedilmez.
 
 <Screenshot
@@ -82,21 +82,21 @@ açar: **Ayrıntılar**, **Kaynaklar**, **Dizinleme** ve **İnceleme**. Son adı
 
 1. **Adımlar**. Ulaştığınız bir adımı doğrudan açabilirsiniz; sorun içeren adımlar işaretlenir. Zorunlu değerleri eksik olan bir adımı
    atlayamazsınız.
-2. <span class="ci-ui">Ad</span> (zorunlu, en fazla 120 karakter).
-3. <span class="ci-ui">Proje kimliği</span> (zorunlu, en fazla 63 karakter): <span class="ci-ui">Küçük harfler, rakamlar, '-' veya '_'.
+2. <span class="ci-ui" data-key="DiagRptName">Ad</span> (zorunlu, en fazla 120 karakter).
+3. <span class="ci-ui" data-key="ProjectId">Proje kimliği</span> (zorunlu, en fazla 63 karakter): <span class="ci-ui" data-key="ProjectIdHint">Küçük harfler, rakamlar, '-' veya '_'.
    Daha sonra değiştirilemez.</span> Siz düzenleyene kadar addan otomatik doldurulur (`Gin (v1.12)` adı `gin-v1-12` olur). Kimlik,
    adreslerde, API çağrılarında ve MCP araçlarında görünür.
-4. <span class="ci-ui">Açıklama</span> (isteğe bağlı, en fazla 2000 karakter). Listelerde gösterilir; yapay zekâ sohbetinin ve MCP
+4. <span class="ci-ui" data-key="Description">Açıklama</span> (isteğe bağlı, en fazla 2000 karakter). Listelerde gösterilir; yapay zekâ sohbetinin ve MCP
    istemcilerinin projeleri birbirinden ayırt etmesine yardımcı olur.
-5. **Özet**: ad ve kimlik ile kaç klasörün <span class="ci-ui">kabul edildi</span>, <span class="ci-ui">henüz denetlenmedi</span>
-   veya <span class="ci-ui">reddedildi</span> durumunda olduğu. <span class="ci-ui">Her klasör, siz yazarken sunucunun kaynak politikasına göre
+5. **Özet**: ad ve kimlik ile kaç klasörün <span class="ci-ui" data-key="FoldersAccepted">kabul edildi</span>, <span class="ci-ui" data-key="FoldersUnchecked">henüz denetlenmedi</span>
+   veya <span class="ci-ui" data-key="FoldersRejected">reddedildi</span> durumunda olduğu. <span class="ci-ui" data-key="WizardSummaryHint">Her klasör, siz yazarken sunucunun kaynak politikasına göre
    denetlenir.</span>
-6. <span class="ci-ui">Geri</span> ve <span class="ci-ui">İleri</span>; son adımda <span class="ci-ui">Proje oluştur</span> ve
-   <span class="ci-ui">Oluştur ve dizinlemeyi başlat</span>.
+6. <span class="ci-ui" data-key="Back">Geri</span> ve <span class="ci-ui" data-key="Next">İleri</span>; son adımda <span class="ci-ui" data-key="CreateOnly">Proje oluştur</span> ve
+   <span class="ci-ui" data-key="CreateAndIndex">Oluştur ve dizinlemeyi başlat</span>.
 
 ### Doğrulama {#validation}
 
-<span class="ci-ui">İleri</span> ve oluşturma düğmeleri hiçbir zaman devre dışı bırakılmaz. Bir adımda sorun varsa bunlar adımın üstünde,
+<span class="ci-ui" data-key="Next">İleri</span> ve oluşturma düğmeleri hiçbir zaman devre dışı bırakılmaz. Bir adımda sorun varsa bunlar adımın üstünde,
 her biri ilgili alana bağlantı olarak listelenir ve imleç ilkine gider:
 
 <Screenshot
@@ -114,19 +114,19 @@ her biri ilgili alana bağlantı olarak listelenir ve imleç ilkine gider:
 2. Adım, adım göstergesinde işaretlenir.
 3. ve 4. Mesajlarıyla birlikte alanlar.
 
-Geçersiz kimlik siz yazarken bildirilir; eksik değerler ise yalnızca başarısız bir <span class="ci-ui">İleri</span> işleminden sonra bildirilir.
+Geçersiz kimlik siz yazarken bildirilir; eksik değerler ise yalnızca başarısız bir <span class="ci-ui" data-key="Next">İleri</span> işleminden sonra bildirilir.
 
 | Alan | Mesaj | Kural |
 |---|---|---|
-| Ad | <span class="ci-msg">1-120 karakterlik bir ad gereklidir.</span> | 1 ile 120 karakter arası |
-| Proje kimliği | <span class="ci-msg">1-63 küçük harf, rakam, '-' veya '_' kullanın (bir harf veya rakamla başlayarak).</span> | `a-z`, `0-9`, `-`, `_`; bir harf veya rakamla başlar |
+| Ad | <span class="ci-msg" data-key="Svc_ProjectNameRequired">1-120 karakterlik bir ad gereklidir.</span> | 1 ile 120 karakter arası |
+| Proje kimliği | <span class="ci-msg" data-key="Svc_ProjectIdInvalid">1-63 küçük harf, rakam, '-' veya '_' kullanın (bir harf veya rakamla başlayarak).</span> | `a-z`, `0-9`, `-`, `_`; bir harf veya rakamla başlar |
 | Proje kimliği | <span class="ci-msg">'…' kimliğine sahip bir proje zaten var.</span> | Projeyi oluşturduğunuzda bildirilir |
-| Açıklama | <span class="ci-msg">Açıklama 2000 karakterle sınırlıdır.</span> | |
-| Klasör yolu | <span class="ci-msg">Bu klasör için bir yol girin veya klasörü kaldırın.</span> | Başarısız bir İleri işleminden sonra boş kalan klasör satırı; <span class="ci-ui">Boş klasörü kaldır</span> satırı siler |
-| Klasör adı | <span class="ci-msg">1-63 küçük harf, rakam, '-' veya '_' kullanın.</span> | |
-| Klasör adı | <span class="ci-msg">Klasör adları proje içinde benzersiz olmalıdır.</span> | |
-| Aralık | <span class="ci-msg">1 ile 10.080 dakika (bir hafta) arası.</span> | Yalnızca özel aralık için |
-| Klasörler | <span class="ci-msg">Bir projede en fazla 64 kaynak klasör olabilir.</span> | |
+| Açıklama | <span class="ci-msg" data-key="Svc_ProjectDescriptionTooLong">Açıklama 2000 karakterle sınırlıdır.</span> | |
+| Klasör yolu | <span class="ci-msg" data-key="FolderPathRequiredOrRemove">Bu klasör için bir yol girin veya klasörü kaldırın.</span> | Başarısız bir İleri işleminden sonra boş kalan klasör satırı; <span class="ci-ui" data-key="RemoveEmptyFolder">Boş klasörü kaldır</span> satırı siler |
+| Klasör adı | <span class="ci-msg" data-key="Svc_FolderNameInvalid">1-63 küçük harf, rakam, '-' veya '_' kullanın.</span> | |
+| Klasör adı | <span class="ci-msg" data-key="FolderNamesUnique">Klasör adları proje içinde benzersiz olmalıdır.</span> | |
+| Aralık | <span class="ci-msg" data-key="IntervalRangeHint">1 ile 10.080 dakika (bir hafta) arası.</span> | Yalnızca özel aralık için |
+| Klasörler | <span class="ci-msg" data-key="Svc_ProjectTooManyFolders">Bir projede en fazla 64 kaynak klasör olabilir.</span> | |
 
 ### Adım 2 · Kaynaklar {#step-sources}
 
@@ -141,22 +141,22 @@ Geçersiz kimlik siz yazarken bildirilir; eksik değerler ise yalnızca başarı
   ]}
 />
 
-1. <span class="ci-ui">Kaynakların konumu</span>. Yerel modda: <span class="ci-ui">Yerel mod: bu makinedeki klasörler</span> —
-   <span class="ci-ui">Yollar, ContextIndex'i çalıştıran makinedeki klasörlerdir. Okunurlar, asla değiştirilmezler.</span> Merkezi modda:
-   <span class="ci-ui">Merkezi mod: sunucu yolları</span> — <span class="ci-ui">Yollar, bilgisayarınızdaki değil ContextIndex sunucusundaki
-   klasörlerdir. Yalnızca AllowedSourceRoots içindeki klasörler eklenebilir.</span> Altında sunucunun <span class="ci-ui">İzin verilen kaynak kökleri</span>
-   veya <span class="ci-ui">herhangi bir yerel sabit yol (yerel mod, ContextIndex:AllowedSourceRoots boş)</span> gösterilir.
-2. <span class="ci-ui">Kod klasörleri</span>: <span class="ci-ui">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP,
+1. <span class="ci-ui" data-key="SourceLocation">Kaynakların konumu</span>. Yerel modda: <span class="ci-ui" data-key="LocalPathsTitle">Yerel mod: bu makinedeki klasörler</span> —
+   <span class="ci-ui" data-key="LocalPathsText">Yollar, ContextIndex'i çalıştıran makinedeki klasörlerdir. Okunurlar, asla değiştirilmezler.</span> Merkezi modda:
+   <span class="ci-ui" data-key="CentralPathsTitle">Merkezi mod: sunucu yolları</span> — <span class="ci-ui" data-key="CentralPathsText">Yollar, bilgisayarınızdaki değil ContextIndex sunucusundaki
+   klasörlerdir. Yalnızca AllowedSourceRoots içindeki klasörler eklenebilir.</span> Altında sunucunun <span class="ci-ui" data-key="SourcePolicyAllowedRoots">İzin verilen kaynak kökleri</span>
+   veya <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">herhangi bir yerel sabit yol (yerel mod, ContextIndex:AllowedSourceRoots boş)</span> gösterilir.
+2. <span class="ci-ui" data-key="CodeFolders">Kod klasörleri</span>: <span class="ci-ui" data-key="CodeFoldersHint">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP,
    Ruby, Swift, C/C++, shell, PowerShell ve diğerleri; ayrıca yapılandırma dosyaları ve eklentilerle desteklenen diller — sınıflara,
-   fonksiyonlara, içe aktarmalara, tablolara ve tetikleyicilere ayrıştırılır.</span> Bu klasörün durumu <span class="ci-ui">Kabul edildi</span>; önerilen `gin` adı
+   fonksiyonlara, içe aktarmalara, tablolara ve tetikleyicilere ayrıştırılır.</span> Bu klasörün durumu <span class="ci-ui" data-key="PathOk">Kabul edildi</span>; önerilen `gin` adı
    durumun yanında gösterilir.
-3. <span class="ci-ui">Dokümantasyon klasörleri</span>: <span class="ci-ui">Markdown, metin, Mermaid ve HTML diyagramları — düz dışa aktarımlar
-   desteklenir.</span> Bu yol mevcut olmadığından durumu <span class="ci-ui">Bulunamadı</span> olarak gösterilir.
+3. <span class="ci-ui" data-key="DocumentationFolders">Dokümantasyon klasörleri</span>: <span class="ci-ui" data-key="DocumentationFoldersHint">Markdown, metin, Mermaid ve HTML diyagramları — düz dışa aktarımlar
+   desteklenir.</span> Bu yol mevcut olmadığından durumu <span class="ci-ui" data-key="PageNotFoundTitle">Bulunamadı</span> olarak gösterilir.
 4. Özet, kabul edilen ve reddedilen klasörlerin sayısını gösterir.
 
-Sihirbaz, bir boş kod klasörü ve bir boş dokümantasyon klasörüyle başlar. <span class="ci-ui">Klasör ekle</span> bir gruba daha fazla klasör
-ekler; klasör içermeyen bir grupta <span class="ci-ui">Bu grupta klasör yok.</span> yazısı görünür. Bir projenin en az bir klasöre ihtiyacı yalnızca
-**dizinlenmesi** içindir: <span class="ci-ui">Proje oluştur</span> klasör olmadan da çalışır.
+Sihirbaz, bir boş kod klasörü ve bir boş dokümantasyon klasörüyle başlar. <span class="ci-ui" data-key="AddFolder">Klasör ekle</span> bir gruba daha fazla klasör
+ekler; klasör içermeyen bir grupta <span class="ci-ui" data-key="NoFoldersInGroup">Bu grupta klasör yok.</span> yazısı görünür. Bir projenin en az bir klasöre ihtiyacı yalnızca
+**dizinlenmesi** içindir: <span class="ci-ui" data-key="CreateOnly">Proje oluştur</span> klasör olmadan da çalışır.
 
 <Screenshot
   name="projects/wizard-folder"
@@ -176,31 +176,31 @@ ekler; klasör içermeyen bir grupta <span class="ci-ui">Bu grupta klasör yok.<
 
    | Durum | Anlamı |
    |---|---|
-   | <span class="ci-ui">Denetlenmedi</span> | Hiçbir şey girilmedi veya henüz denetlenmedi |
-   | <span class="ci-ui">Denetleniyor…</span> | Sunucu yolu denetliyor |
-   | <span class="ci-ui">Kabul edildi</span> | Klasör mevcut, okunabilir ve klasöre izin veriliyor |
-   | <span class="ci-ui">Bulunamadı</span> | Klasör mevcut değil veya sunucu klasöre erişemiyor |
-   | <span class="ci-ui">Okunamıyor</span> | Yoldaki bir bağlantı veya junction çözümlenemiyor |
-   | <span class="ci-ui">İzin verilmiyor</span> | İzin verilen kaynak köklerinin dışında veya korunan bir konumda |
-   | <span class="ci-ui">Geçersiz</span> | Başarısız bir İleri işleminden sonra boş, göreli veya geçersiz karakterler içeriyor |
-   | <span class="ci-ui">Yinelenen</span> | Aynı klasör iki kez eklenmiş: <span class="ci-ui">'…' ile aynı klasör: birini kaldırın.</span> (<span class="ci-ui">Yineleneni kaldır</span>) |
-   | <span class="ci-ui">İç içe</span> | Projenin başka bir klasörünün içinde: <span class="ci-ui">'…' klasörünün (…) içinde: dosyaları orada da kapsanıyor.</span> İzin verilir, ancak dosyalar iki kez dizinlenir. |
+   | <span class="ci-ui" data-key="NotChecked">Denetlenmedi</span> | Hiçbir şey girilmedi veya henüz denetlenmedi |
+   | <span class="ci-ui" data-key="PathChecking">Denetleniyor…</span> | Sunucu yolu denetliyor |
+   | <span class="ci-ui" data-key="PathOk">Kabul edildi</span> | Klasör mevcut, okunabilir ve klasöre izin veriliyor |
+   | <span class="ci-ui" data-key="PageNotFoundTitle">Bulunamadı</span> | Klasör mevcut değil veya sunucu klasöre erişemiyor |
+   | <span class="ci-ui" data-key="PathUnreadable">Okunamıyor</span> | Yoldaki bir bağlantı veya junction çözümlenemiyor |
+   | <span class="ci-ui" data-key="PathNotAllowed">İzin verilmiyor</span> | İzin verilen kaynak köklerinin dışında veya korunan bir konumda |
+   | <span class="ci-ui" data-key="PathInvalid">Geçersiz</span> | Başarısız bir İleri işleminden sonra boş, göreli veya geçersiz karakterler içeriyor |
+   | <span class="ci-ui" data-key="PathDuplicate">Yinelenen</span> | Aynı klasör iki kez eklenmiş: <span class="ci-ui">'…' ile aynı klasör: birini kaldırın.</span> (<span class="ci-ui" data-key="RemoveDuplicate">Yineleneni kaldır</span>) |
+   | <span class="ci-ui" data-key="PathNested">İç içe</span> | Projenin başka bir klasörünün içinde: <span class="ci-ui">'…' klasörünün (…) içinde: dosyaları orada da kapsanıyor.</span> İzin verilir, ancak dosyalar iki kez dizinlenir. |
 
-3. Sunucunun **mesajı** (aşağıdaki tablo). Bir yapılandırma değişikliği klasöre izin verilmesini sağlayacaksa <span class="ci-ui">Ayar parçacığını
+3. Sunucunun **mesajı** (aşağıdaki tablo). Bir yapılandırma değişikliği klasöre izin verilmesini sağlayacaksa <span class="ci-ui" data-key="CopySettingsSnippet">Ayar parçacığını
    kopyala</span> yönetici için ayarı kopyalar; örneğin `ContextIndex__AllowedSourceRoots__0=D:\repos`.
-4. <span class="ci-ui">Klasör adı</span>: <span class="ci-ui">Yollarda kullanılan kısa ad, ör. docs</span>. Siz düzenleyene kadar yolun son
+4. <span class="ci-ui" data-key="FolderName">Klasör adı</span>: <span class="ci-ui" data-key="FolderNameHint">Yollarda kullanılan kısa ad, ör. docs</span>. Siz düzenleyene kadar yolun son
    bölümünden önerilir (`gin`, `docs`, ad zaten kullanılıyorsa `code-2`). Alıntılarda görünür: `gin/code/tree.go:120`.
 
 Kaynak politikasının mesajları:
 
 | Mesaj | Yapılacak işlem |
 |---|---|
-| <span class="ci-msg">Mutlak bir klasör yolu gereklidir.</span> | Tam yolu girin. |
-| <span class="ci-msg">Yol mutlak olmalıdır (sunucunun gördüğü şekliyle).</span> | `src` veya `..\repo` yolları reddedilir; `D:\repos\shop\src` veya `/srv/repos/shop/src` yolunu girin. |
-| <span class="ci-msg">Yol geçersiz karakterler içeriyor.</span> | İşletim sisteminin izin vermediği karakterleri kaldırın. |
-| <span class="ci-msg">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span> | Sunucudaki yolu ve ContextIndex'i çalıştıran hesabın bu yolu okuyabildiğini denetleyin. |
-| <span class="ci-msg">Yol sunucu tarafından çözümlenemiyor: içindeki bir sembolik bağlantı veya junction bozuk ya da erişilemez. Bağlantıyı düzeltin veya hedef klasörünü doğrudan kaydedin.</span> | Bağlantıyı düzeltin veya hedef klasörü kullanın. |
-| <span class="ci-msg">Cihaz yolları (\\?\…, \\.\…) kabul edilmez. Klasörü sürücü yolu (C:\…) veya izin veriliyorsa UNC yolu (\\server\share\…) olarak girin.</span> | Bir sürücü yolu kullanın. |
+| <span class="ci-msg" data-key="SourcePathRequired">Mutlak bir klasör yolu gereklidir.</span> | Tam yolu girin. |
+| <span class="ci-msg" data-key="SourcePathRelative">Yol mutlak olmalıdır (sunucunun gördüğü şekliyle).</span> | `src` veya `..\repo` yolları reddedilir; `D:\repos\shop\src` veya `/srv/repos/shop/src` yolunu girin. |
+| <span class="ci-msg" data-key="SourcePathInvalidCharacters">Yol geçersiz karakterler içeriyor.</span> | İşletim sisteminin izin vermediği karakterleri kaldırın. |
+| <span class="ci-msg" data-key="SourcePathDoesNotExist">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span> | Sunucudaki yolu ve ContextIndex'i çalıştıran hesabın bu yolu okuyabildiğini denetleyin. |
+| <span class="ci-msg" data-key="SourcePathUnresolvable">Yol sunucu tarafından çözümlenemiyor: içindeki bir sembolik bağlantı veya junction bozuk ya da erişilemez. Bağlantıyı düzeltin veya hedef klasörünü doğrudan kaydedin.</span> | Bağlantıyı düzeltin veya hedef klasörü kullanın. |
+| <span class="ci-msg" data-key="SourcePathDevicePath">Cihaz yolları (\\?\…, \\.\…) kabul edilmez. Klasörü sürücü yolu (C:\…) veya izin veriliyorsa UNC yolu (\\server\share\…) olarak girin.</span> | Bir sürücü yolu kullanın. |
 | <span class="ci-msg">Klasör, bu sunucunun izin verilen bir kaynak kökü içinde değil. İzin verilen kökler: …. İzin vermek için bir yönetici ContextIndex:AllowedSourceRoots ayarına bir kök ekler (ör. …) ve sunucuyu yeniden başlatır.</span> | Bir kökün içindeki bir klasörü kullanın veya bir kök ekleyin ([Güvenliği sıkılaştırma](../administration/security-hardening)). |
 | <span class="ci-msg">Merkezi dağıtımlar yalnızca ContextIndex:AllowedSourceRoots altındaki klasörleri dizinler ve hiçbir kök yapılandırılmamış. Bir yöneticinin bir kök eklemesi (ör. …) ve sunucuyu yeniden başlatması gerekir.</span> | Kökleri yapılandırın. |
 | <span class="ci-msg">Ağ (UNC) yolları yalnızca açıkça izin verilmiş bir UNC kökü altında kabul edilir. …</span> | Paylaşımı kök olarak ekleyin. |
@@ -209,22 +209,22 @@ Kaynak politikasının mesajları:
 | <span class="ci-msg">Klasör, ContextIndex kurulumunun korunan bir konumuyla (…) çakışıyor …</span> | Kurulumun dışında bir klasör seçin. |
 | <span class="ci-msg">Klasör, izin verilen kaynak köklerinin (…) dışında kalan … konumuna çözümlenen bir sembolik bağlantı veya junction. …</span> | Bir kökün içindeki bir klasörü kaydedin. |
 
-Adımın alt kısmında <span class="ci-ui">Dosya türleri ve hariç tutmalar</span> bulunur:
+Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya türleri ve hariç tutmalar</span> bulunur:
 
 <Screenshot
   name="projects/wizard-filetypes"
   alt="Dosya türleri ve hariç tutmalar: kod ve dokümantasyon için varsayılan uzantılar, hariç tutma desenleri ve .gitignore dosyasına uy"
 />
 
-- <span class="ci-ui">Kod dosya türleri (varsayılanlar)</span> ve <span class="ci-ui">Dokümantasyon dosya türleri (varsayılanlar)</span>: klasörlerde
-  okunan uzantılar, [ayarlardan](../administration/settings) alınır. <span class="ci-ui">Onaylı eklentiler başka dosya türleri
+- <span class="ci-ui" data-key="DefaultCodeExtensions">Kod dosya türleri (varsayılanlar)</span> ve <span class="ci-ui" data-key="DefaultDocumentationExtensions">Dokümantasyon dosya türleri (varsayılanlar)</span>: klasörlerde
+  okunan uzantılar, [ayarlardan](../administration/settings) alınır. <span class="ci-ui" data-key="PluginExtensionsHint">Onaylı eklentiler başka dosya türleri
   ekleyebilir.</span> Daha sonra proje sayfasında her klasör için bunları daraltabilirsiniz.
-- <span class="ci-ui">Hariç tutma desenleri</span>: <span class="ci-ui">Her satıra bir gitignore tarzı desen; bu projenin tüm klasörlerine
+- <span class="ci-ui" data-key="ExcludePatterns">Hariç tutma desenleri</span>: <span class="ci-ui" data-key="ExcludePatternsAllHint">Her satıra bir gitignore tarzı desen; bu projenin tüm klasörlerine
   uygulanır.</span> Örneğin `drafts/` veya `*.generated.cs`.
-- <span class="ci-ui">.gitignore dosyasına uy</span> (açık): <span class="ci-ui">Git tarafından yok sayılan dosyalar dizinlenmez.</span>
-- <span class="ci-ui">Şu sistem genelindeki hariç tutmalar da uygulanır (Ayarlar):</span> ilk on iki genel desen.
+- <span class="ci-ui" data-key="RespectGitIgnore">.gitignore dosyasına uy</span> (açık): <span class="ci-ui" data-key="RespectGitIgnoreHint">Git tarafından yok sayılan dosyalar dizinlenmez.</span>
+- <span class="ci-ui" data-key="GlobalExcludesApply">Şu sistem genelindeki hariç tutmalar da uygulanır (Ayarlar):</span> ilk on iki genel desen.
 
-<span class="ci-ui">İleri</span> henüz denetlenmemiş tüm yolları denetler ve yalnızca hiçbir klasör reddedilmediğinde devam eder.
+<span class="ci-ui" data-key="Next">İleri</span> henüz denetlenmemiş tüm yolları denetler ve yalnızca hiçbir klasör reddedilmediğinde devam eder.
 
 ### Adım 3 · Dizinleme {#step-indexing}
 
@@ -238,28 +238,28 @@ Adımın alt kısmında <span class="ci-ui">Dosya türleri ve hariç tutmalar</s
   ]}
 />
 
-1. <span class="ci-ui">Dizinleme zamanlaması</span> — <span class="ci-ui">ContextIndex'in bu projenin dizinini ne zaman yenileyeceği.</span>
+1. <span class="ci-ui" data-key="IndexingSchedule">Dizinleme zamanlaması</span> — <span class="ci-ui">ContextIndex'in bu projenin dizinini ne zaman yenileyeceği.</span>
 
    | Seçenek | Anlamı |
    |---|---|
-   | <span class="ci-ui">Sistem varsayılanı</span> | [Ayarlardaki](../administration/settings) varsayılan değer, <span class="ci-ui">Şu anda: …</span> olarak gösterilir. Varsayılanda daha sonra yapılan değişiklikleri izler. |
-   | <span class="ci-ui">Manuel</span> | <span class="ci-ui">Yalnızca bir kullanıcı veya API tarafından başlatıldığında.</span> |
-   | <span class="ci-ui">Değişiklikte</span> | <span class="ci-ui">Klasörleri izler ve değişikliklerden kısa süre sonra yeniden dizinler.</span> |
-   | <span class="ci-ui">1 dk'da bir</span> | <span class="ci-ui">Artımlı · Git uyumlu</span>: yalnızca değişen dosyalar yeniden okunur. |
-   | <span class="ci-ui">5 dk'da bir</span> | <span class="ci-ui">Paylaşılan örnekler için önerilir</span> |
-   | <span class="ci-ui">Özel aralık</span> | <span class="ci-ui">1 dakika ile bir hafta arasında herhangi bir aralık.</span> <span class="ci-ui">Aralık (dakika)</span> alanı, 1 ile 10.080 arası. |
+   | <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Sistem varsayılanı</span> | [Ayarlardaki](../administration/settings) varsayılan değer, <span class="ci-ui">Şu anda: …</span> olarak gösterilir. Varsayılanda daha sonra yapılan değişiklikleri izler. |
+   | <span class="ci-ui" data-key="IndexingModeManual">Manuel</span> | <span class="ci-ui" data-key="IndexingModeManualHint">Yalnızca bir kullanıcı veya API tarafından başlatıldığında.</span> |
+   | <span class="ci-ui" data-key="ScheduleOnChange">Değişiklikte</span> | <span class="ci-ui" data-key="IndexingModeWatchHint">Klasörleri izler ve değişikliklerden kısa süre sonra yeniden dizinler.</span> |
+   | <span class="ci-ui">1 dk'da bir</span> | <span class="ci-ui" data-key="ScheduleIncremental">Artımlı · Git uyumlu</span>: yalnızca değişen dosyalar yeniden okunur. |
+   | <span class="ci-ui">5 dk'da bir</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Paylaşılan örnekler için önerilir</span> |
+   | <span class="ci-ui" data-key="ScheduleCustom">Özel aralık</span> | <span class="ci-ui" data-key="ScheduleCustomHint">1 dakika ile bir hafta arasında herhangi bir aralık.</span> <span class="ci-ui" data-key="IntervalMinutes">Aralık (dakika)</span> alanı, 1 ile 10.080 arası. |
 
-2. <span class="ci-ui">Bilgi veritabanı</span> — <span class="ci-ui">Her proje kendi veritabanını alır. PostgreSQL yapılandırılmış
+2. <span class="ci-ui" data-key="KnowledgeDatabase">Bilgi veritabanı</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Her proje kendi veritabanını alır. PostgreSQL yapılandırılmış
    bağlantıyı kullanır; onayınız olmadan hiçbir şey başka bir veritabanına geçmez.</span>
 
    | Seçenek | Anlamı |
    |---|---|
-   | <span class="ci-ui">SQLite</span> | <span class="ci-ui">Veri dizininde yönetilen bir SQLite dosyası; kurulum gerekmez.</span> |
-   | <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">PostgreSQL sunucusunda ayrı bir veritabanı (pgvector, eşzamanlı dizinleme).</span> PostgreSQL bağlantısı yoksa devre dışıdır: <span class="ci-msg">PostgreSQL bir bağlantı gerektirir: bir yönetici bunu Veritabanı bağlantıları altında ayarlar.</span> Bağlantı bir testi geçmemişse: <span class="ci-msg">PostgreSQL bağlantısı henüz bir testi geçmedi; proje oluşturulurken yeniden denetlenir.</span> |
-   | <span class="ci-ui">Paylaşılan veritabanı</span> | Yalnızca `ContextIndex:Storage:AllowSharedStorage` ayarıyla: <span class="ci-ui">Uyumluluk modu: yönetim veritabanının paylaşılan tabloları.</span> |
+   | <span class="ci-ui" data-key="StorageSqlite">SQLite</span> | <span class="ci-ui" data-key="NewProjectSqliteHint">Veri dizininde yönetilen bir SQLite dosyası; kurulum gerekmez.</span> |
+   | <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> | <span class="ci-ui" data-key="NewProjectPostgresHint">PostgreSQL sunucusunda ayrı bir veritabanı (pgvector, eşzamanlı dizinleme).</span> PostgreSQL bağlantısı yoksa devre dışıdır: <span class="ci-msg" data-key="PostgresConnectorMissing">PostgreSQL bir bağlantı gerektirir: bir yönetici bunu Veritabanı bağlantıları altında ayarlar.</span> Bağlantı bir testi geçmemişse: <span class="ci-msg" data-key="PostgresConnectorNotVerified">PostgreSQL bağlantısı henüz bir testi geçmedi; proje oluşturulurken yeniden denetlenir.</span> |
+   | <span class="ci-ui" data-key="StorageShared">Paylaşılan veritabanı</span> | Yalnızca `ContextIndex:Storage:AllowSharedStorage` ayarıyla: <span class="ci-ui" data-key="NewProjectSharedHint">Uyumluluk modu: yönetim veritabanının paylaşılan tabloları.</span> |
 
    Önceden seçili seçenek, [Veritabanı bağlantıları](../administration/database-connections) sayfasındaki varsayılandır.
-3. <span class="ci-ui">Bu proje için embedding modeli</span> — <span class="ci-ui">Varsayılan seçeneği, sistemin varsayılan profilini izler. Başka
+3. <span class="ci-ui" data-key="EmbeddingModelOverride">Bu proje için embedding modeli</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Varsayılan seçeneği, sistemin varsayılan profilini izler. Başka
    bir model yalnızca bu proje için geçerlidir ve daha sonra değiştirilebilir.</span> Seçenekler [Modeller ve
    Embedding'ler](./models-and-embeddings) sayfasında açıklanır.
 
@@ -277,12 +277,12 @@ Adımın alt kısmında <span class="ci-ui">Dosya türleri ve hariç tutmalar</s
 
 1. Seçtiğiniz her şey: ad ve kimlik, açıklama, kod ve dokümantasyon klasörleri (ad · yol), dizinleme modu, embedding modeli ve
    veritabanı.
-2. İki not: <span class="ci-ui">ContextIndex, kaydetmeden önce klasörleri taramaz: dosya sayıları, atlanan dosyalar ve hatalar ilk
-   dizinleme çalışmasında raporlanır.</span> ve <span class="ci-ui">Kaynaklar salt okunur kalır: ContextIndex bu klasörlerdeki dosyaları asla
+2. İki not: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex, kaydetmeden önce klasörleri taramaz: dosya sayıları, atlanan dosyalar ve hatalar ilk
+   dizinleme çalışmasında raporlanır.</span> ve <span class="ci-ui" data-key="SourcesReadOnlyHint">Kaynaklar salt okunur kalır: ContextIndex bu klasörlerdeki dosyaları asla
    değiştirmez veya silmez.</span>
-3. <span class="ci-ui">Proje oluştur</span> projeyi kaydeder; <span class="ci-ui">Oluştur ve dizinlemeyi başlat</span> (klasör yoksa devre dışı)
-   ilk çalışmayı da kuyruğa alır. Her ikisi de yeni proje sayfasını açar ve <span class="ci-ui">Proje oluşturuldu. Dizinleme kuyruğa
-   alındı.</span>, <span class="ci-ui">Proje, kaynak klasörleriyle birlikte oluşturuldu.</span> veya <span class="ci-ui">Proje oluşturuldu. Şimdi kaynak
+3. <span class="ci-ui" data-key="CreateOnly">Proje oluştur</span> projeyi kaydeder; <span class="ci-ui" data-key="CreateAndIndex">Oluştur ve dizinlemeyi başlat</span> (klasör yoksa devre dışı)
+   ilk çalışmayı da kuyruğa alır. Her ikisi de yeni proje sayfasını açar ve <span class="ci-ui" data-key="ProjectCreatedIndexing">Proje oluşturuldu. Dizinleme kuyruğa
+   alındı.</span>, <span class="ci-ui" data-key="ProjectCreatedWithFolders">Proje, kaynak klasörleriyle birlikte oluşturuldu.</span> veya <span class="ci-ui" data-key="ProjectCreated">Proje oluşturuldu. Şimdi kaynak
    klasörleri ekleyin.</span> mesajıyla onaylar.
 
 Oluşturma sırasında bir sorun bulunduğunda (zaten mevcut olan bir kimlik, bu sırada reddedilen bir klasör), sihirbaz sorunun olduğu
@@ -291,8 +291,8 @@ adımı açar ve sorunu listeler.
 :::warning[PostgreSQL veritabanını sağlayamadı]
 
 PostgreSQL'i seçtiyseniz ve sunucu proje veritabanını oluşturamıyorsa **hiçbir şey oluşturulmaz** ve incelemede <span
-class="ci-ui">PostgreSQL bu proje için kullanılamıyor</span> — <span class="ci-ui">PostgreSQL proje veritabanını hazırlayamadı; bu
-nedenle proje oluşturulmadı:</span> metni nedenlerle birlikte gösterilir. <span class="ci-ui">Bunun yerine SQLite kullan</span>, <span
+class="ci-ui" data-key="PostgresUnavailableTitle">PostgreSQL bu proje için kullanılamıyor</span> — <span class="ci-ui" data-key="PostgresUnavailableText">PostgreSQL proje veritabanını hazırlayamadı; bu
+nedenle proje oluşturulmadı:</span> metni nedenlerle birlikte gösterilir. <span class="ci-ui" data-key="UseSqliteInstead">Bunun yerine SQLite kullan</span>, <span
 class="ci-ui">Proje bunun yerine kendi SQLite veritabanıyla oluşturulsun mu? Neden: … Seçim denetim günlüğüne kaydedilir; projeyi daha
 sonra PostgreSQL'e taşıyabilirsiniz.</span> sorusunu sorar. [Veritabanı bağlantıları](../administration/database-connections) altında bağlantıyı düzeltin veya
 [PostgreSQL bağlantı sorunları](../troubleshooting/postgresql-connection) sayfasına bakın.
@@ -302,7 +302,7 @@ sonra PostgreSQL'e taşıyabilirsiniz.</span> sorusunu sorar. [Veritabanı bağl
 ## Proje sayfası {#the-project-page}
 
 Bir projeye tıklandığında projenin sayfası (`/projects/<id>`) açılır. Okuyucular aynı sayfayı salt okunur olarak, <span
-class="ci-ui">Bu projeyi okuyabilirsiniz ancak yapılandırmasını değiştiremezsiniz.</span> notuyla görür.
+class="ci-ui" data-key="ProjectReadOnly">Bu projeyi okuyabilirsiniz ancak yapılandırmasını değiştiremezsiniz.</span> notuyla görür.
 
 <Screenshot
   name="projects/detail"
@@ -315,61 +315,61 @@ class="ci-ui">Bu projeyi okuyabilirsiniz ancak yapılandırmasını değiştirem
   ]}
 />
 
-1. Ad, kimlik, veritabanı (<span class="ci-ui">SQLite</span>, …), kapatıldığında <span class="ci-ui">Devre dışı</span> ve son çalışmanın
+1. Ad, kimlik, veritabanı (<span class="ci-ui" data-key="StorageSqlite">SQLite</span>, …), kapatıldığında <span class="ci-ui" data-key="Disabled">Devre dışı</span> ve son çalışmanın
    sonucu.
 2. Düğmeler:
 
    | Düğme | İşlevi |
    |---|---|
-   | <span class="ci-ui">Ara</span> | Bu projeyle sınırlı [arama sayfası](./search) |
-   | <span class="ci-ui">Hiyerarşi</span> | Projenin [dokümantasyon hiyerarşisi](./knowledge-explorer#documentation-hierarchy) |
-   | <span class="ci-ui">İstatistikler ve kalite</span> | [İstatistikler sayfası](#statistics-and-quality) |
-   | <span class="ci-ui">Tam yeniden oluşturma</span> | <span class="ci-ui">Bu projenin her dosyası yeniden okunsun, yeniden analiz edilsin ve embedding'leri yeniden oluşturulsun mu? Büyük projelerde bu biraz zaman alabilir.</span> sorusunu sorar, ardından her şeyi yeniden okuyan bir çalışmayı kuyruğa alır |
-   | <span class="ci-ui">Şimdi dizinle</span> | Yalnızca değişenleri okuyan bir çalışmayı kuyruğa alır |
+   | <span class="ci-ui" data-key="Search">Ara</span> | Bu projeyle sınırlı [arama sayfası](./search) |
+   | <span class="ci-ui" data-key="Hierarchy">Hiyerarşi</span> | Projenin [dokümantasyon hiyerarşisi](./knowledge-explorer#documentation-hierarchy) |
+   | <span class="ci-ui" data-key="ProjectStatistics">İstatistikler ve kalite</span> | [İstatistikler sayfası](#statistics-and-quality) |
+   | <span class="ci-ui" data-key="FullRebuild">Tam yeniden oluşturma</span> | <span class="ci-ui" data-key="FullRebuildConfirm">Bu projenin her dosyası yeniden okunsun, yeniden analiz edilsin ve embedding'leri yeniden oluşturulsun mu? Büyük projelerde bu biraz zaman alabilir.</span> sorusunu sorar, ardından her şeyi yeniden okuyan bir çalışmayı kuyruğa alır |
+   | <span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span> | Yalnızca değişenleri okuyan bir çalışmayı kuyruğa alır |
 
-   Son iki düğme için yönetme izni ve en az bir klasör gerekir. Kaydedilmemiş değişiklikler varsa önce şu sorulur: <span class="ci-ui">Kaydedilmemiş
-   değişiklikleriniz var. Dizinleme kaydedilmiş yapılandırmayı kullanır.</span> (<span class="ci-ui">Yine de dizinle</span>). Bir çalışma etkinken <span
-   class="ci-ui">Şu anda dizinleniyor</span> ilerlemesini gösterir; projeyi yönetme izni olanlar için <span class="ci-ui">Çalışmayı iptal et</span> bulunur.
-3. <span class="ci-ui">Belgeler</span>, <span class="ci-ui">Varlıklar</span>, <span class="ci-ui">İlişkiler</span> (<span
-   class="ci-ui">… çözümlenmemiş</span>) ve <span class="ci-ui">Embedding'ler</span> (embedding'i oluşturulmuş parçalar / tüm parçalar; embedding modeli veya <span
-   class="ci-ui">Anlamsal arama devre dışı</span> ile).
+   Son iki düğme için yönetme izni ve en az bir klasör gerekir. Kaydedilmemiş değişiklikler varsa önce şu sorulur: <span class="ci-ui" data-key="IndexWithUnsavedChanges">Kaydedilmemiş
+   değişiklikleriniz var. Dizinleme kaydedilmiş yapılandırmayı kullanır.</span> (<span class="ci-ui" data-key="IndexAnyway">Yine de dizinle</span>). Bir çalışma etkinken <span
+   class="ci-ui" data-key="IndexingNow">Şu anda dizinleniyor</span> ilerlemesini gösterir; projeyi yönetme izni olanlar için <span class="ci-ui" data-key="CancelRun">Çalışmayı iptal et</span> bulunur.
+3. <span class="ci-ui" data-key="Documents">Belgeler</span>, <span class="ci-ui" data-key="Entities">Varlıklar</span>, <span class="ci-ui" data-key="Edges">İlişkiler</span> (<span
+   class="ci-ui">… çözümlenmemiş</span>) ve <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding'ler</span> (embedding'i oluşturulmuş parçalar / tüm parçalar; embedding modeli veya <span
+   class="ci-ui" data-key="SemanticSearchDisabled">Anlamsal arama devre dışı</span> ile).
 4. [Genel](#general).
 
 Aşağıdaki bölümler: [Kaynak klasörler](#source-folders), [Bağlantılı projeler](#linked-projects), [kaydetme çubuğu](#saving),
-[Bilgi veritabanı](#knowledge-database) (projeyi yönetme izni olanlar için), [Yapı](#structure), <span class="ci-ui">Son çalışmalar</span>
-(en son çalışmalar; [Dizinleme İşleri](./indexing-jobs) sayfasına yönlendiren <span class="ci-ui">Dizinleme ayrıntıları</span> ile) ve yöneticiler için
-<span class="ci-ui">Tehlikeli bölge</span> içinde <span class="ci-ui">Projeyi sil</span>: <span class="ci-ui">Proje yapılandırmasını ve dizinlenmiş
+[Bilgi veritabanı](#knowledge-database) (projeyi yönetme izni olanlar için), [Yapı](#structure), <span class="ci-ui" data-key="RecentRuns">Son çalışmalar</span>
+(en son çalışmalar; [Dizinleme İşleri](./indexing-jobs) sayfasına yönlendiren <span class="ci-ui" data-key="IndexingDetails">Dizinleme ayrıntıları</span> ile) ve yöneticiler için
+<span class="ci-ui" data-key="DangerZone">Tehlikeli bölge</span> içinde <span class="ci-ui" data-key="DeleteProject">Projeyi sil</span>: <span class="ci-ui" data-key="DeleteProjectHint">Proje yapılandırmasını ve dizinlenmiş
 verilerini kaldırır. Kaynak klasörler ve depolar ContextIndex için salt okunurdur ve asla değiştirilmez veya silinmez.</span>
 
 ### Genel {#general}
 
 | Alan | Anlamı |
 |---|---|
-| <span class="ci-ui">Ad</span> | 1 ile 120 karakter arası. |
-| <span class="ci-ui">Proje kimliği</span> | Salt okunur: <span class="ci-ui">Kimlik değiştirilemez.</span> |
-| <span class="ci-ui">Açıklama</span> | En fazla 2000 karakter. |
-| <span class="ci-ui">Dizinleme modu</span> | <span class="ci-ui">Sistem varsayılanı</span> (<span class="ci-ui">Yönetim ayarlarındaki varsayılanı kullanır.</span>), <span class="ci-ui">Manuel</span>, <span class="ci-ui">Aralık</span> (<span class="ci-ui">Değişen dosyaları düzenli aralıklarla yeniden dizinler.</span>) veya <span class="ci-ui">İzle</span>. |
-| <span class="ci-ui">Aralık (dakika)</span> | Yalnızca Aralık için, 1 ile 10.080 arası. <span class="ci-ui">Boş = sistem varsayılanı</span>. Mesaj: <span class="ci-msg">Aralık 1 ile 10080 dakika arasında olmalıdır.</span> |
-| <span class="ci-ui">Etkin</span> | Devre dışı bir proje otomatik olarak dizinlenmez ve <span class="ci-ui">Devre dışı</span> olarak işaretlenir. |
-| <span class="ci-ui">Bu proje için embedding modeli</span> | <span class="ci-ui">Modeli değiştirmek, bir sonraki dizinleme çalışmasında projenin embedding'lerini yeniden oluşturur.</span> |
+| <span class="ci-ui" data-key="DiagRptName">Ad</span> | 1 ile 120 karakter arası. |
+| <span class="ci-ui" data-key="ProjectId">Proje kimliği</span> | Salt okunur: <span class="ci-ui" data-key="ProjectIdImmutable">Kimlik değiştirilemez.</span> |
+| <span class="ci-ui" data-key="Description">Açıklama</span> | En fazla 2000 karakter. |
+| <span class="ci-ui" data-key="IndexingMode">Dizinleme modu</span> | <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Sistem varsayılanı</span> (<span class="ci-ui" data-key="IndexingModeInheritHint">Yönetim ayarlarındaki varsayılanı kullanır.</span>), <span class="ci-ui" data-key="IndexingModeManual">Manuel</span>, <span class="ci-ui" data-key="IndexingModeInterval">Aralık</span> (<span class="ci-ui" data-key="IndexingModeIntervalHint">Değişen dosyaları düzenli aralıklarla yeniden dizinler.</span>) veya <span class="ci-ui" data-key="IndexingModeWatch">İzle</span>. |
+| <span class="ci-ui" data-key="IntervalMinutes">Aralık (dakika)</span> | Yalnızca Aralık için, 1 ile 10.080 arası. <span class="ci-ui" data-key="IntervalMinutesHint">Boş = sistem varsayılanı</span>. Mesaj: <span class="ci-msg" data-key="Svc_ProjectIntervalRange">Aralık 1 ile 10080 dakika arasında olmalıdır.</span> |
+| <span class="ci-ui" data-key="Enabled">Etkin</span> | Devre dışı bir proje otomatik olarak dizinlenmez ve <span class="ci-ui" data-key="Disabled">Devre dışı</span> olarak işaretlenir. |
+| <span class="ci-ui" data-key="EmbeddingModelOverride">Bu proje için embedding modeli</span> | <span class="ci-ui" data-key="EmbeddingProfileHint">Modeli değiştirmek, bir sonraki dizinleme çalışmasında projenin embedding'lerini yeniden oluşturur.</span> |
 
 İzleme modunda, değişiklikleri izlenemeyen (örneğin Linux inotify sınırına ulaşıldığında) veya izleyicisi durmuş bir klasör,
-proje sayfasının üst kısmında nedeniyle birlikte <span class="ci-ui">Değişiklikler izlenmiyor.</span> olarak gösterilir ve projenin
+proje sayfasının üst kısmında nedeniyle birlikte <span class="ci-ui" data-key="WatchProblemTitle">Değişiklikler izlenmiyor.</span> olarak gösterilir ve projenin
 okuyucularına bildirim gönderilir. Bkz. [Değişiklikleri izleme başarısız oldu](../troubleshooting/indexing-problems#watch-failed).
 
 Başka bir embedding modeli seçtiğinizde, kaydetmeden önce bir not değişikliğin sonucunu bildirir; örneğin <span class="ci-ui">… profiline geçmek,
 bu projenin … parçası için yeni vektörler gerektirir (bu makinede ≈ …). Eski vektörler, bakım kullanılmayanları kaldırana kadar tutulur; o zamana kadar
-bu projenin anlamsal araması yalnızca embedding'i yeniden oluşturulmuş parçaları bulur.</span> Ardından <span class="ci-ui">Kaydetmek,
-bunları hesaplayan bir dizinleme çalışmasını kuyruğa alır.</span> veya manuel bir proje için <span class="ci-ui">Proje manuel olarak dizinleniyor:
+bu projenin anlamsal araması yalnızca embedding'i yeniden oluşturulmuş parçaları bulur.</span> Ardından <span class="ci-ui" data-key="ProjectProfileAutoReembed">Kaydetmek,
+bunları hesaplayan bir dizinleme çalışmasını kuyruğa alır.</span> veya manuel bir proje için <span class="ci-ui" data-key="ProjectProfileManualReembed">Proje manuel olarak dizinleniyor:
 kaydettikten sonra bir dizinleme çalışması başlatın.</span> gösterilir. Tüm parçalar zaten bu modelin vektörlerine sahipse: <span class="ci-ui">Bu projenin
 tüm parçaları zaten … vektörlerine sahip; geçiş yeniden embedding gerektirmez.</span>
 
 ### Kaynak klasörler {#source-folders}
 
-<span class="ci-ui">Klasörler salt okunur olarak dizinlenir. Bir klasörü kaldırmak, kaydettiğinizde dizinlenmiş verilerini siler.</span> Başlıkta
-klasör sayısı gösterilir. Yöneticiler önce geçerli kaynak politikasını (<span class="ci-ui">İzin verilen kaynak kökleri</span> ve <span
-class="ci-ui">Asla dizinlenmez</span>: <span class="ci-ui">veri dizini, üst klasörleri ve alt klasörleri</span>) ve <span
-class="ci-ui">Klasör ekle</span> düğmesini görür. <span class="ci-ui">Git bilgilerini yenile</span>, tüm klasörlerin Git durumunu yeniden okur.
+<span class="ci-ui" data-key="FoldersHint">Klasörler salt okunur olarak dizinlenir. Bir klasörü kaldırmak, kaydettiğinizde dizinlenmiş verilerini siler.</span> Başlıkta
+klasör sayısı gösterilir. Yöneticiler önce geçerli kaynak politikasını (<span class="ci-ui" data-key="SourcePolicyAllowedRoots">İzin verilen kaynak kökleri</span> ve <span
+class="ci-ui" data-key="SourcePolicyDenied">Asla dizinlenmez</span>: <span class="ci-ui" data-key="SourcePolicyDeniedHint">veri dizini, üst klasörleri ve alt klasörleri</span>) ve <span
+class="ci-ui" data-key="AddFolder">Klasör ekle</span> düğmesini görür. <span class="ci-ui" data-key="RefreshGitInfo">Git bilgilerini yenile</span>, tüm klasörlerin Git durumunu yeniden okur.
 
 <Screenshot
   name="projects/folder"
@@ -390,47 +390,47 @@ class="ci-ui">Klasör ekle</span> düğmesini görür. <span class="ci-ui">Git b
   ]}
 />
 
-1. Tür simgesiyle klasör adı ve dal ile commit bilgilerini içeren <span class="ci-ui">Dizinlendi: …</span>; <span class="ci-ui">Etkin</span>
-   (devre dışı bir klasör dizinlemede atlanır, verileri kalır); 🗑 <span class="ci-ui">Klasörü kaldır</span> düğmesi şu soruyu sorar: <span
+1. Tür simgesiyle klasör adı ve dal ile commit bilgilerini içeren <span class="ci-ui">Dizinlendi: …</span>; <span class="ci-ui" data-key="Enabled">Etkin</span>
+   (devre dışı bir klasör dizinlemede atlanır, verileri kalır); 🗑 <span class="ci-ui" data-key="RemoveFolder">Klasörü kaldır</span> düğmesi şu soruyu sorar: <span
    class="ci-ui">"…" klasörü kaldırılsın mı? Dizinlenmiş verileri kaydettiğinizde silinir. Klasörün kendisine dokunulmaz.</span>
-2. <span class="ci-ui">Mutlak yol</span>: <span class="ci-ui">Sunucunun gördüğü şekliyle. Klasör yalnızca okunur, asla değiştirilmez.</span>
-   Sihirbazdaki gibi denetlenir; kabul edildiğinde: <span class="ci-ui">Bu sunucunun kaynak politikası tarafından kabul edildi.</span> Uzak
-   yansı için alan <span class="ci-ui">Uzak URL</span> olur (<span class="ci-ui">https://, ssh://, git@host:path veya file://</span>).
-3. <span class="ci-ui">Klasör adı</span> (zorunlu).
-4. <span class="ci-ui">Tür</span>: <span class="ci-ui">Dokümantasyon</span>, <span class="ci-ui">Kod</span> veya <span class="ci-ui">Karma</span>.
-5. <span class="ci-ui">Git modu</span>:
+2. <span class="ci-ui" data-key="AbsolutePath">Mutlak yol</span>: <span class="ci-ui" data-key="AbsolutePathHint">Sunucunun gördüğü şekliyle. Klasör yalnızca okunur, asla değiştirilmez.</span>
+   Sihirbazdaki gibi denetlenir; kabul edildiğinde: <span class="ci-ui" data-key="SourcePathAccepted">Bu sunucunun kaynak politikası tarafından kabul edildi.</span> Uzak
+   yansı için alan <span class="ci-ui" data-key="RemoteUrl">Uzak URL</span> olur (<span class="ci-ui" data-key="RemoteUrlHint">https://, ssh://, git@host:path veya file://</span>).
+3. <span class="ci-ui" data-key="FolderName">Klasör adı</span> (zorunlu).
+4. <span class="ci-ui" data-key="GxGroupKind">Tür</span>: <span class="ci-ui" data-key="Documentation">Dokümantasyon</span>, <span class="ci-ui" data-key="Code">Kod</span> veya <span class="ci-ui" data-key="KindMixed">Karma</span>.
+5. <span class="ci-ui" data-key="GitMode">Git modu</span>:
 
    | Mod | Anlamı |
    |---|---|
-   | <span class="ci-ui">Otomatik</span> | <span class="ci-ui">Klasör bir depo olduğunda Git üzerinden çalışma ağacı.</span> |
-   | <span class="ci-ui">Çalışma ağacı</span> | <span class="ci-ui">Commit edilmemiş yerel değişiklikleri içerir (bu şekilde işaretlenir).</span> |
-   | <span class="ci-ui">Dal / etiket / commit</span> | <span class="ci-ui">Bir ref'in commit edilmiş içeriği; çalışma ağacına asla dokunulmaz.</span> |
-   | <span class="ci-ui">Uzak yansı</span> | <span class="ci-ui">Uzak bir deponun veri dizinindeki özel çıplak (bare) yansısı.</span> |
-   | <span class="ci-ui">Yalnızca dosya sistemi</span> | <span class="ci-ui">Bir deponun içinde bile düz dosya listeleme.</span> |
+   | <span class="ci-ui" data-key="GitModeAuto">Otomatik</span> | <span class="ci-ui" data-key="GitModeAutoHint">Klasör bir depo olduğunda Git üzerinden çalışma ağacı.</span> |
+   | <span class="ci-ui" data-key="GitModeWorkingTree">Çalışma ağacı</span> | <span class="ci-ui" data-key="GitModeWorkingTreeHint">Commit edilmemiş yerel değişiklikleri içerir (bu şekilde işaretlenir).</span> |
+   | <span class="ci-ui" data-key="GitModeRef">Dal / etiket / commit</span> | <span class="ci-ui" data-key="GitModeRefHint">Bir ref'in commit edilmiş içeriği; çalışma ağacına asla dokunulmaz.</span> |
+   | <span class="ci-ui" data-key="GitModeRemoteMirror">Uzak yansı</span> | <span class="ci-ui" data-key="GitModeRemoteMirrorHint">Uzak bir deponun veri dizinindeki özel çıplak (bare) yansısı.</span> |
+   | <span class="ci-ui" data-key="GitModeNone">Yalnızca dosya sistemi</span> | <span class="ci-ui" data-key="GitModeNoneHint">Bir deponun içinde bile düz dosya listeleme.</span> |
 
-6. <span class="ci-ui">Git ref</span>: *Dal / etiket / commit* ve *Uzak yansı* için dal, etiket veya commit (yer tutucu `main`).
-   Mesajlar: <span class="ci-msg">Bir Git ref'i dizinlenirken dal, etiket veya commit gereklidir.</span>, <span class="ci-msg">Uzak yansılar için bir dal,
-   etiket veya commit gereklidir.</span>, <span class="ci-msg">Git ref'i desteklenmeyen karakterler içeriyor.</span>
-7. <span class="ci-ui">Kapsam</span>: <span class="ci-ui">yerel</span> veya <span class="ci-ui">onaylı</span> — <span class="ci-ui">Onaylı =
+6. <span class="ci-ui" data-key="GitRef">Git ref</span>: *Dal / etiket / commit* ve *Uzak yansı* için dal, etiket veya commit (yer tutucu `main`).
+   Mesajlar: <span class="ci-msg" data-key="Svc_GitRefRequired">Bir Git ref'i dizinlenirken dal, etiket veya commit gereklidir.</span>, <span class="ci-msg" data-key="Svc_RemoteRefRequired">Uzak yansılar için bir dal,
+   etiket veya commit gereklidir.</span>, <span class="ci-msg" data-key="Svc_GitRefInvalid">Git ref'i desteklenmeyen karakterler içeriyor.</span>
+7. <span class="ci-ui" data-key="GxFact_scope">Kapsam</span>: <span class="ci-ui" data-key="ScopeLocal">yerel</span> veya <span class="ci-ui" data-key="ScopeApproved">onaylı</span> — <span class="ci-ui" data-key="ScopeHint">Onaylı =
    merkezi, incelenmiş bilgi</span>. Aramalar ve gezginler onaylı bilgilerle sınırlandırılabilir.
-8. <span class="ci-ui">Maksimum dosya boyutu (KB)</span>, 0 ya da 1 ile 4.194.304 arası (4 GB): 0 (yeni klasörlerin varsayılanı) projenin
+8. <span class="ci-ui" data-key="MaxFileSizeKb">Maksimum dosya boyutu (KB)</span>, 0 ya da 1 ile 4.194.304 arası (4 GB): 0 (yeni klasörlerin varsayılanı) projenin
    sınırını, yoksa sunucu varsayılanını kullanır (ipucu bunu gösterir, örneğin <span class="ci-ui">0: projenin veya sunucunun sınırı (256 MB).</span>).
    Daha büyük dosyalar atlanır ve çalışma sayfasında <span class="ci-ui">Yükselt: …</span> ile listelenir; 50 MB üzerinde bir uyarı maliyeti açıklar.
-   <span class="ci-msg">Maksimum dosya boyutu 0 (projenin veya sunucunun sınırı) ya da 1 KB ile 4 GB arasında olmalıdır.</span> Bkz.
+   <span class="ci-msg" data-key="Svc_FolderMaxFileSizeInheritRange">Maksimum dosya boyutu 0 (projenin veya sunucunun sınırı) ya da 1 KB ile 4 GB arasında olmalıdır.</span> Bkz.
    [Büyük dosyalar](./large-files.md).
-9. <span class="ci-ui">Dahil edilecek uzantılar</span>: <span class="ci-ui">Boş = klasör türü için varsayılanlar</span>; örneğin `.md, .txt,
+9. <span class="ci-ui" data-key="IncludeExtensions">Dahil edilecek uzantılar</span>: <span class="ci-ui" data-key="IncludeExtensionsHint">Boş = klasör türü için varsayılanlar</span>; örneğin `.md, .txt,
    .sql`. Her uzantı, kaldırabileceğiniz bir etikete dönüşür. <span class="ci-msg">'…' geçerli bir dosya uzantısı değil (ör. .md).</span>
-10. <span class="ci-ui">.gitignore dosyasına uy</span>.
-11. <span class="ci-ui">Hariç tutma desenleri</span>: <span class="ci-ui">Her satıra bir gitignore tarzı desen, ör. drafts/ veya *.tmp</span>. <span
-    class="ci-msg">Hariç tutma desenleri çok fazla veya çok uzun.</span>
-12. **Git**: dal (veya <span class="ci-ui">ayrık HEAD</span>), kısa commit, <span class="ci-ui">Commit edilmemiş … dosya</span> veya
-    <span class="ci-ui">temiz</span>, <span class="ci-ui">bağlantılı çalışma ağacı</span> ve <span class="ci-ui">… yerel dal · … uzak depo</span>.
-    Birden fazla çalışma ağacı olan bir depo için bunlar bir tabloda listelenir (<span class="ci-ui">Çalışma ağacı</span>, <span class="ci-ui">Dal</span>,
-    <span class="ci-ui">Commit</span>). Normal klasörler için <span class="ci-ui">Git deposu değil (dosya sistemi).</span>; ilk okumadan önce <span
-    class="ci-ui">Henüz incelenmedi.</span> gösterilir.
+10. <span class="ci-ui" data-key="RespectGitIgnore">.gitignore dosyasına uy</span>.
+11. <span class="ci-ui" data-key="ExcludePatterns">Hariç tutma desenleri</span>: <span class="ci-ui" data-key="ExcludePatternsHint">Her satıra bir gitignore tarzı desen, ör. drafts/ veya *.tmp</span>. <span
+    class="ci-msg" data-key="Svc_FolderExcludesTooMany">Hariç tutma desenleri çok fazla veya çok uzun.</span>
+12. **Git**: dal (veya <span class="ci-ui" data-key="DetachedHead">ayrık HEAD</span>), kısa commit, <span class="ci-ui">Commit edilmemiş … dosya</span> veya
+    <span class="ci-ui" data-key="WorkingTreeClean">temiz</span>, <span class="ci-ui" data-key="LinkedWorktree">bağlantılı çalışma ağacı</span> ve <span class="ci-ui">… yerel dal · … uzak depo</span>.
+    Birden fazla çalışma ağacı olan bir depo için bunlar bir tabloda listelenir (<span class="ci-ui" data-key="GitModeWorkingTree">Çalışma ağacı</span>, <span class="ci-ui" data-key="Branch">Dal</span>,
+    <span class="ci-ui" data-key="Commit">Commit</span>). Normal klasörler için <span class="ci-ui" data-key="NotAGitRepository">Git deposu değil (dosya sistemi).</span>; ilk okumadan önce <span
+    class="ci-ui" data-key="GitInfoNotLoaded">Henüz incelenmedi.</span> gösterilir.
 
 Bakımcılar adı, Etkin alanını, maksimum dosya boyutunu ve hariç tutmaları değiştirebilir; diğer alanlar onlar için salt okunurdur ve şu not gösterilir: <span
-class="ci-ui">Neyin ve nereden okunacağını (yol, Git modu, uzak URL, Git ref, tür, dosya uzantıları,
+class="ci-ui" data-key="FolderLocationAdminOnly">Neyin ve nereden okunacağını (yol, Git modu, uzak URL, Git ref, tür, dosya uzantıları,
 .gitignore) ve bilgi kapsamını yalnızca yöneticiler değiştirebilir.</span>
 
 :::warning[Aynı deponun dalları ve çalışma ağaçları]
@@ -438,7 +438,7 @@ class="ci-ui">Neyin ve nereden okunacağını (yol, Git modu, uzak URL, Git ref,
 İki klasör aynı deponun farklı dalları veya çalışma ağaçları olduğunda bölüm şu uyarıyı verir: <span class="ci-ui">Şu klasörler aynı Git deposunun
 farklı çalışma ağaçları veya dallarıdır (…): …. Belgeleri bu projede karışır; aramaları dala göre filtreleyin veya
 ayrı projeler kullanın.</span> *Çalışma ağacı karıştırma* ayarı bunu engelliyorsa mesaj bunu belirtir; ayrı projeler kullanana,
-diğer dalı <span class="ci-ui">Dal / etiket / commit</span> Git moduyla dizinleyene veya bir klasörü devre dışı bırakana kadar proje
+diğer dalı <span class="ci-ui" data-key="GitModeRef">Dal / etiket / commit</span> Git moduyla dizinleyene veya bir klasörü devre dışı bırakana kadar proje
 kaydedilemez.
 
 :::
@@ -456,18 +456,18 @@ kaydedilemez.
   ]}
 />
 
-<span class="ci-ui">Bağlantılar projeler arası aramayı sağlar ve uygulamalar arasındaki başvuruları çözümler (ör. bir arka ucu çağıran bir
+<span class="ci-ui" data-key="LinkedProjectsHint">Bağlantılar projeler arası aramayı sağlar ve uygulamalar arasındaki başvuruları çözümler (ör. bir arka ucu çağıran bir
 istemci).</span>
 
-1. <span class="ci-ui">Bağlantı ekle</span> (başka proje yoksa devre dışıdır).
-2. <span class="ci-ui">Proje</span>: bağlantılı proje.
-3. <span class="ci-ui">Bağlantı türü</span>: <span class="ci-ui">Bağımlı</span>, <span class="ci-ui">Veritabanını paylaşıyor</span> veya <span
-   class="ci-ui">İlgili</span>.
-4. <span class="ci-ui">Bağlantıyı kaldır</span>.
+1. <span class="ci-ui" data-key="AddLink">Bağlantı ekle</span> (başka proje yoksa devre dışıdır).
+2. <span class="ci-ui" data-key="GroupBy_project">Proje</span>: bağlantılı proje.
+3. <span class="ci-ui" data-key="LinkKind">Bağlantı türü</span>: <span class="ci-ui" data-key="LinkDependsOn">Bağımlı</span>, <span class="ci-ui" data-key="LinkSharesDatabase">Veritabanını paylaşıyor</span> veya <span
+   class="ci-ui" data-key="LinkRelated">İlgili</span>.
+4. <span class="ci-ui" data-key="RemoveLink">Bağlantıyı kaldır</span>.
 
-Bağlantı yoksa: <span class="ci-ui">Bağlantılı proje yok.</span> Bağlantılı projelerde birlikte arama yapılabilir ([arama sayfasındaki](./search#filters)
-<span class="ci-ui">Bağlantılı projeleri dahil et</span>) ve bu projeler [projeler arası haritada](./graph-explorer#cross-project-map)
-<span class="ci-ui">Yapılandırılmış bağlantı</span> olarak görünür. Mesajlar: <span class="ci-msg">Bir proje kendisine bağlanamaz.</span>, <span class="ci-msg">Bilinmeyen
+Bağlantı yoksa: <span class="ci-ui" data-key="NoLinks">Bağlantılı proje yok.</span> Bağlantılı projelerde birlikte arama yapılabilir ([arama sayfasındaki](./search#filters)
+<span class="ci-ui" data-key="IncludeLinkedProjects">Bağlantılı projeleri dahil et</span>) ve bu projeler [projeler arası haritada](./graph-explorer#cross-project-map)
+<span class="ci-ui" data-key="GxDeclaredLink">Yapılandırılmış bağlantı</span> olarak görünür. Mesajlar: <span class="ci-msg" data-key="Svc_LinkToItself">Bir proje kendisine bağlanamaz.</span>, <span class="ci-msg">Bilinmeyen
 proje veya bağlantı izni yok: …</span>
 
 ### Kaydetme {#saving}
@@ -482,18 +482,18 @@ proje veya bağlantı izni yok: …</span>
   ]}
 />
 
-1. <span class="ci-ui">Kaydedilmemiş değişiklikler</span> veya <span class="ci-ui">Tüm değişiklikler kaydedildi.</span>
-2. <span class="ci-ui">Değişiklikleri at</span>, kaydedilmiş yapılandırmayı geri yükler.
-3. <span class="ci-ui">Kaydet</span>, <span class="ci-ui">Proje kaydedildi.</span> mesajıyla onaylanır. Sorunlar, sihirbazdaki gibi her biri
+1. <span class="ci-ui" data-key="UnsavedChanges">Kaydedilmemiş değişiklikler</span> veya <span class="ci-ui" data-key="NoUnsavedChanges">Tüm değişiklikler kaydedildi.</span>
+2. <span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span>, kaydedilmiş yapılandırmayı geri yükler.
+3. <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span>, <span class="ci-ui" data-key="ProjectSaved">Proje kaydedildi.</span> mesajıyla onaylanır. Sorunlar, sihirbazdaki gibi her biri
    ilgili alanına bağlantı verecek şekilde bölümlerin üstünde listelenir.
 
-Kaydedilmemiş değişikliklerle sayfadan ayrılırken <span class="ci-ui">Kaydedilmemiş değişiklikleriniz var. Bu sayfadan ayrılıp değişiklikler atılsın mı?</span> sorulur (<span
-class="ci-ui">Kaydetmeden ayrıl</span> / <span class="ci-ui">Bu sayfada kal</span>); tarayıcı sekmesini kapatırken tarayıcının kendi
+Kaydedilmemiş değişikliklerle sayfadan ayrılırken <span class="ci-ui" data-key="LeaveWithUnsavedChanges">Kaydedilmemiş değişiklikleriniz var. Bu sayfadan ayrılıp değişiklikler atılsın mı?</span> sorulur (<span
+class="ci-ui" data-key="LeaveWithoutSaving">Kaydetmeden ayrıl</span> / <span class="ci-ui" data-key="StayOnPage">Bu sayfada kal</span>); tarayıcı sekmesini kapatırken tarayıcının kendi
 sorusu gösterilir.
 
 ### Bilgi veritabanı {#knowledge-database}
 
-<span class="ci-ui">Bu projenin belgelerinin, parçalarının, olgularının ve vektörlerinin saklandığı yer.</span> Projeyi yönetme izni olan herkese gösterilir.
+<span class="ci-ui" data-key="KnowledgeDatabaseHint">Bu projenin belgelerinin, parçalarının, olgularının ve vektörlerinin saklandığı yer.</span> Projeyi yönetme izni olan herkese gösterilir.
 
 <Screenshot
   name="projects/database"
@@ -511,35 +511,35 @@ sorusu gösterilir.
   ]}
 />
 
-1. <span class="ci-ui">Bağlantıyı denetle</span>: veritabanını hemen açar ve okur.
-2. <span class="ci-ui">Veritabanını değiştir</span> (yöneticiler): aşağıya bakın.
-3. <span class="ci-ui">Veritabanı sağlayıcısı</span>.
-4. <span class="ci-ui">Veritabanı durumu</span>: <span class="ci-ui">Denetlenmedi</span>, <span class="ci-ui">Sağlıklı</span> (araç ipucunda
-   örneğin <span class="ci-ui">Bağlanıldı ve bilgi şeması … ms içinde okundu.</span> yazar) veya nedeni ile birlikte <span class="ci-ui">Kullanılamıyor</span>:
-   <span class="ci-msg">Veritabanı 30 saniye içinde yanıt vermedi.</span> veya <span class="ci-msg">Veritabanı açılamadı
+1. <span class="ci-ui" data-key="CheckConnection">Bağlantıyı denetle</span>: veritabanını hemen açar ve okur.
+2. <span class="ci-ui" data-key="ChangeDatabase">Veritabanını değiştir</span> (yöneticiler): aşağıya bakın.
+3. <span class="ci-ui" data-key="DatabaseProvider">Veritabanı sağlayıcısı</span>.
+4. <span class="ci-ui" data-key="DatabaseHealth">Veritabanı durumu</span>: <span class="ci-ui" data-key="NotChecked">Denetlenmedi</span>, <span class="ci-ui" data-key="DatabaseHealthy">Sağlıklı</span> (araç ipucunda
+   örneğin <span class="ci-ui">Bağlanıldı ve bilgi şeması … ms içinde okundu.</span> yazar) veya nedeni ile birlikte <span class="ci-ui" data-key="DatabaseUnhealthy">Kullanılamıyor</span>:
+   <span class="ci-msg" data-key="Svc_StorageHealthTimeout">Veritabanı 30 saniye içinde yanıt vermedi.</span> veya <span class="ci-msg" data-key="Svc_StorageHealthError">Veritabanı açılamadı
    veya okunamadı; sunucu günlüğüne bakın.</span>
-5. <span class="ci-ui">Veritabanı boyutu</span> (paylaşılan veritabanı için <span class="ci-ui">· paylaşılan veritabanının tamamı</span>).
-6. <span class="ci-ui">Son bağlantı denetimi</span> (ilk denetimden önce <span class="ci-ui">Hiçbir zaman</span>).
-7. <span class="ci-ui">Dizinleme durumu</span>.
-8. <span class="ci-ui">Taşıma durumu</span>: <span class="ci-ui">Henüz veritabanı değişikliği yok</span> veya son değişiklik: <span
-   class="ci-ui">Kuyrukta</span>, ilerleme çubuğuyla <span class="ci-ui">Çalışıyor</span> ve <span class="ci-ui">Doğrulanıyor</span>, <span
-   class="ci-ui">Tamamlandı</span>, <span class="ci-ui">Geri alındı</span>, <span class="ci-ui">İptal edildi</span> veya <span
-   class="ci-ui">Başarısız</span>; ilgili mesajla birlikte.
-9. <span class="ci-ui">Veritabanı dosyası veya adı</span> (yöneticiler).
+5. <span class="ci-ui" data-key="DatabaseSizeLabel">Veritabanı boyutu</span> (paylaşılan veritabanı için <span class="ci-ui">· paylaşılan veritabanının tamamı</span>).
+6. <span class="ci-ui" data-key="LastConnectionCheck">Son bağlantı denetimi</span> (ilk denetimden önce <span class="ci-ui" data-key="Never">Hiçbir zaman</span>).
+7. <span class="ci-ui" data-key="IndexingStatus">Dizinleme durumu</span>.
+8. <span class="ci-ui" data-key="MigrationStatus">Taşıma durumu</span>: <span class="ci-ui" data-key="NoMigrations">Henüz veritabanı değişikliği yok</span> veya son değişiklik: <span
+   class="ci-ui" data-key="JobQueued">Kuyrukta</span>, ilerleme çubuğuyla <span class="ci-ui" data-key="JobRunning">Çalışıyor</span> ve <span class="ci-ui" data-key="JobValidating">Doğrulanıyor</span>, <span
+   class="ci-ui" data-key="CloudDownloadStatus_completed">Tamamlandı</span>, <span class="ci-ui" data-key="JobRolledBack">Geri alındı</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span> veya <span
+   class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>; ilgili mesajla birlikte.
+9. <span class="ci-ui" data-key="DatabaseLocation">Veritabanı dosyası veya adı</span> (yöneticiler).
 
 Geçerli olduklarında ek notlar görünür:
 
 | Not | Anlamı |
 |---|---|
-| <span class="ci-ui">SQLite üzerinde büyük proje</span> | <span class="ci-ui">Bu projenin … boyutunda bir SQLite veritabanında … parçası var. Bu boyuttaki projeler için pgvector ile PostgreSQL önerilir: vektörler, anlamsal arama için belleğe yüklenmek yerine HNSW diziniyle veritabanında kalır.</span> <span class="ci-ui">Veritabanını değiştir</span> ile birlikte. |
-| <span class="ci-ui">PostgreSQL kullanılamadığı için SQLite seçildi</span> | Sihirbazda yedek seçeneğe geçiş için kaydedilen neden. |
-| Paylaşılan veritabanı | <span class="ci-ui">Bu proje hâlâ kurulumun paylaşılan veritabanını kullanıyor. Veritabanını değiştir ile kendi veritabanına taşıyın.</span> |
-| Paylaşılan kopya | <span class="ci-ui">Bu projenin … belgesi hâlâ paylaşılan veritabanında (taşımadan sonra saklandı).</span> <span class="ci-ui">Paylaşılan kopyayı kaldır</span>, proje adını yazdıktan sonra bunları siler. |
-| <span class="ci-ui">Bu projenin önceki veritabanları</span> | Projenin daha önce kullandığı, <span class="ci-ui">Kullanımdan kaldırıldı</span> veya <span class="ci-ui">Başarısız</span> durumundaki veritabanları: <span class="ci-ui">Yeniden etkinleştir</span> (<span class="ci-ui">Proje bu veritabanına geri döner. Kullanımdan kaldırıldığından beri dizinlenen değişiklikler bir dizinleme çalışmasıyla yeniden oluşturulur.</span>) veya <span class="ci-ui">Veritabanını kaldır</span> (<span class="ci-ui">Veritabanı kalıcı olarak silinir (SQLite dosyası veya PostgreSQL veritabanı). Bu işlem geri alınamaz.</span>). Her ikisi de proje adını sorar. |
+| <span class="ci-ui" data-key="LargeSqliteHintTitle">SQLite üzerinde büyük proje</span> | <span class="ci-ui">Bu projenin … boyutunda bir SQLite veritabanında … parçası var. Bu boyuttaki projeler için pgvector ile PostgreSQL önerilir: vektörler, anlamsal arama için belleğe yüklenmek yerine HNSW diziniyle veritabanında kalır.</span> <span class="ci-ui" data-key="ChangeDatabase">Veritabanını değiştir</span> ile birlikte. |
+| <span class="ci-ui" data-key="SqliteFallbackRecorded">PostgreSQL kullanılamadığı için SQLite seçildi</span> | Sihirbazda yedek seçeneğe geçiş için kaydedilen neden. |
+| Paylaşılan veritabanı | <span class="ci-ui" data-key="SharedStorageHint">Bu proje hâlâ kurulumun paylaşılan veritabanını kullanıyor. Veritabanını değiştir ile kendi veritabanına taşıyın.</span> |
+| Paylaşılan kopya | <span class="ci-ui">Bu projenin … belgesi hâlâ paylaşılan veritabanında (taşımadan sonra saklandı).</span> <span class="ci-ui" data-key="RemoveSharedCopy">Paylaşılan kopyayı kaldır</span>, proje adını yazdıktan sonra bunları siler. |
+| <span class="ci-ui" data-key="OtherDatabasesOfProject">Bu projenin önceki veritabanları</span> | Projenin daha önce kullandığı, <span class="ci-ui" data-key="DatabaseRetired">Kullanımdan kaldırıldı</span> veya <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> durumundaki veritabanları: <span class="ci-ui" data-key="ReactivateDatabase">Yeniden etkinleştir</span> (<span class="ci-ui" data-key="ReactivateDatabaseHint">Proje bu veritabanına geri döner. Kullanımdan kaldırıldığından beri dizinlenen değişiklikler bir dizinleme çalışmasıyla yeniden oluşturulur.</span>) veya <span class="ci-ui" data-key="RemoveDatabase">Veritabanını kaldır</span> (<span class="ci-ui" data-key="RemoveDatabaseHint">Veritabanı kalıcı olarak silinir (SQLite dosyası veya PostgreSQL veritabanı). Bu işlem geri alınamaz.</span>). Her ikisi de proje adını sorar. |
 
 #### Veritabanını değiştir {#change-database}
 
-<span class="ci-ui">Projenin bilgisini yeni bir veritabanına taşır. Mevcut veritabanı, yenisi doğrulanana kadar kullanımda kalır
+<span class="ci-ui" data-key="ChangeDatabaseHint">Projenin bilgisini yeni bir veritabanına taşır. Mevcut veritabanı, yenisi doğrulanana kadar kullanımda kalır
 ve sonrasında saklanır.</span>
 
 <Screenshot
@@ -556,40 +556,40 @@ ve sonrasında saklanır.</span>
   ]}
 />
 
-1. <span class="ci-ui">Yeni veritabanı</span>: <span class="ci-ui">SQLite</span> (<span class="ci-ui">Yeni bir yönetilen SQLite dosyası.</span>) veya
-   <span class="ci-ui">PostgreSQL</span> (<span class="ci-ui">PostgreSQL bağlantısında yeni bir veritabanı.</span>). Mevcut sağlayıcıdan farklı
+1. <span class="ci-ui" data-key="TargetDatabase">Yeni veritabanı</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="TargetSqliteHint">Yeni bir yönetilen SQLite dosyası.</span>) veya
+   <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="TargetPostgreSqlHint">PostgreSQL bağlantısında yeni bir veritabanı.</span>). Mevcut sağlayıcıdan farklı
    olan sağlayıcı önceden seçilidir.
-2. <span class="ci-ui">Yöntem</span>: <span class="ci-ui">Mevcut verileri taşı</span> (<span class="ci-ui">Belgeleri, parçaları, olguları,
-   ilişkileri, analizci durumunu ve vektörleri kopyalar; tanımlayıcılar yeni veritabanı içinde korunur.</span>) veya <span class="ci-ui">Kaynaktan
-   yeniden dizinle</span> (<span class="ci-ui">Her şeyi kaynak klasörlerden yeniden oluşturur. Mevcut kaynakların yeniden üretemediği bilgiler
+2. <span class="ci-ui" data-key="MigrationMethod">Yöntem</span>: <span class="ci-ui" data-key="MethodCopy">Mevcut verileri taşı</span> (<span class="ci-ui" data-key="MethodCopyHint">Belgeleri, parçaları, olguları,
+   ilişkileri, analizci durumunu ve vektörleri kopyalar; tanımlayıcılar yeni veritabanı içinde korunur.</span>) veya <span class="ci-ui" data-key="MethodReindex">Kaynaktan
+   yeniden dizinle</span> (<span class="ci-ui" data-key="MethodReindexHint">Her şeyi kaynak klasörlerden yeniden oluşturur. Mevcut kaynakların yeniden üretemediği bilgiler
    aktarılmaz.</span>).
-3. <span class="ci-ui">Denetim hedefi</span>: hedefi denetler ve planı hesaplar. Hedefi veya yöntemi değiştirmek planı siler.
-4. Plan: <span class="ci-ui">Geçerli veritabanı</span>, <span class="ci-ui">Belgeler</span>, <span class="ci-ui">Parçalar</span>, <span
-   class="ci-ui">İlişkiler</span>, <span class="ci-ui">Tahmini alan</span> (<span class="ci-ui">… boş</span> ile) ve <span
-   class="ci-ui">Tahmini süre</span>.
-5. Bir **engel**, değişikliğin yapılmasını önler. Burada PostgreSQL bağlantısı yoktur: <span class="ci-msg">Yapılandırılmış PostgreSQL bağlantısı yok
+3. <span class="ci-ui" data-key="CheckTarget">Denetim hedefi</span>: hedefi denetler ve planı hesaplar. Hedefi veya yöntemi değiştirmek planı siler.
+4. Plan: <span class="ci-ui" data-key="CurrentDatabase">Geçerli veritabanı</span>, <span class="ci-ui" data-key="Documents">Belgeler</span>, <span class="ci-ui" data-key="Chunks">Parçalar</span>, <span
+   class="ci-ui" data-key="Edges">İlişkiler</span>, <span class="ci-ui" data-key="EstimatedDiskSpace">Tahmini alan</span> (<span class="ci-ui">… boş</span> ile) ve <span
+   class="ci-ui" data-key="EstimatedChangeDuration">Tahmini süre</span>.
+5. Bir **engel**, değişikliğin yapılmasını önler. Burada PostgreSQL bağlantısı yoktur: <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">Yapılandırılmış PostgreSQL bağlantısı yok
    (Yönetim → Veritabanı bağlantıları).</span>
-6. <span class="ci-ui">Veritabanını değiştirmeden önce</span>: bu planın uyarıları ve <span class="ci-ui">Değişiklik sırasında aramalar
+6. <span class="ci-ui" data-key="MigrationWarningTitle">Veritabanını değiştirmeden önce</span>: bu planın uyarıları ve <span class="ci-ui" data-key="MigrationDowntimeHint">Değişiklik sırasında aramalar
    mevcut veritabanını kullanmaya devam eder; bu projenin dizinlenmesi değişiklik bitene kadar bekler.</span>
-7. <span class="ci-ui">Uyarıyı okudum ve bu projeyi yeni bir veritabanına taşımak istiyorum.</span> (yalnızca engel yoksa), ardından <span
-   class="ci-ui">Devam</span>.
+7. <span class="ci-ui" data-key="MigrationFirstConfirmation">Uyarıyı okudum ve bu projeyi yeni bir veritabanına taşımak istiyorum.</span> (yalnızca engel yoksa), ardından <span
+   class="ci-ui" data-key="Continue">Devam</span>.
 
-İkinci adım olan <span class="ci-ui">İkinci onay</span>, proje adını yazmanızı ister: <span class="ci-ui">Değişikliği başlatmak için proje adını
-("…") yazın. Bunu yalnızca yöneticiler yapabilir; işlem denetim günlüğüne kaydedilir.</span> <span class="ci-ui">Veritabanı değişikliğini
-başlat</span>, <span class="ci-ui">Veritabanı değişikliği başlatıldı; ilerleme projede gösterilir.</span> mesajıyla onaylanır.
+İkinci adım olan <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">İkinci onay</span>, proje adını yazmanızı ister: <span class="ci-ui">Değişikliği başlatmak için proje adını
+("…") yazın. Bunu yalnızca yöneticiler yapabilir; işlem denetim günlüğüne kaydedilir.</span> <span class="ci-ui" data-key="StartDatabaseChange">Veritabanı değişikliğini
+başlat</span>, <span class="ci-ui" data-key="DatabaseChangeStarted">Veritabanı değişikliği başlatıldı; ilerleme projede gösterilir.</span> mesajıyla onaylanır.
 
 | Engel veya uyarı | Anlamı |
 |---|---|
-| <span class="ci-msg">Yapılandırılmış PostgreSQL bağlantısı yok (Yönetim → Veritabanı bağlantıları).</span> | [Veritabanı bağlantılarını](../administration/database-connections) yapılandırın. |
+| <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">Yapılandırılmış PostgreSQL bağlantısı yok (Yönetim → Veritabanı bağlantıları).</span> | [Veritabanı bağlantılarını](../administration/database-connections) yapılandırın. |
 | <span class="ci-msg">PostgreSQL: …</span> | Bağlantı denetimi başarısız oldu (örneğin pgvector eksik: [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available)). |
-| <span class="ci-msg">Bu projenin başka bir veritabanı değişikliği zaten çalışıyor.</span> | Tamamlanmasını bekleyin. |
-| <span class="ci-msg">Mevcut veritabanı okunamıyor, bu nedenle verileri kopyalanamaz. Bunun yerine yeniden dizinlemeyi kullanın.</span> | *Kaynaktan yeniden dizinle* seçeneğini seçin. |
+| <span class="ci-msg" data-key="Svc_StorageChangeRunning">Bu projenin başka bir veritabanı değişikliği zaten çalışıyor.</span> | Tamamlanmasını bekleyin. |
+| <span class="ci-msg" data-key="Svc_StorageCopySourceUnreadable">Mevcut veritabanı okunamıyor, bu nedenle verileri kopyalanamaz. Bunun yerine yeniden dizinlemeyi kullanın.</span> | *Kaynaktan yeniden dizinle* seçeneğini seçin. |
 | <span class="ci-msg">Yeni SQLite veritabanı için yeterli boş disk alanı yok (yaklaşık … MB gerekli, … MB boş).</span> | Diskte yer açın. |
-| <span class="ci-msg">Projenin yeniden oluşturmak için kullanılabilecek etkin kaynak klasörü yok.</span> | Yeniden dizinleme için klasörler gerekir. |
-| <span class="ci-msg">Proje zaten kendine ayrılmış bir SQLite veritabanı kullanıyor; değişiklik bunu yeni bir SQLite dosyasında yeniden oluşturur.</span> | Yalnızca uyarıdır. |
-| <span class="ci-msg">PostgreSQL bağlantısı TLS ile şifrelenmemiş.</span> | Uyarı: TLS kullanmayı değerlendirin. |
-| <span class="ci-msg">Kopyalama; belgeleri, parçaları, olguları, ilişkileri, analizci durumunu ve vektörleri tanımlayıcılarıyla birlikte yeni veritabanı içinde korur. Bağlantılarda veya yer imlerinde gösterilen bilgi kimlikleri, veritabanı yuvasını içerdikleri için değişir.</span> | Varlıklara verilen eski bağlantılar çalışmayabilir. |
-| <span class="ci-msg">Mevcut veritabanı, yenisi doğrulanana kadar değiştirilmeden tutulur ve sonrasında otomatik olarak silinmez.</span> | Daha sonra *Önceki veritabanları* bölümünden kaldırın. |
+| <span class="ci-msg" data-key="Svc_StorageNoSourceFolders">Projenin yeniden oluşturmak için kullanılabilecek etkin kaynak klasörü yok.</span> | Yeniden dizinleme için klasörler gerekir. |
+| <span class="ci-msg" data-key="Svc_StorageAlreadySqlite">Proje zaten kendine ayrılmış bir SQLite veritabanı kullanıyor; değişiklik bunu yeni bir SQLite dosyasında yeniden oluşturur.</span> | Yalnızca uyarıdır. |
+| <span class="ci-msg" data-key="Svc_StorageNotEncrypted">PostgreSQL bağlantısı TLS ile şifrelenmemiş.</span> | Uyarı: TLS kullanmayı değerlendirin. |
+| <span class="ci-msg" data-key="Svc_StorageCopyWarning">Kopyalama; belgeleri, parçaları, olguları, ilişkileri, analizci durumunu ve vektörleri tanımlayıcılarıyla birlikte yeni veritabanı içinde korur. Bağlantılarda veya yer imlerinde gösterilen bilgi kimlikleri, veritabanı yuvasını içerdikleri için değişir.</span> | Varlıklara verilen eski bağlantılar çalışmayabilir. |
+| <span class="ci-msg" data-key="Svc_StorageOriginalKept">Mevcut veritabanı, yenisi doğrulanana kadar değiştirilmeden tutulur ve sonrasında otomatik olarak silinmez.</span> | Daha sonra *Önceki veritabanları* bölümünden kaldırın. |
 
 ### Yapı {#structure}
 
@@ -605,23 +605,23 @@ başlat</span>, <span class="ci-ui">Veritabanı değişikliği başlatıldı; il
   ]}
 />
 
-<span class="ci-ui">Dizinlenen derleme dosyalarında (çözümler, proje ve paket dosyaları) bulunan alt projeler ve birbirlerine
+<span class="ci-ui" data-key="ProjectStructureHint">Dizinlenen derleme dosyalarında (çözümler, proje ve paket dosyaları) bulunan alt projeler ve birbirlerine
 bağımlılıkları.</span>
 
-1. <span class="ci-ui">Mimari harita</span>: bu projenin [graf gezgini](./graph-explorer#architecture-map).
+1. <span class="ci-ui" data-key="StructureArchitectureMap">Mimari harita</span>: bu projenin [graf gezgini](./graph-explorer#architecture-map).
 2. <span class="ci-ui">… alt proje · … giriş noktası · … test projesi</span>.
-3. Bildirim dosyası ve <span class="ci-ui">… üye</span> ile bir <span class="ci-ui">Çözüm</span> veya <span class="ci-ui">Çalışma alanı</span>.
-4. Bir alt proje: adı, türü (<span class="ci-ui">Web</span>, <span class="ci-ui">Arka plan hizmeti</span>, <span class="ci-ui">Konsol</span>, <span
-   class="ci-ui">Masaüstü</span>, <span class="ci-ui">Uygulama</span>, <span class="ci-ui">Uygulama sunucusu</span>, <span class="ci-ui">Testler</span>, <span
-   class="ci-ui">Kitaplık</span>), hedef çerçeveler, <span class="ci-ui">… dosya</span>, yolu ve <span class="ci-ui">Bağımlı olduğu</span> projeler.
-5. <span class="ci-ui">Tümünü göster (…)</span> / <span class="ci-ui">Daha az göster</span> (başlangıçta 12 tanesi gösterilir).
+3. Bildirim dosyası ve <span class="ci-ui">… üye</span> ile bir <span class="ci-ui" data-key="StructureSolution">Çözüm</span> veya <span class="ci-ui" data-key="NavWorkspace">Çalışma alanı</span>.
+4. Bir alt proje: adı, türü (<span class="ci-ui" data-key="ChatModeWeb">Web</span>, <span class="ci-ui" data-key="StructureTypeWorker">Arka plan hizmeti</span>, <span class="ci-ui" data-key="StructureTypeConsole">Konsol</span>, <span
+   class="ci-ui" data-key="StructureTypeDesktop">Masaüstü</span>, <span class="ci-ui" data-key="StructureTypeApp">Uygulama</span>, <span class="ci-ui" data-key="StructureTypeAppHost">Uygulama sunucusu</span>, <span class="ci-ui" data-key="StructureTypeTest">Testler</span>, <span
+   class="ci-ui" data-key="StructureTypeLibrary">Kitaplık</span>), hedef çerçeveler, <span class="ci-ui">… dosya</span>, yolu ve <span class="ci-ui" data-key="StructureDependsOn">Bağımlı olduğu</span> projeler.
+5. <span class="ci-ui">Tümünü göster (…)</span> / <span class="ci-ui" data-key="ShowFewerFinishedRuns">Daha az göster</span> (başlangıçta 12 tanesi gösterilir).
 
-Derleme bildirim dosyaları olmayan projelerde <span class="ci-ui">Alt proje bulunamadı: bu proje için çözüm, proje veya paket dosyası
+Derleme bildirim dosyaları olmayan projelerde <span class="ci-ui" data-key="ProjectStructureEmpty">Alt proje bulunamadı: bu proje için çözüm, proje veya paket dosyası
 dizinlenmemiş.</span> gösterilir.
 
 ## İstatistikler ve kalite {#statistics-and-quality}
 
-Proje sayfasındaki <span class="ci-ui">İstatistikler ve kalite</span>, `/projects/<id>/statistics` sayfasını açar: <span class="ci-ui">Bu projenin dizinleme istatistikleri,
+Proje sayfasındaki <span class="ci-ui" data-key="ProjectStatistics">İstatistikler ve kalite</span>, `/projects/<id>/statistics` sayfasını açar: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Bu projenin dizinleme istatistikleri,
 güncelliği, yeniden dizinleme tahmini, bilgi kalitesi ve kullanımı.</span>
 
 <Screenshot
@@ -637,26 +637,26 @@ güncelliği, yeniden dizinleme tahmini, bilgi kalitesi ve kullanımı.</span>
   ]}
 />
 
-1. <span class="ci-ui">Projeye dön</span> ve <span class="ci-ui">Yenile</span>.
-2. Temel göstergeler: <span class="ci-ui">Dizinlenen dosyalar</span> (<span class="ci-ui">Son taramada … bulundu · … desteklenmiyor · … başarısız</span>),
-   <span class="ci-ui">Dokümantasyon / kod dosyaları</span> (<span class="ci-ui">… diğer dosya</span>), <span class="ci-ui">İçerik boyutu</span>
-   (<span class="ci-ui">… parça · … bölüm</span>), <span class="ci-ui">Embedding kapsamı</span> (<span class="ci-ui">… parçanın … tanesi için embedding
-   oluşturuldu</span>), <span class="ci-ui">Varlıklar</span> (<span class="ci-ui">… ilişki · … çözümlenmemiş</span>) ve <span
-   class="ci-ui">Güncellik</span> (<span class="ci-ui">son çalışma: … · … kuyrukta</span>).
-3. <span class="ci-ui">Dizinleme</span>, <span class="ci-ui">Bilgi kalitesi</span> ve <span class="ci-ui">Kullanım</span> sekmeleri. Sekme,
+1. <span class="ci-ui" data-key="BackToProject">Projeye dön</span> ve <span class="ci-ui" data-key="Refresh">Yenile</span>.
+2. Temel göstergeler: <span class="ci-ui" data-key="FilesIndexed">Dizinlenen dosyalar</span> (<span class="ci-ui">Son taramada … bulundu · … desteklenmiyor · … başarısız</span>),
+   <span class="ci-ui" data-key="DocsCodeFiles">Dokümantasyon / kod dosyaları</span> (<span class="ci-ui">… diğer dosya</span>), <span class="ci-ui" data-key="ContentSize">İçerik boyutu</span>
+   (<span class="ci-ui">… parça · … bölüm</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Embedding kapsamı</span> (<span class="ci-ui">… parçanın … tanesi için embedding
+   oluşturuldu</span>), <span class="ci-ui" data-key="Entities">Varlıklar</span> (<span class="ci-ui">… ilişki · … çözümlenmemiş</span>) ve <span
+   class="ci-ui" data-key="Freshness">Güncellik</span> (<span class="ci-ui">son çalışma: … · … kuyrukta</span>).
+3. <span class="ci-ui" data-key="BudgetCategoryIndexing">Dizinleme</span>, <span class="ci-ui" data-key="KnowledgeQuality">Bilgi kalitesi</span> ve <span class="ci-ui" data-key="NtfGroup_usage">Kullanım</span> sekmeleri. Sekme,
    adresin bir parçasıdır (`?tab=quality`); bu nedenle bağlantı aynı sekmeyi açar.
-4. <span class="ci-ui">Süreler ve işlem hızı</span>: <span class="ci-ui">Son çalışma</span>, <span class="ci-ui">Son tam yeniden oluşturma</span>, <span
-   class="ci-ui">Ortalama tam yeniden oluşturma</span>, <span class="ci-ui">Ortalama artımlı çalışma</span>, <span class="ci-ui">Ortalama kuyrukta bekleme</span>
-   ve <span class="ci-ui">İşlem hızı</span> (<span class="ci-ui">… dosya/s · … MB/s okuma · … embedding/s</span>).
-5. <span class="ci-ui">Yeniden dizinleme tahmini</span>: <span class="ci-ui">Tahmini tam yeniden oluşturma</span> (veya <span class="ci-ui">Henüz yeterli
-   veri yok</span>), <span class="ci-ui">Dayanak</span>, belgeler, parçalar ve geçerli dizinleme modu.
-6. <span class="ci-ui">Embedding modeli</span>: profil (varsayılanı izlediğinde <span class="ci-ui">Varsayılan</span>), sağlayıcı, model,
-   boyutlar, durum ve <span class="ci-ui">Bekleyen embedding'ler</span>.
+4. <span class="ci-ui" data-key="DurationsThroughput">Süreler ve işlem hızı</span>: <span class="ci-ui" data-key="LastRun">Son çalışma</span>, <span class="ci-ui" data-key="LastFullRebuild">Son tam yeniden oluşturma</span>, <span
+   class="ci-ui" data-key="AverageFullRebuild">Ortalama tam yeniden oluşturma</span>, <span class="ci-ui" data-key="AverageIncremental">Ortalama artımlı çalışma</span>, <span class="ci-ui" data-key="AverageQueueWait">Ortalama kuyrukta bekleme</span>
+   ve <span class="ci-ui" data-key="ObsSet_embeddings_throughput">İşlem hızı</span> (<span class="ci-ui">… dosya/s · … MB/s okuma · … embedding/s</span>).
+5. <span class="ci-ui" data-key="ReindexEstimate">Yeniden dizinleme tahmini</span>: <span class="ci-ui" data-key="EstimatedDuration">Tahmini tam yeniden oluşturma</span> (veya <span class="ci-ui" data-key="NotEnoughData">Henüz yeterli
+   veri yok</span>), <span class="ci-ui" data-key="Basis">Dayanak</span>, belgeler, parçalar ve geçerli dizinleme modu.
+6. <span class="ci-ui" data-key="EmbeddingModel">Embedding modeli</span>: profil (varsayılanı izlediğinde <span class="ci-ui" data-key="AiIsDefault">Varsayılan</span>), sağlayıcı, model,
+   boyutlar, durum ve <span class="ci-ui" data-key="PendingEmbeddings">Bekleyen embedding'ler</span>.
 
-Dizinleme sekmesinin aşağısında: <span class="ci-ui">Türe göre içerik</span> (<span class="ci-ui">Türe göre belgeler</span>, <span
-class="ci-ui">Türe göre varlıklar</span>), <span class="ci-ui">Çalışma süreleri</span> (<span class="ci-ui">Son … çalışmanın süresi; kuyrukta bekleme
-üstte yığılı, tam yeniden oluşturmalar vurgulanmış.</span>) ve her çalışma için bir <span class="ci-ui">Günlük</span> bağlantısı içeren
-<span class="ci-ui">Son çalışmalar</span>. Dizin eskidiğinde şu uyarı gösterilir: <span class="ci-ui">Dizin güncel değil</span> — <span class="ci-ui">Son başarılı dizinleme
+Dizinleme sekmesinin aşağısında: <span class="ci-ui" data-key="ContentByKind">Türe göre içerik</span> (<span class="ci-ui" data-key="DocumentsByKind">Türe göre belgeler</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Türe göre varlıklar</span>), <span class="ci-ui" data-key="RunHistoryChart">Çalışma süreleri</span> (<span class="ci-ui">Son … çalışmanın süresi; kuyrukta bekleme
+üstte yığılı, tam yeniden oluşturmalar vurgulanmış.</span>) ve her çalışma için bir <span class="ci-ui" data-key="RunLog">Günlük</span> bağlantısı içeren
+<span class="ci-ui" data-key="RecentRuns">Son çalışmalar</span>. Dizin eskidiğinde şu uyarı gösterilir: <span class="ci-ui" data-key="IndexStaleTitle">Dizin güncel değil</span> — <span class="ci-ui">Son başarılı dizinleme
 çalışması: ….</span>
 
 ### Bilgi kalitesi {#knowledge-quality}
@@ -670,17 +670,17 @@ class="ci-ui">Türe göre varlıklar</span>), <span class="ci-ui">Çalışma sü
   ]}
 />
 
-1. <span class="ci-ui">Kalite puanı</span>: <span class="ci-ui">0–100: çözümlenmiş ilişkiler, belgelenmiş varlıklar, sorunsuz hiyerarşi
+1. <span class="ci-ui" data-key="QualityScore">Kalite puanı</span>: <span class="ci-ui" data-key="QualityScoreHint">0–100: çözümlenmiş ilişkiler, belgelenmiş varlıklar, sorunsuz hiyerarşi
    (kaba gösterge).</span> 80 ve üzeri yeşil, 50 ve üzeri kehribar rengindedir.
-2. <span class="ci-ui">Çözümlenmemiş ilişkiler</span> (<span class="ci-ui">… belirsiz · toplam … ilişki</span>), <span
-   class="ci-ui">Bozuk belge başvuruları</span>, <span class="ci-ui">Hiyerarşi sorunları</span> (<span class="ci-ui">… eksik üst öğe · …
-   belirsiz üst öğe · … yinelenen numara</span>), <span class="ci-ui">Yinelenen varlık adları</span> ve <span class="ci-ui">Belgelenmemiş
+2. <span class="ci-ui" data-key="UnresolvedRelations">Çözümlenmemiş ilişkiler</span> (<span class="ci-ui">… belirsiz · toplam … ilişki</span>), <span
+   class="ci-ui" data-key="BrokenReferences">Bozuk belge başvuruları</span>, <span class="ci-ui" data-key="HierarchyIssues">Hiyerarşi sorunları</span> (<span class="ci-ui">… eksik üst öğe · …
+   belirsiz üst öğe · … yinelenen numara</span>), <span class="ci-ui" data-key="DuplicateEntityNames">Yinelenen varlık adları</span> ve <span class="ci-ui" data-key="UndocumentedEntities">Belgelenmemiş
    varlıklar</span> (<span class="ci-ui">… varlık içinden</span>).
 
-<span class="ci-ui">Belgelenmemiş şu anlama gelir: hiçbir dokümantasyon ilişkisi (açıklar, bahseder, bağlantı verir, başvurur) varlığa çözümlenmiyor. Her
-varlık, yapısı gereği bir kaynak alıntısı taşır.</span> Göstergelerin altında: <span class="ci-ui">En sık çözümlenmeyen hedefler</span>,
-bozuk başvurular, örneklerle (varlıklara bağlantılar) <span class="ci-ui">Türe göre belgelenmemiş</span> ve <span class="ci-ui">Hiyerarşi
-sorunları ve yinelenenler</span> (veya <span class="ci-ui">Sorun bulunamadı.</span>).
+<span class="ci-ui" data-key="QualityNote">Belgelenmemiş şu anlama gelir: hiçbir dokümantasyon ilişkisi (açıklar, bahseder, bağlantı verir, başvurur) varlığa çözümlenmiyor. Her
+varlık, yapısı gereği bir kaynak alıntısı taşır.</span> Göstergelerin altında: <span class="ci-ui" data-key="TopUnresolvedTargets">En sık çözümlenmeyen hedefler</span>,
+bozuk başvurular, örneklerle (varlıklara bağlantılar) <span class="ci-ui" data-key="UndocumentedByKind">Türe göre belgelenmemiş</span> ve <span class="ci-ui" data-key="HierarchyAndDuplicates">Hiyerarşi
+sorunları ve yinelenenler</span> (veya <span class="ci-ui" data-key="NoIssues">Sorun bulunamadı.</span>).
 
 ### Kullanım ve zaman aralığı {#usage}
 
@@ -694,16 +694,16 @@ sorunları ve yinelenenler</span> (veya <span class="ci-ui">Sorun bulunamadı.</
   ]}
 />
 
-<span class="ci-ui">API ve MCP kullanımı</span> — <span class="ci-ui">Bu proje için istekler ve araç çağrıları (yalnızca işlemler ve durum
+<span class="ci-ui" data-key="ProjectUsage">API ve MCP kullanımı</span> — <span class="ci-ui" data-key="ProjectUsageHint">Bu proje için istekler ve araç çağrıları (yalnızca işlemler ve durum
 kodları).</span> Kullanıcı adları veya anahtarlar gösterilmez.
 
 1. [Zaman aralığı](#the-time-range-picker).
-2. Toplamlar: <span class="ci-ui">İstekler</span> (<span class="ci-ui">Saniyede …</span>), <span class="ci-ui">Hatalar</span>, <span
-   class="ci-ui">Gecikme P50 / P95</span>, <span class="ci-ui">Ortalama yanıt boyutu</span> ve diğerleri.
-3. <span class="ci-ui">Durum kodları</span>.
+2. Toplamlar: <span class="ci-ui" data-key="BudgetCategoryRequests">İstekler</span> (<span class="ci-ui">Saniyede …</span>), <span class="ci-ui" data-key="Failures">Hatalar</span>, <span
+   class="ci-ui" data-key="LatencyP50P95">Gecikme P50 / P95</span>, <span class="ci-ui" data-key="PayloadSizes">Ortalama yanıt boyutu</span> ve diğerleri.
+3. <span class="ci-ui" data-key="StatusDistribution">Durum kodları</span>.
 
 Daha aşağıda [API analizi](./api-analytics) sayfasındaki görünümlerin aynısı yer alır: zaman içindeki istekler ve hatalar, gecikme eğilimi ve
-<span class="ci-ui">İşlem</span> ölçütüne göre gruplandırılmış en yavaş ve en sık işlemler. İstek yoksa: <span class="ci-ui">Bu dönemde istek
+<span class="ci-ui" data-key="Operation">İşlem</span> ölçütüne göre gruplandırılmış en yavaş ve en sık işlemler. İstek yoksa: <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek
 yok.</span>
 
 #### Zaman aralığı seçicisi {#the-time-range-picker}
@@ -722,23 +722,23 @@ Tüm izleme sayfalarında aynı seçici kullanılır.
   ]}
 />
 
-1. Hazır seçenekler: <span class="ci-ui">1 sa</span>, <span class="ci-ui">24 sa</span> (varsayılan), <span class="ci-ui">7 gün</span>, <span
-   class="ci-ui">30 gün</span>, <span class="ci-ui">90 gün</span> ve <span class="ci-ui">1 yıl</span>; ayrıca <span class="ci-ui">Özel</span>
-   (<span class="ci-ui">Başlangıç ve bitiş seçin (tarih ve saat)</span>). Verilerin saklama süresinden uzun bir hazır seçenek devre dışı bırakılır: <span
+1. Hazır seçenekler: <span class="ci-ui" data-key="Range1h">1 sa</span>, <span class="ci-ui" data-key="Range24h">24 sa</span> (varsayılan), <span class="ci-ui" data-key="Range7d">7 gün</span>, <span
+   class="ci-ui" data-key="Range30d">30 gün</span>, <span class="ci-ui" data-key="Range90d">90 gün</span> ve <span class="ci-ui" data-key="AiEventKeep1Year">1 yıl</span>; ayrıca <span class="ci-ui" data-key="ChatOptionCustom">Özel</span>
+   (<span class="ci-ui" data-key="RangeCustomDescription">Başlangıç ve bitiş seçin (tarih ve saat)</span>). Verilerin saklama süresinden uzun bir hazır seçenek devre dışı bırakılır: <span
    class="ci-ui">… günlük saklama süresinden uzun</span>.
-2. <span class="ci-ui">Başlangıç</span> ve 3. <span class="ci-ui">Bitiş</span>: tarih ve saat. Özel seçeneği açıldığında geçerli hazır seçeneğin
+2. <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span> ve 3. <span class="ci-ui" data-key="AiRtTo">Bitiş</span>: tarih ve saat. Özel seçeneği açıldığında geçerli hazır seçeneğin
    zaman aralığı başlangıç olarak alınır.
-4. <span class="ci-ui">Uygula</span> veya <span class="ci-ui">İptal</span>. Uygulanan özel aralık, tarihleriyle birlikte bir düğme olarak gösterilir
+4. <span class="ci-ui" data-key="RangeApply">Uygula</span> veya <span class="ci-ui" data-key="Cancel">İptal</span>. Uygulanan özel aralık, tarihleriyle birlikte bir düğme olarak gösterilir
    (tıklandığında düzenlenir).
 5. <span class="ci-ui">Saatler … saat diliminde. En fazla … gün geriye (bu verilerin saklama süresi).</span> Sunucunun saat dilimi kullanılır.
 
 | Mesaj | Neden |
 |---|---|
-| <span class="ci-msg">Tarih ve saat girin.</span> | Bir alan boş veya eksiktir. |
-| <span class="ci-msg">Bitiş başlangıçtan sonra olmalıdır.</span> | |
+| <span class="ci-msg" data-key="RangeErrorDate">Tarih ve saat girin.</span> | Bir alan boş veya eksiktir. |
+| <span class="ci-msg" data-key="RangeErrorOrder">Bitiş başlangıçtan sonra olmalıdır.</span> | |
 | <span class="ci-msg">Aralık en fazla … gün olabilir.</span> | Saklama süresinden uzundur. |
 | <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seçin.</span> | Başlangıç, saklanan en eski veriden öncedir. |
-| <span class="ci-msg">Başlangıç gelecekte olamaz.</span> | Gelecekteki bir bitiş, şu ana ayarlanır. |
+| <span class="ci-msg" data-key="RangeErrorFuture">Başlangıç gelecekte olamaz.</span> | Gelecekteki bir bitiş, şu ana ayarlanır. |
 
 Aralık, adresin bir parçasıdır (`&range=7d` veya `&from=…&to=…`); bu nedenle sayfa yeniden yüklendiğinde veya bağlantı paylaşıldığında aynı görünüm gösterilir. Verilerin ne kadar süre
 saklanacağı [İzleme](../administration/monitoring) altında ayarlanır.

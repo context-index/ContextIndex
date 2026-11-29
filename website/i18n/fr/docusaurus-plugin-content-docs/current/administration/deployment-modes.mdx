@@ -34,7 +34,7 @@ dans la [référence de configuration](./configuration-reference).
   alt="Le haut de la barre latérale d'une installation en mode Central : le logo et le libellé Centrale · instance d'équipe"
 />
 
-Le libellé sous le logo dans la barre latérale indique <span class="ci-ui">Instance locale</span> ou <span class="ci-ui">Centrale · instance
+Le libellé sous le logo dans la barre latérale indique <span class="ci-ui" data-key="InstanceLocal">Instance locale</span> ou <span class="ci-ui" data-key="InstanceCentral">Centrale · instance
 d'équipe</span>. Les administrateurs trouvent également le mode dans **Administration → Diagnostics** :
 
 <Screenshot
@@ -48,11 +48,11 @@ d'équipe</span>. Les administrateurs trouvent également le mode dans **Adminis
   ]}
 />
 
-1. <span class="ci-ui">Mode de déploiement</span> : `Local` ou `Central`.
-2. <span class="ci-ui">URL de base publique</span> : `ContextIndex:PublicBaseUrl`, ou `–` si cette valeur n'est pas définie.
-3. <span class="ci-ui">MCP distant (Streamable HTTP)</span> : indique si `/mcp` est exposé (`ContextIndex:RemoteMcp:Enabled`) et sa
+1. <span class="ci-ui" data-key="DeploymentMode">Mode de déploiement</span> : `Local` ou `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">URL de base publique</span> : `ContextIndex:PublicBaseUrl`, ou `–` si cette valeur n'est pas définie.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">MCP distant (Streamable HTTP)</span> : indique si `/mcp` est exposé (`ContextIndex:RemoteMcp:Enabled`) et sa
    limite, par exemple <span class="ci-ui">Activé · 240 requêtes/minute</span>.
-4. <span class="ci-ui">Connexion externe (OIDC)</span> : <span class="ci-ui">Désactivé</span>, ou <span class="ci-ui">Activé</span>
+4. <span class="ci-ui" data-key="ExternalSignIn">Connexion externe (OIDC)</span> : <span class="ci-ui" data-key="Disabled">Désactivé</span>, ou <span class="ci-ui" data-key="Enabled">Activé</span>
    avec le texte du bouton et le fournisseur d'identité (voir [Authentification unique](./single-sign-on)).
 
 Les budgets d'utilisation et de ressources dans **Administration → Paramètres de supervision** commencent eux aussi par le mode, par exemple
@@ -71,7 +71,7 @@ Les budgets d'utilisation et de ressources dans **Administration → Paramètres
 | En-têtes du proxy inverse | Ignorés. | `X-Forwarded-For`, `X-Forwarded-Proto` et `X-Forwarded-Host` provenant de proxies de confiance (voir ci-dessous). |
 | Dossiers sources | Sans `AllowedSourceRoots` : tout dossier sur un disque local fixe de la machine (sauf le répertoire de données). | Uniquement les dossiers sous `AllowedSourceRoots`. Sans racines, aucun dossier local ne peut être indexé. |
 | Mélange de worktrees Git dans un même projet ("Automatique") | Autorisé avec un avertissement. | Bloqué. Voir [Paramètres](./settings). |
-| Assistant de création de projet | <span class="ci-ui">Mode local : dossiers sur cette machine</span> | <span class="ci-ui">Mode central : chemins serveur</span> (<span class="ci-ui">Les chemins désignent des dossiers sur le serveur ContextIndex, pas sur votre ordinateur. Seuls les dossiers situés dans AllowedSourceRoots peuvent être ajoutés.</span>) |
+| Assistant de création de projet | <span class="ci-ui" data-key="LocalPathsTitle">Mode local : dossiers sur cette machine</span> | <span class="ci-ui" data-key="CentralPathsTitle">Mode central : chemins serveur</span> (<span class="ci-ui" data-key="CentralPathsText">Les chemins désignent des dossiers sur le serveur ContextIndex, pas sur votre ordinateur. Seuls les dossiers situés dans AllowedSourceRoots peuvent être ajoutés.</span>) |
 | Limites de débit de l'API et de MCP | <span class="ci-ui">Mode local : le serveur écoute uniquement sur l'interface de bouclage ; les limites de débit protègent contre les clients locaux qui s'emballent.</span> | <span class="ci-ui">Mode central : les limites de l'API et de MCP s'appliquent par clé d'API, puis par utilisateur, puis par adresse du client.</span> |
 | Serveur OAuth pour les clients MCP distants | Fonctionne sur l'interface de bouclage. | Nécessite `ContextIndex:PublicBaseUrl` (ou une liste `AllowedHosts` explicite), voir ci-dessous. |
 
@@ -100,15 +100,15 @@ recommended for concurrent users and indexing.</span> SQLite autorise une seule 
 
 **Administration → Diagnostics → Politique des dossiers sources** indique ce que ce serveur est autorisé à indexer :
 
-1. <span class="ci-ui">Mode de déploiement</span>.
-2. <span class="ci-ui">Racines sources autorisées</span> : `ContextIndex:AllowedSourceRoots`. Sans racines, la page indique
-   <span class="ci-ui">tout chemin local fixe (mode local, ContextIndex:AllowedSourceRoots est vide)</span> en mode Local et
-   <span class="ci-msg">Aucune configurée : un serveur central n'indexe aucun dossier local tant que ContextIndex:AllowedSourceRoots n'est pas défini.</span>
+1. <span class="ci-ui" data-key="DeploymentMode">Mode de déploiement</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Racines sources autorisées</span> : `ContextIndex:AllowedSourceRoots`. Sans racines, la page indique
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">tout chemin local fixe (mode local, ContextIndex:AllowedSourceRoots est vide)</span> en mode Local et
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">Aucune configurée : un serveur central n'indexe aucun dossier local tant que ContextIndex:AllowedSourceRoots n'est pas défini.</span>
    en mode Central.
-3. <span class="ci-ui">Jamais indexés</span> : le répertoire de données, avec la note <span class="ci-ui">le répertoire de données, ses dossiers
+3. <span class="ci-ui" data-key="SourcePolicyDenied">Jamais indexés</span> : le répertoire de données, avec la note <span class="ci-ui" data-key="SourcePolicyDeniedHint">le répertoire de données, ses dossiers
    parents et ses sous-dossiers</span>.
-4. <span class="ci-ui">Hôtes distants autorisés</span> : `ContextIndex:Git:AllowedRemoteHosts` pour les miroirs Git distants, ou
-   <span class="ci-ui">tout hôte</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">Hôtes distants autorisés</span> : `ContextIndex:Git:AllowedRemoteHosts` pour les miroirs Git distants, ou
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">tout hôte</span>.
 
 Les chemins réseau (UNC) ne sont acceptés que sous une racine qui est elle-même un chemin UNC. Les dossiers enregistrés avant l'application de la politique sont répertoriés
 sur la même page avec la configuration qui permettrait de les autoriser ; voir [Diagnostics](./diagnostics#source-folder-policy).

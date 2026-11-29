@@ -22,8 +22,8 @@ interativa da **sua própria instância** em `/api/docs`, gerada a partir do có
 ## A referência interativa: /api/docs {#the-interactive-reference-apidocs}
 
 Abra **`http(s)://<your host>/api/docs`** no navegador, por exemplo `http://127.0.0.1:5184/api/docs` numa instalação local. Na
-interface web, a entrada <span class="ci-ui">Documentação da API</span> na navegação lateral e o botão com o mesmo nome na
-página <span class="ci-ui">Programadores</span> abrem-na num novo separador.
+interface web, a entrada <span class="ci-ui" data-key="NavApiDocs">Documentação da API</span> na navegação lateral e o botão com o mesmo nome na
+página <span class="ci-ui" data-key="NavDevelopers">Programadores</span> abrem-na num novo separador.
 
 | Propriedade | Comportamento |
 |---|---|
@@ -61,7 +61,7 @@ apresenta as mesmas mensagens do serviço traduzidas.
 | Acesso | Qualquer cliente autenticado: sessão do navegador, chave de API ou token de acesso OAuth. Os pedidos anónimos recebem `401`. |
 | Âmbito | Apenas a HTTP API em `/api/v1`. Os endpoints de formulários do navegador em `/account` e `/culture`, o endpoint MCP `/mcp` e os endpoints OAuth em `/connect` não fazem parte do documento. |
 
-Na página <span class="ci-ui">Programadores</span>, o botão <span class="ci-ui">OpenAPI (JSON)</span> abre-o no navegador. Transfira-o
+Na página <span class="ci-ui" data-key="NavDevelopers">Programadores</span>, o botão <span class="ci-ui">OpenAPI (JSON)</span> abre-o no navegador. Transfira-o
 para um gerador de clientes:
 
 ```bash
@@ -138,7 +138,7 @@ Todas as predefinições e valores máximos: [Versionamento e limites](./version
 ## Exemplos {#examples}
 
 Os exemplos usam uma chave de API na variável de ambiente `CONTEXTINDEX_KEY` e uma instância local em `http://127.0.0.1:5184`. Crie a
-chave em <span class="ci-ui">Acesso à API</span> na interface web (consulte [Acesso à API](../user-guide/api-access.mdx)); o segredo é apresentado
+chave em <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span> na interface web (consulte [Acesso à API](../user-guide/api-access.mdx)); o segredo é apresentado
 uma vez.
 
 ### Pesquisa {#example-search}
@@ -181,7 +181,7 @@ A resposta (abreviada):
   `collapseDuplicates`.
 - Enquanto estiver selecionado um plugin reordenador de pesquisa para os projetos, `reranking` indica se reordenou os primeiros resultados
   (`status` `applied`, `fallback` ou `skipped`, com `reranker`, `name`, `candidates`, `durationMs` e `reason`); os resultados reordenados
-  incluem `reranked` e `rerankScore`. Consulte [Reordenação](../user-guide/search#reranking).
+  incluem `reranked` e `rerankScore`. Consulte [Reordenação](./user-guide/search#reranking).
 
 ### Ler um documento {#example-document}
 

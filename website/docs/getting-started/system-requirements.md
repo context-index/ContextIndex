@@ -47,7 +47,7 @@ On Linux, a few system libraries are used:
 | Git | Git-aware indexing: branches, commits, uncommitted changes, Git refs and remote mirrors (optional, recommended) | `git` |
 
 Git is also optional on Windows and macOS. Without it, folders are read as plain folders: the page reads
-<span class="ci-ui">Install Git and make it available on the PATH to index Git refs and show repository information.</span>
+<span class="ci-ui" data-key="GitNotAvailableHint">Install Git and make it available on the PATH to index Git refs and show repository information.</span>
 
 ## Processor {#processor}
 
@@ -56,7 +56,7 @@ ARM64 has its own build).
 
 How the processor is used:
 
-- **Indexing** uses at most a share of the processor threads, by default **50 %** (setting <span class="ci-ui">Indexing CPU
+- **Indexing** uses at most a share of the processor threads, by default **50 %** (setting <span class="ci-ui" data-key="IndexingMaxCpuPercent">Indexing CPU
   limit</span> under Administration → Settings, 10 to 100 %). Search, chat and the interface are not limited, so the machine stays
   responsive while a large repository is indexed.
 - **Embedding** (computing the vectors for semantic search) is CPU-bound and runs one worker per physical core within that limit.
@@ -102,11 +102,11 @@ A language model needs memory for its file and its context cache, **on top of** 
 
 - **16 GB of RAM** is a comfortable minimum for the 4B models next to ContextIndex itself; Qwen3 8B wants 16 GB or more.
 - Each additional parallel chat of a model needs one more context cache (for example 0.75 GB for Qwen3 1.7B at 8,192 tokens).
-- ContextIndex checks the memory before it loads a model. By default loaded models may use **75 %** of the memory (setting <span class="ci-ui">Memory
+- ContextIndex checks the memory before it loads a model. By default loaded models may use **75 %** of the memory (setting <span class="ci-ui" data-key="AiRtBudget">Memory
   budget for models</span>, 20 to 95 %), at most 2 models are loaded at the same time. In a container, the container's memory limit
   counts, not the host's memory.
-- The model catalog marks each model with <span class="ci-ui">Fits this machine</span>, <span class="ci-ui">Tight on memory</span>
-  (more than 75 % of the available memory) or <span class="ci-ui">Too large for this machine</span>.
+- The model catalog marks each model with <span class="ci-ui" data-key="AiFits">Fits this machine</span>, <span class="ci-ui" data-key="AiTight">Tight on memory</span>
+  (more than 75 % of the available memory) or <span class="ci-ui" data-key="AiTooLarge">Too large for this machine</span>.
 
 ## GPU (optional) {#gpu-optional}
 

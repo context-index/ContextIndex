@@ -134,15 +134,15 @@ continuano a funzionare.
 ## Dall'applicazione {#from-the-application}
 
 Un'installazione diretta (un archivio di rilascio estratto, come servizio Windows, servizio systemd, agente launchd o in una console) può
-installare da sola una release più recente: **Amministrazione → Aggiornamenti**, <span class="ci-ui">Installa aggiornamento</span>, quindi
-<span class="ci-ui">Riavvia e installa</span> (oppure `contextindex updates install <version>` e `contextindex updates install-restart`).
+installare da sola una release più recente: **Amministrazione → Aggiornamenti**, <span class="ci-ui" data-key="UpdInstButton">Installa aggiornamento</span>, quindi
+<span class="ci-ui" data-key="UpdInstRestart">Riavvia e installa</span> (oppure `contextindex updates install <version>` e `contextindex updates install-restart`).
 Segue le stesse regole della procedura manuale descritta sotto, in modo automatizzato:
 
 | Passaggio manuale | Installazione dall'applicazione |
 |---|---|
 | Verificare il download | SHA-256 confrontato con `SHA256SUMS.txt` e con il digest di GitHub, quindi un avvio di prova di entrambi i nuovi programmi su questo computer. |
 | Installare accanto alla vecchia versione, mai sopra | Estratta in `<folder>.update-<version>` accanto all'installazione (struttura con collegamento Linux/macOS: `contextindex-<version>-<rid>` e il collegamento `current`). |
-| Eseguire il backup | La nuova versione esegue il backup (verificato) di SQLite prima dell'aggiornamento; PostgreSQL richiede il tuo `pg_dump` e la conferma <span class="ci-ui">Ho eseguito il backup di tutti i database PostgreSQL (pg_dump)</span>. |
+| Eseguire il backup | La nuova versione esegue il backup (verificato) di SQLite prima dell'aggiornamento; PostgreSQL richiede il tuo `pg_dump` e la conferma <span class="ci-ui" data-key="UpdInstConfirmBackup">Ho eseguito il backup di tutti i database PostgreSQL (pg_dump)</span>. |
 | Arrestare, puntare il servizio alla nuova cartella, avviare | Un solo riavvio: le cartelle vengono scambiate mentre non è in esecuzione alcun processo ContextIndex (Windows: uno script di supporto PowerShell dopo la fine del processo); il gestore dei servizi (codice di uscita 75) o ContextIndex avvia la nuova versione. |
 | Conservare la vecchia cartella per tornare indietro | Conservata come `<folder>.previous-<version>`; **ripristino automatico** quando la nuova versione non si avvia, incluso il database SQLite che ha aggiornato. |
 
@@ -269,7 +269,7 @@ e il superutente `postgres` ha una propria password (`CONTEXTINDEX_DB_SUPERUSER_
 
 I volumi creati **prima** di questa modifica continuano a funzionare, ma ContextIndex vi si connette ancora come superutente `contextindex` (il
 superutente di inizializzazione dell'immagine; PostgreSQL non può revocargli i privilegi di superutente e gli script di inizializzazione non vengono mai eseguiti su un volume esistente). Il
-controllo <span class="ci-ui">Privilegio di creazione di database</span> della connessione salvata mostra quindi
+controllo <span class="ci-ui" data-key="CheckCreateDatabase">Privilegio di creazione di database</span> della connessione salvata mostra quindi
 <span class="ci-ui">'contextindex' è un superutente (un ruolo con il solo CREATEDB è sufficiente e più sicuro).</span> Per passare a un
 ruolo applicativo separato su un volume di questo tipo, ad esempio `contextindex_app`:
 
@@ -297,8 +297,8 @@ Poi:
    `CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (il superutente `contextindex` mantiene la propria password; la
    variabile viene letta solo quando viene inizializzato un volume).
 2. Riavvia: `docker compose $F up -d`.
-3. Modifica la connessione PostgreSQL salvata (**Amministrazione → Connessioni ai database**): imposta <span class="ci-ui">Utente di provisioning</span>
-   su `contextindex_app` con la nuova password, quindi seleziona <span class="ci-ui">Verifica di nuovo la connessione salvata</span>. Tutti i controlli vengono superati e la
+3. Modifica la connessione PostgreSQL salvata (**Amministrazione → Connessioni ai database**): imposta <span class="ci-ui" data-key="ProvisioningUser">Utente di provisioning</span>
+   su `contextindex_app` con la nuova password, quindi seleziona <span class="ci-ui" data-key="RetestConnection">Verifica di nuovo la connessione salvata</span>. Tutti i controlli vengono superati e la
    nota sul superutente scompare.
 4. Se vuoi, cambia la password del superutente (`ALTER ROLE contextindex PASSWORD '…'`), poiché finora ContextIndex la conosceva.
 

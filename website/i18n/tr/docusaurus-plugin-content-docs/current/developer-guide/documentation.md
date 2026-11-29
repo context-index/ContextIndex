@@ -49,7 +49,7 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 
 | Yol | İçerik |
 |---|---|
-| `docs/` | İngilizce sayfalar, her bölüm için bir klasör: `getting-started`, `installation`, `user-guide`, `administration`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
+| `docs/` | İngilizce sayfalar, her bölüm için bir klasör: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
 | `sidebars.ts` | Bilgi mimarisi: okuma sırasına göre tüm bölümler ve sayfalar. Yeni sayfalar buraya eklenmelidir. |
 | `i18n/<locale>/` | Çeviriler (bkz. [Sayfaları çevirme](#translating-pages)) |
 | `src/css/custom.css` | Tema: ürünün renk token'ları (açık ve koyu), yazı tipleri, gezinme, tablolar, uyarı kutuları, `ci-ui` ve `ci-msg` stilleri |

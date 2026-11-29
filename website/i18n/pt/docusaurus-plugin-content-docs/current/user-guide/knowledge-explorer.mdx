@@ -10,7 +10,7 @@ classes, interfaces, métodos, funções, tabelas, colunas, chaves, triggers, se
 entre elas: *chama*, *importa*, *herda*, *lê*, *escreve*, *descreve*, *menciona* e outras. O **Explorador de conhecimento** permite
 encontrá-las e seguir as suas relações, cada uma sustentada pelo ficheiro e pela linha onde foi encontrada.
 
-Abra o <span class="ci-ui">Explorador de conhecimento</span> na barra lateral (endereço `/explore`).
+Abra o <span class="ci-ui" data-key="NavKnowledgeExplorer">Explorador de conhecimento</span> na barra lateral (endereço `/explore`).
 
 <Screenshot
   name="explorer/page"
@@ -24,32 +24,32 @@ Abra o <span class="ci-ui">Explorador de conhecimento</span> na barra lateral (e
   ]}
 />
 
-1. <span class="ci-ui">Encontrar entidades</span>:
-   - <span class="ci-ui">Nome ou chave</span> (<span class="ci-ui">Orders, OrderService, dbo.Orders</span>): parte do nome ou uma chave
+1. <span class="ci-ui" data-key="FindEntities">Encontrar entidades</span>:
+   - <span class="ci-ui" data-key="EntityName">Nome ou chave</span> (<span class="ci-ui" data-key="EntityNamePlaceholder">Orders, OrderService, dbo.Orders</span>): parte do nome ou uma chave
      completa, como `table:owners`. Deixe o campo vazio para listar entidades por tipo ou projeto.
-   - <span class="ci-ui">Nome exato</span>: apenas entidades com exatamente este nome.
-   - <span class="ci-ui">Apenas conhecimento aprovado</span> e <span class="ci-ui">Excluir alterações sem commit</span>, como em
+   - <span class="ci-ui" data-key="ExactName">Nome exato</span>: apenas entidades com exatamente este nome.
+   - <span class="ci-ui" data-key="ApprovedOnly">Apenas conhecimento aprovado</span> e <span class="ci-ui" data-key="CommittedOnly">Excluir alterações sem commit</span>, como em
      [Pesquisar](./search#filters).
-   - <span class="ci-ui">Tipos de entidade</span> (<span class="ci-ui">Vazio = todos os tipos</span>): `application`, `feature`, `service`,
+   - <span class="ci-ui" data-key="EntityKinds">Tipos de entidade</span> (<span class="ci-ui" data-key="AllKindsWhenEmpty">Vazio = todos os tipos</span>): `application`, `feature`, `service`,
      `module`, `endpoint`, `class`, `interface`, `record`, `struct`, `enum`, `widget`, `method`, `function`, `table`, `view`, `column`,
      `trigger`, `procedure` e mais. Uma opção premida está ativa.
-   - <span class="ci-ui">Projetos</span> (<span class="ci-ui">Vazio = todos os projetos que pode ler</span>), apresentado quando existe mais de um projeto.
-2. <span class="ci-ui">Análise de impacto</span>: <span class="ci-ui">O que deixa de funcionar se uma tabela, classe ou funcionalidade for alterada? O impacto confirmado e o possível são mantidos separados.</span> com <span class="ci-ui">Abrir análise de impacto</span>.
-3. <span class="ci-ui">Hierarquia da documentação</span>: <span class="ci-ui">Capítulos derivados da numeração dos títulos (p. ex. 1.2.3) com elementos superiores em falta ou ambíguos.</span> Escolha o projeto e clique em <span class="ci-ui">Abrir</span>. Consulte [abaixo](#documentation-hierarchy).
-4. <span class="ci-ui">Detalhes da tabela</span>: <span class="ci-ui">Colunas, chaves, índices, triggers, utilizações e documentação de uma tabela ou vista de base de dados.</span> Introduza o <span class="ci-ui">Nome da tabela</span> (`dbo.Orders`) e clique em <span class="ci-ui">Abrir</span>. Consulte [a vista de
+   - <span class="ci-ui" data-key="DiagRptProjects">Projetos</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Vazio = todos os projetos que pode ler</span>), apresentado quando existe mais de um projeto.
+2. <span class="ci-ui" data-key="NavImpactAnalysis">Análise de impacto</span>: <span class="ci-ui" data-key="ImpactEntryHint">O que deixa de funcionar se uma tabela, classe ou funcionalidade for alterada? O impacto confirmado e o possível são mantidos separados.</span> com <span class="ci-ui" data-key="OpenImpactAnalysis">Abrir análise de impacto</span>.
+3. <span class="ci-ui" data-key="DocumentationHierarchy">Hierarquia da documentação</span>: <span class="ci-ui" data-key="DocumentationHierarchyHint">Capítulos derivados da numeração dos títulos (p. ex. 1.2.3) com elementos superiores em falta ou ambíguos.</span> Escolha o projeto e clique em <span class="ci-ui" data-key="AiOpen">Abrir</span>. Consulte [abaixo](#documentation-hierarchy).
+4. <span class="ci-ui" data-key="TableDetails">Detalhes da tabela</span>: <span class="ci-ui" data-key="TableDetailsHint">Colunas, chaves, índices, triggers, utilizações e documentação de uma tabela ou vista de base de dados.</span> Introduza o <span class="ci-ui" data-key="TableName">Nome da tabela</span> (`dbo.Orders`) e clique em <span class="ci-ui" data-key="AiOpen">Abrir</span>. Consulte [a vista de
    tabela](#the-table-view).
-5. <span class="ci-ui">Resultados</span>, 25 por página (<span class="ci-ui">Página …</span> com ‹ ›):
+5. <span class="ci-ui" data-key="Results">Resultados</span>, 25 por página (<span class="ci-ui">Página …</span> com ‹ ›):
 
    | Coluna | Apresenta |
    |---|---|
-   | <span class="ci-ui">Nome</span> | A entidade (uma ligação para a respetiva página), <span class="ci-ui">sem commit</span> quando existe apenas em ficheiros sem commit, um botão de tabela para tabelas e vistas e o nome qualificado por baixo |
-   | <span class="ci-ui">Tipo</span> | `class`, `table`, `method`, … |
-   | <span class="ci-ui">Projetos</span> | Onde está definida |
-   | <span class="ci-ui">Certeza</span> | Como é conhecida, consulte [Certeza](#certainty) |
-   | <span class="ci-ui">Definições de código</span> | Quantos locais a definem (uma classe parcial, uma tabela criada em dois scripts) |
-   | <span class="ci-ui">Localização</span> | O ficheiro e a linha da primeira definição |
+   | <span class="ci-ui" data-key="DiagRptName">Nome</span> | A entidade (uma ligação para a respetiva página), <span class="ci-ui" data-key="Uncommitted">sem commit</span> quando existe apenas em ficheiros sem commit, um botão de tabela para tabelas e vistas e o nome qualificado por baixo |
+   | <span class="ci-ui" data-key="GxGroupKind">Tipo</span> | `class`, `table`, `method`, … |
+   | <span class="ci-ui" data-key="DiagRptProjects">Projetos</span> | Onde está definida |
+   | <span class="ci-ui" data-key="Certainty">Certeza</span> | Como é conhecida, consulte [Certeza](#certainty) |
+   | <span class="ci-ui" data-key="Definitions">Definições de código</span> | Quantos locais a definem (uma classe parcial, uma tabela criada em dois scripts) |
+   | <span class="ci-ui" data-key="Location">Localização</span> | O ficheiro e a linha da primeira definição |
 
-   Sem resultados: <span class="ci-ui">Não foram encontradas entidades.</span>
+   Sem resultados: <span class="ci-ui" data-key="NoEntitiesFound">Não foram encontradas entidades.</span>
 
 A pesquisa faz parte do endereço (`/explore?q=Owner&kind=class&project=spring-petclinic`). <kbd>/</kbd> coloca o cursor no campo
 do nome.
@@ -60,12 +60,12 @@ Cada entidade e relação indica como é conhecida. O distintivo apresenta sempr
 
 | Certeza | Significado |
 |---|---|
-| <span class="ci-ui">verificada</span> (<span class="ci-ui">Verificado no código</span>) | <span class="ci-ui">Comprovada por um parser ou compilador a partir de um artefacto de origem.</span> |
-| <span class="ci-ui">documentada</span> | <span class="ci-ui">Indicada explicitamente pela documentação (tabelas, diagramas, DDL documentado, ligações).</span> |
-| <span class="ci-ui">inferida</span> | <span class="ci-ui">Derivada heuristicamente (correspondências de nomes, menções no texto). Apenas uma relação potencial.</span> |
-| <span class="ci-ui">desconhecida</span> | <span class="ci-ui">Não foi possível determinar o alvo ou a natureza da relação.</span> |
+| <span class="ci-ui" data-key="CertaintyVerified">verificada</span> (<span class="ci-ui" data-key="CertaintyVerifiedLong">Verificado no código</span>) | <span class="ci-ui" data-key="CertaintyVerifiedHint">Comprovada por um parser ou compilador a partir de um artefacto de origem.</span> |
+| <span class="ci-ui" data-key="CertaintyDocumented">documentada</span> | <span class="ci-ui" data-key="CertaintyDocumentedHint">Indicada explicitamente pela documentação (tabelas, diagramas, DDL documentado, ligações).</span> |
+| <span class="ci-ui" data-key="CertaintyInferred">inferida</span> | <span class="ci-ui" data-key="CertaintyInferredHint">Derivada heuristicamente (correspondências de nomes, menções no texto). Apenas uma relação potencial.</span> |
+| <span class="ci-ui" data-key="CertaintyUnknown">desconhecida</span> | <span class="ci-ui" data-key="CertaintyUnknownHint">Não foi possível determinar o alvo ou a natureza da relação.</span> |
 
-As relações inferidas estão ocultas por predefinição onde poderiam induzir em erro; ative <span class="ci-ui">Incluir inferidas</span> para as ver.
+As relações inferidas estão ocultas por predefinição onde poderiam induzir em erro; ative <span class="ci-ui" data-key="IncludeInferred">Incluir inferidas</span> para as ver.
 
 ## Uma entidade {#an-entity}
 
@@ -86,41 +86,41 @@ Um clique numa entidade abre a respetiva página (`/explore/entity?key=…`).
 />
 
 1. O nome, o tipo, a certeza, o nome qualificado ou a chave e <span class="ci-ui">Projetos: …</span>.
-2. <span class="ci-ui">Copiar chave</span>, <span class="ci-ui">Vista de tabela</span> (tabelas e vistas) e <span class="ci-ui">Análise de impacto</span>.
-3. <span class="ci-ui">Filtros de evidências</span>: <span class="ci-ui">Incluir inferidas</span>, <span class="ci-ui">Apenas conhecimento aprovado</span>,
-   <span class="ci-ui">Excluir alterações sem commit</span>.
-4. Os separadores <span class="ci-ui">Relações</span> (com o respetivo número), <span class="ci-ui">Rastreio</span>, <span class="ci-ui">Impacto</span>
-   e <span class="ci-ui">Diagrama</span>.
-5. <span class="ci-ui">De saída</span>: <span class="ci-ui">Entidades de que esta depende ou para as quais aponta.</span>
-6. <span class="ci-ui">De entrada</span>: <span class="ci-ui">Entidades que referenciam esta.</span> Cada relação apresenta a sua <span
-   class="ci-ui">Relação</span>, a outra entidade (<span class="ci-ui">entre projetos</span> quando está noutro projeto), a sua <span
-   class="ci-ui">Certeza</span>, a sua <span class="ci-ui">Resolução</span> e as <span class="ci-ui">Evidências</span> (ficheiro e linha).
-7. <span class="ci-ui">Definições de código</span>: todos os locais que definem a entidade, com certeza, origem, localização, assinatura,
-   descrição e propriedades. <span class="ci-ui">Membros</span> lista o que contém (os métodos de uma classe, as colunas de uma
+2. <span class="ci-ui" data-key="CopyKey">Copiar chave</span>, <span class="ci-ui" data-key="OpenTableView">Vista de tabela</span> (tabelas e vistas) e <span class="ci-ui" data-key="NavImpactAnalysis">Análise de impacto</span>.
+3. <span class="ci-ui" data-key="EvidenceFilters">Filtros de evidências</span>: <span class="ci-ui" data-key="IncludeInferred">Incluir inferidas</span>, <span class="ci-ui" data-key="ApprovedOnly">Apenas conhecimento aprovado</span>,
+   <span class="ci-ui" data-key="CommittedOnly">Excluir alterações sem commit</span>.
+4. Os separadores <span class="ci-ui" data-key="Edges">Relações</span> (com o respetivo número), <span class="ci-ui" data-key="LogLevel_Trace">Rastreio</span>, <span class="ci-ui" data-key="Impact">Impacto</span>
+   e <span class="ci-ui" data-key="Diagram">Diagrama</span>.
+5. <span class="ci-ui" data-key="GxOutgoing">De saída</span>: <span class="ci-ui" data-key="OutgoingHint">Entidades de que esta depende ou para as quais aponta.</span>
+6. <span class="ci-ui" data-key="GxIncoming">De entrada</span>: <span class="ci-ui" data-key="IncomingHint">Entidades que referenciam esta.</span> Cada relação apresenta a sua <span
+   class="ci-ui" data-key="RelationKind">Relação</span>, a outra entidade (<span class="ci-ui" data-key="CrossProject">entre projetos</span> quando está noutro projeto), a sua <span
+   class="ci-ui" data-key="Certainty">Certeza</span>, a sua <span class="ci-ui" data-key="Resolution">Resolução</span> e as <span class="ci-ui" data-key="ChatEvidenceTitle">Evidências</span> (ficheiro e linha).
+7. <span class="ci-ui" data-key="Definitions">Definições de código</span>: todos os locais que definem a entidade, com certeza, origem, localização, assinatura,
+   descrição e propriedades. <span class="ci-ui" data-key="Children">Membros</span> lista o que contém (os métodos de uma classe, as colunas de uma
    tabela) com a respetiva linha.
 
-Quando existem muitas relações: <span class="ci-ui">Só são mostradas as primeiras relações.</span>
+Quando existem muitas relações: <span class="ci-ui" data-key="RelationshipsTruncated">Só são mostradas as primeiras relações.</span>
 
 ### Rastreio, Impacto e Diagrama {#trace-impact-diagram}
 
 | Separador | O que faz |
 |---|---|
-| <span class="ci-ui">Rastreio</span> | Segue as relações a partir da entidade: <span class="ci-ui">Direção</span> (<span class="ci-ui">A jusante (depende de)</span>, <span class="ci-ui">A montante (utilizado por)</span>, <span class="ci-ui">Ambas as direções</span>), <span class="ci-ui">Profundidade</span>, <span class="ci-ui">Tipos de relação</span>, <span class="ci-ui">Incluir não resolvidas</span> e, em seguida, <span class="ci-ui">Rastrear</span>. O resultado lista as entidades com a respetiva <span class="ci-ui">Distância</span>, as relações, os <span class="ci-ui">Ciclos</span> e as <span class="ci-ui">Referências não resolvidas</span>. |
-| <span class="ci-ui">Impacto</span> | <span class="ci-ui">Profundidade</span>, <span class="ci-ui">Incluir inferidas</span> e <span class="ci-ui">Analisar impacto</span>: o [relatório de impacto](./impact-analysis#the-report) nesta mesma página; <span class="ci-ui">Abrir análise de impacto</span> abre a página completa. |
-| <span class="ci-ui">Diagrama</span> | Direção e profundidade e, em seguida, <span class="ci-ui">Renderizar diagrama</span>: um <span class="ci-ui">Grafo de dependências</span> interativo (<span class="ci-ui">Clique num nó para abrir a entidade. As linhas tracejadas são relações inferidas ou não resolvidas.</span>) e o respetivo <span class="ci-ui">Código-fonte Mermaid</span> para copiar. O código-fonte tem um limite: <span class="ci-ui">O código-fonte Mermaid está limitado a … nós.</span> |
+| <span class="ci-ui" data-key="LogLevel_Trace">Rastreio</span> | Segue as relações a partir da entidade: <span class="ci-ui" data-key="Direction">Direção</span> (<span class="ci-ui" data-key="DirectionDownstream">A jusante (depende de)</span>, <span class="ci-ui" data-key="DirectionUpstream">A montante (utilizado por)</span>, <span class="ci-ui" data-key="DirectionBoth">Ambas as direções</span>), <span class="ci-ui" data-key="Depth">Profundidade</span>, <span class="ci-ui" data-key="RelationKinds">Tipos de relação</span>, <span class="ci-ui" data-key="IncludeUnresolved">Incluir não resolvidas</span> e, em seguida, <span class="ci-ui" data-key="RunTrace">Rastrear</span>. O resultado lista as entidades com a respetiva <span class="ci-ui" data-key="Distance">Distância</span>, as relações, os <span class="ci-ui" data-key="Cycles">Ciclos</span> e as <span class="ci-ui" data-key="UnresolvedReferences">Referências não resolvidas</span>. |
+| <span class="ci-ui" data-key="Impact">Impacto</span> | <span class="ci-ui" data-key="Depth">Profundidade</span>, <span class="ci-ui" data-key="IncludeInferred">Incluir inferidas</span> e <span class="ci-ui" data-key="AnalyzeImpact">Analisar impacto</span>: o [relatório de impacto](./impact-analysis#the-report) nesta mesma página; <span class="ci-ui" data-key="OpenImpactAnalysis">Abrir análise de impacto</span> abre a página completa. |
+| <span class="ci-ui" data-key="Diagram">Diagrama</span> | Direção e profundidade e, em seguida, <span class="ci-ui" data-key="RenderDiagram">Renderizar diagrama</span>: um <span class="ci-ui" data-key="DependencyGraph">Grafo de dependências</span> interativo (<span class="ci-ui" data-key="DiagramHint">Clique num nó para abrir a entidade. As linhas tracejadas são relações inferidas ou não resolvidas.</span>) e o respetivo <span class="ci-ui" data-key="MermaidSource">Código-fonte Mermaid</span> para copiar. O código-fonte tem um limite: <span class="ci-ui">O código-fonte Mermaid está limitado a … nós.</span> |
 
 A profundidade máxima é definida por um administrador ([Definições](../administration/settings), limites do grafo). Cada resultado indica se está
-completo: <span class="ci-ui">Completo dentro dos limites selecionados.</span> ou <span class="ci-ui">O resultado pode estar incompleto</span> com
-os motivos (<span class="ci-ui">Foi atingido o limite de nós ou de profundidade.</span>, <span class="ci-ui">Não foi possível resolver … referências para entidades indexadas.</span>, <span class="ci-ui">Não foi possível atribuir … referências ambíguas a uma única entidade.</span>, <span
-class="ci-ui">Foram excluídas … relações inferidas.</span>, <span class="ci-ui">Foram detetados ciclos; cada ciclo é mostrado uma vez.</span>).
+completo: <span class="ci-ui" data-key="GraphComplete">Completo dentro dos limites selecionados.</span> ou <span class="ci-ui" data-key="GraphIncomplete">O resultado pode estar incompleto</span> com
+os motivos (<span class="ci-ui" data-key="GraphTruncated">Foi atingido o limite de nós ou de profundidade.</span>, <span class="ci-ui">Não foi possível resolver … referências para entidades indexadas.</span>, <span class="ci-ui">Não foi possível atribuir … referências ambíguas a uma única entidade.</span>, <span
+class="ci-ui">Foram excluídas … relações inferidas.</span>, <span class="ci-ui" data-key="GraphCyclesDetected">Foram detetados ciclos; cada ciclo é mostrado uma vez.</span>).
 
 ### Quando a entidade não é encontrada {#not-found}
 
 | Mensagem | Significado |
 |---|---|
-| <span class="ci-msg">Não foi especificada nenhuma entidade. Encontre uma no explorador de conhecimento.</span> | O endereço não tem chave. |
-| <span class="ci-msg">Não foi encontrada nenhuma entidade com esta chave ou nome.</span> | Não está indexada ou está num projeto que não tem permissão para ler. <span class="ci-ui">Pesquisar entidades semelhantes</span> abre o explorador com o nome. |
-| <span class="ci-ui">Várias entidades correspondem a este nome.</span> · <span class="ci-ui">… entidades correspondem. Escolha a pretendida:</span> | Um nome, em vez de uma chave, correspondeu a várias entidades; escolha uma. |
+| <span class="ci-msg" data-key="EntityKeyMissing">Não foi especificada nenhuma entidade. Encontre uma no explorador de conhecimento.</span> | O endereço não tem chave. |
+| <span class="ci-msg" data-key="EntityNotFound">Não foi encontrada nenhuma entidade com esta chave ou nome.</span> | Não está indexada ou está num projeto que não tem permissão para ler. <span class="ci-ui" data-key="SearchSimilarEntities">Pesquisar entidades semelhantes</span> abre o explorador com o nome. |
+| <span class="ci-ui" data-key="AmbiguousEntity">Várias entidades correspondem a este nome.</span> · <span class="ci-ui">… entidades correspondem. Escolha a pretendida:</span> | Um nome, em vez de uma chave, correspondeu a várias entidades; escolha uma. |
 
 ## A vista de tabela {#the-table-view}
 
@@ -131,16 +131,16 @@ class="ci-ui">Foram excluídas … relações inferidas.</span>, <span class="ci
 
 Uma tabela ou vista de base de dados (`/explore/table?name=owners`) a partir do SQL de um projeto, com:
 
-- <span class="ci-ui">Vista de entidade</span> e <span class="ci-ui">Análise de impacto</span>, e os filtros de evidências;
-- <span class="ci-ui">Colunas</span>: <span class="ci-ui">Nome</span>, <span class="ci-ui">Tipo de dados</span>, <span class="ci-ui">Anulável</span>
-  (<span class="ci-ui">Sim</span> / <span class="ci-ui">Não</span>), <span class="ci-ui">Chaves</span> (PK <span class="ci-ui">Chave primária</span>, FK
-  <span class="ci-ui">Chave estrangeira</span>), <span class="ci-ui">Descrição</span> e <span class="ci-ui">Origens</span>;
-- <span class="ci-ui">Chaves estrangeiras</span> (com a <span class="ci-ui">Tabela referenciada</span>), <span class="ci-ui">Referenciado por</span>, <span
-  class="ci-ui">Índices</span> e <span class="ci-ui">Triggers</span>;
-- <span class="ci-ui">Utilizado por</span>: <span class="ci-ui">Código, SQL e procedimentos que leem ou escrevem nesta tabela.</span>;
-- <span class="ci-ui">Documentação</span> que a descreve e as suas <span class="ci-ui">Definições de código</span>.
+- <span class="ci-ui" data-key="OpenEntityView">Vista de entidade</span> e <span class="ci-ui" data-key="NavImpactAnalysis">Análise de impacto</span>, e os filtros de evidências;
+- <span class="ci-ui" data-key="Columns">Colunas</span>: <span class="ci-ui" data-key="DiagRptName">Nome</span>, <span class="ci-ui" data-key="DataType">Tipo de dados</span>, <span class="ci-ui" data-key="Nullable">Anulável</span>
+  (<span class="ci-ui" data-key="DiagRptYes">Sim</span> / <span class="ci-ui" data-key="DiagRptNo">Não</span>), <span class="ci-ui" data-key="Keys">Chaves</span> (PK <span class="ci-ui" data-key="PrimaryKey">Chave primária</span>, FK
+  <span class="ci-ui" data-key="ForeignKey">Chave estrangeira</span>), <span class="ci-ui" data-key="Description">Descrição</span> e <span class="ci-ui" data-key="Sources">Origens</span>;
+- <span class="ci-ui" data-key="ForeignKeys">Chaves estrangeiras</span> (com a <span class="ci-ui" data-key="ReferencedTable">Tabela referenciada</span>), <span class="ci-ui" data-key="ReferencedBy">Referenciado por</span>, <span
+  class="ci-ui" data-key="Indexes">Índices</span> e <span class="ci-ui" data-key="Triggers">Triggers</span>;
+- <span class="ci-ui" data-key="Consumer">Utilizado por</span>: <span class="ci-ui" data-key="UsedByHint">Código, SQL e procedimentos que leem ou escrevem nesta tabela.</span>;
+- <span class="ci-ui" data-key="Documentation">Documentação</span> que a descreve e as suas <span class="ci-ui" data-key="Definitions">Definições de código</span>.
 
-Sem correspondência: <span class="ci-msg">Não foi encontrada nenhuma tabela ou vista com este nome.</span> — <span class="ci-msg">A tabela pode ainda não estar indexada ou está definida num projeto que não tem permissão para ler.</span>; sem colunas: <span class="ci-ui">Não são conhecidas colunas para esta tabela.</span>
+Sem correspondência: <span class="ci-msg" data-key="TableNotFound">Não foi encontrada nenhuma tabela ou vista com este nome.</span> — <span class="ci-msg" data-key="TableNotFoundHint">A tabela pode ainda não estar indexada ou está definida num projeto que não tem permissão para ler.</span>; sem colunas: <span class="ci-ui" data-key="NoColumns">Não são conhecidas colunas para esta tabela.</span>
 
 ## Hierarquia da documentação {#documentation-hierarchy}
 
@@ -152,17 +152,17 @@ Sem correspondência: <span class="ci-msg">Não foi encontrada nenhuma tabela ou
 A documentação numerada (`1`, `1.2`, `1.2.3` …) forma capítulos, também entre ficheiros (uma exportação sem hierarquia de pastas de uma wiki, um ficheiro por capítulo). A
 página da hierarquia (`/explore/hierarchy?project=…`) reconstrói essa árvore:
 
-- <span class="ci-ui">Projeto</span>, <span class="ci-ui">Prefixo de numeração</span> (por exemplo, `1.2`: apenas esse capítulo), <span
-  class="ci-ui">Profundidade máxima</span> (1 a 20), <span class="ci-ui">Incluir títulos não numerados</span> e, em seguida, <span class="ci-ui">Mostrar hierarquia</span>.
-- <span class="ci-ui">Secções</span> (<span class="ci-ui">… de … secções</span>) numa árvore com <span class="ci-ui">Expandir tudo</span> e
-  <span class="ci-ui">Recolher tudo</span>. <span class="ci-ui">O capítulo superior foi encontrado noutro documento.</span> assinala um elemento superior
+- <span class="ci-ui" data-key="GroupBy_project">Projeto</span>, <span class="ci-ui" data-key="NumberingPrefix">Prefixo de numeração</span> (por exemplo, `1.2`: apenas esse capítulo), <span
+  class="ci-ui" data-key="GraphMaxDepth">Profundidade máxima</span> (1 a 20), <span class="ci-ui" data-key="IncludeUnnumbered">Incluir títulos não numerados</span> e, em seguida, <span class="ci-ui" data-key="ShowHierarchy">Mostrar hierarquia</span>.
+- <span class="ci-ui" data-key="MonSections">Secções</span> (<span class="ci-ui">… de … secções</span>) numa árvore com <span class="ci-ui" data-key="ExpandAll">Expandir tudo</span> e
+  <span class="ci-ui" data-key="CollapseAll">Recolher tudo</span>. <span class="ci-ui" data-key="ParentResolvedAcrossDocuments">O capítulo superior foi encontrado noutro documento.</span> assinala um elemento superior
   noutro ficheiro.
-- <span class="ci-ui">Problemas de hierarquia</span>: <span class="ci-ui">elemento superior em falta</span> (`1.2.3` sem `1.2`), <span
-  class="ci-ui">elemento superior ambíguo</span> e <span class="ci-ui">numeração duplicada</span>, com os <span class="ci-ui">Candidatos</span>;
-  ou <span class="ci-ui">Não foram encontrados problemas de hierarquia.</span>
+- <span class="ci-ui" data-key="HierarchyIssues">Problemas de hierarquia</span>: <span class="ci-ui" data-key="HierarchyIssue_missing-parent">elemento superior em falta</span> (`1.2.3` sem `1.2`), <span
+  class="ci-ui" data-key="HierarchyIssue_ambiguous-parent">elemento superior ambíguo</span> e <span class="ci-ui" data-key="HierarchyIssue_duplicate-numbering">numeração duplicada</span>, com os <span class="ci-ui" data-key="Candidates">Candidatos</span>;
+  ou <span class="ci-ui" data-key="NoHierarchyIssues">Não foram encontrados problemas de hierarquia.</span>
 
-Os projetos sem títulos numerados apresentam <span class="ci-ui">Não foram encontradas secções numeradas.</span>; quando a árvore é truncada: <span
-class="ci-ui">Nem todas as secções são mostradas. Aumente a profundidade ou filtre por numeração.</span>
+Os projetos sem títulos numerados apresentam <span class="ci-ui" data-key="NoSections">Não foram encontradas secções numeradas.</span>; quando a árvore é truncada: <span
+class="ci-ui" data-key="HierarchyTruncated">Nem todas as secções são mostradas. Aumente a profundidade ou filtre por numeração.</span>
 
 ## Casos de utilização {#use-cases}
 

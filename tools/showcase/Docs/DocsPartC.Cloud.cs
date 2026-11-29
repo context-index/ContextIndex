@@ -86,7 +86,7 @@ public sealed partial class DocsPartC
 
                 // The free Personal licence: the terms, the internet note and the non-commercial confirmation (not confirmed).
                 await page.Locator($"{section} [data-testid=plugin-cloud-free]").First.ClickAsync();
-                const string free = "dialog:has([data-testid=plugin-cloud-free-dialog])";
+                const string free = "dialog[data-testid=plugin-cloud-free-dialog]";
                 await page.Locator($"{free} [data-testid=plugin-cloud-terms]").WaitForAsync();
                 await SettleAsync(page, 300);
                 await DetailAsync(page, variant, "plugins/cloud-free-license", free, new Regions
@@ -101,7 +101,7 @@ public sealed partial class DocsPartC
 
                 // A trial: its length from the cloud and the note on the hardware binding (not started).
                 await page.Locator($"{section} [data-testid=plugin-cloud-trial]").First.ClickAsync();
-                const string trial = "dialog:has([data-testid=plugin-cloud-trial-dialog])";
+                const string trial = "dialog[data-testid=plugin-cloud-trial-dialog]";
                 await page.Locator($"{trial} [data-testid=plugin-cloud-trial-confirm]").WaitForAsync();
                 await SettleAsync(page, 300);
                 await DetailAsync(page, variant, "plugins/cloud-trial", trial, new Regions

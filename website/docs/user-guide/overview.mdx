@@ -6,7 +6,7 @@ description: The dashboard after signing in. The search panel, the key figures, 
 import Screenshot from '@site/src/components/Screenshot';
 
 The **Overview** is the first page after signing in: one look at the state of all projects you can read, and the quickest way into
-a search. Open it with <span class="ci-ui">Overview</span> at the top of the sidebar or with the logo (address `/`).
+a search. Open it with <span class="ci-ui" data-key="NavOverview">Overview</span> at the top of the sidebar or with the logo (address `/`).
 
 Everything on it covers **the projects you can read**: a reader with access to two projects sees the figures of those two.
 
@@ -26,8 +26,8 @@ Everything on it covers **the projects you can read**: a reader with access to t
   ]}
 />
 
-1. **Buttons**: <span class="ci-ui">Reports</span> (exportable reports, see [Reports](./reports)) for everyone; <span
-   class="ci-ui">Operations dashboard</span> and <span class="ci-ui">Add project</span> for administrators.
+1. **Buttons**: <span class="ci-ui" data-key="Reports">Reports</span> (exportable reports, see [Reports](./reports)) for everyone; <span
+   class="ci-ui" data-key="NavOperationsDashboard">Operations dashboard</span> and <span class="ci-ui" data-key="AddProject">Add project</span> for administrators.
 2. **Summary line**: <span class="ci-ui">… projects · last successful index … · … running · … need attention</span>.
 3. The [search panel](#the-search-panel).
 4. The [key figures](#key-figures).
@@ -42,24 +42,24 @@ figures again.
 
 ## The search panel {#the-search-panel}
 
-<span class="ci-ui">Ask about your systems. Get answers cited to file and line.</span> The field (<span class="ci-ui">Search code,
+<span class="ci-ui" data-key="HeroTitle">Ask about your systems. Get answers cited to file and line.</span> The field (<span class="ci-ui" data-key="HeroPlaceholder">Search code,
 documentation, tables and features…</span>) opens the [search page](./search) with your words in **Hybrid** mode, the badge in the
-field. <span class="ci-ui">Search</span> with an empty field opens the empty search page.
+field. <span class="ci-ui" data-key="ObsGroup_search">Search</span> with an empty field opens the empty search page.
 
-Below it three shortcuts: <span class="ci-ui">Explore entities and relationships</span> ([Knowledge Explorer](./knowledge-explorer)),
-<span class="ci-ui">Analyze the impact of a change</span> ([Impact Analysis](./impact-analysis)) and <span class="ci-ui">Connect a coding
+Below it three shortcuts: <span class="ci-ui" data-key="HeroExploreEntities">Explore entities and relationships</span> ([Knowledge Explorer](./knowledge-explorer)),
+<span class="ci-ui" data-key="HeroImpact">Analyze the impact of a change</span> ([Impact Analysis](./impact-analysis)) and <span class="ci-ui" data-key="HeroConnectAgent">Connect a coding
 agent (MCP)</span> ([Integrations & MCP](./integrations)).
 
 ## Key figures {#key-figures}
 
 | Tile | Value | Line below |
 |---|---|---|
-| <span class="ci-ui">Projects</span> | Projects you can read; a click opens the project list | <span class="ci-ui">… source folders</span> |
-| <span class="ci-ui">Files indexed</span> | Indexed documents | <span class="ci-ui">… documentation · … source files</span> |
-| <span class="ci-ui">Chunks · embeddings</span> | Chunks with a vector (semantic search) | <span class="ci-ui">… % of … chunks</span> |
-| <span class="ci-ui">Entities</span> | Classes, functions, tables, features and other entities; a click opens the Knowledge Explorer | <span class="ci-ui">… documentation sections</span> |
-| <span class="ci-ui">Relationships</span> | Relations between entities | <span class="ci-ui">… % verified · … % inferred</span>, or <span class="ci-ui">no relationships yet</span> |
-| <span class="ci-ui">Search latency p95</span> | 95 % of searches of the last 30 days were faster than this; `–` without searches | <span class="ci-ui">… searches in … days</span> |
+| <span class="ci-ui" data-key="DiagRptProjects">Projects</span> | Projects you can read; a click opens the project list | <span class="ci-ui">… source folders</span> |
+| <span class="ci-ui" data-key="FilesIndexed">Files indexed</span> | Indexed documents | <span class="ci-ui">… documentation · … source files</span> |
+| <span class="ci-ui" data-key="ChunksEmbeddings">Chunks · embeddings</span> | Chunks with a vector (semantic search) | <span class="ci-ui">… % of … chunks</span> |
+| <span class="ci-ui" data-key="Entities">Entities</span> | Classes, functions, tables, features and other entities; a click opens the Knowledge Explorer | <span class="ci-ui">… documentation sections</span> |
+| <span class="ci-ui" data-key="Edges">Relationships</span> | Relations between entities | <span class="ci-ui">… % verified · … % inferred</span>, or <span class="ci-ui" data-key="NoRelationshipsYet">no relationships yet</span> |
+| <span class="ci-ui" data-key="SearchLatencyP95">Search latency p95</span> | 95 % of searches of the last 30 days were faster than this; `–` without searches | <span class="ci-ui">… searches in … days</span> |
 
 Large numbers are shortened (`12.4k`). What *verified* and *inferred* mean is explained under
 [certainty](./knowledge-explorer#certainty).
@@ -68,7 +68,7 @@ Large numbers are shortened (`12.4k`). What *verified* and *inferred* mean is ex
 
 A bar per indexing run of the last 24 runs of all your projects (<span class="ci-ui">Files changed per run · last … runs · all
 projects you can read</span>): the green part counts the files added, changed, deleted or renamed (<span
-class="ci-ui">Changed</span>), the red part the files that failed (<span class="ci-ui">Failed</span>). A running run is highlighted.
+class="ci-ui" data-key="FilesChangedShort">Changed</span>), the red part the files that failed (<span class="ci-ui" data-key="AccelerationState_failed">Failed</span>). A running run is highlighted.
 Hover a bar for the project, the time and the numbers. Queued runs are not shown.
 
 ## System health {#system-health}
@@ -80,42 +80,42 @@ Hover a bar for the project, the time and the numbers. Queued runs are not shown
 
 | Line | Shows | Colour |
 |---|---|---|
-| <span class="ci-ui">Vector store</span> | The storage provider and <span class="ci-ui">Database size …</span> (or <span class="ci-ui">Size not reported by this provider</span>). Server paths are never shown here; administrators find them under [Diagnostics](../administration/diagnostics). | Green |
-| <span class="ci-ui">Embedding coverage</span> | The share of chunks with a vector and the embedding models with their number of vectors, or <span class="ci-ui">no embeddings yet</span> | Green when complete, blue otherwise |
-| <span class="ci-ui">Embedding backlog</span> | <span class="ci-ui">Empty</span> (<span class="ci-ui">All indexed chunks have embeddings.</span>) or <span class="ci-ui">… chunks</span> (<span class="ci-ui">Embeddings are created after indexing; semantic results are incomplete until then.</span>) | Green / blue |
-| <span class="ci-ui">Indexing runs</span> | <span class="ci-ui">… in 30 days</span> and <span class="ci-ui">… failed runs · … file errors</span> | Amber when a run failed |
-| Git | <span class="ci-ui">Available</span> (<span class="ci-ui">Branches, commits and worktrees are recorded.</span>) or <span class="ci-ui">Not available</span> (<span class="ci-ui">Install Git and make it available on the PATH to index Git refs and show repository information.</span>) | Green / amber |
-| <span class="ci-ui">MCP requests</span> | MCP requests of the last 30 days | Neutral |
+| <span class="ci-ui" data-key="VectorStore">Vector store</span> | The storage provider and <span class="ci-ui">Database size …</span> (or <span class="ci-ui" data-key="SizeUnknown">Size not reported by this provider</span>). Server paths are never shown here; administrators find them under [Diagnostics](../administration/diagnostics). | Green |
+| <span class="ci-ui" data-key="EmbeddingCoverageLabel">Embedding coverage</span> | The share of chunks with a vector and the embedding models with their number of vectors, or <span class="ci-ui" data-key="NoEmbeddingsYet">no embeddings yet</span> | Green when complete, blue otherwise |
+| <span class="ci-ui" data-key="EmbeddingBacklog">Embedding backlog</span> | <span class="ci-ui" data-key="BacklogEmpty">Empty</span> (<span class="ci-ui" data-key="BacklogEmptyHint">All indexed chunks have embeddings.</span>) or <span class="ci-ui">… chunks</span> (<span class="ci-ui" data-key="BacklogPendingHint">Embeddings are created after indexing; semantic results are incomplete until then.</span>) | Green / blue |
+| <span class="ci-ui" data-key="IndexRunRetention">Indexing runs</span> | <span class="ci-ui">… in 30 days</span> and <span class="ci-ui">… failed runs · … file errors</span> | Amber when a run failed |
+| Git | <span class="ci-ui" data-key="Available">Available</span> (<span class="ci-ui" data-key="GitAvailableHint">Branches, commits and worktrees are recorded.</span>) or <span class="ci-ui" data-key="AccelerationState_unavailable">Not available</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Install Git and make it available on the PATH to index Git refs and show repository information.</span>) | Green / amber |
+| <span class="ci-ui" data-key="McpRequests">MCP requests</span> | MCP requests of the last 30 days | Neutral |
 
-At the bottom administrators find <span class="ci-ui">Open operations dashboard</span> and <span class="ci-ui">Open diagnostics</span>;
-other users <span class="ci-ui">Indexing Jobs</span>.
+At the bottom administrators find <span class="ci-ui" data-key="OpenOperationsDashboard">Open operations dashboard</span> and <span class="ci-ui" data-key="OpenDiagnostics">Open diagnostics</span>;
+other users <span class="ci-ui" data-key="NavIndexingJobs">Indexing Jobs</span>.
 
 ## The project table {#the-project-table}
 
 | Column | Shows |
 |---|---|
-| <span class="ci-ui">Project</span> | The name (a link to the [project page](./projects#the-project-page)) and the beginning of its description, or its id |
-| <span class="ci-ui">Sources</span> | <span class="ci-ui">… code · … docs · … mixed</span> source folders |
-| <span class="ci-ui">Branch / worktree</span> | The indexed branch and the short commit of the first Git folder, `–` without Git |
-| <span class="ci-ui">Status</span> | <span class="ci-ui">Indexing</span> with the percentage while a run is active; otherwise the last run: indexed, partial (<span class="ci-ui">… failed</span>), failed, queued, cancelled, or <span class="ci-ui">never indexed</span> |
-| <span class="ci-ui">Updated</span> | When the project was last indexed successfully |
+| <span class="ci-ui" data-key="GroupBy_project">Project</span> | The name (a link to the [project page](./projects#the-project-page)) and the beginning of its description, or its id |
+| <span class="ci-ui" data-key="ChatSourcesTitle">Sources</span> | <span class="ci-ui">… code · … docs · … mixed</span> source folders |
+| <span class="ci-ui" data-key="BranchWorktree">Branch / worktree</span> | The indexed branch and the short commit of the first Git folder, `–` without Git |
+| <span class="ci-ui" data-key="AiStatus">Status</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexing</span> with the percentage while a run is active; otherwise the last run: indexed, partial (<span class="ci-ui">… failed</span>), failed, queued, cancelled, or <span class="ci-ui" data-key="NeverIndexed">never indexed</span> |
+| <span class="ci-ui" data-key="AiHfUpdated">Updated</span> | When the project was last indexed successfully |
 
-Sort by a column with its heading. <span class="ci-ui">Manage</span> opens the [project list](./projects).
+Sort by a column with its heading. <span class="ci-ui" data-key="AccessManage">Manage</span> opens the [project list](./projects).
 
 ## Needs attention {#needs-attention}
 
-Up to six cards about things to act on, or <span class="ci-ui">Nothing needs attention right now.</span>
+Up to six cards about things to act on, or <span class="ci-ui" data-key="NothingNeedsAttention">Nothing needs attention right now.</span>
 
 | Card | Cause | Action |
 |---|---|---|
-| <span class="ci-ui">Last indexing run failed · …</span> | The last run of the project failed or was interrupted (the server stopped). The first problem is shown below, with the file. | <span class="ci-ui">Open job and retry</span> opens [Indexing Jobs](./indexing-jobs) for the project. |
-| <span class="ci-ui">… files failed · …</span> | The last run completed, but some files could not be read or analyzed. | <span class="ci-ui">Open job and retry</span>. |
-| <span class="ci-ui">… has not been indexed yet</span> | A project without any run: <span class="ci-ui">Start a first indexing run to make the project searchable.</span> | <span class="ci-ui">Open project</span>, then <span class="ci-ui">Index now</span>. |
-| <span class="ci-ui">… registered folders violate the source policy and are not indexed</span> (administrators) | Folders registered before the current [source policy](../administration/security-hardening) applied, or the configuration changed. Every run skips them. | <span class="ci-ui">Diagnostics</span>: add the roots to the configuration and restart, or move or remove the folders. |
-| <span class="ci-ui">… chunks are waiting for embeddings</span> | Chunks without a vector while no run is active: <span class="ci-ui">Semantic search covers only the embedded part until the backlog is processed.</span> | <span class="ci-ui">Check</span> opens [Models & Embeddings](./models-and-embeddings) (administrators) or Indexing Jobs. |
+| <span class="ci-ui">Last indexing run failed · …</span> | The last run of the project failed or was interrupted (the server stopped). The first problem is shown below, with the file. | <span class="ci-ui" data-key="OpenJobAndRetry">Open job and retry</span> opens [Indexing Jobs](./indexing-jobs) for the project. |
+| <span class="ci-ui">… files failed · …</span> | The last run completed, but some files could not be read or analyzed. | <span class="ci-ui" data-key="OpenJobAndRetry">Open job and retry</span>. |
+| <span class="ci-ui">… has not been indexed yet</span> | A project without any run: <span class="ci-ui" data-key="AttentionNeverIndexedHint">Start a first indexing run to make the project searchable.</span> | <span class="ci-ui" data-key="OpenProjectAction">Open project</span>, then <span class="ci-ui" data-key="IndexNow">Index now</span>. |
+| <span class="ci-ui">… registered folders violate the source policy and are not indexed</span> (administrators) | Folders registered before the current [source policy](../administration/security-hardening) applied, or the configuration changed. Every run skips them. | <span class="ci-ui" data-key="Diagnostics">Diagnostics</span>: add the roots to the configuration and restart, or move or remove the folders. |
+| <span class="ci-ui">… chunks are waiting for embeddings</span> | Chunks without a vector while no run is active: <span class="ci-ui" data-key="AttentionBacklogHint">Semantic search covers only the embedded part until the backlog is processed.</span> | <span class="ci-ui" data-key="Check">Check</span> opens [Models & Embeddings](./models-and-embeddings) (administrators) or Indexing Jobs. |
 
 Administrators also see a **Source folder policy** section above the key figures when folders violate the policy, or when a central
-server has no allowed source roots (<span class="ci-msg">None configured: a central server indexes no local folder until
+server has no allowed source roots (<span class="ci-msg" data-key="SourcePolicyRootsMissing">None configured: a central server indexes no local folder until
 ContextIndex:AllowedSourceRoots is set.</span>).
 
 ## Recent activity {#recent-activity}
@@ -125,16 +125,16 @@ class="ci-ui">… files changed · … chunks embedded · …</span> (the durati
 
 ## Before the first project {#first-run}
 
-Without any project the page shows <span class="ci-ui">Add your first project</span> instead of the figures:
+Without any project the page shows <span class="ci-ui" data-key="FirstRunTitle">Add your first project</span> instead of the figures:
 
-- administrators read <span class="ci-ui">Register code and documentation folders. Sources stay read-only — ContextIndex only writes to
-  its own index.</span> with <span class="ci-ui">Add project</span> ([the wizard](./projects#add-a-project)) and <span
-  class="ci-ui">Integrations & MCP</span>;
-- other users read <span class="ci-msg">No projects are shared with you yet. Ask an administrator to grant access to a project.</span>
+- administrators read <span class="ci-ui" data-key="FirstRunText">Register code and documentation folders. Sources stay read-only — ContextIndex only writes to
+  its own index.</span> with <span class="ci-ui" data-key="AddProject">Add project</span> ([the wizard](./projects#add-a-project)) and <span
+  class="ci-ui" data-key="NavIntegrations">Integrations & MCP</span>;
+- other users read <span class="ci-msg" data-key="FirstRunReaderText">No projects are shared with you yet. Ask an administrator to grant access to a project.</span>
 
 | Message | What to do |
 |---|---|
-| <span class="ci-msg">The overview could not be loaded.</span> | The database did not answer. <span class="ci-ui">Try again</span>; if it persists, an administrator checks [Diagnostics](../administration/diagnostics). |
+| <span class="ci-msg" data-key="OverviewLoadFailed">The overview could not be loaded.</span> | The database did not answer. <span class="ci-ui" data-key="AiRetry">Try again</span>; if it persists, an administrator checks [Diagnostics](../administration/diagnostics). |
 
 ## Related pages {#related}
 

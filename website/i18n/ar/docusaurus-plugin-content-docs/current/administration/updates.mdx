@@ -5,9 +5,9 @@ description: "الإصدار المثبَّت، والتحقق الاختيار�
 
 import Screenshot from '@site/src/components/Screenshot';
 
-تعرض صفحة **التحديثات** إصدار ContextIndex المثبَّت، وتعرض أيضًا، إن رغبت في ذلك فقط، ما إذا كان هناك إصدار أحدث وما يقدمه وكيفية الترقية إليه. **لا يحدّث ContextIndex نفسه تلقائيًا أبدًا**: فكل عملية تثبيت يبدؤها أحد المسؤولين ([تثبيت تحديث](#installing-an-update))، و**لا يتصل ContextIndex بالإنترنت للتحقق من التحديثات** حتى يفعّل أحد المسؤولين التحقق أو يضغط على <span class="ci-ui">التحقق الآن</span>.
+تعرض صفحة **التحديثات** إصدار ContextIndex المثبَّت، وتعرض أيضًا، إن رغبت في ذلك فقط، ما إذا كان هناك إصدار أحدث وما يقدمه وكيفية الترقية إليه. **لا يحدّث ContextIndex نفسه تلقائيًا أبدًا**: فكل عملية تثبيت يبدؤها أحد المسؤولين ([تثبيت تحديث](#installing-an-update))، و**لا يتصل ContextIndex بالإنترنت للتحقق من التحديثات** حتى يفعّل أحد المسؤولين التحقق أو يضغط على <span class="ci-ui" data-key="UpdCheckNow">التحقق الآن</span>.
 
-افتح الصفحة من الشريط الجانبي ضمن **الإدارة ← التحديثات** (العنوان `/admin/updates`). لا يراها إلا المسؤولون. وعندما يرصد التحقق إصدارًا أحدث وتكون الإشعارات مفعَّلة، يحمل عنصر التنقل علامة <span class="ci-ui">جديد</span>.
+افتح الصفحة من الشريط الجانبي ضمن **الإدارة ← التحديثات** (العنوان `/admin/updates`). لا يراها إلا المسؤولون. وعندما يرصد التحقق إصدارًا أحدث وتكون الإشعارات مفعَّلة، يحمل عنصر التنقل علامة <span class="ci-ui" data-key="RnBadgeNew">جديد</span>.
 
 <Screenshot
   name="updates/page"
@@ -22,39 +22,39 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. **التوفر**: رسالة واحدة عن حالة التحقق. راجع [رسائل التوفر](#availability-messages).
-2. <span class="ci-ui">الإصدار المثبَّت</span>: معلومات هذا البناء. راجع [الإصدار المثبَّت](#installed-version).
-3. <span class="ci-ui">التحقق من التحديثات</span>: نتيجة آخر تحقق. راجع [التحقق من التحديثات](#update-check).
-4. <span class="ci-ui">إعدادات التحقق من التحديثات</span>: راجع [الإعدادات](#settings).
-5. <span class="ci-ui">ملاحظات الإصدار</span>: ملاحظات الإصدارات التي عثر عليها آخر تحقق، بدءًا بالأحدث (عشرة إصدارات على الأكثر). قبل أول تحقق ناجح: <span class="ci-ui">لا توجد معلومات عن الإصدارات</span> — <span class="ci-ui">تظهر ملاحظات الإصدار بعد تحقق ناجح من التحديثات.</span>
+2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">الإصدار المثبَّت</span>: معلومات هذا البناء. راجع [الإصدار المثبَّت](#installed-version).
+3. <span class="ci-ui" data-key="UpdCheckSection">التحقق من التحديثات</span>: نتيجة آخر تحقق. راجع [التحقق من التحديثات](#update-check).
+4. <span class="ci-ui" data-key="UpdSettings">إعدادات التحقق من التحديثات</span>: راجع [الإعدادات](#settings).
+5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">ملاحظات الإصدار</span>: ملاحظات الإصدارات التي عثر عليها آخر تحقق، بدءًا بالأحدث (عشرة إصدارات على الأكثر). قبل أول تحقق ناجح: <span class="ci-ui" data-key="UpdNoReleases">لا توجد معلومات عن الإصدارات</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">تظهر ملاحظات الإصدار بعد تحقق ناجح من التحديثات.</span>
 
-يظهر العنوان الفرعي <span class="ci-ui">الإصدار المثبَّت، والتحقق الاختياري من التحديثات، وتعليمات الترقية</span>. ويجري زر <span class="ci-ui">التحقق الآن</span> في رأس الصفحة تحققًا واحدًا فورًا (ويكون معطَّلًا عندما تمنع الإعدادات عمليات التحقق).
+يظهر العنوان الفرعي <span class="ci-ui" data-key="UpdSubtitle">الإصدار المثبَّت، والتحقق الاختياري من التحديثات، وتعليمات الترقية</span>. ويجري زر <span class="ci-ui" data-key="UpdCheckNow">التحقق الآن</span> في رأس الصفحة تحققًا واحدًا فورًا (ويكون معطَّلًا عندما تمنع الإعدادات عمليات التحقق).
 
 ## رسائل التوفر {#availability-messages}
 
 | الرسالة | متى تظهر |
 |---|---|
-| <span class="ci-ui">التحقق من التحديثات متوقف: لا يجري ContextIndex أي اتصال صادر للتحديثات حتى تفعّله أدناه أو تضغط على «التحقق الآن».</span> | الحالة الافتراضية: لم يُجرَ أي تحقق، والتحقق الدوري متوقف. |
-| <span class="ci-ui">لم يُجرَ أي تحقق بعد. التحقق الدوري مفعَّل؛ استخدم «التحقق الآن» للتحقق فورًا.</span> | التحقق مفعَّل، لكن لم يُجرَ التحقق الأول بعد. |
+| <span class="ci-ui" data-key="UpdOffByDefault">التحقق من التحديثات متوقف: لا يجري ContextIndex أي اتصال صادر للتحديثات حتى تفعّله أدناه أو تضغط على «التحقق الآن».</span> | الحالة الافتراضية: لم يُجرَ أي تحقق، والتحقق الدوري متوقف. |
+| <span class="ci-ui" data-key="UpdNeverChecked">لم يُجرَ أي تحقق بعد. التحقق الدوري مفعَّل؛ استخدم «التحقق الآن» للتحقق فورًا.</span> | التحقق مفعَّل، لكن لم يُجرَ التحقق الأول بعد. |
 | <span class="ci-ui">ContextIndex … محدَّث.</span> | لم يعثر آخر تحقق على إصدار أحدث. |
 | <span class="ci-ui">يتوفر ContextIndex …. المثبَّت: ….</span> | يوجد إصدار أحدث؛ ويظهر [قسم الترقية](#upgrading). |
 | <span class="ci-ui">يتوفر ContextIndex … وتذكر ملاحظات الإصدار إصلاحات أمنية. المثبَّت: …. خطِّط للترقية قريبًا.</span> | أحد الإصدارات الأحدث (أحدث إصدار أو إصدار بينه وبين المثبَّت) هو [إصدار أمني](#security-releases)، وتظهر الرسالة في صورة تحذير. |
-| <span class="ci-ui">التحقق من التحديثات معطَّل في إعدادات الخادم (ContextIndex:Updates:Allowed=false). لا يُجرى أي اتصال صادر.</span> | يمنع النشر عمليات التحقق والتنزيل. |
+| <span class="ci-ui" data-key="UpdDisabledByConfiguration">التحقق من التحديثات معطَّل في إعدادات الخادم (ContextIndex:Updates:Allowed=false). لا يُجرى أي اتصال صادر.</span> | يمنع النشر عمليات التحقق والتنزيل. |
 | خطأ في آخر تحقق | راجع [أخطاء التحقق](#check-errors). |
 
 التحذيرات أسفل الرسالة:
 
 | التحذير | المعنى |
 |---|---|
-| <span class="ci-ui">هذا بناء تطويري. لا يُعرض أبدًا بوصفه إصدارًا، ومقارنة رقمه بأرقام الإصدارات المنشورة تقريبية.</span> | بناء من المصدر (كما في لقطات الشاشة). |
-| <span class="ci-ui">أحدث إصدار هو إصدار رئيسي جديد: اقرأ ملاحظات إصداره لمعرفة خطوات الترحيل اليدوية قبل الترقية.</span> | يتغير رقم الإصدار الرئيسي. |
-| <span class="ci-ui">الإصدار المثبَّت ليس ضمن الإصدارات المنشورة (ربما سُحب).</span> | لم يعد إصدارك مُدرجًا على GitHub. |
-| <span class="ci-ui">لبعض الإصدارات وسوم إصدار غير صالحة، فتُركت جانبًا.</span> | تُخطّيت الوسوم التي لا تتبع الصيغة `vMAJOR.MINOR.PATCH[-PRE]`. |
+| <span class="ci-ui" data-key="UpdWarnDevelopment">هذا بناء تطويري. لا يُعرض أبدًا بوصفه إصدارًا، ومقارنة رقمه بأرقام الإصدارات المنشورة تقريبية.</span> | بناء من المصدر (كما في لقطات الشاشة). |
+| <span class="ci-ui" data-key="UpdWarnMajor">أحدث إصدار هو إصدار رئيسي جديد: اقرأ ملاحظات إصداره لمعرفة خطوات الترحيل اليدوية قبل الترقية.</span> | يتغير رقم الإصدار الرئيسي. |
+| <span class="ci-ui" data-key="UpdWarnNotPublished">الإصدار المثبَّت ليس ضمن الإصدارات المنشورة (ربما سُحب).</span> | لم يعد إصدارك مُدرجًا على GitHub. |
+| <span class="ci-ui" data-key="UpdWarnSkipped">لبعض الإصدارات وسوم إصدار غير صالحة، فتُركت جانبًا.</span> | تُخطّيت الوسوم التي لا تتبع الصيغة `vMAJOR.MINOR.PATCH[-PRE]`. |
 
 ## الإصدارات الأمنية {#security-releases}
 
 يُعد الإصدار الذي تتضمن ملاحظات إصداره على GitHub قسم `Security` غير فارغ (قسم `### Security` في سجل التغييرات، الذي ينشره سير عمل الإصدار بوصفه متن الإصدار) **إصدارًا أمنيًا**. وعندما يكون أحد الإصدارات الأحدث في القناة المحددة إصدارًا أمنيًا، يُبرَز التحديث بوضوح أكبر:
 
-- تظهر رسالة التوفر في صورة تحذير (أعلاه)، ويحمل الإصدار شارة <span class="ci-ui">الأمان</span> في ملاحظات الإصدار على هذه الصفحة؛
+- تظهر رسالة التوفر في صورة تحذير (أعلاه)، ويحمل الإصدار شارة <span class="ci-ui" data-key="NtfGroup_security">الأمان</span> في ملاحظات الإصدار على هذه الصفحة؛
 - يعرض جرس الإشعارات تحذيرًا، <span class="ci-ui">يتوفر تحديث أمني: …</span>، بدلًا من رسالة المعلومات؛
 - يكون مستوى إشعار البريد الإلكتروني وTelegram وWebhook ([الإشعارات](./notifications)) تحذيرًا، ويحمل العنوان *تحديث أمني: يتوفر ContextIndex …*.
 
@@ -75,34 +75,34 @@ import Screenshot from '@site/src/components/Screenshot';
 
 1. جرس الإشعارات: إشعار التحديث الموجَّه إلى المسؤولين، ويكون تحذيرًا في حالة الإصدار الأمني.
 2. <span class="ci-ui">يتوفر ContextIndex … وتذكر ملاحظات الإصدار إصلاحات أمنية. المثبَّت: …. خطِّط للترقية قريبًا.</span>
-3. <span class="ci-ui">أحدث إصدار (القناة المحددة)</span>: أحدث إصدار عثر عليه التحقق.
-4. <span class="ci-ui">الإصدار المثبَّت</span>.
+3. <span class="ci-ui" data-key="UpdLatest">أحدث إصدار (القناة المحددة)</span>: أحدث إصدار عثر عليه التحقق.
+4. <span class="ci-ui" data-key="PluginStoreInstalledVersion">الإصدار المثبَّت</span>.
 
 ## الإصدار المثبَّت {#installed-version}
 
 | المعلومة | ما تعرضه |
 |---|---|
-| <span class="ci-ui">الإصدار</span> | الإصدار المثبَّت، مثل `0.9.0-beta.1` (ينتهي البناء التطويري باللاحقة `-dev`). |
-| <span class="ci-ui">قناة الإصدار</span> | <span class="ci-ui">مستقر</span>، أو <span class="ci-ui">إصدار تجريبي</span>، أو <span class="ci-ui">بناء تطويري</span>. |
-| <span class="ci-ui">الإيداع</span> | المعرّف المختصر للإيداع الذي أُنشئ منه البناء، مع رابط إلى GitHub عندما يكون المستودع معروفًا. |
-| <span class="ci-ui">تاريخ البناء</span> | وقت البناء؛ وفي البناء التطويري، وقت الملف مع العبارة <span class="ci-ui">(وقت ملف البناء التطويري)</span>. |
-| <span class="ci-ui">بيئة التشغيل</span> | بيئة تشغيل .NET ومعرّف بيئة التشغيل (مثل `win-x64`). |
-| <span class="ci-ui">النشر</span> | <span class="ci-ui">تثبيت مباشر</span> أو <span class="ci-ui">صورة حاوية</span>؛ وهو ما يحدد كيفية الترقية. |
-| <span class="ci-ui">إصدار واجهة API للمكوّنات الإضافية</span> | واجهة API للمكوّنات الإضافية التي يوفرها هذا البناء ([المكوّنات الإضافية](./plugins)). |
+| <span class="ci-ui" data-key="DiagRptVersion">الإصدار</span> | الإصدار المثبَّت، مثل `0.9.0-beta.1` (ينتهي البناء التطويري باللاحقة `-dev`). |
+| <span class="ci-ui" data-key="UpdChannel">قناة الإصدار</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span>، أو <span class="ci-ui" data-key="RnKindPrerelease">إصدار تجريبي</span>، أو <span class="ci-ui" data-key="UpdChannelDevelopment">بناء تطويري</span>. |
+| <span class="ci-ui" data-key="Commit">الإيداع</span> | المعرّف المختصر للإيداع الذي أُنشئ منه البناء، مع رابط إلى GitHub عندما يكون المستودع معروفًا. |
+| <span class="ci-ui" data-key="UpdBuildDate">تاريخ البناء</span> | وقت البناء؛ وفي البناء التطويري، وقت الملف مع العبارة <span class="ci-ui" data-key="UpdBuildDateFileTime">(وقت ملف البناء التطويري)</span>. |
+| <span class="ci-ui" data-key="DiagRptRuntime">بيئة التشغيل</span> | بيئة تشغيل .NET ومعرّف بيئة التشغيل (مثل `win-x64`). |
+| <span class="ci-ui" data-key="UpdDeployment">النشر</span> | <span class="ci-ui" data-key="UpdDeploymentDirect">تثبيت مباشر</span> أو <span class="ci-ui" data-key="UpdDeploymentContainer">صورة حاوية</span>؛ وهو ما يحدد كيفية الترقية. |
+| <span class="ci-ui" data-key="UpdPluginApi">إصدار واجهة API للمكوّنات الإضافية</span> | واجهة API للمكوّنات الإضافية التي يوفرها هذا البناء ([المكوّنات الإضافية](./plugins)). |
 
-يفتح <span class="ci-ui">ملاحظات الإصدار المثبَّت</span> صفحة [ملاحظات الإصدار](../user-guide/release-notes): ملاحظات البناء المثبَّت، المضمَّنة فيه، دون أي اتصال بالشبكة.
+يفتح <span class="ci-ui" data-key="RnInstalledNotesLink">ملاحظات الإصدار المثبَّت</span> صفحة [ملاحظات الإصدار](../user-guide/release-notes): ملاحظات البناء المثبَّت، المضمَّنة فيه، دون أي اتصال بالشبكة.
 
 ## التحقق من التحديثات {#update-check}
 
 | المعلومة | ما تعرضه |
 |---|---|
-| <span class="ci-ui">أحدث إصدار (القناة المحددة)</span> | أحدث إصدار في القناة، أو `–`. |
-| <span class="ci-ui">آخر تحقق</span> | وقت إجرائه، أو <span class="ci-ui">أبدًا</span>. |
-| <span class="ci-ui">النتيجة</span> | <span class="ci-ui">ناجح (… إصدار)</span> أو الخطأ. |
-| <span class="ci-ui">التحقق الدوري التالي</span> | تاريخ، أو <span class="ci-ui">مستحق</span>، أو <span class="ci-ui">متوقف</span>. |
-| <span class="ci-ui">المستودع</span> | مستودع GitHub (`owner/name`) الذي يجري التحقق من إصداراته. |
+| <span class="ci-ui" data-key="UpdLatest">أحدث إصدار (القناة المحددة)</span> | أحدث إصدار في القناة، أو `–`. |
+| <span class="ci-ui" data-key="UpdLastCheck">آخر تحقق</span> | وقت إجرائه، أو <span class="ci-ui" data-key="AiEventKeepNever">أبدًا</span>. |
+| <span class="ci-ui" data-key="Result">النتيجة</span> | <span class="ci-ui">ناجح (… إصدار)</span> أو الخطأ. |
+| <span class="ci-ui" data-key="UpdNextCheck">التحقق الدوري التالي</span> | تاريخ، أو <span class="ci-ui" data-key="UpdDue">مستحق</span>، أو <span class="ci-ui" data-key="AiRtOff">متوقف</span>. |
+| <span class="ci-ui" data-key="AiRepository">المستودع</span> | مستودع GitHub (`owner/name`) الذي يجري التحقق من إصداراته. |
 
-<span class="ci-ui">يرسل التحقق طلب HTTPS واحدًا إلى واجهة GitHub Releases API لهذا المستودع. لا يحتوي على أي بيانات عن المشاريع أو المستخدمين أو التثبيت.</span> وعلى وجه الدقة: طلب واحد `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` مع وكيل مستخدم عام (`ContextIndex-UpdateCheck/1`) وترويسة شرطية `If-None-Match`، دون بيانات اعتماد. وتُخزَّن النتيجة في قاعدة بيانات الإدارة، لذا تعمل الصفحة وعلامة *جديد* بعد إعادة التشغيل دون إرسال طلب جديد.
+<span class="ci-ui" data-key="UpdPrivacyHint">يرسل التحقق طلب HTTPS واحدًا إلى واجهة GitHub Releases API لهذا المستودع. لا يحتوي على أي بيانات عن المشاريع أو المستخدمين أو التثبيت.</span> وعلى وجه الدقة: طلب واحد `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` مع وكيل مستخدم عام (`ContextIndex-UpdateCheck/1`) وترويسة شرطية `If-None-Match`، دون بيانات اعتماد. وتُخزَّن النتيجة في قاعدة بيانات الإدارة، لذا تعمل الصفحة وعلامة *جديد* بعد إعادة التشغيل دون إرسال طلب جديد.
 
 ## الإعدادات {#settings}
 
@@ -118,69 +118,69 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-<span class="ci-ui">لا يرى هذه الإعدادات ويغيّرها إلا المسؤولون. تخضع التغييرات للتدقيق.</span>
+<span class="ci-ui" data-key="UpdSettingsHint">لا يرى هذه الإعدادات ويغيّرها إلا المسؤولون. تخضع التغييرات للتدقيق.</span>
 
 | # | إعداد | افتراضي | النطاق | التأثير |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui">التحقق دوريًا</span> | متوقف | | <span class="ci-ui">متوقف افتراضيًا. عند تشغيله، يتحقق الخادم من GitHub Releases بالفاصل الزمني المحدد.</span> يكون معطَّلًا عندما تمنع الإعدادات عمليات التحقق. |
-| 2 | <span class="ci-ui">إشعار المسؤولين</span> | مفعَّل | | <span class="ci-ui">عرض إشعار داخل التطبيق وعلامة في التنقل عند توفر إصدار أحدث.</span> للمسؤولين فقط، استنادًا إلى النتيجة المخزَّنة (دون اتصال بالشبكة). |
-| 3 | <span class="ci-ui">القناة</span> | <span class="ci-ui">مستقر</span> | <span class="ci-ui">مستقر</span>، <span class="ci-ui">إصدار تجريبي</span> | <span class="ci-ui">تعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا.</span> |
-| 4 | <span class="ci-ui">فاصل التحقق</span> | 24 ساعة | 6–168 ساعة | الفاصل الزمني بين عمليات التحقق الدوري. |
-| 5 | <span class="ci-ui">حفظ</span> | | | يحفظ الإعدادات الأربعة جميعها: <span class="ci-ui">حُفظت إعدادات التحديث.</span> |
+| 1 | <span class="ci-ui" data-key="UpdEnable">التحقق دوريًا</span> | متوقف | | <span class="ci-ui" data-key="UpdEnableHint">متوقف افتراضيًا. عند تشغيله، يتحقق الخادم من GitHub Releases بالفاصل الزمني المحدد.</span> يكون معطَّلًا عندما تمنع الإعدادات عمليات التحقق. |
+| 2 | <span class="ci-ui" data-key="UpdNotify">إشعار المسؤولين</span> | مفعَّل | | <span class="ci-ui" data-key="UpdNotifyHint">عرض إشعار داخل التطبيق وعلامة في التنقل عند توفر إصدار أحدث.</span> للمسؤولين فقط، استنادًا إلى النتيجة المخزَّنة (دون اتصال بالشبكة). |
+| 3 | <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span> | <span class="ci-ui" data-key="RnKindStable">مستقر</span>، <span class="ci-ui" data-key="RnKindPrerelease">إصدار تجريبي</span> | <span class="ci-ui" data-key="UpdChannelHint">تعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا.</span> |
+| 4 | <span class="ci-ui" data-key="UpdInterval">فاصل التحقق</span> | 24 ساعة | 6–168 ساعة | الفاصل الزمني بين عمليات التحقق الدوري. |
+| 5 | <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> | | | يحفظ الإعدادات الأربعة جميعها: <span class="ci-ui" data-key="UpdSettingsSaved">حُفظت إعدادات التحديث.</span> |
 
 ## الترقية {#upgrading}
 
 عند توفر إصدار أحدث، يظهر قسم <span class="ci-ui">الترقية إلى …</span>. وتعتمد الخيارات التي يوفرها على طريقة النشر.
 
-**تثبيت مباشر** (أرشيف إصدار مستخرَج): يظهر أولًا <span class="ci-ui">التثبيت من التطبيق</span>، راجع
-[تثبيت تحديث](#installing-an-update)؛ وتحته، ضمن <span class="ci-ui">التثبيت يدويًا</span>، التنزيل المتحقَّق منه والخطوات
+**تثبيت مباشر** (أرشيف إصدار مستخرَج): يظهر أولًا <span class="ci-ui" data-key="UpdInstTitle">التثبيت من التطبيق</span>، راجع
+[تثبيت تحديث](#installing-an-update)؛ وتحته، ضمن <span class="ci-ui" data-key="UpdInstByHand">التثبيت يدويًا</span>، التنزيل المتحقَّق منه والخطوات
 اليدوية:
 
-1. <span class="ci-ui">الأرشيف</span> و<span class="ci-ui">الحجم</span> لأرشيف الإصدار المخصَّص لهذا النظام الأساسي.
-2. <span class="ci-ui">التنزيل والتحقق</span>: <span class="ci-ui">ينزّل الأرشيف عبر HTTPS من GitHub إلى دليل البيانات ويتحقق من الحجم ومن SHA-256. لا يُثبَّت شيء ولا يتغير الإصدار قيد التشغيل.</span> ويظهر شريط <span class="ci-ui">تقدم التنزيل</span> مع <span class="ci-ui">إلغاء</span>، ثم تظهر الرسالة <span class="ci-ui">نُزّل الأرشيف، وتطابقت قيمة SHA-256 له مع المجاميع الاختبارية للإصدار.</span> مع <span class="ci-ui">الملف</span> وقيمة <span class="ci-ui">SHA-256</span> له.
+1. <span class="ci-ui" data-key="UpdArchive">الأرشيف</span> و<span class="ci-ui" data-key="ObsSet_database_size">الحجم</span> لأرشيف الإصدار المخصَّص لهذا النظام الأساسي.
+2. <span class="ci-ui" data-key="UpdDownload">التنزيل والتحقق</span>: <span class="ci-ui" data-key="UpdDownloadHint">ينزّل الأرشيف عبر HTTPS من GitHub إلى دليل البيانات ويتحقق من الحجم ومن SHA-256. لا يُثبَّت شيء ولا يتغير الإصدار قيد التشغيل.</span> ويظهر شريط <span class="ci-ui" data-key="DownloadProgress">تقدم التنزيل</span> مع <span class="ci-ui" data-key="Cancel">إلغاء</span>، ثم تظهر الرسالة <span class="ci-ui" data-key="UpdDownloadVerified">نُزّل الأرشيف، وتطابقت قيمة SHA-256 له مع المجاميع الاختبارية للإصدار.</span> مع <span class="ci-ui" data-key="AiFile">الملف</span> وقيمة <span class="ci-ui" data-key="UpdSha256">SHA-256</span> له.
    يُخزَّن الأرشيف في `<data>/updates/<version>/`.
-3. <span class="ci-ui">التثبيت اليدوي</span>:
-   1. <span class="ci-ui">اختياريًا، تحقق من مصدر بناء الأرشيف (الأمر أدناه).</span>
-   2. <span class="ci-ui">أنشئ نسخة احتياطية (contextindex backup) وأوقف الخدمة.</span>
-   3. <span class="ci-ui">استخرج الأرشيف إلى مجلد جديد بجوار التثبيت الحالي؛ ولا تستبدل الملفات قيد التشغيل أبدًا.</span>
-   4. <span class="ci-ui">وجّه الخدمة إلى المجلد الجديد وابدأ تشغيلها. ينشئ مضيف الويب نسخة احتياطية من قاعدة البيانات ويرقّيها عند البدء (PostgreSQL: شغّل contextindex migrate --confirm-backup أولًا).</span>
+3. <span class="ci-ui" data-key="UpdManualSteps">التثبيت اليدوي</span>:
+   1. <span class="ci-ui" data-key="UpdStepVerify">اختياريًا، تحقق من مصدر بناء الأرشيف (الأمر أدناه).</span>
+   2. <span class="ci-ui" data-key="UpdStepStop">أنشئ نسخة احتياطية (contextindex backup) وأوقف الخدمة.</span>
+   3. <span class="ci-ui" data-key="UpdStepExtract">استخرج الأرشيف إلى مجلد جديد بجوار التثبيت الحالي؛ ولا تستبدل الملفات قيد التشغيل أبدًا.</span>
+   4. <span class="ci-ui" data-key="UpdStepStart">وجّه الخدمة إلى المجلد الجديد وابدأ تشغيلها. ينشئ مضيف الويب نسخة احتياطية من قاعدة البيانات ويرقّيها عند البدء (PostgreSQL: شغّل contextindex migrate --confirm-backup أولًا).</span>
 
-   يعرض <span class="ci-ui">التحقق من التنزيل</span> الأمرين `sha256sum -c SHA256SUMS.txt --ignore-missing` و`gh attestation verify <archive> --repo <owner/name>`. وتتحقق الصفحة من قيمة SHA-256 بمقارنتها بملف `SHA256SUMS.txt` للإصدار (وببصمة الأصل على GitHub عند توفرها)، ولا يتحقق الخادم من مصدر البناء ولا من توقيع Sigstore لملف `SHA256SUMS.txt`. ويتوفر أمر `cosign verify-blob` للتحقق من التوقيع في [التحقق من تنزيل](../installation/verify-download#signature).
+   يعرض <span class="ci-ui" data-key="UpdVerifyCommands">التحقق من التنزيل</span> الأمرين `sha256sum -c SHA256SUMS.txt --ignore-missing` و`gh attestation verify <archive> --repo <owner/name>`. وتتحقق الصفحة من قيمة SHA-256 بمقارنتها بملف `SHA256SUMS.txt` للإصدار (وببصمة الأصل على GitHub عند توفرها)، ولا يتحقق الخادم من مصدر البناء ولا من توقيع Sigstore لملف `SHA256SUMS.txt`. ويتوفر أمر `cosign verify-blob` للتحقق من التوقيع في [التحقق من تنزيل](../installation/verify-download#signature).
 
-**صورة حاوية:** <span class="ci-ui">يعمل هذا المثيل من صورة حاوية. للترقية، غيّر إصدار الصورة؛ فلا يتحكم ContextIndex في Docker بنفسه أبدًا.</span> <span class="ci-ui">لا يثبّت ContextIndex التحديثات داخل الحاوية: فالصورة للقراءة فقط، وملفات البرنامج التي تتغير داخل الحاوية تضيع عند إعادة إنشائها، فتعود الصورة القديمة إلى العمل دون أن يلاحظ أحد. غيّر وسم الصورة بدلًا من ذلك.</span> ثلاث مجموعات من الأوامر، لكلٍّ منها زر نسخ (راجع [الحاويات](#containers)):
+**صورة حاوية:** <span class="ci-ui" data-key="UpdContainerIntro">يعمل هذا المثيل من صورة حاوية. للترقية، غيّر إصدار الصورة؛ فلا يتحكم ContextIndex في Docker بنفسه أبدًا.</span> <span class="ci-ui" data-key="UpdContainerWhy">لا يثبّت ContextIndex التحديثات داخل الحاوية: فالصورة للقراءة فقط، وملفات البرنامج التي تتغير داخل الحاوية تضيع عند إعادة إنشائها، فتعود الصورة القديمة إلى العمل دون أن يلاحظ أحد. غيّر وسم الصورة بدلًا من ذلك.</span> ثلاث مجموعات من الأوامر، لكلٍّ منها زر نسخ (راجع [الحاويات](#containers)):
 
-- <span class="ci-ui">الأوامر (ملفات Compose للإنتاج)</span>: اضبط `CONTEXTINDEX_VERSION=<version>` في `.env` (إصدارًا محددًا، ولا تستخدم `latest` أبدًا)، ثم شغّل `contextindex backup` داخل الحاوية، ثم `docker compose … pull` و`up -d` و`logs`.
-- <span class="ci-ui">Docker Compose مع PostgreSQL</span>: أوقف الخدمات، وشغّل `pg_dump` لكل قاعدة بيانات، واسحب الصورة، وشغّل `migrate --confirm-backup` بالصورة الجديدة، ثم `up -d`.
-- <span class="ci-ui">Docker دون Compose</span>: `docker pull <image>:<version>`، ثم `contextindex backup`، ثم أزل الحاوية (تبقى وحدات التخزين) وشغّلها من جديد بالخيارات نفسها والوسم الجديد.
+- <span class="ci-ui" data-key="UpdContainerCommands">الأوامر (ملفات Compose للإنتاج)</span>: اضبط `CONTEXTINDEX_VERSION=<version>` في `.env` (إصدارًا محددًا، ولا تستخدم `latest` أبدًا)، ثم شغّل `contextindex backup` داخل الحاوية، ثم `docker compose … pull` و`up -d` و`logs`.
+- <span class="ci-ui" data-key="UpdCmdComposePostgres">Docker Compose مع PostgreSQL</span>: أوقف الخدمات، وشغّل `pg_dump` لكل قاعدة بيانات، واسحب الصورة، وشغّل `migrate --confirm-backup` بالصورة الجديدة، ثم `up -d`.
+- <span class="ci-ui" data-key="UpdCmdDocker">Docker دون Compose</span>: `docker pull <image>:<version>`، ثم `contextindex backup`، ثم أزل الحاوية (تبقى وحدات التخزين) وشغّلها من جديد بالخيارات نفسها والوسم الجديد.
 
-<span class="ci-ui">لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث. للرجوع، استعد أولًا النسخة الاحتياطية المأخوذة قبل الترقية.</span>
-<span class="ci-ui">لا تملك عملية الويب حق الوصول إلى مقبس Docker، لذا يعيد أحد المسؤولين إنشاء الحاوية.</span>
+<span class="ci-ui" data-key="UpdContainerDowngradeWarning">لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث. للرجوع، استعد أولًا النسخة الاحتياطية المأخوذة قبل الترقية.</span>
+<span class="ci-ui" data-key="UpdNoDockerSocket">لا تملك عملية الويب حق الوصول إلى مقبس Docker، لذا يعيد أحد المسؤولين إنشاء الحاوية.</span>
 
-تنتهي الطريقتان بالتحذير <span class="ci-ui">لا يؤدي الرجوع إلى الإصدار السابق إلى التراجع عن ترحيلات قاعدة البيانات: استعد النسخة الاحتياطية المأخوذة قبل الترقية (راجع docs/UPGRADING.md). لا تحذف الترقية البيانات الدائمة أبدًا.</span> للمزيد:
+تنتهي الطريقتان بالتحذير <span class="ci-ui" data-key="UpdRollbackWarning">لا يؤدي الرجوع إلى الإصدار السابق إلى التراجع عن ترحيلات قاعدة البيانات: استعد النسخة الاحتياطية المأخوذة قبل الترقية (راجع docs/UPGRADING.md). لا تحذف الترقية البيانات الدائمة أبدًا.</span> للمزيد:
 [الترقية](../installation/upgrading).
 
 | الرسالة | السبب | الحل |
 |---|---|---|
 | <span class="ci-ui">لا يحتوي هذا الإصدار على أرشيف لهذا النظام الأساسي (…).</span> | لا يوجد أرشيف لمعرّف بيئة التشغيل هذا. | نزّل أرشيفًا مناسبًا يدويًا، أو استخدم صورة الحاوية. |
-| <span class="ci-ui">لا ينشر هذا الإصدار ملف SHA256SUMS، لذا يتعذّر التحقق من التنزيل.</span> | يفتقر الإصدار إلى ملف المجاميع الاختبارية الخاص به. | نزّل الأرشيف وتحقق منه يدويًا. |
+| <span class="ci-ui" data-key="UpdNoChecksums">لا ينشر هذا الإصدار ملف SHA256SUMS، لذا يتعذّر التحقق من التنزيل.</span> | يفتقر الإصدار إلى ملف المجاميع الاختبارية الخاص به. | نزّل الأرشيف وتحقق منه يدويًا. |
 | <span class="ci-ui">فشل التنزيل وأُهمل: …</span> | مشكلة في الشبكة أو الحجم أو مساحة القرص أو المجموع الاختباري. | أعد المحاولة، وتحقق من السبب المعروض. |
-| <span class="ci-ui">أُلغي التنزيل وحُذف الملف الجزئي.</span> | ضغطت على *إلغاء*. | — |
+| <span class="ci-ui" data-key="UpdDownloadCancelled">أُلغي التنزيل وحُذف الملف الجزئي.</span> | ضغطت على *إلغاء*. | — |
 
 ## تثبيت تحديث {#installing-an-update}
 
-في التثبيت المباشر، يثبّت <span class="ci-ui">التثبيت من التطبيق</span> الإصدار الأحدث دون الحاجة إلى طرفية: يضغط المسؤول على
-<span class="ci-ui">تثبيت التحديث</span>، ثم على <span class="ci-ui">إعادة التشغيل والتثبيت</span>. لا يحدث شيء من تلقاء نفسه، وتخضع كل
+في التثبيت المباشر، يثبّت <span class="ci-ui" data-key="UpdInstTitle">التثبيت من التطبيق</span> الإصدار الأحدث دون الحاجة إلى طرفية: يضغط المسؤول على
+<span class="ci-ui" data-key="UpdInstButton">تثبيت التحديث</span>، ثم على <span class="ci-ui" data-key="UpdInstRestart">إعادة التشغيل والتثبيت</span>. لا يحدث شيء من تلقاء نفسه، وتخضع كل
 خطوة للتدقيق.
 
 1. **تثبيت التحديث** (يظل الخادم قيد التشغيل): يُنزَّل أرشيف هذا النظام الأساسي ويُتحقق منه كما في
-   <span class="ci-ui">التنزيل والتحقق</span> (ويُعاد استخدام أرشيف سبق التحقق منه بعد فحص قيمة SHA-256 له مجددًا)، ثم يُستخرج **بجوار**
+   <span class="ci-ui" data-key="UpdDownload">التنزيل والتحقق</span> (ويُعاد استخدام أرشيف سبق التحقق منه بعد فحص قيمة SHA-256 له مجددًا)، ثم يُستخرج **بجوار**
    التثبيت (`<folder>.update-<version>`؛ ولا يُكتب فوق الملفات قيد التشغيل أبدًا)، ويُتحقق من بنيته ومن ملف `VERSION`، ثم **يُشغَّل
    البرنامجان الجديدان تشغيلًا تجريبيًا** على هذا الجهاز (`ContextIndex.Web --version` و`contextindex --version`): فتتوقف العملية هنا
    إذا كانت البنية المعمارية خاطئة، أو كانت مكتبة أصلية مفقودة، أو كان إذن التنفيذ غائبًا. تُنسخ ملفات `web/appsettings*.json` الخاصة بك
    إلى الإصدار الجديد (ويُحتفظ بملف `appsettings.json` الخاص بالإصدار الجديد باسم `appsettings.json.release` للمقارنة). الخطوات على
    الصفحة: <span class="ci-ui">جارٍ تنزيل ……</span>، ثم <span class="ci-ui">جارٍ التحقق من … وتجهيزه: المجموع الاختباري، والاستخراج، وتشغيل
    تجريبي للبرامج الجديدة…</span>، ثم <span class="ci-ui">أصبح ContextIndex … جاهزًا للتثبيت.</span>
-   ويزيل <span class="ci-ui">إلغاء</span> و<span class="ci-ui">تجاهل</span> الإصدار المجهَّز؛ أما الإصدار قيد التشغيل فلم يتغير قط.
+   ويزيل <span class="ci-ui" data-key="Cancel">إلغاء</span> و<span class="ci-ui" data-key="AiDiscard">تجاهل</span> الإصدار المجهَّز؛ أما الإصدار قيد التشغيل فلم يتغير قط.
 2. **إعادة التشغيل والتثبيت** (بعد تأكيد أولًا): يتوقف الخادم (تنتهي عمليات الفهرسة الجارية بوصفها منقطعة وتُستأنف بعد البدء)،
    وتُبدَّل مجلدات البرنامج، ويبدأ الإصدار الجديد: <span class="ci-ui">جارٍ إعادة التشغيل بإصدار ContextIndex …… ستتصل هذه الصفحة
    مجددًا عند عودة الخادم.</span>
@@ -210,9 +210,9 @@ import Screenshot from '@site/src/components/Screenshot';
 ### عندما يتعذّر على الخادم التثبيت بنفسه {#when-a-server-cannot-install-by-itself}
 
 يتحقق ContextIndex أولًا مما هو ممكن، و**لا يطلب أبدًا صلاحيات إضافية من تلقاء نفسه**. وعندما ينقص شيء، تعرض الصفحة
-<span class="ci-ui">لا يستطيع هذا الخادم تثبيت التحديثات بنفسه. نفّذ الترقية يدويًا، أو أزل الأسباب التالية:</span>، مع تفاصيل كل
-سبب، والأوامر التي يمكن للمسؤول تشغيلها (<span class="ci-ui">ما يمكن للمسؤول تغييره (لا يفعل ContextIndex ذلك بنفسه أبدًا)</span>)،
-و<span class="ci-ui">أوامر الترقية اليدوية</span> لهذا النظام الأساسي.
+<span class="ci-ui" data-key="UpdInstBlocked">لا يستطيع هذا الخادم تثبيت التحديثات بنفسه. نفّذ الترقية يدويًا، أو أزل الأسباب التالية:</span>، مع تفاصيل كل
+سبب، والأوامر التي يمكن للمسؤول تشغيلها (<span class="ci-ui" data-key="UpdInstRemedy">ما يمكن للمسؤول تغييره (لا يفعل ContextIndex ذلك بنفسه أبدًا)</span>)،
+و<span class="ci-ui" data-key="UpdManualCommands">أوامر الترقية اليدوية</span> لهذا النظام الأساسي.
 
 <Screenshot
   name="updates/install"
@@ -229,26 +229,26 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | السبب | المسبِّب | ما العمل |
 |---|---|---|
-| <span class="ci-ui">لا يستطيع حساب الخدمة الكتابة بجوار مجلد البرنامج.</span> | لا يستطيع حساب الخادم إنشاء مجلدات وإعادة تسميتها في المجلد الأصل للتثبيت. فالإعداد `ProtectSystem=strict` في وحدة systemd يُبقي `/opt` للقراءة فقط، ولا يقبل `C:\Program Files` الكتابة إلا من المسؤولين. | امنح الحساب مجلد برنامجه: في Linux `sudo chown -R contextindex: /opt/contextindex` و`ReadWritePaths=/opt/contextindex` في `systemctl edit contextindex`؛ وفي Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. أو أبقِ المجلد للقراءة فقط ونفّذ الترقية يدويًا. |
-| <span class="ci-ui">لن يعيد مدير الخدمات تشغيل الخادم.</span> | خدمة Windows دون إجراءات استرداد لإعادة التشغيل، أو وحدة systemd مع `Restart=no`. | `sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000` و`sc.exe failureflag ContextIndex 1` (وهو ما يضبطه `contextindex service install`)، أو `Restart=on-failure`. |
-| <span class="ci-ui">لا يعمل البرنامج من أرشيف إصدار مستخرَج.</span> | `dotnet run`، أو أداة .NET، أو بنية مخصصة. | نفّذ الترقية يدويًا. |
-| <span class="ci-ui">هذا بناء تطويري.</span> | بُني من المصدر. | نفّذ الترقية يدويًا. |
-| <span class="ci-ui">يتولى المشغّل تنفيذ ترقيات قاعدة البيانات.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | نفّذ الترقية يدويًا وشغّل `contextindex migrate`. |
-| <span class="ci-ui">التثبيت من التطبيق معطَّل في إعدادات الخادم (تثبيت مُدار).</span> | `ContextIndex:Updates:InAppInstall=false`. | يتولى المشغّل لديك تثبيت التحديثات. |
-| <span class="ci-ui">التحديثات معطَّلة في إعدادات الخادم.</span> | `ContextIndex:Updates:Allowed=false`. | — |
-| <span class="ci-ui">لم يُعثر على Windows PowerShell.</span> | لم يُعثر على `powershell.exe`. | نفّذ الترقية يدويًا. |
-| <span class="ci-ui">لا توجد مساحة خالية كافية على القرص.</span> | يحتاج الإصدار الجديد بجوار التثبيت إلى مساحة تقارب حجم التثبيت (أو ثلاثة أضعاف حجم الأرشيف). | حرّر مساحة. |
-| <span class="ci-ui">يعمل هذا المثيل في حاوية.</span> | راجع [الحاويات](#containers). | غيّر وسم الصورة. |
+| <span class="ci-ui" data-key="UpdInstBlockNotWritable">لا يستطيع حساب الخدمة الكتابة بجوار مجلد البرنامج.</span> | لا يستطيع حساب الخادم إنشاء مجلدات وإعادة تسميتها في المجلد الأصل للتثبيت. فالإعداد `ProtectSystem=strict` في وحدة systemd يُبقي `/opt` للقراءة فقط، ولا يقبل `C:\Program Files` الكتابة إلا من المسؤولين. | امنح الحساب مجلد برنامجه: في Linux `sudo chown -R contextindex: /opt/contextindex` و`ReadWritePaths=/opt/contextindex` في `systemctl edit contextindex`؛ وفي Windows `icacls "<parent>" /grant "NT AUTHORITY\LOCAL SERVICE:(OI)(CI)M"`. أو أبقِ المجلد للقراءة فقط ونفّذ الترقية يدويًا. |
+| <span class="ci-ui" data-key="UpdInstBlockRestartNotConfigured">لن يعيد مدير الخدمات تشغيل الخادم.</span> | خدمة Windows دون إجراءات استرداد لإعادة التشغيل، أو وحدة systemd مع `Restart=no`. | `sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000` و`sc.exe failureflag ContextIndex 1` (وهو ما يضبطه `contextindex service install`)، أو `Restart=on-failure`. |
+| <span class="ci-ui" data-key="UpdInstBlockUnknownLayout">لا يعمل البرنامج من أرشيف إصدار مستخرَج.</span> | `dotnet run`، أو أداة .NET، أو بنية مخصصة. | نفّذ الترقية يدويًا. |
+| <span class="ci-ui" data-key="UpdInstBlockDevelopmentBuild">هذا بناء تطويري.</span> | بُني من المصدر. | نفّذ الترقية يدويًا. |
+| <span class="ci-ui" data-key="UpdInstBlockManualMigrations">يتولى المشغّل تنفيذ ترقيات قاعدة البيانات.</span> | `ContextIndex:Database:Migrations:AutomaticUpgrade=Never`. | نفّذ الترقية يدويًا وشغّل `contextindex migrate`. |
+| <span class="ci-ui" data-key="UpdInstBlockDisabledByPolicy">التثبيت من التطبيق معطَّل في إعدادات الخادم (تثبيت مُدار).</span> | `ContextIndex:Updates:InAppInstall=false`. | يتولى المشغّل لديك تثبيت التحديثات. |
+| <span class="ci-ui" data-key="UpdInstBlockDisabledByConfiguration">التحديثات معطَّلة في إعدادات الخادم.</span> | `ContextIndex:Updates:Allowed=false`. | — |
+| <span class="ci-ui" data-key="UpdInstBlockHelperUnavailable">لم يُعثر على Windows PowerShell.</span> | لم يُعثر على `powershell.exe`. | نفّذ الترقية يدويًا. |
+| <span class="ci-ui" data-key="UpdInstBlockDiskSpace">لا توجد مساحة خالية كافية على القرص.</span> | يحتاج الإصدار الجديد بجوار التثبيت إلى مساحة تقارب حجم التثبيت (أو ثلاثة أضعاف حجم الأرشيف). | حرّر مساحة. |
+| <span class="ci-ui" data-key="UpdInstBlockContainer">يعمل هذا المثيل في حاوية.</span> | راجع [الحاويات](#containers). | غيّر وسم الصورة. |
 
-تحذيرات لا تمنع التثبيت: <span class="ci-ui">يستطيع حساب الخدمة تغيير مجلد برنامجه. يحتاج التثبيت من التطبيق إلى ذلك؛ أما مجلد
+تحذيرات لا تمنع التثبيت: <span class="ci-ui" data-key="UpdInstWarnWritableProgramFolder">يستطيع حساب الخدمة تغيير مجلد برنامجه. يحتاج التثبيت من التطبيق إلى ذلك؛ أما مجلد
 البرنامج المخصَّص للقراءة فقط فهو أكثر أمانًا، وعندها تُثبَّت التحديثات يدويًا.</span> (مفاضلة مقصودة: فقد تغيّر عملية خادم مخترَقة
-برامجها)، و<span class="ci-ui">تعذّرت قراءة إعداد إعادة التشغيل في مدير الخدمات. يعيد إعداد الخدمة الموثَّق تشغيل الخادم؛ فتحقق منه
+برامجها)، و<span class="ci-ui" data-key="UpdInstWarnRestartUnverified">تعذّرت قراءة إعداد إعادة التشغيل في مدير الخدمات. يعيد إعداد الخدمة الموثَّق تشغيل الخادم؛ فتحقق منه
 إذا ظل الخادم متوقفًا.</span>، ومع PostgreSQL و`AutomaticUpgrade=Always` يظهر
-<span class="ci-ui">PostgreSQL مع AutomaticUpgrade=Always: لا ينشئ ContextIndex نسخة احتياطية من قواعد البيانات قبل أن يرقّيها الإصدار
+<span class="ci-ui" data-key="UpdInstWarnPostgresNoBackup">PostgreSQL مع AutomaticUpgrade=Always: لا ينشئ ContextIndex نسخة احتياطية من قواعد البيانات قبل أن يرقّيها الإصدار
 الجديد. تأكد من أن نسخك الاحتياطية حديثة.</span>
 
 **PostgreSQL** مع الإعداد الافتراضي `AutomaticUpgrade=Safe`: لا يستطيع ContextIndex إنشاء نسخة احتياطية من PostgreSQL، لذا تطلب الصفحة
-<span class="ci-ui">أنشأتُ نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump)</span> قبل تفعيل <span class="ci-ui">تثبيت التحديث</span>
+<span class="ci-ui" data-key="UpdInstConfirmBackup">أنشأتُ نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump)</span> قبل تفعيل <span class="ci-ui" data-key="UpdInstButton">تثبيت التحديث</span>
 (في API: `"confirmBackup": true`، وفي CLI: `--confirm-backup`). يخضع التأكيد للتدقيق، ولا يسمح بترقية قواعد البيانات إلا عند **أول بدء**
 للإصدار المثبَّت، مثل `contextindex migrate --confirm-backup`.
 
@@ -266,7 +266,7 @@ import Screenshot from '@site/src/components/Screenshot';
   حق الوصول إلى مقبس Docker.
 
 لذا تعرض الصفحة الأوامر (سحب الوسم الجديد، وإعادة إنشاء الحاوية) لكلٍّ من Compose، وCompose مع PostgreSQL، و`docker run`، وتحذّر:
-<span class="ci-ui">لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث.
+<span class="ci-ui" data-key="UpdContainerDowngradeWarning">لا تُعِد إنشاء الحاوية أبدًا بوسم صورة أقدم بعد الترقية: فالإصدار الأقدم يرفض قاعدة بيانات رقّاها الإصدار الأحدث.
 للرجوع، استعد أولًا النسخة الاحتياطية المأخوذة قبل الترقية.</span>
 
 <Screenshot
@@ -288,10 +288,10 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|
 | <span class="ci-msg">الإصدار '…' ليس أحدث من الإصدار المثبَّت، أو ليس ضمن قناة آخر تحقق من التحديثات.</span> | طُلب إصدار غير الإصدار المعروض. | تحقق من التحديثات، ثم ثبّت الإصدار المعروض. |
 | <span class="ci-msg">لا يستطيع هذا المثيل تثبيت التحديثات بنفسه: …</span> | أحد الأسباب المذكورة أعلاه. | راجع [ما سبق](#when-a-server-cannot-install-by-itself). |
-| <span class="ci-msg">قاعدة بيانات الإدارة هي PostgreSQL: أكّد إنشاء نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump -Fc) قبل أن يرقّي الإصدار الجديد قواعد البيانات.</span> | PostgreSQL مع `AutomaticUpgrade=Safe` دون تأكيد. | أنشئ نسخة احتياطية، ثم أكّد. |
-| <span class="ci-msg">يجري تثبيت تحديث بالفعل.</span> | يجري تجهيز أو إعادة تشغيل. | انتظر. |
-| <span class="ci-msg">لا يوجد تحديث مجهَّز ينتظر إعادة التشغيل.</span> | إعادة تشغيل دون إصدار مجهَّز. | ثبّت أولًا. |
-| <span class="ci-ui">فشل التثبيت: …</span> | فشل التنزيل، أو المجموع الاختباري، أو الاستخراج، أو فحص البنية، أو التشغيل التجريبي، أو المساعد. ولم يتغير شيء مما يعمل. | اقرأ السبب، واستخدم <span class="ci-ui">إعادة المحاولة</span> أو الأوامر اليدوية. |
+| <span class="ci-msg" data-key="Svc_UpdateInstallConfirmBackup">قاعدة بيانات الإدارة هي PostgreSQL: أكّد إنشاء نسخة احتياطية من كل قاعدة بيانات PostgreSQL (pg_dump -Fc) قبل أن يرقّي الإصدار الجديد قواعد البيانات.</span> | PostgreSQL مع `AutomaticUpgrade=Safe` دون تأكيد. | أنشئ نسخة احتياطية، ثم أكّد. |
+| <span class="ci-msg" data-key="Svc_UpdateInstallRunning">يجري تثبيت تحديث بالفعل.</span> | يجري تجهيز أو إعادة تشغيل. | انتظر. |
+| <span class="ci-msg" data-key="Svc_UpdateInstallNotPrepared">لا يوجد تحديث مجهَّز ينتظر إعادة التشغيل.</span> | إعادة تشغيل دون إصدار مجهَّز. | ثبّت أولًا. |
+| <span class="ci-ui">فشل التثبيت: …</span> | فشل التنزيل، أو المجموع الاختباري، أو الاستخراج، أو فحص البنية، أو التشغيل التجريبي، أو المساعد. ولم يتغير شيء مما يعمل. | اقرأ السبب، واستخدم <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span> أو الأوامر اليدوية. |
 | <span class="ci-ui">فشل تثبيت ContextIndex …، وأُعيد ContextIndex …: …</span> | تعذّر بدء الإصدار الجديد فجرى التراجع عنه. | اقرأ السبب في الرسالة وفي السجل، وأبلغ عنه. |
 | <span class="ci-ui">فشل تثبيت ContextIndex …: …</span> | تعذّر تبديل الملفات (في Windows: أُعيد تشغيل الخدمة قبل أن يتمكن المساعد من إعادة تسمية المجلدات)، أو تعذّر التراجع. | اقرأ السبب، ونفّذ الترقية يدويًا. |
 
@@ -299,14 +299,14 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-ui">تعذّر الوصول إلى GitHub (دون اتصال أو محظور). تُعرض آخر الإصدارات المعروفة؛ ويُعاد التحقق لاحقًا.</span> | انقطاع الاتصال بالإنترنت، أو وجود وكيل أو جدار حماية. | اسمح باتصال HTTPS إلى `api.github.com`، أو أوقف التحقق الدوري. |
+| <span class="ci-ui" data-key="UpdErrorOffline">تعذّر الوصول إلى GitHub (دون اتصال أو محظور). تُعرض آخر الإصدارات المعروفة؛ ويُعاد التحقق لاحقًا.</span> | انقطاع الاتصال بالإنترنت، أو وجود وكيل أو جدار حماية. | اسمح باتصال HTTPS إلى `api.github.com`، أو أوقف التحقق الدوري. |
 | <span class="ci-ui">بُلغ حد معدل الطلبات في GitHub API. المحاولة التالية بعد ….</span> | عدد كبير جدًا من الطلبات غير المصادَق عليها من عنوانك (NAT مشترك). | انتظر، فالتحقق يلتزم بالحد. |
-| <span class="ci-ui">المستودع غير موجود، أو خاص، أو لا يحتوي على إصدارات منشورة.</span> | قيمة `ContextIndex:Updates:Repository` غير صحيحة، أو لم يُنشر أي إصدار بعد. | صحّح المستودع. |
-| <span class="ci-ui">نُقل المستودع. حدّث ContextIndex:Updates:Repository.</span> | أُعيدت تسمية المستودع. | اضبط `owner/name` الجديد. |
-| <span class="ci-ui">أعاد GitHub استجابة غير متوقعة، فلم يُؤخذ بها.</span> | استجابة غير متوقعة (من وكيل مثلًا). | أعد المحاولة لاحقًا. |
-| <span class="ci-ui">لا يوجد مستودع إصدارات معروف لهذا البناء. اضبط ContextIndex:Updates:Repository (owner/name).</span> | بناء تطويري دون مستودع. | اضبط المستودع، أو تجاهل الرسالة في البناء التطويري. |
-| <span class="ci-ui">فشل التحقق من التحديثات. حاول مرة أخرى لاحقًا.</span> | خطأ HTTP آخر. | أعد المحاولة لاحقًا. |
-| <span class="ci-ui">تعذّر تحميل حالة التحديث.</span> | تعذّر على الصفحة قراءة الحالة المخزَّنة. | اختر <span class="ci-ui">إعادة المحاولة</span>، وتحقق من سجل الخادم. |
+| <span class="ci-ui" data-key="UpdErrorNotFound">المستودع غير موجود، أو خاص، أو لا يحتوي على إصدارات منشورة.</span> | قيمة `ContextIndex:Updates:Repository` غير صحيحة، أو لم يُنشر أي إصدار بعد. | صحّح المستودع. |
+| <span class="ci-ui" data-key="UpdErrorMoved">نُقل المستودع. حدّث ContextIndex:Updates:Repository.</span> | أُعيدت تسمية المستودع. | اضبط `owner/name` الجديد. |
+| <span class="ci-ui" data-key="UpdErrorInvalid">أعاد GitHub استجابة غير متوقعة، فلم يُؤخذ بها.</span> | استجابة غير متوقعة (من وكيل مثلًا). | أعد المحاولة لاحقًا. |
+| <span class="ci-ui" data-key="UpdErrorNoRepository">لا يوجد مستودع إصدارات معروف لهذا البناء. اضبط ContextIndex:Updates:Repository (owner/name).</span> | بناء تطويري دون مستودع. | اضبط المستودع، أو تجاهل الرسالة في البناء التطويري. |
+| <span class="ci-ui" data-key="UpdErrorHttp">فشل التحقق من التحديثات. حاول مرة أخرى لاحقًا.</span> | خطأ HTTP آخر. | أعد المحاولة لاحقًا. |
+| <span class="ci-ui" data-key="UpdLoadFailed">تعذّر تحميل حالة التحديث.</span> | تعذّر على الصفحة قراءة الحالة المخزَّنة. | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>، وتحقق من سجل الخادم. |
 
 ## إعدادات التكوين {#configuration}
 

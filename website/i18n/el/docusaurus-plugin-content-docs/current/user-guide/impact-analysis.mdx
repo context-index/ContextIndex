@@ -9,7 +9,7 @@ import Screenshot from '@site/src/components/Screenshot';
 τελικό σημείο, …), ακολουθεί τις ευρετηριασμένες σχέσεις προς καθετί που εξαρτάται από αυτήν, σε όλα τα έργα που μπορείτε να διαβάσετε, και διαχωρίζει
 τις **επιβεβαιωμένες** επιπτώσεις από τις **πιθανές** επιπτώσεις.
 
-Ανοίξτε την <span class="ci-ui">Ανάλυση επιπτώσεων</span> στην πλαϊνή στήλη (διεύθυνση `/impact`) ή χρησιμοποιήστε το κουμπί Επιπτώσεις μιας οντότητας, ενός πίνακα ή μιας
+Ανοίξτε την <span class="ci-ui" data-key="NavImpactAnalysis">Ανάλυση επιπτώσεων</span> στην πλαϊνή στήλη (διεύθυνση `/impact`) ή χρησιμοποιήστε το κουμπί Επιπτώσεις μιας οντότητας, ενός πίνακα ή μιας
 σχετικής οντότητας ενός αποτελέσματος αναζήτησης.
 
 <Screenshot
@@ -25,32 +25,32 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. Το ερώτημα, με τον στόχο: <span class="ci-ui">Αν αλλάξω</span> **owners**<span class="ci-ui">, τι θα χαλάσει;</span> και <span
+1. Το ερώτημα, με τον στόχο: <span class="ci-ui" data-key="ImpactQuestionPrefix">Αν αλλάξω</span> **owners**<span class="ci-ui" data-key="ImpactQuestionSuffix">, τι θα χαλάσει;</span> και <span
    class="ci-ui">Διάσχιση με όρια σε … έργα. Οι επιβεβαιωμένες και οι πιθανές επιπτώσεις διατηρούνται χωριστά.</span>
-2. <span class="ci-ui">Λήψη Mermaid</span> και <span class="ci-ui">Αντιγραφή Mermaid</span>: το διάγραμμα επιπτώσεων ως διάγραμμα ροής Mermaid για
+2. <span class="ci-ui" data-key="DownloadMermaid">Λήψη Mermaid</span> και <span class="ci-ui" data-key="CopyMermaid">Αντιγραφή Mermaid</span>: το διάγραμμα επιπτώσεων ως διάγραμμα ροής Mermaid για
    Markdown, wiki ή δελτίο εργασίας.
 3. Οι **παράμετροι**:
-   - <span class="ci-ui">Οντότητα-στόχος</span> (<span class="ci-ui">table:dbo.orders ή Orders</span>): ένα κλειδί ή ένα ακριβές όνομα. Το <kbd>/</kbd>
+   - <span class="ci-ui" data-key="TargetEntity">Οντότητα-στόχος</span> (<span class="ci-ui" data-key="TargetEntityPlaceholder">table:dbo.orders ή Orders</span>): ένα κλειδί ή ένα ακριβές όνομα. Το <kbd>/</kbd>
      τοποθετεί τον δρομέα εδώ.
-   - <span class="ci-ui">Μέγιστο βάθος</span>: πόσες διαδοχικές σχέσεις θα ακολουθηθούν, από 1 έως το όριο του διαχειριστή (όρια γράφου στις
+   - <span class="ci-ui" data-key="GraphMaxDepth">Μέγιστο βάθος</span>: πόσες διαδοχικές σχέσεις θα ακολουθηθούν, από 1 έως το όριο του διαχειριστή (όρια γράφου στις
      [Ρυθμίσεις](../administration/settings))· η προεπιλογή προέρχεται από τις ίδιες ρυθμίσεις.
-   - <span class="ci-ui">Ελάχιστη βεβαιότητα</span>: <span class="ci-ui">επαληθευμένο</span>, <span class="ci-ui">τεκμηριωμένο</span> (προεπιλογή) ή
-     <span class="ci-ui">συναγόμενο</span>. Ακολουθούνται μόνο οι σχέσεις με τουλάχιστον αυτόν τον βαθμό βεβαιότητας (βλ. [Βεβαιότητα](./knowledge-explorer#certainty)).
-   - <span class="ci-ui">Ανάλυση</span>.
-4. Η <span class="ci-ui">Κατεύθυνση γράφου</span> του παρακάτω γράφου: <span class="ci-ui">Προς τα πάνω (χρησιμοποιείται από)</span> (προεπιλογή: τι εξαρτάται από τον
-   στόχο), <span class="ci-ui">Προς τα κάτω (εξαρτάται από)</span> ή <span class="ci-ui">Και οι δύο κατευθύνσεις</span>. Αλλάζει μόνο τον γράφο, όχι
+   - <span class="ci-ui" data-key="MinimumCertainty">Ελάχιστη βεβαιότητα</span>: <span class="ci-ui" data-key="CertaintyVerified">επαληθευμένο</span>, <span class="ci-ui" data-key="CertaintyDocumented">τεκμηριωμένο</span> (προεπιλογή) ή
+     <span class="ci-ui" data-key="CertaintyInferred">συναγόμενο</span>. Ακολουθούνται μόνο οι σχέσεις με τουλάχιστον αυτόν τον βαθμό βεβαιότητας (βλ. [Βεβαιότητα](./knowledge-explorer#certainty)).
+   - <span class="ci-ui" data-key="Analyze">Ανάλυση</span>.
+4. Η <span class="ci-ui" data-key="GraphDirection">Κατεύθυνση γράφου</span> του παρακάτω γράφου: <span class="ci-ui" data-key="DirectionUpstream">Προς τα πάνω (χρησιμοποιείται από)</span> (προεπιλογή: τι εξαρτάται από τον
+   στόχο), <span class="ci-ui" data-key="DirectionDownstream">Προς τα κάτω (εξαρτάται από)</span> ή <span class="ci-ui" data-key="DirectionBoth">Και οι δύο κατευθύνσεις</span>. Αλλάζει μόνο τον γράφο, όχι
    την αναφορά.
-5. Ο <span class="ci-ui">Γράφος εξαρτήσεων</span> (<span class="ci-ui">βάθος ≤ …</span>), με προβολές <span class="ci-ui">Γράφος</span> και <span
-   class="ci-ui">Λίστα</span>. Αλλάξτε τη μεγέθυνση με τα − / + και προσαρμόστε τον γράφο στην προβολή με το κουμπί πλαισίου· σύρετε ή κάντε κύλιση για μετατόπιση· κάντε κλικ σε έναν κόμβο για να τον επιλέξετε. Κάθε κόμβος
-   εμφανίζει το είδος, το όνομα, το έργο και τον τρόπο με τον οποίο σχετίζεται. Το παρακάτω υπόμνημα ονομάζει τα στυλ γραμμών (<span class="ci-ui">Επαληθευμένη ακμή</span>, <span
-   class="ci-ui">Μόνο τεκμηριωμένη</span>, <span class="ci-ui">Συναγόμενη</span>). Παρακάτω: <span class="ci-ui">… κύκλοι συμπτύχθηκαν</span>, <span class="ci-ui">…
-   οντότητες</span> και <span class="ci-ui">περικομμένο</span> όταν έχει επιτευχθεί το όριο.
-6. Τα **τεκμήρια** του επιλεγμένου κόμβου: οι σχέσεις του στην προβολή (<span class="ci-ui">Καμία σχέση αυτού του κόμβου δεν βρίσκεται στην τρέχουσα προβολή.</span> όταν δεν υπάρχει καμία), καθεμία με βεβαιότητα, επίλυση και τοποθεσία, καθώς και ένα απόσπασμα της πηγής με επισημασμένες τις γραμμές. Τα
-   κουμπιά: <span class="ci-ui">Άνοιγμα αρχείου</span>, <span class="ci-ui">Άνοιγμα οντότητας</span>, <span class="ci-ui">Αναζήτηση σχετικών</span>.
+5. Ο <span class="ci-ui" data-key="DependencyGraph">Γράφος εξαρτήσεων</span> (<span class="ci-ui">βάθος ≤ …</span>), με προβολές <span class="ci-ui" data-key="GraphTab">Γράφος</span> και <span
+   class="ci-ui" data-key="ListTab">Λίστα</span>. Αλλάξτε τη μεγέθυνση με τα − / + και προσαρμόστε τον γράφο στην προβολή με το κουμπί πλαισίου· σύρετε ή κάντε κύλιση για μετατόπιση· κάντε κλικ σε έναν κόμβο για να τον επιλέξετε. Κάθε κόμβος
+   εμφανίζει το είδος, το όνομα, το έργο και τον τρόπο με τον οποίο σχετίζεται. Το παρακάτω υπόμνημα ονομάζει τα στυλ γραμμών (<span class="ci-ui" data-key="LegendVerified">Επαληθευμένη ακμή</span>, <span
+   class="ci-ui" data-key="LegendDocumented">Μόνο τεκμηριωμένη</span>, <span class="ci-ui" data-key="LegendInferred">Συναγόμενη</span>). Παρακάτω: <span class="ci-ui">… κύκλοι συμπτύχθηκαν</span>, <span class="ci-ui">…
+   οντότητες</span> και <span class="ci-ui" data-key="GraphTruncatedShort">περικομμένο</span> όταν έχει επιτευχθεί το όριο.
+6. Τα **τεκμήρια** του επιλεγμένου κόμβου: οι σχέσεις του στην προβολή (<span class="ci-ui" data-key="NoRelationsInView">Καμία σχέση αυτού του κόμβου δεν βρίσκεται στην τρέχουσα προβολή.</span> όταν δεν υπάρχει καμία), καθεμία με βεβαιότητα, επίλυση και τοποθεσία, καθώς και ένα απόσπασμα της πηγής με επισημασμένες τις γραμμές. Τα
+   κουμπιά: <span class="ci-ui" data-key="OpenSourceFile">Άνοιγμα αρχείου</span>, <span class="ci-ui" data-key="OpenEntity">Άνοιγμα οντότητας</span>, <span class="ci-ui" data-key="SearchRelated">Αναζήτηση σχετικών</span>.
 
 Κάθε ανάλυση είναι ένας σύνδεσμος (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`)· οι τιμές που είναι ίδιες με τις προεπιλεγμένες παραλείπονται.
 
-Πριν επιλεγεί στόχος: <span class="ci-ui">Επιλέξτε οντότητα-στόχο</span> — <span class="ci-ui">Εισαγάγετε το κλειδί ή το ακριβές όνομα ενός πίνακα, μιας κλάσης,
+Πριν επιλεγεί στόχος: <span class="ci-ui" data-key="ImpactEmptyTitle">Επιλέξτε οντότητα-στόχο</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Εισαγάγετε το κλειδί ή το ακριβές όνομα ενός πίνακα, μιας κλάσης,
 μιας λειτουργίας ή άλλης οντότητας για να δείτε τι εξαρτάται από αυτήν.</span>
 
 ## Η αναφορά {#the-report}
@@ -66,24 +66,24 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. **Πληρότητα**: <span class="ci-ui">Πλήρες εντός των επιλεγμένων ορίων.</span> ή <span class="ci-ui">Το αποτέλεσμα ενδέχεται να είναι
-   ελλιπές</span> / <span class="ci-ui">Πλήρες, με σημειώσεις</span> με τους λόγους και τους βαθμούς βεβαιότητας που συμπεριλήφθηκαν (<span
+1. **Πληρότητα**: <span class="ci-ui" data-key="GraphComplete">Πλήρες εντός των επιλεγμένων ορίων.</span> ή <span class="ci-ui" data-key="GraphIncomplete">Το αποτέλεσμα ενδέχεται να είναι
+   ελλιπές</span> / <span class="ci-ui" data-key="GraphCompleteWithNotes">Πλήρες, με σημειώσεις</span> με τους λόγους και τους βαθμούς βεβαιότητας που συμπεριλήφθηκαν (<span
    class="ci-ui">περιλαμβάνονται: …</span>).
 2. Η σύνοψη: <span class="ci-ui">… δυνητικά επηρεαζόμενες οντότητες</span>, <span class="ci-ui">… επιβεβαιωμένες</span>, <span class="ci-ui">…
-   πιθανές</span> και τα <span class="ci-ui">Επηρεαζόμενα έργα</span>. Το <span class="ci-ui">Περιλαμβάνει … μέρη</span> παραθέτει τα μέλη που
+   πιθανές</span> και τα <span class="ci-ui" data-key="AffectedProjects">Επηρεαζόμενα έργα</span>. Το <span class="ci-ui">Περιλαμβάνει … μέρη</span> παραθέτει τα μέλη που
    ανήκουν στον στόχο (τις στήλες ενός πίνακα, για παράδειγμα), τα οποία αναλύονται μαζί του.
-3. <span class="ci-ui">Επιβεβαιωμένη επίπτωση</span>: <span class="ci-ui">Κάθε σχέση στη διαδρομή εξαρτήσεων είναι επαληθευμένη σε κώδικα ή σχήμα.</span>
-4. <span class="ci-ui">Πιθανή επίπτωση</span>: <span class="ci-ui">Τουλάχιστον μία σχέση στη διαδρομή είναι μόνο τεκμηριωμένη ή συναγόμενη. Ελέγξτε τα
+3. <span class="ci-ui" data-key="ConfirmedImpact">Επιβεβαιωμένη επίπτωση</span>: <span class="ci-ui" data-key="ConfirmedImpactHint">Κάθε σχέση στη διαδρομή εξαρτήσεων είναι επαληθευμένη σε κώδικα ή σχήμα.</span>
+4. <span class="ci-ui" data-key="PossibleImpact">Πιθανή επίπτωση</span>: <span class="ci-ui" data-key="PossibleImpactHint">Τουλάχιστον μία σχέση στη διαδρομή είναι μόνο τεκμηριωμένη ή συναγόμενη. Ελέγξτε τα
    τεκμήρια πριν βασιστείτε σε αυτήν.</span>
 
-Και οι δύο πίνακες έχουν τις στήλες <span class="ci-ui">Στοιχείο</span> (με την τοποθεσία του και <span class="ci-ui">χωρίς commit</span> όταν η διαδρομή
-διέρχεται από αρχεία χωρίς commit), <span class="ci-ui">Είδος</span>, <span class="ci-ui">Έργο</span>, <span class="ci-ui">Απόσταση</span>
-(`d2`: δύο σχέσεις μακριά από τον στόχο), <span class="ci-ui">Βεβαιότητα διαδρομής</span> (η χαμηλότερη βεβαιότητα στη διαδρομή) και <span
-class="ci-ui">Γιατί</span>: μια πρόταση που εξηγεί την εξάρτηση και <span class="ci-ui">Διαδρομή εξαρτήσεων (… σχέσεις)</span> για να αναπτύξετε τη
-διαδρομή σχέση προς σχέση, καθεμία με σύνδεσμο προς τα <span class="ci-ui">Τεκμήρια</span> της. 20 ή 50 γραμμές ανά σελίδα· ένας κενός πίνακας εμφανίζει <span
-class="ci-ui">Καμία.</span>
+Και οι δύο πίνακες έχουν τις στήλες <span class="ci-ui" data-key="AccelerationComponent">Στοιχείο</span> (με την τοποθεσία του και <span class="ci-ui" data-key="Uncommitted">χωρίς commit</span> όταν η διαδρομή
+διέρχεται από αρχεία χωρίς commit), <span class="ci-ui" data-key="GxGroupKind">Είδος</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>, <span class="ci-ui" data-key="Distance">Απόσταση</span>
+(`d2`: δύο σχέσεις μακριά από τον στόχο), <span class="ci-ui" data-key="PathCertainty">Βεβαιότητα διαδρομής</span> (η χαμηλότερη βεβαιότητα στη διαδρομή) και <span
+class="ci-ui" data-key="Why">Γιατί</span>: μια πρόταση που εξηγεί την εξάρτηση και <span class="ci-ui">Διαδρομή εξαρτήσεων (… σχέσεις)</span> για να αναπτύξετε τη
+διαδρομή σχέση προς σχέση, καθεμία με σύνδεσμο προς τα <span class="ci-ui" data-key="ChatEvidenceTitle">Τεκμήρια</span> της. 20 ή 50 γραμμές ανά σελίδα· ένας κενός πίνακας εμφανίζει <span
+class="ci-ui" data-key="NoneInThisGroup">Κανένα.</span>
 
-Πιο κάτω: <span class="ci-ui">Ανεπίλυτες αναφορές</span> — <span class="ci-ui">Αναφορές που ενδέχεται να παραπέμπουν στον στόχο, αλλά δεν ήταν δυνατό να επιλυθούν. Η ανάλυση ενδέχεται να είναι ελλιπής.</span>, οι <span class="ci-ui">Κύκλοι</span>, το <span class="ci-ui">Διάγραμμα επιπτώσεων
+Πιο κάτω: <span class="ci-ui" data-key="UnresolvedReferences">Ανεπίλυτες αναφορές</span> — <span class="ci-ui" data-key="UnresolvedReferencesHint">Αναφορές που ενδέχεται να παραπέμπουν στον στόχο, αλλά δεν ήταν δυνατό να επιλυθούν. Η ανάλυση ενδέχεται να είναι ελλιπής.</span>, οι <span class="ci-ui" data-key="Cycles">Κύκλοι</span>, το <span class="ci-ui" data-key="ImpactDiagramMermaid">Διάγραμμα επιπτώσεων
 (Mermaid)</span> και η δήλωση αποποίησης ευθύνης.
 
 :::warning[Τι αποδεικνύει το αποτέλεσμα]
@@ -91,7 +91,7 @@ class="ci-ui">Καμία.</span>
 <span class="ci-ui">Προκύπτει μόνο από ευρετηριασμένα τεκμήρια που υποστηρίζονται από πηγές. Η απουσία αποτελέσματος δεν αποδεικνύει την απουσία εξάρτησης.</span>
 
 Ο κώδικας που δεν έχει ευρετηριαστεί (άλλο αποθετήριο, δυναμική SQL, reflection, ρυθμίσεις που διαβάζονται κατά την εκτέλεση) είναι αόρατος. Όταν δεν βρεθεί τίποτα:
-<span class="ci-ui">Δεν βρέθηκαν εξαρτώμενες οντότητες εντός του επιλεγμένου βάθους.</span> — <span class="ci-ui">Καμία ευρετηριασμένη σχέση δεν οδηγεί σε αυτήν την
+<span class="ci-ui" data-key="NoImpactFound">Δεν βρέθηκαν εξαρτώμενες οντότητες εντός του επιλεγμένου βάθους.</span> — <span class="ci-ui" data-key="NoImpactFoundHint">Καμία ευρετηριασμένη σχέση δεν οδηγεί σε αυτήν την
 οντότητα με την επιλεγμένη βεβαιότητα. Αυτό δεν αποδεικνύει ότι τίποτα δεν εξαρτάται από αυτήν.</span> Δοκιμάστε μεγαλύτερο βάθος ή *συναγόμενο*.
 
 :::
@@ -100,8 +100,8 @@ class="ci-ui">Καμία.</span>
 
 | Μήνυμα | Αιτία | Τι να κάνετε |
 |---|---|---|
-| Μια λίστα <span class="ci-ui">Περισσότερες από μία οντότητες ταιριάζουν με αυτό το όνομα.</span> | Το όνομα αντιστοιχεί σε περισσότερες από μία οντότητες. | Επιλέξτε μία· η ανάλυση εκτελείται με το κλειδί της. |
-| Μια οντότητα που δεν βρέθηκε, με <span class="ci-ui">Ελέγξτε την ορθογραφία ή αναζητήστε παρόμοιες οντότητες στον εξερευνητή γνώσης.</span> | Άγνωστο κλειδί ή όνομα ή έργο που δεν μπορείτε να διαβάσετε. | <span class="ci-ui">Αναζήτηση παρόμοιων οντοτήτων</span>. |
+| Μια λίστα <span class="ci-ui" data-key="AmbiguousEntity">Περισσότερες από μία οντότητες ταιριάζουν με αυτό το όνομα.</span> | Το όνομα αντιστοιχεί σε περισσότερες από μία οντότητες. | Επιλέξτε μία· η ανάλυση εκτελείται με το κλειδί της. |
+| Μια οντότητα που δεν βρέθηκε, με <span class="ci-ui" data-key="ImpactNotFoundHint">Ελέγξτε την ορθογραφία ή αναζητήστε παρόμοιες οντότητες στον εξερευνητή γνώσης.</span> | Άγνωστο κλειδί ή όνομα ή έργο που δεν μπορείτε να διαβάσετε. | <span class="ci-ui" data-key="SearchSimilarEntities">Αναζήτηση παρόμοιων οντοτήτων</span>. |
 | <span class="ci-msg">Το … είχε … αρχεία που απέτυχαν στην τελευταία ευρετηρίασή του, οπότε τα αποτελέσματα για αυτό το έργο ενδέχεται να είναι ελλιπή.</span> | Η τελευταία εκτέλεση ενός επηρεαζόμενου έργου δεν μπόρεσε να διαβάσει ορισμένα αρχεία. | Διορθώστε τα αρχεία ([Εργασίες ευρετηρίασης](./indexing-jobs)) και κάντε ξανά ευρετηρίαση. |
 
 ## Περιπτώσεις χρήσης {#use-cases}

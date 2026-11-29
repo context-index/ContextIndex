@@ -10,7 +10,7 @@ les exécutions d'indexation ont calculé les embeddings, à quelle vitesse les 
 Cette page est en lecture seule ; les modèles et les profils se modifient dans [Modèles et embeddings](./models-and-embeddings).
 
 Ouvrez-la dans la barre latérale sous **IA → Performances des modèles** (adresse `/monitoring/models`). Seuls les administrateurs y ont accès. La page
-affiche <span class="ci-ui">Profils d'embedding : couverture, besoins de réindexation, débit d'indexation, latence des requêtes et mémoire
+affiche <span class="ci-ui" data-key="ModelPerformanceSubtitle">Profils d'embedding : couverture, besoins de réindexation, débit d'indexation, latence des requêtes et mémoire
 (lecture seule).</span>
 
 :::note[Modèles de chat]
@@ -35,40 +35,40 @@ utilisation de jetons figure dans [Analyse du chat IA](./chat-analytics).
 />
 
 1. Les boutons :
-   - <span class="ci-ui">Vérifier la disponibilité</span> demande au fournisseur de chaque profil activé s'il fonctionne (le modèle ONNX peut être
+   - <span class="ci-ui" data-key="CheckAvailability">Vérifier la disponibilité</span> demande au fournisseur de chaque profil activé s'il fonctionne (le modèle ONNX peut être
      chargé, le serveur répond) et renseigne la colonne *Disponibilité* ;
-   - <span class="ci-ui">Actualiser</span> relit les mesures sans effectuer la vérification ;
-   - <span class="ci-ui">Gérer les modèles d'embedding</span> ouvre [Modèles et embeddings](./models-and-embeddings).
+   - <span class="ci-ui" data-key="Refresh">Actualiser</span> relit les mesures sans effectuer la vérification ;
+   - <span class="ci-ui" data-key="ManageEmbeddingModels">Gérer les modèles d'embedding</span> ouvre [Modèles et embeddings](./models-and-embeddings).
 2. Les [tuiles](#tiles).
 3. Le tableau des [profils d'embedding](#the-profiles).
-4. <span class="ci-ui">Vecteurs de modèles inutilisés</span> : <span class="ci-ui">Vecteurs enregistrés de clés de modèle qu'aucun profil n'utilise plus ; la
-   maintenance quotidienne les supprime.</span> Une barre par clé de modèle avec le nombre de vecteurs, ou <span class="ci-ui">Aucun vecteur de modèle
+4. <span class="ci-ui" data-key="InactiveModelVectors">Vecteurs de modèles inutilisés</span> : <span class="ci-ui" data-key="InactiveModelVectorsHint">Vecteurs enregistrés de clés de modèle qu'aucun profil n'utilise plus ; la
+   maintenance quotidienne les supprime.</span> Une barre par clé de modèle avec le nombre de vecteurs, ou <span class="ci-ui" data-key="NoInactiveVectors">Aucun vecteur de modèle
    inutilisé.</span>
 
-En bas : <span class="ci-ui">Les modèles ONNX intégrés au processus partagent la mémoire du processus ; la plage de travail les inclut. Le débit provient
+En bas : <span class="ci-ui" data-key="ModelPerformanceNote">Les modèles ONNX intégrés au processus partagent la mémoire du processus ; la plage de travail les inclut. Le débit provient
 des exécutions d'indexation, la latence des recherches sémantiques et hybrides.</span>
 
 ## Tuiles {#tiles}
 
 | Tuile | Contenu |
 |---|---|
-| <span class="ci-ui">Profils d'embedding</span> | Le nombre de profils ; en dessous, <span class="ci-ui">… nécessitent le calcul des embeddings des fragments en attente</span>. |
-| <span class="ci-ui">Mémoire de ContextIndex</span> | La plage de travail du processus ContextIndex ; <span class="ci-ui">Les modèles intégrés au processus partagent cette mémoire</span>. |
-| <span class="ci-ui">Workers d'embedding</span> | Le nombre de textes pour lesquels le moteur d'exécution ONNX local calcule les embeddings simultanément : la moitié des processeurs logiques, entre 1 et 16. En dessous, <span class="ci-ui">Accélération : …</span>, la valeur de `ContextIndex:Embeddings:Acceleration` (`Auto`, `Cpu` ou `DirectML`). |
-| <span class="ci-ui">Modèles</span> | La taille du dossier des modèles sur le disque. |
+| <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Profils d'embedding</span> | Le nombre de profils ; en dessous, <span class="ci-ui">… nécessitent le calcul des embeddings des fragments en attente</span>. |
+| <span class="ci-ui" data-key="MonProcessMemoryChart">Mémoire de ContextIndex</span> | La plage de travail du processus ContextIndex ; <span class="ci-ui" data-key="ModelMemoryNote">Les modèles intégrés au processus partagent cette mémoire</span>. |
+| <span class="ci-ui" data-key="EmbeddingWorkers">Workers d'embedding</span> | Le nombre de textes pour lesquels le moteur d'exécution ONNX local calcule les embeddings simultanément : la moitié des processeurs logiques, entre 1 et 16. En dessous, <span class="ci-ui">Accélération : …</span>, la valeur de `ContextIndex:Embeddings:Acceleration` (`Auto`, `Cpu` ou `DirectML`). |
+| <span class="ci-ui" data-key="AiEndpointModels">Modèles</span> | La taille du dossier des modèles sur le disque. |
 
 ## Les profils {#the-profiles}
 
 | Colonne | Contenu |
 |---|---|
-| <span class="ci-ui">Profil</span> | Le nom et l'identifiant, les badges <span class="ci-ui">Par défaut</span> et <span class="ci-ui">Désactivé</span>, ainsi que <span class="ci-ui">Projets : …</span> ou <span class="ci-ui">Aucun projet n'utilise ce profil.</span> |
-| <span class="ci-ui">Modèle</span> | Fournisseur · modèle, puis en dessous la clé du modèle (l'espace vectoriel). |
-| <span class="ci-ui">Dimensions</span> | La taille des vecteurs ; `–` pendant sa détection lors de la première utilisation. |
-| <span class="ci-ui">Disponibilité</span> | <span class="ci-ui">Non vérifié</span> jusqu'à l'utilisation de <span class="ci-ui">Vérifier la disponibilité</span> ; puis <span class="ci-ui">Disponible</span> ou <span class="ci-ui">Indisponible</span> avec le message du fournisseur (également en infobulle). Les profils désactivés ne sont pas vérifiés. |
-| <span class="ci-ui">Couverture des embeddings</span> | La proportion des fragments des projets qui disposent d'un vecteur du modèle de ce profil, avec <span class="ci-ui">… sur … fragments vectorisés</span> et, lorsque des fragments sont en attente, le badge <span class="ci-ui">… en attente</span>. |
-| <span class="ci-ui">Embeddings/s</span> | Les fragments vectorisés par seconde de temps de calcul des embeddings, sur les exécutions d'indexation des 30 derniers jours des projets du profil. Vide en l'absence de telles exécutions. |
-| <span class="ci-ui">Latence des requêtes</span> | <span class="ci-ui">moy. … · P95 …</span> des recherches sémantiques et hybrides réussies des 30 derniers jours dans les projets du profil, avec <span class="ci-ui">… requêtes</span>. |
-| <span class="ci-ui">Fichiers du modèle</span> | La taille du dossier du modèle (modèles ONNX locaux uniquement). |
+| <span class="ci-ui" data-key="EmbHwColProfile">Profil</span> | Le nom et l'identifiant, les badges <span class="ci-ui" data-key="AiIsDefault">Par défaut</span> et <span class="ci-ui" data-key="Disabled">Désactivé</span>, ainsi que <span class="ci-ui">Projets : …</span> ou <span class="ci-ui" data-key="NoProjectsUseProfile">Aucun projet n'utilise ce profil.</span> |
+| <span class="ci-ui" data-key="AiRtModelColumn">Modèle</span> | Fournisseur · modèle, puis en dessous la clé du modèle (l'espace vectoriel). |
+| <span class="ci-ui" data-key="Dimensions">Dimensions</span> | La taille des vecteurs ; `–` pendant sa détection lors de la première utilisation. |
+| <span class="ci-ui" data-key="Availability">Disponibilité</span> | <span class="ci-ui" data-key="NotChecked">Non vérifié</span> jusqu'à l'utilisation de <span class="ci-ui" data-key="CheckAvailability">Vérifier la disponibilité</span> ; puis <span class="ci-ui" data-key="Available">Disponible</span> ou <span class="ci-ui" data-key="DatabaseUnhealthy">Indisponible</span> avec le message du fournisseur (également en infobulle). Les profils désactivés ne sont pas vérifiés. |
+| <span class="ci-ui" data-key="EmbeddingCoverageLabel">Couverture des embeddings</span> | La proportion des fragments des projets qui disposent d'un vecteur du modèle de ce profil, avec <span class="ci-ui">… sur … fragments vectorisés</span> et, lorsque des fragments sont en attente, le badge <span class="ci-ui">… en attente</span>. |
+| <span class="ci-ui" data-key="EmbeddingsPerSecond">Embeddings/s</span> | Les fragments vectorisés par seconde de temps de calcul des embeddings, sur les exécutions d'indexation des 30 derniers jours des projets du profil. Vide en l'absence de telles exécutions. |
+| <span class="ci-ui" data-key="QueryLatency">Latence des requêtes</span> | <span class="ci-ui">moy. … · P95 …</span> des recherches sémantiques et hybrides réussies des 30 derniers jours dans les projets du profil, avec <span class="ci-ui">… requêtes</span>. |
+| <span class="ci-ui" data-key="ModelFiles">Fichiers du modèle</span> | La taille du dossier du modèle (modèles ONNX locaux uniquement). |
 
 Un projet est comptabilisé pour le profil qu'il a sélectionné, ou pour le profil par défaut s'il n'en a sélectionné aucun.
 
@@ -76,11 +76,11 @@ Un projet est comptabilisé pour le profil qu'il a sélectionné, ou pour le pro
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-ui">Indisponible</span> avec un message du fournisseur | Les fichiers ONNX sont manquants ou endommagés, ou le serveur ne répond pas. | Pour un modèle du catalogue, utilisez <span class="ci-ui">Vérifier</span> ou téléchargez-le à nouveau dans Modèles et embeddings ; pour un serveur, vérifiez qu'il fonctionne à l'adresse du point de terminaison du profil. |
+| <span class="ci-ui" data-key="DatabaseUnhealthy">Indisponible</span> avec un message du fournisseur | Les fichiers ONNX sont manquants ou endommagés, ou le serveur ne répond pas. | Pour un modèle du catalogue, utilisez <span class="ci-ui" data-key="AiVerify">Vérifier</span> ou téléchargez-le à nouveau dans Modèles et embeddings ; pour un serveur, vérifiez qu'il fonctionne à l'adresse du point de terminaison du profil. |
 | *The availability check timed out.* | Le fournisseur n'a pas répondu à temps. | Vérifiez le serveur et le réseau. |
-| *The availability check failed.* | Le fournisseur a renvoyé une erreur (consultez le journal du serveur). | Vérifiez les paramètres du profil avec <span class="ci-ui">Tester</span> dans Modèles et embeddings. |
-| <span class="ci-ui">Les performances des modèles n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | Réessayez ; consultez le journal du serveur. |
-| <span class="ci-ui">Aucun profil d'embedding.</span> | Il n'existe aucun profil. | Créez-en un dans Modèles et embeddings. |
+| *The availability check failed.* | Le fournisseur a renvoyé une erreur (consultez le journal du serveur). | Vérifiez les paramètres du profil avec <span class="ci-ui" data-key="NtfTest">Tester</span> dans Modèles et embeddings. |
+| <span class="ci-ui" data-key="ModelPerformanceLoadFailed">Les performances des modèles n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | Réessayez ; consultez le journal du serveur. |
+| <span class="ci-ui" data-key="NoEmbeddingProfiles">Aucun profil d'embedding.</span> | Il n'existe aucun profil. | Créez-en un dans Modèles et embeddings. |
 
 ## Cas d'utilisation {#use-cases}
 

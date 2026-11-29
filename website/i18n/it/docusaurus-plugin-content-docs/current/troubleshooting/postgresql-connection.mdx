@@ -7,8 +7,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Prima di usare un server PostgreSQL, ContextIndex lo verifica. Gli stessi undici controlli vengono eseguiti durante la
 [configurazione iniziale](../getting-started/first-run-setup#what-test-connection-checks), in **Amministrazione → Connessioni
-ai database** (<span class="ci-ui">Verifica connessione</span>, <span class="ci-ui">Verifica di nuovo la connessione salvata</span>,
-<span class="ci-ui">Salva modifiche</span>) e in background ogni 60 minuti. Questa pagina elenca tutti i messaggi visualizzati, il loro
+ai database** (<span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span>, <span class="ci-ui" data-key="RetestConnection">Verifica di nuovo la connessione salvata</span>,
+<span class="ci-ui" data-key="SaveChanges">Salva modifiche</span>) e in background ogni 60 minuti. Questa pagina elenca tutti i messaggi visualizzati, il loro
 significato e come risolvere i problemi. pgvector ha una pagina dedicata: [pgvector non è disponibile](./pgvector-not-available).
 
 ## Come leggere il risultato {#how-to-read-the-result}
@@ -26,7 +26,7 @@ significato e come risolvere i problemi. pgvector ha una pagina dedicata: [pgvec
 />
 
 1. **Il riepilogo.** <span class="ci-ui">Pronta per il provisioning di database di progetto (verificata in … ms).</span> quando tutti i controlli obbligatori
-   sono superati, altrimenti <span class="ci-ui">Con queste impostazioni non è ancora possibile effettuare il provisioning di nuovi database di progetto. Controllare le voci seguenti.</span>
+   sono superati, altrimenti <span class="ci-ui" data-key="ConnectorNotReady">Con queste impostazioni non è ancora possibile effettuare il provisioning di nuovi database di progetto. Controllare le voci seguenti.</span>
 2. **Una riga per controllo**, con stato e messaggio. Qui TLS: il server non ha offerto TLS; la situazione viene segnalata, ma TLS non è obbligatorio.
 3. Un controllo superato con una nota: l'utente di provisioning è un superutente. Funziona, ma un ruolo con il solo privilegio CREATEDB è più sicuro.
 4. Il ruolo di runtime ha effettuato l'accesso e non dispone di privilegi di creazione di database.
@@ -36,35 +36,35 @@ Ogni controllo ha uno dei quattro stati seguenti:
 
 | Stato | Significato |
 |---|---|
-| <span class="ci-ui">Verificato</span> | Il requisito è soddisfatto. Il messaggio può comunque contenere una raccomandazione. |
-| <span class="ci-ui">Non consentito</span> | Il server ha risposto, ma al ruolo manca un privilegio. |
-| <span class="ci-ui">Non riuscito</span> | Il controllo non è riuscito (nessuna connessione, password errata, versione obsoleta, estensione mancante). |
-| <span class="ci-ui">Sconosciuto – non verificato</span> | Non è stato possibile eseguire il controllo (un passaggio precedente non è riuscito) oppure il controllo non è stato richiesto. |
+| <span class="ci-ui" data-key="CheckVerified">Verificato</span> | Il requisito è soddisfatto. Il messaggio può comunque contenere una raccomandazione. |
+| <span class="ci-ui" data-key="CheckNotPermitted">Non consentito</span> | Il server ha risposto, ma al ruolo manca un privilegio. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span> | Il controllo non è riuscito (nessuna connessione, password errata, versione obsoleta, estensione mancante). |
+| <span class="ci-ui" data-key="CheckUnknown">Sconosciuto – non verificato</span> | Non è stato possibile eseguire il controllo (un passaggio precedente non è riuscito) oppure il controllo non è stato richiesto. |
 
 ### Quali controlli devono essere superati {#which-checks-must-pass}
 
 | # | Controllo | Richiesto per «Pronto» |
 |---|---|---|
-| 1 | <span class="ci-ui">Connettività del server</span> | sì (implicito nell'autenticazione) |
-| 2 | <span class="ci-ui">Autenticazione</span> | **Verificato** |
-| 3 | <span class="ci-ui">Versione di PostgreSQL</span> | **Verificato** |
-| 4 | <span class="ci-ui">TLS</span> | no |
-| 5 | <span class="ci-ui">Privilegio di creazione di database</span> | **Verificato** |
-| 6 | <span class="ci-ui">pgvector disponibile</span> | **Verificato** |
-| 7 | <span class="ci-ui">pgvector nei nuovi database</span> | **Verificato** |
-| 8 | <span class="ci-ui">Privilegi su schema e migrazioni</span> | dipende da CREATEDB |
-| 9 | <span class="ci-ui">Ruolo di runtime</span> | non deve essere **Non riuscito** |
-| 10 | <span class="ci-ui">Database di progetto esistenti</span> | no |
-| 11 | <span class="ci-ui">Test di provisioning</span> | no |
+| 1 | <span class="ci-ui" data-key="CheckConnectivity">Connettività del server</span> | sì (implicito nell'autenticazione) |
+| 2 | <span class="ci-ui" data-key="CheckAuthentication">Autenticazione</span> | **Verificato** |
+| 3 | <span class="ci-ui" data-key="CheckServerVersion">Versione di PostgreSQL</span> | **Verificato** |
+| 4 | <span class="ci-ui" data-key="CheckTls">TLS</span> | no |
+| 5 | <span class="ci-ui" data-key="CheckCreateDatabase">Privilegio di creazione di database</span> | **Verificato** |
+| 6 | <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponibile</span> | **Verificato** |
+| 7 | <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector nei nuovi database</span> | **Verificato** |
+| 8 | <span class="ci-ui" data-key="CheckSchemaPrivileges">Privilegi su schema e migrazioni</span> | dipende da CREATEDB |
+| 9 | <span class="ci-ui" data-key="CheckRuntimeRole">Ruolo di runtime</span> | non deve essere **Non riuscito** |
+| 10 | <span class="ci-ui" data-key="CheckProjectDatabases">Database di progetto esistenti</span> | no |
+| 11 | <span class="ci-ui" data-key="CheckProvisioningProbe">Test di provisioning</span> | no |
 
-Durante la configurazione iniziale, <span class="ci-ui">Verifica e usa PostgreSQL</span> viene accettato solo quando il riepilogo indica «Pronto». In
-Connessioni ai database, <span class="ci-ui">Salva modifiche</span> rifiuta il salvataggio solo se l'utente di provisioning non ha CREATEDB; un server non raggiungibile
+Durante la configurazione iniziale, <span class="ci-ui" data-key="SetupUsePostgresSubmit">Verifica e usa PostgreSQL</span> viene accettato solo quando il riepilogo indica «Pronto». In
+Connessioni ai database, <span class="ci-ui" data-key="SaveChanges">Salva modifiche</span> rifiuta il salvataggio solo se l'utente di provisioning non ha CREATEDB; un server non raggiungibile
 può essere salvato (e viene segnalato come tale).
 
 ## Risolvi i problemi in questo ordine {#fix-in-this-order}
 
 I controlli dipendono l'uno dall'altro: senza una connessione non è possibile verificare altro e tutti i controlli successivi riportano
-<span class="ci-msg">Non verificato (nessuna connessione).</span> Risolvi il primo controllo non riuscito, verifica di nuovo e prosegui:
+<span class="ci-msg" data-key="Svc_PgNotTestedNoConnection">Non verificato (nessuna connessione).</span> Risolvi il primo controllo non riuscito, verifica di nuovo e prosegui:
 
 1. Connettività: host, porta, firewall, `listen_addresses`.
 2. Autenticazione: utente, password, `pg_hba.conf`.
@@ -89,7 +89,7 @@ modulo (15 s per impostazione predefinita).
 />
 
 1. Il motivo per cui non è stato possibile stabilire una connessione.
-2. Tutto ciò che richiede una connessione risulta <span class="ci-ui">Sconosciuto – non verificato</span>.
+2. Tutto ciò che richiede una connessione risulta <span class="ci-ui" data-key="CheckUnknown">Sconosciuto – non verificato</span>.
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
@@ -98,7 +98,7 @@ modulo (15 s per impostazione predefinita).
 | <span class="ci-msg">La connessione a …:… è stata rifiutata: nessun server PostgreSQL è in ascolto su questa porta.</span> | Nessun servizio è in ascolto su questo host e questa porta: PostgreSQL è arrestato, è in ascolto su un'altra porta oppure solo su `localhost`. | Avvia PostgreSQL; verifica la porta (`SHOW port;`); per un server remoto, imposta `listen_addresses = '*'` (o l'indirizzo del server) in `postgresql.conf` e riavvia PostgreSQL. |
 | <span class="ci-msg">Impossibile risolvere il nome host «…».</span> | Il DNS non riconosce il nome. | Correggi il nome oppure usa l'indirizzo IP. In Docker Compose il nome host è il nome del servizio (`postgres`). |
 | <span class="ci-msg">Timeout della connessione a …:…. Controllare il firewall e il percorso di rete.</span> | Il sistema operativo ha interrotto il tentativo: i pacchetti vengono scartati lungo il percorso. | Apri la porta nei firewall tra ContextIndex e il server (anche nei gruppi di sicurezza del cloud); verifica la VPN e il routing. |
-| <span class="ci-msg">…:… non ha risposto entro … secondi. Controllare nome host, porta e firewall.</span> | Nessuna risposta entro il timeout di connessione. | Come sopra. Aumenta <span class="ci-ui">Timeout di connessione</span> (fino a 300 s) solo per collegamenti lenti. |
+| <span class="ci-msg">…:… non ha risposto entro … secondi. Controllare nome host, porta e firewall.</span> | Nessuna risposta entro il timeout di connessione. | Come sopra. Aumenta <span class="ci-ui" data-key="ConnectionTimeout">Timeout di connessione</span> (fino a 300 s) solo per collegamenti lenti. |
 | <span class="ci-msg">…:… non ha risposto entro … secondi. Verifica nome host, porta, firewall e che PostgreSQL sia in ascolto su questo indirizzo.</span> | Come sopra, ma rilevato dal limite di tempo interno di ContextIndex (timeout + 2 s). | Come sopra. |
 | <span class="ci-msg">Impossibile connettersi a …:…. Verifica nome host, porta, firewall e che PostgreSQL sia in ascolto su questo indirizzo.</span> | Un altro errore di rete, ad esempio un errore DNS temporaneo. | Verifica di nuovo; controlla la rete. Il log del server di ContextIndex contiene i dettagli. I report salvati dalle versioni precedenti mostrano <span class="ci-msg">Impossibile connettersi a …:…: ….</span> con il nome di un tipo di errore. |
 
@@ -115,11 +115,11 @@ psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "selec
 |---|---|---|
 | <span class="ci-msg">Accesso effettuato come «…».</span> | Verificato. | – |
 | <span class="ci-msg">Autenticazione non riuscita per «…»: verifica il nome utente e la password (e pg_hba.conf per l'indirizzo di questo client).</span> | Password errata (SQLSTATE `28P01`), ruolo inesistente oppure nessuna riga in `pg_hba.conf` per questo indirizzo client, database o utente (`28000`). | Verifica la password (`ALTER ROLE contextindex PASSWORD '…';`); verifica che il ruolo esista e abbia `LOGIN`; aggiungi una riga in `pg_hba.conf` per la macchina di ContextIndex e **tutti** i database (ogni progetto ha il proprio), quindi esegui `SELECT pg_reload_conf();`. |
-| <span class="ci-msg">Il database di manutenzione «…» non esiste su ….</span> | Il campo <span class="ci-ui">Database di manutenzione</span> indica un database inesistente. | Usa `postgres` (esiste su ogni server) oppure un database esistente a cui il ruolo può connettersi. |
+| <span class="ci-msg">Il database di manutenzione «…» non esiste su ….</span> | Il campo <span class="ci-ui" data-key="MaintenanceDatabase">Database di manutenzione</span> indica un database inesistente. | Usa `postgres` (esiste su ogni server) oppure un database esistente a cui il ruolo può connettersi. |
 | <span class="ci-msg">Il server ha rifiutato la connessione: …</span> | Un altro errore del server, con il relativo messaggio, ad esempio un ruolo senza `LOGIN` o un database senza il privilegio `CONNECT`. | Leggi il messaggio del server; correggi il ruolo (`ALTER ROLE … LOGIN;`) o il privilegio (`GRANT CONNECT ON DATABASE postgres TO …;`). |
 | <span class="ci-msg">Il server …:… non accetta ulteriori connessioni: è stato raggiunto il limite di connessioni del server (max_connections) o di questo ruolo (CONNECTION LIMIT). Chiudi le connessioni inattive o aumenta il limite, quindi verifica di nuovo.</span> | Il server ha risposto `too many clients` (SQLSTATE `53300`): ha raggiunto `max_connections` oppure il ruolo ha raggiunto il proprio `CONNECTION LIMIT`. Il controllo dell'accesso **non riesce**, anche se il server è raggiungibile. | Vedi [troppe connessioni](#too-many-connections). |
 | <span class="ci-msg">Il server …:… al momento non accetta connessioni (è in avvio, in arresto o in ripristino). Ripetere il test tra poco.</span> | Il server ha risposto, ma è in fase di avvio, arresto o ripristino (SQLSTATE `57P03`). Il controllo dell'accesso non riesce. | Attendi che il server sia operativo (`pg_isready` indica *che accetta connessioni*), quindi verifica di nuovo. Se rimane in fase di ripristino, controlla il log del server. |
-| <span class="ci-msg">Non verificato (il server non è raggiungibile).</span> | Il server **non è stato raggiunto**: nessuna connessione oppure handshake TLS non riuscito. (Un server che ha raggiunto il limite di connessioni o è in fase di avvio viene raggiunto e restituisce uno dei due messaggi precedenti.) | Risolvi prima i problemi di [connettività](#1-server-connectivity) o [TLS](#3-tls). |
+| <span class="ci-msg" data-key="Svc_PgNotTestedUnreachable">Non verificato (il server non è raggiungibile).</span> | Il server **non è stato raggiunto**: nessuna connessione oppure handshake TLS non riuscito. (Un server che ha raggiunto il limite di connessioni o è in fase di avvio viene raggiunto e restituisce uno dei due messaggi precedenti.) | Risolvi prima i problemi di [connettività](#1-server-connectivity) o [TLS](#3-tls). |
 
 <Screenshot
   name="troubleshooting/checks-auth-failed"
@@ -137,7 +137,7 @@ psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "selec
 
 Le password non vengono mai reinviate al browser. Durante la configurazione iniziale, inserisci di nuovo la password prima di ogni test. In Connessioni
 ai database, lasciare vuoto il campo della password mantiene quella salvata: se la password salvata è errata, digita quella nuova prima di selezionare
-<span class="ci-ui">Verifica connessione</span>.
+<span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span>.
 
 :::
 
@@ -145,14 +145,14 @@ ai database, lasciare vuoto il campo della password mantiene quella salvata: se 
 
 | Stato | Messaggio | Significato e soluzione |
 |---|---|---|
-| Verificato | <span class="ci-msg">Crittografata con … (…); certificato e nome host convalidati.</span> | <span class="ci-ui">Richiedi</span> con convalida completa: la condizione migliore. |
-| Verificato | <span class="ci-msg">Crittografata con … (…); catena di certificati convalidata (nome host non verificato).</span> | Convalida <span class="ci-ui">Autorità di certificazione</span>. Usa la convalida completa quando il certificato riporta il nome host corretto. |
-| Verificato | <span class="ci-msg">Crittografata con … (…); la connessione è crittografata, ma il certificato del server NON è convalidato.</span> | Convalida <span class="ci-ui">Nessuna (solo crittografia)</span>: protegge dall'intercettazione passiva, ma non da un server che si interpone nella connessione. |
-| Verificato | <span class="ci-msg">Crittografata con … (…); la connessione è crittografata, ma il certificato del server NON è convalidato (modalità TLS prefer).</span> | <span class="ci-ui">Preferisci (TLS se offerto)</span> e il server ha offerto TLS. Scegli Richiedi per un server in rete. |
-| Sconosciuto | <span class="ci-msg">TLS è disattivato per questo profilo: credenziali e dati viaggiano non crittografati.</span> | <span class="ci-ui">Disattiva (non crittografato)</span>. Accettabile solo sulla stessa macchina o all'interno di una rete Docker. |
-| Non riuscito | <span class="ci-msg">Il server non ha negoziato TLS: la connessione non è crittografata. Attivare ssl sul server o usare la modalità TLS require.</span> | Preferisci, ma il server non offre TLS. Non è bloccante. Abilita `ssl = on` con un certificato in `postgresql.conf`. |
+| Verificato | <span class="ci-msg">Crittografata con … (…); certificato e nome host convalidati.</span> | <span class="ci-ui" data-key="TlsRequire">Richiedi</span> con convalida completa: la condizione migliore. |
+| Verificato | <span class="ci-msg">Crittografata con … (…); catena di certificati convalidata (nome host non verificato).</span> | Convalida <span class="ci-ui" data-key="ValidateCa">Autorità di certificazione</span>. Usa la convalida completa quando il certificato riporta il nome host corretto. |
+| Verificato | <span class="ci-msg">Crittografata con … (…); la connessione è crittografata, ma il certificato del server NON è convalidato.</span> | Convalida <span class="ci-ui" data-key="ValidateNone">Nessuna (solo crittografia)</span>: protegge dall'intercettazione passiva, ma non da un server che si interpone nella connessione. |
+| Verificato | <span class="ci-msg">Crittografata con … (…); la connessione è crittografata, ma il certificato del server NON è convalidato (modalità TLS prefer).</span> | <span class="ci-ui" data-key="TlsPrefer">Preferisci (TLS se offerto)</span> e il server ha offerto TLS. Scegli Richiedi per un server in rete. |
+| Sconosciuto | <span class="ci-msg" data-key="Svc_PgTlsDisabled">TLS è disattivato per questo profilo: credenziali e dati viaggiano non crittografati.</span> | <span class="ci-ui" data-key="TlsDisable">Disattiva (non crittografato)</span>. Accettabile solo sulla stessa macchina o all'interno di una rete Docker. |
+| Non riuscito | <span class="ci-msg" data-key="Svc_PgTlsMissing">Il server non ha negoziato TLS: la connessione non è crittografata. Attivare ssl sul server o usare la modalità TLS require.</span> | Preferisci, ma il server non offre TLS. Non è bloccante. Abilita `ssl = on` con un certificato in `postgresql.conf`. |
 | Non riuscito | <span class="ci-msg">Impossibile negoziare TLS con …:…: … Scegli un'altra modalità TLS o abilita SSL sul server.</span> | Richiedi, ma il server non offre TLS (ad esempio *Connessione SSL richiesta. Non è configurata alcuna connessione con SSL abilitato da questo host.*), oppure l'handshake non è riuscito. Abilita TLS sul server oppure scegli Preferisci o Disattiva per un server locale. |
-| Non riuscito | <span class="ci-msg">L'handshake TLS con …:… non è riuscito: impossibile convalidare il certificato del server (…). Seleziona il certificato radice dell'autorità emittente, usa un nome host corrispondente al certificato oppure riduci il livello di convalida.</span> | Il certificato non è attendibile, è scaduto oppure è stato emesso per un altro nome. Inserisci il certificato radice della tua autorità di certificazione in `<data>/certificates` e selezionalo come <span class="ci-ui">Certificato radice</span>; connettiti usando il nome riportato nel certificato; scegli una convalida meno rigorosa solo come ultima risorsa. |
+| Non riuscito | <span class="ci-msg">L'handshake TLS con …:… non è riuscito: impossibile convalidare il certificato del server (…). Seleziona il certificato radice dell'autorità emittente, usa un nome host corrispondente al certificato oppure riduci il livello di convalida.</span> | Il certificato non è attendibile, è scaduto oppure è stato emesso per un altro nome. Inserisci il certificato radice della tua autorità di certificazione in `<data>/certificates` e selezionalo come <span class="ci-ui" data-key="RootCertificate">Certificato radice</span>; connettiti usando il nome riportato nel certificato; scegli una convalida meno rigorosa solo come ultima risorsa. |
 
 TLS non impedisce mai lo stato «Pronto». Tuttavia, se l'handshake TLS non riesce con la modalità Richiedi, non è possibile eseguire gli altri controlli.
 
@@ -175,44 +175,44 @@ Ogni progetto ha un proprio database, creato dall'utente di provisioning. Questo
 
 Quando manca CREATEDB compaiono altri due messaggi:
 
-- Sopra i controlli: <span class="ci-msg">PostgreSQL non può ancora essere usato per nuovi progetti: ogni progetto può avere un proprio database, quindi l'utente di provisioning richiede CREATEDB. Concedilo (vedi il controllo CREATEDB) e verifica di nuovo.</span>
+- Sopra i controlli: <span class="ci-msg" data-key="ConnectorCreateDbRequired">PostgreSQL non può ancora essere usato per nuovi progetti: ogni progetto può avere un proprio database, quindi l'utente di provisioning richiede CREATEDB. Concedilo (vedi il controllo CREATEDB) e verifica di nuovo.</span>
 - Al salvataggio in Connessioni ai database: <span class="ci-msg">La connessione PostgreSQL non è stata salvata. «…» non può creare database.
   Ogni progetto può avere un proprio database PostgreSQL, quindi questo ruolo richiede CREATEDB. Concedi il privilegio con: ALTER ROLE "…" CREATEDB;</span> (Se
   alcuni progetti usano già la connessione, la modifica viene comunque salvata e la connessione rimane contrassegnata come non in grado di creare database.)
 
-I **Privilegi su schema e migrazioni** dipendono da questo controllo: <span class="ci-msg">I database di progetto sono di proprietà di questo ruolo, che può quindi crearne e migrarne lo schema.</span> oppure <span class="ci-msg">Senza CREATEDB questo ruolo non può essere proprietario dei database di progetto e del relativo schema.</span> La soluzione è la stessa.
+I **Privilegi su schema e migrazioni** dipendono da questo controllo: <span class="ci-msg" data-key="Svc_PgSchemaOwner">I database di progetto sono di proprietà di questo ruolo, che può quindi crearne e migrarne lo schema.</span> oppure <span class="ci-msg" data-key="Svc_PgSchemaNoCreateDb">Senza CREATEDB questo ruolo non può essere proprietario dei database di progetto e del relativo schema.</span> La soluzione è la stessa.
 
 ## 6. pgvector {#6-pgvector}
 
-<span class="ci-ui">pgvector disponibile</span> e <span class="ci-ui">pgvector nei nuovi database</span>: tutti i messaggi e le istruzioni per installare
+<span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponibile</span> e <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector nei nuovi database</span>: tutti i messaggi e le istruzioni per installare
 pgvector su ogni piattaforma sono nella pagina [pgvector non è disponibile](./pgvector-not-available). In breve:
 
 | Messaggio | Soluzione |
 |---|---|
-| <span class="ci-msg">L'estensione pgvector non è installata sul server. Installare il pacchetto pgvector per questa versione di PostgreSQL.</span> | [Installa pgvector](./pgvector-not-available#install-pgvector) sul server del database. |
-| <span class="ci-msg">pgvector non è un'estensione attendibile su questo server: solo un superutente può attivarla. Installarla in template1 (i nuovi database la ereditano) oppure contrassegnarla come attendibile.</span> | Come superutente: `\c template1` e `CREATE EXTENSION IF NOT EXISTS vector;` |
-| <span class="ci-msg">pgvector è attendibile, ma questo ruolo non può creare (né possedere) database.</span> | Concedi CREATEDB ([sopra](#5-database-creation-privilege)). |
+| <span class="ci-msg" data-key="Svc_PgVectorMissing">L'estensione pgvector non è installata sul server. Installare il pacchetto pgvector per questa versione di PostgreSQL.</span> | [Installa pgvector](./pgvector-not-available#install-pgvector) sul server del database. |
+| <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector non è un'estensione attendibile su questo server: solo un superutente può attivarla. Installarla in template1 (i nuovi database la ereditano) oppure contrassegnarla come attendibile.</span> | Come superutente: `\c template1` e `CREATE EXTENSION IF NOT EXISTS vector;` |
+| <span class="ci-msg" data-key="Svc_PgVectorTrustedNoCreate">pgvector è attendibile, ma questo ruolo non può creare (né possedere) database.</span> | Concedi CREATEDB ([sopra](#5-database-creation-privilege)). |
 
 ## 7. Ruolo di runtime {#7-runtime-role}
 
-Il ruolo di runtime è il secondo utente facoltativo di una connessione salvata: <span class="ci-ui">Un ruolo con privilegi limitati, senza CREATEDB, per tutte le letture e scritture; vuoto = l'utente di provisioning.</span> Il controllo lo usa per accedere al database di manutenzione e ne legge i privilegi. La
+Il ruolo di runtime è il secondo utente facoltativo di una connessione salvata: <span class="ci-ui" data-key="RuntimeUserHint">Un ruolo con privilegi limitati, senza CREATEDB, per tutte le letture e scritture; vuoto = l'utente di provisioning.</span> Il controllo lo usa per accedere al database di manutenzione e ne legge i privilegi. La
 configurazione iniziale non prevede un ruolo di runtime.
 
 | Stato | Messaggio | Soluzione |
 |---|---|---|
-| Sconosciuto | <span class="ci-msg">Non è configurato alcun ruolo di runtime separato: il ruolo di provisioning legge e scrive anche i database di progetto.</span> | Va bene così. Per un server usato da un team è consigliato un ruolo di runtime. |
+| Sconosciuto | <span class="ci-msg" data-key="Svc_PgNoRuntimeRole">Non è configurato alcun ruolo di runtime separato: il ruolo di provisioning legge e scrive anche i database di progetto.</span> | Va bene così. Per un server usato da un team è consigliato un ruolo di runtime. |
 | Verificato | <span class="ci-msg">'…' ha effettuato l'accesso e non ha privilegi di creazione di database (privilegio minimo).</span> | – |
 | Verificato | <span class="ci-msg">'…' ha effettuato l'accesso, ma può creare database; un ruolo di runtime non dovrebbe avere CREATEDB né essere superutente.</span> | Funziona, ma vanifica lo scopo del ruolo: `ALTER ROLE … NOCREATEDB NOSUPERUSER;` |
 | Non riuscito | <span class="ci-msg">Autenticazione non riuscita per '…': controlla il nome utente e la password (e pg_hba.conf per l'indirizzo di questo client).</span> (o un altro messaggio di connessione) | La password di runtime è errata, il ruolo non esiste o non ha `LOGIN`, oppure `pg_hba.conf` non consente l'accesso. Un controllo del ruolo di runtime con esito Non riuscito impedisce lo stato «Pronto». |
 | Non riuscito | <span class="ci-msg">Il server …:… non accetta altre connessioni: è stato raggiunto il limite di connessioni del server (max_connections) o di questo ruolo (CONNECTION LIMIT). Chiudi le connessioni inattive o aumenta il limite, poi ripeti il test.</span> | Il server non ha connessioni disponibili oppure il ruolo di runtime ha raggiunto il proprio `CONNECTION LIMIT`: vedi [troppe connessioni](#too-many-connections). I rapporti salvati dalle versioni precedenti mostrano <span class="ci-msg">Il server … ha rifiutato nuove connessioni (…). Riprovare più tardi.</span> con il testo del server in inglese. |
 
-Messaggi dei campi: <span class="ci-msg">Il ruolo di runtime deve essere diverso dal ruolo di provisioning (oppure essere lasciato vuoto).</span> e
-<span class="ci-msg">Inserire un nome di ruolo PostgreSQL valido.</span>
+Messaggi dei campi: <span class="ci-msg" data-key="Svc_ConnectorRuntimeRoleSame">Il ruolo di runtime deve essere diverso dal ruolo di provisioning (oppure essere lasciato vuoto).</span> e
+<span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Inserire un nome di ruolo PostgreSQL valido.</span>
 
 :::warning[La modifica del nome dell'utente di runtime cancella la sua password]
 
-Quando modifichi il nome in <span class="ci-ui">Utente di runtime (consigliato)</span> senza inserire una nuova
-<span class="ci-ui">Password di runtime</span>, la password di runtime salvata viene rimossa e il test successivo non riesce con il messaggio «Autenticazione
+Quando modifichi il nome in <span class="ci-ui" data-key="RuntimeUser">Utente di runtime (consigliato)</span> senza inserire una nuova
+<span class="ci-ui" data-key="RuntimePassword">Password di runtime</span>, la password di runtime salvata viene rimossa e il test successivo non riesce con il messaggio «Autenticazione
 non riuscita». Inserisci la password insieme al nuovo nome.
 
 :::
@@ -223,23 +223,23 @@ Apre ogni database di progetto attivo della connessione, usando il ruolo di runt
 
 | Stato | Messaggio | Soluzione |
 |---|---|---|
-| Sconosciuto | <span class="ci-msg">Nessun database di progetto usa ancora questo connettore.</span> | Nessun progetto usa ancora PostgreSQL. |
+| Sconosciuto | <span class="ci-msg" data-key="Svc_PgNoProjectDatabases">Nessun database di progetto usa ancora questo connettore.</span> | Nessun progetto usa ancora PostgreSQL. |
 | Verificato | <span class="ci-msg">Tutti i … database di progetto sono accessibili.</span> | – |
 | Non riuscito | <span class="ci-msg">… database di progetto su … non sono accessibili: ….</span> (con i relativi nomi) | Un database è stato eliminato o rinominato sul server, il privilegio `CONNECT` del ruolo di runtime è stato rimosso oppure `pg_hba.conf` non consente l'accesso. Controlla i database indicati; ripristinali da un backup o sposta i progetti su un altro database. |
 
-Questo controllo viene eseguito solo con <span class="ci-ui">Verifica connessione</span> e <span class="ci-ui">Verifica di nuovo la connessione salvata</span>. Il
-risultato memorizzato dopo un salvataggio, la configurazione iniziale o il controllo automatico indica sempre <span class="ci-msg">Nessun database di progetto usa ancora questo connettore.</span>, anche quando alcuni progetti usano il server: seleziona <span class="ci-ui">Verifica di nuovo la connessione salvata</span> per controllarli.
+Questo controllo viene eseguito solo con <span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span> e <span class="ci-ui" data-key="RetestConnection">Verifica di nuovo la connessione salvata</span>. Il
+risultato memorizzato dopo un salvataggio, la configurazione iniziale o il controllo automatico indica sempre <span class="ci-msg" data-key="Svc_PgNoProjectDatabases">Nessun database di progetto usa ancora questo connettore.</span>, anche quando alcuni progetti usano il server: seleziona <span class="ci-ui" data-key="RetestConnection">Verifica di nuovo la connessione salvata</span> per controllarli.
 
 ## 9. Test di provisioning {#9-provisioning-test}
 
-Viene eseguito solo quando selezioni <span class="ci-ui">Autorizza un test di provisioning</span> e confermi <span class="ci-ui">Il test crea un database temporaneo sul server e poi lo rimuove. Continuare?</span> Crea un database il cui nome è composto da `ci_probe_` e dieci caratteri casuali,
+Viene eseguito solo quando selezioni <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizza un test di provisioning</span> e confermi <span class="ci-ui" data-key="ProvisioningProbeConfirm">Il test crea un database temporaneo sul server e poi lo rimuove. Continuare?</span> Crea un database il cui nome è composto da `ci_probe_` e dieci caratteri casuali,
 attiva pgvector, crea una tabella, concede l'accesso al ruolo di runtime, scrive e legge una riga usando quel ruolo e infine elimina il database.
 
 | Stato | Messaggio | Soluzione |
 |---|---|---|
-| Sconosciuto | <span class="ci-msg">Non eseguito. Autorizzare il test di provisioning per creare e rimuovere un database temporaneo.</span> | Non richiesto (è sempre così nella configurazione iniziale, al salvataggio e nel controllo automatico). |
-| Sconosciuto | <span class="ci-msg">Non eseguito (questo ruolo non può creare database).</span> | Manca CREATEDB oppure il server non era raggiungibile. Risolvi prima questi problemi. |
-| Verificato | <span class="ci-msg">È stato creato un database temporaneo, attivato pgvector, creata e usata una tabella, e il database è stato poi rimosso.</span> (con un ruolo di runtime: <span class="ci-msg">… creata una tabella e usata dal ruolo di runtime, …</span>) | Tutto ciò che serve a un nuovo progetto funziona. |
+| Sconosciuto | <span class="ci-msg" data-key="Svc_PgProbeNotAuthorized">Non eseguito. Autorizzare il test di provisioning per creare e rimuovere un database temporaneo.</span> | Non richiesto (è sempre così nella configurazione iniziale, al salvataggio e nel controllo automatico). |
+| Sconosciuto | <span class="ci-msg" data-key="Svc_PgProbeNoCreateDb">Non eseguito (questo ruolo non può creare database).</span> | Manca CREATEDB oppure il server non era raggiungibile. Risolvi prima questi problemi. |
+| Verificato | <span class="ci-msg" data-key="Svc_PgProbeOk">È stato creato un database temporaneo, attivato pgvector, creata e usata una tabella, e il database è stato poi rimosso.</span> (con un ruolo di runtime: <span class="ci-msg">… creata una tabella e usata dal ruolo di runtime, …</span>) | Tutto ciò che serve a un nuovo progetto funziona. |
 | Non riuscito | <span class="ci-msg">Provisioning non riuscito: …</span> | Il messaggio del server indica il problema, ad esempio `permission denied to create extension "vector"` (pgvector non è in `template1`), una concessione mancante per il ruolo di runtime, una quota raggiunta o il disco pieno. |
 
 Se l'eliminazione non riesce (ad esempio perché la connessione si è interrotta), può rimanere un database `ci_probe_…`; viene segnalato solo nel log del server di ContextIndex
@@ -259,7 +259,7 @@ SELECT rolname, rolconnlimit FROM pg_roles WHERE rolconnlimit <> -1;    -- roles
 ```
 
 La sezione *Connessioni* di Connessioni ai database calcola il caso peggiore per il numero di processi ContextIndex che inserisci e mostra l'avviso
-<span class="ci-ui">Il server può esaurire le connessioni</span>, con le possibili soluzioni: ridurre `Maximum Pool Size` nella stringa di connessione del
+<span class="ci-ui" data-key="DbConnBudgetExceeded">Il server può esaurire le connessioni</span>, con le possibili soluzioni: ridurre `Maximum Pool Size` nella stringa di connessione del
 database di gestione, ridurre `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` o `PostgresMaxOpenDatabases`, aumentare
 `max_connections` (o usare PgBouncer) oppure ridurre il numero di processi. Vedi [il budget delle connessioni](../installation/postgresql#the-connection-budget).
 

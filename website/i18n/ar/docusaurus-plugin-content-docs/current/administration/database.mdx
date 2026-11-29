@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
   [اتصالات قواعد البيانات](./database-connections) ومن صفحة كل مشروع.
 
 تتناول هذه الصفحة **قاعدة بيانات الإدارة**. افتحها من الشريط الجانبي ضمن **الإدارة ← قاعدة البيانات** (العنوان
-`/admin/database`). لا تظهر إلا للمسؤولين. العنوان الفرعي: <span class="ci-ui">اختر المكان الذي يخزّن فيه ContextIndex فهرسه ومستخدميه وإعداداته.</span> ويُحدَّد هذا الاختيار عادةً مرة واحدة في [إعداد التشغيل الأول](../getting-started/first-run-setup).
+`/admin/database`). لا تظهر إلا للمسؤولين. العنوان الفرعي: <span class="ci-ui" data-key="DatabaseSubtitle">اختر المكان الذي يخزّن فيه ContextIndex فهرسه ومستخدميه وإعداداته.</span> ويُحدَّد هذا الاختيار عادةً مرة واحدة في [إعداد التشغيل الأول](../getting-started/first-run-setup).
 
 <Screenshot
   name="database/page"
@@ -26,19 +26,19 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui">التبديل عملية ترحيل، لا استبدال فوري</span>: <span class="ci-ui">اختر بعناية عند إعداد ContextIndex. لا ينقل تبديل قاعدة بيانات الإدارة لاحقًا المستخدمين أو الإعدادات أو مفاتيح API أو المشاريع أو السجل أو بيانات الإدارة الأخرى: تبدأ قاعدة البيانات الجديدة فارغة، ويسري التبديل بعد إعادة التشغيل.</span> — <span class="ci-ui">قواعد بيانات معرفة المشاريع منفصلة: يمكن نقل كل مشروع لاحقًا بين SQLite وPostgreSQL باستخدام «تغيير قاعدة البيانات» في صفحة المشروع.</span>
-2. <span class="ci-ui">المزوّد</span>: <span class="ci-ui">SQLite</span> (<span class="ci-ui">الخيار الافتراضي: محلي ولا يحتاج إلى خادم.</span>) أو <span class="ci-ui">PostgreSQL</span> (<span class="ci-ui">خيار مركزي مع pgvector، ويحتاج إلى خادم.</span>).
-3. <span class="ci-ui">اختبار الاتصال</span> و<span class="ci-ui">حفظ الاختيار</span>.
-4. <span class="ci-ui">قاعدة البيانات الحالية</span> ([أدناه](#current-database)).
+1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">التبديل عملية ترحيل، لا استبدال فوري</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">اختر بعناية عند إعداد ContextIndex. لا ينقل تبديل قاعدة بيانات الإدارة لاحقًا المستخدمين أو الإعدادات أو مفاتيح API أو المشاريع أو السجل أو بيانات الإدارة الأخرى: تبدأ قاعدة البيانات الجديدة فارغة، ويسري التبديل بعد إعادة التشغيل.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">قواعد بيانات معرفة المشاريع منفصلة: يمكن نقل كل مشروع لاحقًا بين SQLite وPostgreSQL باستخدام «تغيير قاعدة البيانات» في صفحة المشروع.</span>
+2. <span class="ci-ui" data-key="AiProvider">المزوّد</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">الخيار الافتراضي: محلي ولا يحتاج إلى خادم.</span>) أو <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">خيار مركزي مع pgvector، ويحتاج إلى خادم.</span>).
+3. <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> و<span class="ci-ui" data-key="SaveSelection">حفظ الاختيار</span>.
+4. <span class="ci-ui" data-key="CurrentDatabase">قاعدة البيانات الحالية</span> ([أدناه](#current-database)).
 
 ## قاعدة البيانات الحالية {#current-database}
 
 | المعلومة | ما تعرضه |
 |---|---|
-| <span class="ci-ui">المزوّد</span> | SQLite أو PostgreSQL. |
-| <span class="ci-ui">مصدر الإعداد</span> | <span class="ci-ui">افتراضي (SQLite في دليل البيانات)</span> أو <span class="ci-ui">اختيار المسؤول (database.json)</span> أو <span class="ci-ui">الإعدادات (appsettings / البيئة)</span>. |
-| <span class="ci-ui">سلسلة الاتصال</span> | مع استبدال كلمة المرور. لقاعدة بيانات SQLite الافتراضية: الملف `contextindex.db` في دليل البيانات. |
-| <span class="ci-ui">دليل البيانات</span> | راجع [دليل البيانات](./data-directory). |
+| <span class="ci-ui" data-key="AiProvider">المزوّد</span> | SQLite أو PostgreSQL. |
+| <span class="ci-ui" data-key="ConfigurationSource">مصدر الإعداد</span> | <span class="ci-ui" data-key="SourceDefault">افتراضي (SQLite في دليل البيانات)</span> أو <span class="ci-ui" data-key="SourceSelection">اختيار المسؤول (database.json)</span> أو <span class="ci-ui" data-key="SourceConfiguration">الإعدادات (appsettings / البيئة)</span>. |
+| <span class="ci-ui" data-key="ConnectionString">سلسلة الاتصال</span> | مع استبدال كلمة المرور. لقاعدة بيانات SQLite الافتراضية: الملف `contextindex.db` في دليل البيانات. |
+| <span class="ci-ui" data-key="DataDirectory">دليل البيانات</span> | راجع [دليل البيانات](./data-directory). |
 
 بعد حفظ اختيار لم يسرِ بعد: <span class="ci-ui">اختار … القيمة … في …، ويسري ذلك بعد إعادة التشغيل.</span>
 
@@ -56,21 +56,21 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui">ترحيل البيانات الحالية من SQLite إلى PostgreSQL</span> (أو بالعكس)، مع
-   <span class="ci-ui">هذه الميزة غير متاحة حاليًا.</span> يظهر هذا الخيار كلما اختلف المزوّد المحدد عن المزوّد
+   <span class="ci-ui" data-key="FeatureNotAvailable">هذه الميزة غير متاحة حاليًا.</span> يظهر هذا الخيار كلما اختلف المزوّد المحدد عن المزوّد
    الحالي، ويبقى معطَّلًا دائمًا، فنقل بيانات الإدارة بين أنظمة قواعد البيانات غير متاح بعد. لذلك يبدأ التبديل
    بقاعدة بيانات إدارة **فارغة**.
-2. <span class="ci-ui">يحتاج دور PostgreSQL إلى CREATEDB لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة. يتحقق «اختبار الاتصال» من ذلك، ويُرفض الحفظ دونه.</span>
-3. <span class="ci-ui">الاتصال</span>، عند حفظ خادم PostgreSQL في [اتصالات قواعد البيانات](./database-connections):
+2. <span class="ci-ui" data-key="DbCreateDbRequiredHint">يحتاج دور PostgreSQL إلى CREATEDB لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة. يتحقق «اختبار الاتصال» من ذلك، ويُرفض الحفظ دونه.</span>
+3. <span class="ci-ui" data-key="DbConnectionSource">الاتصال</span>، عند حفظ خادم PostgreSQL في [اتصالات قواعد البيانات](./database-connections):
    - <span class="ci-ui">استخدام الاتصال المحفوظ: host:port</span> — <span class="ci-ui">… من اتصالات قواعد البيانات، الدور …. تبقى كلمة المرور المحفوظة على الخادم.</span> (الافتراضي)؛
-   - <span class="ci-ui">إدخال سلسلة الاتصال يدويًا</span> — <span class="ci-ui">أي خادم PostgreSQL مع pgvector، وبأي بيانات اعتماد أخرى أيضًا.</span>
+   - <span class="ci-ui" data-key="DbEnterConnectionString">إدخال سلسلة الاتصال يدويًا</span> — <span class="ci-ui" data-key="DbEnterConnectionStringHint">أي خادم PostgreSQL مع pgvector، وبأي بيانات اعتماد أخرى أيضًا.</span>
 
-   وعند عدم وجود خادم محفوظ: <span class="ci-ui">لا يوجد اتصال PostgreSQL محفوظ</span> — <span class="ci-ui">احفظ الخادم مرة واحدة ضمن اتصالات قواعد البيانات لتختاره هنا دون إدخال كلمة المرور مجددًا، أو أدخل سلسلة اتصال أدناه.</span> مع
-   <span class="ci-ui">إنشاء اتصال محفوظ</span>.
-4. مع الاتصال المحفوظ، <span class="ci-ui">اسم قاعدة بيانات الإدارة</span> (الافتراضي `contextindex`، وبحد أقصى 63 حرفًا):
-   <span class="ci-ui">قاعدة بيانات لبيانات الإدارة على الخادم المحفوظ (تُنشئها عمليات الترحيل إن لم تكن موجودة). يستخدم الاتصال مستخدم التهيئة المحفوظ، وتُحفَظ نسخة مشفّرة لإعادة التشغيل، لذا احفظ مجددًا بعد تغيير كلمة مرور الاتصال.</span> عند الإدخال يدويًا: <span class="ci-ui">سلسلة الاتصال</span>، مثل
+   وعند عدم وجود خادم محفوظ: <span class="ci-ui" data-key="DbNoSavedConnectionTitle">لا يوجد اتصال PostgreSQL محفوظ</span> — <span class="ci-ui" data-key="DbNoSavedConnection">احفظ الخادم مرة واحدة ضمن اتصالات قواعد البيانات لتختاره هنا دون إدخال كلمة المرور مجددًا، أو أدخل سلسلة اتصال أدناه.</span> مع
+   <span class="ci-ui" data-key="DbCreateSavedConnection">إنشاء اتصال محفوظ</span>.
+4. مع الاتصال المحفوظ، <span class="ci-ui" data-key="DbManagementDatabaseName">اسم قاعدة بيانات الإدارة</span> (الافتراضي `contextindex`، وبحد أقصى 63 حرفًا):
+   <span class="ci-ui" data-key="DbManagementDatabaseNameHint">قاعدة بيانات لبيانات الإدارة على الخادم المحفوظ (تُنشئها عمليات الترحيل إن لم تكن موجودة). يستخدم الاتصال مستخدم التهيئة المحفوظ، وتُحفَظ نسخة مشفّرة لإعادة التشغيل، لذا احفظ مجددًا بعد تغيير كلمة مرور الاتصال.</span> عند الإدخال يدويًا: <span class="ci-ui" data-key="ConnectionString">سلسلة الاتصال</span>، مثل
    `Host=db;Database=contextindex;Username=contextindex;Password=…` (يعرض زر العين سلسلة الاتصال أو يخفيها).
 
-بالنسبة إلى SQLite، يمكن ترك سلسلة الاتصال فارغة: <span class="ci-ui">فارغ = contextindex.db في دليل البيانات</span>.
+بالنسبة إلى SQLite، يمكن ترك سلسلة الاتصال فارغة: <span class="ci-ui" data-key="SqliteConnectionHint">فارغ = contextindex.db في دليل البيانات</span>.
 
 ## الاختبار والحفظ وإعادة التشغيل {#test-save-and-restart}
 
@@ -80,10 +80,10 @@ import Screenshot from '@site/src/components/Screenshot';
    ممتلئ، أو خادم قيد بدء التشغيل، أو كلمة مرور خاطئة، …) بدلًا من عرض الخطأ الخام الصادر عن برنامج تشغيل قاعدة البيانات. وبالنسبة إلى PostgreSQL، يوضح الاختبار أيضًا ما إذا كان الدور يستطيع
    إنشاء قواعد بيانات: <span class="ci-msg">يستطيع '…' إنشاء قواعد بيانات (CREATEDB) كما تتطلب قواعد بيانات المشاريع.</span> أو
    <span class="ci-msg">لا يستطيع '…' إنشاء قواعد بيانات. ولأن كل مشروع يمكن أن تكون له قاعدة بيانات PostgreSQL مستقلة، يحتاج هذا الدور إلى CREATEDB. امنحه بالأمر: ALTER ROLE … CREATEDB;</span>
-   وعندما يكتشف الاختبار غياب pgvector، يظهر دليل <span class="ci-ui">طريقة الإصلاح</span> أسفل النتيجة: راجع
+   وعندما يكتشف الاختبار غياب pgvector، يظهر دليل <span class="ci-ui" data-key="PgvGuideTitle">طريقة الإصلاح</span> أسفل النتيجة: راجع
    [دليل pgvector](./database-connections#the-pgvector-how-to-fix-guide).
 2. يطلب **حفظ الاختيار** التأكيد: <span class="ci-ui">هل تريد تبديل قاعدة بيانات الإدارة إلى …؟ بعد إعادة التشغيل يبدأ ContextIndex بقاعدة بيانات إدارة فارغة: لا يُنقل المستخدمون والإعدادات ومفاتيح API والمشاريع والسجل.</span> ويحفظ الاختيار مشفّرًا في
-   `database.json` داخل دليل البيانات، ثم يؤكد: <span class="ci-ui">حُفظ الاختيار. أعد تشغيل ContextIndex، ثم أعد فهرسة جميع المشاريع، فالبيانات الموجودة لا تُرحَّل.</span> (إجراء التدقيق `database.selection-saved`).
+   `database.json` داخل دليل البيانات، ثم يؤكد: <span class="ci-ui" data-key="DatabaseSelectionSaved">حُفظ الاختيار. أعد تشغيل ContextIndex، ثم أعد فهرسة جميع المشاريع، فالبيانات الموجودة لا تُرحَّل.</span> (إجراء التدقيق `database.selection-saved`).
 3. **أعد تشغيل** ContextIndex. عند بدء التشغيل، يستخدم قاعدة البيانات الجديدة (ويُنشَأ مخطط قاعدة بيانات PostgreSQL الفارغة)، ويطلب
    [إعداد التشغيل الأول](../getting-started/first-run-setup) إنشاء مسؤول مجددًا.
 
@@ -101,7 +101,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ## عندما تُحدَّد قاعدة البيانات عبر الإعدادات {#when-the-database-is-set-by-configuration}
 
 عند تعيين `ContextIndex:Database:Provider` (أو سلسلة اتصال) في `appsettings.json` أو متغيرات البيئة، تعرض الصفحة
-<span class="ci-ui">تُحدَّد قاعدة البيانات في الإعدادات (appsettings أو متغيرات البيئة)، ولا يمكن تغييرها هنا.</span> وتُعطَّل
+<span class="ci-ui" data-key="DatabaseLocked">تُحدَّد قاعدة البيانات في الإعدادات (appsettings أو متغيرات البيئة)، ولا يمكن تغييرها هنا.</span> وتُعطَّل
 جميع عناصر التحكم. غيّر الإعدادات بدلًا من ذلك، ثم أعد التشغيل:
 
 ```bash
@@ -156,12 +156,12 @@ ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username
 
 | الرسالة | السبب | الحل |
 |---|---|---|
-| <span class="ci-msg">سلسلة الاتصال مطلوبة.</span> | اختيار PostgreSQL مع اتصال يدوي وحقل فارغ. | أدخل سلسلة الاتصال، أو استخدم الاتصال المحفوظ. |
+| <span class="ci-msg" data-key="ConnectionStringRequired">سلسلة الاتصال مطلوبة.</span> | اختيار PostgreSQL مع اتصال يدوي وحقل فارغ. | أدخل سلسلة الاتصال، أو استخدم الاتصال المحفوظ. |
 | <span class="ci-msg">لم تتغير قاعدة بيانات الإدارة. لا يستطيع '…' إنشاء قواعد بيانات. …</span> | لا يملك الدور CREATEDB. | نفّذ `ALTER ROLE … CREATEDB;` بصفتك مستخدمًا فائقًا، ثم احفظ مجددًا. |
-| <span class="ci-msg">تُحدَّد قاعدة بيانات الإدارة في الإعدادات (appsettings أو متغيرات البيئة)، ولا يمكن تغييرها هنا.</span> | راجع أعلاه. | غيّر الإعدادات. |
-| <span class="ci-msg">أدخل سلسلة اتصال، أو استخدم اتصال PostgreSQL المحفوظ مع اسم قاعدة بيانات.</span> | لم تُدخَل سلسلة اتصال ولا اسم قاعدة بيانات. | أدخل أحدهما. |
-| <span class="ci-msg">لا يمكن استخدام الاتصال المحفوظ إلا مع PostgreSQL.</span> | طلب API يستخدم SQLite والاتصال المحفوظ. | |
-| <span class="ci-ui">PostgreSQL غير مضمَّن في هذا التثبيت. لتفعيله، انشر تجميعة مزوّد PostgreSQL مع المضيف.</span> | نسخة مبنية دون مزوّد PostgreSQL. | استخدم الحزم القياسية. |
+| <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">تُحدَّد قاعدة بيانات الإدارة في الإعدادات (appsettings أو متغيرات البيئة)، ولا يمكن تغييرها هنا.</span> | راجع أعلاه. | غيّر الإعدادات. |
+| <span class="ci-msg" data-key="Svc_ManagementConnectionStringRequired">أدخل سلسلة اتصال، أو استخدم اتصال PostgreSQL المحفوظ مع اسم قاعدة بيانات.</span> | لم تُدخَل سلسلة اتصال ولا اسم قاعدة بيانات. | أدخل أحدهما. |
+| <span class="ci-msg" data-key="Svc_ManagementSavedConnectionPostgresOnly">لا يمكن استخدام الاتصال المحفوظ إلا مع PostgreSQL.</span> | طلب API يستخدم SQLite والاتصال المحفوظ. | |
+| <span class="ci-ui" data-key="PostgresNotAvailable">PostgreSQL غير مضمَّن في هذا التثبيت. لتفعيله، انشر تجميعة مزوّد PostgreSQL مع المضيف.</span> | نسخة مبنية دون مزوّد PostgreSQL. | استخدم الحزم القياسية. |
 | أخطاء الاتصال أثناء الاختبار (تعذّر العثور على المضيف، وفشل المصادقة، وعدم وجود pgvector …) | | راجع [ما الذي يفحصه اختبار الاتصال](../getting-started/first-run-setup#what-test-connection-checks)، و[اتصال PostgreSQL](../troubleshooting/postgresql-connection)، و[pgvector غير متاح](../troubleshooting/pgvector-not-available). |
 
 ## حالات الاستخدام {#use-cases}

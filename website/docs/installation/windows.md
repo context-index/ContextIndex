@@ -61,7 +61,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 Open **http://127.0.0.1:5184** and complete the [first-run setup](../getting-started/first-run-setup). Closing the console window (or
-<kbd>Ctrl</kbd>+<kbd>C</kbd>) stops ContextIndex; running indexing runs are marked <span class="ci-ui">Interrupted</span> and the next
+<kbd>Ctrl</kbd>+<kbd>C</kbd>) stops ContextIndex; running indexing runs are marked <span class="ci-ui" data-key="ChatStatusInterrupted">Interrupted</span> and the next
 start continues incrementally.
 
 ### SmartScreen {#smartscreen}

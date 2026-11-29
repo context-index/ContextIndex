@@ -105,9 +105,9 @@ için bir doğrulama sorunudur (başlık `Invalid request`).
 |---|---|---|---|---|
 | 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Kimlik bilgisi yok; API anahtarı bilinmiyor, süresi dolmuş veya iptal edilmiş; anahtarın sahibi devre dışı bırakılmış; ya da OAuth token'ı geçersiz | Geçerli bir anahtar gönderin; süresi dolmuşsa yeni bir anahtar oluşturun. |
 | 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).</span> | Bir proje yönetimi, sohbet, izleme veya sistem yönetimi uç noktasında API anahtarı ya da OAuth token'ı kullanılması veya gerekli rolün eksik olması | Gerekli role sahip bir tarayıcı oturumu kullanın; bkz. [Kim hangi uç noktayı çağırabilir](./authentication.md#who-may-call-what). |
-| 403 | `Forbidden` | <span class="ci-msg">Administrator permission is required.</span> | Bir sistem yönetimi uç noktasının yönetici olmayan biri tarafından çağrılması (her istekte veritabanında yeniden denetlenir) | Bir yöneticiye başvurun. |
-| 403 | `Forbidden` | <span class="ci-msg">You cannot manage this project.</span> veya <span class="ci-msg">You cannot manage project '\{0}'.</span> | Yönetme izni olmadan bir projeyi değiştirme, dizinleme veya projenin dizinleme çalışmalarını iptal etme | Projede Yönetme izni isteyin. |
-| 403 | `Forbidden` | <span class="ci-msg">Only administrators can create projects.</span> | Yönetici rolü olmadan proje oluşturma | Bir yöneticiye başvurun. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="AdministratorRequired">Yönetici izni gereklidir.</span> | Bir sistem yönetimi uç noktasının yönetici olmayan biri tarafından çağrılması (her istekte veritabanında yeniden denetlenir) | Bir yöneticiye başvurun. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="CannotManageProject">Bu projeyi yönetemezsiniz.</span> veya <span class="ci-msg">You cannot manage project '\{0}'.</span> | Yönetme izni olmadan bir projeyi değiştirme, dizinleme veya projenin dizinleme çalışmalarını iptal etme | Projede Yönetme izni isteyin. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="Svc_ProjectCreateAdminOnly">Projeleri yalnızca yöneticiler oluşturabilir.</span> | Yönetici rolü olmadan proje oluşturma | Bir yöneticiye başvurun. |
 | 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Oturum çerezi içeren ancak CSRF üst bilgisi içermeyen, durumu değiştiren bir istek | `X-Requested-With: ContextIndex` üst bilgisini ekleyin; bkz. [CSRF üst bilgisi](./authentication.md#the-csrf-header). |
 
 Diğer `403` mesajları servislerden gelir; örneğin [Kimlik doğrulama](./authentication.md#creating-a-key) sayfasındaki API anahtarı mesajları.
@@ -117,15 +117,15 @@ Diğer `403` mesajları servislerden gelir; örneğin [Kimlik doğrulama](./auth
 | Durum | Ayrıntı | Neden | Çözüm |
 |---|---|---|---|
 | 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | Yol mevcut değil (yazım hatası, eksik `/v1` veya başka bir sürüme ait uç nokta) | Yolu `/api/docs` sayfasında kontrol edin. |
-| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span> ya da <span class="ci-msg">The document was not found or you do not have access to it.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> gibi belirli bir mesaj | Nesne mevcut değil **veya** nesneyi okuma izniniz yok (bu iki durum kasıtlı olarak ayırt edilemez) | Kimliği veya anahtarı kontrol edin; projeye okuma erişimi isteyin. Proje başka bir veritabanına taşındığında belge kimlikleri değişir. |
+| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span> ya da <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> gibi belirli bir mesaj | Nesne mevcut değil **veya** nesneyi okuma izniniz yok (bu iki durum kasıtlı olarak ayırt edilemez) | Kimliği veya anahtarı kontrol edin; projeye okuma erişimi isteyin. Proje başka bir veritabanına taşındığında belge kimlikleri değişir. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (başlık `Method not allowed`) | Yanlış HTTP yöntemi | İzin verilen yöntemlerden birini kullanın. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (başlık `Method not allowed`, üst bilgi `Allow: POST`) | `GET /mcp` veya `DELETE /mcp` (bkz. [MCP](../mcp/index.md#protocol-versions)) | JSON-RPC mesajlarını `POST` yöntemiyle gönderin. |
 
 ## Çakışmalar (409) {#conflicts}
 
 Bir `409` yanıtı, isteğin geçerli olduğunu ancak mevcut durumun buna izin vermediğini belirtir. Çoğunun başlığı `Conflict` olur ve `detail` ne yapılması
-gerektiğini söyler; örneğin <span class="ci-msg">The run is not running or queued.</span>, <span class="ci-msg">A download is already running.</span>,
-<span class="ci-msg">No download is running.</span>, <span class="ci-msg">Alerts are disabled by configuration.</span>, yanıt vermekte olan bir model,
+gerektiğini söyler; örneğin <span class="ci-msg" data-key="RunNotPausable">Çalışma ne sürüyor ne de kuyrukta.</span>, <span class="ci-msg" data-key="Svc_UpdateDownloadRunning">Zaten devam eden bir indirme var.</span>,
+<span class="ci-msg">No download is running.</span>, <span class="ci-msg" data-key="AlertsDisabledByConfiguration">Uyarılar yapılandırma ile devre dışı bırakılmış.</span>, yanıt vermekte olan bir model,
 mevcut bir bağlantı profili
 (<span class="ci-msg">A postgresql connection profile already exists. Edit or replace it; a second profile is not allowed.</span>) veya
 projeler tarafından hâlâ kullanılan bir sunucu. Mesajda belirtildiği gibi bekleyin veya önce durumu değiştirin.
