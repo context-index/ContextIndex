@@ -72,6 +72,9 @@ public sealed class EmailTemplateTests
         Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html, StringComparison.Ordinal);
         Assert.Contains("text-align:right", html, StringComparison.Ordinal);
         Assert.DoesNotContain("text-align:left", html, StringComparison.Ordinal);
+        // The brand row (logo + English name) stays left-to-right on the left also in right-to-left mails (owner, 2026-11-29).
+        Assert.Contains("align=\"left\" dir=\"ltr\"", html, StringComparison.Ordinal);
+        Assert.Contains("border=\"0\" dir=\"ltr\" align=\"left\"", html, StringComparison.Ordinal);
         Assert.Contains("مساحة القرص منخفضة", html, StringComparison.Ordinal);
     }
 
