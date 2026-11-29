@@ -82,8 +82,12 @@
     }
     else
     {
+        @if (Status.Models.Count > 10 || modelSearch.Length > 0)
+        {
+            <input type="search" class="ci-input" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="modelSearch" @bind:event="oninput" />
+        }
         <ul class="ci-rt-models" role="list">
-            @foreach (var model in Status.Models)
+            @foreach (var model in Status.Models.Where(m => (m.DisplayName ?? m.Ref).Contains(modelSearch, StringComparison.OrdinalIgnoreCase) || m.Ref.Contains(modelSearch, StringComparison.OrdinalIgnoreCase)))
             {
                 var busy = BusyModel == model.Ref;
                 var loaded = model.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Loading or ModelRuntimeStates.Unloading;
@@ -475,7 +479,10 @@
     /// </summary>
     [Parameter] public EventCallback<(string Model, string Field)> OnEditModel { get; set; }
 
-    private string SettingsLink(string id) => SettingsOnPage ? RuntimeSettingAnchors.InPage(id) : RuntimeSettingAnchors.FromElsewhere(id);
+    [Parameter]
+    public string? SettingsTabHref { get; set; }
+
+    private string SettingsLink(string id) => SettingsTabHref is not null ? SettingsTabHref + RuntimeSettingAnchors.InPage(id) : SettingsOnPage ? RuntimeSettingAnchors.InPage(id) : RuntimeSettingAnchors.FromElsewhere(id);
 
     /// <summary>A link to a runtime setting: a model's own field opens its editor (when the page offers it), other fields are anchors.</summary>
     private RenderFragment SettingsLinkTo(ModelRuntimeStatus model, string field, string text, string testId, string? label = null) => builder =>

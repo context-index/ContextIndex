@@ -47,7 +47,7 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
         var model = RealChatModelFixture.Catalog!;
         Page.SetDefaultTimeout(60_000);
 
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=find");
         var entry = Page.GetByTestId("ai-catalog-entry").And(Page.Locator($"[data-model='{model.Id}']"));
         await entry.GetByTestId("ai-download").ClickAsync();
         var dialog = Page.GetByTestId("ai-license-dialog");
@@ -56,6 +56,7 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
         await dialog.GetByTestId("ai-license-download").ClickAsync();
         await Expect(entry.GetByTestId("ai-installed-badge")).ToBeVisibleAsync(new() { Timeout = 180_000 });
         await entry.GetByTestId("ai-set-default").ClickAsync();
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
         await Expect(Page.GetByTestId("ai-default-model")).ToHaveTextAsync(model.Ref);
         await Page.GetByTestId("ai-enable").CheckAsync();
         await Expect(Page.GetByText("The AI chat is enabled.")).ToBeVisibleAsync();

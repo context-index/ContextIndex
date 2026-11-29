@@ -121,13 +121,16 @@ public sealed class ModelDeviceTests(ModelDeviceServerFixture fixture, Playwrigh
         await EventuallyAsync(async () => (await Fixture.SettingsAsync()).Runtime.For(FakeResidentChatBackend.Alpha).Device, pin => pin == ModelDevicePins.Cpu, "the CPU pin is saved");
         await Expect(alpha.GetByTestId("runtime-device")).ToContainTextAsync("Test GPU 8 GB");
         // The settings form shows the same value (live, without reloading the page).
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.settings']").ClickAsync();
         await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveTextAsync("CPU");
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
         await ShootAsync("card-device-reload-prompt", alpha);
 
         await alpha.GetByTestId("model-device-reload").ClickAsync();
         await Expect(alpha.GetByTestId("runtime-device")).ToHaveTextAsync("CPU · pinned", new() { Timeout = 20_000 });
         await Expect(alpha.GetByTestId("model-device-reload-prompt")).ToHaveCountAsync(0);
         await Expect(DeviceSelect(alpha)).ToHaveValueAsync(ModelDevicePins.Cpu);
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.settings']").ClickAsync();
         await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveTextAsync("CPU");
         // The global GPU is clearly the default for the models on Automatic, apart from the default-model choice.
         await Expect(Page.GetByTestId("ai-gpu-settings").Locator("legend")).ToHaveTextAsync("Defaults for all models: GPU acceleration");
@@ -164,9 +167,11 @@ public sealed class ModelDeviceTests(ModelDeviceServerFixture fixture, Playwrigh
         await WaitForInteractiveAsync();
         await Expect(DeviceSelect(alpha)).ToHaveValueAsync(amd, new() { Timeout = 20_000 });
         await Expect(DeviceSelect(beta)).ToHaveValueAsync(nvidia);
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.settings']").ClickAsync();
         await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveTextAsync("Radeon 890M");
         await Expect(FormDevice(FakeResidentChatBackend.Beta)).ToHaveTextAsync("RTX 5080");
 
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
         // Unloaded and loaded again from the cards: each runs on its own GPU, pinned.
         await Fixture.Runtime.UnloadAllAsync();
         await Expect(alpha).ToHaveAttributeAsync("data-state", "not-loaded", new() { Timeout = 20_000 });

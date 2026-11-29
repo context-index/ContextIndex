@@ -61,7 +61,15 @@
                     </RowTemplate>
                 </DataTable>
             }
-            @foreach (var pack in report?.Packs ?? [])
+            @if (report is { Packs.Count: > 0 } || packSearch.Length > 0)
+            {
+                <input type="search" class="ci-input" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="packSearch" @bind:event="oninput" />
+            }
+            @if (report is not null && (MatchesPack(BuiltInName) || MatchesPack(L["ExtensionPointBuiltIn"])))
+            {
+                <div class="ci-cluster"><strong>@BuiltInName</strong> <Badge>@L["ExtensionPointBuiltIn"]</Badge></div>
+            }
+            @foreach (var pack in (report?.Packs ?? []).Where(p => MatchesPack(p.Name ?? p.PluginName) || MatchesPack(p.Key)))
             {
                 <div class="ci-stack ci-stack-sm" data-testid="plugin-acceleration-pack" data-pack="@pack.Key" data-ui-id="admin.ai-models.hardware.acceleration.pack" data-ui-key="@pack.Key">
                     <h3 class="ci-h4 ci-m0">@(pack.Name ?? pack.PluginName) <span class="ci-mono ci-xs ci-muted">@pack.Version</span></h3>

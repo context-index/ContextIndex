@@ -65,7 +65,7 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         });
         await LoadAsync(FakeResidentChatBackend.Alpha);
         await LoadAsync(FakeResidentChatBackend.Beta);
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=loaded");
         var alpha = Card(Page, FakeResidentChatBackend.Alpha);
         var hint = alpha.GetByTestId("runtime-one-slot");
         await Expect(hint).ToContainTextAsync("Only 1 chat at a time: further requests from you or other users wait in the queue.", new() { Timeout = 20_000 });
@@ -76,9 +76,10 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         var defaultField = Page.Locator("#ai-rt-default-parallel-input");
         await Expect(defaultField).ToBeFocusedAsync();
         await Expect(defaultField).ToBeInViewportAsync();
-        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/admin/ai-models#ai-rt-default-parallel-input$"));
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/ai-models\?tab=settings#ai-rt-default-parallel-input$"));
 
         // Beta has its own value: its link focuses beta's own field in the per-model settings.
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
         await Card(Page, FakeResidentChatBackend.Beta).GetByTestId("runtime-one-slot-link").ClickAsync();
         var own = Page.GetByTestId("ai-rt-model-dialog").Locator("#ai-rt-model-parallel-mem-beta");
         await Expect(own).ToBeFocusedAsync();
@@ -101,7 +102,7 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
     {
         await ResetAsync(r => r with { EnergySaving = false });
         await LoadAsync(FakeResidentChatBackend.Alpha);
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=loaded");
         var hint = Page.GetByTestId("runtime-energy-hint");
         await Expect(hint).ToContainTextAsync("Energy saving unloads models that nobody used for a while to free memory and power; they load again automatically when needed.",
             new() { Timeout = 20_000 });
@@ -121,7 +122,7 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
             Models = new Dictionary<string, ModelRuntimeOverride> { [FakeResidentChatBackend.Alpha] = new() { IdleUnloadMinutes = 90 } },
         });
         await LoadAsync(FakeResidentChatBackend.Alpha);
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=loaded");
         await Expect(Page.GetByTestId("runtime-energy-rule")).ToHaveTextAsync("On: idle models unload after 30 min; Nightly (20:00–06:00)", new() { Timeout = 20_000 });
         var card = Card(Page, FakeResidentChatBackend.Alpha);
         await Expect(card.GetByTestId("runtime-energy-model-rule")).ToHaveTextAsync("Own timeout: unloads after 90 min idle");
@@ -290,7 +291,7 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
             Models = new Dictionary<string, ModelRuntimeOverride> { [FakeResidentChatBackend.Beta] = new() { MaxParallelChats = 3, IdleUnloadMinutes = 10 } },
         });
         await Page.SetViewportSizeAsync(390, 844);
-        await GotoAsync("/culture/set?culture=ar&returnUrl=%2Fadmin%2Fai-models");
+        await GotoAsync("/culture/set?culture=ar&returnUrl=%2Fadmin%2Fai-models%3Ftab%3Dsettings");
         await WaitForInteractiveAsync();
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         var list = Page.GetByTestId("ai-model-runtime");
@@ -335,17 +336,20 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         await Fixture.Runtime.EjectAsync(ChatModelRef.Parse(FakeResidentChatBackend.Alpha), false, "admin", null);
         await LoadAsync(FakeResidentChatBackend.Alpha);
         await LoadAsync(FakeResidentChatBackend.Beta);
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=loaded");
         var card = Card(Page, FakeResidentChatBackend.Alpha);
         await card.GetByTestId("runtime-events").Locator("summary").ClickAsync();
         await Expect(card.GetByTestId("runtime-event").First).ToBeVisibleAsync(new() { Timeout = 20_000 });
 
         // "Delete model events older than": Never by default (the full audit).
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.settings']").ClickAsync();
         var retention = Page.GetByTestId("ai-event-retention");
         await Expect(retention).ToHaveValueAsync("0");
         await Expect(retention.Locator("option:checked")).ToHaveTextAsync("Never");
 
         // The full list: stored in the database, only this model's events, newest first.
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
+        await card.GetByTestId("runtime-events").Locator("summary").ClickAsync();
         await card.GetByTestId("runtime-all-events").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/ai-models/events\?model=mem%3Aalpha$"), new() { Timeout = 20_000 });
         await WaitForInteractiveAsync();
