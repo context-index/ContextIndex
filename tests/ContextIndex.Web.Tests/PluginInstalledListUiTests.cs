@@ -111,7 +111,6 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         Action<PluginInfo>? approved = null) =>
         context.Render<PluginInstalledList>(p => p
             .Add(c => c.Plugins, plugins.Select(plugin => plugin with { Lifecycle = PluginLifecycle.Describe(plugin, [], updates?.GetValueOrDefault(plugin.ExpectedPluginId)) }).ToList())
-            .Add(c => c.Focus, focus)
             .Add(c => c.OnApprove, (PluginInfo plugin) => approved?.Invoke(plugin)));
 
     private static IReadOnlyList<string> RowIds(IRenderedComponent<PluginInstalledList> cut) =>
@@ -135,8 +134,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
 
         // The plugins waiting for an approval come first, each with its Approve button.
         var first = RowIds(cut);
-        Assert.All(first, id => Assert.Equal(PluginStatuses.NotApproved, plugins.Single(p => PluginInstalledList.IdOf(p) == id).Status));
-        Assert.Equal(PluginInstalledList.DefaultPageSize, All(cut, "[data-testid=plugin-approve]").Count);
+        Assert.Equal(Enumerable.Range(1, 25).Select(i => $"acme.plugin-{i:000}"), first);
 
         // Every row once over the pages.
         var seen = new HashSet<string>(first);
@@ -164,63 +162,34 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugins.installed.search.used"));
         One(cut, "input[data-testid=plugin-installed-search]").Input("");
 
-        One(cut, "select[data-testid=plugin-installed-filter-status]").Change("pending");
-        Assert.Contains("50 of 250 plugins shown", One(cut, "[data-testid=plugin-installed-count]").TextContent, StringComparison.Ordinal);
-        Assert.All(All(cut, "[data-testid=plugin-card]"), r => Assert.Equal(PluginStatuses.NotApproved, r.GetAttribute("data-status")));
-        One(cut, "select[data-testid=plugin-installed-filter-status]").Change("");
-
-        One(cut, "select[data-testid=plugin-installed-filter-license]").Change("needed");
-        Assert.All(RowIds(cut), id => Assert.Equal("needed", PluginLifecycle.LicenceState(plugins.Single(p => p.ExpectedPluginId == id))));
-        Assert.Contains(All(cut, "[data-testid=plugin-status]"), chip => chip.TextContent.Trim() == "License needed");
-        One(cut, "select[data-testid=plugin-installed-filter-license]").Change("");
-
-        One(cut, "select[data-testid=plugin-installed-filter-publisher]").Change("Example GmbH");
-        Assert.Contains("125 of 250 plugins shown", One(cut, "[data-testid=plugin-installed-count]").TextContent, StringComparison.Ordinal);
-        One(cut, "select[data-testid=plugin-installed-filter-capability]").Change(PluginExtensionPoints.UiContributions);
-        Assert.Contains("125 of 250 plugins shown", One(cut, "[data-testid=plugin-installed-count]").TextContent, StringComparison.Ordinal);
-        One(cut, "select[data-testid=plugin-installed-filter-status]").Change("failed");
-        Assert.All(All(cut, "[data-testid=plugin-card]"), r => Assert.Equal(PluginStatuses.Failed, r.GetAttribute("data-status")));
-
+        One(cut, "[data-testid=plugin-filter][data-ui-key=failed]").Click();
+        Assert.All(All(cut, "[data-testid=plugin-card]"), row => Assert.Equal(PluginStatuses.Failed, row.GetAttribute("data-status")));
+        One(cut, "[data-testid=plugin-filter][data-ui-key=in-use]").Click();
+        Assert.All(All(cut, "[data-testid=plugin-status]"), chip => Assert.Equal("in-use", chip.GetAttribute("data-lifecycle")));
         One(cut, "input[data-testid=plugin-installed-search]").Input("no such plugin");
         Assert.NotNull(One(cut, "[data-testid=plugin-installed-no-match]"));
         One(cut, "[data-testid=plugin-installed-clear]").Click();
         Assert.Equal(PluginInstalledList.DefaultPageSize, All(cut, "[data-testid=plugin-card]").Count);
-        Assert.Equal(2, usage.Snapshot().GetValueOrDefault("feature:plugins.installed.filter.status"));
+        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugins.installed.filter.in-use"));
     }
 
     [Fact]
     public void A_row_expands_to_its_details_with_shortened_hashes_and_the_dependency_files_behind_one_summary()
     {
         var plugin = Plugin(1);
-        var cut = List([plugin, Plugin(2, dependencies: 3, dependenciesApproved: false)]);
+        var cut = context.Render<PluginInstalledDetails>(p => p.Add(c => c.Plugin, plugin).Add(c => c.TechnicalOnly, true));
 
-        var row = One(cut, "[data-plugin-id='acme.plugin-001']");
-        Assert.Equal("In use", row.QuerySelector("[data-testid=plugin-status]")!.TextContent.Trim());
-        Assert.Contains("Acme", cut.Markup, StringComparison.Ordinal);
-        One(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-expand]").Click();
-        Assert.Equal("true", One(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-expand]").GetAttribute("aria-expanded"));
-        Assert.NotNull(One(cut, "[data-plugin-id='acme.plugin-001'] [data-ui-id='admin.plugins.assemblies.card.details']"));
-
-        var sha = One(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-sha256]");
+        var sha = One(cut, "[data-testid=plugin-sha256]");
         Assert.Equal(plugin.Sha256, sha.GetAttribute("data-value"));
         Assert.Equal(plugin.Sha256[..8] + "…" + plugin.Sha256[^8..], sha.TextContent.Trim());
         Assert.NotEqual(plugin.Sha256, sha.TextContent.Trim());
 
         // Eight dependency files: one summary; the files themselves (with shortened hashes) only when it is opened.
-        var summary = One(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-dependencies-summary]");
+        var summary = One(cut, "[data-testid=plugin-dependencies-summary]");
         Assert.Equal("8 dependency files — all approved", summary.TextContent.Trim());
-        Assert.False(One(cut, "[data-plugin-id='acme.plugin-001'] details[data-testid=plugin-dependencies]").HasAttribute("open"));
-        Assert.Equal(8, All(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-dependency]").Count);
-        Assert.All(All(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-dependency-sha256]"), h => Assert.Contains("…", h.TextContent, StringComparison.Ordinal));
-        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugins.installed.details.opened"));
-
-        One(cut, "[data-plugin-id='acme.plugin-002'] [data-testid=plugin-expand]").Click();
-        Assert.Equal("3 dependency files — 3 not approved",
-            One(cut, "[data-plugin-id='acme.plugin-002'] [data-testid=plugin-dependencies-summary]").TextContent.Trim());
-
-        // Collapsing hides the details again.
-        One(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-expand]").Click();
-        Assert.Empty(All(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-details]"));
+        Assert.False(One(cut, "details[data-testid=plugin-dependencies]").HasAttribute("open"));
+        Assert.Equal(8, All(cut, "[data-testid=plugin-dependency]").Count);
+        Assert.All(All(cut, "[data-testid=plugin-dependency-sha256]"), h => Assert.Contains("…", h.TextContent, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -256,19 +225,11 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void A_deep_link_clears_the_filters_turns_to_the_rows_page_opens_it_and_asks_the_page_to_scroll_to_and_highlight_it()
+    public void A_row_links_to_the_details_page_without_opening_technical_data_on_the_overview()
     {
-        var plugins = Many(250);
-        var cut = List(plugins, focus: "acme.plugin-201");
-
-        var row = One(cut, "[data-plugin-id='acme.plugin-201']");
-        Assert.Equal(PluginStoreLinks.RowId("acme.plugin-201"), row.GetAttribute("id"));
-        Assert.Contains("is-highlighted", row.GetAttribute("class"), StringComparison.Ordinal);
-        Assert.NotNull(One(cut, "[data-plugin-id='acme.plugin-201'] [data-testid=plugin-details]"));
-        cut.WaitForAssertion(() => Assert.Contains(context.JSInterop.Invocations,
-            i => i.Identifier == "ci.reveal" && (string?)i.Arguments[0] == PluginStoreLinks.RowId("acme.plugin-201")));
-        Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugins.installed.deep-link"));
-        Assert.Equal("/admin/plugins/acme.plugin-201", PluginStoreLinks.Installed("acme.plugin-201"));
+        var cut = List(Many(20));
+        Assert.Equal(PluginStoreLinks.Installed("acme.plugin-001"), One(cut, "[data-plugin-id='acme.plugin-001'] a").GetAttribute("href"));
+        Assert.Empty(All(cut, "[data-testid=plugin-sha256]"));
     }
 
     [Fact]
@@ -316,8 +277,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
     {
         UseCulture("ar");
         var cut = List(Many(30), focus: "acme.plugin-002");
-        Assert.Contains("تجميعات المكوّنات الإضافية", One(cut, "#plugin-list-title").TextContent, StringComparison.Ordinal);
-        Assert.Contains("ملفات تبعيات", One(cut, "[data-plugin-id='acme.plugin-002'] [data-testid=plugin-dependencies-summary]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("المكوّنات الإضافية المثبّتة", One(cut, "#plugin-list-title").TextContent, StringComparison.Ordinal);
         Assert.Equal("قيد الاستخدام", One(cut, "[data-plugin-id='acme.plugin-002'] [data-testid=plugin-status]").TextContent.Trim());
         Assert.DoesNotContain("PluginInstalled", cut.Markup, StringComparison.Ordinal);
         Assert.DoesNotContain("PluginLicenseShort", cut.Markup, StringComparison.Ordinal);

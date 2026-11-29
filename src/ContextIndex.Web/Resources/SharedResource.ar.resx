@@ -862,7 +862,7 @@
   <data name="NoImpactFound" xml:space="preserve"><value>لم يُعثر على كيانات تابعة ضمن العمق المحدد.</value></data>
   <data name="NoLinks" xml:space="preserve"><value>لا توجد مشاريع مرتبطة.</value></data>
   <data name="NoPermissions" xml:space="preserve"><value>لا توجد أذونات صريحة. يمكن للمسؤولين الوصول إلى كل شيء؛ ويحتاج المستخدمون الآخرون إلى منح إذن.</value></data>
-  <data name="NoPluginAssemblies" xml:space="preserve"><value>لم يُعثر على تجميعات مكوّنات إضافية في دليل المكوّنات الإضافية.</value></data>
+  <data name="NoPluginAssemblies" xml:space="preserve"><value>لم تُثبّت أي مكوّنات إضافية بعد.</value></data>
   <data name="NoProfiles" xml:space="preserve"><value>لا توجد ملفات تضمين تعريفية.</value></data>
   <data name="NoProjectAccess" xml:space="preserve"><value>لا تملك حق الوصول إلى أي مشروع بعد، فاطلبه من أحد المسؤولين.</value></data>
   <data name="NoProjectsReaderHint" xml:space="preserve"><value>اطلب من أحد المسؤولين منحك حق الوصول إلى مشروع.</value></data>
@@ -909,12 +909,12 @@
   <data name="PermissionGranted" xml:space="preserve"><value>مُنح الإذن.</value></data>
   <data name="PermissionRevoked" xml:space="preserve"><value>أُبطل الإذن.</value></data>
   <data name="Plugin" xml:space="preserve"><value>المكوّن الإضافي</value></data>
-  <data name="PluginAssemblies" xml:space="preserve"><value>تجميعات المكوّنات الإضافية</value></data>
+  <data name="PluginAssemblies" xml:space="preserve"><value>المكوّنات الإضافية المثبّتة</value></data>
   <data name="PluginLoading" xml:space="preserve"><value>تحميل المكوّنات الإضافية</value></data>
   <data name="PluginLoadingDisabled" xml:space="preserve"><value>معطَّل (ContextIndex:Plugins:Enabled = false)</value></data>
   <data name="PluginLoadingEnabled" xml:space="preserve"><value>مفعَّل للتجميعات المعتمدة</value></data>
   <data name="PluginsDirectory" xml:space="preserve"><value>المكوّنات الإضافية</value></data>
-  <data name="PluginsSubtitle" xml:space="preserve"><value>محلِّلات وموصلات ومزوّدو تضمين خارجيون. لا تُحمَّل إلا التجميعات المراجَعة التي لها تجزئة SHA-256 معتمدة.</value></data>
+  <data name="PluginsSubtitle" xml:space="preserve"><value>أضف ميزات إلى ContextIndex. لا تعمل المكوّنات الإضافية إلا بعد موافقتك عليها.</value></data>
   <data name="PostgresConnectionHint" xml:space="preserve"><value>مثلًا Host=db;Database=contextindex;Username=contextindex;Password=…  (يتطلب الامتداد pgvector)</value></data>
   <data name="PostgresNotAvailable" xml:space="preserve"><value>PostgreSQL غير مضمَّن في هذا التثبيت. لتفعيله، انشر تجميعة مزوّد PostgreSQL مع المضيف.</value></data>
   <data name="Prefix" xml:space="preserve"><value>البادئة</value></data>
@@ -7667,4 +7667,16 @@
   <data name="PluginNext_settings" xml:space="preserve"><value>فتح الإعدادات</value></data>
   <data name="PluginNext_technical" xml:space="preserve"><value>عرض السبب</value></data>
   <data name="PluginNext_update" xml:space="preserve"><value>تحديث</value></data>
+  <data name="PluginAttentionTitle" xml:space="preserve"><value>يتطلب انتباهك</value></data>
+  <data name="PluginAttentionRenew" xml:space="preserve"><value>تجديد الترخيص</value></data>
+  <data name="PluginsUploadPackage" xml:space="preserve"><value>رفع حزمة</value></data>
+  <data name="PluginFilter_all" xml:space="preserve"><value>الكل</value></data>
+  <data name="PluginFilter_attention" xml:space="preserve"><value>يتطلب الانتباه</value></data>
+  <data name="PluginFilter_in-use" xml:space="preserve"><value>قيد الاستخدام</value></data>
+  <data name="PluginFilter_switched-off" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="PluginFilter_updates" xml:space="preserve"><value>التحديثات</value></data>
+  <data name="PluginFilter_failed" xml:space="preserve"><value>تعذّر تشغيلها</value></data>
+  <data name="PluginSortLabel" xml:space="preserve"><value>ترتيب حسب</value></data>
+  <data name="PluginSortName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="PluginSortRecent" xml:space="preserve"><value>المثبّتة حديثًا</value></data>
 </root>

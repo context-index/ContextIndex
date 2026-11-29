@@ -1,0 +1,19 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Infrastructure.Plugins
+
+@if (Groups.Count > 0)
+{
+    <Section Title="@L["PluginAttentionTitle"]" data-ui-id="admin.plugins.attention" data-testid="plugin-approve-pending">
+        <div class="ci-cluster">
+            @foreach (var group in Groups)
+            {
+                var first = group.First();
+                <a class="ci-link" href="@Link(group.Key, first.Plugin)" @onclick="@(() => CountFeature("plugins.attention." + group.Key + ".clicked"))"
+                   data-testid="plugin-attention-action" data-ui-id="admin.plugins.attention.action" data-ui-key="@group.Key">
+                    @L[Label(group.Key)] (@group.Count())
+                </a>
+            }
+        </div>
+    </Section>
+}

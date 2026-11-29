@@ -862,7 +862,7 @@
   <data name="NoImpactFound" xml:space="preserve"><value>Seçili derinlik içinde bağımlı varlık bulunamadı.</value></data>
   <data name="NoLinks" xml:space="preserve"><value>Bağlantılı proje yok.</value></data>
   <data name="NoPermissions" xml:space="preserve"><value>Açık izin yok. Yöneticiler her şeye erişebilir; diğer kullanıcıların bir izin verilmesine ihtiyacı vardır.</value></data>
-  <data name="NoPluginAssemblies" xml:space="preserve"><value>Eklentiler dizininde eklenti derlemesi bulunamadı.</value></data>
+  <data name="NoPluginAssemblies" xml:space="preserve"><value>Henüz eklenti yüklenmedi.</value></data>
   <data name="NoProfiles" xml:space="preserve"><value>Embedding profili yok.</value></data>
   <data name="NoProjectAccess" xml:space="preserve"><value>Henüz proje erişimi yok – bir yöneticiye başvurun.</value></data>
   <data name="NoProjectsReaderHint" xml:space="preserve"><value>Bir yöneticiden size bir projeye erişim vermesini isteyin.</value></data>
@@ -909,12 +909,12 @@
   <data name="PermissionGranted" xml:space="preserve"><value>İzin verildi.</value></data>
   <data name="PermissionRevoked" xml:space="preserve"><value>İzin iptal edildi.</value></data>
   <data name="Plugin" xml:space="preserve"><value>Eklenti</value></data>
-  <data name="PluginAssemblies" xml:space="preserve"><value>Eklenti derlemeleri</value></data>
+  <data name="PluginAssemblies" xml:space="preserve"><value>Yüklü eklentiler</value></data>
   <data name="PluginLoading" xml:space="preserve"><value>Eklenti yükleme</value></data>
   <data name="PluginLoadingDisabled" xml:space="preserve"><value>Devre dışı (ContextIndex:Plugins:Enabled = false)</value></data>
   <data name="PluginLoadingEnabled" xml:space="preserve"><value>Onaylı derlemeler için etkin</value></data>
   <data name="PluginsDirectory" xml:space="preserve"><value>Eklentiler</value></data>
-  <data name="PluginsSubtitle" xml:space="preserve"><value>Harici analizciler, bağlayıcılar ve embedding sağlayıcıları. Yalnızca onaylı bir SHA-256 özetine sahip, incelenmiş derlemeler yüklenir.</value></data>
+  <data name="PluginsSubtitle" xml:space="preserve"><value>ContextIndex’e özellikler ekleyin. Eklentiler ancak onayınızdan sonra çalışır.</value></data>
   <data name="PostgresConnectionHint" xml:space="preserve"><value>ör. Host=db;Database=contextindex;Username=contextindex;Password=…  (pgvector uzantısını gerektirir)</value></data>
   <data name="PostgresNotAvailable" xml:space="preserve"><value>PostgreSQL bu kurulumun parçası değil. Etkinleştirmek için PostgreSQL sağlayıcı derlemesini ana uygulamayla birlikte dağıtın.</value></data>
   <data name="Prefix" xml:space="preserve"><value>Önek</value></data>
@@ -7667,4 +7667,16 @@
   <data name="PluginNext_settings" xml:space="preserve"><value>Ayarları aç</value></data>
   <data name="PluginNext_technical" xml:space="preserve"><value>Nedeni göster</value></data>
   <data name="PluginNext_update" xml:space="preserve"><value>Güncelle</value></data>
+  <data name="PluginAttentionTitle" xml:space="preserve"><value>İlgilenmeniz gerekiyor</value></data>
+  <data name="PluginAttentionRenew" xml:space="preserve"><value>Lisansı yenile</value></data>
+  <data name="PluginsUploadPackage" xml:space="preserve"><value>Paket yükle</value></data>
+  <data name="PluginFilter_all" xml:space="preserve"><value>Tümü</value></data>
+  <data name="PluginFilter_attention" xml:space="preserve"><value>İşlem gerekenler</value></data>
+  <data name="PluginFilter_in-use" xml:space="preserve"><value>Kullanımda</value></data>
+  <data name="PluginFilter_switched-off" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="PluginFilter_updates" xml:space="preserve"><value>Güncellemeler</value></data>
+  <data name="PluginFilter_failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="PluginSortLabel" xml:space="preserve"><value>Sıralama ölçütü</value></data>
+  <data name="PluginSortName" xml:space="preserve"><value>Ad</value></data>
+  <data name="PluginSortRecent" xml:space="preserve"><value>Son yüklenenler</value></data>
 </root>
