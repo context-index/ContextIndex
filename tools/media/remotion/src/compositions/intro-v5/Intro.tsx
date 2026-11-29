@@ -7,18 +7,20 @@ import {Bookend} from './scenes/Bookend';
 import {Chat} from './scenes/Chat';
 import {Graph} from './scenes/Graph';
 import {Indexing} from './scenes/Indexing';
+import {Mcp} from './scenes/Mcp';
 import {Models} from './scenes/Models';
 import {Search} from './scenes/Search';
 import timeline from './timeline.json';
 
 const scenes = {
-  opening: {name: 'An index for local AI', component: () => <Bookend />},
+  opening: {name: 'An index for your MCP client', component: () => <Bookend />},
   indexing: {name: 'Index the Gin repository', component: Indexing},
+  mcp: {name: 'Use the index from a coding assistant', component: Mcp},
   search: {name: 'Search for path parameters', component: Search},
   models: {name: 'Load the local model', component: Models},
   chat: {name: 'Read the cited passage', component: Chat},
   graph: {name: 'Follow the verified calls', component: Graph},
-  end: {name: 'An answer with cited sources', component: () => <Bookend closing />},
+  end: {name: 'Connect your assistant through MCP', component: () => <Bookend closing />},
 } satisfies Record<string, {name: string; component: React.ComponentType<{duration: number}>}>;
 
 export type IntroProps = {voice: boolean};
@@ -39,7 +41,7 @@ export const Intro: React.FC<IntroProps> = ({voice}) => {
           </Sequence>
         );
       })}
-      {hasVoice ? <Html5Audio src={staticFile('voice.wav')} /> : null}
+      {hasVoice ? <Html5Audio src={`${staticFile('voice.wav')}?v=${timeline.voiceSha256 ?? ''}`} /> : null}
     </AbsoluteFill>
   );
 };

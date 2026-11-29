@@ -13,6 +13,7 @@ Usage: python scripts/intro-tour/build-timeline.py [--silent]
        python scripts/intro-tour/build-timeline.py --intro intro-v5 [--silent]
 """
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -87,7 +88,7 @@ def main() -> None:
     args = parser.parse_args()
     silent = args.silent
     v5 = args.intro == "intro-v5"
-    choreography = {"opening": 80, "indexing": 220, "search": 220, "models": 300, "chat": 220, "graph": 220, "end": 40} if v5 else ANIM
+    choreography = {"opening": 80, "indexing": 220, "mcp": 190, "search": 220, "models": 300, "chat": 220, "graph": 220, "end": 40} if v5 else ANIM
     gap, opening_gap, closing_gap = (0.38, 0.7, 0.68) if v5 else (GAP, OPEN_TO_PRODUCT, BEFORE_CLOSE)
     public = PROJECT / "public" / args.intro
     root = PROJECT / "out" / args.intro
@@ -178,6 +179,10 @@ def main() -> None:
     }
     if v5:
         timeline["timing"] = "provisional" if silent else "measured"
+        timeline["voiceSha256"] = None
+        if not silent:
+            with (public / "voice.wav").open("rb") as voice:
+                timeline["voiceSha256"] = hashlib.file_digest(voice, "sha256").hexdigest()
     (PROJECT / "src" / "compositions" / args.intro / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
     for p, s in zip(placed, scenes):
         print(f"{p['id']:10s} voice {p['start']:6.2f}-{p['end']:6.2f}  scene {s['from']:4d}+{s['duration']:4d}  pace {s['pace']:.2f}")

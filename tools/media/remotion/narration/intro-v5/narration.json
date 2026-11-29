@@ -17,8 +17,8 @@
       "id": "open",
       "scene": "opening",
       "holdAfterFrames": 6,
-      "text": "How does a local AI find the right lines in your project? ContextIndex turns code and documentation into a searchable index. Let’s follow the evidence.",
-      "say": "How does a local AI find the right lines in your project? Context Index turns code and documentation into a searchable index. Let’s follow the evidence."
+      "text": "ContextIndex connects your coding assistant to indexed code and documentation through the Model Context Protocol, or MCP.",
+      "say": "Context Index connects your coding assistant to indexed code and documentation through the Model Context Protocol, or MCP."
     },
     {
       "id": "index",
@@ -26,6 +26,12 @@
       "holdAfterFrames": 39,
       "text": "First, index the project. ContextIndex scans the files, extracts their contents, and connects the symbols it finds. Watch the stage counts advance until the run finishes.",
       "say": "First, index the project. Context Index scans the files, extracts their contents, and connects the symbols it finds. Watch the stage counts advance until the run finishes."
+    },
+    {
+      "id": "mcp",
+      "scene": "mcp",
+      "holdAfterFrames": 6,
+      "text": "Your assistant searches Gin with a read-only tool. The result gives a file path and line range. A second tool opens the cited passage."
     },
     {
       "id": "search",
@@ -54,7 +60,7 @@
     {
       "id": "close",
       "scene": "end",
-      "text": "Index your own project, ask your local AI a question, and open the cited lines to check its answer."
+      "text": "Connect your assistant through MCP. Check the cited lines."
     }
   ]
 }
