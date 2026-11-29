@@ -12,10 +12,8 @@
 <BrandedPageTitle>@L["PluginStoreTitle"]</BrandedPageTitle>
 
 <div class="ci-page" data-ui-id="admin.plugins.store">
-    <PageHeader Title="@L["PluginStoreTitle"]" Subtitle="@L["PluginStoreHint"]">
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Plug" Href="admin/plugins" OnClick="@(() => CountFeature("plugin-store.installed.opened"))"
-                data-testid="plugin-store-installed-link" data-ui-id="admin.plugins.store.installed-link">@L["PluginStoreManageInstalled"]</Button>
-    </PageHeader>
+    <PluginTabs Active="store" />
+    <PageHeader Title="@L["PluginStoreTitle"]" Subtitle="@L["PluginStoreHint"]" />
 
     <PluginStoreBrowse @ref="storeBrowse" PluginsEnabled="@pluginsEnabled" @bind-Highlight="Plugin" Cloud="cloudState" OnInstalled="InstalledAsync"
                        OnCloudAction="CloudActionAsync" OnRetry="RetryAsync" />

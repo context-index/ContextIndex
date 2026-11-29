@@ -27,8 +27,8 @@ public sealed class SideNavUiTests : IAsyncDisposable
         ("Monitoring", ["/indexing", "/operations", "/monitoring/system", "/monitoring/mcp", "/monitoring/chat", "/monitoring/api", "/monitoring/tokens", "/monitoring/search",
             "/reports", "/account/usage", "/account/notifications"]),
         ("NavAi", ["/admin/models", "/admin/ai-models", "/monitoring/models"]),
-        ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys", "/admin/oauth-clients", "/admin/plugins"]),
-        ("Administration", ["/admin/plugins/store", "/admin/users", "/admin/sign-in", "/admin/audit", "/admin/diagnostics", "/admin/monitoring", "/admin/observability", "/admin/logs", "/admin/notifications", "/admin/database-connections",
+        ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys", "/admin/oauth-clients"]),
+        ("Administration", ["/admin/plugins", "/admin/users", "/admin/sign-in", "/admin/audit", "/admin/diagnostics", "/admin/monitoring", "/admin/observability", "/admin/logs", "/admin/notifications", "/admin/database-connections",
             "/admin/database", "/admin/settings", "/admin/usage-statistics", "/admin/updates"]),
     ];
 
@@ -110,7 +110,7 @@ public sealed class SideNavUiTests : IAsyncDisposable
         var navigation = context.Services.GetRequiredService<NavigationManager>();
         navigation.NavigateTo("/admin/plugins/store?plugin=contextindex.dark-mode");
         var cut = Render(administrator: true);
-        Assert.Equal(["/admin/plugins/store"], All(cut, "a.ci-nav-active").Select(a => a.GetAttribute("href")));
+        Assert.Equal(["/admin/plugins"], All(cut, "a.ci-nav-active").Select(a => a.GetAttribute("href")));
         navigation.NavigateTo("/admin/plugins?tab=installed#plugin-catalog");
         cut.Render();
         Assert.Equal(["/admin/plugins"], All(cut, "a.ci-nav-active").Select(a => a.GetAttribute("href")));
@@ -142,7 +142,7 @@ public sealed class SideNavUiTests : IAsyncDisposable
         Assert.Equal("NavAi", NavCatalog.Find("monitoring/models?range=24h")!.Value.Section.LabelKey);
         Assert.Equal("Monitoring", NavCatalog.Find("monitoring/chat")!.Value.Section.LabelKey);
         Assert.Equal("Monitoring", NavCatalog.Find("reports")!.Value.Section.LabelKey);
-        Assert.Equal("NavDevelopers", NavCatalog.Find("admin/plugins/sample")!.Value.Section.LabelKey);
+        Assert.Equal("Administration", NavCatalog.Find("admin/plugins/sample")!.Value.Section.LabelKey);
         Assert.True(NavCatalog.IsNewTab("/api/docs"));
         Assert.False(NavCatalog.IsNewTab("/developers"));
         Assert.Single(NavCatalog.Sections.SelectMany(s => s.Entries), e => e.NewTab);

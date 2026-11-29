@@ -301,16 +301,19 @@ public sealed partial class DocsPartC
     private async Task CapturePluginsAsync(IPage page, DocsVariant variant)
     {
         await GotoAsync(page, "/admin/plugins");
-        await page.Locator("[data-testid=plugin-publishers] tbody tr").First.WaitForAsync();
-        await SettleAsync(page);
+        await page.Locator("[data-ui-id='admin.plugins.tabs']").WaitForAsync();
         await PageAsync(page, variant, "plugins/page", "/admin/plugins", new Regions
         {
-            { "loading", "[data-testid=plugin-loading]" },
-            { "how-to", ".ci-grid-2 > section:nth-child(2)" },
-            { "install", "[data-testid=plugin-install]" },
+            { "tabs", "[data-ui-id='admin.plugins.tabs']" },
             { "assemblies", "[data-testid=plugin-list]" },
-            { "approvals", "[data-testid=plugin-approvals]" },
-        }, until: "[data-testid=plugin-publishers]", below: 60, fade: true);
+        });
+        await DetailAsync(page, variant, "plugins/tabs", "[data-ui-id='admin.plugins.tabs']");
+        await page.GetByTestId("plugin-upload-open").ClickAsync();
+        await DetailAsync(page, variant, "plugins/install-unavailable", "[data-testid=plugin-install]");
+        await page.Keyboard.PressAsync("Escape");
+        await CapturePluginStoreAsync(page, variant);
+        await GotoAsync(page, "/admin/plugins/settings");
+        await DetailAsync(page, variant, "plugins/settings", "[data-ui-id='admin.plugins.settings']");
         await DetailAsync(page, variant, "plugins/loading", "[data-testid=plugin-loading]", new Regions
         {
             { "state", ".ci-status" },
@@ -319,8 +322,6 @@ public sealed partial class DocsPartC
             { "approved-hashes", ".ci-section-body > p.ci-small" },
             { "directory", ".ci-section-body > .ci-stack" },
         });
-        await DetailAsync(page, variant, "plugins/install-unavailable", "[data-testid=plugin-install]");
-        await CapturePluginStoreAsync(page, variant);
         await DetailAsync(page, variant, "plugins/publishers", "[data-testid=plugin-publishers]", new Regions
         {
             { "add", "[data-testid=plugin-publisher-add]" },
@@ -378,6 +379,7 @@ public sealed partial class DocsPartC
     /// </summary>
     private async Task CapturePluginCatalogLockedAsync(IPage page, DocsVariant variant)
     {
+        await GotoAsync(page, "/admin/plugins/settings");
         const string locked = "[data-testid=plugin-catalog-locked]";
         if (await page.Locator(locked).CountAsync() == 0)
         {
@@ -398,7 +400,7 @@ public sealed partial class DocsPartC
     private async Task CapturePluginDataAsync(IPage page, DocsVariant variant)
     {
         const string section = "section[data-testid=plugin-data]";
-        await GotoAsync(page, "/admin/plugins");
+        await GotoAsync(page, "/admin/plugins/settings");
         await page.Locator("[data-testid=plugin-data-row]").First.WaitForAsync(new() { Timeout = 60_000 });
         await DetailAsync(page, variant, "plugins/data", section, new Regions
         {
@@ -434,6 +436,8 @@ public sealed partial class DocsPartC
     /// </summary>
     private async Task CapturePluginVersionLockstepAsync(IPage page, DocsVariant variant)
     {
+        await GotoAsync(page, "/admin/plugins");
+        if (await page.Locator("[data-testid=plugin-host-version]").CountAsync() == 0) return;
         await page.Locator("[data-testid=plugin-host-version]").ScrollIntoViewIfNeededAsync();
         await SettleAsync(page);
         await DetailAsync(page, variant, "plugins/host-version", "[data-testid=plugin-host-version]", new Regions

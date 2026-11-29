@@ -155,7 +155,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     [Fact]
     public async Task The_supported_languages_show_the_analysis_level_analyzer_and_features_on_this_machine()
     {
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         var languages = Page.Locator("[data-testid=supported-languages]");
         ILocator Row(string id) => languages.Locator("tbody tr").Filter(new() { Has = Page.Locator($"[data-language={id}]") });
         await Expect(Page.GetByTestId("tree-sitter-status")).ToHaveAttributeAsync("data-state", "active");
@@ -187,7 +187,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Page.SetViewportSizeAsync(1440, 3400);
         foreach (var culture in new[] { "en", "ar" })
         {
-            await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
+            await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins%2Fsettings");
             await Expect(Page.GetByTestId("tree-sitter-status")).ToBeVisibleAsync();
             foreach (var theme in new[] { "light", "dark" })
             {
@@ -196,7 +196,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
                 await languages.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory, $"supported-languages-{culture}-{theme}.png") });
             }
         }
-        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins%2Fsettings");
     }
 
     [Fact]
@@ -208,7 +208,6 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(Page.GetByTestId("plugin-install")).ToContainTextAsync("Drop a plugin package (.cipkg) here");
         await Expect(Page.GetByTestId("plugin-instance-id")).ToHaveTextAsync(new Regex("^[0-9a-f-]{36}$"));
         var policy = Page.GetByTestId("plugin-policy-unverified");
-        await Expect(policy).Not.ToBeCheckedAsync();
 
         // Unsigned packages are refused while only trusted publishers are allowed.
         AllowConsoleError("Validation failed");
@@ -219,6 +218,8 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
 
         // Allowing unverified packages asks for confirmation and shows a warning.
         await Page.Keyboard.PressAsync("Escape");
+        await GotoAsync("/admin/plugins/settings");
+        await Expect(policy).Not.ToBeCheckedAsync();
         await policy.CheckAsync();
         await ConfirmDialogAsync("Allow");
         await ExpectSnackbarAsync("The package policy was saved.");
@@ -240,7 +241,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await ExpandAsync(card);
         await Expect(Page.GetByTestId("plugin-verification")).ToHaveTextAsync("Unsigned – unverified publisher");
         await Expect(Page.GetByTestId("plugin-unverified-warning")).ToBeVisibleAsync();
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
 
         // Update: version 1 keeps running until version 2 is approved, then the switch happens without a restart.
@@ -251,22 +252,26 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Update installed – approve to switch");
         await ExpandAsync(card);
         await Expect(Page.GetByTestId("plugin-active-version")).ToHaveTextAsync("1.0.0");
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
+        await GotoAsync("/admin/plugins");
         await ScreenshotAsync("update-available");
         await card.GetByTestId("plugin-approve").ClickAsync();
         await Expect(Page.Locator("[data-testid=plugin-approve-dialog]")).ToContainTextAsync("Version 1.0.0 keeps running until this update is approved");
         await ApproveInDialogAsync("acme.lines");
         await ExpectSnackbarAsync("updated to version 2.0.0 without a restart");
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("In use");
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("2.0.0");
 
+        await GotoAsync("/admin/plugins");
         // Remove (in the row's menu): deactivated and deleted at runtime.
         await card.GetByTestId("plugin-actions").ClickAsync();
         await card.GetByTestId("plugin-uninstall").ClickAsync();
         await ConfirmDialogAsync("Remove");
         await ExpectSnackbarAsync("acme.lines was removed without a restart.");
         await Expect(CardOf("acme.lines")).ToHaveCountAsync(0);
+        await GotoAsync("/admin/plugins/settings");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToHaveCountAsync(0);
         Assert.False(Directory.Exists(Path.Combine(Server.DataDirectory, "plugins", "acme.lines")));
 
@@ -280,7 +285,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     {
         Directory.CreateDirectory(work);
         var publisher = PublisherKeys.Generate();
-        await GotoAsync("/admin/plugins");
+        await GotoAsync("/admin/plugins/settings");
 
         // Trust the publisher: the fingerprint has to be confirmed.
         await Page.GetByTestId("plugin-publisher-add").ClickAsync();
@@ -364,7 +369,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     [InlineData("ar")]
     public async Task The_licenses_section_and_its_settings_keep_the_card_padding(string culture)
     {
-        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
+        await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins%2Fsettings");
         var licenses = Page.Locator("[data-ui-id='admin.plugins.licenses']");
         var settings = Page.GetByTestId("plugin-license-settings");
         await Expect(Page.GetByTestId("plugin-licenses-empty")).ToBeVisibleAsync();
@@ -418,7 +423,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
             Assert.True(layout.Gap >= 12, $"The empty state is {layout.Gap:0.#} px from the settings heading at {width} px ({culture}).");
             Assert.True(layout.Overflow <= 0, $"The page scrolls sideways by {layout.Overflow} px at {width} px ({culture}).");
         }
-        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins%2Fsettings");
     }
 
     private sealed class LicensesLayout

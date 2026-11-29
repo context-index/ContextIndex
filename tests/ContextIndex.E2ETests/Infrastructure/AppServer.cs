@@ -273,6 +273,8 @@ public sealed partial class AppServer : IAsyncDisposable
                 // before any other hosted service (indexing coordinator, maintenance) starts.
                 services.Insert(0, ServiceDescriptor.Singleton<IHostedService, DatabaseInitializerHostedService>());
                 if (options.HashEmbeddings) services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
+                if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_EPHEMERAL_KEYS") == "1")
+                    services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
                 options.ConfigureServices?.Invoke(services);
             });
         }

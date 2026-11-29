@@ -6,13 +6,12 @@
 @using ContextIndex.Modules.Indexing.Analysis
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
 @using ContextIndex.Analyzers.Code
-@inject AnalyzerRegistry Registry
-@inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
 @inject IJSRuntime JS
 
 <BrandedPageTitle>@L["Plugins"]</BrandedPageTitle>
 
 <div class="ci-page" data-ui-id="admin.plugins">
+    <PluginTabs Active="installed" />
     <PageHeader Title="@L["Plugins"]" Subtitle="@L["PluginsSubtitle"]">
         <Button Variant="ButtonVariant.Primary" Href="@PluginStoreLinks.Store" Icon="@Icons.Plug" data-testid="plugins-open-store" data-ui-id="admin.plugins.installed.browse">@L["PluginStoreOpen"]</Button>
         <Menu AriaLabel="@L["Actions"]" TestId="plugins-menu">
@@ -67,203 +66,7 @@
         <PluginHostVersionSection OnUpdated="LoadAsync" />
     </section>
 
-    <section class="ci-stack ci-plugins-group" id="plugins-advanced" aria-labelledby="plugins-advanced-title" data-testid="plugins-advanced" data-ui-id="admin.plugins.advanced">
-        <h2 id="plugins-advanced-title" class="ci-plugins-group-title">@L["PluginsGroupAdvanced"]</h2>
-        <PluginLicensesSection Licenses="licenseEntries" OnChanged="LoadAsync" />
 
-        <Section Flush="true" data-testid="plugin-approvals">
-            <TitleContent>@L["PluginApprovals"] <Badge>@approvals.Count</Badge></TitleContent>
-            <ChildContent>
-                <DataTable Items="approvals" Caption="@L["PluginApprovals"]" MinWidth="820px">
-                    <HeaderContent>
-                        <th scope="col">@L["Plugin"]</th>
-                        <th scope="col">SHA-256</th>
-                        <th scope="col">@L["PluginApproval"]</th>
-                        <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
-                    </HeaderContent>
-                    <RowTemplate>
-                        <td>
-                            <span class="ci-cell-title">@(context.DisplayName ?? context.PluginId ?? "–")</span>
-                            <div class="ci-cell-sub ci-mono ci-break">@context.Path</div>
-                        </td>
-                        <td><span class="ci-mono ci-xs ci-break">@context.Sha256</span></td>
-                        <td>
-                            @if (context.Source == "configuration")
-                            {
-                                <Badge Variant="BadgeVariant.Outline">@L["PluginApprovedByConfiguration"]</Badge>
-                                <div class="ci-help">@L["PluginConfigurationReadOnly"]</div>
-                            }
-                            else
-                            {
-                                <span>@L["PluginApprovedByAt", context.ApprovedBy ?? "", Ui.Date(context.ApprovedAt)]</span>
-                                @if (!string.IsNullOrEmpty(context.Note))
-                                {
-                                    <div class="ci-help ci-break">@context.Note</div>
-                                }
-                            }
-                            @if (!context.MatchesDiscoveredFile)
-                            {
-                                <div class="ci-help">@L["PluginApprovalNoFile"]</div>
-                            }
-                        </td>
-                        <td class="ci-actions">
-                            @if (context.Source == "database")
-                            {
-                                <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" OnClick="() => RevokeAsync(context.Sha256, context.PluginId ?? context.Sha256)" Disabled="busy">@L["Revoke"]</Button>
-                            }
-                        </td>
-                    </RowTemplate>
-                    <EmptyContent><span class="ci-muted">@L["PluginNoApprovals"]</span></EmptyContent>
-                </DataTable>
-            </ChildContent>
-        </Section>
-
-        <PluginDataSection />
-        <div class="ci-grid-2">
-            <Section Title="@L["PluginLoading"]" data-testid="plugin-loading">
-                <StatusChip Kind="@(enabled ? StatusKind.Success : StatusKind.Disabled)" Label="@(enabled ? L["PluginLoadingEnabled"] : L["PluginLoadingDisabled"])" />
-                @if (!enabled)
-                {
-                    <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-loading-disabled">@L["PluginEnableHowTo"]</Callout>
-                    <CodeBlock Code="ContextIndex__Plugins__Enabled=true" Language="env" Title="@L["PluginEnvironmentVariable"]" />
-                }
-                <p class="ci-small">@L["PluginConfigurationApprovals", configurationApprovals]</p>
-                <div class="ci-stack ci-stack-xs">
-                    <span class="ci-label">@L["PluginsDirectoryLabel"]</span>
-                    <span class="ci-mono ci-small ci-muted ci-break">@directory</span>
-                </div>
-            </Section>
-            <Section Title="@L["HowToApprovePlugin"]">
-                <Callout Tone="Tone.Warning" Icon="@Icons.Shield">@L["PluginPermissionsWarning"]</Callout>
-                <p class="ci-small">@L["PluginApprovalSteps"]</p>
-                <p class="ci-small ci-text-2">@L["PluginReindexGuidance"]</p>
-            </Section>
-        </div>
-
-        <PluginCatalogSection @ref="catalogSection" OnChanged="CatalogChangedAsync" />
-        <PluginPublisherKeys Publishers="publishers" Policy="policy" OnChanged="LoadAsync" />
-
-        @* Extension points of plugin API 1.3 (licensed plugins) and the vector spaces and compositions they manage (rebuilt when a selection
-           changes, so they show whether their plugin is in use). *@
-        @* Every section below updates live (PluginLiveComponent): after an install, approval, revocation, removal or a selection change. *@
-        <Section Title="@L["PluginFeaturesHeading"]" Id="plugin-extension-points" data-ui-id="admin.plugins.features-link">
-            <a class="ci-link" href="@PluginStoreLinks.Features">@L["PluginFeatures"]</a>
-        </Section>
-        <PluginDevicePoolSection />
-        <PluginAccelerationSection />
-        <PluginVectorSpacesSection />
-        <PluginCompositionsSection />
-        <div class="ci-page-grid">
-            <Section Flush="true" data-testid="analyzer-registry">
-                <TitleContent>@L["AnalyzerRegistry"] <Badge>@analyzers.Count</Badge></TitleContent>
-                <ChildContent>
-                    <DataTable Items="analyzers" Caption="@L["AnalyzerRegistry"]" MinWidth="320px">
-                        <HeaderContent>
-                            <SortHeader Title="@L["Analyzer"]" SortBy="a => a.DisplayName" />
-                            <SortHeader Title="@L["Type"]" SortBy="a => a.Type" Class="ci-col-sm" />
-                            <th scope="col" class="ci-col-md">@L["Version"]</th>
-                            <SortHeader Title="@L["Origin"]" SortBy="a => a.Origin" Class="ci-col-md" />
-                            <th scope="col">@L["Status"]</th>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <td>
-                                <span class="ci-cell-title">@context.DisplayName</span>
-                                <div class="ci-cell-sub ci-mono ci-break">@context.Id</div>
-                                <div class="ci-cell-sub ci-merge-md"><span class="ci-mono">@context.Version</span> · @context.Origin</div>
-                            </td>
-                            <td class="ci-col-sm"><Badge Mono="true">@context.Type</Badge></td>
-                            <td class="ci-col-md"><span class="ci-mono">@context.Version</span></td>
-                            <td class="ci-col-md">@context.Origin</td>
-                            <td><StatusChip Kind="@(context.Enabled ? StatusKind.Success : StatusKind.Warning)" Label="@(context.Enabled ? L["Active"] : L["CircuitOpen"])" /></td>
-                        </RowTemplate>
-                    </DataTable>
-                </ChildContent>
-            </Section>
-            <Section Flush="true" Class="ci-span-all" data-testid="supported-languages">
-                <TitleContent>@L["SupportedLanguages"] <Badge>@languages.Count</Badge></TitleContent>
-                <ChildContent>
-                    <div class="ci-supported-languages-hint">
-                        <p class="ci-help ci-m0">
-                            @L["SupportedLanguagesHint"]
-                            <a href="admin/settings#settings-code-extensions" class="ci-link" data-testid="supported-languages-settings">@L["SupportedLanguagesSettingsLink"]</a>
-                        </p>
-                        <div class="ci-tree-sitter-status" data-testid="tree-sitter-status" data-state="@TreeSitterSummary">
-                            @if (!treeSitterEnabled)
-                            {
-                                <StatusChip Kind="StatusKind.Disabled" Label="@L["TreeSitterOff"]" />
-                                <span class="ci-help">@L["TreeSitterOffHint", CodeAnalysisCatalog.TreeSitterSwitch]</span>
-                            }
-                            else if (treeSitterFailed.Count == 0)
-                            {
-                                <StatusChip Kind="StatusKind.Success" Label="@L["TreeSitterActive"]" />
-                                <span class="ci-help">@L["TreeSitterActiveHint", treeSitterLoaded.Count]</span>
-                            }
-                            else
-                            {
-                                <StatusChip Kind="StatusKind.Warning" Label="@L["TreeSitterUnavailable"]" />
-                                <span class="ci-help">@L["TreeSitterUnavailableHint", treeSitterLoaded.Count, CodeAnalysisCatalog.TreeSitterGrammars.Count]</span>
-                            }
-                        </div>
-                    </div>
-                    <DataTable Items="languages" Caption="@L["SupportedLanguages"]" MinWidth="880px" Paginate="false" Dense="true">
-                        <HeaderContent>
-                            <SortHeader Title="@L["Language"]" SortBy="l => l.Language.DisplayName" />
-                            <SortHeader Title="@L["AnalysisDepth"]" SortBy="l => (int)l.Level" />
-                            <th scope="col">@L["LanguageAnalyzer"]</th>
-                            <th scope="col">@L["LanguageFeatures"]</th>
-                            <th scope="col">@L["FileExtensionsAndNames"]</th>
-                        </HeaderContent>
-                        <RowTemplate>
-                            <td data-testid="supported-language" data-language="@context.Language.Id">
-                                <span class="ci-cell-title"><bdi>@context.Language.DisplayName</bdi></span>
-                                <div class="ci-cell-sub ci-mono">@context.Language.Id</div>
-                            </td>
-                            <td data-testid="language-level" data-level="@context.Level" data-tree-sitter="@context.TreeSitter">
-                                <Badge Tone="@LevelTone(context.Level)" Title="@L["CodeLevelHint_" + context.Level]">@L["CodeLevel_" + context.Level]</Badge>
-                                @if (context.FallbackReason is { } reason)
-                                {
-                                    <div class="ci-language-fallback" data-testid="language-fallback">
-                                        <Icon Path="@Icons.Warning" Size="12" />
-                                        <span>@(context.TreeSitter == TreeSitterState.Disabled ? L["TreeSitterFallbackOff"] : L["TreeSitterFallbackUnavailable"])</span>
-                                        <span class="ci-mono ci-xs ci-muted ci-language-fallback-reason" dir="ltr">@reason</span>
-                                    </div>
-                                }
-                            </td>
-                            <td>
-                                <span class="ci-mono ci-small" dir="ltr">@string.Join(", ", context.Analyzers)</span>
-                                @if (context.TreeSitter == TreeSitterState.Active)
-                                {
-                                    <div class="ci-cell-sub ci-mono" dir="ltr">@string.Join(", ", context.Grammars.Select(g => "tree-sitter-" + g))</div>
-                                }
-                            </td>
-                            <td>
-                                <div class="ci-language-features" data-testid="language-features">
-                                    @if (context.Declarations) { <Badge Icon="@Icons.Check" data-feature="declarations">@L["LanguageFeatureDeclarations"]</Badge> }
-                                    @if (context.Imports) { <Badge Icon="@Icons.Check" data-feature="imports">@L["LanguageFeatureImports"]</Badge> }
-                                    @if (context.Calls) { <Badge Icon="@Icons.Check" data-feature="calls">@L["LanguageFeatureCalls"]</Badge> }
-                                    @if (context.CrossFileCalls) { <Badge Icon="@Icons.Check" data-feature="cross-file-calls">@L["LanguageFeatureCrossFileCalls"]</Badge> }
-                                    @if (!context.Declarations && !context.Imports && !context.Calls && !context.CrossFileCalls) { <span class="ci-muted ci-small">@L["LanguageFeatureChunksOnly"]</span> }
-                                </div>
-                            </td>
-                            <td><span class="ci-mono ci-small" dir="ltr">@string.Join(", ", context.Language.Extensions.Concat(context.Language.FileNames))</span></td>
-                        </RowTemplate>
-                    </DataTable>
-                </ChildContent>
-            </Section>
-            <Section Title="@L["EmbeddingProviders"]">
-                <ul class="ci-providers" role="list">
-                    @foreach (var factory in Embeddings.Factories.OrderBy(f => f.ProviderId, StringComparer.Ordinal))
-                    {
-                        <li>
-                            <Icon Path="@Icons.Chip" Size="16" />
-                            <span>@factory.DisplayName</span>
-                            <span class="ci-mono ci-xs ci-muted">@factory.ProviderId</span>
-                        </li>
-                    }
-                </ul>
-            </Section>
-        </div>
-    </section>
 </div>
 
 <PluginApprovalDialog @ref="approvalDialog" OnChanged="ApprovalChangedAsync" />
@@ -295,32 +98,12 @@
     private bool fragmentRevealed;
 
     private IReadOnlyList<PluginInfo> plugins = [];
-    private IReadOnlyList<PluginApprovalInfo> approvals = [];
     private IReadOnlyList<string> warnings = [];
-    private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
-
-    private IReadOnlyList<LanguageAnalysis> languages = [];
-    private bool treeSitterEnabled;
-    private IReadOnlyList<string> treeSitterLoaded = [];
-    private IReadOnlyDictionary<string, string> treeSitterFailed = new Dictionary<string, string>();
-
-    private string TreeSitterSummary => !treeSitterEnabled ? "disabled" : treeSitterFailed.Count == 0 ? "active" : "unavailable";
-
-    private static Tone LevelTone(CodeAnalysisLevel level) => level switch
-    {
-        CodeAnalysisLevel.Compiler or CodeAnalysisLevel.Parser => Tone.Success,
-        CodeAnalysisLevel.Syntax => Tone.Accent,
-        CodeAnalysisLevel.Structural => Tone.Info,
-        _ => Tone.Neutral,
-    };
     private bool enabled;
-    private string directory = "";
-    private int configurationApprovals;
     private bool loading;
     private bool busy;
     private bool reindexRecommended;
 
-    private IReadOnlyList<TrustedPublisherInfo> publishers = [];
     private PluginPackagePolicy? policy;
     private IReadOnlyList<PluginUnloadInfo> pendingUnloads = [];
     private string? instanceId;
@@ -333,14 +116,12 @@
         await LoadAsync();
     }
 
-    private PluginCatalogSection? catalogSection;
-
-    /// <summary>The catalog source was saved or refreshed: the plugin cards show the installed versions again.</summary>
-    private Task CatalogChangedAsync() => LoadAsync();
-    private IReadOnlyList<PluginLicenseEntry> licenseEntries = [];
     protected override void OnParametersSet()
     {
-        if (Installed is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.Installed(Installed), replace: true);
+        var fragment = new Uri(Navigation.Uri).Fragment;
+        if (fragment is "#plugin-catalog-source" or "#licenses" or "#plugin-data" or "#plugin-loading" or "#plugin-approvals" or "#plugins-advanced")
+            Navigation.NavigateTo(PluginStoreLinks.Settings + fragment, replace: true);
+        else if (Installed is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.Installed(Installed), replace: true);
         else if (Point is { Length: > 0 }) Navigation.NavigateTo(PluginStoreLinks.ExtensionPoint(Point), replace: true);
         else if (new Uri(Navigation.Uri).Fragment == "#plugin-ui-contributions")
             Navigation.NavigateTo(PluginStoreLinks.ExtensionPoint("ui-contributions"), replace: true);
@@ -361,7 +142,6 @@
     {
         loading = true;
         await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct))));
-        await TryAsync(async () => licenseEntries = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ListAsync(ct)));
         loading = false;
     }
 
@@ -385,22 +165,11 @@
     private void Apply(PluginOverview overview)
     {
         plugins = overview.Plugins;
-        approvals = overview.Approvals;
         warnings = overview.Warnings;
         enabled = overview.LoadingEnabled;
-        directory = overview.Directory;
-        configurationApprovals = overview.ConfigurationApprovalCount;
-        publishers = overview.TrustedPublishers ?? [];
         policy = overview.PackagePolicy;
         pendingUnloads = overview.PendingUnloads ?? [];
         instanceId = overview.InstanceId;
-        // Plugin analyzers first (what an administrator approved is on the first page, however many built-in analyzers there are), then by type and id.
-        analyzers = Registry.Describe().OrderBy(a => a.Origin == "built-in").ThenBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
-        // The level that applies on this machine: Tree-sitter languages fall back to the structural analyzer when the native library,
-        // a grammar or the switch keeps Tree-sitter from running.
-        treeSitterEnabled = CodeAnalysisCatalog.TreeSitterEnabled;
-        (treeSitterLoaded, treeSitterFailed) = CodeAnalysisCatalog.TreeSitterGrammarStatus();
-        languages = CodeAnalysisCatalog.Describe();
     }
 
     private async Task RevokeAsync(string sha256, string name)

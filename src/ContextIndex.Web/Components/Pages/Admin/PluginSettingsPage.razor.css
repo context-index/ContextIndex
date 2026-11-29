@@ -1,0 +1,9 @@
+.ci-providers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ci-providers li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ci-supported-languages-hint { display: flex; flex-direction: column; gap: 8px; padding: 0 20px 14px; }
+@media (max-width: 599.98px) { .ci-supported-languages-hint { padding: 0 16px 12px; } }
+.ci-tree-sitter-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ci-language-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; font-size: var(--ci-text-xs); color: var(--ci-warning-text); }
+.ci-language-fallback-reason { flex-basis: 100%; overflow-wrap: anywhere; }
+.ci-language-features { display: flex; flex-wrap: wrap; gap: 4px; }
+

@@ -1,0 +1,21 @@
+.ci-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    border-block-end: 1px solid var(--ci-border);
+}
+.ci-tab {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 42px;
+    padding-inline: 12px;
+    border-block-end: 2px solid transparent;
+    color: var(--ci-text-2);
+    text-decoration: none;
+}
+.ci-tab:hover { color: var(--ci-text-strong); background: var(--ci-hover); }
+.ci-tab[aria-current="page"] {
+    border-block-end-color: var(--ci-accent);
+    color: var(--ci-text-strong);
+    font-weight: 600;
+}

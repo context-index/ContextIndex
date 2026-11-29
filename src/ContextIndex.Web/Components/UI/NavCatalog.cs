@@ -69,11 +69,10 @@ public static class NavCatalog
             new("NavApiDocs", "/api/docs", Icons.Book, NewTab: true),
             new("NavApiAccess", "/account/api-keys", Icons.Code),
             new("OAuthClients", "/admin/oauth-clients", Icons.Key, AdminOnly: true),
-            new("Plugins", "/admin/plugins", Icons.Plug, AdminOnly: true),
         ]),
         new("Administration",
         [
-            new("NavPluginStore", "/admin/plugins/store", Icons.Download, AdminOnly: true),
+            new("Plugins", "/admin/plugins", Icons.Plug, AdminOnly: true),
             new("NavUsersAccess", "/admin/users", Icons.Users, AdminOnly: true),
             new("NavSignInMethods", "/admin/sign-in", Icons.Fingerprint, AdminOnly: true),
             new("NavSecurityAudit", "/admin/audit", Icons.Shield, AdminOnly: true),

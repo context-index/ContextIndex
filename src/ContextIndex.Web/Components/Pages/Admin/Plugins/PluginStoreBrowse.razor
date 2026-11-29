@@ -94,7 +94,7 @@
                     <Actions>
                         @if (EmptyReason is "catalog-off")
                         {
-                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Href="admin/plugins#plugin-catalog-source" Icon="@Icons.Sliders" OnClick="GoToSource"
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Href="admin/plugins/settings#plugin-catalog-source" Icon="@Icons.Sliders" OnClick="GoToSource"
                                     data-testid="plugin-store-open-source" data-ui-id="admin.plugins.store.empty.source">@L["PluginStoreOpenSource"]</Button>
                         }
                         else if (EmptyReason is "not-loaded" or "catalog-error")
