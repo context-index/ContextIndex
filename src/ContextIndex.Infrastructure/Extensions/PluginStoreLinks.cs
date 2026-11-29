@@ -42,7 +42,11 @@ public static class PluginStoreLinks
     /// The installed plugin's row in "Plugin assemblies" (Administration → Plugins): the page clears the list's filters, turns to the row's page,
     /// opens its details, scrolls to it and highlights it - where an installed but not approved plugin is approved.
     /// </summary>
-    public static string Installed(string pluginId) => Plugins + "/" + Uri.EscapeDataString(pluginId);
+    public static string Installed(string pluginId)
+    {
+        var prefix = pluginId.ToLowerInvariant() is "store" or "settings" or "features" ? "/details/" : "/";
+        return Plugins + prefix + Uri.EscapeDataString(pluginId);
+    }
 
     /// <summary>The extension point's row under Extension points (scrolled to and highlighted), e.g. the ui-contributions selector of a theme plugin.</summary>
     public static string ExtensionPoint(string point) => Features + "?" + PointParameter + "=" + Uri.EscapeDataString(point) + "#" + PointId(point);

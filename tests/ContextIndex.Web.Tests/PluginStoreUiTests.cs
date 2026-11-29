@@ -104,6 +104,26 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Dom.All(cut, "[data-testid=plugin-store-card]").Select(c => c.GetAttribute("data-plugin")!).ToList();
 
     [Fact]
+    public void Recently_updated_uses_publication_dates_and_places_undated_entries_last()
+    {
+        var early = Cloud("advanced-calculator", "Calculator") with { PublishedAt = DateTimeOffset.UnixEpoch };
+        var recent = Cloud("my-blog", "Journal") with { PublishedAt = DateTimeOffset.UnixEpoch.AddDays(2) };
+        var cut = Grid(PluginStoreListings.Merge([Catalog("archive", "Archive")], [early, recent]));
+        cut.Find("[data-ui-id='admin.plugins.store.sort']").Change("recent");
+        Assert.Equal(["my-blog", "advanced-calculator", "archive"], Cards(cut));
+        cut.Find("[data-ui-id='admin.plugins.store.sort']").Change("name");
+        Assert.Equal(["archive", "advanced-calculator", "my-blog"], Cards(cut));
+    }
+
+    [Theory]
+    [InlineData("advanced-calculator", "/admin/plugins/advanced-calculator")]
+    [InlineData("Store", "/admin/plugins/details/Store")]
+    [InlineData("settings", "/admin/plugins/details/settings")]
+    [InlineData("features", "/admin/plugins/details/features")]
+    public void Plugin_links_preserve_ids_that_match_a_tab(string id, string expected) =>
+        Assert.Equal(expected, PluginStoreLinks.Installed(id));
+
+    [Fact]
     public void Installed_and_update_chips_use_the_installed_version()
     {
         var cut = Grid(PluginStoreListings.Merge([
@@ -192,6 +212,7 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
     public void The_search_filters_by_name_id_description_and_capability_and_is_counted_once()
     {
         var cut = Grid(Many(20));
+        cut.Find("[data-ui-id='admin.plugins.store.sort']").Change("name");
         Dom.One(cut, "[data-testid=plugin-store-search]").Input("Plugin 1");
         Assert.Equal(["acme.plugin-10", "acme.plugin-11", "acme.plugin-12", "acme.plugin-13", "acme.plugin-14", "acme.plugin-15", "acme.plugin-16", "acme.plugin-17",
                       "acme.plugin-18"], Cards(cut));

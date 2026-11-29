@@ -1,4 +1,5 @@
 @page "/admin/plugins/{PluginId}"
+@page "/admin/plugins/details/{PluginId}"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits PluginLiveComponent
 @using ContextIndex.Infrastructure.Extensions
@@ -49,7 +50,7 @@
                         }
                         @if (undo is { } previous)
                         {
-                            <Button OnClick="() => ApplySelectionAsync(previous, true)" data-ui-id="admin.plugins.detail.where.undo">@L["ExtensionPointUndo"]</Button>
+                            <Button OnClick="() => ApplySelectionAsync(previous, true)" data-ui-id="admin.plugins.detail.where.undo">@L["DarkModeDialogUndo"]</Button>
                         }
                         @foreach (var c in plugin.Lifecycle.Contributions)
                         {

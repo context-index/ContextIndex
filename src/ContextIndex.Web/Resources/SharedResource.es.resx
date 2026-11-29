@@ -7536,7 +7536,7 @@
   <data name="PluginDependenciesAllApprovedOne" xml:space="preserve"><value>1 archivo de dependencia: aprobado</value></data>
   <data name="PluginDependenciesSomeNotApproved" xml:space="preserve"><value>{0, plural, one {# archivo de dependencia} other {# archivos de dependencia}}: {1} sin aprobar</value></data>
   <data name="PluginInstalledApproveHint" xml:space="preserve"><value>{0} está instalado. Apruébelo en Ensamblados de plugins para usarlo.</value></data>
-  <data name="PluginApproveOpenRow" xml:space="preserve"><value>Mostrar en Ensamblados de plugins</value></data>
+  <data name="PluginApproveOpenRow" xml:space="preserve"><value>Abrir los detalles del plugin</value></data>
   <data name="PluginApprovePendingMany" xml:space="preserve"><value>{0, plural, one {# plugin instalado espera} other {# plugins instalados esperan}} su aprobación en Ensamblados de plugins.</value></data>
   <data name="PluginCatalogInstallRefreshed" xml:space="preserve"><value>El catálogo se ha vuelto a cargar. Instale el plugin de nuevo.</value></data>
   <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Instalado, pero aún no activo: apruebe primero el plugin.</value></data>
@@ -7684,4 +7684,6 @@
   <data name="PluginsTabSettings" xml:space="preserve"><value>Ajustes</value></data>
   <data name="PluginApproveWhatItAdds" xml:space="preserve"><value>Qué añade</value></data>
   <data name="PluginApproveDone" xml:space="preserve"><value>Se ha aprobado {0}</value></data>
+  <data name="PluginStoreSortRecommended" xml:space="preserve"><value>Recomendados</value></data>
+  <data name="PluginStoreSortUpdated" xml:space="preserve"><value>Actualizados recientemente</value></data>
 </root>

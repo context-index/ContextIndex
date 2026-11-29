@@ -24,6 +24,7 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
     public PluginPricing? Pricing { get; init; }
     /// <summary>The package size in bytes, when the catalog states it.</summary>
     public long? SizeBytes { get; init; }
+    public DateTimeOffset? PublishedAt { get; init; }
 
     /// <summary>A free plugin that may become paid (<see cref="FreePluginTerms"/>).</summary>
     public bool FreeTermsRequired => FreePluginTerms.Required(Pricing);
@@ -697,6 +698,7 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
             {
                 Requirements = PluginPlatformCompatibility.Validate(p.Requirements).Count == 0 ? p.Requirements : null,
                 Pricing = p.Pricing is { Model: PluginPricingModels.Free or PluginPricingModels.Paid } ? p.Pricing : null,
+                PublishedAt = p.PublishedAt is { ValueKind: JsonValueKind.String } published && published.TryGetDateTimeOffset(out var date) ? date : null,
                 SizeBytes = p.Size is > 0 ? p.Size : null,
                 Category = PluginStoreCategories.Normalize(p.StoreCategory) ?? PluginStoreCategories.Resolve(p.Category, p.Capabilities),
                 LongDescription = p.LongDescription is { Length: > 0 } longText ? Clip(longText, 8000) : null,
@@ -756,5 +758,5 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     private sealed record CatalogPlugin(string? Id, string? Name, string? Version, string? Description, string? Publisher, string? Url, string? Download, string? Sha256,
         List<string>? Capabilities, string? PluginApi, string? HostMinVersion, bool Premium, PluginRequirements? Requirements = null, PluginPricing? Pricing = null,
         long? Size = null, string? Category = null, string? StoreCategory = null, string? LongDescription = null, string? License = null, PluginPermissionDeclarations? Permissions = null,
-        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null);
+        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null, JsonElement? PublishedAt = null);
 }

@@ -144,6 +144,8 @@ public sealed partial class PluginAdministrationService(
     ExtensionPointHost extensionPoints,
     IUiContributions ui,
     PluginCatalogService catalog,
+    ContextIndex.Infrastructure.Cloud.CloudStateStore cloudState,
+    ContextIndex.Infrastructure.Configuration.ContextIndexOptions options,
     FeatureUsageCounters? usage = null)
 {
     public const int MaxNoteLength = 1000;
@@ -480,8 +482,21 @@ public sealed partial class PluginAdministrationService(
         if (overview.Plugins.Count == 0) return overview;
         var points = await extensionPoints.DescribeAsync(scope, cancellationToken);
         var items = await ui.ListAsync(scope, all: true, cancellationToken);
-        var offers = (await catalog.ListAsync(scope, cancellationToken)).Where(item => item.Installable)
-            .ToLookup(item => item.Entry.Id, StringComparer.Ordinal);
+        var catalogItems = await catalog.ListAsync(scope, cancellationToken);
+        var offers = catalogItems.Where(item => item.Installable).Select(item => (item.Entry.Id, item.Entry.Version)).ToList();
+        if (options.Commerce.Enabled)
+        {
+            var cloud = await cloudState.ReadCatalogAsync(db, cancellationToken);
+            if (cloud.HostVersion == ContextIndex.Infrastructure.Cloud.CloudClient.HostVersion)
+            {
+                var signedIds = offers.Select(item => item.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                offers.AddRange(cloud.Plugins.Where(item => item.Id is not null && item.Version is not null
+                    && item.State != "retired" && !signedIds.Contains(item.Id)
+                    && ContextIndex.Infrastructure.Cloud.CloudService.CompatibilityOf(item).Compatible)
+                    .Select(item => (item.Id!, item.Version!)));
+            }
+        }
+        var versions = offers.ToLookup(item => item.Id, item => item.Version, StringComparer.OrdinalIgnoreCase);
         var contributions = points.SelectMany(point => point.Contributions.Select(c =>
         {
             var selected = point.Selected.Contains(c.Key);
@@ -494,7 +509,7 @@ public sealed partial class PluginAdministrationService(
         {
             var id = plugin.PluginId ?? plugin.ExpectedPluginId;
             var update = SemanticVersion.TryParse(plugin.Version, out var installed)
-                ? offers[id].Select(i => i.Entry.Version).Where(v => SemanticVersion.TryParse(v, out var newer) && newer.CompareTo(installed) > 0)
+                ? versions[id].Where(v => SemanticVersion.TryParse(v, out var newer) && newer.CompareTo(installed) > 0)
                     .OrderByDescending(v => SemanticVersion.Parse(v)).FirstOrDefault()
                 : null;
             return plugin with { Lifecycle = PluginLifecycle.Describe(plugin, contributions[id].ToList(), update) };

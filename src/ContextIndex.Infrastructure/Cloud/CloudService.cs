@@ -419,6 +419,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 Compatibility = compatibility,
                 Downloadable = !retired && p.Package?.ArtifactId is { Length: > 0 } && compatibility.Compatible && state.Linked,
                 Purchasable = !retired && p.ForSale && commerce?.SalesOpen != false && compatibility.Compatible,
+                PublishedAt = p.PublishedAt,
                 StoreCategory = Extensions.PluginStoreCategories.Normalize(p.StoreCategory),
                 LongDescription = Clip(p.LongDescription, 8000),
                 License = Clip(p.License, 100),

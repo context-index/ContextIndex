@@ -133,6 +133,8 @@ public sealed record CloudStoreItem(
     /// </summary>
     public PluginCompatibilityInfo? Compatibility { get; init; }
 
+    public DateTimeOffset? PublishedAt { get; init; }
+
     /// <summary>The package for this exact version can be downloaded and installed from the store (compatible, published, installation linked).</summary>
     public bool Downloadable { get; init; }
 

@@ -5,6 +5,7 @@ using System.Text.Json;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
@@ -144,6 +145,31 @@ public sealed class PluginApprovalTests : IAsyncLifetime
     }
 
     private IReadOnlyList<AnalyzerDescriptor> Analyzers() => factory.Services.GetRequiredService<AnalyzerRegistry>().Describe();
+
+    [Fact]
+    public async Task Lifecycle_reads_compatible_cached_offers_and_keeps_approval_as_the_next_step()
+    {
+        Assert.SkipWhen(this.factory.Sample is null, "Sample plugin not built.");
+        await using var scope = this.factory.Services.CreateAsyncScope();
+        var options = scope.ServiceProvider.GetRequiredService<ContextIndexOptions>();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var store = scope.ServiceProvider.GetRequiredService<CloudStateStore>();
+        var entry = new CloudCatalogPlugin
+        {
+            Id = "sample-proto", Version = "99.0.0",
+            Package = new CloudCatalogPackage(null, CloudClient.HostVersion, 0, null),
+        };
+        var catalog = new CloudCatalogState { HostVersion = CloudClient.HostVersion, Plugins = [entry] };
+        options.Commerce.Enabled = true;
+        await store.WriteCatalogAsync(db, catalog, "admin", Ct);
+        const string url = "/api/v1/admin/plugins/sample-proto/lifecycle";
+        var lifecycle = await this.admin.GetFromJsonAsync<JsonElement>(url, Ct);
+        Assert.Equal("99.0.0", lifecycle.GetProperty("updateVersion").GetString());
+        Assert.Equal("approve", lifecycle.GetProperty("nextStep").GetString());
+        await store.WriteCatalogAsync(db, catalog with { HostVersion = "0.0.1" }, "admin", Ct);
+        lifecycle = await this.admin.GetFromJsonAsync<JsonElement>(url, Ct);
+        Assert.False(lifecycle.TryGetProperty("updateVersion", out _));
+    }
 
     [Fact]
     public async Task Unsigned_plugins_copied_into_the_folder_cannot_be_approved_when_trusted_signatures_are_required()

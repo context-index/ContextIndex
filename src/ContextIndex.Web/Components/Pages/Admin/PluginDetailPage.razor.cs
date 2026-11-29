@@ -36,10 +36,13 @@ public partial class PluginDetailPage
             var stage = this.plugin!.Lifecycle.State;
             var approved = stage is not ("needs-approval" or "blocked");
             var active = stage is "in-use" or "update-available";
+            var licenceStage = stage == "needs-licence" ? "current" : approved && PluginLifecycle.LicenceState(this.plugin) != "needed" ? "done" : "todo";
             return [new("install", this.L["PluginLifecycleStep_installed"], "done"),
                 new("approve", this.L[approved ? "PluginLifecycleStep_approved" : "PluginLifecycleStep_approve"], approved ? "done" : "current"),
-                new("licence", this.L["PluginStoreLicence"], stage == "needs-licence" ? "current" : approved ? "done" : "todo"),
-                new("switch-on", this.L[active ? "PluginLifecycleStep_switched-on" : "PluginLifecycleStep_switch-on"], active ? "done" : stage == "switched-off" ? "current" : "todo")];
+                .. this.plugin.Permissions is { Count: > 0 } ? new[] { new PluginLifecycleSteps.Step("permissions", this.L["PluginPermissionsTitle"],
+                    stage is "needs-permissions" or "denied" ? "current" : approved ? "done" : "todo") } : Array.Empty<PluginLifecycleSteps.Step>(),
+                new("licence", this.L["PluginStoreLicence"], licenceStage),
+                new("switch-on", this.L[active ? "PluginLifecycleStep_switched-on" : "PluginLifecycleStep_switch-on"], active ? "done" : stage is "switched-off" or "needs-activation" ? "current" : "todo")];
         }
     }
 

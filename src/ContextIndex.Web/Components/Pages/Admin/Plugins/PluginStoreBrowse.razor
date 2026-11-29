@@ -401,7 +401,7 @@
             detailDrawer?.StartReview(candidate);
         else if (listing.Lifecycle.NextStep is "update" or "install" && listing.Catalog is { Installable: true } item)
             OpenInstall(item);
-        else if (listing.Lifecycle.NextStep is { } step && step != "install")
+        else if (listing.Lifecycle.NextStep is { } step && step is not ("install" or "update"))
             Navigation.NavigateTo(PluginStoreDetail.ActionLink(listing.Id, step));
     }
 

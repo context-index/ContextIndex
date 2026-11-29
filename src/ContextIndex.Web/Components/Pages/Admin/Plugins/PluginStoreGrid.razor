@@ -23,8 +23,9 @@
             <FilterChip Label="@L["PluginFilter_updates"]" Pressed="updatesOnly" OnClick="() => ToggleInstalled(true)" data-ui-id="admin.plugins.store.filter.updates" />
         </div>
         <Select TValue="string" Value="@sort" ValueChanged="SetSort" Label="@L["PluginSortLabel"]" data-ui-id="admin.plugins.store.sort">
+            <SelectOption Value="@("recommended")">@L["PluginStoreSortRecommended"]</SelectOption>
             <SelectOption Value="@("name")">@L["PluginSortName"]</SelectOption>
-            <SelectOption Value="@("recent")">@L["PluginSortRecent"]</SelectOption>
+            <SelectOption Value="@("recent")">@L["PluginStoreSortUpdated"]</SelectOption>
         </Select>
     </div>
     @if (!string.IsNullOrEmpty(FavoritesHint))
@@ -97,7 +98,7 @@
 
     private bool installedOnly;
     private bool updatesOnly;
-    private string sort = "name";
+    private string sort = "recommended";
 
     private void ToggleInstalled(bool updates)
     {
@@ -129,7 +130,13 @@
     private IReadOnlyList<PluginStoreListing> Filter()
     {
         var matches = query.Apply(Listings, Favorites).Where(item => (!installedOnly || item.Installed) && (!updatesOnly || item.UpdateAvailable));
-        return (sort == "recent" ? matches.OrderByDescending(item => item.InstalledPlugin?.InstalledAt).ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase) : matches.OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)).ToList();
+        var ordered = sort switch
+        {
+            "recent" => matches.OrderByDescending(item => item.PublishedAt),
+            "recommended" => matches.OrderByDescending(item => item.Compatible).ThenByDescending(item => item.FirstParty),
+            _ => matches.OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase),
+        };
+        return ordered.ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(item => item.Id, StringComparer.Ordinal).ToList();
     }
     private int FavoriteCount => Favorites is null ? 0 : Listings.Count(l => Favorites.Contains(l.Id));
     private IReadOnlySet<string>? lastFavorites;
