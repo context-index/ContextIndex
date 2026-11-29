@@ -2,7 +2,7 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-349 screenshots, 3177 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `b4c31db9`.
+349 screenshots, 3177 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark on the pages that need it). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `website/src/data/screenshots.json`. Sources scanned at `08c1e028`.
 
 | Status | Variants |
 |---|---|
@@ -369,8 +369,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `plugins/acceleration` | detail | `/admin/plugins` | PluginAccelerationSection | 19 | 59 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/approve-pending` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 |  |
+| `plugins/analyzers` | detail | `/admin/plugins` | PluginsPage | 59 | 589 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/approve-pending` | detail | `/admin/plugins` | PluginsPage | 59 | 589 | admin | 0/9 |  |
 | `plugins/approve-permissions` | detail | `/admin/plugins` | PluginApprovalDialog | 14 | 52 | admin | 0/9 |  |
 | `plugins/catalog-locked` | detail |  | PluginCatalogSection | 11 | 29 | admin | 0/9 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins` | PluginCatalogSection | 11 | 29 | admin | 0/9 | administration/plugins.mdx |
@@ -389,20 +389,20 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/data-details` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
 | `plugins/data-quota-dialog` | detail | `/admin/plugins` | PluginDataSection | 26 | 104 | admin | 0/9 | administration/plugin-data.mdx |
 | `plugins/extension-points-pending` | detail | `/admin/plugins/features?point=vector-search` | ExtensionPointCard | 12 | 38 | admin | 0/9 |  |
-| `plugins/features` | page | `/admin/plugins/features` | PluginFeaturesPage | 79 | 633 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/features-licence` | detail | `/admin/plugins/features?point=vector-search` | PluginExtensionPointsSection | 39 | 297 | admin | 0/9 |  |
-| `plugins/features-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 79 | 633 | admin | 0/9 |  |
+| `plugins/features` | page | `/admin/plugins/features` | PluginFeaturesPage | 80 | 633 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/features-licence` | detail | `/admin/plugins/features?point=vector-search` | PluginExtensionPointsSection | 40 | 297 | admin | 0/9 |  |
+| `plugins/features-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 80 | 633 | admin | 0/9 |  |
 | `plugins/features-review` | detail | `/admin/plugins/features?point=vector-search` | PluginApprovalDialog | 14 | 52 | admin | 0/9 |  |
-| `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 79 | 633 | admin | 0/9 |  |
-| `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 79 | 633 | admin | 0/9 |  |
+| `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 80 | 633 | admin | 0/9 |  |
+| `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 80 | 633 | admin | 0/9 |  |
 | `plugins/host-version` | detail |  | PluginHostVersionSection | 16 | 51 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 0/9 |  |
-| `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/installed-details` | detail | `/admin/plugins` | PluginInstalledList | 30 | 235 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 30 | 235 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 58 | 589 | admin | 0/9 | administration/plugins.mdx |
-| `plugins/page` | page | `/admin/plugins` | PluginsPage | 93 | 917 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/install-unavailable` | detail | `/admin/plugins` | PluginsPage | 59 | 589 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/installed-details` | detail | `/admin/plugins` | PluginInstalledList | 31 | 235 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 31 | 235 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/languages` | detail | `/admin/plugins` | PluginsPage | 59 | 589 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/loading` | detail | `/admin/plugins` | PluginsPage | 59 | 589 | admin | 0/9 | administration/plugins.mdx |
+| `plugins/page` | page | `/admin/plugins` | PluginsPage | 94 | 917 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/permission-endpoint` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 |  |
 | `plugins/permissions` | detail | `/admin/plugins` | PluginPermissionsPanel | 12 | 68 | admin | 0/9 | administration/plugins.mdx |
 | `plugins/publisher-dialog` | detail | `/admin/plugins` | PluginPublisherKeys | 19 | 70 | admin | 0/9 | administration/plugins.mdx |
@@ -922,6 +922,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginInstalledList | 13 |
 | PluginLicensePanel | 13 |
 | PluginLicenseSeats | 13 |
+| PluginStatusChip | 13 |
 | SourcePolicyPanel | 13 |
 | VectorSearchOfferDialog | 13 |
 | Constellation | 12 |

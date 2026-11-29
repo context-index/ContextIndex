@@ -22,7 +22,7 @@ internal sealed class RecordingApiDocsLocalizer : ApiDocsLocalizer
     }
 }
 
-public sealed class LocalizedOpenApiFixture : ContextIndexWebFactory, IAsyncLifetime
+public sealed class LocalizedOpenApiFixture : OpenApiTestFactory, IAsyncLifetime
 {
     internal RecordingApiDocsLocalizer Recorder { get; } = new();
     public JsonElement English { get; private set; }

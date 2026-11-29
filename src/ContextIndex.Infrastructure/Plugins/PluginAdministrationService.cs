@@ -1,5 +1,9 @@
 using ContextIndex.Core.Plugins;
 using System.Text.RegularExpressions;
+using ContextIndex.Core.Extensions;
+using ContextIndex.Core.Usage;
+using ContextIndex.Core.Versioning;
+using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Security;
@@ -85,6 +89,13 @@ public sealed record PluginInfo(
     PluginPricing? Pricing = null,
     IReadOnlyList<string>? Capabilities = null)
 {
+    private PluginLifecycle? lifecycle;
+    public PluginLifecycle Lifecycle
+    {
+        get => this.lifecycle ?? PluginLifecycle.Describe(this, []);
+        init => this.lifecycle = value;
+    }
+
     /// <summary>The manifest declares the plugin free (<c>pricing.model</c> <c>free</c>): it needs no licence.</summary>
     public bool Free => Pricing?.Model == PluginPricingModels.Free;
 }
@@ -128,7 +139,11 @@ public sealed partial class PluginAdministrationService(
     PluginTrustStore trust,
     PluginLicenseService licenses,
     InstanceIdentity identity,
-    ILogger<PluginAdministrationService> logger)
+    ILogger<PluginAdministrationService> logger,
+    ExtensionPointHost extensionPoints,
+    IUiContributions ui,
+    PluginCatalogService catalog,
+    FeatureUsageCounters? usage = null)
 {
     public const int MaxNoteLength = 1000;
     public const string ReindexHint =
@@ -143,15 +158,17 @@ public sealed partial class PluginAdministrationService(
         {
             logger.LogWarning(ex, "Plugin audit events could not be written");
         }
+        PluginOverview overview;
         await runtime.OperationGate.WaitAsync(cancellationToken);
         try
         {
-            return await BuildOverviewAsync(runtime.Scan(), cancellationToken);
+            overview = await BuildOverviewAsync(runtime.Scan(), cancellationToken);
         }
         finally
         {
             runtime.OperationGate.Release();
         }
+        return await WithLifecycleAsync(scope, overview, cancellationToken);
     }
 
     public Task<PluginActionResult> ApproveAsync(AccessScope scope, ApprovePluginRequest request, CancellationToken cancellationToken) =>
@@ -376,6 +393,7 @@ public sealed partial class PluginAdministrationService(
     {
         EnsureAdministrator(scope);
         using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Rescanned);
+        PluginOverview overview;
         await runtime.OperationGate.WaitAsync(cancellationToken);
         try
         {
@@ -401,12 +419,13 @@ public sealed partial class PluginAdministrationService(
                 }
             }
             await WriteAuditAsync(scope, "plugin.rescanned", runtime.PluginsDirectory, true, $"{scan.Packages.Count} plugin assembly(ies) found", cancellationToken);
-            return await BuildOverviewAsync(scan, cancellationToken);
+            overview = await BuildOverviewAsync(scan, cancellationToken);
         }
         finally
         {
             runtime.OperationGate.Release();
         }
+        return await WithLifecycleAsync(scope, overview, cancellationToken);
     }
 
     /// <summary>Queues an indexing run for every project so that files of newly supported (or no longer supported) types are re-analyzed.</summary>
@@ -447,6 +466,41 @@ public sealed partial class PluginAdministrationService(
                 throw;
             }
         }
+    }
+
+    public async Task<PluginLifecycle> GetLifecycleAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken)
+    {
+        var overview = await GetOverviewAsync(scope, cancellationToken);
+        var plugin = overview.Plugins.FirstOrDefault(p => (p.PluginId ?? p.ExpectedPluginId) == pluginId)
+            ?? throw new NotFoundException($"Plugin '{pluginId}' was not found.");
+        usage?.Count(FeatureUsageKeys.Feature, "plugins.lifecycle.viewed");
+        return plugin.Lifecycle;
+    }
+
+    private async Task<PluginOverview> WithLifecycleAsync(AccessScope scope, PluginOverview overview, CancellationToken cancellationToken)
+    {
+        if (overview.Plugins.Count == 0) return overview;
+        var points = await extensionPoints.DescribeAsync(scope, cancellationToken);
+        var items = await ui.ListAsync(scope, all: true, cancellationToken);
+        var offers = (await catalog.ListAsync(scope, cancellationToken)).Where(item => item.Installable)
+            .ToLookup(item => item.Entry.Id, StringComparer.Ordinal);
+        var contributions = points.SelectMany(point => point.Contributions.Select(c =>
+        {
+            var selected = point.Selected.Contains(c.Key) || point.ProjectSelections.Values.Any(keys => keys.Contains(c.Key));
+            var inUse = point.Effective.Contains(c.Key) || c.Usable && point.ProjectSelections.Values.Any(keys => keys.Contains(c.Key));
+            var children = items.Where(item => item.PluginId == c.PluginId && item.Point == point.Name &&
+                (item.Key == c.Key || item.Key.StartsWith(c.Key + "/", StringComparison.Ordinal))).ToList();
+            return (c.PluginId, Contribution: new PluginLifecycleContribution(point.Name, c.Key, c.DisplayName, selected, inUse, children));
+        })).ToLookup(row => row.PluginId, row => row.Contribution, StringComparer.Ordinal);
+        return overview with { Plugins = overview.Plugins.Select(plugin =>
+        {
+            var id = plugin.PluginId ?? plugin.ExpectedPluginId;
+            var update = SemanticVersion.TryParse(plugin.Version, out var installed)
+                ? offers[id].Select(i => i.Entry.Version).Where(v => SemanticVersion.TryParse(v, out var newer) && newer.CompareTo(installed) > 0)
+                    .OrderByDescending(v => SemanticVersion.Parse(v)).FirstOrDefault()
+                : null;
+            return plugin with { Lifecycle = PluginLifecycle.Describe(plugin, contributions[id].ToList(), update) };
+        }).ToList() };
     }
 
     private async Task<PluginOverview> BuildOverviewAsync(PluginScan scan, CancellationToken cancellationToken)

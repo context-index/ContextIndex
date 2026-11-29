@@ -41,7 +41,7 @@
                 <SelectOption Value="@string.Empty">@L["PluginInstalledFilterAll"]</SelectOption>
                 @foreach (var state in LicenceStates)
                 {
-                    <SelectOption Value="@state">@L["PluginLicenseShort_" + state] (@Plugins.Count(p => LicenceState(p) == state))</SelectOption>
+                    <SelectOption Value="@state">@L["PluginLicenseShort_" + state] (@Plugins.Count(p => PluginLifecycle.LicenceState(p) == state))</SelectOption>
                 }
             </Select>
             @if (Publishers.Count > 1)
@@ -98,8 +98,7 @@
                                 <span class="ci-mono ci-xs ci-muted ci-installed-id" dir="ltr">@id @plugin.Version</span>
                             </div>
                             <div class="ci-installed-chips">
-                                <StatusChip Kind="@StatusKindOf(plugin.Status)" Label="@StatusLabel(plugin.Status)" data-testid="plugin-status" Class="ci-plugin-status"
-                                            data-ui-id="admin.plugins.assemblies.card.status" />
+                                <PluginStatusChip Plugin="plugin" UiId="admin.plugins.assemblies.card.status" />
                                 @if (plugin.Verification is { } verification)
                                 {
                                     <Badge Tone="@VerificationTone(verification.State)" Variant="BadgeVariant.Outline" Icon="@(verification.State == PluginPackageVerificationInfo.Trusted ? Icons.ShieldCheck : Icons.Warning)"
@@ -111,14 +110,6 @@
                                 else if (plugin.Publisher is { } named)
                                 {
                                     <Badge Variant="BadgeVariant.Outline" Tone="Tone.Neutral">@named</Badge>
-                                }
-                                @{ var licenceState = LicenceState(plugin); }
-                                <Badge Tone="@LicenceTone(licenceState)" data-testid="plugin-license-short" data-state="@licenceState" data-ui-id="admin.plugins.assemblies.card.license-short">
-                                    @LicenceLabel(plugin, licenceState)
-                                </Badge>
-                                @if (UpdateOf(plugin) is { } update)
-                                {
-                                    <Badge Tone="Tone.Info" Icon="@Icons.Refresh" data-testid="plugin-update-available" data-ui-id="admin.plugins.assemblies.card.update">@L["PluginInstalledUpdate", update]</Badge>
                                 }
                             </div>
                             <div class="ci-installed-actions">
@@ -175,7 +166,6 @@
     /// <summary>The installed plugins (one row each).</summary>
     [Parameter, EditorRequired] public IReadOnlyList<PluginInfo> Plugins { get; set; } = [];
     /// <summary>Newer versions the plugin catalog offers (plugin id → version): "Update available".</summary>
-    [Parameter] public IReadOnlyDictionary<string, string>? Updates { get; set; }
     [Parameter] public bool Loading { get; set; }
     [Parameter] public bool Busy { get; set; }
     /// <summary>A plugin id to show (a deep link): the filters are cleared, its page is shown, its row opens, is scrolled to and highlighted.</summary>
@@ -237,7 +227,7 @@
                 .Where(p => words.All(w => (p.DisplayName ?? "").Contains(w, StringComparison.CurrentCultureIgnoreCase) || IdOf(p).Contains(w, StringComparison.OrdinalIgnoreCase)
                                            || (PublisherOf(p) ?? "").Contains(w, StringComparison.CurrentCultureIgnoreCase) || p.Path.Contains(w, StringComparison.OrdinalIgnoreCase)))
                 .Where(p => string.IsNullOrEmpty(status) || StatusGroup(p) == status)
-                .Where(p => string.IsNullOrEmpty(licence) || LicenceState(p) == licence)
+                .Where(p => string.IsNullOrEmpty(licence) || PluginLifecycle.LicenceState(p) == licence)
                 .Where(p => string.IsNullOrEmpty(publisher) || string.Equals(PublisherOf(p), publisher, StringComparison.OrdinalIgnoreCase))
                 .Where(p => string.IsNullOrEmpty(capability) || CapabilitiesOf(p).Contains(capability, StringComparer.Ordinal))
                 .OrderBy(p => StatusGroup(p) == "pending" ? 0 : StatusGroup(p) == "failed" ? 1 : 2)
@@ -327,7 +317,6 @@
         page = 1;
     }
 
-    private string? UpdateOf(PluginInfo plugin) => Updates?.GetValueOrDefault(IdOf(plugin));
 
     /// <summary>The filter group of a status: active, pending (needs an approval or a decision), restart, disabled, failed.</summary>
     internal static string StatusGroup(PluginInfo plugin) => plugin.Status switch
@@ -339,32 +328,6 @@
         _ => "disabled",
     };
 
-    /// <summary>
-    /// The licence in short: <c>free</c> (the manifest says free, or the plugin checks no licence and is not paid), <c>trial</c>, <c>licensed</c>
-    /// (a usable licence) or <c>needed</c> (a paid plugin, or one that checks licences, without a usable licence).
-    /// </summary>
-    internal static string LicenceState(PluginInfo plugin)
-    {
-        if (plugin.Free) return "free";
-        var licence = plugin.License;
-        if (licence?.Status is { } reported && reported.IsUsable) return reported.Trial ? "trial" : "licensed";
-        if (licence?.Status is null && licence?.HostState is { } host && PluginLicenseStates.IsUsable(host)) return "licensed";
-        if (licence is { Licensed: true } or { Installed: true } || plugin.Pricing?.Model == PluginPricingModels.Paid) return "needed";
-        return "free";
-    }
-
-    private string LicenceLabel(PluginInfo plugin, string state) =>
-        state == "trial" && plugin.License?.Status?.TrialDaysLeft(DateTimeOffset.UtcNow) is { } days
-            ? L[days == 1 ? "PluginLicenseShortTrialOneDay" : "PluginLicenseShortTrialDays", days]
-            : L["PluginLicenseShort_" + state];
-
-    private static Tone LicenceTone(string state) => state switch
-    {
-        "free" or "licensed" => Tone.Success,
-        "trial" => Tone.Info,
-        _ => Tone.Warning,
-    };
-
     private static Tone VerificationTone(string state) => state switch
     {
         PluginPackageVerificationInfo.Trusted => Tone.Success,
@@ -372,19 +335,4 @@
         _ => Tone.Warning,
     };
 
-    internal static StatusKind StatusKindOf(string status) => status switch
-    {
-        PluginStatuses.Active => StatusKind.Success,
-        PluginStatuses.Approved or PluginStatuses.RequiresRestart or PluginStatuses.UpdateAvailable => StatusKind.Info,
-        PluginStatuses.NotApproved or PluginStatuses.Changed or PluginStatuses.PermissionsPending => StatusKind.Warning,
-        PluginStatuses.PermissionsDenied => StatusKind.Disabled,
-        PluginStatuses.Failed => StatusKind.Failed,
-        _ => StatusKind.Neutral,
-    };
-
-    private string StatusLabel(string value)
-    {
-        var label = L["PluginState_" + value];
-        return label.ResourceNotFound ? value : label.Value;
-    }
 }

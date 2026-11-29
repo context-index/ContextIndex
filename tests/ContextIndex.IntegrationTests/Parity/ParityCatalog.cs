@@ -608,6 +608,8 @@ public static class ParityCatalog
             "execution-provider.device-selection-changed execution-provider.license-accepted execution-provider.component-installed", "none"),
         R("Projects", "ProjectFeaturesPage", "Feature map of a project and feature search (feature-map plugin)", false, "FeatureMapService",
             "GET /api/v1/projects/{projectId}/features, GET /api/v1/projects/{projectId}/features/search", "projects features, projects feature-search", Read, "", "none"),
+        R("Administration", "PluginInstalledList", "Plugin lifecycle and next action", false, "PluginAdministrationService.GetLifecycleAsync",
+            "GET /api/v1/admin/plugins/{pluginId}/lifecycle", "plugins status", Admin, "", "none"),
         R("Administration", "PluginsPage", "Plugins overview", false, "PluginAdministrationService.GetOverviewAsync", "GET /api/v1/admin/plugins", "plugins list", Admin, "", "api+cli",
             Note: "The analyzer registry and Tree-sitter grammar details of the page are not in the API yet."),
         R("Administration", "PluginsPage, PluginPackageUpload", "Install (upload) and uninstall packages", true, "PluginPackageInstaller",

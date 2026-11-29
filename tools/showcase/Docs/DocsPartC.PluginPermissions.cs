@@ -77,8 +77,7 @@ public sealed partial class DocsPartC
             {
                 { "toolbar", "[data-ui-id='admin.plugins.assemblies.toolbar']" },
                 { "row", "[data-testid=plugin-card]" },
-                { "status", "[data-testid=plugin-card] [data-testid=plugin-status]" },
-                { "license", "[data-testid=plugin-card] [data-testid=plugin-license-short]" },
+                { "status", "[data-ui-id='admin.plugins.assemblies.card.status']" },
                 { "approve", "[data-testid=plugin-card] [data-testid=plugin-approve]" },
                 { "menu", "[data-testid=plugin-card] [data-testid=plugin-actions]" },
             }, pad: PanelPad);

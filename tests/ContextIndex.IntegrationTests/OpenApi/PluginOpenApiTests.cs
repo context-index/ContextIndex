@@ -16,7 +16,7 @@ public sealed class PluginOpenApiTests(OpenApiFixture fixture) : IClassFixture<O
         var operations = Operations();
         string[] keys =
         [
-            "POST /api/v1/admin/plugins/packages", "DELETE /api/v1/admin/plugins/packages/{pluginId}", "GET /api/v1/admin/plugins/publishers",
+            "GET /api/v1/admin/plugins/{pluginId}/lifecycle", "POST /api/v1/admin/plugins/packages", "DELETE /api/v1/admin/plugins/packages/{pluginId}", "GET /api/v1/admin/plugins/publishers",
             "POST /api/v1/admin/plugins/publishers/preview", "POST /api/v1/admin/plugins/publishers", "DELETE /api/v1/admin/plugins/publishers/{fingerprint}",
             "PUT /api/v1/admin/plugins/package-policy", "GET /api/v1/admin/plugins/licenses/{pluginId}", "PUT /api/v1/admin/plugins/licenses/{pluginId}",
             "DELETE /api/v1/admin/plugins/licenses/{pluginId}",
