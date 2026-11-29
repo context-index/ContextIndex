@@ -8,6 +8,7 @@ public sealed class PageTabNavigationTests(PageTabServerFixture fixture, Playwri
 {
     [Theory]
     [InlineData("/reports", "reports", "search", "indexing", "api-mcp", "per-project")]
+    [InlineData("/monitoring/system", "monitoring.system", "overview", "processor", "disk", "cpu")]
     public async Task Keyboard_links_and_remembered_tabs_work_in_arabic(string route, string pageId,
         string first, string second, string last, string anchor)
     {

@@ -16,7 +16,7 @@
 
 <BrandedPageTitle>@L["NavSystemMonitor"]</BrandedPageTitle>
 
-<div class="ci-page ci-monitor">
+<div class="ci-page ci-monitor" data-ui-id="monitoring.system">
     <PageHeader Title="@L["NavSystemMonitor"]" Subtitle="@L["MonSubtitle"]">
         <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" AllowLive="true" MaxDays="settings.DayRollupRetentionDays" TestId="time-range" />
         <SegmentedControl TValue="string" Label="@L["MonViewMode"]" Size="ControlSize.Small" Value="@(tables ? "tables" : "charts")" ValueChanged="ChangeView"
@@ -58,81 +58,104 @@
             <Callout Tone="Tone.Warning" Title="@warning.Title" data-testid="usage-warning">@warning.Text</Callout>
         }
 
-        <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="resource-kpis">
-            <StatTile Label="@L["MonCpu"]" Value="@MonitoringUi.Percent(snapshot.Cpu.HostPercent)" Icon="@Icons.Gauge" Href="@SectionLink("cpu")"
-                      Hint="@L["MonCpuTileHint", MonitoringUi.Percent(snapshot.Cpu.ProcessPercent)]">
-                <HintContent><Sparkline Values="@view.Recent(s => s.Cpu.HostPercent)" Label="@L["MonTrendLastMinute", L["MonCpu"]]" Width="120" Height="22" /></HintContent>
-            </StatTile>
-            <StatTile Label="@L["MonMemory"]" Value="@MonitoringUi.Percent(snapshot.Memory.HostUsedPercent)" Icon="@Icons.Layers" Href="@SectionLink("memory")"
-                      Hint="@L["UsedOfTotal", MonitoringUi.Bytes(snapshot.Memory.HostUsedBytes), MonitoringUi.Bytes(snapshot.Memory.HostTotalBytes)]">
-                <HintContent><Sparkline Values="@view.Recent(s => s.Memory.HostUsedPercent)" Label="@L["MonTrendLastMinute", L["MonMemory"]]" Width="120" Height="22" /></HintContent>
-            </StatTile>
-            <StatTile Label="@L["MonDisks"]" Value="@MonitoringUi.Percent(snapshot.DiskActivePercent)" Icon="@Icons.Database" Href="@SectionLink("disks")"
-                      Hint="@L["MonDiskTileHint", MonitoringUi.BytesPerSecond(snapshot.Disk?.ReadBytesPerSecond), MonitoringUi.BytesPerSecond(snapshot.Disk?.WriteBytesPerSecond)]">
-                <HintContent><Sparkline Values="@view.Recent(s => s.DiskActivePercent)" Label="@L["MonTrendLastMinute", L["MonDisks"]]" Width="120" Height="22" /></HintContent>
-            </StatTile>
-            <StatTile Label="@L["MonNetwork"]" Value="@MonitoringUi.NetworkRate(Sum(snapshot.NetworkReceiveBytesPerSecond, snapshot.NetworkSendBytesPerSecond), bits)" Icon="@Icons.Globe"
-                      Href="@SectionLink("network")" Hint="@L["MonNetworkTileHint", MonitoringUi.NetworkRate(snapshot.NetworkReceiveBytesPerSecond, bits), MonitoringUi.NetworkRate(snapshot.NetworkSendBytesPerSecond, bits)]">
-                <HintContent><Sparkline Values="@view.Recent(s => Sum(s.NetworkReceiveBytesPerSecond, s.NetworkSendBytesPerSecond))" Label="@L["MonTrendLastMinute", L["MonNetwork"]]" Width="120" Height="22" /></HintContent>
-            </StatTile>
-            <StatTile Label="@L["Gpu"]" Value="@(snapshot.Gpus.Count == 0 ? L["Unavailable"].Value : MonitoringUi.Percent(snapshot.GpuUtilizationPercent))" Icon="@Icons.Cube" Href="@SectionLink("gpu")"
-                      Hint="@GpuTileHint(snapshot)" data-testid="gpu-tile" data-ui-id="monitoring.system.kpis.gpu" />
-            <StatTile Label="@L["MonSensors"]" Value="@MonitoringUi.Celsius(snapshot.TemperatureMaxCelsius)" Icon="@Icons.Activity" Href="@SectionLink("sensors")"
-                      Hint="@(snapshot.TemperatureMaxCelsius is null ? L["MonSeeReason"].Value : L["MonHottestSensor"].Value)" />
-        </div>
+        <PageTabs PageId="monitoring.system" Label="@L["NavSystemMonitor"]" Items="@MonitorTabs(L)" Anchors="MonitorAnchors" Context="tab">
+            @if (tab == "overview")
+            {
+                <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="resource-kpis">
+                    <StatTile Label="@L["MonCpu"]" Value="@MonitoringUi.Percent(snapshot.Cpu.HostPercent)" Icon="@Icons.Gauge" Href="@SectionLink("cpu")"
+                              Hint="@L["MonCpuTileHint", MonitoringUi.Percent(snapshot.Cpu.ProcessPercent)]">
+                        <HintContent><Sparkline Values="@view.Recent(s => s.Cpu.HostPercent)" Label="@L["MonTrendLastMinute", L["MonCpu"]]" Width="120" Height="22" /></HintContent>
+                    </StatTile>
+                    <StatTile Label="@L["MonMemory"]" Value="@MonitoringUi.Percent(snapshot.Memory.HostUsedPercent)" Icon="@Icons.Layers" Href="@SectionLink("memory")"
+                              Hint="@L["UsedOfTotal", MonitoringUi.Bytes(snapshot.Memory.HostUsedBytes), MonitoringUi.Bytes(snapshot.Memory.HostTotalBytes)]">
+                        <HintContent><Sparkline Values="@view.Recent(s => s.Memory.HostUsedPercent)" Label="@L["MonTrendLastMinute", L["MonMemory"]]" Width="120" Height="22" /></HintContent>
+                    </StatTile>
+                    <StatTile Label="@L["MonDisks"]" Value="@MonitoringUi.Percent(snapshot.DiskActivePercent)" Icon="@Icons.Database" Href="@SectionLink("disks")"
+                              Hint="@L["MonDiskTileHint", MonitoringUi.BytesPerSecond(snapshot.Disk?.ReadBytesPerSecond), MonitoringUi.BytesPerSecond(snapshot.Disk?.WriteBytesPerSecond)]">
+                        <HintContent><Sparkline Values="@view.Recent(s => s.DiskActivePercent)" Label="@L["MonTrendLastMinute", L["MonDisks"]]" Width="120" Height="22" /></HintContent>
+                    </StatTile>
+                    <StatTile Label="@L["MonNetwork"]" Value="@MonitoringUi.NetworkRate(Sum(snapshot.NetworkReceiveBytesPerSecond, snapshot.NetworkSendBytesPerSecond), bits)" Icon="@Icons.Globe"
+                              Href="@SectionLink("network")" Hint="@L["MonNetworkTileHint", MonitoringUi.NetworkRate(snapshot.NetworkReceiveBytesPerSecond, bits), MonitoringUi.NetworkRate(snapshot.NetworkSendBytesPerSecond, bits)]">
+                        <HintContent><Sparkline Values="@view.Recent(s => Sum(s.NetworkReceiveBytesPerSecond, s.NetworkSendBytesPerSecond))" Label="@L["MonTrendLastMinute", L["MonNetwork"]]" Width="120" Height="22" /></HintContent>
+                    </StatTile>
+                    <StatTile Label="@L["Gpu"]" Value="@(snapshot.Gpus.Count == 0 ? L["Unavailable"].Value : MonitoringUi.Percent(snapshot.GpuUtilizationPercent))" Icon="@Icons.Cube" Href="@SectionLink("gpu")"
+                              Hint="@GpuTileHint(snapshot)" data-testid="gpu-tile" data-ui-id="monitoring.system.kpis.gpu" />
+                    <StatTile Label="@L["MonSensors"]" Value="@MonitoringUi.Celsius(snapshot.TemperatureMaxCelsius)" Icon="@Icons.Activity" Href="@SectionLink("sensors")"
+                              Hint="@(snapshot.TemperatureMaxCelsius is null ? L["MonSeeReason"].Value : L["MonHottestSensor"].Value)" />
+                </div>
 
-        <nav class="ci-mon-nav" aria-label="@L["MonSections"]">
-            <a href="@SectionLink("cpu")" data-testid="section-link-cpu">@L["MonCpu"]</a>
-            <a href="@SectionLink("memory")" data-testid="section-link-memory">@L["MonMemory"]</a>
-            <a href="@SectionLink("disks")" data-testid="section-link-disks">@L["MonDisks"]</a>
-            <a href="@SectionLink("network")" data-testid="section-link-network">@L["MonNetwork"]</a>
-            <a href="@SectionLink("gpu")" data-testid="section-link-gpu">@L["Gpu"]</a>
-            <a href="@SectionLink("sensors")" data-testid="section-link-sensors">@L["MonSensors"]</a>
-            @if (snapshot.Container is { InContainer: true })
-            {
-                <a href="@SectionLink("container")" data-testid="section-link-container">@L["ContainerLimits"]</a>
-            }
-            <a href="@SectionLink("process")" data-testid="section-link-process">@L["MonProcessTitle"]</a>
-        </nav>
-
-        @if (historyError is not null)
-        {
-            <ErrorState Message="@historyError" OnRetry="LoadHistoryAsync" />
-        }
-        else if (!selection.IsLive && history is null)
-        {
-            <Skeleton Lines="5" />
-        }
-        else
-        {
-            @if (history is not null)
-            {
-                <p class="ci-xs ci-muted" data-testid="resource-history">@HistoryDescription</p>
-            }
-            <CpuPanel View="view" />
-            <MemoryPanel View="view" />
-            <DisksPanel View="view" DatabaseProvider="@storage?.Provider" DatabaseSizeBytes="@storage?.DatabaseSizeBytes" />
-            <NetworkPanel View="view" BitsChanged="ChangeBits" />
-            <GpuPanel View="view" />
-            <SensorsPanel View="view" />
-            @if (snapshot.Container is { InContainer: true } container)
-            {
-                <ContainerPanel Container="container" />
-            }
-            <ProcessPanel View="view" Runs="Progress.Current" />
-            @if (history is { Instances.Count: > 1 })
-            {
-                <Select TValue="string" Value="instance" ValueChanged="ChangeInstanceAsync" Label="@L["Instance"]">
-                    @foreach (var name in history.Instances)
+                <nav class="ci-mon-nav" aria-label="@L["MonSections"]">
+                    <a href="@SectionLink("cpu")" data-testid="section-link-cpu">@L["MonCpu"]</a>
+                    <a href="@SectionLink("memory")" data-testid="section-link-memory">@L["MonMemory"]</a>
+                    <a href="@SectionLink("disks")" data-testid="section-link-disks">@L["MonDisks"]</a>
+                    <a href="@SectionLink("network")" data-testid="section-link-network">@L["MonNetwork"]</a>
+                    <a href="@SectionLink("gpu")" data-testid="section-link-gpu">@L["Gpu"]</a>
+                    <a href="@SectionLink("sensors")" data-testid="section-link-sensors">@L["MonSensors"]</a>
+                    @if (snapshot.Container is { InContainer: true })
                     {
-                        <SelectOption Value="@name">@name</SelectOption>
+                        <a href="@SectionLink("container")" data-testid="section-link-container">@L["ContainerLimits"]</a>
                     }
-                </Select>
+                    <a href="@SectionLink("process")" data-testid="section-link-process">@L["MonProcessTitle"]</a>
+                </nav>
             }
-        }
+            @if (historyError is not null)
+            {
+                <ErrorState Message="@historyError" OnRetry="LoadHistoryAsync" />
+            }
+            else if (!selection.IsLive && history is null)
+            {
+                <Skeleton Lines="5" />
+            }
+            else
+            {
+                @if (history is not null)
+                {
+                    <p class="ci-xs ci-muted" data-testid="resource-history">@HistoryDescription</p>
+                }
+                @switch (tab)
+                {
+                    case "overview":
+                        <NetworkPanel View="view" BitsChanged="ChangeBits" />
+                        <SensorsPanel View="view" />
+                        break;
+                    case "processor":
+                        <CpuPanel View="view" />
+                        <ProcessPanel View="view" Runs="Progress.Current" />
+                        break;
+                    case "memory":
+                        <MemoryPanel View="view" />
+                        @if (snapshot.Container is { InContainer: true } container)
+                        {
+                            <ContainerPanel Container="container" />
+                        }
+                        break;
+                    case "gpu":
+                        <GpuPanel View="view" />
+                        break;
+                    case "disk":
+                        <DisksPanel View="view" DatabaseProvider="@storage?.Provider" DatabaseSizeBytes="@storage?.DatabaseSizeBytes" />
+                        break;
+                }
+                @if (history is { Instances.Count: > 1 })
+                {
+                    <Select TValue="string" Value="instance" ValueChanged="ChangeInstanceAsync" Label="@L["Instance"]">
+                        @foreach (var name in history.Instances)
+                        {
+                            <SelectOption Value="@name">@name</SelectOption>
+                        }
+                    </Select>
+                }
+            }
+            @if (tab == "overview")
+            {
+                <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.SystemMonitor" UiId="monitoring.system.plugin-sections" />
+            }
+        </PageTabs>
     }
-    @* Sections of plugins (extension point ui-contributions, slot monitoring.system): nothing without a plugin. *@
-    <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.SystemMonitor" UiId="monitoring.system.plugin-sections" />
+    @if (snapshot is null)
+    {
+        <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.SystemMonitor" UiId="monitoring.system.plugin-sections" />
+    }
 </div>
 
 @code {
@@ -178,7 +201,8 @@
     /// Link to a section of this page. It carries the page path because the document base is "/": a bare "#cpu" would resolve to
     /// "/#cpu" (the home page). js/ci.js scrolls to the section, records the fragment and focuses the section heading.
     /// </summary>
-    private static string SectionLink(string id) => "monitoring/system#" + id;
+    private string SectionLink(string id) =>
+        this.Navigation.GetUriWithQueryParameter("tab", MonitorAnchors[id]).Split('#')[0] + "#" + id;
 
     private bool LiveRunning => selection.IsLive && !paused && subscribed && !Visibility.Hidden;
 
