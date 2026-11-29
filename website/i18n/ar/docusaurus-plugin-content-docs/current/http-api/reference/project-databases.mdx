@@ -950,6 +950,7 @@ curl -X POST \
 |---|---|---|---|
 | `outcomes` | مصفوفة من [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) | نعم |  |
 | `removed` | عدد صحيح (int32) | لا |  |
+| `scheduled` | عدد صحيح (int32) | لا |  |
 | `failed` | عدد صحيح (int32) | لا |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
@@ -1004,6 +1005,7 @@ curl -X POST \
 | `exists` | قيمة منطقية | لا |  |
 | `sizeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
 | `createdAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `deletionPending` | قيمة منطقية | لا |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

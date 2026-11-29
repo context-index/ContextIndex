@@ -950,6 +950,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 |---|---|---|---|
 | `outcomes` | [`StorageCleanupOutcome`](#schema-storagecleanupoutcome) dizisi | evet |  |
 | `removed` | tam sayı (int32) | hayır |  |
+| `scheduled` | tam sayı (int32) | hayır |  |
 | `failed` | tam sayı (int32) | hayır |  |
 
 ### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
@@ -1004,6 +1005,7 @@ Tür: şu değerlerden biri: `Shared`, `Dedicated`.
 | `exists` | mantıksal | hayır |  |
 | `sizeBytes` | tam sayı (int64), null olabilir | hayır |  |
 | `createdAt` | dize (date-time), null olabilir | hayır |  |
+| `deletionPending` | mantıksal | hayır |  |
 
 ### `StoragePlanRequest` {#schema-storageplanrequest}
 

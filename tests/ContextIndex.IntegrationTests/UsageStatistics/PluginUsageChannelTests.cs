@@ -202,7 +202,7 @@ public sealed class PluginUsageChannelTests
         var families = new Dictionary<string, int>
         {
             ["parallel-indexing"] = 74, ["gpu-top-bar"] = 36, ["token-analytics"] = 101, ["ocr"] = 73, ["npu-acceleration"] = 28,
-            ["nvidia-acceleration"] = 19, ["amd-acceleration"] = 12, ["intel-acceleration"] = 12, ["qdrant-vector-search"] = 77,
+            ["nvidia-acceleration"] = 36, ["amd-acceleration"] = 12, ["intel-acceleration"] = 12, ["qdrant-vector-search"] = 77,
         };
         foreach (var (family, count) in families)
             Assert.True(count == plugin.Count(n => n.StartsWith("plugin." + family + ".", StringComparison.Ordinal)), family);
