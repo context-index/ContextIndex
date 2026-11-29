@@ -2943,6 +2943,25 @@
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Χάρτης λειτουργιών του έργου</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Αναφορά εξοικονόμησης</value></data>
   <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Αναταξινομητής αναζήτησης</value></data>
+  <data name="ExtensionPoint_npu-acceleration" xml:space="preserve"><value>Επιτάχυνση NPU</value></data>
+  <data name="ExtensionPoint_top-bar-indicators" xml:space="preserve"><value>Ενδείξεις της επάνω γραμμής</value></data>
+  <data name="ExtensionPoint_notification-types" xml:space="preserve"><value>Τύποι ειδοποιήσεων</value></data>
+  <data name="ExtensionPointDefault_mcp-tools" xml:space="preserve"><value>Ενσωματωμένο: το MCP προσφέρει μόνο τα εργαλεία ανάγνωσης του ContextIndex.</value></data>
+  <data name="ExtensionPointDefault_vector-space-builder" xml:space="preserve"><value>Ενσωματωμένο: η αλλαγή του μοντέλου ενσωματώσεων ενός έργου υπολογίζει ξανά τις ενσωματώσεις επί τόπου· η αναζήτηση χρησιμοποιεί το νέο μοντέλο μόλις επιλεγεί.</value></data>
+  <data name="ExtensionPointDefault_embedding-cache" xml:space="preserve"><value>Ενσωματωμένο: κάθε εγκατάσταση επαναχρησιμοποιεί μόνο τα δικά της διανύσματα (ανά βάση δεδομένων, κατά μοντέλο και κείμενο).</value></data>
+  <data name="ExtensionPointDefault_vector-search" xml:space="preserve"><value>Ενσωματωμένο: ακριβής αναζήτηση στο SQLite, pgvector (HNSW ή ακριβής) στο PostgreSQL.</value></data>
+  <data name="ExtensionPointDefault_execution-providers" xml:space="preserve"><value>Ενσωματωμένο: οι ενσωματώσεις εκτελούνται σε DirectML (Windows), CoreML (macOS) ή στη CPU· τα μοντέλα συνομιλίας σε Vulkan ή στη CPU.</value></data>
+  <data name="ExtensionPointDefault_npu-acceleration" xml:space="preserve"><value>Ενσωματωμένο: τα μοντέλα ενσωματώσεων εκτελούνται στη CPU και στις GPU· η NPU χρησιμοποιείται μόνο με ένα πρόσθετο που την υποστηρίζει.</value></data>
+  <data name="ExtensionPointDefault_branding" xml:space="preserve"><value>Ενσωματωμένο: το όνομα, το λογότυπο, τα χρώματα, τα email και η σελίδα σύνδεσης του ContextIndex.</value></data>
+  <data name="ExtensionPointDefault_indexing-schedule" xml:space="preserve"><value>Ενσωματωμένο: οι εκτελέσεις στην ουρά ξεκινούν με τη σειρά καθώς ελευθερώνονται εργάτες, εντός του συνολικού προϋπολογισμού CPU της ευρετηρίασης.</value></data>
+  <data name="ExtensionPointDefault_indexing-analytics" xml:space="preserve"><value>Ενσωματωμένο: οι μετρήσεις κάθε εκτέλεσης αποθηκεύονται μαζί της και διαβάζονται μέσω του API· κανείς άλλος δεν τις λαμβάνει.</value></data>
+  <data name="ExtensionPointDefault_project-partitioning" xml:space="preserve"><value>Ενσωματωμένο: κάθε έργο αναζητείται μόνο του ή μαζί με τα έργα που ορίζει μια αναζήτηση.</value></data>
+  <data name="ExtensionPointDefault_feature-map" xml:space="preserve"><value>Ενσωματωμένο: χωρίς χάρτη λειτουργιών· ο εξερευνητής γνώσης και ο γράφος δείχνουν οντότητες, αρχεία και σχέσεις.</value></data>
+  <data name="ExtensionPointDefault_savings-report" xml:space="preserve"><value>Ενσωματωμένο: η εξοικονόμηση μετριέται και αποθηκεύεται τοπικά· μόνο το API τη δείχνει.</value></data>
+  <data name="ExtensionPointDefault_top-bar-indicators" xml:space="preserve"><value>Ενσωματωμένο: η επάνω γραμμή δείχνει μόνο την ένδειξη πόρων (CPU, RAM, την πιο απασχολημένη GPU και, όσο είναι ενεργή η επιτάχυνση NPU, την NPU).</value></data>
+  <data name="ExtensionPointDefault_search-reranker" xml:space="preserve"><value>Ενσωματωμένο: τα αποτελέσματα αναζήτησης διατηρούν τη σειρά της υβριδικής κατάταξης, χωρίς μοντέλο αναταξινόμησης.</value></data>
+  <data name="ExtensionPointDefault_ui-contributions" xml:space="preserve"><value>Ενσωματωμένο: μόνο οι σελίδες του ContextIndex και το φωτεινό θέμα· χωρίς σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις ή θέματα από πρόσθετα.</value></data>
+  <data name="ExtensionPointDefault_notification-types" xml:space="preserve"><value>Ενσωματωμένο: εμφανίζονται και παραδίδονται μόνο οι τύποι ειδοποιήσεων του ContextIndex.</value></data>
   <data name="RerankTitle" xml:space="preserve"><value>Αναταξινόμηση αναζήτησης</value></data>
   <data name="RerankHint" xml:space="preserve"><value>Ένα πρόσθετο αναταξινόμησης αναδιατάσσει τα πρώτα αποτελέσματα αναζήτησης μετά τη συγχωνευμένη κατάταξη, για παράδειγμα με ένα μοντέλο cross-encoder.</value></data>
   <data name="RerankNoPlugins" xml:space="preserve"><value>Κανένα ενεργό πρόσθετο δεν παρέχει αναταξινομητή. Τα αποτελέσματα αναζήτησης κρατούν τη συγχωνευμένη σειρά.</value></data>
@@ -7235,11 +7254,11 @@
   <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Ζητήστε από έναν διαχειριστή να την εγκαταστήσει από τον κατάλογο προσθέτων (δωρεάν).</value></data>
   <data name="DarkModeDialogText" xml:space="preserve"><value>Εγκαταστήστε την από τον κατάλογο προσθέτων (δωρεάν).</value></data>
   <data name="DarkModeDialogTitle" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι πρόσθετο</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά το θέμα της δεν έχει ενεργοποιηθεί ακόμη: επιλέξτε την στη Διαχείριση → Πρόσθετα → Σημεία επέκτασης. Το θέμα θα εμφανιστεί εδώ σε λίγα δευτερόλεπτα, χωρίς επανεκκίνηση.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά το θέμα της είναι κρυφό για όλους. Εμφανίστε το ξανά στη Διαχείριση → Πρόσθετα → Στοιχεία διεπαφής από πρόσθετα.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά αυτή τη στιγμή δεν προσφέρει το θέμα της, για παράδειγμα λόγω της άδειας χρήσης ή ενός ελέγχου που βρίσκεται σε εξέλιξη. Η κάρτα της στη Διαχείριση → Πρόσθετα δείχνει τον λόγο.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά το θέμα της δεν είναι διαθέσιμο αυτή τη στιγμή. Ζητήστε από έναν διαχειριστή να την ελέγξει στη Διαχείριση → Πρόσθετα.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων του προσθέτου</value></data>
+  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά το θέμα της δεν έχει ενεργοποιηθεί ακόμη: ενεργοποιήστε την στους Προγραμματιστές → Πρόσθετα → Σημεία επέκτασης, στη γραμμή Σελίδες, ενότητες, κάρτες, ρυθμίσεις και θέματα από πρόσθετα. Το θέμα θα εμφανιστεί εδώ σε λίγα δευτερόλεπτα, χωρίς επανεκκίνηση.</value></data>
+  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά το θέμα της είναι κρυφό για όλους. Εμφανίστε το ξανά στους Προγραμματιστές → Πρόσθετα → Στοιχεία διεπαφής από πρόσθετα.</value></data>
+  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά αυτή τη στιγμή δεν προσφέρει το θέμα της, για παράδειγμα λόγω της άδειας χρήσης ή ενός ελέγχου που βρίσκεται σε εξέλιξη. Η γραμμή της στους Προγραμματιστές → Πρόσθετα → Συγκροτήματα προσθέτων δείχνει τον λόγο.</value></data>
+  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Η σκοτεινή λειτουργία είναι εγκατεστημένη, αλλά το θέμα της δεν είναι διαθέσιμο αυτή τη στιγμή. Ζητήστε από έναν διαχειριστή να την ελέγξει στους Προγραμματιστές → Πρόσθετα.</value></data>
+  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Άνοιγμα Προγραμματιστές → Πρόσθετα</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Δωρεάν πρόσθετο από τον κατάλογο προσθέτων</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Σκοτεινό θέμα</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Στοιχεία διεπαφής από πρόσθετα</value></data>

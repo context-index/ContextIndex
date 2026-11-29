@@ -2943,6 +2943,25 @@
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Feature-Karte des Projekts</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Einsparungsbericht</value></data>
   <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Reranker der Suche</value></data>
+  <data name="ExtensionPoint_npu-acceleration" xml:space="preserve"><value>NPU-Beschleunigung</value></data>
+  <data name="ExtensionPoint_top-bar-indicators" xml:space="preserve"><value>Anzeigen in der oberen Leiste</value></data>
+  <data name="ExtensionPoint_notification-types" xml:space="preserve"><value>Benachrichtigungstypen</value></data>
+  <data name="ExtensionPointDefault_mcp-tools" xml:space="preserve"><value>Eingebaut: MCP bietet nur die lesenden Werkzeuge von ContextIndex.</value></data>
+  <data name="ExtensionPointDefault_vector-space-builder" xml:space="preserve"><value>Eingebaut: Wechselst du das Embedding-Modell eines Projekts, werden die Embeddings an Ort und Stelle neu berechnet; die Suche nutzt das neue Modell, sobald es ausgewählt ist.</value></data>
+  <data name="ExtensionPointDefault_embedding-cache" xml:space="preserve"><value>Eingebaut: Jede Installation verwendet nur ihre eigenen Vektoren wieder (pro Datenbank, nach Modell und Text).</value></data>
+  <data name="ExtensionPointDefault_vector-search" xml:space="preserve"><value>Eingebaut: exakte Suche in SQLite, pgvector (HNSW oder exakt) in PostgreSQL.</value></data>
+  <data name="ExtensionPointDefault_execution-providers" xml:space="preserve"><value>Eingebaut: Embeddings laufen über DirectML (Windows), CoreML (macOS) oder die CPU, Chat-Modelle über Vulkan oder die CPU.</value></data>
+  <data name="ExtensionPointDefault_npu-acceleration" xml:space="preserve"><value>Eingebaut: Embedding-Modelle laufen auf der CPU und den GPUs; die NPU wird nur mit einem Plugin genutzt, das sie unterstützt.</value></data>
+  <data name="ExtensionPointDefault_branding" xml:space="preserve"><value>Eingebaut: der Name, das Logo, die Farben, die E-Mails und die Anmeldeseite von ContextIndex.</value></data>
+  <data name="ExtensionPointDefault_indexing-schedule" xml:space="preserve"><value>Eingebaut: Wartende Läufe starten der Reihe nach, sobald Worker frei werden, innerhalb des globalen CPU-Budgets der Indexierung.</value></data>
+  <data name="ExtensionPointDefault_indexing-analytics" xml:space="preserve"><value>Eingebaut: Die Kennzahlen jedes Laufs werden mit ihm gespeichert und sind über die API lesbar; sonst erhält sie niemand.</value></data>
+  <data name="ExtensionPointDefault_project-partitioning" xml:space="preserve"><value>Eingebaut: Jedes Projekt wird für sich durchsucht oder zusammen mit den Projekten, die eine Suche nennt.</value></data>
+  <data name="ExtensionPointDefault_feature-map" xml:space="preserve"><value>Eingebaut: keine Feature-Karte; der Wissens-Explorer und der Graph zeigen Entitäten, Dateien und Beziehungen.</value></data>
+  <data name="ExtensionPointDefault_savings-report" xml:space="preserve"><value>Eingebaut: Die Einsparungen werden lokal gemessen und gespeichert; nur die API zeigt sie.</value></data>
+  <data name="ExtensionPointDefault_top-bar-indicators" xml:space="preserve"><value>Eingebaut: Die obere Leiste zeigt nur die Ressourcenanzeige (CPU, RAM, die am stärksten ausgelastete GPU und, solange die NPU-Beschleunigung aktiv ist, die NPU).</value></data>
+  <data name="ExtensionPointDefault_search-reranker" xml:space="preserve"><value>Eingebaut: Die Suchergebnisse behalten die Reihenfolge des hybriden Rankings, ohne Reranking-Modell.</value></data>
+  <data name="ExtensionPointDefault_ui-contributions" xml:space="preserve"><value>Eingebaut: nur die Seiten von ContextIndex und das helle Design; keine Seiten, Abschnitte, Karten, Elemente der oberen Leiste, Einstellungen oder Designs von Plugins.</value></data>
+  <data name="ExtensionPointDefault_notification-types" xml:space="preserve"><value>Eingebaut: Nur die Benachrichtigungstypen von ContextIndex werden aufgeführt und zugestellt.</value></data>
   <data name="RerankTitle" xml:space="preserve"><value>Neuordnung der Suchergebnisse</value></data>
   <data name="RerankHint" xml:space="preserve"><value>Ein Reranker-Plugin ordnet die vorderen Suchergebnisse nach der fusionierten Rangfolge neu, zum Beispiel mit einem Cross-Encoder-Modell.</value></data>
   <data name="RerankNoPlugins" xml:space="preserve"><value>Kein aktives Plugin stellt einen Reranker bereit. Die Suchergebnisse behalten die fusionierte Reihenfolge.</value></data>
@@ -7235,11 +7254,11 @@
   <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Bitte eine Administratorin oder einen Administrator, ihn aus dem Plugin-Katalog zu installieren (kostenlos).</value></data>
   <data name="DarkModeDialogText" xml:space="preserve"><value>Installiere ihn aus dem Plugin-Katalog (kostenlos).</value></data>
   <data name="DarkModeDialogTitle" xml:space="preserve"><value>Der Dunkelmodus ist ein Plugin</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist noch nicht eingeschaltet: Wähle ihn unter Administration → Plugins → Erweiterungspunkte aus. Das Design erscheint dann hier innerhalb weniger Sekunden, ohne Neustart.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist für alle ausgeblendet. Blende es unter Administration → Plugins → UI-Beiträge wieder ein.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Der Dunkelmodus ist installiert, bietet sein Design aber gerade nicht an, zum Beispiel wegen seiner Lizenz oder einer Prüfung, die noch läuft. Seine Karte unter Administration → Plugins zeigt den Grund.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist gerade nicht verfügbar. Bitte eine Administratorin oder einen Administrator, ihn unter Administration → Plugins zu prüfen.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Plugin-Einstellungen öffnen</value></data>
+  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist noch nicht eingeschaltet: Schalte ihn unter Entwickler → Plugins → Erweiterungspunkte ein, in der Zeile Seiten, Abschnitte, Karten, Einstellungen und Designs von Plugins. Das Design erscheint dann hier innerhalb weniger Sekunden, ohne Neustart.</value></data>
+  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist für alle ausgeblendet. Blende es unter Entwickler → Plugins → UI-Beiträge wieder ein.</value></data>
+  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Der Dunkelmodus ist installiert, bietet sein Design aber gerade nicht an, zum Beispiel wegen seiner Lizenz oder einer Prüfung, die noch läuft. Seine Zeile unter Entwickler → Plugins → Plugin-Assemblys zeigt den Grund.</value></data>
+  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist gerade nicht verfügbar. Bitte eine Administratorin oder einen Administrator, ihn unter Entwickler → Plugins zu prüfen.</value></data>
+  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Entwickler → Plugins öffnen</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Kostenloses Plugin aus dem Plugin-Katalog</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Dunkles Design</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>UI-Beiträge</value></data>

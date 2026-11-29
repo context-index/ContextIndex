@@ -2943,6 +2943,25 @@
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Proje özellik haritası</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Tasarruf raporu</value></data>
   <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Arama yeniden sıralayıcısı</value></data>
+  <data name="ExtensionPoint_npu-acceleration" xml:space="preserve"><value>NPU hızlandırma</value></data>
+  <data name="ExtensionPoint_top-bar-indicators" xml:space="preserve"><value>Üst çubuk göstergeleri</value></data>
+  <data name="ExtensionPoint_notification-types" xml:space="preserve"><value>Bildirim türleri</value></data>
+  <data name="ExtensionPointDefault_mcp-tools" xml:space="preserve"><value>Yerleşik: MCP yalnızca ContextIndex'in salt okunur araçlarını sunar.</value></data>
+  <data name="ExtensionPointDefault_vector-space-builder" xml:space="preserve"><value>Yerleşik: bir projenin embedding modelini değiştirmek embedding'leri yerinde yeniden hesaplar; arama yeni modeli seçildiği anda kullanır.</value></data>
+  <data name="ExtensionPointDefault_embedding-cache" xml:space="preserve"><value>Yerleşik: her kurulum yalnızca kendi vektörlerini yeniden kullanır (veritabanı başına, modele ve metne göre).</value></data>
+  <data name="ExtensionPointDefault_vector-search" xml:space="preserve"><value>Yerleşik: SQLite'ta tam arama, PostgreSQL'de pgvector (HNSW veya tam arama).</value></data>
+  <data name="ExtensionPointDefault_execution-providers" xml:space="preserve"><value>Yerleşik: embedding'ler DirectML (Windows), CoreML (macOS) veya CPU üzerinde, sohbet modelleri Vulkan veya CPU üzerinde çalışır.</value></data>
+  <data name="ExtensionPointDefault_npu-acceleration" xml:space="preserve"><value>Yerleşik: embedding modelleri CPU ve GPU'larda çalışır; NPU yalnızca onu destekleyen bir eklentiyle kullanılır.</value></data>
+  <data name="ExtensionPointDefault_branding" xml:space="preserve"><value>Yerleşik: ContextIndex'in adı, logosu, renkleri, e-postaları ve oturum açma sayfası.</value></data>
+  <data name="ExtensionPointDefault_indexing-schedule" xml:space="preserve"><value>Yerleşik: kuyruktaki çalıştırmalar, çalışanlar boşaldıkça sırayla ve genel dizinleme CPU bütçesi içinde başlar.</value></data>
+  <data name="ExtensionPointDefault_indexing-analytics" xml:space="preserve"><value>Yerleşik: her çalıştırmanın ölçümleri onunla birlikte saklanır ve API üzerinden okunabilir; başka hiçbir yere gönderilmez.</value></data>
+  <data name="ExtensionPointDefault_project-partitioning" xml:space="preserve"><value>Yerleşik: her proje tek başına ya da bir aramanın belirttiği projelerle birlikte aranır.</value></data>
+  <data name="ExtensionPointDefault_feature-map" xml:space="preserve"><value>Yerleşik: özellik haritası yok; bilgi gezgini ve grafik varlıkları, dosyaları ve ilişkileri gösterir.</value></data>
+  <data name="ExtensionPointDefault_savings-report" xml:space="preserve"><value>Yerleşik: tasarruf yerel olarak ölçülür ve saklanır; yalnızca API gösterir.</value></data>
+  <data name="ExtensionPointDefault_top-bar-indicators" xml:space="preserve"><value>Yerleşik: üst çubuk yalnızca kaynak göstergesini gösterir (CPU, RAM, en meşgul GPU ve NPU hızlandırma etkinken NPU).</value></data>
+  <data name="ExtensionPointDefault_search-reranker" xml:space="preserve"><value>Yerleşik: arama sonuçları, yeniden sıralama modeli olmadan hibrit sıralamanın düzenini korur.</value></data>
+  <data name="ExtensionPointDefault_ui-contributions" xml:space="preserve"><value>Yerleşik: yalnızca ContextIndex sayfaları ve açık tema; eklenti sayfası, bölümü, kartı, üst çubuk öğesi, ayarı veya teması yok.</value></data>
+  <data name="ExtensionPointDefault_notification-types" xml:space="preserve"><value>Yerleşik: yalnızca ContextIndex'in bildirim türleri listelenir ve iletilir.</value></data>
   <data name="RerankTitle" xml:space="preserve"><value>Aramayı yeniden sıralama</value></data>
   <data name="RerankHint" xml:space="preserve"><value>Bir yeniden sıralama eklentisi, birleştirilmiş sıralamadan sonra öndeki arama sonuçlarını yeniden sıralar; örneğin bir cross-encoder modeliyle.</value></data>
   <data name="RerankNoPlugins" xml:space="preserve"><value>Hiçbir etkin eklenti yeniden sıralayıcı sağlamıyor. Arama sonuçları birleştirilmiş sırayı korur.</value></data>
@@ -7235,11 +7254,11 @@
   <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Eklenti kataloğundan yüklemesi için bir yöneticiye başvurun (ücretsiz).</value></data>
   <data name="DarkModeDialogText" xml:space="preserve"><value>Eklenti kataloğundan yükleyin (ücretsiz).</value></data>
   <data name="DarkModeDialogTitle" xml:space="preserve"><value>Koyu mod bir eklentidir</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Koyu mod yüklü, ancak teması henüz açılmadı: Yönetim → Eklentiler → Genişletme noktaları altında seçin. Tema birkaç saniye içinde, yeniden başlatma gerekmeden burada görünür.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Koyu mod yüklü, ancak teması herkes için gizlenmiş. Yönetim → Eklentiler → Arayüz katkıları altında yeniden gösterin.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Koyu mod yüklü, ancak şu anda temasını sunmuyor; örneğin lisansı ya da hâlâ süren bir denetim nedeniyle. Yönetim → Eklentiler altındaki kartı nedenini gösterir.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Koyu mod yüklü, ancak teması şu anda kullanılamıyor. Yönetim → Eklentiler altında denetlemesi için bir yöneticiye başvurun.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Eklenti ayarlarını aç</value></data>
+  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Koyu mod yüklü, ancak teması henüz açılmadı: Geliştiriciler → Eklentiler → Genişletme noktaları altında, Eklenti sayfaları, bölümleri, kartları, ayarları ve temaları satırında açın. Tema birkaç saniye içinde, yeniden başlatma gerekmeden burada görünür.</value></data>
+  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Koyu mod yüklü, ancak teması herkes için gizlenmiş. Geliştiriciler → Eklentiler → Arayüz katkıları altında yeniden gösterin.</value></data>
+  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Koyu mod yüklü, ancak şu anda temasını sunmuyor; örneğin lisansı ya da hâlâ süren bir denetim nedeniyle. Geliştiriciler → Eklentiler → Eklenti derlemeleri altındaki satırı nedenini gösterir.</value></data>
+  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Koyu mod yüklü, ancak teması şu anda kullanılamıyor. Geliştiriciler → Eklentiler altında denetlemesi için bir yöneticiye başvurun.</value></data>
+  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Geliştiriciler → Eklentiler'i aç</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Eklenti kataloğundan ücretsiz eklenti</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Koyu tema</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Arayüz katkıları</value></data>

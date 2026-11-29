@@ -234,6 +234,25 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
     }
 
+    /// <summary>
+    /// The link of the Dark Mode dialog ("its theme is not switched on yet"): the ui-contributions row under Extension points is rendered,
+    /// scrolled into view and highlighted. It was the 15th of 16 points on a table of ten rows per page, so the link landed on a page without it.
+    /// </summary>
+    [Fact]
+    public async Task The_dark_mode_link_reaches_the_ui_contributions_row_of_the_extension_points()
+    {
+        await GotoAsync(ContextIndex.Web.Components.Shared.DarkModePluginDialog.SettingsLink(ContextIndex.Core.Extensions.UiThemeWithheld.NotSelected));
+        var row = Page.Locator("#plugin-extension-point-ui-contributions");
+        await Expect(row).ToBeVisibleAsync();
+        await Expect(row).ToHaveClassAsync(new Regex("is-highlighted"));
+        await Expect(row.GetByTestId("extension-point-default")).ToContainTextAsync("light theme");
+        await Expect(row).ToBeInViewportAsync();
+        // Every point is on the page: no pager below the table.
+        await Expect(Page.Locator("[data-ui-id='admin.plugins.extension-points.point']")).ToHaveCountAsync(ContextIndex.Core.Plugins.PluginExtensionPoints.All.Count);
+        await Expect(Page.Locator("[data-testid=plugin-extension-points] .ci-table-pager")).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
     private sealed class AssembliesLayout
     {
         public double Overflow { get; set; }
