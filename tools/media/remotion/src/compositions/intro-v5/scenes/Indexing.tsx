@@ -160,7 +160,7 @@ export const Indexing: React.FC<{duration: number}> = ({duration}) => {
           </div>
         </div>
       </Window>
-      <Caption index={1} kicker="Indexing" lines={['From files', {text: 'to an index.', accent: true}]}
+      <Caption index={2} kicker="Indexing" lines={['From files', {text: 'to an index.', accent: true}]}
         sub="Watch Gin’s files become searchable passages." top={-170} width={550} size={72} />
       <IndexingMath time={time} />
     </AbsoluteFill>
