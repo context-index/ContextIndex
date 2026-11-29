@@ -1,8 +1,29 @@
 # Intro v5 production cost and measurements
 
+## Approved cut 4 export · November 29, 2026
+
+The main README and the media guide link to the approved **1:48.333 English MP4**. Both Markdown paths opened the same video in Chromium. Playback and seeking succeeded through all ten chapters. [Play the local MP4](../../../../../artifacts/media/renders/contextindex-intro-v5.en.mp4) · [Editable Studio version](http://127.0.0.1:38851/IntroV5)
+
+| Export measure | Verified value |
+|---|---|
+| Source and media revisions | `ad01579db` on main, `d21eeb538` on media-assets |
+| Picture | H.264 High, 1920 × 1080, 30 fps, 3,250 frames |
+| Audio | AAC-LC stereo at 48 kHz, 108.333 s, starts with the picture at 0.000 s |
+| File size | 25,949,723 bytes |
+| SHA-256 | `49ca66961dd47eb09d3fc3b3fd89d02b98c9bd629101c33702b5c9a4f4bbdaff` |
+| Local render and mux | 5 min 32 s |
+| Inputs and capture | All 29 hashes matched. Ten screenshot files and ten recorded takes were reused. |
+| New speech generations, screenshots, Gin scans and composition lines for this export | 0 each |
+| Additional Codex tokens through 17:03:11 CET | 6,204,849 (23,257 uncached input, 6,169,600 cached input, 11,992 output) |
+| Incremental Standard API equivalent to that checkpoint | $3.13, or $1.74 per finished minute |
+
+FFmpeg decoded the complete picture and audio streams. At the recorded speech boundaries in each chapter, the decoded AAC correlated at 0.99989 or better with the Studio WAV at zero offset, including the GPU-to-chat handoff. The 91.533-second first export is kept separately on the workstation. [Archived first export](../../../../../artifacts/media/renders/history/contextindex-intro-v5.cut-1.en.mp4)
+
+The export estimate uses 32 metered requests between the owner’s Markdown request and the checkpoint above. It uses the dated model rates in the Studio report below and excludes unmeasured workstation costs. The registry records the verified MP4 hash. Its dependency status remains `outdated` because the nine corresponding light-theme documentation variants await the screenshot pass. The English dark inputs used in the video passed verification. [Video index](../../../videos/VIDEO_INDEX.md)
+
 ## Studio cut 4 · MCP, embedding choices and external models
 
-The narrated review runs **108.333 seconds**, up **12.867 seconds** from cut 3. It contains 3,250 frames at 30 fps, ten scenes and 237 spoken words. The assistant opens cited Gin source in the first 19 seconds. Two new guides occupy 32.27 seconds of picture, including their transitions. Shorter search, graph and chat passages and shorter holds keep the increase to 386 frames. The editable scenes and versioned audio reproduce this cut locally. The existing MP4 is the first delivery, 91.533 seconds. [Open this review](http://127.0.0.1:38851/IntroV5) · [Scene timings and edit locations](STORYBOARD.md)
+The narrated review runs **108.333 seconds**, up **12.867 seconds** from cut 3. It contains 3,250 frames at 30 fps, ten scenes and 237 spoken words. The assistant opens cited Gin source in the first 19 seconds. Two new guides occupy 32.27 seconds of picture, including their transitions. Shorter search, graph and chat passages and shorter holds keep the increase to 386 frames. The editable scenes and versioned audio reproduce this cut locally. At the Studio review checkpoint, the previous MP4 was the 91.533-second first delivery. [Open this review](http://127.0.0.1:38851/IntroV5) · [Scene timings and edit locations](STORYBOARD.md)
 
 | Measure for this revision | Amount |
 |---|---:|
@@ -27,7 +48,7 @@ The 29 restored input hashes matched. The new audio is archived on local `media-
 
 Chromium checked all 604 frames of the Granite sequence. The closest approach of the card to the visible browser body was **31.3 composition pixels** and its smallest margin inside the picture was **130.5 pixels**. The footer stayed inside the card through the four loading phases, ready and generating. Studio played four narrated intervals, including the GPU-to-chat handoff at 94.97–95.57 s. Browser checks also exercised all ten chapters, both MCP responses, the five catalog families and both download paths. All 61 relevant application and translation tests passed, as did TypeScript and the three Remotion project tests. [Repeat the framing check](../../scripts/intro-v5/check-framing.cjs)
 
-Change detection identified one affected English video and zero affected screenshot variants. The media sync raised zero catalog flags, with 15,288 already open. It changed zero feature definitions and raised or cleared zero stale translations. All eight translation languages have zero pending keys, stale keys and pending docs pages. Across the project, 2,367 screenshot variants are outdated, 729 missing and zero failed. The prior export remains marked outdated until the owner reviews and renders this cut.
+Change detection identified one affected English video and zero affected screenshot variants. The media sync raised zero catalog flags, with 15,288 already open. It changed zero feature definitions and raised or cleared zero stale translations. All eight translation languages have zero pending keys, stale keys and pending docs pages. Across the project, 2,367 screenshot variants are outdated, 729 missing and zero failed. At this review checkpoint, the first export was marked outdated. The approved cut 4 export is recorded above.
 
 ## Studio cut 3 · MCP
 
@@ -137,7 +158,7 @@ For another production, record fresh captures and reused inputs separately, take
 
 ## Reproducing the measurements
 
-The first delivered local output is `artifacts/media/renders/contextindex-intro-v5.en.mp4`, **17,267,416 bytes**, H.264 at 1920 × 1080 with 48 kHz stereo AAC. Its SHA-256 is `c948820c98bc477f97fd49d65a999da091f07a2a2daad7d267c81dad2b9abdf3`. All 25 input hashes matched. The decoded export passed audio-alignment checks in all seven scenes. Commit `d8ad5ef72` records the MP4 fingerprint and `9816ef06f` on `media-assets` holds the voice takes and original model PNGs. [Export checks](../../scripts/intro-v5/verify.py) · [Studio and export commands](STORYBOARD.md)
+The archived first delivery is `artifacts/media/renders/history/contextindex-intro-v5.cut-1.en.mp4`, **17,267,416 bytes**, H.264 at 1920 × 1080 with 48 kHz stereo AAC. Its SHA-256 is `c948820c98bc477f97fd49d65a999da091f07a2a2daad7d267c81dad2b9abdf3`. All 25 input hashes matched. The decoded export passed audio-alignment checks in all seven scenes. Commit `d8ad5ef72` records the MP4 fingerprint and `9816ef06f` on `media-assets` holds the voice takes and original model PNGs. [Export checks](../../scripts/intro-v5/verify.py) · [Studio and export commands](STORYBOARD.md)
 
 To reproduce the first delivery, run the following in a checkout of `d8ad5ef72` with that revision’s inputs and MP4 present. Git counts added and removed physical lines, including blanks and comments. For the Gin line count, match the run’s 121 project document paths to blobs at its pinned revision and sum their `splitlines()` lengths. The pricing table preserves the aggregate token counts needed to recalculate costs without access to private session logs.
 

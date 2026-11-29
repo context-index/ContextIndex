@@ -367,6 +367,8 @@ the readable summary (counts per language, every stale translation with its old 
 
 ## Videos
 
+The current introduction follows a coding assistant from a Gin search through MCP to the cited lines. The walkthrough also covers embedding models, GGUF downloads and local chat. [Watch the English introduction (1:48, local MP4)](../../artifacts/media/renders/contextindex-intro-v5.en.mp4) · [Edit or preview the video](remotion/narration/intro-v5/STORYBOARD.md)
+
 One Remotion project (`remotion/`) holds every composition; each composition has its folder in `src/compositions/<id>/`, its
 registration (`index.tsx`, listed by `src/Root.tsx`) and its own static folder `public/<id>/` (the renderer gets `--public-dir`). Shared
 code is in `src/shared/`. The registry entry of a composition names its scenes, the screenshots (id and variant, `{lang}` for the
@@ -375,11 +377,11 @@ inputs with checksums, its render settings and its outputs per language.
 
 | Composition | What | Languages |
 |---|---|---|
-| `intro-animated` | the animated intro (v5): real UI captures in a browser window, brand motion, Jesse voice-over | en |
+| `intro-v5` | Current product introduction, 108.33 s. [Production measurements](remotion/narration/intro-v5/PRODUCTION.md) | en |
+| `intro-animated` | Earlier animated overview using real UI captures, browser motion and Jesse narration | en |
 | `intro-footage` | the recorded intro (v4): screencast footage of the running app, Jesse voice-over | en |
 | `intro-narrated` | the first narrated intro (v2), Kokoro voice-over; kept for reference | en |
-| `intro-tour` | the intro tour (about 1.7 min) in the style of v2: fresh dark captures of the current build, built-in features only, Jesse voice-over | en |
-| `intro-v5` | A coding assistant searches Gin through MCP and opens its source lines. The 108.33 s review includes embedding selection, ONNX and GGUF downloads and the full GPU loading card. [Production measurements](remotion/narration/intro-v5/PRODUCTION.md) | en |
+| `intro-tour` | Earlier intro tour (about 1.7 min) in the style of v2: fresh dark captures of the current build, built-in features only, Jesse voice-over | en |
 | `feature-clip` | a 10 s visual-only feature clip of the Overview: the page's strings and published screenshots of the language | en, de, ar |
 | `tutorial-load-chat-model` | tutorial (74.6 s): a real recording of *Local AI models* with a drawn pointer, highlights, camera zoom and the Jesse voice-over; the device list of the native `<select>` is drawn by the recorder (headless Chrome draws no popup) and registered as a recreation of `ModelDeviceSelect` | en |
 
