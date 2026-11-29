@@ -22,6 +22,12 @@
     </Header>
     <ChildContent>
         <MenuItem Href="/account/profile" Icon="@Icons.User">@L["Profile"]</MenuItem>
+        @if (CloudEnabled)
+        {
+            <AuthorizeView Roles="@Roles.Administrator">
+                <UserMenuCloudItem />
+            </AuthorizeView>
+        }
         <MenuItem Href="/account/api-keys" Icon="@Icons.Key">@L["ApiKeys"]</MenuItem>
         <MenuItem Href="/developers" Icon="@Icons.Code" data-testid="menu-developers">@L["UserMenuDevelopers"]</MenuItem>
         <MenuItem Href="/release-notes" Icon="@Icons.Megaphone" data-testid="menu-release-notes">
@@ -53,6 +59,8 @@
     [Parameter] public string? Role { get; set; }
     /// <summary>The release notes of the installed version are not opened yet: a dot on the avatar and "New" at the menu entry.</summary>
     [Parameter] public bool HasNews { get; set; }
+    [Parameter]
+    public bool CloudEnabled { get; set; }
     /// <summary>Address of the documentation site: an entry that opens its start page in the user's language (new tab); empty: no entry.</summary>
     [Parameter] public string? DocumentationBaseUrl { get; set; }
 

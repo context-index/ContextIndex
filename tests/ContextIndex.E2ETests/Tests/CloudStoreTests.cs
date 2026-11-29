@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Plugins;
@@ -66,10 +67,21 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
     [Fact]
     public async Task An_administrator_links_the_server_and_gets_a_free_personal_licence()
     {
-        await GotoAsync("/admin/plugins/store");
+        await GotoAsync("/");
+        await Page.GetByTestId("user-menu").ClickAsync();
+        var menuLink = Page.Locator("[data-ui-id='user-menu.cloud']");
+        await Expect(menuLink).ToContainTextAsync("Not linked");
+        await menuLink.ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex(@"/admin/plugins/store#plugin-cloud$"));
+        await Expect(Page.Locator("#plugin-cloud [data-ui-id='admin.plugins.cloud.link']")).ToBeInViewportAsync();
         var cloud = Page.Locator("[data-ui-id='admin.plugins.cloud']");
         await Expect(cloud).ToBeVisibleAsync();
         await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Not linked");
+
+        // Bookmarks from before the store moved still reach the same account controls.
+        await GotoAsync("/admin/plugins#plugin-cloud");
+        await Expect(Page).ToHaveURLAsync(new Regex(@"/admin/plugins/store#plugin-cloud$"));
+        await Expect(cloud.GetByTestId("plugin-cloud-link")).ToBeInViewportAsync();
 
         // Link: the code is shown; approving it in the cloud links the server without a reload.
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.link']").ClickAsync();

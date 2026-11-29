@@ -32,7 +32,7 @@
         <LanguageSwitch />
         <ThemeToggle />
         <HelpLink BaseUrl="@DocumentationBaseUrl" Class="ci-topbar-help" />
-        <UserMenu UserName="@UserName" Role="@Role" HasNews="HasNews" DocumentationBaseUrl="@DocumentationBaseUrl" />
+        <UserMenu UserName="@UserName" Role="@Role" HasNews="HasNews" DocumentationBaseUrl="@DocumentationBaseUrl" CloudEnabled="CloudEnabled" />
     </div>
 </header>
 
@@ -50,6 +50,8 @@
     [Parameter] public EventCallback OnOpenDrawer { get; set; }
     /// <summary>The heart between the status controls and the language switch, a link to the support page (hidden while that page is off).</summary>
     [Parameter] public bool ShowSupport { get; set; }
+    [Parameter]
+    public bool CloudEnabled { get; set; }
     /// <summary>Live status controls before the language switch (resource indicator, notifications).</summary>
     [Parameter] public RenderFragment? Status { get; set; }
     /// <summary>The global search (Components/Shared/GlobalSearch); without it the field is a link to the search page.</summary>

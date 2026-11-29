@@ -68,6 +68,14 @@ public sealed partial class DocsPartC
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
                 await GotoAsync(page, "/admin/plugins/store");
+                await page.GetByTestId("user-menu").ClickAsync();
+                var cloudLink = page.Locator("[data-ui-id='user-menu.cloud']");
+                await cloudLink.WaitForAsync();
+                await DetailAsync(page, variant, "interface/user-menu-cloud", "[role=menu]:has([data-ui-id='user-menu.cloud'])",
+                    new Regions { { "cloud", "[data-ui-id='user-menu.cloud']" } });
+                await page.Keyboard.PressAsync("Escape");
+                await DetailAsync(page, variant, "plugins/store-cloud-link", "[data-ui-id='admin.plugins.store'] .ci-page-header",
+                    new Regions { { "cloud", "[data-ui-id='admin.plugins.store.cloud-link']" } });
                 await page.Locator($"{section} [data-testid=plugin-cloud-account]").WaitForAsync(new() { Timeout = 30_000 });
                 if (await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").CountAsync() == 0)
                     await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();

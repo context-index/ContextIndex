@@ -2,6 +2,9 @@ using System.Globalization;
 using System.Security.Claims;
 using Bunit;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Web.Components.UI;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Plugins;
@@ -17,10 +20,21 @@ namespace ContextIndex.Web.Tests;
 /// The ContextIndex Cloud in the UI: with the release switch off the section renders nothing (the page looks as before); the licence panel shows
 /// the non-commercial confirmation, the user seats and the automatic renewal of cloud licences only when the licence has them.
 /// </summary>
-public sealed class CloudUiTests : IAsyncDisposable
+public sealed class CloudUiTests : IAsyncDisposable, ICloudOverviewReader
 {
     private readonly BunitContext context = TestHost.Create();
     private readonly ContextIndexOptions options = new();
+
+    private CloudOverview overview = CloudOverview.Disabled("test") with { Enabled = true };
+    private int overviewReads;
+
+    Task<CloudOverview> ICloudOverviewReader.GetAsync(AccessScope scope, bool refresh, CancellationToken cancellationToken)
+    {
+        Assert.True(scope.IsAdministrator);
+        Assert.False(refresh);
+        this.overviewReads++;
+        return Task.FromResult(this.overview);
+    }
 
     private sealed class Anonymous : AuthenticationStateProvider
     {
@@ -50,6 +64,63 @@ public sealed class CloudUiTests : IAsyncDisposable
         Assert.False(options.Commerce.Enabled);
         var cut = context.Render<PluginCloudSection>();
         Assert.Equal("", cut.Markup.Trim());
+    }
+
+    private IRenderedComponent<UserMenu> RenderMenu(bool administrator, bool enabled)
+    {
+        var authorization = this.context.AddAuthorization();
+        authorization.SetAuthorized("alice");
+        if (administrator) authorization.SetRoles(Roles.Administrator);
+        this.context.Services.AddSingleton<ICloudOverviewReader>(this);
+        this.context.Services.AddSingleton<FeatureUsageCounters>();
+        return this.context.Render<UserMenu>(p => p.Add(c => c.UserName, "alice").Add(c => c.CloudEnabled, enabled));
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void The_hidden_cloud_entry_does_not_read_account_state(bool administrator, bool enabled)
+    {
+        var menu = RenderMenu(administrator, enabled);
+        Dom.One(menu, "[data-testid=user-menu]").Click();
+        Assert.Empty(Dom.All(menu, "[data-ui-id='user-menu.cloud']"));
+        Assert.Equal(0, this.overviewReads);
+    }
+
+    [Theory]
+    [InlineData("en", "Not linked", "Linking pending", "Linked to owner@example.org")]
+    [InlineData("ar", "غير مرتبط", "الربط قيد الانتظار", "مرتبط بـ \u2066owner@example.org\u2069")]
+    public void The_cloud_entry_reads_each_state_on_open_and_counts_only_activation(
+        string language, string unlinked, string pending, string linked)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var menu = RenderMenu(administrator: true, enabled: true);
+        var usage = this.context.Services.GetRequiredService<FeatureUsageCounters>();
+        const string trigger = "[data-testid=user-menu]";
+        const string item = "[data-ui-id='user-menu.cloud']";
+        Assert.Equal(0, this.overviewReads);
+
+        void OpenAndCheck(string state, int reads)
+        {
+            Dom.One(menu, trigger).Click();
+            menu.WaitForAssertion(() => Assert.Equal(state, Dom.One(menu, item + " .ci-menu-item-desc").TextContent));
+            Assert.Equal("/admin/plugins/store#plugin-cloud", Dom.One(menu, item).GetAttribute("href"));
+            Assert.Contains("ContextIndex Cloud", Dom.One(menu, item).TextContent, StringComparison.Ordinal);
+            menu.Render();
+            Assert.Equal(reads, this.overviewReads);
+        }
+
+        OpenAndCheck(unlinked, 1);
+        Dom.One(menu, trigger).Click();
+        this.overview = this.overview with { PendingLink = new CloudPendingLink("code", "/", null, DateTimeOffset.UtcNow.AddMinutes(5),
+            5, DateTimeOffset.UtcNow, "alice") };
+        OpenAndCheck(pending, 2);
+        Dom.One(menu, trigger).Click();
+        this.overview = this.overview with { Linked = true, AccountEmail = "owner@example.org", PendingLink = null };
+        OpenAndCheck(linked, 3);
+        Assert.Empty(usage.Snapshot());
+        Dom.One(menu, item).Click();
+        Assert.Equal(1, usage.Snapshot()["feature:user-menu.cloud.opened"]);
     }
 
     private static PluginLicenseInfo License(LicenseNonCommercial? nonCommercial, int? userSeats, bool autoRenewed)

@@ -49,7 +49,11 @@ else
         await OnClick.InvokeAsync();
     }
 
-    private Task Closed() => Parent?.CloseAsync(false) ?? Task.CompletedTask;
+    private async Task Closed()
+    {
+        await OnClick.InvokeAsync();
+        if (Parent is not null) await Parent.CloseAsync(false);
+    }
 
     private RenderFragment Content => __builder =>
     {

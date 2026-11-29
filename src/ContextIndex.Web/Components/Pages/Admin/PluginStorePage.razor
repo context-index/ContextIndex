@@ -1,6 +1,9 @@
 @page "/admin/plugins/store"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Extensions
+@inject ContextIndexOptions ProductOptions
 @using ContextIndex.Infrastructure.Plugins
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
 @inject IServiceProvider Services
@@ -13,7 +16,12 @@
 
 <div class="ci-page" data-ui-id="admin.plugins.store">
     <PluginTabs Active="store" />
-    <PageHeader Title="@L["PluginStoreTitle"]" Subtitle="@L["PluginStoreHint"]" />
+    <PageHeader Title="@L["PluginStoreTitle"]" Subtitle="@L["PluginStoreHint"]">
+        @if (ProductOptions.Commerce.Enabled)
+        {
+            <Button Href="@PluginStoreLinks.Cloud" OnClick='() => CountFeature("plugins.store.cloud.opened")' Icon="@Icons.Link" data-ui-id="admin.plugins.store.cloud-link">@L["CloudTitle"]</Button>
+        }
+    </PageHeader>
 
     <PluginStoreBrowse @ref="storeBrowse" PluginsEnabled="@pluginsEnabled" @bind-Highlight="Plugin" Cloud="cloudState" OnInstalled="InstalledAsync"
                        OnCloudAction="CloudActionAsync" OnRetry="RetryAsync" />

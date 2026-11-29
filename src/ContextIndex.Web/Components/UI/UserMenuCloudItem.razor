@@ -1,0 +1,8 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Extensions
+
+@if (this.linkState is not null)
+{
+    <MenuItem Href="@PluginStoreLinks.Cloud" Icon="@Icons.Link" Description="@this.linkState" OnClick="CountOpen"
+              data-ui-id="user-menu.cloud" title="@this.linkState">@L["CloudTitle"]</MenuItem>
+}
