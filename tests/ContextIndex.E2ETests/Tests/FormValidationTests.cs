@@ -136,7 +136,7 @@ public sealed class FormValidationTests(ServerFixture fixture, PlaywrightFixture
     [Fact]
     public async Task Settings_errors_from_the_server_are_shown_at_the_field_they_concern()
     {
-        await GotoAsync("/admin/settings");
+        await GotoAsync("/admin/settings?tab=indexing-search");
         var defaultSize = Page.GetByLabel("Default page size");
         await defaultSize.FillAsync("20");
         await Page.GetByLabel("Maximum page size").FillAsync("10");

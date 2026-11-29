@@ -1,7 +1,9 @@
 @* Tabs with panels: <Tabs Label="…"><TabPanel Key="a" Title="…">…</TabPanel></Tabs>. Only the active panel is rendered. *@
 <div class="ci-tabset @Class">
-    <TabBar Label="@Label" Items="items" Active="@CurrentKey" ActiveChanged="Activate" PanelId="@PanelId" IdPrefix="@idPrefix" Variant="@Variant" />
-    <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+    <TabBar Label="@Label" Items="items" Active="@CurrentKey" ActiveChanged="Activate" PanelId="@PanelId" IdPrefix="@(PageId ?? idPrefix)" Variant="@Variant" />
+    <CascadingValue Value="this" IsFixed="true">
+        <CascadingValue Name="SelectedTabKey" Value="@CurrentKey">@ChildContent</CascadingValue>
+    </CascadingValue>
 </div>
 
 @code {
@@ -16,8 +18,8 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     internal string PanelId => idPrefix + "-panel";
-    internal string CurrentKey => Active ?? items.FirstOrDefault()?.Key ?? "";
-    internal string TabId(string key) => idPrefix + "-" + key;
+    internal string CurrentKey => selected ?? Active ?? items.FirstOrDefault()?.Key ?? "";
+    internal string TabId(string key) => (PageId ?? idPrefix) + "-" + key;
 
     internal void Register(TabItem item)
     {
@@ -41,6 +43,11 @@
 
     private async Task Activate(string key)
     {
+        if (PageId is not null)
+        {
+            await SelectPageTabAsync(key);
+            return;
+        }
         Active = key;
         await ActiveChanged.InvokeAsync(key);
     }

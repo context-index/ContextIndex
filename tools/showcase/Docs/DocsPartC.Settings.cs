@@ -15,17 +15,29 @@ public sealed partial class DocsPartC
         await SetRecordQueryTextAsync(false);
         try
         {
-            await GotoAsync(page, "/admin/settings");
+            await GotoAsync(page, "/admin/settings?tab=general");
+            await page.Locator("[data-ui-id='admin.settings.tab.general'][aria-selected=true]").WaitForAsync();
+            await PageAsync(page, variant, "settings/tab-general", "/admin/settings?tab=general");
+            await GotoAsync(page, "/admin/settings?tab=indexing-search");
+            await page.Locator("[data-ui-id='admin.settings.tab.indexing-search'][aria-selected=true]").WaitForAsync();
+            await PageAsync(page, variant, "settings/tab-indexing-search", "/admin/settings?tab=indexing-search");
+            await GotoAsync(page, "/admin/settings?tab=privacy-retention");
+            await page.Locator("[data-ui-id='admin.settings.tab.privacy-retention'][aria-selected=true]").WaitForAsync();
+            await PageAsync(page, variant, "settings/tab-privacy-retention", "/admin/settings?tab=privacy-retention");
+            await GotoAsync(page, "/admin/settings?tab=code-extensions");
+            await page.Locator("[data-ui-id='admin.settings.tab.code-extensions'][aria-selected=true]").WaitForAsync();
+            await PageAsync(page, variant, "settings/tab-code-extensions", "/admin/settings?tab=code-extensions");
+            await GotoAsync(page, "/admin/settings?tab=general");
             await page.Locator("#settings-default-indexing-mode").WaitForAsync();
             await SettleAsync(page);
             await PageAsync(page, variant, "settings/page", "/admin/settings", new Regions
             {
                 { "actions", ".ci-page-header-actions" },
                 { "indexing", "section.ci-section:has(#settings-default-indexing-mode)" },
-                { "search", "section.ci-section:has(#settings-default-search-mode)" },
-                { "file-types", "section.ci-section:has(#settings-documentation-extensions)" },
-                { "graph", "section.ci-section:has(#settings-graph-default-depth)" },
-                { "privacy", "section.ci-section:has(#settings-record-query-text)" },
+                { "search", "[data-ui-id='admin.settings.tab.indexing-search']" },
+                { "file-types", "[data-ui-id='admin.settings.tab.code-extensions']" },
+                { "graph", "[data-ui-id='admin.settings.tab.indexing-search']" },
+                { "privacy", "[data-ui-id='admin.settings.tab.privacy-retention']" },
             });
 
             await DetailAsync(page, variant, "settings/indexing", "section.ci-section:has(#settings-default-indexing-mode)", new Regions
@@ -40,6 +52,7 @@ public sealed partial class DocsPartC
                 { "after-download", "label:has(#settings-auto-index-after-model-download)" },
                 { "worktrees", ".ci-field:has(#settings-worktree-mixing)" },
             });
+            await page.Locator("[data-ui-id='admin.settings.tab.indexing-search']").ClickAsync();
             await DetailAsync(page, variant, "settings/search", "section.ci-section:has(#settings-default-search-mode)", new Regions
             {
                 { "mode", ".ci-field:has(#settings-default-search-mode)" },
@@ -48,12 +61,14 @@ public sealed partial class DocsPartC
                 { "chunk-target", ".ci-field:has(#settings-chunk-target-characters)" },
                 { "chunk-max", ".ci-field:has(#settings-chunk-max-characters)" },
             });
+            await page.Locator("[data-ui-id='admin.settings.tab.code-extensions']").ClickAsync();
             await DetailAsync(page, variant, "settings/file-types", "section.ci-section:has(#settings-documentation-extensions)", new Regions
             {
                 { "documentation", ".ci-field:has(#settings-documentation-extensions)" },
                 { "code", ".ci-field:has(#settings-code-extensions)" },
                 { "exclude", ".ci-field:has(#settings-global-exclude-patterns)" },
             });
+            await page.Locator("[data-ui-id='admin.settings.tab.indexing-search']").ClickAsync();
             await DetailAsync(page, variant, "settings/graph", "section.ci-section:has(#settings-graph-default-depth)", new Regions
             {
                 { "depth", ".ci-field:has(#settings-graph-default-depth)" },
@@ -61,6 +76,7 @@ public sealed partial class DocsPartC
                 { "nodes", ".ci-field:has(#settings-graph-default-node-limit)" },
                 { "max-nodes", ".ci-field:has(#settings-graph-max-node-limit)" },
             });
+            await page.Locator("[data-ui-id='admin.settings.tab.privacy-retention']").ClickAsync();
             await DetailAsync(page, variant, "settings/privacy", "section.ci-section:has(#settings-record-query-text)", new Regions
             {
                 { "scope", "[data-testid=settings-privacy-scope]" },
@@ -86,6 +102,7 @@ public sealed partial class DocsPartC
             });
 
             // Search reranking (extension point search-reranker): without a reranker plugin the info callout and the defaults.
+            await page.Locator("[data-ui-id='admin.settings.tab.indexing-search']").ClickAsync();
             await DetailAsync(page, variant, "settings/search-reranking", "[data-ui-id='admin.settings.search-reranking']", new Regions
             {
                 { "no-plugins", "[data-ui-id='admin.settings.search-reranking.no-plugins']" },
