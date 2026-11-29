@@ -13,6 +13,7 @@ Usage: python scripts/intro-tour/build-timeline.py [--silent]
        python scripts/intro-tour/build-timeline.py --intro intro-v5 [--silent]
 """
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -87,7 +88,7 @@ def main() -> None:
     args = parser.parse_args()
     silent = args.silent
     v5 = args.intro == "intro-v5"
-    choreography = {"opening": 80, "indexing": 220, "search": 220, "models": 300, "chat": 220, "graph": 220, "end": 40} if v5 else ANIM
+    choreography = {"opening": 80, "indexing": 220, "mcp": 190, "search": 220, "models": 300, "chat": 220, "graph": 220, "end": 40} if v5 else ANIM
     gap, opening_gap, closing_gap = (0.38, 0.7, 0.68) if v5 else (GAP, OPEN_TO_PRODUCT, BEFORE_CLOSE)
     public = PROJECT / "public" / args.intro
     root = PROJECT / "out" / args.intro
@@ -126,7 +127,13 @@ def main() -> None:
         for k, p in enumerate(placed):
             inputs += ["-i", str(p["file"])]
             ms = round(p["start"] * 1000)
-            chains.append(f"[{k}:a]adelay={ms}|{ms},apad=whole_dur={total:.3f}[a{k}]")
+            end_trim = ""
+            if v5:
+                # Keep the final consonant and taper the room tone. A TTS take can contain a separate
+                # sound after its measured speech window, even when the scheduled voice line has ended.
+                cutoff = p["end"] - p["start"] + 0.075
+                end_trim = f"atrim=end={cutoff:.6f},afade=t=out:st={cutoff - 0.025:.6f}:d=0.025,"
+            chains.append(f"[{k}:a]{end_trim}adelay={ms}|{ms},apad=whole_dur={total:.3f}[a{k}]")
         mix = "".join(f"[a{k}]" for k in range(len(placed))) + f"amix=inputs={len(placed)}:normalize=0:duration=longest,atrim=0:{total:.3f}[m]"
         raw = root / "voice-mix-raw.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(chains + [mix]), "-map", "[m]",
@@ -172,6 +179,10 @@ def main() -> None:
     }
     if v5:
         timeline["timing"] = "provisional" if silent else "measured"
+        timeline["voiceSha256"] = None
+        if not silent:
+            with (public / "voice.wav").open("rb") as voice:
+                timeline["voiceSha256"] = hashlib.file_digest(voice, "sha256").hexdigest()
     (PROJECT / "src" / "compositions" / args.intro / "timeline.json").write_text(json.dumps(timeline, indent=2) + "\n", encoding="utf-8")
     for p, s in zip(placed, scenes):
         print(f"{p['id']:10s} voice {p['start']:6.2f}-{p['end']:6.2f}  scene {s['from']:4d}+{s['duration']:4d}  pace {s['pace']:.2f}")

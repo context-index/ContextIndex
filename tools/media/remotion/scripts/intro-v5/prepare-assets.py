@@ -10,7 +10,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 # Use the same capture-space coordinates as the approved dark tour.
 TOUR_CROPS = runpy.run_path(str(PROJECT / "scripts/intro-tour/prepare-assets.py"))["SHOTS"]
 WEBP_SHOTS = ("indexing-run", "search-page", "chat-page", "chat-answer", "chat-sources",
-              "explorer-entity", "ai-models-loading")
+              "explorer-entity", "ai-models-loading", "developers-tools")
 RAW_SHOTS = {"runtime-status.png": "ai-models/status", "runtime-idle.png": "ai-models/card-idle"}
 
 

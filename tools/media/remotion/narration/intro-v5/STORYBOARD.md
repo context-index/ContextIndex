@@ -1,22 +1,40 @@
-# Follow a Gin request
+# Give your coding assistant the index through MCP
 
-A developer sees `/user/john` in a request and wants to know how the handler gets the name. Search finds the worked example, a local model explains it, and the graph takes the viewer into the code that registers routes. The final lockup returns the value from the opening request.
+ContextIndex gives coding assistants read-only access to indexed code and documentation through the Model Context Protocol (MCP). The viewer watches Gin get indexed, follows two real MCP tool calls from an editor workflow, then explores the same project in search, local chat and the knowledge graph. The closing invitation is to connect a coding assistant and check its cited lines.
 
-The measured English edit is **91.53 seconds**, 1920 × 1080 at 30 fps. The five product scenes share a continuous ink backdrop, a left caption column and a tilted product window. Each has one landing point that stays on screen for reading. The A6 lockups use the brand’s original paths. The 20-frame transitions use the shared push, blur and dissolve. The last frame holds the completed lockup over the backdrop.
+The English Studio cut runs **95.47 seconds**, 1920 × 1080 at 30 fps. The six product scenes share a dark brand backdrop and tilted product windows. The A6 brand lockup opens and closes the piece. Adjacent scenes overlap by 20 frames, and the closing frame holds the final invitation. The report keeps the first MP4 and each later Studio revision identifiable. [Production report](PRODUCTION.md)
 
 ## Edit and picture sources
 
-The take IDs refer to the complete lines in [NARRATION.md](NARRATION.md). The durations include visual overlaps.
+Times include the visual overlaps. [Full narration and speech boundaries](NARRATION.md)
 
-| Scene and take | Duration | Product action and camera | On-screen caption | Source |
-|---|---:|---|---|---|
-| Opening · `open` | 9.80 s | The brand mark assembles, moves into the wordmark and makes room for the request. | `GET /user/john` | `shared/components/Brand.tsx`, Gin Quick Start |
-| Indexing · `index` | 14.57 s | The camera moves into the running stage table. Counters advance, stage icons change to checkmarks, the completed run reaches 100% and the SQLite vector-index row shows “skipped”. | **From files / to an index.** Watch Gin’s files become searchable passages. | Dark `indexing/run` title fragments, `IndexRunPage`, `IndexProgressView`, Gin run below |
-| Search · `search` | 12.77 s | Focus enters the search field. A B4 caret follows each character of “How does Gin match a route with path parameters?” The Search button flashes. The camera pulls back as two captured results arrive separately, then settles on the Quick Start line range. | **Find the route. / Read the lines.** The search finds Gin’s router and its worked example. | Dark `search/page`, `DocsWorkspace.SearchShotsAsync`, `SearchPage`, `SearchResultCard` |
-| Local model · `load` | 23.53 s | A push into the meter follows the weights onto the GPU. The first-load self-test and context preparation finish. The window expands as the activity strip becomes two chat slots. One fills, the live speed appears, and the camera holds the device and memory fields in frame. | **Run local chat / on your GPU.** Follow the model from disk to its first answer. | Dark `ai-models/status`, `ai-models/card-loading`, `ai-models/card-idle`. Runtime evidence below. |
-| Chat · `answer` | 13.63 s | The question and message heading stay in place as prose and Go code stream down the answer. A narrow teal edge follows the active line. The camera scrolls to the B2 source cards, selects P3 and opens its line-numbered excerpt. | **Read the answer. / Follow the source.** Inspect the passage behind a citation. | Dark `chat/page`, `chat/answer`, `ChatAnswer`, `ChatSources`, Gin `docs/doc.md` |
-| Graph · `connect` | 13.23 s | Open Gin’s Match entry in Related entities. The camera moves from the verified method to its outgoing calls. B3 draws the two branches in order and rings land on the evidence chips. | **Follow the / function calls.** Two calls lead back to Gin’s route registration code. | Dark `search/page` and neutral `explorer/entity` controls, `EntityPage`, `RelationshipTable`, `CertaintyBadge` |
-| Close · `close` | 8.00 s | A6 reassembles. The expression resolves to the value in the opening request. | `c.Param("name") → "john"` | Gin Quick Start at the same revision, original lockup |
+| Scene and take | Duration | What the viewer sees | Source |
+|---|---:|---|---|
+| Opening · `open` | 10.10 s | “Your code, indexed.” resolves to “In your assistant via MCP.” The voice introduces the Model Context Protocol by name. | Shared brand lockup and built-in MCP server |
+| Indexing · `index` | 14.57 s | A browser swings in from the right and moves closer to the stage table. A fragment of the site’s vector field lights up beside the counters. The run completes at 100% with the SQLite vector-index row skipped. | Dark `indexing/run`, `IndexProgressView`, recorded Gin run and website hero |
+| MCP · `mcp` | 9.90 s | Start the local connection. An outline moves from the real `search_knowledge` card to `get_document` while the client readout changes from a search citation to four source lines. | Dark `developers/page` tool-directory crop and two recorded local stdio replies |
+| Search · `search` | 12.77 s | The glass rises into view. A caret types the real Gin question. Results arrive separately. The camera straightens and settles on the guide’s line range. | Dark `search/page`, `SearchResultCard` |
+| Local model · `load` | 20.13 s | The window glides in from the right. The camera pushes toward the GPU meter during offload, then settles so the model, device, memory, slots and live speed can be read. | Dark `ai-models/status`, `ai-models/card-loading`, `ai-models/card-idle` and runtime recording below |
+| Chat · `answer` | 12.63 s | A rising browser frames the streamed answer. Its citation opens the P3 passage. The window recedes as the line-numbered source comes forward. | Dark `chat/page`, `chat/answer`, Gin `docs/doc.md` |
+| Graph · `connect` | 13.23 s | The window turns into view. Open Gin’s Match entry, follow its two outgoing calls, and let the evidence diagram take the foreground. | Dark `search/page`, `explorer/entity`, verified Gin methods |
+| Close · `close` | 6.80 s | “Connect through MCP.” resolves to “Follow the cited lines.” | Shared brand lockup |
+
+The narrated v2 overview and the tour’s product windows supply the left-edge pivot, lateral and lower entrances, slow drift and depth change. This composition adapts these moves to the existing capture apertures and straightens the window when the viewer needs to read. [Earlier motion direction](../intro-tour/STORYBOARD.md) · [Current camera source](../../src/compositions/intro-v5/browserMotion.ts)
+
+The indexing illustration adapts the marketing website’s `wwwroot/js/hero-background.js` at `908f34a59491482988f5da28c480ae23f617a607`. The teal fragments and violet mean-pooling, L2-normalisation and cosine expressions follow the original art. The links brighten as the stages advance. The illustration sits in the caption column, outside the run’s metrics. Frame time drives every position, including after a browser seek. [Indexing illustration](../../src/compositions/intro-v5/scenes/IndexingMath.tsx)
+
+### The MCP interaction, 23.33–33.23 s
+
+The local client starts `contextindex mcp` over stdio. ContextIndex also serves remote clients over Streamable HTTP. The product’s Integrations & MCP page supplies client-specific setup instructions. The shot names Codex and Claude Code as examples. [Connecting a client](../../../../../website/docs/mcp/connect-a-client.md)
+
+The archived `developers-tools.webp` is a crop of the English Dark Mode `developers/page` capture (`[data-testid=tool-directory]`). The heading and first two read-only tool cards come from that image. The moving outline and the lower client readout are presentation graphics. The readout uses selected fields from two genuine replies from the bundled CLI against a temporary copy of the existing Gin showcase index at revision `73726dc606796a025971fe451f0aa6f1b9b847f6`. Playback reads that checked-in example locally.
+
+| Tool | Recorded input | What the server returned |
+|---|---|---|
+| `search_knowledge` | Query `c.Param("name")`, project `gin`, keyword mode, path prefix `code/docs/doc.md`, page size 8 | `gin/code/docs/doc.md:134-168` |
+| `get_document` | Project `gin`, path `docs/doc.md`, lines 139–142 | The four indexed lines that register the route and read the name inside that result. |
+
+The capture can be checked by starting the local MCP server against the Gin showcase database, initializing a client, then submitting the two `tools/call` requests in the recorded order. The example file contains the exact arguments and the returned excerpt. The v5 verifier checks the shared project and path, the enclosing citation and the returned line count. [Recorded MCP example](../../src/compositions/intro-v5/mcp-example.json) · [Scene source](../../src/compositions/intro-v5/scenes/Mcp.tsx) · [Tool implementation](../../../../../src/ContextIndex.Mcp/KnowledgeTools.cs)
 
 ### From the running application
 
@@ -35,28 +53,40 @@ The screenshot strip keeps **NVIDIA GeForce RTX 5080 Laptop GPU** visible throug
 
 ## Studio and asset preparation
 
-These PowerShell commands start from the repository root. The current checkout’s local `media-assets` branch includes the seven takes, their leveled mix and both original dark runtime PNGs in commit `9816ef06f`. Seven WebP inputs reuse the existing tour crops byte for byte. A second checkout needs that assets commit and its ancestors. The installed CLI and lockfile pin Remotion 4.0.546.
+Run these commands from the repository root for a fresh checkout. The local `media-assets` branch at `6c1a49e1c` supplies the new MCP, opening and closing takes and their mix. Its ancestors supply the five other performances, eight dark WebP crops and two dark PNGs. A fresh checkout needs that assets reference and its objects. The lockfile pins Remotion 4.0.546.
 
 ```powershell
 Set-Location C:\source\repos\ContextIndex
 npm.cmd --prefix tools/media/remotion ci --no-audit --no-fund
 npm.cmd --prefix tools/media/remotion run fetch-inputs -- intro-v5
 python tools/media/remotion/scripts/intro-v5/verify.py
-dotnet run --project tools/media/ContextIndex.Media -- video preview intro-v5
+node tools/media/remotion/scripts/intro-v5/preview.cjs
 ```
 
-Select **IntroV5** in Studio. The public directory is `tools/media/remotion/public/intro-v5`. A missing voice track or a provisional timeline gives a silent preview. All nine picture inputs are present. The documentation registry currently tracks `en.light` for these eight capture IDs. The video registry follows the established tour convention for change detection and records the actual dark file and its checksum independently.
+Open [IntroV5 in the browser](http://127.0.0.1:38851/IntroV5). Press **Space** to play or pause and use the timeline ruler to seek. Review **23.33–33.23 s** for both MCP calls, **63–66 s** for the local GPU-to-chat audio, and **89–95 s** for the close. The launcher binds to loopback. On this workstation only the final Node command is needed to restart it.
+
+### Make an edit and preview it
+
+| Change | File or action |
+|---|---|
+| Caption, call highlight or framing in the MCP scene | Edit and save [Mcp.tsx](../../src/compositions/intro-v5/scenes/Mcp.tsx). Studio updates the open tab. |
+| Opening and closing headlines | Edit [Bookend.tsx](../../src/compositions/intro-v5/scenes/Bookend.tsx). |
+| Product-window movement | Edit [browserMotion.ts](../../src/compositions/intro-v5/browserMotion.ts). |
+| Demonstrated MCP query or excerpt | Repeat the read-only calls and update [mcp-example.json](../../src/compositions/intro-v5/mcp-example.json) with the matching response. |
+| Spoken line | Edit [narration.json](narration.json), regenerate the changed take and rebuild the measured mix and timeline using the commands below. A visual-only edit reuses the existing narration. |
+
+The ten dark pictures and eight voice takes are available locally. The screenshot registry tracks `en.light` for these nine capture IDs, while the video manifest pins the actual English dark files by checksum. The owner reviews this exact composition in the browser before authorizing its MP4 export.
 
 ### Optional fresh captures after owner approval
 
-The existing capture calls cover the required surfaces. `DocsPartC.UserGuide.cs` captures `indexing/run`. `DocsWorkspace.cs` captures search, entity and chat. `DocsScenario.cs` captures the model status and cards. Each call already has its catalog mapping and selectors.
+The existing capture calls cover the required surfaces. `DocsPartC.UserGuide.cs` captures `indexing/run`. `DocsWorkspace.cs` captures search, entity and chat. `DocsScenario.cs` captures the model status and cards. `DocsPartC.Developers.cs` captures the Integrations & MCP tool directory. Each call already has its catalog mapping and selectors.
 
 The capture command below uses a dedicated work and site directory. The models step seeds a new work directory and reuses it on later runs. The local model cache used for this production is on D:. The crop script accepts English dark PNGs and writes exclusively into v5’s public folder. Full page crops remove the first 500 horizontal pixels and the first 140 vertical pixels. The model scene uses CSS apertures on the two full-resolution PNGs to keep device and card text legible.
 
 ```powershell
 Set-Location C:\source\repos\ContextIndex
 $env:CONTEXTINDEX_DOCS_EVERY_THEME = '1'
-dotnet run --project tools/showcase -c Release -- --scenario docs --docs-steps models,admin,workspace --langs en --themes dark --only indexing/run,search/page,explorer/entity,chat/page,chat/answer,ai-models/status,ai-models/card-loading,ai-models/card-idle --reuse-data --work artifacts/media/intro-v5-capture --cache D:\ContextIndex-media-cache --site artifacts/media/intro-v5-capture/site --screenshots artifacts/media/intro-v5-capture/site/screenshots
+dotnet run --project tools/showcase -c Release -- --scenario docs --docs-steps models,admin,workspace --langs en --themes dark --only indexing/run,developers/page,search/page,explorer/entity,chat/page,chat/answer,ai-models/status,ai-models/card-loading,ai-models/card-idle --reuse-data --work artifacts/media/intro-v5-capture --cache D:\ContextIndex-media-cache --site artifacts/media/intro-v5-capture/site --screenshots artifacts/media/intro-v5-capture/site/screenshots
 if ($LASTEXITCODE) { throw 'The showcase run failed' }
 python tools/media/remotion/scripts/intro-v5/prepare-assets.py --captures artifacts/media/intro-v5-capture/docs-captures
 ```
@@ -65,7 +95,7 @@ If a new run changes the cited passages, card layout, device or readings, review
 
 ### Rebuilding the narration
 
-The fetched takes suffice for remixing. The `speak` command fills missing takes with Jesse using `ELEVENLABS_API_KEY`. To replace one changed line, append `--redo` and its take ID. Both scripts default to the older tour unless `--intro intro-v5` is supplied.
+The fetched takes suffice for remixing. For an edit to the MCP line alone, use `python scripts/intro-tour/eleven.py speak --intro intro-v5 --redo mcp` and then run the timeline builder. Archive the resulting take and WAV under a new versioned assets path and update their registry checksums. Studio uses the new mix fingerprint to refresh playback. The `speak` command fills missing takes with Jesse using `ELEVENLABS_API_KEY`. To replace one changed line, append `--redo` and its take ID. Both scripts default to the older tour unless `--intro intro-v5` is supplied.
 
 ```powershell
 Set-Location C:\source\repos\ContextIndex\tools\media\remotion
@@ -73,12 +103,14 @@ python scripts/intro-tour/eleven.py speak --intro intro-v5
 python scripts/intro-tour/build-timeline.py --intro intro-v5
 ```
 
-## Owner-approved export
+## Export after the owner reviews this cut
 
-Run these commands after approval. The registry adapter renders **IntroV5** muted at H.264 CRF 18 with `voice=false`, then runs FFmpeg with `-c:v copy`, AAC 192 kb/s, 48 kHz, the picture duration and an audio fade over the last 0.8 s. It writes the output record and indexes. The verification command checks both stream ends to one frame and decodes the last two seconds. Review the exported picture for legibility, listen for the five product actions to land with their narration, and check the closing hold.
+For this revision, export after the owner approves the Studio preview. On Windows, place the actual installed FFmpeg and FFprobe bin directory on PATH so the adapter can start both executables. The registry adapter renders **IntroV5** muted at H.264 CRF 18 with `voice=false`, then runs FFmpeg with `-c:v copy`, AAC 192 kb/s, 48 kHz, the picture duration and an audio fade over the last 0.8 s. It writes the output record and indexes. The verification command checks both stream ends to one frame and decodes the last two seconds. Review the exported picture for legibility, listen for the six product actions to land with their narration, and check the closing hold.
 
 ```powershell
 Set-Location C:\source\repos\ContextIndex
+$ffmpegBin = (Get-ChildItem -Path "$env:LOCALAPPDATA/Microsoft/WinGet/Packages/Gyan.FFmpeg_*/ffmpeg-*/bin/ffprobe.exe" | Select-Object -Last 1).DirectoryName
+if ($ffmpegBin) { $env:PATH = $ffmpegBin + [IO.Path]::PathSeparator + $env:PATH }
 python tools/media/remotion/scripts/intro-v5/verify.py
 if ($LASTEXITCODE) { throw 'The v5 inputs or timeline need attention' }
 dotnet run --project tools/media/ContextIndex.Media -- video render intro-v5 --lang en
