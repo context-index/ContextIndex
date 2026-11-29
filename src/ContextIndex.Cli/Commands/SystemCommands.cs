@@ -132,8 +132,9 @@ public static class SystemCommands
             ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected", "plugin.free-terms.accepted"], PluginsInstallAsync);
         yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package.", CliModes.Both, [], "DELETE /api/v1/admin/plugins/packages/{pluginId}",
             ["plugin.package.uninstalled"], PluginsUninstallAsync, Confirm: true);
-        yield return new("plugins approve", "<plugin-id>", "Approve and activate a plugin (you type its id to confirm, like the page).", CliModes.Remote,
-            [CliOption.Text("note", "text", "A note recorded with the approval."),
+        yield return new("plugins approve", "<plugin-id>", "Approve an installed plugin.", CliModes.Remote,
+            [CliOption.Flag("reviewed", "Confirm review of a package signed by a trusted publisher."),
+             CliOption.Text("note", "text", "A note recorded with the approval."),
              CliOption.Text("grant", "ids", "Grant these declared permissions with the approval (comma separated, or all; plugin API 1.6)."),
              CliOption.Text("deny", "ids", "Deny these declared permissions (comma separated; a denied required permission keeps the plugin disabled)."),
              PluginPermissionCommands.AddressOption],
@@ -321,11 +322,12 @@ public static class SystemCommands
     {
         var id = c.Argument(0, "plugin id");
         var plugin = await FindPluginAsync(c, id);
-        var typed = ProjectCommands.TypedConfirmation(c, id);
+        var reviewed = c.Has("reviewed");
+        var typed = reviewed ? null : ProjectCommands.TypedConfirmation(c, id);
         c.PrintNode(await c.Remote.PostAsync("api/v1/admin/plugins/approvals", new JsonObject
         {
             ["path"] = plugin["path"]?.DeepClone(), ["sha256"] = plugin["sha256"]?.DeepClone(), ["manifestSha256"] = plugin["manifestSha256"]?.DeepClone(),
-            ["confirmPluginId"] = typed, ["note"] = c.Value("note"), ["permissions"] = PermissionDecisions(c, plugin["permissions"] as JsonArray),
+            ["confirmPluginId"] = typed, ["reviewed"] = reviewed, ["note"] = c.Value("note"), ["permissions"] = PermissionDecisions(c, plugin["permissions"] as JsonArray),
         }));
         return 0;
     }

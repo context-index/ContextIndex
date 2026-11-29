@@ -1246,7 +1246,7 @@
   <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Digitare l'id del plugin «{0}» per confermare</value></data>
   <data name="PluginConfirmIdHint" xml:space="preserve"><value>L'approvazione copre esattamente gli hash mostrati sopra.</value></data>
   <data name="PluginApprovalNote" xml:space="preserve"><value>Nota (facoltativa, ad es. riferimento alla revisione)</value></data>
-  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Approva e attiva</value></data>
+  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Approva</value></data>
   <data name="PluginRevokeConfirm" xml:space="preserve"><value>Revocare l'approvazione di {0}? I plugin analizzatori vengono disattivati immediatamente, quelli con connettori o provider di embedding dopo un riavvio.</value></data>
   <data name="PluginRescanned" xml:space="preserve"><value>La directory dei plugin è stata analizzata di nuovo.</value></data>
   <data name="PluginReindexQueued" xml:space="preserve"><value>Indicizzazione messa in coda per {0, plural, one {# progetto} other {# progetti}}.</value></data>
@@ -7682,4 +7682,6 @@
   <data name="PluginsTabInstalled" xml:space="preserve"><value>Installati</value></data>
   <data name="PluginsTabStore" xml:space="preserve"><value>Negozio</value></data>
   <data name="PluginsTabSettings" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="PluginApproveWhatItAdds" xml:space="preserve"><value>Cosa aggiunge</value></data>
+  <data name="PluginApproveDone" xml:space="preserve"><value>Approvazione di {0} completata</value></data>
 </root>

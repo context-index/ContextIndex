@@ -498,7 +498,7 @@
   <data name="Outgoing_and_incoming_default_4a7a036d" xml:space="preserve"><value>In uscita e in entrata (predefinito).</value></data>
   <data name="Package_format_dfbe2bef" xml:space="preserve"><value>Formato del pacchetto.</value></data>
   <data name="Paging_cursor_only_deliveries_eb89bea3" xml:space="preserve"><value>Cursore di paginazione: solo le consegne più vecchie di questo id (nextBefore della pagina precedente).</value></data>
-  <data name="Path_SHA_256_and_4e618ccc" xml:space="preserve"><value>Percorso, SHA-256 e SHA-256 del manifest devono corrispondere ai valori attualmente presenti su disco e confirmPluginId deve corrispondere all'id del plugin. I plugin vengono eseguiti con i permessi di ContextIndex. L'approvazione viene memorizzata nel database e registrata nell'audit.</value></data>
+  <data name="Path_SHA_256_and_cb4448a8" xml:space="preserve"><value>Il percorso, lo SHA-256 e lo SHA-256 del manifesto devono corrispondere ai file su disco. Invia in confirmPluginId l’identificatore esatto del plugin oppure, per un pacchetto firmato da un editore attendibile, reviewed: true. I plugin vengono eseguiti con i permessi di ContextIndex. L'approvazione viene memorizzata nel database e registrata nell'audit.</value></data>
   <data name="Payload_Too_Large_59db9cdf" xml:space="preserve"><value>Payload troppo grande</value></data>
   <data name="Per_endpoint_8ac884d0" xml:space="preserve"><value>Per endpoint</value></data>
   <data name="Per_status_code_5eee569a" xml:space="preserve"><value>Per codice di stato</value></data>

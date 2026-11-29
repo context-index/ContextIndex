@@ -56,7 +56,7 @@ public static class PluginEndpoints
                 })
             .Audited("plugin.approved").Accepts<ApprovePluginRequest>("application/json")
             .WithSummary("Approve a discovered plugin and activate it (analyzer plugins immediately; connector and embedding plugins after a restart).")
-            .WithDescription("Path, SHA-256 and manifest SHA-256 must equal the values currently on disk and confirmPluginId must equal the plugin id. " +
+            .WithDescription("Path, SHA-256 and manifest SHA-256 must match the files on disk. Send confirmPluginId with the exact plugin id, or reviewed: true for a package signed by a trusted publisher. " +
                              "Plugins run with the permissions of ContextIndex. The approval is stored in the database and audited.")
             .Produces<PluginActionResult>();
 

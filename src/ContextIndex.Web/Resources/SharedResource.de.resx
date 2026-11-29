@@ -1246,7 +1246,7 @@
   <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Zur Bestätigung die Plugin-ID „{0}“ eingeben</value></data>
   <data name="PluginConfirmIdHint" xml:space="preserve"><value>Die Freigabe gilt genau für die oben angezeigten Hashes.</value></data>
   <data name="PluginApprovalNote" xml:space="preserve"><value>Notiz (optional, z. B. Prüfreferenz)</value></data>
-  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Freigeben und aktivieren</value></data>
+  <data name="PluginApproveAndActivate" xml:space="preserve"><value>Freigeben</value></data>
   <data name="PluginRevokeConfirm" xml:space="preserve"><value>Freigabe von {0} widerrufen? Analyse-Plugins werden sofort deaktiviert, Plugins mit Konnektoren oder Embedding-Anbietern nach einem Neustart.</value></data>
   <data name="PluginRescanned" xml:space="preserve"><value>Das Plugin-Verzeichnis wurde erneut gescannt.</value></data>
   <data name="PluginReindexQueued" xml:space="preserve"><value>Indizierung für {0, plural, one {# Projekt} other {# Projekte}} eingeplant.</value></data>
@@ -7682,4 +7682,6 @@
   <data name="PluginsTabInstalled" xml:space="preserve"><value>Installiert</value></data>
   <data name="PluginsTabStore" xml:space="preserve"><value>Shop</value></data>
   <data name="PluginsTabSettings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="PluginApproveWhatItAdds" xml:space="preserve"><value>Was hinzukommt</value></data>
+  <data name="PluginApproveDone" xml:space="preserve"><value>{0} wurde freigegeben</value></data>
 </root>

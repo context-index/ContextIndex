@@ -164,9 +164,10 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Card.GetByTestId("plugin-approve").ClickAsync();
         var dialog = Page.Locator("[data-testid=plugin-approve-dialog]");
         await Expect(dialog).ToBeVisibleAsync();
+        await dialog.Locator("summary").ClickAsync();
         await Expect(dialog.Locator("[data-testid=plugin-approve-sha256]")).ToHaveTextAsync(hash);
         await Expect(dialog).ToContainTextAsync("run inside ContextIndex with its permissions");
-        var confirm = Page.GetByRole(AriaRole.Button, new() { Name = "Approve and activate" });
+        var confirm = Page.GetByRole(AriaRole.Button, new() { Name = "Approve", Exact = true });
         await Expect(confirm).ToBeDisabledAsync();
         var idField = Page.GetByLabel("Type the plugin id \"sample-proto\" to confirm");
         await idField.FillAsync("sample");
@@ -176,6 +177,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(confirm).ToBeEnabledAsync();
         await confirm.ClickAsync();
         await ExpectSnackbarAsync("The plugin is active.");
+        await Page.GetByTestId("plugin-approve-done").ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
 
         // Active immediately: no restart, the analyzer is in the registry.

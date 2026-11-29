@@ -615,7 +615,7 @@ public static class ParityCatalog
         R("Administration", "PluginsPage, PluginPackageUpload", "Install (upload) and uninstall packages", true, "PluginPackageInstaller",
             "POST /api/v1/admin/plugins/packages, DELETE /api/v1/admin/plugins/packages/{pluginId}", "plugins install, plugins uninstall", Admin,
             "plugin.package.installed plugin.package.updated plugin.package.unchanged plugin.package.rejected plugin.package.uninstalled plugin.free-terms.accepted", "api+cli"),
-        R("Administration", "PluginsPage", "Approve (typed id), revoke, rescan, re-index all", true, "PluginAdministrationService",
+        R("Administration", "PluginApprovePanel, PluginsPage", "Approve (reviewed signature or typed id), revoke, rescan, re-index all", true, "PluginAdministrationService",
             "POST /api/v1/admin/plugins/approvals, DELETE /api/v1/admin/plugins/approvals/{sha256}, POST /api/v1/admin/plugins/rescan, POST /api/v1/admin/plugins/reindex",
             "plugins approve, plugins revoke, plugins rescan, plugins reindex", Admin, "plugin.approved plugin.revoked plugin.rescanned plugin.reindex-requested", "api"),
         R("Administration", "PluginsPage, PluginPermissionsPanel", "Declared plugin permissions (network hosts, credentials, sensitive capabilities) with the decisions", false,
