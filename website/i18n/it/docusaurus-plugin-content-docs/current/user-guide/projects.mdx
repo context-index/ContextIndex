@@ -315,7 +315,7 @@ class="ci-ui" data-key="ProjectReadOnly">È possibile leggere questo progetto ma
 3. <span class="ci-ui" data-key="Documents">Documenti</span>, <span class="ci-ui" data-key="Entities">Entità</span>, <span class="ci-ui" data-key="Edges">Relazioni</span> (<span
    class="ci-ui">… non risolte</span>) ed <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding</span> (chunk con embedding / tutti i chunk, con il modello di embedding o <span
    class="ci-ui" data-key="SemanticSearchDisabled">Ricerca semantica disattivata</span>).
-4. [Generale](#general).
+4. <span class="ci-ui" data-key="NavOverview">Panoramica</span> · <span class="ci-ui" data-key="Sources">Sorgenti</span> · <span class="ci-ui" data-key="Indexing">Indicizzazione</span> · <span class="ci-ui" data-key="Search">Cerca</span> · <span class="ci-ui" data-key="Settings">Impostazioni</span>.
 
 Le sezioni successive: [Cartelle sorgente](#source-folders), [Progetti collegati](#linked-projects), la [barra di salvataggio](#saving),
 [Database della conoscenza](#knowledge-database) (per chi può gestire il progetto), [Struttura](#structure), <span class="ci-ui" data-key="RecentRuns">Esecuzioni recenti</span>
@@ -593,6 +593,8 @@ di progetto o di pacchetto.</span>
 
 ## Statistiche e qualità {#statistics-and-quality}
 
+La panoramica mostra aggiornamento dell’indice, copertura, velocità e stima di ricostruzione. La qualità delle conoscenze elenca lacune e limiti dei file. La cronologia dell’indicizzazione mostra le durate e i registri delle singole esecuzioni. L’utilizzo mostra l’attività nel periodo selezionato.
+
 <span class="ci-ui" data-key="ProjectStatistics">Statistiche e qualità</span> nella pagina del progetto apre `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Statistiche di indicizzazione,
 aggiornamento, stima della reindicizzazione, qualità della conoscenza e utilizzo di questo progetto.</span>
 
@@ -614,8 +616,7 @@ aggiornamento, stima della reindicizzazione, qualità della conoscenza e utilizz
    <span class="ci-ui" data-key="DocsCodeFiles">File di documentazione / codice</span> (<span class="ci-ui">… altri file</span>), <span class="ci-ui" data-key="ContentSize">Dimensione del contenuto</span>
    (<span class="ci-ui">… chunk · … sezioni</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Copertura degli embedding</span> (<span class="ci-ui">… di … chunk con embedding</span>), <span class="ci-ui" data-key="Entities">Entità</span> (<span class="ci-ui">… relazioni · … non risolte</span>) e <span
    class="ci-ui" data-key="Freshness">Aggiornamento</span> (<span class="ci-ui">ultima esecuzione: … · … in coda</span>).
-3. Le schede <span class="ci-ui" data-key="BudgetCategoryIndexing">Indicizzazione</span>, <span class="ci-ui" data-key="KnowledgeQuality">Qualità della conoscenza</span> e <span class="ci-ui" data-key="NtfGroup_usage">Utilizzo</span>. La scheda è
-   parte dell'indirizzo (`?tab=quality`), quindi un collegamento apre la stessa scheda.
+3. <span class="ci-ui" data-key="NavOverview">Panoramica</span> · <span class="ci-ui" data-key="KnowledgeQuality">Qualità della conoscenza</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Cronologia dell’indicizzazione</span> · <span class="ci-ui" data-key="Usage">Utilizzo</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">Durate e throughput</span>: <span class="ci-ui" data-key="LastRun">Ultima esecuzione</span>, <span class="ci-ui" data-key="LastFullRebuild">Ultima ricostruzione completa</span>, <span
    class="ci-ui" data-key="AverageFullRebuild">Ricostruzione completa media</span>, <span class="ci-ui" data-key="AverageIncremental">Esecuzione incrementale media</span>, <span class="ci-ui" data-key="AverageQueueWait">Attesa in coda media</span>
    e <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Throughput</span> (<span class="ci-ui">… file/s · … MB/s letti · … embedding/s</span>).
@@ -624,8 +625,10 @@ aggiornamento, stima della reindicizzazione, qualità della conoscenza e utilizz
 6. <span class="ci-ui" data-key="EmbeddingModel">Modello di embedding</span>: profilo (<span class="ci-ui" data-key="AiIsDefault">Predefinito</span> quando segue quello predefinito), provider, modello,
    dimensioni, stato ed <span class="ci-ui" data-key="PendingEmbeddings">Embedding in sospeso</span>.
 
-Più in basso nella scheda Indicizzazione: <span class="ci-ui" data-key="ContentByKind">Contenuto per tipo</span> (<span class="ci-ui" data-key="DocumentsByKind">Documenti per tipo</span>, <span
-class="ci-ui" data-key="EntitiesByKind">Entità per tipo</span>), <span class="ci-ui" data-key="RunHistoryChart">Durate delle esecuzioni</span> (<span class="ci-ui">Durata delle ultime … esecuzioni; attesa in coda sovrapposta, ricostruzioni complete evidenziate.</span>) ed <span class="ci-ui" data-key="RecentRuns">Esecuzioni recenti</span> con un collegamento <span class="ci-ui" data-key="RunLog">Log</span> per ogni
+**Panoramica** — <span class="ci-ui" data-key="ContentByKind">Contenuto per tipo</span> (<span class="ci-ui" data-key="DocumentsByKind">Documenti per tipo</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Entità per tipo</span>).
+
+**Cronologia dell’indicizzazione** — <span class="ci-ui" data-key="RunHistoryChart">Durate delle esecuzioni</span> (<span class="ci-ui">Durata delle ultime … esecuzioni; attesa in coda sovrapposta, ricostruzioni complete evidenziate.</span>) ed <span class="ci-ui" data-key="RecentRuns">Esecuzioni recenti</span> con un collegamento <span class="ci-ui" data-key="RunLog">Log</span> per ogni
 esecuzione. Quando l'indice non è aggiornato, un avviso indica <span class="ci-ui" data-key="IndexStaleTitle">L'indice è obsoleto</span> — <span class="ci-ui">L'ultima esecuzione di indicizzazione
 riuscita risale a ….</span>
 

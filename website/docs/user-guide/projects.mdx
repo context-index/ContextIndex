@@ -335,7 +335,7 @@ class="ci-ui" data-key="ProjectReadOnly">You can read this project but not chang
 3. <span class="ci-ui" data-key="Documents">Documents</span>, <span class="ci-ui" data-key="Entities">Entities</span>, <span class="ci-ui" data-key="Edges">Relationships</span> (<span
    class="ci-ui">… unresolved</span>) and <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> (embedded / all chunks, with the embedding model or <span
    class="ci-ui" data-key="SemanticSearchDisabled">Semantic search disabled</span>).
-4. [General](#general).
+4. <span class="ci-ui" data-key="NavOverview">Overview</span> · <span class="ci-ui" data-key="Sources">Sources</span> · <span class="ci-ui" data-key="Indexing">Indexing</span> · <span class="ci-ui" data-key="Search">Search</span> · <span class="ci-ui" data-key="Settings">Settings</span>.
 
 The sections below: [Source folders](#source-folders), [Linked projects](#linked-projects), the [save bar](#saving),
 [Knowledge database](#knowledge-database) (who may manage the project), [Structure](#structure), <span class="ci-ui" data-key="RecentRuns">Recent runs</span>
@@ -622,6 +622,8 @@ project.</span>
 
 ## Statistics & quality {#statistics-and-quality}
 
+Overview shows index freshness, coverage, throughput and the rebuild estimate. Knowledge quality lists gaps and file limits. Indexing history shows the duration chart and individual run logs. Usage shows activity for the selected period.
+
 <span class="ci-ui" data-key="ProjectStatistics">Statistics & quality</span> on the project page opens `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Indexing statistics,
 freshness, reindex estimate, knowledge quality and usage of this project.</span>
 
@@ -644,8 +646,7 @@ freshness, reindex estimate, knowledge quality and usage of this project.</span>
    (<span class="ci-ui">… chunks · … sections</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Embedding coverage</span> (<span class="ci-ui">… of … chunks
    embedded</span>), <span class="ci-ui" data-key="Entities">Entities</span> (<span class="ci-ui">… relationships · … unresolved</span>) and <span
    class="ci-ui" data-key="Freshness">Freshness</span> (<span class="ci-ui">last run: … · … queued</span>).
-3. The tabs <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexing</span>, <span class="ci-ui" data-key="KnowledgeQuality">Knowledge quality</span> and <span class="ci-ui" data-key="NtfGroup_usage">Usage</span>. The tab is
-   part of the address (`?tab=quality`), so a link opens the same tab.
+3. <span class="ci-ui" data-key="NavOverview">Overview</span> · <span class="ci-ui" data-key="KnowledgeQuality">Knowledge quality</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Indexing history</span> · <span class="ci-ui" data-key="Usage">Usage</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">Durations and throughput</span>: <span class="ci-ui" data-key="LastRun">Last run</span>, <span class="ci-ui" data-key="LastFullRebuild">Last full rebuild</span>, <span
    class="ci-ui" data-key="AverageFullRebuild">Average full rebuild</span>, <span class="ci-ui" data-key="AverageIncremental">Average incremental run</span>, <span class="ci-ui" data-key="AverageQueueWait">Average queue wait</span>
    and <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Throughput</span> (<span class="ci-ui">… files/s · … MB/s read · … embeddings/s</span>).
@@ -654,8 +655,10 @@ freshness, reindex estimate, knowledge quality and usage of this project.</span>
 6. <span class="ci-ui" data-key="EmbeddingModel">Embedding model</span>: profile (<span class="ci-ui" data-key="AiIsDefault">Default</span> when it follows the default), provider, model,
    dimensions, status and <span class="ci-ui" data-key="PendingEmbeddings">Pending embeddings</span>.
 
-Further down the Indexing tab: <span class="ci-ui" data-key="ContentByKind">Content by kind</span> (<span class="ci-ui" data-key="DocumentsByKind">Documents by kind</span>, <span
-class="ci-ui" data-key="EntitiesByKind">Entities by kind</span>), <span class="ci-ui" data-key="RunHistoryChart">Run durations</span> (<span class="ci-ui">Duration of the last … runs; queue wait
+**Overview** — <span class="ci-ui" data-key="ContentByKind">Content by kind</span> (<span class="ci-ui" data-key="DocumentsByKind">Documents by kind</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Entities by kind</span>).
+
+**Indexing history** — <span class="ci-ui" data-key="RunHistoryChart">Run durations</span> (<span class="ci-ui">Duration of the last … runs; queue wait
 stacked on top, full rebuilds highlighted.</span>) and <span class="ci-ui" data-key="RecentRuns">Recent runs</span> with a <span class="ci-ui" data-key="RunLog">Log</span> link per
 run. When the index is old, a warning says <span class="ci-ui" data-key="IndexStaleTitle">The index is stale</span> — <span class="ci-ui">The last successful indexing
 run was ….</span>
