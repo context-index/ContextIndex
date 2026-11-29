@@ -862,7 +862,7 @@
   <data name="NoImpactFound" xml:space="preserve"><value>Δεν βρέθηκαν εξαρτώμενες οντότητες εντός του επιλεγμένου βάθους.</value></data>
   <data name="NoLinks" xml:space="preserve"><value>Δεν υπάρχουν συνδεδεμένα έργα.</value></data>
   <data name="NoPermissions" xml:space="preserve"><value>Δεν υπάρχουν ρητά δικαιώματα. Οι διαχειριστές έχουν πρόσβαση σε όλα· οι άλλοι χρήστες χρειάζονται παραχώρηση.</value></data>
-  <data name="NoPluginAssemblies" xml:space="preserve"><value>Δεν βρέθηκαν συγκροτήματα προσθέτων στον κατάλογο προσθέτων.</value></data>
+  <data name="NoPluginAssemblies" xml:space="preserve"><value>Δεν έχουν εγκατασταθεί ακόμη πρόσθετα.</value></data>
   <data name="NoProfiles" xml:space="preserve"><value>Δεν υπάρχουν προφίλ ενσωματώσεων.</value></data>
   <data name="NoProjectAccess" xml:space="preserve"><value>Δεν έχετε ακόμη πρόσβαση σε έργα – απευθυνθείτε σε έναν διαχειριστή.</value></data>
   <data name="NoProjectsReaderHint" xml:space="preserve"><value>Ζητήστε από έναν διαχειριστή να σας παραχωρήσει πρόσβαση σε ένα έργο.</value></data>
@@ -909,12 +909,12 @@
   <data name="PermissionGranted" xml:space="preserve"><value>Το δικαίωμα παραχωρήθηκε.</value></data>
   <data name="PermissionRevoked" xml:space="preserve"><value>Το δικαίωμα ανακλήθηκε.</value></data>
   <data name="Plugin" xml:space="preserve"><value>Πρόσθετο</value></data>
-  <data name="PluginAssemblies" xml:space="preserve"><value>Συγκροτήματα προσθέτων</value></data>
+  <data name="PluginAssemblies" xml:space="preserve"><value>Εγκατεστημένα πρόσθετα</value></data>
   <data name="PluginLoading" xml:space="preserve"><value>Φόρτωση προσθέτων</value></data>
   <data name="PluginLoadingDisabled" xml:space="preserve"><value>Απενεργοποιημένη (ContextIndex:Plugins:Enabled = false)</value></data>
   <data name="PluginLoadingEnabled" xml:space="preserve"><value>Ενεργοποιημένη για εγκεκριμένα συγκροτήματα</value></data>
   <data name="PluginsDirectory" xml:space="preserve"><value>Πρόσθετα</value></data>
-  <data name="PluginsSubtitle" xml:space="preserve"><value>Εξωτερικοί αναλυτές, σύνδεσμοι και πάροχοι ενσωματώσεων. Φορτώνονται μόνο ελεγμένα συγκροτήματα με εγκεκριμένο hash SHA-256.</value></data>
+  <data name="PluginsSubtitle" xml:space="preserve"><value>Πρόσθεσε λειτουργίες στο ContextIndex. Τα πρόσθετα εκτελούνται μόνο αφού τα εγκρίνεις.</value></data>
   <data name="PostgresConnectionHint" xml:space="preserve"><value>π.χ. Host=db;Database=contextindex;Username=contextindex;Password=…  (απαιτεί την επέκταση pgvector)</value></data>
   <data name="PostgresNotAvailable" xml:space="preserve"><value>Το PostgreSQL δεν περιλαμβάνεται σε αυτήν την εγκατάσταση. Αναπτύξτε το συγκρότημα του παρόχου PostgreSQL μαζί με το σύστημα υποδοχής για να το ενεργοποιήσετε.</value></data>
   <data name="Prefix" xml:space="preserve"><value>Πρόθεμα</value></data>
@@ -7667,4 +7667,16 @@
   <data name="PluginNext_settings" xml:space="preserve"><value>Άνοιγμα ρυθμίσεων</value></data>
   <data name="PluginNext_technical" xml:space="preserve"><value>Προβολή αιτίας</value></data>
   <data name="PluginNext_update" xml:space="preserve"><value>Ενημέρωση</value></data>
+  <data name="PluginAttentionTitle" xml:space="preserve"><value>Χρειάζεται προσοχή</value></data>
+  <data name="PluginAttentionRenew" xml:space="preserve"><value>Ανανέωση άδειας χρήσης</value></data>
+  <data name="PluginsUploadPackage" xml:space="preserve"><value>Μεταφόρτωση πακέτου</value></data>
+  <data name="PluginFilter_all" xml:space="preserve"><value>Όλα</value></data>
+  <data name="PluginFilter_attention" xml:space="preserve"><value>Χρειάζεται προσοχή</value></data>
+  <data name="PluginFilter_in-use" xml:space="preserve"><value>Σε χρήση</value></data>
+  <data name="PluginFilter_switched-off" xml:space="preserve"><value>Απενεργοποιημένα</value></data>
+  <data name="PluginFilter_updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
+  <data name="PluginFilter_failed" xml:space="preserve"><value>Αποτυχία</value></data>
+  <data name="PluginSortLabel" xml:space="preserve"><value>Ταξινόμηση κατά</value></data>
+  <data name="PluginSortName" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="PluginSortRecent" xml:space="preserve"><value>Πρόσφατη εγκατάσταση</value></data>
 </root>

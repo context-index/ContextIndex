@@ -92,16 +92,19 @@ public sealed partial class DocsPartC
             }, pad: PanelPad);
             await DetailAsync(page, variant, "plugins/approve-pending", "[data-testid=plugin-approve-pending]", new Regions
             {
-                { "open", "[data-testid=plugin-approve-pending-link]" },
+                { "open", "[data-ui-id='admin.plugins.attention.action']" },
             }, pad: PanelPad);
-            await page.Locator("[data-testid=plugin-card] [data-testid=plugin-expand]").First.ClickAsync();
-            await page.Locator("[data-testid=plugin-permissions]").WaitForAsync(new() { Timeout = 60_000 });
+            await DetailAsync(page, variant, "plugins/overview", "[data-ui-id='admin.plugins.installed']", new Regions(), pad: PanelPad);
+            await DetailAsync(page, variant, "plugins/attention", "[data-ui-id='admin.plugins.attention']", new Regions(), pad: PanelPad);
+            await GotoAsync(page, "/admin/plugins/example.search-connector?tab=technical");
+            await page.Locator("[data-testid=plugin-details]").WaitForAsync();
             await SettleAsync(page, 300);
-            await DetailAsync(page, variant, "plugins/installed-details", "[data-testid=plugin-card]", new Regions
+            await DetailAsync(page, variant, "plugins/installed-details", "[data-testid=plugin-details]", new Regions
             {
                 { "hash", "[data-testid=plugin-sha256]" },
                 { "path", "[data-ui-id='admin.plugins.assemblies.card.details'] .ci-facts > div:nth-child(1)" },
             }, pad: PanelPad);
+            await GotoAsync(page, "/admin/plugins/example.search-connector?tab=permissions");
             await DetailAsync(page, variant, "plugins/permissions", "[data-testid=plugin-permissions]", new Regions
             {
                 { "summary", "[data-testid=plugin-permissions-summary]" },

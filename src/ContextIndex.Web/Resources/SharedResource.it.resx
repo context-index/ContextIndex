@@ -862,7 +862,7 @@
   <data name="NoImpactFound" xml:space="preserve"><value>Nessuna entità dipendente trovata entro la profondità selezionata.</value></data>
   <data name="NoLinks" xml:space="preserve"><value>Nessun progetto collegato.</value></data>
   <data name="NoPermissions" xml:space="preserve"><value>Nessun permesso esplicito. Gli amministratori possono accedere a tutto; gli altri utenti necessitano di una concessione.</value></data>
-  <data name="NoPluginAssemblies" xml:space="preserve"><value>Nessun assembly di plugin trovato nella directory dei plugin.</value></data>
+  <data name="NoPluginAssemblies" xml:space="preserve"><value>Nessun plugin ancora installato.</value></data>
   <data name="NoProfiles" xml:space="preserve"><value>Nessun profilo di embedding.</value></data>
   <data name="NoProjectAccess" xml:space="preserve"><value>Ancora nessun accesso ai progetti – rivolgersi a un amministratore.</value></data>
   <data name="NoProjectsReaderHint" xml:space="preserve"><value>Chiedere a un amministratore di concedere l'accesso a un progetto.</value></data>
@@ -909,12 +909,12 @@
   <data name="PermissionGranted" xml:space="preserve"><value>Permesso concesso.</value></data>
   <data name="PermissionRevoked" xml:space="preserve"><value>Permesso revocato.</value></data>
   <data name="Plugin" xml:space="preserve"><value>Plugin</value></data>
-  <data name="PluginAssemblies" xml:space="preserve"><value>Assembly dei plugin</value></data>
+  <data name="PluginAssemblies" xml:space="preserve"><value>Plugin installati</value></data>
   <data name="PluginLoading" xml:space="preserve"><value>Caricamento dei plugin</value></data>
   <data name="PluginLoadingDisabled" xml:space="preserve"><value>Disattivato (ContextIndex:Plugins:Enabled = false)</value></data>
   <data name="PluginLoadingEnabled" xml:space="preserve"><value>Attivato per gli assembly approvati</value></data>
   <data name="PluginsDirectory" xml:space="preserve"><value>Plugin</value></data>
-  <data name="PluginsSubtitle" xml:space="preserve"><value>Analizzatori esterni, connettori e provider di embedding. Vengono caricati solo gli assembly esaminati con un hash SHA-256 approvato.</value></data>
+  <data name="PluginsSubtitle" xml:space="preserve"><value>Aggiungi funzionalità a ContextIndex. I plugin vengono eseguiti solo dopo la tua approvazione.</value></data>
   <data name="PostgresConnectionHint" xml:space="preserve"><value>ad es. Host=db;Database=contextindex;Username=contextindex;Password=…  (richiede l'estensione pgvector)</value></data>
   <data name="PostgresNotAvailable" xml:space="preserve"><value>PostgreSQL non fa parte di questa installazione. Distribuire l'assembly del provider PostgreSQL insieme all'host per attivarlo.</value></data>
   <data name="Prefix" xml:space="preserve"><value>Prefisso</value></data>
@@ -7667,4 +7667,16 @@
   <data name="PluginNext_settings" xml:space="preserve"><value>Apri impostazioni</value></data>
   <data name="PluginNext_technical" xml:space="preserve"><value>Mostra il motivo</value></data>
   <data name="PluginNext_update" xml:space="preserve"><value>Aggiorna</value></data>
+  <data name="PluginAttentionTitle" xml:space="preserve"><value>Richiede attenzione</value></data>
+  <data name="PluginAttentionRenew" xml:space="preserve"><value>Rinnova licenza</value></data>
+  <data name="PluginsUploadPackage" xml:space="preserve"><value>Carica pacchetto</value></data>
+  <data name="PluginFilter_all" xml:space="preserve"><value>Tutti</value></data>
+  <data name="PluginFilter_attention" xml:space="preserve"><value>Richiedono attenzione</value></data>
+  <data name="PluginFilter_in-use" xml:space="preserve"><value>In uso</value></data>
+  <data name="PluginFilter_switched-off" xml:space="preserve"><value>Disattivati</value></data>
+  <data name="PluginFilter_updates" xml:space="preserve"><value>Aggiornamenti</value></data>
+  <data name="PluginFilter_failed" xml:space="preserve"><value>Non riusciti</value></data>
+  <data name="PluginSortLabel" xml:space="preserve"><value>Ordina per</value></data>
+  <data name="PluginSortName" xml:space="preserve"><value>Nome</value></data>
+  <data name="PluginSortRecent" xml:space="preserve"><value>Installati di recente</value></data>
 </root>

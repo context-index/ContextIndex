@@ -1,3 +1,8 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -15,6 +20,12 @@ public class InstallUnavailableWebFactory(bool supportLinks) : WebTestFactory
         ["ContextIndex:Updates:Repository"] = "acme/contextindex",
         ["ContextIndex:Support:Enabled"] = supportLinks ? "true" : "false",
     };
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.ConfigureTestServices(services => services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider()));
+    }
 
     public string Plugins => Path.Combine(DataDirectory, "plugins");
 }

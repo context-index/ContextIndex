@@ -14,23 +14,15 @@
 
 <div class="ci-page" data-ui-id="admin.plugins">
     <PageHeader Title="@L["Plugins"]" Subtitle="@L["PluginsSubtitle"]">
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RescanAsync" Disabled="busy" data-testid="plugin-rescan">@L["PluginRescan"]</Button>
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Play" OnClick="ReindexAsync" Disabled="busy" data-testid="plugin-reindex">@L["PluginReindexAll"]</Button>
+        <Button Variant="ButtonVariant.Primary" Href="@PluginStoreLinks.Store" Icon="@Icons.Plug" data-testid="plugins-open-store" data-ui-id="admin.plugins.installed.browse">@L["PluginStoreOpen"]</Button>
+        <Menu AriaLabel="@L["Actions"]" TestId="plugins-menu">
+            <Trigger><Icon Path="@Icons.More" /></Trigger>
+            <ChildContent>
+                <MenuItem OnClick="RescanAsync" Disabled="busy" data-testid="plugin-rescan">@L["PluginRescan"]</MenuItem>
+                <MenuItem OnClick="ReindexAsync" Disabled="busy" data-testid="plugin-reindex">@L["PluginReindexAll"]</MenuItem>
+            </ChildContent>
+        </Menu>
     </PageHeader>
-
-    @* The page in two groups (owner decision 2026-11-28), below the way to the plugin store (a page of its own, /admin/plugins/store):
-       Installed (packages, licences, approvals, permissions, data, UI contributions) and Settings & advanced (loading, approval, catalog
-       source, publisher keys, extension points, acceleration, vector spaces, compositions, analyzers). Both stay rendered (deep links such as
-       #plugin-catalog-source and #plugin-host-version keep working); the jump links move between them. *@
-    <nav class="ci-plugins-jump" aria-label="@L["PluginsJumpLabel"]" data-testid="plugins-jump" data-ui-id="admin.plugins.jump">
-        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Download" Href="admin/plugins/store" OnClick="@(() => CountFeature("plugins.jump.browse"))"
-                data-testid="plugins-open-store" data-ui-id="admin.plugins.jump.browse">@L["PluginStoreOpen"]</Button>
-        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Plug" Href="admin/plugins#plugins-installed" OnClick="@(() => CountFeature("plugins.jump.installed"))"
-                data-ui-id="admin.plugins.jump.installed">@L["PluginsGroupInstalled"] <span class="ci-plugins-jump-count">@plugins.Count</span></Button>
-        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Sliders" Href="admin/plugins#plugins-advanced" OnClick="@(() => CountFeature("plugins.jump.advanced"))"
-                data-ui-id="admin.plugins.jump.advanced">@L["PluginsGroupAdvanced"]</Button>
-    </nav>
-
     @foreach (var warning in warnings)
     {
         <Callout Tone="Tone.Warning" Dense="true">@warning</Callout>
@@ -59,40 +51,24 @@
 
 
 
-    <section class="ci-stack ci-plugins-group" id="plugins-installed" aria-labelledby="plugins-installed-title" data-testid="plugins-installed" data-ui-id="admin.plugins.installed">
-        <h2 id="plugins-installed-title" class="ci-plugins-group-title">@L["PluginsGroupInstalled"]</h2>
-        <Section Title="@L["PluginInstallSection"]" data-testid="plugin-install">
-            <PluginInstallSection MaxMegabytes="@(policy?.MaxPackageSizeMegabytes ?? 64)" Disabled="@(!enabled)" OnInstalled="InstalledAsync"
-                                  InstanceId="@instanceId" HasPlugins="@(plugins.Count > 0)" />
-        </Section>
+    <section class="ci-stack ci-plugins-group" id="plugins-installed" aria-labelledby="plugin-list-title" data-testid="plugins-installed" data-ui-id="admin.plugins.installed">
+        <PluginAttentionStrip Plugins="plugins" />
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Upload" OnClick="OpenUpload" data-ui-id="admin.plugins.installed.upload" data-testid="plugin-upload-open">@L["PluginsUploadPackage"]</Button>
+        <Dialog @bind-Open="uploadOpen" Title="@L["PluginsUploadPackage"]" Size="DialogSize.Large">
+            <div data-testid="plugin-install" data-ui-id="admin.plugins.upload-dialog">
+                <PluginInstallSection MaxMegabytes="@(policy?.MaxPackageSizeMegabytes ?? 64)" Disabled="@(!enabled)" OnInstalled="InstalledFromDialogAsync"
+                                      InstanceId="@instanceId" HasPlugins="@(plugins.Count > 0)" />
+            </div>
+        </Dialog>
 
-        @if (pendingApproval.Count > 0)
-        {
-            @* Installed but not approved yet: say so where the administrator lands, with the way to each plugin's row. *@
-            <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.ShieldCheck" data-testid="plugin-approve-pending" data-ui-id="admin.plugins.approve-pending">
-                <ChildContent>
-                    @if (pendingApproval is [var single])
-                    {
-                        <span>@L["PluginInstalledApproveHint", single.DisplayName ?? PluginInstalledList.IdOf(single)]</span>
-                    }
-                    else
-                    {
-                        <span>@L["PluginApprovePendingMany", pendingApproval.Count]</span>
-                    }
-                </ChildContent>
-                <Actions>
-                    @foreach (var waiting in pendingApproval.Take(3))
-                    {
-                        <a class="ci-link" href="@PluginStoreLinks.Installed(PluginInstalledList.IdOf(waiting))" data-testid="plugin-approve-pending-link"
-                           data-ui-id="admin.plugins.approve-pending.open" data-ui-key="@PluginInstalledList.IdOf(waiting)">@(pendingApproval.Count == 1 ? L["PluginApproveOpenRow"] : waiting.DisplayName ?? PluginInstalledList.IdOf(waiting))</a>
-                    }
-                </Actions>
-            </Callout>
-        }
+        <PluginInstalledList Plugins="plugins" Loading="loading" Busy="busy" OnApprove="OpenApprove"
+                             OnRevoke="@(p => RevokeAsync(p.Sha256, p.PluginId ?? p.ExpectedPluginId))" OnUninstall="UninstallAsync" />
 
-        <PluginInstalledList Plugins="plugins" Loading="loading" Busy="busy" Focus="@Installed" OnApprove="OpenApprove"
-                             OnRevoke="@(p => RevokeAsync(p.Sha256, p.PluginId ?? p.ExpectedPluginId))" OnUninstall="UninstallAsync" OnChanged="LoadAsync" />
+        <PluginHostVersionSection OnUpdated="LoadAsync" />
+    </section>
 
+    <section class="ci-stack ci-plugins-group" id="plugins-advanced" aria-labelledby="plugins-advanced-title" data-testid="plugins-advanced" data-ui-id="admin.plugins.advanced">
+        <h2 id="plugins-advanced-title" class="ci-plugins-group-title">@L["PluginsGroupAdvanced"]</h2>
         <PluginLicensesSection Licenses="licenseEntries" OnChanged="LoadAsync" />
 
         <Section Flush="true" data-testid="plugin-approvals">
@@ -142,12 +118,7 @@
             </ChildContent>
         </Section>
 
-        <PluginHostVersionSection OnUpdated="LoadAsync" />
         <PluginDataSection />
-    </section>
-
-    <section class="ci-stack ci-plugins-group" id="plugins-advanced" aria-labelledby="plugins-advanced-title" data-testid="plugins-advanced" data-ui-id="admin.plugins.advanced">
-        <h2 id="plugins-advanced-title" class="ci-plugins-group-title">@L["PluginsGroupAdvanced"]</h2>
         <div class="ci-grid-2">
             <Section Title="@L["PluginLoading"]" data-testid="plugin-loading">
                 <StatusChip Kind="@(enabled ? StatusKind.Success : StatusKind.Disabled)" Label="@(enabled ? L["PluginLoadingEnabled"] : L["PluginLoadingDisabled"])" />
@@ -308,7 +279,17 @@
     [SupplyParameterFromQuery(Name = PluginStoreLinks.PointParameter)] public string? Point { get; set; }
 
     /// <summary>Installed plugins waiting for an approval (the hint above the list).</summary>
-    private IReadOnlyList<PluginInfo> pendingApproval = [];
+    private bool uploadOpen;
+    private void OpenUpload()
+    {
+        CountFeature("plugins.installed.upload");
+        this.uploadOpen = true;
+    }
+    private async Task InstalledFromDialogAsync(PluginInstallResult result)
+    {
+        this.uploadOpen = false;
+        await InstalledAsync(result);
+    }
 
 
     private bool fragmentRevealed;
@@ -404,7 +385,6 @@
     private void Apply(PluginOverview overview)
     {
         plugins = overview.Plugins;
-        pendingApproval = overview.Plugins.Where(p => p.CanApprove && p.FileOnDisk).ToList();
         approvals = overview.Approvals;
         warnings = overview.Warnings;
         enabled = overview.LoadingEnabled;

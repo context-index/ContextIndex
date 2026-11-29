@@ -862,7 +862,7 @@
   <data name="NoImpactFound" xml:space="preserve"><value>No dependent entities were found within the selected depth.</value></data>
   <data name="NoLinks" xml:space="preserve"><value>No linked projects.</value></data>
   <data name="NoPermissions" xml:space="preserve"><value>No explicit permissions. Administrators can access everything; other users need a grant.</value></data>
-  <data name="NoPluginAssemblies" xml:space="preserve"><value>No plugin assemblies found in the plugins directory.</value></data>
+  <data name="NoPluginAssemblies" xml:space="preserve"><value>No plugins installed yet.</value></data>
   <data name="NoProfiles" xml:space="preserve"><value>No embedding profiles.</value></data>
   <data name="NoProjectAccess" xml:space="preserve"><value>No project access yet – ask an administrator.</value></data>
   <data name="NoProjectsReaderHint" xml:space="preserve"><value>Ask an administrator to grant you access to a project.</value></data>
@@ -909,12 +909,12 @@
   <data name="PermissionGranted" xml:space="preserve"><value>Permission granted.</value></data>
   <data name="PermissionRevoked" xml:space="preserve"><value>Permission revoked.</value></data>
   <data name="Plugin" xml:space="preserve"><value>Plugin</value></data>
-  <data name="PluginAssemblies" xml:space="preserve"><value>Plugin assemblies</value></data>
+  <data name="PluginAssemblies" xml:space="preserve"><value>Installed plugins</value></data>
   <data name="PluginLoading" xml:space="preserve"><value>Plugin loading</value></data>
   <data name="PluginLoadingDisabled" xml:space="preserve"><value>Disabled (ContextIndex:Plugins:Enabled = false)</value></data>
   <data name="PluginLoadingEnabled" xml:space="preserve"><value>Enabled for approved assemblies</value></data>
   <data name="PluginsDirectory" xml:space="preserve"><value>Plugins</value></data>
-  <data name="PluginsSubtitle" xml:space="preserve"><value>External analyzers, connectors and embedding providers. Only reviewed assemblies with an approved SHA-256 hash are loaded.</value></data>
+  <data name="PluginsSubtitle" xml:space="preserve"><value>Add features to ContextIndex. Plugins run only after you approve them.</value></data>
   <data name="PostgresConnectionHint" xml:space="preserve"><value>e.g. Host=db;Database=contextindex;Username=contextindex;Password=…  (requires the pgvector extension)</value></data>
   <data name="PostgresNotAvailable" xml:space="preserve"><value>PostgreSQL is not part of this installation. Deploy the PostgreSQL provider assembly with the host to enable it.</value></data>
   <data name="Prefix" xml:space="preserve"><value>Prefix</value></data>
@@ -7680,4 +7680,16 @@
   <data name="PluginNext_settings" xml:space="preserve"><value>Open settings</value></data>
   <data name="PluginNext_technical" xml:space="preserve"><value>See why</value></data>
   <data name="PluginNext_update" xml:space="preserve"><value>Update</value></data>
+  <data name="PluginAttentionTitle" xml:space="preserve"><value>Needs your attention</value></data>
+  <data name="PluginAttentionRenew" xml:space="preserve"><value>Renew licence</value></data>
+  <data name="PluginsUploadPackage" xml:space="preserve"><value>Upload package</value></data>
+  <data name="PluginFilter_all" xml:space="preserve"><value>All</value></data>
+  <data name="PluginFilter_attention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="PluginFilter_in-use" xml:space="preserve"><value>In use</value></data>
+  <data name="PluginFilter_switched-off" xml:space="preserve"><value>Switched off</value></data>
+  <data name="PluginFilter_updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="PluginFilter_failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="PluginSortLabel" xml:space="preserve"><value>Sort by</value></data>
+  <data name="PluginSortName" xml:space="preserve"><value>Name</value></data>
+  <data name="PluginSortRecent" xml:space="preserve"><value>Recently installed</value></data>
 </root>

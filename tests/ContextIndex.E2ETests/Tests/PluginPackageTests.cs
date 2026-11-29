@@ -11,10 +11,11 @@ using static Microsoft.Playwright.Assertions;
 namespace ContextIndex.E2ETests.Tests;
 
 /// <summary>Plugin loading enabled, no plugins installed: packages are uploaded through the UI.</summary>
-public sealed class PackageServerFixture : ServerFixture
+public sealed class PackageServerFixture : PluginConfigurationFixture
 {
     protected override AppServerOptions Options => new()
     {
+        ConfigureServices = base.Options.ConfigureServices,
         Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true", ["ContextIndex:Plugins:PackageInstallAvailable"] = "true" },
     };
 }
@@ -113,9 +114,15 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     /// <summary>Opens a row's details (Plugin assemblies lists compact rows; verification, versions and the licence are in the details).</summary>
     private async Task ExpandAsync(ILocator card)
     {
-        var toggle = card.GetByTestId("plugin-expand");
-        if (await toggle.GetAttributeAsync("aria-expanded") != "true") await toggle.ClickAsync();
-        await Expect(card.GetByTestId("plugin-details")).ToBeVisibleAsync();
+        await card.GetByTestId("plugin-expand").ClickAsync();
+        await Page.Locator("#plugin-tab-technical").ClickAsync();
+        await Expect(Page.GetByTestId("plugin-details")).ToBeVisibleAsync();
+    }
+
+    private async Task OpenUploadAsync()
+    {
+        await GotoAsync("/admin/plugins");
+        await Page.GetByTestId("plugin-upload-open").ClickAsync();
     }
     private ILocator Upload => Page.GetByTestId("plugin-upload-input");
     private ILocator Registry => Page.Locator("[data-testid=analyzer-registry] tbody tr");
@@ -138,7 +145,9 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     {
         var dialog = Page.Locator("[data-testid=plugin-approve-dialog]");
         await Expect(dialog).ToBeVisibleAsync();
-        await Page.GetByTestId("plugin-confirm-id").FillAsync(id);
+        if (await dialog.GetByTestId("plugin-reviewed").CountAsync() > 0)
+            await dialog.GetByTestId("plugin-reviewed").CheckAsync();
+        else await dialog.GetByTestId("plugin-confirm-id").FillAsync(id);
         await Page.GetByTestId("plugin-approve-confirm").ClickAsync();
         await Expect(dialog).ToBeHiddenAsync();
     }
@@ -195,6 +204,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     {
         Directory.CreateDirectory(work);
         await GotoAsync("/admin/plugins");
+        await Page.GetByTestId("plugin-upload-open").ClickAsync();
         await Expect(Page.GetByTestId("plugin-install")).ToContainTextAsync("Drop a plugin package (.cipkg) here");
         await Expect(Page.GetByTestId("plugin-instance-id")).ToHaveTextAsync(new Regex("^[0-9a-f-]{36}$"));
         var policy = Page.GetByTestId("plugin-policy-unverified");
@@ -208,6 +218,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(CardOf("acme.lines")).ToHaveCountAsync(0);
 
         // Allowing unverified packages asks for confirmation and shows a warning.
+        await Page.Keyboard.PressAsync("Escape");
         await policy.CheckAsync();
         await ConfirmDialogAsync("Allow");
         await ExpectSnackbarAsync("The package policy was saved.");
@@ -217,6 +228,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         // (A new file name: browsers do not report choosing the same file again as a change.)
         var retry = Path.Combine(work, "acme-lines-1.0.0-retry.cipkg");
         File.Copy(Path.Combine(work, "acme-lines-1.0.0.cipkg"), retry);
+        await OpenUploadAsync();
         await Upload.SetInputFilesAsync(retry);
         await ExpectSnackbarAsync("acme.lines 1.0.0 was installed.");
         await Expect(Page.GetByTestId("plugin-approve-unverified")).ToContainTextAsync("not verified");
@@ -224,26 +236,29 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await ApproveInDialogAsync("acme.lines");
         await ExpectSnackbarAsync("The plugin is active.");
         var card = CardOf("acme.lines");
-        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
+        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("In use");
         await ExpandAsync(card);
-        await Expect(card.GetByTestId("plugin-verification")).ToHaveTextAsync("Unsigned – unverified publisher");
-        await Expect(card.GetByTestId("plugin-unverified-warning")).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId("plugin-verification")).ToHaveTextAsync("Unsigned – unverified publisher");
+        await Expect(Page.GetByTestId("plugin-unverified-warning")).ToBeVisibleAsync();
+        await GotoAsync("/admin/plugins");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
 
         // Update: version 1 keeps running until version 2 is approved, then the switch happens without a restart.
+        await OpenUploadAsync();
         await Upload.SetInputFilesAsync(E2EPackages.LinesPackage(work, "2.0.0"));
         await ExpectSnackbarAsync("Version 2.0.0 of acme.lines was installed.");
         await Page.Locator("dialog[open]").GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
         await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Update installed – approve to switch");
         await ExpandAsync(card);
-        await Expect(card.GetByTestId("plugin-active-version")).ToHaveTextAsync("1.0.0");
+        await Expect(Page.GetByTestId("plugin-active-version")).ToHaveTextAsync("1.0.0");
+        await GotoAsync("/admin/plugins");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("1.0.0");
         await ScreenshotAsync("update-available");
-        await card.GetByRole(AriaRole.Button, new() { Name = "Approve plugin acme.lines" }).ClickAsync();
+        await card.GetByTestId("plugin-approve").ClickAsync();
         await Expect(Page.Locator("[data-testid=plugin-approve-dialog]")).ToContainTextAsync("Version 1.0.0 keeps running until this update is approved");
         await ApproveInDialogAsync("acme.lines");
         await ExpectSnackbarAsync("updated to version 2.0.0 without a restart");
-        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
+        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("In use");
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToContainTextAsync("2.0.0");
 
         // Remove (in the row's menu): deactivated and deleted at runtime.
@@ -287,6 +302,8 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(Page.GetByTestId("plugin-publisher-fingerprint")).ToHaveTextAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
 
         // A signed package of a trusted publisher installs although unverified packages are not allowed.
+        await OpenUploadAsync();
+        var instance = (await Page.GetByTestId("plugin-instance-id").TextContentAsync())!.Trim();
         await Upload.SetInputFilesAsync(E2EPackages.LicensedPackage(work, publisher));
         await ExpectSnackbarAsync("sample-licensed-gherkin 1.0.0 was installed.");
         var approveDialog = Page.Locator("[data-testid=plugin-approve-dialog]");
@@ -295,16 +312,18 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(Page.GetByTestId("plugin-approve-unverified")).ToHaveCountAsync(0);
         await ApproveInDialogAsync("sample-licensed-gherkin");
         var card = CardOf("sample-licensed-gherkin");
-        await Expect(card.GetByTestId("plugin-status")).ToHaveTextAsync("Active");
+        await Expect(card.GetByTestId("plugin-status")).ToHaveAttributeAsync("data-lifecycle", "needs-licence");
         await Expect(card.GetByTestId("plugin-verification-chip")).ToHaveTextAsync("Sample Publisher");
         await ExpandAsync(card);
-        await Expect(card.GetByTestId("plugin-verification")).ToHaveTextAsync("Verified publisher");
+        await Expect(Page.GetByTestId("plugin-verification")).ToHaveTextAsync("Verified publisher");
         // Shortened in the details; the full fingerprint is its data-value (and what its copy button copies).
-        await Expect(card.GetByTestId("plugin-fingerprint")).ToHaveAttributeAsync("data-value", PublisherKeys.FormatFingerprint(publisher.Fingerprint));
-        await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("No license");
+        await Expect(Page.GetByTestId("plugin-fingerprint")).ToHaveAttributeAsync("data-value", PublisherKeys.FormatFingerprint(publisher.Fingerprint));
 
         // A license for another installation is installed but reported by the plugin.
-        var instance = (await Page.GetByTestId("plugin-instance-id").TextContentAsync())!.Trim();
+        await Page.Locator("#plugin-tab-licence").ClickAsync();
+
+        await Expect(Page.GetByTestId("plugin-license-state")).ToHaveTextAsync("No license");
+
         LicensePayload Payload(string bound) => new()
         {
             LicenseId = "LIC-E2E-" + Guid.NewGuid().ToString("N")[..6], PluginId = "sample-licensed-gherkin", Licensee = "Example GmbH", InstanceId = bound,
@@ -312,26 +331,26 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         };
         var foreign = Path.Combine(work, "foreign.cilic");
         await File.WriteAllBytesAsync(foreign, LicenseIssuer.Issue(Payload(Guid.NewGuid().ToString()), publisher.PrivateKeyPem));
-        await card.GetByTestId("plugin-license-upload").Locator("input[type=file]").SetInputFilesAsync(foreign);
+        await Page.GetByTestId("plugin-license-upload").Locator("input[type=file]").SetInputFilesAsync(foreign);
         await ExpectSnackbarAsync("The license file was installed.");
-        await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("Other installation");
-        await Expect(card.GetByTestId("plugin-license-message")).ToContainTextAsync("existing data and index results are kept");
+        await Expect(Page.GetByTestId("plugin-license-state")).ToHaveTextAsync("Other installation");
+        await Expect(Page.GetByTestId("plugin-license-message")).ToContainTextAsync("existing data and index results are kept");
         await ScreenshotAsync("license-wrong-installation");
 
         // The license for this installation: valid immediately, no restart.
         var valid = Path.Combine(work, "valid.cilic");
         await File.WriteAllBytesAsync(valid, LicenseIssuer.Issue(Payload(instance), publisher.PrivateKeyPem));
-        await card.GetByTestId("plugin-license-upload").Locator("input[type=file]").SetInputFilesAsync(valid);
-        await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("Valid");
-        await Expect(card.GetByTestId("plugin-license-licensee")).ToHaveTextAsync("Example GmbH");
-        await Expect(card.GetByTestId("plugin-license")).ToContainTextAsync(instance);
-        await Expect(card.GetByTestId("plugin-license")).ToContainTextAsync("Signed by a trusted publisher");
+        await Page.GetByTestId("plugin-license-upload").Locator("input[type=file]").SetInputFilesAsync(valid);
+        await Expect(Page.GetByTestId("plugin-license-state")).ToHaveTextAsync("Valid");
+        await Expect(Page.GetByTestId("plugin-license-licensee")).ToHaveTextAsync("Example GmbH");
+        await Expect(Page.GetByTestId("plugin-license")).ToContainTextAsync(instance);
+        await Expect(Page.GetByTestId("plugin-license")).ToContainTextAsync("Signed by a trusted publisher");
         await ScreenshotAsync("license-valid");
 
-        await card.GetByTestId("plugin-license-remove").ClickAsync();
+        await Page.GetByTestId("plugin-license-remove").ClickAsync();
         await ConfirmDialogAsync("Remove license");
         await ExpectSnackbarAsync("The license was removed.");
-        await Expect(card.GetByTestId("plugin-license-state")).ToHaveTextAsync("No license");
+        await Expect(Page.GetByTestId("plugin-license-state")).ToHaveTextAsync("No license");
         await AssertHealthyAsync();
     }
 

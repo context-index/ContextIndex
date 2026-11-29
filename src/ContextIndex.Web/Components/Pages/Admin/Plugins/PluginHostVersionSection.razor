@@ -5,6 +5,8 @@
    updated, the installed first-party plugins built for the previous version are flagged here, the matching versions of the cloud store are
    offered and downloaded after the administrator's consent (audited: plugin.host-version.updated and cloud.package.installed). The downloaded
    packages need an approval before they run; until then the installed version keeps running. *@
+@if (status is { MismatchCount: > 0 })
+{
 <Section Flush="true" data-testid="plugin-host-version" data-ui-id="admin.plugins.host-version" Id="plugin-host-version">
     <TitleContent>
         @L["PluginHostVersionTitle"]
@@ -62,6 +64,7 @@
         }
     </ChildContent>
 </Section>
+}
 
 <Dialog @bind-Open="updateOpen" Title="@L["PluginHostVersionDialogTitle"]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-host-version-dialog">
     <ChildContent>

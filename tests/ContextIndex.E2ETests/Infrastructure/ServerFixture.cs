@@ -42,6 +42,7 @@ public class ServerFixture : IAsyncLifetime
         server = await AppServer.StartAsync(new AppServerOptions
         {
             DataDirectory = dataDirectory, Settings = settings, HashEmbeddings = hashEmbeddings, SeedAdministrator = seedAdministrator,
+            ConfigureServices = Options.ConfigureServices,
         });
         restartedRoot ??= Path.GetDirectoryName(dataDirectory);
     }

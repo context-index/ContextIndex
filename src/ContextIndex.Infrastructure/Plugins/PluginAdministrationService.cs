@@ -89,6 +89,7 @@ public sealed record PluginInfo(
     PluginPricing? Pricing = null,
     IReadOnlyList<string>? Capabilities = null)
 {
+    public DateTimeOffset? InstalledAt { get; init; }
     private PluginLifecycle? lifecycle;
     public PluginLifecycle Lifecycle
     {
@@ -519,6 +520,7 @@ public sealed partial class PluginAdministrationService(
             var verification = await VerifyAsync(package, lookup);
             plugins.Add(info with
             {
+                InstalledAt = File.GetCreationTimeUtc(package.FullPath),
                 Verification = verification,
                 // First-party plugins built for another ContextIndex version (after an update of ContextIndex) are flagged here.
                 Compatibility = compatibility.IsFirstParty(verification) ? PluginCompatibility.FirstParty(package.Manifest?.HostVersion) : null,
