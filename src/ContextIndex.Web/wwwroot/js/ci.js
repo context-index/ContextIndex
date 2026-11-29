@@ -567,6 +567,10 @@ document.documentElement.addEventListener("click", (event) => {
     const id = fragmentOf(link);
     if (id === null) return;
     event.preventDefault();
+    if (id && !document.getElementById(id) && document.querySelector("[data-ci-model-tabs]") && window.Blazor) {
+        window.Blazor.navigateTo(location.pathname + location.search + "#" + encodeURIComponent(id));
+        return;
+    }
     goToFragment(id);
 });
 
@@ -840,12 +844,20 @@ const pluginFeatures = {
     technical() { return stored("ci-plugin-feature-names") === "1"; },
     setTechnical(show) { store("ci-plugin-feature-names", show ? "1" : null); }
 };
+// Remembered page tabs. read(page, user) / write(page, user, key): per user (null user = nothing remembered); read(storageKey) /
+// write(storageKey, key): a key the caller already made user-specific.
 const pageTabs = {
     anchorTab(id) {
         return document.getElementById(id)?.closest("[data-page-tab]")?.dataset.pageTab ?? null;
     },
-    read(page, user) { return user ? stored("ci.tab." + user + "." + page) : null; },
-    write(page, user, key) { if (user) store("ci.tab." + user + "." + page, key); }
+    read(page, user) {
+        if (user === undefined) return stored(page);
+        return user ? stored("ci.tab." + user + "." + page) : null;
+    },
+    write(page, user, key) {
+        if (key === undefined) { store(page, user); return; }
+        if (user) store("ci.tab." + user + "." + page, key);
+    }
 };
 
 window.ci = { pageTabs, pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };

@@ -12,6 +12,8 @@ dentro do ContextIndex na CPU ou, quando suportado, numa GPU ([Hardware](#hardwa
 Abra a página na barra lateral em **IA → Modelos e embeddings** (endereço `/admin/models`). Só os administradores a veem. Os modelos
 de linguagem do chat encontram-se numa página separada, [Modelos de IA locais](./local-ai-models).
 
+Em <span class="ci-ui" data-key="EmbeddingModels">Modelos de embedding</span>, pode transferir modelos e editar perfis. Em <span class="ci-ui" data-key="ModelTabsProviders">Fornecedores</span>, encontra os fornecedores de embeddings integrados e os adicionados por extensões. Em <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Aceleração</span>, escolha os dispositivos e faça a gestão dos pacotes de aceleração. Em <span class="ci-ui" data-key="VectorSpacesTitle">Espaços vetoriais</span>, pode verificar a consistência e atribuir um modelo a cada projeto.
+
 :::info[Modelos, perfis e espaços vetoriais]
 
 Um **modelo do catálogo** é um conjunto de ficheiros em disco (um modelo ONNX e o respetivo tokenizador). Um **perfil de embedding** define como um modelo é utilizado:
@@ -21,11 +23,11 @@ diferentes nunca são comparados, pelo que uma mudança de modelo implica que os
 
 :::
 
-A página tem três separadores: [Modelos](#the-models-tab) (o catálogo, os modelos do [Hugging Face](#models-from-hugging-face) e os
-perfis), [Projetos](#the-projects-tab) (o modelo de cada projeto) e [Hardware](#hardware) (CPU ou GPU, a velocidade prevista e a utilização
-em tempo real). Os endereços `/admin/models?tab=projects` e `/admin/models?tab=hardware` abrem os outros dois.
+- [Modelos de embedding](#the-models-tab) · `/admin/models?tab=models`
+- [Aceleração](#hardware) · `/admin/models?tab=acceleration`
+- [Espaços vetoriais](#the-projects-tab) · `/admin/models?tab=vector-spaces`
 
-## O separador Modelos {#the-models-tab}
+## Modelos de embedding {#the-models-tab}
 
 <Screenshot
   name="embeddings/page"
@@ -38,8 +40,8 @@ em tempo real). Os endereços `/admin/models?tab=projects` e `/admin/models?tab=
   ]}
 />
 
-1. <span class="ci-ui" data-key="NewProfile">Novo perfil</span> abre o [editor de perfis](#the-profile-editor) (apenas no separador Modelos).
-2. Os separadores <span class="ci-ui" data-key="AiEndpointModels">Modelos</span> e <span class="ci-ui" data-key="DiagRptProjects">Projetos</span> (com o número de projetos).
+1. <span class="ci-ui" data-key="NewProfile">Novo perfil</span> abre o [editor de perfis](#the-profile-editor).
+2. <span class="ci-ui" data-key="EmbeddingModels">Modelos de embedding</span> · <span class="ci-ui" data-key="ModelTabsProviders">Fornecedores</span> · <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Aceleração</span> · <span class="ci-ui" data-key="VectorSpacesTitle">Espaços vetoriais</span>.
 3. <span class="ci-ui" data-key="ModelChangeHint">Alterar o modelo ou o fornecedor de um perfil requer novos embeddings. Isto acontece automaticamente na próxima execução de indexação;
    os vetores de modelos diferentes nunca são misturados.</span>
 4. O <span class="ci-ui" data-key="ModelCatalog">Catálogo de modelos</span>, começando pelo modelo em utilização (realçado). A secção indica <span class="ci-ui">Os modelos
@@ -252,7 +254,7 @@ A captura de ecrã mostra um segundo perfil, desativado, para um servidor Ollama
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="ProfileId">Id do perfil</span> | <span class="ci-ui" data-key="ProfileIdHint">Letras minúsculas, dígitos, '-', '_' ou '.'</span>, até 64 caracteres | Fixo após a criação. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Nome a apresentar</span> | até 120 caracteres | Apresentado em todo o lado; vazio = o id. |
-| 3 | <span class="ci-ui" data-key="AiProvider">Fornecedor</span> | <span class="ci-ui">Modelo ONNX local (offline)</span>, <span class="ci-ui">Ollama (servidor local)</span>, <span class="ci-ui">Servidor local compatível com OpenAI (LM Studio, llama.cpp, vLLM)</span> e fornecedores de plugins | |
+| 3 | <span class="ci-ui" data-key="AiProvider">Fornecedor</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span> e fornecedores de plugins | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> | ONNX: um modelo do catálogo (<span class="ci-ui" data-key="OnnxModelHint">Funciona totalmente offline depois de transferido.</span>), que preenche os outros campos. Outros fornecedores: o nome do modelo no servidor, por exemplo `bge-m3` (Ollama) ou `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">Endpoint</span> (apenas servidores) | por exemplo `http://localhost:11434` (Ollama) ou `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Apenas endereços de loopback, a menos que sejam permitidos endpoints remotos.</span> |
 | | <span class="ci-ui" data-key="AllowRemoteEndpoint">Permitir endpoint remoto</span> (apenas servidores) | ativado / desativado | Avisa <span class="ci-ui" data-key="AllowRemoteEndpointWarning">O texto das origens será enviado para este endpoint para gerar embeddings. Ative esta opção apenas para servidores em que confia.</span> |
@@ -277,7 +279,7 @@ próxima execução de indexação.</span> <span class="ci-ui" data-key="PluginC
 | <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">O máximo de tokens de entrada tem de estar entre 16 e 8192.</span> | Corrija o comprimento de entrada. |
 | <span class="ci-msg" data-key="Svc_ProfileInUse">O perfil é utilizado por, pelo menos, um projeto.</span> | Um perfil escolhido por um projeto não pode ser eliminado: altere primeiro esses projetos no [separador Projetos](#the-projects-tab). |
 
-## O separador Projetos {#the-projects-tab}
+## Espaços vetoriais {#the-projects-tab}
 
 <Screenshot
   name="embeddings/projects"
@@ -331,10 +333,10 @@ pede depois uma confirmação, <span class="ci-ui" data-key="ProjectEmbeddingsCo
 fragmentos (≈ …). Até lá, a pesquisa semântica destes projetos está incompleta.</span> Escreva `CHANGE ALL`
 (<span class="ci-ui">Escreva CHANGE ALL para confirmar</span>) e selecione <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Alterar todos os projetos</span>.
 
-## O separador Hardware: CPU ou GPU {#hardware}
+## Aceleração {#hardware}
 
 Os modelos de embedding locais (ONNX) são executados dentro do ContextIndex, na CPU ou numa GPU quando suportado. O separador
-<span class="ci-ui" data-key="EmbHwColHardware">Hardware</span> (endereço `/admin/models?tab=hardware`) permite escolher onde:
+<span class="ci-ui" data-key="PluginStoreCategory_acceleration">Aceleração</span> (endereço `/admin/models?tab=acceleration`) permite escolher onde:
 <span class="ci-ui">Os modelos de embedding locais (ONNX) são executados nesta máquina, no CPU ou numa GPU. Escolha uma predefinição para todos os modelos e, quando
 necessário, um hardware próprio para um perfil. As opções que aqui não podem funcionar ficam desativadas com o motivo.</span>
 

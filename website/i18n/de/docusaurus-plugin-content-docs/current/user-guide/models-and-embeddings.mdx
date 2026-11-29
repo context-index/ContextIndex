@@ -13,6 +13,8 @@ können ebenfalls hinzugefügt werden.
 Öffne die Seite in der Seitenleiste unter **KI → Modelle & Embeddings** (Adresse `/admin/models`). Nur Administratoren sehen sie. Die Sprachmodelle
 des Chats findest du auf einer separaten Seite: [Lokale KI-Modelle](./local-ai-models).
 
+Unter <span class="ci-ui" data-key="EmbeddingModels">Embedding-Modelle</span> lädst du Modelle herunter und bearbeitest Profile. In <span class="ci-ui" data-key="ModelTabsProviders">Anbieter</span> siehst du integrierte Embedding-Anbieter und solche aus Plugins. Unter <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Beschleunigung</span> wählst du Geräte und verwaltest Beschleunigungspakete. Unter <span class="ci-ui" data-key="VectorSpacesTitle">Vektorräume</span> prüfst du die Konsistenz und legst das Modell für jedes Projekt fest.
+
 :::info[Modelle, Profile und Vektorräume]
 
 Ein **Katalogmodell** besteht aus Dateien auf dem Datenträger (einem ONNX-Modell und seinem Tokenizer). Ein **Embedding-Profil** legt fest, wie ein Modell verwendet wird:
@@ -22,11 +24,11 @@ Räumen werden nie miteinander verglichen. Ein Modellwechsel bedeutet deshalb, d
 
 :::
 
-Die Seite hat drei Registerkarten: [Modelle](#the-models-tab) (der Katalog, die Modelle von [Hugging Face](#models-from-hugging-face) und die
-Profile), [Projekte](#the-projects-tab) (das Modell jedes Projekts) und [Hardware](#hardware) (CPU oder GPU, die erwartete Geschwindigkeit und die aktuelle
-Auslastung). Die Adressen `/admin/models?tab=projects` und `/admin/models?tab=hardware` öffnen die anderen beiden.
+- [Embedding-Modelle](#the-models-tab) · `/admin/models?tab=models`
+- [Beschleunigung](#hardware) · `/admin/models?tab=acceleration`
+- [Vektorräume](#the-projects-tab) · `/admin/models?tab=vector-spaces`
 
-## Die Registerkarte Modelle {#the-models-tab}
+## Embedding-Modelle {#the-models-tab}
 
 <Screenshot
   name="embeddings/page"
@@ -39,8 +41,8 @@ Auslastung). Die Adressen `/admin/models?tab=projects` und `/admin/models?tab=ha
   ]}
 />
 
-1. <span class="ci-ui" data-key="NewProfile">Neues Profil</span> öffnet den [Profileditor](#the-profile-editor) (nur auf der Registerkarte Modelle).
-2. Die Registerkarten <span class="ci-ui" data-key="AiEndpointModels">Modelle</span> und <span class="ci-ui" data-key="DiagRptProjects">Projekte</span> (mit der Anzahl der Projekte).
+1. <span class="ci-ui" data-key="NewProfile">Neues Profil</span> öffnet den [Profileditor](#the-profile-editor).
+2. <span class="ci-ui" data-key="EmbeddingModels">Embedding-Modelle</span> · <span class="ci-ui" data-key="ModelTabsProviders">Anbieter</span> · <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Beschleunigung</span> · <span class="ci-ui" data-key="VectorSpacesTitle">Vektorräume</span>.
 3. <span class="ci-ui" data-key="ModelChangeHint">Ein Wechsel von Modell oder Anbieter eines Profils erfordert neue Embeddings. Das geschieht automatisch beim nächsten Indizierungslauf;
    Vektoren verschiedener Modelle werden nie vermischt.</span>
 4. Der <span class="ci-ui" data-key="ModelCatalog">Modellkatalog</span>, beginnend mit dem verwendeten Modell (hervorgehoben). Der Abschnitt enthält den Hinweis <span class="ci-ui">Modelle
@@ -252,7 +254,7 @@ Der Screenshot zeigt ein zweites, deaktiviertes Profil für einen Ollama-Server:
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="ProfileId">Profil-ID</span> | <span class="ci-ui" data-key="ProfileIdHint">Kleinbuchstaben, Ziffern, '-', '_' oder '.'</span>, bis zu 64 Zeichen | Nach dem Anlegen unveränderlich. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Anzeigename</span> | bis zu 120 Zeichen | Wird überall angezeigt; leer = die ID. |
-| 3 | <span class="ci-ui" data-key="AiProvider">Anbieter</span> | <span class="ci-ui">Lokales ONNX-Modell (offline)</span>, <span class="ci-ui">Ollama (lokaler Server)</span>, <span class="ci-ui">OpenAI-kompatibler lokaler Server (LM Studio, llama.cpp, vLLM)</span> und Anbieter von Plugins | |
+| 3 | <span class="ci-ui" data-key="AiProvider">Anbieter</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Eingebaut</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Eingebaut</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Eingebaut</span> und Anbieter von Plugins | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">Modell</span> | ONNX: ein Katalogmodell (<span class="ci-ui" data-key="OnnxModelHint">Läuft nach dem Download vollständig offline.</span>), das die übrigen Felder ausfüllt. Andere Anbieter: der Modellname des Servers, zum Beispiel `bge-m3` (Ollama) oder `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">Endpunkt</span> (nur Server) | zum Beispiel `http://localhost:11434` (Ollama) oder `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Nur Loopback-Adressen, sofern entfernte Endpunkte nicht erlaubt sind.</span> |
 | | <span class="ci-ui" data-key="AllowRemoteEndpoint">Entfernten Endpunkt erlauben</span> (nur Server) | ein / aus | Warnt <span class="ci-ui" data-key="AllowRemoteEndpointWarning">Quelltexte werden zum Einbetten an diesen Endpunkt gesendet. Aktiviere dies nur für vertrauenswürdige Server.</span> |
@@ -277,7 +279,7 @@ neu eingebettet.</span> <span class="ci-ui" data-key="PluginCredentialSave">Spei
 | <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">Die maximale Anzahl Eingabe-Tokens muss zwischen 16 und 8192 liegen.</span> | Korrigiere die Eingabelänge. |
 | <span class="ci-msg" data-key="Svc_ProfileInUse">Das Profil wird von mindestens einem Projekt verwendet.</span> | Ein von einem Projekt ausgewähltes Profil kann nicht gelöscht werden: Ändere zuerst die betreffenden Projekte auf der [Registerkarte Projekte](#the-projects-tab). |
 
-## Der Tab Projekte {#the-projects-tab}
+## Vektorräume {#the-projects-tab}
 
 <Screenshot
   name="embeddings/projects"
@@ -331,10 +333,10 @@ fordert dann eine Bestätigung an, <span class="ci-ui" data-key="ProjectEmbeddin
 Chunks werden neu eingebettet (≈ …). Bis dahin ist die semantische Suche dieser Projekte unvollständig.</span> Gib `CHANGE ALL` ein
 (<span class="ci-ui">Zur Bestätigung CHANGE ALL eingeben</span>) und wähle <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Alle Projekte ändern</span>.
 
-## Der Tab Hardware: CPU oder GPU {#hardware}
+## Beschleunigung {#hardware}
 
 Lokale (ONNX) Embedding-Modelle laufen innerhalb von ContextIndex auf der CPU oder, sofern unterstützt, auf einer GPU. Im Tab
-<span class="ci-ui" data-key="EmbHwColHardware">Hardware</span> (Adresse `/admin/models?tab=hardware`) wählst du den Ausführungsort:
+<span class="ci-ui" data-key="PluginStoreCategory_acceleration">Beschleunigung</span> (Adresse `/admin/models?tab=acceleration`) wählst du den Ausführungsort:
 <span class="ci-ui">Lokale (ONNX) Embedding-Modelle laufen auf diesem Rechner, auf der CPU oder einer GPU. Wähle einen Standard für alle Modelle und, wo
 nötig, eigene Hardware für ein Profil. Optionen, die hier nicht funktionieren, sind mit dem Grund deaktiviert.</span>
 

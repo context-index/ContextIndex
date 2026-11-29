@@ -26,3 +26,5 @@
     .ci-tabs:has([data-ui-id]) { flex-wrap: nowrap; overflow-x: auto; max-inline-size: 100%; }
     .ci-tab { flex-shrink: 0; }
 }
+.ci-tabs-scroll { flex-wrap: nowrap; overflow-x: auto; max-inline-size: 100%; }
+.ci-tabs-scroll .ci-tab { flex-shrink: 0; }

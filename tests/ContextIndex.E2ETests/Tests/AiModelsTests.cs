@@ -79,9 +79,27 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     private ILocator Entry(string id) => Page.GetByTestId("ai-catalog-entry").And(Page.Locator($"[data-model='{id}']"));
 
     [Fact]
+    public async Task Legacy_catalog_link_and_keyboard_select_and_remember_the_tab()
+    {
+        await GotoAsync("/admin/ai-models#ai-catalog");
+        var tabs = Page.GetByRole(AriaRole.Tab);
+        await Expect(tabs.Nth(2)).ToHaveAttributeAsync("aria-selected", "true");
+        await tabs.Nth(2).FocusAsync();
+        await Page.Keyboard.PressAsync("Home");
+        await Expect(tabs.First).ToBeFocusedAsync();
+        await Page.EvaluateAsync("document.documentElement.dir = 'rtl'");
+        await Page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(tabs.Nth(1)).ToHaveAttributeAsync("aria-selected", "true");
+        await Page.Keyboard.PressAsync("End");
+        await Expect(Page.GetByTestId("ai-settings")).ToBeVisibleAsync();
+        await GotoAsync("/admin/ai-models");
+        await Expect(Page.GetByTestId("ai-settings")).ToBeVisibleAsync();
+    }
+
+    [Fact]
     public async Task The_catalog_shows_pinned_models_with_licenses_sizes_and_compatibility()
     {
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=find");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Local AI models");
         foreach (var name in new[] { "Qwen3 4B (Q4_K_M)", "Gemma 3 4B IT (Q4_K_M)", "Phi-4-mini-instruct (Q4_K_M)", "IBM Granite 4.0 Micro 3B (Q4_K_M)", "IBM Granite 3.3 2B Instruct (Q4_K_M)" })
             await Expect(Page.GetByTestId("ai-catalog-entry").Filter(new() { HasText = name })).ToHaveCountAsync(1);
@@ -91,6 +109,7 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
         await Expect(qwen).ToContainTextAsync("2.3 GB");
         await Expect(qwen.GetByTestId("ai-compatibility")).ToBeVisibleAsync();
         await Expect(Entry("gemma-3-4b-it-q4km")).ToContainTextAsync("Gemma Terms of Use");
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
         await Expect(Page.GetByTestId("ai-status")).ToContainTextAsync("not loaded");
         await AssertHealthyAsync();
     }
@@ -98,7 +117,7 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     [Fact]
     public async Task Every_catalog_model_says_whether_it_can_think_and_the_filter_shows_the_thinking_models()
     {
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=find");
         // The catalog renders after the page's first render: wait for it before counting.
         await Expect(Page.GetByTestId("ai-catalog-entry").Nth(8)).ToBeAttachedAsync();
         var all = await Page.GetByTestId("ai-catalog-entry").CountAsync();
@@ -144,7 +163,7 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     [Fact]
     public async Task A_model_is_downloaded_after_accepting_its_license_then_used_verified_and_deleted()
     {
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=find");
         var entry = Entry(AiModelsServerFixture.TinyId);
         await entry.GetByTestId("ai-download").ClickAsync();
         var dialog = Page.GetByTestId("ai-license-dialog");
@@ -168,7 +187,9 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
         await Expect(entry.GetByTestId("ai-active-badge")).ToHaveTextAsync("In chat");
         await Expect(entry.GetByTestId("ai-deactivate")).ToBeVisibleAsync();
         await setDefault.ClickAsync();
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
         await Expect(Page.GetByTestId("ai-default-model")).ToHaveTextAsync("local:" + AiModelsServerFixture.TinyId);
+        await Page.Locator("[data-ui-id='admin.ai-models.tab.find']").ClickAsync();
         var badge = entry.GetByTestId("ai-default-badge");
         await Expect(badge).ToHaveTextAsync("Default");
         Assert.Equal("span", await badge.EvaluateAsync<string>("e => e.tagName.toLowerCase()"));
@@ -187,12 +208,12 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     [Fact]
     public async Task Enabling_the_chat_is_an_explicit_administrator_choice()
     {
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=loaded");
         var toggle = Page.GetByTestId("ai-enable");
         await Expect(toggle).Not.ToBeCheckedAsync();
         await toggle.CheckAsync();
         await Expect(Page.GetByText("The AI chat is enabled.")).ToBeVisibleAsync();
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=loaded");
         await Expect(Page.GetByTestId("ai-enable")).ToBeCheckedAsync();
         await Page.GetByTestId("ai-enable").UncheckAsync();
         await Expect(Page.GetByText("The AI chat is disabled.")).ToBeVisibleAsync();
@@ -202,7 +223,7 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     [Fact]
     public async Task Allowing_remote_endpoints_asks_for_consent()
     {
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=settings");
         await Page.GetByTestId("ai-allow-remote").CheckAsync();
         var dialog = Page.GetByTestId("ai-remote-dialog");
         await Expect(dialog).ToContainTextAsync("source excerpts");
@@ -214,7 +235,7 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     [Fact]
     public async Task Enabling_web_search_asks_for_consent()
     {
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=settings");
         var toggle = Page.GetByTestId("ai-web-enable");
         await toggle.CheckAsync();
         var dialog = Page.GetByTestId("ai-web-dialog");
@@ -231,7 +252,7 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
         var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
         Assert.SkipWhen(string.IsNullOrEmpty(directory), "Set CONTEXTINDEX_E2E_SCREENSHOTS to a folder to capture screenshots.");
         await Page.SetViewportSizeAsync(1600, 1800);
-        await GotoAsync("/admin/ai-models");
+        await GotoAsync("/admin/ai-models?tab=loaded");
         Directory.CreateDirectory(directory!);
         foreach (var theme in new[] { "light", "dark" })
         {

@@ -1,6 +1,7 @@
 @page "/admin/models"
 @attribute [Authorize(Policy = Policies.Administrator)]
-@inherits AppComponentBase
+@inherits ModelTabsPageBase
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
 @using ContextIndex.Core.Auditing
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Core.Settings
@@ -17,20 +18,24 @@
 
 <BrandedPageTitle>@L["EmbeddingModels"]</BrandedPageTitle>
 
-<div class="ci-page ci-stack-lg">
+<div class="ci-page ci-stack-lg" data-ci-model-tabs data-ui-id="admin.models">
     <PageHeader Title="@L["EmbeddingModels"]" Subtitle="@L["EmbeddingModelsSubtitle"]">
-        @if (tab == ModelsTab)
+        @if (ActiveTab is ModelsTab or "providers")
         {
             <Button Variant="ButtonVariant.Primary" Icon="@Icons.Plus" OnClick="OpenCreate">@L["NewProfile"]</Button>
         }
     </PageHeader>
 
-    <Tabs Label="@L["EmbeddingModels"]" Active="@tab" ActiveChanged="TabChangedAsync">
-    <TabPanel Key="@ModelsTab" Title="@L["EmbeddingTabModels"]" Icon="@Icons.Cube">
+    <div class="ci-tabset">
+    <TabBar Items="PageTabs" Label="@L["EmbeddingModels"]" Active="@ActiveTab" ActiveChanged="SelectTab"
+            IdPrefix="models-tab" UiIdPrefix="admin.models.tab." PanelId="models-panel" Variant="line" Class="ci-tabs-scroll" />
+    <div class="ci-tabpanel ci-stack-lg" id="models-panel" role="tabpanel" aria-labelledby="@($"models-tab-{ActiveTab}")">
+    @if (ActiveTab == ModelsTab)
+    {
     <div class="ci-stack-lg">
     <Callout Tone="Tone.Info">@L["ModelChangeHint"]</Callout>
 
-    <Section data-ui-id="admin.models.models-tab.catalog" Title="@L["ModelCatalog"]" Description="@L["ModelCatalogHint", Paths.ModelsDirectory]">
+    <Section Id="catalog" data-ui-id="admin.models.models-tab.catalog" Title="@L["ModelCatalog"]" Description="@L["ModelCatalogHint", Paths.ModelsDirectory]">
         <div class="ci-stack">
             <p class="ci-m0 ci-text-2 ci-small">@L["ModelCatalogIntro"]</p>
             @foreach (var model in ModelCatalog.Models)
@@ -170,8 +175,30 @@
 
     <HfEmbeddingSection OnUse="OpenUse" OnChanged="@(async () => { await LoadUsageAsync(); await LoadHardwareAsync(refresh: false); })" Hardware="hardware" />
 
-    <Section data-ui-id="admin.models.models-tab.profiles" Title="@L["EmbeddingProfiles"]" Flush="true">
-        <DataTable Items="profiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="320px" Key="p => p.Id" TestId="profile-table">
+
+    </div>
+    }
+    else if (ActiveTab == "providers")
+    {
+        <Section Id="providers" Title="@L["ModelTabsProviders"]">
+            <input type="search" class="ci-input" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="providerQuery" @bind:event="oninput" />
+            <ul class="ci-stack">
+                @foreach (var factory in VisibleFactories)
+                {
+                    <li class="ci-cluster" @key="factory.ProviderId">
+                        <strong>@ProviderLabel(factory)</strong>
+                        <code>@factory.ProviderId</code>
+                        <Badge>@L[IsBuiltIn(factory) ? "ExtensionPointBuiltIn" : "Plugin"]</Badge>
+                    </li>
+                }
+            </ul>
+        </Section>
+    }
+    @if (ActiveTab is ModelsTab or "providers")
+    {
+    <Section Id="profiles" data-ui-id="admin.models.models-tab.profiles" Title="@L["EmbeddingProfiles"]" Flush="true">
+        <input class="ci-input" type="search" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="profileQuery" @bind:event="oninput" />
+        <DataTable Items="VisibleProfiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="320px" Key="p => p.Id" TestId="profile-table">
             <HeaderContent>
                 <SortHeader Title="@L["Name"]" SortBy="p => p.DisplayName" />
                 <SortHeader Title="@L["Provider"]" SortBy="p => p.Provider" Class="ci-col-xl" />
@@ -269,10 +296,10 @@
             <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["NoProfiles"]" /></EmptyContent>
         </DataTable>
     </Section>
-    </div>
-    </TabPanel>
-    <TabPanel Key="@HardwareTab" Title="@L["EmbeddingTabHardware"]" Icon="@Icons.Chip">
-        <EmbeddingHardwarePanel Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
+    }
+    else
+    {
+        <EmbeddingHardwarePanel VectorSpacesOnly="@(ActiveTab == ProjectsTab)" ShowConsistency="@(ActiveTab == ProjectsTab || RequestedTab == "hardware")" Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
                                 OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync" OnUnload="UnloadAsync"
                                 OnCancelLoad="CancelLoadAsync" LoadingNow="hardwareLoadingNow" CancellingLoads="hardwareCancelling"
                                 OnIdleUnloadChange="IdleUnloadChangedAsync" OnConsistencyChange="ConsistencyChangedAsync" OnSessionsChange="SessionsChangedAsync"
@@ -281,16 +308,22 @@
                                 OnRefresh="() => LoadHardwareAsync(refresh: true)" DirectMlDownload="directMlDownload" DirectMlBusy="directMlBusy"
                                 OnDirectMlDownload="DownloadDirectMlAsync" OnDirectMlInstall="InstallDirectMlAsync" OnDirectMlRemove="RemoveDirectMlAsync"
                                 OnDirectMlCloseLicense="() => directMlDownload = null" />
-        <NpuAccelerationPanel />
-    </TabPanel>
-    <TabPanel Key="@ProjectsTab" Title="@L["EmbeddingTabProjects"]" Icon="@Icons.Folder" Count="@overview?.Projects.Count">
-        <Section Title="@L["ProjectEmbeddingsTitle"]" Description="@L["ProjectEmbeddingsHint"]">
+        @if (ActiveTab == HardwareTab)
+        {
+            <NpuAccelerationPanel />
+            <PluginAccelerationSection />
+        }
+        else
+        {
+        <Section Id="projects" Title="@L["ProjectEmbeddingsTitle"]" Description="@L["ProjectEmbeddingsHint"]">
             <ProjectEmbeddingsPanel Rows="@(overview?.Projects ?? [])" Choices="@(overview?.Choices ?? [])" Loading="overviewLoading" Error="@overviewError"
                                     OnRetry="LoadOverviewAsync" Search="@search" SearchChanged="SearchChangedAsync" ModelFilter="@modelFilter"
                                     ModelFilterChanged="ModelFilterChangedAsync" Preview="PreviewChangeAsync" Apply="ApplyChangeAsync" />
         </Section>
-    </TabPanel>
-    </Tabs>
+        }
+    }
+    </div>
+    </div>
 </div>
 
 <Dialog @bind-Open="editorOpen" Title="@(isNew ? L["NewProfile"] : L["EditProfile"])" Size="DialogSize.Medium" TestId="profile-dialog">
@@ -305,7 +338,7 @@
                     <Select TValue="string" Value="editing.Provider" ValueChanged="ProviderChanged" Label="@L["Provider"]">
                         @foreach (var factory in Embeddings.Factories.OrderBy(f => f.ProviderId, StringComparer.Ordinal))
                         {
-                            <SelectOption Value="@factory.ProviderId">@factory.DisplayName</SelectOption>
+                            <SelectOption Value="@factory.ProviderId">@ProviderLabel(factory) · @L[IsBuiltIn(factory) ? "ExtensionPointBuiltIn" : "Plugin"]</SelectOption>
                         }
                     </Select>
                     @if (editing.Provider == "onnx")
@@ -426,8 +459,8 @@
 
 @code {
     private const string ModelsTab = "models";
-    private const string ProjectsTab = "projects";
-    private const string HardwareTab = "hardware";
+    private const string ProjectsTab = "vector-spaces";
+    private const string HardwareTab = "acceleration";
     private const string OllamaModelExample = "bge-m3";
     private const string OpenAiModelExample = "text-embedding-nomic-embed-text-v1.5";
     private const string OllamaEndpoint = "http://localhost:11434";
@@ -459,11 +492,9 @@
 
     // ---- Tabs: models (catalog and profiles) and projects (the embedding model of every project); the URL keeps tab, search and filter ----
 
-    [SupplyParameterFromQuery(Name = "tab")] private string? TabParameter { get; set; }
     [SupplyParameterFromQuery(Name = "q")] private string? SearchParameter { get; set; }
     [SupplyParameterFromQuery(Name = "model")] private string? ModelParameter { get; set; }
 
-    private string tab = ModelsTab;
     private string? search;
     private string? modelFilter;
     private ProjectEmbeddingOverview? overview;
@@ -472,26 +503,20 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        tab = TabParameter is ProjectsTab or HardwareTab ? TabParameter : ModelsTab;
         search = string.IsNullOrWhiteSpace(SearchParameter) ? null : SearchParameter;
         modelFilter = string.IsNullOrWhiteSpace(ModelParameter) ? null : ModelParameter;
-        if (tab == ProjectsTab && overview is null && !overviewLoading) await LoadOverviewAsync();
+        var previous = previousTab;
+        previousTab = ActiveTab;
+        if (ActiveTab == ProjectsTab && !overviewLoading && (overview is null || previous != ActiveTab)) await LoadOverviewAsync();
+        if (ActiveTab == HardwareTab && previous is not null && previous != ActiveTab) await LoadHardwareAsync(refresh: false);
     }
 
     private void UpdateUrl() => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
     {
-        ["tab"] = tab == ModelsTab ? null : tab,
-        ["q"] = tab == ProjectsTab ? search : null,
-        ["model"] = tab == ProjectsTab ? modelFilter : null,
+        ["tab"] = RequestedTab ?? ActiveTab,
+        ["q"] = ActiveTab == ProjectsTab ? search : null,
+        ["model"] = ActiveTab == ProjectsTab ? modelFilter : null,
     }), replace: true);
-
-    private async Task TabChangedAsync(string key)
-    {
-        tab = key is ProjectsTab or HardwareTab ? key : ModelsTab;
-        UpdateUrl();
-        if (tab == ProjectsTab) await LoadOverviewAsync();
-        if (tab == HardwareTab) await LoadHardwareAsync(refresh: false);
-    }
 
     private Task SearchChangedAsync(string? value)
     {

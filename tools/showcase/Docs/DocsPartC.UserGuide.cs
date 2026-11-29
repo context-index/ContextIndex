@@ -396,7 +396,27 @@ public sealed partial class DocsPartC
     private async Task CaptureEmbeddingModelsAsync(IPage page, DocsVariant variant)
     {
         const string defaultCard = $"[data-testid=model-entry][data-model='{ModelCatalog.DefaultModelId}']";
-        await GotoAsync(page, "/admin/models");
+        await GotoAsync(page, "/admin/models?tab=providers");
+        await PageAsync(page, variant, "embeddings/tab-providers", "/admin/models?tab=providers", new Regions
+        {
+            { "tab", "[data-ui-id='admin.models.tab.providers']" },
+        }, until: "[role=tablist]", below: 520, fade: true);
+        await GotoAsync(page, "/admin/models?tab=acceleration");
+        await PageAsync(page, variant, "embeddings/tab-acceleration", "/admin/models?tab=acceleration", new Regions
+        {
+            { "tab", "[data-ui-id='admin.models.tab.acceleration']" },
+        }, until: "[role=tablist]", below: 520, fade: true);
+        await GotoAsync(page, "/admin/models?tab=vector-spaces");
+        await PageAsync(page, variant, "embeddings/tab-vector-spaces", "/admin/models?tab=vector-spaces", new Regions
+        {
+            { "tab", "[data-ui-id='admin.models.tab.vector-spaces']" },
+        }, until: "[role=tablist]", below: 520, fade: true);
+        await GotoAsync(page, "/admin/models?tab=models");
+        await PageAsync(page, variant, "embeddings/tab-models", "/admin/models?tab=models", new Regions
+        {
+            { "tab", "[data-ui-id='admin.models.tab.models']" },
+        }, until: "[role=tablist]", below: 520, fade: true);
+
         await page.Locator("[data-testid=profile-table] tbody tr").First.WaitForAsync();
         await SettleAsync(page);
         await PageAsync(page, variant, "embeddings/page", "/admin/models", new Regions

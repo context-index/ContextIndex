@@ -163,6 +163,7 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
         await Expect(alpha.GetByTestId("runtime-pinned")).ToHaveCountAsync(0);
 
         // The model's own device: "CPU only", saved with the settings (validated and audited).
+        await admin.Locator("[data-ui-id='admin.ai-models.tab.settings']").ClickAsync();
         var row = admin.GetByTestId("ai-rt-model").Filter(new() { Has = admin.Locator($"td[data-model='{FakeResidentChatBackend.Alpha}']") });
         await row.GetByTestId("ai-rt-model-edit").ClickAsync();
         var dialog = admin.GetByTestId("ai-rt-model-dialog");
@@ -177,6 +178,7 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
         await EventuallyAsync(async () => (await Fixture.SettingsAsync()).Runtime.For(FakeResidentChatBackend.Alpha).Device, pin => pin == ModelDevicePins.Cpu,
             "the CPU pin is saved");
 
+        await admin.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
         // Loaded with other settings: it reloads on the CPU, and the card shows the CPU and the pin.
         await Expect(alpha.GetByTestId("runtime-reload")).ToBeEnabledAsync(new() { Timeout = 20_000 });
         await alpha.GetByTestId("runtime-reload").ClickAsync();
@@ -229,6 +231,7 @@ public sealed class ModelRuntimeTests(ModelRuntimeServerFixture fixture, Playwri
             await admin.WaitForTimeoutAsync(500);
             await panel.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, $"runtime-panel-{theme}.png") });
         }
+        await admin.Locator("[data-ui-id='admin.ai-models.tab.settings']").ClickAsync();
         await admin.Locator("[data-testid=ai-runtime-settings]").ScrollIntoViewIfNeededAsync();
         await admin.WaitForTimeoutAsync(300);
         await admin.GetByTestId("ai-energy-settings").ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory!, "runtime-energy-dark.png") });

@@ -95,7 +95,7 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
     {
         await ResetAssignmentsAsync();
         await GotoAsync("/admin/models?tab=projects" + query);
-        await Expect(Page.GetByRole(AriaRole.Tab, new() { Name = "Projects" })).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(Page.GetByRole(AriaRole.Tab, new() { Name = "Vector spaces" })).ToHaveAttributeAsync("aria-selected", "true");
         await Expect(Page.GetByTestId("project-embeddings-table")).ToBeVisibleAsync();
         await WaitForLoadedAsync();
     }
@@ -152,8 +152,8 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         await ResetAssignmentsAsync();
         await GotoAsync("/admin/models");
         await Expect(Page.GetByTestId("model-entry").First).ToBeVisibleAsync();
-        await Page.GetByRole(AriaRole.Tab, new() { Name = "Projects" }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(new Regex("/admin/models\\?tab=projects$"));
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Vector spaces" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/admin/models\\?tab=vector-spaces$"));
         await Expect(Row("Alpha Shop")).ToBeVisibleAsync();
         await Expect(Row("Gamma Legacy")).ToBeVisibleAsync();
         // Every row shows embedded/total chunks and its last indexing; actions are buttons, "Default" is a badge.
@@ -163,7 +163,7 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         await Page.GetByLabel("Search projects").FillAsync("gamma");
         await Expect(Rows).ToHaveCountAsync(1);
         await Expect(Row("Gamma Legacy")).ToContainTextAsync(ProjectEmbeddingServerFixture.HashB);
-        await Expect(Page).ToHaveURLAsync(new Regex("tab=projects&q=gamma"));
+        await Expect(Page).ToHaveURLAsync(new Regex("tab=vector-spaces&q=gamma"));
 
         // Reloading keeps the tab and the search.
         await GotoAsync(CurrentPath);
@@ -181,8 +181,8 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         await Expect(Page).Not.ToHaveURLAsync(new Regex("model="));
 
         // The models tab keeps its content.
-        await Page.GetByRole(AriaRole.Tab, new() { Name = "Models" }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(new Regex("/admin/models$"));
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Embedding models" }).ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex(@"/admin/models\?tab=models$"));
         await Expect(Page.GetByTestId("profile-table")).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
