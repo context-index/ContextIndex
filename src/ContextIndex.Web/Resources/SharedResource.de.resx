@@ -7251,14 +7251,6 @@
   <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex zeigt sein helles Design. Das dunkle Design ist jetzt das Plugin Dark Mode, kostenlos im Plugin-Katalog.</value></data>
   <data name="ThemeNoticeTitle" xml:space="preserve"><value>Der Dunkelmodus ist jetzt ein Plugin</value></data>
   <data name="DarkModeDialogOpen" xml:space="preserve"><value>Plugin-Katalog öffnen</value></data>
-  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Bitte eine Administratorin oder einen Administrator, ihn aus dem Plugin-Katalog zu installieren (kostenlos).</value></data>
-  <data name="DarkModeDialogText" xml:space="preserve"><value>Installiere ihn aus dem Plugin-Katalog (kostenlos).</value></data>
-  <data name="DarkModeDialogTitle" xml:space="preserve"><value>Der Dunkelmodus ist ein Plugin</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist noch nicht eingeschaltet: Schalte ihn unter Entwickler → Plugins → Erweiterungspunkte ein, in der Zeile Seiten, Abschnitte, Karten, Einstellungen und Designs von Plugins. Das Design erscheint dann hier innerhalb weniger Sekunden, ohne Neustart.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist für alle ausgeblendet. Blende es unter Entwickler → Plugins → UI-Beiträge wieder ein.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Der Dunkelmodus ist installiert, bietet sein Design aber gerade nicht an, zum Beispiel wegen seiner Lizenz oder einer Prüfung, die noch läuft. Seine Zeile unter Entwickler → Plugins → Plugin-Assemblys zeigt den Grund.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber sein Design ist gerade nicht verfügbar. Bitte eine Administratorin oder einen Administrator, ihn unter Entwickler → Plugins zu prüfen.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Entwickler → Plugins öffnen</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Kostenloses Plugin aus dem Plugin-Katalog</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Dunkles Design</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>UI-Beiträge</value></data>
@@ -7550,8 +7542,44 @@
   <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Installiert, noch nicht aktiv: Gib das Plugin zuerst frei.</value></data>
   <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Freigegeben: aktiv nach einem Neustart von ContextIndex.</value></data>
   <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Installiert, aber das Plugin konnte nicht geladen werden: Seine Zeile unter Plugin-Assemblys zeigt den Grund.</value></data>
-  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber noch nicht freigegeben. Gib ihn unter Plugin-Assemblys frei, um ihn zu nutzen.</value></data>
-  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Zuerst freigeben</value></data>
+  <data name="DarkModeDialogTitle_none" xml:space="preserve"><value>Hol dir das dunkle Design</value></data>
+  <data name="DarkModeDialogText_none" xml:space="preserve"><value>Der Dunkelmodus ist ein kostenloses Plugin von ContextIndex. Er gibt jeder Seite ein dunkles Design, auch von rechts nach links. Drei Schritte, etwa eine Minute, ohne Neustart: installieren, freigeben, einschalten. Danach wählt jede Person selbst hell oder dunkel.</value></data>
+  <data name="DarkModeDialogInstall" xml:space="preserve"><value>Dunkelmodus installieren</value></data>
+  <data name="DarkModeDialogTitle_not-approved" xml:space="preserve"><value>Dunkelmodus freigeben</value></data>
+  <data name="DarkModeDialogText_not-approved" xml:space="preserve"><value>Der Dunkelmodus ist installiert, aber noch nicht freigegeben, deshalb läuft er nicht. Prüfe, was er hinzufügt, und gib ihn frei; schalte danach sein Design ein.</value></data>
+  <data name="DarkModeDialogApprove" xml:space="preserve"><value>Prüfen und freigeben</value></data>
+  <data name="DarkModeDialogTitle_ready" xml:space="preserve"><value>Der Dunkelmodus ist bereit zum Einschalten</value></data>
+  <data name="DarkModeDialogText_ready" xml:space="preserve"><value>Der Dunkelmodus ist installiert und freigegeben. Sein Design bleibt aus, bis eine Administratorin oder ein Administrator es einschaltet.</value></data>
+  <data name="DarkModeDialogWho" xml:space="preserve"><value>Einschalten macht Dunkel für alle auf diesem Server verfügbar; niemandes Design ändert sich, ausser jemand wählt es. Deines wechselt sofort zu Dunkel. Die Änderung wird protokolliert und lässt sich rückgängig machen.</value></data>
+  <data name="DarkModeDialogSwitchOn" xml:space="preserve"><value>Einschalten und verwenden</value></data>
+  <data name="DarkModeDialogWhere" xml:space="preserve"><value>Zeigen, wo das eingestellt wird</value></data>
+  <data name="DarkModeDialogTitle_hidden" xml:space="preserve"><value>Der Dunkelmodus ist ausgeblendet</value></data>
+  <data name="DarkModeDialogText_hidden" xml:space="preserve"><value>Das Design ist eingeschaltet, aber eine Administratorin oder ein Administrator hat es für alle ausgeblendet. Das Wiedereinblenden wird protokolliert.</value></data>
+  <data name="DarkModeDialogHiddenBy" xml:space="preserve"><value>Ausgeblendet von {0} am {1}.</value></data>
+  <data name="DarkModeDialogShowAgain" xml:space="preserve"><value>Wieder einblenden</value></data>
+  <data name="DarkModeDialogTitle_licence" xml:space="preserve"><value>Der Dunkelmodus ist gerade nicht verfügbar</value></data>
+  <data name="DarkModeDialogText_licence" xml:space="preserve"><value>Das Plugin ist eingeschaltet, bietet sein Design aber wegen seiner Lizenz nicht an, oder weil die Lizenzprüfung noch läuft. Versuche es in einer Minute erneut oder öffne das Plugin, um seine Lizenz zu sehen.</value></data>
+  <data name="DarkModeDialogTitle_unavailable" xml:space="preserve"><value>Der Dunkelmodus ist gerade nicht verfügbar</value></data>
+  <data name="DarkModeDialogText_unavailable" xml:space="preserve"><value>Das Plugin ist eingeschaltet, bietet sein Design aber gerade nicht an. Seine Zeile unter Entwickler → Plugins zeigt den Grund.</value></data>
+  <data name="DarkModeDialogOpenPlugin" xml:space="preserve"><value>Plugin öffnen</value></data>
+  <data name="DarkModeDialogTitle_done" xml:space="preserve"><value>Der Dunkelmodus ist eingeschaltet</value></data>
+  <data name="DarkModeDialogText_done" xml:space="preserve"><value>Dunkel ist jetzt für alle auf diesem Server verfügbar. Dein Design ist jetzt Dunkel; alle anderen behalten ihre eigene Wahl.</value></data>
+  <data name="DarkModeDialogUndo" xml:space="preserve"><value>Rückgängig machen</value></data>
+  <data name="DarkModeDialogUndone" xml:space="preserve"><value>Rückgängig gemacht: Der Dunkelmodus ist wieder ausgeschaltet, und du hast wieder dein bisheriges Design.</value></data>
+  <data name="DarkModeDialogDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="DarkModeDialogTitle_user" xml:space="preserve"><value>Der Dunkelmodus ist hier nicht eingeschaltet</value></data>
+  <data name="DarkModeDialogText_user" xml:space="preserve"><value>Das dunkle Design kommt vom Plugin Dunkelmodus. Eine Administratorin oder ein Administrator kann es unter Entwickler → Plugins installieren und einschalten. Kopiere diese Anfrage und schick sie einer Administratorin oder einem Administrator.</value></data>
+  <data name="DarkModeDialogRequestLabel" xml:space="preserve"><value>Anfrage an eine Administratorin oder einen Administrator</value></data>
+  <data name="DarkModeDialogRequestText" xml:space="preserve"><value>Bitte schalte den Dunkelmodus ein: {0}</value></data>
+  <data name="DarkModeDialogCopyRequest" xml:space="preserve"><value>Anfrage kopieren</value></data>
+  <data name="PluginLifecycleStepsLabel" xml:space="preserve"><value>Schritte</value></data>
+  <data name="PluginLifecycleStep_install" xml:space="preserve"><value>Installieren</value></data>
+  <data name="PluginLifecycleStep_installed" xml:space="preserve"><value>Installiert</value></data>
+  <data name="PluginLifecycleStep_approve" xml:space="preserve"><value>Freigeben</value></data>
+  <data name="PluginLifecycleStep_approved" xml:space="preserve"><value>Freigegeben</value></data>
+  <data name="PluginLifecycleStep_switch-on" xml:space="preserve"><value>Einschalten</value></data>
+  <data name="PluginLifecycleStep_switched-on" xml:space="preserve"><value>Eingeschaltet</value></data>
+  <data name="PluginLifecycleStep_hidden" xml:space="preserve"><value>Für alle ausgeblendet</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>Das heruntergeladene Paket passt nicht zum signierten Katalog (SHA-256), auch nachdem der Katalog neu geladen wurde; es wurde nichts installiert. Aktualisiere den Katalog und versuche es noch einmal; schlägt es weiter fehl, wurde das Paket auf dem Katalogserver nach dem Signieren des Katalogs geändert.</value></data>
   <data name="PrivacyScopeTitle" xml:space="preserve"><value>Aufzeichnungen auf diesem Server</value></data>
   <data name="PrivacyScopeLocal" xml:space="preserve"><value>Dieser Abschnitt legt fest, wie lange dieser Server seine eigenen Aufzeichnungen aufbewahrt: Nutzungsereignisse, Token-Analyse, Indexierungsdiagnosen und das Audit-Protokoll. Chatverlauf und Protokolldateien haben eine eigene Aufbewahrung (siehe unten). Alles bleibt in der Datenbank und im Protokollordner dieser Installation.</value></data>

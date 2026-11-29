@@ -1,0 +1,33 @@
+@inject IStringLocalizer<SharedResource> L
+@* The frame of the "this needs plugin X" dialogs (REDESIGN §3.6): a medium dialog with the plugin's lifecycle as compact steps
+   (PluginLifecycleSteps: Installed → Approved → Switched on), one explanation (ChildContent) and the dialog's actions (Footer: one primary
+   action, the secondary ones and Cancel). The wrappers (DarkModePluginDialog) decide the state, the texts and the actions; this component
+   only lays them out the same way. The content's attributes (test id, catalog id, state) go on the content element. *@
+<Dialog Open="Open" OpenChanged="OpenChanged" Title="@Title" Icon="@Icon" Tone="@Tone" Size="DialogSize.Medium" TestId="@TestId">
+    <ChildContent>
+        <div class="ci-stack-sm ci-plugin-offer" @attributes="AdditionalAttributes">
+            @if (Steps.Count > 0)
+            {
+                <PluginLifecycleSteps Label="@L["PluginLifecycleStepsLabel"]" Steps="Steps" data-testid="@(TestId + "-steps")" data-ui-id="@StepsUiId" />
+            }
+            @ChildContent
+        </div>
+    </ChildContent>
+    <Footer>@Footer</Footer>
+</Dialog>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public Tone Tone { get; set; } = Tone.Neutral;
+    /// <summary>The lifecycle steps (none: the step list is left out, for example while the plugin is not available).</summary>
+    [Parameter] public IReadOnlyList<PluginLifecycleSteps.Step> Steps { get; set; } = [];
+    /// <summary>The catalog id of the step list (<c>data-ui-id</c>).</summary>
+    [Parameter] public string? StepsUiId { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

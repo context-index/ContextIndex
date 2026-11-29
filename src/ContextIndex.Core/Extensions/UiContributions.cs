@@ -109,6 +109,21 @@ public sealed record UiThemePluginState(bool Active, string? Withheld, string? P
 
     /// <summary>Installed but not approved (or not loaded): the dialog leads to the plugin's row to approve it, not to the store.</summary>
     public bool InstalledNotApproved => !Active && Withheld == UiThemeWithheld.NotApproved;
+
+    /// <summary>
+    /// The contribution key (<c>&lt;plugin id&gt;/&lt;extension id&gt;</c>) an administrator adds to the selection of <c>ui-contributions</c> to
+    /// switch the plugin's themes on (the dialog's "Switch on and use it"); null when the plugin is not active or contributes no provider.
+    /// </summary>
+    public string? SelectionKey { get; init; }
+
+    /// <summary>The theme contributions an administrator hid for everyone (<see cref="UiThemeWithheld.Hidden"/>): "Show it again" shows them.</summary>
+    public IReadOnlyList<string> HiddenKeys { get; init; } = [];
+
+    /// <summary>Who hid the themes (the administrator's display name), or null when that is not recorded (hidden before it was).</summary>
+    public string? HiddenBy { get; init; }
+
+    /// <summary>When the themes were hidden, or null when that is not recorded.</summary>
+    public DateTimeOffset? HiddenAt { get; init; }
 }
 
 /// <summary>

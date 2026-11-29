@@ -7251,14 +7251,6 @@
   <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex affiche son thème clair. Le thème sombre est désormais le plugin Dark Mode, gratuit dans le catalogue de plugins.</value></data>
   <data name="ThemeNoticeTitle" xml:space="preserve"><value>Le mode sombre est désormais un plugin</value></data>
   <data name="DarkModeDialogOpen" xml:space="preserve"><value>Ouvrir le catalogue de plugins</value></data>
-  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Demandez à un administrateur de l'installer depuis le catalogue de plugins (gratuit).</value></data>
-  <data name="DarkModeDialogText" xml:space="preserve"><value>Installez-le depuis le catalogue de plugins (gratuit).</value></data>
-  <data name="DarkModeDialogTitle" xml:space="preserve"><value>Le mode sombre est un plugin</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Le mode sombre est installé, mais son thème n'est pas encore activé : activez-le sous Développeurs → Plugins → Points d'extension, à la ligne Pages, sections, cartes, paramètres et thèmes des plugins. Le thème apparaît ensuite ici en quelques secondes, sans redémarrage.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Le mode sombre est installé, mais son thème est masqué pour tout le monde. Affichez-le de nouveau sous Développeurs → Plugins → Contributions à l'interface.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Le mode sombre est installé, mais il ne propose pas son thème pour le moment, par exemple à cause de sa licence ou d'une vérification encore en cours. Sa ligne sous Développeurs → Plugins → Assemblies de plugins en indique la raison.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Le mode sombre est installé, mais son thème n'est pas disponible pour le moment. Demandez à un administrateur de le vérifier sous Développeurs → Plugins.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Ouvrir Développeurs → Plugins</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Plugin gratuit du catalogue de plugins</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Thème sombre</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Contributions à l'interface</value></data>
@@ -7550,8 +7542,44 @@
   <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Installé, pas encore actif : approuvez d'abord le plugin.</value></data>
   <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Approuvé : actif après un redémarrage de ContextIndex.</value></data>
   <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Installé, mais le plugin n'a pas pu être chargé : sa ligne sous Assemblies de plugins en indique la raison.</value></data>
-  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Le mode sombre est installé, mais pas encore approuvé. Approuvez-le sous Assemblies de plugins pour l'utiliser.</value></data>
-  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>L'approuver d'abord</value></data>
+  <data name="DarkModeDialogTitle_none" xml:space="preserve"><value>Obtenir le thème sombre</value></data>
+  <data name="DarkModeDialogText_none" xml:space="preserve"><value>Le mode sombre est un plugin gratuit de ContextIndex. Il ajoute un thème sombre à chaque page, y compris de droite à gauche. Trois étapes, environ une minute, sans redémarrage : l'installer, l'approuver, l'activer. Ensuite, chaque utilisateur choisit lui-même clair ou sombre.</value></data>
+  <data name="DarkModeDialogInstall" xml:space="preserve"><value>Installer le mode sombre</value></data>
+  <data name="DarkModeDialogTitle_not-approved" xml:space="preserve"><value>Approuver le mode sombre</value></data>
+  <data name="DarkModeDialogText_not-approved" xml:space="preserve"><value>Le mode sombre est installé mais pas encore approuvé, il ne s'exécute donc pas. Vérifiez ce qu'il ajoute et approuvez-le ; activez ensuite son thème.</value></data>
+  <data name="DarkModeDialogApprove" xml:space="preserve"><value>Vérifier et approuver</value></data>
+  <data name="DarkModeDialogTitle_ready" xml:space="preserve"><value>Le mode sombre est prêt à être activé</value></data>
+  <data name="DarkModeDialogText_ready" xml:space="preserve"><value>Le mode sombre est installé et approuvé. Son thème reste désactivé jusqu'à ce qu'un administrateur l'active.</value></data>
+  <data name="DarkModeDialogWho" xml:space="preserve"><value>L'activer rend le thème sombre disponible pour tout le monde sur ce serveur ; le thème de personne ne change sans son choix. Le vôtre passe immédiatement au sombre. La modification est auditée et peut être annulée.</value></data>
+  <data name="DarkModeDialogSwitchOn" xml:space="preserve"><value>Activer et utiliser</value></data>
+  <data name="DarkModeDialogWhere" xml:space="preserve"><value>Afficher où cela se règle</value></data>
+  <data name="DarkModeDialogTitle_hidden" xml:space="preserve"><value>Le mode sombre est masqué</value></data>
+  <data name="DarkModeDialogText_hidden" xml:space="preserve"><value>Le thème est activé, mais un administrateur l'a masqué pour tout le monde. Le réafficher est audité.</value></data>
+  <data name="DarkModeDialogHiddenBy" xml:space="preserve"><value>Masqué par {0} le {1}.</value></data>
+  <data name="DarkModeDialogShowAgain" xml:space="preserve"><value>Le réafficher</value></data>
+  <data name="DarkModeDialogTitle_licence" xml:space="preserve"><value>Le mode sombre n'est pas disponible pour le moment</value></data>
+  <data name="DarkModeDialogText_licence" xml:space="preserve"><value>Le plugin est activé mais ne propose pas son thème à cause de sa licence, ou parce que la vérification de la licence est encore en cours. Réessayez dans une minute, ou ouvrez le plugin pour voir sa licence.</value></data>
+  <data name="DarkModeDialogTitle_unavailable" xml:space="preserve"><value>Le mode sombre n'est pas disponible pour le moment</value></data>
+  <data name="DarkModeDialogText_unavailable" xml:space="preserve"><value>Le plugin est activé mais ne propose pas son thème pour le moment. Sa ligne sous Développeurs → Plugins en indique la raison.</value></data>
+  <data name="DarkModeDialogOpenPlugin" xml:space="preserve"><value>Ouvrir le plugin</value></data>
+  <data name="DarkModeDialogTitle_done" xml:space="preserve"><value>Le mode sombre est activé</value></data>
+  <data name="DarkModeDialogText_done" xml:space="preserve"><value>Le thème sombre est désormais disponible pour tout le monde sur ce serveur. Votre thème est maintenant sombre ; les autres utilisateurs gardent leur propre choix.</value></data>
+  <data name="DarkModeDialogUndo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="DarkModeDialogUndone" xml:space="preserve"><value>Annulé : le mode sombre est de nouveau désactivé, et votre thème est celui que vous aviez avant.</value></data>
+  <data name="DarkModeDialogDone" xml:space="preserve"><value>Terminé</value></data>
+  <data name="DarkModeDialogTitle_user" xml:space="preserve"><value>Le mode sombre n'est pas activé ici</value></data>
+  <data name="DarkModeDialogText_user" xml:space="preserve"><value>Le thème sombre provient du plugin Mode sombre. Un administrateur peut l'installer et l'activer sous Développeurs → Plugins. Copiez cette demande et envoyez-la à un administrateur.</value></data>
+  <data name="DarkModeDialogRequestLabel" xml:space="preserve"><value>Demande à un administrateur</value></data>
+  <data name="DarkModeDialogRequestText" xml:space="preserve"><value>Merci d'activer le mode sombre : {0}</value></data>
+  <data name="DarkModeDialogCopyRequest" xml:space="preserve"><value>Copier la demande</value></data>
+  <data name="PluginLifecycleStepsLabel" xml:space="preserve"><value>Étapes</value></data>
+  <data name="PluginLifecycleStep_install" xml:space="preserve"><value>Installer</value></data>
+  <data name="PluginLifecycleStep_installed" xml:space="preserve"><value>Installé</value></data>
+  <data name="PluginLifecycleStep_approve" xml:space="preserve"><value>Approuver</value></data>
+  <data name="PluginLifecycleStep_approved" xml:space="preserve"><value>Approuvé</value></data>
+  <data name="PluginLifecycleStep_switch-on" xml:space="preserve"><value>Activer</value></data>
+  <data name="PluginLifecycleStep_switched-on" xml:space="preserve"><value>Activé</value></data>
+  <data name="PluginLifecycleStep_hidden" xml:space="preserve"><value>Masqué pour tout le monde</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>Le paquet téléchargé ne correspond pas au catalogue signé (SHA-256), même après un nouveau chargement du catalogue ; rien n'a été installé. Actualisez le catalogue et réessayez ; si l'échec persiste, le paquet a été modifié sur le serveur du catalogue après la signature du catalogue.</value></data>
   <data name="PrivacyScopeTitle" xml:space="preserve"><value>Données conservées sur ce serveur</value></data>
   <data name="PrivacyScopeLocal" xml:space="preserve"><value>Cette section définit combien de temps ce serveur conserve ses propres données : événements d'utilisation, analyse des jetons, diagnostics d'indexation et journal d'audit. L'historique des conversations et les fichiers journaux ont leur propre rétention (voir ci-dessous). Tout reste dans la base de données et le dossier des journaux de cette installation.</value></data>

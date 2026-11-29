@@ -8,8 +8,8 @@ namespace ContextIndex.E2ETests.Tests;
 /// right to left, desktop and phone), its primary button closes the dialog and lands on the plugin store with the plugin asked for, and the
 /// store page renders with its empty state when no catalog is set up.
 /// </summary>
-public sealed class PluginStoreUiTests(AdministrationServerFixture fixture, PlaywrightFixture playwright)
-    : BrowserTest<AdministrationServerFixture>(fixture, playwright), IClassFixture<AdministrationServerFixture>
+public sealed class PluginStoreUiTests(PluginUiServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<PluginUiServerFixture>(fixture, playwright), IClassFixture<PluginUiServerFixture>
 {
     [Theory]
     [InlineData("en", 1280)]
@@ -37,7 +37,10 @@ public sealed class PluginStoreUiTests(AdministrationServerFixture fixture, Play
         Assert.True(b.Height < 48, $"The primary button wraps ({b.Height} px).");
         Assert.Equal("button", await open.EvaluateAsync<string>("e => e.tagName.toLowerCase()"));
 
-        await open.ClickAsync();
+        await cancel.FocusAsync();
+        await Page.Keyboard.PressAsync("Tab");
+        await Expect(open).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Enter");
         await Expect(Page.GetByTestId("dark-mode-dialog-text")).ToHaveCountAsync(0);
         await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/plugins/store\?plugin=contextindex\.dark-mode$"), new() { Timeout = 30_000 });
         await WaitForInteractiveAsync();

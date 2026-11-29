@@ -169,31 +169,110 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
     }
 
     /// <summary>Changes the selection of an extension point (administrators only; audited; empty keys: the built-in behaviour).</summary>
-    public async Task<ExtensionPointInfo> SelectAsync(AccessScope scope, string point, ExtensionSelectionRequest request, CancellationToken cancellationToken)
+    public Task<ExtensionPointInfo> SelectAsync(AccessScope scope, string point, ExtensionSelectionRequest request, CancellationToken cancellationToken) =>
+        SelectAsync(scope, point, request, null, cancellationToken);
+
+    /// <summary>
+    /// Changes the selection of an extension point like <see cref="SelectAsync(AccessScope, string, ExtensionSelectionRequest, CancellationToken)"/>;
+    /// <paramref name="via"/> (<see cref="ExtensionSelectionSources"/>) names the place the change came from in the audit entry.
+    /// </summary>
+    public async Task<ExtensionPointInfo> SelectAsync(AccessScope scope, string point, ExtensionSelectionRequest request, string? via, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
-        var descriptor = PluginExtensionPoints.Find(point) ?? throw new NotFoundException($"Unknown extension point '{Clip(point, 80)}'.");
-        var keys = (request.Keys ?? []).Select(k => k.Trim()).Where(k => k.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+        var descriptor = Descriptor(point);
+        var keys = Keys(request.Keys);
+        var projectId = ProjectOf(descriptor, request.ProjectId);
+        Validate(descriptor, keys);
+        return await ChangeAsync(scope, descriptor, projectId, _ => keys, via, cancellationToken);
+    }
+
+    /// <summary>
+    /// Adds one contribution to the global selection (administrators only; audited): the change is made on the stored selection under the
+    /// store's lock, so a selection another administrator made at the same time is kept. A single point gets this contribution instead of its
+    /// current one. Nothing is written when it is selected already.
+    /// </summary>
+    public async Task<bool> AddToSelectionAsync(AccessScope scope, string point, string key, string? via, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        var descriptor = Descriptor(point);
+        var added = Keys([key]);
+        if (added.Count == 0) throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]>(StringComparer.Ordinal) { ["key"] = ["A contribution key is required."] });
+        Validate(descriptor, added);
+        bool changed = false;
+        await ChangeAsync(scope, descriptor, null, current =>
+        {
+            changed = !current.Contains(added[0], StringComparer.Ordinal);
+            if (descriptor.Cardinality == ExtensionCardinality.Single) return added;
+            List<string> keys = current.Contains(added[0], StringComparer.Ordinal) ? [.. current] : [.. current, added[0]];
+            Validate(descriptor, keys);
+            return keys;
+        }, via, cancellationToken);
+        return changed;
+    }
+
+    /// <summary>
+    /// Removes one contribution from the global selection (administrators only; audited; the Undo of <see cref="AddToSelectionAsync"/>): other
+    /// contributions selected meanwhile stay selected. Nothing is written when it is not selected.
+    /// </summary>
+    public async Task<ExtensionPointInfo> RemoveFromSelectionAsync(AccessScope scope, string point, string key, string? via, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        var descriptor = Descriptor(point);
+        var removed = (key ?? "").Trim();
+        return await ChangeAsync(scope, descriptor, null, current => current.Where(k => k != removed).ToList(), via, cancellationToken);
+    }
+
+    private static PluginExtensionPoint Descriptor(string point) =>
+        PluginExtensionPoints.Find(point) ?? throw new NotFoundException($"Unknown extension point '{Clip(point ?? "", 80)}'.");
+
+    private static List<string> Keys(IReadOnlyList<string>? keys) =>
+        (keys ?? []).Select(k => (k ?? "").Trim()).Where(k => k.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+
+    private static string? ProjectOf(PluginExtensionPoint descriptor, string? project)
+    {
+        var projectId = string.IsNullOrWhiteSpace(project) ? null : project.Trim().ToLowerInvariant();
+        if (projectId is not null && !descriptor.ProjectScoped)
+            throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]>(StringComparer.Ordinal)
+            {
+                ["projectId"] = [$"'{descriptor.Name}' has one selection for all projects."],
+            });
+        return projectId;
+    }
+
+    private static void Validate(PluginExtensionPoint descriptor, IReadOnlyList<string> keys)
+    {
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
-        if (descriptor.Cardinality == ExtensionCardinality.Single && keys.Count > 1) errors["keys"] = [$"'{point}' takes one contribution at most."];
+        if (descriptor.Cardinality == ExtensionCardinality.Single && keys.Count > 1) errors["keys"] = [$"'{descriptor.Name}' takes one contribution at most."];
         if (keys.Count > 20) errors["keys"] = ["At most 20 contributions can be selected."];
         if (keys.Any(k => k.Length > 200 || !k.Contains('/', StringComparison.Ordinal))) errors["keys"] = ["A contribution key is '<plugin id>/<extension id>'."];
-        var projectId = string.IsNullOrWhiteSpace(request.ProjectId) ? null : request.ProjectId.Trim().ToLowerInvariant();
-        if (projectId is not null && !descriptor.ProjectScoped) errors["projectId"] = [$"'{point}' has one selection for all projects."];
         if (errors.Count > 0) throw new ContextIndex.Modules.Projects.ValidationException(errors);
-        // A key of a plugin that is not active is allowed (the plugin may be installed later or activated after a restart); it is reported.
-        var (before, after) = await state.UpdateAsync<ExtensionSelections>(SelectionsDocument, scope.DisplayName, selections =>
+    }
+
+    /// <summary>
+    /// Writes the selection <paramref name="change"/> computes from the stored one (under the store's lock), then audits the change with the old
+    /// and new keys and its source, counts it and tells the listeners. A key of a plugin that is not active is allowed (the plugin may be
+    /// installed later or activated after a restart).
+    /// </summary>
+    private async Task<ExtensionPointInfo> ChangeAsync(AccessScope scope, PluginExtensionPoint descriptor, string? projectId,
+        Func<IReadOnlyList<string>, IReadOnlyList<string>> change, string? via, CancellationToken cancellationToken)
+    {
+        var point = descriptor.Name;
+        IReadOnlyList<string> keys = [];
+        var (before, _) = await state.UpdateAsync<ExtensionSelections>(SelectionsDocument, scope.DisplayName, selections =>
         {
+            var current = Selected(selections, point, projectId, inherit: false);
+            keys = change(current).ToList();
+            if (current.SequenceEqual(keys, StringComparer.Ordinal)) return null;
             if (projectId is null)
             {
                 if (keys.Count == 0) selections.Global.Remove(point);
-                else selections.Global[point] = keys;
+                else selections.Global[point] = [.. keys];
             }
             else
             {
                 if (!selections.Projects.TryGetValue(point, out var projects)) selections.Projects[point] = projects = new(StringComparer.Ordinal);
                 if (keys.Count == 0) projects.Remove(projectId);
-                else projects[projectId] = keys;
+                else projects[projectId] = [.. keys];
                 if (projects.Count == 0) selections.Projects.Remove(point);
             }
             return selections;
@@ -202,10 +281,10 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
         if (!old.SequenceEqual(keys, StringComparer.Ordinal))
         {
             using var audit = scopes.CreateScope();
+            var details = AuditChanges.Change("selection", old.Count == 0 ? "built-in" : string.Join(", ", old), keys.Count == 0 ? "built-in" : string.Join(", ", keys)) ?? "";
+            if (ExtensionSelectionSources.IsKnown(via)) details += "; via: " + via;
             await PluginAccess.AuditAsync(audit.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "extension-point.selection-changed",
-                projectId is null ? point : point + " (project " + projectId + ")", true,
-                AuditChanges.Change("selection", old.Count == 0 ? "built-in" : string.Join(", ", old), keys.Count == 0 ? "built-in" : string.Join(", ", keys)) ?? "",
-                cancellationToken);
+                projectId is null ? point : point + " (project " + projectId + ")", true, details, cancellationToken);
             usage?.Count(FeatureUsageKeys.Feature, keys.Count == 0 ? "extension-point.built-in." + point : "extension-point.selected." + point);
             SelectionChanged?.Invoke(point, projectId);
             plugins.NotifyStateChanged(PluginChangeReasons.Selection);

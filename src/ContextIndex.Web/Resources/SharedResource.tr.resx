@@ -7251,14 +7251,6 @@
   <data name="ThemeNoticeText" xml:space="preserve"><value>ContextIndex açık temasını gösteriyor. Koyu tema artık Dark Mode eklentisi ve eklenti kataloğunda ücretsiz.</value></data>
   <data name="ThemeNoticeTitle" xml:space="preserve"><value>Koyu mod artık bir eklenti</value></data>
   <data name="DarkModeDialogOpen" xml:space="preserve"><value>Eklenti kataloğunu aç</value></data>
-  <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Eklenti kataloğundan yüklemesi için bir yöneticiye başvurun (ücretsiz).</value></data>
-  <data name="DarkModeDialogText" xml:space="preserve"><value>Eklenti kataloğundan yükleyin (ücretsiz).</value></data>
-  <data name="DarkModeDialogTitle" xml:space="preserve"><value>Koyu mod bir eklentidir</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Koyu mod yüklü, ancak teması henüz açılmadı: Geliştiriciler → Eklentiler → Genişletme noktaları altında, Eklenti sayfaları, bölümleri, kartları, ayarları ve temaları satırında açın. Tema birkaç saniye içinde, yeniden başlatma gerekmeden burada görünür.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Koyu mod yüklü, ancak teması herkes için gizlenmiş. Geliştiriciler → Eklentiler → Arayüz katkıları altında yeniden gösterin.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Koyu mod yüklü, ancak şu anda temasını sunmuyor; örneğin lisansı ya da hâlâ süren bir denetim nedeniyle. Geliştiriciler → Eklentiler → Eklenti derlemeleri altındaki satırı nedenini gösterir.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Koyu mod yüklü, ancak teması şu anda kullanılamıyor. Geliştiriciler → Eklentiler altında denetlemesi için bir yöneticiye başvurun.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Geliştiriciler → Eklentiler'i aç</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Eklenti kataloğundan ücretsiz eklenti</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Koyu tema</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Arayüz katkıları</value></data>
@@ -7550,8 +7542,44 @@
   <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Yüklü, henüz etkin değil: önce eklentiyi onaylayın.</value></data>
   <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Onaylandı: ContextIndex yeniden başlatıldıktan sonra etkin olur.</value></data>
   <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Yüklü, ancak eklenti yüklenemedi: Eklenti derlemeleri altındaki satırı nedenini gösterir.</value></data>
-  <data name="DarkModeDialogNotApproved" xml:space="preserve"><value>Koyu mod yüklü, ancak henüz onaylanmadı. Kullanmak için Eklenti derlemeleri altında onaylayın.</value></data>
-  <data name="DarkModeDialogApproveFirst" xml:space="preserve"><value>Önce onaylayın</value></data>
+  <data name="DarkModeDialogTitle_none" xml:space="preserve"><value>Koyu temayı edinin</value></data>
+  <data name="DarkModeDialogText_none" xml:space="preserve"><value>Koyu mod, ContextIndex'in ücretsiz bir eklentisidir. Sağdan sola sayfalar dahil her sayfaya koyu bir tema ekler. Yaklaşık bir dakika süren, yeniden başlatma gerektirmeyen üç adım: kurun, onaylayın, açın. Ardından her kullanıcı açık veya koyu temayı kendisi seçer.</value></data>
+  <data name="DarkModeDialogInstall" xml:space="preserve"><value>Koyu modu kur</value></data>
+  <data name="DarkModeDialogTitle_not-approved" xml:space="preserve"><value>Koyu modu onaylayın</value></data>
+  <data name="DarkModeDialogText_not-approved" xml:space="preserve"><value>Koyu mod kurulu ancak henüz onaylanmadığı için çalışmıyor. Neler eklediğini inceleyip onaylayın; ardından temasını açın.</value></data>
+  <data name="DarkModeDialogApprove" xml:space="preserve"><value>İncele ve onayla</value></data>
+  <data name="DarkModeDialogTitle_ready" xml:space="preserve"><value>Koyu mod açılmaya hazır</value></data>
+  <data name="DarkModeDialogText_ready" xml:space="preserve"><value>Koyu mod kurulu ve onaylı. Teması bir yönetici açana kadar kapalı kalır.</value></data>
+  <data name="DarkModeDialogWho" xml:space="preserve"><value>Açmak, koyu temayı bu sunucudaki herkes için kullanılabilir yapar; kimse seçmedikçe kimsenin teması değişmez. Sizinki hemen koyu olur. Değişiklik denetim kaydına yazılır ve geri alınabilir.</value></data>
+  <data name="DarkModeDialogSwitchOn" xml:space="preserve"><value>Aç ve kullan</value></data>
+  <data name="DarkModeDialogWhere" xml:space="preserve"><value>Bunun nerede ayarlandığını göster</value></data>
+  <data name="DarkModeDialogTitle_hidden" xml:space="preserve"><value>Koyu mod gizli</value></data>
+  <data name="DarkModeDialogText_hidden" xml:space="preserve"><value>Tema açık, ancak bir yönetici onu herkes için gizledi. Yeniden göstermek denetim kaydına yazılır.</value></data>
+  <data name="DarkModeDialogHiddenBy" xml:space="preserve"><value>{0} tarafından {1} tarihinde gizlendi.</value></data>
+  <data name="DarkModeDialogShowAgain" xml:space="preserve"><value>Yeniden göster</value></data>
+  <data name="DarkModeDialogTitle_licence" xml:space="preserve"><value>Koyu mod şu anda kullanılamıyor</value></data>
+  <data name="DarkModeDialogText_licence" xml:space="preserve"><value>Eklenti açık, ancak lisansı nedeniyle ya da lisans denetimi hâlâ sürdüğü için temasını sunmuyor. Bir dakika sonra yeniden deneyin veya lisansını görmek için eklentiyi açın.</value></data>
+  <data name="DarkModeDialogTitle_unavailable" xml:space="preserve"><value>Koyu mod şu anda kullanılamıyor</value></data>
+  <data name="DarkModeDialogText_unavailable" xml:space="preserve"><value>Eklenti açık, ancak şu anda temasını sunmuyor. Geliştiriciler → Eklentiler altındaki satırı nedenini gösterir.</value></data>
+  <data name="DarkModeDialogOpenPlugin" xml:space="preserve"><value>Eklentiyi aç</value></data>
+  <data name="DarkModeDialogTitle_done" xml:space="preserve"><value>Koyu mod açık</value></data>
+  <data name="DarkModeDialogText_done" xml:space="preserve"><value>Koyu tema artık bu sunucudaki herkes için kullanılabilir. Temanız artık koyu; diğer kullanıcılar kendi seçimlerini korur.</value></data>
+  <data name="DarkModeDialogUndo" xml:space="preserve"><value>Geri al</value></data>
+  <data name="DarkModeDialogUndone" xml:space="preserve"><value>Geri alındı: koyu mod yeniden kapatıldı ve temanız önceki haline döndü.</value></data>
+  <data name="DarkModeDialogDone" xml:space="preserve"><value>Tamam</value></data>
+  <data name="DarkModeDialogTitle_user" xml:space="preserve"><value>Koyu mod burada açık değil</value></data>
+  <data name="DarkModeDialogText_user" xml:space="preserve"><value>Koyu tema, Koyu mod eklentisinden gelir. Bir yönetici onu Geliştiriciler → Eklentiler altında kurup açabilir. Bu isteği kopyalayıp bir yöneticiye gönderin.</value></data>
+  <data name="DarkModeDialogRequestLabel" xml:space="preserve"><value>Yöneticiye istek</value></data>
+  <data name="DarkModeDialogRequestText" xml:space="preserve"><value>Lütfen koyu modu açın: {0}</value></data>
+  <data name="DarkModeDialogCopyRequest" xml:space="preserve"><value>İsteği kopyala</value></data>
+  <data name="PluginLifecycleStepsLabel" xml:space="preserve"><value>Adımlar</value></data>
+  <data name="PluginLifecycleStep_install" xml:space="preserve"><value>Kur</value></data>
+  <data name="PluginLifecycleStep_installed" xml:space="preserve"><value>Kuruldu</value></data>
+  <data name="PluginLifecycleStep_approve" xml:space="preserve"><value>Onayla</value></data>
+  <data name="PluginLifecycleStep_approved" xml:space="preserve"><value>Onaylandı</value></data>
+  <data name="PluginLifecycleStep_switch-on" xml:space="preserve"><value>Aç</value></data>
+  <data name="PluginLifecycleStep_switched-on" xml:space="preserve"><value>Açıldı</value></data>
+  <data name="PluginLifecycleStep_hidden" xml:space="preserve"><value>Herkes için gizli</value></data>
   <data name="Svc_PluginCatalogStale" xml:space="preserve"><value>İndirilen paket, katalog yeniden yüklendikten sonra da imzalı katalogla (SHA-256) eşleşmiyor; hiçbir şey kurulmadı. Kataloğu yenileyip yeniden deneyin; yine başarısız olursa paket, katalog imzalandıktan sonra katalog sunucusunda değiştirilmiştir.</value></data>
   <data name="PrivacyScopeTitle" xml:space="preserve"><value>Bu sunucuda saklanan kayıtlar</value></data>
   <data name="PrivacyScopeLocal" xml:space="preserve"><value>Bu bölüm, bu sunucunun kendi kayıtlarını ne kadar süre sakladığını belirler: kullanım olayları, token analizi, dizinleme tanılamaları ve denetim günlüğü. Sohbet geçmişi ve günlük dosyalarının kendi saklama süreleri vardır (aşağıya bakın). Tüm bunlar bu kurulumun veritabanında ve günlük klasöründe kalır.</value></data>

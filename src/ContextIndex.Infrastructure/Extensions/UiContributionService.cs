@@ -19,6 +19,9 @@ namespace ContextIndex.Infrastructure.Extensions;
 public sealed class UiHiddenDocument
 {
     public List<string> Hidden { get; set; } = [];
+
+    /// <summary>Who hid each contribution and when (contribution key → mark; missing for contributions hidden before this was recorded).</summary>
+    public Dictionary<string, UiHiddenMark> Marks { get; set; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>
@@ -340,7 +343,12 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
         {
             was = document.Hidden.Contains(key, StringComparer.Ordinal);
             document.Hidden.RemoveAll(k => k == key);
-            if (request.Hidden) document.Hidden.Add(key);
+            document.Marks.Remove(key);
+            if (request.Hidden)
+            {
+                document.Hidden.Add(key);
+                document.Marks[key] = new UiHiddenMark { By = Clip(scope.DisplayName ?? "", 200), At = clock.GetUtcNow() };
+            }
             document.Hidden.Sort(StringComparer.Ordinal);
             return document;
         }, cancellationToken);
@@ -389,13 +397,26 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
             IReadOnlyList<ActiveExtension<IUiContributionProvider>> resolved;
             try { resolved = resolver.ResolveAll<IUiContributionProvider>(PluginExtensionPoints.UiContributions); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { resolved = []; }
-            if (!resolved.Any(r => r.PluginId == pluginId)) return new UiThemePluginState(true, UiThemeWithheld.NotSelected, null);
+            // The key an administrator adds to the selection to switch the themes on (the dialog's "Switch on and use it").
+            var selectionKey = contributions.Select(c => c.Key).OrderBy(k => k, StringComparer.Ordinal).First();
+            if (!resolved.Any(r => r.PluginId == pluginId)) return new UiThemePluginState(true, UiThemeWithheld.NotSelected, null) { SelectionKey = selectionKey };
             var themes = (await EntriesAsync(new AccessScope { IsAuthenticated = false, DisplayName = "theme" }, cancellationToken))
                 .Where(e => e.Provider.PluginId == pluginId && e.View.Kind == UiContributionKinds.Theme).Select(e => e.View).ToList();
-            if (themes.Count == 0) return new UiThemePluginState(true, UiThemeWithheld.Unavailable, null);
-            if (themes.Any(t => t.Available && !t.Hidden)) return new UiThemePluginState(true, null, null);
-            if (themes.Any(t => t.Available)) return new UiThemePluginState(true, UiThemeWithheld.Hidden, null);
-            return new UiThemePluginState(true, UiThemeWithheld.Unavailable, themes.Select(t => t.Problem).FirstOrDefault(p => p is not null));
+            if (themes.Count == 0) return new UiThemePluginState(true, UiThemeWithheld.Unavailable, null) { SelectionKey = selectionKey };
+            if (themes.Any(t => t.Available && !t.Hidden)) return new UiThemePluginState(true, null, null) { SelectionKey = selectionKey };
+            if (themes.Any(t => t.Available))
+            {
+                // Hidden for everyone: the available themes an administrator hid, and who hid the first of them and when.
+                var hiddenKeys = themes.Where(t => t.Available && t.Hidden).Select(t => t.Key).ToList();
+                UiHiddenMark? mark = null;
+                try { state.GetCached<UiHiddenDocument>(HiddenDocument).Marks.TryGetValue(hiddenKeys[0], out mark); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { mark = null; }
+                return new UiThemePluginState(true, UiThemeWithheld.Hidden, null)
+                {
+                    SelectionKey = selectionKey, HiddenKeys = hiddenKeys, HiddenBy = mark?.By is { Length: > 0 } by ? by : null, HiddenAt = mark?.At,
+                };
+            }
+            return new UiThemePluginState(true, UiThemeWithheld.Unavailable, themes.Select(t => t.Problem).FirstOrDefault(p => p is not null)) { SelectionKey = selectionKey };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
         catch (Exception ex) when (ex is not OutOfMemoryException)
