@@ -1,11 +1,13 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {easeInOut, mix, progress} from '../../../shared/anim';
+import {easeInOut, progress} from '../../../shared/anim';
 import {Caption} from '../../../shared/components/Caption';
 import {useSceneFrame} from '../../../shared/components/Pace';
 import {Window} from '../../../shared/components/Window';
 import {C, FONT} from '../../../shared/theme';
 import {GinCapture} from './GinCapture';
+import {browserMotion} from '../browserMotion';
+import {IndexingMath} from './IndexingMath';
 
 // StagesJson for Gin run dc158e1c-0430-4091-8bed-8a02f135785c, from the showcase database.
 // Counts are interpolated between its recorded endpoints; these beat positions are editorial, not a clock.
@@ -120,8 +122,7 @@ export const Indexing: React.FC<{duration: number}> = ({duration}) => {
   return (
     <AbsoluteFill style={{perspective: 2400}}>
       <Window width={1108} height={806} url="localhost/indexing/runs/dc158e1c-0430-4091-8bed-8a02f135785c"
-        glow={0.5 * enter} style={{left: 717, top: 142, opacity: enter, transformOrigin: '22% 50%',
-          transform: `translateY(${(1 - enter) * 54}px) rotateY(${mix(-13, -3, enter) - push * 1.6}deg) rotateX(${mix(5, 1.5, enter)}deg)`}}>
+        glow={0.5 * enter} style={{left: 717, top: 142, ...browserMotion(enter, time, settle)}}>
         <div style={{position: 'absolute', inset: 0, font: `500 23px ${FONT.ui}`, color: C.text, fontVariantNumeric: 'tabular-nums',
           transformOrigin: '20% 36%', transform: `scale(${1 + push * 0.035})`}}>
           {/* The original title prefix survives the crop. The project-specific pixels and all worker rows are outside the slice. */}
@@ -160,7 +161,8 @@ export const Indexing: React.FC<{duration: number}> = ({duration}) => {
         </div>
       </Window>
       <Caption index={1} kicker="Indexing" lines={['From files', {text: 'to an index.', accent: true}]}
-        sub="Watch Gin’s files become searchable passages." width={550} size={72} />
+        sub="Watch Gin’s files become searchable passages." top={-170} width={550} size={72} />
+      <IndexingMath time={time} />
     </AbsoluteFill>
   );
 };
