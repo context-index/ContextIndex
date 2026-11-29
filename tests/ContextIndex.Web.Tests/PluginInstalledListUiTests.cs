@@ -162,8 +162,14 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
     [InlineData("admin/plugins")]
     [InlineData("admin/plugins?tab=installed")]
     [InlineData("admin/plugins#plugin-assemblies")]
-    public void Installed_routes_keep_the_inventory_and_keyboard_operable_controls(string path)
+    public async Task Installed_routes_keep_the_inventory_and_keyboard_operable_controls(string path)
     {
+        var reveal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        this.context.JSInterop.Setup<bool>("ci.reveal", invocation =>
+        {
+            if (Equals(invocation.Arguments.FirstOrDefault(), "plugin-assemblies")) reveal.TrySetResult();
+            return true;
+        }).SetResult(true);
         this.context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/" + path);
         var cut = this.context.Render<PluginsPage>();
         cut.WaitForAssertion(() =>
@@ -172,9 +178,9 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
             Assert.Equal("true", One(cut, "#plugin-assemblies button[data-ui-key=all]").GetAttribute("aria-pressed"));
             Assert.Equal("button", One(cut, "#plugin-assemblies [data-ui-key=built-in]").LocalName);
             Assert.NotEmpty(All(cut, "[data-ui-id='admin.plugins.installed.built-in.open'][href]"));
-            if (path.Contains('#', StringComparison.Ordinal))
-                Assert.Contains(this.context.JSInterop.Invocations, i => i.Identifier == "ci.reveal" && Equals(i.Arguments[0], "plugin-assemblies"));
         }, TestHost.Wait);
+        // OnAfterRender can reveal the section after the last DOM change.
+        if (path.Contains('#', StringComparison.Ordinal)) await reveal.Task.WaitAsync(TestHost.Wait, Xunit.TestContext.Current.CancellationToken);
     }
 
     [Theory]

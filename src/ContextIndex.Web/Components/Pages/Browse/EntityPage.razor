@@ -368,7 +368,6 @@ else
 
     private async Task TabChangedAsync(string key)
     {
-        CountFeature("explore.entity.tab." + key);
         activeTab = key;
         await LoadActiveTabAsync();
     }

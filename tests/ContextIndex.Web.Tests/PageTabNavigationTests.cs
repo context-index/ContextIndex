@@ -22,12 +22,7 @@ public sealed class PageTabNavigationTests
         var localizer = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
         var navigation = context.Services.GetRequiredService<NavigationManager>();
         navigation.NavigateTo("/reports" + suffix);
-        var cut = context.Render<LinkedTabs>(p => p
-            .Add(c => c.PageId, "reports")
-            .Add(c => c.Label, localizer["Reports"].Value)
-            .Add(c => c.Items, ReportsPage.ReportTabs(localizer))
-            .Add(c => c.Anchors, ReportsPage.ReportAnchors)
-            .Add(c => c.ChildContent, key => builder => builder.AddContent(0, key)));
+        var cut = PageTabAssertions.Render(context, "reports", ReportsPage.ReportTabs);
         Assert.Equal(expected, cut.Find("[role=tabpanel]").TextContent);
         Assert.Equal("reports.tab." + expected, cut.Find("[role=tab][tabindex='0']").GetAttribute("data-ui-id"));
         Assert.Equal("horizontal", cut.Find("[role=tablist]").GetAttribute("data-ci-roving"));

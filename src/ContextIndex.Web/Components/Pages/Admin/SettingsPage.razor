@@ -28,8 +28,10 @@
     else
     {
         <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
-        <PluginTabs PageId="admin.settings" UserKey="@CurrentScope?.UserId" Label="@L["Settings"]">
-            <TabPanel Key="general" UiId="admin.settings.tab.general" Title="@L["General"]">
+        <div class="ci-tabset">
+        <PageTabs PageId="admin.settings" Label="@L["Settings"]" Items="Views" KeepMounted="true" Context="panel">
+            @if (panel == "general")
+            {
                     <Section Title="@L["IndexingDefaults"]" ErrorCount="@ErrorCountFor("DefaultIntervalMinutes", "WatchDebounceSeconds", "MaxRetryAttempts", "MaxFileSizeKb")">
                         <div class="ci-form-grid" style="--ci-min:200px">
                             <Select TValue="IndexingMode" @bind-Value="settings.DefaultIndexingMode" Label="@L["DefaultIndexingMode"]" Id="settings-default-indexing-mode">
@@ -106,8 +108,9 @@
                 </Section>
                 @* The installation's settings of plugins (extension point ui-contributions, kind settings, scope global; saved per section). *@
                 <PluginSettingsSlot Scope="@ContextIndex.Core.Plugins.UiSettingsScopes.Global" UiId="admin.settings.plugin-settings" />
-            </TabPanel>
-            <TabPanel Key="indexing-search" UiId="admin.settings.tab.indexing-search" Title="@L["SettingsTabIndexingSearch"]">
+            }
+            @if (panel == "indexing-search")
+            {
                     <Section Title="@L["SearchDefaults"]" ErrorCount="@ErrorCountFor("DefaultSearchMode", "SearchDefaultPageSize", "SearchMaxPageSize", "SearchTestFilePenaltyPercent", "ChunkTargetCharacters", "ChunkMaxCharacters")">
                         <div class="ci-form-grid" style="--ci-min:160px">
                             <Select TValue="string" @bind-Value="settings.DefaultSearchMode" Id="settings-default-search-mode" Error="@ErrorFor("DefaultSearchMode")" Label="@L["DefaultSearchMode"]">
@@ -202,8 +205,9 @@
                             <NumberField TValue="int" @bind-Value="settings.GraphMaxNodeLimit" Id="settings-graph-max-node-limit" Error="@ErrorFor("GraphMaxNodeLimit")" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" />
                         </div>
                     </Section>
-            </TabPanel>
-            <TabPanel Key="privacy-retention" UiId="admin.settings.tab.privacy-retention" Title="@L["PrivacyRetention"]">
+            }
+            @if (panel == "privacy-retention")
+            {
                 <Section Title="@L["PrivacyRetention"]" ErrorCount="@ErrorCountFor("UsageRetentionDays", "AuditRetentionDays", "DiagnosticsRetentionDays", "TokenAnalyticsRawRetentionDays")"
                          data-testid="settings-privacy-retention" data-ui-id="admin.settings.privacy-retention">
                     @* What this section covers (records kept on this server) and what it does not (the anonymous usage statistics). *@
@@ -235,8 +239,9 @@
                         <div class="ci-cluster"><Button Href="/admin/usage-statistics" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Chart" data-testid="settings-usage-statistics-link">@L["UsageStatsOpen"]</Button></div>
                     </div>
                 </Section>
-            </TabPanel>
-            <TabPanel Key="code-extensions" UiId="admin.settings.tab.code-extensions" Title="@L["SettingsTabCodeExtensions"]">
+            }
+            @if (panel == "code-extensions")
+            {
                 <Section Title="@L["FileTypes"]" ErrorCount="@ErrorCountFor("DocumentationExtensions", "CodeExtensions", "GlobalExcludePatterns")">
                     <div class="ci-form-grid" style="--ci-min:280px">
                         <TextField Immediate="true" @bind-Value="documentationExtensions" Id="settings-documentation-extensions" Error="@ErrorFor("DocumentationExtensions")" Label="@L["DocumentationExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
@@ -245,8 +250,9 @@
                     <TextField Immediate="true" @bind-Value="excludePatterns" Id="settings-global-exclude-patterns" Error="@ErrorFor("GlobalExcludePatterns")" Label="@L["GlobalExcludePatterns"]" Lines="8" HelperText="@L["ExcludePatternsHint"]" Mono="true" />
                 </Section>
                 <CodeExtensionRegistries />
-            </TabPanel>
-        </PluginTabs>
+            }
+        </PageTabs>
+        </div>
         <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Info">@L["SettingsApplyHint"]</Callout>
     }
 </div>

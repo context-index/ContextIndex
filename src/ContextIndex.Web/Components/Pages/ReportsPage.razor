@@ -32,7 +32,7 @@
         </div>
     </Card>
 
-    <LinkedTabs PageId="reports" Label="@L["Reports"]" Items="@ReportTabs(L)" Anchors="ReportAnchors" Context="tab">
+    <PageTabs PageId="reports" Label="@L["Reports"]" Items="ReportTabs" PanelClass="ci-stack" FocusHeading="true" Context="tab">
         @if (loading && stats is null)
         {
             <Card><Skeleton Lines="6" /></Card>
@@ -140,7 +140,7 @@
                     break;
             }
         }
-    </LinkedTabs>
+    </PageTabs>
 </div>
 
 @code {

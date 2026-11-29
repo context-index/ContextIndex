@@ -1,9 +1,17 @@
+using ContextIndex.Web.Components.UI;
 using ContextIndex.Infrastructure.Updates;
 
 namespace ContextIndex.Web.Components.Pages.Admin;
 
 public partial class UpdatesPage
 {
+    internal static readonly PageTab[] Views =
+    [
+        new("current", "UpdatesTabCurrent"),
+        new("available", "Available"),
+        new("history", "ResourceHistory"),
+    ];
+
     private bool countedUpgrade;
 
     private void OnTabViewed(string tab)

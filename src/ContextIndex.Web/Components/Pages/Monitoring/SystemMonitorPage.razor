@@ -58,7 +58,7 @@
             <Callout Tone="Tone.Warning" Title="@warning.Title" data-testid="usage-warning">@warning.Text</Callout>
         }
 
-        <LinkedTabs PageId="monitoring.system" Label="@L["NavSystemMonitor"]" Items="@MonitorTabs(L)" Anchors="MonitorAnchors" Context="tab">
+        <PageTabs PageId="monitoring.system" Label="@L["NavSystemMonitor"]" Items="MonitorTabs" PanelClass="ci-stack" FocusHeading="true" Context="tab">
             @if (tab == "overview")
             {
                 <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="resource-kpis">
@@ -150,7 +150,7 @@
             {
                 <PluginSlot Kind="@ContextIndex.Core.Plugins.UiContributionKinds.Section" Slot="@ContextIndex.Core.Plugins.UiSlots.SystemMonitor" UiId="monitoring.system.plugin-sections" />
             }
-        </LinkedTabs>
+        </PageTabs>
     }
     @if (snapshot is null)
     {
@@ -202,7 +202,7 @@
     /// "/#cpu" (the home page). js/ci.js scrolls to the section, records the fragment and focuses the section heading.
     /// </summary>
     private string SectionLink(string id) =>
-        this.Navigation.GetUriWithQueryParameter("tab", MonitorAnchors[id]).Split('#')[0] + "#" + id;
+        this.Navigation.GetUriWithQueryParameter("tab", MonitorTabs.First(tab => tab.ContainsAnchor(id)).Key).Split('#')[0] + "#" + id;
 
     private bool LiveRunning => selection.IsLive && !paused && subscribed && !Visibility.Hidden;
 

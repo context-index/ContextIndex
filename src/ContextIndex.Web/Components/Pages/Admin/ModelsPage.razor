@@ -1,6 +1,6 @@
 @page "/admin/models"
 @attribute [Authorize(Policy = Policies.Administrator)]
-@inherits ModelTabsPageBase
+@inherits AppComponentBase
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
 @using ContextIndex.Core.Auditing
 @using ContextIndex.Core.Plugins
@@ -18,7 +18,7 @@
 
 <BrandedPageTitle>@L["EmbeddingModels"]</BrandedPageTitle>
 
-<div class="ci-page ci-stack-lg" data-ci-model-tabs data-ui-id="admin.models">
+<div class="ci-page ci-stack-lg" data-ui-id="admin.models">
     <PageHeader Title="@L["EmbeddingModels"]" Subtitle="@L["EmbeddingModelsSubtitle"]">
         @if (ActiveTab is ModelsTab or "providers")
         {
@@ -27,10 +27,10 @@
     </PageHeader>
 
     <div class="ci-tabset">
-    <TabBar Items="PageTabs" Label="@L["EmbeddingModels"]" Active="@ActiveTab" ActiveChanged="SelectTab"
-            IdPrefix="models-tab" UiIdPrefix="admin.models.tab." PanelId="models-panel" Variant="line" Class="ci-tabs-scroll" />
-    <div class="ci-tabpanel ci-stack-lg" id="models-panel" role="tabpanel" aria-labelledby="@($"models-tab-{ActiveTab}")">
-    @if (ActiveTab == ModelsTab)
+    <PageTabs PageId="admin.models" Items="TabsWithCount" Label="@L["EmbeddingModels"]" Context="active"
+                LegacyTab="LegacyTab" UsagePrefix="models.tabs." IdPrefix="models-tab" PanelId="models-panel"
+                PanelClass="ci-tabpanel ci-stack-lg" FocusHeading="true" SelectionUrl="TabUrl" Viewed="TabViewedAsync">
+    @if (active == ModelsTab)
     {
     <div class="ci-stack-lg">
     <Callout Tone="Tone.Info">@L["ModelChangeHint"]</Callout>
@@ -178,7 +178,7 @@
 
     </div>
     }
-    else if (ActiveTab == "providers")
+    else if (active == "providers")
     {
         <Section Id="providers" Title="@L["ModelTabsProviders"]">
             <input type="search" class="ci-input" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="providerQuery" @bind:event="oninput" />
@@ -194,7 +194,7 @@
             </ul>
         </Section>
     }
-    @if (ActiveTab is ModelsTab or "providers")
+    @if (active is ModelsTab or "providers")
     {
     <Section Id="profiles" data-ui-id="admin.models.models-tab.profiles" Title="@L["EmbeddingProfiles"]" Flush="true">
         <input class="ci-input" type="search" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="profileQuery" @bind:event="oninput" />
@@ -299,7 +299,7 @@
     }
     else
     {
-        <EmbeddingHardwarePanel VectorSpacesOnly="@(ActiveTab == ProjectsTab)" ShowConsistency="@(ActiveTab == ProjectsTab || RequestedTab == "hardware")" Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
+        <EmbeddingHardwarePanel VectorSpacesOnly="@(active == ProjectsTab)" ShowConsistency="@(active == ProjectsTab || RequestedTab == "hardware")" Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
                                 OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync" OnUnload="UnloadAsync"
                                 OnCancelLoad="CancelLoadAsync" LoadingNow="hardwareLoadingNow" CancellingLoads="hardwareCancelling"
                                 OnIdleUnloadChange="IdleUnloadChangedAsync" OnConsistencyChange="ConsistencyChangedAsync" OnSessionsChange="SessionsChangedAsync"
@@ -308,7 +308,7 @@
                                 OnRefresh="() => LoadHardwareAsync(refresh: true)" DirectMlDownload="directMlDownload" DirectMlBusy="directMlBusy"
                                 OnDirectMlDownload="DownloadDirectMlAsync" OnDirectMlInstall="InstallDirectMlAsync" OnDirectMlRemove="RemoveDirectMlAsync"
                                 OnDirectMlCloseLicense="() => directMlDownload = null" />
-        @if (ActiveTab == HardwareTab)
+        @if (active == HardwareTab)
         {
             <NpuAccelerationPanel />
             <PluginAccelerationSection />
@@ -322,7 +322,7 @@
         </Section>
         }
     }
-    </div>
+    </PageTabs>
     </div>
 </div>
 
@@ -501,14 +501,10 @@
     private bool overviewLoading;
     private string? overviewError;
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnParametersSet()
     {
         search = string.IsNullOrWhiteSpace(SearchParameter) ? null : SearchParameter;
         modelFilter = string.IsNullOrWhiteSpace(ModelParameter) ? null : ModelParameter;
-        var previous = previousTab;
-        previousTab = ActiveTab;
-        if (ActiveTab == ProjectsTab && !overviewLoading && (overview is null || previous != ActiveTab)) await LoadOverviewAsync();
-        if (ActiveTab == HardwareTab && previous is not null && previous != ActiveTab) await LoadHardwareAsync(refresh: false);
     }
 
     private void UpdateUrl() => Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>

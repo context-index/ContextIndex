@@ -1,7 +1,7 @@
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
 @page "/admin/ai-models"
 @attribute [Authorize(Policy = Policies.Administrator)]
-@inherits ModelTabsPageBase
+@inherits AppComponentBase
 @using ContextIndex.Core.Projects
 @using ContextIndex.Infrastructure.Chat
 @using ContextIndex.Modules.Chat
@@ -22,7 +22,7 @@
 
 <BrandedPageTitle>@L["NavAiModels"]</BrandedPageTitle>
 
-<div class="ci-page ci-stack-lg" data-ci-model-tabs data-testid="ai-models-page" data-ui-id="admin.ai-models">
+<div class="ci-page ci-stack-lg" data-testid="ai-models-page" data-ui-id="admin.ai-models">
     <PageHeader Title="@L["NavAiModels"]" Subtitle="@L["AiSubtitle"]">
         <Button Href="/chat" Variant="ButtonVariant.Secondary" Icon="@Icons.Chat">@L["AiOpenChat"]</Button>
     </PageHeader>
@@ -46,10 +46,10 @@
             <Callout Tone="Tone.Neutral" Icon="@Icons.Ban" data-testid="ai-disabled-by-config">@L.Localize(ContextIndex.Core.Text.ServiceMessages.ChatDisabledByConfiguration)</Callout>
         }
 
-        <TabBar Items="PageTabs" Label="@L["NavAiModels"]" Active="@ActiveTab" ActiveChanged="SelectTab"
-                UiIdPrefix="admin.ai-models.tab." IdPrefix="ai-models-tab" PanelId="ai-models-panel" Variant="line" Class="ci-tabs-scroll" />
-        <div class="ci-stack-lg" id="ai-models-panel" role="tabpanel" aria-labelledby="@($"ai-models-tab-{ActiveTab}")">
-        @if (ActiveTab == "loaded")
+        <PageTabs PageId="admin.ai-models" Items="Views" Label="@L["NavAiModels"]" Context="active"
+                LegacyTab="LegacyTab" UsagePrefix="ai-models.tabs." IdPrefix="ai-models-tab" PanelId="ai-models-panel"
+                PanelClass="ci-stack-lg" @ref="pageTabs" FocusHeading="true" PrepareAnchor="PrepareRuntimeAnchor" SelectionUrl="TabUrl">
+        @if (active == "loaded")
         {
         <Section Title="@L["AiStatus"]" Description="@L["AiStatusHint"]" Id="runtime" data-testid="ai-status">
             <div class="ci-ai-status">
@@ -99,9 +99,9 @@
             </div>
         </Section>
         }
-        @if (ActiveTab is "find" or "installed")
+        @if (active is "find" or "installed")
         {
-        <Section Title="@L["AiCatalog"]" Description="@L["AiCatalogHint", settings.ContextLength]" Id="@(ActiveTab == "installed" ? "ai-installed-catalog" : "ai-catalog")" data-testid="ai-catalog">
+        <Section Title="@L["AiCatalog"]" Description="@L["AiCatalogHint", settings.ContextLength]" Id="@(active == "installed" ? "ai-installed-catalog" : "ai-catalog")" data-testid="ai-catalog">
             @if (overview.MirrorConfigured)
             {
                 <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Server">@L["AiMirrorConfigured"]</Callout>
@@ -111,10 +111,10 @@
                 <FilterChip Label="@L["AiFilterCanThink"]" Icon="@Icons.Lightbulb" Pressed="thinkingOnly" OnClick="() => thinkingOnly = !thinkingOnly" data-testid="ai-filter-thinking" />
                 <FilterChip Label="@L["AiFilterReadsImages"]" Icon="@Icons.Image" Pressed="visionOnly" OnClick="ToggleVisionFilter" Title="@L["AiFilterReadsImagesHint"]"
                             data-testid="ai-filter-vision" data-ui-id="admin.ai-models.catalog.filter-reads-images" />
-                <span class="ci-help" role="status" data-testid="ai-catalog-count">@L["AiCatalogShown", VisibleCatalog.Count, CatalogForTab.Count()]</span>
+                <span class="ci-help" role="status" data-testid="ai-catalog-count">@L["AiCatalogShown", VisibleCatalog(active).Count, CatalogForTab(active).Count()]</span>
             </div>
             <div class="ci-ai-catalog">
-                @foreach (var entry in VisibleCatalog)
+                @foreach (var entry in VisibleCatalog(active))
                 {
                     var model = entry.Model;
                     var installed = entry.Installed;
@@ -231,7 +231,7 @@
             </div>
         </Section>
         }
-        @if (ActiveTab == "installed")
+        @if (active == "installed")
         {
         <Section Title="@L["AiOtherModels"]" Description="@L["AiOtherModelsHint", overview.ModelsDirectory]" Id="ai-other-models" data-testid="ai-other-models">
             @if (overview.OtherInstalled.Count == 0)
@@ -288,7 +288,7 @@
             }
         </Section>
         }
-        @if (ActiveTab == "find")
+        @if (active == "find")
         {
         @* Hugging Face: one button opens the search as a large master-detail dialog (results on the start side, the selected repository with its
            files, model card and the license step on the other); downloads started from it are listed here. *@
@@ -394,7 +394,7 @@
             </Dialog>
         </Section>
         }
-        @if (ActiveTab == "settings")
+        @if (active == "settings")
         {
         <Section Title="@L["AiSettings"]" Description="@L["AiSettingsHint"]" Id="ai-settings" data-testid="ai-settings">
             <form class="ci-stack" @onsubmit="SaveSettingsAsync">
@@ -646,7 +646,7 @@
             <CodeBlock Code="@OfflineInstructions" Language="text" Title="@L["AiOffline"]" MaxHeight="220px" />
         </Section>
         }
-        </div>
+        </PageTabs>
     }
 </div>
 
@@ -833,8 +833,8 @@
         if (visionOnly) CountFeature("ai-models.filter-vision");
     }
 
-    private IReadOnlyList<ChatCatalogEntryView> VisibleCatalog =>
-        CatalogForTab.Where(c => MatchesSearch(c.Model.DisplayName, c.Model.Id) && (!thinkingOnly || c.Model.Reasoning) && (!visionOnly || c.Model.Vision == true || c.Installed?.Vision == true)).ToList();
+    private IReadOnlyList<ChatCatalogEntryView> VisibleCatalog(string active) =>
+        CatalogForTab(active).Where(c => MatchesSearch(c.Model.DisplayName, c.Model.Id) && (!thinkingOnly || c.Model.Reasoning) && (!visionOnly || c.Model.Vision == true || c.Installed?.Vision == true)).ToList();
 
     private IReadOnlyList<InstalledChatModel> VisibleOther =>
         (overview?.OtherInstalled ?? []).Where(m => MatchesSearch(m.DisplayName, m.FileName) && (!thinkingOnly || CapabilitiesOf(m).Reasoning) && (!visionOnly || m.Vision == true)).ToList();
@@ -982,33 +982,6 @@
 
     /// <summary>The models with their own runtime fields (the panel's hints link to them, others to the settings for all models).</summary>
     private IReadOnlyCollection<string> ConfigurableModels => RuntimeModelChoices.Select(m => m.Ref).ToHashSet(StringComparer.Ordinal);
-
-    /// <summary>
-    /// A link from another page to a runtime setting (<c>/admin/ai-models#ai-rt-default-parallel-input</c>, e.g. from the chat's "Increase
-    /// parallel chats"): the field exists only once the page has loaded, so it is scrolled to and focused then (once).
-    /// </summary>
-    private string? handledFragment;
-
-    private async Task FocusFragmentAsync()
-    {
-        if (overview is null || handledFragment == Navigation.Uri) return;
-        if (runtimeStatus is null && RuntimeSettingAnchors.IsRuntimeField(Fragment)) return;
-        handledFragment = Navigation.Uri;
-        var fragment = new Uri(Navigation.Uri).Fragment.TrimStart('#');
-        if (fragment.Length == 0) return;
-        if (fragment == "ai-status") fragment = "runtime";
-        // A model's own field is in its editor: open it (the dialog focuses the field).
-        if (RuntimeSettingAnchors.ModelOf(Uri.UnescapeDataString(fragment), RuntimeModelChoices.Select(m => m.Ref)) is { } model)
-        {
-            EditModel((model, Uri.UnescapeDataString(fragment)));
-            StateHasChanged();
-            return;
-        }
-        try { await JS.InvokeAsync<bool>("ci.goToFragment", Uri.UnescapeDataString(fragment), false); }
-        catch (JSException) { }
-        catch (JSDisconnectedException) { }
-        catch (InvalidOperationException) { }
-    }
 
     private ModelMemoryEstimate? EstimateOf(string reference, int slots) =>
         ChatModelRef.TryParse(reference, out var model) ? RuntimeEvents.EstimateMemory(model, draft, slots) : null;
@@ -1193,7 +1166,7 @@
     /// <summary>A model card's link to one of the model's own settings: its editor opens with that field focused.</summary>
     private void EditModel((string Model, string Field) request)
     {
-        if (ActiveTab != "settings") SelectTab("settings");
+        pageTabs?.Select("settings");
         editingModel = request.Model;
         editingField = request.Field;
     }
@@ -1605,7 +1578,6 @@
             runtimePoller.Start(RuntimeInterval);
         }
         await base.OnAfterRenderAsync(firstRender);
-        await FocusFragmentAsync();
         if (focusAfterRender is not { } id) return;
         focusAfterRender = null;
         try { await JS.InvokeAsync<bool>("ci.form.focusField", id); }

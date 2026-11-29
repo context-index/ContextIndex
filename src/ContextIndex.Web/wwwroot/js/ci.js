@@ -200,16 +200,18 @@ function focusElement(element, select) {
  * (pages load their data after the navigation), scrolls it to the middle, moves the focus there and highlights it for a moment
  * (ci-reveal-flash; no animation with reduced motion). Gives up after the timeout. Returns at once.
  */
-function reveal(id, timeoutMs = 10000) {
+function reveal(id, timeoutMs = 10000, current = null) {
     if (!id) return false;
     const started = Date.now();
     const attempt = () => {
+        if (current && !current()) return;
         const element = document.getElementById(id);
         if (!element) {
             if (Date.now() - started < timeoutMs) setTimeout(attempt, 100);
             return;
         }
         setTimeout(() => {
+            if (current && !current()) return;
             const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             element.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
             if (!isFocusable(element)) element.setAttribute("tabindex", "-1");
@@ -565,12 +567,14 @@ document.documentElement.addEventListener("click", (event) => {
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
     const id = fragmentOf(link);
-    if (id === null || (id && !document.getElementById(id) && document.querySelector(".ci-page-tabs"))) return;
-    event.preventDefault();
-    if (id && !document.getElementById(id) && document.querySelector("[data-ci-model-tabs]") && window.Blazor) {
+    if (id === null) return;
+    const target = id && document.getElementById(id);
+    if (id && (!target || target.closest("[data-page-tab][hidden]")) && document.querySelector("[data-ci-page-tabs]") && window.Blazor) {
+        event.preventDefault();
         window.Blazor.navigateTo(location.pathname + location.search + "#" + encodeURIComponent(id));
         return;
     }
+    event.preventDefault();
     goToFragment(id);
 });
 
@@ -844,18 +848,28 @@ const pluginFeatures = {
     technical() { return stored("ci-plugin-feature-names") === "1"; },
     setTechnical(show) { store("ci-plugin-feature-names", show ? "1" : null); }
 };
-// Remembered page tabs. read(page, user) / write(page, user, key): per user (null user = nothing remembered); read(storageKey) /
-// write(storageKey, key): a key the caller already made user-specific.
+// Import a signed-in user's existing selection when upgrading from a previous page wrapper.
 const pageTabs = {
+    focus(id, address, tabId, heading) {
+        // A browser can have moved on while Blazor was awaiting data, storage or the panel render.
+        const current = () => {
+            const focusedTab = document.activeElement?.closest("[data-ci-page-tabs] [role=tab]");
+            return location.href === address && (!focusedTab || focusedTab.id === tabId);
+        };
+        if (!current()) return true;
+        return heading ? goToFragment(id, false) : reveal(id, 10000, current);
+    },
     anchorTab(id) {
         return document.getElementById(id)?.closest("[data-page-tab]")?.dataset.pageTab ?? null;
     },
     read(page, user) {
-        if (user === undefined) return stored(page);
-        return user ? stored("ci.tab." + user + "." + page) : null;
+        if (!user) return null;
+        const current = stored("ci.tab." + user + "." + page);
+        if (current !== null) return current;
+        if (page === "admin.models" || page === "admin.ai-models") return stored("ci-tab:" + user + ":" + page.slice(6));
+        return stored("ci.page-tab." + user + "." + page) ?? stored("ci-page-tab:" + user + ":" + page);
     },
     write(page, user, key) {
-        if (key === undefined) { store(page, user); return; }
         if (user) store("ci.tab." + user + "." + page, key);
     }
 };

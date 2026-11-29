@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Components.Authorization;
 using Bunit;
 using ContextIndex.Web.Components.UI;
 using Microsoft.AspNetCore.Components;
@@ -8,26 +10,41 @@ namespace ContextIndex.Web.Tests;
 
 internal static class PageTabAssertions
 {
+    internal static IRenderedComponent<PageTabs> Render(BunitContext context, string pageId, IReadOnlyList<PageTab> items,
+        Action<ComponentParameterCollectionBuilder<PageTabs>>? configure = null, string? user = null, string? label = null)
+    {
+        context.JSInterop.Setup<bool>("ci.pageTabs.focus", _ => true).SetResult(true);
+        return context.Render<PageTabs>(p =>
+        {
+            p.Add(c => c.PageId, pageId)
+                .Add(c => c.Label, label ?? pageId)
+                .Add(c => c.Items, items)
+                .Add(c => c.ChildContent, key => builder => builder.AddContent(0, key));
+            if (user is not null)
+            {
+                var identity = new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, user)], "test");
+                p.AddCascadingValue(Task.FromResult(new AuthenticationState(new ClaimsPrincipal(identity))));
+            }
+            configure?.Invoke(p);
+        });
+    }
+
     internal static async Task CheckAsync(string route, string pageId, IReadOnlyList<PageTab> items,
         string suffix, string expected, string? remembered)
     {
         await using var context = TestHost.Create();
         var navigation = context.Services.GetRequiredService<NavigationManager>();
         if (remembered is not null)
-            context.JSInterop.Setup<string?>("ci.pageTabs.read", _ => true).SetResult(remembered);
+            context.JSInterop.Setup<string?>("ci.pageTabs.read", pageId, "reader").SetResult(remembered);
         navigation.NavigateTo(route + suffix);
         var previous = CultureInfo.CurrentUICulture;
         try
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
-            var cut = context.Render<PageTabs>(parameters => parameters
-                .Add(p => p.Items, items)
-                .Add(p => p.PageId, pageId)
-                .Add(p => p.Label, "عرض")
-                .Add(p => p.ChildContent, key => builder => builder.AddContent(0, key)));
+            var cut = Render(context, pageId, items, user: "reader");
             cut.WaitForAssertion(() => Assert.Equal(expected, cut.Find("[role=tabpanel]").TextContent.Trim()));
             if (suffix.StartsWith('#'))
-                Assert.Equal(suffix[1..], context.JSInterop.VerifyInvoke("ci.reveal").Arguments[0]);
+                Assert.Equal(suffix[1..], context.JSInterop.VerifyInvoke("ci.pageTabs.focus").Arguments[0]);
             var selected = cut.Find("[aria-selected=true]");
             Assert.Equal(pageId + ".tab." + expected, selected.GetAttribute("data-ui-id"));
             Assert.Equal("0", selected.GetAttribute("tabindex"));

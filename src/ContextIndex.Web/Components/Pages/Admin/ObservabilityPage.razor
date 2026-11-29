@@ -32,8 +32,10 @@
     {
         <form class="ci-stack" novalidate @onsubmit="SaveAsync" @onsubmit:preventDefault data-testid="obs-form">
             <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
-        <PluginTabs PageId="admin.observability" UserKey="@CurrentScope?.UserId" Label="@L["NavObservability"]">
-            <TabPanel Key="status" UiId="admin.observability.tab.status" Title="@L["Status"]">
+        <div class="ci-tabset">
+        <PageTabs PageId="admin.observability" Label="@L["NavObservability"]" Items="Views" KeepMounted="true" Context="panel">
+            @if (panel == "status")
+            {
                 <div class="ci-grid-2" data-testid="obs-status">
                     <Section Title="@L["ObsExportStatus"]" data-ui-id="admin.observability.export-status">
                         <div class="ci-stack ci-stack-sm">
@@ -140,8 +142,9 @@
                             }
                         </div>
                     </Section>
-            </TabPanel>
-            <TabPanel Key="export" UiId="admin.observability.tab.export" Title="@L["ObsExportTitle"]">
+            }
+            @if (panel == "export")
+            {
                 <Section Title="@L["ObsExportTitle"]" Description="@L["ObsExportHint"]" data-ui-id="admin.observability.export" ErrorCount="@ErrorCountFor("Endpoint", "Protocol", "Headers", "ExportIntervalSeconds")">
                     <div class="ci-stack">
                         <Checkbox Switch="true" Label="@L["ObsExportEnabled"]" Description="@L["ObsExportEnabledHint"]" @bind-Value="edit.ExportEnabled" Id="obs-export-enabled" />
@@ -257,14 +260,16 @@
                         </div>
                     </Section>
                 </div>
-            </TabPanel>
-            <TabPanel Key="exported" UiId="admin.observability.tab.exported" Title="@L["ObsExportedTitle"]">
+            }
+            @if (panel == "exported")
+            {
                         <Section Title="@L["ObsPrivacyTitle"]" Description="@L["ObsPrivacyHint"]" data-ui-id="admin.observability.privacy">
                             <Checkbox Switch="true" Label="@L["ObsIncludeUserNames"]" Description="@L["ObsIncludeUserNamesHint"]" @bind-Value="edit.IncludeUserNames" Id="obs-user-names" />
                         </Section>
                 <ExportedSignalsSection Signals="exported" Failed="exportedFailed" />
-            </TabPanel>
-            <TabPanel Key="grafana" UiId="admin.observability.tab.grafana" Title="@L["ObsGrafanaSetup"]">
+            }
+            @if (panel == "grafana")
+            {
                 <Section Title="@L["ObsGrafanaSetup"]" Description="@L["ObsGrafanaSetupHint"]">
                     <div class="ci-cluster">
                         <Button Href="/admin/observability?tab=export" Variant="ButtonVariant.Secondary">@L["ObsExportTitle"]</Button>
@@ -274,8 +279,9 @@
                         }
                     </div>
                 </Section>
-            </TabPanel>
-        </PluginTabs>
+            }
+        </PageTabs>
+        </div>
             <div class="ci-savebar" role="region" aria-label="@L["SaveChanges"]">
                 <Button Variant="ButtonVariant.Ghost" OnClick="LoadAsync" Class="ci-push">@L["DiscardChanges"]</Button>
                 <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Save" Loading="saving" data-testid="obs-save" data-ui-id="admin.observability.save-bar.save">@L["Save"]</Button>

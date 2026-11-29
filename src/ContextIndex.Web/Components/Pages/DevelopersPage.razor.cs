@@ -12,11 +12,6 @@ namespace ContextIndex.Web.Components.Pages;
 
 public partial class DevelopersPage
 {
-    private static readonly IReadOnlyDictionary<string, string> DeveloperAnchors = new Dictionary<string, string>
-    {
-        ["local-client"] = "local", ["remote-client"] = "remote", ["tools-title"] = "local", ["http-api"] = "api",
-    };
-
     private string toolSearch = "";
     private IReadOnlyList<DeveloperToolInfo> tools = [];
     private IEnumerable<DeveloperToolInfo> FilteredTools => this.tools.Where(t =>
@@ -24,14 +19,13 @@ public partial class DevelopersPage
         this.ToolText(t).Contains(this.toolSearch, StringComparison.CurrentCultureIgnoreCase) ||
         (t.Plugin ?? this.L["ExtensionPointBuiltIn"].Value).Contains(this.toolSearch, StringComparison.CurrentCultureIgnoreCase));
 
-    private IReadOnlyList<TabItem> DeveloperTabs =>
+    internal static readonly PageTab[] DeveloperTabs =
     [
-        new("local", this.L["LocalStdioTab"]),
-        new("remote", this.L["RemoteHttpTab"]),
-        new("cli", this.L["Trigger_Cli"]),
-        new("api", this.L["Trigger_Api"]),
+        new("local", "LocalStdioTab", "local-client", "tools-title"),
+        new("remote", "RemoteHttpTab", "remote-client"),
+        new("cli", "Trigger_Cli"),
+        new("api", "Trigger_Api", "http-api"),
     ];
-
 
     /// <summary>The tools of the MCP server, read from the tool type so the directory always matches what agents see.</summary>
     private static readonly IReadOnlyList<DeveloperToolInfo> BuiltInTools = typeof(KnowledgeTools)

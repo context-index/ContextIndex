@@ -3,7 +3,6 @@ using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Web.Components.UI;
 using Microsoft.AspNetCore.Components;
-using Microsoft.JSInterop;
 
 namespace ContextIndex.Web.Components.Pages.Admin;
 
@@ -11,19 +10,23 @@ public partial class ModelsPage
 {
     private string providerQuery = "";
     private string profileQuery = "";
-    private string? focusedAddress;
-    private string? previousTab;
+    private string? viewedTab;
+    private string ActiveTab => this.viewedTab ?? ModelsTab;
 
-    protected override string PageKey => "models";
-    protected override TabItem[] PageTabs =>
+    [SupplyParameterFromQuery(Name = "tab")]
+    public string? RequestedTab { get; set; }
+
+    private PageTab[] TabsWithCount => [.. Views[..^1], Views[^1] with { Count = this.overview?.Projects.Count }];
+
+    internal static readonly PageTab[] Views =
     [
-        new(ModelsTab, this.L["EmbeddingModels"]),
-        new("providers", this.L["ModelTabsProviders"]),
-        new(HardwareTab, this.L["PluginStoreCategory_acceleration"]),
-        new(ProjectsTab, this.L["VectorSpacesTitle"], this.overview?.Projects.Count)
+        new(ModelsTab, "EmbeddingModels"),
+        new("providers", "ModelTabsProviders"),
+        new(HardwareTab, "PluginStoreCategory_acceleration"),
+        new(ProjectsTab, "VectorSpacesTitle")
     ];
 
-    protected override string? LegacyTab(string value) => value switch
+    internal static string? LegacyTab(string value) => value switch
     {
         "hardware" or "plugin-acceleration" => HardwareTab,
         "projects" or "vector-spaces" or "embedding-fallback-policy" => ProjectsTab,
@@ -32,15 +35,22 @@ public partial class ModelsPage
         _ => null
     };
 
-    protected override void SelectTab(string key)
+    private async Task TabViewedAsync(string key)
     {
-        var uri = this.Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+        var previous = this.viewedTab;
+        this.viewedTab = key;
+        if (key == ProjectsTab && !this.overviewLoading && (this.overview is null || previous != key)) await this.LoadOverviewAsync();
+        if (key == HardwareTab && previous is not null && previous != key) await this.LoadHardwareAsync(refresh: false);
+    }
+
+    private string TabUrl(string key)
+    {
+        return this.Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
         {
             ["tab"] = key,
             ["q"] = key == ProjectsTab ? this.search : null,
             ["model"] = key == ProjectsTab ? this.modelFilter : null
         });
-        this.Navigation.NavigateTo(uri.Split('#')[0]);
     }
 
     private IEnumerable<IEmbeddingProviderFactory> VisibleFactories => this.Embeddings.Factories
@@ -64,18 +74,4 @@ public partial class ModelsPage
         OpenAiCompatibleEmbeddingProviderFactory => "OpenAI API (LM Studio, llama.cpp, vLLM)",
         _ => factory.DisplayName
     };
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        await base.OnAfterRenderAsync(firstRender);
-        if (this.Fragment.Length == 0 || this.focusedAddress == this.Navigation.Uri) return;
-        var js = this.PageServices.GetRequiredService<IJSRuntime>();
-        var address = this.Navigation.Uri;
-        try
-        {
-            if (await js.InvokeAsync<bool>("ci.goToFragment", this.Fragment, false))
-                this.focusedAddress = address;
-        }
-        catch (JSDisconnectedException) { }
-    }
 }

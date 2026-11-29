@@ -38,8 +38,10 @@
     else
     {
         var check = status.LastCheck;
-        <PluginTabs PageId="admin.updates" UserKey="@CurrentScope?.UserId" Label="@L["NavUpdates"]" ActiveChanged="OnTabViewed">
-            <TabPanel Key="current" UiId="admin.updates.tab.current" Title="@L["UpdatesTabCurrent"]">
+        <div class="ci-tabset">
+        <PageTabs PageId="admin.updates" Label="@L["NavUpdates"]" Viewed="OnTabViewed" Items="Views" KeepMounted="true" Context="panel">
+            @if (panel == "current")
+            {
                     <Section Title="@L["UpdInstalled"]">
                         <dl class="ci-facts" data-testid="update-installed">
                             <div><dt>@L["Version"]</dt><dd class="ci-mono" data-testid="installed-version">@status.Installed.Version</dd></div>
@@ -90,8 +92,9 @@
                         <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" data-testid="update-save">@L["Save"]</Button>
                     </div>
                 </Section>
-            </TabPanel>
-            <TabPanel Key="available" UiId="admin.updates.tab.available" Title="@L["Available"]">
+            }
+            @if (panel == "available")
+            {
                 <div data-testid="update-availability" data-state="@StateName">
                     @if (!status.AllowedByConfiguration)
                     {
@@ -219,14 +222,16 @@
                         }
                     </Section>
                 }
-            </TabPanel>
-            <TabPanel Key="history" UiId="admin.updates.tab.history" Title="@L["ResourceHistory"]">
+            }
+            @if (panel == "history")
+            {
                 <Section Title="@L["UpdReleaseNotes"]" data-testid="update-release-notes">
                     <TextField Immediate="true" @bind-Value="releaseSearch" Label="@L["Search"]" />
                     <ReleaseTimeline Releases="FilteredTimeline" InstalledVersion="@status.Installed.Semantic.Core" LatestVersion="@status.Latest?.Version" />
                 </Section>
-            </TabPanel>
-        </PluginTabs>
+            }
+        </PageTabs>
+        </div>
     }
 </div>
 
