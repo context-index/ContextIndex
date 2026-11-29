@@ -1,13 +1,16 @@
 @using ContextIndex.Modules.Knowledge
 
-<Section Description="@Hint" Flush="true" Class="ci-table-section">
+<Section Id="@Id" Description="@Hint" Flush="true" Class="ci-table-section">
     <TitleContent>@Title <Badge>@Items.Count</Badge></TitleContent>
     <ChildContent>
-        <RelationshipTable Items="Items" OtherHeader="@OtherHeader" Caption="@Title" />
+        <RelationshipTable Searchable="true" Items="Items" OtherHeader="@OtherHeader" Caption="@Title" />
     </ChildContent>
 </Section>
 
 @code {
+    [Parameter]
+    public string? Id { get; set; }
+
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public string? Hint { get; set; }
     [Parameter, EditorRequired] public IReadOnlyList<RelationshipItem> Items { get; set; } = [];
