@@ -48,6 +48,7 @@ public sealed class ObservabilityTests(SeededServerFixture fixture, PlaywrightFi
         await Expect(Page.Locator(".obs-group")).ToHaveCountAsync(ContextIndex.Core.Diagnostics.TelemetryCatalog.Groups.Count);
         await ShootAsync("observability-en");
 
+        await Page.Locator("[data-ui-id='admin.observability.tab.export']").ClickAsync();
         var interval = Page.Locator("#obs-interval");
         await interval.FillAsync("2");
         // The warning shows while typing, before the field loses focus.
@@ -69,6 +70,7 @@ public sealed class ObservabilityTests(SeededServerFixture fixture, PlaywrightFi
             Assert.Contains(audit, a => a.Actor == AppServer.AdminUser || a.Actor.Length > 0);
         }
 
+        await Page.Locator("[data-ui-id='admin.observability.tab.status']").ClickAsync();
         // Automatic deletion needs its own confirmation.
         await Page.Locator("#obs-app-retention").FillAsync("30");
         await Page.Locator("#obs-app-retention").BlurAsync();
@@ -135,6 +137,7 @@ public sealed class ObservabilityTests(SeededServerFixture fixture, PlaywrightFi
         await GotoAsync("/culture/set?culture=ar&returnUrl=%2Fadmin%2Fobservability");
         await WaitForLoadedAsync();
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await Page.Locator("[data-ui-id='admin.observability.tab.export']").ClickAsync();
         await Expect(Page.Locator(".obs-group").First).ToBeVisibleAsync();
         await ShootAsync("observability-ar");
         await Page.SetViewportSizeAsync(390, 844);
