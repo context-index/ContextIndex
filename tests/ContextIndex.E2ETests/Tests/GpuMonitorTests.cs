@@ -81,6 +81,7 @@ public sealed class GpuMonitorTests(GpuMonitorTests.GpuServerFixture fixture, Pl
         await Expect(cards.First).ToHaveAttributeAsync("data-ui-key", "accel:accel0");
         Assert.Equal(["accel:accel0", "luid:0x00000000_0x00028dca"], await KeysAsync(cards));
         // The tile counts GPUs and NPUs.
+        await OpenTabAsync("monitoring.system", "overview");
         await Expect(Page.GetByTestId("gpu-tile")).ToContainTextAsync("4 GPUs and 2 NPUs, busiest GPU engine");
         await AssertHealthyAsync();
     }
@@ -97,6 +98,7 @@ public sealed class GpuMonitorTests(GpuMonitorTests.GpuServerFixture fixture, Pl
         await Page.GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fmonitoring%2Fsystem");
         await WaitForInteractiveAsync();
         await WaitForLoadedAsync();
+        await OpenTabAsync("monitoring.system", "gpu");
         var section = Page.Locator("[data-ui-id='monitoring.system.gpu']");
         await Expect(section.Locator("[data-testid=gpu-cards] > [data-ui-id='monitoring.system.gpu.card']")).ToHaveCountAsync(2);
         // Open the integrated GPU (its dedicated memory is the 228 KB window of the report).
@@ -169,6 +171,7 @@ public sealed class GpuMonitorTests(GpuMonitorTests.GpuServerFixture fixture, Pl
         await WaitForInteractiveAsync();
         await WaitForLoadedAsync();
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+        await OpenTabAsync("monitoring.system", "gpu");
         var section = Page.Locator("[data-ui-id='monitoring.system.gpu']");
         await Expect(section.Locator("[data-ui-key='luid:0x00000000_0x00028dca'] [data-testid=gpu-kind]").First).ToHaveTextAsync("وحدة GPU مدمجة");
         await section.Locator("[data-ui-key='accel:accel0'] [data-testid=gpu-row-toggle]").ClickAsync();

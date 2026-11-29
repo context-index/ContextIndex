@@ -87,11 +87,13 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await Page.GetByRole(AriaRole.Button, new() { Name = "Index now" }).ClickAsync();
         await ExpectSnackbarAsync("Indexing of Shop system queued.");
 
+        await OpenTabAsync("projects.id", "indexing");
         var runs = Page.GetByTestId("runs-table");
         await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Succeeded", new() { Timeout = 60_000 });
         await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Manual");
         await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Administrator");
         // Statistics refresh when the run completes (live update, no reload).
+        await OpenTabAsync("projects.id", "overview");
         await Expect(Page.Locator(".ci-stat").Filter(new() { HasText = "Documents" }).First.Locator(".ci-stat-value")).Not.ToHaveTextAsync(new Regex("^\\s*0\\s*$"));
 
         await GotoAsync("/indexing?project=shop");
@@ -234,6 +236,7 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await ConfirmDialogAsync("Full rebuild");
         await ExpectSnackbarAsync("Indexing of Rebuild me queued.");
 
+        await OpenTabAsync("projects.id", "indexing");
         var latest = Page.GetByTestId("runs-table").Locator("tbody tr").First;
         await Expect(latest).ToContainTextAsync("Full rebuild");
         await Expect(latest).ToContainTextAsync("Succeeded", new() { Timeout = 60_000 });

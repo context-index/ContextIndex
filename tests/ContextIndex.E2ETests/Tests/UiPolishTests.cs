@@ -274,6 +274,7 @@ public sealed class UiPolishTests(UiPolishFixture fixture, PlaywrightFixture pla
     {
         Assert.SkipUnless(Fixture.GitAvailable, "The git CLI is not installed.");
         await OpenAsync("/projects/" + UiPolishFixture.DetachedProject, culture);
+        await OpenTabAsync("projects.id", "sources");
         var folder = Page.GetByTestId("folder-editor").First;
         await Expect(folder.GetByText(counts)).ToBeVisibleAsync();
         await Expect(folder).ToContainTextAsync(detached);

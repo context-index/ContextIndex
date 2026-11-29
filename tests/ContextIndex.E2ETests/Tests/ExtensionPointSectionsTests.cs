@@ -22,6 +22,7 @@ public sealed class ExtensionPointSectionsTests(SeededServerFixture fixture, Pla
     {
         await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fprojects%2Fshop");
         await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex("/projects/shop$"));
+        await OpenTabAsync("projects.id", "search");
         var spaces = Page.Locator("[data-ui-id='projects.id.vector-spaces']");
         var compositions = Page.Locator("[data-ui-id='projects.id.compositions']");
         await Expect(spaces.GetByTestId("vector-spaces-no-builder")).ToBeVisibleAsync();
@@ -29,7 +30,11 @@ public sealed class ExtensionPointSectionsTests(SeededServerFixture fixture, Pla
         await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.rollback']")).ToBeDisabledAsync();
         await Expect(spaces.Locator("#vector-space-project option[value='shop']")).ToHaveCountAsync(1);
         await Expect(spaces.GetByTestId("vector-spaces-empty")).ToBeVisibleAsync();
-        await Expect(spaces.Locator("[data-ui-id='projects.id.vector-spaces.search-backend']")).ToHaveCountAsync(0);
+        // The built-in backend stays visible. Without a plugin the project can only inherit that default.
+        var backend = spaces.Locator("[data-ui-id='projects.id.vector-spaces.search-backend']");
+        await Expect(backend).ToBeVisibleAsync();
+        await Expect(backend).ToHaveValueAsync("");
+        await Expect(backend.Locator("option")).ToHaveCountAsync(1);
         await Expect(compositions.GetByTestId("compositions-no-plugin")).ToBeVisibleAsync();
         await Expect(compositions.Locator("[data-ui-id='projects.id.compositions.new']")).ToBeDisabledAsync();
         await Expect(compositions.GetByTestId("compositions-empty")).ToBeVisibleAsync();
@@ -112,6 +117,7 @@ public sealed class ExtensionPointSectionsTests(SeededServerFixture fixture, Pla
         try
         {
             await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fprojects%2Fshop");
+            await OpenTabAsync("projects.id", "search");
             var spaces = Page.Locator("[data-ui-id='projects.id.vector-spaces']");
             var compositions = Page.Locator("[data-ui-id='projects.id.compositions']");
             await Expect(spaces.Locator("#vector-space-project")).ToHaveValueAsync(SeededServerFixture.ShopProject);

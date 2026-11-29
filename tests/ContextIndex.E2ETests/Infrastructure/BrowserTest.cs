@@ -142,6 +142,15 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         await WaitForInteractiveAsync();
     }
 
+    protected Task OpenTabAsync(string pageId, string tabId) =>
+        OpenTabAsync(this.Page.Locator($"[data-ui-id='{pageId}.tab.{tabId}']"));
+
+    protected static async Task OpenTabAsync(ILocator tab)
+    {
+        await tab.ClickAsync();
+        await Expect(tab).ToHaveAttributeAsync("aria-selected", "true");
+    }
+
     protected Task WaitForInteractiveAsync() => WaitForInteractiveAsync(Page);
 
     /// <summary>

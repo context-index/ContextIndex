@@ -52,9 +52,11 @@ public sealed class ConsoleFlowTests(ServerFixture fixture, PlaywrightFixture pl
         await Page.GetByRole(AriaRole.Button, new() { Name = "Create and start indexing" }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/projects/flow-shop$"));
         await ExpectSnackbarAsync("Project created. Indexing has been queued.");
+        await OpenTabAsync("projects.id", "sources");
         await Expect(Page.GetByTestId("folder-editor")).ToHaveCountAsync(2);
 
         // Indexing completes (live update of the run history, no reload).
+        await OpenTabAsync("projects.id", "indexing");
         var runs = Page.GetByTestId("runs-table");
         await Expect(runs.Locator("tbody tr").First).ToContainTextAsync("Succeeded", new() { Timeout = 90_000 });
 

@@ -197,7 +197,9 @@
     @if (active is ModelsTab or "providers")
     {
     <Section Id="profiles" data-ui-id="admin.models.models-tab.profiles" Title="@L["EmbeddingProfiles"]" Flush="true">
-        <input class="ci-input" type="search" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="profileQuery" @bind:event="oninput" />
+        <div class="ci-section-inset">
+            <input class="ci-input" type="search" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="profileQuery" @bind:event="oninput" />
+        </div>
         <DataTable Items="VisibleProfiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="320px" Key="p => p.Id" TestId="profile-table">
             <HeaderContent>
                 <SortHeader Title="@L["Name"]" SortBy="p => p.DisplayName" />

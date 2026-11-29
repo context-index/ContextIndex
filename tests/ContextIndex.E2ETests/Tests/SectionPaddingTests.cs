@@ -11,13 +11,20 @@ namespace ContextIndex.E2ETests.Tests;
 public sealed class SectionPaddingTests(SeededServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
 {
-    private static readonly string[] Pages =
+    private static readonly string[] TabbedPages =
     [
-        "/admin/plugins", "/admin/plugins/settings", "/admin/settings", "/admin/models", "/admin/ai-models", "/admin/ai-models/events", "/admin/audit", "/admin/database",
-        "/admin/database-connections", "/admin/diagnostics", "/admin/logs", "/admin/monitoring", "/admin/notifications", "/admin/oauth-clients",
-        "/admin/observability", "/admin/sign-in", "/admin/updates", "/admin/usage-statistics", "/admin/users", "/account/api-keys",
-        "/account/notifications", "/account/profile", "/account/usage", "/monitoring/api", "/monitoring/chat", "/monitoring/mcp",
-        "/monitoring/models", "/monitoring/search", "/monitoring/system", "/operations", "/indexing", "/projects",
+        "/admin/settings", "/admin/models", "/admin/ai-models", "/admin/notifications", "/admin/observability", "/admin/updates",
+        "/projects/shop", "/projects/shop/statistics", "/explore/entity?key=table%3Asales.orders", "/explore/table?name=sales.Orders",
+        "/reports", "/monitoring/system", "/developers",
+    ];
+
+    private static readonly string[] OtherPages =
+    [
+        "/admin/plugins", "/admin/plugins/store", "/admin/plugins/features", "/admin/plugins/settings", "/admin/ai-models/events",
+        "/admin/audit", "/admin/database", "/admin/database-connections", "/admin/diagnostics", "/admin/logs", "/admin/monitoring",
+        "/admin/oauth-clients", "/admin/sign-in", "/admin/usage-statistics", "/admin/users", "/account/api-keys", "/account/notifications",
+        "/account/profile", "/account/usage", "/monitoring/api", "/monitoring/chat", "/monitoring/mcp", "/monitoring/models",
+        "/monitoring/search", "/operations", "/indexing", "/projects",
     ];
 
     /// <summary>
@@ -29,7 +36,7 @@ public sealed class SectionPaddingTests(SeededServerFixture fixture, PlaywrightF
           const found = [];
           for (const body of document.querySelectorAll('.ci-section-flush > .ci-section-body')) {
             const section = body.closest('.ci-section');
-            const card = section.getBoundingClientRect();
+            const sectionBounds = section.getBoundingClientRect();
             const blocks = body.querySelectorAll("p, label, input:not([type=hidden]), select, textarea, button, .ci-callout, .ci-empty, h3, h4, dl, .ci-field");
             for (const el of blocks) {
               if (el.closest('.ci-table-block, table, .ci-table-scroll, [role=tablist], .ci-tabs') || el.closest('.ci-section') !== section) continue;
@@ -37,6 +44,8 @@ public sealed class SectionPaddingTests(SeededServerFixture fixture, PlaywrightF
               if (r.width === 0 || r.height === 0 || style.visibility === 'hidden') continue;
               // The content box: a block's own padding counts as inset (a padded note), its border does not.
               const pad = el.matches('input, select, textarea, button, .ci-callout, .ci-empty') ? 0 : 1;
+              // Graph nodes pan within their own canvas. Its edges define their padding at every scroll position.
+              const card = el.closest('.ci-dgraph-stage')?.getBoundingClientRect() ?? sectionBounds;
               const inset = Math.min(r.left + pad * parseFloat(style.paddingLeft) - card.left, card.right - r.right + pad * parseFloat(style.paddingRight));
               if (inset < 8) {
                 const id = section.getAttribute('data-ui-id') ?? section.getAttribute('data-testid') ?? section.id ?? '?';
@@ -55,11 +64,40 @@ public sealed class SectionPaddingTests(SeededServerFixture fixture, PlaywrightF
         foreach (var width in new[] { 1200, 390 })
         {
             await Page.SetViewportSizeAsync(width, 1000);
-            foreach (var path in Pages)
+            foreach (var path in TabbedPages)
             {
                 await GotoAsync(path);
-                await Page.WaitForTimeoutAsync(400);
-                problems.AddRange((await Page.EvaluateAsync<string[]>(FlushViolations)).Select(p => $"{path} at {width} px: {p}"));
+                var tabs = this.Page.Locator("[data-ci-page-tabs]").GetByRole(AriaRole.Tab);
+                await Expect(tabs.First).ToBeVisibleAsync();
+                foreach (var tab in await tabs.AllAsync())
+                {
+                    await OpenTabAsync(tab);
+                    await CheckSectionsAsync();
+                }
+            }
+            foreach (var path in OtherPages)
+            {
+                await GotoAsync(path);
+                await CheckSectionsAsync();
+            }
+
+            async Task CheckSectionsAsync()
+            {
+                await WaitForLoadedAsync();
+                await MeasureAsync();
+                var tabs = this.Page.Locator("main [role=tablist]:not([data-ci-page-tabs])").GetByRole(AriaRole.Tab);
+                foreach (var tab in await tabs.AllAsync())
+                {
+                    await OpenTabAsync(tab);
+                    await WaitForLoadedAsync();
+                    await MeasureAsync();
+                }
+            }
+
+            async Task MeasureAsync()
+            {
+                var violations = await this.Page.EvaluateAsync<string[]>(FlushViolations);
+                problems.AddRange(violations.Select(p => $"{this.CurrentPath} at {width} px: {p}"));
             }
         }
         Assert.True(problems.Count == 0, "Blocks touch the card edge:\n" + string.Join("\n", problems));
