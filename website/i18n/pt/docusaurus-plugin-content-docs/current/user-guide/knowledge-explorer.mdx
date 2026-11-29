@@ -69,6 +69,8 @@ As relações inferidas estão ocultas por predefinição onde poderiam induzir 
 
 ## Uma entidade {#an-entity}
 
+A visão geral mostra definições, localizações e membros. As relações apresentam referências de entrada e saída. O rastreio permite seguir dependências, o impacto mostra o efeito de uma alteração e o diagrama permite explorar o grafo.
+
 Um clique numa entidade abre a respetiva página (`/explore/entity?key=…`).
 
 <Screenshot
@@ -89,8 +91,7 @@ Um clique numa entidade abre a respetiva página (`/explore/entity?key=…`).
 2. <span class="ci-ui" data-key="CopyKey">Copiar chave</span>, <span class="ci-ui" data-key="OpenTableView">Vista de tabela</span> (tabelas e vistas) e <span class="ci-ui" data-key="NavImpactAnalysis">Análise de impacto</span>.
 3. <span class="ci-ui" data-key="EvidenceFilters">Filtros de evidências</span>: <span class="ci-ui" data-key="IncludeInferred">Incluir inferidas</span>, <span class="ci-ui" data-key="ApprovedOnly">Apenas conhecimento aprovado</span>,
    <span class="ci-ui" data-key="CommittedOnly">Excluir alterações sem commit</span>.
-4. Os separadores <span class="ci-ui" data-key="Edges">Relações</span> (com o respetivo número), <span class="ci-ui" data-key="LogLevel_Trace">Rastreio</span>, <span class="ci-ui" data-key="Impact">Impacto</span>
-   e <span class="ci-ui" data-key="Diagram">Diagrama</span>.
+4. <span class="ci-ui" data-key="NavOverview">Vista geral</span> · <span class="ci-ui" data-key="Relationships">Relações</span> · <span class="ci-ui" data-key="Trace">Rastreio</span> · <span class="ci-ui" data-key="Impact">Impacto</span> · <span class="ci-ui" data-key="Diagram">Diagrama</span>.
 5. <span class="ci-ui" data-key="GxOutgoing">De saída</span>: <span class="ci-ui" data-key="OutgoingHint">Entidades de que esta depende ou para as quais aponta.</span>
 6. <span class="ci-ui" data-key="GxIncoming">De entrada</span>: <span class="ci-ui" data-key="IncomingHint">Entidades que referenciam esta.</span> Cada relação apresenta a sua <span
    class="ci-ui" data-key="RelationKind">Relação</span>, a outra entidade (<span class="ci-ui" data-key="CrossProject">entre projetos</span> quando está noutro projeto), a sua <span

@@ -50,7 +50,8 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Orders", Level = 1 })).ToBeVisibleAsync();
         await Expect(Page.GetByText("sales.Orders", new() { Exact = true }).First).ToBeVisibleAsync();
 
-        // Relationships (default tab): the stored procedure and service code reference the table.
+        await Expect(Page.Locator("[data-ui-id='explore.entity.tab.overview']")).ToHaveAttributeAsync("aria-selected", "true");
+        await Page.Locator("[data-ui-id='explore.entity.tab.relationships']").ClickAsync();
         var panel = Page.GetByRole(AriaRole.Tabpanel);
         await Expect(panel.GetByText(new Regex("^Incoming \\(\\d+\\)$"))).ToBeVisibleAsync();
         await Expect(panel).ToContainTextAsync("usp_CloseOrder");
