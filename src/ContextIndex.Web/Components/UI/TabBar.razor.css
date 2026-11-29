@@ -21,3 +21,6 @@
 .ci-tabs-line .ci-tab-selected { border-bottom-color: var(--ci-accent); color: var(--ci-text-strong); font-weight: 600; }
 .ci-tab-count { font-family: var(--ci-font-mono); font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
 .ci-tab-selected .ci-tab-count { color: var(--ci-text-2); }
+
+.ci-page-tabs { flex-wrap: nowrap; overflow-x: auto; }
+.ci-page-tabs .ci-tab { flex: none; }
