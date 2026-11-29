@@ -2957,6 +2957,25 @@
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Project feature map</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Savings report</value></data>
   <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Search reranker</value></data>
+  <data name="ExtensionPoint_npu-acceleration" xml:space="preserve"><value>NPU acceleration</value></data>
+  <data name="ExtensionPoint_top-bar-indicators" xml:space="preserve"><value>Top-bar indicators</value></data>
+  <data name="ExtensionPoint_notification-types" xml:space="preserve"><value>Notification types</value></data>
+  <data name="ExtensionPointDefault_mcp-tools" xml:space="preserve"><value>Built in: MCP offers the read-only tools of ContextIndex only.</value></data>
+  <data name="ExtensionPointDefault_vector-space-builder" xml:space="preserve"><value>Built in: changing a project's embedding model re-embeds it in place; search uses the new model once it is selected.</value></data>
+  <data name="ExtensionPointDefault_embedding-cache" xml:space="preserve"><value>Built in: each installation reuses only its own vectors (per database, by model and text).</value></data>
+  <data name="ExtensionPointDefault_vector-search" xml:space="preserve"><value>Built in: exact search in SQLite, pgvector (HNSW or exact) in PostgreSQL.</value></data>
+  <data name="ExtensionPointDefault_execution-providers" xml:space="preserve"><value>Built in: embeddings run on DirectML (Windows), CoreML (macOS) or the CPU; chat models on Vulkan or the CPU.</value></data>
+  <data name="ExtensionPointDefault_npu-acceleration" xml:space="preserve"><value>Built in: embedding models run on the CPU and the GPUs; the NPU is used only with a plugin that supports it.</value></data>
+  <data name="ExtensionPointDefault_branding" xml:space="preserve"><value>Built in: the ContextIndex name, logo, colours, e-mails and sign-in page.</value></data>
+  <data name="ExtensionPointDefault_indexing-schedule" xml:space="preserve"><value>Built in: queued runs start in order as workers become free, within the global indexing CPU budget.</value></data>
+  <data name="ExtensionPointDefault_indexing-analytics" xml:space="preserve"><value>Built in: the metrics of every run are stored with it and readable through the API; nothing else receives them.</value></data>
+  <data name="ExtensionPointDefault_project-partitioning" xml:space="preserve"><value>Built in: each project is searched on its own, or together with the projects a search names.</value></data>
+  <data name="ExtensionPointDefault_feature-map" xml:space="preserve"><value>Built in: no feature map; the knowledge explorer and the graph show entities, files and relationships.</value></data>
+  <data name="ExtensionPointDefault_savings-report" xml:space="preserve"><value>Built in: the savings are measured and stored locally; only the API shows them.</value></data>
+  <data name="ExtensionPointDefault_top-bar-indicators" xml:space="preserve"><value>Built in: the top bar shows the resource indicator only (CPU, RAM, the busiest GPU and, while NPU acceleration is active, the NPU).</value></data>
+  <data name="ExtensionPointDefault_search-reranker" xml:space="preserve"><value>Built in: search results keep the order of the hybrid ranking, without a reranking model.</value></data>
+  <data name="ExtensionPointDefault_ui-contributions" xml:space="preserve"><value>Built in: the pages of ContextIndex and the light theme only; no plugin pages, sections, cards, top-bar items, settings or themes.</value></data>
+  <data name="ExtensionPointDefault_notification-types" xml:space="preserve"><value>Built in: only the notification types of ContextIndex are listed and delivered.</value></data>
   <data name="RerankTitle" xml:space="preserve"><value>Search reranking</value></data>
   <data name="RerankHint" xml:space="preserve"><value>A reranker plugin re-orders the leading search results after the fused ranking, for example with a cross-encoder model.</value></data>
   <data name="RerankNoPlugins" xml:space="preserve"><value>No active plugin provides a search reranker. Search results keep the fused order.</value></data>
@@ -2995,11 +3014,11 @@
   <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Ask an administrator to install it from the plugin catalog (free).</value></data>
   <data name="DarkModeDialogText" xml:space="preserve"><value>Install it from the plugin catalog (free).</value></data>
   <data name="DarkModeDialogTitle" xml:space="preserve"><value>Dark Mode is a plugin</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Dark Mode is installed, but its theme is not switched on yet: select it under Administration → Plugins → Extension points. The theme then appears here within a few seconds, without a restart.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Dark Mode is installed, but its theme is hidden for everyone. Show it again under Administration → Plugins → UI contributions.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Dark Mode is installed, but it does not offer its theme right now, for example because of its licence or a check that is still running. Its card under Administration → Plugins shows why.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Dark Mode is installed, but its theme is not available right now. Ask an administrator to check it under Administration → Plugins.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Open the plugin settings</value></data>
+  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Dark Mode is installed, but its theme is not switched on yet: switch it on under Developers → Plugins → Extension points, in the row Plugin pages, sections, cards, settings and themes. The theme then appears here within a few seconds, without a restart.</value></data>
+  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Dark Mode is installed, but its theme is hidden for everyone. Show it again under Developers → Plugins → UI contributions.</value></data>
+  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Dark Mode is installed, but it does not offer its theme right now, for example because of its licence or a check that is still running. Its row under Developers → Plugins → Plugin assemblies shows why.</value></data>
+  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Dark Mode is installed, but its theme is not available right now. Ask an administrator to check it under Developers → Plugins.</value></data>
+  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Open Developers → Plugins</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Free plugin from the plugin catalog</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Dark theme</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>UI contributions</value></data>

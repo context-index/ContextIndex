@@ -2943,6 +2943,25 @@
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>خريطة ميزات المشروع</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>تقرير التوفير</value></data>
   <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>مُعيد ترتيب نتائج البحث</value></data>
+  <data name="ExtensionPoint_npu-acceleration" xml:space="preserve"><value>تسريع NPU</value></data>
+  <data name="ExtensionPoint_top-bar-indicators" xml:space="preserve"><value>مؤشرات الشريط العلوي</value></data>
+  <data name="ExtensionPoint_notification-types" xml:space="preserve"><value>أنواع الإشعارات</value></data>
+  <data name="ExtensionPointDefault_mcp-tools" xml:space="preserve"><value>مدمج: لا يوفّر MCP إلا أدوات ContextIndex للقراءة فقط.</value></data>
+  <data name="ExtensionPointDefault_vector-space-builder" xml:space="preserve"><value>مدمج: يؤدي تغيير نموذج التضمين في المشروع إلى إعادة حساب التضمينات في مكانها، ويستخدم البحث النموذج الجديد فور اختياره.</value></data>
+  <data name="ExtensionPointDefault_embedding-cache" xml:space="preserve"><value>مدمج: لا يعيد كل تثبيت استخدام إلا متجهاته (لكل قاعدة بيانات، حسب النموذج والنص).</value></data>
+  <data name="ExtensionPointDefault_vector-search" xml:space="preserve"><value>مدمج: بحث دقيق في SQLite، وpgvector (HNSW أو بحث دقيق) في PostgreSQL.</value></data>
+  <data name="ExtensionPointDefault_execution-providers" xml:space="preserve"><value>مدمج: تُحسب التضمينات عبر DirectML (Windows) أو CoreML (macOS) أو المعالج المركزي، وتعمل نماذج المحادثة عبر Vulkan أو المعالج المركزي.</value></data>
+  <data name="ExtensionPointDefault_npu-acceleration" xml:space="preserve"><value>مدمج: تعمل نماذج التضمين على المعالج المركزي ووحدات GPU، ولا تُستخدم وحدة NPU إلا مع مكوّن إضافي يدعمها.</value></data>
+  <data name="ExtensionPointDefault_branding" xml:space="preserve"><value>مدمج: اسم ContextIndex وشعاره وألوانه ورسائل البريد الإلكتروني وصفحة تسجيل الدخول.</value></data>
+  <data name="ExtensionPointDefault_indexing-schedule" xml:space="preserve"><value>مدمج: تبدأ عمليات الفهرسة المنتظرة بالترتيب كلما توفّر عامل، ضمن ميزانية المعالج المركزي العامة للفهرسة.</value></data>
+  <data name="ExtensionPointDefault_indexing-analytics" xml:space="preserve"><value>مدمج: تُخزَّن مقاييس كل عملية فهرسة معها ويمكن قراءتها عبر API، ولا تتلقاها أي جهة أخرى.</value></data>
+  <data name="ExtensionPointDefault_project-partitioning" xml:space="preserve"><value>مدمج: يُبحث في كل مشروع على حدة، أو مع المشاريع التي يحددها البحث.</value></data>
+  <data name="ExtensionPointDefault_feature-map" xml:space="preserve"><value>مدمج: لا توجد خريطة ميزات، ويعرض مستكشف المعرفة والرسم البياني الكيانات والملفات والعلاقات.</value></data>
+  <data name="ExtensionPointDefault_savings-report" xml:space="preserve"><value>مدمج: يُقاس التوفير ويُخزَّن محليًا، ولا يعرضه إلا API.</value></data>
+  <data name="ExtensionPointDefault_top-bar-indicators" xml:space="preserve"><value>مدمج: لا يعرض الشريط العلوي إلا مؤشر الموارد (المعالج المركزي والذاكرة العشوائية ووحدة GPU الأكثر انشغالًا، ووحدة NPU ما دام تسريعها مفعّلًا).</value></data>
+  <data name="ExtensionPointDefault_search-reranker" xml:space="preserve"><value>مدمج: تحتفظ نتائج البحث بترتيب الترتيب الهجين، دون نموذج لإعادة الترتيب.</value></data>
+  <data name="ExtensionPointDefault_ui-contributions" xml:space="preserve"><value>مدمج: صفحات ContextIndex والسمة الفاتحة فقط، دون صفحات أو أقسام أو بطاقات أو عناصر في الشريط العلوي أو إعدادات أو سمات من المكوّنات الإضافية.</value></data>
+  <data name="ExtensionPointDefault_notification-types" xml:space="preserve"><value>مدمج: لا تُعرض ولا تُرسل إلا أنواع الإشعارات المدمجة في ContextIndex.</value></data>
   <data name="RerankTitle" xml:space="preserve"><value>إعادة ترتيب نتائج البحث</value></data>
   <data name="RerankHint" xml:space="preserve"><value>يعيد مكوّن إضافي لإعادة الترتيب ترتيبَ أوائل نتائج البحث بعد الترتيب المدمج، مثلًا باستخدام نموذج cross-encoder.</value></data>
   <data name="RerankNoPlugins" xml:space="preserve"><value>لا يوفّر أي مكوّن إضافي نشط مُعيدَ ترتيب. تحتفظ نتائج البحث بالترتيب المدمج.</value></data>
@@ -7235,11 +7254,11 @@
   <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>اطلب من أحد المسؤولين تثبيته من دليل المكوّنات الإضافية (مجانًا).</value></data>
   <data name="DarkModeDialogText" xml:space="preserve"><value>ثبّته من دليل المكوّنات الإضافية (مجانًا).</value></data>
   <data name="DarkModeDialogTitle" xml:space="preserve"><value>الوضع الداكن مكوّن إضافي</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>الوضع الداكن مثبّت، لكن سمته لم تُفعَّل بعد: اختره في الإدارة ← المكوّنات الإضافية ← نقاط التوسعة. ستظهر السمة هنا خلال ثوانٍ قليلة دون الحاجة إلى إعادة التشغيل.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>الوضع الداكن مثبّت، لكن سمته مخفية عن الجميع. أظهِرها مجددًا في الإدارة ← المكوّنات الإضافية ← عناصر الواجهة من المكوّنات الإضافية.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>الوضع الداكن مثبّت، لكنه لا يوفّر سمته حاليًا لأسباب مثل الترخيص أو تحقق لم يكتمل بعد. تعرض بطاقته في الإدارة ← المكوّنات الإضافية السبب.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>الوضع الداكن مثبّت، لكن سمته غير متاحة حاليًا. اطلب من أحد المسؤولين التحقق منه في الإدارة ← المكوّنات الإضافية.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>فتح إعدادات المكوّن الإضافي</value></data>
+  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>الوضع الداكن مثبّت، لكن سمته لم تُشغَّل بعد: شغّلها من «المطورون ← المكوّنات الإضافية ← نقاط التوسعة»، في صف «صفحات وأقسام وبطاقات وإعدادات وسمات من المكوّنات الإضافية». ستظهر السمة هنا خلال ثوانٍ قليلة دون الحاجة إلى إعادة التشغيل.</value></data>
+  <data name="DarkModeDialogHidden" xml:space="preserve"><value>الوضع الداكن مثبّت، لكن سمته مخفية عن الجميع. أظهِرها مجددًا من «المطورون ← المكوّنات الإضافية ← عناصر الواجهة من المكوّنات الإضافية».</value></data>
+  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>الوضع الداكن مثبّت، لكنه لا يوفّر سمته حاليًا لأسباب مثل الترخيص أو تحقق لم يكتمل بعد. يعرض صفّه في «المطورون ← المكوّنات الإضافية ← تجميعات المكوّنات الإضافية» السبب.</value></data>
+  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>الوضع الداكن مثبّت، لكن سمته غير متاحة حاليًا. اطلب من أحد المسؤولين التحقق منه في «المطورون ← المكوّنات الإضافية».</value></data>
+  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>فتح «المطورون ← المكوّنات الإضافية»</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>مكوّن إضافي مجاني من دليل المكوّنات الإضافية</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>السمة الداكنة</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>عناصر الواجهة من المكوّنات الإضافية</value></data>

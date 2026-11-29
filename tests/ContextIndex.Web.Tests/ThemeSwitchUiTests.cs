@@ -291,7 +291,7 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
 
         var settings = One(cut, "[data-testid=dark-mode-dialog-settings]");
         Assert.Equal(link, DarkModePluginDialog.SettingsLink(withheld));
-        Assert.Contains("Open the plugin settings", settings.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Open Developers → Plugins", settings.TextContent, StringComparison.Ordinal);
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.installed-shown." + withheld));
         settings.Click();
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:theme.dark-mode-dialog.settings-opened"));
@@ -355,7 +355,7 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         One(cut, "[data-testid=theme-dark-mode]").Click();
 
         cut.WaitForAssertion(() => One(cut, "[data-testid=dark-mode-dialog-text]"), TestHost.Wait);
-        Assert.Equal("Dark Mode is installed, but its theme is not available right now. Ask an administrator to check it under Administration → Plugins.",
+        Assert.Equal("Dark Mode is installed, but its theme is not available right now. Ask an administrator to check it under Developers → Plugins.",
             One(cut, "[data-testid=dark-mode-dialog-text]").TextContent.Trim());
         Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-reason]"));
         Assert.Empty(All(cut, "[data-testid=dark-mode-dialog-settings]"));
@@ -376,7 +376,8 @@ public sealed partial class ThemeSwitchUiTests : IAsyncDisposable
         var text = One(cut, "[data-testid=dark-mode-dialog-text]").TextContent;
         Assert.Contains("الوضع الداكن مثبّت", text, StringComparison.Ordinal);
         Assert.Contains("نقاط التوسعة", text, StringComparison.Ordinal);
-        Assert.Contains("فتح إعدادات المكوّن الإضافي", One(cut, "[data-testid=dark-mode-dialog-settings]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("فتح «المطورون ← المكوّنات الإضافية»", One(cut, "[data-testid=dark-mode-dialog-settings]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("المطورون ← المكوّنات الإضافية ← نقاط التوسعة", text, StringComparison.Ordinal);
         Assert.DoesNotMatch(PhysicalSide(), cut.Markup);
     }
 

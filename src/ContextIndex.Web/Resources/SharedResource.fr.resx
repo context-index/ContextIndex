@@ -2943,6 +2943,25 @@
   <data name="ExtensionPoint_feature-map" xml:space="preserve"><value>Carte des fonctionnalités du projet</value></data>
   <data name="ExtensionPoint_savings-report" xml:space="preserve"><value>Rapport d'économies</value></data>
   <data name="ExtensionPoint_search-reranker" xml:space="preserve"><value>Réordonnanceur de recherche</value></data>
+  <data name="ExtensionPoint_npu-acceleration" xml:space="preserve"><value>Accélération NPU</value></data>
+  <data name="ExtensionPoint_top-bar-indicators" xml:space="preserve"><value>Indicateurs de la barre supérieure</value></data>
+  <data name="ExtensionPoint_notification-types" xml:space="preserve"><value>Types de notifications</value></data>
+  <data name="ExtensionPointDefault_mcp-tools" xml:space="preserve"><value>Intégré : MCP ne propose que les outils en lecture seule de ContextIndex.</value></data>
+  <data name="ExtensionPointDefault_vector-space-builder" xml:space="preserve"><value>Intégré : changer le modèle d'embedding d'un projet recalcule ses embeddings sur place ; la recherche utilise le nouveau modèle dès qu'il est sélectionné.</value></data>
+  <data name="ExtensionPointDefault_embedding-cache" xml:space="preserve"><value>Intégré : chaque installation ne réutilise que ses propres vecteurs (par base de données, selon le modèle et le texte).</value></data>
+  <data name="ExtensionPointDefault_vector-search" xml:space="preserve"><value>Intégré : recherche exacte dans SQLite, pgvector (HNSW ou exacte) dans PostgreSQL.</value></data>
+  <data name="ExtensionPointDefault_execution-providers" xml:space="preserve"><value>Intégré : les embeddings s'exécutent sur DirectML (Windows), CoreML (macOS) ou le CPU ; les modèles de chat sur Vulkan ou le CPU.</value></data>
+  <data name="ExtensionPointDefault_npu-acceleration" xml:space="preserve"><value>Intégré : les modèles d'embedding s'exécutent sur le CPU et les GPU ; le NPU n'est utilisé qu'avec un plugin qui le prend en charge.</value></data>
+  <data name="ExtensionPointDefault_branding" xml:space="preserve"><value>Intégré : le nom, le logo, les couleurs, les e-mails et la page de connexion de ContextIndex.</value></data>
+  <data name="ExtensionPointDefault_indexing-schedule" xml:space="preserve"><value>Intégré : les exécutions en file démarrent dans l'ordre à mesure que des workers se libèrent, dans la limite du budget CPU global de l'indexation.</value></data>
+  <data name="ExtensionPointDefault_indexing-analytics" xml:space="preserve"><value>Intégré : les métriques de chaque exécution sont enregistrées avec elle et lisibles via l'API ; rien d'autre ne les reçoit.</value></data>
+  <data name="ExtensionPointDefault_project-partitioning" xml:space="preserve"><value>Intégré : chaque projet est interrogé seul, ou avec les projets qu'une recherche désigne.</value></data>
+  <data name="ExtensionPointDefault_feature-map" xml:space="preserve"><value>Intégré : pas de carte des fonctionnalités ; l'explorateur de connaissances et le graphe montrent les entités, les fichiers et les relations.</value></data>
+  <data name="ExtensionPointDefault_savings-report" xml:space="preserve"><value>Intégré : les économies sont mesurées et enregistrées localement ; seule l'API les affiche.</value></data>
+  <data name="ExtensionPointDefault_top-bar-indicators" xml:space="preserve"><value>Intégré : la barre supérieure n'affiche que l'indicateur de ressources (CPU, RAM, le GPU le plus occupé et, tant que l'accélération NPU est active, le NPU).</value></data>
+  <data name="ExtensionPointDefault_search-reranker" xml:space="preserve"><value>Intégré : les résultats de recherche gardent l'ordre du classement hybride, sans modèle de réordonnancement.</value></data>
+  <data name="ExtensionPointDefault_ui-contributions" xml:space="preserve"><value>Intégré : uniquement les pages de ContextIndex et le thème clair ; aucune page, section, carte, élément de la barre supérieure, paramètre ni thème de plugin.</value></data>
+  <data name="ExtensionPointDefault_notification-types" xml:space="preserve"><value>Intégré : seuls les types de notifications de ContextIndex sont listés et envoyés.</value></data>
   <data name="RerankTitle" xml:space="preserve"><value>Réordonnancement de la recherche</value></data>
   <data name="RerankHint" xml:space="preserve"><value>Un plugin de réordonnancement réordonne les premiers résultats de recherche après le classement fusionné, par exemple avec un modèle cross-encoder.</value></data>
   <data name="RerankNoPlugins" xml:space="preserve"><value>Aucun plugin actif ne fournit de réordonnanceur. Les résultats de recherche gardent l'ordre fusionné.</value></data>
@@ -7235,11 +7254,11 @@
   <data name="DarkModeDialogAskAdmin" xml:space="preserve"><value>Demandez à un administrateur de l'installer depuis le catalogue de plugins (gratuit).</value></data>
   <data name="DarkModeDialogText" xml:space="preserve"><value>Installez-le depuis le catalogue de plugins (gratuit).</value></data>
   <data name="DarkModeDialogTitle" xml:space="preserve"><value>Le mode sombre est un plugin</value></data>
-  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Le mode sombre est installé, mais son thème n'est pas encore activé : sélectionnez-le sous Administration → Plugins → Points d'extension. Le thème apparaît ensuite ici en quelques secondes, sans redémarrage.</value></data>
-  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Le mode sombre est installé, mais son thème est masqué pour tout le monde. Affichez-le de nouveau sous Administration → Plugins → Contributions à l'interface.</value></data>
-  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Le mode sombre est installé, mais il ne propose pas son thème pour le moment, par exemple à cause de sa licence ou d'une vérification encore en cours. Sa carte sous Administration → Plugins en indique la raison.</value></data>
-  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Le mode sombre est installé, mais son thème n'est pas disponible pour le moment. Demandez à un administrateur de le vérifier sous Administration → Plugins.</value></data>
-  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Ouvrir les paramètres du plugin</value></data>
+  <data name="DarkModeDialogNotSelected" xml:space="preserve"><value>Le mode sombre est installé, mais son thème n'est pas encore activé : activez-le sous Développeurs → Plugins → Points d'extension, à la ligne Pages, sections, cartes, paramètres et thèmes des plugins. Le thème apparaît ensuite ici en quelques secondes, sans redémarrage.</value></data>
+  <data name="DarkModeDialogHidden" xml:space="preserve"><value>Le mode sombre est installé, mais son thème est masqué pour tout le monde. Affichez-le de nouveau sous Développeurs → Plugins → Contributions à l'interface.</value></data>
+  <data name="DarkModeDialogWithheld" xml:space="preserve"><value>Le mode sombre est installé, mais il ne propose pas son thème pour le moment, par exemple à cause de sa licence ou d'une vérification encore en cours. Sa ligne sous Développeurs → Plugins → Assemblies de plugins en indique la raison.</value></data>
+  <data name="DarkModeDialogInstalledAskAdmin" xml:space="preserve"><value>Le mode sombre est installé, mais son thème n'est pas disponible pour le moment. Demandez à un administrateur de le vérifier sous Développeurs → Plugins.</value></data>
+  <data name="DarkModeDialogOpenSettings" xml:space="preserve"><value>Ouvrir Développeurs → Plugins</value></data>
   <data name="ThemeDarkModeHint" xml:space="preserve"><value>Plugin gratuit du catalogue de plugins</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Thème sombre</value></data>
   <data name="UiContribTitle" xml:space="preserve"><value>Contributions à l'interface</value></data>
