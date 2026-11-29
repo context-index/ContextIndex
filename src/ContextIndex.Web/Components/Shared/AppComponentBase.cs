@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Projects;
@@ -17,8 +16,6 @@ namespace ContextIndex.Web.Components.Shared;
 /// </summary>
 public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
 {
-    // One gate per circuit: UiSession resolves permissions with the circuit's DbContext.
-    private static readonly ConditionalWeakTable<UiSession, SemaphoreSlim> SessionGates = new();
     private readonly CancellationTokenSource disposal = new();
     private readonly CancellationToken aborted;
     private bool disposed;
@@ -64,24 +61,8 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
 
     protected async Task<AccessScope> GetScopeAsync()
     {
-        var gate = SessionGates.GetValue(Session, _ => new SemaphoreSlim(1, 1));
-        var session = Session;
-        // Off the circuit's dispatcher: resolving the permissions reads the database (synchronously on SQLite) whenever the cached scope
-        // has expired, and every page and section load asks for it; on the dispatcher, a busy database (a large project's counts being
-        // read, an indexing run writing) would hold navigation and clicks for as long. The gate is released by the work itself, so a page
-        // left meanwhile never lets a second resolution use the circuit's database context at the same time.
-        CurrentScope = await CircuitWork.RunAsync(async ct =>
-        {
-            await gate.WaitAsync(ct);
-            try
-            {
-                return await session.GetScopeAsync(ct);
-            }
-            finally
-            {
-                gate.Release();
-            }
-        }, Aborted);
+        // SQLite permission reads can block synchronously. Keep them off the dispatcher.
+        CurrentScope = await CircuitWork.RunAsync(Session.GetScopeAsync, Aborted);
         return CurrentScope;
     }
 
