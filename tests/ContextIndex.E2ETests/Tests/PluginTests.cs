@@ -103,7 +103,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
         await GotoAsync("/admin/plugins");
         await Expect(Page.GetByText("Enabled for approved assemblies")).ToBeVisibleAsync();
-        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Not approved");
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Needs approval");
         await Expect(Card).ToContainTextAsync("Protocol Buffers (sample plugin)");
         await ExpandAsync();
         // The hash is shortened in the row's details; the full value is its data-value, its tooltip and what the copy button copies.
@@ -144,7 +144,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(dialog).ToBeHiddenAsync();
 
         // Active immediately: no restart, the analyzer is in the registry.
-        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Active");
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("In use");
         await ExpandAsync();
         await Expect(Card.Locator("[data-testid=plugin-contributions]")).ToContainTextAsync("content-analyzer:proto");
         await Expect(Card).ToContainTextAsync("Approved by Administrator");
@@ -171,7 +171,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Card.GetByTestId("plugin-revoke").ClickAsync();
         await ConfirmDialogAsync("Revoke");
         await ExpectSnackbarAsync("The plugin was deactivated");
-        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Not approved");
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Needs approval");
         await Expect(Registry.Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
         await Expect(approvals).ToHaveCountAsync(0);
         runsBefore = await RunCountAsync();
@@ -196,9 +196,12 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
         await Expect(Card).ToBeVisibleAsync();
         if (culture == "ar") await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
-        await ExpandAsync();
+        var expand = Card.GetByTestId("plugin-expand");
+        await expand.FocusAsync();
+        await expand.PressAsync("Enter");
+        await Expect(expand).ToHaveAttributeAsync("aria-expanded", "true");
         var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
-        foreach (var width in new[] { 1280, 390 })
+        foreach (var width in new[] { 1280, 390, 320 })
         {
             await Page.SetViewportSizeAsync(width, 1400);
             await Card.ScrollIntoViewIfNeededAsync();
@@ -222,7 +225,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
                   return {
                     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
                     inside: inside('[data-testid=plugin-expand]') && inside('[data-testid=plugin-status]') && inside('[data-testid=plugin-actions]')
-                      && inside('[data-testid=plugin-sha256]') && inside('[data-testid=plugin-license-short]'),
+                      && inside('[data-testid=plugin-sha256]'),
                   };
                 }
                 """);
@@ -302,7 +305,7 @@ public sealed class PluginConfigurationTests(ServerFixture fixture, PlaywrightFi
         await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
         await GotoAsync("/admin/plugins");
         await Expect(Page.GetByText("1 hash approved by configuration")).ToBeVisibleAsync();
-        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Active");
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("In use");
         await Card.GetByTestId("plugin-expand").ClickAsync();
         await Expect(Card).ToContainTextAsync("Approved by configuration");
         await Expect(Card).ToContainTextAsync("Loaded at startup.");

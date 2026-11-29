@@ -118,6 +118,12 @@ public static class SystemCommands
         yield return Api.Send("usage-statistics delete-data", "", "Delete the local usage statistics data.", "DELETE /api/v1/admin/usage-statistics/data", ["usage-statistics.deleted"],
             _ => "api/v1/admin/usage-statistics/data", confirm: _ => "Delete the local usage statistics data?");
 
+        yield return new("plugins status", "<plugin-id>", "Show the plugin lifecycle, contributions and next action.", CliModes.Remote, [],
+            "GET /api/v1/admin/plugins/{pluginId}/lifecycle", [], async c =>
+            {
+                c.PrintNode(await c.Remote.GetAsync($"api/v1/admin/plugins/{E(c.Argument(0, "plugin id"))}/lifecycle"));
+                return 0;
+            });
         yield return new("plugins list", "", "List plugin packages with status and publisher verification.", CliModes.Both, [], "GET /api/v1/admin/plugins", [], PluginsListAsync);
         yield return new("plugins install", "<package.cipkg>", "Install or update a plugin package (validated and signature-checked like an upload; it runs only after approval).",
             CliModes.Both, [CliOption.Flag("allow-unverified", "Local: accept a package without a trusted publisher signature."),

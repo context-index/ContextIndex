@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.IntegrationTests.OpenApi;
 
-public sealed class OpenApiFixture : ContextIndexWebFactory, IAsyncLifetime
+public sealed class OpenApiFixture : OpenApiTestFactory, IAsyncLifetime
 {
     public JsonElement Document { get; private set; }
 

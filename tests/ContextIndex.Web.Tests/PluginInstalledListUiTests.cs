@@ -110,9 +110,8 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
     private IRenderedComponent<PluginInstalledList> List(IReadOnlyList<PluginInfo> plugins, string? focus = null, IReadOnlyDictionary<string, string>? updates = null,
         Action<PluginInfo>? approved = null) =>
         context.Render<PluginInstalledList>(p => p
-            .Add(c => c.Plugins, plugins)
+            .Add(c => c.Plugins, plugins.Select(plugin => plugin with { Lifecycle = PluginLifecycle.Describe(plugin, [], updates?.GetValueOrDefault(plugin.ExpectedPluginId)) }).ToList())
             .Add(c => c.Focus, focus)
-            .Add(c => c.Updates, updates)
             .Add(c => c.OnApprove, (PluginInfo plugin) => approved?.Invoke(plugin)));
 
     private static IReadOnlyList<string> RowIds(IRenderedComponent<PluginInstalledList> cut) =>
@@ -171,8 +170,8 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         One(cut, "select[data-testid=plugin-installed-filter-status]").Change("");
 
         One(cut, "select[data-testid=plugin-installed-filter-license]").Change("needed");
-        Assert.All(All(cut, "[data-testid=plugin-license-short]"), b => Assert.Equal("needed", b.GetAttribute("data-state")));
-        Assert.Contains("License needed", One(cut, "[data-testid=plugin-license-short]").TextContent, StringComparison.Ordinal);
+        Assert.All(RowIds(cut), id => Assert.Equal("needed", PluginLifecycle.LicenceState(plugins.Single(p => p.ExpectedPluginId == id))));
+        Assert.Contains(All(cut, "[data-testid=plugin-status]"), chip => chip.TextContent.Trim() == "License needed");
         One(cut, "select[data-testid=plugin-installed-filter-license]").Change("");
 
         One(cut, "select[data-testid=plugin-installed-filter-publisher]").Change("Example GmbH");
@@ -196,7 +195,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         var cut = List([plugin, Plugin(2, dependencies: 3, dependenciesApproved: false)]);
 
         var row = One(cut, "[data-plugin-id='acme.plugin-001']");
-        Assert.Equal("Active", row.QuerySelector("[data-testid=plugin-status]")!.TextContent.Trim());
+        Assert.Equal("In use", row.QuerySelector("[data-testid=plugin-status]")!.TextContent.Trim());
         Assert.Contains("Acme", cut.Markup, StringComparison.Ordinal);
         One(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-expand]").Click();
         Assert.Equal("true", One(cut, "[data-plugin-id='acme.plugin-001'] [data-testid=plugin-expand]").GetAttribute("aria-expanded"));
@@ -239,13 +238,11 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
                         Plugin(8, pricing: paid, license: needed), Plugin(10)],
             updates: new Dictionary<string, string> { ["acme.plugin-006"] = "2.0.0" }, approved: p => approving = p);
 
-        string Short(string id) => One(cut, $"[data-plugin-id='{id}'] [data-testid=plugin-license-short]").TextContent.Trim();
-        Assert.Equal("Free", Short("acme.plugin-002"));
-        Assert.Equal("Trial · 10 days left", Short("acme.plugin-004"));
-        Assert.Equal("Licensed", Short("acme.plugin-006"));
-        Assert.Equal("License needed", Short("acme.plugin-008"));
-        Assert.Equal("Update available: 2.0.0", One(cut, "[data-plugin-id='acme.plugin-006'] [data-testid=plugin-update-available]").TextContent.Trim());
-        Assert.Single(All(cut, "[data-testid=plugin-update-available]"));
+        string Status(string id) => One(cut, $"[data-plugin-id='{id}'] [data-testid=plugin-status]").TextContent.Trim();
+        Assert.Equal("In use", Status("acme.plugin-002"));
+        Assert.Equal("In use", Status("acme.plugin-004"));
+        Assert.Equal("Update available: 2.0.0", Status("acme.plugin-006"));
+        Assert.Equal("License needed", Status("acme.plugin-008"));
         Assert.Equal("Acme Ltd", One(cut, "[data-plugin-id='acme.plugin-002'] [data-testid=plugin-verification-chip]").TextContent.Trim());
         Assert.Equal(PluginPackageVerificationInfo.Trusted, One(cut, "[data-plugin-id='acme.plugin-002'] [data-testid=plugin-verification-chip]").GetAttribute("data-state"));
 
@@ -321,6 +318,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         var cut = List(Many(30), focus: "acme.plugin-002");
         Assert.Contains("تجميعات المكوّنات الإضافية", One(cut, "#plugin-list-title").TextContent, StringComparison.Ordinal);
         Assert.Contains("ملفات تبعيات", One(cut, "[data-plugin-id='acme.plugin-002'] [data-testid=plugin-dependencies-summary]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("قيد الاستخدام", One(cut, "[data-plugin-id='acme.plugin-002'] [data-testid=plugin-status]").TextContent.Trim());
         Assert.DoesNotContain("PluginInstalled", cut.Markup, StringComparison.Ordinal);
         Assert.DoesNotContain("PluginLicenseShort", cut.Markup, StringComparison.Ordinal);
         Assert.All(All(cut, ".ci-installed-id"), e => Assert.Equal("ltr", e.GetAttribute("dir")));

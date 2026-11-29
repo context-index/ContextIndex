@@ -90,7 +90,7 @@
             </Callout>
         }
 
-        <PluginInstalledList Plugins="plugins" Updates="updates" Loading="loading" Busy="busy" Focus="@Installed" OnApprove="OpenApprove"
+        <PluginInstalledList Plugins="plugins" Loading="loading" Busy="busy" Focus="@Installed" OnApprove="OpenApprove"
                              OnRevoke="@(p => RevokeAsync(p.Sha256, p.PluginId ?? p.ExpectedPluginId))" OnUninstall="UninstallAsync" OnChanged="LoadAsync" />
 
         <PluginLicensesSection Licenses="licenseEntries" OnChanged="LoadAsync" />
@@ -310,8 +310,6 @@
     /// <summary>Installed plugins waiting for an approval (the hint above the list).</summary>
     private IReadOnlyList<PluginInfo> pendingApproval = [];
 
-    /// <summary>Newer versions in the plugin catalog (plugin id → version).</summary>
-    private IReadOnlyDictionary<string, string> updates = new Dictionary<string, string>(StringComparer.Ordinal);
 
     private bool fragmentRevealed;
 
@@ -382,23 +380,11 @@
         loading = true;
         await TryAsync(async () => Apply(await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct))));
         await TryAsync(async () => licenseEntries = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginLicenseService>().ListAsync(ct)));
-        await LoadUpdatesAsync();
         loading = false;
     }
 
     /// <summary>A plugin was installed, approved, revoked or removed (here, in the store, another browser, the API): the list updates live.</summary>
     protected override Task OnPluginsChangedAsync() => LoadAsync();
-
-    /// <summary>"Update available": a newer version of an installed plugin that the catalog can install here (the stored catalog; nothing is fetched).</summary>
-    private async Task LoadUpdatesAsync()
-    {
-        IReadOnlyList<PluginCatalogItem> items = [];
-        try { items = await QueryAdminAsync((sp, scope, ct) => sp.GetService<PluginCatalogService>() is { } catalog ? catalog.ListAsync(scope, ct) : Task.FromResult<IReadOnlyList<PluginCatalogItem>>([])); }
-        catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException) { items = []; }
-        updates = items.Where(i => i.Installable && i.InstalledVersion is { } have && ContextIndex.Core.Versioning.SemanticVersion.TryParse(have, out var installed)
-                                   && ContextIndex.Core.Versioning.SemanticVersion.TryParse(i.Entry.Version, out var offered) && offered.CompareTo(installed) > 0)
-            .GroupBy(i => i.Entry.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Entry.Version, StringComparer.Ordinal);
-    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

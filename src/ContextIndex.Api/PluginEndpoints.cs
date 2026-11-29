@@ -42,6 +42,11 @@ public static class PluginEndpoints
                              "Approvals come from the database (revocable) or from ContextIndex:Plugins:ApprovedSha256 (read-only).")
             .Produces<PluginOverview>();
 
+        plugins.MapGet("/{pluginId}/lifecycle", async (string pluginId, HttpContext http, PluginAdministrationService service) =>
+                Results.Ok(await service.GetLifecycleAsync(await http.GetAccessScopeAsync(), pluginId, http.RequestAborted)))
+            .WithSummary("Show the plugin lifecycle, contributions and next action.")
+            .Produces<PluginLifecycle>().ProducesProblem(StatusCodes.Status404NotFound);
+
         plugins.MapPost("/approvals", async (HttpContext http, PluginAdministrationService service) =>
                 await ReadBoundedJsonAsync<ApprovePluginRequest>(http) switch
                 {
