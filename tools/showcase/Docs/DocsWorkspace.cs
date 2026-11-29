@@ -721,7 +721,7 @@ public sealed partial class DocsScenario
         // Statistics & quality with its three tabs.
         await TryShotAsync("projects/statistics", variant, async () =>
         {
-            await GotoAsync(page, "/projects/eshop/statistics");
+            await GotoAsync(page, "/projects/eshop/statistics?tab=overview");
             await page.Locator("[data-testid=project-kpis]").WaitForAsync();
             await SettleAsync(page, 700);
             await shots.PageAsync(page, variant, "projects/statistics", "/projects/eshop/statistics", new Regions
@@ -733,6 +733,22 @@ public sealed partial class DocsScenario
                 { "estimate", "[data-testid=reindex-estimate]" },
                 { "embedding", "[data-testid=embedding-info]" },
             }, until: "[data-testid=embedding-info]", below: 40, fade: true);
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.overview']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.overview'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/statistics-tab-overview", "[id='projects.id.statistics-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.quality']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.quality'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/statistics-tab-quality", "[id='projects.id.statistics-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.indexing']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.indexing'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/statistics-tab-indexing", "[id='projects.id.statistics-panel']", pad: 8);
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.usage']").ClickAsync();
+            await page.Locator("[data-ui-id='projects.id.statistics.tab.usage'][aria-selected=true]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/statistics-tab-usage", "[id='projects.id.statistics-panel']", pad: 8);
             await GotoAsync(page, "/projects/eshop/statistics?tab=quality");
             await page.Locator("[data-testid=quality-report]").WaitForAsync(new() { Timeout = 60_000 });
             await SettleAsync(page, 500);

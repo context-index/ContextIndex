@@ -434,6 +434,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Shop system: statistics & quality");
         await Expect(Page.GetByTestId("project-kpis")).ToContainTextAsync("Files indexed");
         await Expect(Page.GetByTestId("reindex-estimate")).ToContainTextAsync("Estimated full rebuild");
+        await Page.Locator("[data-ui-id='projects.id.statistics.tab.indexing']").ClickAsync();
         await Expect(Page.GetByTestId("statistics-runs").Locator("tbody tr").First).ToContainTextAsync("Succeeded");
 
         await Page.GetByRole(AriaRole.Tab, new() { Name = "Knowledge quality" }).ClickAsync();

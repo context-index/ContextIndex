@@ -335,7 +335,7 @@ class="ci-ui" data-key="ProjectReadOnly">Bu projeyi okuyabilirsiniz ancak yapıl
 3. <span class="ci-ui" data-key="Documents">Belgeler</span>, <span class="ci-ui" data-key="Entities">Varlıklar</span>, <span class="ci-ui" data-key="Edges">İlişkiler</span> (<span
    class="ci-ui">… çözümlenmemiş</span>) ve <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding'ler</span> (embedding'i oluşturulmuş parçalar / tüm parçalar; embedding modeli veya <span
    class="ci-ui" data-key="SemanticSearchDisabled">Anlamsal arama devre dışı</span> ile).
-4. [Genel](#general).
+4. <span class="ci-ui" data-key="NavOverview">Genel Bakış</span> · <span class="ci-ui" data-key="Sources">Kaynaklar</span> · <span class="ci-ui" data-key="Indexing">Dizinleme</span> · <span class="ci-ui" data-key="Search">Ara</span> · <span class="ci-ui" data-key="Settings">Ayarlar</span>.
 
 Aşağıdaki bölümler: [Kaynak klasörler](#source-folders), [Bağlantılı projeler](#linked-projects), [kaydetme çubuğu](#saving),
 [Bilgi veritabanı](#knowledge-database) (projeyi yönetme izni olanlar için), [Yapı](#structure), <span class="ci-ui" data-key="RecentRuns">Son çalışmalar</span>
@@ -623,6 +623,8 @@ dizinlenmemiş.</span> gösterilir.
 
 ## İstatistikler ve kalite {#statistics-and-quality}
 
+Genel bakışta dizinin güncelliği, kapsamı, işleme hızı ve tahmini yeniden oluşturma süresi görünür. Bilgi kalitesi eksikleri ve dosya sınırlarını listeler. Dizinleme geçmişi süre grafiğini ve çalıştırma günlüklerini gösterir. Kullanım, seçilen dönemdeki etkinliği gösterir.
+
 Proje sayfasındaki <span class="ci-ui" data-key="ProjectStatistics">İstatistikler ve kalite</span>, `/projects/<id>/statistics` sayfasını açar: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Bu projenin dizinleme istatistikleri,
 güncelliği, yeniden dizinleme tahmini, bilgi kalitesi ve kullanımı.</span>
 
@@ -645,8 +647,7 @@ güncelliği, yeniden dizinleme tahmini, bilgi kalitesi ve kullanımı.</span>
    (<span class="ci-ui">… parça · … bölüm</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Embedding kapsamı</span> (<span class="ci-ui">… parçanın … tanesi için embedding
    oluşturuldu</span>), <span class="ci-ui" data-key="Entities">Varlıklar</span> (<span class="ci-ui">… ilişki · … çözümlenmemiş</span>) ve <span
    class="ci-ui" data-key="Freshness">Güncellik</span> (<span class="ci-ui">son çalışma: … · … kuyrukta</span>).
-3. <span class="ci-ui" data-key="BudgetCategoryIndexing">Dizinleme</span>, <span class="ci-ui" data-key="KnowledgeQuality">Bilgi kalitesi</span> ve <span class="ci-ui" data-key="NtfGroup_usage">Kullanım</span> sekmeleri. Sekme,
-   adresin bir parçasıdır (`?tab=quality`); bu nedenle bağlantı aynı sekmeyi açar.
+3. <span class="ci-ui" data-key="NavOverview">Genel Bakış</span> · <span class="ci-ui" data-key="KnowledgeQuality">Bilgi kalitesi</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Dizinleme geçmişi</span> · <span class="ci-ui" data-key="Usage">Kullanım</span>.
 4. <span class="ci-ui" data-key="DurationsThroughput">Süreler ve işlem hızı</span>: <span class="ci-ui" data-key="LastRun">Son çalışma</span>, <span class="ci-ui" data-key="LastFullRebuild">Son tam yeniden oluşturma</span>, <span
    class="ci-ui" data-key="AverageFullRebuild">Ortalama tam yeniden oluşturma</span>, <span class="ci-ui" data-key="AverageIncremental">Ortalama artımlı çalışma</span>, <span class="ci-ui" data-key="AverageQueueWait">Ortalama kuyrukta bekleme</span>
    ve <span class="ci-ui" data-key="ObsSet_embeddings_throughput">İşlem hızı</span> (<span class="ci-ui">… dosya/s · … MB/s okuma · … embedding/s</span>).
@@ -655,8 +656,10 @@ güncelliği, yeniden dizinleme tahmini, bilgi kalitesi ve kullanımı.</span>
 6. <span class="ci-ui" data-key="EmbeddingModel">Embedding modeli</span>: profil (varsayılanı izlediğinde <span class="ci-ui" data-key="AiIsDefault">Varsayılan</span>), sağlayıcı, model,
    boyutlar, durum ve <span class="ci-ui" data-key="PendingEmbeddings">Bekleyen embedding'ler</span>.
 
-Dizinleme sekmesinin aşağısında: <span class="ci-ui" data-key="ContentByKind">Türe göre içerik</span> (<span class="ci-ui" data-key="DocumentsByKind">Türe göre belgeler</span>, <span
-class="ci-ui" data-key="EntitiesByKind">Türe göre varlıklar</span>), <span class="ci-ui" data-key="RunHistoryChart">Çalışma süreleri</span> (<span class="ci-ui">Son … çalışmanın süresi; kuyrukta bekleme
+**Genel Bakış** — <span class="ci-ui" data-key="ContentByKind">Türe göre içerik</span> (<span class="ci-ui" data-key="DocumentsByKind">Türe göre belgeler</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Türe göre varlıklar</span>).
+
+**Dizinleme geçmişi** — <span class="ci-ui" data-key="RunHistoryChart">Çalışma süreleri</span> (<span class="ci-ui">Son … çalışmanın süresi; kuyrukta bekleme
 üstte yığılı, tam yeniden oluşturmalar vurgulanmış.</span>) ve her çalışma için bir <span class="ci-ui" data-key="RunLog">Günlük</span> bağlantısı içeren
 <span class="ci-ui" data-key="RecentRuns">Son çalışmalar</span>. Dizin eskidiğinde şu uyarı gösterilir: <span class="ci-ui" data-key="IndexStaleTitle">Dizin güncel değil</span> — <span class="ci-ui">Son başarılı dizinleme
 çalışması: ….</span>
