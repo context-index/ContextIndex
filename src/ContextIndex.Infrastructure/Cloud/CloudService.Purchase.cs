@@ -41,9 +41,18 @@ public sealed partial class CloudService
         var edition = string.IsNullOrWhiteSpace(request.Edition) ? LicenseEditions.Business
             : string.Equals(request.Edition.Trim(), LicenseEditions.Professional, StringComparison.OrdinalIgnoreCase) ? LicenseEditions.Professional
             : string.Equals(request.Edition.Trim(), LicenseEditions.Business, StringComparison.OrdinalIgnoreCase) ? LicenseEditions.Business : null;
-        var price = edition is null || (edition == LicenseEditions.Professional && plugin.Audience == "business") ? null
-            : (plugin.Prices ?? []).FirstOrDefault(p => p.Edition == edition && p.PlanId is { Length: > 0 } && (p.SeatType ?? "device") == "device");
-        if (price is null) throw ValidationException.For("edition", ServiceMessages.Format(ServiceMessages.CloudEditionUnavailable, name, Clip(request.Edition, 40) ?? ""));
+        // The edition's device prices, shortest billing period first (monthly before every 3 / 6 months before yearly; 2026-11-29).
+        var candidates = edition is null || (edition == LicenseEditions.Professional && plugin.Audience == "business") ? new List<CloudCatalogPrice>()
+            : (plugin.Prices ?? []).Where(p => p.Edition == edition && p.PlanId is { Length: > 0 } && (p.SeatType ?? "device") == "device")
+                .OrderBy(p => CloudBillingPeriod.ApproxDays(p.Interval, p.IntervalCount)).ToList();
+        if (candidates.Count == 0) throw ValidationException.For("edition", ServiceMessages.Format(ServiceMessages.CloudEditionUnavailable, name, Clip(request.Edition, 40) ?? ""));
+        var wantsPeriod = !string.IsNullOrWhiteSpace(request.Interval) || request.IntervalCount is not null;
+        var price = !wantsPeriod ? candidates[0]
+            : candidates.FirstOrDefault(p => CloudBillingPeriod.Same(p.Interval, p.IntervalCount, string.IsNullOrWhiteSpace(request.Interval) ? candidates[0].Interval : request.Interval,
+                request.IntervalCount));
+        if (price is null)
+            throw ValidationException.For("interval", ServiceMessages.Format(ServiceMessages.CloudBillingPeriodUnavailable, name, edition!));
+        var period = CloudBillingPeriod.Describe(price.Interval, price.IntervalCount);
         var maxSeats = Math.Clamp(price.MaxQuantity, 1, MaxPurchaseSeats);
         var seats = edition == LicenseEditions.Professional ? 1 : request.Seats;
         if (seats < 1 || seats > maxSeats) throw ValidationException.For("seats", ServiceMessages.Format(ServiceMessages.CloudPurchaseSeats, maxSeats));
@@ -69,7 +78,7 @@ public sealed partial class CloudService
         var result = await client.PostAsync<CloudPurchaseStart>("api/v1/purchases",
             new { planId = price.PlanId, seats, userSeats, instanceName = InstanceName(), instanceId = instance, email, currency, device }, token, cancellationToken);
         await RecordContactAsync(result, cancellationToken);
-        var what = $"{edition} of {pluginId}: {seats} device seat(s)" + (userSeats is { } u ? $", {u} user seat(s)" : "") + $", plan {price.PlanId}, currency {currency ?? "chosen at checkout"}, " +
+        var what = $"{edition} of {pluginId}: {seats} device seat(s)" + (userSeats is { } u ? $", {u} user seat(s)" : "") + $", plan {price.PlanId} (billed every {period}), currency {currency ?? "chosen at checkout"}, " +
                    $"licence e-mail {email} (confirmed)";
         if (!result.Succeeded || result.Value is not { PollToken.Length: > 0 } started || HttpsOrNull(started.CheckoutUrl) is not { } checkout)
         {
@@ -92,6 +101,7 @@ public sealed partial class CloudService
         Count("commerce.purchase.started");
         Count(edition == LicenseEditions.Professional ? "commerce.purchase.started.professional" : "commerce.purchase.started.business");
         if (userSeats is not null) Count("commerce.purchase.started.user-seats");
+        Count("commerce.purchase.started.period." + CloudBillingPeriod.Bucket(price.Interval, price.IntervalCount));
         if (pending.DeviceAlreadyLicensed) Count("commerce.purchase.device-already-licensed");
         await AuditAsync(scope, "cloud.purchase.started", pluginId, true,
             $"{(previous is null ? "no purchase" : $"purchase {previous.PurchaseId} of {previous.PluginId} (replaced)")} → checkout {pending.PurchaseId} for {what}; " +

@@ -166,8 +166,11 @@ public sealed record PluginStoreCloudState(CloudStore? Store, bool Linked, bool 
 
 /// <summary>
 /// The cloud prices as the store shows them: the amounts in CHF and USD (smallest unit → two decimals, CHF first), per interval (in the page's
-/// language), with "+ tax" when the cloud says the amounts exclude tax (<c>taxExclusive</c>): "CHF 10.00 · USD 11.00 per month + tax". One
-/// localized format string each (<c>CloudPricePer</c>, <c>CloudPricePerPlusTax</c>, <c>CloudPricePlusTax</c>), never concatenated.
+/// language), with "+ tax" when the cloud says the amounts exclude tax (<c>taxExclusive</c>): "CHF 10.00 · USD 11.00 per month + tax". Billing
+/// periods of several intervals (owner decision 2026-11-29: Stripe <c>interval_count</c>) read "CHF 25.00 every 3 months + tax", with the plural
+/// forms of the page's language (<c>CloudIntervalEvery_day|week|month|year</c>, ICU plural arguments). One localized format string each
+/// (<c>CloudPricePer</c>, <c>CloudPricePerPlusTax</c>, <c>CloudPriceRecurring</c>, <c>CloudPriceRecurringPlusTax</c>, <c>CloudPricePlusTax</c>),
+/// never concatenated.
 /// </summary>
 public static class CloudPriceText
 {
@@ -183,12 +186,55 @@ public static class CloudPriceText
     /// The amounts with the interval and "+ tax" when <paramref name="taxExclusive"/>. In a right-to-left language the amounts are a first-strong
     /// isolate (U+2068 … U+2069), so "CHF 10.00 · USD 11.00" keeps its order inside the Arabic sentence.
     /// </summary>
-    public static string Format(IStringLocalizer<SharedResource> L, IReadOnlyDictionary<string, long> amounts, string? interval, bool taxExclusive, int quantity = 1)
+    public static string Format(IStringLocalizer<SharedResource> L, IReadOnlyDictionary<string, long> amounts, string? interval, bool taxExclusive, int quantity = 1,
+        int intervalCount = 1)
     {
         var text = Amounts(amounts, quantity);
         if (System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft) text = FirstStrongIsolate + text + PopDirectionalIsolate;
-        if (interval is { Length: > 0 }) return L[taxExclusive ? "CloudPricePerPlusTax" : "CloudPricePer", text, Interval(L, interval)].Value;
+        if (interval is { Length: > 0 })
+        {
+            var count = CloudBillingPeriod.Count(intervalCount);
+            if (count > 1 && Every(L, interval, count) is { } every) return L[taxExclusive ? "CloudPriceRecurringPlusTax" : "CloudPriceRecurring", text, every].Value;
+            var per = count > 1 ? $"{count} × {Interval(L, interval)}" : Interval(L, interval);
+            return L[taxExclusive ? "CloudPricePerPlusTax" : "CloudPricePer", text, per].Value;
+        }
         return taxExclusive ? L["CloudPricePlusTax", text].Value : text;
+    }
+
+    /// <summary>
+    /// "every month" (<c>CloudIntervalEverySingle_&lt;interval&gt;</c>) or "every 3 months" in the page's language with its plural form
+    /// (<c>CloudIntervalEvery_&lt;interval&gt;</c>; Arabic "كل شهرين", "كل 3 أشهر", "كل 11 شهرًا"); null for an interval Stripe does not have.
+    /// </summary>
+    public static string? Every(IStringLocalizer<SharedResource> L, string? interval, int count) => Localized(L, "CloudIntervalEvery", interval, count);
+
+    /// <summary>
+    /// The billing period as an option of the purchase dialog: "Monthly" (<c>CloudBillingPeriodSingle_&lt;interval&gt;</c>), "Every 3 months",
+    /// "Every 6 months" (<c>CloudBillingPeriod_&lt;interval&gt;</c>, plural forms), "Yearly"; another interval as the cloud sends it.
+    /// </summary>
+    public static string Period(IStringLocalizer<SharedResource> L, string? interval, int count) =>
+        CloudBillingPeriod.Interval(interval) is not { } i ? "–" : Localized(L, "CloudBillingPeriod", i, count) ?? $"{CloudBillingPeriod.Count(count)} × {i}";
+
+    /// <summary>The text <c>&lt;prefix&gt;Single_&lt;interval&gt;</c> for one interval, else the plural message <c>&lt;prefix&gt;_&lt;interval&gt;</c> with the count.</summary>
+    private static string? Localized(IStringLocalizer<SharedResource> L, string prefix, string? interval, int count)
+    {
+        if (CloudBillingPeriod.Interval(interval) is not { } i) return null;
+        var n = CloudBillingPeriod.Count(count);
+        var text = n == 1 ? L[prefix + "Single_" + i] : L[prefix + "_" + i, n];
+        return text.ResourceNotFound ? null : text.Value;
+    }
+
+    /// <summary>
+    /// The renewal line of a subscription: "Renews every 3 months; next renewal on 26 Feb 2027" (<c>CloudSubscriptionRenews</c>) or "Does not renew:
+    /// ends on …" (<c>CloudSubscriptionEnds</c>); null when the cloud did not report the billing period (an older cloud).
+    /// </summary>
+    public static string? Renewal(IStringLocalizer<SharedResource> L, CloudSubscriptionInfo subscription, Func<DateTimeOffset, string> date)
+    {
+        if (subscription.Interval is null || subscription.Renews is null) return null;
+        if (subscription.Renews == false)
+            return subscription.ExpiresAt is { } ends ? L["CloudSubscriptionEnds", date(ends)].Value : null;
+        var every = Every(L, subscription.Interval, subscription.IntervalCount) ?? Period(L, subscription.Interval, subscription.IntervalCount);
+        var next = subscription.RenewsAt ?? subscription.ExpiresAt;
+        return next is null ? null : L["CloudSubscriptionRenews", every, date(next.Value)].Value;
     }
 
     /// <summary>The billing interval in the page's language (<c>CloudInterval_day|week|month|year</c>, Stripe's intervals); another one as the cloud sends it.</summary>
@@ -197,7 +243,7 @@ public static class CloudPriceText
 
     /// <summary>An edition's price (<paramref name="quantity"/> seats).</summary>
     public static string Format(IStringLocalizer<SharedResource> L, CloudStorePrice price, int quantity = 1) =>
-        Format(L, price.Amounts, price.Interval, price.TaxExclusive, quantity);
+        Format(L, price.Amounts, price.Interval, price.TaxExclusive, quantity, price.IntervalCount);
 
     /// <summary>
     /// The short note next to a cloud purchase (the buy dialog, the store's detail view, the download-credit packs): with Stripe Managed Payments

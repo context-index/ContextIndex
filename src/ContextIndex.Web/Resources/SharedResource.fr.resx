@@ -6917,6 +6917,27 @@
   <data name="CloudPricePer" xml:space="preserve"><value>{0} par {1}</value></data>
   <data name="CloudPricePerPlusTax" xml:space="preserve"><value>{0} par {1} + taxes</value></data>
   <data name="CloudPricePlusTax" xml:space="preserve"><value>{0} + taxes</value></data>
+  <data name="CloudPriceRecurring" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="CloudPriceRecurringPlusTax" xml:space="preserve"><value>{0} {1} + taxes</value></data>
+  <data name="CloudIntervalEvery_day" xml:space="preserve"><value>{0, plural, one {tous les # jour} other {tous les # jours}}</value></data>
+  <data name="CloudIntervalEvery_week" xml:space="preserve"><value>{0, plural, one {toutes les # semaine} other {toutes les # semaines}}</value></data>
+  <data name="CloudIntervalEvery_month" xml:space="preserve"><value>{0, plural, one {tous les # mois} other {tous les # mois}}</value></data>
+  <data name="CloudIntervalEvery_year" xml:space="preserve"><value>{0, plural, one {tous les # an} other {tous les # ans}}</value></data>
+  <data name="CloudIntervalEverySingle_day" xml:space="preserve"><value>chaque jour</value></data>
+  <data name="CloudIntervalEverySingle_week" xml:space="preserve"><value>chaque semaine</value></data>
+  <data name="CloudIntervalEverySingle_month" xml:space="preserve"><value>chaque mois</value></data>
+  <data name="CloudIntervalEverySingle_year" xml:space="preserve"><value>chaque année</value></data>
+  <data name="CloudBillingPeriod" xml:space="preserve"><value>Période de facturation</value></data>
+  <data name="CloudBillingPeriod_day" xml:space="preserve"><value>{0, plural, one {Tous les # jour} other {Tous les # jours}}</value></data>
+  <data name="CloudBillingPeriod_week" xml:space="preserve"><value>{0, plural, one {Toutes les # semaine} other {Toutes les # semaines}}</value></data>
+  <data name="CloudBillingPeriod_month" xml:space="preserve"><value>{0, plural, one {Tous les # mois} other {Tous les # mois}}</value></data>
+  <data name="CloudBillingPeriod_year" xml:space="preserve"><value>{0, plural, one {Tous les # an} other {Tous les # ans}}</value></data>
+  <data name="CloudBillingPeriodSingle_day" xml:space="preserve"><value>Quotidien</value></data>
+  <data name="CloudBillingPeriodSingle_week" xml:space="preserve"><value>Hebdomadaire</value></data>
+  <data name="CloudBillingPeriodSingle_month" xml:space="preserve"><value>Mensuel</value></data>
+  <data name="CloudBillingPeriodSingle_year" xml:space="preserve"><value>Annuel</value></data>
+  <data name="CloudSubscriptionRenews" xml:space="preserve"><value>Renouvelé {0} ; prochain renouvellement le {1}</value></data>
+  <data name="CloudSubscriptionEnds" xml:space="preserve"><value>Non renouvelé : prend fin le {0}</value></data>
   <data name="CloudInterval_day" xml:space="preserve"><value>jour</value></data>
   <data name="CloudInterval_week" xml:space="preserve"><value>semaine</value></data>
   <data name="CloudInterval_month" xml:space="preserve"><value>mois</value></data>
@@ -7127,6 +7148,7 @@
   <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>ContextIndex Cloud ne connaît pas ce téléchargement.</value></data>
   <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Ce téléchargement est destiné à ContextIndex {0}, et non à cette version {1}.</value></data>
   <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} ne propose aucune édition {1} à la vente ; choisissez Business ou Professional.</value></data>
+  <data name="Svc_CloudBillingPeriodUnavailable" xml:space="preserve"><value>L'édition {1} de {0} n'est pas vendue pour cette période de facturation ; choisissez l'une des périodes affichées dans la boutique.</value></data>
   <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Saisissez la clé de licence et l'e-mail utilisé lors du paiement.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Aucune licence ne correspond à cette clé et à cette adresse e-mail.</value></data>
   <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>Aucun achat n'est en cours.</value></data>
