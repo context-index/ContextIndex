@@ -8,7 +8,7 @@ namespace ContextIndex.Cli.Commands;
 /// <c>contextindex cloud ...</c>: the ContextIndex Cloud client of a running server (Administration → Plugins → ContextIndex Cloud): the
 /// connection and the release switches, linking to an account (device flow), the licence e-mail, the store of the signed cloud catalog,
 /// free Personal licences, trials, the account's licences and the seat chooser. Everything needs the server's release switch
-/// ContextIndex:Commerce:Enabled (off by default); the server makes the requests to the cloud.
+/// ContextIndex:Commerce:Enabled; the server makes the requests to the cloud.
 /// </summary>
 public static class CloudCommands
 {

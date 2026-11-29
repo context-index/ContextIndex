@@ -21,6 +21,7 @@ public sealed class WebSecurityTests : IClassFixture<WebSecurityTests.Factory>
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            builder.UseSetting("ContextIndex:Commerce:Enabled", "false");
             builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);
             builder.UseSetting("urls", "http://127.0.0.1:0");
             builder.UseEnvironment("Development");
