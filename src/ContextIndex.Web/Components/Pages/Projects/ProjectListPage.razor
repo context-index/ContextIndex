@@ -11,7 +11,7 @@
 
 <BrandedPageTitle>@L["Projects"]</BrandedPageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="projects">
 <PageHeader Title="@L["Projects"]" Subtitle="@L["ProjectsSubtitle"]">
     <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
     @if (CurrentScope?.IsAdministrator == true)
@@ -26,7 +26,7 @@
 }
 else if (projects is not null)
 {
-    <Section Flush="true" Title="@L["ProjectCount", projects.Count]" data-testid="project-list">
+    <Section Flush="true" Title="@L["ProjectCount", projects.Count]" data-testid="project-list" data-ui-id="projects.list">
         <Actions>
             <TextField @bind-Value="filter" Immediate="true" Label="@L["FilterProjects"]" HideLabel="true" Placeholder="@L["FilterProjects"]" Icon="@Icons.Filter" Class="ci-project-filter" />
         </Actions>

@@ -94,8 +94,12 @@ public sealed partial class DocsPartC
             {
                 { "open", "[data-ui-id='admin.plugins.attention.action']" },
             }, pad: PanelPad);
+            var previousViewport = page.ViewportSize!;
+            await page.SetViewportSizeAsync(390, 844);
+            await SettleAsync(page);
             await DetailAsync(page, variant, "plugins/overview", "[data-ui-id='admin.plugins.installed']", new Regions(), pad: PanelPad);
             await DetailAsync(page, variant, "plugins/attention", "[data-ui-id='admin.plugins.attention']", new Regions(), pad: PanelPad);
+            await page.SetViewportSizeAsync(previousViewport.Width, previousViewport.Height);
             await GotoAsync(page, "/admin/plugins/example.search-connector?tab=technical");
             await page.Locator("[data-testid=plugin-details]").WaitForAsync();
             await SettleAsync(page, 300);

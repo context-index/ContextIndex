@@ -313,6 +313,8 @@ public sealed partial class DocsPartC
         await page.Keyboard.PressAsync("Escape");
         await CapturePluginStoreAsync(page, variant);
         await GotoAsync(page, "/admin/plugins/settings");
+        await DetailAsync(page, variant, "plugins/approval-records", "[data-ui-id='admin.plugins.approvals']");
+        await DetailAsync(page, variant, "plugins/approval-help", "[data-ui-id='admin.plugins.settings.approval-help']");
         await DetailAsync(page, variant, "plugins/settings", "[data-ui-id='admin.plugins.settings']");
         await DetailAsync(page, variant, "plugins/loading", "[data-testid=plugin-loading]", new Regions
         {

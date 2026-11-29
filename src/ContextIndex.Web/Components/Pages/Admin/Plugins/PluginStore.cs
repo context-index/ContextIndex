@@ -65,6 +65,8 @@ public sealed record PluginStoreListing(string Id, PluginCatalogItem? Catalog, C
         ? new("update-available", "update", [], this.Version)
         : this.InstalledVersion is not null ? new("installed", null, [], null) : PluginLifecycle.NotInstalled);
 
+    public DateTimeOffset? PublishedAt => this.Catalog is { Installable: true } ? this.Catalog.Entry.PublishedAt ?? (this.Cloud?.Version == this.Version ? this.Cloud.PublishedAt : null) : this.Cloud?.PublishedAt ?? this.Catalog?.Entry.PublishedAt;
+
     public bool Installed => InstalledVersion is not null;
 
     /// <summary>Installed in an older version than the one on offer.</summary>

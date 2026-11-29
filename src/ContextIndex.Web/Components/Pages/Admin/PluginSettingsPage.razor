@@ -13,7 +13,7 @@
         <PageHeader Title="@L["PluginsTabSettings"]" Id="plugins-advanced-title" />
         <div id="licenses"><PluginLicensesSection Licenses="licenseEntries" OnChanged="LoadAsync" /></div>
 
-        <Section Flush="true" Id="plugin-approvals" data-testid="plugin-approvals">
+        <Section Flush="true" Id="plugin-approvals" data-ui-id="admin.plugins.approvals" data-testid="plugin-approvals">
             <TitleContent>@L["PluginApprovals"] <Badge>@approvals.Count</Badge></TitleContent>
             <ChildContent>
                 <DataTable Items="approvals" Caption="@L["PluginApprovals"]" MinWidth="820px">
@@ -62,7 +62,7 @@
 
         <PluginDataSection />
         <div class="ci-grid-2">
-            <Section Title="@L["PluginLoading"]" Id="plugin-loading" data-testid="plugin-loading">
+            <Section Title="@L["PluginLoading"]" Id="plugin-loading" data-ui-id="admin.plugins.loading" data-testid="plugin-loading">
                 <StatusChip Kind="@(enabled ? StatusKind.Success : StatusKind.Disabled)" Label="@(enabled ? L["PluginLoadingEnabled"] : L["PluginLoadingDisabled"])" />
                 @if (!enabled)
                 {
@@ -75,7 +75,7 @@
                     <span class="ci-mono ci-small ci-muted ci-break">@directory</span>
                 </div>
             </Section>
-            <Section Title="@L["HowToApprovePlugin"]">
+            <Section Title="@L["HowToApprovePlugin"]" data-ui-id="admin.plugins.settings.approval-help">
                 <Callout Tone="Tone.Warning" Icon="@Icons.Shield">@L["PluginPermissionsWarning"]</Callout>
                 <p class="ci-small">@L["PluginApprovalSteps"]</p>
                 <p class="ci-small ci-text-2">@L["PluginReindexGuidance"]</p>

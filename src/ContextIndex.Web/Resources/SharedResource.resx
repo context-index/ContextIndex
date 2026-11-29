@@ -7549,7 +7549,7 @@
   <data name="PluginDependenciesAllApprovedOne" xml:space="preserve"><value>1 dependency file — approved</value></data>
   <data name="PluginDependenciesSomeNotApproved" xml:space="preserve"><value>{0, plural, one {# dependency file} other {# dependency files}} — {1} not approved</value></data>
   <data name="PluginInstalledApproveHint" xml:space="preserve"><value>{0} is installed. Approve it under Plugin assemblies to use it.</value></data>
-  <data name="PluginApproveOpenRow" xml:space="preserve"><value>Show in Plugin assemblies</value></data>
+  <data name="PluginApproveOpenRow" xml:space="preserve"><value>Open plugin details</value></data>
   <data name="PluginApprovePendingMany" xml:space="preserve"><value>{0, plural, one {# installed plugin waits} other {# installed plugins wait}} for an approval under Plugin assemblies.</value></data>
   <data name="PluginCatalogInstallRefreshed" xml:space="preserve"><value>The catalog was loaded again. Install the plugin again.</value></data>
   <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Installed, not active yet: approve the plugin first.</value></data>
@@ -7697,4 +7697,6 @@
   <data name="PluginsTabSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="PluginApproveWhatItAdds" xml:space="preserve"><value>What it adds</value></data>
   <data name="PluginApproveDone" xml:space="preserve"><value>Approved {0}</value></data>
+  <data name="PluginStoreSortRecommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="PluginStoreSortUpdated" xml:space="preserve"><value>Recently updated</value></data>
 </root>
