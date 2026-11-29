@@ -193,6 +193,12 @@
                             {
                                 <span class="ci-xs ci-muted" data-testid="plugin-cloud-subscription-until">@L["CloudSubscriptionUntil", Ui.Date(until), sub.GraceEndsAt is { } grace ? Ui.Date(grace) : "–"]</span>
                             }
+                            @if (CloudPriceText.Renewal(L, sub, d => Ui.Date(d)) is { } renewal)
+                            {
+                                <span class="ci-xs" data-testid="plugin-cloud-subscription-renewal" data-renews="@(sub.Renews == true ? "true" : "false")"
+                                      data-interval="@sub.Interval" data-interval-count="@sub.IntervalCount" data-ui-id="admin.plugins.cloud.subscriptions.renewal"
+                                      data-ui-key="@sub.PluginId">@renewal</span>
+                            }
                             @if (sub.InGrace)
                             {
                                 <Badge Tone="Tone.Warning" data-testid="plugin-cloud-subscription-grace">@L["CloudSubscriptionInGrace", sub.GraceEndsAt is { } end ? Ui.Date(end) : "–"]</Badge>
@@ -501,8 +507,13 @@
                     }
                     @if (EditionOptions(item) is { Count: > 1 } editions)
                     {
-                        <SegmentedControl TValue="string" Label="@L["CloudEdition"]" Options="editions" @bind-Value="buyEdition" data-testid="plugin-cloud-buy-edition"
+                        <SegmentedControl TValue="string" Label="@L["CloudEdition"]" Options="editions" Value="buyEdition" ValueChanged="EditionChanged" data-testid="plugin-cloud-buy-edition"
                                           data-ui-id="admin.plugins.cloud.purchase.edition" />
+                    }
+                    @if (PeriodOptions(item) is { Count: > 1 } periods)
+                    {
+                        <SegmentedControl TValue="string" Label="@L["CloudBillingPeriod"]" Options="periods" @bind-Value="buyPeriod" data-testid="plugin-cloud-buy-period"
+                                          data-ui-id="admin.plugins.cloud.purchase.period" />
                     }
                     <p class="ci-xs ci-muted ci-m0">@L[buyEdition == "Professional" ? "CloudEditionProfessionalText" : ManagedPayments ? "CloudEditionBusinessTextManaged" : "CloudEditionBusinessText"]</p>
                     @if (buyEdition != "Professional")
@@ -681,7 +692,7 @@
     private string? licenseEmail, freePlugin, freeName, trialEmail;
     private bool busy, freeOpen, trialOpen, nonCommercial, polling, disposed;
     private CloudStoreItem? buyItem;
-    private string? buyEdition = "Business", buyCurrency = "", buyEmail, recoverKey, recoverEmail;
+    private string? buyEdition = "Business", buyPeriod, buyCurrency = "", buyEmail, recoverKey, recoverEmail;
     private int? buySeats = 1, buyUserSeats;
     private bool buyOpen, buyEmailConfirmed, recoverOpen, purchasePolling, refundOpen;
     private CloudSubscriptions? subscriptions;
@@ -882,8 +893,26 @@
         item.Prices.Where(p => p.SeatType == "device" && p.Edition is "Business" or "Professional").Select(p => p.Edition).Distinct()
             .OrderBy(e => e == "Business" ? 0 : 1).Select(e => new UiOption<string>(e, e)).ToList();
 
+    /// <summary>The device prices of the chosen edition, shortest billing period first (monthly, every 3 months, every 6 months, yearly).</summary>
+    private List<CloudStorePrice> EditionPrices(CloudStoreItem item) =>
+        item.Prices.Where(p => p.Edition == buyEdition && p.SeatType == "device").OrderBy(p => CloudBillingPeriod.ApproxDays(p.Interval, p.IntervalCount)).ToList();
+
+    /// <summary>The key of a billing period: "month:3".</summary>
+    private static string PeriodKey(CloudStorePrice price) => $"{CloudBillingPeriod.Interval(price.Interval)}:{CloudBillingPeriod.Count(price.IntervalCount)}";
+
+    /// <summary>The billing periods the chosen edition is sold for ("Monthly", "Every 3 months", "Every 6 months", "Yearly").</summary>
+    private IReadOnlyList<UiOption<string>> PeriodOptions(CloudStoreItem item) =>
+        EditionPrices(item).GroupBy(PeriodKey).Select(g => new UiOption<string>(g.Key, CloudPriceText.Period(L, g.First().Interval, g.First().IntervalCount))).ToList();
+
     private CloudStorePrice? BuyPrice(CloudStoreItem item) =>
-        item.Prices.FirstOrDefault(p => p.Edition == buyEdition && p.SeatType == "device") ?? item.Prices.FirstOrDefault(p => p.SeatType == "device");
+        EditionPrices(item) is { Count: > 0 } prices ? prices.FirstOrDefault(p => PeriodKey(p) == buyPeriod) ?? prices[0] : item.Prices.FirstOrDefault(p => p.SeatType == "device");
+
+    /// <summary>Another edition: keep the billing period when that edition is sold for it, else its shortest one.</summary>
+    private void EditionChanged(string? edition)
+    {
+        buyEdition = edition;
+        if (buyItem is { } item && PeriodOptions(item) is { } periods && periods.All(p => p.Value != buyPeriod)) buyPeriod = periods.FirstOrDefault()?.Value;
+    }
 
     private int MaxSeats(CloudStoreItem item) => Math.Clamp(BuyPrice(item)?.MaxQuantity ?? 1, 1, CloudService.MaxPurchaseSeats);
 
@@ -893,6 +922,7 @@
         buyItem = item;
         var editions = EditionOptions(item);
         buyEdition = editions.Any(e => e.Value == "Business") ? "Business" : editions.FirstOrDefault()?.Value ?? "Business";
+        buyPeriod = PeriodOptions(item).FirstOrDefault()?.Value;
         buySeats = 1;
         buyUserSeats = null;
         buyCurrency = "";
@@ -912,8 +942,10 @@
         if (buyItem is not { } item) return;
         busy = true;
         FieldErrors.Clear();
+        var period = BuyPrice(item);
         var request = new CloudPurchaseRequest(buyEdition, buyEdition == "Professional" ? 1 : buySeats ?? 1, item.Licensing == "device+users" ? buyUserSeats : null,
-            string.IsNullOrEmpty(buyCurrency) ? null : buyCurrency, buyEmail, buyEmailConfirmed);
+            string.IsNullOrEmpty(buyCurrency) ? null : buyCurrency, buyEmail, buyEmailConfirmed, CloudBillingPeriod.Interval(period?.Interval),
+            period?.Interval is { Length: > 0 } ? CloudBillingPeriod.Count(period.IntervalCount) : null);
         CloudPurchaseResult? result = null;
         if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().StartPurchaseAsync(scope, item.Id, request, ct))))
         {

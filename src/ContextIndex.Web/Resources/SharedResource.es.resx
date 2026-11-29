@@ -6922,6 +6922,27 @@
   <data name="CloudPricePer" xml:space="preserve"><value>{0} por {1}</value></data>
   <data name="CloudPricePerPlusTax" xml:space="preserve"><value>{0} por {1} + impuestos</value></data>
   <data name="CloudPricePlusTax" xml:space="preserve"><value>{0} + impuestos</value></data>
+  <data name="CloudPriceRecurring" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="CloudPriceRecurringPlusTax" xml:space="preserve"><value>{0} {1} + impuestos</value></data>
+  <data name="CloudIntervalEvery_day" xml:space="preserve"><value>{0, plural, one {cada # día} other {cada # días}}</value></data>
+  <data name="CloudIntervalEvery_week" xml:space="preserve"><value>{0, plural, one {cada # semana} other {cada # semanas}}</value></data>
+  <data name="CloudIntervalEvery_month" xml:space="preserve"><value>{0, plural, one {cada # mes} other {cada # meses}}</value></data>
+  <data name="CloudIntervalEvery_year" xml:space="preserve"><value>{0, plural, one {cada # año} other {cada # años}}</value></data>
+  <data name="CloudIntervalEverySingle_day" xml:space="preserve"><value>cada día</value></data>
+  <data name="CloudIntervalEverySingle_week" xml:space="preserve"><value>cada semana</value></data>
+  <data name="CloudIntervalEverySingle_month" xml:space="preserve"><value>cada mes</value></data>
+  <data name="CloudIntervalEverySingle_year" xml:space="preserve"><value>cada año</value></data>
+  <data name="CloudBillingPeriod" xml:space="preserve"><value>Periodo de facturación</value></data>
+  <data name="CloudBillingPeriod_day" xml:space="preserve"><value>{0, plural, one {Cada # día} other {Cada # días}}</value></data>
+  <data name="CloudBillingPeriod_week" xml:space="preserve"><value>{0, plural, one {Cada # semana} other {Cada # semanas}}</value></data>
+  <data name="CloudBillingPeriod_month" xml:space="preserve"><value>{0, plural, one {Cada # mes} other {Cada # meses}}</value></data>
+  <data name="CloudBillingPeriod_year" xml:space="preserve"><value>{0, plural, one {Cada # año} other {Cada # años}}</value></data>
+  <data name="CloudBillingPeriodSingle_day" xml:space="preserve"><value>Diario</value></data>
+  <data name="CloudBillingPeriodSingle_week" xml:space="preserve"><value>Semanal</value></data>
+  <data name="CloudBillingPeriodSingle_month" xml:space="preserve"><value>Mensual</value></data>
+  <data name="CloudBillingPeriodSingle_year" xml:space="preserve"><value>Anual</value></data>
+  <data name="CloudSubscriptionRenews" xml:space="preserve"><value>Se renueva {0}; próxima renovación el {1}</value></data>
+  <data name="CloudSubscriptionEnds" xml:space="preserve"><value>No se renueva: termina el {0}</value></data>
   <data name="CloudInterval_day" xml:space="preserve"><value>día</value></data>
   <data name="CloudInterval_week" xml:space="preserve"><value>semana</value></data>
   <data name="CloudInterval_month" xml:space="preserve"><value>mes</value></data>
@@ -7132,6 +7153,7 @@
   <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>ContextIndex Cloud no conoce esta descarga.</value></data>
   <data name="Svc_CloudDownloadVersionMismatch" xml:space="preserve"><value>Esta descarga es para ContextIndex {0}, no para esta versión {1}.</value></data>
   <data name="Svc_CloudEditionUnavailable" xml:space="preserve"><value>{0} no tiene ninguna edición {1} a la venta; elija Business o Professional.</value></data>
+  <data name="Svc_CloudBillingPeriodUnavailable" xml:space="preserve"><value>La edición {1} de {0} no se vende para este periodo de facturación; elija uno de los periodos que muestra la tienda.</value></data>
   <data name="Svc_CloudLicenceKeyRequired" xml:space="preserve"><value>Introduzca la clave de licencia y el correo electrónico usado al pagar.</value></data>
   <data name="Svc_CloudLicenceKeyUnknown" xml:space="preserve"><value>Ninguna licencia coincide con esta clave y esta dirección de correo electrónico.</value></data>
   <data name="Svc_CloudNoPendingPurchase" xml:space="preserve"><value>No hay ninguna compra en curso.</value></data>

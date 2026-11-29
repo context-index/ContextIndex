@@ -621,6 +621,7 @@ public static class ServiceMessages
     public const string CloudSalesClosed = "Purchases are not available.";
     public const string CloudNotForSale = "{0} is not for sale.";
     public const string CloudEditionUnavailable = "{0} has no {1} edition for sale; choose Business or Professional.";
+    public const string CloudBillingPeriodUnavailable = "The {1} edition of {0} is not sold for this billing period; choose one of the periods the store shows.";
     public const string CloudPurchaseSeats = "Choose between 1 and {0} device seat(s).";
     public const string CloudUserSeatsRequired = "{0} is licensed per device and per user: enter the number of users (1-{1}).";
     public const string CloudCurrencyInvalid = "Choose CHF or USD, or leave the currency to the checkout.";

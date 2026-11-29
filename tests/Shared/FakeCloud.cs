@@ -35,7 +35,7 @@ public sealed class FakeCloud : HttpMessageHandler
 
     /// <summary>An in-app purchase (POST /api/v1/purchases) and whether it was paid.</summary>
     public sealed record Purchase(string Id, string PollToken, string PluginId, string Edition, int Seats, int? UserSeats, string? Email, string? Currency, string? InstanceId,
-        bool DeviceAlreadyLicensed, bool Paid = false, bool Consumed = false, string? SubscriptionId = null);
+        bool DeviceAlreadyLicensed, bool Paid = false, bool Consumed = false, string? SubscriptionId = null, string? PlanId = null);
 
     private sealed record Holder(string Subscription, int Seat, string InstanceId, string CertificateId, bool Active);
 
@@ -76,6 +76,14 @@ public sealed class FakeCloud : HttpMessageHandler
     public bool? PricesExcludeTax { get; set; }
     /// <summary><c>taxExclusive</c> of every catalog price and download-credit pack; null leaves it out like an older cloud.</summary>
     public bool? TaxExclusive { get; set; }
+    /// <summary>
+    /// Billing periods of 3 and 6 months (2026-11-29): the catalog also sells Professional every 3 months (<c>price_pro3_</c>), Business every 3
+    /// (<c>price_biz3_</c>) and every 6 months (<c>price_biz6_</c>), every price carries <c>intervalCount</c>, and the licence list names the
+    /// billing period of each subscription. Off: the catalog and the licences look like an older cloud (monthly only, no <c>intervalCount</c>).
+    /// </summary>
+    public bool BillingPeriods { get; set; }
+    /// <summary>The billing period the licence list reports per subscription id (filled by <see cref="CompletePurchase"/> with <see cref="BillingPeriods"/>).</summary>
+    public Dictionary<string, (string Interval, int Count, bool Renews)> Billing { get; } = new(StringComparer.Ordinal);
     public string AccountMode { get; set; } = "accounts";
     public string TermsVersion { get; set; } = "2026-11";
     public string AccountEmail { get; set; } = "owner@example.org";
@@ -129,6 +137,7 @@ public sealed class FakeCloud : HttpMessageHandler
             var license = IssueAccountLicense(purchase.PluginId, purchase.Edition, purchase.Seats, days, userSeats: purchase.UserSeats);
             var subscription = LicenseVerifier.Peek(license).Payload!.Subscription;
             Purchases[index] = purchase with { Paid = true, SubscriptionId = subscription };
+            if (BillingPeriods) Billing[subscription] = ("month", PeriodOf(purchase.PlanId), true);
             var key = "CIK-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
             LicenceKeys[key] = purchase.Email ?? AccountEmail;
             lastLicenceKey = key;
@@ -286,11 +295,26 @@ public sealed class FakeCloud : HttpMessageHandler
     }
 
     private object[] LicensesJson() =>
-        AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).Zip(AccountLicenses).Select(x => (object)new
+        AccountLicenses.Select(l => LicenseVerifier.Peek(l).Payload!).Zip(AccountLicenses).Select(x =>
         {
-            licenseId = x.First.LicenseId, subscriptionId = x.First.Subscription, pluginIds = x.First.CoveredPluginIds, trial = x.First.IsTrial,
-            issuedAt = x.First.IssuedAt, expiresAt = x.First.ExpiresAt, status = "active", file = Convert.ToBase64String(x.Second),
+            var node = JsonSerializer.SerializeToNode(new
+            {
+                licenseId = x.First.LicenseId, subscriptionId = x.First.Subscription, pluginIds = x.First.CoveredPluginIds, trial = x.First.IsTrial,
+                issuedAt = x.First.IssuedAt, expiresAt = x.First.ExpiresAt, status = "active", file = Convert.ToBase64String(x.Second),
+            }, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject();
+            if (Billing.TryGetValue(x.First.Subscription, out var b))
+            {
+                node["interval"] = b.Interval;
+                node["intervalCount"] = b.Count;
+                node["renews"] = b.Renews;
+                node["renewsAt"] = b.Renews ? x.First.ExpiresAt : null;
+            }
+            return (object)node;
         }).ToArray();
+
+    /// <summary>The months of a plan of the fake catalog (<c>price_pro3_</c>, <c>price_biz3_</c> = 3, <c>price_biz6_</c> = 6, else 1).</summary>
+    private static int PeriodOf(string? planId) =>
+        planId is null ? 1 : planId.StartsWith("price_biz6_", StringComparison.Ordinal) ? 6 : planId.StartsWith("price_pro3_", StringComparison.Ordinal) || planId.StartsWith("price_biz3_", StringComparison.Ordinal) ? 3 : 1;
 
     // ------------------------------------------------------------------------------------------------ purchases and the licence-key recovery
 
@@ -300,9 +324,10 @@ public sealed class FakeCloud : HttpMessageHandler
         if (!SalesOpen) return Problem(403, "sales-closed", "Purchases are not available.");
         var json = JsonNode.Parse(body)!;
         var planId = json["planId"]?.GetValue<string>() ?? "";
-        var plugin = Plugins.FirstOrDefault(p => planId == "price_pro_" + p.Id || planId == "price_biz_" + p.Id);
+        var plugin = Plugins.FirstOrDefault(p => planId == "price_pro_" + p.Id || planId == "price_biz_" + p.Id
+            || (BillingPeriods && (planId == "price_pro3_" + p.Id || planId == "price_biz3_" + p.Id || planId == "price_biz6_" + p.Id)));
         if (plugin is null || !plugin.ForSale || plugin.State != "active") return Problem(404, "plan-unavailable", "Unknown plan.");
-        var edition = planId.StartsWith("price_pro_", StringComparison.Ordinal) ? LicenseEditions.Professional : LicenseEditions.Business;
+        var edition = planId.StartsWith("price_pro", StringComparison.Ordinal) ? LicenseEditions.Professional : LicenseEditions.Business;
         var seats = json["seats"]?.GetValue<int>() ?? 1;
         if (edition == LicenseEditions.Professional && seats != 1) return Problem(400, "professional-seat-limit", "Professional has one seat.");
         var userSeats = json["userSeats"]?.GetValue<int?>();
@@ -311,7 +336,8 @@ public sealed class FakeCloud : HttpMessageHandler
         var already = instanceId is not null && holders.Any(h => h.Active && h.InstanceId == instanceId && PluginsOf(h.Subscription).Contains(plugin.Id));
         var id = "pur_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
         var poll = "pt_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
-        Purchases.Add(new Purchase(id, poll, plugin.Id, edition, seats, userSeats, json["email"]?.GetValue<string>(), json["currency"]?.GetValue<string>(), instanceId, already));
+        Purchases.Add(new Purchase(id, poll, plugin.Id, edition, seats, userSeats, json["email"]?.GetValue<string>(), json["currency"]?.GetValue<string>(), instanceId, already,
+            PlanId: planId));
         return Json(new { purchase_id = id, poll_token = poll, checkout_url = "https://checkout.example.test/c/" + id, interval = 1, expires_in = 86400, deviceAlreadyLicensed = already }, 201);
     }
 
@@ -554,6 +580,21 @@ public sealed class FakeCloud : HttpMessageHandler
             }),
         };
         var node = JsonSerializer.SerializeToNode(index, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        if (BillingPeriods)
+            foreach (var plugin in node["plugins"]!.AsArray())
+            {
+                var id = plugin!["id"]!.GetValue<string>();
+                var prices = plugin["prices"]!.AsArray();
+                foreach (var monthly in prices) monthly!["intervalCount"] = 1;
+                JsonNode Extra(string planId, string edition, string audience, string lookupKey, int count, long chf, long usd, int maxQuantity) => JsonSerializer.SerializeToNode(new
+                {
+                    planId = planId + id, name = $"{plugin["name"]!.GetValue<string>()} {edition} ({count} months)", edition, audience, lookupKey, seatType = "device", kind = "subscription",
+                    interval = "month", intervalCount = count, amount = chf, currency = "chf", amounts = new Dictionary<string, long> { ["chf"] = chf, ["usd"] = usd }, seats = 1, maxQuantity,
+                }, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+                prices.Add(Extra("price_pro3_", "Professional", "professional", "x.professional.quarterly", 3, 2500, 2700, 1));
+                prices.Add(Extra("price_biz3_", "Business", "business", "x.business.quarterly", 3, 5100, 5600, 100));
+                prices.Add(Extra("price_biz6_", "Business", "business", "x.business.halfyearly", 6, 9000, 9900, 100));
+            }
         if (TaxExclusive is { } taxExclusive)
             foreach (var price in node["plugins"]!.AsArray().SelectMany(p => p!["prices"]!.AsArray())) price!["taxExclusive"] = taxExclusive;
         var bytes = Encoding.UTF8.GetBytes(node.ToJsonString());

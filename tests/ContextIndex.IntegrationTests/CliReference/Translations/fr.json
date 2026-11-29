@@ -773,6 +773,8 @@
   "Business (companies, the default) or Professional (one person working commercially, one seat).": "Business (entreprises, par défaut) ou Professional (une personne exerçant une activité commerciale, un poste).",
   "Device seats (Business; default 1).": "Postes d'appareil (Business ; 1 par défaut).",
   "Number of users (required for plugins licensed per device and per user).": "Nombre d'utilisateurs (requis pour les plugins sous licence par appareil et par utilisateur).",
+  "The billing period's interval when the edition is sold for several periods (default: the shortest period, monthly).": "L'intervalle de la période de facturation lorsque l'édition est vendue pour plusieurs périodes (par défaut : la période la plus courte, mensuelle).",
+  "Intervals per billing period: 1 (monthly, yearly), 3 (every 3 months) or 6 (every 6 months); default 1 with --interval.": "Intervalles par période de facturation : 1 (mensuel, annuel), 3 (tous les 3 mois) ou 6 (tous les 6 mois) ; 1 par défaut avec --interval.",
   "Pay in CHF or USD (default: chosen at checkout).": "Payer en CHF ou en USD (par défaut : devise choisie lors du paiement).",
   "The e-mail of the licence; Checkout is prefilled with it.": "L'e-mail de la licence ; Stripe Checkout est prérempli avec celui-ci.",
   "Confirm that --email is the e-mail of the licence (required).": "Confirmer que --email est l'e-mail de la licence (requis).",

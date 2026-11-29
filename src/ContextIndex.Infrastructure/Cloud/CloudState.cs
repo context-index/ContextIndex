@@ -82,6 +82,19 @@ public sealed record CloudCompletedPurchaseState
     public string? Licenses { get; init; }
 }
 
+/// <summary>
+/// The billing period of a subscription as the cloud reported it with the licences (<c>GET /api/v1/licenses</c>, 2026-11-29): interval × count,
+/// whether it renews and when. Shown in the subscriptions list ("Renews every 3 months on …").
+/// </summary>
+public sealed record CloudBillingState
+{
+    public string? Interval { get; init; }
+    public int IntervalCount { get; init; } = 1;
+    public bool? Renews { get; init; }
+    public DateTimeOffset? RenewsAt { get; init; }
+    public DateTimeOffset ReportedAt { get; init; }
+}
+
 /// <summary>A refund request of a subscription.</summary>
 public sealed record CloudRefundState
 {
@@ -119,6 +132,8 @@ public sealed record CloudConnectionState
     public CloudCompletedPurchaseState? CompletedPurchase { get; init; }
     /// <summary>Refund requests per subscription id.</summary>
     public Dictionary<string, CloudRefundState> Refunds { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>The billing period of each subscription (by subscription id) from the last licence list of the cloud.</summary>
+    public Dictionary<string, CloudBillingState> Billing { get; init; } = new(StringComparer.Ordinal);
     /// <summary>The last successful check for new plugins (<c>GET /api/v1/catalog/new?since=</c>); null = never (the first check only sets the mark).</summary>
     public DateTimeOffset? NewPluginsCheckedAt { get; init; }
 
