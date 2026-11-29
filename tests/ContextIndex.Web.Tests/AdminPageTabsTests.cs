@@ -8,6 +8,7 @@ public sealed class AdminPageTabsTests
 {
     [Theory]
     [InlineData("observability", "status", "grafana")]
+    [InlineData("updates", "current", "history")]
     [InlineData("settings", "general", "code-extensions")]
     [InlineData("notifications", "channels", "templates")]
     public async Task Selecting_another_panel_preserves_route_parameters_and_replaces_the_anchor(string page, string first, string last)

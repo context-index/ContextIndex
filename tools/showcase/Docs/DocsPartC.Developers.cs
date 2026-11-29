@@ -484,16 +484,25 @@ public sealed partial class DocsPartC
 
     private async Task CaptureUpdatesAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/admin/updates");
+        await GotoAsync(page, "/admin/updates?tab=current");
+        await page.Locator("[data-ui-id='admin.updates.tab.current'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "updates/tab-current", "/admin/updates?tab=current");
+        await GotoAsync(page, "/admin/updates?tab=available");
+        await page.Locator("[data-ui-id='admin.updates.tab.available'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "updates/tab-available", "/admin/updates?tab=available");
+        await GotoAsync(page, "/admin/updates?tab=history");
+        await page.Locator("[data-ui-id='admin.updates.tab.history'][aria-selected=true]").WaitForAsync();
+        await PageAsync(page, variant, "updates/tab-history", "/admin/updates?tab=history");
+        await GotoAsync(page, "/admin/updates?tab=current");
         await page.Locator("[data-testid=update-installed]").WaitForAsync();
         await SettleAsync(page);
         await PageAsync(page, variant, "updates/page", "/admin/updates", new Regions
         {
-            { "availability", "[data-testid=update-availability]" },
+            { "availability", "[data-ui-id='admin.updates.tab.available']" },
             { "installed", "section:has([data-testid=update-installed])" },
-            { "check", "section:has([data-testid=update-check])" },
+            { "check", "[data-ui-id='admin.updates.tab.available']" },
             { "settings", "section:has([data-testid=update-enabled])" },
-            { "notes", "[data-testid=update-release-notes]" },
+            { "notes", "[data-ui-id='admin.updates.tab.history']" },
         });
         await DetailAsync(page, variant, "updates/settings", "section:has([data-testid=update-enabled])", new Regions
         {

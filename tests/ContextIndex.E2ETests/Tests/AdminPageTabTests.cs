@@ -10,6 +10,7 @@ public sealed class AdminPageTabTests(SeededServerFixture fixture, PlaywrightFix
     [Theory]
     [InlineData("notifications", "channels", "templates")]
     [InlineData("observability", "status", "grafana")]
+    [InlineData("updates", "current", "history")]
     [InlineData("settings", "general", "code-extensions")]
     public async Task Keyboard_changes_the_URL_and_the_page_remembers_the_tab(string page, string first, string last)
     {

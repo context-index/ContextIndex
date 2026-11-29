@@ -1,3 +1,4 @@
+@using ContextIndex.Web.Components.Pages.Admin.Plugins
 @page "/admin/updates"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
@@ -16,7 +17,7 @@
 
 <BrandedPageTitle>@L["NavUpdates"]</BrandedPageTitle>
 
-<div class="ci-page" data-testid="updates-page">
+<div class="ci-page" data-testid="updates-page" data-ui-id="admin.updates">
     <PageHeader Title="@L["NavUpdates"]" Subtitle="@L["UpdSubtitle"]">
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="CheckNowAsync" Loading="checking"
                 Disabled="@(status is null || !status.AllowedByConfiguration)" data-testid="update-check-now">@L["UpdCheckNow"]</Button>
@@ -37,192 +38,195 @@
     else
     {
         var check = status.LastCheck;
-        <div data-testid="update-availability" data-state="@StateName">
-            @if (!status.AllowedByConfiguration)
-            {
-                <Callout Tone="Tone.Neutral" Icon="@Icons.Ban">@L["UpdDisabledByConfiguration"]</Callout>
-            }
-            else if (status.UpdateAvailable && status.Latest is { } latest)
-            {
-                @if (status.SecurityUpdate)
-                {
-                    <Callout Tone="Tone.Warning" Icon="@Icons.ShieldCheck" data-testid="update-security">@L["UpdSecurityAvailable", latest.Version, status.Installed.Version]</Callout>
-                }
-                else
-                {
-                    <Callout Tone="Tone.Info" Icon="@Icons.Download">@L["UpdAvailable", latest.Version, status.Installed.Version]</Callout>
-                }
-            }
-            else if (check is null)
-            {
-                <Callout Tone="Tone.Neutral" Icon="@Icons.Info">@(status.Settings.Enabled ? L["UpdNeverChecked"] : L["UpdOffByDefault"])</Callout>
-            }
-            else if (!check.Success)
-            {
-                <Callout Tone="Tone.Warning" Icon="@Icons.Warning">@ErrorText(check)</Callout>
-            }
-            else
-            {
-                <Callout Tone="Tone.Success" Icon="@Icons.Check">@L["UpdUpToDate", status.Installed.Version]</Callout>
-            }
-            @foreach (var warning in status.Warnings)
-            {
-                <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="update-warning">@WarningText(warning)</Callout>
-            }
-        </div>
-
-        <div class="ci-grid-2">
-            <Section Title="@L["UpdInstalled"]">
-                <dl class="ci-facts" data-testid="update-installed">
-                    <div><dt>@L["Version"]</dt><dd class="ci-mono" data-testid="installed-version">@status.Installed.Version</dd></div>
-                    <div><dt>@L["UpdChannel"]</dt><dd>@ChannelName(status.Installed.Channel)</dd></div>
-                    <div>
-                        <dt>@L["UpdCommit"]</dt>
-                        <dd class="ci-mono">
-                            @if (status.Installed.Commit is null)
-                            {
-                                <span>–</span>
-                            }
-                            else if (status.Repository is { } repository)
-                            {
-                                <a href="@($"https://github.com/{repository}/commit/{status.Installed.Commit}")" target="_blank" rel="noopener noreferrer">@status.Installed.ShortCommit</a>
-                            }
-                            else
-                            {
-                                <span>@status.Installed.ShortCommit</span>
-                            }
-                        </dd>
-                    </div>
-                    <div>
-                        <dt>@L["UpdBuildDate"]</dt>
-                        <dd>@Ui.Date(status.Installed.BuildTimestamp) @if (status.Installed.BuildTimestampApproximate) { <span class="ci-xs ci-muted">@L["UpdBuildDateFileTime"]</span> }</dd>
-                    </div>
-                    <div><dt>@L["Runtime"]</dt><dd>@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription · <span class="ci-mono">@status.RuntimeIdentifier</span></dd></div>
-                    <div><dt>@L["UpdDeployment"]</dt><dd data-testid="update-deployment">@(status.Deployment == DeploymentKind.Container ? L["UpdDeploymentContainer"] : L["UpdDeploymentDirect"])</dd></div>
-                    <div><dt>@L["UpdPluginApi"]</dt><dd>@ContextIndex.Core.Plugins.PluginSdk.ApiVersion</dd></div>
-                </dl>
-                @* The installed version's own notes (embedded in the build, no network). *@
-                <div class="ci-cluster">
-                    <Button Href="/release-notes" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Megaphone" data-testid="update-release-notes-link">@L["RnInstalledNotesLink"]</Button>
-                </div>
-            </Section>
-            <Section Title="@L["UpdCheckSection"]">
-                <dl class="ci-facts" data-testid="update-check">
-                    <div><dt>@L["UpdLatest"]</dt><dd class="ci-mono" data-testid="update-latest">@(status.Latest?.Version ?? "–")</dd></div>
-                    <div><dt>@L["UpdLastCheck"]</dt><dd>@(check?.CheckedAt is { } at ? Ui.Date(at) : L["UpdNever"].Value)</dd></div>
-                    <div><dt>@L["UpdResult"]</dt><dd>@ResultText(check)</dd></div>
-                    <div><dt>@L["UpdNextCheck"]</dt><dd>@(status.NextCheckAt is { } next ? (next <= DateTimeOffset.UtcNow ? L["UpdDue"].Value : Ui.Date(next)) : L["UpdNoPeriodicCheck"].Value)</dd></div>
-                    <div><dt>@L["UpdRepository"]</dt><dd class="ci-mono ci-break">@(status.Repository ?? "–")</dd></div>
-                </dl>
-                <p class="ci-help">@L["UpdPrivacyHint"]</p>
-            </Section>
-        </div>
-
-        <Section Title="@L["UpdSettings"]" Description="@L["UpdSettingsHint"]">
-            <div class="ci-form-grid" style="--ci-min:220px">
-                <Checkbox Switch="true" @bind-Value="enabled" Label="@L["UpdEnable"]" Description="@L["UpdEnableHint"]" Disabled="@(!status.AllowedByConfiguration)"
-                          data-testid="update-enabled" />
-                <Checkbox Switch="true" @bind-Value="notify" Label="@L["UpdNotify"]" Description="@L["UpdNotifyHint"]" />
-                <Select TValue="string" @bind-Value="channel" Label="@L["UpdChannelSetting"]" HelperText="@L["UpdChannelHint"]" data-testid="update-channel">
-                    <SelectOption Value="@UpdateChannels.Stable">@L["UpdChannelStable"]</SelectOption>
-                    <SelectOption Value="@UpdateChannels.Prerelease">@L["UpdChannelPrerelease"]</SelectOption>
-                </Select>
-                <NumberField TValue="int" @bind-Value="intervalHours" Label="@L["UpdInterval"]" Min="6" Max="168"
-                             Suffix="@L["UpdHoursShort"]" />
-            </div>
-            <div class="ci-cluster">
-                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" data-testid="update-save">@L["Save"]</Button>
-            </div>
-        </Section>
-
-        @if (status.UpdateAvailable && status.Latest is { } target)
-        {
-            <Section Title="@L["UpdHowToUpgrade", target.Version]" data-testid="update-upgrade">
-                @if (status.Deployment == DeploymentKind.Container)
-                {
-                    <div class="ci-stack" data-testid="update-container" data-ui-id="admin.updates.upgrade.container">
-                        <p>@L["UpdContainerIntro"]</p>
-                        <p class="ci-help">@L["UpdContainerWhy"]</p>
-                        @foreach (var command in install?.ManualCommands ?? [])
-                        {
-                            <CodeBlock Language="@command.Language" Title="@ContainerCommandTitle(command.Kind)" Code="@command.Code" TestId="@("update-command-" + command.Kind)" />
-                        }
-                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="update-container-downgrade">@L["UpdContainerDowngradeWarning"]</Callout>
-                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
-                        <p class="ci-help">@L["UpdNoDockerSocket"]</p>
-                    </div>
-                }
-                else
-                {
-                    @if (install is not null)
-                    {
-                        <UpdateInstallPanel Status="install" Target="@target.Version" Download="download" Busy="installBusy" OnInstall="InstallAsync"
-                                            OnRestart="RestartAsync" OnDiscard="DiscardInstallAsync" />
-                        <h3 class="ci-upd-sub">@L["UpdInstByHand"]</h3>
-                    }
-                    var assetName = UpdateDownloadService.ArchiveName(target.Version, status.RuntimeIdentifier);
-                    var asset = target.Assets.FirstOrDefault(a => a.Name == assetName);
-                    var hasChecksums = target.Assets.Any(a => a.Name == UpdateDownloadService.ChecksumsAssetName);
-                    @if (asset is null || !hasChecksums)
-                    {
-                        <Callout Tone="Tone.Warning" Icon="@Icons.Warning">@(asset is null ? L["UpdNoAsset", status.RuntimeIdentifier] : L["UpdNoChecksums"])</Callout>
-                    }
-                    else
-                    {
-                        <dl class="ci-facts">
-                            <div><dt>@L["UpdArchive"]</dt><dd class="ci-mono ci-break">@asset.Name</dd></div>
-                            <div><dt>@L["Size"]</dt><dd>@Ui.Bytes(asset.SizeBytes)</dd></div>
+        <PluginTabs PageId="admin.updates" UserKey="@CurrentScope?.UserId" Label="@L["NavUpdates"]" ActiveChanged="OnTabViewed">
+            <TabPanel Key="current" UiId="admin.updates.tab.current" Title="@L["UpdatesTabCurrent"]">
+                    <Section Title="@L["UpdInstalled"]">
+                        <dl class="ci-facts" data-testid="update-installed">
+                            <div><dt>@L["Version"]</dt><dd class="ci-mono" data-testid="installed-version">@status.Installed.Version</dd></div>
+                            <div><dt>@L["UpdChannel"]</dt><dd>@ChannelName(status.Installed.Channel)</dd></div>
+                            <div>
+                                <dt>@L["UpdCommit"]</dt>
+                                <dd class="ci-mono">
+                                    @if (status.Installed.Commit is null)
+                                    {
+                                        <span>–</span>
+                                    }
+                                    else if (status.Repository is { } repository)
+                                    {
+                                        <a href="@($"https://github.com/{repository}/commit/{status.Installed.Commit}")" target="_blank" rel="noopener noreferrer">@status.Installed.ShortCommit</a>
+                                    }
+                                    else
+                                    {
+                                        <span>@status.Installed.ShortCommit</span>
+                                    }
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>@L["UpdBuildDate"]</dt>
+                                <dd>@Ui.Date(status.Installed.BuildTimestamp) @if (status.Installed.BuildTimestampApproximate) { <span class="ci-xs ci-muted">@L["UpdBuildDateFileTime"]</span> }</dd>
+                            </div>
+                            <div><dt>@L["Runtime"]</dt><dd>@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription · <span class="ci-mono">@status.RuntimeIdentifier</span></dd></div>
+                            <div><dt>@L["UpdDeployment"]</dt><dd data-testid="update-deployment">@(status.Deployment == DeploymentKind.Container ? L["UpdDeploymentContainer"] : L["UpdDeploymentDirect"])</dd></div>
+                            <div><dt>@L["UpdPluginApi"]</dt><dd>@ContextIndex.Core.Plugins.PluginSdk.ApiVersion</dd></div>
                         </dl>
-                        @if (download.State == DownloadState.Downloading && download.Version == target.Version)
+                        @* The installed version's own notes (embedded in the build, no network). *@
+                        <div class="ci-cluster">
+                            <Button Href="/release-notes" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Megaphone" data-testid="update-release-notes-link">@L["RnInstalledNotesLink"]</Button>
+                        </div>
+                    </Section>
+                <Section Title="@L["UpdSettings"]" Description="@L["UpdSettingsHint"]">
+                    <div class="ci-form-grid" style="--ci-min:220px">
+                        <Checkbox Switch="true" @bind-Value="enabled" Label="@L["UpdEnable"]" Description="@L["UpdEnableHint"]" Disabled="@(!status.AllowedByConfiguration)"
+                                  data-testid="update-enabled" />
+                        <Checkbox Switch="true" @bind-Value="notify" Label="@L["UpdNotify"]" Description="@L["UpdNotifyHint"]" />
+                        <Select TValue="string" @bind-Value="channel" Label="@L["UpdChannelSetting"]" HelperText="@L["UpdChannelHint"]" data-testid="update-channel">
+                            <SelectOption Value="@UpdateChannels.Stable">@L["UpdChannelStable"]</SelectOption>
+                            <SelectOption Value="@UpdateChannels.Prerelease">@L["UpdChannelPrerelease"]</SelectOption>
+                        </Select>
+                        <NumberField TValue="int" @bind-Value="intervalHours" Label="@L["UpdInterval"]" Min="6" Max="168"
+                                     Suffix="@L["UpdHoursShort"]" />
+                    </div>
+                    <div class="ci-cluster">
+                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" data-testid="update-save">@L["Save"]</Button>
+                    </div>
+                </Section>
+            </TabPanel>
+            <TabPanel Key="available" UiId="admin.updates.tab.available" Title="@L["Available"]">
+                <div data-testid="update-availability" data-state="@StateName">
+                    @if (!status.AllowedByConfiguration)
+                    {
+                        <Callout Tone="Tone.Neutral" Icon="@Icons.Ban">@L["UpdDisabledByConfiguration"]</Callout>
+                    }
+                    else if (status.UpdateAvailable && status.Latest is { } latest)
+                    {
+                        @if (status.SecurityUpdate)
                         {
-                            <LogoProgress Value="@(download.TotalBytes is > 0 ? 100.0 * download.BytesReceived / download.TotalBytes.Value : null)" Title="@L["UpdDownloadProgress"]"
-                                          TestId="update-download-progress" />
-                            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" OnClick="CancelDownload">@L["Cancel"]</Button>
+                            <Callout Tone="Tone.Warning" Icon="@Icons.ShieldCheck" data-testid="update-security">@L["UpdSecurityAvailable", latest.Version, status.Installed.Version]</Callout>
                         }
                         else
                         {
-                            <div class="ci-cluster">
-                                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => DownloadAsync(target.Version)" Loading="starting"
-                                        data-testid="update-download">@L["UpdDownload"]</Button>
-                            </div>
-                            <p class="ci-help">@L["UpdDownloadHint"]</p>
-                        }
-                        @if (download.Version == target.Version && download.State == DownloadState.Verified)
-                        {
-                            <Callout Tone="Tone.Success" Icon="@Icons.ShieldCheck" data-testid="update-download-verified">@L["UpdDownloadVerified"]</Callout>
-                            <dl class="ci-facts">
-                                <div><dt>@L["UpdFile"]</dt><dd class="ci-mono ci-break ci-small">@download.Path</dd></div>
-                                <div><dt>@L["UpdSha256"]</dt><dd class="ci-mono ci-break ci-small">@download.Sha256</dd></div>
-                            </dl>
-                        }
-                        else if (download.Version == target.Version && download.State == DownloadState.Failed)
-                        {
-                            <Callout Tone="Tone.Error" Icon="@Icons.ErrorCircle" data-testid="update-download-failed">@L["UpdDownloadFailed", download.Error ?? "–"]</Callout>
-                        }
-                        else if (download.Version == target.Version && download.State == DownloadState.Cancelled)
-                        {
-                            <Callout Tone="Tone.Neutral" Dense="true">@L["UpdDownloadCancelled"]</Callout>
+                            <Callout Tone="Tone.Info" Icon="@Icons.Download">@L["UpdAvailable", latest.Version, status.Installed.Version]</Callout>
                         }
                     }
-                    <h3 class="ci-upd-sub">@L["UpdManualSteps"]</h3>
-                    <ol class="ci-upd-steps">
-                        <li>@L["UpdStepVerify"]</li>
-                        <li>@L["UpdStepStop"]</li>
-                        <li>@L["UpdStepExtract"]</li>
-                        <li>@L["UpdStepStart"]</li>
-                    </ol>
-                    @if (status.Repository is { } repo)
+                    else if (check is null)
                     {
-                        <CodeBlock Language="bash" Title="@L["UpdVerifyCommands"]" Code="@VerifyCommands(repo, assetName)" />
+                        <Callout Tone="Tone.Neutral" Icon="@Icons.Info">@(status.Settings.Enabled ? L["UpdNeverChecked"] : L["UpdOffByDefault"])</Callout>
                     }
-                    <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
+                    else if (!check.Success)
+                    {
+                        <Callout Tone="Tone.Warning" Icon="@Icons.Warning">@ErrorText(check)</Callout>
+                    }
+                    else
+                    {
+                        <Callout Tone="Tone.Success" Icon="@Icons.Check">@L["UpdUpToDate", status.Installed.Version]</Callout>
+                    }
+                    @foreach (var warning in status.Warnings)
+                    {
+                        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="update-warning">@WarningText(warning)</Callout>
+                    }
+                </div>
+                    <Section Title="@L["UpdCheckSection"]">
+                        <dl class="ci-facts" data-testid="update-check">
+                            <div><dt>@L["UpdLatest"]</dt><dd class="ci-mono" data-testid="update-latest">@(status.Latest?.Version ?? "–")</dd></div>
+                            <div><dt>@L["UpdLastCheck"]</dt><dd>@(check?.CheckedAt is { } at ? Ui.Date(at) : L["UpdNever"].Value)</dd></div>
+                            <div><dt>@L["UpdResult"]</dt><dd>@ResultText(check)</dd></div>
+                            <div><dt>@L["UpdNextCheck"]</dt><dd>@(status.NextCheckAt is { } next ? (next <= DateTimeOffset.UtcNow ? L["UpdDue"].Value : Ui.Date(next)) : L["UpdNoPeriodicCheck"].Value)</dd></div>
+                            <div><dt>@L["UpdRepository"]</dt><dd class="ci-mono ci-break">@(status.Repository ?? "–")</dd></div>
+                        </dl>
+                        <p class="ci-help">@L["UpdPrivacyHint"]</p>
+                    </Section>
+                @if (status.UpdateAvailable && status.Latest is { } target)
+                {
+                    <Section Title="@L["UpdHowToUpgrade", target.Version]" data-testid="update-upgrade">
+                        @if (status.Deployment == DeploymentKind.Container)
+                        {
+                            <div class="ci-stack" data-testid="update-container" data-ui-id="admin.updates.upgrade.container">
+                                <p>@L["UpdContainerIntro"]</p>
+                                <p class="ci-help">@L["UpdContainerWhy"]</p>
+                                @foreach (var command in install?.ManualCommands ?? [])
+                                {
+                                    <CodeBlock Language="@command.Language" Title="@ContainerCommandTitle(command.Kind)" Code="@command.Code" TestId="@("update-command-" + command.Kind)" />
+                                }
+                                <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="update-container-downgrade">@L["UpdContainerDowngradeWarning"]</Callout>
+                                <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
+                                <p class="ci-help">@L["UpdNoDockerSocket"]</p>
+                            </div>
+                        }
+                        else
+                        {
+                            @if (install is not null)
+                            {
+                                <UpdateInstallPanel Status="install" Target="@target.Version" Download="download" Busy="installBusy" OnInstall="InstallAsync"
+                                                    OnRestart="RestartAsync" OnDiscard="DiscardInstallAsync" />
+                                <h3 class="ci-upd-sub">@L["UpdInstByHand"]</h3>
+                            }
+                            var assetName = UpdateDownloadService.ArchiveName(target.Version, status.RuntimeIdentifier);
+                            var asset = target.Assets.FirstOrDefault(a => a.Name == assetName);
+                            var hasChecksums = target.Assets.Any(a => a.Name == UpdateDownloadService.ChecksumsAssetName);
+                            @if (asset is null || !hasChecksums)
+                            {
+                                <Callout Tone="Tone.Warning" Icon="@Icons.Warning">@(asset is null ? L["UpdNoAsset", status.RuntimeIdentifier] : L["UpdNoChecksums"])</Callout>
+                            }
+                            else
+                            {
+                                <dl class="ci-facts">
+                                    <div><dt>@L["UpdArchive"]</dt><dd class="ci-mono ci-break">@asset.Name</dd></div>
+                                    <div><dt>@L["Size"]</dt><dd>@Ui.Bytes(asset.SizeBytes)</dd></div>
+                                </dl>
+                                @if (download.State == DownloadState.Downloading && download.Version == target.Version)
+                                {
+                                    <LogoProgress Value="@(download.TotalBytes is > 0 ? 100.0 * download.BytesReceived / download.TotalBytes.Value : null)" Title="@L["UpdDownloadProgress"]"
+                                                  TestId="update-download-progress" />
+                                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" OnClick="CancelDownload">@L["Cancel"]</Button>
+                                }
+                                else
+                                {
+                                    <div class="ci-cluster">
+                                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="() => DownloadAsync(target.Version)" Loading="starting"
+                                                data-testid="update-download">@L["UpdDownload"]</Button>
+                                    </div>
+                                    <p class="ci-help">@L["UpdDownloadHint"]</p>
+                                }
+                                @if (download.Version == target.Version && download.State == DownloadState.Verified)
+                                {
+                                    <Callout Tone="Tone.Success" Icon="@Icons.ShieldCheck" data-testid="update-download-verified">@L["UpdDownloadVerified"]</Callout>
+                                    <dl class="ci-facts">
+                                        <div><dt>@L["UpdFile"]</dt><dd class="ci-mono ci-break ci-small">@download.Path</dd></div>
+                                        <div><dt>@L["UpdSha256"]</dt><dd class="ci-mono ci-break ci-small">@download.Sha256</dd></div>
+                                    </dl>
+                                }
+                                else if (download.Version == target.Version && download.State == DownloadState.Failed)
+                                {
+                                    <Callout Tone="Tone.Error" Icon="@Icons.ErrorCircle" data-testid="update-download-failed">@L["UpdDownloadFailed", download.Error ?? "–"]</Callout>
+                                }
+                                else if (download.Version == target.Version && download.State == DownloadState.Cancelled)
+                                {
+                                    <Callout Tone="Tone.Neutral" Dense="true">@L["UpdDownloadCancelled"]</Callout>
+                                }
+                            }
+                            <h3 class="ci-upd-sub">@L["UpdManualSteps"]</h3>
+                            <ol class="ci-upd-steps">
+                                <li>@L["UpdStepVerify"]</li>
+                                <li>@L["UpdStepStop"]</li>
+                                <li>@L["UpdStepExtract"]</li>
+                                <li>@L["UpdStepStart"]</li>
+                            </ol>
+                            @if (status.Repository is { } repo)
+                            {
+                                <CodeBlock Language="bash" Title="@L["UpdVerifyCommands"]" Code="@VerifyCommands(repo, assetName)" />
+                            }
+                            <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
+                        }
+                    </Section>
                 }
-            </Section>
-        }
-
-        <Section Title="@L["UpdReleaseNotes"]" data-testid="update-release-notes">
-            <ReleaseTimeline Releases="Timeline" InstalledVersion="@status.Installed.Semantic.Core" LatestVersion="@status.Latest?.Version" />
-        </Section>
+            </TabPanel>
+            <TabPanel Key="history" UiId="admin.updates.tab.history" Title="@L["ResourceHistory"]">
+                <Section Title="@L["UpdReleaseNotes"]" data-testid="update-release-notes">
+                    <TextField Immediate="true" @bind-Value="releaseSearch" Label="@L["Search"]" />
+                    <ReleaseTimeline Releases="FilteredTimeline" InstalledVersion="@status.Installed.Semantic.Core" LatestVersion="@status.Latest?.Version" />
+                </Section>
+            </TabPanel>
+        </PluginTabs>
     }
 </div>
 
@@ -247,7 +251,6 @@
         Installer.Changed += OnInstallChanged;
         download = Downloads.Progress;
         await LoadAsync();
-        CountUpgradeView();
     }
 
     /// <summary>
@@ -309,7 +312,7 @@
     {
         checking = true;
         announcement = null;
-        await TryAsync(async () =>
+        var checkedUpdate = await TryAsync(async () =>
         {
             var scope = await RequireAdministratorAsync();
             Bind(await Updates.CheckNowAsync(scope.DisplayName, scope.UserId, Aborted));
@@ -318,6 +321,11 @@
                 : status.LastCheck is { Success: false } failed ? ErrorText(failed) : L["UpdUpToDate", status.Installed.Version];
         });
         checking = false;
+        if (checkedUpdate)
+        {
+            Navigation.NavigateTo("/admin/updates?tab=available");
+            OnTabViewed("available");
+        }
     }
 
     private async Task SaveAsync()

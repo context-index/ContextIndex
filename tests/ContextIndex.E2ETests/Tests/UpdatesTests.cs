@@ -63,18 +63,24 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
         await entry.ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/admin/updates$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Updates", Level = 1 })).ToBeVisibleAsync();
+        await Page.GetByTestId("update-check-now").ClickAsync();
+        await Expect(Page.Locator("[data-ui-id='admin.updates.tab.available']")).ToHaveAttributeAsync("aria-selected", "true");
         await Expect(Page.Locator("[data-testid=update-availability]")).ToHaveAttributeAsync("data-state", "available");
         await Expect(Page.Locator("[data-testid=update-availability]")).ToContainTextAsync($"ContextIndex {UpdatesServerFixture.NewerVersion} is available");
         // Its notes have a Security section: a warning instead of the information, and a badge on the release.
         await Expect(Page.GetByTestId("update-security")).ToContainTextAsync("security fixes");
+        await Page.Locator("[data-ui-id='admin.updates.tab.history']").ClickAsync();
         await Expect(Page.GetByTestId("update-release-security")).ToHaveTextAsync("Security");
+        await Page.Locator("[data-ui-id='admin.updates.tab.current']").ClickAsync();
         await Expect(Page.Locator("[data-testid=installed-version]")).ToHaveTextAsync(ProductInfo.Current.Version);
+        await Page.Locator("[data-ui-id='admin.updates.tab.available']").ClickAsync();
         await Expect(Page.Locator("[data-testid=update-latest]")).ToHaveTextAsync(UpdatesServerFixture.NewerVersion);
         // A development build is marked as such.
         if (ProductInfo.Current.IsDevelopmentBuild)
             await Expect(Page.Locator("[data-testid=update-warning]").First).ToContainTextAsync("development build");
 
         // Release notes: Markdown rendered, scripts and javascript: links neutralized.
+        await Page.Locator("[data-ui-id='admin.updates.tab.history']").ClickAsync();
         var notes = Page.Locator("[data-testid=update-release-notes-body]");
         await Expect(notes.GetByText("Faster search")).ToBeVisibleAsync();
         await Expect(notes.Locator("script")).ToHaveCountAsync(0);
@@ -82,6 +88,7 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
         Assert.False(await Page.EvaluateAsync<bool>("() => window.__pwned === true"));
 
         // Honest upgrade path: download + manual steps (no install button), and the rollback warning.
+        await Page.Locator("[data-ui-id='admin.updates.tab.available']").ClickAsync();
         var upgrade = Page.Locator("[data-testid=update-upgrade]");
         await Expect(upgrade).ToContainTextAsync("Manual installation");
         await Expect(upgrade).ToContainTextAsync("does not roll back database migrations");
@@ -90,6 +97,7 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
         await Expect(upgrade).ToContainTextAsync("no archive for this platform");
 
         // The periodic check is off by default and nothing was requested.
+        await Page.Locator("[data-ui-id='admin.updates.tab.current']").ClickAsync();
         await Expect(Page.Locator("[data-testid=update-enabled] input, input[data-testid=update-enabled]").First).Not.ToBeCheckedAsync();
         await AssertHealthyAsync();
     }
@@ -129,6 +137,7 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
         await Page.SetViewportSizeAsync(390, 844);
         await Page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
         await GotoAsync("/admin/updates");
+        await Page.Locator("[data-ui-id='admin.updates.tab.history']").ClickAsync();
         await Expect(Page.Locator("[data-testid=update-release]").First).ToBeVisibleAsync();
         var overflow = await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth + 1");
         Assert.False(overflow, "The updates page scrolls horizontally on a 390 px wide screen.");
