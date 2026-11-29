@@ -108,7 +108,7 @@ export const Graph: React.FC<{duration: number}> = ({duration}) => {
         transform: `translateY(${(1 - graphIn) * 25}px)`}}>
         <Constellation seconds={seconds} width={1050} nodes={nodes} edges={edges} />
       </div>
-      <Caption index={6} kicker="Knowledge graph" lines={['Follow the', {text: 'function calls.', accent: true}]}
+      <Caption index={5} kicker="Knowledge graph" lines={['Follow the', {text: 'function calls.', accent: true}]}
         sub="Two calls lead back to Gin’s route registration code." width={558} size={68} />
     </AbsoluteFill>
   );

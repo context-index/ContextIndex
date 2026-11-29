@@ -1,5 +1,55 @@
 # Intro v5 production cost and measurements
 
+## Approved cut 4 export · November 29, 2026
+
+The main README and the media guide link to the approved **1:48.333 English MP4**. Both Markdown paths opened the same video in Chromium. Playback and seeking succeeded through all ten chapters. [Play the local MP4](../../../../../artifacts/media/renders/contextindex-intro-v5.en.mp4) · [Editable Studio version](http://127.0.0.1:38851/IntroV5)
+
+| Export measure | Verified value |
+|---|---|
+| Source and media revisions | `ad01579db` on main, `d21eeb538` on media-assets |
+| Picture | H.264 High, 1920 × 1080, 30 fps, 3,250 frames |
+| Audio | AAC-LC stereo at 48 kHz, 108.333 s, starts with the picture at 0.000 s |
+| File size | 25,949,723 bytes |
+| SHA-256 | `49ca66961dd47eb09d3fc3b3fd89d02b98c9bd629101c33702b5c9a4f4bbdaff` |
+| Local render and mux | 5 min 32 s |
+| Inputs and capture | All 29 hashes matched. Ten screenshot files and ten recorded takes were reused. |
+| New speech generations, screenshots, Gin scans and composition lines for this export | 0 each |
+| Additional Codex tokens through 17:03:11 CET | 6,204,849 (23,257 uncached input, 6,169,600 cached input, 11,992 output) |
+| Incremental Standard API equivalent to that checkpoint | $3.13, or $1.74 per finished minute |
+
+FFmpeg decoded the complete picture and audio streams. At the recorded speech boundaries in each chapter, the decoded AAC correlated at 0.99989 or better with the Studio WAV at zero offset, including the GPU-to-chat handoff. The 91.533-second first export is kept separately on the workstation. [Archived first export](../../../../../artifacts/media/renders/history/contextindex-intro-v5.cut-1.en.mp4)
+
+The export estimate uses 32 metered requests between the owner’s Markdown request and the checkpoint above. It uses the dated model rates in the Studio report below and excludes unmeasured workstation costs. The registry records the verified MP4 hash. Its dependency status remains `outdated` because the nine corresponding light-theme documentation variants await the screenshot pass. The English dark inputs used in the video passed verification. [Video index](../../../videos/VIDEO_INDEX.md)
+
+## Studio cut 4 · MCP, embedding choices and external models
+
+The narrated review runs **108.333 seconds**, up **12.867 seconds** from cut 3. It contains 3,250 frames at 30 fps, ten scenes and 237 spoken words. The assistant opens cited Gin source in the first 19 seconds. Two new guides occupy 32.27 seconds of picture, including their transitions. Shorter search, graph and chat passages and shorter holds keep the increase to 386 frames. The editable scenes and versioned audio reproduce this cut locally. At the Studio review checkpoint, the previous MP4 was the 91.533-second first delivery. [Open this review](http://127.0.0.1:38851/IntroV5) · [Scene timings and edit locations](STORYBOARD.md)
+
+| Measure for this revision | Amount |
+|---|---:|
+| Codex uncached input / cached input / output | 126,636 / 12,921,728 / 39,386 tokens |
+| Total during this revision through November 29, 2026 at 16:36:44 CET | 13,087,750 tokens |
+| Codex equivalent at Standard API rates | $7.75722 |
+| ElevenLabs Multilingual v2, 627 new characters | $0.05016 |
+| Incremental API equivalent at that checkpoint | **$7.81** |
+| Incremental equivalent per minute of the 108.333 s preview | $4.32 |
+| New / reused voice takes | 5 / 5 |
+| New / reused screenshot files | 0 / 10 |
+| Distinct capture IDs / scene picture references | 9 / 11 |
+| New repository scans / files in the demonstrated Gin run | 0 / 121 |
+| Gin source represented by that run | 28,846 physical lines |
+| Composition TS and TSX additions / removals from `e68735f79` | 146 / 15 lines |
+| Total dedicated composition TS and TSX | 1,125 lines in 14 files |
+| Final MP4 encodes for this revision | 0 |
+
+The token count covers the root session from the request about the clipped card through the stated checkpoint. There were 98 metered requests, with a maximum of 242,283 input tokens per request. The dated calculation uses $8 per million uncached inputs, $0.40 per million cached inputs and $40 per million outputs. The five successful voice takes are priced by submitted characters. The subscription counter moved by 252 during the immediate checks and can include delayed activity. An itemized cash charge for this revision is unavailable. Replaying or scrubbing Studio uses the local files. [OpenAI Standard rates](https://developers.openai.com/api/docs/models/gpt-6.2-astra) · [ElevenLabs rates](https://elevenlabs.io/pricing/api)
+
+The 29 restored input hashes matched. The new audio is archived on local `media-assets` at `d21eeb538`, under `intro-v5/review-04/`. The 48 kHz stereo mix measures −16.0 LUFS, 2.7 LU range and −4.5 dBTP. Its ten speech windows cover 98.67 seconds. The two model guides use editable graphics based on the application and its catalogs. The registered product dependencies across all ten scenes comprise 33 files and 8,684 physical lines. The Qwen download example uses catalog metadata and generated no model-weight traffic. [Narration and mix](NARRATION.md) · [Original Gin scan measurements](#pictures-source-and-generated-code)
+
+Chromium checked all 604 frames of the Granite sequence. The closest approach of the card to the visible browser body was **31.3 composition pixels** and its smallest margin inside the picture was **130.5 pixels**. The footer stayed inside the card through the four loading phases, ready and generating. Studio played four narrated intervals, including the GPU-to-chat handoff at 94.97–95.57 s. Browser checks also exercised all ten chapters, both MCP responses, the five catalog families and both download paths. All 61 relevant application and translation tests passed, as did TypeScript and the three Remotion project tests. [Repeat the framing check](../../scripts/intro-v5/check-framing.cjs)
+
+Change detection identified one affected English video and zero affected screenshot variants. The media sync raised zero catalog flags, with 15,288 already open. It changed zero feature definitions and raised or cleared zero stale translations. All eight translation languages have zero pending keys, stale keys and pending docs pages. Across the project, 2,367 screenshot variants are outdated, 729 missing and zero failed. At this review checkpoint, the first export was marked outdated. The approved cut 4 export is recorded above.
+
 ## Studio cut 3 · MCP
 
 The editable review runs **95.467 s**, 2,864 frames and 220 English words. Its opening and close name MCP. The new **9.90-second** MCP scene runs from 23.33 to 33.23 s. Two read-only calls to the local Gin index supply the search citation and the four returned lines. The GPU shot is 20.13 s. The first delivered MP4 is still the earlier 91.533-second export. [Current Studio review](http://127.0.0.1:38851/IntroV5) · [Editable workflow and proof](STORYBOARD.md)
@@ -108,7 +158,7 @@ For another production, record fresh captures and reused inputs separately, take
 
 ## Reproducing the measurements
 
-The first delivered local output is `artifacts/media/renders/contextindex-intro-v5.en.mp4`, **17,267,416 bytes**, H.264 at 1920 × 1080 with 48 kHz stereo AAC. Its SHA-256 is `c948820c98bc477f97fd49d65a999da091f07a2a2daad7d267c81dad2b9abdf3`. All 25 input hashes matched. The decoded export passed audio-alignment checks in all seven scenes. Commit `d8ad5ef72` records the MP4 fingerprint and `9816ef06f` on `media-assets` holds the voice takes and original model PNGs. [Export checks](../../scripts/intro-v5/verify.py) · [Studio and export commands](STORYBOARD.md)
+The archived first delivery is `artifacts/media/renders/history/contextindex-intro-v5.cut-1.en.mp4`, **17,267,416 bytes**, H.264 at 1920 × 1080 with 48 kHz stereo AAC. Its SHA-256 is `c948820c98bc477f97fd49d65a999da091f07a2a2daad7d267c81dad2b9abdf3`. All 25 input hashes matched. The decoded export passed audio-alignment checks in all seven scenes. Commit `d8ad5ef72` records the MP4 fingerprint and `9816ef06f` on `media-assets` holds the voice takes and original model PNGs. [Export checks](../../scripts/intro-v5/verify.py) · [Studio and export commands](STORYBOARD.md)
 
 To reproduce the first delivery, run the following in a checkout of `d8ad5ef72` with that revision’s inputs and MP4 present. Git counts added and removed physical lines, including blanks and comments. For the Gin line count, match the run’s 121 project document paths to blobs at its pinned revision and sum their `splitlines()` lengths. The pricing table preserves the aggregate token counts needed to recalculate costs without access to private session logs.
 

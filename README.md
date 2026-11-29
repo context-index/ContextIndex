@@ -20,6 +20,15 @@ indexes your code, documentation and configuration from read-only folders and Gi
 connects to what, and answers people and coding agents with sources cited to file and line, through a web UI, an HTTP API, a CLI and
 the Model Context Protocol (MCP).
 
+<details>
+<summary>Watch the ContextIndex introduction (1:48, English audio)</summary>
+
+<video controls playsinline preload="none" width="960" src="artifacts/media/renders/contextindex-intro-v5.en.mp4"></video>
+
+[Open the local MP4](artifacts/media/renders/contextindex-intro-v5.en.mp4) · [Preview the editable source](tools/media/remotion/narration/intro-v5/STORYBOARD.md#studio-and-asset-preparation)
+
+</details>
+
 Instead of reading thousands of files, an agent asks *"Which services, tables and triggers are affected if I change the Orders table?"*
 and gets a grouped answer with dependency paths, certainty and exact citations.
 

@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
-ORDER = ["opening", "indexing", "mcp", "search", "models", "chat", "graph", "end"]
+ORDER = ["opening", "mcp", "indexing", "embeddings", "search", "graph", "library", "models", "chat", "end"]
 
 
 def read(path: Path):
@@ -80,7 +80,7 @@ def main() -> None:
     seconds = frames / fps
     lines = script["lines"]
     words = sum(len(line.get("say", line["text"]).split()) for line in lines)
-    require(200 <= words <= 220 and 85 <= seconds <= 100, "Narration or running time outside the brief")
+    require(200 <= words <= 245 and 85 <= seconds <= 110, "Narration or running time outside the model selection edit")
     require((comp["compositionId"], comp["languages"], comp["theme"]) == ("IntroV5", ["en"], "dark"), "Registry identity")
     require((comp["width"], comp["height"], comp["fps"], fps) == (1920, 1080, 30, 30), "Composition geometry")
     require(abs(comp["durationSeconds"] - seconds) < 0.001, "Registry duration differs from timeline")

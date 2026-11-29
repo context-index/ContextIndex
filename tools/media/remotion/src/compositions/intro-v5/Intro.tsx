@@ -5,6 +5,8 @@ import {Pace} from '../../shared/components/Pace';
 import {Scene} from '../../shared/components/Scene';
 import {Bookend} from './scenes/Bookend';
 import {Chat} from './scenes/Chat';
+import {ChatLibrary} from './scenes/ChatLibrary';
+import {Embeddings} from './scenes/Embeddings';
 import {Graph} from './scenes/Graph';
 import {Indexing} from './scenes/Indexing';
 import {Mcp} from './scenes/Mcp';
@@ -14,12 +16,14 @@ import timeline from './timeline.json';
 
 const scenes = {
   opening: {name: 'An index for your MCP client', component: () => <Bookend />},
-  indexing: {name: 'Index the Gin repository', component: Indexing},
   mcp: {name: 'Use the index from a coding assistant', component: Mcp},
+  indexing: {name: 'Index the Gin repository', component: Indexing},
+  embeddings: {name: 'Choose and download an embedding model', component: Embeddings},
   search: {name: 'Search for path parameters', component: Search},
+  graph: {name: 'Follow the verified calls', component: Graph},
+  library: {name: 'Download a chat model that fits', component: ChatLibrary},
   models: {name: 'Load the local model', component: Models},
   chat: {name: 'Read the cited passage', component: Chat},
-  graph: {name: 'Follow the verified calls', component: Graph},
   end: {name: 'Connect your assistant through MCP', component: () => <Bookend closing />},
 } satisfies Record<string, {name: string; component: React.ComponentType<{duration: number}>}>;
 
