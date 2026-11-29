@@ -4,6 +4,8 @@ A developer sees `/user/john` in a request and wants to know how the handler get
 
 The measured English edit is **91.53 seconds**, 1920 × 1080 at 30 fps. The five product scenes share a continuous ink backdrop, a left caption column and a tilted product window. Each has one landing point that stays on screen for reading. The A6 lockups use the brand’s original paths. The 20-frame transitions use the shared push, blur and dissolve. The last frame holds the completed lockup over the backdrop.
 
+The delivered cut has a [production cost and volume report](PRODUCTION.md) covering model and voice usage, cost per finished minute, screenshot reuse, indexed source and Remotion code.
+
 ## Edit and picture sources
 
 The take IDs refer to the complete lines in [NARRATION.md](NARRATION.md). The durations include visual overlaps.
