@@ -176,11 +176,11 @@ else
                         {
                             <EmptyState Compact="true" Icon="@Icons.Folder" Title="@L["NoFoldersHint"]" />
                         }
-                        @if (edit.Folders.Count > 10)
+                        @if (ListSearch.Searchable(edit.Folders.Count))
                             {
                                 <TextField @bind-Value="folderQuery" Immediate="true" Label="@L["Search"]" />
                             }
-                            @foreach (var folder in edit.Folders.Where(f => edit.Folders.Count <= 10 || MatchesFolder(f)))
+                            @foreach (var folder in edit.Folders.Where(f => !ListSearch.Searchable(edit.Folders.Count) || MatchesFolder(f)))
                         {
                             <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" LocationReadOnly="@(!isAdministrator)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
                                           InheritedMaxFileSizeKb="@(edit.MaxFileSizeKb ?? fileLimits?.ServerLimitKb)"
@@ -206,14 +206,14 @@ else
                         {
                             <p class="ci-muted ci-small">@L["NoLinks"]</p>
                         }
-                        @if (edit.Links.Count > 10)
+                        @if (ListSearch.Searchable(edit.Links.Count))
                         {
                             <TextField @bind-Value="linkQuery" Immediate="true" Label="@L["Search"]" />
                         }
                         @for (var i = 0; i < edit.Links.Count; i++)
                         {
                             var link = edit.Links[i];
-                            if (edit.Links.Count > 10 && !ListSearch.Matches(linkQuery, link.LinkedProjectId, allProjects.FirstOrDefault(p => p.Id == link.LinkedProjectId)?.Name)) continue;
+                            if (ListSearch.Searchable(edit.Links.Count) && !ListSearch.Matches(linkQuery, link.LinkedProjectId, allProjects.FirstOrDefault(p => p.Id == link.LinkedProjectId)?.Name)) continue;
                             <div class="ci-link-row" @key="link">
                                 <Select TValue="string" @bind-Value="link.LinkedProjectId" Label="@L["Project"]" ReadOnly="@(!canManage)">
                                     @foreach (var other in OtherProjects)
@@ -305,18 +305,18 @@ else
                 <Section Title="@L["RecentRuns"]" Flush="true">
                     <Actions><Button Variant="ButtonVariant.Ghost" Href="@($"/indexing?project={Uri.EscapeDataString(original.Id)}")" IconEnd="@Icons.ArrowRight">@L["IndexingDetails"]</Button></Actions>
                     <ChildContent>
-                        @if (runs.Count > 10)
+                        @if (ListSearch.Searchable(runs.Count))
                         {
                             <TextField @bind-Value="runQuery" Immediate="true" Label="@L["Search"]" />
                         }
 
                         @if (canManage)
                         {
-                            <RunsTable Items="@(runs.Where(r => runs.Count <= 10 || ListSearch.Matches(runQuery, r.Id.ToString(), r.Trigger.ToString(), r.Status.ToString())).ToList())" OnCancel="run => CancelRunAsync(run.Id)" />
+                            <RunsTable Items="@(runs.Where(r => !ListSearch.Searchable(runs.Count) || ListSearch.Matches(runQuery, r.Id.ToString(), r.Trigger.ToString(), r.Status.ToString())).ToList())" OnCancel="run => CancelRunAsync(run.Id)" />
                         }
                         else
                         {
-                            <RunsTable Items="@(runs.Where(r => runs.Count <= 10 || ListSearch.Matches(runQuery, r.Id.ToString(), r.Trigger.ToString(), r.Status.ToString())).ToList())" />
+                            <RunsTable Items="@(runs.Where(r => !ListSearch.Searchable(runs.Count) || ListSearch.Matches(runQuery, r.Id.ToString(), r.Trigger.ToString(), r.Status.ToString())).ToList())" />
                         }
                     </ChildContent>
                 </Section>

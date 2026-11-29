@@ -51,7 +51,7 @@
                         <span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(channel)" /> @NotificationUi.ChannelName(L, channel) <Badge>@L["AccelerationSource_built-in"]</Badge></span>
                     }
                 </div>
-                @if (view.Webhooks.Count > 10 || recipients.Count > 10)
+                @if (ListSearch.Searchable(view.Webhooks.Count) || ListSearch.Searchable(recipients.Count))
                 {
                     <TextField Immediate="true" @bind-Value="channelQuery" Label="@L["Search"]" />
                 }

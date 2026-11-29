@@ -70,11 +70,11 @@ else
                 <Section Flush="true" Id="section-columns" data-testid="section-columns">
                     <TitleContent>@L["Columns"] <Badge>@table.Columns.Count</Badge></TitleContent>
                     <ChildContent>
-                        @if (table.Columns.Count > 10)
+                        @if (ListSearch.Searchable(table.Columns.Count))
                         {
                             <TextField @bind-Value="columnQuery" Immediate="true" Label="@L["Search"]" />
                         }
-                        <DataTable Items="@(table.Columns.Where(c => table.Columns.Count <= 10 || MatchesColumn(c.Name, c.DataType, c.Description)).ToList())" Caption="@L["Columns"]" MinWidth="820px" Paginate="false" MaxHeight="70vh">
+                        <DataTable Items="@(table.Columns.Where(c => !ListSearch.Searchable(table.Columns.Count) || MatchesColumn(c.Name, c.DataType, c.Description)).ToList())" Caption="@L["Columns"]" MinWidth="820px" Paginate="false" MaxHeight="70vh">
                             <HeaderContent>
                                 <SortHeader Title="@L["Name"]" SortBy="c => c.Name" />
                                 <SortHeader Title="@L["DataType"]" SortBy="c => c.DataType" />
@@ -130,11 +130,11 @@ else
                 <Section Id="table-definitions">
                     <TitleContent>@L["Definitions"] <Badge>@table.Definitions.Count</Badge></TitleContent>
                     <ChildContent>
-                        @if (table.Definitions.Count > 10)
+                        @if (ListSearch.Searchable(table.Definitions.Count))
                         {
                             <TextField @bind-Value="definitionQuery" Immediate="true" Label="@L["Search"]" />
                         }
-                        @foreach (var definition in table.Definitions.Where(d => table.Definitions.Count <= 10 || ListSearch.Matches(definitionQuery, d.Location.Path, d.Location.Source, d.Signature, d.Description, d.Origin)))
+                        @foreach (var definition in table.Definitions.Where(d => !ListSearch.Searchable(table.Definitions.Count) || ListSearch.Matches(definitionQuery, d.Location.Path, d.Location.Source, d.Signature, d.Description, d.Origin)))
                         {
                             <div class="ci-stack ci-stack-xs">
                                 <div class="ci-cluster">

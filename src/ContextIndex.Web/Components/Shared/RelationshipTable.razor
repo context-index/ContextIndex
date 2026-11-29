@@ -1,7 +1,7 @@
 @using ContextIndex.Modules.Knowledge
 @inject IStringLocalizer<SharedResource> L
 
-@if (Searchable && Items.Count > 10)
+@if (Searchable && ListSearch.Searchable(Items.Count))
 {
     <TextField @bind-Value="query" Immediate="true" Label="@L["Search"]" />
 }

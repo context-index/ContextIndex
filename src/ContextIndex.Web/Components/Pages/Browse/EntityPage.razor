@@ -72,11 +72,11 @@ else
                 <Section Id="definitions">
                     <TitleContent>@L["Definitions"] <Badge>@details.Definitions.Count</Badge></TitleContent>
                     <ChildContent>
-                        @if (details.Definitions.Count > 10)
+                        @if (ListSearch.Searchable(details.Definitions.Count))
                         {
                             <TextField @bind-Value="definitionQuery" Immediate="true" Label="@L["Search"]" />
                         }
-                        @foreach (var definition in details.Definitions.Where(d => details.Definitions.Count <= 10 || ListSearch.Matches(definitionQuery, d.Location.Path, d.Location.Source, d.Signature, d.Description, d.Origin)))
+                        @foreach (var definition in details.Definitions.Where(d => !ListSearch.Searchable(details.Definitions.Count) || ListSearch.Matches(definitionQuery, d.Location.Path, d.Location.Source, d.Signature, d.Description, d.Origin)))
                         {
                             <div class="ci-definition">
                                 <div class="ci-cluster">
@@ -113,12 +113,12 @@ else
                     <Section Id="children">
                         <TitleContent>@L["Children"] <Badge>@details.Children.Count</Badge></TitleContent>
                         <ChildContent>
-                            @if (details.Children.Count > 10)
+                            @if (ListSearch.Searchable(details.Children.Count))
                             {
                                 <TextField @bind-Value="memberQuery" Label="@L["Search"]" Immediate="true" />
                             }
                             <ul class="ci-children" role="list">
-                                @foreach (var child in details.Children.Where(child => details.Children.Count <= 10 || string.IsNullOrWhiteSpace(memberQuery) || child.Name.Contains(memberQuery, StringComparison.CurrentCultureIgnoreCase)))
+                                @foreach (var child in details.Children.Where(child => !ListSearch.Searchable(details.Children.Count) || string.IsNullOrWhiteSpace(memberQuery) || child.Name.Contains(memberQuery, StringComparison.CurrentCultureIgnoreCase)))
                                 {
                                     <li @key="child.Key">
                                         <a href="@Ui.EntityUrl(child.Key)" class="ci-mono">@child.Name</a>
@@ -159,11 +159,11 @@ else
                     <CompletenessAlert Completeness="trace.Completeness" IncludedCertainty="@trace.IncludedCertainty" />
                     <p class="ci-strong" aria-live="polite">@L["NodesCount", trace.Nodes.Count] · @L["EdgesCount", trace.Edges.Count]</p>
                     <Section Flush="true" Title="@L["Entities"]">
-                        @if (trace.Nodes.Count > 10)
+                        @if (ListSearch.Searchable(trace.Nodes.Count))
                         {
                             <TextField @bind-Value="traceQuery" Immediate="true" Label="@L["Search"]" />
                         }
-                        <DataTable Items="trace.Nodes.Where(n => trace.Nodes.Count <= 10 || ListSearch.Matches(traceQuery, n.Key, n.Name, n.Kind)).OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Caption="@L["Entities"]" MinWidth="360px" Key="n => n.Key">
+                        <DataTable Items="trace.Nodes.Where(n => !ListSearch.Searchable(trace.Nodes.Count) || ListSearch.Matches(traceQuery, n.Key, n.Name, n.Kind)).OrderBy(n => n.Distance).ThenBy(n => n.Name).ToList()" Caption="@L["Entities"]" MinWidth="360px" Key="n => n.Key">
                             <HeaderContent>
                                 <SortHeader Title="@L["Distance"]" SortBy="n => n.Distance" Numeric="true" />
                                 <SortHeader Title="@L["Name"]" SortBy="n => n.Name" />
