@@ -15,7 +15,7 @@ public sealed record AuditActionInfo(string Name, string Description, bool Read 
 /// <summary>
 /// Every audited action. Names are "area.action" in the past tense, lower case with hyphens ("chat.conversation-deleted"; a few areas
 /// have a sub-area: "plugin.package.installed"). Coverage tests check that every action written anywhere in the code, every
-/// <c>Audited(…)</c> HTTP endpoint and every state-changing CLI command is listed here, and the action list of website/docs/administration/security-and-audit.mdx is generated from it.
+/// <c>Audited(…)</c> HTTP endpoint and every state-changing CLI command is listed here, and the action list of docs-site/docs/administration/security-and-audit.mdx is generated from it.
 /// </summary>
 public static partial class AuditActions
 {

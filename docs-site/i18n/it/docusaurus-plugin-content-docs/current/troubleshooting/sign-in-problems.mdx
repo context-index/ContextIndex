@@ -1,0 +1,288 @@
+---
+title: "Problemi di accesso"
+description: "Password errata, account bloccati, password dimenticate, codici di recupero o secondi fattori persi, passkey, link e codici di accesso, troppi tentativi, disconnessioni, errori di accesso aziendale (OIDC), token di configurazione e chiavi API rifiutate: ogni messaggio, la sua causa e la sua soluzione."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Questa pagina tratta tutto ciò che impedisce a un utente di accedere o di mantenere l'accesso: account locali, blocco dell'account, password dimenticate,
+verifica in due passaggi, passkey e link di accesso, limiti di frequenza, cookie e nomi host, accesso aziendale tramite OpenID Connect,
+configurazione al primo avvio, chiavi API e client MCP rifiutati.
+
+## La pagina di accesso {#the-sign-in-page}
+
+La pagina di accesso è `/account/login`. Ogni pagina dell'interfaccia ti reindirizza lì quando non hai effettuato l'accesso.
+
+<Screenshot
+  name="troubleshooting/sign-in-locked"
+  alt="La pagina di accesso con il messaggio che indica che l'account è temporaneamente bloccato, i campi e il pulsante di accesso aziendale"
+  marks={[
+    {n: 1, region: 'error'},
+    {n: 2, region: 'user-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'sign-in'},
+    {n: 5, region: 'sso'},
+  ]}
+/>
+
+1. Il messaggio dell'ultimo tentativo (vedi [i messaggi](#the-messages)).
+2. <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span>: fino a 64 caratteri. Non è il nome visualizzato né l'indirizzo e-mail.
+3. <span class="ci-ui" data-key="NtfSmtpPassword">Password</span>: fino a 256 caratteri.
+4. <span class="ci-ui" data-key="MailLinkButton">Accedi</span>.
+5. Il pulsante di accesso aziendale. Viene mostrato solo quando è configurato il Single Sign-On; il testo è impostato dall'amministratore
+   (`ContextIndex:Oidc:DisplayName`, valore predefinito <span class="ci-ui">Company sign-in</span>).
+
+L'immagine mostra la pagina senza gli elementi facoltativi. A seconda del server, sono presenti anche <span class="ci-ui" data-key="SignInWithPasskey">Accedi con una passkey</span>, <span class="ci-ui" data-key="ForgotPassword">Password dimenticata?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usa un codice di recupero</span> (sempre) e
+<span class="ci-ui" data-key="SignInLinkOffer">Inviami un link di accesso via e-mail</span>; ciascuno è descritto in [Accesso e sicurezza
+dell'account](../user-guide/signing-in#the-sign-in-page). Non è presente l'opzione *Ricordami*: l'accesso dura finché non esci, chiudi il browser
+o rimani inattivo per 8 ore. (*Ricorda questo dispositivo* nel secondo passaggio permette solo di saltare il secondo fattore.)
+
+## I messaggi {#the-messages}
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg" data-key="LoginInvalid">Nome utente o password non validi.</span> | La password è errata, **oppure** il nome utente non esiste, **oppure** l'account è disattivato. Per sicurezza, tutti e tre i casi restituiscono lo stesso messaggio. | Controlla il nome utente (non il nome visualizzato) e il layout della tastiera. Un amministratore può verificare in **Utenti e accessi** se l'account esiste e se è <span class="ci-ui" data-key="DatabaseActive">Attivo</span> o <span class="ci-ui" data-key="Disabled">Disattivato</span>. |
+| <span class="ci-msg" data-key="LoginLocked">L'account è temporaneamente bloccato dopo troppi tentativi non riusciti.</span> | 5 password errate consecutive: l'account viene bloccato per 15 minuti. Durante il blocco, anche la password corretta produce questo messaggio. | Attendi 15 minuti oppure chiedi a un amministratore di [sbloccarlo](#locked-out). |
+| <span class="ci-msg" data-key="LoginExternalFailed">L'accesso esterno non è riuscito o non è consentito.</span> | L'accesso aziendale non è riuscito o è stato rifiutato. | Vedi [Accesso aziendale (OIDC)](#company-sign-in-oidc). |
+| <span class="ci-msg" data-key="LoginSecondStepExpired">L'accesso ha richiesto troppo tempo. Accedere di nuovo.</span> | Il secondo passaggio ([verifica in due passaggi](#two-step-verification)) non è stato completato entro 10 minuti oppure il server si è riavviato nel frattempo. | Accedi di nuovo. |
+| <span class="ci-msg" data-key="LoginSecondStepThrottled">Troppi codici errati. Attendere 15 minuti, poi accedere di nuovo.</span> | 5 codici errati o verifiche delle passkey non riuscite nel secondo passaggio nell'arco di 15 minuti. | Attendi 15 minuti; controlla l'orologio del telefono per i codici dell'app di autenticazione oppure usa un codice di recupero. |
+| Una pagina di errore *Si è verificato un problema* con <span class="ci-ui" data-key="UnexpectedError">Si è verificato un errore imprevisto.</span> e un ID richiesta, subito dopo aver selezionato Accedi | Troppi tentativi dal tuo indirizzo (HTTP 429) oppure il modulo era aperto da troppo tempo (il token di sicurezza è scaduto, HTTP 400). | Attendi fino a 5 minuti; ricarica la pagina di accesso prima di riprovare. Vedi [Troppi tentativi](#too-many-attempts). |
+| La pagina si ricarica senza messaggi e ti ritrovi sulla pagina di accesso | Il browser non ha conservato il cookie di accesso. | Vedi [Accesso riuscito, ma ritorno alla pagina di accesso](#signed-in-but-sent-back-to-the-sign-in-page). |
+| <span class="ci-ui" data-key="AccessDenied">Accesso negato</span>: <span class="ci-ui" data-key="AccessDeniedText">Non si dispone dei permessi per aprire questa pagina.</span> | Hai effettuato l'accesso, ma il tuo ruolo non consente di aprire questa pagina (ad esempio una pagina di amministrazione per un Lettore). | Chiedi a un amministratore il ruolo o il permesso per il progetto. <span class="ci-ui" data-key="BackToOverview">Torna alla panoramica</span> ti riporta indietro. |
+
+## Account bloccato {#locked-out}
+
+| Regola | Valore |
+|---|---|
+| Password errate prima del blocco | 5 consecutive (un accesso riuscito azzera il conteggio) |
+| Durata del blocco | 15 minuti |
+| Configurabile | no (fisso) |
+| Eccezione | Un accesso direttamente sul computer stesso in modalità locale (`http://127.0.0.1:5184`, `localhost`, senza proxy) non viene mai bloccato. Tramite la mappatura delle porte di Docker, un reverse proxy o da un altro computer, invece, il blocco si applica. |
+
+Quando un account è bloccato, le sessioni aperte nel browser terminano entro circa un minuto e i suoi token OAuth (client MCP remoti) vengono
+rifiutati. Le sue chiavi API continuano a funzionare.
+
+**Sblocco.** L'elenco degli account in **Amministrazione → Utenti e accessi** mostra lo stato <span class="ci-ui" data-key="LockedOut">Bloccato</span> e, per gli
+amministratori, il pulsante <span class="ci-ui" data-key="UnlockUser">Sblocca</span> nella riga dell'account: rimuove il blocco e azzera il conteggio degli accessi
+non riusciti senza modificare la password né terminare le sessioni, e conferma con <span class="ci-ui">… è stato sbloccato e può accedere di nuovo.</span> ([Sbloccare un account](../administration/users-and-access#unlock-an-account)). Un amministratore con accesso al server può
+fare lo stesso tramite la CLI:
+
+```bash
+contextindex unlock <user>
+# User '<user>' unlocked.
+```
+
+Anche la reimpostazione della password (nell'interfaccia o con `contextindex reset-password`) sblocca l'account (vedi sotto). Altrimenti il blocco
+termina semplicemente dopo 15 minuti.
+
+## Reimpostare una password {#reset-a-password}
+
+| Chi | Come | Effetto |
+|---|---|---|
+| L'utente, con un codice di recupero | Pagina di accesso → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usa un codice di recupero</span>: nome utente, un codice, nuova password inserita due volte | Nuova password, blocco rimosso, tutte le sessioni terminate. Il codice viene consumato. [Dettagli](../user-guide/signing-in#reset-with-a-recovery-code). |
+| L'utente, via e-mail | Pagina di accesso → <span class="ci-ui" data-key="ForgotPassword">Password dimenticata?</span> (solo quando l'e-mail funziona, vedi [sotto](#forgot-password-is-missing)) | Un link valido per 30 minuti, utilizzabile una sola volta; stesso effetto. |
+| Un amministratore, nell'interfaccia | **Utenti e accessi**, icona della chiave <span class="ci-ui" data-key="ResetPassword">Reimposta password</span> dell'utente: nuova password inserita due volte | <span class="ci-ui">La password di … è stata reimpostata.</span> Le sessioni dell'utente terminano. Rimuove anche un eventuale blocco (l'elenco mostra subito <span class="ci-ui" data-key="DatabaseActive">Attivo</span>). L'utente salva nuovi codici di recupero al successivo accesso. Non disponibile per gli account esterni (SSO). |
+| Un amministratore, sul server | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Sblocca anche l'account; nuovi codici di recupero al successivo accesso. Non attiva un account disattivato. |
+| L'utente, dopo aver effettuato l'accesso | Profilo → <span class="ci-ui" data-key="ChangePassword">Cambia password</span>: <span class="ci-ui" data-key="CurrentPassword">Password attuale</span>, <span class="ci-ui" data-key="NewPassword">Nuova password</span>, <span class="ci-ui" data-key="ConfirmPassword">Conferma password</span> | <span class="ci-ui" data-key="PasswordChanged">La password è stata modificata. Le sessioni terminano entro un minuto, compresa questa: accedere di nuovo con la nuova password.</span> Tutte le sessioni dell'account terminano entro circa un minuto (al controllo della sessione), in ogni browser; anche i token OAuth dei client MCP connessi smettono di funzionare. Le chiavi API continuano a funzionare. |
+
+`contextindex reset-password` richiede la nuova password (`New password (min. 12 characters): `) oppure la legge dalla variabile
+d'ambiente `CONTEXTINDEX_ADMIN_PASSWORD`. Senza un terminale (uno script, `docker compose exec -T`), la variabile è obbligatoria:
+<span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
+
+```bash
+contextindex reset-password admin
+# Docker:
+docker compose -f compose.release.yaml exec contextindex contextindex reset-password admin
+```
+
+:::warning[Esegui la CLI con la directory dei dati e l'account del server]
+
+La CLI modifica il database della directory dei dati che utilizza. Eseguila con lo stesso utente dell'host web (su Windows il portachiavi è legato
+all'account), con gli stessi valori di `ContextIndex__DataDirectory` e delle variabili del database; altrimenti modifichi un'altra installazione,
+magari vuota (<span class="ci-msg">error: User not found.</span>).
+
+:::
+
+Regole per le password: almeno **12 caratteri**, di cui almeno **4 diversi**; nessun'altra regola. Messaggi:
+
+| Messaggio | Causa |
+|---|---|
+| <span class="ci-msg">Passwords must be at least 12 characters.</span> | Troppo corta. |
+| <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Ad esempio `abcabcabcabc`. |
+| <span class="ci-msg" data-key="PasswordMismatch">Le password non coincidono.</span> | La password e la conferma sono diverse. |
+| <span class="ci-msg">Incorrect password.</span> | Cambia password: la password attuale è errata. |
+| <span class="ci-msg" data-key="Svc_PasswordChangeThrottled">Troppe password attuali errate. Riprova tra 15 minuti.</span> | Cambia password: 5 password attuali errate nell'arco di 15 minuti. |
+
+**Nessuno conosce la password di un amministratore.** Sul server: `contextindex reset-password <administrator>`. L'interfaccia stessa
+impedisce di perdere l'ultimo amministratore (<span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">È richiesto almeno un amministratore attivo.</span>,
+<span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Non è possibile disattivare o declassare il proprio account.</span>). `contextindex setup-admin` funziona solo se non esiste
+ancora alcun utente (<span class="ci-msg">error: An administrator already exists.</span>).
+
+## Manca «Password dimenticata?» {#forgot-password-is-missing}
+
+Il link compare solo quando l'e-mail funziona: il canale e-mail è attivo con un server e un mittente, <span class="ci-ui" data-key="NtfEmailPasswordReset">Reimpostazione della password via e-mail</span> è attiva, l'ultimo messaggio di prova con le impostazioni **attuali** è stato inviato correttamente ed è noto un indirizzo pubblico per il link. Una
+modifica alle impostazioni SMTP o alla password richiede una nuova prova. Gli amministratori vedono il motivo in
+[Utenti e accessi](../administration/users-and-access#password-reset-by-e-mail-is-not-available) e lo risolvono in
+[Notifiche → E-mail](../administration/notifications#password-reset-by-e-mail) (poi <span class="ci-ui" data-key="NtfSendTestEmail">Invia e-mail di prova</span>).
+Nel frattempo, gli utenti usano un codice di recupero.
+
+**Il link è stato inviato, ma non è arrivato nulla.** Solo gli account locali attivi con un indirizzo e-mail ricevono un link, al massimo 3 all'ora; la risposta
+sulla pagina è la stessa in ogni caso. Controlla la cartella dello spam, l'indirizzo e-mail nell'account e la voce del registro di audit
+`user.password-reset-requested` (inviato, non inviato, limite raggiunto). Un link scaduto o già usato mostra <span class="ci-msg" data-key="ResetLinkInvalid">Questo link non è valido, è già stato usato o è scaduto (i link valgono 30 minuti).</span>
+
+## Codici di recupero persi {#lost-recovery-codes}
+
+- **Hai ancora una sessione aperta da qualche parte o conosci la password:** Profilo → <span class="ci-ui" data-key="RecoveryCodesTitle">Codici di recupero</span> → <span
+  class="ci-ui" data-key="RecoveryCodesRegenerate">Crea nuovi codici di recupero</span> con la tua password. I vecchi codici smettono di funzionare.
+- **Nessuna delle due condizioni:** chiedi a un amministratore di reimpostare la tua password (salverai nuovi codici al successivo accesso), oppure un operatore esegue
+  `contextindex reset-password <user>` sul server.
+
+## Secondo fattore perso {#lost-the-second-factor}
+
+Un telefono nuovo, una chiave di sicurezza persa, un indirizzo e-mail che non funziona più:
+
+1. Usa un **codice di recupero** nel secondo passaggio: <span class="ci-ui" data-key="TwoFactorOtherWays">Altri modi per confermare</span> → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usa un codice di recupero</span>. Poi, nella sezione **Sicurezza** del profilo, rimuovi il metodo perso e aggiungine uno nuovo.
+2. Non hai nemmeno i codici: un amministratore seleziona <span class="ci-ui" data-key="ResetSignInMethods">Reimposta i metodi di accesso</span> in
+   [Utenti e accessi](../administration/users-and-access#reset-sign-in-methods). Tutte le passkey e tutti i secondi fattori vengono rimossi; salvi nuovi
+   codici di recupero al successivo accesso e configuri di nuovo un secondo fattore, se richiesto.
+3. Nessun amministratore riesce ad accedere: sul server, `contextindex reset-sign-in-methods <user>` ([CLI](../cli/users#reset-sign-in-methods)).
+
+## Verifica in due passaggi {#two-step-verification}
+
+| Sintomo o messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_SignInCodeInvalid">Il codice non è valido. Controllarlo e riprovare.</span> con un'app di autenticazione | L'orologio del telefono è sfasato di oltre 30 secondi oppure il codice è già stato usato. | Attiva l'impostazione automatica dell'ora sul telefono; attendi il codice successivo. |
+| <span class="ci-msg" data-key="TwoFactorSendFailed">Impossibile inviare il codice. Scegliere un altro metodo o usare un codice di recupero.</span> | Si è verificato un errore nel server di posta o nel provider SMS. | Usa un altro metodo o un codice di recupero; gli amministratori inviano una prova in Notifiche o Metodi di accesso. |
+| Non arriva alcun codice via e-mail o SMS | Cartella dello spam; indirizzo o numero errato; ritardo del provider. I codici sono validi per 10 minuti. | <span class="ci-ui" data-key="TwoFactorResend">Invia un nuovo codice</span> dopo 30 secondi (al massimo 5 in 15 minuti). |
+| <span class="ci-msg" data-key="TwoFactorUnavailable">Questo metodo non può essere usato al momento. Sceglierne un altro o usare un codice di recupero.</span> | Un amministratore ha vietato il metodo oppure l'e-mail o gli SMS hanno smesso di funzionare (nessuna prova riuscita con le impostazioni attuali). | Un altro metodo o un codice di recupero; gli amministratori controllano [Metodi di accesso](../administration/sign-in-methods). |
+| <span class="ci-ui" data-key="TwoFactorSetupTitle">Configura la verifica in due passaggi</span> compare dopo la password e non è possibile aprire altro | Un amministratore richiede un secondo fattore e l'account non ne ha nessuno (per gli amministratori: nessuno oltre agli SMS). | Configurane uno oppure esci. |
+| *Ricorda questo dispositivo* non compare più oppure il dispositivo chiede di nuovo la conferma | L'amministratore ha ridotto il numero di giorni o disattivato l'opzione, la password è stata reimpostata, un metodo è stato rimosso oppure l'utente ha scelto *Dimentica i dispositivi memorizzati*. | Conferma di nuovo con il secondo fattore. |
+
+## Passkey {#passkeys}
+
+| Sintomo o messaggio | Causa | Soluzione |
+|---|---|---|
+| Manca il pulsante <span class="ci-ui" data-key="SignInWithPasskey">Accedi con una passkey</span> | Le passkey non sono consentite oppure l'indirizzo non corrisponde a un contesto sicuro con un nome host. | Apri ContextIndex tramite HTTPS oppure all'indirizzo `http://localhost:5184` sul computer stesso. |
+| <span class="ci-msg">Le passkey non funzionano con un indirizzo IP. Aprire ContextIndex all'indirizzo … per usarle.</span> | Aperto all'indirizzo `http://127.0.0.1:5184`. | Usa l'indirizzo indicato nel messaggio (`http://localhost:5184`). |
+| <span class="ci-msg" data-key="PasskeyNeedsHttps">Le passkey richiedono HTTPS (o http://localhost su questo computer). Chiedere a un amministratore di configurare HTTPS.</span> | Semplice `http://` con un nome host. | HTTPS tramite un reverse proxy ([Metodi di accesso](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
+| <span class="ci-msg">Le passkey di questo server appartengono a …. Apri ContextIndex a quell'indirizzo per usarle.</span> | La pagina è stata aperta con un nome host diverso dall'ID della relying party. | Usa l'indirizzo indicato oppure, se sei un amministratore, correggi `ContextIndex:Passkeys` / `PublicBaseUrl` prima che gli utenti registrino le passkey. |
+| <span class="ci-msg" data-key="PasskeySignInFailed">L'accesso con la passkey non è riuscito. Potrebbe appartenere a un altro server o account, oppure è stata rimossa. Accedere invece con la password.</span> | La passkey è stata rimossa, appartiene a un'altra installazione oppure l'ID della relying party è cambiato. | Accedi con la password e aggiungi di nuovo la passkey. |
+| <span class="ci-msg" data-key="PasskeyCancelled">La richiesta della passkey è stata chiusa. Riprovare quando si è pronti.</span> | La finestra di dialogo del browser è stata annullata. | Riprova. |
+
+## Link di accesso {#sign-in-links}
+
+| Sintomo o messaggio | Causa | Soluzione |
+|---|---|---|
+| L'opzione <span class="ci-ui" data-key="SignInLinkOffer">Inviami un link di accesso via e-mail</span> non è presente | I link di accesso sono disattivati (impostazione predefinita), l'e-mail non funziona o non è noto alcun indirizzo pubblico. | Per gli amministratori: [Metodi di accesso](../administration/sign-in-methods#allowed-methods). |
+| <span class="ci-msg" data-key="SignInLinkOtherBrowser">Questo link di accesso è stato richiesto in un altro browser. Aprirlo nel browser in cui è stato richiesto o richiederne uno nuovo qui.</span> | Il link è associato al browser da cui è stato richiesto (ad esempio, richiesto sul portatile e aperto sul telefono). | Aprilo in quel browser oppure richiedi un nuovo link in questo. |
+| <span class="ci-msg" data-key="SignInLinkInvalid">Questo link di accesso non è valido: è già stato usato, è scaduto o è incompleto. Richiederne uno nuovo.</span> | Il link è già stato usato, risale a più di 15 minuti fa, è stato troncato dal client di posta oppure il server è stato riavviato. | Richiedi un nuovo link. |
+| Dopo aver aperto il link, compare il secondo passaggio | Un link sostituisce solo la password. | Conferma con il secondo fattore. |
+
+## Troppi tentativi {#too-many-attempts}
+
+I moduli di accesso e di configurazione condividono un limite di frequenza: **10 tentativi ogni 5 minuti per indirizzo client**, inclusi quelli riusciti. Lo stesso
+limite si applica ai moduli per il codice di recupero, «Password dimenticata?» e la reimpostazione, al secondo passaggio, ai link di accesso e agli endpoint delle passkey. I tentativi in eccesso
+ricevono una risposta HTTP 429 e la pagina di errore *Si è verificato un problema*. Attendi fino a 5 minuti.
+
+Gli amministratori possono modificare il limite con `ContextIndex:RateLimiting:AuthPermitLimit` (valore predefinito `10`) e `ContextIndex:RateLimiting:AuthWindow`
+(valore predefinito `00:05:00`).
+
+:::note[Dietro un reverse proxy, tutti condividono lo stesso limite]
+
+ContextIndex vede l'indirizzo del proxy, a meno che il proxy non sia considerato attendibile. In modalità centralizzata, inseriscilo in `ContextIndex:TrustedProxies` (indirizzi
+IP) o `ContextIndex:TrustedNetworks` (CIDR); altrimenti tutti gli utenti condividono i 10 tentativi ogni 5 minuti del proxy e il blocco o
+il limite di frequenza di un utente colpisce tutti.
+
+:::
+
+## Dopo l'accesso, vieni rimandato alla pagina di accesso {#signed-in-but-sent-back-to-the-sign-in-page}
+
+| Causa | Spiegazione | Soluzione |
+|---|---|---|
+| Modalità centralizzata su semplice `http://` | In modalità centralizzata il cookie di accesso viene inviato solo tramite HTTPS. Con HTTP il browser lo scarta e ogni pagina richiede di accedere di nuovo, senza alcun messaggio. | Usa HTTPS (un reverse proxy). Solo se il proxy termina TLS e comunica con ContextIndex tramite semplice HTTP: `ContextIndex:AllowInsecureHttp=true`. All'avvio, il log del server mostra l'avviso: `Central mode is serving plain HTTP on a non-loopback address. …` |
+| Il proxy non è attendibile | ContextIndex non rileva che la richiesta originale usava HTTPS. | Imposta `ContextIndex:TrustedProxies` o `TrustedNetworks` e configura il proxy affinché invii `X-Forwarded-Proto`. |
+| Cookie bloccati | Il browser o un'estensione blocca i cookie per questo sito. | Consenti i cookie per l'indirizzo di ContextIndex. |
+| Il portachiavi è cambiato | I cookie vengono crittografati con il portachiavi in `<data>/keys`. Un portachiavi perso o sostituito, una directory dei dati diversa, un volume Docker mancante, un altro account Windows o un certificato modificato rendono invalidi tutti i cookie. | Accedi di nuovo. Includi il portachiavi nei tuoi backup ed esegui ContextIndex con lo stesso account. |
+
+## Disconnessione imprevista {#signed-out-unexpectedly}
+
+La sessione viene terminata (entro circa un minuto, poiché le sessioni vengono controllate ogni minuto) quando:
+
+- un amministratore ha disabilitato il tuo account, modificato il tuo ruolo, reimpostato la tua password o salvato una qualsiasi modifica nella finestra del tuo utente;
+- hai modificato la tua password (tutte le sessioni del tuo account terminano, inclusa quella in cui l'hai modificata; accedi di nuovo con la nuova
+  password);
+- il tuo account è stato bloccato;
+- sei rimasto inattivo per 8 ore (l'accesso viene rinnovato mentre lavori);
+- con l'accesso aziendale: sono trascorse 24 ore dall'accesso, anche se stai lavorando (`ContextIndex:Oidc:MaxSessionLifetime`);
+- il portachiavi del server è cambiato (vedi sopra).
+
+I moduli aperti in un'altra scheda restituiscono quindi un errore al primo invio; ricarica la pagina.
+
+## *400 Richiesta non valida* o *Nome host non valido* {#400-bad-request-or-invalid-hostname}
+
+In **modalità locale**, ContextIndex accetta solo i nomi host `localhost`, `127.0.0.1` e `[::1]` (protezione contro il DNS rebinding).
+Se lo apri come `http://mypc:5184` o tramite un altro nome, ricevi una risposta HTTP 400. Usa `http://127.0.0.1:5184` oppure imposta `AllowedHosts` sui
+nomi che usi (`localhost;127.0.0.1;mypc.lan`). In modalità centralizzata, imposta `AllowedHosts` sul nome pubblico.
+
+## Accesso aziendale (OIDC) {#company-sign-in-oidc}
+
+Il Single Sign-On viene configurato da un amministratore nella sezione `ContextIndex:Oidc` (vedi
+[Single Sign-On](../administration/single-sign-on)). Ogni errore riporta alla pagina di accesso con il messaggio
+<span class="ci-msg" data-key="LoginExternalFailed">L'accesso esterno non è riuscito o non è consentito.</span> Il motivo si trova nel registro di audit (**Amministrazione → Sicurezza e audit**)
+e nel log del server:
+
+| Azione e dettaglio nel registro di audit | Causa | Soluzione |
+|---|---|---|
+| `login.external-denied`, «il provider di identità ha restituito access_denied» | L'utente ha annullato oppure il provider di identità ha rifiutato l'utente (non assegnato all'applicazione). | Assegna l'utente all'applicazione nel provider di identità. |
+| `login.external-failed` (registro: `External sign-in failed`) | Un errore del provider di identità o del protocollo: un segreto client errato, un URI di reindirizzamento sconosciuto al provider, un tentativo di accesso scaduto o riutilizzato, il provider non raggiungibile dal server. | Controlla `Authority`, `ClientId`, `ClientSecret`; registra `https://<host>/signin-oidc` come URI di reindirizzamento; assicurati che il server raggiunga il provider tramite HTTPS. Dietro un proxy, l'URI di reindirizzamento viene costruito a partire dall'host e dallo schema inoltrati: configura il proxy come attendibile (`TrustedProxies`). |
+| `login.external-rejected`, «provisioning automatico disattivato» | L'utente non ha ancora un account ContextIndex e `AutoProvisionUsers` è `false`. | Fai accedere l'utente una volta con il provisioning automatico attivo oppure attivalo. |
+| `login.external-rejected`, «utente disabilitato» | L'account esiste ma è disabilitato in ContextIndex. | Abilitalo in Utenti e accessi. |
+| Nessuna voce nel registro di audit | Il provider di identità non ha inviato il claim del soggetto (`sub`). | Configura il provider affinché invii `sub` (standard in OpenID Connect). |
+| Registro: `External user provisioning failed: …` | Non è stato possibile creare l'account. | Leggi la riga del registro. |
+
+Altri aspetti che spiegano comportamenti inattesi:
+
+- **Gli account sono associati all'emittente e al soggetto**, mai al nome utente o all'e-mail. Modificare `Authority` (un altro tenant o
+  realm) crea nuovi account; gli account locali non vengono mai collegati agli account SSO.
+- **Il ruolo viene impostato in base ai gruppi a ogni accesso**: Amministratore se un gruppo è in `AdministratorGroups`, altrimenti Manutentore se un gruppo
+  è in `MaintainerGroups`, altrimenti Lettore. Un ruolo impostato manualmente in ContextIndex viene sovrascritto all'accesso successivo. I gruppi provengono dal
+  claim indicato in `GroupsClaim` (valore predefinito `groups`); richiedi lo scope che lo fornisce.
+- **Uscire da ContextIndex non ti disconnette dal provider di identità.** Il successivo accesso aziendale potrebbe riuscire senza richiedere
+  una password.
+- **Errore all'avvio** `ContextIndex:Oidc requires Authority and ClientId when enabled.`: completa la configurazione.
+
+## Configurazione al primo avvio {#the-first-run-setup}
+
+| Messaggio o sintomo | Soluzione |
+|---|---|
+| <span class="ci-msg" data-key="SetupTokenInvalid">Il token di configurazione non è valido.</span> | Ogni configurazione richiede il token monouso, anche sulla stessa macchina. Copia il token **più recente** dal banner della console o dal registro (`ContextIndex has no users yet. First-run setup token: …`); la richiesta di un nuovo token sostituisce quello precedente. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Il token di configurazione è scaduto. Richiederne uno nuovo e inserirlo.</span> | I token sono validi per 30 minuti. Seleziona <span class="ci-ui" data-key="SetupTokenRequest">Richiedi un nuovo token</span> (quello nuovo compare nella console e nel registro) oppure esegui `contextindex setup-token --new` sul server con l'account che lo esegue. |
+| Nessun token nel registro | Controlla dove scrive il server: il terminale, `journalctl -u contextindex`, il registro eventi di Windows (*Applicazione*, origine `ContextIndex`), `docker logs`. Oppure genera un token con `contextindex setup-token --new`. [Il token di configurazione](../getting-started/first-run-setup#the-setup-token). |
+| Si apre la pagina di accesso anziché la configurazione | Esiste già un amministratore (creato in un'altra scheda o con `contextindex setup-admin`). Accedi oppure reimposta la password con la CLI. |
+| La configurazione ricompare anche se hai creato un amministratore | ContextIndex ora usa una directory dei dati o un database diverso (un altro account, un altro `ContextIndex__DataDirectory`, un nuovo volume Docker). Configuralo affinché usi nuovamente quello originale. |
+
+Tutti i campi e i messaggi della configurazione: [Configurazione al primo avvio](../getting-started/first-run-setup#messages-and-solutions).
+
+## Le chiavi API e i client MCP vengono rifiutati {#api-keys-and-mcp-clients-are-refused}
+
+Gli agenti e gli script non usano la pagina di accesso; inviano una chiave API o un token OAuth. I loro errori:
+
+| Risposta | Causa | Soluzione |
+|---|---|---|
+| `401` *È richiesta l'autenticazione: accedi all'interfaccia web (sessione del browser) oppure invia una chiave API come 'Authorization: Bearer cix_...'.* | La chiave è assente, non valida, scaduta o revocata oppure il suo proprietario è disabilitato. | Crea una nuova chiave in **Sviluppatori → Accesso API**; inviala come `Authorization: Bearer cix_…` o `X-Api-Key: cix_…`. |
+| `403` *Sei autenticato ma non hai il permesso di eseguire questa operazione: l'endpoint richiede un altro ruolo o permesso sul progetto, oppure una sessione del browser (le chiavi API sono di sola lettura).* | Le chiavi API sono di sola lettura; gli endpoint di gestione richiedono una sessione del browser o un altro ruolo. | Usa l'interfaccia web per le modifiche oppure richiedi il permesso. |
+| `401` su `/mcp` con `WWW-Authenticate: Bearer resource_metadata="…"` | Il client MCP non ha inviato credenziali. I client con supporto OAuth avviano l'accesso da qui. | Configura un'intestazione con la chiave API oppure lascia che il client acceda tramite OAuth. |
+| `invalid_token`: *Il token di accesso non è valido, è scaduto o è stato revocato.* | Il token OAuth è scaduto (1 ora) oppure è stato revocato: la password o il ruolo dell'utente sono cambiati, l'account è stato disabilitato o bloccato. | Fai accedere nuovamente il client. |
+| `429` *Troppe richieste. Attendi prima di riprovare.* | Il limite per chiave (240 richieste al minuto per impostazione predefinita). | Riduci la frequenza delle richieste oppure aumenta `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |
+
+Il server MCP locale (`contextindex mcp`) non richiede alcuna chiave: legge direttamente la directory dei dati. I suoi problemi sono elencati in
+[Aggiornamento → Messaggi](../installation/upgrading#messages).
+
+## Pagine correlate {#related-pages}
+
+- [Utenti e accessi](../administration/users-and-access)
+- [Single Sign-On](../administration/single-sign-on)
+- [contextindex reset-password e unlock](../cli/users)
+- [Accesso e sicurezza dell'account](../user-guide/signing-in)
+- [Recupero della password](../administration/password-recovery) e [Metodi di accesso](../administration/sign-in-methods)
+- [Configurazione al primo avvio](../getting-started/first-run-setup)

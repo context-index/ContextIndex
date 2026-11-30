@@ -1,0 +1,314 @@
+---
+title: Eseguire ContextIndex da Visual Studio
+description: La soluzione, i progetti da avviare, i profili di avvio e le porte, .NET Aspire, la directory dei dati, Debug e Release a confronto e le quattro suite di test.
+---
+
+Questa pagina ti guida da un repository appena clonato a un'istanza di ContextIndex in esecuzione in Visual Studio e spiega la funzione di ogni
+progetto avviabile. Tutto ciò che trovi qui funziona anche dalla riga di comando; i comandi equivalenti sono riportati accanto a ogni passaggio.
+
+## Prerequisiti {#prerequisites}
+
+| Requisito | Versione e note |
+|---|---|
+| .NET SDK | **11.0.100** o una feature band 11.0 successiva. `global.json` fissa `11.0.100` con `rollForward: latestFeature` ed esclude le versioni preliminari. Verifica con `dotnet --list-sdks`. |
+| IDE | **Visual Studio 2026** con il carico di lavoro *Sviluppo ASP.NET e Web*. Funzionano anche VS Code con C# Dev Kit e JetBrains Rider. |
+| .NET Aspire | **Non serve alcun carico di lavoro.** Al primo avvio, AppHost scarica la versione corrispondente della CLI di Aspire con `dotnet dnx` (l'accesso alla rete serve una sola volta; viene memorizzata nella cache in `~/.aspire`). |
+| Git | Consigliato: l'indicizzatore legge la cronologia Git e alcuni test vengono saltati se il comando `git` non è disponibile. |
+| Docker o Podman | Solo per il profilo Aspire con PostgreSQL e per i file Compose. Non serve per l'avvio normale. |
+| Node.js | **Non serve** per l'app web: le librerie dell'interfaccia web sono incluse nel repository in `src/ContextIndex.Web/wwwroot/lib` e il pacchetto Playwright dei test del browser include il proprio driver. Serve (con `npx`) per il [server di posta per lo sviluppo](#development-mail-server-maildev) di AppHost, a meno che tu non lo disabiliti, e per compilare questo sito di documentazione in `docs-site/`. |
+| GPU | Facoltativa. L'IA locale usa il backend Vulkan di llama.cpp su Windows e Linux x64 con un driver GPU aggiornato; in sua assenza, i modelli vengono eseguiti sulla CPU. |
+
+## La soluzione {#the-solution}
+
+Apri **`ContextIndex.sln`** nella radice del repository. Le cartelle della soluzione:
+
+| Cartella | Progetti |
+|---|---|
+| `src` | L'applicazione: `ContextIndex.Web` (l'host), `ContextIndex.Core`, `ContextIndex.Analyzers`, i moduli `ContextIndex.Modules.*` (Projects, Indexing, Knowledge, Identity, Reports, Monitoring, Chat, Notifications), l'infrastruttura `ContextIndex.Infrastructure`, `.Sqlite`, `.PostgreSql`, `.LlamaCpp`, `ContextIndex.Mcp`, `ContextIndex.Api`, `ContextIndex.Cli`, `ContextIndex.AppHost`, `ContextIndex.Plugins.Sdk`, `ContextIndex.Plugins.Licensing` |
+| `tests` | `ContextIndex.UnitTests`, `ContextIndex.IntegrationTests`, `ContextIndex.Web.Tests`, `ContextIndex.E2ETests` e `ContextIndex.TestIdentityProvider` (un componente di supporto ai test, non una suite di test) |
+| `tools` | `ContextIndex.PluginDevTool` (lo strumento per sviluppatori di plugin `contextindex-plugin-dev`) |
+| `samples` | `ContextIndex.Samples.ProtoAnalyzer`, `ContextIndex.Samples.LicensedAnalyzer` (plugin di esempio) |
+
+Il generatore di screenshot `tools/showcase` **non** è incluso nella soluzione per scelta; si esegue con `dotnet run --project tools/showcase`.
+
+:::info[Impostazioni di compilazione importanti]
+
+- **Gli avvisi sono errori** (`TreatWarningsAsErrors` in `Directory.Build.props`). Un nuovo avviso fa fallire la compilazione.
+- **Gestione centralizzata dei pacchetti**: tutte le versioni dei pacchetti sono in `Directory.Packages.props`; i file di progetto fanno riferimento ai pacchetti
+  senza specificarne la versione.
+- L'SDK dei plugin, i componenti di supporto per le licenze, lo strumento per sviluppatori di plugin e i plugin di esempio vengono compilati anche per `net10.0`, in modo che i plugin
+  per la versione precedente di .NET continuino a compilarsi. L'applicazione stessa ha come destinazione `net11.0`. Non eliminare le cartelle `bin/*/net10.0`.
+- Ripristina gli strumenti locali una volta: `dotnet tool restore` (installa `dotnet-ef` per le migrazioni).
+
+:::
+
+## Quale progetto avviare {#which-project-to-start}
+
+| Obiettivo | Progetto di avvio | Profilo di avvio | Cosa viene avviato |
+|---|---|---|---|
+| Lavorare sull'applicazione | **ContextIndex.Web** (predefinito) | `ContextIndex (local)` | L'app web su `http://127.0.0.1:5184`, con il browser |
+| Lo stesso con HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` e `http://127.0.0.1:5184` |
+| Log, tracce e metriche in una dashboard; email in una casella di posta locale | **ContextIndex.AppHost** | `Aspire (SQLite)` | La dashboard di Aspire, MailDev e l'app web |
+| Lo stesso con PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Anche un container PostgreSQL con pgvector |
+| Lo strumento da riga di comando | **ContextIndex.Cli** | – (nessun profilo) | `contextindex` con gli argomenti che specifichi |
+| Il server MCP locale (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
+
+`ContextIndex.Web` è il primo progetto nella soluzione, quindi Visual Studio lo avvia per impostazione predefinita. Per cambiarlo, fai clic con il pulsante destro del mouse su un progetto
+→ **Imposta come progetto di avvio**, quindi scegli il profilo nell'elenco a discesa accanto al pulsante di avvio.
+
+:::tip[Due configurazioni di avvio pronte all'uso]
+
+`ContextIndex.slnLaunch` definisce due profili di avvio multiprogetto che compaiono nell'elenco a discesa di avvio:
+**ContextIndex (web, SQLite)** (l'app web con il profilo `ContextIndex (local)`) e **ContextIndex (Aspire)** (AppHost con
+`Aspire (SQLite)`).
+
+:::
+
+### ContextIndex.Web {#contextindexweb}
+
+Ospita tutto ciò che vede l'utente: l'interfaccia Blazor, l'API HTTP sotto `/api/v1` con la relativa documentazione di riferimento in `/api/docs`, l'endpoint
+MCP remoto `/mcp`, `/health` e l'indicizzazione in background.
+
+Entrambi i profili impostano `ASPNETCORE_ENVIRONMENT=Development` e aprono il browser. Premi **F5** (con il debugger) o **Ctrl+F5**
+(senza). Al primo avvio compare la [configurazione iniziale](../getting-started/first-run-setup): copia il token di configurazione dal riquadro nella
+finestra della console (o dal log della console di `web` nella dashboard di Aspire).
+
+Riga di comando:
+
+```bash
+dotnet run --project src/ContextIndex.Web
+```
+
+Anche senza un profilo di avvio, l'app resta in ascolto su `http://127.0.0.1:5184`: in modalità locale usa questo indirizzo ogni volta che non è configurato
+alcun URL (`urls`, `ASPNETCORE_URLS` o `Kestrel:Endpoints:Http:Url`).
+
+### ContextIndex.AppHost (.NET Aspire) {#contextindexapphost-net-aspire}
+
+L'orchestrazione facoltativa con Aspire. Avvia il progetto web, la **dashboard di Aspire** con log, tracce e metriche e il
+server di posta per lo sviluppo [MailDev](#development-mail-server-maildev). Aspire imposta `OTEL_EXPORTER_OTLP_ENDPOINT` e AppHost imposta anche
+`ContextIndex__Observability__LogsEnabled=true`, così la dashboard riceve tracce, metriche **e** log dell'host web. Le impostazioni
+salvate in [Amministrazione → Osservabilità](../administration/observability#where-the-settings-come-from) hanno la precedenza (ad esempio
+per inviare i dati a uno stack Grafana locale).
+
+| Profilo | Dashboard | Note |
+|---|---|---|
+| `Aspire (SQLite)` | `https://localhost:17184` (http `15184`) | Senza Docker. |
+| `Aspire (PostgreSQL + pgvector, requires Docker)` | la stessa | Imposta `ContextIndex__UsePostgres=true`: aggiunge un container `pgvector/pgvector:pg17` con il volume dati `contextindex-postgres` e un database `contextindex`, quindi passa la connessione all'app web. |
+
+- L'app web continua a rispondere su `http://127.0.0.1:5184`.
+- Le esecuzioni con Aspire usano **una propria directory dei dati**, `src/ContextIndex.AppHost/.data` (ignorata da Git), quindi non condividono mai i dati con la tua
+  installazione normale.
+- Con PostgreSQL, il database è definito dalla configurazione: la configurazione iniziale mostra il passaggio relativo al database
+  in [sola lettura](../getting-started/first-run-setup#when-the-database-is-set-by-configuration).
+- La dashboard usa HTTPS: considera attendibile il certificato di sviluppo una volta con `dotnet dev-certs https --trust`.
+- Altre porte dei profili: `21184` (l'endpoint OTLP della dashboard) e `22184` (il suo servizio delle risorse).
+- MailDev è in ascolto su `127.0.0.1:1025` (SMTP) e `http://127.0.0.1:1080` (la casella di posta); vedi [sotto](#development-mail-server-maildev).
+
+Riga di comando:
+
+```bash
+dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
+```
+
+#### Server di posta per lo sviluppo (MailDev) {#development-mail-server-maildev}
+
+AppHost avvia [MailDev](https://github.com/maildev/maildev) come risorsa eseguibile (`npx --yes maildev@2.2.1`, senza Docker), così
+le email funzionano subito durante lo sviluppo: notifiche, messaggio di test, email di reimpostazione della password e di accesso ed email dei log
+arrivano tutte in un'unica casella di posta locale anziché in una casella reale.
+
+- Richiede **Node.js** (con `npx`) nel `PATH`. Al primo avvio, MailDev viene scaricato nella cache di npm.
+- La dashboard elenca i suoi due endpoint: **smtp** (`127.0.0.1:1025`) e **web** (`http://127.0.0.1:1080`, la casella di posta). Entrambi sono in ascolto
+  solo sull'indirizzo di loopback.
+- AppHost passa `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` e `ContextIndex__DevMail__WebUrl` all'host
+  web, che attende l'avvio di MailDev. Nell'ambiente **Sviluppo**, l'host web configura quindi le impostazioni email di
+  [Amministrazione → Notifiche](../administration/notifications) per usare MailDev (SMTP senza crittografia, mittente `contextindex@example.test`) **solo
+  se non è stato salvato alcun server SMTP**: le impostazioni che specificano un server non vengono mai modificate. Il log indica quale server viene usato per le email.
+- Senza Node.js, la risorsa `maildev` non si avvia e l'host web resta in attesa. Escludi MailDev con
+  `ContextIndex:DevMail=false`:
+
+  ```bash
+  dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
+  ```
+
+Al di fuori dell'ambiente Sviluppo, le chiavi `ContextIndex:DevMail:*` non hanno effetto.
+
+### ContextIndex.Cli e il server MCP stdio {#contextindexcli-and-the-mcp-stdio-server}
+
+Lo strumento da riga di comando `contextindex` opera direttamente sulla directory dei dati e sul database, all'interno del proprio processo; non comunica con
+un'app web in esecuzione. Legge la configurazione dalle variabili di ambiente e da `--data`, non da `appsettings.json`.
+
+In Visual Studio, imposta gli argomenti in **Progetto → Proprietà di ContextIndex.Cli → Debug → Apri interfaccia utente dei profili di avvio di debug →
+Argomenti della riga di comando**, ad esempio `info` o `search "token validation" --mode hybrid`.
+
+```bash
+dotnet run --project src/ContextIndex.Cli -- help
+dotnet run --project src/ContextIndex.Cli -- info
+```
+
+Il **server MCP locale** corrisponde al comando CLI `contextindex mcp`. Comunica tramite il Model Context Protocol su stdin e stdout (i log vengono inviati
+a stderr), apre l'indice in **sola lettura** e non modifica mai lo schema. `ContextIndex.Mcp` è una libreria di classi che contiene gli strumenti;
+viene usata sia dal server stdio sia dall'endpoint `/mcp` dell'app web. Un agente di programmazione lo avvia così:
+
+```json
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "dotnet",
+      "args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]
+    }
+  }
+}
+```
+
+Se l'indice non si trova nella directory dei dati predefinita, aggiungi `"env": {"ContextIndex__DataDirectory": "<path>"}`.
+
+### ContextIndex.TestIdentityProvider {#contextindextestidentityprovider}
+
+Un provider OpenID Connect simulato per provare il Single Sign-On in locale. Non è destinato alla produzione.
+
+```bash
+dotnet run --project tests/ContextIndex.TestIdentityProvider
+```
+
+È in ascolto su `http://127.0.0.1:5199`, si aspetta di trovare ContextIndex all'indirizzo `http://127.0.0.1:5184/signin-oidc`, stampa le impostazioni da configurare in
+ContextIndex (`ContextIndex__Oidc__Enabled=true`, authority, ID client e segreto) e riconosce gli utenti `alice`, `bob`, `carol` e
+`dave` (password = nome utente).
+
+## Riepilogo delle porte {#ports-at-a-glance}
+
+| Porta | Usato da | Definito in |
+|---|---|---|
+| `127.0.0.1:5184` | App web (HTTP) | Profili di avvio web; anche il valore predefinito integrato nella modalità locale |
+| `localhost:7184` | App web (HTTPS) | Profilo `ContextIndex (local, https)` |
+| `localhost:17184` / `15184` | Dashboard di Aspire (HTTPS / HTTP) | Profili di avvio di AppHost |
+| `21184`, `22184` | Endpoint OTLP e servizio delle risorse di Aspire | Profili di avvio di AppHost |
+| `127.0.0.1:1025`, `127.0.0.1:1080` | SMTP e casella di posta di MailDev (server di posta per lo sviluppo) | `src/ContextIndex.AppHost/Program.cs` |
+| `127.0.0.1:5199` | Provider di identità di test | Il suo valore predefinito |
+
+## La directory dei dati {#the-data-directory}
+
+ContextIndex conserva database, modelli, chiavi e plugin in un'unica cartella. Viene scelta in quest'ordine:
+
+1. il valore di configurazione `ContextIndex:DataDirectory` (variabile di ambiente `ContextIndex__DataDirectory` o `--data` per la
+   CLI); le espressioni `%VARIABLES%` al suo interno vengono espanse;
+2. la variabile di ambiente `CONTEXTINDEX_DATA`;
+3. il percorso predefinito della piattaforma:
+
+| Piattaforma | Percorso predefinito |
+|---|---|
+| Windows | `%LOCALAPPDATA%\ContextIndex` |
+| macOS | `~/Library/Application Support/ContextIndex` |
+| Linux | `$XDG_DATA_HOME/contextindex`, altrimenti `~/.local/share/contextindex` |
+
+Le compilazioni Debug e Release usano la **stessa** directory dei dati; solo Aspire ne usa una propria (`src/ContextIndex.AppHost/.data`).
+
+:::warning[Tieni separati i dati di sviluppo]
+
+Se usi ContextIndex anche per il lavoro effettivo sulla stessa macchina, assegna una cartella dedicata alle esecuzioni di sviluppo. Aggiungi una variabile di ambiente
+al profilo di avvio in `src/ContextIndex.Web/Properties/launchSettings.json` (non includere la modifica in un commit), oppure impostala per
+la shell:
+
+```json
+"environmentVariables": {
+  "ASPNETCORE_ENVIRONMENT": "Development",
+  "ContextIndex__DataDirectory": "C:\\dev\\contextindex-data"
+}
+```
+
+:::
+
+## Debug o Release {#debug-or-release}
+
+I file di progetto non contengono impostazioni specifiche per Debug o Release; la differenza sta nelle ottimizzazioni del compilatore e nel debugger.
+
+- **Debug con il debugger collegato (F5)** è molto più lento durante l'indicizzazione di repository di grandi dimensioni: le eccezioni di prima istanza, i caricamenti dei moduli e
+  gli strumenti di diagnostica richiedono tempo e il codice non è ottimizzato. Usalo per eseguire il codice passo per passo.
+- **Release** per l'uso quotidiano, le misurazioni e gli screenshot: `dotnet build -c Release`, oppure cambia la configurazione nella barra degli strumenti.
+  Gli script di verifica e l'integrazione continua compilano in Release.
+- `ASPNETCORE_ENVIRONMENT=Development` (impostato dai profili) evita le pagine di errore semplificate dell'interfaccia, così le eccezioni vengono mostrate
+  con tutti i dettagli. L'API HTTP restituisce i dettagli del problema in ogni ambiente.
+
+## Test {#tests}
+
+Tutte e quattro le suite usano **xUnit v3** su **Microsoft.Testing.Platform** (`global.json`). In Visual Studio compaiono in **Esplora
+test** dopo una compilazione. Dalla riga di comando, compila una volta ed esegui ogni suite:
+
+```bash
+dotnet build ContextIndex.sln -c Release
+dotnet test --project tests/ContextIndex.UnitTests -c Release --no-build
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
+dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
+```
+
+| Suite | Cosa verifica | Note |
+|---|---|---|
+| `ContextIndex.UnitTests` | Gli analizzatori (C#, SQL, Markdown e gli altri linguaggi) | Non deve fare riferimento a EF Core: i test dell'analizzatore C# richiedono che i tipi EF non siano risolvibili. |
+| `ContextIndex.IntegrationTests` | Moduli, ricerca, MCP (anche il server stdio reale), Git, plugin, il documento OpenAPI, pertinenza | Avvia la CLI e lo strumento per sviluppatori di plugin come processi figli. |
+| `ContextIndex.Web.Tests` | Componenti Blazor con bUnit | Veloce, senza browser. |
+| `ContextIndex.E2ETests` | L'app web reale in Chromium con Playwright | Ogni classe di test avvia il proprio server su una porta di loopback libera con una directory dei dati temporanea. |
+
+Tutto in un'unica esecuzione: `pwsh ./scripts/verify.ps1` (Windows PowerShell 5.1:
+`powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) oppure `bash scripts/verify.sh`. Gli script ripristinano gli strumenti, compilano in Release
+ed eseguono le suite. Imposta `CONTEXTINDEX_SKIP_E2E=1` per saltare i test del browser.
+
+### Test del browser (E2E) {#browser-tests-e2e}
+
+Installa Chromium per Playwright una volta, dopo una compilazione (lo script si trova nell'output della compilazione e richiede PowerShell 7):
+
+```bash
+pwsh tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install chromium
+```
+
+Su Linux aggiungi `--with-deps`. In caso di errore, il test salva uno screenshot e una traccia in
+`tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`. `CONTEXTINDEX_E2E_HEADED=1` mostra il browser durante
+l'esecuzione dei test.
+
+### Test PostgreSQL {#postgresql-tests}
+
+I test che richiedono PostgreSQL vengono **saltati** se `CONTEXTINDEX_TEST_POSTGRES` non contiene una stringa di connessione. Il motivo indicato è
+`Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (pgvector) connection string to run PostgreSQL tests.`
+
+```powershell
+$env:CONTEXTINDEX_TEST_POSTGRES = "Host=127.0.0.1;Port=5432;Database=contextindex_test;Username=postgres;Password=<password>"
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+```
+
+L'utente deve avere il permesso CREATEDB e poter abilitare pgvector (vedi [pgvector non è disponibile](../troubleshooting/pgvector-not-available)).
+Ogni classe di test crea un proprio database `ci_test_<random>` e lo elimina al termine. Per avviare un server locale in Docker:
+`docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`.
+
+### Altre impostazioni per i test facoltativi {#other-opt-in-test-settings}
+
+| Variabile | Effetto |
+|---|---|
+| `CONTEXTINDEX_TEST_POSTGRES_ADMIN` | Una connessione come superutente per i test dei connettori e dei ruoli. |
+| `CONTEXTINDEX_TEST_MODEL_DIR` | Una cartella con `model.onnx` e `tokenizer.json` di multilingual-e5-small: esegue i test con il modello di embedding reale. |
+| `CONTEXTINDEX_TEST_GPU=1` con `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Esegue i test con la GPU e il modello di chat reali. |
+| `CONTEXTINDEX_E2E_SCREENSHOTS=<dir>` | Esegue i test degli screenshot. |
+
+I test delle prestazioni sono contrassegnati dal trait `Category=Performance`. Escludili con `-- --filter-not-trait "Category=Performance"`.
+
+## Risoluzione dei problemi {#troubleshooting}
+
+| Problema | Soluzione |
+|---|---|
+| `A compatible .NET SDK was not found` / errori relativi a `global.json` | Installa l'SDK .NET 11 (11.0.100 o successivo). La versione di Visual Studio deve supportare .NET 11. |
+| La compilazione non riesce a causa di un avviso | Gli avvisi vengono trattati come errori per scelta progettuale: correggi l'avviso. |
+| La porta 5184 è già in uso | È in esecuzione un'altra istanza di ContextIndex (forse una versione installata o una sessione di debug precedente). Arrestala oppure avvia questa istanza con un altro URL: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
+| Il browser segnala un problema con il certificato su `https://localhost:7184` o nella dashboard Aspire | Esegui `dotnet dev-certs https --trust` una volta. |
+| Il profilo PostgreSQL di Aspire non funziona | Docker (o Podman) deve essere in esecuzione. Il profilo SQLite non richiede nessuno dei due. |
+| Il primo avvio di Aspire si blocca | Al primo avvio viene scaricata la CLI di Aspire; è necessario l'accesso alla rete. |
+| La risorsa `maildev` non funziona e l'host web non si avvia | MailDev richiede Node.js con `npx` nel `PATH`. Installa Node.js oppure avvia AppHost con `--ContextIndex:DevMail=false`. |
+| Le e-mail non arrivano in MailDev | In *Amministrazione → Notifiche* è già salvato un Server SMTP; MailDev compila solo le impostazioni vuote. Svuota il campo del server in quella sezione (oppure usa la casella di posta del server salvato). |
+| I test E2E non riescono con il messaggio «L'eseguibile non esiste» | Installa Chromium con il comando `playwright.ps1` riportato sopra (per la configurazione che hai compilato). |
+| I test PostgreSQL vengono saltati | È il comportamento previsto in assenza di `CONTEXTINDEX_TEST_POSTGRES`. |
+| L'indicizzazione è molto lenta con il debugger | Usa la configurazione Release oppure Ctrl+F5 (senza debugger). |
+
+## Pagine correlate {#related-pages}
+
+- [Architettura](./architecture): i progetti e le loro dipendenze.
+- [Test](./testing): come scrivere i test.
+- [Configurazione al primo avvio](../getting-started/first-run-setup).
+- [La directory dei dati](../administration/data-directory).
+- [Riferimento CLI](../cli) e [MCP](../mcp).

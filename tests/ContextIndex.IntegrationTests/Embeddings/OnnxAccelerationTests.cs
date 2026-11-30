@@ -225,7 +225,7 @@ public sealed class OnnxAccelerationTests
         Assert.SkipUnless(Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MEASURE_HARDWARE") == "1" && root is not null,
             "Set CONTEXTINDEX_TEST_MEASURE_HARDWARE=1 and CONTEXTINDEX_TEST_MODELS_ROOT to measure.");
         // The documentation site's English pages (docs/ only points there now).
-        var docs = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "website", "docs");
+        var docs = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "docs-site", "docs");
         var text = string.Join(Environment.NewLine, Directory.GetFiles(docs, "*.md*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText));
         var chunks = Enumerable.Range(0, Math.Min(1500, text.Length / 1000)).Select(i => text.Substring(i * 1000, 1000)).ToList();
         var build = DirectMLBuild ? "DirectML build (ONNX Runtime " + typeof(OrtEnv).Assembly.GetName().Version + ")" : "CPU build (ONNX Runtime " + typeof(OrtEnv).Assembly.GetName().Version + ")";

@@ -73,7 +73,7 @@ function main() {
           const resx = {};
           for (const {code} of allLanguages)
             resx[code] = parseResx(readFileSync(join(repo, `src/ContextIndex.Web/Resources/SharedResource${code === 'en' ? '' : '.' + code}.resx`), 'utf8'));
-          const metadata = JSON.parse(readFileSync(join(repo, 'website/src/data/screenshots.json'), 'utf8'));
+          const metadata = JSON.parse(readFileSync(join(repo, 'docs-site/src/data/screenshots.json'), 'utf8'));
           bytes = Buffer.from(JSON.stringify(buildClip(input.from, languages, resx, metadata), null, 2) + '\n');
         } else throw new Error(`${composition.id}: unknown input source ${input.source}`);
         writeFileSync(target, bytes);

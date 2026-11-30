@@ -1,7 +1,7 @@
 namespace ContextIndex.Infrastructure.Updates.Install;
 
 /// <summary>
-/// The in-app installation of a release (website/docs/administration/updates.mdx, "Installing an update"): what the updates page shows
+/// The in-app installation of a release (docs-site/docs/administration/updates.mdx, "Installing an update"): what the updates page shows
 /// while an administrator installs a newer version. <see cref="Idle"/> → <see cref="Downloading"/> → <see cref="Verifying"/> (checksum,
 /// extraction, layout and a test start of the new programs) → <see cref="ReadyToRestart"/> → <see cref="Restarting"/>, or
 /// <see cref="Failed"/> with a reason. The outcome after the restart (installed, rolled back) is in the <see cref="InstallJournal"/>.

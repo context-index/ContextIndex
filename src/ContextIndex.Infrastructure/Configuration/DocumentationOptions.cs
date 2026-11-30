@@ -10,7 +10,7 @@ public sealed class DocumentationOptions
     public const string DefaultBaseUrl = "https://context-index.github.io/ContextIndex/";
 
     /// <summary>
-    /// Address of the documentation site (the Docusaurus site of <c>website/</c>), for example a mirror inside a company network. An
+    /// Address of the documentation site (the Docusaurus site of <c>docs-site/</c>), for example a mirror inside a company network. An
     /// empty value hides the Help icon and the Documentation entry.
     /// </summary>
     public string? BaseUrl { get; set; } = DefaultBaseUrl;

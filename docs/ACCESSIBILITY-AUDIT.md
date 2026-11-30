@@ -1,7 +1,7 @@
 # Accessibility audit (WCAG 2.1 AA, eCH-0059)
 
 Internal findings of the accessibility audit of the web interface. The public summary is the accessibility statement of the documentation
-site (`website/docs/about/accessibility.md`, "Accessibility statement"); keep both in step.
+site (`docs-site/docs/about/accessibility.md`, "Accessibility statement"); keep both in step.
 
 - **Date:** 2026-11-28, development version (branch `feature/accessibility-audit`, based on `main` at `287358517`).
 - **Target:** WCAG 2.1 level AA, the level eCH-0059 version 3 (and EN 301 549) refers to.
@@ -54,7 +54,7 @@ with the rule, the page (route template or `*`), optionally the language and a p
 planned fix. Anything else fails the test; the change that fixes a baseline entry removes it, so the baseline only shrinks.
 
 **Report problems:** GitHub issues in context-index/ContextIndex with the label `accessibility`. The public statement
-(`website/docs/about/accessibility.md`, section "Check accessibility yourself") has the same guide for users in all nine languages.
+(`docs-site/docs/about/accessibility.md`, section "Check accessibility yourself") has the same guide for users in all nine languages.
 
 ## axe-core numbers
 

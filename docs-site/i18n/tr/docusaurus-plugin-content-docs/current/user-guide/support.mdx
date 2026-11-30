@@ -1,0 +1,69 @@
+---
+title: ContextIndex'i destekleyin
+description: ContextIndex projesini destekleme yollarını (bağışlar, sponsorlar) ve yöneticilerin bu sayfayı nasıl gizleyebileceğini veya bağlantılarını nasıl yapılandırabileceğini açıklayan sayfa.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**ContextIndex'i destekleyin**, ContextIndex'i geliştiren projeyi destekleme yollarını listeler: bağış bağlantıları, sponsorlar ve diğer yardım
+yolları. Kenar çubuğundan <span class="ci-ui" data-key="NavSupport">ContextIndex'i destekleyin</span> sayfasını açın (adres: `/support`). Bir yönetici devre dışı
+bırakmadığı sürece oturum açmış her kullanıcı bu sayfayı görür.
+
+<Screenshot
+  name="support/page"
+  alt="ContextIndex'i destekleyin: QR kartları olarak Buy Me a Coffee ve kartla ödeme, düğme olarak GitHub'da sponsor olun, bağlantılarla ilgili not, sponsorlar ve diğer yardım yolları"
+  marks={[
+    {n: 1, region: 'qr'},
+    {n: 2, region: 'direct'},
+    {n: 3, region: 'note'},
+    {n: 4, region: 'sponsors'},
+  ]}
+/>
+
+Alt başlıkta <span class="ci-ui" data-key="SupportSubtitle">ContextIndex ücretsiz kullanılabilir ve kaynak kodu herkese açıktır. Bağışlar ve sponsorluklar projenin bakımlı ve
+bağımsız kalmasını sağlar.</span> yazısı yer alır.
+
+1. <span class="ci-ui" data-key="SupportWaysTitle">Destek yolları</span>: QR kodu olan kanallar, yan yana eşit boyutlu kartlar olarak gösterilir (telefonda alt alta sıralanır): <span
+   class="ci-ui" data-key="SupportBuyMeACoffee">Buy Me a Coffee</span> (<span class="ci-ui" data-key="SupportBuyMeACoffeeText">Proje sorumlularına bir kahve ısmarlayın.</span>) ve <span class="ci-ui" data-key="SupportStripe">Kartla ödeme (Stripe)</span>
+   (<span class="ci-ui" data-key="SupportStripeText">Güvenli bir Stripe ödeme sayfası üzerinden kartla bağış yapın.</span>). Her kartın bir QR kodu (<span
+   class="ci-ui" data-key="SupportScanQr">Telefonunuzla tarayın</span>) ve bir düğmesi vardır: <span class="ci-ui" data-key="SupportBuyMeACoffeeButton">Bana bir kahve ısmarlayın</span> veya <span class="ci-ui" data-key="SupportStripeButton">Kartla bağış yapın</span>.
+   Bunların yanında bir <span class="ci-ui" data-key="SupportPayPal">PayPal</span> kartı (<span class="ci-ui" data-key="SupportPayPalText">PayPal ile tek seferlik bağış.</span>),
+   <span class="ci-ui" data-key="SupportScanPayPal">Telefonunuzdaki PayPal uygulamasıyla tarayın</span> yazısıyla birlikte proje sorumlularının PayPal QR kodunu gösterir. Bu kartta **bağlantı ve düğme yoktur**:
+   PayPal QR kodu telefonda PayPal uygulamasını açarken, tarayıcıda yalnızca PayPal'ın cüzdan sayfasına yönlendirir.
+2. <span class="ci-ui" data-key="SupportMoreWaysTitle">Diğer destek yolları</span>: QR kodu olmayan kanallar, eşit boyutlu düğmelerden oluşan bir satır olarak gösterilir: <span class="ci-ui" data-key="SupportGitHubSponsorsButton">GitHub'da sponsor olun</span>
+   (<span class="ci-ui" data-key="SupportGitHubSponsorsText">GitHub üzerinden aylık veya tek seferlik sponsorluk.</span>) ve bir PayPal bağlantısı yapılandırıldığında <span
+   class="ci-ui" data-key="SupportPayPalButton">PayPal ile bağış yapın</span>.
+3. <span class="ci-ui" data-key="SupportExternalNote">Düğmeler sağlayıcının web sitesini yeni bir sekmede açar. ContextIndex bu hizmetlere hiçbir şey göndermez.</span>
+4. <span class="ci-ui" data-key="SponsorsTitle">Sponsorlar</span>, <span class="ci-ui" data-key="SponsorTier_gold">Altın sponsorlar</span>, <span class="ci-ui" data-key="SponsorTier_silver">Gümüş sponsorlar</span>, <span
+   class="ci-ui" data-key="SponsorTier_bronze">Bronz sponsorlar</span> ve <span class="ci-ui" data-key="SponsorTier_backer">Destekçiler</span> olarak gruplandırılır; bir web sitesi belirtilmişse her ad sponsorun sitesine bağlantı verir. Sponsor
+   yoksa: <span class="ci-ui" data-key="SponsorsEmpty">Henüz sponsor yok - ilk siz olun.</span>
+
+Sayfanın sonunda: <span class="ci-ui" data-key="SupportOtherWaysTitle">Yardım etmenin diğer yolları</span> — <span class="ci-ui" data-key="SupportOtherWaysText">Hata bildirin, özellik önerin, dokümantasyonu iyileştirin veya ContextIndex'i başkalarına
+anlatın.</span>
+
+Sayfadaki hiçbir içerik internetten yüklenmez. Her QR kodu, ContextIndex tarafından yapılandırılmış bağlantıdan oluşturulup sayfaya
+çizilir; böylece her zaman yanındaki bağlantıya yönlendirir. GitHub'ın kendi düğmeleri ve widget'ları kullanılmaz.
+
+## Yöneticiler için {#configuration}
+
+Sayfa, yapılandırmadan (`appsettings.json` dosyası veya
+`ContextIndex__Support__Enabled=false` gibi ortam değişkenleri) `ContextIndex:Support` ayarını okur:
+
+| Anahtar | Anlamı |
+|---|---|
+| `Enabled` | `true` (varsayılan): sayfa ve kenar çubuğundaki öğesi, oturum açmış her kullanıcıya gösterilir. `false` her ikisini ve tüm bağlantıları gizler; genel arama da artık sayfayı önermez. |
+| `BuyMeACoffee` | Bir Buy Me a Coffee sayfa adı veya tam `https://buymeacoffee.com/…` adresi. Bir QR kartı. Varsayılan: proje sorumlularının sayfası. |
+| `Stripe` | Bir Stripe ödeme bağlantısı (`https://buy.stripe.com/…` veya `https://donate.stripe.com/…`). Bir QR kartı. Varsayılan: proje sorumlularının ödeme bağlantısı. |
+| `GitHubSponsors` | Bir GitHub kullanıcı veya kuruluş adı ya da tam `https://github.com/sponsors/…` adresi. Bir düğme. Varsayılan: proje sorumlusunun hesabı. |
+| `PayPal` | Bir PayPal.Me adı veya tam bir `https://paypal.me/…` ya da `https://www.paypal.com/…` bağış adresi. Bir düğme. Varsayılan olarak boştur. |
+| `PayPalQrCode` | `true` (varsayılan), `PayPal` değeri boşken proje sorumlularının PayPal QR kodunu (ContextIndex ile birlikte gelen bir görsel) bağlantısı veya düğmesi olmayan bir kart olarak gösterir. `false` kartı gizler. `PayPal` değeri ayarlandığında bunun yerine düğme gösterilir. |
+| `Sponsors` | `{ "Name": "…", "Url": "https://…", "Tier": "gold" }` öğelerinden oluşan bir liste; düzeyler: `gold`, `silver`, `bronze`, `backer` (varsayılan). |
+
+Boş bir değer, ilgili kanalı gizler. Yalnızca sağlayıcının kendi ana bilgisayarındaki `https` adresleri kabul edilir; diğerleri herhangi bir bildirim yapılmadan dışarıda bırakılır. Tüm bağlantılar
+boş olduğunda sayfada <span class="ci-ui" data-key="SupportNoLinks">Bağış bağlantıları yakında burada yayımlanacak. Projeyi destekleme ilginiz için teşekkür
+ederiz!</span> yazısı gösterilir. [Ayarlar](../administration/settings) ve [yapılandırma başvurusu](../administration/configuration-reference) sayfalarına bakın.
+
+## İlgili sayfalar {#related}
+
+- [Arayüz](./interface#the-sidebar)
+- [Katkıda bulunma](../developer-guide/contributing)

@@ -15,7 +15,7 @@ public sealed record UpdateInstallRequest(string Version, bool ConfirmBackup = f
 
 /// <summary>
 /// Update administration under <c>/api/v1/admin/updates</c>: status (cached, no network), settings, "check now", and the verified
-/// download of the release archive for this platform, and its in-app installation (prepare, restart, discard; website/docs/administration/updates.mdx,
+/// download of the release archive for this platform, and its in-app installation (prepare, restart, discard; docs-site/docs/administration/updates.mdx,
 /// "Installing an update"). Interactive administrator sessions only (API keys and OAuth tokens never; the administrator role is re-checked per
 /// request), CSRF header for state changes.
 /// </summary>

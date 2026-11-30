@@ -40,7 +40,7 @@ public sealed class FileClassifier(MediaConfig config)
         new() { Pattern = "Directory.Build.props", Kind = "global", Reason = "build settings of every project" },
         new() { Pattern = "global.json", Kind = "global", Reason = ".NET SDK version" },
         new() { Pattern = "tests/**", Kind = "none", Reason = "tests" },
-        new() { Pattern = "website/**", Kind = "none", Reason = "documentation site" },
+        new() { Pattern = "docs-site/**", Kind = "none", Reason = "documentation site" },
         new() { Pattern = "docs/**", Kind = "none", Reason = "documentation" },
         new() { Pattern = "**/*.md", Kind = "none", Reason = "documentation" },
         new() { Pattern = ".github/**", Kind = "none", Reason = "CI" },

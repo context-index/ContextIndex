@@ -1,5 +1,5 @@
 # Copies some captures (PNG + manifest entries) of a docs work folder into a sample work folder, to compose them with
-# --compose-only --work <sample-work> --site <sample-site> without touching website/.
+# --compose-only --work <sample-work> --site <sample-site> without touching docs-site/.
 # Usage: python sample-captures.py <work> <sample-work> <prefix>[,<prefix>...]   (prefixes of <name>.<lang>.<theme>, e.g. chat/answer)
 import json
 import os

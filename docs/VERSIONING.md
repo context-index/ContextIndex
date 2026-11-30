@@ -1,1 +1,1 @@
-This note moved to the documentation: [Contributing and releases: versioning](../website/docs/developer-guide/contributing.md) (`/docs/developer-guide/contributing#versioning` on the documentation site).
+This note moved to the documentation: [Contributing and releases: versioning](../docs-site/docs/developer-guide/contributing.md) (`/docs/developer-guide/contributing#versioning` on the documentation site).

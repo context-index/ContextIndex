@@ -12,7 +12,7 @@ Every new or changed text is translated **in the same ticket**, into all eight o
 
 - **UI strings, API and CLI reference texts and documentation pages:** add the key to `SharedResource.resx` / `ApiDocs.resx` **and** to
   every `SharedResource.<code>.resx` / `ApiDocs.<code>.resx`, the CLI texts to every `CliReference/Translations/<code>.json`, and every
-  new or changed docs page to `website/i18n/<code>/...`. Then regenerate the API and CLI reference pages in every language with their
+  new or changed docs page to `docs-site/i18n/<code>/...`. Then regenerate the API and CLI reference pages in every language with their
   generators (`CONTEXTINDEX_API_REFERENCE_OUT`, `CONTEXTINDEX_UPDATE_CLI_DOCS=1`).
 - **Changing an English text:** re-translate its translations in the same change, so nothing is left stale.
 - **How:** read `media translations context <key>` first and keep the glossary (`tools/media/catalog/glossary.jsonl`); placeholders,
@@ -59,7 +59,7 @@ language) or the screenshot generator (`tools/showcase`) or a video (`tools/medi
 7. **Validate:** `media validate` (and `media validate --published` when the screenshot branch is fetched); after a regeneration look at
    a sample of the regenerated images, at least one right-to-left (Arabic) variant.
 8. **Update registries and indexes:** `media scan` after changing capture code or adding a screenshot; `media index` after editing
-   the video registry. Commit the registries, indexes and `website/src/data/screenshots.json` with your change; images go to the
+   the video registry. Commit the registries, indexes and `docs-site/src/data/screenshots.json` with your change; images go to the
    `docs-screenshots` branch, video inputs to `media-assets`, renders to the `media-renders` release (the owner pushes).
 9. **Keep the feature catalog current:** a new or changed page, section, element, setting or action gets its entry in
    `tools/media/catalog/features.jsonl` (`media catalog import-features`), then `media catalog link --auto` and `media catalog check`.

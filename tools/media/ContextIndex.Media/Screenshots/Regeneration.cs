@@ -107,7 +107,7 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
     public required string WorkDirectory { get; init; }
     public required string CacheDirectory { get; init; }
     public required string StagingDirectory { get; init; }
-    /// <summary>The checkout of the screenshot branch the images go to (default website/screenshots).</summary>
+    /// <summary>The checkout of the screenshot branch the images go to (default docs-site/screenshots).</summary>
     public required string TargetDirectory { get; init; }
     /// <summary>The site metadata file to merge the regenerated entries into.</summary>
     public required string MetadataFile { get; init; }

@@ -4,8 +4,8 @@ using ContextIndex.Web;
 namespace ContextIndex.IntegrationTests.OpenApi;
 
 /// <summary>
-/// The API reference of the documentation site (website/docs/http-api/reference and its translations under
-/// website/i18n/&lt;code&gt;/docusaurus-plugin-content-docs/current/http-api/reference) against the OpenAPI document of the code in
+/// The API reference of the documentation site (docs-site/docs/http-api/reference and its translations under
+/// docs-site/i18n/&lt;code&gt;/docusaurus-plugin-content-docs/current/http-api/reference) against the OpenAPI document of the code in
 /// every UI language: every endpoint, parameter, request body, status code and schema of the document must be on the pages exactly
 /// as <see cref="ApiReferenceGenerator"/> renders it from the document in that language (<c>/openapi/v1.json?lang=&lt;code&gt;</c>),
 /// and every page must be in the sidebar. A new or changed endpoint, or a changed text in <c>ApiDocs.&lt;code&gt;.resx</c>, therefore
@@ -16,8 +16,8 @@ namespace ContextIndex.IntegrationTests.OpenApi;
 /// documentation site shows the English page), reported and a failure only with <c>CONTEXTINDEX_STRICT_TRANSLATIONS=1</c>.
 /// </para>
 /// <para>
-/// Generator: with the environment variable <c>CONTEXTINDEX_API_REFERENCE_OUT</c> set to a <c>website</c> directory (normally
-/// <c>website</c> of the repository), the test (re)writes the pages of every language there (<c>docs/http-api/reference</c> and
+/// Generator: with the environment variable <c>CONTEXTINDEX_API_REFERENCE_OUT</c> set to a <c>docs-site</c> directory (normally
+/// <c>docs-site</c> of the repository), the test (re)writes the pages of every language there (<c>docs/http-api/reference</c> and
 /// <c>i18n/&lt;code&gt;/docusaurus-plugin-content-docs/current/http-api/reference</c>). Only the part between the markers is replaced;
 /// the front matter and the prose around the markers are kept. A page for a new tag starts with a short default introduction that
 /// should be rewritten by hand.
@@ -27,17 +27,17 @@ public sealed class ApiReferencePagesTests(LocalizedOpenApiFixture fixture) : IC
 {
     private const string OutputVariable = "CONTEXTINDEX_API_REFERENCE_OUT";
 
-    /// <summary>The folder of the reference pages of a language below a website directory.</summary>
-    private static string ReferenceDirectory(string website, string code) => code == UiLanguages.DefaultCode
-        ? Path.Combine(website, "docs", "http-api", "reference")
-        : Path.Combine(website, "i18n", code, "docusaurus-plugin-content-docs", "current", "http-api", "reference");
+    /// <summary>The folder of the reference pages of a language below the documentation site directory.</summary>
+    private static string ReferenceDirectory(string docsSite, string code) => code == UiLanguages.DefaultCode
+        ? Path.Combine(docsSite, "docs", "http-api", "reference")
+        : Path.Combine(docsSite, "i18n", code, "docusaurus-plugin-content-docs", "current", "http-api", "reference");
 
     [Fact]
     public void The_api_reference_pages_match_the_openapi_document_in_every_language()
     {
         var root = PluginLoaderTests.FindRepositoryRoot();
         Assert.SkipWhen(root is null, "Repository sources are not available.");
-        var website = Path.Combine(root!, "website");
+        var docsSite = Path.Combine(root!, "docs-site");
         var output = Environment.GetEnvironmentVariable(OutputVariable) is { Length: > 0 } value ? value : null;
         var problems = new List<string>();
         // A page that only English has is pending (the documentation site shows the English page in that language).
@@ -49,7 +49,7 @@ public sealed class ApiReferencePagesTests(LocalizedOpenApiFixture fixture) : IC
             var document = code == UiLanguages.DefaultCode ? fixture.English : fixture.Localized[code];
             var pages = ApiReferenceGenerator.Generate(document, code);
             if (code == UiLanguages.DefaultCode) english = pages;
-            var directory = ReferenceDirectory(website, code);
+            var directory = ReferenceDirectory(docsSite, code);
             var shown = Path.GetRelativePath(root!, directory).Replace('\\', '/');
 
             if (output is not null)
@@ -98,13 +98,13 @@ public sealed class ApiReferencePagesTests(LocalizedOpenApiFixture fixture) : IC
                     problems.Add($"stale page (no tag of the OpenAPI document; remove it in every language and its sidebar entry): {shown}/{file}");
         }
 
-        var sidebar = File.ReadAllText(Path.Combine(website, "sidebars.ts"));
+        var sidebar = File.ReadAllText(Path.Combine(docsSite, "sidebars.ts"));
         foreach (var page in english.Where(p => !sidebar.Contains($"'{p.DocumentId}'", StringComparison.Ordinal)))
-            problems.Add($"not in website/sidebars.ts: '{page.DocumentId}'");
+            problems.Add($"not in docs-site/sidebars.ts: '{page.DocumentId}'");
 
         Assert.True(problems.Count == 0,
-            "The API reference (website/docs/http-api/reference and its translations) does not match the OpenAPI document. Regenerate it: set "
-            + $"{OutputVariable}={website} and run this test again, then review the diff and the introductions of new pages.\n"
+            "The API reference (docs-site/docs/http-api/reference and its translations) does not match the OpenAPI document. Regenerate it: set "
+            + $"{OutputVariable}={docsSite} and run this test again, then review the diff and the introductions of new pages.\n"
             + string.Join('\n', problems));
         PendingTranslations.Report("API reference pages", pending);
     }

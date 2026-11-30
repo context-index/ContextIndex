@@ -117,7 +117,7 @@ About 1.7 minutes in the style of intro v2: fresh captures of the current build 
 
 | Language | File | Status | SHA-256 | Rendered | Location |
 |---|---|---|---|---|---|
-| en | `contextindex-intro-tour.en.mp4` | outdated (screenshots not valid: projects/list en.light, projects/wizard-sources en.light, indexing/run en.light, search/page en.light, search/filters en.light, graph/knowledge en.light, explorer/entity en.light, impact/page en.light, impact/report en.light, chat/page en.light, chat/answer en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, developers/page en.light, users/page en.light, audit/page en.light) | `16aa669e7119…` | 2026-11-28 | release media-renders (local: artifacts/media/renders/contextindex-intro-tour.en.mp4) |
+| en | `contextindex-intro-tour.en.mp4` | outdated (changed: source; screenshots not valid: projects/list en.light, projects/wizard-sources en.light, indexing/run en.light, search/page en.light, search/filters en.light, graph/knowledge en.light, explorer/entity en.light, impact/page en.light, impact/report en.light, chat/page en.light, chat/answer en.light, ai-models/status en.light, ai-models/card-loading en.light, ai-models/card-idle en.light, developers/page en.light, users/page en.light, audit/page en.light) | `16aa669e7119…` | 2026-11-28 | release media-renders (local: artifacts/media/renders/contextindex-intro-tour.en.mp4) |
 
 ## feature-clip: Feature clip: Overview (multilingual)
 

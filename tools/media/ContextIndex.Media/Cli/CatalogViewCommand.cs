@@ -109,13 +109,13 @@ public sealed partial class MediaCli
     private string? ImageDirectory()
     {
         if (Value("--images") is { } dir) return Directory.Exists(dir) ? Path.GetFullPath(dir) : throw new ArgumentException($"--images {dir}: no such folder");
-        var checkout = Path.Combine(root, "website", "screenshots");
+        var checkout = Path.Combine(root, "docs-site", "screenshots");
         return Directory.Exists(Path.Combine(checkout, "img")) ? checkout : null;
     }
 
     /// <summary>
     /// Where the served viewer reads screenshot images: <c>--images &lt;dir&gt;</c>, <c>--images-ref &lt;rev&gt;</c>, the checkout
-    /// <c>website/screenshots</c>, or the branch <c>docs-screenshots</c> (local, else <c>origin/</c>) read with Git without a checkout.
+    /// <c>docs-site/screenshots</c>, or the branch <c>docs-screenshots</c> (local, else <c>origin/</c>) read with Git without a checkout.
     /// </summary>
     private (IRepoFiles? Files, string Description) ImageSource()
     {
