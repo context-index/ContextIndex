@@ -24,7 +24,7 @@ public sealed class PluginLoaderTests
     }
 
     internal static PluginRuntime Runtime(string plugins, bool enabled, params string[] approved) =>
-        new(new PluginOptions { Enabled = enabled, ApprovedSha256 = [.. approved] }, plugins, plugins + "-native", NullLogger.Instance);
+        new(new PluginOptions { Enabled = enabled, ApprovedSha256 = [.. approved] }, plugins, plugins + "-native", NullLogger.Instance, isDevelopment: true);
 
     [Fact]
     public void Loads_only_enabled_and_hash_approved_plugins()

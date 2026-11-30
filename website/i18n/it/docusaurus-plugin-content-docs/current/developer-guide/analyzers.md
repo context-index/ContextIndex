@@ -59,7 +59,7 @@ file dipende dal nome e dall'estensione; il tipo di documento (filtro `kind` del
 Ordine di rilevamento: nome di file noto (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), poi l'estensione, infine —
 per i file senza estensione in `scripts/`, `script/` e nelle cartelle degli hook Git — lo shebang (`#!/usr/bin/env python3`).
 
-I plugin possono aggiungere analizzatori per altri linguaggi ([SDK dei plugin](./plugin-sdk.md)); Protocol Buffers (`.proto`) è il linguaggio del
+I plugin possono aggiungere analizzatori per altri linguaggi; Protocol Buffers (`.proto`) è il linguaggio del
 plugin di esempio (`samples/ContextIndex.Samples.ProtoAnalyzer`, [Plugin](../administration/plugins.mdx)) e non viene analizzato da un analizzatore integrato. Un analizzatore di plugin con una priorità superiore a quella
 dell'analizzatore generico integrato (50) fornisce il titolo, le sezioni e i chunk di un file; le entità e le relazioni di tutti gli analizzatori
 applicabili vengono unite.
@@ -322,6 +322,5 @@ e livelli di certezza esatti in `tests/ContextIndex.UnitTests/Analyzers` ([Test]
 ## Pagine correlate {#related-pages}
 
 - [Architettura: la pipeline di indicizzazione](./architecture.md#the-indexing-pipeline)
-- [SDK per plugin](./plugin-sdk.md): analizzatori per altri linguaggi
 - [Riferimento degli strumenti MCP](../mcp/tools.md)
 - [Ricerca](../user-guide/search.mdx)

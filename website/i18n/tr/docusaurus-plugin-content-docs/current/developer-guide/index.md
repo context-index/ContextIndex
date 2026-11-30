@@ -3,7 +3,7 @@ title: "Geliştirici kılavuzu"
 description: "ContextIndex'i derleyin, çalıştırın, test edin ve genişletin: yeni bir geliştirici olarak nereden başlayacağınız, bu kılavuzun sayfaları ve docs/ içindeki eski geliştirici notlarının nereye taşındığı."
 ---
 
-Geliştirici kılavuzu, ContextIndex'i derleyen, değiştiren, test eden veya yayımlayan kişiler ve yetkili eklenti geliştiricileri içindir. Kullanıcılar ve
+Geliştirici kılavuzu, ContextIndex'i derleyen, değiştiren, test eden veya yayımlayan kişiler içindir. Kullanıcılar ve
 yöneticiler, kendileriyle ilgili konuları [kullanıcı kılavuzunda](../user-guide/index.md) ve [Yönetim](../administration/index.md) bölümünde bulabilir; başvuru bölümleri
 ([CLI](../cli/index.md), [MCP](../mcp/index.md), [HTTP API](../http-api/index.md)) her iki gruba da yöneliktir.
 
@@ -27,7 +27,6 @@ yöneticiler, kendileriyle ilgili konuları [kullanıcı kılavuzunda](../user-g
 | [Veritabanı geçişleri](./database-migrations.md) | yönetim şemasını (EF Core, her iki sağlayıcı) veya bilgi şemasını değiştirirken. |
 | [Yerelleştirme](./localization.md) | bir arayüz metnini, dili veya sağdan sola davranışını eklerken ya da değiştirirken. |
 | [Tasarım sistemi](./design-system.md) | arayüz bileşenleri oluştururken veya değiştirirken: token'lar, bileşenler, temalar, Content Security Policy. |
-| [Eklenti SDK'sı](./plugin-sdk.md) | bir eklenti yazarken (yalnızca yetkili eklenti geliştiricileri, CISAL Bölüm 7). |
 | [Belgeler ve ekran görüntüleri](./documentation.md) | bu sitenin sayfalarını yazarken veya ekran görüntülerini ve README görsellerini yeniden oluştururken. |
 | [Katkıda bulunma ve sürümler](./contributing.md) | bir çekme isteği açarken, katkıda bulunan sözleşmesini imzalarken veya beta ya da kararlı bir sürüm yayımlarken. |
 
@@ -40,7 +39,6 @@ Daha önce depo kökündeki `docs/` dizininde bulunan Markdown notları bu sitey
 |---|---|
 | `ARCHITECTURE.md`, `GRAPH.md` (iç işleyiş) | [Mimari](./architecture.md) |
 | `ANALYZERS.md` | [Analizciler ve diller](./analyzers.md) |
-| `PLUGIN-SDK.md`, `LICENSING.md`, `PLUGINS.md` dosyasının geliştirici bölümleri | [Eklenti SDK'sı](./plugin-sdk.md) |
 | `LOCALIZATION.md` | [Yerelleştirme](./localization.md) |
 | `design-system.md` | [Tasarım sistemi](./design-system.md) |
 | `RELEASING.md`, `VERSIONING.md` | [Katkıda bulunma ve sürümler](./contributing.md) |

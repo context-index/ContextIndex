@@ -30,14 +30,13 @@ public sealed class PluginCatalogStaleRetryTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        factory = new PackageWebFactory(services: s => s.AddSingleton<IHttpClientFactory>(server));
+        factory = new PackageWebFactory(new Dictionary<string, string?>
+        {
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:PublicKey"] = this.key.PublicKey,
+            ["ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints:0"] = this.key.Fingerprint,
+        }, services: s => s.AddSingleton<IHttpClientFactory>(server));
         await factory.EnsureAdminAsync();
         admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
-        // Unsigned test packages are allowed (the package signature rules are tested elsewhere); the catalog itself is signed by a trusted key.
-        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/admin/plugins/package-policy", new { allowUnverified = true }, Ct)).StatusCode);
-        var trusted = await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers",
-            new AddPublisherKeyRequest("Catalog publisher", key.PublicKey, PublisherKeys.Fingerprint(key.PublicKey), null), Ct);
-        Assert.True(trusted.IsSuccessStatusCode, await trusted.Content.ReadAsStringAsync(Ct));
     }
 
     public async ValueTask DisposeAsync()
@@ -46,7 +45,7 @@ public sealed class PluginCatalogStaleRetryTests : IAsyncLifetime
         await factory.DisposeAsync();
     }
 
-    private static byte[] Package(string prefix) => TestPackages.LinesPackage(PluginId, "1.0.0", prefix);
+    private static byte[] Package(string prefix) => TestPackages.LinesPackage(PluginId, PluginCompatibility.CurrentHostVersion, prefix);
 
     private static string Sha(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
@@ -55,7 +54,7 @@ public sealed class PluginCatalogStaleRetryTests : IAsyncLifetime
     {
         var index = Encoding.UTF8.GetBytes($$"""
             {"format":"contextindex-plugin-catalog","formatVersion":1,"version":"{{version}}","plugins":[
-              {"id":"{{PluginId}}","name":"Rebuilt lines","version":"1.0.0","publisher":"Acme Ltd","download":"{{Download}}","sha256":"{{sha}}",
+              {"id":"{{PluginId}}","name":"Rebuilt lines","version":"{{PluginCompatibility.CurrentHostVersion}}","publisher":"Acme Ltd","download":"{{Download}}","sha256":"{{sha}}",
                "capabilities":["content-analyzer"],"pluginApi":"1.3"}]}
             """);
         server.Files[Index] = index;

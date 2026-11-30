@@ -52,7 +52,6 @@ description: "اختر طريقة تثبيت ContextIndex: أرشيف إصدار
 | `SHA256SUMS.txt.sigstore.json` | توقيع Sigstore دون مفتاح لملف `SHA256SUMS.txt` |
 | `*.spdx.json` | قوائم مكوّنات البرمجيات (SPDX 2.3) |
 | `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | أداة CLI بصفتها أداة .NET: حزمة إحالة بالإضافة إلى حزمة لكل منصة (`win-x64`، `linux-x64`، `linux-arm64`، `osx-arm64`). اختياري، للأجهزة التي تتضمّن .NET 11 SDK؛ راجع [مرجع CLI](../cli/index.md#net-tool) |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | حزمة SDK للمكوّنات الإضافية (لمطوّري المكوّنات الإضافية فقط) |
 
 يحتوي الأرشيف على مجلد واحد:
 

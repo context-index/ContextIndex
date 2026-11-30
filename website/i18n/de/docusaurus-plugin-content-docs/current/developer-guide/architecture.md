@@ -14,7 +14,7 @@ Diese Seite dient dir als Orientierung beim Einstieg in die Entwicklung. Die Ans
 
 Jedes Anwendungsprojekt zielt auf **.NET 11** (`net11.0`, `Directory.Build.props`; SDK durch `global.json` festgelegt). Das Plugin-SDK, die
 Lizenzierungshelfer, das Plugin-Entwicklertool und die Beispiel-Plugins werden auch für `net10.0` gebaut, damit Plugins für die vorherige .NET-Version
-weiterhin kompilieren ([Plugin-SDK](./plugin-sdk.md)).
+weiterhin kompilieren.
 
 | Projekt | Schicht | Zuständigkeit |
 |---|---|---|
@@ -330,7 +330,7 @@ flowchart LR
   und eine serverweite Grenze, eine Warteschlange pro Modell, mehrere im Arbeitsspeicher gehaltene Modelle innerhalb eines Speicherbudgets, automatisches Laden, Entladen des am längsten
   nicht mehr verwendeten inaktiven Modells, sofern erlaubt, Energiesparen, Ladefortschritt und das Modellereignisprotokoll. Vor jedem Laden wird die Platzierung
   bestimmt (`ModelPlacementResolver`): die festgelegte GPU oder die CPU, andernfalls die automatische Auswahl; ein `model-placement`-Plugin kann eine
-  Aufteilung der Schichten oder mehrere Replikate planen ([Plugin-SDK](./plugin-sdk.md)).
+  Aufteilung der Schichten oder mehrere Replikate planen.
 - **Backends** implementieren `IChatBackend`: `LlamaCppChatBackend` (`ContextIndex.Infrastructure.LlamaCpp`, GGUF-Dateien im Prozess, CPU oder
   das Vulkan-Backend von llama.cpp, ein GPU-Selbsttest pro Gerät) und die Endpunkt-Backends `OllamaChatBackend` und
   `OpenAiCompatibleChatBackend` (`ContextIndex.Infrastructure/Chat`). Die LLamaSharp-Assembly und die native Bibliothek werden bei der
@@ -373,8 +373,7 @@ Plugins sind standardmässig deaktiviert. Die Hostseite befindet sich in `Contex
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Installieren, Aktualisieren und Entfernen von Paketen, Lizenzen lizenzierter Plugins, die Administrations-API. |
 | `PluginPlacementStrategySource` | Strategien aktiver Plugins zur Modellplatzierung für die Chat-Laufzeit. |
 
-Plugin-Ausführungen werden durch Zeitüberschreitungen und Circuit Breaker isoliert; Plugins laufen weiterhin mit den Berechtigungen von ContextIndex, daher darf nur vertrauenswürdiger Code
-freigegeben werden. Plugins schreiben: [Plugin-SDK](./plugin-sdk.md) (nur autorisierte Entwickler). Plugins freigeben: [Plugins](../administration/plugins.mdx).
+ContextIndex akzeptiert nur Plugins, die von ContextIndex signiert wurden. Bevor das Plugin startet, prüft ein Administrator die angeforderten Berechtigungen und gibt die Installation oder das Update frei.
 
 ## Benachrichtigungen für Entwickler {#notifications-for-developers}
 
@@ -410,5 +409,4 @@ Die Kanäle, Berechtigungen und Zustelleinstellungen sind Administrationsthemen:
 - [Datenbankmigrationen](./database-migrations.md)
 - [Tests](./testing.md)
 - [Aus Visual Studio starten](./visual-studio)
-- [Plugin-SDK](./plugin-sdk.md)
 - [Tool-Referenz](../mcp/tools.md) und [HTTP-API](../http-api/index.md)

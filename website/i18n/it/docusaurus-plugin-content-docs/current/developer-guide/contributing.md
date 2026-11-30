@@ -34,8 +34,7 @@ Prima di inviare un contributo:
 - Non inviare mai materiale riservato senza autorizzazione, segreti commerciali, password, token, altri segreti o informazioni personali divulgate
   illecitamente.
 
-Un contributo **non** concede il permesso di sviluppare, distribuire o vendere plugin laddove la CISAL lo limiti; lo sviluppo di plugin richiede
-un'autorizzazione scritta separata ([SDK per plugin](./plugin-sdk.md)).
+ContextIndex accetta solo i plugin firmati da ContextIndex.
 
 ### Il controllo CCA {#the-cca-check}
 
@@ -105,7 +104,7 @@ Actions, che viene abilitato quando il repository diventa pubblico.
 ## Gestione delle versioni {#versioning}
 
 ContextIndex segue il [Versionamento semantico 2.0.0](https://semver.org). Un'unica versione identifica l'intero prodotto: ogni assembly, l'interfaccia
-web, l'API HTTP, entrambi i trasporti MCP, la CLI (archivio e pacchetti di strumenti .NET), il pacchetto SDK per plugin e l'immagine container di una
+web, l'API HTTP, entrambi i trasporti MCP, la CLI (archivio e pacchetti di strumenti .NET) e l'immagine container di una
 build riportano la stessa versione.
 
 | Build | Versione | Canale | Modalità |
@@ -158,7 +157,7 @@ che tutti questi valori coincidano.
 - Le versioni preliminari ricevono solo il tag dell'immagine `X.Y.Z-PRE`; i tag `X.Y` e `latest` vengono aggiornati solo con un rilascio stabile.
 - Finché la versione major è `0`, il prodotto è una beta pubblica: sono ancora possibili modifiche incompatibili in un rilascio MINOR, segnalate
   nel changelog. Per il controllo degli aggiornamenti, `0.9.x` → `1.0.0` è un aggiornamento major. La versione dell'API dei plugin (`1`) segue regole proprie
-  ([SDK per plugin](./plugin-sdk.md)).
+ .
 
 ### Numerazione dei rilasci {#release-numbering}
 
@@ -185,7 +184,7 @@ flowchart LR
     subgraph test ["Stage test (automatic)"]
         direction TB
         plan["plan: version, commit, branch,<br/>CHANGELOG section"]
-        build["CI on the commit, archives (4 RIDs),<br/>SDK package, CLI tool packages, SBOMs,<br/>SHA256SUMS.txt + keyless signature,<br/>image: build, check, Trivy"]
+        build["CI on the commit, archives (4 RIDs),<br/>CLI tool packages, SBOMs,<br/>SHA256SUMS.txt + keyless signature,<br/>image: build, check, Trivy"]
         plan --> build
     end
     subgraph pre ["Stage prerelease (approval)"]
@@ -196,7 +195,7 @@ flowchart LR
     subgraph test2 ["Stage test (automatic)"]
         direction TB
         verify["plan (CHANGELOG 0.9.0 required),<br/>verify the published beta"]
-        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI, archives, SDK, CLI tool, SBOMs, image"]
+        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI, archives, CLI tool, SBOMs, image"]
         verify --> rebuild
     end
     subgraph rel ["Stage release (approval)"]
@@ -355,19 +354,13 @@ senza avvisi e che `[Unreleased]` inizi con un elenco di 3–10 novità principa
 | Risorsa | Contenuto |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (host web), `cli/` (CLI e MCP su stdio), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Autonomo (non richiede l'installazione di .NET), non in un singolo file. |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | Il pacchetto SDK per i plugin (dal file o da un feed privato; non disponibile su nuget.org). |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI come strumento .NET (comando `contextindex`): un pacchetto di riferimento più un pacchetto dipendente dal framework per ogni RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`), con le sole librerie native della relativa piattaforma (circa 32 MB ciascuno; un unico pacchetto indipendente dalla piattaforma conterrebbe le librerie native di tutte le piattaforme, circa 230 MB). Nessun apphost: si esegue con `dotnet contextindex.dll`. Si installa con `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([Riferimento CLI](../cli/index.md#net-tool)); non disponibile su nuget.org. |
 | `*.spdx.json` | SBOM in formato SPDX 2.3 di ciascun archivio e pacchetto. |
 | `SHA256SUMS.txt` | SHA-256 di ogni risorsa (formato `sha256sum`, in ordine); `scripts/release/check-checksums.py` verifica che elenchi esattamente i file allegati. |
 | `SHA256SUMS.txt.sigstore.json` | La firma Sigstore senza chiave di `SHA256SUMS.txt` (bundle cosign: firma, certificato, voce del registro di trasparenza). |
 | `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 e linux/arm64; SBOM e provenienza BuildKit, attestazione di provenienza GitHub, firma cosign tramite digest. |
 
-**La pubblicazione su nuget.org sarà una decisione successiva del proprietario.** L'SDK per i plugin e i pacchetti dello strumento CLI sono disponibili solo come risorse di rilascio; nessun workflow li pubblica
-su un feed e la pipeline non dispone di una chiave API NuGet. Per pubblicarli servirebbe prima la decisione del proprietario, poi: riservare il
-prefisso ID `ContextIndex.*`, aggiungere una chiave API limitata a questi ID di pacchetto come segreto del solo ambiente `release`, aggiungere un passaggio di push nei
-processi di pubblicazione (dopo il rilascio su GitHub, `dotnet nuget push` degli esatti file testati, `--skip-duplicate`) e un controllo dei criteri in
-`scripts/ci/check-workflows.py`. I pacchetti CLI sono ampiamente al di sotto del limite di 250 MB di nuget.org, verificato anche da `check-cli-tool-packages.py`.
-Fino ad allora, gli utenti installano con `--source <folder>`.
+
 
 La guida per l'utente, con i comandi per Windows, macOS e Linux, SmartScreen e Gatekeeper, lo strumento .NET e Docker, è
 [Verificare un download](../installation/verify-download); la descrizione di ogni rilascio ripete i comandi con il digest dell'immagine. Per i manutentori:
@@ -581,6 +574,5 @@ Segnala le vulnerabilità in privato ai manutentori (consulta la politica di sic
 
 - [Test](./testing.md)
 - [Migrazioni del database](./database-migrations.md)
-- [SDK dei plugin](./plugin-sdk.md) (sviluppatori di plugin autorizzati)
 - [Aggiornamento](../installation/upgrading.md)
 - [Aggiornamenti](../administration/updates.mdx)

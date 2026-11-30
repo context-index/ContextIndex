@@ -13,10 +13,20 @@ namespace ContextIndex.E2ETests.Tests;
 /// <summary>Plugin loading enabled, no plugins installed: packages are uploaded through the UI.</summary>
 public sealed class PackageServerFixture : PluginConfigurationFixture
 {
+    internal static PublisherKeyPair DevelopmentPublisher { get; } = PublisherKeys.Generate();
+
     protected override AppServerOptions Options => new()
     {
         ConfigureServices = base.Options.ConfigureServices,
-        Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true", ["ContextIndex:Plugins:PackageInstallAvailable"] = "true" },
+        EnvironmentName = "Development",
+        Settings = new Dictionary<string, string?>
+        {
+            ["ContextIndex:Plugins:Enabled"] = "true",
+            ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:Name"] = "Sample Publisher",
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:PublicKey"] = DevelopmentPublisher.PublicKey,
+            ["ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints:0"] = DevelopmentPublisher.Fingerprint,
+        },
     };
 }
 
@@ -75,11 +85,11 @@ internal static class E2EPackages
         return package;
     }
 
-    public static string LinesPackage(string directory, string version) => Pack(directory, "acme-lines-" + version, new Dictionary<string, byte[]>
+    public static string LinesPackage(string directory, string version, PackageSigningKey? signingKey = null) => Pack(directory, "acme-lines-" + version, new Dictionary<string, byte[]>
     {
         ["Acme.Lines.dll"] = Compile("Acme.Lines", LinesPlugin(version)),
         ["contextindex-plugin.json"] = Encoding.UTF8.GetBytes(Manifest("acme.lines", "Acme line analyzer", version)),
-    });
+    }, signingKey);
 
     /// <summary>The licensed sample (samples/ContextIndex.Samples.LicensedAnalyzer) compiled with a key generated for this run.</summary>
     public static string LicensedPackage(string directory, PublisherKeyPair publisher)
@@ -90,11 +100,13 @@ internal static class E2EPackages
         var source = File.ReadAllText(Path.Combine(sample, "LicensedGherkinPlugin.cs"))
             .Replace("internal const string PublisherPublicKey = \"\";", $"internal const string PublisherPublicKey = \"{publisher.PublicKey}\";", StringComparison.Ordinal);
         var licensing = typeof(LicenseGuard).Assembly.Location;
+        var manifest = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Path.Combine(sample, "contextindex-plugin.json")))!.AsObject();
+        manifest["hostVersion"] = ContextIndex.Infrastructure.Plugins.PluginCompatibility.CurrentHostVersion;
         return Pack(directory, "licensed", new Dictionary<string, byte[]>
         {
             ["ContextIndex.Samples.LicensedAnalyzer.dll"] = Compile("ContextIndex.Samples.LicensedAnalyzer", source, licensing),
             ["ContextIndex.Plugins.Licensing.dll"] = File.ReadAllBytes(licensing),
-            ["contextindex-plugin.json"] = File.ReadAllBytes(Path.Combine(sample, "contextindex-plugin.json")),
+            ["contextindex-plugin.json"] = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(manifest),
         }, new PackageSigningKey(publisher.PrivateKeyPem, "Sample Publisher"));
     }
 }
@@ -211,32 +223,13 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Page.GetByTestId("plugin-upload-open").ClickAsync();
         await Expect(Page.GetByTestId("plugin-install")).ToContainTextAsync("Drop a plugin package (.cipkg) here");
         await Expect(Page.GetByTestId("plugin-instance-id")).ToHaveTextAsync(new Regex("^[0-9a-f-]{36}$"));
-        var policy = Page.GetByTestId("plugin-policy-unverified");
-
-        // Unsigned packages are refused while only trusted publishers are allowed.
         AllowConsoleError("Validation failed");
-        await Upload.SetInputFilesAsync(E2EPackages.LinesPackage(work, "1.0.0"));
-        await Expect(Page.GetByTestId("plugin-upload-error")).ToContainTextAsync("not signed");
-        // Only this test's plugin: the other test of the class (shared server) may already have installed its own plugin.
+        await Upload.SetInputFilesAsync(E2EPackages.LinesPackage(work, "0.1.0", new PackageSigningKey(PublisherKeys.Generate().PrivateKeyPem, "ContextIndex")));
+        await Expect(Page.GetByTestId("plugin-upload-error")).ToContainTextAsync(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired);
         await Expect(CardOf("acme.lines")).ToHaveCountAsync(0);
-
-        // Allowing unverified packages asks for confirmation and shows a warning.
-        await Page.Keyboard.PressAsync("Escape");
-        await GotoAsync("/admin/plugins/settings");
-        await Expect(policy).Not.ToBeCheckedAsync();
-        await policy.CheckAsync();
-        await ConfirmDialogAsync("Allow");
-        await ExpectSnackbarAsync("The package policy was saved.");
-        await Expect(Page.GetByTestId("plugin-policy-warning")).ToBeVisibleAsync();
-
-        // Upload: installed but not running; the approval dialog opens with the unverified-publisher warning.
-        // (A new file name: browsers do not report choosing the same file again as a change.)
-        var retry = Path.Combine(work, "acme-lines-1.0.0-retry.cipkg");
-        File.Copy(Path.Combine(work, "acme-lines-1.0.0.cipkg"), retry);
-        await OpenUploadAsync();
-        await Upload.SetInputFilesAsync(retry);
+        await Upload.SetInputFilesAsync(E2EPackages.LinesPackage(work, "1.0.0"));
         await ExpectSnackbarAsync("acme.lines 1.0.0 was installed.");
-        await Expect(Page.GetByTestId("plugin-approve-unverified")).ToContainTextAsync("not verified");
+        await Expect(Page.GetByTestId("plugin-approve-unverified")).ToContainTextAsync("Development");
         await ScreenshotAsync("approve-unverified");
         await ApproveInDialogAsync("acme.lines");
         await ExpectSnackbarAsync("The plugin is active.");
@@ -280,8 +273,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         Assert.False(Directory.Exists(Path.Combine(Server.DataDirectory, "plugins", "acme.lines")));
 
         await GotoAsync("/admin/plugins/settings");
-        await policy.UncheckAsync();
-        await ExpectSnackbarAsync("The package policy was saved.");
+        await Expect(Page.GetByTestId("plugin-policy-unverified")).ToHaveCountAsync(0);
         await AssertHealthyAsync();
     }
 
@@ -289,29 +281,10 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     public async Task A_signed_licensed_plugin_from_a_trusted_publisher_is_installed_and_licensed()
     {
         Directory.CreateDirectory(work);
-        var publisher = PublisherKeys.Generate();
+        var publisher = PackageServerFixture.DevelopmentPublisher;
         await GotoAsync("/admin/plugins/settings");
+        await Expect(Page.GetByTestId("plugin-publisher-add")).ToHaveCountAsync(0);
 
-        // Trust the publisher: the fingerprint has to be confirmed.
-        await Page.GetByTestId("plugin-publisher-add").ClickAsync();
-        var dialog = Page.Locator("[data-testid=plugin-publisher-dialog]");
-        await Expect(dialog).ToBeVisibleAsync();
-        await Page.Locator("[data-testid=plugin-publisher-name] input, input[data-testid=plugin-publisher-name]").First.FillAsync("Sample Publisher");
-        var key = Page.Locator("[data-testid=plugin-publisher-key] textarea, textarea[data-testid=plugin-publisher-key]").First;
-        await key.FillAsync(publisher.PublicKey);
-        await key.BlurAsync();
-        await Expect(Page.GetByTestId("plugin-publisher-preview")).ToContainTextAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
-        var expected = Page.Locator("[data-testid=plugin-publisher-expected] input, input[data-testid=plugin-publisher-expected]").First;
-        await expected.FillAsync(new string('0', 64));
-        AllowConsoleError("Validation failed");
-        await Page.GetByTestId("plugin-publisher-confirm").ClickAsync();
-        await Expect(dialog).ToContainTextAsync("does not match the key");
-        await expected.FillAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
-        await Page.GetByTestId("plugin-publisher-confirm").ClickAsync();
-        await ExpectSnackbarAsync("The publisher key is trusted.");
-        await Expect(Page.GetByTestId("plugin-publisher-fingerprint")).ToHaveTextAsync(PublisherKeys.FormatFingerprint(publisher.Fingerprint));
-
-        // A signed package of a trusted publisher installs although unverified packages are not allowed.
         await OpenUploadAsync();
         var instance = (await Page.GetByTestId("plugin-instance-id").TextContentAsync())!.Trim();
         await Upload.SetInputFilesAsync(E2EPackages.LicensedPackage(work, publisher));

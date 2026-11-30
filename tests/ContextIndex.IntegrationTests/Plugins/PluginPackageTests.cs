@@ -98,6 +98,14 @@ internal static class TestPackages
         return output.ToArray();
     }
 
+    internal static byte[] PackForCurrentHost(Dictionary<string, byte[]> files, PackageSigningKey key)
+    {
+        var manifest = System.Text.Json.Nodes.JsonNode.Parse(files[PluginPackageArchive.ManifestFileName])!.AsObject();
+        manifest["hostVersion"] = PluginCompatibility.CurrentHostVersion;
+        files[PluginPackageArchive.ManifestFileName] = JsonSerializer.SerializeToUtf8Bytes(manifest);
+        return Pack(files, key);
+    }
+
     /// <summary>Packs the given files (path → content) into a .cipkg, signed when a key is given.</summary>
     public static byte[] Pack(IReadOnlyDictionary<string, byte[]> files, PackageSigningKey? key = null)
     {
@@ -170,9 +178,13 @@ public sealed class PackageWebFactory(IReadOnlyDictionary<string, string?>? extr
         ["ContextIndex:Plugins:Enabled"] = "true",
         ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
         ["ContextIndex:Plugins:MaxPackageSizeMegabytes"] = "2",
-    }.Concat(extra ?? new Dictionary<string, string?>()).ToDictionary(p => p.Key, p => p.Value);
+        ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:PublicKey"] = DevelopmentPublisher.PublicKey,
+        ["ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints:0"] = DevelopmentPublisher.Fingerprint,
+    }.Concat(extra ?? new Dictionary<string, string?>()).GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.Last().Value);
 
     protected override void ConfigureTestServices(IServiceCollection collection) => services?.Invoke(collection);
+
+    internal static PublisherKeyPair DevelopmentPublisher { get; } = PublisherKeys.Generate();
 
     public string Plugins => Path.Combine(DataDirectory, "plugins");
 
@@ -259,9 +271,6 @@ public sealed class PluginPackageTests : IAsyncLifetime
         return await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
     }
 
-    private Task SetPolicyAsync(bool allowUnverified) =>
-        admin.PutAsJsonAsync("/api/v1/admin/plugins/package-policy", new { allowUnverified }, Ct).ContinueWith(t => Assert.Equal(HttpStatusCode.OK, t.Result.StatusCode), Ct);
-
     private async Task<IReadOnlyList<string>> EntitiesAsync(string project, string name)
     {
         var response = await admin.GetFromJsonAsync<JsonElement>($"/api/v1/entities?name={Uri.EscapeDataString(name)}&project={project}&pageSize=50", Ct);
@@ -290,11 +299,7 @@ public sealed class PluginPackageTests : IAsyncLifetime
         const string id = "acme.hot-lines";
         await factory.CreateLinesProjectAsync("hot", ".lines", "alpha\nbeta\n");
 
-        // Unsigned packages are refused by default (and the refusal is audited).
         var v1 = TestPackages.LinesPackage(id, "1.0.0", "v1:");
-        Assert.Contains("not signed", await RejectedAsync(v1), StringComparison.Ordinal);
-        Assert.Contains(await factory.AuditAsync("plugin.package.rejected"), a => !a.Success);
-        await SetPolicyAsync(allowUnverified: true);
 
         var installed = await InstallAsync(v1);
         Assert.Equal("installed", installed.GetProperty("outcome").GetString());
@@ -351,7 +356,7 @@ public sealed class PluginPackageTests : IAsyncLifetime
         Assert.Empty(await WaitForUnloadAsync());
         Assert.DoesNotContain((await OverviewAsync()).GetProperty("plugins").EnumerateArray(), p => p.GetProperty("expectedPluginId").GetString() == id);
         var actions = (await factory.AuditAsync("plugin.")).Select(a => a.Action).ToList();
-        foreach (var action in new[] { "plugin.package.installed", "plugin.approved", "plugin.loaded", "plugin.package.updated", "plugin.unloaded", "plugin.package.uninstalled", "plugin.package-policy.changed" })
+        foreach (var action in new[] { "plugin.package.installed", "plugin.approved", "plugin.loaded", "plugin.package.updated", "plugin.unloaded", "plugin.package.uninstalled" })
             Assert.Contains(action, actions);
     }
 
@@ -359,7 +364,6 @@ public sealed class PluginPackageTests : IAsyncLifetime
     public async Task A_failed_update_leaves_the_running_version_active()
     {
         const string id = "acme.stable";
-        await SetPolicyAsync(allowUnverified: true);
         await InstallAsync(TestPackages.LinesPackage(id, "1.0.0", "v1:"));
         await ApproveAsync(Plugin(await OverviewAsync(), id));
         // Version 2 registers a capability its manifest does not declare: activation fails after the approval.
@@ -376,7 +380,6 @@ public sealed class PluginPackageTests : IAsyncLifetime
     public async Task A_plugin_that_keeps_its_load_context_alive_is_reported_as_unload_pending()
     {
         const string id = "acme.sticky";
-        await SetPolicyAsync(allowUnverified: true);
         // A thread that never ends keeps the plugin's code referenced: its load context cannot be collected.
         var sticky = "var t = new System.Threading.Thread(() => System.Threading.Thread.Sleep(System.Threading.Timeout.Infinite)) { IsBackground = true }; t.Start();";
         await InstallAsync(TestPackages.LinesPackage(id, "1.0.0", "s:", extra: sticky));
@@ -394,73 +397,54 @@ public sealed class PluginPackageTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Publisher_signatures_are_verified_against_the_trust_store()
+    public async Task Development_loads_a_signed_package_and_production_refuses_a_legacy_unsigned_approval()
     {
-        var acme = PublisherKeys.Generate();
-        var key = new PackageSigningKey(acme.PrivateKeyPem, "Acme Ltd");
-        var signed = TestPackages.LinesPackage("acme.signed", "1.0.0", "s:", key);
-
-        // Not trusted yet: refused while unverified packages are not allowed.
-        Assert.Contains("untrusted publisher key", await RejectedAsync(signed), StringComparison.Ordinal);
-
-        // Trusting a key requires the out-of-band fingerprint.
-        var preview = await (await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers/preview", new { publicKey = acme.PublicKey }, Ct)).Content.ReadFromJsonAsync<JsonElement>(Ct);
-        Assert.Equal(acme.Fingerprint, preview.GetProperty("fingerprint").GetString());
-        var wrong = await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers", new { name = "Acme", publicKey = acme.PublicKey, expectedFingerprint = new string('0', 64) }, Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
-        Assert.Contains("expectedFingerprint", await wrong.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
-        var added = await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers",
-            new { name = "Acme", publicKey = acme.PublicKey, expectedFingerprint = PublisherKeys.FormatFingerprint(acme.Fingerprint).ToUpperInvariant() }, Ct);
-        Assert.Equal(HttpStatusCode.OK, added.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers",
-            new { name = "Acme", publicKey = acme.PublicKey, expectedFingerprint = acme.Fingerprint }, Ct)).StatusCode);
-
-        var installed = await InstallAsync(signed);
-        var verification = installed.GetProperty("verification");
-        Assert.Equal("trusted", verification.GetProperty("state").GetString());
-        Assert.Equal("Acme", verification.GetProperty("publisher").GetString());
-        Assert.Equal(acme.Fingerprint, verification.GetProperty("fingerprint").GetString());
-        var plugin = Plugin(await OverviewAsync(), "acme.signed");
-        Assert.Equal("trusted", plugin.GetProperty("verification").GetProperty("state").GetString());
-
-        using var reviewed = await admin.PostAsJsonAsync("/api/v1/admin/plugins/approvals", new
+        var devKey = PackageWebFactory.DevelopmentPublisher;
+        var signed = TestPackages.PackForCurrentHost(new Dictionary<string, byte[]>
         {
-            path = plugin.GetProperty("path").GetString(), sha256 = plugin.GetProperty("sha256").GetString(),
-            manifestSha256 = plugin.GetProperty("manifestSha256").GetString(), reviewed = true,
-        }, Ct);
-        Assert.Equal(HttpStatusCode.OK, reviewed.StatusCode);
-        var revoked = await admin.DeleteAsync("/api/v1/admin/plugins/approvals/" + plugin.GetProperty("sha256").GetString(), Ct);
-        Assert.Equal(HttpStatusCode.OK, revoked.StatusCode);
+            ["Acme.Lines.dll"] = TestPackages.Compile("Acme.Lines", TestPackages.LinesPlugin("test.signed", "1.0.0", "s:")),
+            [PluginPackageArchive.ManifestFileName] = Encoding.UTF8.GetBytes(TestPackages.Manifest("test.signed", "1.0.0")),
+        }, new PackageSigningKey(devKey.PrivateKeyPem, "ContextIndex"));
+        await InstallAsync(signed);
+        Assert.Equal("activated", (await ApproveAsync(Plugin(await OverviewAsync(), "test.signed"))).GetProperty("outcome").GetString());
 
-        // Modified after signing: always refused, whatever the policy.
-        await SetPolicyAsync(allowUnverified: true);
-        var tampered = TestPackages.Modify(signed, "data/readme.txt", "patched"u8.ToArray());
-        Assert.Contains("signature is invalid", await RejectedAsync(tampered), StringComparison.Ordinal);
-        Assert.Contains("changed data/readme.txt", await RejectedAsync(tampered), StringComparison.Ordinal);
-        // A signed package whose installed files are modified on disk can no longer be approved.
-        File.WriteAllText(Path.Combine(factory.Plugins, "acme.signed", "data", "readme.txt"), "patched on disk");
-        var modified = Plugin(await OverviewAsync(), "acme.signed");
-        Assert.Equal("invalid", modified.GetProperty("verification").GetProperty("state").GetString());
-        var approve = await admin.PostAsJsonAsync("/api/v1/admin/plugins/approvals", new
+        await InstallAsync(TestPackages.LinesPackage("test.unsigned", "1.0.0", "u:"));
+        var scan = this.Runtime.Scan().Packages.Single(p => p.ExpectedPluginId == "test.unsigned");
+        var options = new ContextIndex.Infrastructure.Configuration.PluginOptions { Enabled = true };
+        options.ApprovedSha256.Add(scan.Sha256);
+        options.ApprovedSha256.AddRange(scan.Dependencies.Select(d => d.Sha256));
+        var production = new PluginRuntime(options, this.Runtime.PluginsDirectory, Path.Combine(this.factory.Root, "production-native"),
+            Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+        production.LoadAtStartup(() => []);
+        Assert.Empty(production.Current.Plugins);
+        Assert.Contains(production.Describe(), p => p.State == PluginRuntimeState.Failed);
+    }
+
+    [Fact]
+    public async Task Foreign_signatures_are_refused_and_administrators_cannot_add_a_publisher()
+    {
+        var foreign = PublisherKeys.Generate();
+        // A publisher trusted through an earlier release must not become a release signer on upgrade.
+        await using (var scope = this.factory.Services.CreateAsyncScope())
         {
-            path = modified.GetProperty("path").GetString(), sha256 = modified.GetProperty("sha256").GetString(),
-            manifestSha256 = modified.GetProperty("manifestSha256").GetString(), confirmPluginId = "acme.signed",
-        }, Ct);
-        Assert.Equal(HttpStatusCode.Conflict, approve.StatusCode);
-
-        // Removing the key: the package's publisher is unverified from now on.
-        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/v1/admin/plugins/publishers/{acme.Fingerprint}", Ct)).StatusCode);
-        var other = TestPackages.LinesPackage("acme.other", "1.0.0", "o:", key);
-        Assert.Equal("untrusted", (await InstallAsync(other)).GetProperty("verification").GetProperty("state").GetString());
-        var actions = (await factory.AuditAsync("plugin.")).Select(a => a.Action).ToList();
-        Assert.Contains("plugin.publisher-key.added", actions);
-        Assert.Contains("plugin.publisher-key.removed", actions);
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+            db.PluginPublisherKeys.Add(new PluginPublisherKey
+            {
+                Name = "ContextIndex", Fingerprint = foreign.Fingerprint, PublicKey = foreign.PublicKey,
+                Algorithm = foreign.Algorithm, AddedBy = "former administrator",
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+        var signed = TestPackages.LinesPackage("acme.foreign", "1.0.0", "test:", new PackageSigningKey(foreign.PrivateKeyPem, "ContextIndex"));
+        Assert.Contains(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired, await RejectedAsync(signed), StringComparison.Ordinal);
+        var response = await this.admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers", new { name = "ContextIndex", publicKey = foreign.PublicKey }, Ct);
+        Assert.Contains(response.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
+        Assert.Contains(await this.factory.AuditAsync("plugin.package.rejected"), e => !e.Success);
     }
 
     [Fact]
     public async Task Dangerous_oversized_and_incompatible_packages_are_rejected_before_anything_is_written()
     {
-        await SetPolicyAsync(allowUnverified: true);
         var valid = TestPackages.LinesPackage("acme.valid", "1.0.0", "x:");
         Assert.Contains("relative path segment", await RejectedAsync(TestPackages.WithRawEntry(valid, "../evil.dll", [1, 2, 3])), StringComparison.Ordinal);
         Assert.Contains("absolute path", await RejectedAsync(TestPackages.WithRawEntry(valid, "/tmp/evil.dll", [1])), StringComparison.Ordinal);
@@ -500,16 +484,12 @@ public sealed class PluginPackageTests : IAsyncLifetime
         foreach (var client in new[] { maintainer, apiKey })
         {
             Assert.Equal(HttpStatusCode.Forbidden, (await UploadAsync(package, client: client)).StatusCode);
-            Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/admin/plugins/publishers", Ct)).StatusCode);
-            Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/v1/admin/plugins/package-policy", new { allowUnverified = true }, Ct)).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsync("/api/v1/admin/plugins/licenses/acme.denied", new StringContent("{}", Encoding.UTF8, "application/json"), Ct)).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync("/api/v1/admin/plugins/packages/acme.denied", Ct)).StatusCode);
         }
         Assert.Equal(HttpStatusCode.Forbidden, (await UploadAsync(package, client: noCsrf)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await noCsrf.PutAsJsonAsync("/api/v1/admin/plugins/package-policy", new { allowUnverified = true }, Ct)).StatusCode);
         Assert.Empty(Directory.Exists(factory.Plugins) ? Directory.EnumerateDirectories(factory.Plugins).Where(d => !Path.GetFileName(d).StartsWith('.')) : []);
-        Assert.False((await (await admin.GetAsync("/api/v1/admin/plugins", Ct)).Content.ReadFromJsonAsync<JsonElement>(Ct))
-            .GetProperty("packagePolicy").GetProperty("allowUnverified").GetBoolean());
+        Assert.True((await OverviewAsync()).GetProperty("packagePolicy").GetProperty("allowUnsignedDevelopment").GetBoolean());
     }
 
     /// <summary>The licensed sample, compiled with a publisher key generated for this test run.</summary>
@@ -521,7 +501,7 @@ public sealed class PluginPackageTests : IAsyncLifetime
             .Replace("internal const string PublisherPublicKey = \"\";", $"internal const string PublisherPublicKey = \"{publisher.PublicKey}\";", StringComparison.Ordinal);
         Assert.Contains(publisher.PublicKey, source, StringComparison.Ordinal);
         var licensing = typeof(LicenseGuard).Assembly.Location;
-        return TestPackages.Pack(new Dictionary<string, byte[]>
+        return TestPackages.PackForCurrentHost(new Dictionary<string, byte[]>
         {
             ["ContextIndex.Samples.LicensedAnalyzer.dll"] = TestPackages.Compile("ContextIndex.Samples.LicensedAnalyzer", source, licensing),
             ["ContextIndex.Plugins.Licensing.dll"] = File.ReadAllBytes(licensing),
@@ -537,10 +517,9 @@ public sealed class PluginPackageTests : IAsyncLifetime
     public async Task The_NPU_acceleration_plugin_is_offered_without_a_licence_works_with_one_and_its_trial_ends_with_a_fallback()
     {
         const string id = "contextindex.npu-acceleration";
-        var publisher = PublisherKeys.Generate();
-        await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers", new { name = "Sample publisher", publicKey = publisher.PublicKey, expectedFingerprint = publisher.Fingerprint }, Ct);
+        var publisher = PackageWebFactory.DevelopmentPublisher;
         var licensing = typeof(LicenseGuard).Assembly.Location;
-        var package = TestPackages.Pack(new Dictionary<string, byte[]>
+        var package = TestPackages.PackForCurrentHost(new Dictionary<string, byte[]>
         {
             ["Test.NpuAcceleration.dll"] = TestPackages.Compile("Test.NpuAcceleration", NpuTestPlugin.Replace("%KEY%", publisher.PublicKey, StringComparison.Ordinal), licensing),
             ["ContextIndex.Plugins.Licensing.dll"] = File.ReadAllBytes(licensing),
@@ -655,8 +634,7 @@ public sealed class PluginPackageTests : IAsyncLifetime
     public async Task A_licensed_plugin_refuses_work_without_a_valid_license_and_keeps_existing_data()
     {
         const string id = "sample-licensed-gherkin";
-        var publisher = PublisherKeys.Generate();
-        await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers", new { name = "Sample publisher", publicKey = publisher.PublicKey, expectedFingerprint = publisher.Fingerprint }, Ct);
+        var publisher = PackageWebFactory.DevelopmentPublisher;
         await InstallAsync(LicensedSamplePackage(publisher, new PackageSigningKey(publisher.PrivateKeyPem, "Sample publisher")));
         await ApproveAsync(Plugin(await OverviewAsync(), id));
         await factory.CreateLinesProjectAsync("specs", ".feature", "Feature: Checkout\n\n  Scenario: Pay by card\n  Scenario: Pay by invoice\n");

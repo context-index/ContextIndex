@@ -12,6 +12,7 @@ namespace ContextIndex.Core.Text;
 public static class ServiceMessages
 {
     // ------------------------------------------------------------------ projects
+    public const string PluginFirstPartyRequired = "ContextIndex only accepts plugins signed by ContextIndex.";
     public const string ProjectIdInvalid = "Use 1-63 lowercase letters, digits, '-' or '_' (starting with a letter or digit).";
     public const string ProjectNameRequired = "A name of 1-120 characters is required.";
     public const string ProjectDescriptionTooLong = "The description is limited to 2000 characters.";

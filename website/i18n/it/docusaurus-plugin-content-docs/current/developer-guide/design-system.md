@@ -34,7 +34,7 @@ gli stili circoscritti raccolti nel bundle (`ContextIndex.Web.styles.css`) e inf
 ## Temi {#themes}
 
 ContextIndex ha un solo tema proprio, il **tema chiaro** (`tokens.css`). Ogni altro tema è di un plugin
-([Punti di contributo all'interfaccia](./ui-contributions.md), tipo `theme`), per esempio il plugin
+([Plugin](../administration/plugins), tipo `theme`), per esempio il plugin
 [Dark Mode](../plugins/dark-mode.mdx): i suoi token di colore sostituiscono quelli del tema chiaro su
 `<html data-ci-theme="<plugin id>/<theme id>">` (`/plugin-themes.css`, scritto dall'host), e `data-theme` è la sua base (`light` o `dark`).
 Quindi ogni colore che cambia da un tema all'altro è un token di colore, comprese le parti dei token composti (`glow-1`, `glow-2` di

@@ -28,7 +28,6 @@ public sealed class FreePluginTermsTests : IAsyncLifetime
         await factory.EnsureAdminAsync();
         admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
         // Unsigned test packages are allowed (the signature rules are tested elsewhere).
-        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/admin/plugins/package-policy", new { allowUnverified = true }, Ct)).StatusCode);
     }
 
     public async ValueTask DisposeAsync()

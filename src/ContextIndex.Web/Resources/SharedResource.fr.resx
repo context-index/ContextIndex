@@ -2909,7 +2909,7 @@
   <data name="PluginVerification_untrusted" xml:space="preserve"><value>Éditeur non vérifié</value></data>
   <data name="PluginVerification_unsigned" xml:space="preserve"><value>Non signé – éditeur non vérifié</value></data>
   <data name="PluginVerification_invalid" xml:space="preserve"><value>Signature non valide</value></data>
-  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>L'éditeur de ce paquet n'est pas vérifié : n'importe qui a pu le créer. Ne l'approuvez que si vous l'avez obtenu d'une source de confiance et que vous l'avez examiné.</value></data>
+  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>ContextIndex accepte uniquement les extensions signées par ContextIndex. Les extensions non signées sont autorisées uniquement dans l’environnement Development.</value></data>
   <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>Les fichiers ont été modifiés après leur signature par l'éditeur ; le paquet ne peut pas être approuvé.</value></data>
   <data name="PluginPublisherLabel" xml:space="preserve"><value>Éditeur</value></data>
   <data name="PluginFingerprintLabel" xml:space="preserve"><value>Empreinte de la clé</value></data>
@@ -7705,4 +7705,5 @@
   <data name="TableTabRelationships" xml:space="preserve"><value>Clés et relations</value></data>
   <data name="ReportTabKnowledge" xml:space="preserve"><value>Connaissances</value></data>
   <data name="ReportTabApiMcp" xml:space="preserve"><value>API et MCP</value></data>
+  <data name="Svc_PluginFirstPartyRequired" xml:space="preserve"><value>ContextIndex accepte uniquement les extensions signées par ContextIndex.</value></data>
 </root>

@@ -3,7 +3,7 @@ title: "Guida per sviluppatori"
 description: "Compilare, eseguire, testare ed estendere ContextIndex: da dove iniziare come nuovo sviluppatore, le pagine di questa guida e dove trovare le precedenti note per sviluppatori di docs/."
 ---
 
-La guida per sviluppatori si rivolge a chi compila, modifica, testa o rilascia ContextIndex e agli sviluppatori di plugin autorizzati. Utenti e
+La guida per sviluppatori si rivolge a chi compila, modifica, testa o rilascia ContextIndex. Utenti e
 amministratori trovano gli argomenti di loro interesse nella [guida utente](../user-guide/index.md) e in [Amministrazione](../administration/index.md); le sezioni di riferimento
 ([CLI](../cli/index.md), [MCP](../mcp/index.md), [API HTTP](../http-api/index.md)) sono utili a entrambi i gruppi.
 
@@ -28,7 +28,6 @@ amministratori trovano gli argomenti di loro interesse nella [guida utente](../u
 | [Migrazioni del database](./database-migrations.md) | modifichi lo schema di gestione (EF Core, entrambi i provider) o lo schema della conoscenza. |
 | [Localizzazione](./localization.md) | aggiungi o modifichi un testo dell'interfaccia, una lingua o il comportamento della scrittura da destra a sinistra. |
 | [Sistema di design](./design-system.md) | crei o modifichi componenti dell'interfaccia: token, componenti, temi, Content Security Policy. |
-| [SDK per plugin](./plugin-sdk.md) | scrivi un plugin (solo sviluppatori di plugin autorizzati, sezione 7 della CISAL). |
 | [Documentazione e screenshot](./documentation.md) | scrivi pagine di questo sito o ne rigeneri gli screenshot e le immagini del README. |
 | [Contributi e rilasci](./contributing.md) | apri una pull request, firmi l'accordo per i contributori o prepari una versione beta o stabile. |
 
@@ -41,7 +40,6 @@ testi del prodotto sono stati conservati come rimandi di una sola riga; gli altr
 |---|---|
 | `ARCHITECTURE.md`, `GRAPH.md` (dettagli interni) | [Architettura](./architecture.md) |
 | `ANALYZERS.md` | [Analizzatori e linguaggi](./analyzers.md) |
-| `PLUGIN-SDK.md`, `LICENSING.md`, le parti per sviluppatori di `PLUGINS.md` | [SDK per plugin](./plugin-sdk.md) |
 | `LOCALIZATION.md` | [Localizzazione](./localization.md) |
 | `design-system.md` | [Sistema di design](./design-system.md) |
 | `RELEASING.md`, `VERSIONING.md` | [Contributi e rilasci](./contributing.md) |

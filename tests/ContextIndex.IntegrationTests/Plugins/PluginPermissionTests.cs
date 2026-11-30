@@ -52,7 +52,6 @@ public sealed class PluginPermissionTests : IAsyncLifetime
         factory = new PackageWebFactory();
         await factory.EnsureAdminAsync();
         admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
-        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/admin/plugins/package-policy", new { allowUnverified = true }, Ct)).StatusCode);
     }
 
     public async ValueTask DisposeAsync()

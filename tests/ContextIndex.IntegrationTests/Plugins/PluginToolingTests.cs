@@ -213,11 +213,21 @@ public sealed class PluginToolingTests : IDisposable
         var package = Path.Combine(work, "cli.cipkg");
         await File.WriteAllBytesAsync(package, TestPackages.LinesPackage("acme.cli", "1.0.0", "c:"), Ct);
 
+        environment["DOTNET_ENVIRONMENT"] = "Production";
         var refused = await CliRunner.RunAsync(data, environment, "plugins", "install", package);
         Assert.Equal(2, refused.ExitCode);
-        Assert.Contains("not signed", refused.Error, StringComparison.Ordinal);
+        Assert.Contains(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired, refused.Error, StringComparison.Ordinal);
 
-        var installed = await CliRunner.RunAsync(data, environment, "plugins", "install", package, "--allow-unverified");
+        var foreign = ContextIndex.Plugins.Signing.PublisherKeys.Generate();
+        var signed = Path.Combine(work, "foreign.cipkg");
+        await File.WriteAllBytesAsync(signed, TestPackages.LinesPackage("acme.cli", "1.0.0", "c:",
+            new ContextIndex.Plugins.Signing.PackageSigningKey(foreign.PrivateKeyPem, "ContextIndex")), Ct);
+        environment["DOTNET_ENVIRONMENT"] = "Development";
+        var rejected = await CliRunner.RunAsync(data, environment, "plugins", "install", signed);
+        Assert.Equal(2, rejected.ExitCode);
+        Assert.Contains(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired, rejected.Error, StringComparison.Ordinal);
+
+        var installed = await CliRunner.RunAsync(data, environment, "plugins", "install", package);
         Assert.True(installed.ExitCode == 0, installed.Error + installed.Output);
         Assert.Contains("installed: acme.cli 1.0.0", installed.Output, StringComparison.Ordinal);
         Assert.Contains("Publisher: unsigned", installed.Output, StringComparison.Ordinal);

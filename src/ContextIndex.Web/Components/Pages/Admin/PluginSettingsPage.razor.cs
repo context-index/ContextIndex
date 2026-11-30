@@ -9,9 +9,7 @@ namespace ContextIndex.Web.Components.Pages.Admin;
 public partial class PluginSettingsPage
 {
     private IReadOnlyList<PluginApprovalInfo> approvals = [];
-    private IReadOnlyList<TrustedPublisherInfo> publishers = [];
     private IReadOnlyList<PluginLicenseEntry> licenseEntries = [];
-    private PluginPackagePolicy? policy;
     private string directory = "";
     private bool enabled;
     private bool busy;
@@ -42,8 +40,6 @@ public partial class PluginSettingsPage
             this.enabled = overview.LoadingEnabled;
             this.directory = overview.Directory;
             this.configurationApprovals = overview.ConfigurationApprovalCount;
-            this.publishers = overview.TrustedPublishers ?? [];
-            this.policy = overview.PackagePolicy;
             this.licenseEntries = await QueryAdminAsync((sp, scope, ct) => sp.GetRequiredService<PluginLicenseService>().ListAsync(ct));
         });
     }

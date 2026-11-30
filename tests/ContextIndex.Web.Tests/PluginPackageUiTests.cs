@@ -82,43 +82,6 @@ public sealed class PluginPackageUiTests : IAsyncDisposable
         Assert.Contains("Lizenznehmer", cut.Markup, StringComparison.Ordinal);
     }
 
-    private static TrustedPublisherInfo Key(string source, string name)
-    {
-        var pair = PublisherKeys.Generate();
-        return new TrustedPublisherInfo(source == PublisherKeySources.Database ? Guid.NewGuid() : null, source, name, pair.Fingerprint, pair.Algorithm, pair.PublicKey,
-            source == PublisherKeySources.Database ? "admin" : null, source == PublisherKeySources.Database ? DateTimeOffset.UtcNow : null, null);
-    }
-
-    [Fact]
-    public void Trusted_publishers_show_fingerprints_sources_and_only_removable_keys_have_actions()
-    {
-        var added = Key(PublisherKeySources.Database, "Acme Ltd");
-        var configured = Key(PublisherKeySources.Configuration, "Configured Inc");
-        var cut = context.Render<PluginPublisherKeys>(p => p
-            .Add(c => c.Publishers, [added, configured])
-            .Add(c => c.Policy, new PluginPackagePolicy(false, false, 64)));
-        var fingerprints = Dom.All(cut, "[data-testid=plugin-publisher-fingerprint]").Select(f => f.TextContent.Trim()).ToList();
-        Assert.Equal([PublisherKeys.FormatFingerprint(added.Fingerprint), PublisherKeys.FormatFingerprint(configured.Fingerprint)], fingerprints);
-        Assert.Contains("Configuration (read-only)", cut.Markup, StringComparison.Ordinal);
-        Assert.Single(Dom.All(cut, "button[aria-label^='Remove publisher key']"));
-        Assert.Contains("No official publisher key is built into this version", cut.Markup, StringComparison.Ordinal);
-        Assert.Empty(Dom.All(cut, "[data-testid=plugin-policy-warning]"));
-        Assert.False(Dom.One(cut, "input[type=checkbox]").HasAttribute("checked"));
-    }
-
-    [Fact]
-    public void The_package_policy_warns_when_unverified_packages_are_allowed_and_is_locked_by_the_deployment()
-    {
-        var allowed = context.Render<PluginPublisherKeys>(p => p.Add(c => c.Publishers, []).Add(c => c.Policy, new PluginPackagePolicy(true, false, 64)));
-        Assert.Contains("Unverified packages can be installed", Dom.One(allowed, "[data-testid=plugin-policy-warning]").TextContent, StringComparison.Ordinal);
-        Assert.Contains("No publisher keys are trusted yet.", allowed.Markup, StringComparison.Ordinal);
-
-        var locked = context.Render<PluginPublisherKeys>(p => p.Add(c => c.Publishers, []).Add(c => c.Policy, new PluginPackagePolicy(true, true, 64)));
-        Assert.True(Dom.One(locked, "input[type=checkbox]").HasAttribute("disabled"));
-        Assert.Contains("RequireTrustedSignature", locked.Markup, StringComparison.Ordinal);
-        Assert.Empty(Dom.All(locked, "[data-testid=plugin-policy-warning]"));
-    }
-
     [Fact]
     public void The_upload_zone_accepts_packages_and_rejects_oversized_files_before_uploading()
     {
