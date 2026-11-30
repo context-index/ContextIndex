@@ -718,6 +718,10 @@ a popularidade, as exportações ONNX por precisão e uma estimativa aproximada 
 bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) e <span class="ci-ui" data-key="HfShowMostDownloaded">Mostrar os mais transferidos</span>; nada é contactado
 até escolher uma delas. A tecla Escape ou um clique fora da caixa de diálogo fecha-a (exceto enquanto uma transferência está a ser iniciada ou depois de a respetiva licença ter sido aceite).
 
+Ativa <span class="ci-ui" data-key="HfEmbShowUnusable">Mostrar modelos que o ContextIndex não consegue usar</span> para incluir repositórios sem uma exportação ONNX utilizável. Os resultados a cinzento indicam o formato em falta ou incompatível. <span class="ci-ui" data-key="HfEmbRequestSupport">Pedir suporte para este modelo</span> abre um pedido com o repositório, a revisão, o ficheiro selecionado (se existir) e os códigos das verificações que impedem a utilização. A ligação aparece quando há problemas de formato. Os limites de tamanho, espaço em disco, memória ou acesso, por si só, não a ativam. Os administradores podem definir `ContextIndex:Models:ModelSupportUrl` como uma página de contacto HTTPS ou um endereço mailto. Por predefinição, abre-se um novo pedido para o ContextIndex no GitHub.
+
+<Screenshot name="embeddings/hf-unusable" alt="Modelo do Hugging Face inutilizável com o aviso de formato e a ligação para pedir suporte" />
+
 <Screenshot
   name="embeddings/hf-search"
   alt="Pesquisa de modelos de embedding no Hugging Face: a consulta, os filtros, o número de resultados e um resultado com o botão de verificação"

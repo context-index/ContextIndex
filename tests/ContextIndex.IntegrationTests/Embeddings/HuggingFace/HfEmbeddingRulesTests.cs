@@ -129,7 +129,15 @@ public sealed class HfEmbeddingRulesTests
         };
         Assert.False(HfEmbeddingClient.Matches(sized, new HfEmbeddingSearchRequest { MaxBytes = 1_000_000_000 }));
         Assert.True(HfEmbeddingClient.Matches(sized with { Parameters = null }, new HfEmbeddingSearchRequest { MaxBytes = 1_000_000_000 }));
-        Assert.False(HfEmbeddingClient.Matches(sized with { OnnxFiles = [new HfOnnxFileName("onnx/decoder_model.onnx", "unknown", null, false)] }, new HfEmbeddingSearchRequest()));
+        var decoder = sized with { OnnxFiles = [new HfOnnxFileName("onnx/decoder_model.onnx", "unknown", null, false)] };
+        var noExport = sized with { OnnxFiles = [] };
+        Assert.Equal("encoder-decoder", decoder.UnusableReason);
+        Assert.Equal("no-onnx", noExport.UnusableReason);
+        foreach (var hit in new[] { decoder, noExport })
+        {
+            Assert.False(HfEmbeddingClient.Matches(hit, new HfEmbeddingSearchRequest()));
+            Assert.True(HfEmbeddingClient.Matches(hit, new HfEmbeddingSearchRequest { ShowUnusable = true }));
+        }
     }
 
     [Fact]

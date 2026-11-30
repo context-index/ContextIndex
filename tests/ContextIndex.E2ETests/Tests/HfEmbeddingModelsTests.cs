@@ -52,6 +52,20 @@ public sealed class HfEmbeddingModelsTests(HfEmbeddingServerFixture fixture, Pla
         await Expect(hit.Locator("[data-testid=hf-emb-hit-speed] [data-testid=model-speed-device]")).ToHaveAttributeAsync("data-confidence", "rough");
         await Expect(hit.GetByTestId("hf-emb-hit-speed")).ToContainTextAsync("Rough estimate");
         await ScreenshotAsync(SearchDialog, "embedding-hf-search");
+        await SearchDialog.Locator("[data-testid=hf-emb-filters] > summary").ClickAsync();
+        var includeUnusable = SearchDialog.Locator("[data-ui-id$='show-unusable']");
+        var decoder = SearchDialog.Locator("[data-repo='acme/tiny-decoder']");
+        await Expect(decoder).ToHaveCountAsync(0);
+        await includeUnusable.CheckAsync();
+        await Expect(decoder.Locator("[data-ui-id$='unusable-reason']")).ToHaveTextAsync("Encoder/decoder export");
+        await Expect(decoder.GetByTestId("hf-emb-check-button")).ToHaveCountAsync(0);
+        var request = new Uri((await decoder.Locator("[data-ui-id$='support-request']").GetAttributeAsync("href"))!);
+        var fields = System.Web.HttpUtility.ParseQueryString(request.Query);
+        Assert.Equal(FakeEmbeddingHub.Commit, fields["revision"]);
+        Assert.Equal("onnx/decoder_model.onnx", fields["file"]);
+        Assert.Equal("encoder-decoder", fields["checks"]);
+        await includeUnusable.UncheckAsync();
+        await Expect(decoder).ToHaveCountAsync(0);
         await hit.GetByTestId("hf-emb-check-button").ClickAsync();
 
         // The repository's facts and the recommended file's check.
@@ -67,6 +81,7 @@ public sealed class HfEmbeddingModelsTests(HfEmbeddingServerFixture fixture, Pla
         await Expect(details.GetByTestId("hf-emb-verdict")).ToHaveAttributeAsync("data-compatible", "false");
         await Expect(details.Locator("[data-testid=hf-emb-check][data-level=Blocked]")).ToContainTextAsync("logits");
         await Expect(SearchDialog.GetByTestId("hf-emb-download-button")).ToBeDisabledAsync();
+        await Expect(details.Locator("[data-ui-id$='support-request']")).ToBeVisibleAsync();
         await ScreenshotAsync(SearchDialog, "embedding-hf-incompatible");
 
         await details.GetByTestId("hf-emb-file").SelectOptionAsync("onnx/model.onnx");

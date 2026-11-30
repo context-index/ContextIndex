@@ -7724,4 +7724,9 @@
   <data name="MailLogRequestedBy" xml:space="preserve"><value>Requested by</value><comment>Label for the operator who sent the export.</comment></data>
   <data name="MailLogAttachment" xml:space="preserve"><value>Attachment (KiB)</value><comment>Label for the ZIP size in kibibytes.</comment></data>
   <data name="MailLogNote" xml:space="preserve"><value>Treat these logs as confidential. Redacted entries may still contain file paths and user IDs.</value><comment>Confidentiality note for the log export recipient.</comment></data>
+  <data name="HfEmbShowUnusable" xml:space="preserve"><value>Show models ContextIndex cannot use</value></data>
+  <data name="HfEmbRequestSupport" xml:space="preserve"><value>Request support for this model</value></data>
+  <data name="HfEmbNoExport" xml:space="preserve"><value>No ONNX export</value></data>
+  <data name="HfEmbEncoderDecoder" xml:space="preserve"><value>Encoder/decoder export</value></data>
+  <data name="HfEmbOtherExport" xml:space="preserve"><value>No supported sentence embedding export</value></data>
 </root>

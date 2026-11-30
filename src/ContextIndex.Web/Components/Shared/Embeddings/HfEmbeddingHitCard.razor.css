@@ -10,6 +10,9 @@
     background: var(--ci-inset);
     overflow-wrap: anywhere;
 }
+.ci-hfe-hit.is-unusable { background: var(--ci-surface); filter: grayscale(1); }
+.ci-hfe-hit.is-unusable .ci-hfe-hit-name { color: var(--ci-text-muted); }
+.ci-hfe-hit.is-unusable .ci-hfe-actions { flex-wrap: wrap; }
 .ci-hfe-hit:hover { border-color: var(--ci-border-strong); }
 .ci-hfe-hit-head { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
 .ci-hfe-hit-head ::deep .ci-btn { flex: none; margin-top: -4px; }

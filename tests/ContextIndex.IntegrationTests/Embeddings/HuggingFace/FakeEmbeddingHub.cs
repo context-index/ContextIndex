@@ -77,7 +77,10 @@ public sealed class FakeEmbeddingHub : HttpMessageHandler
         var path = Uri.UnescapeDataString(uri.AbsolutePath);
         if (uri.Host == "huggingface.co" && path == "/api/models")
         {
-            var pipeline = System.Web.HttpUtility.ParseQueryString(uri.Query)["pipeline_tag"];
+            var filters = System.Web.HttpUtility.ParseQueryString(uri.Query);
+            var pipeline = filters["pipeline_tag"];
+            if (pipeline == "feature-extraction" && filters["search"] == "tiny" && filters.GetValues("filter")?.Contains("onnx") != true)
+                return Json($$"""[{"id":"acme/tiny-decoder","sha":"{{Commit}}","siblings":[{"rfilename":"onnx/decoder_model.onnx"}]}]""");
             var recorded = Path.Combine(AppContext.BaseDirectory, "TestData", "huggingface", $"search-{pipeline}.json");
             if (File.Exists(recorded)) return Json(File.ReadAllText(recorded));
             // Without the recorded answers (the browser tests): this repository as the only hit of the sentence-similarity pipeline.

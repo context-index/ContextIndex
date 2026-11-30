@@ -41,11 +41,12 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
         var sort = request.Sort switch { "likes" => "likes", "updated" => "lastModified", _ => "downloads" };
         var tasks = Pipelines.Select(pipeline =>
         {
-            var url = new StringBuilder("api/models?filter=onnx");
+            var url = new StringBuilder("api/models?pipeline_tag=").Append(pipeline);
+            if (!request.ShowUnusable) url.Append("&filter=onnx");
             if (query.Length > 0) url.Append("&search=").Append(Uri.EscapeDataString(query));
-            url.Append("&pipeline_tag=").Append(pipeline).Append("&sort=").Append(sort).Append("&direction=-1&limit=100");
+            url.Append("&sort=").Append(sort).Append("&direction=-1&limit=100");
             if (request.Language is { Length: > 0 } language && LanguagePattern().IsMatch(language)) url.Append("&filter=").Append(Uri.EscapeDataString(language.ToLowerInvariant()));
-            foreach (var expand in new[] { "downloads", "likes", "lastModified", "tags", "gated", "pipeline_tag", "library_name", "siblings", "config", "safetensors" })
+            foreach (var expand in new[] { "sha", "downloads", "likes", "lastModified", "tags", "gated", "pipeline_tag", "library_name", "siblings", "config", "safetensors" })
                 url.Append("&expand%5B%5D=").Append(expand);
             return GetJsonAsync(url.ToString(), cancellationToken);
         }).ToList();
@@ -70,7 +71,7 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
     /// <summary>Whether a hit passes the filters the Hub cannot apply.</summary>
     internal static bool Matches(HfEmbeddingHit hit, HfEmbeddingSearchRequest request)
     {
-        if (!hit.OnnxFiles.Any(f => f.Supported)) return false;
+        if (!request.ShowUnusable && hit.UnusableReason is not null) return false;
         if (request.PermissiveOnly && !hit.Permissive) return false;
         if (request.MultilingualOnly && !hit.Multilingual) return false;
         if (request.Precision is { Length: > 0 } precision && !hit.OnnxFiles.Any(f => f.Supported && string.Equals(f.Precision, precision, StringComparison.OrdinalIgnoreCase)))
@@ -126,6 +127,7 @@ public sealed partial class HfEmbeddingClient(IHttpClientFactory httpClientFacto
             item.TryGetProperty("lastModified", out var modified) && modified.ValueKind == JsonValueKind.String && modified.TryGetDateTimeOffset(out var m) ? m : null,
             Clean(String(item, "pipeline_tag"), 60))
         {
+            Revision = String(item, "sha") is { } sha && HuggingFaceClient.CommitPattern().IsMatch(sha) ? sha : "main",
             LibraryName = Clean(String(item, "library_name"), 60), ModelType = modelType, Parameters = parameters, Languages = languages,
             Multilingual = tags.Contains("multilingual", StringComparer.Ordinal) || languages.Count >= 5, OnnxFiles = files, HasTokenizer = hasTokenizer,
             SentenceTransformers = sentenceTransformers || string.Equals(String(item, "library_name"), "sentence-transformers", StringComparison.Ordinal),
