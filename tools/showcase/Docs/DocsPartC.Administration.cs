@@ -364,6 +364,10 @@ public sealed partial class DocsPartC
             { "estimate", "[data-testid=storage-estimate]" },
             { "total", "[data-testid=storage-total]" },
         });
+        await page.Locator("[data-ui-id='admin.monitoring.collection.enabled']").ClickAsync();
+        await DetailAsync(page, variant, "monitoring-settings/save-bar", "[data-ui-id='admin.monitoring.save-bar']");
+        await page.Locator("[data-ui-id='admin.monitoring.save-bar.discard']").ClickAsync();
+        await page.Locator("[data-ui-id='admin.monitoring.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await DetailAsync(page, variant, "monitoring-settings/thresholds", $"{form} > section:nth-of-type(3)");
         await DetailAsync(page, variant, "monitoring-settings/maintenance", ".ci-grid-2:has([data-testid=budgets])", new Regions
         {
@@ -380,6 +384,10 @@ public sealed partial class DocsPartC
         await PageAsync(page, variant, "notifications/tab-channels", "/admin/notifications?tab=channels");
         await GotoAsync(page, "/admin/notifications?tab=types");
         await page.Locator("[data-ui-id='admin.notifications.tab.types'][aria-selected=true]").WaitForAsync();
+        await page.Locator("[data-testid=ntf-mandatory]:enabled").First.ClickAsync();
+        await DetailAsync(page, variant, "notifications/rules-save-bar", "[data-ui-id='admin.notifications.event-types.save-bar']");
+        await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar.discard']").ClickAsync();
+        await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await PageAsync(page, variant, "notifications/tab-types", "/admin/notifications?tab=types");
         await GotoAsync(page, "/admin/notifications?tab=log");
         await page.Locator("[data-ui-id='admin.notifications.tab.log'][aria-selected=true]").WaitForAsync();
@@ -399,6 +407,10 @@ public sealed partial class DocsPartC
             { "email", "[data-testid=ntf-email]" },
         }, until: "[data-testid=ntf-email]", below: 40, fade: true);
 
+        await page.Locator("[data-testid=ntf-enabled]").ClickAsync();
+        await DetailAsync(page, variant, "notifications/channel-save-bar", "[data-ui-id='admin.notifications.channels.save-bar']");
+        await page.Locator("[data-ui-id='admin.notifications.channels.save-bar.discard']").ClickAsync();
+        await page.Locator("[data-ui-id='admin.notifications.channels.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         // The test e-mail fails at once: smtp.example.org does not resolve (nothing is sent).
         await page.Locator("[data-testid=ntf-test-email]").ClickAsync();
         await page.Locator("[data-testid=ntf-test-email-result]").WaitForAsync(new() { Timeout = 60_000 });
@@ -500,6 +512,8 @@ public sealed partial class DocsPartC
             { "source", "[data-testid=connection-source], [data-testid=no-saved-connection]" },
             { "connection", ".ci-field:has(input[maxlength='63']), .ci-field:has(input[maxlength='2000'])" },
         }, pad: CardPad);
+        await DetailAsync(page, variant, "database/save-bar", "[data-ui-id='admin.database.change-database.save-bar']");
+        await page.Locator("[data-ui-id='admin.database.change-database.save-bar.discard']").ClickAsync();
     }
 
     private async Task AdminCaptureDatabaseConnectionsAsync(IPage page, DocsVariant variant)
@@ -529,6 +543,16 @@ public sealed partial class DocsPartC
             { "probe", ".ci-section-body > label.ci-check" },
             { "buttons", ".ci-section-body > .ci-cluster" },
         }, focus: true);
+        await page.Locator("#pg-port").FillAsync(await page.Locator("#pg-port").InputValueAsync() == "5433" ? "5432" : "5433");
+        await DetailAsync(page, variant, "database-connections/save-bar", "[data-ui-id='admin.database-connections.postgres-connection.save-bar']");
+        await page.Locator("[data-ui-id='admin.database-connections.postgres-connection.save-bar.discard']").ClickAsync();
+        var otherProvider = page.Locator("[data-ui-id='admin.database-connections.new-project-defaults.default-provider']:enabled:not(:checked)");
+        if (await otherProvider.CountAsync() > 0)
+        {
+            await otherProvider.First.CheckAsync();
+            await DetailAsync(page, variant, "database-connections/defaults-save-bar", "[data-ui-id='admin.database-connections.new-project-defaults.save-bar']");
+            await page.Locator("[data-ui-id='admin.database-connections.new-project-defaults.save-bar.discard']").ClickAsync();
+        }
         if (adminPostgresConnector && await page.Locator("[data-testid=connector-checks]").CountAsync() > 0)
             await DetailAsync(page, variant, "database-connections/checks", "[data-testid=connector-checks]", pad: PanelPad);
         else

@@ -23,6 +23,19 @@ public sealed record ConfirmRequest
 public sealed class ConfirmService
 {
     private TaskCompletionSource<bool>? pending;
+    private CancellationToken navigationToken;
+    private Task<bool>? navigationAnswer;
+
+    internal Task<bool> AskToLeaveAsync(CancellationToken token, string title, string message, string leave, string stay)
+    {
+        // Several independent settings forms can have drafts during the same navigation.
+        if (this.navigationAnswer is null || this.navigationToken != token)
+        {
+            this.navigationToken = token;
+            this.navigationAnswer = this.AskAsync(title, message, leave, stay);
+        }
+        return this.navigationAnswer;
+    }
 
     internal ConfirmRequest? Current { get; private set; }
 

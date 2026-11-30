@@ -28,10 +28,10 @@
                 <SelectOption Value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</SelectOption>
             }
         </Select>
-        <NumberField TValue="int" @bind-Value="Settings.SearchRerankTopK" Id="settings-search-rerank-top-k" Error="@FieldError("SearchRerankTopK")"
+        <NumberField Immediate="true" TValue="int" @bind-Value="Settings.SearchRerankTopK" Id="settings-search-rerank-top-k" Error="@FieldError("SearchRerankTopK")"
                      Label="@L["RerankTopK"]" HelperText="@L["RerankTopKHint"]" Min="2" Max="200"
                      data-testid="search-rerank-top-k" data-ui-id="admin.settings.search-reranking.top-k" />
-        <NumberField TValue="int" @bind-Value="Settings.SearchRerankTimeoutMs" Id="settings-search-rerank-timeout" Error="@FieldError("SearchRerankTimeoutMs")"
+        <NumberField Immediate="true" TValue="int" @bind-Value="Settings.SearchRerankTimeoutMs" Id="settings-search-rerank-timeout" Error="@FieldError("SearchRerankTimeoutMs")"
                      Label="@L["RerankTimeLimit"]" HelperText="@L["RerankTimeLimitHint"]" Suffix="ms" Step="50"
                      Min="50" Max="30000"
                      data-testid="search-rerank-time-limit" data-ui-id="admin.settings.search-reranking.time-limit" />

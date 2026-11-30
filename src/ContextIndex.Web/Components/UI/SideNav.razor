@@ -32,7 +32,7 @@
                             {
                                 @* A page outside the application (the API reference): a plain link to a new tab, never "active". *@
                                 <a href="@entry.Href" target="_blank" rel="noopener" class="ci-nav-link" data-testid="@($"nav-{entry.LabelKey}")"
-                                   title="@(Collapsed ? $"{L[entry.LabelKey]} {L["ChatOpensInNewTab"]}" : null)" @onclick="() => OnNavigate.InvokeAsync()">
+                                   title="@(Collapsed ? $"{L[entry.LabelKey]} {L["ChatOpensInNewTab"]}" : null)" @onclick="OnNavigate">
                                     <Icon Path="@entry.Icon" Size="17" Class="ci-nav-icon" />
                                     <span class="ci-nav-label">@L[entry.LabelKey]</span><span class="ci-sr-only"> @L["ChatOpensInNewTab"]</span>
                                     <Icon Path="@Icons.External" Size="13" Class="ci-nav-newtab" />
@@ -41,7 +41,7 @@
                             else
                             {
                                 <CatalogNavLink href="@entry.Href" Match="@entry.Match" class="ci-nav-link" ActiveClass="ci-nav-active" title="@(Collapsed ? L[entry.LabelKey].Value : null)"
-                                         @onclick="() => OnNavigate.InvokeAsync()">
+                                         @onclick="OnNavigate">
                                     <Icon Path="@entry.Icon" Size="17" Class="ci-nav-icon" />
                                     <span class="ci-nav-label">@L[entry.LabelKey]</span>
                                     @if (!string.IsNullOrEmpty(badge))

@@ -134,7 +134,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await SelectAsync("Kind", "Mixed", folder);
         await SaveAsync();
         await ExpectSnackbarAsync("Project saved.");
-        await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-ui-id='projects.id.save-bar']")).ToHaveCountAsync(0);
 
         // Persisted (reload).
         await GotoAsync("/projects/folders-test?tab=sources");
@@ -162,7 +162,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(Page.GetByText("Folders (0)")).ToBeVisibleAsync();
         await SaveAsync();
         // The snackbar of the previous save may still be visible: wait for the page state of this save.
-        await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-ui-id='projects.id.save-bar']")).ToHaveCountAsync(0);
         await ExpectSnackbarAsync("Project saved.");
         stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "folders-test"));
         Assert.Empty(stored!.Folders);
@@ -186,7 +186,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(Page.GetByText("Folders (0)")).ToBeVisibleAsync();
         await SaveAsync();
         // The snackbar of the previous save may still be visible: wait for the page state of this save.
-        await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-ui-id='projects.id.save-bar']")).ToHaveCountAsync(0);
         await ExpectSnackbarAsync("Project saved.");
         await AssertHealthyAsync();
     }
@@ -236,8 +236,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         var docs = Server.CopyExample("legacy-docs", "guard-docs");
         await Server.CreateProjectAsync("guard-test", "Guard test", ("docs", docs, SourceKind.Documentation));
         await GotoAsync("/projects/guard-test?tab=settings");
-        await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
-        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Save" })).ToBeDisabledAsync();
+        await Expect(Page.Locator("[data-ui-id='projects.id.save-bar']")).ToHaveCountAsync(0);
 
         var name = Page.GetByLabel("Name", new() { Exact = true });
         await name.FillAsync("Guard test (edited)");
@@ -246,7 +245,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         // Discard restores the saved values.
         await Page.GetByRole(AriaRole.Button, new() { Name = "Discard changes" }).ClickAsync();
         await Expect(name).ToHaveValueAsync("Guard test");
-        await Expect(Page.GetByText("All changes are saved.")).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-ui-id='projects.id.save-bar']")).ToHaveCountAsync(0);
 
         // Indexing with unsaved changes asks first.
         await name.FillAsync("Guard test (edited)");

@@ -5,11 +5,7 @@
 @using ContextIndex.Modules.Indexing.Coordination
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Navigation
-@inject ShellState Shell
-@inject IIndexProgressTracker Progress
-@inject ContextIndexOptions Options
 @inject PageVisibility Visibility
-@inject ContextIndex.Infrastructure.Updates.UpdateService Updates
 @inject ContextIndex.Web.ReleaseNotes.WhatsNewState WhatsNew
 @inject ContextIndex.Web.Chat.ChatActivityState ChatActivity
 
@@ -17,30 +13,12 @@
     <Authorized>
         <AppShell NavCollapsed="navCollapsed" DrawerOpen="drawerOpen" DrawerOpenChanged="v => drawerOpen = v">
             <Sidebar>
-                <SideNav Collapsed="navCollapsed" IsAdministrator="@context.User.IsInRole(Roles.Administrator)" InstanceLabel="@InstanceLabel" Badges="badges"
-                         Hidden="@(Options.Support.Enabled ? null : SupportHidden)"
-                         OnNavigate="() => drawerOpen = false">
-                    <Switcher><ProjectSwitcher /></Switcher>
-                    <Extra><PluginNavSection Collapsed="navCollapsed" OnNavigate="() => drawerOpen = false" /></Extra>
-                    <Footer>
-                        <InstanceCard RemoteMcpEnabled="@Options.RemoteMcp.Enabled" OAuthEnabled="@Options.OAuth.Enabled" />
-                    </Footer>
-                </SideNav>
+                <ShellSidebar Collapsed="navCollapsed" IsAdministrator="@context.User.IsInRole(Roles.Administrator)" />
             </Sidebar>
             <TopBar>
-                <TopBar Crumbs="Crumbs" UserName="@(context.User.Identity?.Name ?? "")" Role="@RoleOf(context.User)" NavCollapsed="navCollapsed" DrawerOpen="drawerOpen"
-                        HasNews="@WhatsNew.HasUnseen" DocumentationBaseUrl="@Options.Documentation.BaseUrl" ShowSupport="@Options.Support.Enabled" CloudEnabled="@Options.Commerce.Enabled"
-                        OnToggleCollapse="() => navCollapsed = !navCollapsed" OnOpenDrawer="() => drawerOpen = true">
-                    <Search><GlobalSearch /></Search>
-                    <Status>
-                        @if (context.User.IsInRole(Roles.Administrator))
-                        {
-                            <SystemIndicator />
-                        }
-                        <PluginTopBarItems />
-                        <NotificationBell />
-                    </Status>
-                </TopBar>
+                <ShellTopBar Collapsed="navCollapsed" DrawerOpen="drawerOpen" UserName="@(context.User.Identity?.Name ?? "")"
+                             Role="@RoleOf(context.User)" IsAdministrator="@context.User.IsInRole(Roles.Administrator)"
+                             ToggleCollapse="ToggleCollapse" OpenDrawer="OpenDrawer" />
             </TopBar>
             <ChildContent>@Body</ChildContent>
         </AppShell>
@@ -66,59 +44,13 @@
 </div>
 
 @code {
-    private static readonly IReadOnlySet<string> SupportHidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "/support" };
-
     private bool navCollapsed;
     private bool drawerOpen;
-    private Dictionary<string, string> badges = [];
 
-    private string InstanceLabel => Options.DeploymentMode == ContextIndex.Core.Settings.DeploymentMode.Central ? L["InstanceCentral"] : L["InstanceLocal"];
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
 
-    protected override void OnInitialized()
-    {
-        Navigation.LocationChanged += OnLocationChanged;
-        Shell.Changed += OnShellChanged;
-        Progress.Changed += OnProgress;
-        Progress.Completed += OnProgressCompleted;
-        Updates.Changed += OnUpdatesChanged;
-        WhatsNew.Changed += OnWhatsNewChanged;
-        ChatActivity.Changed += OnBadgesChanged;
-        UpdateBadges();
-    }
-
-    private IReadOnlyList<Crumb> Crumbs
-    {
-        get
-        {
-            var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
-            var crumbs = new List<Crumb>();
-            if (NavCatalog.Find(relative) is { } match)
-            {
-                crumbs.Add(new Crumb(L[match.Section.LabelKey]));
-                var path = relative.Split('?', '#')[0].Trim('/');
-                var isEntryPage = string.Equals(path, match.Entry.Href.Trim('/'), StringComparison.OrdinalIgnoreCase);
-                if (isEntryPage && Shell.Leaf is null) crumbs.Add(new Crumb(L[match.Entry.LabelKey]));
-                else
-                {
-                    crumbs.Add(new Crumb(L[match.Entry.LabelKey], match.Entry.Href));
-                    crumbs.AddRange(Shell.Trail);
-                    if (Shell.Leaf is not null) crumbs.Add(new Crumb(Shell.Leaf));
-                }
-            }
-            else if (relative.StartsWith("plugins/", StringComparison.OrdinalIgnoreCase))
-            {
-                // A plugin's page (extension point ui-contributions): "Plugin pages / <title>".
-                crumbs.Add(new Crumb(L["NavPluginPages"]));
-                if (Shell.Leaf is not null) crumbs.Add(new Crumb(Shell.Leaf));
-            }
-            else
-            {
-                crumbs.Add(new Crumb(L["NavWorkspace"]));
-                crumbs.Add(new Crumb(Shell.Leaf ?? L["Account"]));
-            }
-            return crumbs;
-        }
-    }
+    private void ToggleCollapse() => navCollapsed = !navCollapsed;
+    private void OpenDrawer() => drawerOpen = true;
 
     private string? RoleOf(System.Security.Claims.ClaimsPrincipal user) =>
         Roles.All.FirstOrDefault(user.IsInRole) is { } role ? L["Role_" + role].Value : null;
@@ -133,60 +65,12 @@
         await ChatActivity.StartAsync(CancellationToken.None);
     }
 
-    private void UpdateBadges()
-    {
-        var running = Progress.Current.Count;
-        badges = running > 0 ? new Dictionary<string, string> { ["/indexing"] = L["RunningCount", running] } : [];
-        // Cached result of the last update check (no network); the entry is only rendered for administrators.
-        if (Updates.Cached is { UpdateAvailable: true }) badges["/admin/updates"] = L["UpdBadge"];
-        // Release notes of the installed version not opened yet (after an upgrade).
-        if (WhatsNew.HasUnseen) badges["/release-notes"] = L["UpdBadge"];
-        if (ChatActivity.UnseenCount > 0) badges["/chat"] = L["ChatUnseenBadge", ChatActivity.UnseenCount];
-    }
-
-    private void OnProgress(IndexProgress _) => InvokeAsync(() =>
-    {
-        var before = badges.GetValueOrDefault("/indexing");
-        UpdateBadges();
-        if (before != badges.GetValueOrDefault("/indexing")) StateHasChanged();
-    });
-
-    private void OnProgressCompleted(string _) => InvokeAsync(() =>
-    {
-        UpdateBadges();
-        StateHasChanged();
-    });
-
     private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
     {
+        if (!drawerOpen) return;
         drawerOpen = false;
         InvokeAsync(StateHasChanged);
     }
 
-    private void OnShellChanged() => InvokeAsync(StateHasChanged);
-
-    private void OnUpdatesChanged() => InvokeAsync(() =>
-    {
-        UpdateBadges();
-        StateHasChanged();
-    });
-
-    private void OnBadgesChanged() => OnWhatsNewChanged();
-
-    private void OnWhatsNewChanged() => InvokeAsync(() =>
-    {
-        UpdateBadges();
-        StateHasChanged();
-    });
-
-    public void Dispose()
-    {
-        Navigation.LocationChanged -= OnLocationChanged;
-        Shell.Changed -= OnShellChanged;
-        Progress.Changed -= OnProgress;
-        Progress.Completed -= OnProgressCompleted;
-        Updates.Changed -= OnUpdatesChanged;
-        WhatsNew.Changed -= OnWhatsNewChanged;
-        ChatActivity.Changed -= OnBadgesChanged;
-    }
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 }

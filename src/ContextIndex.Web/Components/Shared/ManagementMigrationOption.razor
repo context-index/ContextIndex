@@ -8,7 +8,7 @@
 @if (Selected != Current)
 {
     <div data-testid="migrate-management-data">
-        <Checkbox Label="@L["DbMigrateData", Name(Current), Name(Selected)]" Description="@L["FeatureNotAvailable"]" Disabled="true" Value="false"
+        <Checkbox data-ui-id="admin.database.change-database.migrate-data" Label="@L["DbMigrateData", Name(Current), Name(Selected)]" Description="@L["FeatureNotAvailable"]" Disabled="true" Value="false"
                   Id="migrate-management-data" />
     </div>
 }

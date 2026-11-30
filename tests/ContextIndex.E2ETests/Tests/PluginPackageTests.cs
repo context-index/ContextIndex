@@ -355,6 +355,8 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         var licenses = Page.Locator("[data-ui-id='admin.plugins.licenses']");
         var settings = Page.GetByTestId("plugin-license-settings");
         await Expect(Page.GetByTestId("plugin-licenses-empty")).ToBeVisibleAsync();
+        var days = Page.Locator("#plugin-license-warning-days");
+        await days.FillAsync(await days.InputValueAsync() == "14" ? "15" : "14");
         await Expect(Page.GetByTestId("plugin-license-settings-save")).ToBeVisibleAsync();
 
         var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");

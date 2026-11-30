@@ -25,10 +25,8 @@
                     @(locked.UrlLockReason == PluginCatalogLockReasons.Container ? L["PluginCatalogLockedContainer"] : L["PluginCatalogLockedConfiguration"])
                 </p>
             }
-            <div>
-                <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" OnClick="SaveAsync" Disabled="busy" data-testid="plugin-catalog-save"
-                        data-ui-id="admin.plugins.catalog.save">@L["Save"]</Button>
-            </div>
+            <SettingsSaveBar UiId="admin.plugins.catalog.save-bar" Dirty="IsDirty" Busy="busy" Save="SaveAsync" Discard="Discard"
+                         SaveTestId="plugin-catalog-save" SaveId="admin.plugins.catalog.save" ErrorCount="@FieldErrors.Count" SummaryId="plugin-catalog-url" />
             @if (catalog?.Error is { } error)
             {
                 <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-catalog-error">@error</Callout>

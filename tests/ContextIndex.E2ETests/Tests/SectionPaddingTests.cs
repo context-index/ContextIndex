@@ -111,6 +111,7 @@ public sealed class SectionPaddingTests(SeededServerFixture fixture, PlaywrightF
     {
         await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins%2Fsettings");
         var catalog = Page.Locator("[data-ui-id='admin.plugins.catalog']");
+        await catalog.Locator("#plugin-catalog-url").FillAsync("https://catalog.example.test/");
         await Expect(catalog.GetByTestId("plugin-catalog-save")).ToBeVisibleAsync();
         var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
         foreach (var width in new[] { 1280, 390 })

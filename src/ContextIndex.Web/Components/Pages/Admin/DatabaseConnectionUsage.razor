@@ -44,7 +44,7 @@
             else
             {
                 <div class="ci-conn-processes">
-                    <NumberField TValue="int" Value="Processes" ValueChanged="ProcessesChangedAsync" Label="@L["DbConnProcesses"]" HelperText="@L["DbConnProcessesHint"]"
+                    <NumberField TValue="int" data-ui-id="admin.database-connections.connection-usage.processes" Value="Processes" ValueChanged="ProcessesChangedAsync" Label="@L["DbConnProcesses"]" HelperText="@L["DbConnProcessesHint"]"
                                  Min="1" Max="1000" Id="connection-processes" />
                 </div>
                 @foreach (var server in Report.Servers)
@@ -135,7 +135,7 @@
                             {
                                 <Callout Tone="Tone.Info" Dense="true" data-testid="states-hidden">@L["DbConnStatesHidden"]</Callout>
                             }
-                            <DataTable Items="activityFacts.Activity" Caption="@L["DbConnActivity"]" MinWidth="520px" Dense="true" PageSize="10" TestId="connection-activity"
+                            <DataTable Items="activityFacts.Activity" PageSizeUiId="admin.database-connections.connection-usage.server.activity.page-size" Caption="@L["DbConnActivity"]" MinWidth="520px" Dense="true" PageSize="10" TestId="connection-activity"
                                        Key="@(a => a.Database + "|" + a.ApplicationName + "|" + a.State)">
                                 <HeaderContent>
                                     <th scope="col">@L["Database"]</th>

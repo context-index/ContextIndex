@@ -608,7 +608,6 @@ public sealed partial class DocsScenario
                 { "excludes", ".ci-field:has([id$='-excludepatterns'])" },
                 { "git", "[data-testid=git-info]" },
             });
-            await shots.DetailAsync(page, variant, "projects/savebar", ".ci-savebar", pad: 12);
             await page.Locator("[data-ui-id='projects.id.tab.overview']").ClickAsync();
             await page.Locator("[data-ui-id='projects.id.tab.overview'][aria-selected=true]").WaitForAsync();
             await SettleAsync(page);
@@ -649,6 +648,7 @@ public sealed partial class DocsScenario
                     { "kind", ".ci-link-row .ci-field:nth-child(2)" },
                     { "remove", ".ci-link-row > button" },
                 });
+                await shots.DetailAsync(other, variant, "projects/savebar", "[data-ui-id='projects.id.save-bar']", pad: 12);
                 await shots.DetailAsync(other, variant, "projects/savebar-dirty", ".ci-savebar", await PresentAsync(other, new Regions
                 {
                     { "state", ".ci-badge" },

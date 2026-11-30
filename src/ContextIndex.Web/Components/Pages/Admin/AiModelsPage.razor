@@ -53,7 +53,7 @@
         {
         <Section Title="@L["AiStatus"]" Description="@L["AiStatusHint"]" Id="runtime" data-testid="ai-status">
             <div class="ci-ai-status">
-                <Checkbox Switch="true" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@settings.Enabled" ValueChanged="ToggleEnabledAsync"
+                <Checkbox Switch="true" data-ui-id="admin.ai-models.status.enable-chat" Label="@L["AiEnableChat"]" Description="@L["AiEnableChatHint"]" Value="@settings.Enabled" ValueChanged="ToggleEnabledAsync"
                           Disabled="@(!overview.AllowedByConfiguration)" data-testid="ai-enable" />
                 <dl class="ci-ai-facts">
                     <div class="ci-ai-fact-wide">
@@ -107,7 +107,7 @@
                 <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Server">@L["AiMirrorConfigured"]</Callout>
             }
             <div class="ci-cluster ci-ai-catalog-filters" role="group" aria-label="@L["AiCatalogFilters"]">
-                <input type="search" class="ci-input" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="catalogQuery" @bind:event="oninput" />
+                <input data-ui-id="admin.ai-models.catalog.query" type="search" class="ci-input" aria-label="@L["Search"]" placeholder="@L["Search"]" @bind="catalogQuery" @bind:event="oninput" />
                 <FilterChip Label="@L["AiFilterCanThink"]" Icon="@Icons.Lightbulb" Pressed="thinkingOnly" OnClick="() => thinkingOnly = !thinkingOnly" data-testid="ai-filter-thinking" />
                 <FilterChip Label="@L["AiFilterReadsImages"]" Icon="@Icons.Image" Pressed="visionOnly" OnClick="ToggleVisionFilter" Title="@L["AiFilterReadsImagesHint"]"
                             data-testid="ai-filter-vision" data-ui-id="admin.ai-models.catalog.filter-reads-images" />
@@ -314,49 +314,49 @@
                     <div class="ci-hf-master">
                         <form class="ci-ai-hf-form" @onsubmit="SearchAsync" role="search" aria-label="@L["AiSearchHuggingFace"]" data-testid="ai-hf-form">
                             <div class="ci-ai-search">
-                                <TextField Label="@L["AiSearchHuggingFace"]" @bind-Value="searchQuery" Immediate="true" MaxLength="100" Placeholder="qwen3 4b" data-testid="ai-hf-query" />
+                                <TextField data-ui-id="admin.ai-models.hugging-face.find-model.query" Label="@L["AiSearchHuggingFace"]" @bind-Value="searchQuery" Immediate="true" MaxLength="100" Placeholder="qwen3 4b" data-testid="ai-hf-query" />
                                 <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Search" Loading="searching" Disabled="@string.IsNullOrWhiteSpace(searchQuery)" data-testid="ai-hf-search">@L["Search"]</Button>
                             </div>
                             <details class="ci-ai-hf-filters" data-testid="ai-hf-filters">
                                 <summary>@L["AiHfFilters"]</summary>
                                 <div class="ci-stack-sm">
                                     <div class="ci-form-grid" style="--ci-min:150px">
-                                        <Select TValue="string" Label="@L["AiHfSort"]" @bind-Value="hfSort" data-testid="ai-hf-sort">
+                                        <Select TValue="string" data-ui-id="admin.ai-models.hugging-face.find-model.filters.sort" Label="@L["AiHfSort"]" @bind-Value="hfSort" data-testid="ai-hf-sort">
                                             <SelectOption Value="@("downloads")">@L["AiHfSortDownloads"]</SelectOption>
                                             <SelectOption Value="@("likes")">@L["AiHfSortLikes"]</SelectOption>
                                             <SelectOption Value="@("updated")">@L["AiHfSortUpdated"]</SelectOption>
                                             <SelectOption Value="@("trending")">@L["AiHfSortTrending"]</SelectOption>
                                         </Select>
-                                        <NumberField TValue="double?" Label="@L["AiHfMinParams"]" @bind-Value="hfMinParams" Min="0" Max="1000" Step="0.5" Suffix="B" data-testid="ai-hf-min-params" />
-                                        <NumberField TValue="double?" Label="@L["AiHfMaxParams"]" @bind-Value="hfMaxParams" Min="0" Max="1000" Step="0.5" Suffix="B" data-testid="ai-hf-max-params" />
-                                        <Select TValue="string" Label="@L["AiHfQuantization"]" @bind-Value="hfQuantization" data-testid="ai-hf-quantization">
+                                        <NumberField TValue="double?" data-ui-id="admin.ai-models.hugging-face.find-model.filters.params.minimum" Label="@L["AiHfMinParams"]" @bind-Value="hfMinParams" Min="0" Max="1000" Step="0.5" Suffix="B" data-testid="ai-hf-min-params" />
+                                        <NumberField TValue="double?" data-ui-id="admin.ai-models.hugging-face.find-model.filters.params.maximum" Label="@L["AiHfMaxParams"]" @bind-Value="hfMaxParams" Min="0" Max="1000" Step="0.5" Suffix="B" data-testid="ai-hf-max-params" />
+                                        <Select TValue="string" data-ui-id="admin.ai-models.hugging-face.find-model.filters.quantization" Label="@L["AiHfQuantization"]" @bind-Value="hfQuantization" data-testid="ai-hf-quantization">
                                             <SelectOption Value="@("")">@L["AiHfAnyQuantization"]</SelectOption>
                                             @foreach (var quantization in Quantizations)
                                             {
                                                 <SelectOption Value="@quantization">@quantization</SelectOption>
                                             }
                                         </Select>
-                                        <NumberField TValue="double?" Label="@L["AiHfMaxFileSize"]" @bind-Value="hfMaxFileGb" Min="0.1" Max="500" Step="0.5" Suffix="GB" data-testid="ai-hf-max-size" />
-                                        <Select TValue="string" Label="@L["AiHfLanguage"]" @bind-Value="hfLanguage" data-testid="ai-hf-language">
+                                        <NumberField TValue="double?" data-ui-id="admin.ai-models.hugging-face.find-model.filters.max-size" Label="@L["AiHfMaxFileSize"]" @bind-Value="hfMaxFileGb" Min="0.1" Max="500" Step="0.5" Suffix="GB" data-testid="ai-hf-max-size" />
+                                        <Select TValue="string" data-ui-id="admin.ai-models.hugging-face.find-model.filters.language" Label="@L["AiHfLanguage"]" @bind-Value="hfLanguage" data-testid="ai-hf-language">
                                             <SelectOption Value="@("")">@L["AiHfAnyLanguage"]</SelectOption>
                                             @foreach (var language in UiLanguages.All)
                                             {
                                                 <SelectOption Value="@language.Code">@language.NativeName</SelectOption>
                                             }
                                         </Select>
-                                        <Select TValue="string" Label="@L["AiHfTask"]" @bind-Value="hfTask" data-testid="ai-hf-task">
+                                        <Select TValue="string" data-ui-id="admin.ai-models.hugging-face.find-model.filters.task" Label="@L["AiHfTask"]" @bind-Value="hfTask" data-testid="ai-hf-task">
                                             <SelectOption Value="@("chat")">@L["AiHfTaskChat"]</SelectOption>
                                             <SelectOption Value="@("any")">@L["AiHfTaskAny"]</SelectOption>
                                         </Select>
                                     </div>
-                                    <Checkbox Switch="true" Label="@L["AiHfFitsMemory"]" Description="@L["AiHfMemoryAvailable", Ui.Bytes(hfMemory ?? GC.GetGCMemoryInfo().TotalAvailableMemoryBytes)]"
+                                    <Checkbox Switch="true" data-ui-id="admin.ai-models.hugging-face.find-model.filters.fits-memory" Label="@L["AiHfFitsMemory"]" Description="@L["AiHfMemoryAvailable", Ui.Bytes(hfMemory ?? GC.GetGCMemoryInfo().TotalAvailableMemoryBytes)]"
                                               @bind-Value="hfFitsMemory" data-testid="ai-hf-fits" />
-                                    <Checkbox Switch="true" Label="@L["AiHfPermissive"]" Description="@L["AiHfPermissiveHint"]" @bind-Value="hfPermissive" data-testid="ai-hf-permissive" />
+                                    <Checkbox Switch="true" data-ui-id="admin.ai-models.hugging-face.find-model.filters.permissive" Label="@L["AiHfPermissive"]" Description="@L["AiHfPermissiveHint"]" @bind-Value="hfPermissive" data-testid="ai-hf-permissive" />
                                 </div>
                             </details>
                         </form>
                         <form class="ci-ai-search" @onsubmit="ResolveLinkAsync">
-                            <TextField Label="@L["AiRepositoryOrLink"]" @bind-Value="link" Immediate="true" MaxLength="500" Mono="true"
+                            <TextField data-ui-id="admin.ai-models.hugging-face.find-model.link" Label="@L["AiRepositoryOrLink"]" @bind-Value="link" Immediate="true" MaxLength="500" Mono="true"
                                        Placeholder="https://huggingface.co/Qwen/Qwen3-4B-GGUF" HelperText="@L["AiRepositoryOrLinkHint"]" data-testid="ai-hf-link" />
                             <Button Type="submit" Icon="@Icons.ArrowRight" Disabled="@string.IsNullOrWhiteSpace(link)" data-testid="ai-hf-link-open">@L["AiOpen"]</Button>
                         </form>
@@ -397,24 +397,24 @@
         @if (active == "settings")
         {
         <Section Title="@L["AiSettings"]" Description="@L["AiSettingsHint"]" Id="ai-settings" data-testid="ai-settings">
-            <form class="ci-stack" @onsubmit="SaveSettingsAsync">
+            <form id="ai-settings-form" tabindex="-1" class="ci-stack" @onsubmit="SaveSettingsAsync" @onsubmit:preventDefault>
                 <div class="ci-form-grid" style="--ci-min:220px">
-                    <Select TValue="string" Label="@L["AiDefaultModel"]" Value="@(draft.DefaultModel ?? "")" ValueChanged="v => draft = draft with { DefaultModel = string.IsNullOrEmpty(v) ? null : v }" data-testid="ai-settings-default">
+                    <Select data-ui-id="admin.ai-models.settings.default-model" TValue="string" Label="@L["AiDefaultModel"]" Value="@(draft.DefaultModel ?? "")" ValueChanged="v => draft = draft with { DefaultModel = string.IsNullOrEmpty(v) ? null : v }" data-testid="ai-settings-default">
                         <SelectOption Value="@("")">@L["AiNoneSelected"]</SelectOption>
                         @foreach (var option in ModelChoices)
                         {
                             <SelectOption Value="@option.Ref">@option.Label</SelectOption>
                         }
                     </Select>
-                    <NumberField TValue="double" Label="@L["ChatTemperature"]" Value="draft.Temperature" ValueChanged="v => draft = draft with { Temperature = v }" Min="0" Max="2" Step="0.05" Error="@ErrorFor("Temperature")" />
-                    <NumberField TValue="int" Label="@L["ChatMaxOutputTokens"]" Value="draft.MaxOutputTokens" ValueChanged="v => draft = draft with { MaxOutputTokens = v }" Min="16" Max="8192" Error="@ErrorFor("MaxOutputTokens")" />
-                    <NumberField TValue="int" Label="@L["ChatContextBudget"]" Value="draft.ContextBudgetTokens" ValueChanged="v => draft = draft with { ContextBudgetTokens = v }" Min="256" Max="65536" Error="@ErrorFor("ContextBudgetTokens")" />
-                    <NumberField TValue="int" Label="@L["ChatMaxEvidence"]" Value="draft.MaxEvidence" ValueChanged="v => draft = draft with { MaxEvidence = v }" Min="1" Max="30" Error="@ErrorFor("MaxEvidence")" />
-                    <NumberField TValue="int" Label="@L["AiHistoryTurns"]" Value="draft.HistoryTurns" ValueChanged="v => draft = draft with { HistoryTurns = v }" Min="0" Max="20" Error="@ErrorFor("HistoryTurns")" />
-                    <NumberField TValue="int" Label="@L["AiContextLength"]" Value="draft.ContextLength" ValueChanged="v => draft = draft with { ContextLength = v }" Min="1024" Max="131072" Step="1024" HelperText="@L["AiContextLengthHint"]" Error="@ErrorFor("ContextLength")" />
-                    <NumberField TValue="int" Label="@L["AiThreads"]" Value="draft.Threads" ValueChanged="v => draft = draft with { Threads = v }" Min="0" Max="256" HelperText="@L["AiThreadsHint", ContextIndex.Infrastructure.LlamaCpp.LlamaCppChatBackend.DefaultThreads()]" Error="@ErrorFor("Threads")" />
-                    <NumberField TValue="int" Label="@L["AiRetentionDays"]" Value="draft.RetentionDays" ValueChanged="v => draft = draft with { RetentionDays = v }" Min="0" Max="3650" HelperText="@L["AiRetentionHint"]" Error="@ErrorFor("RetentionDays")" />
-                    <Select TValue="int" Label="@L["AiEventRetention"]" Value="draft.ModelEventRetentionDays" ValueChanged="v => draft = draft with { ModelEventRetentionDays = v }"
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.temperature" TValue="double" Label="@L["ChatTemperature"]" Value="draft.Temperature" ValueChanged="v => draft = draft with { Temperature = v }" Min="0" Max="2" Step="0.05" Error="@ErrorFor("Temperature")" />
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.max-output" TValue="int" Label="@L["ChatMaxOutputTokens"]" Value="draft.MaxOutputTokens" ValueChanged="v => draft = draft with { MaxOutputTokens = v }" Min="16" Max="8192" Error="@ErrorFor("MaxOutputTokens")" />
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.evidence-budget" TValue="int" Label="@L["ChatContextBudget"]" Value="draft.ContextBudgetTokens" ValueChanged="v => draft = draft with { ContextBudgetTokens = v }" Min="256" Max="65536" Error="@ErrorFor("ContextBudgetTokens")" />
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.max-evidence" TValue="int" Label="@L["ChatMaxEvidence"]" Value="draft.MaxEvidence" ValueChanged="v => draft = draft with { MaxEvidence = v }" Min="1" Max="30" Error="@ErrorFor("MaxEvidence")" />
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.history-turns" TValue="int" Label="@L["AiHistoryTurns"]" Value="draft.HistoryTurns" ValueChanged="v => draft = draft with { HistoryTurns = v }" Min="0" Max="20" Error="@ErrorFor("HistoryTurns")" />
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.context-length" TValue="int" Label="@L["AiContextLength"]" Value="draft.ContextLength" ValueChanged="v => draft = draft with { ContextLength = v }" Min="1024" Max="131072" Step="1024" HelperText="@L["AiContextLengthHint"]" Error="@ErrorFor("ContextLength")" />
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.threads" TValue="int" Label="@L["AiThreads"]" Value="draft.Threads" ValueChanged="v => draft = draft with { Threads = v }" Min="0" Max="256" HelperText="@L["AiThreadsHint", ContextIndex.Infrastructure.LlamaCpp.LlamaCppChatBackend.DefaultThreads()]" Error="@ErrorFor("Threads")" />
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.retention-days" TValue="int" Label="@L["AiRetentionDays"]" Value="draft.RetentionDays" ValueChanged="v => draft = draft with { RetentionDays = v }" Min="0" Max="3650" HelperText="@L["AiRetentionHint"]" Error="@ErrorFor("RetentionDays")" />
+                    <Select data-ui-id="admin.ai-models.settings.event-retention" TValue="int" Label="@L["AiEventRetention"]" Value="draft.ModelEventRetentionDays" ValueChanged="v => draft = draft with { ModelEventRetentionDays = v }"
                             HelperText="@L["AiEventRetentionHint"]" Error="@ErrorFor("ModelEventRetentionDays")" data-testid="ai-event-retention">
                         @foreach (var days in EventRetentionChoices)
                         {
@@ -422,7 +422,7 @@
                         }
                     </Select>
                 </div>
-                <Checkbox Switch="true" Label="@L["AiRelationshipExpansion"]" Description="@L["AiRelationshipExpansionHint"]" Value="draft.RelationshipExpansion"
+                <Checkbox data-ui-id="admin.ai-models.settings.relationship-expansion" Switch="true" Label="@L["AiRelationshipExpansion"]" Description="@L["AiRelationshipExpansionHint"]" Value="draft.RelationshipExpansion"
                           ValueChanged="v => draft = draft with { RelationshipExpansion = v }" />
 
                 <RuntimeSettingsFields Settings="draft" SettingsChanged="v => draft = v" Models="@RuntimeModelChoices" Estimate="EstimateOf"
@@ -443,7 +443,7 @@
                         @foreach (var option in ModelChoices)
                         {
                             var isDefault = option.Ref == draft.DefaultModel;
-                            <Checkbox Label="@option.Label" Description="@(isDefault ? L["AiIsDefault"].Value : null)" Value="@(isDefault || draft.ActiveModels.Contains(option.Ref))" Disabled="isDefault"
+                            <Checkbox data-ui-id="admin.ai-models.settings.active-models" Label="@option.Label" Description="@(isDefault ? L["AiIsDefault"].Value : null)" Value="@(isDefault || draft.ActiveModels.Contains(option.Ref))" Disabled="isDefault"
                                       ValueChanged="v => ToggleDraftActive(option.Ref, v)" data-model="@option.Ref" />
                         }
                     </div>
@@ -452,21 +452,21 @@
                 <fieldset class="ci-fieldset" data-testid="ai-chat-defaults">
                     <legend>@L["AiChatDefaults"]</legend>
                     <p class="ci-help">@L["AiChatDefaultsHint"]</p>
-                    <Checkbox Switch="true" Label="@L["AiDefaultProjectsMode"]" Description="@L["AiDefaultProjectsModeHint"]" Value="draft.DefaultProjectSearch"
+                    <Checkbox data-ui-id="admin.ai-models.settings.chat-defaults.projects-mode" Switch="true" Label="@L["AiDefaultProjectsMode"]" Description="@L["AiDefaultProjectsModeHint"]" Value="draft.DefaultProjectSearch"
                               ValueChanged="v => draft = draft with { DefaultProjectSearch = v }" data-testid="ai-default-project-search" />
-                    <Checkbox Switch="true" Label="@L["AiDefaultShowReasoning"]" Description="@L["AiDefaultShowReasoningHint"]" Value="draft.DefaultShowReasoning"
+                    <Checkbox data-ui-id="admin.ai-models.settings.chat-defaults.think" Switch="true" Label="@L["AiDefaultShowReasoning"]" Description="@L["AiDefaultShowReasoningHint"]" Value="draft.DefaultShowReasoning"
                               ValueChanged="v => draft = draft with { DefaultShowReasoning = v }" data-testid="ai-default-show-reasoning" />
-                    <Checkbox Switch="true" Label="@L["AiProjectTools"]" Description="@L["AiProjectToolsHint"]" Value="draft.ProjectTools"
+                    <Checkbox data-ui-id="admin.ai-models.settings.chat-defaults.project-tools" Switch="true" Label="@L["AiProjectTools"]" Description="@L["AiProjectToolsHint"]" Value="draft.ProjectTools"
                               ValueChanged="v => draft = draft with { ProjectTools = v }" data-testid="ai-project-tools" />
-                    <Checkbox Switch="true" Label="@L["AiProjectToolsDisk"]" Description="@L["AiProjectToolsDiskHint"]" Value="draft.ProjectToolsReadDisk" Disabled="@(!draft.ProjectTools)"
+                    <Checkbox data-ui-id="admin.ai-models.settings.chat-defaults.project-tools-disk" Switch="true" Label="@L["AiProjectToolsDisk"]" Description="@L["AiProjectToolsDiskHint"]" Value="draft.ProjectToolsReadDisk" Disabled="@(!draft.ProjectTools)"
                               ValueChanged="v => draft = draft with { ProjectToolsReadDisk = v }" data-testid="ai-project-tools-disk" />
-                    <NumberField TValue="int" Label="@L["AiReasoningBudget"]" Value="draft.ReasoningBudgetTokens" ValueChanged="v => draft = draft with { ReasoningBudgetTokens = v }" Min="0" Max="16384"
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.chat-defaults.reasoning-budget" TValue="int" Label="@L["AiReasoningBudget"]" Value="draft.ReasoningBudgetTokens" ValueChanged="v => draft = draft with { ReasoningBudgetTokens = v }" Min="0" Max="16384"
                                  HelperText="@L["AiReasoningBudgetHint"]" Error="@ErrorFor("ReasoningBudgetTokens")" />
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int" Label="@L["AiLimitOutput"]" Value="draft.Limits.MaxOutputTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxOutputTokens = v } }" Min="16" Max="8192" Error="@ErrorFor("Limits.MaxOutputTokens")" />
-                        <NumberField TValue="int" Label="@L["AiLimitBudget"]" Value="draft.Limits.MaxContextBudgetTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxContextBudgetTokens = v } }" Min="256" Max="65536" Error="@ErrorFor("Limits.MaxContextBudgetTokens")" />
-                        <NumberField TValue="int" Label="@L["AiLimitEvidence"]" Value="draft.Limits.MaxEvidence" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxEvidence = v } }" Min="1" Max="30" Error="@ErrorFor("Limits.MaxEvidence")" />
-                        <NumberField TValue="int" Label="@L["AiLimitHistory"]" Value="draft.Limits.MaxHistoryTurns" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxHistoryTurns = v } }" Min="0" Max="20" Error="@ErrorFor("Limits.MaxHistoryTurns")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.chat-defaults.limits" TValue="int" Label="@L["AiLimitOutput"]" Value="draft.Limits.MaxOutputTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxOutputTokens = v } }" Min="16" Max="8192" Error="@ErrorFor("Limits.MaxOutputTokens")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.chat-defaults.limits" TValue="int" Label="@L["AiLimitBudget"]" Value="draft.Limits.MaxContextBudgetTokens" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxContextBudgetTokens = v } }" Min="256" Max="65536" Error="@ErrorFor("Limits.MaxContextBudgetTokens")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.chat-defaults.limits" TValue="int" Label="@L["AiLimitEvidence"]" Value="draft.Limits.MaxEvidence" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxEvidence = v } }" Min="1" Max="30" Error="@ErrorFor("Limits.MaxEvidence")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.chat-defaults.limits" TValue="int" Label="@L["AiLimitHistory"]" Value="draft.Limits.MaxHistoryTurns" ValueChanged="v => draft = draft with { Limits = draft.Limits with { MaxHistoryTurns = v } }" Min="0" Max="20" Error="@ErrorFor("Limits.MaxHistoryTurns")" />
                     </div>
                     @if (ErrorFor("Limits") is { } limitsError)
                     {
@@ -476,11 +476,11 @@
 
                 <fieldset class="ci-fieldset" data-testid="ai-memory-settings">
                     <legend>@L["AiMemorySettings"]</legend>
-                    <Checkbox Switch="true" Label="@L["AiConversationMemory"]" Description="@L["AiConversationMemoryHint"]" Value="draft.ConversationMemoryAllowed"
+                    <Checkbox data-ui-id="admin.ai-models.settings.memory.conversation" Switch="true" Label="@L["AiConversationMemory"]" Description="@L["AiConversationMemoryHint"]" Value="draft.ConversationMemoryAllowed"
                               ValueChanged="v => draft = draft with { ConversationMemoryAllowed = v }" />
-                    <Checkbox Switch="true" Label="@L["AiUserMemory"]" Description="@L["AiUserMemoryHint"]" Value="draft.UserMemoryAllowed"
+                    <Checkbox data-ui-id="admin.ai-models.settings.memory.user" Switch="true" Label="@L["AiUserMemory"]" Description="@L["AiUserMemoryHint"]" Value="draft.UserMemoryAllowed"
                               ValueChanged="v => draft = draft with { UserMemoryAllowed = v }" data-testid="ai-user-memory" />
-                    <NumberField TValue="int" Label="@L["AiMemoryBudget"]" Value="draft.MemoryBudgetTokens" ValueChanged="v => draft = draft with { MemoryBudgetTokens = v }" Min="64" Max="8192" Error="@ErrorFor("MemoryBudgetTokens")" />
+                    <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.memory.budget" TValue="int" Label="@L["AiMemoryBudget"]" Value="draft.MemoryBudgetTokens" ValueChanged="v => draft = draft with { MemoryBudgetTokens = v }" Min="64" Max="8192" Error="@ErrorFor("MemoryBudgetTokens")" />
                 </fieldset>
 
                 <fieldset class="ci-fieldset" id="web-search" data-testid="ai-web-search">
@@ -502,26 +502,26 @@
                     {
                         <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Ban">@L["AiWebSearchDisabledByConfig"]</Callout>
                     }
-                    <Checkbox Switch="true" Label="@L["AiWebSearchEnable"]" Description="@L["AiWebSearchEnableHint"]" Value="draft.WebSearch.Enabled" ValueChanged="SetWebSearch"
+                    <Checkbox data-ui-id="admin.ai-models.settings.web-search.enable" Switch="true" Label="@L["AiWebSearchEnable"]" Description="@L["AiWebSearchEnableHint"]" Value="draft.WebSearch.Enabled" ValueChanged="SetWebSearch"
                               Disabled="@(!overview.WebSearchAllowedByConfiguration)" data-testid="ai-web-enable" />
                     @if (settings.WebSearch.ConsentBy is { } webBy)
                     {
                         <p class="ci-help">@L["AiWebConsentBy", webBy, Ui.Date(settings.WebSearch.ConsentAt)]</p>
                     }
                     <div class="ci-form-grid" style="--ci-min:220px">
-                        <Select TValue="string" Label="@L["AiWebProvider"]" Value="@draft.WebSearch.Provider" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { Provider = v ?? WebSearchProviders.Searxng } }">
+                        <Select data-ui-id="admin.ai-models.settings.web-search.provider" TValue="string" Label="@L["AiWebProvider"]" Value="@draft.WebSearch.Provider" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { Provider = v ?? WebSearchProviders.Searxng } }">
                             @foreach (var provider in WebSearchProviders.All)
                             {
                                 <SelectOption Value="@provider">@WebSearchProviders.DisplayName(provider)</SelectOption>
                             }
                         </Select>
-                        <TextField Label="@L["AiWebEndpoint"]" Mono="true" Value="@draft.WebSearch.Endpoint" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { Endpoint = (v ?? string.Empty).Trim() } }"
+                        <TextField Immediate="true" data-ui-id="admin.ai-models.settings.web-search.endpoint" Label="@L["AiWebEndpoint"]" Mono="true" Value="@draft.WebSearch.Endpoint" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { Endpoint = (v ?? string.Empty).Trim() } }"
                                    Placeholder="http://127.0.0.1:8888" HelperText="@L["AiWebEndpointHint"]" Error="@ErrorFor("WebSearch.Endpoint")" data-testid="ai-web-endpoint" />
-                        <NumberField TValue="int" Label="@L["AiWebMaxResults"]" Value="draft.WebSearch.MaxResults" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { MaxResults = v } }" Min="1" Max="10" Error="@ErrorFor("WebSearch.MaxResults")" />
-                        <NumberField TValue="int" Label="@L["AiWebFetchPages"]" Value="draft.WebSearch.FetchPages" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { FetchPages = v } }" Min="0" Max="5" HelperText="@L["AiWebFetchPagesHint"]" Error="@ErrorFor("WebSearch.FetchPages")" />
-                        <NumberField TValue="int" Label="@L["AiWebTimeout"]" Value="draft.WebSearch.PageTimeoutSeconds" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { PageTimeoutSeconds = v } }" Min="2" Max="30" Suffix="@L["SecondsShort"]" Error="@ErrorFor("WebSearch.PageTimeoutSeconds")" />
-                        <NumberField TValue="int" Label="@L["AiWebPageSize"]" Value="draft.WebSearch.MaxPageKilobytes" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { MaxPageKilobytes = v } }" Min="16" Max="5120" Suffix="KB" Error="@ErrorFor("WebSearch.MaxPageKilobytes")" />
-                        <NumberField TValue="int" Label="@L["AiWebBudget"]" Value="draft.WebSearch.BudgetTokens" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { BudgetTokens = v } }" Min="128" Max="16384" Error="@ErrorFor("WebSearch.BudgetTokens")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.web-search.max-results" TValue="int" Label="@L["AiWebMaxResults"]" Value="draft.WebSearch.MaxResults" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { MaxResults = v } }" Min="1" Max="10" Error="@ErrorFor("WebSearch.MaxResults")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.web-search.fetch-pages" TValue="int" Label="@L["AiWebFetchPages"]" Value="draft.WebSearch.FetchPages" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { FetchPages = v } }" Min="0" Max="5" HelperText="@L["AiWebFetchPagesHint"]" Error="@ErrorFor("WebSearch.FetchPages")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.web-search.timeout" TValue="int" Label="@L["AiWebTimeout"]" Value="draft.WebSearch.PageTimeoutSeconds" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { PageTimeoutSeconds = v } }" Min="2" Max="30" Suffix="@L["SecondsShort"]" Error="@ErrorFor("WebSearch.PageTimeoutSeconds")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.web-search.page-size" TValue="int" Label="@L["AiWebPageSize"]" Value="draft.WebSearch.MaxPageKilobytes" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { MaxPageKilobytes = v } }" Min="16" Max="5120" Suffix="KB" Error="@ErrorFor("WebSearch.MaxPageKilobytes")" />
+                        <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.web-search.budget" TValue="int" Label="@L["AiWebBudget"]" Value="draft.WebSearch.BudgetTokens" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { BudgetTokens = v } }" Min="128" Max="16384" Error="@ErrorFor("WebSearch.BudgetTokens")" />
                     </div>
                     <div class="ci-cluster">
                         <Button Size="ControlSize.Small" Icon="@Icons.Pulse" Loading="webTesting" OnClick="TestWebSearchAsync" Disabled="@string.IsNullOrWhiteSpace(draft.WebSearch.Endpoint)"
@@ -537,10 +537,10 @@
                             }
                         </Callout>
                     }
-                    <Checkbox Switch="true" Label="@L["AiDefaultWebSearch"]" Description="@L["AiDefaultWebSearchHint"]" Value="draft.DefaultWebSearch"
+                    <Checkbox data-ui-id="admin.ai-models.settings.web-search.default-on" Switch="true" Label="@L["AiDefaultWebSearch"]" Description="@L["AiDefaultWebSearchHint"]" Value="draft.DefaultWebSearch"
                               ValueChanged="v => draft = draft with { DefaultWebSearch = v }" Disabled="@(!draft.WebSearch.Enabled)" />
-                    <Checkbox Switch="true" Label="@L["AiWebSafeSearch"]" Value="draft.WebSearch.SafeSearch" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { SafeSearch = v } }" />
-                    <Checkbox Switch="true" Label="@L["AiWebAllowHttp"]" Description="@L["AiWebAllowHttpHint"]" Value="draft.WebSearch.AllowHttpPages"
+                    <Checkbox data-ui-id="admin.ai-models.settings.web-search.safe-search" Switch="true" Label="@L["AiWebSafeSearch"]" Value="draft.WebSearch.SafeSearch" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { SafeSearch = v } }" />
+                    <Checkbox data-ui-id="admin.ai-models.settings.web-search.allow-http" Switch="true" Label="@L["AiWebAllowHttp"]" Description="@L["AiWebAllowHttpHint"]" Value="draft.WebSearch.AllowHttpPages"
                               ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { AllowHttpPages = v } }" />
                 </fieldset>
 
@@ -555,14 +555,14 @@
                         </div>
                     }
                     <div class="ci-cluster ci-ai-project-add">
-                        <Select TValue="string" Label="@L["Project"]" @bind-Value="newProject">
+                        <Select data-ui-id="admin.ai-models.settings.project-models.add" TValue="string" Label="@L["Project"]" @bind-Value="newProject">
                             <SelectOption Value="@("")">–</SelectOption>
                             @foreach (var project in projects)
                             {
                                 <SelectOption Value="@project.Id">@project.Name</SelectOption>
                             }
                         </Select>
-                        <Select TValue="string" Label="@L["ChatModel"]" @bind-Value="newProjectModel">
+                        <Select data-ui-id="admin.ai-models.settings.project-models.add" TValue="string" Label="@L["ChatModel"]" @bind-Value="newProjectModel">
                             <SelectOption Value="@("")">–</SelectOption>
                             @foreach (var option in ModelChoices)
                             {
@@ -578,33 +578,31 @@
                     <p class="ci-help">@L["AiEndpointsHint"]</p>
                     <div class="ci-form-grid" style="--ci-min:260px">
                         <div class="ci-stack-sm">
-                            <Checkbox Switch="true" Label="@L["AiOllama"]" Value="draft.Ollama.Enabled" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Enabled = v } }" />
-                            <TextField Label="@L["AiEndpointUrl"]" Mono="true" Value="@draft.Ollama.Endpoint" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Endpoint = v ?? string.Empty } }" Error="@ErrorFor("Ollama.Endpoint")" />
-                            <TextField Label="@L["AiEndpointModels"]" Mono="true" Value="@string.Join(", ", draft.Ollama.Models)" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Models = SplitList(v) } }" HelperText="@L["AiEndpointModelsHint"]" />
+                            <Checkbox data-ui-id="admin.ai-models.settings.endpoints.ollama" Switch="true" Label="@L["AiOllama"]" Value="draft.Ollama.Enabled" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Enabled = v } }" />
+                            <TextField Immediate="true" data-ui-id="admin.ai-models.settings.endpoints.ollama.url" Label="@L["AiEndpointUrl"]" Mono="true" Value="@draft.Ollama.Endpoint" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Endpoint = v ?? string.Empty } }" Error="@ErrorFor("Ollama.Endpoint")" />
+                            <TextField Immediate="true" data-ui-id="admin.ai-models.settings.endpoints.ollama.models" Label="@L["AiEndpointModels"]" Mono="true" Value="@string.Join(", ", draft.Ollama.Models)" ValueChanged="v => draft = draft with { Ollama = draft.Ollama with { Models = SplitList(v) } }" HelperText="@L["AiEndpointModelsHint"]" />
                         </div>
                         <div class="ci-stack-sm">
-                            <Checkbox Switch="true" Label="@L["AiOpenAiCompatible"]" Value="draft.OpenAiCompatible.Enabled" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Enabled = v } }" />
-                            <TextField Label="@L["AiEndpointUrl"]" Mono="true" Value="@draft.OpenAiCompatible.Endpoint" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Endpoint = v ?? string.Empty } }" Error="@ErrorFor("OpenAiCompatible.Endpoint")" />
-                            <TextField Label="@L["AiEndpointModels"]" Mono="true" Value="@string.Join(", ", draft.OpenAiCompatible.Models)" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Models = SplitList(v) } }" HelperText="@L["AiEndpointModelsHint"]" />
+                            <Checkbox data-ui-id="admin.ai-models.settings.endpoints.openai" Switch="true" Label="@L["AiOpenAiCompatible"]" Value="draft.OpenAiCompatible.Enabled" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Enabled = v } }" />
+                            <TextField Immediate="true" data-ui-id="admin.ai-models.settings.endpoints.openai.url" Label="@L["AiEndpointUrl"]" Mono="true" Value="@draft.OpenAiCompatible.Endpoint" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Endpoint = v ?? string.Empty } }" Error="@ErrorFor("OpenAiCompatible.Endpoint")" />
+                            <TextField Immediate="true" data-ui-id="admin.ai-models.settings.endpoints.openai.models" Label="@L["AiEndpointModels"]" Mono="true" Value="@string.Join(", ", draft.OpenAiCompatible.Models)" ValueChanged="v => draft = draft with { OpenAiCompatible = draft.OpenAiCompatible with { Models = SplitList(v) } }" HelperText="@L["AiEndpointModelsHint"]" />
                         </div>
                     </div>
-                    <Checkbox Switch="true" Label="@L["AiAllowRemote"]" Description="@L["AiAllowRemoteHint"]" Value="draft.AllowRemoteEndpoints" ValueChanged="SetAllowRemote" data-testid="ai-allow-remote" />
+                    <Checkbox data-ui-id="admin.ai-models.settings.endpoints.allow-remote" Switch="true" Label="@L["AiAllowRemote"]" Description="@L["AiAllowRemoteHint"]" Value="draft.AllowRemoteEndpoints" ValueChanged="SetAllowRemote" data-testid="ai-allow-remote" />
                     @if (settings.RemoteEndpointsConsentBy is { } by)
                     {
                         <p class="ci-help">@L["AiRemoteConsentBy", by, Ui.Date(settings.RemoteEndpointsConsentAt)]</p>
                     }
                 </fieldset>
-                <div class="ci-form-actions">
-                    <Button Variant="ButtonVariant.Ghost" OnClick="ResetDraft">@L["Reset"]</Button>
-                    <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Save" data-testid="ai-settings-save">@L["Save"]</Button>
-                </div>
+                <SettingsSaveBar GuardTabChanges="true" Submit="true" UiId="admin.ai-models.settings.save-bar" Dirty="SettingsDirty" Busy="savingSettings" Save="SaveSettingsAsync" Discard="ResetDraft"
+                         SaveTestId="ai-settings-save" SaveId="admin.ai-models.settings.save" DiscardId="admin.ai-models.settings.reset" ErrorCount="@FieldErrors.Count" ErrorContainerId="ai-settings-form" SummaryId="ai-settings-form" />
             </form>
         </Section>
 
         <Section Title="@L["AiSecrets"]" Description="@L["AiSecretsHint"]" Id="ai-secrets" data-testid="ai-secrets">
             <div class="ci-form-grid" style="--ci-min:280px">
                 <form class="ci-stack-sm" @onsubmit="() => SaveSecretAsync(ChatSecrets.HuggingFaceToken)">
-                    <TextField Label="@L["AiHfToken"]" Type="password" AutoComplete="off" @bind-Value="hfToken" Immediate="true" Mono="true"
+                    <TextField data-ui-id="admin.ai-models.access-tokens.hf-token" Label="@L["AiHfToken"]" Type="password" AutoComplete="off" @bind-Value="hfToken" Immediate="true" Mono="true"
                                HelperText="@(overview.HasHuggingFaceToken ? L["AiSecretStored"] : L["AiSecretNotStored"])" data-testid="ai-hf-token" />
                     <div class="ci-cluster">
                         <Button Type="submit" Size="ControlSize.Small" Disabled="@string.IsNullOrWhiteSpace(hfToken)">@L["Save"]</Button>
@@ -615,7 +613,7 @@
                     </div>
                 </form>
                 <form class="ci-stack-sm" @onsubmit="() => SaveSecretAsync(ChatSecrets.OpenAiApiKey)">
-                    <TextField Label="@L["AiOpenAiKey"]" Type="password" AutoComplete="off" @bind-Value="openAiKey" Immediate="true" Mono="true"
+                    <TextField data-ui-id="admin.ai-models.access-tokens.openai-key" Label="@L["AiOpenAiKey"]" Type="password" AutoComplete="off" @bind-Value="openAiKey" Immediate="true" Mono="true"
                                HelperText="@(overview.HasOpenAiApiKey ? L["AiSecretStored"] : L["AiSecretNotStored"])" />
                     <div class="ci-cluster">
                         <Button Type="submit" Size="ControlSize.Small" Disabled="@string.IsNullOrWhiteSpace(openAiKey)">@L["Save"]</Button>
@@ -664,7 +662,7 @@
         OnClose="RemoteDialogClosed">
     <ChildContent>
         <p class="ci-m0">@L["AiRemoteConsentText"]</p>
-        <Checkbox Label="@L["AiRemoteConsentCheck"]" @bind-Value="remoteConsent" />
+        <Checkbox data-ui-id="admin.ai-models.remote-consent.acknowledge" Label="@L["AiRemoteConsentCheck"]" @bind-Value="remoteConsent" />
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Ghost" OnClick="RemoteDialogClosed">@L["Cancel"]</Button>
@@ -676,7 +674,7 @@
         OnClose="WebDialogClosed">
     <ChildContent>
         <p class="ci-m0">@L["AiWebConsentText"]</p>
-        <Checkbox Label="@L["AiWebConsentCheck"]" @bind-Value="webConsent" data-testid="ai-web-consent" />
+        <Checkbox data-ui-id="admin.ai-models.web-consent.acknowledge" Label="@L["AiWebConsentCheck"]" @bind-Value="webConsent" data-testid="ai-web-consent" />
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Ghost" OnClick="WebDialogClosed">@L["Cancel"]</Button>
@@ -800,7 +798,7 @@
                 {
                     <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Info">@L["AiThirdPartyNote"]</Callout>
                 }
-                <Checkbox Label="@L["AiAcceptLicense", resolved.License ?? "?"]" @bind-Value="licenseAccepted" data-testid="ai-license-accept" />
+                <Checkbox data-ui-id="admin.ai-models.license-dialog.accept" Label="@L["AiAcceptLicense", resolved.License ?? "?"]" @bind-Value="licenseAccepted" data-testid="ai-license-accept" />
             </div>
         }
     };
@@ -1145,7 +1143,7 @@
         await SaveAsync(draft with { Enabled = enabled }, enabled ? L["AiChatEnabled"] : L["AiChatDisabled"]);
     }
 
-    private async Task SaveSettingsAsync() => await SaveAsync(draft, L["AiSettingsSaved"]);
+
 
     // ------------------------------------------------------------------ one model's own settings (editor dialog)
 

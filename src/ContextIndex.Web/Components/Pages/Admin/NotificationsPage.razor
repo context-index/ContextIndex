@@ -43,7 +43,7 @@
         <PageTabs PageId="admin.notifications" Label="@L["NavNotifications"]" Viewed="TabChangedAsync" Items="Views" KeepMounted="true" Context="panel">
             @if (panel == "channels")
             {
-                <ErrorSummary Issues="SettingsIssues" Attempt="ValidationAttempt" />
+                <ErrorSummary Id="channel-errors" Issues="SettingsIssues" Attempt="ValidationAttempt" />
 
                 <div class="ci-cluster">
                     @foreach (var channel in NotificationChannels.All)
@@ -53,12 +53,12 @@
                 </div>
                 @if (ListSearch.Searchable(view.Webhooks.Count) || ListSearch.Searchable(recipients.Count))
                 {
-                    <TextField Immediate="true" @bind-Value="channelQuery" Label="@L["Search"]" />
+                    <TextField data-ui-id="admin.notifications.channel-search" Immediate="true" @bind-Value="channelQuery" Label="@L["Search"]" />
                 }
                 <Section Title="@L["NtfGeneral"]" Description="@L["NtfGeneralHint"]">
                     <div class="ci-form-grid" style="--ci-min:240px">
-                        <Checkbox Switch="true" @bind-Value="form.Enabled" Label="@L["NtfEnabled"]" Description="@L["NtfEnabledHint"]" data-testid="ntf-enabled" />
-                        <TextField @bind-Value="form.PublicBaseUrl" Label="@L["NtfPublicBaseUrl"]" Placeholder="@(view.ConfiguredBaseUrl ?? "https://contextindex.example.com")"
+                        <Checkbox data-ui-id="admin.notifications.channels.general.enabled" Switch="true" @bind-Value="form.Enabled" Label="@L["NtfEnabled"]" Description="@L["NtfEnabledHint"]" data-testid="ntf-enabled" />
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.general.public-base-url" @bind-Value="form.PublicBaseUrl" Label="@L["NtfPublicBaseUrl"]" Placeholder="@(view.ConfiguredBaseUrl ?? "https://contextindex.example.com")"
                                    HelperText="@L["NtfPublicBaseUrlHint"]" Type="url" Mono="true" Id="ntf-base-url" Error="@ErrorFor("publicBaseUrl")" />
                     </div>
                 </Section>
@@ -66,38 +66,38 @@
                 <Section Title="@L["NtfEmailSection"]" Description="@L["NtfEmailHint"]" ErrorCount="@ErrorCountFor("email.host", "email.port", "email.security", "email.fromAddress", "email.userName", "email.fromName", "email.password")"
                          data-testid="ntf-email">
                     <div class="ci-form-grid" style="--ci-min:220px">
-                        <Checkbox Switch="true" @bind-Value="form.Email.Enabled" Label="@L["NtfEmailEnabled"]" data-testid="ntf-email-enabled" />
-                        <Checkbox Switch="true" @bind-Value="form.Email.AllowPasswordReset" Label="@L["NtfEmailPasswordReset"]" Description="@L["NtfEmailPasswordResetHint"]"
+                        <Checkbox data-ui-id="admin.notifications.channels.email.enabled" Switch="true" @bind-Value="form.Email.Enabled" Label="@L["NtfEmailEnabled"]" data-testid="ntf-email-enabled" />
+                        <Checkbox data-ui-id="admin.notifications.channels.email.password-reset" Switch="true" @bind-Value="form.Email.AllowPasswordReset" Label="@L["NtfEmailPasswordReset"]" Description="@L["NtfEmailPasswordResetHint"]"
                                   data-testid="ntf-email-password-reset" />
                     </div>
                     <div class="ci-form-grid" style="--ci-min:220px">
-                        <TextField @bind-Value="form.Email.Host" Label="@L["NtfSmtpHost"]" Placeholder="smtp.example.com" Mono="true" Id="ntf-smtp-host" Error="@ErrorFor("email.host")"
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.email.host" @bind-Value="form.Email.Host" Label="@L["NtfSmtpHost"]" Placeholder="smtp.example.com" Mono="true" Id="ntf-smtp-host" Error="@ErrorFor("email.host")"
                                    data-testid="ntf-smtp-host" />
-                        <NumberField TValue="int" @bind-Value="form.Email.Port" Label="@L["NtfSmtpPort"]" Min="1" Max="65535" Id="ntf-smtp-port" Error="@ErrorFor("email.port")"
+                        <NumberField Immediate="true" data-ui-id="admin.notifications.channels.email.port" TValue="int" @bind-Value="form.Email.Port" Label="@L["NtfSmtpPort"]" Min="1" Max="65535" Id="ntf-smtp-port" Error="@ErrorFor("email.port")"
                                      data-testid="ntf-smtp-port" />
-                        <Select TValue="string" @bind-Value="form.Email.Security" Label="@L["NtfSmtpSecurity"]" HelperText="@L["NtfSmtpSecurityHint"]" Id="ntf-smtp-security"
+                        <Select data-ui-id="admin.notifications.channels.email.security" TValue="string" @bind-Value="form.Email.Security" Label="@L["NtfSmtpSecurity"]" HelperText="@L["NtfSmtpSecurityHint"]" Id="ntf-smtp-security"
                                 Error="@ErrorFor("email.security")" data-testid="ntf-smtp-security">
                             <SelectOption Value="@SmtpSecurityModes.StartTls">@L["NtfSmtpStartTls"]</SelectOption>
                             <SelectOption Value="@SmtpSecurityModes.Tls">@L["NtfSmtpTls"]</SelectOption>
                             <SelectOption Value="@SmtpSecurityModes.None">@L["NtfSmtpNone"]</SelectOption>
                         </Select>
-                        <TextField @bind-Value="form.Email.UserName" Label="@L["NtfSmtpUser"]" AutoComplete="off" Id="ntf-smtp-user" Error="@ErrorFor("email.userName")" />
-                        <TextField @bind-Value="smtpPassword" Type="password" Label="@L["NtfSmtpPassword"]" AutoComplete="new-password" Id="ntf-smtp-password"
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.email.user-name" @bind-Value="form.Email.UserName" Label="@L["NtfSmtpUser"]" AutoComplete="off" Id="ntf-smtp-user" Error="@ErrorFor("email.userName")" />
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.email.password" @bind-Value="smtpPassword" Type="password" Label="@L["NtfSmtpPassword"]" AutoComplete="new-password" Id="ntf-smtp-password"
                                    Placeholder="@(view.HasSmtpPassword ? L["NtfSecretStored"].Value : null)" HelperText="@L["NtfSecretWriteOnly"]" Error="@ErrorFor("email.password")" />
-                        <TextField @bind-Value="form.Email.FromAddress" Label="@L["NtfSmtpFrom"]" Type="email" Placeholder="contextindex@example.com" Id="ntf-smtp-from"
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.email.from-address" @bind-Value="form.Email.FromAddress" Label="@L["NtfSmtpFrom"]" Type="email" Placeholder="contextindex@example.com" Id="ntf-smtp-from"
                                    Error="@ErrorFor("email.fromAddress")" data-testid="ntf-smtp-from" />
-                        <TextField @bind-Value="form.Email.FromName" Label="@L["NtfSmtpFromName"]" Id="ntf-smtp-from-name" Error="@ErrorFor("email.fromName")" />
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.email.from-name" @bind-Value="form.Email.FromName" Label="@L["NtfSmtpFromName"]" Id="ntf-smtp-from-name" Error="@ErrorFor("email.fromName")" />
                     </div>
                     @if (view.HasSmtpPassword)
                     {
-                        <Checkbox @bind-Value="removeSmtpPassword" Label="@L["NtfRemoveSecret"]" />
+                        <Checkbox data-ui-id="admin.notifications.channels.email.remove-secret" @bind-Value="removeSmtpPassword" Label="@L["NtfRemoveSecret"]" />
                     }
                     @if (form.Email.Security == SmtpSecurityModes.None)
                     {
                         <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["NtfSmtpNoneWarning"]</Callout>
                     }
                     <div class="ci-ntf-test">
-                        <TextField @bind-Value="testEmailTo" Label="@L["NtfTestRecipient"]" Type="email" Placeholder="@L["NtfTestRecipientDefault"]" Id="ntf-test-email-to" />
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.email.test-recipient" @bind-Value="testEmailTo" Label="@L["NtfTestRecipient"]" Type="email" Placeholder="@L["NtfTestRecipientDefault"]" Id="ntf-test-email-to" />
                         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Mail" OnClick="TestEmailAsync" Loading="@(testing == "email")" data-testid="ntf-test-email">@L["NtfSendTestEmail"]</Button>
                     </div>
                     <TestOutcome Result="@(results.GetValueOrDefault("email"))" TestId="ntf-test-email-result" />
@@ -105,21 +105,21 @@
 
                 <Section Title="@L["NtfTelegramSection"]" Description="@L["NtfTelegramHint"]" ErrorCount="@ErrorCountFor("telegram.token", "telegram.botUsername")" data-testid="ntf-telegram">
                     <div class="ci-form-grid" style="--ci-min:240px">
-                        <Checkbox Switch="true" @bind-Value="form.Telegram.Enabled" Label="@L["NtfTelegramEnabled"]" data-testid="ntf-telegram-enabled" />
-                        <TextField @bind-Value="telegramToken" Type="password" Label="@L["NtfTelegramToken"]" AutoComplete="new-password" Mono="true" Id="ntf-telegram-token"
+                        <Checkbox data-ui-id="admin.notifications.channels.telegram.enabled" Switch="true" @bind-Value="form.Telegram.Enabled" Label="@L["NtfTelegramEnabled"]" data-testid="ntf-telegram-enabled" />
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.telegram.bot-token" @bind-Value="telegramToken" Type="password" Label="@L["NtfTelegramToken"]" AutoComplete="new-password" Mono="true" Id="ntf-telegram-token"
                                    Placeholder="@(view.HasTelegramToken ? L["NtfSecretStored"].Value : "123456789:AA…")" HelperText="@L["NtfTelegramTokenHint"]" Error="@ErrorFor("telegram.token")"
                                    data-testid="ntf-telegram-token" />
                     </div>
                     @if (view.HasTelegramToken)
                     {
-                        <Checkbox @bind-Value="removeTelegramToken" Label="@L["NtfRemoveSecret"]" />
+                        <Checkbox data-ui-id="admin.notifications.channels.telegram.remove-secret" @bind-Value="removeTelegramToken" Label="@L["NtfRemoveSecret"]" />
                     }
                     @if (form.Telegram.BotUsername is { } bot)
                     {
                         <p class="ci-small">@L["NtfTelegramBot"] <span class="ci-mono">@("@" + bot)</span></p>
                     }
                     <div class="ci-ntf-test">
-                        <TextField @bind-Value="testTelegramChat" Label="@L["NtfTestChatId"]" Mono="true" Placeholder="@L["NtfTestChatIdDefault"]" Id="ntf-test-chat" />
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.telegram.test-chat-id" @bind-Value="testTelegramChat" Label="@L["NtfTestChatId"]" Mono="true" Placeholder="@L["NtfTestChatIdDefault"]" Id="ntf-test-chat" />
                         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Send" OnClick="TestTelegramAsync" Loading="@(testing == "telegram")" data-testid="ntf-test-telegram">@L["NtfSendTestTelegram"]</Button>
                     </div>
                     <TestOutcome Result="@(results.GetValueOrDefault("telegram"))" TestId="ntf-test-telegram-result" />
@@ -143,14 +143,14 @@
                         </ul>
                     }
                     <div class="ci-ntf-test">
-                        <Select TValue="string" @bind-Value="telegramUser" Label="@L["NtfTelegramUser"]" Id="ntf-telegram-user">
+                        <Select data-ui-id="admin.notifications.channels.telegram.set-chat-id.user" TValue="string" @bind-Value="telegramUser" Label="@L["NtfTelegramUser"]" Id="ntf-telegram-user">
                             <SelectOption Value="@("")">–</SelectOption>
                             @foreach (var user in users)
                             {
                                 <SelectOption Value="@user.Id">@user.UserName</SelectOption>
                             }
                         </Select>
-                        <TextField @bind-Value="telegramUserChat" Label="@L["NtfTelegramChatId"]" Mono="true" Id="ntf-telegram-user-chat" Error="@ErrorFor("chatId")" />
+                        <TextField Immediate="true" data-ui-id="admin.notifications.channels.telegram.set-chat-id.chat-id" @bind-Value="telegramUserChat" Label="@L["NtfTelegramChatId"]" Mono="true" Id="ntf-telegram-user-chat" Error="@ErrorFor("chatId")" />
                         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Save" OnClick="SetUserTelegramAsync" Loading="@(testing == "telegram-user")">@L["NtfSetChatId"]</Button>
                     </div>
                     <p class="ci-help">@L["NtfTelegramUserHint"]</p>
@@ -158,11 +158,11 @@
 
                 <Section Title="@L["NtfWebhookSection"]" Description="@L["NtfWebhookHint"]" ErrorCount="@ErrorCountFor("webhooks.timeoutSeconds")" data-testid="ntf-webhooks">
                     <div class="ci-form-grid" style="--ci-min:240px">
-                        <Checkbox Switch="true" @bind-Value="form.Webhooks.AllowInternalTargets" Label="@L["NtfAllowInternal"]" Description="@L["NtfAllowInternalHint"]"
+                        <Checkbox data-ui-id="admin.notifications.channels.webhooks.allow-internal" Switch="true" @bind-Value="form.Webhooks.AllowInternalTargets" Label="@L["NtfAllowInternal"]" Description="@L["NtfAllowInternalHint"]"
                                   Id="ntf-allow-internal" data-testid="ntf-allow-internal" />
-                        <Checkbox Switch="true" @bind-Value="form.Webhooks.AllowHttp" Label="@L["NtfAllowHttp"]" Description="@L["NtfAllowHttpHint"]" data-testid="ntf-allow-http" />
-                        <Checkbox Switch="true" @bind-Value="form.Webhooks.AllowPersonalWebhooks" Label="@L["NtfAllowPersonal"]" Description="@L["NtfAllowPersonalHint"]" />
-                        <NumberField TValue="int" @bind-Value="form.Webhooks.TimeoutSeconds" Label="@L["NtfWebhookTimeout"]" Min="2" Max="60" Suffix="@L["SecondsShort"]" Id="ntf-webhook-timeout"
+                        <Checkbox data-ui-id="admin.notifications.channels.webhooks.allow-http" Switch="true" @bind-Value="form.Webhooks.AllowHttp" Label="@L["NtfAllowHttp"]" Description="@L["NtfAllowHttpHint"]" data-testid="ntf-allow-http" />
+                        <Checkbox data-ui-id="admin.notifications.channels.webhooks.allow-personal" Switch="true" @bind-Value="form.Webhooks.AllowPersonalWebhooks" Label="@L["NtfAllowPersonal"]" Description="@L["NtfAllowPersonalHint"]" />
+                        <NumberField Immediate="true" data-ui-id="admin.notifications.channels.webhooks.timeout" TValue="int" @bind-Value="form.Webhooks.TimeoutSeconds" Label="@L["NtfWebhookTimeout"]" Min="2" Max="60" Suffix="@L["SecondsShort"]" Id="ntf-webhook-timeout"
                                      Error="@ErrorFor("webhooks.timeoutSeconds")" />
                     </div>
                     @if (form.Webhooks.AllowInternalTargets)
@@ -227,19 +227,17 @@
                 <Section Title="@L["NtfDeliverySection"]" Description="@L["NtfDeliveryHint"]"
                          ErrorCount="@ErrorCountFor("delivery.dedupWindowMinutes", "delivery.maxPerRecipientPerHour", "delivery.maxAttempts", "delivery.retentionDays")">
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int" @bind-Value="form.Delivery.DedupWindowMinutes" Label="@L["NtfDedupWindow"]" Min="0" Max="10080" Suffix="@L["MinutesShort"]"
+                        <NumberField Immediate="true" data-ui-id="admin.notifications.channels.delivery.dedup-window" TValue="int" @bind-Value="form.Delivery.DedupWindowMinutes" Label="@L["NtfDedupWindow"]" Min="0" Max="10080" Suffix="@L["MinutesShort"]"
                                      HelperText="@L["NtfDedupWindowHint"]" Id="ntf-dedup" Error="@ErrorFor("delivery.dedupWindowMinutes")" />
-                        <NumberField TValue="int" @bind-Value="form.Delivery.MaxPerRecipientPerHour" Label="@L["NtfRateLimit"]" Min="1" Max="1000"
+                        <NumberField Immediate="true" data-ui-id="admin.notifications.channels.delivery.rate-limit" TValue="int" @bind-Value="form.Delivery.MaxPerRecipientPerHour" Label="@L["NtfRateLimit"]" Min="1" Max="1000"
                                      HelperText="@L["NtfRateLimitHint"]" Id="ntf-rate" Error="@ErrorFor("delivery.maxPerRecipientPerHour")" />
-                        <NumberField TValue="int" @bind-Value="form.Delivery.MaxAttempts" Label="@L["NtfMaxAttempts"]" Min="1" Max="12" HelperText="@L["NtfMaxAttemptsHint"]"
+                        <NumberField Immediate="true" data-ui-id="admin.notifications.channels.delivery.max-attempts" TValue="int" @bind-Value="form.Delivery.MaxAttempts" Label="@L["NtfMaxAttempts"]" Min="1" Max="12" HelperText="@L["NtfMaxAttemptsHint"]"
                                      Id="ntf-attempts" Error="@ErrorFor("delivery.maxAttempts")" />
-                        <NumberField TValue="int" @bind-Value="form.Delivery.RetentionDays" Label="@L["NtfRetention"]" Min="1" Max="365" Suffix="@L["DaysUnit"]" Id="ntf-retention"
+                        <NumberField Immediate="true" data-ui-id="admin.notifications.channels.delivery.retention" TValue="int" @bind-Value="form.Delivery.RetentionDays" Label="@L["NtfRetention"]" Min="1" Max="365" Suffix="@L["DaysUnit"]" Id="ntf-retention"
                                      Error="@ErrorFor("delivery.retentionDays")" />
                     </div>
                 </Section>
-                <div class="ci-cluster">
-                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveChannelsAsync" Loading="saving" data-testid="ntf-save">@L["Save"]</Button>
-                </div>
+                <SettingsSaveBar UiId="admin.notifications.channels.save-bar" Dirty="ChannelsDirty" Busy="saving" Save="SaveChannelsAsync" Discard="DiscardChannels" SaveTestId="ntf-save" SaveId="admin.notifications.channels.save" ErrorCount="@SettingsIssues.Count" SummaryId="channel-errors" />
             }
 
             @if (panel == "types")
@@ -260,9 +258,9 @@
                                     var policy = channels[channel];
                                     <tr>
                                         <th scope="row"><span class="ci-cluster"><Icon Path="@NotificationUi.ChannelIcon(channel)" /> @NotificationUi.ChannelName(L, channel) <Badge>@L["AccelerationSource_built-in"]</Badge></span></th>
-                                        <td><Checkbox Switch="true" @bind-Value="policy.AllowUsers" Label="@L["NtfAllowUsersNamed", NotificationUi.ChannelName(L, channel)]" HideLabel="true" /></td>
+                                        <td><Checkbox data-ui-key="@channel" data-ui-id="admin.notifications.event-types.channel-policies.allow-users" Switch="true" @bind-Value="policy.AllowUsers" Label="@L["NtfAllowUsersNamed", NotificationUi.ChannelName(L, channel)]" HideLabel="true" /></td>
                                         <td>
-                                            <Select TValue="string" @bind-Value="policy.MinSeverity" Label="@L["NtfMinSeverityNamed", NotificationUi.ChannelName(L, channel)]" HideLabel="true">
+                                            <Select data-ui-key="@channel" data-ui-id="admin.notifications.event-types.channel-policies.min-severity" TValue="string" @bind-Value="policy.MinSeverity" Label="@L["NtfMinSeverityNamed", NotificationUi.ChannelName(L, channel)]" HideLabel="true">
                                                 <SelectOption Value="@NotificationSeverities.Info">@L["SeverityInfo"]</SelectOption>
                                                 <SelectOption Value="@NotificationSeverities.Warning">@L["SeverityWarning"]</SelectOption>
                                                 <SelectOption Value="@NotificationSeverities.Critical">@L["SeverityCritical"]</SelectOption>
@@ -275,13 +273,13 @@
                     </div>
                 </Section>
                 <Section Title="@L["NtfTypeMatrix"]" Description="@L["NtfTypeMatrixHint"]">
-                    <TextField Immediate="true" @bind-Value="ruleQuery" Label="@L["Search"]" />
-                    <NotificationTypeMatrix Types="MatchingTypes(ruleQuery)" Rows="rows" />
+                    <TextField data-ui-id="admin.notifications.rule-search" Immediate="true" @bind-Value="ruleQuery" Label="@L["Search"]" />
+                    <NotificationTypeMatrix Changed="StateHasChanged" Types="MatchingTypes(ruleQuery)" Rows="rows" />
                 </Section>
                 <div class="ci-cluster">
-                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveMatrixAsync" Loading="saving" data-testid="ntf-save-matrix">@L["Save"]</Button>
                     <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="ResetMatrix">@L["NtfResetDefaults"]</Button>
                 </div>
+                <SettingsSaveBar UiId="admin.notifications.event-types.save-bar" Dirty="MatrixDirty" Busy="saving" Save="SaveMatrixAsync" Discard="DiscardMatrix" SaveTestId="ntf-save-matrix" SaveId="admin.notifications.event-types.save"  />
             }
 
             @if (panel == "log")
@@ -292,21 +290,21 @@
                     </Actions>
                     <ChildContent>
                         <div class="ci-form-grid ci-ntf-filters" style="--ci-min:180px">
-                            <Select TValue="string" Value="@logStatus" ValueChanged="v => FilterAsync(() => logStatus = v ?? string.Empty)" Label="@L["Status"]" Id="ntf-log-status">
+                            <Select data-ui-id="admin.notifications.delivery-log.filter-status" TValue="string" Value="@logStatus" ValueChanged="v => FilterAsync(() => logStatus = v ?? string.Empty)" Label="@L["Status"]" Id="ntf-log-status">
                                 <SelectOption Value="@("")">@L["NtfAll"]</SelectOption>
                                 @foreach (var status in DeliveryStatus.All)
                                 {
                                     <SelectOption Value="@status">@NotificationUi.StatusName(L, status)</SelectOption>
                                 }
                             </Select>
-                            <Select TValue="string" Value="@logChannel" ValueChanged="v => FilterAsync(() => logChannel = v ?? string.Empty)" Label="@L["NtfChannel"]" Id="ntf-log-channel">
+                            <Select data-ui-id="admin.notifications.delivery-log.filter-channel" TValue="string" Value="@logChannel" ValueChanged="v => FilterAsync(() => logChannel = v ?? string.Empty)" Label="@L["NtfChannel"]" Id="ntf-log-channel">
                                 <SelectOption Value="@("")">@L["NtfAll"]</SelectOption>
                                 @foreach (var channel in NotificationChannels.All)
                                 {
                                     <SelectOption Value="@channel">@NotificationUi.ChannelName(L, channel)</SelectOption>
                                 }
                             </Select>
-                            <Select TValue="string" Value="@logType" ValueChanged="v => FilterAsync(() => logType = v ?? string.Empty)" Label="@L["NtfEventType"]" Id="ntf-log-type">
+                            <Select data-ui-id="admin.notifications.delivery-log.filter-type" TValue="string" Value="@logType" ValueChanged="v => FilterAsync(() => logType = v ?? string.Empty)" Label="@L["NtfEventType"]" Id="ntf-log-type">
                                 <SelectOption Value="@("")">@L["NtfAll"]</SelectOption>
                                 <SelectOption Value="@NotificationEventTypes.Test">@L["NtfType_notification_test"]</SelectOption>
                                 @foreach (var type in NotificationCatalog.Offered(TypeAvailability))
@@ -326,7 +324,7 @@
                             </div>
                         }
                         <div class="ci-section-inset">
-                            <TextField Immediate="true" @bind-Value="deliveryQuery" Label="@L["Search"]" />
+                            <TextField data-ui-id="admin.notifications.delivery-search" Immediate="true" @bind-Value="deliveryQuery" Label="@L["Search"]" />
                         </div>
                         <DataTable Items="deliveries.Where(d => d.Title.Contains(deliveryQuery, StringComparison.CurrentCultureIgnoreCase) || d.EventType.Contains(deliveryQuery, StringComparison.OrdinalIgnoreCase)).ToList()" Caption="@L["NtfDeliveryLog"]" MinWidth="320px" Loading="loadingLog" Paginate="false" Key="d => d.Id" Dense="true"
                                    RowTestId="ntf-log-row" TestId="ntf-log">
@@ -387,7 +385,7 @@
             }
             @if (panel == "templates")
             {
-                <TextField Immediate="true" @bind-Value="templateQuery" Label="@L["Search"]" />
+                <TextField data-ui-id="admin.notifications.template-search" Immediate="true" @bind-Value="templateQuery" Label="@L["Search"]" />
                 <dl class="ci-facts">
                     @foreach (var type in MatchingTypes(templateQuery))
                     {
@@ -406,15 +404,15 @@
     <ChildContent>
         <ErrorSummary Issues="WebhookIssues" Attempt="ValidationAttempt" />
         <div class="ci-form-grid" style="--ci-min:220px">
-            <TextField @bind-Value="hookName" Label="@L["Name"]" MaxLength="100" Required="true" Immediate="true" Id="ntf-hook-name" Error="@ErrorFor("name")" data-testid="ntf-hook-name" />
-            <Select TValue="string" @bind-Value="hookFormat" Label="@L["NtfWebhookFormat"]" Id="ntf-hook-format" Error="@ErrorFor("format")" data-testid="ntf-hook-format">
+            <TextField data-ui-id="admin.notifications.webhook-dialog.name" @bind-Value="hookName" Label="@L["Name"]" MaxLength="100" Required="true" Immediate="true" Id="ntf-hook-name" Error="@ErrorFor("name")" data-testid="ntf-hook-name" />
+            <Select data-ui-id="admin.notifications.webhook-dialog.format" TValue="string" @bind-Value="hookFormat" Label="@L["NtfWebhookFormat"]" Id="ntf-hook-format" Error="@ErrorFor("format")" data-testid="ntf-hook-format">
                 @foreach (var format in WebhookFormats.All)
                 {
                     <SelectOption Value="@format">@NotificationUi.FormatName(L, format)</SelectOption>
                 }
             </Select>
         </div>
-        <TextField @bind-Value="hookUrl" Label="@L["NtfWebhookUrl"]" Type="url" Mono="true" Immediate="true" Required="@(editing is null)" AutoComplete="off" Id="ntf-hook-url"
+        <TextField data-ui-id="admin.notifications.webhook-dialog.url" @bind-Value="hookUrl" Label="@L["NtfWebhookUrl"]" Type="url" Mono="true" Immediate="true" Required="@(editing is null)" AutoComplete="off" Id="ntf-hook-url"
                    Placeholder="@(editing is null ? "https://" : L["NtfWebhookUrlKeep", editing.Display].Value)" HelperText="@L["NtfWebhookUrlHint"]" Error="@ErrorFor("url")"
                    data-testid="ntf-hook-url" />
         @if (hookFormat == WebhookFormats.Teams)
@@ -422,31 +420,31 @@
             <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info">@L["NtfTeamsHint"]</Callout>
         }
         <div class="ci-form-grid" style="--ci-min:220px">
-            <TextField @bind-Value="hookHeaderName" Label="@L["NtfSecretHeaderName"]" Mono="true" Placeholder="X-Webhook-Token" Id="ntf-hook-header" Error="@ErrorFor("secretHeaderName")" />
-            <TextField @bind-Value="hookHeaderValue" Type="password" Label="@L["NtfSecretHeaderValue"]" AutoComplete="new-password" Id="ntf-hook-header-value"
+            <TextField Immediate="true" data-ui-id="admin.notifications.webhook-dialog.secret-header-name" @bind-Value="hookHeaderName" Label="@L["NtfSecretHeaderName"]" Mono="true" Placeholder="X-Webhook-Token" Id="ntf-hook-header" Error="@ErrorFor("secretHeaderName")" />
+            <TextField Immediate="true" data-ui-id="admin.notifications.webhook-dialog.secret-header-value" @bind-Value="hookHeaderValue" Type="password" Label="@L["NtfSecretHeaderValue"]" AutoComplete="new-password" Id="ntf-hook-header-value"
                        Placeholder="@(editing?.HasSecretHeader == true ? L["NtfSecretStored"].Value : null)" Error="@ErrorFor("secretHeaderValue")" />
-            <TextField @bind-Value="hookSigningKey" Type="password" Label="@L["NtfSigningKey"]" AutoComplete="new-password" Id="ntf-hook-signing"
+            <TextField Immediate="true" data-ui-id="admin.notifications.webhook-dialog.signing-key" @bind-Value="hookSigningKey" Type="password" Label="@L["NtfSigningKey"]" AutoComplete="new-password" Id="ntf-hook-signing"
                        Placeholder="@(editing?.HasSigningKey == true ? L["NtfSecretStored"].Value : null)" HelperText="@L["NtfSigningKeyHint"]" Error="@ErrorFor("secret")" />
-            <Select TValue="string" @bind-Value="hookSeverity" Label="@L["NtfMinSeverity"]" Id="ntf-hook-severity">
+            <Select data-ui-id="admin.notifications.webhook-dialog.min-severity" TValue="string" @bind-Value="hookSeverity" Label="@L["NtfMinSeverity"]" Id="ntf-hook-severity">
                 <SelectOption Value="@NotificationSeverities.Info">@L["SeverityInfo"]</SelectOption>
                 <SelectOption Value="@NotificationSeverities.Warning">@L["SeverityWarning"]</SelectOption>
                 <SelectOption Value="@NotificationSeverities.Critical">@L["SeverityCritical"]</SelectOption>
             </Select>
-            <Select TValue="string" @bind-Value="hookLanguage" Label="@L["NtfMessageLanguage"]" Id="ntf-hook-language">
+            <Select data-ui-id="admin.notifications.webhook-dialog.language" TValue="string" @bind-Value="hookLanguage" Label="@L["NtfMessageLanguage"]" Id="ntf-hook-language">
                 @foreach (var language in UiLanguages.All)
                 {
                     <SelectOption Value="@language.Code">@language.NativeName</SelectOption>
                 }
             </Select>
-            <Checkbox Switch="true" @bind-Value="hookEnabled" Label="@L["Enabled"]" />
+            <Checkbox data-ui-id="admin.notifications.webhook-dialog.enabled" Switch="true" @bind-Value="hookEnabled" Label="@L["Enabled"]" />
         </div>
         @if (editing is not null && (editing.HasSecretHeader || editing.HasSigningKey))
         {
-            <Checkbox @bind-Value="hookClearSecrets" Label="@L["NtfRemoveWebhookSecrets"]" />
+            <Checkbox data-ui-id="admin.notifications.webhook-dialog.remove-secrets" @bind-Value="hookClearSecrets" Label="@L["NtfRemoveWebhookSecrets"]" />
         }
         <fieldset class="ci-ntf-types">
             <legend>@L["NtfEventTypes"]</legend>
-            <Checkbox Switch="true" @bind-Value="hookAllTypes" Label="@L["NtfAllTypes"]" data-testid="ntf-hook-all-types" />
+            <Checkbox data-ui-id="admin.notifications.webhook-dialog.event-types.all" Switch="true" @bind-Value="hookAllTypes" Label="@L["NtfAllTypes"]" data-testid="ntf-hook-all-types" />
             @if (!hookAllTypes)
             {
                 @foreach (var group in NotificationGroups.All.Where(g => NotificationCatalog.Offered(TypeAvailability).Any(t => t.Group == g)))
@@ -455,7 +453,7 @@
                         <p class="ci-small ci-text-2">@NotificationUi.GroupName(L, group)</p>
                         @foreach (var type in NotificationCatalog.Offered(TypeAvailability).Where(t => t.Group == group))
                         {
-                            <Checkbox Value="@hookTypes.Contains(type.Id)" ValueChanged="v => Toggle(hookTypes, type.Id, v)" Label="@NotificationUi.TypeName(L, type)" />
+                            <Checkbox data-ui-id="admin.notifications.webhook-dialog.event-types.option" data-ui-key="@type.Id" Value="@hookTypes.Contains(type.Id)" ValueChanged="v => Toggle(hookTypes, type.Id, v)" Label="@NotificationUi.TypeName(L, type)" />
                         }
                     </div>
                 }
@@ -537,12 +535,23 @@
         loadFailed = !ok;
     }
 
-    private void Bind(NotificationAdminView loaded)
+    private void Bind(NotificationAdminView loaded, bool keepChannels = false, bool keepMatrix = false)
     {
         view = loaded;
+        if (!keepChannels) BindChannels(loaded);
+        if (!keepMatrix) BindMatrix(loaded);
+    }
+
+    private void BindChannels(NotificationAdminView loaded)
+    {
         form = loaded.Settings.Clone();
+        this.channelBaseline = System.Text.Json.JsonSerializer.Serialize(form);
         smtpPassword = telegramToken = null;
         removeSmtpPassword = removeTelegramToken = false;
+    }
+
+    private void BindMatrix(NotificationAdminView loaded)
+    {
         rows.Clear();
         foreach (var type in loaded.Types)
             rows[type.Id] = new NotificationTypeRow { AdministratorsOnly = type.AdministratorsOnly, Mandatory = type.Mandatory, Channels = new HashSet<string>(type.DefaultChannels, StringComparer.Ordinal) };
@@ -552,6 +561,8 @@
             var policy = loaded.Settings.ChannelPolicyFor(channel);
             channels[channel] = new ChannelPolicy { AllowUsers = policy.AllowUsers, MinSeverity = policy.MinSeverity };
         }
+        this.savedMatrix = this.MatrixDraft;
+
     }
 
     private IReadOnlyList<ValidationIssue> SettingsIssues => IssuesFor(
@@ -596,13 +607,15 @@
         if (form is null) return;
         saving = true;
         var settings = form.Clone();
+        settings.Types = view!.Settings.Types;
+        settings.Channels = view.Settings.Channels;
         var update = new NotificationSettingsUpdate
         {
             Settings = settings,
             SmtpPassword = removeSmtpPassword ? "" : string.IsNullOrEmpty(smtpPassword) ? null : smtpPassword,
             TelegramBotToken = removeTelegramToken ? "" : string.IsNullOrWhiteSpace(telegramToken) ? null : telegramToken.Trim(),
         };
-        if (await TryAsync(async () => Bind(await QueryAdminAsync((sp, scope, ct) => sp.Get<NotificationAdminService>().SaveAsync(scope, update, ct)))))
+        if (await TryAsync(async () => Bind(await QueryAdminAsync((sp, scope, ct) => sp.Get<NotificationAdminService>().SaveAsync(scope, update, ct)), keepMatrix: true)))
         {
             Toast.Success(L["NtfSaved"]);
             announcement = L["NtfSaved"];
@@ -631,7 +644,7 @@
             };
         }
         settings.Channels = channels.ToDictionary(c => c.Key, c => new ChannelPolicy { AllowUsers = c.Value.AllowUsers, MinSeverity = c.Value.MinSeverity }, StringComparer.Ordinal);
-        if (await TryAsync(async () => Bind(await QueryAdminAsync((sp, scope, ct) => sp.Get<NotificationAdminService>().SaveAsync(scope, new NotificationSettingsUpdate { Settings = settings }, ct)))))
+        if (await TryAsync(async () => Bind(await QueryAdminAsync((sp, scope, ct) => sp.Get<NotificationAdminService>().SaveAsync(scope, new NotificationSettingsUpdate { Settings = settings }, ct)), keepChannels: true)))
         {
             Toast.Success(L["NtfSaved"]);
             announcement = L["NtfSaved"];

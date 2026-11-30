@@ -7,11 +7,8 @@
 
 <BrandedPageTitle>@L["NavSignInMethods"]</BrandedPageTitle>
 
-<div class="ci-page">
-    <PageHeader Title="@L["NavSignInMethods"]" Subtitle="@L["SignInPolicySubtitle"]">
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Disabled="saving">@L["DiscardChanges"]</Button>
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(policy is null)" data-testid="sign-in-policy-save">@L["Save"]</Button>
-    </PageHeader>
+<div class="ci-page" data-ui-id="admin.sign-in">
+    <PageHeader Title="@L["NavSignInMethods"]" Subtitle="@L["SignInPolicySubtitle"]" />
 
     @if (policy is null)
     {
@@ -19,16 +16,16 @@
     }
     else
     {
-        <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+        <ErrorSummary Id="settings-errors" Issues="Issues" Attempt="ValidationAttempt" />
         <div class="ci-grid-2">
             <Section Title="@L["SignInPolicyRequirement"]" Description="@L["SignInPolicyRequirementHint"]" ErrorCount="@ErrorCountFor("requirement", "rememberDeviceDays")"
                      data-testid="sign-in-policy-requirement">
-                <RadioCards TValue="TwoFactorRequirement" Label="@L["SignInPolicyRequirement"]" HideLabel="true" Options="RequirementOptions" @bind-Value="policy.Requirement" />
+                <RadioCards UiId="admin.sign-in.requirement.option" TValue="TwoFactorRequirement" Label="@L["SignInPolicyRequirement"]" HideLabel="true" Options="RequirementOptions" @bind-Value="policy.Requirement" />
                 @if (ErrorFor("requirement") is { } requirementError)
                 {
                     <p class="ci-field-error" role="alert">@requirementError</p>
                 }
-                <NumberField TValue="int" @bind-Value="policy.RememberDeviceDays" Label="@L["SignInPolicyRememberDays"]" Min="0" Max="@SignInPolicy.MaxRememberDeviceDays.ToString()"
+                <NumberField Immediate="true" data-ui-id="admin.sign-in.requirement.remember-days" TValue="int" @bind-Value="policy.RememberDeviceDays" Label="@L["SignInPolicyRememberDays"]" Min="0" Max="@SignInPolicy.MaxRememberDeviceDays.ToString()"
                              HelperText="@L["SignInPolicyRememberDaysHint"]" Id="sign-in-remember-days" Error="@ErrorFor("rememberDeviceDays")" />
                 @if (coverage is { } c)
                 {
@@ -37,17 +34,17 @@
                 <p class="ci-small ci-muted">@L["SignInPolicyScope"]</p>
             </Section>
             <Section Title="@L["SignInPolicyMethods"]" Description="@L["SignInPolicyMethodsHint"]" ErrorCount="@ErrorCountFor("allowSms")" data-testid="sign-in-policy-methods">
-                <Checkbox Switch="true" @bind-Value="policy.AllowAuthenticatorApp" Label="@L["SignInKindAuthenticator"]" Description="@L["SignInPolicyAuthenticatorHint"]"
+                <Checkbox data-ui-id="admin.sign-in.methods.authenticator" Switch="true" @bind-Value="policy.AllowAuthenticatorApp" Label="@L["SignInKindAuthenticator"]" Description="@L["SignInPolicyAuthenticatorHint"]"
                           Id="sign-in-allow-authenticator" />
-                <Checkbox Switch="true" @bind-Value="policy.AllowPasskeys" Label="@L["SignInKindPasskey"]" Description="@L["SignInPolicyPasskeysHint"]" Id="sign-in-allow-passkeys" />
-                <Checkbox Switch="true" @bind-Value="policy.AllowEmailCodes" Label="@L["SignInKindEmail"]" Description="@L[emailWorks ? "SignInPolicyEmailHint" : "SignInPolicyEmailUnavailable"]"
+                <Checkbox data-ui-id="admin.sign-in.methods.passkeys" Switch="true" @bind-Value="policy.AllowPasskeys" Label="@L["SignInKindPasskey"]" Description="@L["SignInPolicyPasskeysHint"]" Id="sign-in-allow-passkeys" />
+                <Checkbox data-ui-id="admin.sign-in.methods.email-codes" Switch="true" @bind-Value="policy.AllowEmailCodes" Label="@L["SignInKindEmail"]" Description="@L[emailWorks ? "SignInPolicyEmailHint" : "SignInPolicyEmailUnavailable"]"
                           Id="sign-in-allow-email" />
-                <Checkbox Switch="true" @bind-Value="policy.AllowSms" Label="@L["SignInKindSms"]" Description="@L["SignInPolicySmsHint"]" Id="sign-in-allow-sms" />
+                <Checkbox data-ui-id="admin.sign-in.methods.sms" Switch="true" @bind-Value="policy.AllowSms" Label="@L["SignInKindSms"]" Description="@L["SignInPolicySmsHint"]" Id="sign-in-allow-sms" />
                 @if (ErrorFor("allowSms") is { } smsError)
                 {
                     <p class="ci-field-error" role="alert">@smsError</p>
                 }
-                <Checkbox Switch="true" @bind-Value="policy.AllowSignInLinks" Label="@L["SignInPolicyLinks"]"
+                <Checkbox data-ui-id="admin.sign-in.methods.sign-in-links" Switch="true" @bind-Value="policy.AllowSignInLinks" Label="@L["SignInPolicyLinks"]"
                           Description="@L[linksWork ? "SignInPolicyLinksHint" : "SignInPolicyLinksUnavailable"]" Id="sign-in-allow-links" />
                 @if (!emailWorks)
                 {
@@ -58,7 +55,7 @@
         <Section Title="@L["SmsProviderTitle"]" Description="@L["SmsProviderHint"]" ErrorCount="@ErrorCountFor("sms.provider", "sms.twilioAccountSid", "sms.twilioFrom", "sms.httpUrl", "sms.httpAuthHeader", "sms.httpBody", "sms.testTo")"
                  data-testid="sign-in-sms-provider">
             <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["SmsWeakestFactor"]</Callout>
-            <Select TValue="string" @bind-Value="policy.Sms.Provider" Label="@L["SmsProvider"]" Id="sms-provider" Error="@ErrorFor("sms.provider")">
+            <Select data-ui-id="admin.sign-in.sms.provider" TValue="string" @bind-Value="policy.Sms.Provider" Label="@L["SmsProvider"]" Id="sms-provider" Error="@ErrorFor("sms.provider")">
                 <SelectOption Value="@SmsProviders.None">@L["SmsProviderNone"]</SelectOption>
                 <SelectOption Value="@SmsProviders.Twilio">@("Twilio")</SelectOption>
                 <SelectOption Value="@SmsProviders.Http">@L["SmsProviderHttp"]</SelectOption>
@@ -66,39 +63,39 @@
             @if (policy.Sms.Provider == SmsProviders.Twilio)
             {
                 <div class="ci-form-grid" style="--ci-min:240px">
-                    <TextField @bind-Value="policy.Sms.TwilioAccountSid" Label="@L["SmsTwilioAccountSid"]" Mono="true" MaxLength="64" Immediate="true" Id="sms-twilio-sid"
+                    <TextField data-ui-id="admin.sign-in.sms.twilio" @bind-Value="policy.Sms.TwilioAccountSid" Label="@L["SmsTwilioAccountSid"]" Mono="true" MaxLength="64" Immediate="true" Id="sms-twilio-sid"
                                Error="@ErrorFor("sms.twilioAccountSid")" />
-                    <TextField @bind-Value="policy.Sms.TwilioFrom" Label="@L["SmsTwilioFrom"]" Mono="true" MaxLength="64" Immediate="true" Id="sms-twilio-from"
+                    <TextField data-ui-id="admin.sign-in.sms.twilio" @bind-Value="policy.Sms.TwilioFrom" Label="@L["SmsTwilioFrom"]" Mono="true" MaxLength="64" Immediate="true" Id="sms-twilio-from"
                                Error="@ErrorFor("sms.twilioFrom")" HelperText="@L["SmsTwilioFromHint"]" />
-                    <TextField @bind-Value="twilioToken" Type="password" Label="@L["SmsTwilioToken"]" MaxLength="512" Immediate="true" AutoComplete="off" Id="sms-twilio-token"
+                    <TextField data-ui-id="admin.sign-in.sms.twilio" @bind-Value="twilioToken" Type="password" Label="@L["SmsTwilioToken"]" MaxLength="512" Immediate="true" AutoComplete="off" Id="sms-twilio-token"
                                HelperText="@L[twilioTokenStored ? "SmsSecretStored" : "SmsSecretMissing"]" />
                 </div>
             }
             else if (policy.Sms.Provider == SmsProviders.Http)
             {
                 <div class="ci-form-grid" style="--ci-min:240px">
-                    <TextField @bind-Value="policy.Sms.HttpUrl" Label="@L["SmsHttpUrl"]" Mono="true" MaxLength="2000" Immediate="true" Id="sms-http-url" Error="@ErrorFor("sms.httpUrl")"
+                    <TextField data-ui-id="admin.sign-in.sms.http" @bind-Value="policy.Sms.HttpUrl" Label="@L["SmsHttpUrl"]" Mono="true" MaxLength="2000" Immediate="true" Id="sms-http-url" Error="@ErrorFor("sms.httpUrl")"
                                HelperText="@L["SmsHttpPlaceholders", "{to}", "{message}"]" />
-                    <Select TValue="string" @bind-Value="policy.Sms.HttpMethod" Label="@L["SmsHttpMethod"]" Id="sms-http-method">
+                    <Select data-ui-id="admin.sign-in.sms.http" TValue="string" @bind-Value="policy.Sms.HttpMethod" Label="@L["SmsHttpMethod"]" Id="sms-http-method">
                         <SelectOption Value="@("POST")">POST</SelectOption>
                         <SelectOption Value="@("GET")">GET</SelectOption>
                     </Select>
-                    <Select TValue="string" @bind-Value="policy.Sms.HttpContentType" Label="@L["SmsHttpContentType"]" Id="sms-http-content-type">
+                    <Select data-ui-id="admin.sign-in.sms.http" TValue="string" @bind-Value="policy.Sms.HttpContentType" Label="@L["SmsHttpContentType"]" Id="sms-http-content-type">
                         <SelectOption Value="@("application/json")">@("application/json")</SelectOption>
                         <SelectOption Value="@("application/x-www-form-urlencoded")">@("application/x-www-form-urlencoded")</SelectOption>
                     </Select>
-                    <TextField @bind-Value="policy.Sms.HttpAuthHeader" Label="@L["SmsHttpAuthHeader"]" Mono="true" MaxLength="100" Immediate="true" Id="sms-http-header"
+                    <TextField data-ui-id="admin.sign-in.sms.http" @bind-Value="policy.Sms.HttpAuthHeader" Label="@L["SmsHttpAuthHeader"]" Mono="true" MaxLength="100" Immediate="true" Id="sms-http-header"
                                Error="@ErrorFor("sms.httpAuthHeader")" Placeholder="Authorization" />
-                    <TextField @bind-Value="httpAuthValue" Type="password" Label="@L["SmsHttpAuthValue"]" MaxLength="512" Immediate="true" AutoComplete="off" Id="sms-http-value"
+                    <TextField data-ui-id="admin.sign-in.sms.http" @bind-Value="httpAuthValue" Type="password" Label="@L["SmsHttpAuthValue"]" MaxLength="512" Immediate="true" AutoComplete="off" Id="sms-http-value"
                                HelperText="@L[httpValueStored ? "SmsSecretStored" : "SmsSecretMissing"]" />
                 </div>
-                <TextField @bind-Value="policy.Sms.HttpBody" Label="@L["SmsHttpBody"]" Mono="true" Lines="4" MaxLength="4000" Immediate="true" Id="sms-http-body"
+                <TextField data-ui-id="admin.sign-in.sms.http" @bind-Value="policy.Sms.HttpBody" Label="@L["SmsHttpBody"]" Mono="true" Lines="4" MaxLength="4000" Immediate="true" Id="sms-http-body"
                            Error="@ErrorFor("sms.httpBody")" HelperText="@L["SmsHttpPlaceholders", "{to}", "{message}"]" />
             }
             @if (policy.Sms.Provider != SmsProviders.None)
             {
                 <div class="ci-cluster ci-sms-test">
-                    <TextField @bind-Value="testTo" Label="@L["SmsTestTo"]" Type="tel" MaxLength="40" Immediate="true" Placeholder="+41 79 123 45 67" Id="sms-test-to"
+                    <TextField data-ui-id="admin.sign-in.sms.test" @bind-Value="testTo" Label="@L["SmsTestTo"]" Type="tel" MaxLength="40" Immediate="true" Placeholder="+41 79 123 45 67" Id="sms-test-to"
                                Error="@ErrorFor("sms.testTo")" />
                     <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Send" OnClick="TestSmsAsync" Loading="testing" Disabled="@string.IsNullOrWhiteSpace(testTo)"
                             data-testid="sms-test">@L["SmsTest"]</Button>
@@ -112,6 +109,7 @@
                 <p class="ci-small ci-muted">@L["SmsTestRequired"]</p>
             }
         </Section>
+        <SettingsSaveBar UiId="admin.sign-in.save-bar" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="LoadAsync" ErrorCount="@Issues.Count" SaveId="admin.sign-in.save" DiscardId="admin.sign-in.discard" SaveTestId="sign-in-policy-save" />
     }
 </div>
 
@@ -170,6 +168,7 @@
             httpValueStored = await WithServicesAsync((sp, ct) => sp.Get<SignInPolicyStore>().HasSecretAsync(SignInSecrets.SmsHttpAuthValue, ct));
             smsTest = await WithServicesAsync((sp, ct) => sp.Get<SignInPolicyStore>().GetSmsTestAsync(ct));
             twilioToken = httpAuthValue = null;
+            this.savedDraft = System.Text.Json.JsonSerializer.Serialize(policy);
             linksWork = await WithServicesAsync((sp, ct) =>
             {
                 // In local mode links may point to this server's own address when no public address is configured.

@@ -379,6 +379,10 @@ public sealed partial class DocsPartC
             { "telegram", "[data-testid=myntf-telegram]" },
             { "inapp", "[data-testid=myntf-inapp]" },
         });
+        await page.Locator("[data-ui-id='account.notifications.subscriptions.matrix.cell']:enabled").First.ClickAsync();
+        await DetailAsync(page, variant, "my-notifications/subscription-save-bar", "[data-ui-id='account.notifications.subscriptions.save-bar']");
+        await page.Locator("[data-ui-id='account.notifications.subscriptions.save-bar.discard']").ClickAsync();
+        await page.Locator("[data-ui-id='account.notifications.subscriptions.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await DetailAsync(page, variant, "my-notifications/matrix", ".ci-page > section.ci-section >> nth=1", new Regions
         {
             { "reset", ".ci-section-actions" },
@@ -386,6 +390,10 @@ public sealed partial class DocsPartC
             { "group", "[data-testid=myntf-matrix] tr.ci-myntf-group" },
             { "row", "[data-testid=myntf-row]" },
         }, focus: true);
+        await page.Locator("[data-ui-id='account.notifications.quiet-hours.enabled']").ClickAsync();
+        await DetailAsync(page, variant, "my-notifications/quiet-save-bar", "[data-ui-id='account.notifications.quiet-hours.save-bar']");
+        await page.Locator("[data-ui-id='account.notifications.quiet-hours.save-bar.discard']").ClickAsync();
+        await page.Locator("[data-ui-id='account.notifications.quiet-hours.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await DetailAsync(page, variant, "my-notifications/quiet-hours", ".ci-page > section.ci-section >> nth=2", new Regions
         {
             { "enabled", ".ci-form-grid > :nth-child(1)" },

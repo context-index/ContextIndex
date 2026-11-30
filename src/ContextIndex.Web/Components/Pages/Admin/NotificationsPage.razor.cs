@@ -6,6 +6,22 @@ namespace ContextIndex.Web.Components.Pages.Admin;
 
 public partial class NotificationsPage
 {
+    private string? savedMatrix;
+    private string MatrixDraft => System.Text.Json.JsonSerializer.Serialize(new { this.rows, this.channels });
+    private bool MatrixDirty => this.view is not null && this.MatrixDraft != this.savedMatrix;
+    private bool ChannelsDirty => this.view is not null && (this.removeSmtpPassword || this.removeTelegramToken ||
+        !string.IsNullOrEmpty(this.smtpPassword) || !string.IsNullOrEmpty(this.telegramToken) ||
+        this.channelBaseline != System.Text.Json.JsonSerializer.Serialize(this.form));
+    private string? channelBaseline;
+
+    private void DiscardChannels()
+    {
+        this.FieldErrors.Clear();
+        this.BindChannels(this.view!);
+    }
+
+    private void DiscardMatrix() => this.BindMatrix(this.view!);
+
     internal static readonly PageTab[] Views =
     [
         new("channels", "NtfTabChannels") { Icon = Icons.Send },

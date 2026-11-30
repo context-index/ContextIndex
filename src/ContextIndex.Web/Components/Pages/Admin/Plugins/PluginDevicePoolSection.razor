@@ -46,7 +46,7 @@
                         {
                             <li class="ci-pool-device @(device.Usable ? null : "is-unusable")" data-testid="device-pool-device" data-device="@device.Id"
                                 data-ui-id="admin.ai-models.hardware.device-pool.device" data-ui-key="@device.Id">
-                                <Checkbox Value="@IsChecked(device)" ValueChanged="v => Toggle(device, v)" Disabled="@(busy || allDevices || !device.Usable)"
+                                <Checkbox data-ui-key="@device.Id" data-ui-id="admin.ai-models.hardware.device-pool.device.check" Value="@IsChecked(device)" ValueChanged="v => Toggle(device, v)" Disabled="@(busy || allDevices || !device.Usable)"
                                           Label="@device.Name" data-testid="device-pool-device-check" />
                                 <div class="ci-cluster ci-pool-badges">
                                     <Badge Tone="Tone.Info" data-testid="device-pool-kind">@KindLabel(device.Kind)</Badge>
@@ -89,11 +89,11 @@
                     </ul>
                     @if (!allDevices && selected.Count == 0)
                     {
-                        <p class="ci-field-error" data-testid="device-pool-none">@L["DevicePoolChooseOne"]</p>
+                        <p class="ci-field-error" id="pool-selection-error" tabindex="-1" data-testid="device-pool-none">@L["DevicePoolChooseOne"]</p>
                     }
                     <div class="ci-cluster">
-                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Check" OnClick="SaveAsync" Disabled="@(busy || !Changed || (!allDevices && selected.Count == 0))"
-                                data-testid="device-pool-save" data-ui-id="admin.ai-models.hardware.device-pool.save">@L["Save"]</Button>
+                        <SettingsSaveBar GuardTabChanges="true" UiId="admin.ai-models.hardware.device-pool.save-bar" Dirty="Changed" Busy="busy" Save="SaveAsync" Discard="@(() => Apply(overview!))"
+                         SaveTestId="device-pool-save" SaveId="admin.ai-models.hardware.device-pool.save" SaveDisabled="@(!allDevices && selected.Count == 0)" ErrorCount="@(!allDevices && selected.Count == 0 ? 1 : 0)" SummaryId="pool-selection-error" />
                     </div>
                 }
             </div>

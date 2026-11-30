@@ -9,13 +9,13 @@
 
 <BrandedPageTitle>@L["DatabaseConnections"]</BrandedPageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="admin.database-connections">
     <PageHeader Title="@L["DatabaseConnections"]" Subtitle="@L["DatabaseConnectionsSubtitle"]" />
 
     <div class="ci-page-grid ci-page-grid-wide-aside">
         <div class="ci-stack">
-            <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
-            <Section Title="@L["PostgresConnection"]" Description="@L["PostgresConnectorHint"]" data-testid="postgres-connector" ErrorCount="@Issues.Count">
+            <ErrorSummary Id="connector-errors" Issues="Issues" Attempt="ValidationAttempt" />
+            <Section Title="@L["PostgresConnection"]" data-ui-id="admin.database-connections.postgres-connection" Description="@L["PostgresConnectorHint"]" data-testid="postgres-connector" ErrorCount="@Issues.Count">
                 <Actions>
                     @if (profile is null)
                     {
@@ -36,31 +36,31 @@
                     }
                     <p class="ci-help">@L["OneProfilePerConnector"]</p>
                     <div class="ci-form-grid" style="--ci-min:220px">
-                        <TextField Value="@L["StoragePostgreSql"]" Label="@L["ConnectionName"]" ReadOnly="true" HelperText="@L["ConnectionNameFixed"]" />
-                        <TextField @bind-Value="host" Immediate="true" Label="@L["HostOrIp"]" Required="true" MaxLength="253" Mono="true" AutoComplete="off" Id="pg-host" Error="@ErrorFor("host")" />
-                        <NumberField TValue="int" @bind-Value="port" Label="@L["Port"]" Min="1" Max="65535" Id="pg-port" Error="@ErrorFor("port")" />
-                        <TextField @bind-Value="username" Immediate="true" Label="@L["ProvisioningUser"]" Required="true" MaxLength="63" Mono="true" AutoComplete="off"
+                        <TextField Value="@L["StoragePostgreSql"]" Label="@L["ConnectionName"]" data-ui-id="admin.database-connections.postgres-connection.connection-name" ReadOnly="true" HelperText="@L["ConnectionNameFixed"]" />
+                        <TextField @bind-Value="host" Immediate="true" Label="@L["HostOrIp"]" data-ui-id="admin.database-connections.postgres-connection.host" Required="true" MaxLength="253" Mono="true" AutoComplete="off" Id="pg-host" Error="@ErrorFor("host")" />
+                        <NumberField Immediate="true" TValue="int" @bind-Value="port" Label="@L["Port"]" data-ui-id="admin.database-connections.postgres-connection.port" Min="1" Max="65535" Id="pg-port" Error="@ErrorFor("port")" />
+                        <TextField @bind-Value="username" Immediate="true" Label="@L["ProvisioningUser"]" data-ui-id="admin.database-connections.postgres-connection.provisioning-user" Required="true" MaxLength="63" Mono="true" AutoComplete="off"
                                    HelperText="@L["ProvisioningUserHint"]" Id="pg-username" Error="@ErrorFor("username")" />
-                        <TextField @bind-Value="password" Immediate="true" Label="@L["Password"]" Type="password" MaxLength="1024" AutoComplete="new-password"
+                        <TextField @bind-Value="password" Immediate="true" Label="@L["Password"]" data-ui-id="admin.database-connections.postgres-connection.password" Type="password" MaxLength="1024" AutoComplete="new-password"
                                    Placeholder="@(profile?.HasPassword == true ? L["PasswordStoredPlaceholder"].Value : null)"
                                    HelperText="@(profile?.HasPassword == true ? L["PasswordKeepHint"] : L["PasswordRequiredHint"])" Id="pg-password" Error="@ErrorFor("password")" />
-                        <TextField @bind-Value="runtimeUsername" Immediate="true" Label="@L["RuntimeUser"]" MaxLength="63" Mono="true" AutoComplete="off"
+                        <TextField @bind-Value="runtimeUsername" Immediate="true" Label="@L["RuntimeUser"]" data-ui-id="admin.database-connections.postgres-connection.runtime-user" MaxLength="63" Mono="true" AutoComplete="off"
                                    HelperText="@L["RuntimeUserHint"]" Id="pg-runtime-username" Error="@ErrorFor("runtimeUsername")" />
-                        <TextField @bind-Value="runtimePassword" Immediate="true" Label="@L["RuntimePassword"]" Type="password" MaxLength="1024" AutoComplete="new-password"
+                        <TextField @bind-Value="runtimePassword" Immediate="true" Label="@L["RuntimePassword"]" data-ui-id="admin.database-connections.postgres-connection.runtime-password" Type="password" MaxLength="1024" AutoComplete="new-password"
                                    Placeholder="@(profile?.HasRuntimePassword == true ? L["PasswordStoredPlaceholder"].Value : null)" Disabled="@string.IsNullOrWhiteSpace(runtimeUsername)"
                                    Id="pg-runtime-password" Error="@ErrorFor("runtimePassword")" />
-                        <Select TValue="string" @bind-Value="sslMode" Label="@L["TlsMode"]" HelperText="@L["TlsModeHint"]" Id="pg-ssl-mode" Error="@ErrorFor("sslMode")">
+                        <Select TValue="string" @bind-Value="sslMode" Label="@L["TlsMode"]" data-ui-id="admin.database-connections.postgres-connection.tls-mode" HelperText="@L["TlsModeHint"]" Id="pg-ssl-mode" Error="@ErrorFor("sslMode")">
                             <SelectOption Value="@ConnectorSslModes.Require">@L["TlsRequire"]</SelectOption>
                             <SelectOption Value="@ConnectorSslModes.Prefer">@L["TlsPrefer"]</SelectOption>
                             <SelectOption Value="@ConnectorSslModes.Disable">@L["TlsDisable"]</SelectOption>
                         </Select>
-                        <Select TValue="string" @bind-Value="certificateValidation" Label="@L["CertificateValidation"]" Disabled="@(sslMode != ConnectorSslModes.Require)"
+                        <Select TValue="string" @bind-Value="certificateValidation" Label="@L["CertificateValidation"]" data-ui-id="admin.database-connections.postgres-connection.certificate-validation" Disabled="@(sslMode != ConnectorSslModes.Require)"
                                 Id="pg-certificate-validation" Error="@ErrorFor("certificateValidation")">
                             <SelectOption Value="@ConnectorCertificateValidation.Full">@L["ValidateFull"]</SelectOption>
                             <SelectOption Value="@ConnectorCertificateValidation.CertificateAuthority">@L["ValidateCa"]</SelectOption>
                             <SelectOption Value="@ConnectorCertificateValidation.None">@L["ValidateNone"]</SelectOption>
                         </Select>
-                        <Select TValue="string" @bind-Value="rootCertificate" Label="@L["RootCertificate"]" HelperText="@L["RootCertificateHint"]"
+                        <Select TValue="string" @bind-Value="rootCertificate" Label="@L["RootCertificate"]" data-ui-id="admin.database-connections.postgres-connection.root-certificate" HelperText="@L["RootCertificateHint"]"
                                 Disabled="@(sslMode != ConnectorSslModes.Require || certificateValidation == ConnectorCertificateValidation.None)" Id="pg-root-certificate-file" Error="@ErrorFor("rootCertificateFile")">
                             <SelectOption Value="@((string?)null)">@L["SystemTrustStore"]</SelectOption>
                             @foreach (var file in certificates)
@@ -68,14 +68,13 @@
                                 <SelectOption Value="@file">@file</SelectOption>
                             }
                         </Select>
-                        <NumberField TValue="int" @bind-Value="connectTimeout" Label="@L["ConnectionTimeout"]" Min="1" Max="300" Suffix="@L["SecondsShort"]" Id="pg-connect-timeout-seconds" Error="@ErrorFor("connectTimeoutSeconds")" />
-                        <TextField @bind-Value="maintenanceDatabase" Immediate="true" Label="@L["MaintenanceDatabase"]" MaxLength="63" Mono="true" HelperText="@L["MaintenanceDatabaseHint"]"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="connectTimeout" Label="@L["ConnectionTimeout"]" data-ui-id="admin.database-connections.postgres-connection.connect-timeout" Min="1" Max="300" Suffix="@L["SecondsShort"]" Id="pg-connect-timeout-seconds" Error="@ErrorFor("connectTimeoutSeconds")" />
+                        <TextField @bind-Value="maintenanceDatabase" Immediate="true" Label="@L["MaintenanceDatabase"]" data-ui-id="admin.database-connections.postgres-connection.maintenance-database" MaxLength="63" Mono="true" HelperText="@L["MaintenanceDatabaseHint"]"
                                    Id="pg-maintenance-database" Error="@ErrorFor("maintenanceDatabase")" />
                     </div>
-                    <Checkbox Label="@L["AllowProvisioningProbe"]" Description="@L["AllowProvisioningProbeHint"]" @bind-Value="allowProbe" />
+                    <Checkbox Label="@L["AllowProvisioningProbe"]" data-ui-id="admin.database-connections.postgres-connection.allow-probe" Description="@L["AllowProvisioningProbeHint"]" @bind-Value="allowProbe" />
                     <div class="ci-cluster">
                         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" OnClick="TestDraftAsync" Loading="testing" Disabled="@(!supported)">@L["TestConnection"]</Button>
-                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(!supported)">@L["SaveChanges"]</Button>
                         @if (profile is not null)
                         {
                             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="RetestAsync" Loading="testing">@L["RetestConnection"]</Button>
@@ -101,11 +100,12 @@
                     {
                         <ConnectorChecks Report="report" OnRetest="TestDraftAsync" Retesting="testing" />
                     }
+                    <SettingsSaveBar UiId="admin.database-connections.postgres-connection.save-bar" SaveId="admin.database-connections.postgres-connection.save" Dirty="ConnectorChanged" Save="SaveAsync" Discard="DiscardConnector" SaveLabel="@L["SaveChanges"]" Busy="saving" SaveDisabled="@(!supported)" ErrorCount="Issues.Count" SummaryId="connector-errors" />
                 </ChildContent>
             </Section>
 
-            <Section Title="@L["ProjectDatabases"]" Description="@L["ProjectDatabasesHint"]" Flush="true" data-testid="project-databases">
-                <DataTable Items="databases" Caption="@L["ProjectDatabases"]" MinWidth="320px" Key="d => d.Id">
+            <Section Title="@L["ProjectDatabases"]" data-ui-id="admin.database-connections.project-databases" Description="@L["ProjectDatabasesHint"]" Flush="true" data-testid="project-databases">
+                <DataTable Items="databases" PageSizeUiId="admin.database-connections.project-databases.page-size" Caption="@L["ProjectDatabases"]" MinWidth="320px" Key="d => d.Id">
                     <HeaderContent>
                         <SortHeader Title="@L["Project"]" SortBy="d => d.ProjectId" />
                         <th scope="col" class="ci-col-md">@L["DatabaseProvider"]</th>
@@ -158,7 +158,7 @@
                         {
                             <div class="ci-stack ci-stack-xs" data-testid="storage-cleanup-deletions" data-ui-id="admin.database-connections.storage-cleanup.deletions">
                                 <h3 class="ci-h4">@L["UnfinishedDeletions"]</h3>
-                                <DataTable Items="cleanup.UnfinishedDeletions" Caption="@L["UnfinishedDeletions"]" MinWidth="320px" Key="d => d.ProjectId">
+                                <DataTable Items="cleanup.UnfinishedDeletions" PageSizeUiId="admin.database-connections.storage-cleanup.deletions.page-size" Caption="@L["UnfinishedDeletions"]" MinWidth="320px" Key="d => d.ProjectId">
                                     <HeaderContent>
                                         <th scope="col">@L["Project"]</th>
                                         <th scope="col">@L["Status"]</th>
@@ -193,7 +193,7 @@
                             <div class="ci-stack ci-stack-xs" data-testid="storage-cleanup-orphans" data-ui-id="admin.database-connections.storage-cleanup.orphans">
                                 <h3 class="ci-h4">@L["OrphanedDatabases"]</h3>
                                 <p class="ci-help">@L["OrphanedDatabasesHint"]</p>
-                                <DataTable Items="cleanup.Orphans" Caption="@L["OrphanedDatabases"]" MinWidth="320px" Key="o => o.Key">
+                                <DataTable Items="cleanup.Orphans" PageSizeUiId="admin.database-connections.storage-cleanup.orphans.page-size" Caption="@L["OrphanedDatabases"]" MinWidth="320px" Key="o => o.Key">
                                     <HeaderContent>
                                         <th scope="col">@L["DatabaseLocation"]</th>
                                         <th scope="col" class="ci-col-md">@L["Project"]</th>
@@ -241,15 +241,15 @@
         </div>
 
         <aside class="ci-stack" aria-label="@L["NewProjectDefaults"]">
-            <Section Title="@L["NewProjectDefaults"]" Description="@L["NewProjectDefaultsHint"]" data-testid="storage-defaults">
-                <RadioCards TValue="string" Label="@L["DefaultDatabaseProvider"]" Options="DefaultOptions" @bind-Value="defaultProvider" />
-                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Save" OnClick="SaveDefaultsAsync">@L["SaveDefaults"]</Button>
+            <Section Title="@L["NewProjectDefaults"]" data-ui-id="admin.database-connections.new-project-defaults" Description="@L["NewProjectDefaultsHint"]" data-testid="storage-defaults">
+                <RadioCards TValue="string" UiId="admin.database-connections.new-project-defaults.default-provider" Label="@L["DefaultDatabaseProvider"]" Options="DefaultOptions" @bind-Value="defaultProvider" />
+                <SettingsSaveBar UiId="admin.database-connections.new-project-defaults.save-bar" SaveId="admin.database-connections.new-project-defaults.save" Dirty="@(this.savedProvider != null && defaultProvider != this.savedProvider)" Save="SaveDefaultsAsync" Discard="DiscardDefaults" SaveLabel="@L["SaveDefaults"]" />
                 @if (!Options.Storage.AllowSharedStorage)
                 {
                     <p class="ci-help">@L["SharedStorageDisabledHint"]</p>
                 }
             </Section>
-            <Section Title="@L["ManagementDatabase"]" Description="@L["ManagementDatabaseHint"]">
+            <Section Title="@L["ManagementDatabase"]" data-ui-id="admin.database-connections.management-database" Description="@L["ManagementDatabaseHint"]">
                 <Button Variant="ButtonVariant.Ghost" Href="/admin/database" IconEnd="@Icons.ArrowRight">@L["ManagementDatabaseOpen"]</Button>
             </Section>
         </aside>
@@ -393,9 +393,14 @@
             certificates = connectors.ListRootCertificates();
             profile = supported ? await connectors.GetAsync(scope, ConnectorTypes.PostgreSql, Aborted) : null;
             databases = await sp.Get<StorageJobService>().ListDatabasesAsync(scope, null, Aborted);
-            defaultProvider = (await sp.Get<ProjectStorageSettings>().GetDefaultsAsync(Aborted)).DefaultProvider;
+            if (this.savedProvider is null)
+                this.savedProvider = defaultProvider = (await sp.Get<ProjectStorageSettings>().GetDefaultsAsync(Aborted)).DefaultProvider;
             report ??= profile?.LastTest;
-            if (profile is not null) Fill(profile);
+            if (this.originalConnector is null)
+            {
+                if (profile is not null) Fill(profile);
+                this.originalConnector = this.ConnectorValues;
+            }
         });
     }
 
@@ -495,6 +500,7 @@
             profile = saved;
             report = saved.LastTest ?? report;
             Fill(saved);
+            this.originalConnector = this.ConnectorValues;
         }
         saving = false;
     }
@@ -510,6 +516,7 @@
             report = null;
             host = username = password = runtimeUsername = runtimePassword = rootCertificate = null;
             port = 5432;
+            this.originalConnector = this.ConnectorValues;
         }
         removing = false;
     }
@@ -517,7 +524,7 @@
     private async Task SaveDefaultsAsync()
     {
         var provider = defaultProvider;
-        await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
+        if (await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
             // PostgreSQL only while its provisioning role can create databases (tested now).
             if (provider == ProjectStorageProviders.PostgreSql) await sp.Get<DatabaseConnectorService>().EnsureUsableForNewProjectsAsync(scope, ct);
@@ -528,7 +535,7 @@
                 Actor = scope.DisplayName, ActorId = scope.UserId, Action = "storage.defaults-updated", Target = provider,
                 Details = ContextIndex.Core.Auditing.AuditChanges.Change("DefaultProvider", previous, provider) ?? "no changes",
             }, ct);
-        }), L["Saved"]);
+        }), L["Saved"])) this.savedProvider = provider;
     }
 
     private string StateLabel(string state) => state switch

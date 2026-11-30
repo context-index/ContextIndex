@@ -1,0 +1,18 @@
+@using ContextIndex.Infrastructure.Configuration
+@implements IDisposable
+@inject ContextIndexOptions Options
+@inject ContextIndex.Web.ReleaseNotes.WhatsNewState WhatsNew
+
+<TopBar LiveCrumbs="true" UserName="@UserName" Role="@Role" NavCollapsed="Collapsed" DrawerOpen="DrawerOpen"
+        HasNews="@WhatsNew.HasUnseen" DocumentationBaseUrl="@Options.Documentation.BaseUrl" ShowSupport="@Options.Support.Enabled" CloudEnabled="@Options.Commerce.Enabled"
+        OnToggleCollapse="ToggleCollapse" OnOpenDrawer="OpenDrawer">
+    <Search><GlobalSearch /></Search>
+    <Status>
+        @if (IsAdministrator)
+        {
+            <SystemIndicator />
+        }
+        <PluginTopBarItems />
+        <NotificationBell />
+    </Status>
+</TopBar>

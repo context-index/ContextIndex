@@ -9,7 +9,7 @@
                 <IndexScan Block="true" Size="40" />
             </Authorizing>
         </AuthorizeRouteView>
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        <FocusOnNavigate RouteData="routeData" Selector="body:not(:has(#ci-sidebar :focus)) h1" />
         <FeatureUsageTracker RouteData="routeData" />
     </Found>
     <NotFound>
