@@ -123,12 +123,6 @@ public static class ApiRequestExamples
                 "Reviewed by the platform team")),
         ],
         [typeof(PluginReindexRequest)] = [new("changes", "Index changed files", new PluginReindexRequest()), new("rebuild", "Rebuild", new PluginReindexRequest(FullRebuild: true))],
-        [typeof(AddPublisherKeyRequest)] =
-        [
-            new("publisher", "Trust a publisher key", new AddPublisherKeyRequest("Acme Plugins", "MCowBQYDK2VwAyEAq8Q8m5V3h0y2s1n6xg3b7m9d4r2k5w1z0c8v6t4p2l0=",
-                "4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b", "Fingerprint confirmed by phone")),
-        ],
-        [typeof(PublisherKeyPreviewRequest)] = [new("preview", "Show the fingerprint of a key", new PublisherKeyPreviewRequest("MCowBQYDK2VwAyEAq8Q8m5V3h0y2s1n6xg3b7m9d4r2k5w1z0c8v6t4p2l0="))],
         [typeof(SeatClaimRequest)] = [new("seat", "Activate reserved seat 2 here", new SeatClaimRequest(2))],
         [typeof(SeatActivationBody)] =
         [
@@ -145,11 +139,6 @@ public static class ApiRequestExamples
             new("defaults", "Defaults", new PluginLicenseOptions()),
             new("user", "Warn 60 days ahead; the license e-mail must be the chosen account's", new PluginLicenseOptions(60, LicenseEmailRules.SpecificUser,
                 "6f0c3a5e-2b1d-4c8e-9a7f-0123456789ab")),
-        ],
-        [typeof(PluginPackagePolicyRequest)] =
-        [
-            new("signed", "Only signed packages (recommended)", new PluginPackagePolicyRequest(false)),
-            new("unverified", "Also unsigned packages", new PluginPackagePolicyRequest(true)),
         ],
         [typeof(DecidePluginPermissionsRequest)] =
         [

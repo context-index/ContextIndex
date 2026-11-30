@@ -181,8 +181,8 @@ public sealed class PluginApprovalTests : IAsyncLifetime
         var overview = await (await client.GetAsync("/api/v1/admin/plugins", Ct)).Content.ReadFromJsonAsync<JsonElement>(Ct);
         var plugin = Plugin(overview);
         var refused = await ApproveAsync(plugin, client: client);
-        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
-        Assert.Contains("RequireTrustedSignature", await refused.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired, await refused.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
         Assert.Empty(trustedOnly.Services.GetRequiredService<PluginRuntime>().Describe());
     }
 
@@ -325,7 +325,7 @@ public sealed class PluginApprovalTests : IAsyncLifetime
 
         // On a restart (startup load) the changed package is not loaded; the approval matches neither file hash nor manifest.
         var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, Path.Combine(factory.DataDirectory, "plugins"),
-            Path.Combine(factory.Root, "native"), NullLogger.Instance);
+            Path.Combine(factory.Root, "native"), NullLogger.Instance, isDevelopment: true);
         List<PluginApproval> approvals;
         using (var scope = factory.Services.CreateScope())
             approvals = await scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>().PluginApprovals.AsNoTracking().Where(a => a.RevokedAt == null).ToListAsync(Ct);
@@ -349,7 +349,7 @@ public sealed class PluginApprovalTests : IAsyncLifetime
         PluginRuntime Restart()
         {
             var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, Path.Combine(factory.DataDirectory, "plugins"),
-                Path.Combine(factory.Root, "native"), NullLogger.Instance);
+                Path.Combine(factory.Root, "native"), NullLogger.Instance, isDevelopment: true);
             runtime.LoadAtStartup(() => approvals);
             return runtime;
         }

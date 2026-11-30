@@ -58,8 +58,8 @@ release_cases = {
     "a signing job that does not verify": in_signing_job("verify-blob", "verify-nothing"),
     "id-token without signing": in_signing_job("cosign sign-blob", "cosign version"),
     "id-token in another test-stage job": release.replace(
-        "    needs: [plan, archives, sdk-package, cli-tool]\n    runs-on: ubuntu-latest\n",
-        "    needs: [plan, archives, sdk-package, cli-tool]\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      id-token: write\n", 1),
+        "    needs: [plan, archives, cli-tool]\n    runs-on: ubuntu-latest\n",
+        "    needs: [plan, archives, cli-tool]\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n      id-token: write\n", 1),
     "a top-level write permission": release.replace("permissions:\n  contents: read\n\nconcurrency:", "permissions:\n  contents: read\n  id-token: write\n\nconcurrency:", 1),
     "a publishing job without the publish condition": release.replace(
         "if: needs.plan.outputs.action == 'prerelease' && needs.plan.outputs.publish == 'true'", "if: needs.plan.outputs.action == 'prerelease'", 1),

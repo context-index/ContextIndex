@@ -59,7 +59,7 @@ file depends on its name and extension; the document kind (`kind` filter of sear
 Detection order: well-known file name (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), then the extension, then —
 for extensionless files in `scripts/`, `script/` and Git hook folders — the shebang (`#!/usr/bin/env python3`).
 
-Plugins can add analyzers for further languages ([Plugin SDK](./plugin-sdk.md)); Protocol Buffers (`.proto`) are the example
+Plugins can add analyzers for further languages; Protocol Buffers (`.proto`) are the example
 plugin (`samples/ContextIndex.Samples.ProtoAnalyzer`, [Plugins](../administration/plugins.mdx)) and are not analyzed by a built-in analyzer. A plugin analyzer with a higher priority than
 the built-in generic analyzer (50) supplies the title, sections and chunks of a file; entities and relations of all applicable
 analyzers are merged.
@@ -323,6 +323,5 @@ and certainty in `tests/ContextIndex.UnitTests/Analyzers` ([Tests](./testing.md)
 ## Related pages {#related-pages}
 
 - [Architecture: the indexing pipeline](./architecture.md#the-indexing-pipeline)
-- [Plugin SDK](./plugin-sdk.md): analyzers for further languages
 - [MCP tool reference](../mcp/tools.md)
 - [Search](../user-guide/search.mdx)

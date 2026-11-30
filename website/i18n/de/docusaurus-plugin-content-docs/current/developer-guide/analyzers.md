@@ -59,7 +59,7 @@ Datei verarbeitet, hängt von ihrem Namen und ihrer Erweiterung ab; die Dokument
 Erkennungsreihenfolge: bekannter Dateiname (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), dann die Erweiterung, dann –
 bei Dateien ohne Erweiterung in `scripts/`, `script/` und Git-Hook-Ordnern – der Shebang (`#!/usr/bin/env python3`).
 
-Plugins können Analyzer für weitere Sprachen hinzufügen ([Plugin-SDK](./plugin-sdk.md)); Protocol Buffers (`.proto`) sind das Beispiel-Plugin
+Plugins können Analyzer für weitere Sprachen hinzufügen; Protocol Buffers (`.proto`) sind das Beispiel-Plugin
 (`samples/ContextIndex.Samples.ProtoAnalyzer`, [Plugins](../administration/plugins.mdx)) und werden von keinem integrierten Analyzer analysiert. Ein Plugin-Analyzer mit höherer Priorität als
 der integrierte generische Analyzer (50) liefert den Titel, die Abschnitte und die Chunks einer Datei; Entitäten und Beziehungen aller anwendbaren
 Analyzer werden zusammengeführt.
@@ -323,6 +323,5 @@ und Sicherheitswerten in `tests/ContextIndex.UnitTests/Analyzers` hinzu ([Tests]
 ## Verwandte Seiten {#related-pages}
 
 - [Architektur: die Indizierungspipeline](./architecture.md#the-indexing-pipeline)
-- [Plugin-SDK](./plugin-sdk.md): Analyzer für weitere Sprachen
 - [Tool-Referenz](../mcp/tools.md)
 - [Suche](../user-guide/search.mdx)

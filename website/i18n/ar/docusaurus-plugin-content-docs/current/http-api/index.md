@@ -91,7 +91,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" -o contextindex-openapi.json http://127.0
 | [إدارة الإشعارات](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | جلسة مسؤول | القنوات وWebhooks وعمليات التسليم |
 | [موصلات قواعد البيانات](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | جلسة مسؤول | اتصال PostgreSQL لقواعد بيانات المشاريع |
 | [قاعدة بيانات الإدارة](./http-api/reference/management-database) | `/api/v1/admin/database…` | جلسة مسؤول | قاعدة بيانات المستخدمين والإعدادات والمشاريع |
-| [المكوّنات الإضافية](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | قراءة، جلسة | صفحات المكوّنات الإضافية وأقسامها وبطاقاتها وعناصرها في الشريط العلوي وإعداداتها وسماتها: المحتوى والأزرار والإعدادات ([نقاط مساهمات الواجهة](../developer-guide/ui-contributions.md)) |
+| [المكوّنات الإضافية](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | قراءة، جلسة | صفحات المكوّنات الإضافية وأقسامها وبطاقاتها وعناصرها في الشريط العلوي وإعداداتها وسماتها: المحتوى والأزرار والإعدادات |
 
 تخدم نقاط نهاية OAuth 2.1 (`/.well-known/…`، `/connect/authorize`، `/connect/token`، `/connect/revoke`، `/connect/register`) عملاء MCP؛ وترد أوصافها في [MCP عن بُعد عبر HTTP](../mcp/remote-mcp.md).
 

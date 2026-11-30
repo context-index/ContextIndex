@@ -59,15 +59,6 @@ public sealed partial class DocsPartC
             dynamicClientId = selfRegistered.ClientId;
         });
 
-        await host.WithScopeAsync(async sp =>
-        {
-            using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-            var pem = key.ExportSubjectPublicKeyInfoPem();
-            var preview = PluginTrustStore.Preview(pem);
-            await sp.GetRequiredService<PluginTrustStore>().AddAsync(scope,
-                new AddPublisherKeyRequest("Platform team (internal plugins)", pem, preview.Fingerprint, "Fingerprint confirmed by phone"), CancellationToken.None);
-        });
-
         await SeedPluginDataAsync();
     }
 
@@ -331,41 +322,6 @@ public sealed partial class DocsPartC
             { "approved-hashes", ".ci-section-body > p.ci-small" },
             { "directory", ".ci-section-body > .ci-stack" },
         });
-        await DetailAsync(page, variant, "plugins/publishers", "[data-testid=plugin-publishers]", new Regions
-        {
-            { "add", "[data-testid=plugin-publisher-add]" },
-            { "policy", "label:has([data-testid=plugin-policy-unverified])" },
-            { "publisher", "tbody tr:first-child td:nth-child(1)" },
-            { "fingerprint", "tbody tr:first-child td:nth-child(2)" },
-            { "source", "tbody tr:first-child td:nth-child(3)" },
-        });
-
-        // "Trust a publisher key" with a pasted key: the computed fingerprint and the fingerprint from the publisher.
-        await page.Locator("[data-testid=plugin-publisher-add]").ClickAsync();
-        await page.Locator("[data-testid=plugin-publisher-dialog]").WaitForAsync();
-        using (var key = ECDsa.Create(ECCurve.NamedCurves.nistP384))
-        {
-            var pem = key.ExportSubjectPublicKeyInfoPem();
-            await page.Locator("#publisher-name").FillAsync("Build team");
-            await page.Locator("#publisher-public-key").FillAsync(pem);
-            await page.Locator("#publisher-public-key").BlurAsync();
-            await page.Locator("[data-testid=plugin-publisher-preview]").WaitForAsync();
-            await page.Locator("#publisher-expected-fingerprint").FillAsync(PluginTrustStore.Preview(pem).FormattedFingerprint);
-        }
-        await SettleAsync(page, 300);
-        const string dialog = "dialog:has([data-testid=plugin-publisher-dialog])";
-        await DetailAsync(page, variant, "plugins/publisher-dialog", dialog, new Regions
-        {
-            { "warning", ".ci-callout" },
-            { "name", ".ci-field:has(#publisher-name)" },
-            { "key", ".ci-field:has(#publisher-public-key)" },
-            { "computed", "[data-testid=plugin-publisher-preview]" },
-            { "expected", ".ci-field:has(#publisher-expected-fingerprint)" },
-            { "note", ".ci-field:has(#publisher-note)" },
-            { "trust", "[data-testid=plugin-publisher-confirm]" },
-        });
-        await page.Locator($"{dialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
-
         await GotoAsync(page, "/admin/settings#code-extensions");
         await DetailAsync(page, variant, "settings/code-extensions", "[data-ui-id='admin.settings.code-extensions']");
         await DetailAsync(page, variant, "plugins/analyzers", "[data-testid=analyzer-registry]");

@@ -103,7 +103,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" -o contextindex-openapi.json http://127.0
 | [Διαχείριση ειδοποιήσεων](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Συνεδρία Διαχειριστή | Κανάλια, webhook, παραδόσεις |
 | [Σύνδεσμοι βάσεων δεδομένων](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Συνεδρία Διαχειριστή | Η Σύνδεση PostgreSQL για βάσεις δεδομένων έργων |
 | [Βάση δεδομένων διαχείρισης](./http-api/reference/management-database) | `/api/v1/admin/database…` | Συνεδρία Διαχειριστή | Η βάση δεδομένων χρηστών, ρυθμίσεων και έργων |
-| [Πρόσθετα](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Ανάγνωση, Συνεδρία | Σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις και θέματα από πρόσθετα: περιεχόμενο, κουμπιά και ρυθμίσεις ([Σημεία συνεισφοράς στη διεπαφή χρήστη](../developer-guide/ui-contributions.md)) |
+| [Πρόσθετα](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Ανάγνωση, Συνεδρία | Σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις και θέματα από πρόσθετα: περιεχόμενο, κουμπιά και ρυθμίσεις |
 
 Τα τελικά σημεία OAuth 2.1 (`/.well-known/…`, `/connect/authorize`, `/connect/token`, `/connect/revoke`, `/connect/register`) εξυπηρετούν πελάτες MCP·
 περιγράφονται στο [Απομακρυσμένο MCP μέσω HTTP](../mcp/remote-mcp.md).

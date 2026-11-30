@@ -8,6 +8,7 @@ public sealed class PluginUiServerFixture : ServerFixture
 {
     protected override AppServerOptions Options => new()
     {
+        EnvironmentName = "Development",
         Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" },
         ConfigureServices = services => services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider()),
     };

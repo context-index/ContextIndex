@@ -87,7 +87,7 @@ public sealed class CloudPackageDownloads(ContextIndexDbContext db, CloudStateSt
         {
             try
             {
-                result = await installer.InstallAsync(scope, stream, $"{id}-{package.Version ?? host}.cipkg", allowUnverifiedOverride: false, cancellationToken,
+                result = await installer.InstallAsync(scope, stream, $"{id}-{package.Version ?? host}.cipkg", cancellationToken,
                     acceptedTerms, source: "cloud");
             }
             catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)

@@ -76,7 +76,7 @@ public sealed class PluginPackageInstaller(
     /// <c>pricing</c>); the acceptance is stored with the plugin's install record and audited.
     /// </param>
     /// <param name="source">upload or catalog (the install record).</param>
-    public async Task<PluginInstallResult> InstallAsync(AccessScope scope, Stream upload, string? fileName, bool allowUnverifiedOverride,
+    public async Task<PluginInstallResult> InstallAsync(AccessScope scope, Stream upload, string? fileName,
         CancellationToken cancellationToken, string? acceptedFreeTermsVersion = null, string source = "upload")
     {
         PluginAccess.EnsureAdministrator(scope);
@@ -109,7 +109,7 @@ public sealed class PluginPackageInstaller(
             await runtime.OperationGate.WaitAsync(cancellationToken);
             try
             {
-                return await InstallStagedAsync(scope, name, archivePath, extractTo, packageHash, packageSize, policy, allowUnverifiedOverride, acceptedFreeTermsVersion, source,
+                return await InstallStagedAsync(scope, name, archivePath, extractTo, packageHash, packageSize, acceptedFreeTermsVersion, source,
                     cancellationToken);
             }
             finally
@@ -125,7 +125,7 @@ public sealed class PluginPackageInstaller(
     }
 
     private async Task<PluginInstallResult> InstallStagedAsync(AccessScope scope, string name, string archivePath, string extractTo, string packageHash,
-        long packageSize, PluginPackagePolicy policy, bool allowUnverifiedOverride, string? acceptedFreeTermsVersion, string source, CancellationToken cancellationToken)
+        long packageSize, string? acceptedFreeTermsVersion, string source, CancellationToken cancellationToken)
     {
         PackageContents contents;
         PluginManifest manifest;
@@ -138,6 +138,13 @@ public sealed class PluginPackageInstaller(
                 contents = PluginPackageArchive.Read(stream, extractTo, new PackageLimits { MaxFileBytes = PluginPackageScanner.MaxFileBytes });
             }
             manifest = PluginPackageBuilder.ParseManifest(contents.Manifest);
+            var lookup = await trust.LookupAsync(cancellationToken);
+            verification = PluginPackageVerificationInfo.From(PackageSigner.Verify(contents.Signature, contents.Hashes, manifest.Id, manifest.Version, lookup));
+            verification = runtime.IdentifyPublisher(verification)!;
+            if (verification.State == PluginPackageVerificationInfo.Invalid)
+                throw new PluginPackageException("The package signature is invalid - the package was modified after it was signed or the signature is damaged: " + verification.Detail);
+            if (!runtime.AcceptsSigner(verification))
+                throw new PluginPackageException(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired);
             var host = Core.Versioning.ProductInfo.Current;
             if (PluginManifestReader.CheckCompatibility(manifest, host.Semantic, host.IsDevelopmentBuild, PluginSdk.ApiVersion) is { } incompatible)
                 throw new PluginPackageException("The plugin is not compatible with this ContextIndex: " + incompatible);
@@ -149,10 +156,6 @@ public sealed class PluginPackageInstaller(
             }
             CheckDeclaredFiles(manifest, contents);
             mainAssembly = FindMainAssembly(manifest, contents, extractTo);
-            var lookup = await trust.LookupAsync(cancellationToken);
-            verification = PluginPackageVerificationInfo.From(PackageSigner.Verify(contents.Signature, contents.Hashes, manifest.Id, manifest.Version, lookup));
-            if (verification.State == PluginPackageVerificationInfo.Invalid)
-                throw new PluginPackageException("The package signature is invalid - the package was modified after it was signed or the signature is damaged: " + verification.Detail);
             // First-party plugins are released with every ContextIndex version under that same version: only the package built for exactly
             // this version is accepted (third-party plugins keep the plugin API rule checked above).
             var compatibility = new PluginCompatibility(runtime.Options);
@@ -162,15 +165,6 @@ public sealed class PluginPackageInstaller(
                     $"{lockstep.Code}: {lockstep.Message} ({source}, {name})", cancellationToken);
                 usage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "plugin-compatibility.blocked." + lockstep.Code);
                 throw new PluginPackageException(lockstep.Message!);
-            }
-            if (!verification.IsVerified)
-            {
-                var allowed = policy.UnverifiedAllowed || (allowUnverifiedOverride && !policy.RequireTrustedSignature);
-                if (!allowed)
-                    throw new PluginPackageException(policy.RequireTrustedSignature
-                        ? $"Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). {verification.Detail}"
-                        : $"The package is {(verification.State == PluginPackageVerificationInfo.Unsigned ? "not signed" : "signed by an untrusted publisher key " + verification.FormattedFingerprint)}. " +
-                          "Trust the publisher's key or allow unverified packages under Administration → Plugins first.");
             }
         }
         catch (PluginPackageException ex)

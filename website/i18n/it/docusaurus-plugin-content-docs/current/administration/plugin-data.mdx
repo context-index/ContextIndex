@@ -8,7 +8,7 @@ import Screenshot from '@site/src/components/Screenshot';
 I plugin creati per l'API dei plugin **1.6** conservano i propri dati nell'**archivio dati dei plugin** di ContextIndex: note di un agente,
 riferimenti delle regole, risultati delle analisi. Le voci si trovano nel database di gestione (SQLite o PostgreSQL), quindi vengono
 salvate, ripristinate e spostate con esso. Ogni voce appartiene a **un plugin** e all'**intero plugin** oppure a **un progetto**; un plugin
-non vede mai le voci di un altro plugin. Come un plugin usa l'archivio è descritto nell'[SDK dei plugin](../developer-guide/plugin-sdk#plugin-data-store).
+non vede mai le voci di un altro plugin.
 
 Aprilo da **Sviluppatori → Plugin**, sezione <span class="ci-ui" data-key="PluginDataTitle">Dati dei plugin</span> (indirizzo
 `/admin/plugins#plugin-data`). Solo gli amministratori la vedono.
@@ -138,5 +138,4 @@ elimina dati dei plugin.
 ## Pagine correlate {#related-pages}
 
 - [Plugin](./plugins)
-- [SDK dei plugin: l'archivio dati dei plugin](../developer-guide/plugin-sdk#plugin-data-store)
 - [Sicurezza e audit](./security-and-audit)

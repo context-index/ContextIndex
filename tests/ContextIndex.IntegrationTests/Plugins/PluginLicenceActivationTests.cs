@@ -29,10 +29,7 @@ public sealed class PluginLicenceActivationTests : IAsyncLifetime
         factory = new PackageWebFactory();
         await factory.EnsureAdminAsync();
         admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
-        publisher = PublisherKeys.Generate();
-        var trusted = await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers",
-            new { name = "Sample publisher", publicKey = publisher.PublicKey, expectedFingerprint = publisher.Fingerprint }, Ct);
-        Assert.True(trusted.IsSuccessStatusCode, await trusted.Content.ReadAsStringAsync(Ct));
+        publisher = PackageWebFactory.DevelopmentPublisher;
     }
 
     public async ValueTask DisposeAsync()
@@ -91,7 +88,7 @@ public sealed class PluginLicenceActivationTests : IAsyncLifetime
     {
         var licensing = typeof(LicenseGuard).Assembly.Location;
         var source = PluginSource.Replace("%ID%", id, StringComparison.Ordinal).Replace("%KEY%", publisher.PublicKey, StringComparison.Ordinal);
-        return TestPackages.Pack(new Dictionary<string, byte[]>
+        return TestPackages.PackForCurrentHost(new Dictionary<string, byte[]>
         {
             ["Test.Guarded.dll"] = TestPackages.Compile("Test.Guarded", source, licensing),
             ["ContextIndex.Plugins.Licensing.dll"] = File.ReadAllBytes(licensing),

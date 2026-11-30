@@ -34,8 +34,7 @@ Antes de enviar una contribución:
 - Nunca envíe material confidencial sin autorización, secretos comerciales, contraseñas, tokens, otros secretos ni información personal divulgada
   ilícitamente.
 
-Una contribución **no** concede permiso para desarrollar, distribuir o vender plugins cuando CISAL lo restrinja; el desarrollo de plugins requiere
-una autorización escrita independiente ([SDK de plugins](./plugin-sdk.md)).
+ContextIndex solo acepta complementos firmados por ContextIndex.
 
 ### La comprobación del CCA {#the-cca-check}
 
@@ -105,7 +104,7 @@ Actions, que se habilita cuando el repositorio se hace público.
 ## Versionado {#versioning}
 
 ContextIndex sigue el [Versionado Semántico 2.0.0](https://semver.org). Una única versión identifica todo el producto: todos los ensamblados, la interfaz
-web, la API HTTP, ambos transportes MCP, la CLI (el archivo y los paquetes de herramientas .NET), el paquete del SDK de plugins y la imagen de contenedor de una
+web, la API HTTP, ambos transportes MCP, la CLI (el archivo y los paquetes de herramientas .NET) y la imagen de contenedor de una
 compilación llevan la misma versión.
 
 | Compilación | Versión | Canal | Cómo |
@@ -158,7 +157,7 @@ que todos estos valores coincidan.
 - Las versiones preliminares solo reciben la etiqueta de imagen `X.Y.Z-PRE`; las etiquetas `X.Y` y `latest` solo avanzan con una versión estable.
 - Mientras la versión mayor sea `0`, el producto es una beta pública: todavía pueden introducirse cambios incompatibles en una versión MINOR, que se señalan
   en el registro de cambios. `0.9.x` → `1.0.0` se considera una actualización de versión mayor en la comprobación de actualizaciones. La versión de la API de plugins (`1`) tiene sus propias reglas
-  ([SDK de plugins](./plugin-sdk.md)).
+ .
 
 ### Numeración de versiones {#release-numbering}
 
@@ -185,7 +184,7 @@ flowchart LR
     subgraph test ["Stage test (automatic)"]
         direction TB
         plan["plan: version, commit, branch,<br/>CHANGELOG section"]
-        build["CI on the commit, archives (4 RIDs),<br/>SDK package, CLI tool packages, SBOMs,<br/>SHA256SUMS.txt + keyless signature,<br/>image: build, check, Trivy"]
+        build["CI on the commit, archives (4 RIDs),<br/>CLI tool packages, SBOMs,<br/>SHA256SUMS.txt + keyless signature,<br/>image: build, check, Trivy"]
         plan --> build
     end
     subgraph pre ["Stage prerelease (approval)"]
@@ -196,7 +195,7 @@ flowchart LR
     subgraph test2 ["Stage test (automatic)"]
         direction TB
         verify["plan (CHANGELOG 0.9.0 required),<br/>verify the published beta"]
-        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI, archives, SDK, CLI tool, SBOMs, image"]
+        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI, archives, CLI tool, SBOMs, image"]
         verify --> rebuild
     end
     subgraph rel ["Stage release (approval)"]
@@ -225,7 +224,7 @@ Una ejecución se inicia con **Ejecutar flujo de trabajo** en la pestaña Accion
    *action* `prerelease`, *version* `0.9.0-beta.2`, *commit* vacío (el último commit de la rama) o un commit anterior de esa rama, y *Dry run*
    sin marcar. La ejecución aparece como «Prerelease 0.9.0-beta.2».
 3. **La fase test se ejecuta automáticamente**: el plan; toda la CI sobre ese commit; los archivos de distribución autocontenidos de las cuatro plataformas (cada uno debe
-   indicar la versión); el paquete del SDK de plugins; los paquetes de la CLI como herramienta de .NET (trabajo *Test · CLI .NET tool packages*: se empaquetan, se comprueban mediante
+   indicar la versión);; los paquetes de la CLI como herramienta de .NET (trabajo *Test · CLI .NET tool packages*: se empaquetan, se comprueban mediante
    `scripts/release/check-cli-tool-packages.py`, se instalan únicamente a partir de estos paquetes y se ejecutan); las SBOM en formato SPDX; la imagen de contenedor (se compila, se comprueban la versión y el uso de un usuario no root, y se analiza con
    Trivy; los hallazgos corregibles de gravedad alta o crítica provocan un fallo). A continuación, se genera `SHA256SUMS.txt` para todos los artefactos, se comprueba que enumere exactamente
    la versión completa (`scripts/release/check-checksums.py`), se firma sin clave con cosign (`SHA256SUMS.txt.sigstore.json`) y se
@@ -356,19 +355,13 @@ sin advertencias y que `[Unreleased]` comience con entre 3 y 10 aspectos destaca
 | Artefacto | Contenido |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (host web), `cli/` (CLI y MCP mediante stdio), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Autocontenido (no requiere instalar .NET), sin empaquetar en un único archivo. |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | El paquete del SDK de plugins (desde el archivo o una fuente de paquetes privada; no está en nuget.org). |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI como herramienta de .NET (comando `contextindex`): un paquete de referencia más un paquete dependiente del framework por RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`), con solo las bibliotecas nativas de esa plataforma (unos 32 MB cada uno; un paquete independiente de la plataforma incluiría las bibliotecas nativas de todas las plataformas, unos 230 MB). Sin apphost: se ejecuta con `dotnet contextindex.dll`. Se instala con `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([Referencia de la CLI](../cli/index.md#net-tool)); no está en nuget.org. |
 | `*.spdx.json` | SBOM en formato SPDX 2.3 de cada archivo de distribución y paquete. |
 | `SHA256SUMS.txt` | SHA-256 de cada artefacto (formato `sha256sum`, ordenado); `scripts/release/check-checksums.py` comprueba que enumere exactamente los archivos adjuntos. |
 | `SHA256SUMS.txt.sigstore.json` | La firma sin clave de Sigstore de `SHA256SUMS.txt` (paquete de cosign: firma, certificado y entrada del registro de transparencia). |
 | `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 y linux/arm64; SBOM y procedencia de BuildKit, certificación de procedencia de GitHub y firma de cosign por digest. |
 
-**La publicación en nuget.org queda para una decisión posterior del propietario.** El SDK de plugins y los paquetes de la herramienta CLI solo son artefactos de la versión; ningún flujo de trabajo los envía
-a una fuente de paquetes y el flujo de publicación no tiene ninguna clave de API de NuGet. Para publicarlos, primero se necesitaría la decisión del propietario y, después: reservar el
-prefijo de identificadores `ContextIndex.*`, disponer de una clave de API limitada a estos identificadores de paquete como secreto exclusivo del entorno `release`, añadir un paso de envío a los
-trabajos de publicación (después de la versión de GitHub, `dotnet nuget push` de exactamente los archivos probados, `--skip-duplicate`) y una comprobación de políticas en
-`scripts/ci/check-workflows.py`. Los paquetes de la CLI están muy por debajo del límite de 250 MB de nuget.org, lo que también comprueba `check-cli-tool-packages.py`.
-Hasta entonces, los usuarios los instalan con `--source <folder>`.
+
 
 La guía del usuario, con comandos para Windows, macOS y Linux, SmartScreen y Gatekeeper, la herramienta de .NET y Docker, está en
 [Verificar una descarga](../installation/verify-download); el cuerpo de cada versión repite los comandos con el digest de la imagen. Para los responsables de mantenimiento:
@@ -391,7 +384,7 @@ documentadas (no se utiliza firma de código de pago; en su lugar se utilizan su
 ### Sumas de comprobación y firmas {#checksums-and-signatures}
 
 - **Un archivo de sumas de comprobación, una firma.** La fase de pruebas genera `SHA256SUMS.txt` (`scripts/release/checksums.sh`) para todos los artefactos: los cuatro
-  archivos de distribución, el paquete del SDK de plugins, los paquetes de la herramienta CLI y sus SBOM. `scripts/release/check-checksums.py --version <version>`
+  archivos de distribución, los paquetes de la herramienta CLI y sus SBOM. `scripts/release/check-checksums.py --version <version>`
   exige exactamente ese conjunto: todos los archivos enumerados con un SHA-256 coincidente, ningún archivo sin una línea, ninguna línea sin un archivo y nada que
   no forme parte de la versión. cosign firma el archivo de sumas de comprobación (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`); una sola firma
   abarca todos los archivos enumerados.
@@ -583,6 +576,5 @@ Notifique las vulnerabilidades de forma privada a los responsables de mantenimie
 
 - [Pruebas](./testing.md)
 - [Migraciones de bases de datos](./database-migrations.md)
-- [SDK de plugins](./plugin-sdk.md) (desarrolladores de plugins autorizados)
 - [Actualización](../installation/upgrading.md)
 - [Actualizaciones](../administration/updates.mdx)

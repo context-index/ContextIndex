@@ -50,34 +50,30 @@ public sealed class PluginUsageFirstPartyKeyTests
         async Task InstallAsync(byte[] package)
         {
             await using var scope = env.Services.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>().InstallAsync(TestEnvironment.Admin, new MemoryStream(package), "pack.cipkg", false, Ct);
+            await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>().InstallAsync(TestEnvironment.Admin, new MemoryStream(package), "pack.cipkg", Ct);
         }
 
         // The genuine plugin (first-party key, built for this version) and an impostor with a ContextIndex id, signed by another (trusted) key.
         await InstallAsync(Package("contextindex.gpu-top-bar", Host, Host, new PackageSigningKey(firstParty.PrivateKeyPem, "ContextIndex")));
-        await InstallAsync(Package("contextindex.ocr", "1.0.0", null, new PackageSigningKey(thirdParty.PrivateKeyPem, "Acme Ltd")));
+        await Assert.ThrowsAsync<ContextIndex.Modules.Projects.ValidationException>(() => InstallAsync(Package("contextindex.ocr", "1.0.0", null, new PackageSigningKey(thirdParty.PrivateKeyPem, "Acme Ltd"))));
 
         var runtime = env.Services.GetRequiredService<PluginRuntime>();
         var compatibility = new PluginCompatibility(env.Services.GetRequiredService<ContextIndexOptions>().Plugins);
         PluginPackage Scanned(string id) => runtime.Scan().Packages.Single(p => p.Manifest?.Id == id);
         Assert.True(compatibility.IsFirstParty(Scanned("contextindex.gpu-top-bar"), runtime.PluginsDirectory));
-        Assert.False(compatibility.IsFirstParty(Scanned("contextindex.ocr"), runtime.PluginsDirectory));
+        Assert.DoesNotContain(runtime.Scan().Packages, p => p.Manifest?.Id == "contextindex.ocr");
 
         // Loaded by the runtime, each plugin counts licence.valid when it registers: by name for the genuine one, a total for the impostor.
         var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
         counters.Enabled = true;
         counters.Clear();
-        foreach (var id in new[] { "contextindex.gpu-top-bar", "contextindex.ocr" })
-        {
-            var package = Scanned(id);
-            var result = runtime.Activate(package, package.Dependencies.Select(d => d.Sha256).ToHashSet(StringComparer.Ordinal));
-            Assert.True(result.Outcome == PluginActivationOutcome.Activated, result.Message);
-            // Both provide the same analyzer id: one at a time.
-            runtime.Deactivate(package.Sha256);
-        }
+        var package = Scanned("contextindex.gpu-top-bar");
+        var result = runtime.Activate(package, package.Dependencies.Select(d => d.Sha256).ToHashSet(StringComparer.Ordinal));
+        Assert.True(result.Outcome == PluginActivationOutcome.Activated, result.Message);
+        runtime.Deactivate(package.Sha256);
         var counts = counters.Snapshot();
         Assert.Equal(1, counts["feature:plugin.gpu-top-bar.licence.valid"]);
-        Assert.Equal(1, counts["feature:" + PluginUsageKeys.ThirdPartyCount]);
+        Assert.False(counts.ContainsKey("feature:" + PluginUsageKeys.ThirdPartyCount));
         Assert.DoesNotContain(counts.Keys, k => k.StartsWith("feature:plugin.ocr.", StringComparison.Ordinal));
 
         // A first-party package whose signature file was replaced is no longer first-party (the signature does not verify).
@@ -89,6 +85,6 @@ public sealed class PluginUsageFirstPartyKeyTests
 
         // Without first-party keys configured nothing is first-party, whatever the id.
         var none = new PluginCompatibility(new PluginOptions());
-        Assert.False(none.IsFirstParty(Scanned("contextindex.ocr"), runtime.PluginsDirectory));
+        Assert.False(none.IsFirstParty(Scanned("contextindex.gpu-top-bar"), runtime.PluginsDirectory));
     }
 }

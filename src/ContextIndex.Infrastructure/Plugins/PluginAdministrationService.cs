@@ -110,7 +110,6 @@ public sealed record PluginOverview(
     IReadOnlyList<string> Warnings,
     string? InstanceId = null,
     PluginPackagePolicy? PackagePolicy = null,
-    IReadOnlyList<TrustedPublisherInfo>? TrustedPublishers = null,
     IReadOnlyList<PluginUnloadInfo>? PendingUnloads = null);
 
 /// <summary>Approve one discovered plugin. The hashes and the plugin id must match what the administrator reviewed.</summary>
@@ -201,15 +200,10 @@ public sealed partial class PluginAdministrationService(
             if (evaluation.IsApproved)
                 throw new InvalidOperationException("This plugin is already approved.");
             var verification = await VerifyAsync(package, await trust.LookupAsync(cancellationToken));
-            if (request.Reviewed && verification?.IsVerified != true)
+            if (!runtime.AcceptsSigner(verification))
+                throw ValidationException.For("package", ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired);
+            if (request.Reviewed && !new PluginCompatibility(runtime.Options).IsFirstParty(verification))
                 throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["confirmPluginId"] = ["Type the plugin id to confirm the approval."] });
-            if (verification?.State == PluginPackageVerificationInfo.Invalid)
-                throw new InvalidOperationException("The package signature is invalid: the files were modified after the publisher signed them. " + verification.Detail);
-            // The deployment's signature requirement also covers plugins copied into the plugins folder by hand, not only uploads.
-            if ((await trust.GetPolicyAsync(cancellationToken)).RequireTrustedSignature && verification?.IsVerified != true)
-                throw new InvalidOperationException("Only plugins signed by a trusted publisher can be approved (ContextIndex:Plugins:Signing:RequireTrustedSignature). " +
-                    (verification?.Detail ?? "The plugin folder has no package signature."));
-
             // Declared permissions (plugin API 1.6): the administrator decides every pending one together with the files.
             var declaredPermissions = ManifestOf(package)?.Permissions is { IsEmpty: false } declared ? declared : null;
             var decisions = request.Permissions ?? [];
@@ -534,6 +528,7 @@ public sealed partial class PluginAdministrationService(
             {
                 InstalledAt = File.GetCreationTimeUtc(package.FullPath),
                 Verification = verification,
+                CanApprove = info.CanApprove && runtime.AcceptsSigner(verification),
                 // First-party plugins built for another ContextIndex version (after an update of ContextIndex) are flagged here.
                 Compatibility = compatibility.IsFirstParty(verification) ? PluginCompatibility.FirstParty(package.Manifest?.HostVersion) : null,
                 License = licenseInfos.GetValueOrDefault(id),
@@ -563,7 +558,7 @@ public sealed partial class PluginAdministrationService(
         }
         return new PluginOverview(runtime.Options.Enabled, runtime.PluginsDirectory, runtime.ConfigurationApprovals.Count, await WithPermissionsAsync(plugins, scan, cancellationToken), approvalInfos,
             scan.Warnings.Concat(trust.ConfigurationWarnings()).ToList(), instanceId, await trust.GetPolicyAsync(cancellationToken),
-            await trust.ListAsync(cancellationToken), runtime.PendingUnloads(collect: true));
+            runtime.PendingUnloads(collect: true));
     }
 
     /// <summary>The package folder below the plugins directory (null for assemblies directly in it).</summary>
@@ -575,7 +570,7 @@ public sealed partial class PluginAdministrationService(
     /// Null for legacy packages without a manifest.
     /// </summary>
     private Task<PluginPackageVerificationInfo?> VerifyAsync(PluginPackage package, Func<string, ContextIndex.Plugins.Signing.TrustedPublisherKey?> lookup) =>
-        Task.FromResult(PluginPackageSignatures.Verify(package, runtime.PluginsDirectory, lookup));
+        Task.FromResult(runtime.IdentifyPublisher(PluginPackageSignatures.Verify(package, runtime.PluginsDirectory, lookup)));
 
     private PluginInfo Build(PluginPackage package, PluginApprovalEvaluation evaluation, PluginRuntimeInfo? state, IReadOnlyList<PluginApproval> approvals)
     {

@@ -292,13 +292,11 @@ public sealed class PluginLicensingOptions
 public sealed class PluginSigningOptions
 {
     /// <summary>
-    /// Publisher keys trusted by configuration (read-only in the UI), in addition to the keys administrators add under
-    /// Administration → Plugins. <c>PublicKey</c>: Base64 SubjectPublicKeyInfo or PEM of an ECDSA P-256/P-384 key.
+    /// Public key material for first-party fingerprints. Other configured keys are ignored.
     /// </summary>
     public List<TrustedPublisherKeyOptions> TrustedPublisherKeys { get; set; } = [];
     /// <summary>
-    /// When true, only packages signed by a trusted publisher can be installed; administrators cannot allow unverified packages
-    /// in the UI. Default false: unsigned or untrusted packages are refused unless an administrator allows them.
+    /// Also require a ContextIndex signature in Development.
     /// </summary>
     public bool RequireTrustedSignature { get; set; }
     /// <summary>

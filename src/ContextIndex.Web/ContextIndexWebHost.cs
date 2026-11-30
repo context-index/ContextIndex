@@ -81,7 +81,7 @@ public static class ContextIndexWebHost
         using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole(ServiceHosting.ConfigureStartupConsole));
         var startupLogger = startupLoggerFactory.CreateLogger("ContextIndex.Startup");
         IReadOnlyList<IDatabaseProviderModule> providers = DatabaseProviders.All;
-        var composition = builder.Services.AddContextIndex(builder.Configuration, providers, ContextIndexHostKind.Web, startupLogger);
+        var composition = builder.Services.AddContextIndex(builder.Configuration, providers, ContextIndexHostKind.Web, startupLogger, builder.Environment.EnvironmentName);
         var options = composition.Options;
         builder.Services.AddSingleton(new DataDirectoryOrigin(
             ServiceDefinition.DataDirectoryConfigured(options.DataDirectory, Environment.GetEnvironmentVariable("CONTEXTINDEX_DATA")),

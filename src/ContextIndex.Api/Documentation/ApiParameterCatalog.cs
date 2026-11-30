@@ -640,11 +640,6 @@ public static partial class ApiParameterCatalog
         },
         new()
         {
-            Name = "fingerprint", In = "path", Description = "Fingerprint of the publisher key (SHA-256 hex, as listed by GET /api/v1/admin/plugins/publishers).",
-            Examples = [new("fingerprint", "A key fingerprint", "4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b")],
-        },
-        new()
-        {
             Name = "name", In = "path", Routes = ["api/v1/admin/plugins/credentials/{pluginId}/{name}"],
             Description = "Name of a credential the plugin declares (credential:<name> in GET /api/v1/admin/plugins/permissions/{pluginId}).",
             Examples = [new("token", "An API token", "github-token")],

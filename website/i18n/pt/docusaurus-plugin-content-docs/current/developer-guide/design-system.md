@@ -34,7 +34,7 @@ os estilos com âmbito limitado agrupados (`ContextIndex.Web.styles.css`) e, por
 ## Temas {#themes}
 
 O ContextIndex tem um único tema próprio, o **tema claro** (`tokens.css`). Qualquer outro tema pertence a um plugin
-([Pontos de contribuição para a interface](./ui-contributions.md), tipo `theme`), por exemplo o plugin [Dark Mode](../plugins/dark-mode.mdx):
+([Extensões](../administration/plugins), tipo `theme`), por exemplo o plugin [Dark Mode](../plugins/dark-mode.mdx):
 os seus tokens de cor substituem os do tema claro em `<html data-ci-theme="<plugin id>/<theme id>">` (`/plugin-themes.css`, escrito pelo
 anfitrião), e `data-theme` é a sua base (`light` ou `dark`). Por isso, cada cor que difere entre temas é um token de cor, incluindo as
 partes dos tokens compostos (`glow-1`, `glow-2` de `--ci-glow`, `shadow-color` de `--ci-shadow-overlay`).

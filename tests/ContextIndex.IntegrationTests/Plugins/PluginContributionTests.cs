@@ -182,7 +182,7 @@ public sealed class PluginContributionTests : IAsyncLifetime
         var database = factory.Services.GetRequiredService<EffectiveDatabase>();
         var module = DatabaseBootstrap.Module(factory.Services.GetRequiredService<IReadOnlyList<IDatabaseProviderModule>>(), database.Provider);
         var paths = factory.Services.GetRequiredService<DataPaths>();
-        var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, paths.PluginsDirectory, Path.Combine(factory.Root, "native-restart"), NullLogger.Instance);
+        var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, paths.PluginsDirectory, Path.Combine(factory.Root, "native-restart"), NullLogger.Instance, isDevelopment: true);
         runtime.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, NullLogger.Instance));
         var pluginFactory = Assert.Single(runtime.StartupEmbeddingProviderFactories);
         Assert.Equal("acme-vectors", pluginFactory.ProviderId);
