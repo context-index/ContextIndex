@@ -1,0 +1,22 @@
+name: Release benchmarks
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  benchmark:
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.repository.private }}
+    uses: ./.github/workflows/real-hardware.yml
+    with:
+      tag: ${{ inputs.tag || github.event.release.tag_name }}
+      benchmark: true

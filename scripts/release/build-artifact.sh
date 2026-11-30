@@ -34,6 +34,9 @@ if [ "$FLAVOR" = directml ]; then PROPS+=(-p:ContextIndexDirectML=true); else PR
 echo "building $RID with the $FLAVOR build of ONNX Runtime"
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"
+mkdir -p "$STAGE/benchmark"
+cp "$ROOT"/tools/benchmarks/realhw/{benchmark,client,corpus,hardware,host}.py "$STAGE/benchmark/"
+cp "$ROOT"/tools/benchmarks/realhw/{README.md,kaggle.ipynb} "$ROOT/compose.release.yaml" "$STAGE/benchmark/"
 if [[ -n "$build_attestation_pem" ]]; then
   dotnet build "$ROOT/tools/ContextIndex.PluginDevTool" -c Release -f net11.0
   for folder in "$STAGE/web" "$STAGE/cli"; do

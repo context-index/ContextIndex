@@ -791,3 +791,15 @@ jobs:
         run: |
           scripts/release/release-body.sh body notes/release-notes.md "$IMAGE" "$VERSION" "$DIGEST" "$GITHUB_REPOSITORY" "$BETA_TAG" > notes/body.md
           scripts/release/github-release.sh "$TAG" "ContextIndex $VERSION" notes/body.md false "$LATEST" dist
+
+  # Releases published with GITHUB_TOKEN do not trigger another workflow's release event.
+  benchmark-published:
+    needs: [plan, prerelease, release]
+    if: ${{ !cancelled() && !github.event.repository.private && (needs.release.result == 'success' || needs.prerelease.result == 'success') }}
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/real-hardware.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+      benchmark: true
