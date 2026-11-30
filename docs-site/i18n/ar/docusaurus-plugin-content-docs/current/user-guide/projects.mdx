@@ -177,7 +177,7 @@ import Screenshot from '@site/src/components/Screenshot';
    | <span class="ci-ui" data-key="PathNested">متداخل</span> | داخل مجلد آخر من مجلدات المشروع: <span class="ci-ui">يقع داخل المجلد '…' (…)، فملفاته مشمولة هناك أيضًا.</span> مسموح به، لكن تُفهرس الملفات مرتين. |
 
 3. **رسالة** الخادم (الجدول أدناه). عندما يكون من الممكن السماح بالمجلد بتغيير الإعدادات، ينسخ <span class="ci-ui" data-key="CopySettingsSnippet">نسخ مقتطف الإعدادات</span>
-   الإعداد للمسؤول، مثل `ContextIndex__AllowedSourceRoots__0=D:\repos`.
+   الإعداد للمسؤول، مثل `ContextIndex__AllowedSourceRoots__0=C:\repos`.
 4. <span class="ci-ui" data-key="FolderName">اسم المجلد</span>: <span class="ci-ui" data-key="FolderNameHint">معرّف قصير (slug) يُستخدم في المسارات، مثل docs</span>. يُقترح من الجزء الأخير من
    المسار (`gin` أو `docs` أو `code-2` إذا كان الاسم مستخدمًا)، إلى أن تعدّله. يظهر في الاستشهادات: `gin/code/tree.go:120`.
 
@@ -186,7 +186,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | الرسالة | ما عليك فعله |
 |---|---|
 | <span class="ci-msg" data-key="SourcePathRequired">يلزم مسار مطلق للمجلد.</span> | أدخل المسار الكامل. |
-| <span class="ci-msg" data-key="SourcePathRelative">يجب أن يكون المسار مطلقًا (كما يراه الخادم).</span> | يُرفض `src` أو `..\repo`؛ أدخل `D:\repos\shop\src` أو `/srv/repos/shop/src`. |
+| <span class="ci-msg" data-key="SourcePathRelative">يجب أن يكون المسار مطلقًا (كما يراه الخادم).</span> | يُرفض `src` أو `..\repo`؛ أدخل `C:\repos\shop\src` أو `/srv/repos/shop/src`. |
 | <span class="ci-msg" data-key="SourcePathInvalidCharacters">يحتوي المسار على أحرف غير صالحة.</span> | أزل الأحرف التي لا يسمح بها نظام التشغيل. |
 | <span class="ci-msg" data-key="SourcePathDoesNotExist">المجلد غير موجود أو لا يستطيع الخادم الوصول إليه.</span> | تحقق من المسار على الخادم، ومن أن الحساب الذي يشغّل ContextIndex يستطيع قراءته. |
 | <span class="ci-msg" data-key="SourcePathUnresolvable">لا يستطيع الخادم حل المسار: يتضمن ارتباطًا رمزيًا أو نقطة وصل (junction) معطوبة أو يتعذّر الوصول إليها. أصلح الارتباط أو سجّل المجلد الهدف مباشرةً.</span> | أصلح الرابط أو استخدم المجلد الذي يشير إليه. |

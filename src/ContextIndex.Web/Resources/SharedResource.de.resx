@@ -5163,7 +5163,7 @@
   <data name="ObsEndpointError" xml:space="preserve"><value>Gib eine http://- oder https://-URL ohne Anmeldedaten und ohne Query-String ein.</value></data>
   <data name="ObsProtocolError" xml:space="preserve"><value>Wähle gRPC oder HTTP.</value></data>
   <data name="ObsHeadersError" xml:space="preserve"><value>Schreibe jeden Header als name=value (Buchstaben, Ziffern, - _ . in Namen; keine Zeilenumbrüche in Werten).</value></data>
-  <data name="ObsLogFolderError" xml:space="preserve"><value>Gib einen absoluten Pfad ein (zum Beispiel D:\logs, /var/log/contextindex oder \\server\logs).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>Gib einen absoluten Pfad ein (zum Beispiel C:\logs, /var/log/contextindex oder \\server\logs).</value></data>
   <data name="ObsSizeCapError" xml:space="preserve"><value>0 (keine Begrenzung) oder zwischen 16 MB und 1 TB, und mindestens eine Datei.</value></data>
   <data name="ObsInactiveDisabled" xml:space="preserve"><value>Aus</value></data>
   <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Aus: kein Endpunkt</value></data>

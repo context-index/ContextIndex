@@ -136,7 +136,7 @@ in `web\appsettings.json`.
 - **Netzwerkfreigaben.** *LocalService* greift anonym auf das Netzwerk zu; Quellordner auf einer Netzwerkfreigabe benötigen `--account NetworkService`
   (das Computerkonto) oder ein Benutzerkonto.
 - **Lokale Quellordner**, die nicht von allen Benutzern gelesen werden können, benötigen Lesezugriff für das Dienstkonto:
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **Update:** Entpacke die neue Version in einen eigenen Ordner und führe dann Folgendes aus:
 
   ```powershell

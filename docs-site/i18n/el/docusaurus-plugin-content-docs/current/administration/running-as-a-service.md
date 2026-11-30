@@ -136,7 +136,7 @@ contextindex service uninstall    # stops it (gracefully) and removes it; the da
 - **Κοινόχρηστοι πόροι δικτύου.** Το *LocalService* διαβάζει το δίκτυο ανώνυμα· οι φάκελοι πηγών σε κοινόχρηστο πόρο δικτύου χρειάζονται `--account NetworkService`
   (τον λογαριασμό του υπολογιστή) ή έναν λογαριασμό χρήστη.
 - **Τοπικοί φάκελοι πηγών** που δεν είναι αναγνώσιμοι από όλους τους χρήστες χρειάζονται δικαίωμα ανάγνωσης για τον λογαριασμό της υπηρεσίας:
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **Ενημέρωση:** αποσυμπιέστε τη νέα έκδοση στον δικό της φάκελο και έπειτα
 
   ```powershell

@@ -7,7 +7,7 @@ namespace ContextIndex.Showcase.Docs;
 /// <summary>
 /// The real resource probe with the drives of an example machine instead of this one's: the documentation must not show the volume
 /// labels and the sizes of the machine that generates it. Two volumes, <c>C:\</c> "System" (holding the data directory) and
-/// <c>D:\</c> "Data", with plausible sizes; the two disk devices keep the live activity of this machine's first two disks (the rates,
+/// <c>E:\</c> "Data", with plausible sizes; the two disk devices keep the live activity of this machine's first two disks (the rates,
 /// the queue, the charts), under the example names. Everything else (processor, memory, network, sensors) is the real sample.
 /// </summary>
 public sealed class DocsResourceProbe(IResourceProbe inner) : IResourceProbe
@@ -17,7 +17,7 @@ public sealed class DocsResourceProbe(IResourceProbe inner) : IResourceProbe
     public static readonly IReadOnlyList<VolumeMetrics> Volumes =
     [
         new() { Name = @"C:\", Label = "System", Format = "NTFS", TotalBytes = 476 * Gb, FreeBytes = 212 * Gb, IsDataVolume = true },
-        new() { Name = @"D:\", Label = "Data", Format = "NTFS", TotalBytes = 931 * Gb, FreeBytes = 604 * Gb },
+        new() { Name = @"E:\", Label = "Data", Format = "NTFS", TotalBytes = 931 * Gb, FreeBytes = 604 * Gb },
     ];
 
     /// <summary>

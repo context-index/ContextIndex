@@ -100,7 +100,7 @@ contextindex service uninstall    # stops it (gracefully) and removes it; the da
 
 - **موارد الشبكة المشتركة.** يقرأ *LocalService* موارد الشبكة دون مصادقة، وتحتاج مجلدات المصادر الموجودة على مورد شبكة مشترك إلى `--account NetworkService` (حساب الكمبيوتر) أو حساب مستخدم.
 - **مجلدات المصادر المحلية** التي لا يستطيع جميع المستخدمين قراءتها تحتاج إلى منح حساب الخدمة إذن القراءة:
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **التحديث:** استخرج الإصدار الجديد إلى مجلد خاص به، ثم
 
   ```powershell

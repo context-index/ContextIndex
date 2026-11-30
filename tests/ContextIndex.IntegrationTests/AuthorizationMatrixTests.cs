@@ -151,7 +151,7 @@ public sealed class AuthorizationMatrixTests : IClassFixture<AuthorizationMatrix
             db.IndexRuns.Add(new ContextIndex.Core.Indexing.IndexRun
             {
                 ProjectId = project, Status = ContextIndex.Core.Indexing.IndexRunStatus.Failed, QueuedAt = DateTimeOffset.UtcNow.AddMinutes(1),
-                FinishedAt = DateTimeOffset.UtcNow.AddMinutes(1), Error = $"Cannot read {folder}{Path.DirectorySeparatorChar}a.md: denied (see D:\\keys\\server.txt)",
+                FinishedAt = DateTimeOffset.UtcNow.AddMinutes(1), Error = $"Cannot read {folder}{Path.DirectorySeparatorChar}a.md: denied (see C:\\keys\\server.txt)",
                 Summary = "Failed in /srv/private/checkout",
             });
             await db.SaveChangesAsync();

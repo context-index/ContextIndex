@@ -85,7 +85,7 @@ contextindex index --data /srv/contextindex || echo "indexing failed" >&2
 PowerShell:
 
 ```powershell
-contextindex index --data D:\ContextIndex
+contextindex index --data C:\ContextIndex
 if ($LASTEXITCODE -ne 0) { Write-Error "indexing failed" }
 ```
 

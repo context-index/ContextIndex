@@ -170,7 +170,7 @@ bunların tümünün birbiriyle tutarlı olduğunu denetler.
 
 ## Sürümler {#releases}
 
-Sürümler, **`main` üzerindeki etiketlerdir** (veya bir `release/X.Y` acil düzeltme dalı üzerindeki etiketlerdir); hiçbir zaman bir sürüm dalının birleştirilmesiyle oluşturulmazlar ve yalnızca **Release işlem hattı** (`.github/workflows/release.yml`) tarafından, onay düğmeleriyle üç aşamada oluşturulurlar. Bir sürüm önce **beta** olarak
+Sürümler, **`main` üzerindeki etiketlerdir** (veya bir `release/X.Y` acil düzeltme dalı üzerindeki etiketlerdir); hiçbir zaman bir sürüm dalının birleştirilmesiyle yenisi oluşturulmamaktadırlar ve yalnızca **Release işlem hattı** (`.github/workflows/release.yml`) tarafından, onay düğmeleriyle üç aşamada oluşturulurlar. Bir sürüm önce **beta** olarak
 `vX.Y.Z-beta.N` biçiminde yayımlanır; kendini kanıtladığında, **aynı commit** kararlı sürüm numarasıyla derlenip yeniden test edilerek kararlı `vX.Y.Z` sürümüne **yükseltilir**.
 Bu nedenle kararlı bir sürüm, önce beta olarak sunulup test edilmemiş hiçbir değişiklik içermez.
 
@@ -211,7 +211,7 @@ flowchart LR
 Yayımlama yalnızca şu koşulların **tümü** sağlandığında gerçekleşir; aksi takdirde çalışma test aşamasından sonra durur ve bir **deneme çalışması** olur: *Dry run* işaretli değildir, `RELEASE_PUBLISHING_ENABLED` depo değişkeni `true` değerindedir ve zorunlu inceleyenlerden biri dağıtımı onaylar.
 
 Bir çalışma, Actions sekmesindeki **Run workflow** ile (betalar ve yükseltmeler için her zaman) veya `vX.Y.Z-PRE` ön sürüm etiketi gönderilerek başlatılır
-(etiket yeniden kullanılır, oluşturulmaz). Kararlı sürüm etiketleri iş akışını hiçbir zaman başlatmaz; yalnızca bir yükseltmeyle oluşturulurlar.
+(etiket yeniden kullanılır, yenisi oluşturulmamaktadır). Kararlı sürüm etiketleri iş akışını hiçbir zaman başlatmaz; yalnızca bir yükseltmeyle oluşturulurlar.
 
 ### Beta yayımlama {#publishing-a-beta}
 

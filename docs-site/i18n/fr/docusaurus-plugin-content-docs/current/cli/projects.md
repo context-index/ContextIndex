@@ -168,8 +168,8 @@ PowerShell (accent grave pour les retours à la ligne) :
 
 ```powershell
 contextindex projects add shop --name "Shop system" `
-  --folder "docs=D:\Sources\shop\docs;kind=documentation" `
-  --folder "api=D:\Sources\shop\src;kind=code;ref=main;scope=approved"
+  --folder "docs=C:\Sources\shop\docs;kind=documentation" `
+  --folder "api=C:\Sources\shop\src;kind=code;ref=main;scope=approved"
 ```
 
 Docker (chemins tels qu'ils sont montés dans le conteneur) :

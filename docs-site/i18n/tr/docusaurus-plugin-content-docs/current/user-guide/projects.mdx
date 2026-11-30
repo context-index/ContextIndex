@@ -187,7 +187,7 @@ ekler; klasör içermeyen bir grupta <span class="ci-ui" data-key="NoFoldersInGr
    | <span class="ci-ui" data-key="PathNested">İç içe</span> | Projenin başka bir klasörünün içinde: <span class="ci-ui">'…' klasörünün (…) içinde: dosyaları orada da kapsanıyor.</span> İzin verilir, ancak dosyalar iki kez dizinlenir. |
 
 3. Sunucunun **mesajı** (aşağıdaki tablo). Bir yapılandırma değişikliği klasöre izin verilmesini sağlayacaksa <span class="ci-ui" data-key="CopySettingsSnippet">Ayar parçacığını
-   kopyala</span> yönetici için ayarı kopyalar; örneğin `ContextIndex__AllowedSourceRoots__0=D:\repos`.
+   kopyala</span> yönetici için ayarı kopyalar; örneğin `ContextIndex__AllowedSourceRoots__0=C:\repos`.
 4. <span class="ci-ui" data-key="FolderName">Klasör adı</span>: <span class="ci-ui" data-key="FolderNameHint">Yollarda kullanılan kısa ad, ör. docs</span>. Siz düzenleyene kadar yolun son
    bölümünden önerilir (`gin`, `docs`, ad zaten kullanılıyorsa `code-2`). Alıntılarda görünür: `gin/code/tree.go:120`.
 
@@ -196,7 +196,7 @@ Kaynak politikasının mesajları:
 | Mesaj | Yapılacak işlem |
 |---|---|
 | <span class="ci-msg" data-key="SourcePathRequired">Mutlak bir klasör yolu gereklidir.</span> | Tam yolu girin. |
-| <span class="ci-msg" data-key="SourcePathRelative">Yol mutlak olmalıdır (sunucunun gördüğü şekliyle).</span> | `src` veya `..\repo` yolları reddedilir; `D:\repos\shop\src` veya `/srv/repos/shop/src` yolunu girin. |
+| <span class="ci-msg" data-key="SourcePathRelative">Yol mutlak olmalıdır (sunucunun gördüğü şekliyle).</span> | `src` veya `..\repo` yolları reddedilir; `C:\repos\shop\src` veya `/srv/repos/shop/src` yolunu girin. |
 | <span class="ci-msg" data-key="SourcePathInvalidCharacters">Yol geçersiz karakterler içeriyor.</span> | İşletim sisteminin izin vermediği karakterleri kaldırın. |
 | <span class="ci-msg" data-key="SourcePathDoesNotExist">Klasör mevcut değil veya sunucu tarafından erişilemiyor.</span> | Sunucudaki yolu ve ContextIndex'i çalıştıran hesabın bu yolu okuyabildiğini denetleyin. |
 | <span class="ci-msg" data-key="SourcePathUnresolvable">Yol sunucu tarafından çözümlenemiyor: içindeki bir sembolik bağlantı veya junction bozuk ya da erişilemez. Bağlantıyı düzeltin veya hedef klasörünü doğrudan kaydedin.</span> | Bağlantıyı düzeltin veya hedef klasörü kullanın. |

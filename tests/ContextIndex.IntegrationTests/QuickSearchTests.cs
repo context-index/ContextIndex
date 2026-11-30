@@ -65,7 +65,7 @@ public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassF
             await keys.CreateAsync(await ScopeOfAsync(AdminId), "admin zanzibar key", null, null, null, CancellationToken.None);
 
             // Indexing logs: a diagnostic and a failed run in each project; beta's never reach the reader, and the server path
-            // (D:\zanzisecret\...) is redacted for the reader, who cannot manage alpha.
+            // (C:\zanzisecret\...) is redacted for the reader, who cannot manage alpha.
             var now = DateTimeOffset.UtcNow;
             var alphaRun = new IndexRun
             {
@@ -75,7 +75,7 @@ public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassF
             var alphaFailed = new IndexRun
             {
                 ProjectId = "alpha", Status = IndexRunStatus.Failed, Trigger = IndexTrigger.Manual, QueuedAt = now.AddMinutes(-8), StartedAt = now.AddMinutes(-8),
-                FinishedAt = now.AddMinutes(-7), Error = @"zanzibarlog: the folder D:\zanzisecret\alpha could not be read",
+                FinishedAt = now.AddMinutes(-7), Error = @"zanzibarlog: the folder C:\zanzisecret\alpha could not be read",
             };
             var betaRun = new IndexRun
             {
@@ -87,7 +87,7 @@ public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassF
                 new IndexDiagnostic
                 {
                     RunId = alphaRun.Id, ProjectId = "alpha", Path = "src/ZanzibarOrderService.cs", Line = 3, Stage = "analyze", Component = "csharp",
-                    Severity = DiagnosticSeverity.Warning, Message = @"zanzibarlog: unresolved type in D:\zanzisecret\alpha\src\ZanzibarOrderService.cs", CreatedAt = now.AddMinutes(-9),
+                    Severity = DiagnosticSeverity.Warning, Message = @"zanzibarlog: unresolved type in C:\zanzisecret\alpha\src\ZanzibarOrderService.cs", CreatedAt = now.AddMinutes(-9),
                 },
                 new IndexDiagnostic
                 {

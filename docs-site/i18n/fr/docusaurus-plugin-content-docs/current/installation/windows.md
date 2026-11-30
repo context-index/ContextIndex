@@ -125,7 +125,7 @@ le démarre. Détails, options et mises à jour : [Exécution en tant que servi
 | Le service possède son **propre répertoire de données** | Le répertoire de données par défaut appartient au compte qui exécute le processus. Le service utilise `C:\ProgramData\ContextIndex`, et non votre `%LOCALAPPDATA%\ContextIndex` : son premier démarrage correspond à une nouvelle installation avec sa propre configuration au premier démarrage. Pour utiliser votre installation existante, consultez [Installation existante](../administration/running-as-a-service.md#existing-installation). |
 | Conservez définitivement le même compte | Sous Windows, le trousseau de clés est protégé par DPAPI pour le compte qui exécute ContextIndex. Un autre compte ne peut pas le déchiffrer : les utilisateurs doivent se reconnecter, et les mots de passe de bases de données enregistrés ainsi que la connexion PostgreSQL de la base de données de gestion ne peuvent pas être lus. |
 | Exécutez la CLI avec le répertoire de données du service | `contextindex --data C:\ProgramData\ContextIndex …`. Les commandes qui nécessitent des secrets enregistrés ont besoin du trousseau de clés du compte de service ; utilisez l'interface web pour ces commandes. |
-| Les dossiers sources doivent être lisibles par le compte de service | *LocalService* ne peut pas lire votre profil utilisateur et lit les partages réseau de manière anonyme. Accordez un accès en lecture (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) ou utilisez `--account NetworkService`. |
+| Les dossiers sources doivent être lisibles par le compte de service | *LocalService* ne peut pas lire votre profil utilisateur et lit les partages réseau de manière anonyme. Accordez un accès en lecture (`icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) ou utilisez `--account NetworkService`. |
 | Prévoyez une exécution du chat IA sur le CPU | Les services s'exécutent sans session de bureau ; le chargeur Vulkan du pilote GPU est souvent inutilisable dans ce contexte (*The Vulkan driver could not be initialized*). |
 | Journaux | Avertissements et erreurs (y compris le jeton de configuration à usage unique) dans l'Observateur d'événements : *Windows Logs → Application*, source `ContextIndex`. |
 
@@ -165,7 +165,7 @@ Les paramètres qui ne figurent pas dans l'interface web sont des clés de confi
 `__` comme séparateur :
 
 ```powershell
-[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'C:\ContextIndex\data', 'User')
 ```
 
 Les variables d'environnement sont conservées lors des mises à niveau et sont lues par l'hôte web **et** la CLI. `web\appsettings.json` fonctionne également pour l'hôte

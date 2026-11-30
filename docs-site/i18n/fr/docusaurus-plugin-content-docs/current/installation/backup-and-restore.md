@@ -91,7 +91,7 @@ un autre support de stockage.
 
 ```powershell
 $cli = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\cli\contextindex.exe"
-$action  = New-ScheduledTaskAction -Execute $cli -Argument 'backup --output D:\Backups\ContextIndex'
+$action  = New-ScheduledTaskAction -Execute $cli -Argument 'backup --output C:\Backups\ContextIndex'
 $trigger = New-ScheduledTaskTrigger -Daily -At 2:30am
 Register-ScheduledTask -TaskName 'ContextIndex backup' -Action $action -Trigger $trigger
 ```

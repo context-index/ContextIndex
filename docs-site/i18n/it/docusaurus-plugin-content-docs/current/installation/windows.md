@@ -125,7 +125,7 @@ lo avvia. Per dettagli, opzioni e aggiornamenti: [Esecuzione come servizio](../a
 | Il servizio ha una **propria directory dei dati** | La directory dei dati predefinita appartiene all'account che esegue il processo. Il servizio usa `C:\ProgramData\ContextIndex`, anziché la tua `%LOCALAPPDATA%\ContextIndex`: il suo primo avvio corrisponde a una nuova installazione con una propria configurazione iniziale. Per usare l'installazione esistente, vedi [Installazione esistente](../administration/running-as-a-service.md#existing-installation). |
 | Mantieni sempre lo stesso account | Su Windows il portachiavi è protetto con DPAPI per l'account che esegue ContextIndex. Un altro account non può decrittografarlo: gli utenti devono accedere di nuovo e non è possibile leggere le password dei database salvate né la connessione PostgreSQL del database di gestione. |
 | Esegui la CLI con la directory dei dati del servizio | `contextindex --data C:\ProgramData\ContextIndex …`. I comandi che richiedono segreti memorizzati hanno bisogno del portachiavi dell'account del servizio; per questi usa l'interfaccia web. |
-| Le cartelle sorgente devono essere leggibili dall'account del servizio | *LocalService* non può leggere il tuo profilo utente e accede alle condivisioni di rete in modo anonimo. Concedi l'accesso in lettura (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) oppure usa `--account NetworkService`. |
+| Le cartelle sorgente devono essere leggibili dall'account del servizio | *LocalService* non può leggere il tuo profilo utente e accede alle condivisioni di rete in modo anonimo. Concedi l'accesso in lettura (`icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) oppure usa `--account NetworkService`. |
 | Prevedi che la chat IA usi la CPU | I servizi vengono eseguiti senza una sessione desktop; spesso il caricatore Vulkan del driver GPU non è utilizzabile in questo contesto (*Impossibile inizializzare il driver Vulkan*). |
 | Log | Avvisi ed errori (incluso il token di configurazione monouso) nel Visualizzatore eventi: *Registri di Windows → Applicazione*, origine `ContextIndex`. |
 
@@ -165,7 +165,7 @@ Le impostazioni non presenti nell'interfaccia web si gestiscono tramite chiavi d
 `__` come separatore:
 
 ```powershell
-[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'C:\ContextIndex\data', 'User')
 ```
 
 Le variabili d'ambiente persistono dopo gli aggiornamenti e vengono lette dall'host web **e** dalla CLI. Anche `web\appsettings.json` funziona per l'host
