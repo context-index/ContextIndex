@@ -72,6 +72,8 @@ public sealed class TestEnvironment : IAsyncDisposable
             settings["ContextIndex:Database:ConnectionString"] = new Npgsql.NpgsqlConnectionStringBuilder(server) { Database = postgresDatabase }.ToString();
         }
         if (settingsOverrides is not null) foreach (var (key, value) in settingsOverrides) settings[key] = value;
+        if (string.IsNullOrWhiteSpace(settings.GetValueOrDefault("ContextIndex:DataProtection:CertificatePath")))
+            TestKeyProtection.Configure(root, (key, value) => settings[key] = value);
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
         var services = new ServiceCollection();
         services.AddLogging(b => b.SetMinimumLevel(LogLevel.Warning));

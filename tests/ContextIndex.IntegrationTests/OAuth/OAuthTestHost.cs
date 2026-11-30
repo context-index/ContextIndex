@@ -58,6 +58,7 @@ public class OAuthWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development");
         builder.WithoutEventLog();
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
+        TestKeyProtection.Configure(this.root, (key, value) => builder.UseSetting(key, value));
         ConfigureSettings(builder);
         builder.ConfigureTestServices(services =>
         {
