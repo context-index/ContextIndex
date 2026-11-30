@@ -63,7 +63,8 @@ public sealed record CloudResult<T>(CloudOutcome Outcome, T? Value, CloudProblem
 /// calls, <c>ContextIndex-Version</c>. The instance token is sent as a bearer token and never logged; logs carry the host, the path, the
 /// status and the problem code only. Every answer (also a refusal) counts as "the cloud is reachable" for <see cref="CloudConnectivity"/>.
 /// </summary>
-public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOptions options, CloudConnectivity connectivity, ILogger<CloudClient> logger)
+public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOptions options, CloudConnectivity connectivity, ILogger<CloudClient> logger,
+    Plugins.HostBuildState? build = null)
 {
     /// <summary>Named HTTP client (no automatic redirects; the client sets its own time limit).</summary>
     public const string HttpClientName = "contextindex-cloud";
@@ -127,7 +128,7 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
         try { endpoint = new Uri(BaseUri, path.TrimStart('/')); }
         catch (UriFormatException) { return new(CloudOutcome.InvalidAnswer, null, null, null, Host, "The ContextIndex Cloud address is not valid."); }
         var host = endpoint.Host;
-        if (endpoint.Scheme != Uri.UriSchemeHttps)
+        if (!Settings.AllowsEndpoint(endpoint))
             return new(CloudOutcome.InvalidAnswer, null, null, null, host, "The ContextIndex Cloud address is not HTTPS (ContextIndex:Commerce:CloudUrl).");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(Settings.TimeoutSeconds, 5, 120)));
@@ -135,6 +136,8 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
         try
         {
             using var message = new HttpRequestMessage(method, endpoint) { Content = content, Version = HttpVersion.Version11 };
+            if (method == HttpMethod.Get && endpoint.AbsolutePath == "/api/v1/licenses" && build?.Attestation is { } proof)
+                message.Headers.Add("ContextIndex-Build-Attestation", proof.HeaderValue());
             message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/problem+json"));
             message.Headers.UserAgent.Add(new ProductInfoHeaderValue("ContextIndex", HostVersion));

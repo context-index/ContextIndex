@@ -63,6 +63,16 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
         return new Result(exit, output.ToString(), error.ToString());
     }
 
+    [Fact]
+    public async Task Diagnostics_reports_the_same_build_state_over_the_API_CLI_and_MCP()
+    {
+        var expected = fixture.Services.GetRequiredService<Infrastructure.Plugins.HostBuildState>().State;
+        var result = await RemoteAsync("diagnostics", "--json");
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(expected, JsonNode.Parse(result.Output)!["buildState"]!.GetValue<string>());
+        Assert.Equal(expected, new ContextIndex.Mcp.KnowledgeTools(fixture.Services).GetBuildState());
+    }
+
     private Task<Result> RemoteAsync(params string[] args) => RunAsync([.. args, "--server", "http://localhost", "--api-key-file", fixture.AdminKeyFile]);
 
     private Task<Result> LocalAsync(params string[] args) => RunAsync([.. args, "--data", localData]);

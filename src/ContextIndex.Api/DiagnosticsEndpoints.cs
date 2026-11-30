@@ -54,7 +54,7 @@ public sealed record DiagnosticsPaths(string DataDirectory, string ModelsDirecto
 /// <param name="SourcePolicy">The source-folder policy and its violations.</param>
 public sealed record DiagnosticsReport(string Version, double UptimeSeconds, bool DatabaseOk, long? DatabaseLatencyMs, string? DatabaseError, DiagnosticsCounts? Counts,
     DiagnosticsConfiguration Configuration, DiagnosticsPaths Paths, bool GitAvailable, int RunningIndexRuns, int WatchProblems,
-    IReadOnlyList<DiagnosticSummary> RecentErrors, SourcePolicyReport SourcePolicy);
+    IReadOnlyList<DiagnosticSummary> RecentErrors, SourcePolicyReport SourcePolicy, string BuildState);
 
 /// <summary>
 /// Read views of the pages that had no endpoint (docs/CLI-API-PARITY.md): the caller's own MCP usage, the watch state and Git availability,
@@ -116,7 +116,8 @@ public static class DiagnosticsEndpoints
             .WithSummary("The knowledge storage of the shared database: provider, size in bytes and a description (System monitor).")
             .Produces<StorageInfo>();
         admin.MapGet("/diagnostics", async (HttpContext http, IIdentityDb identity, IProjectsDb projects, IndexStatusService status, SourcePolicyService policy,
-                ContextIndexOptions options, DataPaths paths, EffectiveDatabase database, IGitInspector git, IIndexingCoordinator coordinator) =>
+                ContextIndexOptions options, DataPaths paths, EffectiveDatabase database, IGitInspector git, IIndexingCoordinator coordinator,
+                Infrastructure.Plugins.HostBuildState build) =>
             {
                 var scope = await http.GetAccessScopeAsync();
                 var ct = http.RequestAborted;
@@ -144,7 +145,7 @@ public static class DiagnosticsEndpoints
                         options.Oidc.Enabled, options.Oidc.Enabled ? options.Oidc.Authority : null, options.Plugins.Enabled, database.Provider.ToString(), database.Source,
                         DatabaseBootstrap.Redact(database.ConnectionString)),
                     new DiagnosticsPaths(paths.DataDirectory, paths.ModelsDirectory, paths.PluginsDirectory, paths.GitMirrorsDirectory),
-                    git.IsGitAvailable, coordinator.RunningRuns.Count, coordinator.WatchProblems.Count, errors, await policy.GetReportAsync(scope, ct)));
+                    git.IsGitAvailable, coordinator.RunningRuns.Count, coordinator.WatchProblems.Count, errors, await policy.GetReportAsync(scope, ct), build.State));
             })
             .WithSummary("Administration → Diagnostics as one document: version, uptime, database health and latency, counts, configuration (secrets redacted), folders, Git, running runs, watch problems, recent indexing errors and the source policy.")
             .Produces<DiagnosticsReport>();

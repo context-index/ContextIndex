@@ -10,6 +10,7 @@
 @using ContextIndex.Modules.Indexing.Coordination
 @using Microsoft.EntityFrameworkCore
 @inject ContextIndexOptions Options
+@inject ContextIndex.Infrastructure.Plugins.HostBuildState Build
 @inject DataPaths Paths
 @inject EffectiveDatabase Database
 @inject IGitInspector Git
@@ -34,6 +35,7 @@
         <Section Title="@L["System"]">
             <dl class="ci-facts">
                 <div><dt>@L["Version"]</dt><dd class="ci-mono">@Version</dd></div>
+                <div data-ui-id="admin.diagnostics.build-state"><dt>@L["HostBuildState"]</dt><dd>@L["HostBuild_" + Build.State]</dd></div>
                 <div><dt>@L["Runtime"]</dt><dd>@RuntimeInformation.FrameworkDescription</dd></div>
                 <div><dt>@L["OperatingSystem"]</dt><dd>@RuntimeInformation.OSDescription (@RuntimeInformation.OSArchitecture)</dd></div>
                 <div><dt>@L["MachineName"]</dt><dd>@Environment.MachineName</dd></div>
@@ -148,7 +150,11 @@
         }
     }
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    protected override Task OnInitializedAsync()
+    {
+        CountFeature("diagnostics.build-state.viewed");
+        return LoadAsync();
+    }
 
     private async Task LoadAsync()
     {

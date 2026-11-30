@@ -10,7 +10,11 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 // Registered by path (Aspire 17, Aspire.Hosting.Dotnet); the AppHost builds the web host when it starts.
 var web = builder.AddDotnetProject("contextindex", Path.Combine(builder.AppHostDirectory, "..", "ContextIndex.Web", "ContextIndex.Web.csproj"))
-    .WithEnvironment("ContextIndex__DataDirectory", Path.Combine(builder.AppHostDirectory, ".data"))
+    .WithEnvironment("DevelopmentCloud", builder.Configuration["DevelopmentCloud"] ?? "off")
+    .WithEnvironment("ContextIndex__DataDirectory", Path.Combine(builder.AppHostDirectory, ".data", builder.Configuration["DevelopmentCloud"] switch
+    {
+        "local" => "local", "dev" => "dev", "staging" => "staging", _ => "",
+    }))
     // The Aspire dashboard receives the logs too (its endpoint comes from OTEL_EXPORTER_OTLP_ENDPOINT, set by Aspire). Settings saved under
     // Administration → Observability override this.
     .WithEnvironment("ContextIndex__Observability__LogsEnabled", "true");

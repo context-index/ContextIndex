@@ -9,7 +9,7 @@ internal static class McpTestSupport
 {
     public static readonly string[] ExpectedTools =
     [
-        "search_knowledge", "get_document", "get_json_value", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
+        "get_build_state", "search_knowledge", "get_document", "get_json_value", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
         "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
         "get_architecture_map", "get_file_dependencies", "get_cross_project_map", "get_project_structure", "list_plugin_data", "export_plugin_data", "get_token_usage_summary",
         "list_ui_contributions",
@@ -18,6 +18,7 @@ internal static class McpTestSupport
     /// <summary>Required arguments per tool (from the JSON input schema).</summary>
     public static readonly IReadOnlyDictionary<string, string[]> RequiredArguments = new Dictionary<string, string[]>
     {
+        ["get_build_state"] = [],
         ["search_knowledge"] = ["query"],
         ["get_document"] = [],
         ["get_json_value"] = [],

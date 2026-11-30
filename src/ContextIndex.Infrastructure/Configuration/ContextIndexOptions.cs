@@ -230,6 +230,8 @@ public sealed class PluginOptions
     public bool PackageInstallAvailable { get; set; }
     /// <summary>Largest plugin package (.cipkg) accepted for upload, in megabytes (1-512).</summary>
     public int MaxPackageSizeMegabytes { get; set; } = 64;
+    /// <summary>Development-only public keys for verifying published builds.</summary>
+    public BuildAttestationOptions BuildAttestation { get; set; } = new();
     /// <summary>Publisher signatures of plugin packages (docs/PLUGINS.md, "Signed packages").</summary>
     public PluginSigningOptions Signing { get; set; } = new();
     /// <summary>Activation of paid plugins' licenses (seats) against the publishers' license services.</summary>

@@ -27,6 +27,7 @@ public static class PluginStorePrices
 /// </summary>
 public sealed record PluginStoreListing(string Id, PluginCatalogItem? Catalog, CloudStoreItem? Cloud)
 {
+    public string Builds => this.Catalog is { Installable: true } catalog ? catalog.Entry.Builds : this.Cloud?.Builds ?? this.Catalog?.Entry.Builds ?? "official";
     public string Name => Cloud?.Name ?? Catalog?.Entry.Name ?? Id;
 
     /// <summary>The version on offer: the catalog's when it can be installed here, else the cloud's (exactly this ContextIndex version), else the catalog's.</summary>

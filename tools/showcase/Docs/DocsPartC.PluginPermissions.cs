@@ -86,6 +86,7 @@ public sealed partial class DocsPartC
             await DetailAsync(page, variant, "plugins/installed-list", "[data-testid=plugin-list]", new Regions
             {
                 { "toolbar", "[data-ui-id='admin.plugins.assemblies.toolbar']" },
+                { "build", "[data-ui-id='admin.plugins.assemblies.card.builds']" },
                 { "row", "[data-testid=plugin-card]" },
                 { "status", "[data-ui-id='admin.plugins.assemblies.card.status']" },
                 { "approve", "[data-testid=plugin-card] [data-testid=plugin-approve]" },

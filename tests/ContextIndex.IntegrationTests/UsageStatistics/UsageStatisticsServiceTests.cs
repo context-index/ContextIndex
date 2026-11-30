@@ -11,6 +11,7 @@ using ContextIndex.IntegrationTests.Chat;
 using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Modules.Monitoring;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -42,6 +43,16 @@ public sealed class UsageStatisticsServiceTests
         var env = await TestEnvironment.CreateAsync(database: database,
             settingsOverrides: new Dictionary<string, string?> { ["ContextIndex:UsageStatistics:Endpoint"] = endpoint },
             configureServices: s => s.AddHttpClient(UsageReceiverClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => receiver));
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EPHEMERAL_KEYS") == "1")
+        {
+            // These tests reopen their throwaway key ring between calls. Seed it in the fixture's private
+            // temp directory so Windows service accounts can exercise that path without their own DPAPI profile.
+            var keys = env.Services.GetRequiredService<ContextIndex.Infrastructure.Configuration.DataPaths>().KeysDirectory;
+            var provider = DataProtectionProvider.Create(new DirectoryInfo(keys), builder =>
+                builder.SetApplicationName(ContextIndex.Infrastructure.Configuration.DataProtectionSetup.ApplicationName));
+            provider.CreateProtector("test-fixture").Protect("initialize");
+            (provider as IDisposable)?.Dispose();
+        }
         var service = env.Services.GetRequiredService<UsageStatisticsService>();
         var clock = new ManualTimeProvider(Start);
         service.Clock = clock;

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.TestHost;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -12,6 +13,14 @@ namespace ContextIndex.IntegrationTests.Mcp;
 /// <summary>The web host with the shop-system corpus indexed, an archive project (to make "Orders" ambiguous) and API keys.</summary>
 public sealed class McpHttpFixture : ContextIndexWebFactory, IAsyncLifetime
 {
+    protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EPHEMERAL_KEYS") == "1")
+            builder.ConfigureTestServices(services => services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(
+                new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider()));
+    }
+
     public string AdminKey { get; private set; } = "";
     public string DocsOnlyKey { get; private set; } = "";
     public string ReaderKey { get; private set; } = "";

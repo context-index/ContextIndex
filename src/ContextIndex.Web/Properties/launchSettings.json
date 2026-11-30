@@ -6,7 +6,8 @@
       "launchBrowser": true,
       "applicationUrl": "http://127.0.0.1:5184",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DevelopmentCloud": "off"
       }
     },
     "ContextIndex (local, https)": {
@@ -14,7 +15,8 @@
       "launchBrowser": true,
       "applicationUrl": "https://localhost:7184;http://127.0.0.1:5184",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DevelopmentCloud": "off"
       }
     }
   }

@@ -66,6 +66,17 @@ public static class DependencyInjection
     {
         var section = configuration.GetSection(ContextIndexOptions.SectionName);
         var options = section.Get<ContextIndexOptions>() ?? new ContextIndexOptions();
+        var developmentHost = string.Equals(environmentName, "Development", StringComparison.OrdinalIgnoreCase) && Core.Versioning.ProductInfo.Current.IsDevelopmentBuild;
+        var target = configuration["DevelopmentCloud"];
+        if (target is null && developmentHost && Uri.TryCreate(options.Commerce.CloudUrl, UriKind.Absolute, out var cloudUrl) &&
+            cloudUrl.IdnHost == "account.contextindex.ch")
+            target = "off";
+        if (target is not null)
+        {
+            if (!developmentHost)
+                throw new InvalidOperationException("DevelopmentCloud requires a development host and a development build.");
+            Cloud.DevelopmentCloud.Apply(options.Commerce, configuration, target);
+        }
         var providerConfigured = section.GetSection("Database:Provider").Value is not null;
         var paths = new DataPaths(options.DataDirectory);
         var database = DatabaseBootstrap.Resolve(options, providerConfigured, paths, providers);
@@ -77,6 +88,7 @@ public static class DependencyInjection
         plugins.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, startupLogger ?? NullLogger.Instance),
             () => PluginApprovalBootstrap.ReadPermissionGrants(module, database, paths, startupLogger ?? NullLogger.Instance));
 
+        services.AddSingleton(plugins.Build);
         services.AddSingleton(options);
         services.AddSingleton(options.Plugins);
         services.AddSingleton(paths);

@@ -429,6 +429,8 @@ public static class ParityCatalog
             "GET /api/v1/admin/monitoring/search-quality, GET /api/v1/admin/monitoring/reference-queries, POST /api/v1/admin/monitoring/reference-queries, DELETE /api/v1/admin/monitoring/reference-queries/{id}, POST /api/v1/admin/monitoring/reference-queries/evaluate",
             "monitoring search-quality, monitoring reference-queries, monitoring reference-add, monitoring reference-delete, monitoring reference-evaluate", Admin,
             "reference-query.created reference-query.deleted reference-query.evaluated", "api"),
+        R("Monitoring", "DiagnosticsPage", "Host build state (MCP get_build_state)", false, "HostBuildState", "GET /api/v1/admin/diagnostics",
+            "diagnostics", Admin, "", "api+cli"),
         R("Monitoring", "DiagnosticsPage", "Counts, database latency, configuration, paths, Git, coordinator, recent errors, source policy", false,
             "IIdentityDb / IProjectsDb counts, IndexStatusService, SourcePolicyService, IGitInspector, IIndexingCoordinator", "GET /api/v1/admin/diagnostics",
             "diagnostics", Admin, "", "none"),

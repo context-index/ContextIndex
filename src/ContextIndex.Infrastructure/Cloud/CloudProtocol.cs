@@ -224,6 +224,7 @@ public sealed record CloudCatalogPlugin
     public string? Url { get; init; }
     public string? Sha256 { get; init; }
     public List<string>? Capabilities { get; init; }
+    public string? Builds { get; init; }
     public string? PluginApi { get; init; }
     public string? HostMinVersion { get; init; }
     public bool Premium { get; init; }
