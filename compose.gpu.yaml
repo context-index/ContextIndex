@@ -1,0 +1,46 @@
+# Select one profile per deployment. Independent volumes avoid concurrent SQLite writers.
+x-gpu: &gpu
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: gpu
+    args:
+      CONTEXTINDEX_LLAMA_VULKAN: "true"
+  image: contextindex:local-gpu
+  platform: linux/amd64
+  ports:
+    - "127.0.0.1:${CONTEXTINDEX_GPU_PORT:-5184}:8080"
+  restart: unless-stopped
+
+services:
+  nvidia:
+    <<: *gpu
+    profiles: [gpu-nvidia]
+    gpus: all
+    environment:
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics
+    volumes:
+      - nvidia-data:/data
+  amd:
+    <<: *gpu
+    profiles: [gpu-amd]
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - "${RENDER_GID:-109}"
+      - "${VIDEO_GID:-44}"
+    environment:
+      LD_LIBRARY_PATH: /opt/rocm/lib:/opt/rocm/lib64
+    volumes:
+      - amd-data:/data
+      - type: bind
+        source: ${ROCM_PATH:-/opt/rocm}
+        target: /opt/rocm
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  nvidia-data:
+  amd-data:

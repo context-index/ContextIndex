@@ -89,23 +89,32 @@ internal sealed class LlamaSession : ILlamaModel
                     else if (level == LLamaLogLevel.Warning) logger.LogDebug("llama.cpp: {Message}", message.TrimEnd());
                 });
                 // An operator's own GGML_VK_VISIBLE_DEVICES wins.
-                if (preferVulkan && visibleVulkanDevices.Count > 0 && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GGML_VK_VISIBLE_DEVICES")))
+                if (preferVulkan && !OperatingSystem.IsMacOS() && visibleVulkanDevices.Count > 0 && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GGML_VK_VISIBLE_DEVICES")))
                     NativeEnvironment.Set("GGML_VK_VISIBLE_DEVICES", string.Join(',', visibleVulkanDevices));
                 // An execution provider pack may choose another llama.cpp build (execution-providers extension point, e.g. CUDA).
                 var pack = ChatNativeBackendHook.Select();
                 if (pack?.LlamaLibraryPath is { } packLibrary) NativeLibraryConfig.LLama.WithLibrary(packLibrary);
-                NativeLibraryConfig.All.WithCuda(pack?.UseCuda == true).WithVulkan(preferVulkan && pack?.UseCuda != true).WithAutoFallback(true);
-                if (NativeLibraryConfig.LLama.DryRun(out var library) && library?.Metadata is { } metadata)
+                NativeLibraryConfig.All.WithCuda(pack?.UseCuda == true).WithVulkan(preferVulkan && !OperatingSystem.IsMacOS() && pack?.UseCuda != true).WithAutoFallback(true);
+                if (NativeLibraryConfig.LLama.DryRun(out var library))
                 {
-                    vulkan = metadata.UseVulkan;
-                    description = Describe(metadata.ToString() ?? "");
-                    // A pack's build (CUDA) brings its own ggml-base next to its llama library.
-                    ggmlBasePath = PackGgmlBase(pack?.LlamaLibraryPath) ?? GgmlBasePath(metadata);
+                    if (library?.Metadata is { } metadata)
+                    {
+                        vulkan = metadata.UseVulkan;
+                        description = Describe(metadata.ToString() ?? "");
+                        ggmlBasePath = GgmlBasePath(metadata);
+                    }
+                    // LLamaSharp can return no metadata for an explicitly named native library.
+                    if (!vulkan && pack?.LlamaLibraryPath is { } path)
+                        ggmlBasePath = PackGgmlBase(path) ?? ggmlBasePath;
                 }
             }
             // The first native call initializes llama.cpp and ggml's backend registry (the Vulkan backend enumerates its devices here).
             _ = NativeApi.llama_max_devices();
+            if (OperatingSystem.IsMacOS())
+                ggmlBasePath ??= System.IO.Path.Combine(AppContext.BaseDirectory, "runtimes", LlamaNativeRuntime.NativeRid, "native", "libggml-base.dylib");
             var devices = ListDevices();
+            if (devices.Any(d => d.Backend == GpuBackends.Metal)) description = "llama.cpp Metal";
+            else if (devices.Any(d => d.Backend == GpuBackends.Cuda)) description = "llama.cpp CUDA";
             var visible = vulkan && Environment.GetEnvironmentVariable("GGML_VK_VISIBLE_DEVICES") is { Length: > 0 } list
                 ? list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(v => int.TryParse(v, out var i) ? i : -1).Where(i => i >= 0).ToList()
                 : [];

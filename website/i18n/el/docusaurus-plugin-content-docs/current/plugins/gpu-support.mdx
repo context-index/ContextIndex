@@ -1,0 +1,44 @@
+---
+title: "Υποστήριξη GPU ανά λειτουργικό σύστημα"
+---
+
+Τα DirectML, CoreML, Vulkan και Metal είναι ενσωματωμένα. Το πακέτο του κατασκευαστή παρέχει τους άλλους παρόχους της αντίστοιχης γραμμής. Η CPU είναι διαθέσιμη σε όλες τις πλατφόρμες. Σε αυτές τις εκδόσεις τα Mac με Intel και το Linux ARM64 χρησιμοποιούν τη CPU.
+
+| Υλικό | Πακέτο κατασκευαστή | Διανυσματικές αναπαραστάσεις | Τοπική συνομιλία |
+|---|---|---|---|
+| Windows x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | DirectML / CUDA / TensorRT RTX | Vulkan / CUDA |
+| Windows x64 · AMD | [AMD](./amd-acceleration.mdx) | DirectML / MIGraphX | Vulkan |
+| Windows x64 · Intel | [Intel](./intel-acceleration.mdx) | DirectML / OpenVINO | Vulkan |
+| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | CUDA 13 | Vulkan / CUDA 12 |
+| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | MIGraphX (ROCm) | Vulkan |
+| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | OpenVINO | Vulkan |
+| macOS · Apple Silicon · Apple | — | CoreML | Metal |
+
+## Ρύθμιση κεντρικού υπολογιστή
+
+Για πάροχο κατασκευαστή εγκατάστησε το αντίστοιχο πακέτο από το κατάστημα προσθηκών και εγκατάστησε ή ρύθμισε το περιβάλλον εκτέλεσης. Στην [καρτέλα υλικού](../user-guide/models-and-embeddings.mdx#hardware) του μοντέλου διανυσμάτων επίλεξε την GPU ή το CoreML. Όρισε την επιτάχυνση τοπικής συνομιλίας σε αυτόματη και φόρτωσε ξανά το μοντέλο. Μετά την εγκατάσταση διαφορετικής εγγενούς μηχανής συνομιλίας επανεκκίνησε τον κεντρικό υπολογιστή.
+
+Σε εγγενές Linux x64 εγκατάστησε το πρόγραμμα οδήγησης της διανομής σου. Μετά την αποδοχή της άδειας το πακέτο NVIDIA εγκαθιστά CUDA 13 για διανύσματα και ξεχωριστά CUDA 12 για συνομιλία. Για AMD απαιτείται ROCm και για Intel OpenVINO, μαζί με συμβατή προσθήκη παρόχου ONNX Runtime.
+
+Ρύθμισε το Docker σε Linux με το NVIDIA Container Toolkit. Για AMD όρισε τα RENDER_GID και VIDEO_GID στα αναγνωριστικά των ομάδων των `/dev/dri/renderD*` και `/dev/kfd`.
+
+Το προφίλ AMD προσαρτά τον φάκελο ROCm του συστήματος μόνο για ανάγνωση στο `/opt/rocm`. Όρισε το `ROCM_PATH` για άλλη τοποθεσία. Οι βιβλιοθήκες πρέπει να ταιριάζουν με τη διανομή του κοντέινερ. Τοποθέτησε τη συμβατή προσθήκη MIGraphX στο `/opt/rocm/lib` ή όρισε την απόλυτη διαδρομή της στο κοντέινερ.
+
+`/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
+
+```sh
+docker compose -f compose.gpu.yaml --profile gpu-nvidia up --build -d
+# AMD
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+export VIDEO_GID=$(stat -c %g /dev/kfd)
+docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
+```
+
+Μετά τη φόρτωση έλεγξε στα διαγνωστικά υλικού τον ενεργό πάροχο και πόσα επίπεδα εκτελούνται στην GPU. Το WSL 2 ενδέχεται να εμφανίζει τη συσκευή NVIDIA ακόμα κι αν το ONNX Runtime δεν βρίσκει διαθέσιμη GPU. Η επιστροφή στη CPU εμφανίζεται ανά μοντέλο.
+
+```sh
+contextindex extensions acceleration
+contextindex chat models health
+```
+
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) · [ROCm](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/) · [OpenVINO](https://docs.openvino.ai/)

@@ -104,6 +104,14 @@ public sealed class LinuxGpuEnvironment(string root = "/", Func<string, string, 
         return LinuxSources.InContainer(root) ? GpuEnvironments.Container : GpuEnvironments.Native;
     }
 
+    /// <summary>Bound DRM cards for hardware compatibility before the first monitoring sample.</summary>
+    public IReadOnlyList<GpuMetrics> Cards()
+    {
+        try { return new LinuxGpus(root).Cards(); }
+        catch (IOException) { return []; }
+        catch (UnauthorizedAccessException) { return []; }
+    }
+
     public LinuxGpuReport Detect(bool withNvidiaSmi = true)
     {
         var environment = Environment();
