@@ -255,6 +255,7 @@ public sealed partial class AppServer : IAsyncDisposable
             // Production behavior (exception handler, no hot reload) with the static web assets of the build output.
             builder.UseEnvironment("Production");
             builder.UseStaticWebAssets();
+            builder.UseSetting("ContextIndex:Commerce:Enabled", "false");
             builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);
             builder.UseSetting("urls", "http://127.0.0.1:0");
             builder.UseSetting("Logging:LogLevel:Default", "Warning");

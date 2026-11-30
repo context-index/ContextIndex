@@ -547,7 +547,7 @@ public static class ParityCatalog
         R("Administration", "PluginCatalogSection", "Install a plugin from the signed catalog (compatibility verdict, free-plugin terms)", true, "PluginCatalogService.InstallAsync",
             "GET /api/v1/admin/plugins/catalog/plugins, POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install",
             "plugins catalog-plugins, plugins catalog-install", Admin, "plugin.catalog.installed plugin.free-terms.accepted plugin.catalog.stale-retry", "none"),
-        // The ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled, off by default)
+        // The ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled)
         R("Administration", "PluginCloudSection", "ContextIndex Cloud: release switches, the linked account, the licence e-mail, free licences (refresh: the cloud's status)", false,
             "CloudService.GetAsync", "GET /api/v1/admin/cloud", "cloud show", Admin, "", "none"),
         R("Administration", "PluginCloudSection", "Link to a ContextIndex Cloud account (device flow), wait for the approval, unlink or cancel", true,
