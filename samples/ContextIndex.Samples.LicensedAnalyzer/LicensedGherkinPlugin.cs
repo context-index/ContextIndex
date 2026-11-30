@@ -13,7 +13,7 @@ namespace ContextIndex.Samples.LicensedAnalyzer;
 /// (<see cref="PluginWorkRefusedException"/>); results already in the index are kept.
 /// <para>
 /// This repository builds the sample WITHOUT a publisher key (every license is then invalid). Publishers put their own public key
-/// here - generated with <c>contextindex-plugin-dev keygen</c>; the tests compile the sample with a key generated at runtime.
+/// here; the tests compile the sample with a key generated at runtime.
 /// Real plugins should additionally obfuscate their release build and must not rely on this check alone (docs/LICENSING.md).
 /// </para>
 /// </summary>

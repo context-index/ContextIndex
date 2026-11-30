@@ -9,12 +9,12 @@ repo="$(git rev-parse --show-toplevel)"
 if ! git diff --cached --name-only | grep -qE '^(src/ContextIndex\.Web/|tools/showcase/|tools/media/remotion/|tools/media/catalog/)'; then
   exit 0
 fi
-before="$(git status --porcelain -- tools/media website/src/data/screenshots.json | sha256sum)"
+before="$(git status --porcelain -- tools/media docs-site/src/data/screenshots.json | sha256sum)"
 if ! dotnet run --project "$repo/tools/media/ContextIndex.Media/ContextIndex.Media.csproj" -c Release -- sync; then
   echo "pre-commit: media sync found gaps (see above); fix them or commit with --no-verify and say why." >&2
   exit 1
 fi
-after="$(git status --porcelain -- tools/media website/src/data/screenshots.json | sha256sum)"
+after="$(git status --porcelain -- tools/media docs-site/src/data/screenshots.json | sha256sum)"
 if [ "$before" != "$after" ]; then
   echo "pre-commit: media sync updated the catalog, registries or indexes; review and stage them (git add tools/media), then commit again." >&2
   exit 1

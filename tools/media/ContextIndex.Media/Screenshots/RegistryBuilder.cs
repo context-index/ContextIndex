@@ -216,7 +216,7 @@ public sealed partial class RegistryBuilder(MediaConfig config, string repositor
 
     public sealed record MetadataEntry(string Kind, List<string> Marks, Dictionary<string, (double, double)> Sizes);
 
-    /// <summary>The site's metadata of the published images (<c>website/src/data/screenshots.json</c>).</summary>
+    /// <summary>The site's metadata of the published images (<c>docs-site/src/data/screenshots.json</c>).</summary>
     public Dictionary<string, MetadataEntry> SiteMetadata(IRepoFiles files)
     {
         var result = new Dictionary<string, MetadataEntry>(StringComparer.Ordinal);

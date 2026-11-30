@@ -110,7 +110,7 @@ public static class WindowsUpdateHelper
 
     /// <summary>The script (Windows PowerShell 5.1, constrained-language compatible: cmdlets only).</summary>
     public static string Script(string writtenBy) => $$"""
-        # ContextIndex update helper, written by ContextIndex {{writtenBy}} (website/docs/administration/updates.mdx, "Installing an update").
+        # ContextIndex update helper, written by ContextIndex {{writtenBy}} (docs-site/docs/administration/updates.mdx, "Installing an update").
         # Windows keeps the files of a running program locked: this script waits until the server process ended, then renames two folders
         # (Apply: installation -> previous, new -> installation; Rollback: installation -> failed, previous -> installation) and starts the
         # program again when no service manager does. It runs as the server's account and changes nothing else.

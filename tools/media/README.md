@@ -1,24 +1,6 @@
-# Media maintenance (screenshots and videos)
+# Documentation screenshots and translations
 
-The documentation screenshots and the product videos are generated from the real application. This folder holds what keeps them
-maintainable: the **registries** (the single source of truth about every screenshot and video), the **dependency graph** of the UI, the
-**change detection** that finds exactly the screenshot variants and videos a change affects, the **regeneration planner** that runs the
-generators for those and nothing else, the generated **indexes**, and the **video project** (one Remotion project with every
-composition). AI agents and people follow [AGENTS.md](../../AGENTS.md) when they change the UI.
-
-| Path | What |
-|---|---|
-| `screenshots/screenshots.registry.json` | every screenshot: id, description, kind, route, capture selector, step, capture call, marks, components, dependency sizes, documentation pages, videos, and per language × theme its image path, SHA-256, dependency fingerprint, date, commit and validity |
-| `screenshots/SCREENSHOT_INDEX.md` | generated from the registry: screenshots by area and by component, shared components, everything that is not valid |
-| `dependencies/components.json` | generated: every Razor component with its files, routes, layout, child components, types, icons, test ids, resource keys and screenshots |
-| `videos/videos.registry.json` | every video composition: project and renderer, scenes, screenshots/footage/audio/strings it uses, UI it recreates, inputs with checksums, render settings, outputs per language |
-| `videos/VIDEO_INDEX.md` | generated from the video registry |
-| `catalog/` | the feature catalog: `media-catalog.sqlite` (the database: main data and query store, committed), `CATALOG.md` (generated, readable), `schema.sql`, `features.jsonl` (pages, sections, elements, behaviours, settings, dialogs, actions), `tutorials.jsonl`, `asset-features.jsonl` (which asset shows which feature), `feature-state.jsonl` (fingerprints), `asset-flags.jsonl` (assets that need regeneration, with the reason chain); the translation catalog: `translations.jsonl` (per UI string the English text its translations were made for, translation hashes, stale marks, notes), `translation-context.jsonl` (generated: where each string appears), `glossary.jsonl` (approved translations of terms), `TRANSLATIONS.md` (generated, readable) |
-| `ContextIndex.Media/` | the tool (C#, no dependencies): analysis, registries, change detection, planner, regeneration, renderer adapters, commands |
-| `remotion/` | the video project: `src/compositions/<id>/` (one folder per composition), `src/shared/`, `narration/<id>/` (texts), `scripts/<id>/` (voice, timeline, stills), `recorder/<id>/` (screencast recorders), `package.json` and lockfile; `public/<id>/` (inputs) and `out/<id>/` (work files) are not in Git |
-
-The screenshot generator itself stays in [tools/showcase](../showcase/README.md) (Playwright for .NET, the real app with demo data);
-this tool drives it.
+The public catalog connects UI elements, resource keys and documentation pages with the screenshots that show them. Capture definitions live in `tools/showcase/Docs/`. The documentation site reads the published image metadata in `docs-site/src/data/screenshots.json`.
 
 ## Commands
 
@@ -44,10 +26,6 @@ Every command that writes something has `--dry-run`.
 | Rebuild the Markdown indexes | `media index` |
 | Refresh registry, dependency graph and indexes after changing capture code | `media scan` |
 | Take the runtime evidence of a capture run | `media ingest --captures <work>/docs-captures` |
-| Video compositions / status / affected | `media video list [--engine]`, `media video status`, `media video affected [--base main]` |
-| Render one composition (all or some languages) | `media video render feature-clip [--lang ar,de]` (writes `artifacts/media/renders`) |
-| Preview a composition | `media video preview feature-clip` (Remotion Studio) or `npm run studio` in `tools/media/remotion` |
-| Inputs of a composition | `npm run fetch-inputs [-- <id>]` in `tools/media/remotion`, then `media video inputs <id> [--write]` |
 | After every product change (statuses, catalog, flags, gaps, indexes) | `media sync [--base main] [--strict]` (`CONTEXTINDEX_STRICT_TRANSLATIONS=1`: the pre-public gate) |
 | Effective configuration | `media config` |
 | Feature catalog: database, export, validation | `media catalog build` (rebuilds `media-catalog.sqlite` and `CATALOG.md` from the text), `media catalog export` (database to text), `media catalog validate` |
@@ -69,8 +47,8 @@ Every command that writes something has `--dry-run`.
 
 `regenerate` options: `--work` is the generator's work folder (data directories, clones, raw captures; the workspace, admin and
 troubleshooting steps need the models step's installation in it), `--cache` the model cache (shared read-only), `--target` the checkout
-of the screenshot branch (default `website/screenshots`, made by `npm run fetch-screenshots -- --worktree` in `website/`), `--metadata`
-the site metadata (default `website/src/data/screenshots.json`), `--staging` the staging folder (default `<work>/media-staging`).
+of the screenshot branch (default `docs-site/screenshots`, made by `npm run fetch-screenshots -- --worktree` in `docs-site/`), `--metadata`
+the site metadata (default `docs-site/src/data/screenshots.json`), `--staging` the staging folder (default `<work>/media-staging`).
 
 ## How it works
 
@@ -128,7 +106,6 @@ in `tools/media/media.config.json`):
 - **Unmappable** files (web host startup and configuration, the web project file, package versions, SDK): every variant is affected
   (conservative), with the file and the reason in the report. When the change is known not to change any page (a service
   registration), `--assume-neutral <file,…>` leaves it out; say so in the commit.
-- **Video sources** (`tools/media/remotion/**`): never a screenshot; only the compositions whose import closure contains the file.
 
 `media status` compares the registry's stored fingerprints with the working tree, so it also finds changes made long ago.
 
@@ -152,7 +129,7 @@ the pixels may differ). Then:
   with the reason; the next `--outdated` run retries it;
 - the rest is `skipped` (counted in the report).
 
-The site metadata (`website/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images on the
+The site metadata (`docs-site/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images on the
 screenshot branch and the registry, index and metadata on the working branch (see *Storage*).
 
 ### Determinism
@@ -210,7 +187,6 @@ screenshots and the UI it records or recreates) or by hand (`asset-features.json
 steps, notes and the plan's further fields). The voice settings are in the private media production repository, which also keeps copies
 of the published renders and voice notes; this repository is the source of truth.
 
-**Tutorials** (production guide: [docs/TUTORIAL-PLAN.md](docs/TUTORIAL-PLAN.md), 73 planned tutorials) are the third asset type: narrated how-to videos, recorded from the running app (the first one is
 `tutorial-load-chat-model`). They are re-recorded by hand or semi-automatically, so their status does not come from a fingerprint
 alone: `media catalog check` computes every feature's fingerprint (its source files, its strings in every language by exact resource
 key, and the exact definition of each settings key it lists: the options property a configuration path binds to with its type,
@@ -222,7 +198,6 @@ shown in (its parents up to the page) and the features related to it (both direc
 `media catalog confirm <asset>`; meanwhile the asset's status in the database is `needs-regeneration` and the feature stays `changed`.
 
 **Storage:** three committed forms, kept in step by the tool after every write (`scan`, `regenerate`, `baseline`, `ingest`, `index`,
-`video render|adopt`, every `catalog` command that writes):
 
 - `tools/media/catalog/media-catalog.sqlite`: the **main data and query store** (SQLite through Microsoft.Data.Sqlite, no server; any
   SQLite client or Python's `sqlite3` reads it; `media catalog query "SELECT …"` too). Marked binary in `.gitattributes`. It is written
@@ -272,7 +247,7 @@ them. The data comes from the database; besides it the viewer reads the `data-ui
 database keeps only hashes of the translations; `--no-strings` skips them, and with them the glossary findings).
 
 **Screenshot thumbnails** come from the `docs-screenshots` branch: `--images <dir>` (a checkout, as made by
-`npm run fetch-screenshots -- --worktree` in `website/`; default `website/screenshots` when it exists), `--images-ref <rev>`, or else the
+`npm run fetch-screenshots -- --worktree` in `docs-site/`; default `docs-site/screenshots` when it exists), `--images-ref <rev>`, or else the
 local or `origin/` branch `docs-screenshots`, read with Git without a checkout (served mode only; `--no-images` turns it off). A static
 report links the images relative to its own folder (`--images`), so keep it next to the checkout; without images the viewer shows a
 placeholder. The image picker in the header chooses the language and theme of the thumbnails (by default the page's theme).
@@ -295,7 +270,6 @@ test output and as a test warning) while every existing translation still passes
 2. `media translations export --pending --stale --lang <code> --out <file>` per language, translate with the context and the glossary,
    `media translations import <file>`; translate the pending documentation pages and CLI texts;
 3. regenerate the API and CLI reference pages (`CONTEXTINDEX_API_REFERENCE_OUT`, `CONTEXTINDEX_UPDATE_CLI_DOCS=1`), the outdated
-   screenshots (`media regenerate --outdated …`) and videos (`media video status`, `media video render <id> --lang <l>`);
 4. run every test, `media sync` and `media translations status` with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`: a pending or stale
    translation (or pending page) fails again, exactly as before the pending mode.
 
@@ -365,91 +339,6 @@ views `translation_languages`, `stale_translations`, `translation_status` and `t
 `media catalog query "SELECT key FROM translation_usage WHERE kind = 'ui-id' AND value = 'admin.ai-models'"`), and `TRANSLATIONS.md` is
 the readable summary (counts per language, every stale translation with its old and new English text, the glossary, the notes).
 
-## Videos
-
-The current introduction follows a coding assistant from a Gin search through MCP to the cited lines. The walkthrough also covers embedding models, GGUF downloads and local chat. [Watch the English introduction (1:48, local MP4)](../../artifacts/media/renders/contextindex-intro-v5.en.mp4) · [Edit or preview the video](remotion/narration/intro-v5/STORYBOARD.md)
-
-One Remotion project (`remotion/`) holds every composition; each composition has its folder in `src/compositions/<id>/`, its
-registration (`index.tsx`, listed by `src/Root.tsx`) and its own static folder `public/<id>/` (the renderer gets `--public-dir`). Shared
-code is in `src/shared/`. The registry entry of a composition names its scenes, the screenshots (id and variant, `{lang}` for the
-render language) and footage each scene uses, the UI strings it shows, the components it recreates or records (their files), its
-inputs with checksums, its render settings and its outputs per language.
-
-| Composition | What | Languages |
-|---|---|---|
-| `intro-v5` | Current product introduction, 108.33 s. [Production measurements](remotion/narration/intro-v5/PRODUCTION.md) | en |
-| `intro-animated` | Earlier animated overview using real UI captures, browser motion and Jesse narration | en |
-| `intro-footage` | the recorded intro (v4): screencast footage of the running app, Jesse voice-over | en |
-| `intro-narrated` | the first narrated intro (v2), Kokoro voice-over; kept for reference | en |
-| `intro-tour` | Earlier intro tour (about 1.7 min) in the style of v2: fresh dark captures of the current build, built-in features only, Jesse voice-over | en |
-| `feature-clip` | a 10 s visual-only feature clip of the Overview: the page's strings and published screenshots of the language | en, de, ar |
-| `tutorial-load-chat-model` | tutorial (74.6 s): a real recording of *Local AI models* with a drawn pointer, highlights, camera zoom and the Jesse voice-over; the device list of the native `<select>` is drawn by the recorder (headless Chrome draws no popup) and registered as a recreation of `ModelDeviceSelect` | en |
-
-### Edit and review an intro before export
-
-1. From the repository root, run `node tools/media/remotion/scripts/intro-v5/preview.cjs`. Open the composition, press **Space** and click the timeline to seek. A fresh checkout first needs the archived inputs. [Open IntroV5](http://127.0.0.1:38851/IntroV5) · [First-time setup](remotion/narration/intro-v5/STORYBOARD.md#studio-and-asset-preparation)
-2. Edit the scene’s TSX file and save it. Studio updates the picture in the open tab. For intro v5, `scenes/Mcp.tsx` controls the MCP demonstration, `scenes/Bookend.tsx` the opening and close, `scenes/Embeddings.tsx` and `scenes/ChatLibrary.tsx` the two model guides, and `scenes/Models.tsx` the GPU card and its camera. Check the card through its full Studio sequence with `node tools/media/remotion/scripts/intro-v5/check-framing.cjs` from the repository root. Edits to spoken words go in `narration.json`. Replace just the affected takes, then rebuild the timeline and WAV. Replaying the preview uses local files. [Editable scenes](remotion/src/compositions/intro-v5/) · [Narration commands](remotion/narration/intro-v5/STORYBOARD.md#rebuilding-the-narration)
-3. Give the owner the narrated Studio link, the changed timestamps and the restart command. Encode the cut after the owner reviews that revision. Keep its source and versioned media inputs so the approved edit can be reopened.
-
-**Change detection:** a composition's source is the import closure of its entry (shared code reaches every composition that imports it;
-files that only register compositions reach none); its inputs part covers the binary inputs' checksums, the checksums and fingerprints of
-the screenshot variants it uses and the values of its strings in the language; its UI part the files of recreated or recorded
-components. A regenerated screenshot therefore marks exactly the videos and languages that show it outdated, and an outdated screenshot
-blocks them (`screenshots not valid`). Rendering is per composition and language; scene-level partial rendering is not implemented.
-
-**Renderer adapters:** the registry names the renderer of every project (`renderer: remotion`); the commands only use
-`IVideoRenderer` (list compositions, render one composition to a file with props, preview). Another engine (for example Revideo) is one
-more adapter in `ContextIndex.Media/Videos/Renderers.cs` plus its project folder; the registry, dependency tracking and commands stay.
-
-**Inputs:** `npm run fetch-inputs` copies every input into `public/<id>/`: binaries from the orphan branch `media-assets`, published
-screenshots from `docs-screenshots`, fonts and brand marks from the repository, and generated files (`clip.json`: the UI strings of every
-language). Checksums are compared with the registry.
-
-**Narration:** the texts are in `remotion/narration/<id>/`. The main voice is Jesse (ElevenLabs `4N8zjn9tVNuDEBFWVHAq`,
-`eleven_multilingual_v2`, stability 0.5, similarity 0.75, style 0, speaker boost, speed 1.0, levelled to −16 LUFS); the voices and their
-settings are documented in `voice-over/README.md` of the private media production repository. `scripts/intro-footage/eleven.py` reads the
-API key from the environment variable `ELEVENLABS_API_KEY` (never stored); the monthly character budget is limited, so reuse the takes on
-`media-assets` (`voice-raw/`, fetched into `public/<id>/voice-raw/` with the other inputs) whenever the text has not changed. The
-helper scripts read and write `public/<id>/`, `src/compositions/<id>/` and the work folder `out/<id>/`.
-
-**Adding a composition:** a folder `src/compositions/<id>/` with `index.tsx` (registration) and the composition, listed in `src/Root.tsx`;
-an entry in `videos/videos.registry.json` (scenes, screenshots, inputs, render settings, languages); `npm run fetch-inputs -- <id>`,
-`media video inputs <id> --write`, `media video render <id>`, `media index`. Importing a finished project from elsewhere (for example a
-tutorial made in a scratch folder): copy its sources into `src/compositions/<id>/` (shared code into `src/shared/`), its binaries to the
-`media-assets` branch under `<id>/`, register it, and record an existing render with `media video adopt <id> --lang en --file <video>`.
-
-### Remotion licence
-
-Remotion is not free for every use. Terms as published on remotion.dev (License & Pricing, License FAQ), checked on 2026-11-24:
-
-- **Free License:** individuals, and for-profit organisations with **up to 3 people** in total, including commercial use; non-profit
-  organisations regardless of size (public-sector bodies and schools need written permission first); evaluation.
-- **Company License:** required for everyone else, for example a company of 4 or more people: *Remotion for Creators* (USD 25 per seat per
-  month) or *Remotion for Automators* (USD 0.01 per render, at least USD 100 per month); *Enterprise* from USD 500 per month.
-- Freelancers who only deliver the finished video file do not count their client's headcount.
-
-ContextIndex is developed by one person, so the free licence applies. Anyone who uses `tools/media/remotion` in an organisation above
-the threshold must buy a Company License first (<https://www.remotion.dev/docs/license>). Remotion is a development tool of this
-repository: it is not distributed with ContextIndex and therefore not listed in `THIRD-PARTY-NOTICES.md` (which lists what is shipped).
-The rendered videos contain no Remotion code.
-
-## Storage
-
-| What | Where | Why |
-|---|---|---|
-| Sources, registries, indexes, dependency graph, configuration, lockfile, narration texts | main | small text, reviewed with the code |
-| Documentation screenshots (WebP) | orphan branch `docs-screenshots`, `img/docs/…`, one commit per language | binaries off main; the site fetches them (`npm run fetch-screenshots`); history per language stays small |
-| Video inputs (voice, footage, prepared stills) | orphan branch `media-assets` | binaries off main, versioned with their checksums in the registry, fetched by `npm run fetch-inputs` |
-| Rendered videos | GitHub release `media-renders` of the private repository (assets replaced on every render), locally `artifacts/media/renders` | large files that change on every render: release assets do not grow the Git history; free on GitHub |
-
-The private media production repository (`context-index/ContextIndex-Media-Production`) holds copies of the published renders and the
-voice-over notes (`voice-over/README.md`); the sources, registries and checksums in this repository are the source of truth.
-
-Publishing (the owner, after review): `git push origin media-assets` (new inputs) and
-`gh release upload media-renders artifacts/media/renders/<file> --clobber` (renders; the first time `gh release create media-renders
---prerelease --title "Media renders" --notes "Rendered videos; registry: tools/media/videos/videos.registry.json"`). Nothing is ever
-published by the tool.
-
 ## Tests
 
 `tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): the catalog viewer (summary and coverage queries on the
@@ -464,5 +353,4 @@ language-, theme-, direction- and font-specific change detection, icons member b
 changes, backend and video changes without screenshot work, conservative scope, missing/outdated/valid status, stable ids, obsolete
 screenshots, registry validation (duplicates, paths, stale index, branch files), the Markdown index, plan accuracy (dry run = real run),
 staging with preserved/regenerated/failed outcomes, pixel comparison, video dependency tracking and renderer adapters, and the real
-repository (a dashboard change, a top-bar change and an Arabic translation change applied in memory). `npm test` in `tools/media/remotion`
 tests the input fetcher.

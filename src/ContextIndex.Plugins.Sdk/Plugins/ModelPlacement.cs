@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace ContextIndex.Core.Plugins;
 
 /// <summary>
-/// Version and limits of the <c>model-placement</c> extension point (docs/PLUGIN-SDK.md, "Model placement"). A strategy declares the
+/// Version and limits of the <c>model-placement</c> extension point (docs/PLUGINS.md, "Model placement"). A strategy declares the
 /// contract version it was built for (<see cref="IModelPlacementStrategy.ContractVersion"/>); the host accepts versions from 1 up to
 /// <see cref="Version"/>. The contract only grows by new optional members within a version.
 /// </summary>

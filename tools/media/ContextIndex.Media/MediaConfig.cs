@@ -155,9 +155,9 @@ public sealed class TranslationConfig
     /// </summary>
     public List<string> ResourceSets { get; init; } = ["SharedResource", "ApiDocs", "ScalarUi"];
     /// <summary>The English documentation pages (Markdown and MDX).</summary>
-    public string Docs { get; init; } = "website/docs/";
+    public string Docs { get; init; } = "docs-site/docs/";
     /// <summary>The translated documentation pages of a language (<c>{lang}</c>: the UI language code).</summary>
-    public string TranslatedDocs { get; init; } = "website/i18n/{lang}/docusaurus-plugin-content-docs/current/";
+    public string TranslatedDocs { get; init; } = "docs-site/i18n/{lang}/docusaurus-plugin-content-docs/current/";
     /// <summary>How many screenshots the context of a key lists (the total is recorded as well).</summary>
     public int ScreenshotsPerKey { get; init; } = 8;
 }
@@ -180,9 +180,9 @@ public sealed class ScreenshotStorageConfig
     public string Pattern { get; init; } = "img/docs/{name}.{lang}.{theme}.{ext}";
     public string Format { get; init; } = "webp";
     /// <summary>The site's metadata (size and numbered marks of every image).</summary>
-    public string SiteMetadata { get; init; } = "website/src/data/screenshots.json";
+    public string SiteMetadata { get; init; } = "docs-site/src/data/screenshots.json";
     /// <summary>The documentation pages that show the screenshots (<c>&lt;Screenshot name="…"</c>).</summary>
-    public string Docs { get; init; } = "website/docs/";
+    public string Docs { get; init; } = "docs-site/docs/";
 
     /// <summary>
     /// The themes every screenshot is taken in: ContextIndex has the light theme only (the dark theme is the Dark Mode plugin's).

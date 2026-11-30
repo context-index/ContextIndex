@@ -1,0 +1,212 @@
+---
+title: "Installation unter Windows"
+description: "ContextIndex aus dem Release-Archiv unter Windows x64 installieren: herunterladen, überprüfen, starten, die CLI zum PATH hinzufügen, bei der Anmeldung starten, als Dienst ausführen, Firewall, Konfiguration und GPU-Treiber."
+---
+
+Diese Seite beschreibt die Installation des Release-Archivs unter **Windows 10 oder 11 (x64)** für deinen eigenen Gebrauch. Für einen Teamserver lies zusätzlich
+[Betriebsmodi](../administration/deployment-modes).
+
+## Voraussetzungen {#requirements}
+
+- Windows x64. Für Windows auf ARM gibt es kein Release-Archiv.
+- Keine .NET-Installation nötig: Das Archiv enthält die Laufzeitumgebung.
+- Optional: [Git for Windows](https://git-scm.com/download/win) im `PATH` für die Indizierung mit Git-Unterstützung (Branches, Commits, nicht committete
+  Änderungen, Git-Refs, Remote-Mirrors).
+- Optional: ein aktueller GPU-Treiber für die GPU-Beschleunigung des lokalen KI-Chats (siehe [GPU-Treiber](#gpu-drivers)).
+
+## 1. Herunterladen und überprüfen {#1-download-and-verify}
+
+Lade `contextindex-<version>-win-x64.zip` und `SHA256SUMS.txt` von der GitHub-Releases-Seite des Projekts herunter. Vergleiche die Prüfsumme in
+PowerShell:
+
+```powershell
+$expected = (Select-String -Path .\SHA256SUMS.txt -Pattern 'win-x64.zip').Line.Split(' ')[0]
+$actual   = (Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+$expected -eq $actual   # True
+```
+
+Empfohlen: Überprüfe die Signatur von `SHA256SUMS.txt` mit cosign und optional den Herkunftsnachweis des Builds mit der GitHub CLI
+(`gh attestation verify .\contextindex-<version>-win-x64.zip --repo context-index/ContextIndex`); beide Befehle findest du unter
+[Einen Download überprüfen](./verify-download#signature).
+
+## 2. Entpacken {#2-extract}
+
+Entpacke das Archiv in einen eigenen Ordner, zum Beispiel unter `%LOCALAPPDATA%\Programs`:
+
+```powershell
+$target = "$env:LOCALAPPDATA\Programs\ContextIndex"
+New-Item -ItemType Directory -Force $target | Out-Null
+Expand-Archive .\contextindex-<version>-win-x64.zip -DestinationPath $target
+# result: %LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\web and \cli
+```
+
+Verwende für jede Version einen eigenen Ordner: Bei einem [Upgrade](./upgrading) wird die neue Version neben der alten entpackt und überschreibt nie die Dateien der laufenden Version.
+Für die Installation in deinem eigenen Profil brauchst du keine Administratorrechte.
+
+## 3. Starten {#3-start}
+
+Starte den Webhost:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+```
+
+oder doppelklicke im Explorer auf `web\ContextIndex.Web.exe`. Ein Konsolenfenster zeigt das Protokoll:
+
+```text
+info: ContextIndex.Startup[0]
+      ContextIndex data directory: C:\Users\<you>\AppData\Local\ContextIndex; database: Sqlite (default); deployment mode: Local
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5184
+```
+
+Öffne **http://127.0.0.1:5184** und schliesse die [Ersteinrichtung](../getting-started/first-run-setup) ab. Wenn du das Konsolenfenster schliesst (oder
+<kbd>Ctrl</kbd>+<kbd>C</kbd> drückst), wird ContextIndex beendet; laufende Indizierungsläufe werden als <span class="ci-ui" data-key="ChatStatusInterrupted">Unterbrochen</span> markiert und beim nächsten
+Start inkrementell fortgesetzt.
+
+### SmartScreen {#smartscreen}
+
+Die Windows-Binärdateien sind nicht mit Authenticode signiert. Wenn du `ContextIndex.Web.exe` zum ersten Mal aus einem heruntergeladenen Archiv startest,
+zeigt Microsoft Defender SmartScreen möglicherweise *Der Computer wurde durch Windows geschützt* an. Überprüfe den Download zuerst mit `SHA256SUMS.txt` und wähle dann
+*Weitere Informationen* → *Trotzdem ausführen*. Alternativ kannst du vor dem Entpacken die Download-Markierung vom Archiv entfernen:
+`Unblock-File .\contextindex-<version>-win-x64.zip`. Smart App Control und weitere Details:
+[Einen Download überprüfen](./verify-download#windows-smartscreen).
+
+## 4. Die CLI zum PATH hinzufügen {#4-put-the-cli-on-the-path}
+
+Das Befehlszeilentool ist `cli\contextindex.exe`. Füge den Ordner zu deinem Benutzer-`PATH` hinzu, damit `contextindex` in jedem Terminal funktioniert und
+Coding-Agenten `contextindex mcp` starten können:
+
+```powershell
+$cli = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\cli"
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$cli", 'User')
+# open a new terminal, then:
+contextindex info
+```
+
+`contextindex info` gibt die Version, das Datenverzeichnis, die Datenbank und die installierten Modelle als JSON aus. Ändere nach einem Upgrade
+den `PATH`-Eintrag auf den neuen Ordner (oder verwende den absoluten Pfad in deiner MCP-Konfiguration). Den Einstellungsdialog statt
+PowerShell und was zu tun ist, wenn `contextindex` *nicht erkannt* wird, findest du unter [Die CLI installieren](../cli/install.md#windows).
+
+## 5. Bei der Anmeldung automatisch starten {#5-start-automatically-at-sign-in}
+
+ContextIndex hat kein Symbol im Infobereich und keine Autostart-Einstellung. Verwende die Aufgabenplanung, um es bei deiner Anmeldung zu starten:
+
+```powershell
+$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+```
+
+- `-ExecutionTimeLimit 0` hebt die standardmässige Begrenzung auf drei Tage auf, nach der Windows die Aufgabe beenden würde.
+- Die Aufgabe läuft unter deinem Konto in deiner Sitzung: Datenverzeichnis, Schlüsselbund und GPU sind dieselben wie beim manuellen
+  Start. Bei der Anmeldung öffnet sich ein Konsolenfenster; minimiere es.
+- Beende die Aufgabe mit `Stop-ScheduledTask ContextIndex` und entferne sie mit `Unregister-ScheduledTask ContextIndex`.
+
+## Als Windows-Dienst ausführen {#run-as-a-windows-service}
+
+Der Webhost läuft nativ als Windows-Dienst: Er meldet seinen Status an den Service Control Manager, verwendet den Ordner von
+`ContextIndex.Web.exe` als Inhaltsstammverzeichnis und schreibt Warnungen und Fehler zusätzlich in das Ereignisprotokoll. Entpacke das Archiv in einen
+systemweiten Ordner (zum Beispiel `C:\Program Files\ContextIndex`) und führe dann in einer PowerShell **mit Administratorrechten** Folgendes aus:
+
+```powershell
+& "C:\Program Files\ContextIndex\contextindex-<version>-win-x64\cli\contextindex.exe" service install
+contextindex service status
+```
+
+[`contextindex service install`](../cli/service.md) registriert den Dienst `ContextIndex` (Starttyp *Automatisch (Verzögerter Start)*, Konto
+*LocalService*, Neustart nach Fehlern), weist ihm das Datenverzeichnis `C:\ProgramData\ContextIndex` zu, registriert die Ereignisprotokollquelle und
+startet ihn. Details, Optionen und Updates: [Als Dienst ausführen](../administration/running-as-a-service.md#windows-service).
+
+| Punkt | Grund |
+|---|---|
+| Der Dienst hat ein **eigenes Datenverzeichnis** | Das standardmässige Datenverzeichnis gehört dem Konto, unter dem der Prozess läuft. Der Dienst verwendet `C:\ProgramData\ContextIndex`, nicht dein `%LOCALAPPDATA%\ContextIndex`: Sein erster Start ist eine neue Installation mit eigener Ersteinrichtung. Wie du deine bestehende Installation bereitstellst, erfährst du unter [Bestehende Installation](../administration/running-as-a-service.md#existing-installation). |
+| Behalte dauerhaft dasselbe Konto bei | Unter Windows wird der Schlüsselbund mit DPAPI für das Konto geschützt, unter dem ContextIndex läuft. Ein anderes Konto kann ihn nicht entschlüsseln: Benutzer müssen sich erneut anmelden, und die gespeicherten Datenbankpasswörter sowie die PostgreSQL-Verbindung der Verwaltungsdatenbank können nicht gelesen werden. |
+| Führe die CLI mit dem Datenverzeichnis des Dienstes aus | `contextindex --data C:\ProgramData\ContextIndex …`. Befehle, die gespeicherte Geheimnisse benötigen, brauchen den Schlüsselbund des Dienstkontos; verwende dafür die Weboberfläche. |
+| Quellordner müssen für das Dienstkonto lesbar sein | *LocalService* kann dein Benutzerprofil nicht lesen und greift anonym auf Netzwerkfreigaben zu. Gewähre Lesezugriff (`icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) oder verwende `--account NetworkService`. |
+| Rechne damit, dass der KI-Chat auf der CPU läuft | Dienste laufen ohne Desktopsitzung; der Vulkan-Loader des GPU-Treibers kann dort oft nicht verwendet werden (*The Vulkan driver could not be initialized*). |
+| Protokolle | Warnungen und Fehler (einschliesslich des einmaligen Einrichtungs-Tokens) findest du in der Ereignisanzeige unter *Windows-Protokolle → Anwendung*, Quelle `ContextIndex`. |
+
+Für eine persönliche Installation ist die [geplante Aufgabe](#5-start-automatically-at-sign-in) einfacher; dabei bleiben dein Datenverzeichnis und die
+GPU erhalten.
+
+## Firewall und Netzwerk {#firewall-and-network}
+
+Im Local-Modus lauscht ContextIndex nur auf `127.0.0.1:5184`. Von anderen Computern aus ist nichts erreichbar, und Windows fragt nicht nach einer
+Firewallregel.
+
+**Ein anderer Port.** Starte den Webhost mit `--urls`:
+
+```powershell
+.\ContextIndex.Web.exe --urls http://127.0.0.1:5185
+```
+
+oder setze die Umgebungsvariable `ASPNETCORE_URLS`. Wenn der Port belegt ist, schlägt der Start mit dem Fehler *address already in use* des
+Webservers fehl; wähle einen anderen Port.
+
+**Zugriff von anderen Computern.** Dadurch wird aus einer persönlichen Installation ein Server. Bevorzuge eine richtige Teameinrichtung (Central-Modus hinter einem
+Reverse Proxy mit HTTPS, siehe [Betriebsmodi](../administration/deployment-modes)). Wenn du es trotzdem in einem vertrauenswürdigen
+Netzwerk ausprobieren möchtest:
+
+1. Lausche auf allen Schnittstellen: `--urls http://0.0.0.0:5184`.
+2. Erlaube den Hostnamen, den die anderen verwenden: Im Local-Modus werden nur `localhost`, `127.0.0.1` und `[::1]` akzeptiert; jeder andere Hostname führt zu
+   *400 Bad Request*. Setze `AllowedHosts`, zum Beispiel `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
+3. Erlaube den Port in der Firewall (als Administrator):
+   `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
+4. Die Ersteinrichtung benötigt das Einrichtungs-Token aus der Konsole oder dem Protokoll (von jedem Computer aus); eine Anmeldung von einem anderen Computer zählt
+   für die Kontosperre mit (5 falsche Passwörter sperren das Konto für 15 Minuten).
+
+## Konfiguration {#configuration}
+
+Einstellungen, die nicht in der Weboberfläche verfügbar sind, werden über Konfigurationsschlüssel festgelegt (siehe die
+[Konfigurationsreferenz](../administration/configuration-reference)). Setze sie unter Windows als **Benutzerumgebungsvariablen**, mit
+`__` als Trennzeichen:
+
+```powershell
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'C:\ContextIndex\data', 'User')
+```
+
+Umgebungsvariablen bleiben bei Upgrades erhalten und werden vom Webhost **und** von der CLI gelesen. `web\appsettings.json` funktioniert ebenfalls für den
+Webhost, wird aber mit jeder neuen Version ersetzt und von der CLI nicht gelesen.
+
+## GPU-Treiber {#gpu-drivers}
+
+Der lokale KI-Chat verwendet eine GPU über **Vulkan**, das jeder aktuelle GPU-Treiber installiert (`C:\Windows\System32\vulkan-1.dll`). Installiere
+den aktuellen Treiber deines GPU-Herstellers (NVIDIA, AMD oder Intel); CUDA oder ein anderes SDK ist nicht nötig. Die Seite **KI → Lokale KI-Modelle** zeigt,
+ob die GPU verwendet wird und warum gegebenenfalls nicht. Bei Remote-Desktop-Sitzungen und Konten ohne GPU-Zugriff wird auf die CPU zurückgegriffen. Siehe
+[Die GPU wird nicht verwendet](../troubleshooting/gpu-not-used).
+
+Das Release-Archiv berechnet Embeddings auch auf einer GPU über **DirectML**, auf jeder DirectX-12-GPU, mit dem DirectML von Windows (Windows 11). Unter
+Windows 10 ist das DirectML des Systems zu alt: **KI → Modelle & Embeddings → Hardware** bietet Microsofts DirectML-Redistributable an (etwa
+193 MB werden einmalig von nuget.org oder deinem Mirror heruntergeladen, etwa 18 MB bleiben im Datenverzeichnis; ausgehendes HTTPS zu `api.nuget.org`, oder setze
+`ContextIndex__Embeddings__DirectMlFeed` auf `off`). Siehe [DirectML unter Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10).
+Bei jedem GPU-Fehler wird auf die CPU zurückgegriffen.
+
+## Dateien und Ordner {#files-and-folders}
+
+| Pfad | Inhalt |
+|---|---|
+| `%LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\` | Das Programm (wo du es entpackt hast) |
+| `%LOCALAPPDATA%\ContextIndex\` | Das [Datenverzeichnis](../administration/data-directory): Datenbanken, Schlüsselbund, Modelle, Backups |
+
+ContextIndex schreibt keine Registrierungseinträge und nichts nach `Program Files`. Siehe [Deinstallation](./uninstall).
+
+## Fehlerbehebung {#troubleshooting}
+
+| Symptom | Ursache | Lösung |
+|---|---|---|
+| Das Konsolenfenster schliesst sich sofort | Ein Startfehler; die Meldung verschwindet mit dem Fenster. | Starte den Webhost aus einem PowerShell-Fenster, um den Fehler zu lesen. |
+| *address already in use* | Ein anderes Programm (oder eine zweite ContextIndex-Instanz) verwendet Port 5184. | Beende den anderen Prozess oder verwende `--urls` mit einem anderen Port. |
+| Der Browser zeigt *400 Bad Request* an | Die Seite wurde im Local-Modus unter einem anderen Hostnamen als `localhost` oder `127.0.0.1` geöffnet. | Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts`. |
+| `contextindex` wird nicht erkannt | Der Ordner `cli` ist nicht im `PATH`, oder das Terminal wurde vor der Änderung geöffnet. | Füge ihn hinzu (Schritt 4) und öffne ein neues Terminal. |
+| Nach dem Wechsel zu einem anderen Konto müssen sich alle erneut anmelden, und gespeicherte PostgreSQL-Passwörter funktionieren nicht mehr | Der Schlüsselbund ist an das Windows-Konto gebunden (DPAPI). | Behalte das Konto bei oder gib die Passwörter erneut ein. Siehe [Sicherung und Wiederherstellung](./backup-and-restore#restore-on-another-machine). |
+
+Mehr dazu: [Fehlerbehebung](../troubleshooting/).
+
+## Verwandte Seiten {#related-pages}
+
+- [Schnellstart](../getting-started/quick-start)
+- [Upgrade](./upgrading), [Sicherung und Wiederherstellung](./backup-and-restore), [Deinstallation](./uninstall)
+- [Das Datenverzeichnis](../administration/data-directory)

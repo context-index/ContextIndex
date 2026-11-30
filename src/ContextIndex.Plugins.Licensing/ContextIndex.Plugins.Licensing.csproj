@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Shipped inside plugins, so it builds for every plugin target framework (Directory.Build.props, docs/PLUGIN-SDK.md). -->
+    <!-- Shipped inside plugins, so it builds for every plugin target framework (Directory.Build.props, docs/PLUGINS.md). -->
     <TargetFramework></TargetFramework>
     <TargetFrameworks>$(ContextIndexPluginTargetFrameworks)</TargetFrameworks>
     <RootNamespace>ContextIndex.Plugins</RootNamespace>

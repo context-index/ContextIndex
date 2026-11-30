@@ -1,0 +1,777 @@
+---
+title: Έργα
+description: Η λίστα έργων, ο οδηγός Προσθήκη έργου με κάθε πεδίο και κάθε μήνυμα επικύρωσης, και η σελίδα έργου με τις γενικές ρυθμίσεις, τους φακέλους πηγών, τα συνδεδεμένα έργα, τη βάση δεδομένων γνώσης (Αλλαγή βάσης δεδομένων), τη δομή, τις πρόσφατες εκτελέσεις και τη σελίδα Στατιστικά & ποιότητα με τη χρήση και τον επιλογέα χρονικού εύρους.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Ένα **έργο** είναι μία εφαρμογή ή ένας τομέας γνώσης: οποιοσδήποτε αριθμός **φακέλων πηγών** μόνο για ανάγνωση (κώδικας, τεκμηρίωση ή και τα δύο),
+που ευρετηριάζονται σε μία βάση δεδομένων γνώσης. Η αναζήτηση, οι εξερευνητές, η Συνομιλία AI και τα εργαλεία MCP λειτουργούν όλα με έργα. Ανοίξτε
+τη σελίδα <span class="ci-ui" data-key="DiagRptProjects">Έργα</span> στην πλαϊνή στήλη (διεύθυνση `/projects`).
+
+:::info[Ποιος μπορεί να κάνει τι]
+
+| | Αναγνώστης | Συντηρητής | Διαχειριστής |
+|---|---|---|---|
+| Προβολή έργου, των στατιστικών και των εκτελέσεών του | Έργα που έχουν κοινοποιηθεί σε αυτούς | Έργα που έχουν κοινοποιηθεί σε αυτούς | Όλα |
+| Αλλαγή ονόματος, περιγραφής, λειτουργίας ευρετηρίασης, ονομάτων φακέλων, εξαιρέσεων, ορίου μεγέθους αρχείου, συνδέσεων· ευρετηρίαση· ακύρωση εκτελέσεων | – | Τα έργα τους | Όλα |
+| Προσθήκη ή διαγραφή έργων, προσθήκη φακέλων, αλλαγή διαδρομών φακέλων, λειτουργιών Git, τύπων, επεκτάσεων αρχείων, .gitignore και εμβέλειας· αλλαγή βάσης δεδομένων | – | – | Ναι |
+
+Οι πηγές **δεν τροποποιούνται ποτέ**: το ContextIndex διαβάζει μόνο τους φακέλους και γράφει στο δικό του ευρετήριο.
+
+:::
+
+## Η λίστα έργων {#the-project-list}
+
+<Screenshot
+  name="projects/list"
+  alt="Η λίστα έργων με τα έξι παραδείγματα έργων"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'filter'},
+    {n: 3, region: 'table'},
+    {n: 4, region: 'row-actions'},
+  ]}
+/>
+
+1. Η <span class="ci-ui" data-key="Refresh">Ανανέωση</span> διαβάζει ξανά τη λίστα· το <span class="ci-ui" data-key="NewProject">Νέο έργο</span> (διαχειριστές) ανοίγει τον
+   [οδηγό](#add-a-project).
+2. <span class="ci-ui" data-key="FilterProjects">Φιλτράρισμα έργων</span>: περιορίζει τη λίστα καθώς πληκτρολογείτε, βάσει ονόματος, id ή περιγραφής. Αν δεν υπάρχει αντιστοιχία: <span
+   class="ci-ui" data-key="NoMatchingProjects">Κανένα έργο δεν ταιριάζει με το φίλτρο.</span>
+3. Ο πίνακας (ο τίτλος μετρά τα έργα: <span class="ci-ui">6 έργα</span>):
+
+   | Στήλη | Εμφανίζει |
+   |---|---|
+   | <span class="ci-ui" data-key="DiagRptName">Όνομα</span> | Το όνομα (σύνδεσμος προς τη σελίδα του έργου), <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span> για ένα απενεργοποιημένο έργο, την αρχή της περιγραφής |
+   | <span class="ci-ui" data-key="Id">Id</span> | Το id του έργου που χρησιμοποιείται στις διευθύνσεις, στο API και στο MCP |
+   | <span class="ci-ui" data-key="Folders">Φάκελοι πηγών</span> | Μία ετικέτα ανά φάκελο με το όνομα και το εικονίδιο τύπου του (κώδικας, τεκμηρίωση, μικτός)· με διακεκομμένο περίγραμμα όταν ο φάκελος είναι απενεργοποιημένος· <span class="ci-ui" data-key="NoFoldersYet">Δεν υπάρχουν φάκελοι</span> όταν δεν υπάρχει κανένας |
+   | <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span>, <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> ή <span class="ci-ui" data-key="StorageSharedSqlite">Κοινόχρηστο SQLite</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">Κοινόχρηστο PostgreSQL</span> (με διακεκομμένο περίγραμμα) για έργο που παραμένει στην κοινόχρηστη βάση δεδομένων |
+   | <span class="ci-ui" data-key="Documents">Έγγραφα</span>, <span class="ci-ui" data-key="Entities">Οντότητες</span> | Ευρετηριασμένα αρχεία και οντότητες |
+   | <span class="ci-ui" data-key="LastIndex">Τελευταία ευρετηρίαση</span> | Πότε ολοκληρώθηκε η τελευταία επιτυχής εκτέλεση |
+   | <span class="ci-ui" data-key="AiStatus">Κατάσταση</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Ευρετηρίαση</span> με γραμμή προόδου όσο μια εκτέλεση είναι ενεργή· διαφορετικά, το αποτέλεσμα της τελευταίας εκτέλεσης (<span class="ci-ui" data-key="CloudDownloadStatus_completed">Ολοκληρώθηκε</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Ολοκληρώθηκε με σφάλματα</span>, <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>, <span class="ci-ui" data-key="JobQueued">Σε αναμονή</span>, <span class="ci-ui" data-key="JobRunning">Σε εκτέλεση</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Ακυρώθηκε</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Διακόπηκε</span>) ή <span class="ci-ui" data-key="NeverIndexed">δεν έχει ευρετηριαστεί ποτέ</span> |
+
+4. Τα κουμπιά της γραμμής: ▷ <span class="ci-ui" data-key="IndexNow">Ευρετηρίαση τώρα</span> (όσοι μπορούν να διαχειρίζονται το έργο· απενεργοποιημένο χωρίς φακέλους), ✎ <span
+   class="ci-ui" data-key="AiOpen">Άνοιγμα</span> και 🗑 <span class="ci-ui" data-key="Delete">Διαγραφή</span> (διαχειριστές).
+
+Η λίστα παρακολουθεί την ευρετηρίαση σε πραγματικό χρόνο και επαναφορτώνεται όταν ολοκληρώνεται μια εκτέλεση. Η **Διαγραφή** ρωτά <span class="ci-ui">Διαγραφή του έργου «…» και όλων των δεδομένων ευρετηρίου του; Τα αρχικά αρχεία πηγών και τα αποθετήρια δεν αγγίζονται ποτέ.</span> και επιβεβαιώνει <span class="ci-ui">Το έργο «…» διαγράφηκε. Τα αρχεία πηγών δεν αγγίχτηκαν.</span> Η **Ευρετηρίαση τώρα** επιβεβαιώνει <span class="ci-ui">Η ευρετηρίαση του … τέθηκε σε αναμονή.</span>
+
+Η διαγραφή εκτελείται στον διακομιστή και αφαιρεί και τις βάσεις δεδομένων του έργου· η έξοδος από τη σελίδα δεν τη σταματά. Αν διαρκέσει περισσότερο από 20 δευτερόλεπτα, το μήνυμα αναφέρει <span class="ci-ui">Το έργο «…» διαγράφεται στο παρασκήνιο. Δεν εμφανίζεται πλέον στις λίστες και η διαγραφή ολοκληρώνεται στον διακομιστή ακόμη κι αν φύγετε από αυτή τη σελίδα.</span> Μια αποτυχημένη διαγραφή εμφανίζεται με την αιτία της στην [Εκκαθάριση αποθήκευσης](../administration/database-connections#storage-cleanup), όπου μπορεί να επαναληφθεί.
+
+Οι αναγνώστες χωρίς κανένα έργο βλέπουν <span class="ci-ui" data-key="NoProjectsYet">Δεν υπάρχουν ακόμη έργα.</span> και <span class="ci-msg" data-key="NoProjectsReaderHint">Ζητήστε από έναν διαχειριστή να σας παραχωρήσει
+πρόσβαση σε ένα έργο.</span>
+
+## Προσθήκη έργου {#add-a-project}
+
+Το <span class="ci-ui" data-key="NewProject">Νέο έργο</span> (διαχειριστές) ανοίγει την <span class="ci-ui" data-key="AddAProject">Προσθήκη έργου</span> (`/projects/new`), έναν οδηγό τεσσάρων
+βημάτων: **Στοιχεία**, **Πηγές**, **Ευρετηρίαση** και **Έλεγχος**. Τίποτα δεν αποθηκεύεται πριν από το τελευταίο βήμα.
+
+<Screenshot
+  name="projects/wizard-details"
+  alt="Προσθήκη έργου, βήμα Στοιχεία: η ένδειξη βημάτων, το όνομα, το id έργου, η περιγραφή, η κάρτα σύνοψης και τα κουμπιά"
+  marks={[
+    {n: 1, region: 'stepper'},
+    {n: 2, region: 'name'},
+    {n: 3, region: 'id'},
+    {n: 4, region: 'description'},
+    {n: 5, region: 'summary'},
+    {n: 6, region: 'footer'},
+  ]}
+/>
+
+1. **Τα βήματα**. Μπορείτε να ανοίξετε απευθείας ένα βήμα στο οποίο έχετε ήδη φτάσει· ένα βήμα με πρόβλημα επισημαίνεται. Δεν μπορείτε να προσπεράσετε ένα βήμα από το οποίο
+   λείπουν απαιτούμενες τιμές.
+2. <span class="ci-ui" data-key="DiagRptName">Όνομα</span> (απαιτείται, έως 120 χαρακτήρες).
+3. <span class="ci-ui" data-key="ProjectId">Id έργου</span> (απαιτείται, έως 63 χαρακτήρες): <span class="ci-ui" data-key="ProjectIdHint">Πεζά λατινικά γράμματα, ψηφία, '-' ή '_'.
+   Δεν μπορεί να αλλάξει αργότερα.</span> Συμπληρώνεται από το όνομα (το `Gin (v1.12)` γίνεται `gin-v1-12`) μέχρι να το επεξεργαστείτε εσείς. Το id
+   εμφανίζεται σε διευθύνσεις, κλήσεις API και εργαλεία MCP.
+4. <span class="ci-ui" data-key="Description">Περιγραφή</span> (προαιρετική, έως 2000 χαρακτήρες). Εμφανίζεται στις λίστες και βοηθά τη Συνομιλία AI και τους πελάτες MCP
+   να διακρίνουν τα έργα μεταξύ τους.
+5. Η **Σύνοψη**: το όνομα και το id, και πόσοι φάκελοι έχουν κατάσταση <span class="ci-ui" data-key="FoldersAccepted">έγινε δεκτός</span>, <span class="ci-ui" data-key="FoldersUnchecked">δεν έχει ελεγχθεί
+   ακόμη</span> ή <span class="ci-ui" data-key="FoldersRejected">απορρίφθηκε</span>. <span class="ci-ui" data-key="WizardSummaryHint">Κάθε φάκελος ελέγχεται έναντι της πολιτικής πηγών του διακομιστή καθώς πληκτρολογείτε.</span>
+6. <span class="ci-ui" data-key="Back">Πίσω</span> και <span class="ci-ui" data-key="Next">Επόμενο</span>· στο τελευταίο βήμα <span class="ci-ui" data-key="CreateOnly">Δημιουργία έργου</span> και
+   <span class="ci-ui" data-key="CreateAndIndex">Δημιουργία και έναρξη ευρετηρίασης</span>.
+
+### Επικύρωση {#validation}
+
+Το <span class="ci-ui" data-key="Next">Επόμενο</span> και τα κουμπιά δημιουργίας δεν εμφανίζονται ποτέ ανενεργά. Όταν ένα βήμα έχει προβλήματα, εμφανίζονται σε λίστα πάνω από το βήμα,
+το καθένα ως σύνδεσμος προς το πεδίο του, και ο δρομέας μετακινείται στο πρώτο:
+
+<Screenshot
+  name="projects/wizard-errors"
+  alt="Επόμενο χωρίς όνομα: η λίστα προβλημάτων πάνω από το βήμα και τα επισημασμένα πεδία"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'step'},
+    {n: 3, region: 'name'},
+    {n: 4, region: 'id'},
+  ]}
+/>
+
+1. Η λίστα προβλημάτων αυτού του βήματος.
+2. Το βήμα επισημαίνεται στην ένδειξη βημάτων.
+3. και 4. Τα πεδία με τα μηνύματά τους.
+
+Ένα μη έγκυρο id αναφέρεται καθώς πληκτρολογείτε· οι τιμές που λείπουν αναφέρονται μόνο μετά από αποτυχημένη επιλογή του <span class="ci-ui" data-key="Next">Επόμενο</span>.
+
+| Πεδίο | Μήνυμα | Κανόνας |
+|---|---|---|
+| Όνομα | <span class="ci-msg" data-key="Svc_ProjectNameRequired">Απαιτείται όνομα 1-120 χαρακτήρων.</span> | 1 έως 120 χαρακτήρες |
+| Id έργου | <span class="ci-msg" data-key="Svc_ProjectIdInvalid">Χρησιμοποιήστε 1-63 πεζά λατινικά γράμματα, ψηφία, '-' ή '_' (με αρχικό γράμμα ή ψηφίο).</span> | `a-z`, `0-9`, `-`, `_`· αρχίζει με γράμμα ή ψηφίο |
+| Id έργου | <span class="ci-msg">Υπάρχει ήδη έργο με id '…'.</span> | Αναφέρεται κατά τη δημιουργία του έργου |
+| Περιγραφή | <span class="ci-msg" data-key="Svc_ProjectDescriptionTooLong">Η περιγραφή περιορίζεται σε 2000 χαρακτήρες.</span> | |
+| Διαδρομή φακέλου | <span class="ci-msg" data-key="FolderPathRequiredOrRemove">Εισαγάγετε διαδρομή για αυτόν τον φάκελο ή αφαιρέστε τον.</span> | Μια κενή γραμμή φακέλου μετά από αποτυχημένη επιλογή του Επόμενο· η <span class="ci-ui" data-key="RemoveEmptyFolder">Αφαίρεση κενού φακέλου</span> τη διαγράφει |
+| Όνομα φακέλου | <span class="ci-msg" data-key="Svc_FolderNameInvalid">Χρησιμοποιήστε 1-63 πεζά λατινικά γράμματα, ψηφία, '-' ή '_'.</span> | |
+| Όνομα φακέλου | <span class="ci-msg" data-key="FolderNamesUnique">Τα ονόματα φακέλων πρέπει να είναι μοναδικά μέσα στο έργο.</span> | |
+| Διάστημα | <span class="ci-msg" data-key="IntervalRangeHint">1 έως 10.080 λεπτά (μία εβδομάδα).</span> | Μόνο για Προσαρμοσμένο διάστημα |
+| Φάκελοι | <span class="ci-msg" data-key="Svc_ProjectTooManyFolders">Ένα έργο μπορεί να έχει έως 64 φακέλους πηγών.</span> | |
+
+### Βήμα 2 · Πηγές {#step-sources}
+
+<Screenshot
+  name="projects/wizard-sources"
+  alt="Βήμα Πηγές: η σημείωση τοποθεσίας, ένας φάκελος κώδικα που έγινε αποδεκτός και ένας φάκελος τεκμηρίωσης που δεν βρέθηκε"
+  marks={[
+    {n: 1, region: 'location'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'docs'},
+    {n: 4, region: 'summary'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SourceLocation">Πού βρίσκονται οι πηγές</span>. Στην τοπική λειτουργία: <span class="ci-ui" data-key="LocalPathsTitle">Τοπική λειτουργία: φάκελοι σε αυτόν τον υπολογιστή</span> —
+   <span class="ci-ui" data-key="LocalPathsText">Οι διαδρομές είναι φάκελοι στον υπολογιστή που εκτελεί το ContextIndex. Διαβάζονται, δεν τροποποιούνται ποτέ.</span> Στην κεντρική λειτουργία:
+   <span class="ci-ui" data-key="CentralPathsTitle">Κεντρική λειτουργία: διαδρομές στον διακομιστή</span> — <span class="ci-ui" data-key="CentralPathsText">Οι διαδρομές είναι φάκελοι στον διακομιστή του ContextIndex, όχι στον
+   υπολογιστή σας. Μπορούν να προστεθούν μόνο φάκελοι μέσα στο AllowedSourceRoots.</span> Από κάτω εμφανίζονται οι <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Επιτρεπόμενες ρίζες πηγών</span> του
+   διακομιστή ή <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">οποιαδήποτε τοπική σταθερή διαδρομή (τοπική λειτουργία, το ContextIndex:AllowedSourceRoots είναι κενό)</span>.
+2. <span class="ci-ui" data-key="CodeFolders">Φάκελοι κώδικα</span>: <span class="ci-ui" data-key="CodeFoldersHint">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP, Ruby, Swift, C/C++, shell, PowerShell και άλλες, καθώς και αρχεία ρυθμίσεων και γλώσσες που υποστηρίζονται από πρόσθετα — αναλύονται σε κλάσεις, συναρτήσεις, εισαγωγές, πίνακες και εναύσματα (triggers).</span> Αυτός ο φάκελος έχει κατάσταση <span class="ci-ui" data-key="PathOk">Αποδεκτή</span>· το προτεινόμενο όνομά του `gin` εμφανίζεται
+   δίπλα στην κατάσταση.
+3. <span class="ci-ui" data-key="DocumentationFolders">Φάκελοι τεκμηρίωσης</span>: <span class="ci-ui" data-key="DocumentationFoldersHint">Markdown, κείμενο, Mermaid και διαγράμματα HTML — υποστηρίζονται επίπεδες εξαγωγές.</span> Αυτή η διαδρομή δεν υπάρχει, επομένως έχει κατάσταση <span class="ci-ui" data-key="PageNotFoundTitle">Δεν βρέθηκε</span>.
+4. Η σύνοψη εμφανίζει το πλήθος των φακέλων που έγιναν αποδεκτοί και εκείνων που απορρίφθηκαν.
+
+Ο οδηγός ξεκινά με έναν κενό φάκελο κώδικα και έναν κενό φάκελο τεκμηρίωσης. Η επιλογή <span class="ci-ui" data-key="AddFolder">Προσθήκη φακέλου</span> προσθέτει περισσότερους σε μια
+ομάδα· μια ομάδα χωρίς φακέλους εμφανίζει <span class="ci-ui" data-key="NoFoldersInGroup">Δεν υπάρχουν φάκελοι σε αυτήν την ομάδα.</span> Ένα έργο χρειάζεται τουλάχιστον έναν φάκελο μόνο για να
+**ευρετηριαστεί**: η επιλογή <span class="ci-ui" data-key="CreateOnly">Δημιουργία έργου</span> λειτουργεί και χωρίς φακέλους.
+
+<Screenshot
+  name="projects/wizard-folder"
+  alt="Μία γραμμή φακέλου: το πεδίο διαδρομής με την κατάσταση και το μήνυμά του, και το όνομα του φακέλου"
+  marks={[
+    {n: 1, region: 'path'},
+    {n: 2, region: 'state'},
+    {n: 3, region: 'message'},
+    {n: 4, region: 'name'},
+  ]}
+/>
+
+1. <span class="ci-ui">Φάκελος κώδικα 1: διαδρομή στον διακομιστή</span> / <span class="ci-ui">Φάκελος τεκμηρίωσης 1: διαδρομή στον διακομιστή</span>: η απόλυτη
+   διαδρομή όπως τη βλέπει ο **διακομιστής** (ενδεικτικό κείμενο `C:\repos\product\src`, σε Linux και macOS `/srv/repos/product/src`). Το ✕ στο τέλος
+   αφαιρεί τον φάκελο.
+2. Η **Κατάσταση**, η οποία ελέγχεται 0,4 δευτερόλεπτα αφότου σταματήσετε να πληκτρολογείτε και όταν φύγετε από το πεδίο:
+
+   | Κατάσταση | Σημασία |
+   |---|---|
+   | <span class="ci-ui" data-key="NotChecked">Δεν ελέγχθηκε</span> | Δεν έχει εισαχθεί τίποτα ή δεν έχει ελεγχθεί ακόμη |
+   | <span class="ci-ui" data-key="PathChecking">Έλεγχος…</span> | Ο διακομιστής ελέγχει τη διαδρομή |
+   | <span class="ci-ui" data-key="PathOk">Αποδεκτή</span> | Ο φάκελος υπάρχει, είναι αναγνώσιμος και επιτρέπεται |
+   | <span class="ci-ui" data-key="PageNotFoundTitle">Δεν βρέθηκε</span> | Ο φάκελος δεν υπάρχει ή ο διακομιστής δεν μπορεί να αποκτήσει πρόσβαση σε αυτόν |
+   | <span class="ci-ui" data-key="PathUnreadable">Μη αναγνώσιμη</span> | Δεν είναι δυνατή η επίλυση ενός συνδέσμου ή σημείου σύνδεσης στη διαδρομή |
+   | <span class="ci-ui" data-key="PathNotAllowed">Δεν επιτρέπεται</span> | Εκτός των επιτρεπόμενων ριζών πηγών ή σε προστατευμένη τοποθεσία |
+   | <span class="ci-ui" data-key="PathInvalid">Μη έγκυρη</span> | Κενή μετά από αποτυχημένη επιλογή του Επόμενο, σχετική ή με μη έγκυρους χαρακτήρες |
+   | <span class="ci-ui" data-key="PathDuplicate">Διπλότυπη</span> | Ο ίδιος φάκελος δύο φορές: <span class="ci-ui">Ίδιος φάκελος με τον '…': αφαιρέστε έναν από τους δύο.</span> (<span class="ci-ui" data-key="RemoveDuplicate">Αφαίρεση διπλότυπου</span>) |
+   | <span class="ci-ui" data-key="PathNested">Εμφωλευμένη</span> | Μέσα σε άλλον φάκελο του έργου: <span class="ci-ui">Βρίσκεται μέσα στον φάκελο '…' (…): τα αρχεία του καλύπτονται ήδη εκεί.</span> Επιτρέπεται, αλλά τα αρχεία ευρετηριάζονται δύο φορές. |
+
+3. Το **Μήνυμα** του διακομιστή (πίνακας παρακάτω). Όταν μια αλλαγή ρυθμίσεων θα επέτρεπε τον φάκελο, η επιλογή <span class="ci-ui" data-key="CopySettingsSnippet">Αντιγραφή αποσπάσματος
+   ρυθμίσεων</span> αντιγράφει τη ρύθμιση για τον διαχειριστή, για παράδειγμα `ContextIndex__AllowedSourceRoots__0=C:\repos`.
+4. <span class="ci-ui" data-key="FolderName">Όνομα φακέλου</span>: <span class="ci-ui" data-key="FolderNameHint">Σύντομο αναγνωριστικό (slug) που χρησιμοποιείται σε διαδρομές, π.χ. docs</span>. Προτείνεται με βάση το τελευταίο μέρος
+   της διαδρομής (`gin`, `docs`, `code-2` όταν το όνομα χρησιμοποιείται ήδη), έως ότου το επεξεργαστείτε. Εμφανίζεται στις παραπομπές: `gin/code/tree.go:120`.
+
+Τα μηνύματα της πολιτικής πηγών:
+
+| Μήνυμα | Τι να κάνετε |
+|---|---|
+| <span class="ci-msg" data-key="SourcePathRequired">Απαιτείται απόλυτη διαδρομή φακέλου.</span> | Εισαγάγετε την πλήρη διαδρομή. |
+| <span class="ci-msg" data-key="SourcePathRelative">Η διαδρομή πρέπει να είναι απόλυτη (όπως τη βλέπει ο διακομιστής).</span> | Οι διαδρομές `src` ή `..\repo` απορρίπτονται· εισαγάγετε `C:\repos\shop\src` ή `/srv/repos/shop/src`. |
+| <span class="ci-msg" data-key="SourcePathInvalidCharacters">Η διαδρομή περιέχει μη έγκυρους χαρακτήρες.</span> | Αφαιρέστε τους χαρακτήρες που δεν επιτρέπει το λειτουργικό σύστημα. |
+| <span class="ci-msg" data-key="SourcePathDoesNotExist">Ο φάκελος δεν υπάρχει ή δεν είναι προσβάσιμος από τον διακομιστή.</span> | Ελέγξτε τη διαδρομή στον διακομιστή και βεβαιωθείτε ότι ο λογαριασμός που εκτελεί το ContextIndex έχει δικαίωμα ανάγνωσης. |
+| <span class="ci-msg" data-key="SourcePathUnresolvable">Η διαδρομή δεν μπορεί να επιλυθεί από τον διακομιστή: ένας συμβολικός σύνδεσμος ή junction σε αυτήν είναι κατεστραμμένος ή μη προσβάσιμος. Διορθώστε τον σύνδεσμο ή καταχωρίστε απευθείας τον φάκελο-στόχο του.</span> | Διορθώστε τον σύνδεσμο ή χρησιμοποιήστε τον φάκελο προορισμού. |
+| <span class="ci-msg" data-key="SourcePathDevicePath">Οι διαδρομές συσκευών (\\?\…, \\.\…) δεν γίνονται δεκτές. Εισαγάγετε τον φάκελο ως διαδρομή μονάδας δίσκου (C:\…) ή, εφόσον επιτρέπεται, ως διαδρομή UNC (\\server\share\…).</span> | Χρησιμοποιήστε διαδρομή μονάδας δίσκου. |
+| <span class="ci-msg">Ο φάκελος δεν βρίσκεται μέσα σε επιτρεπόμενη ρίζα πηγών αυτού του διακομιστή. Επιτρεπόμενες ρίζες: …. Για να επιτραπεί, ένας διαχειριστής προσθέτει μια ρίζα στο ContextIndex:AllowedSourceRoots, π.χ. …, και επανεκκινεί τον διακομιστή.</span> | Χρησιμοποιήστε έναν φάκελο μέσα σε μια ρίζα ή προσθέστε μια ρίζα ([Ενίσχυση ασφάλειας](../administration/security-hardening)). |
+| <span class="ci-msg">Οι κεντρικές αναπτύξεις ευρετηριάζουν μόνο φακέλους κάτω από το ContextIndex:AllowedSourceRoots, και δεν έχουν διαμορφωθεί ρίζες. Ένας διαχειριστής πρέπει να προσθέσει μία, π.χ. …, και να επανεκκινήσει τον διακομιστή.</span> | Ρυθμίστε τις ρίζες. |
+| <span class="ci-msg">Οι διαδρομές δικτύου (UNC) γίνονται δεκτές μόνο κάτω από ρητά επιτρεπόμενη ρίζα UNC. …</span> | Προσθέστε τον κοινόχρηστο πόρο ως ρίζα. |
+| <span class="ci-msg">Χωρίς διαμορφωμένες ρίζες πηγών γίνονται δεκτοί μόνο φάκελοι σε τοπικές σταθερές μονάδες δίσκου· αυτός ο φάκελος βρίσκεται σε μονάδα δικτύου, οπτική ή άγνωστη μονάδα. …</span> | Αντιγράψτε τα αρχεία σε τοπική μονάδα δίσκου ή προσθέστε τη μονάδα δίσκου ως ρίζα. |
+| <span class="ci-msg">Ο φάκελος επικαλύπτεται με τον κατάλογο δεδομένων του ContextIndex (…), που περιέχει τα κλειδιά, τη βάση δεδομένων και τους κατοπτρισμούς Git. …</span> | Επιλέξτε έναν φάκελο έξω από τον [κατάλογο δεδομένων](../administration/data-directory). |
+| <span class="ci-msg">Ο φάκελος επικαλύπτεται με προστατευμένη τοποθεσία της εγκατάστασης του ContextIndex (…) …</span> | Επιλέξτε έναν φάκελο έξω από την εγκατάσταση. |
+| <span class="ci-msg">Ο φάκελος είναι συμβολικός σύνδεσμος ή junction που παραπέμπει στο …, το οποίο βρίσκεται εκτός των επιτρεπόμενων ριζών πηγών (…). …</span> | Καταχωρίστε έναν φάκελο μέσα σε μια ρίζα. |
+
+Στο κάτω μέρος του βήματος, <span class="ci-ui" data-key="FileTypesExclusions">Τύποι αρχείων & εξαιρέσεις</span>:
+
+<Screenshot
+  name="projects/wizard-filetypes"
+  alt="Τύποι αρχείων και εξαιρέσεις: οι προεπιλεγμένες επεκτάσεις κώδικα και τεκμηρίωσης, τα μοτίβα εξαίρεσης και η Τήρηση του .gitignore"
+/>
+
+- <span class="ci-ui" data-key="DefaultCodeExtensions">Τύποι αρχείων κώδικα (προεπιλογές)</span> και <span class="ci-ui" data-key="DefaultDocumentationExtensions">Τύποι αρχείων τεκμηρίωσης (προεπιλογές)</span>: οι επεκτάσεις
+  των αρχείων που διαβάζονται από τους φακέλους, από τις [ρυθμίσεις](../administration/settings). <span class="ci-ui" data-key="PluginExtensionsHint">Τα εγκεκριμένα πρόσθετα μπορούν να προσθέσουν περισσότερους τύπους αρχείων.</span> Μπορείτε να τους περιορίσετε ανά φάκελο στη σελίδα του έργου αργότερα.
+- <span class="ci-ui" data-key="ExcludePatterns">Μοτίβα εξαίρεσης</span>: <span class="ci-ui" data-key="ExcludePatternsAllHint">Ένα μοτίβο τύπου gitignore ανά γραμμή, που εφαρμόζεται σε κάθε φάκελο αυτού του
+  έργου.</span> Για παράδειγμα `drafts/` ή `*.generated.cs`.
+- <span class="ci-ui" data-key="RespectGitIgnore">Τήρηση του .gitignore</span> (ενεργό): <span class="ci-ui" data-key="RespectGitIgnoreHint">Τα αρχεία που αγνοούνται από το Git δεν ευρετηριάζονται.</span>
+- <span class="ci-ui" data-key="GlobalExcludesApply">Ισχύουν επίσης αυτές οι εξαιρέσεις σε επίπεδο συστήματος (Ρυθμίσεις):</span> τα πρώτα δώδεκα καθολικά μοτίβα.
+
+Η επιλογή <span class="ci-ui" data-key="Next">Επόμενο</span> ελέγχει κάθε διαδρομή που δεν έχει ελεγχθεί ακόμη και συνεχίζει μόνο όταν δεν απορρίπτεται κανένας φάκελος.
+
+### Βήμα 3 · Ευρετηρίαση {#step-indexing}
+
+<Screenshot
+  name="projects/wizard-indexing"
+  alt="Βήμα Ευρετηρίαση: το χρονοδιάγραμμα, η βάση δεδομένων γνώσης και το μοντέλο ενσωματώσεων"
+  marks={[
+    {n: 1, region: 'schedule'},
+    {n: 2, region: 'database'},
+    {n: 3, region: 'embedding'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="IndexingSchedule">Χρονοδιάγραμμα ευρετηρίασης</span> — <span class="ci-ui">Πότε το ContextIndex ανανεώνει το ευρετήριο αυτού του έργου.</span>
+
+   | Επιλογή | Σημασία |
+   |---|---|
+   | <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Προεπιλογή συστήματος</span> | Η προεπιλογή των [ρυθμίσεων](../administration/settings), η οποία εμφανίζεται ως <span class="ci-ui">Τρέχουσα: …</span>. Ακολουθεί τις μεταγενέστερες αλλαγές της προεπιλογής. |
+   | <span class="ci-ui" data-key="IndexingModeManual">Χειροκίνητα</span> | <span class="ci-ui" data-key="IndexingModeManualHint">Μόνο όταν ξεκινά από χρήστη ή μέσω του API.</span> |
+   | <span class="ci-ui" data-key="ScheduleOnChange">Σε κάθε αλλαγή</span> | <span class="ci-ui" data-key="IndexingModeWatchHint">Παρακολουθεί τους φακέλους και ευρετηριάζει ξανά λίγο μετά από αλλαγές.</span> |
+   | <span class="ci-ui">Κάθε 1 λεπ.</span> | <span class="ci-ui" data-key="ScheduleIncremental">Σταδιακά · με επίγνωση Git</span>: διαβάζονται ξανά μόνο τα αρχεία που έχουν αλλάξει. |
+   | <span class="ci-ui">Κάθε 5 λεπ.</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Συνιστάται για κοινόχρηστες εγκαταστάσεις</span> |
+   | <span class="ci-ui" data-key="ScheduleCustom">Προσαρμοσμένο διάστημα</span> | <span class="ci-ui" data-key="ScheduleCustomHint">Οποιοδήποτε διάστημα από 1 λεπτό έως μία εβδομάδα.</span> Πεδίο <span class="ci-ui" data-key="IntervalMinutes">Διάστημα (λεπτά)</span>, 1 έως 10.080. |
+
+2. <span class="ci-ui" data-key="KnowledgeDatabase">Βάση δεδομένων γνώσης</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Κάθε έργο αποκτά τη δική του βάση δεδομένων. Το PostgreSQL χρησιμοποιεί τη διαμορφωμένη σύνδεση· τίποτα δεν μεταβαίνει σε άλλη βάση δεδομένων χωρίς την επιβεβαίωσή σας.</span>
+
+   | Επιλογή | Σημασία |
+   |---|---|
+   | <span class="ci-ui" data-key="StorageSqlite">SQLite</span> | <span class="ci-ui" data-key="NewProjectSqliteHint">Διαχειριζόμενο αρχείο SQLite στον κατάλογο δεδομένων· δεν απαιτείται ρύθμιση.</span> |
+   | <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> | <span class="ci-ui" data-key="NewProjectPostgresHint">Χωριστή βάση δεδομένων στον διακομιστή PostgreSQL (pgvector, ταυτόχρονη ευρετηρίαση).</span> Απενεργοποιημένη χωρίς σύνδεση PostgreSQL: <span class="ci-msg" data-key="PostgresConnectorMissing">Το PostgreSQL χρειάζεται σύνδεση: ένας διαχειριστής τη ρυθμίζει στις Συνδέσεις βάσεων δεδομένων.</span> Όταν η σύνδεση δεν έχει περάσει δοκιμή: <span class="ci-msg" data-key="PostgresConnectorNotVerified">Η σύνδεση PostgreSQL δεν έχει περάσει ακόμη δοκιμή· η δημιουργία του έργου την ελέγχει ξανά.</span> |
+   | <span class="ci-ui" data-key="StorageShared">Κοινόχρηστη βάση δεδομένων</span> | Μόνο με `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui" data-key="NewProjectSharedHint">Λειτουργία συμβατότητας: οι κοινόχρηστοι πίνακες της βάσης δεδομένων διαχείρισης.</span> |
+
+   Η προεπιλεγμένη επιλογή είναι η προεπιλογή στις [Συνδέσεις βάσεων δεδομένων](../administration/database-connections).
+3. <span class="ci-ui" data-key="EmbeddingModelOverride">Μοντέλο ενσωματώσεων για αυτό το έργο</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Η επιλογή «Προεπιλογή» ακολουθεί το προεπιλεγμένο προφίλ του συστήματος. Ένα άλλο μοντέλο ισχύει μόνο για αυτό το έργο και μπορεί να αλλάξει αργότερα.</span> Οι επιλογές εξηγούνται στη σελίδα [Μοντέλα &
+   ενσωματώσεις](./models-and-embeddings).
+
+### Βήμα 4 · Έλεγχος {#step-review}
+
+<Screenshot
+  name="projects/wizard-review"
+  alt="Βήμα Έλεγχος: η σύνοψη όλων των επιλογών, οι σημειώσεις και τα κουμπιά δημιουργίας"
+  marks={[
+    {n: 1, region: 'review'},
+    {n: 2, region: 'notes'},
+    {n: 3, region: 'footer'},
+  ]}
+/>
+
+1. Όλα όσα επιλέξατε: όνομα και id, περιγραφή, φάκελοι κώδικα και τεκμηρίωσης (όνομα · διαδρομή), λειτουργία ευρετηρίασης, μοντέλο ενσωματώσεων και
+   βάση δεδομένων.
+2. Δύο σημειώσεις: <span class="ci-ui" data-key="NoDryRunHint">Το ContextIndex δεν σαρώνει τους φακέλους πριν από την αποθήκευση: το πλήθος αρχείων, τα αρχεία που παραλείφθηκαν και τα σφάλματα αναφέρονται από την πρώτη εκτέλεση ευρετηρίασης.</span> και <span class="ci-ui" data-key="SourcesReadOnlyHint">Οι πηγές παραμένουν μόνο για ανάγνωση: το ContextIndex δεν τροποποιεί ούτε διαγράφει ποτέ αρχεία σε
+   αυτούς τους φακέλους.</span>
+3. Η <span class="ci-ui" data-key="CreateOnly">Δημιουργία έργου</span> το αποθηκεύει· η <span class="ci-ui" data-key="CreateAndIndex">Δημιουργία και έναρξη ευρετηρίασης</span> (απενεργοποιημένη χωρίς φακέλους)
+   προσθέτει επίσης την πρώτη εκτέλεση στην ουρά. Και οι δύο ανοίγουν τη σελίδα του νέου έργου και εμφανίζουν την επιβεβαίωση <span class="ci-ui" data-key="ProjectCreatedIndexing">Το έργο δημιουργήθηκε. Η ευρετηρίαση τέθηκε σε αναμονή.</span>, <span class="ci-ui" data-key="ProjectCreatedWithFolders">Το έργο δημιουργήθηκε με τους φακέλους πηγών του.</span> ή <span class="ci-ui" data-key="ProjectCreated">Το έργο δημιουργήθηκε. Στη συνέχεια, προσθέστε φακέλους πηγών.</span>
+
+Όταν εντοπιστεί πρόβλημα κατά τη δημιουργία (ένα id που υπάρχει ήδη, ένας φάκελος που απορρίφθηκε στο μεταξύ), ο οδηγός ανοίγει το βήμα με το
+πρόβλημα και το παραθέτει.
+
+:::warning[Το PostgreSQL δεν μπόρεσε να δημιουργήσει τη βάση δεδομένων]
+
+Αν επιλέξατε PostgreSQL και ο διακομιστής δεν μπορεί να δημιουργήσει τη βάση δεδομένων του έργου, **δεν δημιουργείται τίποτα** και ο έλεγχος εμφανίζει <span
+class="ci-ui" data-key="PostgresUnavailableTitle">Το PostgreSQL δεν είναι διαθέσιμο για αυτό το έργο</span> — <span class="ci-ui" data-key="PostgresUnavailableText">Το PostgreSQL δεν μπόρεσε να παράσχει τη βάση δεδομένων του έργου, οπότε το έργο δεν δημιουργήθηκε:</span> μαζί με τους λόγους. Η <span class="ci-ui" data-key="UseSqliteInstead">Χρήση SQLite αντ' αυτού</span> εμφανίζει την ερώτηση <span
+class="ci-ui">Να δημιουργηθεί το έργο με δική του βάση δεδομένων SQLite αντί για PostgreSQL; Αιτία: … Η επιλογή καταγράφεται στο αρχείο ελέγχου· μπορείτε να μεταφέρετε το
+έργο στο PostgreSQL αργότερα.</span> Διορθώστε τη σύνδεση στις [Συνδέσεις βάσεων δεδομένων](../administration/database-connections) ή δείτε τα
+[Προβλήματα σύνδεσης PostgreSQL](../troubleshooting/postgresql-connection).
+
+:::
+
+## Η σελίδα του έργου {#the-project-page}
+
+Η επισκόπηση δείχνει τα σύνολα και τη δομή του έργου. Στις πηγές επεξεργάζεσαι φακέλους και συνδεδεμένα έργα. Στην ευρετηρίαση βρίσκεις το πρόγραμμα, τα όρια απόδοσης και τις πρόσφατες εκτελέσεις, στην αναζήτηση τα μοντέλα ενσωμάτωσης, τους διανυσματικούς χώρους και τις συνθέσεις και στις ρυθμίσεις τα στοιχεία του έργου και τη βάση δεδομένων. Μπορείς να αλλάξεις καρτέλα πριν αποθηκεύσεις.
+
+Με ένα κλικ σε ένα έργο ανοίγει η σελίδα του (`/projects/<id>`). Οι Αναγνώστες βλέπουν την ίδια σελίδα μόνο για ανάγνωση, με τη σημείωση <span
+class="ci-ui" data-key="ProjectReadOnly">Μπορείτε να διαβάσετε αυτό το έργο, αλλά όχι να αλλάξετε τη διαμόρφωσή του.</span>
+
+<Screenshot
+  name="projects/detail"
+  alt="Η σελίδα του έργου FastAPI: κεφαλίδα με κουμπιά, τα τέσσερα αριθμητικά στοιχεία και η ενότητα Γενικά"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'tiles'},
+    {n: 4, region: 'general'},
+  ]}
+/>
+
+1. Όνομα, id, βάση δεδομένων (<span class="ci-ui" data-key="StorageSqlite">SQLite</span>, …), <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span> όταν είναι απενεργοποιημένο, και το αποτέλεσμα
+   της τελευταίας εκτέλεσης.
+2. Κουμπιά:
+
+   | Κουμπί | Τι κάνει |
+   |---|---|
+   | <span class="ci-ui" data-key="ObsGroup_search">Αναζήτηση</span> | Η [σελίδα αναζήτησης](./search), με περιορισμό σε αυτό το έργο |
+   | <span class="ci-ui" data-key="Hierarchy">Ιεραρχία</span> | Η [ιεραρχία τεκμηρίωσης](./knowledge-explorer#documentation-hierarchy) του έργου |
+   | <span class="ci-ui" data-key="ProjectStatistics">Στατιστικά & ποιότητα</span> | Η [σελίδα στατιστικών](#statistics-and-quality) |
+   | <span class="ci-ui" data-key="FullRebuild">Πλήρης αναδημιουργία</span> | Εμφανίζει την ερώτηση <span class="ci-ui" data-key="FullRebuildConfirm">Επανάγνωση, επανανάλυση και εκ νέου δημιουργία ενσωματώσεων για κάθε αρχείο αυτού του έργου; Αυτό μπορεί να διαρκέσει αρκετά για μεγάλα έργα.</span> και στη συνέχεια προσθέτει στην ουρά μια εκτέλεση που διαβάζει τα πάντα ξανά |
+   | <span class="ci-ui" data-key="IndexNow">Ευρετηρίαση τώρα</span> | Προσθέτει στην ουρά μια εκτέλεση που διαβάζει μόνο όσα άλλαξαν |
+
+   Τα δύο τελευταία απαιτούν δικαίωμα διαχείρισης και τουλάχιστον έναν φάκελο. Αν υπάρχουν μη αποθηκευμένες αλλαγές, εμφανίζουν πρώτα: <span class="ci-ui" data-key="IndexWithUnsavedChanges">Έχετε
+   μη αποθηκευμένες αλλαγές. Η ευρετηρίαση χρησιμοποιεί την αποθηκευμένη διαμόρφωση.</span> (<span class="ci-ui" data-key="IndexAnyway">Ευρετηρίαση παρ' όλα αυτά</span>). Όσο μια εκτέλεση είναι ενεργή, η ένδειξη <span
+   class="ci-ui" data-key="IndexingNow">Ευρετηρίαση σε εξέλιξη</span> εμφανίζει την πρόοδό της, με την επιλογή <span class="ci-ui" data-key="CancelRun">Ακύρωση εκτέλεσης</span> για όσους έχουν δικαίωμα διαχείρισης του έργου.
+3. <span class="ci-ui" data-key="Documents">Έγγραφα</span>, <span class="ci-ui" data-key="Entities">Οντότητες</span>, <span class="ci-ui" data-key="Edges">Σχέσεις</span> (<span
+   class="ci-ui">… ανεπίλυτες</span>) και <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Ενσωματώσεις</span> (τμήματα με ενσωματώσεις / όλα τα τμήματα, με το μοντέλο ενσωματώσεων ή την ένδειξη <span
+   class="ci-ui" data-key="SemanticSearchDisabled">Η σημασιολογική αναζήτηση είναι απενεργοποιημένη</span>).
+4. <span class="ci-ui" data-key="NavOverview">Επισκόπηση</span> · <span class="ci-ui" data-key="Sources">Πηγές</span> · <span class="ci-ui" data-key="Indexing">Ευρετηρίαση</span> · <span class="ci-ui" data-key="Search">Αναζήτηση</span> · <span class="ci-ui" data-key="Settings">Ρυθμίσεις</span>.
+
+Οι ενότητες παρακάτω: [Φάκελοι πηγών](#source-folders), [Συνδεδεμένα έργα](#linked-projects), η [γραμμή αποθήκευσης](#saving),
+[Βάση δεδομένων γνώσης](#knowledge-database) (για όσους έχουν δικαίωμα διαχείρισης του έργου), [Δομή](#structure), <span class="ci-ui" data-key="RecentRuns">Πρόσφατες εκτελέσεις</span>
+(οι πιο πρόσφατες εκτελέσεις, με την επιλογή <span class="ci-ui" data-key="IndexingDetails">Λεπτομέρειες ευρετηρίασης</span> που οδηγεί στις [Εργασίες ευρετηρίασης](./indexing-jobs)) και, για τους διαχειριστές, η
+<span class="ci-ui" data-key="DangerZone">Επικίνδυνη ζώνη</span> με την επιλογή <span class="ci-ui" data-key="DeleteProject">Διαγραφή έργου</span>: <span class="ci-ui" data-key="DeleteProjectHint">Αφαιρεί τη διαμόρφωση του έργου
+και τα ευρετηριασμένα δεδομένα του. Οι φάκελοι πηγών και τα αποθετήρια είναι μόνο για ανάγνωση για το ContextIndex και δεν τροποποιούνται ούτε διαγράφονται ποτέ.</span>
+
+### Γενικά {#general}
+
+| Πεδίο | Σημασία |
+|---|---|
+| <span class="ci-ui" data-key="DiagRptName">Όνομα</span> | 1 έως 120 χαρακτήρες. |
+| <span class="ci-ui" data-key="ProjectId">Id έργου</span> | Μόνο για ανάγνωση: <span class="ci-ui" data-key="ProjectIdImmutable">Το id δεν μπορεί να αλλάξει.</span> |
+| <span class="ci-ui" data-key="Description">Περιγραφή</span> | Έως 2000 χαρακτήρες. |
+| <span class="ci-ui" data-key="IndexingMode">Λειτουργία ευρετηρίασης</span> | <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Προεπιλογή συστήματος</span> (<span class="ci-ui" data-key="IndexingModeInheritHint">Χρησιμοποιεί την προεπιλογή από τις ρυθμίσεις διαχείρισης.</span>), <span class="ci-ui" data-key="IndexingModeManual">Χειροκίνητα</span>, <span class="ci-ui" data-key="IndexingModeInterval">Διάστημα</span> (<span class="ci-ui" data-key="IndexingModeIntervalHint">Ευρετηριάζει ξανά τα αρχεία που άλλαξαν σε τακτά διαστήματα.</span>) ή <span class="ci-ui" data-key="IndexingModeWatch">Παρακολούθηση</span>. |
+| <span class="ci-ui" data-key="IntervalMinutes">Διάστημα (λεπτά)</span> | Μόνο για τη λειτουργία Διάστημα, 1 έως 10.080. <span class="ci-ui" data-key="IntervalMinutesHint">Κενό = προεπιλογή συστήματος</span>. Μήνυμα: <span class="ci-msg" data-key="Svc_ProjectIntervalRange">Το διάστημα πρέπει να είναι μεταξύ 1 και 10080 λεπτών.</span> |
+| <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span> | Ένα απενεργοποιημένο έργο δεν ευρετηριάζεται αυτόματα και επισημαίνεται ως <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span>. |
+| <span class="ci-ui" data-key="EmbeddingModelOverride">Μοντέλο ενσωματώσεων για αυτό το έργο</span> | <span class="ci-ui" data-key="EmbeddingProfileHint">Η αλλαγή του μοντέλου δημιουργεί ξανά τις ενσωματώσεις του έργου στην επόμενη εκτέλεση ευρετηρίασης.</span> |
+
+Στη λειτουργία παρακολούθησης, ένας φάκελος του οποίου οι αλλαγές δεν μπορούν να παρακολουθηθούν (για παράδειγμα, όταν συμπληρωθεί το όριο inotify του Linux) ή του οποίου ο μηχανισμός παρακολούθησης
+σταμάτησε εμφανίζεται στο επάνω μέρος της σελίδας του έργου με την ένδειξη <span class="ci-ui" data-key="WatchProblemTitle">Οι αλλαγές δεν παρακολουθούνται.</span> μαζί με την αιτία, και οι Αναγνώστες
+του έργου λαμβάνουν ειδοποίηση. Δείτε την [Αποτυχία παρακολούθησης αλλαγών](../troubleshooting/indexing-problems#watch-failed).
+
+Όταν επιλέγετε άλλο μοντέλο ενσωματώσεων, μια σημείωση σας ενημερώνει για τη συνέπεια πριν από την αποθήκευση, για παράδειγμα <span class="ci-ui">Η μετάβαση στο … απαιτεί νέα διανύσματα για … τμήματα αυτού του έργου (≈ … σε αυτόν τον υπολογιστή). Τα παλιά διανύσματα διατηρούνται μέχρι η συντήρηση να αφαιρέσει όσα δεν χρησιμοποιούνται· μέχρι τότε, η σημασιολογική αναζήτηση σε αυτό το έργο βρίσκει μόνο τα τμήματα με νέες ενσωματώσεις.</span>, και ακολουθεί η σημείωση <span class="ci-ui" data-key="ProjectProfileAutoReembed">Η αποθήκευση θέτει σε αναμονή μια εκτέλεση ευρετηρίασης που τα υπολογίζει.</span> ή, για ένα έργο με χειροκίνητη ευρετηρίαση, <span class="ci-ui" data-key="ProjectProfileManualReembed">Το έργο ευρετηριάζεται χειροκίνητα: ξεκινήστε μια εκτέλεση ευρετηρίασης μετά την
+αποθήκευση.</span> Όταν όλα τα τμήματα έχουν ήδη διανύσματα αυτού του μοντέλου: <span class="ci-ui">Όλα τα τμήματα αυτού του έργου έχουν ήδη διανύσματα του …· η μετάβαση δεν απαιτεί νέες ενσωματώσεις.</span>
+
+### Φάκελοι πηγών {#source-folders}
+
+<span class="ci-ui" data-key="FoldersHint">Οι φάκελοι ευρετηριάζονται μόνο για ανάγνωση. Η αφαίρεση ενός φακέλου διαγράφει τα ευρετηριασμένα δεδομένα του κατά την αποθήκευση.</span> Η επικεφαλίδα εμφανίζει
+τον αριθμό των φακέλων. Οι διαχειριστές βλέπουν πρώτα την ισχύουσα πολιτική πηγών (<span class="ci-ui" data-key="SourcePolicyAllowedRoots">Επιτρεπόμενες ρίζες πηγών</span> και <span
+class="ci-ui" data-key="SourcePolicyDenied">Δεν ευρετηριάζονται ποτέ</span>: <span class="ci-ui" data-key="SourcePolicyDeniedHint">ο κατάλογος δεδομένων, οι γονικοί φάκελοι και οι υποφάκελοί του</span>) και το <span
+class="ci-ui" data-key="AddFolder">Προσθήκη φακέλου</span>. Το <span class="ci-ui" data-key="RefreshGitInfo">Ανανέωση πληροφοριών Git</span> διαβάζει ξανά την κατάσταση Git όλων των φακέλων.
+
+<Screenshot
+  name="projects/folder"
+  alt="Ένας φάκελος πηγών του FastAPI με όλα τα πεδία του και τη γραμμή Git"
+  marks={[
+    {n: 1, region: 'head'},
+    {n: 2, region: 'path'},
+    {n: 3, region: 'name'},
+    {n: 4, region: 'kind'},
+    {n: 5, region: 'git-mode'},
+    {n: 6, region: 'git-ref'},
+    {n: 7, region: 'scope'},
+    {n: 8, region: 'max-size'},
+    {n: 9, region: 'extensions'},
+    {n: 10, region: 'gitignore'},
+    {n: 11, region: 'excludes'},
+    {n: 12, region: 'git'},
+  ]}
+/>
+
+1. Το όνομα του φακέλου με το εικονίδιο του είδους του και την ένδειξη <span class="ci-ui">Ευρετηριάστηκε …</span> με τον κλάδο και το commit· <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span>
+   (ένας απενεργοποιημένος φάκελος παραλείπεται κατά την ευρετηρίαση, αλλά τα δεδομένα του παραμένουν)· το κουμπί 🗑 <span class="ci-ui" data-key="RemoveFolder">Αφαίρεση φακέλου</span>, το οποίο ρωτά <span
+   class="ci-ui">Να αφαιρεθεί ο φάκελος «…»; Τα ευρετηριασμένα δεδομένα του διαγράφονται κατά την αποθήκευση. Ο ίδιος ο φάκελος δεν επηρεάζεται.</span>
+2. <span class="ci-ui" data-key="AbsolutePath">Απόλυτη διαδρομή</span>: <span class="ci-ui" data-key="AbsolutePathHint">Όπως τη βλέπει ο διακομιστής. Ο φάκελος μόνο διαβάζεται, δεν τροποποιείται ποτέ.</span>
+   Ελέγχεται όπως στον οδηγό· όταν γίνει δεκτή: <span class="ci-ui" data-key="SourcePathAccepted">Έγινε δεκτός από την πολιτική πηγών αυτού του διακομιστή.</span> Για απομακρυσμένο
+   κατοπτρισμό, το πεδίο είναι <span class="ci-ui" data-key="RemoteUrl">Απομακρυσμένο URL</span> (<span class="ci-ui" data-key="RemoteUrlHint">https://, ssh://, git@host:path ή file://</span>).
+3. <span class="ci-ui" data-key="FolderName">Όνομα φακέλου</span> (απαιτείται).
+4. <span class="ci-ui" data-key="GxGroupKind">Είδος</span>: <span class="ci-ui" data-key="Documentation">Τεκμηρίωση</span>, <span class="ci-ui" data-key="Code">Κώδικας</span> ή <span class="ci-ui" data-key="KindMixed">Μικτό</span>.
+5. <span class="ci-ui" data-key="GitMode">Λειτουργία Git</span>:
+
+   | Λειτουργία | Σημασία |
+   |---|---|
+   | <span class="ci-ui" data-key="GitModeAuto">Αυτόματα</span> | <span class="ci-ui" data-key="GitModeAutoHint">Δέντρο εργασίας μέσω Git όταν ο φάκελος είναι αποθετήριο.</span> |
+   | <span class="ci-ui" data-key="GitModeWorkingTree">Δέντρο εργασίας</span> | <span class="ci-ui" data-key="GitModeWorkingTreeHint">Περιλαμβάνει τοπικές αλλαγές χωρίς commit (επισημαίνονται ως τέτοιες).</span> |
+   | <span class="ci-ui" data-key="GitModeRef">Κλάδος / ετικέτα / commit</span> | <span class="ci-ui" data-key="GitModeRefHint">Περιεχόμενο ενός ref με commit· το δέντρο εργασίας δεν αγγίζεται ποτέ.</span> |
+   | <span class="ci-ui" data-key="GitModeRemoteMirror">Απομακρυσμένος κατοπτρισμός</span> | <span class="ci-ui" data-key="GitModeRemoteMirrorHint">Ιδιωτικός bare κατοπτρισμός ενός απομακρυσμένου αποθετηρίου στον κατάλογο δεδομένων.</span> |
+   | <span class="ci-ui" data-key="GitModeNone">Μόνο σύστημα αρχείων</span> | <span class="ci-ui" data-key="GitModeNoneHint">Απλή απαρίθμηση αρχείων, ακόμη και μέσα σε αποθετήριο.</span> |
+
+6. <span class="ci-ui" data-key="GitRef">Git ref</span>: ο κλάδος, η ετικέτα ή το commit για τις λειτουργίες *Κλάδος / ετικέτα / commit* και *Απομακρυσμένος κατοπτρισμός* (κείμενο υπόδειξης `main`).
+   Μηνύματα: <span class="ci-msg" data-key="Svc_GitRefRequired">Απαιτείται κλάδος, ετικέτα ή commit κατά την ευρετηρίαση ενός Git ref.</span>, <span class="ci-msg" data-key="Svc_RemoteRefRequired">Για τους απομακρυσμένους κατοπτρισμούς απαιτείται κλάδος, ετικέτα ή commit.</span>, <span class="ci-msg" data-key="Svc_GitRefInvalid">Το Git ref περιέχει μη υποστηριζόμενους χαρακτήρες.</span>
+7. <span class="ci-ui" data-key="GxFact_scope">Εύρος</span>: <span class="ci-ui" data-key="ScopeLocal">τοπικό</span> ή <span class="ci-ui" data-key="ScopeApproved">εγκεκριμένο</span> — <span class="ci-ui" data-key="ScopeHint">Εγκεκριμένο =
+   κεντρική, ελεγμένη γνώση</span>. Οι αναζητήσεις και οι εξερευνητές μπορούν να περιοριστούν στην εγκεκριμένη γνώση.
+8. <span class="ci-ui" data-key="MaxFileSizeKb">Μέγιστο μέγεθος αρχείου (KB)</span>, 0 ή από 1 έως 4.194.304 (4 GB): το 0 (η προεπιλογή των νέων φακέλων) χρησιμοποιεί το όριο του
+   έργου, αλλιώς την προεπιλογή του διακομιστή (η υπόδειξη την εμφανίζει, για παράδειγμα <span class="ci-ui">0: το όριο του έργου ή του διακομιστή (256 MB).</span>).
+   Τα μεγαλύτερα αρχεία παραλείπονται και εμφανίζονται στη σελίδα της εκτέλεσης με το <span class="ci-ui">Αύξηση σε …</span>· πάνω από 50 MB μια προειδοποίηση
+   εξηγεί το κόστος. <span class="ci-msg" data-key="Svc_FolderMaxFileSizeInheritRange">Το μέγιστο μέγεθος αρχείου πρέπει να είναι 0 (το όριο του έργου ή του διακομιστή) ή μεταξύ 1 KB και 4 GB.</span> Δείτε
+   [Μεγάλα αρχεία](./large-files.md).
+9. <span class="ci-ui" data-key="IncludeExtensions">Επεκτάσεις προς συμπερίληψη</span>: <span class="ci-ui" data-key="IncludeExtensionsHint">Κενό = προεπιλογές για το είδος φακέλου</span>· για παράδειγμα `.md, .txt,
+   .sql`. Κάθε επέκταση μετατρέπεται σε ετικέτα που μπορείτε να αφαιρέσετε. <span class="ci-msg">Το '…' δεν είναι έγκυρη επέκταση αρχείου (π.χ. .md).</span>
+10. <span class="ci-ui" data-key="RespectGitIgnore">Τήρηση του .gitignore</span>.
+11. <span class="ci-ui" data-key="ExcludePatterns">Μοτίβα εξαίρεσης</span>: <span class="ci-ui" data-key="ExcludePatternsHint">Ένα μοτίβο τύπου gitignore ανά γραμμή, π.χ. drafts/ ή *.tmp</span>. <span
+    class="ci-msg" data-key="Svc_FolderExcludesTooMany">Πάρα πολλά ή πολύ μεγάλα μοτίβα εξαίρεσης.</span>
+12. **Git**: ο κλάδος (ή <span class="ci-ui" data-key="DetachedHead">αποσυνδεδεμένο HEAD</span>), το σύντομο αναγνωριστικό commit, <span class="ci-ui">… αρχεία χωρίς commit</span> ή
+    <span class="ci-ui" data-key="WorkingTreeClean">καθαρό</span>, <span class="ci-ui" data-key="LinkedWorktree">συνδεδεμένο worktree</span> και <span class="ci-ui">… τοπικοί κλάδοι · … απομακρυσμένα</span>.
+    Για αποθετήριο με πολλά worktree, ένας πίνακας τα παραθέτει (<span class="ci-ui" data-key="Worktree">Worktree</span>, <span class="ci-ui" data-key="Branch">Κλάδος</span>,
+    <span class="ci-ui" data-key="Commit">Commit</span>). <span class="ci-ui" data-key="NotAGitRepository">Δεν είναι αποθετήριο Git (σύστημα αρχείων).</span> για απλούς φακέλους· <span
+    class="ci-ui" data-key="GitInfoNotLoaded">Δεν έχει εξεταστεί ακόμη.</span> πριν από την πρώτη ανάγνωση.
+
+Οι Συντηρητές μπορούν να αλλάξουν το όνομα, το Ενεργοποιημένο, το μέγιστο μέγεθος αρχείου και τις εξαιρέσεις· τα υπόλοιπα είναι μόνο για ανάγνωση για αυτούς, με τη σημείωση <span
+class="ci-ui" data-key="FolderLocationAdminOnly">Μόνο οι διαχειριστές μπορούν να αλλάξουν πού και τι διαβάζεται (διαδρομή, λειτουργία Git, απομακρυσμένο URL, αναφορά Git, είδος, επεκτάσεις αρχείων, .gitignore) και το εύρος γνώσης.</span>
+
+:::warning[Κλάδοι και worktree του ίδιου αποθετηρίου]
+
+Όταν δύο φάκελοι είναι διαφορετικοί κλάδοι ή worktree του ίδιου αποθετηρίου, η ενότητα προειδοποιεί: <span class="ci-ui">Οι φάκελοι … είναι διαφορετικά worktrees ή κλάδοι (…) του ίδιου αποθετηρίου Git. Τα έγγραφά τους αναμειγνύονται σε αυτό το έργο· φιλτράρετε τις αναζητήσεις κατά κλάδο ή χρησιμοποιήστε χωριστά έργα.</span> Αν η ρύθμιση *Ανάμειξη worktree* το αποκλείει, το μήνυμα το αναφέρει και το έργο δεν μπορεί να αποθηκευτεί μέχρι να
+χρησιμοποιήσετε ξεχωριστά έργα, να ευρετηριάσετε τον άλλο κλάδο με τη λειτουργία Git <span class="ci-ui" data-key="GitModeRef">Κλάδος / ετικέτα / commit</span> ή να απενεργοποιήσετε έναν φάκελο.
+
+:::
+
+### Συνδεδεμένα έργα {#linked-projects}
+
+<Screenshot
+  name="projects/links"
+  alt="Συνδεδεμένα έργα κατά την προσθήκη νέας σύνδεσης: το έργο και ο τύπος σύνδεσης"
+  marks={[
+    {n: 1, region: 'add'},
+    {n: 2, region: 'project'},
+    {n: 3, region: 'kind'},
+    {n: 4, region: 'remove'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="LinkedProjectsHint">Οι συνδέσεις επιτρέπουν την αναζήτηση μεταξύ έργων και επιλύουν αναφορές μεταξύ εφαρμογών (π.χ. ένας πελάτης που καλεί ένα backend).</span>
+
+1. <span class="ci-ui" data-key="AddLink">Προσθήκη συνδέσμου</span> (απενεργοποιημένο όταν δεν υπάρχει άλλο έργο).
+2. <span class="ci-ui" data-key="GroupBy_project">Έργο</span>: το συνδεδεμένο έργο.
+3. <span class="ci-ui" data-key="LinkKind">Τύπος σύνδεσης</span>: <span class="ci-ui" data-key="LinkDependsOn">Εξαρτάται από</span>, <span class="ci-ui" data-key="LinkSharesDatabase">Κοινή βάση δεδομένων</span> ή <span
+   class="ci-ui" data-key="LinkRelated">Σχετικό</span>.
+4. <span class="ci-ui" data-key="RemoveLink">Αφαίρεση σύνδεσης</span>.
+
+Χωρίς συνδέσεις: <span class="ci-ui" data-key="NoLinks">Δεν υπάρχουν συνδεδεμένα έργα.</span> Μπορείτε να κάνετε αναζήτηση στα συνδεδεμένα έργα μαζί (<span class="ci-ui" data-key="IncludeLinkedProjects">Συμπερίληψη συνδεδεμένων
+έργων</span> στη [σελίδα αναζήτησης](./search#filters)) και εμφανίζονται στον [χάρτη μεταξύ έργων](./graph-explorer#cross-project-map) ως
+<span class="ci-ui" data-key="GxDeclaredLink">Διαμορφωμένη σύνδεση</span>. Μηνύματα: <span class="ci-msg" data-key="Svc_LinkToItself">Ένα έργο δεν μπορεί να συνδεθεί με τον εαυτό του.</span>, <span class="ci-msg">Άγνωστο έργο ή δεν υπάρχει δικαίωμα σύνδεσής του: …</span>
+
+### Αποθήκευση {#saving}
+
+<Screenshot
+  name="projects/savebar-dirty"
+  alt="Η γραμμή αποθήκευσης με τα Μη αποθηκευμένες αλλαγές, Απόρριψη αλλαγών και Αποθήκευση"
+  marks={[
+    {n: 1, region: 'state'},
+    {n: 2, region: 'discard'},
+    {n: 3, region: 'save'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UnsavedChanges">Μη αποθηκευμένες αλλαγές</span> ή <span class="ci-ui" data-key="NoUnsavedChanges">Όλες οι αλλαγές έχουν αποθηκευτεί.</span>
+2. Το <span class="ci-ui" data-key="DiscardChanges">Απόρριψη αλλαγών</span> επαναφέρει την αποθηκευμένη διαμόρφωση.
+3. Το <span class="ci-ui" data-key="PluginCredentialSave">Αποθήκευση</span> επιβεβαιώνει με το μήνυμα <span class="ci-ui" data-key="ProjectSaved">Το έργο αποθηκεύτηκε.</span> Τα προβλήματα παρατίθενται πάνω από τις ενότητες, καθένα με σύνδεσμο
+   προς το πεδίο του, όπως στον οδηγό.
+
+Κατά την αποχώρηση από τη σελίδα με μη αποθηκευμένες αλλαγές εμφανίζεται η ερώτηση <span class="ci-ui" data-key="LeaveWithUnsavedChanges">Έχετε μη αποθηκευμένες αλλαγές. Να αποχωρήσετε από αυτήν τη σελίδα και να απορριφθούν;</span> (<span
+class="ci-ui" data-key="LeaveWithoutSaving">Αποχώρηση χωρίς αποθήκευση</span> / <span class="ci-ui" data-key="StayOnPage">Παραμονή σε αυτήν τη σελίδα</span>)· κατά το κλείσιμο της καρτέλας του προγράμματος περιήγησης εμφανίζεται η δική του
+ερώτηση.
+
+### Βάση δεδομένων γνώσης {#knowledge-database}
+
+<span class="ci-ui" data-key="KnowledgeDatabaseHint">Πού αποθηκεύονται τα έγγραφα, τα τμήματα, τα γεγονότα και τα διανύσματα αυτού του έργου.</span> Εμφανίζεται σε όλους όσοι έχουν δικαίωμα διαχείρισης του έργου.
+
+<Screenshot
+  name="projects/database"
+  alt="Η βάση δεδομένων γνώσης του Gin: πάροχος, υγεία, μέγεθος, τελευταίος έλεγχος, ευρετηρίαση, κατάσταση μετάβασης και αρχείο βάσης δεδομένων"
+  marks={[
+    {n: 1, region: 'check'},
+    {n: 2, region: 'change'},
+    {n: 3, region: 'provider'},
+    {n: 4, region: 'health'},
+    {n: 5, region: 'size'},
+    {n: 6, region: 'checked'},
+    {n: 7, region: 'indexing'},
+    {n: 8, region: 'migration'},
+    {n: 9, region: 'location'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="CheckConnection">Έλεγχος σύνδεσης</span>: ανοίγει και διαβάζει τη βάση δεδομένων αμέσως.
+2. <span class="ci-ui" data-key="ChangeDatabase">Αλλαγή βάσης δεδομένων</span> (διαχειριστές): δείτε παρακάτω.
+3. <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span>.
+4. <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span>: <span class="ci-ui" data-key="NotChecked">Δεν ελέγχθηκε</span>, <span class="ci-ui" data-key="Healthy">Υγιές</span> (η συμβουλή εργαλείου αναφέρει, για
+   παράδειγμα, <span class="ci-ui">Έγινε σύνδεση και ανάγνωση του σχήματος γνώσης σε … ms.</span>) ή <span class="ci-ui" data-key="Unavailable">Μη διαθέσιμο</span> με την
+   αιτία: <span class="ci-msg" data-key="Svc_StorageHealthTimeout">Η βάση δεδομένων δεν απάντησε εντός 30 δευτερολέπτων.</span> ή <span class="ci-msg" data-key="Svc_StorageHealthError">Δεν ήταν δυνατό το άνοιγμα
+   ή η ανάγνωση της βάσης δεδομένων· δείτε το αρχείο καταγραφής του διακομιστή.</span>
+5. <span class="ci-ui" data-key="DatabaseSizeLabel">Μέγεθος βάσης δεδομένων</span> (<span class="ci-ui">· ολόκληρη η κοινόχρηστη βάση δεδομένων</span> για κοινόχρηστη βάση).
+6. <span class="ci-ui" data-key="LastConnectionCheck">Τελευταίος έλεγχος σύνδεσης</span> (<span class="ci-ui" data-key="AiEventKeepNever">Ποτέ</span> πριν από τον πρώτο).
+7. <span class="ci-ui" data-key="IndexingStatus">Κατάσταση ευρετηρίασης</span>.
+8. <span class="ci-ui" data-key="MigrationStatus">Κατάσταση μετάβασης</span>: <span class="ci-ui" data-key="NoMigrations">Δεν υπάρχουν ακόμη αλλαγές βάσης δεδομένων</span> ή η τελευταία αλλαγή: <span
+   class="ci-ui" data-key="JobQueued">Σε αναμονή</span>, <span class="ci-ui" data-key="JobRunning">Σε εκτέλεση</span> και <span class="ci-ui" data-key="JobValidating">Επικύρωση</span> με γραμμή προόδου, <span
+   class="ci-ui" data-key="CloudDownloadStatus_completed">Ολοκληρώθηκε</span>, <span class="ci-ui" data-key="JobRolledBack">Αναιρέθηκε</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Ακυρώθηκε</span> ή <span
+   class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>, με το μήνυμά της.
+9. <span class="ci-ui" data-key="DatabaseLocation">Αρχείο ή όνομα βάσης δεδομένων</span> (διαχειριστές).
+
+Πρόσθετες σημειώσεις εμφανίζονται όταν ισχύουν:
+
+| Σημείωση | Σημασία |
+|---|---|
+| <span class="ci-ui" data-key="LargeSqliteHintTitle">Μεγάλο έργο σε SQLite</span> | <span class="ci-ui">Αυτό το έργο έχει … τμήματα σε βάση δεδομένων SQLite …. Για έργα αυτού του μεγέθους συνιστάται PostgreSQL με pgvector: τα διανύσματα παραμένουν στη βάση με ευρετήριο HNSW αντί να φορτώνονται στη μνήμη για τη σημασιολογική αναζήτηση.</span> Με το <span class="ci-ui" data-key="ChangeDatabase">Αλλαγή βάσης δεδομένων</span>. |
+| <span class="ci-ui" data-key="SqliteFallbackRecorded">Επιλέχθηκε το SQLite επειδή το PostgreSQL δεν ήταν διαθέσιμο</span> | Η καταγεγραμμένη αιτία χρήσης της εναλλακτικής λύσης στον οδηγό. |
+| Κοινόχρηστη βάση δεδομένων | <span class="ci-ui" data-key="SharedStorageHint">Αυτό το έργο χρησιμοποιεί ακόμη την κοινόχρηστη βάση δεδομένων της εγκατάστασης. Μεταφέρετέ το στη δική του βάση δεδομένων με την «Αλλαγή βάσης δεδομένων».</span> |
+| Κοινόχρηστο αντίγραφο | <span class="ci-ui">… έγγραφα αυτού του έργου βρίσκονται ακόμη στην κοινόχρηστη βάση δεδομένων (διατηρήθηκαν μετά τη μεταφορά).</span> Το <span class="ci-ui" data-key="RemoveSharedCopy">Αφαίρεση κοινόχρηστου αντιγράφου</span> τα διαγράφει αφού πληκτρολογήσετε το όνομα του έργου. |
+| <span class="ci-ui" data-key="OtherDatabasesOfProject">Προηγούμενες βάσεις δεδομένων αυτού του έργου</span> | Βάσεις δεδομένων που χρησιμοποιούσε παλαιότερα το έργο, με κατάσταση <span class="ci-ui" data-key="DatabaseRetired">Αποσυρμένη</span> ή <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>: <span class="ci-ui" data-key="ReactivateDatabase">Επανενεργοποίηση</span> (<span class="ci-ui" data-key="ReactivateDatabaseHint">Το έργο επιστρέφει σε αυτήν τη βάση δεδομένων. Οι αλλαγές που ευρετηριάστηκαν μετά την απόσυρσή της δημιουργούνται ξανά από μια εκτέλεση ευρετηρίασης.</span>) ή <span class="ci-ui" data-key="RemoveDatabase">Αφαίρεση βάσης δεδομένων</span> (<span class="ci-ui" data-key="RemoveDatabaseHint">Η βάση δεδομένων διαγράφεται οριστικά (αρχείο SQLite ή βάση δεδομένων PostgreSQL). Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</span>). Και οι δύο ενέργειες ζητούν το όνομα του έργου. |
+
+#### Αλλαγή βάσης δεδομένων {#change-database}
+
+<span class="ci-ui" data-key="ChangeDatabaseHint">Μεταφέρει τη γνώση του έργου σε νέα βάση δεδομένων. Η τρέχουσα βάση δεδομένων παραμένει σε χρήση μέχρι να επικυρωθεί η νέα
+και διατηρείται στη συνέχεια.</span>
+
+<Screenshot
+  name="projects/change-database"
+  alt="Το παράθυρο διαλόγου Αλλαγή βάσης δεδομένων μετά την επιλογή Στόχος ελέγχου: στόχος, μέθοδος, το σχέδιο με τα αριθμητικά στοιχεία του, ένας παράγοντας αποκλεισμού και η προειδοποίηση"
+  marks={[
+    {n: 1, region: 'target'},
+    {n: 2, region: 'method'},
+    {n: 3, region: 'check'},
+    {n: 4, region: 'plan'},
+    {n: 5, region: 'blocker'},
+    {n: 6, region: 'warning'},
+    {n: 7, region: 'confirm'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="TargetDatabase">Νέα βάση δεδομένων</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="TargetSqliteHint">Νέο διαχειριζόμενο αρχείο SQLite.</span>) ή
+   <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="TargetPostgreSqlHint">Νέα βάση δεδομένων στη σύνδεση PostgreSQL.</span>). Προεπιλέγεται ο πάροχος που διαφέρει από
+   τον τρέχοντα.
+2. <span class="ci-ui" data-key="MigrationMethod">Μέθοδος</span>: <span class="ci-ui" data-key="MethodCopy">Μεταφορά υπαρχόντων δεδομένων</span> (<span class="ci-ui" data-key="MethodCopyHint">Αντιγράφει έγγραφα, τμήματα, γεγονότα, σχέσεις, κατάσταση αναλυτών και διανύσματα· τα αναγνωριστικά διατηρούνται μέσα στη νέα βάση δεδομένων.</span>) ή <span class="ci-ui" data-key="MethodReindex">Επανευρετηρίαση από τις πηγές</span>
+   (<span class="ci-ui" data-key="MethodReindexHint">Δημιουργεί ξανά τα πάντα από τους φακέλους πηγών. Η γνώση που δεν μπορούν να αναπαραγάγουν οι τρέχουσες πηγές δεν μεταφέρεται.</span>).
+3. <span class="ci-ui" data-key="CheckTarget">Στόχος ελέγχου</span>: ελέγχει τον στόχο και υπολογίζει το σχέδιο. Η αλλαγή του στόχου ή της μεθόδου απορρίπτει το σχέδιο.
+4. Το σχέδιο: <span class="ci-ui" data-key="CurrentDatabase">Τρέχουσα βάση δεδομένων</span>, <span class="ci-ui" data-key="Documents">Έγγραφα</span>, <span class="ci-ui" data-key="Chunks">Τμήματα</span>, <span
+   class="ci-ui" data-key="Edges">Σχέσεις</span>, <span class="ci-ui" data-key="EstimatedDiskSpace">Εκτιμώμενος χώρος</span> (με <span class="ci-ui">… ελεύθερα</span>) και <span
+   class="ci-ui" data-key="EstimatedChangeDuration">Εκτιμώμενη διάρκεια</span>.
+5. Ένας **παράγοντας αποκλεισμού** εμποδίζει την αλλαγή. Εδώ δεν υπάρχει σύνδεση PostgreSQL: <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">Δεν έχει διαμορφωθεί σύνδεση PostgreSQL (Διαχείριση → Συνδέσεις βάσεων δεδομένων).</span>
+6. <span class="ci-ui" data-key="MigrationWarningTitle">Πριν αλλάξετε τη βάση δεδομένων</span>: οι προειδοποιήσεις αυτού του σχεδίου και <span class="ci-ui" data-key="MigrationDowntimeHint">Οι αναζητήσεις συνεχίζουν να χρησιμοποιούν την τρέχουσα βάση δεδομένων κατά την αλλαγή· η ευρετηρίαση αυτού του έργου αναμένει μέχρι να ολοκληρωθεί.</span>
+7. <span class="ci-ui" data-key="MigrationFirstConfirmation">Έχω διαβάσει την προειδοποίηση και θέλω να μεταφέρω αυτό το έργο σε νέα βάση δεδομένων.</span> (μόνο χωρίς παράγοντες αποκλεισμού), έπειτα <span
+   class="ci-ui" data-key="Continue">Συνέχεια</span>.
+
+Το δεύτερο βήμα, <span class="ci-ui" data-key="MigrationSecondConfirmationTitle">Δεύτερη επιβεβαίωση</span>, σας ζητά να πληκτρολογήσετε το όνομα του έργου: <span class="ci-ui">Πληκτρολογήστε το όνομα του έργου «…» για να ξεκινήσει η αλλαγή. Μόνο οι διαχειριστές μπορούν να το κάνουν αυτό· καταγράφεται στο αρχείο ελέγχου.</span> Η επιλογή <span class="ci-ui" data-key="StartDatabaseChange">Έναρξη αλλαγής βάσης δεδομένων</span>
+επιβεβαιώνει <span class="ci-ui" data-key="DatabaseChangeStarted">Η αλλαγή βάσης δεδομένων ξεκίνησε· η πρόοδος εμφανίζεται στο έργο.</span>
+
+| Παράγοντας αποκλεισμού ή προειδοποίηση | Σημασία |
+|---|---|
+| <span class="ci-msg" data-key="Svc_StoragePostgresNotConfigured">Δεν έχει διαμορφωθεί σύνδεση PostgreSQL (Διαχείριση → Συνδέσεις βάσεων δεδομένων).</span> | Ρυθμίστε τις [Συνδέσεις βάσεων δεδομένων](../administration/database-connections). |
+| <span class="ci-msg">PostgreSQL: …</span> | Ένας έλεγχος της σύνδεσης απέτυχε (για παράδειγμα, λείπει το pgvector: [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available)). |
+| <span class="ci-msg" data-key="Svc_StorageChangeRunning">Εκτελείται ήδη άλλη αλλαγή βάσης δεδομένων για αυτό το έργο.</span> | Περιμένετε να ολοκληρωθεί. |
+| <span class="ci-msg" data-key="Svc_StorageCopySourceUnreadable">Η τρέχουσα βάση δεδομένων δεν μπορεί να διαβαστεί, οπότε τα δεδομένα της δεν μπορούν να αντιγραφούν. Χρησιμοποιήστε επανευρετηρίαση.</span> | Επιλέξτε *Επανευρετηρίαση από τις πηγές*. |
+| <span class="ci-msg">Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο για τη νέα βάση δεδομένων SQLite (απαιτούνται περίπου … MB, ελεύθερα … MB).</span> | Ελευθερώστε χώρο στον δίσκο. |
+| <span class="ci-msg" data-key="Svc_StorageNoSourceFolders">Το έργο δεν έχει ενεργοποιημένους φακέλους πηγών από τους οποίους να γίνει αναδημιουργία.</span> | Η επανευρετηρίαση απαιτεί φακέλους. |
+| <span class="ci-msg" data-key="Svc_StorageAlreadySqlite">Το έργο χρησιμοποιεί ήδη αποκλειστική βάση δεδομένων SQLite· η αλλαγή τη δημιουργεί ξανά σε νέο αρχείο SQLite.</span> | Μόνο προειδοποίηση. |
+| <span class="ci-msg" data-key="Svc_StorageNotEncrypted">Η σύνδεση PostgreSQL δεν είναι κρυπτογραφημένη με TLS.</span> | Προειδοποίηση: εξετάστε τη χρήση TLS. |
+| <span class="ci-msg" data-key="Svc_StorageCopyWarning">Η αντιγραφή διατηρεί έγγραφα, τμήματα, γεγονότα, σχέσεις, κατάσταση αναλυτών και διανύσματα με τα αναγνωριστικά τους μέσα στη νέα βάση δεδομένων. Τα αναγνωριστικά γνώσης που εμφανίζονται σε συνδέσμους ή σελιδοδείκτες αλλάζουν, επειδή περιλαμβάνουν την υποδοχή της βάσης δεδομένων.</span> | Οι παλιοί σύνδεσμοι προς οντότητες ενδέχεται να σταματήσουν να λειτουργούν. |
+| <span class="ci-msg" data-key="Svc_StorageOriginalKept">Η τρέχουσα βάση δεδομένων διατηρείται αμετάβλητη μέχρι να επικυρωθεί η νέα και δεν διαγράφεται αυτόματα στη συνέχεια.</span> | Αφαιρέστε την αργότερα από την ενότητα *Προηγούμενες βάσεις δεδομένων*. |
+
+### Δομή {#structure}
+
+<Screenshot
+  name="projects/structure"
+  alt="Η δομή του eShop: σύνοψη, η λύση και τα υποέργα της με σημάνσεις τύπου και εξαρτήσεις"
+  marks={[
+    {n: 1, region: 'map'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'container'},
+    {n: 4, region: 'subproject'},
+    {n: 5, region: 'toggle'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="ProjectStructureHint">Υποέργα που βρέθηκαν στα ευρετηριασμένα αρχεία build (λύσεις, αρχεία έργων και πακέτων) και οι μεταξύ τους εξαρτήσεις.</span>
+
+1. <span class="ci-ui" data-key="GxArchitectureTitle">Χάρτης αρχιτεκτονικής</span>: ο [εξερευνητής γράφων](./graph-explorer#architecture-map) για αυτό το έργο.
+2. <span class="ci-ui">… υποέργα · … σημεία εισόδου · … έργα δοκιμών</span>.
+3. Μια <span class="ci-ui" data-key="StructureSolution">Λύση</span> ή ένας <span class="ci-ui" data-key="NavWorkspace">Χώρος εργασίας</span> με το αρχείο δηλώσεών του και <span class="ci-ui">… μέλη</span>.
+4. Ένα υποέργο: όνομα, τύπος (<span class="ci-ui" data-key="ChatModeWeb">Ιστός</span>, <span class="ci-ui" data-key="StructureTypeWorker">Worker</span>, <span class="ci-ui" data-key="StructureTypeConsole">Κονσόλα</span>, <span
+   class="ci-ui" data-key="StructureTypeDesktop">Desktop</span>, <span class="ci-ui" data-key="RangeApply">Εφαρμογή</span>, <span class="ci-ui" data-key="StructureTypeAppHost">Host εφαρμογής</span>, <span class="ci-ui" data-key="StructureTypeTest">Δοκιμές</span>, <span
+   class="ci-ui" data-key="StructureTypeLibrary">Βιβλιοθήκη</span>), πλαίσια προορισμού, <span class="ci-ui">… αρχεία</span>, η διαδρομή του και <span class="ci-ui" data-key="LinkDependsOn">Εξαρτάται από</span>.
+5. <span class="ci-ui">Εμφάνιση όλων (…)</span> / <span class="ci-ui" data-key="ShowFewerFinishedRuns">Εμφάνιση λιγότερων</span> (αρχικά εμφανίζονται 12).
+
+Τα έργα χωρίς αρχεία δηλώσεων build εμφανίζουν <span class="ci-ui" data-key="ProjectStructureEmpty">Δεν βρέθηκαν υποέργα: δεν υπάρχουν ευρετηριασμένα αρχεία λύσης, έργου ή πακέτου για αυτό το έργο.</span>
+
+## Στατιστικά & ποιότητα {#statistics-and-quality}
+
+Η επισκόπηση δείχνει την επικαιρότητα και την κάλυψη του ευρετηρίου, τον ρυθμό επεξεργασίας και τον εκτιμώμενο χρόνο ανακατασκευής. Η ποιότητα γνώσης δείχνει κενά και όρια αρχείων. Το ιστορικό ευρετηρίασης περιλαμβάνει το διάγραμμα διάρκειας και τα αρχεία καταγραφής των εκτελέσεων. Η χρήση δείχνει τη δραστηριότητα της επιλεγμένης περιόδου.
+
+Η επιλογή <span class="ci-ui" data-key="ProjectStatistics">Στατιστικά & ποιότητα</span> στη σελίδα του έργου ανοίγει το `/projects/<id>/statistics`: <span class="ci-ui" data-key="ProjectStatisticsSubtitle">Στατιστικά ευρετηρίασης,
+επικαιρότητα, εκτίμηση επανευρετηρίασης, ποιότητα γνώσης και χρήση αυτού του έργου.</span>
+
+<Screenshot
+  name="projects/statistics"
+  alt="Στατιστικά και ποιότητα του eShop: τα βασικά αριθμητικά στοιχεία, οι καρτέλες και η καρτέλα Ευρετηρίαση"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'kpis'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'durations'},
+    {n: 5, region: 'estimate'},
+    {n: 6, region: 'embedding'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="BackToProject">Επιστροφή στο έργο</span> και <span class="ci-ui" data-key="Refresh">Ανανέωση</span>.
+2. Τα βασικά αριθμητικά στοιχεία: <span class="ci-ui" data-key="FilesIndexed">Ευρετηριασμένα αρχεία</span> (<span class="ci-ui">… βρέθηκαν στην τελευταία σάρωση · … δεν υποστηρίζονται · … απέτυχαν</span>),
+   <span class="ci-ui" data-key="DocsCodeFiles">Αρχεία τεκμηρίωσης / κώδικα</span> (<span class="ci-ui">… άλλα αρχεία</span>), <span class="ci-ui" data-key="ContentSize">Μέγεθος περιεχομένου</span>
+   (<span class="ci-ui">… τμήματα · … ενότητες</span>), <span class="ci-ui" data-key="EmbeddingCoverageLabel">Κάλυψη ενσωματώσεων</span> (<span class="ci-ui">… από … τμήματα με ενσωμάτωση</span>), <span class="ci-ui" data-key="Entities">Οντότητες</span> (<span class="ci-ui">… σχέσεις · … ανεπίλυτες</span>) και <span
+   class="ci-ui" data-key="Freshness">Επικαιρότητα</span> (<span class="ci-ui">τελευταία εκτέλεση: … · … σε αναμονή</span>).
+3. <span class="ci-ui" data-key="NavOverview">Επισκόπηση</span> · <span class="ci-ui" data-key="KnowledgeQuality">Ποιότητα γνώσης</span> · <span class="ci-ui" data-key="ProjectTabIndexingHistory">Ιστορικό ευρετηρίασης</span> · <span class="ci-ui" data-key="Usage">Χρήση</span>.
+4. <span class="ci-ui" data-key="DurationsThroughput">Διάρκειες και ρυθμαπόδοση</span>: <span class="ci-ui" data-key="LastRun">Τελευταία εκτέλεση</span>, <span class="ci-ui" data-key="LastFullRebuild">Τελευταία πλήρης αναδημιουργία</span>, <span
+   class="ci-ui" data-key="AverageFullRebuild">Μέση πλήρης αναδημιουργία</span>, <span class="ci-ui" data-key="AverageIncremental">Μέση σταδιακή εκτέλεση</span>, <span class="ci-ui" data-key="AverageQueueWait">Μέση αναμονή στην ουρά</span>
+   και <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Ρυθμαπόδοση</span> (<span class="ci-ui">… αρχεία/s · … MB/s ανάγνωση · … ενσωματώσεις/s</span>).
+5. <span class="ci-ui" data-key="ReindexEstimate">Εκτίμηση επανευρετηρίασης</span>: <span class="ci-ui" data-key="EstimatedDuration">Εκτιμώμενη πλήρης αναδημιουργία</span> (ή <span class="ci-ui" data-key="NotEnoughData">Δεν υπάρχουν ακόμη αρκετά
+   δεδομένα</span>), η <span class="ci-ui" data-key="Basis">Βάση</span> της, τα έγγραφα, τα τμήματα και ο τρόπος ευρετηρίασης που εφαρμόζεται.
+6. <span class="ci-ui" data-key="EmbeddingModel">Μοντέλο ενσωματώσεων</span>: προφίλ (<span class="ci-ui" data-key="AiIsDefault">Προεπιλογή</span> όταν ακολουθεί την προεπιλογή), πάροχος, μοντέλο,
+   διαστάσεις, κατάσταση και <span class="ci-ui" data-key="PendingEmbeddings">Ενσωματώσεις σε εκκρεμότητα</span>.
+
+**Επισκόπηση** — <span class="ci-ui" data-key="ContentByKind">Περιεχόμενο ανά είδος</span> (<span class="ci-ui" data-key="DocumentsByKind">Έγγραφα ανά είδος</span>, <span
+class="ci-ui" data-key="EntitiesByKind">Οντότητες ανά είδος</span>).
+
+**Ιστορικό ευρετηρίασης** — <span class="ci-ui" data-key="RunHistoryChart">Διάρκειες εκτελέσεων</span> (<span class="ci-ui">Διάρκεια των τελευταίων … εκτελέσεων· η αναμονή στην ουρά στοιβάζεται από πάνω, οι πλήρεις αναδημιουργίες επισημαίνονται.</span>) και <span class="ci-ui" data-key="RecentRuns">Πρόσφατες εκτελέσεις</span> με έναν σύνδεσμο <span class="ci-ui" data-key="RunLog">Αρχείο καταγραφής</span> ανά
+εκτέλεση. Όταν το ευρετήριο είναι παλιό, εμφανίζεται η προειδοποίηση <span class="ci-ui" data-key="IndexStaleTitle">Το ευρετήριο είναι παρωχημένο</span> — <span class="ci-ui">Η τελευταία επιτυχής εκτέλεση
+ευρετηρίασης ήταν ….</span>
+
+### Ποιότητα γνώσης {#knowledge-quality}
+
+<Screenshot
+  name="projects/quality"
+  alt="Η καρτέλα Ποιότητα γνώσης: βαθμολογία ποιότητας, ανεπίλυτες σχέσεις, κατεστραμμένες αναφορές, προβλήματα ιεραρχίας, διπλότυπα ονόματα και μη τεκμηριωμένες οντότητες"
+  marks={[
+    {n: 1, region: 'score'},
+    {n: 2, region: 'tiles'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="QualityScore">Βαθμολογία ποιότητας</span>: <span class="ci-ui" data-key="QualityScoreHint">0–100: επιλυμένες σχέσεις, τεκμηριωμένες οντότητες, ιεραρχία χωρίς προβλήματα (χονδρική ένδειξη).</span> Πράσινο από το 80, πορτοκαλί από το 50.
+2. <span class="ci-ui" data-key="UnresolvedRelations">Ανεπίλυτες σχέσεις</span> (<span class="ci-ui">… αμφίσημες · … σχέσεις συνολικά</span>), <span
+   class="ci-ui" data-key="BrokenReferences">Κατεστραμμένες αναφορές εγγράφων</span>, <span class="ci-ui" data-key="HierarchyIssues">Προβλήματα ιεραρχίας</span> (<span class="ci-ui">… γονικά στοιχεία λείπουν · … αμφίσημα γονικά στοιχεία · … διπλοί αριθμοί</span>), <span class="ci-ui" data-key="DuplicateEntityNames">Διπλότυπα ονόματα οντοτήτων</span> και <span class="ci-ui" data-key="UndocumentedEntities">Μη τεκμηριωμένες
+   οντότητες</span> (<span class="ci-ui">από … οντότητες</span>).
+
+<span class="ci-ui" data-key="QualityNote">Μη τεκμηριωμένη σημαίνει: καμία σχέση τεκμηρίωσης (περιγράφει, αναφέρει, συνδέει με, παραπέμπει σε) δεν επιλύεται στην οντότητα. Κάθε οντότητα φέρει εκ κατασκευής παραπομπή στην πηγή.</span> Κάτω από τα αριθμητικά στοιχεία: <span class="ci-ui" data-key="TopUnresolvedTargets">Συχνότεροι ανεπίλυτοι στόχοι</span>,
+κατεστραμμένες αναφορές, <span class="ci-ui" data-key="UndocumentedByKind">Μη τεκμηριωμένες ανά είδος</span> με παραδείγματα (συνδέσμους προς τις οντότητες) και <span class="ci-ui" data-key="HierarchyAndDuplicates">Προβλήματα ιεραρχίας
+και διπλότυπα</span> (ή <span class="ci-ui" data-key="NoIssues">Δεν βρέθηκαν προβλήματα.</span>).
+
+### Χρήση και χρονικό εύρος {#usage}
+
+<Screenshot
+  name="projects/usage"
+  alt="Η καρτέλα Χρήση: χρήση API και MCP του έργου με το χρονικό εύρος"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'totals'},
+    {n: 3, region: 'status'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="ProjectUsage">Χρήση API και MCP</span> — <span class="ci-ui" data-key="ProjectUsageHint">Αιτήματα και κλήσεις εργαλείων για αυτό το έργο (μόνο λειτουργίες και κωδικοί
+κατάστασης).</span> Δεν εμφανίζονται ονόματα χρηστών ή κλειδιά.
+
+1. Το [χρονικό εύρος](#the-time-range-picker).
+2. Τα σύνολα: <span class="ci-ui" data-key="BudgetCategoryRequests">Αιτήματα</span> (<span class="ci-ui">… ανά δευτερόλεπτο</span>), <span class="ci-ui" data-key="Failures">Αποτυχίες</span>, <span
+   class="ci-ui" data-key="LatencyP50P95">Καθυστέρηση P50 / P95</span>, <span class="ci-ui" data-key="PayloadSizes">Μέσο μέγεθος απόκρισης</span> και άλλα.
+3. <span class="ci-ui" data-key="StatusDistribution">Κωδικοί κατάστασης</span>.
+
+Πιο κάτω εμφανίζονται οι ίδιες προβολές με τη σελίδα [Αναλυτικά στοιχεία API](./api-analytics): αιτήματα και σφάλματα με την πάροδο του χρόνου, η τάση καθυστέρησης και οι
+πιο αργές και συχνότερες λειτουργίες, ομαδοποιημένες ανά <span class="ci-ui" data-key="Operation">Λειτουργία</span>. Χωρίς αιτήματα: <span class="ci-ui" data-key="NoRequestsInPeriod">Δεν υπάρχουν αιτήματα σε αυτήν την περίοδο.</span>
+
+#### Ο επιλογέας χρονικού εύρους {#the-time-range-picker}
+
+Ο ίδιος επιλογέας χρησιμοποιείται σε όλες τις σελίδες παρακολούθησης.
+
+<Screenshot
+  name="projects/range-custom"
+  alt="Ο επιλογέας χρονικού εύρους με τις προκαθορισμένες επιλογές και ανοιχτό το προσαρμοσμένο εύρος"
+  marks={[
+    {n: 1, region: 'presets'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'apply'},
+    {n: 5, region: 'hint'},
+  ]}
+/>
+
+1. Οι προκαθορισμένες επιλογές <span class="ci-ui" data-key="Range1h">1 ώρα</span>, <span class="ci-ui" data-key="Range24h">24 ώρες</span> (η προεπιλογή), <span class="ci-ui" data-key="Range7d">7 ημέρες</span>, <span
+   class="ci-ui" data-key="Range30d">30 ημέρες</span>, <span class="ci-ui" data-key="Range90d">90 ημέρες</span> και <span class="ci-ui" data-key="AiEventKeep1Year">1 έτος</span>, και η επιλογή <span class="ci-ui" data-key="ChatOptionCustom">Προσαρμοσμένο</span>
+   (<span class="ci-ui" data-key="RangeCustomDescription">Επιλογή αρχής και τέλους (ημερομηνία και ώρα)</span>). Μια προκαθορισμένη επιλογή που υπερβαίνει τη διάρκεια διατήρησης των δεδομένων είναι απενεργοποιημένη: <span
+   class="ci-ui">Μεγαλύτερο από τη διατήρηση των … ημερών</span>.
+2. <span class="ci-ui" data-key="AiRtFrom">Από</span> και 3. <span class="ci-ui" data-key="AiRtTo">Έως</span>: ημερομηνία και ώρα. Το άνοιγμα της επιλογής Προσαρμοσμένο ξεκινά από το χρονικό διάστημα της
+   τρέχουσας προκαθορισμένης επιλογής.
+4. <span class="ci-ui" data-key="RangeApply">Εφαρμογή</span> ή <span class="ci-ui" data-key="Cancel">Ακύρωση</span>. Ένα προσαρμοσμένο εύρος που έχει εφαρμοστεί εμφανίζεται ως κουμπί με τις ημερομηνίες του (με ένα κλικ
+   μπορείτε να το επεξεργαστείτε).
+5. <span class="ci-ui">Ώρες σε …. Έως … ημέρες πίσω (διατήρηση αυτών των δεδομένων).</span> Η ζώνη ώρας είναι αυτή του διακομιστή.
+
+| Μήνυμα | Αιτία |
+|---|---|
+| <span class="ci-msg" data-key="RangeErrorDate">Εισαγάγετε ημερομηνία και ώρα.</span> | Ένα πεδίο είναι κενό ή ελλιπές. |
+| <span class="ci-msg" data-key="RangeErrorOrder">Το τέλος πρέπει να είναι μετά την αρχή.</span> | |
+| <span class="ci-msg">Το διάστημα μπορεί να είναι έως … ημέρες.</span> | Υπερβαίνει τη διάρκεια διατήρησης. |
+| <span class="ci-msg">Τα δεδομένα αυτά διατηρούνται … ημέρες: επιλέξτε μεταγενέστερη αρχή.</span> | Η αρχή προηγείται των παλαιότερων δεδομένων που διατηρούνται. |
+| <span class="ci-msg" data-key="RangeErrorFuture">Η αρχή δεν μπορεί να είναι στο μέλλον.</span> | Αν το τέλος είναι στο μέλλον, ορίζεται στην τρέχουσα χρονική στιγμή. |
+
+Το εύρος αποτελεί μέρος της διεύθυνσης (`&range=7d` ή `&from=…&to=…`), επομένως μια επαναφόρτωση ή ένας κοινόχρηστος σύνδεσμος εμφανίζει την ίδια προβολή. Η διάρκεια διατήρησης των δεδομένων
+ορίζεται στην ενότητα [Παρακολούθηση](../administration/monitoring).
+
+## Περιπτώσεις χρήσης {#use-cases}
+
+- **Ένα αποθετήριο ομάδας με τεκμηρίωση.** Ένα έργο με έναν φάκελο κώδικα (`src`) και έναν φάκελο τεκμηρίωσης (`docs`), λειτουργία *Κάθε 5
+  λεπτά*, SQLite. Οι αναγνώστες αποκτούν πρόσβαση από την ενότητα Χρήστες & πρόσβαση.
+- **Ο κλάδος έκδοσης δίπλα στο δέντρο εργασίας.** Ένα δεύτερο έργο με τον ίδιο φάκελο αποθετηρίου στη Λειτουργία Git *Κλάδος / ετικέτα / commit*
+  και αναφορά `release/2.0`: η κατάσταση του κλάδου που έχει καταχωριστεί με commit, χωρίς να επηρεάζεται το δέντρο εργασίας.
+- **Ένα backend και ο πελάτης του.** Δύο έργα συνδεδεμένα με την επιλογή *Εξαρτάται από*: οι αναζητήσεις με την επιλογή *Συμπερίληψη συνδεδεμένων έργων* καλύπτουν και τα δύο, και ο
+  χάρτης μεταξύ έργων εμφανίζει τις κλήσεις.
+- **Ένα μεγάλο monorepo.** Το PostgreSQL ως βάση δεδομένων του έργου, εξαιρέσεις για παραγόμενο κώδικα (`**/obj/`, `*.min.js`) και *Αλλαγή βάσης δεδομένων* όταν ένα
+  υπάρχον έργο σε SQLite μεγαλώνει (η σημείωση *Μεγάλο έργο σε SQLite*).
+
+## Σχετικές σελίδες {#related}
+
+- [Εργασίες ευρετηρίασης](./indexing-jobs): εκτελέσεις, αρχεία καταγραφής και σφάλματα
+- [Προβλήματα ευρετηρίασης](../troubleshooting/indexing-problems)
+- [Μοντέλα & ενσωματώσεις](./models-and-embeddings): μοντέλα ενσωματώσεων και προφίλ
+- [Συνδέσεις βάσεων δεδομένων](../administration/database-connections) και [Βάση δεδομένων](../administration/database)
+- [Ρυθμίσεις](../administration/settings): προεπιλεγμένοι τύποι αρχείων, εξαιρέσεις και προεπιλογές ευρετηρίασης
+
+## Διανυσματικοί χώροι {#vector-spaces}
+
+Οι <span class="ci-ui" data-key="VectorSpacesTitle">Διανυσματικοί χώροι</span> αλλάζουν το μοντέλο ενσωμάτωσης ενός έργου χωρίς διακοπή: ένας νέος διανυσματικός
+χώρος δημιουργείται στο παρασκήνιο ενώ ο ενεργός συνεχίζει να απαντά στις αναζητήσεις, έπειτα ενεργοποιείται σε ένα βήμα, και η
+προηγούμενη έκδοση παραμένει διαθέσιμη για επαναφορά.
+
+1. <span class="ci-ui" data-key="GroupBy_project">Έργο</span>: το έργο του οποίου εμφανίζονται οι εκδόσεις.
+2. <span class="ci-ui" data-key="VectorSearchBackend">Διανυσματική αναζήτηση για αυτό το έργο</span> (μόνο όταν ένα πρόσθετο παρέχει διανυσματική αναζήτηση): η δική
+   επιλογή του έργου ή το <span class="ci-ui">Όπως όλα τα έργα (…)</span>, που ακολουθεί την επιλογή στα Σημεία επέκτασης.
+3. <span class="ci-ui" data-key="VectorSpaceProfile">Μοντέλο ενσωμάτωσης του νέου διανυσματικού χώρου</span> και <span class="ci-ui" data-key="VectorSpaceBuild">Δημιουργία διανυσματικού
+   χώρου</span>: ξεκινά τη δημιουργία με το επιλεγμένο πρόσθετο (<span class="ci-ui" data-key="VectorSpaceBuildStarted">Ο διανυσματικός χώρος δημιουργείται στο
+   παρασκήνιο.</span>). Χωρίς τέτοιο πρόσθετο η ενότητα αναφέρει <span class="ci-ui" data-key="VectorSpacesNoBuilder">Η δημιουργία νέου διανυσματικού χώρου απαιτεί
+   πρόσθετο δημιουργίας διανυσματικών χώρων (επιλέξτε το στα Σημεία επέκτασης). Οι υπάρχουσες εκδόσεις μπορούν ακόμη να
+   ενεργοποιηθούν, να επαναφερθούν και να αφαιρεθούν.</span> Η πρώτη δημιουργία καταγράφει τον διανυσματικό χώρο που χρησιμοποιείται ως
+   έκδοση 1.
+4. <span class="ci-ui" data-key="VectorSpaceRollback">Επαναφορά</span>: επαναφέρει το έργο στην προηγούμενη έκδοσή του μετά από επιβεβαίωση.
+5. Οι εκδόσεις, με τη νεότερη πρώτη, με το μοντέλο ενσωμάτωσης, την κατάσταση (<span class="ci-ui" data-key="VectorSpaceState_building">Σε δημιουργία</span>,
+   <span class="ci-ui" data-key="AccelerationState_ready">Έτοιμο</span>, <span class="ci-ui" data-key="Active">Ενεργό</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Αντικατεστημένο</span>,
+   <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>), την πρόοδο (<span class="ci-ui">… από … (…%)</span>) και τις ενέργειες
+   <span class="ci-ui" data-key="Cancel">Ακύρωση</span> (σε δημιουργία), <span class="ci-ui" data-key="VectorSpaceActivate">Ενεργοποίηση</span> (έτοιμο) και
+   <span class="ci-ui" data-key="PluginUninstall">Αφαίρεση</span> (αντικατεστημένο ή αποτυχημένο· τα διανύσματα διαγράφονται στην επόμενη συντήρηση). Η
+   <span class="ci-ui" data-key="Refresh">Ανανέωση</span> φορτώνει ξανά την πρόοδο.
+
+Η ενεργοποίηση κάνει το προφίλ ενσωμάτωσης της έκδοσης προφίλ του έργου· οι αναζητήσεις και η ευρετηρίαση το χρησιμοποιούν από την
+επόμενη κλήση τους. Κάθε βήμα καταγράφεται στον έλεγχο (`vector-space.version-created`, `vector-space.build-cancelled`,
+`vector-space.version-activated`, `vector-space.rolled-back`, `vector-space.version-removed`, με το προφίλ πριν και μετά).
+
+## Συνθέσεις έργων {#project-compositions}
+
+Οι <span class="ci-ui" data-key="CompositionsTitle">Συνθέσεις έργων</span> ενώνουν έργα-μέλη σε ένα λογικό έργο, για παράδειγμα τα τμήματα ενός monorepo: οι
+αναζητήσεις, τα εργαλεία MCP και η συνομιλία που ζητούν το αναγνωριστικό της σύνθεσης αναζητούν σε κάθε μέλος που μπορεί να διαβάσει ο
+χρήστης. Οι συνθέσεις απαιτούν επιλεγμένο πρόσθετο διαμερισμού έργων· χωρίς αυτό η ενότητα το αναφέρει και διατηρεί τις αποθηκευμένες
+συνθέσεις (λειτουργούν ξανά όταν επιστρέψει το πρόσθετο).
+
+- Η <span class="ci-ui" data-key="CompositionNew">Νέα σύνθεση</span> και η <span class="ci-ui" data-key="Edit">Επεξεργασία</span> ανοίγουν ένα παράθυρο διαλόγου με
+  <span class="ci-ui" data-key="CompositionId">Αναγνωριστικό σύνθεσης</span> (χρησιμοποιείται όπως ένα αναγνωριστικό έργου: 1–64 πεζά λατινικά γράμματα, ψηφία,
+  `-` ή `_`, όχι όμως το αναγνωριστικό ενός έργου), <span class="ci-ui" data-key="DiagRptName">Όνομα</span> και <span class="ci-ui" data-key="CompositionMembers">Έργα-μέλη</span> (1–200).
+- Η <span class="ci-ui" data-key="Delete">Διαγραφή</span> αφαιρεί τη σύνθεση μετά από επιβεβαίωση· τα έργα-μέλη παραμένουν.
+- <span class="ci-ui" data-key="CompositionProposalTitle">Πρόταση διαμερισμού</span>: επιλέξτε ένα έργο και <span class="ci-ui" data-key="CompositionPropose">Πρόταση τμημάτων</span> για να δείτε πώς θα
+  το χώριζε το πρόσθετο (προτεινόμενο έργο, φάκελος και διαδρομές, υπεύθυνος). Δεν δημιουργείται τίποτα.
+
+Οι αλλαγές καταγράφονται στον έλεγχο (`project-composition.saved` με τα μέλη πριν και μετά, `project-composition.deleted`).
+
+Οι ίδιες ενέργειες είναι διαθέσιμες στο HTTP API (`/api/v1/admin/extension-points/…`) και στο CLI (`contextindex extensions …`), δείτε
+[Πρόσθετα](../administration/plugins).

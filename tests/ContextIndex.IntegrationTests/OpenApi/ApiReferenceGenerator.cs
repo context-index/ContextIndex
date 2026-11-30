@@ -8,8 +8,8 @@ using ContextIndex.Web;
 namespace ContextIndex.IntegrationTests.OpenApi;
 
 /// <summary>
-/// Renders the HTTP API reference of the documentation site (website/docs/http-api/reference and its translations under
-/// website/i18n/&lt;code&gt;/docusaurus-plugin-content-docs/current/http-api/reference) from the OpenAPI document: an index page with
+/// Renders the HTTP API reference of the documentation site (docs-site/docs/http-api/reference and its translations under
+/// docs-site/i18n/&lt;code&gt;/docusaurus-plugin-content-docs/current/http-api/reference) from the OpenAPI document: an index page with
 /// the groups and every endpoint, and one page per tag with each endpoint (method and path, summary, access, authentication, rate
 /// limit, parameters, request body, responses, a curl example) and the schemas its requests and responses use.
 /// <para>
@@ -24,7 +24,7 @@ namespace ContextIndex.IntegrationTests.OpenApi;
 /// translated in the same resource files. Anchors, links, code, schema names and examples are the same in every language.
 /// </para>
 /// <para>
-/// Links between pages are relative URLs without file extension, as everywhere on the site (website/README.md): a link to a file
+/// Links between pages are relative URLs without file extension, as everywhere on the site (docs-site/README.md): a link to a file
 /// breaks in a language in which the target page is translated and the linking page is not. The index page is the index document
 /// of its folder (URL <c>/docs/http-api/reference</c>), so its relative links start in <c>http-api/</c> (<c>./reference/knowledge</c>).
 /// </para>

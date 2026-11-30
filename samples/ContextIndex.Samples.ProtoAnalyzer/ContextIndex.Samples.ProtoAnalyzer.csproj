@@ -3,7 +3,7 @@
     <RootNamespace>ContextIndex.Samples.ProtoAnalyzer</RootNamespace>
     <Description>Sample ContextIndex plugin: analyzes Protocol Buffers (.proto) files.</Description>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <!-- A plugin may target the host's framework or the previous .NET major (docs/PLUGIN-SDK.md, "Target frameworks"); the sample builds
+    <!-- A plugin may target the host's framework or the previous .NET major (docs/PLUGINS.md, "Target frameworks"); the sample builds
          both, and PluginLoaderTests loads the net10.0 build into the net11.0 host. -->
     <TargetFramework></TargetFramework>
     <TargetFrameworks>$(ContextIndexPluginTargetFrameworks)</TargetFrameworks>
@@ -17,7 +17,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <!-- The plugin manifest ships next to the plugin assembly (docs/PLUGIN-SDK.md). -->
+    <!-- The plugin manifest ships next to the plugin assembly (docs/PLUGINS.md). -->
     <None Update="contextindex-plugin.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -55,5 +55,29 @@ public sealed class BuildAttestationTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Release_command_emits_an_envelope_the_host_verifies()
+    {
+        const string version = "1.0.0";
+        var commit = new string('a', 40);
+        var key = PublisherKeys.Generate();
+        var variable = "CI_TEST_ATTEST_" + Guid.NewGuid().ToString("N");
+        Environment.SetEnvironmentVariable(variable, key.PrivateKeyPem);
+        try
+        {
+            File.WriteAllText(Path.Combine(this.directory, "ContextIndex.Core.dll"), "fixture");
+            Assert.Equal(0, ReleaseTool.Program.Main(["attest", this.directory, "--version", version, "--commit", commit,
+                "--key-env", variable, "--built-at", "2026-01-01T00:00:00Z"]));
+            var bytes = File.ReadAllBytes(Path.Combine(this.directory, BuildAttestation.FileName));
+            var document = JsonSerializer.Deserialize<BuildAttestation>(bytes, BuildAttestation.Json)!;
+            Assert.True(document.VerifyIdentity(key.PublicKey));
+            Assert.True(document.Matches(this.directory));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
+    }
+
     public void Dispose() => Directory.Delete(this.directory, recursive: true);
 }

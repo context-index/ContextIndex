@@ -1,7 +1,7 @@
 namespace ContextIndex.Core.Plugins;
 
 /// <summary>
-/// Version and limits of the <c>embedding-placement</c> extension point (plugin API 1.2; docs/PLUGIN-SDK.md, "Embedding placement"). A strategy
+/// Version and limits of the <c>embedding-placement</c> extension point (plugin API 1.2; docs/PLUGINS.md, "Embedding placement"). A strategy
 /// declares the contract version it was built for (<see cref="IEmbeddingPlacementStrategy.ContractVersion"/>); the host accepts versions from 1
 /// up to <see cref="Version"/>. The contract only grows by new optional members within a version. It reuses the chat placement types
 /// (<see cref="PlacementPlan"/>, <see cref="PlacementTarget"/>, <see cref="PlacementDevice"/>, <see cref="PlacementSettingField"/>,

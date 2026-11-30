@@ -252,14 +252,14 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
 
     /// <summary>
     /// Routes named in the hand-written pages of the documentation site (docs/API.md moved there) exist. The generated API reference
-    /// (website/docs/http-api/reference) is left out: ApiReferencePagesTests compares it with the document as a whole.
+    /// (docs-site/docs/http-api/reference) is left out: ApiReferencePagesTests compares it with the document as a whole.
     /// </summary>
     [Fact]
     public void Routes_documented_on_the_documentation_site_exist()
     {
         var root = PluginLoaderTests.FindRepositoryRoot();
         Assert.SkipWhen(root is null, "Repository sources are not available.");
-        var docs = Path.Combine(root!, "website", "docs");
+        var docs = Path.Combine(root!, "docs-site", "docs");
         var reference = Path.Combine(docs, "http-api", "reference") + Path.DirectorySeparatorChar;
         var markdown = string.Join('\n', Directory.EnumerateFiles(docs, "*.md*", SearchOption.AllDirectories)
             .Where(f => !f.StartsWith(reference, StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).Select(File.ReadAllText));

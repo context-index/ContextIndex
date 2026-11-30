@@ -14,8 +14,8 @@ namespace ContextIndex.Media.Cli;
 /// <summary>
 /// The commands of the media tool (tools/media/README.md):
 /// <c>scan</c>, <c>status</c>, <c>affected</c>, <c>regenerate</c>, <c>find-by-source</c>, <c>deps</c>, <c>validate</c>, <c>index</c>,
-/// <c>ingest</c>, <c>baseline</c>, <c>video list|status|affected|render|preview|inputs</c>, <c>catalog …</c>, <c>sync</c> and
-/// <c>translations …</c> (Cli/TranslationsCommand.cs).
+/// <c>ingest</c>, <c>baseline</c>, <c>video list|status|affected|render|preview|inputs</c>, <c>catalog â€¦</c>, <c>sync</c> and
+/// <c>translations â€¦</c> (Cli/TranslationsCommand.cs).
 /// </summary>
 public sealed partial class MediaCli
 {
@@ -71,7 +71,6 @@ public sealed partial class MediaCli
         {
             "scan" or "regenerate" or "baseline" or "ingest" or "index" or "sync" => true,
             "status" => Has("--write"),
-            "video" => sub is "render" or "adopt" || sub is "inputs" or "status" && Has("--write"),
             "catalog" => sub is "build" or "export" or "import-features" or "import-tutorials" or "link" or "check" or "confirm",
             "translations" => sub is "check" or "confirm" or "note" or "import",
             _ => false,
@@ -92,7 +91,6 @@ public sealed partial class MediaCli
             "index" => Index(),
             "ingest" => Ingest(),
             "baseline" => Baseline(),
-            "video" => Video(),
             "config" => Config(),
             "catalog" => Catalog(),
             "sync" => Sync(),
@@ -132,7 +130,6 @@ public sealed partial class MediaCli
                       | docs [annotate [--write]] [--lang l,..] | glossary [--lang l,..]   the translation catalog (tools/media/catalog)
               ingest --captures <dir>      take the runtime evidence of a capture run into the registry
               baseline --commit rev [--branch b] [--generator current]  record the published images' checksums with the fingerprints of rev
-              video list|status|affected|render <id> [--lang l]|preview <id>|inputs <id> [--write]|adopt <id> --lang l --file f
             """);
         return 0;
     }
@@ -234,7 +231,7 @@ public sealed partial class MediaCli
         var selected = Select(registry).Where(v => v.Entry.Status != Statuses.Valid).ToList();
         foreach (var group in selected.GroupBy(v => (v.Shot.Id, v.Entry.Status, v.Entry.Reason)).OrderBy(g => g.Key.Id, StringComparer.Ordinal).Take(Has("--all") ? int.MaxValue : 60))
             output($"  {group.Key.Status,-8} {group.Key.Id} [{Keys(registry, group.Select(g => g.Key))}] {group.Key.Reason}");
-        if (!Has("--all") && selected.GroupBy(v => (v.Shot.Id, v.Entry.Status, v.Entry.Reason)).Count() > 60) output("  … (--all lists every one)");
+        if (!Has("--all") && selected.GroupBy(v => (v.Shot.Id, v.Entry.Status, v.Entry.Reason)).Count() > 60) output("  â€¦ (--all lists every one)");
         var newShots = model.Captures.Calls.Keys.Where(k => registry.Find(k) is null).ToList();
         if (newShots.Count > 0) output("captured but not registered (run scan): " + string.Join(", ", newShots));
         output($"videos: {string.Join(", ", videos.Compositions.SelectMany(c => c.Outputs.Select(o => $"{c.Id}.{o.Key} {o.Value.Status}")))}");
@@ -262,7 +259,7 @@ public sealed partial class MediaCli
         var defaults = registry.DefaultThemes ?? registry.Themes;
         if (list.Count == languages.Count * themes.Count && languages.Count == registry.Languages.Count && themes.Order().SequenceEqual(defaults.Order())) return "all";
         if (list.Count == languages.Count * themes.Count)
-            return (languages.Count == registry.Languages.Count ? "all languages" : string.Join(",", languages)) + " × " + (themes.Count == registry.Themes.Count ? "every theme" : string.Join(",", themes));
+            return (languages.Count == registry.Languages.Count ? "all languages" : string.Join(",", languages)) + " Ã— " + (themes.Count == registry.Themes.Count ? "every theme" : string.Join(",", themes));
         return string.Join(",", list);
     }
 
@@ -326,7 +323,7 @@ public sealed partial class MediaCli
         {
             output($"  {kind.Key}: {kind.Count()} file(s)");
             foreach (var c in kind.Take(Has("--all") ? int.MaxValue : 12)) output($"    {c.Path}  ({c.Reason})");
-            if (!Has("--all") && kind.Count() > 12) output($"    … {kind.Count() - 12} more");
+            if (!Has("--all") && kind.Count() > 12) output($"    â€¦ {kind.Count() - 12} more");
         }
         if (report.UnusedUiFiles.Count > 0) output("  UI files no screenshot depends on: " + string.Join(", ", report.UnusedUiFiles));
         var shots = report.ByShot.ToList();
@@ -340,7 +337,7 @@ public sealed partial class MediaCli
             output($"  {shot.Key} [{Keys(registry, shot.Select(v => v.Key))}] {(parts.Count > 0 ? string.Join(",", parts) : "conservative")}"
                    + (files.Count > 0 ? " <- " + string.Join(", ", files.Take(4)) + (files.Count > 4 ? $" +{files.Count - 4}" : "") : ""));
         }
-        if (!Has("--all") && shots.Count > 80) output($"  … {shots.Count - 80} more screenshots (--all)");
+        if (!Has("--all") && shots.Count > 80) output($"  â€¦ {shots.Count - 80} more screenshots (--all)");
         if (report.NewShots.Count > 0) output("new screenshots (not registered; scan, then regenerate --missing): " + string.Join(", ", report.NewShots));
         if (report.RemovedShots.Count > 0) output("no longer captured (obsolete; scan removes them, the next regeneration deletes their images): " + string.Join(", ", report.RemovedShots));
         if (Value("--json-out") is { } json)
@@ -358,7 +355,7 @@ public sealed partial class MediaCli
     {
         output($"plan: {plan.Variants.Count} variant(s) in {plan.Runs.Count} generator run(s)");
         foreach (var run in plan.Runs)
-            output($"  step {run.Step} ({run.Action}): {run.Names.Count} screenshot(s) × {string.Join(",", run.Languages)} × {string.Join(",", run.Themes)} = {run.Variants} variants"
+            output($"  step {run.Step} ({run.Action}): {run.Names.Count} screenshot(s) Ã— {string.Join(",", run.Languages)} Ã— {string.Join(",", run.Themes)} = {run.Variants} variants"
                    + $"\n    showcase {string.Join(' ', run.Arguments().Select(a => a.Contains(' ') ? $"\"{a}\"" : a)).Replace(string.Join(',', run.Names), run.Names.Count > 6 ? $"<{run.Names.Count} names>" : string.Join(',', run.Names), StringComparison.Ordinal)}");
         foreach (var note in plan.Notes.Distinct()) output("  note: " + note);
     }
@@ -414,7 +411,7 @@ public sealed partial class MediaCli
             WorkDirectory = Path.GetFullPath(work),
             CacheDirectory = Path.GetFullPath(Value("--cache") ?? Path.Combine(work, "cache")),
             StagingDirectory = Path.GetFullPath(Value("--staging") ?? Path.Combine(work, "media-staging")),
-            TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, "website", "screenshots")),
+            TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, "docs-site", "screenshots")),
             MetadataFile = Path.GetFullPath(Value("--metadata") ?? Path.Combine(root, config.Screenshots.SiteMetadata)),
             PostgresAdmin = Value("--postgres-admin") ?? Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_POSTGRES_ADMIN"),
         };
@@ -464,7 +461,7 @@ public sealed partial class MediaCli
             var c = classifier.Classify(path);
             output($"{path} ({c.Kind}: {c.Reason})");
             var shots = registry.Shots.Where(s => set.Deps.ContainsKey(s.Id) && set.FilesOf(s.Id).Contains(path)).Select(s => s.Id).ToList();
-            output($"  screenshots ({shots.Count}): {string.Join(", ", shots.Take(Has("--all") ? int.MaxValue : 50))}{(shots.Count > 50 && !Has("--all") ? " …" : "")}");
+            output($"  screenshots ({shots.Count}): {string.Join(", ", shots.Take(Has("--all") ? int.MaxValue : 50))}{(shots.Count > 50 && !Has("--all") ? " â€¦" : "")}");
             var vids = videos.Compositions.Where(v => analyzer.SourceFiles(v).Contains(path)
                 || v.Scenes.SelectMany(s => s.Components).Any(x => x.Files.Contains(path))
                 || v.Scenes.SelectMany(s => s.Screenshots).Any(x => shots.Contains(x.Id))).Select(v => v.Id).ToList();
@@ -486,7 +483,7 @@ public sealed partial class MediaCli
         output($"  components ({deps.Components.Count()}): {string.Join(", ", deps.Components.Select(u => u.Name).Order(StringComparer.Ordinal))}");
         output($"  types: {string.Join(", ", deps.Units.Where(u => !u.IsComponent && u.Members is null).Select(u => u.Name))}");
         output($"  members: {string.Join(", ", deps.Members)}");
-        output($"  keys ({deps.Keys.Count}): {string.Join(", ", deps.Keys.Take(Has("--all") ? int.MaxValue : 40))}{(deps.Keys.Count > 40 && !Has("--all") ? " …" : "")}");
+        output($"  keys ({deps.Keys.Count}): {string.Join(", ", deps.Keys.Take(Has("--all") ? int.MaxValue : 40))}{(deps.Keys.Count > 40 && !Has("--all") ? " â€¦" : "")}");
         output($"  assets: {string.Join(", ", deps.Assets)}");
         foreach (var theme in config.Screenshots.Themes)
             foreach (var dir in new[] { "ltr", "rtl" })
@@ -523,7 +520,7 @@ public sealed partial class MediaCli
         foreach (var finding in findings.Where(f => f.Severity == "error")) output(finding.ToString());
         var warnings = findings.Where(f => f.Severity == "warning").ToList();
         foreach (var finding in warnings.Take(Has("--all") ? int.MaxValue : 25)) output(finding.ToString());
-        if (warnings.Count > 25 && !Has("--all")) output($"… {warnings.Count - 25} more warnings (--all)");
+        if (warnings.Count > 25 && !Has("--all")) output($"â€¦ {warnings.Count - 25} more warnings (--all)");
         var errors = findings.Count(f => f.Severity == "error");
         output($"validate: {errors} error(s), {warnings.Count} warning(s); {registry.Shots.Count} screenshots, {registry.Shots.Sum(s => s.Variants.Count)} variants, {videos.Compositions.Count} video compositions");
         return errors > 0 ? 1 : 0;
@@ -798,7 +795,7 @@ public sealed partial class MediaCli
             }
             case "import-tutorials":
             {
-                // The tutorial plan (tutorials.jsonl: id, title, covers, status, steps …; further fields are kept). Replaces the tutorials.
+                // The tutorial plan (tutorials.jsonl: id, title, covers, status, steps â€¦; further fields are kept). Replaces the tutorials.
                 var path = Path.GetFullPath(argument ?? throw new ArgumentException("catalog import-tutorials <tutorials.jsonl>"));
                 var imported = CatalogText.ReadLines(File.ReadAllText(path), Path.GetFileName(path)).Select(CatalogText.ToTutorial).ToList();
                 var next = CatalogSet.Load(root, config);
@@ -870,81 +867,6 @@ public sealed partial class MediaCli
 
     // ------------------------------------------------------------------ videos
 
-    private int Video()
-    {
-        var sub = args.SkipWhile(a => a != "video").Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? "list";
-        var id = args.SkipWhile(a => a != sub).Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
-        var videos = VideoRegistry.Load(VideoRegistryPath);
-        var registry = ScreenshotRegistry.Load(RegistryPath);
-        var files = new WorkingTreeFiles(root);
-        var resx = new ResxIndex(files, config, LanguageCatalog.Discover(files, config));
-        var analyzer = new VideoAnalyzer(files, videos, registry, resx);
-        switch (sub)
-        {
-            case "list":
-                foreach (var c in videos.Compositions)
-                    output($"{c.Id} ({c.Project}/{c.CompositionId}, {videos.Project(c.Project)?.Renderer}): {c.Title}; {string.Join(",", c.Languages)}; {c.Scenes.Count} scenes; "
-                           + $"{c.Scenes.SelectMany(s => s.Screenshots).Select(s => s.Id).Distinct().Count()} screenshots; {analyzer.SourceFiles(c).Count} source files");
-                if (Has("--engine"))
-                    foreach (var p in videos.Projects)
-                        output($"{p.Id} defines: {string.Join(", ", VideoRenderers.For(p).ListCompositions(root, p, videos.Compositions.FirstOrDefault(c => c.Project == p.Id && Directory.Exists(Path.Combine(root, p.Path, c.PublicDir)))?.PublicDir))}");
-                return 0;
-            case "status":
-                analyzer.UpdateStatus();
-                foreach (var c in videos.Compositions)
-                    foreach (var (language, o) in c.Outputs)
-                        output($"{c.Id}.{language}: {o.Status}{(o.Reason is null ? "" : " (" + o.Reason + ")")}");
-                if (Has("--write") && !DryRun) videos.Save(VideoRegistryPath);
-                return 0;
-            case "affected":
-            {
-                var (@base, head, changed) = ChangeRange(registry);
-                var report = Impact(registry, @base!, head, changed);
-                PrintVideoImpact(registry, changed, report, @base!, head);
-                return 0;
-            }
-            case "render":
-                return Render(videos, registry, analyzer, id ?? throw new ArgumentException("video render <id> [--lang l,..]"));
-            case "preview":
-            {
-                var composition = id is null ? null : videos.Find(id) ?? throw new ArgumentException("unknown composition " + id);
-                var project = videos.Project(composition?.Project ?? videos.Projects[0].Id)!;
-                var info = VideoRenderers.For(project).Preview(root, project, composition);
-                output($"{info.FileName} {string.Join(' ', info.ArgumentList)} (in {info.WorkingDirectory})");
-                if (DryRun) return 0;
-                using var process = System.Diagnostics.Process.Start(info)!;
-                process.WaitForExit();
-                return process.ExitCode;
-            }
-            case "inputs":
-                return Inputs(videos, id ?? throw new ArgumentException("video inputs <id> [--write]"));
-            case "adopt":
-            {
-                // An existing render made outside the tool (an import): its checksum with the fingerprint of the current sources.
-                var composition = videos.Find(id ?? throw new ArgumentException("video adopt <id> --lang l --file <video> [--note text]")) ?? throw new ArgumentException("unknown composition " + id);
-                var language = Value("--lang") ?? throw new ArgumentException("--lang");
-                var file = Path.GetFullPath(Value("--file") ?? throw new ArgumentException("--file"));
-                // --ui-at <rev>: the UI the render shows (recorded footage, recreated components) as it was at that revision.
-                using var uiAt = Value("--ui-at") is { } rev ? new GitTreeFiles(root, rev) : null;
-                composition.Outputs[language] = new VideoOutput
-                {
-                    File = composition.Render.Output.Replace("{lang}", language, StringComparison.Ordinal),
-                    Sha256 = Hashing.Sha256File(file),
-                    Bytes = new FileInfo(file).Length,
-                    Fingerprint = analyzer.Fingerprint(composition, language, uiAt).ToString(),
-                    Rendered = File.GetLastWriteTimeUtc(file).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    Location = Value("--location") ?? "local, not yet a release asset: " + file,
-                };
-                analyzer.UpdateStatus();
-                output($"{composition.Id}.{language}: {composition.Outputs[language].Sha256![..12]}, {composition.Outputs[language].Status}");
-                if (!DryRun) videos.Save(VideoRegistryPath);
-                return 0;
-            }
-            default:
-                return Help();
-        }
-    }
-
     private void PrintVideoImpact(ScreenshotRegistry registry, IReadOnlyList<string> changed, ImpactReport report, string @base, string? head)
     {
         var videos = VideoRegistry.Load(VideoRegistryPath);
@@ -963,92 +885,6 @@ public sealed partial class MediaCli
         output($"videos affected: {impacts.Count} output(s)");
         foreach (var impact in impacts) output($"  {impact.Composition}.{impact.Language}: {string.Join("; ", impact.Reasons.Take(5))}");
     }
-
-    private int Render(VideoRegistry videos, ScreenshotRegistry registry, VideoAnalyzer analyzer, string id)
-    {
-        var composition = videos.Find(id) ?? throw new ArgumentException("unknown composition " + id);
-        var project = videos.Project(composition.Project) ?? throw new ArgumentException("unknown project " + composition.Project);
-        var languages = List("--lang") ?? composition.Languages;
-        var renderer = VideoRenderers.For(project);
-        var directory = Path.GetFullPath(Value("--out") ?? Path.Combine(root, config.Videos.RenderDirectory));
-        var failed = 0;
-        foreach (var language in languages)
-        {
-            var file = composition.Render.Output.Replace("{lang}", language, StringComparison.Ordinal);
-            var props = composition.Render.Props.ToDictionary(p => p.Key, p => p.Value is JsonElement { ValueKind: JsonValueKind.String } s
-                ? (object?)s.GetString()!.Replace("{lang}", language, StringComparison.Ordinal)
-                : p.Value is string str ? str.Replace("{lang}", language, StringComparison.Ordinal) : p.Value);
-            var target = Path.Combine(directory, file);
-            output($"render {id} [{language}] -> {target}{(DryRun ? " (dry run)" : "")}");
-            if (DryRun) continue;
-            var exit = renderer.Render(root, new RenderRequest(project, composition, language, target, props), output);
-            if (exit != 0 || !File.Exists(target))
-            {
-                failed++;
-                output($"  failed ({exit}); the previous output stays");
-                continue;
-            }
-            var output2 = composition.Outputs.GetValueOrDefault(language) ?? new VideoOutput();
-            output2.File = file;
-            output2.Sha256 = Hashing.Sha256File(target);
-            output2.Bytes = new FileInfo(target).Length;
-            output2.Fingerprint = analyzer.Fingerprint(composition, language).ToString();
-            output2.Rendered = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            output2.Commit = Git.CurrentCommit(root)?[..12];
-            output2.Location = $"release {config.Videos.ReleaseTag} (local: {Rel(target)})";
-            composition.Outputs[language] = output2;
-            output($"  {output2.Bytes / 1024} KB, sha256 {output2.Sha256[..12]}");
-        }
-        if (!DryRun)
-        {
-            analyzer.UpdateStatus();
-            videos.Save(VideoRegistryPath);
-            WriteIndexes(registry, videos, new WorkingTreeFiles(root));
-        }
-        return failed > 0 ? 1 : 0;
-    }
-
-    /// <summary>Checksums of a composition's inputs in its public folder (after fetch-inputs), compared with the registry.</summary>
-    private int Inputs(VideoRegistry videos, string id)
-    {
-        var composition = videos.Find(id) ?? throw new ArgumentException("unknown composition " + id);
-        var project = videos.Project(composition.Project)!;
-        var folder = Path.Combine(root, project.Path, composition.PublicDir);
-        var mismatches = 0;
-        foreach (var input in composition.Inputs)
-        {
-            foreach (var language in input.Path.Contains("{lang}", StringComparison.Ordinal) ? composition.Languages : [""])
-            {
-                var path = Path.Combine(folder, input.Path.Replace("{lang}", language, StringComparison.Ordinal));
-                if (!File.Exists(path))
-                {
-                    output($"  missing {input.Path} {language} (npm run fetch-inputs)");
-                    continue;
-                }
-                var sha = Hashing.Sha256File(path);
-                var expected = language.Length > 0 ? input.Sha256ByLanguage?.GetValueOrDefault(language) : input.Sha256;
-                if (expected != sha)
-                {
-                    mismatches++;
-                    output($"  {(expected is null ? "new" : "changed")} {input.Path} {language} {sha[..12]}");
-                    if (Has("--write"))
-                    {
-                        if (language.Length > 0) (input.Sha256ByLanguage ??= new(StringComparer.Ordinal))[language] = sha;
-                        else
-                        {
-                            input.Sha256 = sha;
-                            input.Bytes = new FileInfo(path).Length;
-                        }
-                    }
-                }
-            }
-        }
-        output($"{id}: {composition.Inputs.Count} inputs, {mismatches} differ from the registry");
-        if (Has("--write") && !DryRun) videos.Save(VideoRegistryPath);
-        return 0;
-    }
-
-    // ------------------------------------------------------------------ helpers
 
     private string? Value(string name)
     {

@@ -202,7 +202,7 @@ public sealed partial class LanguageTests : IAsyncDisposable
     public void German_api_reference_cli_reference_and_documentation_use_the_informal_address()
     {
         // The German API reference (ApiDocs.de.resx, also the generated reference pages), the CLI reference texts
-        // (CliReference/Translations/de.json) and the documentation site (website/i18n/de: pages with their front matter, code.json,
+        // (CliReference/Translations/de.json) and the documentation site (docs-site/i18n/de: pages with their front matter, code.json,
         // the navbar, footer and sidebar labels) follow the rules of the UI: lowercase du, never Sie/Ihr/Ihnen, no ß.
         var root = TestHost.RepositoryRoot();
         var findings = new List<string>();
@@ -212,7 +212,7 @@ public sealed partial class LanguageTests : IAsyncDisposable
         var cliTexts = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(cli))!;
         foreach (var (english, text) in cliTexts) GermanStyle($"CLI '{english[..Math.Min(50, english.Length)]}'", text, findings);
         var pages = 0;
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "website", "i18n", "de"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "docs-site", "i18n", "de"), "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             var shown = Path.GetRelativePath(root, file).Replace('\\', '/');
             if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase))

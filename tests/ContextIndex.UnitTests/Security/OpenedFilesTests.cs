@@ -45,7 +45,7 @@ public sealed class OpenedFilesTests : IDisposable
     [InlineData(@"C:\src\docs\guide.md", @"C:\src", "docs/guide.md", '\\', true, false, true)]
     [InlineData(@"c:\SRC\docs\GUIDE.md", @"C:\src", "docs/guide.md", '\\', true, false, true)]
     [InlineData(@"C:\guide.md", @"C:\", "guide.md", '\\', true, false, true)]
-    [InlineData(@"D:\elsewhere\guide.md", @"C:\src", "docs/guide.md", '\\', true, false, false)]
+    [InlineData(@"E:\elsewhere\guide.md", @"C:\src", "docs/guide.md", '\\', true, false, false)]
     [InlineData(@"\\server\share\docs\guide.md", @"\\server\share", "docs/guide.md", '\\', true, false, true)]
     public void The_opened_file_must_be_the_scanned_file_inside_the_folder(string opened, string realRoot, string relative, char separator,
         bool ignoreCase, bool normalizeUnicode, bool expected) =>

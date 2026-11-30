@@ -21,7 +21,7 @@ using Microsoft.Extensions.Logging;
 namespace ContextIndex.Showcase.Docs;
 
 // Observability, Logs, the e-mail layout, the feature usage switch of Usage statistics and the supported languages of Plugins
-// (website/docs/administration/observability.mdx, logs.mdx, notifications.mdx#e-mail-layout, usage-statistics.mdx#the-switches,
+// (docs-site/docs/administration/observability.mdx, logs.mdx, notifications.mdx#e-mail-layout, usage-statistics.mdx#the-switches,
 // plugins.mdx#supported-languages).
 //
 // State, through the real services:

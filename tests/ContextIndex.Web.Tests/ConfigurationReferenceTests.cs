@@ -7,7 +7,7 @@ using ContextIndex.Infrastructure.Configuration;
 namespace ContextIndex.Web.Tests;
 
 /// <summary>
-/// The configuration reference of the documentation (website/docs/administration/configuration-reference.mdx) against the code: every
+/// The configuration reference of the documentation (docs-site/docs/administration/configuration-reference.mdx) against the code: every
 /// key of the options bound from the <c>ContextIndex</c> section (<see cref="ContextIndexOptions"/> and the classes it holds, found by
 /// reflection) and every key the hosts read directly from the configuration must have a row in the page, and the default in that row
 /// must be the default of the code. A new option therefore fails this test until it is documented.
@@ -19,7 +19,7 @@ namespace ContextIndex.Web.Tests;
 /// </summary>
 public sealed class ConfigurationReferenceTests
 {
-    private static readonly string Page = Path.Combine(TestHost.RepositoryRoot(), "website", "docs", "administration", "configuration-reference.mdx");
+    private static readonly string Page = Path.Combine(TestHost.RepositoryRoot(), "docs-site", "docs", "administration", "configuration-reference.mdx");
 
     /// <summary>
     /// Keys that are read directly from <c>IConfiguration</c> rather than bound into <see cref="ContextIndexOptions"/> (rate limits, proxy

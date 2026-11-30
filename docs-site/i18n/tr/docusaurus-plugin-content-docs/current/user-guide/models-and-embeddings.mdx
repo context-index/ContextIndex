@@ -1,0 +1,873 @@
+---
+title: Modeller ve Embedding'ler
+description: Anlamsal aramanın embedding modelleri. Model kataloğu, indirmeler, lisans kabulü, çevrimdışı kurulum, embedding profilleri, sunucu tabanlı modeller ve her projenin embedding modeli.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Modeller ve Embedding'ler**, yöneticinin **embedding modellerini** seçtiği yerdir: bu modeller her metin ve kod parçasını
+bir vektöre dönüştürür; böylece [arama](./search) ve [yapay zekâ sohbeti](./ai-chat) pasajları yalnızca sözcüklere göre değil, anlamlarına göre de bulur. Modeller
+ContextIndex içinde CPU üzerinde veya desteklendiğinde GPU üzerinde ([Donanım](#hardware)) çalışır ve indirildikten sonra çevrimdışı kullanılabilir; sunucu tabanlı modeller
+(Ollama, LM Studio ve diğer OpenAI uyumlu sunucular) de eklenebilir.
+
+Kenar çubuğunda **Yapay zekâ → Modeller ve Embedding'ler** altında açın (adres `/admin/models`). Yalnızca yöneticiler görebilir. Sohbetin dil
+modelleri ayrı bir sayfadadır: [Yerel yapay zekâ modelleri](./local-ai-models).
+
+<span class="ci-ui" data-key="EmbeddingModels">Embedding modelleri</span> sekmesinde modelleri indirip profilleri düzenleyebilirsiniz. <span class="ci-ui" data-key="ModelTabsProviders">Sağlayıcılar</span> sekmesi yerleşik gömme sağlayıcılarını ve eklentilerin sağladıklarını listeler. <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Hızlandırma</span> sekmesinde cihaz seçebilir ve hızlandırma paketlerini yönetebilirsiniz. <span class="ci-ui" data-key="VectorSpacesTitle">Vektör uzayları</span> sekmesinde tutarlılığı denetleyebilir ve her projeye bir model atayabilirsiniz.
+
+:::info[Modeller, profiller ve vektör uzayları]
+
+Bir **katalog modeli**, diskteki bir dosya kümesidir (bir ONNX modeli ve onun tokenizer'ı). Bir **embedding profili**, modelin nasıl kullanılacağını belirtir:
+sağlayıcı, model, vektör boyutu, girdi uzunluğu, toplu iş boyutu ve modelin beklediği önekler. **Varsayılan profil**, kendine ait profili
+olmayan her proje tarafından kullanılır. Her model, revizyon ve vektör boyutu kendine ait bir **vektör uzayı** oluşturur: farklı
+uzayların vektörleri asla karşılaştırılmaz; bu nedenle model değiştiğinde etkilenen projelerin **embedding'leri yeniden oluşturulur**.
+
+:::
+
+- [Embedding modelleri](#the-models-tab) · `/admin/models?tab=models`
+- [Hızlandırma](#hardware) · `/admin/models?tab=acceleration`
+- [Vektör uzayları](#the-projects-tab) · `/admin/models?tab=vector-spaces`
+
+## Embedding modelleri {#the-models-tab}
+
+<Screenshot
+  name="embeddings/page"
+  alt="Modeller ve Embedding'ler: Yeni profil düğmesi, sekmeler, model değişiklikleriyle ilgili not ve kataloğun üst kısmındaki varsayılan model"
+  marks={[
+    {n: 1, region: 'new-profile'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'hint'},
+    {n: 4, region: 'default-model'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NewProfile">Yeni profil</span>, [profil düzenleyicisini](#the-profile-editor) açar.
+2. <span class="ci-ui" data-key="EmbeddingModels">Embedding modelleri</span> · <span class="ci-ui" data-key="ModelTabsProviders">Sağlayıcılar</span> · <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Hızlandırma</span> · <span class="ci-ui" data-key="VectorSpacesTitle">Vektör uzayları</span>.
+3. <span class="ci-ui" data-key="ModelChangeHint">Bir profilin modelini veya sağlayıcısını değiştirmek yeni embedding'ler gerektirir. Bu, bir sonraki dizinleme
+   çalışmasında otomatik olarak gerçekleşir; farklı modellerin vektörleri asla karıştırılmaz.</span>
+4. Kullanımdaki modelle (vurgulanmış) başlayan <span class="ci-ui" data-key="ModelCatalog">Model kataloğu</span>. Bölümde şu metin yer alır: <span class="ci-ui">Modeller
+   yalnızca istek üzerine indirilir, SHA-256 ile doğrulanır ve … konumunda saklanır.</span> ([veri dizininin](../administration/data-directory)
+   `models` klasörü). Ayrıca: <span class="ci-ui">Tüm katalog modelleri, yerleşik ONNX çalışma zamanıyla CPU üzerinde yerel olarak
+   çalışır – Ollama veya LM Studio gerekmez. Daha büyük modeller, özellikle kaynak kodda daha fazlasını bulur ancak embedding'leri daha yavaş oluşturur.</span>
+
+Kataloğun altında: [embedding profilleri](#embedding-profiles).
+
+## Katalog {#the-catalog}
+
+| Model | Vektör boyutu | Girdi | İndirme | Lisans | Öneri |
+|---|---|---|---|---|---|
+| multilingual-e5-small (int8) | 384 | 512 token | yaklaşık 135 MB | MIT | <span class="ci-ui" data-key="EmbSpeedFastest">En hızlı</span>. Varsayılan. |
+| multilingual-e5-small (fp16, GPU) | 384 | 512 token | yaklaşık 252 MB | MIT | Yalnızca GPU hızlandırması (DirectML) için; CPU üzerinde int8 modeli daha hızlıdır. |
+| EmbeddingGemma 300M (4-bit) | 768 (ayrıca 512, 256, 128) | 2.048 token | yaklaşık 217 MB | Gemma Kullanım Koşulları (kabul edilmesi gerekir) | <span class="ci-ui" data-key="ModelBadgeBest">En iyi kalite, kod için de</span> |
+| Qwen3-Embedding 0.6B (fp32) | 1.024 (ayrıca 768, 512, 256, 128) | 32.768 token | yaklaşık 2,4 GB | Apache-2.0 | <span class="ci-ui" data-key="ModelBadgeLarge">Yüksek kalite, büyük</span> |
+| BGE-M3 (fp32) | 1.024 | 8.192 token | yaklaşık 2,3 GB | MIT | <span class="ci-ui" data-key="ModelBadgeLarge">Yüksek kalite, büyük</span> |
+| Snowflake Arctic Embed L v2.0 (int8) | 1.024 (ayrıca 256) | 8.192 token | yaklaşık 590 MB | Apache-2.0 | <span class="ci-ui" data-key="ModelBadgeLarge">Yüksek kalite, büyük</span> |
+
+Kartlardaki kalite değerleri, bir değerlendirme kümesinde yapılan ölçümlü karşılaştırmadan gelir (hibrit arama). Hız,
+referans bir CPU'dan türetilmiş, bu makineye yönelik bir tahmindir; gerçek hız CPU'ya ve metinlerin uzunluğuna bağlıdır.
+
+### Model kartı {#a-model-card}
+
+<Screenshot
+  name="embeddings/model-card"
+  alt="Varsayılan modelin kartı: ad, rozetler, öneri, bilgiler, ölçülen kalite, düğmeler ve çevrimdışı kurulum yolu"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'badges'},
+    {n: 3, region: 'advice'},
+    {n: 4, region: 'facts'},
+    {n: 5, region: 'measured'},
+    {n: 6, region: 'actions'},
+    {n: 7, region: 'manual'},
+  ]}
+/>
+
+Bir kart ilk bakışta adı ve rozetleri, açıklamayı, durumu ve düğmeleri, modeli kullanan profillerin canlı bir satırını
+([aşağıda](#live-usage)), modelin bu makinede nerede çalışabileceğini ([aşağıda](#catalog-compatibility)) ve beklenen en yüksek hızı gösterir.
+Geri kalanı <span class="ci-ui" data-key="Details">Ayrıntılar</span> altındadır (görselde açık hâli gösterilir):
+
+1. Sayısal hassasiyet ve vektör boyutuyla birlikte ad.
+2. Rozetler: <span class="ci-ui" data-key="AiDefaultModel">Varsayılan model</span> (varsayılan profil bu modeli kullanır) veya <span class="ci-ui" data-key="AccelerationInEffect">Kullanımda</span> (başka bir profil
+   bu modeli kullanır), öneri (<span class="ci-ui" data-key="EmbSpeedFastest">En hızlı</span>, <span class="ci-ui" data-key="ModelBadgeBest">En iyi kalite, kod için de</span>,
+   <span class="ci-ui" data-key="ModelBadgeLarge">Yüksek kalite, büyük</span>) ve <span class="ci-ui" data-key="LicenseAcceptanceRequired">Lisans kabulü gerekli</span>.
+3. Öneri (<span class="ci-ui" data-key="Details">Ayrıntılar</span> içinde): varsayılan modelle karşılaştırıldığında modelin hangi işlerde iyi olduğu.
+4. Bilgiler: <span class="ci-ui">… boyut · en fazla … token · … · …</span> (diller ve varyant), buna göre eğitilmiş modeller için <span class="ci-ui">daha küçük
+   vektör boyutları: …</span>, ardından <span class="ci-ui">indirme … · diskte …</span>, lisans ve
+   kaynak depo.
+5. <span class="ci-ui">ölçülen: Recall@10 … · MRR@10 … (hibrit arama, değerlendirme kümesi)</span> ve tahmini hız:
+   <span class="ci-ui">bu makinede ≈ … parça/s</span>. Altında <span class="ci-ui">Kullanan profiller: …</span>.
+6. Durum ve düğmeler: <span class="ci-ui" data-key="AiInstalled">Yüklü</span> veya <span class="ci-ui" data-key="NotInstalled">Yüklü değil</span>;
+   <span class="ci-ui" data-key="AiVerify">Doğrula</span>, <span class="ci-ui" data-key="DeleteModel">Dosyaları sil</span>, <span class="ci-ui" data-key="AiDownload">İndir</span> veya
+   <span class="ci-ui" data-key="Redownload">Yeniden indir</span> ve <span class="ci-ui" data-key="UseThisModel">Bu modeli kullan</span> (profili tabloda düzenlenen
+   varsayılan modelde bulunmaz).
+7. <span class="ci-ui">Çevrimdışı kurulum: dosyaları … (…) konumuna kopyalayın ve Doğrula'yı kullanın.</span> Bkz. [Çevrimdışı
+   kurulum](#offline-installation).
+
+| Düğme | İşlevi |
+|---|---|
+| <span class="ci-ui" data-key="AiDownload">İndir</span> | Modelin dosyalarını indirir ve her dosyanın SHA-256 değerini denetler. <span class="ci-ui">İndirme başlatıldı: ….</span> ve sonunda <span class="ci-ui" data-key="DownloadFinished">Model indirmesi tamamlandı.</span> Lisans kabulü gerektiren bir model önce [lisans iletişim kutusunu](#license-acceptance) açar. |
+| <span class="ci-ui" data-key="Redownload">Yeniden indir</span> | <span class="ci-ui">… zaten yüklü. Yeniden indirilip doğrulansın mı?</span> sorusunu sorar. |
+| <span class="ci-ui" data-key="AiVerify">Doğrula</span> | Tüm dosyaların mevcut ve değişmemiş olduğunu denetler: <span class="ci-msg">All model files are present and verified.</span>, <span class="ci-msg">… is missing in ….</span> veya <span class="ci-msg">… has an unexpected checksum.</span> |
+| <span class="ci-ui" data-key="DeleteModel">Dosyaları sil</span> | <span class="ci-ui">… dosyaları (…) silinsin mi? Bu modeli kullanan profiller (…), model yeniden indirilene kadar embedding oluşturmayı durdurur; saklanan vektörler, bakım hiçbir profilin kullanmadığı vektörleri kaldırana kadar tutulur.</span> sorusunu sorar. Ardından <span class="ci-ui">Model silindi: ….</span> |
+| <span class="ci-ui" data-key="UseThisModel">Bu modeli kullan</span> | [Bu modeli kullan](#use-this-model) iletişim kutusunu açar. |
+
+İndirmeler, silmeler ve lisans kabulleri [denetim günlüğüne](../administration/security-and-audit) yazılır.
+
+### Devam eden indirme {#a-running-download}
+
+<Screenshot
+  name="embeddings/downloading"
+  alt="İndirilirken bir modelin kartı: yüzdeyle birlikte İndiriliyor metni ve ilerleme çubuğu"
+  marks={[
+    {n: 1, region: 'state'},
+    {n: 2, region: 'progress'},
+  ]}
+/>
+
+1. <span class="ci-ui">İndiriliyor … %</span>; düğmeler indirme bitene kadar bekler.
+2. İndirilen baytları toplam bayt sayısına göre gösteren ilerleme çubuğu.
+
+Sayfa indirmeyi her saniye takip eder. [Ayarlarda](../administration/settings) <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Model indirildikten sonra otomatik dizinle</span>
+açıksa (varsayılan), modeli kullanan ve hâlâ vektörü olmayan parçaları bulunan projeler, indirme sonrasında
+dizinleme için kuyruğa alınır (manuel moddaki projeler hariç). Tamamlanan veya başarısız olan bir indirme ayrıca *Model indirme
+tamamlandı* veya *Model indirme başarısız oldu* bildirimlerini oluşturur (bkz. [Bildirimlerim](./my-notifications)).
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg" data-key="DownloadAlreadyRunning">Bu modelin indirmesi zaten devam ediyor.</span> | İkinci kez başlatma. | Bekleyin. |
+| *Checksum mismatch for …: expected …, got ….* | Dosya aktarım sırasında değişmiş veya bozulmuştur. | Yeniden indirin; proxy'yi veya yansıyı kontrol edin. |
+| *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | İndirme sunucusu, izin verilmeyen bir ana bilgisayara yönlendirmiştir. | Ana bilgisayarı `ContextIndex:Chat:AllowedDownloadHosts` ayarına ekleyin veya bir yansı kullanın. |
+| *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | Özel bir ağa yönlendirme. | Dahili bir yansı için `ContextIndex:Models:DownloadBaseUrl` ayarını kullanın. |
+| *Downloading '…' requires accepting its license (…).* | Lisans kabulü gerektiren bir modelin kabul verilmeden indirilmesi. | Lisans iletişim kutusunu kullanın. |
+
+### Lisans kabulü {#license-acceptance}
+
+<Screenshot
+  name="embeddings/license"
+  alt="EmbeddingGemma lisans iletişim kutusu: koşulların bağlantısı, kabul onay kutusu ve Kabul et ve indir"
+  marks={[
+    {n: 1, region: 'terms'},
+    {n: 2, region: 'accept'},
+    {n: 3, region: 'download'},
+  ]}
+/>
+
+<span class="ci-ui">Lisans: …</span>: <span class="ci-ui">… şu koşullar altında sunulmaktadır: …. ContextIndex modeli içermez:
+isteğiniz üzerine … kaynağından indirir ve modelin kullanımı bu koşullara tabidir. İndirmeden önce bunları okuyun.</span>
+
+1. <span class="ci-ui">Okuyun: …</span> lisansı açar.
+2. <span class="ci-ui">Şu koşulları okudum ve kabul ediyorum: ….</span>
+3. <span class="ci-ui" data-key="AiAcceptAndDownload">Kabul et ve indir</span> (kutu işaretlendiğinde etkinleşir) veya <span class="ci-ui" data-key="Cancel">İptal</span>.
+
+Kabul, lisans ve adresiyle birlikte denetim günlüğüne kaydedilir.
+
+### Bu modeli kullan {#use-this-model}
+
+<Screenshot
+  name="embeddings/use-model"
+  alt="Snowflake Arctic Embed modelini kullan: vektör boyutu, Sistem varsayılanı yap, etkilenen projeler, embedding'leri yeniden oluşturma tahmini ve Embedding'leri şimdi yeniden oluştur"
+  marks={[
+    {n: 1, region: 'size'},
+    {n: 2, region: 'default'},
+    {n: 3, region: 'affected'},
+    {n: 4, region: 'estimate'},
+    {n: 5, region: 'reembed'},
+  ]}
+/>
+
+<span class="ci-ui">… modelini kullan</span>: <span class="ci-ui">Modelin ayarlarıyla (görev istemleri, havuzlama, girdi uzunluğu)
+"…" embedding profilini oluşturur veya günceller. Projeler, bu profil varsayılan olduğunda veya proje sayfasında seçildiğinde onu kullanır.</span>
+
+1. <span class="ci-ui" data-key="UseModelDimensions">Vektör boyutu</span> (daha küçük boyutları olan modeller için): <span class="ci-ui" data-key="UseModelDimensionsHint">Daha küçük vektörler daha az depolama gerektirir ve
+   biraz daha düşük kaliteyle daha hızlı arar; her boyut kendine ait bir vektör uzayıdır.</span> Bu durumda profil kimliği `-d<size>` ile biter.
+2. <span class="ci-ui" data-key="UseModelSetDefault">Sistem varsayılanı yap (kendi profili olmayan tüm projeler)</span>.
+3. <span class="ci-ui">… proje bu modeli kullanacak: …</span> veya <span class="ci-ui" data-key="UseModelNoProjects">Henüz bu profili kullanan proje yok. Varsayılan
+   yapın veya bir proje sayfasında seçin.</span>
+4. <span class="ci-ui">… parçanın yeni vektörlere ihtiyacı var – bu makinede tahmini süre ≈ … (ölçülen referans
+   hızlardan kaba bir tahmin).</span> veya <span class="ci-ui" data-key="EmbeddingChoiceUpToDate">Tüm parçalar zaten bu modelin vektörlerine sahip.</span> Altında: <span class="ci-ui" data-key="UseModelVectorsKept">Modeli
+   değiştirmek yeni bir vektör uzayı oluşturur; bu nedenle etkilenen projelerin embedding'leri yeniden oluşturulmalıdır. Önceki modelin vektörleri,
+   günlük bakım hiçbir profilin kullanmadığı vektörleri kaldırana kadar tutulur – o zamana kadar geri dönmek yeniden embedding gerektirmez. Yeni vektörler
+   oluşana kadar bu projelerin anlamsal araması yalnızca embedding'i yeniden oluşturulmuş parçaları bulur; anahtar kelime araması çalışmaya devam eder.</span>
+5. <span class="ci-ui" data-key="ReembedNow">Embedding'leri şimdi yeniden oluştur (etkilenen projeler için dizinleme çalışmalarını kuyruğa al)</span>. Seçilmezse projelerin embedding'leri
+   bir sonraki çalışmalarında yeniden oluşturulur.
+
+Henüz indirilmemiş bir model şu metni ekler: <span class="ci-ui" data-key="UseModelNotInstalled">Model henüz yüklü değil. Katalogdan indirin; ardından etkilenen
+projelerin embedding'leri otomatik olarak oluşturulur ("Model indirildikten sonra otomatik dizinle" ayarı).</span>
+<span class="ci-ui" data-key="RangeApply">Uygula</span> profili kaydeder (<span class="ci-ui" data-key="ProfileSaved">Embedding profili kaydedildi.</span>) ve embedding'leri yeniden oluşturma seçildiğinde
+<span class="ci-ui">… dizinleme çalışması kuyruğa alındı.</span> gösterilir.
+
+## Embedding profilleri {#embedding-profiles}
+
+<Screenshot
+  name="embeddings/profiles"
+  alt="Embedding profilleri: ilerlemesi ve düğmeleriyle varsayılan ONNX profili ve devre dışı bir Ollama profili"
+  marks={[
+    {n: 1, region: 'profile'},
+    {n: 2, region: 'status'},
+    {n: 3, region: 'progress'},
+    {n: 4, region: 'actions'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="DiagRptName">Ad</span>: görünen ad; altında kimlik ve vektör uzayı (*model anahtarı*, örneğin
+   `onnx:multilingual-e5-small@…`). Ardından <span class="ci-ui" data-key="AiProvider">Sağlayıcı</span>, <span class="ci-ui" data-key="AiRtModelColumn">Model</span>
+   (<span class="ci-ui">… boyut · … token · toplu iş …</span> ile; boyut algılanırken <span class="ci-ui" data-key="AutoDetect">otomatik</span>) ve
+   <span class="ci-ui" data-key="Endpoint">Uç nokta</span> (yerel olmayan bir sunucunun kullanılmasına izin verildiğinde <span class="ci-ui" data-key="RemoteAllowed">uzak erişime izin var</span> ile) sütunları gelir.
+2. <span class="ci-ui" data-key="AiStatus">Durum</span>: <span class="ci-ui" data-key="AiIsDefault">Varsayılan</span>, <span class="ci-ui" data-key="Enabled">Etkin</span> veya
+   <span class="ci-ui" data-key="Disabled">Devre dışı</span> ve son testin sonucu.
+3. <span class="ci-ui" data-key="EmbeddingProgress">Embedding ilerlemesi</span>: <span class="ci-ui">… / … parça için embedding oluşturuldu · … proje</span>;
+   parçalar beklerken <span class="ci-ui">… bekliyor · ≈ …</span> ile birlikte veya <span class="ci-ui" data-key="NoProjectsUseProfile">Bu profili kullanan proje yok.</span>
+   Parçalar beklerken her 10 saniyede bir yenilenir.
+4. Düğmeler: <span class="ci-ui" data-key="ReembedProfile">Embedding'leri şimdi yeniden oluştur</span> (profilin projeleri için çalışmaları kuyruğa alır; <span class="ci-ui">… dizinleme çalışması kuyruğa alındı.</span>), <span class="ci-ui" data-key="TestProfile">Test et</span>, <span class="ci-ui" data-key="Edit">Düzenle</span> ve <span class="ci-ui" data-key="Delete">Sil</span>
+   (varsayılan profil için geçerli değildir; <span class="ci-ui">"…" embedding profili silinsin mi? Vektörleri bir sonraki dizinleme
+   çalışmasında kaldırılır.</span> sorusunu sorar).
+
+<span class="ci-ui" data-key="TestProfile">Test et</span>, kısa bir örnek metnin embedding'ini oluşturur ve <span class="ci-ui">… · … boyutlu örnek embedding</span>,
+başarısızlık durumunda sağlayıcının mesajını veya <span class="ci-ui" data-key="ProfileDisabledOrMissing">Profil devre dışı veya mevcut değil.</span> metnini gösterir. Test 60
+saniye sonra sonlandırılır.
+
+Ekran görüntüsü, Ollama sunucusu için ikinci, devre dışı bir profil gösterir: embedding oluşturmak için GPU sunucusu kullanmanın tipik bir yolu.
+
+### Profil düzenleyicisi {#the-profile-editor}
+
+<Screenshot
+  name="embeddings/profile-editor"
+  alt="Kimlik, görünen ad, sağlayıcı, model, boyutlar, girdi token'ları, toplu iş boyutu, revizyon, önekler ve açma/kapama seçenekleriyle profil düzenleyicisi"
+  marks={[
+    {n: 1, region: 'id'},
+    {n: 2, region: 'name'},
+    {n: 3, region: 'provider'},
+    {n: 4, region: 'model'},
+    {n: 5, region: 'dimensions'},
+    {n: 6, region: 'tokens'},
+    {n: 7, region: 'batch'},
+    {n: 8, region: 'revision'},
+    {n: 9, region: 'prefixes'},
+    {n: 10, region: 'switches'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NewProfile">Yeni profil</span> ve <span class="ci-ui" data-key="Edit">Düzenle</span>, <span class="ci-ui" data-key="NewProfile">Yeni profil</span> veya
+<span class="ci-ui" data-key="EditProfile">Embedding profilini düzenle</span> iletişim kutusunu açar:
+
+| # | Alan | Değerler | Etkisi |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="ProfileId">Profil kimliği</span> | <span class="ci-ui" data-key="ProfileIdHint">Küçük harfler, rakamlar, '-', '_' veya '.'</span>, en fazla 64 karakter | Oluşturulduktan sonra değiştirilemez. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Görünen ad</span> | en fazla 120 karakter | Her yerde gösterilir; boş = kimlik. |
+| 3 | <span class="ci-ui" data-key="AiProvider">Sağlayıcı</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Yerleşik</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Yerleşik</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Yerleşik</span> ve eklentilerin sağlayıcıları | |
+| 4 | <span class="ci-ui" data-key="AiRtModelColumn">Model</span> | ONNX: diğer alanları dolduran bir katalog modeli (<span class="ci-ui" data-key="OnnxModelHint">İndirildikten sonra tamamen çevrimdışı çalışır.</span>). Diğer sağlayıcılar: sunucunun model adı, örneğin `bge-m3` (Ollama) veya `text-embedding-nomic-embed-text-v1.5`. | |
+| | <span class="ci-ui" data-key="Endpoint">Uç nokta</span> (yalnızca sunucular) | örneğin `http://localhost:11434` (Ollama) veya `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Uzak uç noktalara izin verilmedikçe yalnızca geri döngü (loopback) adresleri.</span> |
+| | <span class="ci-ui" data-key="AllowRemoteEndpoint">Uzak uç noktaya izin ver</span> (yalnızca sunucular) | açık / kapalı | Şu uyarıyı gösterir: <span class="ci-ui" data-key="AllowRemoteEndpointWarning">Kaynak metin, embedding için bu uç noktaya gönderilecektir. Bunu yalnızca güvendiğiniz sunucular için etkinleştirin.</span> |
+| 5 | <span class="ci-ui" data-key="Dimensions">Boyutlar</span> | 0–16384 | <span class="ci-ui" data-key="DimensionsHint">0 = ilk kullanımda algıla</span> |
+| 6 | <span class="ci-ui" data-key="MaxInputTokens">Maksimum girdi token'ı</span> | 16–8192 | Bir kerede embedding'i oluşturulan en uzun girdi (katalog modellerinde en fazla modelin kendi sınırı). |
+| 7 | <span class="ci-ui" data-key="BatchSize">Toplu iş boyutu</span> | 1–256 | Embedding çağrısı başına parça sayısı. |
+| 8 | <span class="ci-ui" data-key="AiRevision">Revizyon</span> | en fazla 64 karakter | <span class="ci-ui" data-key="RevisionHint">Vektör uzayı kimliğinin parçası</span> |
+| 9 | <span class="ci-ui" data-key="QueryPrefix">Sorgu öneki</span>, <span class="ci-ui" data-key="PassagePrefix">Pasaj öneki</span> | en fazla 100 karakter, örneğin `query: ` ve `passage: ` | Aramaların ve pasajların önüne eklenen metin; model bunu bekler. |
+| 10 | <span class="ci-ui" data-key="Enabled">Etkin</span>, <span class="ci-ui" data-key="DefaultProfile">Varsayılan profil</span> | açık / kapalı | Devre dışı bir profil hiçbir embedding oluşturmaz. Tek bir varsayılan profil vardır: bir profil varsayılan yapıldığında önceki profilin işareti kaldırılır. |
+
+Bir düzenleme vektör uzayını değiştirdiğinde: <span class="ci-ui">Vektör uzayı değişiyor: … → …. Etkilenen projelerin embedding'leri bir sonraki
+dizinleme çalışmasında yeniden oluşturulur.</span> <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span>, <span class="ci-ui" data-key="ProfileSaved">Embedding profili kaydedildi.</span> mesajıyla onaylar.
+
+| Mesaj | Çözüm |
+|---|---|
+| <span class="ci-msg">"…" kimliğine sahip bir profil zaten var.</span> | Başka bir kimlik seçin. |
+| <span class="ci-msg" data-key="ProfileIdInvalid">Profil kimliği yalnızca harf, rakam, '-', '_' ve '.' içerebilir.</span> | Kimliği düzeltin. |
+| <span class="ci-msg" data-key="EndpointRequired">Bu sağlayıcı için bir uç nokta URL'si gereklidir.</span> | Sunucunun adresini girin. |
+| <span class="ci-msg" data-key="Svc_ProfileIdRequired">1-64 karakterlik bir profil kimliği gereklidir.</span> | Bir kimlik girin. |
+| <span class="ci-msg" data-key="Svc_ProfileProviderModelRequired">Sağlayıcı ve model gereklidir.</span> | Bir sağlayıcı seçin ve modeli girin. |
+| <span class="ci-msg" data-key="Svc_ProfileBatchSizeRange">Toplu iş boyutu 1 ile 256 arasında olmalıdır.</span> | Toplu iş boyutunu düzeltin. |
+| <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">Maksimum girdi token sayısı 16 ile 8192 arasında olmalıdır.</span> | Girdi uzunluğunu düzeltin. |
+| <span class="ci-msg" data-key="Svc_ProfileInUse">Profil en az bir proje tarafından kullanılıyor.</span> | Bir proje tarafından seçilmiş bir profil silinemez: önce [Projeler sekmesinde](#the-projects-tab) bu projeleri değiştirin. |
+
+## Vektör uzayları {#the-projects-tab}
+
+<Screenshot
+  name="embeddings/projects"
+  alt="Projeler sekmesi: arama, model filtresi, değiştirme düğmeleri, her projenin modeli ve embedding ilerlemesi"
+  marks={[
+    {n: 1, region: 'search'},
+    {n: 2, region: 'filter'},
+    {n: 3, region: 'actions'},
+    {n: 4, region: 'model'},
+    {n: 5, region: 'progress'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="ProjectEmbeddingsTable">Projelerin embedding modelleri</span>: <span class="ci-ui" data-key="ProjectEmbeddingsHint">Her projenin hangi modeli kullandığı, embedding oluşturmanın
+ne kadar ilerlediği ve bir, birkaç veya tüm projeler için değişiklikler.</span>
+
+1. <span class="ci-ui" data-key="ProjectEmbeddingsSearch">Projelerde ara</span> (<span class="ci-ui" data-key="ProjectEmbeddingsSearchPlaceholder">Ad, kimlik veya model</span>).
+2. <span class="ci-ui" data-key="AiRtModelColumn">Model</span>: <span class="ci-ui" data-key="ChatUsageAllModels">Tüm modeller</span>, <span class="ci-ui" data-key="ProjectEmbeddingsFollowsDefault">Varsayılanı izleyenler</span> veya tek bir
+   model.
+3. İlk sütunda işaretlenen projeler için <span class="ci-ui">Seçilenleri değiştir (…)</span> ve <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Tüm projeleri
+   değiştir</span>. Tablonun üzerinde: <span class="ci-ui">… / … proje</span>, <span class="ci-ui">… seçili</span> ve
+   <span class="ci-ui" data-key="ProjectEmbeddingsClearSelection">Seçimi temizle</span>.
+4. <span class="ci-ui" data-key="EmbeddingModel">Embedding modeli</span>: profilin adı, proje varsayılanı izlediğinde <span class="ci-ui" data-key="AiIsDefault">Varsayılan</span>,
+   <span class="ci-ui" data-key="NotInstalled">Yüklü değil</span> veya <span class="ci-ui" data-key="Disabled">Devre dışı</span> ve altında sağlayıcı ile model.
+   Hiçbir profil geçerli değilse <span class="ci-ui" data-key="ProjectEmbeddingsNoModel">Model yok (anlamsal arama devre dışı)</span>. Sonraki sütunda
+   <span class="ci-ui" data-key="Dimensions">Boyutlar</span> gösterilir.
+5. <span class="ci-ui" data-key="EmbeddingProgress">Embedding ilerlemesi</span>: <span class="ci-ui">… / … parça vektörlere sahip</span>, <span class="ci-ui">… bekliyor ·
+   ≈ …</span> veya <span class="ci-ui" data-key="GsNotIndexed">Henüz dizinlenmedi</span>. Ardından <span class="ci-ui" data-key="ProjectEmbeddingsLastIndexing">Son dizinleme</span> sütunu gelir;
+   bir çalışma beklerken <span class="ci-ui" data-key="ProjectEmbeddingsIndexingQueued">Dizinleme kuyrukta</span> gösterilir ve her satırda <span class="ci-ui" data-key="ProjectEmbeddingsApply">Modeli değiştir</span> bulunur.
+
+### Projelerin modelini değiştirme {#changing-the-model-of-projects}
+
+<Screenshot name="embeddings/change-model" alt="Bir model seçilmeden önce, bir projenin embedding modelini değiştiren iletişim kutusu" />
+
+<span class="ci-ui" data-key="ProjectEmbeddingsApply">Modeli değiştir</span>, <span class="ci-ui">Seçilenleri değiştir</span> ve <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Tüm projeleri değiştir</span>,
+<span class="ci-ui">Embedding modelini değiştir: …</span> iletişim kutusunu açar:
+
+- <span class="ci-ui" data-key="ProjectEmbeddingsTarget">Yeni embedding modeli</span>: aralarından seçim yapılabilecek profiller ve katalog modelleri. Bir model seçilene kadar:
+  <span class="ci-ui" data-key="ProjectEmbeddingsChooseModel">Hangi projelerin değişeceğini ve ne kadar embedding'in yeniden oluşturulması gerektiğini görmek için bir model seçin.</span>
+- Önizleme: <span class="ci-ui">… proje değişir · … proje bu modeli zaten kullanıyor · … proje kendi profilini korur.</span> ve
+  <span class="ci-ui">… parçanın yeni vektörlere ihtiyacı var – bu makinede tahmini süre ≈ …, yaklaşık … ek vektör depolama alanı.</span> (veya
+  <span class="ci-ui" data-key="ProjectEmbeddingsNothingChanges">Hiçbir şey değişmez: projeler bu modeli zaten kullanıyor.</span>). Profili olmayan bir katalog modeli için:
+  <span class="ci-ui">"…" profili, modelin ön ayarından oluşturulur.</span>
+- <span class="ci-ui" data-key="ReembedNow">Embedding'leri şimdi yeniden oluştur (etkilenen projeler için dizinleme çalışmalarını kuyruğa al)</span>.
+- <span class="ci-ui" data-key="ProjectEmbeddingsApply">Modeli değiştir</span> değişikliği uygular: <span class="ci-ui">… proje için embedding modeli değiştirildi.</span>
+
+Tüm projeler için iletişim kutusu önce <span class="ci-ui" data-key="ProjectEmbeddingsScope">Değiştirilecek projeler</span> seçimini ister: <span class="ci-ui" data-key="AllProjects">Tüm projeler</span>
+(<span class="ci-ui" data-key="ProjectEmbeddingsScopeAllHint">Kendi profili olan projeler de geçiş yapar.</span>) veya <span class="ci-ui" data-key="ProjectEmbeddingsScopeKeep">Kendi profillerini koru</span>
+(<span class="ci-ui" data-key="ProjectEmbeddingsScopeKeepHint">Yalnızca varsayılanı izleyen projeler geçiş yapar; kendi profili olan projeler profillerini korur.</span>). <span class="ci-ui" data-key="Continue">Devam</span>
+ardından onay ister, <span class="ci-ui" data-key="ProjectEmbeddingsConfirmTitle">Onay: tüm projeleri değiştir</span>: <span class="ci-ui">… proje şu modele geçer: …. …
+parçanın embedding'i yeniden oluşturulur (≈ …). O zamana kadar bu projelerin anlamsal araması eksik kalır.</span> `CHANGE ALL` yazın
+(<span class="ci-ui">Onaylamak için CHANGE ALL yazın</span>) ve <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Tüm projeleri değiştir</span> seçeneğini seçin.
+
+## Hızlandırma {#hardware}
+
+Yerel (ONNX) embedding modelleri ContextIndex içinde, CPU'da veya desteklendiği durumlarda bir GPU'da çalışır.
+<span class="ci-ui" data-key="PluginStoreCategory_acceleration">Hızlandırma</span> sekmesi (adres `/admin/models?tab=acceleration`) nerede çalışacaklarını belirler:
+<span class="ci-ui">Yerel (ONNX) embedding modelleri bu makinede, CPU'da veya bir GPU'da çalışır. Tüm modeller için bir varsayılan ve
+gerektiğinde bir profil için kendi donanımını seçin. Burada çalışamayacak seçenekler nedeniyle birlikte devre dışıdır.</span>
+
+:::info[GPU'nun kullanılabildiği sistemler]
+
+GPU embedding'leri, ONNX Runtime'ın ek kurulum gerektirmeyen bir yürütme sağlayıcısını kullanır:
+
+| Sistem | GPU embedding'leri |
+|---|---|
+| Windows 11 | DirectML (Windows sürüm arşivleri ve Windows'ta kaynak koddan yapılan derlemeler), herhangi bir DirectX 12 GPU'da, Windows'un DirectML sürümüyle. |
+| Windows 10 (ve DirectML sürümü 1.14.0'dan eski olan Windows 11 sürümleri) | Bu sekmeden Microsoft'un DirectML yeniden dağıtılabilir paketi kurulduktan sonra DirectML ([aşağıda](#directml-on-windows-10)); o zamana kadar CPU. |
+| Apple Silicon üzerinde macOS | CoreML (<span class="ci-ui">Apple GPU / Neural Engine</span>), yalnızca bir yönetici seçtiğinde. **Henüz gerçek donanımda doğrulanmadı**: <span class="ci-ui" data-key="EmbHwWarningCoreMlUnverified">CoreML henüz gerçek donanımda doğrulanmadı: yükleme veya embedding başarısız olursa model CPU'da çalışır.</span> |
+| Linux / Docker | [WebGPU (Vulkan)](../plugins/gpu-support.mdx) |
+| Intel işlemcili Mac | CPU |
+
+DirectML olmadan yapılmış bir Windows derlemesi (`-p:ContextIndexDirectML=false`) <span class="ci-msg">Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ı DirectML içermez.</span>
+mesajını gösterir ve GPU seçeneklerini devre dışı bırakır; makinenin GPU'ları yine listelenir ve her biri için embedding'lerde neden
+kullanılmadığı belirtilir. Varsayılan int8 modeli her platformda CPU'da hızlıdır; bu nedenle kullanılabilir
+GPU'su olmayan bir makine bu modelle çok az performans kaybeder.
+
+:::
+
+<Screenshot
+  name="embeddings/hardware"
+  alt="Embedding modellerinin Donanım sekmesi: GPU'lar, varsayılan donanım, profil başına donanım, dizinleme sırasında canlı kullanım ve beklenen hız"
+  marks={[
+    {n: 1, region: 'gpus'},
+    {n: 2, region: 'default'},
+    {n: 3, region: 'profiles'},
+    {n: 4, region: 'live'},
+    {n: 5, region: 'speeds'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="EmbHwGpus">Algılanan GPU'lar</span>: adı, belleği ve bağdaştırıcı numaralarıyla her grafik bağdaştırıcısı ve
+   <span class="ci-ui" data-key="AccelerationRefresh">Yeniden algıla</span>.
+2. <span class="ci-ui" data-key="EmbHwDefault">Tüm modeller için varsayılan</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">Otomatik</span>, <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> veya bir GPU.
+   Burada kullanılamayan seçenekler devre dışıdır ve nedenini belirtir.
+3. <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Embedding profilleri</span>: her profil için donanımı (veya varsayılan), modelinin çalışmasının
+   <span class="ci-ui" data-key="EmbHwColPlanned">Planlanan</span> yeri ve <span class="ci-ui" data-key="EmbHwColRunning">Şu an çalışıyor</span> olduğu yer (çipler; neden, çiplerin (i) simgesindedir);
+   "⋯" menüsünde <span class="ci-ui" data-key="EmbHwLoadNow">Şimdi yükle</span> ve <span class="ci-ui" data-key="AiUnload">Bellekten kaldır</span> bulunur.
+4. <span class="ci-ui" data-key="LiveUsage">Canlı kullanım</span>: süren tüm dizinleme çalışmaları ve her profilin şu anda ne yaptığı ve hangi cihazda çalıştığı
+   ([aşağıda](#live-usage)). Görüntü, bir proje dizinlenirken alınmıştır.
+5. <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Dizinleme hızı</span>: her profilin beklenen hızı (ölçülen veya tahmini) ve hangi donanımın daha hızlı olacağı
+   ([aşağıda](#expected-indexing-speed)).
+
+Sekmenin içeriği, yukarıdan aşağıya:
+
+- <span class="ci-ui" data-key="EmbHwGpus">Algılanan GPU'lar</span>: her GPU'nun <span class="ci-ui">DirectML bağdaştırıcısı</span> numarası ve
+  <span class="ci-ui">sohbet cihazı</span> (Vulkan) numarası (Mac'te CoreML cihazı) ile kullanılan DirectML kitaplığı
+  (<span class="ci-ui">Kullanılan DirectML: … (…)</span>: Windows'tan veya veri dizinindeki yeniden dağıtılabilir paketten). <span class="ci-ui" data-key="EmbHwGpusHint">DirectML GPU'ları Windows'un bağdaştırıcı sırasına göre numaralandırır; bu sıra
+  sohbet çalışma zamanının (Vulkan) sırasından farklı olabilir, ikisi de gösterilir.</span> ContextIndex iki listeyi bağdaştırıcının kimliğine göre eşleştirir ve
+  seçimi GPU'nun sabit kimliğiyle saklar; listedeki konumunu hiçbir zaman kullanmaz. <span class="ci-ui" data-key="AccelerationRefresh">Yeniden algıla</span> GPU'ları tekrar arar.
+- <span class="ci-ui" data-key="EmbHwDefault">Tüm modeller için varsayılan</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">Otomatik</span>, <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> veya tek bir GPU.
+  <span class="ci-ui" data-key="EmbHwDefaultHint">Otomatik seçim en iyi cihazı kullanır: iyi çalıştığı her model (fp32, fp16 ve 4 bit modeller) için ayrık bir GPU, int8 modeller için ve hiçbir GPU kullanılamadığında CPU. Vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur. Varsayılan olarak bir GPU seçildiğinde, onu kullanamayan modeller CPU'da çalışır.</span> Otomatik hiçbir zaman tümleşik GPU seçmez: ölçümlere göre CPU'dan birkaç kat daha yavaştır.
+  Tümleşik GPU açıkça seçilebilir.
+- <span class="ci-ui" data-key="EmbHwIdle">Boşta kalınca bellekten kaldır</span>: <span class="ci-ui" data-key="EmbHwIdleLabel">Bellekten kaldırma süresi</span>, yüklü bir yerel modelin kaç
+  dakika kullanılmadıktan sonra bellekten kaldırılacağını belirler ([aşağıda](#idle-unload)).
+- <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Embedding profilleri</span>: her yerel profil varsayılanı izler veya kendi seçimini kullanır. Sütunlar:
+  <span class="ci-ui" data-key="EmbHwColPlanned">Planlanan</span> (modelin çalışacağı yer; GPU'da çalışmayacaksa nedeni de gösterilir) ve <span class="ci-ui" data-key="EmbHwColRunning">Şu an çalışıyor</span>
+  (yüklü modelin çalıştığı yer); ikisi de (i) simgesi nedeni veren çipler olarak gösterilir. Satırın "⋯" menüsü: <span class="ci-ui" data-key="EmbHwLoadNow">Şimdi yükle</span>
+  modeli yükler; <span class="ci-ui" data-key="AiUnload">Bellekten kaldır</span> belleğini boşaltır (çalışan çağrılar önce tamamlanır; bir sonraki kullanım onu yeniden
+  yükler; `embedding-profile.model-unloaded` olarak denetlenir, ayrıca `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Bir model
+  yüklenirken <span class="ci-ui" data-key="EmbHwColRunning">Şu an çalışıyor</span>, <span class="ci-ui" data-key="AiRtCancelLoad">Yüklemeyi iptal et</span> ile birlikte <span class="ci-ui" data-key="EmbHwLoading">Yükleniyor…</span>
+  gösterir: onu bekleyen çağrılar hemen durur ve oluşturduğu oturumlar, ONNX Runtime geçerli oturumu oluşturur oluşturmaz serbest bırakılır
+  (`embedding-profile.model-load-cancelled` olarak denetlenir, ayrıca `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`); bir sonraki
+  kullanım onu yeniden yükler. Kullanılmayan yüklü bir model, boşta kalma süresinden sonra otomatik olarak bellekten kaldırılır
+  ([aşağıda](#idle-unload)): <span class="ci-ui" data-key="EmbHwColRunning">Şu an çalışıyor</span> bu durumda neden yüklü olmadığını söyler, örneğin
+  <span class="ci-ui">15 dk boşta kaldıktan sonra bellekten kaldırıldı</span>; yüklü ve kullanılmayan bir model
+  <span class="ci-ui">Boşta kalırsa … içinde kaldırılır (… dk sonra)</span> gösterir. Embedding sunucularının profillerinde
+  <span class="ci-ui">Kendi sunucusunda çalışır (…); donanımı orada seçilir.</span> yazısı gösterilir.
+- <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Dizinleme hızı</span> ([aşağıda](#expected-indexing-speed)) ve <span class="ci-ui" data-key="LiveUsage">Canlı kullanım</span>
+  ([aşağıda](#live-usage)).
+
+**Çalışamayacak seçenekler nedeniyle birlikte devre dışıdır.** Örneğin <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">GPU üzerinde gömme için DirectML destekli Windows, CoreML destekli Apple Silicon veya Vulkan destekli Linux gerekir.</span>, <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">Bu derlemede kullanılamaz (DirectML yok).</span>, <span class="ci-ui">DirectML …
+veya daha yenisini gerektirir (Windows 11 ya da DirectML yeniden dağıtılabilir paketi).</span>, <span class="ci-ui" data-key="EmbHwReasonConfigurationCpu">Yapılandırma yalnızca
+CPU'ya izin veriyor.</span> (`ContextIndex:Embeddings:Acceleration = Cpu`) veya <span class="ci-ui" data-key="EmbHwReasonGpuMemory">Bu model için GPU belleği yetersiz.</span>
+
+**Yarım duyarlıklı modeller hiçbir zaman tümleşik GPU'da çalışmaz.** <span class="ci-ui" data-key="EmbHwIntegratedFp16Note">Tümleşik GPU'lar yarım duyarlıklı (fp16)
+modeller için devre dışıdır: bir toplu iş, Windows'un bir GPU'nun ara vermeden çalışmasına izin verdiği süreden uzun sürebilir ve Windows bu durumda GPU'yu sıfırlar (Radeon
+890M üzerinde ölçüldü; model ardından CPU'ya geri döner). int8 modeller tümleşik GPU'yu kullanmaya devam edebilir.</span> Seçenekte
+<span class="ci-ui" data-key="EmbHwReasonIntegratedFp16">Tümleşik GPU'da yarım duyarlıklı (fp16) modeller için devre dışı: GPU sıfırlanma riski.</span> yazısı gösterilir; daha önce saklanmış
+bir seçim varsa model CPU'da çalışır.
+
+Çalışan ancak genellikle daha yavaş olan veya doğrulanmamış seçenekler bir uyarı taşır: <span class="ci-ui" data-key="EmbHwWarningIntegratedGpu">Tümleşik GPU: sistem belleğini paylaşır
+ve genellikle CPU'dan yavaştır. Yarım duyarlıklı (fp16) modeller hiçbir zaman bunun üzerinde çalışmaz.</span>, <span class="ci-ui" data-key="EmbHwWarningCpuModel">Bu model CPU
+için yapılmıştır (int8): hızlı bir harici GPU yine de daha hızlı olabilir, küçük bir GPU daha yavaştır.</span> veya CoreML uyarısı. *Otomatik* hiçbir zaman
+tümleşik GPU veya CoreML cihazını seçmez; ikisi de açıkça seçilebilir.
+
+**Değişiklikler yeniden başlatmadan geçerli olur.** <span class="ci-ui" data-key="EmbHwAppliesReload">Kaydedildi. Yüklü model bir sonraki kullanımında taşınır; süren bir dizinleme
+yeni donanımda devam eder.</span> Sürmekte olan çağrılar eski donanımda tamamlanır. Bir model kendisine atanan GPU'yu kullanamazsa (GPU
+yoksa, belleği yetersizse, yükleme başarısız olursa veya GPU'nun kendisi hata verirse) CPU'da çalışır, sekme nedenini gösterir ve donanım seçimi
+değişene kadar bu model için GPU tekrar kullanılmaz. Bir geri dönüş, farklı vektörler üreten cihazların vektörlerini hiçbir zaman karıştırmaz: bkz.
+[vektör tutarlılığı](#vector-consistency). Her değişiklik denetim günlüğüne kaydedilir (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
+`embedding-hardware.fell-back`).
+
+### Vektör tutarlılığı, GPU varyantları ve GPU oturumları {#vector-consistency}
+
+**Otomatik seçim, iyi çalıştığı her model için GPU'yu kullanır.** Kullanılabilir ayrık bir GPU varsa *Otomatik* seçim fp32, fp16 ve 4 bit
+modelleri ona koyar (EmbeddingGemma, Qwen3-Embedding, BGE-M3 ve GPU varyantları). int8 modeller (multilingual-e5-small, Snowflake Arctic
+Embed) CPU'da kalır: <span class="ci-ui" data-key="EmbHwReasonAutoCpu">Bu int8 model en hızlı CPU'da çalışır: GPU'da vektörleri bir gruptaki diğer metinlere bağlı olurdu
+ve çağrı başına bir metin daha yavaştır. GPU varyantı (katalogda varsa) GPU'da çalışır.</span>
+
+**GPU varyantları.** *multilingual-e5-small (fp16)* ve *EmbeddingGemma 300M (fp32, GPU)*, varsayılan modelin ve EmbeddingGemma'nın GPU
+varyantlarıdır. fp32 varyantı, 4 bit model gibi Gemma lisansının kabul edilmesini gerektirir ve yaklaşık 1,2 GB indirir. Bir varyant ayrı
+bir vektör uzayıdır: bir profili ona geçirmek projelerini yeniden gömer.
+
+**Vektör tutarlılığı.** <span class="ci-ui">Her yerel model, yüklendiği her cihazda sabit sınama metinleriyle denetlenir.</span>
+ContextIndex orada model, cihaz ve ONNX Runtime sürümü başına bir kez 16 sınama metni gömer (GPU'ya yükleme CPU'yu da ölçer) ve bunları
+profilin vektörlerini üreten cihazla karşılaştırır. En düşük kosinüsü eşiğe (varsayılan 0,999) ulaşan cihazlar kesintisiz olarak birbirinin
+yerine geçer; CPU ile RTX 5080 karşılaştırması: fp32 1,000000, fp16 0,999999, 4 bit 0,99952, int8 0,99809. Diğer cihazlarda *Otomatik*
+seçim vektörleri üreten cihazı korur ve bir geri dönüş (GPU arızalandı, bir sohbet modeli ona ihtiyaç duyuyor, yok)
+<span class="ci-ui" data-key="EmbHwPolicy">Vektörleri üreten cihaz kullanılamadığında</span> ayarına uyar:
+
+- <span class="ci-ui" data-key="EmbHwPolicyPause">Embedding'i duraklat ve bildir; cihaz geri geldiğinde sürdür</span> (varsayılan): parçalar beklemede kalır, arama
+  çalışmaya devam eder, yöneticiler *Embedding duraklatıldı* bildirimini alır ve cihaz geri geldiğinde bir dizinleme kuyruğa alınır.
+- <span class="ci-ui" data-key="EmbHwPolicyMark">Mevcut cihazda devam et ve bu vektörleri daha sonra yeniden göm</span>: orada üretilen vektörler kaydedilir ve
+  özgün cihaz geri geldiğinde onda yeniden gömülür.
+- <span class="ci-ui" data-key="EmbHwPolicySwitch">Vektör uzayını değiştir ve her şeyi yeniden göm</span>: profil mevcut cihazın vektör uzayına geçer; önceki
+  vektörler 30 gün saklanır ve geri dönüş onları yeniden kullanır.
+
+**Eşik.** Varsayılan 0,999, vektörleri en az 0,999 oranında örtüşen cihazları (sınama metinleri üzerinden en düşük kosinüs) aynı sayar: fp32 ve fp16 modeller 0,99999 ve üzerine ulaşır, 4 bit EmbeddingGemma gerçek metinde yaklaşık 0,9995'e ulaşır (RTX 5080'de) ve bu yüzden varsayılanla CPU ile GPU arasında kesintisiz geçer; int8 modeller (yaklaşık 0,998) geçemez. Katı ayrım için <span class="ci-ui" data-key="EmbHwThreshold">Tutarlılık eşiği (en düşük kosinüs)</span> değerini **0,9999**'a yükseltin: o zaman yalnızca fp32 ve fp16 modeller tutarlı sayılır, 4 bit ve int8 modeller ise vektörlerini üreten cihazı korur (ya da yukarıdaki ilkeye uyar). 0,999'un altındaki değerler vektörler arasında daha fazla farka izin verir; izin verilen aralık 0,9 ile 0,999999 arasıdır. API: `{"threshold": 0.9999}` ile `PUT /api/v1/admin/embedding-hardware/consistency`.
+
+Farklı cihazların vektörleri asla karıştırılmaz. Her profil satırı, vektörlerinin nerede üretildiğini, her cihazın ölçülen tutarlılığını
+ve durumu (duraklatıldı, işaretleniyor, değişiyor) gösterir; "⋯" menüsündeki <span class="ci-ui">… üzerinde yeniden göm</span> bir vektör
+uzayını bilinçli olarak taşır. Dizinleme çalıştırması sayfası <span class="ci-ui" data-key="EmbRunPausedTitle">Vektörlerin tutarlı kalması için embedding
+duraklatıldı</span> bilgisini gösterir. API: `PUT /api/v1/admin/embedding-hardware/consistency` (`fallbackPolicy`: `pause`,
+`continue-mark`, `switch-space`; `threshold`: 0,9–0,999999) ve `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space`.
+Denetim kaydı: `embedding-hardware.consistency-changed`, `embedding-hardware.vector-fallback`, `embedding-hardware.resumed`,
+`embedding-hardware.vectors-repaired`, `embedding-profile.vector-space-switched`.
+
+**Gruptan bağımsızlık.** Bir metnin vektörü, grubu paylaştığı metinlere asla bağlı değildir: sınama metinleri doldurulmuş tek bir grup
+olarak da gömer ve bunun bir vektörü değiştirdiği cihaz (DirectML'de int8 modeller: en düşük kosinüs 0,9945) çağrı başına bir metin işler.
+
+**GPU oturumları.** <span class="ci-ui" data-key="EmbHwSessionsLabel">GPU başına oturum</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">Otomatik</span> (tümleşik GPU'larda 1; bellek
+yeterliyse 512 MB'a kadar modeller için 4; GPU'yu iki oturumla dolduran daha büyük modeller için 2) ya da 1 ile 4 arası. Her oturum
+ağırlıkların bir kopyasını video belleğinde tutar; paylaşılan bir GPU'da sohbet modelleri öncelikli kalır. API
+`PUT /api/v1/admin/embedding-hardware/sessions`, denetim kaydı `embedding-hardware.sessions-changed`.
+
+**Yerleşim eklentileri.** Bir `embedding-placement` eklentisiyle (eklenti API 1.2) bir profilin modeli aynı anda birden çok GPU'da
+çalışabilir (<span class="ci-ui" data-key="EmbHwPlacement">Yerleşim eklentileri</span>, `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). Geçerli
+bir lisans yoksa ya da eklenti başarısız olursa yerleşik yerleşim kullanılır (`embedding-hardware.placement-fell-back`).
+
+### Vektörler ne zaman yeniden gömülür {#vector-checks}
+
+<span class="ci-ui" data-key="EmbHwWhenReembed">Vektörler ne zaman yeniden gömülür?</span> (Donanım sekmesi, *Vektör tutarlılığı*):
+
+- Başka bir model, varyant, duyarlık ya da vektör boyutu yeni bir vektör uzayıdır: her parça yeniden gömülür.
+- Yeni bir GPU sürücüsü, ONNX Runtime, işletim sistemi ya da başka bir makine yalnızca sınama metinlerini yeniden çalıştırır: vektörler eşleştiği sürece hiçbir şey yeniden gömülmez.
+- Farklıysalar (eşiğin altında) yedek ilke karar verir: duraklat, işaretleyerek devam et ya da vektör uzayını değiştir.
+- Vektörleri üreten cihaz ayarlanan gün sayısı boyunca eksik kalırsa ya da bu makinede değilse siz seçersiniz: burada yeniden göm, işaretleyerek devam et ya da beklemeyi sürdür.
+- Farklı cihazların vektörleri bir vektör uzayında asla karıştırılmaz; bırakılan bir vektör uzayı vektörlerini 30 gün saklar.
+
+**Vektörlerin neyle üretildiği.** Her sınama GPU sürücüsünü (DirectML: bağdaştırıcının kullanıcı modu sürücüsü; CoreML: macOS sürümü), işletim sistemini ve makinenin karma değerli bir parmak izini kaydeder; her vektör uzayı da vektörlerini üreten cihazın sınamasını saklar. Sonraki her karşılaştırma (başka bir cihaz, yeni bir sürücü, örnek denetim) bu vektörlerin üretildiği hâliyle yapılır. Donanım sekmesindeki her profil satırında <span class="ci-ui" data-key="EmbHwSpaceDetails">Vektör uzayı ayrıntıları</span> bulunur: model ve duyarlık, model anahtarı, sürücüsü, ONNX Runtime ve işletim sistemiyle birlikte cihaz, son denetim (<span class="ci-ui" data-key="EmbHwTriggerLoad">yüklenirken</span>, <span class="ci-ui" data-key="EmbHwTriggerReprobe">bir değişiklikten sonra</span>, <span class="ci-ui" data-key="EmbHwTriggerSpotCheck">örnek denetim</span>, <span class="ci-ui" data-key="EmbHwTriggerManual">bir yönetici tarafından denetlendi</span>) ve sonraki örnek denetim, kullanılan eşik ve yedek ilke ile bu vektörlerle karşılaştırılan her cihaz. Modeller sekmesindeki profil tablosu her yerel profil için bir satır gösterir (<span class="ci-ui">Vektörler: …</span>); duraklatılmış bir dizinleme çalıştırması <span class="ci-ui" data-key="EmbRunPausedLink">Vektör uzayını göster</span> bağlantısını sunar.
+
+**Sürücü güncellemeleri ve örnek denetimler.** Yeni bir sürücü, model bir sonraki yüklemede sınama metinlerini yeniden çalıştırır; GPU sürücüsü değişirken yüklü olan bir model yeniden yüklenir (saatte bir denetlenir). <span class="ci-ui" data-key="EmbHwSpotCheck">Örnek denetim aralığı</span> (varsayılan 168 saat; 0 kapatır) yüklü bir modelin cihazında sınama metinlerini yeniden gömer; satırın "⋯" menüsündeki <span class="ci-ui" data-key="EmbHwCheckNow">Vektörleri şimdi denetle</span> bunu hemen yapar. Cihazın kendi vektörleri eşiğin altına kaydıysa yedek ilke uygulanır ve yöneticiler *Bir cihazda vektörler değişti* bildirimini alır. *… üzerinde yeniden göm* profili bu cihazın yeni bir vektör uzayına taşır (model anahtarı yeni bir işaret alır; eski vektörler 30 gün saklanır).
+
+**Geri gelmeyen bir cihaz ya da başka bir makinedeki veri klasörü.** Bir profilin vektörlerini üreten cihaz <span class="ci-ui" data-key="EmbHwDeviceGone">Bir cihaz şu süre eksik olunca sor</span> (varsayılan 7 gün) eksik kalırsa ya da veri klasörü, cihazları aynı vektörleri üretmeyen başka bir makinede çalışıyorsa, satır <span class="ci-ui" data-key="EmbHwDecisionTitle">Bu vektörleri üreten cihaz bu makinede kullanılamıyor</span> sorusunu gösterir ve yöneticiler *Vektör uzayı karar bekliyor* bildirimini alır:
+
+- <span class="ci-ui">Burada … üzerinde yeniden göm</span>: her parça, modelin şu anda planlandığı cihazda yeniden gömülür; eski vektörler 30 gün saklanır.
+- <span class="ci-ui" data-key="EmbHwDecideMark">İşaretleyerek devam et</span>: vektör uzayı *işaretleyerek devam et* ilkesini alır: eldeki cihazda göm ve özgün cihaz geri gelirse bu vektörleri yeniden göm.
+- <span class="ci-ui" data-key="EmbHwDecideWait">Beklemeyi sürdür</span>: aynı gün sayısından sonra yeniden sorulur.
+
+Cihazı aynı vektörleri üreten başka bir makinede (örneğin başka bir işlemcide fp32 model) bu cihaz vektör uzayını sormadan devralır. Bu arada hiçbir şey karıştırılmaz. API: `PUT /api/v1/admin/embedding-hardware/vector-checks` (`spotCheckHours` 0–8760, `deviceGoneDays` 1–365), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/decision` (`re-embed-here`, `continue-mark`, `keep-waiting`), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/check`; genel bakış her profilin `vectorSpace` kimliğini listeler. Denetim kaydına yazılır: `embedding-hardware.vector-checks-changed`, `embedding-hardware.reprobed`, `embedding-hardware.spot-checked`, `embedding-hardware.machine-changed`, `embedding-hardware.device-gone`, `embedding-profile.vector-space-decided`.
+
+### Boşta kalınca bellekten kaldırma ve sohbet modelleriyle paylaşılan GPU'lar {#idle-unload}
+
+Yüklü bir yerel model, bellekten kaldırılana kadar belleğini tutar (CPU'da dosyalarının yaklaşık iki katı, bir GPU'da video belleği).
+ContextIndex onu, <span class="ci-ui" data-key="EmbHwIdleLabel">Bellekten kaldırma süresi</span> kadar dakika boyunca embedding çağrısı almadığında otomatik olarak
+bellekten kaldırır: varsayılan **15**, `0` hiçbir zaman, en fazla 10080 (bir hafta); boş bir alan `ContextIndex:Embeddings:IdleUnloadMinutes`
+değerini kullanır. Çalışan çağrılar önce tamamlanır, üzerinde çağrı çalışan bir model asla bellekten kaldırılmaz ve bir sonraki arama veya
+dizinleme onu yeniden yükler (birkaç saniye). Denetim, web sunucusunda ve stdio MCP sunucusunda 30 saniyede bir çalışır. Her otomatik
+kaldırma, aktör `system` ve ayrıntılarda neden ile `embedding-profile.model-unloaded` olarak denetlenir
+(`… → not loaded; reason: idle (15 min without use)`); boşta kalma süresinin değiştirilmesi ise `embedding-hardware.idle-unload-changed`
+olarak (eski → yeni; ayrıca `PUT /api/v1/admin/embedding-hardware/idle-unload`).
+
+**Bir GPU, yerel sohbet modelleriyle paylaşılır.** Sohbet modelleri bir GPU'da önceliklidir: büyüktürler, yavaş yüklenirler ve CPU'da çok
+daha yavaştırlar; bir embedding modeli ise saniyeler içinde yüklenir ve int8 modelleri CPU'da hızlıdır.
+
+- Bir sohbet modeli, boş belleği kendisine yetmeyen bir GPU'ya (sabitlenmiş GPU'su, bir yerleşim eklentisinin GPU'su veya otomatik
+  yerleşimin kullanacağı GPU) yüklenmeden önce, o GPU'daki **boştaki** bir embedding modeli önce bellekten kaldırılır; üzerinde çağrı
+  çalışan bir model asla. Sohbet modelinin olayları <span class="ci-ui">GPU boşaltıldı: boştaki embedding modeli … bellekten
+  kaldırıldı</span>, embedding modelinin canlı satırı <span class="ci-ui">GPU'yu … için boşaltmak üzere bellekten kaldırıldı</span>,
+  denetim günlüğü de `GPU memory for the chat model …` nedeniyle `embedding-profile.model-unloaded` gösterir. Bu, yer açmak için boştaki
+  sohbet modellerini kaldıran sohbet ayarına bağlı değildir.
+- Bir embedding modeli, bir sohbet modelini asla GPU'dan çıkarmaz. GPU'sunda yüklü sohbet modelleri ona çok az yer bırakırsa CPU'ya
+  yüklenir: <span class="ci-ui" data-key="EmbHwReasonGpuChatMemory">Bu GPU'ya yüklenen sohbet modelleri onun belleğine ihtiyaç duyuyor: model CPU'da çalışır ve yeniden
+  yüklendiğinde GPU'da yer varsa GPU'ya geçer.</span> Canlı satırı <span class="ci-ui" data-key="LuCpuForChat">CPU'da: sohbet modelleri GPU'ya ihtiyaç
+  duyuyor</span> der. Bu, model yüklenirken kararlaştırılır; model, yer olduğunda daha sonraki bir yüklemede (boşta kalınca kaldırılmasından
+  veya elle kaldırılmasından sonra) GPU'ya geçer.
+
+Her iki yön de aynı tahminleri kullanır (sohbet modellerinin ayırdığı video belleği, embedding modelinin ihtiyaç duyduğu bellek); bu yüzden
+birbirini geri alamazlar. İki çalışma zamanı bir GPU'yu kararlı kimliğinden tanır (Windows'ta bağdaştırıcının LUID'sinden). Yalnızca CPU'lu
+makineler, sohbet çalışma zamanının listelemediği bir GPU ve bir Mac'in CoreML aygıtı asla etkilenmez.
+`ContextIndex:Embeddings:ShareGpuWithChat = false` paylaşımı kapatır; Donanım sekmesi bunu belirtir.
+
+### Windows 10'da DirectML {#directml-on-windows-10}
+
+ContextIndex hiçbir zaman `DirectML.dll` dosyasını dağıtmaz: ONNX Runtime, Windows'un sağladığı dosyayı kullanır; bunun DirectML 1.14.0 veya daha yeni bir sürüm olması gerekir. Windows 11,
+1.15 sürümünü; Windows 10 ise 1.0 veya 1.1 sürümünü içerir. Donanım sekmesi kullanılan sürümü gösterir. Sürüm çok eskiyse GPU'lar listelenir ancak seçilemez,
+modeller CPU'da çalışır ve sekmede <span class="ci-ui">Bu Windows DirectML … sağlıyor; GPU embedding'leri … veya daha yenisini gerektirir. Güncel
+Windows 11'e yükseltin ya da Microsoft'un DirectML yeniden dağıtılabilir paketini kurun.</span> yazısı gösterilir.
+
+Yeniden dağıtılabilir paketi sekmeden kurma:
+
+1. <span class="ci-ui" data-key="EmbHwDirectMlDownload">DirectML'i indir…</span>, resmî NuGet paketi `Microsoft.AI.DirectML` 1.15.4 sürümünü (yaklaşık 193 MB)
+   nuget.org adresinden (veya `ContextIndex:Embeddings:DirectMlFeed` ayarındaki yansıdan) indirir ve NuGet kataloğundaki SHA-512 değerine göre doğrular. Eşleşmeyen
+   paket silinir.
+2. <span class="ci-ui" data-key="EmbHwDirectMlLicenseTitle">DirectML yeniden dağıtılabilir paketinin lisansı</span>: lisans doğrulanmış paketten okunur ve gösterilir.
+   <span class="ci-ui" data-key="EmbHwDirectMlLicenseAccept">Microsoft DirectML lisans koşullarını kabul ediyorum</span> kutusunu işaretleyin ve <span class="ci-ui" data-key="EmbHwDirectMlInstall">Kabul et ve kur</span> seçeneğini seçin.
+   O zamana kadar indirme bekler (<span class="ci-ui" data-key="EmbHwDirectMlWaiting">Doğrulanmış bir indirme, lisansının kabul edilmesini bekliyor.</span>;
+   <span class="ci-ui" data-key="EmbHwDirectMlDiscard">İndirmeyi at</span> seçeneği indirmeyi kaldırır).
+3. Yalnızca bu işlemciye ait `DirectML.dll` dosyası ve lisans, `<data>/native/directml/1.15.4` dizininde (yaklaşık 18 MB) saklanır; veri dizini
+   dışında hiçbir şey değişmez. Ardından sekmede <span class="ci-ui">DirectML yeniden dağıtılabilir paketi … veri dizinine kurulu ve
+   GPU embedding'leri için kullanılıyor.</span> yazısı gösterilir. Daha önce başka bir DirectML yüklenmediyse yeniden başlatmadan geçerli olur
+   (<span class="ci-ui" data-key="EmbHwDirectMlRestart">Değişikliğin etkili olması için ContextIndex'i yeniden başlatın.</span>).
+
+<span class="ci-ui" data-key="EmbHwDirectMlRemove">DirectML'i kaldır</span> paketi siler (kullanımdaysa bir sonraki başlatmada). Akış `off` olarak ayarlanmışsa veya bu işlemci için
+paket yoksa sekmede <span class="ci-ui" data-key="EmbHwDirectMlCannotInstall">Yeniden dağıtılabilir paket burada kurulamaz (indirmesi kapalı ya da bu işlemci için paket yok).
+GPU embedding'leri güncel Windows 11'i gerektirir.</span> yazısı gösterilir. İndirme için
+`api.nuget.org` adresine (veya yansıya) giden HTTPS bağlantısı gerekir. Her adım denetim günlüğüne kaydedilir (`embedding-hardware.directml-downloaded`, `-installed`, `-removed`); aynı
+adımlar HTTP API içinde de bulunur (`/api/v1/admin/embedding-hardware/directml/...`).
+
+### İndirmeden önce: katalog kartında uyumluluk {#catalog-compatibility}
+
+Her katalog kartı, indirmeden önce modelin bu makinede nerede çalışabileceğini belirtir: <span class="ci-ui" data-key="EmbHwCompatTitle">Bu makinede</span> ve
+cihaz başına bir çip; ✓ çalıştığı yerde (orada gereken bellekle), ⚠ çalıştığı ama genellikle daha yavaş olduğu yerde, ✗ burada çalışamadığı yerde.
+Bir çipin (i) simgesi bunu açıklar (<span class="ci-ui">CPU: yaklaşık … bellek</span>, GPU belleği, uyarı veya neden) ve satırı
+<span class="ci-ui">Varsayılanla: …</span> kapatır. Altında en hızlı cihazın satırı bulunur (<span class="ci-ui">Burada en hızlısı: …</span>,
+hızı, tipik bir proje için gereken süre ve güven düzeyi); <span class="ci-ui" data-key="EmbSpeedShowAll">Tüm cihazları göster</span>, her cihazın
+[beklenen dizinleme hızını](#expected-indexing-speed) açar.
+
+<Screenshot
+  name="embeddings/catalog-compatibility"
+  alt="Bir katalog modeli kartı: CPU ve GPU uyumluluğu, varsayılan ayarla kullandığı donanım, beklenen hız ve güven düzeyi"
+  marks={[
+    {n: 1, region: 'cpu'},
+    {n: 2, region: 'gpu'},
+    {n: 3, region: 'default'},
+    {n: 4, region: 'speed'},
+    {n: 5, region: 'confidence'},
+  ]}
+/>
+
+1. CPU: model burada çalışır; gereken bellek gösterilir.
+2. Her GPU: gereken GPU belleği veya (✗) modelin bu makinede orada neden çalışamayacağı; neden çipin (i) simgesindedir.
+3. <span class="ci-ui">Varsayılanla: …</span>
+4. <span class="ci-ui">Burada en hızlısı: …</span>: en hızlı cihazdaki hız ve tipik bir proje için gereken süre.
+5. Rakamların güven düzeyi: <span class="ci-ui" data-key="EmbSpeedConfMeasured">Burada ölçüldü</span>, <span class="ci-ui" data-key="EmbSpeedConfEstimated">Tahmini</span> veya
+   <span class="ci-ui" data-key="EmbSpeedConfRough">Kaba tahmin</span> ([aşağıda](#expected-indexing-speed)).
+
+Bir dizüstü bilgisayarda ölçülmüştür (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 1.000 karakterlik 774 metin bölümü; başka programlar da
+çalıştığından çalışmalar arasında ±%20 fark bekleyin):
+
+| Model | CPU | RTX 5080 (DirectML) | Radeon 890M (DirectML) |
+|---|---|---|---|
+| multilingual-e5-small int8 | 46–57 parça/s | 146–160 parça/s | 12–13 parça/s |
+| multilingual-e5-small fp16 | 25–32 parça/s | 320–470 parça/s | tam toplu işlerde GPU sıfırlanır; bu nedenle izin verilmez |
+
+int8 modeller CPU için yapılmıştır: GPU'da vektörleri bir gruptaki diğer metinlere bağlı olurdu, bu yüzden orada çağrı başına bir metin işlerler (RTX 5080'de multilingual-e5-small ile 14 parça/sn). *Otomatik* seçim diğer her modeli ayrık bir GPU'ya koyar (fp16, fp32 ve 4 bit). ContextIndex üzerinden RTX 5080 Laptop GPU'da ölçüldü (çıkarım, iki eşzamanlı çağıran): multilingual-e5-small fp16 2 / 4 oturumla 229 / 451 parça/sn, EmbeddingGemma fp32 1 / 2 / 4 oturumla 37 / 74 / 73 parça/sn (4 bit model CPU'da: 6–8 parça/sn).
+
+## Beklenen dizinleme hızı {#expected-indexing-speed}
+
+Her katalog kartı ve Donanım sekmesi, yerel bir modelin bu makinede hangi hızda embedding oluşturmasının beklendiğini gösterir
+(<span class="ci-ui" data-key="EmbSpeedTitle">Beklenen dizinleme hızı</span>): CPU'da ve her GPU'da saniye başına parça sayısı, tipik bir proje için süre
+(<span class="ci-ui">… parça için süreler: buradaki … dizinlenmiş projenin ortalaması</span> veya henüz hiçbir proje
+dizinlenmediyse 10.000 parçalık bir örnek) ve <span class="ci-ui" data-key="EmbSpeedFastest">En hızlı</span> cihaz. Modeli burada çalıştıramayan bir GPU için (derlemede DirectML veya CoreML
+olmaması, Linux, 1.14.0'dan eski bir DirectML sürümü, `Embeddings:Acceleration = Cpu`, yetersiz GPU belleği, tümleşik GPU'da fp16 modeli)
+hız yerine nedeniyle birlikte <span class="ci-ui">kullanılamaz: …</span> gösterilir.
+
+Her rakamın güven düzeyi belirtilir; tahminler "≈" ile işaretlenir ve hiçbir zaman ölçüm olarak gösterilmez:
+
+| Güven düzeyi | Anlamı |
+|---|---|
+| <span class="ci-ui" data-key="EmbSpeedConfMeasured">Burada ölçüldü</span> | Bu makinede, bu modelle, bu cihazda dizinleme sırasında ölçülmüştür (en az 200 parça; CPU'da geçerli iş parçacığı sayısıyla). |
+| <span class="ci-ui" data-key="EmbSpeedConfEstimated">Tahmini</span> | Bu modelin aynı tür cihazdaki referans ölçümünden bu makineye ölçeklenmiştir veya burada bu cihazda ölçülen, aynı duyarlılıktaki modellerle düzeltilmiştir. |
+| <span class="ci-ui" data-key="EmbSpeedConfRough">Kaba tahmin</span> | Modelin boyutuna ve cihaz türüne dayanır: kimsenin ölçmediği bir model (Hugging Face'den bir model) veya referans ölçümü olmayan bir GPU sınıfı. |
+
+Donanım sekmesindeki <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Dizinleme hızı</span> tablosu her yerel profili listeler: <span class="ci-ui" data-key="EmbSpeedColDevice">Çalıştığı yer</span>,
+<span class="ci-ui" data-key="EmbSpeedColExpected">Beklenen</span>, <span class="ci-ui" data-key="EmbSpeedColMeasured">Burada ölçülen</span> (yeterli parçanın embedding'i oluşturulana kadar
+<span class="ci-ui" data-key="EmbSpeedNotMeasured">Henüz ölçülmedi</span>), <span class="ci-ui" data-key="EmbSpeedColTypical">Tipik proje</span> ve varsa <span class="ci-ui">… üzerinde daha hızlı: …</span>.
+
+**Tahminin nasıl yapıldığı.** CPU'da, kataloğun ölçülmüş işleme hızı temel alınır; dizinleme sırasında embedding oluşturan CPU iş parçacıklarına ve
+işlemcinin komut kümesine (AVX-512, AVX2, ARM64) göre ölçeklenir. GPU'da, fp16 modelinin harici bir GPU'daki referans ölçümü temel alınır; GPU'nun
+üreticisine ve ekran belleği sınıfına (tümleşik GPU'lar için çok daha düşük), modelin duyarlılığına ve boyutuna göre ölçeklenir. Bu sınıflar kabadır:
+Windows hesaplama performansını bildirmez; bu nedenle aynı belleğe sahip iki GPU arasında büyük fark olabilir.
+
+**Ölçümler tahmini düzeltir.** Dizinleme sırasında yerleşik sağlayıcı, çağrılarının süresini ölçer (metinler, token'lar, cihaz, geçen gerçek süre; sorgular
+ölçülmez). Toplamlar makine başına beş dakikada bir saklanır; son çağrılara daha fazla ağırlık verilir. Bir cihazda ölçülen model için ölçüm
+gösterilir; bir cihazda ölçülen modeller, o cihazdaki diğer modellerin tahminlerini de düzeltir. Süre, dizinleme çalışmasının embedding oluştururken
+beklediği her şeyi kapsar; dolayısıyla modelin en yüksek hızı yerine dizinlemenin gerçekten ulaştığı hızı gösterir. Hugging Face'den
+yüklenen bir model, burada dizinleme sırasında ölçülene kadar kaba tahmin olarak kalır.
+
+Aynı rakamlar: `GET /api/v1/admin/embedding-speed` ve `GET /api/v1/admin/embedding-speed/estimate?model=…`
+([HTTP API başvurusu](../http-api/reference/administration)). Bunlar için hiçbir şey indirilmez veya hiçbir yere bağlantı kurulmaz.
+
+## Canlı kullanım {#live-usage}
+
+Bir modelin **şu anda** ne yaptığı şuralarda gösterilir: Donanım sekmesinin <span class="ci-ui" data-key="LiveUsage">Canlı kullanım</span> bölümünde, bir profilin
+kullandığı modelin her katalog kartında (tek satır: ne yaptığı, nerede çalıştığı, <span class="ci-ui" data-key="LuOpenHardware">Ayrıntılar Donanım sekmesinde</span> ve
+model yüklüyken "⋯" menüsünde Bellekten kaldır), [Yerel yapay zekâ modelleri](./local-ai-models#loaded-models) sayfasındaki
+<span class="ci-ui" data-key="AiRtLoadedModels">Yüklü modeller</span> kartlarında ve [Dizinleme işleri](./indexing-jobs) sayfasında <span class="ci-ui" data-key="LuOverall">Süren tüm dizinleme</span>
+olarak.
+
+Yerel bir model yüklü değilse satırı nedenini söyler: <span class="ci-ui">15 dk boşta kaldıktan sonra bellekten kaldırıldı</span>,
+<span class="ci-ui">GPU'yu … için boşaltmak üzere bellekten kaldırıldı</span> veya <span class="ci-ui">… tarafından bellekten
+kaldırıldı</span>. GPU'sunu sohbet modellerine bırakan bir model <span class="ci-ui" data-key="LuCpuForChat">CPU'da: sohbet modelleri GPU'ya ihtiyaç duyuyor</span>
+der ([sohbet modelleriyle paylaşılan GPU'lar](#idle-unload)).
+
+Her şey boştayken bölüm kapalı tek bir özet satırıdır (<span class="ci-ui">Boşta: … · Şu anda dizinleme yok</span>) ve her profil tek bir
+satırdır (<span class="ci-ui" data-key="LuIdle">Boşta</span>, nerede çalıştığı, <span class="ci-ui">model ≈ … (tahmin)</span> veya <span class="ci-ui" data-key="LuNotLoaded">yüklü değil</span>).
+Bir profil çalışmaya başladığında bölüm kendiliğinden açılır ve o profil aşağıdaki tam bloğu gösterir.
+
+<Screenshot
+  name="embeddings/live-usage"
+  alt="Bir proje dizinlenirken embedding modeli kartındaki canlı kullanım: etkinlik, cihaz yükü, bellek, projeler ve ilerleme"
+  marks={[
+    {n: 1, region: 'activity'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'memory'},
+    {n: 4, region: 'projects'},
+    {n: 5, region: 'progress'},
+  ]}
+/>
+
+1. Modelin şu anda ne yaptığı: <span class="ci-ui" data-key="LuIndexing">Dizinleniyor</span> (hareketli işaretle), <span class="ci-ui" data-key="LuSearching">Arama sorgularını
+   yanıtlıyor</span> veya <span class="ci-ui" data-key="LuIdle">Boşta</span>.
+2. <span class="ci-ui" data-key="EmbSpeedColDevice">Çalıştığı yer</span>: nerede çalıştığı ve bu cihazın ne kadar meşgul olduğu (<span class="ci-ui" data-key="LuGpuLoad">GPU yükü</span> veya
+   iş parçacıklarıyla birlikte CPU).
+3. <span class="ci-ui" data-key="AiRtMemoryColumn">Bellek</span>: modelin tahmini bellek kullanımı ve işlemin çalışma kümesi.
+4. <span class="ci-ui" data-key="LuProjects">Bununla dizinleyen projeler</span>.
+5. Projelerin toplam ilerlemesi ve kalan süre.
+
+| Satır | Embedding modeli | Sohbet modeli |
+|---|---|---|
+| Etkinlik | Profili kullanan bir proje dizinlenirken <span class="ci-ui" data-key="LuIndexing">Dizinleniyor</span> (hareketli); bir dizinleme çalışması dışında vektörler hesaplanırken <span class="ci-ui" data-key="LuEmbedding">Vektör hesaplıyor</span>; bir arama sorgusunun embedding'i oluşturulduktan sonraki 10 s boyunca <span class="ci-ui" data-key="LuSearching">Arama sorgularını yanıtlıyor</span>; <span class="ci-ui" data-key="LuIdle">Boşta</span>; <span class="ci-ui" data-key="LuDisabled">Profil kapalı</span>. | Yanıt akışı sürerken <span class="ci-ui" data-key="LuAnswering">Sohbetleri yanıtlıyor</span>; <span class="ci-ui" data-key="LuReady">Yüklü, boşta</span>; <span class="ci-ui" data-key="LuIdle">Boşta</span>. |
+| <span class="ci-ui" data-key="EmbSpeedColDevice">Çalıştığı yer</span> | Üreticisinin adıyla GPU, iş parçacıklarıyla CPU veya <span class="ci-ui">Kendi sunucusu (…)</span>. <span class="ci-ui" data-key="LuNextLoad">bir sonraki yüklemede</span>, planlanan ancak henüz yüklenmemiş bir yerleşimi belirtir. | Yerleşimin GPU'su, CPU veya modelin kendi sunucusu. |
+| <span class="ci-ui" data-key="LuGpuLoad">GPU yükü</span> | **O GPU'nun** meşguliyet yüzdesi ve kullanılan belleği (yalnızca model bir GPU üzerinde çalışırken). | Aynı bilgiler, yerleşimdeki her GPU için. |
+| <span class="ci-ui" data-key="LuProcessCpu">CPU (işlem)</span> | ContextIndex işleminin tamamı: tüm modeller, dizinleme ve istekler birlikte. Bir modelin kendine ait CPU değeri yoktur. | Aynı. |
+| <span class="ci-ui" data-key="AiRtMemoryColumn">Bellek</span> | Dosyalarından hesaplanan <span class="ci-ui">model ≈ … (tahmin)</span> ve ölçülen <span class="ci-ui">işlem … (çalışma kümesi)</span>. İkisi asla birbirine karıştırılmaz. | Çalışma zamanının tahmini ve işlemin çalışma kümesi. |
+| <span class="ci-ui" data-key="LuDbWrites">Veritabanı yazmaları</span> | Bu modelle dizinlenen projelerin veritabanlarına saniyede yazılan satırlar ve tahmini veri miktarı; aksi durumda <span class="ci-ui" data-key="LuDbWritesNone">Şu anda yok</span>. | – |
+| <span class="ci-ui" data-key="LuProjects">Bununla dizinleyen projeler</span> | Kaç proje olduğu, hangi projeler olduğu, toplam ilerlemeleri ve kalan süre. | – |
+
+Eksik bir değer sözcüklerle belirtilir, asla 0 olarak gösterilmez: <span class="ci-ui" data-key="LuNotAvailable">Bu sistemde kullanılamıyor</span> (macOS, GPU
+erişimi olmayan bir kapsayıcı, sayaçları olmayan bir GPU veya diğerlerinden ayırt edilemeyen bir GPU), <span class="ci-ui" data-key="LuMonitoringOff">Sistem izleme
+kapalı</span> ya da başka bir sunucudaki model için <span class="ci-ui" data-key="LuRemoteHint">Donanımı buradan görünmüyor.</span> Her satır her zaman gösterilir;
+böylece bir dizinleme çalışması başladığında veya bittiğinde hiçbir öğe yer değiştirmez.
+
+**Toplam ilerleme ve kalan süre.** Süren tüm dizinleme (veya bir modelin dizinleme çalışmaları) birlikte değerlendirilir: her çalışmanın
+tamamının yüzdesi, çalışmanın gerçekten gerektirdiği işle (şimdiye kadarki süresi artı kalan süresi) ağırlıklandırılır; bu yüzden önünde
+saatlerce embedding olan bir çalışma, kaç küçük çalışma biterse bitsin çubuğu düşük tutar. Kalan süre her çalışmanın kendi tahminidir; en
+yavaş çalışma belirleyicidir. Bir çalışma hâlâ tahmin ederken <span class="ci-ui" data-key="LuRemainingUnknown">kalan süre henüz bilinmiyor</span>, bir dakikanın
+altındaysa <span class="ci-ui" data-key="LuRemainingUnderMinute">bir dakikadan az kaldı</span> gösterilir.
+
+**Değerlerin kaynağı.** Sistem yeniden yoklama yapmıyor: kartlar [sistem izleyicisi](./system-monitor) tarafından alınan en son örneği ve
+bellekteki sayaçları okur. GPU yükü ve bellek, işletim sistemi sayaçlarından (Windows, tüm üreticiler), NVML (NVIDIA) veya Linux
+DRM arayüzünden (AMD, bazı Intel GPU'ları) alınır; macOS bunları bildirmez. Bir modelin GPU'su, bağdaştırıcının kimliğiyle bulunur, asla
+sırasıyla bulunmaz. Bir şey kullanımdayken ve sekme görünürken kartlar saniyede bir güncellenir; her şey boştayken güncelleme durur.
+
+**Üretici adları, logo yok.** Kartlar, tarafsız bir çip simgesi ve metin olarak üreticinin adını gösterir (NVIDIA, AMD, Intel, Apple, Qualcomm).
+
+## Hugging Face'ten embedding modelleri {#models-from-hugging-face}
+
+Kataloğa ek olarak, <span class="ci-ui" data-key="HfEmbTitle">Hugging Face'ten embedding modelleri</span> bölümü, Hugging Face üzerinde yerleşik sağlayıcının
+çalıştırabileceği embedding modellerini bulur, bunları bu sunucuda denetler ve katalog modelleri gibi kurar. <span class="ci-ui">Hugging Face'e
+yalnızca arama yaptığınızda bağlanılır.</span>
+
+### Arama {#hf-search}
+
+<span class="ci-ui" data-key="AiHfOpenSearch">Hugging Face'te model bul</span> aramayı açar. Herkese açık Hub API üzerinden (token gerekmez), `feature-extraction` ve
+`sentence-similarity` işlem hatlarının ONNX dışa aktarımını içeren depoları sorgular. Filtreler: dil, <span class="ci-ui" data-key="HfEmbMultilingual">Yalnızca çok dilli
+modeller</span>, izin verici lisans, <span class="ci-ui" data-key="HfEmbMaxSize">En büyük dosya (tahmini)</span> ve <span class="ci-ui" data-key="HfEmbPrecision">Hassasiyet</span>
+(CPU için int8, fp32, GPU için fp16, 4-bit). İndirme sayısına, beğenilere veya son güncellemeye göre sıralayın. Bir sonuç; lisansı, erişim
+onayı gereksinimini, dilleri, popülerliği, hassasiyete göre ONNX dışa aktarımlarını ve tek satırlık yaklaşık hız tahminini gösterir;
+`tokenizer.json` dosyası olmayan bir depo, listede <span class="ci-ui" data-key="HfEmbNoTokenizer">tokenizer.json yok</span> olarak işaretlenir. İlk aramadan önce iletişim kutusu
+önerilen aramalar (multilingual-e5, bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) ve
+<span class="ci-ui" data-key="HfShowMostDownloaded">En çok indirilenleri göster</span> seçeneğini sunar; siz birini seçene kadar hiçbir yere bağlanılmaz. Escape tuşu veya iletişim
+kutusunun dışına bir tıklama onu kapatır (bir indirme başlatılırken veya lisansı kabul edildikten sonra kapatmaz).
+
+Kullanılabilir ONNX dışa aktarımı olmayan depoları da listelemek için <span class="ci-ui" data-key="HfEmbShowUnusable">ContextIndex tarafından kullanılamayan modelleri göster</span> seçeneğini açın. Gri sonuçlarda eksik veya desteklenmeyen biçim açıklanır. <span class="ci-ui" data-key="HfEmbRequestSupport">Bu model için destek iste</span> bağlantısı depo, revizyon, varsa seçilen dosya ve engelleyici denetim kodlarıyla bir istek açar. Bağlantı biçim sorunlarında görünür. Yalnızca boyut, disk alanı, bellek veya erişim kısıtlamaları söz konusuysa görünmez. Yöneticiler `ContextIndex:Models:ModelSupportUrl` ayarına bir HTTPS iletişim sayfası ya da mailto adresi girebilir. Varsayılan bağlantı GitHub’da ContextIndex için yeni bir sorun kaydı açar.
+
+<Screenshot name="embeddings/hf-unusable" alt="Biçim uyarısı ve destek bağlantısıyla kullanılamayan Hugging Face modeli" />
+
+<Screenshot
+  name="embeddings/hf-search"
+  alt="Hugging Face üzerinde embedding modeli araması: sorgu, filtreler, sonuç sayısı ve denetleme düğmesiyle bir sonuç"
+  marks={[
+    {n: 1, region: 'query'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'count'},
+    {n: 4, region: 'hit'},
+    {n: 5, region: 'check'},
+  ]}
+/>
+
+1. Arama alanı ve <span class="ci-ui" data-key="Search">Ara</span>.
+2. Filtreler: sıralama, dil, hassasiyet, en büyük dosya, yalnızca çok dilli modeller, izin verici lisanslar.
+3. Kaç model bulunduğu.
+4. Bir sonuç: rozetleriyle (lisans, ONNX dosyaları, tokenizer, diller) depo ve boyutu.
+5. Bu sonuç için <span class="ci-ui" data-key="HfEmbCheckButton">Uyumluluğu denetle</span>.
+
+### Denetleme {#hf-check}
+
+<span class="ci-ui" data-key="HfEmbCheckButton">Uyumluluğu denetle</span>, depoyu geçerli commit'ine sabitler ve ağırlıkları indirmeden dosya listesini (boyutlar,
+sağlama toplamları), sentence-transformers yapılandırmasını (pooling, vektör boyutu, uzunluk, istemler; bunları içermeyen dönüştürmeler için
+temel modelin dosyalarını), tokenizer türünü ve ONNX grafının girişlerini, çıkışlarını ve operatör kümelerini okur. Önerilen dosya, bu CPU'ya
+göre seçilir (önce int8 dışa aktarımı, ardından fp32). Sonuç şunlardan biridir:
+
+- <span class="ci-ui" data-key="HfEmbCompatible">Uyumlu: yerleşik sağlayıcı bu dosyayı çalıştırabilir.</span>
+- <span class="ci-ui" data-key="HfEmbCompatibleWithWarnings">Uyumlu, uyarılarla: indirmeden önce okuyun. Hâlâ bilinmeyenleri kurulumdan sonraki deneme çıkarımı
+  netleştirir.</span>
+- <span class="ci-ui" data-key="HfEmbIncompatible">Uyumlu değil: bu dosya yerleşik sağlayıcıyla çalışamaz (nedenler aşağıda).</span>
+
+<Screenshot
+  name="embeddings/hf-check-ok"
+  alt="Bir Hugging Face modelinin uyumluluk denetimi: özellikleri, ONNX dosyası, Uyumlu sonucu, ayrı denetimler ve İndir"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'file'},
+    {n: 3, region: 'verdict'},
+    {n: 4, region: 'checks'},
+    {n: 5, region: 'download'},
+  ]}
+/>
+
+1. Deponun özellikleri: lisans, model türü, <span class="ci-ui" data-key="Dimensions">Boyutlar</span>, <span class="ci-ui" data-key="HfEmbMaxTokens">En çok giriş token'ı</span>,
+   <span class="ci-ui" data-key="HfEmbPooling">Pooling</span>, <span class="ci-ui" data-key="HfEmbPrefixes">Önekler</span>.
+2. İndirilecek <span class="ci-ui" data-key="HfEmbFiles">ONNX dosyası</span>; önerilen dosya önceden seçilidir.
+3. Sonuç: <span class="ci-ui" data-key="HfEmbCompatible">Uyumlu: yerleşik sağlayıcı bu dosyayı çalıştırabilir.</span> (veya uyarılarla uyumlu).
+4. Ayrı denetimler: sağlama toplamları, girişler, çıkışlar, operatör kümeleri, tokenizer, pooling, boyut, bellek.
+5. İndirme ve kurulum.
+
+Kullanılamayan bir dosya; burada tokenizer içermeyen örnek bir depo:
+
+<Screenshot
+  name="embeddings/hf-check-incompatible"
+  alt="Kullanılamayan bir deponun denetimi: Uyumlu değil sonucu ve başarısız denetim (tokenizer yok)"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'file'},
+    {n: 3, region: 'verdict'},
+    {n: 4, region: 'checks'},
+    {n: 5, region: 'download'},
+  ]}
+/>
+
+1. Deponun özellikleri.
+2. ONNX dosyası.
+3. Sonuç: <span class="ci-ui" data-key="HfEmbIncompatible">Uyumlu değil: bu dosya yerleşik sağlayıcıyla çalışamaz (nedenler aşağıda).</span>
+4. Başarısız denetim: depoda `tokenizer.json` dosyası yoktur.
+5. İndirme devre dışıdır.
+
+Her denetim neyi nerede bulduğunu belirtir (<span class="ci-ui" data-key="HfEmbLevelOk">Tamam</span>, <span class="ci-ui" data-key="HfEmbLevelInfo">Not</span>, <span class="ci-ui" data-key="HfEmbLevelUnknown">Henüz
+bilinmiyor</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Uyarı</span>). Örneğin bir dosya; token kimlikleri, dikkat maskesi, token türleri ve konumları dışında
+girişler gerektiriyorsa; token durumu veya cümle embedding'i çıktısı yoksa; ONNX Runtime uzantıları gerektiriyorsa; Unigram, BPE veya
+WordPiece dışında bir tokenizer kullanıyorsa ya da `tokenizer.json` dosyası yoksa; sağlayıcıda bulunmayan bir pooling kullanıyorsa; grafın
+dışında bir Dense izdüşümü içeriyorsa; ağırlık dosyaları veya sağlama toplamları eksikse ya da indirme sınırına, boş disk alanına veya
+belleğe sığmıyorsa **engellenir**. Denetimlerin altında, katalog modelleriyle aynı [uyumluluk bloğu](#catalog-compatibility), dosyanın bu
+makinede nerede çalışabileceğini belirtir ve tam [beklenen hız](#expected-indexing-speed) bloğu (yaklaşık bir tahmin) gösterilir.
+
+### İndirme ve kurulum {#hf-download}
+
+Uyumsuz bir dosya indirilemez. Standart izin verici lisanslardan biri olmayan bir lisansın önce kabul edilmesi gerekir (denetim günlüğüne
+kaydedilir). ONNX dosyası, harici ağırlıkları ve `tokenizer.json` dosyası, diğer model indirmeleriyle aynı kurallar uyarınca sabitlenen
+commit'ten indirilir: izin verilen indirme sunucularına HTTPS, yalnızca genel adresler, Hugging Face erişim token'ı (erişim onayı gerektiren
+depolar için, [Yerel yapay zekâ modelleri](./local-ai-models) altında saklanır) yalnızca huggingface.co adresine gönderilir. Boyutlar ve
+sağlama toplamları doğrulanır; <span class="ci-ui" data-key="Cancel">İptal</span>, doğrulanmış ve kısmi dosyaları korur, <span class="ci-ui" data-key="AiResume">Devam et</span>
+indirmeyi sürdürür. Kurulumdan sonra CPU üzerinde bir **deneme çıkarımı** başarılı olmalıdır (<span class="ci-ui">Deneme çıkarımı başarılı · …</span>);
+aksi durumda model tekrar kaldırılır ve nedeni gösterilir.
+
+### Katalog modeli gibi {#hf-installed}
+
+<span class="ci-ui" data-key="HfEmbInstalledTitle">Hugging Face'ten kurulanlar</span>, kurulu modelleri özellikleriyle (<span class="ci-ui">… boyut · en çok
+… giriş token'ı · pooling … · …</span>) ve önekleriyle listeler. Bu modeller, *Bu modeli kullan*, profil düzenleyicisi ve projelerin model
+seçiminde sunulur; <span class="ci-ui" data-key="AiVerify">Doğrula</span> sağlama toplamlarını yeniden hesaplar, *Dosyaları sil* bunları kaldırır. Model anahtarı;
+depoyu, dosyayı ve commit'i belirtir; bu nedenle daha yeni bir commit veya başka bir dosya, başka bir modeldir ve buna geçmek, her model
+değişikliğinde olduğu gibi embedding'leri yeniden oluşturur. Donanım sekmesi bunları katalog modelleri gibi ele alır: yarım duyarlıklı dosyalar GPU için hazırlanmıştır.
+
+<Screenshot
+  name="embeddings/hf-installed"
+  alt="Hugging Face'ten kurulan bir embedding modeli; özellikleri, Bu modeli kullan, Dosyaları sil ve arama düğmesi"
+  marks={[
+    {n: 1, region: 'model'},
+    {n: 2, region: 'facts'},
+    {n: 3, region: 'use'},
+    {n: 4, region: 'delete'},
+    {n: 5, region: 'search'},
+  ]}
+/>
+
+1. Kurulu modelin adı.
+2. Özellikleri: boyutlar, en çok giriş token'ı, pooling, boyut ve nereden geldiği.
+3. <span class="ci-ui" data-key="UseThisModel">Bu modeli kullan</span> profil düzenleyicisini açar.
+4. <span class="ci-ui" data-key="DeleteModel">Dosyaları sil</span>.
+5. Başka bir model için <span class="ci-ui" data-key="AiHfOpenSearch">Hugging Face'te model bul</span>.
+
+HTTP API aynı olanakları yöneticilere sunar (`/api/v1/admin/models/huggingface/...`, bkz.
+[HTTP API başvurusu](../http-api/reference/administration)); `contextindex models list` kurulu modelleri listeler.
+
+## Çevrimdışı kurulum {#offline-installation}
+
+İnternet erişimi olmadan, model dosyalarını kartta belirtilen `<data>/models/<model id>/` klasörüne, orada listelenen dosya adlarıyla
+kopyalayın ve <span class="ci-ui" data-key="AiVerify">Doğrula</span> seçeneğini seçin. Hugging Face uyumlu bir yansı (örneğin dahili bir yapıt ara sunucusu),
+`ContextIndex:Models:DownloadBaseUrl` ayarıyla belirtilebilir; dosyalar her iki durumda da SHA-256 ile doğrulanır.
+
+## Yapılandırma {#configuration}
+
+| Anahtar | Varsayılan | Etki |
+|---|---|---|
+| `ContextIndex:Models:DownloadBaseUrl` | asıl depo | Katalog indirmeleri için yansı (Hugging Face ile aynı yol düzeni). |
+| `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | İndirmelerin ve yönlendirmelerinin kullanabileceği ana bilgisayarlar (yalnızca HTTPS). |
+| `ContextIndex:Embeddings:Acceleration` | `Auto` | Dağıtımın varsayılanı ve sınırı; model başına donanım [Donanım](#hardware) sekmesinde seçilir. `Auto`: *Otomatik* her fp32, fp16 ve 4 bit model için ayrık bir GPU, int8 modeller için CPU kullanır (vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur). `Cpu`: arayüzde ne seçilirse seçilsin yalnızca CPU (GPU seçenekleri devre dışıdır). `DirectML`: *Otomatik*, her model için GPU kullanır (Apple Silicon içeren bir Mac'te CoreML cihazı). Her zaman CPU'ya geri döner. |
+| `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | Windows 10 üzerinde [DirectML yeniden dağıtılabilir paketinin](#directml-on-windows-10) indirildiği NuGet v3 akışı (hizmet dizini URL'si): nuget.org için boş, dahili bir yansının URL'si veya indirme sunmamak için `off`. Paket, akışın kataloğundaki SHA-512 ile eşleşmelidir. |
+| `ContextIndex:Embeddings:DeviceId` | boş | *Otomatik* seçeneğinin kullandığı DirectML bağdaştırıcısı (`0` = ana ekranın bağdaştırıcısı); boş: en fazla video belleğine sahip harici GPU. Arayüzde seçilen GPU önceliklidir. |
+| `ContextIndex:Embeddings:IdleUnloadMinutes` | `15` | Yüklü bir yerel modelin bellekten kaldırılacağı kullanılmayan dakika sayısı ([Boşta kalınca bellekten kaldırma](#idle-unload)); `0`: hiçbir zaman, en fazla 10080. Donanım sekmesinde ayarlanan değer önceliklidir. |
+| `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | Boştaki embedding modelleri paylaşılan bir GPU'da sohbet modellerine yer açar ve sohbet modelleri GPU belleğine ihtiyaç duyduğu sürece embedding modelleri CPU'ya yüklenir. `false`: ikisi de olmaz. |
+
+Tüm anahtarlar: [Yapılandırma başvurusu](../administration/configuration-reference).
+
+## Kullanım senaryoları {#use-cases}
+
+- **Kaynak kodda daha iyi sonuçlar.** EmbeddingGemma modelini indirin (koşullarını kabul edin), *Sistem varsayılanı yap* ve
+  *Embedding'leri şimdi yeniden oluştur* ile <span class="ci-ui" data-key="UseThisModel">Bu modeli kullan</span> seçeneğini seçin. İlerlemeyi profil tablosunda veya [Dizinleme işleri](./indexing-jobs) sayfasında izleyin.
+- **Çok büyük bir depo için daha az depolama alanı.** Daha küçük vektör boyutlarına sahip bir model kullanın ve 256 seçin.
+- **GPU içeren bir embedding sunucusu.** Ollama veya OpenAI uyumlu sağlayıcı, sunucunun adresi ve *Uzak uç noktaya izin ver* ile
+  <span class="ci-ui" data-key="NewProfile">Yeni profil</span> oluşturun; ardından Projeler sekmesinde atayın.
+- **Kendi modelini kullanan bir proje.** Projenin satırında <span class="ci-ui" data-key="ProjectEmbeddingsApply">Modeli değiştir</span> seçeneğini seçin; diğer projeler varsayılanı kullanmaya devam eder.
+
+## İlgili sayfalar {#related-pages}
+
+- [Model performansı](./model-performance): profillerin kapsamı, işleme hızı ve sorgu gecikmesi.
+- [GPU kullanılmıyor](../troubleshooting/gpu-not-used): sohbetin GPU'su (Vulkan); embedding modelleri nedenini [Donanım](#hardware) sekmesinde belirtir.
+- [Yerel yapay zekâ modelleri](./local-ai-models): sohbetin dil modelleri ve [model olayları](./local-ai-models#model-events).
+- [Ara](./search): anlamsal ve hibrit aramanın vektörleri nasıl kullandığı.

@@ -7,7 +7,7 @@ namespace ContextIndex.Showcase.Docs;
 public sealed record DocsVariant(string Language, string Theme)
 {
     /// <summary>
-    /// The UI languages of the documentation screenshots: the nine languages of the product and of the site (website/docusaurus.config.ts),
+    /// The UI languages of the documentation screenshots: the nine languages of the product and of the site (docs-site/docusaurus.config.ts),
     /// English first. Arabic is the only right-to-left one.
     /// </summary>
     public static readonly IReadOnlyList<string> Languages = ["en", "de", "fr", "es", "it", "pt", "tr", "el", "ar"];

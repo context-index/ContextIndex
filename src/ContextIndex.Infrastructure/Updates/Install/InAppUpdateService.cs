@@ -31,7 +31,7 @@ public interface IInAppUpdateHost
 public sealed record UpdateExit(int ExitCode, ProcessStartInfo? Start);
 
 /// <summary>
-/// Installs a newer release from the application (website/docs/administration/updates.mdx, "Installing an update"). Administrators only;
+/// Installs a newer release from the application (docs-site/docs/administration/updates.mdx, "Installing an update"). Administrators only;
 /// every step is audited. The design and its reasons are documented there and in docs/UPDATES.md:
 /// <list type="number">
 /// <item><b>Prepare</b> (the server keeps running): the verified archive of the last update check (<see cref="UpdateDownloadService"/>), extracted

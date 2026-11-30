@@ -72,7 +72,7 @@ public sealed record SourcePathViolation
     /// <summary>The configured roots (or hosts) for display, "none" when empty.</summary>
     public string RootList => AllowedRoots.Count == 0 ? "none" : string.Join("; ", AllowedRoots);
 
-    /// <summary>Environment-variable line that accepts the location, e.g. <c>ContextIndex__AllowedSourceRoots__0=D:\docs</c>.</summary>
+    /// <summary>Environment-variable line that accepts the location, e.g. <c>ContextIndex__AllowedSourceRoots__0=C:\docs</c>.</summary>
     public string? SuggestedEnvironmentVariable => SuggestedEntry is null ? null
         : (Reason == SourcePathViolationReason.RemoteHostNotAllowed ? HostsEnvironmentPrefix : RootsEnvironmentPrefix) + NextIndex + "=" + SuggestedEntry;
 

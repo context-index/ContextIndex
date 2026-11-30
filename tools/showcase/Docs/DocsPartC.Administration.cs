@@ -11,7 +11,7 @@ using Npgsql;
 namespace ContextIndex.Showcase.Docs;
 
 // Deployment modes, users and access, single sign-on, security and audit, diagnostics, monitoring settings, notifications, database,
-// database connections (website/docs/administration/*).
+// database connections (docs-site/docs/administration/*).
 //
 // State seeded through the real services (no invented records):
 // - users with role-like names (one disabled), project grants for users, a role and an identity-provider group;

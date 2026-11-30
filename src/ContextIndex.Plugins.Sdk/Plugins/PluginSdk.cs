@@ -5,7 +5,7 @@ namespace ContextIndex.Core.Plugins;
 /// <summary>
 /// Version information of the plugin SDK and the plugin API it implements. The <see cref="ApiVersion"/> is the compatibility
 /// contract: a host loads plugins whose manifest declares the same plugin API major version. It only changes when a contract
-/// changes incompatibly; additions keep the version (see docs/PLUGIN-SDK.md).
+/// changes incompatibly; additions keep the version (see docs/PLUGINS.md).
 /// </summary>
 public static class PluginSdk
 {

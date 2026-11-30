@@ -49,7 +49,7 @@ public sealed class NpuAccelerationTests : IDisposable
         Assert.Null(passive.Unavailable);
 
         var active = providers.Detect(register: true);
-        Assert.Equal([(Vitis, @"D:\ep\VitisAIExecutionProvider.dll")], registry.Registered);
+        Assert.Equal([(Vitis, @"C:\ep\VitisAIExecutionProvider.dll")], registry.Registered);
         Assert.Equal(NpuProviderStates.Ready, active.Providers[0].State);
         var device = Assert.Single(active.Devices);
         Assert.Equal(("npu:1022-17f0", "0x00000000_0x0002e416", "AMD (VitisAI)"), (device.Id, device.Luid, device.ProviderName));
@@ -57,7 +57,7 @@ public sealed class NpuAccelerationTests : IDisposable
 
         providers.Install(Qnn, Ct);
         Assert.Equal([Qnn], pack.Installed);
-        Assert.Contains((Qnn, @"D:\ep\QNNExecutionProvider.dll"), registry.Registered);
+        Assert.Contains((Qnn, @"C:\ep\QNNExecutionProvider.dll"), registry.Registered);
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public sealed class NpuAccelerationTests : IDisposable
 
     private static NpuPackProvider Provider(string name, string state) =>
         new(name, name == Qnn ? "Qualcomm" : "AMD", name == Qnn ? "Qualcomm (QNN)" : "AMD (VitisAI)", "windows-ml", state, "2.1000.81.0", true,
-            state == NpuPackProviderStates.Ready ? $@"D:\ep\{name}.dll" : null, state == NpuPackProviderStates.NotInstalled, null);
+            state == NpuPackProviderStates.Ready ? $@"C:\ep\{name}.dll" : null, state == NpuPackProviderStates.NotInstalled, null);
 
     /// <summary>A pack (the npu-acceleration contract) with fixed providers: preparing makes installed ones ready, installing makes missing ones ready.</summary>
     private sealed class FakePack(params NpuPackProvider[] providers) : INpuAccelerationPack
@@ -294,7 +294,7 @@ public sealed class NpuAccelerationTests : IDisposable
             return Task.FromResult(new NpuSessionDescription(new Dictionary<string, string> { ["cache_key"] = request.CacheKey }, new Dictionary<string, string>(), null));
         }
 
-        private static NpuPackProvider Ready(NpuPackProvider p) => p with { State = NpuPackProviderStates.Ready, LibraryPath = $@"D:\ep\{p.Name}.dll", CanInstall = false };
+        private static NpuPackProvider Ready(NpuPackProvider p) => p with { State = NpuPackProviderStates.Ready, LibraryPath = $@"C:\ep\{p.Name}.dll", CanInstall = false };
 
         private void Refuse()
         {
