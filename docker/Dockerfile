@@ -33,7 +33,7 @@ ARG ATTESTATION_KEY_ID=
 RUN --mount=type=secret,id=build_attestation_key \
     if [ -s /run/secrets/build_attestation_key ]; then \
       for folder in /out/web /out/cli; do \
-        dotnet run -f net11.0 -c Release --project tools/ContextIndex.PluginDevTool -- attest "$folder" \
+        dotnet run -f net11.0 -c Release --project tools/release/ContextIndex.ReleaseTool -- attest "$folder" \
           --key /run/secrets/build_attestation_key --version "$CONTEXTINDEX_RELEASE_VERSION" \
           --commit "$CONTEXTINDEX_COMMIT" --built-at "$CONTEXTINDEX_BUILD_TIMESTAMP" || exit 1; \
       done; \

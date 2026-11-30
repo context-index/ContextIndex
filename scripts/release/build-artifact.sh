@@ -38,9 +38,9 @@ mkdir -p "$STAGE/benchmark"
 cp "$ROOT"/tools/benchmarks/realhw/{benchmark,client,corpus,hardware,host}.py "$STAGE/benchmark/"
 cp "$ROOT"/tools/benchmarks/realhw/{README.md,kaggle.ipynb} "$ROOT/compose.release.yaml" "$STAGE/benchmark/"
 if [[ -n "$build_attestation_pem" ]]; then
-  dotnet build "$ROOT/tools/ContextIndex.PluginDevTool" -c Release -f net11.0
+  dotnet build "$ROOT/tools/release/ContextIndex.ReleaseTool" -c Release -f net11.0
   for folder in "$STAGE/web" "$STAGE/cli"; do
-    CONTEXTINDEX_BUILD_ATTESTATION_KEY="$build_attestation_pem" dotnet "$ROOT/tools/ContextIndex.PluginDevTool/bin/Release/net11.0/contextindex-plugin-dev.dll" attest "$folder" \
+    CONTEXTINDEX_BUILD_ATTESTATION_KEY="$build_attestation_pem" dotnet "$ROOT/tools/release/ContextIndex.ReleaseTool/bin/Release/net11.0/ContextIndex.ReleaseTool.dll" attest "$folder" \
       --key-env CONTEXTINDEX_BUILD_ATTESTATION_KEY --version "$VERSION" --commit "$COMMIT" --built-at "$TIMESTAMP"
   done
 fi

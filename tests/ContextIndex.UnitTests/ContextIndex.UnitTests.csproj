@@ -34,4 +34,7 @@
     <Compile Include="../Shared/AttachmentFixtures.cs" Link="Shared/AttachmentFixtures.cs" />
     <Compile Include="../Shared/ScarceThreadPool.cs" Link="Shared/ScarceThreadPool.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../tools/release/ContextIndex.ReleaseTool/ContextIndex.ReleaseTool.csproj" />
+  </ItemGroup>
 </Project>
